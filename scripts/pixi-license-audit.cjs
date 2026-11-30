@@ -10,21 +10,9 @@ async function json(url) {
   if (!res.ok) throw Error(url + ': ' + res.status);
   return res.json();
 }
-async function main() {
-  const bytes = fs.readFileSync(target);
-  console.log('Pinned distribution SHA256:', validate(bytes));
-  const code = bytes.toString('utf8');
-  const notices = fs.readFileSync(path.resolve(__dirname, '../THIRD_PARTY_NOTICES.md'), 'utf8');
-  const assertNotice = (spec, text) => {
-    if (!notices.includes(text.trim())) throw Error('Published notice missing exact license text: ' + spec);
-  };
-  const comments = [...code.matchAll(/\/\*[\s\S]*?\*\//g)].map(m => m[0])
-    .filter(c => /@license|copyright|permission is hereby|SPDX|@preserve/i.test(c));
-  console.log('Embedded legal comments:', JSON.stringify(comments));
-  const map = await json(url + '.map');
-  const lock = await json('https://raw.githubusercontent.com/pixijs/pixijs/v' + version + '/package-lock.json');
+function bundledPaths(sources) {
   const names = new Map();
-  for (const source of map.sources) {
+  for (const source of sources) {
     const p = source.split('node_modules/').at(-1);
     if (p === source) continue;
     const match = p.match(/^(@[^/]+\/[^/]+|[^/]+)/);
@@ -37,15 +25,35 @@ async function main() {
     names.set(match[1], key);
   }
   if (!names.size) throw Error('Source map lacks identifiable bundled dependency paths');
+  return names;
+}
+function assertNotice(notices, spec, text) {
+  if (!text.trim() || !notices.includes(text.trim()))
+    throw Error('Published notice missing exact license text: ' + spec);
+}
+function exactPackage(lock, name, key) {
+  const pinned = lock.packages[key];
+  if (!pinned?.version || !pinned.integrity) throw Error('Missing exact lock path: ' + key);
+  return { spec: name + '@' + pinned.version, integrity: pinned.integrity };
+}
+async function main() {
+  const bytes = fs.readFileSync(target);
+  console.log('Pinned distribution SHA256:', validate(bytes));
+  const code = bytes.toString('utf8');
+  const notices = fs.readFileSync(path.resolve(__dirname, '../THIRD_PARTY_NOTICES.md'), 'utf8');
+  const comments = [...code.matchAll(/\/\*[\s\S]*?\*\//g)].map(m => m[0])
+    .filter(c => /@license|copyright|permission is hereby|SPDX|@preserve/i.test(c));
+  console.log('Embedded legal comments:', JSON.stringify(comments));
+  const map = await json(url + '.map');
+  const lock = await json('https://raw.githubusercontent.com/pixijs/pixijs/v' + version + '/package-lock.json');
+  const names = bundledPaths(map.sources);
   console.log('Bundled package names:', JSON.stringify([...names.entries()].sort()));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pixi-license-'));
   try {
     for (const [name, key] of [...names.entries()].sort()) {
-      const pinned = lock.packages[key];
-      if (!pinned?.version || !pinned.integrity) throw Error('Missing exact lock path: ' + key);
-      const spec = name + '@' + pinned.version;
+      const { spec, integrity } = exactPackage(lock, name, key);
       const packed = JSON.parse(cp.execFileSync('npm', ['pack', '--ignore-scripts', '--json', spec], { cwd: tmp, encoding: 'utf8', timeout: 30000 }))[0];
-      if (packed.integrity !== pinned.integrity) throw Error('Tarball integrity differs from upstream lock for ' + spec);
+      if (packed.integrity !== integrity) throw Error('Tarball integrity differs from upstream lock for ' + spec);
       const archive = path.join(tmp, packed.filename);
       const pkg = JSON.parse(cp.execFileSync('tar', ['-xOf', archive, 'package/package.json'], { encoding: 'utf8' }));
       const files = cp.execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' }).split('\n')
@@ -60,14 +68,14 @@ async function main() {
         if (!response.ok) throw Error('Colord exact upstream license unavailable: ' + licenseUrl);
         console.log('BEGIN LICENSE', spec, licenseUrl);
         const license = await response.text();
-        assertNotice(spec, license);
+        assertNotice(notices, spec, license);
         console.log(license);
         console.log('END LICENSE', spec, licenseUrl);
       }
       for (const file of files) {
         console.log('BEGIN LICENSE', spec, file);
         const license = cp.execFileSync('tar', ['-xOf', archive, file], { encoding: 'utf8' });
-        assertNotice(spec, license);
+        assertNotice(notices, spec, license);
         console.log(license);
         console.log('END LICENSE', spec, file);
       }
@@ -76,4 +84,6 @@ async function main() {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
-main().catch(e => { console.error(e); process.exitCode = 1; });
+if (require.main === module)
+  main().catch(e => { console.error(e); process.exitCode = 1; });
+module.exports = { bundledPaths, assertNotice, exactPackage };

@@ -392,6 +392,10 @@ const groups = [
     match: /^scripts\/(?:build|site-assets|vendor-pixi)\.(?:cjs|js)$|^templates\//,
     tests: [TEST + 'asset-packaging.test.cjs'],
   },
+  {
+    match: /^scripts\/pixi-license-audit\.cjs$/,
+    tests: [TEST + 'pixi-license-audit.test.cjs'],
+  },
   // Versioned PWA assets need the deployable package and offline cache
   // regressions, not the generic architecture-only fallback.
   {
