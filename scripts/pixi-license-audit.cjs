@@ -19,25 +19,29 @@ async function main() {
   console.log('Embedded legal comments:', JSON.stringify(comments));
   const map = await json(url + '.map');
   const lock = await json('https://raw.githubusercontent.com/pixijs/pixijs/v' + version + '/package-lock.json');
-  const names = new Set();
+  const names = new Map();
   for (const source of map.sources) {
     const p = source.split('node_modules/').at(-1);
     if (p === source) continue;
     const match = p.match(/^(@[^/]+\/[^/]+|[^/]+)/);
     if (!match) throw Error('Unclassified dependency source: ' + source);
-    names.add(match[1]);
+    const first = source.indexOf('node_modules/');
+    const last = source.lastIndexOf('node_modules/');
+    const key = source.slice(first, last + 'node_modules/'.length) + match[1];
+    if (names.has(match[1]) && names.get(match[1]) !== key)
+      throw Error('Multiple bundle paths for ' + match[1]);
+    names.set(match[1], key);
   }
   if (!names.size) throw Error('Source map lacks identifiable bundled dependency paths');
-  console.log('Bundled package names:', JSON.stringify([...names].sort()));
+  console.log('Bundled package names:', JSON.stringify([...names.entries()].sort()));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pixi-license-'));
   try {
-    for (const name of [...names].sort()) {
-      const candidates = Object.entries(lock.packages).filter(([p]) =>
-        p === 'node_modules/' + name || p.endsWith('/node_modules/' + name));
-      const versions = [...new Set(candidates.map(([, v]) => v.version))];
-      if (versions.length !== 1) throw Error('Ambiguous or missing pinned version for ' + name + ': ' + versions);
-      const spec = name + '@' + versions[0];
+    for (const [name, key] of [...names.entries()].sort()) {
+      const pinned = lock.packages[key];
+      if (!pinned?.version || !pinned.integrity) throw Error('Missing exact lock path: ' + key);
+      const spec = name + '@' + pinned.version;
       const packed = JSON.parse(cp.execFileSync('npm', ['pack', '--ignore-scripts', '--json', spec], { cwd: tmp, encoding: 'utf8', timeout: 30000 }))[0];
+      if (packed.integrity !== pinned.integrity) throw Error('Tarball integrity differs from upstream lock for ' + spec);
       const archive = path.join(tmp, packed.filename);
       const pkg = JSON.parse(cp.execFileSync('tar', ['-xOf', archive, 'package/package.json'], { encoding: 'utf8' }));
       const files = cp.execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' }).split('\n')
