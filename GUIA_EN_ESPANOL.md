@@ -125,3 +125,7 @@ La mayoría de los documentos del repositorio están en inglés. Para orientarte
 **Importante:** el nombre `azeroth-chronicles-prototype` aparece en la dirección de GitHub porque es un identificador histórico. El juego ya tiene una identidad propia y **no es un producto de Warcraft**. [Aquí se explica el cambio de nombre](docs/BRAND_IDENTITY.md) *(en inglés)*.
 
 Los documentos con fechas antiguas pueden describir ideas descartadas o estados anteriores. Una propuesta o un *PR* abierto no significa que esa función ya esté disponible. Para jugar, sigue esta guía y los menús del juego; para conocer el estado real del proyecto, consulta el documento de desarrollo vigente.
+
+## Derechos de autor
+
+Copyright © 2026 Joel Pagola Mendoza. Todos los derechos reservados respecto del contenido original protegido de su titularidad, sin perjuicio de los permisos existentes. SIBDLP se publicó por primera vez en 2026 desde los Estados Unidos de América. El juego es gratuito para disfrute personal y se pueden compartir sus enlaces oficiales. El acceso al código no concede una licencia general de código abierto. Se respetan las licencias de terceros y las declaraciones CC0 aplicables. Véanse [el aviso de derechos de autor](COPYRIGHT.md) y [los avisos de terceros](THIRD_PARTY_NOTICES.md).

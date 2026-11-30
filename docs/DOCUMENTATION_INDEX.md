@@ -1,6 +1,6 @@
 # Documentation directory — what each document is for
 
-**So I Became the Dark Lord's Problem** · Maintained directory reviewed 8 November 2026 · **460 Markdown documents indexed**.
+**So I Became the Dark Lord's Problem** · Maintained directory reviewed 8 November 2026 · **463 Markdown documents indexed (three rights-workstream entries added)**.
 
 Every tracked Markdown document appears **once** below, grouped by subject, with a one-sentence purpose. **Bold document links identify maintained guides and references**; regular-weight links are dated historical records. This page helps you choose which file to open. It is **not** a release ledger, approval list, proof of implementation or invitation to resume an old task.
 
@@ -14,7 +14,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 ## Jump to a subject
 
-- [Essential guides and active project policy](#essential-guides-and-active-project-policy) (11)
+- [Essential guides and active project policy](#essential-guides-and-active-project-policy) (14)
 - [Music, sound effects and audio production](#music-sound-effects-and-audio-production) (24)
 - [Hero abilities, combat, enemies and bosses](#hero-abilities-combat-enemies-and-bosses) (131)
 - [Companions, Barracks, pets and specialists](#companions-barracks-pets-and-specialists) (22)
@@ -29,6 +29,10 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Other dated system findings](#other-dated-system-findings) (39)
 
 ## Essential guides and active project policy
+
+- **[Copyright and permitted use](../COPYRIGHT.md)** — **Maintained guide.** Ownership, existing permissions and reserved rights.
+- **[Third-party notices](../THIRD_PARTY_NOTICES.md)** — **Maintained guide.** PixiJS MIT text, audio declarations and rights boundaries.
+- [Copyright rights audit 20261130](COPYRIGHT_RIGHTS_AUDIT_20261130.md) — *Dated record.* Baseline evidence, rights verification gaps and forum draft.
 
 - **[Agents](../AGENTS.md)** — **Maintained guide.** Standing developer/AI-agent instructions for authorization, focused testing, documentation and releases.
 - **[Controles](../CONTROLES.md)** — **Reference.** Legacy Spanish controls entrypoint that directs players to the current complete Spanish guide.
