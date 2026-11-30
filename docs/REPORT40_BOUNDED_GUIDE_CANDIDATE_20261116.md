@@ -1,6 +1,6 @@
 # Report #40 — optional map guide bounded rerouting candidate (16 November 2026)
 
-**Status:** draft implementation in PR #889; linked defect #886 remains OPEN. This is a dated pre-merge record; the relevant official code was later published under combined PR #908. No separate alternate-layout publication. Original Report #40 remains private.
+**Status:** [#908](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/908) integrated and published the guide change from [#889](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/889). The original PR closed without a separate merge. [#886](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/886) remains open for affected-device acceptance. The original Report #40 remains private.
 
 ## Owner's clarified action-RPG acceptance standard
 
@@ -14,7 +14,7 @@ The archived test-only comparison in draft PR #885 confirms the old real-Greenwo
 
 The subsequent 7-position test of the *already implemented* native incremental A* helper (PR #885, test `tests/report40-incremental-astar-guide.test.cjs`) passed reachable endpoint and walkable path segments without identical BFS geometry. On its GitHub runner: 30–53 slices per path at 256 collision probes + 40 nodes per slice; 7.2–11.6 ms observed worst slice per route **without** a wall-clock cap. This is not a Chromebook measurement. This evidence supersedes a policy of rejecting A* merely because its exact route differs.
 
-## PR #889 staged source candidate
+## Scope published through #908
 
 - Only optional visual map-guide refresh after the player takes manual control uses an incremental route. Initial explicit Map Navigate/movement orders, quest/gathering guides and other engine planners are unchanged.
 - Reuse `Campaign.budgetedCompanionRoute(origin, selectedPoint, false)` as an isolated, fresh incremental A* generator **without borrowing AI budgets**. If no path is found, use the existing native incremental `budgetedTacticalRoute()` fallback. Native collision and terrain remain authoritative for both.
@@ -24,12 +24,12 @@ The subsequent 7-position test of the *already implemented* native incremental A
 - Before showing a completed candidate, incrementally reconnect from the hero's **current** position (with two limited reattachments for continuing movement). If no safe fresh connection is established, do not replace the existing guide. Never steer the hero automatically through an unfinished search.
 - Keep existing waypoint timing totals for completed requests; separately record completed search slices and maximum single-slice timing. No save schema, additional long-term logging, or PWA changes.
 
-## Remaining focused acceptance
+## Focused evidence and remaining acceptance
 
-1. Focused CI including new runtime behavior and existing Thornfang, map and quest/gathering regressions. The isolated A* geometry test is *not* a runtime-game acceptance by itself.
+1. [Combined focused checks #43889567702](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/43889567702) passed. The isolated A* geometry case and runner timings do not establish affected-device performance.
 2. Confirm route updating completes in real Greenwood without repeated generator restarts, bounded work in combat, safe path reattachment during manual movement, and graceful no-route behavior. Validate the effect of the 4 ms cap on actual gameplay cadence.
 3. Verify that the unchanged synchronous **initial explicit navigation** and **quest/gathering** calls do not remain a material Report #40-class blocker. They are outside PR #889 and require separate evidence before expanding scope.
-4. Reconcile any CI browser/Pages fingerprint failures; do not alter loading guarantees or unrelated systems to make checks green.
+4. Use the exact installed build and preserve the existing loading guarantees when investigating a new report.
 5. Report #40 affected-device acceptance after an owner-authorized deployment is still outstanding. Issue #886 cannot close on CI evidence alone.
 
-No merge to main, publication of either edition, or claim that the Chromebook stalls are repaired is authorized by this candidate.
+Any future corrective deployment requires its own owner authorization.
