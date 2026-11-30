@@ -218,6 +218,9 @@ function startup({ online = true, controller = true, waiting = false,
     );
     assert(credits, 'Spanish Help contains creator credits, not control customization');
     credits.click();
+    assert.match(a.elements.get('modal-description').textContent, /Copyright © 2026 Joel Pagola Mendoza/);
+    assert.match(a.elements.get('modal-description').textContent, /Todos los derechos reservados/);
+    assert.match(a.elements.get('modal-description').textContent, /CC0/);
     assert(a.elements.get('modal-description').textContent.includes('joedoragon@gmail.com'),
       'owner-approved public email appears in localized Credits');
     assert(a.elements.get('modal-description').textContent.includes('fcuba.net/members/282-nomura'),
@@ -230,6 +233,25 @@ function startup({ online = true, controller = true, waiting = false,
     a.elements.get('close-button').click();
     a.elements.get('title-new').click();
     assert.notEqual(a.elements.get('modal-title').textContent, 'Choose your language');
+  }
+  // English credits use the same ownership and existing-permissions boundary.
+  {
+    const a = shell('en', 'paladin', { stayOnTitle: true });
+    await flush();
+    a.elements.get('title-help').click();
+    const about = a.elements.get('modal-actions').children.find(
+      (item) => item.textContent.startsWith('About, version & credits'),
+    );
+    assert(about);
+    about.click();
+    const credits = a.elements.get('modal-actions').children.find(
+      (item) => item.textContent.startsWith('Credits and contact'),
+    );
+    assert(credits);
+    credits.click();
+    assert.match(a.elements.get('modal-description').textContent, /Copyright © 2026 Joel Pagola Mendoza/);
+    assert.match(a.elements.get('modal-description').textContent, /All rights reserved/);
+    assert.match(a.elements.get('modal-description').textContent, /CC0/);
   }
   // The original local/portable presentation stays available without SW.
   {
