@@ -1,6 +1,6 @@
 # So I Became the Dark Lord's Problem — current release and planned v0.9.2
 
-**Current published runtime (9 November 2026): `0.9.1+snapshot.dev.288`**, exact merged [main `e97dd771`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/e97dd771190ee83f37fc61d091671e4d110c3a36) and [successful GitHub Pages #42541651863](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/42541651863). The later Dark Crown regional overhaul #769 is included; owner-device acceptance of this particular build is not implied. **v0.9.2 is the next planned functional-completion milestone, not a published release or approved release candidate.** The former v0.9.2 version/PWA draft [#781](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/781) is obsolete and must not be merged unchanged. The older dev.119 snapshot sections below are dated history, not live release notes.
+**Published development snapshot:** [Development state](DEVELOPMENT_STATE.md) tracks the hosted build and remaining device and campaign acceptance. **v0.9.2 remains the next planned functional-completion milestone.** The earlier version/PWA draft [#781](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/781) is obsolete. The older snapshot sections below are dated release records.
 
 ## Planned v0.9.2 — functional completion, not new feature expansion
 

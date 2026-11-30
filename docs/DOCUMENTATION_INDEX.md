@@ -1,6 +1,6 @@
 # Documentation directory — what each document is for
 
-**So I Became the Dark Lord's Problem** · Maintained directory reviewed 8 November 2026 · **460 Markdown documents indexed**.
+**So I Became the Dark Lord's Problem** · Maintained directory · **490 Markdown documents indexed**.
 
 Every tracked Markdown document appears **once** below, grouped by subject, with a one-sentence purpose. **Bold document links identify maintained guides and references**; regular-weight links are dated historical records. This page helps you choose which file to open. It is **not** a release ledger, approval list, proof of implementation or invitation to resume an old task.
 
@@ -15,17 +15,17 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 ## Jump to a subject
 
 - [Essential guides and active project policy](#essential-guides-and-active-project-policy) (11)
-- [Music, sound effects and audio production](#music-sound-effects-and-audio-production) (24)
-- [Hero abilities, combat, enemies and bosses](#hero-abilities-combat-enemies-and-bosses) (131)
+- [Music, sound effects and audio production](#music-sound-effects-and-audio-production) (28)
+- [Hero abilities, combat, enemies and bosses](#hero-abilities-combat-enemies-and-bosses) (134)
 - [Companions, Barracks, pets and specialists](#companions-barracks-pets-and-specialists) (22)
-- [World, geography, travel and narrative](#world-geography-travel-and-narrative) (52)
+- [World, geography, travel and narrative](#world-geography-travel-and-narrative) (68)
 - [Sprite art, textures and visual design](#sprite-art-textures-and-visual-design) (55)
-- [Rendering, optimization, performance and WebGL](#rendering-optimization-performance-and-webgl) (48)
-- [Navigation, maps and pathfinding](#navigation-maps-and-pathfinding) (6)
-- [Menus, controls, HUD and usability](#menus-controls-hud-and-usability) (13)
+- [Rendering, optimization, performance and WebGL](#rendering-optimization-performance-and-webgl) (49)
+- [Navigation, maps and pathfinding](#navigation-maps-and-pathfinding) (7)
+- [Menus, controls, HUD and usability](#menus-controls-hud-and-usability) (15)
 - [Save data, backup and recovery](#save-data-backup-and-recovery) (6)
 - [Documentation governance and reference records](#documentation-governance-and-reference-records) (16)
-- [Historical releases, reviews and integration handoffs](#historical-releases-reviews-and-integration-handoffs) (37)
+- [Historical releases, reviews and integration handoffs](#historical-releases-reviews-and-integration-handoffs) (39)
 - [Other dated system findings](#other-dated-system-findings) (39)
 
 ## Essential guides and active project policy
@@ -43,6 +43,11 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - **[Game README](../README.md)** — **Maintained guide.** Player introduction, links to the playable game, controls, saves, graphics and development information.
 
 ## Music, sound effects and audio production
+
+- **[Artistic asset workflow](ARTISTIC_ASSET_WORKFLOW.md)** — **Maintained guide.** Curating source palettes, recording provenance and validating actual creative output.
+- [Sound-effects Phase 1](AUDIO_SFX_PHASE1_20261116.md) — Implementation and rollback evidence for the first recorded effects update.
+- [Sound-effects Phase 1 critical review](AUDIO_SFX_PHASE1_CRITICAL_REVIEW_20261116.md) — Dated source and listening-review evidence for the first effects batch.
+- [Sound-effects stage contrast audit](AUDIO_SFX_STAGE_CONTRAST_AUDIT_20261116.md) — Dated evaluation of action and encounter sound-stage separation.
 
 - **[Audio Authoring](AUDIO_AUTHORING.md)** — **Maintained guide.** Audio recipe rendering, manifest registration, attribution and production validation.
 - **[Audio Environment](AUDIO_ENVIRONMENT.md)** — **Reference.** Environmental sound beds, their synthesis source and location/scene playback rules.
@@ -70,6 +75,10 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - **[Enemy Audio Synchronization](ENEMY_AUDIO_SYNCHRONIZATION.md)** — **Reference.** Timing of enemy audio relative to attack resolution and visual telegraphs.
 
 ## Hero abilities, combat, enemies and bosses
+
+- [Effective area-of-effect geometry](AOE_EFFECTIVE_GEOMETRY_V092_20261116.md) — Implementation evidence for warning, impact and line-of-sight parity shipped through #908.
+- [Automatic basic fallback and Slow review](HERO_AUTO_BASIC_FALLBACK_AND_SLOW_REVIEW_V092_20261116.md) — Target-lock, passive attack eligibility and reviewed Slow behavior.
+- [Projectile flight audit](PROJECTILE_FLIGHT_V092_ISSUE892.md) — Physical projectile speed, travel and focused evidence for issue #892.
 
 - **[Target Centered Boss Ground AoE](PT007_TARGET_CENTERED_GROUND_AOE_20261028.md)** — **Design reference.** Committed boss damage footprints, warning parity and terrain/line-of-sight boundaries.
 - [Monster Night Passive](MONSTER_NIGHT_PASSIVE_20261101.md) — *Dated implementation record.* Shared nighttime power for hostile and legally owned monsters, subsequently merged via #761.
@@ -247,6 +256,23 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 ## World, geography, travel and narrative
 
+- [Dark Crown implementation audit](DARK_CROWN_AUTONOMOUS_IMPLEMENTATION_AND_ADVERSARIAL_AUDIT_20261103.md) — Dated overhaul implementation, evidence and review criteria.
+- [Dark Crown capital identity](DARK_CROWN_CAPITAL_IDENTITY_RECONCILIATION_20261031.md) — Dated reconciliation of the capital’s setting and identity.
+- [Dark Crown lead handoff](DARK_CROWN_LEAD_CHAT_HANDOFF_20261103.md) — Superseded implementation handoff with a post-publication closeout.
+- [Dark Crown landscape workstream](DARK_CROWN_NATURAL_LANDSCAPE_WORKSTREAM_20261104.md) — Dated landscape design and implementation evidence.
+- [Dark Crown regional baseline](DARK_CROWN_REGIONAL_IMPLEMENTATION_BASELINE_20261103.md) — Dated pre-overhaul implementation inventory and design context.
+- [Greenwood botany, farms and livestock](GREENWOOD_BOTANY_FARMS_LIVESTOCK_GAME_DESIGN_20261105.md) — Dated regional design record for planted areas and livestock.
+- [Greenwood day and night](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) — Dated regional visual design handoff.
+- [Greenwood landscape engineering](GREENWOOD_LANDSCAPE_COMPOSITION_INTEGRATED_ENGINEERING_HANDOFF_20261105.md) — Dated planning and integration evidence for landscape composition.
+- [Greenwood mill riverbank](GREENWOOD_MILL_RIVERBANK_VISUAL_DESIGN_HANDOFF_20261105.md) — Dated visual design handoff for the mill riverbank.
+- [Greenwood owner environment playtest](GREENWOOD_OWNER_PLAYTEST_ENVIRONMENT_RECONCILIATION_20261105.md) — Dated environmental observations and engineering reconciliation.
+- [Greenwood roads and bridges](GREENWOOD_ROADS_BRIDGES_GAME_DESIGN_20261105.md) — Dated road and crossing design decisions.
+- [Greenwood road and bridge reference](GREENWOOD_ROAD_BRIDGE_REFERENCE_FOR_OTHER_REGIONS_20261105.md) — Dated regional examples for road and bridge work.
+- [Greenwood watermill district](GREENWOOD_WATERMILL_DISTRICT_GAME_DESIGN_20261105.md) — Dated watermill district design record.
+- [Greenwood winter estate](GREENWOOD_WINTER_ESTATE_EXTERIOR_20261105.md) — Dated Forest Crypt exterior visual work.
+- [Settlement lanterns and night lighting](SETTLEMENT_LANTERNS_NIGHT_LIGHTING_DESIGN_AUDIT_20261105.md) — Dated design audit for night lighting.
+- [Greenwood owner evidence inventory](evidence/greenwood-owner-environment-20261105/README.md) — Dated inventory for the environment playtest evidence.
+
 - [Greenwood #679 Refinement Staging](GREENWOOD_679_REFINEMENT_PATCH_STAGING.md) — *Dated candidate record.* Bounded scenery and Thornfang/Mira refinements, later merged in #680 without physical-device visual acceptance.
 - [Greenwood #680 Candidate Acceptance](GREENWOOD_680_CANDIDATE_ACCEPTANCE.md) — *Dated acceptance record.* Scene cards, protected monster placement and save constraints; final creative acceptance is separate.
 - [Greenwood #680 Engineering Audit](GREENWOOD_680_ENGINEERING_AUDIT.md) — *Dated engineering record.* Non-destructive scenic overlay, patrol compatibility and source/test receipts from the integrated candidate.
@@ -380,6 +406,8 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 ## Rendering, optimization, performance and WebGL
 
+- [Shadow presentation audit](SHADOW_PRESENTATION_AUDIT_20261116.md) — Dated shadow behavior and presentation evidence.
+
 **New active owner priority — 6 November 2026:** [P0 PC performance-first playtest program](PERFORMANCE_FIRST_PLAYTEST_PROGRAM_20261106.md) (tracked at [issue #839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839)) is the current cross-chat handoff. It supersedes scheduling of discretionary art/feature/mobile work and starts with Phase 1 instrumentation checks only; do not confuse this plan with a verified FPS gain or an authorized release.
 
 - **[P0 PC Performance-First Playtest Program (2026-11-06)](PERFORMANCE_FIRST_PLAYTEST_PROGRAM_20261106.md)** — **Active owner handoff.** Phase 1 source/test plan, evidence and scope gates, PC tester protocol, later milestones and next-chat prompt. Planning only; no phase execution claim.
@@ -449,6 +477,8 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 ## Navigation, maps and pathfinding
 
+- [Report #40 bounded map guide](REPORT40_BOUNDED_GUIDE_CANDIDATE_20261116.md) — Published guide scope and open affected-device acceptance for #886.
+
 - **[Actor Body Collision Rollback](ACTOR_BODY_COLLISION_ROLLBACK_20261028.md)** — **Design reference.** Removal of actor-to-actor obstruction while preserving terrain, scenery, doors and route safety.
 
 - **[Map Wayfinding Followup](MAP_WAYFINDING_FOLLOWUP.md)** — **Reference.** Describes map wayfinding followup decisions, constraints or engineering observations from its original development checkpoint.
@@ -458,6 +488,9 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Navigation Stage5 20261023](NAVIGATION_STAGE5_20261023.md) — *Dated record.* Describes a particular development stage of navigation and its recorded work status.
 
 ## Menus, controls, HUD and usability
+
+- [Adaptive landscape menu fit](ADAPTIVE_LANDSCAPE_MENU_FIT_ALL_SUBMENUS_20261104.md) — Dated landscape menu design and evidence.
+- [Stage 4 icon-led menus](MENU_STAGE4_ICON_LED_GAME_DESIGN_20261104.md) — Approved visual direction and its original design checkpoint.
 
 - **[Background Return to Title](BACKGROUND_RETURN_TO_TITLE_20261028.md)** — **Reference.** Visibility lifecycle, protected saving, guarded Continue and renderer recovery.
 - **[Compact HUD Crown Readout](COMPACT_HUD_CROWN_READOUT_20261029.md)** — **Reference.** Live localized Crown balance in the compact desktop/phone health row and icon-clipping follow-up.
@@ -503,6 +536,9 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Test Reliability Stages 1 To 3 20261027](TEST_RELIABILITY_STAGES_1_TO_3_20261027.md) — *Dated record.* Classifies test drift and regression failures, with baseline comparison procedures.
 
 ## Historical releases, reviews and integration handoffs
+
+- [Tutorial workstream handoff](TUTORIAL_V092_WORKSTREAM_HANDOFF_20261116.md) — Superseded pre-release instructions with published #868 closeout.
+- [Combined development update handoff](V092_COMBINED_RELEASE_INTEGRATION_HANDOFF_20261116.md) — Superseded pre-release instructions with published #908 closeout.
 
 - [Beta Readiness 20261010](BETA_READINESS_20261010.md) — *Dated record.* Documents historical release planning, gates and evidence for beta readiness.
 - [Community Snapshot Audit Repairs 20261016](COMMUNITY_SNAPSHOT_AUDIT_REPAIRS_20261016.md) — *Dated record.* Examines community snapshot for source or design inconsistencies, recording dated findings and limits.

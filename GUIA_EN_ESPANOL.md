@@ -10,14 +10,15 @@ La traducción es **parcial**: los menús, controles y muchas explicaciones est�
 
 **Ir directamente a:** [Ponerlo en español](#cómo-poner-el-juego-en-español) · [De qué trata](#de-qué-trata-el-juego) · [Empezar a jugar](#tus-primeros-pasos) · [Controles](#controles-básicos) · [Guardar](#guardar-y-actualizar) · [Entender GitHub](#si-llegaste-desde-github).
 
-> **Nota sobre el borrador v0.9.2 (PR #868, todavía sin publicar):** La selección de personajes distinguirá al **Paladín**, la **Maga**, el **Explorador** y la **Pícara** mediante descripciones más completas. Las referencias a quien juega se redactarán con naturalidad y sin presuponer su género: «tu personaje», «elige», «consulta» o «te». Esto no cambia la identidad de los personajes ficticios: Veyra sigue siendo **la mariscal**, y Mira, Sela, Neri, Dara, Lyss y Vera son mujeres. El Drowned Keeper sigue siendo un personaje masculino y sus recuerdos conservan la primera persona. Estas mejoras aún no describen una actualización publicada.\n\n## Cómo poner el juego en español
+> **Selección de personajes:** El Paladín, la Maga, el Explorador y la Pícara cuentan con descripciones propias. El texto se dirige a quien juega sin presuponer su género. Veyra sigue siendo la mariscal, y Mira, Sela, Neri, Dara, Lyss y Vera son mujeres. El Drowned Keeper conserva sus recuerdos en primera persona.
 
-**Si empiezas una partida nueva:**
+## Cómo poner el juego en español
+
+**Si es tu primera visita:**
 
 1. Abre uno de los enlaces para jugar de arriba.
-2. En la pantalla principal, pulsa **New Game / Nueva partida**.
-3. Selecciona el modo de partida. Después aparece **Choose your language / Elige tu idioma**.
-4. Pulsa **Español** y continúa con la selección de clase.
+2. Tras la comprobación de actualizaciones, aparece **Choose your language / Elige tu idioma**. Pulsa **Español** para entrar en la pantalla principal.
+3. Pulsa **Nueva partida → Nueva aventura → Elegir héroe** para empezar.
 
 **Si ya tienes una partida o quieres cambiar el idioma sin empezar de nuevo:** desde la pantalla principal, abre **Ajustes → Idioma → Español**. Si estás jugando, abre **Menú → Juego y ajustes → Idioma → Español**. En una pantalla que todavía esté en inglés, busca **Settings** o **Game and settings → Language · English**.
 
@@ -51,7 +52,7 @@ Algunas opciones pueden conservar el nombre inglés en tu versión. Las explicac
 
 Greenwood tiene un molino y estanque de trabajo, huertos en distintas etapas, una bodega decorativa independiente y rutas por el bosque. **Scornfang's Treasury** es un lugar distinto de **Old Orchard Cellars**, que sigue siendo un interior ocupado.
 
-**Tutorial ampliado en desarrollo para v0.9.2 (todavía no publicado):** se está preparando una secuencia de misiones que comenzará con el capitán y la primera construcción de un cuartel; para la Pícara incluirá conseguir un monstruo encantado legítimamente. Después enseñará el tablón, la distinción entre historia principal y misiones secundarias, el mapa y la navegación hacia **Old Orchard Cellars** para estudiar **El arte del engaño**, un códice que ya existe y aumenta la probabilidad crítica de tu personaje en un punto porcentual. Otra misión independiente, al utilizar por primera vez **Cuartel → Operaciones → Recoger recursos** tras desbloquear Expedición 2, explicará cómo enviar compañeros a recoger tributo y depositarlo a cambio de coronas. Las expediciones de recursos a regiones anteriores seguirán siendo una función avanzada con instrucciones, sin otra misión guiada. Los ataques automáticos del personaje no deberán iniciar por sí solos combates contra jefes o capitanes; una habilidad utilizada deliberadamente sí podrá hacerlo si cumple las reglas normales. Estas mejoras aún necesitan pruebas y autorización antes de aparecer en el juego publicado.
+**Tutorial ampliado:** [La actualización publicada](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/868) amplía la misión de la primera compañía y enseña a usar el tablón, el diario y el mapa. La Pícara aprende a encantar a un monstruo elegible. La ruta del tutorial lleva a Old Orchard Cellars para consultar el códice **El arte del engaño**. Al desbloquear Expedición 2, una lección independiente enseña a recoger y depositar tributo desde **Cuartel → Operaciones → Recoger recursos**. Los ataques básicos automáticos no inician combates contra jefes o capitanes que aún no estén en combate. Una habilidad deliberada puede hacerlo cuando se cumplen las reglas del encuentro. La validación de una partida completa y las pruebas en dispositivos físicos siguen pendientes.
 
 ## Controles básicos
 
@@ -91,7 +92,7 @@ Para aprender a jugar, consultar informes de prueba, rendimiento, actualizacione
 
 **Versión actual y publicación verificada:** consulta [Estado de desarrollo](docs/DEVELOPMENT_STATE.md) para distinguir la versión del código, la versión publicada en GitHub Pages y la que realmente está instalada en tu dispositivo.
 
-**Motor gráfico y carga:** PixiJS WebGL2 es el motor principal y Canvas 2D permanece como respaldo seguro y como opción expresa en Ajustes. Al iniciar o continuar una partida, el juego prepara la escena sin mostrar «Continuar con Canvas»: los errores de WebGL activan la recuperación automática en Canvas sin pedir al jugador que elija un motor ni borrar una preferencia WebGL ya confirmada. Si una imagen opcional deja de responder durante 60 segundos, se abandona únicamente esa carga y se utiliza el dibujo de respaldo. Si incluso el dibujo de respaldo falla durante un viaje, se muestra únicamente «Reintentar carga». La elección manual de PixiJS desde Canvas sigue utilizando la confirmación de 15 segundos. **Este cambio ya está integrado en el código del juego mediante el PR #897, pero su publicación en GitHub Pages y su llegada a una instalación PWA siguen pendientes de autorización y verificación.**
+**Motor gráfico y carga:** PixiJS WebGL2 es el motor principal y Canvas 2D permanece como respaldo seguro y como opción expresa en Ajustes. Al iniciar o continuar una partida, el juego prepara la escena sin mostrar «Continuar con Canvas»: los errores de WebGL activan la recuperación automática en Canvas sin pedir al jugador que elija un motor ni borrar una preferencia WebGL ya confirmada. Si una imagen opcional deja de responder durante 60 segundos, se abandona únicamente esa carga y se utiliza el dibujo de respaldo. Si incluso el dibujo de respaldo falla durante un viaje, se muestra únicamente «Reintentar carga». La elección manual de PixiJS desde Canvas sigue utilizando la confirmación de 15 segundos. El cambio de [#897](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/897) se publicó como parte de [#908](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/908). Consulta [Estado de desarrollo](docs/DEVELOPMENT_STATE.md) para comprobar la versión publicada y compárala con la versión que muestra tu dispositivo.
 
 **Disponibilidad:** la actualización del PR #574 entra en el código del juego al integrarse en `main` y requiere una publicación correcta de GitHub Pages. Una instalación PWA puede conservar la versión anterior hasta actualizarse. Consulta [Estado de desarrollo](docs/DEVELOPMENT_STATE.md) y el informe de diagnóstico para comprobar la versión y el motor realmente activos.
 
