@@ -43,7 +43,17 @@ async function main() {
       const files = cp.execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' }).split('\n')
         .filter(p => /^package\/(?:licen[cs]e|copying|notice|copyright)(?:[.\-_].*)?$/i.test(p));
       console.log('PACKAGE', spec, 'license', JSON.stringify(pkg.license), 'integrity', packed.integrity, 'notice files', JSON.stringify(files));
-      if (!files.length) throw Error('No packaged license text for ' + spec);
+      if (!files.length) {
+        if (spec !== '@pixi/colord@2.9.6') throw Error('No packaged license text for ' + spec);
+        const gitHead = JSON.parse(cp.execFileSync('npm', ['view', spec, 'gitHead', '--json'], { encoding: 'utf8', timeout: 30000 }));
+        if (!/^[a-f0-9]{40}$/.test(gitHead)) throw Error('Missing npm release gitHead');
+        const licenseUrl = 'https://raw.githubusercontent.com/pixijs/colord/' + gitHead + '/LICENSE.md';
+        const response = await fetch(licenseUrl, { signal: AbortSignal.timeout(30000) });
+        if (!response.ok) throw Error('Colord exact upstream license unavailable: ' + licenseUrl);
+        console.log('BEGIN LICENSE', spec, licenseUrl);
+        console.log(await response.text());
+        console.log('END LICENSE', spec, licenseUrl);
+      }
       for (const file of files) {
         console.log('BEGIN LICENSE', spec, file);
         console.log(cp.execFileSync('tar', ['-xOf', archive, file], { encoding: 'utf8' }));
