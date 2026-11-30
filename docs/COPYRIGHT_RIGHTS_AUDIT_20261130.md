@@ -31,3 +31,7 @@ Enlaces actuales, sujetos a verificación antes de publicar o tras el cambio de 
 - https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/
 - https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/phone.html
 - https://github.com/joedoragon-glitch/azeroth-chronicles-prototype
+
+## Reconciliation and targeted verification — 30 November 2026
+
+Initial PR head `0ad57e3780508f8d385a42b47faa7eead9b0a5f4`: focused/build #46416912789, menu UX #46416912924, PWA #46416912797 and Pixi #46416912801 all succeeded. Main advanced through docs-only #919 to `4956574be47bea51d5fb54c310d8ceb1bc7990a4`; retain its corrections and the published dev.291 receipt. Exact new head requires fresh checks. Dedicated no-deploy audit will inspect the hash-verified vendor bytes, source map dependency inventory, upstream lock and package license texts. Do not confuse previous CI with new-head evidence.
