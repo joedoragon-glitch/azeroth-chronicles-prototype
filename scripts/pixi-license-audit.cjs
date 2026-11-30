@@ -14,6 +14,10 @@ async function main() {
   const bytes = fs.readFileSync(target);
   console.log('Pinned distribution SHA256:', validate(bytes));
   const code = bytes.toString('utf8');
+  const notices = fs.readFileSync(path.resolve(__dirname, '../THIRD_PARTY_NOTICES.md'), 'utf8');
+  const assertNotice = (spec, text) => {
+    if (!notices.includes(text.trim())) throw Error('Published notice missing exact license text: ' + spec);
+  };
   const comments = [...code.matchAll(/\/\*[\s\S]*?\*\//g)].map(m => m[0])
     .filter(c => /@license|copyright|permission is hereby|SPDX|@preserve/i.test(c));
   console.log('Embedded legal comments:', JSON.stringify(comments));
@@ -55,12 +59,16 @@ async function main() {
         const response = await fetch(licenseUrl, { signal: AbortSignal.timeout(30000) });
         if (!response.ok) throw Error('Colord exact upstream license unavailable: ' + licenseUrl);
         console.log('BEGIN LICENSE', spec, licenseUrl);
-        console.log(await response.text());
+        const license = await response.text();
+        assertNotice(spec, license);
+        console.log(license);
         console.log('END LICENSE', spec, licenseUrl);
       }
       for (const file of files) {
         console.log('BEGIN LICENSE', spec, file);
-        console.log(cp.execFileSync('tar', ['-xOf', archive, file], { encoding: 'utf8' }));
+        const license = cp.execFileSync('tar', ['-xOf', archive, file], { encoding: 'utf8' });
+        assertNotice(spec, license);
+        console.log(license);
         console.log('END LICENSE', spec, file);
       }
     }
