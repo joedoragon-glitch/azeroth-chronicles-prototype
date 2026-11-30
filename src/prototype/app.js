@@ -5287,8 +5287,8 @@
             openMenu(
               say('Credits and contact', 'Créditos y contacto'),
               say(
-                'Created by Joel (Nomura). Email joedoragon@gmail.com or visit https://fcuba.net/members/282-nomura on Foros Cuba.',
-                'Creado por Joel (Nomura). Escribe a joedoragon@gmail.com o visita https://fcuba.net/members/282-nomura en Foros Cuba.',
+                'Created by Joel Pagola Mendoza (Nomura).\n\nCopyright © 2026 Joel Pagola Mendoza. All rights reserved for protected original material, subject to existing permissions. First published in the United States of America. Third-party licenses and CC0 declarations remain in force.\n\nEmail joedoragon@gmail.com or visit https://fcuba.net/members/282-nomura on Foros Cuba.',
+                'Creado por Joel Pagola Mendoza (Nomura).\n\nCopyright © 2026 Joel Pagola Mendoza. Todos los derechos reservados sobre el contenido original protegido, sin perjuicio de los permisos existentes. Publicado por primera vez en los Estados Unidos de América. Se respetan las licencias de terceros y las declaraciones CC0.\n\nEscribe a joedoragon@gmail.com o visita https://fcuba.net/members/282-nomura en Foros Cuba.',
               ),
               [
                 link(

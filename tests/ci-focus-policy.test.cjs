@@ -208,4 +208,8 @@ assert(environmentalImport.tests.includes('tests/audio-catalog.test.cjs'),
   'imported master credits/ownership/manifest validation must execute');
 assert(environmentalImport.tests.includes('tests/environment-audio-inventory.test.cjs'),
   'all nineteen scene routes and fourteen retained original recordings must execute');
+const vendorAudit = selectTests(['scripts/pixi-license-audit.cjs']);
+assert.deepEqual(vendorAudit.uncovered, []);
+assert.deepEqual(vendorAudit.missing, []);
+assert(vendorAudit.tests.includes('tests/pixi-license-audit.test.cjs'));
 console.log('PASS owner-approved full CI and focused-only automatic policy');

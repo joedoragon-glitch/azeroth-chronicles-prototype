@@ -1,0 +1,26 @@
+name: Pinned PixiJS copyright audit (no deployment)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/pixi-license-audit.cjs'
+      - 'scripts/vendor-pixi.cjs'
+      - 'THIRD_PARTY_NOTICES.md'
+      - '.github/workflows/pixi-license-audit.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact existing distribution and inspect source map and licenses
+        run: |
+          node scripts/vendor-pixi.cjs --ensure
+          node scripts/pixi-license-audit.cjs

@@ -35,6 +35,8 @@ try {
     'rts.html',
     'manifest.webmanifest',
     'sw.js',
+    'COPYRIGHT.md',
+    'THIRD_PARTY_NOTICES.md',
   ])
     fs.copyFileSync(path.join(root, name), path.join(checkout, name));
   for (const [file, bytes] of fixtures.images) fs.writeFileSync(path.join(checkout, file), bytes);
@@ -51,6 +53,12 @@ try {
     const manifest = fixtures.manifest(populated),
       result = run(manifest);
     assert.equal(result.status, 0, result.stderr);
+    for (const notice of ['COPYRIGHT.md', 'THIRD_PARTY_NOTICES.md']) {
+      assert(
+        fs.readFileSync(path.join(checkout, '_site', notice)).equals(fs.readFileSync(path.join(checkout, notice))),
+        'exact rights notice must accompany published package',
+      );
+    }
     assert.deepEqual(
       JSON.parse(fs.readFileSync(path.join(checkout, '_site/assets/sprites/manifest.json'))),
       manifest,

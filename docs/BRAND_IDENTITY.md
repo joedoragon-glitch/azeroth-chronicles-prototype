@@ -60,3 +60,7 @@ The Dark Lord already controls the five regions. The hero begins in Greenwood Va
 ## Remaining work
 
 After the definitive icon candidate is merged and published, verify the installed icon, title readability, offline update, save retention and real-device behavior in the normal release gate. Verify trademark, storefront and social-handle availability before commercial promotion. Do not infer legal clearance from a preliminary search.
+
+## Copyright and permitted use (owner decision, 30 November 2026)
+
+Joel Pagola Mendoza; first publication 2026, United States of America; free personal play and sharing official links; public repository without a general open-source license. See [Copyright and permitted use](../COPYRIGHT.md), [third-party notices](../THIRD_PARTY_NOTICES.md) and [source audit](COPYRIGHT_RIGHTS_AUDIT_20261130.md). Existing CC0, third-party terms and GitHub permissions remain intact. No trademark or copyright registration, release authorization or repository rename is implied.

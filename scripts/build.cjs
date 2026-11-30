@@ -98,6 +98,9 @@ if (site) {
     ...core,
     ...legacy,
     'sw.js',
+    // Rights notices accompany every published copy, including the pinned vendor.
+    'COPYRIGHT.md',
+    'THIRD_PARTY_NOTICES.md',
     // Independent diagnostics: published as an optional page, never loaded by
     // the game, added to the PWA offline manifest, or enabled in production.
     'tools/webgl-pilot/index.html',
