@@ -130,7 +130,10 @@ try {
     assert.equal(g.rogueSongBoon(g.hero, 'refrain')?.basicDamage, 0.15);
     assert.equal(g.companionBasicAttackDamage(near),
       g.companionAttackDamage(near) * 1.15);
-    g.s.time += 7.9;
+    // The manual cast above also crits at Level 2: 8s + 2s.
+    const refrainUntil = g.rogueSongBoon(g.hero, 'refrain').until;
+    assert.equal(refrainUntil, g.s.time + 10);
+    g.s.time = refrainUntil - 0.1;
     assert(basic(g, primary), 'critical auto while stronger refrain active');
     assert.equal(g.rogueSongBoon(g.hero, 'refrain')?.basicDamage, 0.15);
     assert.equal(g.companionBasicAttackDamage(near),
@@ -154,7 +157,9 @@ try {
       1.19 * 1.2;
     assert(Math.abs(damage[0] - expectedBasic) < 1e-8,
       'Rogue next basic uses prior +19% before existing critical multiplier');
-    g.s.time += 0.11;
+    assert.equal(g.rogueSongBoon(g.hero, 'refrain').until, refrainUntil,
+      'automatic criticals do not change the manual critical expiry');
+    g.s.time = refrainUntil + 0.01;
     assert.equal(g.rogueSongBoon(g.hero, 'refrain'), null,
       'critical basic does not extend manual refrain');
     assert.equal(g.rogueSongBoon(g.hero, 'cadence')?.basicDamage, basicDamage * 2,
