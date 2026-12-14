@@ -215,6 +215,30 @@
             : '') }
       : null;
   }
+  // Read-only projection of the same action registry used by native release.
+  function rogueCriticalMetric(game, slot, charged, x) {
+    const Levels = typeof module !== 'undefined' ? require('./critical-levels.js') : root.PrototypeCriticalLevels;
+    if (!Levels) return null;
+    const mode = Levels.MODES.includes(game.s.mode) ? game.s.mode : 'normal';
+    const tuning = Levels.createTuning(game._criticalPartyNative?.criticalLevels?.());
+    const effect = tuning.effectFor('hero/rogue/' + slot + (charged ? '-charged' : '-tap'), 'rogue', mode);
+    const spec = ({
+      1: [['seconds','Critical boon duration','s'], ['seconds','Critical boon duration','s']],
+      2: [['slow','Critical enemy Slow','s'], ['seconds','Critical boon duration','s']],
+      3: [['debt','Critical interrupt cooldown','s'], ['silence','Critical enemy Hush','s']],
+      4: [['healFraction','Critical heal budget','% max HP'], ['healFraction','Critical heal budget','% max HP']],
+      5: [['slow','Critical enemy Slow','s'], ['ward','Critical damage reduction','%']],
+      6: [['debt','Critical cooldown debt','s'], ['seconds','Critical boon duration','s']],
+      7: [['outgoing','Critical outgoing damage bonus','%'], ['weaken','Critical Weaken duration','s']],
+      8: [['seconds','Critical boon duration','s'], ['silence','Critical enemy Hush','s']],
+    })[slot][charged ? 1 : 0];
+    const [field,label,unit] = spec;
+    let value = Levels.enhanceExisting({critical:true,effect},x[field],effect.lever,
+      field === 'ward' ? {max:0.28} : {});
+    if (field === 'slow') value += game.constructor.rules.cooldownBalance.slowDurationBonusSeconds;
+    if (unit.startsWith('%')) value *= 100;
+    return {key:'criticalEffect',label,value,unit};
+  }
   function describe(game, slot, rank = game.hero.skills[slot - 1]) {
     const c = card(game, slot);
     if (game.hero.class === 'rogue' && slot !== 1) {
@@ -238,9 +262,10 @@
             value: x.recovery * 100, unit: '%' },
         );
         if (slot === 5) metrics.push(
-          { key: 'slow', label: 'Enemy station pulse Slow', value: x.slow, unit: 's' },
+          { key: 'slow', label: 'Enemy station pulse Slow', value: x.slow + R.cooldownBalance.slowDurationBonusSeconds, unit: 's' },
           { key: 'resistance', label: 'Inside Slow penalty resistance', value: x.slowResistance * 100, unit: '%' },
           { key: 'ward', label: 'Inside received damage reduction', value: x.ward * 100, unit: '%' },
+          { key: 'pulseDamage', label: 'Station pulse damage', value: (game.power()+8)*x.pulseDamage, unit: ' HP before defenses' },
           { key: 'stations', label: 'Maximum active stations', value: 2, unit: '' },
         );
         if (slot === 8) metrics.push(
@@ -252,6 +277,7 @@
         );
         if (slot === 4) metrics.push(
           { key: 'dot', label: 'Enemy wither budget', value: x.dotFraction * 100, unit: '% HP, capped' },
+          { key: 'dotCap', label: 'Enemy Wither damage cap', value: x.dotCap, unit: ' HP' },
           { key: 'antiHeal', label: 'Enemy healing reduced', value: x.antiHeal * 100, unit: '%' },
           { key: 'heal', label: 'Your / companion heal budget', value: x.healFraction * 100, unit: '% max HP' },
           { key: 'incomingHealing', label: 'Other incoming heals increased', value: x.incomingHealing * 100, unit: '%' },
@@ -264,6 +290,7 @@
         if (slot === 7) metrics.push(
           { key: 'push', label: 'Enemy push', value: x.push, unit: '' },
           { key: 'weaken', label: 'Enemy Weaken', value: x.weaken, unit: 's' },
+          { key: 'weakenStrength', label: 'Enemy damage reduced', value: x.weakenFraction * 100, unit: '%' },
           { key: 'outgoing', label: 'Your / companion outgoing damage', value: x.outgoing * 100, unit: '%' },
         );
         if (slot === 6) metrics.push(
@@ -271,6 +298,8 @@
           { key: 'specialRecovery', label: 'Your / companion special recovery',
             value: x.specialRecovery * 100, unit: '%' },
         );
+        const crit = rogueCriticalMetric(game,slot,charged,x);
+        if (crit) metrics.push(crit);
         return { title: charged ? 'Charged' : 'Tap',
           effect: charged ? c.charge : c.tap, metrics };
       };
@@ -342,9 +371,9 @@
       add(auto, 'reach', 'Reach / normal pulse radius', cfg.range);
       add(auto, 'finisherRadius', 'Third-hit pulse radius', cfg.finisherSplashRadius);
       add(auto, 'criticalCadence', 'Critical-only self / ally basic-damage bonus',
-        cfg.criticalCadence.basicDamage * 100, '%');
+        game.rogueCadenceAtRank(rank).basicDamage * 100, '%');
       add(auto, 'criticalCadenceDuration', 'Critical-only boon duration',
-        cfg.criticalCadence.seconds, 's');
+        game.rogueCadenceAtRank(rank).seconds, 's');
       for (const [form, x] of [[tap, tapCfg], [charge, chargeCfg]]) {
         add(form, 'damage', 'Damage per enemy', (power + 12) * scale * x.damage);
         add(form, 'reach', 'Reach', x.range);
@@ -352,6 +381,8 @@
         add(form, 'targets', 'Maximum enemy hits', x.cap);
         add(form, 'allyBuff', 'Your / companion basic-hit bonus', x.allyDamage * 100, '%');
         add(form, 'allyDuration', 'Your / companion boon duration', x.seconds, 's');
+        const crit = rogueCriticalMetric(game,1,form===charge,x);
+        if (crit) form.metrics.push(crit);
       }
     } else if (slot === 1) {
       const base = (power + 12) * scale,

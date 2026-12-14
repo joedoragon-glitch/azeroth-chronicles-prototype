@@ -637,8 +637,9 @@
         const quick = enemy ? null : this.rogueSongBoon?.(unit, 'quickstep');
         const borrowed = special && !enemy
           ? this.rogueSongBoon?.(unit, 'borrowedTime') : null;
-        return elapsed * (1 +
-          (quick?.recovery || 0) + (borrowed?.specialRecovery || 0));
+        const songRecovery = (quick?.recovery || 0) + (borrowed?.specialRecovery || 0);
+        // B1: bound positive cooldown feedback, not the song instances.
+        return elapsed * (1 + Math.min(R.rogueHeroFoundation.songMaxRecoveryBonus, songRecovery));
       }
 
       // Absolute encounter-clock readiness deadlines need the same recovery

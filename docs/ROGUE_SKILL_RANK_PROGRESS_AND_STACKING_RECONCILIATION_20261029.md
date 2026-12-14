@@ -1,5 +1,7 @@
 # Rogue / Pícara — rank progression and stacking integration (29 October 2026)
 
+> **14 December 2026 — B1 numerical balance supersession (unmerged candidate).** The owner explicitly reopened the Rogue's balance after reviewing duration, cooldown and rank progression and delegated generous numerical tuning. Preserve the existing eight skills, identity, independent stacking, Charm, v4 saves and 0.65s charge preparation; defer active-effect indicators. [Issue #602 B1 specification](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/602#issuecomment-7715822195) is the new numerical authority for the candidate. Older numerical preservation and deferral instructions below are historical, not instructions to undo B1. No merge, release, tested balance or device acceptance is implied.
+
 **Game:** So I Became the Dark Lord's Problem. **Related issue:** #602.
 **Scope:** Gameplay-ranked effects and instructor/journal verification. No artwork, names, graphics-engine or companion-navigation changes. No assumption that an unmerged draft is current release behavior.
 

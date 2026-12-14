@@ -115,7 +115,7 @@ try {
     originalSpecial = m.companionAttackDamage(ally);
   assert(m.cast(1, foes[0].id), 'normal Skill 1 available from level one');
   assert.equal(m.hero.cd[0], m.skillCooldown(1));
-  assert.equal(m.rogueSongBoon(m.hero, 'refrain')?.basicDamage, 0.05,
+  assert.equal(m.rogueSongBoon(m.hero, 'refrain')?.basicDamage, 0.15,
     'solo Rogue is eligible for Skill 1 basic-damage boon inside the cast area');
   assert.equal(m.hero.chargedCd[0], 0);
   assert.equal(m.hero.basicCd, 0);
@@ -132,10 +132,10 @@ try {
   assert(cues[1].hits >= cues[0].hits, 'charged area capacity not smaller');
   assert.equal(cues[0].audioCue, 'bell-jingle');
   assert.equal(cues[1].allyCount, 1);
-  assert.equal(m.companionBasicAttackDamage(ally), baseline * 1.12,
-    'tap +5% and charged +7% Refrains stack while both are active');
-  assert(Math.abs(m.rogueSongBoon(m.hero,'refrain').basicDamage - 0.12) < 1e-9,
-    'Rogue receives the same combined +12%');
+  assert.equal(m.companionBasicAttackDamage(ally), baseline * 1.37,
+    'tap +15% and charged +22% Refrains stack while both are active');
+  assert(Math.abs(m.rogueSongBoon(m.hero,'refrain').basicDamage - 0.37) < 1e-9,
+    'Rogue receives the same combined +37%');
   const skillCard = require('../src/prototype/skill-reference.js').describe(m, 1);
   assert(skillCard?.tap && skillCard?.charge && skillCard?.auto,
     'the starting three forms must have gameplay-facing descriptions');
@@ -146,7 +146,7 @@ try {
   const forgedBoon = structuredClone(saveBoon);
   forgedBoon.party[0].rogueSharpRefrainBonus = 100;
   assert.throws(() => Campaign.validate(forgedBoon), /Invalid saved temporary Rogue boon/);
-  m.s.time += 5.1;
+  m.s.time += 12.1;
   assert.equal(m.companionBasicAttackDamage(ally), baseline, 'benefit expires');
 
   const survival = fresh().g;
