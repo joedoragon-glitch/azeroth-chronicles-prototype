@@ -2,6 +2,14 @@
 
 # Canon sprite brief — Paladin
 
+## Active owner-approved procedural design — 14 December 2026
+
+The owner explicitly approved both proposed columns of the isolated Canvas preview `paladin-comparison.png` (SHA-256 `df3ec5b455083f737b8784fe88276b8bd3e595c88b2c67b13664cb2403106b2a`), rendered by `paladin-preview.html` (SHA-256 `8eb2800442e9ca06fbf1b17056cab70d337d01a12fc582871be35a1dc49d9744`). The exact preview geometry and palette are authoritative for this art change: gambeson, mail hauberk and chausses, riveted blue or violet coat of plates/surcoat, great helm with separated eye slits, heater shield with gold cross, existing sword/grips and brown or violet cape; the Emperor retains the royal crown. No further surcoat lengthening was approved. The October brief below is historical wherever it conflicts. The open-face Dark Lord and allied bodies remain unchanged. No raster activation, combat or save changes.
+
+Generate fresh actual production-drawing gallery images using `node tools/visual-review/paladin-procedural-gallery.cjs`; old captures and retained raster/idle art remain historical. Candidate only; native render/CI and merge/publication are separate gates.
+
+## Historical October brief
+
 This is the first asset-specific brief under the canonical sprite contract.
 
 The production procedural Paladin in `src/prototype/visuals.js` is the authority. This document records what is already there so the sprite can increase fidelity without changing identity.

@@ -6972,6 +6972,7 @@
     }
 
     function hero(role) {
+      if (role === 'paladin') return paladinHero(false);
       if (role === 'rogue') return rogueHero(false);
       const cape = role === 'paladin' ? '#785848' : role === 'mage' ? '#394f78' : '#355643';
       shaped(cape, () => {
@@ -6995,6 +6996,7 @@
     }
 
     function crownedHero(role, openFace = false) {
+      if (role === 'paladin' && !openFace) return paladinHero(true);
       if (role === 'rogue') return rogueHero(true);
       const purple = '#4c405e',
         trim = '#d9b978',
@@ -7164,6 +7166,139 @@
         '#b595b7',
       );
       oval(0, -13, 1, 1, trim);
+    }
+
+    // Owner-approved 14 December 2026 Scandinavian Paladin study.
+    // Local coordinates and draw order reproduce paladin-preview.html exactly.
+    // Hero-only: keep human('paladin') and the open-face Dark Lord unchanged.
+    function paladinHero(crowned = false) {
+      const surcoat = crowned ? '#65516e' : '#497694',
+        trim = crowned ? '#d9b978' : '#c9b87c';
+      function mailPatch(v) {
+        softPoly(v, '#687d82', 1.1);
+        ctx.save();
+        tracePoly(v, 1.1);
+        ctx.clip();
+        const xs = v.map((a) => a[0]),
+          ys = v.map((a) => a[1]);
+        for (let y = Math.floor(Math.min(...ys)); y < Math.max(...ys); y += 2.6) {
+          for (
+            let x = Math.min(...xs) - 1 + (Math.round(y / 2.6) % 2 ? 1.3 : 0);
+            x < Math.max(...xs) + 1;
+            x += 2.6
+          ) {
+            ctx.strokeStyle = '#405459';
+            ctx.lineWidth = 0.55;
+            ctx.beginPath();
+            ctx.ellipse(x, y, 1.3, 0.95, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            line([[x - 0.8, y - 0.7], [x + 0.5, y - 0.8]], '#b2c0bc', 0.55);
+          }
+        }
+        ctx.restore();
+      }
+      function heater(x, y, c) {
+        shaped('#b2a479', () => {
+          ctx.moveTo(x - 9.4, y - 12);
+          ctx.lineTo(x + 9.4, y - 12);
+          ctx.lineTo(x + 9, y + 1);
+          ctx.quadraticCurveTo(x + 7, y + 9, x, y + 15);
+          ctx.quadraticCurveTo(x - 7, y + 9, x - 9, y + 1);
+        });
+        shaped(c, () => {
+          ctx.moveTo(x - 7.5, y - 10.3);
+          ctx.lineTo(x + 7.5, y - 10.3);
+          ctx.lineTo(x + 7.2, y + 1);
+          ctx.quadraticCurveTo(x + 5.7, y + 8, x, y + 12.5);
+          ctx.quadraticCurveTo(x - 5.7, y + 8, x - 7.2, y + 1);
+        }, 0.65);
+        line([[x, y - 8], [x, y + 8]], '#dfc67f', 1.7);
+        line([[x - 4, y - 3], [x + 4, y - 3]], '#dfc67f', 1.7);
+      }
+      function helm() {
+        mailPatch([[-10, -33], [10, -33], [10, -20], [6, -17], [-6, -17], [-10, -20]]);
+        shaped('#a9bac0', () => {
+          ctx.moveTo(-10, -24);
+          ctx.lineTo(-11, -38);
+          ctx.quadraticCurveTo(-10, -42, -5, -44);
+          ctx.lineTo(6, -44);
+          ctx.quadraticCurveTo(10, -42, 11, -38);
+          ctx.lineTo(10, -24);
+          ctx.quadraticCurveTo(0, -20, -10, -24);
+        });
+        shaped('#71858f', () => {
+          ctx.moveTo(1, -44);
+          ctx.lineTo(6, -44);
+          ctx.quadraticCurveTo(10, -42, 11, -38);
+          ctx.lineTo(10, -24);
+          ctx.lineTo(1, -22);
+        }, 0.65);
+        line([[-8, -34], [-1, -34]], '#25312d', 2.2);
+        line([[2, -34], [8, -34]], '#25312d', 2.2);
+        line([[0, -42], [0, -24]], '#dce0d6', 0.9);
+        line([[-9, -38], [9, -38]], '#c4b58a', 1.3);
+        for (let y = -30; y <= -26; y += 2.4)
+          for (const x of [-5, -2, 3, 6]) fillOval(x, y, 0.45, 0.45, '#405359');
+        if (crowned) royalCrown(-40);
+      }
+      if (crowned) {
+        shaped('#4c405e', () => {
+          ctx.moveTo(-11, -22);
+          ctx.bezierCurveTo(-19, -14, -21, 1, -20, 11);
+          ctx.quadraticCurveTo(-8, 15, 0, 11);
+          ctx.quadraticCurveTo(10, 15, 20, 10);
+          ctx.quadraticCurveTo(19, -10, 11, -22);
+        });
+        line([[-15, -11], [-16, 8], [-7, 11]], '#d9b978', 1.2);
+        line([[15, -11], [16, 8], [8, 11]], '#d9b978', 1.2);
+      } else {
+        shaped('#785848', () => {
+          ctx.moveTo(-10, -21);
+          ctx.quadraticCurveTo(-18, -8, -19, 10);
+          ctx.quadraticCurveTo(-8, 15, 0, 11);
+          ctx.quadraticCurveTo(9, 16, 18, 10);
+          ctx.quadraticCurveTo(16, -9, 10, -21);
+        });
+        line([[-14, -7], [-15, 9], [-6, 11]], '#a09b76', 0.9);
+      }
+      humanoid('#a08c69', skin, 1, false);
+      for (const s of [-1, 1]) {
+        mailPatch([[s * 2, 1], [s * 9, 1], [s * 9, 11], [s * 3, 11]]);
+        mailPatch([[s * 8, -19], [s * 13, -18], [s * 16, -10], [s * 17, -3], [s * 12, -1], [s * 9, -10]]);
+        line([[s * 12, -3], [s * 16, -4]], '#b7a17b', 1);
+      }
+      mailPatch([[-10, -18], [0, -22], [10, -18], [11, 4], [13, 8], [2, 9], [0, 5], [-2, 9], [-13, 8], [-11, 4]]);
+      shaped(surcoat, () => {
+        ctx.moveTo(-8, -19);
+        ctx.quadraticCurveTo(0, -22, 8, -19);
+        ctx.lineTo(9, -5);
+        ctx.lineTo(11, 4);
+        ctx.lineTo(11, 7);
+        ctx.lineTo(2, 7);
+        ctx.lineTo(0, 3);
+        ctx.lineTo(-2, 7);
+        ctx.lineTo(-11, 7);
+        ctx.lineTo(-10, 3);
+        ctx.lineTo(-9, -5);
+      });
+      line([[-7, -18], [-7, -6], [-9, 5]], '#91a7a7', 0.85);
+      line([[7, -18], [7, -6], [9, 5]], '#33454c', 0.9);
+      line([[-8, -7], [8, -7]], '#33454c', 0.65);
+      line([[-9, -2], [9, -2]], '#33454c', 0.65);
+      for (const y of [-16, -11, -6, -1, 4])
+        for (const x of [-6, 6]) fillOval(x, y, 0.7, 0.7, trim);
+      line([[-10, 6], [-3, 6]], trim, 0.75);
+      line([[3, 6], [10, 6]], trim, 0.75);
+      softRect(-9, -1.5, 18, 2.6, '#6b5138', 0.8);
+      softRect(-1.8, -1.5, 3.6, 2.6, trim, 0.5);
+      line([[0, -17], [0, -8]], trim, 1.8);
+      line([[-3.8, -13], [3.8, -13]], trim, 1.8);
+      if (crowned) poly([[0, -17], [2, -14], [0, -11], [-2, -14]], '#b595b7');
+      helm();
+      grip(-15, -1, '#807361');
+      heater(crowned ? -20 : -19, -1, surcoat);
+      sword(18, crowned ? -16 : -7);
+      grip(20, crowned ? -5 : 2, '#807361');
     }
 
     function protectedSmithBody(color, head = skin, bulk = 1) {
