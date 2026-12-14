@@ -677,9 +677,11 @@
         return Math.ceil(costs[slot] * (1 + R.manaBalance.rankCostGrowth * Math.max(0, rank - 1)));
       }
       skillCooldown(slot, charged = false) {
-        // The Rogue's first charged performance has its own cooldown budget.
-        if (slot === 1 && charged && this.hero.class === 'rogue')
-          return 8 * (1 - this.heroCooldownReduction());
+        if (this.hero.class === 'rogue') {
+          const base = (charged ? R.rogueHeroFoundation.chargedCooldowns :
+            R.rogueHeroFoundation.normalCooldowns)[slot];
+          return base > 0 ? base * (1 - this.heroCooldownReduction()) : Infinity;
+        }
         const first = R.chargedSkills.first;
         const base =
           slot === 1
@@ -1350,9 +1352,15 @@
         const gained = Math.max(0, Math.min(8, rank) - 1) / 7;
         return charged
           ? { range: 290, radius: 290, cap: 4, damage: 1.8,
-              allyDamage: +(0.07 + 0.02 * gained).toFixed(6), seconds: 5 }
+              allyDamage: +(0.22 + 0.18 * gained).toFixed(6), seconds: +(12 + 2 * gained).toFixed(6) }
           : { range: 225, radius: 225, cap: 2, damage: 1.3,
-              allyDamage: +(0.05 + 0.02 * gained).toFixed(6), seconds: 4 };
+              allyDamage: +(0.15 + 0.15 * gained).toFixed(6), seconds: +(8 + 2 * gained).toFixed(6) };
+      }
+      rogueCadenceAtRank(rank = this.hero?.skills[0] || 1) {
+        const p = (Math.max(1, Math.min(8, rank)) - 1) / 7,
+          base = R.rogueHeroFoundation.basic.criticalCadence;
+        return { seconds: +(base.seconds + p).toFixed(6),
+          basicDamage: +(base.basicDamage + 0.02 * p).toFixed(6) };
       }
       // Rank-resolved Rogue effects are shared by live combat and the Skill
       // Journal. Source values at Rank 1 are untouched. The small increases
@@ -1368,32 +1376,35 @@
             form[key] = +(form[key] + by * p).toFixed(6);
         };
         if (slot === 2) {
-          grow('slow', 0.6); grow('seconds', 0.5);
-          grow('move', 0.04); grow('recovery', 0.03);
+          grow('slow', charged ? 1.5 : 1); grow('seconds', charged ? 3 : 2);
+          grow('move', charged ? 0.10 : 0.08); grow('recovery', 0.04);
         } else if (slot === 3) {
-          grow('debt', 0.2); grow('seconds', 1);
-          if (charged) grow('silence', 0.3);
+          grow('debt', charged ? 1.2 : 0.8); grow('seconds', charged ? 3 : 2);
+          if (charged) grow('silence', 1);
         } else if (slot === 4) {
-          grow('dotFraction', charged ? 0.007 : 0.005);
-          grow('antiHeal', charged ? 0.06 : 0.08);
-          grow('healFraction', charged ? 0.01 : 0.015);
-          grow('incomingHealing', 0.02);
+          grow('dotFraction', charged ? 0.03 : 0.02);
+          grow('dotCap', charged ? 120 : 80);
+          grow('antiHeal', charged ? 0.20 : 0.15);
+          grow('healFraction', charged ? 0.06 : 0.04);
+          grow('incomingHealing', charged ? 0.15 : 0.10);
+          grow('seconds', 2);
         } else if (slot === 5) {
-          grow('slow', 0.15); grow('slowResistance', 0.05);
-          grow('seconds', 0.5);
-          if (charged) { grow('ward', 0.02); grow('pulseDamage', 0.05); }
+          grow('slow', charged ? 0.50 : 0.40);
+          grow('slowResistance', charged ? 0.20 : 0.15);
+          grow('seconds', 2);
+          if (charged) { grow('ward', 0.08); grow('pulseDamage', 0.12); }
         } else if (slot === 6) {
-          grow('debt', charged ? 0.3 : 0.25);
-          grow('seconds', 0.5); grow('specialRecovery', 0.03);
+          grow('debt', charged ? 1 : 0.6);
+          grow('seconds', 2); grow('specialRecovery', charged ? 0.07 : 0.06);
         } else if (slot === 7) {
-          grow('push', charged ? 10 : 8); grow('weaken', 0.6);
-          grow('weakenFraction', charged ? 0.03 : 0.025);
-          grow('seconds', 0.5); grow('outgoing', 0.02);
+          grow('push', charged ? 20 : 15); grow('weaken', 2);
+          grow('weakenFraction', charged ? 0.10 : 0.08);
+          grow('seconds', 2); grow('outgoing', charged ? 0.13 : 0.10);
         } else if (slot === 8) {
-          // Ultimate's direct hit already gains +15% Rank-1 damage per rank.
-          grow('criticalChance', 0.01); grow('specialDamage', 0.01);
-          grow('seconds', 0.5);
-          if (charged) grow('silence', 0.15);
+          grow('criticalChance', charged ? 0.08 : 0.06);
+          grow('specialDamage', charged ? 0.12 : 0.10);
+          grow('seconds', 3);
+          if (charged) grow('silence', 1);
         }
         return form;
       }
@@ -1436,8 +1447,8 @@
         if (charged) h.chargedCd[0] = this.skillCooldown(1, true);
         this.s.heroTarget = primary.id;
         const criticalReceipt = this.rogueCriticalRelease(charged ? '1-charged' : '1-tap'),
-          amount = this.criticalHeroValue(criticalReceipt,
-            (this.power() + 12) * form.damage * (1 + 0.15 * (rank - 1)), 'damage');
+          seconds = this.criticalHeroValue(criticalReceipt, form.seconds, 'rogueSongDuration'),
+          amount = (this.power() + 12) * form.damage * (1 + 0.15 * (rank - 1));
         let hits = 0;
         for (const e of enemies) {
           if (this.damage(e, amount, 'hero', {
@@ -1449,7 +1460,7 @@
         // Instant songs snapshot legal recipients at cast release.
         for (const u of [h, ...allies])
           this.applyRogueSongBoon(u, 'refrain', {
-            seconds: form.seconds, basicDamage: form.allyDamage,
+            seconds, basicDamage: form.allyDamage,
           });
         this.event('rogueBellSkill1', {
           actor: 'hero', class: 'rogue', slot: 1,
@@ -1513,8 +1524,8 @@
             4: 'healFraction',
             5: charged ? 'ward' : 'slow',
             6: charged ? 'seconds' : 'debt',
-            7: charged ? 'weaken' : 'push',
-            8: charged ? 'silence' : 'damage',
+            7: charged ? 'weaken' : 'outgoing',
+            8: charged ? 'silence' : 'seconds',
           })[slot];
           if (!field || !Object.prototype.hasOwnProperty.call(form, field))
             throw Error('Missing authored Rogue critical consequence');
@@ -1522,7 +1533,7 @@
             ...form,
             [field]: this.criticalHeroValue(
               criticalReceipt, form[field], criticalReceipt.effect.lever,
-              field === 'ward' ? { max: 0.12 } : {}),
+              field === 'ward' ? { max: 0.28 } : {}),
             ...(slot === 4 ? { criticalMending: true } : {}),
           };
         }
@@ -1559,7 +1570,7 @@
               ? prev.effects.filter((v) => v.until > this.s.time) : [];
             effects.push({
               until: this.s.time + effectForm.seconds,
-              remaining: Math.min(80, Math.max(3, e.maxHp * effectForm.dotFraction)),
+              remaining: Math.min(effectForm.dotCap, Math.max(3, e.maxHp * effectForm.dotFraction)),
               antiHeal: effectForm.antiHeal,
             });
             rogueEnemyWithers.set(e, { zone: this.zoneId, effects });
@@ -1795,10 +1806,11 @@
         // no extra critical/Charm roll, long aura, or added attack damage.
         if (landed && criticalReceipt?.critical) {
           const radius = combo.step === 3 ? cfg.finisherSplashRadius : cfg.splashRadius;
-          this.applyRogueSongBoon(this.hero, 'cadence', cfg.criticalCadence);
+          const cadence = this.rogueCadenceAtRank();
+          this.applyRogueSongBoon(this.hero, 'cadence', cadence);
           for (const ally of this.activeLivingParty()) {
             if (dist(ally, this.hero) <= radius && this.line(this.hero, ally))
-              this.applyRogueSongBoon(ally, 'cadence', cfg.criticalCadence);
+              this.applyRogueSongBoon(ally, 'cadence', cadence);
           }
         }
         // Newly Charmed enemies cannot retroactively receive a cast-time boon.
