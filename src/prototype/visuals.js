@@ -6732,13 +6732,17 @@
         1.7,
       );
       oval(28, -35, 8, 8, brass);
-      shaped('#b38245', () => {
-        ctx.moveTo(30, -42);
-        ctx.bezierCurveTo(37, -38, 36.6, -30, 30, -27.5);
-        ctx.quadraticCurveTo(23, -27, 21.5, -32);
-        ctx.quadraticCurveTo(32, -29, 31, -36);
-        ctx.quadraticCurveTo(32, -40, 30, -42);
-      }, 0.3);
+      ctx.save();
+      ctx.fillStyle = '#b38245';
+      ctx.beginPath();
+      ctx.moveTo(30, -42);
+      ctx.bezierCurveTo(37, -38, 36.6, -30, 30, -27.5);
+      ctx.quadraticCurveTo(23, -27, 21.5, -32);
+      ctx.quadraticCurveTo(32, -29, 31, -36);
+      ctx.quadraticCurveTo(32, -40, 30, -42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
       fillOval(25, -38, 2.8, 3.1, '#f6df9f', 0.82);
       line(
         [
@@ -6836,8 +6840,8 @@
         }, 0.9);
         line(
           [
-            [side * 3.6, 10.6],
-            [side * 8.6, 10.6],
+            [side * 3.6, 11.8],
+            [side * 8.6, 11.8],
           ],
           goldTrim,
           1.3,
@@ -6884,80 +6888,89 @@
         ctx.quadraticCurveTo(-12, -15, -8, -21);
       });
       shaped('#8d577f', () => {
-        ctx.moveTo(-8, -4);
-        ctx.lineTo(8, -4);
-        ctx.quadraticCurveTo(10, 4, 13, 10);
-        ctx.quadraticCurveTo(0, 14, -13, 10);
-        ctx.quadraticCurveTo(-10, 3, -8, -4);
+        ctx.moveTo(-8, -6);
+        ctx.lineTo(8, -6);
+        ctx.quadraticCurveTo(10, 2, 13, 8);
+        ctx.quadraticCurveTo(0, 12, -13, 8);
+        ctx.quadraticCurveTo(-10, 2, -8, -6);
       });
       for (const x of [-8, -4, 0, 4, 8])
         line(
           [
-            [x * 0.7, 5],
-            [x, 10.5],
+            [x * 0.7, 3],
+            [x, 9],
           ],
           '#52304e',
-          0.75,
+          0.65,
         );
       shaped('#ae7da3', () => {
-        ctx.moveTo(-13, 9);
-        ctx.quadraticCurveTo(0, 12.5, 13, 9);
+        ctx.moveTo(-13, 7.8);
+        ctx.quadraticCurveTo(0, 11, 13, 7.8);
         for (let x = 13; x > -13; x -= 4) {
-          ctx.quadraticCurveTo(x - 1.5, 13.8, Math.max(-13, x - 4), 11.4);
+          ctx.quadraticCurveTo(x - 1.5, 12.1, Math.max(-13, x - 4), 9.8);
         }
-        ctx.lineTo(-13, 9);
+        ctx.lineTo(-13, 7.8);
       }, 0.65);
       for (const x of [-10, -6, -2, 2, 6, 10])
-        fillOval(x, 11.5 - Math.abs(x) * 0.09, 0.65, 0.8, goldTrim);
+        fillOval(x, 9.8 - Math.abs(x) * 0.09, 0.65, 0.8, goldTrim);
+      // Three curved skirt layers, with matching continuous gold hems.
+      const hem = (trace) => {
+        ctx.strokeStyle = goldTrim;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        trace();
+        ctx.stroke();
+      };
+      shaped('#4e315c', () => {
+        ctx.moveTo(-8, -6);
+        ctx.lineTo(8, -6);
+        ctx.quadraticCurveTo(9, 1, 12.5, 6);
+        ctx.quadraticCurveTo(6, 9, 0, 5);
+        ctx.quadraticCurveTo(-6, 9, -12.5, 6);
+        ctx.quadraticCurveTo(-9, 1, -8, -6);
+      }, 0.8);
+      hem(() => {
+        ctx.moveTo(-12, 6);
+        ctx.quadraticCurveTo(-6, 8.5, 0, 4.8);
+        ctx.quadraticCurveTo(6, 8.5, 12, 6);
+      });
+      shaped('#58376a', () => {
+        ctx.moveTo(-3.8, -6);
+        ctx.lineTo(3.8, -6);
+        ctx.quadraticCurveTo(3, 1, 7, 4.5);
+        ctx.quadraticCurveTo(4, 8, 0, 8.8);
+        ctx.quadraticCurveTo(-4, 8, -7, 4.5);
+        ctx.quadraticCurveTo(-3, 1, -3.8, -6);
+      }, 0.8);
+      hem(() => {
+        ctx.moveTo(-6.7, 4.5);
+        ctx.quadraticCurveTo(-4, 7.5, 0, 8.2);
+        ctx.quadraticCurveTo(4, 7.5, 6.7, 4.5);
+      });
       shaped(violet, () => {
-        ctx.moveTo(-9, -4);
-        ctx.lineTo(0, -4);
-        ctx.quadraticCurveTo(-2, 5, -12.5, 8.5);
-        ctx.quadraticCurveTo(-7, 10, 0, 3);
-        ctx.lineTo(4, -4);
+        ctx.moveTo(-8, -6);
+        ctx.lineTo(0, -6);
+        ctx.quadraticCurveTo(-1.5, 0, -5, 3);
+        ctx.quadraticCurveTo(-8.5, 5.5, -12.5, 4.5);
+        ctx.quadraticCurveTo(-10, 0, -8, -6);
       }, 0.8);
       shaped(plum, () => {
-        ctx.moveTo(8, -4);
-        ctx.lineTo(0, -4);
-        ctx.quadraticCurveTo(3, 6, 12.5, 8.5);
-        ctx.quadraticCurveTo(7, 10, 0, 3);
-        ctx.lineTo(-3, -4);
+        ctx.moveTo(8, -6);
+        ctx.lineTo(0, -6);
+        ctx.quadraticCurveTo(1.5, 0, 5, 3);
+        ctx.quadraticCurveTo(8.5, 5.5, 12.5, 4.5);
+        ctx.quadraticCurveTo(10, 0, 8, -6);
       }, 0.8);
-      shaped('#4e315c', () => {
-        ctx.moveTo(-3, -3);
-        ctx.lineTo(3, -3);
-        ctx.quadraticCurveTo(4, 4, 7, 7);
-        ctx.quadraticCurveTo(4, 10, 0, 10.5);
-        ctx.quadraticCurveTo(-4, 10, -7, 7);
-        ctx.quadraticCurveTo(-4, 3, -3, -3);
-      }, 0.8);
-      line(
-        [
-          [-12, 8],
-          [-8, 8],
-          [-5, 6],
-        ],
-        goldTrim,
-        1.1,
-      );
-      line(
-        [
-          [12, 8],
-          [8, 8],
-          [5, 6],
-        ],
-        goldTrim,
-        1.1,
-      );
-      line(
-        [
-          [-6, 7],
-          [0, 10],
-          [6, 7],
-        ],
-        goldTrim,
-        1.1,
-      );
+      hem(() => {
+        ctx.moveTo(-12, 4.2);
+        ctx.quadraticCurveTo(-7, 5.5, -3.5, 1.5);
+        ctx.quadraticCurveTo(-1.4, -1, -0.4, -4.7);
+      });
+      hem(() => {
+        ctx.moveTo(12, 4.2);
+        ctx.quadraticCurveTo(7, 5.5, 3.5, 1.5);
+        ctx.quadraticCurveTo(1.4, -1, 0.4, -4.7);
+      });
       // Right hand hangs below its sleeve; left hand remains on the staff.
       shaped(plum, () => {
         ctx.moveTo(-8, -19);
@@ -7013,9 +7026,9 @@
         goldTrim,
         1.2,
       );
-      softRect(-9.8, -5, 19.6, 3.8, crowned ? '#7d3345' : '#773b51', 0.9);
-      oval(0.5, -3, 2.2, 2.1, goldTrim);
-      fillOval(0, -3.6, 0.8, 0.9, '#f5d895', 0.7);
+      softRect(-9.8, -6.5, 19.6, 3.8, crowned ? '#7d3345' : '#773b51', 0.9);
+      oval(0.5, -4.5, 2.2, 2.1, goldTrim);
+      fillOval(0, -5.1, 0.8, 0.9, '#f5d895', 0.7);
       oval(0, -21, 3.6, 4.2, complexion);
       if (crowned) {
         shaped('#50304d', () => {
