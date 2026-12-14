@@ -46,7 +46,7 @@ for(let i=0;i<headings.length;i++){
  assert.equal(states.filter(Boolean).length,1,'entry '+headings[i][1]+' has exactly one production status');
  if(states[0])generated++;else if(states[1])aliases++;else procedural++;
 }
-assert.deepEqual({generated,aliases,procedural},{generated:281,aliases:0,procedural:16},'final audited sprite-production partition');
+assert.deepEqual({generated,aliases,procedural},{generated:280,aliases:0,procedural:17},'final audited sprite-production partition');
 assert(promptCatalog.includes('### 297 — Hero — Rogue (Pícara)'), 'Rogue is represented in the current catalog');
 assert(promptCatalog.match(/### 005 — Companion — Archer \/ Ranger support[\s\S]*allied goblin scout/i),'companion Archer follows the allied-goblin procedural canon');
 assert(promptCatalog.match(/### 023 — Raider Archer[\s\S]*human\('archer'\)[\s\S]*Image-generation prompt/),'hostile Raider Archer has its own simpler canonical body prompt');

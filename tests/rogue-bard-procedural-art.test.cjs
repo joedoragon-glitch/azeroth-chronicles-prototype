@@ -81,7 +81,7 @@ assert(!Object.hasOwn(manifest.sprites, 'hero:rogue'),
   'unapproved raster must not silently replace the reviewed procedural art');
 
 const app = fs.readFileSync(path.join(__dirname, '../src/prototype/app.js'), 'utf8');
-assert(app.includes("en: 'Rogue', es: 'Pícara'"), 'one-word class selection');
+assert(/rogue:\s*\{\s*en: 'Rogue',\s*es: 'Pícara',/.test(app), 'one-word class selection');
 assert(!app.includes("rogue: 'Rogue Bard'"), 'no old player-facing class label');
 const visuals = fs.readFileSync(path.join(__dirname, '../src/prototype/visuals.js'), 'utf8');
 const source = visuals.slice(visuals.indexOf('function rogueBellStaff('),
