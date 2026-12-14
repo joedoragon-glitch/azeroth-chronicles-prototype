@@ -105,7 +105,7 @@ const renderer = fs.readFileSync(path.join(__dirname, '../src/prototype/renderer
 const sprites = fs.readFileSync(path.join(__dirname, '../src/prototype/sprites.js'), 'utf8');
 assert(renderer.includes("edge.globalCompositeOperation = 'destination-out'"));
 assert(renderer.includes("edge.globalCompositeOperation = 'destination-in'"));
-assert(renderer.includes('ctx.globalAlpha = 0.46'), 'a soft translucent rim, not a neon marker');
+assert(renderer.includes('ctx.globalAlpha = pair.selected ? 1 : 0.46'), 'a soft translucent rim, not a neon marker');
 assert(renderer.includes('drawOcclusionOutlines(entities);'));
 assert(sprites.includes('if (!options?.silhouette) overlay(ctx, e, p, entry, scale);'));
 
@@ -124,6 +124,7 @@ function rasterScene({
   renderLayer = 'full',
   nowMs = 1000,
   inCombat = false,
+  tapped = false,
 } = {}) {
   const surface = createCanvas(400, 330);
   const actor = obj(actorKind, 200, 200, {
@@ -168,6 +169,7 @@ function rasterScene({
     selectedHeroTarget: () => null,
     peace: false,
   };
+  if (tapped) game.hero.order = { type: 'move', tapNPC: actor.id };
   const visuals = {
     height: (e) => (e.renderKind === 'prop' ? 85 : 65),
     draw(ctx, e, p) {
@@ -241,6 +243,12 @@ assert(
   'a character behind an authored tree canopy receives the bounded contour',
 );
 for (const renderLayer of ['full', 'overlay']) {
+  for (const inCombat of [false, true]) {
+    const scene = { actorKind: 'npc', renderLayer, foreground: false, inCombat };
+    assert.equal(pixelsWithAndWithoutHelper(scene), 0, 'untapped NPC has no contour');
+    const edge = pixelsWithAndWithoutHelper({ ...scene, tapped: true });
+    assert(edge > 25 && edge < 650, 'selected NPC gets a silhouette edge in ' + renderLayer);
+  }
   for (const actorKind of ['hero', 'enemy', 'ally']) {
     assert(
       pixelsWithAndWithoutHelper({ actorKind, renderLayer }) > 25,
