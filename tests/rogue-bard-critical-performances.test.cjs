@@ -38,8 +38,8 @@ const expectedField = {
   4: ['healFraction', 'healFraction'],
   5: ['slow', 'ward'],
   6: ['debt', 'seconds'],
-  7: ['push', 'weaken'],
-  8: ['damage', 'silence'],
+  7: ['outgoing', 'weaken'],
+  8: ['seconds', 'silence'],
 };
 try {
   for (const level of [1, 2, 3]) {
