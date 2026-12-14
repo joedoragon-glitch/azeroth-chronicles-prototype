@@ -13,14 +13,14 @@ const root = path.resolve(__dirname, '..');
   try {
     const catalog = pipeline.catalog();
     assert.equal(catalog.length, 297);
-    assert.equal(catalog.filter((item) => item.status === 'generate').length, 281);
-    assert.equal(catalog.filter((item) => item.status === 'procedural').length, 16);
+    assert.equal(catalog.filter((item) => item.status === 'generate').length, 280);
+    assert.equal(catalog.filter((item) => item.status === 'procedural').length, 17);
     const sourceText = fs.readFileSync(
       path.join(root, 'docs/GRAPHICS_CANON_SPRITE_PROMPTS.md'),
       'utf8',
     );
     const extended =
-      sourceText.replace('"entries":297,"generate":281', '"entries":298,"generate":282') +
+      sourceText.replace('"entries":297,"generate":280', '"entries":298,"generate":281') +
       '\n### 298 — Reviewed future asset\n\n**Canonical cues:** Current exact source.\n\n**Image-generation prompt:**\n\n> One asset.\n';
     assert.equal(
       pipeline.parseCatalog(extended).length,
@@ -41,6 +41,12 @@ const root = path.resolve(__dirname, '..');
       'Hero — Rogue (Pícara)',
     );
     assert.equal(catalog.find((entry) => entry.id === '297')?.declaredKey, 'hero:rogue', 'Rogue future art key must be machine-readable');
+    assert.equal(catalog.find((entry) => entry.id === '297')?.status, 'procedural');
+    const rogue = pipeline.asset('hero:rogue');
+    assert.equal(rogue.resolved, true);
+    assert.equal(rogue.matches[0].currentDesign.selectedRepresentation, 'procedural');
+    assert.equal(rogue.matches[0].currentDesign.registered, false);
+    assert.equal(rogue.matches[0].currentDesign.decision.proceduralPreview.variants.length, 2);
     assert(!catalog.some((entry) => entry.prompt?.includes('Azeroth Chronicles')));
     assert.throws(
       () => pipeline.parseCatalog(
@@ -391,7 +397,7 @@ const root = path.resolve(__dirname, '..');
     );
     fs.writeFileSync(
       path.join(checkout, 'docs/GRAPHICS_CANON_SPRITE_PROMPTS.md'),
-      originalCatalog.replace('"entries":297,"generate":281', '"entries":298,"generate":282') +
+      originalCatalog.replace('"entries":297,"generate":280', '"entries":298,"generate":281') +
         '\n### 298 — Future object\n\n**Image-generation prompt:**\n\n> One object.\n',
     );
     success('check');

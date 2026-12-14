@@ -53,6 +53,10 @@ assert.deepEqual(draw('rogue'), regular, 'static normal drawing is deterministic
 assert.deepEqual(draw('rogue', true), crowned, 'static crown drawing is deterministic');
 for (const e of [regular, crowned]) {
   assert(bell(e), 'bell has a suspended spherical 8x8 drawing, not a guitar');
+  assert.equal(e.filter((v) => v[0] === 'ellipse' && v[1] === 28 && v[2] === -35 && v[3] === 8 && v[4] === 8).length, 1);
+  assert(e.some((v) => v[0] === 'translate' && v[1] === -13.1 && v[2] === 1.5), 'free right hand');
+  assert(e.some((v) => v[0] === 'translate' && v[1] === 16.8 && v[2] === -1), 'staff left hand');
+  assert(colors(e).includes('#ae7da3'), 'continuous feminine skirt scalloped underlayer');
   for (const c of ['#986548', '#1b1723', '#ba6e42'])
     assert(colors(e).includes(c), 'Rogue visual identity needs ' + c);
 }
