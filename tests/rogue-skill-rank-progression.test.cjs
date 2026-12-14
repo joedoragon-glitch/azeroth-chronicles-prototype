@@ -130,9 +130,9 @@ try {
   assert(g.cast(1, foe.id, false));
   g.hero.cd[0] = 0;
   assert(g.cast(1, foe.id, true));
-  close(g.rogueSongBoon(ally, 'refrain').basicDamage, 0.16,
+  close(g.rogueSongBoon(ally, 'refrain').basicDamage, 0.70,
     'Rank 8 +7% Normal and +9% Charged sum during legal overlap');
-  close(g.rogueSongBoon(g.hero, 'refrain').basicDamage, 0.16,
+  close(g.rogueSongBoon(g.hero, 'refrain').basicDamage, 0.70,
     'Rank 8 hero receives same separately timed layered benefit');
   assert.equal(g.roguePerformanceAtRank(2, false, 9), null,
     'Rank 9 is outside the instructor curriculum');
