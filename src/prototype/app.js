@@ -9160,7 +9160,7 @@
       updateHUD();
       return false;
     }
-    // The charge is still released manually; only the aim is resolved now.
+    // Resolve the aim after full preparation for both manual and queued releases.
     const releaseTarget = chargeNeedsTarget(slot) ? chargeTarget(slot, targetId) : null;
     const failedRelease = {
       type: 'heroCharge',
@@ -9180,6 +9180,8 @@
         chargeNeedsTarget(slot) ? releaseTarget?.id : undefined,
         true,
         encountersAtStart,
+        false,
+        wasQueued,
       );
     if (!cast && activePlay()) {
       renderer.queue([failedRelease]);
@@ -9247,7 +9249,7 @@
       const allowed = queuedTargetAllowed(charge, target);
       cancelCharge(false);
       if (!allowed) status('Target lost. Move closer.');
-      else if (!game.cast(slot, target?.id, false)) chargeFailureStatus(slot, false);
+      else if (!game.cast(slot, target?.id, false, null, false, true)) chargeFailureStatus(slot, false);
       updateHUD();
       return;
     }

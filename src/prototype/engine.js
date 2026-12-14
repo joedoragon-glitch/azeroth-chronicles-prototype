@@ -4791,7 +4791,12 @@
             h.order = null;
           } else {
             const range = this.heroSkillRange(pendingSkill.slot, pendingSkill.charged);
-            if (dist(h, target) <= range && this.line(h, target)) {
+            // Sight can clear a corner before a full-width Paladin rush fits.
+            const gap = dist(h, target);
+            const clear = this.line(h, target) &&
+              (pendingSkill.slot !== 6 || h.class !== 'paladin' || gap <= 120 ||
+                this.clearSegment(h, this.rushDestination(target)));
+            if (gap <= range && clear) {
               // Cast through the ordinary resolver only after truly reaching
               // the target, preserving all skill costs, interrupts and cooldowns.
               h.order = null;
@@ -4809,7 +4814,7 @@
                   this.slowMovementFactor(h) *
                   this.mireBogMovementFactor(h) *
                   this.ashMovementFactor(h);
-              this.follow(h, target, speed, dt, this.line(h, target) ? Math.max(0, range - 15) : 10);
+              this.follow(h, target, speed, dt, clear ? Math.max(0, range - 15) : 10);
               if (dist(h, before) < 0.1) pendingSkill.stalled += dt;
               else pendingSkill.stalled = 0;
               // An unreachable foe never traps the player in an endless order.

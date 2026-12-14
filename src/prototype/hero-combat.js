@@ -1821,6 +1821,13 @@
         if (this.hero.order?.type === 'skill-approach') return false;
         return this.cast(1, null, false, null, true);
       }
+      rushDestination(target) {
+        const gap = dist(this.hero, target);
+        return {
+          x: target.x - ((target.x - this.hero.x) / gap) * 100,
+          y: target.y - ((target.y - this.hero.y) / gap) * 100,
+        };
+      }
       approachSkillTarget(target, slot, charged, encountersAtStart) {
         if (!target || target.returning || this.hero.order?.navigation ||
             !this.route(this.hero, target).length) return false;
@@ -1830,11 +1837,11 @@
         };
         return true;
       }
-      cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false) {
-        // The unlocked Rogue songs are staged under the same unregistered
-        // class gate. Later performance families remain unavailable.
+      cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false, queued = false) {
+        // Rogue songs keep their performer-centered area. Only a queued
+        // request may walk into range before calling the ordinary resolver.
         if (this.hero.class === 'rogue') {
-          if (!automatic && targetId != null && this.skillReady(slot, charged) &&
+          if (queued && !automatic && targetId != null && this.skillReady(slot, charged) &&
               this.hero.skills[slot - 1] && !this.peace && !this.mageSilenceActive(this.hero) &&
               !this.hero.deathRollHeld && !this.hero.keeperHeld && !this.tacticalScatterState(this.hero) &&
               !this.s.challenge.pending && !this.s.challenge.gameOver && this.hero.hp > 0 &&
@@ -1978,13 +1985,10 @@
           slot === 6 && this.hero.class === 'paladin' && dist(this.hero, target) > 120
             ? { x: this.hero.x, y: this.hero.y }
             : null;
-        const dashTo = dashFrom
-          ? {
-              x: target.x - ((target.x - dashFrom.x) / dist(dashFrom, target)) * 100,
-              y: target.y - ((target.y - dashFrom.y) / dist(dashFrom, target)) * 100,
-            }
-          : null;
-        if (dashTo && !this.clearSegment(this.hero, dashTo)) return false;
+        const dashTo = dashFrom ? this.rushDestination(target) : null;
+        if (dashTo && !this.clearSegment(this.hero, dashTo))
+          return this.hero.mp >= this.skillManaCost(slot, rank, isCharged) &&
+            this.approachSkillTarget(target, slot, charged, encountersAtStart);
         if (slot === 3 && this.hero.class === 'ranger') {
           const living = [this.hero, ...this.activeLivingParty()].filter((u) => u.hp > 0);
           if (isCharged) {

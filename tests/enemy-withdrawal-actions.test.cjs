@@ -12,7 +12,7 @@ function arena(make, gap = 200) {
     p = { x: 1400, y: 1000 };
   c.zone().props = [];
   // Earn field activation and use a clear corridor outside the current river.
-  require("./helpers/field-opening.cjs").completeFieldOpening(c);
+  require('./helpers/field-opening.cjs').completeFieldOpening(c);
   c.s.thornHeroInitiated = true;
   c.s.mercyTime = 0;
   c.s.party = [];
@@ -199,9 +199,9 @@ test('leader self-healing wins over a ready withdrawal special', () => {
   step();
   assert(e.supportHeal);
   assert(!e.telegraph);
-  assert.equal(e.supportHealCd || 0, 0, "Self-healing preserves the independent ally clock");
+  assert.equal(e.supportHealCd || 0, 0, 'Self-healing preserves the independent ally clock');
   delete e.supportHeal;
-  assert(!c.enemySupportHeal(e), "Self recovery blocks immediate repetition");
+  assert(!c.enemySupportHeal(e), 'Self recovery blocks immediate repetition');
 });
 test('authored boss recovery wins before a fresh Rogue decision', () => {
   const { c, e, step } = arena(boss('darklord'));

@@ -43,11 +43,36 @@ const server = http.createServer((req, res) => {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('http://127.0.0.1:' + server.address().port + '/phone-game.html');
     await page.waitForFunction(() => window.Prototype?.game);
-    await page.locator("#language-welcome [data-language=en]").click();
-    await page.locator("#title-new").click();
-    await page.getByRole("button", { name: /Choose Hero/ }).click();
-    await page.getByRole("button", { name: /paladin/i }).first().click();
-    await page.waitForFunction(() => Prototype.started && !Prototype.sceneLoading && document.getElementById("modal").hidden);
+    await page.locator('#language-welcome [data-language=en]').click();
+    await page.locator('#title-new').click();
+    await page.getByRole('button', { name: /Choose Hero/ }).click();
+    await page
+      .getByRole('button', { name: /paladin/i })
+      .first()
+      .click();
+    await page.waitForFunction(
+      () => Prototype.started && !Prototype.sceneLoading && document.getElementById('modal').hidden,
+    );
+    // Real touch dispatch through the phone canvas with the renderer running.
+    const pos = await page.evaluate(async () => {
+      const g = Prototype.game;
+      const npc = g.visibleNPCs().find((n) => n.kind === 'recruiter');
+      Object.assign(g.hero, { x: npc.x - 185, y: npc.y, order: null });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const p = Prototype.renderer.screen(npc);
+      return { x: p.x, y: p.y - 14, id: npc.id, el: document.elementFromPoint(p.x, p.y - 14)?.id };
+    });
+    assert.equal(pos.el, 'world', JSON.stringify(pos));
+    await page.touchscreen.tap(pos.x, pos.y);
+    await page.waitForFunction((id) => Prototype.game.hero.order?.tapNPC === id, pos.id, {
+      timeout: 4000,
+    });
+    await page.waitForFunction(() => !document.querySelector('#modal').hidden, null, {
+      timeout: 8000,
+    });
+    assert.equal(await page.evaluate(() => Prototype.game.hero.order), null);
+    await page.evaluate(() => Prototype.closeMenu());
+    assert.deepEqual(errors, []);
     await page.evaluate(() => {
       const g = Prototype.game;
       window.queueClock = 100;
@@ -77,6 +102,8 @@ const server = http.createServer((req, res) => {
         g.clearPartyCharges();
         g.enter('vale');
         g.s.mercyTime = 0;
+        g.s.recallActive = false;
+        Prototype.frameSkip.suspend(); // Reset frame history after synchronous fixture transitions.
         Object.assign(g.hero, {
           class: cls,
           x: 600,
@@ -126,8 +153,10 @@ const server = http.createServer((req, res) => {
         Prototype.updateHUD();
       };
     });
-    const reset = (cls = 'mage', cd = 1, slot = 2) =>
-      page.evaluate((a) => queueReset(...a), [cls, cd, slot]);
+    const reset = async (cls = 'mage', cd = 1, slot = 2) => {
+      await page.evaluate((a) => queueReset(...a), [cls, cd, slot]);
+      await page.waitForFunction(() => !Prototype.frameSkip.emergency);
+    };
     const down = (slot = 2, id = 91) =>
       page.locator('#skill-' + slot).evaluate((el, id) => {
         el.setPointerCapture = () => {};
@@ -146,7 +175,9 @@ const server = http.createServer((req, res) => {
       page.evaluate(async (dt) => {
         queueClock += dt;
         Prototype.game.hero.cd = Prototype.game.hero.cd.map((x) => Math.max(0, x - dt));
-        Prototype.game.hero.chargedCd = Prototype.game.hero.chargedCd.map((x) => Math.max(0, x - dt));
+        Prototype.game.hero.chargedCd = Prototype.game.hero.chargedCd.map((x) =>
+          Math.max(0, x - dt),
+        );
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         Prototype.updateHUD();
       }, dt);
@@ -233,7 +264,7 @@ const server = http.createServer((req, res) => {
     await step(0.24);
     await up();
     await step(0.01);
-    assert.equal((await state()).casts.length, 0, "ambiguous release cancels");
+    assert.equal((await state()).casts.length, 0, 'ambiguous release cancels');
     assert.equal((await state()).queue.length, 0);
     cases++;
     // Boundaries and forgiving long holds select exactly one matching form.
