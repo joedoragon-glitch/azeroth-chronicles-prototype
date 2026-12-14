@@ -58,6 +58,8 @@ Greenwood tiene un molino y estanque de trabajo, huertos en distintas etapas, un
 
 Los siguientes son los **atajos predeterminados** del teclado. Puedes cambiar movimiento, interacción, apertura del menú, combate y otras teclas en **Ajustes → Controles → Personalizar teclado**. La tecla Esc siempre funciona como salida de emergencia de los menús. También hay distribuciones clásicas y alternativas.
 
+**Controles táctiles en la versión en desarrollo** — Con el movimiento por toque activado, toca un personaje para resaltarlo, acercarte e interactuar. Toca un enemigo para fijarlo y acercarte una vez hasta entrar en alcance. Si te mueves manualmente o eliges otro destino, se cancela el recorrido y desaparece el resaltado del personaje. El enemigo sigue fijado. Una habilidad en cola puede acercarte a su objetivo cuando esté lista. Los ataques básicos automáticos nunca inician una persecución.
+
 En computadora, al acercarte a un personaje, objeto o recurso, aparece un aviso con su nombre y la tecla actual de **Interactuar**. Si cambias esa tecla, el aviso usa la nueva.
 
 | Lo que quieres hacer | Computadora o Chromebook | Teléfono |

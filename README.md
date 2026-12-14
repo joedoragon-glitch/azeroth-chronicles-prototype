@@ -38,6 +38,8 @@ Greenwood has a working mill and pond, cultivated orchards, a separate decorativ
 
 ## Controls
 
+**Touch controls in the development candidate** — With tap-to-move on, tap an NPC to outline it, walk over and interact. Tap an enemy to lock it and approach once until your basic attack can reach it. Move manually or tap another destination to stop walking. The enemy lock stays active. A queued targeted skill can close the gap when ready. Ordinary automatic attacks never start a chase.
+
 These are **default** desktop bindings. Movement, interaction, menu/back, combat, and utility keys can all be changed under **Settings → Controls → Customize keyboard → Movement and menu keys** (or the other key groups). Escape remains a safety fallback for opening and leaving menus; Enter remains available for confirmation. On phone, use the on-screen buttons and joystick or tap a reachable destination.
 
 On desktop, a prompt shows the current **Interact** key and the nearby NPC, object, or resource it will act on. It follows your binding if you change it.

@@ -3488,7 +3488,9 @@
       () => help(back),
     );
   }
+  let travelRevision = 0;
   function cancelTravel() {
+    travelRevision++;
     worldPointer = null;
     if (game) {
       if (navigationGuide?.autopilot && game.hero.order === navigationGuide.order) {
@@ -7558,8 +7560,16 @@
       () => appointmentMenu(n),
     );
   }
-  function interact() {
-    const n = nearestNPC();
+  function finishNPCApproach() {
+    const order = game.hero.order;
+    if (order?.tapNPC == null || order.zone !== game.zoneId || !activePlay()) return;
+    const npc = game.visibleNPCs().find(n => n.id === order.tapNPC);
+    if (npc && game.interactionDistance(npc) < 115) {
+      cancelTravel();
+      interact(npc);
+    }
+  }
+  function interact(n = nearestNPC()) {
     if (!n) {
       status('Nothing nearby to interact with.');
       return;
@@ -8462,7 +8472,7 @@
       ? game.holdHeroTarget(visibleHostile, preferredId)
       : game.cycleHeroTarget(visibleHostile);
     // Explicit selection while charging deliberately switches its aim.
-    if (charge && (charge.slot === 1 || charge.slot === 2)) charge.targetId = target?.id ?? null;
+    if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = target?.id ?? null;
     status(target ? (locked ? 'Locked · ' : 'Target · ') + target.name : 'No target nearby.');
     updateHUD();
   }
@@ -8549,7 +8559,7 @@
   const canChargeSlot = (slot) => chargeableSlots.has(slot);
   // Ranger Skill 4 charges a companion rally: no enemy aim/lock required.
   const chargeNeedsTarget = (slot) =>
-    [1, 2, 6, 7].includes(slot) ||
+    game.hero.class === 'rogue' || [1, 2, 6, 7].includes(slot) ||
     (slot === 8 && game.hero.class !== 'paladin') ||
     (slot === 4 && game.hero.class !== 'ranger');
   const skillLabel = (slot) => {
@@ -8641,7 +8651,7 @@
     request.input = null;
     // Match manual input's deliberate no-action gap, rather than upgrading
     // an ambiguous release into an accidental normal cast.
-    if (!request.charged && held >= chargeTapSeconds()) {
+    if (!request.charged && held + 1e-9 >= chargeTapSeconds()) {
       if (charge === request) cancelCharge(false);
       else queuedCharges.remove(request);
       status(language === 'es' ? 'Entrada cancelada.' : 'Input cancelled.');
@@ -8673,9 +8683,6 @@
   }
   function cooldownText(seconds) {
     return (Math.ceil(Math.max(0, seconds) * 10) / 10).toFixed(1);
-  }
-  function chargedTargetRange(slot) {
-    return chargeNeedsTarget(slot) ? game.heroSkillRange(slot, true) : 0;
   }
   function chargeTarget(slot, targetId = null, charged = true) {
     if (!chargeNeedsTarget(slot)) return null;
@@ -8787,7 +8794,8 @@
     charge.started = game.partyChargeState(game.hero).started;
     // Record which protected encounters were active at the instant charging began.
     charge.encountersAtStart = game.chargedEncounterSnapshot();
-    if (chargeNeedsTarget(charge.slot)) charge.targetId = chargedPreviewTarget()?.id ?? null;
+    if (chargeNeedsTarget(charge.slot))
+      charge.targetId = (charge.queued ? chargeTarget(charge.slot, charge.targetId) : chargedPreviewTarget())?.id ?? null;
     return true;
   }
   function syncChargeReady() {
@@ -8807,6 +8815,7 @@
       return false;
     }
     if (charge.started !== null || !activePlay()) return false;
+    if (charge.autoRelease && game.hero.order?.type === 'skill-approach') return false;
     if (charge.autoRelease && (!queuedInputReady(charge) || !charge.charged)) return false;
     if (
       game.hero.cd[charge.slot - 1] <= 0 &&
@@ -9008,6 +9017,8 @@
       input: null,
     };
     if (queued) {
+      request.travelRevision = travelRevision;
+      request.targetId = chargeTarget(slot, null, false)?.id ?? null;
       request.source = 'queued';
       request.pointerId = null;
       beginQueuedInput(request, source, pointerId);
@@ -9214,22 +9225,28 @@
     if (ready) charge = ready;
     else if (!charge) charge = queuedCharges.values().next().value || null;
   }
+  function queuedTargetAllowed(request, target) {
+    if (!chargeNeedsTarget(request.slot)) return true;
+    if (!target || target.returning) return false;
+    const range = game.heroSkillRange(request.slot, request.charged);
+    if (Math.hypot(target.x - game.hero.x, target.y - game.hero.y) <= range &&
+        game.line(game.hero, target)) return true;
+    // A later movement command overrides a stored approach, including a
+    // retreat that ended while this request was still cooling down.
+    return request.travelRevision === travelRevision &&
+      !keys.up && !keys.down && !keys.left && !keys.right && !joy.x && !joy.y &&
+      !game.hero.order?.navigation && game.hero.order?.tapNPC == null &&
+      (target.id === request.targetId || target.id === game.selectedHeroTarget()?.id);
+  }
   function releaseQueuedCharge() {
-    if (!charge?.autoRelease || !activePlay()) return;
+    if (!charge?.autoRelease || !activePlay() || game.hero.order?.type === 'skill-approach') return;
     syncQueuedInput(charge);
     if (!charge.charged) {
       if (!queuedInputReady(charge) || game.hero.cd[charge.slot - 1] > 0) return;
-      // A normal request has no preparation, but obeys the same no-chase rule.
-      const slot = charge.slot,
-        target = chargeTarget(slot, null, false);
-      const invalid =
-        chargeNeedsTarget(slot) &&
-        (!target ||
-          Math.hypot(target.x - game.hero.x, target.y - game.hero.y) >
-            game.heroSkillRange(slot, false) ||
-          !game.line(game.hero, target));
+      const slot = charge.slot, target = chargeTarget(slot, charge.targetId, false);
+      const allowed = queuedTargetAllowed(charge, target);
       cancelCharge(false);
-      if (invalid) status('Target lost. Move closer.');
+      if (!allowed) status('Target lost. Move closer.');
       else if (!game.cast(slot, target?.id, false)) chargeFailureStatus(slot, false);
       updateHUD();
       return;
@@ -9237,22 +9254,12 @@
     if ((game.hero.chargedCd?.[charge.slot - 1] || 0) > 0) return;
     const state = chargePresentation();
     if (!charge || !state || state.state === 'waiting' || state.state === 'charging') return;
-    const slot = charge.slot,
-      target = chargeNeedsTarget(slot) ? chargeTarget(slot, charge.targetId) : null;
-    // An automatic request can fire at a valid current target; it must not
-    // turn a later retreat into a new approach order.
-    if (
-      state.ready &&
-      chargeNeedsTarget(slot) &&
-      (!target ||
-        Math.hypot(target.x - game.hero.x, target.y - game.hero.y) > chargedTargetRange(slot) ||
-        !game.line(game.hero, target))
-    ) {
+    if (state.ready && !queuedTargetAllowed(charge, chargeTarget(charge.slot, charge.targetId))) {
       cancelCharge();
       status('Target lost. Move closer.');
       return;
     }
-    releaseCharge(slot, charge.source, true);
+    releaseCharge(charge.slot, charge.source, true);
   }
   function cancelCharge(feedback = true, preserveQueued = false) {
     if (!charge) return;
@@ -9660,6 +9667,7 @@
       x: e.clientX,
       y: e.clientY,
       target: world(e.clientX, e.clientY),
+      actor: e.pointerType === 'touch' ? renderer.touchActor(e.clientX, e.clientY) : null,
       moved: false,
     };
     canvas.setPointerCapture?.(e.pointerId);
@@ -9692,6 +9700,25 @@
       return;
     // Intentional world movement takes over even when the tapped spot is blocked.
     cancelTravel();
+    if (tap.actor?.kind === 'npc') {
+      const npc = game.visibleNPCs().find(n => n.id === tap.actor.id);
+      if (!npc) return;
+      if (game.interactionDistance(npc) < 115) return interact(npc);
+      const route = game.navigationTarget(npc);
+      if (!route) return status('Path blocked.');
+      game.hero.path = route.path;
+      game.hero.order = { type: 'move', ...route.point, tapNPC: npc.id, zone: game.zoneId, stalled: 0 };
+      return;
+    }
+    if (tap.actor?.kind === 'enemy') {
+      const enemy = game.zone().enemies.find(e => e.id === tap.actor.id);
+      if (game.lockTappedEnemy(enemy)) {
+        if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = enemy.id;
+        status('Locked · ' + enemy.name);
+        updateHUD();
+      } else status('No target nearby.');
+      return;
+    }
     if (!PrototypeInput.requestMove(game, tap.target)) status('Path blocked.');
   };
   canvas.onpointercancel = canvas.onlostpointercapture = (e) => {
@@ -11217,6 +11244,7 @@
         game.s.statistics.deaths === was.deaths
       )
         audio.footstep(game, Math.hypot(movingHero.x - was.x, movingHero.y - was.y));
+      finishNPCApproach();
       if (Sprint.enabled) Sprint.hud();
       saveTimer += dt;
       if (saveTimer >= 5) {

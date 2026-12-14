@@ -35,23 +35,26 @@ const server = http.createServer((req, res) => {
       args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
     });
     const page = await browser.newPage({
-      viewport: { width: 390, height: 844 },
+      viewport: { width: 844, height: 390 },
       isMobile: true,
       hasTouch: true,
     });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('http://127.0.0.1:' + server.address().port + '/phone.html');
+    await page.goto('http://127.0.0.1:' + server.address().port + '/phone-game.html');
     await page.waitForFunction(() => window.Prototype?.game);
-    await require('./helpers/language-browser.cjs').selectEnglish(page);
-    await page.keyboard.press('f');
-    await page.keyboard.press('f');
-    await page.waitForFunction(() => document.getElementById('modal').hidden);
+    await page.locator("#language-welcome [data-language=en]").click();
+    await page.locator("#title-new").click();
+    await page.getByRole("button", { name: /Choose Hero/ }).click();
+    await page.getByRole("button", { name: /paladin/i }).first().click();
+    await page.waitForFunction(() => Prototype.started && !Prototype.sceneLoading && document.getElementById("modal").hidden);
     await page.evaluate(() => {
       const g = Prototype.game;
       window.queueClock = 100;
+      g.castMovementBasic = () => false; // Count only player-requested casts.
       g.setPartyChargeClock(() => queueClock);
       g.tick = () => {};
+      Prototype.renderer.draw = () => {}; // Exercise live input and HUD without painting the frozen world.
       g.blocked = () => false;
       g.line = () => true;
       g.clearSegment = () => true;
@@ -64,7 +67,7 @@ const server = http.createServer((req, res) => {
             slot,
             charged: !!charged,
             time: queueClock,
-            cd: this.hero.cd[slot - 1],
+            cd: (charged ? this.hero.chargedCd : this.hero.cd)[slot - 1],
           });
         return ok;
       };
@@ -93,6 +96,7 @@ const server = http.createServer((req, res) => {
         g.hero.skills = Array(8).fill(1);
         g.hero.talents = [0, 0, 0, 0];
         g.hero.cd = Array(8).fill(0);
+        g.hero.chargedCd = Array(8).fill(0);
         g.hero.cd[slot - 1] = cd;
         g.s.party = [g.unit('soldier', 620, 900)];
         g.zone().props = [];
@@ -142,6 +146,7 @@ const server = http.createServer((req, res) => {
       page.evaluate(async (dt) => {
         queueClock += dt;
         Prototype.game.hero.cd = Prototype.game.hero.cd.map((x) => Math.max(0, x - dt));
+        Prototype.game.hero.chargedCd = Prototype.game.hero.chargedCd.map((x) => Math.max(0, x - dt));
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         Prototype.updateHUD();
       }, dt);
@@ -228,14 +233,20 @@ const server = http.createServer((req, res) => {
     await step(0.24);
     await up();
     await step(0.01);
-    assert.equal((await state()).casts.length, 1);
-    assert(!(await state()).casts[0].charged);
+    assert.equal((await state()).casts.length, 0, "ambiguous release cancels");
+    assert.equal((await state()).queue.length, 0);
     cases++;
     // Boundaries and forgiving long holds select exactly one matching form.
     for (const seconds of [0.1, 0.2, 0.249, 0.25, 0.251, 0.4, 0.65, 0.9]) {
       await reset('mage', 2);
       await hold(2, seconds);
       const charged = seconds >= 0.25;
+      if (seconds >= 0.2 && !charged) {
+        assert.equal((await state()).queue.length, 0);
+        assert.equal((await state()).casts.length, 0);
+        cases++;
+        continue;
+      }
       assert.equal((await state()).queue[0].charged, charged, `hold ${seconds}`);
       await step(2);
       if (charged) await step(0.66);
@@ -335,7 +346,7 @@ const server = http.createServer((req, res) => {
       if (charged) await hold();
       else await tap();
       await page.locator('#recall-button').click();
-      assert.equal((await state()).queue.length, 0);
+      assert.equal((await state()).queue.length, 1, 'Recall preserves hero requests');
       await reset();
       if (charged) await hold();
       else await tap();
@@ -346,6 +357,8 @@ const server = http.createServer((req, res) => {
       if (charged) await hold();
       else await tap();
       await page.evaluate(() => {
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA' }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyA' }));
         Prototype.game.hero.x = 200;
         Prototype.game.hero.y = 500;
       });
@@ -375,15 +388,15 @@ const server = http.createServer((req, res) => {
     cases++;
     // Genuine keyboard input follows the same tap/hold path.
     await reset();
-    await page.keyboard.press('2');
+    await page.keyboard.press('k');
     await step(0.1);
-    await page.keyboard.press('2');
+    await page.keyboard.press('k');
     assert(!(await state()).queue[0].charged);
     cases++;
     await reset();
-    await page.keyboard.down('2');
+    await page.keyboard.down('k');
     await step(0.26);
-    await page.keyboard.up('2');
+    await page.keyboard.up('k');
     assert((await state()).queue[0].charged);
     cases++;
     // Genuine touch double taps remain normal; native mouse hold selects charged.
@@ -508,7 +521,7 @@ const server = http.createServer((req, res) => {
       cases++;
     }
     // Capture English and Spanish feedback at phone dimensions.
-    const out = path.join(root, 'tools/visual-review/skill-queue-dev139');
+    const out = path.join(root, 'test-artifacts/skill-queue-forms');
     fs.mkdirSync(out, { recursive: true });
     await reset('ranger', 3);
     await tap();
