@@ -50,7 +50,9 @@ const table={
 const pct=(slot,charged)=>slot===4||(slot===5&&charged)||(slot===7&&!charged);
 const expect=(slot,charged,rank,level)=>{
   const [lo,hi,...delta]=table[slot][+charged];
-  const base=lo+(hi-lo)*(rank-1)/7;
+  // Native rank authorship quantizes to six decimal places BEFORE applying
+  // the critical lever. Compare the same precision using independent endpoints.
+  const base=Number((lo+(hi-lo)*(rank-1)/7).toFixed(6));
   const bonus=level?delta[level-1]:0;
   return slot===4?base*(1+bonus):base+bonus;
 };
