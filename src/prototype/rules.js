@@ -6687,83 +6687,87 @@
     en: Object.freeze(["Pipsqueak","Stinkums","Mittens","Nibbles","Pickles","Wiggles","Snookums","Crumpet","Dumpling","Sir Flops","Bubbles","Tater Tot","Pudding","Fluffbucket","Squiggles","Cupcake","Wobblekins","Fuzzbutt","Butterbean","Cheesepuff","Noodle","Snickerdoodle","Pebbles","Marshmallow","Biscuit","Tickletoes","Sprinkles","Doodles","Tootsie","Chublet","Puddlefoot","Babyfang","Mr. Wiggles","Lady Nibbles","Soggyboots","Muffinface","Rumpus","Boopnose","Dingleberry","Flapjack","Gumdrop","Cuddlebug","Waffles","Noodlehead","Squishums","Pookums","Jellybean","Squeaky","Nutterbutter","Bumblebum","Tippytoes","Pompom","Wigglebottom","Scampers","Tinseltoes","Fluffy Doom","Stinky Pete","Honeybun","Snuffles","Puddlewhisker","Tootle","Crinkle","Sweetpea","Lumpy","Eggnog","Oopsie","Doodlebug","Cabbage","Pumpernickel","Booples"]),
     es: Object.freeze(["Pulguillas","Mocoso","Pelusín","Ñoñito","Chiquitín","Cabezón","Patitas","Bizcochito","Bomboncito","Cucharita","Babosín","Don Calcetín","Doña Croqueta","Tripita","Pompitas","Soplido","Piojito","Churretín","Naricitas","Barriguitas","Papanatas","Patatín","Quesito","Chicharrón","Burbujitas","Puchero","Chupetín","Calabacín","Morcillita","Fideo","Don Babero","Doña Pestañitas","Mojadito","Ñoñerías","Saltarín","Carraspera","Galletita","Mimosín","Pajarito","Pancito","Tontolín","Rabanito","Albondiguita","Puerquito","Cebollín","Lagartijita","Don Patán","Trastito","Guindilla","Pepinillo","Ñiquiñaque","Chiflito","Chisporrote","Cacahuete","Cachetitos","Doña Babita","Peluchín","Pedorretas","Pastelito","Bigotitos","Trompitas","Corazoncito","Chismocito","Panzón","Chancletita","Lagrimitas","Don Ronquiditos","Tiquismiquis","Chirimbolo","Ñoñorrón"]),
   });
-  // Phase 5 first vertical slices: a mirrored area pulse and one short-lived
-  // session-only boon per family. Names remain provisional and are deliberately
-  // separate from these owner-tunable combat parameters.
+  // B1 Rogue balance candidate: Rank 1 values. Rank growth is resolved in
+  // hero-combat.js. Preserve native footprints, target eligibility and stacking.
   const roguePerformances = Object.freeze({
     2: Object.freeze({
       tap: Object.freeze({
-        range: 225, radius: 225, cap: 3, slow: 1.5,
-        seconds: 4.5, move: 0.08, recovery: 0.05,
+        range: 225, radius: 225, cap: 3, slow: 2.75,
+        seconds: 8, move: 0.12, recovery: 0.06,
       }),
       charged: Object.freeze({
-        range: 280, radius: 280, cap: 4, slow: 2.2,
-        seconds: 6, move: 0.12, recovery: 0.08,
+        range: 280, radius: 280, cap: 4, slow: 4.25,
+        seconds: 11, move: 0.18, recovery: 0.10,
       }),
     }),
     5: Object.freeze({
       tap: Object.freeze({
-        range: 220, radius: 220, cap: 3, seconds: 4,
-        slow: 0.65, slowResistance: 0.25, ward: 0, pulseDamage: 0,
+        range: 220, radius: 220, cap: 3, seconds: 8,
+        slow: 0.90, slowResistance: 0.35, ward: 0, pulseDamage: 0,
       }),
       charged: Object.freeze({
-        range: 275, radius: 275, cap: 4, seconds: 5,
-        slow: 0.85, slowResistance: 0.40, ward: 0.06, pulseDamage: 0.22,
+        range: 275, radius: 275, cap: 4, seconds: 12,
+        slow: 1.25, slowResistance: 0.50, ward: 0.12, pulseDamage: 0.28,
       }),
     }),
     8: Object.freeze({
       tap: Object.freeze({
         range: 240, radius: 240, cap: 4, damage: 1.15,
-        seconds: 4.5, criticalChance: 0.04, specialDamage: 0.04,
+        seconds: 9, criticalChance: 0.08, specialDamage: 0.12,
       }),
       charged: Object.freeze({
         range: 310, radius: 310, cap: 6, damage: 1.65,
-        silence: 0.75, seconds: 6, criticalChance: 0.06, specialDamage: 0.06,
+        silence: 1.5, seconds: 12, criticalChance: 0.12, specialDamage: 0.20,
       }),
     }),
     4: Object.freeze({
       tap: Object.freeze({
-        range: 225, radius: 225, cap: 3, seconds: 4,
-        dotFraction: 0.015, antiHeal: 0.25, healFraction: 0.03, incomingHealing: 0.08,
+        range: 225, radius: 225, cap: 3, seconds: 8,
+        dotFraction: 0.03, dotCap: 80, antiHeal: 0.30, healFraction: 0.06, incomingHealing: 0.15,
       }),
       charged: Object.freeze({
-        range: 280, radius: 280, cap: 4, seconds: 5,
-        dotFraction: 0.025, antiHeal: 0.4, healFraction: 0.05, incomingHealing: 0.12,
+        range: 280, radius: 280, cap: 4, seconds: 12,
+        dotFraction: 0.05, dotCap: 120, antiHeal: 0.45, healFraction: 0.10, incomingHealing: 0.25,
       }),
     }),
     3: Object.freeze({
       tap: Object.freeze({
-        range: 225, radius: 225, cap: 2, debt: 0.6,
-        seconds: 3, protection: true,
+        range: 225, radius: 225, cap: 2, debt: 1.2,
+        seconds: 6, protection: true,
       }),
       charged: Object.freeze({
-        range: 280, radius: 280, cap: 3, debt: 0.85,
-        silence: 1.2, seconds: 4, protection: true,
+        range: 280, radius: 280, cap: 3, debt: 1.8,
+        silence: 2, seconds: 9, protection: true,
       }),
     }),
     7: Object.freeze({
       tap: Object.freeze({
-        range: 225, radius: 225, cap: 2, push: 25, weaken: 3,
-        weakenFraction: 0.14, seconds: 4, outgoing: 0.05,
+        range: 225, radius: 225, cap: 2, push: 30, weaken: 6,
+        weakenFraction: 0.20, seconds: 8, outgoing: 0.15,
       }),
       charged: Object.freeze({
-        range: 290, radius: 290, cap: 4, push: 40, weaken: 4,
-        weakenFraction: 0.20, seconds: 5.5, outgoing: 0.08,
+        range: 290, radius: 290, cap: 4, push: 45, weaken: 9,
+        weakenFraction: 0.30, seconds: 12, outgoing: 0.22,
       }),
     }),
     6: Object.freeze({
       tap: Object.freeze({
-        range: 225, radius: 225, cap: 2, debt: 0.6,
-        seconds: 4.5, specialRecovery: 0.12,
+        range: 225, radius: 225, cap: 2, debt: 0.9,
+        seconds: 8, specialRecovery: 0.12,
       }),
       charged: Object.freeze({
-        range: 290, radius: 290, cap: 4, debt: 1,
-        seconds: 6, specialRecovery: 0.18,
+        range: 290, radius: 290, cap: 4, debt: 1.5,
+        seconds: 12, specialRecovery: 0.18,
       }),
     }),
   });
   const rogueHeroFoundation = Object.freeze({
     classId: 'rogue',
+    // Rogue-only release cooldowns, independent of the other three classes.
+    normalCooldowns: Object.freeze([0, 3, 3, 6, 10, 7, 4, 10, 18]),
+    chargedCooldowns: Object.freeze([0, 7, 5, 12, 16, 12, 9, 16, 28]),
+    songMaxSeconds: 20,
+    songMaxRecoveryBonus: 1,
     weapon: Object.freeze({ kind: 'staff', instrument: 'suspended-jingle-bell', basicCue: 'bell-jingle' }),
     stats: Object.freeze({ hp: 90, mp: 60, power: 18, armor: 3, speed: 300 }),
     talents: Object.freeze({ power: 7, mana: 2, hp: 27, speed: 38 }),
@@ -6771,8 +6775,8 @@
       range: 220, primaryMultiplier: 0.8, splashMultiplier: 0.25,
       splashRadius: 220, finisherSplashRadius: 250,
       secondaryCap: 2, finisherSecondaryCap: 4,
-      // On a landed critical basic only; a separate, non-stacking boon family.
-      criticalCadence: Object.freeze({ seconds: 1.25, basicDamage: 0.02 }),
+      // Each landed critical basic adds a separate, rank-scaled Cadence.
+      criticalCadence: Object.freeze({ seconds: 2, basicDamage: 0.04 }),
     }),
     endure: Object.freeze({ duration: 2, floorHp: 1 }),
   });
