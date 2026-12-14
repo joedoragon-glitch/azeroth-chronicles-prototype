@@ -1,0 +1,164 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { shell } = require('./helpers/production-shell.cjs');
+const { completeFieldOpening } = require('./helpers/field-opening.cjs');
+const { scope, elements, events, frame } = shell('es', 'paladin', {
+  navigator: { maxTouchPoints: 5 },
+});
+const p = scope.Prototype,
+  g = p.game,
+  z = g.zone(),
+  w = elements.get('world');
+let time = 0;
+function step(n = 1) {
+  while (n--) frame((time += 50));
+}
+function tap(actor) {
+  const pt = p.renderer.screen(actor);
+  const ev = {
+    pointerType: 'touch',
+    pointerId: 2,
+    clientX: pt.x,
+    clientY: pt.y - 12,
+    button: 0,
+    preventDefault() {},
+  };
+  w.onpointerdown(ev);
+  w.onpointerup(ev);
+}
+function key(type, code) {
+  events[type].forEach((fn) => fn({ code, preventDefault() {} }));
+}
+step(10);
+const c = z.npcs.find((n) => n.kind === 'recruiter');
+Object.assign(g.hero, { x: c.x - 160, y: c.y });
+step(10);
+tap(c);
+assert.equal(g.hero.order?.tapNPC, c.id);
+assert.equal(g.snapshot().hero.order, null, 'temporary movement stays out of saves');
+step();
+assert(g.hero.x > c.x - 160);
+key('keydown', 'KeyA');
+assert.equal(g.hero.order, null);
+key('keyup', 'KeyA');
+tap(c);
+tap({ x: c.x - 200, y: c.y + 100 });
+assert.equal(g.hero.order?.tapNPC, undefined);
+tap(c);
+step(14);
+assert.equal(g.hero.order, null);
+assert.equal(elements.get('modal')?.hidden, false);
+assert(g.interactionDistance(c) < 115);
+p.closeMenu();
+completeFieldOpening(g);
+g.s.thornHeroInitiated = true;
+g.s.mercyTime = 0;
+z.props = [];
+z.buildings = [];
+z.npcs = [];
+g.s.party = [];
+Object.assign(g.hero, { x: 500, y: 500, order: null, basicCd: 0 });
+const enemy = (x) =>
+  g.makeEnemy(
+    { species: 'goblin', name: 'Target', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
+    { x, y: 500 },
+  );
+const near = enemy(560),
+  far = enemy(680);
+z.enemies = [near, far];
+g.updateEnemies = () => {};
+step(5);
+tap(near);
+assert.equal(g.selectedHeroTarget(), near);
+tap(far);
+assert.equal(g.hero.order?.tapEnemy, far.id);
+assert.equal(g.snapshot().hero.order, null, 'temporary movement stays out of saves');
+assert(g.manualHeroTargetLocked);
+assert.equal(g.selectedHeroTarget(), far);
+key('keydown', 'KeyA');
+key('keyup', 'KeyA');
+assert.equal(g.hero.order, null);
+assert.equal(g.selectedHeroTarget(), far);
+tap(far);
+step(12);
+assert.equal(g.hero.order, null);
+assert(g.basicInReach(far));
+step(20);
+assert(far.hp < far.maxHp);
+const x = g.hero.x;
+far.x += 200;
+step(20);
+assert.equal(g.hero.x, x, 'no pursuit after initial approach');
+assert.equal(g.selectedHeroTarget(), far);
+console.log(
+  'PASS NPC selection, manual override, replacement, arrival, lock transfer and one-time approach',
+);
+for (const charged of [false, true]) {
+  const { scope, events, frame } = shell('en', 'paladin');
+  const p = scope.Prototype,
+    g = p.game,
+    z = g.zone();
+  completeFieldOpening(g);
+  g.s.mercyTime = 0;
+  z.props = [];
+  z.buildings = [];
+  z.npcs = [];
+  g.s.party = [];
+  Object.assign(g.hero, { x: 500, y: 500, mp: 1000, maxMp: 1000, order: null, basicCd: 100 });
+  g.hero.skills[1] = 1;
+  g.hero.cd[1] = 1;
+  const e = g.makeEnemy(
+    { species: 'goblin', name: 'Target', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
+    { x: 575, y: 500 },
+  );
+  z.enemies = [e];
+  g.updateEnemies = () => {};
+  g.engage(e);
+  g.lockTappedEnemy(e);
+  let t = 0;
+  g.setPartyChargeClock(() => t / 1000);
+  const step = (n) => {
+    while (n--) frame((t += 50));
+  };
+  step(2);
+  for (const fn of events.keydown) fn({ code: 'KeyK', preventDefault() {} });
+  if (charged) step(6);
+  for (const fn of events.keyup) fn({ code: 'KeyK', preventDefault() {} });
+  assert.equal(p.queuedChargePresentation()[0]?.charged, charged);
+  e.x = 950;
+  assert.equal(g.hero.order, null);
+  for (let i = 0; i < 55 && !g.hero.order; i++) step(1);
+  assert.equal(g.hero.order?.type, 'skill-approach');
+  assert.equal(g.snapshot().hero.order, null, 'temporary movement stays out of saves');
+  assert.equal(g.hero.order.id, e.id);
+  assert.equal(g.hero.order.charged, charged);
+  assert.equal(g.hero.mp, 1000);
+  assert.equal(g.hero.cd[1], 0);
+  for (let i = 0; i < 70 && g.hero.order; i++) step(1);
+  assert.equal(g.hero.order, null);
+  assert(g.hero.x > 500 && g.hero.cd[1] > 0 && g.hero.mp === 1000 - g.skillManaCost(2, 1, charged));
+  assert.equal(g.hero.chargedCd[1] > 0, charged);
+  assert.equal(p.queuedChargePresentation().length, 0);
+}
+console.log('PASS normal and charged queue follow the same moving target once and pay on cast');
+
+const Campaign = require('../src/prototype/engine');
+const ranger = new Campaign('normal', 'ranger', () => 0.9);
+completeFieldOpening(ranger);
+ranger.s.mercyTime = 0;
+ranger.s.party = [];
+ranger.zone().props = [];
+ranger.zone().buildings = [];
+for (const d of [30, 90, 149, 150, 450, 451]) {
+  Object.assign(ranger.hero, { x: 500, y: 500, basicCd: 0, order: null });
+  const e = ranger.makeEnemy(
+    { species: 'goblin', name: 'Target', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
+    { x: 500 + d, y: 500 },
+  );
+  ranger.zone().enemies = [e];
+  ranger.engage(e);
+  ranger.s.projectiles = [];
+  assert.equal(ranger.castMovementBasic(), d <= 450);
+  assert.equal(ranger.s.projectiles.length, d <= 450 ? 1 : 0);
+}
+console.log('PASS Ranger close and maximum basic range');

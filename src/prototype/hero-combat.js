@@ -739,6 +739,23 @@
         }
         return enemy;
       }
+      // A direct tap never cycles to a different enemy or inherits an old selection.
+      lockTappedEnemy(enemy) {
+        if (this.peace || !enemy || enemy.hp <= 0 || enemy.neutral || enemy.returning ||
+          this.attackResetProtected(enemy) || !this.tacticalDirectTargetable(enemy) ||
+          dist(this.hero, enemy) > 680 || !this.line(this.hero, enemy)) return false;
+        this.manualHeroTargetId = this.s.heroTarget = enemy.id;
+        this.manualHeroTargetZone = this.zoneId;
+        this.manualHeroTargetLocked = true;
+        if (!this.basicInReach(enemy))
+          this.hero.order = { type: 'move', tapEnemy: enemy.id, zone: this.zoneId, stalled: 0 };
+        return true;
+      }
+      basicInReach(enemy) {
+        const rogue = this.hero.class === 'rogue';
+        return dist(this.hero, enemy) <= (rogue ? R.rogueHeroFoundation.basic.range : this.heroSkillRange(1)) &&
+          (rogue ? this.line(this.hero, enemy) : this.rangedLine(this.hero, enemy));
+      }
       holdHeroTarget(visible = () => true, preferredId = null) {
         if (this.peace) return null;
         let enemy = this.selectedHeroTarget();
@@ -1804,10 +1821,37 @@
         if (this.hero.order?.type === 'skill-approach') return false;
         return this.cast(1, null, false, null, true);
       }
-      cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false) {
-        // The unlocked Rogue songs are staged under the same unregistered
-        // class gate. Later performance families remain unavailable.
+      rushDestination(target) {
+        const gap = dist(this.hero, target);
+        return {
+          x: target.x - ((target.x - this.hero.x) / gap) * 100,
+          y: target.y - ((target.y - this.hero.y) / gap) * 100,
+        };
+      }
+      approachSkillTarget(target, slot, charged, encountersAtStart) {
+        if (!target || target.returning || this.hero.order?.navigation ||
+            !this.route(this.hero, target).length) return false;
+        this.hero.order = {
+          type: 'skill-approach', id: target.id, zone: this.zoneId,
+          slot, charged, encountersAtStart, stalled: 0,
+        };
+        return true;
+      }
+      cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false, queued = false) {
+        // Rogue songs keep their performer-centered area. Only a queued
+        // request may walk into range before calling the ordinary resolver.
         if (this.hero.class === 'rogue') {
+          if (queued && !automatic && targetId != null && this.skillReady(slot, charged) &&
+              this.hero.skills[slot - 1] && !this.peace && !this.mageSilenceActive(this.hero) &&
+              !this.hero.deathRollHeld && !this.hero.keeperHeld && !this.tacticalScatterState(this.hero) &&
+              !this.s.challenge.pending && !this.s.challenge.gameOver && this.hero.hp > 0 &&
+              (!charged || this.partyChargeRecovery(this.hero) <= 0)) {
+            const target = this.zone().enemies.find(e => e.id === targetId && e.hp > 0 &&
+              !e.neutral && !this.attackResetProtected(e) && this.tacticalDirectTargetable(e));
+            if (target && (dist(this.hero, target) > this.heroSkillRange(slot, charged) ||
+                !this.line(this.hero, target)))
+              return this.approachSkillTarget(target, slot, charged, encountersAtStart);
+          }
           if (slot === 1)
             return automatic && !charged ? this.castRogueBasic(targetId)
               : !automatic ? this.castRogueSkill1(targetId, !!charged, encountersAtStart)
@@ -1933,36 +1977,18 @@
               !this.attackResetProtected(e) &&
               this.tacticalDirectTargetable(e),
           );
-          if (
-            wanted &&
-            this.hero.mp >= this.skillManaCost(slot, rank, isCharged) &&
-            this.route(this.hero, wanted).length
-          ) {
-            this.hero.order = {
-              type: 'skill-approach',
-              id: wanted.id,
-              zone: this.zoneId,
-              slot,
-              charged: isCharged,
-              encountersAtStart,
-              stalled: 0,
-            };
-            return true;
-          }
-          return false;
+          return this.hero.mp >= this.skillManaCost(slot, rank, isCharged) &&
+            this.approachSkillTarget(wanted, slot, isCharged, encountersAtStart);
         }
         // A rushing melee strike must be able to reach the foe without crossing terrain.
         const dashFrom =
           slot === 6 && this.hero.class === 'paladin' && dist(this.hero, target) > 120
             ? { x: this.hero.x, y: this.hero.y }
             : null;
-        const dashTo = dashFrom
-          ? {
-              x: target.x - ((target.x - dashFrom.x) / dist(dashFrom, target)) * 100,
-              y: target.y - ((target.y - dashFrom.y) / dist(dashFrom, target)) * 100,
-            }
-          : null;
-        if (dashTo && !this.clearSegment(this.hero, dashTo)) return false;
+        const dashTo = dashFrom ? this.rushDestination(target) : null;
+        if (dashTo && !this.clearSegment(this.hero, dashTo))
+          return this.hero.mp >= this.skillManaCost(slot, rank, isCharged) &&
+            this.approachSkillTarget(target, slot, charged, encountersAtStart);
         if (slot === 3 && this.hero.class === 'ranger') {
           const living = [this.hero, ...this.activeLivingParty()].filter((u) => u.hp > 0);
           if (isCharged) {

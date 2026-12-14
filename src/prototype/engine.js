@@ -4787,11 +4787,16 @@
               !e.returning &&
               this.tacticalDirectTargetable(e),
           );
-          if (!target || pendingSkill.zone !== this.zoneId || h.hp <= 0) {
+          if (!target || this.attackResetProtected(target) || pendingSkill.zone !== this.zoneId || h.hp <= 0) {
             h.order = null;
           } else {
             const range = this.heroSkillRange(pendingSkill.slot, pendingSkill.charged);
-            if (dist(h, target) <= range && this.line(h, target)) {
+            // Sight can clear a corner before a full-width Paladin rush fits.
+            const gap = dist(h, target);
+            const clear = this.line(h, target) &&
+              (pendingSkill.slot !== 6 || h.class !== 'paladin' || gap <= 120 ||
+                this.clearSegment(h, this.rushDestination(target)));
+            if (gap <= range && clear) {
               // Cast through the ordinary resolver only after truly reaching
               // the target, preserving all skill costs, interrupts and cooldowns.
               h.order = null;
@@ -4809,13 +4814,15 @@
                   this.slowMovementFactor(h) *
                   this.mireBogMovementFactor(h) *
                   this.ashMovementFactor(h);
-              this.follow(h, target, speed, dt, Math.max(0, range - 15));
+              this.follow(h, target, speed, dt, clear ? Math.max(0, range - 15) : 10);
               if (dist(h, before) < 0.1) pendingSkill.stalled += dt;
               else pendingSkill.stalled = 0;
               // An unreachable foe never traps the player in an endless order.
               if (pendingSkill.stalled >= 2) h.order = null;
             }
           }
+        } else if (h.order.tapNPC != null || h.order.tapEnemy != null) {
+          this.advanceTapOrder(h.order, dt);
         } else if (h.order.type === 'move') {
           // Current map navigation only. Legacy hero 'attack' never enters
           // the active manual Skill 1 or passive-basic combat pathways.

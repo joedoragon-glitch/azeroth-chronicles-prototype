@@ -3985,6 +3985,37 @@
           return anchor;
         }
       }
+      // Movement does not consume a ready shot. All paths share its release and recovery.
+      archerBasic(u, e, d) {
+        if (u.cd <= 0) {
+          u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
+          const criticalReceipt = this.troopCriticalRelease(u, 'basic');
+          const shot = Math.max(1, d);
+          this.s.projectiles.push({
+            id: 'projectile-' + this.s.nextId++,
+            x: u.x,
+            y: u.y,
+            dx: (e.x - u.x) / shot,
+            dy: (e.y - u.y) / shot,
+            target: e.id,
+            damage: this.troopCriticalDamage(criticalReceipt, this.companionBasicAttackDamage(u)),
+            source: u.id,
+            ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
+            ...this.charmedProjectileFlight(u),
+          });
+          if (this.s.mode === 'developer')
+            this.developerCompanionTrackProjectile(u, 'Basic attack', this.s.projectiles.at(-1));
+          this.event('projectileLaunch', {
+            actor: 'companion',
+            role: 'archer',
+            source: u.id,
+            style: this.charmedCompanionProfile(u)?.style || 'arrow',
+            x: u.x,
+            y: u.y,
+            target: e.id,
+          });
+        }
+      }
       companionFight(u, e, living, dt) {
         this._tacticalPartyTargets.set(u.id, e.id);
         const monster = this.charmedCompanionProfile(u),
@@ -4007,7 +4038,9 @@
             // Ordinary Rangers keep their original covering-shot behavior.
             const defensiveSkill = !!monster && !!u.charmOrigin &&
               this.companionTrySkill(u, e);
-            if (!defensiveSkill) this.companionCoveringShot(u, e);
+            const covered = defensiveSkill || this.companionCoveringShot(u, e);
+            if (!monster && !covered && visible && d <= this.companionCombatReach(u))
+              this.archerBasic(u, e, d);
             this.follow(
               u,
               this.archerFallbackPoint(u, e, living),
@@ -4040,6 +4073,7 @@
             dist(anchor, e) <= this.companionCombatReach(u) &&
             this.rangedLine(anchor, e)
           ) {
+            if (!monster) this.archerBasic(u, e, d);
             this.follow(
               u,
               anchor,
@@ -4054,34 +4088,7 @@
             return;
           }
           if (this.companionTrySkill(u, e)) return;
-          if (u.cd <= 0) {
-            u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
-            const criticalReceipt = this.troopCriticalRelease(u, 'basic');
-            const shot = Math.max(1, d);
-            this.s.projectiles.push({
-              id: 'projectile-' + this.s.nextId++,
-              x: u.x,
-              y: u.y,
-              dx: (e.x - u.x) / shot,
-              dy: (e.y - u.y) / shot,
-              target: e.id,
-              damage: this.troopCriticalDamage(criticalReceipt, this.companionBasicAttackDamage(u)),
-              source: u.id,
-              ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
-              ...this.charmedProjectileFlight(u),
-            });
-            if (this.s.mode === 'developer')
-              this.developerCompanionTrackProjectile(u, 'Basic attack', this.s.projectiles.at(-1));
-            this.event('projectileLaunch', {
-              actor: 'companion',
-              role: 'archer',
-              source: u.id,
-              style: this.charmedCompanionProfile(u)?.style || 'arrow',
-              x: u.x,
-              y: u.y,
-              target: e.id,
-            });
-          }
+          this.archerBasic(u, e, d);
           return;
         }
         if (u.type !== 'soldier') return;

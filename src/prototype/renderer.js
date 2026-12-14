@@ -944,7 +944,12 @@
     }
     function drawOcclusionOutlines(entities, detail = null) {
       const pairsAt = detail ? now() : 0;
-      const pairs = occlusionPairs(entities, screen, spriteHeight);
+      const pairs = game.manaCombatActive() ? [] : occlusionPairs(entities, screen, spriteHeight);
+      const npcId = game.hero.order?.tapNPC;
+      if (npcId != null) {
+        const actor = entities.find(e => e.renderKind === 'npc' && e.id === npcId);
+        if (actor) pairs.push({ actor, position: screen(actor), front: [], selected: true });
+      }
       if (detail) {
         // Nested opt-in timings belong to occlusionMasks, not additional work.
         // The mask painter still follows the identical sequence when disabled.
@@ -1082,10 +1087,10 @@
         if (detail) detail.outlineCoverMs += Math.max(0, now() - coverAt);
         const compositeAt = detail ? now() : 0;
         edge.globalCompositeOperation = 'destination-in';
-        edge.drawImage(coverLayer.surface, 0, 0);
+        if (!pair.selected) edge.drawImage(coverLayer.surface, 0, 0);
         edge.globalCompositeOperation = 'source-over';
         ctx.save();
-        ctx.globalAlpha = 0.46;
+        ctx.globalAlpha = pair.selected ? 1 : 0.46;
         ctx.drawImage(
           edgeLayer.surface,
           Math.round(pair.position.x - centerX),
@@ -3200,7 +3205,7 @@
         // Reuse the bounded alpha-mask painter: no GPU readback or new texture.
         const overlayVisible = collectVisibleEntities();
         if (overlayMark) overlayMark('occlusionCandidates');
-        if (!game.manaCombatActive()) drawOcclusionOutlines(overlayVisible, overlayStages);
+        if (game.hero.order?.tapNPC != null || !game.manaCombatActive()) drawOcclusionOutlines(overlayVisible, overlayStages);
         if (overlayMark) overlayMark('occlusionMasks');
         if (overlayStages) {
           // Per-draw denominators: an expensive zero-mask draw falsifies the
@@ -3681,7 +3686,7 @@
         ctx.restore();
       }
       PrototypeEnemyVfxArt?.ground(ctx, screen, game, visualFx, effectRecorder);
-      if (!game.manaCombatActive()) drawOcclusionOutlines(entities);
+      if (game.hero.order?.tapNPC != null || !game.manaCombatActive()) drawOcclusionOutlines(entities);
       // Critical outlines and transient effects retain contrast through the night grade.
       PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder);
       for (const p of game.s.projectiles) drawProjectile(p);
@@ -3742,6 +3747,28 @@
       // Keep carried Wraith lanterns attached to the same idle/bob position
       // Canvas paints. Pixi needs the live presentation point, not just the
       // collision/foot anchor, and the result is in screen pixels.
+      touchActor(x, y) {
+        game = getGame();
+        let hit = null, best = Infinity;
+        const consider = (e, kind) => {
+          if (e.id == null || (kind === 'enemy' && (e.hp <= 0 || e.neutral))) return;
+          const scale = zoom(), foot = screen(e);
+          if (!e.harbor && (Math.abs(foot.x * scale - x) > 180 * scale ||
+              Math.abs(foot.y * scale - y) > 360 * scale)) return;
+          const visual = presentEntity(e, kind), p = screen(visual);
+          const height = spriteHeight(visual) * scale;
+          const dx = Math.abs(x - p.x * scale), dy = y - p.y * scale;
+          if (dx > Math.max(22, height * 0.38) || dy > 10 || dy < -Math.max(34, height)) return;
+          const score = Math.hypot(dx, dy + height * 0.4);
+          if (score < best) {
+            hit = { kind, id: e.id };
+            best = score;
+          }
+        };
+        for (const n of game.visibleNPCs()) consider(n, 'npc');
+        for (const e of game.zone().enemies) consider(e, 'enemy');
+        return hit;
+      },
       visualPositionFor: (visual) => {
         game = getGame();
         const p = visualPosition(visual, screen(visual));
