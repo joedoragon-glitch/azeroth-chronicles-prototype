@@ -7197,6 +7197,157 @@
         }
         ctx.restore();
       }
+      // Cuffs and mail follow the same wrist coordinates as the weapon grips.
+      function armMail(side, x, y) {
+        mailPatch([
+          [side * 8, -19],
+          [side * 13.5, -18],
+          [side * 16, -11],
+          [x + side * 2.6, y - 3.8],
+          [x + side * 2.1, y - 0.5],
+          [x - side * 2.7, y + 0.1],
+          [side * 11.2, -9],
+          [side * 7.5, -14],
+        ]);
+        softPoly(
+          [
+            [x - side * 2.6, y - 3.7],
+            [x + side * 2.7, y - 4.4],
+            [x + side * 3.1, y - 1.9],
+            [x - side * 2.1, y - 1.1],
+          ],
+          '#929c99',
+          0.8,
+        );
+        line(
+          [
+            [x - side * 1.8, y - 3.2],
+            [x + side * 2, y - 3.8],
+          ],
+          '#c8c9b4',
+          0.75,
+        );
+      }
+      function gauntlet(x, y) {
+        shaped(
+          '#625743',
+          () => {
+            ctx.moveTo(x - 2.8, y - 3.1);
+            ctx.quadraticCurveTo(x - 0.3, y - 4.3, x + 2.2, y - 2.9);
+            ctx.quadraticCurveTo(x + 3.7, y - 1.4, x + 3.1, y + 1.5);
+            ctx.quadraticCurveTo(x + 2.5, y + 3.5, x, y + 3.5);
+            ctx.lineTo(x - 2.8, y + 2);
+            ctx.quadraticCurveTo(x - 3.8, y - 0.5, x - 2.8, y - 3.1);
+          },
+          0.85,
+        );
+        shaped(
+          '#a3aaa6',
+          () => {
+            ctx.moveTo(x - 2.5, y - 2.1);
+            ctx.quadraticCurveTo(x - 0.5, y - 3.4, x + 2, y - 2.4);
+            ctx.lineTo(x + 2.7, y - 0.8);
+            ctx.lineTo(x + 1.6, y + 0.4);
+            ctx.lineTo(x - 2.6, y - 0.3);
+          },
+          0.65,
+        );
+        for (const d of [0.8, 2.1])
+          line(
+            [
+              [x - 2.3, y + d],
+              [x + 0.8, y + d + 0.25],
+            ],
+            '#b4a58a',
+            0.65,
+          );
+        shaped(
+          '#8d8b7b',
+          () => {
+            ctx.moveTo(x + 2.4, y - 1.7);
+            ctx.quadraticCurveTo(x + 0.2, y - 1.9, x - 0.3, y + 0.1);
+            ctx.quadraticCurveTo(x + 0.7, y + 1.5, x + 2.9, y + 0.5);
+          },
+          0.65,
+        );
+      }
+      function knightSword(x, y) {
+        // Fourteenth-century one-handed arming sword; restrained steel hilt,
+        // tapered double-edged blade, shallow fuller and small wheel pommel.
+        const g = y - 5.1;
+        shaped(
+          '#a8b8bc',
+          () => {
+            ctx.moveTo(x - 2.7, g - 1.5);
+            ctx.lineTo(x - 1.65, g - 23.5);
+            ctx.lineTo(x, g - 29);
+            ctx.lineTo(x + 1.65, g - 23.5);
+            ctx.lineTo(x + 2.7, g - 1.5);
+            ctx.lineTo(x, g - 0.7);
+          },
+          0.95,
+        );
+        shaped(
+          '#728892',
+          () => {
+            ctx.moveTo(x, g - 28);
+            ctx.lineTo(x + 1.65, g - 23.5);
+            ctx.lineTo(x + 2.7, g - 1.5);
+            ctx.lineTo(x, g - 0.7);
+          },
+          0.4,
+        );
+        line(
+          [
+            [x - 1.1, g - 23],
+            [x - 2, g - 3.5],
+          ],
+          '#e4e7da',
+          0.65,
+        );
+        line(
+          [
+            [x, g - 20],
+            [x, g - 4],
+          ],
+          '#536975',
+          0.8,
+        );
+        softRect(x - 1.5, g + 1, 3, 10.1, '#5d4635', 0.7);
+        for (const k of [2.5, 4.5, 6.5, 8.5])
+          line(
+            [
+              [x - 1.2, g + k],
+              [x + 1.1, g + k + 0.5],
+            ],
+            '#aa8865',
+            0.55,
+          );
+        shaped(
+          '#aeb5af',
+          () => {
+            ctx.moveTo(x - 5.7, g - 0.9);
+            ctx.lineTo(x - 2.4, g - 1.4);
+            ctx.lineTo(x + 2.4, g - 1.4);
+            ctx.lineTo(x + 5.7, g - 0.9);
+            ctx.lineTo(x + 5.7, g + 0.7);
+            ctx.lineTo(x + 2.4, g + 1.1);
+            ctx.lineTo(x - 2.4, g + 1.1);
+            ctx.lineTo(x - 5.7, g + 0.7);
+          },
+          0.8,
+        );
+        line(
+          [
+            [x - 4.7, g - 0.5],
+            [x + 4.7, g - 0.5],
+          ],
+          '#e2dfcf',
+          0.55,
+        );
+        oval(x, g + 11.4, 2.45, 2.2, '#929e9f');
+        oval(x, g + 11.4, 1.05, 0.95, '#c1c5b6');
+      }
       function heater(x, y, c) {
         shaped('#b2a479', () => {
           ctx.moveTo(x - 9.4, y - 12);
@@ -7212,6 +7363,8 @@
           ctx.quadraticCurveTo(x + 5.7, y + 8, x, y + 12.5);
           ctx.quadraticCurveTo(x - 5.7, y + 8, x - 7.2, y + 1);
         }, 0.65);
+        line([[x - 7.8, y - 9.2], [x - 7.3, y + 1], [x - 4.8, y + 7]], '#d2c5a0', 0.6);
+        line([[x + 7.8, y - 9.2], [x + 7.3, y + 1], [x + 4.8, y + 7]], '#625f53', 0.65);
         line([[x, y - 8], [x, y + 8]], '#dfc67f', 1.7);
         line([[x - 4, y - 3], [x + 4, y - 3]], '#dfc67f', 1.7);
       }
@@ -7260,12 +7413,16 @@
           ctx.quadraticCurveTo(16, -9, 10, -21);
         });
         line([[-14, -7], [-15, 9], [-6, 11]], '#a09b76', 0.9);
+        line([[14, -7], [15, 9], [6, 11]], '#a09b76', 0.9);
       }
+      const swordX = 21,
+        swordY = crowned ? -5 : 2,
+        shieldX = crowned ? -20 : -19,
+        shieldHandX = shieldX + 9.1;
       humanoid('#a08c69', skin, 1, false);
       for (const s of [-1, 1]) {
         mailPatch([[s * 2, 1], [s * 9, 1], [s * 9, 11], [s * 3, 11]]);
-        mailPatch([[s * 8, -19], [s * 13, -18], [s * 16, -10], [s * 17, -3], [s * 12, -1], [s * 9, -10]]);
-        line([[s * 12, -3], [s * 16, -4]], '#b7a17b', 1);
+        armMail(s, s < 0 ? shieldHandX : swordX, s < 0 ? -1 : swordY);
       }
       mailPatch([[-10, -18], [0, -22], [10, -18], [11, 4], [13, 8], [2, 9], [0, 5], [-2, 9], [-13, 8], [-11, 4]]);
       shaped(surcoat, () => {
@@ -7295,10 +7452,11 @@
       line([[-3.8, -13], [3.8, -13]], trim, 1.8);
       if (crowned) poly([[0, -17], [2, -14], [0, -11], [-2, -14]], '#b595b7');
       helm();
-      grip(-15, -1, '#807361');
-      heater(crowned ? -20 : -19, -1, surcoat);
-      sword(18, crowned ? -16 : -7);
-      grip(20, crowned ? -5 : 2, '#807361');
+      // The shield overlaps the back of the gripping hand, not the arm's wrist.
+      gauntlet(shieldHandX, -1);
+      heater(shieldX, -1, surcoat);
+      knightSword(swordX, swordY);
+      gauntlet(swordX, swordY);
     }
 
     function protectedSmithBody(color, head = skin, bulk = 1) {

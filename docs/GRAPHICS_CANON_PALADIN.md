@@ -8,6 +8,10 @@ The owner explicitly approved both proposed columns of the isolated Canvas previ
 
 Generate fresh actual production-drawing gallery images using `node tools/visual-review/paladin-procedural-gallery.cjs`; old captures and retained raster/idle art remain historical. Candidate only; native render/CI and merge/publication are separate gates.
 
+## 14 December 2026 follow-up correction (current candidate)
+
+Owner requested connected sword arm and hand on both forms, refined hands, symmetrical regular cape edging and a period-appropriate sword and shield, with the same quality of craft as the Rogue art pass. The previous preview remains historical evidence; its generic sword and hand/cape treatment are superseded. Use a one-handed arming sword with tapered double-edged steel blade, shallow fuller, short wrapped grip, straight crossguard and small wheel pommel, informed by the [Royal Armouries 1300–1399 sword](https://royalarmouries.org/collection/object/object-29). Retain the heater shield, existing armour and class identity. Cuffs overlap the articulated gloves at the same wrist coordinates; the shield occludes the rear grip as appropriate. No general weapon helper changes. Native visual review of this corrected candidate is pending.
+
 ## Historical October brief
 
 This is the first asset-specific brief under the canonical sprite contract.

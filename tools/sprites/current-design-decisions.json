@@ -48,7 +48,7 @@
       "selectedRepresentation": "procedural"
     },
     "hero:paladin": {
-      "traits": "Owner approved the exact 14 December 2026 procedural Canvas comparison for regular and crowned Paladin: gambeson, mail hauberk and chausses, riveted Visby-inspired surcoat, great helm, heater shield with cross, original sword and cape; Emperor retains violet mantle and gold crown. Retained raster and idle frames are historical comparison/rollback, not selected bodies.",
+      "traits": "Owner approved the exact 14 December 2026 procedural Canvas comparison for regular and crowned Paladin: gambeson, mail hauberk and chausses, riveted Visby-inspired surcoat, great helm, heater shield with cross, one-handed tapered steel arming sword with fuller, straight crossguard, leather grip and wheel pommel; linked mail sleeves, articulated gauntlets and symmetric cape edging; Emperor retains violet mantle and gold crown. The 14 December follow-up owner correction supersedes the old sword and hand/cape treatment. Retained raster and idle frames are historical comparison/rollback, not selected bodies.",
       "decisionDocuments": ["docs/PROCEDURAL_CHARACTER_QUICKFIX_20261020.md", "docs/GRAPHICS_CANON_PALADIN.md"],
       "handoffs": [
         "tools/sprites/design-handoffs/approved-art-raster-hero-paladin.json",
