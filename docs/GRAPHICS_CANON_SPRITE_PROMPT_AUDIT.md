@@ -1,8 +1,10 @@
-> **31 October 2026 inventory reconciliation:** The following 231-entry Phase 2A audit is historical. The maintained [sprite catalog](GRAPHICS_CANON_SPRITE_PROMPTS.md) now contains 297 stable decisions (281 potential image prompts, 16 procedural), with the playable fourth hero Rogue/Pícara and all unused/historical sprite identities retained. New image requests follow [official brand identity](BRAND_IDENTITY.md). No artwork generation or activation was authorized by this documentation update.
+> **31 October 2026 inventory reconciliation:** The following 231-entry Phase 2A audit is historical. The maintained [sprite catalog](GRAPHICS_CANON_SPRITE_PROMPTS.md) contained 297 stable decisions (281 potential image prompts, 16 procedural) at that checkpoint, with the playable fourth hero Rogue/Pícara and all unused/historical sprite identities retained. New image requests follow [official brand identity](BRAND_IDENTITY.md). No artwork generation or activation was authorized by this documentation update.
 
 > **Historical specification — 19 October 2026:** This catalog/plan records an earlier source census or requirement. It is not a present production queue or proof of current coverage. Later decisions and [current reconciliation](NEXT_UPDATE_RECONCILIATION_20261018.md) govern future scope; development is paused. Preserve stable IDs and provenance.
 
 # Current scope supersession
+
+14 December 2026: ID 297 is now KEEP PROCEDURAL for both Rogue forms by owner decision; current totals 297 decisions, 280 GENERATE, 0 ALIAS, 17 PROCEDURAL. Prior totals below are historical.
 
 The historical Phase 2A audit below describes the original 231-entry checkpoint. The current audit is SPRITE_SCOPE_RECONCILIATION.md: 296 decisions, 280 GENERATE, 0 ALIAS, 16 PROCEDURAL. Current Full camps, Crown ranged/guard bodies and regional additions have their own entries; three obsolete closed cages are no longer generation tasks. The inventory is open. Historical totals and conclusions below are not current production instructions.
 

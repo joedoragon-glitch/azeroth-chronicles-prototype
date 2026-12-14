@@ -12,6 +12,10 @@ Generate fresh actual production-drawing gallery images using `node tools/visual
 
 Owner requested connected sword arm and hand on both forms, refined hands, symmetrical regular cape edging and a period-appropriate sword and shield, with the same quality of craft as the Rogue art pass. The previous preview remains historical evidence; its generic sword and hand/cape treatment are superseded. Use a one-handed arming sword with tapered double-edged steel blade, shallow fuller, short wrapped grip, straight crossguard and small wheel pommel, informed by the [Royal Armouries 1300–1399 sword](https://royalarmouries.org/collection/object/object-29). Retain the heater shield, existing armour and class identity. Cuffs overlap the articulated gloves at the same wrist coordinates; the shield occludes the rear grip as appropriate. No general weapon helper changes. Native visual review of this corrected candidate is pending.
 
+## 14 December final full-refinement approval (current candidate)
+
+Owner approved applying the entire refinement following annotated feedback. The AI-generated review illustration is design intent only, not installed or an exact renderer capture. Production draws a continuous cloth chest with subtle facets, alternating interlocking mail rings, finer helm slits and ridge, uniform steel finger/thumb plates, sword at a shared closer wrist anchor, a continuous shield rim without redundant highlights, mirrored cape folds and edging, leather boots with soles, and a restrained faceted crown with the same silhouette and gem. Removed the generic humanoid underpainting from this specific drawing to prevent stray tan arms. Preserve the native foot anchor, all unrelated classes and open-face Dark Lord. Actual candidate visual acceptance and final CI remain separate from this design approval. Reconciled with main `5de6ec32` including merged Rogue #922.
+
 ## Historical October brief
 
 This is the first asset-specific brief under the canonical sprite contract.

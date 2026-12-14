@@ -1,6 +1,14 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { render, preview } = require('../tools/visual-review/paladin-procedural-gallery.cjs');
+const fs = require('node:fs');
+const path = require('node:path');
+const source = fs.readFileSync(path.join(__dirname, '../src/prototype/visuals.js'), 'utf8');
+const body = source.slice(source.indexOf('function paladinHero('), source.indexOf('function protectedSmithBody('));
+assert(!body.includes("humanoid("), 'no shared tan underarm');
+assert(body.includes("const swordX = 15.8"), 'closer sword grip');
+assert(!body.includes("line([[-8, -7], [8, -7]]"), 'no hard chest seam');
+assert(!body.includes("#625743"), 'no mixed-material glove fingers');
 assert.deepEqual(preview.variants.map(v => v.entity.crowned), [false, true]);
 for (const zoom of [1, 1.5, 4]) {
   const images = preview.variants.map(variant => {
