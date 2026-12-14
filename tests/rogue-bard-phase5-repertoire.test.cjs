@@ -59,12 +59,12 @@ try {
   assert.equal(songEffects.length,1);
   assert.equal(songEffects[0].allies,1);
   const boon = g.rogueSongBoon(unit,'quickstep');
-  assert(boon.move <= 0.12 && boon.recovery <= 0.08);
+  assert(boon.move === 0.12 && boon.recovery === 0.06);
   g.hero.cd[1] = 0;
   assert.equal(g.cast(2, foe.id, true), true,'charged family available');
-  assert(Math.abs(g.rogueSongBoon(unit,'quickstep').move - 0.20) < 1e-8,
+  assert(Math.abs(g.rogueSongBoon(unit,'quickstep').move - 0.30) < 1e-8,
     'normal and charged movement bonuses add while both last');
-  assert(Math.abs(g.cooldownRecoveryElapsed(unit,1) - 1.13) < 1e-8,
+  assert(Math.abs(g.cooldownRecoveryElapsed(unit,1) - 1.16) < 1e-8,
     'normal and charged generic cooldown recovery contributions add');
   const earlySave = g.snapshot();
   assert(!JSON.stringify(earlySave).includes('quickstep'),
@@ -86,14 +86,14 @@ try {
     g.cooldownRecoveryElapsed(g.hero,1), 'Rogue specials recover faster than her basic');
   assert(g.cooldownRecoveryElapsed(unit,1,false,true) >
     g.cooldownRecoveryElapsed(unit,1,false,false),'special-only acceleration');
-  assert(Math.abs(g.cooldownRecoveryElapsed(unit,1,false,true)-1.25)<1e-8,
-    'tap Quickstep and tap Borrowed Time contribute exactly 25%');
+  assert(Math.abs(g.cooldownRecoveryElapsed(unit,1,false,true)-1.28)<1e-8,
+    'both Quicksteps and tap Borrowed Time contribute exactly 28%');
   g.hero.cd[5] = 0;
   assert.equal(g.cast(6,foe.id,true),true,'charged Skill 6 stacks with both tap songs');
-  assert(Math.abs(g.cooldownRecoveryElapsed(unit,1,false,true)-1.43)<1e-8,
-    'all three song contributions exceed the old arbitrary 25% cap');
+  assert(Math.abs(g.cooldownRecoveryElapsed(unit,1,false,true)-1.46)<1e-8,
+    'four song contributions add below the B1 recovery ceiling');
   assert.equal(g.cast(6,foe.id),false);
-  g.s.time += 9;
+  g.s.time += 12.1;
   assert.equal(g.rogueSongBoon(unit,'quickstep'),null);
   assert.equal(g.rogueSongBoon(unit,'borrowedTime'),null);
   assert.equal(g.cooldownRecoveryElapsed(unit,1),1);
@@ -104,15 +104,15 @@ try {
   const priorEnemyAttack = foe.damage, previousUnitDamage = unit.damage;
   assert.equal(g.cast(7,foe.id),true);
   assert(foe.weakenUntil > g.s.time && foe.weakenFraction > 0);
-  assert(g.rogueSongBoon(unit,'firmFooting')?.outgoing === 0.05);
-  assert.equal(g.rogueSongBoon(g.hero,'firmFooting')?.outgoing, 0.05);
+  assert(g.rogueSongBoon(unit,'firmFooting')?.outgoing === 0.15);
+  assert.equal(g.rogueSongBoon(g.hero,'firmFooting')?.outgoing, 0.15);
   assert.equal(unit.damage,previousUnitDamage,'no permanent stat modification');
   assert.equal(foe.damage,priorEnemyAttack,'hostile native attack untouched');
   assert(Reference.describe(g,7)?.charge.metrics.some((m)=>m.key==='outgoing'));
   g.hero.cd[6] = 0;
   assert.equal(g.cast(7,foe.id,true),true);
-  assert(Math.abs(g.rogueSongBoon(unit,'firmFooting').outgoing - 0.13) < 1e-8,
-    'normal +5% and charged +8% outgoing bonuses combine');
+  assert(Math.abs(g.rogueSongBoon(unit,'firmFooting').outgoing - 0.37) < 1e-8,
+    'normal +15% and charged +22% outgoing bonuses combine');
   // Prior Skill 7 knockbacks can put the heroine beyond the next song's
   // friendly radius. Move into the real footprint before testing self-buffs.
   g.hero.x = foe.x - 80;
@@ -153,20 +153,20 @@ try {
   const hitBefore = foe.hp;
   assert.equal(g.cast(8,foe.id),true);
   assert(foe.hp < hitBefore);
-  assert(Math.abs(g.criticalPartyChance(unit.id)-chanceBefore-0.04) < 1e-8);
-  assert(Math.abs(g.criticalPartyChance('hero')-heroChance-0.04) < 1e-8,
+  assert(Math.abs(g.criticalPartyChance(unit.id)-chanceBefore-0.08) < 1e-8);
+  assert(Math.abs(g.criticalPartyChance('hero')-heroChance-0.08) < 1e-8,
     'Finale grants Rogue the same temporary critical chance as companions');
   assert(g.rogueCompanionSpecialDamage(unit,100) > 100);
   g.hero.cd[7] = 0;
   assert.equal(g.cast(8,foe.id,true),true);
-  assert(Math.abs(g.rogueSongBoon(unit,'finale').criticalChance - 0.10) < 1e-8,
+  assert(Math.abs(g.rogueSongBoon(unit,'finale').criticalChance - 0.20) < 1e-8,
     'both distinct Finale critical opportunities combine');
   // Skill 5: ephemeral two-station ceiling, no benefit outside footprints,
   // and direct native slow pulses rather than a new permanent actor.
   g.hero.cd[4] = 0;
   assert.equal(g.cast(5,foe.id),true);
-  assert(g.rogueStationProtection(unit)?.resistance === 0.25);
-  assert(g.rogueStationProtection(g.hero)?.resistance === 0.25);
+  assert(g.rogueStationProtection(unit)?.resistance === 0.35);
+  assert(g.rogueStationProtection(g.hero)?.resistance === 0.35);
   const originalLine = g.line;
   let heroSightlineChecks = 0;
   g.line = function(from, to, ...args) {
@@ -174,11 +174,11 @@ try {
     return originalLine.call(this, from, to, ...args);
   };
   for (let i = 0; i < 40; i++)
-    assert(g.rogueStationProtection(g.hero)?.resistance === 0.25);
+    assert(g.rogueStationProtection(g.hero)?.resistance === 0.35);
   assert.equal(heroSightlineChecks, 0,
     'unchanged hero position/time reuses the prior sightline result');
   g.hero.x += 1;
-  assert(g.rogueStationProtection(g.hero)?.resistance === 0.25);
+  assert(g.rogueStationProtection(g.hero)?.resistance === 0.35);
   assert(heroSightlineChecks <= 2, 'one position change checks at most two stations');
   g.hero.x -= 1;
   g.line = originalLine;
@@ -186,9 +186,9 @@ try {
   assert(foe.slow > 0);
   g.hero.cd[4] = 0;
   assert.equal(g.cast(5,foe.id,true),true);
-  assert(Math.abs(g.rogueStationProtection(unit).resistance - 0.65) < 1e-8,
+  assert(Math.abs(g.rogueStationProtection(unit).resistance - 0.85) < 1e-8,
     'overlapping normal and charged station Slow protection adds');
-  assert(g.rogueStationProtection(g.hero)?.ward === 0.06);
+  assert(g.rogueStationProtection(g.hero)?.ward === 0.12);
   const savedStation = g.snapshot();
   assert(!JSON.stringify(savedStation).includes('pulseDamage'));
   unit.x += 400;
@@ -332,7 +332,7 @@ try {
     assert.equal(receipt.y,h.y);
     assert.equal(receipt.radius,radius);
     assert.equal(sample.g.rogueSongBoon(h,'firmFooting')?.outgoing,
-      charged?0.08:0.05,'performer retains damage buff after target displacement');
+      charged?0.22:0.15,'performer retains damage buff after target displacement');
     assert(sample.foe.x>=prior,'enemy push must not move primary toward Rogue');
   }
   // Every performance needs a lawful hostile within Rogue's own area.
@@ -376,7 +376,7 @@ try {
     const previous=sample.foe.hp;
     assert(campaign.castRogueBasic(sample.foe.id));
     const actual=previous-sample.foe.hp;
-    const expected=(campaign.power()+12)*R.rogueHeroFoundation.basic.primaryMultiplier*1.05;
+    const expected=(campaign.power()+12)*R.rogueHeroFoundation.basic.primaryMultiplier*1.15;
     assert(Math.abs(actual-expected)<1e-6,
       'Skill 1 heroine refrain actually increases her automatic basic hit');
   }
@@ -411,8 +411,8 @@ try {
     const sample=fresh(), campaign=sample.g, hero=campaign.hero,
       ally=sample.unit, form=R.roguePerformances[4][charged?'charged':'tap'];
     hero.skills[3]=1;
-    hero.hp-=20;
-    ally.hp-=20;
+    hero.hp *= 0.5;
+    ally.hp *= 0.5;
     const beforeHero=hero.hp, beforeAlly=ally.hp;
     assert(campaign.cast(4,sample.foe.id,charged));
     for(let second=0;second<form.seconds;second++){
@@ -437,7 +437,7 @@ try {
     const second=sample.foe.hp;
     assert(campaign.damage(sample.foe,100,'hero'));
     const unbuffed=second-sample.foe.hp;
-    assert(Math.abs(buffed/unbuffed-1.05)<1e-6,
+    assert(Math.abs(buffed/unbuffed-1.15)<1e-6,
       'Skill 7 heroine damage multiplier applies in the shared damage resolver');
   }
   {
@@ -445,14 +445,14 @@ try {
     hero.skills[7]=1;
     const beforeChance=campaign.criticalPartyChance('hero');
     assert(campaign.cast(8,sample.foe.id));
-    assert(Math.abs(campaign.criticalPartyChance('hero')-beforeChance-.04)<1e-8);
+    assert(Math.abs(campaign.criticalPartyChance('hero')-beforeChance-.08)<1e-8);
     const first=sample.foe.hp;
     assert(campaign.damage(sample.foe,100,'hero'));
     const special=first-sample.foe.hp;
     const second=sample.foe.hp;
     assert(campaign.damage(sample.foe,100,'hero',{automaticBasic:true}));
     const basic=second-sample.foe.hp;
-    assert(Math.abs(special/basic-1.04)<1e-6,
+    assert(Math.abs(special/basic-1.12)<1e-6,
       'Skill 8 heroine bonus affects special hits but not automatic basics');
   }
   // Non-Rogue classes retain their exact original cooldown/movement behavior.
