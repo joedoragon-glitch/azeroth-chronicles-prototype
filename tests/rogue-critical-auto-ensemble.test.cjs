@@ -53,8 +53,8 @@ function basic(g, primary) {
   return g.cast(1, primary.id, false, null, true);
 }
 const { seconds, basicDamage } = R.rogueHeroFoundation.basic.criticalCadence;
-assert.equal(seconds, 1.25);
-assert.equal(basicDamage, 0.02);
+assert.equal(seconds, 2);
+assert.equal(basicDamage, 0.04);
 assert.equal(Levels.ACTIONS['hero/rogue/auto'].lever, 'damage');
 try {
   {
@@ -127,15 +127,15 @@ try {
   {
     const a = arena(), { g, primary, near } = a;
     assert(g.cast(1, primary.id), 'manual Skill 1 active');
-    assert.equal(g.rogueSongBoon(g.hero, 'refrain')?.basicDamage, 0.05);
+    assert.equal(g.rogueSongBoon(g.hero, 'refrain')?.basicDamage, 0.15);
     assert.equal(g.companionBasicAttackDamage(near),
-      g.companionAttackDamage(near) * 1.05);
-    g.s.time += 3.9;
+      g.companionAttackDamage(near) * 1.15);
+    g.s.time += 7.9;
     assert(basic(g, primary), 'critical auto while stronger refrain active');
-    assert.equal(g.rogueSongBoon(g.hero, 'refrain')?.basicDamage, 0.05);
+    assert.equal(g.rogueSongBoon(g.hero, 'refrain')?.basicDamage, 0.15);
     assert.equal(g.companionBasicAttackDamage(near),
-      g.companionAttackDamage(near) * 1.07,
-      'normal refrain and distinct critical cadence add to +7%');
+      g.companionAttackDamage(near) * 1.19,
+      'normal refrain and distinct critical cadence add to +19%');
     const damage = [];
     const original = g.damage.bind(g);
     g.damage = (e, amount, source, options) => {
@@ -144,16 +144,16 @@ try {
     };
     assert(basic(g, primary), 'second critical auto with both benefits still live');
     assert.equal(g.rogueSongBoon(g.hero, 'cadence')?.basicDamage, basicDamage * 2,
-      'each overlapping critical automatic performance contributes its own +2%');
+      'each overlapping critical automatic performance contributes its own +4%');
     assert.equal(g.companionBasicAttackDamage(near),
-      g.companionAttackDamage(near) * 1.09,
-      'normal Skill 1 + two legal critical pulses total +9%');
+      g.companionAttackDamage(near) * 1.23,
+      'normal Skill 1 + two legal critical pulses total +23%');
     assert(damage.length === 1, 'captured next legal primary basic');
     const expectedBasic = (g.power() + 12) * R.rogueHeroFoundation.basic.primaryMultiplier *
       (1 + 0.15 * (g.hero.skills[0] - 1)) * g.constructor.rules.basicAttackCombo.multipliers[1] *
-      1.07 * 1.2;
+      1.19 * 1.2;
     assert(Math.abs(damage[0] - expectedBasic) < 1e-8,
-      'Rogue next basic uses prior +7% before existing critical multiplier');
+      'Rogue next basic uses prior +19% before existing critical multiplier');
     g.s.time += 0.11;
     assert.equal(g.rogueSongBoon(g.hero, 'refrain'), null,
       'critical basic does not extend manual refrain');
