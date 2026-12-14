@@ -6689,8 +6689,7 @@
     // Canvas renderer and Pixi's procedural fallback, never game/save state.
     function rogueBellStaff(crowned = false) {
       const brass = crowned ? '#e0be77' : '#d6b16b';
-      // ONE suspended spherical jingle bell on a hooked staff. Its head stays
-      // separate from the shaft and from the Mage's crystal-staff silhouette.
+      // One suspended spherical jingle bell, at the original weapon anchor.
       line(
         [
           [17, 13],
@@ -6701,21 +6700,27 @@
       );
       line(
         [
-          [18, 11],
-          [18, -43],
+          [17.7, 12],
+          [17.7, -43],
         ],
         '#a57a4d',
-        1.1,
+        1.35,
       );
-      shaped(
-        brass,
-        () => {
-          ctx.moveTo(15, -44);
-          ctx.bezierCurveTo(14, -52, 24, -54, 29, -49);
-          ctx.lineTo(28, -46);
-          ctx.bezierCurveTo(24, -51, 19, -49, 19, -43);
-        },
-        0.85,
+      shaped(brass, () => {
+        ctx.moveTo(14.7, -43);
+        ctx.bezierCurveTo(13.5, -53, 23.7, -55, 29, -49);
+        ctx.lineTo(27.8, -46);
+        ctx.bezierCurveTo(24, -51, 19, -49, 19.3, -43);
+      }, 1);
+      line(
+        [
+          [16.5, -45],
+          [18, -49],
+          [23, -50.7],
+          [26.3, -48.8],
+        ],
+        '#f5d895',
+        0.9,
       );
       oval(28, -47, 2.4, 2.1, '#a67a46');
       line(
@@ -6727,16 +6732,27 @@
         1.7,
       );
       oval(28, -35, 8, 8, brass);
-      fillOval(25, -38, 2.8, 3.1, '#f6df9f', 0.65);
+      ctx.save();
+      ctx.fillStyle = '#b38245';
+      ctx.beginPath();
+      ctx.moveTo(30, -42);
+      ctx.bezierCurveTo(37, -38, 36.6, -30, 30, -27.5);
+      ctx.quadraticCurveTo(23, -27, 21.5, -32);
+      ctx.quadraticCurveTo(32, -29, 31, -36);
+      ctx.quadraticCurveTo(32, -40, 30, -42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      fillOval(25, -38, 2.8, 3.1, '#f6df9f', 0.82);
       line(
         [
           [22.5, -33.5],
           [33.5, -33.5],
         ],
-        '#795035',
+        '#624734',
         1.8,
       );
-      oval(28, -29.5, 1.7, 1.5, '#624734');
+      oval(28, -29.5, 1.7, 1.5, '#49362e');
       line(
         [
           [25.5, -32],
@@ -6746,6 +6762,8 @@
         '#b37d3d',
         0.85,
       );
+      for (const y of [-43, -10, 10])
+        softRect(14.4, y, 5.2, 2.6, brass, 0.65);
       softRect(14.7, -6, 4.6, 10, crowned ? '#6e405b' : '#614163', 1);
       for (const y of [-3, 1])
         line(
@@ -6761,190 +6779,366 @@
     function rogueHero(crowned = false) {
       const complexion = '#986548',
         darkHair = '#1b1723',
-        goldTrim = crowned ? '#e0be77' : '#d6b16b';
-      // World-space foot anchor matches the existing heroes. Clothing, hair,
-      // weapon and crown never respond to time, facing or combat state.
-      shaped(crowned ? '#2b2039' : '#382b4e', () => {
-        ctx.moveTo(-8, -20);
-        ctx.bezierCurveTo(-20, -15, -19, -1, -20, 10);
-        ctx.quadraticCurveTo(-9, 14, -1, 9);
-        ctx.quadraticCurveTo(13, 17, 18, 9);
-        ctx.quadraticCurveTo(12, -6, 9, -20);
+        goldTrim = crowned ? '#e0be77' : '#d6b16b',
+        plum = '#614163',
+        violet = '#382b4e',
+        copper = '#ba6e42';
+      // Owner-approved December silhouette. Same static foot/weapon anchors,
+      // no shared humanoid repaint, raster substitution or animation state.
+      shaped(crowned ? '#2b2039' : violet, () => {
+        ctx.moveTo(-9, -21);
+        ctx.quadraticCurveTo(-15, -17, -16, -5);
+        ctx.lineTo(-20, 10);
+        ctx.quadraticCurveTo(-10, 15, 0, 10);
+        ctx.quadraticCurveTo(11, 16, 18, 10);
+        ctx.lineTo(11, -19);
+        ctx.quadraticCurveTo(0, -22, -9, -21);
       });
-      if (crowned)
+      shaped(crowned ? '#7d3345' : '#57345f', () => {
+        ctx.moveTo(-12, -15);
+        ctx.quadraticCurveTo(-15, -3, -18, 9);
+        ctx.lineTo(-12, 11);
+        ctx.quadraticCurveTo(-7, -4, -7, -18);
+      }, 0.7);
+      if (crowned) {
         shaped('#7d3345', () => {
-          ctx.moveTo(-14, -16);
-          ctx.quadraticCurveTo(-21, -3, -16, 9);
-          ctx.lineTo(-7, 8);
-          ctx.quadraticCurveTo(-13, -7, -9, -19);
-        });
-      // Long wavy, uncovered black hair: a silhouette rather than a helmet.
+          ctx.moveTo(8, -18);
+          ctx.quadraticCurveTo(12, -5, 16, 10);
+          ctx.lineTo(10, 12);
+          ctx.quadraticCurveTo(5, -3, 3, -17);
+        }, 0.7);
+        line(
+          [
+            [-12, -15],
+            [-15, -3],
+            [-18, 9],
+            [-12, 11],
+          ],
+          goldTrim,
+          1.1,
+        );
+        line(
+          [
+            [8, -18],
+            [12, -5],
+            [16, 10],
+            [10, 12],
+          ],
+          goldTrim,
+          1.1,
+        );
+      }
+      // Two boots, not trouser-shaped lower panels.
+      for (const side of [-1, 1]) {
+        shaped('#49362e', () => {
+          ctx.moveTo(side * 3, 7);
+          ctx.lineTo(side * 9, 7);
+          ctx.lineTo(side * 9, 12);
+          ctx.quadraticCurveTo(side * 12, 14, side * 10, 15.4);
+          ctx.quadraticCurveTo(side * 6, 16, side * 2.6, 15);
+          ctx.lineTo(side * 3, 11);
+        }, 0.9);
+        line(
+          [
+            [side * 3.6, 11.8],
+            [side * 8.6, 11.8],
+          ],
+          goldTrim,
+          1.3,
+        );
+        fillOval(side * 7, 14, 2.4, 0.9, '#9b6748', 0.6);
+      }
+      // Rounded lobes of long uncovered wavy hair, with interior wave accents.
       shaped(darkHair, () => {
-        ctx.moveTo(-8, -37);
-        ctx.bezierCurveTo(-17, -38, -17, -27, -14, -21);
-        ctx.quadraticCurveTo(-20, -11, -13, 1);
-        ctx.quadraticCurveTo(-9, 4, -8, -3);
-        ctx.quadraticCurveTo(-13, -20, -6, -29);
+        ctx.moveTo(-9, -37);
+        ctx.bezierCurveTo(-17, -38, -21, -29, -16, -23);
+        ctx.bezierCurveTo(-23, -18, -21, -12, -17, -9);
+        ctx.bezierCurveTo(-22, -4, -18, 3, -12, 4);
+        ctx.quadraticCurveTo(-7, -4, -7, -21);
         ctx.lineTo(8, -37);
-        ctx.bezierCurveTo(17, -34, 14, -21, 16, -16);
-        ctx.quadraticCurveTo(20, -7, 13, 2);
-        ctx.quadraticCurveTo(10, 4, 9, -2);
-        ctx.quadraticCurveTo(12, -22, 7, -30);
+        ctx.bezierCurveTo(17, -38, 19, -28, 15, -22);
+        ctx.bezierCurveTo(21, -17, 19, -11, 15, -8);
+        ctx.bezierCurveTo(20, -3, 15, 3, 11, 3);
+        ctx.quadraticCurveTo(8, -8, 8, -22);
       });
-      humanoid(crowned ? '#45324e' : '#614163', complexion, 0.94, false);
-      // One-shoulder sari-inspired plum drape over practical layered trousers.
-      softPoly(
-        [
-          [-11, -15],
-          [-15, -7],
-          [-13, 9],
-          [-4, 11],
-          [0, -6],
-        ],
-        crowned ? '#332741' : '#382b4e',
-        2,
-      );
-      softPoly(
-        [
-          [3, -18],
-          [11, -17],
-          [12, -2],
-          [15, 10],
-          [3, 11],
-          [-2, -4],
-        ],
-        crowned ? '#412b4a' : '#614163',
-        2,
-      );
+      shaped('#36253e', () => {
+        ctx.moveTo(-13, -34);
+        ctx.bezierCurveTo(-20, -30, -17, -25, -13, -23);
+        ctx.bezierCurveTo(-21, -18, -18, -13, -14, -10);
+        ctx.quadraticCurveTo(-19, -4, -14, 0);
+        ctx.quadraticCurveTo(-16, -6, -11, -10);
+        ctx.quadraticCurveTo(-18, -17, -10, -23);
+        ctx.quadraticCurveTo(-17, -29, -13, -34);
+      }, 0.35);
+      shaped('#36253e', () => {
+        ctx.moveTo(12, -34);
+        ctx.quadraticCurveTo(18, -29, 12, -23);
+        ctx.quadraticCurveTo(20, -17, 13, -10);
+        ctx.quadraticCurveTo(17, -4, 12, 0);
+        ctx.quadraticCurveTo(14, -6, 9, -10);
+        ctx.quadraticCurveTo(17, -17, 9, -23);
+        ctx.quadraticCurveTo(15, -29, 12, -34);
+      }, 0.35);
+      // Fitted top and a single continuous pleated skirt with curved layers.
+      shaped(plum, () => {
+        ctx.moveTo(-8, -21);
+        ctx.quadraticCurveTo(0, -24, 8, -21);
+        ctx.quadraticCurveTo(12, -16, 8, -5);
+        ctx.quadraticCurveTo(0, -2, -8, -5);
+        ctx.quadraticCurveTo(-12, -15, -8, -21);
+      });
+      shaped('#8d577f', () => {
+        ctx.moveTo(-8, -6);
+        ctx.lineTo(8, -6);
+        ctx.quadraticCurveTo(10, 2, 13, 8);
+        ctx.quadraticCurveTo(0, 12, -13, 8);
+        ctx.quadraticCurveTo(-10, 2, -8, -6);
+      });
+      for (const x of [-8, -4, 0, 4, 8])
+        line(
+          [
+            [x * 0.7, 3],
+            [x, 9],
+          ],
+          '#52304e',
+          0.65,
+        );
+      shaped('#ae7da3', () => {
+        ctx.moveTo(-13, 7.8);
+        ctx.quadraticCurveTo(0, 11, 13, 7.8);
+        for (let x = 13; x > -13; x -= 4) {
+          ctx.quadraticCurveTo(x - 1.5, 12.1, Math.max(-13, x - 4), 9.8);
+        }
+        ctx.lineTo(-13, 7.8);
+      }, 0.65);
+      for (const x of [-10, -6, -2, 2, 6, 10])
+        fillOval(x, 9.8 - Math.abs(x) * 0.09, 0.65, 0.8, goldTrim);
+      // Three curved skirt layers, with matching continuous gold hems.
+      const hem = (trace) => {
+        ctx.strokeStyle = goldTrim;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        trace();
+        ctx.stroke();
+      };
+      shaped('#4e315c', () => {
+        ctx.moveTo(-8, -6);
+        ctx.lineTo(8, -6);
+        ctx.quadraticCurveTo(9, 1, 12.5, 6);
+        ctx.quadraticCurveTo(6, 9, 0, 5);
+        ctx.quadraticCurveTo(-6, 9, -12.5, 6);
+        ctx.quadraticCurveTo(-9, 1, -8, -6);
+      }, 0.8);
+      hem(() => {
+        ctx.moveTo(-12, 6);
+        ctx.quadraticCurveTo(-6, 8.5, 0, 4.8);
+        ctx.quadraticCurveTo(6, 8.5, 12, 6);
+      });
+      shaped('#58376a', () => {
+        ctx.moveTo(-3.8, -6);
+        ctx.lineTo(3.8, -6);
+        ctx.quadraticCurveTo(3, 1, 7, 4.5);
+        ctx.quadraticCurveTo(4, 8, 0, 8.8);
+        ctx.quadraticCurveTo(-4, 8, -7, 4.5);
+        ctx.quadraticCurveTo(-3, 1, -3.8, -6);
+      }, 0.8);
+      hem(() => {
+        ctx.moveTo(-6.7, 4.5);
+        ctx.quadraticCurveTo(-4, 7.5, 0, 8.2);
+        ctx.quadraticCurveTo(4, 7.5, 6.7, 4.5);
+      });
+      shaped(violet, () => {
+        ctx.moveTo(-8, -6);
+        ctx.lineTo(0, -6);
+        ctx.quadraticCurveTo(-1.5, 0, -5, 3);
+        ctx.quadraticCurveTo(-8.5, 5.5, -12.5, 4.5);
+        ctx.quadraticCurveTo(-10, 0, -8, -6);
+      }, 0.8);
+      shaped(plum, () => {
+        ctx.moveTo(8, -6);
+        ctx.lineTo(0, -6);
+        ctx.quadraticCurveTo(1.5, 0, 5, 3);
+        ctx.quadraticCurveTo(8.5, 5.5, 12.5, 4.5);
+        ctx.quadraticCurveTo(10, 0, 8, -6);
+      }, 0.8);
+      hem(() => {
+        ctx.moveTo(-12, 4.2);
+        ctx.quadraticCurveTo(-7, 5.5, -3.5, 1.5);
+        ctx.quadraticCurveTo(-1.4, -1, -0.4, -4.7);
+      });
+      hem(() => {
+        ctx.moveTo(12, 4.2);
+        ctx.quadraticCurveTo(7, 5.5, 3.5, 1.5);
+        ctx.quadraticCurveTo(1.4, -1, 0.4, -4.7);
+      });
+      // Right hand hangs below its sleeve; left hand remains on the staff.
+      shaped(plum, () => {
+        ctx.moveTo(-8, -19);
+        ctx.quadraticCurveTo(-14, -20, -15, -12);
+        ctx.lineTo(-15.5, -1);
+        ctx.lineTo(-10.5, 0);
+        ctx.lineTo(-10, -10);
+        ctx.lineTo(-6, -15);
+      }, 0.9);
+      shaped(plum, () => {
+        ctx.moveTo(8, -19);
+        ctx.quadraticCurveTo(13, -18, 13.5, -10);
+        ctx.lineTo(18, -3);
+        ctx.lineTo(14, 1);
+        ctx.lineTo(9.5, -8);
+        ctx.lineTo(6, -15);
+      }, 0.9);
+      for (const y of [-8, -3])
+        line(
+          [
+            [-15.1, y],
+            [-10.8, y + 0.4],
+          ],
+          goldTrim,
+          1.2,
+        );
       line(
         [
-          [-11, 8],
-          [-5, 9],
-          [0, 4],
+          [13.2, -3.5],
+          [16.4, -5],
         ],
         goldTrim,
         1.1,
       );
+      // Copper sari-style drape crosses the torso and falls into a curved hem.
+      shaped(copper, () => {
+        ctx.moveTo(-10, -20);
+        ctx.quadraticCurveTo(-7, -24, -3, -20);
+        ctx.quadraticCurveTo(2, -13, 5, -5);
+        ctx.quadraticCurveTo(8, 1, 12, 5);
+        ctx.quadraticCurveTo(8, 7, 4, 3);
+        ctx.quadraticCurveTo(-1, -6, -6, -15);
+        ctx.quadraticCurveTo(-9, -19, -10, -20);
+      }, 0.8);
       line(
         [
-          [6, 9],
-          [12, 9],
-        ],
-        '#ba6e42',
-        1.2,
-      );
-      shaped(
-        '#ba6e42',
-        () => {
-          ctx.moveTo(-11, -20);
-          ctx.quadraticCurveTo(-5, -22, -2, -18);
-          ctx.lineTo(8, 3);
-          ctx.quadraticCurveTo(3, 6, -1, 3);
-          ctx.lineTo(-8, -13);
-        },
-        0.9,
-      );
-      line(
-        [
-          [-8, -16],
-          [0, -2],
-          [7, 2],
+          [-9, -20],
+          [-5.5, -16],
+          [0, -7],
+          [5, 2],
+          [9.5, 5],
         ],
         goldTrim,
         1.2,
       );
-      // Dark burgundy sash and modest brass jewelry, not armor or a corset.
-      softPoly(
-        [
-          [-10, -4],
-          [7, -4],
-          [10, 0],
-          [-9, 1],
-        ],
-        crowned ? '#7d3345' : '#773b51',
-        1,
-      );
-      oval(1, -1, 2.1, 1.7, goldTrim);
-      for (const x of [-13, 13]) {
+      softRect(-9.8, -6.5, 19.6, 3.8, crowned ? '#7d3345' : '#773b51', 0.9);
+      oval(0.5, -4.5, 2.2, 2.1, goldTrim);
+      fillOval(0, -5.1, 0.8, 0.9, '#f5d895', 0.7);
+      oval(0, -21, 3.6, 4.2, complexion);
+      if (crowned) {
+        shaped('#50304d', () => {
+          ctx.moveTo(-11, -21);
+          ctx.quadraticCurveTo(0, -26, 11, -21);
+          ctx.lineTo(12, -15);
+          ctx.quadraticCurveTo(0, -20, -12, -15);
+        }, 0.85);
         line(
           [
-            [x - 2, -4],
-            [x + 2, -3],
+            [-11, -20],
+            [-6, -18],
+            [0, -18],
+            [6, -18],
+            [11, -20],
           ],
           goldTrim,
-          1.4,
+          1.2,
         );
+        oval(-5.8, -18.6, 1.8, 1.8, goldTrim);
+        oval(5.8, -18.6, 1.8, 1.8, goldTrim);
+      }
+      // One face, with open expressive eyes and a curved confident smile.
+      oval(0, -29, 8.3, 9.1, complexion);
+      fillOval(-3, -32, 4, 4.4, '#d6a17b', 0.24);
+      for (const side of [-1, 1]) {
         line(
           [
-            [x - 2, -1],
-            [x + 2, 0],
+            [side * 2, -32.6],
+            [side * 5, -34],
           ],
-          '#b78b54',
-          0.9,
+          '#33232a',
+          1.15,
         );
+        oval(side * 3.2, -29.8, 1.05, 1.3, '#293a35');
+        line(
+          [
+            [side * 1.9, -30.9],
+            [side * 5.1, -31.2],
+          ],
+          '#33232a',
+          0.85,
+        );
+        fillOval(side * 3.2 - 0.2, -30.2, 0.3, 0.4, '#efd3a6');
       }
-      // Repaint the face in the existing native expression vocabulary: sly.
-      face(0, -29, complexion, 0.94, false, 'sly', '#753d47');
-      // Frame the face with free, wavy side locks; never obscure her eyes.
-      shaped(
-        darkHair,
-        () => {
-          ctx.moveTo(-9, -35);
-          ctx.quadraticCurveTo(-14, -32, -12, -24);
-          ctx.lineTo(-8, -20);
-          ctx.quadraticCurveTo(-10, -29, -6, -34);
-        },
-        0.6,
-      );
-      shaped(
-        darkHair,
-        () => {
-          ctx.moveTo(9, -36);
-          ctx.quadraticCurveTo(15, -31, 11, -22);
-          ctx.lineTo(8, -20);
-          ctx.quadraticCurveTo(10, -29, 6, -34);
-        },
-        0.6,
-      );
-      shaped(
-        darkHair,
-        () => {
-          ctx.moveTo(-9, -36);
-          ctx.quadraticCurveTo(-6, -44, 2, -42);
-          ctx.quadraticCurveTo(10, -43, 10, -36);
-          ctx.lineTo(7, -33);
-          ctx.quadraticCurveTo(1, -37, -3, -34);
-          ctx.lineTo(-8, -32);
-        },
-        0.7,
-      );
       line(
         [
-          [-6, -40],
-          [1, -41],
+          [0, -29],
+          [-0.8, -26.7],
+          [0.8, -26.7],
+        ],
+        '#81533d',
+        0.65,
+      );
+      expressionLips(0, -29.8, false, true, '#753d47');
+      shaped(darkHair, () => {
+        ctx.moveTo(-8, -33);
+        ctx.bezierCurveTo(-13, -40, -7, -44, 2, -42);
+        ctx.quadraticCurveTo(11, -43, 11, -35);
+        ctx.quadraticCurveTo(8, -28, 7, -24);
+        ctx.quadraticCurveTo(9, -33, 3, -35);
+        ctx.quadraticCurveTo(0, -38, -2, -35);
+        ctx.quadraticCurveTo(-5, -31, -9, -31);
+        ctx.quadraticCurveTo(-11, -27, -8, -23);
+      }, 0.7);
+      shaped('#36253e', () => {
+        ctx.moveTo(-9, -35);
+        ctx.quadraticCurveTo(-5, -42, 4, -39);
+        ctx.quadraticCurveTo(0, -36, -3, -33);
+        ctx.quadraticCurveTo(-7, -30, -9, -29);
+        ctx.quadraticCurveTo(-7, -34, -9, -35);
+      }, 0.35);
+      line(
+        [
+          [-7, -39],
+          [0, -41],
           [7, -39],
         ],
         goldTrim,
         1.4,
       );
-      oval(-8.5, -24, 1.2, 2, goldTrim);
-      oval(8.5, -24, 1.2, 2, goldTrim);
+      for (const side of [-1, 1]) {
+        oval(side * 8.5, -24.3, 1.3, 2.1, goldTrim);
+        fillOval(side * 8.5 - 0.3, -25, 0.4, 0.6, '#f5d895');
+      }
       if (crowned) {
-        // A narrow asymmetrical five-point obsidian/gold circlet, not a helmet.
+        // Compact five-point royal circlet, gem and gold rim.
         softPoly(
           [
-            [-10, -39],
-            [-12, -49],
-            [-6, -45],
-            [-3, -52],
-            [1, -46],
-            [5, -55],
+            [-9.5, -39],
+            [-12, -47],
+            [-6, -44],
+            [-4, -50],
+            [0, -45],
+            [3, -55],
             [7, -45],
-            [12, -49],
+            [12, -48],
             [10, -39],
           ],
           '#302735',
-          0.75,
+          0.6,
+        );
+        poly(
+          [
+            [0, -44],
+            [3, -52],
+            [6, -44],
+            [3, -41],
+          ],
+          '#56334f',
         );
         line(
           [
@@ -6966,7 +7160,7 @@
         );
         fillOval(0, -44.5, 0.8, 1.2, '#f4d9eb');
       }
-      // Present the unique instrument over one hand; no second weapon.
+      grip(-13.1, 1.5, complexion, -0.14);
       rogueBellStaff(crowned);
       grip(16.8, -1, complexion);
     }
