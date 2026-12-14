@@ -1,9 +1,9 @@
 # Development state
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.293` — [main ac13db01](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/ac13db01a0212589d2251a15d0e28ced56ddb493), [PR #921](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/921), [focused validation and Pages #49415442335](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49415442335) both succeeded on 14 December 2026. Installed PWA uptake, physical device and practical Rogue balance acceptance remain separate.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.294` — [main 61e3b0c2](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/61e3b0c2009cfe32327da56439cdff4562534eac), [focused validation and Pages #49423348222](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49423348222) succeeded on 14 December 2026. Rogue redesign published; installed PWA uptake and physical-device acceptance remain separate.
 
 
-**Development candidate dev.294 (unmerged)** — Owner-approved Rogue normal/crowned procedural redesign, including both hands and feminine layered skirt. B1 gameplay unchanged. Catalog ID 297 stays procedural; source-backed gallery renders both forms at 1× and 6×. Merge authorized once verified; no Pages publication assumed. Current candidate CI and native visual acceptance pending.
+**Development candidate dev.295 (owner-approved visual design and merge/publication authorized; unmerged)** — [PR #923](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/923) replaces both regular and Emperor Paladin procedural designs, updates the current sprite gallery, and retains the existing production-backed new-game class picker. No gameplay or save changes. Final focused checks and deployment receipt remain separate.
 **Active work:** v0.9.2 functional completion remains ahead. [#868](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/868) shipped the tutorial, and #908 includes the #897 automatic Canvas recovery, navigation and combat changes. Prioritize [long-session save continuity](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/634) and [earned progression and physical-device acceptance](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213). The dated pre-release checkpoints below preserve their original evidence and approval boundaries.
 
 > **16 November 2026 — experimental alternate layout withdrawn from public distribution:** By owner decision, the former named control-layout variant is retired. Its special controls and 1–4→5–8 skill pairing are retained only on `developer/alternate-control-layout`, with no branch-based public Pages publisher and no further public-facing distribution or named attribution. The standard game's `main` mechanics and historical v4 saves are unchanged; developer-layout saves now use an independent neutral prefix and no migration is promised for earlier variant sessions. The official game’s publication receipt is above. The public nested path is absent from the main build inventory, but external HTTP 404 verification and cached client copies have not been independently confirmed here. No automatic reuse, refresh, or republishing of the variant is authorized.
@@ -272,8 +272,8 @@
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.294 -->
-**Current code/build version:** `0.9.1+snapshot.dev.294`. Rogue art-only candidate, unmerged/unpublished.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.295 -->
+**Current code/build version:** `0.9.1+snapshot.dev.295`. Paladin art candidate, unmerged; latest verified published dev.294.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -299,10 +299,10 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.294 unmerged candidate** | Main dev.293 (B1), separate art-only branch. |
-| Build/cache version | **`0.9.1+snapshot.dev.294`** — candidate | Normal/crowned procedural redesign; public dev.293. |
-| Focused automation | **dev.293 passed; dev.294 pending** | [Run #49415442335](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49415442335) is B1 baseline evidence only. |
-| GitHub Pages publication | **dev.293 deployment passed** | Art candidate not published. |
+| Source | **dev.295 candidate** | PR #923, owner-approved visual design; merge authorized after checks. |
+| Build/cache version | **`0.9.1+snapshot.dev.295`** — candidate | Regular/crowned Paladin procedural art; latest verified public dev.294. |
+| Focused automation | **dev.295 pending** | Exact candidate checks required; prior dev.294 release passed. |
+| GitHub Pages publication | **dev.294 deployment passed** | dev.295 publication authorized after validation; not yet verified. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
 | Renderer defect / remaining acceptance | **#841 unresolved; campaign-wide 20 FPS unverified** | [Highlands Pixi procedural-art exception and Canvas fallback](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-6719846749) is confirmed on a different dev.276 SHA, not certified repaired by Report (39). Keep the Canvas backup and recovery safeguards. |

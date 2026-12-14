@@ -16,6 +16,10 @@ Owner requested connected sword arm and hand on both forms, refined hands, symme
 
 Owner approved applying the entire refinement following annotated feedback. The AI-generated review illustration is design intent only, not installed or an exact renderer capture. Production draws a continuous cloth chest with subtle facets, alternating interlocking mail rings, finer helm slits and ridge, uniform steel finger/thumb plates, sword at a shared closer wrist anchor, a continuous shield rim without redundant highlights, mirrored cape folds and edging, leather boots with soles, and a restrained faceted crown with the same silhouette and gem. Removed the generic humanoid underpainting from this specific drawing to prevent stray tan arms. Preserve the native foot anchor, all unrelated classes and open-face Dark Lord. Actual candidate visual acceptance and final CI remain separate from this design approval. Reconciled with main `5de6ec32` including merged Rogue #922.
 
+## Owner acceptance and release authorization
+
+The owner accepted the actual source-matched refined rendering and authorized merge and publication on 14 December 2026, explicitly requesting gallery and new-game selection reconciliation. `npm run sprite:paladin-gallery` generates both variants from current production drawing code, including the comparison sheet. The class picker uses the same uncrowned `PrototypeVisuals.draw` route, not a static image. Historical raster and frozen galleries are retained. Final exact-head CI and published-build verification remain separate.
+
 ## Historical October brief
 
 This is the first asset-specific brief under the canonical sprite contract.

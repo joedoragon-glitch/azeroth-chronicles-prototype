@@ -65,7 +65,7 @@
       ],
       "selectedRepresentation": "procedural",
       "proceduralPreview": {
-        "command": "node tools/visual-review/paladin-procedural-gallery.cjs",
+        "command": "npm run sprite:paladin-gallery",
         "region": 4,
         "variants": [
           {
@@ -75,7 +75,8 @@
               "renderKind": "hero",
               "class": "paladin",
               "crowned": false
-            }
+            },
+            "label": "Paladin"
           },
           {
             "id": "emperor-paladin",
@@ -84,7 +85,8 @@
               "renderKind": "hero",
               "class": "paladin",
               "crowned": true
-            }
+            },
+            "label": "Emperor Paladin"
           }
         ]
       }

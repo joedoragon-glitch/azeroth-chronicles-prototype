@@ -31,3 +31,20 @@ for (const zoom of [1, 1.5, 4]) {
   assert.notDeepEqual(images[0], images[1]);
 }
 console.log('PASS native procedural Paladin/Emperor gallery, bounds and determinism');
+
+// New-game Paladin uses the production painter, not an independent portrait.
+const app = fs.readFileSync(path.join(__dirname, '../src/prototype/app.js'), 'utf8');
+const picker = app.slice(app.indexOf('function paintClassSpritePreview('), app.indexOf('function warmRangerPickerPreview('));
+assert(picker.includes('class: heroClass') && picker.includes('crowned: false'));
+assert(picker.includes('PrototypeVisuals.draw(artist, actor, { x: 0, y: 0 }, 0, false)'));
+assert(picker.includes("heroClass === 'ranger'"), 'only Ranger uses registered picker art');
+assert.equal(preview.variants[0].entity.class, 'paladin');
+const os = require('node:os');
+const out = fs.mkdtempSync(path.join(os.tmpdir(), 'paladin-gallery-'));
+try {
+  const result = require('../tools/visual-review/paladin-procedural-gallery.cjs').gallery(out);
+  assert(fs.statSync(result).size > 1000);
+  for (const variant of preview.variants)
+    assert(fs.statSync(path.join(out, variant.id + '-1x.png')).size > 100);
+} finally { fs.rmSync(out, { recursive: true, force: true }); }
+console.log('PASS current Paladin gallery generation and new-game source routing');
