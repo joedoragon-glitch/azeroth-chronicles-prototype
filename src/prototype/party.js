@@ -1605,7 +1605,7 @@
           state = { zone: this.zoneId };
           roguePerformanceBoons.set(u, state);
         }
-        const until = this.s.time + Math.min(8, Math.max(0, form.seconds || 0));
+        const until = this.s.time + Math.min(R.rogueHeroFoundation.songMaxSeconds, Math.max(0, form.seconds || 0));
         if (until <= this.s.time) return false;
         // One finite record per actual successful cast; successive tap,
         // charged and automatic performances can truly combine. Remove
@@ -1622,10 +1622,9 @@
           incomingHealing: Math.max(0, form.incomingHealing || 0),
           // Each lawful Mending cast owns a separate finite healing budget;
           // critical levels cannot amplify its later delivery ticks again.
-          // Rank-8 Charged Mending legitimately exceeds the old Rank-1 5%
-          // ceiling. Bound each real song's budget without suppressing its
-          // training, and keep the one-roll critical boost independently finite.
-          remainingHeal: Math.min(u.maxHp * (form.criticalMending === true ? 0.10 : 0.08),
+          // B1 Rank-8 charged Mending: 16%, or 24% with a level-3 critical.
+          // The bound is per cast, not a limit on overlapping songs.
+          remainingHeal: Math.min(u.maxHp * (form.criticalMending === true ? 0.24 : 0.16),
             u.maxHp * Math.max(0, form.healFraction || 0)),
           criticalChance: Math.max(0, form.criticalChance || 0),
           specialDamage: Math.max(0, form.specialDamage || 0),
