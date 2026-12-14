@@ -47,8 +47,8 @@ try {
   assert.equal(session.criticalLevels().rogue,2);
   assert.equal(session.criticalLevels().hero,1);
   assert.equal(Levels.ACTIONS['hero/rogue/auto'].group,'rogue');
-  assert.equal(Levels.ACTIONS['hero/rogue/1-tap'].lever,'damage');
-  assert.equal(Levels.ACTIONS['hero/rogue/1-charged'].lever,'damage');
+  assert.equal(Levels.ACTIONS['hero/rogue/1-tap'].lever,'rogueSongDuration');
+  assert.equal(Levels.ACTIONS['hero/rogue/1-charged'].lever,'rogueSongDuration');
   assert.equal(rolls,0);
   for(let hit=1; hit<=3; hit++) {
     original.g.hero.basicCd=0;
@@ -88,13 +88,22 @@ try {
     for(let i=0;i<oldHits.length;i++){
       assert.equal(oldHits[i].automatic,false);
       assert.equal(newHits[i].automatic,false);
-      assert(Math.abs(newHits[i].amount-oldHits[i].amount*1.2)<1e-8,
-        'one skill critical scales existing AoE only, not extra contacts');
+      assert(Math.abs(newHits[i].amount-oldHits[i].amount)<1e-8,
+        'manual critical extends Refrain only, not extra damage or contacts');
     }
   }
   assert.deepEqual(
     powered.g.effects.filter(e=>e.type==='rogueBellSkill1').map(e=>e.form),
     ['tap','charged']);
+  const startTime = original.g.s.time;
+  original.g.s.time = startTime + 8.01;
+  powered.g.s.time = startTime + 8.01;
+  assert.equal(original.g.rogueSongBoon(original.g.hero,'refrain').basicDamage, 0.22);
+  assert(Math.abs(powered.g.rogueSongBoon(powered.g.hero,'refrain').basicDamage - 0.37)<1e-8);
+  original.g.s.time = startTime + 12.01;
+  powered.g.s.time = startTime + 12.01;
+  assert.equal(original.g.rogueSongBoon(original.g.hero,'refrain'), null);
+  assert.equal(powered.g.rogueSongBoon(powered.g.hero,'refrain').basicDamage, 0.22);
   const noRolls=rolls;
   assert.equal(powered.g.cast(1,powered.primary.id,true),false);
   powered.g.hero.basicCd=100;
