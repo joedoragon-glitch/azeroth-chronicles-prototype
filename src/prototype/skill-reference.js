@@ -238,7 +238,7 @@
             value: x.recovery * 100, unit: '%' },
         );
         if (slot === 5) metrics.push(
-          { key: 'slow', label: 'Enemy station pulse Slow', value: x.slow, unit: 's' },
+          { key: 'slow', label: 'Enemy station pulse Slow', value: x.slow + R.cooldownBalance.slowDurationBonusSeconds, unit: 's' },
           { key: 'resistance', label: 'Inside Slow penalty resistance', value: x.slowResistance * 100, unit: '%' },
           { key: 'ward', label: 'Inside received damage reduction', value: x.ward * 100, unit: '%' },
           { key: 'stations', label: 'Maximum active stations', value: 2, unit: '' },
@@ -342,9 +342,9 @@
       add(auto, 'reach', 'Reach / normal pulse radius', cfg.range);
       add(auto, 'finisherRadius', 'Third-hit pulse radius', cfg.finisherSplashRadius);
       add(auto, 'criticalCadence', 'Critical-only self / ally basic-damage bonus',
-        cfg.criticalCadence.basicDamage * 100, '%');
+        game.rogueCadenceAtRank(rank).basicDamage * 100, '%');
       add(auto, 'criticalCadenceDuration', 'Critical-only boon duration',
-        cfg.criticalCadence.seconds, 's');
+        game.rogueCadenceAtRank(rank).seconds, 's');
       for (const [form, x] of [[tap, tapCfg], [charge, chargeCfg]]) {
         add(form, 'damage', 'Damage per enemy', (power + 12) * scale * x.damage);
         add(form, 'reach', 'Reach', x.range);
