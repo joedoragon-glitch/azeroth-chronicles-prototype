@@ -137,7 +137,7 @@ try {
   assert.equal(g.roguePerformanceAtRank(2, false, 9), null,
     'Rank 9 is outside the instructor curriculum');
   console.log('PASS Rogue ranked combat: ' + castCount +
-    ' actual releases, every rank 1-8 and 16 forms, honest previews, hero/party/enemy parity, Rank-8 7%+9% stacking, save compatibility');
+    ' actual releases, every rank 1-8 and 16 forms, honest previews, hero/party/enemy parity, Rank-8 30%+40% stacking, save compatibility');
 } finally {
   if (!hadRogue) {
     delete Campaign.classes.rogue;

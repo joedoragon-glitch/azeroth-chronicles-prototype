@@ -1,5 +1,7 @@
 # Rogue/Pícara — normal-versus-charged identity audit and playthrough deferral
 
+> **14 December 2026 — B1 numerical balance supersession (unmerged candidate).** The owner explicitly reopened the Rogue's balance after reviewing duration, cooldown and rank progression and delegated generous numerical tuning. Preserve the existing eight skills, identity, independent stacking, Charm, v4 saves and 0.65s charge preparation; defer active-effect indicators. [Issue #602 B1 specification](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/602#issuecomment-7715822195) is the new numerical authority for the candidate. Older numerical preservation and deferral instructions below are historical, not instructions to undo B1. No merge, release, tested balance or device acceptance is implied.
+
 **Game:** So I Became the Dark Lord's Problem. **Assessment and owner disposition:** 3 November 2026.  
 **Authority:** Owner's decision after review of the source-based audit. **Outcome: preserve all current Rogue skills for the v0.9.2 development goal; no redesign authorized.**
 

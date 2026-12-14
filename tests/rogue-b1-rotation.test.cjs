@@ -42,7 +42,7 @@ function arena(rank, trained, critical) {
 for (const [rank,trained,critical] of [[1,0,false],[8,5,false],[8,5,true]]) {
   const {g,foe}=arena(rank,trained,critical);
   const h=g.hero, base=g.s.time, receipts=[];
-  const tick=()=>g.tick(0.05);
+  const tick=()=>{const before=g.s.time;g.tick(0.05);assert(g.s.time>before,'simulation remains live');};
   const cast=(slot,charged)=>{
     assert(g.skillReady(slot,charged), 'cast only when both applicable timers ready');
     if(charged){
