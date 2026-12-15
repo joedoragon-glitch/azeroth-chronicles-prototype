@@ -59,7 +59,7 @@
       // committed actions stay. Continuous Mage field exposure can recur.
       cleanseEnemyNegativeConditions(e) {
         this.clearWeaken(e);
-        this.clearConcussion(e);
+        this.cleanseConcussion(e);
         e.slow = 0;
         delete e.slowStacks;
         delete e.rogueSlow;
