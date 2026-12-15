@@ -11,6 +11,8 @@
 
 ### Resume order and outstanding work (single status index)
 
+**Owner clarification, 15 December 2026: collaborative engineering reconciliation on return.** The remaining engineering reconciliation is no longer an autonomous work package. Review damage ownership, negative-condition coverage, persistence and outstanding regression failures with Joel, one subject at a time, in that order. For each, present verified current behavior, existing evidence, concrete gaps and the gameplay consequences in plain language; distinguish confirmed defects from unverified scenarios. Discuss the options and agree on disposition before moving to the next subject or making substantive changes. Gameplay remains the tiebreaker, and save integrity and established decisions remain protected. Reuse the evidence below; do not restart completed work or silently advance through the four subjects. The end-of-day pause remains in effect.
+
 | Work | Disposition and next action |
 | --- | --- |
 | Paladin and universal Weaken design | **Settled.** Use the [binding decisions](#universal-weaken-reconciliation-inventory--15-december-2026-binding-decisions-and-historical-source-review) and later owner clarification; do not reopen numbers, Cindermaw/Dreadmaw counters, or phase timing without a demonstrated gameplay problem. |
