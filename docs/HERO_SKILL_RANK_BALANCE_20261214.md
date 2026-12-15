@@ -8,7 +8,7 @@ Rank-1 values unchanged; all rank-dependent increments below now occur on each p
 
 | Slot | Existing Rank 1 → 8 | Candidate Rank 1 → 8 |
 | --- | --- | --- |
-| 1 Radiant Cross | reach 190→230, full width 70→102 | reach 190→232 (+6/rank), width 70→105 (+5/rank) |
+| 1 Radiant Cross | reach 190→230, full width 70→102 | reach 190→274 (+12/rank), width 70→126 (+8/rank) |
 | 2 Sundering Strike / Holy Cleave | Weaken 12→20%, 1.8→2.2s; cleave reach 185→205 | Weaken 12→26% (+2 pp/rank), 1.8→2.22s (+0.06s/rank), cleave reach 185→220 |
 | 3 Shield Stance / Bash | mitigation 65→73%, reach 115→131, push 55→75 | mitigation 65→75.5% (+1.5 pp/rank), reach 115→136, push 55→90; stance base duration remains 8s |
 | 4 Judgment / Grand Judgment | 3→4s / 5→6s ordinary taunt, charged radius 160→180 | 3→5.1s / 5→8.5s (+0.3/+0.5s/rank), charged radius 160→195 |
@@ -25,3 +25,6 @@ Update bilingual Archive and actual Skill Journal together, retain source/PWA fi
 
 ## Remaining class passes
 Mage and Ranger not yet tuned in this combined branch. Reconcile the separately approved #932 on integration rather than reimplement its Hawk values. Rogue B1 numerical tuning is retained unless a concrete defect is found. Keep this single PR draft while remaining owner-directed class passes are incomplete.
+
+### Owner-approved Radiant Cross revision
+Owner approved stronger visible range and width progression after reviewing the initial Paladin table. Rank 1, damage, target cap and cooldown remain unchanged. Previous head `5ee00d7`: browser PWA run 49457140401 passed; focused run 49457140497 failed one Archive Slow assertion (`undefined != 1.75`), investigation pending. These are prior-head results, not validation of this revision.

@@ -6483,9 +6483,9 @@
       chargedSeconds: { paladin: 8, mage: 7, ranger: 8 },
       paladin: {
         reach: 190,
-        reachStep: 6,
+        reachStep: 12,
         halfWidth: 35,
-        halfWidthStep: 2.5,
+        halfWidthStep: 4,
         pulses: 2,
         pulseGap: 0.35,
         damagePerPulse: 1.5,
