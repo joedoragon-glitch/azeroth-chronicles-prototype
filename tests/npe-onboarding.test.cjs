@@ -105,6 +105,16 @@ for (const language of ['en', 'es']) {
     step();
     assert(has(g, 'tap') && has(g, 'manual') && !has(g, 'charged'));
 
+    // Exercise the real skill input while its normal form is recovering.
+    const skill = app.elements.get('skills').children[0];
+    const press = { pointerId: 23, pointerType: 'touch', button: 0, preventDefault() {} };
+    skill.onpointerdown(press);
+    step();
+    skill.onpointerup(press);
+    assert(has(g, 'queued'), 'accepted queue input demonstrates the lesson');
+    assert(api.queuedChargePresentation().some((request) => request.slot === 1));
+    // Reset only the cooldown in this controlled fixture to exercise the
+    // second skill form separately; the tutorial never requires it.
     g.hero.cd[0] = 0;
     g.hero.chargedCd[0] = 0;
     assert(g.cast(1, a.id, true, g.chargedEncounterSnapshot()), cls + ' native charged technique');
