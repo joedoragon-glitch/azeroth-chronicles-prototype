@@ -182,16 +182,14 @@ function contrast(item) {
         await frame.locator('#title-new').tap();
         assert.equal(
           await frame.locator('#modal-title').textContent(),
-          language === 'es' ? 'Nueva aventura' : 'New Adventure',
+          language === 'es' ? 'Elegir personaje' : 'Choose Hero',
         );
         await measure(frame, '#modal-title', { minFont: 16 });
-        await measure(frame, '#modal-description', { minFont: 13 });
-        await measure(frame, '#modal-actions .detail', { minFont: 11.5 });
-        const newGameFit = await assertDialogGeometry(frame, 'New Adventure', { noScroll: true });
-        await frame
-          .getByRole('button', { name: language === 'es' ? /^Elegir personaje/ : /^Choose Hero/ })
-          .tap();
-        const cards = await measure(frame, '#modal-actions button', { targets: true, minFont: 13 });
+        const newGameFit = await assertDialogGeometry(frame, 'Direct hero and challenge picker');
+        const cards = await measure(frame, '#modal-actions button.class-character-choice', {
+          targets: true,
+          minFont: 13,
+        });
         assert.equal(cards.length, 4);
         cards.forEach(contrast);
         const portraits = frame.locator('#modal-actions canvas.class-sprite-preview');
@@ -294,7 +292,7 @@ function contrast(item) {
         // phone, keep complete copy scrollable and ensure the fourth hero and
         // optional name remain reachable without moving the Back control.
         const heroFit = await assertDialogGeometry(frame, 'Choose Hero');
-        const lastHero = frame.locator('#modal-actions button').last();
+        const lastHero = frame.locator('#modal-actions button.class-character-choice').last();
         await lastHero.scrollIntoViewIfNeeded();
         const lastHeroBox = await lastHero.boundingBox();
         assert(
@@ -310,11 +308,6 @@ function contrast(item) {
           false,
         );
         await page.screenshot({ path: path.join(output, language + '-heroes.png') });
-        await frame.locator('#close-button').tap();
-        assert.equal(
-          await frame.locator('#modal-title').textContent(),
-          language === 'es' ? 'Nueva aventura' : 'New Adventure',
-        );
         await frame.locator('#close-button').tap();
         assert(await frame.locator('#modal').isHidden());
         await frame.locator('#title-saves').tap();
@@ -480,12 +473,15 @@ function contrast(item) {
         await frame.locator('#close-button').tap();
         await frame.locator('#title-help').tap();
         const helpFit = await assertDialogGeometry(frame, 'Help index', { noScroll: true });
-        await frame
-          .getByRole('button', { name: language === 'es' ? /^Primeros pasos/ : /^Quick Start/ })
-          .tap();
+        assert.equal(await frame.locator('#modal-actions button').count(), 2, 'only report and about remain at Help index');
+        assert(await frame.getByRole('button', { name: language === 'es' ? /^Acerca de, versión y créditos/ : /^About, version & credits/ }).isVisible());
+        await frame.getByRole('button', { name: language === 'es' ? /^Problemas e informes/ : /^Troubleshooting & reports/ }).tap();
+        await frame.getByRole('button', { name: language === 'es' ? /^Informar de un problema/ : /^Report a problem/ }).tap();
         await measure(frame, '#modal-description', { minFont: 13 });
         const readingFit = await assertDialogGeometry(frame, 'Help reading');
         await page.screenshot({ path: path.join(output, language + '-help.png') });
+        await page.keyboard.press('Escape');
+        assert.equal(await frame.locator('#modal-title').textContent(), language === 'es' ? 'Problemas e informes' : 'Troubleshooting & reports');
         await page.keyboard.press('Escape');
         assert.equal(
           await frame.locator('#modal-title').textContent(),
@@ -496,12 +492,8 @@ function contrast(item) {
         // surface after entering a real, non-diagnostic Paladin campaign.
         await frame.locator('#close-button').tap();
         await frame.locator('#title-new').tap();
-        await frame
-          .getByRole('button', {
-            name: language === 'es' ? /^Elegir personaje/ : /^Choose Hero/,
-          })
-          .tap();
         await frame.getByRole('button', { name: /Palad/i }).tap();
+        await frame.locator('#modal-actions button.menu-primary').tap();
         await frame.waitForFunction(
           () =>
             !!window.Prototype?.started &&
@@ -922,7 +914,6 @@ function contrast(item) {
         'roomy desktop must use Standard density automatically',
       );
       await page.locator('#title-new').click();
-      await page.getByRole('button', { name: /^Choose Hero/ }).click();
       await page.waitForFunction(
         () =>
           document.querySelector('.class-sprite-preview[data-hero-class="ranger"]')?.dataset

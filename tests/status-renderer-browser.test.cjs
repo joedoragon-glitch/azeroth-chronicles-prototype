@@ -31,7 +31,6 @@ async function selectPixi(page) {
   await page.getByRole('button', {name: 'Settings', exact: true}).click();
   await page.getByRole('button', {name: 'Screen and performance', exact: true}).click();
   // The current UI exposes an inline SELECT, not the old Graphics submenu.
-  await page.getByRole('button', { name: 'Renderer and recovery', exact: true }).click();
   await page.locator('select[aria-label="Graphics renderer"]').selectOption('webgl2');
   try {
     // A complete current-region atlas can legitimately take much longer than
@@ -68,8 +67,8 @@ async function enterPlayableGame(page) {
       await page.locator('#title-continue').click();
     } else {
       await page.locator('#title-new').click();
-      await page.getByRole('button', { name: /^Choose Hero/ }).click();
       await page.getByRole('button', {name:/Paladin/}).first().click();
+      await page.locator('#modal-actions button.menu-primary').click();
     }
   }
   await page.waitForFunction(() =>

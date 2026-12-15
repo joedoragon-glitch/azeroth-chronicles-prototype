@@ -62,7 +62,7 @@ const root = path.resolve(__dirname, '..'),
       await page.waitForFunction(() => !!window.Prototype?.audio, null, { timeout: 15000 });
       assert.equal(await page.evaluate(() => Prototype.audio.ctx), null);
       // Current game shows an independent bilingual first-run welcome, then a
-      // title screen, then New Adventure -> Choose Hero -> class selection.
+      // title screen, then direct hero selection and Begin Adventure.
       // This original audio test predates those steps; two blind modal clicks
       // never actually started a game and timed out before testing any sound.
       await page.waitForFunction(() => !!window.Prototype && !!document.querySelector('#language-welcome'));
@@ -73,8 +73,8 @@ const root = path.resolve(__dirname, '..'),
       }
       await page.locator('#title-new').waitFor({ state: 'visible' });
       await page.locator('#title-new').click();
-      await page.locator('#modal-actions button').filter({ hasText: 'Choose Hero' }).click();
       await page.locator('#modal-actions button').filter({ hasText: 'Paladin' }).first().click();
+      await page.locator('#modal-actions button.menu-primary').click();
       await page.waitForFunction(() => Prototype.audio.ctx?.state === 'running');
       try {
         await page.waitForFunction(() => !!Prototype.audio.recordedScore);
