@@ -4,7 +4,7 @@
 
 ## December 2026 Ranger reference
 
-[PR #931](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/931) contains the owner-approved regular Frontier Ranger Canvas prototype 04 and the owner-authorized crowned reconciliation. Both use the same procedural anatomy; the crowned version adds a circlet, purple mantle, gold detail and clasp. Use `npm run sprite:ranger-gallery` for current source renders of both forms; original raster remains registered for recovery. Do not use old crowned or raster references as current canon. No companion Archer or hawk artwork changes are authorized. [PR #932](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/932) is the independently published dev.300 Hawk suppression balance. #931 merged at `426cf216`; exact-head focused/PWA/menu/scene passed, desktop manual software-Pixi switch acceptance remains incomplete; owner-authorized dev.301 publication pending.
+[PR #931](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/931) contains the owner-approved regular Frontier Ranger Canvas prototype 04 and the owner-authorized crowned reconciliation. Both use the same procedural anatomy; the crowned version adds a circlet, purple mantle, gold detail and clasp. Use `npm run sprite:ranger-gallery` for current source renders of both forms; original raster remains registered for recovery. Do not use old crowned or raster references as current canon. No companion Archer or hawk artwork changes are authorized. [PR #932](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/932) is the independently published dev.300 Hawk suppression balance. #931 merged at `426cf216`; exact-head focused/PWA/menu/scene passed, desktop manual software-Pixi switch acceptance remains incomplete; owner-authorized dev.301 publication verified in [dev.301 Pages #49509906317](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49509906317) at `0d2568f6`; preserved in dev.302.
 
 ## December 2026 Paladin reference
 
@@ -27,7 +27,7 @@ The machine-readable overlay is [current-design-decisions.json](../tools/sprites
 | Paladin, Mage, all Soldier tiers | Procedural | Rebuild/revise from current identities; retained old raster is comparison/rollback. Include Paladin idle frames if restoring raster presentation. |
 | Greenwood cottage | Procedural | Translate the selected procedural cottage, rather than reproducing the rejected raster composition. |
 | #09 wildflowers, #14 cattails, #19 alpine scrub, #21 heather, #23 mint workbench, #24 ore sorting bay, #25 caravan loading bay | Procedural | Review/revise these seven existing registrations against the selected procedural designs before new scenery jobs. |
-| Hero Ranger | Procedural regular Frontier Ranger (owner approved 14 December 2026; candidate) | `npm run sprite:ranger-gallery` renders exact current source; old raster retained for rollback. Crowned variant shares the same body, with royal trim and headpiece. |
+| Hero Ranger | Procedural regular Frontier Ranger (owner approved 14 December 2026; published dev.301) | `npm run sprite:ranger-gallery` renders exact current source; old raster retained for rollback. Crowned variant shares the same body, with royal trim and headpiece. |
 | Companion Archer | Raster, explicitly retained | Preserve owner choice. Any replacement requires a scoped request and current comparison. |
 | Other 20 registrations (including melee Goblin) | Raster | Review existing work; no blanket procedural switch or regeneration is approved. |
 
