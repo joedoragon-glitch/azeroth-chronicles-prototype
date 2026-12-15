@@ -66,8 +66,8 @@ const entry = (name, extra = {}) => ({
   ...extra,
 });
 const manifest = (sprites) => ({ version: 3, sprites });
-// Ranger remains a raster-selected hero; Paladin was intentionally switched to procedural.
-const hero = { renderKind: 'hero', class: 'ranger', x: 0, y: 0, hp: 100 };
+// Use a genuinely raster-selected melee Goblin for loader lifecycle behavior; all heroes are procedural.
+const hero = { renderKind: 'enemy', species: 'goblin', x: 0, y: 0, hp: 100 };
 function context() {
   const draws = [];
   return {
@@ -91,10 +91,10 @@ function context() {
   {
     const f = fresh();
     assert(f.sprites.installManifest(manifest({
-      'hero:ranger': entry('silent-load'),
+      'enemy:goblin': entry('silent-load'),
       'boss:thorn': entry('healthy-load'),
     })));
-    const warm = f.sprites.warm(['hero:ranger', 'boss:thorn']);
+    const warm = f.sprites.warm(['enemy:goblin', 'boss:thorn']);
     assert.equal(f.pending.length, 2);
     const silent = f.pending.shift();
     const healthy = f.pending.shift();
@@ -116,8 +116,8 @@ function context() {
     assert.equal(f.sprites.status().loaded, 1, 'late onload cannot undo fallback');
 
     const d = fresh();
-    assert(d.sprites.installManifest(manifest({ 'hero:ranger': entry('silent-decode') })));
-    const decoding = d.sprites.warm(['hero:ranger']);
+    assert(d.sprites.installManifest(manifest({ 'enemy:goblin': entry('silent-decode') })));
+    const decoding = d.sprites.warm(['enemy:goblin']);
     const image = d.pending.shift();
     image.decode = () => new Promise(() => {});
     image.onload();
@@ -175,8 +175,8 @@ function context() {
       displayWidth: 192,
       displayHeight: 192,
     });
-    f.sprites.installManifest(manifest({ 'hero:ranger': legacy }));
-    let warm = f.sprites.warm(['hero:ranger']);
+    f.sprites.installManifest(manifest({ 'enemy:goblin': legacy }));
+    let warm = f.sprites.warm(['enemy:goblin']);
     await f.settle(f.pending.shift(), true, 192, 192);
     await warm;
     assert(f.sprites.draw(c.ctx, hero, point));
@@ -203,8 +203,8 @@ function context() {
         },
       },
     });
-    f.sprites.installManifest(manifest({ 'hero:ranger': dense }));
-    warm = f.sprites.warm(['hero:ranger']);
+    f.sprites.installManifest(manifest({ 'enemy:goblin': dense }));
+    warm = f.sprites.warm(['enemy:goblin']);
     await f.settle(f.pending.shift(), true, 576, 576);
     await warm;
     assert(f.sprites.draw(c.ctx, hero, point));
@@ -235,11 +235,11 @@ function context() {
       digest = 'a'.repeat(64);
     f.sprites.installManifest(
       manifest({
-        'hero:ranger': entry('one', { hash: digest }),
+        'enemy:goblin': entry('one', { hash: digest }),
         'boss:thorn': entry('two', { hash: digest }),
       }),
     );
-    const warm = f.sprites.warm(['hero:ranger', 'boss:thorn']);
+    const warm = f.sprites.warm(['enemy:goblin', 'boss:thorn']);
     assert.equal(f.requests.length, 1, 'equal content at distinct paths shares one decode');
     await f.drain();
     await warm;
@@ -249,8 +249,8 @@ function context() {
         resolveFetch = resolve;
       });
     const pending = f.sprites.preload();
-    f.sprites.installManifest(manifest({ 'hero:ranger': entry('current') }));
-    resolveFetch({ ok: true, json: async () => manifest({ 'hero:ranger': entry('stale') }) });
+    f.sprites.installManifest(manifest({ 'enemy:goblin': entry('current') }));
+    resolveFetch({ ok: true, json: async () => manifest({ 'enemy:goblin': entry('stale') }) });
     await pending;
     assert.equal(
       f.sprites.definitionFor(hero).entry.src,
@@ -350,17 +350,17 @@ function context() {
     const f = fresh(),
       c = context();
     f.sprites.installManifest(
-      manifest({ 'hero:ranger': entry('old'), 'boss:thorn': entry('old') }),
+      manifest({ 'enemy:goblin': entry('old'), 'boss:thorn': entry('old') }),
     );
     assert.equal(f.requests.length, 0, 'install is lazy');
-    const warm = f.sprites.warm(['hero:ranger', 'boss:thorn']);
+    const warm = f.sprites.warm(['enemy:goblin', 'boss:thorn']);
     assert.equal(f.requests.length, 1, 'same content shares decoding');
     await f.drain();
     await warm;
     assert.equal(f.sprites.status().decodedBytes, 64);
     assert(f.sprites.draw(c.ctx, hero, { x: 10, y: 20 }));
     assert.equal(c.draws.at(-1)[0].url, entry('old').src);
-    f.sprites.installManifest(manifest({ 'hero:ranger': entry('new') }));
+    f.sprites.installManifest(manifest({ 'enemy:goblin': entry('new') }));
     assert.equal(
       f.sprites.draw(c.ctx, hero, { x: 10, y: 20 }),
       false,
@@ -377,24 +377,24 @@ function context() {
   {
     const f = fresh(),
       c = context();
-    f.sprites.installManifest(manifest({ 'hero:ranger': entry('late-old') }));
+    f.sprites.installManifest(manifest({ 'enemy:goblin': entry('late-old') }));
     f.sprites.draw(c.ctx, hero, { x: 0, y: 0 });
     const old = f.pending.shift();
-    f.sprites.installManifest(manifest({ 'hero:ranger': entry('late-new') }));
+    f.sprites.installManifest(manifest({ 'enemy:goblin': entry('late-new') }));
     f.sprites.draw(c.ctx, hero, { x: 0, y: 0 });
     await f.settle(f.pending.shift());
     await f.settle(old);
     assert(f.sprites.draw(c.ctx, hero, { x: 0, y: 0 }));
     assert.equal(c.draws.at(-1)[0].url, entry('late-new').src);
     assert.equal(f.sprites.status().staleLoads, 1);
-    f.sprites.installManifest(manifest({ 'hero:ranger': entry('broken') }));
+    f.sprites.installManifest(manifest({ 'enemy:goblin': entry('broken') }));
     f.sprites.draw(c.ctx, hero, { x: 0, y: 0 });
     await f.settle(f.pending.shift(), false);
     assert.equal(f.sprites.draw(c.ctx, hero, { x: 0, y: 0 }), false);
     assert.equal(f.sprites.status().failed, 1);
     assert.equal(
       f.sprites.installManifest(
-        manifest({ 'hero:ranger': entry('unsafe', { src: 'https://other.test/a.png' }) }),
+        manifest({ 'enemy:goblin': entry('unsafe', { src: 'https://other.test/a.png' }) }),
       ),
       false,
     );
@@ -454,8 +454,8 @@ function context() {
         walk: { loop: true, frames },
       },
     });
-    f.sprites.installManifest(manifest({ 'hero:ranger': value }));
-    const warm = f.sprites.warm(['hero:ranger']);
+    f.sprites.installManifest(manifest({ 'enemy:goblin': value }));
+    const warm = f.sprites.warm(['enemy:goblin']);
     await f.drain();
     await warm;
     assert(f.sprites.draw(c.ctx, actor, { x: 10, y: 20 }), 'unloaded clip uses static fallback');
@@ -484,7 +484,7 @@ function context() {
     const malformed = entry('static', {
       clips: { idle: { loop: true, frames: [{ ...frames[0], rect: [7, 0, 4, 4] }] } },
     });
-    assert(f.sprites.installManifest(manifest({ 'hero:ranger': malformed })));
+    assert(f.sprites.installManifest(manifest({ 'enemy:goblin': malformed })));
     assert.equal(
       f.sprites.definitionFor(hero).entry.clips,
       undefined,

@@ -1,5 +1,11 @@
 # Character presentation quick fix — 20 October 2026
 
+## Later owner decision — 14 December 2026 (candidate)
+
+The owner approved the actual fourth procedural Frontier Ranger preview after correcting the bow-arm anatomy. The exact approved `ranger-prototype-04.html` SHA-256 is `391a81d2bfcef96098988b0e6d5aa7a697050f5964998c527d8f231a6aa6faf1`; its PNG preview SHA-256 is `a56e218d754d8464f43e2a5041b8499ddcfaec678d542ce2eb7465bce6b8e3eb`. Source `rangerHero()` retains the precise drawing instructions, with only function naming and indentation adapted to `Visuals.draw`. This supersedes the October raster selection for the **regular Ranger only**; the existing crowned form and companion Archer are not redesigned. Keep the old raster and its provenance for rollback, route both Canvas/Pixi through existing procedural selection, and use the actual procedural artist in the new-game picker. `npm run sprite:ranger-gallery` renders current regular and unchanged crowned forms. No gameplay, hawk skill, save, collision, animation or asset deletion changes. Focused validation, integration and release approval remain pending; no publication is authorized here.
+
+## Historical October implementation
+
 Joel requested immediate implementation and direct merge with no tests after announcing the visual release. Published `0.9.1+snapshot.dev.91` preserves the complete dev.90 performance update and Frontier repairs.
 
 - Hero Paladin and Mage: use their current authored procedural bodies, including associated face/hair/armor, height and occlusion silhouette. Crowned versions already use procedural designs.

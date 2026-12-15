@@ -202,7 +202,7 @@ function contrast(item) {
         await frame.waitForFunction(
           () =>
             document.querySelector('.class-sprite-preview[data-hero-class="ranger"]')?.dataset
-              .previewSource === 'game-sprite',
+              .previewSource === 'game-procedural',
           null,
           { timeout: 20000 },
         );
@@ -255,12 +255,12 @@ function contrast(item) {
         );
         assert.equal(
           portraitPixels.find((p) => p.hero === 'ranger').source,
-          'game-sprite',
-          'Ranger matches the actual registered image, not substitute art',
+          'game-procedural',
+          'Ranger uses the approved actual procedural renderer, not substitute art',
         );
         assert(
-          portraitPixels.filter((p) => p.source === 'game-procedural').length === 3,
-          'Paladin, Mage, and Rogue use the actual procedural renderer',
+          portraitPixels.filter((p) => p.source === 'game-procedural').length === 4,
+          'All four playable classes use the actual procedural renderer',
         );
         for (const { hero, bounds: b } of portraitPixels) {
           assert(
@@ -872,7 +872,7 @@ function contrast(item) {
       await page.waitForFunction(
         () =>
           document.querySelector('.class-sprite-preview[data-hero-class="ranger"]')?.dataset
-            .previewSource === 'game-sprite',
+            .previewSource === 'game-procedural',
         null,
         { timeout: 20000 },
       );

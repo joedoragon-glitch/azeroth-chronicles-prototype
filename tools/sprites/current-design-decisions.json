@@ -103,14 +103,42 @@
       "selectedRepresentation": "procedural"
     },
     "hero:ranger": {
-      "traits": "Owner explicitly retained this raster identity. Review against current procedural canon before proposing any replacement; no new procedural switch approved.",
+      "traits": "Owner-approved 14 December 2026 regular Frontier Ranger, exact procedural prototype 04: green tailored hood and split hunting coat, blond goatee, continuous buckskin vest and fringed mantle, quiver strap seated under belt, arrows seated in quiver, articulated hands and continuous bent left bow arm, wrapped laminated hunting bow. Original raster remains registered for rollback. Existing crowned Ranger and allied Archer unchanged.",
       "decisionDocuments": [
-        "docs/PROCEDURAL_CHARACTER_QUICKFIX_20261020.md"
+        "docs/PROCEDURAL_CHARACTER_QUICKFIX_20261020.md",
+        "docs/SPRITE_RESTART_20261020.md"
       ],
       "handoffs": [
         "tools/sprites/design-handoffs/approved-art-raster-hero-ranger.json"
       ],
-      "selectedRepresentation": "raster"
+      "selectedRepresentation": "procedural",
+      "proceduralPreview": {
+        "region": 0,
+        "command": "npm run sprite:ranger-gallery",
+        "source": "src/prototype/visuals.js",
+        "variants": [
+          {
+            "id": "ranger",
+            "label": "Frontier Ranger",
+            "entity": {
+              "id": "gallery-ranger",
+              "renderKind": "hero",
+              "class": "ranger",
+              "crowned": false
+            }
+          },
+          {
+            "id": "crowned-ranger",
+            "label": "Crowned Ranger (unchanged)",
+            "entity": {
+              "id": "gallery-crowned-ranger",
+              "renderKind": "hero",
+              "class": "ranger",
+              "crowned": true
+            }
+          }
+        ]
+      }
     },
     "ally:archer": {
       "traits": "Owner explicitly retained this raster identity. Review against current procedural canon before proposing any replacement; no new procedural switch approved.",
