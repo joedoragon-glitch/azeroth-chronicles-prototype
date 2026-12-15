@@ -1,4 +1,4 @@
-> **Actualización de menús, PR #800 — integrada y publicada:** La nueva ruta es Nueva partida → Nueva aventura (Normal y recuperación estándar por defecto, Sucesión opcional) → Elegir héroe. Se mantienen las cuatro clases, el nombre opcional y la confirmación antes de reemplazar una partida. Ayuda agrupa primeros pasos, combate, partidas, problemas y créditos; las herramientas técnicas quedan dentro de Problemas. La integración, las pruebas automatizadas y la publicación están verificadas; la aceptación física en el iPhone Air sigue pendiente. Consulta el estado de publicación en docs/DEVELOPMENT_STATE.md.
+> **Guía del código candidato de la [PR #927](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/927):** La versión alojada puede conservar la interfaz anterior hasta que se publique y se instale la actualización. La ruta de dos pantallas introducida en la PR #800 es histórica. Consulta [el estado de publicación](docs/DEVELOPMENT_STATE.md).
 
 # Guía del juego en español
 
@@ -18,7 +18,7 @@ La traducción es **parcial**: los menús, controles y muchas explicaciones est�
 
 1. Abre uno de los enlaces para jugar de arriba.
 2. Tras la comprobación de actualizaciones, aparece **Choose your language / Elige tu idioma**. Pulsa **Español** para entrar en la pantalla principal.
-3. Pulsa **Nueva partida → Nueva aventura → Elegir héroe** para empezar.
+3. Pulsa **Nueva partida**, elige directamente un personaje y selecciona **Comenzar aventura**.
 
 **Si ya tienes una partida o quieres cambiar el idioma sin empezar de nuevo:** desde la pantalla principal, abre **Ajustes → Idioma → Español**. Si estás jugando, abre **Menú → Juego y ajustes → Idioma → Español**. En una pantalla que todavía esté en inglés, busca **Settings** o **Game and settings → Language · English**.
 
@@ -36,7 +36,7 @@ La aventura tiene objetivos principales, encargos locales y una historia que con
 
 ## Tus primeros pasos
 
-1. **Nueva partida:** elige **Normal**, selecciona **Español** y elige un personaje. Los cuatro protagonistas jugables son **Paladín, Maga, Explorador (Ranger) y Pícara (Rogue)**. Cada una combate de manera diferente. La Pícara también puede encantar a ciertos enemigos (*Charm*) y convertirlos en compañeros.
+1. **Nueva partida:** elige un personaje, escribe un nombre opcional y pulsa **Comenzar aventura**. Normal y la recuperación habitual son las opciones predeterminadas. Sucesión y Pesadilla (si está desbloqueada) son independientes y requieren confirmar su activación. Los cuatro protagonistas jugables son **Paladín, Maga, Explorador (Ranger) y Pícara (Rogue)**. Cada una combate de manera diferente. La Pícara también puede encantar a ciertos enemigos (*Charm*) y convertirlos en compañeros.
 2. **Muévete y explora:** camina por el escenario, acércate a los personajes y usa **Interactuar** cuando aparezca. No hace falta entender cada sistema desde el principio.
 3. **Consulta qué hacer:** abre **Aventura → Diario de misiones** (*Adventure → Quest journal*) para seguir los objetivos de la historia. El **Mapa y rutas de viaje** te ayuda a encontrar destinos.
 4. **Aprende tus habilidades:** ve a **Aventura → Habilidades del personaje** (*Hero skills*) para consultar las acciones disponibles, sus mejoras y cómo entrenarlas. Las habilidades usan **tiempos de reutilización**, no una barra de maná.
@@ -52,7 +52,7 @@ Algunas opciones pueden conservar el nombre inglés en tu versión. Las explicac
 
 Greenwood tiene un molino y estanque de trabajo, huertos en distintas etapas, una bodega decorativa independiente y rutas por el bosque. **Scornfang's Treasury** es un lugar distinto de **Old Orchard Cellars**, que sigue siendo un interior ocupado.
 
-**Experiencia inicial (candidata de la PR #927, aún no publicada):** Nueva partida abre directamente la elección de personaje. Sucesión y Pesadilla desbloqueada son opcionales y requieren confirmar su activación. Las indicaciones breves de Greenwood señalan la habilidad 1, la cola y Objetivo. Basta una ejecución manual normal o cargada; se conservan las misiones tutoriales existentes y el acceso a las copias de seguridad.
+**Experiencia inicial de esta candidata:** Nueva partida abre directamente la elección de personaje. Sucesión y Pesadilla desbloqueada son opcionales y requieren confirmar su activación. Las indicaciones breves de Greenwood señalan la habilidad 1, la cola y Objetivo. Basta una ejecución manual normal o cargada; se conservan las misiones tutoriales existentes y el acceso a las copias de seguridad.
 
 **Tutorial ampliado:** [La actualización publicada](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/868) amplía la misión de la primera compañía y enseña a usar el tablón, el diario y el mapa. La Pícara aprende a encantar a un monstruo elegible. La ruta del tutorial lleva a Old Orchard Cellars para consultar el códice **El arte del engaño**. Al desbloquear Expedición 2, una lección independiente enseña a recoger y depositar tributo desde **Cuartel → Operaciones → Recoger recursos**. Los ataques básicos automáticos no inician combates contra jefes o capitanes que aún no estén en combate. Una habilidad deliberada puede hacerlo cuando se cumplen las reglas del encuentro. La validación de una partida completa y las pruebas en dispositivos físicos siguen pendientes.
 
@@ -84,7 +84,7 @@ En computadora, al acercarte a un personaje, objeto o recurso, aparece un aviso 
 
 **En el teléfono:** puedes usar la palanca o tocar el suelo para desplazarte. Los controles táctiles tienen una disposición para dos pulgares y una alternativa para zurdos. Abrir un menú o volver a manejar la palanca interrumpe el desplazamiento automático.
 
-Para aprender a jugar, consultar informes de prueba, rendimiento, actualizaciones, versión y contacto con el creador, abre **Ayuda y créditos** en el menú principal. Para cambiar las teclas o controles táctiles, usa **Ajustes → Controles**.
+El tutorial enseña jugando. Consulta el Diario de habilidades para los detalles. En **Ayuda y créditos** encontrarás problemas, versión instalada y contacto; los dos temas introductorios se conservan provisionalmente hasta validar el tutorial que los sustituye. Para cambiar teclas o controles táctiles, usa **Ajustes → Controles**.
 
 ## Guardar y actualizar
 
@@ -92,7 +92,7 @@ Para aprender a jugar, consultar informes de prueba, rendimiento, actualizacione
 
 - **Copia de la partida:** desde el menú principal, abre **Partidas y copias de seguridad** para seleccionar, recuperar, exportar o importar partidas. Cada botón explica brevemente su función. La [protección de guardados #773](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/773) incorpora exportaciones verificadas con modo/clase/nivel/fecha, una vista previa y confirmación separada antes de importar, recordatorios discretos y una solicitud opcional de almacenamiento persistente. Consulta el [estado de desarrollo](docs/DEVELOPMENT_STATE.md) y el [PR #775](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/775) para confirmar la publicación y la versión instalada. Guarda el `.json` fuera de los datos del navegador; que comience la descarga no garantiza que el archivo se conserve. Ni el punto de recuperación local ni la persistencia impiden que borres los datos o pierdas el dispositivo.
 - **Actualizaciones:** el juego comprueba automáticamente las novedades al iniciarse. Si hay una lista para instalar durante la partida, aparece el aviso correspondiente. Ya no existe el botón manual de búsqueda en Ajustes; una aplicación instalada puede conservar temporalmente la versión anterior.
-- **Ver qué versión estás jugando:** **Juego y ajustes → Pantalla y rendimiento → Exportar informe de prueba**. Ese archivo muestra el campo `version` y datos de diagnóstico; **no es una copia de tu partida**.
+- **Ver qué versión estás jugando:** **Ayuda y créditos → Acerca de, versión y créditos → Versión instalada**, o **Ajustes → Herramientas de prueba → Exportar informe de prueba**. El JSON contiene datos de diagnóstico y la versión; **no es una copia de tu partida**. Describe el problema, dónde estabas y qué hacías, añade una captura si puedes y envía el archivo al creador mediante **Créditos y contacto**. No hace falta activar las mediciones.
 
 **Versión actual y publicación verificada:** consulta [Estado de desarrollo](docs/DEVELOPMENT_STATE.md) para distinguir la versión del código, la versión publicada en GitHub Pages y la que realmente está instalada en tu dispositivo.
 

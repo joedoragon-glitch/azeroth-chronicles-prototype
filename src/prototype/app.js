@@ -3364,8 +3364,8 @@
           return {
             control: npeDone('manualInput') ? null : 'skill-1',
             text: say(
-              'Basic attacks are automatic. Skill 1' + key + ': tap normal, hold to charge, release to use.',
-              'Ataques básicos automáticos. Habilidad 1' + key + ': pulsa normal o mantén para cargar y suelta.',
+              'Basics are automatic. Use Skill 1' + key + ': tap normal, hold to charge and release.',
+              'Ataques básicos automáticos. Usa la habilidad 1' + key + ': pulsa normal o mantén para cargar y suelta.',
             ),
           };
         if (!npeDone('queued') && game.hero.cd[0] > 0)
@@ -5268,7 +5268,7 @@
                   : 'Combat Diagnostics',
             () => selectSavedMode(mode),
             candidate
-              ? (candidate.hero.name || candidate.hero.class) +
+              ? (candidate.hero.name || heroClassLabel(candidate.hero.class)) +
                   ' · ' +
                   (es ? 'Nivel ' : 'Level ') +
                   candidate.hero.level +
@@ -5424,8 +5424,8 @@
               read(
                 'Report a problem',
                 'Informar de un problema',
-                'Describe what happened and include a screenshot if possible. Soon after the problem, open Settings → Playtest tools → Export playtest report. The JSON file contains diagnostic information; optional profiling is not required. Send the file and your description using Credits and contact.',
-                'Describe qué ocurrió e incluye una captura si puedes. Poco después del fallo, abre Ajustes → Herramientas de prueba → Exportar informe de prueba. El archivo JSON contiene información de diagnóstico; no hace falta activar las mediciones opcionales. Envía el archivo y tu descripción mediante Créditos y contacto.',
+                'Describe what happened, where you were and what you were doing. Include a screenshot if possible. Soon after the problem, open Settings → Playtest tools → Export playtest report. The JSON contains diagnostics, not a saved game; no profiling is required. Send the downloaded file and your description to the creator (Help & Credits → About, version & credits → Credits and contact).',
+                'Describe qué ocurrió, dónde estabas y qué hacías. Incluye una captura si puedes. Poco después del fallo, abre Ajustes → Herramientas de prueba → Exportar informe de prueba. El JSON contiene datos de diagnóstico, no una partida guardada; no hace falta activar mediciones. Envía el archivo descargado y tu descripción al creador (Ayuda y créditos → Acerca de, versión y créditos → Créditos y contacto).',
                 troubleshooting,
               ),
             'Screenshots and playtest reports.',
@@ -5896,8 +5896,8 @@
           : say('Succession challenge', 'Desafío de sucesión'),
         isNightmare
           ? say(
-              'A more demanding campaign, with its own save slot. Normal remains separate. Activate Nightmare for this adventure?',
-              'Una campaña más exigente, con su propia partida. Normal se conserva por separado. ¿Activar Pesadilla para esta aventura?',
+              'After a brief sunset, night persists until peace is restored, with stronger enemies under the night rules. Nightmare has its own save slot; Normal stays separate. Activate Nightmare for this adventure?',
+              'Tras un breve atardecer, la noche persiste hasta restaurar la paz, con enemigos más fuertes según las reglas nocturnas. Pesadilla tiene su propia partida; Normal se conserva por separado. ¿Activar Pesadilla para esta aventura?',
             )
           : say(
               'If your hero falls, continue with another class. Fallen classes cannot return in this run. Lose all four and the adventure ends.',
@@ -5961,7 +5961,7 @@
                     say('Nightmare', 'Pesadilla') + (chosenMode === 'nightmare' ? ' ✓' : ''),
                     () => challengeConfirm('nightmare'),
                     profile.nightmareUnlocked
-                      ? say('A harder adventure.', 'Una aventura más difícil.')
+                      ? say('Endless night until peace.', 'Noche permanente hasta restaurar la paz.')
                       : say('Unlock with the peaceful ending.', 'Se desbloquea con el final pacífico.'),
                     !profile.nightmareUnlocked,
                   ),

@@ -18,6 +18,12 @@ for (const language of ['en', 'es']) {
   const app = shell(language, 'paladin', { stayOnTitle: true, seedSave: false });
   const { scope, elements, storage } = app;
   const t = (en, spanish) => (es ? spanish : en);
+  assert.equal(elements.get('title-tagline').hidden, true);
+  assert.equal(elements.get('title-tagline').textContent, '');
+  assert(!elements.get('title-saves').hidden && !elements.get('title-saves').disabled, 'fresh profile retains backup access');
+  elements.get('title-saves').click();
+  assert(elements.get('modal-actions').children.some((entry) => entry.className?.includes('menu-import-picker')), 'fresh profile can import a backup');
+  elements.get('close-button').click();
   const initialSnapshot = JSON.stringify(scope.Prototype.game.snapshot());
   elements.get('title-new').click();
   assert.equal(elements.get('modal-title').textContent, t('Choose Hero', 'Elegir personaje'));
@@ -88,7 +94,14 @@ for (const language of ['en', 'es']) {
     es ? 'Acerca de, versión y créditos' : 'About, version & credits',
   ];
   for (const title of titles) button(elements, title);
+  assert(!elements.get('modal-actions').children.some((entry) => entry.textContent.startsWith(es ? 'Partidas y actualizaciones' : 'Saved games & updates')), 'obsolete backup help removed');
   button(elements, es ? 'Problemas e informes' : 'Troubleshooting & reports').click();
+  button(elements, es ? 'Informar de un problema' : 'Report a problem').click();
+  const reportCopy = elements.get('modal-description').textContent;
+  assert(reportCopy.includes(es ? 'Ajustes → Herramientas de prueba → Exportar informe de prueba' : 'Settings → Playtest tools → Export playtest report'));
+  assert(reportCopy.includes(es ? 'no una partida guardada' : 'not a saved game'));
+  assert(reportCopy.includes(es ? 'Créditos y contacto' : 'Credits and contact'));
+  elements.get('close-button').click();
   button(elements, es ? 'Diagnósticos avanzados' : 'Advanced diagnostics').click();
   button(elements, es ? 'Medir el renderizado' : 'Renderer profiling').click();
   assert(
