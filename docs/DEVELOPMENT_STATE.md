@@ -1,5 +1,7 @@
 # Development state
 
+**Audio default candidate dev.299:** [PR #928](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/928) reuses [passed comparative audio audit #49452696181](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49452696181). Owner requested conclusion without more expansive testing. 35% music only for fresh/missing preferences, 33% master and other existing defaults unchanged. Residual phone Highlands balance and physical listening remain follow-ups, not functional release blockers. Exact candidate focused/default/PWA checks and verified publication of dev.298 required before merge/publication. See [audio evidence](AUDIO_PLAYBACK.md). 
+
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.296` — [Pages #49448564246](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49448564246). Installed PWA uptake separate.
 
 **Historical release receipt (superseded by verified dev.295 Pages #49428690777):** `0.9.1+snapshot.dev.294` — [main 61e3b0c2](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/61e3b0c2009cfe32327da56439cdff4562534eac), [focused validation and Pages #49423348222](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49423348222) succeeded on 14 December 2026. Rogue redesign published; installed PWA uptake and physical-device acceptance remain separate.
@@ -276,8 +278,8 @@
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.298 -->
-**Current code/build version:** `0.9.1+snapshot.dev.298`. Owner-authorized NPE and compact sound menu release candidate; last verified Pages dev.296.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.299 -->
+**Current code/build version:** `0.9.1+snapshot.dev.299`. Candidate: approved 35% fresh-profile music default; dev.298 NPE/sound menu preserved. Prior publication receipt tracked separately.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -304,7 +306,7 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
 | Source | **dev.298 candidate** | #927 owner-approved NPE; merged #929 preserved, no #928. |
-| Build/cache version | **`0.9.1+snapshot.dev.298`** — candidate | Unique release identity; publication pending. |
+| Build/cache version | **`0.9.1+snapshot.dev.299`** — candidate | Audio-default candidate; publication pending. |
 | Focused automation | **dev.298 owner-accepted feature evidence** | NPE, save, menu/PWA passed on prior candidates; residual desktop software Pixi timing risk accepted, normal main checks retained. |
 | GitHub Pages publication | **dev.296 deployment passed** | dev.298 authorized; exact main Pages receipt pending. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
