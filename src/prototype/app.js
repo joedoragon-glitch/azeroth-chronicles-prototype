@@ -3830,7 +3830,6 @@
   // Fit actual painted alpha bounds rather than assigning unrelated artist scales.
   // Cache the four sources for this session; no per-frame readbacks or save changes.
   const classPreviewSources = new Map();
-  let rangerPickerLoadRequested = false;
   function paintClassSpritePreview(canvas, heroClass) {
     const ctx = canvas?.getContext?.('2d');
     if (!ctx) return;
@@ -3853,11 +3852,8 @@
       artist.save();
       artist.translate(stage.width / 2, stage.height * 0.72);
       artist.scale(2.15, 2.15);
-      let painted = false;
       try {
-        if (heroClass === 'ranger' && typeof PrototypeSprites !== 'undefined')
-          painted = !!PrototypeSprites.draw?.(artist, actor, { x: 0, y: 0 }, 0, false);
-        if (!painted) PrototypeVisuals.draw(artist, actor, { x: 0, y: 0 }, 0, false);
+        PrototypeVisuals.draw(artist, actor, { x: 0, y: 0 }, 0, false);
       } finally {
         artist.restore();
       }
@@ -3877,7 +3873,7 @@
       if (right < left || bottom < top) return;
       source = {
         stage,
-        sourceType: painted ? 'game-sprite' : 'game-procedural',
+        sourceType: 'game-procedural',
         left,
         top,
         width: right - left + 1,
@@ -3907,28 +3903,6 @@
       height,
     );
     canvas.dataset.previewSource = source.sourceType;
-  }
-  function warmRangerPickerPreview() {
-    if (
-      rangerPickerLoadRequested ||
-      typeof PrototypeSprites === 'undefined' ||
-      typeof PrototypeSprites.preload !== 'function' ||
-      typeof fetch !== 'function'
-    )
-      return;
-    rangerPickerLoadRequested = true;
-    // A player has explicitly opened the class picker. Load only the real
-    // Ranger body, not every animation, scene sprite or GPU texture.
-    PrototypeSprites.preload(undefined, ['hero:ranger'])
-      .then(() => {
-        classPreviewSources.delete('ranger');
-        const previews =
-          $('modal-actions').querySelectorAll?.(
-            '.class-sprite-preview[data-hero-class="ranger"]',
-          ) || [];
-        for (const canvas of previews) paintClassSpritePreview(canvas, 'ranger');
-      })
-      .catch(() => {}); // Offline class choice remains fully functional.
   }
   function renderActions() {
     const host = $('modal-actions');
@@ -4102,7 +4076,6 @@
           details(copy, a);
           b.append(preview, copy);
           paintClassSpritePreview(preview, a.classId);
-          if (a.classId === 'ranger') warmRangerPickerPreview();
         } else {
           if (a.classId === 'rogue') {
             const symbol = document.createElement('span');
