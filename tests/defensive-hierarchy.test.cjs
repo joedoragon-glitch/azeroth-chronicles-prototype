@@ -387,3 +387,74 @@ console.log('PASS unlawful taunt fallback, blocked contact and fixed boss taunt 
   assert.equal(g.bossAttackTarget(e, u, 0), u, 'dead Paladin cannot attract a fresh special');
 }
 console.log('PASS eligible boss special target selection and native exceptions');
+
+ // Approved gameplay counterplay: Concussion may delay, but never forfeit,
+ // Dreadmaw's single HP-triggered defensive phase. Use native enemy updates.
+{
+  const { g, h, e } = scene('mage');
+  h.x = 1000; h.y = 1000;
+  g.s.party = [];
+  Object.assign(e, { x: 1060, y: 1000, home: { x: 1060, y: 1000 },
+    roomCaptain: true, captainProfile: 'supply-crown', hp: 480, maxHp: 1000,
+    cd: 8, specialCd: 12, aggro: true, returning: false });
+  h.silenceField = { zone: g.zoneId, x: e.x, y: e.y, radius: 400,
+    until: 120, casterUntil: 100 };
+  let phaseCalls = 0;
+  const nativePhase = g.triggerCaptainPhase.bind(g);
+  g.triggerCaptainPhase = foe => {
+    const activated = nativePhase(foe);
+    if (foe === e && activated) phaseCalls++;
+    return activated;
+  };
+  // Keep the fixture's summons local without substituting the phase resolver.
+  assert(g.applyConcussion(e, 2, true));
+  g.applyWeaken(e, 7, 10);
+  g.applySlow(e, 5);
+  g.fractureEnemy(e, .2, 10, 'fracture');
+  e.tauntUntil = 110;
+  e.hp = 420;
+  g.updateEnemies(.05);
+  assert(!e.captainPhase && g.concussionActive(e), 'threshold crossing while concussed');
+  g.s.time = 101;
+  e.hp = 280;
+  g.updateEnemies(.05);
+  assert(!e.captainPhase && g.concussionActive(e), 'further damage does not force phase');
+  g.s.time = 102;
+  g.updateEnemies(.05);
+  assert(e.captainPhase && phaseCalls === 1, 'first eligible update below threshold');
+  assert.equal(g.weakenState(e).count, 0);
+  assert.equal(e.slow, 0);
+  assert.equal(g.fractureState(e).count, 0);
+  assert.equal(e.tauntUntil, undefined);
+  assert(g.mageSilenceActive(e), 'cleanse does not remove positional field');
+  assert(!g.applyConcussion(e, 2, true), 'natural anti-lock grace survives phase cleanse');
+  g.updateEnemies(.05);
+  assert.equal(phaseCalls, 1, 'phase never repeats');
+}
+{
+  const { g, e } = scene('paladin');
+  Object.assign(e, { roomCaptain: true, captainProfile: 'supply-crown',
+    hp: 420, maxHp: 1000, cd: 8, specialCd: 12 });
+  assert(g.applyConcussion(e, 2, true));
+  e.hp = 0;
+  g.s.time = 103;
+  g.updateEnemies(.05);
+  assert(!e.captainPhase, 'a dead captain cannot force defensive phase');
+}
+{
+  const { g, h, u, e } = scene('paladin');
+  g.rollSkillBlock = () => .999;
+  g.applyWeaken(h, 3, 5);
+  g.applyWeaken(u, 2, 5);
+  let before = e.hp;
+  assert(g.damage(e, 100, 'hero'));
+  near(before - e.hp, 70);
+  before = e.hp;
+  assert(g.damage(e, 100, u.id));
+  near(before - e.hp, 80);
+  g.s.time += 5;
+  before = e.hp;
+  assert(g.damage(e, 100, 'hero'));
+  near(before - e.hp, 100);
+}
+console.log('PASS delayed Ash Carapace, cleanse boundaries and native party Weaken contacts');
