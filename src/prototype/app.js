@@ -3257,13 +3257,10 @@
   }
   function markNpe(...lessons) {
     if (!started || !npeEnabled()) return;
-    let changed = false;
-    for (const lesson of lessons) {
-      if (npeDone(lesson)) continue;
-      game.s.discovered[npePrefix + lesson] = true;
-      changed = true;
-    }
-    if (changed) save();
+    // Persist with the next ordinary campaign save. Teaching must not
+    // introduce an extra synchronous storage write in a combat frame.
+    for (const lesson of lessons)
+      if (!npeDone(lesson)) game.s.discovered[npePrefix + lesson] = true;
   }
   function queueNpeArrival() {
     if (!npeEnabled() || npeDone('arrival') || npeArrivalOwner === game) return;
@@ -3280,7 +3277,12 @@
     );
   }
   function observeNpeCombat(events) {
-    if (!started || !npeEnabled() || (npeDone('basic') && npeDone('tap') && npeDone('charged')))
+    if (
+      !events.length ||
+      !started ||
+      !npeEnabled() ||
+      (npeDone('basic') && npeDone('tap') && npeDone('charged'))
+    )
       return;
     const lessons = new Set();
     for (const e of events) {
@@ -3294,40 +3296,65 @@
     if (lessons.size) markNpe(...lessons);
   }
   function npeHint() {
-    if (!npeEnabled() || !activePlay() || game.hero.hp <= 0 || game.peace ||
-        game.definition().id !== 'vale')
+    if (
+      !npeEnabled() ||
+      !activePlay() ||
+      game.hero.hp <= 0 ||
+      game.peace ||
+      game.definition().id !== 'vale'
+    )
       return '';
     const es = language === 'es';
-    const say = (en, spanish) => es ? spanish : en;
+    const say = (en, spanish) => (es ? spanish : en);
     const phone = platform.mode === 'phone';
     // Use the real bindings and labels. No lesson forces an encounter or a cast.
-    if (!npeDone('tap') || !npeDone('charged') || !npeDone('targetCycle') || !npeDone('targetLock')) {
+    if (
+      !npeDone('basic') ||
+      !npeDone('tap') ||
+      !npeDone('charged') ||
+      !npeDone('targetCycle') ||
+      !npeDone('targetLock')
+    ) {
       const range = Math.max(220, game.heroSkillRange(1, false) + 60);
       let nearby = 0;
       for (const e of game.zone().enemies) {
-        if (e.hp <= 0 || e.neutral || e.returning || game.attackResetProtected(e) ||
-            !game.tacticalDirectTargetable(e) ||
-            Math.hypot(e.x - game.hero.x, e.y - game.hero.y) > range ||
-            !visibleHostile(e))
+        if (
+          e.hp <= 0 ||
+          e.neutral ||
+          e.returning ||
+          game.attackResetProtected(e) ||
+          !game.tacticalDirectTargetable(e) ||
+          Math.hypot(e.x - game.hero.x, e.y - game.hero.y) > range ||
+          !visibleHostile(e)
+        )
           continue;
         if (++nearby >= 2) break;
       }
       if (nearby) {
         const key = phone ? '' : ' (' + input.key('skill1') + ')';
-        const name = skillLabel(1);
+        const [normal, charged = normal] = skillLabel(1).split(' / ');
         if (!npeDone('tap'))
           return say(
-            'Basic attacks are automatic. Tap ' + name + key + ' for the normal technique.',
-            'Los ataques básicos son automáticos. Pulsa ' + name + key + ' para la técnica normal.',
+            'Basic attacks are automatic. Tap ' + normal + key + ' for a separate skill.',
+            'Los ataques básicos son automáticos. Pulsa ' + normal + key + ' para usar la técnica.',
           );
         if (!npeDone('charged'))
           return say(
-            'Hold ' + name + key + ' until charged, then release. Normal recovers sooner.',
-            'Mantén ' + name + key + ' hasta cargar y suelta. La técnica normal se recupera antes.',
+            'Hold Skill 1' + key + ' and release when charged: ' + charged + '. Normal recovers sooner.',
+            'Mantén la habilidad 1' + key + ' y suelta al cargar: ' + charged + '. La normal se recupera antes.',
+          );
+        if (!npeDone('basic'))
+          return say(
+            'Basic attacks are automatic against eligible enemies in range.',
+            'Los ataques básicos son automáticos contra enemigos aptos al alcance.',
           );
         if (nearby >= 2 && (!npeDone('targetCycle') || !npeDone('targetLock'))) {
           const target = phone ? 'Target' : 'Target (' + input.key('target') + ')';
           const objetivo = phone ? 'Objetivo' : 'Objetivo (' + input.key('target') + ')';
+          if (npeDone('targetCycle'))
+            return say('Hold ' + target + ' to lock an enemy.', 'Mantén ' + objetivo + ' para fijar un enemigo.');
+          if (npeDone('targetLock'))
+            return say('Tap ' + target + ' to cycle enemies.', 'Pulsa ' + objetivo + ' para cambiar de enemigo.');
           return say(
             'Tap ' + target + ' to cycle enemies; hold to lock one.',
             'Pulsa ' + objetivo + ' para cambiar de enemigo; mantén para fijarlo.',
@@ -3345,8 +3372,14 @@
     }
     if (!npeDone('interaction'))
       return phone
-        ? say('Tap the Captain or use Interact nearby.', 'Toca al capitán o pulsa Interactuar cerca de él.')
-        : say('Speak to the Captain: ' + input.key('confirm'), 'Habla con el capitán: ' + input.key('confirm'));
+        ? say(
+            'Tap the Captain or use Interact nearby.',
+            'Toca al capitán o pulsa Interactuar cerca de él.',
+          )
+        : say(
+            'Speak to the Captain: ' + input.key('confirm'),
+            'Habla con el capitán: ' + input.key('confirm'),
+          );
     return '';
   }
   function renderNpeHint() {
@@ -11372,11 +11405,10 @@
         game.hero === movingHero &&
         game.zoneId === was.zone &&
         game.s.statistics.deaths === was.deaths
-      )
-      {
+      ) {
         const distance = Math.hypot(movingHero.x - was.x, movingHero.y - was.y);
         audio.footstep(game, distance);
-        if ((x || y || was.order) && distance > 0) markNpe('movement');
+        if ((x || y || was.order) && distance > 0 && !npeDone('movement')) markNpe('movement');
       }
       finishNPCApproach();
       if (Sprint.enabled) Sprint.hud();
