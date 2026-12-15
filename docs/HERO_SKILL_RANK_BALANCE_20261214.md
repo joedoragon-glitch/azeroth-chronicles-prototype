@@ -288,3 +288,5 @@ Owner explicitly defers a general enemy counterplay framework/repertoire review 
 
 #### Weaken progression proposal — pending owner review
 Paladin: Sundering Strike 3–6.5s, Holy Cleave 4–7.5s, Consecrated Wave 5–8.5s, Oath Strike 6–9.5s, Last Bastion 7–10.5s (+0.5s per rank); proposed one stack at ranks 1–2, two at 3–7, three at 8. Rogue: Wrong Foot 6–8s, two stacks rising to three at rank 6; Panic Party 9–11s, three rising to four at rank 5. These are proposals, not approved values. Partial-cleanse ordering also remains to be settled. The owner approved the simplified stacking rules above, not necessarily these numerical proposals. No gameplay change in this checkpoint.
+
+**Owner-approved Weaken visual feedback:** preserve the existing Weaken status icon and display its current active stack count (1–7), updating on application, independent expiration and cleanse; remove the icon when the count reaches zero. Apply consistently to supported actor types and Canvas/Pixi status presentation. Display the authoritative active count, not the number of applications or a stale cached fraction. Implementation and visual acceptance pending.
