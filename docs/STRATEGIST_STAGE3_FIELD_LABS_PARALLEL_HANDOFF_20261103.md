@@ -1,5 +1,11 @@
 # So I Became the Dark Lord's Problem — Stage 3 Field Labs: independent parallel engineering handoff
 
+**Historical handoff — retired as an active work order, 15 December 2026.** Strategist/Field Labs are intentionally deferred until after v0.9.2, not cancelled. The original parallel engineering GO and claim that no Lab implementation exists are superseded. [Stage 3 #782](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/782) and [source integration #796](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/796) contain native Lab, worker, authentic source/route and bounded ordinary remote-melee evidence. Reconcile their actual outstanding B4–B6 and wider danger/recovery gates, not the original startup sequence. Use the [post-v0.9.2 resume index #674](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/674) when explicitly authorized to resume. No active coding, rebase, tests or release. The [unaltered November revision](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/3ce7dae06767258940fd71ef155e0a8e880a88d6/docs/STRATEGIST_STAGE3_FIELD_LABS_PARALLEL_HANDOFF_20261103.md) remains available with original anchors.
+
+<details>
+<summary>Original historical handoff and copy-ready prompt (not current instructions)</summary>
+
+
 **Prepared:** 3 November 2026. **Disposition: GO FOR BOUNDED PARALLEL ENGINEERING, HOLD LIVE INTEGRATION until exact dependencies are ready.** Owner requests that the Stage 3 Field Lab/resource-economy team begin independently while separate chats implement Stage 1 Ogre combat and Stage 2 Neri skills. This is an autonomous handoff, not a background agent task. A new chat must check up-to-date repository state and then proceed through the authorized bounded work, focused relevant tests and maintained documentation. **Never merge, publish/deploy or launch comprehensive suites without separate owner authorization.**
 
 ## 1. First action for a completely new chat
@@ -67,3 +73,5 @@ Document exact branch SHA, relevant focused tests, what is implemented but dorma
 
 > Begin the independently authorized **Stage 3 Field Labs and alchemical resource economy** engineering stream for *So I Became the Dark Lord's Problem*. First read `docs/STRATEGIST_STAGE3_FIELD_LABS_PARALLEL_HANDOFF_20261103.md` in GitHub PR #697, `docs/DECISIONS.md#strategist-fifth-class`, `AGENTS.md`, and the live linked source/PRs. Stage 1 combat E0+ and Stage 2 skills are being handled in other chats; do not overwrite their branches or wait for them to finish. Implement the bounded standalone Lab/worker qualification, authentic routed gathering, finite reagents and staffed windmill/Acid economy with focused tests and accurate docs on **one separate draft branch/PR**. Reuse the native Campaign, v4 and canonical `s.strategistAcidBottles` interface; defer only the unsafe live class/save/UI integration until owners can reconcile it. Keep existing four classes, Barracks, tribute and regional work untouched. No comprehensive test suites, merge or deployment without my separate authorization. Work independently through the feasible stages and leave a source-grounded handoff.
 
+
+</details>

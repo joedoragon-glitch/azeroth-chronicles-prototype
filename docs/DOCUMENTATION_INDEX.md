@@ -66,6 +66,17 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 
 <a id="strategist-project"></a>
+### Strategist fifth-class project — deferred after v0.9.2 (15 December 2026)
+
+**Single resume entrypoint:** [post-v0.9.2 resume index #674](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/674). The feature remains intended for completion, but no gameplay activity now. [Owner design Decisions](DECISIONS.md#strategist-fifth-class) and [current v3.2 design chapter](STRATEGIST_STAGE1_GAME_DESIGN_20261102.md#3-november-2026--current-v32-ogre-strategist-native-first-complete-sixteen-form-redesign-owner-directed-design-only) are the working design; the [Ogre visual brief](STRATEGIST_OGRE_VISUAL_DESIGN_PRINCIPLES_20261030.md) retains the accepted high-level visual identity, not final art approval.
+
+- [coordinated Stage 1A #792](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/792): coordinated developer-only integration, paused after bounded Priority 4. [Seven-gate ledger](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/1c23fa0dc56281b40bef7f3c6adb889241d637cf/docs/STRATEGIST_DEVELOPER_PLAYTEST_GATES_20261104.md) is historical exact-checkpoint evidence; the parent issue defines current authority and outstanding gates.
+- [Stage 3 #782](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/782) and [source integration #796](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/796): dormant Lab economy/worker/source integration, later native evidence and unresolved Succession/live acceptance.
+- [Original E0 kickoff](STRATEGIST_V32_ENGINEERING_KICKOFF_20261103.md), [original parallel Lab handoff](STRATEGIST_STAGE3_FIELD_LABS_PARALLEL_HANDOFF_20261103.md) and [v3 feasibility handoff](STRATEGIST_V3_FEASIBILITY_CHAT_HANDOFF_20261103.md) are historical prompts. [Source feasibility review](STRATEGIST_V3_ENGINEERING_FEASIBILITY_REVIEW_20261103.md) remains useful dated evidence, not a new assignment.
+
+<details>
+<summary>Original November Strategist directory entries and historical design references</summary>
+
 ### Strategist fifth-class project — current v3.2 design and independent engineering kickoff (3 November 2026)
 
 - **[Strategist v3.2 Engineering Kickoff](STRATEGIST_V32_ENGINEERING_KICKOFF_20261103.md)** — **Current self-contained next-chat engineering handoff**: source status/branches, complete sixteen-form v3.2 roster, owner canon, specific first dormant Ogre dagger/Acid E0 coding slice, tests and consent boundaries, and copy-ready prompt. **New-chat-first read**; this documentation-only checkpoint did not start gameplay coding or release.
@@ -118,6 +129,9 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 This is the **navigation block for one maintained creative design document, a separate procedural new-chat feasibility handoff, and existing issue/PR records**, not competing gameplay specifications or a claim draft work shipped. See also [architecture](ARCHITECTURE.md) for the actual module owners and [development state](DEVELOPMENT_STATE.md) for verified publication.
 
+
+
+</details>
 
 ### Rogue/Bard fourth-class work
 

@@ -1,5 +1,11 @@
 # So I Became the Dark Lord's Problem — Ogre Strategist v3.2: self-contained engineering kickoff
 
+**Historical handoff — retired as an active work order, 15 December 2026.** Strategist/Field Labs are intentionally deferred until after v0.9.2, not cancelled. The original E0 start-from-main assignment has already been superseded by the implemented dormant dagger/Acid donor [#780](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/780) and [coordinated Stage 1A #792](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/792), paused after bounded Priority 4. The design contract remains in [current v3.2 design chapter](STRATEGIST_STAGE1_GAME_DESIGN_20261102.md#3-november-2026--current-v32-ogre-strategist-native-first-complete-sixteen-form-redesign-owner-directed-design-only). Do not restart E0 or create another integration branch. Use the [post-v0.9.2 resume index #674](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/674) when explicitly authorized to resume. No active coding, rebase, tests or release. The [unaltered November revision](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/3ce7dae06767258940fd71ef155e0a8e880a88d6/docs/STRATEGIST_V32_ENGINEERING_KICKOFF_20261103.md) remains available with original anchors.
+
+<details>
+<summary>Original historical handoff and copy-ready prompt (not current instructions)</summary>
+
+
 **Prepared 3 November 2026, America/New_York · NEXT-CHAT ENTRYPOINT · DESIGN/HANDOFF ONLY.**
 
 **The owner has deliberately delayed Strategist.** This document is a complete cross-chat starting point for **the next separately authorized engineering session**, **not** an instruction to merge, release or rush a fifth hero. The new chat needs no memory of the conversation that authored it. The official project name is **So I Became the Dark Lord's Problem (SIBDLP)**; **SIBDL** is another project. `azeroth-chronicles-prototype` is the historic GitHub repository name, not a player-facing title.
@@ -106,3 +112,5 @@ Never treat these SHAs as evergreen. Refresh them first in the next chat, then c
 > Continue So I Became the Dark Lord's Problem (SIBDLP) Strategist engineering from **`docs/STRATEGIST_V32_ENGINEERING_KICKOFF_20261103.md`** on design PR #697. Read that self-contained handoff, its current v3.2 sixteen-form design, owner decisions, AGENTS.md and the live GitHub source/PRs. I authorize you to **begin the smallest native-first E0 engineering implementation slice** on a **new draft implementation branch based on the current main**, starting with the guarded Ogre foundation and **actual successful ordinary dagger / finite third-hit Acid Bottle** ownership; keep Ogre hidden from New Game until legitimately ready. Carry out source inspection, implementation, relevant focused tests, documentation and exact draft-PR handoff without assigning me routine work. **Do not** run comprehensive test suites, merge, deploy, claim device acceptance, implement all sixteen skills or broaden the shared engine. Strategist is delayed: quality and simplicity matter more than speed.
 
 **Handoff verification status at creation:** document preparation only. No E0 gameplay code written, no game/CI tests launched, no PR #697/#770/#696 merged, no new Pages deployment or owner-device test by this chat.
+
+</details>
