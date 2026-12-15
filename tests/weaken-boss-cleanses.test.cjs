@@ -11,7 +11,7 @@ const ally = {id:'ash',hp:500,maxHp:1000,x:5,y:0,cd:8,specialCd:12};
 const excluded = {id:'excluded',hp:500,maxHp:1000,x:8,y:0,cd:8,dreadFeedUntil:110};
 Object.assign(g, {hero,s:{time:100,statistics:{deaths:0},challenge:{}},zoneId:'vale',peace:false,
   cinderAllies:()=>[ally],cinderCriticalAction:()=>null,worldBossEffect:(_a,v)=>v,
-  line:()=>true,activeLivingParty:()=>[],event:()=>{},hitParty:(target,amount)=>{target.hp-=amount;},
+  attackResetProtected:()=>false,line:()=>true,activeLivingParty:()=>[],event:()=>{},hitParty:(target,amount)=>{target.hp-=amount;},
   captainOwnedSummons:()=>[ally,excluded],worldCriticalAction:()=>null});
 const boss={type:'boss',family:'cindermaw',id:'cinder',hp:1000,maxHp:1000,aggro:true,damage:100,x:0,y:0};
 for(const u of [boss,ally,excluded]){g.applyWeaken(u,3,4);g.applyWeaken(u,2,8);}
@@ -29,6 +29,10 @@ assert.equal(ally.hp,570);
 const dread={roomCaptain:true,captainProfile:'supply-crown',id:'dread',hp:1000,aggro:true,damage:100,x:0,y:0};
 g.applyWeaken(dread,4,10);
 Object.assign(ally,{slow:5,slowStacks:3,rogueSlow:2,tauntUntil:108,fractureUntil:108,fractureFraction:.2,mageFractures:{}});
+hero.class='rogue';
+assert(g.applyConcussion(ally,3,true));
+g.applyRogueEnemySilence(ally,10);
+assert(g.rogueEnemySilenced(ally));
 dread.telegraph={kind:'circle',captainSkill:true,captainProfile:'supply-crown',index:5,dreadMechanic:'feeding',duration:4,cooldown:10};
 g.resolveAttack(dread);
 assert.equal(g.weakenState(ally).count,0);
@@ -37,6 +41,12 @@ for(const key of ['slowStacks','rogueSlow','tauntUntil','fractureUntil','fractur
 assert.equal(ally.dreadFeedUntil,104);
 assert.equal(ally.cd,.25);
 assert.equal(ally.specialCd,12);
+assert(!g.concussionActive(ally));
+assert(!g.rogueEnemySilenced(ally));
+assert(!g.applyConcussion(ally,3,true),'early cleanse preserves anti-lock grace');
+g.s.time=101.5;
+assert(g.applyConcussion(ally,3,true),'ordinary Concussion eligible after grace');
+g.s.time=100;
 assert.equal(dread.dreadFeedCd,10);
 assert.equal(g.weakenState(dread).count,4);
 assert.equal(g.weakenState(excluded).count,5);
