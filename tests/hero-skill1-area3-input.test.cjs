@@ -71,7 +71,7 @@ for (const language of ['en', 'es']) {
     { g, step, press, queue, casts, ui } = h;
   g.hero.cd[1] = 3;
   g.hero.chargedCd[1] = 6;
-  press(2, 0.3);
+  press(2, 0.4);
   press();
   assert.deepEqual(queue(), ['2:C', '2:N']);
   const label = ui.get('skill-2').getAttribute('aria-label');
@@ -105,9 +105,9 @@ for (const language of ['en', 'es']) {
 {
   const h = arena();
   h.g.hero.chargedCd[1] = 5;
-  h.press(2, 0.3);
+  h.press(2, 0.4);
   h.press();
-  h.press(2, 0.3);
+  h.press(2, 0.4);
   h.press();
   assert.deepEqual(h.queue(), ['2:C', '2:N', '2:C', '2:N']);
   h.step(3);
@@ -128,10 +128,10 @@ for (const language of ['en', 'es']) {
   h.press();
   h.press();
   assert.deepEqual(h.queue(), ['2:N', '2:N'], 'identical presses remain separate');
-  h.press(2, 0.225);
+  h.press(2, 0.325);
   assert.equal(h.queue().length, 2, 'ambiguous release cancels only new contact');
   h.pointer(2, 'onpointerdown', 45);
-  h.step(0.3);
+  h.step(0.4);
   h.pointer(2, 'onpointercancel', 45);
   assert.deepEqual(h.queue(), ['2:N', '2:N'], 'pointer cancel preserves older entries');
   for (let i = 0; i < 14; i++) h.press();
@@ -145,7 +145,7 @@ for (const language of ['en', 'es']) {
 {
   const h = arena('en', 'paladin');
   h.g.hero.chargedCd[2] = 5;
-  h.press(3, 0.3);
+  h.press(3, 0.4);
   h.g.hero.shieldStance = 10;
   h.press(3);
   assert.equal(h.g.hero.shieldStance, 0, 'normal tap lowers stance immediately');
@@ -158,7 +158,7 @@ for (const language of ['en', 'es']) {
   const key = (type) =>
     h.events[type].forEach((fn) => fn({ code: 'KeyK', repeat: false, preventDefault() {} }));
   key('keydown');
-  h.step(0.3);
+  h.step(0.4);
   key('keyup');
   key('keydown');
   h.step(0.05);
@@ -190,7 +190,7 @@ for (const language of ['en', 'es']) {
 {
   const h = arena();
   h.g.hero.chargedCd[1] = 0.3;
-  h.press(2, 0.3);
+  h.press(2, 0.4);
   h.press();
   h.step(0.1);
   assert(h.api.chargePresentation()?.state === 'charging');
@@ -244,4 +244,46 @@ console.log(
   h.step(1);
   assert.equal(h.casts.filter(x => x.slot === 4 && x.charged).length, 1,
     'companion Rally releases during personal Haste recovery');
+}
+
+{
+  const h = arena();
+  h.press(2, 0.28);
+  assert.equal(h.casts.filter(c => c.slot === 2 && !c.charged).length, 1,
+    'a slower normal tap is still normal');
+}
+{
+  const h = arena();
+  h.press(2, 0.325);
+  h.step(1);
+  assert.equal(h.casts.filter(c => c.slot === 2).length, 0, 'ambiguous gesture safely cancels');
+}
+{
+  const h = arena();
+  h.press(2, 0.35);
+  assert.equal(h.casts.filter(c => c.slot === 2).length, 0);
+  assert.equal(h.api.chargePresentation()?.state, 'charging');
+  h.pointer(2, 'onlostpointercapture');
+  h.step(0.275);
+  assert.equal(h.casts.filter(c => c.slot === 2).length, 0, 'no premature cast');
+  h.step(0.05);
+  assert.equal(h.casts.filter(c => c.slot === 2 && c.charged).length, 1,
+    'full preparation releases without continued contact');
+  h.step(1);
+  assert.equal(h.casts.filter(c => c.slot === 2).length, 1, 'one release only');
+}
+{
+  const h = arena();
+  h.press(2, 0.35);
+  h.g.hitParty(h.g.hero, 100, 0, null, true);
+  h.step(0.5);
+  assert.equal(h.casts.filter(c => c.slot === 2).length, 0, 'committed cast is still interruptible');
+  assert.equal(h.g.hero.chargedCd[1], 0, 'failed charge spends no full recovery');
+}
+{
+  const h = arena();
+  h.press(2, 0.35);
+  h.events.blur.forEach(fn => fn());
+  h.step(1);
+  assert.equal(h.casts.filter(c => c.slot === 2).length, 0, 'focus loss cancels committed charge');
 }
