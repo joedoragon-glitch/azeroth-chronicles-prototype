@@ -233,8 +233,9 @@
       e?.captainProfile === 'supply-highlands'
     )
       return null;
-    // Owner-selected procedural heroes and every soldier tier supersede their
-    // retained raster bodies. Keep stable keys and clips for recovery; Archer stays raster.
+    // Owner-selected procedural hero artwork and every soldier tier supersede
+    // retained raster bodies. Keep stable keys, registrations and clips for recovery;
+    // the companion Archer remains raster.
     if (
       (e?.renderKind === 'hero' && ['paladin', 'mage', 'ranger'].includes(e.class)) ||
       (e?.renderKind === 'ally' && !e.charmOrigin && (e.class || e.type) === 'soldier')

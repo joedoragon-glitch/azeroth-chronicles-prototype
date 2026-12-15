@@ -121,7 +121,7 @@
         'Rapid Arrows',
         'Automatic bow combo / rapid arrows / hunting hawk',
         'Fire three rapid arrows at one foe',
-        'Hawk Interception: automatically pursues a withdrawing foe when ready; hold to launch manually',
+        'Hawk Interception: automatically intercept an eligible retreat when ready; hold to launch manually',
       ],
       [
         'Pinning Shot',
@@ -430,7 +430,7 @@
         add(charge, 'reach', 'Initial target range', c.launchRange);
         add(charge, 'flight', 'Maximum flight path', c.pathBudget + c.pathStep * steps);
         add(charge, 'flightLife', 'Flight lifetime', c.lifetime, 's');
-        add(charge, 'retreatLock', 'Retreat lockout', c.retreatLock + c.retreatStep * steps, 's');
+        add(charge, 'retreatLock', 'Retreat lockout', c.retreatLock + c.retreatStep * (rank - 1), 's');
       }
     } else if (slot === 2) {
       damage(

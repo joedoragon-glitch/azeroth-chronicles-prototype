@@ -50,7 +50,7 @@ for (const family of [null, 'thorn', 'abyss']) {
   assert.equal(g.tacticalRogueRegroup(e).phase, 'anchored');
   assert(g.hawkRetreatLocked(e, 'regroup'));
   assert(!g.hawkRetreatLocked(e, 'backpedal'), 'only the interrupted family is suppressed');
-  g.s.time += 4.01;
+  g.s.time += 5.01;
   assert(!g.hawkRetreatLocked(e, 'regroup'), 'suppression expires');
 }
 for (const family of [null, 'thorn', 'abyss']) {
@@ -64,7 +64,7 @@ for (const family of [null, 'thorn', 'abyss']) {
   assert.equal(warning.timer, 1, 'warning timing is untouched');
   assert.equal(warning.withdrawal, false);
   assert(!g.enemyBackpedal(e, g.hero, 0.1, 1800));
-  g.s.time += 4.01;
+  g.s.time += 5.01;
   assert(!g.hawkRetreatLocked(e, 'backpedal'), 'same retreat lock expires');
   if (!family) assert(g.enemyBackpedal(e, g.hero, 0.1, 1800), 'native ranged retreat resumes');
 }
@@ -75,6 +75,29 @@ for (const family of [null, 'thorn', 'abyss']) {
   assert(g.hawkRetreatLocked(e, 'withdraw'));
   assert.equal(e.telegraph, a, 'hawk never discards the committed attack');
   assert.equal(a.timer, 1);
+}
+// Every paid rank improves real suppression after a legal contact; no blanket mark.
+for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
+  const { g, e } = arena();
+  g.hero.skills[0] = rank;
+  g._tacticalRegroups = new Map([
+    [e.id, { phase: 'escape', anchor: { x: e.x, y: e.y }, fleeRemaining: 2 }],
+  ]);
+  impact(g, e);
+  assert(g.hawkRetreatLocked(e, 'regroup'), 'rank ' + rank);
+  assert(!g.hawkRetreatLocked(e, 'backpedal'), 'family isolation');
+  const duration = 5 + 0.5 * (rank - 1);
+  g.s.time += duration - 0.01;
+  assert(g.hawkRetreatLocked(e, 'regroup'), 'lock lasts until expected rank deadline');
+  g.s.time += 0.02;
+  assert(!g.hawkRetreatLocked(e, 'regroup'), 'lock expires at expected rank deadline');
+}
+{
+  const { g, e } = arena();
+  g.hero.skills[0] = 8;
+  impact(g, e);
+  for (const kind of ['regroup', 'backpedal', 'withdraw'])
+    assert(!g.hawkRetreatLocked(e, kind), 'no preemptive suppression on nonretreating foe');
 }
 // Safe lifecycle returns and offensive/healing flights are distinct from
 // optional tactical withdrawals, including TRUE-form boss actors.
@@ -103,46 +126,66 @@ console.log(
   'PASS hawk optional mob/boss retreat interruption, family-only expiry, committed warnings and protected return/flight/heal exemptions',
 );
 
+
+// Reactive release preserves the published geometry, damage, rank lockout,
+// manual input priority, target selection and independent automatic recovery.
+function reactiveRetreat(g, e) {
+  g._tacticalRegroups = new Map([[e.id, {
+    phase: 'escape', anchor: { x: e.x, y: e.y }, fleeRemaining: 2,
+  }]]);
+}
 {
   const { g, e } = arena();
-  // A real, engaged extended retreat beyond the former 450-unit acquisition.
-  Object.assign(e, { x: 1350, y: 500 });
-  g._tacticalRegroups = new Map([[e.id, { phase: 'extended', anchor: { x: e.x, y: e.y }, fleeRemaining: 2 }]]);
+  reactiveRetreat(g, e);
+  g.hero.skills[0] = 8;
   g.hero.cd[0] = 2;
   g.hero.basicCd = .4;
-  const oldTarget = g.s.heroTarget;
-  const order = g.hero.order;
-  assert(g.castReactiveHawk(), 'ready Hawk reacts despite Rapid Arrows cooldown');
+  const oldTarget = g.s.heroTarget, order = g.hero.order, mp = g.hero.mp;
+  const before = e.hp;
+  assert(g.castReactiveHawk(), 'Hawk reacts despite tap/basic recovery');
   assert.equal(g.hero.cd[0], 2);
   assert.equal(g.hero.basicCd, .4);
   assert.equal(g.s.heroTarget, oldTarget);
   assert.equal(g.hero.order, order);
+  assert.equal(g.hero.mp, mp - g.skillManaCost(1, 8, true));
   assert(g.hero.chargedCd[0] > 0);
-  assert(!g.castReactiveHawk(), 'shared Hawk cooldown prevents duplicate launches');
-  const before = e.hp;
-  for (let i = 0; i < 80 && g._heroSkillEffects.length; i++) {
+  assert(!g.castReactiveHawk(), 'charged cooldown prevents duplicate launch');
+  for (let i = 0; i < 40 && g._heroSkillEffects.length; i++) {
     g.s.time += .025;
-    e.x += 3;
+    e.x += 2;
     g.advanceHeroSkillEffects(.025);
   }
-  assert(e.hp < before, 'long-range native Hawk catches moving enemy');
+  assert(e.hp < before, 'moving retreat receives native Hawk contact');
   assert(g.hawkRetreatLocked(e, 'regroup'));
+  g.s.time += 8.49;
+  assert(g.hawkRetreatLocked(e, 'regroup'), 'published rank-8 duration');
+  g.s.time += .02;
+  assert(!g.hawkRetreatLocked(e, 'regroup'));
 }
-for (const kind of ['ordinary', 'neutral', 'returning', 'outside']) {
+for (const kind of ['ordinary', 'neutral', 'returning', 'outside', 'unengaged', 'manual']) {
   const { g, e } = arena();
-  if (kind !== 'ordinary') g._tacticalRegroups = new Map([[e.id, { phase: 'escape', anchor: { x: e.x, y: e.y } }]]);
+  if (kind !== 'ordinary') reactiveRetreat(g, e);
   if (kind === 'neutral') e.neutral = true;
   if (kind === 'returning') e.returning = 1;
-  if (kind === 'outside') e.x = g.hero.x + 1001;
-  assert(!g.castReactiveHawk(), kind + ' does not trigger Hawk');
+  if (kind === 'outside') e.x = g.hero.x + g.heroSkillRange(1, true) + 1;
+  if (kind === 'unengaged') e.aggro = false;
+  if (kind === 'manual') assert(g.beginPartyCharge(g.hero, 1));
+  const mp = g.hero.mp;
+  assert(!g.castReactiveHawk(), kind + ' must not trigger Hawk');
   assert.equal(g.hero.chargedCd[0], 0);
+  assert.equal(g.hero.mp, mp);
 }
 {
-  const {g,e} = arena();
-  e.rangedAim = {withdrawal:true,timer:1,x:g.hero.x,y:g.hero.y};
+  const { g, e } = arena();
+  reactiveRetreat(g, e);
   g.hero.cd[0] = 2;
-  g.hero.basicCd = .4;
-  g.tick(.05);
-  assert(g.hero.chargedCd[0] > 0, 'native simulation automatically intercepts an active retreat');
+  g.hero.basicCd = 100;
+  // Controlled state for the native simulation admission, without changing
+  // the retreat itself before the reaction is evaluated.
+  g.updateEnemies = () => {};
+  g.tick(.025, { x: 0, y: 0, suppressReactiveHawk: true });
+  assert.equal(g.hero.chargedCd[0], 0, 'pending manual input has priority');
+  g.tick(.025);
+  assert(g.hero.chargedCd[0] > 0, 'native simulation reacts');
 }
-console.log('PASS reactive Hawk long flight, independent normal/basic recovery, native tick and exclusions');
+console.log('PASS reactive Hawk eligibility, native tick, input priority, independent recovery and approved rank lockout');

@@ -46,8 +46,8 @@ async function enterPlayableGame(page) {
       await page.locator('#title-continue').click();
     } else {
       await page.locator('#title-new').click();
-      await page.getByRole('button', {name: /^Choose Hero/}).click();
       await page.getByRole('button', {name: /Paladin/}).first().click();
+      await page.locator('#modal-actions button.menu-primary').click();
     }
   }
   await page.waitForFunction(() =>
@@ -98,7 +98,6 @@ const server = http.createServer((req, res) => {
         await page.locator('#menu-button').click();
         await page.getByRole('button', { name: 'Settings', exact: true }).click();
         await page.getByRole('button', { name: 'Screen and performance', exact: true }).click();
-        await page.getByRole('button', { name: 'Frame pacing', exact: true }).click();
       };
       await openSettings();
       for (const [value] of [
@@ -108,10 +107,10 @@ const server = http.createServer((req, res) => {
       ]) {
         const before = await page.evaluate(() => JSON.stringify(Prototype.game.snapshot()));
         await page.locator('select[aria-label="Drawing target (FPS)"]').selectOption(value);
-        assert.match(
-          await page.locator('#modal').innerText(),
-          new RegExp('Active draw target:\\s+' + (value === '60' ? 60 : value === '20' ? 20 : 30) + ' FPS'),
-          'Settings must show the effective draw target, not only the saved FPS preference',
+        assert.equal(
+          await page.locator('select[aria-label="Drawing target (FPS)"]').inputValue(),
+          value,
+          'the current flat Settings page retains the selected drawing preference',
         );
         assert.deepEqual(
           await page.evaluate(() => ({

@@ -8,7 +8,7 @@ const Campaign = require('../src/prototype/engine.js');
 const fresh = new Audio();
 assert.equal(fresh.ctx, null, 'audio construction must not start Web Audio');
 assert.deepEqual(fresh.settings, {
-  master: 0.33, music: 1, ambience: 1, effects: 1, interface: 1, muted: false,
+  master: 0.33, music: 0.35, ambience: 1, effects: 1, interface: 1, muted: false,
 }, 'new profiles use the approved mix');
 
 const saved = {
@@ -19,6 +19,21 @@ assert.deepEqual(existing.settings, saved, 'preexisting preferences take precede
 existing.setSettings({ muted: true });
 assert.deepEqual({ ...existing.settings, muted: false }, saved,
   'mute must preserve every saved channel');
+
+// Explicit prior defaults are indistinguishable from a deliberate 100% selection.
+// Never migrate or overwrite them. A missing preference gets the new default.
+assert.equal(new Audio({ music: 1 }).settings.music, 1);
+assert.equal(new Audio({ music: 0 }).settings.music, 0);
+assert.equal(new Audio({ master: 0.5 }).settings.music, 0.35);
+assert.equal(fresh.mixLevel('music'), 0.35);
+assert.equal(fresh.mixLevel('ambience'), 1);
+fresh.setMixProfile('phone');
+assert(Math.abs(fresh.mixLevel('music') - 0.35 * 0.85) < 1e-10);
+assert.equal(fresh.mixLevel('ambience'), 0.65);
+fresh.setMixProfile('reference');
+assert.equal(fresh.mixLevel('music'), 0.35);
+assert(Math.abs(20 * Math.log10(fresh.settings.music) + 9.118639112994488) < 1e-9,
+  'candidate reduces the music bus by 9.12 dB without raising other channels');
 
 const campaign = new Campaign();
 const director = new Audio();

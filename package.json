@@ -1,6 +1,6 @@
 {
   "name": "azeroth-chronicles-prototype",
-  "version": "0.9.1+snapshot.dev.296",
+  "version": "0.9.1+snapshot.dev.302",
   "private": true,
   "description": "Offline installable RPG prototype for Chromebook and mobile.",
   "scripts": {
@@ -20,7 +20,6 @@
     "sprite:showroom": "node scripts/sprite-pipeline.cjs showroom",
     "sprite:paladin-gallery": "node tools/visual-review/paladin-procedural-gallery.cjs",
     "sprite:rogue-gallery": "node tools/visual-review/rogue-procedural-gallery.cjs",
-    "sprite:ranger-gallery": "node tools/visual-review/ranger-procedural-gallery.cjs",
     "sprite:publish": "node scripts/sprite-pipeline.cjs publish",
     "sprite:scope": "node scripts/sprite-scope-audit.cjs",
     "sprite:replace": "node scripts/sprite-pipeline.cjs replace",
@@ -38,7 +37,8 @@
     "sprite:request": "node scripts/sprite-pipeline.cjs request",
     "sprite:recover": "node scripts/sprite-pipeline.cjs recover",
     "material:recover": "node scripts/material-pipeline.cjs recover",
-    "audio:coverage": "node scripts/enemy-audio-coverage.cjs"
+    "audio:coverage": "node scripts/enemy-audio-coverage.cjs",
+    "sprite:ranger-gallery": "node tools/visual-review/ranger-procedural-gallery.cjs"
   },
   "engines": {
     "node": ">=20.9.0"

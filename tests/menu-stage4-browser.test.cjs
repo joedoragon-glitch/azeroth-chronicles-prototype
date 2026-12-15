@@ -84,7 +84,8 @@ async function assertDialogGeometry(frame, label, { noScroll = false } = {}) {
       },
       back: { top: b.top, bottom: b.bottom, width: b.width, height: b.height },
       targetMinimums: controls.every((node) => {
-        const x = node.getBoundingClientRect();
+        const target = node.matches('input[type="checkbox"]') ? node.closest('label') : node;
+        const x = (target || node).getBoundingClientRect();
         return x.height >= 44 && x.width >= 44;
       }),
     };
@@ -181,16 +182,14 @@ function contrast(item) {
         await frame.locator('#title-new').tap();
         assert.equal(
           await frame.locator('#modal-title').textContent(),
-          language === 'es' ? 'Nueva aventura' : 'New Adventure',
+          language === 'es' ? 'Elegir personaje' : 'Choose Hero',
         );
         await measure(frame, '#modal-title', { minFont: 16 });
-        await measure(frame, '#modal-description', { minFont: 13 });
-        await measure(frame, '#modal-actions .detail', { minFont: 11.5 });
-        const newGameFit = await assertDialogGeometry(frame, 'New Adventure', { noScroll: true });
-        await frame
-          .getByRole('button', { name: language === 'es' ? /^Elegir personaje/ : /^Choose Hero/ })
-          .tap();
-        const cards = await measure(frame, '#modal-actions button', { targets: true, minFont: 13 });
+        const newGameFit = await assertDialogGeometry(frame, 'Direct hero and challenge picker');
+        const cards = await measure(frame, '#modal-actions button.class-character-choice', {
+          targets: true,
+          minFont: 13,
+        });
         assert.equal(cards.length, 4);
         cards.forEach(contrast);
         const portraits = frame.locator('#modal-actions canvas.class-sprite-preview');
@@ -202,7 +201,7 @@ function contrast(item) {
         await frame.waitForFunction(
           () =>
             document.querySelector('.class-sprite-preview[data-hero-class="ranger"]')?.dataset
-              .previewSource === 'game-sprite',
+              .previewSource === 'game-procedural',
           null,
           { timeout: 20000 },
         );
@@ -255,12 +254,12 @@ function contrast(item) {
         );
         assert.equal(
           portraitPixels.find((p) => p.hero === 'ranger').source,
-          'game-sprite',
-          'Ranger matches the actual registered image, not substitute art',
+          'game-procedural',
+          'Ranger uses the approved actual procedural renderer, not substitute art',
         );
         assert(
-          portraitPixels.filter((p) => p.source === 'game-procedural').length === 3,
-          'Paladin, Mage, and Rogue use the actual procedural renderer',
+          portraitPixels.filter((p) => p.source === 'game-procedural').length === 4,
+          'All four playable classes use the actual procedural renderer',
         );
         for (const { hero, bounds: b } of portraitPixels) {
           assert(
@@ -293,7 +292,7 @@ function contrast(item) {
         // phone, keep complete copy scrollable and ensure the fourth hero and
         // optional name remain reachable without moving the Back control.
         const heroFit = await assertDialogGeometry(frame, 'Choose Hero');
-        const lastHero = frame.locator('#modal-actions button').last();
+        const lastHero = frame.locator('#modal-actions button.class-character-choice').last();
         await lastHero.scrollIntoViewIfNeeded();
         const lastHeroBox = await lastHero.boundingBox();
         assert(
@@ -310,11 +309,6 @@ function contrast(item) {
         );
         await page.screenshot({ path: path.join(output, language + '-heroes.png') });
         await frame.locator('#close-button').tap();
-        assert.equal(
-          await frame.locator('#modal-title').textContent(),
-          language === 'es' ? 'Nueva aventura' : 'New Adventure',
-        );
-        await frame.locator('#close-button').tap();
         assert(await frame.locator('#modal').isHidden());
         await frame.locator('#title-saves').tap();
         const savesFit = await assertDialogGeometry(frame, 'Saved Games');
@@ -326,6 +320,59 @@ function contrast(item) {
         await frame.locator('#close-button').tap();
         await frame.locator('#title-settings').tap();
         const settingsFit = await assertDialogGeometry(frame, 'Settings', { noScroll: true });
+        const soundButton = () => frame.getByRole('button', {
+          name: language === 'es' ? 'Ajustes de sonido' : 'Sound settings', exact: true,
+        });
+        await soundButton().tap();
+        const sound = frame.locator('#modal[data-view="sound-settings"]');
+        const mute = sound.getByRole('checkbox', {
+          name: language === 'es' ? 'Silenciar todo' : 'Mute all sound', exact: true,
+        });
+        assert.equal(await sound.getByRole('slider').count(), 5);
+        assert.equal(await sound.getByRole('checkbox').count(), 1);
+        assert.equal(await sound.locator('#modal-description').textContent(), '');
+        assert.equal(await sound.locator('#modal-actions .menu-section').count(), 0);
+        const originalAudio = await frame.evaluate(() => ({ ...window.Prototype.audio.settings }));
+        const originalValues = await sound.getByRole('slider').evaluateAll(nodes => nodes.map(n => n.value));
+        const muteLabel = sound.locator('.menu-setting-checkbox');
+        for (const [width, height, noScroll] of [[800, 375, true], [912, 420, true], [740, 340, false]]) {
+          await page.setViewportSize({ width, height });
+          await frame.waitForFunction(([w, h]) => Math.abs(innerWidth - w) <= 2 && Math.abs(innerHeight - h) <= 2, [width, height]);
+          await assertDialogGeometry(frame, 'Sound settings ' + width + 'x' + height, { noScroll });
+          if (noScroll) {
+            const rects = await sound.locator('#modal-actions > label').evaluateAll(nodes =>
+              nodes.map(n => { const r = n.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }));
+            assert.equal(rects.length, 6);
+            assert(Math.abs(rects[0][1] - rects[1][1]) < 2 && rects[1][0] > rects[0][0],
+              'paired sliders occupy two landscape columns');
+          }
+          await page.screenshot({ path: path.join(output, language + '-sound-' + width + '.png') });
+        }
+        await page.setViewportSize({ width: 800, height: 375 });
+        await frame.waitForFunction(() => Math.abs(innerWidth - 800) <= 2 && Math.abs(innerHeight - 375) <= 2);
+        // Actual label tap and native Space activation, not a synthetic toggle callback.
+        await muteLabel.locator('span').tap();
+        assert.equal(await mute.isChecked(), !originalAudio.muted);
+        assert.equal(await frame.evaluate(() => window.Prototype.audio.settings.muted), !originalAudio.muted);
+        assert.deepEqual(await sound.getByRole('slider').evaluateAll(nodes => nodes.map(n => n.value)), originalValues);
+        const music = sound.getByRole('slider', {
+          name: language === 'es' ? 'Volumen de música' : 'Music volume', exact: true,
+        });
+        await music.press('Home');
+        assert.equal(await music.inputValue(), '0');
+        assert.equal(await frame.evaluate(() => window.Prototype.audio.settings.music), 0);
+        await music.press('End');
+        assert.equal(await music.inputValue(), '100');
+        await music.evaluate((node, value) => { node.value = value; node.dispatchEvent(new Event('input', { bubbles: true })); }, originalValues[1]);
+        await mute.press('Space');
+        assert.equal(await mute.isChecked(), originalAudio.muted);
+        assert.deepEqual(await frame.evaluate(() => ({ ...window.Prototype.audio.settings })), originalAudio);
+        await frame.locator('#close-button').tap();
+        await soundButton().tap();
+        assert.equal(await mute.isChecked(), originalAudio.muted);
+        assert.deepEqual(await sound.getByRole('slider').evaluateAll(nodes => nodes.map(n => n.value)), originalValues);
+        await frame.locator('#close-button').tap();
+        await assertDialogGeometry(frame, 'Settings after sound', { noScroll: true });
         await frame
           .getByRole('button', {
             name: language === 'es' ? /Pantalla y rendimiento/ : /Screen and performance/,
@@ -426,12 +473,15 @@ function contrast(item) {
         await frame.locator('#close-button').tap();
         await frame.locator('#title-help').tap();
         const helpFit = await assertDialogGeometry(frame, 'Help index', { noScroll: true });
-        await frame
-          .getByRole('button', { name: language === 'es' ? /^Primeros pasos/ : /^Quick Start/ })
-          .tap();
+        assert.equal(await frame.locator('#modal-actions button').count(), 2, 'only report and about remain at Help index');
+        assert(await frame.getByRole('button', { name: language === 'es' ? /^Acerca de, versión y créditos/ : /^About, version & credits/ }).isVisible());
+        await frame.getByRole('button', { name: language === 'es' ? /^Problemas e informes/ : /^Troubleshooting & reports/ }).tap();
+        await frame.getByRole('button', { name: language === 'es' ? /^Informar de un problema/ : /^Report a problem/ }).tap();
         await measure(frame, '#modal-description', { minFont: 13 });
         const readingFit = await assertDialogGeometry(frame, 'Help reading');
         await page.screenshot({ path: path.join(output, language + '-help.png') });
+        await page.keyboard.press('Escape');
+        assert.equal(await frame.locator('#modal-title').textContent(), language === 'es' ? 'Problemas e informes' : 'Troubleshooting & reports');
         await page.keyboard.press('Escape');
         assert.equal(
           await frame.locator('#modal-title').textContent(),
@@ -442,12 +492,8 @@ function contrast(item) {
         // surface after entering a real, non-diagnostic Paladin campaign.
         await frame.locator('#close-button').tap();
         await frame.locator('#title-new').tap();
-        await frame
-          .getByRole('button', {
-            name: language === 'es' ? /^Elegir personaje/ : /^Choose Hero/,
-          })
-          .tap();
         await frame.getByRole('button', { name: /Palad/i }).tap();
+        await frame.locator('#modal-actions button.menu-primary').tap();
         await frame.waitForFunction(
           () =>
             !!window.Prototype?.started &&
@@ -868,11 +914,10 @@ function contrast(item) {
         'roomy desktop must use Standard density automatically',
       );
       await page.locator('#title-new').click();
-      await page.getByRole('button', { name: /^Choose Hero/ }).click();
       await page.waitForFunction(
         () =>
           document.querySelector('.class-sprite-preview[data-hero-class="ranger"]')?.dataset
-            .previewSource === 'game-sprite',
+            .previewSource === 'game-procedural',
         null,
         { timeout: 20000 },
       );

@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 14 December 2026 — Ranger scoped skill-balance decision
+
+Owner explicitly approved [PR #932](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/932): Hawk Interception same-retreat-family lockout 5.0s at Rank 1, +0.5s every subsequent rank, 8.5s at Rank 8. This is a specific exception to prior preserve-existing-numbers direction, not approval of other Ranger skill redesigns or new features. Keep old October values and earlier decisions as historical provenance. [Current specification](HERO_SKILL1_FINAL_BALANCE_SPEC_20261024.md). Exact-head focused and PWA validation passed; owner authorized merge and publication. PR #932 merged at a4b28328; dev.300 Pages #49459262447 succeeded.
+
 **So I Became the Dark Lord's Problem** · Subject consolidation reviewed 28 October 2026 · **Design record, not a work queue or release ledger.**
 
 This page collects the owner's recorded design rules and their later amendments **by topic**, rather than forcing developers to search a long chronological change log. It preserves all **29 baseline design-rule paragraphs**, **32 dated decision sections**, and the other substantive introductory decisions from the previous document. Specific dates, numeric values, caveats and historical authorizations stay visible. Reorganization changes **documentation navigation**, not game behavior.

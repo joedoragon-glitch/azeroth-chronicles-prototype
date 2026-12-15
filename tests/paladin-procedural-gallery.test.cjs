@@ -37,7 +37,7 @@ const app = fs.readFileSync(path.join(__dirname, '../src/prototype/app.js'), 'ut
 const picker = app.slice(app.indexOf('function paintClassSpritePreview('), app.indexOf('function renderActions('));
 assert(picker.includes('class: heroClass') && picker.includes('crowned: false'));
 assert(picker.includes('PrototypeVisuals.draw(artist, actor, { x: 0, y: 0 }, 0, false)'));
-assert(!picker.includes('PrototypeSprites.draw'), 'all shipped class-picker art is production procedural');
+assert(!picker.includes('PrototypeSprites.draw'), 'all playable class previews use current procedural art');
 assert.equal(preview.variants[0].entity.class, 'paladin');
 const os = require('node:os');
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'paladin-gallery-'));

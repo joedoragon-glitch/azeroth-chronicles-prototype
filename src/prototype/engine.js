@@ -4912,8 +4912,9 @@
         this.s.challenge.gameOver
       )
         return;
-      // React to actual enemy retreat decisions in simulation, never from rendering.
-      if (h.class === 'ranger') this.castReactiveHawk();
+      // React after native enemy decisions, before flight advances. Never steal
+      // a pending manual Skill 1 request or launch from a renderer callback.
+      if (h.class === 'ranger' && !input.suppressReactiveHawk) this.castReactiveHawk();
       this.advanceHeroSkillEffects(dt);
       this.updateProjectiles(dt);
       if (this.s.mode === 'arena') this.arenaContainActors();

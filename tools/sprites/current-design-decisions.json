@@ -103,10 +103,10 @@
       "selectedRepresentation": "procedural"
     },
     "hero:ranger": {
-      "traits": "Owner-approved regular prototype 04: green hood, blond goatee, fringed buckskin mantle, continuous vest and harness, seated arrows and curved hunting bow with corrected bent left arm. Crowned candidate: lowered hood, exposed blond hair, violet coat and gold crown. Old raster retained for rollback only. Crowned appearance awaits owner acceptance.",
+      "traits": "Owner-approved regular Frontier Ranger prototype 04, with owner-authorized crowned reconciliation on 14 December 2026. Shared anatomy and source: green tailored hood, split hunting coat, blond goatee, continuous buckskin vest and fringed mantle, harness and seated arrow shafts, articulated hands and bent bow arm, wrapped laminated bow. Crowned adds gold circlet, purple mantle and cloak accents, gold trim, jeweled clasp and gilded bindings; no change to physique or equipment geometry. Original raster retained; allied Archer unchanged.",
       "decisionDocuments": [
         "docs/PROCEDURAL_CHARACTER_QUICKFIX_20261020.md",
-        "docs/GRAPHICS_CANON_SPRITE_COVERAGE.md"
+        "docs/SPRITE_RESTART_20261020.md"
       ],
       "handoffs": [
         "tools/sprites/design-handoffs/approved-art-raster-hero-ranger.json"
@@ -119,7 +119,7 @@
         "variants": [
           {
             "id": "ranger",
-            "label": "Ranger",
+            "label": "Frontier Ranger",
             "entity": {
               "id": "gallery-ranger",
               "renderKind": "hero",

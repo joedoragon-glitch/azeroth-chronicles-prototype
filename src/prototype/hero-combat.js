@@ -1166,7 +1166,7 @@
                 ? this.hawkInterruptRetreat(
                     target,
                     retreat,
-                    cfg.retreatLock + this.tacticMilestones(f.rank) * cfg.retreatStep,
+                    cfg.retreatLock + (f.rank - 1) * cfg.retreatStep,
                   )
                 : false;
             this.event('heroHawk', {
@@ -1849,32 +1849,39 @@
         };
         return true;
       }
-      // The automatic interception is independent of the basic/Tap recovery.
-      // A native retreat is required; the hero's selected target and order stay put.
+      // A native, engaged tactical withdrawal may trigger the existing Hawk.
+      // Automatic release uses its charged clock only, never a tap/basic clock.
       castReactiveHawk() {
         const h = this.hero;
         if (h.class !== 'ranger' || h.hp <= 0 || !h.skills[0] ||
-            (h.chargedCd?.[0] || 0) > 0 || this.peace ||
+            (h.chargedCd?.[0] || 0) > 0 || this.peace || this.s.mode === 'developer' ||
             this.s.challenge.pending || this.s.challenge.gameOver ||
             h.deathRollHeld || h.keeperHeld || this.tacticalScatterState(h) ||
             this.mageSilenceActive(h) || this.partyChargeRecovery(h) > 0 ||
+            this.partyChargeState(h) ||
+            (h.order?.type === 'skill-approach' && h.order.slot === 1 && h.order.charged) ||
             h.mp < this.skillManaCost(1, h.skills[0], true)) return false;
         const range = this.heroSkillRange(1, true);
         let chosen = null, closest = Infinity;
         for (const e of this.zone().enemies) {
+          if (e.hp <= 0 || e.neutral || !e.aggro || e.returning) continue;
           const gap = dist(h, e);
-          if (gap > range || e.hp <= 0 || e.neutral || e.returning ||
+          if (gap > range || gap > closest ||
               !this.hawkRetreatKind(e) || !this.automaticHeroTargetAllowed(e) ||
               !this.tacticalDirectTargetable(e) || !this.line(h, e)) continue;
-          if (gap < closest || (gap === closest && chosen && this.idOrder(e, chosen) < 0)) {
-            chosen = e; closest = gap;
+          if (gap < closest || (chosen && this.idOrder(e, chosen) < 0)) {
+            chosen = e;
+            closest = gap;
           }
         }
-        return chosen ? this.cast(1, chosen.id, true, null, false, false, true) : false;
+        return chosen
+          ? this.cast(1, chosen.id, true, this.chargedEncounterSnapshot(), false, false, true)
+          : false;
       }
       cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false, queued = false, reactiveHawk = false) {
         if (reactiveHawk && (this.hero.class !== 'ranger' || slot !== 1 || !charged ||
-            automatic || queued || this.hero.hp <= 0)) return false;
+            automatic || queued || this.hero.hp <= 0 || this.s.mode === 'developer' ||
+            this.partyChargeState(this.hero))) return false;
         // Rogue songs keep their performer-centered area. Only a queued
         // request may walk into range before calling the ordinary resolver.
         if (this.hero.class === 'rogue') {

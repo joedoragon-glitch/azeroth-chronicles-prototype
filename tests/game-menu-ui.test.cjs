@@ -256,7 +256,28 @@ for (const language of ['en', 'es']) {
     return { input, output };
   };
   assert.equal(soundRows().filter((node) => node.className === 'menu-setting').length, 5);
-  assert(soundRows().some((node) => node.className === 'menu-section'));
+  assert.equal(soundRows().length, 6, 'five sliders and one checkbox only');
+  assert.equal(e.get('modal-description').textContent, '');
+  assert.equal(e.get('modal').getAttribute('data-view'), 'sound-settings');
+  assert(!soundRows().some((node) => node.className === 'menu-section'));
+  const muteCheckbox = () => {
+    const row = soundRows().find((node) => node.className === 'menu-setting-checkbox');
+    assert(row, 'native mute label exists');
+    const [input, label] = row.children;
+    assert.equal(input.type, 'checkbox');
+    assert.equal(label.textContent, t('Mute all sound', 'Silenciar todo'));
+    assert.equal(input.getAttribute('aria-label'), label.textContent);
+    return input;
+  };
+  assert.equal(muteCheckbox().checked, s.Prototype.audio.settings.muted);
+  const changeMute = (value) => {
+    const checkbox = muteCheckbox();
+    // The lightweight DOM harness does not implement native default actions;
+    // the actual click/label/keyboard behavior is covered by browser acceptance.
+    checkbox.checked = value;
+    checkbox.onchange();
+    assert.equal(checkbox.checked, value);
+  };
   const originalVolumes = Object.fromEntries(
     channels.map(([key]) => [key, s.Prototype.audio.settings[key] ?? s.Prototype.audio.settings.effects]),
   );
@@ -280,7 +301,7 @@ for (const language of ['en', 'es']) {
     input.value = String(Math.round(originalVolumes[key] * 100));
     input.oninput();
   }
-  click(t('Mute all sound', 'Silenciar todo'));
+  changeMute(true);
   assert(s.Prototype.audio.settings.muted);
   assert.equal(
     JSON.parse(storage.get(s.PrototypePersistence.profileKey)).audio.muted,
@@ -289,7 +310,7 @@ for (const language of ['en', 'es']) {
   for (const [key] of channels)
     assert(Math.abs((s.Prototype.audio.settings[key] ?? s.Prototype.audio.settings.effects) - originalVolumes[key]) < 1e-9,
       'mute preserves every saved channel level');
-  click(t('Mute all sound', 'Silenciar todo'));
+  changeMute(false);
   assert(!s.Prototype.audio.settings.muted);
   assert.equal(JSON.parse(storage.get(s.PrototypePersistence.profileKey)).audio.muted, false);
   // 5 channels × (0%, 100%, 37%, restored) plus two mute changes:
@@ -303,6 +324,7 @@ for (const language of ['en', 'es']) {
   title('Settings', 'Ajustes');
   click(t('Sound settings', 'Ajustes de sonido'));
   title('Music and sound', 'Música y sonido');
+  assert.equal(muteCheckbox().checked, false, 'reopen reflects persistent mute state');
   for (const [key, en, es] of channels) {
     const slider = soundSlider(en, es);
     assert.equal(slider.output.textContent, Math.round(originalVolumes[key] * 100) + '%');

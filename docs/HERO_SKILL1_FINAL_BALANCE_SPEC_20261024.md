@@ -1,6 +1,10 @@
 # Hero Skill 1 — consolidated numerical and implementation-ready design specification
 
-**24 October 2026 · Draft PR #439 · owner-approved first-pass balance; Area 1 gameplay implementation now present on draft branch, not merged/deployed.**
+> **Reactive Hawk follow-up, 15 December 2026 (draft PR #933):** Published dev.302 has manual Hawk only. Recover the previously requested automatic interception against actual engaged eligible retreats without reintroducing superseded artwork or unapproved 1000-unit acquisition/flight, 1700-unit budget or 2.5s lifetime. This narrowed candidate keeps current 450 range, 650 speed, rank-dependent existing flight budget, 1.25s lifetime, damage, costs and 5.0–8.5s suppression. It releases on the existing charged cooldown independently of tap/basic recovery; optional manual hold remains available and takes priority, as does queued Skill 1 input. No forced movement or target selection change, no protected-return/boss opener bypass, no false manual onboarding credit. Separate #934 owns broader manual-form independent cooldown policy; reconcile the two on integration without duplicating or reverting either. No save schema change or version bump. Candidate validation pending; not merged or published.
+
+> **14 December 2026 — owner-approved scoped balance (PR #932, merged at a4b28328; dev.300 published):** The approved Hawk Interception lockout is 5.0 + 0.5 × (rank − 1) seconds, from 5.0s at Rank 1 to 8.5s at Rank 8. Every paid rank improves suppression. This changes only same-family retreat suppression after a lawful contact during an active eligible retreat; no blanket stun or mark, no changes to damage, cooldowns, flight, other classes, mandatory boss returns or saves. The previous 4.0–4.6s values are historical pre-release baseline; the merged source implements the new values. PR #439 is already merged (`7d964915`); its October draft status and unfinished implementation instructions are historical, not tasks to reopen. Exact-head focused #49456926502 and PWA #49456926479 passed. Owner authorized merge and publication; dev.300 Pages #49459262447 succeeded. No further balance change is implied.
+
+**Historical 24 October 2026 checkpoint (PR #439, subsequently merged):** owner-approved first-pass balance and Area 1 implementation. The dated baseline and other implementation notes below are retained for provenance; consult current source for unrelated later changes.
 **Baseline:** `main` at `e4e8234b5f784ddc9492fe79d956fd0a696b12af`, existing [design/companion audit](HERO_SKILL1_SELF_TAUGHT_COMBAT_DESIGN_20261024.md), [companion dependency matrix](HERO_SKILL1_COMPANION_DEPENDENCIES_20261024.md), and [hero damage/cooldown source audit](HERO_SKILLS_COOLDOWN_ROTATION_DAMAGE_AUDIT_20261015.md). Values below are the **chosen first-implementation specification**, rather than vague candidate ranges. Numerical effectiveness is **not certified** by a simulation or playtest; any actual adjustment requires reported focused evidence and owner review.
 
 ## One discipline, three actions, no additional rank or specialist
@@ -95,7 +99,7 @@ Every Tap uses a *normal* activation (no 0.65s wind-up, no `charged:true` mislea
 | Absolute flight lifetime | **1.25 seconds** after launch; expiry on either lifetime or cumulative flight budget, whichever occurs first. |
 | Contact radius | **22 units** from hawk center to target's actual collision footprint (consistent with existing friendly hit allowance), one contact only. The target may move, but cannot use **ordinary projectile sidestep/dodge** to invalidate an otherwise legal contact. |
 | Damage on valid contact | **`2.25 B M(r)`** single-target raw damage, using existing armor/shields, protections and burst compression; no unconditional defense-piercing. |
-| Interrupt | **Only on valid hawk contact**: immediately stop the target's **currently active, interruptible tactical retreat** (if any), without a universal stun/silence, and suppress reactivation of **that same retreat family/maneuver** for **`4.0 + 0.15k(r)` seconds**: **4.0s** rank 1, **4.6s** rank 8. |
+| Interrupt | **Only on valid hawk contact**: immediately stop the target's **currently active, interruptible tactical retreat** (if any), without a universal stun/silence, and suppress reactivation of **that same retreat family/maneuver** for **`5.0 + 0.5(r−1)` seconds**: **5.0s** rank 1, **8.5s** rank 8 (14 December 2026 owner-approved candidate; every paid rank). |
 | Nonretreating enemies | Hawk still deals its normal damage on contact; **no preemptive blanket anti-retreat mark** when the enemy is not actively withdrawing. |
 | Identity/cost | One momentary hawk **ability effect**, not a recruit, summon, independent AI actor, party member, boss pet or separate skill tree; no extra resource consumption. |
 | Terrain/protection | The hawk **cannot bypass solid barriers, map/room/zone limits, invulnerable phases, neutral protections, encounter leash, or protected narrative returns**. If no authorized path remains or target leaves the valid encounter, expire harmlessly. |
@@ -118,14 +122,14 @@ All damages below are *before defense*; `B = P+12` and damage uses `M(r)` once a
 
 | Skill 1 rank | `M(r)` | `k` | Paladin Cross arm reach / full width | Mage Wide Beam reach / full width | Hawk flight budget / same-retreat suppression |
 | --- | ---: | ---: | --- | --- | --- |
-| **1** | **1.00** | 0 | **190 / 70** | **440 / 96** | **560 / 4.00s** |
-| **2** | **1.15** | 1 | 200 / 78 | 450 / 104 | 575 / 4.15s |
-| **3** | **1.30** | 1 | 200 / 78 | 450 / 104 | 575 / 4.15s |
-| **4** | **1.45** | 2 | 210 / 86 | 460 / 112 | 590 / 4.30s |
-| **5** | **1.60** | 2 | 210 / 86 | 460 / 112 | 590 / 4.30s |
-| **6** | **1.75** | 3 | 220 / 94 | 470 / 120 | 605 / 4.45s |
-| **7** | **1.90** | 3 | 220 / 94 | 470 / 120 | 605 / 4.45s |
-| **8** | **2.05** | 4 | **230 / 102** | **480 / 128** | **620 / 4.60s** |
+| **1** | **1.00** | 0 | **190 / 70** | **440 / 96** | **560 / 5.00s** |
+| **2** | **1.15** | 1 | 200 / 78 | 450 / 104 | 575 / 5.50s |
+| **3** | **1.30** | 1 | 200 / 78 | 450 / 104 | 575 / 6.00s |
+| **4** | **1.45** | 2 | 210 / 86 | 460 / 112 | 590 / 6.50s |
+| **5** | **1.60** | 2 | 210 / 86 | 460 / 112 | 590 / 7.00s |
+| **6** | **1.75** | 3 | 220 / 94 | 470 / 120 | 605 / 7.50s |
+| **7** | **1.90** | 3 | 220 / 94 | 470 / 120 | 605 / 8.00s |
+| **8** | **2.05** | 4 | **230 / 102** | **480 / 128** | **620 / 8.50s** |
 
 **Damage relationships for any rank:** Auto basic beats = **`[1, 1.1, 1.2] * B * M(r)`**; Tap = **`3 B M(r)`** total for a perfect connect; Paladin charged = **`1.5 B M(r)` twice = `3 B M(r)`** per foe at both pulses; Mage charged = **`2.4 B M(r)`** per foe; Ranger hawk = **`2.25 B M(r)`** per legal contact. Rank increases do **not** create more cross pulses, beam hits, hawks, target-count slots or separate status stacking.
 
@@ -172,14 +176,10 @@ This design intentionally changes the **meaning of slot 1 normal versus charged*
 2. Former charged-to-Tap shots: keep projectile timings/speeds/identity, normal 3s cooldown and immediate activation; rank scaling unchanged. Retain charge hold, interrupts, queued behavior and protected opener on **new** charged.
 3. Paladin Cross: unique-hit-per-pulse, 8 distinct cap, rotating aim, 0.35s second pulse, movement without extra root and no self-damage, protected LOS/clipping; shield blocks both modes.
 4. Mage Beam: every legal enemy in path, **no numerical target cap**, width edge vs selected target, no through-wall/guard bypass, one hit each; Silence blocks activated modes but not auto.
-5. Ranger Hawk: 450 initial range, **1.25s or cumulative path limit**, single tracked target, ordinary dodge can't negate actual contact, no contact if obstruction, 4.0–4.6s **same-retreat only** lock; test all audited retreat kinds + safety exclusions.
+5. Ranger Hawk: 450 initial range, **1.25s or cumulative path limit**, single tracked target, ordinary dodge can't negate actual contact, no contact if obstruction, 5.0–8.5s **same-retreat only** lock; test all audited retreat kinds + safety exclusions.
 6. Companion parity: Soldier Archer + 11 pet families ordinary/first/second skills, native timers, damage inheritance, Rally/Slow/Silence and Hero Skill 2 unlock; save rehydration of old positive hero/companion cooldowns.
 7. First Vale/Thornfang protected opening, boss/TRUE phases, recalling, nav/map order, manual lock, offscreen/menu/game-over/emergency recovery, redraw/frame skipping. Ensure new effects integrate with sound/render safely without expensive repeated allocations/target scans.
 8. Player documentation: readable bilingual Journal, training/teacher preview, Keeper archive, normal/charged figures, upgraded geometry/lockout, HUD action descriptions and first-combat guidance reflect the exact **live** rules, no invented specialist/lore or extra skill slot.
 9. Manual/focused combat study against 1/3/5/8/12 foes, normal/TRUE boss, all companion counts and ranger retreat patterns; report sustained DPS and role utility before any merge/publish.
 
 **Area 1 gameplay code now implements these first-pass rules in PR #439.** A focused native-campaign smoke test passed in a reduced-service harness; full Node/browser suites, balance validation, art and in-game descriptions remain pending. See [Area 1 checkpoint](HERO_SKILL1_AREA1_IMPLEMENTATION_20261024.md). No merge/deployment authorization. The existing draft PR remains the one integration surface; reconcile open stationary-autoattack PR #436 there when gameplay coding is explicitly authorized.
-
-## 14 December 2026 — reactive Hawk Interception candidate (supersedes the older Ranger figures only if accepted)
-
-Owner requested automatic interception of eligible active withdrawals and a generous range increase. Candidate: launch range 1,000; speed 1,000/s; flight budget 1,700–1,940, lifetime 2.5s. Existing damage, charged cooldown 8s and retreat-family lock 4–4.6s unchanged. Auto uses the existing charged timer independently of Rapid Arrows and never consumes the basic/Tap clock or replaces the selected target/order; optional manual hold retains its established dual-clock admission and shares the charged lock. On native enemy decisions select the nearest legal active retreat (deterministic tie), no target in peace/defeat/neutral surrender/protected return or through blocked terrain. No movement or approach order, no persistent summon or new save field. Actual contact is required; the existing finite-flight resolver and retreat-family interruption remain authoritative. Proposed range/flight tuning and crowned appearance are candidate decisions, not published facts. Focused and exact-source validation pending.
