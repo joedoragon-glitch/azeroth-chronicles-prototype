@@ -1849,6 +1849,10 @@
         e.lastAttackIndex = selected;
         e.sequence = sequence;
         e.telegraph = built.first;
+        // Equalisation's native healthiest-target commitment breaks current Taunt.
+        // A failed probe/plan never does; a fresh Taunt cannot redirect the warning.
+        if (e.family === 'cindermaw' && built.first.cinderMechanic === 'equalisation')
+          delete e.tauntUntil;
         if (e.family === 'mine' && selected === 1) this.prepareMineWorksPreview(e);
         this.event(
           'warning',

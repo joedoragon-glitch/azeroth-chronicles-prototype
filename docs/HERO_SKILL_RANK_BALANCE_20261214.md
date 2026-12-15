@@ -9,6 +9,8 @@
 
 ### Current implementation priority — universal Weaken and Paladin repertoire (15 December 2026)
 
+**Incremental implementation:** the nine previously bypassing Cindermaw/Dreadmaw damage expressions now use the established outgoing damage helper at their native contact timing; delegate motion uses the delegate as owner. Equalisation clears Taunt only after the successful native sequence commitment. The isolated native `startAttack` fixture passed seven checks (failed preparation preserves Taunt, success clears it, warning retained, other attack unchanged); all three modified modules parsed. Damage-contact runtime coverage, universal stack migration, Paladin repertoire, Cindermaw/Dreadmaw cleanses, shared party routing, EN/ES/UI, persistence and integrated CI remain outstanding. This is an incremental branch patch, not completion or release authorization.
+
 **Approved, not yet implemented.** This section supersedes the historical percentage-based Weaken tables, earlier all-five-form conversion, source-specific refresh/replacement proposals, and tentative lower caps. Implement the shared condition and approved Paladin changes before proceeding to further class design. Use the detailed Weaken reconciliation inventory below for source provenance and approved Cindermaw/Dreadmaw exceptions.
 
 - Universal condition: each active stack reduces outgoing damage by 10 percentage points, additive, maximum seven (70%). Admitted stacks expire independently; repeated applications add stacks up to the cap, excess discarded, no refresh/replacement, immunity or grace. Partial cleanse removes longest remaining active stacks first; full cleanse removes all. Existing icon displays active count 1–7 across lawful actor types in Canvas/Pixi; remove at zero.

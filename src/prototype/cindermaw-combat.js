@@ -519,7 +519,7 @@
         cast.last[source] = this.s.time;
         const landed = this.hitParty(
           attacker,
-          owner.damage * p.retaliationCoefficient,
+          this.weakenedEnemyDamage(owner) * p.retaliationCoefficient,
           0,
           owner.id,
         );
@@ -636,7 +636,7 @@
           this.cinderCriticalAction(e, a);
           const hp = target.hp;
           this.hitParty(
-            target, this.worldBossEffect(a, e.damage * a.coefficient, 'damage'), 0, e.id,
+            target, this.worldBossEffect(a, this.weakenedEnemyDamage(e) * a.coefficient, 'damage'), 0, e.id,
           );
           if (interrupted(this, hero, zone, deaths) || !alive(e) || !e.aggro) return;
           const actual = Math.max(0, hp - target.hp);
@@ -877,8 +877,8 @@
           const landed = this.hitParty(
             unit,
             final
-              ? this.worldBossEffect(c, e.damage * p.blastCoefficient, 'damage')
-              : e.damage * p.coefficient,
+              ? this.worldBossEffect(c, this.weakenedEnemyDamage(e) * p.blastCoefficient, 'damage')
+              : this.weakenedEnemyDamage(e) * p.coefficient,
             0,
             e.id,
           );
@@ -943,7 +943,7 @@
           m.hits.push(key);
           if (m.cinderMotion === 'distraint') this.cinderStripTemporaryDefense(unit);
           this.hitParty(
-            unit, this.worldBossEffect(m, e.damage * m.coefficient, 'damage'), 0, e.id,
+            unit, this.worldBossEffect(m, this.weakenedEnemyDamage(e) * m.coefficient, 'damage'), 0, e.id,
           );
           if (interrupted(this, hero, zone, deaths)) return;
         }
