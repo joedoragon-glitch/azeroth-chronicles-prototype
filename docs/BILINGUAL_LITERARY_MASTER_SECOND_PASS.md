@@ -2,7 +2,7 @@
 
 **15 December 2026 | Preparation edition 0.1 | [Owning issue #937](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/937)**
 
-**Status: SOURCE CAPTURE, NOT A REWRITTEN OR APPROVED NEW EDITION.** This working master begins with actual game source, not the October document. The owner wants a second authorial-voice pass: narration as written by the creator and each character as if the creator were roleplaying them. All creative decisions and exact replacement approvals remain collaborative. No runtime or test modification, merge or publication follows from this document.
+**Status: SOURCE CAPTURE, NOT A REWRITTEN OR APPROVED NEW EDITION.** This working master begins with actual game source, not the October document. The owner wants a second authorial-voice pass: narration as written by the creator and each character as if the creator were roleplaying them. Material creative decisions and exact replacement approvals remain collaborative; compatible personality-gap proposals may draw on owner-directed character references as specified below. No runtime or test modification, merge or publication follows from this document.
 
 ## Authority and reconciliation rules
 
@@ -13,6 +13,20 @@
 - Reconcile source changes from other workstreams before resuming and before each implementation. Present exact current bilingual Before, contextual neighbors when helpful, and an editable proposed After. Resolve material contradictions collaboratively. Keep exact accepted replacements, approval provenance, source refs and implementation/readback status here or in a linked review record; no bulk edits. Retain effective original wording. Distinguish current, historical, proposed, approved and applied. No change quota.
 - Never alter saves, speaker/trigger logic, localization keys, numeric mechanics, objectives, rewards, progression, disclosure gates, class conditions, or technical UI merely to improve prose. Preserve 13 Chronicle entries/17 intentionally silent slots unless specifically approved. Changes affecting other passages need review. If source changed since the Before was captured, refresh and reconcile instead of overwriting.
 - Current exact-copy test `tests/n1-approved-copy.test.cjs` retains the October digest even though D01 and I01 now differ. Investigate independent change provenance and test contract before later updates; no test run or baseline edit here.
+
+## Characterization method — author-created personality references (15 December 2026)
+
+Owner clarification: existing SIBDLP worldbuilding and characterization remain the first authority. The owner considers the characters' circumstances substantially established. Retrieve actual facts, choices, relationships, occupations, circumstances, situational knowledge, and previously authored characterization before identifying gaps; do not presume every character is generic or underdeveloped. For genuine gaps in personality and expression, the owner authorizes drawing on personalities of characters they have created in SIBDL and the Vargus Thalor story. This is a complementary reference method to Writing Training, which supplies authorial voice. It is not permission to transplant unrelated canon.
+
+Initial owner-directed references:
+- Drowned Keeper: Eryndor is the preferred reference for personality gaps. The owner initially considered Malakar, then judged Eryndor more suitable, particularly for an authentic personal fascination with wetlands and life beyond professional duties. Malakar is a considered alternative, not an equally preferred model or an established blended personality. Preserve the Keeper's extensive existing characterization; do not turn him into a generic scholar, villain, or a copy of Eryndor.
+- Skill-training specialists: Annie, Elara, and suitable Vargus Thalor characters with analogous profiles. Match individual trainers to relevant traits and teaching/communication contexts rather than applying one generic voice to the whole group.
+- Alchemist: Lyara as a personality reference. Do not infer additional biography or an identity equivalence from the role alone.
+- Other characters: select candidate analogues from the owner's established SIBDL and Vargus Thalor cast when helpful, based on the actual character and evidence, not merely their occupation. No requirement to assign an analogue if the existing game characterization suffices.
+
+For each relevant proposal, consult authoritative current character references and actual manuscript scenes/dialogue, verify a specific trait or behavior in context, distinguish established game characterization from an analogue-derived suggestion, and identify where the influence improves the proposed expression. Transfer compatible personality dimensions (interests, temperament, interpersonal habits, attention, humor, teaching style, etc.), not names, histories, relationships, powers, settings, facts or verbatim dialogue. Preserve distinct identities and knowledge gates. The reference may inform how a character expresses established circumstances; it does not establish new factual circumstances or hidden motives. Use judgment without interrupting collaboration for every minor gap. Bring material contradictions, significant new characterization and unresolved worldbuilding to the owner; routine compatible expression may be drafted for review. Exact bilingual replacements still require author approval. No new dialogue is authorized or approved by recording these instructions.
+
+Record candidate reference, supporting evidence, relevant trait, intended use and status in the character's contextual review when preparing actual prose. Private manuscripts, source links and sample passages remain outside public GitHub. The initial references above are the owner's directions, not independently validated comparative character profiles. The remaining matches and detailed evidence are pending.
 
 ## Capture coverage and remaining work
 
