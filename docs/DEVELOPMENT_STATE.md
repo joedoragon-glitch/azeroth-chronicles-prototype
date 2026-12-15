@@ -1,5 +1,7 @@
 # Development state
 
+> **Unpublished four-class balance candidate (#934), 15 December 2026:** Owner-requested pause for later resumption. This draft branch is not the live release state described below. See the [single resume index](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) for binding decisions, latest native CI evidence, remaining class work and acceptance gaps. No merge or publication authorized.
+
 **Audio default candidate dev.302 (PR #928):** Reconciled validated dev.299 audio change atop published dev.301 and documentation-only #935; owner explicitly approved merge/publication, with comparative evidence complete and no repeat matrix needed. [Audio acceptance](AUDIO_PLAYBACK.md) records passed comparative and dev.299 functional checks. Music default 35% only for fresh/missing preferences; master 33% and other settings unchanged. Existing explicit settings preserved. Residual phone Highlands balance and physical listening remain nonblocking follow-ups. Exact release-head checks required before guarded publication.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.301` — [exact-main focused validation and Pages #49509906317](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49509906317) succeeded at main `0d2568f6`. Installed PWA uptake and physical-device acceptance remain separate.
