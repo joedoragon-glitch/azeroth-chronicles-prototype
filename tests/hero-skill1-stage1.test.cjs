@@ -132,11 +132,11 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   g.hero.skills[2] = 1;
   assert(g.cast(3, e.id, true), 'charged Shield Bash');
   close(g.hero.cd[2], 0);
-  close(g.hero.chargedCd[2], 20);
+  close(g.hero.chargedCd[2], 14);
   g.hero.cd[2] = 0;
   assert(g.cast(3), 'normal Shield Stance available before charged Bash');
   assert(g.hero.shieldStance > 0);
-  close(g.hero.chargedCd[2], 20);
+  close(g.hero.chargedCd[2], 14);
 }
 
 {

@@ -234,7 +234,7 @@ const server = http.createServer((req, res) => {
         if (charged) await hold(slot);
         else await tap(slot);
         await step(1);
-        if (charged) await step(0.66);
+        if (charged) await step((await page.evaluate(slot => Prototype.game.skillPreparationTime(slot), slot)) + 0.02);
         const casts = (await state()).casts;
         assert.equal(casts.length, 1, `slot ${slot}`);
         assert.equal(casts[0].charged, charged);

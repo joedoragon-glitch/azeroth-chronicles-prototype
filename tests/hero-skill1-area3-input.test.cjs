@@ -287,3 +287,15 @@ console.log(
   h.step(1);
   assert.equal(h.casts.filter(c => c.slot === 2).length, 0, 'focus loss cancels committed charge');
 }
+
+{
+  const h = arena();
+  h.press(8, 0.35);
+  h.step(0.35);
+  assert.equal(h.casts.filter(c => c.slot === 8).length, 0, 'ultimate cannot release at old deadline');
+  h.step(0.525);
+  assert.equal(h.casts.filter(c => c.slot === 8).length, 0);
+  h.step(0.05);
+  assert.equal(h.casts.filter(c => c.slot === 8 && c.charged).length, 1,
+    'same short gesture commits the full 1.25s preparation');
+}

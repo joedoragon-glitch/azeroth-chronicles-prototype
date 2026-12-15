@@ -168,7 +168,7 @@ const server = http.createServer((req, res) => {
           assert.equal(rows.length, 1, JSON.stringify({ cls, rank, slot, rows }));
           assert(rows[0].charged);
           assert.equal(rows[0].mp, 0);
-          const expected = [0, 3, 6, 20, 20, 18, 12, 25, 40][slot] * (1 - 0.04 * rank);
+          const expected = [0, 3, 6, 14, 16, 15, 10, 18, 25][slot] * (1 - 0.04 * rank);
           assert(
             Math.abs(rows[0].cd - expected) < 1e-9,
             JSON.stringify({ cls, rank, slot, rows, expected }),
