@@ -6074,19 +6074,94 @@
       return true;
     }
     tacticalSeekRogueSupport(e, pressure) {
-      let attempts = 0;
-      for (const group of this.tacticalRegroupGroups(e)) {
-        for (const ally of group.members) {
-          if (attempts++ >= 5) return false;
-          const decision = this.tacticalBeginRogueRegroup(e, ally, pressure, true);
-          if (decision === null) return null; // waiting for the complete validated path
-          if (decision) {
-            this.event('rogueRegroup', { actor: e.id, ally: ally.id });
-            return true;
-          }
-        }
+      const state = this.tacticalRogueRegroup(e);
+      // A finished negative result must not restart the first ally every tick
+      // and replace a later ally's budgeted search. This ledger belongs only
+      // to the current transient decision, not to the save or future fights.
+      const rejected = state ? (state.rejectedSupport ||= new Set()) : new Set();
+      const candidates = this.tacticalRegroupGroups(e).flatMap((group) => group.members);
+      const pendingId = tacticalRogueRouteSearches.get(e)?.allyId;
+      if (pendingId) {
+        const index = candidates.findIndex((ally) => ally.id === pendingId);
+        if (index > 0) candidates.unshift(candidates.splice(index, 1)[0]);
+        if (index < 0) tacticalRogueRouteSearches.delete(e);
       }
+      if (e.telegraph || e.motion || e.rangedAim) return false;
+      for (const ally of candidates) {
+        if (rejected.has(ally.id)) continue;
+        if (rejected.size >= 5) break;
+        const decision = this.tacticalBeginRogueRegroup(e, ally, pressure, true);
+        if (decision === null) return null;
+        if (decision) {
+          this.event('rogueRegroup', { actor: e.id, ally: ally.id });
+          return true;
+        }
+        rejected.add(ally.id);
+      }
+      tacticalRogueRouteSearches.delete(e);
       return false;
+    }
+    tacticalFieldSurrenderEligible(e) {
+      // Pilot: only ordinary unsummoned roaming field enemies. Named posts,
+      // dungeon/treasury guardians, scripted captains and bosses retain their
+      // existing victory, specialist, reward and respawn contracts.
+      return !!(
+        e && e.type === 'mob' && ['normal', 'ringleader'].includes(e.form) &&
+        !e.guard && !e.summon && !e.captain && !e.roomCaptain && !e.fieldCaptain &&
+        !e.mini && !e.site && !e.strongholdResident && !e.nightOnly &&
+        !e.developerSummon && !e.arenaFixture && !e.owner &&
+        !this.isDungeon() && !this.supplyRoom() && !this.sideDungeon() &&
+        this.s.mode !== 'arena' && !this.peace
+      );
+    }
+    tacticalSurrender(e) {
+      if (
+        !this.tacticalFieldSurrenderEligible(e) || !e.aggro || e.returning ||
+        e.neutral || e.surrendered || e.deathPaid || !e.heroParticipated ||
+        !this.tacticalRogueWounded(e) || !this.tacticalRogueOutnumbered(e)
+      ) return false;
+      // This is a resolved encounter, not a death or an HP-restoring reset.
+      this.tacticalClearThreat(e);
+      this.clearEnemyUnderFire(e);
+      this.tacticalClearBurst(e);
+      this.tacticalClearRogueRegroup(e);
+      this._tacticalScatterLeash?.delete(e.id);
+      this._tacticalRepositions?.delete(e.id);
+      this.cancelEncounter(e);
+      enemyLeaderHealRecovery.delete(e);
+      captainSelfHealRecovery.delete(e);
+      e.surrendered = true;
+      e.neutral = true;
+      e.deathPaid = true; // existing once-per-life reward receipt
+      e.aggro = false;
+      e.returning = 0;
+      e.frozen = false;
+      e.slow = 0;
+      delete e.slowStacks;
+      delete e.hybridSelfHeal;
+      delete e.hybridSelfHealCd;
+      delete e.rogueDustCoverUntil;
+      e.pursuitBurst = 0;
+      e.noProgress = 0;
+      e.path = [];
+      e.routeAge = 0;
+      if (this.s.heroTarget === e.id) this.s.heroTarget = null;
+      if (this.manualHeroTargetId === e.id) this.manualHeroTargetId = null;
+      if (this.hero.order?.id === e.id) this.hero.order = null;
+      this.s.valeFieldAwakened = true;
+      this.awardEnemyReward(e);
+      for (const q of this.questDefs().filter((q) => q.region === this.definition().id)) {
+        const p = this.s.quests[q.id];
+        if (p && !p.closedByPeace && !p.done && q.kind === 'patrol') p.count++;
+      }
+      this.checkQuests();
+      // Do not count a surrender as a kill, or create a kill-streak wave.
+      this.s.streak = { key: null, count: 0 };
+      const text = e.name + ' · Surrendered';
+      this.say(text);
+      this.notice(text, 4.5, 'The enemy is now neutral.', 'feedback');
+      this.event('enemySurrender', { actor: e.id, species: e.species, form: e.form });
+      return true;
     }
     tacticalRogueOutnumbered(e) {
       // Present individuals on the hero's side are all effectively hero-level.
@@ -6245,7 +6320,24 @@
         );
         state.stalled = dist(before, e) > Math.max(0.1, dt * 10) ? 0 : state.stalled + dt;
         e.noProgress = 0;
-        if (dist(target, e) > 480 || state.fleeRemaining <= 0 || state.stalled > 1.8) {
+        if (dist(target, e) > 480) {
+          this.disengage(e, dt);
+          return true;
+        }
+        if (state.fleeRemaining <= 0 || state.stalled > 1.8) {
+          if (this.tacticalFieldSurrenderEligible(e)) {
+            if (this.tacticalSurrender(e)) return true;
+            // A failed withdrawal with a pursuer still present is not an
+            // escape. Preserve wounds and call readiness; resume native combat.
+            this._tacticalRegroups.set(e.id, {
+              phase: 'defend',
+              anchor: { x: e.x, y: e.y },
+              holdRemaining: 6,
+            });
+            e.path = [];
+            e.routeAge = 0;
+            return false;
+          }
           this.disengage(e, dt);
           return true;
         }
@@ -7366,6 +7458,9 @@
           (u) => u.hp > 0 && u.hp < u.maxHp && !u.neutral && !u.returning,
         );
       for (const e of [...z.enemies]) {
+        // Surrendered actors remain alive and visible but never tick hostile
+        // casts, damage-over-time, healing, pursuit or regroup logic.
+        if (e.surrendered && e.neutral) continue;
         // Safely retire in-flight Vale Interception from older v4 saves;
         // never re-interpret its warning/motion as a boss attack or dash.
         if (e.telegraph?.valeMeleeCounter) e.telegraph = null;
@@ -8489,11 +8584,21 @@
           p.zone === this.s.zone &&
           !this.zone().enemies.some(
             (e) =>
-              e.hp > 0 &&
+              e.hp > 0 && !e.surrendered &&
               (e.eliteKey === key || (p.kind === 'field' && e.family === key && e.form === 'true')),
           )
         )
           delete this.s.pending[key];
+      // Resolved generated leaders may leave the world after the party has
+      // moved well away. Keep their white flag while near; never accumulate
+      // an additional indefinite neutral population on top of old v4 corpses.
+      const z = this.zone();
+      if (z.enemies.some((e) => e.surrendered && e.eliteKey)) {
+        const party = [this.hero, ...this.activeLivingParty()];
+        z.enemies = z.enemies.filter((e) =>
+          !e.surrendered || !e.eliteKey || !!this.s.pending[e.eliteKey] ||
+          party.some((u) => dist(u, e) <= 750));
+      }
     }
     retireSpentReinforcements(z) {
       // Native corpses still anchor respawns and specialist revivals. Only
@@ -8650,9 +8755,10 @@
       for (const pack of new Set(z.enemies.filter((e) => e.pack && !e.guard).map((e) => e.pack))) {
         const members = z.enemies.filter((e) => e.pack === pack);
         if (
-          members.some((e) => e.hp > 0) ||
+          members.some((e) => e.hp > 0 && !e.surrendered) ||
           members.some((e) =>
-            [this.hero, ...this.activeLivingParty()].some((u) => dist(e.home, u) < 350),
+            [this.hero, ...this.activeLivingParty()].some((u) =>
+              dist(e.home, u) < 350 || (e.surrendered && dist(e, u) < 750)),
           )
         ) {
           delete z.packTimers[pack];
@@ -8661,6 +8767,12 @@
         z.packTimers[pack] = (z.packTimers[pack] || 0) + dt;
         if (z.packTimers[pack] >= 60) {
           for (const e of members) {
+            // The ordinary offscreen pack renewal represents a new encounter;
+            // the old surrender is never revoked while the party is nearby.
+            if (e.surrendered) {
+              delete e.surrendered;
+              e.neutral = false;
+            }
             Object.assign(e, e.home);
             e.hp = e.baseHp;
             e.maxHp = e.baseHp;

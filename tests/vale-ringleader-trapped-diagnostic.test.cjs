@@ -87,6 +87,7 @@ for (const removeProps of [false, true]) {
   let phase, moved = 0, landed = 0, rejected = 0;
   for (let i = 0; i < 300 && e.hp > 0; i++) {
     c.s.time += 0.1;
+    if (e.surrendered) break;
     if (i % 7 === 0) {
       if (c.damage(e, 8, 'hero')) landed++;
       else rejected++;
@@ -103,5 +104,8 @@ for (const removeProps of [false, true]) {
     maxHp: e.maxHp, resets, transitions, calls: c.s.statistics.events.filter(x =>
       x.type === 'rogueEmergencyCall' && x.actor === e.id) });
   assert(landed + rejected > 0, 'diagnostic must exercise actual native damage');
+  if (!removeProps)
+    assert(transitions.length > 2 || e.surrendered,
+      'authored scenery cannot pin a Ringleader in its initial thinking decision for 30s');
 }
 console.log('PASS Vale Ringleader diagnostic completed; inspect findings, not a bug-fix certification');
