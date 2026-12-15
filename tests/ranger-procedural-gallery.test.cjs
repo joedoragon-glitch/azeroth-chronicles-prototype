@@ -5,11 +5,13 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { render, preview, gallery } = require('../tools/visual-review/ranger-procedural-gallery.cjs');
 const source = fs.readFileSync(path.join(__dirname, '../src/prototype/visuals.js'), 'utf8');
-const begin = source.indexOf('    function rangerHero() {');
+const begin = source.indexOf('    function rangerHero(crowned = false) {');
 const end = source.indexOf('\n\n    function hero(role)', begin);
 assert(begin >= 0 && end > begin, 'approved art has its own isolated drawing owner');
 const body = source.slice(begin, end).split('\n').map(line => line.slice(4)).join('\n');
-assert.equal(crypto.createHash('sha256').update(body).digest('hex'), '1d51714c9448542b4f457bf321b4a9b7dd8006e0db2f6c26a36d632fb8a4d4d2', 'exact owner-approved prototype geometry and palette');
+assert.equal(crypto.createHash('sha256').update(body).digest('hex'), '354d8abdd6e55e457ad557f8a9a41d71268d6e555fb5cf8662b2037ea7b3787e', 'exact Chromium-rendered shared regular/crowned drawing');
+assert(source.includes("if (role === 'ranger') return rangerHero(true);"), 'crowned dispatch shares the regular body');
+assert(source.includes("if (role === 'ranger') return rangerHero();"), 'regular dispatch shares the same body');
 assert.deepEqual(preview.variants.map(v => v.entity.crowned), [false,true]);
 for (const zoom of [1, 1.5, 4]) {
   const images = preview.variants.map(variant => {
@@ -25,7 +27,7 @@ for (const zoom of [1, 1.5, 4]) {
     assert.deepEqual(png,render(variant,zoom).toBuffer('image/png'));
     return png;
   });
-  assert.notDeepEqual(images[0],images[1],'existing crowned form remains distinct');
+  assert.notDeepEqual(images[0],images[1],'royal treatment remains visually distinct');
 }
 const out=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'ranger-gallery-'));
 try { assert(fs.statSync(gallery(out)).size>1000); } finally { fs.rmSync(out,{recursive:true,force:true}); }

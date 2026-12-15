@@ -3247,7 +3247,193 @@
       !game.s.challenge.gameOver
     );
   }
-  // Settings owns remapping. How-to-play guidance lives under title Help & Credits.
+  // Optional, campaign-local onboarding facts use the existing v4 discovery map.
+  // Old saves are deliberately not opted in. No lesson authorizes a gameplay action.
+  const npePrefix = 'npe:v1:';
+  let npeArrivalOwner = null;
+  function npeEnabled() {
+    return game.s.discovered[npePrefix + 'enabled'] === true;
+  }
+  function npeDone(lesson) {
+    return game.s.discovered[npePrefix + lesson] === true;
+  }
+  function markNpe(...lessons) {
+    if (!started || !npeEnabled()) return;
+    // Persist with the next ordinary campaign save. Teaching must not
+    // introduce an extra synchronous storage write in a combat frame.
+    for (const lesson of lessons)
+      if (!npeDone(lesson)) game.s.discovered[npePrefix + lesson] = true;
+  }
+  function queueNpeArrival() {
+    if (!npeEnabled() || npeDone('arrival') || npeArrivalOwner === game) return;
+    npeArrivalOwner = game;
+    const es = language === 'es';
+    game.notice(
+      es ? 'Tu aventura comienza' : 'Your adventure begins',
+      9,
+      es
+        ? 'El Señor Oscuro ha capturado a los especialistas que entrenan y equipan a los aventureros. Rescátalos para hacerte más fuerte. Habla con el capitán de Greenwood.'
+        : 'The Dark Lord has captured the specialists who train and equip adventurers. Free them to grow stronger. Speak with the Captain of Greenwood.',
+      undefined,
+      { tutorialArrival: true },
+    );
+  }
+  function observeNpeCombat(events) {
+    if (
+      !events.length ||
+      !started ||
+      !npeEnabled() ||
+      (npeDone('basic') && npeDone('manual'))
+    )
+      return;
+    const lessons = new Set();
+    for (const e of events) {
+      if (e.actor !== 'hero' || e.slot !== 1) continue;
+      if (e.type === 'rogueBellBasic' || (e.type === 'heroSkillCast' && e.automaticBasic)) {
+        lessons.add('basic');
+      } else if (e.type === 'rogueBellSkill1' || e.type === 'heroSkillCast') {
+        lessons.add('manual');
+        lessons.add(e.charged || e.form === 'charged' ? 'charged' : 'tap');
+      }
+    }
+    if (lessons.size) markNpe(...lessons);
+  }
+  function npeNearbyHostiles() {
+    const range = 680;
+    return game.zone().enemies.filter(
+      (e) =>
+        e.hp > 0 &&
+        !e.neutral &&
+        !e.returning &&
+        !game.attackResetProtected(e) &&
+        game.tacticalDirectTargetable(e) &&
+        Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range &&
+        visibleHostile(e),
+    );
+  }
+  function npeFirstTarget(slot) {
+    if (
+      slot !== 1 ||
+      !npeEnabled() ||
+      npeDone('manual') ||
+      game.definition().id !== 'vale' ||
+      game.hero.order?.navigation ||
+      game.hero.order?.tapNPC != null
+    )
+      return null;
+    const selected = game.selectedHeroTarget();
+    if (selected) return selected;
+    // First-use assistance is bounded to visible ordinary hostiles. Native
+    // elite initiation, route, charge and cooldown rules remain authoritative.
+    return (
+      npeNearbyHostiles()
+        .filter((e) => e.type !== 'boss' && !e.captain && !e.roomCaptain)
+        .sort(
+          (a, b) =>
+            Math.hypot(a.x - game.hero.x, a.y - game.hero.y) -
+            Math.hypot(b.x - game.hero.x, b.y - game.hero.y),
+        )[0] || null
+    );
+  }
+  function npeManualCast(slot) {
+    const target = npeFirstTarget(slot);
+    return target
+      ? game.cast(slot, target.id, false, null, false, true)
+      : game.cast(slot, undefined, false);
+  }
+  function npeHint() {
+    if (
+      !npeEnabled() ||
+      !activePlay() ||
+      game.hero.hp <= 0 ||
+      game.peace ||
+      game.definition().id !== 'vale'
+    )
+      return null;
+    const es = language === 'es';
+    const say = (en, spanish) => (es ? spanish : en);
+    const phone = platform.mode === 'phone';
+    if (
+      !npeDone('manual') ||
+      !npeDone('queued') ||
+      !npeDone('targetCycle') ||
+      !npeDone('targetLock')
+    ) {
+      const nearby = npeNearbyHostiles();
+      if (nearby.length) {
+        const key = phone ? '' : ' (' + input.key('skill1') + ')';
+        if (!npeDone('manual'))
+          return {
+            control: npeDone('manualInput') ? null : 'skill-1',
+            text: say(
+              'Basics are automatic. Use Skill 1' + key + ': tap normal, hold to charge and release.',
+              'Ataques básicos automáticos. Usa la habilidad 1' + key + ': pulsa normal o mantén para cargar y suelta.',
+            ),
+          };
+        if (!npeDone('queued') && game.hero.cd[0] > 0)
+          return {
+            control: 'skill-1',
+            text: say(
+              'Tap to queue normal; hold briefly for charged. Casts when ready.',
+              'Pulsa para encolar normal; mantén brevemente para cargada. Se usa al estar lista.',
+            ),
+          };
+        if (nearby.length >= 2 && (!npeDone('targetCycle') || !npeDone('targetLock'))) {
+          const key = phone ? '' : ' (' + input.key('target') + ')';
+          return {
+            control: 'target-button',
+            text: say(
+              'Target' + key + ': tap to switch, hold to lock.',
+              'Objetivo' + key + ': pulsa para cambiar, mantén para fijar.',
+            ),
+          };
+        }
+      }
+    }
+    if (npeDone('manualInput') && !npeDone('manual'))
+      return { text: say('Use Skill 1 on an enemy.', 'Usa la habilidad 1 contra un enemigo.') };
+    if (!npeDone('movement'))
+      return {
+        control: phone ? 'joystick' : null,
+        text: phone
+          ? input.preferences.touchMove
+            ? say('Joystick or tap ground to move.', 'Palanca o toca el suelo para moverte.')
+            : say('Move with the joystick.', 'Muévete con la palanca.')
+          : say('Move: ', 'Movimiento: ') +
+            ['up', 'left', 'down', 'right'].map((id) => input.key(id)).join(' / '),
+      };
+    if (!npeDone('interaction'))
+      return {
+        control: phone ? 'touch-interact-button' : null,
+        text: phone
+          ? say('Tap the Captain or use Interact.', 'Toca al capitán o pulsa Interactuar.')
+          : say('Speak to the Captain: ', 'Habla con el capitán: ') + input.key('confirm'),
+      };
+    return null;
+  }
+  function renderNpeHint() {
+    const host = $('status');
+    const hint = npeHint();
+    const visible = !statusUntil && (!host.textContent || host.dataset.noticeTier === 'tutorial');
+    // Highlight the native controls, never a new interaction target.
+    for (const control of ['skill-1', 'target-button', 'joystick', 'touch-interact-button']) {
+      const button =
+        control === 'skill-1'
+          ? $('skills').children[0]
+          : $(control);
+      button?.classList.toggle('npe-highlight', !!hint && hint.control === control && visible);
+    }
+    if (!visible) return;
+    if (hint) {
+      host.dataset.noticeTier = 'tutorial';
+      host.setAttribute('role', 'status');
+      if (host.textContent !== hint.text) host.textContent = hint.text;
+    } else if (host.dataset.noticeTier === 'tutorial') {
+      host.textContent = '';
+      host.dataset.noticeTier = 'routine';
+    }
+  }
+  // Settings owns remapping; the existing help remains available pending onboarding acceptance.
   function help(back = closeMenu) {
     openMenu(
       'Controls',
@@ -3551,6 +3737,9 @@
       detail,
       saveCampaign,
     }),
+    checkbox: (label, value, onChange, saveCampaign = true) => ({
+      kind: 'checkbox', label, value: !!value, onChange, saveCampaign,
+    }),
     slider: (
       label,
       value,
@@ -3715,7 +3904,7 @@
     const visibleView = $('modal').getAttribute('data-view');
     const actionable = actions.filter((entry) => entry.kind !== 'section');
     const formControl = actions.some((entry) =>
-      ['slider', 'select', 'toggle', 'file'].includes(entry.kind),
+      ['slider', 'select', 'toggle', 'checkbox', 'file'].includes(entry.kind),
     );
     const readingView =
       structured ||
@@ -3989,6 +4178,19 @@
           details(fileRow, a);
         }
         fileRow.append(b);
+      } else if (a.kind === 'checkbox') {
+        fileRow = document.createElement('label');
+        fileRow.className = 'menu-setting-checkbox';
+        b = document.createElement('input');
+        b.type = 'checkbox';
+        b.checked = a.value;
+        b.disabled = a.disabled === true;
+        b.setAttribute('aria-label', tr(a.label));
+        const heading = document.createElement('span');
+        heading.textContent = translateMenu(a.label);
+        fileRow.append(b, heading);
+        b.onclick = () => highlight();
+        b.onchange = () => commit(a, b.checked);
       } else if (a.kind === 'toggle') {
         b = document.createElement('button');
         b.className = 'menu-setting-toggle';
@@ -4703,10 +4905,8 @@
     titleScreen
       .querySelector?.('nav')
       ?.setAttribute?.('aria-label', es ? 'Menú principal' : 'Main menu');
-    $('title-tagline').textContent = t(
-      "He conquered the world. He wasn't expecting you.",
-      'Conquistó el mundo. No contaba contigo.',
-    );
+    $('title-tagline').hidden = true;
+    $('title-tagline').textContent = '';
     const valid = loaded && !!game?.s && !persistence.loadFailed(game.s.mode);
     const place = valid
       ? D.regions.find((region) => region.id === game.zoneId)?.name ||
@@ -4732,7 +4932,7 @@
     $('title-preview').textContent = valid
       ? t('Saved adventure', 'Aventura guardada') +
         ' · ' +
-        (game.hero.name || game.hero.class) +
+        (game.hero.name || heroClassLabel(game.hero.class)) +
         ' · ' +
         t('Level ', 'Nivel ') +
         game.hero.level +
@@ -4915,6 +5115,7 @@
         runtime.reset();
         fps.suspend();
         restartGuard.arm(game);
+        queueNpeArrival();
         updateHUD();
         audio.setPaused(false);
         $('menu-button').focus?.({ preventScroll: true });
@@ -5058,7 +5259,7 @@
                   : 'Combat Diagnostics',
             () => selectSavedMode(mode),
             candidate
-              ? (candidate.hero.name || candidate.hero.class) +
+              ? (candidate.hero.name || heroClassLabel(candidate.hero.class)) +
                   ' · ' +
                   (es ? 'Nivel ' : 'Level ') +
                   candidate.hero.level +
@@ -5214,8 +5415,8 @@
               read(
                 'Report a problem',
                 'Informar de un problema',
-                'Describe what you were doing, the region, your hero class and what happened. A screenshot can be enough to begin. You can export a local JSON playtest report from Settings → Screen and performance. Reports are not sent automatically: review them before sharing, because they can include game and device details. Never post private save backups publicly unless you intend to share your campaign.',
-                'Explica qué hacías, la región, la clase y qué ocurrió. Una captura puede bastar para empezar. Puedes exportar un informe JSON desde Ajustes → Pantalla y rendimiento. Los informes no se envían automáticamente: revísalos antes de compartirlos, porque pueden incluir datos del juego y del dispositivo. No publiques copias privadas de tus partidas sin querer compartirlas.',
+                'Describe what happened, where you were and what you were doing. Include a screenshot if possible. Soon after the problem, open Settings → Playtest tools → Export playtest report. The JSON contains diagnostics, not a saved game; no profiling is required. Send the downloaded file and your description to the creator (Help & Credits → About, version & credits → Credits and contact).',
+                'Describe qué ocurrió, dónde estabas y qué hacías. Incluye una captura si puedes. Poco después del fallo, abre Ajustes → Herramientas de prueba → Exportar informe de prueba. El JSON contiene datos de diagnóstico, no una partida guardada; no hace falta activar mediciones. Envía el archivo descargado y tu descripción al creador (Ayuda y créditos → Acerca de, versión y créditos → Créditos y contacto).',
                 troubleshooting,
               ),
             'Screenshots and playtest reports.',
@@ -5304,45 +5505,6 @@
       '',
       [
         link(
-          'Quick Start',
-          'Primeros pasos',
-          () =>
-            read(
-              'Quick Start',
-              'Primeros pasos',
-              'The Dark Lord has captured the specialists who teach skills, forge equipment and help adventurers grow. Choose a hero and explore Greenwood Vale. Follow the Quest journal to find routes, rescue specialists and build your party.\n\nOn a phone, move with the joystick or tap reachable ground. Visit the Adventure menu for the map and quests. You can change touch and keyboard controls in Settings.',
-              'El Señor Oscuro ha capturado a los especialistas que enseñan habilidades, forjan equipo y ayudan a los aventureros. Elige un personaje y explora el Valle de Greenwood. Sigue el Diario de misiones, rescata especialistas y reúne compañeros.\n\nEn el teléfono, usa la palanca o toca terreno accesible. El menú Aventura ofrece el mapa y las misiones. Puedes ajustar los controles táctiles y las teclas en Ajustes.',
-            ),
-          'Your goal and first steps.',
-          'Tu objetivo y tus primeros pasos.',
-        ),
-        link(
-          'Combat & companions',
-          'Combate y compañeros',
-          () =>
-            read(
-              'Combat & companions',
-              'Combate y compañeros',
-              'Tap a skill for its normal form; hold and release to use its charged form. Target changes or locks an enemy. Recall brings companions back. Basic attacks can happen automatically, separately from the other skill buttons.\n\nThe Skill journal explains learned abilities and the Adventure menu opens your quests, map and character.',
-              'Toca una habilidad para usarla normalmente; mantén y suelta para usar la versión cargada. Objetivo cambia o fija un enemigo. Reagrupar hace volver a los compañeros. Los ataques básicos pueden ejecutarse automáticamente, aparte de los otros botones.\n\nEl Diario de habilidades explica las técnicas aprendidas, y el menú Aventura permite abrir misiones, mapa y personaje.',
-            ),
-          'Movement, skills, targeting and party.',
-          'Movimiento, habilidades, objetivo y grupo.',
-        ),
-        link(
-          'Saved games & updates',
-          'Partidas y actualizaciones',
-          () =>
-            read(
-              'Saved games & updates',
-              'Partidas y actualizaciones',
-              'Normal and Nightmare have separate saves stored in this browser. Saved Games & Backups on the Main Menu lets you export, import or recover them. Keep an exported backup outside the browser: clearing site data, reinstalling or losing the device can remove local saves.\n\nThe game checks for updates when it starts, before you enter the campaign. It does not periodically check during gameplay. If the browser discovers a ready update, an optional Update available notice appears; you choose when to install it. Your installed cache also works offline.',
-              'Normal y Pesadilla guardan partidas distintas en este navegador. Partidas y copias de seguridad, en el menú principal, permite exportarlas, importarlas o recuperarlas. Conserva una copia fuera del navegador: borrar los datos, reinstalar o perder el dispositivo puede eliminar las partidas.\n\nEl juego busca actualizaciones al iniciar, antes de entrar en la partida. No hace comprobaciones periódicas durante el juego. Si el navegador detecta una actualización lista, muestra un aviso opcional; tú eliges cuándo instalarla. La copia instalada también funciona sin conexión.',
-            ),
-          'Local saves, backups and offline play.',
-          'Partidas locales, copias y juego sin conexión.',
-        ),
-        link(
           'Troubleshooting & reports',
           'Problemas e informes',
           troubleshooting,
@@ -5369,6 +5531,8 @@
       new Campaign(mode, heroClass, Math.random, { succession }),
     );
     if (heroName) candidate.nameHero(heroName);
+    if (mode === 'normal' || mode === 'nightmare')
+      candidate.s.discovered[npePrefix + 'enabled'] = true;
     try {
       persistence.writeCandidate(candidate);
     } catch (_) {
@@ -5629,60 +5793,166 @@
   function chooseClass(mode, succession) {
     if (mode === 'arena' && !combatDiagnosticsEnabled) return;
     if (mode === 'developer' && !developerEnabled) return;
-    if (mode === 'developer' || mode === 'arena') succession = false;
     if (succession === undefined) {
       newGameMenu(mode);
       return;
     }
-    newAdventureMode = mode;
-    newAdventureSuccession = !!succession;
-    openMenu(
-      mode === 'arena'
-        ? 'New Combat Diagnostics adventure'
-        : mode === 'developer'
-          ? 'New Developer adventure'
-          : language === 'es'
-            ? 'Elegir personaje'
-            : 'Choose Hero',
-      mode === 'arena'
-        ? 'Low-spec combat testing without the campaign. Begin with Basic Attack, learn other skills from hub instructors for free, and choose enemies with the Arena Guide.'
-        : language === 'es'
-          ? 'Elige a tu protagonista y comienza la aventura.'
-          : 'Choose the hero whose adventure you want to play.',
-      Object.entries(Campaign.classes).map(([id, c]) =>
-        action(
+    const special = mode === 'arena' || mode === 'developer';
+    const es = language === 'es';
+    const say = (en, spanish) => (es ? spanish : en);
+    let chosenMode = mode === 'nightmare' && !profile.nightmareUnlocked ? 'normal' : mode;
+    let chosenSuccession = !special && !!succession;
+    let chosenClass = null;
+    let enteredName = '';
+    let field = null;
+    const rememberName = () => {
+      if (field) enteredName = field.value || '';
+    };
+    function commitHero(id) {
+      rememberName();
+      const heroName = enteredName.trim() ? Campaign.normalizeCharacterName(enteredName) : null;
+      if (enteredName.trim() && !heroName) {
+        $('modal-description').textContent = tr(
+          'Use 1–24 letters, numbers, spaces, apostrophes, periods or hyphens.',
+        );
+        field?.focus();
+        return;
+      }
+      if (
+        persistence.exists(chosenMode) &&
+        !confirm(
+          es
+            ? '¿Reemplazar la partida ' + chosenMode + '? Expórtala antes si quieres conservarla.'
+            : 'Replace the existing ' + chosenMode + ' run? Export it first to keep it.',
+        )
+      )
+        return;
+      start(chosenMode, id, chosenSuccession, heroName);
+    }
+    const chosen = (entry, active) => {
+      entry.uiChosen = active;
+      return entry;
+    };
+    const wide = (entry) => {
+      entry.uiWide = true;
+      return entry;
+    };
+    function challengeConfirm(kind) {
+      rememberName();
+      if (kind === 'nightmare' && !profile.nightmareUnlocked) return;
+      const isNightmare = kind === 'nightmare';
+      const enabled = isNightmare ? chosenMode === 'nightmare' : chosenSuccession;
+      if (enabled) {
+        if (isNightmare) chosenMode = 'normal';
+        else chosenSuccession = false;
+        return render();
+      }
+      const accept = action(say('Activate', 'Activar'), () => {
+        if (isNightmare) {
+          if (!profile.nightmareUnlocked) return render();
+          chosenMode = 'nightmare';
+        } else chosenSuccession = true;
+        render();
+      });
+      accept.uiPrimary = true;
+      openMenu(
+        isNightmare
+          ? say('Nightmare challenge', 'Desafío Pesadilla')
+          : say('Succession challenge', 'Desafío de sucesión'),
+        isNightmare
+          ? say(
+              'After a brief sunset, night persists until peace is restored, with stronger enemies under the night rules. Nightmare has its own save slot; Normal stays separate. Activate Nightmare for this adventure?',
+              'Tras un breve atardecer, la noche persiste hasta restaurar la paz, con enemigos más fuertes según las reglas nocturnas. Pesadilla tiene su propia partida; Normal se conserva por separado. ¿Activar Pesadilla para esta aventura?',
+            )
+          : say(
+              'If your hero falls, continue with another class. Fallen classes cannot return in this run. Lose all four and the adventure ends.',
+              'Si tu personaje cae, continúa con otra clase. Las clases caídas no regresan en esta partida. Si pierdes las cuatro, termina la aventura.',
+            ),
+        [action(say('Cancel', 'Cancelar'), render), accept],
+        render,
+      );
+    }
+    function render() {
+      const cards = Object.entries(Campaign.classes).map(([id, c]) => {
+        const entry = action(
           (id === 'rogue' ? '' : c.icon + ' ') + heroClassLabel(id),
           () => {
-            const rawName = $('character-name')?.value || '',
-              heroName = rawName.trim() ? Campaign.normalizeCharacterName(rawName) : null;
-            if (rawName.trim() && !heroName) {
-              $('modal-description').textContent = tr(
-                'Use 1–24 letters, numbers, spaces, apostrophes, periods or hyphens.',
-              );
-              return;
-            }
-            const exists = persistence.exists(mode);
-            if (
-              exists &&
-              !confirm(
-                language === 'es'
-                  ? '¿Reemplazar la partida ' + mode + '? Expórtala antes si quieres conservarla.'
-                  : 'Replace the existing ' + mode + ' run? Export it first to keep it.',
-              )
-            )
-              return;
-            start(mode, id, succession, heroName);
+            if (special) return commitHero(id);
+            rememberName();
+            chosenClass = id;
+            render();
           },
           heroClassDetail(id) + (classGrowthLine(id) ? '\n' + classGrowthLine(id) : ''),
           false,
           false,
           id,
+        );
+        return special ? entry : chosen(entry, chosenClass === id);
+      });
+      const begin = wide(
+        action(
+          say('Begin Adventure', 'Comenzar aventura'),
+          () => {
+            if (chosenClass) commitHero(chosenClass);
+          },
+          '',
+          !chosenClass,
         ),
-      ),
-      () => newGameMenu(mode, true),
-      { view: 'class-select' },
-    );
-    appendNameField();
+      );
+      begin.uiPrimary = true;
+      openMenu(
+        mode === 'arena'
+          ? 'New Combat Diagnostics adventure'
+          : mode === 'developer'
+            ? 'New Developer adventure'
+            : say('Choose Hero', 'Elegir personaje'),
+        mode === 'arena'
+          ? 'Low-spec combat testing without the campaign. Begin with Basic Attack, learn other skills from hub instructors for free, and choose enemies with the Arena Guide.'
+          : '',
+        [
+          ...cards,
+          ...(!special
+            ? [
+                chosen(
+                  action(
+                    say('Succession', 'Sucesión') + (chosenSuccession ? ' ✓' : ''),
+                    () => challengeConfirm('succession'),
+                    say('Fallen classes are lost permanently.', 'Las clases caídas se pierden permanentemente.'),
+                  ),
+                  chosenSuccession,
+                ),
+                chosen(
+                  action(
+                    say('Nightmare', 'Pesadilla') + (chosenMode === 'nightmare' ? ' ✓' : ''),
+                    () => challengeConfirm('nightmare'),
+                    profile.nightmareUnlocked
+                      ? say('Endless night until peace.', 'Noche permanente hasta restaurar la paz.')
+                      : say('Unlock with the peaceful ending.', 'Se desbloquea con el final pacífico.'),
+                    !profile.nightmareUnlocked,
+                  ),
+                  chosenMode === 'nightmare',
+                ),
+                begin,
+                ...(combatDiagnosticsEnabled
+                  ? [wide(action('New Combat Diagnostics run', () => chooseClass('arena', false)))]
+                  : []),
+                ...(developerEnabled
+                  ? [wide(action('New Developer Mode run', () => chooseClass('developer', false)))]
+                  : []),
+              ]
+            : []),
+        ],
+        special ? () => newGameMenu() : newAdventureBack,
+        { view: 'class-select' },
+      );
+      field = appendNameField(enteredName);
+      if (!special) {
+        const host = $('modal-actions');
+        const nameRow = host.children[host.children.length - 1];
+        host.insertBefore?.(nameRow, host.children[cards.length]);
+      }
+    }
+    render();
   }
   function awakeningChecklist() {
     return Campaign.dungeonIds.map((id) => {
@@ -6559,109 +6829,13 @@
       'Azeroth_Playtest_Report.json',
     );
   }
-  let newAdventureMode = 'normal';
-  let newAdventureSuccession = false;
   function newAdventureBack() {
     if (started) openMain();
     else showTitleScreen();
   }
-  function newGameMenu(preferredMode = 'normal', preserveChoice = false) {
-    const es = language === 'es';
-    if (!preserveChoice) {
-      newAdventureMode =
-        preferredMode === 'nightmare' && profile.nightmareUnlocked ? 'nightmare' : 'normal';
-      newAdventureSuccession = false;
-    }
-    const selected = (mode) => newAdventureMode === mode;
-    const refresh = () => newGameMenu(newAdventureMode, true);
-    // A checked difficulty and the keyboard-focused action are different
-    // concepts: expose the actual choice independently of menu navigation.
-    const chosen = (entry, isChosen) => {
-      entry.uiChosen = !!isChosen;
-      return entry;
-    };
-    const primary = action(
-      es ? 'Elegir personaje' : 'Choose Hero',
-      () => chooseClass(newAdventureMode, newAdventureSuccession),
-      es ? 'Continúa con la selección de clase.' : 'Continue to class selection.',
-    );
-    primary.uiPrimary = true;
-    openMenu(
-      es ? 'Nueva aventura' : 'New Adventure',
-      es
-        ? 'Elige la dificultad y el desafío opcional antes de elegir a tu personaje.'
-        : 'Choose difficulty and optional challenge before selecting your hero.',
-      [
-        menuControls.section(es ? 'Dificultad' : 'Difficulty'),
-        chosen(
-          action(
-            (es ? 'Normal · Recomendada' : 'Normal · Recommended') +
-              (selected('normal') ? ' ✓' : ''),
-            () => {
-              newAdventureMode = 'normal';
-              refresh();
-            },
-            es ? 'Para tu primera aventura.' : 'For your first adventure.',
-          ),
-          selected('normal'),
-        ),
-        chosen(
-          action(
-            (es ? 'Pesadilla' : 'Nightmare') + (selected('nightmare') ? ' ✓' : ''),
-            () => {
-              newAdventureMode = 'nightmare';
-              refresh();
-            },
-            profile.nightmareUnlocked
-              ? es
-                ? 'Un desafío más difícil.'
-                : 'A more demanding adventure.'
-              : es
-                ? 'Se desbloquea con el final pacífico.'
-                : 'Unlock by completing the peaceful ending.',
-            !profile.nightmareUnlocked,
-          ),
-          selected('nightmare'),
-        ),
-        menuControls.section(es ? 'Desafío opcional' : 'Optional challenge'),
-        chosen(
-          action(
-            (es ? 'Sucesión' : 'Succession') +
-              ' · ' +
-              (newAdventureSuccession ? (es ? 'Activada' : 'On') : es ? 'Desactivada' : 'Off'),
-            () => {
-              newAdventureSuccession = !newAdventureSuccession;
-              refresh();
-            },
-            newAdventureSuccession
-              ? es
-                ? 'Las clases caídas no regresan. Si caen las cuatro, termina la partida.'
-                : 'Fallen classes cannot return. Lose all four and the run ends.'
-              : es
-                ? 'Recuperación habitual con sus penalizaciones. Activarla hace perder las clases caídas.'
-                : 'Standard recovery keeps its penalties. Turning this on permanently loses fallen classes.',
-          ),
-          newAdventureSuccession,
-        ),
-        ...(combatDiagnosticsEnabled
-          ? [
-              action(
-                'New Combat Diagnostics run',
-                () => chooseClass('arena', false),
-                'Separate playtest mode and save.',
-              ),
-            ]
-          : []),
-        ...(developerEnabled
-          ? [action('New Developer Mode run', () => chooseClass('developer', false))]
-          : []),
-        // The primary next-step action follows the decisions it commits, not
-        // the other way around. Players can still take the default path fast.
-        primary,
-      ],
-      newAdventureBack,
-      { view: 'new-adventure' },
-    );
+  function newGameMenu(preferredMode = 'normal') {
+    const mode = preferredMode === 'nightmare' && profile.nightmareUnlocked ? 'nightmare' : 'normal';
+    chooseClass(mode, false);
   }
   let effectRecording = false;
   const performanceAction = (label, callback, detail, key) => ({
@@ -7549,6 +7723,7 @@
       status('Nothing nearby to interact with.');
       return;
     }
+    markNpe('interaction');
     if (n.kind === 'thorn-homestead') {
       openMenu(n.name, siteBriefing(n.kind));
       return;
@@ -7769,16 +7944,8 @@
     };
     openMenu(
       'Music and sound',
-      'Adjust all five volumes here. Muting preserves your levels.',
+      '',
       [
-        menuControls.toggle(
-          'Mute all sound',
-          settings.muted,
-          (muted) => apply({ muted }),
-          'Switch sound off or on without resetting the sliders.',
-          false,
-        ),
-        menuControls.section('Volume levels'),
         ...['master', 'music', 'ambience', 'effects', 'interface'].map((key) =>
           menuControls.slider(
             volumeLabel(key),
@@ -7792,8 +7959,10 @@
             false,
           ),
         ),
+        menuControls.checkbox('Mute all sound', settings.muted, (muted) => apply({ muted }), false),
       ],
       back,
+      { view: 'sound-settings' },
     );
   }
 
@@ -8446,6 +8615,8 @@
     const target = locked
       ? game.holdHeroTarget(visibleHostile, preferredId)
       : game.cycleHeroTarget(visibleHostile);
+    if (target && (!locked || game.manualHeroTargetLocked))
+      markNpe(locked ? 'targetLock' : 'targetCycle');
     // Explicit selection while charging deliberately switches its aim.
     if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = target?.id ?? null;
     status(target ? (locked ? 'Locked · ' : 'Target · ') + target.name : 'No target nearby.');
@@ -8641,6 +8812,8 @@
       if (charge === request) cancelCharge(false);
       else queuedCharges.remove(request);
       game.cast(3, undefined, false);
+    } else {
+      markNpe('queued');
     }
     updateHUD();
     return true;
@@ -8770,7 +8943,10 @@
     // Record which protected encounters were active at the instant charging began.
     charge.encountersAtStart = game.chargedEncounterSnapshot();
     if (chargeNeedsTarget(charge.slot))
-      charge.targetId = (charge.queued ? chargeTarget(charge.slot, charge.targetId) : chargedPreviewTarget())?.id ?? null;
+      charge.targetId =
+        (charge.queued
+          ? chargeTarget(charge.slot, charge.targetId)
+          : npeFirstTarget(charge.slot) || chargedPreviewTarget())?.id ?? null;
     return true;
   }
   function syncChargeReady() {
@@ -8974,6 +9150,7 @@
       );
       return false;
     }
+    if (slot === 1 && npeFirstTarget(slot)) markNpe('manualInput');
     if (!queued && charge) cancelCharge(true, true);
     const request = {
       slot,
@@ -9101,7 +9278,7 @@
         );
       cancelCharge();
       if (quickTap) {
-        const cast = activePlay() && game.cast(slot, undefined, false);
+        const cast = activePlay() && npeManualCast(slot);
         if (!cast && activePlay()) chargeFailureStatus(slot, false);
         updateHUD();
         return cast;
@@ -9122,7 +9299,7 @@
         updateHUD();
         return false;
       }
-      const cast = activePlay() && game.cast(slot, undefined, false);
+      const cast = activePlay() && npeManualCast(slot);
       if (!cast && activePlay()) chargeFailureStatus(slot, false);
       updateHUD();
       return cast;
@@ -9156,7 +9333,7 @@
         true,
         encountersAtStart,
         false,
-        wasQueued,
+        wasQueued || !!npeFirstTarget(slot),
       );
     if (!cast && activePlay()) {
       renderer.queue([failedRelease]);
@@ -9220,6 +9397,7 @@
     syncQueuedInput(charge);
     if (!charge.charged) {
       if (!queuedInputReady(charge) || game.hero.cd[charge.slot - 1] > 0) return;
+      markNpe('queued');
       const slot = charge.slot, target = chargeTarget(slot, charge.targetId, false);
       const allowed = queuedTargetAllowed(charge, target);
       cancelCharge(false);
@@ -9236,6 +9414,7 @@
       status('Target lost. Move closer.');
       return;
     }
+    if (state.ready) markNpe('queued');
     releaseCharge(charge.slot, charge.source, true);
   }
   function cancelCharge(feedback = true, preserveQueued = false) {
@@ -9271,7 +9450,7 @@
       b.onclick = (e) => {
         e?.preventDefault?.();
         if (activePlay() && (!canChargeSlot(slot) || (e?.isTrusted && e.detail === 0)))
-          game.cast(slot);
+          npeManualCast(slot);
       };
       b.onpointerdown = (e) => {
         if (e?.button > 0) return;
@@ -9690,6 +9869,7 @@
     if (tap.actor?.kind === 'enemy') {
       const enemy = game.zone().enemies.find(e => e.id === tap.actor.id);
       if (game.lockTappedEnemy(enemy)) {
+        markNpe('targetLock');
         if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = enemy.id;
         status('Locked · ' + enemy.name);
         updateHUD();
@@ -10025,6 +10205,7 @@
         index = state.waiting.findIndex((n) => relevant(n) && n.kind === 'narration');
       if (index < 0) break;
       const [notice] = state.waiting.splice(index, 1);
+      if (notice.tutorialArrival) markNpe('arrival');
       state.active.push({
         ...notice,
         until: now + (notice.duration || 5.5) * 1000,
@@ -10834,6 +11015,7 @@
     } else adaptiveHudState = null;
     cancelNavigationButton.textContent = tr('Cancel navigation');
     cancelNavigationButton.setAttribute('aria-label', tr('Cancel navigation'));
+    renderNpeHint();
     updateCriticalNotice();
   }
   // Idle probes are rate-limited but successful basic attacks keep native cadence.
@@ -11219,8 +11401,11 @@
         game.hero === movingHero &&
         game.zoneId === was.zone &&
         game.s.statistics.deaths === was.deaths
-      )
-        audio.footstep(game, Math.hypot(movingHero.x - was.x, movingHero.y - was.y));
+      ) {
+        const distance = Math.hypot(movingHero.x - was.x, movingHero.y - was.y);
+        audio.footstep(game, distance);
+        if ((x || y || was.order) && distance > 0 && !npeDone('movement')) markNpe('movement');
+      }
       finishNPCApproach();
       if (Sprint.enabled) Sprint.hud();
       saveTimer += dt;
@@ -11231,6 +11416,7 @@
     }
     const eventAt = stageTimes ? performance.now() : 0;
     const events = game.effects.splice(0);
+    observeNpeCombat(events);
     if (effectRecording && game.s.mode !== 'developer') {
       effectRecording = false;
       renderer.setEffectDiagnostics(false);

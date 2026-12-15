@@ -31,7 +31,7 @@ Many broad procedural systems are classified here rather than receiving pointles
 
 ## Entity coverage
 
-- Heroes: Paladin 001 (current normal/crowned procedural gallery: `npm run sprite:paladin-gallery`), Mage 002, Ranger 003 (owner-approved regular procedural Frontier Ranger candidate; retained raster rollback, `npm run sprite:ranger-gallery`; crowned form unchanged), Rogue/Pícara 297 (KEEP PROCEDURAL, normal and crowned; current source gallery).
+- Heroes: Paladin 001 (current normal/crowned procedural gallery: `npm run sprite:paladin-gallery`), Mage 002, Ranger 003 (owner-approved procedural Frontier Ranger and owner-authorized crowned reconciliation candidate; shared body, retained raster rollback, `npm run sprite:ranger-gallery`), Rogue/Pícara 297 (KEEP PROCEDURAL, normal and crowned; current source gallery).
 - Companions: Soldier 004, allied-goblin Archer/Ranger-support 005.
 - Specialists: 006–015.
 - Ordinary/night enemies and visible weapon/ranged-class variants: 016–034. Mireling Spitter 030, Ogre Stone Thrower 032, Orc Axe Thrower 033 and Ash-beast Cinder Spitter 034 now have distinct procedural bodies/equipment.

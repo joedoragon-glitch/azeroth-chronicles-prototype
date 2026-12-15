@@ -103,7 +103,7 @@
       "selectedRepresentation": "procedural"
     },
     "hero:ranger": {
-      "traits": "Owner-approved 14 December 2026 regular Frontier Ranger, exact procedural prototype 04: green tailored hood and split hunting coat, blond goatee, continuous buckskin vest and fringed mantle, quiver strap seated under belt, arrows seated in quiver, articulated hands and continuous bent left bow arm, wrapped laminated hunting bow. Original raster remains registered for rollback. Existing crowned Ranger and allied Archer unchanged.",
+      "traits": "Owner-approved regular Frontier Ranger prototype 04, with owner-authorized crowned reconciliation on 14 December 2026. Shared anatomy and source: green tailored hood, split hunting coat, blond goatee, continuous buckskin vest and fringed mantle, harness and seated arrow shafts, articulated hands and bent bow arm, wrapped laminated bow. Crowned adds gold circlet, purple mantle and cloak accents, gold trim, jeweled clasp and gilded bindings; no change to physique or equipment geometry. Original raster retained; allied Archer unchanged.",
       "decisionDocuments": [
         "docs/PROCEDURAL_CHARACTER_QUICKFIX_20261020.md",
         "docs/SPRITE_RESTART_20261020.md"
@@ -129,7 +129,7 @@
           },
           {
             "id": "crowned-ranger",
-            "label": "Crowned Ranger (unchanged)",
+            "label": "Crowned Ranger",
             "entity": {
               "id": "gallery-crowned-ranger",
               "renderKind": "hero",

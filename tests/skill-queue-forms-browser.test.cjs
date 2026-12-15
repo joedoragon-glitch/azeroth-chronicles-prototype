@@ -45,11 +45,11 @@ const server = http.createServer((req, res) => {
     await page.waitForFunction(() => window.Prototype?.game);
     await page.locator('#language-welcome [data-language=en]').click();
     await page.locator('#title-new').click();
-    await page.getByRole('button', { name: /Choose Hero/ }).click();
     await page
       .getByRole('button', { name: /paladin/i })
       .first()
       .click();
+    await page.locator('#modal-actions button.menu-primary').click();
     await page.waitForFunction(
       () => Prototype.started && !Prototype.sceneLoading && document.getElementById('modal').hidden,
     );
