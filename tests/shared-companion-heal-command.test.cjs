@@ -38,22 +38,25 @@ function capture(g, species, ranged) {
 const effects = (g) => g.effects.filter((e) =>
   e.type === 'heal' && e.resource === 'health' && e.target === 'hero');
 try {
-  // Shared Training inherits only trained cooldown reduction, proportionally.
-  // All classes use the same inheritance even with Ranger's innate bonus.
+  // Shared Training inherits the capped total, including Ranger's passive.
   for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
     const g = scene(cls);
-    g.hero.level = 20;
-    for (let talent = 0; talent <= 5; talent++) {
-      g.hero.talents[1] = talent;
-      for (let rank = 0; rank <= 5; rank++) {
-        g.s.expeditionSkills.sharedTraining = rank;
-        const expected = talent * R.cooldownBalance.reductionPerTalentRank * rank / 5;
-        assert(Math.abs(g.companionInheritedCooldownReduction() - expected) < 1e-9);
-        assert(Math.abs(g.companionSpecialCooldown(10) - 10 * (1 - expected)) < 1e-9);
+    for (const level of [1, 20, 40, 80]) {
+      g.hero.level = level;
+      for (let talent = 0; talent <= 5; talent++) {
+        g.hero.talents[1] = talent;
+        const passive = cls === 'ranger' ? level * R.balance.classPassives.ranger.cooldownReductionPerLevel : 0;
+        const total = Math.min(R.balance.classPassives.maxTotalCooldownReduction,
+          talent * R.cooldownBalance.reductionPerTalentRank + passive);
+        for (let rank = 0; rank <= 5; rank++) {
+          g.s.expeditionSkills.sharedTraining = rank;
+          const expected = total * rank / 5;
+          assert(Math.abs(g.companionInheritedCooldownReduction() - expected) < 1e-9);
+          assert(Math.abs(g.companionSpecialCooldown(10) - 10 * (1 - expected)) < 1e-9);
+        }
       }
     }
-    if (cls === 'ranger')
-      assert(g.heroCooldownReduction() > g.companionInheritedCooldownReduction());
+    assert.equal(g.companionInheritedCooldownReduction(), g.heroCooldownReduction());
   }
   // Commit a shortened real Heal clock for all three authorized caster types.
   for (const kind of ['ranger', 'charm', 'pet']) {
@@ -68,15 +71,17 @@ try {
       caster = kind === 'pet' ? g.unit('pet', 505, 500, 'crypt') : g.unit('archer', 505, 500);
       g.s.party.push(caster);
     }
+    g.hero.level = 20;
     g.hero.talents[1] = 5;
     g.s.expeditionSkills.sharedTraining = 5;
     g.hero.hp = g.hero.maxHp * 0.5;
+    const expected = R.rangerSupport.cooldown * (kind === 'charm' ? 0.8 : 0.6);
     assert(g.castCompanionHeal(caster, g.hero));
-    assert.equal(g.companionHealCooldown(caster), R.rangerSupport.cooldown * 0.8);
+    assert(Math.abs(g.companionHealCooldown(caster) - expected) < 1e-9);
     assert.equal(g.hero.supportEffects.length, 1);
     // A talent reset does not retroactively rewrite committed remaining seconds.
     g.hero.talents[1] = 0;
-    assert.equal(g.companionHealCooldown(caster), R.rangerSupport.cooldown * 0.8);
+    assert(Math.abs(g.companionHealCooldown(caster) - expected) < 1e-9);
   }
   // The exact player failure: Rogue with a genuine ranged Charmed healer,
   // no ordinary Ranger, must be able to use H's game command.

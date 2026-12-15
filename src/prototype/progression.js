@@ -64,8 +64,8 @@
         );
       }
       companionInheritedCooldownReduction() {
-        // Shared Training inherits discipline ranks, never Ranger's class passive.
-        return this.heroTrainedCooldownReduction() *
+        // Inherit the hero's capped combined reduction, including Ranger's innate passive.
+        return this.heroCooldownReduction() *
           Math.min(1, Math.max(0, this.expeditionSupportFraction('sharedTraining')));
       }
       companionSpecialCooldown(base) {
@@ -391,7 +391,7 @@
             pct +
             '% of ' +
             (id === 'sharedTraining'
-              ? 'applicable discipline-training HP, damage, movement speed and special cooldown reduction'
+              ? 'applicable discipline-training HP, damage, movement speed and total hero special cooldown reduction'
               : 'permanent bonus HP, damage and armor') +
             '.',
         );
