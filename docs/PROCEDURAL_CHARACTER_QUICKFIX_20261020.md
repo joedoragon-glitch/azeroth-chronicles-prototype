@@ -1,5 +1,11 @@
 # Character presentation quick fix — 20 October 2026
 
+## Later owner decision — 14 December 2026 (candidate)
+
+The owner approved the actual fourth procedural Frontier Ranger preview after correcting the bow-arm anatomy. The archived original drawing has SHA-256 `1d51714c9448542b4f457bf321b4a9b7dd8006e0db2f6c26a36d632fb8a4d4d2` (normalized function body). Subsequently the owner requested crowned identity continuity and authorized adapting the Canvas art using the accepted royal reference. Both forms now use `rangerHero(crowned = false)`: the regular rendering is preserved, and the crowned form retains its face, goatee, proportions, clothing geometry, arrows, quiver, grip and bow anatomy. Only crowned clothing colors, gold-edged mantle/cowl, jewel clasp, circlet and gilded bow bindings differ. The reconciled shared drawing has normalized SHA-256 `354d8abdd6e55e457ad557f8a9a41d71268d6e555fb5cf8662b2037ea7b3787e`, matching the isolated Canvas comparison rendered in Chromium. This supersedes the earlier instruction to leave the crowned form unchanged. Keep the original raster and provenance for rollback; use shared Canvas source in Canvas/Pixi, new-game picker and current gallery. Companion Archer remains unchanged. [PR #931](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/931) is reconciled with main dev.298; technical validation and explicit merge/publication approval remain separate. [PR #932](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/932) separately owns the approved 5.0–8.5s Hawk Interception balance. No gameplay or save edits.
+
+## Historical October implementation
+
 Joel requested immediate implementation and direct merge with no tests after announcing the visual release. Published `0.9.1+snapshot.dev.91` preserves the complete dev.90 performance update and Frontier repairs.
 
 - Hero Paladin and Mage: use their current authored procedural bodies, including associated face/hair/armor, height and occlusion silhouette. Crowned versions already use procedural designs.

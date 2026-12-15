@@ -7165,7 +7165,166 @@
       grip(16.8, -1, complexion);
     }
 
+    function rangerHero(crowned = false) {
+      const ink='#25312d';
+      ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+      const shaped=(color, trace, width=.88)=>{ctx.fillStyle=color;ctx.strokeStyle=ink;ctx.lineWidth=width;ctx.beginPath();trace();ctx.closePath();ctx.fill();if(width)ctx.stroke();};
+      const line=(v,c,w=1)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();v.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();};
+      const curve=(c,w,trace)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();trace();ctx.stroke();};
+      const oval=(x,y,rx,ry,c,w=.8)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();if(w){ctx.strokeStyle=ink;ctx.lineWidth=w;ctx.stroke();}};
+      const poly=(v,c,w=.8)=>shaped(c,()=>v.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)),w);
+      const leather='#795337', hide='#ae8354', lightHide='#d0a16c', green='#526747', deep=(crowned ? '#49364f' : '#354938'), skin='#dfb18b', blond='#c9a05c';
+      // Long split coat, shaded fabric panels; keep the original foot anchor.
+      shaped('#354938',()=>{ctx.moveTo(-10,-22);ctx.quadraticCurveTo(-16,-15,-16,-3);ctx.lineTo(-19,10);ctx.quadraticCurveTo(-13,13,-5,11);ctx.lineTo(0,7);ctx.lineTo(5,11);ctx.quadraticCurveTo(12,13,17,9);ctx.lineTo(12,-20);});
+      shaped((crowned ? '#65476b' : '#485d43'),()=>{ctx.moveTo(-12,-17);ctx.quadraticCurveTo(-12,0,-17,10);ctx.lineTo(-11,11);ctx.quadraticCurveTo(-7,1,-6,-17);},0);
+      shaped((crowned ? '#30263b' : '#26392e'),()=>{ctx.moveTo(9,-17);ctx.quadraticCurveTo(9,0,15,9);ctx.lineTo(10,10.6);ctx.lineTo(5,-15);},0);
+      curve((crowned ? '#d0ae70' : '#81916a'),.55,()=>{ctx.moveTo(-15,-2);ctx.quadraticCurveTo(-16,5,-17.5,9.5);ctx.quadraticCurveTo(-13,11,-9,10.4);});
+      // Quiver: leather body, back rim, shafts seated inside opening, foreground lip.
+      ctx.save();ctx.translate(-16,-26);ctx.rotate(-.22);
+      shaped('#735039',()=>{ctx.moveTo(-4.7,0);ctx.lineTo(-3.7,21);ctx.quadraticCurveTo(0,24,4,21);ctx.lineTo(4.7,0);});
+      shaped('#946c49',()=>{ctx.moveTo(-3.7,2);ctx.lineTo(-1.7,2);ctx.lineTo(-1.1,22);ctx.lineTo(-2.8,21);},0);
+      oval(0,0,4.7,1.85,'#362b24',.7);
+      // Each shaft is deliberately rooted in the mouth. Narrow swept vanes, staggered heights.
+      for(const [base,top,angle] of [[-2.65,-12.2,-.10],[0,-16,.02],[2.65,-10.5,.10]]){
+        ctx.save();ctx.translate(base,.8);ctx.rotate(angle);
+        line([[0,0],[0,top]],'#64492e',.95);line([[.15,-.1],[.15,top+.5]],'#c6a471',.36);
+        for(const side of [-1,1]){
+          shaped(side<0?'#e5d9b9':'#bdb092',()=>{ctx.moveTo(0,top+1.4);ctx.quadraticCurveTo(side*1.25,top+2.4,side*1.45,top+4.3);ctx.quadraticCurveTo(side*1.65,top+6.3,side*.95,top+7.2);ctx.lineTo(0,top+8.7);},.28);
+          for(const dy of [3.5,5,6.5])line([[0,top+dy+1],[side*1.18,top+dy]],'#8b7b61',.22);
+        }
+        line([[0,top+.5],[0,top+9]],'#80684b',.4);line([[-.4,top+.15],[.4,top+.15]],'#e4c793',.42);
+        ctx.restore();
+      }
+      // The foreground collar masks the shaft ends; they visibly enter the dark opening.
+      shaped('#9d7650',()=>{ctx.moveTo(-4.7,0);ctx.quadraticCurveTo(0,2.1,4.7,0);ctx.lineTo(4.35,3.1);ctx.quadraticCurveTo(0,5,-4.35,3.1);},.65);
+      curve('#c8a477',.55,()=>{ctx.moveTo(-4.1,1.5);ctx.quadraticCurveTo(0,3.5,4.1,1.5);});
+      curve('#4d382d',.7,()=>{ctx.moveTo(-3.6,16);ctx.quadraticCurveTo(0,17,3.5,16);});ctx.restore();
+      // Buckskin leggings with separate leather boot shafts, rounded toe and sole.
+      for(const t of [-1,1]){
+        shaped('#a58156',()=>{ctx.moveTo(t*1,0);ctx.lineTo(t*9,0);ctx.quadraticCurveTo(t*10,5,t*8.7,10);ctx.lineTo(t*3,10);ctx.lineTo(t*2,5);});
+        shaped('#c09a6b',()=>{ctx.moveTo(t*3,2);ctx.lineTo(t*6.5,2);ctx.lineTo(t*7.4,7);ctx.lineTo(t*3.6,7);},0);
+        line([[t*7.8,3],[t*8.1,7]],'#795b3e',.55);
+        shaped('#634936',()=>{ctx.moveTo(t*3,7);ctx.lineTo(t*9,7);ctx.lineTo(t*8.7,12);ctx.quadraticCurveTo(t*11.2,12.5,t*11,14.3);ctx.quadraticCurveTo(t*10.5,15.6,t*7,15.6);ctx.lineTo(t*2.8,15);ctx.lineTo(t*3,10);});
+        shaped('#8b6749',()=>{ctx.moveTo(t*3.5,7.4);ctx.lineTo(t*8.5,7.4);ctx.lineTo(t*8.2,9.7);ctx.lineTo(t*3.5,9.5);},.5);
+        curve('#aa8057',.65,()=>{ctx.moveTo(t*4.2,12.8);ctx.quadraticCurveTo(t*7.5,11.7,t*10,13.2);});
+        curve('#352f29',.8,()=>{ctx.moveTo(t*3,14.5);ctx.quadraticCurveTo(t*7,15.2,t*10.7,14.6);});
+        line([[t*5,10.1],[t*6.8,11.8]],'#be9b70',.45);
+      }
+      // Continuous buckskin vest over a linen shirt, framed by a split green hunting coat.
+      shaped('#526747',()=>{ctx.moveTo(-8,-21);ctx.quadraticCurveTo(0,-24,8,-21);ctx.quadraticCurveTo(12,-16,10,-6);ctx.lineTo(12,6);ctx.quadraticCurveTo(6,8.6,0,4);ctx.quadraticCurveTo(-6,8.6,-12,6);ctx.lineTo(-10,-6);ctx.quadraticCurveTo(-12,-16,-8,-21);});
+      shaped('#657b50',()=>{ctx.moveTo(-8,-17);ctx.lineTo(-5,-17);ctx.lineTo(-5,-6);ctx.lineTo(-8,5.8);ctx.lineTo(-10,5.4);ctx.lineTo(-8,-5);},0);
+      shaped('#41553d',()=>{ctx.moveTo(6,-16);ctx.lineTo(9,-15);ctx.lineTo(7,-6);ctx.lineTo(10,6.1);ctx.lineTo(5,5.5);ctx.lineTo(3,-4);},0);
+      // Vest ends under the belt, not in a floating shield-shaped panel.
+      shaped('#a57c50',()=>{ctx.moveTo(-6.1,-20);ctx.quadraticCurveTo(0,-22,6.1,-20);ctx.lineTo(6.2,-13);ctx.quadraticCurveTo(5.6,-9,6.7,-3);ctx.lineTo(-6.7,-3);ctx.quadraticCurveTo(-5.6,-9,-6.2,-13);},.65);
+      shaped('#d4b78b',()=>{ctx.moveTo(-3.8,-19);ctx.lineTo(3.8,-19);ctx.lineTo(1.35,-12.3);ctx.lineTo(-1.35,-12.3);},.45);
+      shaped('#c39b69',()=>{ctx.moveTo(-5.8,-19);ctx.lineTo(-3.5,-19);ctx.lineTo(-.6,-12.2);ctx.lineTo(-.6,-4.2);ctx.lineTo(-5.8,-4.1);ctx.quadraticCurveTo(-4.7,-11,-5.8,-19);},0);
+      shaped('#88613e',()=>{ctx.moveTo(4.8,-18.6);ctx.lineTo(6,-18.4);ctx.lineTo(5.5,-10);ctx.lineTo(6.1,-4.1);ctx.lineTo(2.5,-4.1);ctx.lineTo(2.5,-12);},0);
+      line([[0,-12.2],[0,-4]],'#68472d',.62);
+      for(let y=-11;y<=-6;y+=2.4){line([[-1.6,y],[1.6,y+.65]],'#e1c092',.52);line([[1.6,y],[-1.6,y+.65]],'#d2ad7d',.42);}
+      for(const t of [-1,1]){
+        curve('#d1a875',.44,()=>{ctx.moveTo(t*5.4,-16.3);ctx.quadraticCurveTo(t*4.6,-10,t*5.7,-5.1);});
+        curve('#9b9c70',.55,()=>{ctx.moveTo(t*8,-3);ctx.lineTo(t*10,5.6);ctx.quadraticCurveTo(t*5.8,7,t*1.5,4.7);});
+      }
+      // The string is behind the forward-held arm, avoiding a false break in its silhouette.
+      line([[15.2,-28.7],[13.3,14.6]],'#e0cfaa',.48);
+      // Relaxed right arm and left bow arm: continuous sleeve from shoulder to rounded elbow.
+      shaped('#9d794f',()=>{ctx.moveTo(-9,-18);ctx.quadraticCurveTo(-14,-19,-15,-12);ctx.lineTo(-16.8,-3);ctx.lineTo(-12,0);ctx.lineTo(-9,-8);ctx.lineTo(-7,-15);});
+      shaped('#9d794f',()=>{ctx.moveTo(8.9,-18.1);ctx.quadraticCurveTo(13.9,-19,14.9,-13.8);ctx.quadraticCurveTo(15.8,-10.9,16,-9.1);ctx.quadraticCurveTo(17.2,-9.6,18.8,-10.1);ctx.lineTo(20,-5.7);ctx.quadraticCurveTo(17.5,-3.6,14.5,-2.5);ctx.quadraticCurveTo(12,-2,10.9,-4.9);ctx.quadraticCurveTo(8.7,-9.4,8.4,-13.4);ctx.quadraticCurveTo(8.2,-16,8.9,-18.1);});
+      shaped('#b58d5c',()=>{ctx.moveTo(10.7,-15.7);ctx.quadraticCurveTo(13.1,-15.9,13.6,-12.8);ctx.quadraticCurveTo(14.1,-10.6,14.5,-8.7);ctx.quadraticCurveTo(12.7,-9.1,11.6,-10.7);ctx.lineTo(10.3,-14);},0);
+      shaped('#805b3d',()=>{ctx.moveTo(10.4,-11.5);ctx.quadraticCurveTo(11.4,-6.6,12.6,-4.5);ctx.quadraticCurveTo(13.6,-3.1,15.3,-4.1);ctx.lineTo(18.5,-5.9);ctx.lineTo(17.5,-6.6);ctx.quadraticCurveTo(14.6,-4.7,13.6,-6.6);ctx.quadraticCurveTo(12.2,-9.6,10.4,-11.5);},0);
+      curve('#765437',.48,()=>{ctx.moveTo(14.8,-9.2);ctx.quadraticCurveTo(14.3,-7.8,14.9,-6.8);});
+      curve('#d1a775',.7,()=>{ctx.moveTo(-11.2,-13);ctx.quadraticCurveTo(-13,-11.5,-14,-10.2);});
+      shaped('#795337',()=>{ctx.moveTo(-15,-8);ctx.lineTo(-10.9,-6);ctx.lineTo(-11.7,-.65);ctx.lineTo(-17,-2);},.65);
+      // Fitted forearm bracer follows the diagonal forearm axis, leaving the elbow free.
+      shaped('#795337',()=>{ctx.moveTo(15.1,-8.6);ctx.quadraticCurveTo(17.1,-9.4,18.6,-10);ctx.quadraticCurveTo(19.6,-8.1,19.9,-5.8);ctx.quadraticCurveTo(17.8,-4.4,15.9,-3.9);ctx.quadraticCurveTo(15.4,-6.1,15.1,-8.6);},.65);
+      shaped('#956d48',()=>{ctx.moveTo(15.7,-8.5);ctx.lineTo(17.9,-9.35);ctx.quadraticCurveTo(18.8,-7.7,19,-6.3);ctx.lineTo(16.5,-4.9);ctx.quadraticCurveTo(15.9,-6.7,15.7,-8.5);},0);
+      curve('#b99062',.55,()=>{ctx.moveTo(16.3,-8.9);ctx.quadraticCurveTo(16.8,-6.5,17.2,-4.8);});
+      curve('#b99062',.55,()=>{ctx.moveTo(18,-9.6);ctx.quadraticCurveTo(18.7,-7.6,19,-5.6);});
+      for(const yy of [-6.1,-3.8])line([[-15.6,yy],[-12.4,yy+1]],'#b99062',.55);
+      // Left palm overlaps cuff; distinct thumb, knuckles and finger seams.
+      shaped('#694b36',()=>{ctx.moveTo(-16.7,-2.3);ctx.quadraticCurveTo(-14.5,-3.2,-11.8,-1.1);ctx.lineTo(-11.2,1.6);ctx.quadraticCurveTo(-11.5,4.1,-14,4.4);ctx.quadraticCurveTo(-17.2,4,-17.5,1.1);},.7);
+      shaped('#d9ab82',()=>{ctx.moveTo(-16.6,.3);ctx.quadraticCurveTo(-14.7,-.6,-12.2,.6);ctx.lineTo(-12.1,2.2);ctx.quadraticCurveTo(-12.4,4,-14.3,3.8);ctx.quadraticCurveTo(-16.8,3.7,-16.6,1.8);},.42);
+      for(const x of [-15.5,-14.3,-13.2])line([[x,1.1],[x+.1,3.1]],'#8e6348',.4);
+      shaped('#e3b78f',()=>{ctx.moveTo(-12.4,-.9);ctx.quadraticCurveTo(-10.9,-.8,-10.9,.8);ctx.quadraticCurveTo(-11.1,2.4,-12.3,1.8);ctx.lineTo(-13,.1);},.45);
+      // Shoulder mantle, natural curved edge and tapered fringe tabs.
+      shaped('#ae8354',()=>{ctx.moveTo(-9,-23);ctx.quadraticCurveTo(-15,-21,-17,-15);ctx.quadraticCurveTo(-9,-13,-.5,-17);ctx.quadraticCurveTo(7,-13,16,-15);ctx.quadraticCurveTo(13,-21,8,-23);});
+      for(const t of [-1,1])for(let i=0;i<6;i++){
+        const x=t*(4.5+i*2.05),y=-15.6+i*.22;const len=2.6+(i%3)*.4;
+        shaped(i%2?'#b98e5e':'#cc9e67',()=>{ctx.moveTo(x-.72,y);ctx.lineTo(x+.72,y-.05);ctx.quadraticCurveTo(x+t*.4+.4,y+len-.5,x+t*.35,y+len);ctx.lineTo(x+t*.35-.45,y+len-.2);},.32);
+      }
+      shaped(crowned?'#694975':'#c39c70',()=>{ctx.moveTo(-9,-23);ctx.quadraticCurveTo(-13,-21,-15.8,-16);ctx.quadraticCurveTo(-9,-15,-.5,-18.2);ctx.quadraticCurveTo(7,-15,15,-16);ctx.quadraticCurveTo(11,-21,8,-23);},.48);
+      for(const t of [-1,1])curve(crowned?'#d6b77a':'#795b40',.6,()=>{ctx.moveTo(t*3,-19.5);ctx.quadraticCurveTo(t*9,-17.2,t*14,-17.5);});
+      // Quiver harness wraps from rear left shoulder to right hip; the belt overlaps its end.
+      shaped('#63432e',()=>{ctx.moveTo(-10.5,-22.2);ctx.quadraticCurveTo(-9.5,-21.1,-7.7,-21.6);ctx.quadraticCurveTo(0,-13,10.4,-5.4);ctx.lineTo(10.6,-2.6);ctx.lineTo(8.1,-1.9);ctx.quadraticCurveTo(-1.7,-10.7,-10.5,-22.2);},.68);
+      curve('#c49b6b',.43,()=>{ctx.moveTo(-9.5,-21.6);ctx.quadraticCurveTo(-.2,-12.2,9.4,-4.3);});
+      curve('#956b49',.38,()=>{ctx.moveTo(-8.9,-19.7);ctx.quadraticCurveTo(-.9,-10.5,8.1,-3.3);});
+      // A small sliding brass strap adjuster, aligned with the diagonal leather.
+      ctx.save();ctx.translate(-4.1,-14.8);ctx.rotate(-.8);
+      shaped('#c9a568',()=>{ctx.moveTo(-1.65,-1.8);ctx.lineTo(1.65,-1.8);ctx.lineTo(1.65,1.8);ctx.lineTo(-1.65,1.8);},.38);
+      poly([[-.9,-1.05],[.9,-1.05],[.9,1.05],[-.9,1.05]],'#69482f',0);line([[-1.1,0],[1.1,0]],'#d6b77e',.52);ctx.restore();
+      shaped('#614432',()=>{ctx.moveTo(-10,-5);ctx.quadraticCurveTo(0,-3.5,10,-5);ctx.lineTo(10,-1.4);ctx.quadraticCurveTo(0,0,-10,-1.4);},.65);
+      curve('#a57d51',.55,()=>{ctx.moveTo(-9,-4.1);ctx.quadraticCurveTo(0,-2.9,9,-4.1);});
+      poly([[-2.3,-4.7],[2.6,-4.5],[2.6,-.6],[-2.3,-.7]],'#d3b46c',.6);poly([[-1.15,-3.6],[1.4,-3.5],[1.4,-1.6],[-1.15,-1.7]],'#614432',0);line([[0,-2.6],[2,-2.6]],'#d3b46c',.6);
+      shaped('#765136',()=>{ctx.moveTo(-10,-2.5);ctx.lineTo(-5,-1.6);ctx.lineTo(-5,4.1);ctx.quadraticCurveTo(-7.9,5.8,-10.9,3.7);},.65);
+      shaped('#a47a50',()=>{ctx.moveTo(-10,-2.5);ctx.lineTo(-5,-1.6);ctx.lineTo(-5.2,.4);ctx.quadraticCurveTo(-7.6,2,-10.4,.4);},.55);oval(-7.8,.4,.58,.65,'#d3b46c',.3);
+      // Scarf and tailored hood: angled apex, deep opening and asymmetric folds.
+      shaped('#586c46',()=>{ctx.moveTo(-7,-25);ctx.quadraticCurveTo(0,-28,8,-25);ctx.lineTo(10,-21);ctx.quadraticCurveTo(2,-18,-9,-21);},.7);
+      curve('#849264',.75,()=>{ctx.moveTo(-8,-23);ctx.quadraticCurveTo(0,-20,7,-23);});
+      shaped('#42583d',()=>{ctx.moveTo(-10,-22);ctx.quadraticCurveTo(-14,-27,-12.9,-34);ctx.quadraticCurveTo(-13.5,-39,-6,-42.4);ctx.lineTo(-1.8,-45);ctx.quadraticCurveTo(8,-43,11.2,-37);ctx.quadraticCurveTo(13.8,-29,10,-22.3);ctx.lineTo(5.8,-24.5);ctx.lineTo(-5.7,-24.5);});
+      shaped('#61764d',()=>{ctx.moveTo(-12.1,-35);ctx.quadraticCurveTo(-10,-40,-2,-44.1);ctx.quadraticCurveTo(4,-42.7,7.7,-39.4);ctx.quadraticCurveTo(0,-40.6,-8,-34);ctx.lineTo(-11.8,-27);},0);
+      shaped('#2e402f',()=>{ctx.moveTo(8,-39);ctx.quadraticCurveTo(13.2,-33.8,10,-23);ctx.lineTo(5.3,-25);ctx.lineTo(7.6,-32);},0);
+      shaped('#26362b',()=>{ctx.moveTo(-9.3,-31.6);ctx.quadraticCurveTo(-5.6,-39,2.2,-38.4);ctx.quadraticCurveTo(9,-37.3,8.7,-30);ctx.lineTo(5.8,-24);ctx.lineTo(-6,-24);},.5);
+      curve('#829267',.6,()=>{ctx.moveTo(-11,-30);ctx.quadraticCurveTo(-7,-38,1,-39.6);ctx.quadraticCurveTo(7,-40,10,-35.4);});
+      curve('#34462f',.5,()=>{ctx.moveTo(-2,-44);ctx.quadraticCurveTo(-6,-42,-7,-39.3);});
+      // Adult angular face, compact jaw, restrained blond hair and goatee.
+      shaped('#d8a77e',()=>{ctx.moveTo(-6.7,-33);ctx.quadraticCurveTo(-1,-37.8,6.5,-33.8);ctx.lineTo(6.2,-28);ctx.quadraticCurveTo(5.4,-24.9,2.4,-23.4);ctx.lineTo(-1.5,-23.2);ctx.quadraticCurveTo(-5.6,-24.6,-6.5,-28.4);},.65);
+      shaped('#bc8b67',()=>{ctx.moveTo(4,-34);ctx.lineTo(6.2,-33);ctx.lineTo(5.8,-28);ctx.quadraticCurveTo(4.8,-25.7,2,-23.7);ctx.lineTo(1.6,-25.7);ctx.lineTo(3.8,-28);},0);
+      shaped('#ebbf96',()=>{ctx.moveTo(-5.8,-32.8);ctx.lineTo(-3.8,-34);ctx.lineTo(-2.3,-30.4);ctx.lineTo(-3.1,-27.7);ctx.lineTo(-5.5,-28.8);},0);
+      shaped('#bf9959',()=>{ctx.moveTo(-7,-32.5);ctx.quadraticCurveTo(-6.5,-37.6,.4,-37.6);ctx.quadraticCurveTo(5.8,-37.3,7.1,-33.2);ctx.quadraticCurveTo(4,-35.1,1.8,-33.1);ctx.lineTo(2.1,-35.3);ctx.quadraticCurveTo(-1,-33.2,-4.1,-32.6);ctx.lineTo(-3.7,-34.4);ctx.lineTo(-6.2,-32.4);},.42);
+      curve('#ebc67c',.5,()=>{ctx.moveTo(-5.3,-35.4);ctx.quadraticCurveTo(-2.8,-36.6,1,-36.7);});
+      for(const t of [-1,1]){
+        line([[t*1.7,-31.1],[t*4.8,-32]],'#795e3d',.85);
+        shaped('#e8d4ad',()=>{ctx.moveTo(t*1.9,-30);ctx.quadraticCurveTo(t*3.6,-30.7,t*4.5,-30.2);ctx.quadraticCurveTo(t*3.1,-29.1,t*1.9,-30);},.35);
+        oval(t*3.1,-29.9,.6,.76,'#33483b',0);
+      }
+      line([[.15,-30],[-.7,-27.5],[.85,-27.2]],'#a67960',.55);
+      shaped('#b38a47',()=>{ctx.moveTo(-3.4,-26.35);ctx.quadraticCurveTo(-1.2,-27,0,-26.35);ctx.quadraticCurveTo(1.4,-27,3.4,-26.4);ctx.lineTo(2.7,-25.8);ctx.quadraticCurveTo(1,-26,0,-25.8);ctx.quadraticCurveTo(-1.2,-26,-2.7,-25.7);},.32);
+      line([[-1.4,-25.25],[1.4,-25.25]],'#805747',.5);
+      shaped('#bb9251',()=>{ctx.moveTo(-2.3,-24.8);ctx.quadraticCurveTo(0,-24.3,2.3,-24.8);ctx.lineTo(1.65,-22.65);ctx.lineTo(0,-21.2);ctx.lineTo(-1.6,-22.6);},.43);line([[-.2,-24],[0,-22.4]],'#e6c37f',.5);
+      if (crowned) {
+        // Royal hunting circlet follows the same hood and does not cover the face.
+        curve('#d6b77a',.65,()=>{ctx.moveTo(-11,-30);ctx.quadraticCurveTo(-7,-38,1,-39.6);ctx.quadraticCurveTo(7,-40,10,-35.4);});
+        shaped('#c69b52',()=>{ctx.moveTo(-10,-40);ctx.lineTo(-10.8,-45);ctx.lineTo(-6,-43.1);ctx.lineTo(-2,-48.6);ctx.lineTo(2.8,-44.4);ctx.lineTo(7,-46);ctx.lineTo(8.8,-40.1);ctx.quadraticCurveTo(0,-43,-10,-40);},.65);
+        curve('#f0d18b',.55,()=>{ctx.moveTo(-9.5,-41);ctx.quadraticCurveTo(-1,-44,8.2,-41);});
+        poly([[-2,-47],[-.1,-44.6],[-2,-42.2],[-3.9,-44.6]],'#9367ab',.35);
+        oval(-6.9,-42.7,.55,.6,'#eee0af',.22);oval(5.3,-42.5,.55,.6,'#eee0af',.22);
+        // Small royal clasp on the cowl; retain the functional quiver harness.
+        oval(0,-20.5,1.65,1.65,'#d3b46c',.42);
+        poly([[0,-21.7],[.85,-20.5],[0,-19.3],[-.85,-20.5]],'#9567a7',.25);
+      }
+      // Close-held recurved hunting bow: horn nocks, laminated limbs and wrapped grip.
+      // The string was drawn behind the bow arm; the handle is centered inside the hand.
+      shaped('#67432d',()=>{ctx.moveTo(15.2,-29.3);ctx.quadraticCurveTo(13.6,-27.7,15.1,-25.7);ctx.bezierCurveTo(19.6,-19.4,22.2,-13.7,21.5,-7.6);ctx.bezierCurveTo(21.3,-1.3,18.4,5.7,13.5,11.9);ctx.quadraticCurveTo(12.3,13.8,13.3,15.1);ctx.quadraticCurveTo(14.5,15.3,14.9,13.3);ctx.bezierCurveTo(20.5,7.2,23.5,-.9,23.6,-7.5);ctx.bezierCurveTo(24.3,-14.2,21.2,-20.2,16.7,-26.1);ctx.quadraticCurveTo(15.7,-27.6,16.1,-29.3);},.68);
+      shaped('#b07c49',()=>{ctx.moveTo(15.5,-27);ctx.bezierCurveTo(19.8,-20.1,22.9,-14.1,22.6,-7.5);ctx.bezierCurveTo(22.4,-.7,19.2,7.2,13.9,13.4);ctx.bezierCurveTo(18.5,6.7,21.6,-1.3,21.8,-7.6);ctx.bezierCurveTo(22.3,-14,19.1,-20.2,15.5,-27);},0);
+      curve('#d8b481',.43,()=>{ctx.moveTo(15.7,-26.6);ctx.bezierCurveTo(20.7,-19.3,23.1,-13.4,22.9,-7.5);ctx.bezierCurveTo(22.8,-.8,19.1,7.2,14.1,13.3);});
+      curve('#4d3528',.42,()=>{ctx.moveTo(16.6,-24.2);ctx.bezierCurveTo(20.4,-18.8,21.8,-14.5,21.7,-11);});
+      curve('#4d3528',.42,()=>{ctx.moveTo(22,-3.2);ctx.quadraticCurveTo(20.2,4.2,16.3,9.9);});
+      // Dark horn overlays, limb bindings and leather handle.
+      shaped('#504034',()=>{ctx.moveTo(15.2,-29.3);ctx.quadraticCurveTo(13.8,-27.7,15.1,-25.8);ctx.lineTo(16.8,-26.5);ctx.quadraticCurveTo(15.8,-28,16.1,-29.3);},.35);
+      shaped('#504034',()=>{ctx.moveTo(13.5,11.9);ctx.quadraticCurveTo(12.3,13.8,13.3,15.1);ctx.quadraticCurveTo(14.5,15.3,14.9,13.3);ctx.lineTo(15.5,12.3);},.35);
+      for(const [x,y,angle] of [[20.5,-17.3,-.48],[19.8,3.6,.48]]){ctx.save();ctx.translate(x,y);ctx.rotate(angle);shaped(crowned?'#d3b46c':'#b7a17b',()=>{ctx.moveTo(-.95,-.9);ctx.lineTo(1.3,-.9);ctx.lineTo(1.3,.9);ctx.lineTo(-.95,.9);},.3);line([[-.75,0],[1.1,0]],'#70583d',.3);ctx.restore();}
+      shaped('#5d4635',()=>{ctx.moveTo(21.6,-11.3);ctx.lineTo(23.5,-11.1);ctx.quadraticCurveTo(24,-7,23.1,-2.5);ctx.lineTo(21,-2.8);ctx.quadraticCurveTo(21.7,-7,21.6,-11.3);},.48);
+      for(let y=-10.6;y<-2.8;y+=1.15)line([[21.65-(y>-5?.35:0),y],[23.25-(y>-5?.25:0),y+.24]],'#b69a73',.48);
+      // The bow fist is roughly as wide as the wrist/cuff and encloses the handle.
+      shaped('#684a35',()=>{ctx.moveTo(18.1,-9.6);ctx.quadraticCurveTo(19.3,-10.4,20.8,-9.4);ctx.lineTo(22,-7.8);ctx.lineTo(21.5,-4);ctx.quadraticCurveTo(19.9,-3.6,19,-4.9);ctx.quadraticCurveTo(18.4,-6.9,18.1,-9.6);},.68);
+      shaped('#d9a77e',()=>{ctx.moveTo(19.7,-9.8);ctx.quadraticCurveTo(21.2,-10.8,23.2,-9.4);ctx.quadraticCurveTo(24.6,-9.2,24.4,-8);ctx.quadraticCurveTo(25,-7.2,24.4,-6.4);ctx.quadraticCurveTo(24.9,-5.5,24.1,-4.8);ctx.quadraticCurveTo(24.1,-3.6,22.6,-3.5);ctx.lineTo(20.2,-4.3);ctx.quadraticCurveTo(18.9,-5.8,19.7,-9.8);},.7);
+      for(const y of [-8,-6.6,-5.2])curve('#996f51',.45,()=>{ctx.moveTo(21.2,y-.5);ctx.quadraticCurveTo(22.6,y+.25,24.25,y);});
+      shaped('#e3b78f',()=>{ctx.moveTo(18.8,-9.4);ctx.quadraticCurveTo(19.5,-11.1,21,-10.8);ctx.quadraticCurveTo(22.2,-10.3,21.5,-9.1);ctx.lineTo(20.5,-7.7);ctx.quadraticCurveTo(19.3,-7.2,18.8,-8.2);},.48);
+      ctx.restore();
+    }
+
     function hero(role) {
+      if (role === 'ranger') return rangerHero();
       if (role === 'paladin') return paladinHero(false);
       if (role === 'rogue') return rogueHero(false);
       const cape = role === 'paladin' ? '#785848' : role === 'mage' ? '#394f78' : '#355643';
@@ -7190,6 +7349,7 @@
     }
 
     function crownedHero(role, openFace = false) {
+      if (role === 'ranger') return rangerHero(true);
       if (role === 'paladin' && !openFace) return paladinHero(true);
       if (role === 'rogue') return rogueHero(true);
       const purple = '#4c405e',
