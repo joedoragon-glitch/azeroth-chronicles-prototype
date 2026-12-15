@@ -1250,7 +1250,13 @@
       if ((e.fractureUntil || 0) > now)
         marks.push(['fracture', palettes.arcane[0], game.fractureState?.(e).count || 1]);
       const weaken = game.weakenState?.(e).count || 0;
-      if (weaken) marks.push(['sunder', palettes.holy[0], weaken]);
+      if (weaken) {
+        // Keep the active stack count visible even under overflow, without
+        // increasing the marker budget or hiding the highest-priority mark.
+        const mark = ['sunder', palettes.holy[0], weaken];
+        if (marks.length >= 3) marks.splice(1, 0, mark);
+        else marks.push(mark);
+      }
       if (!marks.length) continue;
       const item = { p, marks, priority };
       if (chosen.length < limit) {
