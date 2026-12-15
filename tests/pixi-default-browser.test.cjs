@@ -115,9 +115,7 @@ async function enterPlayableGame(page, hero = 'Paladin', developer = false) {
         );
       }
       await page.locator('#title-new').click();
-      await page
-        .getByRole('button', { name: developer ? 'New Developer Mode run' : /^Choose Hero/ })
-        .click();
+      if (developer) await page.getByRole('button', { name: 'New Developer Mode run' }).click();
       const geometry = await page.evaluate(() => {
         const modal = document.querySelector('#modal'),
           back = document.querySelector('#close-button');
@@ -126,7 +124,7 @@ async function enterPlayableGame(page, hero = 'Paladin', developer = false) {
         return {
           heading: parseFloat(getComputedStyle(modal.querySelector('h2')).fontSize),
           body: parseFloat(getComputedStyle(document.querySelector('#modal-description')).fontSize),
-          cards: [...document.querySelectorAll('#modal-actions button')].map((node) => ({
+          cards: [...document.querySelectorAll('#modal-actions button.class-character-choice')].map((node) => ({
             font: parseFloat(getComputedStyle(node).fontSize),
             details: [...node.querySelectorAll('.detail')].map((x) =>
               parseFloat(getComputedStyle(x).fontSize),
@@ -161,6 +159,7 @@ async function enterPlayableGame(page, hero = 'Paladin', developer = false) {
         .getByRole('button', { name: new RegExp(hero) })
         .first()
         .click();
+      if (!developer) await page.locator('#modal-actions button.menu-primary').click();
     }
   }
   await page.waitForFunction(

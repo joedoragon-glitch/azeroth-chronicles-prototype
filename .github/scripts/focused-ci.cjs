@@ -232,6 +232,11 @@ const groups = [
       TEST + 'save-recovery-checkpoints.test.cjs',
       TEST + 'save-writer.test.cjs',
       TEST + 'restart-recovery.test.cjs',
+      TEST + 'npe-onboarding.test.cjs',
+      TEST + 'menu-stage4-game-design.test.cjs',
+      TEST + 'tutorial-quest-chain-ui-v092.test.cjs',
+      TEST + 'hero-skill1-area3-input.test.cjs',
+      TEST + 'touch-orders.test.cjs',
     ],
   },
   {

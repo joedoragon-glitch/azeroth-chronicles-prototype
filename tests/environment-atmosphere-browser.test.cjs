@@ -41,8 +41,8 @@ async function enterGame(page){
       await page.locator('#title-continue').click();
     else{
       await page.locator('#title-new').click();
-      await page.getByRole('button', { name: /^Choose Hero/ }).click();
       await page.getByRole('button',{name:/Paladin/}).first().click();
+      await page.locator('#modal-actions button.menu-primary').click();
     }
   }
   await page.waitForFunction(()=>!!window.Prototype?.started&&
@@ -55,9 +55,8 @@ async function enablePixiPreset(page) {
   await page.locator('#menu-button').click();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'Screen and performance', exact: true }).click();
-  await page.getByRole('button', { name: 'Pixi graphics', exact: true }).click();
   const preset = page.getByRole('switch', { name: /^Optimization Mode/ });
-  await preset.click();
+  if ((await preset.getAttribute('aria-checked')) !== 'true') await preset.click();
   assert.equal(await preset.getAttribute('aria-checked'), 'true');
   await page.evaluate(() => Prototype.closeMenu());
 }
@@ -65,10 +64,7 @@ async function switchPixi(page){
   await page.locator('#menu-button').click();
   await page.getByRole('button',{name:'Settings',exact:true}).click();
   await page.getByRole('button',{name:'Screen and performance',exact:true}).click();
-  await page.getByRole('button', { name: 'Canvas graphics', exact: true }).click();
   await page.locator('select[aria-label="Optimization Mode"]').selectOption('off');
-  await page.locator('#close-button').click();
-  await page.getByRole('button', { name: 'Renderer and recovery', exact: true }).click();
   await page.locator('select[aria-label="Graphics renderer"]').selectOption('webgl2');
   await page.waitForFunction(()=>{
     const r=Prototype.experimentalGraphics;
@@ -112,6 +108,8 @@ async function main(){
       if(!g.enter('march'))throw Error('Cannot enter current Flooded Marches');
       g.s.clock=480; // night, away from twilight boundaries
       g.zone().enemies=[];
+      // This controlled single-lantern fixture owns the night population.
+      g.zone().nightSpawned=true;
       g.s.party=[];
       const w=g.makeEnemy({
         species:'wraith',name:'Lantern wraith',level:1,hp:2000,
@@ -162,6 +160,7 @@ async function main(){
       const carried=g.zone().enemies.find(e=>e.id===id);
       if(!carried || carried.hp<=0)throw Error('Injected Wraith vanished');
       g.zone().enemies=[carried];
+      g.zone().nightSpawned=true;
     });
     await page.waitForTimeout(1200);
     const withWraithOn=await page.evaluate(()=>({

@@ -17,94 +17,44 @@ for (const language of ['en', 'es']) {
   const es = language === 'es';
   const app = shell(language, 'paladin', { stayOnTitle: true, seedSave: false });
   const { scope, elements, storage } = app;
+  const t = (en, spanish) => (es ? spanish : en);
+  assert.equal(elements.get('title-tagline').hidden, true);
+  assert.equal(elements.get('title-tagline').textContent, '');
+  assert(!elements.get('title-saves').hidden && !elements.get('title-saves').disabled, 'fresh profile retains backup access');
+  elements.get('title-saves').click();
+  assert(elements.get('modal-actions').children.some((entry) => entry.className?.includes('menu-import-picker')), 'fresh profile can import a backup');
+  elements.get('close-button').click();
   const initialSnapshot = JSON.stringify(scope.Prototype.game.snapshot());
   elements.get('title-new').click();
-  assert.equal(elements.get('modal-title').textContent, es ? 'Nueva aventura' : 'New Adventure');
-  const setupActions = elements.get('modal-actions').children;
-  const normalIndex = setupActions.findIndex((entry) =>
-    entry.textContent.startsWith(es ? 'Normal · Recomendada' : 'Normal · Recommended'),
-  );
-  const nightmareIndex = setupActions.findIndex((entry) =>
-    entry.textContent.startsWith(es ? 'Pesadilla' : 'Nightmare'),
-  );
-  const successionIndex = setupActions.findIndex((entry) =>
-    entry.textContent.startsWith(es ? 'Sucesión · Desactivada' : 'Succession · Off'),
-  );
-  const chooseIndex = setupActions.findIndex((entry) =>
-    entry.textContent.startsWith(es ? 'Elegir héroe' : 'Choose Hero'),
-  );
-  assert(
-    normalIndex >= 0 && nightmareIndex > normalIndex &&
-      successionIndex > nightmareIndex && chooseIndex > successionIndex,
-    'setup decisions precede the Choose Hero action',
-  );
-  assert.equal(
-    setupActions[normalIndex].getAttribute('aria-pressed'),
-    'true',
-    'Normal is the active default, independently of keyboard focus',
-  );
-  assert.equal(
-    setupActions[successionIndex].getAttribute('aria-pressed'),
-    'false',
-    'Succession is visibly optional and off by default',
-  );
-  assert(
-    setupActions[successionIndex].children.some((span) =>
-      span.textContent.includes(es ? 'Recuperación habitual' : 'Standard recovery'),
-    ),
-    'Succession Off explains the active standard recovery rather than implying permanent loss',
-  );
-  assert(
-    elements
-      .get('modal-actions')
-      .children.some((entry) =>
-        entry.textContent.includes(es ? 'Desactivada' : 'Succession · Off'),
-      ),
-    'Succession starts off',
-  );
-  const nightmare = elements
-    .get('modal-actions')
-    .children.find((entry) => entry.textContent.startsWith(es ? 'Pesadilla' : 'Nightmare'));
-  assert(nightmare?.disabled, 'Nightmare is explicitly locked on an uncompleted profile');
-  assert.equal(
-    JSON.stringify(scope.Prototype.game.snapshot()),
-    initialSnapshot,
-    'reading setup never changes campaign state',
-  );
-  button(elements, es ? 'Sucesión · Desactivada' : 'Succession · Off').click();
-  assert(
-    elements
-      .get('modal-actions')
-      .children.some((entry) =>
-        entry.textContent.startsWith(es ? 'Sucesión · Activada' : 'Succession · On'),
-      ),
-    'Succession choice remains visibly selected',
-  );
-  const chosenSuccession = button(elements, es ? 'Sucesión · Activada' : 'Succession · On');
-  assert.equal(chosenSuccession.getAttribute('aria-pressed'), 'true');
-  assert(
-    chosenSuccession.children.some((span) =>
-      span.textContent.includes(es ? 'Si caen las cuatro' : 'Lose all four'),
-    ),
-    'the enabled challenge explains run-ending consequences before the class picker',
-  );
-  button(elements, es ? 'Elegir héroe' : 'Choose Hero').click();
-  assert.equal(elements.get('modal').getAttribute('data-view'), 'class-select');
-  const nameField = elements.get('modal-actions').children.at(-1);
-  assert(
-    nameField.className === 'character-name-field',
-    'optional name input follows the four hero cards',
-  );
-  const paladin = elements
-    .get('modal-actions')
-    .children.find(
-      (entry) => entry.textContent.includes(es ? 'Paladín' : 'Paladin') && !entry.disabled,
-    );
-  assert(paladin, 'first hero class remains available');
-  paladin.click();
+  assert.equal(elements.get('modal-title').textContent, t('Choose Hero', 'Elegir personaje'));
+  const actions = () => elements.get('modal-actions').children;
+  const cards = () => actions().filter((node) => node.classList.contains('class-character-choice'));
+  assert.equal(cards().length, 4);
+  const nightmare = actions().find((entry) => entry.textContent.startsWith(t('Nightmare', 'Pesadilla')));
+  assert(nightmare?.disabled, 'Nightmare is locked before the peaceful ending');
+  assert.equal(button(elements, t('Succession', 'Sucesión')).getAttribute('aria-pressed'), 'false');
+  assert(actions().find((entry) => entry.textContent.startsWith(t('Begin Adventure', 'Comenzar aventura'))).disabled);
+  assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), initialSnapshot);
+  cards()[0].click();
+  assert.equal(cards()[0].getAttribute('aria-pressed'), 'true');
+  assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), initialSnapshot, 'selecting is not starting');
+  button(elements, t('Succession', 'Sucesión')).click();
+  assert.equal(elements.get('modal-title').textContent, t('Succession challenge', 'Desafío de sucesión'));
+  assert(elements.get('modal-description').textContent.includes(t('Lose all four', 'pierdes las cuatro')));
+  button(elements, t('Cancel', 'Cancelar')).click();
+  assert.equal(button(elements, t('Succession', 'Sucesión')).getAttribute('aria-pressed'), 'false');
+  assert.equal(cards()[0].getAttribute('aria-pressed'), 'true');
+  button(elements, t('Succession', 'Sucesión')).click();
+  button(elements, t('Activate', 'Activar')).click();
+  assert.equal(button(elements, t('Succession', 'Sucesión')).getAttribute('aria-pressed'), 'true');
+  button(elements, t('Succession', 'Sucesión')).click();
+  assert.equal(button(elements, t('Succession', 'Sucesión')).getAttribute('aria-pressed'), 'false');
+  button(elements, t('Succession', 'Sucesión')).click();
+  button(elements, t('Activate', 'Activar')).click();
+  button(elements, t('Begin Adventure', 'Comenzar aventura')).click();
   assert.equal(scope.Prototype.game.s.challenge.succession, true);
   assert.equal(scope.Prototype.game.s.mode, 'normal');
-  assert(storage.has('azeroth-v4-normal'), 'the same compatible save slot is used');
+  assert(storage.has('azeroth-v4-normal'));
 }
 for (const language of ['en', 'es']) {
   const es = language === 'es';
@@ -138,14 +88,18 @@ for (const language of ['en', 'es']) {
   elements.get('close-button').click();
   elements.get('title-help').click();
   const titles = [
-    es ? 'Primeros pasos' : 'Quick Start',
-    es ? 'Combate y compañeros' : 'Combat & companions',
-    es ? 'Partidas y actualizaciones' : 'Saved games & updates',
     es ? 'Problemas e informes' : 'Troubleshooting & reports',
     es ? 'Acerca de, versión y créditos' : 'About, version & credits',
   ];
   for (const title of titles) button(elements, title);
+  assert.equal(elements.get('modal-actions').children.length, 2, 'only report and about remain at Help index');
   button(elements, es ? 'Problemas e informes' : 'Troubleshooting & reports').click();
+  button(elements, es ? 'Informar de un problema' : 'Report a problem').click();
+  const reportCopy = elements.get('modal-description').textContent;
+  assert(reportCopy.includes(es ? 'Ajustes → Herramientas de prueba → Exportar informe de prueba' : 'Settings → Playtest tools → Export playtest report'));
+  assert(reportCopy.includes(es ? 'no una partida guardada' : 'not a saved game'));
+  assert(reportCopy.includes(es ? 'Créditos y contacto' : 'Credits and contact'));
+  elements.get('close-button').click();
   button(elements, es ? 'Diagnósticos avanzados' : 'Advanced diagnostics').click();
   button(elements, es ? 'Medir el renderizado' : 'Renderer profiling').click();
   assert(
@@ -163,17 +117,18 @@ for (const language of ['en', 'es']) {
     es ? 'Problemas e informes' : 'Troubleshooting & reports',
   );
 }
-// The default path is three deliberate actions for every real class, in both languages.
+// Direct picker supports every real class, both languages and independent challenges.
 for (const language of ['en', 'es']) {
+  const t = (en, es) => (language === 'es' ? es : en);
   for (const classId of ['paladin', 'mage', 'ranger', 'rogue']) {
     const app = shell(language, classId, { stayOnTitle: true, seedSave: false });
     app.elements.get('title-new').click();
-    button(app.elements, language === 'es' ? 'Elegir héroe' : 'Choose Hero').click();
-    const cards = app.elements
-      .get('modal-actions')
-      .children.filter((x) => x.className !== 'character-name-field');
+    const cards = app.elements.get('modal-actions').children.filter(
+      (x) => x.classList.contains('class-character-choice'),
+    );
     assert.equal(cards.length, 4);
     cards[['paladin', 'mage', 'ranger', 'rogue'].indexOf(classId)].click();
+    button(app.elements, t('Begin Adventure', 'Comenzar aventura')).click();
     assert.equal(app.scope.Prototype.game.hero.class, classId);
     assert.equal(app.scope.Prototype.game.s.challenge.succession, false);
     assert.equal(app.scope.Prototype.game.s.mode, 'normal');
@@ -182,24 +137,21 @@ for (const language of ['en', 'es']) {
     const app = shell(language, 'paladin', { stayOnTitle: true, seedSave: false });
     app.scope.Prototype.profile.nightmareUnlocked = true;
     app.elements.get('title-new').click();
-    button(app.elements, language === 'es' ? 'Pesadilla' : 'Nightmare').click();
-    if (succession)
-      button(
-        app.elements,
-        language === 'es' ? 'Sucesión · Desactivada' : 'Succession · Off',
-      ).click();
-    button(app.elements, language === 'es' ? 'Elegir héroe' : 'Choose Hero').click();
-    app.elements.get('close-button').click();
-    assert(
-      app.elements
-        .get('modal-actions')
-        .children.some((x) =>
-          x.textContent.startsWith(language === 'es' ? 'Pesadilla ✓' : 'Nightmare ✓'),
-        ),
-      'Back retains selected difficulty',
+    button(app.elements, t('Nightmare', 'Pesadilla')).click();
+    button(app.elements, t('Cancel', 'Cancelar')).click();
+    assert.equal(button(app.elements, t('Nightmare', 'Pesadilla')).getAttribute('aria-pressed'), 'false');
+    button(app.elements, t('Nightmare', 'Pesadilla')).click();
+    button(app.elements, t('Activate', 'Activar')).click();
+    if (succession) {
+      button(app.elements, t('Succession', 'Sucesión')).click();
+      button(app.elements, t('Activate', 'Activar')).click();
+    }
+    const card = app.elements.get('modal-actions').children.find((x) =>
+      x.classList.contains('class-character-choice'),
     );
-    button(app.elements, language === 'es' ? 'Elegir héroe' : 'Choose Hero').click();
-    app.elements.get('modal-actions').children[0].click();
+    card.click();
+    assert.equal(button(app.elements, t('Nightmare', 'Pesadilla')).getAttribute('aria-pressed'), 'true');
+    button(app.elements, t('Begin Adventure', 'Comenzar aventura')).click();
     assert.equal(app.scope.Prototype.game.s.mode, 'nightmare');
     assert.equal(app.scope.Prototype.game.s.challenge.succession, succession);
   }
