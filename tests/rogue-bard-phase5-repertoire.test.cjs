@@ -103,7 +103,8 @@ try {
   g.hero.cd[6] = 0;
   const priorEnemyAttack = foe.damage, previousUnitDamage = unit.damage;
   assert.equal(g.cast(7,foe.id),true);
-  assert(foe.weakenUntil > g.s.time && foe.weakenFraction > 0);
+  assert.equal(g.weakenState(foe).count, 2);
+  assert(g.weakenState(foe).until > g.s.time);
   assert(g.rogueSongBoon(unit,'firmFooting')?.outgoing === 0.15);
   assert.equal(g.rogueSongBoon(g.hero,'firmFooting')?.outgoing, 0.15);
   assert.equal(unit.damage,previousUnitDamage,'no permanent stat modification');
