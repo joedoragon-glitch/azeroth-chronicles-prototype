@@ -36,7 +36,7 @@ function observe(game) {
     silence: game.hero.silenceField?.until,
     ward: game.activeWard(game.hero)?.until,
     ally: [troop.hp, troop.rangerRallyUntil, game.activeWard(troop)?.until],
-    enemy: [enemy.hp, enemy.x, enemy.y, enemy.cd, enemy.specialCd, enemy.weakenUntil,
+    enemy: [enemy.hp, enemy.x, enemy.y, enemy.cd, enemy.specialCd, game.weakenState(enemy),
       enemy.slow, enemy.slowStacks, enemy.tauntUntil, enemy.fractureUntil],
     shots: game.s.projectiles.map(p => [
       p.slot, p.damage, p.slow, p.rangerVolleySlow, p.push, p.tauntDuration, p.fractureDuration
