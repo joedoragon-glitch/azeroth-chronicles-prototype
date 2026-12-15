@@ -1992,3 +1992,25 @@ body.menu-open::before {
 #modal[data-view='class-select'] #modal-actions .class-growth {
   font-size: 13px;
 }
+
+/* NPE: highlight the actual playable control, without changing its hit area. */
+#skills button.npe-highlight,
+#target-button.npe-highlight,
+#joystick.npe-highlight,
+#touch-interact-button.npe-highlight {
+  outline: 3px solid #ffe294;
+  outline-offset: 2px;
+  box-shadow: 0 0 15px #f6cb6280;
+}
+#modal[data-view='class-select'] #modal-actions button.menu-choice-active {
+  border-color: var(--menu-gold);
+  background: var(--menu-picked);
+}
+#modal[data-view='class-select'] #modal-actions button.menu-primary {
+  color: #fff2bd;
+  border-color: var(--menu-gold);
+  background: #49351f;
+}
+#modal[data-view='class-select'] #modal-actions button.menu-primary:disabled {
+  opacity: 0.5;
+}
