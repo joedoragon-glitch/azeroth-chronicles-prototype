@@ -3245,7 +3245,126 @@
       !game.s.challenge.gameOver
     );
   }
-  // Settings owns remapping. How-to-play guidance lives under title Help & Credits.
+  // Optional, campaign-local onboarding facts use the existing v4 discovery map.
+  // Old saves are deliberately not opted in. No lesson authorizes a gameplay action.
+  const npePrefix = 'npe:v1:';
+  let npeArrivalOwner = null;
+  function npeEnabled() {
+    return game.s.discovered[npePrefix + 'enabled'] === true;
+  }
+  function npeDone(lesson) {
+    return game.s.discovered[npePrefix + lesson] === true;
+  }
+  function markNpe(...lessons) {
+    if (!started || !npeEnabled()) return;
+    let changed = false;
+    for (const lesson of lessons) {
+      if (npeDone(lesson)) continue;
+      game.s.discovered[npePrefix + lesson] = true;
+      changed = true;
+    }
+    if (changed) save();
+  }
+  function queueNpeArrival() {
+    if (!npeEnabled() || npeDone('arrival') || npeArrivalOwner === game) return;
+    npeArrivalOwner = game;
+    const es = language === 'es';
+    game.notice(
+      es ? 'Tu aventura comienza' : 'Your adventure begins',
+      9,
+      es
+        ? 'El Señor Oscuro ha capturado a los especialistas que entrenan y equipan a los aventureros. Rescátalos para hacerte más fuerte. Habla con el capitán de Greenwood.'
+        : 'The Dark Lord has captured the specialists who train and equip adventurers. Free them to grow stronger. Speak with the Captain of Greenwood.',
+      undefined,
+      { tutorialArrival: true },
+    );
+  }
+  function observeNpeCombat(events) {
+    if (!started || !npeEnabled() || (npeDone('basic') && npeDone('tap') && npeDone('charged')))
+      return;
+    const lessons = new Set();
+    for (const e of events) {
+      if (e.actor !== 'hero' || e.slot !== 1) continue;
+      if (e.type === 'rogueBellBasic' || (e.type === 'heroSkillCast' && e.automaticBasic)) {
+        lessons.add('basic');
+      } else if (e.type === 'rogueBellSkill1' || e.type === 'heroSkillCast') {
+        lessons.add(e.charged || e.form === 'charged' ? 'charged' : 'tap');
+      }
+    }
+    if (lessons.size) markNpe(...lessons);
+  }
+  function npeHint() {
+    if (!npeEnabled() || !activePlay() || game.hero.hp <= 0 || game.peace ||
+        game.definition().id !== 'vale')
+      return '';
+    const es = language === 'es';
+    const say = (en, spanish) => es ? spanish : en;
+    const phone = platform.mode === 'phone';
+    // Use the real bindings and labels. No lesson forces an encounter or a cast.
+    if (!npeDone('tap') || !npeDone('charged') || !npeDone('targetCycle') || !npeDone('targetLock')) {
+      const range = Math.max(220, game.heroSkillRange(1, false) + 60);
+      let nearby = 0;
+      for (const e of game.zone().enemies) {
+        if (e.hp <= 0 || e.neutral || e.returning || game.attackResetProtected(e) ||
+            !game.tacticalDirectTargetable(e) ||
+            Math.hypot(e.x - game.hero.x, e.y - game.hero.y) > range ||
+            !visibleHostile(e))
+          continue;
+        if (++nearby >= 2) break;
+      }
+      if (nearby) {
+        const key = phone ? '' : ' (' + input.key('skill1') + ')';
+        const name = skillLabel(1);
+        if (!npeDone('tap'))
+          return say(
+            'Basic attacks are automatic. Tap ' + name + key + ' for the normal technique.',
+            'Los ataques básicos son automáticos. Pulsa ' + name + key + ' para la técnica normal.',
+          );
+        if (!npeDone('charged'))
+          return say(
+            'Hold ' + name + key + ' until charged, then release. Normal recovers sooner.',
+            'Mantén ' + name + key + ' hasta cargar y suelta. La técnica normal se recupera antes.',
+          );
+        if (nearby >= 2 && (!npeDone('targetCycle') || !npeDone('targetLock'))) {
+          const target = phone ? 'Target' : 'Target (' + input.key('target') + ')';
+          const objetivo = phone ? 'Objetivo' : 'Objetivo (' + input.key('target') + ')';
+          return say(
+            'Tap ' + target + ' to cycle enemies; hold to lock one.',
+            'Pulsa ' + objetivo + ' para cambiar de enemigo; mantén para fijarlo.',
+          );
+        }
+      }
+    }
+    if (!npeDone('movement')) {
+      if (phone)
+        return input.preferences.touchMove
+          ? say('Move with the joystick or tap the ground.', 'Usa la palanca o toca el suelo para moverte.')
+          : say('Move with the joystick.', 'Usa la palanca para moverte.');
+      const keys = ['up', 'left', 'down', 'right'].map((id) => input.key(id)).join(' / ');
+      return say('Move: ' + keys, 'Movimiento: ' + keys);
+    }
+    if (!npeDone('interaction'))
+      return phone
+        ? say('Tap the Captain or use Interact nearby.', 'Toca al capitán o pulsa Interactuar cerca de él.')
+        : say('Speak to the Captain: ' + input.key('confirm'), 'Habla con el capitán: ' + input.key('confirm'));
+    return '';
+  }
+  function renderNpeHint() {
+    const host = $('status');
+    // Save errors, warnings and routine gameplay receipts retain priority.
+    // A lesson only uses the existing idle status surface.
+    if (statusUntil || (host.textContent && host.dataset.noticeTier !== 'tutorial')) return;
+    const hint = npeHint();
+    if (hint) {
+      host.dataset.noticeTier = 'tutorial';
+      host.setAttribute('role', 'status');
+      if (host.textContent !== hint) host.textContent = hint;
+    } else if (host.dataset.noticeTier === 'tutorial') {
+      host.textContent = '';
+      host.dataset.noticeTier = 'routine';
+    }
+  }
+  // Settings owns remapping; the existing help remains available pending onboarding acceptance.
   function help(back = closeMenu) {
     openMenu(
       'Controls',
@@ -4940,6 +5059,7 @@
         runtime.reset();
         fps.suspend();
         restartGuard.arm(game);
+        queueNpeArrival();
         updateHUD();
         audio.setPaused(false);
         $('menu-button').focus?.({ preventScroll: true });
@@ -5394,6 +5514,8 @@
       new Campaign(mode, heroClass, Math.random, { succession }),
     );
     if (heroName) candidate.nameHero(heroName);
+    if (mode === 'normal' || mode === 'nightmare')
+      candidate.s.discovered[npePrefix + 'enabled'] = true;
     try {
       persistence.writeCandidate(candidate);
     } catch (_) {
@@ -7574,6 +7696,7 @@
       status('Nothing nearby to interact with.');
       return;
     }
+    markNpe('interaction');
     if (n.kind === 'thorn-homestead') {
       openMenu(n.name, siteBriefing(n.kind));
       return;
@@ -8471,6 +8594,8 @@
     const target = locked
       ? game.holdHeroTarget(visibleHostile, preferredId)
       : game.cycleHeroTarget(visibleHostile);
+    if (target && (!locked || game.manualHeroTargetLocked))
+      markNpe(locked ? 'targetLock' : 'targetCycle');
     // Explicit selection while charging deliberately switches its aim.
     if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = target?.id ?? null;
     status(target ? (locked ? 'Locked · ' : 'Target · ') + target.name : 'No target nearby.');
@@ -9715,6 +9840,7 @@
     if (tap.actor?.kind === 'enemy') {
       const enemy = game.zone().enemies.find(e => e.id === tap.actor.id);
       if (game.lockTappedEnemy(enemy)) {
+        markNpe('targetLock');
         if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = enemy.id;
         status('Locked · ' + enemy.name);
         updateHUD();
@@ -10050,6 +10176,7 @@
         index = state.waiting.findIndex((n) => relevant(n) && n.kind === 'narration');
       if (index < 0) break;
       const [notice] = state.waiting.splice(index, 1);
+      if (notice.tutorialArrival) markNpe('arrival');
       state.active.push({
         ...notice,
         until: now + (notice.duration || 5.5) * 1000,
@@ -10859,6 +10986,7 @@
     } else adaptiveHudState = null;
     cancelNavigationButton.textContent = tr('Cancel navigation');
     cancelNavigationButton.setAttribute('aria-label', tr('Cancel navigation'));
+    renderNpeHint();
     updateCriticalNotice();
   }
   // Idle probes are rate-limited but successful basic attacks keep native cadence.
@@ -11245,7 +11373,11 @@
         game.zoneId === was.zone &&
         game.s.statistics.deaths === was.deaths
       )
-        audio.footstep(game, Math.hypot(movingHero.x - was.x, movingHero.y - was.y));
+      {
+        const distance = Math.hypot(movingHero.x - was.x, movingHero.y - was.y);
+        audio.footstep(game, distance);
+        if ((x || y || was.order) && distance > 0) markNpe('movement');
+      }
       finishNPCApproach();
       if (Sprint.enabled) Sprint.hud();
       saveTimer += dt;
@@ -11256,6 +11388,7 @@
     }
     const eventAt = stageTimes ? performance.now() : 0;
     const events = game.effects.splice(0);
+    observeNpeCombat(events);
     if (effectRecording && game.s.mode !== 'developer') {
       effectRecording = false;
       renderer.setEffectDiagnostics(false);
