@@ -365,6 +365,19 @@
       ctx.quadraticCurveTo(x + size, y - size * 0.6, x, y + size);
       ctx.moveTo(x - size * 0.6, y + size);
       ctx.lineTo(x + size * 0.6, y - size);
+    } else if (motif === 'concussion') {
+      ctx.moveTo(x - size * 0.8, y + size);
+      ctx.lineTo(x - size * 0.8, y + size * 0.2);
+      ctx.quadraticCurveTo(x - size * 1.25, y - size * 0.7, x - size * 0.15, y - size * 0.75);
+      ctx.quadraticCurveTo(x + size * 0.65, y - size * 0.7, x + size * 0.55, y + size * 0.1);
+      ctx.lineTo(x + size * 0.8, y + size * 0.4);
+      ctx.lineTo(x + size * 0.35, y + size * 0.45);
+      ctx.lineTo(x + size * 0.35, y + size);
+      ctx.moveTo(x + size * 0.2, y - size * 1.3);
+      ctx.lineTo(x + size * 0.5, y - size * 0.75);
+      ctx.lineTo(x + size * 1.15, y - size * 0.9);
+      ctx.lineTo(x + size * 0.8, y - size * 0.35);
+      ctx.lineTo(x + size * 1.25, y + size * 0.05);
     } else if (motif === 'interrupt' || motif === 'silence') {
       ctx.arc(x, y, size, 0.3, 2.8);
       ctx.moveTo(x - size, y - size);
@@ -1179,6 +1192,7 @@
       if (p.x < -35 || p.x > width + 35 || p.y < -70 || p.y > height + 35) continue;
       const marks = [];
       // Silence and Slow stay in the first two rows under overflow.
+      if (game.concussionActive?.(e)) marks.push(['concussion', '#ffd17a']);
       if (game.mageSilenceActive(e) || game.rogueEnemySilenced(e))
         marks.push(['silence', palettes.arcane[0]]);
       if (e.slow > 0) marks.push(['ice', palettes.frost[0], e.slowStacks || 1]);
@@ -1239,6 +1253,12 @@
       const p = screen(ally);
       if (p.x < -35 || p.x > width + 35 || p.y < -70 || p.y > height + 35)
         continue;
+      if (game.concussionActive?.(ally)) {
+        ctx.strokeStyle = '#17242b'; ctx.lineWidth = 3.2;
+        glyph(ctx, p.x - 22, p.y - 34, 'concussion', 5);
+        ctx.strokeStyle = '#ffd17a'; ctx.lineWidth = 1.7;
+        glyph(ctx, p.x - 22, p.y - 34, 'concussion', 5);
+      }
       if ((ally.wardUntil || 0) > now) {
         ctx.strokeStyle = palettes.holy[0];
         glyph(ctx, p.x + 22, p.y - 24, 'shield', 6);

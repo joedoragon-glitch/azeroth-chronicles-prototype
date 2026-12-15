@@ -194,8 +194,8 @@
       ],
       [
         'Dust and displacement',
-        'Goblin dust blocks direct targeting; area attacks still work. Shoves move you without a lasting stun.',
-        'Dust cover protects the caster from selection and incoming targeted shots, not area damage. A shove obeys terrain collision. Thornfang’s forced scatter briefly overrides movement commands; ordinary shoves do not create a general stun. Ground warning shapes show the affected area, while their label follows the caster; a warning alone applies no damage or condition.',
+        'Goblin dust blocks direct targeting; area attacks still work. Knockback can cause Concussion and terrain impact damage.',
+        'Dust cover protects the caster from selection and incoming targeted shots, not area damage. A shove obeys terrain collision. Thornfang’s forced scatter briefly overrides movement commands; ordinary knockbacks can cause Concussion: movement and new attacks stop, unfinished preparation is interrupted, and cooldowns keep recovering. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules. Ground warning shapes show the affected area, while their label follows the caster; a warning alone applies no damage or condition.',
       ],
       [
         'Healing in battle',
@@ -1286,8 +1286,8 @@
       'Celeridad acelera tu movimiento; Arenga acelera el movimiento y los ataques normales de los compañeros cercanos, no sus habilidades especiales.',
     'Shields and wards reduce damage; immunity blocks hits. Paladin protection is not invulnerability.':
       'Los escudos y las protecciones reducen el daño; la inmunidad bloquea los impactos. La protección del paladín no es invulnerabilidad.',
-    'Goblin dust blocks direct targeting; area attacks still work. Shoves move you without a lasting stun.':
-      'El polvo goblin impide fijar el objetivo directamente, pero no bloquea ataques de área. Los empujones desplazan sin aturdir de forma duradera.',
+    'Goblin dust blocks direct targeting; area attacks still work. Knockback can cause Concussion and terrain impact damage.':
+      'El polvo goblin impide fijar el objetivo directamente, pero no bloquea ataques de área. Los empujones pueden causar Conmoción y daño por impacto contra el terreno.',
     'Healing restores living actors; it does not revive fallen companions. Some enemies can heal their allies too.':
       'La curación recupera a quienes siguen vivos; no resucita a los compañeros caídos. Algunos enemigos también curan a sus aliados.',
     'At Expedition Rank 4, troop training deepens: Soldiers protect themselves after a successful Power Strike; Rangers cover a close retreat with Triple Shot.':
@@ -1577,8 +1577,8 @@
       'La dispersión forzada de Thornfang anula brevemente las órdenes de movimiento;',
     ],
     [
-      'ordinary shoves do not create a general stun.',
-      'los empujones ordinarios no causan aturdimiento general.',
+      'ordinary knockbacks can cause Concussion: movement and new attacks stop, unfinished preparation is interrupted, and cooldowns keep recovering. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules.',
+      'los empujones ordinarios pueden causar Conmoción: detienen el movimiento y los ataques nuevos, interrumpen la preparación incompleta y permiten recuperar las habilidades. No se renueva mientras está activa y concede 1,5 s de protección al terminar. El terreno sólido puede añadir hasta un 50 % del daño de salud original; los límites invisibles del encuentro no lo causan. La Postura de Escudo reduce los nuevos desplazamientos, la duración de Conmoción y la fuerza del impacto. Los controles especiales de los jefes mantienen sus reglas.',
     ],
     [
       'Ground warning shapes show the affected area, while their label follows the caster;',

@@ -82,9 +82,10 @@
         e.fractureFraction = state.fraction;
         e.fractureUntil = state.until;
       }
-      shieldPush(e, push) {
+      shieldPush(e, push, rank = 1, receipt = null) {
         const from = { x: e.x, y: e.y };
-        if (!this.ordinaryKnockback(this.hero, e, push, true)) return false;
+        if (!this.ordinaryKnockback(this.hero, e, push, true,
+          { damage: receipt?.damage || 0, seconds: this.heroConcussionSeconds(rank) })) return false;
         this.event('heroDisplace', {
           actor: 'hero', class: this.hero.class, x: e.x, y: e.y,
           fromX: from.x, fromY: from.y, target: e.id,
@@ -436,10 +437,11 @@
                     : Infinity,
               )
           : [];
+        const knockbackReceipt = {};
         const deal = (enemy, amount, area = false, piercing = false) =>
           this.damage(enemy, amount, 'hero', {
             area, skillShape: area ? 'area' : 'single',
-            criticalExecution: criticalReceipt,
+            criticalExecution: criticalReceipt, knockbackReceipt,
             ...(piercing ? { piercing: true } : {}),
             ...(encountersAtStart ? { encountersAtStart } : {}),
           });
@@ -506,7 +508,7 @@
             } else if (deal(enemy, power * cfg.damage * scale, true)) {
               if (hero.class === 'paladin' && cfg.weaken) this.weakenEnemy(enemy, rank, criticalReceipt);
               if (hero.class === 'mage' && enemy.hp > 0)
-                this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * steps, 'pushDistance'));
+                this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * steps, 'pushDistance'), rank, knockbackReceipt);
               hits++;
             }
           }
@@ -527,7 +529,7 @@
               .enemies.filter((e) => eligible(e, hero, cfg.radius + cfg.radiusStep * steps))
               .sort((a, b) => this.idOrder(a, b))) {
               if (deal(enemy, power * cfg.damage * scale, true)) {
-                if (enemy.hp > 0) this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * steps, 'pushDistance'));
+                if (enemy.hp > 0) this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * steps, 'pushDistance'), rank, knockbackReceipt);
                 hits++;
               }
             }
@@ -551,6 +553,7 @@
                 delay: j * 0.08,
                 rapid: true,
                 chargedBurst: j === cfg.arrows - 1,
+                concussionRank: rank,
                 push: j === cfg.arrows - 1
                   ? this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * steps, 'pushDistance')
                   : 0,
@@ -715,7 +718,7 @@
         return this.independentSkillForms(slot) ? charge : Math.max(normal, charge);
       }
       skillReady(slot, charged = false) {
-        return this.skillFormWait(slot, charged) <= 0;
+        return !this.concussionActive(this.hero) && this.skillFormWait(slot, charged) <= 0;
       }
       // Auto basics may cover a nearer lawful enemy while a deliberate selection
       // remains outside BASIC reach. Never clear/replace that selection: manual
@@ -1435,7 +1438,7 @@
           id = targetId ?? selected?.id ?? this.s.heroTarget;
         if (h.class !== 'rogue' || this.peace || h.hp <= 0 || !rank ||
           this.s.challenge.pending || this.s.challenge.gameOver ||
-          this.tacticalScatterState(h) || h.deathRollHeld || h.keeperHeld ||
+          this.concussionActive(h) || this.tacticalScatterState(h) || h.deathRollHeld || h.keeperHeld ||
           (charged && this.partyChargeRecovery(h) > 0) ||
           this.mageSilenceActive(h) || !this.skillReady(1, charged)) return false;
         const eligible = this.zone().enemies.filter((e) =>
@@ -1499,7 +1502,7 @@
           id = targetId ?? selected?.id ?? this.s.heroTarget;
         if (!form || h.class !== 'rogue' || h.hp <= 0 || !rank || this.peace ||
           this.s.challenge.pending || this.s.challenge.gameOver ||
-          this.tacticalScatterState(h) || h.deathRollHeld || h.keeperHeld ||
+          this.concussionActive(h) || this.tacticalScatterState(h) || h.deathRollHeld || h.keeperHeld ||
           (charged && this.partyChargeRecovery(h) > 0) ||
           this.mageSilenceActive(h) || !this.skillReady(slot, charged))
           return false;
@@ -1610,7 +1613,7 @@
           if (slot === 7) {
             // Existing collision/legal-arena push; already executing a
             // scripted charge is never overridden.
-            if (e.hp > 0) this.shieldPush(e, effectForm.push);
+            if (e.hp > 0) this.shieldPush(e, effectForm.push, rank);
             const earlier = rogueEnemyWeakens.get(e);
             const effects = earlier?.zone === this.zoneId
               ? earlier.effects.filter((effect) => effect.until > this.s.time) : [];
@@ -1779,7 +1782,7 @@
           this.peace || this.hero.hp <= 0 || !this.hero.skills[0] ||
           (this.hero.basicCd || 0) > 0 ||
           this.s.challenge.pending || this.s.challenge.gameOver ||
-          this.tacticalScatterState(this.hero) ||
+          this.concussionActive(this.hero) || this.tacticalScatterState(this.hero) ||
           this.hero.deathRollHeld || this.hero.keeperHeld ||
           this.hero.order?.type === 'skill-approach'
         ) return false;
@@ -1876,6 +1879,7 @@
         return true;
       }
       cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false, queued = false) {
+        if (this.concussionActive(this.hero)) return false;
         // Rogue songs keep their performer-centered area. Only a queued
         // request may walk into range before calling the ordinary resolver.
         if (this.hero.class === 'rogue') {
@@ -2467,16 +2471,17 @@
                 )
                 .sort((a, b) => this.idOrder(a, b))) {
                 const elite = enemy.type === 'boss' || enemy.captain || enemy.roomCaptain;
+                const knockbackReceipt = {};
                 if (
                   this.damage(
                     enemy,
                     power * cfg.bash.damage * scale * (elite ? cfg.bash.eliteDamage : 1),
                     'hero',
                     { area: true, encountersAtStart,
-                      skillShape: 'area', criticalExecution: criticalReceipt },
+                      skillShape: 'area', criticalExecution: criticalReceipt, knockbackReceipt },
                   )
                 ) {
-                  if (enemy.hp > 0) this.shieldPush(enemy, push);
+                  if (enemy.hp > 0) this.shieldPush(enemy, push, rank, knockbackReceipt);
                   hits++;
                 }
               }
@@ -2827,15 +2832,16 @@
               });
               continue;
             }
+            const knockbackReceipt = {};
             const landed = this.damage(e, this.criticalHeroValue(
               this.hero.class !== 'mage' ? criticalReceipt : null,
               (slot === 7 ? power * 6 : power * 2.3) * scale, 'damage',
             ), 'hero', {
-              area: true, skillShape: 'area', criticalExecution: criticalReceipt,
+              area: true, skillShape: 'area', criticalExecution: criticalReceipt, knockbackReceipt,
             });
             if (landed) contacts.push({ x: e.x, y: e.y, target: e.id });
             if (landed && this.hero.class === 'mage' && slot === 5 && e.hp > 0)
-              this.shieldPush(e, this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.forcePulse.push + steps * R.heroTactics.mage.forcePulse.pushStep, 'pushDistance'));
+              this.shieldPush(e, this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.forcePulse.push + steps * R.heroTactics.mage.forcePulse.pushStep, 'pushDistance'), rank, knockbackReceipt);
           }
           this.event('spell', {
             actor: 'hero',
@@ -2938,7 +2944,7 @@
                 slot,
                 ...(this.hero.class === 'ranger' && slot === 7 ? { piercing: true } : {}),
                 ...(this.hero.class === 'ranger' && slot === 6
-                  ? { push: this.criticalHeroValue(criticalReceipt, 110 + 10 * steps, 'pushDistance') }
+                  ? { push: this.criticalHeroValue(criticalReceipt, 110 + 10 * steps, 'pushDistance'), concussionRank: rank }
                   : {}),
                 effect:
                   this.hero.class === 'mage' && slot === 2

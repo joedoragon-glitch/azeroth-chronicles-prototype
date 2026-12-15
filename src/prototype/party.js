@@ -989,7 +989,7 @@
           .slice()
           .sort((a, b) => dist(u, a) - dist(u, b));
         for (const target of targets) {
-          if (!this.mageSilenceActive(u) && (u.skillGlobalCd || 0) <= 0) {
+          if (!(this.mageSilenceActive(u) || this.concussionActive(u)) && (u.skillGlobalCd || 0) <= 0) {
             if ((u.skill1Cd || 0) <= 0 && this.companionSafeContribution(u, target, 1))
               return { target, slot: 1 };
             if (
@@ -1074,7 +1074,7 @@
           !this.s.recallActive &&
           observation &&
           !observation.interrupted &&
-          !this.mageSilenceActive(u) &&
+          !(this.mageSilenceActive(u) || this.concussionActive(u)) &&
           this.companionSafeContribution(u, prepared, 2)
         ) {
           state.contributing = true;
@@ -1914,7 +1914,7 @@
           (this.s.expeditionRank || 1) < R.companionSkills.veteran.expeditionRank ||
           dist(u, target) >= R.companionSkills.veteran.coveringRange ||
           (u.skillGlobalCd || 0) > 0 ||
-          this.mageSilenceActive(u) ||
+          (this.mageSilenceActive(u) || this.concussionActive(u)) ||
           this._companionCharges?.has(u.id) ||
           !this.tacticalDirectTargetable(target)
         )
@@ -1932,7 +1932,7 @@
           !target ||
           (u.skill2Cd || 0) > 0 ||
           !targets.length ||
-          this.mageSilenceActive(u) ||
+          (this.mageSilenceActive(u) || this.concussionActive(u)) ||
           this._companionCharges?.has(u.id) ||
           !this.beginPartyCharge(u, 2)
         )
@@ -2101,7 +2101,7 @@
             this.clearPartyCharge(u);
             continue;
           }
-          if (this.partyChargeNow() + 1e-9 < pending.readyAt) continue;
+          if (this.concussionActive(u) || this.partyChargeNow() + 1e-9 < pending.readyAt) continue;
           const selected = z.enemies.find(
             (foe) =>
               foe.id === pending.targetId &&
@@ -2184,7 +2184,7 @@
           this.peace ||
           this.s.challenge.pending ||
           this.s.challenge.gameOver ||
-          this.mageSilenceActive(u)
+          (this.mageSilenceActive(u) || this.concussionActive(u))
         )
           return false;
         const target = this.selectCompanionHealTarget(
@@ -2266,10 +2266,10 @@
         let landed = 0, actualDamage = 0;
         const previousDirect = this.developerCompanionBeginDirect(u, def.name);
         for (const e of victims) {
-          const hp = e.hp;
+          const hp = e.hp, knockbackReceipt = {};
           if (!this.damage(e, damage, u.id, { area: def.shape !== 'single',
             skillShape: def.shape === 'single' ? 'single' : 'area',
-            criticalExecution: receipt }))
+            criticalExecution: receipt, knockbackReceipt }))
             continue;
           landed++;
           actualDamage += Math.max(0, hp - e.hp);
@@ -2279,7 +2279,8 @@
           if (def.push && e.type === 'mob' && e.form === 'normal' &&
               !e.captain && !e.roomCaptain) {
             this.ordinaryKnockback(u, e,
-              enhance(def.push + tier * mastery.pushUnitsPerTier, 'pushDistance'), true);
+              enhance(def.push + tier * mastery.pushUnitsPerTier, 'pushDistance'), true,
+              { damage: knockbackReceipt.damage, seconds: 2 + tier * 0.15 });
           }
         }
         this.developerCompanionEndDirect(previousDirect);
@@ -2334,7 +2335,7 @@
             u.hp <= 0 || u.active === false || this.peace || this.s.recallActive ||
             !target || !this.zone().enemies.includes(target) || target.hp <= 0 ||
             target.neutral || target.returning || !this.tacticalDirectTargetable(target) ||
-            this.mageSilenceActive(u) || this._companionCharges?.has(u.id) ||
+            (this.mageSilenceActive(u) || this.concussionActive(u)) || this._companionCharges?.has(u.id) ||
             (u.skillGlobalCd || 0) > 0 || !this.line(u, target) ||
             this.companionSurvivalMode(u))
           return false;
@@ -2447,19 +2448,22 @@
           const previousDirect = this.developerCompanionBeginDirect(
             u, profile.name || 'Native maneuver');
           for (const enemy of victims) {
-            if (!this.damage(enemy, base, u.id, { area: elite, skillShape: elite ? 'area' : 'single', criticalExecution: criticalReceipt })) continue;
+            const knockbackReceipt = {};
+            if (!this.damage(enemy, base, u.id, { area: elite, skillShape: elite ? 'area' : 'single', criticalExecution: criticalReceipt, knockbackReceipt })) continue;
             committed = true;
             if (enemy.hp <= 0) continue;
             if (elite && ['scatter', 'sweep'].includes(profile.effect)) {
               if (enemy.type !== 'boss' && !enemy.captain &&
                   !enemy.roomCaptain && enemy.form !== 'ringleader') {
                 this.ordinaryKnockback(u, enemy, cfg.signaturePushDistance +
-                  this.companionMasteryTier(u) * R.balance.companions.mastery.pushUnitsPerTier, true);
+                  this.companionMasteryTier(u) * R.balance.companions.mastery.pushUnitsPerTier, true,
+                  { damage: knockbackReceipt.damage, seconds: 2 + this.companionMasteryTier(u) * 0.15 });
               }
             } else if (profile.style === 'shove' &&
                        enemy.type === 'mob' && enemy.form === 'normal') {
               this.ordinaryKnockback(u, enemy, cfg.pushDistance +
-                this.companionMasteryTier(u) * R.balance.companions.mastery.pushUnitsPerTier, true);
+                this.companionMasteryTier(u) * R.balance.companions.mastery.pushUnitsPerTier, true,
+                { damage: knockbackReceipt.damage, seconds: 1.5 + this.companionMasteryTier(u) * 0.15 });
             } else this.applySlow(enemy, (elite
               ? cfg.signatureSlowSeconds : cfg.basicSlowSeconds) +
                 this.companionMasteryTier(u) *
@@ -2507,7 +2511,7 @@
         if (
           !target ||
           (u.skillGlobalCd || 0) > 0 ||
-          this.mageSilenceActive(u) ||
+          (this.mageSilenceActive(u) || this.concussionActive(u)) ||
           this._companionCharges?.has(u.id)
         )
           return false;
@@ -2872,7 +2876,7 @@
         if (
           !this.healCompanionCasters().includes(caster) ||
           this.companionHealCooldown(caster) > 0 ||
-          this.mageSilenceActive(caster) ||
+          (this.mageSilenceActive(caster) || this.concussionActive(caster)) ||
           !target || ![this.hero, ...this.activeLivingParty()].includes(target) ||
           !this.companionHealEligible(target, true) ||
           this.s.challenge.pending || this.s.challenge.gameOver
@@ -2938,7 +2942,7 @@
           cooldown: casters.length
             ? Math.max(0, Math.min(...casters.map((u) => this.companionHealCooldown(u))))
             : 0,
-          blocked: !casters.some((u) => this.companionHealCooldown(u) <= 0 && !this.mageSilenceActive(u)),
+          blocked: !casters.some((u) => this.companionHealCooldown(u) <= 0 && !(this.mageSilenceActive(u) || this.concussionActive(u))),
         };
       }
       requestRangerHeal() {
@@ -2947,7 +2951,7 @@
           return true;
         }
         const active = this.healCompanionCasters(),
-          ready = this.availablePartyHealers().some((u) => !this.mageSilenceActive(u));
+          ready = this.availablePartyHealers().some((u) => !(this.mageSilenceActive(u) || this.concussionActive(u)));
         if (
           !ready &&
           active.some((u) => this.companionHealCooldown(u) > 0) &&
@@ -2967,7 +2971,7 @@
       }
       resolveQueuedRangerHeal() {
         if (!this.queuedRangerHeal()) return false;
-        if (!this.availablePartyHealers().some((u) => !this.mageSilenceActive(u))) return false;
+        if (!this.availablePartyHealers().some((u) => !(this.mageSilenceActive(u) || this.concussionActive(u)))) return false;
         // A stored hero request must never fall back to a wounded companion.
         // An adequately covered hero does not need a redundant second effect.
         if (!this.companionHealEligible(this.hero, true)) {
@@ -2988,7 +2992,7 @@
           return false;
         const readyRangers = type === 'health'
             ? this.availablePartyHealers() : this.availableRangers(type),
-          rangers = readyRangers.filter((u) => !this.mageSilenceActive(u)),
+          rangers = readyRangers.filter((u) => !(this.mageSilenceActive(u) || this.concussionActive(u))),
           key = type === 'health' ? 'healCd' : 'manaCd';
         if (!rangers.length) {
           if (manual) {
@@ -3479,6 +3483,7 @@
           u.customName = dead.customName;
         }
         this.clearPartyCharge(dead);
+        this.clearConcussion(dead);
         this.clearCompanionJudgment(dead);
         this._partyChargeRecovery?.delete(dead);
         this.tacticalClearScatter(dead);
@@ -4151,7 +4156,7 @@
             context.engaged &&
             u.type === 'soldier' && !u.charmOrigin &&
             u.hp <= u.maxHp * 0.5 &&
-            !this.mageSilenceActive(u) &&
+            !(this.mageSilenceActive(u) || this.concussionActive(u)) &&
             (u.survivalCd || 0) <= 0
           ) {
             // This survival trigger is its own action: no basic-attack roll,
@@ -4203,6 +4208,7 @@
             }
             continue;
           }
+          if (this.concussionActive(u)) continue;
           // Run the existing judgment early for critical wounds, so a cast or
           // job cannot hide danger. No independent recovery state or HP gate.
           if (this.companionSurvivalMode(u)) {
@@ -4232,7 +4238,7 @@
               pending.unit !== u ||
               !observation ||
               observation.interrupted ||
-              this.mageSilenceActive(u)
+              (this.mageSilenceActive(u) || this.concussionActive(u))
             ) {
               this._companionCharges.delete(u.id);
               this.clearPartyCharge(u);

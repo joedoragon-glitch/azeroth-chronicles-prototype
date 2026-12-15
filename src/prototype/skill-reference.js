@@ -290,6 +290,7 @@
         );
         if (slot === 7) metrics.push(
           { key: 'push', label: 'Enemy push', value: x.push, unit: '' },
+          { key: 'concussion', label: 'Concussion duration', value: game.heroConcussionSeconds(rank), unit: 's' },
           { key: 'weaken', label: 'Enemy Weaken', value: x.weaken, unit: 's' },
           { key: 'weakenStrength', label: 'Enemy damage reduced', value: x.weakenFraction * 100, unit: '%' },
           { key: 'outgoing', label: 'Your / companion outgoing damage', value: x.outgoing * 100, unit: '%' },
@@ -488,6 +489,7 @@
         );
         add(charge, 'reach', 'Reach', tactics.bash.reach + steps * tactics.bash.reachStep);
         add(charge, 'push', 'Push distance', tactics.bash.push + steps * tactics.bash.pushStep);
+        add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       } else if (cls === 'mage') {
         add(tap, 'reach', 'Reach', tactics.interrupt.range + steps * tactics.interrupt.rangeStep);
         add(tap, 'interruptDebt', 'Interrupted enemy cooldown', tactics.interrupt.enemyRecovery + steps * tactics.interrupt.recoveryStep, 's');
@@ -566,7 +568,9 @@
       if (cls === 'paladin') weaken(charge);
       if (cls === 'mage') {
         add(tap, 'push', 'Push distance', tactics.forcePulse.push + steps * tactics.forcePulse.pushStep);
+        add(tap, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
         add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * steps);
+        add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       }
       if (cls === 'ranger')
         add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
@@ -580,6 +584,7 @@
       if (cls === 'paladin') {
         radius(charge, advanced);
         add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * steps);
+        add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       }
       if (cls === 'mage') {
         add(tap, 'slow', 'Slow duration', tactics.magicShot.slow + steps * tactics.magicShot.slowStep, 's');
@@ -587,8 +592,10 @@
       }
       if (cls === 'ranger') {
         add(tap, 'push', 'Push distance', 110 + steps * 10);
+        add(tap, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
         add(charge, 'arrows', 'Arrows', advanced.arrows);
         add(charge, 'push', 'Final arrow push', advanced.push + advanced.pushStep * steps);
+        add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       }
     } else if (slot === 7) {
       if (cls === 'mage')

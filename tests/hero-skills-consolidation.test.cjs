@@ -140,6 +140,31 @@ for (const skillRank of [1, 4, 8])
   g.clearSegment = () => false;
   assert(!g.ordinaryKnockback(source, victim, 240, true));
 }
+// Collision impact uses the primary HP receipt; Concussion has a nonrefreshing grace.
+{
+  const { g } = arena('paladin');
+  const source = { x: 0, y: 0, id: 'attacker', hp: 100 },
+    target = { x: 100, y: 0, id: 'victim', hp: 100 };
+  g.clearSegment = (_, point) => point.x <= 150;
+  g.tacticalRogueLeashAllows = () => true;
+  g.attackResetProtected = () => false;
+  let impact = 0;
+  g.commitEnemyHpDamage = (unit, amount) => { impact += amount; unit.hp -= amount; return true; };
+  assert(g.ordinaryKnockback(source, target, 200, true, { damage: 40, seconds: 1.5 }));
+  assert(Math.abs(target.x - 150) < 0.5);
+  assert(Math.abs(impact - 15) < 0.1);
+  assert(g.concussionActive(target));
+  assert(!g.applyConcussion(target, 2.9, true));
+  g.s.time += 1.5;
+  assert(!g.concussionActive(target));
+  assert(!g.applyConcussion(target, 2.9, true));
+  g.s.time += 1.5;
+  assert(g.applyConcussion(target, 2.9, true));
+  target.x = 100; impact = 0;
+  g.tacticalRogueLeashAllows = () => false;
+  assert(!g.ordinaryKnockback(source, target, 200, true, { damage: 40, seconds: 1.5 }));
+  near(impact, 0);
+}
 // Shield resistance is sampled only at incoming Slow contact.
 for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
   for (const rogue of [false, true]) {

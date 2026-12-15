@@ -1476,6 +1476,7 @@
     'Holy Cleave: weaken a frontal group': 'Holy Cleave: debilita enemigos frente a ti',
     'Raise your shield to reduce incoming damage and shorten new Slow effects':
       'Alza el escudo para reducir el daño recibido y acortar las nuevas ralentizaciones',
+    'Concussion duration': 'Duración de Conmoción',
     'New Slow duration and debt reduction': 'Reducción de duración y deuda de nuevas ralentizaciones',
     'Shield Bash: strike and push a cone': 'Shield Bash: golpea y empuja en cono',
     'No Skill 1 while raised; other damage ×0.6. Tap to lower; cooldown starts on lowering.':
@@ -9327,6 +9328,10 @@
       wasQueued = charge.queued,
       targetId = charge.targetId,
       encountersAtStart = charge.encountersAtStart;
+    if (game.concussionActive(game.hero) && !interrupted && held + 1e-9 >= chargeSeconds()) {
+      if (!automatic) { charge.committed = true; charge.source = 'committed'; charge.pointerId = null; updateHUD(); }
+      return !automatic;
+    }
     if (held + 1e-9 < chargeSeconds()) {
       // A deliberate short hold selects Charged without shortening preparation.
       // Detach from the released contact; keep its original clock, aim,
@@ -9443,13 +9448,13 @@
       (target.id === request.targetId || target.id === game.selectedHeroTarget()?.id);
   }
   function releaseCommittedCharge() {
-    if (!charge?.committed || !activePlay()) return;
+    if (!charge?.committed || !activePlay() || game.concussionActive(game.hero)) return;
     const state = chargePresentation();
     if (!charge || !state || state.state === 'waiting' || state.state === 'charging') return;
     releaseCharge(charge.slot, charge.source, true);
   }
   function releaseQueuedCharge() {
-    if (!charge?.autoRelease || !activePlay() || game.hero.order?.type === 'skill-approach') return;
+    if (!charge?.autoRelease || !activePlay() || game.concussionActive(game.hero) || game.hero.order?.type === 'skill-approach') return;
     syncQueuedInput(charge);
     if (!charge.charged) {
       if (!queuedInputReady(charge) || game.hero.cd[charge.slot - 1] > 0) return;
@@ -11485,6 +11490,10 @@
       audio.effect(e);
       if (e.type === 'chargeInterrupted' && e.target === 'hero')
         status('Charged skill interrupted.');
+      if (e.type === 'impactDamage' && e.target === 'hero')
+        status(language === 'es' ? 'Daño por impacto: ' + Math.round(e.amount) : 'Impact damage: ' + Math.round(e.amount));
+      if (e.type === 'concussion' && e.target === 'hero')
+        status(language === 'es' ? 'Conmoción.' : 'Concussion.');
       if (e.type === 'hawkRetreatInterrupted')
         status(language === 'es' ? 'Retirada interrumpida.' : 'Retreat interrupted.');
       if (e.type === 'actionFailed' && e.reason === 'crowns')

@@ -3356,6 +3356,7 @@
       this.tacticalClearBurst();
       this.tacticalClearRogueRegroup();
       this._tacticalScatter?.clear();
+      this._concussions = new WeakMap();
       this._tacticalScatterLeash?.clear();
       this._tacticalRepositions?.clear();
       this._tacticalPartyTargets?.clear();
@@ -4060,6 +4061,7 @@
       this.clearEncounterUnits();
       this.tacticalClearRogueRegroup();
       this._tacticalScatter?.clear();
+      this._concussions = new WeakMap();
       this._tacticalScatterLeash?.clear();
       this.tacticalClearThreat();
       this._tacticalRepositions?.clear();
@@ -4237,6 +4239,7 @@
       this._tacticalRepositions?.delete(e.id);
       e.slow = 0;
       delete e.slowStacks;
+      this.clearConcussion(e);
       delete e.rogueDustCoverUntil;
       const victoryLevel = this.hero.level;
       this.cancelEncounter(e);
@@ -4772,6 +4775,8 @@
         h.order = null;
       } else if (this.tacticalAdvanceScatter(h, dt)) {
         h.order = null;
+      } else if (this.concussionActive(h)) {
+        // Retain target and order; no voluntary movement until recovery.
       } else if (input.x || input.y) {
         h.order = null;
         const n = Math.hypot(input.x, input.y),
@@ -6190,6 +6195,7 @@
       e.frozen = false;
       e.slow = 0;
       delete e.slowStacks;
+      this.clearConcussion(e);
       delete e.hybridSelfHeal;
       delete e.hybridSelfHealCd;
       delete e.rogueDustCoverUntil;
@@ -7313,6 +7319,7 @@
         startingZone = this.zoneId,
         startingDeaths = this.s.statistics.deaths;
       for (const unit of this.combatTargets().filter(inside)) {
+        const knockbackReceipt = {};
         if (
           !this.hitParty(
             unit,
@@ -7323,7 +7330,7 @@
             0,
             e.family === 'cindermaw' ? e.id : undefined,
             false,
-            { shape: 'area', criticalExecution: criticalReceipt },
+            { shape: 'area', criticalExecution: criticalReceipt, knockbackReceipt },
           )
         )
           continue;
@@ -7341,7 +7348,12 @@
         if (move.effect === 'scatter' && e.family === 'thorn' && e.type === 'boss') {
           this.tacticalBeginScatter(e, unit, move.push || 70);
         } else if (move.effect === 'scatter' || move.effect === 'sweep') {
-          this.ordinaryKnockback(e, unit, move.push || 110);
+          const seconds = e.type === 'boss' ? 3 : e.captain || e.roomCaptain || e.form === 'ringleader' ? 2 : 1.5;
+          this.ordinaryKnockback(e, unit, move.push || 110, false,
+            { damage: knockbackReceipt.damage, seconds });
+          if (this.hero !== startingHero || this.zoneId !== startingZone ||
+              this.s.statistics.deaths !== startingDeaths || this.s.challenge.pending ||
+              this.s.challenge.gameOver) return;
         } else this.applyRogueSlow(unit, move.slowSeconds || 2.4, e.id, move.name);
       }
       if (
@@ -7660,6 +7672,7 @@
         }
         e.quotaOvertime = Math.max(0, (e.quotaOvertime || 0) - dt);
         if (!e.quotaOvertime) delete e.quotaTarget;
+        if (this.concussionActive(e)) { e.noProgress = 0; continue; }
         if (
           e.family === 'ridge' &&
           e.type === 'boss' &&
@@ -8305,6 +8318,7 @@
         this._tacticalRepositions?.delete(e.id);
         delete e.rogueDustCoverUntil;
         this.cancelEncounter(e);
+        this.clearConcussion(e);
         e.returning = 1;
         e.pursuitBurst = 0;
         this.say(e.name + ' disengages.');
