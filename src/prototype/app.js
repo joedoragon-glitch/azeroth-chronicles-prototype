@@ -3737,6 +3737,9 @@
       detail,
       saveCampaign,
     }),
+    checkbox: (label, value, onChange, saveCampaign = true) => ({
+      kind: 'checkbox', label, value: !!value, onChange, saveCampaign,
+    }),
     slider: (
       label,
       value,
@@ -3901,7 +3904,7 @@
     const visibleView = $('modal').getAttribute('data-view');
     const actionable = actions.filter((entry) => entry.kind !== 'section');
     const formControl = actions.some((entry) =>
-      ['slider', 'select', 'toggle', 'file'].includes(entry.kind),
+      ['slider', 'select', 'toggle', 'checkbox', 'file'].includes(entry.kind),
     );
     const readingView =
       structured ||
@@ -4201,6 +4204,19 @@
           details(fileRow, a);
         }
         fileRow.append(b);
+      } else if (a.kind === 'checkbox') {
+        fileRow = document.createElement('label');
+        fileRow.className = 'menu-setting-checkbox';
+        b = document.createElement('input');
+        b.type = 'checkbox';
+        b.checked = a.value;
+        b.disabled = a.disabled === true;
+        b.setAttribute('aria-label', tr(a.label));
+        const heading = document.createElement('span');
+        heading.textContent = translateMenu(a.label);
+        fileRow.append(b, heading);
+        b.onclick = () => highlight();
+        b.onchange = () => commit(a, b.checked);
       } else if (a.kind === 'toggle') {
         b = document.createElement('button');
         b.className = 'menu-setting-toggle';
@@ -7955,16 +7971,8 @@
     };
     openMenu(
       'Music and sound',
-      'Adjust all five volumes here. Muting preserves your levels.',
+      '',
       [
-        menuControls.toggle(
-          'Mute all sound',
-          settings.muted,
-          (muted) => apply({ muted }),
-          'Switch sound off or on without resetting the sliders.',
-          false,
-        ),
-        menuControls.section('Volume levels'),
         ...['master', 'music', 'ambience', 'effects', 'interface'].map((key) =>
           menuControls.slider(
             volumeLabel(key),
@@ -7978,8 +7986,10 @@
             false,
           ),
         ),
+        menuControls.checkbox('Mute all sound', settings.muted, (muted) => apply({ muted }), false),
       ],
       back,
+      { view: 'sound-settings' },
     );
   }
 
