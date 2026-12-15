@@ -1393,8 +1393,8 @@
     'Weaken / frontal cleave': 'Debilitar / corte frontal',
     'Arrow combo / rapid triple': 'Combo de flechas / triple rápido',
     'Two slowing arrows / line': 'Dos flechas ralentizadoras / línea',
-    'Companions inherit applicable discipline-training HP, damage and movement speed, plus the hero’s total special cooldown reduction.':
-      'Los compañeros heredan salud, daño y velocidad de movimiento del entrenamiento de disciplinas aplicable, además de la reducción total de recarga de habilidades especiales del personaje.',
+    'Companions inherit discipline bonuses and innate stat growth from the current and fallen hero classes, scaled by current hero level and Shared Training rank.':
+      'Los compañeros heredan las bonificaciones de disciplina y el crecimiento innato de las clases actual y caídas, según el nivel del personaje actual y el rango de Entrenamiento compartido.',
   });
   Object.assign(spanishText, {
     'Choose a skill to preview its training.': 'Elige una habilidad para ver su entrenamiento.',

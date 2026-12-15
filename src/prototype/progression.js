@@ -63,10 +63,20 @@
           this.heroTrainedCooldownReduction() + this.heroPassiveCooldownReduction(),
         );
       }
+      companionKnowsClass(id) {
+        // The existing Succession list records knowledge, not historical stats.
+        // The active hero is counted once even at pending/game-over boundaries.
+        return this.hero.class === id ||
+          (this.s.challenge?.succession === true && this.s.challenge.fallen.includes(id));
+      }
+      companionClassPassive(id, perLevel) {
+        return this.companionKnowsClass(id) ? perLevel * this.hero.level : 0;
+      }
       companionInheritedCooldownReduction() {
-        // Inherit the hero's capped combined reduction, including Ranger's innate passive.
-        return this.heroCooldownReduction() *
-          Math.min(1, Math.max(0, this.expeditionSupportFraction('sharedTraining')));
+        const total = Math.min(R.balance.classPassives.maxTotalCooldownReduction,
+          this.heroTrainedCooldownReduction() + this.companionClassPassive('ranger',
+            R.balance.classPassives.ranger.cooldownReductionPerLevel));
+        return total * Math.min(1, Math.max(0, this.expeditionSupportFraction('sharedTraining')));
       }
       companionSpecialCooldown(base) {
         // Commit once at release, just like hero skills. Existing save clocks
@@ -75,8 +85,14 @@
       }
       armorEffectivenessFor(target) {
         const base = R.balance.classPassives.defaultArmorEffectiveness;
-        return target === this.hero && target.class === 'paladin'
-          ? base + R.balance.classPassives.paladin.armorEffectivenessPerLevel * target.level
+        if (target === this.hero)
+          return target.class === 'paladin'
+            ? base + R.balance.classPassives.paladin.armorEffectivenessPerLevel * target.level
+            : base;
+        return this.s.party.includes(target) && ['soldier', 'archer', 'pet'].includes(target.type)
+          ? base + this.companionClassPassive('paladin',
+            R.balance.classPassives.paladin.armorEffectivenessPerLevel) *
+            this.expeditionSupportFraction('sharedTraining')
           : base;
       }
       heroNaturalMaxHp() {
@@ -131,7 +147,8 @@
           (this.rogueSongBoon?.(this.hero, 'finale')?.criticalChance || 0);
         if (!this.s.party.some((u) => u.id === source &&
             ['soldier', 'archer', 'pet'].includes(u.type))) return 0;
-        const shared = earned * this.expeditionSupportFraction('sharedTraining');
+        const shared = (earned + this.companionClassPassive('rogue', 0.02)) *
+          this.expeditionSupportFraction('sharedTraining');
         const unit = this.s.party.find((u) => u.id === source);
         // An in-range Rogue Finale can boost each actor's own future
         // critical probability, never the unrelated hero/world streams.
@@ -149,18 +166,21 @@
       }
       companionInheritedHpBonus() {
         return Math.round(
-          this.heroTalentHpBonus() * this.expeditionSupportFraction('sharedTraining') +
+          (this.heroTalentHpBonus() + this.companionClassPassive('paladin',
+            R.balance.classPassives.paladin.hpPerLevel)) * this.expeditionSupportFraction('sharedTraining') +
             this.heroOtherHpBonus() * this.expeditionSupportFraction('sharedStrength'),
         );
       }
       companionInheritedDamageBonus() {
         return Math.round(
-          this.heroTalentDamageBonus() * this.expeditionSupportFraction('sharedTraining') +
+          (this.heroTalentDamageBonus() + this.companionClassPassive('mage',
+            R.balance.classPassives.mage.powerPerLevel)) * this.expeditionSupportFraction('sharedTraining') +
             this.heroOtherDamageBonus() * this.expeditionSupportFraction('sharedStrength'),
         );
       }
       companionInheritedSpeedBonus() {
-        return this.heroTalentSpeedBonus() * this.expeditionSupportFraction('sharedTraining');
+        return (this.heroTalentSpeedBonus() + this.companionClassPassive('ranger',
+          R.balance.classPassives.ranger.speedPerLevel)) * this.expeditionSupportFraction('sharedTraining');
       }
       companionMoveSpeed(base) {
         return base + this.companionInheritedSpeedBonus();
@@ -391,7 +411,7 @@
             pct +
             '% of ' +
             (id === 'sharedTraining'
-              ? 'applicable discipline-training HP, damage, movement speed and total hero special cooldown reduction'
+              ? 'applicable discipline and known class passive bonuses'
               : 'permanent bonus HP, damage and armor') +
             '.',
         );

@@ -5590,7 +5590,7 @@
       trainers: { thorn: 1, mire: 2, ridge: 3, warlord: 4, citadel: 5 },
       maxRank: 5,
       costs: [0, 140, 140, 140, 140, 140],
-      detail: 'Companions inherit applicable discipline-training HP, damage and movement speed, plus the hero’s total special cooldown reduction.',
+      detail: 'Companions inherit discipline bonuses and innate stat growth from the current and fallen hero classes, scaled by current hero level and Shared Training rank.',
     },
     sharedStrength: {
       name: 'Shared Strength',
