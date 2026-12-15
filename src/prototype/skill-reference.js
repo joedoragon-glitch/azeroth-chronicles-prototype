@@ -430,7 +430,7 @@
         add(charge, 'reach', 'Initial target range', c.launchRange);
         add(charge, 'flight', 'Maximum flight path', c.pathBudget + c.pathStep * steps);
         add(charge, 'flightLife', 'Flight lifetime', c.lifetime, 's');
-        add(charge, 'retreatLock', 'Retreat lockout', c.retreatLock + c.retreatStep * steps, 's');
+        add(charge, 'retreatLock', 'Retreat lockout', c.retreatLock + c.retreatStep * (rank - 1), 's');
       }
     } else if (slot === 2) {
       damage(

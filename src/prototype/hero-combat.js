@@ -1166,7 +1166,7 @@
                 ? this.hawkInterruptRetreat(
                     target,
                     retreat,
-                    cfg.retreatLock + this.tacticMilestones(f.rank) * cfg.retreatStep,
+                    cfg.retreatLock + (f.rank - 1) * cfg.retreatStep,
                   )
                 : false;
             this.event('heroHawk', {

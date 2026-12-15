@@ -6500,8 +6500,8 @@
         lifetime: 1.25,
         hitRadius: 22,
         damage: 2.25,
-        retreatLock: 4,
-        retreatStep: 0.15,
+        retreatLock: 5,
+        retreatStep: 0.5, // Per paid rank (1–8), not the flight-distance milestones.
       },
     },
     manaFractions: { 1: 0.2, 2: 0.3, 3: 0.35 },

@@ -1,6 +1,8 @@
 # PR #439 — Area 3 implementation
 
-Development candidate only; no merge or publication authorized.
+> **14 December 2026 — owner-approved scoped balance (PR #932, not merged/published):** The approved Hawk Interception lockout is 5.0 + 0.5 × (rank − 1) seconds, from 5.0s at Rank 1 to 8.5s at Rank 8. Every paid rank improves suppression. This changes only same-family retreat suppression after a lawful contact during an active eligible retreat; no blanket stun or mark, no changes to damage, cooldowns, flight, other classes, mandatory boss returns or saves. The previous 4.0–4.6s values are historical/live baseline until release. PR #439 is already merged (`7d964915`); its October draft status and unfinished implementation instructions are historical, not tasks to reopen. [Current numerical contract](HERO_SKILL1_FINAL_BALANCE_SPEC_20261024.md). Exact-head technical validation is separate from design approval; no merge or publication authorization.
+
+Historical October candidate status (prior to the later #439 merge); not an instruction to reopen that integration.
 
 - `input.js` owns a transient, insertion-ordered queue with stable request IDs,
   16 pending entries across all slots, no deduplication and no silent eviction.
