@@ -104,8 +104,15 @@ for (const removeProps of [false, true]) {
     maxHp: e.maxHp, resets, transitions, calls: c.s.statistics.events.filter(x =>
       x.type === 'rogueEmergencyCall' && x.actor === e.id) });
   assert(landed + rejected > 0, 'diagnostic must exercise actual native damage');
-  if (!removeProps)
+  if (!removeProps) {
     assert(transitions.length > 2 || e.surrendered,
       'authored scenery cannot pin a Ringleader in its initial thinking decision for 30s');
+    assert.equal(resets.length, 0,
+      'the native scenery fixture under continuing legal fire cannot restore HP through the watchdog');
+    const calls = c.s.statistics.events.filter(x => x.type === 'rogueEmergencyCall' && x.actor === e.id);
+    for (let i = 1; i < calls.length; i++)
+      assert(calls[i].time - calls[i-1].time >= 15,
+        'blocked retreat cannot clear the 16-second reinforcement readiness clock');
+  }
 }
 console.log('PASS Vale Ringleader diagnostic completed; inspect findings, not a bug-fix certification');

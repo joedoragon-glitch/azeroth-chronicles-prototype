@@ -3421,7 +3421,7 @@
           e.rangedAim = null;
           e.frozen = false;
           delete e.rogueDustCoverUntil;
-          if (e.hp > 0) {
+          if (e.hp > 0 && !e.surrendered) {
             if (!((['thorn', 'cindermaw'].includes(e.family) && e.type === 'boss') || e.veraEscort))
               Object.assign(e, e.home);
             e.hp = e.baseHp;
@@ -8212,7 +8212,27 @@
           this.enemyUnderFireSidestep(e, dt, territory)
         )
           e.noProgress = 0;
-        if (e.noProgress >= 12) this.disengage(e, dt);
+        if (e.noProgress >= 12) {
+          // A live legal hit from a nearby opponent is not disengagement.
+          // The real Vale regression reached this independent watchdog from
+          // an emergency-call anchor, not from the escape branch.
+          const alert = this.enemyUnderFireAlert(e);
+          const attacker = alert?.source === 'hero' ? this.hero :
+            this.activeLivingParty().find((unit) => unit.id === alert?.source);
+          if (this.tacticalFieldSurrenderEligible(e) && attacker?.hp > 0 &&
+              dist(attacker, e) <= 480 &&
+              this.tacticalRogueLeashAllows(e, attacker, territory) &&
+              this.enemyRangedLine(e, attacker) &&
+              dist(attacker, { x: D.towns[this.regionIndex()][0],
+                y: D.towns[this.regionIndex()][1] }) >= 160) {
+            if (!this.tacticalSurrender(e)) {
+              // Drop the failed tactic but retain encounter HP, threat and
+              // emergency reinforcement readiness; reassess normally.
+              this.tacticalStopRogueRegroup(e);
+              e.noProgress = 0;
+            }
+          } else this.disengage(e, dt);
+        }
       }
       this.updateThornCaptive(dt);
       this.updateVeraFieldwork(dt);
