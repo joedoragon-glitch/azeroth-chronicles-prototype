@@ -1,4 +1,4 @@
-> **Guía del código candidato de la [PR #927](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/927):** La versión alojada puede conservar la interfaz anterior hasta que se publique y se instale la actualización. La ruta de dos pantallas introducida en la PR #800 es histórica. Consulta [el estado de publicación](docs/DEVELOPMENT_STATE.md).
+> **Guía del código integrado de la [PR #927](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/927):** La versión alojada puede conservar la interfaz anterior hasta que se publique y se instale la actualización. La ruta de dos pantallas introducida en la PR #800 es histórica. Consulta [el estado de publicación](docs/DEVELOPMENT_STATE.md).
 
 # Guía del juego en español
 
@@ -52,7 +52,7 @@ Algunas opciones pueden conservar el nombre inglés en tu versión. Las explicac
 
 Greenwood tiene un molino y estanque de trabajo, huertos en distintas etapas, una bodega decorativa independiente y rutas por el bosque. **Scornfang's Treasury** es un lugar distinto de **Old Orchard Cellars**, que sigue siendo un interior ocupado.
 
-**Experiencia inicial de esta candidata:** Nueva partida abre directamente la elección de personaje. Sucesión y Pesadilla desbloqueada son opcionales y requieren confirmar su activación. Las indicaciones breves de Greenwood señalan la habilidad 1, la cola y Objetivo. Basta una ejecución manual normal o cargada; se conservan las misiones tutoriales existentes y el acceso a las copias de seguridad.
+**Experiencia inicial:** Nueva partida abre directamente la elección de personaje. Sucesión y Pesadilla desbloqueada son opcionales y requieren confirmar su activación. Las indicaciones breves de Greenwood señalan la habilidad 1, la cola y Objetivo. Basta una ejecución manual normal o cargada; se conservan las misiones tutoriales existentes y el acceso a las copias de seguridad.
 
 **Tutorial ampliado:** [La actualización publicada](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/868) amplía la misión de la primera compañía y enseña a usar el tablón, el diario y el mapa. La Pícara aprende a encantar a un monstruo elegible. La ruta del tutorial lleva a Old Orchard Cellars para consultar el códice **El arte del engaño**. Al desbloquear Expedición 2, una lección independiente enseña a recoger y depositar tributo desde **Cuartel → Operaciones → Recoger recursos**. Los ataques básicos automáticos no inician combates contra jefes o capitanes que aún no estén en combate. Una habilidad deliberada puede hacerlo cuando se cumplen las reglas del encuentro. La validación de una partida completa y las pruebas en dispositivos físicos siguen pendientes.
 
@@ -84,7 +84,7 @@ En computadora, al acercarte a un personaje, objeto o recurso, aparece un aviso 
 
 **En el teléfono:** puedes usar la palanca o tocar el suelo para desplazarte. Los controles táctiles tienen una disposición para dos pulgares y una alternativa para zurdos. Abrir un menú o volver a manejar la palanca interrumpe el desplazamiento automático.
 
-El tutorial enseña jugando. Consulta el Diario de habilidades para los detalles. En **Ayuda y créditos** encontrarás problemas, versión instalada y contacto; los dos temas introductorios se conservan provisionalmente hasta validar el tutorial que los sustituye. Para cambiar teclas o controles táctiles, usa **Ajustes → Controles**.
+El tutorial enseña jugando. Consulta el Diario de habilidades para los detalles. En **Ayuda y créditos** solo encontrarás **Problemas e informes** y **Acerca de, versión y créditos**, incluida la versión instalada y el contacto. El tutorial contextual sustituye los temas introductorios. Para cambiar teclas o controles táctiles, usa **Ajustes → Controles**.
 
 ## Guardar y actualizar
 
