@@ -1585,8 +1585,8 @@
       'Ataca independientemente en movimiento o en reposo. Tres golpes al mismo enemigo culminan en daño de área; las formas normal y cargada no reinician el combo.',
     'Automatic Skill 1 basics attack independently. Tap for the normal technique. Hold to prepare the charged technique.':
       'Los ataques básicos automáticos de la habilidad 1 funcionan aparte. Toca para la técnica normal; mantén para preparar la cargada.',
-    'Most charged skills start both recovery timers. Mage Fracture and Rupture are the exception: each starts and waits for only its own timer. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.':
-      'La mayoría de habilidades cargadas inician ambas recuperaciones. Fractura y Ruptura de la maga son la excepción: cada una inicia y espera solo su propia recuperación. Toca para poner normal en cola o mantén brevemente para cargada. Un golpe fuerte interrumpe la preparación.',
+    'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.':
+      'Las formas mejoradas comparten recuperación: la cargada inicia ambos tiempos. Las formas tácticas distintas se recuperan de manera independiente; consulta el diario y la descripción del botón. Toca para poner normal en cola o mantén brevemente para cargada. Un golpe fuerte interrumpe la preparación.',
     'Automatic basics, Tap and Charged use this rank.':
       'Los ataques básicos, la normal y la cargada usan el mismo rango.',
     'Rank 1 is self-taught; rescued specialists refine it.':
@@ -3469,16 +3469,16 @@
           'Using skills',
           explain(
             'Using skills',
-            'Tap for normal, hold until CHARGED and release. Most charged skills start both cooldowns; Mage Fracture and Rupture recover separately. Automatic Skill 1 basics continue separately. See the Skill journal.',
-            'Toca para normal o mantén hasta CARGADA y suelta. La mayoría de cargadas inician ambas recuperaciones; Fractura y Ruptura se recuperan por separado. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
+            'Tap for normal, hold until CHARGED and release. Upgraded forms share recovery; distinct tactical forms recover separately. Automatic Skill 1 basics continue separately. See the Skill journal.',
+            'Toca para normal o mantén hasta CARGADA y suelta. Las formas mejoradas comparten recuperación; las formas tácticas distintas se recuperan por separado. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
           ),
         ),
         action(
           'Queued skills',
           explain(
             'Queued skills',
-            'During recovery, tap to queue normal or briefly hold to queue Charged until its required timers are ready. Fracture and Rupture need only their own timer. Blue numbers mean normal; gold means charged.',
-            'Durante la recuperación, toca para poner normal en cola o mantén brevemente para cargada hasta que sus recuperaciones necesarias terminen. Fractura y Ruptura solo necesitan la suya. Azul: normal; dorado: cargada.',
+            'During recovery, tap to queue normal or briefly hold to queue Charged until its required timers are ready. Independent tactical forms need only their own timer. Blue numbers mean normal; gold means charged.',
+            'Durante la recuperación, toca para poner normal en cola o mantén brevemente para cargada hasta que sus recuperaciones necesarias terminen. Las formas tácticas independientes solo necesitan su propia recuperación. Azul: normal; dorado: cargada.',
           ),
         ),
         action(

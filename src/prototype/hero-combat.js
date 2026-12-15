@@ -718,7 +718,15 @@
         return R.chargedSkills.first.basicSeconds * (1 - this.heroCooldownReduction());
       }
       independentSkillForms(slot) {
-        return this.hero.class === 'mage' && slot === 4;
+        // Distinct tactical alternatives, not merely higher damage,
+        // wider coverage or stronger versions of the same effect.
+        switch (this.hero.class) {
+          case 'paladin': return slot === 3 || slot === 5 || slot === 6 || slot === 7;
+          case 'mage': return slot === 3 || slot === 4 || slot === 8;
+          case 'ranger': return slot === 1 || slot === 4 || slot === 5 || slot === 7;
+          case 'rogue': return slot === 3 || slot === 5 || slot === 8;
+          default: return false;
+        }
       }
       skillFormWait(slot, charged = false) {
         const i = slot - 1, normal = this.hero.cd[i] || 0;
@@ -1537,7 +1545,8 @@
           dist(u, h) <= form.radius && this.line(h, u));
         // Recall remains under player/timer control during all offense.
         this.engage(primary);
-        h.cd[slot - 1] = this.skillCooldown(slot, false);
+        if (!charged || !this.independentSkillForms(slot))
+          h.cd[slot - 1] = this.skillCooldown(slot, false);
         if (charged) h.chargedCd[slot - 1] = this.skillCooldown(slot, true);
         this.s.heroTarget = primary.id;
         // Exactly one frozen Party-stream receipt for this legal manual cast.
@@ -2068,8 +2077,8 @@
         } else if (slot === 3 && this.hero.class === 'paladin' && !isCharged) {
           this.hero.cd[i] = 0; // Shield Stance begins recovery when lowered.
         } else {
-          // Mage Fracture/Rupture recover independently; all other forms
-          // keep the shared lock.
+          // Distinct tactical forms recover independently; ordinary upgrades
+          // retain the asymmetric shared lock.
           if (!isCharged || !this.independentSkillForms(slot))
             this.hero.cd[i] = this.skillCooldown(slot, false);
           if (isCharged) this.hero.chargedCd[i] = this.skillCooldown(slot, true);

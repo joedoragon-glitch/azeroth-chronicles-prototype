@@ -799,7 +799,7 @@
           sections: [
             {
               title: 'Controls',
-              text: 'Most charged skills start both recovery timers. Mage Fracture and Rupture are the exception: each starts and waits for only its own timer. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.',
+              text: 'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.',
             },
             {
               title: 'Reading effects',
