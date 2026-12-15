@@ -3364,8 +3364,8 @@
           return {
             control: npeDone('manualInput') ? null : 'skill-1',
             text: say(
-              'Basics are automatic. Skill 1' + key + ': tap normal, hold and release charged.',
-              'Básicos automáticos. Habilidad 1' + key + ': pulsa normal, mantén y suelta cargada.',
+              'Basics are automatic. Skill 1' + key + ': tap to use, hold and release to charge.',
+              'Básicos automáticos. Habilidad 1' + key + ': pulsa (normal) o mantén y suelta (cargada).',
             ),
           };
         if (!npeDone('queued') && game.hero.cd[0] > 0)
@@ -3390,6 +3390,7 @@
     }
     if (!npeDone('movement'))
       return {
+        control: phone ? 'joystick' : null,
         text: phone
           ? input.preferences.touchMove
             ? say('Joystick or tap ground to move.', 'Palanca o toca el suelo para moverte.')
@@ -3399,6 +3400,7 @@
       };
     if (!npeDone('interaction'))
       return {
+        control: phone ? 'touch-interact-button' : null,
         text: phone
           ? say('Tap the Captain or use Interact.', 'Toca al capitán o pulsa Interactuar.')
           : say('Speak to the Captain: ', 'Habla con el capitán: ') + input.key('confirm'),
@@ -3410,11 +3412,11 @@
     const hint = npeHint();
     const visible = !statusUntil && (!host.textContent || host.dataset.noticeTier === 'tutorial');
     // Highlight the native controls, never a new interaction target.
-    for (const control of ['skill-1', 'target-button']) {
+    for (const control of ['skill-1', 'target-button', 'joystick', 'touch-interact-button']) {
       const button =
         control === 'skill-1'
           ? $('skills').children[0]
-          : $('target-button');
+          : $(control);
       button?.classList.toggle('npe-highlight', !!hint && hint.control === control && visible);
     }
     if (!visible) return;
@@ -5534,19 +5536,6 @@
             ),
           'Movement, skills, targeting and party.',
           'Movimiento, habilidades, objetivo y grupo.',
-        ),
-        link(
-          'Saved games & updates',
-          'Partidas y actualizaciones',
-          () =>
-            read(
-              'Saved games & updates',
-              'Partidas y actualizaciones',
-              'Normal and Nightmare have separate saves stored in this browser. Saved Games & Backups on the Main Menu lets you export, import or recover them. Keep an exported backup outside the browser: clearing site data, reinstalling or losing the device can remove local saves.\n\nThe game checks for updates when it starts, before you enter the campaign. It does not periodically check during gameplay. If the browser discovers a ready update, an optional Update available notice appears; you choose when to install it. Your installed cache also works offline.',
-              'Normal y Pesadilla guardan partidas distintas en este navegador. Partidas y copias de seguridad, en el menú principal, permite exportarlas, importarlas o recuperarlas. Conserva una copia fuera del navegador: borrar los datos, reinstalar o perder el dispositivo puede eliminar las partidas.\n\nEl juego busca actualizaciones al iniciar, antes de entrar en la partida. No hace comprobaciones periódicas durante el juego. Si el navegador detecta una actualización lista, muestra un aviso opcional; tú eliges cuándo instalarla. La copia instalada también funciona sin conexión.',
-            ),
-          'Local saves, backups and offline play.',
-          'Partidas locales, copias y juego sin conexión.',
         ),
         link(
           'Troubleshooting & reports',
