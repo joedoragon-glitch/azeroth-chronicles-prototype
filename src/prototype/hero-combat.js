@@ -1712,12 +1712,12 @@
           sourceZone: this.zoneId,
         };
       }
-      rogueCharmAttempt(primary, beforeHp, attackZone) {
+      rogueCharmAttempt(primary, contactDamage, attackZone) {
         if (
           this.hero.class !== 'rogue' || this.hero.hp <= 0 || this.peace ||
           this.s.challenge.pending || this.s.challenge.gameOver ||
           this.zoneId !== attackZone || !primary ||
-          !(beforeHp > primary.hp) || primary.hp <= 0 ||
+          !(contactDamage > 0) || primary.hp <= 0 ||
           this.attackResetProtected(primary) || !this.tacticalDirectTargetable(primary)
         ) return false;
         const zone = this.zone(),
@@ -1741,7 +1741,7 @@
           : (Math.imul(this.s.nextId, 747796405) + 2891336453) >>> 0;
         const next = (Math.imul(state, 1664525) + 1013904223) >>> 0;
         this.s.rogueCharmRng = next;
-        // Owner-approved fixed 12% per eligible, surviving primary hit.
+        // Fixed 12% per eligible damaging primary contact, before HP loss.
         if (next / 4294967296 >= 0.12) return false;
         const u = this.unit(profile.role, primary.x, primary.y);
         // Every legitimate Charm is a fully healed, immediately named ally.
@@ -1789,7 +1789,7 @@
           (u.active ? 'Joined the group.' : 'Group full; resting in reserve.'));
         return true;
       }
-      // Rogue automatic basic: only the surviving primary may try Charm.
+      // Rogue automatic basic: only the primary may try Charm before HP loss.
       castRogueBasic(targetId = null) {
         const cfg = R.rogueHeroFoundation.basic;
         if (
@@ -1827,9 +1827,11 @@
         this.hero.basicCd = this.basicSkillCooldown();
         const criticalReceipt = this.rogueCriticalRelease('auto'),
           enhancedBasic = this.criticalHeroValue(criticalReceipt, baseDamage, 'damage');
-        const beforePrimaryHp = primary.hp,
-          attackZone = this.zoneId,
-          landed = this.damage(primary, enhancedBasic, 'hero', { automaticBasic: true });
+        // Snapshot the critical audience before contact can convert the foe.
+        const criticalAudience = criticalReceipt?.critical ? this.activeLivingParty() : [],
+          landed = this.damage(primary, enhancedBasic, 'hero', {
+            automaticBasic: true, rogueCharmZone: this.zoneId,
+          });
         let splashHits = 0;
         if (landed) {
           const max = combo.step === 3 ? cfg.finisherSecondaryCap : cfg.secondaryCap,
@@ -1851,13 +1853,12 @@
           const radius = combo.step === 3 ? cfg.finisherSplashRadius : cfg.splashRadius;
           const cadence = this.rogueCadenceAtRank();
           this.applyRogueSongBoon(this.hero, 'cadence', cadence);
-          for (const ally of this.activeLivingParty()) {
-            if (dist(ally, this.hero) <= radius && this.line(this.hero, ally))
+          for (const ally of criticalAudience) {
+            if (ally.hp > 0 && ally.active !== false &&
+                dist(ally, this.hero) <= radius && this.line(this.hero, ally))
               this.applyRogueSongBoon(ally, 'cadence', cadence);
           }
         }
-        // Newly Charmed enemies cannot retroactively receive a cast-time boon.
-        if (landed) this.rogueCharmAttempt(primary, beforePrimaryHp, attackZone);
         // Bell-jingle sound intent remains distinct from actual audio playback.
         this.event('rogueBellBasic', {
           actor: 'hero', class: 'rogue', slot: 1, automaticBasic: true,

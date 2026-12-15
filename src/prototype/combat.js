@@ -955,6 +955,11 @@
           amount *= 1 + (this.rogueSongBoon(this.hero, 'finale')?.specialDamage || 0);
         if ((e.fractureUntil || 0) > this.s.time) amount *= 1 + this.fractureState(e).fraction;
         const actualDamage = Math.max(0, Math.min(e.hp, amount));
+        // Resolve the Rogue's primary Charm after native hit/mitigation
+        // gates but before HP loss, damage accounting and kill rewards.
+        if (source === 'hero' && options?.automaticBasic && !options?.area &&
+            options?.rogueCharmZone === this.zoneId && actualDamage > 0 &&
+            this.rogueCharmAttempt(e, actualDamage, options.rogueCharmZone)) return true;
         const reflected =
           e.captainProfile === 'supply-crown' && e.captainReflect > 0 ? actualDamage * 0.3 : 0;
         e.hp = Math.max(0, e.hp - amount);

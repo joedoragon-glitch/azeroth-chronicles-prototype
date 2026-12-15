@@ -279,8 +279,32 @@ try {
   elite.hp = 1;
   excluded.hero.basicCd = 0;
   assert(excluded.cast(1, elite.id, false, null, true));
-  assert.equal(excluded.s.party.length, 0, 'lethal primary cannot Charm');
-  assert.equal(excluded.s.rogueCharmRng, 12345);
+  assert.equal(excluded.s.party.length, 1, 'would-be lethal primary can Charm before damage');
+  assert.equal(excluded.s.rogueCharmRng, (Math.imul(12345, 1664525) + 1013904223) >>> 0);
+  assert.equal(elite.hp, 1, 'successful conversion does not apply the killing blow');
+  assert.equal(excluded.s.party[0].hp, excluded.s.party[0].maxHp);
+  assert(!excluded.zone().enemies.includes(elite));
+  assert.doesNotThrow(() => Campaign.validate(excluded.snapshot()));
+
+  const unluckyCharm = fresh(1).g, unluckyCharmFoe = unluckyCharm.zone().enemies[0];
+  unluckyCharmFoe.hp = 1;
+  unluckyCharm.s.rogueCharmRng = 0; // next sample is approximately 0.236
+  const unluckyCharmKills = unluckyCharm.s.statistics.kills;
+  assert(unluckyCharm.cast(1, unluckyCharmFoe.id, false, null, true));
+  assert.equal(unluckyCharm.s.party.length, 0);
+  assert.equal(unluckyCharmFoe.hp, 0);
+  assert.equal(unluckyCharm.s.statistics.kills, unluckyCharmKills + 1);
+  assert.equal(unluckyCharm.s.rogueCharmRng, 1013904223);
+
+  const charmAshMiss = fresh(1).g, charmAshMissFoe = charmAshMiss.zone().enemies[0];
+  charmAshMissFoe.hp = 1;
+  charmAshMiss.s.rogueCharmRng = 12345;
+  charmAshMiss.ashMovementFactor = () => 0.5;
+  charmAshMiss.random = () => 0;
+  assert(charmAshMiss.cast(1, charmAshMissFoe.id, false, null, true));
+  assert.equal(charmAshMissFoe.hp, 1);
+  assert.equal(charmAshMiss.s.party.length, 0);
+  assert.equal(charmAshMiss.s.rogueCharmRng, 12345);
 
   for (const [rankIndex, cap] of [3, 4, 4, 5, 6, 7].entries()) {
     const g = fresh(1).g;
@@ -337,9 +361,9 @@ try {
   const woundSource = capture(wounded, 'goblin', false, 0.25);
   const woundedAlly = wounded.s.party[0];
   const postHitFraction = woundSource.hp / woundSource.maxHp;
-  assert(postHitFraction > 0 && postHitFraction < 1, 'capture source survived wounded');
+  assert(postHitFraction > 0 && postHitFraction < 1, 'capture source remains wounded before damage');
   assert.equal(woundedAlly.hp, woundedAlly.maxHp,
-    'even a deeply wounded surviving monster is fully healed by Charm');
+    'even a deeply wounded monster is fully healed by Charm');
   assert.equal(woundedAlly.customName, 'Pipsqueak');
   const woundedSave = wounded.snapshot();
   assert.doesNotThrow(() => Campaign.validate(woundedSave));
