@@ -24,7 +24,25 @@ Limits: base Weaken duration remains under 2.4s max-training normal Skill 2 cool
 Update bilingual Archive and actual Skill Journal together, retain source/PWA fingerprint integrity, exercise all eight Paladin ranks and both forms in the existing native reference suite, including unchanged core damage/cooldowns and monotonic paid-rank previews. Check actual shield loss, stronger-only mitigation, Weaken, boss taunt cap, companion ward, critical execution and save roundtrips. Focused CI and player feel are separate; no claim of earned campaign or physical-device acceptance.
 
 ## Remaining class passes
-Mage and Ranger not yet tuned in this combined branch. Reconcile the separately approved #932 on integration rather than reimplement its Hawk values. Rogue B1 numerical tuning is retained unless a concrete defect is found. Keep this single PR draft while remaining owner-directed class passes are incomplete.
+Mage implemented below; Ranger not yet tuned in this combined branch. Reconcile the separately approved #932 on integration rather than reimplement its Hawk values. Rogue B1 numerical tuning is retained unless a concrete defect is found. Keep this single PR draft while remaining owner-directed class passes are incomplete.
 
 ### Owner-approved Radiant Cross revision
 Owner approved stronger visible range and width progression after reviewing the initial Paladin table. Rank 1, damage, target cap and cooldown remain unchanged. Previous head `5ee00d7`: browser PWA run 49457140401 passed; focused run 49457140497 failed one Archive Slow assertion (`undefined != 1.75`), investigation pending. These are prior-head results, not validation of this revision.
+
+## Mage — 14 December 2026, delegated control-focused candidate
+Owner directed the Mage pass in the same PR, based on the saved cross-class audit. All seven paid upgrades advance native utility; rank-1 values, damage curve, cooldowns, target caps and skill identity retained. Slow figures include the shared +0.25s duration.
+
+| Slot | Prior Rank 1 → 8 | New Rank 1 → 8 |
+| --- | --- | --- |
+| 1 Wide Arcane Beam | reach 440→480, width 96→128 | reach 440→580, width 96→152 |
+| 2 Frost Bolt / Frost Burst | Slow 2.25→2.45 / 3.45→4.45s; charged radius 160→180 | Slow 2.25→4 / 3.45→5.55s; radius 160→216 |
+| 3 Spell Interrupt / Silence Field | reach 460→540; recovery 1.1s; field 2→3s, radius 165→205 | reach 460→600; recovery 1.1→2.5s; field 2→4.1s, radius 165→235 |
+| 4 Arcane Fracture / Rupture | vulnerability 15→19 / 20→24%; duration 4→5 / 5→6s | 15→25.5 / 20→30.5%; duration 4→5.75 / 5→6.75s; rupture radius 160→216 |
+| 5 Force Pulse / Wave | push 30→42 / 45→57 | push 30→58 / 45→80; charged radius 370→440 |
+| 6 Magic Shot | Slow 2.25 fixed / 2.75→3.75s | Slow 2.25→4 / 2.75→5.2s |
+| 7 Arcane Chain / Chainstorm | radius 300 fixed / 380→420 | radius 300→335 / 380→450 |
+| 8 Astral Detonation / Cataclysm | radius 210 fixed / 260→300; charged fracture 25→29% for 2.5s | radius 210→245 / 260→330; charged fracture 25→39% for 2.5→3.9s |
+
+Spell Interrupt captures its ranked recovery in the projectile at release and applies it only to a still-matching native warning/aim upon successful contact. No damage added, no new cooldown for a later queued warning, no cancellation of committed attacks; Rogue's shared interrupt retains its prior default. Silence is still bilateral and does not erase warnings or freeze recovery. Fracture remains strongest-only, not additive; Cataclysm stronger but shorter than same-rank Rupture. Displacement retains native collision and boss motion rules. Preserve separate Hawk work.
+
+Validation: expand native reference coverage to every Mage rank/form; check actual interrupt resolver and projectile receipt, update prior hardcoded geometry and Archive duration assertions. Correct previous Archive Ranger charged Slow fixture to inspect launch receipt and use existing shared Slow resolver (as it already did for tap); actual contact regression remains separate. Exact-head CI not yet verified; no physical acceptance or publication claim.

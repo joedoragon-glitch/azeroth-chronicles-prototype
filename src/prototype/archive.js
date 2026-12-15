@@ -156,7 +156,7 @@
         'The Mage’s Silence Field stays where cast for ' +
           R.heroTactics.mage.silence.duration +
           '–' +
-          (R.heroTactics.mage.silence.duration + 4 * R.heroTactics.mage.silence.durationStep) +
+          (Math.round((R.heroTactics.mage.silence.duration + 7 * R.heroTactics.mage.silence.durationStep) * 100) / 100) +
           ' seconds by rank. It suppresses new specials, support-heal activation and unfinished companion charged releases. The warnings remain visible: enemy specials already being prepared wait rather than disappearing; projectiles, hazards, healing pulses and committed movement continue. It neither adds Slow nor freezes cooldown recovery. Leaving the field or its expiry ends Silence; damage immunity does not erase the field.',
       ],
       [
@@ -553,20 +553,20 @@
         1: 'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike every foe along a broad, obstacle-limited line.',
         2:
           'Tap Frost Bolt: damage and slow one foe for ' +
-          slowDuration(R, 2) +
+          slowDuration(R, R.heroTactics.mage.frostBolt.slow) +
           '–' +
-          slowDuration(R, 2 + 4 * 0.05) +
+          slowDuration(R, R.heroTactics.mage.frostBolt.slow + 7 * R.heroTactics.mage.frostBolt.slowStep) +
           's. Charge Frost Burst: slow nearby enemies for ' +
           slowDuration(R, R.chargedSkills.second.mage.slow) +
           '–' +
-          slowDuration(R, R.chargedSkills.second.mage.slow + 4 * 0.25) +
+          slowDuration(R, R.chargedSkills.second.mage.slow + 7 * R.chargedSkills.second.mage.slowStep) +
           's.',
         3: 'Tap Spell Interrupt: a dodgeable bolt cancels one warned attack on contact. Charge Silence Field: block special skills for enemies, you and companions inside.',
         4: 'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: stronger vulnerability on a group; no stacking.',
         5: 'Tap Force Pulse: knock back up to 6 enemies. Charge Force Wave: stronger push on up to 8. Neither slows.',
         6: 'Tap: a slowing magic shot. Charge: stronger focused beam and longer slow.',
         7: 'Tap Arcane Chain: strike up to 3 foes. Charge Chainstorm: stronger chain against up to 5. No slow.',
-        8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–29% vulnerability. No immunity.',
+        8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.',
       },
       ranger: {
         1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots, or hold Hawk Interception. The bird pursues one foe, and a successful catch can stop an active tactical retreat for a brief time; it cannot override a protected return.',
@@ -693,14 +693,14 @@
                 ': ' +
                 (shape.range
                   ? 'reach ' + (shape.range + 5 * milestones)
-                  : 'radius ' + (shape.radius + 5 * milestones)) +
+                  : 'radius ' + (shape.radius + (shape.radiusStep || 5) * milestones)) +
                 ' paces.' +
                 (game.hero.class === 'mage' || game.hero.class === 'ranger'
                   ? ' Tap Slow: ' +
                     slowDuration(
                       R,
                       game.hero.class === 'mage'
-                        ? 2 + milestones * 0.05
+                        ? R.heroTactics.mage.frostBolt.slow + milestones * R.heroTactics.mage.frostBolt.slowStep
                         : R.heroTactics.ranger.pin.slow +
                             milestones * R.heroTactics.ranger.pin.slowStep,
                     ) +
@@ -708,7 +708,7 @@
                     slowDuration(
                       R,
                       game.hero.class === 'mage'
-                        ? shape.slow + 0.25 * milestones
+                        ? shape.slow + shape.slowStep * milestones
                         : R.heroTactics.ranger.volley.slow +
                             milestones * R.heroTactics.ranger.volley.slowStep,
                     ) +
@@ -1332,8 +1332,8 @@
       'Toque: disparo mágico ralentizador. Carga: haz concentrado más potente y ralentización más duradera.',
     'Tap Arcane Chain: strike up to 3 foes. Charge Chainstorm: stronger chain against up to 5. No slow.':
       'Toque: Cadena Arcana alcanza hasta 3 enemigos. Carga: Tormenta de Cadenas causa más daño a un máximo de 5. No ralentiza.',
-    'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–29% vulnerability. No immunity.':
-      'Toque: Detonación Astral causa una explosión dirigida a hasta 5 enemigos. Carga: Cataclismo Arcano causa una explosión más fuerte a hasta 7 y una vulnerabilidad breve del 25–29 %. No concede inmunidad.',
+    'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.':
+      'Toque: Detonación Astral causa una explosión dirigida a hasta 5 enemigos. Carga: Cataclismo Arcano causa una explosión más fuerte a hasta 7 y una vulnerabilidad breve del 25–39 %. No concede inmunidad.',
     'Tap Pinning Shot: two slowing arrows. Charge Pinning Volley: slow enemies along a line.':
       'Toque: Disparo Fijador lanza dos flechas ralentizadoras. Carga: Descarga Fijadora ralentiza a los enemigos alineados.',
     'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.':

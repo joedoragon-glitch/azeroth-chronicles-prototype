@@ -6491,7 +6491,7 @@
         damagePerPulse: 1.5,
         maxTargets: 8,
       },
-      mage: { reach: 440, reachStep: 10, halfWidth: 48, halfWidthStep: 4, damage: 2.4 },
+      mage: { reach: 440, reachStep: 20, halfWidth: 48, halfWidthStep: 4, damage: 2.4 },
       ranger: {
         launchRange: 450,
         speed: 650,
@@ -6508,12 +6508,12 @@
     third: { effect: 'party-heal' },
     second: {
       paladin: { shape: 'cone', range: 185, halfAngle: 0.8, effect: 'holy-cleave' },
-      mage: { shape: 'circle', radius: 160, effect: 'frost-burst', slow: 3.2 },
+      mage: { shape: 'circle', radius: 160, radiusStep: 8, effect: 'frost-burst', slow: 3.2, slowStep: 0.3 },
       ranger: { shape: 'line', range: 480, halfWidth: 55, effect: 'piercing-volley' },
     },
   };
-  // Paladin secondary effects grow every paid rank; other original classes
-  // retain even-rank milestones until their own reviewed balance pass. Damage
+  // Paladin and Mage secondary effects grow every paid rank; Ranger
+  // retains even-rank milestones until its own reviewed balance pass. Damage
   // continues to use the existing +15%-of-base-per-rank multiplier.
   const heroTactics = Object.freeze({
     milestones: [2, 4, 6, 8],
@@ -6541,24 +6541,27 @@
       },
     },
     mage: {
-      interrupt: { range: 460, rangeStep: 20, enemyRecovery: 1.1 },
-      silence: { radius: 165, radiusStep: 10, duration: 2, durationStep: 0.25 },
+      interrupt: { range: 460, rangeStep: 20, enemyRecovery: 1.1, recoveryStep: 0.2 },
+      frostBolt: { slow: 2, slowStep: 0.25 },
+      magicShot: { slow: 2, slowStep: 0.25 },
+      forcePulse: { push: 30, pushStep: 4 },
+      silence: { radius: 165, radiusStep: 10, duration: 2, durationStep: 0.3 },
       fracture: {
         range: 480,
         damage: 2.0,
         fraction: 0.15,
-        fractionStep: 0.01,
+        fractionStep: 0.015,
         duration: 4,
         durationStep: 0.25,
       },
       rupture: {
         range: 480,
         radius: 160,
-        radiusStep: 5,
+        radiusStep: 8,
         primaryDamage: 3.2,
         splashDamage: 1.8,
         fraction: 0.2,
-        fractionStep: 0.01,
+        fractionStep: 0.015,
         duration: 5,
         durationStep: 0.25,
       },
@@ -6582,8 +6585,8 @@
   });
   // Charged versions of advanced hero skills share the 0.65s input hold.
   // They use the same trained rank and +15%-of-base damage growth as their
-  // normal versions; Paladin utility improves each rank, with other original
-  // classes still using the older even-rank milestones.
+  // normal versions; Paladin and Mage utility improve each rank, with Ranger
+  // still using the older even-rank milestones.
   // Skill 8 is no longer a shared area/heal/immunity template.
   // These distinct class capstones build on existing mitigation, fracture,
   // projectile, and threat mechanics; no new status types are introduced.
@@ -6615,21 +6618,23 @@
       },
     },
     mage: {
-      normal: { radius: 210, maxTargets: 5, primaryDamage: 6, splashDamage: 3.5 },
+      normal: { radius: 210, radiusStep: 5, maxTargets: 5, primaryDamage: 6, splashDamage: 3.5 },
       charged: {
         radius: 260,
         radiusStep: 10,
         maxTargets: 7,
         primaryDamage: 9,
         splashDamage: 5,
-        // Brief 25–29% burst window beats Skill 4's 20–24% fracture,
-        // but lasts only 2.5s; one nonstacking fracture applies.
+        // Brief 25–39% burst window beats same-rank Skill 4's fracture,
+        // but remains shorter; one nonstacking fracture applies.
         fracture: 0.25,
-        fractureStep: 0.01,
+        fractureStep: 0.02,
         fractureDuration: 2.5,
+        fractureDurationStep: 0.2,
       },
       chain: {
         radius: 300,
+        radiusStep: 5,
         targets: 3,
         primaryDamage: 6.5,
         secondaryDamage: 4.5,
@@ -6665,12 +6670,12 @@
   const advancedCharges = Object.freeze({
     5: {
       paladin: { radius: 365, radiusStep: 8, damage: 3.2, weaken: true },
-      mage: { radius: 370, radiusStep: 10, damage: 3.0, push: 45, pushStep: 3 },
+      mage: { radius: 370, radiusStep: 10, damage: 3.0, push: 45, pushStep: 5 },
       ranger: { radius: 370, radiusStep: 10, damage: 2.9, slow: 1.25, slowStep: 0.2 },
     },
     6: {
       paladin: { radius: 120, radiusStep: 4, damage: 3.4, push: 35, pushStep: 5 },
-      mage: { damage: 3.0, slow: 2.5, slowStep: 0.25 },
+      mage: { damage: 3.0, slow: 2.5, slowStep: 0.35 },
       ranger: { arrows: 3, damage: 4.2, push: 65, pushStep: 5 },
     },
     7: {

@@ -24,7 +24,8 @@
     const implementedHeroCombatClasses = new Set(['paladin', 'mage', 'ranger']);
     class HeroCombat {
       tacticMilestones(rank) {
-        if (this.hero.class === 'paladin') return Math.max(0, Math.min(8, rank || 1) - 1);
+        if (this.hero.class === 'paladin' || this.hero.class === 'mage')
+          return Math.max(0, Math.min(8, rank || 1) - 1);
         return Math.floor(Math.max(1, rank || 1) / 2);
       }
       // Opt-in action-specific critical enhancement; unchanged OFF mechanics.
@@ -113,8 +114,7 @@
           .sort((a, b) => dist(a, this.hero) - dist(b, this.hero) || this.idOrder(a, b));
         return targets.find((e) => e.id === selected?.id) || targets[0] || null;
       }
-      interruptEnemyAction(enemy, action, criticalReceipt = null) {
-        const cfg = R.heroTactics.mage.interrupt;
+      interruptEnemyAction(enemy, action, criticalReceipt = null, baseRecovery = R.heroTactics.mage.interrupt.enemyRecovery) {
         if (!enemy.telegraph && !enemy.rangedAim) return false;
         if (action && enemy.telegraph !== action && enemy.rangedAim !== action) return false;
         if (enemy.telegraph) {
@@ -133,13 +133,13 @@
                 : { family: enemy.family },
             );
           } else {
-            const recovery = this.criticalHeroValue(criticalReceipt, cfg.enemyRecovery, 'cooldownDebt');
+            const recovery = this.criticalHeroValue(criticalReceipt, baseRecovery, 'cooldownDebt');
             enemy.cd = Math.max(enemy.cd || 0, recovery);
             enemy.specialCd = Math.max(enemy.specialCd || 0, recovery);
           }
         } else if (enemy.rangedAim) {
           enemy.rangedAim = null;
-          enemy.cd = Math.max(enemy.cd || 0, this.criticalHeroValue(criticalReceipt, cfg.enemyRecovery, 'cooldownDebt'));
+          enemy.cd = Math.max(enemy.cd || 0, this.criticalHeroValue(criticalReceipt, baseRecovery, 'cooldownDebt'));
         }
         return true;
       }
@@ -348,7 +348,7 @@
               this.fractureEnemy(
                 foe,
                 cfg.fracture + steps * cfg.fractureStep,
-                this.criticalHeroValue(criticalReceipt, cfg.fractureDuration, 'vulnerabilityDuration'),
+                this.criticalHeroValue(criticalReceipt, cfg.fractureDuration + steps * cfg.fractureDurationStep, 'vulnerabilityDuration'),
               );
             if (hero.class === 'paladin' && charged && cfg.weaken)
               this.weakenEnemy(foe, hero.skills[7]);
@@ -839,6 +839,8 @@
           return charged
             ? R.heroTactics.paladin.grandJudgment.range
             : R.heroTactics.paladin.judgment.range;
+        if (slot === 3 && this.hero.class === 'mage' && !charged)
+          return R.heroTactics.mage.interrupt.range + steps * R.heroTactics.mage.interrupt.rangeStep;
         if (slot === 4 && this.hero.class === 'mage') return R.heroTactics.mage.fracture.range;
         return second
           ? second.range
@@ -2290,9 +2292,9 @@
             def = {
               ...base,
               range: base.range ? base.range + steps * 5 : 0,
-              radius: base.radius ? base.radius + steps * 5 : 0,
+              radius: base.radius ? base.radius + steps * (base.radiusStep || 5) : 0,
               halfWidth: base.halfWidth ? base.halfWidth + steps * 2 : 0,
-              slow: base.slow ? base.slow + steps * 0.25 : 0,
+              slow: base.slow ? base.slow + steps * (base.slowStep || 0.25) : 0,
             },
             damage = power * (this.hero.class === 'ranger' ? 2.4 : 2.2) * scale,
             angle = Math.atan2(target.y - this.hero.y, target.x - this.hero.x),
@@ -2516,6 +2518,7 @@
               this.launchTargetedHeroSkill(enemy, 3, 0, 'magic', {
                 effect: 'interrupt',
                 interruptAction: enemy.telegraph || enemy.rangedAim,
+                interruptRecovery: cfg.enemyRecovery + steps * cfg.recoveryStep,
                 ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
               });
             }
@@ -2804,7 +2807,7 @@
             });
             if (landed) contacts.push({ x: e.x, y: e.y, target: e.id });
             if (landed && this.hero.class === 'mage' && slot === 5 && e.hp > 0)
-              this.shieldPush(e, this.criticalHeroValue(criticalReceipt, 30 + steps * 3, 'pushDistance'));
+              this.shieldPush(e, this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.forcePulse.push + steps * R.heroTactics.mage.forcePulse.pushStep, 'pushDistance'));
           }
           this.event('spell', {
             actor: 'hero',
@@ -2921,8 +2924,8 @@
                 slow:
                   this.hero.class === 'mage' && [2, 6].includes(slot)
                     ? slot === 2
-                      ? this.criticalHeroValue(criticalReceipt, 2 + steps * 0.05, 'slowDuration')
-                      : this.criticalHeroValue(criticalReceipt, 2, 'slowDuration')
+                      ? this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.frostBolt.slow + steps * R.heroTactics.mage.frostBolt.slowStep, 'slowDuration')
+                      : this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.magicShot.slow + steps * R.heroTactics.mage.magicShot.slowStep, 'slowDuration')
                     : this.hero.class === 'ranger' && slot === 2
                       ? this.criticalHeroValue(
                           criticalReceipt,

@@ -1426,7 +1426,7 @@
                   !this.skillBlocks(victim, skillShape || 'single', {
                     source: p.source, criticalExecution: p.criticalExecution,
                   }) &&
-                  this.interruptEnemyAction(victim, p.interruptAction, p.criticalExecution))
+                  this.interruptEnemyAction(victim, p.interruptAction, p.criticalExecution, p.interruptRecovery))
                 : this.damage(
                     victim,
                     p.damage,

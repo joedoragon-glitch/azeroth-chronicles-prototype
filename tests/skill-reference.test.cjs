@@ -5,7 +5,7 @@ const assert = require('node:assert/strict'),
 const near = (a, b) => assert(Math.abs(a - b) < 1e-7, `${a} != ${b}`);
 let casts = 0;
 for (const cls of ['paladin', 'mage', 'ranger'])
-  for (const rank of cls === 'paladin' ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 8])
+  for (const rank of cls !== 'ranger' ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 8])
     for (let slot = 1; slot <= 8; slot++)
       for (const charged of [false, true]) {
         const g = new C('normal', cls, () => 0.9);
@@ -93,6 +93,17 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           near((p?.fractureFraction || enemy.fractureFraction) * 100, m('fracture'));
           near(p?.fractureDuration || enemy.fractureUntil - g.s.time, m('fractureDuration'));
         }
+        if (cls === 'mage' && slot === 3 && !charged) {
+          const p = g.s.projectiles[0];
+          near(p.interruptRecovery, 1.1 + 0.2 * (rank - 1));
+          near(p.interruptRecovery, m('interruptDebt'));
+          assert.equal(enemy.rangedAim, p.interruptAction, 'interrupt waits for contact');
+          enemy.cd = 0;
+          assert(g.interruptEnemyAction(enemy, p.interruptAction, p.criticalExecution, p.interruptRecovery));
+          assert.equal(enemy.rangedAim, null);
+          near(enemy.cd, m('interruptDebt'));
+          assert(!g.interruptEnemyAction(enemy, p.interruptAction, p.criticalExecution, p.interruptRecovery));
+        }
         if (cls === 'mage' && slot === 3 && charged) {
           near(g.hero.silenceField.radius, m('radius'));
           near(g.hero.silenceField.until - g.s.time, m('duration'));
@@ -119,7 +130,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         }
         if (rank === 8) assert.deepEqual(preview, []);
         else {
-          if (cls === 'paladin') assert(preview.every((form) => form.rows.length > 0), `Paladin slot ${slot} rank ${rank}: every form earns an upgrade`);
+          if (cls !== 'ranger') assert(preview.every((form) => form.rows.length > 0), `${cls} slot ${slot} rank ${rank}: every form earns an upgrade`);
           const next = Ref.describe(g, slot, rank + 1);
           for (const [i, name] of (slot === 1
             ? ['auto', 'tap', 'charge']
@@ -138,7 +149,7 @@ const mage = new C('normal', 'mage');
 mage.hero.skills[1] = 2;
 assert.equal(
   Ref.describe(mage, 2).tap.metrics.find((m) => m.key === 'slow').value,
-  2.3,
+  2.5,
   'show exact current slow, not a rank range',
 );
 assert.equal(
@@ -146,11 +157,8 @@ assert.equal(
   false,
   'interrupt does not gain imaginary damage',
 );
-assert.deepEqual(
-  Ref.changes(mage, 3, 2)[0].rows,
-  [],
-  'odd ranks do not claim unchanged tactical gains',
-);
+assert.equal(Ref.changes(mage, 3, 2)[0].rows.length, 2,
+  'every interrupt upgrade improves actual reach and recovery');
 console.log(
   'PASS ' +
     casts +

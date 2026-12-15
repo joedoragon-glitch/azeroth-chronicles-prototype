@@ -82,8 +82,12 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         } else
           near(n(g.hero.cd[slot - 1]), wait, 'Native normal recovery vs Archive figure');
         if (slot === 2 && cls !== 'paladin') {
-          if (!charged) {
-            for (const p of g.s.projectiles) if (p.slow) g.applySlow(target, p.slow);
+          // For projectile forms inspect the selected target's launch receipt;
+          // charged Ranger Slow is deliberately not applied until arrow impact.
+          const p = g.s.projectiles.find((shot) => shot.target === target.id);
+          if (p) {
+            assert(p.rangerVolleySlow || p.slow, 'Expected an authored Slow receipt');
+            g.applySlow(target, p.rangerVolleySlow || p.slow);
           }
           const advertised = Number(
             card[2].match(charged ? /charged Slow: ([\d.]+)/ : /Tap Slow: ([\d.]+)/)[1],
@@ -128,7 +132,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
             text,
             R.heroTactics.mage.silence.duration +
               '–' +
-              (R.heroTactics.mage.silence.duration + 4 * R.heroTactics.mage.silence.durationStep),
+              n(R.heroTactics.mage.silence.duration + 7 * R.heroTactics.mage.silence.durationStep),
           );
         }
         if (cls === 'ranger' && slot === 4) {
@@ -172,7 +176,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
             cfg.fracture + g.tacticMilestones(rank) * cfg.fractureStep,
             'Cataclysm vulnerability',
           );
-          has(card[1], pc(cfg.fracture) + '–' + pc(cfg.fracture + 4 * cfg.fractureStep) + '%');
+          has(card[1], pc(cfg.fracture) + '–' + pc(cfg.fracture + 7 * cfg.fractureStep) + '%');
         }
         casts++;
       }

@@ -344,7 +344,7 @@
         f,
         'fractureDuration',
         'Vulnerability duration',
-        ultimate ? cfg.fractureDuration : cfg.duration + cfg.durationStep * steps,
+        ultimate ? cfg.fractureDuration + cfg.fractureDurationStep * steps : cfg.duration + cfg.durationStep * steps,
         's',
       );
     }
@@ -443,8 +443,8 @@
         weaken(tap);
         weaken(charge);
       } else if (cls === 'mage') {
-        add(tap, 'slow', 'Slow duration', 2 + steps * 0.05, 's');
-        add(charge, 'slow', 'Slow duration', R.chargedSkills.second.mage.slow + steps * 0.25, 's');
+        add(tap, 'slow', 'Slow duration', tactics.frostBolt.slow + steps * tactics.frostBolt.slowStep, 's');
+        add(charge, 'slow', 'Slow duration', R.chargedSkills.second.mage.slow + steps * R.chargedSkills.second.mage.slowStep, 's');
       } else {
         add(tap, 'arrows', 'Arrows', 2);
         add(tap, 'slow', 'Slow duration', tactics.pin.slow + steps * tactics.pin.slowStep, 's');
@@ -458,7 +458,7 @@
       }
       const cfg = R.chargedSkills.second[cls];
       if (cfg.range) add(charge, 'reach', 'Reach', cfg.range + steps * 5);
-      if (cfg.radius) add(charge, 'radius', 'Radius', cfg.radius + steps * 5);
+      if (cfg.radius) add(charge, 'radius', 'Radius', cfg.radius + steps * (cfg.radiusStep || 5));
       if (cfg.halfWidth) add(charge, 'width', 'Width', (cfg.halfWidth + steps * 2) * 2);
     } else if (slot === 3) {
       if (cls === 'paladin') {
@@ -481,6 +481,7 @@
         add(charge, 'push', 'Push distance', tactics.bash.push + steps * tactics.bash.pushStep);
       } else if (cls === 'mage') {
         add(tap, 'reach', 'Reach', tactics.interrupt.range + steps * tactics.interrupt.rangeStep);
+        add(tap, 'interruptDebt', 'Interrupted enemy cooldown', tactics.interrupt.enemyRecovery + steps * tactics.interrupt.recoveryStep, 's');
         radius(charge, tactics.silence);
         add(
           charge,
@@ -554,7 +555,7 @@
       radius(charge, advanced);
       if (cls === 'paladin') weaken(charge);
       if (cls === 'mage') {
-        add(tap, 'push', 'Push distance', 30 + steps * 3);
+        add(tap, 'push', 'Push distance', tactics.forcePulse.push + steps * tactics.forcePulse.pushStep);
         add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * steps);
       }
       if (cls === 'ranger')
@@ -571,7 +572,7 @@
         add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * steps);
       }
       if (cls === 'mage') {
-        add(tap, 'slow', 'Slow duration', 2, 's');
+        add(tap, 'slow', 'Slow duration', tactics.magicShot.slow + steps * tactics.magicShot.slowStep, 's');
         add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
       }
       if (cls === 'ranger') {
