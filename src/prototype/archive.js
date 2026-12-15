@@ -763,7 +763,7 @@
           ]),
         [
           'Shared lessons and equipment',
-          'Shared Training passes your discipline bonuses to companions. Shared Strength passes other health and damage bonuses, plus armor and reforges. Each lesson passes more of its own bonuses as its rank rises.',
+          'Shared Training passes your discipline bonuses to companions, including trained special cooldown reduction but not the Ranger hero’s innate reduction. Shared Strength passes other health and damage bonuses, plus armor and reforges. Each lesson passes more of its own bonuses as its rank rises.',
           Object.entries(R.expeditionSupportSkills)
             .map(
               ([id, def]) =>
@@ -1296,8 +1296,8 @@
       'En el rango 4 de Expedición, las tropas mejoran sus técnicas: los soldados se protegen tras un Golpe de Poder acertado y los exploradores cubren una retirada cercana con Disparo Triple.',
     'Each TRUE boss victory permanently unlocks a miniature companion in Barracks → Company → Boss pet collection. Each pet replaces a normal companion slot; no pet summons or performs labor.':
       'Cada victoria contra un jefe TRUE desbloquea permanentemente un compañero en miniatura en Cuartel → Compañía → Colección de mascotas de jefes. Cada mascota ocupa una plaza normal y no invoca criaturas ni trabaja.',
-    'Shared Training passes your discipline bonuses to companions. Shared Strength passes other health and damage bonuses, plus armor and reforges. Each lesson passes more of its own bonuses as its rank rises.':
-      'Entrenamiento compartido transmite a los compañeros tus bonificaciones de disciplina. Fuerza compartida transmite otras bonificaciones de salud y daño, además de armadura y reforjas. Cada mejora aumenta la proporción transmitida.',
+    'Shared Training passes your discipline bonuses to companions, including trained special cooldown reduction but not the Ranger hero’s innate reduction. Shared Strength passes other health and damage bonuses, plus armor and reforges. Each lesson passes more of its own bonuses as its rank rises.':
+      'Entrenamiento compartido transmite a los compañeros tus bonificaciones de disciplina, incluida la reducción de recarga de habilidades especiales entrenada, pero no la reducción innata del explorador. Fuerza compartida transmite otras bonificaciones de salud y daño, además de armadura y reforjas. Cada mejora aumenta la proporción transmitida.',
     'A Ranger treats one wounded living member of the company at a time, with you first when you need it. Recall brings companions back to your side; Barracks recovery brings back the fallen.':
       'Un explorador atiende a un integrante vivo y herido de la compañía por vez, dándote prioridad cuando lo necesitas. Reagrupar acerca a los compañeros; la recuperación del cuartel devuelve a los caídos.',
     ' Rangers can also restore your mana.': ' Los exploradores también pueden restaurar tu maná.',

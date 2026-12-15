@@ -1393,8 +1393,8 @@
     'Weaken / frontal cleave': 'Debilitar / corte frontal',
     'Arrow combo / rapid triple': 'Combo de flechas / triple rápido',
     'Two slowing arrows / line': 'Dos flechas ralentizadoras / línea',
-    'Companions inherit applicable discipline-training HP, damage and movement speed.':
-      'Los compañeros heredan salud, daño y velocidad del entrenamiento de disciplinas aplicable.',
+    'Companions inherit applicable discipline-training HP, damage, movement speed and special cooldown reduction.':
+      'Los compañeros heredan salud, daño, velocidad de movimiento y reducción de recarga de habilidades especiales del entrenamiento de disciplinas aplicable.',
   });
   Object.assign(spanishText, {
     'Choose a skill to preview its training.': 'Elige una habilidad para ver su entrenamiento.',

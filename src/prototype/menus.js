@@ -2237,7 +2237,7 @@
             (!allowed ? ' Orin training is required after non-Rogue Succession.' : '');
         if (native)
           entry('Native · ' + native.name,
-            friendlyMove(native) + ' · ' + cfg.basicCooldown + 's recovery · ' +
+            friendlyMove(native) + ' · ' + Number(g.companionSpecialCooldown(cfg.basicCooldown).toFixed(2)) + 's recovery · ' +
               potency(cfg.basicDamageMultiplier, mastery.nativeDamagePerTier),
             nativeLock);
         if (signature)
@@ -2247,19 +2247,19 @@
                 ? cfg.signatureTargetCap : 1) + ' targets' +
               (['scatter','sweep'].includes(signature.effect) && signature.radius
                 ? ' · radius ' + signature.radius : '') + ' · ' +
-              cfg.signatureCooldown + 's recovery · ' +
+              Number(g.companionSpecialCooldown(cfg.signatureCooldown).toFixed(2)) + 's recovery · ' +
               potency(cfg.signatureDamageMultiplier, mastery.nativeDamagePerTier),
             eliteLock);
         if (heritage)
           entry('Third heritage · ' + heritage.name,
-            detail(heritage) + ' · ' + heritage.cooldown + 's recovery · ' +
+            detail(heritage) + ' · ' + Number(g.companionSpecialCooldown(heritage.cooldown).toFixed(2)) + 's recovery · ' +
               potency(heritage.multiplier,
                 heritage.slow || heritage.push
                   ? mastery.controlDamagePerTier : mastery.directDamagePerTier),
             eliteLock);
         if (night)
           entry('Night-native · ' + night.name,
-            detail(night) + ' · ' + cfg.basicCooldown + 's recovery · ' +
+            detail(night) + ' · ' + Number(g.companionSpecialCooldown(cfg.basicCooldown).toFixed(2)) + 's recovery · ' +
               potency(night.multiplier,
                 night.slow || night.push
                   ? mastery.controlDamagePerTier : mastery.directDamagePerTier),
@@ -2277,17 +2277,17 @@
         const first = R.companionSkills.first,
           second = R.companionSkills.second[u.type];
         entry('First · ' + first[u.type].name,
-          first.cooldown + 's recovery · ' +
+          Number(g.companionSpecialCooldown(first.cooldown).toFixed(2)) + 's recovery · ' +
             (u.type === 'archer' ? 'Three physical shots · each: ' : 'Single melee strike · ') +
             potency(u.type === 'archer' ? 1 : first.multiplier,
               mastery.nativeDamagePerTier));
         entry('Charged · ' + second.name,
-          detail(second) + ' · ' + R.companionSkills.second.cooldown +
+          detail(second) + ' · ' + Number(g.companionSpecialCooldown(R.companionSkills.second.cooldown).toFixed(2)) +
             's recovery · ' + potency(second.multiplier, mastery.nativeDamagePerTier),
           g.companionSecondSkillUnlocked() ? '' : combatGate);
         if (u.type === 'archer')
           entry('Ranger support · healing',
-            'Automatic wounded-ally support · ' + R.rangerSupport.cooldown +
+            'Automatic wounded-ally support · ' + Number(g.companionSpecialCooldown(R.rangerSupport.cooldown).toFixed(2)) +
               's cooldown; unlock and amount follow rescued Neri’s training.');
       }
       openMenu(
