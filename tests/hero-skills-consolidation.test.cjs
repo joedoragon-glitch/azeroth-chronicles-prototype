@@ -54,7 +54,7 @@ for (const skillRank of [1, 4, 8])
         assert(event && event.slot === slot && event.charged === charged);
         assert.equal(g.hero.skills[slot - 1], rank);
         const cooldown =
-          cls === 'paladin' && slot === 3 && !charged ? 0 : g.skillCooldown(slot, false);
+          (cls === 'paladin' && slot === 3 && !charged) || (cls === 'mage' && slot === 4 && charged) ? 0 : g.skillCooldown(slot, false);
         near(g.hero.cd[slot - 1], cooldown);
         near(g.hero.chargedCd[slot - 1], charged ? g.skillCooldown(slot, true) : 0);
         const fx = Visuals.queue(g.effects, g, []);

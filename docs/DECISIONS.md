@@ -1,5 +1,7 @@
 # Gameplay and world decisions — consolidated by subject
 
+> **14 December 2026 — Mage vulnerability amendment:** owner explicitly approves additive stacking of Arcane Fracture, Rupture and Cataclysm. Each technique refreshes/expires independently. Skill 4 forms recover independently so all three can overlap through ordinary play; all other shared cooldown behavior retained. See [rank-balance workstream](HERO_SKILL_RANK_BALANCE_20261214.md). This supersedes earlier nonstacking Mage guidance only.
+
 > **14 December 2026 — scoped numerical progression exception:** owner accepted the four-class rank audit and delegated Paladin-first balance of existing abilities within one combined draft PR. The earlier freeze on speculative replacement mechanics remains. See [current rank-balance workstream](HERO_SKILL_RANK_BALANCE_20261214.md). Rogue B1 and separately approved Hawk work retain their own authority. No merge or publication consent.
 
 **So I Became the Dark Lord's Problem** · Subject consolidation reviewed 28 October 2026 · **Design record, not a work queue or release ledger.**

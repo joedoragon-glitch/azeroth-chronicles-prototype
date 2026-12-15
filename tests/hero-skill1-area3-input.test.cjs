@@ -222,3 +222,15 @@ for (const language of ['en', 'es']) {
 console.log(
   'PASS Area 3 bilingual live-shell FIFO, cooldown sequencing, input boundaries, independent slots, capacity, cancellation and stance',
 );
+
+{
+  const h = arena('en', 'mage');
+  h.g.hero.skills[3] = 8;
+  h.press(4, 0.05);
+  assert.equal(h.casts.filter(x => x.slot === 4 && !x.charged).length, 1);
+  assert(h.g.hero.cd[3] > 0);
+  h.press(4, 0.8);
+  h.step(1);
+  assert.equal(h.casts.filter(x => x.slot === 4 && x.charged).length, 1,
+    'held Rupture releases while normal Fracture remains on recovery');
+}

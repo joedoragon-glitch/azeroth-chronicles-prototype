@@ -6626,7 +6626,7 @@
         primaryDamage: 9,
         splashDamage: 5,
         // Brief 25–39% burst window beats same-rank Skill 4's fracture,
-        // but remains shorter; one nonstacking fracture applies.
+        // but remains shorter; distinct Mage techniques stack additively.
         fracture: 0.25,
         fractureStep: 0.02,
         fractureDuration: 2.5,

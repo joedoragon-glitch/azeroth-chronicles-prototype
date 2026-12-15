@@ -74,7 +74,7 @@ for (const cls of classes) {
         assert.equal(g.hero.cd[2], 0, 'stance cooldown waits for lowering');
         assert(g.cast(3));
       }
-      const normalExpected = (slot === 1 ? 3 : R.balance.skills.cooldowns[slot]) * ratio;
+      const normalExpected = cls === 'mage' && slot === 4 && charged ? 0 : (slot === 1 ? 3 : R.balance.skills.cooldowns[slot]) * ratio;
       assert(
         Math.abs(g.hero.cd[slot - 1] - normalExpected) < 1e-9,
         'normal cooldown begins with correct value',

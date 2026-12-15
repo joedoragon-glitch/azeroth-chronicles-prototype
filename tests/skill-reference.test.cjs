@@ -54,7 +54,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         };
         assert(g.cast(slot, enemy.id, charged), `${cls} ${slot} ${rank} ${charged}`);
         if (!(slot === 3 && cls === 'paladin' && !charged))
-          near(g.hero.cd[slot - 1], info.tap.metrics.find((x) => x.key === 'cooldown').value);
+          near(g.hero.cd[slot - 1], cls === 'mage' && slot === 4 && charged ? 0 : info.tap.metrics.find((x) => x.key === 'cooldown').value);
         near(g.hero.chargedCd[slot - 1], charged ? m('cooldown') : 0);
         // Hawk damage occurs on actual contact, never at launch.
         if (cls === 'ranger' && slot === 1 && charged) g.advanceHeroSkillEffects(0.2);
@@ -164,3 +164,54 @@ console.log(
     casts +
     ' native class/slot/form/rank resolver comparisons: damage, healing, Slow, Weaken, fracture, silence, rally, ward, cooldown and pure upgrade previews',
 );
+
+{
+  const g = new C('normal', 'mage', () => 0.99);
+  Object.assign(g.hero, { x: 500, y: 500, order: null, level: 12, hp: 1000, maxHp: 1000 });
+  g.hero.skills.fill(8);
+  const z = g.zone();
+  z.props = []; z.buildings = []; z.npcs = [];
+  g.line = () => true; g.rangedLine = () => true;
+  g.s.mercyTime = 0;
+  const e = g.makeEnemy({ species: 'goblin', name: 'Stack target', level: 1,
+    hp: 1000000, damage: 0, xp: 0, gold: 0 }, { x: 570, y: 500 });
+  z.enemies = [e];
+  const ally = g.unit('soldier', 520, 500);
+  g.s.party = [ally];
+  const hit = (source) => { const hp = e.hp; assert(g.damage(e, 100, source)); return hp - e.hp; };
+  const baseHero = hit('hero'), baseAlly = hit(ally.id);
+  assert(g.cast(4, e.id, false), 'Fracture launches');
+  assert.equal(g.fractureState(e).count, 0, 'no vulnerability before contact');
+  for (let i = 0; i < 20; i++) g.updateProjectiles(0.05);
+  near(g.fractureState(e).fraction, 0.255);
+  assert(g.skillReady(4, true), 'Rupture available during Fracture recovery');
+  assert(g.cast(4, e.id, true));
+  near(g.fractureState(e).fraction, 0.56);
+  assert(!g.skillReady(4, false) && !g.skillReady(4, true), 'each form has its own cooldown');
+  assert(g.cast(8, e.id, true));
+  near(g.fractureState(e).fraction, 0.95);
+  assert.equal(g.fractureState(e).count, 3);
+  near(hit('hero'), baseHero * 1.95);
+  near(hit(ally.id), baseAlly * 1.95);
+  g.fractureEnemy(e, 0.39, 3.9, 'cataclysm');
+  near(g.fractureState(e).fraction, 0.95);
+  const snapshotEnemy = g.snapshot().zones[g.zoneId].enemies.find(x => x.id === e.id);
+  assert(snapshotEnemy && !snapshotEnemy.mageFractures && !snapshotEnemy.fractureUntil,
+    'snapshot strips transient vulnerability, without clearing the live fight');
+  near(g.fractureState(e).fraction, 0.95);
+  g.s.time += 4;
+  near(g.fractureState(e).fraction, 0.56);
+  g.s.time += 2;
+  near(g.fractureState(e).fraction, 0.305);
+  g.s.time += 1;
+  near(g.fractureState(e).fraction, 0);
+  assert.equal(g.fractureState(e).count, 0);
+  g.fractureEnemy(e, 0.255, 5.75, 'fracture');
+  g.clearEncounterState(e);
+  near(g.fractureState(e).fraction, 0);
+  g.hero.cd[3] = g.hero.chargedCd[3] = 0;
+  assert(g.cast(4, e.id, true));
+  assert(g.skillReady(4, false));
+  assert(g.cast(4, e.id, false));
+  console.log('PASS distinct Mage vulnerability stacking, live damage, expiry, reset and independent readiness');
+}
