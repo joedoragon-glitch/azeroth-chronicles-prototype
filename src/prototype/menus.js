@@ -803,7 +803,7 @@
         'Using skills',
         {
           summary:
-            'Automatic Skill 1 basics attack independently. Tap for the normal technique. Hold to prepare the charged technique.',
+            'Automatic Skill 1 basics attack independently. Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.',
           sections: [
             {
               title: 'Controls',

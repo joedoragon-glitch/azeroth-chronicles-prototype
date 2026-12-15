@@ -1407,8 +1407,8 @@
     'Compare changes and find an instructor.': 'Compara los cambios y encuentra un instructor.',
     'Using skills': 'Usar habilidades',
     'Tap, charge, cooldowns and damage figures.': 'Toques, cargas, recuperación y cifras de daño.',
-    'Tap for the normal form. Hold to prepare the charged form.':
-      'Toca para la versión normal. Mantén pulsado para preparar la cargada.',
+    'Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.':
+      'Toca para normal. Mantén al menos 0,35 s y suelta para cargada; la preparación termina automáticamente.',
     Controls: 'Controles',
     'Reading effects': 'Leer los efectos',
     'Damage figures use your current Power, before enemy defenses and situational bonuses. Healing cannot exceed maximum health. Distances use map units.':
@@ -1588,8 +1588,8 @@
       'Intercepción del halcón: persigue a un enemigo e interrumpe una retirada activa',
     'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.':
       'Ataca independientemente en movimiento o en reposo. Tres golpes al mismo enemigo culminan en daño de área; las formas normal y cargada no reinician el combo.',
-    'Automatic Skill 1 basics attack independently. Tap for the normal technique. Hold to prepare the charged technique.':
-      'Los ataques básicos automáticos de la habilidad 1 funcionan aparte. Toca para la técnica normal; mantén para preparar la cargada.',
+    'Automatic Skill 1 basics attack independently. Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.':
+      'Los ataques básicos automáticos de la habilidad 1 funcionan aparte. Toca para normal. Mantén al menos 0,35 s y suelta para cargada; la preparación termina automáticamente.',
     'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.':
       'Las formas mejoradas comparten recuperación: la cargada inicia ambos tiempos. Las formas tácticas distintas se recuperan de manera independiente; consulta el diario y la descripción del botón. Toca para poner normal en cola o mantén brevemente para cargada. Un golpe fuerte interrumpe la preparación.',
     'Automatic basics, Tap and Charged use this rank.':
@@ -3371,8 +3371,8 @@
           return {
             control: npeDone('manualInput') ? null : 'skill-1',
             text: say(
-              'Basics are automatic. Use Skill 1' + key + ': tap normal, hold to charge and release.',
-              'Ataques básicos automáticos. Usa la habilidad 1' + key + ': pulsa normal o mantén para cargar y suelta.',
+              'Basics are automatic. Use Skill 1' + key + ': tap normal, hold briefly and release for charged.',
+              'Ataques básicos automáticos. Usa la habilidad 1' + key + ': pulsa normal o mantén brevemente y suelta para cargada.',
             ),
           };
         if (!npeDone('queued') && game.hero.cd[0] > 0)
@@ -3474,8 +3474,8 @@
           'Using skills',
           explain(
             'Using skills',
-            'Tap for normal, hold until CHARGED and release. Upgraded forms share recovery; distinct tactical forms recover separately. Automatic Skill 1 basics continue separately. See the Skill journal.',
-            'Toca para normal o mantén hasta CARGADA y suelta. Las formas mejoradas comparten recuperación; las formas tácticas distintas se recuperan por separado. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
+            'Tap for normal; hold at least 0.35s and release for charged. The 0.65s preparation finishes automatically. Upgraded forms share recovery; distinct tactical forms recover separately. Automatic Skill 1 basics continue separately. See the Skill journal.',
+            'Toca para normal; mantén al menos 0,35 s y suelta para cargada. La preparación de 0,65 s termina automáticamente. Las formas mejoradas comparten recuperación; las formas tácticas distintas se recuperan por separado. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
           ),
         ),
         action(
@@ -9168,6 +9168,7 @@
     const queued =
       queuedCharges.has(slot) ||
       charge?.slot === slot ||
+      charge?.committed ||
       game.hero.cd[slot - 1] > 0 ||
       (game.hero.chargedCd?.[slot - 1] || 0) > 0 ||
       game.partyChargeRecovery(game.hero) > 0;
@@ -9299,7 +9300,7 @@
     }
     if (charge.started === null) {
       const quickTap =
-          !charge.queued && game.partyChargeNow() - charge.pressedAt < chargeTapSeconds(),
+          !charge.queued && game.partyChargeNow() - charge.pressedAt + 1e-9 < chargeTapSeconds(),
         remaining = Math.max(
           game.skillFormWait(slot, true),
           game.partyChargeRecovery(game.hero),
@@ -9320,8 +9321,24 @@
       wasQueued = charge.queued,
       targetId = charge.targetId,
       encountersAtStart = charge.encountersAtStart;
-    if (held < chargeSeconds()) {
-      const quickTap = !wasQueued && held < chargeTapSeconds();
+    if (held + 1e-9 < chargeSeconds()) {
+      // A deliberate short hold selects Charged without shortening preparation.
+      // Detach from the released contact; keep its original clock, aim,
+      // encounter receipt and interruption state until completion.
+      if (!automatic && !wasQueued && held + 1e-9 >= queueInputRule().holdSeconds) {
+        if (interrupted) {
+          cancelCharge();
+          status('Charged skill interrupted by damage.');
+          updateHUD();
+          return false;
+        }
+        charge.committed = true;
+        charge.source = 'committed';
+        charge.pointerId = null;
+        updateHUD();
+        return true;
+      }
+      const quickTap = !wasQueued && held + 1e-9 < chargeTapSeconds();
       cancelCharge();
       if (!quickTap) {
         updateHUD();
@@ -9418,6 +9435,12 @@
       !keys.up && !keys.down && !keys.left && !keys.right && !joy.x && !joy.y &&
       !game.hero.order?.navigation && game.hero.order?.tapNPC == null &&
       (target.id === request.targetId || target.id === game.selectedHeroTarget()?.id);
+  }
+  function releaseCommittedCharge() {
+    if (!charge?.committed || !activePlay()) return;
+    const state = chargePresentation();
+    if (!charge || !state || state.state === 'waiting' || state.state === 'charging') return;
+    releaseCharge(charge.slot, charge.source, true);
   }
   function releaseQueuedCharge() {
     if (!charge?.autoRelease || !activePlay() || game.hero.order?.type === 'skill-approach') return;
@@ -10779,8 +10802,8 @@
           ? ' · Tap under ' +
             chargeTapSeconds().toFixed(2) +
             's for normal · hold ' +
-            chargeSeconds().toFixed(2) +
-            's for charged' +
+            queueInputRule().holdSeconds.toFixed(2) +
+            's then release for charged; preparation completes automatically' +
             (game.independentSkillForms(slot)
               ? language === 'es' ? ' · Formas con recuperaciones independientes' : ' · Forms recover independently'
               : language === 'es'
@@ -10831,8 +10854,8 @@
           (revealed ? skillLabel(slot) : 'Undiscovered') +
           (canChargeSlot(slot)
             ? (language === 'es'
-                ? ' · Toca para normal, mantén para cargar'
-                : ' · tap for normal or hold to charge') +
+                ? ' · Toca para normal; mantén brevemente y suelta para cargada'
+                : ' · tap for normal; briefly hold and release for charged') +
               (language === 'es' ? ' · Normal ' : ' · Tap ') +
               (normalWait > 0
                 ? cooldownText(normalWait) + 's'
@@ -11402,8 +11425,8 @@
       updateQuestGuide();
       updateNavigationGuide();
       syncChargeReady();
-      // A held charged skill must not secretly resume after a damaging hit.
-      // A genuine sub-0.2s tap is still an ordinary, immediate skill.
+      // Held and committed charged skills cannot resume after a damaging hit.
+      // An ordinary tap below the input threshold remains an immediate skill.
       if (
         charge &&
         charge.started !== null &&
@@ -11414,6 +11437,7 @@
         status('Charged skill interrupted by damage.');
       }
       observeChargeFeedback();
+      releaseCommittedCharge();
       releaseQueuedCharge();
       if (
         game.s.mode !== 'developer' &&
