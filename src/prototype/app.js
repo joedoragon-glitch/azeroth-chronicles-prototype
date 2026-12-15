@@ -1470,6 +1470,9 @@
     'Self-heal': 'Autocuración',
     'Party damage reduced': 'Daño al grupo reducido',
     'Ward duration': 'Duración de protección',
+    'Companion healing (% max HP)': 'Curación de compañeros (% PV máximos)',
+    'New ordinary status resistance': 'Resistencia a nuevos efectos ordinarios',
+    'Remaining Slow and Concussion reduced': 'Reducción de ralentización y conmoción restantes',
     'Sword combo; third hit cleaves': 'Combo de espada; el tercer golpe corta en área',
     'Fire a holy projectile': 'Dispara un proyectil sagrado',
     'Hit one foe; weaken its damage': 'Golpea a un enemigo y reduce su daño',
@@ -1490,12 +1493,12 @@
     'Rush to a foe and strike': 'Acércate rápidamente a un enemigo y golpea',
     'Vanguard Impact: rush + short push wave': 'Vanguard Impact: avance y onda de empuje corta',
     'Oath Strike: wider damage and weaken': 'Oath Strike: más área de daño y debilitar',
-    'Holy area damage, self-heal and nearby party ward':
-      'Daño sagrado en área, autocuración y protección de aliados cercanos',
-    'Last Bastion: bigger blast, self-heal, party ward and weaken':
-      'Last Bastion: más área, autocuración, protección del grupo y debilitar',
-    'No immunity. Each ward reduces the remaining damage before Shield Stance.':
-      'Sin inmunidad. Cada barrera reduce el daño restante antes de la Postura de Escudo.',
+    'Holy area damage, party healing and protective ward':
+      'Daño sagrado en área, curación del grupo y barrera protectora',
+    'Last Bastion: bigger blast, party healing, ward, partial cleanse and weaken':
+      'Último Bastión: más área, curación del grupo, barrera, purificación parcial y debilitar',
+    'Wards resist new Slow, knockback and Concussion. Last Bastion shortens existing Slow and Concussion without refunding debt. No immunity.':
+      'Las barreras resisten nuevas ralentizaciones, empujes y conmociones. Último Bastión acorta las ralentizaciones y conmociones activas sin devolver deuda de reutilización. Sin inmunidad.',
     'Magic combo; third hit splashes': 'Combo mágico; el tercer golpe daña en área',
     'Arcane Beam: fire a powerful beam': 'Arcane Beam: dispara un rayo potente',
     'Hit and slow one foe': 'Golpea y ralentiza a un enemigo',

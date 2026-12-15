@@ -672,12 +672,8 @@
           return false;
         // Preventive only: resolve the new application at contact. Raising
         // the shield never changes an existing Slow episode or cooldown debt.
-        const shield = R.heroTactics.paladin.shield;
-        const resistance =
-          unit === this.hero && unit.class === 'paladin' && (unit.shieldStance || 0) > 0
-            ? shield.slowResistance + this.tacticMilestones(unit.shieldRank) * shield.slowResistanceStep
-            : 0;
-        const duration = (seconds + R.cooldownBalance.slowDurationBonusSeconds) * (1 - resistance);
+        const duration = (seconds + R.cooldownBalance.slowDurationBonusSeconds) *
+          this.ordinaryStatusResidual(unit);
         const alreadySlowed = Number.isFinite(unit.slow) && unit.slow > 0;
         const priorStacks = Number.isFinite(unit.slowStacks)
           ? Math.max(1, Math.floor(unit.slowStacks))
@@ -791,11 +787,7 @@
             this.peace || !Number.isFinite(distance) || distance <= 0 || target.motion ||
             target.deathRollHeld || target.keeperHeld || this.tacticalScatterState?.(target) ||
             (hostileTarget && this.attackResetProtected(target))) return false;
-        const shield = R.heroTactics.paladin.shield;
-        const residual = target === this.hero && target.class === 'paladin' &&
-          (target.shieldStance || 0) > 0
-          ? 1 - (shield.slowResistance + this.tacticMilestones(target.shieldRank) * shield.slowResistanceStep)
-          : 1;
+        const residual = this.ordinaryStatusResidual(target);
         const intended = distance * residual, gap = dist(source, target);
         if (gap < 1e-6) return false;
         const from = { x: target.x, y: target.y };
@@ -1116,14 +1108,14 @@
       }
       // Combat state belongs to actor identity, never to serialized v4 units.
       // Updating an existing Map entry preserves its original application order.
-      applyWard(unit, source, reduction, until) {
+      applyWard(unit, source, reduction, until, statusResistance = 0) {
         if (!unit || unit.hp <= 0 || !(until > this.s.time) || !(reduction > 0)) return;
         this._wards ??= new WeakMap();
         let layers = this._wards.get(unit);
         if (!layers) this._wards.set(unit, layers = new Map());
         for (const [key, layer] of layers)
           if (layer.until <= this.s.time) layers.delete(key);
-        layers.set(source, { reduction, until });
+        layers.set(source, { reduction, until, statusResistance });
       }
       activeWard(unit, source = null) {
         const layers = this._wards?.get(unit);
@@ -1135,6 +1127,30 @@
         for (const layer of layers.values())
           if (layer.until > this.s.time) return layer;
         return null;
+      }
+      // Contact-time prevention is independent of HP mitigation and Rogue field suppression.
+      ordinaryStatusResidual(unit) {
+        let residual = 1;
+        const layers = this._wards?.get(unit);
+        if (layers) for (const layer of layers.values())
+          if (layer.until > this.s.time) residual *= 1 - (layer.statusResistance || 0);
+        if (unit === this.hero && unit.class === 'paladin' && (unit.shieldStance || 0) > 0) {
+          const shield = R.heroTactics.paladin.shield;
+          residual *= 1 - (shield.slowResistance + this.tacticMilestones(unit.shieldRank) * shield.slowResistanceStep);
+        }
+        return residual;
+      }
+      // One release-time partial cleanse: no debt refund, charge restart or grace bypass.
+      shortenOrdinaryStatus(unit, resistance) {
+        const residual = 1 - resistance;
+        if (unit.slow > 0) unit.slow *= residual;
+        if (unit.rogueSlow > 0) unit.rogueSlow *= residual;
+        const concussion = this._concussions?.get(unit);
+        if (concussion?.zone === this.zoneId && concussion.until > this.s.time) {
+          const remaining = concussion.until - this.s.time;
+          concussion.until = this.s.time + remaining * residual;
+          concussion.graceUntil = concussion.until + 1.5;
+        }
       }
       defendedDamage(unit, amount, party) {
         // Station membership and additive overlap are owned by the song.

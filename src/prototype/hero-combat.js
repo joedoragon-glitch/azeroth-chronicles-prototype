@@ -356,10 +356,20 @@
                 (ally) => dist(ally, hero) <= radius && this.line(hero, ally),
               ),
             ];
+            const resistance = cfg.statusResistance + cfg.statusResistanceStep * steps;
+            const until = this.s.time + this.criticalHeroValue(charged ? criticalReceipt : null,
+              cfg.wardDuration + cfg.wardStep * steps, 'wardDuration');
             for (const ally of living) {
-              const until = this.s.time + this.criticalHeroValue(charged ? criticalReceipt : null, cfg.wardDuration + cfg.wardStep * steps, 'wardDuration');
+              if (ally !== hero) {
+                const before = ally.hp;
+                ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * (cfg.allyHeal + cfg.allyHealStep * steps));
+                if (ally.hp > before)
+                  this.event('heal', { skillPresentation: true, x: ally.x, y: ally.y,
+                    resource: 'health', target: ally.id });
+              }
+              if (cfg.cleanse) this.shortenOrdinaryStatus(ally, resistance);
               this.applyWard(ally, charged ? 'lastBastion' : 'sanctuary',
-                cfg.wardReduction + cfg.wardReductionStep * steps, until);
+                cfg.wardReduction + cfg.wardReductionStep * steps, until, resistance);
             }
             this.event('heal', {
               skillPresentation: true,
@@ -675,6 +685,12 @@
             R.rogueHeroFoundation.normalCooldowns)[slot];
           return base > 0 ? base * (1 - this.heroCooldownReduction()) : Infinity;
         }
+        if (this.hero.class === 'paladin' && (slot === 4 || slot === 8)) {
+          const cfg = slot === 4
+            ? R.heroTactics.paladin[charged ? 'grandJudgment' : 'judgment']
+            : R.classUltimates.paladin[charged ? 'charged' : 'normal'];
+          return cfg.recovery * (1 - this.heroCooldownReduction());
+        }
         const first = R.chargedSkills.first;
         const base =
           slot === 1
@@ -700,7 +716,7 @@
         // Distinct tactical alternatives, not merely higher damage,
         // wider coverage or stronger versions of the same effect.
         switch (this.hero.class) {
-          case 'paladin': return slot === 3 || slot === 5 || slot === 6 || slot === 7;
+          case 'paladin': return slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
           case 'mage': return slot === 3 || slot === 4 || slot === 8;
           case 'ranger': return slot === 1 || slot === 4 || slot === 5 || slot === 7;
           case 'rogue': return slot === 3 || slot === 5 || slot === 8;

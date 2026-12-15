@@ -7856,15 +7856,31 @@
         // Bosses can be provoked for ordinary attacks, but must preserve
         // their scripted special-target choice and arena rules.
         const scriptedBossTarget = target;
-        // Judgment provokes living targets without deleting boss telegraphs,
-        // attack phases or the encounter's existing leash restrictions.
-        if (
+        const territory =
+          e.type === 'boss'
+            ? this.isDungeon()
+              ? 1800
+              : 700
+            : e.fieldCaptain
+              ? 900
+              : e.quotaOvertime > 0
+                ? 1300
+                : e.summon
+                  ? 900
+                  : 500;
+        // Only a lawful, uncommitted target decision can be redirected.
+        // A live deadline alone must not suppress native attacker selection.
+        const validTaunt =
           (e.tauntUntil || 0) > this.s.time &&
+          !e.telegraph && !e.rangedAim && !e.motion &&
           this.hero.hp > 0 &&
           dist(e, this.hero) <= 620 &&
-          this.line(e, this.hero)
-        )
-          target = this.hero;
+          this.line(e, this.hero) &&
+          this.tacticalRogueLeashAllows(e, this.hero, territory) &&
+          (this.isDungeon() || dist(this.hero, {
+            x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1],
+          }) >= 160);
+        if (validTaunt) target = this.hero;
         if (e.guard && !e.ranged && this.hero.hp > 0) {
           const screenFor = z.enemies.find(
             (u) => u !== e && u.guard && u.pack === e.pack && u.ranged && u.hp > 0,
@@ -7895,18 +7911,6 @@
           if (e.veraEscort) this.updateVeraEscort(e, dt);
           continue;
         }
-        const territory =
-          e.type === 'boss'
-            ? this.isDungeon()
-              ? 1800
-              : 700
-            : e.fieldCaptain
-              ? 900
-              : e.quotaOvertime > 0
-                ? 1300
-                : e.summon
-                  ? 900
-                  : 500;
         // A real recent damaging actor takes priority over a merely closer
         // bystander, provided they are visible and inside the ORIGINAL leash.
         // Boss/captain scripting, taunts and unrelated pack acquisition retain
@@ -7916,7 +7920,7 @@
           e.type !== 'boss' &&
           !e.captain &&
           !e.roomCaptain &&
-          !(e.tauntUntil > this.s.time)
+          !validTaunt
         ) {
           const alert = this.enemyUnderFireAlert(e);
           if (alert?.source) {

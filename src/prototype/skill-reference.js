@@ -51,9 +51,9 @@
       [
         'Sanctuary Oath',
         'Party ward / Last Bastion',
-        'Holy area damage, self-heal and nearby party ward',
-        'Last Bastion: bigger blast, self-heal, party ward and weaken',
-        'No immunity. Each ward reduces the remaining damage before Shield Stance.',
+        'Holy area damage, party healing and protective ward',
+        'Last Bastion: bigger blast, party healing, ward, partial cleanse and weaken',
+        'Wards resist new Slow, knockback and Concussion. Last Bastion shortens existing Slow and Concussion without refunding debt. No immunity.',
       ],
     ],
     mage: [
@@ -635,6 +635,9 @@
           add(f, 'healing', 'Self-heal', game.hero.maxHp * (cfg.heal + cfg.healStep * steps), ' HP');
           add(f, 'ward', 'Party damage reduced', (cfg.wardReduction + cfg.wardReductionStep * steps) * 100, '%');
           add(f, 'wardDuration', 'Ward duration', cfg.wardDuration + cfg.wardStep * steps, 's');
+          add(f, 'allyHeal', 'Companion healing (% max HP)', (cfg.allyHeal + cfg.allyHealStep * steps) * 100, '%');
+          add(f, 'statusResistance', 'New ordinary status resistance', (cfg.statusResistance + cfg.statusResistanceStep * steps) * 100, '%');
+          if (cfg.cleanse) add(f, 'cleanse', 'Remaining Slow and Concussion reduced', (cfg.statusResistance + cfg.statusResistanceStep * steps) * 100, '%');
           if (cfg.weaken) weaken(f);
         } else {
           damage(f, cfg.primaryDamage, 'Primary damage');

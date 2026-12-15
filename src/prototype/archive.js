@@ -543,11 +543,11 @@
         1: 'You learned to handle your sword before these specialists were freed. Ordinary blows flow automatically; tap Radiant Strike for a focused holy shot, or hold Radiant Cross for two cross-shaped pulses. Both techniques improve with the same rank.',
         2: 'Tap Sundering Strike: hit and weaken one enemy. Charge Holy Cleave: weaken a frontal group.',
         3: 'Tap Shield Stance: guard for 8s; basic attacks stop and other damage drops. Shorten new Slow and its cooldown debt by 35%–70%; existing effects stay. Tap again to lower. Charge Shield Bash: push nearby enemies.',
-        4: 'Tap Judgment: a dodgeable holy shot strikes and taunts one foe. Charge Grand Judgment: hit and taunt a group. Boss specials keep their own targets.',
+        4: 'Tap Judgment: a dodgeable holy shot taunts one foe for 4–7.5s (6s recovery). Charge Grand Judgment: group taunt for 6–13s (10s recovery). Independent recovery; committed attacks and boss specials keep their targets.',
         5: 'Tap: holy area damage to 6 enemies. Charge Consecrated Wave: stronger holy damage and weaken up to 8.',
         6: 'Tap Vanguard Rush: approach and strike. Charge Vanguard Impact: rush, then push nearby enemies.',
         7: 'Tap: holy damage to 6 enemies. Charge Oath Strike: stronger holy damage and weaken up to 8.',
-        8: 'Tap Sanctuary Oath: heal 15%–22% and protect nearby allies with a 20%–30.5% ward. Charge Last Bastion: heal 20%–30.5%, grant 30%–44% ward and weaken enemies. No immunity.',
+        8: 'Tap Sanctuary Oath: heal self 15%–22% and nearby companions 8%–15%; ward 20%–30.5%, status resistance 20%–41% for 5–8.5s. Charge Last Bastion: heal self 20%–30.5% and companions 12%–22.5%; ward 30%–44%, status resistance 30%–58% for 7–12.25s; shorten existing Slow and Concussion once and weaken enemies. Shared recovery (14s/20s). No immunity or cooldown-debt refund.',
       },
       mage: {
         1: 'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike every foe along a broad, obstacle-limited line.',
@@ -1309,16 +1309,16 @@
       'Toque: Golpe Hendidor daña y debilita a un enemigo. Carga: Tajo Sagrado debilita a un grupo frontal.',
     'Tap Shield Stance: guard for 8s; basic attacks stop and other damage drops. Shorten new Slow and its cooldown debt by 35%–70%; existing effects stay. Tap again to lower. Charge Shield Bash: push nearby enemies.':
       'Toque: Postura de Escudo protege durante 8 s; detiene los ataques básicos y reduce el resto del daño infligido. Acorta las nuevas ralentizaciones y su deuda de reutilización entre un 35 % y un 70 %; los efectos existentes se mantienen. Toca de nuevo para bajar el escudo. Carga: Golpe de Escudo empuja a enemigos cercanos.',
-    'Tap Judgment: a dodgeable holy shot strikes and taunts one foe. Charge Grand Judgment: hit and taunt a group. Boss specials keep their own targets.':
-      'Toque: Juicio lanza un disparo sagrado esquivable que hiere y provoca a un enemigo. Carga: Gran Juicio golpea y provoca a un grupo. Los ataques especiales de los jefes conservan sus objetivos.',
+    'Tap Judgment: a dodgeable holy shot taunts one foe for 4–7.5s (6s recovery). Charge Grand Judgment: group taunt for 6–13s (10s recovery). Independent recovery; committed attacks and boss specials keep their targets.':
+      'Toque: Juicio lanza un disparo sagrado esquivable que provoca a un enemigo durante 4–7,5 s (6 s de recuperación). Carga: Gran Juicio provoca a un grupo durante 6–13 s (10 s de recuperación). Recuperaciones independientes; los ataques ya iniciados y los especiales de jefes conservan sus objetivos.',
     'Tap: holy area damage to 6 enemies. Charge Consecrated Wave: stronger holy damage and weaken up to 8.':
       'Toque: daño sagrado de área a hasta 6 enemigos. Carga: Ola Consagrada causa más daño sagrado y debilita a un máximo de 8.',
     'Tap Vanguard Rush: approach and strike. Charge Vanguard Impact: rush, then push nearby enemies.':
       'Toque: Avance de Vanguardia se acerca y golpea. Carga: Impacto de Vanguardia se abalanza y luego empuja a enemigos próximos.',
     'Tap: holy damage to 6 enemies. Charge Oath Strike: stronger holy damage and weaken up to 8.':
       'Toque: daño sagrado a hasta 6 enemigos. Carga: Golpe del Juramento causa más daño sagrado y debilita a un máximo de 8.',
-    'Tap Sanctuary Oath: heal 15%–22% and protect nearby allies with a 20%–30.5% ward. Charge Last Bastion: heal 20%–30.5%, grant 30%–44% ward and weaken enemies. No immunity.':
-      'Toque: Juramento del Santuario cura un 15 %–22 % y protege a aliados próximos con una barrera del 20 %–30,5 %. Carga: Último Bastión cura un 20 %–30,5 %, concede una barrera del 30 %–44 % y debilita a enemigos. No concede inmunidad.',
+    'Tap Sanctuary Oath: heal self 15%–22% and nearby companions 8%–15%; ward 20%–30.5%, status resistance 20%–41% for 5–8.5s. Charge Last Bastion: heal self 20%–30.5% and companions 12%–22.5%; ward 30%–44%, status resistance 30%–58% for 7–12.25s; shorten existing Slow and Concussion once and weaken enemies. Shared recovery (14s/20s). No immunity or cooldown-debt refund.':
+      'Toque: Juramento del Santuario cura al paladín un 15 %–22 % y a compañeros cercanos un 8 %–15 %; barrera del 20 %–30,5 % y resistencia a efectos del 20 %–41 % durante 5–8,5 s. Carga: Último Bastión cura al paladín un 20 %–30,5 % y a compañeros un 12 %–22,5 %; barrera del 30 %–44 % y resistencia del 30 %–58 % durante 7–12,25 s; acorta una vez las ralentizaciones y conmociones activas y debilita a enemigos. Recuperación compartida (14/20 s). Sin inmunidad ni devolución de deuda de reutilización.',
     'Tap Frost Bolt: damage and slow one foe for 2–2.2s. Charge Frost Burst: slow nearby enemies for 3.2–4.2s.':
       'Toque: Proyectil de Escarcha daña y ralentiza a un enemigo durante 2–2.2 s. Carga: Explosión de Escarcha ralentiza a los enemigos próximos durante 3.2–4.2 s.',
     'Tap Spell Interrupt: a dodgeable bolt cancels one warned attack on contact. Charge Silence Field: silence enemies and companions inside, and the caster for up to 0.75s.':
