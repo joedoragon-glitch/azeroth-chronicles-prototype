@@ -1,5 +1,7 @@
 **Current status:** This document preserves the original implementation checkpoint. Later work, repaired CI, completed FIFO input and expanded verification supersede its unfinished-work statements; see [the current final review](HERO_SKILL1_AREA4_FINAL_REVIEW_20261024.md).
 
+> **14 December 2026 candidate supersession:** The earlier 4.0–4.6s Hawk Interception suppression figures below describe the October baseline. The owner has reopened this one numerical parameter; the [current candidate balance specification](HERO_SKILL1_FINAL_BALANCE_SPEC_20261024.md) sets 5.0s at Rank 1 and +0.5s per subsequent rank (8.5s at Rank 8). Retreat-family scope, contact eligibility, scripted exceptions and all other mechanics remain unchanged. No merge or publication implied.
+
 # Hero Skill 1 integration — Area 1 gameplay implementation checkpoint
 
 **24 October 2026 · Draft PR #439 · AREA 1 only · Not merged or deployed**

@@ -1,5 +1,7 @@
 # PR #439 — Area 3 implementation
 
+> **14 December 2026 candidate supersession:** The earlier 4.0–4.6s Hawk Interception suppression figures below describe the October baseline. The owner has reopened this one numerical parameter; the [current candidate balance specification](HERO_SKILL1_FINAL_BALANCE_SPEC_20261024.md) sets 5.0s at Rank 1 and +0.5s per subsequent rank (8.5s at Rank 8). Retreat-family scope, contact eligibility, scripted exceptions and all other mechanics remain unchanged. No merge or publication implied.
+
 Development candidate only; no merge or publication authorized.
 
 - `input.js` owns a transient, insertion-ordered queue with stable request IDs,
