@@ -783,11 +783,9 @@
         ],
         [
           'A Ranger’s care',
-          'A Ranger treats one wounded living member of the company at a time, with you first when you need it. Recall brings companions back to your side; Barracks recovery brings back the fallen.' +
+          'Healers prioritize critical injuries below 30% HP, with the hero first within each urgency tier. A second Heal is allowed only when existing restoration cannot reach the patient’s combat threshold; never more than two. Manual Heal favors the hero. Recall brings companions back to your side; Barracks recovery brings back the fallen.' +
             (mana ? ' Rangers can also restore your mana.' : ''),
-          'Automatic healing in combat begins at ' +
-            percent(support.healThreshold) +
-            '% HP or less. Heal Rank ' +
+          'Automatic combat healing: hero below 70% HP, companions below 60%. Heal Rank ' +
             game.rangerSupportRank('health') +
             ': ' +
             support.healAmounts[game.rangerSupportRank('health') - 1] +
@@ -795,7 +793,7 @@
             support.duration +
             ' seconds; recovery ' +
             support.cooldown +
-            ' seconds per Ranger. Outside combat, any wounded living ally can receive care. Manual care can treat any wounded living ally.' +
+            ' seconds base per healer, reduced by Shared Training. Outside combat or with manual care, any wounded living ally can receive a first Heal.' +
             (mana
               ? '\nMana recovery begins at ' +
                 percent(support.manaThreshold) +
@@ -1298,8 +1296,8 @@
       'Cada victoria contra un jefe TRUE desbloquea permanentemente un compañero en miniatura en Cuartel → Compañía → Colección de mascotas de jefes. Cada mascota ocupa una plaza normal y no invoca criaturas ni trabaja.',
     'Shared Training passes discipline bonuses and innate stat growth to companions: Paladin health and armor effectiveness, Mage damage, Ranger speed and special cooldown reduction, and Rogue critical chance. In Succession, fallen classes contribute at the current hero’s level, to companions only. Shared Strength passes other health and damage bonuses, plus armor and reforges. Each lesson passes more as its rank rises.':
       'Entrenamiento compartido transmite a los compañeros las bonificaciones de disciplina y el crecimiento innato: salud y eficacia de armadura del paladín, daño del mago, velocidad y reducción de recarga del explorador, y probabilidad crítica de la pícara. En Sucesión, las clases caídas contribuyen según el nivel del personaje actual, solo a los compañeros. Fuerza compartida transmite otras bonificaciones de salud y daño, además de armadura y reforjas. Cada mejora aumenta la proporción transmitida.',
-    'A Ranger treats one wounded living member of the company at a time, with you first when you need it. Recall brings companions back to your side; Barracks recovery brings back the fallen.':
-      'Un explorador atiende a un integrante vivo y herido de la compañía por vez, dándote prioridad cuando lo necesitas. Reagrupar acerca a los compañeros; la recuperación del cuartel devuelve a los caídos.',
+    'Healers prioritize critical injuries below 30% HP, with the hero first within each urgency tier. A second Heal is allowed only when existing restoration cannot reach the patient’s combat threshold; never more than two. Manual Heal favors the hero. Recall brings companions back to your side; Barracks recovery brings back the fallen.':
+      'Los sanadores priorizan heridas críticas por debajo del 30% de salud, con el personaje primero dentro de cada nivel de urgencia. Se permite una segunda Curación solo si la restauración en curso no alcanza el umbral de combate del paciente; nunca más de dos. La curación manual favorece al personaje. Reagrupar acerca a los compañeros; la recuperación del cuartel devuelve a los caídos.',
     ' Rangers can also restore your mana.': ' Los exploradores también pueden restaurar tu maná.',
   });
   // Fixed skill descriptions are technical help rather than author-final lore.
@@ -1781,7 +1779,7 @@
   ];
   const archiveTechnicalCopy = [
     ['Exact calculation', 'Cálculo exacto'],
-    ['Automatic healing in combat begins at ', 'La curación automática en combate comienza al '],
+    ['Automatic combat healing: hero below 70% HP, companions below 60%. Heal Rank ', 'Curación automática en combate: personaje por debajo del 70% de salud, compañeros por debajo del 60%. Rango de Curación '],
     [
       ' Manual care can treat any wounded living ally.',
       ' La curación manual puede atender a cualquier aliado vivo herido.',
@@ -1961,7 +1959,7 @@
     ['% of base companion HP per rank.', '% de los PV básicos del compañero por rango.'],
     ['Healing begins at ', 'La curación comienza al '],
     ['% HP or less. Heal Rank ', '% de PV o menos. Rango de curación '],
-    [' seconds per Ranger.', ' segundos por explorador.'],
+    [' seconds base per healer, reduced by Shared Training. Outside combat or with manual care, any wounded living ally can receive a first Heal.', ' segundos de recarga base por sanador, reducidos por Entrenamiento compartido. Fuera de combate o con curación manual, cualquier aliado vivo herido puede recibir una primera Curación.'],
     ['Mana recovery begins at ', 'La recuperación de maná comienza al '],
     ['% MP or less. Rank ', '% de PM o menos. Rango '],
     [' HP over ', ' PV durante '],

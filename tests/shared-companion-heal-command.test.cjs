@@ -184,6 +184,44 @@ try {
         'combat Heal recovery remains native ' + index);
     }
   }
+  // Cooperative triage: two independent effects only when under-covered;
+  // the third ready healer must treat another critical patient instead.
+  {
+    const g = scene('paladin');
+    const first = g.unit('archer', 505, 500),
+      second = g.unit('archer', 510, 500),
+      third = g.unit('archer', 515, 500),
+      patient = g.unit('soldier', 520, 500);
+    g.s.party.push(first, second, third, patient);
+    for (let i = 1; i < 12; i++) g.xp(g.xpRequired());
+    g.manaCombatActive = () => true;
+    g.hero.hp = 5;
+    patient.hp = 5;
+    g.autoRangerSupport();
+    assert.equal(g.hero.supportEffects.length, 2, 'critical hero receives two insufficient heals');
+    assert.equal(patient.supportEffects.length, 1, 'third healer treats critical ally');
+    third.healCd = 0;
+    assert(!g.castCompanionHeal(third, g.hero), 'third effect prohibited even by direct command');
+    assert.equal(third.healCd, 0);
+    const before = g.hero.hp;
+    g.updateRangerSupport(1);
+    assert(g.hero.hp > before + 20, 'both committed heals deliver independently');
+    assert.equal(g.hero.supportEffects.length, 2);
+    // Adequate coverage blocks a second Heal, including manual calls.
+    g.hero.hp = g.hero.maxHp * 0.65;
+    g.hero.supportEffects = [{ type: 'health', remaining: g.hero.maxHp * 0.1, seconds: 4 }];
+    assert(!g.castCompanionHeal(third, g.hero));
+    // An uncovered critical companion outranks a moderately injured hero.
+    g.hero.supportEffects = [];
+    patient.supportEffects = [];
+    g.hero.hp = g.hero.maxHp * 0.5;
+    patient.hp = patient.maxHp * 0.15;
+    assert.equal(g.selectCompanionHealTarget([g.hero, patient]), patient);
+    assert.equal(g.selectCompanionHealTarget([g.hero, patient], true), g.hero);
+    patient.hp = patient.maxHp * 0.8;
+    assert.equal(g.selectCompanionHealTarget([patient]), null);
+    assert.equal(g.selectCompanionHealTarget([patient], false, false), patient);
+  }
   // While healing is on cooldown H queues one hero request and gives it
   // priority over automatic treatment of a wounded different-species ally.
   {

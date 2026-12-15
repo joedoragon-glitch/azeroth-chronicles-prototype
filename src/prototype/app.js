@@ -10614,14 +10614,15 @@
       ' / ' +
       game.xpRequired(h.level) +
       '</span></div>';
-    const heroEffects = h.supportEffects || [],
-      activeRecovery = heroEffects
-        .filter((e) => manaEnabled || e.type === 'health')
-        .sort((a, b) => a.seconds - b.seconds)[0];
+    const heroEffects = (h.supportEffects || []).filter((e) => e.seconds > 0 && e.remaining > 0),
+      healthEffects = heroEffects.filter((e) => e.type === 'health'),
+      activeRecovery = (healthEffects.length ? healthEffects : heroEffects.filter((e) => manaEnabled && e.type === 'mana'))
+        .sort((a, b) => b.seconds - a.seconds)[0];
     if (activeRecovery)
       heroMarkup +=
-        '<small class="restoring">Ranger restoring ' +
+        '<small class="restoring">' + (language === 'es' ? 'Restaurando ' : 'Restoring ') +
         (activeRecovery.type === 'health' ? 'HP' : 'MP') +
+        (activeRecovery.type === 'health' && healthEffects.length > 1 ? ' ×' + healthEffects.length : '') +
         ' · ' +
         activeRecovery.seconds.toFixed(1) +
         's</small>';
@@ -10720,12 +10721,10 @@
         label +
         ' · ' +
         (type === 'health'
-          ? 'restores ' + game.rangerSupportAmount(type) + ' HP to one injured ally · hero priority'
-          : 'restores ' + game.rangerSupportAmount(type) + ' MP to the hero') +
-        ' over five seconds · auto at ' +
-        threshold +
-        '% or less · 10-second cooldown belongs only to the companion who casts it' +
-        (type === 'health' ? ' · Tap during cooldown to queue one Heal for the hero' : '');
+          ? (language === 'es'
+            ? 'restaura ' + game.rangerSupportAmount(type) + ' HP en 5s · urgencia primero · personaje <70%, compañeros <60% · máximo 2 curaciones si falta cobertura · recarga individual · toca durante recarga para poner en cola una Curación del personaje'
+            : 'restores ' + game.rangerSupportAmount(type) + ' HP over 5s · critical injuries first · hero <70%, companions <60% · up to 2 Heals if under-covered · individual cooldown · tap during cooldown to queue hero Heal')
+          : 'restores ' + game.rangerSupportAmount(type) + ' MP to the hero over five seconds · auto at ' + threshold + '% or less');
     }
     const remaining = Campaign.dungeonIds.filter((id) => !game.s.true[id]),
       liveFieldTrue = game
