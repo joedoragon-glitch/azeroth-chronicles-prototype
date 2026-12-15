@@ -774,6 +774,16 @@
       clearConcussion(unit) {
         this._concussions?.delete(unit);
       }
+      cleanseConcussion(unit) {
+        const state = this._concussions?.get(unit);
+        if (!state || state.zone !== this.zoneId) return;
+        // A cleanse removes the affliction, not its anti-lock protection.
+        // Natural recovery keeps its existing grace; early recovery starts grace now.
+        if (state.until > this.s.time) {
+          state.until = this.s.time;
+          state.graceUntil = this.s.time + 1.5;
+        }
+      }
       applyConcussion(unit, seconds, hostileTarget = false) {
         if (!unit || unit.hp <= 0 || unit.neutral || unit.immune > 0 ||
             !Number.isFinite(seconds) || seconds <= 0 || this.peace ||
