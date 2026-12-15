@@ -52,6 +52,8 @@ Algunas opciones pueden conservar el nombre inglés en tu versión. Las explicac
 
 Greenwood tiene un molino y estanque de trabajo, huertos en distintas etapas, una bodega decorativa independiente y rutas por el bosque. **Scornfang's Treasury** es un lugar distinto de **Old Orchard Cellars**, que sigue siendo un interior ocupado.
 
+**Experiencia inicial (candidata de la PR #927, aún no publicada):** Nueva partida abre directamente la elección de personaje. Sucesión y Pesadilla desbloqueada son opcionales y requieren confirmar su activación. Las indicaciones breves de Greenwood señalan la habilidad 1, la cola y Objetivo. Basta una ejecución manual normal o cargada; se conservan las misiones tutoriales existentes y el acceso a las copias de seguridad.
+
 **Tutorial ampliado:** [La actualización publicada](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/868) amplía la misión de la primera compañía y enseña a usar el tablón, el diario y el mapa. La Pícara aprende a encantar a un monstruo elegible. La ruta del tutorial lleva a Old Orchard Cellars para consultar el códice **El arte del engaño**. Al desbloquear Expedición 2, una lección independiente enseña a recoger y depositar tributo desde **Cuartel → Operaciones → Recoger recursos**. Los ataques básicos automáticos no inician combates contra jefes o capitanes que aún no estén en combate. Una habilidad deliberada puede hacerlo cuando se cumplen las reglas del encuentro. La validación de una partida completa y las pruebas en dispositivos físicos siguen pendientes.
 
 ## Controles básicos
