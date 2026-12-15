@@ -2187,18 +2187,9 @@
           this.mageSilenceActive(u)
         )
           return false;
-        const healThreshold = this.manaCombatActive()
-            ? R.rangerSupport.healThreshold
-            : 1,
-          patients = [this.hero, ...living].filter((ally) =>
-            ally.hp > 0 &&
-            ally.hp < ally.maxHp &&
-            ally.hp <= ally.maxHp * healThreshold &&
-            !this.hasSupportEffect(ally, 'health')),
-          target = patients.includes(this.hero)
-            ? this.hero
-            : patients.sort((a, b) =>
-                a.hp / a.maxHp - b.hp / b.maxHp)[0];
+        const target = this.selectCompanionHealTarget(
+          [this.hero, ...living], false, this.alliedHealCooldownRecoveryMultiplier() === 1,
+        );
         if (!target) return false;
         return this.castCompanionHeal(u, target);
       }
@@ -2865,14 +2856,41 @@
       availablePartyHealers() {
         return this.healCompanionCasters().filter((u) => this.companionHealCooldown(u) <= 0);
       }
+      companionHealPatient(u) {
+        const health = (u.supportEffects || []).filter((e) =>
+          e.type === 'health' && e.seconds > 0 &&
+          Number.isFinite(e.remaining) && e.remaining > 0);
+        const incoming = health.reduce((sum, e) => sum + e.remaining, 0),
+          hero = u === this.hero,
+          ratio = u.hp / u.maxHp,
+          threshold = hero ? R.rangerSupport.healThreshold : R.rangerSupport.companionHealThreshold,
+          projected = Math.min(1, (u.hp + incoming) / u.maxHp);
+        return { u, count: health.length, incoming, ratio, threshold, projected,
+          priority: ratio < R.rangerSupport.criticalHealThreshold ? (hero ? 0 : 1) : (hero ? 2 : 3) };
+      }
+      companionHealEligible(u, manual = false, engaged = true) {
+        if (!u || u.hp <= 0 || u.hp >= u.maxHp) return false;
+        const patient = this.companionHealPatient(u);
+        if (patient.count >= R.rangerSupport.maxConcurrentHeals) return false;
+        // Even outside combat or under manual command, the second Heal is
+        // reserved for genuine under-coverage, not merely missing a few HP.
+        if (patient.count)
+          return patient.ratio < patient.threshold && patient.projected < patient.threshold;
+        return manual || !engaged || patient.ratio < patient.threshold;
+      }
+      selectCompanionHealTarget(living, manual = false, engaged = true) {
+        const candidates = living.filter((u) => this.companionHealEligible(u, manual, engaged))
+          .map((u) => this.companionHealPatient(u));
+        if (manual && candidates.some((p) => p.u === this.hero)) return this.hero;
+        return candidates.sort((a, b) => a.priority - b.priority || a.ratio - b.ratio)[0]?.u || null;
+      }
       castCompanionHeal(caster, target) {
         if (
           !this.healCompanionCasters().includes(caster) ||
           this.companionHealCooldown(caster) > 0 ||
           this.mageSilenceActive(caster) ||
           !target || ![this.hero, ...this.activeLivingParty()].includes(target) ||
-          target.hp <= 0 || target.hp >= target.maxHp ||
-          this.hasSupportEffect(target, 'health') ||
+          !this.companionHealEligible(target, true) ||
           this.s.challenge.pending || this.s.challenge.gameOver
         ) return false;
         const originalAmount = this.rangerSupportAmount('health') *
@@ -2967,8 +2985,8 @@
         if (!this.queuedRangerHeal()) return false;
         if (!this.availablePartyHealers().some((u) => !this.mageSilenceActive(u))) return false;
         // A stored hero request must never fall back to a wounded companion.
-        // Already-full/covered heroes need no duplicate effect or paid cooldown.
-        if (this.hero.hp >= this.hero.maxHp || this.hasSupportEffect(this.hero, 'health')) {
+        // An adequately covered hero does not need a redundant second effect.
+        if (!this.companionHealEligible(this.hero, true)) {
           this.cancelRangerHealRequest();
           return false;
         }
@@ -3012,19 +3030,15 @@
           return false;
         }
         if (type === 'health') {
-          const injured = [this.hero, ...this.activeLivingParty()].filter(
-            (u) => u.hp > 0 && u.hp < u.maxHp && !this.hasSupportEffect(u, 'health'),
-          );
-          if (!injured.length) {
+          const living = [this.hero, ...this.activeLivingParty()];
+          const target = targetOverride
+            ? (living.includes(targetOverride) && this.companionHealEligible(targetOverride, true)
+              ? targetOverride : null)
+            : this.selectCompanionHealTarget(living, true);
+          if (!target) {
             if (manual) this.say('The active party is already fully covered or at full health.');
             return false;
           }
-          const target =
-              targetOverride && injured.includes(targetOverride)
-                ? targetOverride
-                : injured.includes(this.hero)
-                  ? this.hero
-                  : injured.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
           return this.castCompanionHeal(rangers[0], target);
         }
         if (this.hero.mp >= this.hero.maxMp || this.hasSupportEffect(this.hero, 'mana')) {
@@ -3089,21 +3103,13 @@
         this.resolveQueuedRangerHeal();
         const h = this.hero;
         if (h.hp <= 0 || this.s.challenge.pending || this.s.challenge.gameOver) return;
-        const engaged = this.manaCombatActive(),
-          healThreshold = engaged ? R.rangerSupport.healThreshold : 1,
-          manaThreshold = engaged ? R.rangerSupport.manaThreshold : 1;
+        const engaged = this.alliedHealCooldownRecoveryMultiplier() === 1,
+          manaThreshold = this.manaCombatActive() ? R.rangerSupport.manaThreshold : 1;
         for (const ranger of this.availablePartyHealers().slice()) {
-          const candidates = [h, ...this.activeLivingParty()].filter(
-            (u) =>
-              u.hp > 0 &&
-              u.hp < u.maxHp &&
-              u.hp <= u.maxHp * healThreshold &&
-              !this.hasSupportEffect(u, 'health'),
-          );
-          if (!candidates.length) break;
-          const target = candidates.includes(h)
-            ? h
-            : candidates.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+          // Recompute after each successful release, including its actual
+          // critical/mastery-adjusted incoming amount. Never reserve a healer.
+          const target = this.selectCompanionHealTarget([h, ...this.activeLivingParty()], false, engaged);
+          if (!target) break;
           if (!this.castCompanionHeal(ranger, target)) continue;
         }
         if (

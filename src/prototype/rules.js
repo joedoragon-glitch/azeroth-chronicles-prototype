@@ -6285,7 +6285,10 @@
   };
   const autoPotionThresholds = { health: 0.5, mana: 0.35 };
   const rangerSupport = {
-    healThreshold: 0.5,
+    healThreshold: 0.7,
+    companionHealThreshold: 0.6,
+    criticalHealThreshold: 0.3,
+    maxConcurrentHeals: 2,
     manaThreshold: 0.35,
     cooldown: 10,
     // Allied Heal cooldowns recover twice as fast only while the party is safe.

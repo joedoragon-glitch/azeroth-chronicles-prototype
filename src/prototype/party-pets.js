@@ -317,22 +317,10 @@
                 dist(u, a) <= def.healRange &&
                 this.line(u, a),
             )
-            .map((a) => {
-              const incoming = (a.supportEffects || []).reduce(
-                (sum, e) => sum + (e.type === 'health' && e.seconds > 0 &&
-                  Number.isFinite(e.remaining) && e.remaining > 0 ? e.remaining : 0),
-                0,
-              );
-              const ratio = a.hp / a.maxHp,
-                projected = Math.min(1, (a.hp + incoming) / a.maxHp),
-                hero = a === this.hero,
-                threshold = hero ? 0.7 : 0.6,
-                priority = ratio <= 0.3 ? (hero ? 0 : 1) : (hero ? 2 : 3);
-              return { a, incoming, projected, threshold, priority, ratio };
-            })
+            .map((a) => this.companionHealPatient(a))
             .filter((p) => p.incoming === 0 || p.projected < p.threshold)
             .sort((a, b) => a.priority - b.priority || a.ratio - b.ratio)[0];
-          const ally = patient?.a;
+          const ally = patient?.u;
           if (ally) {
             // One ally per contact, based on the pet's HP rather than the
             // recipient's pool; large hero HP cannot inflate the heal.
