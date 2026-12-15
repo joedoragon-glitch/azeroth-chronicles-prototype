@@ -3281,7 +3281,7 @@
       !events.length ||
       !started ||
       !npeEnabled() ||
-      (npeDone('basic') && npeDone('tap') && npeDone('charged'))
+      (npeDone('basic') && npeDone('manual'))
     )
       return;
     const lessons = new Set();
@@ -3290,10 +3290,54 @@
       if (e.type === 'rogueBellBasic' || (e.type === 'heroSkillCast' && e.automaticBasic)) {
         lessons.add('basic');
       } else if (e.type === 'rogueBellSkill1' || e.type === 'heroSkillCast') {
+        lessons.add('manual');
         lessons.add(e.charged || e.form === 'charged' ? 'charged' : 'tap');
       }
     }
     if (lessons.size) markNpe(...lessons);
+  }
+  function npeNearbyHostiles() {
+    const range = 680;
+    return game.zone().enemies.filter(
+      (e) =>
+        e.hp > 0 &&
+        !e.neutral &&
+        !e.returning &&
+        !game.attackResetProtected(e) &&
+        game.tacticalDirectTargetable(e) &&
+        Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range &&
+        visibleHostile(e),
+    );
+  }
+  function npeFirstTarget(slot) {
+    if (
+      slot !== 1 ||
+      !npeEnabled() ||
+      npeDone('manual') ||
+      game.definition().id !== 'vale' ||
+      game.hero.order?.navigation ||
+      game.hero.order?.tapNPC != null
+    )
+      return null;
+    const selected = game.selectedHeroTarget();
+    if (selected) return selected;
+    // First-use assistance is bounded to visible ordinary hostiles. Native
+    // elite initiation, route, charge and cooldown rules remain authoritative.
+    return (
+      npeNearbyHostiles()
+        .filter((e) => e.type !== 'boss' && !e.captain && !e.roomCaptain)
+        .sort(
+          (a, b) =>
+            Math.hypot(a.x - game.hero.x, a.y - game.hero.y) -
+            Math.hypot(b.x - game.hero.x, b.y - game.hero.y),
+        )[0] || null
+    );
+  }
+  function npeManualCast(slot) {
+    const target = npeFirstTarget(slot);
+    return target
+      ? game.cast(slot, target.id, false, null, false, true)
+      : game.cast(slot, undefined, false);
   }
   function npeHint() {
     if (
@@ -3303,105 +3347,81 @@
       game.peace ||
       game.definition().id !== 'vale'
     )
-      return '';
+      return null;
     const es = language === 'es';
     const say = (en, spanish) => (es ? spanish : en);
     const phone = platform.mode === 'phone';
-    // Use the real bindings and labels. No lesson forces an encounter or a cast.
     if (
-      !npeDone('basic') ||
-      !npeDone('tap') ||
-      !npeDone('charged') ||
+      !npeDone('manual') ||
+      !npeDone('queued') ||
       !npeDone('targetCycle') ||
       !npeDone('targetLock')
     ) {
-      const range = Math.max(220, game.heroSkillRange(1, false) + 60);
-      let nearby = 0;
-      for (const e of game.zone().enemies) {
-        if (
-          e.hp <= 0 ||
-          e.neutral ||
-          e.returning ||
-          game.attackResetProtected(e) ||
-          !game.tacticalDirectTargetable(e) ||
-          Math.hypot(e.x - game.hero.x, e.y - game.hero.y) > range ||
-          !visibleHostile(e)
-        )
-          continue;
-        if (++nearby >= 2) break;
-      }
-      if (nearby) {
+      const nearby = npeNearbyHostiles();
+      if (nearby.length) {
         const key = phone ? '' : ' (' + input.key('skill1') + ')';
-        const [normal, charged = normal] = skillLabel(1).split(' / ');
-        if (!npeDone('tap'))
-          return say(
-            'Basic attacks are automatic. Tap ' + normal + key + ' for a separate skill.',
-            'Los ataques básicos son automáticos. Pulsa ' + normal + key + ' para usar la técnica.',
-          );
-        if (!npeDone('charged'))
-          return say(
-            'Hold Skill 1' + key + ' and release when charged: ' + charged + '. Normal recovers sooner.',
-            'Mantén la habilidad 1' +
-              key +
-              ' y suelta al cargar: ' +
-              charged +
-              '. La normal se recupera antes.',
-          );
-        if (nearby >= 2 && (!npeDone('targetCycle') || !npeDone('targetLock'))) {
-          const target = phone ? 'Target' : 'Target (' + input.key('target') + ')';
-          const objetivo = phone ? 'Objetivo' : 'Objetivo (' + input.key('target') + ')';
-          if (npeDone('targetCycle'))
-            return say(
-              'Hold ' + target + ' to lock an enemy.',
-              'Mantén ' + objetivo + ' para fijar un enemigo.',
-            );
-          if (npeDone('targetLock'))
-            return say(
-              'Tap ' + target + ' to cycle enemies.',
-              'Pulsa ' + objetivo + ' para cambiar de enemigo.',
-            );
-          return say(
-            'Tap ' + target + ' to cycle enemies; hold to lock one.',
-            'Pulsa ' + objetivo + ' para cambiar de enemigo; mantén para fijarlo.',
-          );
+        if (!npeDone('manual'))
+          return {
+            control: npeDone('manualInput') ? null : 'skill-1',
+            text: say(
+              'Basics are automatic. Skill 1' + key + ': tap normal, hold and release charged.',
+              'Básicos automáticos. Habilidad 1' + key + ': pulsa normal, mantén y suelta cargada.',
+            ),
+          };
+        if (!npeDone('queued') && game.hero.cd[0] > 0)
+          return {
+            control: 'skill-1',
+            text: say(
+              'Skill recovering? Tap to queue normal; hold briefly to queue charged.',
+              'En recuperación: pulsa para poner normal en cola; mantén brevemente para cargada.',
+            ),
+          };
+        if (nearby.length >= 2 && (!npeDone('targetCycle') || !npeDone('targetLock'))) {
+          const key = phone ? '' : ' (' + input.key('target') + ')';
+          return {
+            control: 'target-button',
+            text: say(
+              'Target' + key + ': tap to switch, hold to lock.',
+              'Objetivo' + key + ': pulsa para cambiar, mantén para fijar.',
+            ),
+          };
         }
-        if (!npeDone('basic'))
-          return say(
-            'Basic attacks are automatic against eligible enemies in range.',
-            'Los ataques básicos son automáticos contra enemigos aptos al alcance.',
-          );
       }
     }
-    if (!npeDone('movement')) {
-      if (phone)
-        return input.preferences.touchMove
-          ? say('Move with the joystick or tap the ground.', 'Usa la palanca o toca el suelo para moverte.')
-          : say('Move with the joystick.', 'Usa la palanca para moverte.');
-      const movementKeys = ['up', 'left', 'down', 'right'].map((id) => input.key(id)).join(' / ');
-      return say('Move: ' + movementKeys, 'Movimiento: ' + movementKeys);
-    }
+    if (!npeDone('movement'))
+      return {
+        text: phone
+          ? input.preferences.touchMove
+            ? say('Joystick or tap ground to move.', 'Palanca o toca el suelo para moverte.')
+            : say('Move with the joystick.', 'Muévete con la palanca.')
+          : say('Move: ', 'Movimiento: ') +
+            ['up', 'left', 'down', 'right'].map((id) => input.key(id)).join(' / '),
+      };
     if (!npeDone('interaction'))
-      return phone
-        ? say(
-            'Tap the Captain or use Interact nearby.',
-            'Toca al capitán o pulsa Interactuar cerca de él.',
-          )
-        : say(
-            'Speak to the Captain: ' + input.key('confirm'),
-            'Habla con el capitán: ' + input.key('confirm'),
-          );
-    return '';
+      return {
+        text: phone
+          ? say('Tap the Captain or use Interact.', 'Toca al capitán o pulsa Interactuar.')
+          : say('Speak to the Captain: ', 'Habla con el capitán: ') + input.key('confirm'),
+      };
+    return null;
   }
   function renderNpeHint() {
     const host = $('status');
-    // Save errors, warnings and routine gameplay receipts retain priority.
-    // A lesson only uses the existing idle status surface.
-    if (statusUntil || (host.textContent && host.dataset.noticeTier !== 'tutorial')) return;
     const hint = npeHint();
+    const visible = !statusUntil && (!host.textContent || host.dataset.noticeTier === 'tutorial');
+    // Highlight the native controls, never a new interaction target.
+    for (const control of ['skill-1', 'target-button']) {
+      const button =
+        control === 'skill-1'
+          ? $('skills').children[0]
+          : $('target-button');
+      button?.classList.toggle('npe-highlight', !!hint && hint.control === control && visible);
+    }
+    if (!visible) return;
     if (hint) {
       host.dataset.noticeTier = 'tutorial';
       host.setAttribute('role', 'status');
-      if (host.textContent !== hint) host.textContent = hint;
+      if (host.textContent !== hint.text) host.textContent = hint.text;
     } else if (host.dataset.noticeTier === 'tutorial') {
       host.textContent = '';
       host.dataset.noticeTier = 'routine';
@@ -4890,10 +4910,8 @@
     titleScreen
       .querySelector?.('nav')
       ?.setAttribute?.('aria-label', es ? 'Menú principal' : 'Main menu');
-    $('title-tagline').textContent = t(
-      "He conquered the world. He wasn't expecting you.",
-      'Conquistó el mundo. No contaba contigo.',
-    );
+    $('title-tagline').hidden = true;
+    $('title-tagline').textContent = '';
     const valid = loaded && !!game?.s && !persistence.loadFailed(game.s.mode);
     const place = valid
       ? D.regions.find((region) => region.id === game.zoneId)?.name ||
@@ -4919,7 +4937,7 @@
     $('title-preview').textContent = valid
       ? t('Saved adventure', 'Aventura guardada') +
         ' · ' +
-        (game.hero.name || game.hero.class) +
+        (game.hero.name || heroClassLabel(game.hero.class)) +
         ' · ' +
         t('Level ', 'Nivel ') +
         game.hero.level +
@@ -5402,8 +5420,8 @@
               read(
                 'Report a problem',
                 'Informar de un problema',
-                'Describe what you were doing, the region, your hero class and what happened. A screenshot can be enough to begin. You can export a local JSON playtest report from Settings → Screen and performance. Reports are not sent automatically: review them before sharing, because they can include game and device details. Never post private save backups publicly unless you intend to share your campaign.',
-                'Explica qué hacías, la región, la clase y qué ocurrió. Una captura puede bastar para empezar. Puedes exportar un informe JSON desde Ajustes → Pantalla y rendimiento. Los informes no se envían automáticamente: revísalos antes de compartirlos, porque pueden incluir datos del juego y del dispositivo. No publiques copias privadas de tus partidas sin querer compartirlas.',
+                'Describe what happened and include a screenshot if possible. Soon after the problem, open Settings → Playtest tools → Export playtest report. The JSON file contains diagnostic information; optional profiling is not required. Send the file and your description using Credits and contact.',
+                'Describe qué ocurrió e incluye una captura si puedes. Poco después del fallo, abre Ajustes → Herramientas de prueba → Exportar informe de prueba. El archivo JSON contiene información de diagnóstico; no hace falta activar las mediciones opcionales. Envía el archivo y tu descripción mediante Créditos y contacto.',
                 troubleshooting,
               ),
             'Screenshots and playtest reports.',
@@ -8834,6 +8852,8 @@
       if (charge === request) cancelCharge(false);
       else queuedCharges.remove(request);
       game.cast(3, undefined, false);
+    } else {
+      markNpe('queued');
     }
     updateHUD();
     return true;
@@ -8963,7 +8983,10 @@
     // Record which protected encounters were active at the instant charging began.
     charge.encountersAtStart = game.chargedEncounterSnapshot();
     if (chargeNeedsTarget(charge.slot))
-      charge.targetId = (charge.queued ? chargeTarget(charge.slot, charge.targetId) : chargedPreviewTarget())?.id ?? null;
+      charge.targetId =
+        (charge.queued
+          ? chargeTarget(charge.slot, charge.targetId)
+          : npeFirstTarget(charge.slot) || chargedPreviewTarget())?.id ?? null;
     return true;
   }
   function syncChargeReady() {
@@ -9167,6 +9190,7 @@
       );
       return false;
     }
+    if (slot === 1 && npeFirstTarget(slot)) markNpe('manualInput');
     if (!queued && charge) cancelCharge(true, true);
     const request = {
       slot,
@@ -9294,7 +9318,7 @@
         );
       cancelCharge();
       if (quickTap) {
-        const cast = activePlay() && game.cast(slot, undefined, false);
+        const cast = activePlay() && npeManualCast(slot);
         if (!cast && activePlay()) chargeFailureStatus(slot, false);
         updateHUD();
         return cast;
@@ -9315,7 +9339,7 @@
         updateHUD();
         return false;
       }
-      const cast = activePlay() && game.cast(slot, undefined, false);
+      const cast = activePlay() && npeManualCast(slot);
       if (!cast && activePlay()) chargeFailureStatus(slot, false);
       updateHUD();
       return cast;
@@ -9349,7 +9373,7 @@
         true,
         encountersAtStart,
         false,
-        wasQueued,
+        wasQueued || !!npeFirstTarget(slot),
       );
     if (!cast && activePlay()) {
       renderer.queue([failedRelease]);
@@ -9413,6 +9437,7 @@
     syncQueuedInput(charge);
     if (!charge.charged) {
       if (!queuedInputReady(charge) || game.hero.cd[charge.slot - 1] > 0) return;
+      markNpe('queued');
       const slot = charge.slot, target = chargeTarget(slot, charge.targetId, false);
       const allowed = queuedTargetAllowed(charge, target);
       cancelCharge(false);
@@ -9429,6 +9454,7 @@
       status('Target lost. Move closer.');
       return;
     }
+    if (state.ready) markNpe('queued');
     releaseCharge(charge.slot, charge.source, true);
   }
   function cancelCharge(feedback = true, preserveQueued = false) {
