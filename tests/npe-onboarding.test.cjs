@@ -24,14 +24,12 @@ for (const language of ['en', 'es']) {
     const first = shell(language, cls, { ...options, stayOnTitle: true, seedSave: false });
     const buttons = () => first.elements.get('modal-actions').children;
     first.elements.get('title-new').click();
-    const choose = buttons().find((b) =>
-      /^(Choose Hero|Elegir personaje|Elegir héroe)/.test(b.textContent),
-    );
-    assert(choose && !choose.disabled, 'new-game hero selection');
-    choose.click();
-    const cards = buttons().filter((b) => b.className !== 'character-name-field');
+    const cards = buttons().filter((b) => b.classList.contains('class-character-choice'));
     assert.equal(cards.length, classes.length);
     cards[classes.indexOf(cls)].click();
+    const begin = buttons().find((b) => /^(Begin Adventure|Comenzar aventura)/.test(b.textContent));
+    assert(begin && !begin.disabled, 'explicit begin after hero selection');
+    begin.click();
     const newGame = first.scope.Prototype.game;
     assert.equal(newGame.hero.class, cls);
     assert(has(newGame, 'enabled'), 'only a deliberately created run is enrolled');
@@ -105,7 +103,7 @@ for (const language of ['en', 'es']) {
     g.hero.cd[0] = 0;
     assert(g.cast(1, a.id, false), cls + ' native normal technique');
     step();
-    assert(has(g, 'tap') && !has(g, 'charged'));
+    assert(has(g, 'tap') && has(g, 'manual') && !has(g, 'charged'));
 
     g.hero.cd[0] = 0;
     g.hero.chargedCd[0] = 0;
