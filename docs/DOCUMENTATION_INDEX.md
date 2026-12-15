@@ -1,6 +1,6 @@
 # Documentation directory — what each document is for
 
-**So I Became the Dark Lord's Problem** · Maintained directory · **490 Markdown documents indexed**.
+**So I Became the Dark Lord's Problem** · Maintained directory · **491 Markdown documents indexed**.
 
 Every tracked Markdown document appears **once** below, grouped by subject, with a one-sentence purpose. **Bold document links identify maintained guides and references**; regular-weight links are dated historical records. This page helps you choose which file to open. It is **not** a release ledger, approval list, proof of implementation or invitation to resume an old task.
 
@@ -22,7 +22,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Sprite art, textures and visual design](#sprite-art-textures-and-visual-design) (55)
 - [Rendering, optimization, performance and WebGL](#rendering-optimization-performance-and-webgl) (49)
 - [Navigation, maps and pathfinding](#navigation-maps-and-pathfinding) (7)
-- [Menus, controls, HUD and usability](#menus-controls-hud-and-usability) (15)
+- [Menus, controls, HUD and usability](#menus-controls-hud-and-usability) (16)
 - [Save data, backup and recovery](#save-data-backup-and-recovery) (6)
 - [Documentation governance and reference records](#documentation-governance-and-reference-records) (16)
 - [Historical releases, reviews and integration handoffs](#historical-releases-reviews-and-integration-handoffs) (39)
@@ -490,7 +490,8 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 ## Menus, controls, HUD and usability
 
 - [Adaptive landscape menu fit](ADAPTIVE_LANDSCAPE_MENU_FIT_ALL_SUBMENUS_20261104.md) — Dated landscape menu design and evidence.
-- [Stage 4 icon-led menus](MENU_STAGE4_ICON_LED_GAME_DESIGN_20261104.md) — Approved visual direction and its original design checkpoint.
+- [Stage 4 icon-led menus](MENU_STAGE4_ICON_LED_GAME_DESIGN_20261104.md) — Approved visual direction and historical #800 interaction design, superseded where #927 changes the picker and Help.
+- **[New player experience: #927](NPE_ONBOARDING_20261214.md)** — **Maintained contract and closed integration record.** Direct hero creation, contextual onboarding, preserved tutorial/save rules, owner acceptance boundaries and historical test evidence.
 
 - **[Background Return to Title](BACKGROUND_RETURN_TO_TITLE_20261028.md)** — **Reference.** Visibility lifecycle, protected saving, guarded Continue and renderer recovery.
 - **[Compact HUD Crown Readout](COMPACT_HUD_CROWN_READOUT_20261029.md)** — **Reference.** Live localized Crown balance in the compact desktop/phone health row and icon-clipping follow-up.
@@ -537,7 +538,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 ## Historical releases, reviews and integration handoffs
 
-- [Tutorial workstream handoff](TUTORIAL_V092_WORKSTREAM_HANDOFF_20261116.md) — Superseded pre-release instructions with published #868 closeout.
+- [Tutorial workstream handoff](TUTORIAL_V092_WORKSTREAM_HANDOFF_20261116.md) — Published #868 closeout and superseded historical instructions; routes merged #927 onboarding to its current contract.
 - [Combined development update handoff](V092_COMBINED_RELEASE_INTEGRATION_HANDOFF_20261116.md) — Superseded pre-release instructions with published #908 closeout.
 
 - [Beta Readiness 20261010](BETA_READINESS_20261010.md) — *Dated record.* Documents historical release planning, gates and evidence for beta readiness.
