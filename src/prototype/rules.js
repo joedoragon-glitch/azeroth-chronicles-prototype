@@ -6243,7 +6243,7 @@
     enemySlowDebtFraction: 0.15,
     // Charged attacks are repeatable without MP; preserve a meaningful burst/heal interval.
     // Skill 1 is class-specific at chargedSkills.first; these are slots 2–8.
-    chargedSeconds: Object.freeze({ 2: 6, 3: 20, 4: 20, 5: 18, 6: 12, 7: 25, 8: 40 }),
+    chargedSeconds: Object.freeze({ 2: 6, 3: 14, 4: 16, 5: 15, 6: 10, 7: 18, 8: 25 }),
   });
   // When MP is dormant, Ash-beast ranged hits feed their ember core using real HP loss.
   const ashFeeding = Object.freeze({ healFraction: 0.15 });
@@ -6467,10 +6467,18 @@
     guardianScreenRange: 220,
   };
   const chargedSkills = {
+    // Companion preparation and ordinary hero techniques retain 0.65s.
     holdSeconds: 0.65,
+    // Hero preparation by class/slot; input selection is separate and constant.
+    heroPreparation: Object.freeze({
+      paladin: Object.freeze({ 7: 0.9, 8: 1.1 }),
+      mage: Object.freeze({ 7: 0.9, 8: 1.25 }),
+      ranger: Object.freeze({ 7: 0.85, 8: 1.1 }),
+      rogue: Object.freeze({ 8: 1.0 }),
+    }),
     tapSeconds: 0.30,
     // The same deliberate gesture selects Charged while ready or cooling.
-    // Actual interruptible preparation remains 0.65s.
+    // Actual interruptible preparation is determined by the technique.
     queueInput: { holdSeconds: 0.35 },
     // Accumulate actual post-mitigation HP loss only during the fixed hold.
     // A strong hit or several small hits can interrupt, but grazing damage cannot.
@@ -6777,7 +6785,7 @@
     classId: 'rogue',
     // Rogue-only release cooldowns, independent of the other three classes.
     normalCooldowns: Object.freeze([0, 3, 3, 6, 10, 7, 4, 10, 18]),
-    chargedCooldowns: Object.freeze([0, 7, 5, 12, 16, 12, 9, 16, 28]),
+    chargedCooldowns: Object.freeze([0, 7, 5, 12, 16, 12, 9, 16, 24]),
     songMaxSeconds: 20,
     songMaxRecoveryBonus: 1,
     weapon: Object.freeze({ kind: 'staff', instrument: 'suspended-jingle-bell', basicCue: 'bell-jingle' }),
@@ -7186,7 +7194,7 @@
     },
     skills: {
       costs: [0, 0, 15, 10, 25, 40, 20, 45, 60],
-      cooldowns: [0, 0.85, 3, 8, 14, 9, 4, 15, 24],
+      cooldowns: [0, 0.85, 3, 8, 12, 9, 4, 12, 18],
     },
     pursuit: {
       burstSeconds: 1.2,

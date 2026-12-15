@@ -168,18 +168,21 @@
         return cast
           ? Math.min(
               1,
-              Math.max(0, (this.partyChargeNow() - cast.started) / R.chargedSkills.holdSeconds),
+              Math.max(0, (this.partyChargeNow() - cast.started) / (cast.readyAt - cast.started)),
             )
           : 0;
       }
       beginPartyCharge(unit, slot) {
         if (!unit || unit.hp <= 0 || this.partyChargeRecovery(unit) > 0) return false;
         if (!this._pendingPartyCharges) this._pendingPartyCharges = new Map();
-        const started = this.partyChargeNow();
+        const started = this.partyChargeNow(),
+          duration = unit === this.hero
+            ? (this.skillPreparationTime?.(slot) ?? R.chargedSkills.holdSeconds)
+            : R.chargedSkills.holdSeconds;
         this._pendingPartyCharges.set(unit, {
           slot,
           started,
-          readyAt: started + R.chargedSkills.holdSeconds,
+          readyAt: started + duration,
           zone: this.zoneId,
           lostHp: 0,
           interrupted: false,

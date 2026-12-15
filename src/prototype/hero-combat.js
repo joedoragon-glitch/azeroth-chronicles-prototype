@@ -716,6 +716,9 @@
           ? base * (1 - this.heroCooldownReduction())
           : Infinity;
       }
+      skillPreparationTime(slot) {
+        return R.chargedSkills.heroPreparation[this.hero.class]?.[slot] ?? R.chargedSkills.holdSeconds;
+      }
       basicSkillCooldown() {
         return R.chargedSkills.first.basicSeconds * (1 - this.heroCooldownReduction());
       }

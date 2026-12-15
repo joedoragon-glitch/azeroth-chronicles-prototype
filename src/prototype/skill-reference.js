@@ -254,6 +254,7 @@
             { key: 'cooldown', label: 'Cooldown',
               value: game.skillCooldown(slot, charged), unit: 's' },
           ];
+        if (charged) metrics.push({ key: 'preparation', label: 'Preparation time', value: game.skillPreparationTime(slot), unit: 's' });
         if (slot === 2) metrics.push(
           { key: 'slow', label: 'Enemy Slow',
             value: x.slow + R.cooldownBalance.slowDurationBonusSeconds, unit: 's' },
@@ -353,6 +354,7 @@
       [charge, true],
     ])
       add(f, 'cooldown', 'Cooldown', game.skillCooldown(slot, charged), 's');
+    add(charge, 'preparation', 'Preparation time', game.skillPreparationTime(slot), 's');
     let auto = null;
     if (slot === 1 && cls === 'rogue') {
       const cfg = R.rogueHeroFoundation.basic,

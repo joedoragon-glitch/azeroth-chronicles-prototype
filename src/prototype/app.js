@@ -1449,6 +1449,7 @@
     'Push distance': 'Distancia de empuje',
     'Silence duration': 'Duración de Silencio',
     'Recovery rules': 'Reglas de recuperación',
+    'Preparation time': 'Tiempo de preparación',
     'Tap and Charged recover independently.': 'Normal y cargada se recuperan por separado.',
     'Charged starts both recovery timers and requires both to be ready.':
       'La cargada inicia ambas recuperaciones y requiere que ambas estén listas.',
@@ -3474,8 +3475,8 @@
           'Using skills',
           explain(
             'Using skills',
-            'Tap for normal; hold at least 0.35s and release for charged. The 0.65s preparation finishes automatically. Upgraded forms share recovery; distinct tactical forms recover separately. Automatic Skill 1 basics continue separately. See the Skill journal.',
-            'Toca para normal; mantén al menos 0,35 s y suelta para cargada. La preparación de 0,65 s termina automáticamente. Las formas mejoradas comparten recuperación; las formas tácticas distintas se recuperan por separado. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
+            'Tap for normal; hold at least 0.35s and release for charged. Preparation finishes automatically; powerful skills take longer. Upgraded forms share recovery; distinct tactical forms recover separately. Automatic Skill 1 basics continue separately. See the Skill journal.',
+            'Toca para normal; mantén al menos 0,35 s y suelta para cargada. La preparación termina automáticamente; las habilidades poderosas tardan más. Las formas mejoradas comparten recuperación; las formas tácticas distintas se recuperan por separado. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
           ),
         ),
         action(
@@ -8786,7 +8787,10 @@
     return tr(labels[game.hero.class]?.[slot] || skillNames[slot - 1]);
   };
   function chargeSeconds() {
-    return PrototypeRules.chargedSkills?.holdSeconds || 0.65;
+    const pending = game?.partyChargeState(game.hero);
+    return pending && charge && pending.slot === charge.slot
+      ? pending.readyAt - pending.started
+      : game?.skillPreparationTime(charge?.slot) ?? PrototypeRules.chargedSkills.holdSeconds;
   }
   function chargeTapSeconds() {
     return PrototypeRules.chargedSkills?.tapSeconds || 0.2;
@@ -9070,7 +9074,7 @@
         color,
       };
     const elapsed = Math.max(0, game.partyChargeNow() - charge.started),
-      progress = Math.min(1, elapsed / chargeSeconds());
+      progress = Math.min(1, (elapsed + 1e-9) / chargeSeconds());
     if (progress < 1)
       return {
         slot: charge.slot,
@@ -10803,7 +10807,7 @@
             chargeTapSeconds().toFixed(2) +
             's for normal · hold ' +
             queueInputRule().holdSeconds.toFixed(2) +
-            's then release for charged; preparation completes automatically' +
+            's then release for charged · ' + game.skillPreparationTime(slot).toFixed(2) + 's total preparation' +
             (game.independentSkillForms(slot)
               ? language === 'es' ? ' · Formas con recuperaciones independientes' : ' · Forms recover independently'
               : language === 'es'

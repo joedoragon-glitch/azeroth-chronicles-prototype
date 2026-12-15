@@ -162,9 +162,9 @@
       [
         'Interrupted charges',
         'HP damage can cancel an unfinished charged skill; brief retry recovery replaces its full cooldown.',
-        'Heroes and companions prepare charged skills for ' +
+        'Companions and ordinary hero techniques prepare for ' +
           charge.holdSeconds +
-          ' seconds. HP actually lost during preparation adds up: interruption needs at least ' +
+          ' seconds; powerful hero skills can take longer, as shown in the Skill Journal. HP actually lost during preparation adds up: interruption needs at least ' +
           percent(charge.interrupt.hpFraction) +
           '% of maximum HP, with a minimum of ' +
           charge.interrupt.minimumHp +
@@ -1478,12 +1478,12 @@
       'El Silencio termina al salir del campo o cuando expira; la inmunidad al daño no elimina el campo.',
     ],
     [
-      'Heroes and companions prepare charged skills for ',
-      'Héroes y compañeros preparan habilidades cargadas durante ',
+      'Companions and ordinary hero techniques prepare for ',
+      'Los compañeros y las técnicas normales del héroe se preparan durante ',
     ],
     [
-      ' seconds. HP actually lost during preparation adds up: interruption needs at least ',
-      ' segundos. El daño real a los PV durante la preparación se acumula: la interrupción exige al menos un ',
+      ' seconds; powerful hero skills can take longer, as shown in the Skill Journal. HP actually lost during preparation adds up: interruption needs at least ',
+      ' segundos; las habilidades poderosas del héroe pueden tardar más, como indica el Diario. El daño real a los PV durante la preparación se acumula: la interrupción exige al menos un ',
     ],
     ['% of maximum HP, with a minimum of ', '% de los PV máximos, con un mínimo de '],
     [
