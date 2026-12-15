@@ -4912,6 +4912,8 @@
         this.s.challenge.gameOver
       )
         return;
+      // React to actual enemy retreat decisions in simulation, never from rendering.
+      if (h.class === 'ranger') this.castReactiveHawk();
       this.advanceHeroSkillEffects(dt);
       this.updateProjectiles(dt);
       if (this.s.mode === 'arena') this.arenaContainActors();

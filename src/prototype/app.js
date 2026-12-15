@@ -1579,8 +1579,8 @@
     'Wide Arcane Beam: hit every enemy along the broad line':
       'Rayo arcano amplio: golpea a todos los enemigos en la línea ancha',
     'Fire three rapid arrows at one foe': 'Dispara tres flechas rápidas a un enemigo',
-    'Hawk Interception: pursue one foe and stop an active retreat':
-      'Intercepción del halcón: persigue a un enemigo e interrumpe una retirada activa',
+    'Hawk Interception: automatically pursues a withdrawing foe when ready; hold to launch manually':
+      'Intercepción del halcón: persigue automáticamente a un enemigo que se retira si está lista; mantén para lanzarla manualmente',
     'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.':
       'Ataca independientemente en movimiento o en reposo. Tres golpes al mismo enemigo culminan en daño de área; las formas normal y cargada no reinician el combo.',
     'Automatic Skill 1 basics attack independently. Tap for the normal technique. Hold to prepare the charged technique.':

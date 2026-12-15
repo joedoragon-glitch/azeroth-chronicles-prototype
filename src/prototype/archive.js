@@ -569,7 +569,7 @@
         8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–29% vulnerability. No immunity.',
       },
       ranger: {
-        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots, or hold Hawk Interception. The bird pursues one foe, and a successful catch can stop an active tactical retreat for a brief time; it cannot override a protected return.',
+        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. Hawk Interception automatically pursues a nearby withdrawing enemy when its charged cooldown is ready, independently of Rapid Arrows. Hold to launch manually using the ordinary charged controls. A successful catch briefly stops an active tactical retreat, but never a protected return.',
         2: 'Tap Pinning Shot: two slowing arrows. Charge Pinning Volley: slow enemies along a line.',
         3: 'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.',
         4: 'Tap Movement Haste: move 25% faster. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.',
@@ -1132,8 +1132,8 @@
       'Aprendiste a manejar la espada antes de rescatar a estos especialistas. Los golpes básicos son automáticos; toca Golpe radiante para un disparo sagrado o mantén Cruz radiante para dos pulsos en forma de cruz. Ambas técnicas mejoran con el mismo rango.',
     'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike every foe along a broad, obstacle-limited line.':
       'Veo que ya conoces los fundamentos del combate arcano. Los ataques automáticos forman una secuencia de tres golpes; toca Rayo arcano para concentrarte en un enemigo o mantén Rayo arcano amplio para alcanzar a todos los enemigos en una línea ancha limitada por obstáculos.',
-    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots, or hold Hawk Interception. The bird pursues one foe, and a successful catch can stop an active tactical retreat for a brief time; it cannot override a protected return.':
-      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Toca Flechas rápidas para tres disparos o mantén Intercepción del halcón. El ave persigue a un enemigo y puede interrumpir una retirada táctica durante un breve tiempo, pero no una vuelta protegida.',
+    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. Hawk Interception automatically pursues a nearby withdrawing enemy when its charged cooldown is ready, independently of Rapid Arrows. Hold to launch manually using the ordinary charged controls. A successful catch briefly stops an active tactical retreat, but never a protected return.':
+      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Toca Flechas rápidas para tres disparos. Intercepción del halcón persigue automáticamente a un enemigo cercano que se retira cuando su recarga cargada está lista, independientemente de Flechas rápidas. Mantén para lanzarla manualmente con los controles cargados normales. Una captura interrumpe brevemente una retirada táctica, pero nunca una vuelta protegida.',
     'Automatic basics: ': 'Ataques básicos automáticos: ',
     'Tap: ': 'Normal: ',
     'Charged: ': 'Cargada: ',

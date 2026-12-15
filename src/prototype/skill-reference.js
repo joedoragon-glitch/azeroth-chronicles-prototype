@@ -121,7 +121,7 @@
         'Rapid Arrows',
         'Automatic bow combo / rapid arrows / hunting hawk',
         'Fire three rapid arrows at one foe',
-        'Hawk Interception: pursue one foe and stop an active retreat',
+        'Hawk Interception: automatically pursues a withdrawing foe when ready; hold to launch manually',
       ],
       [
         'Pinning Shot',

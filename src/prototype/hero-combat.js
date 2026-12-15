@@ -1849,7 +1849,32 @@
         };
         return true;
       }
-      cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false, queued = false) {
+      // The automatic interception is independent of the basic/Tap recovery.
+      // A native retreat is required; the hero's selected target and order stay put.
+      castReactiveHawk() {
+        const h = this.hero;
+        if (h.class !== 'ranger' || h.hp <= 0 || !h.skills[0] ||
+            (h.chargedCd?.[0] || 0) > 0 || this.peace ||
+            this.s.challenge.pending || this.s.challenge.gameOver ||
+            h.deathRollHeld || h.keeperHeld || this.tacticalScatterState(h) ||
+            this.mageSilenceActive(h) || this.partyChargeRecovery(h) > 0 ||
+            h.mp < this.skillManaCost(1, h.skills[0], true)) return false;
+        const range = this.heroSkillRange(1, true);
+        let chosen = null, closest = Infinity;
+        for (const e of this.zone().enemies) {
+          const gap = dist(h, e);
+          if (gap > range || e.hp <= 0 || e.neutral || e.returning ||
+              !this.hawkRetreatKind(e) || !this.automaticHeroTargetAllowed(e) ||
+              !this.tacticalDirectTargetable(e) || !this.line(h, e)) continue;
+          if (gap < closest || (gap === closest && chosen && this.idOrder(e, chosen) < 0)) {
+            chosen = e; closest = gap;
+          }
+        }
+        return chosen ? this.cast(1, chosen.id, true, null, false, false, true) : false;
+      }
+      cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false, queued = false, reactiveHawk = false) {
+        if (reactiveHawk && (this.hero.class !== 'ranger' || slot !== 1 || !charged ||
+            automatic || queued || this.hero.hp <= 0)) return false;
         // Rogue songs keep their performer-centered area. Only a queued
         // request may walk into range before calling the ordinary resolver.
         if (this.hero.class === 'rogue') {
@@ -1906,7 +1931,7 @@
         }
         if (
           !rank ||
-          (automatic && slot === 1
+          (reactiveHawk ? (this.hero.chargedCd?.[0] || 0) > 0 : automatic && slot === 1
             ? (this.hero.basicCd || 0) > 0
             : !this.skillReady(slot, isCharged)) ||
           this.peace
@@ -1932,7 +1957,8 @@
             (e) =>
               e.hp > 0 &&
               !e.neutral &&
-              (!automatic || this.automaticHeroTargetAllowed(e)) &&
+              (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e)) &&
+              (!reactiveHawk || (e.id === targetId && !!this.hawkRetreatKind(e))) &&
               !this.attackResetProtected(e) &&
               this.tacticalDirectTargetable(e) &&
               dist(e, this.hero) <= range &&
@@ -1973,7 +1999,7 @@
         if (requiresTarget && !target) {
           // Covering fire during movement never authorizes pursuit, even when
           // an old selected/combo target remains valid beyond attack range.
-          if (automatic) return false;
+          if (automatic || reactiveHawk) return false;
           // A manually targeted out-of-range skill cannot hijack an explicitly
           // selected map journey. No chase, mana use or cooldown; keep walking.
           // Outside navigation the original deliberate skill approach applies.
@@ -2034,7 +2060,9 @@
         this.hero.mp -= cost;
         // Manual skills and automatic basics have no authority to toggle
         // the player's timed Recall command; each retains its own cooldown.
-        if (automatic && slot === 1) {
+        if (reactiveHawk) {
+          this.hero.chargedCd[i] = this.skillCooldown(slot, true);
+        } else if (automatic && slot === 1) {
           this.hero.basicCd = this.basicSkillCooldown();
         } else if (slot === 3 && this.hero.class === 'paladin' && !isCharged) {
           this.hero.cd[i] = 0; // Shield Stance begins recovery when lowered.
@@ -2043,7 +2071,7 @@
           this.hero.cd[i] = this.skillCooldown(slot, false);
           if (isCharged) this.hero.chargedCd[i] = this.skillCooldown(slot, true);
         }
-        if (target && requiresTarget) this.s.heroTarget = selected?.id || target.id;
+        if (!reactiveHawk && target && requiresTarget) this.s.heroTarget = selected?.id || target.id;
         if (dashTo) this.move(this.hero, dashTo, dist(this.hero, dashTo) + 1, 1);
         const power = this.power();
         // Native Stage 2 hook: only Skill 1 is wired at this checkpoint.
@@ -2065,6 +2093,7 @@
           slot,
           charged: isCharged,
           automaticBasic: automatic && slot === 1,
+          ...(reactiveHawk ? { reactiveHawk: true } : {}),
           x: this.hero.x,
           y: this.hero.y,
           fromX: dashFrom?.x ?? this.hero.x,
@@ -2240,7 +2269,7 @@
               ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
               encountersAtStart,
             };
-          this.engage(target);
+          if (!reactiveHawk) this.engage(target);
           if (this.hero.class === 'paladin') {
             const cross = {
               ...snapshot,
