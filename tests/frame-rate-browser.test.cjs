@@ -46,8 +46,8 @@ async function enterPlayableGame(page) {
       await page.locator('#title-continue').click();
     } else {
       await page.locator('#title-new').click();
-      await page.getByRole('button', {name: /^Choose Hero/}).click();
       await page.getByRole('button', {name: /Paladin/}).first().click();
+      await page.locator('#modal-actions button.menu-primary').click();
     }
   }
   await page.waitForFunction(() =>
