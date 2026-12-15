@@ -95,6 +95,12 @@ Each milestone gets its own focused commits, applicable regression tests, explic
 
 No claim of physical-device, real-keyboard/browser-focus or screen-reader certification is made by the production-shell mock tests.
 
+## 14 December 2026 — owner-approved sound panel refinement
+
+The former Step 3 button-switch and explanatory copy are historical, superseded by the owner-approved dedicated sound-settings view on this candidate branch. The Music and sound dialog contains five native range controls with aligned labels/percentages, then a native labeled mute checkbox. No introductory copy, separate volume heading, or button-sized mute explanation. Wide logical viewports use two columns and three rows; small widths preserve one-column scrolling. The checkbox label is a full-size tap target and native keyboard interaction is preserved. All five sliders remain adjustable while muted.
+
+No audio defaults, recordings, gains, mixer behavior, save schema or other menu layouts change. Use the existing profile persistence callback, not campaign serialization. The separate default-mix PR #928 is independent. Verify bilingual production-shell settings persistence, no campaign writes, actual Chromium/WebKit touch and keyboard operation, 800×375 and 912×420 no-scroll geometry, 740×340 safe scrolling, and Back. Native hardware and personal aesthetic review are distinct from browser emulation. Owner authorized merge after successful exact-head acceptance; no Pages publication authorized (merge with `[no-pages]`).
+
 ## Step 3 validation gates
 
 - `tests/game-menu-ui.test.cjs`: actual bilingual production-shell traversal, five independent sliders, 0/100/37% adjustments and readouts, immediate persistence, mute preserving levels, reopening, sound window staying open, and unchanged campaign state.
