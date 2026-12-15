@@ -950,7 +950,7 @@
         // Finale enhances Rogue's skill damage, not her automatic basics.
         if (source === 'hero' && this.hero.class === 'rogue' && !options?.automaticBasic)
           amount *= 1 + (this.rogueSongBoon(this.hero, 'finale')?.specialDamage || 0);
-        if ((e.fractureUntil || 0) > this.s.time) amount *= 1 + (e.fractureFraction || 0);
+        if ((e.fractureUntil || 0) > this.s.time) amount *= 1 + this.fractureState(e).fraction;
         const actualDamage = Math.max(0, Math.min(e.hp, amount));
         const reflected =
           e.captainProfile === 'supply-crown' && e.captainReflect > 0 ? actualDamage * 0.3 : 0;
@@ -1471,7 +1471,7 @@
                 );
             }
             if (landed && p.fractureFraction)
-              this.fractureEnemy(victim, p.fractureFraction, p.fractureDuration);
+              this.fractureEnemy(victim, p.fractureFraction, p.fractureDuration, p.fractureTechnique);
             if (landed && p.tauntDuration) {
               const duration =
                 victim.type === 'boss' ? Math.min(2.5, p.tauntDuration) : p.tauntDuration;

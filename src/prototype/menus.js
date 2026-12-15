@@ -799,7 +799,7 @@
           sections: [
             {
               title: 'Controls',
-              text: 'Charged starts both recovery timers: short Tap and longer Charged. Tap returns after its own cooldown, even while Charged is still recovering. Tapping does not restart the charged lock. Charged needs both timers ready. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.',
+              text: 'Most charged skills start both recovery timers. Mage Fracture and Rupture are the exception: each starts and waits for only its own timer. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.',
             },
             {
               title: 'Reading effects',

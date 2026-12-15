@@ -1184,7 +1184,8 @@
       if (e.slow > 0) marks.push(['ice', palettes.frost[0], e.slowStacks || 1]);
       if ((e.tauntUntil || 0) > now) marks.push(['judgment', palettes.holy[0]]);
       if (game.rogueEnemyWithered(e)) marks.push(['wither', palettes.jingle[0]]);
-      if ((e.fractureUntil || 0) > now) marks.push(['fracture', palettes.arcane[0]]);
+      if ((e.fractureUntil || 0) > now)
+        marks.push(['fracture', palettes.arcane[0], game.fractureState?.(e).count || 1]);
       if ((e.weakenUntil || 0) > now) marks.push(['sunder', palettes.holy[0]]);
       if (!marks.length) continue;
       const item = { p, marks, priority };
@@ -1211,7 +1212,7 @@
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.5;
         glyph(ctx, x, y, motif, 4);
-        if (motif === 'ice' && stacks > 1) {
+        if ((motif === 'ice' || motif === 'fracture') && stacks > 1) {
           ctx.fillStyle = '#17242be8';
           ctx.fillRect(x + 6, y - 5, 21, 10);
           ctx.fillStyle = '#e2fbff';

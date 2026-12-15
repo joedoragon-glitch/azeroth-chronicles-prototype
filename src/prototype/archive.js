@@ -175,7 +175,7 @@
       [
         'Weaken and Fracture',
         'Weaken lowers an enemy’s damage; Fracture increases the damage it takes.',
-        'Paladin weakening reduces the affected enemy’s outgoing damage for its actual duration. Mage Fracture is vulnerability, not Slow or Silence: the strongest active vulnerability applies once, helping hero and companion hits. Fracture never adds multiple percentages together. Charged Cataclysm gives a stronger but shorter burst window than the longer Skill 4 vulnerability.',
+        'Paladin weakening reduces the affected enemy’s outgoing damage for its actual duration. Mage Fracture is vulnerability, not Slow or Silence: the active percentages from Fracture, Rupture and Cataclysm add together, helping hero and companion hits. Each technique refreshes only its own duration, and expires independently. Charged Cataclysm gives a stronger but shorter burst window than the longer Skill 4 vulnerability.',
       ],
       [
         'Taunt',
@@ -562,7 +562,7 @@
           slowDuration(R, R.chargedSkills.second.mage.slow + 7 * R.chargedSkills.second.mage.slowStep) +
           's.',
         3: 'Tap Spell Interrupt: a dodgeable bolt cancels one warned attack on contact. Charge Silence Field: block special skills for enemies, you and companions inside.',
-        4: 'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: stronger vulnerability on a group; no stacking.',
+        4: 'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.',
         5: 'Tap Force Pulse: knock back up to 6 enemies. Charge Force Wave: stronger push on up to 8. Neither slows.',
         6: 'Tap: a slowing magic shot. Charge: stronger focused beam and longer slow.',
         7: 'Tap Arcane Chain: strike up to 3 foes. Charge Chainstorm: stronger chain against up to 5. No slow.',
@@ -1324,8 +1324,8 @@
       'Toque: Proyectil de Escarcha daña y ralentiza a un enemigo durante 2–2.2 s. Carga: Explosión de Escarcha ralentiza a los enemigos próximos durante 3.2–4.2 s.',
     'Tap Spell Interrupt: a dodgeable bolt cancels one warned attack on contact. Charge Silence Field: block special skills for enemies, you and companions inside.':
       'Toque: Interrupción de Hechizo lanza un proyectil esquivable que cancela un ataque advertido si impacta. Carga: Campo de Silencio bloquea las habilidades especiales dentro de su área, tanto de enemigos como tuyas y de compañeros.',
-    'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: stronger vulnerability on a group; no stacking.':
-      'Toque: Fractura Arcana lanza un proyectil esquivable que daña y aumenta el daño recibido por un enemigo. Carga: Ruptura Arcana aplica una vulnerabilidad más fuerte a un grupo, sin acumulación.',
+    'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.':
+      'Toque: Fractura Arcana lanza un proyectil esquivable que daña y aumenta el daño recibido por un enemigo. Carga: Ruptura Arcana aplica vulnerabilidad a un grupo. Ambas se recuperan de forma independiente y se acumulan con Cataclismo.',
     'Tap Force Pulse: knock back up to 6 enemies. Charge Force Wave: stronger push on up to 8. Neither slows.':
       'Toque: Pulso de Fuerza empuja a un máximo de 6 enemigos. Carga: Ola de Fuerza empuja con más fuerza a un máximo de 8. Ninguna ralentiza.',
     'Tap: a slowing magic shot. Charge: stronger focused beam and longer slow.':
@@ -1511,12 +1511,12 @@
       'Fractura de la maga es vulnerabilidad, no Ralentización ni Silencio:',
     ],
     [
-      'the strongest active vulnerability applies once, helping hero and companion hits.',
-      'la vulnerabilidad activa más fuerte se aplica una sola vez y mejora los golpes de tu personaje y sus compañeros.',
+      'the active percentages from Fracture, Rupture and Cataclysm add together, helping hero and companion hits.',
+      'los porcentajes activos de Fractura, Ruptura y Cataclismo se suman y mejoran los golpes de tu personaje y sus compañeros.',
     ],
     [
-      'Fracture never adds multiple percentages together.',
-      'Fractura nunca suma varios porcentajes entre sí.',
+      'Each technique refreshes only its own duration, and expires independently.',
+      'Cada técnica renueva solo su propia duración y termina de forma independiente.',
     ],
     [
       'Judgment and Grand Judgment redirect ordinary target choice only while the Paladin is alive, reachable and visible.',

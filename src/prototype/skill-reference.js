@@ -81,7 +81,7 @@
         'Vulnerability / group rupture',
         'Dodgeable bolt: damage and vulnerability',
         'Arcane Rupture: area damage and vulnerability',
-        'Fracture never stacks; the stronger effect applies.',
+        'Fracture, Rupture and Cataclysm add their vulnerability percentages while active. Each technique refreshes its own duration; Fracture and Rupture recover independently.',
       ],
       [
         'Force Pulse',
@@ -106,7 +106,7 @@
         'Area burst / brief fracture',
         'Blast around the target; primary hit strongest',
         'Arcane Cataclysm: bigger blast and brief vulnerability',
-        'No healing or immunity. Fracture is nonstacking.',
+        'No healing or immunity. Cataclysm stacks additively with Fracture and Rupture.',
       ],
     ],
     // Working prototype names until the owner revisits bell-staff lore.

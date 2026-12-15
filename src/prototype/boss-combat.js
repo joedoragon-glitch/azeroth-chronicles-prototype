@@ -532,6 +532,7 @@
           'weakenFraction',
           'fractureUntil',
           'fractureFraction',
+          'mageFractures',
           'passiveAerialUntil',
           'passiveRepairReadyAt',
           'passiveVeteranUntil',

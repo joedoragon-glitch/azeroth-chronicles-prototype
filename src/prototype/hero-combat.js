@@ -56,12 +56,29 @@
           cfg.fraction + steps * cfg.step,
         );
       }
-      fractureEnemy(e, fraction, duration) {
-        // One strongest fracture applies at a time. A weaker repeat never downgrades it.
-        if ((e.fractureUntil || 0) <= this.s.time || fraction >= (e.fractureFraction || 0)) {
-          e.fractureFraction = fraction;
-          e.fractureUntil = this.s.time + duration;
+      fractureState(e) {
+        // One independent, expiring contribution per Mage technique.
+        if (!e.mageFractures) return (e.fractureUntil || 0) > this.s.time
+          ? { fraction: e.fractureFraction || 0, count: 1, until: e.fractureUntil }
+          : { fraction: 0, count: 0, until: 0 };
+        let fraction = 0, count = 0, until = 0;
+        for (const key of ['fracture', 'rupture', 'cataclysm']) {
+          const effect = e.mageFractures[key];
+          if (!effect || effect.until <= this.s.time) continue;
+          fraction += effect.fraction;
+          count++;
+          until = Math.max(until, effect.until);
         }
+        return { fraction, count, until };
+      }
+      fractureEnemy(e, fraction, duration, technique = 'fracture') {
+        if (!['fracture', 'rupture', 'cataclysm'].includes(technique)) return;
+        const effects = e.mageFractures || (e.mageFractures = {});
+        // Refresh only this technique. A repeat never adds another copy.
+        effects[technique] = { fraction, until: this.s.time + duration };
+        const state = this.fractureState(e);
+        e.fractureFraction = state.fraction;
+        e.fractureUntil = state.until;
       }
       shieldPush(e, push) {
         // Respect solid terrain and the original boss arena. Never teleport or
@@ -349,6 +366,7 @@
                 foe,
                 cfg.fracture + steps * cfg.fractureStep,
                 this.criticalHeroValue(criticalReceipt, cfg.fractureDuration + steps * cfg.fractureDurationStep, 'vulnerabilityDuration'),
+                'cataclysm',
               );
             if (hero.class === 'paladin' && charged && cfg.weaken)
               this.weakenEnemy(foe, hero.skills[7]);
@@ -699,9 +717,17 @@
       basicSkillCooldown() {
         return R.chargedSkills.first.basicSeconds * (1 - this.heroCooldownReduction());
       }
+      independentSkillForms(slot) {
+        return this.hero.class === 'mage' && slot === 4;
+      }
+      skillFormWait(slot, charged = false) {
+        const i = slot - 1, normal = this.hero.cd[i] || 0;
+        if (!charged) return normal;
+        const charge = this.hero.chargedCd?.[i] || 0;
+        return this.independentSkillForms(slot) ? charge : Math.max(normal, charge);
+      }
       skillReady(slot, charged = false) {
-        const i = slot - 1;
-        return (this.hero.cd[i] || 0) <= 0 && (!charged || (this.hero.chargedCd?.[i] || 0) <= 0);
+        return this.skillFormWait(slot, charged) <= 0;
       }
       // Auto basics may cover a nearer lawful enemy while a deliberate selection
       // remains outside BASIC reach. Never clear/replace that selection: manual
@@ -2042,8 +2068,10 @@
         } else if (slot === 3 && this.hero.class === 'paladin' && !isCharged) {
           this.hero.cd[i] = 0; // Shield Stance begins recovery when lowered.
         } else {
-          // Charged starts both recoveries. Tap changes only normal readiness.
-          this.hero.cd[i] = this.skillCooldown(slot, false);
+          // Mage Fracture/Rupture recover independently; all other forms
+          // keep the shared lock.
+          if (!isCharged || !this.independentSkillForms(slot))
+            this.hero.cd[i] = this.skillCooldown(slot, false);
           if (isCharged) this.hero.chargedCd[i] = this.skillCooldown(slot, true);
         }
         if (target && requiresTarget) this.s.heroTarget = selected?.id || target.id;
@@ -2715,6 +2743,7 @@
               if (!isCharged) {
                 this.launchTargetedHeroSkill(enemy, 4, damage, 'magic', {
                   effect: 'arcane-fracture',
+                  fractureTechnique: 'fracture',
                   fractureFraction: advanced.fraction + steps * advanced.fractionStep,
                   fractureDuration: this.criticalHeroValue(
                     criticalReceipt, advanced.duration + steps * advanced.durationStep,
@@ -2734,6 +2763,7 @@
                     criticalReceipt, advanced.duration + steps * advanced.durationStep,
                     'vulnerabilityDuration',
                   ),
+                  'rupture',
                 );
                 hits++;
               }

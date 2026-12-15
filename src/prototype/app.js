@@ -1501,8 +1501,8 @@
     'Dodgeable bolt: damage and vulnerability': 'Proyectil esquivable: daño y vulnerabilidad',
     'Arcane Rupture: area damage and vulnerability':
       'Arcane Rupture: daño en área y vulnerabilidad',
-    'Fracture never stacks; the stronger effect applies.':
-      'La vulnerabilidad no se acumula; se aplica la más fuerte.',
+    'Fracture, Rupture and Cataclysm add their vulnerability percentages while active. Each technique refreshes its own duration; Fracture and Rupture recover independently.':
+      'Fractura, Ruptura y Cataclismo suman sus porcentajes de vulnerabilidad mientras estén activos. Cada técnica renueva su propia duración; Fractura y Ruptura se recuperan de forma independiente.',
     'Damage and push nearby foes': 'Daña y empuja a enemigos cercanos',
     'Force Wave: wider damage and stronger push': 'Force Wave: más área y empuje más fuerte',
     'Magic projectile + brief slow': 'Proyectil mágico y lentitud breve',
@@ -1513,8 +1513,8 @@
       'Explosión alrededor del objetivo; más daño al principal',
     'Arcane Cataclysm: bigger blast and brief vulnerability':
       'Arcane Cataclysm: explosión mayor y vulnerabilidad breve',
-    'No healing or immunity. Fracture is nonstacking.':
-      'Sin curación ni inmunidad. La vulnerabilidad no se acumula.',
+    'No healing or immunity. Cataclysm stacks additively with Fracture and Rupture.':
+      'Sin curación ni inmunidad. Cataclismo se acumula de forma aditiva con Fractura y Ruptura.',
     'Arrow combo; third hit fans out': 'Combo de flechas; el tercer golpe se abre en abanico',
     'Rapid Triple Shot: fire three arrows': 'Rapid Triple Shot: dispara tres flechas',
     'Two arrows slow one foe': 'Dos flechas ralentizan a un enemigo',
@@ -1585,8 +1585,8 @@
       'Ataca independientemente en movimiento o en reposo. Tres golpes al mismo enemigo culminan en daño de área; las formas normal y cargada no reinician el combo.',
     'Automatic Skill 1 basics attack independently. Tap for the normal technique. Hold to prepare the charged technique.':
       'Los ataques básicos automáticos de la habilidad 1 funcionan aparte. Toca para la técnica normal; mantén para preparar la cargada.',
-    'Charged starts both recovery timers: short Tap and longer Charged. Tap returns after its own cooldown, even while Charged is still recovering. Tapping does not restart the charged lock. Charged needs both timers ready. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.':
-      'La cargada inicia las recuperaciones normal corta y cargada larga. La normal vuelve al acabar su recuperación, incluso si la cargada sigue ocupada. Usar normal no reinicia cargada; para cargar ambas deben estar listas. Toca para poner normal en cola o mantén brevemente para cargada. Un golpe fuerte interrumpe la preparación.',
+    'Most charged skills start both recovery timers. Mage Fracture and Rupture are the exception: each starts and waits for only its own timer. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.':
+      'La mayoría de habilidades cargadas inician ambas recuperaciones. Fractura y Ruptura de la maga son la excepción: cada una inicia y espera solo su propia recuperación. Toca para poner normal en cola o mantén brevemente para cargada. Un golpe fuerte interrumpe la preparación.',
     'Automatic basics, Tap and Charged use this rank.':
       'Los ataques básicos, la normal y la cargada usan el mismo rango.',
     'Rank 1 is self-taught; rescued specialists refine it.':
@@ -3469,16 +3469,16 @@
           'Using skills',
           explain(
             'Using skills',
-            'Tap for normal, hold until CHARGED and release. Charged starts the short Tap cooldown and its own longer one; Tap returns earlier without extending Charged. Automatic Skill 1 basics continue separately. See the Skill journal.',
-            'Toca para normal o mantén hasta CARGADA y suelta. La cargada inicia ambas recuperaciones; normal vuelve antes y no prolonga cargada. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
+            'Tap for normal, hold until CHARGED and release. Most charged skills start both cooldowns; Mage Fracture and Rupture recover separately. Automatic Skill 1 basics continue separately. See the Skill journal.',
+            'Toca para normal o mantén hasta CARGADA y suelta. La mayoría de cargadas inician ambas recuperaciones; Fractura y Ruptura se recuperan por separado. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
           ),
         ),
         action(
           'Queued skills',
           explain(
             'Queued skills',
-            'During Tap recovery, tap to queue normal. Hold briefly to queue Charged until both timers are ready. A ready Tap can be used while Charged recovers. Blue numbers mean normal; gold means charged.',
-            'Mientras normal se recupera, tócala para ponerla en cola. Mantén brevemente para poner cargada en cola hasta que ambas recuperaciones terminen. Normal puede usarse aunque cargada siga en recuperación. Azul: normal; dorado: cargada.',
+            'During recovery, tap to queue normal or briefly hold to queue Charged until its required timers are ready. Fracture and Rupture need only their own timer. Blue numbers mean normal; gold means charged.',
+            'Durante la recuperación, toca para poner normal en cola o mantén brevemente para cargada hasta que sus recuperaciones necesarias terminen. Fractura y Ruptura solo necesitan la suya. Azul: normal; dorado: cargada.',
           ),
         ),
         action(
@@ -8964,7 +8964,7 @@
   function startChargeClock() {
     if (!charge || charge.started !== null) return false;
     syncPartyChargeClock();
-    if ((game.hero.chargedCd?.[charge.slot - 1] || 0) > 0) return false;
+    if (!game.skillReady(charge.slot, true)) return false;
     if (!game.beginPartyCharge(game.hero, charge.slot)) return false;
     charge.started = game.partyChargeState(game.hero).started;
     // Record which protected encounters were active at the instant charging began.
@@ -8996,8 +8996,7 @@
     if (charge.autoRelease && game.hero.order?.type === 'skill-approach') return false;
     if (charge.autoRelease && (!queuedInputReady(charge) || !charge.charged)) return false;
     if (
-      game.hero.cd[charge.slot - 1] <= 0 &&
-      (game.hero.chargedCd?.[charge.slot - 1] || 0) <= 0 &&
+      game.skillReady(charge.slot, true) &&
       game.partyChargeRecovery(game.hero) <= 0
     )
       return startChargeClock();
@@ -9014,8 +9013,7 @@
         ready:
           queuedInputReady(request) &&
           queuedCharges.get(request.slot) === request &&
-          game.hero.cd[request.slot - 1] <= 0 &&
-          (!request.charged || (game.hero.chargedCd?.[request.slot - 1] || 0) <= 0),
+          game.skillReady(request.slot, request.charged),
         charging: charge === request && request.started !== null,
         color: request.charged ? '#f6d77a' : '#9dc6dd',
       };
@@ -9058,8 +9056,7 @@
         ready: false,
         waiting: true,
         cooldown: Math.max(
-          game.hero.cd[charge.slot - 1],
-          charge.charged ? game.hero.chargedCd?.[charge.slot - 1] || 0 : 0,
+          game.skillFormWait(charge.slot, charge.charged),
           game.partyChargeRecovery(game.hero),
         ),
         cost,
@@ -9213,8 +9210,8 @@
   function chargeFailureStatus(slot, charged) {
     const rank = game.hero.skills[slot - 1],
       cost = game.skillManaCost(slot, rank, charged);
-    if (game.hero.cd[slot - 1] > 0) {
-      status('Skill ' + slot + ' · ' + cooldownText(game.hero.cd[slot - 1]) + 's.');
+    if (!game.skillReady(slot, charged)) {
+      status('Skill ' + slot + ' · ' + cooldownText(game.skillFormWait(slot, charged)) + 's.');
       return;
     }
     if (game.hero.mp < cost) {
@@ -9299,8 +9296,7 @@
       const quickTap =
           !charge.queued && game.partyChargeNow() - charge.pressedAt < chargeTapSeconds(),
         remaining = Math.max(
-          game.hero.cd[slot - 1],
-          game.hero.chargedCd?.[slot - 1] || 0,
+          game.skillFormWait(slot, true),
           game.partyChargeRecovery(game.hero),
         );
       cancelCharge();
@@ -9399,8 +9395,7 @@
       .find(
         (request) =>
           queuedInputReady(request) &&
-          game.hero.cd[request.slot - 1] <= 0 &&
-          (!request.charged || (game.hero.chargedCd?.[request.slot - 1] || 0) <= 0) &&
+          game.skillReady(request.slot, request.charged) &&
           (!request.charged || game.partyChargeRecovery(game.hero) <= 0),
       );
     if (ready) charge = ready;
@@ -9433,7 +9428,7 @@
       updateHUD();
       return;
     }
-    if ((game.hero.chargedCd?.[charge.slot - 1] || 0) > 0) return;
+    if (!game.skillReady(charge.slot, true)) return;
     const state = chargePresentation();
     if (!charge || !state || state.state === 'waiting' || state.state === 'charging') return;
     if (state.ready && !queuedTargetAllowed(charge, chargeTarget(charge.slot, charge.targetId))) {
@@ -10774,16 +10769,18 @@
       b.dataset.queuedForm = queuedRequest ? (queuedRequest.charged ? 'charged' : 'normal') : '';
       const revealed = game.skillRevealed(slot),
         normalWait = h.cd[i] || 0,
-        chargedWait = h.chargedCd?.[i] || 0,
+        chargedWait = game.skillFormWait(slot, true),
         chargeTip = canChargeSlot(slot)
           ? ' · Tap under ' +
             chargeTapSeconds().toFixed(2) +
             's for normal · hold ' +
             chargeSeconds().toFixed(2) +
             's for charged' +
-            (language === 'es'
-              ? ' · La cargada inicia ambas recuperaciones; la normal vuelve antes'
-              : ' · Charged starts both recoveries; Tap returns sooner without extending Charged') +
+            (game.independentSkillForms(slot)
+              ? language === 'es' ? ' · Formas con recuperaciones independientes' : ' · Forms recover independently'
+              : language === 'es'
+                ? ' · La cargada inicia ambas recuperaciones; la normal vuelve antes'
+                : ' · Charged starts both recoveries; Tap returns sooner without extending Charged') +
             ' · ' +
             (language === 'es' ? 'Normal ' : 'Tap ') +
             (normalWait > 0
@@ -10793,8 +10790,8 @@
                 : 'ready') +
             ' · ' +
             (language === 'es' ? 'Cargada ' : 'Charged ') +
-            (Math.max(normalWait, chargedWait) > 0
-              ? cooldownText(Math.max(normalWait, chargedWait)) + 's'
+            (chargedWait > 0
+              ? cooldownText(chargedWait) + 's'
               : language === 'es'
                 ? 'lista'
                 : 'ready') +
@@ -10838,8 +10835,8 @@
                   ? 'lista'
                   : 'ready') +
               (language === 'es' ? ' · Cargada ' : ' · Charged ') +
-              (Math.max(normalWait, chargedWait) > 0
-                ? cooldownText(Math.max(normalWait, chargedWait)) + 's'
+              (chargedWait > 0
+                ? cooldownText(chargedWait) + 's'
                 : language === 'es'
                   ? 'lista'
                   : 'ready')
@@ -10879,14 +10876,14 @@
           : queuedCharges.has(slot)
             ? queuedSkillLabel(queuedRequest).replace(' ', '\n') +
               ' ' +
-              cooldownText(Math.max(h.cd[i], queuedRequest?.charged ? chargedWait : 0)) +
+              cooldownText(game.skillFormWait(slot, !!queuedRequest?.charged)) +
               's'
             : slot === 3 && h.class === 'paladin' && h.shieldStance > 0
               ? 'SHIELD ' + cooldownText(h.shieldStance)
               : !rank
                 ? 'Locked'
                 : h.cd[i] > 0
-                  ? cooldownText(h.cd[i])
+                  ? cooldownText(h.cd[i]) + (game.independentSkillForms(slot) && chargedWait <= 0 ? ' C✓' : '')
                   : chargedWait > 0
                     ? skillKeys()[i] + ' C' + cooldownText(chargedWait)
                     : skillKeys()[i];
