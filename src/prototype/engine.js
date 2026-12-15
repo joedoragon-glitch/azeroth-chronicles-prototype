@@ -78,6 +78,7 @@
   const archiveRestorationTrips = new WeakMap();
   // No tactical search frontier is serialized or allowed to grant a regroup.
   const tacticalRogueRouteSearches = new WeakMap();
+  const tacticalExtendedRouteSearches = new WeakMap();
   // Per-caster leader-heal cadence is independent of buffed ordinary casts.
   // Runtime-only WeakMap: no additional fields on saved enemy actors.
   const enemyLeaderHealRecovery = new WeakMap();
@@ -5503,6 +5504,7 @@
       this.clearCinderResponses(e);
       if (e) {
         tacticalRogueRouteSearches.delete(e);
+        tacticalExtendedRouteSearches.delete(e);
         this._tacticalRegroups?.delete(e.id);
         this._tacticalRogueNext?.delete(e.id);
         this._tacticalVisitedAllies?.delete(e.id);
@@ -5526,6 +5528,7 @@
       this._tacticalRegroups?.delete(e?.id);
       if (e) {
         tacticalRogueRouteSearches.delete(e);
+        tacticalExtendedRouteSearches.delete(e);
         e.path = [];
         e.routeAge = 0;
       }
@@ -5824,13 +5827,23 @@
     tacticalBeginExtendedRetreat(e) {
       // Dungeon bosses hold their rooms; field leaders can seek native
       // monsters within their existing territorial defense envelope.
-      if (this.isDungeon() || e.summon || !this.tacticalNeedsMoreSupport(e)) return false;
-      const cfg = R.tacticalFoundation,
-        z = this.zone();
-      // Avoid repeated expensive route probing against blocked outposts.
-      if ((this._tacticalExtendedSearchAfter?.get(e.id) || 0) > this.s.time) return false;
+      const z = this.zone(), decision = this.tacticalRogueRegroup(e);
+      let search = tacticalExtendedRouteSearches.get(e);
+      if (search && (search.zone !== z || search.fightStart !== e.fightStart ||
+          search.decision !== decision)) {
+        tacticalExtendedRouteSearches.delete(e);
+        search = null;
+      }
+      if (this.isDungeon() || e.summon || !e.aggro || e.hp <= 0 || e.neutral ||
+          e.returning || !this.tacticalNeedsMoreSupport(e)) {
+        tacticalExtendedRouteSearches.delete(e);
+        return false;
+      }
+      const cfg = R.tacticalFoundation;
+      // A pending search owns its cursor until completion; only a new
+      // selection spends the existing five-second admission cooldown.
+      if (!search && (this._tacticalExtendedSearchAfter?.get(e.id) || 0) > this.s.time) return false;
       if (!this._tacticalExtendedSearchAfter) this._tacticalExtendedSearchAfter = new Map();
-      this._tacticalExtendedSearchAfter.set(e.id, this.s.time + 5);
       if (!this._tacticalRegroups) this._tacticalRegroups = new Map();
       if (!this._tacticalTerritorialVisited) this._tacticalTerritorialVisited = new Map();
       const visited = this._tacticalTerritorialVisited.get(e.id) || new Set();
@@ -5839,6 +5852,7 @@
       const localVisited = this._tacticalVisitedAllies?.get(e.id);
       // Homes/posts, not magically acquired line-of-sight targets: inhabitants
       // know where the region's defenders usually live, even over the horizon.
+      if (!search) {
       const candidates = z.enemies
         .filter(
           (ally) =>
@@ -5868,7 +5882,21 @@
         if (idx >= 0) candidates.splice(idx, 1);
         candidates.unshift(traveling);
       }
-      for (const ally of candidates.slice(0, 8)) {
+      search = { zone: z, fightStart: e.fightStart, decision,
+        candidates: candidates.slice(0, 8), index: 0, pending: null };
+      tacticalExtendedRouteSearches.set(e, search);
+      this._tacticalExtendedSearchAfter.set(e.id, this.s.time + 5);
+      }
+      // All extended selections use the existing globally bounded tactical
+      // probe/node pool. Advance at most one candidate per call, even when a
+      // route finishes immediately; never invoke synchronous route() here.
+      while (search.index < search.candidates.length) {
+        const ally = search.candidates[search.index];
+        if (!z.enemies.includes(ally) || ally.hp <= 0 || ally.neutral || ally.returning) {
+          search.index++;
+          search.pending = null;
+          continue;
+        }
         const fellow = this.tacticalRogueRegroup(ally);
         // A guide is not the refuge: retain the living defender at the post
         // so defeating the guide cannot cancel another actor's withdrawal.
@@ -5879,11 +5907,38 @@
                   unit.id === fellow.allyId && unit.hp > 0 && !unit.neutral && !unit.returning,
               )
             : ally;
-        if (!refuge) continue;
+        if (!refuge) {
+          search.index++;
+          search.pending = null;
+          continue;
+        }
         const destination =
           fellow?.phase === 'extended' ? fellow.destination : refuge.home || refuge;
-        const path = this.route(e, destination);
-        if (!path.length) continue;
+        const radius = this.tacticalDefenderTerritory(e), post = this.tacticalDefenderPost(e);
+        const budget = e.type === 'boss' ? 340 : 400;
+        if (radius && (dist(destination, post) > radius - 55 || dist(destination, e) > budget)) {
+          search.index++;
+          search.pending = null;
+          continue;
+        }
+        const pending = search.pending;
+        // If the refuge identity changed, discard only that candidate's
+        // frontier. Fixed homes and copied destinations otherwise stay stable.
+        const reusable = pending && search.refugeId === refuge.id &&
+          dist(pending.target, destination) <= 20 ? pending : null;
+        const result = this.advanceBudgetedRoute(
+          reusable?.origin || e, reusable?.target || destination, 'tactical', reusable);
+        if (result.pending) {
+          search.pending = result.state;
+          search.refugeId = refuge.id;
+          return null;
+        }
+        search.pending = null;
+        search.index++;
+        const path = result.path;
+        // Escape covering movement may have displaced the actor while
+        // planning. Reject any now-obstructed initial leg.
+        if (!path.length || !this.clearSegment(e, path[0])) return null;
         let length = 0,
           previous = e,
           safe = true;
@@ -5896,27 +5951,16 @@
           }
           previous = point;
         }
-        const radius = this.tacticalDefenderTerritory(e),
-          post = this.tacticalDefenderPost(e);
         if (
           radius &&
           (dist(destination, post) > radius - 55 ||
             path.some((point) => dist(point, post) > radius - 25))
-        )
-          continue;
-        // Leaders may seek any living ally, including another boss/captain,
-        // but their retreat must remain a modest local reposition, not a
-        // cross-map chase hidden inside the larger native encounter leash.
-        if (radius) {
-          const budget = e.type === 'boss' ? 340 : 400;
-          if (
-            dist(destination, e) > budget ||
-            length > budget * 1.6 ||
-            path.some((point) => dist(point, e) > budget)
-          )
-            continue;
-        }
-        if (!safe || length > cfg.extendedRouteMaxLength) continue;
+        ) return null;
+        // Preserve the existing leader territory, reposition and route limits.
+        if (radius && (dist(destination, e) > budget || length > budget * 1.6 ||
+            path.some((point) => dist(point, e) > budget))) return null;
+        if (!safe || length > cfg.extendedRouteMaxLength) return null;
+        tacticalExtendedRouteSearches.delete(e);
         visited.add(ally.pack || ally.id);
         this._tacticalTerritorialVisited.set(e.id, visited);
         this._tacticalRegroups.set(e.id, {
@@ -5932,6 +5976,8 @@
         e.routeAge = 0;
         return true;
       }
+      tacticalExtendedRouteSearches.delete(e);
+      this._tacticalExtendedSearchAfter.set(e.id, this.s.time + 5);
       return false;
     }
     tacticalAdvanceExtendedRetreat(e, target, dt) {
@@ -6113,11 +6159,14 @@
           this.tacticalStopRogueRegroup(e);
           return false;
         }
-        const support = this.tacticalSeekRogueSupport(e, totalPressure);
+        const support = tacticalExtendedRouteSearches.has(e)
+          ? false : this.tacticalSeekRogueSupport(e, totalPressure);
         if (support === null || support) return true;
-        // Exhausting local support is not a reason to spam an attack.
         // Field inhabitants seek remembered, more distant occupied posts.
-        if (this.tacticalBeginExtendedRetreat(e)) return true;
+        // A pending route is not "no support"; never call guards or start an
+        // escape while the stationary decision still owns its search.
+        const extended = this.tacticalBeginExtendedRetreat(e);
+        if (extended !== false) return true;
         // Dungeon/side-dungeon leaders, or field leaders with no viable post,
         // can call temporary guards without altering native population.
         if (this.tacticalEmergencyCall(e)) {
@@ -6217,11 +6266,16 @@
         state.seekDelay -= dt;
         if (!committed && state.seekDelay <= 0) {
           state.seekDelay = 1;
-          const support = this.tacticalSeekRogueSupport(e, this.tacticalActiveTargetCount(e));
+          const support = tacticalExtendedRouteSearches.has(e)
+            ? false : this.tacticalSeekRogueSupport(e, this.tacticalActiveTargetCount(e));
           if (support) return true;
           if (support === null)
             state.seekDelay = 0; // keep fleeing, resume pending plan next update
-          else if (this.tacticalBeginExtendedRetreat(e)) return true;
+          else {
+            const extended = this.tacticalBeginExtendedRetreat(e);
+            if (extended) return true;
+            if (extended === null) state.seekDelay = 0;
+          }
         }
         const radius = this.tacticalDefenderTerritory(e);
         if (radius && dist(e, this.tacticalDefenderPost(e)) >= radius - 55) {

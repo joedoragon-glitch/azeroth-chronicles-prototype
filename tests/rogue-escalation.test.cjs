@@ -46,6 +46,10 @@ function encounter(region = 'vale', roll = 0.25) {
   });
   c._tacticalPartyTargets = new Map(c.s.party.map(u => [u.id, a.id]));
   c.route = (_actor, destination) => [{ x: destination.x, y: destination.y }];
+  c.advanceBudgetedRoute = (_actor, destination) => ({
+    pending: false, path: [{ x: destination.x, y: destination.y }], state: null
+  });
+  c.clearSegment = () => true; // synthetic direct fixture only
   return { c, z, a, b, add };
 }
 
