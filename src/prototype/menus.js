@@ -3033,7 +3033,7 @@
         ? 'Your Rogue has a Charmed ally who can fight, gather and build. Practice Recall together before establishing your free Barracks.'
         : charmOwned
           ? 'Your Rogue has already Charmed a monster, but no Charmed companion is living and active. Recover a fallen ally at the Captain or Charm another eligible monster before practicing Recall.'
-          : 'Your Rogue begins without companions. Automatic bell strikes can Charm eligible surviving monsters. A Charmed ally can fight, gather and build your first Barracks. Return to practice Recall after your first Charm.';
+          : 'Your Rogue begins without companions. Automatic bell strikes can Charm eligible monsters before damage. A Charmed ally can fight, gather and build your first Barracks. Return to practice Recall after your first Charm.';
       openMenu(
         'Meet your company',
         showPracticed
@@ -3061,7 +3061,7 @@
                 rogue
                   ? charmOwned
                     ? 'Recover a fallen Charmed ally at the Captain, or Charm another eligible monster.'
-                    : 'Charm an eligible surviving monster with your automatic bell strikes.'
+                    : 'Charm an eligible monster with your automatic bell strikes before damage.'
                   : 'Recall needs a living active companion.',
               )]),
         ],

@@ -820,12 +820,12 @@
       'Encanta un monstruo elegible con los ataques automáticos de la Pícara; empiezas sin compañeros.',
     'Construction in progress · keep an eligible companion assigned until complete':
       'Construcción en curso · mantén asignado a un compañero elegible hasta finalizar',
-    'You begin alone. Your automatic bell strikes can Charm eligible surviving monsters. A lawful Charmed companion can fight, gather and build your first Barracks. After a Charm, return to practice Recall.':
-      'La pícara comienza sin compañía. Los golpes automáticos de su cascabel pueden encantar monstruos aptos que sobrevivan. Un aliado encantado puede combatir, recolectar y construir el primer cuartel. Después del primer encantamiento, vuelve para practicar Reagrupar.',
+    'You begin alone. Your automatic bell strikes can Charm eligible monsters before damage. A lawful Charmed companion can fight, gather and build your first Barracks. After a Charm, return to practice Recall.':
+      'La pícara comienza sin compañía. Los golpes automáticos de su cascabel pueden encantar monstruos aptos antes de infligir daño. Un aliado encantado puede combatir, recolectar y construir el primer cuartel. Después del primer encantamiento, vuelve para practicar Reagrupar.',
     'Find your first Charmed companion': 'Encuentra tu primer compañero encantado',
     'Recover a companion first': 'Recupera antes un compañero',
-    'Charm an eligible surviving monster with your automatic bell strikes.':
-      'Encanta un monstruo elegible que sobreviva a los golpes automáticos de tu cascabel.',
+    'Charm an eligible monster with your automatic bell strikes before damage.':
+      'Encanta un monstruo elegible con los golpes automáticos de tu cascabel antes de infligir daño.',
     'Recall needs a living active companion.': 'Reagrupar necesita un compañero vivo y activo.',
     'Leave town. Find open ground off the road.\nOpen Menu → Establish Basic Barracks (FREE).\nAn idle eligible Charmed companion builds it.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.':
       'Sal del pueblo. Busca terreno abierto fuera del camino.\nAbre Menú → Establecer cuartel básico (GRATIS).\nLo construye un compañero encantado disponible.\nAl terminar: Curar heridas restaura toda la salud del grupo por 30 coronas cuando sea seguro.',
@@ -869,8 +869,8 @@
       'Tu pícara tiene un aliado encantado que puede luchar, recolectar y construir. Practica Reagrupar con él antes de establecer el primer cuartel gratis.',
     'Your Rogue has already Charmed a monster, but no Charmed companion is living and active. Recover a fallen ally at the Captain or Charm another eligible monster before practicing Recall.':
       'Tu pícara ya encantó a un monstruo, pero ahora no tiene ningún compañero encantado vivo y activo. Recupera a un aliado caído con el capitán o encanta a otro monstruo apto antes de practicar Reagrupar.',
-    'Your Rogue begins without companions. Automatic bell strikes can Charm eligible surviving monsters. A Charmed ally can fight, gather and build your first Barracks. Return to practice Recall after your first Charm.':
-      'Tu pícara comienza sin compañía. Sus golpes automáticos de cascabel pueden encantar monstruos aptos que sobrevivan. Un aliado encantado puede luchar, recolectar y construir el primer cuartel. Vuelve a practicar Reagrupar después de tu primer encantamiento.',
+    'Your Rogue begins without companions. Automatic bell strikes can Charm eligible monsters before damage. A Charmed ally can fight, gather and build your first Barracks. Return to practice Recall after your first Charm.':
+      'Tu pícara comienza sin compañía. Sus golpes automáticos de cascabel pueden encantar monstruos aptos antes de infligir daño. Un aliado encantado puede luchar, recolectar y construir el primer cuartel. Vuelve a practicar Reagrupar después de tu primer encantamiento.',
     'Meet the Captain, Charm an eligible monster, practice Recall with your companion, then build your first Basic Barracks (free).':
       'Habla con el capitán, encanta a un monstruo apto, practica Reagrupar con tu compañero y construye el primer cuartel básico (gratis).',
     'Recover a fallen Charmed companion or Charm another eligible monster before practicing Recall.':
@@ -5805,9 +5805,9 @@
       en: 'Rogue',
       es: 'Pícara',
       detail:
-        'She begins alone, a jingling bell in hand instead of a squad. The Rogue disrupts opponents with unruly music, and monsters that survive her strikes may become Charmed allies.',
+        'She begins alone, a jingling bell in hand instead of a squad. The Rogue disrupts opponents with unruly music, and eligible monsters may become Charmed allies before her automatic strikes deal damage.',
       detailEs:
-        'La pícara empieza sola, con un cascabel en vez de escolta. Su música desconcierta al enemigo y los monstruos que sobreviven a sus golpes pueden convertirse en aliados encantados.',
+        'La pícara empieza sola, con un cascabel en vez de escolta. Su música desconcierta al enemigo y los monstruos aptos pueden convertirse en aliados encantados antes del daño de sus golpes automáticos.',
     },
   });
   function heroClassLabel(id, localized = language === 'es') {

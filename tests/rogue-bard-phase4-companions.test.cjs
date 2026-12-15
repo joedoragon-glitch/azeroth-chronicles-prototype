@@ -507,7 +507,7 @@ try {
   field.zone().enemies = [fourthGoblin];
   fourthGoblin.hp -= 1;
   const rngBeforeQuota = field.s.rogueCharmRng;
-  assert.equal(field.rogueCharmAttempt(fourthGoblin, 10000, field.zoneId), false,
+  assert.equal(field.rogueCharmAttempt(fourthGoblin, 1, field.zoneId), false,
     'fallen Goblin continues to occupy its per-type ownership quota');
   assert.equal(field.s.rogueCharmRng, rngBeforeQuota);
   assert.equal(field.s.party.filter((u) => u.charmOrigin?.typeId === fallenOrigin.typeId).length, 3);

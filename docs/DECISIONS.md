@@ -616,3 +616,5 @@ Owner requested shorter mandatory contact while preserving a deliberate hold and
 
 ### 15 December 2026: Hero skill availability (PR #934 draft)
 Owner approved treating recovery and preparation as a joint balance budget, especially replacing 40-second ultimate recovery. New numerical candidates and class-specific preparation are documented in [rank-balance workstream](HERO_SKILL_RANK_BALANCE_20261214.md). Global 0.35s deliberate gesture unchanged; 0.65s baseline remains for ordinary hero and companion skills. This supersedes earlier fixed hero preparation and recovery figures only, not the native interrupt, training, cooldown ownership or save contracts. Pending runtime acceptance.
+
+- **15 Dec 2026, #934 (draft):** owner approved Rogue automatic-primary Charm before damage. The fixed 12% roll occurs only after native hit gates and positive damage calculation; capture replaces HP loss and kill rewards, failed roll resolves native damage. Historical surviving-primary-only instructions are superseded for this candidate. All eligibility, quotas, save RNG and provenance remain unchanged. See `docs/HERO_SKILL_RANK_BALANCE_20261214.md`.
