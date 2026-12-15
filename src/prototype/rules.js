@@ -6544,7 +6544,7 @@
         damage: 1.6,
         eliteDamage: 0.5,
       },
-      judgment: { range: 260, damage: 2.0, taunt: 4, tauntStep: 0.5, recovery: 6 },
+      judgment: { range: 260, damage: 2.0, taunt: 4, tauntStep: 0.5, bossTaunt: 3, recovery: 6 },
       grandJudgment: {
         range: 310,
         radius: 160,
@@ -6553,6 +6553,7 @@
         splashDamage: 2.0,
         taunt: 6,
         tauntStep: 1,
+        bossTaunt: 4,
         recovery: 10,
       },
     },

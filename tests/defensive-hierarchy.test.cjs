@@ -330,14 +330,22 @@ for (const charged of [false, true]) {
   if (!charged) for (let i = 0; i < 20; i++) g.updateProjectiles(0.05);
   assert(!(e.tauntUntil > g.s.time), 'blocked hit must not taunt');
 }
-for (const charged of [false, true]) {
-  const { g, h } = scene('paladin');
-  h.skills[3] = 8; g.rollSkillBlock = () => 0.999;
-  const e = g.bossEnemy(g.boss('thorn'), 'normal', { x: 1060, y: 1000 });
-  h.x = 1000; h.y = 1000; g.s.party = [];
-  g.zone().enemies = [e]; g.engage(e, true, false);
-  assert(g.cast(4, e.id, charged));
-  if (!charged) for (let i = 0; i < 20; i++) g.updateProjectiles(0.05);
-  near(e.tauntUntil, 102.5);
-}
-console.log('PASS unlawful taunt fallback, blocked contact and ordinary boss taunt cap');
+// Fixed boss caps at every paid rank. Ordinary taunt progression stays ranked.
+// Simulate an enhanced duration receipt too: a critical cannot extend the boss cap.
+for (let rank = 1; rank <= 8; rank++) for (const charged of [false, true])
+  for (const enhanced of [false, true]) {
+    const { g, h } = scene('paladin');
+    h.skills[3] = rank; g.rollSkillBlock = () => 0.999;
+    const e = g.bossEnemy(g.boss('thorn'), 'normal', { x: 1060, y: 1000 });
+    h.x = 1000; h.y = 1000; g.s.party = [];
+    g.zone().enemies = [e]; g.engage(e, true, false);
+    if (enhanced) {
+      const native = g.criticalHeroValue.bind(g);
+      g.criticalHeroValue = (receipt, value, lever, ...args) =>
+        native(receipt, value, lever, ...args) + (lever === 'tauntDuration' ? 1 : 0);
+    }
+    assert(g.cast(4, e.id, charged));
+    if (!charged) for (let i = 0; i < 20; i++) g.updateProjectiles(0.05);
+    near(e.tauntUntil, 100 + (charged ? 4 : 3));
+  }
+console.log('PASS unlawful taunt fallback, blocked contact and fixed boss taunt caps at all ranks');

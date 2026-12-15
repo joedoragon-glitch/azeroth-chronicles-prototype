@@ -543,6 +543,8 @@
         if (cls === 'paladin') {
           add(tap, 'taunt', 'Taunt duration', a.taunt + steps * a.tauntStep, 's');
           add(charge, 'taunt', 'Taunt duration', b.taunt + steps * b.tauntStep, 's');
+          add(tap, 'bossTaunt', 'Boss taunt duration', a.bossTaunt, 's');
+          add(charge, 'bossTaunt', 'Boss taunt duration', b.bossTaunt, 's');
         } else {
           fracture(tap, a);
           fracture(charge, b);

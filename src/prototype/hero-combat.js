@@ -2751,7 +2751,7 @@
                 // boss basic-target provocation is deliberately short-lived.
                 const tauntDuration =
                   enemy.type === 'boss'
-                    ? Math.min(2.5, this.criticalHeroValue(
+                    ? Math.min(advanced.bossTaunt, this.criticalHeroValue(
                         criticalReceipt, advanced.taunt + steps * advanced.tauntStep, 'tauntDuration',
                       ))
                     : this.criticalHeroValue(

@@ -1650,7 +1650,7 @@
               this.fractureEnemy(victim, p.fractureFraction, p.fractureDuration, p.fractureTechnique);
             if (landed && p.tauntDuration) {
               const duration =
-                victim.type === 'boss' ? Math.min(2.5, p.tauntDuration) : p.tauntDuration;
+                victim.type === 'boss' ? Math.min(R.heroTactics.paladin.judgment.bossTaunt, p.tauntDuration) : p.tauntDuration;
               victim.tauntUntil = Math.max(victim.tauntUntil || 0, this.s.time + duration);
             }
             if (landed && p.slow) this.applySlow(victim, p.slow);
