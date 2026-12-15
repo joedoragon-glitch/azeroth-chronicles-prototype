@@ -488,6 +488,7 @@
       clearEncounterState(e, units = [this.hero, ...this.s.party]) {
         mobility.delete(e);
         returns.delete(e);
+        this.clearWeaken(e);
         for (const u of units) {
           if (u.keeperHeld === e.id) delete u.keeperHeld;
           if (e.deathRoll?.victim === (u === units[0] ? 'hero' : u.id)) delete u.deathRollHeld;

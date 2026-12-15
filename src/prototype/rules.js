@@ -6530,7 +6530,11 @@
   const heroTactics = Object.freeze({
     milestones: [2, 4, 6, 8],
     paladin: {
-      weaken: { fraction: 0.12, step: 0.02, duration: 1.8, durationStep: 0.06 },
+      weaken: {
+        tap: { baseStacks: 1, extraRanks: [3, 8], duration: 3, durationStep: 0.5 },
+        charged: { baseStacks: 1, extraRanks: [3], duration: 4, durationStep: 0.5 },
+        wave: { baseStacks: 2, extraRanks: [], duration: 5, durationStep: 0.5 },
+      },
       shield: {
         duration: 8, recovery: 6, reduction: 0.65, reductionStep: 0.015, outgoing: 0.6,
         slowResistance: 0.35, slowResistanceStep: 0.05,
@@ -6642,7 +6646,6 @@
         statusResistance: 0.30,
         statusResistanceStep: 0.04,
         cleanse: true,
-        weaken: true,
       },
     },
     mage: {
@@ -6707,7 +6710,7 @@
       ranger: { arrows: 3, damage: 4.2, push: 150, pushStep: 10 },
     },
     7: {
-      paladin: { radius: 500, radiusStep: 8, damage: 7.2, weaken: true },
+      paladin: { radius: 500, radiusStep: 8, damage: 7.2, push: 150, pushStep: 10 },
       mage: { radius: 380, radiusStep: 10, damage: 9, chain: true },
       ranger: { damage: 12, slow: 1.5, slowStep: 0.25 },
     },

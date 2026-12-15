@@ -3357,6 +3357,7 @@
       this.tacticalClearRogueRegroup();
       this._tacticalScatter?.clear();
       this._concussions = new WeakMap();
+      this._weakens = new WeakMap();
       this._wards = new WeakMap();
       this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
@@ -4064,6 +4065,7 @@
       this.tacticalClearRogueRegroup();
       this._tacticalScatter?.clear();
       this._concussions = new WeakMap();
+      this._weakens = new WeakMap();
       this._wards = new WeakMap();
       this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
@@ -5145,6 +5147,7 @@
         e.cd = Math.min(e.cd, 0.15);
         e.specialCd = 0;
       } else if (phase.kind === 'carapace') {
+        if (e.captainProfile === 'supply-crown') this.cleanseEnemyNegativeConditions(e);
         e.captainReflect = 8;
         e.captainAttackRate = 0.85;
         e.specialCd = 0;

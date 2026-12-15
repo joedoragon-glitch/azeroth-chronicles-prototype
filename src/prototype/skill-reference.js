@@ -44,15 +44,15 @@
       ],
       [
         'Holy Assault',
-        'Area hit / stronger weaken',
+        'Area hit / radial knockback',
         'Damage nearby foes',
-        'Oath Strike: wider damage and weaken',
+        'Oath Strike: wider damage and radial knockback',
       ],
       [
         'Sanctuary Oath',
         'Party ward / Last Bastion',
         'Holy area damage, party healing and protective ward',
-        'Last Bastion: bigger blast, party healing, ward, partial cleanse and weaken',
+        'Last Bastion: bigger blast, party healing, ward and partial cleanse',
         'Wards resist new Slow, knockback and Concussion. Last Bastion shortens existing Slow and Concussion without refunding debt. No immunity.',
       ],
     ],
@@ -292,7 +292,7 @@
           { key: 'push', label: 'Enemy push', value: x.push, unit: '' },
           { key: 'concussion', label: 'Concussion duration', value: game.heroConcussionSeconds(rank), unit: 's' },
           { key: 'weaken', label: 'Enemy Weaken', value: x.weaken, unit: 's' },
-          { key: 'weakenStrength', label: 'Enemy damage reduced', value: x.weakenFraction * 100, unit: '%' },
+          { key: 'weakenStrength', label: 'Enemy damage reduced', value: game.rogueWeakenStacks(x.weakenFraction) * 10, unit: '%' },
           { key: 'outgoing', label: 'Your / companion outgoing damage', value: x.outgoing * 100, unit: '%' },
         );
         if (slot === 6) metrics.push(
@@ -327,10 +327,11 @@
       add(f, key, label, power * coefficient * scale);
     const radius = (f, cfg) =>
       add(f, 'radius', 'Radius', cfg.radius + (cfg.radiusStep || 0) * steps);
-    function weaken(f) {
-      const w = R.heroTactics.paladin.weaken;
-      add(f, 'weaken', 'Enemy damage reduced', (w.fraction + w.step * steps) * 100, '%');
-      add(f, 'weakenDuration', 'Weaken duration', w.duration + w.durationStep * steps, 's');
+    function weaken(f, form) {
+      const spec = game.paladinWeakenSpec(rank, form);
+      add(f, 'weakenStacks', 'Weaken stacks', spec.stacks);
+      add(f, 'weaken', 'Enemy damage reduced', spec.stacks * 10, '%');
+      add(f, 'weakenDuration', 'Weaken duration', spec.duration, 's');
     }
     function fracture(f, cfg, ultimate = false) {
       add(
@@ -443,8 +444,8 @@
       );
       damage(charge, cls === 'ranger' ? 2.4 : 2.2);
       if (cls === 'paladin') {
-        weaken(tap);
-        weaken(charge);
+        weaken(tap, 'tap');
+        weaken(charge, 'charged');
       } else if (cls === 'mage') {
         add(tap, 'slow', 'Slow duration', tactics.frostBolt.slow + steps * tactics.frostBolt.slowStep, 's');
         add(charge, 'slow', 'Slow duration', R.chargedSkills.second.mage.slow + steps * R.chargedSkills.second.mage.slowStep, 's');
@@ -567,7 +568,11 @@
       );
       add(tap, 'radius', 'Radius', slot === 5 ? 350 : 500);
       radius(charge, advanced);
-      if (cls === 'paladin') weaken(charge);
+      if (cls === 'paladin' && slot === 5) weaken(charge, 'wave');
+      if (cls === 'paladin' && slot === 7) {
+        add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
+        add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
+      }
       if (cls === 'mage') {
         add(tap, 'push', 'Push distance', tactics.forcePulse.push + steps * tactics.forcePulse.pushStep);
         add(tap, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
@@ -640,7 +645,6 @@
           add(f, 'allyHeal', 'Companion healing (% max HP)', (cfg.allyHeal + cfg.allyHealStep * steps) * 100, '%');
           add(f, 'statusResistance', 'New ordinary status resistance', (cfg.statusResistance + cfg.statusResistanceStep * steps) * 100, '%');
           if (cfg.cleanse) add(f, 'cleanse', 'Remaining Slow and Concussion reduced', (cfg.statusResistance + cfg.statusResistanceStep * steps) * 100, '%');
-          if (cfg.weaken) weaken(f);
         } else {
           damage(f, cfg.primaryDamage, 'Primary damage');
           damage(f, cfg.splashDamage, 'Other targets', 'splashDamage');

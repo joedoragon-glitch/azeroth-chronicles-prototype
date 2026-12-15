@@ -427,14 +427,50 @@
         return count;
       }
 
+      // Bounded, unsaved, actor-scoped Weaken. Reads never refresh.
+      weakenState(unit) {
+        const state = unit && this._weakens?.get(unit);
+        let count = 0, until = 0;
+        if (unit?.hp > 0 && !unit.neutral && !unit.returning && state?.zone === this.zoneId)
+          for (const end of state.expiries) {
+            if (end <= this.s.time) continue;
+            count++;
+            until = Math.max(until, end);
+          }
+        return { count, fraction: count / 10, until };
+      }
+      applyWeaken(unit, stacks, seconds) {
+        if (!unit || !(unit.hp > 0) || unit.neutral || unit.returning || this.peace ||
+            !Number.isFinite(stacks) || stacks < 1 ||
+            !Number.isFinite(seconds) || seconds <= 0) return 0;
+        const previous = this._weakens?.get(unit);
+        const expiries = previous?.zone === this.zoneId
+          ? previous.expiries.filter(end => end > this.s.time) : [];
+        const admitted = Math.min(7 - expiries.length, Math.floor(stacks));
+        if (admitted <= 0) return 0;
+        for (let i = 0; i < admitted; i++) expiries.push(this.s.time + seconds);
+        if (!this._weakens) this._weakens = new WeakMap();
+        this._weakens.set(unit, { zone: this.zoneId, expiries });
+        return admitted;
+      }
+      cleanseWeaken(unit, count = Infinity) {
+        const state = unit && this._weakens?.get(unit);
+        if (!state || state.zone !== this.zoneId || !(count > 0)) return 0;
+        const live = state.expiries.filter(end => end > this.s.time).sort((a, b) => b - a);
+        const removed = Math.min(live.length, Math.floor(count));
+        const expiries = live.slice(removed);
+        if (expiries.length) this._weakens.set(unit, { zone: this.zoneId, expiries });
+        else this._weakens.delete(unit);
+        return removed;
+      }
+      clearWeaken(unit) {
+        this._weakens?.delete(unit);
+      }
+      weakenFactor(unit) {
+        return 1 - this.weakenState(unit).fraction;
+      }
       weakenedEnemyDamage(e) {
-        // Rogue debuff casts keep separate expiries; do not freeze their
-        // strongest combined potency until the final cast expires.
-        const rogueFraction = this.rogueEnemyWeakenFraction?.(e) || 0;
-        const fraction = rogueFraction || ((e.weakenUntil || 0) > this.s.time
-          ? e.weakenFraction || 0 : 0);
-        return e.damage * (1 - Math.min(
-          rogueFraction > 0 ? 1 : 0.8, fraction));
+        return e.damage * this.weakenFactor(e);
       }
       tacticalHighestThreatTarget(e, fallback = this.hero) {
         const ledger = this.tacticalThreatSnapshot(e),
@@ -936,6 +972,9 @@
         if (!options?.automaticBasic && this.skillBlocks(e, options?.skillShape, {
           source, criticalExecution: options?.criticalExecution,
         })) return false;
+        // Party-owned contact damage uses the same outgoing condition; terrain impact
+        // commits final HP directly and must not be weakened twice.
+        amount *= this.weakenFactor(origin);
         // Piercing bypasses defensive mitigation, not terrain, range or Ash misses.
         const piercing = source === 'hero' && options?.piercing === true;
         if (!piercing && this.enemyFort(e)) amount *= R.balance.fortifications.incomingMultiplier;
@@ -1257,6 +1296,7 @@
           u.slow = 0;
           delete u.slowStacks;
           this.clearConcussion(u);
+          this.clearWeaken(u);
           this._wards?.delete(u);
           this.tacticalClearScatter(u);
           // A fallen Rogue Charm frees its field slot, not its ownership.

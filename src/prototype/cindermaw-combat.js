@@ -618,8 +618,11 @@
           const duration = this.worldBossEffect(a, a.duration, 'wardDuration');
           e.cinderProtectionCast = { until: this.s.time + duration, reactions: 0, last: {} };
           e.cinderProtectionCd = a.protectionCooldown;
-          for (const u of protectedAllies)
+          this.cleanseWeaken(e, 2);
+          for (const u of protectedAllies) {
+            this.cleanseWeaken(u, 2);
             u.cinderGuard = { owner: e.id, until: this.s.time + duration };
+          }
         } else if (a.cinderMechanic === 'seals') {
           this.cinderCriticalAction(e, a);
           return previous.resolveAttack.call(this, e);

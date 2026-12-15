@@ -9,7 +9,6 @@
     // Wither spends its full native HP budget each simulation update. Only its
     // damage *presentation* is sampled; no new saved timers or combat rolls.
     const rogueWitherVisualDue = new WeakMap();
-    const rogueEnemyWeakens = new WeakMap();
     // At most two finite mobile performance circles centered on the Rogue.
     // Weakly owned, unsaved and automatically scoped to the active region.
     const rogueMusicStations = new WeakMap();
@@ -45,18 +44,36 @@
           dist(unit, field) <= field.radius
         );
       }
-      weakenEnemy(e, rank, criticalReceipt = null) {
-        const cfg = R.heroTactics.paladin.weaken,
-          steps = this.tacticMilestones(rank);
-        const stillWeakened = (e.weakenUntil || 0) > this.s.time;
-        e.weakenUntil = Math.max(
-          stillWeakened ? e.weakenUntil : 0,
-          this.s.time + this.criticalHeroValue(criticalReceipt, cfg.duration + steps * cfg.durationStep, 'weakenDuration'),
-        );
-        e.weakenFraction = Math.max(
-          stillWeakened ? e.weakenFraction || 0 : 0,
-          cfg.fraction + steps * cfg.step,
-        );
+      paladinWeakenSpec(rank, form = 'tap') {
+        const cfg = R.heroTactics.paladin.weaken[form];
+        const level = Math.max(1, Math.min(8, Math.floor(rank || 1)));
+        return { stacks: cfg.baseStacks + cfg.extraRanks.filter(min => level >= min).length,
+          duration: cfg.duration + (level - 1) * cfg.durationStep };
+      }
+      weakenEnemy(e, rank, criticalReceipt = null, form = 'tap') {
+        const spec = this.paladinWeakenSpec(rank, form);
+        return this.applyWeaken(e, spec.stacks,
+          this.criticalHeroValue(criticalReceipt, spec.duration, 'weakenDuration'));
+      }
+      // Dreadmaw's approved one-time cleanup. Existing cooldown debt and
+      // committed actions stay. Continuous Mage field exposure can recur.
+      cleanseEnemyNegativeConditions(e) {
+        this.clearWeaken(e);
+        this.clearConcussion(e);
+        e.slow = 0;
+        delete e.slowStacks;
+        delete e.rogueSlow;
+        delete e.tauntUntil;
+        delete e.mageFractures;
+        delete e.fractureUntil;
+        delete e.fractureFraction;
+        rogueEnemySilences.delete(e);
+        rogueEnemyWithers.delete(e);
+        rogueWitherVisualDue.delete(e);
+      }
+      rogueWeakenStacks(fraction) {
+        // Compatibility migration, not final Rogue balance: nearest 10 points.
+        return Math.max(1, Math.min(7, Math.round(fraction * 10 + 1e-9)));
       }
       fractureState(e) {
         // One independent, expiring contribution per Mage technique.
@@ -344,8 +361,6 @@
                 this.criticalHeroValue(criticalReceipt, cfg.fractureDuration + steps * cfg.fractureDurationStep, 'vulnerabilityDuration'),
                 'cataclysm',
               );
-            if (hero.class === 'paladin' && charged && cfg.weaken)
-              this.weakenEnemy(foe, hero.skills[7]);
             hits++;
           }
           if (hero.class === 'paladin') {
@@ -512,7 +527,7 @@
               });
               hits++;
             } else if (deal(enemy, power * cfg.damage * scale, true)) {
-              if (hero.class === 'paladin' && cfg.weaken) this.weakenEnemy(enemy, rank, criticalReceipt);
+              if (hero.class === 'paladin' && cfg.weaken) this.weakenEnemy(enemy, rank, criticalReceipt, 'wave');
               if (hero.class === 'mage' && enemy.hp > 0)
                 this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance'), rank, knockbackReceipt);
               hits++;
@@ -588,7 +603,8 @@
             let hits = 0;
             for (const enemy of foes)
               if (deal(enemy, power * cfg.damage * scale, true)) {
-                if (hero.class === 'paladin') this.weakenEnemy(enemy, rank, criticalReceipt);
+                if (hero.class === 'paladin' && enemy.hp > 0)
+                  this.shieldPush(enemy, cfg.push + cfg.pushStep * this.heroControlSteps(rank), rank, knockbackReceipt);
                 hits++;
               }
             pulse(hero.class === 'paladin' ? 'oath-strike' : 'sigil-storm', hits);
@@ -1371,10 +1387,7 @@
         return landed;
       }
       rogueEnemyWeakenFraction(e) {
-        const state = rogueEnemyWeakens.get(e);
-        if (this.hero.class !== 'rogue' || state?.zone !== this.zoneId) return 0;
-        return state.effects.reduce((sum, effect) =>
-          sum + (effect.until > this.s.time ? effect.fraction : 0), 0);
+        return this.weakenState(e).fraction;
       }
       rogueEnemySilenced(e) {
         const state = rogueEnemySilences.get(e);
@@ -1638,18 +1651,7 @@
             // Existing collision/legal-arena push; already executing a
             // scripted charge is never overridden.
             if (e.hp > 0) this.shieldPush(e, effectForm.push, rank);
-            const earlier = rogueEnemyWeakens.get(e);
-            const effects = earlier?.zone === this.zoneId
-              ? earlier.effects.filter((effect) => effect.until > this.s.time) : [];
-            effects.push({
-              until: this.s.time + effectForm.weaken,
-              fraction: effectForm.weakenFraction,
-            });
-            rogueEnemyWeakens.set(e, { zone: this.zoneId, effects });
-            // Keep the existing public/UI duration fields as a snapshot;
-            // real combat reads the independently expiring entries.
-            e.weakenUntil = Math.max(...effects.map((v) => v.until));
-            e.weakenFraction = effects.reduce((sum, v) => sum + v.fraction, 0);
+            this.applyWeaken(e, this.rogueWeakenStacks(effectForm.weakenFraction), effectForm.weaken);
           }
           if (slot === 6) {
             // Only real, not-ready enemy cooldowns receive finite debt. No
@@ -2457,7 +2459,7 @@
                   this.hero.class === 'mage' ? criticalReceipt : null,
                   def.slow, 'slowDuration',
                 ));
-              if (this.hero.class === 'paladin') this.weakenEnemy(e, rank, criticalReceipt);
+              if (this.hero.class === 'paladin') this.weakenEnemy(e, rank, criticalReceipt, 'charged');
               if (this.hero.class === 'ranger')
                 this.applySlow(
                   e,

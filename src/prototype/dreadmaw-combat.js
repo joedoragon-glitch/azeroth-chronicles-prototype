@@ -303,6 +303,7 @@
             : a.duration;
           e.dreadFeedCd = a.cooldown;
           for (const u of eligible) {
+            this.cleanseEnemyNegativeConditions(u);
             u.dreadFeedUntil = this.s.time + duration;
             u.cd = Math.min(u.cd, 0.25);
           }

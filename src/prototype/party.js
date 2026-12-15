@@ -3479,6 +3479,7 @@
         }
         this.clearPartyCharge(dead);
         this.clearConcussion(dead);
+        this.clearWeaken(dead);
         this.clearCompanionJudgment(dead);
         this._partyChargeRecovery?.delete(dead);
         this.tacticalClearScatter(dead);

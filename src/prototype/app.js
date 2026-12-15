@@ -1437,6 +1437,8 @@
     Arrows: 'Flechas',
     'Enemy damage reduced': 'Daño enemigo reducido',
     'Weaken duration': 'Duración de Debilitar',
+    'Weaken stacks': 'Acumulaciones de Debilitar',
+    'Area hit / radial knockback': 'Daño en área / empuje radial',
     'Enemy damage taken': 'Daño que recibe el enemigo',
     'Vulnerability duration': 'Duración de vulnerabilidad',
     'Slow duration': 'Duración de Lentitud',
@@ -1493,11 +1495,11 @@
     'Consecrated Wave: wider damage and weaken': 'Consecrated Wave: más área de daño y debilitar',
     'Rush to a foe and strike': 'Acércate rápidamente a un enemigo y golpea',
     'Vanguard Impact: rush + short push wave': 'Vanguard Impact: avance y onda de empuje corta',
-    'Oath Strike: wider damage and weaken': 'Oath Strike: más área de daño y debilitar',
+    'Oath Strike: wider damage and radial knockback': 'Oath Strike: más área de daño y empuje radial',
     'Holy area damage, party healing and protective ward':
       'Daño sagrado en área, curación del grupo y barrera protectora',
-    'Last Bastion: bigger blast, party healing, ward, partial cleanse and weaken':
-      'Último Bastión: más área, curación del grupo, barrera, purificación parcial y debilitar',
+    'Last Bastion: bigger blast, party healing, ward and partial cleanse':
+      'Último Bastión: más área, curación del grupo, barrera y purificación parcial',
     'Wards resist new Slow, knockback and Concussion. Last Bastion shortens existing Slow and Concussion without refunding debt. No immunity.':
       'Las barreras resisten nuevas ralentizaciones, empujes y conmociones. Último Bastión acorta las ralentizaciones y conmociones activas sin devolver deuda de reutilización. Sin inmunidad.',
     'Magic combo; third hit splashes': 'Combo mágico; el tercer golpe daña en área',

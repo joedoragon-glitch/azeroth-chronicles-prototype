@@ -1249,7 +1249,8 @@
       if (game.rogueEnemyWithered(e)) marks.push(['wither', palettes.jingle[0]]);
       if ((e.fractureUntil || 0) > now)
         marks.push(['fracture', palettes.arcane[0], game.fractureState?.(e).count || 1]);
-      if ((e.weakenUntil || 0) > now) marks.push(['sunder', palettes.holy[0]]);
+      const weaken = game.weakenState?.(e).count || 0;
+      if (weaken) marks.push(['sunder', palettes.holy[0], weaken]);
       if (!marks.length) continue;
       const item = { p, marks, priority };
       if (chosen.length < limit) {
@@ -1275,7 +1276,7 @@
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.5;
         glyph(ctx, x, y, motif, 4);
-        if ((motif === 'ice' || motif === 'fracture') && stacks > 1) {
+        if (((motif === 'ice' || motif === 'fracture') && stacks > 1) || (motif === 'sunder' && stacks > 0)) {
           ctx.fillStyle = '#17242be8';
           ctx.fillRect(x + 6, y - 5, 21, 10);
           ctx.fillStyle = '#e2fbff';
@@ -1307,6 +1308,17 @@
         glyph(ctx, p.x - 22, p.y - 34, 'concussion', 5);
         ctx.strokeStyle = '#ffd17a'; ctx.lineWidth = 1.7;
         glyph(ctx, p.x - 22, p.y - 34, 'concussion', 5);
+      }
+      const weaken = game.weakenState?.(ally).count || 0;
+      if (weaken) {
+        ctx.strokeStyle = '#17242b'; ctx.lineWidth = 3.2;
+        glyph(ctx, p.x - 22, p.y + 6, 'sunder', 5);
+        ctx.strokeStyle = palettes.holy[0]; ctx.lineWidth = 1.7;
+        glyph(ctx, p.x - 22, p.y + 6, 'sunder', 5);
+        ctx.fillStyle = '#17242be8'; ctx.fillRect(p.x - 13, p.y + 1, 18, 10);
+        ctx.fillStyle = '#e2fbff'; ctx.font = 'bold 9px system-ui';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('×' + weaken, p.x - 4, p.y + 6);
       }
       if (game.activeWard?.(ally)) {
         ctx.strokeStyle = palettes.holy[0];
