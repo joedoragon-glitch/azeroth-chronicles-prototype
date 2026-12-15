@@ -1191,7 +1191,7 @@
       const p = screen(e);
       if (p.x < -35 || p.x > width + 35 || p.y < -70 || p.y > height + 35) continue;
       const marks = [];
-      // Silence and Slow stay in the first two rows under overflow.
+      // Concussion is the immediate action-blocking priority; preserve the other bounded status marks.
       if (game.concussionActive?.(e)) marks.push(['concussion', '#ffd17a']);
       if (game.mageSilenceActive(e) || game.rogueEnemySilenced(e))
         marks.push(['silence', palettes.arcane[0]]);

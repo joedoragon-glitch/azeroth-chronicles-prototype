@@ -736,7 +736,7 @@
       // Transient actor/zone state; no new v4 fields or persisted grace.
       concussionActive(unit) {
         const state = this._concussions?.get(unit);
-        return !!(unit && unit.hp > 0 && !unit.neutral && state?.zone === this.zoneId &&
+        return !!(unit && unit.hp > 0 && !unit.neutral && state && state.zone === this.zoneId &&
           state.until > this.s.time);
       }
       clearConcussion(unit) {
@@ -751,7 +751,7 @@
               this.attackResetProtected(unit))) ||
             (!hostileTarget && unit !== this.hero && !this.s.party.includes(unit))) return false;
         const prior = this._concussions?.get(unit);
-        if (prior?.zone === this.zoneId && prior.graceUntil > this.s.time) return false;
+        if (prior && prior.zone === this.zoneId && prior.graceUntil > this.s.time) return false;
         if (!this._concussions) this._concussions = new WeakMap();
         const until = this.s.time + seconds;
         this._concussions.set(unit, { zone: this.zoneId, until, graceUntil: until + 1.5 });

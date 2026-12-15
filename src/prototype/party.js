@@ -3005,7 +3005,7 @@
                 : 'No active Ranger is available to use Mana Recovery.');
             else if (readyRangers.length)
               this.say((type === 'health' ? 'Healer' : 'Ranger') + ' cannot use ' +
-                (type === 'health' ? 'Heal' : 'Mana Recovery') + ' while silenced.');
+                (type === 'health' ? 'Heal' : 'Mana Recovery') + ' while silenced or concussed.');
             else
               this.say(
                 (type === 'health' ? 'Heal' : 'Mana Recovery') +
