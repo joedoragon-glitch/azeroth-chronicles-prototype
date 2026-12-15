@@ -213,7 +213,10 @@ for (const rank of [1, 8]) {
 {
   const { g, h, u, e } = scene('paladin');
   h.skills[3] = 8;
-  e.x = 530; u.x = 535;
+  // Clear Greenwood settlement's native safety radius.
+  h.x = 1000; h.y = 1000;
+  e.x = 1030; e.y = 1000; e.home = { x: e.x, y: e.y };
+  u.x = 1035; u.y = 1000;
   g.rollSkillBlock = () => 0.999;
   const attacks = [], native = g.enemyStartBasic.bind(g);
   g.enemyStartBasic = (foe, target, ranged) => {
@@ -229,8 +232,112 @@ for (const rank of [1, 8]) {
   assert(g.damage(e, 5, u.id), 'companion damages the taunted foe');
   attack();
   assert.deepEqual(attacks, [[e.id, 'hero']], 'active taunt overrides recent attacker');
+  // A native special can preempt a basic after time advances. Observe its
+  // actual target-decision input too, while letting it resolve normally.
+  const decisions = [], nativeTactics = g.tacticalAutoRogue.bind(g);
+  g.tacticalAutoRogue = (foe, target) => {
+    decisions.push([foe.id, target === h ? 'hero' : target.id]);
+    return nativeTactics(foe, target);
+  };
   g.s.time = e.tauntUntil;
   attack();
-  assert.deepEqual(attacks, [[e.id, u.id]], 'native target selection resumes');
+  assert.deepEqual(decisions, [[e.id, u.id]], 'native target selection resumes');
+  if (attacks.length) assert.deepEqual(attacks, [[e.id, u.id]]);
 }
 console.log('PASS Paladin approved healing, ward prevention, cleanse, overlap, Judgment clocks and native melee targeting');
+
+/* Native group redirection from distinct allies, preserving committed aims. */
+{
+  const { g, h, u, e } = scene('paladin');
+  h.x = 1000; h.y = 1000; h.skills[3] = 8;
+  e.x = 1030; e.y = 1000; e.home = { x: e.x, y: e.y };
+  u.x = 1035; u.y = 1000;
+  const v = g.unit('soldier', 1040, 1055);
+  const f = g.makeEnemy({ species: 'goblin', name: 'Second witness', level: 1,
+    hp: 10000, damage: 0, xp: 0, gold: 0 }, { x: 1040, y: 1050 });
+  g.s.party.push(v); g.zone().enemies.push(f); g.engage(f);
+  g.rollSkillBlock = () => 0.999;
+  const attacks = [], native = g.enemyStartBasic.bind(g);
+  g.enemyStartBasic = (foe, target, ranged) => {
+    attacks.push([foe.id, target === h ? 'hero' : target.id]);
+    return native(foe, target, ranged);
+  };
+  const attack = () => { attacks.length = 0; e.cd = f.cd = 0; g.updateEnemies(0.05); };
+  attack();
+  assert.deepEqual(attacks, [[e.id, u.id], [f.id, v.id]]);
+  assert(g.cast(4, e.id, true));
+  near(e.tauntUntil, 113); near(f.tauntUntil, 113);
+  assert(g.damage(e, 5, u.id)); assert(g.damage(f, 5, v.id));
+  attack();
+  assert.deepEqual(attacks, [[e.id, 'hero'], [f.id, 'hero']]);
+}
+{
+  const { g, h, u } = scene('paladin');
+  h.x = 1000; h.y = 1000; h.skills[3] = 8;
+  u.x = 1040; u.y = 1000;
+  const e = g.makeEnemy({ species: 'archer', name: 'Ranged witness', level: 1,
+    hp: 10000, damage: 0, xp: 0, gold: 0 }, { x: 1240, y: 1000 });
+  g.zone().enemies = [e]; g.engage(e);
+  g.rollSkillBlock = () => 0.999;
+  const attacks = [], native = g.enemyStartBasic.bind(g);
+  g.enemyStartBasic = (foe, target, ranged) => {
+    attacks.push([foe.id, target === h ? 'hero' : target.id, ranged]);
+    return native(foe, target, ranged);
+  };
+  e.cd = 0; g.updateEnemies(0.05);
+  assert.deepEqual(attacks, [[e.id, u.id, true]], 'ranged companion aim');
+  const committed = e.rangedAim;
+  assert(committed);
+  assert(g.cast(4, e.id, true));
+  near(e.tauntUntil, 113);
+  g.updateEnemies(0.05);
+  assert.equal(e.rangedAim, committed, 'retain committed aim receipt');
+  near(committed.x, u.x); near(committed.y, u.y);
+  committed.timer = 0.01; g.updateEnemies(0.05);
+  assert(!e.rangedAim, 'committed shot releases');
+  assert(g.s.projectiles.some(p => p.sourceId === e.id), 'native projectile launches');
+  e.cd = 0; g.updateEnemies(0.05);
+  assert.deepEqual(attacks.at(-1), [e.id, 'hero', true], 'next ranged attack redirected');
+}
+console.log('PASS native Grand Judgment group and committed ranged attack redirection');
+
+{
+  const { g, h, u, e } = scene('paladin');
+  h.x = 1000; h.y = 1000; h.skills[3] = 8;
+  e.x = 1030; e.y = 1000; e.home = { x: e.x, y: e.y };
+  u.x = 1035; u.y = 1000;
+  const v = g.unit('soldier', 1090, 1000);
+  g.s.party.push(v);
+  g.rollSkillBlock = () => 0.999;
+  assert(g.cast(4, e.id, true)); near(e.tauntUntil, 113);
+  // Still within the 620-unit provocation range, but outside native home leash.
+  h.x = 1600;
+  assert(!g.tacticalRogueLeashAllows(e, h, 500));
+  assert(g.damage(e, 5, v.id));
+  const attacks = [], native = g.enemyStartBasic.bind(g);
+  g.enemyStartBasic = (foe, target, ranged) => {
+    attacks.push([foe.id, target === h ? 'hero' : target.id]);
+    return native(foe, target, ranged);
+  };
+  e.cd = 0; g.updateEnemies(0.05);
+  assert.deepEqual(attacks, [[e.id, v.id]], 'unlawful taunt cannot suppress valid recent attacker');
+  assert(e.aggro && !e.returning, 'taunt does not force retreat');
+}
+for (const charged of [false, true]) {
+  const { g, h, e } = scene('paladin');
+  h.skills[3] = 8; g.rollSkillBlock = () => 0;
+  assert(g.cast(4, e.id, charged));
+  if (!charged) for (let i = 0; i < 20; i++) g.updateProjectiles(0.05);
+  assert(!(e.tauntUntil > g.s.time), 'blocked hit must not taunt');
+}
+for (const charged of [false, true]) {
+  const { g, h } = scene('paladin');
+  h.skills[3] = 8; g.rollSkillBlock = () => 0.999;
+  const e = g.bossEnemy(g.boss('thorn'), 'normal', { x: 1060, y: 1000 });
+  h.x = 1000; h.y = 1000; g.s.party = [];
+  g.zone().enemies = [e]; g.engage(e, true, false);
+  assert(g.cast(4, e.id, charged));
+  if (!charged) for (let i = 0; i < 20; i++) g.updateProjectiles(0.05);
+  near(e.tauntUntil, 102.5);
+}
+console.log('PASS unlawful taunt fallback, blocked contact and ordinary boss taunt cap');
