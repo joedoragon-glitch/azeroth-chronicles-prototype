@@ -1,5 +1,7 @@
 # SIBDLP — Bilingual literary master · source-reconciled foundation
 
+> **Historical capture only — 15 December 2026.** Superseded as the active editorial workspace by the owner's native Google Docs **SIBDLP - Bilingual Narrative Editorial Master** in My Drive / ChatGPT. Resume via [#937](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/937), then the Google Doc's Start Here handoff. This file preserves the 112-pair source capture and prior method at its original checkpoint; dated tasks, scope and readiness are historical. Original DOCX recovery is optional, not a prerequisite. Do not maintain parallel editorial masters. No game code or publication authorization.
+
 **15 December 2026 | Preparation edition 0.1 | [Owning issue #937](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/937)**
 
 **Status: SOURCE CAPTURE, NOT A REWRITTEN OR APPROVED NEW EDITION.** This working master begins with actual game source, not the October document. The owner wants a second authorial-voice pass: narration as written by the creator and each character as if the creator were roleplaying them. Material creative decisions and exact replacement approvals remain collaborative; compatible personality-gap proposals may draw on owner-directed character references as specified below. No runtime or test modification, merge or publication follows from this document.
