@@ -1,4 +1,5 @@
 'use strict';
+const { completeFieldOpening } = require('./helpers/field-opening.cjs');
 const assert=require('node:assert/strict'),C=require('../src/prototype/engine.js');let passed=0;
 const fresh=(cls='paladin',mode='normal',opts={})=>new C(mode,cls,()=>.9,opts);
 const boss=c=>c.zone().enemies.find(e=>e.type==='boss');
@@ -172,7 +173,7 @@ test('F43 real target pressure counts active companions, not nearby idle party m
   c.zone().enemies=[e];c.s.party=[soldier,archer];
   Object.assign(c.hero,{level:2,x:1400,y:1700});e.aggro=true;c.line=()=>true;
   assert.equal(c.tacticalActiveTargetCount(e),0,'nearby heroes and companions alone do not create numerical pressure');
-  c.s.heroTarget=e.id;assert.equal(c.tacticalActiveTargetCount(e),0,'old target ID alone is not active hero intent');c.hero.order={type:'attack',id:e.id};assert.equal(c.tacticalActiveTargetCount(e),1);
+  c.s.heroTarget=e.id;assert.equal(c.tacticalActiveTargetCount(e),0,'old target ID alone is not active hero intent');c.hero.order={type:'attack',id:e.id};assert.equal(c.tacticalActiveTargetCount(e),0,'order alone is not landed pressure');assert(c.damage(e,1,'hero'));assert.equal(c.tacticalActiveTargetCount(e),1,'recent native hit counts');
   c._tacticalPartyTargets=new Map([[soldier.id,e.id]]);assert.equal(c.tacticalActiveTargetCount(e),2);
   assert(c.tacticalRogueEligibility(e,c.tacticalActiveTargetCount(e)),'equal-level pressured mob is eligible');
   soldier.order={type:'gather',id:'some-node'};assert.equal(c.tacticalActiveTargetCount(e),1,'busy companion cannot contribute target pressure');
@@ -736,7 +737,7 @@ test('F77 Blinding Dust immediately drops hero and companion attack locks',()=>{
  assert.equal(c.tacticalDirectTargetable(dust),false);
 });
 test('F78 Blinding Dust redirects auto targeting, respects AoE, and expires exactly',()=>{
- const c=fresh(),dust=c.makeEnemy({species:'goblin',name:'Dust slinger',level:2,hp:300,damage:10,gold:0,xp:0},{x:1400,y:1700}),
+ const c=fresh();completeFieldOpening(c);const dust=c.makeEnemy({species:'goblin',name:'Dust slinger',level:2,hp:300,damage:10,gold:0,xp:0},{x:1400,y:1700}),
   other=c.makeEnemy({species:'skeleton',name:'uncovered foe',level:2,hp:300,damage:10,gold:0,xp:0},{x:1480,y:1700}),
   ally=c.unit('soldier',1460,1710);
  c.zone().enemies=[dust,other];c.s.party=[ally];c.s.time=45;c.line=()=>true;
@@ -755,7 +756,7 @@ test('F78 Blinding Dust redirects auto targeting, respects AoE, and expires exac
  assert(c._tacticalPartyTargets.get(ally.id)===other.id,
   'companion changes to an eligible foe instead of attacking dust');
  c.hero.cd[0]=0;
- assert(c.cast(1,dust.id),'hero basic auto-attack redirects to an eligible foe');
+ assert(c.cast(1,dust.id,false,null,true),'hero basic auto-attack redirects to an eligible foe');
  assert.equal(dust.hp,normalizedDustHp,'retargeted basic does not strike the covered goblin');
  assert(other.hp<otherBeforeCast,'uncovered enemy receives the retargeted basic attack');
  assert(c.damage(dust,10,'hero',{area:true}),'area damage still reaches the dust-covered goblin');
