@@ -71,10 +71,10 @@
       ],
       [
         'Spell Interrupt',
-        'Interrupt / bilateral silence',
+        'Interrupt / silence field',
         'Dodgeable bolt: stop one warned/aimed attack on hit',
         'Silence Field: block nearby special skills',
-        'Silence affects you and companions too; basic attacks still work.',
+        'The caster recovers after 0.75s. Enemies and companions remain silenced inside the field; basic attacks still work.',
       ],
       [
         'Arcane Fracture',
@@ -490,6 +490,7 @@
           tactics.silence.duration + steps * tactics.silence.durationStep,
           's',
         );
+        add(charge, 'casterSilence', 'Caster silence', tactics.silence.casterDuration, 's');
       } else {
         for (const f of [tap, charge])
           add(

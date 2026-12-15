@@ -1448,6 +1448,7 @@
     'Damage vs elites': 'Daño contra élites',
     'Push distance': 'Distancia de empuje',
     'Silence duration': 'Duración de Silencio',
+    'Caster silence': 'Silencio de la maga',
     'Healing per ally': 'Curación por aliado',
     'Self-healing': 'Autocuración',
     'Movement speed': 'Velocidad de movimiento',
@@ -1496,8 +1497,8 @@
       'Proyectil esquivable: al acertar, interrumpe un ataque en preparación',
     'Silence Field: block nearby special skills':
       'Silence Field: bloquea habilidades especiales cercanas',
-    'Silence affects you and companions too; basic attacks still work.':
-      'Silencio también os afecta a ti y a tus compañeros; los ataques básicos siguen funcionando.',
+    'The caster recovers after 0.75s. Enemies and companions remain silenced inside the field; basic attacks still work.':
+      'La maga se recupera tras 0,75 s. Enemigos y compañeros siguen silenciados dentro del campo; los ataques básicos siguen funcionando.',
     'Dodgeable bolt: damage and vulnerability': 'Proyectil esquivable: daño y vulnerabilidad',
     'Arcane Rupture: area damage and vulnerability':
       'Arcane Rupture: daño en área y vulnerabilidad',

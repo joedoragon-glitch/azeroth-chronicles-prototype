@@ -6545,7 +6545,7 @@
       frostBolt: { slow: 2, slowStep: 0.25 },
       magicShot: { slow: 2, slowStep: 0.25 },
       forcePulse: { push: 30, pushStep: 4 },
-      silence: { radius: 165, radiusStep: 10, duration: 2, durationStep: 0.3 },
+      silence: { radius: 165, radiusStep: 10, duration: 2, durationStep: 0.3, casterDuration: 0.75 },
       fracture: {
         range: 480,
         damage: 2.0,

@@ -40,6 +40,8 @@
           !!field &&
           field.zone === this.zoneId &&
           field.until > this.s.time &&
+          // Only the caster attunes to this field after its brief initial silence.
+          (unit !== this.hero || (field.casterUntil ?? field.until) > this.s.time) &&
           dist(unit, field) <= field.radius
         );
       }
@@ -2530,6 +2532,7 @@
                 y: this.hero.y,
                 zone: this.zoneId,
                 radius: cfg.radius + steps * cfg.radiusStep,
+                casterUntil: this.s.time + cfg.casterDuration,
                 until: this.s.time + this.criticalHeroValue(
                   criticalReceipt, cfg.duration + steps * cfg.durationStep, 'silenceDuration',
                 ),
