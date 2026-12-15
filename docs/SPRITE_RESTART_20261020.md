@@ -23,7 +23,8 @@ The machine-readable overlay is [current-design-decisions.json](../tools/sprites
 | Paladin, Mage, all Soldier tiers | Procedural | Rebuild/revise from current identities; retained old raster is comparison/rollback. Include Paladin idle frames if restoring raster presentation. |
 | Greenwood cottage | Procedural | Translate the selected procedural cottage, rather than reproducing the rejected raster composition. |
 | #09 wildflowers, #14 cattails, #19 alpine scrub, #21 heather, #23 mint workbench, #24 ore sorting bay, #25 caravan loading bay | Procedural | Review/revise these seven existing registrations against the selected procedural designs before new scenery jobs. |
-| Hero Ranger and companion Archer | Raster, explicitly retained | Preserve owner choice. Any replacement requires a scoped request and current comparison. |
+| Hero Ranger | Procedural candidate, regular approved; crowned preview awaiting acceptance | `npm run sprite:ranger-gallery`; retain historical raster for rollback. |
+| Companion Archer | Raster, explicitly retained | Preserve owner choice; no change in Ranger redesign. |
 | Other 20 registrations (including melee Goblin) | Raster | Review existing work; no blanket procedural switch or regeneration is approved. |
 
 There are **33 retained base registrations: 11 use procedural rendering and 22 use raster rendering**. There are zero registered variant banks and two retained two-frame idle clips (Paladin and Goblin). Paladin's clip is retained but not selected. Bosses, pets, most NPCs and most structures remain procedural and must not be mistaken for missing generated assets.

@@ -20,6 +20,7 @@
     "sprite:showroom": "node scripts/sprite-pipeline.cjs showroom",
     "sprite:paladin-gallery": "node tools/visual-review/paladin-procedural-gallery.cjs",
     "sprite:rogue-gallery": "node tools/visual-review/rogue-procedural-gallery.cjs",
+    "sprite:ranger-gallery": "node tools/visual-review/ranger-procedural-gallery.cjs",
     "sprite:publish": "node scripts/sprite-pipeline.cjs publish",
     "sprite:scope": "node scripts/sprite-scope-audit.cjs",
     "sprite:replace": "node scripts/sprite-pipeline.cjs replace",

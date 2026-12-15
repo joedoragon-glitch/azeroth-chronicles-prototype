@@ -103,14 +103,42 @@
       "selectedRepresentation": "procedural"
     },
     "hero:ranger": {
-      "traits": "Owner explicitly retained this raster identity. Review against current procedural canon before proposing any replacement; no new procedural switch approved.",
+      "traits": "Owner-approved regular prototype 04: green hood, blond goatee, fringed buckskin mantle, continuous vest and harness, seated arrows and curved hunting bow with corrected bent left arm. Crowned candidate: lowered hood, exposed blond hair, violet coat and gold crown. Old raster retained for rollback only. Crowned appearance awaits owner acceptance.",
       "decisionDocuments": [
-        "docs/PROCEDURAL_CHARACTER_QUICKFIX_20261020.md"
+        "docs/PROCEDURAL_CHARACTER_QUICKFIX_20261020.md",
+        "docs/GRAPHICS_CANON_SPRITE_COVERAGE.md"
       ],
       "handoffs": [
         "tools/sprites/design-handoffs/approved-art-raster-hero-ranger.json"
       ],
-      "selectedRepresentation": "raster"
+      "selectedRepresentation": "procedural",
+      "proceduralPreview": {
+        "region": 0,
+        "command": "npm run sprite:ranger-gallery",
+        "source": "src/prototype/visuals.js",
+        "variants": [
+          {
+            "id": "ranger",
+            "label": "Ranger",
+            "entity": {
+              "id": "gallery-ranger",
+              "renderKind": "hero",
+              "class": "ranger",
+              "crowned": false
+            }
+          },
+          {
+            "id": "crowned-ranger",
+            "label": "Crowned Ranger",
+            "entity": {
+              "id": "gallery-crowned-ranger",
+              "renderKind": "hero",
+              "class": "ranger",
+              "crowned": true
+            }
+          }
+        ]
+      }
     },
     "ally:archer": {
       "traits": "Owner explicitly retained this raster identity. Review against current procedural canon before proposing any replacement; no new procedural switch approved.",

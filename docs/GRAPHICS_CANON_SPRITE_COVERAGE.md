@@ -31,7 +31,7 @@ Many broad procedural systems are classified here rather than receiving pointles
 
 ## Entity coverage
 
-- Heroes: Paladin 001 (current normal/crowned procedural gallery: `npm run sprite:paladin-gallery`), Mage 002, Ranger 003, Rogue/Pícara 297 (KEEP PROCEDURAL, normal and crowned; current source gallery).
+- Heroes: Paladin 001 (current normal/crowned procedural gallery: `npm run sprite:paladin-gallery`), Mage 002, Ranger 003 (procedural candidate, regular/crowned source gallery: `npm run sprite:ranger-gallery`), Rogue/Pícara 297 (KEEP PROCEDURAL, normal and crowned; current source gallery).
 - Companions: Soldier 004, allied-goblin Archer/Ranger-support 005.
 - Specialists: 006–015.
 - Ordinary/night enemies and visible weapon/ranged-class variants: 016–034. Mireling Spitter 030, Ogre Stone Thrower 032, Orc Axe Thrower 033 and Ash-beast Cinder Spitter 034 now have distinct procedural bodies/equipment.
@@ -450,3 +450,7 @@ See `tools/sprites/design-handoffs/greenwood-flagship-working-scenes.json` for a
 ### 16 November 2026 — source-only sprite loader watchdog review (PR #897)
 
 The source-only `src/prototype/sprites.js` change adds a 60-second watchdog for a silently pending image request or `decode()` promise, freeing the bounded decoded-memory reservation, resolving the pending optional warmup and preserving procedural fallback. The sprite catalog, canonical artwork, approved image variants and clips, placements, hero identities, renderer-specific visuals and world geometry were not edited. The **enumerated** sprite-canon evidence is unchanged; only the reviewed `sprites.js` source SHA-256 in `docs/evidence/SPRITE_SCOPE_RECONCILIATION.json` was refreshed. The reviewed source-only sprite fingerprint, original sprite-scope test and focused regression passed in PR #897 [run #43867847771](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/43867847771); this is not owner device acceptance or a published build.
+
+### 14 December 2026 — Ranger frontier artwork candidate
+
+Regular prototype 04 is explicitly appearance-approved: green hood, blond goatee, fringed buckskin mantle, complete vest and harness, arrows seated in the quiver and anatomically continuous bow arm. Crowned preview uses the same geometry, lowered hood, exposed hair, violet/gold coat and crown; crowned appearance acceptance is pending. Production source is the isolated `rangerHero` drawing, selected by `sprites.js`, with current gallery and class-picker routing. Old raster files and approvals are preserved as history; allied Archer and all other heroes remain unchanged. No publication or device acceptance is claimed.
