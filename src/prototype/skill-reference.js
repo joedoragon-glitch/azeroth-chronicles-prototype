@@ -586,7 +586,7 @@
         add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
       }
       if (cls === 'ranger') {
-        add(tap, 'push', 'Push distance', 45 + steps * 5);
+        add(tap, 'push', 'Push distance', 110 + steps * 10);
         add(charge, 'arrows', 'Arrows', advanced.arrows);
         add(charge, 'push', 'Final arrow push', advanced.push + advanced.pushStep * steps);
       }

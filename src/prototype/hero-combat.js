@@ -83,40 +83,13 @@
         e.fractureUntil = state.until;
       }
       shieldPush(e, push) {
-        // Respect solid terrain and the original boss arena. Never teleport or
-        // override a scripted charge already in motion.
-        if (e.motion || this.attackResetProtected(e)) return false;
-        const d = Math.max(1, dist(this.hero, e)),
-          direction = { x: (e.x - this.hero.x) / d, y: (e.y - this.hero.y) / d };
-        for (let fraction = 1; fraction >= 0.25; fraction -= 0.25) {
-          const point = {
-            x: e.x + direction.x * push * fraction,
-            y: e.y + direction.y * push * fraction,
-          };
-          if (
-            this.clearSegment(e, point, 12) &&
-            this.tacticalRogueLeashAllows(
-              e,
-              { ...point, hp: e.hp },
-              e.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500,
-            )
-          ) {
-            const from = { x: e.x, y: e.y };
-            this.move(e, point, push * 5, 0.25);
-            if (dist(from, e) > 0.5)
-              this.event('heroDisplace', {
-                actor: 'hero',
-                class: this.hero.class,
-                x: e.x,
-                y: e.y,
-                fromX: from.x,
-                fromY: from.y,
-                target: e.id,
-              });
-            return true;
-          }
-        }
-        return false;
+        const from = { x: e.x, y: e.y };
+        if (!this.ordinaryKnockback(this.hero, e, push, true)) return false;
+        this.event('heroDisplace', {
+          actor: 'hero', class: this.hero.class, x: e.x, y: e.y,
+          fromX: from.x, fromY: from.y, target: e.id,
+        });
+        return true;
       }
       tacticalSkillTarget(range, warningOnly = false) {
         const selected = this.selectedHeroTarget();
@@ -1441,7 +1414,7 @@
           grow('debt', charged ? 1 : 0.6);
           grow('seconds', 2); grow('specialRecovery', charged ? 0.07 : 0.06);
         } else if (slot === 7) {
-          grow('push', charged ? 20 : 15); grow('weaken', 2);
+          grow('push', 55); grow('weaken', 2);
           grow('weakenFraction', charged ? 0.10 : 0.08);
           grow('seconds', 2); grow('outgoing', charged ? 0.13 : 0.10);
         } else if (slot === 8) {
@@ -2965,7 +2938,7 @@
                 slot,
                 ...(this.hero.class === 'ranger' && slot === 7 ? { piercing: true } : {}),
                 ...(this.hero.class === 'ranger' && slot === 6
-                  ? { push: this.criticalHeroValue(criticalReceipt, 45 + 5 * steps, 'pushDistance') }
+                  ? { push: this.criticalHeroValue(criticalReceipt, 110 + 10 * steps, 'pushDistance') }
                   : {}),
                 effect:
                   this.hero.class === 'mage' && slot === 2

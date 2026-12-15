@@ -120,6 +120,26 @@ for (const skillRank of [1, 4, 8])
   near(g.hero.cd[2], start - 0.065);
   assert.equal(g.hero.shieldStance, 0);
 }
+// Ordinary displacement must not silently stop at the old 42/90-unit caps.
+{
+  const { g } = arena('paladin');
+  const h = g.hero, source = { x: 0, y: 0, hp: 100 },
+    victim = { x: 100, y: 0, hp: 100 };
+  // Isolate the native movement resolver from the random arena terrain.
+  g.clearSegment = () => true;
+  g.attackResetProtected = () => false;
+  g.tacticalRogueLeashAllows = () => true;
+  for (const distance of [80, 100, 130, 190, 240]) {
+    victim.x = 100;
+    assert(g.ordinaryKnockback(source, victim, distance, true));
+    near(victim.x, 100 + distance);
+  }
+  h.x = 100; h.y = 0; h.shieldStance = 8; h.shieldRank = 8;
+  assert(g.ordinaryKnockback(source, h, 200));
+  near(h.x, 160);
+  g.clearSegment = () => false;
+  assert(!g.ordinaryKnockback(source, victim, 240, true));
+}
 // Shield resistance is sampled only at incoming Slow contact.
 for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
   for (const rogue of [false, true]) {

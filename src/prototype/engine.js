@@ -7341,13 +7341,7 @@
         if (move.effect === 'scatter' && e.family === 'thorn' && e.type === 'boss') {
           this.tacticalBeginScatter(e, unit, move.push || 70);
         } else if (move.effect === 'scatter' || move.effect === 'sweep') {
-          const d = Math.max(1, dist(e, unit)),
-            push = move.push || 65,
-            point = {
-              x: unit.x + ((unit.x - e.x) / d) * push,
-              y: unit.y + ((unit.y - e.y) / d) * push,
-            };
-          this.move(unit, point, 250, 0.36);
+          this.ordinaryKnockback(e, unit, move.push || 110);
         } else this.applyRogueSlow(unit, move.slowSeconds || 2.4, e.id, move.name);
       }
       if (

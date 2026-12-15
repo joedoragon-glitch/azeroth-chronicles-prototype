@@ -733,6 +733,34 @@
         return true;
       }
 
+      // Ordinary contact displacement is source-centered and collision-safe.
+      // Do not let a fixed speed*time limit silently truncate authored distances.
+      // Scripted scatter, holds, traps and committed motion retain their owners.
+      ordinaryKnockback(source, target, distance, hostileTarget = false) {
+        if (!source || !target || target.hp <= 0 || !Number.isFinite(distance) ||
+            distance <= 0 || target.motion || target.deathRollHeld || target.keeperHeld ||
+            this.tacticalScatterState?.(target) ||
+            (hostileTarget && this.attackResetProtected(target))) return false;
+        const shield = R.heroTactics.paladin.shield;
+        if (target === this.hero && target.class === 'paladin' && (target.shieldStance || 0) > 0)
+          distance *= 1 - (shield.slowResistance +
+            this.tacticMilestones(target.shieldRank) * shield.slowResistanceStep);
+        const gap = dist(source, target);
+        if (gap < 1e-6) return false;
+        const dx = (target.x - source.x) / gap, dy = (target.y - source.y) / gap;
+        for (let fraction = 1; fraction >= 0.25; fraction -= 0.25) {
+          const point = { x: target.x + dx * distance * fraction,
+            y: target.y + dy * distance * fraction };
+          if (!this.clearSegment(target, point, 12) ||
+              (hostileTarget && !this.tacticalRogueLeashAllows(target,
+                { ...point, hp: target.hp },
+                target.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500))) continue;
+          const from = { x: target.x, y: target.y };
+          this.move(target, point, distance * 5, 0.25);
+          return dist(from, target) > 0.5;
+        }
+        return false;
+      }
       slowMovementFactor(unit) {
         if (!(unit?.slow > 0)) return 1;
         const base = unit.rogueSlow > 0 ? R.tacticalFoundation.rogueSlowMovementFactor : 0.65,

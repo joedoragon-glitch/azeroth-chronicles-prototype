@@ -2278,12 +2278,8 @@
             enhance(def.slow + tier * mastery.slowSecondsPerTier, 'slowDuration')));
           if (def.push && e.type === 'mob' && e.form === 'normal' &&
               !e.captain && !e.roomCaptain) {
-            const gap = Math.max(1, dist(u, e)),
-              push = Math.min(45, enhance(
-                def.push + tier * mastery.pushUnitsPerTier, 'pushDistance')),
-              point = { x: e.x + (e.x - u.x) / gap * push,
-                y: e.y + (e.y - u.y) / gap * push };
-            if (this.clearSegment(e, point, 12)) this.move(e, point, 210, 0.2);
+            this.ordinaryKnockback(u, e,
+              enhance(def.push + tier * mastery.pushUnitsPerTier, 'pushDistance'), true);
           }
         }
         this.developerCompanionEndDirect(previousDirect);
@@ -2457,25 +2453,13 @@
             if (elite && ['scatter', 'sweep'].includes(profile.effect)) {
               if (enemy.type !== 'boss' && !enemy.captain &&
                   !enemy.roomCaptain && enemy.form !== 'ringleader') {
-                const gap = Math.max(1, dist(u, enemy));
-                const point = {
-                  x: enemy.x + (enemy.x - u.x) / gap * (cfg.pushDistance + this.companionMasteryTier(u) *
-                  R.balance.companions.mastery.pushUnitsPerTier),
-                  y: enemy.y + (enemy.y - u.y) / gap * (cfg.pushDistance + this.companionMasteryTier(u) *
-                  R.balance.companions.mastery.pushUnitsPerTier),
-                };
-                this.move(enemy, point, 210, 0.2);
+                this.ordinaryKnockback(u, enemy, cfg.signaturePushDistance +
+                  this.companionMasteryTier(u) * R.balance.companions.mastery.pushUnitsPerTier, true);
               }
             } else if (profile.style === 'shove' &&
                        enemy.type === 'mob' && enemy.form === 'normal') {
-              const gap = Math.max(1, dist(u, enemy));
-              const point = {
-                x: enemy.x + (enemy.x - u.x) / gap * (cfg.pushDistance + this.companionMasteryTier(u) *
-                  R.balance.companions.mastery.pushUnitsPerTier),
-                y: enemy.y + (enemy.y - u.y) / gap * (cfg.pushDistance + this.companionMasteryTier(u) *
-                  R.balance.companions.mastery.pushUnitsPerTier),
-              };
-              this.move(enemy, point, 210, 0.2);
+              this.ordinaryKnockback(u, enemy, cfg.pushDistance +
+                this.companionMasteryTier(u) * R.balance.companions.mastery.pushUnitsPerTier, true);
             } else this.applySlow(enemy, (elite
               ? cfg.signatureSlowSeconds : cfg.basicSlowSeconds) +
                 this.companionMasteryTier(u) *
