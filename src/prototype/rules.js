@@ -6531,7 +6531,10 @@
     milestones: [2, 4, 6, 8],
     paladin: {
       weaken: { fraction: 0.12, step: 0.02, duration: 1.8, durationStep: 0.06 },
-      shield: { duration: 8, reduction: 0.65, reductionStep: 0.015, outgoing: 0.6 },
+      shield: {
+        duration: 8, recovery: 6, reduction: 0.65, reductionStep: 0.015, outgoing: 0.6,
+        slowResistance: 0.35, slowResistanceStep: 0.05,
+      },
       bash: {
         reach: 115,
         reachStep: 3,

@@ -111,13 +111,52 @@ for (const skillRank of [1, 4, 8])
   const { g } = arena('paladin');
   assert(g.cast(3));
   g.hero.slow = 1;
-  assert(g.cast(3), 'lowering the shield starts its shared cooldown');
+  assert(g.cast(3), 'lowering the shield starts its independent cooldown');
+  near(g.skillCooldown(3), 6 * (1 - g.heroCooldownReduction()));
   const start = g.hero.cd[2];
   g.zone().enemies = [];
   g.s.party = [];
   g.tick(0.1);
   near(g.hero.cd[2], start - 0.065);
   assert.equal(g.hero.shieldStance, 0);
+}
+// Shield resistance is sampled only at incoming Slow contact.
+for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
+  for (const rogue of [false, true]) {
+    const { g, u } = arena('paladin'), h = g.hero;
+    h.skills[2] = rank;
+    const apply = (actor, seconds) => rogue
+      ? g.applyRogueSlow(actor, seconds)
+      : g.applySlow(actor, seconds);
+    const duration = 2.25 * (1 - (0.35 + (rank - 1) * 0.05));
+    h.cd[1] = 6;
+    assert(apply(h, 2));
+    const before = [h.slow, h.slowStacks, h.rogueSlow, h.cd[1],
+      g.slowMovementFactor(h), g.cooldownRecoveryElapsed(h, 1)];
+    assert(g.cast(3));
+    assert.deepEqual([h.slow, h.slowStacks, h.rogueSlow, h.cd[1],
+      g.slowMovementFactor(h), g.cooldownRecoveryElapsed(h, 1)], before);
+    assert(apply(h, 2));
+    near(h.slow, 2.25);
+    assert.equal(h.slowStacks, 2);
+    near(h.cd[1], before[3] + duration * 0.35);
+    h.slow = 0;
+    delete h.slowStacks;
+    delete h.rogueSlow;
+    h.cd[1] = 6;
+    assert(apply(h, 2));
+    near(h.slow, duration);
+    if (rogue) near(h.rogueSlow, duration);
+    near(h.cd[1], 6 + duration * 0.35);
+    const protectedDebt = h.cd[1];
+    assert(g.cast(3));
+    near(h.slow, duration);
+    near(h.cd[1], protectedDebt);
+    assert(apply(u, 2));
+    near(u.slow, 2.25);
+    assert(apply(h, 2));
+    near(h.slow, 2.25);
+  }
 }
 {
   const { g, e, u } = arena();

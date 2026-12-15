@@ -190,7 +190,7 @@
       [
         'Shields, wards and immunity',
         'Shields and wards reduce damage; immunity blocks hits. Paladin protection is not invulnerability.',
-        'Armor applies first. Paladin Shield Stance and a party ward use only the stronger reduction, never both multiplied. Stance stops Skill 1 and reduces other outgoing damage to 60%; its cooldown starts when lowered or expired. Soldier survival guard grants actual immunity while active. Immunity blocks damage and on-hit Slow, but not solid terrain, or the area-based Silence restriction. No class’s Skill 8 grants immunity.',
+        'Armor applies first. Paladin Shield Stance and a party ward use only the stronger reduction, never both multiplied. Stance stops Skill 1 and reduces other outgoing damage to 60%; its cooldown starts when lowered or expired. It shortens newly received Slow and its cooldown debt by 35%–70% according to rank, without changing existing effects. Soldier survival guard grants actual immunity while active. Immunity blocks damage and on-hit Slow, but not solid terrain, or the area-based Silence restriction. No class’s Skill 8 grants immunity.',
       ],
       [
         'Dust and displacement',
@@ -542,7 +542,7 @@
       paladin: {
         1: 'You learned to handle your sword before these specialists were freed. Ordinary blows flow automatically; tap Radiant Strike for a focused holy shot, or hold Radiant Cross for two cross-shaped pulses. Both techniques improve with the same rank.',
         2: 'Tap Sundering Strike: hit and weaken one enemy. Charge Holy Cleave: weaken a frontal group.',
-        3: 'Tap Shield Stance: guard for 8s; basic attacks stop and other damage drops. Tap again to lower. Charge Shield Bash: push nearby enemies.',
+        3: 'Tap Shield Stance: guard for 8s; basic attacks stop and other damage drops. Shorten new Slow and its cooldown debt by 35%–70%; existing effects stay. Tap again to lower. Charge Shield Bash: push nearby enemies.',
         4: 'Tap Judgment: a dodgeable holy shot strikes and taunts one foe. Charge Grand Judgment: hit and taunt a group. Boss specials keep their own targets.',
         5: 'Tap: holy area damage to 6 enemies. Charge Consecrated Wave: stronger holy damage and weaken up to 8.',
         6: 'Tap Vanguard Rush: approach and strike. Charge Vanguard Impact: rush, then push nearby enemies.',
@@ -1307,8 +1307,8 @@
       'Tres golpes normales contra el mismo enemigo preparan un remate de área. Cambiar de objetivo o esperar demasiado rompe la secuencia; cargar el ataque produce un golpe más fuerte.',
     'Tap Sundering Strike: hit and weaken one enemy. Charge Holy Cleave: weaken a frontal group.':
       'Toque: Golpe Hendidor daña y debilita a un enemigo. Carga: Tajo Sagrado debilita a un grupo frontal.',
-    'Tap Shield Stance: guard for 8s; basic attacks stop and other damage drops. Tap again to lower. Charge Shield Bash: push nearby enemies.':
-      'Toque: Postura de Escudo protege durante 8 s; detiene los ataques básicos y reduce el resto del daño infligido. Toca de nuevo para bajar el escudo. Carga: Golpe de Escudo empuja a enemigos cercanos.',
+    'Tap Shield Stance: guard for 8s; basic attacks stop and other damage drops. Shorten new Slow and its cooldown debt by 35%–70%; existing effects stay. Tap again to lower. Charge Shield Bash: push nearby enemies.':
+      'Toque: Postura de Escudo protege durante 8 s; detiene los ataques básicos y reduce el resto del daño infligido. Acorta las nuevas ralentizaciones y su deuda de reutilización entre un 35 % y un 70 %; los efectos existentes se mantienen. Toca de nuevo para bajar el escudo. Carga: Golpe de Escudo empuja a enemigos cercanos.',
     'Tap Judgment: a dodgeable holy shot strikes and taunts one foe. Charge Grand Judgment: hit and taunt a group. Boss specials keep their own targets.':
       'Toque: Juicio lanza un disparo sagrado esquivable que hiere y provoca a un enemigo. Carga: Gran Juicio golpea y provoca a un grupo. Los ataques especiales de los jefes conservan sus objetivos.',
     'Tap: holy area damage to 6 enemies. Charge Consecrated Wave: stronger holy damage and weaken up to 8.':
@@ -1555,8 +1555,8 @@
       'Postura de Escudo del paladín y una barrera de grupo aplican solo la reducción más fuerte, nunca ambas multiplicadas.',
     ],
     [
-      'Stance stops Skill 1 and reduces other outgoing damage to 60%; its cooldown starts when lowered or expired.',
-      'La postura detiene la habilidad 1 y reduce al 60 % el resto del daño infligido; su reutilización empieza al bajar o terminar la postura.',
+      'Stance stops Skill 1 and reduces other outgoing damage to 60%; its cooldown starts when lowered or expired. It shortens newly received Slow and its cooldown debt by 35%–70% according to rank, without changing existing effects.',
+      'La postura detiene la habilidad 1 y reduce al 60 % el resto del daño infligido; su reutilización empieza al bajar o terminar la postura. Acorta las nuevas ralentizaciones y su deuda de reutilización entre un 35 % y un 70 % según el rango, sin cambiar los efectos existentes.',
     ],
     [
       'Soldier survival guard grants actual immunity while active.',

@@ -711,7 +711,9 @@
               : first.normalSeconds
             : !R.resourceMode.manaEnabled && charged
               ? R.cooldownBalance.chargedSeconds[slot] || cooldowns[slot]
-              : cooldowns[slot];
+              : slot === 3 && this.hero.class === 'paladin' && !charged
+                ? R.heroTactics.paladin.shield.recovery
+                : cooldowns[slot];
         return Number.isFinite(base) && base > 0
           ? base * (1 - this.heroCooldownReduction())
           : Infinity;

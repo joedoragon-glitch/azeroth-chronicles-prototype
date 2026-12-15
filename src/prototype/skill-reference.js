@@ -19,7 +19,7 @@
       [
         'Shield Stance',
         'Defense / shield knockback',
-        'Raise your shield to reduce incoming damage',
+        'Raise your shield to reduce incoming damage and shorten new Slow effects',
         'Shield Bash: strike and push a cone',
         'No Skill 1 while raised; other damage ×0.6. Tap to lower; cooldown starts on lowering.',
       ],
@@ -472,6 +472,13 @@
           '%',
         );
         add(tap, 'duration', 'Duration', tactics.shield.duration, 's');
+        add(
+          tap,
+          'slowResistance',
+          'New Slow duration and debt reduction',
+          (tactics.shield.slowResistance + steps * tactics.shield.slowResistanceStep) * 100,
+          '%',
+        );
         damage(charge, tactics.bash.damage);
         damage(
           charge,

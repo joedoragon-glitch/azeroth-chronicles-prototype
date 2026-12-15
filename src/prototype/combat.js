@@ -670,7 +670,14 @@
           seconds <= 0
         )
           return false;
-        const duration = seconds + R.cooldownBalance.slowDurationBonusSeconds;
+        // Preventive only: resolve the new application at contact. Raising
+        // the shield never changes an existing Slow episode or cooldown debt.
+        const shield = R.heroTactics.paladin.shield;
+        const resistance =
+          unit === this.hero && unit.class === 'paladin' && (unit.shieldStance || 0) > 0
+            ? shield.slowResistance + this.tacticMilestones(unit.shieldRank) * shield.slowResistanceStep
+            : 0;
+        const duration = (seconds + R.cooldownBalance.slowDurationBonusSeconds) * (1 - resistance);
         const alreadySlowed = Number.isFinite(unit.slow) && unit.slow > 0;
         const priorStacks = Number.isFinite(unit.slowStacks)
           ? Math.max(1, Math.floor(unit.slowStacks))
@@ -704,7 +711,10 @@
             if (Number.isFinite(unit[key]) && unit[key] > this.s.time) unit[key] += debt;
         }
         // Preserve the actual earned amount for source-attributed Rogue reports.
-        if (diagnostic) diagnostic.appliedDebt = debt;
+        if (diagnostic) {
+          diagnostic.appliedDebt = debt;
+          diagnostic.appliedDuration = duration;
+        }
         if (!diagnostic?.deferPartyDiagnostic)
           this.partyDiagnosticsRecordSlow?.(unit, diagnostic, duration, debt);
         return true;
@@ -714,7 +724,7 @@
         // Wait until rogueSlow is updated so the reported post-hit state is exact.
         const diagnostic = { deferPartyDiagnostic: true };
         if (!this.applySlow(unit, seconds, diagnostic)) return false;
-        const duration = seconds + R.cooldownBalance.slowDurationBonusSeconds;
+        const duration = diagnostic.appliedDuration;
         unit.rogueSlow = Math.max(unit.rogueSlow || 0, duration);
         this.partyDiagnosticsRecordSlow?.(
           unit, { kind: 'rogue', sourceId, moveName },

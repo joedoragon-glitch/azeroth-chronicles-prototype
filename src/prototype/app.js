@@ -1474,7 +1474,9 @@
     'Fire a holy projectile': 'Dispara un proyectil sagrado',
     'Hit one foe; weaken its damage': 'Golpea a un enemigo y reduce su daño',
     'Holy Cleave: weaken a frontal group': 'Holy Cleave: debilita enemigos frente a ti',
-    'Raise your shield to reduce incoming damage': 'Alza el escudo para reducir el daño recibido',
+    'Raise your shield to reduce incoming damage and shorten new Slow effects':
+      'Alza el escudo para reducir el daño recibido y acortar las nuevas ralentizaciones',
+    'New Slow duration and debt reduction': 'Reducción de duración y deuda de nuevas ralentizaciones',
     'Shield Bash: strike and push a cone': 'Shield Bash: golpea y empuja en cono',
     'No Skill 1 while raised; other damage ×0.6. Tap to lower; cooldown starts on lowering.':
       'Sin Habilidad 1 mientras está alzado; el resto del daño ×0,6. Toca para bajarlo; ahí empieza la recuperación.',

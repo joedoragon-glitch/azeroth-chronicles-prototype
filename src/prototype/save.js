@@ -604,7 +604,7 @@
         if ((s.hero.shieldStance || 0) > 0)
           s.hero.cd[2] = Math.max(
             s.hero.cd[2],
-            R.balance.skills.cooldowns[3] *
+            (s.hero.class === 'paladin' ? R.heroTactics.paladin.shield.recovery : R.balance.skills.cooldowns[3]) *
               (1 -
                 (R.resourceMode.manaEnabled
                   ? 0
