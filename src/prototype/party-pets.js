@@ -303,7 +303,11 @@
           this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' });
         }
         if (def.allyHeal) {
-          const ally = [this.hero, ...this.activeLivingParty()]
+          // Account for remaining shared Heal before choosing an instant
+          // native recipient. Critical injuries outrank moderate ones, with
+          // hero preference inside each urgency tier. Do not consume native
+          // healing on someone whose existing restoration covers their need.
+          const patient = [this.hero, ...this.activeLivingParty()]
             .filter(
               (a) =>
                 a !== u &&
@@ -312,7 +316,22 @@
                 dist(u, a) <= def.healRange &&
                 this.line(u, a),
             )
-            .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+            .map((a) => {
+              const incoming = (a.supportEffects || []).reduce(
+                (sum, e) => sum + (e.type === 'health' && e.seconds > 0 &&
+                  Number.isFinite(e.remaining) && e.remaining > 0 ? e.remaining : 0),
+                0,
+              );
+              const ratio = a.hp / a.maxHp,
+                projected = Math.min(1, (a.hp + incoming) / a.maxHp),
+                hero = a === this.hero,
+                threshold = hero ? 0.7 : 0.6,
+                priority = ratio <= 0.3 ? (hero ? 0 : 1) : (hero ? 2 : 3);
+              return { a, incoming, projected, threshold, priority, ratio };
+            })
+            .filter((p) => p.incoming === 0 || p.projected < p.threshold)
+            .sort((a, b) => a.priority - b.priority || a.ratio - b.ratio)[0];
+          const ally = patient?.a;
           if (ally) {
             // One ally per contact, based on the pet's HP rather than the
             // recipient's pool; large hero HP cannot inflate the heal.

@@ -211,6 +211,49 @@ try {
     assert(restored);
     assert.equal(restored.s.party.find((u) => u.petFamily === 'crypt').healCd, 10);
   }
+  // Native Stay Alive must account for already committed shared restoration
+  // at contact, without changing its damage, self heal or independent clock.
+  {
+    const g = scene('paladin');
+    g.s.normal.crypt = true;
+    g.s.true.crypt = true;
+    const pet = g.unit('pet', 505, 500, 'crypt');
+    const other = g.unit('soldier', 515, 500);
+    g.s.party.push(pet, other);
+    const target = { id: 'native-heal-witness', x: 550, y: 500 };
+    g.line = () => true;
+    const impact = () => g.petSkillContact(pet, target, 1);
+    const setHealth = (heroHp, otherHp, incoming = 0) => {
+      g.hero.hp = g.hero.maxHp * heroHp;
+      other.hp = other.maxHp * otherHp;
+      g.hero.supportEffects = incoming > 0
+        ? [{ type: 'health', remaining: incoming, seconds: 4 }] : [];
+      other.supportEffects = [];
+    };
+    setHealth(0.2, 0.4, g.hero.maxHp);
+    let heroBefore = g.hero.hp, otherBefore = other.hp;
+    assert(impact());
+    assert.equal(g.hero.hp, heroBefore, 'covered hero does not waste native heal');
+    assert(other.hp > otherBefore, 'native heal redirects to uncovered companion');
+    setHealth(0.65, 0.15);
+    heroBefore = g.hero.hp; otherBefore = other.hp;
+    assert(impact());
+    assert.equal(g.hero.hp, heroBefore);
+    assert(other.hp > otherBefore, 'critical companion outranks moderate hero');
+    setHealth(0.2, 0.1, g.hero.maxHp * 0.1);
+    heroBefore = g.hero.hp; otherBefore = other.hp;
+    assert(impact());
+    assert(g.hero.hp > heroBefore, 'under-covered critical hero receives instant support');
+    assert.equal(other.hp, otherBefore, 'hero wins within critical tier');
+    setHealth(0.2, 0.2, g.hero.maxHp);
+    other.supportEffects = [{ type: 'health', remaining: other.maxHp, seconds: 4 }];
+    heroBefore = g.hero.hp; otherBefore = other.hp;
+    assert(impact());
+    assert.equal(g.hero.hp, heroBefore);
+    assert.equal(other.hp, otherBefore, 'no redundant native ally heal');
+    assert.equal(g.hero.supportEffects.length, 1, 'native heal does not add a shared Heal stack');
+    assert.equal(pet.healCd, 0, 'native contact does not spend shared Heal cooldown');
+  }
   // A fake pet unlock, or a real pet without ally Heal, cannot grant H.
   {
     const g = scene();
