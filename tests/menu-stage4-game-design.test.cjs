@@ -88,13 +88,11 @@ for (const language of ['en', 'es']) {
   elements.get('close-button').click();
   elements.get('title-help').click();
   const titles = [
-    es ? 'Primeros pasos' : 'Quick Start',
-    es ? 'Combate y compañeros' : 'Combat & companions',
     es ? 'Problemas e informes' : 'Troubleshooting & reports',
     es ? 'Acerca de, versión y créditos' : 'About, version & credits',
   ];
   for (const title of titles) button(elements, title);
-  assert(!elements.get('modal-actions').children.some((entry) => entry.textContent.startsWith(es ? 'Partidas y actualizaciones' : 'Saved games & updates')), 'obsolete backup help removed');
+  assert.equal(elements.get('modal-actions').children.length, 2, 'only report and about remain at Help index');
   button(elements, es ? 'Problemas e informes' : 'Troubleshooting & reports').click();
   button(elements, es ? 'Informar de un problema' : 'Report a problem').click();
   const reportCopy = elements.get('modal-description').textContent;

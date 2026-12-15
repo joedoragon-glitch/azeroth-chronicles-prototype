@@ -5516,32 +5516,6 @@
       '',
       [
         link(
-          'Quick Start',
-          'Primeros pasos',
-          () =>
-            read(
-              'Quick Start',
-              'Primeros pasos',
-              'The Dark Lord has captured the specialists who teach skills, forge equipment and help adventurers grow. Choose a hero and explore Greenwood Vale. Follow the Quest journal to find routes, rescue specialists and build your party.\n\nOn a phone, move with the joystick or tap reachable ground. Visit the Adventure menu for the map and quests. You can change touch and keyboard controls in Settings.',
-              'El Señor Oscuro ha capturado a los especialistas que enseñan habilidades, forjan equipo y ayudan a los aventureros. Elige un personaje y explora el Valle de Greenwood. Sigue el Diario de misiones, rescata especialistas y reúne compañeros.\n\nEn el teléfono, usa la palanca o toca terreno accesible. El menú Aventura ofrece el mapa y las misiones. Puedes ajustar los controles táctiles y las teclas en Ajustes.',
-            ),
-          'Your goal and first steps.',
-          'Tu objetivo y tus primeros pasos.',
-        ),
-        link(
-          'Combat & companions',
-          'Combate y compañeros',
-          () =>
-            read(
-              'Combat & companions',
-              'Combate y compañeros',
-              'Tap a skill for its normal form; hold and release to use its charged form. Target changes or locks an enemy. Recall brings companions back. Basic attacks can happen automatically, separately from the other skill buttons.\n\nThe Skill journal explains learned abilities and the Adventure menu opens your quests, map and character.',
-              'Toca una habilidad para usarla normalmente; mantén y suelta para usar la versión cargada. Objetivo cambia o fija un enemigo. Reagrupar hace volver a los compañeros. Los ataques básicos pueden ejecutarse automáticamente, aparte de los otros botones.\n\nEl Diario de habilidades explica las técnicas aprendidas, y el menú Aventura permite abrir misiones, mapa y personaje.',
-            ),
-          'Movement, skills, targeting and party.',
-          'Movimiento, habilidades, objetivo y grupo.',
-        ),
-        link(
           'Troubleshooting & reports',
           'Problemas e informes',
           troubleshooting,

@@ -419,12 +419,15 @@ function contrast(item) {
         await frame.locator('#close-button').tap();
         await frame.locator('#title-help').tap();
         const helpFit = await assertDialogGeometry(frame, 'Help index', { noScroll: true });
-        await frame
-          .getByRole('button', { name: language === 'es' ? /^Primeros pasos/ : /^Quick Start/ })
-          .tap();
+        assert.equal(await frame.locator('#modal-actions button').count(), 2, 'only report and about remain at Help index');
+        assert(await frame.getByRole('button', { name: language === 'es' ? /^Acerca de, versión y créditos/ : /^About, version & credits/ }).isVisible());
+        await frame.getByRole('button', { name: language === 'es' ? /^Problemas e informes/ : /^Troubleshooting & reports/ }).tap();
+        await frame.getByRole('button', { name: language === 'es' ? /^Informar de un problema/ : /^Report a problem/ }).tap();
         await measure(frame, '#modal-description', { minFont: 13 });
         const readingFit = await assertDialogGeometry(frame, 'Help reading');
         await page.screenshot({ path: path.join(output, language + '-help.png') });
+        await page.keyboard.press('Escape');
+        assert.equal(await frame.locator('#modal-title').textContent(), language === 'es' ? 'Problemas e informes' : 'Troubleshooting & reports');
         await page.keyboard.press('Escape');
         assert.equal(
           await frame.locator('#modal-title').textContent(),
