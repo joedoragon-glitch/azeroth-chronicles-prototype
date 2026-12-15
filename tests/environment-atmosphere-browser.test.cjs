@@ -108,6 +108,8 @@ async function main(){
       if(!g.enter('march'))throw Error('Cannot enter current Flooded Marches');
       g.s.clock=480; // night, away from twilight boundaries
       g.zone().enemies=[];
+      // This controlled single-lantern fixture owns the night population.
+      g.zone().nightSpawned=true;
       g.s.party=[];
       const w=g.makeEnemy({
         species:'wraith',name:'Lantern wraith',level:1,hp:2000,
@@ -158,6 +160,7 @@ async function main(){
       const carried=g.zone().enemies.find(e=>e.id===id);
       if(!carried || carried.hp<=0)throw Error('Injected Wraith vanished');
       g.zone().enemies=[carried];
+      g.zone().nightSpawned=true;
     });
     await page.waitForTimeout(1200);
     const withWraithOn=await page.evaluate(()=>({

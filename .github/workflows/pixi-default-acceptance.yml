@@ -70,13 +70,18 @@ jobs:
           PIXI_STARTUP_CASE: ${{ matrix.scenario }}
         run: node tests/pixi-default-browser.test.cjs
 
-  # Temporary, one-PR control. No runtime changes or timeout relaxation.
-  # Remove this job after recording the exact baseline evidence.
-  npe-baseline:
-    name: Unchanged base desktop control (PR 927)
+  # Temporary same-runner diagnostic, PR 927 only. Each original test retains
+  # its 240 s observation limit; the job contains two independent journeys.
+  # Remove after recording evidence and before final integration.
+  npe-paired:
+    name: Paired desktop base and candidate (PR 927)
     if: ${{ github.event.pull_request.number == 927 }}
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 26
+    env:
+      BROWSER_ENGINE: chromium
+      REQUIRE_WEBGL2: '1'
+      PIXI_BROWSER_DEVICE: desktop
     steps:
       - uses: actions/checkout@v4
         with:
@@ -89,9 +94,28 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Prepare pinned local PixiJS
         run: node scripts/vendor-pixi.cjs --ensure
-      - name: Compare unchanged desktop migration and manual Canvas-to-Pixi trial
-        env:
-          BROWSER_ENGINE: chromium
-          REQUIRE_WEBGL2: '1'
-          PIXI_BROWSER_DEVICE: desktop
-        run: node tests/pixi-default-browser.test.cjs
+      - name: Unchanged base desktop journey
+        id: base
+        continue-on-error: true
+        run: |
+          git rev-parse HEAD
+          time node tests/pixi-default-browser.test.cjs
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Install locked candidate browser tools
+        run: |
+          npm ci --ignore-scripts
+          node scripts/vendor-pixi.cjs --ensure
+      - name: Candidate desktop journey on same runner
+        id: candidate
+        continue-on-error: true
+        run: |
+          git rev-parse HEAD
+          time node tests/pixi-default-browser.test.cjs
+      - name: Record independent outcomes
+        if: always()
+        run: |
+          echo "Base: ${{ steps.base.outcome }}; candidate: ${{ steps.candidate.outcome }}"
+          test "${{ steps.base.outcome }}" = success
+          test "${{ steps.candidate.outcome }}" = success
