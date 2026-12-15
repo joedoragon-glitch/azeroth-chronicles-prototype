@@ -3341,25 +3341,35 @@
         if (!npeDone('charged'))
           return say(
             'Hold Skill 1' + key + ' and release when charged: ' + charged + '. Normal recovers sooner.',
-            'Mantén la habilidad 1' + key + ' y suelta al cargar: ' + charged + '. La normal se recupera antes.',
-          );
-        if (!npeDone('basic'))
-          return say(
-            'Basic attacks are automatic against eligible enemies in range.',
-            'Los ataques básicos son automáticos contra enemigos aptos al alcance.',
+            'Mantén la habilidad 1' +
+              key +
+              ' y suelta al cargar: ' +
+              charged +
+              '. La normal se recupera antes.',
           );
         if (nearby >= 2 && (!npeDone('targetCycle') || !npeDone('targetLock'))) {
           const target = phone ? 'Target' : 'Target (' + input.key('target') + ')';
           const objetivo = phone ? 'Objetivo' : 'Objetivo (' + input.key('target') + ')';
           if (npeDone('targetCycle'))
-            return say('Hold ' + target + ' to lock an enemy.', 'Mantén ' + objetivo + ' para fijar un enemigo.');
+            return say(
+              'Hold ' + target + ' to lock an enemy.',
+              'Mantén ' + objetivo + ' para fijar un enemigo.',
+            );
           if (npeDone('targetLock'))
-            return say('Tap ' + target + ' to cycle enemies.', 'Pulsa ' + objetivo + ' para cambiar de enemigo.');
+            return say(
+              'Tap ' + target + ' to cycle enemies.',
+              'Pulsa ' + objetivo + ' para cambiar de enemigo.',
+            );
           return say(
             'Tap ' + target + ' to cycle enemies; hold to lock one.',
             'Pulsa ' + objetivo + ' para cambiar de enemigo; mantén para fijarlo.',
           );
         }
+        if (!npeDone('basic'))
+          return say(
+            'Basic attacks are automatic against eligible enemies in range.',
+            'Los ataques básicos son automáticos contra enemigos aptos al alcance.',
+          );
       }
     }
     if (!npeDone('movement')) {
@@ -3367,8 +3377,8 @@
         return input.preferences.touchMove
           ? say('Move with the joystick or tap the ground.', 'Usa la palanca o toca el suelo para moverte.')
           : say('Move with the joystick.', 'Usa la palanca para moverte.');
-      const keys = ['up', 'left', 'down', 'right'].map((id) => input.key(id)).join(' / ');
-      return say('Move: ' + keys, 'Movimiento: ' + keys);
+      const movementKeys = ['up', 'left', 'down', 'right'].map((id) => input.key(id)).join(' / ');
+      return say('Move: ' + movementKeys, 'Movimiento: ' + movementKeys);
     }
     if (!npeDone('interaction'))
       return phone
