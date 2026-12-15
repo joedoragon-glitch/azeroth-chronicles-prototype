@@ -5260,6 +5260,30 @@
       }
       return made;
     }
+    // A single lawful free-decision predicate for basic and special targeting.
+    enemyTauntTargetAllowed(e, territory = null) {
+      territory ??= e.type === 'boss'
+            ? this.isDungeon()
+              ? 1800
+              : 700
+            : e.fieldCaptain
+              ? 900
+              : e.quotaOvertime > 0
+                ? 1300
+                : e.summon
+                  ? 900
+                  : 500;
+      return !e.returning && !e.neutral && e.hp > 0 &&
+        (e.tauntUntil || 0) > this.s.time &&
+          !e.telegraph && !e.rangedAim && !e.motion &&
+          this.hero.hp > 0 &&
+          dist(e, this.hero) <= 620 &&
+          this.line(e, this.hero) &&
+          this.tacticalRogueLeashAllows(e, this.hero, territory) &&
+          (this.isDungeon() || dist(this.hero, {
+            x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1],
+          }) >= 160);
+    }
     startCaptainAttack(e, target, withdrawal = false) {
       const profile = this.captainProfile(e),
         plans = profile?.attacks || [];
@@ -7853,8 +7877,8 @@
           !this.updateVeraEscort(e, dt)
         )
           this.updateIdleWander(e, dt);
-        // Bosses can be provoked for ordinary attacks, but must preserve
-        // their scripted special-target choice and arena rules.
+        // Keep native reference for fixed and victim-specific boss mechanics.
+        // Target-selectable specials resolve lawful taunt at cast selection.
         const scriptedBossTarget = target;
         const territory =
           e.type === 'boss'
@@ -7870,16 +7894,7 @@
                   : 500;
         // Only a lawful, uncommitted target decision can be redirected.
         // A live deadline alone must not suppress native attacker selection.
-        const validTaunt =
-          (e.tauntUntil || 0) > this.s.time &&
-          !e.telegraph && !e.rangedAim && !e.motion &&
-          this.hero.hp > 0 &&
-          dist(e, this.hero) <= 620 &&
-          this.line(e, this.hero) &&
-          this.tacticalRogueLeashAllows(e, this.hero, territory) &&
-          (this.isDungeon() || dist(this.hero, {
-            x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1],
-          }) >= 160);
+        const validTaunt = this.enemyTauntTargetAllowed(e, territory);
         if (validTaunt) target = this.hero;
         if (e.guard && !e.ranged && this.hero.hp > 0) {
           const screenFor = z.enemies.find(

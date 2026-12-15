@@ -393,8 +393,10 @@
           if (e.cinderDelegation) return 0;
           if (e.cinderCordon && ![2, 6].includes(i)) return 0;
           if (i === 0 && !this.cinderGapPlan(e, target)) return 0;
-          if (i === 1 && !this.clearSegment(e, target, 15)) return 0;
-          if (i === 3 && !this.cinderSealPlan(e, target)) return 0;
+          const offensiveTarget = [1, 3].includes(i) && this.enemyTauntTargetAllowed(e)
+            ? this.bossAttackTarget(e, target, i) : target;
+          if (i === 1 && !this.clearSegment(e, offensiveTarget, 15)) return 0;
+          if (i === 3 && !this.cinderSealPlan(e, offensiveTarget)) return 0;
           if (
             i === 2 &&
             (!this.cinderAllies(e, p.radius).length || (e.cinderProtectionCd || 0) > 0)
@@ -411,9 +413,9 @@
           return weight;
         });
       }
-      bossAttackTarget(e, fallback = this.hero, index = 0) {
+      bossAttackTarget(e, fallback = this.hero, index = 0, allowTaunt = true) {
         if (isMinister(e) && index === 4) return this.cinderHealthiest(e) || fallback;
-        return previous.bossAttackTarget.call(this, e, fallback, index);
+        return previous.bossAttackTarget.call(this, e, fallback, index, allowTaunt);
       }
       buildBossAttack(e, index, target, includeTrue = true) {
         if (!isMinister(e) || index === 6)

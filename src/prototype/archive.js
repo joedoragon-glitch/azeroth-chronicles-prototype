@@ -179,8 +179,8 @@
       ],
       [
         'Taunt',
-        'Judgment draws ordinary enemy attacks toward the Paladin; scripted boss specials keep their targets.',
-        'Judgment and Grand Judgment redirect ordinary target choice only while the Paladin is alive, reachable and visible. Boss ordinary-attack taunt lasts 3 seconds for Judgment or 4 for Grand Judgment at every rank. Taunt does not remove warnings, rewrite boss phases, or bypass terrain and arena limits.',
+        'Judgment draws ordinary attacks and newly selected offensive specials toward the Paladin when eligible.',
+        'Judgment and Grand Judgment redirect new ordinary and eligible offensive special target choices while the Paladin is alive, reachable and visible. Boss taunt lasts 3 seconds for Judgment or 4 for Grand Judgment at every rank. Committed attacks, victim-specific mechanics and fixed patterns keep their native rules; area damage, phases, terrain and arena limits remain.',
       ],
       [
         'Haste and Companion Rally',
@@ -543,7 +543,7 @@
         1: 'You learned to handle your sword before these specialists were freed. Ordinary blows flow automatically; tap Radiant Strike for a focused holy shot, or hold Radiant Cross for two cross-shaped pulses. Both techniques improve with the same rank.',
         2: 'Tap Sundering Strike: hit and weaken one enemy. Charge Holy Cleave: weaken a frontal group.',
         3: 'Tap Shield Stance: guard for 8s; basic attacks stop and other damage drops. Shorten new Slow and its cooldown debt by 35%–70%; existing effects stay. Tap again to lower. Charge Shield Bash: push nearby enemies.',
-        4: 'Tap Judgment: a dodgeable holy shot taunts one foe for 4–7.5s (6s recovery). Charge Grand Judgment: group taunt for 6–13s (10s recovery). Boss taunts are fixed at 3s and 4s respectively. Independent recovery; committed attacks and boss specials keep their targets.',
+        4: 'Tap Judgment: a dodgeable holy shot taunts one foe for 4–7.5s (6s recovery). Charge Grand Judgment: group taunt for 6–13s (10s recovery). Boss taunts are fixed at 3s and 4s respectively. Independent recovery; new eligible boss specials can aim at the Paladin, while committed and fixed mechanics retain their rules.',
         5: 'Tap: holy area damage to 6 enemies. Charge Consecrated Wave: stronger holy damage and weaken up to 8.',
         6: 'Tap Vanguard Rush: approach and strike. Charge Vanguard Impact: rush, then push nearby enemies.',
         7: 'Tap: holy damage to 6 enemies. Charge Oath Strike: stronger holy damage and weaken up to 8.',
@@ -1280,8 +1280,8 @@
       'El daño a la salud puede interrumpir una habilidad cargada antes de completarse; una breve recuperación sustituye al tiempo completo de reutilización.',
     'Weaken lowers an enemy’s damage; Fracture increases the damage it takes.':
       'Debilitar reduce el daño que causa un enemigo; Fractura aumenta el daño que recibe.',
-    'Judgment draws ordinary enemy attacks toward the Paladin; scripted boss specials keep their targets.':
-      'Juicio atrae los ataques ordinarios hacia el paladín; las habilidades especiales de los jefes mantienen sus objetivos previstos.',
+    'Judgment draws ordinary attacks and newly selected offensive specials toward the Paladin when eligible.':
+      'Juicio atrae hacia el paladín los ataques ordinarios y los nuevos especiales ofensivos cuando son elegibles.',
     'Haste speeds your movement; Rally speeds nearby companions’ movement and ordinary attacks, not their specials.':
       'Celeridad acelera tu movimiento; Arenga acelera el movimiento y los ataques normales de los compañeros cercanos, no sus habilidades especiales.',
     'Shields and wards reduce damage; immunity blocks hits. Paladin protection is not invulnerability.':
@@ -1309,8 +1309,8 @@
       'Toque: Golpe Hendidor daña y debilita a un enemigo. Carga: Tajo Sagrado debilita a un grupo frontal.',
     'Tap Shield Stance: guard for 8s; basic attacks stop and other damage drops. Shorten new Slow and its cooldown debt by 35%–70%; existing effects stay. Tap again to lower. Charge Shield Bash: push nearby enemies.':
       'Toque: Postura de Escudo protege durante 8 s; detiene los ataques básicos y reduce el resto del daño infligido. Acorta las nuevas ralentizaciones y su deuda de reutilización entre un 35 % y un 70 %; los efectos existentes se mantienen. Toca de nuevo para bajar el escudo. Carga: Golpe de Escudo empuja a enemigos cercanos.',
-    'Tap Judgment: a dodgeable holy shot taunts one foe for 4–7.5s (6s recovery). Charge Grand Judgment: group taunt for 6–13s (10s recovery). Boss taunts are fixed at 3s and 4s respectively. Independent recovery; committed attacks and boss specials keep their targets.':
-      'Toque: Juicio lanza un disparo sagrado esquivable que provoca a un enemigo durante 4–7,5 s (6 s de recuperación). Carga: Gran Juicio provoca a un grupo durante 6–13 s (10 s de recuperación). La provocación de jefes dura 3 s y 4 s respectivamente en todos los rangos. Recuperaciones independientes; los ataques ya iniciados y los especiales de jefes conservan sus objetivos.',
+    'Tap Judgment: a dodgeable holy shot taunts one foe for 4–7.5s (6s recovery). Charge Grand Judgment: group taunt for 6–13s (10s recovery). Boss taunts are fixed at 3s and 4s respectively. Independent recovery; new eligible boss specials can aim at the Paladin, while committed and fixed mechanics retain their rules.':
+      'Toque: Juicio lanza un disparo sagrado esquivable que provoca a un enemigo durante 4–7,5 s (6 s de recuperación). Carga: Gran Juicio provoca a un grupo durante 6–13 s (10 s de recuperación). La provocación de jefes dura 3 s y 4 s respectivamente en todos los rangos. Recuperaciones independientes; los nuevos especiales elegibles de jefes pueden apuntar al paladín, y los ataques ya iniciados y las mecánicas fijas conservan sus reglas.',
     'Tap: holy area damage to 6 enemies. Charge Consecrated Wave: stronger holy damage and weaken up to 8.':
       'Toque: daño sagrado de área a hasta 6 enemigos. Carga: Ola Consagrada causa más daño sagrado y debilita a un máximo de 8.',
     'Tap Vanguard Rush: approach and strike. Charge Vanguard Impact: rush, then push nearby enemies.':
@@ -1518,16 +1518,16 @@
       'Cada técnica renueva solo su propia duración y termina de forma independiente.',
     ],
     [
-      'Judgment and Grand Judgment redirect ordinary target choice only while the Paladin is alive, reachable and visible.',
-      'Juicio y Gran Juicio redirigen la elección de objetivos ordinarios solo mientras el paladín está vivo, es alcanzable y visible.',
+      'Judgment and Grand Judgment redirect new ordinary and eligible offensive special target choices while the Paladin is alive, reachable and visible.',
+      'Juicio y Gran Juicio redirigen la selección de nuevos objetivos de ataques ordinarios y especiales ofensivos elegibles mientras el paladín está vivo, es alcanzable y visible.',
     ],
     [
-      'Boss ordinary-attack taunt lasts 3 seconds for Judgment or 4 for Grand Judgment at every rank.',
-      'La provocación de ataques básicos de jefes dura 3 segundos con Juicio o 4 con Gran Juicio en todos los rangos.',
+      'Boss taunt lasts 3 seconds for Judgment or 4 for Grand Judgment at every rank.',
+      'La provocación de jefes dura 3 segundos con Juicio o 4 con Gran Juicio en todos los rangos.',
     ],
     [
-      'Taunt does not remove warnings, rewrite boss phases, or bypass terrain and arena limits.',
-      'La provocación no elimina advertencias, altera las fases de los jefes ni ignora los límites del terreno o la arena.',
+      'Committed attacks, victim-specific mechanics and fixed patterns keep their native rules; area damage, phases, terrain and arena limits remain.',
+      'Los ataques ya iniciados, las mecánicas con víctimas específicas y los patrones fijos conservan sus reglas; se mantienen el daño de área, las fases y los límites del terreno y la arena.',
     ],
     [
       'Ranger Skill 4 tap gives 25% hero movement haste.',

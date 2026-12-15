@@ -1434,7 +1434,16 @@
         // If every special is out of reach, resume closing distance.
         return -1;
       }
-      bossAttackTarget(e, fallback, index) {
+      bossTauntSelectable(e, plan, index) {
+        // Only target-selectable offensive geometries; authored victim
+        // selection, support, full rings and fixed arena patterns stay native.
+        return !!plan && !plan.selfDefense && !plan.sabotage && !plan.royalTaxation &&
+          plan.angleDegrees !== 360 &&
+          !(e.family === 'archive' && index === 0) &&
+          !(e.family === 'cindermaw' && index === 4) &&
+          ['cone', 'sector', 'line', 'circle', 'volley', 'canister'].includes(plan.kind);
+      }
+      bossAttackTarget(e, fallback, index, allowTaunt = true) {
         const behavior = R.bossBehavior[e.family] || {},
           plan = R.attacks[e.family]?.[index];
         if (!plan || this.hero.hp <= 0 || !this.line(e, this.hero)) return fallback;
@@ -1446,8 +1455,9 @@
           (reach !== null && heroDistance > reach + 25)
         )
           return fallback;
-        // Authored hero-targeting remains authoritative. Targeted ground
-        // marks can occasionally challenge a protected backline as well.
+        if (allowTaunt && this.bossTauntSelectable(e, plan, index) &&
+            this.enemyTauntTargetAllowed(e)) return this.hero;
+        // Outside a lawful taunt, preserve authored hero/backline selection.
         const markBackline =
           plan.kind === 'circle' && fallbackDistance < 200 && heroDistance > fallbackDistance + 70;
         // The Keeper's chosen healer remains priority even for ground-targeted spells.
@@ -1812,7 +1822,10 @@
         if (e.family === 'archive' && plans[selected].sabotage) e.sabotageCd = 12;
         const built = this.buildBossAttack(e, selected, actualTarget, true);
         if (!built.first) return false;
-        const sequence = [...built.sequence, ...this.bossComboSequence(e, selected, actualTarget)];
+        // Keep the native fallback for fixed/victim-specific follow-up plans.
+        // Every queued beat is still built at the initial commitment.
+        const nativeTarget = this.bossAttackTarget(e, target, selected, false);
+        const sequence = [...built.sequence, ...this.bossComboSequence(e, selected, nativeTarget)];
         if (
           withdrawal &&
           [built.first, ...sequence].some((a) => !this.enemyWithdrawalPlan(e, a, a.index))

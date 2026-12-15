@@ -349,3 +349,38 @@ for (let rank = 1; rank <= 8; rank++) for (const charged of [false, true])
     near(e.tauntUntil, 100 + (charged ? 4 : 3));
   }
 console.log('PASS unlawful taunt fallback, blocked contact and fixed boss taunt caps at all ranks');
+
+// Owner-approved new special target selection: use native boss builders,
+// while preserving already committed warnings, fixed patterns and native victims.
+{
+  const { g, h, u, e } = scene('paladin');
+  h.x = 1000; h.y = 1100; u.x = 1100; u.y = 1000;
+  Object.assign(e, { x: 1000, y: 1000, home: { x: 1000, y: 1000 }, type: 'boss', family: 'thorn', form: 'normal' });
+  g.line = () => true; g.tacticalRogueLeashAllows = () => true; g.isDungeon = () => true;
+  assert.equal(g.bossAttackTarget(e, u, 0), u);
+  e.tauntUntil = 103;
+  assert.equal(g.bossAttackTarget(e, u, 0), h);
+  assert.equal(g.bossAttackTarget(e, u, 3), u, 'summon retains native fallback');
+  const cast = g.buildBossAttack(e, 0, g.bossAttackTarget(e, u, 0));
+  near(cast.first.angle, Math.PI / 2);
+  e.telegraph = cast.first;
+  const snapshot = JSON.stringify(e.telegraph);
+  g.s.time = 104;
+  assert.equal(g.bossAttackTarget(e, u, 0), u);
+  assert.equal(JSON.stringify(e.telegraph), snapshot, 'expiry cannot retarget committed warning');
+  e.telegraph = null; g.s.time = 100;
+  e.family = 'mine';
+  assert.equal(g.bossAttackTarget(e, u, 2), u, 'radial wave retains native reference');
+  assert.equal(g.bossAttackTarget(e, u, 0), h, 'new ground mark redirects');
+  e.family = 'archive'; u.type = 'archer';
+  assert.equal(g.bossAttackTarget(e, u, 0), u, 'native healer capture aim');
+  assert.equal(g.bossAttackTarget(e, u, 4), u, 'native healer sabotage');
+  assert.equal(g.bossAttackTarget(e, u, 1), h, 'ordinary offensive special redirects');
+  e.family = 'thorn'; g.tacticalRogueLeashAllows = () => false;
+  assert.equal(g.bossAttackTarget(e, u, 0), u, 'illegal taunt falls back');
+  g.tacticalRogueLeashAllows = () => true; g.line = () => false;
+  assert.equal(g.bossAttackTarget(e, u, 0), u, 'blocked taunt falls back');
+  g.line = () => true; h.hp = 0;
+  assert.equal(g.bossAttackTarget(e, u, 0), u, 'dead Paladin cannot attract a fresh special');
+}
+console.log('PASS eligible boss special target selection and native exceptions');

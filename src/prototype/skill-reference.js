@@ -28,7 +28,7 @@
         'Taunt / group taunt',
         'Dodgeable holy shot: hit + draw attention',
         'Grand Judgment: splash + group taunt',
-        'Boss taunt affects basic attacks briefly; scripted specials remain.',
+        'Boss taunt redirects new eligible attacks and specials; committed and fixed patterns remain.',
       ],
       [
         'Holy Area',
