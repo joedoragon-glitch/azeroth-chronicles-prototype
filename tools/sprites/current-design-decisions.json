@@ -53,15 +53,43 @@
       "selectedRepresentation": "procedural"
     },
     "hero:paladin": {
-      "traits": "Current distinct authored Paladin identity and crowned equipment; retained raster and idle frames are historical comparison/rollback, not the selected body.",
+      "traits": "Owner-approved full 14 December 2026 procedural refinement: gambeson, interlocking mail hauberk and chausses, riveted blue/violet coat of plates with soft fabric shading instead of chest seam, finer great helm, continuous heater shield rim and cross, closer one-handed steel arming sword and connected all-steel articulated gloves; symmetric cape trim and folds, defined leather boots; Emperor retains violet mantle and faceted gold crown with violet gem. All earlier inconsistent glove, detached sleeve, chest line and stray shield trim superseded. Retained raster/idle historical only.",
       "decisionDocuments": [
-        "docs/PROCEDURAL_CHARACTER_QUICKFIX_20261020.md"
+        "docs/PROCEDURAL_CHARACTER_QUICKFIX_20261020.md",
+        "docs/GRAPHICS_CANON_PALADIN.md"
       ],
       "handoffs": [
         "tools/sprites/design-handoffs/approved-art-raster-hero-paladin.json",
-        "tools/sprites/design-handoffs/approved-art-shared-hero-paladin.json"
+        "tools/sprites/design-handoffs/approved-art-shared-hero-paladin.json",
+        "tools/sprites/design-handoffs/approved-art-crowned-paladin.json"
       ],
-      "selectedRepresentation": "procedural"
+      "selectedRepresentation": "procedural",
+      "proceduralPreview": {
+        "command": "npm run sprite:paladin-gallery",
+        "region": 4,
+        "variants": [
+          {
+            "id": "paladin",
+            "entity": {
+              "id": "gallery-paladin",
+              "renderKind": "hero",
+              "class": "paladin",
+              "crowned": false
+            },
+            "label": "Paladin"
+          },
+          {
+            "id": "emperor-paladin",
+            "entity": {
+              "id": "gallery-emperor-paladin",
+              "renderKind": "hero",
+              "class": "paladin",
+              "crowned": true
+            },
+            "label": "Emperor Paladin"
+          }
+        ]
+      }
     },
     "ally:soldier": {
       "traits": "Current procedural Soldier identity across every tier/loadout; do not restore generic retained raster or flatten military variants.",
