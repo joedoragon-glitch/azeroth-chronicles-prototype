@@ -5837,60 +5837,166 @@
   function chooseClass(mode, succession) {
     if (mode === 'arena' && !combatDiagnosticsEnabled) return;
     if (mode === 'developer' && !developerEnabled) return;
-    if (mode === 'developer' || mode === 'arena') succession = false;
     if (succession === undefined) {
       newGameMenu(mode);
       return;
     }
-    newAdventureMode = mode;
-    newAdventureSuccession = !!succession;
-    openMenu(
-      mode === 'arena'
-        ? 'New Combat Diagnostics adventure'
-        : mode === 'developer'
-          ? 'New Developer adventure'
-          : language === 'es'
-            ? 'Elegir personaje'
-            : 'Choose Hero',
-      mode === 'arena'
-        ? 'Low-spec combat testing without the campaign. Begin with Basic Attack, learn other skills from hub instructors for free, and choose enemies with the Arena Guide.'
-        : language === 'es'
-          ? 'Elige a tu protagonista y comienza la aventura.'
-          : 'Choose the hero whose adventure you want to play.',
-      Object.entries(Campaign.classes).map(([id, c]) =>
-        action(
+    const special = mode === 'arena' || mode === 'developer';
+    const es = language === 'es';
+    const say = (en, spanish) => (es ? spanish : en);
+    let chosenMode = mode === 'nightmare' && !profile.nightmareUnlocked ? 'normal' : mode;
+    let chosenSuccession = !special && !!succession;
+    let chosenClass = null;
+    let enteredName = '';
+    let field = null;
+    const rememberName = () => {
+      if (field) enteredName = field.value || '';
+    };
+    function commitHero(id) {
+      rememberName();
+      const heroName = enteredName.trim() ? Campaign.normalizeCharacterName(enteredName) : null;
+      if (enteredName.trim() && !heroName) {
+        $('modal-description').textContent = tr(
+          'Use 1–24 letters, numbers, spaces, apostrophes, periods or hyphens.',
+        );
+        field?.focus();
+        return;
+      }
+      if (
+        persistence.exists(chosenMode) &&
+        !confirm(
+          es
+            ? '¿Reemplazar la partida ' + chosenMode + '? Expórtala antes si quieres conservarla.'
+            : 'Replace the existing ' + chosenMode + ' run? Export it first to keep it.',
+        )
+      )
+        return;
+      start(chosenMode, id, chosenSuccession, heroName);
+    }
+    const chosen = (entry, active) => {
+      entry.uiChosen = active;
+      return entry;
+    };
+    const wide = (entry) => {
+      entry.uiWide = true;
+      return entry;
+    };
+    function challengeConfirm(kind) {
+      rememberName();
+      if (kind === 'nightmare' && !profile.nightmareUnlocked) return;
+      const isNightmare = kind === 'nightmare';
+      const enabled = isNightmare ? chosenMode === 'nightmare' : chosenSuccession;
+      if (enabled) {
+        if (isNightmare) chosenMode = 'normal';
+        else chosenSuccession = false;
+        return render();
+      }
+      const accept = action(say('Activate', 'Activar'), () => {
+        if (isNightmare) {
+          if (!profile.nightmareUnlocked) return render();
+          chosenMode = 'nightmare';
+        } else chosenSuccession = true;
+        render();
+      });
+      accept.uiPrimary = true;
+      openMenu(
+        isNightmare
+          ? say('Nightmare challenge', 'Desafío Pesadilla')
+          : say('Succession challenge', 'Desafío de sucesión'),
+        isNightmare
+          ? say(
+              'A more demanding campaign, with its own save slot. Normal remains separate. Activate Nightmare for this adventure?',
+              'Una campaña más exigente, con su propia partida. Normal se conserva por separado. ¿Activar Pesadilla para esta aventura?',
+            )
+          : say(
+              'If your hero falls, continue with another class. Fallen classes cannot return in this run. Lose all four and the adventure ends.',
+              'Si tu personaje cae, continúa con otra clase. Las clases caídas no regresan en esta partida. Si pierdes las cuatro, termina la aventura.',
+            ),
+        [action(say('Cancel', 'Cancelar'), render), accept],
+        render,
+      );
+    }
+    function render() {
+      const cards = Object.entries(Campaign.classes).map(([id, c]) => {
+        const entry = action(
           (id === 'rogue' ? '' : c.icon + ' ') + heroClassLabel(id),
           () => {
-            const rawName = $('character-name')?.value || '',
-              heroName = rawName.trim() ? Campaign.normalizeCharacterName(rawName) : null;
-            if (rawName.trim() && !heroName) {
-              $('modal-description').textContent = tr(
-                'Use 1–24 letters, numbers, spaces, apostrophes, periods or hyphens.',
-              );
-              return;
-            }
-            const exists = persistence.exists(mode);
-            if (
-              exists &&
-              !confirm(
-                language === 'es'
-                  ? '¿Reemplazar la partida ' + mode + '? Expórtala antes si quieres conservarla.'
-                  : 'Replace the existing ' + mode + ' run? Export it first to keep it.',
-              )
-            )
-              return;
-            start(mode, id, succession, heroName);
+            if (special) return commitHero(id);
+            rememberName();
+            chosenClass = id;
+            render();
           },
           heroClassDetail(id) + (classGrowthLine(id) ? '\n' + classGrowthLine(id) : ''),
           false,
           false,
           id,
+        );
+        return special ? entry : chosen(entry, chosenClass === id);
+      });
+      const begin = wide(
+        action(
+          say('Begin Adventure', 'Comenzar aventura'),
+          () => {
+            if (chosenClass) commitHero(chosenClass);
+          },
+          '',
+          !chosenClass,
         ),
-      ),
-      () => newGameMenu(mode, true),
-      { view: 'class-select' },
-    );
-    appendNameField();
+      );
+      begin.uiPrimary = true;
+      openMenu(
+        mode === 'arena'
+          ? 'New Combat Diagnostics adventure'
+          : mode === 'developer'
+            ? 'New Developer adventure'
+            : say('Choose Hero', 'Elegir personaje'),
+        mode === 'arena'
+          ? 'Low-spec combat testing without the campaign. Begin with Basic Attack, learn other skills from hub instructors for free, and choose enemies with the Arena Guide.'
+          : '',
+        [
+          ...cards,
+          ...(!special
+            ? [
+                chosen(
+                  action(
+                    say('Succession', 'Sucesión') + (chosenSuccession ? ' ✓' : ''),
+                    () => challengeConfirm('succession'),
+                    say('Fallen classes are lost permanently.', 'Las clases caídas se pierden permanentemente.'),
+                  ),
+                  chosenSuccession,
+                ),
+                chosen(
+                  action(
+                    say('Nightmare', 'Pesadilla') + (chosenMode === 'nightmare' ? ' ✓' : ''),
+                    () => challengeConfirm('nightmare'),
+                    profile.nightmareUnlocked
+                      ? say('A harder adventure.', 'Una aventura más difícil.')
+                      : say('Unlock with the peaceful ending.', 'Se desbloquea con el final pacífico.'),
+                    !profile.nightmareUnlocked,
+                  ),
+                  chosenMode === 'nightmare',
+                ),
+                begin,
+                ...(combatDiagnosticsEnabled
+                  ? [wide(action('New Combat Diagnostics run', () => chooseClass('arena', false)))]
+                  : []),
+                ...(developerEnabled
+                  ? [wide(action('New Developer Mode run', () => chooseClass('developer', false)))]
+                  : []),
+              ]
+            : []),
+        ],
+        special ? () => newGameMenu() : newAdventureBack,
+        { view: 'class-select' },
+      );
+      field = appendNameField(enteredName);
+      if (!special) {
+        const host = $('modal-actions');
+        const nameRow = host.children[host.children.length - 1];
+        host.insertBefore?.(nameRow, host.children[cards.length]);
+      }
+    }
+    render();
   }
   function awakeningChecklist() {
     return Campaign.dungeonIds.map((id) => {
@@ -6767,109 +6873,13 @@
       'Azeroth_Playtest_Report.json',
     );
   }
-  let newAdventureMode = 'normal';
-  let newAdventureSuccession = false;
   function newAdventureBack() {
     if (started) openMain();
     else showTitleScreen();
   }
-  function newGameMenu(preferredMode = 'normal', preserveChoice = false) {
-    const es = language === 'es';
-    if (!preserveChoice) {
-      newAdventureMode =
-        preferredMode === 'nightmare' && profile.nightmareUnlocked ? 'nightmare' : 'normal';
-      newAdventureSuccession = false;
-    }
-    const selected = (mode) => newAdventureMode === mode;
-    const refresh = () => newGameMenu(newAdventureMode, true);
-    // A checked difficulty and the keyboard-focused action are different
-    // concepts: expose the actual choice independently of menu navigation.
-    const chosen = (entry, isChosen) => {
-      entry.uiChosen = !!isChosen;
-      return entry;
-    };
-    const primary = action(
-      es ? 'Elegir personaje' : 'Choose Hero',
-      () => chooseClass(newAdventureMode, newAdventureSuccession),
-      es ? 'Continúa con la selección de clase.' : 'Continue to class selection.',
-    );
-    primary.uiPrimary = true;
-    openMenu(
-      es ? 'Nueva aventura' : 'New Adventure',
-      es
-        ? 'Elige la dificultad y el desafío opcional antes de elegir a tu personaje.'
-        : 'Choose difficulty and optional challenge before selecting your hero.',
-      [
-        menuControls.section(es ? 'Dificultad' : 'Difficulty'),
-        chosen(
-          action(
-            (es ? 'Normal · Recomendada' : 'Normal · Recommended') +
-              (selected('normal') ? ' ✓' : ''),
-            () => {
-              newAdventureMode = 'normal';
-              refresh();
-            },
-            es ? 'Para tu primera aventura.' : 'For your first adventure.',
-          ),
-          selected('normal'),
-        ),
-        chosen(
-          action(
-            (es ? 'Pesadilla' : 'Nightmare') + (selected('nightmare') ? ' ✓' : ''),
-            () => {
-              newAdventureMode = 'nightmare';
-              refresh();
-            },
-            profile.nightmareUnlocked
-              ? es
-                ? 'Un desafío más difícil.'
-                : 'A more demanding adventure.'
-              : es
-                ? 'Se desbloquea con el final pacífico.'
-                : 'Unlock by completing the peaceful ending.',
-            !profile.nightmareUnlocked,
-          ),
-          selected('nightmare'),
-        ),
-        menuControls.section(es ? 'Desafío opcional' : 'Optional challenge'),
-        chosen(
-          action(
-            (es ? 'Sucesión' : 'Succession') +
-              ' · ' +
-              (newAdventureSuccession ? (es ? 'Activada' : 'On') : es ? 'Desactivada' : 'Off'),
-            () => {
-              newAdventureSuccession = !newAdventureSuccession;
-              refresh();
-            },
-            newAdventureSuccession
-              ? es
-                ? 'Las clases caídas no regresan. Si caen las cuatro, termina la partida.'
-                : 'Fallen classes cannot return. Lose all four and the run ends.'
-              : es
-                ? 'Recuperación habitual con sus penalizaciones. Activarla hace perder las clases caídas.'
-                : 'Standard recovery keeps its penalties. Turning this on permanently loses fallen classes.',
-          ),
-          newAdventureSuccession,
-        ),
-        ...(combatDiagnosticsEnabled
-          ? [
-              action(
-                'New Combat Diagnostics run',
-                () => chooseClass('arena', false),
-                'Separate playtest mode and save.',
-              ),
-            ]
-          : []),
-        ...(developerEnabled
-          ? [action('New Developer Mode run', () => chooseClass('developer', false))]
-          : []),
-        // The primary next-step action follows the decisions it commits, not
-        // the other way around. Players can still take the default path fast.
-        primary,
-      ],
-      newAdventureBack,
-      { view: 'new-adventure' },
-    );
+  function newGameMenu(preferredMode = 'normal') {
+    const mode = preferredMode === 'nightmare' && profile.nightmareUnlocked ? 'nightmare' : 'normal';
+    chooseClass(mode, false);
   }
   let effectRecording = false;
   const performanceAction = (label, callback, detail, key) => ({
