@@ -38,6 +38,9 @@ for (const language of ['en', 'es']) {
     assert(first.scope.Prototype.started, 'no mandatory tutorial modal delays entry');
     assert(newGame.noticeHistory.some((n) => n.tutorialArrival), 'arrival premise is queued');
     assert(first.scope.Prototype.save(), 'ordinary save remains available');
+    // A normal resume must not simulate a crash: the real pagehide path
+    // disarms the restart guard while preserving the campaign.
+    for (const listener of first.events.pagehide || []) listener();
 
     // Re-enter through the same production Continue path, retaining the
     // normal frame callback (the shell handles initial scene preparation).
@@ -46,6 +49,10 @@ for (const language of ['en', 'es']) {
     const g = api.game;
     assert(api.started && has(g, 'enabled'));
     assert.equal(g.hero.class, cls);
+    // The production-shell element factory does not index an assigned id.
+    // A real DOM returns the same skill button from both lookup routes.
+    for (const button of app.elements.get('skills').children)
+      app.elements.set(button.id, button);
     const step = (seconds = 0.025) => {
       for (let left = seconds; left > 1e-7; left -= 0.025) {
         now += Math.min(left, 0.025) * 1000;
@@ -76,6 +83,16 @@ for (const language of ['en', 'es']) {
     g.zone().npcs = [];
     g.s.party = [];
     g.s.mercyTime = 0;
+    // Real keyboard movement, independent of combat or an artificial
+    // objective credit. Keep the fixture in the same clear test area.
+    g.zone().enemies = [];
+    const startX = g.hero.x;
+    for (const fn of app.events.keydown || []) fn({ code: 'KeyD', preventDefault() {} });
+    step(0.25);
+    for (const fn of app.events.keyup || []) fn({ code: 'KeyD', preventDefault() {} });
+    assert(g.hero.x > startX, cls + ' native movement');
+    assert(has(g, 'movement'), 'movement observed from actual simulation');
+    Object.assign(g.hero, { x: 500, y: 500, order: null });
     const make = (name, x) => {
       const e = g.makeEnemy(
         { species: 'goblin', name, level: 1, hp: 100000, damage: 0, gold: 0, xp: 0 },
@@ -122,7 +139,20 @@ for (const language of ['en', 'es']) {
     b.x = a.x + 20;
     a.y = b.y = g.hero.y;
     api.updateHUD();
-    assert(skill.classList.contains('npe-highlight'), cls + ' Skill 1 highlighted in first combat');
+    // Native status feedback has priority. Let any short receipt expire
+    // before asserting the tutorial rather than wiping warnings in the test.
+    for (let i = 0; i < 32 && !skill.classList.contains('npe-highlight'); i++) step(0.25);
+    const status = app.elements.get('status');
+    assert(
+      skill.classList.contains('npe-highlight'),
+      cls + ' Skill 1 highlighted in first combat; status=' + status.textContent +
+        '; tier=' + status.dataset.noticeTier + '; paused=' + api.paused +
+        '; zone=' + g.zoneId + '; learned=' + JSON.stringify(g.s.discovered),
+    );
+    assert.equal(status.dataset.noticeTier, 'tutorial');
+    assert(status.textContent.length <= 120, 'short contextual cue');
+    assert(status.textContent.includes(language === 'es' ? 'automáticos' : 'automatic'));
+    assert(status.textContent.includes(language === 'es' ? 'cargar' : 'charge'));
     skill.onpointerdown(press);
     assert(has(g, 'manualInput'), 'actual first contact remembered');
     assert(!skill.classList.contains('npe-highlight'), 'first contact removes the highlight');
@@ -140,6 +170,8 @@ for (const language of ['en', 'es']) {
     assert(!has(g, charged ? 'tap' : 'charged'), 'the other form is not required');
     assert(g.hero.cd[0] > 0, 'normal cooldown starts on real cast');
     assert(skill.classList.contains('npe-highlight'), 'cooldown now highlights the queuing lesson');
+    assert(status.textContent.includes(language === 'es' ? 'encolar' : 'queue'));
+    assert(status.textContent.length <= 120, 'queue cue stays concise');
 
     skill.onpointerdown(press);
     step(0.05);
@@ -174,7 +206,7 @@ for (const language of ['en', 'es']) {
     assert(!target.classList.contains('npe-highlight'), 'target highlight clears');
     assert(api.save());
     const after = Campaign.restore(JSON.parse(app.storage.get('azeroth-v4-normal')));
-    for (const lesson of ['manualInput', 'manual', 'queued', 'targetCycle', 'targetLock'])
+    for (const lesson of ['movement', 'interaction', 'manualInput', 'manual', 'queued', 'targetCycle', 'targetLock'])
       assert(has(after, lesson), 'normal v4 save retains ' + lesson);
 
     // Tutorial facts do not add quests, give rewards, or change the v4 key.
