@@ -1,5 +1,7 @@
 # Gameplay and world decisions — consolidated by subject
 
+> **14 December 2026 — scoped numerical progression exception:** owner accepted the four-class rank audit and delegated Paladin-first balance of existing abilities within one combined draft PR. The earlier freeze on speculative replacement mechanics remains. See [current rank-balance workstream](HERO_SKILL_RANK_BALANCE_20261214.md). Rogue B1 and separately approved Hawk work retain their own authority. No merge or publication consent.
+
 **So I Became the Dark Lord's Problem** · Subject consolidation reviewed 28 October 2026 · **Design record, not a work queue or release ledger.**
 
 This page collects the owner's recorded design rules and their later amendments **by topic**, rather than forcing developers to search a long chronological change log. It preserves all **29 baseline design-rule paragraphs**, **32 dated decision sections**, and the other substantive introductory decisions from the previous document. Specific dates, numeric values, caveats and historical authorizations stay visible. Reorganization changes **documentation navigation**, not game behavior.

@@ -160,8 +160,8 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         }
         if (cls === 'paladin' && slot === 8) {
           const cfg = R.classUltimates.paladin[charged ? 'charged' : 'normal'];
-          near((g.hero.hp - 1) / g.hero.maxHp, cfg.heal, 'Sanctuary/Last Bastion healing');
-          near(g.hero.wardReduction, cfg.wardReduction, 'Native ward');
+          near((g.hero.hp - 1) / g.hero.maxHp, cfg.heal + cfg.healStep * (rank - 1), 'Sanctuary/Last Bastion healing');
+          near(g.hero.wardReduction, cfg.wardReduction + cfg.wardReductionStep * (rank - 1), 'Native ward');
           has(card[1], pc(cfg.heal) + '%');
           has(card[1], pc(cfg.wardReduction) + '%');
         }

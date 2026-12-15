@@ -6483,9 +6483,9 @@
       chargedSeconds: { paladin: 8, mage: 7, ranger: 8 },
       paladin: {
         reach: 190,
-        reachStep: 10,
+        reachStep: 6,
         halfWidth: 35,
-        halfWidthStep: 4,
+        halfWidthStep: 2.5,
         pulses: 2,
         pulseGap: 0.35,
         damagePerPulse: 1.5,
@@ -6512,23 +6512,24 @@
       ranger: { shape: 'line', range: 480, halfWidth: 55, effect: 'piercing-volley' },
     },
   };
-  // Secondary effects grow at even skill ranks. Damage continues to use
-  // the existing +15%-per-rank multiplier; no second damage multiplier.
+  // Paladin secondary effects grow every paid rank; other original classes
+  // retain even-rank milestones until their own reviewed balance pass. Damage
+  // continues to use the existing +15%-of-base-per-rank multiplier.
   const heroTactics = Object.freeze({
     milestones: [2, 4, 6, 8],
     paladin: {
-      weaken: { fraction: 0.12, step: 0.02, duration: 1.8, durationStep: 0.1 },
-      shield: { duration: 8, reduction: 0.65, reductionStep: 0.02, outgoing: 0.6 },
+      weaken: { fraction: 0.12, step: 0.02, duration: 1.8, durationStep: 0.06 },
+      shield: { duration: 8, reduction: 0.65, reductionStep: 0.015, outgoing: 0.6 },
       bash: {
         reach: 115,
-        reachStep: 4,
+        reachStep: 3,
         halfAngle: 0.7,
         push: 55,
         pushStep: 5,
         damage: 1.6,
         eliteDamage: 0.5,
       },
-      judgment: { range: 260, damage: 2.0, taunt: 3, tauntStep: 0.25 },
+      judgment: { range: 260, damage: 2.0, taunt: 3, tauntStep: 0.3 },
       grandJudgment: {
         range: 310,
         radius: 160,
@@ -6536,7 +6537,7 @@
         primaryDamage: 3.2,
         splashDamage: 2.0,
         taunt: 5,
-        tauntStep: 0.25,
+        tauntStep: 0.5,
       },
     },
     mage: {
@@ -6581,7 +6582,8 @@
   });
   // Charged versions of advanced hero skills share the 0.65s input hold.
   // They use the same trained rank and +15%-of-base damage growth as their
-  // normal versions; effects increase modestly at ranks 2, 4, 6 and 8.
+  // normal versions; Paladin utility improves each rank, with other original
+  // classes still using the older even-rank milestones.
   // Skill 8 is no longer a shared area/heal/immunity template.
   // These distinct class capstones build on existing mitigation, fracture,
   // projectile, and threat mechanics; no new status types are introduced.
@@ -6592,19 +6594,23 @@
         maxTargets: 8,
         damage: 3,
         heal: 0.15,
+        healStep: 0.01,
         wardReduction: 0.2,
+        wardReductionStep: 0.015,
         wardDuration: 3.5,
-        wardStep: 0.25,
+        wardStep: 0.3,
       },
       charged: {
         radius: 420,
-        radiusStep: 10,
+        radiusStep: 8,
         maxTargets: 10,
         damage: 5.5,
         heal: 0.2,
+        healStep: 0.015,
         wardReduction: 0.3,
+        wardReductionStep: 0.02,
         wardDuration: 5,
-        wardStep: 0.25,
+        wardStep: 0.5,
         weaken: true,
       },
     },
@@ -6658,17 +6664,17 @@
   });
   const advancedCharges = Object.freeze({
     5: {
-      paladin: { radius: 365, radiusStep: 10, damage: 3.2, weaken: true },
+      paladin: { radius: 365, radiusStep: 8, damage: 3.2, weaken: true },
       mage: { radius: 370, radiusStep: 10, damage: 3.0, push: 45, pushStep: 3 },
       ranger: { radius: 370, radiusStep: 10, damage: 2.9, slow: 1.25, slowStep: 0.2 },
     },
     6: {
-      paladin: { radius: 120, radiusStep: 5, damage: 3.4, push: 35, pushStep: 4 },
+      paladin: { radius: 120, radiusStep: 4, damage: 3.4, push: 35, pushStep: 5 },
       mage: { damage: 3.0, slow: 2.5, slowStep: 0.25 },
       ranger: { arrows: 3, damage: 4.2, push: 65, pushStep: 5 },
     },
     7: {
-      paladin: { radius: 500, radiusStep: 10, damage: 7.2, weaken: true },
+      paladin: { radius: 500, radiusStep: 8, damage: 7.2, weaken: true },
       mage: { radius: 380, radiusStep: 10, damage: 9, chain: true },
       ranger: { damage: 12, slow: 1.5, slowStep: 0.25 },
     },

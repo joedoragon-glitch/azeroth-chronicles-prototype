@@ -547,7 +547,7 @@
         5: 'Tap: holy area damage to 6 enemies. Charge Consecrated Wave: stronger holy damage and weaken up to 8.',
         6: 'Tap Vanguard Rush: approach and strike. Charge Vanguard Impact: rush, then push nearby enemies.',
         7: 'Tap: holy damage to 6 enemies. Charge Oath Strike: stronger holy damage and weaken up to 8.',
-        8: 'Tap Sanctuary Oath: heal 15% and protect nearby allies with a 20% ward. Charge Last Bastion: heal 20%, grant 30% ward and weaken enemies. No immunity.',
+        8: 'Tap Sanctuary Oath: heal 15%–22% and protect nearby allies with a 20%–30.5% ward. Charge Last Bastion: heal 20%–30.5%, grant 30%–44% ward and weaken enemies. No immunity.',
       },
       mage: {
         1: 'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike every foe along a broad, obstacle-limited line.',
@@ -600,7 +600,7 @@
               ? game.skillCooldown(slot, charged)
               : R.balance.skills.cooldowns[slot],
           shape = R.chargedSkills.second[game.hero.class] || null,
-          milestones = Math.floor(rank / 2),
+          milestones = game.tacticMilestones ? game.tacticMilestones(rank) : Math.floor(rank / 2),
           labels = {
             paladin: {
               1: 'Radiant Strike / Radiant Cross',
@@ -1318,8 +1318,8 @@
       'Toque: Avance de Vanguardia se acerca y golpea. Carga: Impacto de Vanguardia se abalanza y luego empuja a enemigos próximos.',
     'Tap: holy damage to 6 enemies. Charge Oath Strike: stronger holy damage and weaken up to 8.':
       'Toque: daño sagrado a hasta 6 enemigos. Carga: Golpe del Juramento causa más daño sagrado y debilita a un máximo de 8.',
-    'Tap Sanctuary Oath: heal 15% and protect nearby allies with a 20% ward. Charge Last Bastion: heal 20%, grant 30% ward and weaken enemies. No immunity.':
-      'Toque: Juramento del Santuario cura un 15 % y protege a aliados próximos con una barrera del 20 %. Carga: Último Bastión cura un 20 %, concede una barrera del 30 % y debilita a enemigos. No concede inmunidad.',
+    'Tap Sanctuary Oath: heal 15%–22% and protect nearby allies with a 20%–30.5% ward. Charge Last Bastion: heal 20%–30.5%, grant 30%–44% ward and weaken enemies. No immunity.':
+      'Toque: Juramento del Santuario cura un 15 %–22 % y protege a aliados próximos con una barrera del 20 %–30,5 %. Carga: Último Bastión cura un 20 %–30,5 %, concede una barrera del 30 %–44 % y debilita a enemigos. No concede inmunidad.',
     'Tap Frost Bolt: damage and slow one foe for 2–2.2s. Charge Frost Burst: slow nearby enemies for 3.2–4.2s.':
       'Toque: Proyectil de Escarcha daña y ralentiza a un enemigo durante 2–2.2 s. Carga: Explosión de Escarcha ralentiza a los enemigos próximos durante 3.2–4.2 s.',
     'Tap Spell Interrupt: a dodgeable bolt cancels one warned attack on contact. Charge Silence Field: block special skills for enemies, you and companions inside.':

@@ -36,8 +36,8 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     if (cls === 'paladin') {
       near(info.tap.metrics.find((m) => m.key === 'damage').value, 3 * base);
       near(info.charge.metrics.find((m) => m.key === 'damage').value, 1.5 * base);
-      near(info.charge.metrics.find((m) => m.key === 'reach').value, 190 + 10 * k);
-      near(info.charge.metrics.find((m) => m.key === 'width').value, 70 + 8 * k);
+      near(info.charge.metrics.find((m) => m.key === 'reach').value, 190 + 6 * (rank - 1));
+      near(info.charge.metrics.find((m) => m.key === 'width').value, 70 + 5 * (rank - 1));
       assert.equal(info.charge.metrics.find((m) => m.key === 'pulses').value, 2);
     } else if (cls === 'mage') {
       near(info.charge.metrics.find((m) => m.key === 'damage').value, 2.4 * base);

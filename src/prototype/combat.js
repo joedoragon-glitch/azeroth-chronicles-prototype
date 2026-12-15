@@ -1015,7 +1015,7 @@
             1 -
               Math.min(
                 0.9,
-                shield.reduction + Math.floor((u.shieldRank || 1) / 2) * shield.reductionStep,
+                shield.reduction + this.tacticMilestones(u.shieldRank) * shield.reductionStep,
               ),
           );
         }

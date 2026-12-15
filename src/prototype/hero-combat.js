@@ -24,6 +24,7 @@
     const implementedHeroCombatClasses = new Set(['paladin', 'mage', 'ranger']);
     class HeroCombat {
       tacticMilestones(rank) {
+        if (this.hero.class === 'paladin') return Math.max(0, Math.min(8, rank || 1) - 1);
         return Math.floor(Math.max(1, rank || 1) / 2);
       }
       // Opt-in action-specific critical enhancement; unchanged OFF mechanics.
@@ -354,7 +355,7 @@
             hits++;
           }
           if (hero.class === 'paladin') {
-            hero.hp = Math.min(hero.maxHp, hero.hp + this.criticalHeroValue(charged ? null : criticalReceipt, hero.maxHp * cfg.heal, 'healAmount'));
+            hero.hp = Math.min(hero.maxHp, hero.hp + this.criticalHeroValue(charged ? null : criticalReceipt, hero.maxHp * (cfg.heal + cfg.healStep * steps), 'healAmount'));
             const living = [
               hero,
               ...this.activeLivingParty().filter(
@@ -367,7 +368,7 @@
               ally.wardUntil = Math.max(ally.wardUntil || 0, until);
               ally.wardReduction = Math.max(
                 stillActive ? ally.wardReduction || 0 : 0,
-                cfg.wardReduction,
+                cfg.wardReduction + cfg.wardReductionStep * steps,
               );
             }
             this.event('heal', {

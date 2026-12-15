@@ -100,9 +100,9 @@ for (const skillRank of [1, 4, 8])
   h.wardReduction = 0.3;
   assert(g.beginPartyCharge(h, 4));
   g.hitParty(h, 20, 0, null, true);
-  near(g.partyChargeState(h).lostHp, 5.4);
+  near(g.partyChargeState(h).lostHp, 4.9);
   assert(!g.partyChargeState(h).interrupted, 'strongest single defense precedes charge accounting');
-  g.hitParty(h, 6, 0, null, true);
+  g.hitParty(h, 10, 0, null, true);
   assert(g.partyChargeState(h).interrupted);
   assert(!g.cast(4, e.id, true), 'domain release cannot bypass charged recovery');
   near(h.cd[3], 0);

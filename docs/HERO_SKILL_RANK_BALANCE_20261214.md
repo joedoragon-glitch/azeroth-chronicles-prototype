@@ -1,0 +1,27 @@
+# Hero skill rank progression balance — 14 December 2026
+
+## Owner scope and status
+The owner accepted the cross-class source audit and delegated numerical tuning of each existing Paladin skill, with Mage and Ranger to follow within this **one combined draft PR**. Rogue B1 (#921, merged) remains the reference; Hawk Interception (#932) is separately approved and must not be silently replaced or merged through this workstream. This narrow numerical exception supersedes prior preserve-all-numbers guidance (#777) only for this work. No new abilities, redesign of charged forms, changes to v4 schema, boss encounter rules, class identity, assets, economy or universal damage curve. No merge or publication authorization. Baseline main 97e7956a9a4383438eac5f39ac57af6380d6c0ad (dev.298). Current candidate has not been validated by CI or player play.
+
+## Paladin — delegated candidate values
+Rank-1 values unchanged; all rank-dependent increments below now occur on each paid rank, from 1 to 8. Damage remains +15% of rank-1 damage per rank (including automatic basics), existing cooldowns and caps unchanged.
+
+| Slot | Existing Rank 1 → 8 | Candidate Rank 1 → 8 |
+| --- | --- | --- |
+| 1 Radiant Cross | reach 190→230, full width 70→102 | reach 190→232 (+6/rank), width 70→105 (+5/rank) |
+| 2 Sundering Strike / Holy Cleave | Weaken 12→20%, 1.8→2.2s; cleave reach 185→205 | Weaken 12→26% (+2 pp/rank), 1.8→2.22s (+0.06s/rank), cleave reach 185→220 |
+| 3 Shield Stance / Bash | mitigation 65→73%, reach 115→131, push 55→75 | mitigation 65→75.5% (+1.5 pp/rank), reach 115→136, push 55→90; stance base duration remains 8s |
+| 4 Judgment / Grand Judgment | 3→4s / 5→6s ordinary taunt, charged radius 160→180 | 3→5.1s / 5→8.5s (+0.3/+0.5s/rank), charged radius 160→195 |
+| 5 Holy Area / Consecrated Wave | charged radius 365→405, old Weaken | 365→421, improved Weaken |
+| 6 Vanguard Rush / Impact | charged radius 120→140, push 35→51 | 120→148, push 35→70 |
+| 7 Holy Assault / Oath Strike | charged radius 500→540, old Weaken | 500→556, improved Weaken |
+| 8 Sanctuary Oath | 15% heal, 20% ward, duration 3.5→4.5s | 15→22% self-heal, 20→30.5% ward, 3.5→5.6s |
+| 8 Last Bastion | 20% heal, 30% ward, duration 5→6s, radius 420→460 | 20→30.5% self-heal, 30→44% ward, 5→8.5s, radius 420→476, improved Weaken |
+
+Limits: base Weaken duration remains under 2.4s max-training normal Skill 2 cooldown (existing critical consequences remain separate); boss basic-attention cap remains 2.5s, scripted specials intact. Shield Stance still disables Skill 1, reduces remaining offensive damage to 60%, starts cooldown on exit, and never stacks multiplicatively with native wards. No immunity, no changed target caps or cooldown acceleration. Keep normal/charged ultimate distinction and living/visible party eligibility. Same saved eight ranks. Existing larger rank-8 effects are not retroactive save edits: formulas resolve from stored rank.
+
+## Verification contract
+Update bilingual Archive and actual Skill Journal together, retain source/PWA fingerprint integrity, exercise all eight Paladin ranks and both forms in the existing native reference suite, including unchanged core damage/cooldowns and monotonic paid-rank previews. Check actual shield loss, stronger-only mitigation, Weaken, boss taunt cap, companion ward, critical execution and save roundtrips. Focused CI and player feel are separate; no claim of earned campaign or physical-device acceptance.
+
+## Remaining class passes
+Mage and Ranger not yet tuned in this combined branch. Reconcile the separately approved #932 on integration rather than reimplement its Hawk values. Rogue B1 numerical tuning is retained unless a concrete defect is found. Keep this single PR draft while remaining owner-directed class passes are incomplete.

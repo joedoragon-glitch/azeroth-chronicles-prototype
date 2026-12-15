@@ -614,8 +614,8 @@
           add(f, 'isolated', 'Arrows if one foe', cfg.isolatedArrows);
         } else if (cls === 'paladin') {
           damage(f, cfg.damage);
-          add(f, 'healing', 'Self-heal', game.hero.maxHp * cfg.heal, ' HP');
-          add(f, 'ward', 'Party damage reduced', cfg.wardReduction * 100, '%');
+          add(f, 'healing', 'Self-heal', game.hero.maxHp * (cfg.heal + cfg.healStep * steps), ' HP');
+          add(f, 'ward', 'Party damage reduced', (cfg.wardReduction + cfg.wardReductionStep * steps) * 100, '%');
           add(f, 'wardDuration', 'Ward duration', cfg.wardDuration + cfg.wardStep * steps, 's');
           if (cfg.weaken) weaken(f);
         } else {

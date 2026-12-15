@@ -5,7 +5,7 @@ const assert = require('node:assert/strict'),
 const near = (a, b) => assert(Math.abs(a - b) < 1e-7, `${a} != ${b}`);
 let casts = 0;
 for (const cls of ['paladin', 'mage', 'ranger'])
-  for (const rank of [1, 2, 3, 8])
+  for (const rank of cls === 'paladin' ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 8])
     for (let slot = 1; slot <= 8; slot++)
       for (const charged of [false, true]) {
         const g = new C('normal', cls, () => 0.9);
@@ -105,12 +105,21 @@ for (const cls of ['paladin', 'mage', 'ranger'])
             near(g.s.party[0].rangerRallyUntil - g.s.time, m('duration'));
           }
         }
+        if (cls === 'paladin' && slot === 3 && !charged) {
+          near(m('protection'), 65 + 1.5 * (rank - 1));
+          near(g.hero.shieldStance, 8);
+        }
         if (cls === 'paladin' && slot === 8) {
+          near(m('healing'), 1000 * (charged ? 0.2 + 0.015 * (rank - 1) : 0.15 + 0.01 * (rank - 1)));
+          near(m('ward'), charged ? 30 + 2 * (rank - 1) : 20 + 1.5 * (rank - 1));
+          near(g.s.party[0].wardReduction * 100, m('ward'));
+          near(g.s.party[0].wardUntil - g.s.time, m('wardDuration'));
           near(g.hero.wardReduction * 100, m('ward'));
           near(g.hero.wardUntil - g.s.time, m('wardDuration'));
         }
         if (rank === 8) assert.deepEqual(preview, []);
         else {
+          if (cls === 'paladin') assert(preview.every((form) => form.rows.length > 0), `Paladin slot ${slot} rank ${rank}: every form earns an upgrade`);
           const next = Ref.describe(g, slot, rank + 1);
           for (const [i, name] of (slot === 1
             ? ['auto', 'tap', 'charge']
