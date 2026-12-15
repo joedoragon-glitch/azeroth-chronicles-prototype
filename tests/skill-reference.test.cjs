@@ -86,8 +86,11 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           );
         }
         if (m('weaken') !== undefined) {
-          near(enemy.weakenFraction * 100, m('weaken'));
-          near(enemy.weakenUntil - g.s.time, m('weakenDuration'));
+          near(g.weakenState(enemy).fraction * 100, m('weaken'));
+          near(g.weakenState(enemy).until - g.s.time, m('weakenDuration'));
+          assert.equal(g.weakenState(enemy).count, m('weakenStacks'));
+        } else if (cls === 'paladin' && charged && (slot === 7 || slot === 8)) {
+          assert.equal(g.weakenState(enemy).count, 0, 'removed Weaken must not be applied');
         }
         if (m('fracture') !== undefined) {
           const p = g.s.projectiles[0];
