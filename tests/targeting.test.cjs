@@ -1,3 +1,4 @@
+// Diagnostic selection only: rerun the unchanged targeting regression against dev.302.
 'use strict';
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine.js');
