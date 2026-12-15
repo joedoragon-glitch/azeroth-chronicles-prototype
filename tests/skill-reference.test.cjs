@@ -54,7 +54,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         };
         assert(g.cast(slot, enemy.id, charged), `${cls} ${slot} ${rank} ${charged}`);
         if (!(slot === 3 && cls === 'paladin' && !charged))
-          near(g.hero.cd[slot - 1], cls === 'mage' && slot === 4 && charged ? 0 : info.tap.metrics.find((x) => x.key === 'cooldown').value);
+          near(g.hero.cd[slot - 1], charged && g.independentSkillForms(slot) ? 0 : info.tap.metrics.find((x) => x.key === 'cooldown').value);
         near(g.hero.chargedCd[slot - 1], charged ? m('cooldown') : 0);
         // Hawk damage occurs on actual contact, never at launch.
         if (cls === 'ranger' && slot === 1 && charged) g.advanceHeroSkillEffects(0.2);
@@ -214,4 +214,26 @@ console.log(
   assert(g.skillReady(4, false));
   assert(g.cast(4, e.id, false));
   console.log('PASS distinct Mage vulnerability stacking, live damage, expiry, reset and independent readiness');
+}
+
+{
+  const expected = {
+    paladin: [3, 5, 6, 7], mage: [3, 4, 8],
+    ranger: [1, 4, 5, 7], rogue: [3, 5, 8],
+  };
+  for (const [cls, slots] of Object.entries(expected)) {
+    const g = new C('normal', cls);
+    for (let slot = 1; slot <= 8; slot++) {
+      assert.equal(g.independentSkillForms(slot), slots.includes(slot), cls + ' slot ' + slot);
+      g.hero.cd[slot - 1] = 5;
+      g.hero.chargedCd[slot - 1] = 0;
+      assert.equal(g.skillReady(slot, true), slots.includes(slot), 'charged admission during tap recovery');
+      assert(!g.skillReady(slot, false));
+      g.hero.cd[slot - 1] = 0;
+      g.hero.chargedCd[slot - 1] = 7;
+      assert(g.skillReady(slot, false), 'tap admission during charged recovery');
+      assert(!g.skillReady(slot, true), 'no same-form bypass');
+    }
+  }
+  console.log('PASS 32 slot cooldown classifications and independent form admission');
 }

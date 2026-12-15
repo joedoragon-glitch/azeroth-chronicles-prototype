@@ -75,7 +75,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         } else if (charged) {
           near(
             n(g.hero.cd[slot - 1]),
-            cls === 'mage' && slot === 4 ? 0 : n(g.skillCooldown(slot, false)),
+            g.independentSkillForms(slot) ? 0 : n(g.skillCooldown(slot, false)),
             'Charged execution respects each form’s recovery contract',
           );
           near(n(g.hero.chargedCd[slot - 1]), wait, 'Charged recovery matches Archive figures');

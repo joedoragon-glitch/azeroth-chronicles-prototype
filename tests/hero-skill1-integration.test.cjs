@@ -41,7 +41,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           g.s.party.map((u) => [u.cd, u.skill1Cd, u.skill2Cd, u.skillGlobalCd]),
         );
         assert(g.cast(slot, e.id, true), `${cls} ${rank} ${training} charged ${slot}`);
-        near(h.cd[slot - 1], g.skillCooldown(slot, false));
+        near(h.cd[slot - 1], g.independentSkillForms(slot) ? 0 : g.skillCooldown(slot, false));
         near(h.chargedCd[slot - 1], g.skillCooldown(slot, true));
         assert(!g.cast(slot, e.id, true));
         const lock = h.chargedCd[slot - 1];

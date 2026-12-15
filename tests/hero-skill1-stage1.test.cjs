@@ -44,7 +44,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const { g, enemies: [e] } = arena(cls);
   const reduction = checkLevelOneReduction(g, cls);
   assert(g.cast(1, e.id, true), cls + ' charged Skill 1');
-  close(g.hero.cd[0], 3 * (1 - reduction));
+  close(g.hero.cd[0], cls === 'ranger' ? 0 : 3 * (1 - reduction));
   close(g.hero.chargedCd[0], { paladin: 8, mage: 7, ranger: 8 }[cls] * (1 - reduction));
   assert(!g.cast(1, e.id, true), 'cannot charge again while either timer is busy');
   g.hero.cd[0] = 0;
@@ -131,7 +131,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const { g, enemies: [e] } = arena('paladin');
   g.hero.skills[2] = 1;
   assert(g.cast(3, e.id, true), 'charged Shield Bash');
-  close(g.hero.cd[2], 8);
+  close(g.hero.cd[2], 0);
   close(g.hero.chargedCd[2], 20);
   g.hero.cd[2] = 0;
   assert(g.cast(3), 'normal Shield Stance available before charged Bash');

@@ -234,3 +234,14 @@ console.log(
   assert.equal(h.casts.filter(x => x.slot === 4 && x.charged).length, 1,
     'held Rupture releases while normal Fracture remains on recovery');
 }
+
+{
+  const h = arena('en', 'ranger');
+  h.press(4, 0.05);
+  assert(h.g.hero.cd[3] > 0, 'personal Haste starts normal timer');
+  h.g.s.party = [h.g.unit('soldier', 520, 500)];
+  h.press(4, 0.8);
+  h.step(1);
+  assert.equal(h.casts.filter(x => x.slot === 4 && x.charged).length, 1,
+    'companion Rally releases during personal Haste recovery');
+}

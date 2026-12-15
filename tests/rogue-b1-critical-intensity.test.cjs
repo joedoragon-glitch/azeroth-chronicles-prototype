@@ -72,7 +72,7 @@ for(const rank of [1,4,8]) for(let slot=1;slot<=8;slot++) for(const charged of [
     assert(g.cast(slot,foe.id,charged),context+' legal release');
     releases++;
     assert.equal(rolls(),1,context+' one roll');
-    close(g.hero.cd[slot-1],g.skillCooldown(slot,false),context+' normal cooldown');
+    close(g.hero.cd[slot-1],charged && g.independentSkillForms(slot) ? 0 : g.skillCooldown(slot,false),context+' normal cooldown');
     close(g.hero.chargedCd[slot-1],charged?g.skillCooldown(slot,true):0,context+' charged cooldown');
     let actual;
     const family={1:'refrain',2:'quickstep',3:'steadyBeat',4:'mending',6:'borrowedTime',7:'firmFooting',8:'finale'}[slot];
