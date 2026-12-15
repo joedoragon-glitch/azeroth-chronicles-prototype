@@ -104,10 +104,10 @@ for(const rank of [1,4,8]) for(let slot=1;slot<=8;slot++) for(const charged of [
     } else if(slot===6)actual=foe.specialCd-.1;
     else if(slot===7&&!charged){
       actual=boon.outgoing;close(other.outgoing,target,context+' ally outgoing');
-      close(g.rogueEnemyWeakenFraction(foe),form.weakenFraction,context+' unchanged Weaken');
+      close(g.rogueEnemyWeakenFraction(foe),g.rogueWeakenStacks(form.weakenFraction)/10,context+' unchanged Weaken');
     } else if(slot===7&&charged){
-      actual=foe.weakenUntil-start;
-      close(g.rogueEnemyWeakenFraction(foe),form.weakenFraction,context+' unchanged Weaken potency');
+      actual=g.weakenState(foe).until-start;
+      close(g.rogueEnemyWeakenFraction(foe),g.rogueWeakenStacks(form.weakenFraction)/10,context+' unchanged Weaken potency');
       g.s.time=start+target-.0001;assert(g.rogueEnemyWeakenFraction(foe)>0,context+' Weaken lives');
       g.s.time=start+target+.0001;assert.equal(g.rogueEnemyWeakenFraction(foe),0,context+' Weaken expires');
     }
