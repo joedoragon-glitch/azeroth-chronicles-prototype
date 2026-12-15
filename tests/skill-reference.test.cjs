@@ -107,6 +107,8 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         if (cls === 'mage' && slot === 3 && charged) {
           near(g.hero.silenceField.radius, m('radius'));
           near(g.hero.silenceField.until - g.s.time, m('duration'));
+          near(g.hero.silenceField.casterUntil - g.s.time, m('casterSilence'));
+          near(m('casterSilence'), 0.75);
         }
         if (cls === 'ranger' && slot === 4) {
           if (!charged) near(g.hero.haste, m('duration'));

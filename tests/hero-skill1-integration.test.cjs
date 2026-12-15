@@ -48,8 +48,10 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         h.cd[slot - 1] = 0;
         h.hp = 1;
         if (cls === 'mage' && slot === 3) {
-          assert(!g.cast(slot, e.id, false), 'native Silence still blocks the caster');
-          delete h.silenceField;
+          assert(!g.cast(slot, e.id, false), 'initial native Silence still blocks the caster');
+          g.s.time = h.silenceField.casterUntil;
+          assert(!g.mageSilenceActive(h), 'caster recovers without removing the field');
+          assert(h.silenceField.until > g.s.time, 'field remains active');
           e.rangedAim = { timer: 1, remaining: 1, max: 1, targetId: 'hero' };
         }
         assert(g.cast(slot, e.id, false), `${cls} normal ${slot} during charged lock`);

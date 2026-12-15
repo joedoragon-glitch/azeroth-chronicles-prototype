@@ -122,7 +122,7 @@ for (const skillRank of [1, 4, 8])
 {
   const { g, e, u } = arena();
   assert(g.companionUseSecondSkill(u, e));
-  assert(g.cast(3, undefined, true), 'silence is a real bilateral special restriction');
+  assert(g.cast(3, undefined, true), 'silence initially affects the caster and other nearby actors');
   const before = e.hp;
   g.advancePartyChargeClock(0.65);
   g.resolveCompanionCharges();
@@ -130,7 +130,21 @@ for (const skillRank of [1, 4, 8])
   assert.equal(u.skill2Cd, 0, 'silenced preparation does not spend the full cooldown');
   assert(!g.partyChargeState(u));
   assert(g.castMovementBasic(), 'automatic basics remain possible during Silence');
-  assert(!g.cast(1, e.id), 'promoted activated Tap still obeys Silence');
+  assert(!g.cast(1, e.id), 'promoted activated Tap obeys initial caster Silence');
+  const field = g.hero.silenceField;
+  assert(g.mageSilenceActive(g.hero) && g.mageSilenceActive(e) && g.mageSilenceActive(u));
+  g.s.time = field.casterUntil - 0.001;
+  assert(g.mageSilenceActive(g.hero), 'caster remains silenced just before recovery');
+  g.s.time = field.casterUntil;
+  assert(!g.mageSilenceActive(g.hero), 'caster recovers at 0.75 seconds');
+  assert(g.mageSilenceActive(e) && g.mageSilenceActive(u), 'enemy and companion remain silenced');
+  assert(g.cast(1, e.id), 'caster can use a manual skill while still inside the field');
+  const x = g.hero.x;
+  g.hero.x = field.x + field.radius + 1;
+  assert(!g.mageSilenceActive(g.hero));
+  g.hero.x = x;
+  assert(!g.mageSilenceActive(g.hero), 'reentry never reapplies expired caster silence');
+  assert(!g.snapshot().hero.silenceField, 'temporary field does not enter saves');
   e.ranged = true;
   e.aggro = true;
   e.pack = 'healing';
