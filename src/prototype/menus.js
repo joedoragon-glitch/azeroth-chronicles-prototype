@@ -768,7 +768,15 @@
               ? ' · Maximum rank'
               : ' · Automatic basics, Tap and Charged use this rank.') +
             (slot === 1 ? ' · Self-taught from Rank 1; rescued specialists refine it.' : ''),
-          sections: skillSections(info),
+          sections: [
+            ...skillSections(info),
+            {
+              title: 'Recovery rules',
+              text: g.independentSkillForms(slot)
+                ? 'Tap and Charged recover independently.'
+                : 'Charged starts both recovery timers and requires both to be ready.',
+            },
+          ],
           note: info.note,
         },
         [

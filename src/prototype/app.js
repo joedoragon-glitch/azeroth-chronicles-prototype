@@ -1448,6 +1448,10 @@
     'Damage vs elites': 'Daño contra élites',
     'Push distance': 'Distancia de empuje',
     'Silence duration': 'Duración de Silencio',
+    'Recovery rules': 'Reglas de recuperación',
+    'Tap and Charged recover independently.': 'Normal y cargada se recuperan por separado.',
+    'Charged starts both recovery timers and requires both to be ready.':
+      'La cargada inicia ambas recuperaciones y requiere que ambas estén listas.',
     'Caster silence': 'Silencio de la maga',
     'Healing per ally': 'Curación por aliado',
     'Self-healing': 'Autocuración',

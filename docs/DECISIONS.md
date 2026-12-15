@@ -172,7 +172,7 @@ Owner chooses all available idle gatherers per ordinary source order, combat-per
 
 Class advancement, specialist prerequisites, input forms, ability targeting, charged skills and dormant systems. Keep player-facing keyboard/touch choices distinct from combat authority.
 
-**Decision intent at a glance:** Hero growth and Discipline Training are different from combat input; normal and charged skill forms share their real cooldowns, with explicit hold/cancel/target rules. Later queue-form decisions modify how inputs behave while cooling down. Sprint remains deliberately unavailable.
+**Decision intent at a glance:** Hero growth and Discipline Training are different from combat input; normal and charged skill forms retain shared recovery for straightforward upgrades and independent recovery for the explicitly classified tactical alternatives in the December rank-balance workstream, with explicit hold/cancel/target rules. Later queue-form decisions modify how inputs behave while cooling down. Sprint remains deliberately unavailable.
 
 ### Foundation rules (original baseline wording retained)
 
