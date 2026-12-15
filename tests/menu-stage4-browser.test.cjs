@@ -84,7 +84,8 @@ async function assertDialogGeometry(frame, label, { noScroll = false } = {}) {
       },
       back: { top: b.top, bottom: b.bottom, width: b.width, height: b.height },
       targetMinimums: controls.every((node) => {
-        const x = node.getBoundingClientRect();
+        const target = node.matches('input[type="checkbox"]') ? node.closest('label') : node;
+        const x = (target || node).getBoundingClientRect();
         return x.height >= 44 && x.width >= 44;
       }),
     };
@@ -326,6 +327,59 @@ function contrast(item) {
         await frame.locator('#close-button').tap();
         await frame.locator('#title-settings').tap();
         const settingsFit = await assertDialogGeometry(frame, 'Settings', { noScroll: true });
+        const soundButton = () => frame.getByRole('button', {
+          name: language === 'es' ? 'Ajustes de sonido' : 'Sound settings', exact: true,
+        });
+        await soundButton().tap();
+        const sound = frame.locator('#modal[data-view="sound-settings"]');
+        const mute = sound.getByRole('checkbox', {
+          name: language === 'es' ? 'Silenciar todo' : 'Mute all sound', exact: true,
+        });
+        assert.equal(await sound.getByRole('slider').count(), 5);
+        assert.equal(await sound.getByRole('checkbox').count(), 1);
+        assert.equal(await sound.locator('#modal-description').textContent(), '');
+        assert.equal(await sound.locator('#modal-actions .menu-section').count(), 0);
+        const originalAudio = await frame.evaluate(() => ({ ...window.Prototype.audio.settings }));
+        const originalValues = await sound.getByRole('slider').evaluateAll(nodes => nodes.map(n => n.value));
+        const muteLabel = sound.locator('.menu-setting-checkbox');
+        for (const [width, height, noScroll] of [[800, 375, true], [912, 420, true], [740, 340, false]]) {
+          await page.setViewportSize({ width, height });
+          await frame.waitForFunction(([w, h]) => Math.abs(innerWidth - w) <= 2 && Math.abs(innerHeight - h) <= 2, [width, height]);
+          await assertDialogGeometry(frame, 'Sound settings ' + width + 'x' + height, { noScroll });
+          if (noScroll) {
+            const rects = await sound.locator('#modal-actions > label').evaluateAll(nodes =>
+              nodes.map(n => { const r = n.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }));
+            assert.equal(rects.length, 6);
+            assert(Math.abs(rects[0][1] - rects[1][1]) < 2 && rects[1][0] > rects[0][0],
+              'paired sliders occupy two landscape columns');
+          }
+          await page.screenshot({ path: path.join(output, language + '-sound-' + width + '.png') });
+        }
+        await page.setViewportSize({ width: 800, height: 375 });
+        await frame.waitForFunction(() => Math.abs(innerWidth - 800) <= 2 && Math.abs(innerHeight - 375) <= 2);
+        // Actual label tap and native Space activation, not a synthetic toggle callback.
+        await muteLabel.locator('span').tap();
+        assert.equal(await mute.isChecked(), !originalAudio.muted);
+        assert.equal(await frame.evaluate(() => window.Prototype.audio.settings.muted), !originalAudio.muted);
+        assert.deepEqual(await sound.getByRole('slider').evaluateAll(nodes => nodes.map(n => n.value)), originalValues);
+        const music = sound.getByRole('slider', {
+          name: language === 'es' ? 'Volumen de música' : 'Music volume', exact: true,
+        });
+        await music.press('Home');
+        assert.equal(await music.inputValue(), '0');
+        assert.equal(await frame.evaluate(() => window.Prototype.audio.settings.music), 0);
+        await music.press('End');
+        assert.equal(await music.inputValue(), '100');
+        await music.evaluate((node, value) => { node.value = value; node.dispatchEvent(new Event('input', { bubbles: true })); }, originalValues[1]);
+        await mute.press('Space');
+        assert.equal(await mute.isChecked(), originalAudio.muted);
+        assert.deepEqual(await frame.evaluate(() => ({ ...window.Prototype.audio.settings })), originalAudio);
+        await frame.locator('#close-button').tap();
+        await soundButton().tap();
+        assert.equal(await mute.isChecked(), originalAudio.muted);
+        assert.deepEqual(await sound.getByRole('slider').evaluateAll(nodes => nodes.map(n => n.value)), originalValues);
+        await frame.locator('#close-button').tap();
+        await assertDialogGeometry(frame, 'Settings after sound', { noScroll: true });
         await frame
           .getByRole('button', {
             name: language === 'es' ? /Pantalla y rendimiento/ : /Screen and performance/,
