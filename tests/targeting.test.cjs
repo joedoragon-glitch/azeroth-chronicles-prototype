@@ -1,3 +1,4 @@
+// Diagnostic selection only: rerun the unchanged targeting regression against dev.302.
 'use strict';
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine.js');
@@ -466,13 +467,16 @@ for (const kind of ['archer', 'pet']) {
     zone.enemies = [foe];
     if (engaged) game.engage(foe);
     assert(Math.hypot(foe.x - game.hero.x, foe.y - game.hero.y) > 540);
-    if (blocked) game.line = () => false;
+    // Solid terrain must obstruct the native ranged LOS, not just movement LOS.
+    if (blocked) zone.props.push({ id: 'awareness-probe-solid-cover', x: ally.x + distance / 2, y: ally.y, r: 35 });
+    assert.equal(game.rangedLine(ally, foe), !blocked, kind + ' native ranged LOS, blocked=' + blocked);
     if (recalled) game.recallParty();
     const isThreat = game.squadThreats().includes(foe);
+    console.log('RANGED_AWARENESS ' + JSON.stringify({kind, distance, engaged, blocked, recalled, actualThreat: isThreat, expectedThreat: engaged && !blocked && distance <= 280}));
     assert.equal(
       isThreat,
       engaged && !blocked && distance <= 280,
-      kind + ' own-shot threat recognition at ' + distance,
+      kind + ' own-shot threat recognition at ' + distance + ' engaged=' + engaged + ' blocked=' + blocked + ' recalled=' + recalled,
     );
     const before = game.s.projectiles.length;
     game.updateParty(0);
