@@ -20,9 +20,12 @@ for (const mode of ['normal', 'nightmare']) for (const cls of Object.keys(C.clas
   assert.equal(g.hero.chargedCd[0], 7.125);
   g.applyWard(g.hero, 'sanctuary', 0.2, g.s.time + 4);
   g.applyConcussion(g.hero, 2);
+  g.applyWeaken(g.hero, 3, 10);
+  assert.equal(g.weakenState(g.hero).count, 3);
   const snapshot = g.snapshot();
   const next = C.restore(JSON.parse(JSON.stringify(snapshot)), () => 0.9);
   assert(!next.activeWard(next.hero) && !next.concussionActive(next.hero));
+  assert.equal(next.weakenState(next.hero).count, 0, 'transient Weaken cannot enter v4 save');
   assert.deepEqual(next.snapshot(), snapshot, mode + ' ' + cls + ' stable second export');
 }
 console.log('PASS v4 Normal/Nightmare × four classes from ' + (process.env.PRIOR_CAMPAIGN_ROOT || 'current'));
