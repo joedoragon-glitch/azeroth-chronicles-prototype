@@ -1,5 +1,7 @@
 **Current status:** This document preserves the original implementation checkpoint. Later work, repaired CI, completed FIFO input and expanded verification supersede its unfinished-work statements; see [the current final review](HERO_SKILL1_AREA4_FINAL_REVIEW_20261024.md).
 
+> **14 December 2026 — owner-approved scoped balance (PR #932, not merged/published):** The approved Hawk Interception lockout is 5.0 + 0.5 × (rank − 1) seconds, from 5.0s at Rank 1 to 8.5s at Rank 8. Every paid rank improves suppression. This changes only same-family retreat suppression after a lawful contact during an active eligible retreat; no blanket stun or mark, no changes to damage, cooldowns, flight, other classes, mandatory boss returns or saves. The previous 4.0–4.6s values are historical/live baseline until release. PR #439 is already merged (`7d964915`); its October draft status and unfinished implementation instructions are historical, not tasks to reopen. [Current numerical contract](HERO_SKILL1_FINAL_BALANCE_SPEC_20261024.md). Exact-head technical validation is separate from design approval; no merge or publication authorization.
+
 # Hero Skill 1 integration — Area 1 gameplay implementation checkpoint
 
 **24 October 2026 · Draft PR #439 · AREA 1 only · Not merged or deployed**
