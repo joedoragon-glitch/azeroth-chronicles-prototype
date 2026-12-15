@@ -1,5 +1,7 @@
 # Development state
 
+**Audio default candidate dev.302 (PR #928):** Reconciled validated dev.299 audio change atop published dev.301 and documentation-only #935; owner explicitly approved merge/publication, with comparative evidence complete and no repeat matrix needed. [Audio acceptance](AUDIO_PLAYBACK.md) records passed comparative and dev.299 functional checks. Music default 35% only for fresh/missing preferences; master 33% and other settings unchanged. Existing explicit settings preserved. Residual phone Highlands balance and physical listening remain nonblocking follow-ups. Exact release-head checks required before guarded publication.
+
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.301` — [exact-main focused validation and Pages #49509906317](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49509906317) succeeded at main `0d2568f6`. Installed PWA uptake and physical-device acceptance remain separate.
 
 **Ranger procedural artwork dev.301 release (merged and published):** [PR #931](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/931) merged at `426cf216`; regular and crowned Ranger share the approved body, face, bow and equipment geometry. Native gallery, new-game menus, focused #49459073910, PWA #49459073861 and scene #49459073927 passed. Pixi #49459073831 passed 7/8; manual desktop Paladin switch timed out during software-WebGL regional preload, an unresolved acceptance gap with the same symptom previously documented in NPE. No new Ranger-specific functional or save blocker demonstrated; no renderer behavior, save format or combat changed. Owner authorized independent publication. Exact dev.301 main focused/build and Pages deployment passed in [exact-main focused validation and Pages #49509906317](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49509906317). The dedicated manual Pixi timing gap is not thereby certified fixed.
@@ -280,8 +282,8 @@
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.301 -->
-**Current code/build version:** `0.9.1+snapshot.dev.301`. Owner-authorized Ranger artwork release, merged and published at `0d2568f6`; prior Hawk and NPE releases preserved.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.302 -->
+**Current code/build version:** `0.9.1+snapshot.dev.302`. Candidate: approved 35% fresh-profile music default; published dev.301 Ranger artwork and dev.300 Hawk progression preserved.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -308,7 +310,7 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
 | Source | **dev.301 Ranger release** | #931 merged at 426cf216; published #932 preserved, no #928. |
-| Build/cache version | **`0.9.1+snapshot.dev.301`** — merged and published | Unique release identity; exact-main deployment verified. |
+| Build/cache version | **`0.9.1+snapshot.dev.302`** — release candidate | Audio-default candidate; publication pending. |
 | Focused automation | **dev.301 main checks passed** | [exact-main focused validation and Pages #49509906317](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49509906317); prior #931 focused/PWA/menu/scene acceptance retained. Dedicated manual Pixi timing gap and hardware acceptance remain distinct. |
 | GitHub Pages publication | **dev.301 deployment passed** | [exact-main focused validation and Pages #49509906317](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49509906317) published `0d2568f6`; installed-device uptake separate. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
