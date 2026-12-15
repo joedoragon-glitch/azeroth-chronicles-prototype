@@ -7,6 +7,20 @@
 
 **Owner clarification: reconciliation checkpoint, not a scope reduction (15 December 2026).** The owner intends to finish and release the complete previously agreed four-class improvement package to the forum community in this same PR/workstream. The current pause is specifically to reconcile earlier work (especially Paladin) with later lessons and shared-system changes, inspect interactions, identify defects and stale assumptions, and avoid compounding integration problems. It is not closure, cancellation, deferral, a partial release decision, or a freeze on finishing approved work. After this checkpoint, resume all outstanding approved work, including remaining Ranger balance and a substantive Rogue balance reassessment, and correct demonstrated integration/balance defects across all four classes. Avoid adding unrelated or speculative features; do not interpret that boundary as permission to omit any approved requirement. Maintain a single combined candidate, reconcile current main, validate the whole package, and prepare it for release. The stated release intention does not itself authorize merging, Pages/PWA publication, or external tester contact; obtain applicable explicit owner authorization.
 
+### Present pause — purpose and exit criteria
+
+**Purpose:** we began with Paladin, then learned from Mage, Rogue and shared combat/companion work. The resulting candidate is much broader and more interconnected than the original rank audit. Temporarily stop adding gameplay changes to reconcile what already exists before proceeding, rather than let individually reasonable changes accumulate into a poorly understood combined build. The checkpoint is for coherence, not a verdict that all existing balance is final.
+
+During the pause:
+- Reconcile the original audit, later owner decisions, current branch source, current main, documentation and available test evidence. Mark each agreed item implemented, outstanding, defective or unverified; preserve historical evidence without treating superseded directions as current.
+- Review all four classes on equal terms, using prior work as evidence rather than an exemption. Compare paid-rank growth, actual recovery/preparation, tactical forms, class role and realistic campaign progression. Revisit Paladin in light of later decisions; include the full Rogue repertoire even though B1 shipped earlier. Identify remaining Mage and Ranger work without redoing completed work needlessly.
+- Inspect cross-system interactions: defense/ward/Weaken, control and cooldowns, critical effects, Charm, Shared Training/Succession and coordinated healing. Separate confirmed defects from source-level concerns and balance questions; prioritize save and progression safety. Do not invent new mechanics or blanket buffs simply to equalize classes.
+- Produce one concise reconciled continuation checklist with remaining approved work, necessary corrections, integration risks and validation gaps. Documentation cleanup alone does not certify gameplay.
+
+**Exit:** the pause is complete when that reconciliation gives a coherent, traceable continuation plan and no agreed requirement is silently lost. It is not necessary to finish every implementation or release test during the pause itself. Resume the same PR with the remaining approved class work (including substantive Rogue reassessment and Ranger tuning), warranted scoped corrections and integrated testing. Complete and prepare the whole package for the forum community. Do not split off or defer approved work merely to shrink the PR. No additional release authority is implied.
+
+**Status:** checkpoint open; initial Paladin source review and documentation cleanup completed, but the whole cross-class/shared-system reconciliation and current-main integration are not yet established. Do not mark the checkpoint or PR complete solely from these edits.
+
 | Work | State |
 | --- | --- |
 | Paladin and Mage rank utility | Implemented; Paladin consolidation review below; integration and player acceptance pending |
