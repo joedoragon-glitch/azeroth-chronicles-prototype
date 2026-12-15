@@ -120,4 +120,43 @@ for(const flags of [{type:'boss'},{captain:true},{roomCaptain:true},{fieldCaptai
   Presentation.statuses(ctx,p=>p,game,300,300);
   assert(!strokes.includes('#ffffff'),'ordinary neutral not falsely marked surrendered');
 }
+// Generated elite cohort completes without losing a nearby living surrender.
+{
+  const {c,z,e}=fixture();
+  e.hp=e.maxHp*.2;e.eliteKey='goblin';
+  c.s.pending.goblin={kind:'mob',zone:'vale',active:true,count:1,base:{...e},delay:0};
+  const add=c.makeEnemy({name:'Called guard',species:'goblin',level:1,hp:100,damage:1,gold:0,xp:0},
+    {x:e.x+30,y:e.y});
+  Object.assign(add,{summon:true,owner:e.id,rogueEmergencyReinforcement:true,guard:true,aggro:true});
+  z.enemies.push(add);
+  // Force clear numerical advantage even with one nearby reinforcement.
+  assert(escape(c,e));
+  assert(e.surrendered);
+  assert(!z.enemies.some(u=>u.owner===e.id&&u.hp>0),'owned reinforcement retired');
+  c.updateElites(.1);
+  assert(!c.s.pending.goblin,'surrender resolves generated cohort');
+  assert(z.enemies.includes(e),'white flag remains nearby');
+  Object.assign(c.hero,{x:100,y:100});
+  for(const u of c.s.party)Object.assign(u,{x:100,y:100});
+  c.updateElites(.1);
+  assert(!z.enemies.includes(e),'distant generated surrender can retire without unbounded save history');
+}
+// Native pack renewal must neither revive a surrender near the party nor
+// permanently prevent the original pack from returning on its normal cycle.
+{
+  const {c,z,e}=fixture('normal','paladin','normal');
+  e.hp=e.maxHp*.2;e.pack='surrender-fixture';
+  assert(escape(c,e));
+  assert(e.surrendered);
+  z.packTimers[e.pack]=59.99;
+  c.updatePacks(.1);
+  assert(e.surrendered&&e.neutral,'no hostile revival within view');
+  Object.assign(c.hero,{x:100,y:100});
+  for(const u of c.s.party)Object.assign(u,{x:100,y:100});
+  z.packTimers[e.pack]=59.99;
+  c.updatePacks(.1);
+  assert(!e.surrendered&&!e.neutral&&!e.deathPaid&&e.hp===e.baseHp,
+    'normal offscreen renewal begins a new encounter');
+}
+
 console.log('PASS trapped field surrender, reward/save/exclusion, decision ledger and shared white flag');
