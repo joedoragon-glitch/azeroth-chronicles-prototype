@@ -1,4 +1,4 @@
-> **Guía del código integrado de la [PR #927](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/927):** La versión alojada puede conservar la interfaz anterior hasta que se publique y se instale la actualización. La ruta de dos pantallas introducida en la PR #800 es histórica. Consulta [el estado de publicación](docs/DEVELOPMENT_STATE.md).
+> **Guía de la actualización publicada de la [PR #927](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/927):** La publicación está verificada; una aplicación instalada puede conservar temporalmente la versión anterior hasta aplicar la actualización. La ruta de dos pantallas introducida en la PR #800 es histórica. Consulta [el estado de publicación](docs/DEVELOPMENT_STATE.md).
 
 # Guía del juego en español
 
