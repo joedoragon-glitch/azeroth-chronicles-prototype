@@ -4751,15 +4751,19 @@
       const idleHealRecovery = this.alliedHealCooldownRecoveryMultiplier();
       // Only active, lawful Heal casters receive the idle bonus. A Soldier's
       // dormant healCd (or any other non-healer's) keeps native Slow recovery.
-      const idleHealers = idleHealRecovery > 1 ? new Set(this.healCompanionCasters()) : null;
+      const healers = new Set(this.healCompanionCasters());
       for (const u of this.s.party) {
-        const recovery = this.cooldownRecoveryElapsed(u, dt);
+        const recovery = this.cooldownRecoveryElapsed(u, dt),
+          // Shared Heal is a special regardless of caster family. Borrowed
+          // Time and Quickstep therefore use the same capped recovery path.
+          specialRecovery = this.cooldownRecoveryElapsed(u, dt, false, true);
         if (!u.keeperHeld)
           u.healCd = Math.max(
             0,
-            (u.healCd || 0) - recovery * (idleHealers?.has(u) ? idleHealRecovery : 1),
+            (u.healCd || 0) - (healers.has(u) ? specialRecovery * idleHealRecovery : recovery),
           );
-        u.manaCd = Math.max(0, (u.manaCd || 0) - recovery);
+        u.manaCd = Math.max(0, (u.manaCd || 0) -
+          (u.type === 'archer' && !u.charmOrigin ? specialRecovery : recovery));
         u.survivalCd = Math.max(0, (u.survivalCd || 0) - recovery);
         u.immune = Math.max(0, (u.immune || 0) - dt);
       }

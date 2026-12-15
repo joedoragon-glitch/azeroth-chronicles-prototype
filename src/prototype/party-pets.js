@@ -112,9 +112,9 @@
           ' · up to ' +
           (def.cap || 1) +
           ' target(s) · ' +
-          (slot === 1
+          Number(this.companionSpecialCooldown(slot === 1
             ? R.balance.companions.petFirstCooldown
-            : R.balance.companions.petSecondCooldown) +
+            : R.balance.companions.petSecondCooldown).toFixed(2)) +
           's recovery' +
           (def.slow ? ' · Slow ' + def.slow + 's' : '') +
           (def.heal ? ' · self-heal ' + Math.round(def.heal * 100) + '% HP' : '') +
@@ -276,10 +276,11 @@
         }
         // Valid releases pay cooldown even when every enemy blocks. Do not
         // award the on-contact self-heal/ward after a completely blocked skill.
-        u[key] =
+        u[key] = this.companionSpecialCooldown(
           slot === 1
             ? R.balance.companions.petFirstCooldown
-            : R.balance.companions.petSecondCooldown;
+            : R.balance.companions.petSecondCooldown,
+        );
         u.skillGlobalCd = R.companionSkills.globalCooldown;
         u.cd = Math.max(u.cd, 0.5);
         this.petSkillEvent(u, target, slot, 0, 'release');

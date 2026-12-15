@@ -53,14 +53,25 @@
         return (this.hero.speed + this.heroTalentSpeedBonus() + this.heroPassiveSpeedBonus()) *
           (1 + (this.rogueSongBoon?.(this.hero, 'quickstep')?.move || 0));
       }
-      heroCooldownReduction() {
-        const training =
-          Math.min(5, this.hero.talents[1] || 0) *
+      heroTrainedCooldownReduction() {
+        return Math.min(5, Math.max(0, this.hero.talents[1] || 0)) *
           (R.resourceMode.manaEnabled ? 0 : R.cooldownBalance.reductionPerTalentRank);
+      }
+      heroCooldownReduction() {
         return Math.min(
           R.balance.classPassives.maxTotalCooldownReduction,
-          training + this.heroPassiveCooldownReduction(),
+          this.heroTrainedCooldownReduction() + this.heroPassiveCooldownReduction(),
         );
+      }
+      companionInheritedCooldownReduction() {
+        // Shared Training inherits discipline ranks, never Ranger's class passive.
+        return this.heroTrainedCooldownReduction() *
+          Math.min(1, Math.max(0, this.expeditionSupportFraction('sharedTraining')));
+      }
+      companionSpecialCooldown(base) {
+        // Commit once at release, just like hero skills. Existing save clocks
+        // remain literal seconds; do not rescale them on load or each tick.
+        return base * (1 - this.companionInheritedCooldownReduction());
       }
       armorEffectivenessFor(target) {
         const base = R.balance.classPassives.defaultArmorEffectiveness;
@@ -380,7 +391,7 @@
             pct +
             '% of ' +
             (id === 'sharedTraining'
-              ? 'applicable discipline-training HP, damage and movement speed'
+              ? 'applicable discipline-training HP, damage, movement speed and special cooldown reduction'
               : 'permanent bonus HP, damage and armor') +
             '.',
         );

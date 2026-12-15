@@ -1810,7 +1810,7 @@
             u.wardUntil = this.s.time + veteran.soldierWardSeconds;
             u.wardReduction = veteran.soldierWard;
           }
-          u.skill1Cd = cfg.cooldown;
+          u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
           u.skillGlobalCd = R.companionSkills.globalCooldown || 1.5;
           u.cd = Math.max(u.cd, 0.4);
           // A blocked Power Strike still spends its cooldown and shows the
@@ -1848,7 +1848,7 @@
         }
         if (dist(u, target) > 320 || !this.line(u, target)) return false;
         const criticalReceipt = this.troopCriticalRelease(u, 'first');
-        u.skill1Cd = cfg.cooldown;
+        u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
         u.skillGlobalCd = R.companionSkills.globalCooldown || 1.5;
         u.cd = Math.max(u.cd, 0.4);
         const shot = Math.max(1, dist(u, target));
@@ -2014,7 +2014,7 @@
         }
         // The legal skill release spends its cooldown even if every target
         // blocks; otherwise the AI retries for free until a skill lands.
-        u.skill2Cd = cfg.cooldown;
+        u.skill2Cd = this.companionSpecialCooldown(cfg.cooldown);
         u.skillGlobalCd = R.companionSkills.globalCooldown || 1.5;
         u.cd = Math.max(u.cd, 0.5);
         // A fully blocked Cleave still released and spent its cooldown, but
@@ -2318,7 +2318,7 @@
           if (this.clearSegment(u, flank, 12))
             this.move(u, flank, 560, 0.16);
         }
-        u[cooldown] = native ? cfg.basicCooldown : def.cooldown;
+        u[cooldown] = this.companionSpecialCooldown(native ? cfg.basicCooldown : def.cooldown);
         u.skillGlobalCd = cfg.globalCooldown;
         u.cd = Math.max(u.cd, 0.35);
         team[native ? 'basic' : 'heritage'] =
@@ -2514,7 +2514,7 @@
               R.balance.companions.mastery.dustWardReductionPerTier);
         }
         u[elite ? 'skill2Cd' : 'skill1Cd'] =
-          elite ? cfg.signatureCooldown : cfg.basicCooldown;
+          this.companionSpecialCooldown(elite ? cfg.signatureCooldown : cfg.basicCooldown);
         u.skillGlobalCd = cfg.globalCooldown;
         u.cd = Math.max(u.cd, 0.35);
         team[elite ? 'elite' : 'basic'] = this.s.time +
@@ -2880,8 +2880,9 @@
               R.balance.companions.mastery.nativeDamagePerTier),
           criticalReceipt = this.troopCriticalRelease(caster, 'heal'),
           amount = this.troopCriticalSupportAmount(criticalReceipt, originalAmount);
-        if (caster.charmOrigin) caster.charmSupportCd = R.rangerSupport.cooldown;
-        else caster.healCd = R.rangerSupport.cooldown;
+        const cooldown = this.companionSpecialCooldown(R.rangerSupport.cooldown);
+        if (caster.charmOrigin) caster.charmSupportCd = cooldown;
+        else caster.healCd = cooldown;
         this.addSupportEffect(target, 'health', amount);
         const name = caster.charmOrigin
           ? caster.customName || caster.charmOrigin.typeName
@@ -3039,7 +3040,7 @@
           originalAmount = this.rangerSupportAmount(type),
           criticalReceipt = this.troopCriticalRelease(ranger, 'mana'),
           amount = this.troopCriticalSupportAmount(criticalReceipt, originalAmount);
-        ranger[key] = R.rangerSupport.cooldown;
+        ranger[key] = this.companionSpecialCooldown(R.rangerSupport.cooldown);
         this.addSupportEffect(this.hero, type, amount);
         this.say(
           'Ranger casts Mana Recovery · hero restoring ' + amount + ' MP over five seconds.',

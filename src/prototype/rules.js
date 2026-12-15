@@ -5590,7 +5590,7 @@
       trainers: { thorn: 1, mire: 2, ridge: 3, warlord: 4, citadel: 5 },
       maxRank: 5,
       costs: [0, 140, 140, 140, 140, 140],
-      detail: 'Companions inherit applicable discipline-training HP, damage and movement speed.',
+      detail: 'Companions inherit applicable discipline-training HP, damage, movement speed and special cooldown reduction.',
     },
     sharedStrength: {
       name: 'Shared Strength',
