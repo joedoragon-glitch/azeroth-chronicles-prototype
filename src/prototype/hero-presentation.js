@@ -245,7 +245,13 @@
   }
   function glyph(ctx, x, y, motif, size = 10) {
     ctx.beginPath();
-    if (['shield', 'bash', 'sanctuary', 'bastion'].includes(motif)) {
+    if (motif === 'white-flag') {
+      ctx.moveTo(x - size, y + size * 1.3);
+      ctx.lineTo(x - size, y - size);
+      ctx.lineTo(x + size * 1.2, y - size);
+      ctx.lineTo(x + size * 1.2, y + size * 0.25);
+      ctx.lineTo(x - size, y + size * 0.25);
+    } else if (['shield', 'bash', 'sanctuary', 'bastion'].includes(motif)) {
       ctx.moveTo(x - size * 0.7, y - size);
       ctx.lineTo(x + size * 0.7, y - size);
       ctx.lineTo(x + size * 0.6, y);
@@ -1154,9 +1160,16 @@
       game.s.heroTarget ||
       (game.hero.order?.type === 'skill-approach' ? game.hero.order.id : null);
     const chosen = [];
+    const flags = [];
     const limit = 24;
     for (const e of game.zone().enemies) {
       if (e.hp <= 0 || e.returning) continue;
+      if (e.surrendered && e.neutral) {
+        const p = screen(e);
+        if (p.x >= -35 && p.x <= width + 35 && p.y >= -70 && p.y <= height + 35)
+          flags.push({ p, marks: [['white-flag', '#ffffff']] });
+        continue;
+      }
       const priority = e.id === selectedId ? 4 :
         e.type === 'boss' ? 3 : e.captain || e.roomCaptain ? 2 : 0;
       // Once the budget is full, normal enemies cannot replace another
@@ -1186,7 +1199,7 @@
     }
     ctx.save();
     ctx.lineWidth = 1.6;
-    for (const { p, marks } of chosen) {
+    for (const { p, marks } of [...flags, ...chosen]) {
       const visible = marks.length > 3 ? 2 : marks.length;
       for (let i = 0; i < visible; i++) {
         const [motif, color, stacks] = marks[i],

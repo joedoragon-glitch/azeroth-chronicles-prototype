@@ -78,6 +78,7 @@
   const archiveRestorationTrips = new WeakMap();
   // No tactical search frontier is serialized or allowed to grant a regroup.
   const tacticalRogueRouteSearches = new WeakMap();
+  const tacticalExtendedRouteSearches = new WeakMap();
   // Per-caster leader-heal cadence is independent of buffed ordinary casts.
   // Runtime-only WeakMap: no additional fields on saved enemy actors.
   const enemyLeaderHealRecovery = new WeakMap();
@@ -3421,7 +3422,7 @@
           e.rangedAim = null;
           e.frozen = false;
           delete e.rogueDustCoverUntil;
-          if (e.hp > 0) {
+          if (e.hp > 0 && !e.surrendered) {
             if (!((['thorn', 'cindermaw'].includes(e.family) && e.type === 'boss') || e.veraEscort))
               Object.assign(e, e.home);
             e.hp = e.baseHp;
@@ -5503,6 +5504,7 @@
       this.clearCinderResponses(e);
       if (e) {
         tacticalRogueRouteSearches.delete(e);
+        tacticalExtendedRouteSearches.delete(e);
         this._tacticalRegroups?.delete(e.id);
         this._tacticalRogueNext?.delete(e.id);
         this._tacticalVisitedAllies?.delete(e.id);
@@ -5526,6 +5528,7 @@
       this._tacticalRegroups?.delete(e?.id);
       if (e) {
         tacticalRogueRouteSearches.delete(e);
+        tacticalExtendedRouteSearches.delete(e);
         e.path = [];
         e.routeAge = 0;
       }
@@ -5824,13 +5827,23 @@
     tacticalBeginExtendedRetreat(e) {
       // Dungeon bosses hold their rooms; field leaders can seek native
       // monsters within their existing territorial defense envelope.
-      if (this.isDungeon() || e.summon || !this.tacticalNeedsMoreSupport(e)) return false;
-      const cfg = R.tacticalFoundation,
-        z = this.zone();
-      // Avoid repeated expensive route probing against blocked outposts.
-      if ((this._tacticalExtendedSearchAfter?.get(e.id) || 0) > this.s.time) return false;
+      const z = this.zone(), decision = this.tacticalRogueRegroup(e);
+      let search = tacticalExtendedRouteSearches.get(e);
+      if (search && (search.zone !== z || search.fightStart !== e.fightStart ||
+          search.decision !== decision)) {
+        tacticalExtendedRouteSearches.delete(e);
+        search = null;
+      }
+      if (this.isDungeon() || e.summon || !e.aggro || e.hp <= 0 || e.neutral ||
+          e.returning || !this.tacticalNeedsMoreSupport(e)) {
+        tacticalExtendedRouteSearches.delete(e);
+        return false;
+      }
+      const cfg = R.tacticalFoundation;
+      // A pending search owns its cursor until completion; only a new
+      // selection spends the existing five-second admission cooldown.
+      if (!search && (this._tacticalExtendedSearchAfter?.get(e.id) || 0) > this.s.time) return false;
       if (!this._tacticalExtendedSearchAfter) this._tacticalExtendedSearchAfter = new Map();
-      this._tacticalExtendedSearchAfter.set(e.id, this.s.time + 5);
       if (!this._tacticalRegroups) this._tacticalRegroups = new Map();
       if (!this._tacticalTerritorialVisited) this._tacticalTerritorialVisited = new Map();
       const visited = this._tacticalTerritorialVisited.get(e.id) || new Set();
@@ -5839,36 +5852,51 @@
       const localVisited = this._tacticalVisitedAllies?.get(e.id);
       // Homes/posts, not magically acquired line-of-sight targets: inhabitants
       // know where the region's defenders usually live, even over the horizon.
-      const candidates = z.enemies
-        .filter(
+      if (!search) {
+        const candidates = z.enemies
+          .filter(
+            (ally) =>
+              ally !== e &&
+              ally.hp > 0 &&
+              !ally.neutral &&
+              !ally.returning &&
+              !ally.summon &&
+              dist(ally, e) > cfg.supportRadius + 35 &&
+              dist(ally, ally.home || ally) <= cfg.supportRadius &&
+              dist(ally.home || ally, e) <= cfg.extendedAwarenessRadius &&
+              !localVisited?.has(ally.pack || ally.id) &&
+              !visited.has(ally.pack || ally.id),
+          )
+          .sort((a, b) => dist(e, a.home || a) - dist(e, b.home || b) || this.idOrder(a, b));
+        // Regrouped defenders should follow the same distant refuge rather than
+        // independently scattering to different outposts.
+        const traveling = z.enemies.find(
           (ally) =>
             ally !== e &&
             ally.hp > 0 &&
-            !ally.neutral &&
-            !ally.returning &&
-            !ally.summon &&
-            dist(ally, e) > cfg.supportRadius + 35 &&
-            dist(ally, ally.home || ally) <= cfg.supportRadius &&
-            dist(ally.home || ally, e) <= cfg.extendedAwarenessRadius &&
-            !localVisited?.has(ally.pack || ally.id) &&
-            !visited.has(ally.pack || ally.id),
-        )
-        .sort((a, b) => dist(e, a.home || a) - dist(e, b.home || b) || this.idOrder(a, b));
-      // Regrouped defenders should follow the same distant refuge rather than
-      // independently scattering to different outposts.
-      const traveling = z.enemies.find(
-        (ally) =>
-          ally !== e &&
-          ally.hp > 0 &&
-          dist(e, ally) <= cfg.supportRadius + 35 &&
-          this.tacticalRogueRegroup(ally)?.phase === 'extended',
-      );
-      if (traveling) {
-        const idx = candidates.indexOf(traveling);
-        if (idx >= 0) candidates.splice(idx, 1);
-        candidates.unshift(traveling);
+            dist(e, ally) <= cfg.supportRadius + 35 &&
+            this.tacticalRogueRegroup(ally)?.phase === 'extended',
+        );
+        if (traveling) {
+          const idx = candidates.indexOf(traveling);
+          if (idx >= 0) candidates.splice(idx, 1);
+          candidates.unshift(traveling);
+        }
+        search = { zone: z, fightStart: e.fightStart, decision,
+          candidates: candidates.slice(0, 8), index: 0, pending: null };
+        tacticalExtendedRouteSearches.set(e, search);
+        this._tacticalExtendedSearchAfter.set(e.id, this.s.time + 5);
       }
-      for (const ally of candidates.slice(0, 8)) {
+      // All extended selections use the existing globally bounded tactical
+      // probe/node pool. Advance at most one candidate per call, even when a
+      // route finishes immediately; never invoke synchronous route() here.
+      while (search.index < search.candidates.length) {
+        const ally = search.candidates[search.index];
+        if (!z.enemies.includes(ally) || ally.hp <= 0 || ally.neutral || ally.returning) {
+          search.index++;
+          search.pending = null;
+          continue;
+        }
         const fellow = this.tacticalRogueRegroup(ally);
         // A guide is not the refuge: retain the living defender at the post
         // so defeating the guide cannot cancel another actor's withdrawal.
@@ -5879,11 +5907,38 @@
                   unit.id === fellow.allyId && unit.hp > 0 && !unit.neutral && !unit.returning,
               )
             : ally;
-        if (!refuge) continue;
+        if (!refuge) {
+          search.index++;
+          search.pending = null;
+          continue;
+        }
         const destination =
           fellow?.phase === 'extended' ? fellow.destination : refuge.home || refuge;
-        const path = this.route(e, destination);
-        if (!path.length) continue;
+        const radius = this.tacticalDefenderTerritory(e), post = this.tacticalDefenderPost(e);
+        const budget = e.type === 'boss' ? 340 : 400;
+        if (radius && (dist(destination, post) > radius - 55 || dist(destination, e) > budget)) {
+          search.index++;
+          search.pending = null;
+          continue;
+        }
+        const pending = search.pending;
+        // If the refuge identity changed, discard only that candidate's
+        // frontier. Fixed homes and copied destinations otherwise stay stable.
+        const reusable = pending && search.refugeId === refuge.id &&
+          dist(pending.target, destination) <= 20 ? pending : null;
+        const result = this.advanceBudgetedRoute(
+          reusable?.origin || e, reusable?.target || destination, 'tactical', reusable);
+        if (result.pending) {
+          search.pending = result.state;
+          search.refugeId = refuge.id;
+          return null;
+        }
+        search.pending = null;
+        search.index++;
+        const path = result.path;
+        // Escape covering movement may have displaced the actor while
+        // planning. Reject any now-obstructed initial leg.
+        if (!path.length || !this.clearSegment(e, path[0])) return null;
         let length = 0,
           previous = e,
           safe = true;
@@ -5896,27 +5951,16 @@
           }
           previous = point;
         }
-        const radius = this.tacticalDefenderTerritory(e),
-          post = this.tacticalDefenderPost(e);
         if (
           radius &&
           (dist(destination, post) > radius - 55 ||
             path.some((point) => dist(point, post) > radius - 25))
-        )
-          continue;
-        // Leaders may seek any living ally, including another boss/captain,
-        // but their retreat must remain a modest local reposition, not a
-        // cross-map chase hidden inside the larger native encounter leash.
-        if (radius) {
-          const budget = e.type === 'boss' ? 340 : 400;
-          if (
-            dist(destination, e) > budget ||
-            length > budget * 1.6 ||
-            path.some((point) => dist(point, e) > budget)
-          )
-            continue;
-        }
-        if (!safe || length > cfg.extendedRouteMaxLength) continue;
+        ) return null;
+        // Preserve the existing leader territory, reposition and route limits.
+        if (radius && (dist(destination, e) > budget || length > budget * 1.6 ||
+            path.some((point) => dist(point, e) > budget))) return null;
+        if (!safe || length > cfg.extendedRouteMaxLength) return null;
+        tacticalExtendedRouteSearches.delete(e);
         visited.add(ally.pack || ally.id);
         this._tacticalTerritorialVisited.set(e.id, visited);
         this._tacticalRegroups.set(e.id, {
@@ -5932,6 +5976,8 @@
         e.routeAge = 0;
         return true;
       }
+      tacticalExtendedRouteSearches.delete(e);
+      this._tacticalExtendedSearchAfter.set(e.id, this.s.time + 5);
       return false;
     }
     tacticalAdvanceExtendedRetreat(e, target, dt) {
@@ -6074,19 +6120,94 @@
       return true;
     }
     tacticalSeekRogueSupport(e, pressure) {
-      let attempts = 0;
-      for (const group of this.tacticalRegroupGroups(e)) {
-        for (const ally of group.members) {
-          if (attempts++ >= 5) return false;
-          const decision = this.tacticalBeginRogueRegroup(e, ally, pressure, true);
-          if (decision === null) return null; // waiting for the complete validated path
-          if (decision) {
-            this.event('rogueRegroup', { actor: e.id, ally: ally.id });
-            return true;
-          }
-        }
+      const state = this.tacticalRogueRegroup(e);
+      // A finished negative result must not restart the first ally every tick
+      // and replace a later ally's budgeted search. This ledger belongs only
+      // to the current transient decision, not to the save or future fights.
+      const rejected = state ? (state.rejectedSupport ||= new Set()) : new Set();
+      const candidates = this.tacticalRegroupGroups(e).flatMap((group) => group.members);
+      const pendingId = tacticalRogueRouteSearches.get(e)?.allyId;
+      if (pendingId) {
+        const index = candidates.findIndex((ally) => ally.id === pendingId);
+        if (index > 0) candidates.unshift(candidates.splice(index, 1)[0]);
+        if (index < 0) tacticalRogueRouteSearches.delete(e);
       }
+      if (e.telegraph || e.motion || e.rangedAim) return false;
+      for (const ally of candidates) {
+        if (rejected.has(ally.id)) continue;
+        if (rejected.size >= 5) break;
+        const decision = this.tacticalBeginRogueRegroup(e, ally, pressure, true);
+        if (decision === null) return null;
+        if (decision) {
+          this.event('rogueRegroup', { actor: e.id, ally: ally.id });
+          return true;
+        }
+        rejected.add(ally.id);
+      }
+      tacticalRogueRouteSearches.delete(e);
       return false;
+    }
+    tacticalFieldSurrenderEligible(e) {
+      // Pilot: only ordinary unsummoned roaming field enemies. Named posts,
+      // dungeon/treasury guardians, scripted captains and bosses retain their
+      // existing victory, specialist, reward and respawn contracts.
+      return !!(
+        e && e.type === 'mob' && ['normal', 'ringleader'].includes(e.form) &&
+        !e.guard && !e.summon && !e.captain && !e.roomCaptain && !e.fieldCaptain &&
+        !e.mini && !e.site && !e.strongholdResident && !e.nightOnly &&
+        !e.developerSummon && !e.arenaFixture && !e.owner &&
+        !this.isDungeon() && !this.supplyRoom() && !this.sideDungeon() &&
+        this.s.mode !== 'arena' && !this.peace
+      );
+    }
+    tacticalSurrender(e) {
+      if (
+        !this.tacticalFieldSurrenderEligible(e) || !e.aggro || e.returning ||
+        e.neutral || e.surrendered || e.deathPaid || !e.heroParticipated ||
+        !this.tacticalRogueWounded(e) || !this.tacticalRogueOutnumbered(e)
+      ) return false;
+      // This is a resolved encounter, not a death or an HP-restoring reset.
+      this.tacticalClearThreat(e);
+      this.clearEnemyUnderFire(e);
+      this.tacticalClearBurst(e);
+      this.tacticalClearRogueRegroup(e);
+      this._tacticalScatterLeash?.delete(e.id);
+      this._tacticalRepositions?.delete(e.id);
+      this.cancelEncounter(e);
+      enemyLeaderHealRecovery.delete(e);
+      captainSelfHealRecovery.delete(e);
+      e.surrendered = true;
+      e.neutral = true;
+      e.deathPaid = true; // existing once-per-life reward receipt
+      e.aggro = false;
+      e.returning = 0;
+      e.frozen = false;
+      e.slow = 0;
+      delete e.slowStacks;
+      delete e.hybridSelfHeal;
+      delete e.hybridSelfHealCd;
+      delete e.rogueDustCoverUntil;
+      e.pursuitBurst = 0;
+      e.noProgress = 0;
+      e.path = [];
+      e.routeAge = 0;
+      if (this.s.heroTarget === e.id) this.s.heroTarget = null;
+      if (this.manualHeroTargetId === e.id) this.manualHeroTargetId = null;
+      if (this.hero.order?.id === e.id) this.hero.order = null;
+      this.s.valeFieldAwakened = true;
+      this.awardEnemyReward(e);
+      for (const q of this.questDefs().filter((q) => q.region === this.definition().id)) {
+        const p = this.s.quests[q.id];
+        if (p && !p.closedByPeace && !p.done && q.kind === 'patrol') p.count++;
+      }
+      this.checkQuests();
+      // Do not count a surrender as a kill, or create a kill-streak wave.
+      this.s.streak = { key: null, count: 0 };
+      const text = e.name + ' · Surrendered';
+      this.say(text);
+      this.notice(text, 4.5, 'The enemy is now neutral.', 'feedback');
+      this.event('enemySurrender', { actor: e.id, species: e.species, form: e.form });
+      return true;
     }
     tacticalRogueOutnumbered(e) {
       // Present individuals on the hero's side are all effectively hero-level.
@@ -6113,11 +6234,14 @@
           this.tacticalStopRogueRegroup(e);
           return false;
         }
-        const support = this.tacticalSeekRogueSupport(e, totalPressure);
+        const support = tacticalExtendedRouteSearches.has(e)
+          ? false : this.tacticalSeekRogueSupport(e, totalPressure);
         if (support === null || support) return true;
-        // Exhausting local support is not a reason to spam an attack.
         // Field inhabitants seek remembered, more distant occupied posts.
-        if (this.tacticalBeginExtendedRetreat(e)) return true;
+        // A pending route is not "no support"; never call guards or start an
+        // escape while the stationary decision still owns its search.
+        const extended = this.tacticalBeginExtendedRetreat(e);
+        if (extended !== false) return true;
         // Dungeon/side-dungeon leaders, or field leaders with no viable post,
         // can call temporary guards without altering native population.
         if (this.tacticalEmergencyCall(e)) {
@@ -6217,11 +6341,16 @@
         state.seekDelay -= dt;
         if (!committed && state.seekDelay <= 0) {
           state.seekDelay = 1;
-          const support = this.tacticalSeekRogueSupport(e, this.tacticalActiveTargetCount(e));
+          const support = tacticalExtendedRouteSearches.has(e)
+            ? false : this.tacticalSeekRogueSupport(e, this.tacticalActiveTargetCount(e));
           if (support) return true;
           if (support === null)
             state.seekDelay = 0; // keep fleeing, resume pending plan next update
-          else if (this.tacticalBeginExtendedRetreat(e)) return true;
+          else {
+            const extended = this.tacticalBeginExtendedRetreat(e);
+            if (extended) return true;
+            if (extended === null) state.seekDelay = 0;
+          }
         }
         const radius = this.tacticalDefenderTerritory(e);
         if (radius && dist(e, this.tacticalDefenderPost(e)) >= radius - 55) {
@@ -6245,7 +6374,24 @@
         );
         state.stalled = dist(before, e) > Math.max(0.1, dt * 10) ? 0 : state.stalled + dt;
         e.noProgress = 0;
-        if (dist(target, e) > 480 || state.fleeRemaining <= 0 || state.stalled > 1.8) {
+        if (dist(target, e) > 480) {
+          this.disengage(e, dt);
+          return true;
+        }
+        if (state.fleeRemaining <= 0 || state.stalled > 1.8) {
+          if (this.tacticalFieldSurrenderEligible(e)) {
+            if (this.tacticalSurrender(e)) return true;
+            // A failed withdrawal with a pursuer still present is not an
+            // escape. Preserve wounds and call readiness; resume native combat.
+            this._tacticalRegroups.set(e.id, {
+              phase: 'defend',
+              anchor: { x: e.x, y: e.y },
+              holdRemaining: 6,
+            });
+            e.path = [];
+            e.routeAge = 0;
+            return false;
+          }
           this.disengage(e, dt);
           return true;
         }
@@ -7366,6 +7512,9 @@
           (u) => u.hp > 0 && u.hp < u.maxHp && !u.neutral && !u.returning,
         );
       for (const e of [...z.enemies]) {
+        // Surrendered actors remain alive and visible but never tick hostile
+        // casts, damage-over-time, healing, pursuit or regroup logic.
+        if (e.surrendered && e.neutral) continue;
         // Safely retire in-flight Vale Interception from older v4 saves;
         // never re-interpret its warning/motion as a boss attack or dash.
         if (e.telegraph?.valeMeleeCounter) e.telegraph = null;
@@ -8117,7 +8266,27 @@
           this.enemyUnderFireSidestep(e, dt, territory)
         )
           e.noProgress = 0;
-        if (e.noProgress >= 12) this.disengage(e, dt);
+        if (e.noProgress >= 12) {
+          // A live legal hit from a nearby opponent is not disengagement.
+          // The real Vale regression reached this independent watchdog from
+          // an emergency-call anchor, not from the escape branch.
+          const alert = this.enemyUnderFireAlert(e);
+          const attacker = alert?.source === 'hero' ? this.hero :
+            this.activeLivingParty().find((unit) => unit.id === alert?.source);
+          if (this.tacticalFieldSurrenderEligible(e) && attacker?.hp > 0 &&
+              dist(attacker, e) <= 480 &&
+              this.tacticalRogueLeashAllows(e, attacker, territory) &&
+              this.enemyRangedLine(e, attacker) &&
+              dist(attacker, { x: D.towns[this.regionIndex()][0],
+                y: D.towns[this.regionIndex()][1] }) >= 160) {
+            if (!this.tacticalSurrender(e)) {
+              // Drop the failed tactic but retain encounter HP, threat and
+              // emergency reinforcement readiness; reassess normally.
+              this.tacticalStopRogueRegroup(e);
+              e.noProgress = 0;
+            }
+          } else this.disengage(e, dt);
+        }
       }
       this.updateThornCaptive(dt);
       this.updateVeraFieldwork(dt);
@@ -8489,11 +8658,21 @@
           p.zone === this.s.zone &&
           !this.zone().enemies.some(
             (e) =>
-              e.hp > 0 &&
+              e.hp > 0 && !e.surrendered &&
               (e.eliteKey === key || (p.kind === 'field' && e.family === key && e.form === 'true')),
           )
         )
           delete this.s.pending[key];
+      // Resolved generated leaders may leave the world after the party has
+      // moved well away. Keep their white flag while near; never accumulate
+      // an additional indefinite neutral population on top of old v4 corpses.
+      const z = this.zone();
+      if (z.enemies.some((e) => e.surrendered && e.eliteKey)) {
+        const party = [this.hero, ...this.activeLivingParty()];
+        z.enemies = z.enemies.filter((e) =>
+          !e.surrendered || !e.eliteKey || !!this.s.pending[e.eliteKey] ||
+          party.some((u) => dist(u, e) <= 750));
+      }
     }
     retireSpentReinforcements(z) {
       // Native corpses still anchor respawns and specialist revivals. Only
@@ -8650,9 +8829,10 @@
       for (const pack of new Set(z.enemies.filter((e) => e.pack && !e.guard).map((e) => e.pack))) {
         const members = z.enemies.filter((e) => e.pack === pack);
         if (
-          members.some((e) => e.hp > 0) ||
+          members.some((e) => e.hp > 0 && !e.surrendered) ||
           members.some((e) =>
-            [this.hero, ...this.activeLivingParty()].some((u) => dist(e.home, u) < 350),
+            [this.hero, ...this.activeLivingParty()].some((u) =>
+              dist(e.home, u) < 350 || (e.surrendered && dist(e, u) < 750)),
           )
         ) {
           delete z.packTimers[pack];
@@ -8661,6 +8841,12 @@
         z.packTimers[pack] = (z.packTimers[pack] || 0) + dt;
         if (z.packTimers[pack] >= 60) {
           for (const e of members) {
+            // The ordinary offscreen pack renewal represents a new encounter;
+            // the old surrender is never revoked while the party is nearby.
+            if (e.surrendered) {
+              delete e.surrendered;
+              e.neutral = false;
+            }
             Object.assign(e, e.home);
             e.hp = e.baseHp;
             e.maxHp = e.baseHp;

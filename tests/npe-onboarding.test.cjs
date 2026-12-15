@@ -173,6 +173,24 @@ for (const language of ['en', 'es']) {
     assert(status.textContent.includes(language === 'es' ? 'encolar' : 'queue'));
     assert(status.textContent.length <= 120, 'queue cue stays concise');
 
+    // The first-use pursuit and the queue are distinct demonstrations.
+    // A charged first cast may leave the target beyond normal skill reach.
+    // Establish a legal nearby target in the controlled fixture before
+    // testing normal queue dispatch; do not grant a cast or edit recovery.
+    a.x = g.hero.x + Math.min(65, g.heroSkillRange(1, false) - 15);
+    a.y = g.hero.y;
+    b.x = a.x + 20;
+    b.y = a.y;
+    assert(g.line(g.hero, a) && g.tacticalDirectTargetable(a) && !a.neutral && a.hp > 0,
+      'queue fixture has a live legal target');
+    const nativeReceipts = [];
+    const emit = g.event.bind(g);
+    g.event = (type, data = {}) => {
+      if (data.actor === 'hero' && data.slot === 1 && !data.automaticBasic &&
+          ['heroSkillCast', 'rogueBellSkill1'].includes(type))
+        nativeReceipts.push({ type, ...data });
+      return emit(type, data);
+    };
     skill.onpointerdown(press);
     step(0.05);
     skill.onpointerup(press);
@@ -180,18 +198,19 @@ for (const language of ['en', 'es']) {
     assert(api.queuedChargePresentation().some((request) => request.slot === 1));
     assert(!skill.classList.contains('npe-highlight'), 'queue highlight retires on real accepted input');
     assert.equal(skill.dataset.queue, 'normal', 'native queue indicator exposes the normal request');
-    const before = g.s.statistics.events.filter((e) =>
-      e.actor === 'hero' && e.slot === 1 && !e.automaticBasic &&
-      ['heroSkillCast', 'rogueBellSkill1'].includes(e.type),
-    ).length;
-    g.hero.cd[0] = 0; // Controlled recovery boundary; normal can run during charged recovery.
-    for (let i = 0; i < 40 && api.queuedChargePresentation().length; i++) step();
+    // Queue consumption may hand off to a native approach order. It is
+    // not completion. Observe real cooldown recovery and the cast receipt.
+    const remaining = g.hero.cd[0];
+    assert(remaining > 0, 'queue accepted while normal skill was recovering');
+    const maxSteps = Math.ceil((remaining + 5) / 0.025);
+    for (let i = 0; i < maxSteps && !nativeReceipts.length; i++) step();
+    const diagnostic = cls + '/' + language + ' queue=' +
+      JSON.stringify(api.queuedChargePresentation()) + '; order=' + JSON.stringify(g.hero.order) +
+      '; cd=' + g.hero.cd[0] + '; status=' + status.textContent;
+    assert.equal(nativeReceipts.length, 1, 'one real native queued cast: ' + diagnostic);
+    assert(!nativeReceipts[0].charged && nativeReceipts[0].form !== 'charged');
     assert.equal(api.queuedChargePresentation().length, 0);
-    assert(g.hero.cd[0] > 0, 'queued normal skill executes automatically when ready');
-    assert(g.s.statistics.events.filter((e) =>
-      e.actor === 'hero' && e.slot === 1 && !e.automaticBasic &&
-      ['heroSkillCast', 'rogueBellSkill1'].includes(e.type),
-    ).length > before, 'a real native cast followed the queue');
+    assert(g.hero.cd[0] > 0, 'queued normal pays its cooldown on execution: ' + diagnostic);
 
     const target = app.elements.get('target-button');
     api.updateHUD();

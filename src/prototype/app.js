@@ -76,6 +76,8 @@
   } catch (_) {}
   document.documentElement.lang = language === 'es' ? 'es-419' : 'en';
   const spanishText = {
+    Surrendered: 'Se ha rendido',
+    'The enemy is now neutral.': 'El enemigo ahora es neutral.',
     'Try recovery': 'Intentar recuperar',
     'Recovery options': 'Opciones de recuperación',
     'Choose a recoverable run to review. Nothing is replaced until you confirm.':
