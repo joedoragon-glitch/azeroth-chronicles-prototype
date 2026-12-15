@@ -1741,8 +1741,14 @@
           : (Math.imul(this.s.nextId, 747796405) + 2891336453) >>> 0;
         const next = (Math.imul(state, 1664525) + 1013904223) >>> 0;
         this.s.rogueCharmRng = next;
-        // Fixed 12% per eligible damaging primary contact, before HP loss.
-        if (next / 4294967296 >= 0.12) return false;
+        // Fixed 12% for the first seven eligible failures; the eighth
+        // attempt is guaranteed. Consume exactly one independent sample even
+        // on pity, and persist only consecutive failures (0–7).
+        const failures = this.s.rogueCharmFailures ?? 0;
+        if (failures < 7 && next / 4294967296 >= 0.12) {
+          this.s.rogueCharmFailures = failures + 1;
+          return false;
+        }
         const u = this.unit(profile.role, primary.x, primary.y);
         // Every legitimate Charm is a fully healed, immediately named ally.
         // Naming is automatic in both active-group and reserve admissions.
@@ -1776,6 +1782,7 @@
         this.s.party.push(u);
         this.s.charmCaptures ??= {};
         this.s.charmCaptures[u.id] = { ...profile };
+        this.s.rogueCharmFailures = 0;
         // The lawful receipt now exists. Capture at night gets the same live
         // passive immediately; the bonus expires at dawn without saved flags.
         this.syncMonsterNightStats(u);

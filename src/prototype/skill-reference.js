@@ -363,7 +363,7 @@
         chargeCfg = game.rogueSkill1Config(true, rank);
       auto = {
         title: 'Automatic basics',
-        effect: 'Circular performer pulse: primary plus up to two nearby foes, with a wider five-contact third hit. A landed critical briefly boosts Rogue and nearby active allies\' basic damage. Charm has a 12% chance on eligible primary contact before damage, even on a would-be killing blow.',
+        effect: 'Circular performer pulse: primary plus up to two nearby foes, with a wider five-contact third hit. A landed critical briefly boosts Rogue and nearby active allies\' basic damage. Charm normally has a 12% chance on eligible primary contact before damage, even on a would-be killing blow.',
         metrics: [],
       };
       add(auto, 'basicInterval', 'Basic attack interval', game.basicSkillCooldown(), 's');

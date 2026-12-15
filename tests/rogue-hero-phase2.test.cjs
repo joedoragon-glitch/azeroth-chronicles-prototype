@@ -305,6 +305,61 @@ try {
   assert.equal(charmAshMissFoe.hp, 1);
   assert.equal(charmAshMiss.s.party.length, 0);
   assert.equal(charmAshMiss.s.rogueCharmRng, 12345);
+  assert.equal(charmAshMiss.s.rogueCharmFailures, 0);
+
+  // Seed zero naturally produces eight consecutive samples above 12%.
+  // Run the actual basic/damage path, changing targets and retaining pity.
+  const pity = fresh(2), pityGame = pity.g;
+  pityGame.s.rogueCharmRng = 0;
+  let expectedRng = 0;
+  for (let i = 1; i <= 7; i++) {
+    const target = pity.enemies[i % 2];
+    pityGame.hero.basicCd = 0;
+    assert(pityGame.cast(1, target.id, false, null, true));
+    expectedRng = (Math.imul(expectedRng, 1664525) + 1013904223) >>> 0;
+    assert.equal(pityGame.s.rogueCharmRng, expectedRng);
+    assert.equal(pityGame.s.rogueCharmFailures, i);
+    assert.equal(pityGame.s.party.length, 0);
+  }
+  const pitySave = pityGame.snapshot();
+  const pityReload = Campaign.restore(pitySave, () => 0.9);
+  assert.equal(pityReload.s.rogueCharmFailures, 7);
+  assert.equal(pityReload.s.rogueCharmRng, expectedRng);
+  // Use a fresh lawful enemy after restoring, even if the normal restore
+  // resets encounter positioning. A protected target cannot consume pity.
+  const guaranteed = pityReload.makeEnemy(
+    { species: 'goblin', name: 'Pity witness', level: 1, hp: 10000,
+      damage: 0, gold: 0, xp: 0 },
+    { x: pityReload.hero.x + 85, y: pityReload.hero.y },
+  );
+  guaranteed.aggro = true;
+  guaranteed.returning = false;
+  guaranteed.hp = 1;
+  pityReload.zone().enemies = [guaranteed];
+  guaranteed.captain = true;
+  assert.equal(pityReload.rogueCharmAttempt(guaranteed, 1, pityReload.zoneId), false);
+  assert.equal(pityReload.s.rogueCharmFailures, 7);
+  assert.equal(pityReload.s.rogueCharmRng, expectedRng);
+  guaranteed.captain = false;
+  pityReload.hero.basicCd = 0;
+  assert(pityReload.cast(1, guaranteed.id, false, null, true));
+  assert.equal(pityReload.s.party.length, 1, 'eighth otherwise failed roll converts');
+  assert.equal(guaranteed.hp, 1, 'pity precedes lethal damage');
+  assert.equal(pityReload.s.rogueCharmFailures, 0);
+  assert.equal(pityReload.s.rogueCharmRng, 2748932008);
+  assert.doesNotThrow(() => Campaign.validate(pityReload.snapshot()));
+  const legacyPity = structuredClone(pitySave);
+  delete legacyPity.rogueCharmFailures;
+  assert.equal(Campaign.validate(legacyPity).rogueCharmFailures, 0);
+  for (const invalid of [-1, 8, 1.5, '7', null]) {
+    const invalidPity = structuredClone(pitySave);
+    invalidPity.rogueCharmFailures = invalid;
+    assert.throws(() => Campaign.validate(invalidPity), /Invalid Charm failure counter/);
+  }
+  const luckyPity = fresh().g;
+  luckyPity.s.rogueCharmFailures = 4;
+  capture(luckyPity);
+  assert.equal(luckyPity.s.rogueCharmFailures, 0, 'ordinary success resets pity');
 
   for (const [rankIndex, cap] of [3, 4, 4, 5, 6, 7].entries()) {
     const g = fresh(1).g;
