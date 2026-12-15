@@ -1,0 +1,62 @@
+name: Audio default balance #928 (no deployment)
+on:
+  push:
+    branches: ['audit/environment-709-evidence-default-mix-928']
+  pull_request:
+    paths:
+      - 'tests/audio-default-balance-source-928.test.cjs'
+      - 'tests/audio-default-balance-browser-928.test.cjs'
+      - '.github/workflows/audio-default-balance-928.yml'
+permissions:
+  contents: read
+concurrency:
+  group: audio-default-balance-928-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Compare physical recorded assets and native route gains
+        run: |
+          set -o pipefail
+          mkdir -p test-artifacts/audio-default-balance-928
+          node tests/audio-default-balance-source-928.test.cjs | tee test-artifacts/audio-default-balance-928/source.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audio-balance-source
+          path: test-artifacts/audio-default-balance-928
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [reference, phone]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/vendor-pixi.cjs --ensure
+      - run: npx playwright install --with-deps chromium
+      - name: Capture actual game Web Audio graph at four music settings
+        env:
+          BALANCE_PROFILE: ${{ matrix.profile }}
+        run: |
+          set -o pipefail
+          mkdir -p test-artifacts/audio-default-balance-928
+          node tests/audio-default-balance-browser-928.test.cjs | tee test-artifacts/audio-default-balance-928/browser.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audio-balance-browser-${{ matrix.profile }}
+          path: test-artifacts/audio-default-balance-928
