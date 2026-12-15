@@ -826,6 +826,11 @@
                 (!Number.isInteger(e.rematchTier) || e.rematchTier < 0 || e.rematchTier > 2))
               throw Error('Invalid rematch tier');
             if (e.hp > e.maxHp || !e.home) throw Error('Invalid enemy health');
+            if (e.surrendered !== undefined &&
+                (e.surrendered !== true || !e.neutral || e.hp <= 0 || !e.deathPaid ||
+                 e.type !== 'mob' || e.summon || e.guard || e.captain ||
+                 e.roomCaptain || e.fieldCaptain || e.aggro || e.returning))
+              throw Error('Invalid surrendered enemy');
             if (
               s.phase === 'peace' &&
               (!e.neutral || e.summon || e.guard || e.family === 'darklord')
