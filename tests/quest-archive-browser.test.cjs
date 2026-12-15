@@ -127,8 +127,8 @@ async function resumeLoadedCampaign(page) {
       // double-F presses merely dismissed the title dialogs while "started"
       // remained false; gameplay-only F/G input then silently did nothing.
       await page.locator('#title-new').click();
-      await page.getByRole('button', { name: /^Choose Hero/ }).click();
       await page.locator('#modal-actions button.class-character-choice').first().click();
+      await page.locator('#modal-actions button.menu-primary').click();
       await page.waitForFunction(
         () => window.Prototype.started && document.querySelector('#modal').hidden,
         null,
