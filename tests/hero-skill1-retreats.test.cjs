@@ -50,7 +50,7 @@ for (const family of [null, 'thorn', 'abyss']) {
   assert.equal(g.tacticalRogueRegroup(e).phase, 'anchored');
   assert(g.hawkRetreatLocked(e, 'regroup'));
   assert(!g.hawkRetreatLocked(e, 'backpedal'), 'only the interrupted family is suppressed');
-  g.s.time += 4.01;
+  g.s.time += 5.01;
   assert(!g.hawkRetreatLocked(e, 'regroup'), 'suppression expires');
 }
 for (const family of [null, 'thorn', 'abyss']) {
@@ -64,7 +64,7 @@ for (const family of [null, 'thorn', 'abyss']) {
   assert.equal(warning.timer, 1, 'warning timing is untouched');
   assert.equal(warning.withdrawal, false);
   assert(!g.enemyBackpedal(e, g.hero, 0.1, 1800));
-  g.s.time += 4.01;
+  g.s.time += 5.01;
   assert(!g.hawkRetreatLocked(e, 'backpedal'), 'same retreat lock expires');
   if (!family) assert(g.enemyBackpedal(e, g.hero, 0.1, 1800), 'native ranged retreat resumes');
 }
@@ -75,6 +75,29 @@ for (const family of [null, 'thorn', 'abyss']) {
   assert(g.hawkRetreatLocked(e, 'withdraw'));
   assert.equal(e.telegraph, a, 'hawk never discards the committed attack');
   assert.equal(a.timer, 1);
+}
+// Every paid rank improves real suppression after a legal contact; no blanket mark.
+for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
+  const { g, e } = arena();
+  g.hero.skills[0] = rank;
+  g._tacticalRegroups = new Map([
+    [e.id, { phase: 'escape', anchor: { x: e.x, y: e.y }, fleeRemaining: 2 }],
+  ]);
+  impact(g, e);
+  assert(g.hawkRetreatLocked(e, 'regroup'), 'rank ' + rank);
+  assert(!g.hawkRetreatLocked(e, 'backpedal'), 'family isolation');
+  const duration = 5 + 0.5 * (rank - 1);
+  g.s.time += duration - 0.01;
+  assert(g.hawkRetreatLocked(e, 'regroup'), 'lock lasts until expected rank deadline');
+  g.s.time += 0.02;
+  assert(!g.hawkRetreatLocked(e, 'regroup'), 'lock expires at expected rank deadline');
+}
+{
+  const { g, e } = arena();
+  g.hero.skills[0] = 8;
+  impact(g, e);
+  for (const kind of ['regroup', 'backpedal', 'withdraw'])
+    assert(!g.hawkRetreatLocked(e, kind), 'no preemptive suppression on nonretreating foe');
 }
 // Safe lifecycle returns and offensive/healing flights are distinct from
 // optional tactical withdrawals, including TRUE-form boss actors.
