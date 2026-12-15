@@ -186,6 +186,9 @@ const groups = [
     tests: [
       TEST + 'world-proportions.test.cjs',
       TEST + 'sprites.test.cjs',
+      TEST + 'ranger-procedural-gallery.test.cjs',
+      TEST + 'paladin-procedural-gallery.test.cjs',
+      TEST + 'sprite-continuity.test.cjs',
       TEST + 'pixi-parity.test.cjs',
     ],
   },
