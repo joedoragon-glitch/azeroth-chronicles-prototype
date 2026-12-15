@@ -34,10 +34,10 @@ console.log('PASS native procedural Paladin/Emperor gallery, bounds and determin
 
 // New-game Paladin uses the production painter, not an independent portrait.
 const app = fs.readFileSync(path.join(__dirname, '../src/prototype/app.js'), 'utf8');
-const picker = app.slice(app.indexOf('function paintClassSpritePreview('), app.indexOf('function warmRangerPickerPreview('));
+const picker = app.slice(app.indexOf('function paintClassSpritePreview('), app.indexOf('function renderActions('));
 assert(picker.includes('class: heroClass') && picker.includes('crowned: false'));
 assert(picker.includes('PrototypeVisuals.draw(artist, actor, { x: 0, y: 0 }, 0, false)'));
-assert(picker.includes("heroClass === 'ranger'"), 'only Ranger uses registered picker art');
+assert(!picker.includes('PrototypeSprites.draw'), 'all shipped class-picker art is production procedural');
 assert.equal(preview.variants[0].entity.class, 'paladin');
 const os = require('node:os');
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'paladin-gallery-'));

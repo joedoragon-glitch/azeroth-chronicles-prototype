@@ -25,7 +25,7 @@ const root = path.resolve(__dirname, '..');
     for (const item of current.handoffs)
       assert.equal(item.hash, pipeline.hash(fs.readFileSync(path.join(root, item.file))));
   }
-  assert.deepEqual(counts, { raster: 23, procedural: 11 });
+  assert.deepEqual(counts, { raster: 22, procedural: 12 });
   for (const value of Object.values(decisions.assets)) {
     for (const file of [...value.decisionDocuments, ...value.handoffs])
       assert(fs.existsSync(path.join(root, file)), file);
@@ -37,7 +37,7 @@ const root = path.resolve(__dirname, '..');
   assert.match(mage.currentDesign.decision.traits, /Moon setting/);
   assert.equal(
     pipeline.asset('hero:ranger').matches[0].currentDesign.selectedRepresentation,
-    'raster',
+    'procedural',
   );
   assert.equal(
     pipeline.currentDesignFor('boss:citadel').decision.traits.includes('continuous violet skirt'),

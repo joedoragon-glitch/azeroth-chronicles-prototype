@@ -102,3 +102,47 @@ for (const form of ['normal', 'true']) {
 console.log(
   'PASS hawk optional mob/boss retreat interruption, family-only expiry, committed warnings and protected return/flight/heal exemptions',
 );
+
+{
+  const { g, e } = arena();
+  // A real, engaged extended retreat beyond the former 450-unit acquisition.
+  Object.assign(e, { x: 1350, y: 500 });
+  g._tacticalRegroups = new Map([[e.id, { phase: 'extended', anchor: { x: e.x, y: e.y }, fleeRemaining: 2 }]]);
+  g.hero.cd[0] = 2;
+  g.hero.basicCd = .4;
+  const oldTarget = g.s.heroTarget;
+  const order = g.hero.order;
+  assert(g.castReactiveHawk(), 'ready Hawk reacts despite Rapid Arrows cooldown');
+  assert.equal(g.hero.cd[0], 2);
+  assert.equal(g.hero.basicCd, .4);
+  assert.equal(g.s.heroTarget, oldTarget);
+  assert.equal(g.hero.order, order);
+  assert(g.hero.chargedCd[0] > 0);
+  assert(!g.castReactiveHawk(), 'shared Hawk cooldown prevents duplicate launches');
+  const before = e.hp;
+  for (let i = 0; i < 80 && g._heroSkillEffects.length; i++) {
+    g.s.time += .025;
+    e.x += 3;
+    g.advanceHeroSkillEffects(.025);
+  }
+  assert(e.hp < before, 'long-range native Hawk catches moving enemy');
+  assert(g.hawkRetreatLocked(e, 'regroup'));
+}
+for (const kind of ['ordinary', 'neutral', 'returning', 'outside']) {
+  const { g, e } = arena();
+  if (kind !== 'ordinary') g._tacticalRegroups = new Map([[e.id, { phase: 'escape', anchor: { x: e.x, y: e.y } }]]);
+  if (kind === 'neutral') e.neutral = true;
+  if (kind === 'returning') e.returning = 1;
+  if (kind === 'outside') e.x = g.hero.x + 1001;
+  assert(!g.castReactiveHawk(), kind + ' does not trigger Hawk');
+  assert.equal(g.hero.chargedCd[0], 0);
+}
+{
+  const {g,e} = arena();
+  e.rangedAim = {withdrawal:true,timer:1,x:g.hero.x,y:g.hero.y};
+  g.hero.cd[0] = 2;
+  g.hero.basicCd = .4;
+  g.tick(.05);
+  assert(g.hero.chargedCd[0] > 0, 'native simulation automatically intercepts an active retreat');
+}
+console.log('PASS reactive Hawk long flight, independent normal/basic recovery, native tick and exclusions');
