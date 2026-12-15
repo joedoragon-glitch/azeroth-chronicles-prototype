@@ -3218,6 +3218,7 @@
         PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder);
         for (const projectile of game.s.projectiles) drawProjectile(projectile);
         drawVisualFx();
+        heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized });
         heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
         heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
@@ -3691,6 +3692,7 @@
       PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder);
       for (const p of game.s.projectiles) drawProjectile(p);
       drawVisualFx();
+      heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized });
       heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
       heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());

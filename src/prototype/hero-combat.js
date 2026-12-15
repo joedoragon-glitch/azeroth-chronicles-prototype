@@ -10,7 +10,7 @@
     // damage *presentation* is sampled; no new saved timers or combat rolls.
     const rogueWitherVisualDue = new WeakMap();
     const rogueEnemyWeakens = new WeakMap();
-    // At most two finite stationary performance circles per campaign.
+    // At most two finite mobile performance circles centered on the Rogue.
     // Weakly owned, unsaved and automatically scoped to the active region.
     const rogueMusicStations = new WeakMap();
     // One weak, unsaved, per-actor station-visibility cache. On-demand reads
@@ -1224,9 +1224,17 @@
           ? this._criticalPartyNative.release(this, 'hero/rogue/' + action, 'hero')
           : null;
       }
+      // Read-only presentation projection. Never freeze field centers at cast time.
+      rogueMusicFields() {
+        if (this.hero.class !== 'rogue' || this.hero.hp <= 0 || this.peace) return [];
+        return (rogueMusicStations.get(this) || [])
+          .filter(field => field.zone === this.zoneId && field.until > this.s.time)
+          .map(field => ({ x: this.hero.x, y: this.hero.y, radius: field.radius,
+            charged: field.charged, until: field.until, started: field.started }));
+      }
       // These are owner-tunable first-play numbers, not permanent skill names.
       rogueStationProtection(unit) {
-        if (this.hero.class !== 'rogue' || !unit || unit.hp <= 0) return null;
+        if (this.hero.class !== 'rogue' || this.hero.hp <= 0 || this.peace || !unit || unit.hp <= 0) return null;
         const fields = rogueMusicStations.get(this);
         // No active stations means zero party membership or terrain work.
         if (!fields?.length ||
@@ -1236,7 +1244,7 @@
         // on demand. Entry, exit and exact expiry never await cache refresh.
         let inside = 0;
         for (let i = 0; i < fields.length; i++) {
-          const field = fields[i], dx = unit.x - field.x, dy = unit.y - field.y;
+          const field = fields[i], dx = unit.x - this.hero.x, dy = unit.y - this.hero.y;
           if (field.zone === this.zoneId && field.until > this.s.time &&
               dx * dx + dy * dy <= field.radius * field.radius) inside |= 1 << i;
         }
@@ -1249,16 +1257,16 @@
         const cached = rogueStationChecks.get(unit),
           moved = cached
             ? (unit.x - cached.x) ** 2 + (unit.y - cached.y) ** 2 : Infinity;
-        // At most 2 fields, 4 Hz for an unmoving actor; walking farther than
-        // 24 units triggers an earlier visibility refresh. No extra timer,
-        // scan loop, or extra work for companions outside the stations.
+        // Both moving endpoints invalidate cached visibility. At most one
+        // shared sightline per actor across the two concentric fields.
         if (cached && cached.owner === this && cached.fields === fields &&
             cached.zone === this.zoneId && cached.inside === inside &&
             this.s.time >= cached.checkedAt && this.s.time < cached.refreshAt &&
-            moved <= 24 * 24) return cached.effect;
+            moved === 0 && cached.heroX === this.hero.x && cached.heroY === this.hero.y) return cached.effect;
         let selected = null;
+        const visible = unit === this.hero || this.line(this.hero, unit);
         for (let i = 0; i < fields.length; i++) {
-          if (!(inside & (1 << i)) || !this.line(fields[i], unit)) continue;
+          if (!(inside & (1 << i)) || !visible) continue;
           selected = {
             // The two independent stations add while physically overlapping.
             // Fractions cannot exceed the complete (100%) prevention boundary.
@@ -1269,7 +1277,7 @@
         rogueStationChecks.set(unit, {
           owner: this, fields, zone: this.zoneId, inside,
           checkedAt: this.s.time, refreshAt: this.s.time + 0.25,
-          x: unit.x, y: unit.y, effect: selected,
+          x: unit.x, y: unit.y, heroX: this.hero.x, heroY: this.hero.y, effect: selected,
         });
         return selected;
       }
@@ -1297,8 +1305,8 @@
             e.hp > 0 && !e.neutral && !e.returning &&
             !this.attackResetProtected(e) &&
             this.tacticalDirectTargetable(e) &&
-            dist(e, field) <= field.radius && this.line(field, e))
-            .sort((a,b) => dist(a,field)-dist(b,field) || this.idOrder(a,b))
+            dist(e, this.hero) <= field.radius && this.line(this.hero, e))
+            .sort((a,b) => dist(a,this.hero)-dist(b,this.hero) || this.idOrder(a,b))
             .slice(0,field.cap);
           for (const e of contacts) {
             this.applySlow(e, field.slow);
@@ -1562,7 +1570,7 @@
           const current = (rogueMusicStations.get(this) || []).filter((f) =>
             f.zone === this.zoneId && f.until > this.s.time);
           current.push({
-            zone: this.zoneId, x: h.x, y: h.y,
+            zone: this.zoneId, charged, started: this.s.time,
             radius: effectForm.radius, cap: effectForm.cap, slow: effectForm.slow,
             resistance: effectForm.slowResistance, ward: effectForm.ward,
             pulseDamage: effectForm.pulseDamage, until: this.s.time + effectForm.seconds,
@@ -1573,7 +1581,7 @@
         for (const e of enemies) {
           if (slot === 2) this.applySlow(e, effectForm.slow);
           if (slot === 5) {
-            // Station pulses are scheduled from its single placement owner;
+            // Music pulses are scheduled from each live mobile field;
             // never duplicate a pulse as a separate instant AoE result.
           }
           if (slot === 8) {

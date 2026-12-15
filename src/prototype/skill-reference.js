@@ -178,10 +178,10 @@
         'Slow nearby foes and quicken Rogue and companions in the same area',
         'Can\'t Dance: wider Slow and stronger movement/recovery for Rogue and nearby allies',
         'Phase 5 prototype name; subject to owner review.'],
-      5: ['Sticky Shuffle', 'Stationary music / Rogue and allied inside-circle protection',
-        'Place a bell station that Slows foes and protects Rogue and allies while inside',
-        'Briar Boogie: wider station with damaging pulses and a protective ward for Rogue and nearby allies',
-        'Owner-approved placed magical music station, not a trap. Maximum two fields; tuning pending playtest.'],
+      5: ['Sticky Shuffle', 'Mobile music / Rogue and nearby allied protection',
+        'Carry a golden music field that Slows foes and protects Rogue and allies while inside',
+        'Briar Boogie: wider violet music field with damaging pulses and musical protection',
+        'Both fields follow the Rogue. Maximum two active fields; tuning pending playtest.'],
       8: ['Bad Bell Day', 'Enemy blast / Rogue and allied Finale',
         'Blast foes while boosting Rogue\'s and nearby allies\' criticals and specials',
         'Last Laugh: bigger blast and non-boss hush; stronger Finale for Rogue and nearby allies',
@@ -210,7 +210,7 @@
       ? { name: row[0], role: row[1], tap: row[2], charge: row[3],
           note: (row[4] || '') + (game.hero.class === 'rogue'
             ? slot === 5
-              ? ' Rogue and companions receive protection while inside the music station, even if they enter after placement. Leaving removes protection immediately; critical effects follow the same area.'
+              ? ' Rogue and companions receive protection while inside the moving music field, even if they enter after activation. Leaving removes protection immediately; critical effects follow the same area.'
               : ' Rogue and nearby companions receive the same friendly boon from the Rogue-centered circle at release. Timed boons persist for their listed duration; critical enhancements follow the same eligibility.'
             : '') }
       : null;

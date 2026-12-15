@@ -341,3 +341,24 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     'hero owner leaves companion events on their existing route',
   );
 }
+
+// Mobile music follows live owner geometry; render projection cannot extend lifetime.
+{
+  const { g, e, u } = arena('rogue');
+  g.hero.skills[4] = 8;
+  g.line = () => true;
+  assert(g.cast(5, e.id, true));
+  const initial = g.rogueMusicFields();
+  assert.equal(initial.length, 1);
+  assert.equal(initial[0].radius, 275);
+  near(initial[0].x, g.hero.x);
+  near(g.rogueStationProtection(u).resistance, 0.70);
+  g.hero.x += 500;
+  assert.equal(g.rogueStationProtection(u), null);
+  near(g.rogueMusicFields()[0].x, g.hero.x);
+  u.x = g.hero.x + 10; u.y = g.hero.y;
+  near(g.rogueStationProtection(u).resistance, 0.70);
+  g.s.time = initial[0].until;
+  assert.equal(g.rogueMusicFields().length, 0);
+  assert.equal(g.rogueStationProtection(u), null);
+}

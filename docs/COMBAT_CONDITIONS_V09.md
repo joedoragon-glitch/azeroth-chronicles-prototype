@@ -281,3 +281,5 @@ subsequently merged through [PR #772](https://github.com/joedoragon-glitch/azero
 The owner-approved [Skill Block player learning design](SKILL_BLOCK_PLAYER_LEARNING_DESIGN_20261103.md)
 records that work's original baseline; draft PR #761 updates its night-bonus
 copy to recognize legally owned monsters without expanding Block to basic attacks.
+
+Owner-approved Rogue Skill 5 music fields now follow the Rogue instead of remaining at the casting point. Two independent active fields may overlap; line of sight, radius, pulse cadence and positional protection continue to apply. Their persistent gold/violet boundary is rendered by the shared Canvas overlay.

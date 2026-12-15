@@ -1160,6 +1160,55 @@
     }
     ctx.restore();
   }
+  // Persistent read-only rings, shared by both rendering paths. No particles,
+  // glow surfaces, filters or assets; at most two fields and eight accents.
+  function musicFields(ctx, screen, game, { reduced = false, optimized = false } = {}) {
+    const fields = game.rogueMusicFields?.() || [];
+    if (!fields.length) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let index = 0; index < fields.length; index++) {
+      const f = fields[index], same = index > 0 && fields[0].radius === f.radius,
+        colors = f.charged ? palettes.song : palettes.jingle,
+        remaining = Math.max(0, f.until - game.s.time),
+        fade = Math.min(1, remaining / 0.4),
+        phase = reduced ? 0 : (game.s.time - f.started) * (f.charged ? -0.48 : 0.62);
+      // Identical forms share a real boundary; the second ribbon is inset.
+      const radius = f.radius - (same ? 9 : 0);
+      ctx.strokeStyle = '#171b26';
+      ctx.globalAlpha = 0.45 * fade;
+      ctx.lineWidth = 3.8;
+      ring(ctx, screen, f, radius);
+      ctx.strokeStyle = colors[0];
+      ctx.globalAlpha = 0.78 * fade;
+      ctx.lineWidth = f.charged ? 2.1 : 1.7;
+      ring(ctx, screen, f, radius);
+      ctx.strokeStyle = colors[1];
+      ctx.globalAlpha = 0.4 * fade;
+      ctx.lineWidth = 0.9;
+      ring(ctx, screen, f, radius - 5);
+      const accents = optimized || reduced ? 3 : 4;
+      for (let j = 0; j < accents; j++) {
+        const angle = phase + (same ? Math.PI / accents : 0) + j * Math.PI * 2 / accents;
+        const q = screen({ x: f.x + Math.cos(angle) * (radius - 2),
+          y: f.y + Math.sin(angle) * (radius - 2) });
+        ctx.globalAlpha = 0.9 * fade;
+        ctx.strokeStyle = colors[1];
+        ctx.lineWidth = 1.25;
+        if (!f.charged) glyph(ctx, q.x, q.y, 'jingle', 4);
+        else {
+          ctx.beginPath();
+          ctx.ellipse(q.x - 2, q.y + 3, 2.4, 1.5, -0.3, 0, Math.PI * 2);
+          ctx.moveTo(q.x, q.y + 3);
+          ctx.lineTo(q.x, q.y - 5);
+          ctx.quadraticCurveTo(q.x + 5, q.y - 4, q.x + 3, q.y);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
   function statuses(ctx, screen, game, width, height) {
     // Preserve the existing budgets: at most three markers per enemy and 24
     // enemies per draw. Reserve those slots for consequential active statuses
@@ -1302,6 +1351,7 @@
     projectile,
     charge,
     queued,
+    musicFields,
     statuses,
   };
   if (typeof module !== 'undefined') module.exports = api;
