@@ -1437,9 +1437,9 @@
       bossTauntSelectable(e, plan, index) {
         // Only target-selectable offensive geometries; authored victim
         // selection, support, full rings and fixed arena patterns stay native.
-        return !!plan && !plan.selfDefense && !plan.sabotage && !plan.royalTaxation &&
+        return !!plan && !plan.selfDefense && !plan.royalTaxation &&
           plan.angleDegrees !== 360 &&
-          !(e.family === 'archive' && index === 0) &&
+          !(e.family === 'archive' && index === 0 && e.hookedVictim) &&
           !(e.family === 'cindermaw' && index === 4) &&
           ['cone', 'sector', 'line', 'circle', 'volley', 'canister'].includes(plan.kind);
       }

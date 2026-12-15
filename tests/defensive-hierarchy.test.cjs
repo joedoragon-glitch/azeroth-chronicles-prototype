@@ -373,8 +373,11 @@ console.log('PASS unlawful taunt fallback, blocked contact and fixed boss taunt 
   assert.equal(g.bossAttackTarget(e, u, 2), u, 'radial wave retains native reference');
   assert.equal(g.bossAttackTarget(e, u, 0), h, 'new ground mark redirects');
   e.family = 'archive'; u.type = 'archer';
-  assert.equal(g.bossAttackTarget(e, u, 0), u, 'native healer capture aim');
-  assert.equal(g.bossAttackTarget(e, u, 4), u, 'native healer sabotage');
+  assert.equal(g.bossAttackTarget(e, u, 0), h, 'fresh hook aim follows taunt');
+  e.hookedVictim = u.id;
+  assert.equal(g.bossAttackTarget(e, u, 0), u, 'existing capture retains native target rules');
+  e.hookedVictim = null;
+  assert.equal(g.bossAttackTarget(e, u, 4), h, 'fresh sabotage mark follows taunt, native victim resolution unchanged');
   assert.equal(g.bossAttackTarget(e, u, 1), h, 'ordinary offensive special redirects');
   e.family = 'thorn'; g.tacticalRogueLeashAllows = () => false;
   assert.equal(g.bossAttackTarget(e, u, 0), u, 'illegal taunt falls back');

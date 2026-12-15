@@ -1487,8 +1487,8 @@
       'Sin Habilidad 1 mientras está alzado; el resto del daño ×0,6. Toca para bajarlo; ahí empieza la recuperación.',
     'Dodgeable holy shot: hit + draw attention': 'Disparo sagrado esquivable: daño y provocación',
     'Grand Judgment: splash + group taunt': 'Grand Judgment: daño en área y provocación grupal',
-    'Boss taunt affects basic attacks briefly; scripted specials remain.':
-      'Provocar jefes afecta brevemente a sus ataques básicos; sus especiales continúan.',
+    'Boss taunt redirects new eligible attacks and specials; committed and fixed patterns remain.':
+      'La provocación de jefes redirige nuevos ataques y especiales elegibles; se mantienen los ataques ya iniciados y los patrones fijos.',
     'Damage nearby foes': 'Daña enemigos cercanos',
     'Consecrated Wave: wider damage and weaken': 'Consecrated Wave: más área de daño y debilitar',
     'Rush to a foe and strike': 'Acércate rápidamente a un enemigo y golpea',
