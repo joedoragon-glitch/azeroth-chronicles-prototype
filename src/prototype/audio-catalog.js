@@ -506,7 +506,7 @@
     return s[i] + 12 * oct;
   };
   // Owner-approved fresh-profile starting levels. Saved audio preferences take precedence.
-  const defaults = { master: 0.33, music: 1, ambience: 1, effects: 1, interface: 1, muted: false };
+  const defaults = { master: 0.33, music: 0.35, ambience: 1, effects: 1, interface: 1, muted: false };
   const eventNotes = {
     purchase: [75, 79],
     successor: [60, 64, 72],
