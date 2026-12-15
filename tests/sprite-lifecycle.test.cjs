@@ -67,7 +67,7 @@ const entry = (name, extra = {}) => ({
 });
 const manifest = (sprites) => ({ version: 3, sprites });
 // Use a genuinely raster-selected melee Goblin for loader lifecycle behavior; all heroes are procedural.
-const hero = { renderKind: 'enemy', species: 'goblin', x: 0, y: 0, hp: 100 };
+const rasterActor = { id: 'fixture-goblin', renderKind: 'enemy', species: 'goblin', x: 0, y: 0, hp: 100 };
 function context() {
   const draws = [];
   return {
@@ -179,7 +179,7 @@ function context() {
     let warm = f.sprites.warm(['enemy:goblin']);
     await f.settle(f.pending.shift(), true, 192, 192);
     await warm;
-    assert(f.sprites.draw(c.ctx, hero, point));
+    assert(f.sprites.draw(c.ctx, rasterActor, point));
     const destination = c.draws.at(-1).slice(1);
     assert.deepEqual(destination, [4, 56, 192, 192]);
     const dense = entry('density-new', {
@@ -207,14 +207,14 @@ function context() {
     warm = f.sprites.warm(['enemy:goblin']);
     await f.settle(f.pending.shift(), true, 576, 576);
     await warm;
-    assert(f.sprites.draw(c.ctx, hero, point));
+    assert(f.sprites.draw(c.ctx, rasterActor, point));
     assert.deepEqual(
       c.draws.at(-1).slice(1),
       destination,
       'dense static has identical grounding and display extent',
     );
     await f.settle(f.pending.shift(), true, 580, 580);
-    assert(f.sprites.draw(c.ctx, hero, point));
+    assert(f.sprites.draw(c.ctx, rasterActor, point));
     assert.deepEqual(
       c.draws.at(-1).slice(1),
       [2, 2, 576, 576, ...destination],
@@ -225,7 +225,7 @@ function context() {
       (576 * 576 + 580 * 580) * 4,
       'memory uses actual raster pixels',
     );
-    assert.equal(f.sprites.height(hero), 144, 'labels retain logical clearance');
+    assert.equal(f.sprites.height(rasterActor), 144, 'labels retain logical clearance');
     console.log(
       'PASS high-density static/clip grounding, legacy display equivalence and actual-pixel memory accounting',
     );
@@ -253,7 +253,7 @@ function context() {
     resolveFetch({ ok: true, json: async () => manifest({ 'enemy:goblin': entry('stale') }) });
     await pending;
     assert.equal(
-      f.sprites.definitionFor(hero).entry.src,
+      f.sprites.definitionFor(rasterActor).entry.src,
       entry('current').src,
       'late manifest fetch cannot replace manually installed revision',
     );
@@ -358,39 +358,39 @@ function context() {
     await f.drain();
     await warm;
     assert.equal(f.sprites.status().decodedBytes, 64);
-    assert(f.sprites.draw(c.ctx, hero, { x: 10, y: 20 }));
+    assert(f.sprites.draw(c.ctx, rasterActor, { x: 10, y: 20 }));
     assert.equal(c.draws.at(-1)[0].url, entry('old').src);
     f.sprites.installManifest(manifest({ 'enemy:goblin': entry('new') }));
     assert.equal(
-      f.sprites.draw(c.ctx, hero, { x: 10, y: 20 }),
+      f.sprites.draw(c.ctx, rasterActor, { x: 10, y: 20 }),
       false,
       'old image cannot draw after replacement',
     );
     await f.drain();
-    assert(f.sprites.draw(c.ctx, hero, { x: 10, y: 20 }));
+    assert(f.sprites.draw(c.ctx, rasterActor, { x: 10, y: 20 }));
     assert.equal(c.draws.at(-1)[0].url, entry('new').src);
     f.sprites.installManifest(manifest({}));
     assert.equal(f.sprites.status().decodedBytes, 0);
-    assert.equal(f.sprites.draw(c.ctx, hero, { x: 0, y: 0 }), false);
+    assert.equal(f.sprites.draw(c.ctx, rasterActor, { x: 0, y: 0 }), false);
     console.log('PASS lazy/shared decoding, same-session replacement and removal');
   }
   {
     const f = fresh(),
       c = context();
     f.sprites.installManifest(manifest({ 'enemy:goblin': entry('late-old') }));
-    f.sprites.draw(c.ctx, hero, { x: 0, y: 0 });
+    f.sprites.draw(c.ctx, rasterActor, { x: 0, y: 0 });
     const old = f.pending.shift();
     f.sprites.installManifest(manifest({ 'enemy:goblin': entry('late-new') }));
-    f.sprites.draw(c.ctx, hero, { x: 0, y: 0 });
+    f.sprites.draw(c.ctx, rasterActor, { x: 0, y: 0 });
     await f.settle(f.pending.shift());
     await f.settle(old);
-    assert(f.sprites.draw(c.ctx, hero, { x: 0, y: 0 }));
+    assert(f.sprites.draw(c.ctx, rasterActor, { x: 0, y: 0 }));
     assert.equal(c.draws.at(-1)[0].url, entry('late-new').src);
     assert.equal(f.sprites.status().staleLoads, 1);
     f.sprites.installManifest(manifest({ 'enemy:goblin': entry('broken') }));
-    f.sprites.draw(c.ctx, hero, { x: 0, y: 0 });
+    f.sprites.draw(c.ctx, rasterActor, { x: 0, y: 0 });
     await f.settle(f.pending.shift(), false);
-    assert.equal(f.sprites.draw(c.ctx, hero, { x: 0, y: 0 }), false);
+    assert.equal(f.sprites.draw(c.ctx, rasterActor, { x: 0, y: 0 }), false);
     assert.equal(f.sprites.status().failed, 1);
     assert.equal(
       f.sprites.installManifest(
@@ -444,7 +444,7 @@ function context() {
   {
     const f = fresh(),
       c = context(),
-      actor = { ...hero };
+      actor = { ...rasterActor };
     const page = { src: './assets/sprites/atlas.png', width: 8, height: 4 },
       frames = [0, 4].map((x) => ({ ...page, rect: [x, 0, 4, 4], pivot: [2, 3], durationMs: 80 }));
     const value = entry('static', {
@@ -469,7 +469,7 @@ function context() {
     f.sprites.draw(c.ctx, actor, { x: 10, y: 20 });
     assert.equal(c.draws.at(-1)[1], 4, 'pause freezes frame');
     f.sprites.advance(0, false);
-    f.sprites.noteEvents([{ type: 'swing', actor: 'hero' }]);
+    f.sprites.noteEvents([{ type: 'swing', actor: actor.id }]);
     f.sprites.draw(c.ctx, actor, { x: 10, y: 20 });
     assert.equal(c.draws.at(-1)[1], 0, 'actual action event starts clip');
     f.sprites.advance(100);
@@ -486,7 +486,7 @@ function context() {
     });
     assert(f.sprites.installManifest(manifest({ 'enemy:goblin': malformed })));
     assert.equal(
-      f.sprites.definitionFor(hero).entry.clips,
+      f.sprites.definitionFor(rasterActor).entry.clips,
       undefined,
       'malformed optional clips retain safe static fallback',
     );
