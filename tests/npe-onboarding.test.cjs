@@ -46,9 +46,12 @@ for (const language of ['en', 'es']) {
     const g = api.game;
     assert(api.started && has(g, 'enabled'));
     assert.equal(g.hero.class, cls);
-    const step = () => {
-      now += 25;
-      app.frame(now);
+    const step = (seconds = 0.025) => {
+      for (let left = seconds; left > 1e-7; left -= 0.025) {
+        now += Math.min(left, 0.025) * 1000;
+        app.frame(now);
+      }
+      api.updateHUD();
     };
 
     // Actual Captain interaction: no synthetic tutorial completion event.
@@ -66,9 +69,11 @@ for (const language of ['en', 'es']) {
     // Controlled native combat fixture, not an earned campaign playthrough.
     // All lessons below are observed from the production cast resolvers.
     completeFieldOpening(g);
-    Object.assign(g.hero, { x: 500, y: 500, order: null, basicCd: 100 });
+    Object.assign(g.hero, { x: 500, y: 500, order: null, basicCd: 100, hp: 1000, maxHp: 1000, mp: 1000, maxMp: 1000 });
+    g.s.thornHeroInitiated = true;
     g.zone().props = [];
     g.zone().buildings = [];
+    g.zone().npcs = [];
     g.s.party = [];
     g.s.mercyTime = 0;
     const make = (name, x) => {
@@ -100,28 +105,65 @@ for (const language of ['en', 'es']) {
     assert(has(g, 'basic'));
     assert(!has(g, 'tap'), 'automatic attacks do not count as taps');
 
-    g.hero.cd[0] = 0;
-    assert(g.cast(1, a.id, false), cls + ' native normal technique');
-    step();
-    assert(has(g, 'tap') && has(g, 'manual') && !has(g, 'charged'));
-
-    // Exercise the real skill input while its normal form is recovering.
+    // Each class exercises a normal first input in English and a charged
+    // first input in Spanish. Neither run must demonstrate both forms.
+    const charged = language === 'es';
     const skill = app.elements.get('skills').children[0];
     const press = { pointerId: 23, pointerType: 'touch', button: 0, preventDefault() {} };
+    g.hero.cd[0] = g.hero.chargedCd[0] = 0;
+    g.hero.basicCd = 100;
+    g.hero.order = null;
+    g.manualHeroTargetId = null;
+    g.manualHeroTargetLocked = false;
+    g.s.heroTarget = null;
+    const distance = g.heroSkillRange(1, charged) + 35;
+    assert(distance + 20 <= 680, cls + ' first-use pursuit fixture within visible acquisition radius');
+    a.x = g.hero.x + distance;
+    b.x = a.x + 20;
+    a.y = b.y = g.hero.y;
+    api.updateHUD();
+    assert(skill.classList.contains('npe-highlight'), cls + ' Skill 1 highlighted in first combat');
     skill.onpointerdown(press);
-    step();
+    assert(has(g, 'manualInput'), 'actual first contact remembered');
+    assert(!skill.classList.contains('npe-highlight'), 'first contact removes the highlight');
+    step(charged ? 1 : 0.05);
+    skill.onpointerup(press);
+    assert.equal(g.hero.order?.type, 'skill-approach', cls + ' first input approaches without a prior target lock');
+    assert.equal(g.hero.order.id, a.id, 'nearest eligible visible foe selected');
+    assert.equal(g.hero.order.charged, charged);
+    assert.equal(g.hero.cd[0], 0, 'approach does not consume cooldown');
+    assert(!has(g, 'manual'), 'movement is not a completed cast');
+    assert.equal(g.snapshot().hero.order, null, 'transient pursuit is not persisted');
+    for (let i = 0; i < 100 && !has(g, 'manual'); i++) step();
+    assert(has(g, 'manual'), cls + ' actual cast after approach completes the lesson');
+    assert(has(g, charged ? 'charged' : 'tap'));
+    assert(!has(g, charged ? 'tap' : 'charged'), 'the other form is not required');
+    assert(g.hero.cd[0] > 0, 'normal cooldown starts on real cast');
+    assert(skill.classList.contains('npe-highlight'), 'cooldown now highlights the queuing lesson');
+
+    skill.onpointerdown(press);
+    step(0.05);
     skill.onpointerup(press);
     assert(has(g, 'queued'), 'accepted queue input demonstrates the lesson');
     assert(api.queuedChargePresentation().some((request) => request.slot === 1));
-    // Reset only the cooldown in this controlled fixture to exercise the
-    // second skill form separately; the tutorial never requires it.
-    g.hero.cd[0] = 0;
-    g.hero.chargedCd[0] = 0;
-    assert(g.cast(1, a.id, true, g.chargedEncounterSnapshot()), cls + ' native charged technique');
-    step();
-    assert(has(g, 'charged'));
+    assert(!skill.classList.contains('npe-highlight'), 'queue highlight retires on real accepted input');
+    assert.equal(skill.dataset.queue, 'normal', 'native queue indicator exposes the normal request');
+    const before = g.s.statistics.events.filter((e) =>
+      e.actor === 'hero' && e.slot === 1 && !e.automaticBasic &&
+      ['heroSkillCast', 'rogueBellSkill1'].includes(e.type),
+    ).length;
+    g.hero.cd[0] = 0; // Controlled recovery boundary; normal can run during charged recovery.
+    for (let i = 0; i < 40 && api.queuedChargePresentation().length; i++) step();
+    assert.equal(api.queuedChargePresentation().length, 0);
+    assert(g.hero.cd[0] > 0, 'queued normal skill executes automatically when ready');
+    assert(g.s.statistics.events.filter((e) =>
+      e.actor === 'hero' && e.slot === 1 && !e.automaticBasic &&
+      ['heroSkillCast', 'rogueBellSkill1'].includes(e.type),
+    ).length > before, 'a real native cast followed the queue');
 
     const target = app.elements.get('target-button');
+    api.updateHUD();
+    assert(target.classList.contains('npe-highlight'), 'multiple hostiles introduce target control');
     target.click();
     assert(has(g, 'targetCycle'), 'actual target selection counts');
     const pointer = { button: 0, pointerId: 7, preventDefault() {} };
@@ -129,6 +171,11 @@ for (const language of ['en', 'es']) {
     now += 600;
     target.onpointerup(pointer);
     assert(has(g, 'targetLock'), 'actual hold-to-lock counts');
+    assert(!target.classList.contains('npe-highlight'), 'target highlight clears');
+    assert(api.save());
+    const after = Campaign.restore(JSON.parse(app.storage.get('azeroth-v4-normal')));
+    for (const lesson of ['manualInput', 'manual', 'queued', 'targetCycle', 'targetLock'])
+      assert(has(after, lesson), 'normal v4 save retains ' + lesson);
 
     // Tutorial facts do not add quests, give rewards, or change the v4 key.
     assert.equal(g.questDefs().filter((q) => q.id === 'quest-barracks').length, 1);

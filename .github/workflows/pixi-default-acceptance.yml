@@ -69,3 +69,30 @@ jobs:
           PIXI_BROWSER_DEVICE: desktop
           PIXI_STARTUP_CASE: ${{ matrix.scenario }}
         run: node tests/pixi-default-browser.test.cjs
+
+  # Temporary, one-PR control. No runtime changes or timeout relaxation.
+  # Remove this job after recording the exact baseline evidence.
+  npe-baseline:
+    name: Unchanged base desktop control (PR 927)
+    needs: migration
+    if: ${{ always() && needs.migration.result == 'failure' && github.event.pull_request.number == 927 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked browser tools
+        run: npm ci --ignore-scripts
+      - name: Prepare pinned local PixiJS
+        run: node scripts/vendor-pixi.cjs --ensure
+      - name: Compare unchanged desktop migration and manual Canvas-to-Pixi trial
+        env:
+          BROWSER_ENGINE: chromium
+          REQUIRE_WEBGL2: '1'
+          PIXI_BROWSER_DEVICE: desktop
+        run: node tests/pixi-default-browser.test.cjs

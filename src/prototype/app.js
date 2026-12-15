@@ -3364,16 +3364,16 @@
           return {
             control: npeDone('manualInput') ? null : 'skill-1',
             text: say(
-              'Basics are automatic. Skill 1' + key + ': tap to use, hold and release to charge.',
-              'Básicos automáticos. Habilidad 1' + key + ': pulsa (normal) o mantén y suelta (cargada).',
+              'Basic attacks are automatic. Skill 1' + key + ': tap normal, hold to charge, release to use.',
+              'Ataques básicos automáticos. Habilidad 1' + key + ': pulsa normal o mantén para cargar y suelta.',
             ),
           };
         if (!npeDone('queued') && game.hero.cd[0] > 0)
           return {
             control: 'skill-1',
             text: say(
-              'Skill recovering? Tap to queue normal; hold briefly to queue charged.',
-              'En recuperación: pulsa para poner normal en cola; mantén brevemente para cargada.',
+              'Tap to queue normal; hold briefly for charged. Casts when ready.',
+              'Pulsa para encolar normal; mantén brevemente para cargada. Se usa al estar lista.',
             ),
           };
         if (nearby.length >= 2 && (!npeDone('targetCycle') || !npeDone('targetLock'))) {
@@ -3388,6 +3388,8 @@
         }
       }
     }
+    if (npeDone('manualInput') && !npeDone('manual'))
+      return { text: say('Use Skill 1 on an enemy.', 'Usa la habilidad 1 contra un enemigo.') };
     if (!npeDone('movement'))
       return {
         control: phone ? 'joystick' : null,
@@ -9489,7 +9491,7 @@
       b.onclick = (e) => {
         e?.preventDefault?.();
         if (activePlay() && (!canChargeSlot(slot) || (e?.isTrusted && e.detail === 0)))
-          game.cast(slot);
+          npeManualCast(slot);
       };
       b.onpointerdown = (e) => {
         if (e?.button > 0) return;
