@@ -14,10 +14,10 @@ test('F06 class skills retain frost, arrows, dedicated haste and class-specific 
   c.zone().enemies=[e];c.zone().props=[];c.hero.skills=Array(8).fill(1);c.hero.maxMp=c.hero.mp=1000;
   assert(c.cast(2,e.id));assert.equal(c.s.projectiles.length,cls==='ranger'?2:cls==='mage'?1:0);
   for(let i=0;i<10;i++)c.updateProjectiles(.1);
-  if(cls==='mage')assert.equal(e.slow,2);
+  if(cls==='mage')assert.equal(e.slow,2+C.rules.cooldownBalance.slowDurationBonusSeconds);
   assert(c.cast(6,e.id));if(cls==='ranger'){assert.equal(c.hero.haste||0,0);assert(c.cast(4));assert(c.hero.haste>0);}
   c.hero.hp=1;assert(c.cast(8,e.id));
-  if(cls==='paladin'){assert(c.hero.hp>1);assert(c.hero.wardUntil>c.s.time);}else assert.equal(c.hero.hp,1);
+  if(cls==='paladin'){assert(c.hero.hp>1);assert(c.activeWard(c.hero).until>c.s.time);}else assert.equal(c.hero.hp,1);
   assert.equal(c.hero.immune,0,'ultimates grant no universal immunity');
  }
 });

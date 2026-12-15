@@ -330,6 +330,10 @@ try {
     assert.equal(other.hp, otherBefore, 'hero wins within critical tier');
     setHealth(0.2, 0.2, g.hero.maxHp);
     other.supportEffects = [{ type: 'health', remaining: other.maxHp, seconds: 4 }];
+    assert.equal(g.petSupportSkillNeeded(pet, 1), false, 'covered patients do not preempt a charged attack');
+    other.supportEffects[0].remaining = 1;
+    assert(g.petSupportSkillNeeded(pet, 1), 'inadequate coverage still merits instant aid');
+    other.supportEffects[0].remaining = other.maxHp;
     heroBefore = g.hero.hp; otherBefore = other.hp;
     assert(impact());
     assert.equal(g.hero.hp, heroBefore);

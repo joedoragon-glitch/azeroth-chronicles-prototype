@@ -308,17 +308,7 @@
           // native recipient. Critical injuries outrank moderate ones, with
           // hero preference inside each urgency tier. Do not consume native
           // healing on someone whose existing restoration covers their need.
-          const patient = [this.hero, ...this.activeLivingParty()]
-            .filter(
-              (a) =>
-                a !== u &&
-                a.hp > 0 &&
-                a.hp < a.maxHp &&
-                dist(u, a) <= def.healRange &&
-                this.line(u, a),
-            )
-            .map((a) => this.companionHealPatient(a))
-            .filter((p) => p.incoming === 0 || p.projected < p.threshold)
+          const patient = this.petHealPatients(u, def)
             .sort((a, b) => a.priority - b.priority || a.ratio - b.ratio)[0];
           const ally = patient?.u;
           if (ally) {
@@ -340,12 +330,8 @@
           }
         }
         if (u.hp > 0 && def.ward) {
-          // Self-only, strongest ward wins; never stacks with Paladin protection.
-          if ((u.wardUntil || 0) <= this.s.time || (u.wardReduction || 0) <= wardMastery) {
-            u.wardUntil =
-              this.s.time + this.petCriticalConsequence(criticalReceipt, def.duration, 'wardDuration');
-            u.wardReduction = wardMastery;
-          }
+          this.applyWard(u, 'pet:' + slot, wardMastery,
+            this.s.time + this.petCriticalConsequence(criticalReceipt, def.duration, 'wardDuration'));
         }
         this.petSkillEvent(u, target, slot, hits, 'impact', launchPoint);
         this.event('spell', {

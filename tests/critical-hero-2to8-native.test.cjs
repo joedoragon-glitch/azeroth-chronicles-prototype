@@ -34,8 +34,8 @@ function observe(game) {
   return JSON.stringify({
     hp: game.hero.hp, haste: game.hero.haste, shieldStance: game.hero.shieldStance,
     silence: game.hero.silenceField?.until,
-    ward: game.hero.wardUntil,
-    ally: [troop.hp, troop.rangerRallyUntil, troop.wardUntil],
+    ward: game.activeWard(game.hero)?.until,
+    ally: [troop.hp, troop.rangerRallyUntil, game.activeWard(troop)?.until],
     enemy: [enemy.hp, enemy.x, enemy.y, enemy.cd, enemy.specialCd, enemy.weakenUntil,
       enemy.slow, enemy.slowStacks, enemy.tauntUntil, enemy.fractureUntil],
     shots: game.s.projectiles.map(p => [

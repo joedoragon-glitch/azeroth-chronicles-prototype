@@ -299,3 +299,33 @@ console.log(
   assert.equal(h.casts.filter(c => c.slot === 8 && c.charged).length, 1,
     'same short gesture commits the full 1.25s preparation');
 }
+
+// A real queued keyboard Hawk owns the next charged release even if a
+// retreat begins while recovery is running. Distinguish the native event.
+{
+  const h = arena('en', 'ranger');
+  const { g, foe } = h;
+  g.hero.basicCd = 50;
+  g.hero.chargedCd[0] = 0.6;
+  const releases = [];
+  const emit = g.event.bind(g);
+  g.event = (type, data) => {
+    if (type === 'heroSkillCast' && data.slot === 1) releases.push(data);
+    return emit(type, data);
+  };
+  const key = type => h.events[type].forEach(fn =>
+    fn({ code: 'KeyJ', repeat: false, preventDefault() {} }));
+  key('keydown');
+  h.step(0.4);
+  key('keyup');
+  assert.deepEqual(h.queue(), ['1:C']);
+  g._tacticalRegroups = new Map([[foe.id, { phase: 'escape',
+    anchor: { x: foe.x, y: foe.y }, fleeRemaining: 2 }]]);
+  h.step(0.35);
+  assert.equal(releases.length, 0);
+  h.step(0.75);
+  assert.equal(releases.length, 1);
+  assert(!releases[0].reactiveHawk && releases[0].charged);
+  assert.equal(g.hero.cd[0], 0);
+  assert(g.hero.chargedCd[0] > 0);
+}

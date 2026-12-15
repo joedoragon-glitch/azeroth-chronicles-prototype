@@ -330,6 +330,7 @@ for (const succession of [false, true]) {
 }
 
 {
+  Campaign.enableRoguePlaytest();
   const expected = { paladin: [0.9, 1.1], mage: [0.9, 1.25], ranger: [0.85, 1.1], rogue: [0.65, 1] };
   for (const [cls, times] of Object.entries(expected)) {
     const g = new Campaign('normal', cls, () => 0.9);

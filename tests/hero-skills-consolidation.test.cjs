@@ -1,5 +1,5 @@
 'use strict';
-// Deferred combined-source cases. Do not execute before the shared validation gate.
+// Combined native resolver and interaction checks.
 const assert = require('node:assert/strict');
 const { completeFieldOpening } = require('./helpers/field-opening.cjs');
 const Campaign = require('../src/prototype/engine.js');
@@ -96,13 +96,12 @@ for (const skillRank of [1, 4, 8])
   h.hp = h.maxHp = 100;
   h.shieldStance = 8;
   h.shieldRank = 8;
-  h.wardUntil = g.s.time + 5;
-  h.wardReduction = 0.3;
+  g.applyWard(h, 'sanctuary', 0.3, g.s.time + 5);
   assert(g.beginPartyCharge(h, 4));
   g.hitParty(h, 20, 0, null, true);
-  near(g.partyChargeState(h).lostHp, 4.9);
-  assert(!g.partyChargeState(h).interrupted, 'strongest single defense precedes charge accounting');
-  g.hitParty(h, 10, 0, null, true);
+  near(g.partyChargeState(h).lostHp, 3.43);
+  assert(!g.partyChargeState(h).interrupted, 'sequential defenses precede charge accounting');
+  g.hitParty(h, 22, 0, null, true);
   assert(g.partyChargeState(h).interrupted);
   assert(!g.cast(4, e.id, true), 'domain release cannot bypass charged recovery');
   near(h.cd[3], 0);
@@ -344,6 +343,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
 
 // Mobile music follows live owner geometry; render projection cannot extend lifetime.
 {
+  Campaign.enableRoguePlaytest();
   const { g, e, u } = arena('rogue');
   g.hero.skills[4] = 8;
   g.line = () => true;

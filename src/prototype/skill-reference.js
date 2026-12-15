@@ -53,7 +53,7 @@
         'Party ward / Last Bastion',
         'Holy area damage, self-heal and nearby party ward',
         'Last Bastion: bigger blast, self-heal, party ward and weaken',
-        'No immunity. Ward and Shield Stance use only the stronger reduction.',
+        'No immunity. Each ward reduces the remaining damage before Shield Stance.',
       ],
     ],
     mage: [
@@ -121,7 +121,7 @@
         'Rapid Arrows',
         'Automatic bow combo / rapid arrows / hunting hawk',
         'Fire three rapid arrows at one foe',
-        'Hawk Interception: pursue one foe and stop an active retreat',
+        'Hawk Interception: automatically intercept an eligible retreat when ready; hold to launch manually',
       ],
       [
         'Pinning Shot',
@@ -180,8 +180,8 @@
         'Phase 5 prototype name; subject to owner review.'],
       5: ['Sticky Shuffle', 'Mobile music / Rogue and nearby allied protection',
         'Carry a golden music field that Slows foes and protects Rogue and allies while inside',
-        'Briar Boogie: wider violet music field with damaging pulses and musical protection',
-        'Both fields follow the Rogue. Maximum two active fields; tuning pending playtest.'],
+        'Briar Boogie: a wider violet field damages foes and protects Rogue and allies inside',
+        'Both fields follow the Rogue. Up to two fields can overlap.'],
       8: ['Bad Bell Day', 'Enemy blast / Rogue and allied Finale',
         'Blast foes while boosting Rogue\'s and nearby allies\' criticals and specials',
         'Last Laugh: bigger blast and non-boss hush; stronger Finale for Rogue and nearby allies',
@@ -433,7 +433,7 @@
         add(charge, 'reach', 'Initial target range', c.launchRange);
         add(charge, 'flight', 'Maximum flight path', c.pathBudget + c.pathStep * steps);
         add(charge, 'flightLife', 'Flight lifetime', c.lifetime, 's');
-        add(charge, 'retreatLock', 'Retreat lockout', c.retreatLock + c.retreatStep * steps, 's');
+        add(charge, 'retreatLock', 'Retreat lockout', c.retreatLock + c.retreatStep * (rank - 1), 's');
       }
     } else if (slot === 2) {
       damage(
@@ -569,7 +569,7 @@
       if (cls === 'mage') {
         add(tap, 'push', 'Push distance', tactics.forcePulse.push + steps * tactics.forcePulse.pushStep);
         add(tap, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
-        add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * steps);
+        add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
         add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       }
       if (cls === 'ranger')
@@ -583,7 +583,7 @@
       );
       if (cls === 'paladin') {
         radius(charge, advanced);
-        add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * steps);
+        add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
         add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       }
       if (cls === 'mage') {
@@ -591,10 +591,10 @@
         add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
       }
       if (cls === 'ranger') {
-        add(tap, 'push', 'Push distance', 110 + steps * 10);
+        add(tap, 'push', 'Push distance', 110 + game.heroControlSteps(rank) * 10);
         add(tap, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
         add(charge, 'arrows', 'Arrows', advanced.arrows);
-        add(charge, 'push', 'Final arrow push', advanced.push + advanced.pushStep * steps);
+        add(charge, 'push', 'Final arrow push', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
         add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       }
     } else if (slot === 7) {

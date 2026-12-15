@@ -7,7 +7,7 @@ const C = require('../src/prototype/engine');
 // Test the retained mana implementation without mutating frozen production rules.
 const legacy = { console };
 for (const file of require('../scripts/site-assets.cjs').scripts) {
-  if (!file.startsWith('src/prototype/')) continue;
+  if (!file.startsWith('src/prototype/') || file.endsWith('/startup-diagnostics.js')) continue;
   let source = fs.readFileSync(require('node:path').join(__dirname, '..', file), 'utf8');
   if (file.endsWith('/rules.js'))
     source = source.replace('manaEnabled: false', 'manaEnabled: true');
@@ -21,7 +21,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   assert(g.skillManaCost(2) > 0);
   assert(g.skillManaCost(1, 1, true) > 0);
   g.hero.talents[1] = 5;
-  assert.equal(g.skillCooldown(1, true), 0.85);
+  assert.equal(g.skillCooldown(1, true), ({paladin: 8, mage: 7, ranger: 8})[cls] * (cls === 'ranger' ? 0.99 : 1));
   g.hero.mp = 0;
   g.zone().enemies = [];
   g.s.party = [];
@@ -155,14 +155,14 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
       const action = opened.actions.find((a) => a.label.startsWith('Skill ' + slot + ' '));
       assert(action, 'revealed skill is listed');
       action.action();
-      assert.equal(opened.description.sections[0].title, 'Tap');
+      assert.equal(opened.description.sections.find(s => s.title === 'Tap').title, 'Tap');
       assert.equal(
-        opened.description.sections[0].rows.find((r) => r.label === 'Cooldown').value,
+        opened.description.sections.find(s => s.title === 'Tap').rows.find((r) => r.label === 'Cooldown').value,
         String(Math.round(g.skillCooldown(slot) * 100) / 100) + 's',
       );
-      assert.equal(opened.description.sections[1].title, 'Charged');
+      assert.equal(opened.description.sections.find(s => s.title === 'Charged').title, 'Charged');
       assert.equal(
-        opened.description.sections[1].rows.find((r) => r.label === 'Cooldown').value,
+        opened.description.sections.find(s => s.title === 'Charged').rows.find((r) => r.label === 'Cooldown').value,
         String(Math.round(g.skillCooldown(slot, true) * 100) / 100) + 's',
       );
       menus.skillBook();

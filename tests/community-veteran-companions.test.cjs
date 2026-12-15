@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const C = require('../src/prototype/engine.js');
 function scenario(type, rank, distance = 55) {
   const g = new C('normal', 'paladin', () => 0.9);
+  require('./helpers/field-opening.cjs').completeFieldOpening(g);
+  g.rollSkillBlock = () => 0.99; // Isolate successful contacts from the separate Dodge stream.
   g.zone().props = [];
   g.zone().npcs = [];
   g.zone().buildings = [];
@@ -22,10 +24,10 @@ function scenario(type, rank, distance = 55) {
 for (const rank of [3, 4, 6]) {
   const { g, u, e } = scenario('soldier', rank);
   assert(g.companionUseFirstSkill(u, e));
-  assert.equal(u.wardReduction || 0, rank >= 4 ? 0.2 : 0);
+  assert.equal(g.activeWard(u)?.reduction || 0, rank >= 4 ? 0.2 : 0);
   assert.equal(u.skill1Cd, 8);
   if (rank >= 4) {
-    assert.equal(u.wardUntil, g.s.time + 2);
+    assert.equal(g.activeWard(u).until, g.s.time + 2);
     const hp = u.hp;
     g.hitParty(u, 20, 0, null, true);
     assert.equal(hp - u.hp, 16);
@@ -33,18 +35,18 @@ for (const rank of [3, 4, 6]) {
 }
 {
   const { g, u, e } = scenario('soldier', 4);
-  u.wardUntil = 10;
-  u.wardReduction = 0.5;
+  g.applyWard(u, 'sanctuary', 0.5, 10);
   g.companionUseFirstSkill(u, e);
-  assert.equal(u.wardReduction, 0.5);
-  assert.equal(u.wardUntil, 10);
+  assert.equal(g.activeWard(u)?.reduction, 0.5);
+  assert.equal(g.activeWard(u).until, 10);
+  assert.equal(g.activeWard(u, 'powerStrike').reduction, 0.2);
 }
 for (const rank of [3, 4]) {
   const { g, u } = scenario('archer', rank, 90);
   const before = { x: u.x, y: u.y };
   g.updateParty(0.1);
   const arrows = g.s.projectiles.filter((p) => p.source === u.id);
-  assert.equal(arrows.length, rank >= 4 ? 3 : 0);
+  assert.equal(arrows.length, rank >= 4 ? 3 : 1);
   if (rank >= 4) {
     assert.equal(arrows[0].slow, 1);
     assert(arrows.slice(1).every((p) => !p.slow));
@@ -65,7 +67,7 @@ console.log(
   const hp = e.hp;
   g.updateProjectiles(0.18);
   assert(e.hp < hp);
-  assert.equal(e.slow, 1, 'first arrow applies real Slow');
+  assert.equal(e.slow, 1 + C.rules.cooldownBalance.slowDurationBonusSeconds, 'first arrow applies real Slow');
   assert(!g.companionCoveringShot(u, e), 'normal eight-second recovery prevents reuse');
 }
 {
@@ -119,8 +121,8 @@ for (const reason of [
   g.updateParty(0.1);
   assert.equal(
     g.s.projectiles.filter((p) => p.companionSkill === 'triple-shot').length,
-    3,
-    'regroup AI uses existing veteran skill',
+    0,
+    'critical survival prioritizes escape from surrounding threats',
   );
   assert(Math.hypot(u.x - before.x, u.y - before.y) > 0, 'regroup keeps moving');
 }

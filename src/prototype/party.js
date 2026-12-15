@@ -1804,11 +1804,10 @@
           const veteran = R.companionSkills.veteran;
           if (
             landed &&
-            (this.s.expeditionRank || 1) >= veteran.expeditionRank &&
-            ((u.wardUntil || 0) <= this.s.time || (u.wardReduction || 0) <= veteran.soldierWard)
+            (this.s.expeditionRank || 1) >= veteran.expeditionRank
           ) {
-            u.wardUntil = this.s.time + veteran.soldierWardSeconds;
-            u.wardReduction = veteran.soldierWard;
+            this.applyWard(u, 'powerStrike', veteran.soldierWard,
+              this.s.time + veteran.soldierWardSeconds);
           }
           u.skill1Cd = this.companionSpecialCooldown(cfg.cooldown);
           u.skillGlobalCd = R.companionSkills.globalCooldown || 1.5;
@@ -2122,30 +2121,28 @@
       }
       // Only meaningful support takes priority over the usual multi-target charge.
       // Lifebinder heals on contact, so check reachable wounded recipients.
-      // A live stronger ward is never overwritten simply to refresh it.
+      // Only the pet’s own layer can satisfy its ward need.
       petSupportSkillNeeded(u, slot) {
         if (u.type !== 'pet') return false;
         const def = this.petSkillDefinition(u, slot);
         if (!def) return false;
         if (def.ward) {
-          const existing = (u.wardReduction || 0),
-            remaining = (u.wardUntil || 0) - this.s.time;
-          // The impact handler preserves a stronger active ward. Only renew
-          // an equal ward near expiry, or upgrade a weaker/expired ward.
-          if (remaining <= 0 || existing < def.ward || (existing === def.ward && remaining <= 0.5))
-            return true;
+          const own = this.activeWard(u, 'pet:' + slot);
+          if (!own || own.until - this.s.time <= 0.5) return true;
         }
         if (def.heal && u.maxHp - u.hp >= u.maxHp * def.heal * 0.5) return true;
         if (!def.allyHeal) return false;
         const worthwhile = u.maxHp * def.allyHeal * 0.5;
-        return [this.hero, ...this.activeLivingParty()].some(
-          (a) =>
-            a !== u &&
-            a.hp > 0 &&
-            a.maxHp - a.hp >= worthwhile &&
-            dist(u, a) <= def.healRange &&
-            this.line(u, a),
-        );
+        return this.petHealPatients(u, def, worthwhile).length > 0;
+      }
+      // Evaluate again on impact: another healer may act during flight.
+      petHealPatients(pet, def, minimumMissing = 0) {
+        return [this.hero, ...this.activeLivingParty()]
+          .filter(a => a !== pet && a.hp > 0 && a.hp < a.maxHp &&
+            a.maxHp - a.hp >= minimumMissing && dist(pet, a) <= def.healRange &&
+            this.line(pet, a))
+          .map(a => this.companionHealPatient(a))
+          .filter(p => !p.incoming || p.projected < p.threshold);
       }
       rememberFailedPetCharge(u) {
         if (u?.type === 'pet' && (u.skill1Cd || 0) <= 0)
@@ -2487,10 +2484,8 @@
         // Hostile Goblin Dust grants temporary untargetability. An ally-sized
         // interpretation is a short defensive ward, not an AI-breaking vanish.
         if (!elite && profile.blinds > 0) {
-          u.wardUntil = Math.max(u.wardUntil || 0, this.s.time + cfg.dustWardSeconds);
-          u.wardReduction = Math.max(u.wardReduction || 0,
-            cfg.dustWardReduction + this.companionMasteryTier(u) *
-              R.balance.companions.mastery.dustWardReductionPerTier);
+          this.applyWard(u, 'dust', cfg.dustWardReduction + this.companionMasteryTier(u) *
+            R.balance.companions.mastery.dustWardReductionPerTier, this.s.time + cfg.dustWardSeconds);
         }
         u[elite ? 'skill2Cd' : 'skill1Cd'] =
           this.companionSpecialCooldown(elite ? cfg.signatureCooldown : cfg.basicCooldown);

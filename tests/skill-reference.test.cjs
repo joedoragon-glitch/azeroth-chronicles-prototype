@@ -126,10 +126,10 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         if (cls === 'paladin' && slot === 8) {
           near(m('healing'), 1000 * (charged ? 0.2 + 0.015 * (rank - 1) : 0.15 + 0.01 * (rank - 1)));
           near(m('ward'), charged ? 30 + 2 * (rank - 1) : 20 + 1.5 * (rank - 1));
-          near(g.s.party[0].wardReduction * 100, m('ward'));
-          near(g.s.party[0].wardUntil - g.s.time, m('wardDuration'));
-          near(g.hero.wardReduction * 100, m('ward'));
-          near(g.hero.wardUntil - g.s.time, m('wardDuration'));
+          near(g.activeWard(g.s.party[0]).reduction * 100, m('ward'));
+          near(g.activeWard(g.s.party[0]).until - g.s.time, m('wardDuration'));
+          near(g.activeWard(g.hero).reduction * 100, m('ward'));
+          near(g.activeWard(g.hero).until - g.s.time, m('wardDuration'));
         }
         if (rank === 8) assert.deepEqual(preview, []);
         else {
@@ -224,6 +224,7 @@ console.log(
     paladin: [3, 5, 6, 7], mage: [3, 4, 8],
     ranger: [1, 4, 5, 7], rogue: [3, 5, 8],
   };
+  C.enableRoguePlaytest();
   for (const [cls, slots] of Object.entries(expected)) {
     const g = new C('normal', cls);
     for (let slot = 1; slot <= 8; slot++) {

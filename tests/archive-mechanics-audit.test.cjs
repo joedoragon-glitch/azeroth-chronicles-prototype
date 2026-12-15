@@ -165,7 +165,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         if (cls === 'paladin' && slot === 8) {
           const cfg = R.classUltimates.paladin[charged ? 'charged' : 'normal'];
           near((g.hero.hp - 1) / g.hero.maxHp, cfg.heal + cfg.healStep * (rank - 1), 'Sanctuary/Last Bastion healing');
-          near(g.hero.wardReduction, cfg.wardReduction + cfg.wardReductionStep * (rank - 1), 'Native ward');
+          near(g.activeWard(g.hero).reduction, cfg.wardReduction + cfg.wardReductionStep * (rank - 1), 'Native ward');
           has(card[1], pc(cfg.heal) + '%');
           has(card[1], pc(cfg.wardReduction) + '%');
         }
@@ -290,7 +290,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
     R.progression.levelGapRewards.map(pc).join(' / '),
   );
   has(topic(g, 'The next lesson')[2], 'point and ' + R.balance.growth.hpPerLevel + ' maximum HP');
-  has(topic(g, 'A Ranger’s care')[2], 'Outside combat, any wounded living ally');
+  has(topic(g, 'A Ranger’s care')[2], 'Outside combat or with manual care, any wounded living ally');
   for (const rank of [1, 2]) {
     g.s.rangerSupport = { heal: rank };
     has(
@@ -334,19 +334,18 @@ for (const cls of ['paladin', 'mage', 'ranger'])
   const before = hero.hp,
     amount = 100;
   g.hitParty(hero, amount);
-  near(before - hero.hp, Math.max(3, amount - g.armor() * 0.35), 'Native armor formula');
-  has(topic(g, 'Steel, wounds and armor')[2], 'max(3, incoming damage − armor × 0.35)');
+  near(before - hero.hp, Math.max(3, amount - g.armor() * g.armorEffectivenessFor(hero)), 'Native armor formula');
+  has(topic(g, 'Steel, wounds and armor')[2], 'max(3, incoming damage − armor × 0.47)');
   hero.hp = hero.maxHp;
   hero.shieldStance = 8;
   hero.shieldRank = 1;
-  hero.wardUntil = g.s.time + 5;
-  hero.wardReduction = 0.2;
+  g.applyWard(hero, 'sanctuary', 0.2, g.s.time + 5);
   g.hitParty(hero, amount);
   near(
     hero.maxHp - hero.hp,
-    Math.max(3, amount - g.armor() * 0.35) *
-      (1 - Math.max(R.heroTactics.paladin.shield.reduction, 0.2)),
-    'Stronger defense only',
+    Math.max(3, amount - g.armor() * g.armorEffectivenessFor(hero)) *
+      0.8 * (1 - R.heroTactics.paladin.shield.reduction),
+    'Ward then stance',
   );
   const e = g.zone().enemies[0];
   e.ranged = true;
@@ -396,8 +395,8 @@ for (const manual of [false, true]) {
   if (manual) assert(g.rangerSupport('health', true));
   else g.autoRangerSupport();
   assert.equal(g.hasSupportEffect(g.hero, 'health'), manual);
-  has(topic(g, 'A Ranger’s care')[2], 'Automatic healing in combat');
-  has(topic(g, 'A Ranger’s care')[2], 'Manual care can treat any wounded living ally');
+  has(topic(g, 'A Ranger’s care')[2], 'Automatic combat healing: hero below 70% HP, companions below 60%');
+  has(topic(g, 'A Ranger’s care')[2], 'with manual care, any wounded living ally can receive a first Heal');
 }
 // Every compression tier, the logarithmic tail, shared hit history and opening.
 {

@@ -84,7 +84,7 @@ for (const type of ['soldier', 'archer']) {
   assert.equal(ordinary.unit.skillGlobalCd, enhanced.unit.skillGlobalCd);
   if (type === 'soldier') {
     assert(enhanced.target.hp < ordinary.target.hp, 'Power Strike damage improves');
-    assert.equal(ordinary.unit.wardReduction || 0, enhanced.unit.wardReduction || 0,
+    assert.equal(ordinary.g.activeWard(ordinary.unit)?.reduction || 0, enhanced.g.activeWard(enhanced.unit)?.reduction || 0,
       'critical cannot invent or amplify a locked veteran ward');
   } else {
     assert.equal(ordinary.g.s.projectiles.length, 3);

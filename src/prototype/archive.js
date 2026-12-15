@@ -190,7 +190,7 @@
       [
         'Shields, wards and immunity',
         'Shields and wards reduce damage; immunity blocks hits. Paladin protection is not invulnerability.',
-        'Armor applies first. Paladin Shield Stance and a party ward use only the stronger reduction, never both multiplied. Stance stops Skill 1 and reduces other outgoing damage to 60%; its cooldown starts when lowered or expired. It shortens newly received Slow and its cooldown debt by 35%–70% according to rank, without changing existing effects. Soldier survival guard grants actual immunity while active. Immunity blocks damage and on-hit Slow, but not solid terrain, or the area-based Silence restriction. No class’s Skill 8 grants immunity.',
+        'Armor applies first. Protective music acts next. Each distinct ward then reduces the remaining damage in cast order. Recasting refreshes only that ward. Shield Stance applies last. Stance stops Skill 1 and reduces other outgoing damage to 60%; its cooldown starts when lowered or expired. It shortens newly received Slow and its cooldown debt by 35%–70% according to rank, without changing existing effects. Soldier survival guard grants actual immunity while active. Immunity blocks damage and on-hit Slow, but not solid terrain, or the area-based Silence restriction. No class’s Skill 8 grants immunity.',
       ],
       [
         'Dust and displacement',
@@ -411,9 +411,9 @@
         [
           'Steel, wounds and armor',
           'Armor takes the edge off a blow. Even a well-armored fighter can be wounded; immunity is what stops the hit entirely. Your companions rely on their own armor and any bonuses your training passes to them.',
-          'Before shields and wards: max(3, incoming damage − armor × 0.35). Your armor: ' +
+          'Before shields and wards: max(3, incoming damage − armor × ' + number(game.armorEffectivenessFor(game.hero)) + '). Your armor: ' +
             number(game.armor()) +
-            ', including equipment and reforges. Shield Stance and wards then use only the stronger reduction; immunity stops the hit.',
+            ', including equipment and reforges. Music, separate wards and Shield Stance then reduce damage in that order; immunity stops the hit.',
         ],
         [
           'Codices of the Unforeseen',
@@ -569,7 +569,7 @@
         8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.',
       },
       ranger: {
-        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots, or hold Hawk Interception. The bird pursues one foe, and a successful catch can stop an active tactical retreat for a brief time; it cannot override a protected return.',
+        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. Hawk Interception reacts automatically to eligible tactical retreats when ready, or hold to launch manually. A successful catch can stop an active retreat; protected returns remain exempt.',
         2: 'Tap Pinning Shot: two slowing arrows. Charge Pinning Volley: slow enemies along a line.',
         3: 'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.',
         4: 'Tap Movement Haste: move 25% faster. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.',
@@ -736,7 +736,7 @@
             percent(R.companionSkills.veteran.soldierWard) +
             '% ward for ' +
             R.companionSkills.veteran.soldierWardSeconds +
-            ' seconds; it never stacks with a stronger Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 14-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ' +
+            ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 14-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ' +
             R.companionSkills.veteran.coveringRange +
             ' units; only the first arrow applies ' +
             slowDuration(R, R.companionSkills.veteran.coveringSlow) +
@@ -1131,8 +1131,8 @@
       'Aprendiste a manejar la espada antes de rescatar a estos especialistas. Los golpes básicos son automáticos; toca Golpe radiante para un disparo sagrado o mantén Cruz radiante para dos pulsos en forma de cruz. Ambas técnicas mejoran con el mismo rango.',
     'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike every foe along a broad, obstacle-limited line.':
       'Veo que ya conoces los fundamentos del combate arcano. Los ataques automáticos forman una secuencia de tres golpes; toca Rayo arcano para concentrarte en un enemigo o mantén Rayo arcano amplio para alcanzar a todos los enemigos en una línea ancha limitada por obstáculos.',
-    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots, or hold Hawk Interception. The bird pursues one foe, and a successful catch can stop an active tactical retreat for a brief time; it cannot override a protected return.':
-      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Toca Flechas rápidas para tres disparos o mantén Intercepción del halcón. El ave persigue a un enemigo y puede interrumpir una retirada táctica durante un breve tiempo, pero no una vuelta protegida.',
+    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. Hawk Interception reacts automatically to eligible tactical retreats when ready, or hold to launch manually. A successful catch can stop an active retreat; protected returns remain exempt.':
+      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Toca Flechas rápidas para tres disparos. Intercepción del halcón reacciona automáticamente a retiradas tácticas válidas cuando está lista, o mantén para lanzarla manualmente. Un contacto exitoso puede interrumpir una retirada activa; los retornos protegidos quedan excluidos.',
     'Automatic basics: ': 'Ataques básicos automáticos: ',
     'Tap: ': 'Normal: ',
     'Charged: ': 'Cargada: ',
@@ -1551,8 +1551,8 @@
     ],
     ['Armor applies first.', 'La armadura se aplica primero.'],
     [
-      'Paladin Shield Stance and a party ward use only the stronger reduction, never both multiplied.',
-      'Postura de Escudo del paladín y una barrera de grupo aplican solo la reducción más fuerte, nunca ambas multiplicadas.',
+      'Protective music acts next. Each distinct ward then reduces the remaining damage in cast order. Recasting refreshes only that ward. Shield Stance applies last.',
+      'Después actúa la música protectora. Cada barrera distinta reduce el daño restante en orden de aplicación. Repetir una barrera solo la renueva a ella. La Postura de Escudo se aplica al final.',
     ],
     [
       'Stance stops Skill 1 and reduces other outgoing damage to 60%; its cooldown starts when lowered or expired. It shortens newly received Slow and its cooldown debt by 35%–70% according to rank, without changing existing effects.',
@@ -1651,8 +1651,8 @@
     ['Your armor: ', 'Tu armadura: '],
     ['including equipment and reforges.', 'incluidos equipo y reforjas.'],
     [
-      'Shield Stance and wards then use only the stronger reduction;',
-      'Postura de Escudo y barreras aplican solo la reducción más fuerte;',
+      'Music, separate wards and Shield Stance then reduce damage in that order;',
+      'La música, cada barrera y la Postura de Escudo reducen el daño en ese orden;',
     ],
     ['immunity stops the hit.', 'la inmunidad detiene el impacto.'],
     ['Hits share a rolling ', 'Los impactos comparten una ventana móvil de '],
@@ -1897,8 +1897,8 @@
     ['Active', 'Activo'],
     [', self-regeneration ', ', regeneración propia del '],
     [
-      'Before shields and wards: max(3, incoming damage − armor × 0.35). ',
-      'Antes de escudos y barreras: max(3, daño recibido − armadura × 0.35). ',
+      'Before shields and wards: max(3, incoming damage − armor × ',
+      'Antes de escudos y barreras: max(3, daño recibido − armadura × ',
     ],
     ['% of maximum HP; tail ', '% de los PV máximos; cola '],
     [
@@ -1938,8 +1938,8 @@
     ['Power Strike grants a self-only ', 'Golpe de Poder concede solo al soldado una barrera del '],
     ['% ward for ', '% durante '],
     [
-      ' seconds; it never stacks with a stronger Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 14-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ',
-      ' segundos; nunca se acumula con una barrera más fuerte de paladín. La inmunidad de emergencia del soldado sigue durando 2.5 segundos con la mitad de salud o menos, con 14 segundos de recuperación. Un explorador puede usar Disparo Triple si está listo antes de retirarse de un enemigo situado a menos de ',
+      ' seconds; it works alongside a Paladin ward. Soldier emergency immunity remains 2.5 seconds at half health or less, with 14-second recovery. A Ranger may launch its ready Triple Shot before falling back from an enemy within ',
+      ' segundos; actúa junto con la barrera del paladín. La inmunidad de emergencia del soldado sigue durando 2.5 segundos con la mitad de salud o menos, con 14 segundos de recuperación. Un explorador puede usar Disparo Triple si está listo antes de retirarse de un enemigo situado a menos de ',
     ],
     [' units; only the first arrow applies ', ' unidades; solo la primera flecha aplica '],
     [

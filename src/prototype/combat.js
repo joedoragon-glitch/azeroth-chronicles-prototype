@@ -776,8 +776,13 @@
           x: unit.x, y: unit.y, duration: seconds });
         return true;
       }
+      // Ordinary control improves at every paid rank, including for classes
+      // whose unrelated tactical effects still advance at milestones.
+      heroControlSteps(rank) {
+        return clamp((rank || 1) - 1, 0, 7);
+      }
       heroConcussionSeconds(rank) {
-        return 1.5 + 0.2 * this.tacticMilestones(rank);
+        return (15 + 2 * this.heroControlSteps(rank)) / 10;
       }
       // Separate physical obstruction from encounter policy. Only contact with
       // solid terrain earns impact damage, never a leash refusal.
@@ -1006,6 +1011,7 @@
         // Individual passive defenses run before burst compression and remain
         // bypassable by the existing explicit piercing contract.
         if (!piercing) amount *= this.snapshotBossIncomingFactor(e);
+        if (!piercing) amount = this.defendedDamage(e, amount, false);
         // All hero/companion damage sources use this same resolver. This
         // reduction is exclusive to active travel; it ends on arrival or abort.
         if (!piercing) {
@@ -1108,6 +1114,44 @@
         if (reflected > 0 && origin.hp > 0) this.hitParty(origin, reflected, 0, null, true);
         return true;
       }
+      // Combat state belongs to actor identity, never to serialized v4 units.
+      // Updating an existing Map entry preserves its original application order.
+      applyWard(unit, source, reduction, until) {
+        if (!unit || unit.hp <= 0 || !(until > this.s.time) || !(reduction > 0)) return;
+        this._wards ??= new WeakMap();
+        let layers = this._wards.get(unit);
+        if (!layers) this._wards.set(unit, layers = new Map());
+        for (const [key, layer] of layers)
+          if (layer.until <= this.s.time) layers.delete(key);
+        layers.set(source, { reduction, until });
+      }
+      activeWard(unit, source = null) {
+        const layers = this._wards?.get(unit);
+        if (!layers) return null;
+        if (source !== null) {
+          const layer = layers.get(source);
+          return layer?.until > this.s.time ? layer : null;
+        }
+        for (const layer of layers.values())
+          if (layer.until > this.s.time) return layer;
+        return null;
+      }
+      defendedDamage(unit, amount, party) {
+        // Station membership and additive overlap are owned by the song.
+        // Enemies have no friendly song access. Encounter defenses stay native.
+        if (party) amount *= 1 - (this.rogueStationProtection(unit)?.ward || 0);
+        const layers = this._wards?.get(unit);
+        if (layers) for (const layer of layers.values())
+          if (layer.until > this.s.time) amount *= 1 - layer.reduction;
+        if (party && this.companionRetreating(unit))
+          amount *= R.companionRecall.retreatDamageMultiplier;
+        if (unit === this.hero && unit.class === 'paladin' && unit.shieldStance > 0) {
+          const shield = R.heroTactics.paladin.shield;
+          amount *= 1 - Math.min(0.9,
+            shield.reduction + this.tacticMilestones(unit.shieldRank) * shield.reductionStep);
+        }
+        return amount;
+      }
       hitParty(u, amount, manaDrain = 0, rangedSourceId = null, alreadyMitigated = false,
         skillBlock = null, impactDamage = false) {
         if (skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = 0;
@@ -1134,33 +1178,7 @@
         let mitigated = alreadyMitigated
           ? Math.max(0, amount)
           : Math.max(3, amount - armor * this.armorEffectivenessFor(u));
-        // Hero Shield Stance and the party ward share a mitigation layer:
-        // apply the STRONGER one, not both multiplicatively. Last Bastion
-        // still protects companions, while a tank cannot stack two defenses
-        // into near-immunity. Enemy weakening remains an offensive debuff.
-        let defensiveFactor = 1;
-        if (this.companionRetreating(u))
-          defensiveFactor = Math.min(defensiveFactor, R.companionRecall.retreatDamageMultiplier);
-        if (u === this.hero && u.class === 'paladin' && (u.shieldStance || 0) > 0) {
-          const shield = R.heroTactics.paladin.shield;
-          defensiveFactor = Math.min(
-            defensiveFactor,
-            1 -
-              Math.min(
-                0.9,
-                shield.reduction + this.tacticMilestones(u.shieldRank) * shield.reductionStep,
-              ),
-          );
-        }
-        const nativeWard = (u.wardUntil || 0) > this.s.time
-          ? Math.min(0.75, u.wardReduction || 0) : 0;
-        const stationWard = this.rogueStationProtection?.(u)?.ward || 0;
-        // Rogue's music supports existing native protection; don't discard
-        // either live benefit just because the other ward is stronger.
-        // The maximum meaningful reduction is 100% of post-armor damage.
-        defensiveFactor = Math.min(defensiveFactor,
-          1 - Math.min(1, nativeWard + stationWard));
-        if (!impactDamage) mitigated *= defensiveFactor;
+        if (!impactDamage) mitigated = this.defendedDamage(u, mitigated, true);
         u.hp = Math.max(0, u.hp - mitigated);
         if (
           u === this.hero && u.class === 'rogue' && u.hp === 0 &&
@@ -1223,6 +1241,7 @@
           u.slow = 0;
           delete u.slowStacks;
           this.clearConcussion(u);
+          this._wards?.delete(u);
           this.tacticalClearScatter(u);
           // A fallen Rogue Charm frees its field slot, not its ownership.
           if (u !== this.hero) this.reserveFallenRogueCharm(u);

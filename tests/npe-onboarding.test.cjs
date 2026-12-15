@@ -110,6 +110,17 @@ for (const language of ['en', 'es']) {
     g.updateNight = () => {};
     api.renderer.screen = () => ({ x: 150, y: 150 });
 
+    if (cls === 'ranger') {
+      g._tacticalRegroups = new Map([[a.id, { phase: 'escape',
+        anchor: { x: a.x, y: a.y }, fleeRemaining: 2 }]]);
+      assert(g.castReactiveHawk(), 'native automatic Hawk release');
+      step();
+      assert(!has(g, 'manual') && !has(g, 'charged'),
+        'reactive Hawk is not deliberate manual input');
+      g._tacticalRegroups.clear();
+      g._heroSkillEffects = [];
+      g.hero.chargedCd[0] = 0;
+    }
     // A cooldown rejection is not credited as a manual execution.
     g.hero.cd[0] = 20;
     assert.equal(g.cast(1, a.id, false), false);
@@ -152,7 +163,7 @@ for (const language of ['en', 'es']) {
     assert.equal(status.dataset.noticeTier, 'tutorial');
     assert(status.textContent.length <= 120, 'short contextual cue');
     assert(status.textContent.includes(language === 'es' ? 'automáticos' : 'automatic'));
-    assert(status.textContent.includes(language === 'es' ? 'cargar' : 'charge'));
+    assert(status.textContent.includes(language === 'es' ? 'cargada' : 'charge'));
     skill.onpointerdown(press);
     assert(has(g, 'manualInput'), 'actual first contact remembered');
     assert(!skill.classList.contains('npe-highlight'), 'first contact removes the highlight');
@@ -168,8 +179,18 @@ for (const language of ['en', 'es']) {
     assert(has(g, 'manual'), cls + ' actual cast after approach completes the lesson');
     assert(has(g, charged ? 'charged' : 'tap'));
     assert(!has(g, charged ? 'tap' : 'charged'), 'the other form is not required');
+    if (charged && g.independentSkillForms(1)) {
+      assert(g.hero.chargedCd[0] > 0);
+      assert.equal(g.hero.cd[0], 0, 'Hawk leaves Rapid Arrows ready');
+      assert(!status.textContent.includes(language === 'es' ? 'encolar' : 'queue'));
+      skill.onpointerdown(press);
+      step(0.05);
+      skill.onpointerup(press);
+      for (let i = 0; i < 100 && !g.hero.cd[0]; i++) step();
+    }
     assert(g.hero.cd[0] > 0, 'normal cooldown starts on real cast');
-    assert(skill.classList.contains('npe-highlight'), 'cooldown now highlights the queuing lesson');
+    for (let i = 0; i < 8 && !skill.classList.contains('npe-highlight'); i++) step();
+    assert(skill.classList.contains('npe-highlight'), cls + language + ' cooldown now highlights the queuing lesson ' + status.textContent + JSON.stringify(api.queuedChargePresentation()));
     assert(status.textContent.includes(language === 'es' ? 'encolar' : 'queue'));
     assert(status.textContent.length <= 120, 'queue cue stays concise');
 

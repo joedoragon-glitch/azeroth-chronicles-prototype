@@ -1308,7 +1308,7 @@
         ctx.strokeStyle = '#ffd17a'; ctx.lineWidth = 1.7;
         glyph(ctx, p.x - 22, p.y - 34, 'concussion', 5);
       }
-      if ((ally.wardUntil || 0) > now) {
+      if (game.activeWard?.(ally)) {
         ctx.strokeStyle = palettes.holy[0];
         glyph(ctx, p.x + 22, p.y - 24, 'shield', 6);
       }

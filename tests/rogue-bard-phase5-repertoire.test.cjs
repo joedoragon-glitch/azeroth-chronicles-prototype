@@ -191,14 +191,15 @@ try {
   assert(g.rogueStationProtection(g.hero)?.ward === 0.12);
   const savedStation = g.snapshot();
   assert(!JSON.stringify(savedStation).includes('pulseDamage'));
-  unit.x += 400;
+  unit.x = g.hero.x + 400;
   assert.equal(g.rogueStationProtection(unit),null);
-  unit.x -= 400;
+  unit.x = g.hero.x + 20;
   g.hero.x -= 400;
-  assert.equal(g.rogueStationProtection(g.hero),null,
-    'station self-protection ceases immediately on exit');
+  assert.equal(g.rogueStationProtection(g.hero).ward, 0.12,
+    'the mobile field follows its performer');
+  assert.equal(g.rogueStationProtection(unit), null, 'ally left behind loses both fields');
   g.hero.x += 400;
-  assert(g.rogueStationProtection(g.hero), 'station protects on re-entry');
+  assert(g.rogueStationProtection(g.hero), 'performer remains protected while moving');
   // Empty legal hostile range never yields a free party boon or consumes CD.
   g.zone().enemies = [];
   g.hero.cd[1]=0;
@@ -362,7 +363,7 @@ try {
       'Skill '+slot+' charged guidance names Rogue');
   }
   const skill5Guide=Reference.describe(g,5);
-  assert(skill5Guide.note.includes('even if they enter after placement'));
+  assert(skill5Guide.note.includes('even if they enter after activation'));
   assert(skill5Guide.tap.metrics.some(m=>m.key==='duration'&&
     m.label==='Station lifetime'));
 

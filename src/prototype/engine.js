@@ -3357,6 +3357,8 @@
       this.tacticalClearRogueRegroup();
       this._tacticalScatter?.clear();
       this._concussions = new WeakMap();
+      this._wards = new WeakMap();
+      this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
       this._tacticalRepositions?.clear();
       this._tacticalPartyTargets?.clear();
@@ -4062,6 +4064,8 @@
       this.tacticalClearRogueRegroup();
       this._tacticalScatter?.clear();
       this._concussions = new WeakMap();
+      this._wards = new WeakMap();
+      this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
       this.tacticalClearThreat();
       this._tacticalRepositions?.clear();
@@ -4240,6 +4244,7 @@
       e.slow = 0;
       delete e.slowStacks;
       this.clearConcussion(e);
+      this._wards?.delete(e);
       delete e.rogueDustCoverUntil;
       const victoryLevel = this.hero.level;
       this.cancelEncounter(e);
@@ -4923,6 +4928,9 @@
         this.s.challenge.gameOver
       )
         return;
+      // React after native enemy decisions, before flight advances. Never steal
+      // a pending manual Skill 1 request or launch from a renderer callback.
+      if (h.class === 'ranger' && !input.suppressReactiveHawk) this.castReactiveHawk();
       this.advanceHeroSkillEffects(dt);
       this.updateProjectiles(dt);
       if (this.s.mode === 'arena') this.arenaContainActors();
@@ -6196,6 +6204,7 @@
       e.slow = 0;
       delete e.slowStacks;
       this.clearConcussion(e);
+      this._wards?.delete(e);
       delete e.hybridSelfHeal;
       delete e.hybridSelfHealCd;
       delete e.rogueDustCoverUntil;
@@ -8319,6 +8328,7 @@
         delete e.rogueDustCoverUntil;
         this.cancelEncounter(e);
         this.clearConcussion(e);
+        this._wards?.delete(e);
         e.returning = 1;
         e.pursuitBurst = 0;
         this.say(e.name + ' disengages.');

@@ -561,7 +561,7 @@ const server = http.createServer((req, res) => {
     fs.mkdirSync(out, { recursive: true });
     await reset('ranger', 3);
     await tap();
-    await page.evaluate(() => (Prototype.game.hero.cd[3] = 3));
+    await page.evaluate(() => (Prototype.game.hero.chargedCd[3] = 3));
     await down(4);
     await step(0.37);
     await up(4);
@@ -598,7 +598,7 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => Prototype.closeMenu());
     await reset('ranger', 3);
     await tap();
-    await page.evaluate(() => (Prototype.game.hero.cd[3] = 3));
+    await page.evaluate(() => (Prototype.game.hero.chargedCd[3] = 3));
     await down(4);
     await step(0.37);
     await up(4);

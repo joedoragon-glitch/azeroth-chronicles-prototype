@@ -104,6 +104,7 @@ assert.equal(Campaign.restore(deadOld, () => 0.9).hero.maxHp, saved.hero.maxHp);
 // Actual Succession transitions reuse the existing fallen-class ledger.
 // No predecessor talent or personal class abilities are transferred.
 {
+  Campaign.enableRoguePlaytest();
   const g = new Campaign('normal', 'paladin', () => 0.9, { succession: true });
   setLegalExpeditionMaxRanks(g, ['sharedTraining']);
   const id = g.s.party[0].id;

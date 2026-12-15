@@ -1,5 +1,4 @@
 'use strict';
-// Authored during the no-testing phase. First execution requires owner authorization.
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine.js');
 const Audio = require('../src/prototype/audio.js');
@@ -7,6 +6,8 @@ const Menus = require('../src/prototype/menus.js');
 const R = Campaign.rules;
 function arena(family = 'thorn') {
   const g = new Campaign('normal', 'paladin', () => 0.9);
+  require('./helpers/field-opening.cjs').completeFieldOpening(g);
+  g.rollSkillBlock = () => 0.99; // Isolate successful contacts from the separate Dodge stream.
   g.s.mercyTime = 0;
   g.zone().props = [];
   g.zone().npcs = [];
@@ -111,7 +112,7 @@ for (const boss of Campaign.data.bosses) {
   assert(!g.partyChargeState(u));
   u.skill2Cd = 0;
   u.skillGlobalCd = 0;
-  u.wardUntil = 0;
+  g._wards?.delete(u);
   assert(g.companionUseSecondSkill(u, e));
   assert(g.hitParty(u, Math.max(6, u.maxHp * 0.07) + 1, 0, null, true));
   const afterInterrupt = e.hp;

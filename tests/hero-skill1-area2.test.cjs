@@ -15,7 +15,7 @@ function near(a, b) {
   assert(Math.abs(a - b) < 1e-7, `${a} vs ${b}`);
 }
 for (const cls of ['paladin', 'mage', 'ranger']) {
-  for (const rank of [1, 2, 4, 6, 8]) {
+  for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
     const g = new C('normal', cls, () => 0.9);
     g.hero.skills[0] = rank;
     const info = Skills.describe(g, 1);
@@ -48,7 +48,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
       assert.equal(info.tap.metrics.find((m) => m.key === 'arrows').value, 3);
       near(info.charge.metrics.find((m) => m.key === 'damage').value, 2.25 * base);
       near(info.charge.metrics.find((m) => m.key === 'flight').value, 560 + 15 * k);
-      near(info.charge.metrics.find((m) => m.key === 'retreatLock').value, 4 + 0.15 * k);
+      near(info.charge.metrics.find((m) => m.key === 'retreatLock').value, 5 + 0.5 * (rank - 1));
     }
     if (rank < 8) {
       const deltas = Skills.changes(g, 1, rank);

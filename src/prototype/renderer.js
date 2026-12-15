@@ -2459,7 +2459,7 @@
       const h = game.hero,
         p = screen(h);
       const ward = (unit, point, radius) => {
-        if ((unit.wardUntil || 0) <= game.s.time) return;
+        if (!game.activeWard?.(unit)) return;
         ctx.save();
         ctx.strokeStyle = '#f5df9ecc';
         ctx.lineWidth = 2;

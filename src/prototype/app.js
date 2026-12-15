@@ -1494,8 +1494,8 @@
       'Daño sagrado en área, autocuración y protección de aliados cercanos',
     'Last Bastion: bigger blast, self-heal, party ward and weaken':
       'Last Bastion: más área, autocuración, protección del grupo y debilitar',
-    'No immunity. Ward and Shield Stance use only the stronger reduction.':
-      'Sin inmunidad. La protección y Shield Stance solo aplican la reducción más fuerte.',
+    'No immunity. Each ward reduces the remaining damage before Shield Stance.':
+      'Sin inmunidad. Cada barrera reduce el daño restante antes de la Postura de Escudo.',
     'Magic combo; third hit splashes': 'Combo mágico; el tercer golpe daña en área',
     'Arcane Beam: fire a powerful beam': 'Arcane Beam: dispara un rayo potente',
     'Hit and slow one foe': 'Golpea y ralentiza a un enemigo',
@@ -1566,6 +1566,13 @@
     'Radiant Strike': 'Golpe radiante',
     'Radiant Strike / Radiant Cross': 'Golpe radiante / Cruz radiante',
     'Arcane Beam / Wide Arcane Beam': 'Rayo arcano / Rayo arcano amplio',
+    'Mobile music / Rogue and nearby allied protection': 'Música en movimiento / protección de la Pícara y sus aliados cercanos',
+    'Carry a golden music field that Slows foes and protects Rogue and allies while inside':
+      'Una zona musical dorada te sigue, ralentiza a los enemigos y protege a la Pícara y a sus aliados dentro de ella',
+    'Briar Boogie: a wider violet field damages foes and protects Rogue and allies inside':
+      'Briar Boogie: una zona violeta más amplia daña a los enemigos y protege a la Pícara y a los aliados dentro de ella',
+    'Both fields follow the Rogue. Up to two fields can overlap. Rogue and companions receive protection while inside the moving music field, even if they enter after activation. Leaving removes protection immediately; critical effects follow the same area.':
+      'Ambas zonas siguen a la Pícara. Pueden superponerse hasta dos. La Pícara y sus compañeros quedan protegidos dentro de la zona, aunque entren después de activarla. Al salir pierden la protección de inmediato. Los efectos críticos se aplican en la misma zona.',
     'Rapid Arrows / Hawk Interception': 'Flechas rápidas / Intercepción del halcón',
     'Self-taught from Rank 1; rescued specialists refine it.':
       'Aprendido por tu cuenta desde el rango 1; los especialistas rescatados lo perfeccionan.',
@@ -1588,8 +1595,8 @@
     'Wide Arcane Beam: hit every enemy along the broad line':
       'Rayo arcano amplio: golpea a todos los enemigos en la línea ancha',
     'Fire three rapid arrows at one foe': 'Dispara tres flechas rápidas a un enemigo',
-    'Hawk Interception: pursue one foe and stop an active retreat':
-      'Intercepción del halcón: persigue a un enemigo e interrumpe una retirada activa',
+    'Hawk Interception: automatically intercept an eligible retreat when ready; hold to launch manually':
+      'Intercepción del halcón: intercepta automáticamente una retirada válida cuando está lista; mantén para lanzarla manualmente',
     'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.':
       'Ataca independientemente en movimiento o en reposo. Tres golpes al mismo enemigo culminan en daño de área; las formas normal y cargada no reinician el combo.',
     'Automatic Skill 1 basics attack independently. Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.':
@@ -3297,7 +3304,7 @@
       return;
     const lessons = new Set();
     for (const e of events) {
-      if (e.actor !== 'hero' || e.slot !== 1) continue;
+      if (e.actor !== 'hero' || e.slot !== 1 || e.reactiveHawk) continue;
       if (e.type === 'rogueBellBasic' || (e.type === 'heroSkillCast' && e.automaticBasic)) {
         lessons.add('basic');
       } else if (e.type === 'rogueBellSkill1' || e.type === 'heroSkillCast') {
@@ -4028,7 +4035,6 @@
   // Fit actual painted alpha bounds rather than assigning unrelated artist scales.
   // Cache the four sources for this session; no per-frame readbacks or save changes.
   const classPreviewSources = new Map();
-  let rangerPickerLoadRequested = false;
   function paintClassSpritePreview(canvas, heroClass) {
     const ctx = canvas?.getContext?.('2d');
     if (!ctx) return;
@@ -4051,11 +4057,8 @@
       artist.save();
       artist.translate(stage.width / 2, stage.height * 0.72);
       artist.scale(2.15, 2.15);
-      let painted = false;
       try {
-        if (heroClass === 'ranger' && typeof PrototypeSprites !== 'undefined')
-          painted = !!PrototypeSprites.draw?.(artist, actor, { x: 0, y: 0 }, 0, false);
-        if (!painted) PrototypeVisuals.draw(artist, actor, { x: 0, y: 0 }, 0, false);
+        PrototypeVisuals.draw(artist, actor, { x: 0, y: 0 }, 0, false);
       } finally {
         artist.restore();
       }
@@ -4075,7 +4078,7 @@
       if (right < left || bottom < top) return;
       source = {
         stage,
-        sourceType: painted ? 'game-sprite' : 'game-procedural',
+        sourceType: 'game-procedural',
         left,
         top,
         width: right - left + 1,
@@ -4092,7 +4095,7 @@
     );
     const width = source.width * fit,
       height = source.height * fit;
-    ctx.imageSmoothingEnabled = source.sourceType !== 'game-sprite';
+    ctx.imageSmoothingEnabled = true;
     ctx.drawImage(
       source.stage,
       source.left,
@@ -4105,28 +4108,6 @@
       height,
     );
     canvas.dataset.previewSource = source.sourceType;
-  }
-  function warmRangerPickerPreview() {
-    if (
-      rangerPickerLoadRequested ||
-      typeof PrototypeSprites === 'undefined' ||
-      typeof PrototypeSprites.preload !== 'function' ||
-      typeof fetch !== 'function'
-    )
-      return;
-    rangerPickerLoadRequested = true;
-    // A player has explicitly opened the class picker. Load only the real
-    // Ranger body, not every animation, scene sprite or GPU texture.
-    PrototypeSprites.preload(undefined, ['hero:ranger'])
-      .then(() => {
-        classPreviewSources.delete('ranger');
-        const previews =
-          $('modal-actions').querySelectorAll?.(
-            '.class-sprite-preview[data-hero-class="ranger"]',
-          ) || [];
-        for (const canvas of previews) paintClassSpritePreview(canvas, 'ranger');
-      })
-      .catch(() => {}); // Offline class choice remains fully functional.
   }
   function renderActions() {
     const host = $('modal-actions');
@@ -4313,7 +4294,6 @@
           details(copy, a);
           b.append(preview, copy);
           paintClassSpritePreview(preview, a.classId);
-          if (a.classId === 'ranger') warmRangerPickerPreview();
         } else {
           if (a.classId === 'rogue') {
             const symbol = document.createElement('span');
@@ -8808,6 +8788,10 @@
     )
       request.charged = true;
   }
+  function creditQueuedLesson(request) {
+    // The queue also routes ready alternative forms. Only credit a real wait.
+    if (request.charged ? request.waitedCharged : request.waitedNormal) markNpe('queued');
+  }
   function queuedInputReady(request) {
     syncQueuedInput(request);
     return request.charged || !request.input;
@@ -8852,7 +8836,7 @@
       else queuedCharges.remove(request);
       game.cast(3, undefined, false);
     } else {
-      markNpe('queued');
+      creditQueuedLesson(request);
     }
     updateHUD();
     return true;
@@ -9206,6 +9190,10 @@
       input: null,
     };
     if (queued) {
+      const pending = queuedCharges.has(slot) || !!charge?.committed;
+      request.waitedNormal = pending || !game.skillReady(slot, false);
+      request.waitedCharged = pending || !game.skillReady(slot, true) ||
+        game.partyChargeRecovery(game.hero) > 0;
       request.travelRevision = travelRevision;
       request.targetId = chargeTarget(slot, null, false)?.id ?? null;
       request.source = 'queued';
@@ -9458,7 +9446,7 @@
     syncQueuedInput(charge);
     if (!charge.charged) {
       if (!queuedInputReady(charge) || game.hero.cd[charge.slot - 1] > 0) return;
-      markNpe('queued');
+      creditQueuedLesson(charge);
       const slot = charge.slot, target = chargeTarget(slot, charge.targetId, false);
       const allowed = queuedTargetAllowed(charge, target);
       cancelCharge(false);
@@ -9475,7 +9463,7 @@
       status('Target lost. Move closer.');
       return;
     }
-    if (state.ready) markNpe('queued');
+    if (state.ready) creditQueuedLesson(charge);
     releaseCharge(charge.slot, charge.source, true);
   }
   function cancelCharge(feedback = true, preserveQueued = false) {
@@ -11360,6 +11348,7 @@
           x,
           y,
           speedFactor,
+          suppressReactiveHawk: charge?.slot === 1 || queuedCharges.has(1),
           performanceMark: (stage) => {
             marks[stage] = performance.now();
           },

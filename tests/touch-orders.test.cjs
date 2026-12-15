@@ -122,7 +122,7 @@ for (const charged of [false, true]) {
   };
   step(2);
   for (const fn of events.keydown) fn({ code: 'KeyK', preventDefault() {} });
-  if (charged) step(6);
+  if (charged) step(8); // 400 ms clears the 350 ms selection threshold.
   for (const fn of events.keyup) fn({ code: 'KeyK', preventDefault() {} });
   assert.equal(p.queuedChargePresentation()[0]?.charged, charged);
   e.x = 950;

@@ -59,7 +59,7 @@ for (const cls of classes) {
             : 3
           : charged
             ? R.cooldownBalance.chargedSeconds[slot]
-            : R.balance.skills.cooldowns[slot];
+            : cls === 'paladin' && slot === 3 ? 6 : R.balance.skills.cooldowns[slot];
       const expected = nominal * ratio;
       assert(
         Math.abs(g.skillCooldown(slot, charged) - expected) < 1e-9,
@@ -74,7 +74,7 @@ for (const cls of classes) {
         assert.equal(g.hero.cd[2], 0, 'stance cooldown waits for lowering');
         assert(g.cast(3));
       }
-      const normalExpected = charged && g.independentSkillForms(slot) ? 0 : (slot === 1 ? 3 : R.balance.skills.cooldowns[slot]) * ratio;
+      const normalExpected = charged && g.independentSkillForms(slot) ? 0 : (slot === 1 ? 3 : cls === 'paladin' && slot === 3 ? 6 : R.balance.skills.cooldowns[slot]) * ratio;
       assert(
         Math.abs(g.hero.cd[slot - 1] - normalExpected) < 1e-9,
         'normal cooldown begins with correct value',
@@ -113,7 +113,7 @@ for (const cls of classes) {
   );
   assert.equal(next.hero.mp, mpBefore, 'level-up does not refill dormant MP');
   const expectedReduction = 0.2 + (cls === 'ranger' ? 0.02 : 0);
-  assert(Math.abs(next.skillCooldown(8) - 24 * (1 - expectedReduction)) < 1e-9);
+  assert(Math.abs(next.skillCooldown(8) - 18 * (1 - expectedReduction)) < 1e-9);
   next.hero.gold = 500;
   next.s.rescued.archive = true;
   const gold = next.hero.gold;

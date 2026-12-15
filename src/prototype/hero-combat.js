@@ -358,12 +358,8 @@
             ];
             for (const ally of living) {
               const until = this.s.time + this.criticalHeroValue(charged ? criticalReceipt : null, cfg.wardDuration + cfg.wardStep * steps, 'wardDuration');
-              const stillActive = (ally.wardUntil || 0) > this.s.time;
-              ally.wardUntil = Math.max(ally.wardUntil || 0, until);
-              ally.wardReduction = Math.max(
-                stillActive ? ally.wardReduction || 0 : 0,
-                cfg.wardReduction + cfg.wardReductionStep * steps,
-              );
+              this.applyWard(ally, charged ? 'lastBastion' : 'sanctuary',
+                cfg.wardReduction + cfg.wardReductionStep * steps, until);
             }
             this.event('heal', {
               skillPresentation: true,
@@ -508,7 +504,7 @@
             } else if (deal(enemy, power * cfg.damage * scale, true)) {
               if (hero.class === 'paladin' && cfg.weaken) this.weakenEnemy(enemy, rank, criticalReceipt);
               if (hero.class === 'mage' && enemy.hp > 0)
-                this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * steps, 'pushDistance'), rank, knockbackReceipt);
+                this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance'), rank, knockbackReceipt);
               hits++;
             }
           }
@@ -529,7 +525,7 @@
               .enemies.filter((e) => eligible(e, hero, cfg.radius + cfg.radiusStep * steps))
               .sort((a, b) => this.idOrder(a, b))) {
               if (deal(enemy, power * cfg.damage * scale, true)) {
-                if (enemy.hp > 0) this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * steps, 'pushDistance'), rank, knockbackReceipt);
+                if (enemy.hp > 0) this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance'), rank, knockbackReceipt);
                 hits++;
               }
             }
@@ -555,7 +551,7 @@
                 chargedBurst: j === cfg.arrows - 1,
                 concussionRank: rank,
                 push: j === cfg.arrows - 1
-                  ? this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * steps, 'pushDistance')
+                  ? this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance')
                   : 0,
               });
             this.event('charged', {
@@ -1186,7 +1182,7 @@
                 ? this.hawkInterruptRetreat(
                     target,
                     retreat,
-                    cfg.retreatLock + this.tacticMilestones(f.rank) * cfg.retreatStep,
+                    cfg.retreatLock + (f.rank - 1) * cfg.retreatStep,
                   )
                 : false;
             this.event('heroHawk', {
@@ -1224,7 +1220,11 @@
           ? this._criticalPartyNative.release(this, 'hero/rogue/' + action, 'hero')
           : null;
       }
-      // Read-only presentation projection. Never freeze field centers at cast time.
+      clearTransientHeroEffects() {
+        rogueMusicStations.delete(this);
+        this._heroSkillEffects = [];
+      }
+      // Read-only projection follows the performer.
       rogueMusicFields() {
         if (this.hero.class !== 'rogue' || this.hero.hp <= 0 || this.peace) return [];
         return (rogueMusicStations.get(this) || [])
@@ -1886,7 +1886,39 @@
         };
         return true;
       }
-      cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false, queued = false) {
+      // A native, engaged tactical withdrawal may trigger the existing Hawk.
+      // Automatic release uses its charged clock only, never a tap/basic clock.
+      castReactiveHawk() {
+        const h = this.hero;
+        if (h.class !== 'ranger' || h.hp <= 0 || !h.skills[0] ||
+            !this.skillReady(1, true) || this.peace || this.s.mode === 'developer' ||
+            this.s.challenge.pending || this.s.challenge.gameOver ||
+            h.deathRollHeld || h.keeperHeld || this.tacticalScatterState(h) ||
+            this.mageSilenceActive(h) || this.partyChargeRecovery(h) > 0 ||
+            this.partyChargeState(h) ||
+            (h.order?.type === 'skill-approach' && h.order.slot === 1 && h.order.charged) ||
+            h.mp < this.skillManaCost(1, h.skills[0], true)) return false;
+        const range = this.heroSkillRange(1, true);
+        let chosen = null, closest = Infinity;
+        for (const e of this.zone().enemies) {
+          if (e.hp <= 0 || e.neutral || !e.aggro || e.returning) continue;
+          const gap = dist(h, e);
+          if (gap > range || gap > closest ||
+              !this.hawkRetreatKind(e) || !this.automaticHeroTargetAllowed(e) ||
+              !this.tacticalDirectTargetable(e) || !this.line(h, e)) continue;
+          if (gap < closest || (chosen && this.idOrder(e, chosen) < 0)) {
+            chosen = e;
+            closest = gap;
+          }
+        }
+        return chosen
+          ? this.cast(1, chosen.id, true, this.chargedEncounterSnapshot(), false, false, true)
+          : false;
+      }
+      cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false, queued = false, reactiveHawk = false) {
+        if (reactiveHawk && (this.hero.class !== 'ranger' || slot !== 1 || !charged ||
+            automatic || queued || this.hero.hp <= 0 || this.s.mode === 'developer' ||
+            this.partyChargeState(this.hero))) return false;
         if (this.concussionActive(this.hero)) return false;
         // Rogue songs keep their performer-centered area. Only a queued
         // request may walk into range before calling the ordinary resolver.
@@ -1970,7 +2002,8 @@
             (e) =>
               e.hp > 0 &&
               !e.neutral &&
-              (!automatic || this.automaticHeroTargetAllowed(e)) &&
+              (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e)) &&
+              (!reactiveHawk || (e.id === targetId && !!this.hawkRetreatKind(e))) &&
               !this.attackResetProtected(e) &&
               this.tacticalDirectTargetable(e) &&
               dist(e, this.hero) <= range &&
@@ -2011,7 +2044,7 @@
         if (requiresTarget && !target) {
           // Covering fire during movement never authorizes pursuit, even when
           // an old selected/combo target remains valid beyond attack range.
-          if (automatic) return false;
+          if (automatic || reactiveHawk) return false;
           // A manually targeted out-of-range skill cannot hijack an explicitly
           // selected map journey. No chase, mana use or cooldown; keep walking.
           // Outside navigation the original deliberate skill approach applies.
@@ -2083,7 +2116,7 @@
             this.hero.cd[i] = this.skillCooldown(slot, false);
           if (isCharged) this.hero.chargedCd[i] = this.skillCooldown(slot, true);
         }
-        if (target && requiresTarget) this.s.heroTarget = selected?.id || target.id;
+        if (!reactiveHawk && target && requiresTarget) this.s.heroTarget = selected?.id || target.id;
         if (dashTo) this.move(this.hero, dashTo, dist(this.hero, dashTo) + 1, 1);
         const power = this.power();
         // Native Stage 2 hook: only Skill 1 is wired at this checkpoint.
@@ -2105,6 +2138,7 @@
           slot,
           charged: isCharged,
           automaticBasic: automatic && slot === 1,
+          ...(reactiveHawk ? { reactiveHawk: true } : {}),
           x: this.hero.x,
           y: this.hero.y,
           fromX: dashFrom?.x ?? this.hero.x,
@@ -2280,7 +2314,7 @@
               ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
               encountersAtStart,
             };
-          this.engage(target);
+          if (!reactiveHawk) this.engage(target);
           if (this.hero.class === 'paladin') {
             const cross = {
               ...snapshot,
@@ -2952,7 +2986,7 @@
                 slot,
                 ...(this.hero.class === 'ranger' && slot === 7 ? { piercing: true } : {}),
                 ...(this.hero.class === 'ranger' && slot === 6
-                  ? { push: this.criticalHeroValue(criticalReceipt, 110 + 10 * steps, 'pushDistance'), concussionRank: rank }
+                  ? { push: this.criticalHeroValue(criticalReceipt, 110 + 10 * this.heroControlSteps(rank), 'pushDistance'), concussionRank: rank }
                   : {}),
                 effect:
                   this.hero.class === 'mage' && slot === 2
