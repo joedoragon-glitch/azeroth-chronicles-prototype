@@ -3,6 +3,7 @@
 // Owner playtest dev.294: use only sanitized encounter geometry and aggregate facts.
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine');
+Campaign.enableRoguePlaytest();
 const origin = { x: 1480.4662592476313, y: 1879.916330279588 };
 const heroPoint = { x: 1329.085439547848, y: 1791.1233944446767 };
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
