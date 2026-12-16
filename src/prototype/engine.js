@@ -2717,6 +2717,16 @@
       const policy = R.balance.townSafety;
       return policy[kind] + (regionIndex === 0 ? policy.millhavenExpansion : 0);
     }
+    // Millhaven's entire healing/acquisition band is a sanctuary. Other
+    // regional layouts, interiors, minor refuges and the arena are separate.
+    inMillhavenSanctuary(unit = this.hero) {
+      if (this.zoneId !== 'vale' || !unit) return false;
+      const [x, y] = D.towns[0];
+      return dist(unit, { x, y }) < this.townSafetyRadius('healing', 0);
+    }
+    townBlocksOffense(unit = this.hero) {
+      return this.inMillhavenSanctuary() || (unit !== this.hero && this.inMillhavenSanctuary(unit));
+    }
     refugeThreat() {
       return (
         !this.peace &&
@@ -7527,6 +7537,13 @@
         if (e.telegraph?.valeMeleeCounter) e.telegraph = null;
         if (e.motion?.valeMeleeCounter) e.motion = null;
         const recovery = this.cooldownRecoveryElapsed(e, dt, true);
+        // Retreat belongs to the hero even when an outside ally has threat.
+        if (e.hp > 0 && e.aggro && !e.returning && this.thornPatroller(e) &&
+            this.inMillhavenSanctuary()) {
+          this.tickRogueEnemyDot(e, dt); // Retire Wither even on an immediate reset.
+          this.disengage(e, dt);
+          continue;
+        }
         // Read remaining Slow before consuming it, including the final partial
         // frame. Apply readiness debt once even on scripted/early-continue paths.
         if (e.hp > 0) {
@@ -7859,6 +7876,7 @@
         }
         if (
           !e.aggro &&
+          !(this.thornPatroller(e) && this.inMillhavenSanctuary()) &&
           // Reject distant targets before tracing through every intervening
           // obstacle. The same range and visibility rules still gate aggro.
           (this.enemyRanged(e)
@@ -7928,7 +7946,7 @@
             dist(target, { x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1] }) <
               this.townSafetyRadius('disengage'))
         ) {
-          this.disengage(e, dt);
+          this.disengage(e, dt, null, this.inMillhavenSanctuary(target));
           continue;
         }
         if (e.returning) {
@@ -8298,9 +8316,11 @@
       this.updateThornCaptive(dt);
       this.updateVeraFieldwork(dt);
     }
-    disengage(e, dt, resetPoint = null) {
+    disengage(e, dt, resetPoint = null, shelteredTarget = false) {
       const resume = this.patrolResume(e);
       if (!e.returning) {
+        // Only the current return is locked. finishDisengage retires this receipt.
+        if (resume && (shelteredTarget || this.inMillhavenSanctuary())) resume.townReset = true;
         if (e.family === 'mine' && e.type === 'boss')
           this.zone().props = this.zone().props.filter((p) => !p.garunTemporary && !p.garunPreview);
         this.tacticalClearThreat(e);

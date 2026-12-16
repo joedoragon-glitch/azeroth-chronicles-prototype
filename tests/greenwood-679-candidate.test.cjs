@@ -215,6 +215,16 @@ console.log('PASS #679 eight-leg complete scout loop, protected farm/town corrid
   for (const id of ['supplier', 'recruiter', 'board', 'rest']) {
     const n = g.zone().npcs.find((u) => u.id === id);
     assert(n && dist(n, town) < g.townSafetyRadius('disengage'), id + ' protected');
+    // Ground envelopes from visuals.js craftedHouse (38 by 21 maximum
+    // offsets at 1.4 scale) and regionalServiceFooting. Exclude roof height.
+    const [w, h] = id === 'rest' ? [54, 32] : [36, 27];
+    for (const dx of [-w, w]) for (const dy of [-h, h])
+      assert(dist({ x: n.x + dx, y: n.y + dy }, town) < g.townSafetyRadius('disengage'),
+        id + ' ground footprint protected');
+    const approach = g.route(town, n.servicePoint || n);
+    assert(approach.length && dist(approach.at(-1), n.servicePoint || n) <= 115 &&
+      approach.every(p => dist(p, town) < g.townSafetyRadius('disengage')),
+      id + ' approach protected');
     if (n.servicePoint)
       assert(dist(n.servicePoint, town) < g.townSafetyRadius('disengage'), id + ' entrance protected');
   }

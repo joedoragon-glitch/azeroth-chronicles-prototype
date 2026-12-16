@@ -858,6 +858,7 @@
       }
       attackResetProtected(e) {
         return (
+          (e.returning && this.patrolResume(e)?.townReset === true) ||
           this.fieldBossReturning(e) ||
           (!!(e.returning || e.thornReturn || e.cinderReturn) && !this.roamingBoss(e))
         );
