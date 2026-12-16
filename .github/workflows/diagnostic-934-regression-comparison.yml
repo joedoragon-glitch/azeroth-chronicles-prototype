@@ -1,4 +1,4 @@
-name: PR 934 verify six opening repairs and examine boss cadence
+name: PR 934 exact F13 and remaining progression diagnostics
 on:
   push:
     branches: ['diagnostics/934-regression-reconciliation']
@@ -7,51 +7,97 @@ permissions:
 jobs:
   targeted:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4708e9f4f10b4f0aa154b52a65817b5fc46d62b5
+          ref: bdb8ab487750b2ec73a470e648f093e25bea69f4
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
-      - name: Verify original corrected cases and independently inspect F13
+      - name: Exact F13 and native opening progression variants
         shell: bash
         run: |
           set -eu
-          test "$(git rev-parse HEAD)" = "4708e9f4f10b4f0aa154b52a65817b5fc46d62b5"
-          mkdir -p "$RUNNER_TEMP/934-batch3"
-          node <<'NODE' 2>&1 | tee "$RUNNER_TEMP/934-batch3/results.log"
+          test "$(git rev-parse HEAD)" = "bdb8ab487750b2ec73a470e648f093e25bea69f4"
+          mkdir -p "$RUNNER_TEMP/934-next"
+          node <<'NODE' 2>&1 | tee "$RUNNER_TEMP/934-next/targeted.log"
           const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),assert=require('node:assert/strict');
-          const filename=path.resolve('tests/audit-regressions.test.cjs'),raw=fs.readFileSync(filename,'utf8');
-          function run(ids,transform=s=>s){
-            let source=transform(raw);assert(source.includes('function test(name,fn){'));
-            source=source.replace('function test(name,fn){','function test(name,fn){if(!'+JSON.stringify(ids)+'.some(id=>name.startsWith(id+" ")))return;');
+          function run(file,filter,transform=s=>s){
+            const filename=path.resolve('tests/'+file+'.test.cjs');
+            let source=transform(fs.readFileSync(filename,'utf8'));
+            assert(source.includes('function test(name,fn){'));
+            source=source.replace('function test(name,fn){','function test(name,fn){if(!'+JSON.stringify(filter)+'.some(id=>name.startsWith(id)))return;');
             const m=new Module(filename,module);m.filename=filename;m.paths=Module._nodeModulePaths(path.dirname(filename));
-            process.exitCode=0;m._compile(source,filename);const result=process.exitCode;process.exitCode=0;return result;
+            process.exitCode=0;m._compile(source,filename);const rc=process.exitCode;process.exitCode=0;return rc;
           }
-          const result=run(['F02','F14','F24','F25','F26','F29']);assert.equal(result,0,'six corrected original cases');
-          console.log('BATCH3_ORIGINAL_PASS');
-          const diagnostic=run(['F13'],s=>{
-            const rows=s.split('\n');let i=rows.findIndex(x=>x.startsWith("test('F13 "));assert(i>=0);
-            let line=rows[i];
-            const old='const c=fresh(),e=boss(c);';
-            assert(line.includes(old));
-            line=line.replace(old,'const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());const e=boss(c);assert(e);c.admitOpeningHeroAttack(e);');
-            const damage='const warning=e.telegraph.total,hp=c.hero.hp;c.resolveAttack(e);assert(Math.abs(hp-c.hero.hp-7.2)<1e-8);';
-            assert(line.includes(damage));
-            line=line.replace(damage,'const warning=e.telegraph.total,hp=c.hero.hp,coefficient=e.telegraph.coefficient,expected=Math.max(3,e.damage*coefficient-c.armor()*(0.35+0.01*c.hero.level));c.resolveAttack(e);console.log("F13_DAMAGE",JSON.stringify({rawDamage:e.damage,coefficient,armor:c.armor(),level:c.hero.level,expected,actual:hp-c.hero.hp,warning}));assert(Math.abs(hp-c.hero.hp-expected)<1e-8,"authored Paladin armor mitigation");');
-            assert(line.includes('assert.equal(C.rules.bossCadence.specialRange,600)'));
-            line=line.replace('assert.equal(C.rules.bossCadence.specialRange,600)','assert.equal(C.rules.bossCadence.specialRange,720)');
-            rows[i]=line;return rows.join('\n');
+          const f13=run('audit-regressions',['F13 ']);console.log('F13_ORIGINAL_EXIT',f13);
+          const names=['TRUE bosses enter with','Legacy generic TRUE warbands','TRUE ringleader captains','Field TRUE progress is per boss','Field normal respawns after','Ordinary field bosses still require','All quests start active'];
+          const original=run('prototype',names);console.log('PROGRESSION_ORIGINAL_EXIT',original);
+          const variants=run('prototype',names,s=>{
+            const lines=s.split('\n');
+            for(const name of names){
+              const i=lines.findIndex(x=>x.startsWith("test('"+name));assert(i>=0,name);
+              let l=lines[i];
+              assert(l.includes('const c=fresh()'),name);
+              if(l.includes('const c=fresh(),e=boss(c,')){
+                l=l.replace('const c=fresh(),e=boss(c,','const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());const e=boss(c,');
+                if(l.includes('c.engage(e);'))l=l.replace('c.engage(e);','c.admitOpeningHeroAttack(e);c.engage(e);');
+                else if(l.includes('slay(c,e);'))l=l.replace('slay(c,e);','c.admitOpeningHeroAttack(e);slay(c,e);');
+              }else{
+                assert(l.includes('const c=fresh();'),name);
+                l=l.replace('const c=fresh();','const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());');
+                l=l.replace("slay(c,boss(c,'thorn'));","const thorn=boss(c,'thorn');c.admitOpeningHeroAttack(thorn);slay(c,thorn);");
+              }
+              lines[i]=l;
+            }
+            return lines.join('\n');
           });
-          console.log('F13_DIAGNOSTIC_EXIT',diagnostic);process.exitCode=diagnostic;
+          console.log('PROGRESSION_VARIANT_EXIT',variants);process.exitCode=f13||variants;
           NODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: 934-batch3-verification
-          path: ${{ runner.temp }}/934-batch3/
+          name: 934-next-targeted
+          path: ${{ runner.temp }}/934-next/
+          retention-days: 30
+  original-suites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bdb8ab487750b2ec73a470e648f093e25bea69f4
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Remeasure the same three original suites at corrected head
+        shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "bdb8ab487750b2ec73a470e648f093e25bea69f4"
+          out="$RUNNER_TEMP/regression-934"
+          mkdir -p "$out"
+          git rev-parse HEAD | tee "$out/source-sha.txt"
+          printf 'suite\texit\n' > "$out/status.tsv"
+          for suite in audit-regressions prototype town-street-audit; do
+            set +e
+            node "tests/$suite.test.cjs" > "$out/$suite.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\t%s\n' "$suite" "$rc" >> "$out/status.tsv"
+            cat "$out/$suite.log"
+          done
+          cat "$out/status.tsv"
+          grep -h '^FAIL ' "$out/"*.log || true
+          awk 'NR>1 {n++; if ($2 != 0) bad=1} END {exit (bad || n!=3)}' "$out/status.tsv"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 934-next-originals
+          path: ${{ runner.temp }}/regression-934/
           retention-days: 30
