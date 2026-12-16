@@ -2288,6 +2288,9 @@
             u, this.companionAttackDamage(u) * def.multiplier *
               (1 + tier * damageGrowth)),
           damage = enhance(base, 'damage');
+        // Freeze presentation coordinates before damage, push or flank movement.
+        const visualCenter = { x: center.x, y: center.y },
+          release = { x: u.x, y: u.y };
         let landed = 0, actualDamage = 0;
         const previousDirect = this.developerCompanionBeginDirect(u, def.name);
         for (const e of victims) {
@@ -2343,8 +2346,9 @@
         charmedSquadSkills.set(this, team);
         this.event('charmHeritage', {
           source: u.id, actor: 'companion', species, name: def.name,
-          kind, x: center.x, y: center.y,
+          kind, x: visualCenter.x, y: visualCenter.y,
           fromX: from.x, fromY: from.y, range: def.range,
+          releaseX: release.x, releaseY: release.y, angle: facing,
           shape: def.shape, radius: def.radius || 0,
           halfWidth: def.halfWidth || 0, halfAngle: def.halfAngle || 0,
           hitCount: landed, critical: !!receipt?.critical,
