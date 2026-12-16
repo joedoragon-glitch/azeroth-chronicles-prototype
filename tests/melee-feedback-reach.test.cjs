@@ -116,4 +116,33 @@ for (const kind of ['soldier', 'pet']) {
   assert.equal(Fx.meleeSweepGeometry(project, { ...base, combo: 3 }, true).length, 2);
   assert.equal(Fx.meleeSweepGeometry(project, { ...base, material: 'claw' }).length, 2);
 }
-console.log('PASS melee release/target geometry, real combat receipts and shared Canvas painter');
+// Render all 12 heritage and both night-native identities with their
+// authored shape and verify projection/target reach without a false hit dot.
+{
+  const defs = [
+    ...Object.entries(Campaign.rules.balance.companions.charmHeritage),
+    ...Object.entries(Campaign.rules.balance.companions.charmNightNative),
+  ];
+  for (const [species, def] of defs) {
+    const canvas = createCanvas(450, 360), ctx = canvas.getContext('2d');
+    const f = { species, shape: def.shape, x: 570, y: 500,
+      fromX: 500, fromY: 500, releaseX: 510, releaseY: 500,
+      angle: 0, range: def.range, radius: def.radius,
+      halfAngle: def.halfAngle, halfWidth: def.halfWidth,
+      life: 0.6, max: 0.6, hitCount: 0 };
+    Fx.charmHeritage(ctx, project, f);
+    const data = ctx.getImageData(0, 0, 450, 360).data;
+    assert(data.some((value, i) => i % 4 === 3 && value > 0), species + ' visible release');
+    const t = project(f);
+    if (def.shape === 'single') {
+      assert(inkAt(ctx, t.x, t.y - 13), species + ' sweep reaches intended target');
+      assert(!inkAt(ctx, t.x, t.y), species + ' refused contact has no false impact dot');
+    }
+    if (def.shape === 'circle') {
+      const edge = project({ x: f.x + def.radius, y: f.y });
+      assert(inkAt(ctx, edge.x, edge.y), species + ' world-projected circle reaches actual boundary');
+      assert(!inkAt(ctx, t.x, t.y), species + ' no false center impact');
+    }
+  }
+}
+console.log('PASS melee release/target geometry, real combat receipts, shared Canvas painter and all 14 heritage/night shapes');
