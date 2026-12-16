@@ -97,7 +97,7 @@ fs.mkdirSync(out,{recursive:true});
      if(!ok)throw Error('Skill refused');
      const events=g.effects.map(f=>f.type),shots=g.s.projectiles.length;
      if(role==='archer'){
-       if(!shots)throw Error('No physical flight');
+       if(shots!==(skill===1?3:1))throw Error('Unexpected physical projectile count '+shots);
        r.queue(g.effects.splice(0));r.draw();capture(label+'-release');
        for(let i=0;i<6;i++){g.updateProjectiles(0.055);r.queue(g.effects.splice(0));r.update(0.055);r.draw();capture(label+'-flight-'+i);}
      }else frames(label);
@@ -136,7 +136,7 @@ fs.mkdirSync(out,{recursive:true});
  });
  fs.writeFileSync(path.join(out,viewport.width+'-receipts.json'),JSON.stringify({revision:process.env.CANDIDATE_SHA,elapsedMs:{phase:[30,60,120,200,290],flight:[55,110,165,220,275,330],heritage:[100,220]},heritage:results.report,melee:results.basicReport,extra:results.extraReport,failures:results.failures,pageErrors:errors},null,2));
  for(const f of results.images)fs.writeFileSync(path.join(out,viewport.width+'-'+f.name+'.png'),Buffer.from(f.url.split(',')[1],'base64'));
- console.log('CAPTURES '+viewport.width+'px: '+results.report.length+'/14 real heritage/native releases, '+results.basicReport.length+'/7 melee scenarios');
+ console.log('CAPTURES '+viewport.width+'px: '+results.report.length+'/14 real heritage/native releases, '+results.basicReport.length+'/7 melee scenarios, '+results.extraReport.length+'/7 combo, Cross and troop scenarios');
  if(results.failures.length||errors.length){console.error(JSON.stringify({failures:results.failures,pageErrors:errors}));process.exitCode=1;}
  if(results.report.length!==14||results.basicReport.length!==7||results.extraReport.length!==7)process.exitCode=1;
  await page.close();
