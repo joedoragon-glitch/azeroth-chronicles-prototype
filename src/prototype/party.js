@@ -1222,7 +1222,7 @@
         const criticalReceipt = this.troopCriticalRelease(u, 'basic');
         if (u.type === 'archer') {
           const d = Math.max(1, dist(u, e));
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x,
             y: u.y,
@@ -1467,7 +1467,7 @@
         const criticalReceipt = this.troopCriticalRelease(u, 'basic');
         if (u.type === 'archer') {
           const d = Math.max(1, dist(u, e));
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x,
             y: u.y,
@@ -1854,7 +1854,7 @@
         const volleyMove = this.s.mode === 'developer'
           ? this.developerCompanionNewMove(u.id, 'Triple Shot') : null;
         for (let j = 0; j < 3; j++) {
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x,
             y: u.y,
@@ -1985,7 +1985,7 @@
           // no damage/status occurs until the native projectile contact.
           for (const e of targets) {
             const distance = Math.max(1, dist(u, e));
-            this.s.projectiles.push({
+            this.queueFriendlyProjectile(u, {
               id: 'projectile-' + this.s.nextId++,
               x: u.x,
               y: u.y,
@@ -2422,7 +2422,7 @@
         if (ranged && !elite) {
           // Physical creature projectile: status applies only on contact.
           const shot = Math.max(1, distance);
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x, y: u.y,
             dx: (target.x - u.x) / shot, dy: (target.y - u.y) / shot,
@@ -3982,7 +3982,7 @@
           u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
           const criticalReceipt = this.troopCriticalRelease(u, 'basic');
           const shot = Math.max(1, d);
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x,
             y: u.y,
@@ -4430,7 +4430,7 @@
                 const criticalReceipt = this.troopCriticalRelease(u, 'basic');
                 if (u.type === 'archer') {
                   const d = Math.max(1, dist(u, pursuer));
-                  this.s.projectiles.push({
+                  this.queueFriendlyProjectile(u, {
                     id: 'projectile-' + this.s.nextId++,
                     x: u.x,
                     y: u.y,

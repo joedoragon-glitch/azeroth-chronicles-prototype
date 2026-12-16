@@ -157,7 +157,7 @@
         const hero = this.hero,
           distance = Math.max(1, dist(hero, enemy));
         this.engage(enemy);
-        this.queueHeroProjectile({
+        this.queueFriendlyProjectile(this.hero, {
           id: 'projectile-' + this.s.nextId++,
           x: hero.x,
           y: hero.y,
@@ -187,7 +187,7 @@
       launchHuntArrow(enemy, damage, charged = false, delay = 0, receipt = null, criticalReceipt = null) {
         const hero = this.hero,
           distance = Math.max(1, dist(hero, enemy));
-        this.queueHeroProjectile({
+        this.queueFriendlyProjectile(this.hero, {
           id: 'projectile-' + this.s.nextId++,
           x: hero.x,
           y: hero.y,
@@ -483,7 +483,7 @@
           });
         const launch = (enemy, damage, style, extra = {}) => {
           const d = Math.max(1, dist(hero, enemy));
-          this.queueHeroProjectile({
+          this.queueFriendlyProjectile(this.hero, {
             id: 'projectile-' + this.s.nextId++,
             x: hero.x,
             y: hero.y,
@@ -2193,7 +2193,7 @@
             dy = (target.y - this.hero.y) / d;
           this.engage(target);
           if (this.hero.class === 'mage') {
-            this.queueHeroProjectile({
+            this.queueFriendlyProjectile(this.hero, {
               id: 'projectile-' + this.s.nextId++,
               x: this.hero.x,
               y: this.hero.y,
@@ -2235,7 +2235,7 @@
             });
           } else if (this.hero.class === 'ranger') {
             for (let j = 0; j < 3; j++)
-              this.queueHeroProjectile({
+              this.queueFriendlyProjectile(this.hero, {
                 id: 'projectile-' + this.s.nextId++,
                 x: this.hero.x,
                 y: this.hero.y,
@@ -2273,7 +2273,7 @@
               target: target.id,
             });
           } else {
-            this.queueHeroProjectile({
+            this.queueFriendlyProjectile(this.hero, {
               id: 'projectile-' + this.s.nextId++,
               x: this.hero.x,
               y: this.hero.y,
@@ -2415,7 +2415,7 @@
               .sort((a, b) => this.idOrder(a, b));
             for (const foe of foes) {
               const distance = Math.max(1, dist(from, foe));
-              this.queueHeroProjectile({
+              this.queueFriendlyProjectile(this.hero, {
                 id: 'projectile-' + this.s.nextId++,
                 x: from.x,
                 y: from.y,
@@ -2875,7 +2875,7 @@
               // #464 physical Arrow Volley. The immutable action receipt
               // follows each original arrow until actual legal contact.
               const d = Math.max(1, dist(this.hero, e));
-              this.queueHeroProjectile({
+              this.queueFriendlyProjectile(this.hero, {
                 id: 'projectile-' + this.s.nextId++,
                 x: this.hero.x,
                 y: this.hero.y,
@@ -2986,7 +2986,7 @@
             const count = this.hero.class === 'ranger' && slot === 2 ? 2 : 1;
             for (let j = 0; j < count; j++) {
               const d = Math.max(1, dist(this.hero, target));
-              this.queueHeroProjectile({
+              this.queueFriendlyProjectile(this.hero, {
                 id: 'projectile-' + this.s.nextId++,
                 x: this.hero.x,
                 y: this.hero.y,

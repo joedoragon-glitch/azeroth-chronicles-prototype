@@ -205,7 +205,7 @@
         let hits = 0;
         if (projectile) {
           const distance = Math.max(1, dist(u, target));
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x,
             y: u.y,
@@ -418,7 +418,7 @@
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
         u.cd = R.balance.companions.petBasicInterval / this.companionRallyAttackSpeed(u);
         if (ranged) {
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x,
             y: u.y,
@@ -536,7 +536,7 @@
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
         u.cd = R.balance.companions.petBasicInterval / this.companionRallyAttackSpeed(u);
         if (ranged) {
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x,
             y: u.y,

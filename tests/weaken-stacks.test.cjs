@@ -127,10 +127,10 @@ near(releasedDamage(7, 0), 30);
   near(enemy.hp, 930);
   f.hero.class = 'mage';
   f.launchTargetedHeroSkill(enemy, 2, 100, 'magic', {});
-  assert.equal(f.s.projectiles[0].weakenAtRelease, undefined);
+  near(f.s.projectiles[0].weakenAtRelease, .7);
   f.clearWeaken(f.hero);
   finish(f);
-  near(enemy.hp, 830);
+  near(enemy.hp, 860);
 }
 {
   const { f, enemy } = projectileFixture();
@@ -146,4 +146,112 @@ near(releasedDamage(7, 0), 30);
   near(enemy.hp, 930);
   near(second.hp, 1000 - 100 * (R.basicAttackCombo.finisher.secondaryMultiplier || .55) * .7);
 }
-console.log('PASS Ranger release-time Weaken: real launch, flight, HP loss, stagger, expiry, cleanse, cap, combo and non-pilot isolation');
+console.log('PASS Ranger release-time Weaken: real launch, flight, HP loss, stagger, expiry, cleanse, cap, combo and Mage release');
+
+/* #934: universal derived offense, independent actors and physical releases. */
+{
+  const { f } = projectileFixture();
+  const hero = f.hero, ally = { id: 'ally', hp: 100, damage: 100 },
+    pet = { id: 'pet', hp: 100, damage: 100 },
+    foe = { id: 'foe', hp: 100, damage: 100 },
+    summon = { id: 'summon', hp: 100, damage: 100, owner: foe.id };
+  f.applyWeaken(hero, 3, 10);
+  f.applyWeaken(ally, 2, 10);
+  f.applyWeaken(pet, 7, 10);
+  f.applyWeaken(foe, 4, 10);
+  near(f.effectiveDamage(hero, 32), 22.4);
+  near(f.effectiveDamage(ally, 100), 80);
+  near(f.effectiveDamage(pet, 100), 30);
+  near(f.weakenedEnemyDamage(foe), 60);
+  near(f.weakenedEnemyDamage(summon), 100);
+  near(f.effectiveDamage(hero, 100, 1), 100);
+  assert.equal(hero.hp, 100);
+  for (const u of [ally, pet, foe, summon]) assert.equal(u.damage, 100);
+  f.clearWeaken(hero);
+  near(f.effectiveDamage(hero, 32), 32);
+  near(f.effectiveDamage(ally, 100), 80);
+}
+for (const klass of ['paladin', 'mage', 'ranger', 'rogue']) {
+  for (const [before, after, expected] of [[0, 3, 100], [3, 0, 70], [3, 3, 70]]) {
+    const { f, enemy } = projectileFixture();
+    f.hero.class = klass;
+    if (before) f.applyWeaken(f.hero, before, 10);
+    f.launchTargetedHeroSkill(enemy, 2, 100, 'magic', {});
+    f.clearWeaken(f.hero);
+    if (after) f.applyWeaken(f.hero, after, 10);
+    finish(f);
+    near(1000 - enemy.hp, expected);
+  }
+}
+function allyShot(f, enemy, owner, extra = {}) {
+  f.queueFriendlyProjectile(owner, {
+    id: 'test-' + f.s.nextId++, source: owner.id, target: enemy.id,
+    damage: 100, x: owner.x, y: owner.y, dx: 1, dy: 0,
+    speed: 400, life: 2, style: owner.type === 'pet' ? 'pet' : 'arrow', ...extra,
+  });
+  return f.s.projectiles.at(-1);
+}
+for (const type of ['archer', 'pet']) {
+  for (const [before, after, expected] of [[0, 3, 100], [3, 0, 70], [3, 3, 70]]) {
+    const { f, enemy } = projectileFixture();
+    const owner = { id: type, type, hp: 100, x: 0, y: 0 };
+    f.s.party.push(owner);
+    f.applyWeaken(f.hero, 7, 10);
+    if (before) f.applyWeaken(owner, before, 10);
+    const p = allyShot(f, enemy, owner);
+    near(p.weakenAtRelease, 1 - before / 10);
+    f.clearWeaken(owner);
+    if (after) f.applyWeaken(owner, after, 10);
+    finish(f);
+    near(1000 - enemy.hp, expected);
+  }
+}
+{
+  const { f, enemy } = projectileFixture();
+  const owner = { id: 'archer', type: 'archer', hp: 100, x: 0, y: 0 };
+  f.s.party.push(owner);
+  const shot = allyShot(f, enemy, owner, { delay: .1, companionDelayedLaunch: true });
+  assert.equal(shot.weakenAtRelease, undefined);
+  f.applyWeaken(owner, 4, 10);
+  f.updateProjectiles(.1);
+  assert.equal(shot.weakenAtRelease, undefined);
+  f.updateProjectiles(.01);
+  near(shot.weakenAtRelease, .6);
+  f.clearWeaken(owner);
+  finish(f);
+  near(enemy.hp, 940);
+}
+{
+  const { f, enemy } = projectileFixture();
+  const owner = { id: 'archer', type: 'archer', hp: 100, x: 0, y: 0 };
+  f.s.party.push(owner);
+  const shot = allyShot(f, enemy, owner, { delay: .1, companionDelayedLaunch: true });
+  owner.hp = 0;
+  finish(f);
+  assert.equal(shot.weakenAtRelease, undefined);
+  near(enemy.hp, 1000);
+}
+{
+  const { f, enemy } = projectileFixture();
+  const owner = { id: 'archer', type: 'archer', hp: 100, x: 0, y: 0 };
+  f.s.party.push(owner);
+  f.applyWeaken(owner, 3, 10);
+  allyShot(f, enemy, owner);
+  f.s.party = [];
+  f.applyWeaken(f.hero, 7, 10);
+  finish(f);
+  near(enemy.hp, 930);
+}
+{
+  const { f, enemy } = projectileFixture();
+  const owner = { id: 'soldier', type: 'soldier', hp: 100, x: 0, y: 0 };
+  f.s.party.push(owner);
+  f.applyWeaken(f.hero, 7, 10);
+  f.applyWeaken(owner, 2, 10);
+  assert(f.damage(enemy, 100, owner.id));
+  near(enemy.hp, 920);
+  f.clearWeaken(owner);
+  assert(f.damage(enemy, 100, owner.id));
+  near(enemy.hp, 820);
+}
+console.log('PASS universal derived damage, four hero classes, ally/pet ownership, stagger, cancellation, direct damage');

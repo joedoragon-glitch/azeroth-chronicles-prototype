@@ -469,17 +469,21 @@
       weakenFactor(unit) {
         return 1 - this.weakenState(unit).fraction;
       }
-      // Capture outgoing Weaken at release, preserving all live contact defenses.
+      // Derived offense only: no mutation of permanent or support stats.
+      // A released projectile supplies its actor's already captured factor.
+      effectiveDamage(actor, baseDamage, releaseFactor) {
+        return baseDamage * (releaseFactor ?? this.weakenFactor(actor));
+      }
       snapshotProjectileWeaken(projectile, owner) {
         projectile.weakenAtRelease ??= this.weakenFactor(owner);
       }
-      queueHeroProjectile(projectile) {
-        if (this.hero.class === 'ranger' && !(projectile.delay > 0))
-          this.snapshotProjectileWeaken(projectile, this.hero);
+      queueFriendlyProjectile(owner, projectile) {
+        if (!(projectile.delay > 0))
+          this.snapshotProjectileWeaken(projectile, owner);
         this.s.projectiles.push(projectile);
       }
       weakenedEnemyDamage(e) {
-        return e.damage * this.weakenFactor(e);
+        return this.effectiveDamage(e, e.damage);
       }
       tacticalHighestThreatTarget(e, fallback = this.hero) {
         const ledger = this.tacticalThreatSnapshot(e),
@@ -993,7 +997,7 @@
         })) return false;
         // Released projectiles retain their Weaken factor; other hits sample at
         // contact. Terrain impact commits final HP directly.
-        amount *= options?.projectileWeakenFactor ?? this.weakenFactor(origin);
+        amount = this.effectiveDamage(origin, amount, options?.projectileWeakenFactor);
         // Piercing bypasses defensive mitigation, not terrain, range or Ash misses.
         const piercing = source === 'hero' && options?.piercing === true;
         if (!piercing && this.enemyFort(e)) amount *= R.balance.fortifications.incomingMultiplier;
@@ -1535,6 +1539,7 @@
             p.dx = (e.x - caster.x) / distance;
             p.dy = (e.y - caster.y) / distance;
             delete p.companionDelayedLaunch;
+            this.snapshotProjectileWeaken(p, caster);
             this.event('projectileLaunch', {
               actor: 'companion',
               role: 'archer',
