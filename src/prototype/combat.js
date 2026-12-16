@@ -469,6 +469,15 @@
       weakenFactor(unit) {
         return 1 - this.weakenState(unit).fraction;
       }
+      // Capture outgoing Weaken at release, preserving all live contact defenses.
+      snapshotProjectileWeaken(projectile, owner) {
+        projectile.weakenAtRelease ??= this.weakenFactor(owner);
+      }
+      queueHeroProjectile(projectile) {
+        if (this.hero.class === 'ranger' && !(projectile.delay > 0))
+          this.snapshotProjectileWeaken(projectile, this.hero);
+        this.s.projectiles.push(projectile);
+      }
       weakenedEnemyDamage(e) {
         return e.damage * this.weakenFactor(e);
       }
@@ -982,9 +991,9 @@
         if (!options?.automaticBasic && this.skillBlocks(e, options?.skillShape, {
           source, criticalExecution: options?.criticalExecution,
         })) return false;
-        // Party-owned contact damage uses the same outgoing condition; terrain impact
-        // commits final HP directly and must not be weakened twice.
-        amount *= this.weakenFactor(origin);
+        // Released projectiles retain their Weaken factor; other hits sample at
+        // contact. Terrain impact commits final HP directly.
+        amount *= options?.projectileWeakenFactor ?? this.weakenFactor(origin);
         // Piercing bypasses defensive mitigation, not terrain, range or Ash misses.
         const piercing = source === 'hero' && options?.piercing === true;
         if (!piercing && this.enemyFort(e)) amount *= R.balance.fortifications.incomingMultiplier;
@@ -1493,6 +1502,7 @@
             p.dx = (e.x - hero.x) / distance;
             p.dy = (e.y - hero.y) / distance;
             delete p.rangerDelayedLaunch;
+            this.snapshotProjectileWeaken(p, hero);
             // This receipt belongs to the actual moving bow, not the
             // earlier event that scheduled several delayed shafts.
             this.event('projectileLaunch', {
@@ -1661,6 +1671,7 @@
                     skillShape || p.criticalExecution
                       ? {
                           rangedImpact: true, knockbackReceipt,
+                          projectileWeakenFactor: p.weakenAtRelease,
                           ...(p.encountersAtStart
                             ? { encountersAtStart: p.encountersAtStart }
                             : {}),
@@ -1671,7 +1682,7 @@
                           ...(p.criticalExecution
                             ? { criticalExecution: p.criticalExecution } : {}),
                         }
-                      : { rangedImpact: true, knockbackReceipt },
+                      : { rangedImpact: true, knockbackReceipt, projectileWeakenFactor: p.weakenAtRelease },
                   );
             if (this.s.mode === 'developer')
               this._developerCompanionProjectileInFlight = null;
@@ -1686,6 +1697,7 @@
                 p.source,
                 p.comboClass || this.hero.class,
                 !!p.automaticBasic,
+                p.weakenAtRelease,
               );
             if (landed && p.petSkillSlot) {
               const pet = this.s.party.find((unit) => unit.id === p.source && unit.type === 'pet');

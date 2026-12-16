@@ -75,3 +75,26 @@ for (const [slot, charged, lever] of [[2, true, 'slowDuration'], [5, false, 'dam
   }
 }
 console.log('PASS Ranger physical critical volleys: no early hits, one receipt, normal collision');
+
+/* #934: actual Rapid Arrows release timing and individual snapshot isolation. */
+{
+  const { g, enemy } = arena();
+  assert(g.cast(1, enemy.id, false));
+  const shots = [...g.s.projectiles];
+  assert.equal(shots.length, 3);
+  assert.equal(shots[0].weakenAtRelease, 1);
+  assert.equal(shots[1].weakenAtRelease, undefined);
+  assert.equal(shots[2].weakenAtRelease, undefined);
+  g.applyWeaken(g.hero, 2, 10);
+  g.updateProjectiles(.09);
+  g.updateProjectiles(.01);
+  assert.equal(shots[1].weakenAtRelease, .8);
+  assert.equal(shots[2].weakenAtRelease, undefined);
+  g.clearWeaken(g.hero);
+  g.updateProjectiles(.1);
+  g.updateProjectiles(.01);
+  assert.equal(shots[2].weakenAtRelease, 1);
+  for (let i = 0; i < 50 && g.s.projectiles.length; i++) g.updateProjectiles(.05);
+  assert.equal(g.s.projectiles.length, 0);
+}
+console.log('PASS #934 actual Rapid Arrows independent Weaken release receipts');
