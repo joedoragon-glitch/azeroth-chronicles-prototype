@@ -496,7 +496,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - **[Background Return to Title](BACKGROUND_RETURN_TO_TITLE_20261028.md)** — **Reference.** Visibility lifecycle, protected saving, guarded Continue and renderer recovery.
 - **[Compact HUD Crown Readout](COMPACT_HUD_CROWN_READOUT_20261029.md)** — **Reference.** Live localized Crown balance in the compact desktop/phone health row and icon-clipping follow-up.
 
-- [Adaptive Mobile HUD Implementation 20261027](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) — *Dated record.* Explains how adaptive mobile HUD was to be integrated, with its checkpoint-specific implementation evidence.
+- **[Active draft #944: town safety, hero status menu and contextual tutorial](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md)** — Maintained workstream contract and exact evidence; town safety gate first, HUD/tutorial implementation suspended, further adaptive visibility awaits owner design. October #519 material is historical.
 - [Field Onboarding DEV161](FIELD_ONBOARDING_DEV161.md) — *Dated record.* Describes field onboarding decisions, constraints or engineering observations from its original development checkpoint.
 - [Game Menus DEV157](GAME_MENUS_DEV157.md) — *Dated record.* Explains game menus player interaction or interface readability choices.
 - [HUD Option B PC Phone 20261025](HUD_OPTION_B_PC_PHONE_20261025.md) — *Dated record.* Explains HUD option b pc phone player interaction or interface readability choices.
