@@ -1,90 +1,69 @@
-name: PR 934 corrected original fixtures and Thornfang follow-up
+name: PR 934 TRUE cycle, terrain and flight follow-up
 on:
   push:
     branches: ['diagnostics/934-regression-reconciliation']
 permissions:
   contents: read
 jobs:
-  corrected:
+  targeted:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 352301e014f70a46781f8665aad24d670cca5927
+          ref: 70c06d60cab8a752e955910c274fef1c1776c5db
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
-      - name: Verify four corrected original cases and unchanged daylight suite
+      - name: Check actual F01 and diagnose F02 and F12
         shell: bash
         run: |
           set -eu
-          test "$(git rev-parse HEAD)" = "352301e014f70a46781f8665aad24d670cca5927"
-          mkdir -p "$RUNNER_TEMP/934-original"
-          node <<'NODE' 2>&1 | tee "$RUNNER_TEMP/934-original/corrected.log"
+          test "$(git rev-parse HEAD)" = "70c06d60cab8a752e955910c274fef1c1776c5db"
+          mkdir -p "$RUNNER_TEMP/934-batch2"
+          node <<'NODE' 2>&1 | tee "$RUNNER_TEMP/934-batch2/results.log"
           const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),assert=require('node:assert/strict');
-          for(const [file,names] of [
-            ['audit-regressions.test.cjs',['F10 minor refuge','F20 legacy region']],
-            ['prototype.test.cjs',['Mixed species resets','Peace is reachable']]
-          ]){
-            const filename=path.resolve('tests',file);
-            let source=fs.readFileSync(filename,'utf8');
-            assert(source.includes('function test(name,fn){'));
-            source=source.replace('function test(name,fn){','function test(name,fn){if(!'+JSON.stringify(names)+'.some(p=>name.startsWith(p)))return;');
+          const C=require('./src/prototype/engine.js'),{completeFieldOpening}=require('./tests/helpers/field-opening.cjs');
+          let failures=0;
+          function check(name,fn){try{fn();console.log('PASS '+name)}catch(e){failures++;console.error('FAIL '+name+'\n'+e.stack)}}
+          function original(prefix,transform=x=>x){
+            const filename=path.resolve('tests/audit-regressions.test.cjs');
+            let s=fs.readFileSync(filename,'utf8');
+            assert(s.includes('function test(name,fn){'));
+            s=transform(s).replace('function test(name,fn){','function test(name,fn){if(!name.startsWith('+JSON.stringify(prefix)+'))return;');
             const m=new Module(filename,module);m.filename=filename;m.paths=Module._nodeModulePaths(path.dirname(filename));
-            m._compile(source,filename);
+            process.exitCode=0;m._compile(s,filename);const code=process.exitCode;process.exitCode=0;assert.equal(code,0);
           }
-          NODE
-          test "$(grep -c '^PASS ' "$RUNNER_TEMP/934-original/corrected.log")" = 4
-          node tests/daylight-cycle.test.cjs 2>&1 | tee "$RUNNER_TEMP/934-original/daylight.log"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: 934-corrected-original-cases
-          path: ${{ runner.temp }}/934-original/
-          retention-days: 30
-  thornfang:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 352301e014f70a46781f8665aad24d670cca5927
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm ci --ignore-scripts
-      - name: Diagnose original F01 and F02 after native opening admission
-        shell: bash
-        run: |
-          set -eu
-          test "$(git rev-parse HEAD)" = "352301e014f70a46781f8665aad24d670cca5927"
-          mkdir -p "$RUNNER_TEMP/934-thorn"
-          node <<'NODE' 2>&1 | tee "$RUNNER_TEMP/934-thorn/observations.log"
-          const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),assert=require('node:assert/strict');
-          const filename=path.resolve('tests/audit-regressions.test.cjs');
-          let source=fs.readFileSync(filename,'utf8');
-          const prefix='function test(name,fn){';
-          assert(source.includes(prefix));
-          source=source.replace(prefix,prefix+'if(!["F01 normal-normal-TRUE","F02 sealed boss"].some(p=>name.startsWith(p)))return;');
-          const original='const c=fresh(),e=boss(c);';
-          let changes=0;
-          source=source.split('\n').map(line=>{
-            if(!line.startsWith("test('F01 ")&&!line.startsWith("test('F02 "))return line;
-            assert(line.includes(original));
-            changes++;
-            return line.replace(original,'const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());const e=boss(c);assert(e&&e.family==="thorn");c.admitOpeningHeroAttack(e);');
-          }).join('\n');
-          assert.equal(changes,2);
-          const m=new Module(filename,module);m.filename=filename;m.paths=Module._nodeModulePaths(path.dirname(filename));
-          m._compile(source,filename);
+          check('F01 exact corrected original',()=>original('F01 normal-normal-TRUE'));
+          check('F02 verified obstruction separates ground and directed damage; blocked pursuit reset',()=>{
+            const c=new C('normal','paladin',()=>.9);completeFieldOpening(c);c.xp(c.xpRequired());
+            const e=c.zone().enemies.find(e=>e.family==='thorn'&&e.type==='boss');assert(e);
+            c.s.party=[];c.s.mercyTime=0;c.zone().enemies=[e];c.zone().props=[];
+            Object.assign(e,{x:1100,y:1000,home:{x:1100,y:1000}});Object.assign(c.hero,{x:1300,y:1000,maxHp:10000,hp:10000});
+            c.zone().props.push({x:1100,y:930,r:45},{x:1100,y:1070,r:45},{x:1030,y:1000,r:45},{x:1200,y:1000,r:45});
+            assert(!c.blocked(e.x,e.y));assert(!c.blocked(c.hero.x,c.hero.y));assert(!c.line(e,c.hero),'actual east wall blocks caster line');
+            c.admitOpeningHeroAttack(e);c.engage(e);assert(e.aggro);c.rollSkillBlock=()=>.999;
+            const area={x:1300,y:1000,fromX:1100,fromY:1000,angle:0,radius:400,coefficient:1};
+            const hp=c.hero.hp;c.resolveArea(e,{...area,kind:'circle'});assert(c.hero.hp<hp,'PT-007 committed ground blast hits behind wall');
+            const after=c.hero.hp;
+            for(const kind of ['line','cone','sector']){c.resolveArea(e,{...area,kind});assert.equal(c.hero.hp,after,kind+' physical LOS blocks contact');}
+            const originalFollow=c.follow;c.follow=()=>false;
+            for(let i=0;i<140;i++)c.updateEnemies(.1);
+            c.follow=originalFollow;
+            console.log('RESET',JSON.stringify({aggro:e.aggro,returning:e.returning,noProgress:e.noProgress,events:c.s.statistics.events.filter(x=>x.type==='reset')}));
+            assert(c.s.statistics.events.some(x=>x.type==='reset'));assert(!e.aggro);
+          });
+          check('F12 with current authored flight velocity and distance',()=>original('F12 ranged basics',s=>{
+            const old1='assert.equal(p.speed,e.shotSpeed*C.rules.rangedEnemyCombat.projectileMultiplier)',old2='assert.equal(c.s.projectiles[0].speed,260*C.rules.enemyProjectileMultiplier)';
+            assert(s.includes(old1)&&s.includes(old2));return s.replace(old1,'assert.equal(p.speed,850);assert(Math.abs(p.speed*p.life-650)<1e-8)').replace(old2,'assert.equal(c.s.projectiles[0].speed,720)');
+          }));
+          console.log('DIAGNOSTIC_FAILURES',failures);process.exitCode=failures?1:0;
           NODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: 934-thornfang-causal-followup
-          path: ${{ runner.temp }}/934-thorn/
+          name: 934-batch2-evidence
+          path: ${{ runner.temp }}/934-batch2/
           retention-days: 30
