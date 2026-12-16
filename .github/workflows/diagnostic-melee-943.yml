@@ -1,0 +1,78 @@
+name: PR 943 exact-candidate combat visual evidence
+on:
+  push:
+    branches: ['diagnostics/melee-visual-retry-943']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 495b0378a0057cecb5de28938f5fad605f99ebee
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Verify exact candidate
+        run: test "$(git rev-parse HEAD)" = "495b0378a0057cecb5de28938f5fad605f99ebee"
+      - name: Native enemy special event matrix
+        run: node tests/enemy-vfx-events.test.cjs
+      - name: Native normal and TRUE boss Canvas matrix
+        if: ${{ !cancelled() }}
+        run: node tests/enemy-vfx-art.test.cjs
+      - name: Real heritage gameplay receipts
+        if: ${{ !cancelled() }}
+        run: node tests/rogue-charm-heritage-night.test.cjs
+      - name: Expanded melee and heritage renderer checks
+        if: ${{ !cancelled() }}
+        run: node tests/melee-feedback-reach.test.cjs
+      - name: Current sprite evidence reconciliation
+        if: ${{ !cancelled() }}
+        run: node tests/sprite-scope.test.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 495b0378a0057cecb5de28938f5fad605f99ebee
+          persist-credentials: false
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: diagnostic
+          sparse-checkout: |
+            tests/diagnostic-boss-943.cjs
+            tests/diagnostic-heritage-943.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser tools and validate source
+        working-directory: candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "495b0378a0057cecb5de28938f5fad605f99ebee"
+          npm ci --ignore-scripts
+          npx playwright install chromium --with-deps
+          node scripts/build.cjs --check
+          cp ../diagnostic/tests/diagnostic-*-943.cjs tests/
+      - name: Browser boss catalog captures
+        working-directory: candidate
+        run: node tests/diagnostic-boss-943.cjs
+      - name: Browser Charmed heritage captures
+        if: ${{ !cancelled() }}
+        working-directory: candidate
+        run: node tests/diagnostic-heritage-943.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr943-495b0378a005-combat-captures
+          path: |
+            candidate/test-results/enemy-vfx-catalog-chromium/
+            candidate/test-results/charm-heritage-943/
+          if-no-files-found: warn
