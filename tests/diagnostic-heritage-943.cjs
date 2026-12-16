@@ -24,10 +24,38 @@ fs.mkdirSync(out,{recursive:true});
  await page.evaluate(()=>{Prototype.closeMenu();Prototype.game.tick=()=>{};window.requestAnimationFrame=()=>0;});
  const results=await page.evaluate(()=>{
  const g=Prototype.game,r=Prototype.renderer,C=g.constructor,R=C.rules;
- const report=[], images=[];
+ const report=[], images=[], basicReport=[], failures=[];
+ const capture=(name)=>images.push({name,url:document.querySelector('canvas').toDataURL('image/png')});
+ const prepare=(cls,dx,dy)=>{
+   g.enter('vale');g.s.party=[];g.s.charmCaptures={};g.s.projectiles=[];g.s.hazards=[];g.s.mercyTime=0;g.s.valeFieldAwakened=true;g.s.time+=100;
+   const z=g.zone();z.enemies=[];z.props=[];z.buildings=[];z.nodes=[];z.npcs=[];
+   Object.assign(g.hero,{class:cls,x:1000,y:1000,order:null,hp:100000,maxHp:100000,immune:0,mp:10000,maxMp:10000});
+   g.line=()=>true;g.rangedLine=()=>true;
+   const e=g.makeEnemy({species:'goblin',name:'Melee fixture',hp:10000,level:1,damage:8,gold:0,xp:0},{x:1000+dx,y:1000+dy});
+   e.aggro=false;e.returning=false;z.enemies.push(e);
+   g.damage(e,1,'hero');g.engage(e,true);e.hp=e.maxHp=10000;
+   g.effects=[];r.update(10);g.s.skillBlockRngState=0x12345678;
+   return e;
+ };
+ for(const [kind,dx,dy] of [['paladin',120,0],['paladin',0,-120],['paladin',80,80],['enemy',70,0],['enemy',0,-70],['soldier',70,0],['pet',70,0]]){
+   const label='melee-'+kind+'-'+dx+'-'+dy;
+   try {
+    const e=prepare('paladin',dx,dy);const hp=e.hp;
+    let accepted=true;
+    if(kind==='paladin') accepted=g.cast(1,e.id,false,null,true);
+    else if(kind==='enemy') g.enemyStartBasic(e,g.hero,false);
+    else {g.s.true.thorn=g.s.normal.thorn=true;const u=g.unit(kind,1000,1000,kind==='pet'?'thorn':null);g.s.party=[u];accepted=kind==='soldier'?g.companionCoverAttack(u,e,true):g.petDefensiveCounter(u,e);}
+    const events=g.effects.slice();
+    if(!accepted||!events.some(f=>f.type==='swing'||f.type==='meleeReachCue'||f.type==='heroSkillCast'))throw Error('No committed release');
+    r.queue(g.effects.splice(0));r.draw();capture(label+'-release');
+    for(const [i,dt] of [0.06,0.06,0.08].entries()){r.update(dt);r.draw();capture(label+'-phase-'+i);}
+    basicReport.push({label,accepted,events:events.filter(f=>['swing','meleeReachCue','heroSkillCast','melee'].includes(f.type)),damage:hp-e.hp});
+   }catch(e){failures.push(label+': '+String(e));}
+ }
  const names=new Map([...C.data.species.flat().map(row=>[row[0],row[1]]),['wraith','Lantern wraith'],['stalker','Ash stalker']]);
  const defs=[...Object.entries(R.balance.companions.charmHeritage).map(([species,def])=>({species,def,kind:'heritage'})),...Object.entries(R.balance.companions.charmNightNative).map(([species,def])=>({species,def,kind:'native'}))];
  for(const {species,def,kind} of defs){
+ try {
  g.enter('vale');g.s.party=[];g.s.charmCaptures={};g.s.projectiles=[];g.s.hazards=[];g.s.mercyTime=0;g.s.valeFieldAwakened=true;g.s.time+=100;
  const z=g.zone();z.enemies=[];z.props=[];z.buildings=[];z.nodes=[];z.npcs=[];
  Object.assign(g.hero,{class:'rogue',x:1000,y:1000,order:null,hp:100000,maxHp:100000});
@@ -39,21 +67,26 @@ fs.mkdirSync(out,{recursive:true});
  g.s.party.push(u);g.s.charmCaptures[u.id]={...origin};
  if(!g.isCharmedCompanion(u))throw Error('Invalid capture ledger '+species);
  const e=g.makeEnemy({species:'goblin',name:'Heritage fixture',hp:10000,level:1,damage:1,gold:0,xp:0},{x:1070,y:1000});
- e.aggro=false;e.returning=false;z.enemies.push(e);g.engage(e,true);e.hp=e.maxHp=10000;g.effects=[];r.update(10);
+ e.aggro=false;e.returning=false;z.enemies.push(e);g.damage(e,1,'hero');g.engage(e,true);e.hp=e.maxHp=10000;g.effects=[];r.update(10);
+ // Deterministic real skill-block stream (not a bypass): high first roll.
+ g.s.skillBlockRngState=0x12345678;
  if(!g.charmedSpeciesSpecial(u,e,def,kind))throw Error('Cast refused '+species+'/'+kind);
  const event=g.effects.find(f=>f.type==='charmHeritage');
- if(!event||event.hitCount<1||e.hp>=10000)throw Error('No lawful contact '+species+'/'+kind);
+ if(!event||event.hitCount<1||e.hp>=10000)throw Error('No lawful contact '+species+'/'+kind+'; events='+JSON.stringify(g.effects.map(f=>f.type))+'; hp='+e.hp);
  r.queue(g.effects.splice(0));r.update(0.1);const before=JSON.stringify(g.snapshot());r.draw();
  if(JSON.stringify(g.snapshot())!==before)throw Error('Render mutated state '+species);
- images.push({name:species+'-'+kind,url:document.querySelector('canvas').toDataURL('image/png')});
+ capture(species+'-'+kind+'-early');
+ r.update(0.12);r.draw();capture(species+'-'+kind+'-late');
  report.push({species,kind,name:def.name,shape:event.shape,hitCount:event.hitCount,release:[event.releaseX,event.releaseY],center:[event.x,event.y],angle:event.angle});
+ }catch(e){failures.push(species+'/'+kind+': '+String(e));}
  }
- return {report,images};
+ return {report,images,basicReport,failures};
  });
- assert.equal(results.report.length,14);assert.deepEqual(errors,[]);
- fs.writeFileSync(path.join(out,viewport.width+'-receipts.json'),JSON.stringify(results.report,null,2));
+ fs.writeFileSync(path.join(out,viewport.width+'-receipts.json'),JSON.stringify({heritage:results.report,melee:results.basicReport,failures:results.failures,pageErrors:errors},null,2));
  for(const f of results.images)fs.writeFileSync(path.join(out,viewport.width+'-'+f.name+'.png'),Buffer.from(f.url.split(',')[1],'base64'));
- console.log('PASS '+viewport.width+'px: all 14 real heritage/native releases and browser draws');
+ console.log('CAPTURES '+viewport.width+'px: '+results.report.length+'/14 real heritage/native releases, '+results.basicReport.length+'/7 melee scenarios');
+ if(results.failures.length||errors.length){console.error(JSON.stringify({failures:results.failures,pageErrors:errors}));process.exitCode=1;}
+ if(results.report.length!==14||results.basicReport.length!==7)process.exitCode=1;
  await page.close();
  }
  }finally{await browser?.close();server.close();}
