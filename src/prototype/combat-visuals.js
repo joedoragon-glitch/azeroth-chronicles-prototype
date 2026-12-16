@@ -1223,8 +1223,8 @@
         );
       } else if (e.type === 'spell' && [5, 7, 8].includes(e.slot) && Number.isFinite(e.radius))
         push(e, 'ability', e.slot === 8 ? 0.85 : 0.65, 5);
-      else if (e.type === 'swing')
-        push(e, 'swing', e.combo === 3 ? 0.32 : e.combo ? 0.25 : 0.18, 2);
+      else if (e.type === 'swing' || e.type === 'meleeReachCue')
+        push(e, 'swing', e.combo === 3 ? 0.34 : 0.26, 2);
       else if (e.type === 'basicComboFinisher') push(e, e.type, 0.45, 4);
       else if (e.type === 'petSkill') {
         // Ranged roles do not turn their instant line skills into traveling
@@ -1294,6 +1294,70 @@
       }
     }
     return next;
+  }
+  // Presentation-only geometry from the committed release receipt. Both
+  // Canvas and the Pixi overlay use this painter; never infer a hit from it.
+  function meleeSweepGeometry(screen, f, reduced = false) {
+    if (![f.x, f.y, f.targetX, f.targetY].every(Number.isFinite)) return [];
+    const from = screen({ x: f.x, y: f.y }),
+      to = screen({ x: f.targetX, y: f.targetY }),
+      dx = to.x - from.x,
+      dy = to.y - from.y,
+      distance = Math.hypot(dx, dy);
+    if (!Number.isFinite(distance) || distance < 0.001) return [];
+    const ux = dx / distance, uy = dy / distance,
+      nx = -uy, ny = ux,
+      start = { x: from.x, y: from.y - (f.boss ? 24 : 16) },
+      end = { x: to.x, y: to.y - 13 },
+      organic = ['claw', 'wet', 'ash', 'spectral'].includes(f.material) ||
+        f.role === 'pet' || f.weapon === 'claw',
+      sides = f.combo === 3 || organic ? [-1, 1] : [f.combo === 2 ? -1 : 1],
+      bend = Math.min(f.boss ? 30 : 23, Math.max(5, distance * 0.23)),
+      progress = reduced ? 0.55 : Math.max(0, Math.min(1, 1 - f.life / f.max));
+    return sides.map((side) => ({
+      start: {
+        x: start.x + ux * distance * 0.09 + nx * side * bend * 0.35,
+        y: start.y + uy * distance * 0.09 + ny * side * bend * 0.35,
+      },
+      control: {
+        x: (start.x + end.x) / 2 + nx * side * bend * (1.1 - 0.35 * progress),
+        y: (start.y + end.y) / 2 + ny * side * bend * (1.1 - 0.35 * progress),
+      },
+      end: { x: end.x, y: end.y },
+    }));
+  }
+  function meleeSweep(ctx, screen, f, { reduced = false, color } = {}) {
+    const curves = meleeSweepGeometry(screen, f, reduced);
+    if (!curves.length) return false;
+    const fade = Math.max(0, Math.min(1, f.life / Math.min(f.max, 0.17))),
+      heavy = f.boss || f.combo === 3,
+      palette = {
+        steel: '#d4e3eb', wood: '#d4b48b', stone: '#c0b9ae',
+        bone: '#e5dec7', claw: '#e4b5a1', wet: '#b2d1c6',
+        ash: '#e8ad91', spectral: '#b7d0e8',
+      },
+      stroke = color || palette[f.material] || (f.weapon === 'claw' ? palette.claw : palette.steel),
+      width = heavy ? 3.5 : 2.8;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const curve of curves) {
+      const trace = () => {
+        ctx.beginPath();
+        ctx.moveTo(curve.start.x, curve.start.y);
+        ctx.quadraticCurveTo(curve.control.x, curve.control.y, curve.end.x, curve.end.y);
+        ctx.stroke();
+      };
+      ctx.strokeStyle = stroke;
+      ctx.globalAlpha = fade * 0.24;
+      ctx.lineWidth = width * 2.4;
+      trace();
+      ctx.globalAlpha = fade * 0.92;
+      ctx.lineWidth = width;
+      trace();
+    }
+    ctx.restore();
+    return true;
   }
   function contact(ctx, screen, f) {
     const p = screen(f),
@@ -1524,6 +1588,8 @@
     enemySupportStatus,
     chargeInterrupted,
     queue,
+    meleeSweepGeometry,
+    meleeSweep,
     contact,
     ability,
     hazardKind,
