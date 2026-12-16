@@ -1301,70 +1301,102 @@
     if (![f.x, f.y, f.targetX, f.targetY].every(Number.isFinite)) return [];
     const from = screen({ x: f.x, y: f.y }),
       to = screen({ x: f.targetX, y: f.targetY }),
-      dx = to.x - from.x,
-      dy = to.y - from.y,
+      origin = { x: from.x, y: from.y - (f.boss ? 24 : 16) },
+      end = { x: to.x, y: to.y - 13 },
+      dx = end.x - origin.x, dy = end.y - origin.y,
       distance = Math.hypot(dx, dy);
     if (!Number.isFinite(distance)) return [];
-    // Overlapping actors have no meaningful direction. Show a compact local
-    // release rather than inventing an aim or suppressing the action entirely.
-    if (distance < 0.001) {
-      const y = from.y - (f.boss ? 24 : 16);
+    // Coincident actors do not have a meaningful aim. Retain a compact swipe.
+    if (Math.hypot(to.x - from.x, to.y - from.y) < 0.001)
       return [{
-        start: { x: from.x - 12, y: y + 6 },
-        control: { x: from.x, y: y - 18 },
-        end: { x: from.x + 12, y: y + 6 },
+        start: { x: origin.x - 12, y: origin.y + 6 },
+        control: { x: origin.x - 7, y: origin.y - 14 },
+        end: { x: origin.x, y: origin.y - 8 },
+        followControl: { x: origin.x + 9, y: origin.y - 3 },
+        followEnd: { x: origin.x + 12, y: origin.y + 6 },
       }];
-    }
     const ux = dx / distance, uy = dy / distance,
       nx = -uy, ny = ux,
-      start = { x: from.x, y: from.y - (f.boss ? 24 : 16) },
-      end = { x: to.x, y: to.y - 13 },
       organic = ['claw', 'wet', 'ash', 'spectral'].includes(f.material) ||
         f.role === 'pet' || f.weapon === 'claw',
       sides = f.combo === 3 || organic ? [-1, 1] : [f.combo === 2 ? -1 : 1],
-      bend = Math.min(f.boss ? 30 : 23, Math.max(5, distance * 0.23)),
-      progress = reduced ? 0.55 : Math.max(0, Math.min(1, 1 - f.life / f.max));
+      // A foreshortened weapon-tip arc: approach near the wielder, cross the
+      // intended contact tangentially, then turn inward on follow-through.
+      // Side excursions are bounded at close range and do not grow into AoE.
+      span = Math.min(f.boss ? 35 : 26, Math.max(3, distance * (organic ? 0.29 : 0.40))),
+      point = (forward, lateral) => ({
+        x: origin.x + ux * forward + nx * lateral,
+        y: origin.y + uy * forward + ny * lateral,
+      });
     return sides.map((side) => ({
-      start: {
-        x: start.x + ux * distance * 0.09 + nx * side * bend * 0.35,
-        y: start.y + uy * distance * 0.09 + ny * side * bend * 0.35,
-      },
-      control: {
-        x: (start.x + end.x) / 2 + nx * side * bend * (1.1 - 0.35 * progress),
-        y: (start.y + end.y) / 2 + ny * side * bend * (1.1 - 0.35 * progress),
-      },
-      end: { x: end.x, y: end.y },
+      start: point(distance * 0.28, span * side * 0.88),
+      control: point(distance, span * side * 1.24),
+      end,
+      followControl: point(distance, -span * side * 0.66),
+      followEnd: point(distance * 0.62, -span * side * 0.82),
     }));
   }
   function meleeSweep(ctx, screen, f, { reduced = false, color } = {}) {
     const curves = meleeSweepGeometry(screen, f, reduced);
     if (!curves.length) return false;
-    const fade = Math.max(0, Math.min(1, f.life / Math.min(f.max, 0.17))),
+    const age = Math.max(0, Math.min(1, 1 - f.life / f.max)),
+      fade = Math.max(0, Math.min(1, f.life / Math.min(f.max, 0.15))),
       heavy = f.boss || f.combo === 3,
+      organic = ['claw', 'wet', 'ash', 'spectral'].includes(f.material) ||
+        f.role === 'pet' || f.weapon === 'claw',
       palette = {
         steel: '#d4e3eb', wood: '#d4b48b', stone: '#c0b9ae',
         bone: '#e5dec7', claw: '#e4b5a1', wet: '#b2d1c6',
         ash: '#e8ad91', spectral: '#b7d0e8',
       },
-      stroke = color || palette[f.material] || (f.weapon === 'claw' ? palette.claw : palette.steel),
-      width = heavy ? 3.5 : 2.8;
+      stroke = color || palette[f.material] || (organic ? palette.claw : palette.steel),
+      width = heavy ? 4.4 : organic ? 2.3 : 3.6,
+      // Release is synchronous with actual contact. Begin at the cut, with
+      // the approach visible as afterimage, then reveal the follow-through
+      // and retire the trailing edge. Never delay or predict a hit marker.
+      lo = reduced ? 0 : Math.max(0, (age - 0.18) * 0.78),
+      hi = reduced ? 1 : Math.min(1, 0.63 + age * 1.8),
+      at = (curve, t) => {
+        const first = t <= 0.5, v = first ? 2 * t : 2 * t - 1,
+          u = 1 - v,
+          a = first ? curve.start : curve.end,
+          b = first ? curve.control : curve.followControl,
+          c = first ? curve.end : curve.followEnd;
+        return { x: u*u*a.x + 2*u*v*b.x + v*v*c.x,
+          y: u*u*a.y + 2*u*v*b.y + v*v*c.y };
+      };
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (const curve of curves) {
-      const trace = () => {
-        ctx.beginPath();
-        ctx.moveTo(curve.start.x, curve.start.y);
-        ctx.quadraticCurveTo(curve.control.x, curve.control.y, curve.end.x, curve.end.y);
-        ctx.stroke();
-      };
+      // Bounded tapered ribbon rather than a uniformly bright connecting
+      // line. Darker materials retain their own color and organic double rake.
+      const left = [], right = [], mid = [], n = 16;
+      for (let i = 0; i <= n; i++) {
+        const q = i / n, t = lo + (hi - lo) * q,
+          p = at(curve, t),
+          a = at(curve, Math.max(0, t - 0.004)),
+          b = at(curve, Math.min(1, t + 0.004)),
+          dx = b.x - a.x, dy = b.y - a.y,
+          len = Math.hypot(dx, dy) || 1,
+          w = width * (0.08 + 0.92 * Math.sin(Math.PI * q)) *
+            (0.78 + 0.22 * Math.sin(Math.PI * t));
+        left.push({ x: p.x - dy / len * w, y: p.y + dx / len * w });
+        right.push({ x: p.x + dy / len * w * 0.42, y: p.y - dx / len * w * 0.42 });
+        mid.push(p);
+      }
+      ctx.fillStyle = stroke;
+      ctx.globalAlpha = fade * (organic ? 0.43 : 0.49);
+      ctx.beginPath();
+      [...left, ...right.reverse()].forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+      ctx.closePath();
+      ctx.fill();
       ctx.strokeStyle = stroke;
-      ctx.globalAlpha = fade * 0.24;
-      ctx.lineWidth = width * 2.4;
-      trace();
-      ctx.globalAlpha = fade * 0.92;
-      ctx.lineWidth = width;
-      trace();
+      ctx.globalAlpha = fade * 0.88;
+      ctx.lineWidth = heavy ? 1.8 : 1.3;
+      ctx.beginPath();
+      mid.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+      ctx.stroke();
     }
     ctx.restore();
     return true;
