@@ -44,6 +44,9 @@ try {
     game.zone().props = [];
     game.zone().buildings = [];
     Object.assign(game.hero, { x: 1000, y: 1000, order: null });
+    // Critical rolls and skill blocks are independent. Geometry and mastery
+    // need two legal landed rolls (0.5172, 0.9486) for the wolf's two targets.
+    game.s.skillBlockRngState = 0x12345680;
     return game;
   }
   function ally(game, species) {
@@ -164,6 +167,17 @@ try {
   assert(near.hp < near.maxHp);
   assert.equal(far.hp, far.maxHp, 'cone excludes enemies behind caster');
   assert.equal(side.hp, side.maxHp, 'cone excludes outside angle');
+  // A legal block still commits the cast and cooldown without a hit.
+  const blocked = fresh(), thrower = ally(blocked, 'goblin'), guarded = foe(blocked);
+  blocked.s.skillBlockRngState = 1;
+  const dust = R.balance.companions.charmHeritage.goblin;
+  assert(blocked.charmedSpeciesSpecial(thrower, guarded, dust));
+  assert.equal(guarded.hp, guarded.maxHp);
+  assert.equal(thrower.skill3Cd, dust.cooldown);
+  assert(blocked.effects.some(e => e.type === 'skillBlocked'));
+  assert(blocked.effects.some(e => e.type === 'charmHeritage'));
+  assert(!blocked.effects.some(e => e.type === 'hit'));
+
   const crowd = fresh(), wolf = ally(crowd, 'wolf'), victims = [
     foe(crowd, 1045, 1000), foe(crowd, 1045, 1020),
     foe(crowd, 1035, 1040),

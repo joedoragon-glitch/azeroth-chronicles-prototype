@@ -1203,6 +1203,27 @@
               ? cfg.ringleaderWeight
               : 1;
       }
+      // A committed basic release is visible even if the damage is refused.
+      // Keep the existing landed-only melee event and foley at each caller.
+      companionMeleeBasicDamage(u, target, criticalReceipt) {
+        const weapon = u.charmOrigin ? 'claw' : 'sword';
+        this.effects.push({
+          type: 'meleeReachCue',
+          actor: 'companion',
+          role: 'soldier',
+          source: u.id,
+          weapon,
+          material: u.charmOrigin ? 'claw' : 'steel',
+          x: u.x,
+          y: u.y,
+          targetX: target.x,
+          targetY: target.y,
+        });
+        return this.developerCompanionDamage(
+          u, 'Basic attack', target,
+          this.troopCriticalDamage(criticalReceipt, this.companionBasicAttackDamage(u)),
+        );
+      }
       companionCoverAttack(u, e, basicOnly = false) {
         if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, e, 0)) return false;
         if (!basicOnly && this.companionCoveringShot(u, e)) return true;
@@ -1238,10 +1259,7 @@
             this.developerCompanionTrackProjectile(u, 'Basic attack', this.s.projectiles.at(-1));
           return true;
         }
-        const hit = this.developerCompanionDamage(
-          u, 'Basic attack', e,
-          this.troopCriticalDamage(criticalReceipt, this.companionBasicAttackDamage(u)),
-        );
+        const hit = this.companionMeleeBasicDamage(u, e, criticalReceipt);
         if (hit)
           this.event('melee', {
             actor: 'companion',
@@ -1481,9 +1499,7 @@
           });
           if (this.s.mode === 'developer')
             this.developerCompanionTrackProjectile(u, 'Basic attack', this.s.projectiles.at(-1));
-        } else if (this.developerCompanionDamage(u, 'Basic attack', e, this.troopCriticalDamage(
-            criticalReceipt, this.companionBasicAttackDamage(u),
-          )))
+        } else if (this.companionMeleeBasicDamage(u, e, criticalReceipt))
           this.event('melee', {
             actor: 'companion',
             role: 'soldier',
@@ -2272,6 +2288,9 @@
             u, this.companionAttackDamage(u) * def.multiplier *
               (1 + tier * damageGrowth)),
           damage = enhance(base, 'damage');
+        // Freeze presentation coordinates before damage, push or flank movement.
+        const visualCenter = { x: center.x, y: center.y },
+          release = { x: u.x, y: u.y };
         let landed = 0, actualDamage = 0;
         const previousDirect = this.developerCompanionBeginDirect(u, def.name);
         for (const e of victims) {
@@ -2327,8 +2346,9 @@
         charmedSquadSkills.set(this, team);
         this.event('charmHeritage', {
           source: u.id, actor: 'companion', species, name: def.name,
-          kind, x: center.x, y: center.y,
+          kind, x: visualCenter.x, y: visualCenter.y,
           fromX: from.x, fromY: from.y, range: def.range,
+          releaseX: release.x, releaseY: release.y, angle: facing,
           shape: def.shape, radius: def.radius || 0,
           halfWidth: def.halfWidth || 0, halfAngle: def.halfAngle || 0,
           hitCount: landed, critical: !!receipt?.critical,
@@ -4107,9 +4127,7 @@
         else if (u.cd <= 0) {
           u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
           const criticalReceipt = this.troopCriticalRelease(u, 'basic');
-          if (this.developerCompanionDamage(u, 'Basic attack', e, this.troopCriticalDamage(
-            criticalReceipt, this.companionBasicAttackDamage(u),
-          )))
+          if (this.companionMeleeBasicDamage(u, e, criticalReceipt))
             this.event('melee', {
               actor: 'companion',
               role: 'soldier',
@@ -4451,9 +4469,7 @@
                   });
                   if (this.s.mode === 'developer')
                     this.developerCompanionTrackProjectile(u, 'Basic attack', this.s.projectiles.at(-1));
-                } else if (this.developerCompanionDamage(u, 'Basic attack', pursuer, this.troopCriticalDamage(
-            criticalReceipt, this.companionBasicAttackDamage(u),
-          )))
+                } else if (this.companionMeleeBasicDamage(u, pursuer, criticalReceipt))
                   this.event('melee', {
                     actor: 'companion',
                     role: 'soldier',
