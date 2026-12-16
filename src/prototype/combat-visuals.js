@@ -1432,13 +1432,13 @@
     ctx.fill();
     // The broad cleaving arc traverses the actual sector. Its trailing edge
     // opens inward, rather than outlining a triangle with straight spokes.
-    const head = reduced ? 1 : Math.min(1, 0.56 + age * 0.92),
-      tail = reduced ? 0 : Math.max(0, age * 0.62 - 0.12),
+    const head = reduced ? 1 : Math.min(1, 0.56 + age * 0.82),
+      tail = reduced ? 0 : Math.max(0, age * 0.50 - 0.16),
       n = 20, outer = [], inner = [];
     for (let i = 0; i <= n; i++) {
       const q = i / n, phase = tail + (head - tail) * q,
         an = angle - half + 2 * half * phase,
-        outerR = range * (0.52 + 0.48 * Math.sin(Math.PI * phase)),
+        outerR = range * (0.10 + 0.90 * Math.sin(Math.PI * phase)),
         thickness = range * (0.008 + 0.105 * Math.sin(Math.PI * q));
       outer.push(point(outerR, an));
       inner.push(point(Math.max(0, outerR - thickness), an));
@@ -1495,9 +1495,6 @@
       // Keep the true rim visible, with two opposing glints fading into it.
       const rim = circlePoints(center, f.radius, 48);
       polygon(ctx, screen, rim);
-      ctx.globalAlpha = fade * 0.08;
-      ctx.fillStyle = hue;
-      ctx.fill();
       ctx.globalAlpha = fade * 0.35;
       ctx.lineWidth = 1;
       ctx.stroke();
