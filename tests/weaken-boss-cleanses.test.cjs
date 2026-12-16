@@ -52,3 +52,116 @@ assert.equal(g.weakenState(dread).count,4);
 assert.equal(g.weakenState(excluded).count,5);
 assert.equal(excluded.cd,8);
 console.log('PASS native Parens Patriae, Equalisation and Creep Feeding release interactions');
+
+/* #934: Native Wither admission, damage budget, healing and Dreadmaw cleanup.
+ * Controlled encounter: movement, unrelated mitigation, summon production
+ * and allied song consequences are outside this regression's scope. */
+const Campaign = require('../src/prototype/engine.js');
+const near = (a,b,why) => assert(Math.abs(a-b)<1e-7, why+': '+a+' != '+b);
+function witherArena() {
+  const f = new Fixture();
+  const make = (id,x,extra={}) => ({id,name:id,type:'mob',hp:1000,
+    maxHp:2000,damage:100,x,y:0,aggro:true,cd:8,specialCd:12,...extra});
+  const boss = make('dreadmaw',30,{roomCaptain:true,captainProfile:'supply-crown'});
+  const zone = {enemies:[boss]};
+  const hero = {id:'hero',class:'rogue',hp:1000,maxHp:1000,x:0,y:0,
+    skills:Array(8).fill(8),cd:Array(8).fill(0),chargedCd:Array(8).fill(0)};
+  Object.assign(f,{
+    hero,zoneId:'crown',peace:false,effects:[],
+    s:{time:100,party:[],zones:{crown:zone},statistics:{deaths:0},challenge:{},projectiles:[],hazards:[]},
+    zone:()=>zone,selectedHeroTarget:()=>null,activeLivingParty:()=>[],
+    skillReady:()=>true,skillCooldown:()=>10,independentSkillForms:()=>true,
+    tacticalScatterState:()=>null,partyChargeRecovery:()=>0,
+    attackResetProtected:()=>false,tacticalDirectTargetable:()=>true,
+    line:()=>true,tacticalRogueLeashAllows:()=>true,awaitsHeroAttack:()=>false,
+    invalidChargedOpener:()=>false,interruptPatrolReturn(){},engage(){},
+    ashMovementFactor:()=>1,skillBlocks:()=>false,enemyFort:()=>null,
+    snapshotBossIncomingFactor:()=>1,defendedDamage:(_e,amount)=>amount,
+    tacticalRogueRegroup:()=>null,tacticalCompressDamage:(_e,amount)=>amount,
+    rogueSongBoon:()=>null,applyRogueSongBoon(){},recordMarchesDamage(){},
+    snapshotPassiveRecordHit(){},tacticalRecordHit(){},noteEnemyUnderFire(){},
+    recordDeveloperDamage(){},idOrder:(a,b)=>a.id.localeCompare(b.id),
+    say(){},event(){},summonCaptainAdds(){},worldCriticalAction:()=>null,
+    hitParty(u,amount){u.hp-=amount;},
+  });
+  for(const name of ['triggerCaptainPhase','captainProfile','captainOwnedSummons',
+    'enemyHealingActor','advanceEnemySupportHeal','advanceHybridSelfHeal'])
+    f[name]=Campaign.prototype[name];
+  const cast=(target,charged=true)=>assert(f.castRoguePerformance(4,target.id,charged),'native Wither cast admitted');
+  // Tick EVERY actor on each shared simulation step, including the controls.
+  const tick=()=>{
+    f.s.time+=1;
+    return new Map(zone.enemies.map(u=>{
+      const hp=u.hp,landed=f.tickRogueEnemyDot(u,1);
+      return [u,{landed,damage:hp-u.hp}];
+    }));
+  };
+  const heal=(target,kind='supportHeal')=>{
+    const hp=target.hp;target[kind]={seconds:1,remaining:100};
+    f[kind==='supportHeal'?'advanceEnemySupportHeal':'advanceHybridSelfHeal'](target,1);
+    return target.hp-hp;
+  };
+  return {f,boss,zone,make,cast,tick,heal};
+}
+{
+  const {f,boss,zone,make,cast,tick,heal}=witherArena();
+  const control=make('unrelated',60);zone.enemies.push(control);
+  cast(boss);
+  assert(f.rogueEnemyWithered(boss));
+  near(f.rogueEnemyHealingFactor(boss),.35,'rank-eight charged anti-heal');
+  near(tick().get(boss).damage,160/14,'pre-phase Wither damage');
+  near(heal(boss),35,'pre-phase native support heal');
+  near(heal(boss,'hybridSelfHeal'),35,'pre-phase native hybrid heal');
+  assert(!f.triggerCaptainPhase(boss),'above 45 percent cannot trigger');
+  boss.hp=900;
+  assert(f.triggerCaptainPhase(boss),'at 45 percent activates native Ash Carapace');
+  assert.equal(boss.captainReflect,8);
+  assert(!f.rogueEnemyWithered(boss));
+  near(f.rogueEnemyHealingFactor(boss),1,'Ash Carapace removes anti-heal');
+  const after=tick();
+  assert(!after.get(boss).landed);near(after.get(boss).damage,0,'Ash Carapace cancels remaining damage');
+  near(heal(boss),100,'normal support healing restored');
+  near(heal(boss,'hybridSelfHeal'),100,'normal hybrid healing restored');
+  assert(f.rogueEnemyWithered(control),'unrelated actor not cleansed');
+  near(f.rogueEnemyHealingFactor(control),.35,'control keeps anti-heal');
+  near(after.get(control).damage,160/14,'control keeps damage');
+  // Controlled readiness allows a subsequent cast without simulating recovery.
+  cast(boss,false);
+  assert(f.rogueEnemyWithered(boss));
+  near(f.rogueEnemyHealingFactor(boss),.55,'Wither can be reapplied');
+  assert(tick().get(boss).damage>0);
+  boss.hp=800;
+  assert(!f.triggerCaptainPhase(boss),'one-time phase cannot cleanse again');
+  assert(f.rogueEnemyWithered(boss));
+  console.log('Ash Carapace: 11.428571 damage per second -> 0; support/hybrid healing 35 -> 100; reapplication succeeds');
+}
+{
+  const {f,boss,zone,make,cast,tick,heal}=witherArena();
+  const brood=make('eligible',50,{summon:true,owner:boss.id});
+  const fed=make('already-fed',60,{summon:true,owner:boss.id,dreadFeedUntil:120});
+  const outsider=make('other-owner',70,{summon:true,owner:'other'});
+  zone.enemies.push(brood,fed,outsider);
+  cast(brood);
+  for(const u of [boss,brood,fed,outsider])assert(f.rogueEnemyWithered(u),'charged cast covers original four actors');
+  near(tick().get(brood).damage,160/14,'brood takes Wither damage');
+  near(heal(brood),35,'brood healing suppressed');
+  boss.telegraph={kind:'circle',captainSkill:true,captainProfile:'supply-crown',index:5,dreadMechanic:'feeding',duration:4,cooldown:10};
+  f.resolveAttack(boss);
+  assert(!f.rogueEnemyWithered(brood));
+  assert(brood.dreadFeedUntil>f.s.time);
+  const after=tick();
+  assert(!after.get(brood).landed);near(after.get(brood).damage,0,'Creep Feeding stops Wither damage');
+  near(heal(brood),100,'Creep Feeding restores healing');
+  near(heal(brood,'hybridSelfHeal'),100,'Creep Feeding restores hybrid healing');
+  for(const u of [boss,fed,outsider]){
+    assert(f.rogueEnemyWithered(u),'excluded actor remains Withered');
+    near(f.rogueEnemyHealingFactor(u),.35,'excluded actor remains suppressed');
+    assert(after.get(u).damage>0,'excluded actor keeps taking damage');
+  }
+  cast(brood,false);
+  assert(f.rogueEnemyWithered(brood));
+  near(f.rogueEnemyHealingFactor(brood),.55,'fed brood may be Withered again');
+  assert(tick().get(brood).damage>0);
+  console.log('Creep Feeding: eligible brood damage stops; healing 35 -> 100; excluded actors remain affected; reapplication succeeds');
+}
+console.log('PASS native Wither application, tick, healing and one-time Dreadmaw cleanses');
