@@ -41,11 +41,24 @@ function checkCurve(f, screen = project) {
     assert.equal(c.end.x, t.x);
     assert.equal(c.end.y, t.y - 13);
     assert(Object.values(c).every(p => Number.isFinite(p.x) && Number.isFinite(p.y)));
+    assert(c.followEnd && c.followControl, 'weapon stroke has a follow-through');
+    const o = screen(f);
+    assert(Math.hypot(c.followEnd.x - o.x, c.followEnd.y - (o.y - (f.boss ? 24 : 16))) <
+      Math.hypot(c.end.x - o.x, c.end.y - (o.y - (f.boss ? 24 : 16))),
+      'follow-through turns back inward instead of creating extra reach');
   }
   const canvas = createCanvas(450, 360);
   const ctx = canvas.getContext('2d');
   assert(Fx.meleeSweep(ctx, screen, f));
   assert(inkAt(ctx, t.x, t.y - 13), 'actual painted stroke reaches target anchor');
+  // After release the afterimage advances into the follow-through.
+  if (Math.hypot(t.x - screen(f).x, t.y - screen(f).y) > 25) {
+    const initial = Buffer.from(ctx.getImageData(0, 0, 450, 360).data);
+    ctx.clearRect(0, 0, 450, 360);
+    Fx.meleeSweep(ctx, screen, { ...f, life: f.max * 0.45 });
+    assert(!initial.equals(Buffer.from(ctx.getImageData(0, 0, 450, 360).data)),
+      'successive frames depict movement rather than only a static connecting cord');
+  }
 }
 for (const [dx, dy] of [[120, 0], [-120, 0], [0, 120], [0, -120], [80, 80], [8, 0]]) {
   const { g, e } = scene(dx, dy);
