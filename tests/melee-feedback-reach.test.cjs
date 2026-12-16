@@ -149,7 +149,13 @@ for (const kind of ['soldier', 'pet']) {
     const t = project(f);
     if (def.shape === 'single') {
       assert(inkAt(ctx, t.x, t.y - 13), species + ' sweep reaches intended target');
-      assert(!inkAt(ctx, t.x, t.y), species + ' refused contact has no false impact dot');
+      // A genuine follow-through can cross the foot pixel; it is not a
+      // contact flash. The release painter must be identical for a hit or miss.
+      const releasePixels = Buffer.from(ctx.getImageData(0, 0, 450, 360).data);
+      ctx.clearRect(0, 0, 450, 360);
+      Fx.charmHeritage(ctx, project, { ...f, hitCount: 1 });
+      assert(releasePixels.equals(Buffer.from(ctx.getImageData(0, 0, 450, 360).data)),
+        species + ' release geometry does not synthesize landed contact');
     }
     if (def.shape === 'circle') {
       const edge = project({ x: f.x + def.radius, y: f.y });
@@ -159,3 +165,79 @@ for (const kind of ['soldier', 'pet']) {
   }
 }
 console.log('PASS melee release/target geometry, real combat receipts, shared Canvas painter and all 14 heritage/night shapes');
+
+// Actual three-hit Paladin combo: target continuity, multipliers, third-hit
+// secondary sector, alternating stroke identity and reset on a new target.
+{
+  const {g,e}=scene(85,0);
+  function add(dx,dy) {
+    const foe=g.makeEnemy({species:'goblin',name:'Combo fixture',hp:10000,level:1,damage:1,gold:0,xp:0},
+      {x:500+dx,y:500+dy});
+    g.zone().enemies.push(foe);g.engage(foe);foe.hp=foe.maxHp=10000;return foe;
+  }
+  const side=add(100,25), behind=add(-90,0);
+  const losses=[];
+  for(let step=1;step<=3;step++){
+    g.hero.basicCd=0;g.s.time+=1;g.effects=[];
+    const hp=e.hp,sideHp=side.hp;
+    assert(g.cast(1,e.id,false,null,true),'legal repeated basic '+step);
+    losses.push(hp-e.hp);
+    const cast=Fx.queue(g.effects,g,[]).find(f=>f.stage==='cast'&&f.directMelee);
+    assert.equal(cast?.combo,step,'correct combo art identity');
+    const finish=Fx.queue(g.effects,g,[]).find(f=>f.type==='basicComboFinisher');
+    if(step<3){assert(!finish);assert.equal(side.hp,sideHp);}
+    else {
+      assert(finish && side.hp<sideHp,'third hit deals real secondary damage');
+      assert.equal(finish.range,Campaign.rules.basicAttackCombo.finisher.paladin.range);
+      assert.equal(behind.hp,10000,'no damage outside finisher sector');
+      const c=createCanvas(450,360),ctx=c.getContext('2d');
+      assert(HeroArt.basicFinisher(ctx,project,finish));
+      const tip=project({x:finish.fromX+Math.cos(finish.angle)*finish.range,y:finish.fromY+Math.sin(finish.angle)*finish.range});
+      assert(inkAt(ctx,tip.x,tip.y),'finisher visible at real reach');
+    }
+  }
+  assert(losses[1]>losses[0]&&losses[2]>losses[1],'damage increases over combo');
+  g.hero.basicCd=0;g.s.time+=1;g.effects=[];
+  assert(g.cast(1,side.id,false,null,true));
+  assert.equal(g.effects.find(f=>f.type==='swing').combo,1,'new target resets');
+  g.hero.basicCd=0;g.s.time+=Campaign.rules.basicAttackCombo.resetSeconds+1;g.effects=[];
+  assert(g.cast(1,side.id,false,null,true));
+  assert.equal(g.effects.find(f=>f.type==='swing').combo,1,'timeout resets');
+}
+// Actual Soldier skill resolution, and physical Archer basic/Triple Shot/
+// Piercing Volley. No phantom arrow art for a still-pending projectile.
+for(const role of ['soldier','archer']){
+  const {g,e}=scene(role==='soldier'?70:180,0),u=g.unit(role,500,500);
+  g.s.party=[u];g.hero.skills[1]=1;g.s.skillBlockRngState=0x12345678;
+  g.effects=[];
+  assert(g.companionUseFirstSkill(u,e),'real '+role+' first skill');
+  const c=createCanvas(450,360),ctx=c.getContext('2d');
+  if(role==='soldier'){
+    const swipe=Fx.queue(g.effects,g,[]).find(f=>f.type==='swing');
+    assert(swipe,'Power Strike emits its actual sword release');
+    checkCurve(swipe);
+  }else{
+    const pending=g.s.projectiles.filter(p=>p.companionDelayedLaunch), shot=g.s.projectiles.find(p=>!p.companionDelayedLaunch);
+    assert.equal(pending.length,2);assert(shot);
+    assert(HeroArt.projectile(ctx,project,pending[0],'paladin'));
+    assert(!ctx.getImageData(0,0,450,360).data.some((v,i)=>i%4===3&&v),'pending arrow not painted');
+    assert(HeroArt.projectile(ctx,project,shot,'paladin'));
+    assert(inkAt(ctx,project(shot).x,project(shot).y),'actual friendly shaft painted');
+    assert(Fx.queue(g.effects,g,[]).some(f=>f.stage==='archer-release'),'aimed release cue');
+  }
+  g.s.projectiles=[];g.effects=[];u.skill2Cd=0;
+  const hp=e.hp;
+  assert(g.resolveCompanionSecondSkill(u,e),'actual '+role+' second skill resolution');
+  const queued=Fx.queue(g.effects,g,[]);
+  if(role==='soldier'){
+    const cone=queued.find(f=>f.stage==='sword-sector');assert(cone,'Holy Cleave uses swept sector');
+    HeroArt.draw(ctx,project,cone);
+    assert(e.hp<hp,'native Cleave still lands');
+  }else{
+    assert.equal(e.hp,hp,'Piercing Volley has not hit before physical flight');
+    assert(g.s.projectiles.some(p=>p.companionSkill==='piercing-volley'));
+    assert(queued.some(f=>f.stage==='archer-release'));
+    assert(!queued.some(f=>f.type==='chargedArea'),'no decorative full-distance fake arrows');
+  }
+}
+console.log('PASS Paladin three-hit combo/reset/finisher and Soldier/Archer actual skill art');
