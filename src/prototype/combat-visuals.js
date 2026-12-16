@@ -1246,13 +1246,21 @@
         // warning on an aborted cast; damage/status comes only from combat.
         push(e, 'charmHeritage', 0.6, 5);
       }
-      else if (e.type === 'chargedArea')
-        push(
-          e,
-          e.type,
-          e.projectileVolley ? 0.16 : e.companion && e.role === 'soldier' ? 0.24 : 0.7,
-          5,
-        );
+      else if (e.type === 'projectileLaunch' && e.actor === 'companion' &&
+          e.role === 'archer' && e.style === 'arrow') {
+        const shot = game.s?.projectiles?.find(p => p.source === e.source && p.target === e.target &&
+          p.style === 'arrow' && !(p.delay > 0 || p.companionDelayedLaunch) &&
+          (!e.projectileId || p.id === e.projectileId));
+        if (shot && Number.isFinite(shot.dx) && Number.isFinite(shot.dy))
+          push({ ...e, stage: 'archer-release', angle: Math.atan2(shot.dy, shot.dx) }, 'heroSkill', 0.14, 2);
+      }
+      else if (e.type === 'chargedArea') {
+        if (e.companion && e.role === 'soldier' && e.shape === 'cone')
+          push({ ...e, stage: 'sword-sector' }, 'heroSkill', 0.28, 5);
+        else if (e.companion && e.role === 'archer' && e.projectileVolley)
+          push({ ...e, x: e.fromX, y: e.fromY, stage: 'archer-release' }, 'heroSkill', 0.16, 4);
+        else push(e, e.type, e.projectileVolley ? 0.16 : 0.7, 5);
+      }
       else if (e.type === 'chargedImpact') push(e, e.type, 0.3, 3);
     }
     // Only an opted-in developer recorder scans candidates.
@@ -1400,6 +1408,70 @@
     }
     ctx.restore();
     return true;
+  }
+  // A release sector is an authored attack footprint, not a danger warning.
+  // Draw a swept blade edge inside it, with a low-key wash at full legal reach.
+  function swordSector(ctx, screen, f, { reduced = false, color = '#e9c37b', light = '#fff0c7' } = {}) {
+    const origin = { x: f.fromX ?? f.x, y: f.fromY ?? f.y },
+      range = f.range || f.radius, angle = f.angle, half = f.halfAngle;
+    if (![origin.x, origin.y, range, angle, half].every(Number.isFinite) || range <= 0 || half <= 0) return false;
+    const age = Math.max(0, Math.min(1, 1 - f.life / f.max)),
+      fade = Math.max(0, Math.min(1, f.life / Math.min(f.max, 0.15))),
+      point = (r, theta) => screen({ x: origin.x + Math.cos(theta) * r, y: origin.y + Math.sin(theta) * r }),
+      from = screen(origin), tip = point(range, angle);
+    ctx.save();
+    polygon(ctx, screen, sectorPoints(origin, range, angle, half));
+    ctx.clip();
+    const wash = ctx.createLinearGradient(from.x, from.y, tip.x, tip.y);
+    wash.addColorStop(0, color + '00');
+    wash.addColorStop(0.52, color + '27');
+    wash.addColorStop(0.88, color + '36');
+    wash.addColorStop(1, color + '0b');
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = wash;
+    ctx.fill();
+    // The broad cleaving arc traverses the actual sector. Its trailing edge
+    // opens inward, rather than outlining a triangle with straight spokes.
+    const head = reduced ? 1 : Math.min(1, 0.63 + age * 1.35),
+      tail = reduced ? 0 : Math.max(0, age * 0.62 - 0.12),
+      n = 20, outer = [], inner = [];
+    for (let i = 0; i <= n; i++) {
+      const q = i / n, phase = tail + (head - tail) * q,
+        an = angle - half + 2 * half * phase,
+        outerR = range * (0.88 + 0.12 * Math.sin(Math.PI * phase)),
+        thickness = range * (0.025 + 0.13 * Math.sin(Math.PI * q));
+      outer.push(point(outerR, an));
+      inner.push(point(Math.max(0, outerR - thickness), an));
+    }
+    ctx.fillStyle = color;
+    ctx.globalAlpha = fade * 0.49;
+    ctx.beginPath();
+    [...outer, ...inner.reverse()].forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = light; ctx.lineWidth = f.effect === 'cross-cleave' ? 2.1 : 1.6;
+    ctx.globalAlpha = fade * 0.9; ctx.lineCap = 'round';
+    ctx.beginPath();
+    outer.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
+    ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+  // Local release accent only. All real flight and hit positions remain
+  // owned by the projectile simulation (including staggered Triple Shot).
+  function bowRelease(ctx, screen, f, { reduced = false } = {}) {
+    if (![f.x, f.y, f.angle].every(Number.isFinite)) return;
+    const p = screen(f), q = screen({ x: f.x + Math.cos(f.angle) * 24, y: f.y + Math.sin(f.angle) * 24 }),
+      angle = Math.atan2(q.y - p.y, q.x - p.x), fade = Math.max(0, Math.min(1, f.life / f.max));
+    ctx.save();
+    ctx.translate(p.x, p.y - 13); ctx.rotate(angle);
+    ctx.strokeStyle = '#d8d7a1'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    ctx.globalAlpha = fade * 0.85;
+    ctx.beginPath(); ctx.moveTo(2, -8); ctx.quadraticCurveTo(13, 0, 2, 8); ctx.stroke();
+    if (!reduced) {
+      ctx.globalAlpha = fade * 0.4;
+      ctx.beginPath(); ctx.moveTo(1, -6); ctx.lineTo(-1 + 5 * (1 - fade), 0); ctx.lineTo(1, 6); ctx.stroke();
+    }
+    ctx.restore();
   }
   // Heritage release shapes use the same world coordinates as the resolver.
   // The existing hit event supplies actual contact; the shape never claims damage.
@@ -1683,6 +1755,8 @@
     queue,
     meleeSweepGeometry,
     meleeSweep,
+    swordSector,
+    bowRelease,
     charmHeritage,
     contact,
     ability,
