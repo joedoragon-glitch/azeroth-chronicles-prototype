@@ -52,6 +52,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/sprite-scope.test.cjs
   heritage-baseline:
+    needs: revision
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -63,21 +64,17 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
-      - name: Compare default and controlled block stream on original main
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.revision.outputs.sha }}
+          persist-credentials: false
+          path: fixture
+          sparse-checkout-cone-mode: false
+          sparse-checkout: tests/rogue-charm-heritage-night.test.cjs
+      - name: Run current heritage test against unchanged original main runtime
         run: |
-          node <<'NODE'
-          const fs = require('node:fs'), cp = require('node:child_process');
-          const path = 'tests/rogue-charm-heritage-night.test.cjs';
-          const probe = 'tests/heritage-probe.cjs';
-          const original = fs.readFileSync(path,'utf8')
-            .replace('assert(near.hp', "console.log('cone',near.hp,cone.s.skillBlockRngState,cone.effects.map(e=>e.type)); assert(near.hp")
-            .replace('assert.equal(victims.filter', "console.log('crowd',victims.map(e=>e.hp),crowd.effects.map(e=>e.type)); assert.equal(victims.filter");
-          for (const seed of [null,0x12345678,0xabcdef01]) {
-            console.log('baseline seed',seed);
-            fs.writeFileSync(probe,seed ? original.replace('return game;', 'game.s.skillBlockRngState='+seed+'; return game;') : original);
-            console.log('exit',cp.spawnSync(process.execPath,[probe],{stdio:'inherit'}).status);
-          }
-          NODE
+          cp fixture/tests/rogue-charm-heritage-night.test.cjs tests/
+          node tests/rogue-charm-heritage-night.test.cjs
   browser:
     needs: revision
     runs-on: ubuntu-latest
