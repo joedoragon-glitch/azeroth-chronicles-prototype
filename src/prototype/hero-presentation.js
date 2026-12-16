@@ -219,7 +219,17 @@
         // Contact already shows the interruption marker; avoid duplicate flashes.
       } else if (e.type === 'skill1Tap') {
         // Prior charged projectile now carries its own normal launch/contact.
-      } else if (e.type === 'heroSkillCast') emit('cast', e.charged ? 0.3 : 0.22);
+      } else if (e.type === 'heroSkillCast') {
+        // Slot 1 tap launches a real projectile; only its automatic form
+        // is a direct sword attack. Other charged shapes own their geometry.
+        const directMelee = e.class === 'paladin' && !e.charged &&
+          (e.automaticBasic || [2, 6].includes(e.slot));
+        const swing = directMelee && events.find((f) =>
+          f.type === 'swing' && f.actor === 'hero' && f.slot === e.slot &&
+          f.x === e.x && f.y === e.y && f.targetX === e.targetX && f.targetY === e.targetY);
+        emit('cast', directMelee ? 0.32 : e.charged ? 0.3 : 0.22,
+          directMelee ? { directMelee: true, combo: swing?.combo || 0 } : {});
+      }
       else if (e.type === 'heroCharge' && e.stage === 'cancel') emit('cancel', 0.18);
       else if (e.type === 'heroDisplace') emit('displace', 0.22);
       else if (e.type === 'heroProjectileFlight') emit('launch', 0.12);
@@ -752,6 +762,13 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y - 17, 16 + 9 * t, Math.PI - 0.25, Math.PI + 1.15);
         ctx.stroke();
+      } else if (f.directMelee) {
+        C.meleeSweep(ctx, screen, f, { reduced, color });
+        if (f.slot === 6 && !reduced) {
+          const from = screen({ x: f.fromX, y: f.fromY });
+          ctx.globalAlpha = fade * 0.4;
+          line(ctx, from, p);
+        }
       } else if (f.class === 'paladin' && [1, 2, 6].includes(f.slot) && !(f.charged && f.slot === 1)) {
         const target = screen({ x: f.targetX ?? f.x + 50, y: f.targetY ?? f.y }),
           a = Math.atan2(target.y - p.y, target.x - p.x),
