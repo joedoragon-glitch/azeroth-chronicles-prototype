@@ -1,4 +1,4 @@
-name: PR 934 exact F13 and remaining progression diagnostics
+name: PR 934 exact TRUE progression and quest catalog diagnosis
 on:
   push:
     branches: ['diagnostics/934-regression-reconciliation']
@@ -11,19 +11,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: bdb8ab487750b2ec73a470e648f093e25bea69f4
+          ref: 6236dba52384ac2de79cf9d2b55f57a81307a484
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
-      - name: Exact F13 and native opening progression variants
+      - name: Exact corrected originals and quest diagnostic
         shell: bash
         run: |
           set -eu
-          test "$(git rev-parse HEAD)" = "bdb8ab487750b2ec73a470e648f093e25bea69f4"
-          mkdir -p "$RUNNER_TEMP/934-next"
-          node <<'NODE' 2>&1 | tee "$RUNNER_TEMP/934-next/targeted.log"
+          test "$(git rev-parse HEAD)" = "6236dba52384ac2de79cf9d2b55f57a81307a484"
+          mkdir -p "$RUNNER_TEMP/934-progress"
+          node <<'NODE' 2>&1 | tee "$RUNNER_TEMP/934-progress/results.log"
           const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),assert=require('node:assert/strict');
           function run(file,filter,transform=s=>s){
             const filename=path.resolve('tests/'+file+'.test.cjs');
@@ -33,71 +33,23 @@ jobs:
             const m=new Module(filename,module);m.filename=filename;m.paths=Module._nodeModulePaths(path.dirname(filename));
             process.exitCode=0;m._compile(source,filename);const rc=process.exitCode;process.exitCode=0;return rc;
           }
-          const f13=run('audit-regressions',['F13 ']);console.log('F13_ORIGINAL_EXIT',f13);
-          const names=['TRUE bosses enter with','Legacy generic TRUE warbands','TRUE ringleader captains','Field TRUE progress is per boss','Field normal respawns after','Ordinary field bosses still require','All quests start active'];
-          const original=run('prototype',names);console.log('PROGRESSION_ORIGINAL_EXIT',original);
-          const variants=run('prototype',names,s=>{
-            const lines=s.split('\n');
-            for(const name of names){
-              const i=lines.findIndex(x=>x.startsWith("test('"+name));assert(i>=0,name);
-              let l=lines[i];
-              assert(l.includes('const c=fresh()'),name);
-              if(l.includes('const c=fresh(),e=boss(c,')){
-                l=l.replace('const c=fresh(),e=boss(c,','const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());const e=boss(c,');
-                if(l.includes('c.engage(e);'))l=l.replace('c.engage(e);','c.admitOpeningHeroAttack(e);c.engage(e);');
-                else if(l.includes('slay(c,e);'))l=l.replace('slay(c,e);','c.admitOpeningHeroAttack(e);slay(c,e);');
-              }else{
-                assert(l.includes('const c=fresh();'),name);
-                l=l.replace('const c=fresh();','const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());');
-                l=l.replace("slay(c,boss(c,'thorn'));","const thorn=boss(c,'thorn');c.admitOpeningHeroAttack(thorn);slay(c,thorn);");
-              }
-              lines[i]=l;
-            }
-            return lines.join('\n');
+          const names=['TRUE bosses enter with','Legacy generic TRUE warbands','TRUE ringleader captains','Field TRUE progress is per boss','Field normal respawns after','Ordinary field bosses still require'];
+          const originals=run('prototype',names);console.log('SIX_ORIGINAL_EXIT',originals);
+          const q=run('prototype',['All quests start active'],s=>{
+            const lines=s.split('\n'),i=lines.findIndex(x=>x.startsWith("test('All quests start active"));assert(i>=0);
+            let l=lines[i];
+            const old='assert.equal(Object.keys(c.s.quests).length,31);assert(Object.values(c.s.quests).every(q=>q.active&&!q.done&&!q.paid));';
+            assert(l.includes(old));
+            l=l.replace(old,'assert.equal(c.questDefs().length,31);assert.equal(Object.keys(c.s.quests).length,33);const dormant=["quest-tutorial-board","quest-tutorial-gather"];assert.deepEqual(Object.keys(c.s.quests).filter(id=>!c.questDefs().some(q=>q.id===id)).sort(),dormant);for(const id of dormant)assert.deepEqual(c.s.quests[id],{active:false,count:0,done:false,paid:false});assert(c.questDefs().every(q=>{const p=c.s.quests[q.id];return p.active&&!p.done&&!p.paid;}));');
+            const death="slay(c,boss(c,'thorn'));";assert(l.includes(death));
+            l=l.replace(death,"completeFieldOpening(c);c.xp(c.xpRequired());const thorn=boss(c,'thorn');c.admitOpeningHeroAttack(thorn);slay(c,thorn);");
+            lines[i]=l;return lines.join('\n');
           });
-          console.log('PROGRESSION_VARIANT_EXIT',variants);process.exitCode=f13||variants;
+          console.log('QUEST_DIAGNOSTIC_EXIT',q);process.exitCode=originals||q;
           NODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: 934-next-targeted
-          path: ${{ runner.temp }}/934-next/
-          retention-days: 30
-  original-suites:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: bdb8ab487750b2ec73a470e648f093e25bea69f4
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm ci --ignore-scripts
-      - name: Remeasure the same three original suites at corrected head
-        shell: bash
-        run: |
-          set -eu
-          test "$(git rev-parse HEAD)" = "bdb8ab487750b2ec73a470e648f093e25bea69f4"
-          out="$RUNNER_TEMP/regression-934"
-          mkdir -p "$out"
-          git rev-parse HEAD | tee "$out/source-sha.txt"
-          printf 'suite\texit\n' > "$out/status.tsv"
-          for suite in audit-regressions prototype town-street-audit; do
-            set +e
-            node "tests/$suite.test.cjs" > "$out/$suite.log" 2>&1
-            rc=$?
-            set -e
-            printf '%s\t%s\n' "$suite" "$rc" >> "$out/status.tsv"
-            cat "$out/$suite.log"
-          done
-          cat "$out/status.tsv"
-          grep -h '^FAIL ' "$out/"*.log || true
-          awk 'NR>1 {n++; if ($2 != 0) bad=1} END {exit (bad || n!=3)}' "$out/status.tsv"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: 934-next-originals
-          path: ${{ runner.temp }}/regression-934/
+          name: 934-progress-verification
+          path: ${{ runner.temp }}/934-progress/
           retention-days: 30
