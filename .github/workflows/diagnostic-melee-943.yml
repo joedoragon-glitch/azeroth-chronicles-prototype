@@ -107,7 +107,9 @@ jobs:
       - name: Browser boss catalog captures
         working-directory: candidate
         run: node tests/diagnostic-boss-943.cjs
-      - name: Browser Charmed heritage captures
+      - name: Browser combat and Charmed heritage captures
+        env:
+          CANDIDATE_SHA: ${{ needs.revision.outputs.sha }}
         if: ${{ !cancelled() }}
         working-directory: candidate
         run: node tests/diagnostic-heritage-943.cjs
