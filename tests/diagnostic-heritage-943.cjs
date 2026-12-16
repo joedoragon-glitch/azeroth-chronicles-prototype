@@ -29,7 +29,7 @@ fs.mkdirSync(out,{recursive:true});
  const prepare=(cls,dx,dy)=>{
    g.enter('vale');g.s.party=[];g.s.charmCaptures={};g.s.projectiles=[];g.s.hazards=[];g.s.mercyTime=0;g.s.valeFieldAwakened=true;g.s.time+=100;
    const z=g.zone();z.enemies=[];z.props=[];z.buildings=[];z.nodes=[];z.npcs=[];
-   Object.assign(g.hero,{class:cls,x:1000,y:1000,order:null,hp:100000,maxHp:100000,immune:0,mp:10000,maxMp:10000});
+   Object.assign(g.hero,{class:cls,x:1000,y:1000,order:null,hp:100000,maxHp:100000,immune:0,mp:10000,maxMp:10000,basicCd:0});
    g.line=()=>true;g.rangedLine=()=>true;
    const e=g.makeEnemy({species:'goblin',name:'Melee fixture',hp:10000,level:1,damage:8,gold:0,xp:0},{x:1000+dx,y:1000+dy});
    e.aggro=false;e.returning=false;z.enemies.push(e);
@@ -44,7 +44,7 @@ fs.mkdirSync(out,{recursive:true});
     let accepted=true;
     if(kind==='paladin') accepted=g.cast(1,e.id,false,null,true);
     else if(kind==='enemy') g.enemyStartBasic(e,g.hero,false);
-    else {g.s.true.thorn=g.s.normal.thorn=true;const u=g.unit(kind,1000,1000,kind==='pet'?'thorn':null);g.s.party=[u];accepted=kind==='soldier'?g.companionCoverAttack(u,e,true):g.petDefensiveCounter(u,e);}
+    else {g.s.true.thorn=g.s.normal.thorn=true;const u=g.unit(kind,1000,1000,kind==='pet'?'thorn':null);g.s.party=[u];Object.assign(g.hero,{x:940,y:1040});accepted=kind==='soldier'?g.companionCoverAttack(u,e,true):g.petDefensiveCounter(u,e);}
     const events=g.effects.slice();
     if(!accepted||!events.some(f=>f.type==='swing'||f.type==='meleeReachCue'||f.type==='heroSkillCast'))throw Error('No committed release');
     r.queue(g.effects.splice(0));r.draw();capture(label+'-release');
