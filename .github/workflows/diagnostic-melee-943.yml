@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 495b0378a0057cecb5de28938f5fad605f99ebee
+          ref: aa9c6ea91f40f921a41607aff12ede1818bd0fe6
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
       - name: Verify exact candidate
-        run: test "$(git rev-parse HEAD)" = "495b0378a0057cecb5de28938f5fad605f99ebee"
+        run: test "$(git rev-parse HEAD)" = "aa9c6ea91f40f921a41607aff12ede1818bd0fe6"
       - name: Native enemy special event matrix
         run: node tests/enemy-vfx-events.test.cjs
       - name: Native normal and TRUE boss Canvas matrix
@@ -39,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 495b0378a0057cecb5de28938f5fad605f99ebee
+          ref: aa9c6ea91f40f921a41607aff12ede1818bd0fe6
           persist-credentials: false
           path: candidate
       - uses: actions/checkout@v4
@@ -56,7 +56,7 @@ jobs:
       - name: Install browser tools and validate source
         working-directory: candidate
         run: |
-          test "$(git rev-parse HEAD)" = "495b0378a0057cecb5de28938f5fad605f99ebee"
+          test "$(git rev-parse HEAD)" = "aa9c6ea91f40f921a41607aff12ede1818bd0fe6"
           npm ci --ignore-scripts
           npx playwright install chromium --with-deps
           node scripts/build.cjs --check
@@ -71,7 +71,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pr943-495b0378a005-combat-captures
+          name: pr943-aa9c6ea91f40-combat-captures
           path: |
             candidate/test-results/enemy-vfx-catalog-chromium/
             candidate/test-results/charm-heritage-943/
