@@ -1,0 +1,71 @@
+name: PR 934 original regression comparison
+on:
+  push:
+    branches: ['diagnostics/934-regression-reconciliation']
+permissions:
+  contents: read
+jobs:
+  original-suites:
+    name: Original suites / ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: common-dev302
+            sha: ece55b0b4a3dedb091068231fa0e50178e3bdf43
+          - label: main-dev303
+            sha: 4b2b8189f0815918c100ceac8a83428ef1b8d2b5
+          - label: candidate-934
+            sha: a070f859207829ce68d8a478d0a1bbdd213f3ecf
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Execute only the three historically failing native suites
+        shell: bash
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/regression-934"
+          mkdir -p "$out"
+          git rev-parse HEAD | tee "$out/source-sha.txt"
+          test "$(git rev-parse HEAD)" = "${{ matrix.sha }}"
+          printf 'suite\texit\n' > "$out/status.tsv"
+          for suite in audit-regressions prototype town-street-audit; do
+            echo "::group::$suite"
+            set +e
+            node "tests/$suite.test.cjs" > "$out/$suite.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\t%s\n' "$suite" "$rc" >> "$out/status.tsv"
+            cat "$out/$suite.log"
+            echo "::endgroup::"
+          done
+          cat "$out/status.tsv"
+          {
+            echo '### Original suite outcomes (not a release gate)'
+            echo '~~~'
+            cat "$out/source-sha.txt" "$out/status.tsv"
+            grep -h '^FAIL ' "$out/"*.log || true
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve exact original results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-934-${{ matrix.label }}
+          path: ${{ runner.temp }}/regression-934/
+          retention-days: 30
+      - name: Reflect original failure status
+        if: always()
+        shell: bash
+        run: |
+          file="$RUNNER_TEMP/regression-934/status.tsv"
+          test -f "$file"
+          awk 'NR>1 {n++; if ($2 != 0) bad=1} END {exit (bad || n!=3)}' "$file"
