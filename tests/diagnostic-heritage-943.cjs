@@ -52,6 +52,57 @@ fs.mkdirSync(out,{recursive:true});
     basicReport.push({label,accepted,events:events.filter(f=>['swing','meleeReachCue','heroSkillCast','melee'].includes(f.type)),damage:hp-e.hp});
    }catch(e){failures.push(label+': '+String(e));}
  }
+ // Additional owner-directed visual scenarios. Real native combat resolvers,
+ // multiple phase captures, no substitute drawn attack or mock damage.
+ const extraReport=[];
+ const frames=(label)=>{
+   r.queue(g.effects.splice(0));r.draw();capture(label+'-release');
+   for(const [i,dt] of [0.06,0.06,0.08].entries()){r.update(dt);r.draw();capture(label+'-phase-'+i);}
+ };
+ function attempt(label,fn){
+   try{const receipt=fn();extraReport.push({label,...receipt});}
+   catch(e){failures.push(label+': '+String(e));}
+ }
+ attempt('paladin-combo',()=>{
+   const e=prepare('paladin',85,0);const side=g.makeEnemy({species:'goblin',name:'Side target',hp:10000,level:1,damage:1,gold:0,xp:0},{x:1100,y:1025});
+   g.zone().enemies.push(side);g.damage(side,1,'hero');g.engage(side,true);side.hp=side.maxHp=10000;
+   const combos=[];
+   for(let step=1;step<=3;step++){
+     g.hero.basicCd=0;g.s.time+=1;g.effects=[];r.update(10);
+     if(!g.cast(1,e.id,false,null,true))throw Error('Basic '+step+' refused');
+     const swing=g.effects.find(f=>f.type==='swing');
+     if(swing?.combo!==step)throw Error('Incorrect combo step '+step);
+     const finish=g.effects.find(f=>f.type==='basicComboFinisher');
+     if(step===3&&!finish)throw Error('No third-hit finisher');
+     combos.push({step,finish:!!finish});frames('paladin-combo-'+step);
+   }
+   if(side.hp>=10000)throw Error('No secondary hit');
+   return {combos};
+ });
+ attempt('paladin-radiant-cross',()=>{
+   const e=prepare('paladin',100,0);g.s.skillBlockRngState=0x12345678;
+   g.hero.cd[0]=0;
+   if(!g.cast(1,e.id,true))throw Error('Charged Radiant Cross refused');
+   const f=g.effects.find(x=>x.type==='heroSkillArea'&&x.effect==='radiant-cross');
+   if(!f)throw Error('No real cross release');
+   frames('paladin-radiant-cross');return {arms:f.arms,hits:f.hits};
+ });
+ for(const role of ['soldier','archer'])for(const skill of [1,2]){
+   const label=role+'-skill-'+skill;
+   attempt(label,()=>{
+     const e=prepare('paladin',role==='soldier'?70:180,0),u=g.unit(role,1000,1000);
+     g.s.party=[u];g.hero.skills[1]=1;g.s.skillBlockRngState=0x12345678;
+     Object.assign(g.hero,{x:940,y:1040});
+     const ok=skill===1?g.companionUseFirstSkill(u,e):g.resolveCompanionSecondSkill(u,e);
+     if(!ok)throw Error('Skill refused');
+     const events=g.effects.map(f=>f.type),shots=g.s.projectiles.length;
+     if(role==='archer'){
+       r.queue(g.effects.splice(0));r.draw();capture(label+'-release');
+       for(let i=0;i<6;i++){g.updateProjectiles(0.055);r.queue(g.effects.splice(0));r.update(0.055);r.draw();capture(label+'-flight-'+i);}
+     }else frames(label);
+     return {events,shots};
+   });
+ }
  const names=new Map([...C.data.species.flat().map(row=>[row[0],row[1]]),['wraith','Lantern wraith'],['stalker','Ash stalker']]);
  const defs=[...Object.entries(R.balance.companions.charmHeritage).map(([species,def])=>({species,def,kind:'heritage'})),...Object.entries(R.balance.companions.charmNightNative).map(([species,def])=>({species,def,kind:'native'}))];
  for(const {species,def,kind} of defs){
@@ -80,13 +131,13 @@ fs.mkdirSync(out,{recursive:true});
  report.push({species,kind,name:def.name,shape:event.shape,hitCount:event.hitCount,release:[event.releaseX,event.releaseY],center:[event.x,event.y],angle:event.angle});
  }catch(e){failures.push(species+'/'+kind+': '+String(e));}
  }
- return {report,images,basicReport,failures};
+ return {report,images,basicReport,extraReport,failures};
  });
- fs.writeFileSync(path.join(out,viewport.width+'-receipts.json'),JSON.stringify({heritage:results.report,melee:results.basicReport,failures:results.failures,pageErrors:errors},null,2));
+ fs.writeFileSync(path.join(out,viewport.width+'-receipts.json'),JSON.stringify({heritage:results.report,melee:results.basicReport,extra:results.extraReport,failures:results.failures,pageErrors:errors},null,2));
  for(const f of results.images)fs.writeFileSync(path.join(out,viewport.width+'-'+f.name+'.png'),Buffer.from(f.url.split(',')[1],'base64'));
  console.log('CAPTURES '+viewport.width+'px: '+results.report.length+'/14 real heritage/native releases, '+results.basicReport.length+'/7 melee scenarios');
  if(results.failures.length||errors.length){console.error(JSON.stringify({failures:results.failures,pageErrors:errors}));process.exitCode=1;}
- if(results.report.length!==14||results.basicReport.length!==7)process.exitCode=1;
+ if(results.report.length!==14||results.basicReport.length!==7||results.extraReport.length!==6)process.exitCode=1;
  await page.close();
  }
  }finally{await browser?.close();server.close();}
