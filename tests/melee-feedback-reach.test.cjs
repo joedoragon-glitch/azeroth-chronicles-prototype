@@ -226,6 +226,9 @@ for(const role of ['soldier','archer']){
     assert(Fx.queue(g.effects,g,[]).some(f=>f.stage==='archer-release'),'aimed release cue');
   }
   g.s.projectiles=[];g.effects=[];u.skill2Cd=0;
+  // Each independent landed fixture uses a real deterministic high block roll.
+  // Power Strike consumes the first roll; its successor is a legitimate block.
+  g.s.skillBlockRngState=0x12345678;
   const hp=e.hp;
   assert(g.resolveCompanionSecondSkill(u,e),'actual '+role+' second skill resolution');
   const queued=Fx.queue(g.effects,g,[]);
@@ -233,6 +236,13 @@ for(const role of ['soldier','archer']){
     const cone=queued.find(f=>f.stage==='sword-sector');assert(cone,'Holy Cleave uses swept sector');
     HeroArt.draw(ctx,project,cone);
     assert(e.hp<hp,'native Cleave still lands');
+    g.effects=[];u.skill2Cd=0;g.s.skillBlockRngState=1;
+    const blockedHp=e.hp;
+    assert(g.resolveCompanionSecondSkill(u,e),'blocked Cleave still commits its release');
+    assert.equal(e.hp,blockedHp,'genuine low RNG roll blocks damage');
+    assert(g.effects.some(f=>f.type==='skillBlocked'),'actual block receipt');
+    assert(!g.effects.some(f=>f.type==='melee'&&f.source===u.id),'no false landed melee contact');
+    assert(Fx.queue(g.effects,g,[]).some(f=>f.stage==='sword-sector'),'blocked release remains visible');
   }else{
     assert.equal(e.hp,hp,'Piercing Volley has not hit before physical flight');
     assert(g.s.projectiles.some(p=>p.companionSkill==='piercing-volley'));
