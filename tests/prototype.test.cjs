@@ -21,15 +21,117 @@ test('Changing zones during the opening window cancels mercy instead of carrying
 test('Every town, cage, transport, dungeon and boss is reachable on the terrain graph',()=>{const c=fresh();for(const r of D.regions){c.enter(r.id);for(const n of c.zone().npcs){if(n.kind==='transport'&&n.harbor){const h=Campaign.rules.harbors[r.id];assert(h,r.id+' harbor transport has authored dock');assert(c.route(c.hero,h.arrival).length,r.id+' harbor dock unreachable');assert(Math.hypot(n.x-h.arrival.x,n.y-h.arrival.y)<=115,r.id+' ferry cannot be interacted with from dock');assert(c.blocked(n.x,n.y),r.id+' ferry should sit in impassable water');}else{assert(!c.blocked(n.x,n.y),r.id+' blocked '+n.id);assert(c.route(c.hero,n).length,r.id+' unreachable '+n.id);}}const e=c.zone().enemies.find(e=>e.type==='boss');assert(c.route(c.hero,e.home).length,r.id+' boss');}for(const id of Campaign.dungeonIds){c.enter(id);for(const n of c.zone().npcs)assert(c.route(c.hero,n).length,id+' '+n.id);assert(c.route(c.hero,c.zone().enemies.find(e=>e.type==='boss').home).length,id);}});
 test('Authored larger populations retain lower rewards and finite resources',()=>{const c=fresh();let mobs=0,guards=0,expectedGuards=0;for(const r of D.regions){c.enter(r.id);mobs+=c.zone().enemies.filter(e=>e.type==='mob'&&!e.captain&&!e.roomCaptain).length;assert.equal(c.zone().nodes.reduce((sum,n)=>sum+n.amount,0),r.resource);}for(const id of Campaign.dungeonIds){c.enter(id);guards+=c.zone().enemies.filter(e=>e.guard).length;expectedGuards+=Campaign.rules.dungeonGuardFormations?.[id]?.length||D.regions[c.regionIndex(id)].guards;}assert.equal(mobs,240);assert.equal(guards,expectedGuards);assert.equal(expectedGuards,100,'Abyss and Citadel authored formations add rewardless dungeon pressure without changing overworld population');assert.deepEqual(c.reward(40,100,1),{gold:40,xp:100});c.hero.level=7;assert.deepEqual(c.reward(40,100,1),{gold:0,xp:0});});
 test('Ranged combat uses readable projectile identities instead of generic orbs',()=>{for(const [heroClass,style]of [['ranger','arrow'],['mage','beam']]){const c=new Campaign('normal',heroClass,()=>.9),e=c.zone().enemies.find(e=>e.type==='mob'&&e.hp>0);Object.assign(c.hero,c.safe(e.x+80,e.y));c.hero.cd[0]=0;c.s.projectiles=[];assert(c.cast(1,e.id));assert.equal(c.s.projectiles.at(-1).style,style,heroClass+' basic projectile style');}const c=fresh();completeFieldOpening(c);c.zone().props=[];const e=c.makeEnemy({species:'goblin',name:'Archer target',level:1,hp:1000,damage:0,gold:0,xp:0},{x:700,y:700});c.zone().enemies=[e];Object.assign(c.hero,{x:580,y:730});const archer=c.unit('archer',900,700);c.s.party=[archer];c.s.recallActive=false;c.s.mercyTime=0;c.s.heroTarget=e.id;c.s.squadEngagement='field';c.engage(e);e.heroParticipated=true;for(let i=0;i<50&&!c.s.projectiles.some(p=>p.source===archer.id&&p.style==='arrow');i++)c.updateParty(.1);assert(c.s.projectiles.some(p=>p.source===archer.id&&p.style==='arrow'),'companion archer fires arrows');c.enter('frontier');assert(c.zone().enemies.some(e=>e.species==='orc'&&e.projectileStyle==='axe'),'orc axe throwers use axe projectiles');c.enter('march');const w=c.makeEnemy({species:'wraith',name:'Wraith',level:6,hp:100,damage:10,gold:0,xp:0},{x:500,y:500});c.configureEnemy(w,0);assert.equal(w.projectileStyle,'spectral');});
-test('Charged early skills keep class geometry, cooldowns, and party healing across resource modes',()=>{assert.equal(Campaign.rules.chargedSkills.holdSeconds,.65);assert.equal(Campaign.rules.chargedSkills.tapSeconds,.20);assert.equal(Campaign.rules.chargedSkills.basicDamageMultiplier,3);assert.deepEqual(Campaign.rules.chargedSkills.manaFractions,{1:.20,2:.30,3:.35});assert.deepEqual(Object.fromEntries(Object.entries(Campaign.rules.chargedSkills.second).map(([k,v])=>[k,v.shape])),{paladin:'cone',mage:'circle',ranger:'line'});for(const cls of ['paladin','mage','ranger']){const c=new Campaign('normal',cls,()=>.9);c.s.party=[];c.zone().props=[];c.s.mercyTime=0;Object.assign(c.hero,{x:500,y:500});const target=c.makeEnemy({species:'goblin',name:'Charge target',level:1,hp:10000,damage:0,gold:0,xp:0},{x:580,y:500});c.zone().enemies=[target];const basic=(c.power()+12)*3;c.hero.mp=c.hero.maxMp;const basicMp=c.hero.mp;assert(c.cast(1,target.id,true),cls+' charged basic casts');assert.equal(c.hero.cd[0],c.skillCooldown(1,true),cls+' charged basic cooldown');const projectiles=c.s.projectiles.filter(p=>p.charged);if(cls==='paladin'){assert.equal(projectiles.length,1);assert.equal(projectiles[0].style,'holy');assert.equal(projectiles[0].damage,basic);}else if(cls==='mage'){assert.equal(projectiles.length,1);assert.equal(projectiles[0].style,'beam');assert.equal(projectiles[0].damage,basic);assert.equal(projectiles[0].originX,c.hero.x);}else{assert.equal(projectiles.length,3,'Ranger charged basic is three rapid arrows');assert(projectiles.every(p=>p.style==='arrow'&&p.rapid));assert(Math.abs(projectiles.reduce((n,p)=>n+p.damage,0)-basic)<1e-9,'Ranger burst preserves the charged damage budget');}assert.equal(c.hero.mp,Campaign.rules.resourceMode.manaEnabled?basicMp-Math.ceil(c.hero.maxMp*.20):basicMp,cls+' charged basic respects resource mode');const basicBefore=target.hp;for(let n=0;n<12;n++)c.updateProjectiles(.1);assert(Math.abs((basicBefore-target.hp)-basic)<1e-8,cls+' charged attack lands for triple total damage');c.effects=[];c.hero.skills[1]=1;c.hero.cd[1]=0;c.hero.mp=c.hero.maxMp=1000;target.hp=target.maxHp;target.aggro=false;const nearPos=cls==='paladin'?{x:620,y:540}:cls==='mage'?{x:600,y:620}:{x:760,y:535},outsidePos=cls==='paladin'?{x:500,y:660}:cls==='mage'?{x:760,y:500}:{x:760,y:590},near=c.makeEnemy({species:'goblin',name:'Inside charged area',level:1,hp:10000,damage:0,gold:0,xp:0},nearPos),outside=c.makeEnemy({species:'goblin',name:'Outside charged area',level:1,hp:10000,damage:0,gold:0,xp:0},outsidePos);c.zone().enemies=[target,near,outside];const second=c.power()*(cls==='ranger'?2.4:2.2);assert(c.cast(2,target.id,true),cls+' charged second casts');assert.equal(c.hero.cd[1],c.skillCooldown(2,true),cls+' charged second cooldown');assert.equal(c.hero.mp,Campaign.rules.resourceMode.manaEnabled?700:1000,cls+' charged second respects resource mode');assert(Math.abs((target.maxHp-target.hp)-second)<1e-9,cls+' primary target takes normal Skill 2 damage');assert(Math.abs((near.maxHp-near.hp)-second)<1e-9,cls+' authored AoE shape hits an inside enemy');assert.equal(outside.hp,outside.maxHp,cls+' authored AoE shape excludes an outside enemy');const fx=c.effects.find(e=>e.type==='chargedArea');assert(fx,cls+' publishes charged-area VFX data');assert.equal(fx.shape,Campaign.rules.chargedSkills.second[cls].shape);assert.equal(fx.effect,Campaign.rules.chargedSkills.second[cls].effect);assert(fx.hits>=2);if(cls==='mage'){assert.equal(target.slow,3.2);assert.equal(near.slow,3.2);}else if(cls==='paladin'){assert.equal(target.slow||0,0);assert.equal(near.slow||0,0);}else{assert(target.slow>0&&near.slow>0);}const soldier=c.unit('soldier',520,520),ranger=c.unit('archer',540,520);c.s.party=[soldier,ranger];c.hero.skills[2]=1;c.hero.cd[2]=0;c.hero.maxMp=1000;c.hero.mp=1000;c.hero.hp=c.hero.maxHp-40;soldier.hp=soldier.maxHp-35;ranger.hp=ranger.maxHp-30;const beforeHeal=[c.hero.hp,soldier.hp,ranger.hp];assert(c.cast(3,target.id,true),cls+' charged Skill 3 casts');
-if(cls==='ranger'){
- assert(c.hero.hp>beforeHeal[0]&&soldier.hp>beforeHeal[1]&&ranger.hp>beforeHeal[2],cls+' charged party heal');
- assert(c.effects.some(e=>e.type==='chargedArea'&&e.effect==='party-heal'));
-}else{
- assert.deepEqual([c.hero.hp,soldier.hp,ranger.hp],beforeHeal,'Shield Bash and Silence do not heal');
- if(cls==='mage')assert(c.mageSilenceActive(c.hero)&&c.mageSilenceActive(soldier));
-}
-}});
+test('Charged early skills preserve native class geometry, recovery and healing', () => {
+  const R = Campaign.rules;
+  assert.equal(R.chargedSkills.holdSeconds, .65);
+  assert.equal(R.chargedSkills.tapSeconds, .30);
+  assert.equal(R.chargedSkills.queueInput.holdSeconds, .35);
+  assert.equal(R.resourceMode.manaEnabled, false);
+  assert.deepEqual(R.chargedSkills.manaFractions, {1:.20,2:.30,3:.35});
+  const arena = (cls, slot) => {
+    const c = new Campaign('normal', cls, () => .9);
+    completeFieldOpening(c);
+    c.rollSkillBlock = () => .999;
+    c.s.party = [];
+    c.zone().props = [];
+    c.zone().buildings = [];
+    c.zone().npcs = [];
+    c.s.mercyTime = 0;
+    Object.assign(c.hero, {x:500,y:500,order:null});
+    c.hero.skills[slot-1] = 1;
+    c.hero.mp = 0;
+    const make = (x,y) => c.makeEnemy({species:'goblin',name:'Charge target',level:1,hp:10000,damage:0,gold:0,xp:0},{x,y});
+    const target = make(580,500);
+    c.zone().enemies = [target];
+    return {c,target,make};
+  };
+  const near = (a,b,msg) => assert(Math.abs(a-b)<1e-7,msg+': '+a+' != '+b);
+  const release = (c,slot,target) => {
+    assert(c.cast(slot,target.id,true),c.hero.class+' charged slot '+slot);
+    near(c.hero.chargedCd[slot-1],c.skillCooldown(slot,true),'charged recovery');
+    near(c.hero.cd[slot-1],c.independentSkillForms(slot)?0:c.skillCooldown(slot,false),'normal recovery');
+    assert.equal(c.hero.mp,0,'no MP spent');
+  };
+  const advance = c => {
+    for(let i=0;i<40;i++){
+      c.s.time+=.05;
+      c.advanceHeroSkillEffects(.05);
+      c.updateProjectiles(.05);
+    }
+  };
+  for(const cls of ['paladin','mage','ranger']){
+    {
+      const {c,target,make}=arena(cls,1);
+      const nearby=cls==='paladin'?make(500,610):make(650,520),outside=make(650,650);
+      c.zone().enemies.push(nearby,outside);
+      const base=c.power()+12;
+      release(c,1,target);
+      if(cls==='paladin'){
+        near(target.maxHp-target.hp,base*1.5,'Radiant Cross first pulse');
+        near(nearby.maxHp-nearby.hp,base*1.5,'perpendicular arm contact');
+      }else assert.equal(target.hp,target.maxHp,'traveling effect waits for contact');
+      advance(c);
+      near(target.maxHp-target.hp,base*{paladin:3,mage:2.4,ranger:2.25}[cls],'charged Skill 1 damage');
+      near(nearby.maxHp-nearby.hp,base*{paladin:3,mage:2.4,ranger:0}[cls],'secondary coverage');
+      assert.equal(outside.hp,outside.maxHp,'outside Skill 1 footprint');
+      assert(c.effects.some(e=>cls==='ranger'?e.type==='heroHawk'&&e.phase==='impact':e.type==='heroSkillArea'&&e.slot===1));
+    }
+    {
+      const {c,target,make}=arena(cls,2);
+      const inside=cls==='paladin'?make(620,540):cls==='mage'?make(600,620):make(760,535);
+      const outside=cls==='paladin'?make(500,660):cls==='mage'?make(760,500):make(760,590);
+      c.zone().enemies.push(inside,outside);
+      const amount=c.power()*(cls==='ranger'?2.4:2.2);
+      release(c,2,target);
+      const fx=c.effects.find(e=>e.type==='chargedArea'&&e.slot===2);
+      assert(fx,'charged Skill 2 area receipt');
+      assert.equal(fx.shape,{paladin:'cone',mage:'circle',ranger:'line'}[cls]);
+      assert.equal(fx.effect,{paladin:'holy-cleave',mage:'frost-burst',ranger:'piercing-volley'}[cls]);
+      if(cls==='ranger'){
+        assert.equal(fx.hits,0);
+        assert.equal(fx.arrows,2);
+        assert.equal(target.hp,target.maxHp,'Pinning Volley waits for contact');
+        assert.equal(inside.hp,inside.maxHp);
+        advance(c);
+      }else assert.equal(fx.hits,2);
+      near(target.maxHp-target.hp,amount,'primary Skill 2 contact');
+      near(inside.maxHp-inside.hp,amount,'inside Skill 2 contact');
+      assert.equal(outside.hp,outside.maxHp,'outside Skill 2 footprint');
+      if(cls==='paladin'){
+        assert.equal(c.weakenState(target).count,1);
+        assert.equal(c.weakenState(inside).count,1);
+        assert.equal(c.weakenState(outside).count,0);
+      }else{
+        assert(target.slow>0&&inside.slow>0,'landed contacts apply Slow');
+        assert.equal(outside.slow||0,0);
+      }
+    }
+    {
+      const {c,target}=arena(cls,3);
+      const soldier=c.unit('soldier',520,520),archer=c.unit('archer',540,520);
+      c.s.party=[soldier,archer];
+      c.hero.hp=c.hero.maxHp-40;
+      soldier.hp=soldier.maxHp-35;
+      archer.hp=archer.maxHp-30;
+      const units=[c.hero,soldier,archer],before=units.map(u=>u.hp);
+      release(c,3,target);
+      if(cls==='ranger'){
+        for(const [i,u] of units.entries()) near(u.hp,Math.min(u.maxHp,before[i]+45+c.power()*.5),'charged party heal');
+        assert(c.effects.some(e=>e.type==='chargedArea'&&e.effect==='party-heal'));
+      }else{
+        assert.deepEqual(units.map(u=>u.hp),before,'Bash and Silence do not heal');
+        if(cls==='paladin'){
+          assert(target.hp<target.maxHp,'Shield Bash lands');
+          assert(c.effects.some(e=>e.type==='chargedArea'&&e.effect==='shield-bash'));
+        }else{
+          assert(c.mageSilenceActive(c.hero)&&c.mageSilenceActive(soldier)&&c.mageSilenceActive(target));
+          c.s.time+=.76;
+          assert(!c.mageSilenceActive(c.hero)&&c.mageSilenceActive(target),'caster recovery precedes field expiry');
+        }
+      }
+    }
+  }
+});
 test('Basic Skill 1 rewards sustained pressure on one target and third hit cleaves forward',()=>{const cfg=Campaign.rules.basicAttackCombo;assert.equal(cfg.steps,3);assert.equal(cfg.resetSeconds,4);assert.deepEqual(cfg.multipliers,[1,1.1,1.2]);assert.equal(cfg.finisher.secondaryMultiplier,.55);for(const cls of ['paladin','mage','ranger']){const c=new Campaign('normal',cls,()=>.9);completeFieldOpening(c);c.rollSkillBlock=()=>0.999;c.s.party=[];c.zone().props=[];c.s.mercyTime=0;Object.assign(c.hero,{x:500,y:500,weapon:0,legacyWeaponPower:0,legacyEquipped:false,talents:[0,0,0,0]});const target=c.makeEnemy({species:'goblin',name:'Combo target',level:1,hp:10000,damage:0,gold:0,xp:0},{x:580,y:500}),splash=c.makeEnemy({species:'goblin',name:'Combo splash',level:1,hp:10000,damage:0,gold:0,xp:0},{x:610,y:530}),other=c.makeEnemy({species:'goblin',name:'Other target',level:1,hp:10000,damage:0,gold:0,xp:0},{x:570,y:440});c.zone().enemies=[target,splash,other];const base=c.power()+12,seen=[];for(let step=1;step<=3;step++){c.hero.basicCd=0;c.effects=[];c.s.projectiles=[];const before=target.hp,splashBefore=splash.hp;assert(c.cast(1,target.id,false,null,true),cls+' combo hit '+step);const meta=cls==='paladin'?c.effects.find(e=>e.type==='swing'):c.s.projectiles[0];assert(meta,cls+' publishes combo presentation');seen.push(meta.combo);for(let n=0;n<10;n++)c.updateProjectiles(.1);const primaryHit=c.effects.filter(e=>e.type==='hit'&&Math.abs(e.x-target.x)<1e-9&&Math.abs(e.y-target.y)<1e-9)[0];assert(primaryHit&&Math.abs(primaryHit.amount-base*cfg.multipliers[step-1])<1e-8,cls+' combo multiplier '+step);if(step<3)assert(!c.effects.some(e=>e.type==='hit'&&Math.abs(e.x-splash.x)<1e-9&&Math.abs(e.y-splash.y)<1e-9),cls+' early combo hits stay single target');else{const splashHit=c.effects.find(e=>e.type==='hit'&&Math.abs(e.x-splash.x)<1e-9&&Math.abs(e.y-splash.y)<1e-9);assert(splashHit&&Math.abs(splashHit.amount-base*cfg.finisher.secondaryMultiplier)<1e-8,cls+' third hit adds modest frontal splash');assert(c.effects.some(e=>e.type==='basicComboFinisher'&&e.class===cls),cls+' third hit publishes class finisher VFX');}}assert.deepEqual(seen,[1,2,3],cls+' has three distinct beats');c.hero.basicCd=0;c.effects=[];c.s.projectiles=[];const otherBefore=other.hp;assert(c.cast(1,other.id,false,null,true),cls+' can deliberately change target');const switched=cls==='paladin'?c.effects.find(e=>e.type==='swing'):c.s.projectiles[0];assert.equal(switched.combo,1,cls+' changing target resets combo');for(let n=0;n<10;n++)c.updateProjectiles(.1);assert(Math.abs((otherBefore-other.hp)-base)<1e-8);c.s.time+=cfg.resetSeconds+.1;c.hero.basicCd=0;c.effects=[];c.s.projectiles=[];assert(c.cast(1,other.id,false,null,true));const timed=cls==='paladin'?c.effects.find(e=>e.type==='swing'):c.s.projectiles[0];assert.equal(timed.combo,1,cls+' long dodge window eventually resets combo');c.resetBasicCombo();c.s.heroTarget=target.id;c.hero.basicCd=0;c.effects=[];c.s.projectiles=[];other.x=520;other.y=500;assert(c.cast(1,undefined,false,null,true),cls+' basic can use current target without explicit id');if(cls!=='paladin')assert.equal(c.s.projectiles[0].target,target.id,cls+' nearer add cannot steal maintained target');else assert.equal(c.s.heroTarget,target.id);}});
 test('Companions gain two solid automatic combat skills with Skill 2 progression', () => {
   assert.equal(Campaign.rules.companionSkills.first.cooldown, 8);
