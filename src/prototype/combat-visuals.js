@@ -1304,7 +1304,17 @@
       dx = to.x - from.x,
       dy = to.y - from.y,
       distance = Math.hypot(dx, dy);
-    if (!Number.isFinite(distance) || distance < 0.001) return [];
+    if (!Number.isFinite(distance)) return [];
+    // Overlapping actors have no meaningful direction. Show a compact local
+    // release rather than inventing an aim or suppressing the action entirely.
+    if (distance < 0.001) {
+      const y = from.y - (f.boss ? 24 : 16);
+      return [{
+        start: { x: from.x - 12, y: y + 6 },
+        control: { x: from.x, y: y - 18 },
+        end: { x: from.x + 12, y: y + 6 },
+      }];
+    }
     const ux = dx / distance, uy = dy / distance,
       nx = -uy, ny = ux,
       start = { x: from.x, y: from.y - (f.boss ? 24 : 16) },
