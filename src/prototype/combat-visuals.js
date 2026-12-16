@@ -1337,11 +1337,11 @@
         y: origin.y + uy * forward + ny * lateral,
       });
     return sides.map((side) => ({
-      start: point(distance * 0.28, span * side * 0.88),
-      control: point(distance, span * side * 1.24),
+      start: point(Math.min(14, distance * 0.24), span * side * 0.52),
+      control: point(distance, span * side * 1.42),
       end,
       followControl: point(distance, -span * side * 0.66),
-      followEnd: point(distance * 0.62, -span * side * 0.82),
+      followEnd: point(distance * 0.45, -span * side * 0.78),
     }));
   }
   function meleeSweep(ctx, screen, f, { reduced = false, color } = {}) {
@@ -1362,8 +1362,8 @@
       // Release is synchronous with actual contact. Begin at the cut, with
       // the approach visible as afterimage, then reveal the follow-through
       // and retire the trailing edge. Never delay or predict a hit marker.
-      lo = reduced ? 0 : Math.max(0, (age - 0.18) * 0.78),
-      hi = reduced ? 1 : Math.min(1, 0.63 + age * 1.8),
+      lo = reduced ? 0 : Math.max(0, (age - 0.34) * 0.98),
+      hi = reduced ? 1 : Math.min(1, 0.56 + age * 1.04),
       at = (curve, t) => {
         const first = t <= 0.5, v = first ? 2 * t : 2 * t - 1,
           u = 1 - v,
@@ -1432,14 +1432,14 @@
     ctx.fill();
     // The broad cleaving arc traverses the actual sector. Its trailing edge
     // opens inward, rather than outlining a triangle with straight spokes.
-    const head = reduced ? 1 : Math.min(1, 0.63 + age * 1.35),
+    const head = reduced ? 1 : Math.min(1, 0.56 + age * 0.92),
       tail = reduced ? 0 : Math.max(0, age * 0.62 - 0.12),
       n = 20, outer = [], inner = [];
     for (let i = 0; i <= n; i++) {
       const q = i / n, phase = tail + (head - tail) * q,
         an = angle - half + 2 * half * phase,
-        outerR = range * (0.88 + 0.12 * Math.sin(Math.PI * phase)),
-        thickness = range * (0.025 + 0.13 * Math.sin(Math.PI * q));
+        outerR = range * (0.52 + 0.48 * Math.sin(Math.PI * phase)),
+        thickness = range * (0.008 + 0.105 * Math.sin(Math.PI * q));
       outer.push(point(outerR, an));
       inner.push(point(Math.max(0, outerR - thickness), an));
     }
@@ -1492,17 +1492,46 @@
     ctx.lineWidth = f.critical ? 3 : 2;
     ctx.globalAlpha = fade * 0.85;
     if (f.shape === 'circle') {
-      circlePath(ctx, screen, center, f.radius);
+      // Keep the true rim visible, with two opposing glints fading into it.
+      const rim = circlePoints(center, f.radius, 48);
+      polygon(ctx, screen, rim);
+      ctx.globalAlpha = fade * 0.08;
+      ctx.fillStyle = hue;
+      ctx.fill();
+      ctx.globalAlpha = fade * 0.35;
+      ctx.lineWidth = 1;
       ctx.stroke();
+      const offset = reduced ? 0 : Math.floor((1 - fade) * 12);
+      for (let i = 0; i < 12; i++) {
+        const weight = Math.sin(Math.PI * (i + 0.5) / 12);
+        ctx.globalAlpha = fade * weight * 0.8;
+        ctx.lineWidth = weight * (f.critical ? 3 : 2);
+        ctx.beginPath();
+        for (const start of [offset, offset + 24]) {
+          const a = screen(rim[(start + i) % rim.length]), b = screen(rim[(start + i + 1) % rim.length]);
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        }
+        ctx.stroke();
+      }
     } else if (f.shape === 'cone') {
-      polygon(ctx, screen, sectorPoints(from, f.range, angle, f.halfAngle));
-      ctx.stroke();
+      swordSector(ctx, screen, { ...f, angle }, { reduced, color: hue, light: hue });
     } else if (f.shape === 'line') {
       const end = {
         x: from.x + Math.cos(angle) * f.range,
         y: from.y + Math.sin(angle) * f.range,
       };
       polygon(ctx, screen, capsulePoints(from, end, f.halfWidth));
+      ctx.clip();
+      const a = screen(from), b = screen(end),
+        trail = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      trail.addColorStop(0, hue + '00');
+      trail.addColorStop(reduced ? 0.6 : 0.4 + (1 - fade) * 0.5, hue);
+      trail.addColorStop(1, hue + '22');
+      ctx.globalAlpha = fade * 0.23;
+      ctx.fillStyle = trail;
+      ctx.fill();
+      ctx.globalAlpha = fade * 0.82;
+      ctx.strokeStyle = trail;
       ctx.stroke();
     } else if (f.shape === 'single') {
       const release = {

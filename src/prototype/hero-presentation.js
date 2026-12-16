@@ -563,21 +563,22 @@
         wash.addColorStop(0.52, '#efcc7830');
         wash.addColorStop(1, '#efcc780c');
         ctx.fillStyle = wash; ctx.globalAlpha = fade; ctx.fill();
+        const decay = reduced ? 1 : Math.max(0, f.life / f.max);
         const ribbon = (scale) => {
           const outline = [], reverse = [];
           for (let j = 0; j <= 12; j++) {
             const t = j / 12,
-              w = scale * (0.12 + 0.77 * Math.sin(Math.PI * t) + 0.1 * (1 - t));
+              w = scale * (0.32 + 0.68 * decay) * (0.04 + 0.77 * Math.sin(Math.PI * t) + 0.1 * (1 - t));
             outline.push(at(t, w)); reverse.push(at(t, -w));
           }
           C.polygon(ctx, screen, [...outline, ...reverse.reverse()]);
           ctx.fill();
         };
-        ctx.globalAlpha = fade * (f.pulse ? 0.64 : 0.48); ctx.fillStyle = '#dcb45f'; ribbon(0.9);
-        ctx.globalAlpha = fade * 0.9; ctx.fillStyle = '#fff0be'; ribbon(0.29);
+        ctx.globalAlpha = fade * decay * (f.pulse ? 0.55 : 0.40); ctx.fillStyle = '#dcb45f'; ribbon(0.9);
+        ctx.globalAlpha = fade * (0.35 + decay * 0.5); ctx.fillStyle = '#fff0be'; ribbon(0.21);
         if (!reduced && !optimized) {
           ctx.strokeStyle = '#fff1c5'; ctx.lineWidth = 1.15;
-          ctx.globalAlpha = fade * 0.65;
+          ctx.globalAlpha = fade * decay * 0.65;
           const tail = Math.max(0, grow - 0.35);
           for (const side of [-1, 1])
             line(ctx, screen(at(tail, side * 0.2)), screen(at(Math.min(1, grow + 0.12), side * 0.12)));
