@@ -4,24 +4,46 @@ on:
     branches: ['diagnostics/melee-visual-retry-943']
 permissions:
   contents: read
+  pull-requests: read
 jobs:
   revision:
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.source.outputs.sha }}
+      source: ${{ steps.select.outputs.source }}
     steps:
+      - id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Read once: open draft/review uses its head, closed PR uses live main.
+          # A failed API request is a failure, never a silent fallback to stale source.
+          pr="$(gh api "repos/$GH_REPO/pulls/943")"
+          if [ "$(jq -r .state <<< "$pr")" = open ]; then
+            sha="$(jq -r .head.sha <<< "$pr")"
+            source="pr-943"
+          else
+            sha="$(gh api "repos/$GH_REPO/commits/main" --jq .sha)"
+            source="main"
+          fi
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "source=$source" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
-          ref: refs/pull/943/head
+          ref: ${{ steps.select.outputs.sha }}
           persist-credentials: false
       - id: source
         run: |
+          test "$(git rev-parse HEAD)" = "${{ steps.select.outputs.sha }}"
           git rev-parse HEAD | tee candidate-sha.txt
           echo "sha=$(cat candidate-sha.txt)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: candidate-revision
           path: candidate-sha.txt
+          retention-days: 14
   native:
     needs: revision
     runs-on: ubuntu-latest
@@ -53,6 +75,8 @@ jobs:
         run: node tests/sprite-scope.test.cjs
   heritage-baseline:
     needs: revision
+    # This frozen baseline belongs only to the PR 943 investigation.
+    if: needs.revision.outputs.source == 'pr-943'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -116,8 +140,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pr943-${{ needs.revision.outputs.sha }}-combat-captures
+          name: combat-${{ needs.revision.outputs.source }}-${{ needs.revision.outputs.sha }}-captures
           path: |
             candidate/test-results/enemy-vfx-catalog-chromium/
             candidate/test-results/charm-heritage-943/
           if-no-files-found: warn
+          retention-days: 14
