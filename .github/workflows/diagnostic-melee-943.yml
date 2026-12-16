@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: aa9c6ea91f40f921a41607aff12ede1818bd0fe6
+          ref: 02b49ba4cbe2dd9430923c4fa122dbd753611a30
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
       - name: Verify exact candidate
-        run: test "$(git rev-parse HEAD)" = "aa9c6ea91f40f921a41607aff12ede1818bd0fe6"
+        run: test "$(git rev-parse HEAD)" = "02b49ba4cbe2dd9430923c4fa122dbd753611a30"
       - name: Native enemy special event matrix
         run: node tests/enemy-vfx-events.test.cjs
       - name: Native normal and TRUE boss Canvas matrix
@@ -33,13 +33,27 @@ jobs:
       - name: Current sprite evidence reconciliation
         if: ${{ !cancelled() }}
         run: node tests/sprite-scope.test.cjs
+  heritage-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ece55b0b4a3dedb091068231fa0e50178e3bdf43
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Reproduce pre-workstream heritage test on main baseline
+        run: node tests/rogue-charm-heritage-night.test.cjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: aa9c6ea91f40f921a41607aff12ede1818bd0fe6
+          ref: 02b49ba4cbe2dd9430923c4fa122dbd753611a30
           persist-credentials: false
           path: candidate
       - uses: actions/checkout@v4
@@ -56,7 +70,7 @@ jobs:
       - name: Install browser tools and validate source
         working-directory: candidate
         run: |
-          test "$(git rev-parse HEAD)" = "aa9c6ea91f40f921a41607aff12ede1818bd0fe6"
+          test "$(git rev-parse HEAD)" = "02b49ba4cbe2dd9430923c4fa122dbd753611a30"
           npm ci --ignore-scripts
           npx playwright install chromium --with-deps
           node scripts/build.cjs --check
@@ -71,7 +85,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pr943-aa9c6ea91f40-combat-captures
+          name: pr943-02b49ba4cbe2-combat-captures
           path: |
             candidate/test-results/enemy-vfx-catalog-chromium/
             candidate/test-results/charm-heritage-943/
