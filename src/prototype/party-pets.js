@@ -411,6 +411,25 @@
       }
       // While Recall holds, a nearby pet may counterattack without chasing
       // or casting an active skill. Keep pet art/audio distinct from troops.
+      petMeleeBasicDamage(u, target, criticalReceipt) {
+        // Visual-only release; the native pet contact event remains landed-only.
+        this.effects.push({
+          type: 'meleeReachCue',
+          actor: 'companion',
+          role: 'pet',
+          source: u.id,
+          weapon: 'claw',
+          material: 'claw',
+          x: u.x,
+          y: u.y,
+          targetX: target.x,
+          targetY: target.y,
+        });
+        return this.developerCompanionDamage(
+          u, 'Basic attack', target,
+          this.petCriticalConsequence(criticalReceipt, this.companionAttackDamage(u), 'damage'),
+        );
+      }
       petDefensiveCounter(u, target) {
         if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 0))
           return false;
@@ -456,10 +475,7 @@
             target: target.id,
           });
         } else if (
-          this.developerCompanionDamage(
-            u, 'Basic attack', target,
-            this.petCriticalConsequence(criticalReceipt, this.companionAttackDamage(u), 'damage'),
-          )
+          this.petMeleeBasicDamage(u, target, criticalReceipt)
         ) {
           this.event('melee', {
             actor: 'companion',
@@ -574,10 +590,7 @@
             target: target.id,
           });
         } else if (
-          this.developerCompanionDamage(
-            u, 'Basic attack', target,
-            this.petCriticalConsequence(criticalReceipt, this.companionAttackDamage(u), 'damage'),
-          )
+          this.petMeleeBasicDamage(u, target, criticalReceipt)
         ) {
           this.event('melee', {
             actor: 'companion',
