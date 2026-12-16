@@ -541,56 +541,49 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     if (f.stage === 'skill1-cross') {
-      const center = { x: f.x, y: f.y },
-        reach = f.reach,
-        half = f.halfWidth,
-        a = f.angle,
-        ca = Math.cos(a),
-        sa = Math.sin(a),
-        endpoints =
-          Array.isArray(f.arms) && f.arms.length === 4
-            ? f.arms.map((to) => [center, to])
-            : [
-                [
-                  { x: center.x - ca * reach, y: center.y - sa * reach },
-                  { x: center.x + ca * reach, y: center.y + sa * reach },
-                ],
-                [
-                  { x: center.x + sa * reach, y: center.y - ca * reach },
-                  { x: center.x - sa * reach, y: center.y + ca * reach },
-                ],
-              ];
-      ctx.globalAlpha = fade * (f.pulse ? 0.55 : 0.43);
-      ctx.fillStyle = '#dfb45b';
-      for (const pair of endpoints) {
-        const dx = pair[1].x - pair[0].x,
-          dy = pair[1].y - pair[0].y,
-          len = Math.max(1, Math.hypot(dx, dy)),
-          nx = (-dy / len) * half,
-          ny = (dx / len) * half;
-        C.polygon(ctx, screen, [
-          { x: pair[0].x + nx, y: pair[0].y + ny },
-          { x: pair[1].x + nx, y: pair[1].y + ny },
-          { x: pair[1].x - nx, y: pair[1].y - ny },
-          { x: pair[0].x - nx, y: pair[0].y - ny },
-        ]);
-        ctx.fill();
+      const center = { x: f.x, y: f.y }, half = f.halfWidth,
+        ends = Array.isArray(f.arms) && f.arms.length === 4 ? f.arms :
+          Array.from({ length: 4 }, (_, j) => ({
+            x: center.x + Math.cos(f.angle + j * Math.PI / 2) * f.reach,
+            y: center.y + Math.sin(f.angle + j * Math.PI / 2) * f.reach,
+          }));
+      // Each arm follows the simulation's own clipped endpoint. Tapered gold
+      // light and a narrow pale spine replace the flat rectangular plus sign.
+      for (const end of ends) {
+        const dx = end.x - center.x, dy = end.y - center.y, len = Math.hypot(dx, dy);
+        if (!(len > 0.001 && half > 0)) continue;
+        const nx = -dy / len, ny = dx / len,
+          at = (t, w) => ({ x: center.x + dx * t + nx * half * w, y: center.y + dy * t + ny * half * w }),
+          root = screen(center), tip = screen(end);
+        ctx.save();
+        C.polygon(ctx, screen, [at(0, 1), at(1, 1), at(1, -1), at(0, -1)]);
+        ctx.clip();
+        const wash = ctx.createLinearGradient(root.x, root.y, tip.x, tip.y);
+        wash.addColorStop(0, '#efcc7838');
+        wash.addColorStop(0.52, '#efcc7830');
+        wash.addColorStop(1, '#efcc780c');
+        ctx.fillStyle = wash; ctx.globalAlpha = fade; ctx.fill();
+        const ribbon = (scale) => {
+          const outline = [], reverse = [];
+          for (let j = 0; j <= 12; j++) {
+            const t = j / 12,
+              w = scale * (0.12 + 0.77 * Math.sin(Math.PI * t) + 0.1 * (1 - t));
+            outline.push(at(t, w)); reverse.push(at(t, -w));
+          }
+          C.polygon(ctx, screen, [...outline, ...reverse.reverse()]);
+          ctx.fill();
+        };
+        ctx.globalAlpha = fade * (f.pulse ? 0.64 : 0.48); ctx.fillStyle = '#dcb45f'; ribbon(0.9);
+        ctx.globalAlpha = fade * 0.9; ctx.fillStyle = '#fff0be'; ribbon(0.29);
+        if (!reduced && !optimized) {
+          ctx.strokeStyle = '#fff1c5'; ctx.lineWidth = 1.15;
+          ctx.globalAlpha = fade * 0.65;
+          const tail = Math.max(0, grow - 0.35);
+          for (const side of [-1, 1])
+            line(ctx, screen(at(tail, side * 0.2)), screen(at(Math.min(1, grow + 0.12), side * 0.12)));
+        }
+        ctx.restore();
       }
-      ctx.globalAlpha = fade * 0.83;
-      ctx.strokeStyle = '#fff1b8';
-      for (const pair of endpoints) {
-        const one = screen(pair[0]),
-          two = screen(pair[1]);
-        const thickness = Math.hypot(
-          screen({ x: center.x + half * sa, y: center.y - half * ca }).x - screen(center).x,
-          screen({ x: center.x + half * sa, y: center.y - half * ca }).y - screen(center).y,
-        );
-        ctx.lineWidth = Math.max(1.5, thickness * 0.19);
-        line(ctx, one, two);
-      }
-      const p = screen(center);
-      ctx.lineWidth = 2;
-      glyph(ctx, p.x, p.y - 5, 'lance', reduced ? 8 : 12 + 4 * grow);
     } else if (f.stage === 'skill1-wide-beam') {
       const from = { x: f.x, y: f.y },
         // Render the same advancing front that simulation uses for contact.
@@ -695,6 +688,14 @@
     f,
     { reduced = false, optimized = false, width = 1280, height = 800 } = {},
   ) {
+    if (f.stage === 'sword-sector') {
+      C.swordSector(ctx, screen, f, { reduced });
+      return;
+    }
+    if (f.stage === 'archer-release') {
+      C.bowRelease(ctx, screen, f, { reduced });
+      return;
+    }
     if (f.stage?.startsWith('skill1-')) {
       skill1Signature(ctx, screen, f, reduced, optimized);
       return;
@@ -807,7 +808,9 @@
       const radius = Math.max(0, f.radius || f.range || 0),
         origin = { x: f.fromX ?? f.x, y: f.fromY ?? f.y };
       ctx.globalAlpha = fade * 0.3;
-      if (f.shape === 'cone') {
+      if (f.shape === 'cone' && f.class === 'paladin') {
+        C.swordSector(ctx, screen, { ...f, range: radius }, { reduced, color, light });
+      } else if (f.shape === 'cone') {
         C.polygon(ctx, screen, C.sectorPoints(origin, radius, f.angle, f.halfAngle));
         ctx.stroke();
         if (!reduced) {
@@ -900,6 +903,7 @@
   // The combo's contact cone uses the same arcane material as its flying orbs.
   // Paint within the actual hit sector; this never owns hit tests or damage.
   function basicFinisher(ctx, screen, f, { reduced = false, optimized = false } = {}) {
+    if (f.class === 'paladin') return C.swordSector(ctx, screen, f, { reduced });
     if (f.class !== 'mage') return false;
     const origin = { x: f.fromX, y: f.fromY },
       from = screen(origin),
@@ -1006,7 +1010,16 @@
     ctx.restore();
   }
   function projectile(ctx, screen, p, heroClass, reduced = false, caster = null) {
-    if (p.source !== 'hero') return false;
+    if (p.source !== 'hero') {
+      // Friendly physical shafts share the same readable, rigid weapon art.
+      // Never intercept enemy, pet magic, cargo or non-arrow missiles.
+      if (!p.source || p.source === 'enemy' || p.style !== 'arrow') return false;
+      if (p.delay > 0 || p.companionDelayedLaunch) return true;
+      const q = screen(p), tail = screen({ x: p.x - p.dx * 28, y: p.y - p.dy * 28 });
+      rangerFlightArrow(ctx, q, Math.atan2(q.y - tail.y, q.x - tail.x),
+        !!p.piercing || p.companionSkill === 'piercing-volley', p.companionSkill === 'piercing-volley');
+      return true;
+    }
     // Crossing the delay threshold does not release a staggered arrow until
     // simulation places its actual collider at the moving Ranger's bow.
     if (p.delay > 0 || p.rangerDelayedLaunch) return true;
