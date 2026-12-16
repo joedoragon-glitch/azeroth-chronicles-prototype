@@ -1,74 +1,82 @@
-name: PR 934 exact flight and reset acquisition trace
+name: PR 934 reset boundary and opening-dependent audit cases
 on:
   push:
     branches: ['diagnostics/934-regression-reconciliation']
 permissions:
   contents: read
 jobs:
-  trace:
+  targeted:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - label: candidate
-            sha: a1929b908109fa6c7e0f334a1668857bede96c9b
-          - label: main
-            sha: 4b2b8189f0815918c100ceac8a83428ef1b8d2b5
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.sha }}
+          ref: a1929b908109fa6c7e0f334a1668857bede96c9b
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
-      - name: Trace actual reset and reacquisition; verify candidate original F12
+      - name: Test reset boundary and original audit assertions after native admission
         shell: bash
         run: |
           set -eu
-          test "$(git rev-parse HEAD)" = "${{ matrix.sha }}"
-          mkdir -p "$RUNNER_TEMP/934-reset"
-          LABEL="${{ matrix.label }}" node <<'NODE' 2>&1 | tee "$RUNNER_TEMP/934-reset/trace.log"
+          test "$(git rev-parse HEAD)" = "a1929b908109fa6c7e0f334a1668857bede96c9b"
+          mkdir -p "$RUNNER_TEMP/934-opening"
+          node <<'NODE' 2>&1 | tee "$RUNNER_TEMP/934-opening/results.log"
           const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),assert=require('node:assert/strict');
           const C=require('./src/prototype/engine.js'),{completeFieldOpening}=require('./tests/helpers/field-opening.cjs');
-          if(process.env.LABEL==='candidate'){
-            const filename=path.resolve('tests/audit-regressions.test.cjs');
-            let source=fs.readFileSync(filename,'utf8').replace('function test(name,fn){','function test(name,fn){if(!name.startsWith("F12 ranged basics"))return;');
-            const m=new Module(filename,module);m.filename=filename;m.paths=Module._nodeModulePaths(path.dirname(filename));
-            m._compile(source,filename);assert.equal(process.exitCode||0,0);
-          }
-          for(const advanceClock of [false,true]){
+          let failures=0;
+          function check(name,fn){try{fn();console.log('PASS '+name)}catch(e){failures++;console.error('FAIL '+name+'\n'+e.stack)}}
+          check('F02 ground-vs-directed LOS, completed reset and safe retreat',()=>{
             const c=new C('normal','paladin',()=>.9);completeFieldOpening(c);c.xp(c.xpRequired());
             const e=c.zone().enemies.find(e=>e.family==='thorn'&&e.type==='boss');assert(e);
             c.s.party=[];c.s.mercyTime=0;c.zone().enemies=[e];c.zone().props=[];
             Object.assign(e,{x:1100,y:1000,home:{x:1100,y:1000}});Object.assign(c.hero,{x:1300,y:1000,maxHp:10000,hp:10000});
             c.zone().props.push({x:1100,y:930,r:45},{x:1100,y:1070,r:45},{x:1030,y:1000,r:45},{x:1200,y:1000,r:45});
-            assert(!c.line(e,c.hero));c.admitOpeningHeroAttack(e);c.engage(e);assert(e.aggro);
-            const snap=()=>({time:c.s.time,x:e.x,y:e.y,heroX:c.hero.x,heroY:c.hero.y,aggro:e.aggro,returning:e.returning,noProgress:e.noProgress,los:c.line(e,c.hero),rangedLos:c.enemyRangedLine(e,c.hero),range:c.enemyAcquisitionRange(e),dist:Math.hypot(e.x-c.hero.x,e.y-c.hero.y),patrol:c.patrolResume(e)});
-            let completedReset=false,trace=[];
-            for(const name of ['engage','finishDisengage','disengage']){
-              const native=c[name];
-              c[name]=function(...args){
-                const record=args[0]===e&&(name!=='disengage'||!e.returning);
-                if(record)trace.push({method:name,when:'before',...snap()});
-                const result=native.apply(this,args);
-                if(record)trace.push({method:name,when:'after',...snap(),result});
-                if(args[0]===e&&name==='finishDisengage'&&!e.aggro)completedReset=true;
-                return result;
-              };
-            }
+            assert(!c.blocked(e.x,e.y));assert(!c.blocked(c.hero.x,c.hero.y));assert(!c.line(e,c.hero));
+            c.admitOpeningHeroAttack(e);c.engage(e);assert(e.aggro);c.rollSkillBlock=()=>.999;
+            const area={x:1300,y:1000,fromX:1100,fromY:1000,angle:0,radius:400,coefficient:1};
+            const hp=c.hero.hp;c.resolveArea(e,{...area,kind:'circle'});assert(c.hero.hp<hp,'PT-007 ground blast retains committed footprint');
+            const after=c.hero.hp;
+            for(const kind of ['line','cone','sector']){c.resolveArea(e,{...area,kind});assert.equal(c.hero.hp,after,kind+' physical LOS blocks contact');}
+            e.hp=e.maxHp*.5;
+            const nativeFinish=c.finishDisengage,originalFollow=c.follow;let completed=false;
+            c.finishDisengage=function(actor){const result=nativeFinish.call(this,actor);if(actor===e){assert(!e.aggro);assert.equal(e.returning,0);assert.equal(e.hp,e.baseHp);assert.equal(e.noProgress,0);completed=true;}return result;};
             c.follow=()=>false;
-            for(let i=0;i<140;i++){if(advanceClock)c.s.time+=.1;c.updateEnemies(.1);}
-            console.log('RESET_TRACE',JSON.stringify({advanceClock,completedReset,trace,final:snap()}));
-            assert(completedReset,'must actually finish a reset, not merely emit its start event');
+            try{for(let i=0;i<140&&!completed;i++){c.s.time+=.1;c.updateEnemies(.1);}}finally{c.follow=originalFollow;c.finishDisengage=nativeFinish;}
+            assert(completed,'blocked encounter actually resets');assert(c.s.statistics.events.some(x=>x.type==='reset'));
+            assert(!e.aggro,'disengaged at actual completion boundary');
+            // Staying close to the relocated boss would be a new lawful encounter.
+            // Retreat beyond acquisition instead; do not alter native reacquisition.
+            const away=c.safe(400,1800);Object.assign(c.hero,away);
+            assert(Math.hypot(e.x-c.hero.x,e.y-c.hero.y)>c.enemyAcquisitionRange(e));
+            for(let i=0;i<10;i++){c.s.time+=.1;c.updateEnemies(.1);}
+            assert(!e.aggro,'after retreat boss remains disengaged');
+          });
+          const filename=path.resolve('tests/audit-regressions.test.cjs');
+          const raw=fs.readFileSync(filename,'utf8');
+          for(const id of ['F13','F14','F24','F25','F26','F29']){
+            check(id+' opening-only fixture diagnosis',()=>{
+              let s=raw.replace('function test(name,fn){','function test(name,fn){if(!name.startsWith("'+id+' "))return;');
+              const rows=s.split('\n');let i=rows.findIndex(x=>x.startsWith("test('"+id+" "));assert(i>=0);
+              const end=rows.findIndex((x,j)=>j>i&&x.startsWith("test("));
+              let changed=0;for(let j=i;j<(end<0?rows.length:end);j++){
+                if(rows[j].includes('const c=fresh(),e=boss(c)')){
+                  rows[j]=rows[j].replace('const c=fresh(),e=boss(c)','const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());const e=boss(c)');changed++;
+                  if(['F13','F14'].includes(id))rows[j]=rows[j].replace('const e=boss(c);','const e=boss(c);assert(e);c.admitOpeningHeroAttack(e);');
+                }
+              }
+              assert.equal(changed,1);
+              const m=new Module(filename,module);m.filename=filename;m.paths=Module._nodeModulePaths(path.dirname(filename));
+              process.exitCode=0;m._compile(rows.join('\n'),filename);const rc=process.exitCode;process.exitCode=0;assert.equal(rc,0);
+            });
           }
+          console.log('DIAGNOSTIC_FAILURES',failures);process.exitCode=failures?1:0;
           NODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: 934-reset-${{ matrix.label }}
-          path: ${{ runner.temp }}/934-reset/
+          name: 934-opening-regressions
+          path: ${{ runner.temp }}/934-opening/
           retention-days: 30
