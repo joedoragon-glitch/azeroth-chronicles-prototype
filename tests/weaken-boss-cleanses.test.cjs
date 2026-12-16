@@ -165,3 +165,86 @@ function witherArena() {
   console.log('Creep Feeding: eligible brood damage stops; healing 35 -> 100; excluded actors remain affected; reapplication succeeds');
 }
 console.log('PASS native Wither application, tick, healing and one-time Dreadmaw cleanses');
+
+/* #934: full encounter return must not preserve old Rogue conditions.
+ * Actual cast, cancellation and post-return methods; controlled actors/clock. */
+{
+  const {f,zone,make,cast,tick,heal}=witherArena();
+  const e=make('reset-probe',60,{baseHp:2000,baseDamage:100,home:{x:60,y:0}});
+  const control=make('reset-control',70,{baseHp:2000,baseDamage:100});
+  zone.enemies.push(e,control);
+  cast(e);
+  for(const u of [e,control]){
+    f.applyRogueEnemySilence(u,10);
+    f.applyWeaken(u,3,10);
+    assert(f.rogueEnemyWithered(u));
+    assert(f.rogueEnemySilenced(u));
+    near(f.rogueEnemyHealingFactor(u),.35,'active Wither suppresses healing');
+  }
+  f.applyConcussion(e,2,true);
+  f.fractureEnemy(e,.2,10);
+  e.tauntUntil=110;
+  f.clearEnemyUnderFire=()=>{};
+  f.releasePatrolResume=()=>{};
+  f.clearCinderResponses=()=>{};
+  f.finishDisengage=Campaign.prototype.finishDisengage;
+  assert(tick().get(e).damage>0,'Wither is damaging before reset');
+  f.cancelEncounter(e);
+  assert(!f.rogueEnemyWithered(e),'encounter cancellation clears Wither');
+  assert(!f.rogueEnemySilenced(e),'encounter cancellation clears Hush');
+  near(f.rogueEnemyHealingFactor(e),1,'cancellation restores healing factor');
+  e.returning=1;
+  f.clearConcussion(e);
+  f.s.time+=1;
+  f.finishDisengage(e);
+  assert.equal(e.hp,2000);
+  assert.equal(f.weakenState(e).count,0);
+  assert(!f.concussionActive(e));
+  near(f.fractureState(e).fraction,0,'fracture reset');
+  assert.equal(e.tauntUntil,undefined);
+  const after=tick();
+  assert(!after.get(e).landed);
+  near(after.get(e).damage,0,'reset enemy takes no residual Wither damage');
+  assert(f.rogueEnemyWithered(control));
+  assert(f.rogueEnemySilenced(control));
+  assert.equal(f.weakenState(control).count,3);
+  near(f.rogueEnemyHealingFactor(control),.35,'unrelated enemy retains anti-heal');
+  assert(after.get(control).damage>0);
+  // Model a new engagement and wound before calling actual heal handlers.
+  e.aggro=true;
+  e.hp=1500;
+  near(heal(e),100,'ordinary healing restored');
+  near(heal(e,'hybridSelfHeal'),100,'hybrid healing restored');
+  cast(e,false);
+  assert(f.rogueEnemyWithered(e),'new encounter allows a fresh cast');
+  near(f.rogueEnemyHealingFactor(e),.55,'new Wither has no old stacks');
+  assert(tick().get(e).damage>0);
+  console.log('PASS encounter reset clears Wither and Silence without immunity or affecting unrelated actors');
+}
+{
+  const {f,boss,zone,make,cast}=witherArena();
+  const e=make('save-probe',60,{baseHp:2000,baseDamage:100,home:{x:60,y:0}});
+  zone.enemies.push(e);boss.home={x:30,y:0};zone.props=[];zone.npcs=[];
+  Object.assign(f.s,{zone:'crown',version:4,mode:'normal',phase:'adventure',hero:f.hero,rogueCharmFailures:5});
+  f.hero.cd[0]=2.375;f.hero.chargedCd[0]=7.125;
+  f.squadDefaultDoctrine=()=>null;f.sentinelValidBoard=()=>false;
+  cast(e);f.applyWeaken(f.hero,3,10);f.applyWeaken(e,2,10);
+  f.applyRogueEnemySilence(e,10);f.fractureEnemy(e,.2,10);e.tauntUntil=110;
+  f.s.projectiles.push({id:'probe',damage:100,weakenAtRelease:.7});
+  f.s.hazards.push({id:'probe'});
+  require('../src/prototype/save.js').install(Fixture,{R,D:{},classes:R.balance.classes});
+  const snap=JSON.parse(JSON.stringify(f.snapshot()));
+  const se=snap.zones.crown.enemies.find(u=>u.id===e.id);
+  assert.equal(snap.version,4);
+  assert.equal(snap.rogueCharmFailures,5);
+  near(snap.hero.cd[0],2.375,'tap timer');
+  near(snap.hero.chargedCd[0],7.125,'charge timer');
+  assert.equal(snap.projectiles.length,0);assert.equal(snap.hazards.length,0);
+  assert.equal(f.weakenState(snap.hero).count,0);assert.equal(f.weakenState(se).count,0);
+  assert(!f.rogueEnemyWithered(se));assert(!f.rogueEnemySilenced(se));
+  assert.equal(se.tauntUntil,undefined);assert.equal(se.mageFractures,undefined);
+  assert.equal(f.weakenState(f.hero).count,3);assert.equal(f.weakenState(e).count,2);
+  assert(f.rogueEnemyWithered(e));assert(f.rogueEnemySilenced(e));
+  near(f.rogueEnemyHealingFactor(e),.35,'saving does not cleanse live enemy');
+  console.log('PASS v4 snapshot retains pity and timers, excludes transient combat and preserves live effects');
+}

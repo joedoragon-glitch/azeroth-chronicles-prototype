@@ -489,6 +489,7 @@
         mobility.delete(e);
         returns.delete(e);
         this.clearWeaken(e);
+        this.clearRogueEnemyConditions(e);
         for (const u of units) {
           if (u.keeperHeld === e.id) delete u.keeperHeld;
           if (e.deathRoll?.victim === (u === units[0] ? 'hero' : u.id)) delete u.deathRollHeld;

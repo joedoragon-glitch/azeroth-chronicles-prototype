@@ -67,6 +67,11 @@
         delete e.mageFractures;
         delete e.fractureUntil;
         delete e.fractureFraction;
+        this.clearRogueEnemyConditions(e);
+      }
+      // These actor-scoped effects also end on a full encounter reset.
+      // Do not invoke the combat cleanse's Concussion grace or phase logic.
+      clearRogueEnemyConditions(e) {
         rogueEnemySilences.delete(e);
         rogueEnemyWithers.delete(e);
         rogueWitherVisualDue.delete(e);
