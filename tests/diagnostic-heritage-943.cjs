@@ -48,8 +48,8 @@ fs.mkdirSync(out,{recursive:true});
     const events=g.effects.slice();
     if(!accepted||!events.some(f=>f.type==='swing'||f.type==='meleeReachCue'||f.type==='heroSkillCast'))throw Error('No committed release');
     r.queue(g.effects.splice(0));r.draw();capture(label+'-release');
-    for(const [i,dt] of [0.06,0.06,0.08].entries()){r.update(dt);r.draw();capture(label+'-phase-'+i);}
-    basicReport.push({label,accepted,events:events.filter(f=>['swing','meleeReachCue','heroSkillCast','melee'].includes(f.type)),damage:hp-e.hp});
+    for(const [i,dt] of [0.03,0.03,0.06,0.08,0.09].entries()){r.update(dt);r.draw();capture(label+'-phase-'+i);}
+    basicReport.push({label,accepted,events:events.filter(f=>['swing','meleeReachCue','heroSkillCast','melee'].includes(f.type)),targetHpDelta:kind==='enemy'?100000-g.hero.hp:hp-e.hp});
    }catch(e){failures.push(label+': '+String(e));}
  }
  // Additional owner-directed visual scenarios. Real native combat resolvers,
@@ -57,7 +57,7 @@ fs.mkdirSync(out,{recursive:true});
  const extraReport=[];
  const frames=(label)=>{
    r.queue(g.effects.splice(0));r.draw();capture(label+'-release');
-   for(const [i,dt] of [0.06,0.06,0.08].entries()){r.update(dt);r.draw();capture(label+'-phase-'+i);}
+   for(const [i,dt] of [0.03,0.03,0.06,0.08,0.09].entries()){r.update(dt);r.draw();capture(label+'-phase-'+i);}
  };
  function attempt(label,fn){
    try{const receipt=fn();extraReport.push({label,...receipt});}
@@ -87,16 +87,17 @@ fs.mkdirSync(out,{recursive:true});
    if(!f)throw Error('No real cross release');
    frames('paladin-radiant-cross');return {arms:f.arms,hits:f.hits};
  });
- for(const role of ['soldier','archer'])for(const skill of [1,2]){
+ for(const role of ['soldier','archer'])for(const skill of role==='archer'?[0,1,2]:[1,2]){
    const label=role+'-skill-'+skill;
    attempt(label,()=>{
      const e=prepare('paladin',role==='soldier'?70:180,0),u=g.unit(role,1000,1000);
      g.s.party=[u];g.hero.skills[1]=1;g.s.skillBlockRngState=0x12345678;
      Object.assign(g.hero,{x:940,y:1040});
-     const ok=skill===1?g.companionUseFirstSkill(u,e):g.resolveCompanionSecondSkill(u,e);
+     const ok=skill===0?g.companionCoverAttack(u,e,true):skill===1?g.companionUseFirstSkill(u,e):g.resolveCompanionSecondSkill(u,e);
      if(!ok)throw Error('Skill refused');
      const events=g.effects.map(f=>f.type),shots=g.s.projectiles.length;
      if(role==='archer'){
+       if(!shots)throw Error('No physical flight');
        r.queue(g.effects.splice(0));r.draw();capture(label+'-release');
        for(let i=0;i<6;i++){g.updateProjectiles(0.055);r.queue(g.effects.splice(0));r.update(0.055);r.draw();capture(label+'-flight-'+i);}
      }else frames(label);
@@ -115,7 +116,7 @@ fs.mkdirSync(out,{recursive:true});
  const variant=role==='archer'?R.rangedProfiles[species]?.variant:null;
  const origin={typeId:'enemy:'+species+':'+(role==='archer'?'ranged':'melee'),species,role,typeName:names.get(species)+(variant?' '+variant:''),sourceEnemyId:'enemy-'+(10000+g.s.nextId++),sourceZone:g.zoneId};
  u.charmOrigin={...origin};u.name=origin.typeName;u.damage=R.balance.companions.charmed[species][role==='archer'?'ranged':'melee'].damage;u.maxHp=g.companionMaxHp(u);u.hp=u.maxHp;
- g.s.party.push(u);g.s.charmCaptures[u.id]={...origin};
+ g.s.party.push(u);g.s.charmCaptures[u.id]={...origin};Object.assign(g.hero,{x:900,y:1070});r.update(10);
  if(!g.isCharmedCompanion(u))throw Error('Invalid capture ledger '+species);
  const e=g.makeEnemy({species:'goblin',name:'Heritage fixture',hp:10000,level:1,damage:1,gold:0,xp:0},{x:1070,y:1000});
  e.aggro=false;e.returning=false;z.enemies.push(e);g.damage(e,1,'hero');g.engage(e,true);e.hp=e.maxHp=10000;g.effects=[];r.update(10);
@@ -137,7 +138,7 @@ fs.mkdirSync(out,{recursive:true});
  for(const f of results.images)fs.writeFileSync(path.join(out,viewport.width+'-'+f.name+'.png'),Buffer.from(f.url.split(',')[1],'base64'));
  console.log('CAPTURES '+viewport.width+'px: '+results.report.length+'/14 real heritage/native releases, '+results.basicReport.length+'/7 melee scenarios');
  if(results.failures.length||errors.length){console.error(JSON.stringify({failures:results.failures,pageErrors:errors}));process.exitCode=1;}
- if(results.report.length!==14||results.basicReport.length!==7||results.extraReport.length!==6)process.exitCode=1;
+ if(results.report.length!==14||results.basicReport.length!==7||results.extraReport.length!==7)process.exitCode=1;
  await page.close();
  }
  }finally{await browser?.close();server.close();}

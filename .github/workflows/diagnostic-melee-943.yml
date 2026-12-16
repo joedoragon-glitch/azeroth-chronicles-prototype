@@ -5,20 +5,38 @@ on:
 permissions:
   contents: read
 jobs:
+  revision:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/943/head
+          persist-credentials: false
+      - id: source
+        run: |
+          git rev-parse HEAD | tee candidate-sha.txt
+          echo "sha=$(cat candidate-sha.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-revision
+          path: candidate-sha.txt
   native:
+    needs: revision
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 02b49ba4cbe2dd9430923c4fa122dbd753611a30
+          ref: ${{ needs.revision.outputs.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
       - name: Verify exact candidate
-        run: test "$(git rev-parse HEAD)" = "02b49ba4cbe2dd9430923c4fa122dbd753611a30"
+        run: test "$(git rev-parse HEAD)" = "${{ needs.revision.outputs.sha }}"
       - name: Native enemy special event matrix
         run: node tests/enemy-vfx-events.test.cjs
       - name: Native normal and TRUE boss Canvas matrix
@@ -45,15 +63,29 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
-      - name: Reproduce pre-workstream heritage test on main baseline
-        run: node tests/rogue-charm-heritage-night.test.cjs
+      - name: Compare default and controlled block stream on original main
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs'), cp = require('node:child_process');
+          const path = 'tests/rogue-charm-heritage-night.test.cjs';
+          const probe = 'tests/heritage-probe.cjs';
+          const original = fs.readFileSync(path,'utf8')
+            .replace('assert(near.hp', "console.log('cone',near.hp,cone.s.skillBlockRngState,cone.effects.map(e=>e.type)); assert(near.hp")
+            .replace('assert.equal(victims.filter', "console.log('crowd',victims.map(e=>e.hp),crowd.effects.map(e=>e.type)); assert.equal(victims.filter");
+          for (const seed of [null,0x12345678,0xabcdef01]) {
+            console.log('baseline seed',seed);
+            fs.writeFileSync(probe,seed ? original.replace('return game;', 'game.s.skillBlockRngState='+seed+'; return game;') : original);
+            console.log('exit',cp.spawnSync(process.execPath,[probe],{stdio:'inherit'}).status);
+          }
+          NODE
   browser:
+    needs: revision
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 02b49ba4cbe2dd9430923c4fa122dbd753611a30
+          ref: ${{ needs.revision.outputs.sha }}
           persist-credentials: false
           path: candidate
       - uses: actions/checkout@v4
@@ -70,7 +102,7 @@ jobs:
       - name: Install browser tools and validate source
         working-directory: candidate
         run: |
-          test "$(git rev-parse HEAD)" = "02b49ba4cbe2dd9430923c4fa122dbd753611a30"
+          test "$(git rev-parse HEAD)" = "${{ needs.revision.outputs.sha }}"
           npm ci --ignore-scripts
           npx playwright install chromium --with-deps
           node scripts/build.cjs --check
@@ -85,7 +117,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pr943-02b49ba4cbe2-combat-captures
+          name: pr943-${{ needs.revision.outputs.sha }}-combat-captures
           path: |
             candidate/test-results/enemy-vfx-catalog-chromium/
             candidate/test-results/charm-heritage-943/
