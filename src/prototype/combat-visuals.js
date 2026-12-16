@@ -1369,6 +1369,57 @@
     ctx.restore();
     return true;
   }
+  // Heritage release shapes use the same world coordinates as the resolver.
+  // The existing hit event supplies actual contact; the shape never claims damage.
+  function charmHeritage(ctx, screen, f, { reduced = false } = {}) {
+    if (![f.x, f.y, f.fromX, f.fromY].every(Number.isFinite)) return;
+    const from = { x: f.fromX, y: f.fromY },
+      center = { x: f.x, y: f.y },
+      angle = Number.isFinite(f.angle) ? f.angle : Math.atan2(f.y - f.fromY, f.x - f.fromX),
+      hue = f.species === 'wraith' ? '#bbb6ff' :
+        f.species === 'stalker' ? '#a88fe5' :
+        f.species === 'ashbeast' ? '#ffad72' :
+        ['reedbeast', 'mireling', 'goblin'].includes(f.species) ? '#a9d6a1' : '#e5d0a7',
+      fade = Math.max(0, Math.min(1, f.life / f.max));
+    ctx.save();
+    ctx.strokeStyle = hue;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = f.critical ? 3 : 2;
+    ctx.globalAlpha = fade * 0.85;
+    if (f.shape === 'circle') {
+      circlePath(ctx, screen, center, f.radius);
+      ctx.stroke();
+    } else if (f.shape === 'cone') {
+      polygon(ctx, screen, sectorPoints(from, f.range, angle, f.halfAngle));
+      ctx.stroke();
+    } else if (f.shape === 'line') {
+      const end = {
+        x: from.x + Math.cos(angle) * f.range,
+        y: from.y + Math.sin(angle) * f.range,
+      };
+      polygon(ctx, screen, capsulePoints(from, end, f.halfWidth));
+      ctx.stroke();
+    } else if (f.shape === 'single') {
+      const release = {
+        x: f.releaseX ?? from.x,
+        y: f.releaseY ?? from.y,
+      };
+      if (release.x !== from.x || release.y !== from.y) {
+        const p = screen(from), q = screen(release);
+        ctx.globalAlpha = fade * 0.3;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - 16);
+        ctx.lineTo(q.x, q.y - 16);
+        ctx.stroke();
+      }
+      const material = ['skeleton', 'orc', 'crownguard'].includes(f.species) ? 'steel' : 'claw';
+      meleeSweep(ctx, screen, {
+        ...f, ...release, targetX: center.x, targetY: center.y, material,
+      }, { reduced, color: hue });
+    }
+    ctx.restore();
+  }
   function contact(ctx, screen, f) {
     const p = screen(f),
       a = Math.max(0, f.life / f.max),
@@ -1600,6 +1651,7 @@
     queue,
     meleeSweepGeometry,
     meleeSweep,
+    charmHeritage,
     contact,
     ability,
     hazardKind,
