@@ -173,7 +173,9 @@ assert.deepEqual(order, [7, 6, 5, 4, 3, 2, 1, 0, 7],
   'complete den-to-den southern-first route with stable saved indices');
 assert(homecoming);
 assert(maxGap <= C.rules.thornPatrol.waitForCaptive + 25, 'captive travels with the scout');
-assert(minMillhaven > 360, 'patrol does not enter Millhaven');
+assert(minMillhaven > 360, 'historical patrol clearance remains intact');
+assert(minMillhaven >= g.townSafetyRadius('acquisition'),
+  'native Thornfang circuit remains outside expanded Millhaven acquisition protection');
 assert(minHamlet > 300 && minMill > 250 && minOrchard > 260,
   'woodland leg avoids the settled hamlet, mill and cultivated orchard');
 assert(midGuideSnapshot, 'a full circuit actually traverses the hidden woodland guide');

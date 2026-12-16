@@ -73,7 +73,8 @@
 
   const pursuitBurstSeconds = R.balance.pursuit.burstSeconds,
     pursuitBurstMultiplier = R.balance.pursuit.burstMultiplier,
-    mercyStartRadius = R.balance.pursuit.mercyStartRadius;
+    mercyStartRadius =
+      R.balance.pursuit.mercyStartRadius + R.balance.townSafety.millhavenExpansion;
   // Civilian restoration routes are runtime-only; only the worker's position saves.
   const archiveRestorationTrips = new WeakMap();
   // No tactical search frontier is serialized or allowed to grant a regroup.
@@ -2712,6 +2713,10 @@
         this.syncCompanionLevelStats();
       }
     }
+    townSafetyRadius(kind, regionIndex = this.regionIndex()) {
+      const policy = R.balance.townSafety;
+      return policy[kind] + (regionIndex === 0 ? policy.millhavenExpansion : 0);
+    }
     refugeThreat() {
       return (
         !this.peace &&
@@ -4864,7 +4869,7 @@
       }
       if (!this.isDungeon()) {
         const [tx, ty] = D.towns[this.regionIndex()];
-        if (dist(h, { x: tx, y: ty }) < 170) {
+        if (dist(h, { x: tx, y: ty }) < this.townSafetyRadius('healing')) {
           this.setRefuge(this.s.zone, 'rest');
           if (!this.refugeThreat()) h.hp = Math.min(h.maxHp, h.hp + 8 * dt);
         }
@@ -5611,7 +5616,8 @@
           const town = { x: coords[0], y: coords[1] };
           previous = e;
           for (const waypoint of path) {
-            if (this.distanceToSegment(town, previous, waypoint) < 185) return false;
+            if (this.distanceToSegment(town, previous, waypoint) < this.townSafetyRadius('tacticalRoute'))
+              return false;
             previous = waypoint;
           }
         }
@@ -5946,7 +5952,8 @@
           length += dist(previous, point);
           if (!this.isDungeon()) {
             const town = D.towns[this.regionIndex()];
-            if (town && this.distanceToSegment({ x: town[0], y: town[1] }, previous, point) < 185)
+            if (town && this.distanceToSegment({ x: town[0], y: town[1] }, previous, point) <
+                this.townSafetyRadius('tacticalRoute'))
               safe = false;
           }
           previous = point;
@@ -6491,7 +6498,7 @@
             dist(source, {
               x: D.towns[this.regionIndex()][0],
               y: D.towns[this.regionIndex()][1],
-            }) >= 160)
+            }) >= this.townSafetyRadius('disengage'))
         ) {
           this._tacticalRegroups.set(e.id, {
             phase: 'thinking',
@@ -6836,7 +6843,7 @@
             path.some(
               (p) =>
                 dist(p, { x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1] }) <
-                170,
+                this.townSafetyRadius('acquisition'),
             ))
         )
           continue;
@@ -7860,7 +7867,7 @@
           this.enemyRangedLine(e, target) &&
           (!this.isDungeon() &&
           dist(target, { x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1] }) <
-            170
+            this.townSafetyRadius('acquisition')
             ? false
             : true)
         )
@@ -7910,7 +7917,7 @@
                 dist(attacker, {
                   x: D.towns[this.regionIndex()][0],
                   y: D.towns[this.regionIndex()][1],
-                }) >= 160)
+                }) >= this.townSafetyRadius('disengage'))
             )
               target = attacker;
           }
@@ -7919,7 +7926,7 @@
           !this.tacticalRogueLeashAllows(e, target, territory) ||
           (!this.isDungeon() &&
             dist(target, { x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1] }) <
-              160)
+              this.townSafetyRadius('disengage'))
         ) {
           this.disengage(e, dt);
           continue;
@@ -8278,7 +8285,7 @@
               this.tacticalRogueLeashAllows(e, attacker, territory) &&
               this.enemyRangedLine(e, attacker) &&
               dist(attacker, { x: D.towns[this.regionIndex()][0],
-                y: D.towns[this.regionIndex()][1] }) >= 160) {
+                y: D.towns[this.regionIndex()][1] }) >= this.townSafetyRadius('disengage')) {
             if (!this.tacticalSurrender(e)) {
               // Drop the failed tactic but retain encounter HP, threat and
               // emergency reinforcement readiness; reassess normally.
@@ -8507,7 +8514,7 @@
         if (
           dist(p, home) < Math.max(650, size * 0.24) ||
           dist(p, hero) < 380 ||
-          dist(p, town) < 320 ||
+          dist(p, town) < this.townSafetyRadius('trueSpawn', i) ||
           dist(p, minor) < 260
         )
           continue;
@@ -8533,7 +8540,7 @@
           if (
             dist(p, home) < 650 ||
             dist(p, hero) < 380 ||
-            dist(p, town) < 320 ||
+            dist(p, town) < this.townSafetyRadius('trueSpawn', i) ||
             dist(p, minor) < 260 ||
             z.npcs.some((npc) => dist(p, npc) < 150) ||
             z.enemies.some((e) => e.hp > 0 && !e.neutral && dist(p, e) < 120)
@@ -8566,7 +8573,8 @@
                   [
                     { x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1] },
                     this.minorRefugePoint(),
-                  ].every((point) => dist({ x, y }, point) > 220)) &&
+                  ].every((point, index) =>
+                    dist({ x, y }, point) > (index === 0 ? this.townSafetyRadius('eliteSpawn') : 220))) &&
                 !points.some((q) => dist(q, { x, y }) < 100)
               ) {
                 point = { x, y };
