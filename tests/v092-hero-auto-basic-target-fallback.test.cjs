@@ -134,7 +134,7 @@ for (const cls of classes) {
 // its legitimate approach order, then releases there without replacing LOCK.
 for (const cls of ['paladin', 'mage', 'ranger'])
   for (const held of [false, true]) {
-    const { g, near, far } = arena(cls);
+    const { g, near, far } = arena(cls, cls === 'paladin' ? 215 : basicRanges[cls] + 25);
     select(g, far, held);
     ensurePrimaryBasic(g, near, far, 'pre manual approach ' + cls);
     const nearHp = near.hp;
@@ -257,3 +257,39 @@ console.log(
     checks +
     ' four-class selected/held/return/explicit-target/LoS/manual-skill/Slow/field protections',
 );
+
+
+// Paladin-specific regression: a lawful target beyond sword reach is still
+// eligible for the deliberate projectile; neither acquisition nor pursuit
+// changes the automatic sword envelope or Skill 2's melee reach.
+for (const rank of [1, 8]) {
+  for (const distance of [119, 120, 121, 150, 190, 191, 215]) {
+    const { g, far } = arena('paladin', distance);
+    g.zone().enemies = [far];
+    g.hero.skills[0] = rank;
+    select(g, far, true);
+    assert.equal(g.heroBasicRange(), 120);
+    assert.equal(g.heroSkillRange(1), 190);
+    assert.equal(g.heroSkillRange(2), 120);
+    assert.equal(g.basicInReach(far), distance <= 120);
+    const hp = far.hp;
+    assert.equal(g.castMovementBasic(), distance <= 120, 'automatic sword boundary ' + distance);
+    assert.equal(g.hero.basicCd > 0, distance <= 120);
+    assert.equal(far.hp < hp, distance <= 120);
+    assert.equal(g.hero.order, null, 'passive never pursues');
+    assert.equal(g.hero.cd[0], 0);
+    assert(g.cast(1, far.id), 'deliberate projectile or approach ' + distance);
+    if (distance <= 190) {
+      assert(g.s.projectiles.some(p => p.source === 'hero' && p.target === far.id && !p.automaticBasic),
+        'physical holy projectile is launched at the chosen foe');
+      assert(g.hero.cd[0] > 0);
+      assert.equal(g.hero.order?.type === 'skill-approach', false);
+    } else {
+      assert.equal(g.hero.order?.type, 'skill-approach');
+      assert.equal(g.hero.order.id, far.id);
+      assert.equal(g.hero.cd[0], 0);
+    }
+    insistSelection(g, far, true, 'distinct Paladin ranges');
+  }
+}
+console.log('PASS Paladin sword 120 / projectile 190 reach boundaries at ranks 1 and 8');

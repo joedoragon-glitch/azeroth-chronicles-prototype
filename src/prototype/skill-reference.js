@@ -410,7 +410,7 @@
         'Third-hit splash',
         base * R.basicAttackCombo.finisher.secondaryMultiplier,
       );
-      add(auto, 'reach', 'Reach', game.heroSkillRange(1, false));
+      add(auto, 'reach', 'Reach', game.heroBasicRange());
       if (cls === 'mage' || cls === 'paladin')
         add(auto, 'finisherReach', 'Third-hit splash reach', game.basicFinisherRange(cls, rank));
       if (cls === 'paladin')

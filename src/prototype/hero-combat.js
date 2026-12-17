@@ -851,9 +851,15 @@
           this.hero.order = { type: 'move', tapEnemy: enemy.id, zone: this.zoneId, stalled: 0 };
         return true;
       }
+      heroBasicRange() {
+        // Automatic sword reach is distinct from the deliberate holy projectile.
+        return this.hero.class === 'paladin' ? 120 :
+          this.hero.class === 'rogue' ? R.rogueHeroFoundation.basic.range :
+          this.heroSkillRange(1, false);
+      }
       basicInReach(enemy) {
         const rogue = this.hero.class === 'rogue';
-        return dist(this.hero, enemy) <= (rogue ? R.rogueHeroFoundation.basic.range : this.heroSkillRange(1)) &&
+        return dist(this.hero, enemy) <= this.heroBasicRange() &&
           (rogue ? this.line(this.hero, enemy) : this.rangedLine(this.hero, enemy));
       }
       holdHeroTarget(visible = () => true, preferredId = null) {
@@ -932,6 +938,8 @@
               ? cfg.mage.reach + cfg.mage.reachStep * steps
               : cfg.ranger.launchRange;
         }
+        // Radiant Strike is a projectile; Sundering Strike remains melee.
+        if (slot === 1 && this.hero.class === 'paladin') return 190;
         if (slot === 4 && this.hero.class === 'paladin')
           return charged
             ? R.heroTactics.paladin.grandJudgment.range
@@ -2066,7 +2074,9 @@
           steps = this.tacticMilestones(rank),
           chargedSecond =
             isCharged && slot === 2 ? R.chargedSkills.second?.[this.hero.class] : null,
-          range = this.heroSkillRange(slot, isCharged),
+          range = automatic && slot === 1
+            ? this.heroBasicRange()
+            : this.heroSkillRange(slot, isCharged),
           selected = this.selectedHeroTarget(),
           targets = this.zone().enemies.filter(
             (e) =>

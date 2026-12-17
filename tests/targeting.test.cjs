@@ -16,7 +16,7 @@ function encounter() {
   );
   const b = game.makeEnemy(
     { species: 'goblin', name: 'Far foe', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-    { x: 640, y: 500 },
+    { x: 720, y: 500 },
   );
   game.zone().enemies = [a, b];
   return { game, a, b };
@@ -25,6 +25,8 @@ function encounter() {
 {
   const { game, a, b } = encounter();
   assert.equal(game.heroSkillRange(1, true), 190, 'current charged Paladin reach');
+  assert.equal(game.heroBasicRange(), 120, 'automatic sword reach');
+  assert.equal(game.heroSkillRange(1), 190, 'Radiant Strike projectile reach');
   assert.equal(game.cycleHeroTarget().id, a.id, 'first Q selects the nearest available foe');
   assert.equal(game.cycleHeroTarget().id, b.id, 'second Q selects the next');
   assert.equal(game.selectedHeroTarget().id, b.id);
@@ -503,9 +505,7 @@ function heroAutoInvestigation(heroClass, distances) {
   game.s.mercyTime = 0;
   game.s.valeFieldAwakened = true;
   game.s.thornHeroInitiated = true;
-  const reach = heroClass === 'rogue'
-    ? Campaign.rules.rogueHeroFoundation.basic.range
-    : game.heroSkillRange(1);
+  const reach = game.heroBasicRange();
   const lane = rangedBasicClearLane(game, Math.max(reach + 60, ...distances) + 1);
   Object.assign(game.hero, { ...lane, basicCd: 0, order: null });
   const enemies = distances.map((distance, i) =>
