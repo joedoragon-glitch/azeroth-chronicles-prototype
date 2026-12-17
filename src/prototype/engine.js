@@ -1856,6 +1856,7 @@
       let captain = z.enemies.find((e) => e.roomCaptain);
       if (!captain) captain = z.enemies.find((e) => e.roomGuard && / captain$/i.test(e.name));
       if (!captain) return;
+      if (!captain.captain && !captain.roomCaptain) this.invalidateEnemyLeaderAuraFrame();
       captain.captain = true;
       captain.roomCaptain = true;
       captain.captainProfile = z.id;
@@ -1906,6 +1907,7 @@
         captain.pack = 'frontier-overseer';
         z.enemies.push(captain);
       }
+      if (!captain.captain && !captain.fieldCaptain) this.invalidateEnemyLeaderAuraFrame();
       captain.captain = true;
       captain.fieldCaptain = true;
       captain.meleeBalanceVersion = 1;
@@ -7492,6 +7494,9 @@
     }
 
     updateEnemies(dt) {
+      return this.withEnemyLeaderAuraFrame(() => this.updateEnemyFrame(dt));
+    }
+    updateEnemyFrame(dt) {
       // Called guards are not persistent dungeon slots. Reap dead bodies
       // after combat (not inside kill), without a per-frame roster scan.
       if (this._tacticalEmergencyCleanupPending) {
@@ -8080,11 +8085,12 @@
           if (e.rangedAim.timer <= 0) {
             const a = e.rangedAim,
               angle = Math.atan2(a.y - e.y, a.x - e.x),
-              pace = R.rangedEnemyCombat;
+              pace = R.rangedEnemyCombat,
+              aura = this.enemyLeaderAuraBonuses(e);
             if (this.enemyRangedLine(e, a)) {
               // Aim is not a release. Sample once here, only when the real
               // ranged shot launches; collision, dodges and armor stay native.
-              const criticalReceipt = this.worldCriticalRelease(e, 'ranged');
+              const criticalReceipt = this.worldCriticalRelease(e, 'ranged', aura.criticalChancePoints);
               const style = e.projectileStyle || 'arrow';
               // Re-read the authored launcher, rather than trusting a legacy
               // v4 enemy.shotSpeed persisted before the velocity redesign.
@@ -8134,12 +8140,13 @@
             e.rangedAim = null;
             const cooldown = pace.cooldown * (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1),
               aimTime = a.total ?? pace.aimTime;
-            // Keep the visible aiming warning intact. Shorten recovery enough
-            // to apply the rate bonus to the complete aim-and-shot cycle.
+            // Keep the visible aiming warning intact. Apply Night and current
+            // leadership to the complete aim-and-shot cycle, not to its warning.
+            const basicTempo = nightTempo * (1 + aura.basicFrequencyPercent);
             e.cd =
-              nightTempo === 1
+              basicTempo === 1
                 ? cooldown
-                : Math.max(0, (cooldown + aimTime) / nightTempo - aimTime);
+                : Math.max(0, (cooldown + aimTime) / basicTempo - aimTime);
           }
           e.noProgress = 0;
           continue;

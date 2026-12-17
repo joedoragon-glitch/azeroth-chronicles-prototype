@@ -16,6 +16,15 @@ const TEST = 'tests/';
 const PILOT = 'tools/webgl-pilot/';
 const groups = [
   {
+    // World critical chance and Leader Aura share the actual release owners.
+    match: /^src\/prototype\/(?:critical-world-native|critical-executions|critical-levels|boss-combat|engine|rules)\.js$/,
+    tests: [
+      TEST + 'critical-executions.test.cjs',
+      TEST + 'critical-world-basic-native.test.cjs',
+      TEST + 'critical-world-heal-native.test.cjs',
+    ],
+  },
+  {
     match:
       /^src\/prototype\/(?:startup-diagnostics|playtest-report-guide)\.js$|^src\/prototype\/app\.js$|^scripts\/site-assets\.cjs$|^templates\/game\.html$/,
     tests: [TEST + 'startup-diagnostics.test.cjs'],

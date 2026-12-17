@@ -7,7 +7,9 @@
     const mobility = new WeakMap(),
       returns = new WeakMap(),
       // Hybrid ranged defense never changes saved actor fields or Rogue cadence.
-      hybridSpacing = new WeakMap();
+      hybridSpacing = new WeakMap(),
+      leaderAuraFrames = new WeakMap();
+    const noLeaderAura = Object.freeze({ criticalChancePoints: 0, basicFrequencyPercent: 0 });
     class BossCombat {
       fieldBossOpenDirections(point) {
         const cfg = R.fieldBossMobility;
@@ -748,6 +750,8 @@
       }
       summonBossAdds(e, plan, cap) {
         if (!e || !plan || cap < 1) return 0;
+        // TRUE composition may remove and replace actors at the same roster length.
+        this.invalidateEnemyLeaderAuraFrame();
         const z = this.zone(),
           sc = R.summonScaling[this.regionIndex()],
           // Displayed rematch levels must not quietly inflate summoned
@@ -1246,16 +1250,87 @@
         if (e.rangedAim) e.rangedAim.withdrawal = true;
         return true;
       }
+      // Cache only structural membership, never position, health or eligibility.
+      // Scoped to one native enemy update, built lazily on its first action.
+      withEnemyLeaderAuraFrame(run) {
+        const prior = leaderAuraFrames.get(this);
+        leaderAuraFrames.set(this, { index: null });
+        try {
+          return run();
+        } finally {
+          if (prior) leaderAuraFrames.set(this, prior);
+          else leaderAuraFrames.delete(this);
+        }
+      }
+      invalidateEnemyLeaderAuraFrame() {
+        const frame = leaderAuraFrames.get(this);
+        if (frame) frame.index = null;
+      }
+      // TRUE summoned captains use the native Ringleader form, not Captain flags.
+      enemyLeaderAuraTier(unit) {
+        if (!unit || (unit.type !== 'mob' && unit.type !== 'boss')) return -1;
+        if (unit.type === 'boss') return unit.form === 'true' ? 4 : 3;
+        if (unit.captain || unit.roomCaptain || unit.fieldCaptain) return 2;
+        return unit.form === 'ringleader' ? 1 : 0;
+      }
+      enemyLeaderAuraRank(unit) {
+        if (!unit || !(unit.hp > 0) || unit.neutral || unit.returning) return -1;
+        return this.enemyLeaderAuraTier(unit);
+      }
+      enemyLeaderAuraIndex() {
+        const roster = this.zone().enemies,
+          frame = leaderAuraFrames.get(this);
+        if (frame?.index?.roster === roster && frame.index.length === roster.length)
+          return frame.index;
+        const members = new Set(), leaders = [];
+        for (const unit of roster) {
+          members.add(unit);
+          // Dead, neutral and returning leaders may become eligible again.
+          if (this.enemyLeaderAuraTier(unit) > 0) leaders.push(unit);
+        }
+        const index = { roster, length: roster.length, members, leaders };
+        if (frame) frame.index = index;
+        return index;
+      }
+      enemyLeaderAuraBonuses(unit) {
+        const rank = this.enemyLeaderAuraRank(unit);
+        if (this.peace || rank < 0 || rank >= R.enemyLeaderAura.length) return noLeaderAura;
+        const index = this.enemyLeaderAuraIndex();
+        if (!index.members.has(unit)) return noLeaderAura;
+        let seen = 0, chance = 0, frequency = 0;
+        const superiorMask = ((1 << (R.enemyLeaderAura.length + 1)) - 1) &
+          ~((1 << (rank + 1)) - 1);
+        for (const leader of index.leaders) {
+          const superior = this.enemyLeaderAuraRank(leader);
+          if (superior <= rank || (seen & (1 << superior))) continue;
+          const aura = R.enemyLeaderAura[superior - 1],
+            dx = leader.x - unit.x,
+            dy = leader.y - unit.y;
+          if (dx * dx + dy * dy <= aura.radius * aura.radius) {
+            seen |= 1 << superior;
+            chance += aura.criticalChancePoints;
+            frequency += aura.basicFrequencyPercent;
+            if (seen === superiorMask) break;
+          }
+        }
+        return seen ? { criticalChancePoints: chance / 100, basicFrequencyPercent: frequency / 100 } : noLeaderAura;
+      }
+      enemyLeaderAuraBonus(unit, effect = 'criticalChancePoints') {
+        return this.enemyLeaderAuraBonuses(unit)[effect];
+      }
+      enemyLeaderBasicFrequency(unit) {
+        return 1 + this.enemyLeaderAuraBonus(unit, 'basicFrequencyPercent');
+      }
       // Stage 3 opt-in: World has its own chance resolver and intensity dial.
-      // This source does not auto-install it in any production Campaign.
-      worldCriticalAction(e, key) {
+      // The browser shell attaches the live sessions explicitly.
+      worldCriticalAction(e, key, auraChance) {
         const session = this._criticalWorldNative;
         if (!session?.enabled || !e?.id) return null;
-        return session.release(this, key, e.id);
+        return session.release(this, key, e.id, auraChance ?? this.enemyLeaderAuraBonus(e));
       }
-      worldCriticalRelease(e, move) {
+      worldCriticalRelease(e, move, auraChance) {
         return this.worldCriticalAction(e,
-          move === 'heal' ? 'world/support/heal' : 'world/basic/' + move);
+          move === 'heal' ? 'world/support/heal' : 'world/basic/' + move, auraChance);
       }
       worldCriticalDamage(receipt, value) {
         return receipt?.critical
@@ -1322,7 +1397,11 @@
             total: aimTime,
           };
         } else {
-          const criticalReceipt = this.worldCriticalRelease(e, 'melee');
+          // Only a basic recovery is shortened; authored special/aim timers
+          // are not multiplied. The next release samples current leadership.
+          const aura = this.enemyLeaderAuraBonuses(e);
+          e.cd /= 1 + aura.basicFrequencyPercent;
+          const criticalReceipt = this.worldCriticalRelease(e, 'melee', aura.criticalChancePoints);
           const equipment = R.enemyMeleeEquipment(e);
           this.event('swing', {
             actor: 'enemy',

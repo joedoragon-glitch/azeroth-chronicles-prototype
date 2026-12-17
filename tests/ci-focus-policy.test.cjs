@@ -95,6 +95,13 @@ assert(
   !singleBrowser.tests.includes('tests/prototype-browser.test.cjs'),
   'targeted Pixi acceptance must never pull in the general browser suite',
 );
+for (const file of ['critical-world-native', 'critical-executions', 'critical-levels', 'boss-combat', 'engine', 'rules']) {
+  const selection = selectTests(['src/prototype/' + file + '.js']);
+  for (const test of ['critical-executions', 'critical-world-basic-native', 'critical-world-heal-native'])
+    assert(selection.tests.includes('tests/' + test + '.test.cjs'), file + ' must protect ' + test);
+  assert.deepEqual(selection.uncovered, []);
+  assert.deepEqual(selection.missing, []);
+}
 const gameplay = selectTests(['src/prototype/engine.js'], exists);
 assert(
   selectTests(['src/prototype/runtime.js'], exists).tests.includes(

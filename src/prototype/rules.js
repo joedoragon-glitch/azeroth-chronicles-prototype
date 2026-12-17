@@ -5841,6 +5841,14 @@
       darklord: { species: 'crownguard', ranged: true },
     },
   };
+  // Rank order is authoritative: ordinary < Ringleader < Captain < Boss < TRUE.
+  // One contribution per superior rank; values are percentage points / rate percent.
+  const enemyLeaderAura = Object.freeze([
+    Object.freeze({ radius: 400, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
+    Object.freeze({ radius: 400, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
+    Object.freeze({ radius: 600, criticalChancePoints: 15, basicFrequencyPercent: 15 }),
+    Object.freeze({ radius: 800, criticalChancePoints: 20, basicFrequencyPercent: 20 }),
+  ]);
   const ringleaderScaling = {
     hp: 2.5,
     damage: 1.5,
@@ -7996,6 +8004,7 @@
     summonScaling,
     trueBossSummons,
     ringleaderScaling,
+    enemyLeaderAura,
     nightEnemyCombat,
     roomCaptains: expandedCaptains,
     manaBalance,
