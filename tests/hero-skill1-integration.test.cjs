@@ -1,3 +1,4 @@
+// Diagnostic selection only: re-execute existing Slow and basic timer regression on current main.
 'use strict';
 // This suite checks authored hit geometry independently of Skill Block. Dedicated
 // Skill Block suites verify the new probability and blocked-contact rules.
