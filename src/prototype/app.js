@@ -1595,8 +1595,8 @@
     'Automatic bow combo / rapid arrows / hunting hawk':
       'Combo de arco automático / flechas rápidas / halcón cazador',
     'Fire one focused holy projectile; inflict Concussion on eligible contact': 'Lanza un proyectil sagrado concentrado; inflige Conmoción al impactar a un enemigo elegible',
-    'Radiant Cross: two holy pulses along four arms; automatically aims at an eligible enemy in reach':
-      'Cruz radiante: dos pulsos sagrados en cuatro brazos; apunta automáticamente a un enemigo elegible al alcance',
+    'Radiant Cross: two holy pulses along four arms; approaches the selected or nearest eligible enemy if needed':
+      'Cruz radiante: dos pulsos sagrados en cuatro brazos; se acerca al enemigo elegible seleccionado o más cercano si es necesario',
     'Fire one narrow Arcane Beam': 'Lanza un rayo arcano estrecho',
     'Wide Arcane Beam: hit every enemy along the broad line':
       'Rayo arcano amplio: golpea a todos los enemigos en la línea ancha',
@@ -8869,8 +8869,8 @@
   }
   function chargeTarget(slot, targetId = null, charged = true) {
     if (!chargeNeedsTarget(slot)) return null;
-    // Cross aims at the current selected eligible foe or nearest eligible
-    // contact, not at a stale stored aim; the engine repeats admission.
+    // Cross prioritizes a deliberate selection, otherwise acquires a nearby
+    // visible foe. The engine can approach before spending the charged clock.
     if (charged && slot === 1 && game.hero.class === 'paladin')
       return game.radiantCrossAim();
     const range = game.heroSkillRange(slot, charged),
@@ -9444,10 +9444,10 @@
   function queuedTargetAllowed(request, target) {
     if (!chargeNeedsTarget(request.slot)) return true;
     if (!target || target.returning) return false;
-    if (request.charged && request.slot === 1 && game.hero.class === 'paladin')
-      return !!game.radiantCrossAim();
+    const cross = request.charged && request.slot === 1 && game.hero.class === 'paladin';
     const range = game.heroSkillRange(request.slot, request.charged);
-    if (Math.hypot(target.x - game.hero.x, target.y - game.hero.y) <= range &&
+    if (cross ? game.radiantCrossCanHit(target) :
+        Math.hypot(target.x - game.hero.x, target.y - game.hero.y) <= range &&
         game.line(game.hero, target)) return true;
     // A later movement command overrides a stored approach, including a
     // retreat that ended while this request was still cooling down.

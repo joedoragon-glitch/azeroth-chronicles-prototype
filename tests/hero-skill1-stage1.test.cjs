@@ -186,26 +186,44 @@ for (const rank of [1, 8]) {
 }
 {
   const { g, enemies: [near, far] } = arena('paladin', 2);
-  far.x = 800;
+  far.x = 730;
   far.home = { x: far.x, y: far.y };
   g.manualHeroTargetId = far.id;
   g.manualHeroTargetZone = g.zoneId;
   g.manualHeroTargetLocked = true;
   g.s.heroTarget = far.id;
-  const order = { type: 'move', x: 440, y: 500 };
-  g.hero.order = order;
-  assert.equal(g.radiantCrossAim().id, near.id, 'out-of-range lock does not prevent assisted area release');
+  assert.equal(g.radiantCrossAim().id, far.id, 'out-of-range deliberate selection takes priority over a nearer foe');
+  assert(!g.radiantCrossCanHit(far));
+  assert(g.route(g.hero, far).length, 'real approach route exists');
   assert(g.cast(1, undefined, true));
-  assert.equal(g.hero.order, order, 'no automatic pursuit');
-  assert.equal(g.selectedHeroTarget()?.id, far.id, 'manual target survives fallback');
+  assert.equal(g.hero.order?.type, 'skill-approach');
+  assert.equal(g.hero.order.id, far.id);
+  assert.equal(g.hero.chargedCd[0], 0, 'no cooldown before reaching the target');
+  assert.equal(g.selectedHeroTarget()?.id, far.id);
   assert.equal(g.s.heroTarget, far.id);
-  g.hero.chargedCd[0] = 0;
-  g.zone().enemies = [far];
-  const before = g.hero.cd[0];
-  assert(!g.cast(1, far.id, true), 'no eligible foe: no wasted release');
+  g.updateEnemies = g.updateParty = g.updatePacks = g.updateElites = g.updateNight = () => {};
+  g.tick(0.05, { x: -1, y: 0 });
+  assert.equal(g.hero.order, null, 'manual movement cancels approach');
+  assert.equal(g.hero.chargedCd[0], 0, 'cancelled pursuit spends nothing');
+  assert(g.cast(1, undefined, true), 'new deliberate command can approach again');
+  for (let i = 0; i < 180 && g.hero.chargedCd[0] <= 0; i++) g.tick(1 / 60, { x: 0, y: 0 });
+  assert(g.hero.chargedCd[0] > 0, 'approach releases when in effective reach');
+  assert.equal(g.hero.order, null);
+  assert.equal(g.selectedHeroTarget()?.id, far.id);
+}
+{
+  const { g, enemies: [e] } = arena('paladin');
+  e.x = 730;
+  e.home = { x: e.x, y: e.y };
+  assert(g.line(g.hero, e), 'unselected approach fixture visible');
+  assert.equal(g.radiantCrossAim()?.id, e.id);
+  assert(g.cast(1, undefined, true), 'unselected nearby enemy can be approached');
+  assert.equal(g.hero.order?.id, e.id);
   assert.equal(g.hero.chargedCd[0], 0);
-  assert.equal(g.hero.cd[0], before);
-  assert.equal(g.hero.order, order);
+  e.hp = 0;
+  g.tick(0.05, { x: 0, y: 0 });
+  assert.equal(g.hero.order, null, 'lost enemy cancels approach');
+  assert.equal(g.hero.chargedCd[0], 0);
 }
 {
   const { g, enemies: [a, b] } = arena('paladin', 2);

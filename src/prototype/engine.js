@@ -4814,7 +4814,9 @@
             const gap = dist(h, target);
             const clear = this.line(h, target) &&
               (pendingSkill.slot !== 6 || h.class !== 'paladin' || gap <= 120 ||
-                this.clearSegment(h, this.rushDestination(target)));
+                this.clearSegment(h, this.rushDestination(target))) &&
+              (h.class !== 'paladin' || pendingSkill.slot !== 1 || !pendingSkill.charged ||
+                gap > range || this.radiantCrossCanHit(target));
             if (gap <= range && clear) {
               // Cast through the ordinary resolver only after truly reaching
               // the target, preserving all skill costs, interrupts and cooldowns.

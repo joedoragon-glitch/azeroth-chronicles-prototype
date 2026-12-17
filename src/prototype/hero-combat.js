@@ -1004,29 +1004,36 @@
             );
           });
       }
-      radiantCrossAim(targetId = null) {
+      radiantCrossCanHit(target) {
+        if (!target || target.hp <= 0 || target.neutral || target.returning ||
+            this.attackResetProtected(target) || !this.tacticalDirectTargetable(target)) return false;
         const cfg = R.chargedSkills.first.paladin,
-          rank = this.hero.skills[0], steps = this.tacticMilestones(rank),
+          steps = this.tacticMilestones(this.hero.skills[0]),
           from = { x: this.hero.x, y: this.hero.y },
           reach = cfg.reach + steps * cfg.reachStep,
-          halfWidth = cfg.halfWidth + steps * cfg.halfWidthStep,
-          preferred = targetId ?? this.selectedHeroTarget()?.id,
-          candidates = this.zone().enemies.filter(e =>
-            e.hp > 0 && !e.neutral && !e.returning &&
-            !this.attackResetProtected(e) && this.tacticalDirectTargetable(e) &&
-            dist(from, e) <= reach && this.line(from, e) &&
-            this.tacticalRogueLeashAllows(e, this.hero,
-              e.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500));
-        candidates.sort((a, b) =>
-          (a.id === preferred ? -1 : b.id === preferred ? 1 : 0) ||
-          dist(from, a) - dist(from, b) || this.idOrder(a, b));
-        for (const target of candidates) {
-          const angle = Math.atan2(target.y - from.y, target.x - from.x);
-          const f = { from, angle, reach, halfWidth };
-          if (this.radiantCrossContains(f, this.radiantCrossArms(f), target))
-            return target;
-        }
-        return null;
+          halfWidth = cfg.halfWidth + steps * cfg.halfWidthStep;
+        if (dist(from, target) > reach || !this.line(from, target) ||
+            !this.tacticalRogueLeashAllows(target, this.hero,
+              target.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500)) return false;
+        const f = { from, reach, halfWidth,
+          angle: Math.atan2(target.y - from.y, target.x - from.x) };
+        return this.radiantCrossContains(f, this.radiantCrossArms(f), target);
+      }
+      radiantCrossAim(targetId = null) {
+        // Deliberate selection has priority even beyond the cross footprint.
+        // Unselected acquisition uses the existing 680-unit manual targeting
+        // envelope and sight; do not seek unseen enemies across the map.
+        const selected = this.selectedHeroTarget(),
+          preferred = targetId ?? selected?.id,
+          eligible = e => e.hp > 0 && !e.neutral && !e.returning &&
+            !this.attackResetProtected(e) && this.tacticalDirectTargetable(e),
+          chosen = this.zone().enemies.find(e => e.id === preferred && eligible(e));
+        if (chosen && (chosen === selected || dist(this.hero, chosen) <= 680))
+          return chosen;
+        const candidates = this.zone().enemies.filter(e =>
+          eligible(e) && dist(this.hero, e) <= 680 && this.line(this.hero, e));
+        candidates.sort((a, b) => dist(this.hero, a) - dist(this.hero, b) || this.idOrder(a, b));
+        return candidates[0] || null;
       }
       resolveHeroCrossPulse(f, pulse) {
         if (!this.heroSkillEffectLive(f)) return;
@@ -2151,9 +2158,12 @@
               ? null
               : targets.find((e) => slot === 1 && e.id === this.s.heroTarget) ||
                 targets.sort((a, b) => dist(a, this.hero) - dist(b, this.hero))[0]);
-        // No eligible cross contact: reject before spending either clock.
-        // Do not replace the player's movement with an approach.
-        if (assistedCross && !target) return false;
+        // Deliberate Cross commands share native approach-and-release. No
+        // clock is spent until the actual terrain-clipped hit is possible.
+        if (assistedCross && !this.radiantCrossCanHit(target)) {
+          if (!target || automatic || reactiveHawk) return false;
+          return this.approachSkillTarget(target, slot, isCharged, encountersAtStart);
+        }
         if (requiresTarget && !target) {
           // Covering fire during movement never authorizes pursuit, even when
           // an old selected/combo target remains valid beyond attack range.

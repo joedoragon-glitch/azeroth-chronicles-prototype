@@ -8,7 +8,7 @@
         'Radiant Strike',
         'Automatic sword combo / holy projectile / Radiant Cross',
         'Fire one focused holy projectile; inflict Concussion on eligible contact',
-        'Radiant Cross: two holy pulses along four arms; automatically aims at an eligible enemy in reach',
+        'Radiant Cross: two holy pulses along four arms; approaches the selected or nearest eligible enemy if needed',
       ],
       [
         'Sundering Strike',

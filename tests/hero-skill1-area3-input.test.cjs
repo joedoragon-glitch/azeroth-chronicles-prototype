@@ -331,7 +331,7 @@ console.log(
 }
 
 /* Real production-shell pointer gestures: an eligible nearby enemy is enough;
- * an empty or out-of-range field must not spend the charged clock. */
+ * empty fields refuse release; distant nearby enemies can be approached. */
 {
   const h = arena('en', 'paladin');
   h.g.manualHeroTargetId = null;
@@ -355,3 +355,18 @@ console.log(
   assert.equal(h.g.hero.order, null);
 }
 console.log('PASS assisted Radiant Cross production-shell gesture and empty-field rejection');
+
+{
+  const h = arena('en', 'paladin');
+  h.foe.x = 730;
+  h.foe.home = { x: h.foe.x, y: h.foe.y };
+  h.g.manualHeroTargetId = null;
+  h.g.manualHeroTargetLocked = false;
+  h.press(1, 0.4);
+  h.step(0.3);
+  assert(h.g.hero.order?.type === 'skill-approach' || h.g.hero.chargedCd[0] > 0,
+    'production gesture permits approach-and-release');
+  h.step(1.5);
+  assert(h.g.hero.chargedCd[0] > 0, 'charged release occurs after the approach');
+}
+console.log('PASS production-shell Paladin Cross approach');
