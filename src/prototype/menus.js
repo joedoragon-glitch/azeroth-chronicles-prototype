@@ -1785,7 +1785,7 @@
       const refresh = () => barracksRecoveryMenu(b, back, page);
       refresh.back = back;
       const g = getGame(),
-        roguePolicyDescription = g.hero.class === 'rogue'
+        roguePolicyDescription = g.hero.class === 'rogue' && !progressiveBarracks(g)
           ? '\n\nRogue only: Choose how FUTURE fallen Charmed allies occupy party slots. The default frees the slot by moving the fallen ally to reserve. Keeping the slot instead lets you recover that same ally into your active group later. Both modes preserve ownership and require paid recovery. Switching modes never moves existing fallen companions.'
           : '',
         pending = g.companionRecoveryRequests().filter(
@@ -1805,9 +1805,10 @@
             : 'Local death loss: ' + (b.full ? 5 : 15) + '%.') +
           (companionQueueSummary() ? '\n\n' + companionQueueSummary() : ''),
         [
-          ...rogueFallenCharmPolicyActions(b, refresh),
+          ...(progressiveBarracks(g) ? [] : rogueFallenCharmPolicyActions(b, refresh)),
           ...barracksRecoveryActions(refresh, b, page),
           ...barracksRespawnActions(b, refresh),
+          ...(progressiveBarracks(g) ? rogueFallenCharmPolicyActions(b, refresh) : []),
         ],
         back,
       );
@@ -1911,14 +1912,28 @@
         back,
       );
     }
+    function progressiveBarracks(g = getGame()) {
+      return g.s.discovered['npe:v1:guidedSequence'] === true;
+    }
+    function barracksHasPets(g = getGame()) {
+      return g.petCollection().some(row => row.state !== 'Locked' || row.unit);
+    }
+    function barracksHasSpecialists(g = getGame()) {
+      return g.barracksSpecialists().length > 0 || (!!g.s.keeperPact && g.keeperAvailable());
+    }
+    function barracksMasteryVisible(u, g = getGame()) {
+      return !progressiveBarracks(g) || (g.s.expeditionRank || 1) >= 2 ||
+        (u.masteryPoints || 0) > 0 || u.charmRingleaderTrained || u.type === 'pet';
+    }
     function barracksPetMenu(b, back) {
-      const rows = getGame().petCollection(),
+      const all = getGame().petCollection(),
+        rows = progressiveBarracks() ? all.filter(row => row.state !== 'Locked' || row.unit) : all,
         returnHere = () => barracksPetMenu(b, back);
       openMenu(
         'Boss pet collection',
         rows.filter((r) => r.state !== 'Locked').length +
           '/' +
-          rows.length +
+          all.length +
           ' unlocked · TRUE victories unlock free pets.\nThey share group slots and need recovery when fallen. Pets cannot work or summon.',
         rows.map(({ boss, def, state, unit }) =>
           action(
@@ -2126,7 +2141,7 @@
           barracksCompanionProfile(b, u.id, back);
         },
         charmedStatus(u) + ' · ' + Math.ceil(Math.max(0, u.hp)) +
-          '/' + u.maxHp + ' HP · ' + companionMasteryDisplay(u),
+          '/' + u.maxHp + ' HP' + (barracksMasteryVisible(u) ? ' · ' + companionMasteryDisplay(u) : ''),
       );
     }
     function barracksCompanionProfile(b, id, back) {
@@ -2141,15 +2156,15 @@
         'Companion · ' + companionIdentityLabel(u),
         role + ' · ' + charmedStatus(u) +
           '\nHealth ' + Math.ceil(Math.max(0, u.hp)) + '/' + u.maxHp +
-          ' · ' + companionMasteryDisplay(u) +
-          '\nIndividual ID ' + u.id,
+          (barracksMasteryVisible(u, g) ? ' · ' + companionMasteryDisplay(u) : '') +
+          (!progressiveBarracks(g) || (g.s.expeditionRank || 1) >= 2 ? '\nIndividual ID ' + u.id : ''),
         [
-          action('Abilities & mastery', () => {
+          ...(barracksMasteryVisible(u, g) ? [action('Abilities & mastery', () => {
             if (getGame() !== g || !g.s.party.includes(u)) return back();
             barracksCompanionAbilities(id,
               () => barracksCompanionProfile(b, id, back));
           },
-            'Current ability effects, unlocks, recovery and next-tier growth.'),
+            'Current ability effects, unlocks, recovery and next-tier growth.')] : []),
           (() => {
             const manage = barracksCompanionAction(b, u, () => back());
             return { ...manage, action: () => {
@@ -2333,7 +2348,7 @@
                   u.maxHp +
                   ' HP · Rest to free a group slot.'
                 : 'With you · FALLEN · Rest to free a group slot.') +
-              ' · ' + companionMasteryDisplay(u),
+              (barracksMasteryVisible(u) ? ' · ' + companionMasteryDisplay(u) : ''),
             !!reason,
           )
         : action(
@@ -2343,7 +2358,7 @@
               refresh();
             },
             (reason || 'Resting · ' + Math.ceil(u.hp) + '/' + u.maxHp + ' HP') +
-              ' · ' + companionMasteryDisplay(u),
+              (barracksMasteryVisible(u) ? ' · ' + companionMasteryDisplay(u) : ''),
             !!reason,
           );
     }
@@ -2522,11 +2537,11 @@
               ' types / ' + charmed.length + ' owned'
             : '') + '. Choose who travels with you.',
         [
-          action(
+          ...(!progressiveBarracks(game) || barracksHasPets(game) ? [action(
             'Boss pet collection',
             () => barracksPetMenu(b, returnHere),
             'Defeat TRUE bosses to unlock pets.',
-          ),
+          )] : []),
           action(
             'Manage active group',
             () => barracksGroupMenu(b, returnHere),
@@ -2541,12 +2556,12 @@
                 ),
               ]
             : []),
-          action(
+          ...(!progressiveBarracks(game) || company.some(u => !u.customName) ? [action(
             'Name companions',
             () => barracksNamesMenu(b, returnHere),
             'Optional · chosen once.',
-          ),
-          action(
+          )] : []),
+          ...(!progressiveBarracks(game) || company.some(u => barracksMasteryVisible(u, game)) ? [action(
             'How Mastery works',
             () => openMenu(
               'How Mastery works',
@@ -2557,8 +2572,8 @@
               returnHere,
             ),
             'Personal progress, rewards and tier thresholds.',
-          ),
-          ...(getGame().hero.class === 'rogue'
+          )] : []),
+          ...(getGame().hero.class === 'rogue' || (progressiveBarracks(game) && rank < 2 && !game.s.recruitmentRequest)
             ? []
             : [
                 rank >= 2
@@ -2694,7 +2709,8 @@
         'Quests and resource gathering.',
         [
           action('Local objectives', () => quests(true, returnHere)),
-          barracksGatherAction(b, returnHere),
+          ...(!progressiveBarracks() || (getGame().s.expeditionRank || 1) >= 2 ?
+            [barracksGatherAction(b, returnHere)] : []),
           ...(b.full
             ? [
                 action(
@@ -2715,7 +2731,8 @@
         'Rescue specialists to unlock skills and larger groups.',
         [
           expeditionBarracksAction(b, returnHere, returnHere),
-          action('Rescued specialists', () => barracksSpecialistMenu(b, returnHere)),
+          ...(!progressiveBarracks() || barracksHasSpecialists() ?
+            [action('Rescued specialists', () => barracksSpecialistMenu(b, returnHere))] : []),
           action('Skill journal', () => skillBook(returnHere)),
         ],
         back,
@@ -2845,11 +2862,9 @@
         returnHere = () => barracksMenu(b, back),
         tonic = barracksTonicAction(b, back);
       const g = getGame();
-      // Only simplify an enrolled beginner with no earned additional services.
-      if (g.s.discovered['npe:v1:guidedSequence'] === true &&
-          rank === 1 && !b.full && !g.peace && !tonic &&
-          !g.s.keeperPact && !g.barracksSpecialists().length &&
-          !g.petCollection().some(row => row.state !== 'Locked') &&
+      // Guided Rank 1 stays simple even when independent play earns services.
+      // Pending construction/recruitment and endings retain their existing routes.
+      if (progressiveBarracks(g) && rank === 1 && !b.full && !g.peace &&
           !g.s.recruitmentRequest && !b.queue && !b.upgradePaid) {
         const es = getLanguage() === 'es';
         openMenu(
@@ -2863,6 +2878,9 @@
             action('Manage active group', () => barracksGroupMenu(b, returnHere),
               es ? 'Elige quién te acompaña y quién queda en reserva.' : 'Choose who travels with you and who stays in reserve.'),
             expeditionBarracksAction(b, back, returnHere),
+            ...(barracksHasSpecialists(g) ? [action('Rescued specialists', () => barracksSpecialistMenu(b, returnHere))] : []),
+            ...(barracksHasPets(g) ? [action('Boss pet collection', () => barracksPetMenu(b, returnHere), 'Defeat TRUE bosses to unlock pets.')] : []),
+            ...(tonic ? [tonic] : []),
           ],
           back,
           { view: 'barracks-hub' },
@@ -2936,7 +2954,7 @@
         openMenu(
           'Basic Barracks',
           'Your field base. Recovery → Treat wounds heals your party for 30 crowns.',
-          [...services, upgrade],
+          [...services, ...(!progressiveBarracks(g) || canUpgrade || b.upgradePaid || upgrading ? [upgrade] : [])],
           back,
           { view: 'barracks-hub' },
         );

@@ -205,3 +205,55 @@ for (const language of ['en', 'es']) {
       'Consigue tu primer compañero'))));
 }
 console.log('PASS four-class EN/ES Captain dialogue and Rogue Charm/resume, Board, map, gathering');
+
+// Controlled rank/rescue/TRUE fixtures exercise the production menu, not earned campaign play.
+for (const cls of ['paladin', 'mage', 'ranger']) {
+  const { scope: s, elements: e } = shell('en', cls);
+  const g = s.Prototype.game;
+  g.s.discovered['npe:v1:guidedSequence'] = true;
+  const base = finishBarracks(g);
+  const buttons = () => e.get('modal-actions').children.filter(x => typeof x.onclick === 'function');
+  const has = label => buttons().some(x => x.textContent.startsWith(label));
+  const press = label => {
+    const b = buttons().find(x => x.textContent.startsWith(label));
+    assert(b && !b.disabled, cls + ': ' + label + ' missing or disabled');
+    b.click();
+  };
+  const open = () => {
+    s.Prototype.closeMenu();
+    Object.assign(g.hero, { x: base.x, y: base.y });
+    e.get('touch-interact-button').click();
+  };
+  open();
+  assert(has('Treat wounds') && has('Recovery') && has('Manage active group') && has('Expedition Skill'));
+  assert(!has('Company') && !has('Operations') && !has('Boss pet collection'));
+  press('Manage active group');
+  press('Inspect');
+  assert(has('Rest') || has('Add '), 'native companion management remains available');
+  g.s.expeditionRank = 2;
+  open();
+  assert(!has('Full Barracks') && !has('Upgrade to Full Barracks'));
+  press('Company');
+  assert(has('Recruit companions') && has('How Mastery works') && !has('Boss pet collection'));
+  open();
+  press('Operations');
+  assert(has('Gather resources') && !has('Resource expeditions'));
+  g.s.rescued.thorn = true;
+  open();
+  press('Training');
+  assert(has('Rescued specialists'));
+  g.s.true.thorn = true;
+  open();
+  press('Company');
+  assert(has('Boss pet collection'));
+  press('Boss pet collection');
+  assert(buttons().some(x => x.textContent.includes('Recruitable')));
+  assert(!buttons().some(x => x.textContent.includes('Locked')));
+  g.s.expeditionRank = 3;
+  open();
+  assert(!has('Upgrade to Full Barracks') && !has('Full Barracks'));
+  g.s.expeditionRank = 4;
+  open();
+  assert(has('Upgrade to Full Barracks'));
+}
+console.log('PASS guided Barracks rank and earned service disclosure');
