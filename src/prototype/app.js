@@ -5521,6 +5521,88 @@
         { view: 'title-help' },
       );
 
+    const reportEmail = 'joedoragon@gmail.com';
+    const reportProblem = (feedback = '') =>
+      openMenu(
+        say('Report a problem', 'Informar de un problema'),
+        {
+          summary: say(
+            'If the game is not working correctly, you can help the creator investigate the problem by following these steps.',
+            'Si el juego no funciona correctamente, puedes ayudar al creador a investigar el problema siguiendo estos pasos.',
+          ),
+          sections: [
+            {
+              title: say('1. Generate a playtest report', '1. Genera un informe de prueba'),
+              text: say(
+                'As soon as possible after the problem occurs, open:',
+                'Lo antes posible después de que ocurra el problema, accede a:',
+              ),
+              paragraphs: [
+                say(
+                  'Settings → Playtest tools → Export playtest report',
+                  'Ajustes → Herramientas de prueba → Exportar informe de prueba',
+                ),
+                say(
+                  'You can also use the export button below. If you are playing, export before closing or reloading the game.',
+                  'También puedes usar el botón de exportación de abajo. Si estás jugando, exporta antes de cerrar o recargar el juego.',
+                ),
+                say(
+                  'The downloaded file contains recent gameplay events, performance measurements and technical information that will help identify the problem. You do not need to activate any additional diagnostic tools.',
+                  'El archivo descargado contiene un registro de los acontecimientos recientes del juego, mediciones de rendimiento y datos técnicos que ayudarán a identificar el problema. No necesitas activar ninguna herramienta de diagnóstico adicional.',
+                ),
+              ],
+            },
+            {
+              title: say('2. Send the report to the creator', '2. Envía el informe al creador'),
+              text: say('Send the downloaded file to:', 'Envía el archivo descargado a:'),
+              paragraphs: [
+                reportEmail,
+                say(
+                  'Please include a brief description of what happened. A few words are enough. You can also attach a screenshot if available.',
+                  'Incluye, por favor, una breve explicación de lo ocurrido. Basta con unas pocas palabras. También puedes adjuntar una captura de pantalla si dispones de ella.',
+                ),
+              ],
+            },
+          ],
+          note: [
+            say(
+              'The report is not a saved game and is not sent automatically. Review the file before sharing.',
+              'El informe no es una partida guardada ni se envía automáticamente. Revisa el archivo antes de compartirlo.',
+            ),
+            feedback,
+          ]
+            .filter(Boolean)
+            .join('\n\n'),
+        },
+        [
+          performanceAction(
+            say('Export playtest report', 'Exportar informe de prueba'),
+            exportPlaytestReport,
+            say('Download the report file.', 'Descarga el archivo del informe.'),
+          ),
+          performanceAction(
+            say('Copy email address', 'Copiar dirección de correo'),
+            async () => {
+              const activeMenu = menu;
+              let message;
+              try {
+                await navigator.clipboard.writeText(reportEmail);
+                message = say('Email address copied.', 'Dirección de correo copiada.');
+              } catch (_) {
+                message = say(
+                  'Could not copy automatically. Select the email address above to copy it.',
+                  'No se pudo copiar automáticamente. Selecciona la dirección de arriba para copiarla.',
+                );
+              }
+              if (menu === activeMenu) reportProblem(message);
+            },
+            reportEmail,
+          ),
+        ],
+        troubleshooting,
+        { view: 'report-problem' },
+      );
+
     const troubleshooting = () =>
       openMenu(
         say('Troubleshooting & reports', 'Problemas e informes'),
@@ -5532,14 +5614,7 @@
           link(
             'Report a problem',
             'Informar de un problema',
-            () =>
-              read(
-                'Report a problem',
-                'Informar de un problema',
-                'Describe what happened, where you were and what you were doing. Include a screenshot if possible. Soon after the problem, open Settings → Playtest tools → Export playtest report. The JSON contains diagnostics, not a saved game; no profiling is required. Send the downloaded file and your description to the creator (Help & Credits → About, version & credits → Credits and contact).',
-                'Describe qué ocurrió, dónde estabas y qué hacías. Incluye una captura si puedes. Poco después del fallo, abre Ajustes → Herramientas de prueba → Exportar informe de prueba. El JSON contiene datos de diagnóstico, no una partida guardada; no hace falta activar mediciones. Envía el archivo descargado y tu descripción al creador (Ayuda y créditos → Acerca de, versión y créditos → Créditos y contacto).',
-                troubleshooting,
-              ),
+            () => reportProblem(),
             'Screenshots and playtest reports.',
             'Capturas e informes de prueba.',
           ),

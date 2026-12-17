@@ -2027,3 +2027,28 @@ body.menu-open::before {
 #modal[data-view='class-select'] #modal-actions button.menu-primary:disabled {
   opacity: 0.5;
 }
+
+/* Problem reports use two readable steps and the existing scrolling dialog. */
+#modal[data-view='report-problem'] #modal-description {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+#modal[data-view='report-problem'] #modal-description section {
+  background: var(--menu-raised);
+  border-color: var(--menu-violet);
+}
+#modal[data-view='report-problem'] #modal-description h3 {
+  color: var(--menu-gold);
+  font-size: 1.05em;
+}
+#modal[data-view='report-problem'] #modal-description section p:nth-of-type(2) {
+  color: var(--menu-gold);
+  font-weight: 600;
+}
+#modal[data-view='report-problem'] #modal-description .skill-note {
+  white-space: pre-line;
+}
