@@ -1,6 +1,6 @@
 # Option B HUD refinement — PC and landscape phone
 
-Date: 25 October 2026. **Historical record of the then owner-selected, review-ready candidate.** The separate Menu arrangement was explicitly superseded on 17 December by the [#944 hero status panel contract](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md). Keep the other compact HUD, control and accessibility rules; this dated record is not an instruction to restore the separate button.
+Date: 25 October 2026. **Historical record of the then owner-selected, review-ready candidate.** The separate Menu arrangement was explicitly superseded on 17 December by the [#944 hero status panel contract](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md). Keep compatible compact HUD/accessibility rules, subject to the later definitive Adaptive/Floating visibility, migration and tutorial contract in the same tracker. This dated record is not an instruction to restore the separate button, old defaults or persistent command visibility. Eight native slots are not eight visible locked buttons.
 
 ## Owner-selected design
 
