@@ -1336,6 +1336,8 @@
             ...equipment,
             x: e.x,
             y: e.y,
+            targetX: target.x,
+            targetY: target.y,
           });
           if (this.hitParty(
             target,

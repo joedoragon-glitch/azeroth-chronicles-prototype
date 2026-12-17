@@ -6245,6 +6245,10 @@
   let rendererRecordingFrameEvents = null;
   const rendererDiagnosticCounters = [
     'proceduralBakes',
+    'preparationBakes',
+    'predictiveBakes',
+    'liveBakes',
+    'predictiveCombatStops',
     'proceduralCacheHits',
     'sharedProceduralHits',
     'proceduralEvictions',

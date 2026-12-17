@@ -2008,70 +2008,7 @@
           dust(p, f.type === 'resetArrival');
           if (f.type === 'resetArrival') dust(screen({ x: f.fromX, y: f.fromY }), false);
         } else if (f.type === 'charmHeritage') {
-          // Every visible contour uses the EXACT committed gameplay geometry.
-          // Only one bounded 0.6s afterimage; no independent search or damage.
-          const source = screen({ x: f.fromX, y: f.fromY }),
-            hue =
-              f.species === 'wraith'
-                ? '#bbb6ff'
-                : f.species === 'stalker'
-                  ? '#a88fe5'
-                  : f.species === 'ashbeast'
-                    ? '#ffad72'
-                    : ['reedbeast', 'mireling', 'goblin'].includes(f.species)
-                      ? '#a9d6a1'
-                      : '#e5d0a7',
-            heading = Math.atan2(f.y - f.fromY, f.x - f.fromX);
-          ctx.strokeStyle = hue;
-          ctx.fillStyle = hue;
-          ctx.lineWidth = f.critical ? 3 : 2;
-          ctx.lineCap = 'round';
-          if (f.shape === 'circle') {
-            const radius = Math.abs(screen({ x: f.x + f.radius, y: f.y }).x - p.x);
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, Math.max(2, radius * (0.85 + grow * 0.15)), 0, Math.PI * 2);
-            ctx.stroke();
-          } else if (f.shape === 'cone') {
-            ctx.beginPath();
-            ctx.moveTo(source.x, source.y);
-            for (let j = 0; j <= 12; j++) {
-              const angle = heading - f.halfAngle + (j * f.halfAngle) / 6,
-                edge = screen({
-                  x: f.fromX + Math.cos(angle) * f.range,
-                  y: f.fromY + Math.sin(angle) * f.range,
-                });
-              ctx.lineTo(edge.x, edge.y);
-            }
-            ctx.closePath();
-            ctx.stroke();
-          } else if (f.shape === 'line') {
-            const end = {
-                x: f.fromX + Math.cos(heading) * f.range,
-                y: f.fromY + Math.sin(heading) * f.range,
-              },
-              offset = { x: -Math.sin(heading) * f.halfWidth, y: Math.cos(heading) * f.halfWidth },
-              corners = [
-                { x: f.fromX + offset.x, y: f.fromY + offset.y },
-                { x: end.x + offset.x, y: end.y + offset.y },
-                { x: end.x - offset.x, y: end.y - offset.y },
-                { x: f.fromX - offset.x, y: f.fromY - offset.y },
-              ].map(screen);
-            ctx.beginPath();
-            corners.forEach((q, j) => (j ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
-            ctx.closePath();
-            ctx.stroke();
-          } else {
-            ctx.beginPath();
-            ctx.moveTo(source.x, source.y);
-            ctx.lineTo(p.x, p.y);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, f.kind === 'native' ? 12 : 9, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 3 + grow * 5, 0, Math.PI * 2);
-          ctx.fill();
+          PrototypeCombatVisuals.charmHeritage(ctx, screen, f, { reduced: reducedMotion() });
         } else if (f.type === 'petSkill') {
           if (f.stage !== 'release' && !f.physicalProjectile) drawPetSkillGeometry(f);
           PrototypeEnemyVfxArt?.petSkill?.(ctx, screen, f, { reduced: reducedMotion(), optimized });
@@ -2156,82 +2093,7 @@
             }
           }
         } else if (f.type === 'swing') {
-          const t = screen({ x: f.targetX ?? f.x + 1, y: f.targetY ?? f.y }),
-            dx = t.x - p.x,
-            dy = t.y - p.y,
-            len = Math.hypot(dx, dy) || 1,
-            ux = dx / len,
-            uy = dy / len,
-            px = -uy,
-            py = ux,
-            combo = f.combo || 0;
-          ctx.strokeStyle = '#f8e4a3';
-          ctx.lineCap = 'round';
-          if (f.dash && Number.isFinite(f.fromX) && Number.isFinite(f.fromY)) {
-            const from = screen({ x: f.fromX, y: f.fromY }),
-              travelX = p.x - from.x,
-              travelY = p.y - from.y,
-              travelLength = Math.hypot(travelX, travelY) || 1,
-              sideX = -travelY / travelLength,
-              sideY = travelX / travelLength;
-            ctx.lineWidth = 7;
-            ctx.globalAlpha = a * 0.28;
-            ctx.beginPath();
-            ctx.moveTo(from.x, from.y);
-            ctx.lineTo(p.x, p.y);
-            ctx.stroke();
-            ctx.globalAlpha = a * 0.85;
-            ctx.lineWidth = 2;
-            for (const side of [-1, 1]) {
-              ctx.beginPath();
-              ctx.moveTo(from.x + sideX * side * 7, from.y + sideY * side * 7);
-              ctx.lineTo(p.x + sideX * side * 7, p.y + sideY * side * 7);
-              ctx.stroke();
-            }
-          }
-          if (combo === 1 || combo === 2) {
-            const side = combo === 1 ? 1 : -1,
-              start = { x: p.x + px * 22 * side, y: p.y + py * 22 * side },
-              end = { x: t.x - px * 24 * side, y: t.y - py * 24 * side },
-              mid = { x: (p.x + t.x) / 2 + px * 30 * side, y: (p.y + t.y) / 2 + py * 30 * side };
-            ctx.lineWidth = 5;
-            ctx.globalAlpha = a * 0.9;
-            ctx.beginPath();
-            ctx.moveTo(start.x, start.y);
-            ctx.quadraticCurveTo(mid.x, mid.y, end.x, end.y);
-            ctx.stroke();
-            ctx.globalAlpha = a * 0.35;
-            ctx.lineWidth = 10;
-            ctx.beginPath();
-            ctx.moveTo(start.x, start.y);
-            ctx.quadraticCurveTo(mid.x, mid.y, end.x, end.y);
-            ctx.stroke();
-          } else if (combo === 3) {
-            ctx.globalAlpha = a;
-            ctx.lineWidth = 5.5;
-            for (const side of [-1, 1]) {
-              ctx.beginPath();
-              ctx.moveTo(p.x + px * 27 * side - ux * 4, p.y + py * 27 * side - uy * 4);
-              ctx.lineTo(t.x - px * 25 * side + ux * 5, t.y - py * 25 * side + uy * 5);
-              ctx.stroke();
-            }
-            ctx.globalAlpha = a * 0.55;
-            ctx.fillStyle = '#fff1b8';
-            ctx.beginPath();
-            ctx.arc(t.x, t.y, 5 + grow * 6, 0, Math.PI * 2);
-            ctx.fill();
-          } else {
-            const ang = Math.atan2(dy, dx);
-            ctx.lineWidth = 3.4;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, 31, ang - 0.9, ang + 0.55);
-            ctx.stroke();
-            ctx.globalAlpha = a * 0.35;
-            ctx.lineWidth = 6;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, 35, ang - 0.75, ang + 0.42);
-            ctx.stroke();
-          }
+          PrototypeCombatVisuals.meleeSweep(ctx, screen, f, { reduced: reducedMotion() });
         } else if (f.type === 'basicComboFinisher') {
           const from = screen({ x: f.fromX, y: f.fromY }),
             color = f.class === 'mage' ? '#9fd8ff' : f.class === 'ranger' ? '#e3efaa' : '#ffe39a';

@@ -137,10 +137,18 @@
           kind === 'prop' &&
           hotSpots.some((p) => Math.hypot(point.x - p.x, point.y - p.y) <= 1600);
         if (!inCameraFringe && !encounterActor && !bossTerritory) continue;
+        // The campaign hero is a singleton without an ID. Position belongs
+        // to the transform, never to the retained sprite or its artwork.
         const identity =
-          entity.id == null
-            ? String(entity.name || entity.structure || 'object') + ':' + entity.x + ':' + entity.y
-            : String(entity.id);
+          kind === 'hero'
+            ? 'hero'
+            : entity.id == null
+              ? String(entity.name || entity.structure || 'object') +
+                ':' +
+                entity.x +
+                ':' +
+                entity.y
+              : String(entity.id);
         const stem = kind + ':' + identity;
         const count = used.get(stem) || 0;
         used.set(stem, count + 1);
@@ -464,6 +472,10 @@
       proceduralEvictions = 0,
       proceduralCacheEvictions = 0,
       proceduralBakes = 0,
+      preparationBakes = 0,
+      predictiveBakes = 0,
+      liveBakes = 0,
+      predictiveCombatStops = 0,
       proceduralCacheHits = 0,
       sharedProceduralHits = 0,
       backgroundRepaints = 0,
@@ -722,6 +734,7 @@
         key +
         ':' +
         current.zoneId +
+        (visual.renderKind === 'hero' ? ':' + visual.class : '') +
         ':' +
         !!current.s.rescued[entity.family] +
         ':' +
@@ -1185,7 +1198,7 @@
         dy = -d.y * zoom;
       if (Math.abs(dx) > BG_SHIFT || Math.abs(dy) > BG_SHIFT) {
         if (!promoteBackgroundLookahead(current, zoom)) {
-          backgroundLookaheadMisses++;
+          if (!tileCache(current)) backgroundLookaheadMisses++;
           drawBackground();
         }
         const movement = iso({
@@ -1219,6 +1232,7 @@
       revision,
       current,
       zoom,
+      source,
       protectedRevisions = null,
       detach = null,
       trace = null,
@@ -1255,6 +1269,9 @@
       imageBytes += bytes;
       baked.set(revision, { ...body, id, bytes, texture, lastUsedFrame: actorFrameNumber });
       proceduralBakes++;
+      if (source === 'preparation') preparationBakes++;
+      else if (source === 'predictive') predictiveBakes++;
+      else liveBakes++;
       const elapsed = Math.max(0, measureNow() - started);
       syncProceduralBakeMs += elapsed;
       maxProceduralBakeMs = Math.max(maxProceduralBakeMs, elapsed);
@@ -1266,6 +1283,7 @@
           partRevision,
           current,
           zoom,
+          source,
           protectedRevisions,
           detach,
           trace,
@@ -1273,11 +1291,33 @@
       }
       return baked.get(revision);
     }
-    // On switching to Pixi, the existing live view is loaded first. Then,
-    // Prepare the actual saved/admitted region before revealing it: dungeon
-    // interiors completely, outdoor approach and known boss territory first.
-    // Yield between batches while simulation is held. Finish the selected
-    // neighborhood rather than abandoning bakes after a time/count quota.
+    // Match the optional-work gate proposed in #876, including after
+    // cooperative yields. Required region preparation runs even in combat.
+    function predictiveFightActive(current) {
+      return (
+        !!current.s.squadEngagement || nearActiveFight(current) || current.manaCombatActive?.()
+      );
+    }
+    function* warmCandidates(fringe, current, arrival) {
+      yield* fringe;
+      if (!arrival) return;
+      // Current appearances take priority. Only admitted ranged enemies and
+      // Ringleaders have these transient body changes. Never roll a new form.
+      for (const item of fringe) {
+        if (item.kind !== 'enemy') continue;
+        const e = item.entity;
+        const ranged = current.enemyRanged?.(e) || !!e.rangedAim;
+        const canEnrage = e.form === 'ringleader' && !e.frenzy;
+        if (!ranged && !canEnrage) continue;
+        for (const frenzy of canEnrage ? [false, true] : [!!e.frenzy]) {
+          for (const aim of ranged ? [false, true] : [false]) {
+            if (aim === !!e.rangedAim && frenzy === !!e.frenzy) continue;
+            const entity = { ...e, rangedAim: aim ? {} : null, frenzy };
+            yield { ...item, entity, visual: canvasRenderer.presentEntity(entity, 'enemy') };
+          }
+        }
+      }
+    }
     async function warmNeighborhood(epoch, arrival = false, heading = null) {
       const started = typeof performance !== 'undefined' ? performance.now() : Date.now();
       const current = game(),
@@ -1291,7 +1331,6 @@
       // Prepare the WHOLE admitted zone before revealing gameplay: every
       // outdoor actor/scenery record in the active region, or every actor and
       // prop in the bounded dungeon. Keep these bakes across interior visits.
-      const dungeon = current.isDungeon() || !!current.supplyRoom?.() || !!current.sideDungeon?.();
       const fringe = candidates(
         current,
         project,
@@ -1349,7 +1388,7 @@
         });
       let prepared = 0,
         steps = 0;
-      for (const { entity, visual, point, key } of fringe) {
+      for (const { entity, visual, point, key } of warmCandidates(fringe, current, arrival)) {
         if (
           epoch !== contextEpoch ||
           !scene ||
@@ -1374,11 +1413,24 @@
         const revision = revisionFor(entity, visual, key, current, zoom);
         if (baked.has(revision)) continue;
         // The warm-up never evicts current-frame art to make room.
-        const cached = ensureProcedural(painted, revision, current, zoom);
+        const cached = ensureProcedural(
+          painted,
+          revision,
+          current,
+          zoom,
+          arrival ? 'preparation' : 'predictive',
+        );
         if (!cached) continue;
         prepared++;
-        if (++steps % 2 === 0 && typeof requestAnimationFrame === 'function')
+        if (++steps % 2 === 0 && typeof requestAnimationFrame === 'function') {
           await new Promise((resolve) => requestAnimationFrame(resolve));
+          if (epoch !== contextEpoch || game() !== current || current.zoneId !== originZone)
+            return false;
+          if (!arrival && predictiveFightActive(current)) {
+            predictiveCombatStops++;
+            return false;
+          }
+        }
       }
       neighborhoodPrepared += prepared;
       neighborhoodWarmupMs +=
@@ -1397,8 +1449,7 @@
         !root.requestIdleCallback ||
         root.document?.hidden ||
         current.s.mode === 'arena' ||
-        current.isDungeon() ||
-        nearActiveFight(current)
+        current.isDungeon()
       )
         return;
       const pose = {
@@ -1418,6 +1469,7 @@
       const heading = { x: pose.x - predictionAnchor.x, y: pose.y - predictionAnchor.y };
       if (Math.hypot(heading.x, heading.y) < 180 || predictiveIdle !== null || predictiveRunning)
         return;
+      if (predictiveFightActive(current)) return;
       predictionAnchor = pose;
       const epoch = contextEpoch;
       predictiveIdle = root.requestIdleCallback(async () => {
@@ -1427,19 +1479,21 @@
           !active ||
           game() !== current ||
           current.zoneId !== pose.zone ||
-          nearActiveFight(current)
+          predictiveFightActive(current)
         )
           return;
         predictiveRunning = true;
         try {
           const before = new Set(baked.keys());
+          const priorBakes = predictiveBakes;
           if (
             !(await warmNeighborhood(epoch, false, heading)) ||
             epoch !== contextEpoch ||
             current.zoneId !== pose.zone ||
-            nearActiveFight(current)
+            predictiveFightActive(current)
           )
             return;
+          if (predictiveBakes === priorBakes) return;
           const fresh = [...baked]
             .filter(([key]) => !before.has(key))
             .map(([, body]) => body.texture);
@@ -1520,7 +1574,7 @@
         });
       }
     }
-    function actorFrame(trace = null) {
+    function actorFrame(trace = null, source = 'live') {
       const candidateStarted = trace ? measureNow() : 0;
       const current = game(),
         zoom = platform.cameraZoom || 1;
@@ -1658,6 +1712,7 @@
             revision,
             current,
             zoom,
+            source,
             protectedRevisions,
             detachForEviction,
             trace,
@@ -1697,6 +1752,7 @@
               partRevision,
               current,
               zoom,
+              source,
               protectedRevisions,
               detachForEviction,
               trace,
@@ -2040,7 +2096,7 @@
         stage = 'first-scene';
         const firstSceneStarted = measureNow();
         drawBackground();
-        actorFrame();
+        actorFrame(null, 'preparation');
         syncLiquidMotion();
         syncAtmosphere();
         scene.draw();
@@ -2249,6 +2305,10 @@
         proceduralEvictions,
         proceduralCacheEvictions,
         proceduralBakes,
+        preparationBakes,
+        predictiveBakes,
+        liveBakes,
+        predictiveCombatStops,
         proceduralCacheHits,
         sharedProceduralHits,
         backgroundRepaints,
