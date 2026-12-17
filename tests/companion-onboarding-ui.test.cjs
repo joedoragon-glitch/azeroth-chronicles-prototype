@@ -3,7 +3,8 @@ const assert = require('node:assert/strict'),
   C = require('../src/prototype/engine'),
   { shell } = require('./helpers/production-shell.cjs');
 for (const language of ['en', 'es']) {
-  const { scope: s, elements: e, storage, events, frame } = shell(language),
+  let now = 0;
+  const { scope: s, elements: e, storage, events, frame } = shell(language, 'paladin', { now: () => now }),
     g = s.Prototype.game;
   const npc = g.zone().npcs.find((n) => n.kind === 'recruiter');
   const click = (prefix) => {
@@ -99,10 +100,12 @@ for (const language of ['en', 'es']) {
   assert(
     directions.includes(
       language === 'en'
-        ? 'Open Menu → Establish Basic Barracks'
-        : 'Abre Menú → Establecer cuartel básico',
+        ? 'Find clear, safe ground off the road.'
+        : 'Busca terreno despejado y seguro fuera del camino.',
     ),
   );
+  assert(!directions.includes(language === 'en' ? 'Open Menu' : 'Abre Menú'),
+    'Captain teaches the location first, not an action before readiness');
   assert(directions.includes(language === 'en' ? 'Treat wounds' : 'Curar heridas'));
   assert(directions.includes('30'));
   assert(directions.trim().split(/\s+/).length <= 52);
@@ -230,7 +233,7 @@ for (const language of ['en', 'es']) {
         b.textContent.includes(language === 'en' ? 'Stolen Stores' : 'Suministros robados'),
       ),
   );
-  // Highlight survives menu navigation/reopening and a rejected placement, then ends on construction.
+  // Highlight is based on a real native plot proof, not briefing alone.
   s.Prototype.closeMenu();
   g.s.party.forEach((u) => {
     u.hp = u.maxHp;
@@ -239,6 +242,28 @@ for (const language of ['en', 'es']) {
   g.hero.gold = 0;
   g.zone().enemies = [];
   Object.assign(g.hero, { x: 600, y: 1500 });
+  now += 3000;
+  g.s.recallActive = true;
+  s.Prototype.updateHUD();
+  assert(!e.get('menu-button').classList.contains('tutorial-highlight'), 'active Recall does not teach construction');
+  g.s.recallActive = false;
+  const plotSearch = g.findBarracksPlot;
+  let probes = 0;
+  g.findBarracksPlot = function (...args) { probes++; return plotSearch.apply(this, args); };
+  s.Prototype.updateHUD();
+  assert(e.get('menu-button').classList.contains('tutorial-highlight'), 'native clear plot highlights the real hero control');
+  const before = probes;
+  for (let i = 0; i < 5; i++) s.Prototype.updateHUD();
+  assert.equal(probes, before, 'repeated HUD refreshes do not redo plot search');
+  g.hero.x += 1;
+  s.Prototype.updateHUD();
+  assert(!e.get('menu-button').classList.contains('tutorial-highlight'), 'movement invalidates the exact anchor proof');
+  assert.equal(probes, before, 'movement does not bypass the probe interval');
+  now += 500;
+  s.Prototype.updateHUD();
+  assert.equal(probes, before + 1, 'bounded recheck at the new position');
+  assert(e.get('menu-button').classList.contains('tutorial-highlight'));
+  g.findBarracksPlot = plotSearch;
   const buildPrefix = language === 'en' ? 'Establish Basic Barracks' : 'Establecer cuartel básico';
   const buildButton = () =>
     e.get('modal-actions').children.find((b) => b.textContent.startsWith(buildPrefix));
@@ -256,7 +281,7 @@ for (const language of ['en', 'es']) {
   g.route = () => [];
   click(buildPrefix);
   assert(!g.hasAnyBarracks());
-  assert(buildButton().classList.contains('tutorial-highlight'));
+  assert(!buildButton().classList.contains('tutorial-highlight'), 'rejected native placement clears its readiness highlight');
   g.route = route;
   click(buildPrefix);
   assert(g.hasAnyBarracks());

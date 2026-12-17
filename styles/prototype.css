@@ -227,6 +227,7 @@ body.menu-open #skills {
     inset 0 1px #fff3c044,
     0 0 0 2px #ffe29499;
 }
+#hud #menu-button.tutorial-highlight,
 #recall-button.tutorial-highlight,
 #modal-actions button.tutorial-highlight {
   color: #fff2bd;

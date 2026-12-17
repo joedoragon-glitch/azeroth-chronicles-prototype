@@ -1438,7 +1438,7 @@
               ? 'Construction in progress · keep an eligible companion assigned until complete'
               : 'Construction paused · assign an available companion at your unfinished Barracks.';
           case 'barracks':
-            return 'Leave town → open ground off the road → Menu → Establish Basic Barracks (FREE).';
+            return 'Find clear, safe ground off the road for your first Basic Barracks (FREE).';
           default:
             return "Continue the Captain's briefing for the next step.";
         }
@@ -3062,7 +3062,7 @@
       ) || null;
     }
     // Presentation gate only. Never use this to prohibit independent construction.
-    tutorialBarracksReady() {
+    tutorialBarracksEligible() {
       if (
         this.s.mode === 'arena' ||
         this.hero.hp <= 0 ||
@@ -3078,7 +3078,10 @@
       const builder = this.availableLabor()[0];
       if (!builder || (this.hero.class === 'rogue' && !this.isCharmedCompanion(builder)))
         return false;
-      return !!this.findBarracksPlot();
+      return true;
+    }
+    tutorialBarracksReady() {
+      return this.tutorialBarracksEligible() && !!this.findBarracksPlot();
     }
     build(anchor = this.hero) {
       if (this.isDungeon() || this.recallLaborBlocked()) return false;

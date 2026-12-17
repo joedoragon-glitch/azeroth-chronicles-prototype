@@ -19,7 +19,8 @@ for (const language of ['en', 'es']) {
   assert.equal(heroPanel.getAttribute('aria-label'), t('Open game menu', 'Abrir menú del juego'));
   heroPanel.click();
   title('Adventure menu', 'Menú de aventura');
-  assert.equal(e.get('modal-actions').children.length, 6);
+  assert.equal(e.get('modal-actions').children.length, 7);
+  assert(e.get('modal-actions').children.some((b) => b.textContent === t('Talents', 'Talentos')), 'direct root Talents route');
   assert(!e.get('modal-actions').children.some((b) =>
     b.textContent.startsWith(t('Codices of the Unforeseen', 'Códices de lo Imprevisto'))),
     'critical Codices are discovered in-world, not managed in the main menu');
@@ -66,6 +67,10 @@ for (const language of ['en', 'es']) {
   click(t('Talents', 'Talentos'));
   short();
   back();
+  back();
+  title('Adventure menu', 'Menú de aventura');
+  click(t('Talents', 'Talentos'));
+  title('Talents', 'Talentos');
   back();
   title('Adventure menu', 'Menú de aventura');
   click(t('Quest journal', 'Diario de misiones'));
@@ -545,6 +550,39 @@ for (const language of ['en', 'es']) {
     events.keydown.forEach(fn=>fn({code,preventDefault(){}}));
     assert(e.get('modal').hidden, code+' does not open an Inventory/Quest shortcut');
   }
+}
+// A genuine native level-up creates the lesson; restoring a level-two save does not replay it.
+for (const language of ['en', 'es']) {
+  const { scope: s, elements: e } = shell(language);
+  const g = s.Prototype.game, panel = e.get('menu-button');
+  g.zone().enemies = [];
+  g.s.projectiles = [];
+  g.s.hazards = [];
+  g.notices.length = 0;
+  s.Prototype.updateHUD();
+  assert(!panel.classList.contains('tutorial-highlight'));
+  g.xp(g.xpRequired() - g.hero.xp);
+  assert.equal(g.hero.level, 2);
+  assert.equal(g.hero.talentPoints, 1);
+  const save = JSON.stringify(g.snapshot());
+  s.Prototype.updateHUD();
+  assert(panel.classList.contains('tutorial-highlight'), 'first native level-up teaches hero menu');
+  assert(e.get('modal').hidden, 'no forced level-up modal');
+  panel.click();
+  const talent = e.get('modal-actions').children.find((b) =>
+    b.textContent === (language === 'en' ? 'Talents' : 'Talentos'));
+  assert(talent?.classList.contains('tutorial-highlight'));
+  talent.click();
+  assert.equal(e.get('modal-title').textContent, language === 'en' ? 'Talents' : 'Talentos');
+  e.get('close-button').click();
+  assert(!e.get('modal-actions').children.find((b) =>
+    b.textContent === (language === 'en' ? 'Talents' : 'Talentos')).classList.contains('tutorial-highlight'));
+  s.Prototype.closeMenu();
+  s.Prototype.updateHUD();
+  assert(!panel.classList.contains('tutorial-highlight'), 'visiting Talents ends the lesson without spending a point');
+  assert.equal(g.hero.talentPoints, 1);
+  const restored = shell(language, 'paladin', { storage: new Map([['azeroth-v4-normal', save]]) });
+  assert(!restored.elements.get('menu-button').classList.contains('tutorial-highlight'), 'old saved level does not replay the first-level event');
 }
 console.log(
   'PASS bilingual menus, WASD/right-hand default, keyboard preset switching, no Inventory/Quest shortcuts and unchanged campaign',

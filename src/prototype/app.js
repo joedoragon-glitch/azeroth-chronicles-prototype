@@ -792,6 +792,16 @@
       'Terreno abierto fuera del camino. Un compañero lo construye.',
     'Open ground off the road. One companion builds it. Once built: Treat wounds heals the party for 30 crowns.':
       'Terreno abierto fuera del camino. Un compañero lo construye. Al terminar, Curar heridas restaura la salud del grupo por 30 coronas.',
+    'Leave town. Find clear, safe ground off the road.\nOne idle Soldier or Ranger builds the first Barracks for FREE.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.':
+      'Sal del pueblo. Busca terreno despejado y seguro fuera del camino.\nUn Soldado o Ranger libre construye el primer cuartel GRATIS.\nAl terminar: Curar heridas restaura la salud de tu grupo por 30 coronas cuando estés a salvo.',
+    'Leave town. Find clear, safe ground off the road.\nAn idle eligible Charmed companion builds the first Barracks for FREE.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.':
+      'Sal del pueblo. Busca terreno despejado y seguro fuera del camino.\nUn compañero encantado disponible construye el primer cuartel GRATIS.\nAl terminar: Curar heridas restaura toda la salud del grupo por 30 coronas cuando estés a salvo.',
+    'Find clear, safe ground off the road for your first Basic Barracks (FREE).':
+      'Busca terreno despejado y seguro fuera del camino para tu primer cuartel básico (GRATIS).',
+    'Safe plot available. Open your hero panel → Establish Basic Barracks (FREE).':
+      'Hay terreno seguro. Abre el panel de tu personaje → Establecer cuartel básico (GRATIS).',
+    'One point raises a discipline by one rank. Open your hero panel → Talents.':
+      'Un punto sube una disciplina un rango. Abre el panel de tu personaje → Talentos.',
     'Try Recall now': 'Prueba Reagrupar ahora',
     'Try it now': 'Pruébalo ahora',
   });
@@ -1923,6 +1933,9 @@
     saveTimer = 0,
     hudTimer = 0,
     adaptiveHudState = null,
+    barracksGuideProbe = null,
+    firstTalentGuideHero = null,
+    firstTalentLearnedHero = null,
     focused = true,
     paused = false,
     charge = null,
@@ -3410,9 +3423,50 @@
       };
     return null;
   }
+  // A live readiness proof is valid only for the sampled campaign, zone and
+  // exact anchor. Cheap eligibility is rechecked immediately; expensive plot
+  // searches are bounded to two per second while the first lesson is active.
+  function barracksReadyForGuide() {
+    if (!game.tutorialBarracksEligible()) {
+      barracksGuideProbe = null;
+      return false;
+    }
+    const now = performance.now(), zone = game.zone(), h = game.hero;
+    const key = [h.x, h.y, zone.props.length, zone.npcs.length, zone.buildings.length].join(':');
+    if (!barracksGuideProbe || barracksGuideProbe.owner !== game ||
+        barracksGuideProbe.zone !== zone || now >= barracksGuideProbe.nextAt) {
+      barracksGuideProbe = {
+        owner: game, zone, key, nextAt: now + 500,
+        ready: game.tutorialBarracksReady(),
+      };
+    }
+    return barracksGuideProbe.key === key && barracksGuideProbe.ready;
+  }
+  function firstTalentGuideReady() {
+    if (firstTalentGuideHero !== game.hero || firstTalentLearnedHero === game.hero) return false;
+    if (game.hero.talentPoints <= 0 ||
+        !game.hero.talents.some((rank, i) => rank < game.talentMaxRank(i))) {
+      firstTalentGuideHero = null;
+      return false;
+    }
+    return true;
+  }
+  function contextualMenuHint() {
+    if (!activePlay() || sceneTransition || game.hero.hp <= 0 || game.peace ||
+        game.s.mode === 'arena' || performance.now() < criticalNotices.quietAfter ||
+        criticalNotices.active.some((notice) => notice.kind === 'warning')) return null;
+    if (firstTalentGuideReady() && !game.refugeThreat())
+      return tr('One point raises a discipline by one rank. Open your hero panel → Talents.');
+    if (barracksReadyForGuide())
+      return tr('Safe plot available. Open your hero panel → Establish Basic Barracks (FREE).');
+    return null;
+  }
   function renderNpeHint() {
     const host = $('status');
-    const hint = npeHint();
+    const contextual = contextualMenuHint();
+    const hint = contextual ? { text: contextual } : npeHint();
+    $('menu-button').classList.toggle('tutorial-highlight', !!contextual &&
+      !['critical', 'important'].includes(host.dataset.noticeTier));
     const visible = !statusUntil && (!host.textContent || host.dataset.noticeTier === 'tutorial');
     // Highlight the native controls, never a new interaction target.
     for (const control of ['skill-1', 'target-button', 'joystick', 'touch-interact-button']) {
@@ -3852,6 +3906,9 @@
     return tr(value);
   }
   function openMenu(title, description = '', actions = [], back = closeMenu, options = {}) {
+    if (title === 'Talents' && game.hero.level >= 2 && game.hero.talentPoints > 0)
+      firstTalentLearnedHero = game.hero;
+    $('menu-button').classList.remove('tutorial-highlight');
     const restored = menuPosition(title, back);
     bindingCapture = null;
     clearInput(true);
@@ -7411,7 +7468,14 @@
       action(
         'Establish Basic Barracks · ' + costLabel,
         () => {
+          barracksGuideProbe = null;
           if (game.build()) closeMenu();
+          else {
+            // A failed native attempt invalidates the presentation receipt;
+            // it does not remove the ordinary construction action.
+            if (menu?.title === 'Adventure menu') menu.actions[0].tutorialHighlight = false;
+            $('modal-actions').children[0]?.classList.remove('tutorial-highlight');
+          }
         },
         !canBuild
           ? game.isDungeon()
@@ -7421,9 +7485,7 @@
               : 'An idle active Soldier or Ranger is needed'
           : 'Open ground off the road. One companion builds it. Once built: Treat wounds heals the party for 30 crowns.',
         !canBuild || game.hero.gold < cost,
-        !!game.s.quests['quest-barracks']?.barracksBriefed &&
-          !game.s.quests['quest-barracks'].paid &&
-          !game.hasAnyBarracks(),
+        game.tutorialBarracksReady(),
       ),
       ...(appUpdateReady ? [action('Install available game update', updateApp)] : []),
       action(
@@ -7434,6 +7496,7 @@
           : 'Choose a marked destination · Key: ' + mapKeyHint(),
       ),
       action('Quest journal', () => quests(false, openMain)),
+      action('Talents', () => talents(openMain), '', false, firstTalentGuideReady()),
       action('Character', characterMenu),
       ...(game.s.phase === 'awakening'
         ? [
@@ -10098,6 +10161,9 @@
     // completion or restored run must not lose observations before the next frame.
     for (const n of (game.notices || []).splice(0))
       if (n.id > state.lastId) {
+        if (n.firstTalentLesson && n.heroClass === game.hero.class &&
+            game.s.mode !== 'arena' && firstTalentLearnedHero !== game.hero)
+          firstTalentGuideHero = game.hero;
         // Repeated routine feedback replaces the previous routine receipt.
         if (n.kind === 'feedback') {
           state.waiting = state.waiting.filter((p) => p.kind !== 'feedback');
@@ -11026,8 +11092,8 @@
     } else adaptiveHudState = null;
     cancelNavigationButton.textContent = tr('Cancel navigation');
     cancelNavigationButton.setAttribute('aria-label', tr('Cancel navigation'));
-    renderNpeHint();
     updateCriticalNotice();
+    renderNpeHint();
   }
   // Idle probes are rate-limited but successful basic attacks keep native cadence.
   let nextAutoBasicProbeAt = 0;

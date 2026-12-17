@@ -249,4 +249,16 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   assert(g.questProgress(g.questDefs()[0]).includes('Recover a fallen companion'),
     cls + ' cannot Recall without a living ally');
 }
+for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
+  const g = fresh(cls);
+  assert(!g.tutorialBarracksEligible(), 'no readiness search before the earned briefing');
+  g.xp(g.xpRequired() - g.hero.xp);
+  assert.equal(g.hero.level, 2);
+  const first = g.notices.find((n) => n.firstTalentLesson);
+  assert(first && first.requiresTalentPoints && first.heroClass === cls);
+  assert(first.detail.includes('hero panel'), 'the existing native notice carries the new route');
+  g.xp(g.xpRequired() - g.hero.xp);
+  assert.equal(g.notices.filter((n) => n.firstTalentLesson).length, 1, 'later level notices do not replay the first lesson');
+  assert(!C.restore(g.snapshot()).notices.some((n) => n.firstTalentLesson), 'no first-level notice synthesized on restore');
+}
 console.log('PASS v0.9.2 company/rogue/Board/Codex/gather and boss/captain auto-attack native regressions');
