@@ -13,7 +13,7 @@ function arena(ranged = false) {
   completeFieldOpening(g);
   g.s.mercyTime = 0;
   for (const key of ['props','buildings','npcs','enemies']) g.zone()[key] = [];
-  Object.assign(g.hero, { x: 650, y: 500, hp: 2000, maxHp: 2000, immune: 0 });
+  Object.assign(g.hero, { hp: 2000, maxHp: 2000, immune: 0 });
   g.s.party = [];
   const e = g.makeEnemy(
     { species: ranged ? 'archer' : 'goblin', name: 'Native World attacker',
@@ -26,6 +26,28 @@ function arena(ranged = false) {
   e.cd = 0;
   e.supportHealCd = 100;
   g.zone().enemies = [e];
+  // The old (650,500) hero fixture is 100 units from the redesigned
+  // Millhaven center (650,600); updateEnemies correctly disengages there.
+  // Pick a real open lane outside town instead of bypassing the safety or
+  // projectile geometry. Leave space behind the shooter for the aura test.
+  const D = require('../src/prototype/data.js');
+  const [tx,ty] = D.towns[g.regionIndex()];
+  let lane = false;
+  for (let y = 1500; y <= 2600 && !lane; y += 100) {
+    for (let x = 650; x <= 1250 && !lane; x += 50) {
+      const ex = x - (ranged ? 140 : 40);
+      if (Math.hypot(x-tx,y-ty) <= 700 ||
+          g.blocked(x,y) || g.blocked(ex,y) ||
+          (ranged && g.blocked(ex-390,y))) continue;
+      Object.assign(g.hero,{x,y});
+      Object.assign(e,{x:ex,y,home:{x:ex,y}});
+      lane = g.line(e,g.hero) && (!ranged || g.enemyRangedLine(e,g.hero)) &&
+        (!ranged || g.rangedSegment(e,g.hero));
+    }
+  }
+  assert(lane,'native combat lane outside Millhaven safety and solid terrain');
+  assert(Math.hypot(g.hero.x-tx,g.hero.y-ty)>160,'hero outside native disengage radius');
+  assert(g.tacticalRogueLeashAllows(e,g.hero,500),'target within native leash');
   return {g,e};
 }
 function attach(g, level = 1, roll = 0) {
@@ -91,6 +113,8 @@ for(const level of [1,2,3]) {
   a.g.updateEnemies(1);
   assert.equal(tally.count(),0,'blocked ranged aim is not a committed shot');
   assert.equal(a.g.s.projectiles.length,0);
+  assert.equal(a.e.rangedAim,null,'blocked aim resolves instead of remaining queued');
+  assert(a.e.aggro && !a.e.returning,'blocked-shot negative control remains in combat');
 }
 {
   const a=arena(), tally=attach(a.g,2,0.99);
