@@ -55,8 +55,9 @@ function step(g, n = 1) {
     'syncSquadDoctrine', 'squadThreats', 'companionCriticalContribution',
     'advanceBudgetedRoute', 'companionTravelClear', 'reserveMovementPlan',
   ];
+  for (const role of ['archer', 'soldier', ...Object.keys(C.rules.petCompanions).map(x => 'pet:' + x)])
   for (const health of [1, 0.4, 0.2, 0.1]) {
-    const { g, z, u, e } = scene('archer', 'paladin', true);
+    const { g, z, u, e } = scene(role, 'paladin', true);
     const origin = g.safe(600, 900);
     Object.assign(g.hero, origin);
     Object.assign(u, origin);
@@ -140,7 +141,7 @@ function step(g, n = 1) {
     const top = frames.filter((f) => f.stats.updateParty)
       .sort((a, b) => b.stats.updateParty.inclusive - a.stats.updateParty.inclusive).slice(0, 5);
     assert(top.length > 0, 'native party update reached');
-    console.log('DEV304 COMPANION PROFILE ' + JSON.stringify({ health, top }));
+    console.log('DEV304 COMPANION PROFILE ' + JSON.stringify({ role, health, top: top.slice(0, 2) }));
     const totals = {}, plans = [], follows = [];
     for (const f of frames) {
       for (const [phase, counts] of Object.entries(f.detail.probes)) {
@@ -150,6 +151,8 @@ function step(g, n = 1) {
       plans.push(...f.detail.plans.map(p => ({ tick: f.tick, ...p })));
       follows.push(...f.detail.follows.map(p => ({ tick: f.tick, ...p })));
     }
-    console.log('DEV304 ROUTE PROFILE ' + JSON.stringify({ health, totals, plans, follows }));
+    console.log('DEV304 ROUTE PROFILE ' + JSON.stringify({ role, health, totals, plans, followCount: follows.length,
+      destinationChanges: follows.filter(f => f.shift > 30).length,
+      final: { hp: u.hp, x: u.x, y: u.y, heroDistance: distance(u, g.hero) } }));
   }
 }
