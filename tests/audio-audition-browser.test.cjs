@@ -322,10 +322,10 @@ const root = path.resolve(__dirname, '..'),
         assert.notEqual(await page.locator('#recording').inputValue(), 'place-vale');
         await press('#prev');
         assert.equal(await page.locator('#recording').inputValue(), 'place-vale');
-        assert((await page.locator('#guide-recipe').textContent()).includes('phase3-themes.json'));
+        assert((await page.locator('#guide-recipe').textContent()).includes('greenwood.py'));
         assert((await page.locator('#message').textContent()).includes('Playing place-vale'));
         assert((await page.locator('#guide-text').inputValue()).includes('phase3'));
-        assert((await page.locator('#guide-recipe').textContent()).includes('phase3-themes.json'));
+        assert((await page.locator('#guide-recipe').textContent()).includes('greenwood.py'));
         assert.equal(
           await page.locator('#guide-event option').count(),
           Object.keys(require('../assets/audio/manifest.json').director.eventGuides).length + 1,

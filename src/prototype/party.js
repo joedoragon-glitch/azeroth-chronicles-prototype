@@ -944,7 +944,7 @@
           ].filter(Boolean);
         return context.threats;
       }
-      companionSafeContribution(u, target, slot = 0) {
+      companionSafeContribution(u, target, slot = 0, protectedAt = null) {
         const cfg = R.companionJudgment;
         if (
           !this.companionSurvivalMode(u) ||
@@ -976,7 +976,7 @@
           slot === 2 ? cfg.criticalChargeSafetyMargin : cfg.criticalInstantSafetyMargin;
         return (
           !this.companionHeroMoving() &&
-          this.companionPositionProtected(u, u, margin) &&
+          (protectedAt ? protectedAt(margin) : this.companionPositionProtected(u, u, margin)) &&
           !this.companionAreaDanger(
             u,
             u,
@@ -985,21 +985,29 @@
         );
       }
       companionCriticalContribution(u) {
+        // Selection is read-only: reuse protection queries for the same margin.
+        // No cache survives this decision or covers movement, damage or geometry changes.
+        const protection = new Map();
+        const protectedAt = (margin) => {
+          if (!protection.has(margin))
+            protection.set(margin, this.companionPositionProtected(u, u, margin));
+          return protection.get(margin);
+        };
         const targets = this.companionContributionTargets()
           .slice()
           .sort((a, b) => dist(u, a) - dist(u, b));
         for (const target of targets) {
           if (!(this.mageSilenceActive(u) || this.concussionActive(u)) && (u.skillGlobalCd || 0) <= 0) {
-            if ((u.skill1Cd || 0) <= 0 && this.companionSafeContribution(u, target, 1))
+            if ((u.skill1Cd || 0) <= 0 && this.companionSafeContribution(u, target, 1, protectedAt))
               return { target, slot: 1 };
             if (
               (u.skill2Cd || 0) <= 0 &&
               this.companionSecondSkillUnlocked() &&
-              this.companionSafeContribution(u, target, 2)
+              this.companionSafeContribution(u, target, 2, protectedAt)
             )
               return { target, slot: 2 };
           }
-          if (this.companionSafeContribution(u, target, 0)) return { target, slot: 0 };
+          if (this.companionSafeContribution(u, target, 0, protectedAt)) return { target, slot: 0 };
         }
         return null;
       }
