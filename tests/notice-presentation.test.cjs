@@ -48,6 +48,8 @@ const game = {
 const context = {
   game,
   criticalNotices: {},
+  firstTalentGuideHero: null,
+  firstTalentLearnedHero: null,
   performance: { now: () => clock },
   $: (id) => (id === 'message' ? host : status),
   document: { hidden: false, createElement: element },
@@ -279,6 +281,7 @@ for (const queued of [true, false]) {
   context.menu = queued ? {} : null;
   leveling.xp(leveling.xpRequired());
   update();
+  assert.equal(context.firstTalentGuideHero, leveling.hero, 'native first-level notice identifies this hero for the contextual lesson');
   assert.equal(context.criticalNotices[queued ? 'waiting' : 'active'].length, 1);
   assert(leveling.talent(0));
   context.menu = null;

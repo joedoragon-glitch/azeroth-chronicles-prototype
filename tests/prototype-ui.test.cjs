@@ -89,24 +89,33 @@ for(const [code,title]of [['KeyC','Talents'],['KeyX','Skill journal'],['KeyG','C
 scope.Prototype.closeMenu();for(const code of ['KeyR','KeyT']){key(code);assert(elements.get('modal').hidden,code+' has no Inventory/Quest shortcut');}key('KeyC');const talentButtons=elements.get('modal-actions').children;assert.equal(elements.get('modal-description').textContent,'Available training points 0 · One point raises one discipline by one rank.');for(const [label,effect] of [['Power Training · Rank 0/5','Each rank: +7 Power'],['Cooldown Training · Rank 0/5','Each rank: -4% to skill cooldowns · up to 20% at Rank 5'],['Health Training · Rank 0/5','Each rank: +33 maximum HP'],['Movement Training · Rank 0/3','Each rank: +38 movement speed']]){const button=talentButtons.find(b=>b.textContent.includes(label));assert(button,label);assert(button.children.some(d=>d.textContent.includes(effect)),effect);}const freeReset=talentButtons.find(b=>b.textContent.includes('Reset discipline training · FREE · 2 left'));assert(freeReset&&freeReset.disabled,'fresh hero sees both free resets but cannot waste one at zero spent points');scope.Prototype.closeMenu();
 scope.Prototype.closeMenu();key('KeyG');
 const controlTopics=elements.get('modal-actions').children;
-for(const label of ['Customize keyboard','Touch and mouse options','Movement and menus','Skills and targeting','Companion commands'])assert(controlTopics.some(b=>b.textContent===label),label+' remains reachable');
-controlTopics.find(b=>b.textContent==='Movement and menus').click();
-for(const text of ['Move:','Interact:','Map:','Menu: Esc'])assert(elements.get('modal-description').textContent.includes(text),text);
+assert.deepEqual(controlTopics.map(b=>b.textContent),['Customize keyboard','Touch and mouse options'],'published NPE keeps Controls customization-only');
+controlTopics.find(b=>b.textContent==='Customize keyboard').click();
+for(const [title,ids] of [
+  ['Movement and menu keys',['up','down','left','right','confirm','menu']],
+  ['Skills and combat keys',['skill1','skill2','skill3','skill4','skill5','skill6','skill7','skill8','target','heal','mana']],
+  ['Companion and utility keys',['doctrine','recall','map','training','skills','pause','help']]
+]){
+  elements.get('modal-actions').children.find(b=>b.textContent===title).click();
+  assert.equal(elements.get('modal-title').textContent,title);
+  const input=scope.Prototype.input;
+  const expected=input.actions.filter(([id])=>ids.includes(id)).map(([id,name])=>name+' · '+input.key(id));
+  assert.deepEqual(elements.get('modal-actions').children.map(b=>b.textContent),expected,title+' exposes the actual editable bindings');
+  elements.get('close-button').click();
+  assert.equal(elements.get('modal-title').textContent,'Customize keyboard');
+}
 elements.get('close-button').click();
 assert.equal(elements.get('modal-title').textContent,'Controls');
-elements.get('modal-actions').children.find(b=>b.textContent==='Skills and targeting').click();
-elements.get('modal-actions').children.find(b=>b.textContent==='Targeting and dodging').click();
-for(const text of ['hold to lock','Aim: gold'])assert(elements.get('modal-description').textContent.includes(text),text);
+scope.Prototype.closeMenu();key('KeyX');
+assert(elements.get('modal-description').textContent.includes('Tap and Charged effects with independent recovery'));
+elements.get('modal-actions').children.find(b=>b.textContent==='Combat conditions').click();
+assert.equal(elements.get('modal-title').textContent,'Combat conditions');
+assert(elements.get('modal-actions').children.length>0,'combat references remain reachable through Skill journal');
 elements.get('close-button').click();
-assert.equal(elements.get('modal-title').textContent,'Skills and targeting');
-elements.get('modal-actions').children.find(b=>b.textContent==='Using skills').click();
-assert(elements.get('modal-description').textContent.includes('Skill journal'));
-elements.get('close-button').click();elements.get('close-button').click();
-elements.get('modal-actions').children.find(b=>b.textContent==='Companion commands').click();
-for(const text of ['Heal:','fallen companions','Captain or Barracks'])assert(elements.get('modal-description').textContent.includes(text),text);
+assert.equal(elements.get('modal-title').textContent,'Skill journal');
 scope.Prototype.closeMenu();
 scope.Prototype.closeMenu();key('KeyV');assert(scope.Prototype.paused);const c=scope.Prototype.game,e=c.zone().enemies.find(e=>e.type==='mob');c.zone().enemies=[e];Object.assign(c.hero,{x:e.x-50,y:e.y});const before=JSON.stringify(c.snapshot());key('KeyJ');elements.get('skills').children[0].click();elements.get('skills').children[0].onpointerdown();assert.equal(JSON.stringify(c.snapshot()),before);key('KeyV');assert(!scope.Prototype.paused);
-scope.Prototype.openMenu('Menu selection test','', [{label:'First',action:()=>{}},{label:'Second',action:()=>{}}]);const first=elements.get('modal-actions').children[0];let confirmed=false;first.onclick=()=>confirmed=true;elements.get('order-button').click();assert(confirmed);assert.equal(elements.get('close-button').hidden,false);scope.Prototype.closeMenu();key('KeyG');assert.equal(elements.get('modal-actions').children.length,5);assert.equal(elements.get('close-button').hidden,false);key('KeyW');key('KeyF');assert(elements.get('modal').hidden,'help Back stays reachable with keyboard');elements.get('touch-interact-button').click();assert(!scope.Prototype.paused);
+scope.Prototype.openMenu('Menu selection test','', [{label:'First',action:()=>{}},{label:'Second',action:()=>{}}]);const first=elements.get('modal-actions').children[0];let confirmed=false;first.onclick=()=>confirmed=true;elements.get('order-button').click();assert(confirmed);assert.equal(elements.get('close-button').hidden,false);scope.Prototype.closeMenu();key('KeyG');assert.equal(elements.get('modal-actions').children.length,2);assert.equal(elements.get('close-button').hidden,false);key('KeyW');key('KeyF');assert(elements.get('modal').hidden,'help Back stays reachable with keyboard');elements.get('touch-interact-button').click();assert(!scope.Prototype.paused);
 c.s.keys.thorn=true;c.rescue('thorn');c.hero.skills[1]=2;const teacher=c.zone().npcs.find(n=>n.id==='service-thorn');Object.assign(c.hero,{x:teacher.x,y:teacher.y});elements.get('touch-interact-button').click();elements.get('modal-actions').children.find(b=>b.textContent==='Higher ranks').click();assert(elements.get('modal-description').textContent.includes(C.data.regions[1].name));assert(elements.get('modal-description').textContent.includes(c.boss('mire').captive));assert.equal(elements.get('close-button').hidden,false);key('KeyW');assert(elements.get('close-button').classList.contains('selected'));key('KeyF');assert.equal(elements.get('modal-title').textContent,teacher.name);elements.get('close-button').click();assert(elements.get('modal').hidden,'teacher Back returns through the caller');key('KeyX');elements.get('modal-actions').children.find(b=>b.textContent.includes('Training and companions')).click();assert(elements.get('modal-description').textContent.includes('Skills use crowns; Expedition training is free.'));const quickCompanion=elements.get('modal-actions').children.find(b=>b.textContent.includes('Companion combat skills'));assert(quickCompanion);quickCompanion.click();for(const name of ['Power Strike','Triple Shot'])assert(elements.get('modal-description').textContent.includes(name));elements.get('close-button').click();keyboardBack();assert.equal(elements.get('modal-title').textContent,'Skill journal');keyboardBack();assert(elements.get('modal').hidden,'skill book Back is selectable with Confirm');
 console.log('PASS F05 pause blocks keyboard/touch/held casts; F15 retained the remaining keyboard shortcuts and menu confirmation; F18 teacher guidance');
 c.s.party.forEach((u,i)=>u.order=i?{type:'gather',id:'fake'}:{type:'wait'});elements.get('recall-button').click();assert(c.s.party.every(u=>u.order===null));assert(c.s.recallActive);scope.Prototype.updateHUD();assert(elements.get('recall-button').classList.contains('recall-active'),'active Recall is visually identifiable');assert(elements.get('recall-button').firstChild.textContent.includes('Recall ON'),'compact Recall label exposes active state');assert(elements.get('recall-button').querySelector('small').textContent.includes('5s'),'HUD announces the five-second Recall budget');elements.get('recall-button').click();assert(!c.s.recallActive,'second Recall press cancels');scope.Prototype.updateHUD();assert(!elements.get('recall-button').classList.contains('recall-active'),'cancel clears highlighted state');console.log('PASS squad Recall button toggles ON/OFF with visible 5s feedback');

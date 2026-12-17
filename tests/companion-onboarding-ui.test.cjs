@@ -68,7 +68,13 @@ for (const language of ['en', 'es']) {
   assert(e.get('modal').hidden);
   assert(e.get('recall-button').classList.contains('tutorial-highlight'));
   assert(!g.s.quests['quest-barracks'].recallPracticed);
+  assert(g.s.recallActive, 'the empty-roster press retains the native five-second hold');
   g.s.party.forEach((u, i) => (u.hp = health[i]));
+  e.get('recall-button').click();
+  assert(!g.s.recallActive, 'second press cancels the active hold');
+  assert(e.get('modal').hidden, 'cancellation does not complete practice');
+  assert(e.get('recall-button').classList.contains('tutorial-highlight'));
+  assert(!g.s.quests['quest-barracks'].recallPracticed);
   e.get('recall-button').click();
   assert(!e.get('modal').hidden);
   assert(!e.get('recall-button').classList.contains('tutorial-highlight'));
@@ -123,6 +129,12 @@ for (const language of ['en', 'es']) {
   click(language === 'en' ? 'Companion basics' : 'Lo básico de tus compañeros');
   click(language === 'en' ? 'Practice Recall squad' : 'Probar Reagrupar');
   assert(e.get('modal').hidden);
+  assert(e.get('recall-button').classList.contains('tutorial-highlight'));
+  // The preceding successful practice left a native hold active. Cancel it
+  // with the real control before testing a fresh keyboard activation.
+  assert(g.s.recallActive);
+  e.get('recall-button').click();
+  assert(!g.s.recallActive && e.get('modal').hidden);
   assert(e.get('recall-button').classList.contains('tutorial-highlight'));
   events.keydown.forEach((fn) => fn({ code: 'KeyQ', preventDefault() {} }));
   assert(!e.get('modal').hidden);
