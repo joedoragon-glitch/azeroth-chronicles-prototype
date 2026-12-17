@@ -285,7 +285,7 @@
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.305 -->
-**Current code/build version:** `0.9.1+snapshot.dev.305` is the unpublished companion AI maintenance candidate in #950, based on verified dev.304 main `3b8bd03a84364dbd83ff8d652cacdd36ab489e94`.
+**Current code/build version:** `0.9.1+snapshot.dev.305` is merged at `616729282e69cf97a058fbee19bb99d9d809dd5a` (PR #950), with owner-authorized publication pending. The last verified published release remains dev.304.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -311,9 +311,9 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.305 draft** | #950 bounded failed cautious-route retry and decision-local protection reuse. No save schema or balance change. |
-| Build/cache version | **`0.9.1+snapshot.dev.305`** — unpublished | Exact-head offline build validation pending. |
-| Focused automation | **dev.305 final checks pending** | [22 focused suites passed on unversioned runtime candidate #50006475497](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50006475497); generated worker failed before reconciliation. |
+| Source | **dev.305 merged** | #950 bounded failed cautious-route retry and decision-local protection reuse. No save schema or balance change. |
+| Build/cache version | **`0.9.1+snapshot.dev.305`** — merged, publication pending | Exact candidate offline build passed; verify main publication. |
+| Focused automation | **dev.305 candidate checks passed** | [Focused/build #50011442720](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50011442720) and [browser PWA #50011442665](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50011442665) passed. No main deployment run listed for the merge as of 17 December; this source-identical release-ledger update requests the normal authorized publication workflow. |
 | GitHub Pages publication | **dev.304 deployment passed** | [#49999520363](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49999520363); dev.305 is not published. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
