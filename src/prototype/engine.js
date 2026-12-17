@@ -73,7 +73,8 @@
 
   const pursuitBurstSeconds = R.balance.pursuit.burstSeconds,
     pursuitBurstMultiplier = R.balance.pursuit.burstMultiplier,
-    mercyStartRadius = R.balance.pursuit.mercyStartRadius;
+    mercyStartRadius =
+      R.balance.pursuit.mercyStartRadius + R.balance.townSafety.millhavenExpansion;
   // Civilian restoration routes are runtime-only; only the worker's position saves.
   const archiveRestorationTrips = new WeakMap();
   // No tactical search frontier is serialized or allowed to grant a regroup.
@@ -1437,7 +1438,7 @@
               ? 'Construction in progress · keep an eligible companion assigned until complete'
               : 'Construction paused · assign an available companion at your unfinished Barracks.';
           case 'barracks':
-            return 'Leave town → open ground off the road → Menu → Establish Basic Barracks (FREE).';
+            return 'Find clear, safe ground off the road for your first Basic Barracks (FREE).';
           default:
             return "Continue the Captain's briefing for the next step.";
         }
@@ -2712,6 +2713,24 @@
         this.syncCompanionLevelStats();
       }
     }
+    townSafetyRadius(kind, regionIndex = this.regionIndex()) {
+      const policy = R.balance.townSafety;
+      return policy[kind] + (regionIndex === 0 ? policy.millhavenExpansion : 0);
+    }
+    inTownProtection(unit = this.hero) {
+      const index = this.regionIndex();
+      if (!unit || D.regions[index]?.id !== this.zoneId || this.s.mode === 'arena') return false;
+      const [x, y] = D.towns[index];
+      return dist(unit, { x, y }) < this.townSafetyRadius('healing', index);
+    }
+    // Millhaven's entire healing/acquisition band is a sanctuary. Other
+    // regional layouts, interiors, minor refuges and the arena are separate.
+    inMillhavenSanctuary(unit = this.hero) {
+      return this.zoneId === 'vale' && this.inTownProtection(unit);
+    }
+    townBlocksOffense(unit = this.hero) {
+      return this.inMillhavenSanctuary() || (unit !== this.hero && this.inMillhavenSanctuary(unit));
+    }
     refugeThreat() {
       return (
         !this.peace &&
@@ -3020,11 +3039,9 @@
       return true;
     }
 
-    build(anchor = this.hero) {
-      if (this.isDungeon() || this.recallLaborBlocked()) return false;
-      const builder = this.availableLabor()[0],
-        cost = this.barracksBuildCost();
-      if (!builder) return false;
+    // Shared native placement search: no spending, worker assignment or feedback.
+    findBarracksPlot(anchor = this.hero) {
+      if (this.isDungeon()) return null;
       const zone = this.zone(),
         origin = { x: anchor.x + 130, y: anchor.y },
         candidates = [origin];
@@ -3036,7 +3053,7 @@
             y: origin.y + Math.sin(angle) * radius,
           });
         }
-      const p = candidates.find(
+      return candidates.find(
         (point) =>
           !this.blocked(point.x, point.y, this.zoneId, 50) &&
           this.distanceToRoad(zone, point) >= 175 &&
@@ -3046,7 +3063,36 @@
             (item) => Math.hypot(item.x - point.x, item.y - point.y) > (item.r || 0) + 60,
           ) &&
           this.route(anchor, point).length > 0,
-      );
+      ) || null;
+    }
+    // Presentation gate only. Never use this to prohibit independent construction.
+    tutorialBarracksEligible() {
+      if (
+        this.s.mode === 'arena' ||
+        this.hero.hp <= 0 ||
+        this.s.challenge?.pending ||
+        this.s.challenge?.gameOver ||
+        this.isDungeon() ||
+        this.tutorialStage() !== 'barracks' ||
+        this.s.recallActive ||
+        this.refugeThreat() ||
+        this.hero.gold < this.barracksBuildCost()
+      )
+        return false;
+      const builder = this.availableLabor()[0];
+      if (!builder || (this.hero.class === 'rogue' && !this.isCharmedCompanion(builder)))
+        return false;
+      return true;
+    }
+    tutorialBarracksReady() {
+      return this.tutorialBarracksEligible() && !!this.findBarracksPlot();
+    }
+    build(anchor = this.hero) {
+      if (this.isDungeon() || this.recallLaborBlocked()) return false;
+      const builder = this.availableLabor()[0],
+        cost = this.barracksBuildCost();
+      if (!builder) return false;
+      const p = this.findBarracksPlot(anchor);
       if (!p) {
         this.say('No clear plot for barracks nearby. Move away from the road and try again.');
         return false;
@@ -4864,7 +4910,7 @@
       }
       if (!this.isDungeon()) {
         const [tx, ty] = D.towns[this.regionIndex()];
-        if (dist(h, { x: tx, y: ty }) < 170) {
+        if (dist(h, { x: tx, y: ty }) < this.townSafetyRadius('healing')) {
           this.setRefuge(this.s.zone, 'rest');
           if (!this.refugeThreat()) h.hp = Math.min(h.maxHp, h.hp + 8 * dt);
         }
@@ -5611,7 +5657,8 @@
           const town = { x: coords[0], y: coords[1] };
           previous = e;
           for (const waypoint of path) {
-            if (this.distanceToSegment(town, previous, waypoint) < 185) return false;
+            if (this.distanceToSegment(town, previous, waypoint) < this.townSafetyRadius('tacticalRoute'))
+              return false;
             previous = waypoint;
           }
         }
@@ -5946,7 +5993,8 @@
           length += dist(previous, point);
           if (!this.isDungeon()) {
             const town = D.towns[this.regionIndex()];
-            if (town && this.distanceToSegment({ x: town[0], y: town[1] }, previous, point) < 185)
+            if (town && this.distanceToSegment({ x: town[0], y: town[1] }, previous, point) <
+                this.townSafetyRadius('tacticalRoute'))
               safe = false;
           }
           previous = point;
@@ -6491,7 +6539,7 @@
             dist(source, {
               x: D.towns[this.regionIndex()][0],
               y: D.towns[this.regionIndex()][1],
-            }) >= 160)
+            }) >= this.townSafetyRadius('disengage'))
         ) {
           this._tacticalRegroups.set(e.id, {
             phase: 'thinking',
@@ -6836,7 +6884,7 @@
             path.some(
               (p) =>
                 dist(p, { x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1] }) <
-                170,
+                this.townSafetyRadius('acquisition'),
             ))
         )
           continue;
@@ -7520,6 +7568,13 @@
         if (e.telegraph?.valeMeleeCounter) e.telegraph = null;
         if (e.motion?.valeMeleeCounter) e.motion = null;
         const recovery = this.cooldownRecoveryElapsed(e, dt, true);
+        // Retreat belongs to the hero even when an outside ally has threat.
+        if (e.hp > 0 && e.aggro && !e.returning && this.thornPatroller(e) &&
+            this.inMillhavenSanctuary()) {
+          this.tickRogueEnemyDot(e, dt); // Retire Wither even on an immediate reset.
+          this.disengage(e, dt);
+          continue;
+        }
         // Read remaining Slow before consuming it, including the final partial
         // frame. Apply readiness debt once even on scripted/early-continue paths.
         if (e.hp > 0) {
@@ -7852,6 +7907,7 @@
         }
         if (
           !e.aggro &&
+          !(this.thornPatroller(e) && this.inMillhavenSanctuary()) &&
           // Reject distant targets before tracing through every intervening
           // obstacle. The same range and visibility rules still gate aggro.
           (this.enemyRanged(e)
@@ -7860,7 +7916,7 @@
           this.enemyRangedLine(e, target) &&
           (!this.isDungeon() &&
           dist(target, { x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1] }) <
-            170
+            this.townSafetyRadius('acquisition')
             ? false
             : true)
         )
@@ -7910,7 +7966,7 @@
                 dist(attacker, {
                   x: D.towns[this.regionIndex()][0],
                   y: D.towns[this.regionIndex()][1],
-                }) >= 160)
+                }) >= this.townSafetyRadius('disengage'))
             )
               target = attacker;
           }
@@ -7919,9 +7975,9 @@
           !this.tacticalRogueLeashAllows(e, target, territory) ||
           (!this.isDungeon() &&
             dist(target, { x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1] }) <
-              160)
+              this.townSafetyRadius('disengage'))
         ) {
-          this.disengage(e, dt);
+          this.disengage(e, dt, null, this.inMillhavenSanctuary(target));
           continue;
         }
         if (e.returning) {
@@ -8278,7 +8334,7 @@
               this.tacticalRogueLeashAllows(e, attacker, territory) &&
               this.enemyRangedLine(e, attacker) &&
               dist(attacker, { x: D.towns[this.regionIndex()][0],
-                y: D.towns[this.regionIndex()][1] }) >= 160) {
+                y: D.towns[this.regionIndex()][1] }) >= this.townSafetyRadius('disengage')) {
             if (!this.tacticalSurrender(e)) {
               // Drop the failed tactic but retain encounter HP, threat and
               // emergency reinforcement readiness; reassess normally.
@@ -8291,9 +8347,11 @@
       this.updateThornCaptive(dt);
       this.updateVeraFieldwork(dt);
     }
-    disengage(e, dt, resetPoint = null) {
+    disengage(e, dt, resetPoint = null, shelteredTarget = false) {
       const resume = this.patrolResume(e);
       if (!e.returning) {
+        // Only the current return is locked. finishDisengage retires this receipt.
+        if (resume && (shelteredTarget || this.inMillhavenSanctuary())) resume.townReset = true;
         if (e.family === 'mine' && e.type === 'boss')
           this.zone().props = this.zone().props.filter((p) => !p.garunTemporary && !p.garunPreview);
         this.tacticalClearThreat(e);
@@ -8507,7 +8565,7 @@
         if (
           dist(p, home) < Math.max(650, size * 0.24) ||
           dist(p, hero) < 380 ||
-          dist(p, town) < 320 ||
+          dist(p, town) < this.townSafetyRadius('trueSpawn', i) ||
           dist(p, minor) < 260
         )
           continue;
@@ -8533,7 +8591,7 @@
           if (
             dist(p, home) < 650 ||
             dist(p, hero) < 380 ||
-            dist(p, town) < 320 ||
+            dist(p, town) < this.townSafetyRadius('trueSpawn', i) ||
             dist(p, minor) < 260 ||
             z.npcs.some((npc) => dist(p, npc) < 150) ||
             z.enemies.some((e) => e.hp > 0 && !e.neutral && dist(p, e) < 120)
@@ -8566,7 +8624,8 @@
                   [
                     { x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1] },
                     this.minorRefugePoint(),
-                  ].every((point) => dist({ x, y }, point) > 220)) &&
+                  ].every((point, index) =>
+                    dist({ x, y }, point) > (index === 0 ? this.townSafetyRadius('eliteSpawn') : 220))) &&
                 !points.some((q) => dist(q, { x, y }) < 100)
               ) {
                 point = { x, y };

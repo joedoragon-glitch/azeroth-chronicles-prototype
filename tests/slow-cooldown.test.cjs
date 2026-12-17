@@ -158,12 +158,12 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const g = new Campaign('normal', 'mage', () => 0.9);
   const foe = g.makeEnemy(
     { species: 'goblin', name: 'New-cast target', level: 1, hp: 100000, damage: 0, gold: 0, xp: 0 },
-    { x: 570, y: 500 },
+    { x: 570, y: 1200 },
   );
   g.zone().enemies = [foe];
   g.zone().props = [];
   g.line = () => true;
-  Object.assign(g.hero, { x: 500, y: 500, slow: 2, immune: 0 });
+  Object.assign(g.hero, { x: 500, y: 1200, slow: 2, immune: 0 });
   g.hero.cd = Array(8).fill(0);
   assert(g.cast(1, foe.id), 'new skill can be cast while already slowed');
   const freshlyStarted = g.hero.cd[0];
@@ -236,11 +236,11 @@ console.log(
   const g = new Campaign('normal', 'paladin', () => 0.9);
   let now = 0;
   g.setPartyChargeClock(() => now);
-  Object.assign(g.hero, { x: 500, y: 500 });
+  Object.assign(g.hero, { x: 500, y: 1200 });
   g.hero.skills[1] = 1;
   g.s.companionCombatTraining = 2;
   g.line = () => true;
-  const u = g.unit('soldier', 520, 500);
+  const u = g.unit('soldier', 520, 1200);
   u.slow = 3;
   g.s.party = [u];
   const foe = g.makeEnemy(
@@ -253,7 +253,7 @@ console.log(
       gold: 0,
       xp: 0,
     },
-    { x: 585, y: 500 },
+    { x: 585, y: 1200 },
   );
   g.zone().enemies = [foe];
   // Fresh Vale foes await a hero-initiated opening; that is unrelated to Slow.

@@ -3,7 +3,8 @@ const assert = require('node:assert/strict'),
   C = require('../src/prototype/engine'),
   { shell } = require('./helpers/production-shell.cjs');
 for (const language of ['en', 'es']) {
-  const { scope: s, elements: e, storage, events, frame } = shell(language),
+  let now = 0;
+  const { scope: s, elements: e, storage, events, frame } = shell(language, 'paladin', { now: () => now }),
     g = s.Prototype.game;
   const npc = g.zone().npcs.find((n) => n.kind === 'recruiter');
   const click = (prefix) => {
@@ -30,15 +31,16 @@ for (const language of ['en', 'es']) {
   );
   const briefing = e.get('modal-description').textContent;
   assert(
-    briefing.includes(language === 'en' ? 'Soldier: close combat.' : 'Soldado: combate cercano.'),
+    briefing.includes(language === 'en' ? 'Your Paladin fights up close alongside the Soldier.' : 'Tu paladín combate de cerca junto al soldado.'),
   );
   assert(
     briefing.includes(
       language === 'en'
-        ? 'Ranger: ranged attacks + healing.'
-        : 'Ranger: ataques a distancia + curación.',
+        ? 'Your Ranger companion attacks from range and can heal.'
+        : 'El Ranger de tu compañía ataca a distancia y puede curar.',
     ),
   );
+  assert(briefing.includes(language === 'en' ? 'Recall brings both companions back to you.' : 'Reagrupar hace que ambos vuelvan contigo.'));
   assert(briefing.trim().split(/\s+/).length <= 40);
   assert(!briefing.includes('Expedition Rank 2'));
 
@@ -66,7 +68,13 @@ for (const language of ['en', 'es']) {
   assert(e.get('modal').hidden);
   assert(e.get('recall-button').classList.contains('tutorial-highlight'));
   assert(!g.s.quests['quest-barracks'].recallPracticed);
+  assert(g.s.recallActive, 'the empty-roster press retains the native five-second hold');
   g.s.party.forEach((u, i) => (u.hp = health[i]));
+  e.get('recall-button').click();
+  assert(!g.s.recallActive, 'second press cancels the active hold');
+  assert(e.get('modal').hidden, 'cancellation does not complete practice');
+  assert(e.get('recall-button').classList.contains('tutorial-highlight'));
+  assert(!g.s.quests['quest-barracks'].recallPracticed);
   e.get('recall-button').click();
   assert(!e.get('modal').hidden);
   assert(!e.get('recall-button').classList.contains('tutorial-highlight'));
@@ -99,10 +107,12 @@ for (const language of ['en', 'es']) {
   assert(
     directions.includes(
       language === 'en'
-        ? 'Open Menu → Establish Basic Barracks'
-        : 'Abre Menú → Establecer cuartel básico',
+        ? 'Find clear, safe ground off the road.'
+        : 'Busca terreno despejado y seguro fuera del camino.',
     ),
   );
+  assert(!directions.includes(language === 'en' ? 'Open Menu' : 'Abre Menú'),
+    'Captain teaches the location first, not an action before readiness');
   assert(directions.includes(language === 'en' ? 'Treat wounds' : 'Curar heridas'));
   assert(directions.includes('30'));
   assert(directions.trim().split(/\s+/).length <= 52);
@@ -119,6 +129,12 @@ for (const language of ['en', 'es']) {
   click(language === 'en' ? 'Companion basics' : 'Lo básico de tus compañeros');
   click(language === 'en' ? 'Practice Recall squad' : 'Probar Reagrupar');
   assert(e.get('modal').hidden);
+  assert(e.get('recall-button').classList.contains('tutorial-highlight'));
+  // The preceding successful practice left a native hold active. Cancel it
+  // with the real control before testing a fresh keyboard activation.
+  assert(g.s.recallActive);
+  e.get('recall-button').click();
+  assert(!g.s.recallActive && e.get('modal').hidden);
   assert(e.get('recall-button').classList.contains('tutorial-highlight'));
   events.keydown.forEach((fn) => fn({ code: 'KeyQ', preventDefault() {} }));
   assert(!e.get('modal').hidden);
@@ -216,7 +232,9 @@ for (const language of ['en', 'es']) {
     language === 'en' ? 'Quest board' : 'Tablón de misiones',
   );
   assert(!e.get('modal-actions').children.some((b) => b.textContent === 'Story guide'));
-  assert(e.get('modal-actions').children.some((b) => b.textContent.includes('Mira')));
+  assert(e.get('modal-description').textContent.includes('Mira'));
+  assert(e.get('modal-actions').children.some((b) =>
+    b.textContent.startsWith(language === 'en' ? 'A Teacher Taken' : 'Una maestra cautiva')));
   assert(!e.get('modal-actions').children.some((b) => b.textContent.includes('Stolen Stores')));
   click(language === 'en' ? 'Side Quests' : 'Misiones secundarias');
   assert.equal(
@@ -230,7 +248,7 @@ for (const language of ['en', 'es']) {
         b.textContent.includes(language === 'en' ? 'Stolen Stores' : 'Suministros robados'),
       ),
   );
-  // Highlight survives menu navigation/reopening and a rejected placement, then ends on construction.
+  // Highlight is based on a real native plot proof, not briefing alone.
   s.Prototype.closeMenu();
   g.s.party.forEach((u) => {
     u.hp = u.maxHp;
@@ -239,6 +257,28 @@ for (const language of ['en', 'es']) {
   g.hero.gold = 0;
   g.zone().enemies = [];
   Object.assign(g.hero, { x: 600, y: 1500 });
+  now += 3000;
+  g.s.recallActive = true;
+  s.Prototype.updateHUD();
+  assert(!e.get('menu-button').classList.contains('tutorial-highlight'), 'active Recall does not teach construction');
+  g.s.recallActive = false;
+  const plotSearch = g.findBarracksPlot;
+  let probes = 0;
+  g.findBarracksPlot = function (...args) { probes++; return plotSearch.apply(this, args); };
+  s.Prototype.updateHUD();
+  assert(e.get('menu-button').classList.contains('tutorial-highlight'), 'native clear plot highlights the real hero control');
+  const before = probes;
+  for (let i = 0; i < 5; i++) s.Prototype.updateHUD();
+  assert.equal(probes, before, 'repeated HUD refreshes do not redo plot search');
+  g.hero.x += 1;
+  s.Prototype.updateHUD();
+  assert(!e.get('menu-button').classList.contains('tutorial-highlight'), 'movement invalidates the exact anchor proof');
+  assert.equal(probes, before, 'movement does not bypass the probe interval');
+  now += 500;
+  s.Prototype.updateHUD();
+  assert.equal(probes, before + 1, 'bounded recheck at the new position');
+  assert(e.get('menu-button').classList.contains('tutorial-highlight'));
+  g.findBarracksPlot = plotSearch;
   const buildPrefix = language === 'en' ? 'Establish Basic Barracks' : 'Establecer cuartel básico';
   const buildButton = () =>
     e.get('modal-actions').children.find((b) => b.textContent.startsWith(buildPrefix));
@@ -256,7 +296,7 @@ for (const language of ['en', 'es']) {
   g.route = () => [];
   click(buildPrefix);
   assert(!g.hasAnyBarracks());
-  assert(buildButton().classList.contains('tutorial-highlight'));
+  assert(!buildButton().classList.contains('tutorial-highlight'), 'rejected native placement clears its readiness highlight');
   g.route = route;
   click(buildPrefix);
   assert(g.hasAnyBarracks());
@@ -396,6 +436,8 @@ for (const language of ['en', 'es']) {
   back();
   assert.equal(e.get('modal-title').textContent, text('Operations', 'Operaciones'));
   click(text('Gather resources', 'Recoger recursos'));
+  assert.equal(e.get('modal-title').textContent, text('Gathering basics', 'Lo básico de la recolección'));
+  click(text('Choose a tribute source', 'Elegir una fuente de tributo'));
   shortHeader();
   assert.equal(e.get('modal-title').textContent, text('Resources & labor', 'Recursos y trabajo'));
   back();
@@ -423,12 +465,14 @@ for (const language of ['en', 'es']) {
     /Recover fallen|Rescued specialists|Skill journal|Expediciones de recursos|Resource expeditions/.test(label)),
     'Full services are nested under their matching category',
   );
+  g.s.party[0].hp = 0; // Recovery rows are per fallen companion.
   click(text('Recovery', 'Recuperación'));
   assert(
     e.get('modal-actions').children.some((b) =>
       b.textContent.startsWith(text('Recover fallen companion', 'Recuperar compañero caído'))),
     'Full recovery still offers companion care',
   );
+  g.s.party[0].hp = g.s.party[0].maxHp;
   assert(e.get('modal-description').textContent.includes('5%'), 'Full still explains its 5% death-loss rule');
   back();
   click(text('Training', 'Entrenamiento'));

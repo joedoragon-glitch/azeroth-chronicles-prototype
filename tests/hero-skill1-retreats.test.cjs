@@ -9,11 +9,11 @@ function arena(family = null, form = 'normal') {
   g.zone().props = [];
   g.zone().buildings = [];
   g.zone().npcs = [];
-  Object.assign(g.hero, { x: 500, y: 500, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null });
   g.s.party = [];
   g.s.mercyTime = 0;
   const e = family
-    ? g.bossEnemy(g.boss(family), form, { x: 600, y: 500 })
+    ? g.bossEnemy(g.boss(family), form, { x: 600, y: 1200 })
     : g.makeEnemy(
         {
           species: 'skeleton',
@@ -24,7 +24,7 @@ function arena(family = null, form = 'normal') {
           gold: 0,
           xp: 0,
         },
-        { x: 600, y: 500 },
+        { x: 600, y: 1200 },
       );
   if (!family) e.ranged = true;
   g.zone().enemies = [e];
@@ -70,7 +70,7 @@ for (const family of [null, 'thorn', 'abyss']) {
 }
 {
   const { g, e } = arena('thorn');
-  const a = (e.telegraph = { rogueMove: true, style: 'withdraw', timer: 1, x: 550, y: 500 });
+  const a = (e.telegraph = { rogueMove: true, style: 'withdraw', timer: 1, x: 550, y: 1200 });
   impact(g, e);
   assert(g.hawkRetreatLocked(e, 'withdraw'));
   assert.equal(e.telegraph, a, 'hawk never discards the committed attack');
@@ -110,9 +110,9 @@ for (const form of ['normal', 'true']) {
       e.aggro = false;
     }
     if (kind === 'offensive')
-      e.motion = { aerial: 'high-yo-yo', life: 2, target: { x: 700, y: 500 } };
+      e.motion = { aerial: 'high-yo-yo', life: 2, target: { x: 700, y: 1200 } };
     if (kind === 'goAround')
-      e.motion = { aerial: 'go-around', life: 2, healFraction: 0.1, target: { x: 700, y: 500 } };
+      e.motion = { aerial: 'go-around', life: 2, healFraction: 0.1, target: { x: 700, y: 1200 } };
     if (kind === 'healing') e.telegraph = { bossHeal: true, timer: 1 };
     const motion = e.motion,
       warning = e.telegraph;

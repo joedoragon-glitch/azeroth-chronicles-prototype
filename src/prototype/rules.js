@@ -7176,6 +7176,19 @@
       costs: [0, 0, 15, 10, 25, 40, 20, 45, 60],
       cooldowns: [0, 0.85, 3, 8, 14, 9, 4, 15, 24],
     },
+    // Geographical town policy: distinct existing mechanic thresholds, with
+    // a Millhaven-only expansion for the reconstructed civic settlement.
+    townSafety: {
+      disengage: 160,
+      acquisition: 170,
+      healing: 170,
+      tacticalRoute: 185,
+      eliteSpawn: 220,
+      initialSpawn: 260,
+      trueSpawn: 320,
+      packRelocation: 390,
+      millhavenExpansion: 220,
+    },
     pursuit: {
       burstSeconds: 1.2,
       burstMultiplier: 1.5,

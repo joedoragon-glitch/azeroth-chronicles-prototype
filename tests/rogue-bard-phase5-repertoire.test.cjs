@@ -14,15 +14,15 @@ try {
     g.s.party = [];
     g.s.mercyTime = 0;
     g.s.valeFieldAwakened = true;
-    Object.assign(g.hero, { x: 500, y: 500, order: null });
+    Object.assign(g.hero, { x: 500, y: 1200, order: null });
     g.zone().props = [];
     g.zone().buildings = [];
-    const unit = g.unit('soldier', 590, 500);
+    const unit = g.unit('soldier', 590, 1200);
     g.s.party = [unit];
     const foe = g.makeEnemy(
       { species: 'goblin', name: 'Hostile for song', level: 1,
         hp: 10000, damage: 0, gold: 0, xp: 0 },
-      { x: 590, y: 500 },
+      { x: 590, y: 1200 },
     );
     foe.aggro = true;
     foe.returning = false;
@@ -228,7 +228,7 @@ try {
   const many = fresh(), partyGame = many.g;
   partyGame.hero.skills[4] = 1;
   for (let i = 0; i < 4; i++) {
-    const ally = partyGame.unit('soldier', 595 + i * 4, 500);
+    const ally = partyGame.unit('soldier', 595 + i * 4, 1200);
     partyGame.s.party.push(ally);
   }
   assert(partyGame.cast(5, many.foe.id, true));
@@ -458,7 +458,7 @@ try {
   // Non-Rogue classes retain their exact original cooldown/movement behavior.
   for(const cls of ['paladin','mage','ranger']) {
     const normal = new Campaign('normal',cls,()=>0.9);
-    const native = normal.unit('soldier',500,500);
+    const native = normal.unit('soldier',500,1200);
     assert.equal(normal.companionRallyMoveSpeed(native,230),
       normal.companionMoveSpeed(230));
     assert.equal(normal.cooldownRecoveryElapsed(native,1,false,true),1);

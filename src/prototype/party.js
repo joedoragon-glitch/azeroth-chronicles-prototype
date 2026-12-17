@@ -1233,6 +1233,7 @@
         );
       }
       companionCoverAttack(u, e, basicOnly = false) {
+        if (this.townBlocksOffense(u)) return false;
         if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, e, 0)) return false;
         if (!basicOnly && this.companionCoveringShot(u, e)) return true;
         if (
@@ -1474,6 +1475,7 @@
           });
       }
       gatheringCounterattack(u) {
+        if (this.townBlocksOffense(u)) return false;
         const receipt = laborAttacks.get(u);
         if (
           !receipt ||
@@ -1808,6 +1810,7 @@
           .sort((a, b) => this.idOrder(a, b));
       }
       companionUseFirstSkill(u, target) {
+        if (this.townBlocksOffense(u)) return false;
         if (u.charmOrigin) return false;
         if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 1))
           return false;
@@ -1948,6 +1951,7 @@
       // The second companion skill is charged, not an instantaneous AoE.
       // The actor keeps the aim for 0.65s and releases only after surviving damage.
       companionUseSecondSkill(u, target, targets = this.companionSecondSkillTargets(u, target)) {
+        if (this.townBlocksOffense(u)) return false;
         if (u.charmOrigin) return false;
         if (
           (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 2)) ||
@@ -2105,6 +2109,7 @@
           const u = pending.unit,
             observation = this.partyChargeState(u);
           const valid =
+            !this.townBlocksOffense(u) &&
             pending.zone === this.zoneId &&
             this.s.party.includes(u) &&
             u.active !== false &&
@@ -2230,6 +2235,7 @@
       // action. Night species also use this bounded geometry executor for their
       // DIFFERENT innate Soul Drain / Shadow Pounce Skill 1.
       charmedSpeciesSpecial(u, target, def, kind = 'heritage') {
+        if (this.townBlocksOffense(u)) return false;
         const species = u.charmOrigin?.species,
           native = kind === 'native',
           cooldown = native ? 'skillNightCd' : 'skill3Cd',
@@ -2370,6 +2376,7 @@
         return true;
       }
       charmedCompanionSkill(u, target) {
+        if (this.townBlocksOffense(u)) return false;
         if (!this.isCharmedCompanion(u) ||
             (this.hero.class !== 'rogue' && !u.charmRingleaderTrained) ||
             u.hp <= 0 || u.active === false || this.peace || this.s.recallActive ||
@@ -2555,6 +2562,7 @@
         return true;
       }
       companionTrySkill(u, target) {
+        if (this.townBlocksOffense(u)) return false;
         // Charmed species never inherit the generic Soldier/Ranger skills.
         if (u.charmOrigin) return this.charmedCompanionSkill(u, target);
         if (
@@ -4014,6 +4022,7 @@
       }
       // Movement does not consume a ready shot. All paths share its release and recovery.
       archerBasic(u, e, d) {
+        if (this.townBlocksOffense(u)) return false;
         if (u.cd <= 0) {
           u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
           const criticalReceipt = this.troopCriticalRelease(u, 'basic');
@@ -4044,6 +4053,7 @@
         }
       }
       companionFight(u, e, living, dt) {
+        if (this.townBlocksOffense(u)) return false;
         this._tacticalPartyTargets.set(u.id, e.id);
         const monster = this.charmedCompanionProfile(u),
           // Night tempo only modifies combat movement, not paid labor routes
@@ -4433,13 +4443,13 @@
             continue;
           }
           if (u.order) u.order = null;
-          if (this.peace || this.s.recallActive) {
+          if (this.peace || this.s.recallActive || this.townBlocksOffense(u)) {
             // Recall is a defensive escort posture: no target acquisition,
             // pursuit or active skills. A nearby attacking enemy may be
             // counterattacked from the companion's *current* position only.
             if (this.s.recallActive) this.followRecalledCompanion(u, living, dt);
             else this.followPartyMember(u, living, dt);
-            if (this.s.recallActive && !this.peace && u.cd <= 0) {
+            if (this.s.recallActive && !this.peace && !this.townBlocksOffense(u) && u.cd <= 0) {
               const reach = this.companionCombatReach(u);
               const pursuer = z.enemies
                 .filter(

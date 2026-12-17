@@ -11,7 +11,7 @@ function arena(cls = 'mage') {
   const g = new Campaign('normal', cls, () => 0.9);
   completeFieldOpening(g);
   g.s.mercyTime = 0;
-  Object.assign(g.hero, { x: 500, y: 500, order: null, slow: 0, immune: 0 });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null, slow: 0, immune: 0 });
   g.hero.skills = Array(8).fill(1);
   g.hero.cd = Array(8).fill(0);
   g.hero.hp = g.hero.maxHp / 2;
@@ -29,10 +29,10 @@ function arena(cls = 'mage') {
       gold: 0,
       xp: 0,
     },
-    { x: 570, y: 500 },
+    { x: 570, y: 1200 },
   );
   z.enemies = [e];
-  const u = g.unit('soldier', 520, 500);
+  const u = g.unit('soldier', 520, 1200);
   g.s.party = [u];
   g.s.companionCombatTraining = 2;
   return { g, e, u };
@@ -136,7 +136,7 @@ for (const skillRank of [1, 4, 8])
   e.pack = 'healing';
   const ally = g.makeEnemy(
     { species: 'goblin', name: 'Wounded ally', level: 1, hp: 1000, damage: 10, xp: 0, gold: 0 },
-    { x: 590, y: 500 },
+    { x: 590, y: 1200 },
   );
   Object.assign(ally, { hp: 100, aggro: true, pack: 'healing' });
   g.zone().enemies.push(ally);
@@ -198,7 +198,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     charged: true,
     stage: 'ready',
     x: 500,
-    y: 500,
+    y: 1200,
   });
   assert(calls.length > 0, cls + ' ready feedback reaches the installed hero audio owner');
   calls.length = 0;
@@ -212,7 +212,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     charged: true,
     stage: 'cancel',
     x: 500,
-    y: 500,
+    y: 1200,
   });
   assert.equal(calls.length, 0, 'mute applies to new charge feedback');
   assert.equal(
@@ -222,7 +222,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
       role: 'soldier',
       source: 'ally',
       x: 500,
-      y: 500,
+      y: 1200,
     }),
     false,
     'hero owner leaves companion events on their existing route',

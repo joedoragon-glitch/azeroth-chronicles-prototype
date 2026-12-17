@@ -159,6 +159,9 @@ for (const language of ['en', 'es']) {
   // never resets the copy to "first Charm" or awards a fictitious companion.
   g.s.mercyTime = 0;
   g.s.valeFieldAwakened = true;
+  s.Prototype.closeMenu();
+  Object.assign(g.hero, { x: 1100, y: 600 });
+  assert(!g.inMillhavenSanctuary(), 'Charm fixture is outside sanctuary');
   const foe = g.makeEnemy(
     { species: 'goblin', name: 'Lawful onboarding encounter', level: 1,
       hp: 10000, damage: 0, gold: 0, xp: 0 },
@@ -169,6 +172,7 @@ for (const language of ['en', 'es']) {
   g.s.rogueCharmRng = 12345;
   assert(g.cast(1, foe.id, false, null, true), 'native Rogue automatic Charm attempt');
   assert(g.s.party.some((u) => g.isCharmedCompanion(u)), 'actual lawful companion earned');
+  Object.assign(g.hero, { x: captain.x, y: captain.y });
   s.Prototype.closeMenu();
   e.get('touch-interact-button').click();
   assert(e.get('modal-description').textContent.includes(

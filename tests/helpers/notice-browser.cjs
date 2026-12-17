@@ -28,7 +28,7 @@ async function verifyNoticeStrip(page, out, tag, phone, viewport) {
         bottom: b.bottom,
         height: b.height,
         text: el.firstElementChild.textContent,
-        reserved: ['hud', 'menu-button'].map((id) => {
+        reserved: ['hud', 'update-button'].filter((id) => !document.getElementById(id).hidden).map((id) => {
           const r = document.getElementById(id).getBoundingClientRect();
           return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
         }),
@@ -50,7 +50,7 @@ async function verifyNoticeStrip(page, out, tag, phone, viewport) {
           geometry.x >= control.right ||
           geometry.bottom <= control.top ||
           geometry.top >= control.bottom,
-        'the strip avoids the HUD and Menu button',
+        'the strip avoids the hero dock and visible update control',
       );
     if (phone) {
       assert(geometry.width >= Math.min(300, viewport.width - 24));

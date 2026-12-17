@@ -16,14 +16,14 @@ function arena() {
   g.s.party = [];
   g.s.mercyTime = 0;
   g.s.valeFieldAwakened = true;
-  Object.assign(g.hero, { x: 500, y: 500, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null });
   g.hero.skills = Array(8).fill(1);
   g.zone().props = [];
   g.zone().buildings = [];
   const foe = g.makeEnemy(
     { species: 'goblin', name: 'Practice foe', level: 1,
       hp: 1000000, damage: 0, gold: 0, xp: 0 },
-    { x: 590, y: 500 },
+    { x: 590, y: 1200 },
   );
   foe.aggro = true;
   foe.cd = 2;

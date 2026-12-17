@@ -23,9 +23,10 @@ const server=http.createServer((req,res)=>{
  assert.equal(await page.locator('#import-file').evaluate(el=>getComputedStyle(el).webkitUserSelect),'text','form input retains text behavior');
  assert(await page.locator('#location').isHidden());assert(await page.locator('#skill-2').isHidden());assert(await page.locator('#touch-interact-button').isHidden());
  const readout=await page.locator('#hero-stats .resource-line span').first().boundingBox();
- await page.touchscreen.tap(readout.x+readout.width/2,readout.y+readout.height/2);assert(await page.locator('#modal').isHidden(),'readout tap cannot activate a menu');assert.equal(await page.evaluate(()=>Prototype.game.hero.order),null);
+ await page.touchscreen.tap(readout.x+readout.width/2,readout.y+readout.height/2);assert(await page.locator('#modal').isVisible(),'health readout opens Adventure');assert.equal(await page.evaluate(()=>Prototype.game.hero.order),null);await page.keyboard.press('Escape');
  await page.mouse.move(readout.x+4,readout.y+readout.height/2);await page.mouse.down();await page.waitForTimeout(700);await page.mouse.move(readout.x+readout.width-4,readout.y+readout.height/2,{steps:8});await page.mouse.up();
  assert.equal(await page.evaluate(()=>getSelection().toString()),'','readout hold/drag cannot select game text');
+ if(await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
  await page.evaluate(()=>{const c=Prototype.game;Object.assign(c.hero,{mp:1000,maxMp:1000,power:18,weapon:0,legacyWeaponPower:0,legacyEquipped:false,talents:[0,0,0,0]});c.hero.cd[0]=0;c.s.mercyTime=0;const e=c.makeEnemy({species:'goblin',level:1,hp:10000,damage:0,gold:0,xp:0},{x:680,y:900});c.zone().enemies=[e];c.s.heroTarget=e.id;Prototype.updateHUD();});
  const skill=await page.locator('#skill-1').boundingBox();await page.mouse.move(skill.x+skill.width/2,skill.y+skill.height/2);await page.mouse.down();
  await page.waitForFunction(()=>document.querySelector('#skill-1 small').textContent==='CHARGED',null,{timeout:2500});await page.mouse.up();

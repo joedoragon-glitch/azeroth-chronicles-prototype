@@ -3658,7 +3658,8 @@
           );
           if (
             !dungeon &&
-            D.towns.some(([tx, ty], ti) => ti === i && dist(p, { x: tx, y: ty }) < 260)
+            D.towns.some(([tx, ty], ti) =>
+              ti === i && dist(p, { x: tx, y: ty }) < this.townSafetyRadius('initialSpawn', i))
           )
             p = this.safe(base.x + 350, base.y + 250);
           const e = this.makeEnemy(
@@ -6118,7 +6119,8 @@
                     };
                   if (
                     this.blocked(candidate.x, candidate.y, z.id) ||
-                    refuges.some(([x, y]) => dist(candidate, { x, y }) < 260) ||
+                    refuges.some(([x, y], index) => dist(candidate, { x, y }) <
+                      (index === 0 ? this.townSafetyRadius('initialSpawn', i) : 260)) ||
                     !this.line(candidate, site)
                   )
                     continue;
@@ -6494,7 +6496,7 @@
                 continue;
               }
               if (
-                dist(p, town) < 390 ||
+                dist(p, town) < this.townSafetyRadius('packRelocation', i) ||
                 dist(p, minor) < 320 ||
                 dist(p, center) < 380 ||
                 z.npcs.some((n) => dist(p, n) < 150) ||

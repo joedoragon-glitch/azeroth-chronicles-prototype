@@ -471,9 +471,23 @@ function selectTests(changed, exists = (file) => fs.existsSync(path.join(root, f
       if (exists(file)) chosen.add(file);
       covered = true;
     }
+    // #944: this shared title/creator fixture has two actual browser consumers.
+    // Record their acceptance explicitly; ordinary focused CI must not launch
+    // the separately authorized browser matrix or waive missing owner files.
+    if (file === TEST + 'helpers/hud-browser.cjs') {
+      for (const owner of [
+        TEST + 'adaptive-mobile-hud-integration-browser.test.cjs',
+        TEST + 'floating-joystick-browser.test.cjs',
+      ]) {
+        if (exists(owner)) {
+          if (!manualBrowser.includes(owner)) manualBrowser.push(owner);
+        } else missing.add(owner);
+      }
+      covered = true;
+    }
     if ((file.endsWith('-browser.test.cjs') || file === TEST + 'helpers/camera-browser.cjs') &&
         file.startsWith('tests/') && !covered) {
-      manualBrowser.push(file);
+      if (!manualBrowser.includes(file)) manualBrowser.push(file);
       covered = true; // Deferred to owner-approved browser acceptance, not architecture coverage.
     }
     if (file.startsWith('tests/') && file.endsWith('.test.cjs') && !file.includes('-browser')) {

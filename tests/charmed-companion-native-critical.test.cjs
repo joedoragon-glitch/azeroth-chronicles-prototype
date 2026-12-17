@@ -20,13 +20,13 @@ function game() {
   g.s.mercyTime = 0;
   g.s.valeFieldAwakened = true;
   for (const key of ['enemies', 'props', 'buildings', 'npcs', 'nodes']) g.zone()[key] = [];
-  Object.assign(g.hero, { x: 500, y: 500, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null });
   return g;
 }
 function charm(g, species, ranged) {
   const foe = g.makeEnemy(
     { species, name: species, level: 1, hp: 10000, damage: 0, xp: 0, gold: 0 },
-    { x: 585, y: 500 },
+    { x: 585, y: 1200 },
   );
   Object.assign(foe, { ranged, aggro: true, returning: false });
   g.zone().enemies = [foe];
@@ -164,7 +164,7 @@ for (const level of [1, 2, 3]) {
 // A tampered/unauthenticated archer must never obtain critical eligibility.
 {
   const g = game(), original = charm(g, 'goblin', true);
-  const fake = g.unit('archer', 600, 500);
+  const fake = g.unit('archer', 600, 1200);
   fake.charmOrigin = { ...original.charmOrigin };
   g.s.party.push(fake);
   assert.equal(g.isCharmedCompanion(fake), false);
