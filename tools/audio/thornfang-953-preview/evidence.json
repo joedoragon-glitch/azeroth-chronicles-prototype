@@ -1,0 +1,130 @@
+{
+  "issue": 953,
+  "scope": "preview only; no game changes",
+  "openingPreservedDecodedSeconds": 8.175873015873016,
+  "tracks": {
+    "boss-thorn": {
+      "cue": "boss-thorn",
+      "seconds": 33.103447,
+      "channels": 2,
+      "stereoSideRms": 0.00733,
+      "foldedMonoPeak": 0.34906,
+      "decodedSamples": 1473092,
+      "expectedSamples": 1473092,
+      "loop": {
+        "start": 0.15,
+        "end": 33.25344671201814
+      },
+      "encodedBytes": 803151,
+      "sha256": "7de122ba69aec9397ce0d20aa6acaaf6dcc2b266bce852eec1964675f6bacf48",
+      "decodedPeak": 0.378,
+      "decodedRms": 0.08018,
+      "loopEdgeDelta": 0.0
+    },
+    "boss-thorn-true": {
+      "cue": "boss-thorn-true",
+      "seconds": 33.103447,
+      "channels": 2,
+      "stereoSideRms": 0.0014,
+      "foldedMonoPeak": 0.13741,
+      "decodedSamples": 1473092,
+      "expectedSamples": 1473092,
+      "loop": {
+        "start": 0.15,
+        "end": 33.25344671201814
+      },
+      "encodedBytes": 803151,
+      "sha256": "c9ca2659d3c25d27f32644a40e7bb9d4af1dc5f9e8713418d629fe7238df6a92",
+      "decodedPeak": 0.14706,
+      "decodedRms": 0.02073,
+      "loopEdgeDelta": 1e-05
+    },
+    "original-normal": {
+      "cue": "original-normal",
+      "seconds": 33.103447,
+      "channels": 2,
+      "stereoSideRms": 0.0049,
+      "foldedMonoPeak": 0.29791,
+      "decodedSamples": 1473092,
+      "expectedSamples": 1473092,
+      "loop": {
+        "start": 0.15,
+        "end": 33.25344671201814
+      },
+      "encodedBytes": 803151,
+      "sha256": "ab34aad38e334c1fd2c646c6d290cdf58ecf99edf7dd5aceadbf9b515a333b33",
+      "decodedPeak": 0.31964,
+      "decodedRms": 0.05489,
+      "loopEdgeDelta": 0.0
+    },
+    "revised-normal": {
+      "cue": "revised-normal",
+      "seconds": 33.103447,
+      "channels": 2,
+      "stereoSideRms": 0.00572,
+      "foldedMonoPeak": 0.27175,
+      "decodedSamples": 1473092,
+      "expectedSamples": 1473092,
+      "loop": {
+        "start": 0.15,
+        "end": 33.25344671201814
+      },
+      "encodedBytes": 803151,
+      "sha256": "ac03dcd6891ba9b1307a5bf9404b31df1aecc0e905a93adbaef9563f86f1c6f9",
+      "decodedPeak": 0.29421,
+      "decodedRms": 0.06252,
+      "loopEdgeDelta": 1e-05
+    },
+    "revised-true": {
+      "cue": "revised-true",
+      "seconds": 33.103447,
+      "channels": 2,
+      "stereoSideRms": 0.00575,
+      "foldedMonoPeak": 0.2948,
+      "decodedSamples": 1473092,
+      "expectedSamples": 1473092,
+      "loop": {
+        "start": 0.15,
+        "end": 33.25344671201814
+      },
+      "encodedBytes": 803151,
+      "sha256": "1f3b911caca9a123fe3231ccd82b6e872abc2121b7059153315aaabd6fa7506f",
+      "decodedPeak": 0.31796,
+      "decodedRms": 0.06327,
+      "loopEdgeDelta": 1e-05
+    }
+  },
+  "provenance": {
+    "recordedCalls": 148,
+    "sampleFilesDecoded": 14,
+    "uniqueSourceSamples": 14,
+    "maxSemitonePitchShift": 4,
+    "shiftHistogram": {
+      "0": 40,
+      "1": 11,
+      "2": 73,
+      "3": 8,
+      "4": 16
+    },
+    "provisionalTimbreSubstitutions": {
+      "cello \u2192 celli": 48,
+      "strings \u2192 celli": 4,
+      "strings \u2192 violins": 4
+    },
+    "sourceFamilyCount": 2,
+    "largePitchShifts": [],
+    "instrumentFamilies": [
+      "basses",
+      "celli",
+      "flute",
+      "glockenspiel",
+      "guitar",
+      "harp",
+      "horn",
+      "marimba",
+      "piano",
+      "violins"
+    ]
+  },
+  "listening": "Not heard by assistant; owner audition pending"
+}
