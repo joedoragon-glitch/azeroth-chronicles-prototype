@@ -1,3 +1,4 @@
+// Diagnostic selection only: repeat original assertions unchanged on current dev.302.
 'use strict';
 const assert = require('node:assert/strict');
 const C = require('../src/prototype/engine'),
