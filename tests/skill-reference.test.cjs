@@ -224,7 +224,7 @@ console.log(
 
 {
   const expected = {
-    paladin: [3, 4, 5, 6, 7], mage: [3, 4, 8],
+    paladin: [3, 4, 5, 6, 7], mage: [2, 3, 4, 8],
     ranger: [1, 4, 5, 7], rogue: [3, 5, 8],
   };
   C.enableRoguePlaytest();
@@ -244,3 +244,35 @@ console.log(
   }
   console.log('PASS 32 slot cooldown classifications and independent form admission');
 }
+
+/* Frost is an explicit owner-approved exception to shared recovery. */
+for (const training of [0, 5])
+  for (const firstCharged of [false, true]) {
+    const g = new C('normal', 'mage', () => 0.99);
+    Object.assign(g.hero, { x: 500, y: 500, order: null, level: 12, hp: 1000, maxHp: 1000 });
+    g.hero.skills[1] = 8;
+    g.hero.talents[1] = training;
+    g.s.mercyTime = 0;
+    g.s.party = [];
+    const z = g.zone();
+    z.props = []; z.buildings = []; z.npcs = [];
+    g.line = () => true; g.rangedLine = () => true;
+    const e = g.makeEnemy({ species: 'goblin', name: 'Frost recovery target', level: 1,
+      hp: 1000000, damage: 0, xp: 0, gold: 0 }, { x: 570, y: 500 });
+    z.enemies = [e];
+    const ratio = 1 - training * 0.04;
+    near(g.skillCooldown(2, false), 3 * ratio);
+    near(g.skillCooldown(2, true), 6 * ratio);
+    near(g.skillPreparationTime(2), 0.65);
+    assert(g.cast(2, e.id, firstCharged), 'first Frost release');
+    near(g.hero.cd[1], firstCharged ? 0 : 3 * ratio);
+    near(g.hero.chargedCd[1], firstCharged ? 6 * ratio : 0);
+    assert(!g.skillReady(2, firstCharged), 'same Frost form remains locked');
+    assert(g.skillReady(2, !firstCharged), 'other Frost form is available');
+    assert(g.cast(2, e.id, !firstCharged), 'second Frost release without resetting clocks');
+    near(g.hero.cd[1], 3 * ratio);
+    near(g.hero.chargedCd[1], 6 * ratio);
+    assert(!g.skillReady(2, false) && !g.skillReady(2, true));
+    assert.equal(g.independentSkillForms(6), false, 'Magic Shot pair unchanged');
+  }
+console.log('PASS Frost Bolt and Frost Burst independent release clocks in both orders');

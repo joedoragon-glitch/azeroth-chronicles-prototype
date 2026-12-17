@@ -741,7 +741,7 @@
         // wider coverage or stronger versions of the same effect.
         switch (this.hero.class) {
           case 'paladin': return slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
-          case 'mage': return slot === 3 || slot === 4 || slot === 8;
+          case 'mage': return slot === 2 || slot === 3 || slot === 4 || slot === 8;
           case 'ranger': return slot === 1 || slot === 4 || slot === 5 || slot === 7;
           case 'rogue': return slot === 3 || slot === 5 || slot === 8;
           default: return false;
