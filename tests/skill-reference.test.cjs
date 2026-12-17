@@ -11,7 +11,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         const g = new C('normal', cls, () => 0.9);
         Object.assign(g.hero, {
           x: 500,
-          y: 500,
+          y: 1200,
           order: null,
           level: 12,
           weapon: 2,
@@ -34,10 +34,10 @@ for (const cls of ['paladin', 'mage', 'ranger'])
             gold: 0,
             xp: 0,
           },
-          { x: 570, y: 500 },
+          { x: 570, y: 1200 },
         );
         zone.enemies = [enemy];
-        g.s.party = [g.unit('soldier', 520, 500)];
+        g.s.party = [g.unit('soldier', 520, 1200)];
         if (cls === 'mage' && slot === 3 && !charged) {
           enemy.species = 'wraith';
           assert(g.startNightSkill(enemy, g.hero));
@@ -178,16 +178,16 @@ console.log(
 
 {
   const g = new C('normal', 'mage', () => 0.99);
-  Object.assign(g.hero, { x: 500, y: 500, order: null, level: 12, hp: 1000, maxHp: 1000 });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null, level: 12, hp: 1000, maxHp: 1000 });
   g.hero.skills.fill(8);
   const z = g.zone();
   z.props = []; z.buildings = []; z.npcs = [];
   g.line = () => true; g.rangedLine = () => true;
   g.s.mercyTime = 0;
   const e = g.makeEnemy({ species: 'goblin', name: 'Stack target', level: 1,
-    hp: 1000000, damage: 0, xp: 0, gold: 0 }, { x: 570, y: 500 });
+    hp: 1000000, damage: 0, xp: 0, gold: 0 }, { x: 570, y: 1200 });
   z.enemies = [e];
-  const ally = g.unit('soldier', 520, 500);
+  const ally = g.unit('soldier', 520, 1200);
   g.s.party = [ally];
   const hit = (source) => { const hp = e.hp; assert(g.damage(e, 100, source)); return hp - e.hp; };
   const baseHero = hit('hero'), baseAlly = hit(ally.id);
@@ -254,7 +254,7 @@ console.log(
 for (const training of [0, 5])
   for (const firstCharged of [false, true]) {
     const g = new C('normal', 'mage', () => 0.99);
-    Object.assign(g.hero, { x: 500, y: 500, order: null, level: 12, hp: 1000, maxHp: 1000 });
+    Object.assign(g.hero, { x: 500, y: 1200, order: null, level: 12, hp: 1000, maxHp: 1000 });
     g.hero.skills[1] = 8;
     g.hero.talents[1] = training;
     g.s.mercyTime = 0;
@@ -263,7 +263,7 @@ for (const training of [0, 5])
     z.props = []; z.buildings = []; z.npcs = [];
     g.line = () => true; g.rangedLine = () => true;
     const e = g.makeEnemy({ species: 'goblin', name: 'Frost recovery target', level: 1,
-      hp: 1000000, damage: 0, xp: 0, gold: 0 }, { x: 570, y: 500 });
+      hp: 1000000, damage: 0, xp: 0, gold: 0 }, { x: 570, y: 1200 });
     z.enemies = [e];
     const ratio = 1 - training * 0.04;
     near(g.skillCooldown(2, false), 3 * ratio);
@@ -287,7 +287,7 @@ for (const rank of [1, 4, 8])
   for (const training of [0, 5])
     for (const firstCharged of [false, true]) {
       const g = new C('normal', 'mage', () => 0.99);
-      Object.assign(g.hero, { x: 500, y: 500, order: null, level: 12, hp: 1000, maxHp: 1000 });
+      Object.assign(g.hero, { x: 500, y: 1200, order: null, level: 12, hp: 1000, maxHp: 1000 });
       g.hero.skills[5] = rank;
       g.hero.talents[1] = training;
       g.s.mercyTime = 0;
@@ -296,7 +296,7 @@ for (const rank of [1, 4, 8])
       z.props = []; z.buildings = []; z.npcs = [];
       g.line = () => true; g.rangedLine = () => true;
       const e = g.makeEnemy({ species: 'goblin', name: 'Beam recovery target', level: 1,
-        hp: 1000000, damage: 0, xp: 0, gold: 0 }, { x: 570, y: 500 });
+        hp: 1000000, damage: 0, xp: 0, gold: 0 }, { x: 570, y: 1200 });
       z.enemies = [e];
       const ratio = 1 - training * 0.04, scale = 1 + 0.15 * (rank - 1), power = g.power();
       const info = Ref.describe(g, 6);

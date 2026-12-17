@@ -88,19 +88,17 @@ for (const language of ['en', 'es']) {
     'normal must not overtake blocked charged',
   );
   step(3.5);
-  assert.deepEqual(
-    casts.filter((c) => c.slot === 2).map((c) => c.charged),
-    [true],
-  );
-  assert.deepEqual(queue(), ['2:N'], 'charged release consumes just its own request');
-  step(3.1);
+  // FIFO still forbids overtaking, but independent Frost clocks allow the
+  // next normal request to release immediately after the charged head.
   const releases = casts.filter((c) => c.slot === 2);
-  assert.deepEqual(
-    releases.map((c) => c.charged),
-    [true, false],
-  );
-  assert(releases[1].time - releases[0].time >= 3000 - 1);
-  assert(releases[1].lock > 2 && releases[1].lock < 3.1, 'normal leaves ongoing charged recovery');
+  assert.deepEqual(releases.map(c => c.charged), [true, false]);
+  assert(releases[1].time >= releases[0].time);
+  assert(releases[1].time - releases[0].time <= 100,
+    'independent normal Frost does not wait another three seconds');
+  assert(releases[1].lock > 5 && releases[1].lock <= 6,
+    'normal leaves ongoing charged recovery');
+  step(3.1);
+  assert.equal(casts.filter(c => c.slot === 2).length, 2, 'no duplicate release');
   assert.deepEqual(queue(), []);
 }
 {
@@ -240,7 +238,7 @@ console.log(
   const h = arena('en', 'ranger');
   h.press(4, 0.05);
   assert(h.g.hero.cd[3] > 0, 'personal Haste starts normal timer');
-  h.g.s.party = [h.g.unit('soldier', 520, 500)];
+  h.g.s.party = [h.g.unit('soldier', h.g.hero.x + 20, h.g.hero.y)];
   h.press(4, 0.8);
   h.step(1);
   assert.equal(h.casts.filter(x => x.slot === 4 && x.charged).length, 1,
@@ -359,7 +357,7 @@ console.log('PASS assisted Radiant Cross production-shell gesture and empty-fiel
 
 {
   const h = arena('en', 'paladin');
-  h.foe.x = 730;
+  h.foe.x = h.g.hero.x + 230;
   h.foe.home = { x: h.foe.x, y: h.foe.y };
   h.g.manualHeroTargetId = null;
   h.g.manualHeroTargetLocked = false;

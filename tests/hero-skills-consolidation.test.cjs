@@ -46,8 +46,10 @@ for (const skillRank of [1, 4, 8])
       for (const charged of [false, true]) {
         const { g, e } = arena(cls);
         g.hero.skills.fill(skillRank);
-        if (cls === 'mage' && slot === 3 && !charged)
-          e.rangedAim = { remaining: 0.4, max: 0.4, targetId: 'hero' };
+        if (cls === 'mage' && slot === 3 && !charged) {
+          e.species = 'wraith';
+          assert(g.startNightSkill(e, g.hero));
+        }
         const rank = g.hero.skills[slot - 1];
         assert(g.cast(slot, e.id, charged), `${cls} ${slot} ${charged} admission`);
         const event = g.effects.find((f) => f.type === 'heroSkillCast');

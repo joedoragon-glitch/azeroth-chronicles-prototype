@@ -35,8 +35,10 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         const { g, e } = arena(cls, rank, training),
           h = g.hero;
         h.hp = 1;
-        if (cls === 'mage' && slot === 3)
-          e.rangedAim = { timer: 1, remaining: 1, max: 1, targetId: 'hero' };
+        if (cls === 'mage' && slot === 3) {
+          e.species = 'wraith';
+          assert(g.startNightSkill(e, h));
+        }
         const companions = JSON.stringify(
           g.s.party.map((u) => [u.cd, u.skill1Cd, u.skill2Cd, u.skillGlobalCd]),
         );
@@ -52,7 +54,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           g.s.time = h.silenceField.casterUntil;
           assert(!g.mageSilenceActive(h), 'caster recovers without removing the field');
           assert(h.silenceField.until > g.s.time, 'field remains active');
-          e.rangedAim = { timer: 1, remaining: 1, max: 1, targetId: 'hero' };
+          assert(g.startNightSkill(e, h), 'new native warned special after caster silence');
         }
         assert(g.cast(slot, e.id, false), `${cls} normal ${slot} during charged lock`);
         near(h.chargedCd[slot - 1], lock);

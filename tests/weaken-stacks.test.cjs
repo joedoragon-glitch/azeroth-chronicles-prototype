@@ -62,8 +62,9 @@ function projectileFixture() {
   Object.assign(f, {
     s: { time: 100, nextId: 1, party: [], projectiles: [], hazards: [],
       statistics: { deaths: 0 }, challenge: {} },
-    zoneId: 'vale', hero: { class: 'ranger', hp: 100, x: 0, y: 0 },
+    zoneId: 'vale', hero: { class: 'ranger', hp: 100, x: 0, y: 0, skills: [1] },
     peace: false, effects: [], zone: () => zone,
+    townBlocksOffense: () => false, // controlled neutral field fixture, not town geometry
     tacticalDirectTargetable: () => true, automaticHeroTargetAllowed: () => true,
     attackResetProtected: () => false, tacticalRogueLeashAllows: () => true,
     rangedLine: () => true, rangedSegment: () => true, line: () => true,

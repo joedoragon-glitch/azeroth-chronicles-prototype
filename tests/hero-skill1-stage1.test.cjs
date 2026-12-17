@@ -120,7 +120,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const { g, enemies: [e] } = arena('mage');
   g.hero.skills[1] = 1;
   assert(g.cast(2, e.id, true), 'existing charged Skill 2');
-  close(g.hero.cd[1], 3);
+  close(g.hero.cd[1], 0); // Owner-approved independent Frost forms.
   close(g.hero.chargedCd[1], 6);
   g.hero.cd[1] = 0;
   assert(g.cast(2, e.id, false), 'normal Skill 2 usable during charged recovery');

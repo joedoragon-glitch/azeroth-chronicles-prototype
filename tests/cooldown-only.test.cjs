@@ -67,8 +67,10 @@ for (const cls of classes) {
         Math.abs(g.skillCooldown(slot, charged) - expected) < 1e-9,
         cls + ' rank ' + talentRank + ' slot ' + slot + ' charged ' + charged + ' cooldown',
       );
-      if (cls === 'mage' && slot === 3 && !charged)
-        foe.rangedAim = { remaining: 0.4, max: 0.4, targetId: 'hero' };
+      if (cls === 'mage' && slot === 3 && !charged) {
+        foe.species = 'wraith';
+        assert(g.startNightSkill(foe, g.hero), 'native warned special for Spell Interrupt');
+      }
       const before = g.hero.mp;
       assert(g.cast(slot, foe.id, charged), cls + ' slot ' + slot + ' casts without MP');
       assert.equal(g.hero.mp, before, cls + ' no resource consumed');

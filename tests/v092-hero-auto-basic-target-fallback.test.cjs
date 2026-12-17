@@ -24,7 +24,7 @@ function arena(cls, distance = basicRanges[cls] + 25) {
   z.npcs = [];
   Object.assign(g.hero, {
     x: 500,
-    y: 500,
+    y: 1200,
     order: null,
     basicCd: 0,
     immune: 0,
@@ -35,7 +35,7 @@ function arena(cls, distance = basicRanges[cls] + 25) {
   const make = (name, x) => {
     const e = g.makeEnemy(
       { species: 'goblin', name, level: 1, hp: 1000000, damage: 0, gold: 0, xp: 0 },
-      { x, y: 500 },
+      { x, y: 1200 },
     );
     e.aggro = true;
     e.returning = false;

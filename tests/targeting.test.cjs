@@ -9,14 +9,14 @@ function encounter() {
   // This suite tests ordinary targeting, not the level-1 field opening
   // that intentionally prevents automatic first attacks.
   game.s.valeFieldAwakened = true;
-  Object.assign(game.hero, { x: 500, y: 500 });
+  Object.assign(game.hero, { x: 500, y: 1200 });
   const a = game.makeEnemy(
     { species: 'goblin', name: 'Near foe', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-    { x: 580, y: 500 },
+    { x: 580, y: 1200 },
   );
   const b = game.makeEnemy(
     { species: 'goblin', name: 'Far foe', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-    { x: 720, y: 500 },
+    { x: 720, y: 1200 },
   );
   game.zone().enemies = [a, b];
   return { game, a, b };
@@ -63,7 +63,7 @@ function encounter() {
   assert.equal(game.manualHeroTargetLocked, true);
   const summon = game.makeEnemy(
     { species: 'goblin', name: 'New add', level: 1, hp: 5000, damage: 0, gold: 0, xp: 0 },
-    { x: 530, y: 500 },
+    { x: 530, y: 1200 },
   );
   game.zone().enemies.push(summon);
   assert.equal(
@@ -81,7 +81,7 @@ function encounter() {
   game.cycleHeroTarget();
   game.cycleHeroTarget();
   b.x = 550;
-  b.y = 500;
+  b.y = 1200;
   assert.equal(game.cast(1), true, 'selected enemy works after moving into range');
   assert.equal(game.s.heroTarget, b.id);
   assert.equal(a.hp, a.maxHp, 'a manually selected foe wins over a nearer alternative');
@@ -128,7 +128,7 @@ function encounter() {
   const summons = Array.from({ length: 3 }, (_, i) =>
     game.makeEnemy(
       { species: 'goblin', name: 'Summon ' + i, level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-      { x: 530 - i * 6, y: 510 },
+      { x: 530 - i * 6, y: 1210 },
     ),
   );
   game.zone().enemies.push(...summons);
@@ -147,7 +147,7 @@ function encounter() {
     summons.every((s) => s.hp === s.maxHp),
     'no accidental hit against summons',
   );
-  Object.assign(game.hero, { x: 600, y: 500 });
+  Object.assign(game.hero, { x: 600, y: 1200 });
   assert.equal(game.cycleHeroTarget().id, summons[0].id, 'quick press moves to a new nearby foe');
   assert.equal(game.manualHeroTargetLocked, false, 'cycling releases the former lock');
   assert.equal(game.holdHeroTarget().id, summons[0].id, 'holding again locks the new selection');
@@ -179,7 +179,7 @@ function encounter() {
   assert.equal(game.holdHeroTarget().id, boss.id, 'holding Target locks the chosen boss');
   assert.equal(game.manualHeroTargetLocked, true);
   const previousHp = pup.hp;
-  Object.assign(game.hero, game.safe(1320, 500));
+  Object.assign(game.hero, game.safe(1320, 1200));
   assert(game.route(game.hero, boss).length, 'boss-lock fixture has a real walkable approach');
   pup.x = 1350;
   assert.equal(
@@ -195,7 +195,7 @@ function encounter() {
   assert.equal(game.hero.order?.id, boss.id);
   assert.equal(game.hero.cd[0], 0);
   assert.equal(pup.hp, previousHp, 'out-of-range locked attack cannot hit summons instead');
-  Object.assign(game.hero, { x: 520, y: 500 });
+  Object.assign(game.hero, { x: 520, y: 1200 });
   game.hero.cd[0] = 0;
   const bossHp = boss.hp;
   assert(game.cast(1), 'returning to range attacks the locked boss');
@@ -226,7 +226,7 @@ function encounter() {
   game.cycleHeroTarget((e) => e.id === boss.id);
   game.holdHeroTarget();
   boss.aggro = false;
-  Object.assign(game.hero, { x: 2100, y: 500 });
+  Object.assign(game.hero, { x: 2100, y: 1200 });
   assert.equal(
     game.selectedHeroTarget(),
     null,
@@ -281,7 +281,7 @@ for (const heroClass of ['paladin', 'mage', 'ranger']) {
   );
   assert.equal(game.hero.order, heroOrderBeforeRecall,
     'Recall and passive fire must preserve existing hero intent, including no order');
-  const retreat = { type: 'move', x: 400, y: 500 };
+  const retreat = { type: 'move', x: 400, y: 1200 };
   game.hero.order = retreat;
   const hp = b.hp,
     mp = game.hero.mp;
@@ -340,11 +340,11 @@ for (const heroClass of ['paladin', 'mage', 'ranger']) {
   const game = new Campaign('normal', heroClass, () => 0.9);
   game.zone().props = [];
   game.s.mercyTime = 0;
-  Object.assign(game.hero, { x: 500, y: 500 });
+  Object.assign(game.hero, { x: 500, y: 1200 });
   const reach = game.heroSkillRange(1);
   const distant = game.makeEnemy(
     { species: 'goblin', name: 'Distant target', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-    { x: 500 + reach + 45, y: 500 },
+    { x: 500 + reach + 45, y: 1200 },
   );
   game.zone().enemies = [distant];
   game.manualHeroTargetId = distant.id;
@@ -387,6 +387,7 @@ function rangedBasicClearLane(game, length, behind = 0) {
         !game.blocked(from.x, from.y) &&
         !game.blocked(end.x, end.y) &&
         !game.blocked(rear.x, rear.y) &&
+        !game.inMillhavenSanctuary(from) && !game.inMillhavenSanctuary(rear) &&
         game.line(from, end)
       )
         return from;
@@ -535,23 +536,26 @@ for (const [heroClass, expectedRange] of [
     assert.equal(game.hero.order, null, 'passive fire never creates an approach order');
   }
 
-  // A manually selected, still-visible distant enemy is currently exclusive:
-  // even a different enemy within legal auto-basic reach does not receive fire.
-  // This is a documented design question, not a proposed future invariant.
+  // The owner-approved fallback now permits nearby basic cover fire when
+  // a selected target is beyond basic reach; manual selection stays intact.
   {
     const { game, enemies } = heroAutoInvestigation(heroClass, [
       expectedRange - 20, expectedRange + 40,
     ]);
     const [near, distant] = enemies;
+    game.rogueCharmAttempt = () => false;
     assert.equal(game.cycleHeroTarget(() => true)?.id, near.id);
     assert.equal(game.cycleHeroTarget(() => true)?.id, distant.id);
     assert.equal(game.selectedHeroTarget()?.id, distant.id);
     assert.equal(
-      game.castMovementBasic(), false,
-      heroClass + ' current distant manual target suppresses near auto-basic',
+      game.castMovementBasic(), true,
+      heroClass + ' nearby cover fire remains lawful with an out-of-range selection',
     );
-    assert.equal(game.hero.basicCd, 0, 'suppressed passive cast consumes no basic recovery');
-    assert.equal(game.hero.order, null, 'suppressed passive cast does not chase');
+    assert(game.hero.basicCd > 0, 'successful cover fire spends only basic recovery');
+    assert.equal(game.basicComboTargetId, near.id);
+    assert.equal(game.selectedHeroTarget()?.id, distant.id, 'selection remains intact');
+    assert.equal(game.hero.order, null, 'passive cover fire does not chase');
+    game.hero.basicCd = 0;
 
     // A merely remembered squad/last-combo focus is not the same as a manual
     // selection. When the player releases selection, nearby valid fire resumes.
@@ -716,7 +720,8 @@ for (const [heroClass, reach] of [
 }
 
 
-// #684 diagnostic only: quick-selected cover and held distant target both block auto fallback.
+// #684: in-range but obscured selection remains exclusive; an out-of-range
+// selection permits nearby cover fire under the later approved amendment.
 {
   const { game, enemies } = heroAutoInvestigation('ranger', [150, 330]);
   const [near, obscured] = enemies;
@@ -739,9 +744,13 @@ for (const [heroClass, reach] of [
   held.x = game.hero.x + 900;
   assert.equal(game.selectedHeroTarget()?.id, held.id,
     'held target remains selected beyond the 680-unit quick-cycle limit');
-  assert.equal(game.castMovementBasic(), false,
-    'Rogue auto basic still prefers unreachable held foe over a near Charm candidate');
-  assert.equal(near.hp, near.maxHp);
+  game.rogueCharmAttempt = () => false;
+  const hp = near.hp;
+  assert.equal(game.castMovementBasic(), true,
+    'Rogue automatic bell can cover against a nearby foe during distant lock');
+  assert(near.hp < hp);
+  assert.equal(game.selectedHeroTarget()?.id, held.id);
+  assert.equal(game.hero.order, null);
 }
 
 
