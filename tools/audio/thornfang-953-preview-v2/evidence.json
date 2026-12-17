@@ -1,0 +1,135 @@
+{
+  "source": "Reproduced exact v1 SHA256 masters",
+  "rampBeats": [
+    8,
+    20
+  ],
+  "loopTaperBeats": [
+    56,
+    64
+  ],
+  "originalFirstTwoBarsUnchangedPCM": true,
+  "candidates": {
+    "gentle": {
+      "equivalentNormalResponseGain": 0.3522,
+      "trueMixMaxDifferencePCM": 5.551115123125783e-17,
+      "tracks": {
+        "gentle-normal": {
+          "cue": "gentle-normal",
+          "seconds": 33.103447,
+          "channels": 2,
+          "stereoSideRms": 0.00572,
+          "foldedMonoPeak": 0.27701,
+          "decodedSamples": 1473092,
+          "expectedSamples": 1473092,
+          "loop": {
+            "start": 0.15,
+            "end": 33.25344671201814
+          },
+          "encodedBytes": 803151,
+          "sha256": "99ab73a0bb864203ff9f7ef04dcc4b5ae3b983647368f2c02ec0f3dcb0de2a57",
+          "decodedPeak": 0.29887,
+          "decodedRms": 0.06268,
+          "loopEdgeDelta": 2e-05
+        },
+        "gentle-base": {
+          "cue": "gentle-base",
+          "seconds": 33.103447,
+          "channels": 2,
+          "stereoSideRms": 0.00733,
+          "foldedMonoPeak": 0.34842,
+          "decodedSamples": 1473092,
+          "expectedSamples": 1473092,
+          "loop": {
+            "start": 0.15,
+            "end": 33.25344671201814
+          },
+          "encodedBytes": 803151,
+          "sha256": "6507e79f734644a3b9cfb5c63665e4569cffe622f7d0bd4a5a9739c3afe28c71",
+          "decodedPeak": 0.37666,
+          "decodedRms": 0.08027,
+          "loopEdgeDelta": 1e-05
+        },
+        "gentle-response": {
+          "cue": "gentle-response",
+          "seconds": 33.103447,
+          "channels": 2,
+          "stereoSideRms": 0.00091,
+          "foldedMonoPeak": 0.12784,
+          "decodedSamples": 1473092,
+          "expectedSamples": 1473092,
+          "loop": {
+            "start": 0.15,
+            "end": 33.25344671201814
+          },
+          "encodedBytes": 803151,
+          "sha256": "81ba92ebf34f7d39434ceff84367437fa883353c5d72859b5caf9a618e6d2a48",
+          "decodedPeak": 0.13639,
+          "decodedRms": 0.01344,
+          "loopEdgeDelta": 2e-05
+        }
+      }
+    },
+    "fuller": {
+      "equivalentNormalResponseGain": 0.4984,
+      "trueMixMaxDifferencePCM": 5.551115123125783e-17,
+      "tracks": {
+        "fuller-normal": {
+          "cue": "fuller-normal",
+          "seconds": 33.103447,
+          "channels": 2,
+          "stereoSideRms": 0.00573,
+          "foldedMonoPeak": 0.29006,
+          "decodedSamples": 1473092,
+          "expectedSamples": 1473092,
+          "loop": {
+            "start": 0.15,
+            "end": 33.25344671201814
+          },
+          "encodedBytes": 803151,
+          "sha256": "a14f4f61c443a14390d4de74636123882765e1f0d779521c15ccbd477d3fadcb",
+          "decodedPeak": 0.31277,
+          "decodedRms": 0.06291,
+          "loopEdgeDelta": 1e-05
+        },
+        "fuller-base": {
+          "cue": "fuller-base",
+          "seconds": 33.103447,
+          "channels": 2,
+          "stereoSideRms": 0.00735,
+          "foldedMonoPeak": 0.37078,
+          "decodedSamples": 1473092,
+          "expectedSamples": 1473092,
+          "loop": {
+            "start": 0.15,
+            "end": 33.25344671201814
+          },
+          "encodedBytes": 803151,
+          "sha256": "4ff49afcd321bcea676e163e954f66e363791e54ba9637b813cc0cf629541d63",
+          "decodedPeak": 0.39978,
+          "decodedRms": 0.0806,
+          "loopEdgeDelta": 1e-05
+        },
+        "fuller-response": {
+          "cue": "fuller-response",
+          "seconds": 33.103447,
+          "channels": 2,
+          "stereoSideRms": 0.00072,
+          "foldedMonoPeak": 0.12785,
+          "decodedSamples": 1473092,
+          "expectedSamples": 1473092,
+          "loop": {
+            "start": 0.15,
+            "end": 33.25344671201814
+          },
+          "encodedBytes": 803151,
+          "sha256": "acf268b17f5ed4f0ac0a93778a92859e3cacc09b1e3099d0da5309f2d34e6ea6",
+          "decodedPeak": 0.13604,
+          "decodedRms": 0.01062,
+          "loopEdgeDelta": 1e-05
+        }
+      }
+    }
+  },
+  "listening": "Owner review pending; not heard by assistant"
+}
