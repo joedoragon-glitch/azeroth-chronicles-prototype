@@ -13,6 +13,32 @@ const copy = (v) => structuredClone(v),
   flush = () => new Promise((resolve) => setImmediate(resolve));
 (async () => {
   validateCatalog(production);
+  // Owner-approved #953: verify actual bytes, original historical hashes and
+  // unchanged shared clock/gains. No historical Phase 5 evidence is rewritten.
+  const thorn = require('../tools/audio/thornfang-revisions.json');
+  const previous = require('../tools/audio/phase7-integration-evidence.json').recordings;
+  const sha = (file) => require('node:crypto').createHash('sha256')
+    .update(fs.readFileSync(path.resolve(__dirname, '..', file))).digest('hex');
+  assert.equal(thorn.selection, 'Candidate B (Fuller)');
+  assert.deepEqual(Object.keys(thorn.revisions).sort(), ['boss-thorn', 'boss-thorn-true']);
+  for (const [id, revision] of Object.entries(thorn.revisions)) {
+    const asset = production.assets[id];
+    assert.equal(revision.previous, previous.find(x => x.id === id).sha256);
+    assert.equal(asset.sha256, revision.sha256);
+    assert.equal(sha(asset.src), revision.sha256);
+    assert.equal(asset.sourceScore, 'tools/audio/thornfang-revisions.json');
+    assert.equal(asset.bpm, 116);
+    assert.deepEqual(asset.loop, revision.metrics.loop);
+    assert.equal(revision.metrics.channels, 2);
+    assert(revision.metrics.decodedPeak < .98 && revision.metrics.loopEdgeDelta < .005);
+  }
+  const approved = thorn.revisions;
+  assert.equal(approved['boss-thorn'].sha256, '4ff49afcd321bcea676e163e954f66e363791e54ba9637b813cc0cf629541d63');
+  assert.equal(approved['boss-thorn-true'].sha256, 'acf268b17f5ed4f0ac0a93778a92859e3cacc09b1e3099d0da5309f2d34e6ea6');
+  assert.deepEqual(production.assets['boss-thorn'].loop, production.assets['boss-thorn-true'].loop);
+  assert.equal(thorn.mix.transfer, .88);
+  assert(thorn.mix.trueMixMaxDifferencePCM < 1e-12);
+  console.log('PASS #953 exact approved Thornfang pair, provenance and synchronized loop');
   assert(!runtimeCatalog(production).director.eventGuides);
   // The 30 sound-effect masters are now re-authored under the phase-one source
   // manager; their exact previous assets are hash-frozen in the rollback ledger.

@@ -1,8 +1,12 @@
 # Soundtrack and sound identity — living creative reference
 
-## Greenwood outdoor score · 17 December 2026 · dev.306 candidate
+## Thornfang owner-approved revision (#953) · 17 December 2026
 
-The owner approved the six-step revision following the Millhaven listening audit. Q01 A and Q11 still govern the story. Keep the warmth of the inhabited Vale, allow some tension near patrolled estates and reserve fragile relief for global peace. The approved town master remains byte-identical. The owner personally listened to and approved the four exact arrangements for v0.9.2 on 17 December 2026. Further artistic refinement is deferred. Live gameplay listening remains open after publication. No device acceptance or publication is claimed by this candidate. The catalogue counts and production status in dated historical sections below refer to those earlier releases; the current candidate contains 148 recordings.
+Candidate B (Fuller) is the accepted revision of *Thorn Underfoot*. The original opening is retained in PCM before encoding; the continuation develops the flute motif over coherent Dorian harmonies. Gradually enrich ordinary accompaniment during beats 8–20 and taper during beats 56–64. The complementary response retains the TRUE mix before MP3 encoding. Preserve cue IDs, 116 BPM, 16 bars, loop endpoints and existing director gains. The two exact selected stems, not the premixed audition, are registered. [Source, hashes, reproduction and evidence](../tools/audio/thornfang-revisions.json). The earlier Phase 5 records are historical; no other boss, Greenwood recording, peace or runtime is changed. Owner approved the audition; live game playback and release checks are separate.
+
+## Greenwood outdoor score · 17 December 2026 · dev.306 published
+
+The owner approved the six-step revision following the Millhaven listening audit. Q01 A and Q11 still govern the story. Keep the warmth of the inhabited Vale, allow some tension near patrolled estates and reserve fragile relief for global peace. The approved town master remains byte-identical. The owner personally listened to and approved the four exact arrangements for v0.9.2 on 17 December 2026. Further artistic refinement is deferred. dev.306 was published; Thornfang feedback prompted the separate revision above. Device acceptance of the outdoor score is separate. The catalogue counts and production status in dated historical sections below refer to those earlier releases; the current candidate contains 148 recordings.
 
 | Where | Musical intent and current source |
 | --- | --- |
@@ -11,7 +15,7 @@ The owner approved the six-step revision following the Millhaven listening audit
 | Roads at night | Piano recalls the same greeting. The flute answers later and a quiet pulse continues through the rests. |
 | Nearby encounter | Low guitar and changing drum accents follow the underlying harmony. Leave room for warning sounds and one clear upper melody. |
 | Winter estate approach | The forest retreat was left unfinished. Broken phrases and sparse replies replace the former household music. The old ID and catalogue title survive for compatibility. |
-| Global peace and Thornfang | Retain the existing recordings and story-specific conditions. The approved scout and patrol brief takes precedence over older predator shorthand. |
+| Global peace and Thornfang | Global peace remains unchanged. Thornfang is now governed by the separate #953 revision above; story-specific conditions remain. The approved scout and patrol brief takes precedence over older predator shorthand. |
 
 The [new score](../tools/audio/greenwood.py) owns the four changed performances. The original Phase 3 and 4 recipes document their ancestry. The [playback contract](AUDIO_PLAYBACK.md) governs timing. See the [listening guide](AUDIO_PHASE9_FIRST_LISTEN.md) for current recordings.
 

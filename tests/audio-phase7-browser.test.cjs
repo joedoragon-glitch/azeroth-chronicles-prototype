@@ -21,9 +21,15 @@ assert.equal(new Set(ids).size, 65);
 const revisions = require('../tools/audio/greenwood-revisions.json');
 assert.deepEqual(Object.keys(revisions).sort(),
   ['action-vale', 'night-vale', 'place-vale', 'settlement-vale']);
+const thorn = require('../tools/audio/thornfang-revisions.json').revisions;
+assert.deepEqual(Object.keys(thorn).sort(), ['boss-thorn', 'boss-thorn-true']);
+const currentRevisions = {...revisions, ...thorn};
 for (const {id, sha256} of evidence.recordings) {
-  if (revisions[id]) assert.equal(revisions[id].previous, sha256, id);
-  assert.equal(manifest.assets[id].sha256, revisions[id]?.sha256 || sha256, id);
+  if (currentRevisions[id]) assert.equal(currentRevisions[id].previous, sha256, id);
+  assert.equal(manifest.assets[id].sha256, currentRevisions[id]?.sha256 || sha256, id);
+  const actual = require('node:crypto').createHash('sha256')
+    .update(fs.readFileSync(path.join(root, manifest.assets[id].src))).digest('hex');
+  assert.equal(actual, manifest.assets[id].sha256, id + ' actual recording');
 }
 const prefix = '/azeroth-chronicles-prototype/';
 const types = {'.html':'text/html','.js':'text/javascript','.json':'application/json',

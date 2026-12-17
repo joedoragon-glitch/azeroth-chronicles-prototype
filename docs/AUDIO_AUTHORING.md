@@ -1,8 +1,12 @@
-## Greenwood replacement masters · 17 December 2026 · dev.306 candidate
+## Thornfang owner-approved revision (#953) · 17 December 2026
+
+Candidate B (Fuller) is the accepted revision of *Thorn Underfoot*. The original opening is retained in PCM before encoding; the continuation develops the flute motif over coherent Dorian harmonies. Gradually enrich ordinary accompaniment during beats 8–20 and taper during beats 56–64. The complementary response retains the TRUE mix before MP3 encoding. Preserve cue IDs, 116 BPM, 16 bars, loop endpoints and existing director gains. The two exact selected stems, not the premixed audition, are registered. [Source, hashes, reproduction and evidence](../tools/audio/thornfang-revisions.json). The earlier Phase 5 records are historical; no other boss, Greenwood recording, peace or runtime is changed. Owner approved the audition; live game playback and release checks are separate.
+
+## Greenwood replacement masters · 17 December 2026 · dev.306 published
 
 For `place-vale`, `night-vale`, `action-vale` and `settlement-vale`, use [greenwood.py](../tools/audio/greenwood.py) and the [creative brief](AUDIO_SOUND_PASS.md). Run `python tools/audio/greenwood.py /tmp/greenwood` with NumPy, SciPy and FFmpeg. Compare the stereo output with [the four hash changes](../tools/audio/greenwood-revisions.json) and the active manifest. Render into scratch first. Historical Phase 7 hashes remain intact. The 65-ID browser test verifies both sides of each replacement. Do not restore the older masters by rerunning historical integration over these IDs.
 
-The approved town recording, global peace, boss arrangements, interiors, environmental beds and SFX stay intact. The owner approved the four exact replacement recordings on 17 December 2026. Do not re-render or recompose them for release. The candidate contains 148 registered recordings; catalogue counts and production checkpoints below are historical, not current instructions. Gameplay listening follows publication.
+The approved town recording, global peace, boss arrangements, interiors, environmental beds and SFX stay intact. The owner approved the four exact replacement recordings on 17 December 2026. Do not re-render or recompose them for release. The catalogue contains 148 registered recordings; catalogue counts and production checkpoints below are historical, not current instructions. Gameplay listening follows publication.
 
 ## Historical production record
 
