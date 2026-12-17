@@ -76,10 +76,8 @@ async function capture(page,label) {
           assert(titleDialog.x >= 0 && titleDialog.x + titleDialog.width <= config.width + 1,
             config.name + ' title dialog stays within screen');
         }
-        // The first-use welcome already selected EN/ES. New Game now proceeds
-        // directly from mode to challenge and class, with no repeated language menu.
-        await page.getByRole('button',{name:/Normal/i}).first().click();
-        await page.getByRole('button',{name:config.spanish?'Muerte normal y recuperación en refugio':'Standard death and refuge recovery',exact:true}).click();
+        // The current title flow opens the unified class/challenge page directly.
+        // Normal with standard recovery is the default; choose a hero and Begin.
         if (config.phone && config.width > config.height) {
           const columns = await page.locator('#modal[data-view="class-select"] #modal-actions')
             .evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
@@ -93,6 +91,7 @@ async function capture(page,label) {
           assert(choice && choice.height >= 58, config.name + ' class choices remain finger-sized');
         }
         await page.getByRole('button',{name:/Palad[ií]n/i}).first().click();
+        await page.getByRole('button',{name:config.spanish?'Comenzar aventura':'Begin Adventure',exact:true}).click();
         await page.waitForFunction(()=>window.Prototype?.started &&
           document.querySelector('#title-screen')?.hidden &&
           document.querySelector('#scene-loading')?.hidden !== false,{timeout:60000});
@@ -297,11 +296,8 @@ async function capture(page,label) {
       // Full campaign activation from a physically upright phone: game time
       // must advance, and rotating must not remount or pause the Campaign.
       await inside.locator('#title-new').tap();
-      await inside.getByRole('button',{name:/Normal/i}).first().tap();
-      await inside.getByRole('button',{
-        name:'Standard death and refuge recovery',exact:true,
-      }).tap();
       await inside.getByRole('button',{name:/Palad[ií]n/i}).first().tap();
+      await inside.getByRole('button',{name:'Begin Adventure',exact:true}).tap();
       await outer.waitForFunction(() =>
         document.querySelector('#phone-game-frame')?.contentWindow?.Prototype?.started,
         null,{timeout:90000});

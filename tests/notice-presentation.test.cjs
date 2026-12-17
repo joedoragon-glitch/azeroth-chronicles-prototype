@@ -41,6 +41,7 @@ const game = {
   enemies: [],
   activeLivingParty: () => [],
   attackResetProtected: require('../src/prototype/engine.js').prototype.attackResetProtected,
+  patrolResume: () => null,
   roamingBoss: () => false,
   fieldBossReturning: () => false,
 };
@@ -127,6 +128,8 @@ assert.deepEqual(visible(), ['narration'], 'protected stationary reset cannot st
 game.roamingBoss = () => true;
 update();
 assert.equal(host.children.length, 0, 'a returning roaming boss remains a real threat');
+game.patrolResume = () => ({ townReset: true });
+assert(game.attackResetProtected(game.enemies[0]), 'a sanctuary-triggered roaming reset is protected');
 context.game = { ...game, notices: [], s: { ...game.s }, zone: () => ({ enemies: [] }) };
 update();
 assert.equal(host.children.length, 0, 'new campaign discards old transient notices');

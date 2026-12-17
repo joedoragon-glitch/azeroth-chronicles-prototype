@@ -57,14 +57,15 @@ z.props = [];
 z.buildings = [];
 z.npcs = [];
 g.s.party = [];
-Object.assign(g.hero, { x: 500, y: 500, order: null, basicCd: 0 });
+Object.assign(g.hero, { x: 1100, y: 600, order: null, basicCd: 0 });
 const enemy = (x) =>
   g.makeEnemy(
     { species: 'goblin', name: 'Target', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-    { x, y: 500 },
+    { x, y: 600 },
   );
-const near = enemy(560),
-  far = enemy(680);
+const near = enemy(1160),
+  far = enemy(1280);
+assert(!g.inMillhavenSanctuary(), 'touch combat fixture is outside sanctuary');
 z.enemies = [near, far];
 g.updateEnemies = () => {};
 step(5);
@@ -104,12 +105,12 @@ for (const charged of [false, true]) {
   z.buildings = [];
   z.npcs = [];
   g.s.party = [];
-  Object.assign(g.hero, { x: 500, y: 500, mp: 1000, maxMp: 1000, order: null, basicCd: 100 });
+  Object.assign(g.hero, { x: 1100, y: 600, mp: 1000, maxMp: 1000, order: null, basicCd: 100 });
   g.hero.skills[1] = 1;
   g.hero.cd[1] = 1;
   const e = g.makeEnemy(
     { species: 'goblin', name: 'Target', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-    { x: 575, y: 500 },
+    { x: 1175, y: 600 },
   );
   z.enemies = [e];
   g.updateEnemies = () => {};
@@ -125,7 +126,7 @@ for (const charged of [false, true]) {
   if (charged) step(6);
   for (const fn of events.keyup) fn({ code: 'KeyK', preventDefault() {} });
   assert.equal(p.queuedChargePresentation()[0]?.charged, charged);
-  e.x = 950;
+  e.x = 1550;
   assert.equal(g.hero.order, null);
   for (let i = 0; i < 55 && !g.hero.order; i++) step(1);
   assert.equal(g.hero.order?.type, 'skill-approach');
@@ -136,7 +137,7 @@ for (const charged of [false, true]) {
   assert.equal(g.hero.cd[1], 0);
   for (let i = 0; i < 70 && g.hero.order; i++) step(1);
   assert.equal(g.hero.order, null);
-  assert(g.hero.x > 500 && g.hero.cd[1] > 0 && g.hero.mp === 1000 - g.skillManaCost(2, 1, charged));
+  assert(g.hero.x > 1100 && g.hero.cd[1] > 0 && g.hero.mp === 1000 - g.skillManaCost(2, 1, charged));
   assert.equal(g.hero.chargedCd[1] > 0, charged);
   assert.equal(p.queuedChargePresentation().length, 0);
 }
@@ -150,10 +151,10 @@ ranger.s.party = [];
 ranger.zone().props = [];
 ranger.zone().buildings = [];
 for (const d of [30, 90, 149, 150, 450, 451]) {
-  Object.assign(ranger.hero, { x: 500, y: 500, basicCd: 0, order: null });
+  Object.assign(ranger.hero, { x: 1100, y: 600, basicCd: 0, order: null });
   const e = ranger.makeEnemy(
     { species: 'goblin', name: 'Target', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-    { x: 500 + d, y: 500 },
+    { x: 1100 + d, y: 600 },
   );
   ranger.zone().enemies = [e];
   ranger.engage(e);

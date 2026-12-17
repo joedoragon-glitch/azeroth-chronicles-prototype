@@ -31,15 +31,16 @@ for (const language of ['en', 'es']) {
   );
   const briefing = e.get('modal-description').textContent;
   assert(
-    briefing.includes(language === 'en' ? 'Soldier: close combat.' : 'Soldado: combate cercano.'),
+    briefing.includes(language === 'en' ? 'Your Paladin fights up close alongside the Soldier.' : 'Tu paladín combate de cerca junto al soldado.'),
   );
   assert(
     briefing.includes(
       language === 'en'
-        ? 'Ranger: ranged attacks + healing.'
-        : 'Ranger: ataques a distancia + curación.',
+        ? 'Your Ranger companion attacks from range and can heal.'
+        : 'El Ranger de tu compañía ataca a distancia y puede curar.',
     ),
   );
+  assert(briefing.includes(language === 'en' ? 'Recall brings both companions back to you.' : 'Reagrupar hace que ambos vuelvan contigo.'));
   assert(briefing.trim().split(/\s+/).length <= 40);
   assert(!briefing.includes('Expedition Rank 2'));
 

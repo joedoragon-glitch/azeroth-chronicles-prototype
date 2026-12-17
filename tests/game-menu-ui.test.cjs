@@ -567,7 +567,8 @@ for (const language of ['en', 'es']) {
   const save = JSON.stringify(g.snapshot());
   s.Prototype.updateHUD();
   assert(panel.classList.contains('tutorial-highlight'), 'first native level-up teaches hero menu');
-  assert(e.get('modal').hidden, 'no forced level-up modal');
+  assert(!s.Prototype.paused, 'no forced level-up modal or pause');
+  assert(!e.has('modal') || e.get('modal').hidden, 'no visible forced level-up modal');
   panel.click();
   const talent = e.get('modal-actions').children.find((b) =>
     b.textContent === (language === 'en' ? 'Talents' : 'Talentos'));
