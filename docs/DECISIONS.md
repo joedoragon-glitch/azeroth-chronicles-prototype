@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 17 December 2026 — Mage Skill 6 interim balance (#934)
+
+Owner defers new spell design pending personal Mage play. Preserve Magic Shot and Focused Beam identities, unlock and Slow; approve 3s/7s independent cooldowns and (3 × Power + 20)/5 × Power damage, existing rank scale and charged preparation. Supersedes slot 6 shared recovery below. No Shatter/Meteor Strike implementation or release permission.
+
 ## 17 December 2026 — Mage Frost recovery and shared Slow boundary (#934 / #940)
 
 Owner approves separate Frost Bolt/Frost Burst recovery clocks only, to make precision Slow attractive without giving up area control. Keep individual recovery, preparation, damage and Slow progression unchanged; Magic Shot/Focused Beam remain shared. Global Slow balance is a separate parked cross-class/enemy workstream [#940](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/940), not a prerequisite to continuing Mage design. Preserve effective earned control and existing counterplay; later integrated tuning remains open. [Current class handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026). No main merge or publication.

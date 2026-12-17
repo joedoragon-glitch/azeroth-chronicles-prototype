@@ -55,11 +55,13 @@ for (const cls of classes) {
       const baseNormal = slot === 1 ? 3 :
         cls === 'paladin' && slot === 3 ? 6 :
         cls === 'paladin' && slot === 4 ? 6 :
-        cls === 'paladin' && slot === 8 ? 14 : R.balance.skills.cooldowns[slot];
+        cls === 'paladin' && slot === 8 ? 14 :
+        cls === 'mage' && slot === 6 ? 3 : R.balance.skills.cooldowns[slot];
       const nominal = !charged ? baseNormal :
         slot === 1 ? { paladin: 8, mage: 7, ranger: 8 }[cls] :
         cls === 'paladin' && slot === 4 ? 10 :
-        cls === 'paladin' && slot === 8 ? 20 : R.cooldownBalance.chargedSeconds[slot];
+        cls === 'paladin' && slot === 8 ? 20 :
+        cls === 'mage' && slot === 6 ? 7 : R.cooldownBalance.chargedSeconds[slot];
       const expected = nominal * ratio;
       assert(
         Math.abs(g.skillCooldown(slot, charged) - expected) < 1e-9,

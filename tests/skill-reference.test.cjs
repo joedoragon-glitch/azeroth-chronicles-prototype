@@ -224,7 +224,7 @@ console.log(
 
 {
   const expected = {
-    paladin: [3, 4, 5, 6, 7], mage: [2, 3, 4, 8],
+    paladin: [3, 4, 5, 6, 7], mage: [2, 3, 4, 6, 8],
     ranger: [1, 4, 5, 7], rogue: [3, 5, 8],
   };
   C.enableRoguePlaytest();
@@ -273,6 +273,47 @@ for (const training of [0, 5])
     near(g.hero.cd[1], 3 * ratio);
     near(g.hero.chargedCd[1], 6 * ratio);
     assert(!g.skillReady(2, false) && !g.skillReady(2, true));
-    assert.equal(g.independentSkillForms(6), false, 'Magic Shot pair unchanged');
+    assert.equal(g.independentSkillForms(6), true, 'owner-approved Magic Shot pair also independent');
   }
 console.log('PASS Frost Bolt and Frost Burst independent release clocks in both orders');
+
+/* Approved interim slot 6 tuning, retaining original projectile and Slow identity. */
+for (const rank of [1, 4, 8])
+  for (const training of [0, 5])
+    for (const firstCharged of [false, true]) {
+      const g = new C('normal', 'mage', () => 0.99);
+      Object.assign(g.hero, { x: 500, y: 500, order: null, level: 12, hp: 1000, maxHp: 1000 });
+      g.hero.skills[5] = rank;
+      g.hero.talents[1] = training;
+      g.s.mercyTime = 0;
+      g.s.party = [];
+      const z = g.zone();
+      z.props = []; z.buildings = []; z.npcs = [];
+      g.line = () => true; g.rangedLine = () => true;
+      const e = g.makeEnemy({ species: 'goblin', name: 'Beam recovery target', level: 1,
+        hp: 1000000, damage: 0, xp: 0, gold: 0 }, { x: 570, y: 500 });
+      z.enemies = [e];
+      const ratio = 1 - training * 0.04, scale = 1 + 0.15 * (rank - 1), power = g.power();
+      const info = Ref.describe(g, 6);
+      const metric = (charged, key) => (charged ? info.charge : info.tap).metrics.find(m => m.key === key).value;
+      near(g.skillPreparationTime(6), 0.65);
+      near(g.heroSkillRange(6, false), 480);
+      near(g.heroSkillRange(6, true), 480);
+      for (const charged of [firstCharged, !firstCharged]) {
+        const damage = (charged ? power * 5 : power * 3 + 20) * scale;
+        const duration = charged ? 2.75 + 0.35 * (rank - 1) : 2.25 + 0.25 * (rank - 1);
+        near(metric(charged, 'damage'), damage);
+        near(metric(charged, 'slow'), duration);
+        near(metric(charged, 'cooldown'), (charged ? 7 : 3) * ratio);
+        assert(g.skillReady(6, charged));
+        assert(g.cast(6, e.id, charged));
+        const shot = g.s.projectiles[g.s.projectiles.length - 1];
+        near(shot.damage, damage);
+        near(shot.slow + C.rules.cooldownBalance.slowDurationBonusSeconds, duration);
+        near(shot.speed, charged ? 1000 : 550);
+        assert(!g.skillReady(6, charged));
+      }
+      near(g.hero.cd[5], 3 * ratio);
+      near(g.hero.chargedCd[5], 7 * ratio);
+    }
+console.log('PASS Magic Shot and Focused Beam independent clocks, rank damage, contact payload and Journal parity');

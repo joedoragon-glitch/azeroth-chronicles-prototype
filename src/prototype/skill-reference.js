@@ -582,7 +582,9 @@
       if (cls === 'ranger')
         add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
     } else if (slot === 6) {
-      add(tap, 'damage', 'Base damage', (power * 1.8 + 20) * scale);
+      add(tap, 'damage', 'Base damage', (cls === 'mage'
+        ? power * tactics.magicShot.damage + tactics.magicShot.flatDamage
+        : power * 1.8 + 20) * scale);
       damage(
         charge,
         advanced.damage / (cls === 'ranger' ? advanced.arrows : 1),

@@ -6564,7 +6564,7 @@
     mage: {
       interrupt: { range: 460, rangeStep: 20, enemyRecovery: 1.1, recoveryStep: 0.2 },
       frostBolt: { slow: 2, slowStep: 0.25 },
-      magicShot: { slow: 2, slowStep: 0.25 },
+      magicShot: { damage: 3, flatDamage: 20, recovery: 3, slow: 2, slowStep: 0.25 },
       forcePulse: { push: 90, pushStep: 10 },
       silence: { radius: 165, radiusStep: 10, duration: 2, durationStep: 0.3, casterDuration: 0.75 },
       fracture: {
@@ -6706,7 +6706,7 @@
     },
     6: {
       paladin: { radius: 120, radiusStep: 4, damage: 3.4, push: 100, pushStep: 10 },
-      mage: { damage: 3.0, slow: 2.5, slowStep: 0.35 },
+      mage: { damage: 5.0, recovery: 7, slow: 2.5, slowStep: 0.35 },
       ranger: { arrows: 3, damage: 4.2, push: 150, pushStep: 10 },
     },
     7: {

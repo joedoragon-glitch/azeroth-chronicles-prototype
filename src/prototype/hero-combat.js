@@ -715,6 +715,10 @@
             : R.classUltimates.paladin[charged ? 'charged' : 'normal'];
           return cfg.recovery * (1 - this.heroCooldownReduction());
         }
+        if (this.hero.class === 'mage' && slot === 6) {
+          const cfg = charged ? R.advancedCharges[6].mage : R.heroTactics.mage.magicShot;
+          return cfg.recovery * (1 - this.heroCooldownReduction());
+        }
         const first = R.chargedSkills.first;
         const base =
           slot === 1
@@ -741,7 +745,7 @@
         // wider coverage or stronger versions of the same effect.
         switch (this.hero.class) {
           case 'paladin': return slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
-          case 'mage': return slot === 2 || slot === 3 || slot === 4 || slot === 8;
+          case 'mage': return slot === 2 || slot === 3 || slot === 4 || slot === 6 || slot === 8;
           case 'ranger': return slot === 1 || slot === 4 || slot === 5 || slot === 7;
           case 'rogue': return slot === 3 || slot === 5 || slot === 8;
           default: return false;
@@ -2930,7 +2934,9 @@
                 : slot === 2
                   ? power * 2.2
                   : slot === 6
-                    ? power * 1.8 + 20
+                    ? this.hero.class === 'mage'
+                      ? power * R.heroTactics.mage.magicShot.damage + R.heroTactics.mage.magicShot.flatDamage
+                      : power * 1.8 + 20
                     : power * 10) * scale,
             comboState = slot === 1 ? this.nextBasicCombo(target.id) : null,
             combo = comboState?.step || 0,
