@@ -227,3 +227,80 @@ function addLeader(g, rank, x, y) {
   close(b.e.cd,(a.e.cd+warning)/1.1-warning,'10% faster complete ranged cycle');
 }
 console.log('PASS native hostile Leader Aura hierarchy, range, critical release and melee/ranged cadence');
+
+{
+  // Actual combat owner calls inside the same scope used by updateEnemies.
+  // Count deterministic work, not timing noise from CI machines.
+  const {g,e}=arena();
+  g.hero.hp=g.hero.maxHp=10000000;
+  const attackers=[e];
+  for(let i=1;i<240;i++){
+    const unit=g.makeEnemy({species:'goblin',name:'Load fixture',level:1,hp:10000,
+      damage:1,gold:0,xp:0},{x:e.x,y:e.y});
+    g.zone().enemies.push(unit);
+    attackers.push(unit);
+  }
+  addLeader(g,1,e.x,e.y+100);
+  addLeader(g,2,e.x,e.y+100);
+  addLeader(g,3,e.x,e.y+100);
+  const roll=attach(g,1,.99);
+  let classifications=0, queries=0;
+  const tier=g.enemyLeaderAuraTier.bind(g), bonuses=g.enemyLeaderAuraBonuses.bind(g);
+  g.enemyLeaderAuraTier=unit=>{classifications++;return tier(unit);};
+  g.enemyLeaderAuraBonuses=unit=>{queries++;return bonuses(unit);};
+  g.withEnemyLeaderAuraFrame(()=>{});
+  assert.equal(classifications,0,'idle frame performs no aura roster work');
+  g.withEnemyLeaderAuraFrame(()=>{
+    for(const unit of attackers.slice(0,100))g.enemyStartBasic(unit,g.hero,false);
+  });
+  assert.equal(roll.count(),100,'real basic actions still roll once');
+  assert.equal(queries,100,'one shared bonus lookup per basic, never two');
+  const originalVisits=2*243*100;
+  assert.equal(classifications,243+100*4,'one roster indexing pass plus recipient and three leaders per action');
+  assert(classifications<originalVisits*.02,'at least 98% fewer roster classification visits in this stress case');
+  console.log('LEADER_AURA_WORKLOAD '+JSON.stringify({roster:243,leaders:3,actions:100,
+    previousRosterVisits:originalVisits,currentClassifications:classifications,queries}));
+}
+{
+  const {g,e}=arena();
+  const ring=addLeader(g,1,e.x,e.y+100);
+  g.withEnemyLeaderAuraFrame(()=>{
+    close(g.enemyLeaderAuraBonus(e),.1,'initial indexed leader');
+    ring.x=e.x+401;ring.y=e.y;
+    close(g.enemyLeaderAuraBonus(e),0,'live movement is not cached');
+    ring.x=e.x+100;
+    ring.hp=0;
+    close(g.enemyLeaderAuraBonus(e),0,'live death is not cached');
+    ring.hp=ring.maxHp;
+    close(g.enemyLeaderAuraBonus(e),.1,'same actor revived during frame');
+    ring.returning=true;
+    close(g.enemyLeaderAuraBonus(e),0,'returning leader excluded');
+    ring.returning=false;
+    ring.neutral=true;
+    close(g.enemyLeaderAuraBonus(e),0,'neutral leader excluded');
+    ring.neutral=false;
+    const captain=addLeader(g,2,e.x,e.y+100);
+    close(g.enemyLeaderAuraBonus(e),.2,'in-place summon append rebuilds index');
+    g.zone().enemies=g.zone().enemies.filter(u=>u!==ring);
+    close(g.enemyLeaderAuraBonus(e),.1,'roster replacement removes old leader');
+    // The native TRUE summon path explicitly invalidates before same-length
+    // composition replacement; exercise that cache boundary directly.
+    g.invalidateEnemyLeaderAuraFrame();
+    const roster=g.zone().enemies;
+    roster.splice(roster.indexOf(captain),1);
+    const boss=addLeader(g,3,e.x,e.y+100);
+    close(g.enemyLeaderAuraBonus(e),.15,'same-length composition replacement');
+    const ordinary=g.makeEnemy({species:'goblin',name:'Late promotion',level:1,hp:1000,
+      damage:1,gold:0,xp:0},{x:e.x,y:e.y+80});
+    roster.push(ordinary);
+    close(g.enemyLeaderAuraBonus(e),.15,'ordinary does not emit');
+    g.invalidateEnemyLeaderAuraFrame();
+    ordinary.captain=true;
+    close(g.enemyLeaderAuraBonus(e),.25,'in-place promotion visible after native invalidation');
+    boss.hp=0;
+    close(g.enemyLeaderAuraBonus(e),.1,'new leader dies');
+  });
+  g.zone().enemies=[e];
+  close(g.enemyLeaderAuraBonus(e),0,'no retained index outside scoped frame');
+}
+console.log('PASS Leader Aura bounded workload, live eligibility and roster invalidation');

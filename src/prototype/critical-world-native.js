@@ -11,7 +11,7 @@
       });
     const resolver = Critical.createResolver({ enabled: true, stream: options.stream });
     const tuning = options.tuning || Levels.createTuning();
-    function release(game, key, source) {
+    function release(game, key, source, auraChance) {
       const def = Levels.ACTIONS[key];
       if (!def || def.group !== 'world')
         throw Error('Unknown native World critical action: ' + key);
@@ -23,8 +23,8 @@
         domain: 'world',
         released: true,
         bonuses: {
-          worldModifier:
-            game.enemyLeaderAuraBonus?.(game.zone?.()?.enemies?.find((e) => e.id === source)) || 0,
+          worldModifier: auraChance ??
+            (game.enemyLeaderAuraBonus?.(game.zone?.()?.enemies?.find((e) => e.id === source)) || 0),
         },
       });
       // The UI owns a bounded actor-following !, not any combat consequence.
