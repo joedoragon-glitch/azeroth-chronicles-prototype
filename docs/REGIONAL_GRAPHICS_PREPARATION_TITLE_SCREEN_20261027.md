@@ -1,5 +1,34 @@
 # So I Became the Dark Lord's Problem — regional graphics preparation and main-screen lifecycle
 
+## 17 December 2026 · dev.304 draft · [#948](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/948)
+
+The dev.303 campaign hero lacks an entity ID. Each new position changed both
+the Pixi scene key and the procedural cache key. In a fixed-scale test with
+240 unique positions per class, dev.303 baked 240 additional bodies for
+each class. The draft baked zero. The native Canvas rasterizer and simulated
+GPU bridge establish resource reuse. The iPhone report did not record bake
+origins, so the share of its slowdown attributable to this defect is unknown.
+
+Keep the hero's scene identity stable across movement. Its raster still
+distinguishes class, crown, zone, zoom and backing density. Facing and motion
+remain live transforms. Canvas uses its existing direct painter and ground cache.
+
+After current appearances, prepare aimed and ordinary bodies for admitted
+ranged enemies and reachable frenzy states for admitted Ringleaders. Use the
+current sprite selector, painter and byte limit. Future spawns, rescue changes,
+construction stages and unadmitted forms can still require live artwork.
+No destination generation or campaign mutation is permitted during prediction.
+The optional worker checks combat before scheduling, at callback entry, after
+each two-bake yield and before upload. This overlaps the guard in #876.
+Required loading remains independent of that guard.
+
+For a single renderer lifetime, preparationBakes (first scene and mandatory
+region loading), predictiveBakes (optional work) and liveBakes (draw path)
+sum to proceduralBakes, including retained ambient parts. GPU upload inputs
+are a separate count. predictiveCombatStops counts interruptions at yields.
+Repositioning from cached terrain no longer increments window lookahead
+misses. These diagnostics cannot retroactively classify older exports.
+
 ## 5 November 2026 — #783 readback trial REJECTED by paired performance regression
 
 The owner’s dev.257 iPhone Air playtest recorded a 175ms game callback
