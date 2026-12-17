@@ -6828,7 +6828,7 @@
     multipliers: [1, 1.1, 1.2],
     finisher: {
       secondaryMultiplier: 0.55,
-      paladin: { range: 150, halfAngle: 0.65, effect: 'cross-cleave' },
+      paladin: { range: 150, rangeStep: 5, halfAngle: 0.65, halfAngleStep: (Math.PI / 3 - 0.65) / 7, effect: 'cross-cleave' },
       mage: { range: 400, rangeStep: 10, halfAngle: 0.6, effect: 'arcane-wave' },
       ranger: { range: 260, halfAngle: 0.5, effect: 'arrow-fan' },
     },

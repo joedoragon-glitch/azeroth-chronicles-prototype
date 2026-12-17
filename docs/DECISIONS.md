@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 17 December 2026 — Paladin Cross Cleave progression (#934)
+
+Owner approves automatic third-hit finisher reach 150–185 (+5/rank) and full angle approximately 74.48°–120° (linear by Skill 1 rank). Keep ordinary attack range, damage, cadence, statuses and targeting unchanged. No other Paladin design reopened. Native and live acceptance pending.
+
 ## 17 December 2026 — Mage automatic finisher reach (#934)
 
 Owner accepts current automatic damage and requests splash reach correction. Mage Arcane Wave reach now 400–470 by Skill 1 rank (+10/rank); preserve existing cone angle, damage, status-free identity, projectile contact and eligibility. No changes to other classes or automatic cadence. [Current handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026).

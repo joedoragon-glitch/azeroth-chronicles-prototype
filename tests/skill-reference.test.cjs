@@ -349,7 +349,47 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
     assert.equal(g.basicComboFinisher(primary, from, 100, 'hero', 'mage', true, undefined, 400), 0,
       'in-flight release range cannot silently grow after a rank upgrade');
   }
-  near(g.basicFinisherRange('paladin', rank), 150);
+  near(g.basicFinisherRange('paladin', rank), 150 + 5 * (rank - 1));
   near(g.basicFinisherRange('ranger', rank), 260);
 }
 console.log('PASS ranked Mage Arcane Wave reach, unchanged splash damage, cone/LOS/eligibility and visual receipt');
+
+/* Owner-approved Paladin Cross Cleave reach and width progression. */
+for (let rank = 1; rank <= 8; rank++) {
+  const g = new C('normal', 'paladin', () => 0.99);
+  g.hero.skills[0] = rank;
+  const reach = 150 + 5 * (rank - 1);
+  const halfAngle = 0.65 + (Math.PI / 3 - 0.65) * (rank - 1) / 7;
+  near(g.basicFinisherRange(), reach);
+  near(g.basicFinisherHalfAngle(), halfAngle);
+  const metrics = Ref.describe(g, 1).auto.metrics;
+  near(metrics.find(m => m.key === 'finisherReach').value, reach);
+  near(metrics.find(m => m.key === 'finisherAngle').value, halfAngle * 360 / Math.PI);
+  const from = { x: 500, y: 500 };
+  const make = (id, distance, angle) => ({ id, hp: 1000,
+    x: from.x + distance * Math.cos(angle), y: from.y + distance * Math.sin(angle) });
+  const primary = make('primary', 120, 0);
+  const inside = make('inside', reach - 1, halfAngle - 0.01);
+  const beyond = make('beyond', reach + 1, 0);
+  const sideways = make('sideways', 100, halfAngle + 0.01);
+  const behind = make('behind', 90, Math.PI);
+  const blocked = make('blocked', 70, 0);
+  const neutral = { ...make('neutral', 60, 0), neutral: true };
+  const protectedFoe = make('protected', 70, 0.1);
+  g.zone().enemies = [primary, inside, beyond, sideways, behind, blocked, neutral, protectedFoe];
+  g.line = (_, e) => e !== blocked;
+  g.automaticHeroTargetAllowed = e => e !== protectedFoe;
+  const hits = [];
+  g.damage = (e, amount) => { hits.push([e.id, amount]); return true; };
+  assert.equal(g.basicComboFinisher(primary, from, 100, 'hero', 'paladin', true), 1);
+  assert.equal(hits[0][0], 'inside');
+  near(hits[0][1], 55);
+  const receipt = g.effects.find(e => e.type === 'basicComboFinisher');
+  near(receipt.range, reach);
+  near(receipt.halfAngle, halfAngle);
+  near(g.basicFinisherRange('mage', rank), 400 + 10 * (rank - 1));
+  near(g.basicFinisherHalfAngle('mage', rank), 0.6);
+  near(g.basicFinisherRange('ranger', rank), 260);
+  near(g.basicFinisherHalfAngle('ranger', rank), 0.5);
+}
+console.log('PASS Paladin ranked Cross Cleave geometry, eligibility, unchanged secondary damage and Journal parity');

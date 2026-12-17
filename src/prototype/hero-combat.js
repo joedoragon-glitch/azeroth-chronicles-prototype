@@ -647,6 +647,10 @@
         const def = R.basicAttackCombo?.finisher?.[heroClass];
         return def ? def.range + (def.rangeStep || 0) * Math.max(0, Math.min(8, rank || 1) - 1) : 0;
       }
+      basicFinisherHalfAngle(heroClass = this.hero.class, rank = this.hero.skills[0]) {
+        const def = R.basicAttackCombo?.finisher?.[heroClass];
+        return def ? def.halfAngle + (def.halfAngleStep || 0) * Math.max(0, Math.min(8, rank || 1) - 1) : 0;
+      }
       basicComboFinisher(
         target,
         from,
@@ -660,7 +664,8 @@
         const cfg = R.basicAttackCombo?.finisher,
           def = cfg?.[heroClass];
         if (!target || !def) return 0;
-        const range = releaseRange ?? this.basicFinisherRange(heroClass);
+        const range = releaseRange ?? this.basicFinisherRange(heroClass),
+          halfAngle = this.basicFinisherHalfAngle(heroClass);
         const angle = Math.atan2(target.y - from.y, target.x - from.x),
           delta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
         let hits = 0;
@@ -672,7 +677,7 @@
               e.hp > 0 &&
               !e.neutral &&
               dist(e, from) <= range &&
-              Math.abs(delta(Math.atan2(e.y - from.y, e.x - from.x), angle)) <= def.halfAngle &&
+              Math.abs(delta(Math.atan2(e.y - from.y, e.x - from.x), angle)) <= halfAngle &&
               this.line(from, e),
           )
           .sort((a, b) => this.idOrder(a, b))) {
@@ -693,7 +698,7 @@
           fromY: from.y,
           angle,
           range,
-          halfAngle: def.halfAngle,
+          halfAngle,
           hits,
           targetId: target.id,
         });

@@ -411,7 +411,10 @@
         base * R.basicAttackCombo.finisher.secondaryMultiplier,
       );
       add(auto, 'reach', 'Reach', game.heroSkillRange(1, false));
-      if (cls === 'mage') add(auto, 'finisherReach', 'Third-hit splash reach', game.basicFinisherRange(cls, rank));
+      if (cls === 'mage' || cls === 'paladin')
+        add(auto, 'finisherReach', 'Third-hit splash reach', game.basicFinisherRange(cls, rank));
+      if (cls === 'paladin')
+        add(auto, 'finisherAngle', 'Third-hit cleave angle', game.basicFinisherHalfAngle(cls, rank) * 360 / Math.PI, '°');
       if (cls === 'ranger') {
         add(tap, 'damage', 'Damage per arrow', base);
         add(tap, 'arrows', 'Arrows', 3);
