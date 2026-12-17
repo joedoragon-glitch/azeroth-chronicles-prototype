@@ -833,6 +833,11 @@
     'You begin alone. Your automatic bell strikes can Charm eligible surviving monsters. A lawful Charmed companion can fight, gather and build your first Barracks. After a Charm, return to practice Recall.':
       'La pícara comienza sin compañía. Los golpes automáticos de su cascabel pueden encantar monstruos aptos que sobrevivan. Un aliado encantado puede combatir, recolectar y construir el primer cuartel. Después del primer encantamiento, vuelve para practicar Reagrupar.',
     'Find your first Charmed companion': 'Encuentra tu primer compañero encantado',
+    'Charm': 'Encantamiento',
+    'Find your first companion': 'Consigue tu primer compañero',
+    'Leave town and try to charm a monster.': 'Sal del pueblo y prueba a encantar un monstruo.',
+    'As a Rogue, you have the ability to turn certain monsters into your companions.\n\nEach time you hit one of these monsters with an automatic bell attack, you have a 12% chance of charming it, provided it survives the hit.\n\nIf you succeed, it will stop being your enemy and join you.':
+      'Como Pícara, tienes la capacidad de convertir a ciertos monstruos en tus compañeros.\n\nCada vez que golpeas a uno de estos monstruos con un ataque automático de tu cascabel, tienes un 12 % de probabilidad de encantarlo, siempre que sobreviva al golpe.\n\nSi lo consigues, dejará de ser tu enemigo y se unirá a ti.',
     'Recover a companion first': 'Recupera antes un compañero',
     'Charm an eligible surviving monster with your automatic bell strikes.':
       'Encanta un monstruo elegible que sobreviva a los golpes automáticos de tu cascabel.',
@@ -3419,16 +3424,33 @@
     }
   }
   function npeHint() {
-    if (!npeEnabled() || !activePlay() || game.hero.hp <= 0 || game.peace) return null;
-    // A player can leave the starting region before their first lesson.
-    // Keep the same visible-hostile trigger without replaying arrival cues.
-    const openingRegion = game.definition().id === 'vale';
-    if (!openingRegion && (!adaptivePhone() || npeDone('combatIntro'))) return null;
+    if (!activePlay() || game.hero.hp <= 0 || game.peace) return null;
     const town = game.inTownProtection();
-    if (town && npeDone('movement') && npeDone('interaction')) return null;
     const es = language === 'es';
     const say = (en, spanish) => (es ? spanish : en);
     const phone = platform.mode === 'phone';
+    const charmLesson =
+      game.hero.class === 'rogue' &&
+      game.tutorialStage() === 'charm' &&
+      !game.s.party.some((u) => game.isCharmedCompanion(u))
+        ? {
+            charmLesson: true,
+            wideCharmLesson: phone && town,
+            text: say('Your first companion', 'Tu primer compañero') + '\n' +
+              say(
+                "Leave town and look for a monster. Get close enough to attack it automatically with your bell. If you don't manage to charm it, try another one.",
+                'Sal del pueblo y busca algún monstruo. Acércate lo suficiente para atacarlo automáticamente con tu cascabel. Si no consigues encantarlo, prueba con otro.',
+              ),
+          }
+        : null;
+    // The Captain quest is independent of the new-game-only NPE enrollment.
+    if (!npeEnabled()) return charmLesson;
+    // A player can leave the starting region before their first lesson.
+    // Keep the same visible-hostile trigger without replaying arrival cues.
+    const openingRegion = game.definition().id === 'vale';
+    if (!openingRegion && (!adaptivePhone() || npeDone('combatIntro'))) return charmLesson;
+    if (town && charmLesson) return charmLesson;
+    if (town && npeDone('movement') && npeDone('interaction')) return null;
     if (
       !npeDone('manual') ||
       !npeDone('queued') ||
@@ -3467,7 +3489,7 @@
         }
       }
     }
-    if (!openingRegion) return null;
+    if (!openingRegion) return charmLesson;
     if (!town && npeDone('manualInput') && !npeDone('manual'))
       return { text: say('Use Skill 1 on an enemy.', 'Usa la habilidad 1 contra un enemigo.') };
     if (!npeDone('movement'))
@@ -3488,6 +3510,7 @@
           : say('Move: ', 'Movimiento: ') +
             ['up', 'left', 'down', 'right'].map((id) => input.key(id)).join(' / '),
       };
+    if (charmLesson) return charmLesson;
     if (!npeDone('interaction'))
       return {
         control: phone ? 'touch-interact-button' : null,
@@ -3538,7 +3561,7 @@
   function renderNpeHint(lesson) {
     const host = $('status');
     const combatLesson = lesson?.control === 'skill-1' || lesson?.control === 'target-button';
-    const contextual = combatLesson || recallPractice ? null : contextualMenuHint();
+    const contextual = combatLesson || lesson?.charmLesson || recallPractice ? null : contextualMenuHint();
     const hint = contextual ? { text: contextual } : recallPractice && activePlay()
       ? { text: language === 'es' ? 'Pulsa Reagrupar para llamar a tus compañeros.' : 'Tap Recall squad to bring your companions back.' }
       : lesson;
@@ -3547,8 +3570,12 @@
     const visible = !statusUntil && (!host.textContent || host.dataset.noticeTier === 'tutorial');
     const movementLesson = visible && hint?.movementLesson === true;
     host.classList.toggle('movement-lesson', movementLesson);
+    const showCharmLesson = visible && hint?.charmLesson === true;
+    const wideCharmLesson = showCharmLesson && hint.wideCharmLesson;
+    host.classList.toggle('charm-lesson', showCharmLesson);
+    host.classList.toggle('wide-charm-lesson', wideCharmLesson);
     if (
-      movementLesson &&
+      (movementLesson || wideCharmLesson) &&
       window.innerWidth > window.innerHeight &&
       !$('update-button').hidden &&
       !criticalNotices.active.length

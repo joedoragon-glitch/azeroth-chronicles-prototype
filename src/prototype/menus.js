@@ -3025,9 +3025,9 @@
         ? 'Your Rogue has a Charmed ally who can fight, gather and build. Practice Recall together before establishing your free Barracks.'
         : charmOwned
           ? 'Your Rogue has already Charmed a monster, but no Charmed companion is living and active. Recover a fallen ally at the Captain or Charm another eligible monster before practicing Recall.'
-          : 'Your Rogue begins without companions. Automatic bell strikes can Charm eligible surviving monsters. A Charmed ally can fight, gather and build your first Barracks. Return to practice Recall after your first Charm.';
+          : 'As a Rogue, you have the ability to turn certain monsters into your companions.\n\nEach time you hit one of these monsters with an automatic bell attack, you have a 12% chance of charming it, provided it survives the hit.\n\nIf you succeed, it will stop being your enemy and join you.';
       openMenu(
-        'Meet your company',
+        rogue && !charmOwned && !charmReady ? 'Charm' : 'Meet your company',
         showPracticed
           ? 'Recalled!\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\nPress Recall again to cancel early; the button shows when it is active.\n\nNext: build your first Barracks for FREE.'
           : rogue ? rogueIntro : conventionalIntro[game.hero.class],
@@ -3047,13 +3047,13 @@
             ? [action('Practice Recall squad', () => practiceRecall(() => companionBasics(back)))]
             : [action(
                 rogue
-                  ? charmOwned ? 'Recover or Charm a companion' : 'Find your first Charmed companion'
+                  ? charmOwned ? 'Recover or Charm a companion' : 'Find your first companion'
                   : 'Recover a companion first',
                 () => rogue && charmOwned ? townRecruitmentMenu(back) : closeMenu(),
                 rogue
                   ? charmOwned
                     ? 'Recover a fallen Charmed ally at the Captain, or Charm another eligible monster.'
-                    : 'Charm an eligible surviving monster with your automatic bell strikes.'
+                    : 'Leave town and try to charm a monster.'
                   : 'Recall needs a living active companion.',
               )]),
         ],

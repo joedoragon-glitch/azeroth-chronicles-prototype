@@ -124,13 +124,15 @@ for (const language of ['en', 'es']) {
     Object.assign(game.hero, { x: captain.x, y: captain.y });
     elements.get('touch-interact-button').click();
     assert.equal(elements.get('modal-title').textContent,
-      language === 'es' ? 'Conoce a tu compañía' : 'Meet your company');
+      cls === 'rogue'
+        ? language === 'es' ? 'Encantamiento' : 'Charm'
+        : language === 'es' ? 'Conoce a tu compañía' : 'Meet your company');
     const text = elements.get('modal-description').textContent;
     const expected = language === 'es'
       ? { paladin: 'Tu paladín combate', mage: 'Tu maga lanza',
-          ranger: 'Tu Ranger combate', rogue: 'Tu pícara comienza' }[cls]
+          ranger: 'Tu Ranger combate', rogue: 'Como Pícara' }[cls]
       : { paladin: 'Your Paladin fights', mage: 'Your Mage casts',
-          ranger: 'Your Ranger fights', rogue: 'Your Rogue begins' }[cls];
+          ranger: 'Your Ranger fights', rogue: 'As a Rogue' }[cls];
     assert(text.includes(expected), cls + '/' + language + ': class-aware Captain dialogue');
     assert(!text.includes('You begin alone'), 'old class-insensitive wording absent');
     assert.equal(game.questDefs()[0].objective.includes('Charm an eligible monster'),
@@ -145,13 +147,15 @@ for (const language of ['en', 'es']) {
   const captain = g.zone().npcs.find((n) => n.kind === 'recruiter');
   Object.assign(g.hero, { x: captain.x, y: captain.y });
   e.get('touch-interact-button').click();
-  assert.equal(e.get('modal-title').textContent, t('Meet your company', 'Conoce a tu compañía'));
-  assert(e.get('modal-description').textContent.includes(
-    t('Your Rogue begins without companions', 'Tu pícara comienza sin compañía')));
+  assert.equal(e.get('modal-title').textContent, t('Charm', 'Encantamiento'));
+  const charmBriefing = e.get('modal-description').textContent;
+  assert(charmBriefing.includes(t('As a Rogue', 'Como Pícara')));
+  assert(charmBriefing.includes(t('12% chance', '12 % de probabilidad')));
+  assert(!/Barracks|cuartel|Recall|Reagrupar|gather|recolectar/.test(charmBriefing));
   assert(!e.get('modal-description').textContent.includes('Soldier: close combat'));
-  assert(e.get('modal-actions').children.some((b) =>
-    b.textContent.startsWith(t('Find your first Charmed companion',
-      'Encuentra tu primer compañero encantado'))));
+  const firstCharm = e.get('modal-actions').children.find((b) =>
+    b.textContent.startsWith(t('Find your first companion', 'Consigue tu primer compañero')));
+  assert(firstCharm);
   assert(!e.get('modal-actions').children.some((b) =>
     b.textContent.startsWith('Practice Recall squad')));
   assert.equal(g.tutorialStage(), 'charm');
@@ -159,7 +163,15 @@ for (const language of ['en', 'es']) {
   // never resets the copy to "first Charm" or awards a fictitious companion.
   g.s.mercyTime = 0;
   g.s.valeFieldAwakened = true;
-  s.Prototype.closeMenu();
+  firstCharm.click();
+  s.Prototype.updateHUD();
+  const guidance = e.get('status');
+  const expectedGuidance = t(
+    "Your first companion\nLeave town and look for a monster. Get close enough to attack it automatically with your bell. If you don't manage to charm it, try another one.",
+    'Tu primer compañero\nSal del pueblo y busca algún monstruo. Acércate lo suficiente para atacarlo automáticamente con tu cascabel. Si no consigues encantarlo, prueba con otro.',
+  );
+  assert.equal(guidance.textContent, expectedGuidance);
+  assert(guidance.classList.contains('charm-lesson'));
   Object.assign(g.hero, { x: 1100, y: 600 });
   assert(!g.inMillhavenSanctuary(), 'Charm fixture is outside sanctuary');
   const foe = g.makeEnemy(
@@ -172,6 +184,8 @@ for (const language of ['en', 'es']) {
   g.s.rogueCharmRng = 12345;
   assert(g.cast(1, foe.id, false, null, true), 'native Rogue automatic Charm attempt');
   assert(g.s.party.some((u) => g.isCharmedCompanion(u)), 'actual lawful companion earned');
+  s.Prototype.updateHUD();
+  assert(!guidance.classList.contains('charm-lesson'), 'first Charm reminder retires after native success');
   Object.assign(g.hero, { x: captain.x, y: captain.y });
   s.Prototype.closeMenu();
   e.get('touch-interact-button').click();
@@ -187,7 +201,7 @@ for (const language of ['en', 'es']) {
     b.textContent.startsWith(t('Recover or Charm a companion',
       'Recuperar o encantar a un compañero'))));
   assert(!e.get('modal-actions').children.some((b) =>
-    b.textContent.startsWith(t('Find your first Charmed companion',
-      'Encuentra tu primer compañero encantado'))));
+    b.textContent.startsWith(t('Find your first companion',
+      'Consigue tu primer compañero'))));
 }
 console.log('PASS four-class EN/ES Captain dialogue and Rogue Charm/resume, Board, map, gathering');
