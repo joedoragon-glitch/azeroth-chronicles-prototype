@@ -825,7 +825,12 @@
               // A stale first leg is not permission to bypass collision.
               if (trip.path.length && !this.companionTravelClear(u, trip.path[0], threats))
                 trip.path = [];
-              trip.age = trip.path.length ? R.gatheringTravel.replanSeconds : 0;
+              // A failed cautious search is not a reason to restart on every tick.
+              // Direct clearance above remains live; changed destination,
+              // mode or zone still invalidates this short retry interval.
+              trip.age = trip.path.length ? R.gatheringTravel.replanSeconds
+                : cautious && !gathering && !result.path.length
+                  ? R.companionJudgment.criticalTerrainRetrySeconds : 0;
               trip.target = { x: target.x, y: target.y };
               u.path = trip.path;
             }
