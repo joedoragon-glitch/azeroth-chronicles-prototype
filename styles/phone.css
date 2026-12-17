@@ -931,6 +931,28 @@ body[data-experience='phone'] #status.notice-deferred {
     max-width: min(280px, calc(100vw - 410px));
   }
 }
+/* The first movement lesson is reading space, not a routine receipt.
+   It may cover vitals on landscape phones, but not device safe areas. */
+body[data-experience='phone'] #status.movement-lesson[data-notice-tier='tutorial'] {
+  white-space: pre-line;
+  font-weight: 500;
+}
+body[data-experience='phone'] #status.movement-lesson[data-notice-tier='tutorial']::first-line {
+  font-weight: 750;
+}
+@media (orientation: landscape) {
+  body[data-experience='phone'] #status.movement-lesson[data-notice-tier='tutorial'] {
+    left: max(12px, var(--phone-safe-left, env(safe-area-inset-left)));
+    right: max(12px, var(--phone-safe-right, env(safe-area-inset-right)));
+    top: max(8px, var(--phone-safe-top, env(safe-area-inset-top)));
+    width: auto;
+    max-width: none;
+    box-sizing: border-box;
+    transform: none;
+    padding: 7px 11px;
+    font-size: 14px;
+  }
+}
 body[data-experience='phone'] #message .notice-card {
   color: #211908;
   background: #edcb7e;

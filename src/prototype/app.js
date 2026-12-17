@@ -3473,10 +3473,18 @@
     if (!npeDone('movement'))
       return {
         control: phone ? 'joystick' : null,
+        movementLesson: phone,
         text: phone
-          ? input.preferences.touchMove
-            ? say('Touch lower left and drag, or tap the ground.', 'Toca abajo a la izquierda y arrastra, o toca el suelo.')
-            : say('Touch lower left and drag to move.', 'Toca abajo a la izquierda y arrastra para moverte.')
+          ? say('Movement', 'Movimiento') + '\n' +
+            (input.preferences.touchMove
+              ? say(
+                  'Tap the ground where you want to go. You can also move your character by holding your finger on the bottom-left area of the screen and dragging in the desired direction.',
+                  'Toca el suelo adonde quieras ir. También puedes mover a tu personaje manteniendo el dedo en la parte inferior izquierda de la pantalla y arrastrándolo en la dirección deseada.',
+                )
+              : say(
+                  'Move your character by holding your finger on the bottom-left area of the screen and dragging in the desired direction.',
+                  'Mueve a tu personaje manteniendo el dedo en la parte inferior izquierda de la pantalla y arrastrándolo en la dirección deseada.',
+                ))
           : say('Move: ', 'Movimiento: ') +
             ['up', 'left', 'down', 'right'].map((id) => input.key(id)).join(' / '),
       };
@@ -3537,6 +3545,16 @@
     $('menu-button').classList.toggle('tutorial-highlight', !!contextual &&
       !['critical', 'important'].includes(host.dataset.noticeTier));
     const visible = !statusUntil && (!host.textContent || host.dataset.noticeTier === 'tutorial');
+    const movementLesson = visible && hint?.movementLesson === true;
+    host.classList.toggle('movement-lesson', movementLesson);
+    if (
+      movementLesson &&
+      window.innerWidth > window.innerHeight &&
+      !$('update-button').hidden &&
+      !criticalNotices.active.length
+    ) {
+      host.style.top = Math.ceil($('update-button').getBoundingClientRect().bottom + 8) + 'px';
+    }
     // Highlight the native controls, never a new interaction target.
     for (const control of ['skill-1', 'target-button', 'joystick', 'touch-interact-button']) {
       const button =

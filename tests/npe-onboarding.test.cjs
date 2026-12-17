@@ -52,6 +52,12 @@ for (const language of ['en', 'es']) {
     first.scope.Prototype.updateHUD();
     assert.equal(arrivalHost.style.width, '634px', 'expiry restores the normal HUD-safe top rail');
     assert.equal(arrivalHost.style.left, '523px', 'normal notice rail again excludes vitals');
+    const movementHost = first.elements.get('status');
+    assert(movementHost.classList.contains('movement-lesson'), 'movement has its own reading layout');
+    assert.equal(movementHost.textContent, language === 'es'
+      ? 'Movimiento\nToca el suelo adonde quieras ir. También puedes mover a tu personaje manteniendo el dedo en la parte inferior izquierda de la pantalla y arrastrándolo en la dirección deseada.'
+      : 'Movement\nTap the ground where you want to go. You can also move your character by holding your finger on the bottom-left area of the screen and dragging in the desired direction.');
+
     assert(newGame.noticeHistory.some((n) => n.tutorialArrival), 'arrival premise is queued');
     assert(first.scope.Prototype.save(), 'ordinary save remains available');
     // A normal resume must not simulate a crash: the real pagehide path
@@ -111,6 +117,7 @@ for (const language of ['en', 'es']) {
     for (const fn of app.events.keyup || []) fn({ code: 'KeyD', preventDefault() {} });
     assert(g.hero.x > startX, cls + ' native movement');
     assert(has(g, 'movement'), 'movement observed from actual simulation');
+    assert(!app.elements.get('status').classList.contains('movement-lesson'), 'normal hint layout returns after movement');
     Object.assign(g.hero, { x: 1100, y: 600, order: null });
     const make = (name, x) => {
       const e = g.makeEnemy(
