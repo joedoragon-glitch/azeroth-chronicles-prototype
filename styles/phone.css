@@ -941,7 +941,7 @@ body[data-experience='phone'] #status.notice-deferred {
   font-weight: 750;
 }
 @media (orientation: landscape) {
-  body[data-experience='phone'] #status:is(.movement-lesson, .wide-charm-lesson)[data-notice-tier='tutorial'] {
+  body[data-experience='phone'] #status:is(.movement-lesson, .wide-charm-lesson, .wide-town-tutorial)[data-notice-tier='tutorial'] {
     left: max(12px, var(--phone-safe-left, env(safe-area-inset-left)));
     right: max(12px, var(--phone-safe-right, env(safe-area-inset-right)));
     top: max(8px, var(--phone-safe-top, env(safe-area-inset-top)));
@@ -2022,4 +2022,23 @@ body #modal[data-view='sound-settings'] .menu-setting:has(input.selected) {
   body #modal[data-view='sound-settings'][data-menu-layout='form'] #modal-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Service and teaching type scale: preserve touch targets and dedicated
+   character selection/Archive reading. The explicit Standard density
+   retains extra spacing, not disproportionate service labels. */
+body[data-experience='phone'] #message .notice-card.notice-action,
+body[data-experience='phone'] #message .notice-card.notice-action .notice-detail {
+  font-size: 13px;
+  line-height: 1.4;
+}
+body[data-experience='phone'] #modal:not([data-view='archive-reading']):not([data-view='class-select']) h2 {
+  font-size: 17px;
+}
+body[data-experience='phone'] #modal:not([data-view='archive-reading']):not([data-view='class-select']) #modal-description,
+body[data-experience='phone'] #modal:not([data-view='archive-reading']):not([data-view='class-select']) #modal-actions button {
+  font-size: 13px;
+}
+body[data-experience='phone'] #modal:not([data-view='archive-reading']):not([data-view='class-select']) #modal-actions .detail {
+  font-size: 12px;
 }

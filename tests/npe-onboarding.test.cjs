@@ -99,7 +99,7 @@ for (const language of ['en', 'es']) {
     // This existing pursuit/queue regression also exercises backward
     // compatibility for an enrolled pre-redesign Rogue save. The new
     // sequence has its own native Charm and two-form regression below.
-    if (cls === 'rogue') delete g.s.discovered[prefix + 'guidedSequence'];
+    delete g.s.discovered[prefix + 'guidedSequence'];
     // Controlled native combat fixture, not an earned campaign playthrough.
     // All lessons below are observed from the production cast resolvers.
     completeFieldOpening(g);
@@ -280,15 +280,22 @@ console.log('PASS new-game arrival and native lesson receipts, four classes and 
  // tutorial completion flag. This is not an earned campaign playthrough.
 for (const language of ['en', 'es']) {
   let now = 0;
-  const app = shell(language, 'rogue', {
+  const first = shell(language, 'rogue', {
     now: () => now, location: {search:'?experience=phone'}, stayOnTitle: true, seedSave: false,
   });
+  const initialButtons = () => first.elements.get('modal-actions').children;
+  first.elements.get('title-new').click();
+  initialButtons().filter(b => b.classList.contains('class-character-choice'))[3].click();
+  initialButtons().find(b => /^(Begin Adventure|Comenzar aventura)/.test(b.textContent)).click();
+  first.frame(now);
+  assert(first.scope.Prototype.save());
+  for (const listener of first.events.pagehide || []) listener();
+  const app = shell(language, 'rogue', {now: () => now,
+    location: {search:'?experience=phone'}, storage:first.storage});
   const e = app.elements, api = app.scope.Prototype;
   const buttons = () => e.get('modal-actions').children;
-  e.get('title-new').click();
-  buttons().filter(b => b.classList.contains('class-character-choice'))[3].click();
-  buttons().find(b => /^(Begin Adventure|Comenzar aventura)/.test(b.textContent)).click();
   const g = api.game;
+  assert(api.started && has(g,'guidedSequence'));
   for (const b of e.get('skills').children) e.set(b.id, b);
   app.frame(now);
   const captain = g.zone().npcs.find(n => n.kind === 'recruiter');
@@ -337,8 +344,11 @@ for (const language of ['en', 'es']) {
   assert(!skill.classList.contains('hud-concealed'));
   g.hero.cd[0] = g.hero.chargedCd[0] = 0;
   assert(g.cast(1,other.id,false), 'native normal skill');
+  assert(g.effects.some(e => e.type === 'rogueBellSkill1' && e.form === 'tap'),
+    'native tap receipt emitted');
   step(0.25);
-  assert(has(g,'tap') && !has(g,'charged'));
+  assert(has(g,'tap') && !has(g,'charged'),
+    'native tap learned: ' + JSON.stringify(g.s.discovered));
   // Reset cooldowns solely to isolate the second native receipt.
   g.hero.cd[0] = g.hero.chargedCd[0] = 0;
   assert(g.cast(1,other.id,true), 'native charged skill');

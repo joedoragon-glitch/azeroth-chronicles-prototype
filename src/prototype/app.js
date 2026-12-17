@@ -3301,10 +3301,11 @@
     return guidedRogueOpening() && !npeDone('firstCharm') && !npeDone('charmBypass') &&
       !npeDone('combatIntro') && !npeDone('manual');
   }
-  function guidedRogueSkillPractice() {
-    return guidedRogueOpening() && npeDone('firstCharm') &&
-      !game.s.quests['quest-barracks']?.recallPracticed &&
-      !(npeDone('tap') && npeDone('charged'));
+  function guidedSkillPractice() {
+    const q = game.s.quests['quest-barracks'];
+    return npeEnabled() && game.guidedTownTourActive() && q?.captainBriefed &&
+      (game.hero.class !== 'rogue' || npeDone('firstCharm')) &&
+      !q.recallPracticed && !(npeDone('tap') && npeDone('charged'));
   }
   function queueNpeArrival() {
     if (!npeEnabled() || npeDone('arrival') || npeArrivalOwner === game) return;
@@ -3326,11 +3327,14 @@
       !started ||
       !npeEnabled() ||
       (npeDone('basic') && npeDone('manual') &&
-        (!guidedRogueOpening() || (npeDone('tap') && npeDone('charged'))))
+        (!npeDone('guidedSequence') || (npeDone('tap') && npeDone('charged'))) &&
+        ((game.s.expeditionRank || 1) < 3 || npeDone('doctrine')))
     )
       return;
     const lessons = new Set();
     for (const e of events) {
+      if (e.type === 'squadDoctrine' && (game.s.expeditionRank || 1) >= 3)
+        lessons.add('doctrine');
       if (e.type === 'rogueCharm' && e.actor === 'hero' &&
           game.s.charmCaptures?.[e.companionId])
         lessons.add('firstCharm');
@@ -3361,7 +3365,7 @@
     if (
       slot !== 1 ||
       !npeEnabled() ||
-      (npeDone('manual') && !guidedRogueSkillPractice()) ||
+      (npeDone('manual') && !guidedSkillPractice()) ||
       game.definition().id !== 'vale' ||
       game.hero.order?.navigation ||
       game.hero.order?.tapNPC != null
@@ -3447,7 +3451,7 @@
       const recall = id === 'recall-button';
       const required = recall && practice;
       const held = (target && !!targetPress) || [...commandContacts.values()].includes(id);
-      const active = (target && lesson?.control === id) || (recall && recalling);
+      const active = lesson?.control === id || (recall && recalling);
       show(id, required || (!town && (reveal || held || active)), danger || required || held || active);
     }
   }
@@ -3489,11 +3493,11 @@
       };
       return { text: say('Speak to the Captain in town.', 'Habla con el capitán en el pueblo.') };
     }
-    if (guidedRogueSkillPractice() && !town) {
-      markNpe('combatIntro');
+    if (guidedSkillPractice() && !town) {
       const key = phone ? 'ATK' : input.key('skill1');
       const normal = !npeDone('tap');
       const nearby = npeNearbyHostiles();
+      if (nearby.length || game.hero.class === 'rogue') markNpe('combatIntro');
       if (!nearby.length) return {
         text: say('Find another monster to practice your skills.',
           'Busca otro monstruo para practicar tus habilidades.'),
@@ -3511,12 +3515,30 @@
             ),
       };
     }
-    if (guidedRogueOpening() && npeDone('firstCharm') &&
+    if (guidedSkillPractice() && town) return {
+      sequenceLesson: true,
+      text: say('Leave town to practice your skills.', 'Sal del pueblo para practicar tus habilidades.'),
+    };
+    if (game.guidedTownTourActive() &&
+        (game.hero.class !== 'rogue' || npeDone('firstCharm')) &&
         npeDone('tap') && npeDone('charged') &&
         !game.s.quests['quest-barracks']?.recallPracticed) {
-      return { text: say('Return to the Captain with your companion.',
-        'Regresa con tu compañero a ver al capitán.') };
+      return { sequenceLesson: true,
+        text: say('Return to the Captain.', 'Regresa a ver al capitán.') };
     }
+    if (game.guidedTownTourActive() && game.s.quests['quest-barracks']?.recallPracticed)
+      return null;
+    if (npeDone('guidedSequence') && (game.s.expeditionRank || 1) >= 3 &&
+        !npeDone('doctrine') && !town && game.squadDoctrineLabel().active)
+      return {
+        control: 'squad-button',
+        text: say(
+          (phone ? 'Use Squad' : 'Use ' + input.key('doctrine')) +
+            ' to change which enemies your companions prioritize.',
+          (phone ? 'Usa Escuadra' : 'Pulsa ' + input.key('doctrine')) +
+            ' para cambiar a qué enemigos dan prioridad tus compañeros.',
+        ),
+      };
     if (town && npeDone('movement') && npeDone('interaction')) return null;
     if (
       !npeDone('manual') ||
@@ -3627,7 +3649,7 @@
   }
   function renderNpeHint(lesson) {
     const host = $('status');
-    const combatLesson = lesson?.control === 'skill-1' || lesson?.control === 'target-button';
+    const combatLesson = ['skill-1', 'target-button', 'squad-button'].includes(lesson?.control);
     const visit = activePlay() && game.tutorialTownVisit();
     const tourHint = visit && !combatLesson && !game.refugeThreat()
       ? { text: language === 'es'
@@ -3636,8 +3658,9 @@
       : null;
     if (tourHint) lesson = tourHint;
     else if (activePlay() && game.guidedTownTourActive() && game.tutorialStage() === 'brief-barracks')
-      lesson = { text: language === 'es' ? 'Regresa a ver al capitán.' : 'Return to the Captain.' };
-    const contextual = combatLesson || lesson?.charmLesson || tourHint || recallPractice ? null : contextualMenuHint();
+      lesson = { sequenceLesson: true, text: language === 'es' ? 'Regresa a ver al capitán.' : 'Return to the Captain.' };
+    const contextual = combatLesson || lesson?.charmLesson || lesson?.sequenceLesson ||
+      tourHint || recallPractice ? null : contextualMenuHint();
     const hint = contextual ? { text: contextual } : recallPractice && activePlay()
       ? { text: language === 'es' ? 'Pulsa Reagrupar para llamar a tus compañeros.' : 'Tap Recall squad to bring your companions back.' }
       : lesson;
@@ -3650,8 +3673,11 @@
     const wideCharmLesson = showCharmLesson && hint.wideCharmLesson;
     host.classList.toggle('charm-lesson', showCharmLesson);
     host.classList.toggle('wide-charm-lesson', wideCharmLesson);
+    const wideTownTutorial = visible && !!hint && activePlay() && game.inTownProtection() &&
+      !game.refugeThreat() && platform.mode === 'phone';
+    host.classList.toggle('wide-town-tutorial', wideTownTutorial);
     if (
-      (movementLesson || wideCharmLesson) &&
+      (movementLesson || wideCharmLesson || wideTownTutorial) &&
       window.innerWidth > window.innerHeight &&
       !$('update-button').hidden &&
       !criticalNotices.active.length
@@ -3659,7 +3685,7 @@
       host.style.top = Math.ceil($('update-button').getBoundingClientRect().bottom + 8) + 'px';
     }
     // Highlight the native controls, never a new interaction target.
-    for (const control of ['skill-1', 'target-button', 'joystick', 'touch-interact-button']) {
+    for (const control of ['skill-1', 'target-button', 'squad-button', 'joystick', 'touch-interact-button']) {
       const button =
         control === 'skill-1'
           ? $('skills').children[0]
@@ -10585,7 +10611,9 @@
     // The opening premise may temporarily cover the vitals on a landscape
     // phone. Every other notice retains the normal HUD-safe layout.
     const wideArrival =
-      landscape && state.active.length === 1 && state.active[0].tutorialArrival === true;
+      landscape && state.active.length === 1 &&
+      (state.active[0].tutorialArrival === true ||
+        (state.active[0].firstTalentLesson === true && game.inTownProtection() && !inCombat));
     const prompt = $('desktop-interaction');
     const promptVisible = !phone && !prompt.hidden;
     const cancelVisible = !phone && !cancelNavigationButton.hidden;
@@ -11289,7 +11317,7 @@
       recallPractice = null;
     const practicingRecall = !!recallPractice ||
         (adaptivePhone() && town && game.tutorialStage() === 'recall' &&
-          game.activeLivingParty().length > 0),
+          !guidedSkillPractice() && game.activeLivingParty().length > 0),
       recallButton = $('recall-button'),
       recallActive = !!game.s.recallActive,
       recallRemaining = recallActive ? Math.ceil(game.recallSecondsRemaining()) : 0;

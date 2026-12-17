@@ -3080,6 +3080,8 @@
         'Your companions fight alongside you. Use Recall to call them back. They will stay close to you and defend themselves for five seconds. Use Recall again if you want to end the order sooner.',
         'Tus compañeros combaten a tu lado. Usa Reagrupar para llamarlos de vuelta. Permanecerán cerca de ti y se defenderán durante cinco segundos. Si quieres cancelar la orden antes, pulsa Reagrupar de nuevo.',
       );
+      const fieldPractice = guided && !practiced && canPractice &&
+        !(game.s.discovered['npe:v1:tap'] && game.s.discovered['npe:v1:charged']);
       const tourExplanation = say(
         'Before leaving Millhaven, get to know the services available here. Visit the Quest Board, the Supplies and the Refuge.',
         'Antes de salir de Millhaven, conoce los servicios del pueblo. Visita el tablón de misiones, los suministros y el refugio.',
@@ -3099,6 +3101,9 @@
         showPracticed
           ? guided && visit ? tourExplanation
             : 'Recalled!\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\nPress Recall again to cancel early; the button shows when it is active.\n\nNext: build your first Barracks for FREE.'
+          : fieldPractice
+            ? say('Go outside town and get familiar with your basic attacks and skills. Come back when you are ready.',
+                'Sal del pueblo y familiarízate con tus ataques básicos y habilidades. Regresa cuando estés listo.')
           : guided && canPractice
             ? (rogue ? say('You have found your first companion.\n\n', 'Ya tienes tu primer compañero.\n\n') :
                 say('Your Soldier fights up close. Your Ranger attacks from a distance and can heal you.\n\n',
@@ -3117,8 +3122,12 @@
                 }),
               ]
             : []),
+          ...(guided ? [action(say('Captain services', 'Servicios del capitán'), () => townRecruitmentMenu(back))] : []),
           ...(game.captainRecoveryAssistanceAvailable()
             ? [captainAssistanceAction(back)]
+            : fieldPractice
+            ? [action(say('Practice your skills', 'Practica tus habilidades'), closeMenu),
+               action('Practice Recall squad', () => practiceRecall(() => companionBasics(back)))]
             : canPractice
             ? [action('Practice Recall squad', () => practiceRecall(() => companionBasics(back)))]
             : [action(
