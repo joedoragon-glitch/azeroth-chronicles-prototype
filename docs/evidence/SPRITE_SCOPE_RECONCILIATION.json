@@ -1190,8 +1190,8 @@
   "sources": {
     "src/prototype/visuals.js": "ee3eee616db6bd80c3fdde8cce443ef0f8e45000ade287c50036c6e22b265f4d",
     "src/prototype/world.js": "96ed488deeb44f8151a5cce57a9a1f43cc2128f366c006eac99394e1ac7bae4d",
-    "src/prototype/rules.js": "4f166f771b22f96dff7b76411dd91b0a908e5731d49ce9beace58b239c59745d",
-    "src/prototype/data.js": "c9222c21e0aed576e467d4fd7cfe6cc7f871e4339644d64a1c767f277ce04010",
+    "src/prototype/rules.js": "222cbf4c86391631ad318a5c1e788cbc600e65c7a195c91a7faeb3d4b8415676",
+    "src/prototype/data.js": "e21cbbd9fcb30f85bcdb8a70531394e50887f1281544feb03486b86b98ae274c",
     "src/prototype/sprites.js": "5bd270ed8a2dff7d20dc90e2d603899e56127f4d6f5444ea4a2fd0eebf460f17",
     "src/prototype/renderer.js": "d7f26616eb374075687324eb2d3c2cf9fc83043a3c2c52e8e79dceb9fc538249",
     "src/prototype/greenwood-landscape.js": "a58cdf1f38e2cfec2d7fff903ae47dd52d336553bdf197613efcda7eb97f3b2f",

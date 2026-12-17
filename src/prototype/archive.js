@@ -170,7 +170,7 @@
           charge.interrupt.minimumHp +
           ' HP. Immunity and zero HP loss contribute nothing; lethal damage cancels an unreleased action. A failed preparation spends no full skill cooldown and has ' +
           charge.interrupt.recoverySeconds +
-          ' seconds of charged retry recovery. Damage after completed preparation cannot retroactively interrupt it. The Mage’s Spell Interrupt instead cancels one current enemy warned or aimed attack, leaving later queued attacks intact.',
+          ' seconds of charged retry recovery. Damage after completed preparation cannot retroactively interrupt it. The Mage’s Spell Interrupt cancels one currently prepared enemy special, including warned healing, but not basic attacks or Rogue maneuvers. Later queued attacks remain intact.',
       ],
       [
         'Weaken and Fracture',
@@ -561,7 +561,7 @@
           '–' +
           slowDuration(R, R.chargedSkills.second.mage.slow + 7 * R.chargedSkills.second.mage.slowStep) +
           's.',
-        3: 'Tap Spell Interrupt: a dodgeable bolt cancels one warned attack on contact and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies and companions inside, and the caster for up to 0.75s.',
+        3: 'Tap Spell Interrupt: a fast dodgeable bolt cancels one prepared special on contact (not basic attacks or Rogue maneuvers) and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies and companions inside, and the caster for up to 0.75s.',
         4: 'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.',
         5: 'Tap Force Pulse: knock back up to 6 enemies. Charge Force Wave: stronger push on up to 8. Neither slows.',
         6: 'Tap: a slowing magic shot. Charge: stronger focused beam and longer slow.',
@@ -1331,8 +1331,8 @@
       'Toque: Juramento del Santuario cura al paladín un 15 %–22 % y a compañeros cercanos un 8 %–15 %; barrera del 20 %–30,5 % y resistencia a efectos del 20 %–41 % durante 5–8,5 s. Carga: Último Bastión cura al paladín un 20 %–30,5 % y a compañeros un 12 %–22,5 %; barrera del 30 %–44 % y resistencia del 30 %–58 % durante 7–12,25 s; acorta una vez las ralentizaciones y conmociones activas. Recuperación compartida (14/20 s). Sin inmunidad ni devolución de deuda de reutilización.',
     'Tap Frost Bolt: damage and slow one foe for 2–2.2s. Charge Frost Burst: slow nearby enemies for 3.2–4.2s.':
       'Toque: Proyectil de Escarcha daña y ralentiza a un enemigo durante 2–2.2 s. Carga: Explosión de Escarcha ralentiza a los enemigos próximos durante 3.2–4.2 s.',
-    'Tap Spell Interrupt: a dodgeable bolt cancels one warned attack on contact and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies and companions inside, and the caster for up to 0.75s.':
-      'Toque: Interrupción de Hechizo lanza un proyectil esquivable que cancela un ataque advertido si impacta e impide temporalmente que el jefe o capitán vuelva a usar esa habilidad. Carga: Campo de Silencio silencia a enemigos y compañeros dentro del área, y a la maga durante un máximo de 0,75 s.',
+    'Tap Spell Interrupt: a fast dodgeable bolt cancels one prepared special on contact (not basic attacks or Rogue maneuvers) and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies and companions inside, and the caster for up to 0.75s.':
+      'Toque: Interrupción de Hechizo lanza un proyectil rápido y esquivable que cancela una habilidad especial en preparación al impactar (no ataques básicos ni maniobras de pícaro) e impide temporalmente que el jefe o capitán vuelva a usar esa habilidad. Carga: Campo de Silencio silencia a enemigos y compañeros dentro del área, y a la maga durante un máximo de 0,75 s.',
     'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.':
       'Toque: Fractura Arcana lanza un proyectil esquivable que daña y aumenta el daño recibido por un enemigo. Carga: Ruptura Arcana aplica vulnerabilidad a un grupo. Ambas se recuperan de forma independiente y se acumulan con Cataclismo.',
     'Tap Force Pulse: knock back up to 6 enemies. Charge Force Wave: stronger push on up to 8. Neither slows.':
@@ -1508,8 +1508,8 @@
       'El daño posterior a una preparación completa no puede interrumpirla retroactivamente.',
     ],
     [
-      'The Mage’s Spell Interrupt instead cancels one current enemy warned or aimed attack, leaving later queued attacks intact.',
-      'Interrupción de Hechizo de la maga cancela, en cambio, un ataque enemigo advertido o apuntado, sin afectar a los posteriores en cola.',
+      'The Mage’s Spell Interrupt cancels one currently prepared enemy special, including warned healing, but not basic attacks or Rogue maneuvers. Later queued attacks remain intact.',
+      'Interrupción de Hechizo de la maga cancela una habilidad especial enemiga en preparación, incluida la curación advertida, pero no ataques básicos ni maniobras de pícaro. Los ataques posteriores en cola se mantienen.',
     ],
     [
       'Weaken reduces outgoing damage by 10% per active stack, up to seven; stacks expire independently and excess applications do not refresh them.',

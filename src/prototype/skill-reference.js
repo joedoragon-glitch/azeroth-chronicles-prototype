@@ -72,7 +72,7 @@
       [
         'Spell Interrupt',
         'Interrupt / silence field',
-        'Dodgeable bolt: interrupt one attack and temporarily suppress that boss or captain skill',
+        'Fast dodgeable bolt: interrupt a prepared special (not basic attacks or Rogue maneuvers) and temporarily suppress that boss or captain skill',
         'Silence Field: block nearby special skills',
         'The caster recovers after 0.75s. Enemies and companions remain silenced inside the field; basic attacks still work.',
       ],

@@ -117,6 +117,11 @@
         });
         return true;
       }
+      // A live special warning is not an ordinary ranged aim or a Rogue maneuver.
+      mageInterruptAction(enemy) {
+        const a = enemy?.telegraph;
+        return a && a.timer > 0 && !a.rogueMove && !a.valeMeleeCounter ? a : null;
+      }
       tacticalSkillTarget(range, warningOnly = false) {
         const selected = this.selectedHeroTarget();
         const valid = (e) =>
@@ -126,7 +131,7 @@
           this.tacticalDirectTargetable(e) &&
           dist(e, this.hero) <= range &&
           this.line(this.hero, e) &&
-          (!warningOnly || e.telegraph || e.rangedAim);
+          (!warningOnly || this.mageInterruptAction(e));
         const targets = this.zone()
           .enemies.filter(valid)
           .sort((a, b) => dist(a, this.hero) - dist(b, this.hero) || this.idOrder(a, b));
@@ -142,6 +147,8 @@
         baseRecovery = R.heroTactics.mage.interrupt.enemyRecovery, suppression = 0) {
         if (!enemy.telegraph && !enemy.rangedAim) return false;
         if (action && enemy.telegraph !== action && enemy.rangedAim !== action) return false;
+        // Selective Mage suppression must match a still-eligible preparation.
+        if (suppression > 0 && (!action || this.mageInterruptAction(enemy) !== action)) return false;
         if (enemy.telegraph) {
           // Interrupt exactly the current warned action. An authored
           // multi-stage boss sequence retains its later, separately
@@ -833,14 +840,14 @@
         return enemy;
       }
       // A direct tap never cycles to a different enemy or inherits an old selection.
-      lockTappedEnemy(enemy) {
+      lockTappedEnemy(enemy, { approach = true } = {}) {
         if (this.peace || !enemy || enemy.hp <= 0 || enemy.neutral || enemy.returning ||
           this.attackResetProtected(enemy) || !this.tacticalDirectTargetable(enemy) ||
           dist(this.hero, enemy) > 680 || !this.line(this.hero, enemy)) return false;
         this.manualHeroTargetId = this.s.heroTarget = enemy.id;
         this.manualHeroTargetZone = this.zoneId;
         this.manualHeroTargetLocked = true;
-        if (!this.basicInReach(enemy))
+        if (approach && !this.basicInReach(enemy))
           this.hero.order = { type: 'move', tapEnemy: enemy.id, zone: this.zoneId, stalled: 0 };
         return true;
       }
@@ -2141,16 +2148,14 @@
             if (living.every((u) => u.hp >= u.maxHp)) return false;
           } else if (this.hero.hp >= this.hero.maxHp) return false;
         }
-        if (
-          slot === 3 &&
-          this.hero.class === 'mage' &&
-          !isCharged &&
-          !this.tacticalSkillTarget(
-            R.heroTactics.mage.interrupt.range + steps * R.heroTactics.mage.interrupt.rangeStep,
-            true,
-          )
-        )
-          return false;
+        const mageInterrupt = slot === 3 && this.hero.class === 'mage' && !isCharged,
+          interruptTarget = mageInterrupt
+            ? this.tacticalSkillTarget(
+                R.heroTactics.mage.interrupt.range + steps * R.heroTactics.mage.interrupt.rangeStep,
+                true,
+              )
+            : null;
+        if (mageInterrupt && !interruptTarget) return false;
         // A companion-only rally needs an eligible recipient. Unlike tap
         // Haste, charged Ranger Skill 4 should never waste 20s in solo play.
         if (slot === 4 && this.hero.class === 'ranger' && isCharged) {
@@ -2206,9 +2211,9 @@
           y: this.hero.y,
           fromX: dashFrom?.x ?? this.hero.x,
           fromY: dashFrom?.y ?? this.hero.y,
-          target: target?.id,
-          targetX: target?.x,
-          targetY: target?.y,
+          target: (interruptTarget || target)?.id,
+          targetX: (interruptTarget || target)?.x,
+          targetY: (interruptTarget || target)?.y,
           rank,
         });
         if (!isCharged && slot === 8) return this.castHeroUltimate(target, scale, steps, power, false, null, criticalReceipt);
@@ -2649,11 +2654,11 @@
               });
             } else {
               const cfg = R.heroTactics.mage.interrupt,
-                enemy = this.tacticalSkillTarget(cfg.range + steps * cfg.rangeStep, true);
-              if (!enemy) return false;
+                enemy = interruptTarget;
               this.launchTargetedHeroSkill(enemy, 3, 0, 'magic', {
                 effect: 'interrupt',
-                interruptAction: enemy.telegraph || enemy.rangedAim,
+                speed: cfg.projectileSpeed,
+                interruptAction: enemy.telegraph,
                 interruptSuppression: cfg.suppression + steps * cfg.recoveryStep,
                 interruptRecovery: cfg.enemyRecovery + steps * cfg.recoveryStep,
                 ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),

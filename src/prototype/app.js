@@ -1507,8 +1507,8 @@
     'Hit and slow one foe': 'Golpea y ralentiza a un enemigo',
     'Frost Burst: damage and slow around the target':
       'Frost Burst: daño y lentitud alrededor del objetivo',
-    'Dodgeable bolt: interrupt one attack and temporarily suppress that boss or captain skill':
-      'Proyectil esquivable: interrumpe un ataque y bloquea temporalmente esa habilidad del jefe o capitán',
+    'Fast dodgeable bolt: interrupt a prepared special (not basic attacks or Rogue maneuvers) and temporarily suppress that boss or captain skill':
+      'Proyectil rápido y esquivable: interrumpe una habilidad especial en preparación (no ataques básicos ni maniobras de pícaro) y bloquea temporalmente esa habilidad del jefe o capitán',
     'Silence Field: block nearby special skills':
       'Silence Field: bloquea habilidades especiales cercanas',
     'The caster recovers after 0.75s. Enemies and companions remain silenced inside the field; basic attacks still work.':
@@ -3699,9 +3699,11 @@
     );
   }
   let travelRevision = 0;
-  function cancelTravel() {
+  function cancelTravel(preserveEnemyTap = false) {
     travelRevision++;
-    worldPointer = null;
+    if (preserveEnemyTap && worldPointer?.actor?.kind === 'enemy')
+      worldPointer.selectionOnly = true;
+    else worldPointer = null;
     if (game) {
       if (navigationGuide?.autopilot && game.hero.order === navigationGuide.order) {
         navigationGuide.autopilot = false;
@@ -9731,7 +9733,7 @@
         r.width * 0.4,
       );
       // Merely placing a stationary thumb does not cancel a guided journey.
-      if (wasStill && (joy.x || joy.y)) cancelTravel();
+      if (wasStill && (joy.x || joy.y)) cancelTravel(true);
     } else {
       const r = joystick.getBoundingClientRect(),
         dx = (e.clientX - r.left - r.width / 2) / (r.width * 0.4),
@@ -9747,7 +9749,7 @@
       !activePlay() ||
       e.pointerType !== 'touch' ||
       pointer !== null ||
-      worldPointer !== null
+      (worldPointer !== null && worldPointer.actor?.kind !== 'enemy')
     )
       return false;
     const obstacles = [
@@ -9788,6 +9790,7 @@
     e.preventDefault();
     audio.unlock();
     pointer = e.pointerId;
+    if (worldPointer?.actor?.kind === 'enemy') worldPointer.selectionOnly = true;
     joystickTouchId = null;
     joystickStart = { x: e.clientX, y: e.clientY };
     joy = { x: 0, y: 0 };
@@ -9815,7 +9818,7 @@
     }
     e.preventDefault();
     audio.unlock();
-    cancelTravel();
+    cancelTravel(true);
     pointer = e.pointerId;
     joystickStart = { x: e.clientX, y: e.clientY };
     joystick.setPointerCapture(pointer);
@@ -9875,14 +9878,19 @@
       return;
     }
     if (e.pointerType !== 'mouse' && !input.preferences.touchMove) return;
-    if (worldPointer || pointer !== null) return;
+    if (worldPointer || e.pointerId === pointer) return;
+    const actor = e.pointerType === 'touch' ? renderer.touchActor(e.clientX, e.clientY) : null;
+    // Only intentional enemy selection can coexist with a movement contact.
+    if (pointer !== null && actor?.kind !== 'enemy') return;
     e.preventDefault();
     worldPointer = {
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
       target: world(e.clientX, e.clientY),
-      actor: e.pointerType === 'touch' ? renderer.touchActor(e.clientX, e.clientY) : null,
+      actor,
+      selectionOnly: pointer !== null,
+      zone: game.zoneId,
       moved: false,
     };
     canvas.setPointerCapture?.(e.pointerId);
@@ -9904,8 +9912,8 @@
     worldPointer = null;
     if (
       !activePlay() ||
+      tap.zone !== game.zoneId ||
       tap.moved ||
-      pointer !== null ||
       keys.up ||
       keys.down ||
       keys.left ||
@@ -9913,8 +9921,11 @@
       Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12
     )
       return;
-    // Intentional world movement takes over even when the tapped spot is blocked.
-    cancelTravel();
+    const selectionOnly = tap.selectionOnly || pointer !== null;
+    if (selectionOnly && tap.actor?.kind !== 'enemy') return;
+    // A simultaneous selection cannot cancel joystick movement or leave a
+    // pursuit order behind when the movement thumb is released.
+    if (!selectionOnly) cancelTravel();
     if (tap.actor?.kind === 'npc') {
       const npc = game.visibleNPCs().find(n => n.id === tap.actor.id);
       if (!npc) return;
@@ -9927,7 +9938,7 @@
     }
     if (tap.actor?.kind === 'enemy') {
       const enemy = game.zone().enemies.find(e => e.id === tap.actor.id);
-      if (game.lockTappedEnemy(enemy)) {
+      if (game.lockTappedEnemy(enemy, { approach: !selectionOnly })) {
         markNpe('targetLock');
         if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = enemy.id;
         status('Locked · ' + enemy.name);

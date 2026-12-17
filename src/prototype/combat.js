@@ -1664,6 +1664,8 @@
                 ? ((victim.telegraph || victim.rangedAim) &&
                   (!p.interruptAction || victim.telegraph === p.interruptAction ||
                     victim.rangedAim === p.interruptAction) &&
+                  (!(p.interruptSuppression > 0) ||
+                    this.mageInterruptAction(victim) === p.interruptAction) &&
                   !this.skillBlocks(victim, skillShape || 'single', {
                     source: p.source, criticalExecution: p.criticalExecution,
                   }) &&

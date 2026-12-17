@@ -128,7 +128,7 @@ console.log('PASS Mage selective suppression, native Thornfang and all captain p
   for (const [family, attacks] of Object.entries(C.rules.attacks)) {
     e.family = family;
     for (const [index, plan] of attacks.entries()) {
-      e.telegraph = { family, index };
+      e.telegraph = { family, index, timer: 1, total: 1 };
       assert(g.interruptEnemyAction(e, e.telegraph, null, 1.1, 4.5));
       assert(g.magePlanSuppressed(e, plan));
       assert.equal(g.bossAttackWeights(e, g.hero, true)[index], 0);
@@ -141,3 +141,83 @@ console.log('PASS Mage selective suppression, native Thornfang and all captain p
   }
   console.log('PASS controlled suppression gates for', count, 'boss plans');
 }
+
+
+// Mage-only eligibility, priority, mana-free no-target attempts and flight.
+assert.equal(C.rules.resourceMode.manaEnabled, false);
+assert.equal(C.rules.heroTactics.mage.interrupt.projectileSpeed, 2000);
+assert.equal(C.rules.balance.friendlyProjectiles.skillSpeed, 550);
+{
+  const { g, e } = arena();
+  const other = g.makeEnemy({ species: 'wraith', name: 'Special caster', level: 1,
+    hp: 10000, damage: 0, gold: 0, xp: 0 }, { x: 1280, y: 1200 });
+  g.zone().enemies.push(other);
+  other.aggro = true;
+  g.manualHeroTargetId = g.s.heroTarget = e.id;
+  g.manualHeroTargetZone = g.zoneId;
+  g.manualHeroTargetLocked = true;
+  e.telegraph = null;
+  e.rangedAim = { timer: 0.5 };
+  const cd = g.hero.cd[2], mp = g.hero.mp;
+  assert.equal(g.skillManaCost(3), 0);
+  assert.equal(g.cast(3), false, 'ordinary aim is not a special');
+  assert.equal(g.hero.cd[2], cd);
+  assert.equal(g.hero.mp, mp);
+  e.rangedAim = null;
+  e.telegraph = { rogueMove: true, timer: 0.5 };
+  assert.equal(g.cast(3), false, 'prepared enemy Rogue move is excluded');
+  assert.equal(g.hero.cd[2], cd);
+  assert(g.startNightSkill(other, g.hero));
+  assert(g.cast(3), 'falls back to a lawful prepared special');
+  const p = g.s.projectiles.find(p => p.effect === 'interrupt');
+  assert.equal(p.target, other.id);
+  assert.equal(p.speed, 2000);
+  assert.equal(g.manualHeroTargetId, e.id);
+  assert.equal(g.s.heroTarget, e.id);
+  assert.equal(g.manualHeroTargetLocked, true);
+  assert.equal(g.hero.mp, mp);
+}
+{
+  const { g, e } = arena();
+  const other = g.makeEnemy({ species: 'wraith', name: 'Near caster', level: 1,
+    hp: 10000, damage: 0, gold: 0, xp: 0 }, { x: 1120, y: 1200 });
+  g.zone().enemies.push(other);
+  other.aggro = true;
+  assert(g.startAttack(e, g.hero, 3));
+  assert(g.startNightSkill(other, g.hero));
+  g.manualHeroTargetId = g.s.heroTarget = e.id;
+  g.manualHeroTargetZone = g.zoneId;
+  g.manualHeroTargetLocked = true;
+  assert(g.cast(3));
+  assert.equal(g.s.projectiles.find(p => p.effect === 'interrupt').target, e.id,
+    'selected eligible caster wins over a closer warning');
+}
+{
+  const { g, e } = arena(8);
+  const point = Array.from({length: 16}, (_, i) => ({
+    x: g.hero.x + 580 * Math.cos(i * Math.PI / 8),
+    y: g.hero.y + 580 * Math.sin(i * Math.PI / 8),
+  })).find(p => g.line(g.hero, p) && g.rangedSegment(g.hero, p));
+  assert(point, 'long-range test needs a clear native ray');
+  Object.assign(e, point, { home: {...point} });
+  assert(g.startAttack(e, g.hero, 3));
+  assert(g.cast(3, e.id));
+  for (let i = 0; i < 16; i++) {
+    g.s.time += 0.02;
+    g.updateProjectiles(0.02);
+  }
+  assert(g.magePlanSuppressed(e, plans[3]), 'interrupt arrives within 0.32s near maximum reach');
+}
+{
+  const { g, e } = arena();
+  for (const role of ['paladin', 'mage', 'ranger', 'rogue']) {
+    g.hero.class = role;
+    const order = { type: 'move', x: 1200, y: 1300 };
+    g.hero.order = order;
+    assert(g.lockTappedEnemy(e, { approach: false }));
+    assert.equal(g.hero.order, order);
+    assert.equal(g.manualHeroTargetId, e.id);
+    assert(g.manualHeroTargetLocked);
+  }
+}
+console.log('PASS Mage reactive eligibility, targeting, flight and selection-only contract');

@@ -38,8 +38,10 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         );
         zone.enemies = [enemy];
         g.s.party = [g.unit('soldier', 520, 500)];
-        if (cls === 'mage' && slot === 3 && !charged)
-          enemy.rangedAim = { remaining: 0.4, max: 0.4, targetId: 'hero' };
+        if (cls === 'mage' && slot === 3 && !charged) {
+          enemy.species = 'wraith';
+          assert(g.startNightSkill(enemy, g.hero));
+        }
         const before = g.snapshot(),
           info = Ref.describe(g, slot),
           preview = Ref.changes(g, slot),
@@ -103,10 +105,11 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           near(p.interruptRecovery, m('interruptDebt'));
           near(p.interruptSuppression, 4.5 + 0.2 * (rank - 1));
           near(p.interruptSuppression, m('suppression'));
-          assert.equal(enemy.rangedAim, p.interruptAction, 'interrupt waits for contact');
+          assert.equal(enemy.telegraph, p.interruptAction, 'interrupt waits for contact');
+          assert.equal(p.speed, C.rules.heroTactics.mage.interrupt.projectileSpeed);
           enemy.cd = 0;
-          assert(g.interruptEnemyAction(enemy, p.interruptAction, p.criticalExecution, p.interruptRecovery));
-          assert.equal(enemy.rangedAim, null);
+          assert(g.interruptEnemyAction(enemy, p.interruptAction, p.criticalExecution, p.interruptRecovery, p.interruptSuppression));
+          assert.equal(enemy.telegraph, null);
           near(enemy.cd, m('interruptDebt'));
           assert(!g.interruptEnemyAction(enemy, p.interruptAction, p.criticalExecution, p.interruptRecovery));
         }
