@@ -18,6 +18,7 @@ function fly(g) {
 for (const interrupt of [false, true]) {
   const { g, e } = arena();
   assert(g.startAttack(e, g.hero, 3));
+  assert.equal(e.telegraph.total, 0.9);
   if (interrupt) assert(g.cast(3, e.id));
   let hit, retry, summon, prior = e.telegraph;
   const moves = [];
@@ -42,9 +43,9 @@ for (const interrupt of [false, true]) {
   assert.equal(g.bossOwnedSummons(e).length, 3);
   assert.equal(e.summonCd, 7);
   if (interrupt) {
-    assert(hit && retry >= hit + 4.5 && summon >= retry + 1.48);
+    assert(hit && retry >= hit + 4.5 && Math.abs(summon - retry - 0.9) < 0.021);
     assert(moves.includes(1) && moves.includes(2));
-  } else assert(Math.abs(summon - 1.5) < 0.021 && !hit);
+  } else assert(Math.abs(summon - 0.9) < 0.021 && !hit);
   console.log({ interrupt, hit, moves, retry, summon });
 }
 for (const mode of ['blocked', 'miss', 'stale', 'queue', 'legacy', 'reset', 'expiry']) {

@@ -87,7 +87,7 @@
       attack('cone', 0.8, 0.8),
       attack('circle', 1.3, 1.5, { landing: true, coefficient: 1.4 }),
       attack('line', 1.2, 1, { slow: true }),
-      attack('summon', 1.5, 1.5, { species: 'wolf', ranged: false }),
+      attack('summon', 0.9, 1.5, { species: 'wolf', ranged: false }),
     ],
     crypt: [
       attack('cone', 1, 1, { push: 45 }),
