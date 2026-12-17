@@ -3283,6 +3283,26 @@
     for (const lesson of lessons)
       if (!npeDone(lesson)) game.s.discovered[npePrefix + lesson] = true;
   }
+  // The reordered lessons are opt-in for deliberately created new adventures.
+  // Never hide previously available controls on an existing v4 save.
+  function guidedRogueOpening() {
+    return npeEnabled() && npeDone('guidedSequence') && game.hero.class === 'rogue' &&
+      game.definition().id === 'vale' && !game.s.quests['quest-barracks']?.paid;
+  }
+  function rememberFirstCharm() {
+    if (guidedRogueOpening() && !npeDone('firstCharm') &&
+        game.s.party.some((u) => game.isCharmedCompanion(u)))
+      markNpe('firstCharm');
+  }
+  function guidedRogueCharmPending() {
+    return guidedRogueOpening() && !npeDone('firstCharm') && !npeDone('charmBypass') &&
+      !npeDone('combatIntro') && !npeDone('manual');
+  }
+  function guidedRogueSkillPractice() {
+    return guidedRogueOpening() && npeDone('firstCharm') &&
+      !game.s.quests['quest-barracks']?.recallPracticed &&
+      !(npeDone('tap') && npeDone('charged'));
+  }
   function queueNpeArrival() {
     if (!npeEnabled() || npeDone('arrival') || npeArrivalOwner === game) return;
     npeArrivalOwner = game;
@@ -3302,11 +3322,15 @@
       !events.length ||
       !started ||
       !npeEnabled() ||
-      (npeDone('basic') && npeDone('manual'))
+      (npeDone('basic') && npeDone('manual') &&
+        (!guidedRogueOpening() || (npeDone('tap') && npeDone('charged'))))
     )
       return;
     const lessons = new Set();
     for (const e of events) {
+      if (e.type === 'rogueCharm' && e.actor === 'hero' &&
+          game.s.charmCaptures?.[e.companionId])
+        lessons.add('firstCharm');
       if (e.actor !== 'hero' || e.slot !== 1) continue;
       if (e.type === 'rogueBellBasic' || (e.type === 'heroSkillCast' && e.automaticBasic)) {
         lessons.add('basic');
@@ -3334,7 +3358,7 @@
     if (
       slot !== 1 ||
       !npeEnabled() ||
-      npeDone('manual') ||
+      (npeDone('manual') && !guidedRogueSkillPractice()) ||
       game.definition().id !== 'vale' ||
       game.hero.order?.navigation ||
       game.hero.order?.tapNPC != null
@@ -3412,7 +3436,8 @@
     const danger = adaptiveHudState.pressure;
     // Heal shares the grid but has its own availability and emphasis.
     for (let slot = 1; slot <= 8; slot++)
-      show('skill-' + slot, !town && introduced, danger || lesson?.control === 'skill-1');
+      show('skill-' + slot, !town && introduced && !guidedRogueCharmPending(),
+        danger || lesson?.control === 'skill-1');
     show('quick-items', !town, danger || game.hero.hp < game.hero.maxHp || !!game.queuedRangerHeal());
     for (const id of ['target-button', 'recall-button', 'squad-button']) {
       const target = id === 'target-button';
@@ -3429,6 +3454,7 @@
     const es = language === 'es';
     const say = (en, spanish) => (es ? spanish : en);
     const phone = platform.mode === 'phone';
+    rememberFirstCharm();
     const charmLesson =
       game.hero.class === 'rogue' &&
       game.tutorialStage() === 'charm' &&
@@ -3450,6 +3476,44 @@
     const openingRegion = game.definition().id === 'vale';
     if (!openingRegion && (!adaptivePhone() || npeDone('combatIntro'))) return charmLesson;
     if (town && charmLesson) return charmLesson;
+    if (guidedRogueCharmPending() && !town) {
+      if (charmLesson) return {
+        charmLesson: true,
+        text: say(
+          'Basic attacks\nApproach a monster to attack it automatically with your bell. Only these attacks can charm it.',
+          'Ataques básicos\nAcércate a un monstruo para atacarlo automáticamente con tu cascabel. Solo estos ataques pueden encantarlo.',
+        ),
+      };
+      return { text: say('Speak to the Captain in town.', 'Habla con el capitán en el pueblo.') };
+    }
+    if (guidedRogueSkillPractice() && !town) {
+      markNpe('combatIntro');
+      const key = phone ? 'ATK' : input.key('skill1');
+      const normal = !npeDone('tap');
+      const nearby = npeNearbyHostiles();
+      if (!nearby.length) return {
+        text: say('Find another monster to practice your skills.',
+          'Busca otro monstruo para practicar tus habilidades.'),
+      };
+      return {
+        control: 'skill-1',
+        text: normal
+          ? say(
+              'Your basic attacks continue automatically. Tap ' + key + ' to use a normal skill.',
+              'Tus ataques básicos siguen siendo automáticos. Pulsa ' + key + ' para usar una habilidad normal.',
+            )
+          : say(
+              'Hold ' + key + ' until the skill is charged, then release it.',
+              'Mantén pulsado ' + key + ' hasta que se cargue la habilidad y luego suéltalo.',
+            ),
+      };
+    }
+    if (guidedRogueOpening() && npeDone('firstCharm') &&
+        npeDone('tap') && npeDone('charged') &&
+        !game.s.quests['quest-barracks']?.recallPracticed) {
+      return { text: say('Return to the Captain with your companion.',
+        'Regresa con tu compañero a ver al capitán.') };
+    }
     if (town && npeDone('movement') && npeDone('interaction')) return null;
     if (
       !npeDone('manual') ||
@@ -5772,8 +5836,10 @@
       new Campaign(mode, heroClass, Math.random, { succession }),
     );
     if (heroName) candidate.nameHero(heroName);
-    if (mode === 'normal' || mode === 'nightmare')
+    if (mode === 'normal' || mode === 'nightmare') {
       candidate.s.discovered[npePrefix + 'enabled'] = true;
+      candidate.s.discovered[npePrefix + 'guidedSequence'] = true;
+    }
     try {
       persistence.writeCandidate(candidate);
     } catch (_) {
@@ -7673,6 +7739,20 @@
         game.tutorialBarracksReady(),
       ),
       ...(appUpdateReady ? [action('Install available game update', updateApp)] : []),
+      ...(guidedRogueCharmPending()
+        ? [action(
+            language === 'es' ? 'Mostrar habilidades' : 'Show skills',
+            () => {
+              markNpe('charmBypass', 'combatIntro');
+              save();
+              closeMenu();
+              updateHUD();
+            },
+            language === 'es'
+              ? 'Puedes usar tus habilidades antes de conseguir tu primer compañero.'
+              : 'You can use your skills before finding your first companion.',
+          )]
+        : []),
       action(
         'Map and travel routes',
         () => showMap(openMain),
@@ -11255,6 +11335,9 @@
     const navigating = visibleNavigationRoute();
     cancelNavigationButton.hidden = !navigating;
     const lesson = npeHint();
+    const concealForCharm = guidedRogueCharmPending();
+    for (let slot = 1; slot <= 8; slot++)
+      $('skill-' + slot)?.classList.toggle('npe-charm-concealed', concealForCharm);
     if (adaptive) {
       // One bounded snapshot during the existing 150ms HUD update, never per render.
       const nearby = (entity, distance) =>

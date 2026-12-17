@@ -33,6 +33,7 @@ for (const language of ['en', 'es']) {
     const newGame = first.scope.Prototype.game;
     assert.equal(newGame.hero.class, cls);
     assert(has(newGame, 'enabled'), 'only a deliberately created run is enrolled');
+    assert(has(newGame, 'guidedSequence'), 'new run opts into reordered lessons');
     assert(has(Campaign.restore(JSON.parse(first.storage.get('azeroth-v4-normal'))), 'enabled'));
     // Landscape geometry represents a compact left vitals dock with no
     // update action. The opening premise alone may cover that dock.
@@ -95,6 +96,10 @@ for (const language of ['en', 'es']) {
     assert(!has(restored, 'tap') && !has(restored, 'charged'));
     api.closeMenu();
 
+    // This existing pursuit/queue regression also exercises backward
+    // compatibility for an enrolled pre-redesign Rogue save. The new
+    // sequence has its own native Charm and two-form regression below.
+    if (cls === 'rogue') delete g.s.discovered[prefix + 'guidedSequence'];
     // Controlled native combat fixture, not an earned campaign playthrough.
     // All lessons below are observed from the production cast resolvers.
     completeFieldOpening(g);
@@ -269,3 +274,78 @@ for (const language of ['en', 'es']) {
   }
 }
 console.log('PASS new-game arrival and native lesson receipts, four classes and both languages');
+
+ // Reordered Rogue introduction: use a real Captain, real automatic Charm
+ // and native casts in a controlled combat fixture. No fabricated ally or
+ // tutorial completion flag. This is not an earned campaign playthrough.
+for (const language of ['en', 'es']) {
+  let now = 0;
+  const app = shell(language, 'rogue', {
+    now: () => now, location: {search:'?experience=phone'}, stayOnTitle: true, seedSave: false,
+  });
+  const e = app.elements, api = app.scope.Prototype;
+  const buttons = () => e.get('modal-actions').children;
+  e.get('title-new').click();
+  buttons().filter(b => b.classList.contains('class-character-choice'))[3].click();
+  buttons().find(b => /^(Begin Adventure|Comenzar aventura)/.test(b.textContent)).click();
+  const g = api.game;
+  for (const b of e.get('skills').children) e.set(b.id, b);
+  app.frame(now);
+  const captain = g.zone().npcs.find(n => n.kind === 'recruiter');
+  Object.assign(g.hero, {x: captain.x, y: captain.y});
+  e.get('touch-interact-button').click();
+  buttons().find(b => /^(Find your first companion|Consigue tu primer compañero)/.test(b.textContent)).click();
+  completeFieldOpening(g);
+  Object.assign(g.hero, {x:1100,y:600,order:null,basicCd:0,hp:1000,maxHp:1000,mp:1000,maxMp:1000});
+  g.s.thornHeroInitiated = true;
+  g.s.mercyTime = 0;
+  g.zone().props = [];
+  g.zone().buildings = [];
+  g.zone().npcs = [];
+  g.updateEnemies = g.updateParty = g.updatePacks = g.updateElites = () => {};
+  g.updateNight = () => {};
+  api.renderer.screen = () => ({x:150,y:150});
+  const make = name => {
+    const foe = g.makeEnemy({species:'goblin',name,level:1,hp:100000,damage:0,gold:0,xp:0},
+      {x:g.hero.x+55,y:g.hero.y});
+    foe.aggro = true;
+    return foe;
+  };
+  const foe = make('Charm lesson fixture');
+  g.zone().enemies = [foe];
+  api.updateHUD();
+  const skill = e.get('skill-1');
+  assert(skill.classList.contains('npe-charm-concealed'));
+  assert(!has(g,'combatIntro'), 'manual lesson has not begun');
+  g.s.rogueCharmRng = 12345;
+  assert(g.castMovementBasic(), 'native automatic bell hit');
+  assert(g.s.party.some(u => g.isCharmedCompanion(u)), 'lawful Charm');
+  const other = make('Manual skill lesson fixture');
+  g.zone().enemies = [other];
+  g.rogueCharmAttempt = () => false;
+  g.hero.basicCd = 100;
+  const step = seconds => {
+    for(let left=seconds;left>1e-7;left-=0.025) {
+      now += Math.min(left,0.025)*1000;
+      app.frame(now);
+    }
+    api.updateHUD();
+  };
+  step(0.25);
+  assert(has(g,'firstCharm'));
+  assert(!skill.classList.contains('npe-charm-concealed'));
+  assert(!skill.classList.contains('hud-concealed'));
+  g.hero.cd[0] = g.hero.chargedCd[0] = 0;
+  assert(g.cast(1,other.id,false), 'native normal skill');
+  step(0.25);
+  assert(has(g,'tap') && !has(g,'charged'));
+  // Reset cooldowns solely to isolate the second native receipt.
+  g.hero.cd[0] = g.hero.chargedCd[0] = 0;
+  assert(g.cast(1,other.id,true), 'native charged skill');
+  step(0.25);
+  assert(has(g,'tap') && has(g,'charged'));
+  assert(api.save());
+  const restored = Campaign.restore(g.snapshot());
+  assert(has(restored,'firstCharm') && has(restored,'tap') && has(restored,'charged'));
+}
+console.log('PASS reordered Rogue first Charm and separate native normal/charged receipts');

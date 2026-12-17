@@ -2052,3 +2052,10 @@ body.menu-open::before {
 #modal[data-view='report-problem'] #modal-description .skill-note {
   white-space: pre-line;
 }
+
+/* Only a newly enrolled Rogue's first Charm lesson conceals manual skills.
+   Native casts, hotkeys and the explicit menu bypass are not gated. */
+#skills > button.npe-charm-concealed {
+  visibility: hidden;
+  pointer-events: none;
+}

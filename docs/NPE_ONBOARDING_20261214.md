@@ -4,7 +4,20 @@
 
 > **17 December interface follow-up, draft #944:** The owner-approved [definitive Adaptive HUD contract](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) requires contextual tutorial reconciliation for Floating default, skill-group introduction, town hiding, four-second joystick-command reveal and the existing Captain Recall exception. Preserve NPE native lesson facts, Rogue ordering, bilingual short guidance and ordinary save lifecycle. The published NPE implementation below remains historical evidence; #944 implements the new presentation on its draft branch. The additive combatIntro discovery records the start of the lesson separately from manualInput and a successful cast. See the tracker for current validation. Do not reopen #927 or treat #944 as published.
 
-## Superseding owner direction
+## 17 December 2026 — owner-approved revised sequence (active draft #954)
+
+This replaces the earlier recommendation that one manual form suffices for the Rogue's introductory practice, and the earlier teaching order that introduced manual attacks before lawful Charm. It does not create a mandatory campaign gate or change combat mechanics. New adventures opt in using additive v4 discovery facts. Existing saves retain their earned progress and available controls.
+
+1. Arrival, movement, Captain.
+2. Rogue first Charm using automatic basic bell attacks only as the teaching focus. Manual controls concealed initially, explicit menu bypass available, native gameplay remains legal. No guaranteed capture or artificial recruit. A valid first Charm is remembered even if that companion later falls.
+3. In the field, introduce the first manual skill, observe real normal and charged executions separately, then prompt return to Captain. Do not confuse automatic damage with a manual cast. Other classes receive class-appropriate combat/company lessons.
+4. Captain return, real companion Recall and shared Millhaven tour (Quest Board, Supplies, Refuge; one meaningful visit at a time). Use native guidance, markers and navigation; introductory Board visit is separate from advanced Board/map/Cellars/Codex chapter.
+5. Guide first free Basic Barracks only after the tour in the recommended sequence. Keep independent legal construction, native quests/rewards, recovery and v4 compatibility intact.
+6. Advanced lessons (queue, target lock, talents, gathering) when relevant. Do not force completion of every teaching variation or strand a player who advances independently.
+
+**Implementation checkpoint:** first slice in #954 introduces the new Rogue pre-Charm concealment and menu bypass, distinct native normal/charged receipts after lawful capture, and return cue. Shared tour, its Captain handoff and later Barracks/advanced-lesson reconciliation remain outstanding; do not claim the entire sequence is implemented. Tests include controlled native receipts, not earned continuous play. Previous exact head `9ecbf812` passed focused, menu, PWA and targeted Pixi acceptance. Current candidate requires exact-head checks, browser/player visual review and earned progression. Writing Training is mandatory for all new player-facing text per AGENTS.md, and the current owner-approved wording remains authoritative.
+
+## Earlier owner direction (superseded where inconsistent)
 
 Assume familiarity with action RPGs. Gameplay first; minimum instructional copy and native control highlights; recognize real actions rather than require every variation. No forced combat, new training dungeon, quest/reward or progression gate. Preserve the three existing tutorial quests and the Rogue's lawful Charm route.
 
