@@ -3072,6 +3072,18 @@
       // A previously Charmed but fallen/resting ally is not a first Charm.
       // A non-Charmed pet must not masquerade as Rogue's first lawful Charm.
       const showPracticed = practiced && (!rogue || charmReady);
+      const guided = game.guidedTownTourActive();
+      const visit = game.tutorialTownVisit();
+      const es = getLanguage() === 'es';
+      const say = (en, spanish) => es ? spanish : en;
+      const recallExplanation = say(
+        'Your companions fight alongside you. Use Recall to call them back. They will stay close to you and defend themselves for five seconds. Use Recall again if you want to end the order sooner.',
+        'Tus compañeros combaten a tu lado. Usa Reagrupar para llamarlos de vuelta. Permanecerán cerca de ti y se defenderán durante cinco segundos. Si quieres cancelar la orden antes, pulsa Reagrupar de nuevo.',
+      );
+      const tourExplanation = say(
+        'Before leaving Millhaven, get to know the services available here. Visit the Quest Board, the Supplies and the Refuge.',
+        'Antes de salir de Millhaven, conoce los servicios del pueblo. Visita el tablón de misiones, los suministros y el refugio.',
+      );
       const conventionalIntro = {
         paladin: 'Your Paladin fights up close alongside the Soldier. Your Ranger companion attacks from range and can heal. Recall brings both companions back to you.',
         mage: 'Your Mage casts from range while the Soldier fights up close. Your Ranger companion supports from range and can heal. Recall brings both companions back to you.',
@@ -3085,13 +3097,19 @@
       openMenu(
         rogue && !charmOwned && !charmReady ? 'Charm' : 'Meet your company',
         showPracticed
-          ? 'Recalled!\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\nPress Recall again to cancel early; the button shows when it is active.\n\nNext: build your first Barracks for FREE.'
-          : rogue ? rogueIntro : conventionalIntro[game.hero.class],
+          ? guided && visit ? tourExplanation
+            : 'Recalled!\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\nPress Recall again to cancel early; the button shows when it is active.\n\nNext: build your first Barracks for FREE.'
+          : guided && canPractice
+            ? (rogue ? say('You have found your first companion.\n\n', 'Ya tienes tu primer compañero.\n\n') :
+                say('Your Soldier fights up close. Your Ranger attacks from a distance and can heal you.\n\n',
+                  'Tu soldado combate de cerca. Tu Ranger ataca a distancia y puede curarte.\n\n')) + recallExplanation
+            : rogue ? rogueIntro : conventionalIntro[game.hero.class],
         [
           ...(showPracticed
             ? [
                 action('Continue', () => {
                   if (getGame().hasAnyBarracks()) closeMenu();
+                  else if (guided && getGame().tutorialTownVisit()) closeMenu();
                   else {
                     getGame().briefBarracks();
                     barracksBasics(back);
@@ -3189,8 +3207,8 @@
       const g = getGame(),
         tutorial = g.s.quests['quest-barracks'];
       if (tutorial && !tutorial.paid &&
-          (g.s.expeditionRank || 1) === 1 &&
-          ['captain', 'charm', 'recall', 'brief-barracks'].includes(g.tutorialStage()))
+          ((g.s.expeditionRank || 1) === 1 || g.guidedTownTourActive()) &&
+          ['captain', 'charm', 'recall', 'brief-barracks', 'tour-board', 'tour-supplies', 'tour-refuge'].includes(g.tutorialStage()))
         companionBasics(back);
       else {
         g.briefCompanions();

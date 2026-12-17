@@ -2938,6 +2938,10 @@
       if (game.zoneId !== 'vale') return false;
       // The two existing ! cues serve the tutorial's real current chapter,
       // not an arbitrary party-size rule or an unrelated discovery marker.
+      const visit = game.tutorialTownVisit();
+      if (visit) return visit === 'board' ? entity.kind === 'quests' && entity.id === 'board'
+        : visit === 'supplies' ? entity.kind === 'supplier'
+        : entity.kind === 'rest' && entity.id === 'rest';
       if (entity.kind === 'recruiter')
         return game.tutorialStage() === 'captain' ||
           game.tutorialStage() === 'brief-barracks';

@@ -1315,6 +1315,12 @@
         // even if the player built independently before visiting the Captain.
         if (this.hasAnyBarracks())
           return nearest(z.buildings.filter((b) => b.kind === 'barracks' && b.progress < 4)) || null;
+        const visit = this.tutorialTownVisit();
+        if (visit) {
+          const target = z.npcs.find(n => visit === 'board' ? n.kind === 'quests' && n.id === 'board'
+            : visit === 'supplies' ? n.kind === 'supplier' : n.kind === 'rest' && n.id === 'rest');
+          if (target) return target;
+        }
         if (!state.captainBriefed || (state.recallPracticed && !state.barracksBriefed))
           return z.npcs.find((n) => n.kind === 'recruiter') || null;
         return null;
@@ -1433,6 +1439,9 @@
             return this.activeLivingParty().length
               ? 'Try Recall squad to bring your companions back to you.'
               : 'Recover a fallen companion or activate a resting ally before practicing Recall.';
+          case 'tour-board': return 'Visit the Quest Board in Millhaven.';
+          case 'tour-supplies': return 'Visit Millhaven Supplies.';
+          case 'tour-refuge': return 'Visit the Refuge in Millhaven.';
           case 'construction':
             return this.activeLivingParty().some((u) => u.order?.type === 'build')
               ? 'Construction in progress · keep an eligible companion assigned until complete'
@@ -3849,6 +3858,28 @@
         return !!p && p.active && !p.paid && !p.closedByPeace;
       });
     }
+    guidedTownTourActive() {
+      const d = this.s.discovered, p = this.s.quests['quest-barracks'];
+      return d['npe:v1:guidedSequence'] === true && !!p && !p.paid &&
+        !p.barracksBriefed && !this.hasAnyBarracks() &&
+        this.definition().id === 'vale';
+    }
+    tutorialTownVisit() {
+      if (!this.guidedTownTourActive() || this.zoneId !== 'vale') return null;
+      const d = this.s.discovered, p = this.s.quests['quest-barracks'];
+      const refugeVisited = d['vale:refuge-help:rest'] === true;
+      const wounded = this.hero.hp < this.hero.maxHp ||
+        this.activeLivingParty().some(u => u.hp < u.maxHp);
+      if (!refugeVisited && wounded && p.captainBriefed && (d['npe:v1:basic'] || d['npe:v1:manual']) &&
+          (this.hero.class !== 'rogue' || d['npe:v1:firstCharm']) &&
+          (this.inTownProtection() || (d['npe:v1:tap'] && d['npe:v1:charged'])))
+        return 'refuge';
+      if (!p.recallPracticed) return null;
+      if (!d['vale:quest-board-intro']) return 'board';
+      if (!d['npe:v1:tour-supplies']) return 'supplies';
+      if (!refugeVisited) return 'refuge';
+      return null;
+    }
     tutorialStage() {
       const p = this.s.quests['quest-barracks'];
       if (!p || p.paid) return 'complete';
@@ -3859,6 +3890,8 @@
       if (this.hero.class === 'rogue' && !this.activeLivingParty().some((u) => this.isCharmedCompanion(u)))
         return 'charm';
       if (!p.recallPracticed) return 'recall';
+      const visit = this.tutorialTownVisit();
+      if (visit) return 'tour-' + visit;
       return p.barracksBriefed ? 'barracks' : 'brief-barracks';
     }
     completeTutorialQuest(p, id) {

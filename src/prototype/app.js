@@ -835,6 +835,9 @@
     'Find your first Charmed companion': 'Encuentra tu primer compañero encantado',
     'Charm': 'Encantamiento',
     'Find your first companion': 'Consigue tu primer compañero',
+    'Visit the Quest Board in Millhaven.': 'Visita el tablón de misiones de Millhaven.',
+    'Visit Millhaven Supplies.': 'Visita el puesto de suministros de Millhaven.',
+    'Visit the Refuge in Millhaven.': 'Visita el refugio de Millhaven.',
     'Leave town and try to charm a monster.': 'Sal del pueblo y prueba a encantar un monstruo.',
     'As a Rogue, you have the ability to turn certain monsters into your companions.\n\nEach time you hit one of these monsters with an automatic bell attack, you have a 12% chance of charming it, provided it survives the hit.\n\nIf you succeed, it will stop being your enemy and join you.':
       'Como Pícara, tienes la capacidad de convertir a ciertos monstruos en tus compañeros.\n\nCada vez que golpeas a uno de estos monstruos con un ataque automático de tu cascabel, tienes un 12 % de probabilidad de encantarlo, siempre que sobreviva al golpe.\n\nSi lo consigues, dejará de ser tu enemigo y se unirá a ti.',
@@ -3625,7 +3628,16 @@
   function renderNpeHint(lesson) {
     const host = $('status');
     const combatLesson = lesson?.control === 'skill-1' || lesson?.control === 'target-button';
-    const contextual = combatLesson || lesson?.charmLesson || recallPractice ? null : contextualMenuHint();
+    const visit = activePlay() && game.tutorialTownVisit();
+    const tourHint = visit && !combatLesson && !game.refugeThreat()
+      ? { text: language === 'es'
+          ? ({ board: 'Visita el tablón de misiones de Millhaven.', supplies: 'Visita el puesto de suministros de Millhaven.', refuge: 'Acércate al refugio. Allí podrás descansar y recuperarte.' })[visit]
+          : ({ board: 'Visit the Quest Board in Millhaven.', supplies: 'Visit Millhaven Supplies.', refuge: 'Visit the Refuge. You can rest and recover there.' })[visit] }
+      : null;
+    if (tourHint) lesson = tourHint;
+    else if (activePlay() && game.guidedTownTourActive() && game.tutorialStage() === 'brief-barracks')
+      lesson = { text: language === 'es' ? 'Regresa a ver al capitán.' : 'Return to the Captain.' };
+    const contextual = combatLesson || lesson?.charmLesson || tourHint || recallPractice ? null : contextualMenuHint();
     const hint = contextual ? { text: contextual } : recallPractice && activePlay()
       ? { text: language === 'es' ? 'Pulsa Reagrupar para llamar a tus compañeros.' : 'Tap Recall squad to bring your companions back.' }
       : lesson;

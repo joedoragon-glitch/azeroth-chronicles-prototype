@@ -279,3 +279,25 @@ for (const cls of ['paladin','mage','ranger']) {
   assert(C.restore(g.snapshot()).s.party.every(u=>u.hp>0));
 }
 console.log('PASS Captain emergency recovery preserves original company');
+
+ // Isolate tour routing; genuine service interactions need shell coverage.
+for (const cls of ['paladin','mage','ranger']) {
+  const g = fresh(cls);
+  g.s.discovered['npe:v1:guidedSequence']=true;
+  g.briefCompanions();
+  assert(g.recallParty());
+  assert.equal(g.tutorialStage(),'tour-board');
+  assert.equal(g.questDestination('quest-barracks').id,'board');
+  g.s.discovered['vale:quest-board-intro']=true;
+  assert.equal(g.tutorialStage(),'tour-supplies');
+  g.s.discovered['npe:v1:tour-supplies']=true;
+  assert.equal(g.tutorialStage(),'tour-refuge');
+  const refuge=g.questDestination('quest-barracks');
+  Object.assign(g.hero,{x:refuge.x,y:refuge.y});
+  assert(g.acknowledgeRefuge(refuge));
+  assert.equal(g.tutorialStage(),'brief-barracks');
+  g.briefBarracks();
+  assert.equal(g.tutorialStage(),'barracks');
+  assert.equal(C.restore(g.snapshot()).tutorialStage(),'barracks');
+}
+console.log('PASS guided tour stage routing');
