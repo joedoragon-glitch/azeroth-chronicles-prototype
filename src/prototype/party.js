@@ -3499,6 +3499,26 @@
         if (this.treatCompanions(treatment.companionIds, treatment.heroWounded === true))
           this.s.companionCareRequests.treatment = null;
       }
+      captainRecoveryAssistanceAvailable() {
+        const p = this.s.party;
+        const captain = this.zone().npcs.find(n => n.kind === 'recruiter');
+        return ['normal', 'nightmare'].includes(this.s.mode) && this.zoneId === 'vale' &&
+          this.hero.class !== 'rogue' && (this.s.expeditionRank || 1) === 1 &&
+          p.length === 2 && p.some(u => u.type === 'soldier') && p.some(u => u.type === 'archer') &&
+          p.every(u => u.hp <= 0 && !u.expeditionId && !u.charmOrigin) &&
+          this.hero.gold < 2 * this.companionRecoveryCost() &&
+          !!captain && this.interactionDistance(captain) <= 115 &&
+          !this.companionServiceReason();
+      }
+      captainRecoveryAssistance() {
+        if (!this.captainRecoveryAssistanceAvailable()) return false;
+        const fallen = this.s.party.slice();
+        for (const u of fallen) {
+          this.restoreFallenCompanion(u);
+          this.removeCompanionRecoveryRequest(u.id);
+        }
+        return true;
+      }
       recover(companionId = null) {
         const request = this.companionCareCandidate('recovery', null, companionId);
         const reason = this.companionCareReason('recovery', request);
@@ -3508,6 +3528,9 @@
         }
         const dead = this.companionCareTargets('recovery', request)[0];
         if (!this.spend(this.companionRecoveryCost())) return false;
+        return this.restoreFallenCompanion(dead);
+      }
+      restoreFallenCompanion(dead) {
         const id = dead.id,
           active = dead.active !== false,
           charmOrigin = dead.charmOrigin ? { ...dead.charmOrigin } : null,

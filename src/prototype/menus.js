@@ -1145,7 +1145,25 @@
         healCost = getGame().rangerSupportCost('health'),
         manaCost = getGame().rangerSupportCost('mana');
       if (!advanced) {
-        getGame().unloadCompanyTribute(n);
+        const g = getGame();
+        g.unloadCompanyTribute(n);
+        if (g.zoneId === 'vale' && g.zone().npcs.includes(n) && n.kind === 'supplier' &&
+            g.s.discovered['npe:v1:guidedSequence'] === true)
+          g.s.discovered['npe:v1:tour-supplies'] = true;
+        if ((g.s.expeditionRank || 1) < 2 && g.zoneId === 'vale' &&
+            g.s.discovered['npe:v1:guidedSequence'] === true) {
+          const es = getLanguage() === 'es';
+          openMenu(
+            n.name,
+            es
+              ? 'Aquí puedes entregar el tributo que recuperen tus compañeros a cambio de coronas. Para enviarlos a recoger tributo, primero tendrás que rescatar a Mira y aprender el rango 2 de Expedición.'
+              : 'Here you can exchange the tribute your companions recover for crowns. Before you can send them to collect tribute, you will need to rescue Mira and learn Expedition Rank 2.',
+            [],
+            back,
+            { view: 'npc-service-catalog' },
+          );
+          return;
+        }
         openMenu(
           n.name,
           manaEnabled
@@ -2825,7 +2843,33 @@
       }
       const rank = getGame().s.expeditionRank || 1,
         returnHere = () => barracksMenu(b, back),
-        tonic = barracksTonicAction(b, back),
+        tonic = barracksTonicAction(b, back);
+      const g = getGame();
+      // Only simplify an enrolled beginner with no earned additional services.
+      if (g.s.discovered['npe:v1:guidedSequence'] === true &&
+          rank === 1 && !b.full && !g.peace && !tonic &&
+          !g.s.keeperPact && !g.barracksSpecialists().length &&
+          !g.petCollection().some(row => row.state !== 'Locked') &&
+          !g.s.recruitmentRequest && !b.queue && !b.upgradePaid) {
+        const es = getLanguage() === 'es';
+        openMenu(
+          'Basic Barracks',
+          es ? 'Tu base en el campo. Aquí puedes recuperarte de los combates y organizar tu compañía.'
+             : 'Your base in the countryside. Here you can recover from battle and manage your company.',
+          [
+            careChoice('treatment', b.id, returnHere),
+            action('Recovery', () => barracksRecoveryMenu(b, returnHere),
+              es ? 'Recupera a tus compañeros caídos.' : 'Recover your fallen companions.'),
+            action('Manage active group', () => barracksGroupMenu(b, returnHere),
+              es ? 'Elige quién te acompaña y quién queda en reserva.' : 'Choose who travels with you and who stays in reserve.'),
+            expeditionBarracksAction(b, back, returnHere),
+          ],
+          back,
+          { view: 'barracks-hub' },
+        );
+        return;
+      }
+      const
         // Both completed Barracks types share one service hierarchy.
         // Full-only services remain discoverable in their matching category.
         services = [
@@ -3004,6 +3048,18 @@
         back,
       );
     }
+    function captainAssistanceAction(back) {
+      return action(
+        getLanguage() === 'es' ? 'Recuperar a tus compañeros sin coste' : 'Recover your companions for free',
+        () => {
+          getGame().captainRecoveryAssistance();
+          companionBasics(back);
+        },
+        getLanguage() === 'es'
+          ? 'El capitán cubrirá el coste de recuperación de ambos compañeros.'
+          : 'The Captain will cover the cost of recovering both companions.',
+      );
+    }
     function companionBasics(back = closeMenu) {
       getGame().briefCompanions();
       const game = getGame();
@@ -3043,13 +3099,15 @@
                 }),
               ]
             : []),
-          ...(canPractice
+          ...(game.captainRecoveryAssistanceAvailable()
+            ? [captainAssistanceAction(back)]
+            : canPractice
             ? [action('Practice Recall squad', () => practiceRecall(() => companionBasics(back)))]
             : [action(
                 rogue
                   ? charmOwned ? 'Recover or Charm a companion' : 'Find your first companion'
                   : 'Recover a companion first',
-                () => rogue && charmOwned ? townRecruitmentMenu(back) : closeMenu(),
+                () => (rogue && charmOwned) || !rogue ? townRecruitmentMenu(back) : closeMenu(),
                 rogue
                   ? charmOwned
                     ? 'Recover a fallen Charmed ally at the Captain, or Charm another eligible monster.'
@@ -3088,6 +3146,7 @@
       const recruitmentLocked =
         (getGame().s.expeditionRank || 1) < 2 || getGame().rosterCount() >= 3;
       const actions = [
+        ...(getGame().captainRecoveryAssistanceAvailable() ? [captainAssistanceAction(back)] : []),
         action('Companion basics', () => companionBasics(reopen), 'Roles and Recall.'),
         ...((getGame().s.expeditionRank || 1) < 2
           ? [
