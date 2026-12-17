@@ -1,6 +1,10 @@
 # Sound design and audio production — current game
 
-## Greenwood travel · dev.306 candidate · 17 December 2026
+## Thornfang #953 owner-approved Candidate B
+
+The revised base and complementary TRUE response retain existing director gains (base .78, ordinary response .12, TRUE response .55), 116 BPM and the shared 16-bar loop. The ordinary arrangement gains accompaniment progressively through beats 8–20, tapering during beats 56–64. The previous TRUE combination is invariant before MP3 encoding. The owner accepted the audition, not yet live-device playback. [Exact sources and evidence](../tools/audio/thornfang-revisions.json). No runtime changes or other boss/music changes.
+
+## Greenwood travel · dev.306 published · 17 December 2026
 
 Greenwood uses its live town and winter estate footprints. A rest NPC and the four-second refuge hold no longer suppress night music. Preserve the 700-unit combat observation radius, 2.5-second release hold, boss precedence and existing settings. The following local rules supersede the original #785 travel timing within Greenwood.
 
