@@ -1,6 +1,6 @@
 # Sound design and audio production — current game
 
-## Greenwood travel · dev.304 candidate · 17 December 2026
+## Greenwood travel · dev.306 candidate · 17 December 2026
 
 Greenwood uses its live town and winter estate footprints. A rest NPC and the four-second refuge hold no longer suppress night music. Preserve the 700-unit combat observation radius, 2.5-second release hold, boss precedence and existing settings. The following local rules supersede the original #785 travel timing within Greenwood.
 
@@ -9,7 +9,7 @@ Greenwood uses its live town and winter estate footprints. A rest NPC and the fo
 - A separate entrance gain protects the handoff from combat automation. Initialize gain before scheduling playback so an early update cannot expose a silent encounter at unity. Other regions and special transitions retain their own fades.
 - Regression route from the audit uses a normal Paladin at (425,440), east at 300 units/s after 2.1 seconds. At night the old selector entered daylight at 6.00 s, then night at 6.94 s. With one controlled nearby hostile at 6.86 s the revised route keeps the night group throughout. The browser regression in [Phase 7](../tests/audio-phase7-browser.test.cjs) also checks the actual silent gain, group survival through refuge expiration and phase at dawn.
 
-These are controlled scenes. Physical-device and owner listening remain open. No save, campaign progression, enemy or safe-zone rule changes.
+These are controlled scenes. The owner approved the four recordings; live transition and combat-layer listening is deferred until normal gameplay after publication. The independent environmental browser test timed out at startup twice (run #49997658961), before mix scenarios. This is not a demonstrated musical defect or a passed test. No save, campaign progression, enemy or safe-zone rule changes. Earlier #785 timings below are historical for Greenwood only; other regions are unchanged.
 
 
 > **Current audio contract (15 December 2026):** Compact sound settings #929 were published in dev.298; the owner-approved 35% music default #928 is merged and published in dev.302. Master 33%, Ambience/Effects/Interface 100%, mute off; only fresh/missing preferences receive defaults. All explicit saved preferences, including zero, remain unchanged. Five native sliders and a labeled mute checkbox preserve channel levels while muted. [exact-main focused validation and Pages #49513807820](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49513807820) succeeded. The comparative acceptance below is complete; prior draft gates and alternate values are historical, not tasks to resume. Physical listening and the noted Highlands phone balance remain separate nonblocking follow-ups. See [Development state](DEVELOPMENT_STATE.md) for the current hosted release.

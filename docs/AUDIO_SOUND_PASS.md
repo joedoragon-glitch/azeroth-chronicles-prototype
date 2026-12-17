@@ -1,8 +1,8 @@
 # Soundtrack and sound identity — living creative reference
 
-## Greenwood outdoor score · 17 December 2026 · dev.304 candidate
+## Greenwood outdoor score · 17 December 2026 · dev.306 candidate
 
-The owner approved the six-step revision following the Millhaven listening audit. Q01 A and Q11 still govern the story. Keep the warmth of the inhabited Vale, allow some tension near patrolled estates and reserve fragile relief for global peace. The approved town master remains byte-identical. The four new arrangements await owner listening. This branch has no publication or device acceptance.
+The owner approved the six-step revision following the Millhaven listening audit. Q01 A and Q11 still govern the story. Keep the warmth of the inhabited Vale, allow some tension near patrolled estates and reserve fragile relief for global peace. The approved town master remains byte-identical. The owner personally listened to and approved the four exact arrangements for v0.9.2 on 17 December 2026. Further artistic refinement is deferred. Live gameplay listening remains open after publication. No device acceptance or publication is claimed by this candidate. The catalogue counts and production status in dated historical sections below refer to those earlier releases; the current candidate contains 148 recordings.
 
 | Where | Musical intent and current source |
 | --- | --- |

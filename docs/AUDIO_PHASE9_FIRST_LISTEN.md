@@ -1,6 +1,6 @@
 # Phase 9 — first soundtrack listening and owner creative review
 
-## Greenwood listening order · dev.304 candidate · 17 December 2026
+## Greenwood listening order · dev.306 candidate · 17 December 2026
 
 The October links below are historical reference recordings. Use these branch-relative links for the current outdoor comparison.
 
@@ -9,7 +9,7 @@ The October links below are historical reference recordings. Use these branch-re
 3. Visit the [winter approach](../assets/audio/music/settlement-vale.mp3), whose older catalogue name still mentions hearths. Compare the fragments with the [unchanged peace recording](../assets/audio/music/peace-vale.mp3).
 4. For the critical travel check leave town, meet a hostile within a second and let engagement lapse. Repeat at night from the rest point. Check for unwanted daylight, early percussion, gaps and restarts.
 
-The revision plan was approved. Final listening acceptance of the four new performances is open. The old 65-track index predates Millhaven Chamber.
+The owner personally listened to and approved all four exact revised recordings for v0.9.2 on 17 December 2026. No further prepublication creative ballot or offline comparison is required. The above listening order remains useful for optional gameplay acceptance after publication; physical-device transitions and combat layering are not yet accepted. The old 65-track index predates Millhaven Chamber.
 
 ## Historical October review
 

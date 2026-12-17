@@ -1,8 +1,8 @@
-## Greenwood replacement masters · 17 December 2026 · dev.304 candidate
+## Greenwood replacement masters · 17 December 2026 · dev.306 candidate
 
 For `place-vale`, `night-vale`, `action-vale` and `settlement-vale`, use [greenwood.py](../tools/audio/greenwood.py) and the [creative brief](AUDIO_SOUND_PASS.md). Run `python tools/audio/greenwood.py /tmp/greenwood` with NumPy, SciPy and FFmpeg. Compare the stereo output with [the four hash changes](../tools/audio/greenwood-revisions.json) and the active manifest. Render into scratch first. Historical Phase 7 hashes remain intact. The 65-ID browser test verifies both sides of each replacement. Do not restore the older masters by rerunning historical integration over these IDs.
 
-The approved town recording, global peace, boss arrangements, interiors, environmental beds and SFX stay intact. The technical candidate and its listening review are separate from publication.
+The approved town recording, global peace, boss arrangements, interiors, environmental beds and SFX stay intact. The owner approved the four exact replacement recordings on 17 December 2026. Do not re-render or recompose them for release. The candidate contains 148 registered recordings; catalogue counts and production checkpoints below are historical, not current instructions. Gameplay listening follows publication.
 
 ## Historical production record
 
