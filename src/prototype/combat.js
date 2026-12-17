@@ -1703,6 +1703,7 @@
                 p.comboClass || this.hero.class,
                 !!p.automaticBasic,
                 p.weakenAtRelease,
+                p.finisherRange,
               );
             if (landed && p.petSkillSlot) {
               const pet = this.s.party.find((unit) => unit.id === p.source && unit.type === 'pet');

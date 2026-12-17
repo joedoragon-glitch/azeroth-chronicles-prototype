@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 17 December 2026 — Mage automatic finisher reach (#934)
+
+Owner accepts current automatic damage and requests splash reach correction. Mage Arcane Wave reach now 400–470 by Skill 1 rank (+10/rank); preserve existing cone angle, damage, status-free identity, projectile contact and eligibility. No changes to other classes or automatic cadence. [Current handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026).
+
 ## 17 December 2026 — Mage Skill 6 interim balance (#934)
 
 Owner defers new spell design pending personal Mage play. Preserve Magic Shot and Focused Beam identities, unlock and Slow; approve 3s/7s independent cooldowns and (3 × Power + 20)/5 × Power damage, existing rank scale and charged preparation. Supersedes slot 6 shared recovery below. No Shatter/Meteor Strike implementation or release permission.

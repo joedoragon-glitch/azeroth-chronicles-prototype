@@ -1157,6 +1157,7 @@
     "Your / companion boon duration": "Duración del refuerzo propio y de los compañeros",
     'Combo damage': 'Daño del combo',
     'Third-hit splash': 'Daño de área del tercer golpe',
+    'Third-hit splash reach': 'Alcance de área del tercer golpe',
     'Base damage': 'Daño base',
     'Damage per pulse': 'Daño por pulso',
     'Damage per enemy': 'Daño por enemigo',

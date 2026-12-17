@@ -6829,7 +6829,7 @@
     finisher: {
       secondaryMultiplier: 0.55,
       paladin: { range: 150, halfAngle: 0.65, effect: 'cross-cleave' },
-      mage: { range: 210, halfAngle: 0.6, effect: 'arcane-wave' },
+      mage: { range: 400, rangeStep: 10, halfAngle: 0.6, effect: 'arcane-wave' },
       ranger: { range: 260, halfAngle: 0.5, effect: 'arrow-fan' },
     },
   };

@@ -317,3 +317,39 @@ for (const rank of [1, 4, 8])
       near(g.hero.chargedCd[5], 7 * ratio);
     }
 console.log('PASS Magic Shot and Focused Beam independent clocks, rank damage, contact payload and Journal parity');
+
+/* Mage finisher reaches ordinary projectile range from rank 1 and grows per rank. */
+for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
+  const g = new C('normal', 'mage', () => 0.99);
+  g.hero.skills[0] = rank;
+  const range = 400 + 10 * (rank - 1);
+  near(g.basicFinisherRange(), range);
+  near(Ref.describe(g, 1).auto.metrics.find(m => m.key === 'finisherReach').value, range);
+  const from = { x: 500, y: 500 };
+  const primary = { id: 'primary', x: 900, y: 500, hp: 1000 };
+  const inside = { id: 'inside', x: 500 + range - 1, y: 500, hp: 1000 };
+  const outside = { id: 'outside', x: 500 + range + 1, y: 500, hp: 1000 };
+  const side = { id: 'side', x: 500, y: 600, hp: 1000 };
+  const blocked = { id: 'blocked', x: 650, y: 510, hp: 1000 };
+  const neutral = { id: 'neutral', x: 650, y: 500, hp: 1000, neutral: true };
+  const protectedFoe = { id: 'protected', x: 660, y: 500, hp: 1000 };
+  g.zone().enemies = [primary, inside, outside, side, blocked, neutral, protectedFoe];
+  g.line = (_, e) => e !== blocked;
+  g.automaticHeroTargetAllowed = e => e !== protectedFoe;
+  const hits = [];
+  g.damage = (e, amount) => { hits.push([e.id, amount]); return true; };
+  assert.equal(g.basicComboFinisher(primary, from, 100, 'hero', 'mage', true), 1);
+  assert.equal(hits[0][0], 'inside');
+  near(hits[0][1], 55);
+  const receipt = g.effects.find(e => e.type === 'basicComboFinisher');
+  near(receipt.range, range);
+  near(receipt.halfAngle, 0.6);
+  if (rank === 8) {
+    hits.length = 0;
+    assert.equal(g.basicComboFinisher(primary, from, 100, 'hero', 'mage', true, undefined, 400), 0,
+      'in-flight release range cannot silently grow after a rank upgrade');
+  }
+  near(g.basicFinisherRange('paladin', rank), 150);
+  near(g.basicFinisherRange('ranger', rank), 260);
+}
+console.log('PASS ranked Mage Arcane Wave reach, unchanged splash damage, cone/LOS/eligibility and visual receipt');
