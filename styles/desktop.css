@@ -134,7 +134,6 @@ body[data-experience='desktop'] #hud button {
   text-align: center;
 }
 body[data-experience='desktop'] #hud #menu-button,
-body[data-experience='desktop'] #hero-stats,
 body[data-experience='desktop'] #objective,
 body[data-experience='desktop'] #status,
 body[data-experience='desktop'] #squad-button,
@@ -245,8 +244,10 @@ body[data-experience='desktop'] #hero-stats .wallet {
   display: none;
 }
 body[data-experience='desktop'] #hud #menu-button {
-  min-height: 36px;
-  font-size: 12px;
+  min-height: 44px;
+  padding: 0;
+  text-align: left;
+  font-size: inherit;
 }
 body[data-experience='desktop'] #hero-stats .hero-title {
   margin: 1px 0 4px;

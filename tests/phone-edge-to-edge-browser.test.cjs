@@ -15,7 +15,7 @@ const innerFixture = `<!doctype html><html><head>
 <link rel="stylesheet" href="./styles/phone.css"></head>
 <body data-experience="phone">
 <canvas id="world"></canvas>
-<div id="hud"><div id="hero-stats">HP 155 / 155</div><button id="menu-button">Menu</button></div>
+<div id="hud"><button id="menu-button" type="button" aria-label="Open game menu"><span id="hero-stats">HP 155 / 155</span></button></div>
 <div id="movement"><div id="joystick"><div id="stick"></div></div></div>
 <div id="skills"><button>ATK</button><button>Heal</button></div>
 <button id="recall-button">Recall</button><button id="target-button">Target</button>

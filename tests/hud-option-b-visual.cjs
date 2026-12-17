@@ -165,8 +165,8 @@ async function capture(page,label) {
         assert(m.x>=0&&m.y>=0&&m.x+m.width<=config.width+1&&m.y+m.height<=config.height+1,config.name+' Menu inside screen');
         if(config.phone){
           assert(m.width>=90&&m.height>=44,config.name+' readable touch Menu size');
-          assert((await page.locator('#menu-button').textContent()).toLowerCase().includes(config.spanish?'menú':'menu'),config.name+' localized Menu label present');
-          assert(!overlaps(m,controls['#hud']),config.name+' Menu and HP dock separate');
+          assert((await page.locator('#menu-button').getAttribute('aria-label')).toLowerCase().includes(config.spanish?'menú':'menu'),config.name+' localized accessible Menu label present');
+          assert(m.x>=hpDock.x && m.x+m.width<=hpDock.x+hpDock.width+1 && m.y>=hpDock.y && m.y+m.height<=hpDock.y+hpDock.height+1,config.name+' full hero menu action is inside the dock');
           assert(!overlaps(controls['#skills'],controls['#joystick']),config.name+' skill grid avoids joystick');
           assert(!overlaps(controls['#skills'],controls['#recall-button']),config.name+' skill grid avoids Recall');
           assert(!overlaps(controls['#skills'],controls['#target-button']),config.name+' skill grid avoids Target');
@@ -183,6 +183,23 @@ async function capture(page,label) {
         assert.equal(errors.length,0,config.name+' no page exceptions: '+errors.join(' | '));
         console.log('AZ_HUD_GEOMETRY '+config.name+' '+JSON.stringify(controls));
         await capture(page,config.name);
+        assert.equal(await page.locator('#menu-button #hero-stats').count(),1,'one real hero menu control');
+        for(const part of ['.hero-title', '.hp-count', '.hud-crowns']){
+          const control=page.locator('#hero-stats '+part);
+          if(config.phone) await control.tap(); else await control.click();
+          assert(await page.locator('#modal').isVisible(),config.name+' '+part+' opens Adventure');
+          await page.keyboard.press('Escape');
+          assert(await page.locator('#modal').isHidden(),config.name+' Escape closes Adventure');
+        }
+        if(!config.phone){
+          for(const key of ['Enter','Space']){
+            await page.locator('#menu-button').focus();
+            await page.keyboard.press(key);
+            assert(await page.locator('#modal').isVisible(),key+' opens Adventure from focused hero');
+            await page.keyboard.press('Escape');
+            assert(await page.locator('#modal').isHidden());
+          }
+        }
         if(config.phone) await page.locator('#menu-button').tap(); else await page.locator('#menu-button').click();
         assert(await page.locator('#modal').isVisible(),config.name+' Menu opens');
         if (config.phone && config.width > config.height) {

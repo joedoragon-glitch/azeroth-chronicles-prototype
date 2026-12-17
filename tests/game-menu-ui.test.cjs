@@ -15,7 +15,10 @@ for (const language of ['en', 'es']) {
   const back = () => e.get('close-button').click();
   const short = () =>
     assert(e.get('modal-description').textContent.trim().split(/\s+/).length <= 45);
-  e.get('menu-button').click();
+  const heroPanel = e.get('menu-button');
+  assert.equal(heroPanel.getAttribute('aria-label'), t('Open game menu', 'Abrir menú del juego'));
+  heroPanel.click();
+  title('Adventure menu', 'Menú de aventura');
   assert.equal(e.get('modal-actions').children.length, 6);
   assert(!e.get('modal-actions').children.some((b) =>
     b.textContent.startsWith(t('Codices of the Unforeseen', 'Códices de lo Imprevisto'))),

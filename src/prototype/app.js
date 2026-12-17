@@ -1874,7 +1874,6 @@
         localStorage.setItem(languageKey, language);
       } catch (_) {}
     }
-    $('menu-button').firstChild.textContent = language === 'es' ? '☰ Menú ' : '☰ Menu ';
     refreshUpdateNotice();
     $('talent-button').firstChild.textContent =
       language === 'es' ? 'Entrenamiento · ' : 'Training · ';
@@ -2018,11 +2017,11 @@
     button.textContent = tr('Update available');
     button.setAttribute('aria-label', tr('Install available game update'));
     button.disabled = appUpdateBusy || appReloadRequested;
-    $('menu-button').classList.toggle('update-ready', appUpdateReady);
-    $('menu-button').setAttribute(
-      'aria-label',
-      tr('Open game menu') + (appUpdateReady ? ' · ' + tr('Update available') : ''),
-    );
+    const heroPanel = $('menu-button'),
+      label = tr('Open game menu') + (appUpdateReady ? ' · ' + tr('Update available') : '');
+    heroPanel.classList.toggle('update-ready', appUpdateReady);
+    heroPanel.setAttribute('aria-label', label);
+    heroPanel.title = label + ' · Esc';
   }
   // Only the pre-title startup gate and an explicit Install action may check.
   // A browser-driven updatefound event can still expose a ready, opt-in update.
@@ -7451,7 +7450,14 @@
       action('Return to Main Menu', returnToTitleScreen),
     ]);
   }
+  // The status panel is the existing menu action, with native button semantics.
+  // Enter/Space activate it once, rather than also reaching the gameplay key map.
+  $('menu-button').onkeydown = $('menu-button').onkeyup = (e) => {
+    if (['Enter', 'Space'].includes(e.code)) e.stopPropagation();
+  };
   $('menu-button').onclick = (e) => {
+    e?.stopPropagation?.();
+    if (sceneTransition) return;
     audio.unlock();
     if (!started) showTitleScreen();
     else if (game.s.challenge.pending) successionMenu();
@@ -9891,8 +9897,6 @@
     if (e.target === canvas || e.target.closest?.('#hud, #skills, #movement, #modal, #message'))
       e.preventDefault();
   });
-  // Make readouts explicit tap targets so touch adjustment cannot choose a nearby button.
-  $('hero-stats').onclick = (e) => e?.stopPropagation?.();
   // Keep a briefly hidden live game paused and saved without discarding its
   // scene. A sustained interruption still enters the guarded title/Continue
   // recovery path. Classify on visibility return: iOS suspends background
@@ -10221,6 +10225,7 @@
     const prompt = $('desktop-interaction');
     const promptVisible = !phone && !prompt.hidden;
     const cancelVisible = !phone && !cancelNavigationButton.hidden;
+    const updateVisible = !$('update-button').hidden;
     const layout = [
       platform.mode,
       width,
@@ -10228,6 +10233,7 @@
       language,
       promptVisible ? prompt.textContent : '',
       cancelVisible,
+      updateVisible,
     ].join(':');
     if (layout !== state.layout) {
       state.layout = layout;
@@ -10238,19 +10244,20 @@
       let left = edge('left'),
         right = width - edge('right');
       let top = Math.max(8, hud.top);
+      const update = updateVisible ? $('update-button').getBoundingClientRect() : null;
       if (phone) {
-        const menuButton = $('menu-button').getBoundingClientRect();
-        if (landscape && menuButton.left - hud.right >= 304) {
+        const rightOfHud = update ? Math.min(right, update.left - 8) : right;
+        if (landscape && rightOfHud - hud.right >= 304) {
           left = Math.max(left, hud.right + 8);
-          right = Math.min(right, menuButton.left - 8);
+          right = rightOfHud;
         } else {
-          top = Math.max(hud.bottom, menuButton.bottom) + 8;
+          top = Math.max(hud.bottom, update?.bottom || 0) + 8;
         }
       } else {
         const dock = cancelVisible
           ? Math.min(hud.left, cancelNavigationButton.getBoundingClientRect().left)
           : hud.left;
-        right = Math.min(right, dock - 12);
+        right = Math.min(right, dock - 12, update ? update.left - 8 : Infinity);
         if (promptVisible) {
           const promptRect = prompt.getBoundingClientRect();
           if (right - promptRect.right >= 312) left = Math.max(left, promptRect.right + 12);
@@ -10518,14 +10525,14 @@
           input.key('training')
         : 'Talents · press ' + input.key('training');
     let heroMarkup =
-      '<div class="hero-title"><span>' +
+      '<span class="hero-title"><span>' +
       (h.class === 'rogue' ? rogueJingleIconSvg : Campaign.classes[h.class].icon) +
       ' ' +
       game.heroDisplayName() +
       '</span><small>' +
       (language === 'es' ? 'NIVEL ' : 'LEVEL ') +
       h.level +
-      '</small></div><div class="resource-line health"><span class="health-readout"><span class="hp-count">HP ' +
+      '</small></span><span class="resource-line health"><span class="health-readout"><span class="hp-count">HP ' +
       Math.ceil(h.hp) +
       ' / ' +
       h.maxHp +
@@ -10547,23 +10554,23 @@
           (language === 'es' ? 'VIDA BAJA' : 'LOW HP') +
           '</small>'
         : '') +
-      '</div>' +
+      '</span>' +
       (manaEnabled
-        ? '<div class="resource-line mana"><span>MP ' +
+        ? '<span class="resource-line mana"><span>MP ' +
           Math.floor(h.mp) +
           ' / ' +
           h.maxMp +
           '</span><i style="--fill:' +
           mp +
-          '%"></i></div>'
+          '%"></i></span>'
         : '') +
-      '<div class="wallet"><span class="gold">' +
+      '<span class="wallet"><span class="gold">' +
       Math.floor(h.gold) +
       (language === 'es' ? ' coronas</span><span>XP ' : ' crowns</span><span>XP ') +
       Math.floor(h.xp) +
       ' / ' +
       game.xpRequired(h.level) +
-      '</span></div>';
+      '</span></span>';
     const heroEffects = h.supportEffects || [],
       activeRecovery = heroEffects
         .filter((e) => manaEnabled || e.type === 'health')
