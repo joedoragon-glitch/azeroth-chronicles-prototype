@@ -34,7 +34,7 @@ for (const interrupt of [false, true]) {
     g.updateEnemies(0.02);
     if (e.telegraph && e.telegraph !== prior) {
       if (e.telegraph.index === 3) retry ??= g.s.time;
-      else if (hit && g.s.time < hit + 7) moves.push(e.telegraph.index);
+      else if (hit && g.s.time < hit + 4.5) moves.push(e.telegraph.index);
     }
     prior = e.telegraph;
     if (g.bossOwnedSummons(e).length) summon = g.s.time;
@@ -42,7 +42,7 @@ for (const interrupt of [false, true]) {
   assert.equal(g.bossOwnedSummons(e).length, 3);
   assert.equal(e.summonCd, 7);
   if (interrupt) {
-    assert(hit && retry >= hit + 7 && summon >= retry + 1.48);
+    assert(hit && retry >= hit + 4.5 && summon >= retry + 1.48);
     assert(moves.includes(1) && moves.includes(2));
   } else assert(Math.abs(summon - 1.5) < 0.021 && !hit);
   console.log({ interrupt, hit, moves, retry, summon });
@@ -79,7 +79,7 @@ for (const mode of ['blocked', 'miss', 'stale', 'queue', 'legacy', 'reset', 'exp
   assert(g.magePlanSuppressed(e, plans[1]));
   if (mode === 'reset') g.clearEncounterState(e);
   else {
-    g.s.time += 8.39;
+    g.s.time += 5.89;
     assert(g.magePlanSuppressed(e, plans[1]));
     g.s.time += 0.02;
   }
@@ -128,7 +128,7 @@ console.log('PASS Mage selective suppression, native Thornfang and all captain p
     e.family = family;
     for (const [index, plan] of attacks.entries()) {
       e.telegraph = { family, index };
-      assert(g.interruptEnemyAction(e, e.telegraph, null, 1.1, 7));
+      assert(g.interruptEnemyAction(e, e.telegraph, null, 1.1, 4.5));
       assert(g.magePlanSuppressed(e, plan));
       assert.equal(g.bossAttackWeights(e, g.hero, true)[index], 0);
       assert(!g.startAttack(e, g.hero, index));

@@ -6562,7 +6562,7 @@
       },
     },
     mage: {
-      interrupt: { range: 460, rangeStep: 20, enemyRecovery: 1.1, suppression: 7, recoveryStep: 0.2 },
+      interrupt: { range: 460, rangeStep: 20, enemyRecovery: 1.1, suppression: 4.5, recoveryStep: 0.2 },
       frostBolt: { slow: 2, slowStep: 0.25 },
       magicShot: { damage: 3, flatDamage: 20, recovery: 3, slow: 2, slowStep: 0.25 },
       forcePulse: { push: 90, pushStep: 10 },

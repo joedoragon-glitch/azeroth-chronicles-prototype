@@ -101,7 +101,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           const p = g.s.projectiles[0];
           near(p.interruptRecovery, 1.1 + 0.2 * (rank - 1));
           near(p.interruptRecovery, m('interruptDebt'));
-          near(p.interruptSuppression, 7 + 0.2 * (rank - 1));
+          near(p.interruptSuppression, 4.5 + 0.2 * (rank - 1));
           near(p.interruptSuppression, m('suppression'));
           assert.equal(enemy.rangedAim, p.interruptAction, 'interrupt waits for contact');
           enemy.cd = 0;
