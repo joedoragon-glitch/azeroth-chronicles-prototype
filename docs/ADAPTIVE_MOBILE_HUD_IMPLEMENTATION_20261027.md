@@ -305,3 +305,7 @@ node tests/adaptive-mobile-hud-integration-browser.test.cjs
 ```
 
 All three implementation phases and their Phase 4 browser validation live in the same PR. Focused browser acceptance passed before reconciling with newer `main`; exact combined-tree focused CI still requires confirmation. Physical-device, active PixiJS and historical migration certification are explicitly **not complete**.
+
+### 17 December 2026 — opening premise width (follow-up owner adjustment)
+
+After #944 integration, the owner requested that the initial yellow “Your adventure begins” / “Tu aventura comienza” notice on landscape phones use the full safe horizontal span, temporarily permitting overlap with the hero status dock. Only the sole active `tutorialArrival` notice gets this treatment; the normal HUD-safe layout returns immediately on expiry or interruption. Device insets and a visible update action remain protected. Portrait, desktop, other notices, duration, tutorial enrollment, saves and progression are unchanged. This follow-up is implemented in draft #954; focused onboarding regression and real landscape visual acceptance are pending.

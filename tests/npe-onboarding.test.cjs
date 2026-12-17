@@ -34,8 +34,24 @@ for (const language of ['en', 'es']) {
     assert.equal(newGame.hero.class, cls);
     assert(has(newGame, 'enabled'), 'only a deliberately created run is enrolled');
     assert(has(Campaign.restore(JSON.parse(first.storage.get('azeroth-v4-normal'))), 'enabled'));
+    // Landscape geometry represents a compact left vitals dock with no
+    // update action. The opening premise alone may cover that dock.
+    first.scope.innerWidth = 852;
+    first.scope.innerHeight = 393;
+    first.elements.get('hud').getBoundingClientRect = () => ({
+      left: 12, right: 198, top: 8, bottom: 64,
+    });
     first.frame(now);
     assert(first.scope.Prototype.started, 'no mandatory tutorial modal delays entry');
+    first.elements.get('update-button').hidden = true;
+    first.scope.Prototype.updateHUD();
+    const arrivalHost = first.elements.get('message');
+    assert.equal(arrivalHost.style.width, '828px', 'arrival uses the full safe landscape width');
+    assert.equal(arrivalHost.style.left, '426px', 'arrival is centered across the landscape');
+    now += 9100;
+    first.scope.Prototype.updateHUD();
+    assert.equal(arrivalHost.style.width, '634px', 'expiry restores the normal HUD-safe top rail');
+    assert.equal(arrivalHost.style.left, '523px', 'normal notice rail again excludes vitals');
     assert(newGame.noticeHistory.some((n) => n.tutorialArrival), 'arrival premise is queued');
     assert(first.scope.Prototype.save(), 'ordinary save remains available');
     // A normal resume must not simulate a crash: the real pagehide path

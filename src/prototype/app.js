@@ -10445,6 +10445,10 @@
     const { innerWidth: width, innerHeight: height } = window;
     const phone = platform.mode === 'phone';
     const landscape = phone && width > height;
+    // The opening premise may temporarily cover the vitals on a landscape
+    // phone. Every other notice retains the normal HUD-safe layout.
+    const wideArrival =
+      landscape && state.active.length === 1 && state.active[0].tutorialArrival === true;
     const prompt = $('desktop-interaction');
     const promptVisible = !phone && !prompt.hidden;
     const cancelVisible = !phone && !cancelNavigationButton.hidden;
@@ -10457,6 +10461,7 @@
       promptVisible ? prompt.textContent : '',
       cancelVisible,
       updateVisible,
+      wideArrival,
     ].join(':');
     if (layout !== state.layout) {
       state.layout = layout;
@@ -10468,7 +10473,13 @@
         right = width - edge('right');
       let top = Math.max(8, hud.top);
       const update = updateVisible ? $('update-button').getBoundingClientRect() : null;
-      if (phone) {
+      if (wideArrival) {
+        // Respect device insets and a live update action, not the HP dock.
+        if (update) {
+          if (update.left - 8 - left >= 304) right = Math.min(right, update.left - 8);
+          else top = Math.max(top, update.bottom + 8);
+        }
+      } else if (phone) {
         const rightOfHud = update ? Math.min(right, update.left - 8) : right;
         if (landscape && rightOfHud - hud.right >= 304) {
           left = Math.max(left, hud.right + 8);
@@ -10492,7 +10503,9 @@
         }
       }
       const available = Math.max(1, right - left);
-      host.style.width = Math.min(available, phone ? (landscape ? 680 : 420) : 800) + 'px';
+      host.style.width =
+        (wideArrival ? available : Math.min(available, phone ? (landscape ? 680 : 420) : 800)) +
+        'px';
       host.style.left = left + available / 2 + 'px';
       host.style.top = top + 'px';
     }
