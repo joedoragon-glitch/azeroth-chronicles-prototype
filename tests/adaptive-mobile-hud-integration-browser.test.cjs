@@ -120,6 +120,9 @@ async function run(browserType, name, viewport, leftHand) {
     assert(await visible('health-potion'));
     await page.locator('#recall-button').waitFor({state:'hidden',timeout:1200});
     assert(!await visible('recall-button'));
+    await page.locator('#message .notice-feedback').filter({
+      hasText: language === 'es' ? 'Reagrupar terminó' : 'Recall expired',
+    }).waitFor({timeout: 3000});
     await capture('field');
     const baseline = await snapshot(page);
     await page.touchscreen.tap(55, viewport.height-35);

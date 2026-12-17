@@ -3419,14 +3419,11 @@
     }
   }
   function npeHint() {
-    if (
-      !npeEnabled() ||
-      !activePlay() ||
-      game.hero.hp <= 0 ||
-      game.peace ||
-      game.definition().id !== 'vale'
-    )
-      return null;
+    if (!npeEnabled() || !activePlay() || game.hero.hp <= 0 || game.peace) return null;
+    // A player can leave the starting region before their first lesson.
+    // Keep the same visible-hostile trigger without replaying arrival cues.
+    const openingRegion = game.definition().id === 'vale';
+    if (!openingRegion && (!adaptivePhone() || npeDone('combatIntro'))) return null;
     const town = game.inTownProtection();
     if (town && npeDone('movement') && npeDone('interaction')) return null;
     const es = language === 'es';
@@ -3470,6 +3467,7 @@
         }
       }
     }
+    if (!openingRegion) return null;
     if (!town && npeDone('manualInput') && !npeDone('manual'))
       return { text: say('Use Skill 1 on an enemy.', 'Usa la habilidad 1 contra un enemigo.') };
     if (!npeDone('movement'))
@@ -10435,7 +10433,7 @@
           if (n.requiresTalentPoints) {
             card.type = 'button';
             card.className += ' notice-action';
-            card.setAttribute('aria-label', tr('Open Talents') + ' · ' + n.text);
+            card.setAttribute('aria-label', tr('Open Talents') + ' · ' + tr(n.text));
             card.onkeydown = card.onkeyup = (e) => {
               if (['Enter', 'Space'].includes(e.code)) e.stopPropagation();
             };
@@ -10458,12 +10456,9 @@
             };
           }
           if (n.kind === 'warning') card.setAttribute('role', 'alert');
-          const displayedText =
-            language === 'es' && n.textEs
-              ? n.textEs
-              : n.kind === 'narration' || n.kind === 'milestone'
-                ? tr(n.text)
-                : n.text;
+          const displayedText = language === 'es' && n.textEs
+            ? n.textEs
+            : n.kind === 'warning' ? n.text : tr(n.text);
           card.textContent = displayedText;
           if (n.detail) {
             const detail = document.createElement('small');
@@ -10911,11 +10906,11 @@
         normalWait = h.cd[i] || 0,
         chargedWait = h.chargedCd?.[i] || 0,
         chargeTip = canChargeSlot(slot)
-          ? ' · Tap under ' +
+          ? (language === 'es' ? ' · Pulsa menos de ' : ' · Tap under ') +
             chargeTapSeconds().toFixed(2) +
-            's for normal · hold ' +
+            (language === 'es' ? ' s para normal · mantén ' : 's for normal · hold ') +
             chargeSeconds().toFixed(2) +
-            's for charged' +
+            (language === 'es' ? ' s para cargada' : 's for charged') +
             (language === 'es'
               ? ' · La cargada inicia ambas recuperaciones; la normal vuelve antes'
               : ' · Charged starts both recoveries; Tap returns sooner without extending Charged') +
@@ -10959,7 +10954,7 @@
           : ' · Opening the menu or entering town clears the queue');
       b.setAttribute(
         'aria-label',
-        'Skill ' +
+        (language === 'es' ? 'Habilidad ' : 'Skill ') +
           slot +
           ' ' +
           (revealed ? skillLabel(slot) : 'Undiscovered') +
@@ -11065,7 +11060,7 @@
     $('talent-button').querySelector('small').textContent = input.key('training');
     if ($('squad-button').querySelector('small'))
       $('squad-button').querySelector('small').textContent = input.key('doctrine');
-    if (recallPractice && (recallPractice.owner !== game || game.hasAnyBarracks()))
+    if (recallPractice && recallPractice.owner !== game)
       recallPractice = null;
     const practicingRecall = !!recallPractice ||
         (adaptivePhone() && town && game.tutorialStage() === 'recall' &&
@@ -11110,22 +11105,18 @@
       targetButton = $('target-button');
     targetButton.classList.toggle('has-target', !!selected);
     targetButton.classList.toggle('target-locked', !!selected && !!game.manualHeroTargetLocked);
-    targetButton.setAttribute(
-      'aria-label',
-      selected
-        ? (game.manualHeroTargetLocked ? 'Locked target: ' : 'Target: ') +
-            selected.name +
-            '. Tap to cycle or hold to lock.'
-        : 'Tap to cycle enemies; hold to lock target',
-    );
-    targetButton.title = selected
-      ? 'Hero target: ' +
-        selected.name +
-        (game.manualHeroTargetLocked ? ' · LOCKED for this encounter' : '') +
-        ' · Tap ' +
-        input.key('target') +
-        ' to cycle, hold to lock'
-      : 'Tap to cycle visible enemies · hold for ' + (targetHoldMs / 1000).toFixed(2) + 's to lock';
+    const targetName = selected
+      ? (game.manualHeroTargetLocked
+          ? language === 'es' ? 'Objetivo fijado: ' : 'Locked target: '
+          : tr('Target') + ': ') + selected.name + '. '
+      : '';
+    targetButton.setAttribute('aria-label', targetName + (language === 'es'
+      ? 'Pulsa para cambiar de enemigo o mantén para fijar el objetivo.'
+      : 'Tap to cycle enemies; hold to lock target'));
+    const holdSeconds = (targetHoldMs / 1000).toFixed(2);
+    targetButton.title = targetName + (language === 'es'
+      ? 'Pulsa ' + input.key('target') + ' para cambiar o mantén ' + holdSeconds + ' s para fijar.'
+      : 'Tap ' + input.key('target') + ' to cycle, hold for ' + holdSeconds + 's to lock');
     if (targetButton.querySelector('small'))
       targetButton.querySelector('small').textContent = input.key('target');
     const navigating = visibleNavigationRoute();
