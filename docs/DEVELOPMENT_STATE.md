@@ -284,8 +284,8 @@
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.303 -->
-**Current code/build version:** `0.9.1+snapshot.dev.303`. Merged and published combat presentation #943; dev.302 audio and preceding NPE/menu/Ranger/Hawk updates preserved.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.304 -->
+**Current code/build version:** `0.9.1+snapshot.dev.304` is a draft renderer candidate based on dev.303 at `3af52554`. The published build remains dev.303.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -311,8 +311,8 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.303 merged** | #943 merged at `4b2b8189f0815918c100ceac8a83428ef1b8d2b5`; #934 and #944 excluded. |
-| Build/cache version | **`0.9.1+snapshot.dev.303`** — merged and published | Exact-main deployment verified; no new build/cache identity in this docs-only candidate. |
+| Source | **dev.304 draft** | Pixi hero texture reuse and regional preparation for #783. Reconcile overlapping predictive work with #876 before integration. Physical iPhone improvement remains unverified. |
+| Build/cache version | **`0.9.1+snapshot.dev.304`** — unpublished | Verify the next available snapshot number before integration. |
 | Focused automation | **dev.303 main checks passed** | [exact-main focused validation and Pages #49752164840](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49752164840); [37 focused files #49745002363](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49745002363) and [diagnostics #49745177484](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49745177484) on the approved runtime, then final release-head checks. |
 | GitHub Pages publication | **dev.303 deployment passed** | [exact-main focused validation and Pages #49752164840](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49752164840) published `4b2b8189`; installed-device uptake separate. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
