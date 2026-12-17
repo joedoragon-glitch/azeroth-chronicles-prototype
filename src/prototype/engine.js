@@ -3035,11 +3035,9 @@
       return true;
     }
 
-    build(anchor = this.hero) {
-      if (this.isDungeon() || this.recallLaborBlocked()) return false;
-      const builder = this.availableLabor()[0],
-        cost = this.barracksBuildCost();
-      if (!builder) return false;
+    // Shared native placement search: no spending, worker assignment or feedback.
+    findBarracksPlot(anchor = this.hero) {
+      if (this.isDungeon()) return null;
       const zone = this.zone(),
         origin = { x: anchor.x + 130, y: anchor.y },
         candidates = [origin];
@@ -3051,7 +3049,7 @@
             y: origin.y + Math.sin(angle) * radius,
           });
         }
-      const p = candidates.find(
+      return candidates.find(
         (point) =>
           !this.blocked(point.x, point.y, this.zoneId, 50) &&
           this.distanceToRoad(zone, point) >= 175 &&
@@ -3061,7 +3059,33 @@
             (item) => Math.hypot(item.x - point.x, item.y - point.y) > (item.r || 0) + 60,
           ) &&
           this.route(anchor, point).length > 0,
-      );
+      ) || null;
+    }
+    // Presentation gate only. Never use this to prohibit independent construction.
+    tutorialBarracksReady() {
+      if (
+        this.s.mode === 'arena' ||
+        this.hero.hp <= 0 ||
+        this.s.challenge?.pending ||
+        this.s.challenge?.gameOver ||
+        this.isDungeon() ||
+        this.tutorialStage() !== 'barracks' ||
+        this.s.recallActive ||
+        this.refugeThreat() ||
+        this.hero.gold < this.barracksBuildCost()
+      )
+        return false;
+      const builder = this.availableLabor()[0];
+      if (!builder || (this.hero.class === 'rogue' && !this.isCharmedCompanion(builder)))
+        return false;
+      return !!this.findBarracksPlot();
+    }
+    build(anchor = this.hero) {
+      if (this.isDungeon() || this.recallLaborBlocked()) return false;
+      const builder = this.availableLabor()[0],
+        cost = this.barracksBuildCost();
+      if (!builder) return false;
+      const p = this.findBarracksPlot(anchor);
       if (!p) {
         this.say('No clear plot for barracks nearby. Move away from the road and try again.');
         return false;
