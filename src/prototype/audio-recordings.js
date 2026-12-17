@@ -232,9 +232,20 @@
             item.entry.loop?.end || item.buffer.duration,
           );
         }
-        gain.gain.setValueAtTime(0, at);
-        gain.gain.linearRampToValueAtTime(clamp(options.gain), at + fade);
-        source.connect(gain);
+        // A mix update can cancel future automation before the source starts.
+        // Pin the initial value now or a silent stem can inherit Web Audio's unity gain.
+        if (options.valeClock) {
+          gain.gain.value = options.entrance ? clamp(options.gain) : 0;
+          gain.gain.setValueAtTime(gain.gain.value, now);
+        }
+        if (!options.entrance) {
+          gain.gain.setValueAtTime(0, at);
+          gain.gain.linearRampToValueAtTime(clamp(options.gain), at + fade);
+        }
+        // Isolate the transition envelope from rapid combat gain changes.
+        if (options.entrance) source.connect(options.entrance);
+        else source.connect(gain);
+        if (options.entrance) options.entrance.connect(gain);
         let pan = null;
         if (this.ctx.createStereoPanner) {
           pan = this.ctx.createStereoPanner();
@@ -255,7 +266,7 @@
           id,
           item,
           at,
-          offset: source.loop ? source.loopStart : 0,
+          offset: source.loop ? source.loopStart + (options.phase || 0) : 0,
           targetGain: clamp(options.gain),
           authoredPan: Math.max(-1, Math.min(1, options.pan || 0)),
           release: () => {
@@ -267,6 +278,7 @@
         };
         source.onended = () => {
           source.disconnect();
+          options.entrance?.disconnect();
           gain.disconnect();
           pan?.disconnect();
           voice.release();
@@ -283,6 +295,7 @@
           source.start(at, voice.offset);
         } catch (error) {
           source.disconnect();
+          options.entrance?.disconnect();
           gain.disconnect();
           pan?.disconnect();
           voice.release();
@@ -372,12 +385,20 @@
               bars = spec.quantizeBars ?? 0;
             if (!Number.isFinite(bpm) || bpm < 30 || bpm > 300 || ![0, 1, 2, 4].includes(bars))
               throw Error('Invalid score grid');
-            const grid = (bars * 4 * 60) / bpm,
+            const previous = this.recordedScore;
+            const local = spec.valeClock && previous?.valeClock && previous.bpm === bpm;
+            const onRoads = local && spec.valeClock === 'roads' &&
+              previous.valeClock === 'roads' && previous.duration === duration;
+            const grid = local ? 60 / bpm : (bars * 4 * 60) / bpm,
               origin = this.recordedScore?.at || now;
             const at = grid ? origin + Math.ceil((now + 0.06 - origin) / grid) * grid : now + 0.06;
             if (spec.fade !== undefined && !Number.isFinite(spec.fade))
               throw Error('Invalid score fade');
             const fade = Math.max(0.025, Math.min(4, spec.fade ?? 0.5));
+            // Continue the same 12-bar arrangement through dusk and dawn.
+            // Millhaven has a separate 32-bar form. Clear its harmony first.
+            const phase = onRoads ? ((previous.phase || 0) + at - origin) % duration : 0;
+            const handoff = local ? (onRoads ? 2 * grid : grid * 0.75) : fade;
             // At most one outgoing group; repeated switches cannot accumulate loops.
             for (const v of [...this.voices])
               if (v.recordedScore && v.recordedScore !== this.recordedScore)
@@ -385,9 +406,17 @@
             const old = this.recordedScore,
               voices = [];
             for (const { stem, item } of held) {
+              const entrance = local ? ctx.createGain() : null;
+              if (entrance) {
+                entrance.gain.setValueAtTime(0, at);
+                entrance.gain.linearRampToValueAtTime(1, at + handoff);
+              }
               const voice = this.createRecording(stem.id, item, assets, {
                 at,
-                fade,
+                fade: local ? 0 : fade,
+                phase,
+                entrance,
+                valeClock: spec.valeClock,
                 gain: stem.gain,
                 loop: true,
                 bus: 'music',
@@ -404,11 +433,26 @@
               at,
               bpm,
               duration,
+              phase,
+              valeClock: spec.valeClock,
               voices,
             };
             for (const v of voices) v.recordedScore = group;
             if (old)
               for (const v of old.voices) {
+                if (local) {
+                  const end = onRoads ? at + handoff : at + grid * 0.56;
+                  // Pin the present level explicitly. A ramp without a new
+                  // anchor can interpolate from the previous, long-past event.
+                  const param = v.gain.gain;
+                  const level = param.value;
+                  param.cancelScheduledValues(now);
+                  param.setValueAtTime(level, now);
+                  if (onRoads) param.setValueAtTime(level, at);
+                  param.linearRampToValueAtTime(0, end);
+                  v.osc.stop(end + 0.01);
+                  continue;
+                }
                 v.gain.gain.cancelScheduledValues(at);
                 v.gain.gain.setValueAtTime(v.gain.gain.value, at);
                 v.gain.gain.linearRampToValueAtTime(0, at + fade);

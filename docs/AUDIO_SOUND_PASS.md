@@ -1,9 +1,29 @@
 # Soundtrack and sound identity — living creative reference
 
-**Owner's Millhaven soundtrack placement correction (2 November 2026 — implementation PR, NOT YET MERGED/PUBLISHED):** The **classic original live-synthesized Greenwood theme** belongs only within the current expanded Millhaven civic/residential footprint. Existing recorded **`place-vale` — *Orchard Roads*** begins when the hero leaves that real town footprint for ordinary fields and rural roads. The already relocated recorded **`settlement-vale` — *Orchard Roads — hearths and neighbors*** remains restricted to the separate Forest Crypt/winter-retreat approach. The town's sound perimeter is calculated read-only from the current `settlement-major-*` civic homes and `greenwood-civic/homes/carpenter-*` parcels, not an obsolete radius from its tiny first version; Orchard Hamlet is excluded. Enter/exit margins around the live parcel hull prevent track flicker. Nearby combat, boss cues, title, global peace, other zones, master volume, and all saved campaigns keep their own precedence. The original synthesizer remains the game engine's existing source, not an exported or newly composed MP3. The game and listening room audio files are not rewritten. **CI/browser/real-phone checks and any merge or deployment must be recorded separately, never inferred from implementation.**
+## Greenwood outdoor score · 17 December 2026 · dev.304 candidate
+
+The owner approved the six-step revision following the Millhaven listening audit. Q01 A and Q11 still govern the story. Keep the warmth of the inhabited Vale, allow some tension near patrolled estates and reserve fragile relief for global peace. The approved town master remains byte-identical. The four new arrangements await owner listening. This branch has no publication or device acceptance.
+
+| Where | Musical intent and current source |
+| --- | --- |
+| Peaceful Millhaven, either hour | [Candidate B](../tools/audio/MILLHAVEN_REMAKE_LISTENING_STUDIES.md) retains its 32-bar minor arpeggios. The original synthesizer is a fallback. |
+| Sunlit roads | Flute carries the C–D–E–G greeting over guitar, harp and quiet cello. Shared open fifths ease the move from town into the major theme. |
+| Roads at night | Piano recalls the same greeting. The flute answers later and a quiet pulse continues through the rests. |
+| Nearby encounter | Low guitar and changing drum accents follow the underlying harmony. Leave room for warning sounds and one clear upper melody. |
+| Winter estate approach | The forest retreat was left unfinished. Broken phrases and sparse replies replace the former household music. The old ID and catalogue title survive for compatibility. |
+| Global peace and Thornfang | Retain the existing recordings and story-specific conditions. The approved scout and patrol brief takes precedence over older predator shorthand. |
+
+The [new score](../tools/audio/greenwood.py) owns the four changed performances. The original Phase 3 and 4 recipes document their ancestry. The [playback contract](AUDIO_PLAYBACK.md) governs timing. See the [listening guide](AUDIO_PHASE9_FIRST_LISTEN.md) for current recordings.
+
+### Superseded Greenwood routing decisions
+
+These dated decisions explain earlier builds. Candidate B and the table above govern this branch.
 
 
-**Owner's later first-listen placement override (31 October EDT / 1 November UTC; planned on new PR, not yet live):** The *recorded* `place-vale` theme is restored to peaceful Millhaven and ordinary Greenwood roads. `settlement-vale`, although still named for its **original** settlement arrangement and flute-response score, is reassigned *without re-recording* to the approach around the Forest Crypt, site of the unfinished Dark Lord woodland estate. The entrance provides the spatial anchor (950-unit entry, 1150-unit exit), and nearby combat takes precedence. This spatial routing direction supersedes the original Vale settlement assignment in the Phase 4 planning table below, but no other region's settlement routing or original audio assets are changed. The owner's physical-device listening result is pending.
+**Historical placement correction (2 November 2026, #768):** The **classic original live-synthesized Greenwood theme** belongs only within the current expanded Millhaven civic/residential footprint. Existing recorded **`place-vale` — *Orchard Roads*** begins when the hero leaves that real town footprint for ordinary fields and rural roads. The already relocated recorded **`settlement-vale` — *Orchard Roads — hearths and neighbors*** remains restricted to the separate Forest Crypt/winter-retreat approach. The town's sound perimeter is calculated read-only from the current `settlement-major-*` civic homes and `greenwood-civic/homes/carpenter-*` parcels, not an obsolete radius from its tiny first version; Orchard Hamlet is excluded. Enter/exit margins around the live parcel hull prevent track flicker. Nearby combat, boss cues, title, global peace, other zones, master volume, and all saved campaigns keep their own precedence. The original synthesizer remains the game engine's existing source, not an exported or newly composed MP3. The game and listening room audio files are not rewritten. **CI/browser/real-phone checks and any merge or deployment must be recorded separately, never inferred from implementation.**
+
+
+**Historical first-listen override (31 October EDT / 1 November UTC):** The *recorded* `place-vale` theme is restored to peaceful Millhaven and ordinary Greenwood roads. `settlement-vale`, although still named for its **original** settlement arrangement and flute-response score, is reassigned *without re-recording* to the approach around the Forest Crypt, site of the unfinished Dark Lord woodland estate. The entrance provides the spatial anchor (950-unit entry, 1150-unit exit), and nearby combat takes precedence. This spatial routing direction supersedes the original Vale settlement assignment in the Phase 4 planning table below, but no other region's settlement routing or original audio assets are changed. The owner's physical-device listening result is pending.
 
 ## Published soundtrack and ongoing creative authority (31 October 2026)
 

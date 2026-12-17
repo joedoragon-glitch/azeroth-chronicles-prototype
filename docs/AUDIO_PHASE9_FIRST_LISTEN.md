@@ -1,5 +1,19 @@
 # Phase 9 — first soundtrack listening and owner creative review
 
+## Greenwood listening order · dev.304 candidate · 17 December 2026
+
+The October links below are historical reference recordings. Use these branch-relative links for the current outdoor comparison.
+
+1. Begin with [Millhaven Chamber](../assets/audio/music/millhaven-chamber.mp3), the owner-selected B recording, then [Orchard Roads](../assets/audio/music/place-vale.mp3). Listen for the flute greeting as the town harmony recedes.
+2. Compare [nightfall](../assets/audio/music/night-vale.mp3) with the same daytime phrase. In the Scene Mixer raise [the encounter layer](../assets/audio/music/action-vale.mp3) over each. It is accompaniment. Check for a clear melody and room for nearby warnings.
+3. Visit the [winter approach](../assets/audio/music/settlement-vale.mp3), whose older catalogue name still mentions hearths. Compare the fragments with the [unchanged peace recording](../assets/audio/music/peace-vale.mp3).
+4. For the critical travel check leave town, meet a hostile within a second and let engagement lapse. Repeat at night from the rest point. Check for unwanted daylight, early percussion, gaps and restarts.
+
+The revision plan was approved. Final listening acceptance of the four new performances is open. The old 65-track index predates Millhaven Chamber.
+
+## Historical October review
+
+
 **Owner listening update (31 October 2026):** The owner initially deferred listening to permit technical integration of all 65 recordings in PR #740. Later that day the owner **began listening in the live game around Millhaven** and reported that the title theme was inaudible on opening and on Return to Main Menu, and that the Greenwood/Millhaven soundtrack sounded like cheerful and ominous songs competing. The owner selected default sliders (Master 33%; Music, Ambience, Effects and Interface 100%) and approved an adaptive combat mix where the peaceful music recedes as encounter music rises. These source fixes are grouped in [draft patch #751](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/751), with the separate title report [#750](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/750). **This is a genuine first listening observation, not a Keep/Revise/Replace verdict on each recording or confirmation that the patched game has been heard.** Further owner playtesting is optional at the owner's convenience; no complete 65-track rating is required.
 
 **Stage:** SOUNDTRACK MERGED AND PUBLISHED (PR #740) / INITIAL OWNER GAMEPLAY LISTENING BEGUN / CREATIVE AND INSTALLED-DEVICE ACCEPTANCE STILL OPEN (31 October 2026). The release satisfied its original technical gates; the newly reported playback/mixing patch #751 is independent of that original music integration and is not yet a confirmed device fix.
