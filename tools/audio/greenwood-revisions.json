@@ -1,0 +1,18 @@
+{
+  "place-vale": {
+    "previous": "af15c10bb2fd3aa158bfd8d43ea21244f4627d815e22c1d6844c6f9e146297d6",
+    "sha256": "80860e47dcd72c1c345691ca6cbd0d3c157457e4fe201a0b5e1742fffb6d6913"
+  },
+  "night-vale": {
+    "previous": "01f8b720a082b7322ca2075a687f719ce77b414c333f731b8d491bd0cbb2e700",
+    "sha256": "553c6cd622fa49f02560759cf2c307e106a7f37b4200709c40112be9ed4fcd2e"
+  },
+  "settlement-vale": {
+    "previous": "aaffe6217d5983afdd9eb70fe9b4908335f18d54d8167230e143d7acc353c8ac",
+    "sha256": "457ec218c26a9a5b970cc8aa9ebee1ddc9578193d41180c2262b7d7ebdc404f3"
+  },
+  "action-vale": {
+    "previous": "948f723e0127bc2959d66cf8dfd4f3d52fd4c81fc3e22fdb2338342570b6e658",
+    "sha256": "6a6206611421a947310b8c010cb61fcc1ee9b74c1c429d469554cc3ede3729c9"
+  }
+}

@@ -14,6 +14,8 @@ assert.deepEqual(Object.keys(bladeRevision.authorizedKinds).sort(), [
 ]);
 assert.deepEqual(currentAudio, {
   ...require('./fixtures/audio-v0886.json').audio,
+  // #928 and #929 supersede the historical slider defaults. Keep the original fixture.
+  defaults: 'ed9306ad25c660384d49bea12516fd03ffc8266f9a1a906f9c09ec80615ae3bc',
   effectRecipes: bladeRevision.effectRecipes,
 });
 assert.deepEqual(recipesByKind, {
@@ -21,7 +23,7 @@ assert.deepEqual(recipesByKind, {
   ...bladeRevision.authorizedKinds,
 });
 console.log(
-  'PASS existing catalog, all arrangement note schedules, routing and all effects except the exact authorized Paladin blade recipes match v0.8.86',
+  'PASS preserved synth schedules, routing, authorized defaults and Paladin recipes',
 );
 function harness() {
   const nodes = [],
@@ -225,9 +227,10 @@ function harness() {
   console.log(
     'PASS mute/volume during ducking, interrupted contexts, pending resume races and repeated disposal',
   );
-  const c = new Campaign(),
-    director = new Audio(),
-    snapshot = JSON.stringify(c.snapshot());
+  const c = new Campaign(), director = new Audio();
+  // Establish the live scene first. Campaign.zone() lazily migrates trail text.
+  c.zone();
+  const snapshot = JSON.stringify(c.snapshot());
   director.describe(c);
   assert.equal(
     JSON.stringify(c.snapshot()),
@@ -239,6 +242,8 @@ function harness() {
   assert.equal(director.describe(c).situation, 'settlement');
   assert.equal(director.describe(c, { menu: true }).situation, 'menu');
   assert.equal(director.describe(c, { backgrounded: true, menu: true }).situation, 'background');
+  // Thornfang is progression-gated. Use an existing field boss for this context check.
+  c.enter('march');
   const boss = c.zone().enemies.find((e) => e.type === 'boss');
   c.engage(boss);
   const context = director.describe(c);
