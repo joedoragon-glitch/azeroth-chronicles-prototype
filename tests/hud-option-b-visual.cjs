@@ -99,9 +99,10 @@ async function capture(page,label) {
           const g=Prototype.game;
           g.tick=()=>{};
           g.enter('vale');
-          Object.assign(g.hero,{class:'ranger',x:600,y:900,hp:750,maxHp:1000,gold:42424,order:null});
+          Object.assign(g.hero,{class:'ranger',x:1100,y:600,hp:750,maxHp:1000,gold:42424,order:null});
+          g.s.discovered['npe:v1:combatIntro']=true; // post-introduction geometry fixture
           g.hero.skills=Array(8).fill(1);
-          g.s.party=[g.unit('archer',650,900)];
+          g.s.party=[g.unit('archer',1150,600)];
           g.zone().enemies=[];
           if(left){Prototype.input.select('phoneLayout','left-hand');document.body.dataset.phoneLayout='left-hand';}
           Prototype.updateHUD();

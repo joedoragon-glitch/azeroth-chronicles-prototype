@@ -788,7 +788,7 @@ body[data-experience='phone'][data-joystick-mode='floating'].floating-joystick-a
     .menu-open
   )
   #joystick {
-  opacity: 0.88;
+  opacity: 0.76;
 }
 @media (prefers-reduced-motion: reduce) {
   body[data-experience='phone'][data-joystick-mode='floating']:not(.menu-open) #joystick {
@@ -796,9 +796,34 @@ body[data-experience='phone'][data-joystick-mode='floating'].floating-joystick-a
   }
 }
 
-/* Phase 2 adaptive HUD — presentation only. Controls retain their full
-   touch targets, positions, charges, queues, keyboard focus and click owners.
-   Classic is the default and remains byte-for-byte unaffected by this gate. */
+html:lang(es) body[data-experience='phone'] #touch-interact-button {
+  width: 76px;
+}
+body[data-experience='phone'][data-hud-style='adaptive'] #skills {
+  pointer-events: none;
+}
+/* Preserve native layout, learned slots and disabled states. Concealed
+   groups stop taking input as soon as the four-second grace ends. */
+body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button) {
+  transition: opacity 160ms ease;
+}
+body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button).hud-muted:not(:active):not(:has(:active, :focus-visible)):not(:focus-visible) {
+  opacity: 0.6;
+}
+body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button).hud-concealed {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms ease, visibility 0s linear 160ms;
+}
+body[data-experience='phone'][data-hud-style='adaptive'] .hud-concealed,
+body[data-experience='phone'][data-hud-style='adaptive'] .hud-concealed * {
+  pointer-events: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button) {
+    transition: none !important;
+  }
+}
 body[data-experience='phone'][data-hud-style='adaptive']:not(.menu-open)[data-hud-pressure='quiet']
   #skills
   > button:not(.charging):not(.skill-queued):not(.tutorial-highlight):not(:focus-visible) {
@@ -861,24 +886,6 @@ body[data-experience='phone'][data-hud-style='adaptive'][data-hud-low-hp='true']
   background: linear-gradient(to right, #ec9c70 var(--fill), #493a38 var(--fill));
   border-color: #e3b0919e;
 }
-body[data-experience='phone'][data-hud-style='adaptive'] #skills > button,
-body[data-experience='phone'][data-hud-style='adaptive'] #recall-button,
-body[data-experience='phone'][data-hud-style='adaptive'] #target-button,
-body[data-experience='phone'][data-hud-style='adaptive'] #squad-button {
-  transition:
-    background 160ms ease,
-    border-color 160ms ease,
-    box-shadow 160ms ease;
-}
-@media (prefers-reduced-motion: reduce) {
-  body[data-experience='phone'][data-hud-style='adaptive'] #skills > button,
-  body[data-experience='phone'][data-hud-style='adaptive'] #recall-button,
-  body[data-experience='phone'][data-hud-style='adaptive'] #target-button,
-  body[data-experience='phone'][data-hud-style='adaptive'] #squad-button {
-    transition: none;
-  }
-}
-
 /* Phase 3: high-contrast notification rail for BOTH Classic and Adaptive.
    Opaque surfaces prevent world art from washing out the text. All foreground/
    background pairs (including detail text) exceed WCAG AA 4.5:1 in isolation.

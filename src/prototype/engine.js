@@ -2717,12 +2717,16 @@
       const policy = R.balance.townSafety;
       return policy[kind] + (regionIndex === 0 ? policy.millhavenExpansion : 0);
     }
+    inTownProtection(unit = this.hero) {
+      const index = this.regionIndex();
+      if (!unit || D.regions[index]?.id !== this.zoneId || this.s.mode === 'arena') return false;
+      const [x, y] = D.towns[index];
+      return dist(unit, { x, y }) < this.townSafetyRadius('healing', index);
+    }
     // Millhaven's entire healing/acquisition band is a sanctuary. Other
     // regional layouts, interiors, minor refuges and the arena are separate.
     inMillhavenSanctuary(unit = this.hero) {
-      if (this.zoneId !== 'vale' || !unit) return false;
-      const [x, y] = D.towns[0];
-      return dist(unit, { x, y }) < this.townSafetyRadius('healing', 0);
+      return this.zoneId === 'vale' && this.inTownProtection(unit);
     }
     townBlocksOffense(unit = this.hero) {
       return this.inMillhavenSanctuary() || (unit !== this.hero && this.inMillhavenSanctuary(unit));

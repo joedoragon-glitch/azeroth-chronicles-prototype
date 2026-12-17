@@ -94,8 +94,9 @@
       bindings: { ...defaults },
       preset: 'right',
       phoneLayout: 'two-thumb',
-      joystickMode: 'fixed',
-      hudStyle: 'classic',
+      joystickMode: 'floating',
+      hudRevision: 1,
+      hudStyle: 'adaptive',
       touchMove: true,
       mouseMove: false,
     };
@@ -138,10 +139,16 @@
           preferences.preset = detectPreset(preferences.bindings);
         }
         preferences.phoneLayout = saved.phoneLayout === 'left-hand' ? 'left-hand' : 'two-thumb';
-        preferences.joystickMode = saved.joystickMode === 'floating' ? 'floating' : 'fixed';
-        preferences.hudStyle = saved.hudStyle === 'adaptive' ? 'adaptive' : 'classic';
+        // Upgrade once. A subsequent explicit Classic selection is intentional.
+        if (saved.hudRevision === 1 && saved.hudStyle === 'classic')
+          preferences.hudStyle = 'classic';
         preferences.touchMove = saved.touchMove !== false;
         preferences.mouseMove = saved.mouseMove === true;
+        if (saved.hudRevision !== 1 || saved.joystickMode !== 'floating' ||
+            saved.hudStyle !== preferences.hudStyle)
+          storage.setItem(preferenceKey, JSON.stringify({
+            ...saved, hudRevision: 1, joystickMode: 'floating', hudStyle: preferences.hudStyle,
+          }));
       }
     } catch (_) {}
     function persist() {
@@ -200,9 +207,9 @@
         if (name === 'phoneLayout')
           preferences.phoneLayout = value === 'left-hand' ? value : 'two-thumb';
         else if (name === 'joystickMode')
-          preferences.joystickMode = value === 'floating' ? 'floating' : 'fixed';
+          preferences.joystickMode = 'floating';
         else if (name === 'hudStyle')
-          preferences.hudStyle = value === 'adaptive' ? 'adaptive' : 'classic';
+          preferences.hudStyle = value === 'classic' ? 'classic' : 'adaptive';
         else if (name === 'touchMove' || name === 'mouseMove') preferences[name] = value === true;
         persist();
       },

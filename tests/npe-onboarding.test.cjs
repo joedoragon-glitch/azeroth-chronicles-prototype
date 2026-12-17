@@ -20,7 +20,7 @@ for (const language of ['en', 'es']) {
 
   for (const cls of classes) {
     let now = 0;
-    const options = { now: () => now };
+    const options = { now: () => now, location: {search:'?experience=phone'} };
     const first = shell(language, cls, { ...options, stayOnTitle: true, seedSave: false });
     const buttons = () => first.elements.get('modal-actions').children;
     first.elements.get('title-new').click();
@@ -83,6 +83,9 @@ for (const language of ['en', 'es']) {
     g.zone().npcs = [];
     g.s.party = [];
     g.s.mercyTime = 0;
+    api.updateHUD();
+    assert(!has(g,'combatIntro'));
+    assert(app.elements.get('skill-1').classList.contains('hud-concealed'));
     // Real keyboard movement, independent of combat or an artificial
     // objective credit. Keep the fixture in the same clear test area.
     g.zone().enemies = [];
@@ -116,6 +119,13 @@ for (const language of ['en', 'es']) {
     assert.equal(g.cast(1, a.id, false), false);
     step();
     assert(!has(g, 'tap') && !has(g, 'charged'));
+    assert(has(g,'combatIntro') && !has(g,'manual'), 'lesson begins before a cast');
+    assert(!app.elements.get('skill-1').classList.contains('hud-concealed'));
+    assert(has(Campaign.restore(g.snapshot()),'combatIntro'));
+    g.zone().enemies = [];
+    api.updateHUD();
+    assert(!app.elements.get('skill-1').classList.contains('hud-concealed'), 'sticky after danger passes');
+    g.zone().enemies = [a,b];
 
     g.hero.basicCd = 0;
     assert(g.castMovementBasic(), cls + ' native automatic attack');
@@ -215,6 +225,7 @@ for (const language of ['en', 'es']) {
 
     const target = app.elements.get('target-button');
     api.updateHUD();
+    assert(!target.classList.contains('hud-concealed'));
     assert(target.classList.contains('npe-highlight'), 'multiple hostiles introduce target control');
     target.click();
     assert(has(g, 'targetCycle'), 'actual target selection counts');

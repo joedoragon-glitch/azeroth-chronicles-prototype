@@ -232,7 +232,9 @@ for (const language of ['en', 'es']) {
     language === 'en' ? 'Quest board' : 'Tablón de misiones',
   );
   assert(!e.get('modal-actions').children.some((b) => b.textContent === 'Story guide'));
-  assert(e.get('modal-actions').children.some((b) => b.textContent.includes('Mira')));
+  assert(e.get('modal-description').textContent.includes('Mira'));
+  assert(e.get('modal-actions').children.some((b) =>
+    b.textContent.startsWith(language === 'en' ? 'A Teacher Taken' : 'Una maestra cautiva')));
   assert(!e.get('modal-actions').children.some((b) => b.textContent.includes('Stolen Stores')));
   click(language === 'en' ? 'Side Quests' : 'Misiones secundarias');
   assert.equal(
@@ -434,6 +436,8 @@ for (const language of ['en', 'es']) {
   back();
   assert.equal(e.get('modal-title').textContent, text('Operations', 'Operaciones'));
   click(text('Gather resources', 'Recoger recursos'));
+  assert.equal(e.get('modal-title').textContent, text('Gathering basics', 'Lo básico de la recolección'));
+  click(text('Choose a tribute source', 'Elegir una fuente de tributo'));
   shortHeader();
   assert.equal(e.get('modal-title').textContent, text('Resources & labor', 'Recursos y trabajo'));
   back();
@@ -461,12 +465,14 @@ for (const language of ['en', 'es']) {
     /Recover fallen|Rescued specialists|Skill journal|Expediciones de recursos|Resource expeditions/.test(label)),
     'Full services are nested under their matching category',
   );
+  g.s.party[0].hp = 0; // Recovery rows are per fallen companion.
   click(text('Recovery', 'Recuperación'));
   assert(
     e.get('modal-actions').children.some((b) =>
       b.textContent.startsWith(text('Recover fallen companion', 'Recuperar compañero caído'))),
     'Full recovery still offers companion care',
   );
+  g.s.party[0].hp = g.s.party[0].maxHp;
   assert(e.get('modal-description').textContent.includes('5%'), 'Full still explains its 5% death-loss rule');
   back();
   click(text('Training', 'Entrenamiento'));

@@ -82,7 +82,9 @@ En computadora, al acercarte a un personaje, objeto o recurso, aparece un aviso 
 
 **Reagrupar (Recall):** pulsa una vez para ordenar a tus compañeros que regresen y permanezcan a la defensiva durante **cinco segundos de juego**. El botón indica que está activo y muestra la cuenta atrás. Pulsa otra vez para cancelar antes; de lo contrario, termina solo al cumplirse los cinco segundos. Tus ataques automáticos o habilidades manuales no lo cancelan. El tiempo no avanza mientras el juego está en pausa, y no puedes asignar nuevas tareas a compañeros durante esos cinco segundos.
 
-**En el teléfono:** puedes usar la palanca o tocar el suelo para desplazarte. Los controles táctiles tienen una disposición para dos pulgares y una alternativa para zurdos. Abrir un menú o volver a manejar la palanca interrumpe el desplazamiento automático.
+**En el teléfono (versión en desarrollo):** toca el panel del héroe para abrir Aventura. Toca abajo a la izquierda y arrastra para moverte. En el campo, ese toque muestra Reagrupar, Objetivo y, cuando corresponda, Escuadra hasta cuatro segundos después de soltar. Reagrupar sigue disponible durante la práctica del capitán. Curar e Interactuar son independientes. Las habilidades aprendidas aparecen en la primera lección de combate y se atenúan al explorar. Al entrar al pueblo se ocultan y se cancelan las cargas y la cola del héroe. La interfaz pasa a Adaptativo con palanca flotante. Puedes volver a elegir Clásico. Los menús conservan la palanca fija y Confirmar.
+
+Los controles táctiles tienen una disposición para dos pulgares y una alternativa para zurdos. Abrir un menú o volver a manejar la palanca interrumpe el desplazamiento automático.
 
 El tutorial enseña jugando. Consulta el Diario de habilidades para los detalles. En **Ayuda y créditos** solo encontrarás **Problemas e informes** y **Acerca de, versión y créditos**, incluida la versión instalada y el contacto. El tutorial contextual sustituye los temas introductorios. Para cambiar teclas o controles táctiles, usa **Ajustes → Controles**.
 

@@ -445,7 +445,7 @@ for (const language of ['en', 'es']) {
   );
   assert(hudRow, 'independent Classic/Adaptive preference appears in both languages');
   const hudSelect = hudRow.children.find((child) => child.className === 'menu-setting-input');
-  assert.equal(hudSelect.value, 'classic', 'old saves preserve Classic by default');
+  assert.equal(hudSelect.value, 'adaptive', 'old saves migrate to Adaptive');
   hudSelect.value = 'adaptive';
   hudSelect.onchange();
   assert.equal(s.Prototype.input.preferences.hudStyle, 'adaptive');
@@ -459,18 +459,9 @@ for (const language of ['en', 'es']) {
     (node) => node.className === 'menu-setting' &&
       node.children.some((child) => child.textContent === t('Movement joystick', 'Joystick de movimiento')),
   );
-  assert(joystickRow, 'separate movement joystick setting exists in both languages');
-  const joystickSelect = joystickRow.children.find((child) => child.className === 'menu-setting-input');
-  assert.equal(joystickSelect.value, 'fixed', 'fixed mode is the compatible default');
-  joystickSelect.value = 'floating';
-  joystickSelect.onchange();
+  assert(!joystickRow, 'Fixed gameplay has retired');
   assert.equal(s.Prototype.input.preferences.joystickMode, 'floating');
-  assert.equal(e.get('modal').hidden, false, 'switching input mode does not close the menu');
-  assert.equal(JSON.parse(storage.get(s.PrototypeInput.preferenceKey)).joystickMode, 'floating');
-  assert.equal(e.get('joystick').getAttribute('aria-hidden'), 'false', 'menu always keeps fixed accessible joystick');
-  joystickSelect.value = 'fixed';
-  joystickSelect.onchange();
-  assert.equal(s.Prototype.input.preferences.joystickMode, 'fixed');
+  assert.equal(e.get('joystick').getAttribute('aria-hidden'), 'false', 'menus keep fixed navigation');
 
   const toggle = (en, es) => {
     const node = e.get('modal-actions').children.find(
