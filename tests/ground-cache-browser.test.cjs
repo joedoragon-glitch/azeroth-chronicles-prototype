@@ -55,9 +55,13 @@ const server = http.createServer((req, res) => {
         errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto('http://127.0.0.1:' + server.address().port + '/' + entry);
-      await page.waitForFunction(() => !!window.PrototypeMaterials && !!window.Prototype);
-      await page.evaluate(() => Prototype.openMenu('Material QA', '', []));
-      const result = await page.evaluate(async () => {
+      // The phone shell hosts the actual game in a same-origin frame.
+      const gameFrame = entry === 'phone.html'
+        ? await (await page.waitForSelector('#phone-game-frame')).contentFrame()
+        : page;
+      await gameFrame.waitForFunction(() => !!window.PrototypeMaterials && !!window.Prototype);
+      await gameFrame.evaluate(() => Prototype.openMenu('Material QA', '', []));
+      const result = await gameFrame.evaluate(async () => {
         const G = Prototype.game,
           R = Prototype.renderer,
           M = PrototypeMaterials;
