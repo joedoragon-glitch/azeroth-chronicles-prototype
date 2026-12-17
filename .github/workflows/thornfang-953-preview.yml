@@ -1,9 +1,9 @@
-name: Thornfang listening candidate #953 (no deployment)
+name: Thornfang listening candidate #953 v2 (no deployment)
 on:
   push:
     branches: [diagnostics/thornfang-score-953]
     paths:
-      - 'tools/audio/thornfang-953-preview.py'
+      - 'tools/audio/thornfang-953-preview-v2.py'
       - '.github/workflows/thornfang-953-preview.yml'
 permissions:
   contents: write
@@ -20,20 +20,20 @@ jobs:
         run: |
           python -m pip install numpy==2.2.6 scipy==1.15.3
           command -v ffmpeg || sudo apt-get install -y ffmpeg
-      - name: Render only Thornfang audition files
-        run: python tools/audio/thornfang-953-preview.py "$RUNNER_TEMP/thornfang-953"
+      - name: Render only Thornfang second audition files
+        run: python tools/audio/thornfang-953-preview-v2.py "$RUNNER_TEMP/thornfang-953-v2"
       - uses: actions/upload-artifact@v4
         with:
-          name: thornfang-953-listening
-          path: ${{ runner.temp }}/thornfang-953/
+          name: thornfang-953-listening-v2
+          path: ${{ runner.temp }}/thornfang-953-v2/
           retention-days: 30
       - name: Preserve preview recordings on diagnostic branch only
         if: github.ref == 'refs/heads/diagnostics/thornfang-score-953'
         run: |
-          mkdir -p tools/audio/thornfang-953-preview
-          cp "$RUNNER_TEMP/thornfang-953/"* tools/audio/thornfang-953-preview/
-          git add -- tools/audio/thornfang-953-preview/
+          mkdir -p tools/audio/thornfang-953-preview-v2
+          cp "$RUNNER_TEMP/thornfang-953-v2/"* tools/audio/thornfang-953-preview-v2/
+          git add -- tools/audio/thornfang-953-preview-v2/
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Preserve Thornfang #953 audition recordings [no-pages]'
+          git commit -m 'Preserve Thornfang #953 second audition recordings [no-pages]'
           git push origin HEAD:refs/heads/diagnostics/thornfang-score-953
