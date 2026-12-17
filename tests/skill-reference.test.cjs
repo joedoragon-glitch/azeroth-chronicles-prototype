@@ -101,6 +101,8 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           const p = g.s.projectiles[0];
           near(p.interruptRecovery, 1.1 + 0.2 * (rank - 1));
           near(p.interruptRecovery, m('interruptDebt'));
+          near(p.interruptSuppression, 7 + 0.2 * (rank - 1));
+          near(p.interruptSuppression, m('suppression'));
           assert.equal(enemy.rangedAim, p.interruptAction, 'interrupt waits for contact');
           enemy.cd = 0;
           assert(g.interruptEnemyAction(enemy, p.interruptAction, p.criticalExecution, p.interruptRecovery));
@@ -163,8 +165,8 @@ assert.equal(
   false,
   'interrupt does not gain imaginary damage',
 );
-assert.equal(Ref.changes(mage, 3, 2)[0].rows.length, 2,
-  'every interrupt upgrade improves actual reach and recovery');
+assert.equal(Ref.changes(mage, 3, 2)[0].rows.length, 3,
+  'every interrupt upgrade improves reach, recovery and suppression');
 console.log(
   'PASS ' +
     casts +

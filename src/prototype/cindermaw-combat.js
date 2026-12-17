@@ -389,6 +389,7 @@
           wounded = this.cinderAllies(e, 360).some((u) => u.hp < u.maxHp),
           cap = this.bossSummonCap(e);
         return plans.map((p, i) => {
+          if (this.magePlanSuppressed(e, p)) return 0;
           if (!allowRepeat && e.lastAttackIndex === i) return 0;
           if (e.cinderDelegation) return 0;
           if (e.cinderCordon && ![2, 6].includes(i)) return 0;

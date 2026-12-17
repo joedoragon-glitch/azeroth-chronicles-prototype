@@ -1507,8 +1507,8 @@
     'Hit and slow one foe': 'Golpea y ralentiza a un enemigo',
     'Frost Burst: damage and slow around the target':
       'Frost Burst: daño y lentitud alrededor del objetivo',
-    'Dodgeable bolt: stop one warned/aimed attack on hit':
-      'Proyectil esquivable: al acertar, interrumpe un ataque en preparación',
+    'Dodgeable bolt: interrupt one attack and temporarily suppress that boss or captain skill':
+      'Proyectil esquivable: interrumpe un ataque y bloquea temporalmente esa habilidad del jefe o capitán',
     'Silence Field: block nearby special skills':
       'Silence Field: bloquea habilidades especiales cercanas',
     'The caster recovers after 0.75s. Enemies and companions remain silenced inside the field; basic attacks still work.':

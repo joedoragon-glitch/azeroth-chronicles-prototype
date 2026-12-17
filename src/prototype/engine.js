@@ -5297,6 +5297,7 @@
         eligible = plans
           .map((plan, index) => ({ plan, index }))
           .filter((x) => {
+            if (this.magePlanSuppressed(e, x.plan)) return false;
             if (withdrawal && !this.enemyWithdrawalPlan(e, x.plan, x.index)) return false;
             if (x.plan.kind === 'summon')
               return summonCfg && owned < (summonCfg.cap || 3) && (e.summonCd || 0) <= 0;
@@ -8497,6 +8498,7 @@
       }
       delete e.quotaTarget;
       delete e.idleWanderTarget;
+      this.clearMageSuppression(e);
       e.idleWanderWait = 1.5;
       e.specialCd = e.captain || e.roomCaptain ? 1.25 : e.nightOnly ? 1.5 : 0;
       e.summonCd = 0;

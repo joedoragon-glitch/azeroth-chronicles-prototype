@@ -72,7 +72,7 @@
       [
         'Spell Interrupt',
         'Interrupt / silence field',
-        'Dodgeable bolt: stop one warned/aimed attack on hit',
+        'Dodgeable bolt: interrupt one attack and temporarily suppress that boss or captain skill',
         'Silence Field: block nearby special skills',
         'The caster recovers after 0.75s. Enemies and companions remain silenced inside the field; basic attacks still work.',
       ],
@@ -497,7 +497,8 @@
         add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       } else if (cls === 'mage') {
         add(tap, 'reach', 'Reach', tactics.interrupt.range + steps * tactics.interrupt.rangeStep);
-        add(tap, 'interruptDebt', 'Interrupted enemy cooldown', tactics.interrupt.enemyRecovery + steps * tactics.interrupt.recoveryStep, 's');
+        add(tap, 'suppression', 'Boss or captain skill suppression', tactics.interrupt.suppression + steps * tactics.interrupt.recoveryStep, 's');
+        add(tap, 'interruptDebt', 'Other interrupt recovery', tactics.interrupt.enemyRecovery + steps * tactics.interrupt.recoveryStep, 's');
         radius(charge, tactics.silence);
         add(
           charge,

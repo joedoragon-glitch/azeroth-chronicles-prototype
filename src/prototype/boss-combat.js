@@ -486,6 +486,7 @@
       }
 
       clearEncounterState(e, units = [this.hero, ...this.s.party]) {
+        this.clearMageSuppression(e);
         mobility.delete(e);
         returns.delete(e);
         this.clearWeaken(e);
@@ -1381,6 +1382,7 @@
           alive = this.bossOwnedSummons(e).length,
           cap = this.bossSummonCap(e);
         return plans.map((plan, index) => {
+          if (this.magePlanSuppressed(e, plan)) return 0;
           if (e.family === 'citadel' && index === 3 && e.board) return 0;
           if (e.family === 'citadel' && index === 1 && !this.sentinelFormationOrders(e).length)
             return 0;
@@ -1420,6 +1422,7 @@
           !withdrawal &&
           e.family === 'citadel' &&
           !e.board &&
+          !this.magePlanSuppressed(e, plans[3]) &&
           dist(e, target) <= R.bossCadence.specialRange
         )
           return 3;
@@ -1736,6 +1739,7 @@
           );
         if (!combo) return [];
         const plan = R.attacks[e.family][combo.to];
+        if (this.magePlanSuppressed(e, plan)) return [];
         if (
           plan.kind === 'summon' &&
           (this.bossOwnedSummons(e).length >= this.bossSummonCap(e) || (e.summonCd || 0) > 0)
@@ -1814,7 +1818,7 @@
             ? Math.max(0, Math.min(plans.length - 1, indexOverride))
             : this.chooseBossAttack(e, target, withdrawal),
           actualTarget = selected < 0 ? null : this.bossAttackTarget(e, target, selected);
-        if (selected < 0) return false;
+        if (selected < 0 || this.magePlanSuppressed(e, plans[selected])) return false;
         if (e.family === 'archive' && selected === 0 && e.hookedVictim) {
           const held =
             e.hookedVictim === 'hero'

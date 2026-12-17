@@ -15,6 +15,8 @@
     // One weak, unsaved, per-actor station-visibility cache. On-demand reads
     // are cheap even when combat asks several times per frame for every ally.
     const rogueStationChecks = new WeakMap();
+    // Per-enemy deadlines keyed by the authored plan, never serialized.
+    const suppressedPlans = new WeakMap();
     const costs = R.balance.skills.costs,
       cooldowns = R.balance.skills.cooldowns;
     // Adding a hero to the class registry must not silently use Ranger shots,
@@ -58,6 +60,7 @@
       // Dreadmaw's approved one-time cleanup. Existing cooldown debt and
       // committed actions stay. Continuous Mage field exposure can recur.
       cleanseEnemyNegativeConditions(e) {
+        this.clearMageSuppression(e);
         this.clearWeaken(e);
         this.cleanseConcussion(e);
         e.slow = 0;
@@ -129,7 +132,14 @@
           .sort((a, b) => dist(a, this.hero) - dist(b, this.hero) || this.idOrder(a, b));
         return targets.find((e) => e.id === selected?.id) || targets[0] || null;
       }
-      interruptEnemyAction(enemy, action, criticalReceipt = null, baseRecovery = R.heroTactics.mage.interrupt.enemyRecovery) {
+      clearMageSuppression(e) {
+        suppressedPlans.delete(e);
+      }
+      magePlanSuppressed(e, plan) {
+        return (suppressedPlans.get(e)?.get(plan) ?? -Infinity) > this.s.time;
+      }
+      interruptEnemyAction(enemy, action, criticalReceipt = null,
+        baseRecovery = R.heroTactics.mage.interrupt.enemyRecovery, suppression = 0) {
         if (!enemy.telegraph && !enemy.rangedAim) return false;
         if (action && enemy.telegraph !== action && enemy.rangedAim !== action) return false;
         if (enemy.telegraph) {
@@ -137,6 +147,18 @@
           // multi-stage boss sequence retains its later, separately
           // warned attacks instead of silently losing the entire phase.
           const interrupted = enemy.telegraph;
+          // Only a Mage bolt matching the live warning can restrict a FUTURE
+          // selection. Existing queued stages and native clocks stay intact.
+          const plan = suppression > 0 && action === interrupted && !interrupted.rogueMove &&
+            (interrupted.captainSkill && interrupted.captainProfile === enemy.captainProfile
+              ? R.roomCaptains[enemy.captainProfile]?.attacks[interrupted.index]
+              : enemy.type === 'boss' && interrupted.family === enemy.family &&
+                R.attacks[enemy.family]?.[interrupted.index]);
+          if (plan) {
+            const deadlines = suppressedPlans.get(enemy) || new Map();
+            deadlines.set(plan, this.s.time + this.criticalHeroValue(criticalReceipt, suppression, 'cooldownDebt'));
+            suppressedPlans.set(enemy, deadlines);
+          }
           enemy.telegraph = this.advanceQueuedAttack(enemy);
           if (enemy.family === 'mine' && interrupted.index !== 1 && enemy.telegraph?.index === 1)
             this.prepareMineWorksPreview(enemy);
@@ -147,7 +169,7 @@
                 ? { family: enemy.family, anonymousCast: true }
                 : { family: enemy.family },
             );
-          } else {
+          } else if (!plan) {
             const recovery = this.criticalHeroValue(criticalReceipt, baseRecovery, 'cooldownDebt');
             enemy.cd = Math.max(enemy.cd || 0, recovery);
             enemy.specialCd = Math.max(enemy.specialCd || 0, recovery);
@@ -2632,6 +2654,7 @@
               this.launchTargetedHeroSkill(enemy, 3, 0, 'magic', {
                 effect: 'interrupt',
                 interruptAction: enemy.telegraph || enemy.rangedAim,
+                interruptSuppression: cfg.suppression + steps * cfg.recoveryStep,
                 interruptRecovery: cfg.enemyRecovery + steps * cfg.recoveryStep,
                 ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
               });

@@ -1,6 +1,18 @@
 # Enemy technique cooldown diagnosis — 17 December 2026
 
-## Scope and current authority
+## Current decision and draft implementation — 17 December
+
+The owner rejected universal individual cooldowns. Draft #934 implements temporary selective suppression on a matching Mage Spell Interrupt hit against a boss or captain plan. The balance trial uses 7 seconds at rank 1 plus 0.2 seconds per rank through 8.4 at rank 8, before the existing critical modifier. These are provisional values chosen to span the normal no-repeat rule and a captain’s shared interval. They are independent of summon recovery. No change to warning lengths, Silence Field, normal AI cadence, native timers, or Rogue behavior. Other interrupts retain their existing behavior. Spread and preemptive denial remain separate design discussions.
+
+Only new selection of the same plan by that actor is restricted. Existing queued follow-ups, committed attacks, automatic phase events and dedicated cooldowns remain intact. Time advances with simulation time, independently of Slow. The effect is transient, keyed to the enemy and authored plan, cleared on encounter cleanup and negative-condition cleanse, and excluded from v4 saves. The Skill Journal and Archive describe the change in English and Spanish.
+
+### Focused evidence on the candidate based on c5069f91
+
+Run `node tests/mage-suppression.test.cjs`. The controlled Normal Thornfang encounter starts Quick Reaction Force at zero with fixed random input. Without intervention three pups arrive at 1.50s. Rank 1 hits at 0.10s. Thornfang chooses Tripwire, Dynamic Entry, Tripwire, Dynamic Entry, retries the summon at 7.64s and summons three pups at 9.14s. His native 7s summon timer starts on actual release. This is one reproducible example, not a guaranteed rotation.
+
+Also passed missed, blocked and stale projectiles, queue retention, combo exclusion, expiry, snapshot isolation, reset, legacy interruption, five captain profiles and controlled selection gates for 54 plans across 11 families. Frontier population maintenance independently clamps specialCd to 1.25s, so captain clock comparisons bracket the impact resolver. Skill reference, Archive reference, captain review, Rogue repertoire, build verification and sprite scope passed. Two existing failures reproduced on unchanged c5069f91 and candidate: friendly-projectile-dodging (launch direction) and player-conditions-reference (obsolete Silence wording). Full campaign, physical device, balance acceptance and publication remain unverified.
+
+## Historical scope before selective suppression
 
 Source checkpoint: draft #934 at 62d8f8a374da0112313c6bc03b852b629f6d832d; read-only runtime investigation. Owner asks to diagnose and correct shared cooldowns to support Mage Spell Interrupt denying a single technique rather than the whole enemy. This is not evidence of a previously malfunctioning ordinary encounter; shared cadence is an established design. Do not change non-Mage/Rogue mechanics or authored encounter identities without reconciliation.
 
@@ -22,7 +34,7 @@ Current tap still requires warned/aimed target and contact with same action. On 
 
 Sources: src/prototype/hero-combat.js interruptEnemyAction, tacticalSkillTarget; combat.js projectile contact; rules.js R.attacks, R.roomCaptains, bossCadence, nightEnemyCombat, bossRecovery; engine.js updateEnemies, startCaptainAttack, startNightSkill, enemySupportHeal; boss-combat.js bossAttackWeights, chooseBossAttack, startAttack, bossComboSequence, advanceQueuedAttack, startBossRecovery, resolveAttack, advanceMotion; cindermaw-combat.js specialized weights/committed delegate/finisher; dreadmaw-combat.js specialized captain selection. Counts/nominal values obtained from current exported rules with unrelated landscape dependencies stubbed, not runtime encounter timings.
 
-## Corrective direction (not implemented)
+## Superseded design exploration (historical only)
 
 1. Preserve shared basic/action cadence and existing per-actor eligibility. Separate a stable per-technique readiness owner from those shared clocks. Existing dedicated cooldown owners remain authoritative; ordinary and Rogue behavior is not an exception to be removed.
 2. For ordinary boss techniques, establish actual authored individual cooldowns: the current short recovery is not a normal technique cooldown. Do not silently reuse 0.25×recovery, invent blanket ten-second values, or convert the current overall cadence into long global downtime. Captain base special cadence is a reasonable source for initial individual values but phase/rematch and current action ownership require reconciliation. Evaluate combinations in real gameplay, not only arithmetic.
@@ -31,6 +43,6 @@ Sources: src/prototype/hero-combat.js interruptEnemyAction, tacticalSkillTarget;
 5. Only then wire Mage impact spread and one-shot mark into actual native admission/telegraph/contact, including selected and nearby legal targets, line of sight, Skill Block, immunity/critical rules, no stacking, expiration, excluded Rogue maneuvers, no ordinary attacks, and no retroactive cancellation of committed attacks. Existing Rogue interrupt helper must retain legacy semantics. Update Journal, Archive, visuals, translations, diagnostics, and service-worker fingerprints.
 6. Test baseline encounters without Mage, alternative technique immediately after a canceled one, same technique unable to retry until its native clock, scripted multi-stage sequences and phase progression, independent healing/summoning, ordinary attacks and Rogue exclusions, slow interactions and save integrity. Cover all 11 boss families, five captain profiles, night specials, and relevant ordinary support casters. Keep results in #934, no duplicate general balance workstream. Native and live evidence pending.
 
-## Blocker / disposition
+## Historical disposition before the owner rejected individual cooldowns
 
 The requested individual-cooldown contract is not yet implemented. There is no existing individual cooldown value to preserve for most boss plans. Numeric enemy balance and exact interruption admission/sequence semantics must be reconciled rather than assumed. This audit completes architecture diagnosis for the listed source families; it does not certify all native routes or gameplay. No runtime changes, new cooldowns, merge, deployment or player-facing update.

@@ -211,6 +211,7 @@
           .map((p, i) => ({ p, i }))
           .filter(
             (x) =>
+              !this.magePlanSuppressed(e, x.p) &&
               this.dreadEligible(e, target, x.i) &&
               (!withdrawal || this.enemyWithdrawalPlan(e, x.p, x.i)),
           );
