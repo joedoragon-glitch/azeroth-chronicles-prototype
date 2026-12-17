@@ -16,7 +16,7 @@ function arena(rank, trained, critical) {
   const g = new Campaign('normal', 'rogue', () => 0.99);
   completeFieldOpening(g);
   g.s.mercyTime=0;
-  Object.assign(g.hero,{x:500,y:500,order:null});
+  Object.assign(g.hero,{x:500,y:1200,order:null});
   g.hero.skills=Array(8).fill(rank);
   g.hero.talents[1]=trained;
   const z=g.zone();
@@ -24,8 +24,10 @@ function arena(rank, trained, critical) {
   // The stationary endurance target avoids conflating balance with pursuit,
   // aggro reset and lethal damage in this clock-specific fixture.
   const foe=g.makeEnemy({species:'goblin',name:'Rotation fixture',level:1,
-    hp:1000000,damage:0,gold:0,xp:0},{x:590,y:500});
-  z.enemies=[foe]; g.engage(foe);
+    hp:1000000,damage:0,gold:0,xp:0},{x:590,y:1200});
+  z.enemies=[foe];
+  assert(!g.inMillhavenSanctuary() && !g.inMillhavenSanctuary(foe), 'combat fixture outside Millhaven sanctuary');
+  g.engage(foe);
   if (critical) g._criticalPartyNative=Native.createSession(Critical,Levels,{
     enabled:true,stream:{next(){return 0;}},
   });

@@ -9,15 +9,16 @@ function scenario(type, rank, distance = 55) {
   g.zone().props = [];
   g.zone().npcs = [];
   g.zone().buildings = [];
-  Object.assign(g.hero, { x: 500, y: 500 });
+  Object.assign(g.hero, { x: 500, y: 1200 });
   g.s.expeditionRank = rank;
-  const u = g.unit(type, 520, 500);
+  const u = g.unit(type, 520, 1200);
   g.s.party = [u];
   const e = g.makeEnemy(
     { species: 'goblin', name: 'Pursuer', level: 1, hp: 10000, damage: 0, xp: 0, gold: 0 },
     { x: u.x + distance, y: u.y },
   );
   g.zone().enemies = [e];
+  assert(!g.inMillhavenSanctuary() && !g.inMillhavenSanctuary(u) && !g.inMillhavenSanctuary(e), 'combat fixture outside Millhaven sanctuary');
   g.engage(e);
   return { g, u, e };
 }

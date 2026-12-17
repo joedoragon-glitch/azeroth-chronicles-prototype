@@ -21,12 +21,13 @@ function scene(family, distance) {
   let origin;
   for (const x of [400, 900, 1600, 2200]) {
     for (const y of [400, 900, 1600, 2200]) {
-      if (g.blocked(x, y)) continue;
+      if (g.blocked(x, y) || g.inMillhavenSanctuary({ x, y })) continue;
       Object.assign(g.hero, { x, y });
       const anchor = g.partyFollowPoint(u);
       if (
         [0, 80, 150, 230, 305, 410].every(
           (dx) =>
+            !g.inMillhavenSanctuary({ x: anchor.x + dx, y: anchor.y }) &&
             !g.blocked(anchor.x + dx, anchor.y) &&
             g.line(anchor, { x: anchor.x + dx, y: anchor.y }),
         )

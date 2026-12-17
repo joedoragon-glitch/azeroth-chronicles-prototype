@@ -18,17 +18,17 @@ function arena(family) {
   g.rollSkillBlock = () => 0.99; // Isolate successful contacts from the separate Dodge stream.
   g.s.mercyTime = 0;
   for (const key of ['props', 'buildings', 'npcs', 'enemies']) g.zone()[key] = [];
-  Object.assign(g.hero, { x: 500, y: 500, hp: 500, maxHp: 1000, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, hp: 500, maxHp: 1000, order: null });
   g.hero.skills[1] = 1;
   g.s.companionCombatTraining = 2;
-  const unit = g.unit('pet', 520, 500, family);
+  const unit = g.unit('pet', 520, 1200, family);
   unit.hp = unit.maxHp * 0.5;
   g.s.party = [unit];
   const ranged = g.petDefinition(unit).role === 'ranged';
   const target = g.makeEnemy(
     { species: 'goblin', name: 'Pet critical target', level: 1,
       hp: 100000, damage: 0, xp: 0, gold: 0 },
-    { x: ranged ? 680 : 570, y: 500 },
+    { x: ranged ? 680 : 570, y: 1200 },
   );
   const extra = g.makeEnemy(
     { species: 'goblin', name: 'Pet area witness', level: 1,
@@ -36,6 +36,7 @@ function arena(family) {
     { x: target.x + 10, y: target.y + 8 },
   );
   g.zone().enemies = [target, extra];
+  assert(!g.inMillhavenSanctuary() && !g.inMillhavenSanctuary(unit) && !g.inMillhavenSanctuary(target), 'combat fixture outside Millhaven sanctuary');
   g.engage(target);
   g.engage(extra);
   return { g, unit, target, extra };

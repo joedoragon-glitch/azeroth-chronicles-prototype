@@ -15,25 +15,26 @@ function arena(type, extra = false) {
   g.zone().props = [];
   g.zone().buildings = [];
   g.zone().npcs = [];
-  Object.assign(g.hero, { x: 500, y: 500, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null });
   g.hero.skills[1] = 1;
   g.s.companionCombatTraining = 2;
-  const unit = g.unit(type, 520, 500);
+  const unit = g.unit(type, 520, 1200);
   g.s.party = [unit];
   const target = g.makeEnemy(
     { species: 'goblin', name: 'Native troop target', level: 1,
       hp: 100000, damage: 0, xp: 0, gold: 0 },
-    { x: type === 'soldier' ? 585 : 680, y: 500 },
+    { x: type === 'soldier' ? 585 : 680, y: 1200 },
   );
   const enemies = [target];
   if (extra) {
     enemies.push(g.makeEnemy(
       { species: 'goblin', name: 'Area companion', level: 1,
         hp: 100000, damage: 0, xp: 0, gold: 0 },
-      { x: target.x + 15, y: 500 },
+      { x: target.x + 15, y: 1200 },
     ));
   }
   g.zone().enemies = enemies;
+  assert(!g.inMillhavenSanctuary() && !g.inMillhavenSanctuary(unit) && !g.inMillhavenSanctuary(target), 'combat fixture outside Millhaven sanctuary');
   g.engage(target);
   return { g, unit, target, enemies };
 }

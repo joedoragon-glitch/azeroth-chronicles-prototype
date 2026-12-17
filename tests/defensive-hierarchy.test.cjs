@@ -11,13 +11,14 @@ function scene(cls) {
   completeFieldOpening(g);
   g.s.mercyTime = 0;
   g.s.time = 100;
-  const h = g.hero, u = g.unit('soldier', 510, 500);
+  const h = g.hero, u = g.unit('soldier', 510, 1200);
   g.s.party = [u];
-  Object.assign(h, { x: 500, y: 500, hp: 1000, maxHp: 1000, order: null });
-  Object.assign(u, { x: 510, y: 500, hp: 1000, maxHp: 1000 });
+  Object.assign(h, { x: 500, y: 1200, hp: 1000, maxHp: 1000, order: null });
+  Object.assign(u, { x: 510, y: 1200, hp: 1000, maxHp: 1000 });
   const e = g.makeEnemy({ species: 'goblin', name: 'Witness', level: 1,
-    hp: 10000, damage: 0, xp: 0, gold: 0 }, { x: 560, y: 500 });
+    hp: 10000, damage: 0, xp: 0, gold: 0 }, { x: 560, y: 1200 });
   Object.assign(g.zone(), { props: [], npcs: [], buildings: [], enemies: [e] });
+  assert(!g.inMillhavenSanctuary() && !g.inMillhavenSanctuary(u) && !g.inMillhavenSanctuary(e), 'combat fixture outside Millhaven sanctuary');
   g.engage(e);
   return { g, h, u, e };
 }
@@ -63,7 +64,7 @@ for (const cls of Object.keys(Campaign.classes)) {
 }
 {
   const { g, h, e } = scene('paladin');
-  const pet = g.unit('pet', 520, 500, 'mine');
+  const pet = g.unit('pet', 520, 1200, 'mine');
   g.s.party = [pet];
   g.petSkillContact(pet, e, 1);
   g.s.time = 103;

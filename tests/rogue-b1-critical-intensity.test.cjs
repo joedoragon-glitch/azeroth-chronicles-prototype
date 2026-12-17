@@ -15,17 +15,18 @@ function arena(rank,level) {
   const g=new Campaign('normal','rogue',()=>0.9);
   // Controlled post-opening fixture, not an earned skill-training playthrough.
   g.s.valeFieldAwakened=true; g.s.mercyTime=0;
-  Object.assign(g.hero,{x:500,y:500,order:null});
+  Object.assign(g.hero,{x:500,y:1200,order:null});
   g.hero.skills=Array(8).fill(rank);
   g.hero.hp=g.hero.maxHp*0.4;
   g.zone().props=[]; g.zone().buildings=[];
-  const ally=g.unit('soldier',520,500);
+  const ally=g.unit('soldier',520,1200);
   ally.hp=ally.maxHp*0.4;
   g.s.party=[ally];
   const foe=g.makeEnemy({species:'goblin',name:'Critical fixture',level:1,
-    hp:1000000,damage:0,gold:0,xp:0},{x:590,y:500});
+    hp:1000000,damage:0,gold:0,xp:0},{x:590,y:1200});
   foe.aggro=true; foe.cd=0.1; foe.specialCd=0.1;
   g.zone().enemies=[foe];
+  assert(!g.inMillhavenSanctuary() && !g.inMillhavenSanctuary(ally) && !g.inMillhavenSanctuary(foe), 'combat fixture outside Millhaven sanctuary');
   let rolls=0;
   const native=Native.createSession(Critical,Levels,{enabled:true,stream:{next(){
     rolls++;return level===0?0.99:0;

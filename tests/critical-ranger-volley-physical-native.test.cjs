@@ -12,7 +12,7 @@ function arena() {
   for (const k of ['props', 'buildings', 'npcs', 'enemies']) g.zone()[k] = [];
   g.s.party = [];
   Object.assign(g.hero, {
-    x: 500, y: 500, hp: 1000, maxHp: 1000, mp: 10000,
+    x: 500, y: 1200, hp: 1000, maxHp: 1000, mp: 10000,
     skills: Array(8).fill(8), cd: Array(8).fill(0),
     chargedCd: Array(8).fill(0), order: null,
   });
@@ -20,10 +20,11 @@ function arena() {
   const enemy = g.makeEnemy(
     { species: 'goblin', name: 'Ranger physical target', level: 1,
       hp: 1000000, damage: 0, xp: 0, gold: 0 },
-    { x: 780, y: 500 },
+    { x: 780, y: 1200 },
   );
   enemy.hp = enemy.maxHp = 1000000;
   g.zone().enemies = [enemy];
+  assert(!g.inMillhavenSanctuary() && !g.inMillhavenSanctuary(enemy), 'combat fixture outside Millhaven sanctuary');
   g.engage(enemy);
   return { g, enemy };
 }

@@ -28,14 +28,15 @@ try {
     g.s.rogueCharmRng = 1; // preserve the original Phase-2 hit witness
     g.s.valeFieldAwakened = true;
     g.s.party = [];
-    Object.assign(g.hero, { x: 500, y: 500, order: null });
+    Object.assign(g.hero, { x: 500, y: 1200, order: null });
+    assert(!g.inMillhavenSanctuary(), 'combat fixture outside Millhaven sanctuary');
     g.zone().props = [];
     g.zone().buildings = [];
     const enemies = Array.from({ length: count }, (_, i) => {
       const e = g.makeEnemy(
         { species: 'goblin', name: 'Bell test foe', level: 1,
           hp: 10000, damage: 0, gold: 0, xp: 0 },
-        { x: 585 + i * 10, y: 500 },
+        { x: 585 + i * 10, y: 1200 },
       );
       e.aggro = true;
       e.returning = false;
@@ -177,7 +178,7 @@ try {
     const e = g.makeEnemy(
       { species, name: species, level: 1, hp: 10000,
         damage: 0, gold: 47, xp: 53 },
-      { x: 585, y: 500 },
+      { x: 585, y: 1200 },
     );
     e.ranged = ranged;
     e.aggro = true;
@@ -376,7 +377,7 @@ try {
   }
   const reserveGame = fresh(1).g;
   reserveGame.s.party = Array.from({ length: 3 }, () =>
-    reserveGame.unit('soldier', 500, 500));
+    reserveGame.unit('soldier', 500, 1200));
   capture(reserveGame);
   assert.equal(reserveGame.s.party.at(-1).active, false,
     'full field admits captured ally into reserve');
