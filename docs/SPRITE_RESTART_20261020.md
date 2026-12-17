@@ -1,6 +1,6 @@
 # Sprite restart and end-of-day handoff — 20 October 2026
 
-**Historical 20 October 2026 closeout:** dev.118 was the live game at that checkpoint. This is not today's release status; see [Development state](DEVELOPMENT_STATE.md) and exact deployment receipts. Later explicitly approved artwork overrides earlier selection instructions.
+**Historical 20 October 2026 closeout:** dev.118 was the live game at that checkpoint. This is not today's release status; see [Development state](DEVELOPMENT_STATE.md) and exact deployment receipts. Later explicitly approved artwork overrides earlier selection instructions. The owner-approved regular and Emperor Paladin procedural designs from [#923](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/923) were published in dev.295 ([exact-main Pages #49428690777](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49428690777)); retain the current native production gallery and other class artwork. The older dev.118 and subsequent candidate references below are historical, not new art requests.
 
 ## December 2026 Ranger reference
 
