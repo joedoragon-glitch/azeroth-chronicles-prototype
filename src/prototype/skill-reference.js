@@ -7,8 +7,8 @@
       [
         'Radiant Strike',
         'Automatic sword combo / holy projectile / Radiant Cross',
-        'Fire one focused holy projectile',
-        'Radiant Cross: two holy pulses along four arms',
+        'Fire one focused holy projectile; inflict Concussion on eligible contact',
+        'Radiant Cross: two holy pulses along four arms; automatically aims at an eligible enemy in reach',
       ],
       [
         'Sundering Strike',
@@ -422,6 +422,7 @@
       add(tap, 'reach', 'Reach', game.heroSkillRange(1, false));
       if (cls === 'paladin') {
         const c = first.paladin;
+        add(tap, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
         add(charge, 'damage', 'Damage per pulse', base * c.damagePerPulse);
         add(charge, 'pulses', 'Pulses', c.pulses);
         add(charge, 'reach', 'Reach', c.reach + c.reachStep * steps);

@@ -764,7 +764,7 @@
           slot === 1
             ? charged
               ? first.chargedSeconds[this.hero.class]
-              : first.normalSeconds
+              : this.hero.class === 'paladin' ? first.paladinNormalSeconds : first.normalSeconds
             : !R.resourceMode.manaEnabled && charged
               ? R.cooldownBalance.chargedSeconds[slot] || cooldowns[slot]
               : slot === 3 && this.hero.class === 'paladin' && !charged
@@ -784,7 +784,7 @@
         // Distinct tactical alternatives, not merely higher damage,
         // wider coverage or stronger versions of the same effect.
         switch (this.hero.class) {
-          case 'paladin': return slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
+          case 'paladin': return slot === 1 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
           case 'mage': return slot === 2 || slot === 3 || slot === 4 || slot === 6 || slot === 8;
           case 'ranger': return slot === 1 || slot === 4 || slot === 5 || slot === 7;
           case 'rogue': return slot === 3 || slot === 5 || slot === 8;
@@ -970,10 +970,8 @@
           !this.s.challenge?.gameOver
         );
       }
-      resolveHeroCrossPulse(f, pulse) {
-        if (!this.heroSkillEffectLive(f)) return;
-        const cfg = R.chargedSkills.first.paladin,
-          angles = [f.angle, f.angle + Math.PI / 2, f.angle + Math.PI, f.angle + Math.PI * 1.5],
+      radiantCrossArms(f) {
+        const angles = [f.angle, f.angle + Math.PI / 2, f.angle + Math.PI, f.angle + Math.PI * 1.5],
           // Four independent solid-terrain limits ensure the visible cross
           // never projects an arm through a wall beyond its legal collision.
           arms = angles.map((angle) => {
@@ -990,8 +988,10 @@
             }
             return { angle, length: legal, x: f.from.x + dx * legal, y: f.from.y + dy * legal };
           });
-        const within = (e) =>
-          arms.some((arm) => {
+        return arms;
+      }
+      radiantCrossContains(f, arms, e) {
+        return arms.some((arm) => {
             const dx = e.x - f.from.x,
               dy = e.y - f.from.y,
               ca = Math.cos(arm.angle),
@@ -1003,13 +1003,42 @@
               along >= -radius && along <= arm.length + radius && cross <= f.halfWidth + radius
             );
           });
+      }
+      radiantCrossAim(targetId = null) {
+        const cfg = R.chargedSkills.first.paladin,
+          rank = this.hero.skills[0], steps = this.tacticMilestones(rank),
+          from = { x: this.hero.x, y: this.hero.y },
+          reach = cfg.reach + steps * cfg.reachStep,
+          halfWidth = cfg.halfWidth + steps * cfg.halfWidthStep,
+          preferred = targetId ?? this.selectedHeroTarget()?.id,
+          candidates = this.zone().enemies.filter(e =>
+            e.hp > 0 && !e.neutral && !e.returning &&
+            !this.attackResetProtected(e) && this.tacticalDirectTargetable(e) &&
+            dist(from, e) <= reach && this.line(from, e) &&
+            this.tacticalRogueLeashAllows(e, this.hero,
+              e.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500));
+        candidates.sort((a, b) =>
+          (a.id === preferred ? -1 : b.id === preferred ? 1 : 0) ||
+          dist(from, a) - dist(from, b) || this.idOrder(a, b));
+        for (const target of candidates) {
+          const angle = Math.atan2(target.y - from.y, target.x - from.x);
+          const f = { from, angle, reach, halfWidth };
+          if (this.radiantCrossContains(f, this.radiantCrossArms(f), target))
+            return target;
+        }
+        return null;
+      }
+      resolveHeroCrossPulse(f, pulse) {
+        if (!this.heroSkillEffectLive(f)) return;
+        const cfg = R.chargedSkills.first.paladin,
+          arms = this.radiantCrossArms(f);
         const candidates = this.zone().enemies.filter(
           (e) =>
             e.hp > 0 &&
             !e.neutral &&
             !e.returning &&
             !this.attackResetProtected(e) &&
-            within(e) &&
+            this.radiantCrossContains(f, arms, e) &&
             this.line(f.from, e),
         );
         candidates.sort(
@@ -2115,12 +2144,16 @@
                   !this.attackResetProtected(e) &&
                   this.tacticalDirectTargetable(e),
               )),
-          target =
+          assistedCross = this.hero.class === 'paladin' && slot === 1 && isCharged,
+          target = assistedCross ? this.radiantCrossAim(targetId) :
             targets.find((e) => e.id === preferredTargetId) ||
             (lockedOut
               ? null
               : targets.find((e) => slot === 1 && e.id === this.s.heroTarget) ||
                 targets.sort((a, b) => dist(a, this.hero) - dist(b, this.hero))[0]);
+        // No eligible cross contact: reject before spending either clock.
+        // Do not replace the player's movement with an approach.
+        if (assistedCross && !target) return false;
         if (requiresTarget && !target) {
           // Covering fire during movement never authorizes pursuit, even when
           // an old selected/combo target remains valid beyond attack range.
@@ -2194,7 +2227,8 @@
             this.hero.cd[i] = this.skillCooldown(slot, false);
           if (isCharged) this.hero.chargedCd[i] = this.skillCooldown(slot, true);
         }
-        if (!reactiveHawk && target && requiresTarget) this.s.heroTarget = selected?.id || target.id;
+        if (!reactiveHawk && target && requiresTarget && !assistedCross)
+          this.s.heroTarget = selected?.id || target.id;
         if (dashTo) this.move(this.hero, dashTo, dist(this.hero, dashTo) + 1, 1);
         const power = this.power();
         // Native Stage 2 hook: only Skill 1 is wired at this checkpoint.
@@ -2345,6 +2379,7 @@
               slot,
               charged: false,
               skillShape: 'single',
+              concussionSeconds: this.heroConcussionSeconds(rank),
               ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
               ...(encountersAtStart ? { encountersAtStart } : {}),
             });

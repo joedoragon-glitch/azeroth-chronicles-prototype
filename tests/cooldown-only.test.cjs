@@ -52,13 +52,13 @@ for (const cls of classes) {
     ]) {
       const { g, foe } = targetArena(cls);
       g.hero.talents[1] = talentRank;
-      const baseNormal = slot === 1 ? 3 :
+      const baseNormal = slot === 1 ? (cls === 'paladin' ? 2 : 3) :
         cls === 'paladin' && slot === 3 ? 6 :
         cls === 'paladin' && slot === 4 ? 6 :
         cls === 'paladin' && slot === 8 ? 14 :
         cls === 'mage' && slot === 6 ? 3 : R.balance.skills.cooldowns[slot];
       const nominal = !charged ? baseNormal :
-        slot === 1 ? { paladin: 8, mage: 7, ranger: 8 }[cls] :
+        slot === 1 ? { paladin: 5, mage: 7, ranger: 8 }[cls] :
         cls === 'paladin' && slot === 4 ? 10 :
         cls === 'paladin' && slot === 8 ? 20 :
         cls === 'mage' && slot === 6 ? 7 : R.cooldownBalance.chargedSeconds[slot];

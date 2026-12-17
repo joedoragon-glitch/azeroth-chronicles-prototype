@@ -329,3 +329,29 @@ console.log(
   assert.equal(g.hero.cd[0], 0);
   assert(g.hero.chargedCd[0] > 0);
 }
+
+/* Real production-shell pointer gestures: an eligible nearby enemy is enough;
+ * an empty or out-of-range field must not spend the charged clock. */
+{
+  const h = arena('en', 'paladin');
+  h.g.manualHeroTargetId = null;
+  h.g.manualHeroTargetLocked = false;
+  h.press(1, 0.4);
+  h.step(0.4);
+  assert(h.casts.some(c => c.slot === 1 && c.charged), 'assisted Cross releases with no manual selection');
+  assert(h.g.hero.chargedCd[0] > 0);
+  assert.equal(h.g.hero.cd[0], 0, 'Cross does not spend tap clock');
+  h.press(1);
+  h.step(0.1);
+  assert(h.casts.some(c => c.slot === 1 && !c.charged), 'tap usable during Cross cooldown');
+}
+{
+  const h = arena('en', 'paladin');
+  h.g.zone().enemies = [];
+  h.press(1, 0.4);
+  h.step(0.4);
+  assert(!h.casts.some(c => c.slot === 1 && c.charged));
+  assert.equal(h.g.hero.chargedCd[0], 0);
+  assert.equal(h.g.hero.order, null);
+}
+console.log('PASS assisted Radiant Cross production-shell gesture and empty-field rejection');

@@ -1594,9 +1594,9 @@
       'Combo mágico automático / rayo estrecho / rayo amplio',
     'Automatic bow combo / rapid arrows / hunting hawk':
       'Combo de arco automático / flechas rápidas / halcón cazador',
-    'Fire one focused holy projectile': 'Lanza un proyectil sagrado concentrado',
-    'Radiant Cross: two holy pulses along four arms':
-      'Cruz radiante: dos pulsos sagrados en cuatro brazos',
+    'Fire one focused holy projectile; inflict Concussion on eligible contact': 'Lanza un proyectil sagrado concentrado; inflige Conmoción al impactar a un enemigo elegible',
+    'Radiant Cross: two holy pulses along four arms; automatically aims at an eligible enemy in reach':
+      'Cruz radiante: dos pulsos sagrados en cuatro brazos; apunta automáticamente a un enemigo elegible al alcance',
     'Fire one narrow Arcane Beam': 'Lanza un rayo arcano estrecho',
     'Wide Arcane Beam: hit every enemy along the broad line':
       'Rayo arcano amplio: golpea a todos los enemigos en la línea ancha',
@@ -8869,6 +8869,10 @@
   }
   function chargeTarget(slot, targetId = null, charged = true) {
     if (!chargeNeedsTarget(slot)) return null;
+    // Cross aims at the current selected eligible foe or nearest eligible
+    // contact, not at a stale stored aim; the engine repeats admission.
+    if (charged && slot === 1 && game.hero.class === 'paladin')
+      return game.radiantCrossAim();
     const range = game.heroSkillRange(slot, charged),
       valid = game.zone().enemies.filter(
         (e) =>
@@ -9102,7 +9106,10 @@
         targetId: charge.targetId ?? null,
         color,
       };
-    if (chargeNeedsTarget(charge.slot) && !chargeTarget(charge.slot, charge.targetId))
+    const cross = charge.slot === 1 && game.hero.class === 'paladin',
+      readyTarget = chargeNeedsTarget(charge.slot) ? chargeTarget(charge.slot, charge.targetId) : null;
+    if (cross) charge.targetId = readyTarget?.id ?? null;
+    if (chargeNeedsTarget(charge.slot) && !readyTarget)
       return {
         slot: charge.slot,
         state: 'no-target',
@@ -9437,6 +9444,8 @@
   function queuedTargetAllowed(request, target) {
     if (!chargeNeedsTarget(request.slot)) return true;
     if (!target || target.returning) return false;
+    if (request.charged && request.slot === 1 && game.hero.class === 'paladin')
+      return !!game.radiantCrossAim();
     const range = game.heroSkillRange(request.slot, request.charged);
     if (Math.hypot(target.x - game.hero.x, target.y - game.hero.y) <= range &&
         game.line(game.hero, target)) return true;

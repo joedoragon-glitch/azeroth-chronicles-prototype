@@ -44,13 +44,13 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const { g, enemies: [e] } = arena(cls);
   const reduction = checkLevelOneReduction(g, cls);
   assert(g.cast(1, e.id, true), cls + ' charged Skill 1');
-  close(g.hero.cd[0], cls === 'ranger' ? 0 : 3 * (1 - reduction));
-  close(g.hero.chargedCd[0], { paladin: 8, mage: 7, ranger: 8 }[cls] * (1 - reduction));
+  close(g.hero.cd[0], cls === 'mage' ? 3 * (1 - reduction) : 0);
+  close(g.hero.chargedCd[0], { paladin: 5, mage: 7, ranger: 8 }[cls] * (1 - reduction));
   assert(!g.cast(1, e.id, true), 'cannot charge again while either timer is busy');
   g.hero.cd[0] = 0;
   const oldLock = g.hero.chargedCd[0];
   assert(g.cast(1, e.id, false), 'promoted Tap returns during longer charged cooldown');
-  close(g.hero.cd[0], 3 * (1 - reduction));
+  close(g.hero.cd[0], (cls === 'paladin' ? 2 : 3) * (1 - reduction));
   close(g.hero.chargedCd[0], oldLock);
   // A separate automatic combo must never change either activated timer.
   g.hero.basicCd = 0;
@@ -159,3 +159,63 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
 }
 
 console.log('PASS stage 1 Skill 1 forms, cooldown asymmetry, cross, beam, hawk, Shield Stance and v4 timers');
+
+/* Owner-approved beginner Paladin: assisted Cross, independent clocks and
+ * contact-only native Concussion. Native terrain and target admission remain. */
+for (const rank of [1, 8]) {
+  const { g, enemies: [e] } = arena('paladin');
+  g.hero.skills[0] = rank;
+  const normal = g.skillCooldown(1), charge = g.skillCooldown(1, true);
+  close(normal, 2);
+  close(charge, 5);
+  close(g.skillPreparationTime(1), 0.65);
+  const hp = e.hp;
+  assert(g.cast(1, e.id, false));
+  const projectile = g.s.projectiles.find(p => p.source === 'hero' && p.slot === 1);
+  assert(projectile);
+  close(projectile.concussionSeconds, 1.5 + 0.2 * (rank - 1));
+  assert(!g.concussionActive(e), 'no debuff at launch');
+  for (let i = 0; i < 20 && e.hp >= hp; i++) g.updateProjectiles(0.025);
+  assert(e.hp < hp, 'actual holy projectile contact');
+  assert(g.concussionActive(e), 'eligible contact inflicts Concussion');
+  close(g._concussions.get(e).until - g.s.time, projectile.concussionSeconds);
+  assert(!g.applyConcussion(e, 10, true), 'native grace prevents immediate reapplication');
+  assert(g.cast(1, undefined, true), 'Cross can release while tap cools');
+  close(g.hero.cd[0], normal);
+  close(g.hero.chargedCd[0], charge);
+}
+{
+  const { g, enemies: [near, far] } = arena('paladin', 2);
+  far.x = 800;
+  far.home = { x: far.x, y: far.y };
+  g.manualHeroTargetId = far.id;
+  g.manualHeroTargetZone = g.zoneId;
+  g.manualHeroTargetLocked = true;
+  g.s.heroTarget = far.id;
+  const order = { type: 'move', x: 440, y: 500 };
+  g.hero.order = order;
+  assert.equal(g.radiantCrossAim().id, near.id, 'out-of-range lock does not prevent assisted area release');
+  assert(g.cast(1, undefined, true));
+  assert.equal(g.hero.order, order, 'no automatic pursuit');
+  assert.equal(g.selectedHeroTarget()?.id, far.id, 'manual target survives fallback');
+  assert.equal(g.s.heroTarget, far.id);
+  g.hero.chargedCd[0] = 0;
+  g.zone().enemies = [far];
+  const before = g.hero.cd[0];
+  assert(!g.cast(1, far.id, true), 'no eligible foe: no wasted release');
+  assert.equal(g.hero.chargedCd[0], 0);
+  assert.equal(g.hero.cd[0], before);
+  assert.equal(g.hero.order, order);
+}
+{
+  const { g, enemies: [a, b] } = arena('paladin', 2);
+  g.manualHeroTargetId = b.id;
+  g.manualHeroTargetZone = g.zoneId;
+  g.manualHeroTargetLocked = true;
+  g.s.heroTarget = b.id;
+  assert.equal(g.radiantCrossAim().id, b.id, 'eligible selection takes priority');
+  g.zone().enemies = [];
+  assert(!g.cast(1, undefined, true), 'empty field rejects');
+  assert.equal(g.hero.chargedCd[0], 0);
+}
+console.log('PASS Paladin beginner Skill 1 independent recovery, native Concussion, assisted Cross and empty-field rejection');

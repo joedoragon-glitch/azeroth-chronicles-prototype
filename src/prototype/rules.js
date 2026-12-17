@@ -6492,7 +6492,8 @@
     first: {
       basicSeconds: 0.85,
       normalSeconds: 3,
-      chargedSeconds: { paladin: 8, mage: 7, ranger: 8 },
+      paladinNormalSeconds: 2,
+      chargedSeconds: { paladin: 5, mage: 7, ranger: 8 },
       paladin: {
         reach: 190,
         reachStep: 12,
