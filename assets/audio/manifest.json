@@ -789,7 +789,7 @@
       "kind": "music",
       "src": "./assets/audio/music/boss-thorn.mp3",
       "duration": 33.403446712,
-      "sha256": "df0ccf89bf218fa2aef1aa46cec8f2ed5e4f1c49342f091afc496444af595821",
+      "sha256": "4ff49afcd321bcea676e163e954f66e363791e54ba9637b813cc0cf629541d63",
       "loop": {
         "start": 0.15,
         "end": 33.25344671201814
@@ -801,15 +801,15 @@
       "title": "Thorn Underfoot",
       "bpm": 116,
       "managedBy": "score-book",
-      "generationGuide": "Source-authoritative phase5 boss, 116 BPM, authored in tools/audio/phase5-scores.json; verified CC0 recorded instrument samples. Do not use the original procedural score-book melody for this recorded master.",
+      "generationGuide": "Owner-approved Thornfang #953 Candidate B, 116 BPM, 16-bar synchronized clock. See tools/audio/thornfang-revisions.json for exact source recipes, scores and hashes. Historical Phase 5 recipe is superseded for this recording only.",
       "creationMethod": "authored-recorded-source-score",
-      "sourceScore": "tools/audio/phase5-scores.json"
+      "sourceScore": "tools/audio/thornfang-revisions.json"
     },
     "boss-thorn-true": {
       "kind": "music",
       "src": "./assets/audio/music/boss-thorn-true.mp3",
       "duration": 33.403446712,
-      "sha256": "fa1d3793889f0f239a68fb3b68103c34fc730fba19a5a4c8e8138f2714f93742",
+      "sha256": "acf268b17f5ed4f0ac0a93778a92859e3cacc09b1e3099d0da5309f2d34e6ea6",
       "loop": {
         "start": 0.15,
         "end": 33.25344671201814
@@ -821,9 +821,9 @@
       "title": "Thorn Underfoot — TRUE",
       "bpm": 116,
       "managedBy": "score-book",
-      "generationGuide": "Source-authoritative phase5 TRUE additive, 116 BPM, authored in tools/audio/phase5-scores.json; verified CC0 recorded instrument samples. Do not use the original procedural score-book melody for this recorded master.",
+      "generationGuide": "Owner-approved Thornfang #953 Candidate B, 116 BPM, 16-bar synchronized clock. See tools/audio/thornfang-revisions.json for exact source recipes, scores and hashes. Historical Phase 5 recipe is superseded for this recording only.",
       "creationMethod": "authored-recorded-source-score",
-      "sourceScore": "tools/audio/phase5-scores.json"
+      "sourceScore": "tools/audio/thornfang-revisions.json"
     },
     "boss-crypt": {
       "kind": "music",
