@@ -15,13 +15,13 @@ const classes = ['paladin', 'mage', 'ranger'];
 function targetArena(cls) {
   const g = new Campaign('normal', cls, () => 0.9);
   completeFieldOpening(g);
-  g.s.party = [g.unit('soldier', 510, 500)];
+  g.s.party = [g.unit('soldier', 510, 1200)];
   g.zone().props = [];
   g.hero.skills = Array(8).fill(1);
   g.hero.cd = Array(8).fill(0);
   g.hero.mp = 0;
   g.hero.hp = Math.max(1, g.hero.maxHp - 45);
-  Object.assign(g.hero, { x: 500, y: 500 });
+  Object.assign(g.hero, { x: 500, y: 1200 });
   const foe = g.makeEnemy(
     {
       species: 'goblin',
@@ -32,7 +32,7 @@ function targetArena(cls) {
       gold: 0,
       xp: 0,
     },
-    { x: 580, y: 500 },
+    { x: 580, y: 1200 },
   );
   g.zone().enemies = [foe];
   return { g, foe };
@@ -203,16 +203,16 @@ console.log(
   g.zone().props = [];
   g.hero.maxHp = g.hero.hp = 10000;
   g.hero.immune = 0;
-  Object.assign(g.hero, { x: 500, y: 500 });
+  Object.assign(g.hero, { x: 500, y: 1200 });
   const def = Campaign.data.bosses.find((b) => b.id === 'crypt');
-  const crypt = g.bossEnemy(def, 'normal', { x: 480, y: 500 });
+  const crypt = g.bossEnemy(def, 'normal', { x: 480, y: 1200 });
   crypt.hp = crypt.maxHp * 0.5;
   // Stress a high-damage AoE so its 15% transfer demonstrably exceeds 2%.
   crypt.damage = 160;
   g.zone().enemies = [crypt];
   const soldier = g.s.party.find((u) => u.type === 'soldier');
   soldier.hp = soldier.maxHp = 10000;
-  Object.assign(soldier, { x: 510, y: 515, active: true });
+  Object.assign(soldier, { x: 510, y: 1215, active: true });
   for (const u of g.s.party.filter((u) => u !== soldier)) u.active = false;
   const heroBefore = g.hero.hp,
     soldierBefore = soldier.hp,
@@ -221,9 +221,9 @@ console.log(
     kind: 'circle',
     count: 1,
     x: 500,
-    y: 505,
+    y: 1205,
     fromX: 480,
-    fromY: 500,
+    fromY: 1200,
     radius: 160,
     coefficient: 1,
     manaDrain: 0.05,
@@ -250,7 +250,7 @@ console.log(
   assert.equal(crypt.hp, frozen, 'immunity denies boss life-steal');
 
   const dragonDef = Campaign.data.bosses.find((b) => b.id === 'abyss');
-  const dragon = g.bossEnemy(dragonDef, 'normal', { x: 480, y: 500 });
+  const dragon = g.bossEnemy(dragonDef, 'normal', { x: 480, y: 1200 });
   dragon.hp = dragon.maxHp / 2;
   g.zone().enemies = [dragon];
   g.hero.immune = 0;
@@ -271,17 +271,17 @@ console.log(
   // party damage and never applies the rejected 2%-of-boss-max-HP cast cap.
   const g = new Campaign('normal', 'mage', () => 0.9);
   const bossDef = Campaign.data.bosses.find((b) => b.id === 'darklord');
-  const darkLord = g.bossEnemy(bossDef, 'normal', { x: 500, y: 500 });
+  const darkLord = g.bossEnemy(bossDef, 'normal', { x: 500, y: 1200 });
   darkLord.hp = darkLord.maxHp * 0.5;
   g.s.expeditionRank = 6;
   g.zone().props = [];
   g.zone().enemies = [darkLord];
-  Object.assign(g.hero, { x: 500, y: 500, hp: 10000, maxHp: 10000, immune: 0 });
+  Object.assign(g.hero, { x: 500, y: 1200, hp: 10000, maxHp: 10000, immune: 0 });
   g.s.party = Array.from({ length: 6 }, (_, i) => {
     const u = g.unit(
       i % 2 ? 'archer' : 'soldier',
       520 + (i % 3) * 10,
-      510 + Math.floor(i / 3) * 20,
+      1210 + Math.floor(i / 3) * 20,
     );
     u.maxHp = u.hp = 10000;
     return u;
@@ -294,9 +294,9 @@ console.log(
     kind: 'circle',
     count: 1,
     x: 520,
-    y: 510,
+    y: 1210,
     fromX: 500,
-    fromY: 500,
+    fromY: 1200,
     radius: 200,
     coefficient: 1,
     manaDrain: 0.12,
@@ -325,7 +325,7 @@ console.log('PASS 7-target Dark Lord life-siphon stress case with no percent-max
     const g = new Campaign('normal', 'mage', () => 0.9);
     const cfg = R.bossRecovery[family];
     const def = Campaign.data.bosses.find((b) => b.id === family);
-    const boss = g.bossEnemy(def, 'normal', { x: 500, y: 500 });
+    const boss = g.bossEnemy(def, 'normal', { x: 500, y: 1200 });
     g.zone().enemies = [boss];
     boss.hp = boss.maxHp * 0.5;
     assert(g.startBossRecovery(boss), family + ' starts its own heal when wounded');
@@ -364,7 +364,7 @@ for (const slot of [5, 7]) {
   const { g, foe } = targetArena('mage');
   const neutral = g.makeEnemy(
     { species: 'goblin', name: 'Neutral bystander', level: 1, hp: 1000, damage: 0, gold: 0, xp: 0 },
-    { x: 550, y: 520 },
+    { x: 550, y: 1220 },
   );
   neutral.neutral = true;
   g.zone().enemies.push(neutral);

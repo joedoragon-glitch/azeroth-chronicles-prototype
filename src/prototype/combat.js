@@ -952,6 +952,7 @@
           return false;
         const origin =
           source === 'hero' ? this.hero : this.s.party.find((u) => u.id === source) || this.hero;
+        if (this.townBlocksOffense(origin)) return false;
         const normalDamageTerritory = e.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500;
         // A valid tactical retreat moves the active encounter, not the permanent
         // spawn. Allow damage near the retreat corridor/anchor; otherwise a
@@ -1345,6 +1346,12 @@
         let hostileTargets = null;
         for (const p of [...this.s.projectiles]) {
           if (p.cancelledChargedOpener) continue;
+          if (p.source !== 'enemy' && this.zoneId === 'vale' &&
+              this.townBlocksOffense(p.source === 'hero' ? hero : this.s.party.find(u => u.id === p.source))) {
+            const index = this.s.projectiles.indexOf(p);
+            if (index >= 0) this.s.projectiles.splice(index, 1);
+            continue;
+          }
           if (p.delay > 0) {
             p.delay -= dt;
             continue;
@@ -1491,7 +1498,7 @@
               !e.neutral &&
               (p.area || this.tacticalDirectTargetable(e)),
           );
-          if (!e || this.peace) {
+          if (!e || this.peace || (e.returning && this.patrolResume(e)?.townReset)) {
             this.s.projectiles.splice(this.s.projectiles.indexOf(p), 1);
             continue;
           }

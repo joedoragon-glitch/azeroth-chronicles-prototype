@@ -1,4 +1,4 @@
-// Focused Chromium touch acceptance for the optional phone floating joystick.
+// Focused Chromium touch acceptance for the default phone floating joystick.
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -17,26 +17,18 @@ const server = http.createServer((req, res) => {
   res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
   fs.createReadStream(file).pipe(res);
 });
-async function waitForPlay(page) {
-  await page.goto('http://127.0.0.1:' + server.address().port + '/phone.html');
-  await page.waitForFunction(() => !!window.Prototype?.game);
-  await require('./helpers/language-browser.cjs').selectEnglish(page);
-  await page.keyboard.press('f');
-  await page.keyboard.press('f');
-  await page.waitForFunction(() => document.querySelector('#modal').hidden);
-}
 (async () => {
   let browser;
   try {
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-    browser = await chromium.launch();
-    for (const size of [{ width: 800, height: 375 }, { width: 375, height: 800 },
+    browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE });
+    for (const size of [{ width: 800, height: 375 }, { width: 740, height: 360 },
       { width: 844, height: 390, leftHand: true }]) {
       const page = await browser.newPage({ viewport: size, isMobile: true, hasTouch: true });
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
-      await waitForPlay(page);
-      assert.equal(await page.evaluate(() => Prototype.input.preferences.joystickMode), 'fixed');
+      await require('./helpers/hud-browser.cjs').start(page, 'http://127.0.0.1:' + server.address().port);
+      assert.equal(await page.evaluate(() => Prototype.input.preferences.joystickMode), 'floating');
       await page.evaluate((leftHand) => {
         const game = Prototype.game;
         game.enter('vale');
@@ -45,13 +37,11 @@ async function waitForPlay(page) {
         game.zone().nodes = [];
         game.zone().buildings = [];
         game.s.party = [];
-        Object.assign(game.hero, { x: 750, y: 950, order: null, path: [] });
+        Object.assign(game.hero, { x: 1100, y: 600, order: null, path: [] });
         if (leftHand) {
           Prototype.input.select('phoneLayout', 'left-hand');
           document.body.dataset.phoneLayout = 'left-hand';
         }
-        Prototype.input.select('joystickMode', 'floating');
-        document.body.dataset.joystickMode = 'floating';
         Prototype.updateHUD();
       }, !!size.leftHand);
       const start = { x: 60, y: size.height - 48 };
@@ -61,6 +51,8 @@ async function waitForPlay(page) {
         type: 'touchStart', touchPoints: [{ x: start.x, y: start.y, id: 11 }],
       });
       await page.waitForFunction(() => document.body.classList.contains('floating-joystick-active'));
+      assert(await page.locator('#target-button').isVisible(), 'stationary accepted touch reveals Target');
+      assert(await page.locator('#recall-button').isVisible());
       assert.equal(await page.locator('#joystick').evaluate((e) => getComputedStyle(e).pointerEvents), 'none');
       assert.equal(await page.evaluate(() => Prototype.game.hero.order), null, 'stationary touch does not issue route');
       await session.send('Input.dispatchTouchEvent', {

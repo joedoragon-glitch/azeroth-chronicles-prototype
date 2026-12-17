@@ -62,10 +62,6 @@ h2 {
   color: #ffe9ab;
   font-weight: 700;
 }
-#menu-button.update-ready {
-  border-color: #e9c773;
-  box-shadow: inset 0 0 0 2px #e9c77388;
-}
 #hud {
   position: fixed;
   padding: 10px;
@@ -231,6 +227,7 @@ body.menu-open #skills {
     inset 0 1px #fff3c044,
     0 0 0 2px #ffe29499;
 }
+#hud #menu-button.tutorial-highlight,
 #recall-button.tutorial-highlight,
 #modal-actions button.tutorial-highlight {
   color: #fff2bd;
@@ -322,12 +319,29 @@ button:disabled {
   border-bottom: 1px solid #b2b68c55;
   padding-bottom: 8px;
 }
-#hud #menu-button {
-  color: #f3d99c;
-  border-color: #c5ac72a3;
-}
 #hero-stats {
+  display: block;
   line-height: 1.35;
+}
+#hud #menu-button {
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+#hud #menu-button:hover,
+#hud #menu-button:focus-visible {
+  border-color: #e9c773;
+}
+#hud #menu-button:focus-visible {
+  outline: 2px solid #e9c773;
+  outline-offset: 0;
+}
+#hud #menu-button.update-ready {
+  border-color: #e9c773;
+  box-shadow: inset 0 0 0 1px #e9c77388;
 }
 #hero-stats .hero-title {
   display: flex;
@@ -722,7 +736,6 @@ button:focus-visible {
 #status {
   color: #e1bc91;
 }
-#hud #menu-button,
 #talent-button,
 #close-button {
   color: #f0d398;

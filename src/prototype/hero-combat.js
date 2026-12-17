@@ -1141,7 +1141,7 @@
         if (!this._heroSkillEffects?.length) return;
         const cfg = R.chargedSkills.first.ranger;
         this._heroSkillEffects = this._heroSkillEffects.filter((f) => {
-          if (!this.heroSkillEffectLive(f)) return false;
+          if (this.inMillhavenSanctuary() || !this.heroSkillEffectLive(f)) return false;
           if (f.kind === 'cross') {
             if (this.s.time < f.due) return true;
             this.resolveHeroCrossPulse(f, 1);
@@ -1429,6 +1429,7 @@
         for (const field of live) {
           if (field.nextPulse > this.s.time) continue;
           field.nextPulse = this.s.time + 0.65;
+          if (this.inMillhavenSanctuary()) continue;
           const contacts = this.zone().enemies.filter((e) =>
             e.hp > 0 && !e.neutral && !e.returning &&
             !this.attackResetProtected(e) &&
@@ -1462,6 +1463,10 @@
         const state = rogueEnemyWithers.get(e);
         if (this.hero.class !== 'rogue' || this.peace || e?.hp <= 0 ||
             state?.zone !== this.zoneId) return false;
+        if (this.inMillhavenSanctuary() || this.attackResetProtected(e)) {
+          rogueEnemyWithers.delete(e);
+          return false;
+        }
         let landed = false;
         for (const effect of state.effects) {
           if (e.hp <= 0) break;
@@ -2034,6 +2039,11 @@
             automatic || queued || this.hero.hp <= 0 || this.s.mode === 'developer' ||
             this.partyChargeState(this.hero))) return false;
         if (this.concussionActive(this.hero)) return false;
+        // Classify by actual effect. Charged shield bash, Mage interrupt
+        // and Rogue songs (including Mending's Wither) affect enemies.
+        if (this.inMillhavenSanctuary() &&
+            !(this.hero.class === 'ranger' && (slot === 3 || slot === 4)) &&
+            !(this.hero.class === 'paladin' && slot === 3 && !charged)) return false;
         // Rogue songs keep their performer-centered area. Only a queued
         // request may walk into range before calling the ordinary resolver.
         if (this.hero.class === 'rogue') {
@@ -2192,6 +2202,7 @@
             ? { x: this.hero.x, y: this.hero.y }
             : null;
         const dashTo = dashFrom ? this.rushDestination(target) : null;
+        if (dashTo && this.inMillhavenSanctuary(dashTo)) return false;
         if (dashTo && !this.clearSegment(this.hero, dashTo))
           return this.hero.mp >= this.skillManaCost(slot, rank, isCharged) &&
             this.approachSkillTarget(target, slot, charged, encountersAtStart);

@@ -7,13 +7,13 @@
 
 ## Current handoff — 15 December 2026
 
-**Single authoritative continuation, reconciled 17 December 2026.** Retain this heading for existing links. This handoff supersedes all older prospective instructions, status tables and intermediate handoffs below; retain dated owner decisions except where explicitly amended. Historical evidence applies only to its tested revision. This audit changes documentation, not gameplay or tests.
+**Single authoritative continuation, reconciled and synchronized 17 December 2026.** Retain this heading for existing links. This handoff supersedes all older prospective instructions, status tables and intermediate handoffs below; retain dated owner decisions except where explicitly amended. Historical evidence applies only to its tested revision. This audit changes documentation, not gameplay or tests.
 
 ### Current integration and scope
 
 - [Draft #934](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/934), branch `balance/hero-skill-rank-progression-20261214`; gameplay/test checkpoint `a8cf9e47eb169ddea217efb67a65a48bab727c70`. Latest Paladin commits `a10cf7f0` (reach), `d2a11fb3` (Concussion/clocks/assisted Cross), `a8cf9e47` (approach). All are source implementations, not gameplay acceptance.
-- Actual main `8b99fdbf2e1a441036e3a0aaad8e224454b06a20`: draft 135 ahead / 29 behind, common ancestor `e0ea6135f0b44fd159094036a3cb78735b23bed5` (dev.306). GitHub reports not mergeable; PR base metadata still reports old SHA. Main-only delta 80 paths, including app, engine, hero-combat, combat, rules, worker and governing docs. **#944 merged and published dev.307**, not an open parallel draft. [Exact-main dev.307 validation/build/Pages #50103677681](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50103677681); current main [#50109679333](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50109679333) succeeded. #949 dev.306 also merged/published. Draft still uses dev.306 baseline.
-- Next engineering action: reconcile actual main into draft with verified hunk-level preservation of #944 Adaptive/Floating migration, movement/cancellation, Heal, tutorial, Millhaven protection and #934 combat/input; inspect overlaps, regenerate build fingerprints as needed, check refs/ancestry and run relevant validation. Do not overwrite either side wholesale. No synchronization performed by this documentation audit.
+- **Synchronization:** actual main `8b99fdbf2e1a441036e3a0aaad8e224454b06a20` incorporated into draft with both parents; pre-sync draft `fcab662ffe4d47144e4c9b5772d726341904956f`, common ancestor `e0ea6135f0b44fd159094036a3cb78735b23bed5`. Main side was 29 commits/80 paths; 26 paths changed on both sides. 22 runtime/test paths combined with context-checked nonoverlapping edits, one textual conflict resolved in the bilingual charged skill tooltip (retain timing and independent recovery plus main translation); 4 documentation/generated overlap paths reconciled explicitly. Main-only files retained, class-only paths retained. #944 dev.307 merged/published [#50103677681](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50103677681); main focused [#50109679333](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50109679333) passed. Inherited dev.307 metadata is not a new release.
+- Next engineering action: execute focused integration/native/browser tests, address direct Paladin/Mage and #944 integration failures before returning to collaborative design. Re-query refs and verify combined commit ancestry; runtime syntax checks are not gameplay evidence. Preserve #944's approved Adaptive/Floating migration (Classic/fixed gameplay retirement, fixed menu navigation retained), town entry cancellation, Heal, contextual tutorial and Millhaven protections. No release authority.
 
 ### Binding current design and status
 
@@ -37,7 +37,7 @@ Verify Paladin actual range, landed/missed/blocked Concussion, grace/boss rules,
 
 ### Resume order (authoritative)
 
-1. Reconcile newer main and direct integration/test defects; retain approved Paladin/Mage source; do not restart parked historical sweep.
+1. Main synchronization prepared; verify ancestry and exact revision. Address direct integration/test defects and retain approved Paladin/Mage source; do not restart parked historical sweep.
 2. Targeted Paladin/Mage gameplay validation and remaining collaborative Mage/clustered touch discussion; no unapproved touch geometry redesign; owner live acceptance separate.
 3. Ranger, then substantive Rogue, same combined PR. Reuse accepted shared-system evidence and relevant AoE findings; #940 stays separate.
 4. Prepare fresh traceable candidate only after intended scope and material gates; document limitations. No main merge, Pages/PWA publication, external tester contact or partial release without explicit owner authorization.

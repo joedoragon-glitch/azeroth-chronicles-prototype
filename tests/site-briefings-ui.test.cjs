@@ -60,7 +60,8 @@ for (const language of ['en', 'es']) {
   elements.get('touch-interact-button').click();
   assert.equal(elements.get('modal-title').textContent,
     language === 'en' ? "Thornfang's Homestead" : 'Hogar de Thornfang');
-  assert(elements.get('modal-description').textContent.includes('Mira'));
+  assert(elements.get('modal-description').textContent.includes(
+    language === 'en' ? "Crown scout's badge" : 'insignia gastada de explorador'));
 }
 for (const [from, to, clueEn, clueEs] of [
   ['vale', 'march', 'Fishing', 'pesca'],

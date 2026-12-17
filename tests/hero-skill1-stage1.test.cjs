@@ -20,7 +20,7 @@ function arena(cls = 'paladin', count = 1) {
   const g = new Campaign('normal', cls, () => 0.9);
   g.s.mercyTime = 0;
   g.s.valeFieldAwakened = true;
-  Object.assign(g.hero, { x: 500, y: 500, hp: g.hero.maxHp, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, hp: g.hero.maxHp, order: null });
   g.s.party = [];
   g.zone().props = [];
   g.zone().buildings = [];
@@ -28,7 +28,7 @@ function arena(cls = 'paladin', count = 1) {
     const e = g.makeEnemy(
       { species: 'goblin', name: 'Skill 1 test foe', level: 1,
         hp: 10000, damage: 0, gold: 0, xp: 0 },
-      { x: 585 + i * 30, y: 500 },
+      { x: 585 + i * 30, y: 1200 },
     );
     e.aggro = true;
     e.returning = false;

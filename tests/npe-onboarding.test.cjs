@@ -20,7 +20,7 @@ for (const language of ['en', 'es']) {
 
   for (const cls of classes) {
     let now = 0;
-    const options = { now: () => now };
+    const options = { now: () => now, location: {search:'?experience=phone'} };
     const first = shell(language, cls, { ...options, stayOnTitle: true, seedSave: false });
     const buttons = () => first.elements.get('modal-actions').children;
     first.elements.get('title-new').click();
@@ -76,13 +76,16 @@ for (const language of ['en', 'es']) {
     // Controlled native combat fixture, not an earned campaign playthrough.
     // All lessons below are observed from the production cast resolvers.
     completeFieldOpening(g);
-    Object.assign(g.hero, { x: 500, y: 500, order: null, basicCd: 100, hp: 1000, maxHp: 1000, mp: 1000, maxMp: 1000 });
+    Object.assign(g.hero, { x: 1100, y: 600, order: null, basicCd: 100, hp: 1000, maxHp: 1000, mp: 1000, maxMp: 1000 });
     g.s.thornHeroInitiated = true;
     g.zone().props = [];
     g.zone().buildings = [];
     g.zone().npcs = [];
     g.s.party = [];
     g.s.mercyTime = 0;
+    api.updateHUD();
+    assert(!has(g,'combatIntro'));
+    assert(app.elements.get('skill-1').classList.contains('hud-concealed'));
     // Real keyboard movement, independent of combat or an artificial
     // objective credit. Keep the fixture in the same clear test area.
     g.zone().enemies = [];
@@ -92,17 +95,18 @@ for (const language of ['en', 'es']) {
     for (const fn of app.events.keyup || []) fn({ code: 'KeyD', preventDefault() {} });
     assert(g.hero.x > startX, cls + ' native movement');
     assert(has(g, 'movement'), 'movement observed from actual simulation');
-    Object.assign(g.hero, { x: 500, y: 500, order: null });
+    Object.assign(g.hero, { x: 1100, y: 600, order: null });
     const make = (name, x) => {
       const e = g.makeEnemy(
         { species: 'goblin', name, level: 1, hp: 100000, damage: 0, gold: 0, xp: 0 },
-        { x, y: 500 },
+        { x, y: 600 },
       );
       e.aggro = true;
       return e;
     };
-    const a = make('Onboarding target A', 575);
-    const b = make('Onboarding target B', 590);
+    const a = make('Onboarding target A', 1175);
+    const b = make('Onboarding target B', 1190);
+    assert(!g.inMillhavenSanctuary(), 'combat fixture is outside sanctuary');
     g.zone().enemies = [a, b];
     g.s.projectiles = [];
     g.rogueCharmAttempt = () => false;
@@ -126,6 +130,13 @@ for (const language of ['en', 'es']) {
     assert.equal(g.cast(1, a.id, false), false);
     step();
     assert(!has(g, 'tap') && !has(g, 'charged'));
+    assert(has(g,'combatIntro') && !has(g,'manual'), 'lesson begins before a cast');
+    assert(!app.elements.get('skill-1').classList.contains('hud-concealed'));
+    assert(has(Campaign.restore(g.snapshot()),'combatIntro'));
+    g.zone().enemies = [];
+    api.updateHUD();
+    assert(!app.elements.get('skill-1').classList.contains('hud-concealed'), 'sticky after danger passes');
+    g.zone().enemies = [a,b];
 
     g.hero.basicCd = 0;
     assert(g.castMovementBasic(), cls + ' native automatic attack');
@@ -235,6 +246,7 @@ for (const language of ['en', 'es']) {
 
     const target = app.elements.get('target-button');
     api.updateHUD();
+    assert(!target.classList.contains('hud-concealed'));
     assert(target.classList.contains('npe-highlight'), 'multiple hostiles introduce target control');
     target.click();
     assert(has(g, 'targetCycle'), 'actual target selection counts');

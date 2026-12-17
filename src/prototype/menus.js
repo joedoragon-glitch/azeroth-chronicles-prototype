@@ -1454,17 +1454,17 @@
       if (tutorial && !tutorial.paid && game.hero.class === 'rogue')
         return 'COMPANIONS · ' + game.questProgress(game.questDefs().find((q) => q.id === 'quest-barracks'));
       if (tutorial && !tutorial.paid && !tutorial.captainBriefed)
-        return 'COMPANIONS · Meet the town Captain to learn about your Soldier and Ranger. Your first Barracks is FREE: Open Menu/Esc in the field → Establish Basic Barracks.';
+        return 'COMPANIONS · Meet the town Captain to learn about your Soldier and Ranger.';
       if (tutorial && !tutorial.paid && !tutorial.recallPracticed)
         return game.activeLivingParty().length
-          ? 'COMPANIONS · Try Recall squad to bring your companions back, then build your first Barracks — FREE. Open Menu/Esc in the field → Establish Basic Barracks.'
+          ? 'COMPANIONS · Try Recall squad to bring your companions back to you.'
           : 'COMPANIONS · ' +
               game.questProgress(game.questDefs().find((q) => q.id === 'quest-barracks'));
       if (tutorial && !tutorial.paid) {
         if (getGame().hasAnyBarracks())
           return 'FIELD BASE · Construction in progress. Keep your builder assigned.';
         return tutorial.barracksBriefed
-          ? 'FIELD BASE · Leave town → open ground off the road → Menu → Establish Basic Barracks (FREE).'
+          ? 'FIELD BASE · Find clear, safe ground off the road for your first Basic Barracks (FREE).'
           : "COMPANIONS · Recall practiced. Continue the Captain's briefing.";
       }
       // A just-started, first-use Barracks gathering lesson must actually
@@ -3072,8 +3072,8 @@
       openMenu(
         'Meet your company',
         getGame().hero.class === 'rogue'
-          ? 'Leave town. Find open ground off the road.\nOpen Menu → Establish Basic Barracks (FREE).\nAn idle eligible Charmed companion builds it.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.'
-          : 'Leave town. Find open ground off the road.\nOpen Menu → Establish Basic Barracks (FREE).\nOne idle Soldier or Ranger builds it.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.',
+          ? 'Leave town. Find clear, safe ground off the road.\nAn idle eligible Charmed companion builds the first Barracks for FREE.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.'
+          : 'Leave town. Find clear, safe ground off the road.\nOne idle Soldier or Ranger builds the first Barracks for FREE.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.',
         [action("Let's go", closeMenu)],
         back,
       );

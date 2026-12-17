@@ -12,15 +12,15 @@ function arena(cls = 'mage', rank = 1, training = 0, count = 1) {
   g.zone().props = [];
   g.zone().buildings = [];
   g.zone().npcs = [];
-  Object.assign(g.hero, { x: 500, y: 500, order: null, hp: 1000, maxHp: 1000 });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null, hp: 1000, maxHp: 1000 });
   g.hero.skills.fill(rank);
   g.hero.talents[1] = training;
-  g.s.party = [g.unit('soldier', 520, 500)];
+  g.s.party = [g.unit('soldier', 520, 1200)];
   g.s.mercyTime = 0;
   const enemies = Array.from({ length: count }, (_, i) =>
     g.makeEnemy(
       { species: 'goblin', name: 'Integration', level: 1, hp: 100000, damage: 0, gold: 0, xp: 0 },
-      { x: 580 + i * 8, y: 500 },
+      { x: 580 + i * 8, y: 1200 },
     ),
   );
   g.zone().enemies = enemies;
@@ -131,7 +131,7 @@ for (const { id: family } of C.data.bosses) {
   const { g, e } = arena('mage');
   g.s.normal[family] = g.s.true[family] = true;
   g.s.expeditionRank = 6;
-  const u = g.unit('pet', 540, 500, family);
+  const u = g.unit('pet', 540, 1200, family);
   g.s.party = [u];
   g.hero.cd.fill(3);
   g.hero.chargedCd.fill(8);
@@ -176,7 +176,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
 // residue until expiry. The tolerance is far below one world pixel.
 for (const dt of [1 / 60, 1 / 30, 0.1]) {
   const { g } = arena('ranger');
-  const boss = g.bossEnemy(g.boss('thorn'), 'normal', { x: 584, y: 502 });
+  const boss = g.bossEnemy(g.boss('thorn'), 'normal', { x: 584, y: 1202 });
   g.zone().enemies = [boss];
   assert(g.damage(boss, 1, 'hero'));
   const before = boss.hp;

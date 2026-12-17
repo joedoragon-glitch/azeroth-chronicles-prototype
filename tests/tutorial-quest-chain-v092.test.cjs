@@ -16,8 +16,12 @@ function firstBase(g) {
   g.s.recallActive = false;
   g.distanceToRoad = () => 400;
   g.blocked = () => false;
+  const predicted = g.findBarracksPlot();
+  assert(predicted, 'shared placement query finds the native plot');
   assert(g.build(), 'native first Barracks placement');
   const building = g.zone().buildings.find((b) => b.kind === 'barracks');
+  assert.deepEqual({ x: building.x, y: building.y }, predicted,
+    'placement uses the same search and order as the non-mutating query');
   const worker = g.s.party.find((u) => u.order?.type === 'build');
   assert(building && worker);
   Object.assign(worker, { x: building.x, y: building.y });
@@ -31,6 +35,7 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   const g = fresh(cls);
   assert.equal(g.questDefs().length, 31, 'thirty original regional quests and tutorial intact');
   assert.equal(g.tutorialStage(), 'captain');
+  assert(!g.tutorialBarracksReady(), 'no plot lesson before the briefing');
   const firstObjective = g.questDefs().find((q) => q.id === 'quest-barracks').objective;
   assert.equal(firstObjective.includes('Charm an eligible monster'), cls === 'rogue',
     'tutorial objective uses the actual starting company of ' + cls);
@@ -39,6 +44,8 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   if (cls === 'rogue') {
     assert.equal(g.tutorialStage(), 'charm');
     assert.equal(g.s.party.length, 0);
+    // Controlled combat outside the expanded Millhaven sanctuary.
+    Object.assign(g.hero, { x: 1100, y: 600 });
     const foe = g.makeEnemy(
       { species: 'goblin', name: 'Lawful Charm encounter', level: 1,
         hp: 10000, damage: 0, gold: 0, xp: 0 },
@@ -66,8 +73,48 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   assert.equal(g.tutorialStage(), 'brief-barracks');
   g.briefBarracks();
   assert.equal(g.tutorialStage(), 'barracks');
+  assert(!g.tutorialBarracksReady(), 'active Recall hold prevents premature guidance');
+  g.s.recallActive = false;
+  g.zone().enemies = [];
+  g.distanceToRoad = () => 400;
+  g.blocked = () => false;
+  const feedback = [];
+  const say = g.say;
+  g.say = (message) => feedback.push(message);
+  const beforeProbe = g.snapshot();
+  assert(g.tutorialBarracksReady(), cls + ': eligible worker and real native plot search');
+  assert.deepEqual(g.snapshot(), beforeProbe, 'readiness never mutates saved campaign state');
+  assert.equal(feedback.length, 0, 'readiness never emits routine failure feedback');
+  const workers = g.availableLabor();
+  const orders = workers.map((u) => u.order);
+  workers.forEach((u) => (u.order = { type: 'gather', id: 'fixture-busy' }));
+  assert(!g.tutorialBarracksReady(), 'busy workers do not qualify');
+  workers.forEach((u, i) => (u.order = orders[i]));
+  if (cls === 'rogue') {
+    const owned = workers[0], hp = owned.hp, active = owned.active;
+    owned.hp = 0;
+    assert(!g.tutorialBarracksReady(), 'fallen Charm does not qualify');
+    owned.hp = hp;
+    owned.active = false;
+    assert(!g.tutorialBarracksReady(), 'resting Charm does not qualify');
+    owned.active = active;
+  }
+  g.blocked = () => true;
+  assert(!g.tutorialBarracksReady(), 'obstructed plot does not qualify');
+  assert.equal(feedback.length, 0, 'no invalid plot announcement from probing');
+  g.blocked = () => false;
+  const threat = g.makeEnemy(
+    { species: 'goblin', name: 'Engaged threat', level: 1, hp: 100, damage: 0, gold: 0, xp: 0 },
+    { x: g.hero.x + 55, y: g.hero.y },
+  );
+  threat.aggro = true;
+  g.zone().enemies = [threat];
+  assert(!g.tutorialBarracksReady(), 'nearby engaged enemy blocks tutorial guidance');
+  g.zone().enemies = [];
+  g.say = say;
   firstBase(g);
   assert.equal(g.tutorialStage(), 'complete');
+  assert(!g.tutorialBarracksReady(), 'completed tutorial never replays');
   assert(g.s.quests['quest-tutorial-board'].active, 'Board chapter activates after first Barracks');
   assert(!g.s.quests['quest-tutorial-gather'].active, 'gathering is contextual, not forced');
   assert.equal(g.questDestination('quest-tutorial-board')?.kind, 'quests');
@@ -146,10 +193,11 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
     const g = fresh(cls);
     g.s.thornHeroInitiated = true;
     g.zone().enemies = [];
-    Object.assign(g.hero, { x: 500, y: 500 });
+    // Preserve the original combat eligibility test outside sanctuary.
+    Object.assign(g.hero, { x: 1100, y: 600 });
     const foe = g.makeEnemy(
       { species: 'goblin', name: 'Leader', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-      { x: 550, y: 500 },
+      { x: 1150, y: 600 },
     );
     if (kind === 'boss') {
       foe.type = 'boss'; foe.family = 'thorn';
@@ -200,5 +248,17 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   assert.equal(g.tutorialStage(), 'recall', cls + ' still needs real Recall practice');
   assert(g.questProgress(g.questDefs()[0]).includes('Recover a fallen companion'),
     cls + ' cannot Recall without a living ally');
+}
+for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
+  const g = fresh(cls);
+  assert(!g.tutorialBarracksEligible(), 'no readiness search before the earned briefing');
+  g.xp(g.xpRequired() - g.hero.xp);
+  assert.equal(g.hero.level, 2);
+  const first = g.notices.find((n) => n.firstTalentLesson);
+  assert(first && first.requiresTalentPoints && first.heroClass === cls);
+  assert(first.detail.includes('hero panel'), 'the existing native notice carries the new route');
+  g.xp(g.xpRequired() - g.hero.xp);
+  assert.equal(g.notices.filter((n) => n.firstTalentLesson).length, 1, 'later level notices do not replay the first lesson');
+  assert(!C.restore(g.snapshot()).notices.some((n) => n.firstTalentLesson), 'no first-level notice synthesized on restore');
 }
 console.log('PASS v0.9.2 company/rogue/Board/Codex/gather and boss/captain auto-attack native regressions');

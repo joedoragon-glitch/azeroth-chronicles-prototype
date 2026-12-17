@@ -48,7 +48,7 @@ On desktop, a prompt shows the current **Interact** key and the nearby NPC, obje
 
 | Action | Desktop / Chromebook | Phone |
 | --- | --- | --- |
-| Move | W / A / S / D | Left joystick or tap-to-move |
+| Move | W / A / S / D | Touch the lower left and drag, or tap to move |
 | Interact / confirm | F | Interact / tap |
 | Skills 1–5 | J / K / L / U / I | Skill buttons |
 | Skills 6–8 | Space / O / N | Skill buttons |
@@ -59,6 +59,8 @@ On desktop, a prompt shows the current **Interact** key and the nearby NPC, obje
 | Companion Heal (Ranger, Charmed ranged healer, eligible pet) | H | Heal button |
 | Map / talents / skill reference | Z / C / X | Adventure menu |
 | Pause / help / back | P (or V) / G / Esc | Menu |
+
+**Adaptive phone controls in this draft.** Tap the hero panel to open Adventure. Learned skills appear at the first combat lesson, fade during quiet exploration and hide in town. Entering town cancels prepared and queued hero skills. Touch the lower left in the field to reveal Recall, Target and eligible Squad controls while held and for four seconds after release. The Captain’s practice keeps Recall accessible. Heal and Interact work independently. Menus retain the fixed stick and Confirm. Existing controls migrate to Adaptive and Floating. Classic HUD remains selectable.
 
 Tap **Target** to cycle eligible enemies; hold it for roughly **0.55 seconds** to lock the current target for the encounter. **Recall** is a five-second defensive regroup: the button shows ON and remaining seconds; press it again to cancel. Both automatic and manually activated hero attacks leave Recall alone. The five seconds count active game time, so pausing does not consume them. Companion labor cannot be newly assigned during the brief Recall hold. Menu selection follows the movement keys; F, Enter or Space confirms. Skills can be queued while cooling down. The Classic number-key preset and a mirrored left-hand preset are available in Controls.
 

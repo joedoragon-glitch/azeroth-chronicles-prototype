@@ -22,14 +22,14 @@ function arena(type = 'soldier') {
   game.zone().props = [];
   game.zone().buildings = [];
   game.zone().npcs = [];
-  Object.assign(game.hero, { x: 500, y: 500, order: null });
+  Object.assign(game.hero, { x: 500, y: 1200, order: null });
   game.hero.skills[1] = 1;
   game.s.companionCombatTraining = 2;
-  const u = game.unit(type, 520, 500);
+  const u = game.unit(type, 520, 1200);
   game.s.party = [u];
   const e = game.makeEnemy(
     { species: 'goblin', name: 'Hold target', level: 1, hp: 10000, damage: 0, xp: 0, gold: 0 },
-    { x: type === 'soldier' ? 585 : 680, y: 500 },
+    { x: type === 'soldier' ? 585 : 680, y: 1200 },
   );
   game.zone().enemies = [e];
   game.engage(e);
@@ -284,7 +284,7 @@ console.log(
     target: 'hero',
     slot: 2,
     x: 500,
-    y: 500,
+    y: 1200,
   };
   const queued = FX.queue([event], game);
   assert(

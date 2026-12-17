@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { makeReport, renderSummary, publishReport, extractFailureDetail, requiresBehaviorCoverage } =
   require('../.github/scripts/focused-ci-report.cjs');
-const { run } = require('../.github/scripts/focused-ci.cjs');
+const { run, selectTests } = require('../.github/scripts/focused-ci.cjs');
 const base = {
   testedSha: 'a'.repeat(40),
   baseSha: 'b'.repeat(40),
@@ -64,6 +64,22 @@ const browser = makeReport({ ...base, paths: ['tests/audio-browser.test.cjs'],
   selected: [], manualBrowser: ['tests/audio-browser.test.cjs'], checks: [] });
 assert.equal(browser.result, 'success', 'unauthorized browser matrix is deferred, not silently executed');
 assert.match(renderSummary(browser), /separately authorized acceptance/);
+const hudHelper = 'tests/helpers/hud-browser.cjs';
+const hudOwners = [
+  'tests/adaptive-mobile-hud-integration-browser.test.cjs',
+  'tests/floating-joystick-browser.test.cjs',
+];
+const hudSelection = selectTests([hudHelper, ...hudOwners]);
+assert.deepEqual(hudSelection.uncovered, []);
+assert.deepEqual(hudSelection.missing, []);
+assert.deepEqual(hudSelection.manualBrowser, hudOwners);
+assert.equal(hudSelection.tests.some((file) => hudOwners.includes(file)), false,
+  'HUD helper must not implicitly launch the manual browser acceptance');
+const missingHudOwners = selectTests([hudHelper], () => false);
+assert.deepEqual(missingHudOwners.missing, hudOwners,
+  'a missing browser owner must not silently waive the HUD fixture');
+assert.deepEqual(selectTests(['tests/helpers/unmapped-future.cjs'], () => false).uncovered,
+  ['tests/helpers/unmapped-future.cjs'], 'unrelated helpers retain fail-closed coverage');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'azeroth-report-'));
 try {
   const reportPath = path.join(tmp, 'focused.json');

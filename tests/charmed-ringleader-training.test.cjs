@@ -15,10 +15,10 @@ try {
   g.zone().enemies = [];
   g.zone().props = [];
   g.zone().buildings = [];
-  Object.assign(g.hero, {x:500, y:500, order:null});
+  Object.assign(g.hero, {x:500, y:1200, order:null});
   g.hero.gold = 500;
   const target = g.makeEnemy({species:'goblin', name:'Goblin', level:1,
-    hp:10000, damage:0, gold:0, xp:0}, {x:585,y:500});
+    hp:10000, damage:0, gold:0, xp:0}, {x:585,y:1200});
   target.ranged = false;
   target.aggro = true;
   target.returning = false;

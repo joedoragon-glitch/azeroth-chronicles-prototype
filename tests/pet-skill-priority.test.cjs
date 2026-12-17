@@ -10,12 +10,12 @@ function scene(family, count = 2) {
   for (const key of ['props', 'npcs', 'nodes', 'buildings', 'enemies']) z[key] = [];
   // Verified clear, walkable ground: old (1400,1700) crosses Vale LOS
   // geometry and makes both attacks falsely unreachable in this test.
-  Object.assign(g.hero, { x: 630, y: 500 });
+  Object.assign(g.hero, { x: 630, y: 1200 });
   g.s.mercyTime = 0;
   g.s.time = 30;
   g.s.companionCombatTraining = 2;
   g.s.normal[family] = g.s.true[family] = true;
-  const u = g.unit('pet', 650, 500, family);
+  const u = g.unit('pet', 650, 1200, family);
   g.s.party = [u];
   const enemies = Array.from({ length: count }, (_, i) =>
     g.makeEnemy(

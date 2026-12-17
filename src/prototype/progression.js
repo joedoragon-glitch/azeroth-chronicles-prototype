@@ -521,10 +521,13 @@
           this.notice(
             'LEVEL ' + this.hero.level + ' · Training point available',
             5.5,
-            '',
+            this.hero.level === 2
+              ? 'One point raises a discipline by one rank. Open your hero panel → Talents.'
+              : '',
             'milestone',
             {
               requiresTalentPoints: true,
+              firstTalentLesson: this.hero.level === 2,
               heroClass: this.hero.class,
             },
           );

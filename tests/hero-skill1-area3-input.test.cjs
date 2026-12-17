@@ -12,7 +12,7 @@ function arena(language = 'en', cls = 'mage') {
     api = s.Prototype,
     g = api.game;
   completeFieldOpening(g);
-  Object.assign(g.hero, { x: 500, y: 500, order: null, hp: 1000, maxHp: 1000 });
+  Object.assign(g.hero, { x: 1100, y: 600, order: null, hp: 1000, maxHp: 1000 });
   g.hero.skills.fill(1);
   g.zone().props = [];
   g.zone().buildings = [];
@@ -21,8 +21,9 @@ function arena(language = 'en', cls = 'mage') {
   g.s.mercyTime = 0;
   const foe = g.makeEnemy(
     { species: 'goblin', name: 'Queue target', level: 1, hp: 100000, damage: 0, xp: 0, gold: 0 },
-    { x: 580, y: 500 },
+    { x: 1180, y: 600 },
   );
+  assert(!g.inMillhavenSanctuary(), 'queue combat fixture is outside sanctuary');
   g.zone().enemies = [foe];
   g.damage(foe, 1, 'hero');
   g.updateEnemies = g.updateParty = g.updatePacks = g.updateElites = () => {};

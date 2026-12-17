@@ -173,7 +173,9 @@ assert.deepEqual(order, [7, 6, 5, 4, 3, 2, 1, 0, 7],
   'complete den-to-den southern-first route with stable saved indices');
 assert(homecoming);
 assert(maxGap <= C.rules.thornPatrol.waitForCaptive + 25, 'captive travels with the scout');
-assert(minMillhaven > 360, 'patrol does not enter Millhaven');
+assert(minMillhaven > 360, 'historical patrol clearance remains intact');
+assert(minMillhaven >= g.townSafetyRadius('acquisition'),
+  'native Thornfang circuit remains outside expanded Millhaven acquisition protection');
 assert(minHamlet > 300 && minMill > 250 && minOrchard > 260,
   'woodland leg avoids the settled hamlet, mill and cultivated orchard');
 assert(midGuideSnapshot, 'a full circuit actually traverses the hidden woodland guide');
@@ -195,6 +197,80 @@ assert.equal(oldScout.thornGuideStep, -1,
   'pre-guide in-flight save finishes its old waypoint without a reverse detour');
 assert(dist(oldScout, beforeOld) <= C.rules.thornPatrol.speed * 0.1 + 0.1);
 console.log('PASS #679 eight-leg complete scout loop, protected farm/town corridor and old/new saved mid-leg behavior');
+
+// #944: explicit policy and real combat at the already observed woodland
+// patrol, rather than a synthetic boss at an invented location.
+{
+  const expected = {
+    disengage: 160, acquisition: 170, healing: 170, tacticalRoute: 185,
+    eliteSpawn: 220, initialSpawn: 260, trueSpawn: 320, packRelocation: 390,
+  };
+  for (const [kind, radius] of Object.entries(expected)) {
+    assert.equal(g.townSafetyRadius(kind, 0), radius + 220, kind + ' Millhaven');
+    for (let region = 1; region < C.data.regions.length; region++)
+      assert.equal(g.townSafetyRadius(kind, region), radius, kind + ' other region');
+  }
+  assert.equal(C.mercyStartRadius, 520);
+  const town = C.rules.greenwoodLayout.anchors.town;
+  for (const id of ['supplier', 'recruiter', 'board', 'rest']) {
+    const n = g.zone().npcs.find((u) => u.id === id);
+    assert(n && dist(n, town) < g.townSafetyRadius('disengage'), id + ' protected');
+    // Ground envelopes from visuals.js craftedHouse (38 by 21 maximum
+    // offsets at 1.4 scale) and regionalServiceFooting. Exclude roof height.
+    const [w, h] = id === 'rest' ? [54, 32] : [36, 27];
+    for (const dx of [-w, w]) for (const dy of [-h, h])
+      assert(dist({ x: n.x + dx, y: n.y + dy }, town) < g.townSafetyRadius('disengage'),
+        id + ' ground footprint protected');
+    const approach = g.route(town, n.servicePoint || n);
+    assert(approach.length && dist(approach.at(-1), n.servicePoint || n) <= 115 &&
+      approach.every(p => dist(p, town) < g.townSafetyRadius('disengage')),
+      id + ' approach protected');
+    if (n.servicePoint)
+      assert(dist(n.servicePoint, town) < g.townSafetyRadius('disengage'), id + ' entrance protected');
+  }
+  const combat = C.restore(midGuideSnapshot, rng(0x47564101));
+  const scout = combat.zone().enemies.find((u) => u.id === e.id);
+  const captive = combat.thornCaptive();
+  combat.s.party = [];
+  combat.zone().enemies = [scout];
+  combat.s.mercyTime = 0;
+  combat.s.valeFieldAwakened = combat.s.thornHeroInitiated = true;
+  const radial = dist(scout, town);
+  const dx = (scout.x - town.x) / radial, dy = (scout.y - town.y) / radial;
+  const point = (radius) => ({ x: town.x + dx * radius, y: town.y + dy * radius });
+  const outside = combat.safe(scout.x + dx * 45, scout.y + dy * 45);
+  assert(dist(outside, town) >= combat.townSafetyRadius('acquisition') &&
+    dist(outside, scout) < 200, 'reachable nearby outside protection');
+  Object.assign(combat.hero, outside);
+  assert(combat.damage(scout, 10, 'hero') && scout.aggro, 'lawful attack beside town engages Thornfang');
+  combat.s.time += 0.1;
+  combat.updateEnemies(0.1);
+  assert(scout.aggro, 'expanded town circle does not suppress combat outside it');
+
+  const inside = combat.safe(point(340).x, point(340).y);
+  assert(dist(inside, town) >= 160 && dist(inside, town) < combat.townSafetyRadius('disengage'),
+    'retreat reaches the newly protected band, not the old core');
+  assert(combat.tacticalRogueLeashAllows(scout, { ...inside, hp: combat.hero.hp }, 700),
+    'test retreat is still within encounter leash');
+  const interrupted = scout.thornLeg;
+  Object.assign(combat.hero, inside);
+  combat.s.time += 0.1;
+  combat.updateEnemies(0.1);
+  assert(!scout.aggro, 'town retreat disengages the boss before the old leash would');
+  for (let i = 0; i < 2200 && (scout.returning || scout.thornReturn); i++) {
+    const before = { x: scout.x, y: scout.y };
+    combat.s.time += 0.1;
+    combat.updateEnemies(0.1);
+    combat.updateThornCaptive(0.1);
+    assert(dist(before, scout) <= C.rules.thornPatrol.speed * 0.1 + 0.1, 'physical patrol return');
+  }
+  assert(!scout.returning && !scout.thornReturn && scout.thornLeg === interrupted,
+    'protected retreat resumes the interrupted patrol leg');
+  assert(captive && dist(scout, captive) <= C.rules.thornPatrol.waitForCaptive + 25,
+    'Mira remains with the patrol');
+  console.log('PASS #944 Millhaven thresholds, service geometry and near-town Thornfang combat/reset');
+}
+
 
 
 // #806 scoped draft-art review capture. Remove the temporary base64 log after

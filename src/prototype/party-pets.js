@@ -181,6 +181,7 @@
           .slice(0, def.cap || 1);
       }
       usePetSkill(u, target, slot, targets = this.petSkillTargets(u, target, slot)) {
+        if (this.townBlocksOffense(u)) return false;
         if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, slot))
           return false;
         const def = this.petSkillDefinition(u, slot),
@@ -425,6 +426,7 @@
         );
       }
       petDefensiveCounter(u, target) {
+        if (this.townBlocksOffense(u)) return false;
         if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 0))
           return false;
         const def = this.petDefinition(u);
@@ -497,6 +499,7 @@
         return true;
       }
       updatePetCombat(u, target, living, dt) {
+        if (this.townBlocksOffense(u)) return false;
         const def = this.petDefinition(u);
         if (!def) {
           this.followPartyMember(u, living, dt);
