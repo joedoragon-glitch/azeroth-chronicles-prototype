@@ -1,5 +1,5 @@
 'use strict';
-// Real Campaign World basic combat owners; opt-in session never installed in PWA.
+// Real Campaign World basic combat owners; headless sessions attach explicitly.
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine.js');
 const Critical = require('../src/prototype/critical-executions.js');
@@ -114,3 +114,92 @@ for(const level of [1,2,3]) {
     'independent World and Party intensity controllers');
 }
 console.log('PASS native World melee/ranged: three levels, LOS admission, aimed release, flight, separate pool and OFF contract');
+
+// Leader Aura uses actual Campaign actors, not presentation names.
+function addLeader(g, rank, x, y) {
+  const leader = g.makeEnemy({
+    species: 'goblin', name: 'Leader fixture', level: 1, hp: 10000, damage: 10,
+    gold: 0, xp: 0, type: rank >= 3 ? 'boss' : 'mob',
+    form: rank === 4 ? 'true' : rank === 1 ? 'ringleader' : 'normal',
+  }, {x,y});
+  if (rank === 2) leader.captain = true;
+  leader.cd = leader.specialCd = leader.healCd = 100;
+  g.zone().enemies.push(leader);
+  return leader;
+}
+{
+  const {g,e} = arena();
+  const ring = addLeader(g,1,e.x,e.y+100);
+  const captain = addLeader(g,2,e.x,e.y+100);
+  const boss = addLeader(g,3,e.x,e.y+100);
+  const trueBoss = addLeader(g,4,e.x,e.y+100);
+  const secondCaptain = addLeader(g,2,e.x,e.y+100);
+  close(g.enemyLeaderAuraBonus(e),.55,'all four superior ranks stack once');
+  close(g.enemyLeaderAuraBonus(ring),.45,'Ringleader receives Captain, Boss, TRUE');
+  close(g.enemyLeaderAuraBonus(captain),.35,'Captain receives Boss and TRUE, not peers');
+  close(g.enemyLeaderAuraBonus(boss),.20,'Boss receives only TRUE');
+  close(g.enemyLeaderAuraBonus(trueBoss),0,'TRUE has no superior');
+  close(g.enemyLeaderBasicFrequency(e),1.55,'basic rate is additive');
+  trueBoss.hp=0;
+  close(g.enemyLeaderAuraBonus(e),.35,'dead TRUE no longer contributes');
+  boss.neutral=true;
+  secondCaptain.returning=1;
+  close(g.enemyLeaderAuraBonus(e),.20,'neutral/returning leaders excluded');
+  captain.x=e.x+400; captain.y=e.y;
+  close(g.enemyLeaderAuraBonus(e),.20,'exact 400 boundary included');
+  captain.x+=.01;
+  close(g.enemyLeaderAuraBonus(e),.10,'outside boundary excluded');
+  ring.x=e.x+401;
+  close(g.enemyLeaderAuraBonus(e),0,'recipient loses contribution outside range');
+  ring.x=e.x+10;
+  g.zone().enemies=g.zone().enemies.filter(u=>u!==ring);
+  close(g.enemyLeaderAuraBonus(e),0,'off-zone leader cannot contribute');
+  close(g.enemyLeaderAuraBonus(g.hero),0,'hero cannot receive hostile aura');
+}
+{
+  const {g,e} = arena();
+  const leader = addLeader(g,1,e.x,e.y+350);
+  const tally = attach(g,1,.15);
+  const receipt = g.worldCriticalRelease(e,'melee');
+  close(receipt.chance,.20,'aura feeds the actual World resolver');
+  assert(receipt.critical);
+  close(g.worldCriticalRelease(leader,'melee').chance,.10,'leader cannot buff itself');
+  leader.x=e.x+401; leader.y=e.y;
+  const after = g.worldCriticalRelease(e,'melee');
+  close(after.chance,.10,'new releases lose aura outside radius');
+  assert(!after.critical);
+  assert(receipt.critical,'previous immutable receipt remains critical');
+  assert.equal(tally.count(),3,'one World roll per release');
+}
+{
+  const a=arena(), b=arena();
+  const ring=addLeader(b.g,1,b.e.x,b.e.y+100);
+  addLeader(b.g,2,b.e.x,b.e.y+100);
+  addLeader(b.g,3,b.e.x,b.e.y+100);
+  a.e.specialCd=b.e.specialCd=8;
+  a.e.healCd=b.e.healCd=7;
+  a.g.enemyStartBasic(a.e,a.g.hero,false);
+  b.g.enemyStartBasic(b.e,b.g.hero,false);
+  close(b.e.cd,a.e.cd/1.35,'35% faster real melee basic recovery');
+  assert.equal(b.e.specialCd,8);
+  assert.equal(b.e.healCd,7);
+  assert.equal(b.g.enemyLeaderAuraRank(ring),1);
+}
+{
+  const a=arena(true), b=arena(true);
+  addLeader(b.g,1,b.e.x-390,b.e.y);
+  const tally=attach(b.g,1,.15);
+  a.g.enemyStartBasic(a.e,a.g.hero,true);
+  b.g.enemyStartBasic(b.e,b.g.hero,true);
+  const warning=a.e.rangedAim.total;
+  close(b.e.rangedAim.total,warning,'aura preserves ranged aim warning');
+  assert.equal(tally.count(),0);
+  a.g.updateEnemies(1);
+  b.g.updateEnemies(1);
+  const shot=b.g.s.projectiles.find(p=>p.sourceId===b.e.id);
+  assert(shot,'real aimed shot released');
+  close(shot.criticalExecution.chance,.20,'ranged release receives live aura chance');
+  assert(shot.criticalExecution.critical);
+  close(b.e.cd,(a.e.cd+warning)/1.1-warning,'10% faster complete ranged cycle');
+}
+console.log('PASS native hostile Leader Aura hierarchy, range, critical release and melee/ranged cadence');

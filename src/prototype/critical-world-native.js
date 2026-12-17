@@ -18,7 +18,14 @@
       if (!game?.s || typeof source !== 'string' || !source)
         throw Error('World action needs real campaign and actor');
       const sample = resolver.release({
-        action: {}, key, domain: 'world', released: true,
+        action: {},
+        key,
+        domain: 'world',
+        released: true,
+        bonuses: {
+          worldModifier:
+            game.enemyLeaderAuraBonus?.(game.zone?.()?.enemies?.find((e) => e.id === source)) || 0,
+        },
       });
       // The UI owns a bounded actor-following !, not any combat consequence.
       // Do not record cosmetic events in saved combat statistics.

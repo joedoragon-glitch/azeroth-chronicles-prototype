@@ -1246,6 +1246,44 @@
         if (e.rangedAim) e.rangedAim.withdrawal = true;
         return true;
       }
+      // Leadership is a local hostile-only relationship, not a saved buff.
+      // TRUE summoned captains use the native Ringleader form, not Captain flags.
+      enemyLeaderAuraRank(unit) {
+        if (
+          !unit ||
+          !(unit.hp > 0) ||
+          unit.neutral ||
+          unit.returning ||
+          !['mob', 'boss'].includes(unit.type)
+        )
+          return -1;
+        if (unit.type === 'boss') return unit.form === 'true' ? 4 : 3;
+        if (unit.captain || unit.roomCaptain || unit.fieldCaptain) return 2;
+        return unit.form === 'ringleader' ? 1 : 0;
+      }
+      enemyLeaderAuraBonus(unit, effect = 'criticalChancePoints') {
+        const rank = this.enemyLeaderAuraRank(unit);
+        if (this.peace || rank < 0 || rank >= R.enemyLeaderAura.length) return 0;
+        const enemies = this.zone().enemies;
+        if (!enemies.includes(unit)) return 0;
+        let seen = 0,
+          points = 0;
+        for (const leader of enemies) {
+          const superior = this.enemyLeaderAuraRank(leader);
+          if (superior <= rank || (seen & (1 << superior))) continue;
+          const aura = R.enemyLeaderAura[superior - 1],
+            dx = leader.x - unit.x,
+            dy = leader.y - unit.y;
+          if (dx * dx + dy * dy <= aura.radius * aura.radius) {
+            seen |= 1 << superior;
+            points += aura[effect];
+          }
+        }
+        return points / 100;
+      }
+      enemyLeaderBasicFrequency(unit) {
+        return 1 + this.enemyLeaderAuraBonus(unit, 'basicFrequencyPercent');
+      }
       // Stage 3 opt-in: World has its own chance resolver and intensity dial.
       // This source does not auto-install it in any production Campaign.
       worldCriticalAction(e, key) {
@@ -1322,6 +1360,9 @@
             total: aimTime,
           };
         } else {
+          // Only a basic recovery is shortened; authored special/aim timers
+          // are not multiplied. The next release samples current leadership.
+          e.cd /= this.enemyLeaderBasicFrequency(e);
           const criticalReceipt = this.worldCriticalRelease(e, 'melee');
           const equipment = R.enemyMeleeEquipment(e);
           this.event('swing', {

@@ -8134,12 +8134,13 @@
             e.rangedAim = null;
             const cooldown = pace.cooldown * (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1),
               aimTime = a.total ?? pace.aimTime;
-            // Keep the visible aiming warning intact. Shorten recovery enough
-            // to apply the rate bonus to the complete aim-and-shot cycle.
+            // Keep the visible aiming warning intact. Apply Night and current
+            // leadership to the complete aim-and-shot cycle, not to its warning.
+            const basicTempo = nightTempo * this.enemyLeaderBasicFrequency(e);
             e.cd =
-              nightTempo === 1
+              basicTempo === 1
                 ? cooldown
-                : Math.max(0, (cooldown + aimTime) / nightTempo - aimTime);
+                : Math.max(0, (cooldown + aimTime) / basicTempo - aimTime);
           }
           e.noProgress = 0;
           continue;
