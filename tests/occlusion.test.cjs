@@ -125,6 +125,7 @@ function rasterScene({
   nowMs = 1000,
   inCombat = false,
   tapped = false,
+  visit = null,
 } = {}) {
   const surface = createCanvas(400, 330);
   const actor = obj(actorKind, 200, 200, {
@@ -147,6 +148,7 @@ function rasterScene({
     zoneId: 'vale',
     s: { time: 0, statistics: { deaths: 0 }, rescued: {}, projectiles: [], loot: [], party: [] },
     mageSilenceActive: () => false,
+    tutorialTownVisit: () => visit,
     // The original renderer's read-only Rogue status contract is present in the real Campaign.
     rogueEnemySilenced: () => false,
     rogueEnemyWithered: () => false,
@@ -415,3 +417,28 @@ console.log(
   }
 }
 console.log('PASS opt-in overlay attribution preserves pixel-identical silhouettes.');
+
+for (const renderLayer of ['full', 'overlay']) {
+  const stops = [
+    ['board', 'quests', 'board'],
+    ['supplies', 'supplier', 'supply-vale'],
+    ['refuge', 'rest', 'rest'],
+  ];
+  for (const [visit] of stops) {
+    for (const [stop, kind, id] of [...stops, ['minor', 'rest', 'minor']]) {
+      const { surface, painter, actor } = rasterScene({
+        actorKind: 'npc', renderLayer, foreground: false, visit,
+      });
+      Object.assign(actor, { kind, id });
+      painter.draw();
+      const pixels = surface.getContext('2d').getImageData(0, 0, 400, 330).data;
+      let gold = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i] === 249 && pixels[i + 1] === 206 && pixels[i + 2] === 114) gold++;
+      }
+      assert(visit === stop ? gold > 100 : gold === 0,
+        renderLayer + ' tour ' + visit + ' at ' + id + ': ' + gold + ' gold pixels');
+    }
+  }
+}
+console.log('PASS only the current town stop receives the gold marker in Canvas and the Pixi cue overlay');

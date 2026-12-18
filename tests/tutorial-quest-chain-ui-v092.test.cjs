@@ -257,3 +257,63 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   assert(has('Upgrade to Full Barracks'));
 }
 console.log('PASS guided Barracks rank and earned service disclosure');
+
+// Controlled positioning, real Recall and service interactions. No visit flags injected.
+for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
+  const { scope: s, elements: e, storage } = shell('en', cls);
+  const g = s.Prototype.game;
+  g.s.discovered['npe:v1:guidedSequence'] = true;
+  g.briefCompanions();
+  if (cls === 'rogue') {
+    g.s.mercyTime = 0;
+    g.s.valeFieldAwakened = true;
+    g.zone().props = [];
+    Object.assign(g.hero, { x: 1100, y: 600 });
+    const foe = g.makeEnemy(
+      { species: 'goblin', name: 'Tour fixture', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
+      { x: g.hero.x + 55, y: g.hero.y },
+    );
+    foe.aggro = true;
+    g.zone().enemies = [foe];
+    g.s.rogueCharmRng = 12345;
+    assert(g.cast(1, foe.id, false, null, true));
+    assert(g.isCharmedCompanion(g.s.party[0]));
+    g.zone().enemies = [];
+  }
+  assert(g.recallParty());
+  const visit = target => {
+    s.Prototype.closeMenu();
+    Object.assign(g.hero, { x: target.x, y: target.y });
+    e.get('touch-interact-button').click();
+  };
+  const buttons = () => e.get('modal-actions').children.filter(x => typeof x.onclick === 'function');
+  const press = label => {
+    const b = buttons().find(x => x.textContent.startsWith(label));
+    assert(b && !b.disabled, cls + ' needs ' + label + ' in ' + buttons().map(x => x.textContent));
+    b.click();
+  };
+  for (const stop of ['board', 'supplies', 'refuge']) {
+    assert.equal(g.tutorialTownVisit(), stop, cls);
+    visit(g.questDestination('quest-barracks'));
+    if (stop === 'refuge') press('Got it');
+    const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v4-normal')));
+    assert.equal(restored.tutorialStage(), g.tutorialStage(), cls + ' resume after ' + stop);
+  }
+  assert.equal(g.tutorialStage(), 'brief-barracks');
+  s.Prototype.closeMenu();
+  g.briefBarracks();
+  g.s.recallActive = false;
+  const base = finishBarracks(g);
+  visit(base);
+  press('Recovery');
+  if (cls === 'rogue') {
+    press('Rogue · Keep fallen');
+    assert.equal(g.s.rogueFallenCharmSlotPolicy, 'keep');
+  }
+  g.s.expeditionRank = 4;
+  base.full = true;
+  visit(base);
+  press('Operations');
+  press('Resource expeditions');
+}
+console.log('PASS four-class town service visits, v4 resume, recovery and Full Barracks access');
