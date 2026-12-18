@@ -45,7 +45,7 @@ async function selectPixi(page) {
       const r=Prototype.experimentalGraphics;
       return r.phase==='trial' ||
         (r.phase==='canvas' && !!(r.lastError || r.lastFallbackReason));
-    }, null, {timeout:240000});
+    }, null, {timeout:process.env.PIXI_BROWSER_FOCUSED === '1' ? 600000 : 240000});
   } catch (error) {
     const diagnostic = await page.evaluate(() => ({
       renderer: Prototype.experimentalGraphics,

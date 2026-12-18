@@ -1,5 +1,11 @@
 # Hero skill rank progression balance — 14 December 2026
 
+## Part One validation for dev.309 (18 December)
+
+The 18 audit and 12 prototype failures reproduced with the prior dev.308 engine. The fixtures now exercise hostile ground outside the enlarged sanctuary, opening admission, charge and projectile timing, formation, patrol clocks, bounded tactical decisions, authored attack geometry, Nightmare twilight and the separate tutorial records. Healthy and wounded isolation have separate coverage. No gameplay change accompanies these repairs.
+
+[Focused run 50406315509](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50406315509) on f1f24bb reached the job limit during prototype checks. SwiftShader was still preparing after 240 seconds with 385 procedural bakes and no reported renderer failure. Only the focused observation and runner budgets are extended. Actual WebGL selection, Keep, forced context loss, Canvas recovery and settings assertions remain required. The separate manual desktop observation remains with Joel. [Paired run 50406315481](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50406315481) on that head returned GO with one p95 WATCH (6.65 to 8.35 ms). This measures synthetic draw submission. These receipts precede the packaged head and do not establish publication.
+
 ## Owner scope and status
 
 **Design principle (owner, 15 December 2026): Gameplay is the tiebreaker.** When multiple mechanically coherent options exist, favor the one that improves meaningful player choices, tactical counterplay and the experience of playing the game. Do not remove legitimate opportunities merely to enforce a rigid encounter sequence. Preserve explicit owner decisions, reliability and save integrity; do not use this principle to silently authorize unrelated redesigns.
