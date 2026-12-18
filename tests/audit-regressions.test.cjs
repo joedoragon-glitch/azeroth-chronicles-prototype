@@ -35,7 +35,8 @@ test('F03 TRUE crypt volleys stagger and family follow-ups retain full warnings'
 test('F04 rejects fractional equipment and missing pending records; historical victory maps reconstruct',()=>{const c=fresh('mage','nightmare');for(const mutate of [s=>s.hero.weapon=.5,s=>delete s.pending]){const s=c.snapshot();mutate(s);assert.throws(()=>C.restore(s));}const historical=c.snapshot();delete historical.victories;assert.deepEqual(C.restore(historical).s.victories,{});C.restore(c.snapshot());});
 test('F06 class skills retain frost, arrows, dedicated haste and class-specific ultimates',()=>{
  for(const cls of ['mage','ranger','paladin']){
-  const c=fresh(cls),e=c.makeEnemy({name:'fixture',species:'goblin',level:1,hp:10000,damage:1,gold:0,xp:0},{x:350,y:350});
+  const c=fresh(cls),e=c.makeEnemy({name:'fixture',species:'goblin',level:1,hp:10000,damage:1,gold:0,xp:0},{x:550,y:1200});
+  completeFieldOpening(c); Object.assign(c.hero,{x:500,y:1200});
   c.zone().enemies=[e];c.zone().props=[];c.hero.skills=Array(8).fill(1);c.hero.maxMp=c.hero.mp=1000;
   assert(c.cast(2,e.id));assert.equal(c.s.projectiles.length,cls==='ranger'?2:cls==='mage'?1:0);
   for(let i=0;i<10;i++)c.updateProjectiles(.1);

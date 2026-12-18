@@ -205,12 +205,16 @@ console.log('PASS reactive Hawk eligibility, native tick, input priority, indepe
 {
   const { g, e } = arena();
   reactiveRetreat(g, e);
-  e.x = g.hero.x + g.heroSkillRange(1, true) - 1;
+  // The eastward edge intersects native Vale terrain. Use the open south lane
+  // at the same launch distance, preserving the moving-target escape test.
+  e.x = g.hero.x;
+  e.y = g.hero.y + g.heroSkillRange(1, true) - 1;
+  assert(!g.blocked(e.x, e.y) && g.line(g.hero, e), 'legal near-range retreat fixture');
   assert(g.castReactiveHawk());
   const hp = e.hp;
   for (let i = 0; i < 60; i++) {
     g.s.time += 0.025;
-    e.x += 16;
+    e.y += 16;
     g.advanceHeroSkillEffects(0.025);
   }
   assert.equal(g._heroSkillEffects.length, 0, 'finite path and lifetime');

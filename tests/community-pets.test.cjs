@@ -17,14 +17,15 @@ function arena(family = 'thorn') {
       id: 'pet-base',
       kind: 'barracks',
       x: 500,
-      y: 500,
+      y: 1200,
       progress: 4,
       queue: 0,
       queueType: null,
       full: true,
     },
   ];
-  Object.assign(g.hero, { x: 500, y: 500, gold: 1000 });
+  Object.assign(g.hero, { x: 500, y: 1200, gold: 1000 });
+  assert(!g.inMillhavenSanctuary() && !g.blocked(g.hero.x, g.hero.y), 'pet combat fixture must be on legal hostile ground');
   g.s.expeditionRank = 6;
   g.s.party = [];
   g.s.normal[family] = true;
@@ -33,7 +34,7 @@ function arena(family = 'thorn') {
   g.s.companionCombatTraining = 2;
   return g;
 }
-function target(g, x = 580, y = 500) {
+function target(g, x = 580, y = 1200) {
   const e = g.makeEnemy(
     { species: 'goblin', name: 'Pet target', level: 1, hp: 10000, damage: 0, xp: 0, gold: 0 },
     { x, y },
@@ -51,7 +52,7 @@ assert.equal(Campaign.data.bosses.length, 11);
 for (const family of ['not-a-boss', 'constructor', '__proto__']) {
   const g = arena();
   assert.equal(g.petDefinition(family), null);
-  assert.throws(() => g.unit('pet', 500, 500, family));
+  assert.throws(() => g.unit('pet', 500, 1200, family));
 }
 for (const boss of Campaign.data.bosses) {
   const family = boss.id,
@@ -134,13 +135,13 @@ for (const { id: family } of Campaign.data.bosses) {
   delete g.s.true[family];
   assert(!g.recruitPet(family, 'pet-base'), 'Normal wins do not unlock a pet');
   assert(!g.train('pet-base', 'pet'), 'troop queue cannot silently create a Soldier');
-  const e = g.bossEnemy(g.boss(family), 'true', { x: 580, y: 500 });
+  const e = g.bossEnemy(g.boss(family), 'true', { x: 580, y: 1200 });
   g.zone().enemies = [e];
   e.hp = 0;
   g.kill(e);
   assert(g.petUnlocked(family));
   assert.equal(g.notices.filter((n) => JSON.stringify(n).includes('BOSS PET UNLOCKED')).length, 1);
-  const again = g.bossEnemy(g.boss(family), 'true', { x: 580, y: 500 });
+  const again = g.bossEnemy(g.boss(family), 'true', { x: 580, y: 1200 });
   g.zone().enemies.push(again);
   again.hp = 0;
   g.kill(again);
@@ -225,7 +226,7 @@ const audio = new Audio();
   const g = arena(),
     b = g.zone().buildings[0];
   g.s.party = Array.from({ length: 199 }, () => ({
-    ...g.unit('soldier', 500, 500),
+    ...g.unit('soldier', 500, 1200),
     active: false,
   }));
   b.queue = 1;

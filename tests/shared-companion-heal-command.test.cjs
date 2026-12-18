@@ -15,13 +15,14 @@ function scene(cls = 'rogue') {
   g.s.mercyTime = 0;
   g.s.valeFieldAwakened = true;
   for (const key of ['enemies', 'props', 'buildings', 'npcs', 'nodes']) g.zone()[key] = [];
-  Object.assign(g.hero, { x: 500, y: 500, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null });
+  assert(!g.inMillhavenSanctuary() && !g.blocked(g.hero.x, g.hero.y), 'heal/Charm fixture must be on legal hostile ground');
   return g;
 }
 function capture(g, species, ranged) {
   const enemy = g.makeEnemy(
     { species, name: species, level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-    { x: 585, y: 500 },
+    { x: 585, y: 1200 },
   );
   Object.assign(enemy, { ranged, aggro: true, returning: false });
   g.zone().enemies = [enemy];
@@ -68,7 +69,7 @@ try {
         g.s.normal.crypt = true;
         g.s.true.crypt = true;
       }
-      caster = kind === 'pet' ? g.unit('pet', 505, 500, 'crypt') : g.unit('archer', 505, 500);
+      caster = kind === 'pet' ? g.unit('pet', 505, 1200, 'crypt') : g.unit('archer', 505, 1200);
       g.s.party.push(caster);
     }
     g.hero.level = 20;
@@ -118,7 +119,7 @@ try {
     const g = scene();
     g.s.normal.crypt = true;
     g.s.true.crypt = true;
-    const pet = g.unit('pet', 505, 500, 'crypt');
+    const pet = g.unit('pet', 505, 1200, 'crypt');
     g.s.party.push(pet);
     g.hero.hp = g.hero.maxHp - 40;
     g.autoRangerSupport();
@@ -131,7 +132,7 @@ try {
   {
     const fixtures = [
       () => {
-        const g = scene('paladin'), ally = g.unit('archer', 510, 500);
+        const g = scene('paladin'), ally = g.unit('archer', 510, 1200);
         g.s.party.push(ally);
         return { g, ally };
       },
@@ -142,7 +143,7 @@ try {
       () => {
         const g = scene();
         g.s.normal.crypt = g.s.true.crypt = true;
-        const ally = g.unit('pet', 510, 500, 'crypt');
+        const ally = g.unit('pet', 510, 1200, 'crypt');
         g.s.party.push(ally);
         return { g, ally };
       },
@@ -165,7 +166,7 @@ try {
       const foe = g.makeEnemy(
         { species: 'goblin', name: 'Threat', level: 1,
           hp: 2000, damage: 1, gold: 0, xp: 0 },
-        { x: 590, y: 500 },
+        { x: 590, y: 1200 },
       );
       foe.aggro = true;
       g.zone().enemies = [foe];
@@ -188,10 +189,10 @@ try {
   // the third ready healer must treat another critical patient instead.
   {
     const g = scene('paladin');
-    const first = g.unit('archer', 505, 500),
-      second = g.unit('archer', 510, 500),
-      third = g.unit('archer', 515, 500),
-      patient = g.unit('soldier', 520, 500);
+    const first = g.unit('archer', 505, 1200),
+      second = g.unit('archer', 510, 1200),
+      third = g.unit('archer', 515, 1200),
+      patient = g.unit('soldier', 520, 1200);
     g.s.party.push(first, second, third, patient);
     for (let i = 1; i < 12; i++) g.xp(g.xpRequired());
     g.manaCombatActive = () => true;
@@ -252,7 +253,7 @@ try {
     const g = scene();
     const ranged = capture(g, 'goblin', true);
     const melee = capture(g, 'skeleton', false);
-    const fake = g.unit('archer', 510, 500);
+    const fake = g.unit('archer', 510, 1200);
     fake.charmOrigin = { ...ranged.charmOrigin };
     g.s.party.push(fake);
     assert(!g.healCompanionCasters().includes(melee));
@@ -280,8 +281,8 @@ try {
     g.s.normal.thorn = true;
     g.s.true.crypt = true;
     g.s.true.thorn = true;
-    const pet = g.unit('pet', 505, 500, 'crypt');
-    const ordinary = g.unit('pet', 520, 500, 'thorn');
+    const pet = g.unit('pet', 505, 1200, 'crypt');
+    const ordinary = g.unit('pet', 520, 1200, 'thorn');
     g.s.party.push(pet, ordinary);
     assert(g.healCompanionCasters().includes(pet));
     assert(!g.healCompanionCasters().includes(ordinary));
@@ -300,10 +301,10 @@ try {
     const g = scene('paladin');
     g.s.normal.crypt = true;
     g.s.true.crypt = true;
-    const pet = g.unit('pet', 505, 500, 'crypt');
-    const other = g.unit('soldier', 515, 500);
+    const pet = g.unit('pet', 505, 1200, 'crypt');
+    const other = g.unit('soldier', 515, 1200);
     g.s.party.push(pet, other);
-    const target = { id: 'native-heal-witness', x: 550, y: 500 };
+    const target = { id: 'native-heal-witness', x: 550, y: 1200 };
     g.line = () => true;
     const impact = () => g.petSkillContact(pet, target, 1);
     const setHealth = (heroHp, otherHp, incoming = 0) => {
@@ -344,15 +345,15 @@ try {
   // A fake pet unlock, or a real pet without ally Heal, cannot grant H.
   {
     const g = scene();
-    const locked = g.unit('pet', 505, 500, 'crypt');
+    const locked = g.unit('pet', 505, 1200, 'crypt');
     g.s.party.push(locked);
     assert.equal(g.healCompanionCasters().length, 0);
   }
   // Original three-class Ranger H behavior and hero priority are unchanged.
   for (const cls of ['paladin', 'mage', 'ranger']) {
     const g = scene(cls);
-    const ranger = g.unit('archer', 505, 500);
-    const wounded = g.unit('soldier', 515, 500);
+    const ranger = g.unit('archer', 505, 1200);
+    const wounded = g.unit('soldier', 515, 1200);
     g.s.party.push(ranger, wounded);
     g.hero.hp = g.hero.maxHp - 20;
     wounded.hp = wounded.maxHp * 0.2;
