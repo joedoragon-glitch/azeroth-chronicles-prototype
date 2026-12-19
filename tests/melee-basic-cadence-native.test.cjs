@@ -8,9 +8,8 @@ const R = Campaign.rules;
 const close = (actual, expected, note) =>
   assert(Math.abs(actual - expected) < 1e-8, note + ': ' + actual + ' vs ' + expected);
 
-assert.equal(R.balance.enemyOrdinaryMeleeBasicInterval, 0.8);
-assert.equal(R.balance.enemyCaptainMeleeBasicInterval, 0.75);
-assert.equal(R.bossCadence.basicCooldown, 0.75, 'boss basic recovery unchanged');
+assert.equal(R.balance.enemyMeleeBasicInterval, 0.85);
+assert.equal(R.bossCadence.basicCooldown, 0.85, 'boss shares Paladin base recovery');
 assert.equal(R.balance.companions.petBasicInterval, 0.85, 'pet cadence unchanged');
 
 function scene(attrs = {}, clock = 100, gap = 50) {
@@ -79,12 +78,12 @@ function observe(attrs, options = {}) {
 }
 
 for (const [name, attrs, base] of [
-  ['ordinary', {}, 0.8],
-  ['guardian', { guard: true }, 0.8],
-  ['ringleader', { form: 'ringleader' }, 0.8],
-  ['captain', { captain: true, captainProfile: 'frontier-overseer' }, 0.75],
-  ['room captain', { roomCaptain: true, captainProfile: 'supply-vale' }, 0.75],
-  ['field captain', { fieldCaptain: true, captainProfile: 'frontier-overseer' }, 0.75],
+  ['ordinary', {}, 0.85],
+  ['guardian', { guard: true }, 0.85],
+  ['ringleader', { form: 'ringleader' }, 0.85],
+  ['captain', { captain: true, captainProfile: 'frontier-overseer' }, 0.85],
+  ['room captain', { roomCaptain: true, captainProfile: 'supply-vale' }, 0.85],
+  ['field captain', { fieldCaptain: true, captainProfile: 'frontier-overseer' }, 0.85],
 ]) {
   for (const dt of [0.05, 0.1, 0.2]) {
     const { g, starts, warnings } = observe(attrs, { dt, specialsDisabled: true });
@@ -103,15 +102,15 @@ for (const [name, attrs, base] of [
 }
 
 for (const [attrs, base] of [
-  [{}, R.balance.enemyOrdinaryMeleeBasicInterval],
+  [{}, R.balance.enemyMeleeBasicInterval],
   [{ captain: true, captainProfile: 'frontier-overseer' },
-    R.balance.enemyCaptainMeleeBasicInterval],
+    R.balance.enemyMeleeBasicInterval],
 ]) {
   const normal = observe(attrs, { specialsDisabled: true });
   const night = observe(attrs, { specialsDisabled: true, clock: 500 });
   close(night.g.nightTempo(), 1.1, 'night native monster bonus');
   close(night.starts[0].cooldown, base / 1.1,
-    'night cooldown applies after new hostile-only base');
+    'night cooldown applies after shared melee base');
   assert(night.starts.length >= normal.starts.length,
     'night cannot reduce ordinary melee attack frequency');
   const slowed = observe(attrs, { specialsDisabled: true, slow: 0.7 });
@@ -130,7 +129,7 @@ for (const [attrs, base] of [
 {
   const { g, e } = scene({ type: 'boss', family: 'crypt' });
   g.enemyStartBasic(e, g.hero, false);
-  close(e.cd, 0.75, 'boss basic timer is preserved');
+  close(e.cd, 0.85, 'boss uses shared melee timing');
 }
 {
   const { g } = scene();

@@ -137,7 +137,7 @@ try {
       'wolf', 'ogre', 'orc', 'archer', 'ashbeast', 'crownguard', 'stalker']) {
       const game = fresh();
       const ally = capture(game, species, false);
-      const expected = R.balance.companions.charmed[species].melee.interval;
+      const expected = 0.85;
       const x = R.barriers[0].bounds[1] + 400, y = 1700;
       Object.assign(game.hero, { x: x - 30, y });
       const target = game.makeEnemy({
@@ -232,7 +232,7 @@ try {
   assert.equal(g.charmedCombatMoveFactor(goblin), R.ringleaderScaling.pursuit);
   goblin.hp = goblin.maxHp * 0.4;
   assert.equal(g.companionBasicInterval(goblin),
-    R.balance.companions.charmed.goblin.melee.interval *
+    R.balance.enemyMeleeBasicInterval *
     R.ringleaderScaling.frenzyCooldown, 'wounded elite inherits frenzy');
   assert.equal(g.companionTrySkill(goblin, testFoe), true,
     'Skill 2 unlocks goblin elite Rogue signature');
@@ -428,7 +428,8 @@ try {
       assert.equal(creature.companionArmor(ally),
         spec.armor + creature.companionInheritedArmorBonus());
       assert.equal(creature.companionCombatReach(ally), spec.reach);
-      assert.equal(creature.companionBasicInterval(ally), spec.interval);
+      const expectedInterval = role === 'melee' ? 0.85 : spec.interval;
+      assert.equal(creature.companionBasicInterval(ally), expectedInterval);
       assert.equal(creature.canGatherTribute(ally), true);
       if (role === 'ranged') {
         const woundedHero = creature.hero;
@@ -459,7 +460,7 @@ try {
       assert.equal(copy.charmOrigin.typeId, ally.charmOrigin.typeId);
       assert.equal(copy.customName, ally.customName);
       assert.equal(restored.charmedCompanionProfile(copy), spec);
-      assert.equal(restored.companionBasicInterval(copy), spec.interval);
+      assert.equal(restored.companionBasicInterval(copy), expectedInterval);
       restored.zone().enemies = [];
       restored.enter('march');
       const moved = restored.s.party.find((u) => u.id === copy.id);

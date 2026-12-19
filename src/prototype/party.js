@@ -1764,7 +1764,9 @@
       }
       companionBasicInterval(u) {
         const profile = this.charmedCompanionProfile(u);
-        const base = profile?.interval ?? 0.85;
+        const base = u.type === 'soldier'
+          ? R.balance.enemyMeleeBasicInterval
+          : profile?.interval ?? 0.85;
         return this.charmedRingleaderCombatTraits(u) && u.hp > 0 &&
           u.hp <= u.maxHp * R.ringleaderScaling.frenzyThreshold
           ? base * R.ringleaderScaling.frenzyCooldown : base;

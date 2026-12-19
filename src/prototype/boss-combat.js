@@ -1306,13 +1306,9 @@
       }
       enemyStartBasic(e, target, ranged) {
         const nightTempo = this.nightTempo();
-        let interval = 1.4;
-        if (e.type === 'boss') interval = R.bossCadence.basicCooldown;
-        else if (!ranged) {
-          interval = e.captain || e.roomCaptain || e.fieldCaptain
-            ? R.balance.enemyCaptainMeleeBasicInterval
-            : R.balance.enemyOrdinaryMeleeBasicInterval;
-        }
+        const interval = ranged
+          ? (e.type === 'boss' ? R.bossCadence.rangedBasicCooldown : 1.4)
+          : R.balance.enemyMeleeBasicInterval;
         e.cd =
           (interval *
             (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1) *
