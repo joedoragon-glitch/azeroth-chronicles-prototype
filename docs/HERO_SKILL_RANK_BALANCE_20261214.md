@@ -19,7 +19,15 @@ The 18 audit and 12 prototype failures reproduced with the prior dev.308 engine.
 
 **19 December 2026 · HOLD.** Joel must explicitly resume merge and publication. Keep #934 in draft. No merge, Pages deployment, PWA publication, external contact or new PR. Passing checks cannot lift the hold. The heading date is a stable link for older references. This section through “Resume order” governs continuation. Earlier PR comments, detached packaging attempts and dated task lists are history. Preserve design decisions unless explicitly superseded.
 
-### Part One checkpoint
+### Validation at `011d022c` · 19 December 2026
+
+Joel accepted the Paladin visuals at `487f7d1d` and the complete Paladin sound set at `011d022c` for the v0.9.2 milestone. This closes both review requests. Preserve the automatic combo, all 16 skill forms and the charge cues. Reopen only on new evidence or owner direction. The sound comparison used offline playback. Device acceptance remains separate.
+
+The [focused run](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50456519878) was still checking impacted subsystems at handoff. Its version and documentation step passed. Check the completed job logs and build result before drawing conclusions. Do not cancel active validation to synchronize notes. The earlier Dark Crown and Mage observations below remain historical until compared with these results.
+
+[Pixi migration](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50456519942) passed all eight jobs, including manual desktop switching. Keep the intermittent SwiftShader timeout on record for Joel after publication. [Paired performance](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50456519938) passed with isolated slower samples and no repeated regression. [Browser PWA](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50456520103), [menu](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50456519900), [Greenwood](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50456519936), [contours](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50456519926) and [Highlands ferry](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50456519932) also passed. This evidence belongs to the audio revision. Recheck live head and base before acting. No release authorization.
+
+### Earlier Part One checkpoint
 
 Main dev.308 `58d0632bd79b582e85454bb7d78a201253aafedb` including #955 was integrated at `ba9cda98`. The earlier audited game and test revision was `cc6fefe01fa1afc2f756c30ee01f6cc30f140c9a`, **unpublished 0.9.1+snapshot.dev.309**. It supersedes the dev.307 comparison and the unversioned preparation notes. The 19 December skill detail amendment follows documentation revision `383b5c5d`. Check the live PR head for its own validation.
 
@@ -30,14 +38,14 @@ Main dev.308 `58d0632bd79b582e85454bb7d78a201253aafedb` including #955 was integ
 - Passed on that revision: [paired draw](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444333016), [menu](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332968), [browser PWA update](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444333002), [Greenwood](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332973), [contours](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332987) and [Highlands ferry](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332972). The earlier one-actor p95 failure on `10887b0b` and older 24-actor comparison below are separate measurements. Synthetic draw submission cannot establish device performance.
 - Native v4 continuity rerun with `PRIOR_CAMPAIGN_ROOT` pointing to the actual dev.308 engine and `node tests/pr934-v4-continuity.test.cjs` passed for all four classes in Normal and Nightmare. Omitting that variable exercises same-tree restoration only. Controlled Rogue progress and paid Highlands travel/reload evidence uses staged state. Keep earned campaign, long-session and device acceptance separate.
 
-### Paladin combat audio · 19 December · implemented for owner listening
+### Paladin combat audio · 19 December · accepted for v0.9.2
 
 Joel reopened the entire Paladin sound set after hearing the audit of `487f7d1d`. Include the automatic combo and Radiant Cross in audio scope. The accepted visuals and combat rules stay fixed. Merge and publication remain on hold.
 
 - `audio-hero.js` synthesizes and caches short mono buffers on first use. The three sword strokes combine blade motion with separate contact bodies. The third carries its own cross-cut tail. Shared recorded effects remain available to other users. No new downloads. The earlier simple synthesis remains available for contexts without PCM support.
 - Charge stages follow input receipts. Projectiles separate departure and contact. Radiant Cross follows both actual pulses. Cleave's armor break and Grand Judgment's central blow require primary contact. Shield Bash keeps movement on a block. Rush uses travel audio only on a dash. Ground light, the second wave crest, arrival shock and the two oath cuts have separate layers. Existing shared terrain collision and interruption cues remain in place.
 - Skill 8 reports whether anyone actually gained HP and exposes the existing hit count on tap. Ward, contact and healing sound independently, once per cast. No changes to damage, healing calculations, targeting, timings, saves or visual art.
-- Local evidence includes `node tests/paladin-audio.test.cjs`, the audio catalog and scheduler, skill integration and consolidation, critical skills 2–8, Skill 1 stages/input/retreats and Rogue phase 2. Controlled Rank 4 crypt casts matched the prior tracked combat state for all 16 forms plus four blocked/full-health controls. Listening comparison uses offline playback of the new PCM with reconstructed prior cues and shared effects. Device mix, subjective audio acceptance and successor CI remain separate.
+- Local evidence includes `node tests/paladin-audio.test.cjs`, the audio catalog and scheduler, skill integration and consolidation, critical skills 2–8, Skill 1 stages/input/retreats and Rogue phase 2. Controlled Rank 4 crypt casts matched the prior tracked combat state for all 16 forms plus four blocked/full-health controls. Listening comparison uses offline playback of the new PCM with reconstructed prior cues and shared effects. Joel accepted the sound set after the comparison. Device mix and automated validation remain separate.
 
 ### Paladin skill visuals · 19 December · accepted for v0.9.2
 
@@ -57,7 +65,7 @@ Normal detail is the default. Use simplified skill accents only when Optimizatio
 
 There is no separate FPS trigger for skills. Default Auto starts at 30 and can move to 20. A scheduled omission on a faster display is not an adaptive skip. Keep the 60 FPS option, reduced motion, warning geometry, bounded queue and first-paint protections independent. No changes to simulation, combat timing, saves or general optimization policy. Playtest JSON exposes `performance.render.skillEffectDetail` at export.
 
-The controlled painter test in `tests/pixi-fixed-quality-pilot.test.cjs` caught the old Pixi preset mismatch and passed after correction, including fallback and healthy 20/30/60 scheduling. This checks presentation decisions, not physical pixels. The focused and Pixi receipts above predate this amendment. The publication hold and deferrals remain in force.
+The controlled painter test in `tests/pixi-fixed-quality-pilot.test.cjs` caught the old Pixi preset mismatch and passed after correction, including fallback and healthy 20/30/60 scheduling. This checks presentation decisions, not physical pixels. The cc6fefe0 receipts predate this amendment. The 011d022c checks include it. The publication hold and deferrals remain in force.
 
 ### Audit decisions and implemented follow-ups
 
@@ -105,7 +113,7 @@ Verify Paladin actual range, landed/missed/blocked Concussion, grace/boss rules,
 
 ### Resume order (authoritative)
 
-1. Main dev.308 `58d0632b` was incorporated in `ba9cda98`. Check for later changes before any further synchronization.
+1. Read the latest #934 description and check focused run 50456519878 before repeating work. Main dev.308 `58d0632b` was incorporated in `ba9cda98`. Check for later changes before any further synchronization.
 2. Part One: finish directly relevant validation, correct demonstrably obsolete test assumptions without weakening gameplay assertions, and bring confirmed gameplay defects or unresolved design choices to the owner for discussion. Preserve all implemented approved work. #638 remains parked; #940 stays separate.
 3. Remaining collaborative Mage/clustered touch, Ranger and substantive Rogue design reviews are intentionally deferred to a future Part Two PR; do not create it now.
 4. Stop at the publication hold. Only if Joel explicitly resumes release, recheck live main, exact head and applicable results, version availability, reproducible build and worker metadata. Resolve material blockers before merging only #934 with the expected head SHA. Verify actual main Pages deployment before recording publication. No device adoption or final v0.9.2 claim.
