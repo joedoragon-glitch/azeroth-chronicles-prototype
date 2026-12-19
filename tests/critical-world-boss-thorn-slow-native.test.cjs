@@ -20,7 +20,7 @@ function scene(context = 'normal', form = 'normal') {
   g.zone().enemies = [e];
   Object.assign(g.hero, {
     x: 1470, y: 1700, hp: 1000000, maxHp: 1000000,
-    level: 3, immune: 0, slow: 0, slowStacks: 0,
+    level: 3, immune: 0,
   });
   g.line = () => true;
   assert(g.startAttack(e, g.hero, 2), 'original Thornfang attack selector');
@@ -59,7 +59,7 @@ for (const context of ['normal', 'nightmare-night']) {
         x: warning.x, y: warning.y, radius: warning.radius,
       };
       assert.equal(track.count(), 0, 'planning/warning does not sample RNG');
-      const oldHp = baseline.g.hero.hp;
+      const oldHp = baseline.g.targetHp(baseline.g.hero);
       baseline.g.resolveAttack(baseline.e);
       altered.g.resolveAttack(altered.e);
       assert.equal(track.count(), 1, 'exactly one World roll at the line release');
@@ -68,15 +68,15 @@ for (const context of ['normal', 'nightmare-night']) {
       assert.equal(receipt.key, 'world/boss/thorn/2');
       assert.equal(receipt.domain, 'world');
       assert.equal(receipt.intensity, level);
-      assert(baseline.g.hero.slow > 0, 'original line applied lawful Slow');
-      near(altered.g.hero.hp, baseline.g.hero.hp, 'critical Slow cannot change HP damage');
-      assert(oldHp > baseline.g.hero.hp, 'original line preserves damage');
+      assert(baseline.g.hero.dizzy > 0, 'original line applied lawful Slow');
+      near(altered.g.targetHp(altered.g.hero), baseline.g.targetHp(baseline.g.hero), 'critical Slow cannot change HP damage');
+      assert(oldHp > baseline.g.targetHp(baseline.g.hero), 'original line preserves damage');
       near(
-        altered.g.hero.slow - baseline.g.hero.slow,
+        altered.g.hero.dizzy - baseline.g.hero.dizzy,
         Levels.LEVERS.slowDuration.values[level - 1],
         'only original Slow duration is enhanced',
       );
-      assert.equal(altered.g.hero.slowStacks, baseline.g.hero.slowStacks);
+      assert.equal(altered.g.hero.dizzyStacks, baseline.g.hero.dizzyStacks);
       assert.equal(warning.timer, originalTimer);
       assert.equal(warning.recovery, originalRecovery);
       assert.deepEqual(
@@ -100,8 +100,8 @@ for (const context of ['normal', 'nightmare-night']) {
   baseline.g.resolveAttack(baseline.e);
   altered.g.resolveAttack(altered.e);
   assert.equal(track.count(), 1);
-  near(altered.g.hero.slow, baseline.g.hero.slow, 'failed roll retains native Slow');
-  near(altered.g.hero.hp, baseline.g.hero.hp, 'failed roll retains native damage');
+  near(altered.g.hero.dizzy, baseline.g.hero.dizzy, 'failed roll retains native Slow');
+  near(altered.g.targetHp(altered.g.hero), baseline.g.targetHp(baseline.g.hero), 'failed roll retains native damage');
 }
 {
   const { g, e } = scene();
@@ -116,7 +116,7 @@ for (const context of ['normal', 'nightmare-night']) {
   g.hero.immune = 999;
   g.resolveAttack(e);
   assert.equal(track.count(), 1, 'lawfully released line samples once');
-  assert.equal(g.hero.slow, 0, 'immune party target gains no Slow');
+  assert.equal(g.hero.dizzy || 0, 0, 'immune party target gains no Slow');
 }
 {
   const { g, e } = scene();

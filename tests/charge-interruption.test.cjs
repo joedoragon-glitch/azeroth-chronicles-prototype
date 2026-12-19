@@ -49,7 +49,7 @@ for (const heroClass of ['paladin', 'mage', 'ranger']) {
   const h = g.hero;
   h.hp = h.maxHp = 100;
   assert(g.beginPartyCharge(h, 2));
-  assert(g.hitParty(h, 0, 0, null, true), 'a zero-HP-loss hit is harmless to a cast');
+  g.hitParty(h, 0, 0, null, true);
   assert.equal(g.partyChargeState(h).lostHp, 0);
   assert(!g.partyChargeState(h).interrupted);
   h.immune = 1;
@@ -79,23 +79,23 @@ console.log(
 
 for (const type of ['soldier', 'archer']) {
   const { game, u, e } = arena(type);
-  const before = e.hp;
+  const before = game.targetHp(e);
   assert(game.companionUseSecondSkill(u, e), type + ' begins the hold');
-  assert.equal(e.hp, before, type + ' cannot deal early damage');
+  assert.equal(game.targetHp(e), before, type + ' cannot deal early damage');
   assert.equal(u.skill2Cd, 0, 'cooldown is not paid before release');
   assert(game._companionCharges.has(u.id));
   advanceCast(game, 0.3);
-  assert.equal(e.hp, before, type + ' is still charging before 0.65s');
+  assert.equal(game.targetHp(e), before, type + ' is still charging before 0.65s');
   assert.equal(u.skill2Cd, 0);
   advanceCast(game, 0.35);
   if (type === 'archer') {
-    assert.equal(e.hp, before, 'Archer finishes its 0.65s aim without phantom impact');
+    assert.equal(game.targetHp(e), before, 'Archer finishes its 0.65s aim without phantom impact');
     const arrows = game.s.projectiles.filter(p => p.source === u.id);
     assert(arrows.length > 0, 'charged Archer releases actual arrows at 0.65s');
     for (let i = 0; i < 20 && arrows.some(p => game.s.projectiles.includes(p)); i++)
       game.updateProjectiles(0.05);
-    assert(e.hp < before, 'Archer charged arrow damages only after physical arrival');
-  } else assert(e.hp < before, 'Soldier sword cleave hits when the hold releases');
+    assert(game.targetHp(e) < before, 'Archer charged arrow damages only after physical arrival');
+  } else assert(game.targetHp(e) < before, 'Soldier sword cleave hits when the hold releases');
   assert.equal(u.skill2Cd, R.companionSkills.second.cooldown);
   assert(!game._companionCharges.has(u.id));
   assert(!game.partyChargeState(u));
@@ -107,7 +107,7 @@ console.log('PASS soldier and archer: preparation countdown, delayed release, vi
 for (const type of ['soldier', 'archer']) {
   const { game, u, e } = arena(type);
   u.hp = u.maxHp = 120;
-  const enemyHp = e.hp;
+  const enemyHp = game.targetHp(e);
   assert(game.companionUseSecondSkill(u, e));
   advanceCast(game, 0.25);
   assert(game.hitParty(u, 4, 0, null, true));
@@ -115,7 +115,7 @@ for (const type of ['soldier', 'archer']) {
   assert(game.hitParty(u, 5, 0, null, true));
   assert(game.partyChargeState(u).interrupted, 'two hits crossing 7% threshold break the cast');
   advanceCast(game, 0.4);
-  assert.equal(e.hp, enemyHp, 'interrupted companion never releases its charged damage');
+  assert.equal(game.targetHp(e), enemyHp, 'interrupted companion never releases its charged damage');
   assert.equal(u.skill2Cd, 0, 'interruption never spends full charged cooldown');
   assert(!game._companionCharges.has(u.id));
   assert(!game.partyChargeState(u));
@@ -168,9 +168,10 @@ console.log(
   assert(game.companionUseSecondSkill(u, e));
   u.hp = 1; // Preparation began while healthy; fatal contact still cancels it.
   assert(game.hitParty(u, 1, 0, null, true), 'lethal contact removes actual remaining HP');
-  assert(game.partyChargeState(u).interrupted, 'lethal hit always cancels even below threshold');
+  game.rollHp(u, 0.1);
+  assert.equal(u.hp, 0, 'lethal loss completes before release');
   advanceCast(game, 0.65);
-  assert.equal(e.hp, e.maxHp, 'defeated companion cannot release a charged attack');
+  assert.equal(game.targetHp(e), e.maxHp, 'defeated companion cannot release a charged attack');
 }
 {
   const { game } = arena();
@@ -214,7 +215,7 @@ for (const phase of ['enemy', 'projectile', 'trap']) {
   let now = 0;
   game.setPartyChargeClock(() => now);
   assert(game.companionUseSecondSkill(u, e));
-  const before = e.hp;
+  const before = game.targetHp(e);
   game.updateEnemies = () => {};
   game.updateProjectiles = () => {};
   game.updateTraps = () => {};
@@ -227,7 +228,7 @@ for (const phase of ['enemy', 'projectile', 'trap']) {
     now = 0.65;
   };
   game.tick(0.1);
-  assert.equal(e.hp, before, phase + ' before the deadline wins even on the completion tick');
+  assert.equal(game.targetHp(e), before, phase + ' before the deadline wins even on the completion tick');
   assert.equal(u.skill2Cd, 0);
 }
 {
@@ -311,6 +312,7 @@ for (const succession of [false, true]) {
   h.immune = 0;
   assert(g.beginPartyCharge(h, 2));
   g.hitParty(h, 1, 0, null, true);
+  g.rollHp(h, 0.1);
   assert(!g._pendingPartyCharges.size, 'death/respawn/Succession clears preparation');
   assert(!g._companionCharges?.size);
 }
@@ -321,6 +323,7 @@ for (const succession of [false, true]) {
   assert(game.companionUseSecondSkill(u, e));
   now = 0.65;
   game.hitParty(u, u.hp, 0, null, true);
+  game.rollHp(u, 5);
   game.resolveCompanionCharges();
   assert.equal(u.skill2Cd, 0, 'dead ready actor cannot fire before respawn');
   assert(

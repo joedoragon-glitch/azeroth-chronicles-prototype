@@ -50,17 +50,12 @@
     return Math.round((seconds + (R.cooldownBalance.slowDurationBonusSeconds || 0)) * 100) / 100;
   }
   function petReference(game, family, slot, R) {
-    const def = game.petSkillDefinition({ petFamily: family }, slot);
-    const text = game.petSkillSummary(family, slot, true);
-    return def?.slow
-      ? text.replace(' · Slow ' + def.slow + 's', ' · Slow ' + slowDuration(R, def.slow) + 's')
-      : text;
+    return game.petSkillSummary(family, slot, true);
   }
   function conditionTopics(R) {
     const percent = (value) => Math.round(value * 10000) / 100,
       charge = R.chargedSkills,
-      heal = R.enemySupportHealing,
-      stackedSlow = Number.isFinite(R.cooldownBalance.slowStackPenalty);
+      heal = R.enemySupportHealing;
     return [
       [
         'Skill Block',
@@ -117,38 +112,19 @@
         'Enemy ranged shots can arc over low fences, carts, supplies, logs and interior screens. Tall obstacles, cliffs, room boundaries and unrelated fort walls remain solid. Fort protection applies to ordinary troops, officers and bosses inside the area; explicit piercing attacks bypass it. Aiming warnings and dodgeable flight remain. Hero and companion shots still use their normal obstruction rules.',
       ],
       [
-        'Slow',
-        stackedSlow
-          ? 'Move and recover skill cooldowns more slowly. Repeated Slow hits suppress recovery further and add lasting cooldown debt.'
-          : 'Move and recover skill cooldowns more slowly, including skills used while already slowed.',
-        (stackedSlow
-          ? 'On the first Slow hit, heroes and companions recover cooldowns at '
-          : 'Heroes and companions recover cooldowns at ') +
-          percent(R.cooldownBalance.slowRecoveryMultiplier) +
-          '% of normal speed; enemies, captains and bosses at ' +
-          percent(R.cooldownBalance.enemySlowRecoveryMultiplier) +
-          '%. Allied movement is normally 65%, or ' +
-          percent(R.tacticalFoundation.rogueSlowMovementFactor) +
-          '% under stronger Rogue snares; ordinary enemy pursuit is 50%. ' +
-          (stackedSlow
-            ? 'Each successful Slow hit adds ' +
-              R.cooldownBalance.slowDurationBonusSeconds +
-              's to its authored duration. The longest remaining duration wins, not the sum. ' +
-              'Recovery speed is the first-hit rate / (1 + (stacks - 1) × stack penalty): ' +
-              R.cooldownBalance.slowStackPenalty +
-              ' for allies; ' +
-              R.cooldownBalance.enemySlowStackPenalty +
-              ' for enemies. ' +
-              'Eligible Slow hits add their adjusted duration × ' +
-              percent(R.cooldownBalance.slowDebtFraction) +
-              '% to eligible recovering allied cooldowns, or ' +
-              percent(R.cooldownBalance.enemySlowDebtFraction) +
-              '% for enemies. Ready skills gain no debt. ' +
-              'For heroes and companions, Slow stops accumulating at ' + R.cooldownBalance.partySlowMaxStacks +
-              ' stacks: later hits refresh duration but do not increase the stack or add cooldown debt. ' +
-              'Enemy Slow has no stack ceiling. Stack strength clears when Slow expires; accumulated cooldown debt remains. ' +
-              'Preparation, warnings and healing pulses are not delayed, and skills are never outright blocked by Slow.'
-            : 'The longest remaining Slow wins. Recovery returns to normal when Slow ends. Slow does not lengthen charge preparation, warnings or healing pulses, and does not prevent skills.'),
+        "Slow",
+        "You move more slowly and deal 10% less damage per stack. Your cooldowns run normally.",
+        "There is no stack limit. At ten stacks you deal no ordinary damage, but you can still heal, defend and inflict conditions. Critical attacks ignore the damage penalty. Each hit keeps the longer remaining duration.",
+      ],
+      [
+        "Dizzy",
+        "You move more slowly. Attacks and skills take longer to recover. Ringleaders, captains and bosses inflict Dizzy instead of Slow.",
+        "The first stack reduces recovery speed to 65% for your party and 85% for enemies. Each hit adds 0.25s to the listed base duration. Each new stack adds 35% of that duration to recovering party actions and 15% to enemy actions. The added time remains after Dizzy ends. At four stacks on your party or six on enemies, further hits only refresh duration. Calls for help and summons ignore Dizzy.",
+      ],
+      [
+        "Critical actions and control",
+        "A critical skill or basic attack can be ready at its usual time despite Dizzy. You can also use it during Concussion.",
+        "Use the skill as usual or leave it queued. Charged skills still need preparation. Silence blocks skills, but you can still use basic attacks. A critical cannot restore an interrupted action. Enemies follow the same rules. A critical enemy skill can also extend a condition, push you farther or drain more health.",
       ],
       [
         'Silence',
@@ -185,17 +161,17 @@
       [
         'Haste and Companion Rally',
         'Haste speeds your movement; Rally speeds nearby companions’ movement and ordinary attacks, not their specials.',
-        'Ranger Skill 4 tap gives 25% hero movement haste. Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown. Rally raises companion movement 15–19% and ordinary attack speed 8–12% by rank. It does not accelerate special preparation, special/healing cooldowns or grant a dash. Slow still reduces movement and recovery independently.',
+        'Ranger Skill 4 tap gives 25% hero movement haste. Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown. Rally raises companion movement 15–19% and ordinary attack speed 8–12% by rank. It does not accelerate special preparation, special/healing cooldowns or grant a dash. Dizzy still slows movement and recovery.',
       ],
       [
         'Shields, wards and immunity',
         'Shields and wards reduce damage; immunity blocks hits. Paladin protection is not invulnerability.',
-        'Armor applies first. Protective music acts next. Each distinct ward then reduces the remaining damage in cast order. Recasting refreshes only that ward. Shield Stance applies last. Stance stops Skill 1 and reduces other outgoing damage to 60%; its cooldown starts when lowered or expired. It shortens newly received Slow and its cooldown debt by 35%–70% according to rank, without changing existing effects. Soldier survival guard grants actual immunity while active. Immunity blocks damage and on-hit Slow, but not solid terrain, or the area-based Silence restriction. No class’s Skill 8 grants immunity.',
+        'Armor applies first. Protective music acts next. Each distinct ward then reduces the remaining damage in cast order. Recasting refreshes only that ward. Shield Stance applies last. Stance stops Skill 1 and reduces other outgoing damage to 60%; its cooldown starts when lowered or expired. It shortens new Slow and Dizzy effects and the delay from Dizzy by 35%–70% according to rank, without changing existing effects. Soldier survival guard grants actual immunity while active. Immunity blocks damage and on-hit Slow and Dizzy, but not solid terrain, or the area-based Silence restriction. No class’s Skill 8 grants immunity.',
       ],
       [
         'Dust and displacement',
         'Goblin dust blocks direct targeting; area attacks still work. Knockback can cause Concussion and terrain impact damage.',
-        'Dust cover protects the caster from selection and incoming targeted shots, not area damage. A shove obeys terrain collision. Thornfang’s forced scatter briefly overrides movement commands; ordinary knockbacks can cause Concussion: movement and new attacks stop, unfinished preparation is interrupted, and cooldowns keep recovering. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules. Ground warning shapes show the affected area, while their label follows the caster; a warning alone applies no damage or condition.',
+        'Dust cover protects the caster from selection and incoming targeted shots, not area damage. A shove obeys terrain collision. Thornfang’s forced scatter briefly overrides movement commands; ordinary knockbacks can cause Concussion: movement and new noncritical attacks stop, unfinished preparation is interrupted, and cooldowns keep recovering. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules. Ground warning shapes show the affected area, while their label follows the caster; a warning alone applies no damage or condition.',
       ],
       [
         'Healing in battle',
@@ -214,7 +190,7 @@
           percent(heal.threshold) +
           '% HP or less for leaders and leader-sourced treatment. Allies arriving to regroup can receive care at ' +
           percent(heal.regroupThreshold) +
-          '% HP or less, even before the healer joins combat. Slow delays the next skill, not ongoing healing pulses. Siphon instead heals from HP actually taken; each leader’s own recovery techniques work separately.',
+          '% HP or less, even before the healer joins combat. Dizzy delays the next skill, not ongoing healing pulses. Siphon instead heals from HP actually taken; each leader’s own recovery techniques work separately.',
       ],
     ];
   }
@@ -365,7 +341,7 @@
       },
       captainPassives = {
         'supply-vale':
-          'Prolonged Exposure: regular Slow +' +
+          'Prolonged Exposure: regular Dizzy +' +
           pc(g.prolongedExposure.normal - 1) +
           ', phase +' +
           pc(g.prolongedExposure.phase - 1) +
@@ -417,12 +393,12 @@
         ],
         [
           'Codices of the Unforeseen',
-          'Five practical books are hidden in occupied side interiors. Each book you actually study permanently improves your own critical chance by one percentage point. A critical execution enhances an authentic attack or effect; it never creates a hit that missed. The world has its own separate critical rules.',
+          'Five practical books are hidden in occupied side interiors. Each book you actually study permanently improves your own critical chance by 2 percentage points, or 3 for the Rogue. A critical execution enhances an authentic attack or effect; it never creates a hit that missed. The world has its own separate critical rules.',
           'Hero critical chance: ' + pc(game.criticalPartyChance('hero')) +
             '. Codices studied: ' + game.criticalCodexCount() + '/5.' +
-            ' Base Party and World chances: 10% each, independently sampled.' +
-            ' Each volume adds ' + pc(R.criticalCodexBalance.perBook) +
-            ' to the hero, up to ' + pc(R.criticalCodexBalance.maxBookBonus) +
+            ' Base chance is 10% for heroes and allies and 20% for enemies.' +
+            ' Each volume adds ' + pc(game.criticalCodexRate()) +
+            ' to the hero, up to ' + pc(game.criticalCodexRate() * R.criticalCodexBalance.volumes) +
             ' total. Companions inherit a fraction through Shared Training.' +
             '\nLearned volumes: ' +
             (Object.entries(R.criticalCodices)
@@ -542,12 +518,12 @@
       paladin: {
         1: 'You learned to handle your sword before these specialists were freed. Ordinary blows flow automatically; tap Radiant Strike for a focused holy shot that inflicts Concussion on eligible contact, or hold Radiant Cross for two cross-shaped pulses. The cross approaches the selected or nearest eligible enemy if needed, and releases in reach; manual movement cancels the approach. With no eligible enemy, it spends no cooldown. Both techniques improve with the same rank but recover independently.',
         2: 'Tap Sundering Strike: hit and weaken one enemy. Charge Holy Cleave: weaken a frontal group.',
-        3: 'Tap Shield Stance: guard for 8s; basic attacks stop and other damage drops. Shorten new Slow and its cooldown debt by 35%–70%; existing effects stay. Tap again to lower. Charge Shield Bash: push nearby enemies.',
+        3: 'Tap Shield Stance: guard for 8s; basic attacks stop and other damage drops. Shorten new Slow and Dizzy effects and the delay from Dizzy by 35%–70%; existing effects stay. Tap again to lower. Charge Shield Bash: push nearby enemies.',
         4: 'Tap Judgment: a dodgeable holy shot taunts one foe for 4–7.5s (6s recovery). Charge Grand Judgment: group taunt for 6–13s (10s recovery). Boss taunts are fixed at 3s and 4s respectively. Independent recovery; new eligible boss specials can aim at the Paladin, while committed and fixed mechanics retain their rules.',
         5: 'Tap: holy area damage to 6 enemies. Charge Consecrated Wave: stronger holy damage and weaken up to 8.',
         6: 'Tap Vanguard Rush: approach and strike. Charge Vanguard Impact: rush, then push nearby enemies.',
         7: 'Tap: holy damage to 6 enemies. Charge Oath Strike: stronger holy damage and radial knockback of 150–220 units to up to 8.',
-        8: 'Tap Sanctuary Oath: heal self 15%–22% and nearby companions 8%–15% over 3s; ward 20%–30.5%, status resistance 20%–41% for 5–8.5s. Charge Last Bastion: heal self 20%–30.5% and companions 12%–22.5% over 5s; ward 30%–44%, status resistance 30%–58% for 7–12.25s; shorten existing Slow and Concussion once. Separate cooldowns (14s/20s). Both heals continue together even after leaving range. No immunity or cooldown-debt refund.',
+        8: 'Tap Sanctuary Oath: heal self 15%–22% and nearby companions 8%–15% over 3s; ward 20%–30.5%, status resistance 20%–41% for 5–8.5s. Charge Last Bastion: heal self 20%–30.5% and companions 12%–22.5% over 5s; ward 30%–44%, status resistance 30%–58% for 7–12.25s; shorten existing Slow, Dizzy and Concussion once. Separate cooldowns (14s/20s). Both heals continue together even after leaving range. No immunity or cooldown-debt refund.',
       },
       mage: {
         1: 'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike every foe along a broad, obstacle-limited line.',
@@ -564,7 +540,7 @@
         3: 'Tap Spell Interrupt: a fast dodgeable bolt cancels one prepared special on contact (not basic attacks or Rogue maneuvers) and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies and companions inside, and the caster for up to 0.75s.',
         4: 'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.',
         5: 'Tap Force Pulse: knock back up to 6 enemies. Charge Force Wave: stronger push on up to 8. Neither slows.',
-        6: 'Tap: a slowing magic shot. Charge: stronger focused beam and longer slow.',
+        6: 'Magic Shot inflicts Dizzy. Focused Beam deals more damage and inflicts Dizzy for longer.',
         7: 'Tap Arcane Chain: strike up to 3 foes. Charge Chainstorm: stronger chain against up to 5. No slow.',
         8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.',
       },
@@ -580,10 +556,10 @@
       },
       rogue: {
         1: "The Rogue's automatic bell strikes can Charm eligible monsters before damage. Tap Ding and Sting to harm nearby foes and strengthen allied basics; charge Raise a Racket for a wider performance.",
-        2: "Lead Feet slows nearby foes while quickening the Rogue and her companions. Can't Dance reaches farther and strengthens the movement and recovery benefit.",
+        2: "Lead Feet slows nearby foes while quickening the Rogue and her companions. Can't Dance inflicts Dizzy, reaches farther and strengthens the movement and recovery benefit.",
         3: "Beat Breaker interrupts enemy attacks and protects allied charged preparations. Shut the Band Up expands the interruption and briefly hushes eligible non-boss foes.",
         4: "Sour Note withers enemies while mending the Rogue and nearby allies. Rotten Chorus increases the withering and healing effects; it does not revive fallen companions.",
-        5: "Sticky Shuffle creates a golden music field that follows the Rogue, slowing foes and protecting allies inside. Briar Boogie creates a wider violet field with damaging pulses. Up to two fields can overlap.",
+        5: "Sticky Shuffle creates a golden music field that follows the Rogue, slowing foes and protecting allies inside. Briar Boogie creates a wider violet field whose pulses deal damage and inflict Dizzy. Up to two fields can overlap.",
         6: "Stolen Beat delays hostile skills and accelerates recovery of allied specials. Time Out spreads a stronger delay and recharge effect.",
         7: "Wrong Foot pushes and weakens enemies while improving nearby allied attacks. Panic Party spreads a wider push, Weaken and allied damage benefit.",
         8: "Bad Bell Day damages enemies and boosts allied critical and special attacks. Last Laugh makes the blast stronger and briefly hushes eligible non-boss foes.",
@@ -879,8 +855,8 @@
                             }[a.species] || 'reinforcements')
                       : a.persistent
                         ? ' — leaves danger on the ground'
-                        : a.slow
-                          ? ' — slows its victims'
+                        : (a.slow || a.slowDuration)
+                          ? ' — inflicts Dizzy'
                           : ''),
                 )
                 .join('; ') +
@@ -1055,11 +1031,17 @@
     "Maximum hostile targets": "Máximo de objetivos hostiles",
     "Station lifetime": "Duración de la zona musical",
     "Your / companion boon": "Duración del refuerzo propio y aliado",
+    "Preparation time": "Tiempo de preparación",
+    "Concussion duration": "Duración de la Conmoción",
+    "Dizzy": "Mareo",
+    "Dizzy duration": "Duración del Mareo",
+    "Enemy Dizzy": "Mareo del enemigo",
+    "Dizzy per pulse": "Mareo por pulso",
     "Enemy Slow": "Ralentización enemiga",
     "Your / companion movement": "Movimiento propio y aliado",
     "Your / companion cooldown recovery": "Recuperación propia y aliada",
     "Enemy station pulse Slow": "Ralentización por pulso musical",
-    "Inside Slow penalty resistance": "Resistencia a la ralentización dentro de la zona",
+    "Inside Slow and Dizzy resistance": "Resistencia a Ralentización y Mareo dentro de la zona",
     "Inside received damage reduction": "Reducción del daño recibido dentro de la zona",
     "Station pulse damage": "Daño por pulso musical",
     "Maximum active stations": "Máximo de zonas activas",
@@ -1084,7 +1066,7 @@
     "Area hit / radial knockback": "Golpe de área / empuje radial",
     "Oath Strike: wider damage and radial knockback": "Golpe del Juramento: daño más amplio y empuje radial",
     "Last Bastion: bigger blast, party healing over 5s, ward and partial cleanse": "Último Bastión: explosión mayor, curación de grupo durante 5 s, barrera y limpieza parcial",
-    "Wards resist new Slow, knockback and Concussion. Last Bastion shortens existing Slow and Concussion without refunding debt. No immunity.": "Las barreras resisten nuevas Ralentizaciones, empujes y Conmociones. Último Bastión acorta la Ralentización y la Conmoción activas sin devolver la deuda de reutilización. Sin inmunidad.",
+    "Wards resist new Slow, Dizzy, knockback and Concussion. Last Bastion shortens existing Slow, Dizzy and Concussion without refunding debt. No immunity.": "Las barreras resisten nuevos efectos de Ralentización, Mareo, empujes y Conmociones. Último Bastión acorta la Ralentización, el Mareo y la Conmoción sin devolver la deuda de reutilización. Sin inmunidad.",
     "Enemy damage reduced": "Reducción del daño enemigo",
     "Your / companion outgoing damage": "Daño infligido propio y aliado",
     "Enemy cooldown debt": "Tiempo añadido a la recuperación enemiga",
@@ -1115,10 +1097,10 @@
 
     'The Keeper’s shelves': 'Los estantes del Guardián',
     "The Rogue's automatic bell strikes can Charm eligible monsters before damage. Tap Ding and Sting to harm nearby foes and strengthen allied basics; charge Raise a Racket for a wider performance.": "Los golpes automáticos del cascabel de la pícara pueden encantar monstruos aptos antes de infligir daño. Ding and Sting daña a enemigos cercanos y fortalece los ataques básicos aliados; Raise a Racket amplía el efecto.",
-    "Lead Feet slows nearby foes while quickening the Rogue and her companions. Can't Dance reaches farther and strengthens the movement and recovery benefit.": "Lead Feet ralentiza a enemigos cercanos y acelera a la pícara y a sus compañeros. Can't Dance amplía el alcance y mejora el movimiento y la recuperación.",
+    "Lead Feet slows nearby foes while quickening the Rogue and her companions. Can't Dance inflicts Dizzy, reaches farther and strengthens the movement and recovery benefit.": "Lead Feet ralentiza a enemigos cercanos y acelera a la pícara y a sus compañeros. Can't Dance causa Mareo, amplía el alcance y mejora el movimiento y la recuperación.",
     "Beat Breaker interrupts enemy attacks and protects allied charged preparations. Shut the Band Up expands the interruption and briefly hushes eligible non-boss foes.": "Beat Breaker interrumpe ataques enemigos y protege las habilidades cargadas del grupo. Shut the Band Up amplía la interrupción y silencia brevemente a enemigos aptos que no sean jefes.",
     "Sour Note withers enemies while mending the Rogue and nearby allies. Rotten Chorus increases the withering and healing effects; it does not revive fallen companions.": "Sour Note debilita a los enemigos mientras cura a la pícara y a sus aliados cercanos. Rotten Chorus aumenta esos efectos, pero no revive a los compañeros caídos.",
-    "Sticky Shuffle creates a golden music field that follows the Rogue, slowing foes and protecting allies inside. Briar Boogie creates a wider violet field with damaging pulses. Up to two fields can overlap.": "Sticky Shuffle crea una zona musical dorada que sigue a la Pícara, ralentiza a los enemigos y protege a los aliados dentro. Briar Boogie crea una zona violeta más amplia con pulsos dañinos. Se pueden superponer hasta dos zonas.",
+    "Sticky Shuffle creates a golden music field that follows the Rogue, slowing foes and protecting allies inside. Briar Boogie creates a wider violet field whose pulses deal damage and inflict Dizzy. Up to two fields can overlap.": "Sticky Shuffle crea una zona musical dorada que sigue a la Pícara, ralentiza a los enemigos y protege a los aliados dentro. Briar Boogie crea una zona violeta más amplia cuyos pulsos dañan y causan Mareo. Se pueden superponer hasta dos zonas.",
     "Stolen Beat delays hostile skills and accelerates recovery of allied specials. Time Out spreads a stronger delay and recharge effect.": "Stolen Beat retrasa las habilidades enemigas y acelera la recuperación de las habilidades especiales aliadas. Time Out amplía y refuerza ambos efectos.",
     "Wrong Foot pushes and weakens enemies while improving nearby allied attacks. Panic Party spreads a wider push, Weaken and allied damage benefit.": "Wrong Foot empuja y debilita a los enemigos, a la vez que mejora los ataques de los aliados cercanos. Panic Party amplía el empujón, el debilitamiento y el refuerzo aliado.",
     "Bad Bell Day damages enemies and boosts allied critical and special attacks. Last Laugh makes the blast stronger and briefly hushes eligible non-boss foes.": "Bad Bell Day daña a los enemigos y refuerza los ataques críticos y especiales aliados. Last Laugh intensifica la explosión y silencia brevemente a enemigos aptos que no sean jefes.",
@@ -1178,8 +1160,8 @@
     'Codices of the Unforeseen': 'Códices de lo Imprevisto',
     'Hero critical chance: ': 'Probabilidad crítica de tu personaje: ',
     '. Codices studied: ': '. Códices estudiados: ',
-    ' Base Party and World chances: 10% each, independently sampled.':
-      ' Las probabilidades básicas del grupo y del mundo son del 10 % cada una y se calculan independientemente.',
+    ' Base chance is 10% for heroes and allies and 20% for enemies.':
+      ' La probabilidad base es del 10 % para héroes y aliados y del 20 % para enemigos.',
     ' Each volume adds ': ' Cada volumen aporta ',
     ' to the hero, up to ': ' a tu personaje, hasta ',
     ' total. Companions inherit a fraction through Shared Training.':
@@ -1191,8 +1173,8 @@
     'The Measured Blow': 'El golpe medido',
     'The Feigned Opening': 'La apertura fingida',
     'The Final Adjustment': 'El último ajuste',
-    'Five practical books are hidden in occupied side interiors. Each book you actually study permanently improves your own critical chance by one percentage point. A critical execution enhances an authentic attack or effect; it never creates a hit that missed. The world has its own separate critical rules.':
-      'Cinco libros prácticos se encuentran ocultos en interiores secundarios habitados. Cada libro estudiado aumenta de forma permanente en un punto porcentual tu probabilidad de crítico. Una ejecución crítica mejora un ataque o efecto real, pero nunca convierte en impacto un ataque fallido. El mundo aplica sus propias reglas independientes.',
+    'Five practical books are hidden in occupied side interiors. Each book you actually study permanently improves your own critical chance by 2 percentage points, or 3 for the Rogue. A critical execution enhances an authentic attack or effect; it never creates a hit that missed. The world has its own separate critical rules.':
+      'Cinco libros prácticos se encuentran ocultos en interiores secundarios habitados. Cada libro estudiado aumenta de forma permanente en 2 puntos porcentuales (3 para la Pícara) tu probabilidad de crítico. Una ejecución crítica mejora un ataque o efecto real, pero nunca convierte en impacto un ataque fallido. El mundo aplica sus propias reglas independientes.',
     'Battle and protection': 'Combate y protección',
     'Conditions and recovery': 'Estados y recuperación',
     'Experience and discipline': 'Experiencia y disciplina',
@@ -1318,8 +1300,8 @@
       'Tres golpes normales contra el mismo enemigo preparan un remate de área. Cambiar de objetivo o esperar demasiado rompe la secuencia; cargar el ataque produce un golpe más fuerte.',
     'Tap Sundering Strike: hit and weaken one enemy. Charge Holy Cleave: weaken a frontal group.':
       'Toque: Golpe Hendidor daña y debilita a un enemigo. Carga: Tajo Sagrado debilita a un grupo frontal.',
-    'Tap Shield Stance: guard for 8s; basic attacks stop and other damage drops. Shorten new Slow and its cooldown debt by 35%–70%; existing effects stay. Tap again to lower. Charge Shield Bash: push nearby enemies.':
-      'Toque: Postura de Escudo protege durante 8 s; detiene los ataques básicos y reduce el resto del daño infligido. Acorta las nuevas ralentizaciones y su deuda de reutilización entre un 35 % y un 70 %; los efectos existentes se mantienen. Toca de nuevo para bajar el escudo. Carga: Golpe de Escudo empuja a enemigos cercanos.',
+    'Tap Shield Stance: guard for 8s; basic attacks stop and other damage drops. Shorten new Slow and Dizzy effects and the delay from Dizzy by 35%–70%; existing effects stay. Tap again to lower. Charge Shield Bash: push nearby enemies.':
+      'Toque: Postura de Escudo protege durante 8 s; detiene los ataques básicos y reduce el resto del daño infligido. Acorta la Ralentización, el Mareo y la demora de reutilización entre un 35 % y un 70 %; los efectos existentes se mantienen. Toca de nuevo para bajar el escudo. Carga: Golpe de Escudo empuja a enemigos cercanos.',
     'Tap Judgment: a dodgeable holy shot taunts one foe for 4–7.5s (6s recovery). Charge Grand Judgment: group taunt for 6–13s (10s recovery). Boss taunts are fixed at 3s and 4s respectively. Independent recovery; new eligible boss specials can aim at the Paladin, while committed and fixed mechanics retain their rules.':
       'Toque: Juicio lanza un disparo sagrado esquivable que provoca a un enemigo durante 4–7,5 s (6 s de recuperación). Carga: Gran Juicio provoca a un grupo durante 6–13 s (10 s de recuperación). La provocación de jefes dura 3 s y 4 s respectivamente en todos los rangos. Recuperaciones independientes; los nuevos especiales elegibles de jefes pueden apuntar al paladín, y los ataques ya iniciados y las mecánicas fijas conservan sus reglas.',
     'Tap: holy area damage to 6 enemies. Charge Consecrated Wave: stronger holy damage and weaken up to 8.':
@@ -1328,8 +1310,8 @@
       'Toque: Avance de Vanguardia se acerca y golpea. Carga: Impacto de Vanguardia se abalanza y luego empuja a enemigos próximos.',
     'Tap: holy damage to 6 enemies. Charge Oath Strike: stronger holy damage and radial knockback of 150–220 units to up to 8.':
       'Toque: daño sagrado a hasta 6 enemigos. Carga: Golpe del Juramento causa más daño sagrado y empuja radialmente de 150 a 220 unidades a un máximo de 8.',
-    'Tap Sanctuary Oath: heal self 15%–22% and nearby companions 8%–15% over 3s; ward 20%–30.5%, status resistance 20%–41% for 5–8.5s. Charge Last Bastion: heal self 20%–30.5% and companions 12%–22.5% over 5s; ward 30%–44%, status resistance 30%–58% for 7–12.25s; shorten existing Slow and Concussion once. Separate cooldowns (14s/20s). Both heals continue together even after leaving range. No immunity or cooldown-debt refund.':
-      'Toque: Juramento del Santuario cura al paladín un 15 %–22 % y a compañeros cercanos un 8 %–15 % durante 3 s; barrera del 20 %–30,5 % y resistencia a efectos del 20 %–41 % durante 5–8,5 s. Carga: Último Bastión cura al paladín un 20 %–30,5 % y a compañeros un 12 %–22,5 % durante 5 s; barrera del 30 %–44 % y resistencia del 30 %–58 % durante 7–12,25 s; acorta una vez las ralentizaciones y conmociones activas. Recuperaciones independientes (14/20 s). Ambas curaciones continúan a la vez aunque salgas del alcance. Sin inmunidad ni devolución de deuda de reutilización.',
+    'Tap Sanctuary Oath: heal self 15%–22% and nearby companions 8%–15% over 3s; ward 20%–30.5%, status resistance 20%–41% for 5–8.5s. Charge Last Bastion: heal self 20%–30.5% and companions 12%–22.5% over 5s; ward 30%–44%, status resistance 30%–58% for 7–12.25s; shorten existing Slow, Dizzy and Concussion once. Separate cooldowns (14s/20s). Both heals continue together even after leaving range. No immunity or cooldown-debt refund.':
+      'Toque: Juramento del Santuario cura al paladín un 15 %–22 % y a compañeros cercanos un 8 %–15 % durante 3 s; barrera del 20 %–30,5 % y resistencia a efectos del 20 %–41 % durante 5–8,5 s. Carga: Último Bastión cura al paladín un 20 %–30,5 % y a compañeros un 12 %–22,5 % durante 5 s; barrera del 30 %–44 % y resistencia del 30 %–58 % durante 7–12,25 s; acorta una vez la Ralentización, el Mareo y la Conmoción activos. Recuperaciones independientes (14/20 s). Ambas curaciones continúan a la vez aunque salgas del alcance. Sin inmunidad ni devolución de deuda de reutilización.',
     'Tap Frost Bolt: damage and slow one foe for 2–2.2s. Charge Frost Burst: slow nearby enemies for 3.2–4.2s.':
       'Toque: Proyectil de Escarcha daña y ralentiza a un enemigo durante 2–2.2 s. Carga: Explosión de Escarcha ralentiza a los enemigos próximos durante 3.2–4.2 s.',
     'Tap Spell Interrupt: a fast dodgeable bolt cancels one prepared special on contact (not basic attacks or Rogue maneuvers) and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies and companions inside, and the caster for up to 0.75s.':
@@ -1338,8 +1320,8 @@
       'Toque: Fractura Arcana lanza un proyectil esquivable que daña y aumenta el daño recibido por un enemigo. Carga: Ruptura Arcana aplica vulnerabilidad a un grupo. Ambas se recuperan de forma independiente y se acumulan con Cataclismo.',
     'Tap Force Pulse: knock back up to 6 enemies. Charge Force Wave: stronger push on up to 8. Neither slows.':
       'Toque: Pulso de Fuerza empuja a un máximo de 6 enemigos. Carga: Ola de Fuerza empuja con más fuerza a un máximo de 8. Ninguna ralentiza.',
-    'Tap: a slowing magic shot. Charge: stronger focused beam and longer slow.':
-      'Toque: disparo mágico ralentizador. Carga: haz concentrado más potente y ralentización más duradera.',
+    'Magic Shot inflicts Dizzy. Focused Beam deals more damage and inflicts Dizzy for longer.':
+      'Disparo Mágico causa Mareo. Rayo Concentrado inflige más daño y prolonga el Mareo.',
     'Tap Arcane Chain: strike up to 3 foes. Charge Chainstorm: stronger chain against up to 5. No slow.':
       'Toque: Cadena Arcana alcanza hasta 3 enemigos. Carga: Tormenta de Cadenas causa más daño a un máximo de 5. No ralentiza.',
     'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.':
@@ -1557,8 +1539,8 @@
       'No acelera la preparación de especiales ni la recuperación de estos o de curación, ni concede una embestida.',
     ],
     [
-      'Slow still reduces movement and recovery independently.',
-      'La ralentización sigue reduciendo por separado el movimiento y la recuperación.',
+      'Dizzy still slows movement and recovery.',
+      'El Mareo sigue reduciendo la velocidad de movimiento y la de recuperación.',
     ],
     ['Armor applies first.', 'La armadura se aplica primero.'],
     [
@@ -1566,16 +1548,16 @@
       'Después actúa la música protectora. Cada barrera distinta reduce el daño restante en orden de aplicación. Repetir una barrera solo la renueva a ella. La Postura de Escudo se aplica al final.',
     ],
     [
-      'Stance stops Skill 1 and reduces other outgoing damage to 60%; its cooldown starts when lowered or expired. It shortens newly received Slow and its cooldown debt by 35%–70% according to rank, without changing existing effects.',
-      'La postura detiene la habilidad 1 y reduce al 60 % el resto del daño infligido; su reutilización empieza al bajar o terminar la postura. Acorta las nuevas ralentizaciones y su deuda de reutilización entre un 35 % y un 70 % según el rango, sin cambiar los efectos existentes.',
+      'Stance stops Skill 1 and reduces other outgoing damage to 60%; its cooldown starts when lowered or expired. It shortens new Slow and Dizzy effects and the delay from Dizzy by 35%–70% according to rank, without changing existing effects.',
+      'La postura detiene la habilidad 1 y reduce al 60 % el resto del daño infligido; su reutilización empieza al bajar o terminar la postura. Acorta la Ralentización, el Mareo y la demora de reutilización entre un 35 % y un 70 % según el rango, sin cambiar los efectos existentes.',
     ],
     [
       'Soldier survival guard grants actual immunity while active.',
       'La guardia de supervivencia del soldado concede inmunidad real mientras está activa.',
     ],
     [
-      'Immunity blocks damage and on-hit Slow, but not solid terrain, or the area-based Silence restriction.',
-      'La inmunidad bloquea daño y ralentización por impacto, pero no terreno sólido ni el Silencio de área.',
+      'Immunity blocks damage and on-hit Slow and Dizzy, but not solid terrain, or the area-based Silence restriction.',
+      'La inmunidad bloquea daño, Ralentización y Mareo por impacto, pero no terreno sólido ni el Silencio de área.',
     ],
     ['No class’s Skill 8 grants immunity.', 'La habilidad 8 de ninguna clase concede inmunidad.'],
     [
@@ -1588,8 +1570,8 @@
       'La dispersión forzada de Thornfang anula brevemente las órdenes de movimiento;',
     ],
     [
-      'ordinary knockbacks can cause Concussion: movement and new attacks stop, unfinished preparation is interrupted, and cooldowns keep recovering. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules.',
-      'los empujones ordinarios pueden causar Conmoción: detienen el movimiento y los ataques nuevos, interrumpen la preparación incompleta y permiten recuperar las habilidades. No se renueva mientras está activa y concede 1,5 s de protección al terminar. El terreno sólido puede añadir hasta un 50 % del daño de salud original; los límites invisibles del encuentro no lo causan. La Postura de Escudo reduce los nuevos desplazamientos, la duración de Conmoción y la fuerza del impacto. Los controles especiales de los jefes mantienen sus reglas.',
+      'ordinary knockbacks can cause Concussion: movement and new noncritical attacks stop, unfinished preparation is interrupted, and cooldowns keep recovering. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules.',
+      'los empujones ordinarios pueden causar Conmoción: detienen el movimiento y los ataques nuevos que no sean críticos, interrumpen la preparación incompleta y permiten recuperar las habilidades. No se renueva mientras está activa y concede 1,5 s de protección al terminar. El terreno sólido puede añadir hasta un 50 % del daño de salud original; los límites invisibles del encuentro no lo causan. La Postura de Escudo reduce los nuevos desplazamientos, la duración de Conmoción y la fuerza del impacto. Los controles especiales de los jefes mantienen sus reglas.',
     ],
     [
       'Ground warning shapes show the affected area, while their label follows the caster;',
@@ -1623,8 +1605,8 @@
       '% de PV o menos, incluso antes de que el sanador entre en combate.',
     ],
     [
-      'Slow delays the next skill, not ongoing healing pulses.',
-      'La ralentización retrasa la siguiente habilidad, no los pulsos de curación en curso.',
+      'Dizzy delays the next skill, not ongoing healing pulses.',
+      'El Mareo retrasa la siguiente habilidad, no los pulsos de curación en curso.',
     ],
     [
       'Siphon instead heals from HP actually taken;',
@@ -2048,7 +2030,7 @@
     [' for ', ' durante '],
     ['); cooldown ', '); reutilización de '],
     ['s cooldown.', ' s de reutilización.'],
-    ['Prolonged Exposure: regular Slow +', 'Exposición Prolongada: Ralentización regular +'],
+    ['Prolonged Exposure: regular Dizzy +', 'Exposición Prolongada: Mareo regular +'],
     [', phase +', ', en fase +'],
     ['Strain Hardening: ', 'Endurecimiento por Esfuerzo: '],
     [' mitigation per damaging hit, up to ', ' de mitigación por impacto dañino, hasta '],
@@ -2075,7 +2057,7 @@
     [' — calls Ash beasts', ' — invoca bestias de ceniza'],
     [' — calls reinforcements', ' — llama refuerzos'],
     [' — leaves danger on the ground', ' — deja un peligro en el suelo'],
-    [' — slows its victims', ' — ralentiza a sus víctimas'],
+    [' — inflicts Dizzy', ' — causa Mareo'],
     [': gradual healing of injured living allies.', ': curación gradual de aliados vivos heridos.'],
     ['; draws back ', '; recupera un '],
     ['% of HP actually taken', '% de los PV realmente arrebatados'],
@@ -2225,6 +2207,16 @@
       ...Object.entries(spanishReference),
       ...Object.entries(spanishSkillSummaries),
       ...archiveTechnicalCopy,
+      ["Slow", "Ralentización"],
+      ["You move more slowly and deal 10% less damage per stack. Your cooldowns run normally.", "Te mueves más despacio e infliges un 10 % menos de daño por acumulación. Tus habilidades se recuperan a la velocidad habitual."],
+      ["There is no stack limit. At ten stacks you deal no ordinary damage, but you can still heal, defend and inflict conditions. Critical attacks ignore the damage penalty. Each hit keeps the longer remaining duration.", "No hay límite de acumulaciones. Con diez, tus ataques normales dejan de hacer daño. Aún puedes curar, defenderte y causar efectos. Los críticos ignoran la reducción de daño. Cada golpe conserva la mayor duración restante."],
+      ["Dizzy", "Mareo"],
+      ["You move more slowly. Attacks and skills take longer to recover. Ringleaders, captains and bosses inflict Dizzy instead of Slow.", "Te mueves más despacio. Tus ataques y habilidades tardan más en recuperarse. Los cabecillas, capitanes y jefes causan Mareo en lugar de Ralentización."],
+      ["The first stack reduces recovery speed to 65% for your party and 85% for enemies. Each hit adds 0.25s to the listed base duration. Each new stack adds 35% of that duration to recovering party actions and 15% to enemy actions. The added time remains after Dizzy ends. At four stacks on your party or six on enemies, further hits only refresh duration. Calls for help and summons ignore Dizzy.", "La primera acumulación reduce la velocidad de recuperación al 65 % en tu grupo y al 85 % en los enemigos. Cada impacto suma 0,25 s a la duración base. Cada acumulación nueva añade el 35 % de esa duración a las acciones que se recuperan en tu grupo y el 15 % en los enemigos. Ese tiempo adicional se mantiene al terminar el Mareo. A partir de cuatro acumulaciones en tu grupo o seis en los enemigos, los impactos solo renuevan la duración. El Mareo no retrasa las llamadas de auxilio ni las invocaciones."],
+      ["Critical actions and control", "Críticos y control"],
+      ["A critical skill or basic attack can be ready at its usual time despite Dizzy. You can also use it during Concussion.", "Un ataque básico o una habilidad crítica puede estar disponible a la hora habitual incluso con Mareo. También puedes usarlo durante una Conmoción."],
+      ["Use the skill as usual or leave it queued. Charged skills still need preparation. Silence blocks skills, but you can still use basic attacks. A critical cannot restore an interrupted action. Enemies follow the same rules. A critical enemy skill can also extend a condition, push you farther or drain more health.", "Usa la habilidad como siempre o déjala en cola. Las habilidades cargadas aún necesitan preparación. El Silencio bloquea las habilidades, pero puedes seguir usando ataques básicos. Un crítico no recupera una acción interrumpida. Los enemigos siguen las mismas reglas. Una habilidad crítica enemiga también puede prolongar un estado, empujarte más lejos o absorber más vida."],
+
     ]);
     for (const pair of Object.values(approved)) {
       entries.set(pair.en, pair.es);

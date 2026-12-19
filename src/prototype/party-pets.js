@@ -116,7 +116,7 @@
             ? R.balance.companions.petFirstCooldown
             : R.balance.companions.petSecondCooldown).toFixed(2)) +
           's recovery' +
-          (def.slow ? ' · Slow ' + def.slow + 's' : '') +
+          (def.slow ? ' · Dizzy ' + (def.slow + R.cooldownBalance.slowDurationBonusSeconds) + 's' : '') +
           (def.heal ? ' · self-heal ' + Math.round(def.heal * 100) + '% HP' : '') +
           (def.allyHeal
             ? ' · heals one wounded ally within ' +
@@ -193,7 +193,7 @@
           u.hp <= 0 ||
           u.active === false ||
           this.mageSilenceActive(u) ||
-          (u[key] || 0) > 0 ||
+          !this.companionReady(u, key, true) ||
           !targets.length
         )
           return false;
@@ -267,7 +267,7 @@
               continue;
             hits++;
             if (def.slow)
-              this.applySlow(
+              this.applyDizzy(
                 e,
                 this.petCriticalConsequence(criticalReceipt,
                   Math.min(2.5, def.slow + slowMastery), 'slowDuration'),
@@ -418,6 +418,7 @@
         return this.developerCompanionDamage(
           u, 'Basic attack', target,
           this.petCriticalConsequence(criticalReceipt, this.companionAttackDamage(u), 'damage'),
+          { automaticBasic: true, criticalExecution: criticalReceipt },
         );
       }
       petDefensiveCounter(u, target) {

@@ -138,10 +138,13 @@
           (id) => this.s.criticalCodices?.[id] === true,
         ).length;
       }
+      criticalCodexRate() {
+        const { perBook, rogueExtra } = R.criticalCodexBalance;
+        return perBook + (this.hero.class === 'rogue' ? rogueExtra : 0);
+      }
       criticalPartyBonus(source = 'hero') {
         const balance = R.criticalCodexBalance;
-        const earned = Math.min(balance.maxBookBonus,
-          this.criticalCodexCount() * balance.perBook);
+        const earned = Math.min(balance.volumes, this.criticalCodexCount()) * this.criticalCodexRate();
         if (source === 'hero') return earned +
           (this.hero.class === 'rogue' ? 0.02 * Math.max(1, this.hero.level || 1) : 0) +
           (this.rogueSongBoon?.(this.hero, 'finale')?.criticalChance || 0);

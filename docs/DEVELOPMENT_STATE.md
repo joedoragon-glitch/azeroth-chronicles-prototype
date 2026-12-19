@@ -4,6 +4,18 @@
 
 Combine #961 rolling HP and timed Paladin recovery (5f877520) with #964 tutorial, HUD and touch guidance (b40e7e5e) on dev.316. Keep automatic healer triage based on target HP without restoring manual Heal controls. The actual released build remains dev.316. No Mage branch, merge or deployment included. Check both source heads for follow-up changes before release.
 
+### Combat rules in draft #965 · 19 December 2026
+
+This candidate supersedes the October Slow cap, book rewards, base critical probabilities and single-effect enemy critical design. #940 remains diagnostic. #957 is separate.
+
+- Slow affects movement and cuts ordinary outgoing damage by 10 percentage points per stack. Stacks are unlimited. Damage stops at zero, while legal contacts can still inflict conditions. Slow never delays cooldowns.
+- Dizzy affects movement and recovery. The party can receive four stacks and enemies six. Excess applications refresh duration without further debt. Calls for help, including summons and recruitment, use ordinary timing. Both conditions can coexist.
+- Ordinary monsters, Soldier, Archer, Ranger, Mage Frostbolt and Frostburst and Rogue tap forms 2 and 5 apply Slow where authored. Ringleaders, captains, bosses, pets and Rogue charged forms 2 and 5 apply Dizzy instead. The combined branch preserves Mage slot 6 cooldown impairment.
+- The party starts at 10% critical chance and enemies at 20%. Each of five collected Codices grants 2 percentage points, or 3 for the active Rogue, who also gains 2 per level. Shared Training still passes 20% per rank of eligible bonuses. Existing v4 claims are read directly.
+- Default critical strength is level 3 for all groups. At levels 1/2/3 an existing enemy condition can gain 0.2/0.5/1 second, knockback gains 8/18/30%, and eligible life drain gains 10/25/45% healing. Use the same release outcome and level for all eligible consequences. Do not add targets or new statuses. Preserve immunity, contact tests, terrain and native summon limits.
+- Each controlled action retains its result, including misses, through retries and v4 saves. Critical actions bypass Slow damage penalties, Dizzy delays and Concussion unless interrupted. Silence still stops skills. Keep ordinary input and preparation, including queued actions. No special critical highlight or forced cast.
+- Focused checks cover both critical outcomes across restore, native strikes, vapor and cone effects, rolling HP interruption, the bilingual Archive and a Chromium touch queue. Physical-device and full encounter balance acceptance remain open.
+
 Local checks covered automatic Ranger rescue across v4 save/resume while visible HP was still full, Paladin recovery in both orders, shared healers, onboarding, quest flow, skill reference, Archive mechanics, generated files and release metadata. A controlled 912 × 420 Spanish Chromium run showed the rolling life bar and all eight skills without a manual Heal row. The existing ending matrix bypassed Thornfang’s level-two admission and failed peaceful save validation on dev.316 as well. Its setup now uses the native opening and XP threshold. Eight sampled combinations (0, 1, 2, 3, 228, 341, 682 and 1023) passed. Full matrix, earned campaign and physical device checks remain unverified.
 
 ## dev.316 regional map and controls · 19 December 2026 · published

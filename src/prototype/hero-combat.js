@@ -63,9 +63,7 @@
         this.clearMageSuppression(e);
         this.clearWeaken(e);
         this.cleanseConcussion(e);
-        e.slow = 0;
-        delete e.slowStacks;
-        delete e.rogueSlow;
+        this.clearControl(e);
         delete e.tauntUntil;
         delete e.mageFractures;
         delete e.fractureUntil;
@@ -687,6 +685,7 @@
         automatic = false,
         projectileWeakenFactor = undefined,
         releaseRange = undefined,
+        criticalExecution = null,
       ) {
         const cfg = R.basicAttackCombo?.finisher,
           def = cfg?.[heroClass];
@@ -710,7 +709,7 @@
           .sort((a, b) => this.idOrder(a, b))) {
           if (
             this.damage(e, baseDamage * (cfg.secondaryMultiplier || 0.55), source, {
-              area: true, projectileWeakenFactor,
+              area: true, projectileWeakenFactor, criticalExecution,
             })
           )
             hits++;
@@ -789,14 +788,37 @@
           default: return false;
         }
       }
+      heroControlWait(slot, charged, ordinary) {
+        const h = this.hero, i = slot - 1;
+        const wait = (key, value) => Math.max(0, (value || 0) -
+          (ordinary ? h.dizzyDebt?.[key + i] || 0 : 0));
+        const tap = wait('tap', h.cd[i]);
+        if (!charged) return tap;
+        const hold = wait('hold', h.chargedCd?.[i]);
+        return this.independentSkillForms(slot) ? hold : Math.max(tap, hold);
+      }
+      reserveHeroControl() {
+        const h = this.hero, stunned = this.concussionActive(h);
+        if (h.dizzyDebt && !Object.keys(h.dizzyDebt).length) delete h.dizzyDebt;
+        if (!h.dizzyDebt && !stunned) return;
+        if (stunned && !(h.basicCd > 0)) this.reserveControlRoll(h, 'basicCd');
+        for (let i = 0; i < h.skills.length; i++) {
+          if (!h.skills[i]) continue;
+          for (const charged of [false, true]) {
+            if ((stunned || this.heroControlWait(i + 1, charged, false) > 0) &&
+                this.heroControlWait(i + 1, charged, true) <= 1e-9)
+              this.reserveControlRoll(h, (charged ? 'hold' : 'tap') + i);
+          }
+        }
+      }
       skillFormWait(slot, charged = false) {
-        const i = slot - 1, normal = this.hero.cd[i] || 0;
-        if (!charged) return normal;
-        const charge = this.hero.chargedCd?.[i] || 0;
-        return this.independentSkillForms(slot) ? charge : Math.max(normal, charge);
+        const crit = this.hero.controlRolls?.[(charged ? 'hold' : 'tap') + (slot - 1)]?.critical;
+        const wait = this.heroControlWait(slot, charged, crit);
+        return wait <= 1e-9 ? 0 : wait;
       }
       skillReady(slot, charged = false) {
-        return !this.concussionActive(this.hero) && this.skillFormWait(slot, charged) <= 0;
+        return this.skillFormWait(slot, charged) <= 0 && (!this.concussionActive(this.hero) ||
+          !!this.hero.controlRolls?.[(charged ? 'hold' : 'tap') + (slot - 1)]?.critical);
       }
       // Auto basics may cover a nearer lawful enemy while a deliberate selection
       // remains outside BASIC reach. Never clear/replace that selection: manual
@@ -1436,9 +1458,10 @@
             .sort((a,b) => dist(a,this.hero)-dist(b,this.hero) || this.idOrder(a,b))
             .slice(0,field.cap);
           for (const e of contacts) {
-            this.applySlow(e, field.slow);
+            if (field.charged) this.applyDizzy(e, field.slow);
+            else this.applySlow(e, field.slow);
             if (field.pulseDamage > 0)
-              this.damage(e, (this.power() + 8) * field.pulseDamage, 'hero', { area: true });
+              this.damage(e, (this.power() + 8) * field.pulseDamage, 'hero', { area: true, criticalExecution: field.criticalReceipt });
           }
         }
       }
@@ -1475,7 +1498,7 @@
           if (!(amount > 0)) continue;
           const receipt = effect.encountersAtStart;
           if (!this.damage(e, amount, 'hero', {
-            area: true, periodicDamage: true, encountersAtStart: receipt,
+            area: true, periodicDamage: true, encountersAtStart: receipt, criticalExecution: effect.criticalReceipt,
           })) {
             // Deflect this Wither once. Keep other casts, anti-heal and allied Mending.
             if (receipt && this.invalidChargedOpener(e, receipt)) effect.remaining = 0;
@@ -1582,7 +1605,7 @@
           id = targetId ?? selected?.id ?? this.s.heroTarget;
         if (h.class !== 'rogue' || this.peace || h.hp <= 0 || !rank ||
           this.s.challenge.pending || this.s.challenge.gameOver ||
-          this.concussionActive(h) || this.tacticalScatterState(h) || h.deathRollHeld || h.keeperHeld ||
+          this.tacticalScatterState(h) || h.deathRollHeld || h.keeperHeld ||
           (charged && this.partyChargeRecovery(h) > 0) ||
           this.mageSilenceActive(h) || !this.skillReady(1, charged)) return false;
         const eligible = this.zone().enemies.filter((e) =>
@@ -1616,7 +1639,7 @@
         let hits = 0;
         for (const e of enemies) {
           if (this.damage(e, amount, 'hero', {
-            area: true, ...(charged && encountersAtStart ? { encountersAtStart } : {}),
+            area: true, criticalExecution: criticalReceipt, ...(charged && encountersAtStart ? { encountersAtStart } : {}),
           })) hits++;
         }
         // Normal and charged Refrains are independent performances, even
@@ -1646,7 +1669,7 @@
           id = targetId ?? selected?.id ?? this.s.heroTarget;
         if (!form || h.class !== 'rogue' || h.hp <= 0 || !rank || this.peace ||
           this.s.challenge.pending || this.s.challenge.gameOver ||
-          this.concussionActive(h) || this.tacticalScatterState(h) || h.deathRollHeld || h.keeperHeld ||
+          this.tacticalScatterState(h) || h.deathRollHeld || h.keeperHeld ||
           (charged && this.partyChargeRecovery(h) > 0) ||
           this.mageSilenceActive(h) || !this.skillReady(slot, charged))
           return false;
@@ -1709,7 +1732,7 @@
           const current = (rogueMusicStations.get(this) || []).filter((f) =>
             f.zone === this.zoneId && f.until > this.s.time);
           current.push({
-            zone: this.zoneId, charged, started: this.s.time,
+            zone: this.zoneId, charged, criticalReceipt, started: this.s.time,
             radius: effectForm.radius, cap: effectForm.cap, slow: effectForm.slow,
             resistance: effectForm.slowResistance, ward: effectForm.ward,
             pulseDamage: effectForm.pulseDamage, until: this.s.time + effectForm.seconds,
@@ -1718,7 +1741,10 @@
           rogueMusicStations.set(this, current.slice(-2));
         }
         for (const e of enemies) {
-          if (slot === 2) this.applySlow(e, effectForm.slow);
+          if (slot === 2) {
+            if (charged) this.applyDizzy(e, effectForm.slow);
+            else this.applySlow(e, effectForm.slow);
+          }
           if (slot === 5) {
             // Music pulses are scheduled from each live mobile field;
             // never duplicate a pulse as a separate instant AoE result.
@@ -1726,7 +1752,7 @@
           if (slot === 8) {
             const scale = 1 + 0.15 * (rank - 1);
             this.damage(e, (this.power() + 12) * effectForm.damage * scale, 'hero',
-              { area: true, ...opening });
+              { area: true, criticalExecution: criticalReceipt, ...opening });
             if (effectForm.silence && e.hp > 0 && e.type !== 'boss' &&
                 !e.captain && !e.roomCaptain && !(e.immune > 0)) {
               this.applyRogueEnemySilence(e, effectForm.silence);
@@ -1739,7 +1765,7 @@
             effects.push({
               until: this.s.time + effectForm.seconds,
               remaining: Math.min(effectForm.dotCap, Math.max(3, e.maxHp * effectForm.dotFraction)),
-              antiHeal: effectForm.antiHeal,
+              antiHeal: effectForm.antiHeal, criticalReceipt,
               ...opening,
             });
             rogueEnemyWithers.set(e, { zone: this.zoneId, effects });
@@ -1919,7 +1945,7 @@
           this.peace || this.hero.hp <= 0 || !this.hero.skills[0] ||
           (this.hero.basicCd || 0) > 0 ||
           this.s.challenge.pending || this.s.challenge.gameOver ||
-          this.concussionActive(this.hero) || this.tacticalScatterState(this.hero) ||
+          (this.concussionActive(this.hero) && !this.hero.controlRolls?.basicCd?.critical) || this.tacticalScatterState(this.hero) ||
           this.hero.deathRollHeld || this.hero.keeperHeld ||
           this.hero.order?.type === 'skill-approach'
         ) return false;
@@ -1952,7 +1978,7 @@
         // Snapshot the critical audience before contact can convert the foe.
         const criticalAudience = criticalReceipt?.critical ? this.activeLivingParty() : [],
           landed = this.damage(primary, enhancedBasic, 'hero', {
-            automaticBasic: true, rogueCharmZone: this.zoneId,
+            automaticBasic: true, criticalExecution: criticalReceipt, rogueCharmZone: this.zoneId,
           });
         let splashHits = 0;
         if (landed) {
@@ -1965,7 +1991,7 @@
             dist(e, this.hero) <= radius && this.line(this.hero, e),
           ).sort((a, b) => dist(a, this.hero) - dist(b, this.hero) || this.idOrder(a, b));
           for (const e of secondary.slice(0, max))
-            if (this.damage(e, enhancedBasic * cfg.splashMultiplier, 'hero', { area: true, automaticBasic: true }))
+            if (this.damage(e, enhancedBasic * cfg.splashMultiplier, 'hero', { area: true, automaticBasic: true, criticalExecution: criticalReceipt }))
               splashHits++;
         }
         // Critical bell strikes briefly inspire the singer and companions in
@@ -2048,7 +2074,9 @@
         if (reactiveHawk && (this.hero.class !== 'ranger' || slot !== 1 || !charged ||
             automatic || queued || this.hero.hp <= 0 || this.s.mode === 'developer' ||
             this.partyChargeState(this.hero))) return false;
-        if (this.concussionActive(this.hero)) return false;
+        if (this.concussionActive(this.hero) &&
+            !(automatic ? this.hero.controlRolls?.basicCd?.critical : this.skillReady(slot, charged)))
+          return false;
         // Classify by actual effect. Charged shield bash, Mage interrupt
         // and Rogue songs (including Mending's Wither) affect enemies.
         if (this.inMillhavenSanctuary() &&
@@ -3073,8 +3101,8 @@
               target,
               dmg,
               'hero',
-              automatic ? { automaticBasic: true } :
-                slot === 1 ? null :
+              automatic ? { automaticBasic: true, criticalExecution: criticalReceipt } :
+                slot === 1 ? { criticalExecution: criticalReceipt } :
                   { skillShape: 'single', criticalExecution: criticalReceipt },
             );
             if (landed) {
@@ -3097,7 +3125,7 @@
                   criticalBasicDamage,
                   'hero',
                   'paladin',
-                  automatic,
+                  automatic, undefined, undefined, criticalReceipt,
                 );
             }
             this.event('swing', {

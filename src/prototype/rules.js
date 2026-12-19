@@ -2394,7 +2394,7 @@
       x: 680, y: 650, description: "An armorer's manual beside the foundry repair benches.", descriptionEs: "Un manual de armería junto a los bancos de reparación de la fundición." }),
   });
   // Provisional tuning, dormant until player-critical sessions are enabled.
-  const criticalCodexBalance = Object.freeze({ perBook: 0.01, maxBookBonus: 0.05 });
+  const criticalCodexBalance = Object.freeze({ perBook: 0.02, rogueExtra: 0.01, volumes: 5 });
   const sideDungeons = [
     {
       id: 'side-vale-cellars',
@@ -6226,15 +6226,17 @@
   const resourceMode = Object.freeze({ manaEnabled: false });
   const cooldownBalance = Object.freeze({
     reductionPerTalentRank: 0.04,
-    // Hostile slows hinder hero/companion casting more than sustained Mage frost
+    // Hostile Dizzy hits hinder hero/companion casting more than sustained Mage frost
     // hinders enemy skills; both use the same temporary recovery mechanic.
     slowRecoveryMultiplier: 0.65,
     enemySlowRecoveryMultiplier: 0.85,
     // Flat duration adjustment applies to every successful Slow application.
     slowDurationBonusSeconds: 0.25,
     // Protect hero, companion and pet skill recovery from continuous Rogue
-    // pressure. Enemy Slow behavior is preserved for offensive Mage tactics.
-    partySlowMaxStacks: 4,
+    // pressure. Enemy Dizzy uses the weaker offensive coefficients.
+    partyDizzyMaxStacks: 4,
+    enemyDizzyMaxStacks: 6,
+    slowDamagePenalty: 0.10,
     // Diminishing returns on each overlapping hit, with a party-only cap.
     slowStackPenalty: 0.35,
     enemySlowStackPenalty: 0.15,

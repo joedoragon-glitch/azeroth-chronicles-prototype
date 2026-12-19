@@ -1315,11 +1315,39 @@
           if (z.awakenedGuardWave !== undefined && z.awakenedGuardWave !== s.awakeningLevel)
             throw Error('Invalid guardian return level');
         if (s.hero.slow !== undefined) finite(s.hero.slow, 0, 60);
+        // Optional v4 fields. Keep legacy cooldowns as saved and validate
+        // pending decisions without advancing either critical stream.
+        const validClock = /^(?:(?:tap|hold)[0-7]|basicCd|cd|specialCd|skill[123]Cd|skillNightCd|skillGlobalCd|healCd|manaCd|survivalCd|charmSupportCd|supportHealCd|hybridSelfHealCd|anastylosisCd|sabotageCd|rogue)$/;
+        const checkControl = (unit, cap) => {
+          if (unit.dizzy !== undefined) finite(unit.dizzy, 0, 60);
+          if (unit.dizzyStacks !== undefined &&
+              (!Number.isSafeInteger(unit.dizzyStacks) || unit.dizzyStacks < 0 || unit.dizzyStacks > cap))
+            throw Error('Invalid Dizzy stacks');
+          if (unit.slowStacks !== undefined &&
+              (!Number.isSafeInteger(unit.slowStacks) || unit.slowStacks < 0))
+            throw Error('Invalid Slow stacks');
+          for (const field of ['controlRolls', 'dizzyDebt']) {
+            const data = unit[field];
+            if (data === undefined) continue;
+            if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid control state');
+            for (const [key, value] of Object.entries(data)) {
+              if (!validClock.test(key)) throw Error('Invalid control timer');
+              if (field === 'dizzyDebt') finite(value, 0, Number.MAX_SAFE_INTEGER);
+              else {
+                if (!value || typeof value.critical !== 'boolean') throw Error('Invalid pending critical');
+                finite(value.chance, 0, 1);
+              }
+            }
+          }
+        };
+        for (const unit of [s.hero, ...s.party]) checkControl(unit, Campaign.rules.cooldownBalance.partyDizzyMaxStacks);
+        for (const z of Object.values(s.zones))
+          for (const unit of z.enemies || []) checkControl(unit, Campaign.rules.cooldownBalance.enemyDizzyMaxStacks);
         // Optional v4 condition detail; older saves simply use ordinary Slow.
         for (const unit of [s.hero, ...s.party])
           if (unit.rogueSlow !== undefined) {
             finite(unit.rogueSlow, 0, 60);
-            unit.rogueSlow = Math.min(unit.rogueSlow, unit.slow || 0);
+            unit.rogueSlow = Math.min(unit.rogueSlow, Math.max(unit.slow || 0, unit.dizzy || 0));
           }
         if (s.refugeSite) {
           if (

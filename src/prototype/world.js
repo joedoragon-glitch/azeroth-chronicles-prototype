@@ -3195,7 +3195,7 @@
         this.clearTonic();
         this.restoreFullHp(this.hero);
         this.hero.mp = this.hero.maxMp;
-        this.hero.slow = 0;
+        this.clearControl(this.hero);
         this.hero.supportEffects = [];
         this.s.party.forEach((u) => {
           this.restoreFullHp(u);

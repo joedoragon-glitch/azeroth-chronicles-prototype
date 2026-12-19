@@ -251,7 +251,9 @@
           : 0;
       }
       beginPartyCharge(unit, slot) {
-        if (!unit || unit.hp <= 0 || this.concussionActive(unit) || this.partyChargeRecovery(unit) > 0) return false;
+        if (!unit || unit.hp <= 0 || (this.concussionActive(unit) && !(unit === this.hero
+            ? this.skillReady(slot, true) : this.reserveControlRoll(unit, 'skill2Cd'))) ||
+            this.partyChargeRecovery(unit) > 0) return false;
         if (!this._pendingPartyCharges) this._pendingPartyCharges = new Map();
         const started = this.partyChargeNow(),
           duration = unit === this.hero
@@ -743,26 +745,26 @@
         return depleted && (pressured || cunning);
       }
 
-      // Slow stack strength is one scalar per actor. Each extra hit suppresses
+      // Dizzy stack strength is one scalar per actor. Each extra hit suppresses
       // recovery with diminishing returns, without timers or work per stack.
-      // Split the final frame at Slow expiry to keep recovery frame-rate stable.
-      cooldownRecoveryElapsed(unit, dt, enemy = false, special = false) {
+      // Split the final frame at Dizzy expiry to keep recovery frame-rate stable.
+      cooldownRecoveryElapsed(unit, dt, enemy = false, special = false, ordinary = false) {
         if (!Number.isFinite(dt) || dt <= 0) return 0;
-        const slow = Number.isFinite(unit?.slow) ? Math.max(0, unit.slow) : 0;
+        const slow = !ordinary && Number.isFinite(unit?.dizzy) ? Math.max(0, unit.dizzy) : 0;
         const base = enemy
           ? R.cooldownBalance.enemySlowRecoveryMultiplier
           : R.cooldownBalance.slowRecoveryMultiplier;
         const perStack = enemy
           ? R.cooldownBalance.enemySlowStackPenalty
           : R.cooldownBalance.slowStackPenalty;
-        const recordedStacks = Number.isFinite(unit?.slowStacks)
-          ? Math.max(1, Math.floor(unit.slowStacks))
+        const recordedStacks = Number.isFinite(unit?.dizzyStacks)
+          ? Math.max(1, Math.floor(unit.dizzyStacks))
           : 1;
         const stacks = enemy
-          ? recordedStacks
-          : Math.min(R.cooldownBalance.partySlowMaxStacks, recordedStacks);
+          ? Math.min(R.cooldownBalance.enemyDizzyMaxStacks, recordedStacks)
+          : Math.min(R.cooldownBalance.partyDizzyMaxStacks, recordedStacks);
         const rawRecovery = base / (1 + (stacks - 1) * perStack);
-        // The station softens Slow only while Rogue or a companion is inside.
+        // The station softens Dizzy only while Rogue or a companion is inside.
         const station = !enemy && slow > 0
           ? this.rogueStationProtection?.(unit) : null;
         const recovery = rawRecovery + (1 - rawRecovery) *
@@ -789,11 +791,138 @@
         return this.s.time + Math.max(0, remaining - this.cooldownRecoveryElapsed(unit, dt, enemy));
       }
 
-      // The shared Slow contract: valid hits refresh one duration window, while
-      // stacking strength and *lasting* debt reward repeated, coordinated hits.
-      // No timer or array is allocated per stack. For heroes, companions and pets,
-      // cooldown debt stops at the party cap. Enemy Slow remains unchanged.
+      // Store only the difference between clocks. Unrelated cooldown edits
+      // (including Stolen Beat) therefore still affect ordinary readiness.
+      addDizzyDebt(unit, key, seconds) {
+        if (!(seconds > 0)) return;
+        const debt = unit.dizzyDebt ||= {};
+        debt[key] = (debt[key] || 0) + seconds;
+      }
+      controlTick(u, key, remaining, elapsed, ordinary, roll = true) {
+        const left = Math.max(0, (remaining || 0) - elapsed);
+        if (!left) {
+          if (u.dizzyDebt) {
+            if (remaining > 0 && (u.dizzyDebt[key] > 0 || ordinary > elapsed) &&
+                (roll || u === this.hero && key.startsWith('tap')))
+              this.reserveControlRoll(u, key);
+            delete u.dizzyDebt[key];
+          }
+          return 0;
+        }
+        this.addDizzyDebt(u, key, Math.min(left, ordinary - elapsed));
+        if (u.dizzyDebt?.[key] >= left - 1e-9) {
+          u.dizzyDebt[key] = left;
+          if (roll && this.reserveControlRoll(u, key)) {
+            delete u.dizzyDebt[key];
+            return 0;
+          }
+        }
+        return left;
+      }
+      // A reservation has no VFX, resource cost or target. Both success and
+      // failure survive retries, target changes and v4 serialization.
+      reserveControlRoll(u, key) {
+        if (u.controlRolls?.[key]) return u.controlRolls[key].critical;
+        const party = u === this.hero || this.s.party.includes(u);
+        const session = party ? this._criticalPartyNative : this._criticalWorldNative;
+        if (!session?.reserve) return false;
+        const source = u === this.hero ? 'hero' : u.id;
+        const { critical, chance } = session.reserve(this, key, source);
+        (u.controlRolls ||= {})[key] = { critical, chance };
+        return critical;
+      }
+      consumeControlRoll(source, action) {
+        const world = action.startsWith('world/');
+        const u = source === 'hero' ? this.hero :
+          (world ? this.zone().enemies : this.s.party).find(x => x.id === source);
+        if (!u?.dizzyDebt && !u?.controlRolls) return null;
+        const move = action.split('/').pop();
+        let key;
+        if (u === this.hero) {
+          key = move === 'auto' ? 'basicCd' :
+            (move.endsWith('-tap') ? 'tap' : 'hold') + (parseInt(move, 10) - 1);
+        } else if (world) {
+          key = action.includes('/basic/') ? 'cd' :
+            action.includes('/support/') ? 'supportHealCd' :
+            action.includes('/rogue/') ? 'rogue' :
+            u.type === 'boss' ? 'cd' : 'specialCd';
+        } else {
+          key = action.startsWith('charm/heritage/') ? 'skill3Cd' :
+            action.startsWith('charm/night/') ? 'skillNightCd' :
+            action.startsWith('charm/rogue/') ? (move === 'signature' ? 'skill2Cd' : 'skill1Cd') :
+            ({ basic:'cd', first:'skill1Cd', second:'skill2Cd', 1:'skill1Cd',
+              2:'skill2Cd', guard:'survivalCd', mana:'manaCd', heal:'healCd' })[move];
+        }
+        // An actual release starts a fresh clock. A shared charged use
+        // starts both, while a tap never resets a separate charged timer.
+        if (u.dizzyDebt) {
+          delete u.dizzyDebt[key];
+          if (key.startsWith('skill')) delete u.dizzyDebt.skillGlobalCd;
+          if (u === this.hero && key.startsWith('hold') && !this.independentSkillForms(parseInt(move, 10)))
+            delete u.dizzyDebt['tap' + (parseInt(move, 10) - 1)];
+        }
+        const sample = u.controlRolls?.[key];
+        if (!sample) return null;
+        delete u.controlRolls[key];
+        return { ...sample, key: action, domain: world ? 'world' : 'party' };
+      }
+      clearControl(u) {
+        delete u.dizzy;
+        delete u.dizzyStacks;
+        delete u.rogueSlow;
+        delete u.slowStacks;
+        u.slow = 0;
+      }
+      tickControl(u, dt) {
+        for (const effect of ['slow', 'dizzy']) {
+          if (u[effect] > 0) u[effect] = Math.max(0, u[effect] - dt);
+          if (!u[effect]) delete u[effect + 'Stacks'];
+        }
+        if (u.rogueSlow > 0) {
+          u.rogueSlow = Math.max(0, u.rogueSlow - dt);
+          if (!u.rogueSlow) delete u.rogueSlow;
+        }
+      }
+      // An eligible call may take its ordinary turn without making an
+      // impaired strike ready. A pause unrelated to Dizzy still blocks it.
+      ordinaryReady(u, key) {
+        return (u[key] || 0) <= (u.dizzyDebt?.[key] || 0) + 1e-9;
+      }
+      companionReady(u, key, global = false) {
+        if (!this.ordinaryReady(u, key) || (global && !this.ordinaryReady(u, 'skillGlobalCd')))
+          return false;
+        if (!(u[key] > 0 || (global && u.skillGlobalCd > 0) || this.concussionActive(u))) return true;
+        return this.reserveControlRoll(u, key);
+      }
+      callsForHelp(e) {
+        return e.form === 'ringleader' || !!this.commanderCall(e);
+      }
+      commanderCall(e) {
+        const profiles = R.tacticalFoundation.rogueSignatures;
+        return (e.type === 'boss' ? profiles.bosses[e.family] :
+          profiles.captains[e.captainProfile])?.reinforceSpecies;
+      }
+      appliesDizzy(e) {
+        return !!e && (e.type === 'boss' || e.captain || e.roomCaptain ||
+          e.fieldCaptain || e.form === 'ringleader');
+      }
+      applyHostileControl(unit, seconds, source, diagnostic = null) {
+        const e = typeof source === 'object' ? source :
+          this.zone().enemies.find(enemy => enemy.id === source);
+        return this.appliesDizzy(e) ? this.applyDizzy(unit, seconds, diagnostic)
+          : this.applySlow(unit, seconds, diagnostic);
+      }
+      slowDamageFactor(unit, receipt) {
+        return unit?.slow > 0 && !receipt?.critical
+          ? Math.max(0, 1 - R.cooldownBalance.slowDamagePenalty * (unit.slowStacks || 1)) : 1;
+      }
       applySlow(unit, seconds, diagnostic = null) {
+        return this.applyControl(unit, seconds, false, diagnostic);
+      }
+      applyDizzy(unit, seconds, diagnostic = null) {
+        return this.applyControl(unit, seconds, true, diagnostic);
+      }
+      applyControl(unit, seconds, dizzy, diagnostic) {
         if (
           !unit ||
           unit.hp <= 0 ||
@@ -807,35 +936,52 @@
         // the shield never changes an existing Slow episode or cooldown debt.
         const duration = (seconds + R.cooldownBalance.slowDurationBonusSeconds) *
           this.ordinaryStatusResidual(unit);
-        const alreadySlowed = Number.isFinite(unit.slow) && unit.slow > 0;
-        const priorStacks = Number.isFinite(unit.slowStacks)
-          ? Math.max(1, Math.floor(unit.slowStacks))
+        if (!dizzy) {
+          unit.slowStacks = unit.slow > 0 ? (unit.slowStacks || 1) + 1 : 1;
+          unit.slow = Math.max(unit.slow || 0, duration);
+          if (diagnostic) Object.assign(diagnostic, { appliedDuration: duration, appliedDebt: 0 });
+          return true;
+        }
+        const alreadySlowed = Number.isFinite(unit.dizzy) && unit.dizzy > 0;
+        const priorStacks = Number.isFinite(unit.dizzyStacks)
+          ? Math.max(1, Math.floor(unit.dizzyStacks))
           : 1;
         const isHero = unit === this.hero;
         const isCompanion = !isHero && this.s.party.includes(unit);
         const isEnemy = !isHero && !isCompanion;
-        const maxStacks = isEnemy ? Infinity : R.cooldownBalance.partySlowMaxStacks;
-        // An uninterrupted party Slow episode has finite stack/debt pressure.
-        // Enemy Slow stacking retains the existing offensive control behavior.
+        const maxStacks = isEnemy ? R.cooldownBalance.enemyDizzyMaxStacks : R.cooldownBalance.partyDizzyMaxStacks;
+        // An uninterrupted Dizzy episode has finite stack/debt pressure.
+        // Additional hits refresh duration without further debt.
         const earnsDebt = !alreadySlowed || priorStacks < maxStacks;
-        unit.slowStacks = alreadySlowed ? Math.min(maxStacks, priorStacks + 1) : 1;
-        unit.slow = Math.max(alreadySlowed ? unit.slow : 0, duration);
+        unit.dizzyStacks = alreadySlowed ? Math.min(maxStacks, priorStacks + 1) : 1;
+        unit.dizzy = Math.max(alreadySlowed ? unit.dizzy : 0, duration);
         const debt = earnsDebt
           ? duration *
             (isEnemy ? R.cooldownBalance.enemySlowDebtFraction : R.cooldownBalance.slowDebtFraction)
           : 0;
-        if (isHero) {
+        if (debt && isHero) {
           for (const timers of [unit.cd, unit.chargedCd || []])
-            for (let i = 0; i < timers.length; i++) if (timers[i] > 0) timers[i] += debt;
-          if (unit.basicCd > 0) unit.basicCd += debt;
-        } else {
+            for (let i = 0; i < timers.length; i++) if (timers[i] > 0) {
+              this.addDizzyDebt(unit, (timers === unit.cd ? 'tap' : 'hold') + i, debt);
+              timers[i] += debt;
+            }
+          if (unit.basicCd > 0) {
+            this.addDizzyDebt(unit, 'basicCd', debt);
+            unit.basicCd += debt;
+          }
+        } else if (debt) {
           for (const key of isEnemy ? SLOW_ENEMY_COOLDOWNS : SLOW_COMPANION_COOLDOWNS)
-            if (Number.isFinite(unit[key]) && unit[key] > 0) unit[key] += debt;
+            if (Number.isFinite(unit[key]) && unit[key] > 0 && key !== 'summonCd') {
+              this.addDizzyDebt(unit, key, debt);
+              unit[key] += debt;
+            }
         }
-        if (isEnemy) {
+        if (isEnemy && debt) {
           const rogueReady = this._tacticalRogueNext?.get(unit.id);
-          if (Number.isFinite(rogueReady) && rogueReady > this.s.time)
-            this._tacticalRogueNext.set(unit.id, rogueReady + debt);
+          if (Number.isFinite(rogueReady) && rogueReady > this.s.time) {
+            this.addDizzyDebt(unit, 'rogue', debt);
+            if (!this.callsForHelp(unit)) this._tacticalRogueNext.set(unit.id, rogueReady + debt);
+          }
           for (const key of SLOW_ENEMY_DEADLINES)
             if (Number.isFinite(unit[key]) && unit[key] > this.s.time) unit[key] += debt;
         }
@@ -852,7 +998,7 @@
       applyRogueSlow(unit, seconds, sourceId = null, moveName = null) {
         // Wait until rogueSlow is updated so the reported post-hit state is exact.
         const diagnostic = { deferPartyDiagnostic: true };
-        if (!this.applySlow(unit, seconds, diagnostic)) return false;
+        if (!this.applyHostileControl(unit, seconds, sourceId, diagnostic)) return false;
         const duration = diagnostic.appliedDuration;
         unit.rogueSlow = Math.max(unit.rogueSlow || 0, duration);
         this.partyDiagnosticsRecordSlow?.(
@@ -980,7 +1126,7 @@
         return moved || (collided && !!hit);
       }
       slowMovementFactor(unit) {
-        if (!(unit?.slow > 0)) return 1;
+        if (!(unit?.slow > 0 || unit?.dizzy > 0)) return 1;
         const base = unit.rogueSlow > 0 ? R.tacticalFoundation.rogueSlowMovementFactor : 0.65,
           resisted = this.rogueStationProtection?.(unit)?.resistance || 0;
         return base + (1 - base) * resisted;
@@ -1161,6 +1307,11 @@
             amount *= ROGUE_REGROUP_INCOMING_DAMAGE_MULTIPLIER;
         }
         if (!piercing) amount = this.tacticalCompressDamage(e, amount);
+        if (!options?.impactDamage) {
+          const factor = this.slowDamageFactor(origin, options?.criticalExecution);
+          if (factor === 0 && amount > 0) return true; // legal contact still delivers control
+          amount *= factor;
+        }
         // Existing Royal Tax shields absorb first. A hit wholly stopped by
         // that shield does NOT count as another qualifying taxation hit.
         // A newly earned shield starts protecting only AFTER its triggering hit.
@@ -1290,6 +1441,7 @@
       shortenOrdinaryStatus(unit, resistance) {
         const residual = 1 - resistance;
         if (unit.slow > 0) unit.slow *= residual;
+        if (unit.dizzy > 0) unit.dizzy *= residual;
         if (unit.rogueSlow > 0) unit.rogueSlow *= residual;
         const concussion = this._concussions?.get(unit);
         if (concussion?.zone === this.zoneId && concussion.until > this.s.time) {
@@ -1343,6 +1495,10 @@
         if (!impactDamage) mitigated = this.defendedDamage(u, mitigated, true);
         if (oldHp <= 0) return !!this._resolvingRogueMove;
         if (!(mitigated > 0)) return false;
+        if (!impactDamage) {
+          mitigated *= this.slowDamageFactor(attacker, skillBlock?.criticalExecution);
+          if (!mitigated) return true;
+        }
         u.hpTarget = Math.max(0, oldHp - mitigated);
         const lostHp = Math.max(0, oldHp - u.hpTarget);
         if (skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = lostHp;
@@ -1358,7 +1514,7 @@
         }
         if (u === this.hero) this.recordDeveloperDamage('incoming', mitigated);
         if (R.resourceMode.manaEnabled && u === this.hero && manaDrain > 0)
-          this.drainMana(u, manaDrain);
+          this.drainMana(u, this.worldSecondary(skillBlock?.criticalExecution, manaDrain, 'damage'));
         // All life-steal uses actual HP lost after armor, immunity and overkill.
         // It never adds a second damage tick, heals other enemies, or uses a
         // percentage of the attacker's max HP as an artificial healing cap.
@@ -1373,7 +1529,8 @@
           if (source && source.hp > 0 && this.targetHp(source) < source.maxHp && (cinder || spectral)) {
             const heal = Math.min(
               source.maxHp - this.targetHp(source),
-              lostHp * (cinder ? R.ashFeeding.healFraction : R.vitalitySiphon.healFraction),
+              this.worldSecondary(skillBlock?.criticalExecution,
+                lostHp * (cinder ? R.ashFeeding.healFraction : R.vitalitySiphon.healFraction), 'healAmount'),
             );
             if (heal > 0) {
               this.healHp(source, heal);
@@ -1398,8 +1555,7 @@
           this.event('heal', { x: u.x, y: u.y, target: 'hero', amount: u.maxHp });
         }
         if (u.hp === 0) {
-          u.slow = 0;
-          delete u.slowStacks;
+          this.clearControl(u);
           this.clearConcussion(u);
           this.clearWeaken(u);
           this._wards?.delete(u);
@@ -1523,12 +1679,10 @@
             if (victim) {
               hostileTargets = null;
               const landed = this.hitParty(victim, p.damage, p.manaDrain || 0, p.sourceId,
-                false, p.skillShape
-                  ? { shape: p.skillShape, criticalExecution: p.criticalExecution }
-                  : null);
+                false, { shape: p.skillShape, criticalExecution: p.criticalExecution });
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
-              if (landed && p.slow) this.applySlow(victim, p.slow);
+              if (landed && p.slow) this.applyHostileControl(victim, this.worldCriticalSlowSeconds(p.criticalExecution, p.slow), p.sourceId);
               if (landed && victim.hp > 0 && p.style === 'cargo') {
                 const away = this.safe(victim.x + p.dx * 75, victim.y + p.dy * 75);
                 if (this.clearSegment(victim, away)) {
@@ -1794,7 +1948,7 @@
                 p.comboClass || this.hero.class,
                 !!p.automaticBasic,
                 p.weakenAtRelease,
-                p.finisherRange,
+                p.finisherRange, p.criticalExecution,
               );
             if (landed && p.petSkillSlot) {
               const pet = this.s.party.find((unit) => unit.id === p.source && unit.type === 'pet');
@@ -1812,7 +1966,11 @@
                 victim.type === 'boss' ? Math.min(R.heroTactics.paladin.judgment.bossTaunt, p.tauntDuration) : p.tauntDuration;
               victim.tauntUntil = Math.max(victim.tauntUntil || 0, this.s.time + duration);
             }
-            if (landed && p.slow) this.applySlow(victim, p.slow);
+            if (landed && p.slow) {
+              if (p.petSkillSlot || (p.source === 'hero' && p.slot === 6 && this.hero.class === 'mage'))
+                this.applyDizzy(victim, p.slow);
+              else this.applySlow(victim, p.slow);
+            }
             if (landed && p.rangerVolleySlow) this.applySlow(victim, p.rangerVolleySlow);
             if (landed && p.concussionSeconds > 0 && p.source === 'hero' && victim.hp > 0)
               this.applyConcussion(victim, p.concussionSeconds * this.ordinaryStatusResidual(victim), true);
@@ -1885,7 +2043,7 @@
                   // boss area hit; ordinary field/environmental Slows are separate.
                   if (!this.skillBlocks(u, 'area', {
                     source: a.sourceId, criticalExecution: a.criticalExecution,
-                  })) this.applySlow(u, a.slowDuration);
+                  })) this.applyHostileControl(u, a.slowDuration, a.sourceId);
                 }
                 else {
                   const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
@@ -1900,7 +2058,7 @@
                     return;
                   if (landed) {
                     this.enemyVfxHazardImpact?.(a, u);
-                    if (a.slowDuration && u.hp > 0) this.applySlow(u, a.slowDuration);
+                    if (a.slowDuration && u.hp > 0) this.applyHostileControl(u, a.slowDuration, a.sourceId);
                   }
                 }
               }
@@ -1922,13 +2080,13 @@
                 if (landed) {
                   this.enemyVfxHazardImpact?.(a, u);
                   if (a.slow)
-                    this.applySlow(
+                    this.applyHostileControl(
                       u,
                       this.regularSlowDuration(
                         this.zone().enemies.find((e) => e.id === a.sourceId),
                         a,
                         a.slowSeconds || 3,
-                      ),
+                      ) + (a.slowBonus || 0), a.sourceId,
                     );
                 }
               }

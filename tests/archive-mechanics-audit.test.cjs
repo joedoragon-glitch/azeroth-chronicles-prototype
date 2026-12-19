@@ -184,11 +184,11 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         }
         casts++;
       }
-// Slow first/overlapping hits: check actual remaining timer and hit-time debt.
+// Dizzy first/overlapping hits: check actual remaining timer and hit-time debt.
 {
   const g = arena();
   g.hero.hp = g.hero.maxHp;
-  const text = topic(g, 'Slow')[2],
+  const text = topic(g, 'Dizzy')[2],
     cfg = R.cooldownBalance;
   has(text, pc(cfg.slowRecoveryMultiplier) + '%');
   has(text, pc(cfg.enemySlowRecoveryMultiplier) + '%');
@@ -198,8 +198,8 @@ for (const cls of ['paladin', 'mage', 'ranger'])
   ]) {
     if (enemy) u.specialCd = 10;
     else u.cd[0] = 10;
-    assert(g.applySlow(u, 2));
-    near(u.slow, 2 + (cfg.slowDurationBonusSeconds || 0), 'Adjusted Slow duration');
+    assert(g.applyDizzy(u, 2));
+    near(u.dizzy, 2 + (cfg.slowDurationBonusSeconds || 0), 'Adjusted Slow duration');
     near(
       g.cooldownRecoveryElapsed(u, 1, enemy),
       enemy ? cfg.enemySlowRecoveryMultiplier : cfg.slowRecoveryMultiplier,
@@ -210,7 +210,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         (2 + cfg.slowDurationBonusSeconds) *
         (enemy ? cfg.enemySlowDebtFraction : cfg.slowDebtFraction);
       near(enemy ? u.specialCd : u.cd[0], 10 + debt, 'Hit-time cooldown debt');
-      assert(g.applySlow(u, 2));
+      assert(g.applyDizzy(u, 2));
       near(
         g.cooldownRecoveryElapsed(u, 1, enemy),
         (enemy ? cfg.enemySlowRecoveryMultiplier : cfg.slowRecoveryMultiplier) /
@@ -220,7 +220,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
       has(text, String(cfg.slowDurationBonusSeconds));
       has(text, pc(cfg.slowDebtFraction) + '%');
       has(text, pc(cfg.enemySlowDebtFraction) + '%');
-      has(text, 'accumulated cooldown debt remains');
+      has(text, 'added time remains');
     }
   }
 }
@@ -314,16 +314,16 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         def = g.petSkillDefinition(u, slot),
         target = g.zone().enemies[0];
       g.s.party = [u];
-      target.slow = 0;
-      delete target.slowStacks;
+      target.dizzy = 0;
+      delete target.dizzyStacks;
       g.s.projectiles = [];
       g.damage = () => true;
       assert(g.usePetSkill(u, target, slot));
-      for (const p of g.s.projectiles) if (p.slow) g.applySlow(target, p.slow);
+      for (const p of g.s.projectiles) if (p.slow) g.applyDizzy(target, p.slow);
       const row = topic(g, g.petDefinition(b.id).name + ' · Active');
       has(row[2], def.range + ' reach');
       has(row[2], def.multiplier + '× companion attack');
-      if (def.slow) has(row[2], 'Slow ' + n(target.slow) + 's');
+      if (def.slow) has(row[2], 'Dizzy ' + n(target.dizzy) + 's');
       assert.equal(g.canGatherTribute(u), b.id === R.gatheringTravel.petWorkerFamily);
     }
   const advice = topic(g, 'TRUE boss pets')[1];

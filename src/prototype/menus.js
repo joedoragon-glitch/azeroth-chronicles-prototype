@@ -909,7 +909,8 @@
       const es = getLanguage() === 'es';
       const entries = [
         ['☾', 'Monsters after dark', 'Monstruos de noche', 'Monsters have more health, move faster and hit harder. They attack faster and block more skills.', 'Los monstruos tienen más vida, se mueven y atacan más rápido, golpean más fuerte y bloquean más habilidades.'],
-        ['❄', 'Slow', 'Ralentización', 'Slows movement and delays skill recovery.', 'Te mueves más despacio y tus habilidades tardan más en volver a estar disponibles.'],
+        ['❄', 'Slow', 'Ralentización', 'Move more slowly and deal 10% less damage per stack. Critical hits ignore this penalty. Cooldowns are unaffected.', 'Te mueves más despacio e infliges un 10 % menos de daño por acumulación. Los críticos ignoran esta reducción. La recuperación no cambia.'],
+        ['🌀', 'Dizzy', 'Mareo', 'Movement and recovery slow down. Up to four stacks on your party and six on enemies. Critical actions and calls for help keep their usual recovery.', 'Te mueves y te recuperas más despacio. Hasta cuatro acumulaciones en tu grupo y seis en los enemigos. Los críticos y las llamadas de auxilio conservan su recuperación habitual.'],
         ['∅', 'Silence', 'Silencio', 'No special skills inside the field. You can still move and use basic attacks.', 'Dentro del área solo puedes moverte y usar ataques básicos.'],
         ['ϟ', 'Interrupted charges', 'Carga interrumpida', 'Losing health can interrupt a charge. You can try again after a short delay.', 'Si pierdes vida mientras cargas una habilidad, la carga puede interrumpirse. Podrás intentarlo de nuevo en breve.'],
         ['↓', 'Weaken', 'Debilitamiento', 'The enemy deals less damage.', 'El enemigo hace menos daño.'],
@@ -922,7 +923,7 @@
         ['✦', 'Immunity', 'Inmunidad', 'Prevents hits while active.', 'Mientras dure, no te alcanzan los golpes.'],
         ['♜', 'Fortifications and covering fire', 'Fortificaciones y fuego de cobertura', 'Defenders take less damage inside a fort. Ranged defenders can shoot farther and over their walls.', 'Los defensores reciben menos daño dentro del fuerte. Los tiradores tienen más alcance y disparan por encima de los muros.'],
         ['≋', 'Goblin dust', 'Polvo de duende', 'Blocks direct targeting. Area attacks still work.', 'Impide seleccionar un objetivo directo. Los ataques de área siguen funcionando.'],
-        ['↠', 'Displacement', 'Desplazamiento', 'A shove moves you without a lasting stun.', 'Un empujón te desplaza, pero no te deja aturdido.'],
+        ['↠', 'Displacement', 'Desplazamiento', 'A shove can cause Concussion. Critical actions can still go through unless interrupted.', 'Un empujón puede causar Conmoción. Aún puedes ejecutar acciones críticas si no se han interrumpido.'],
         ['✚', 'Healing in battle', 'Curación en combate', 'Heals living allies. Fallen companions need recovery. Some enemies heal each other too.', 'Solo cura a los aliados vivos. A los caídos tienes que recuperarlos. Algunos enemigos también se curan entre sí.'],
       ];
       openMenu('Combat conditions', {
@@ -952,7 +953,7 @@
           action(
             'Combat conditions',
             () => combatConditions(() => skillBook(back)),
-            'Slow, Silence, interruption and protection',
+            'Slow, Dizzy, Silence, interruption and protection',
           ),
           action('Companion combat skills', () => companionSkills(() => skillBook(back))),
         ],
@@ -978,7 +979,7 @@
           { title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
             text: (es ? 'Tres flechas al mismo objetivo, 100% cada una. ' : 'Three arrows at one target, 100% each. ') +
               rank + (es ? 'A menos de ' : 'Within ') + v.coveringRange +
-              (es ? ' unidades, la primera flecha ralentiza al acertar durante ' : ' units, the first arrow slows on hit for ') + v.coveringSlow + ' s.' },
+              (es ? ' unidades, la primera flecha ralentiza al acertar durante ' : ' units, the first arrow slows on hit for ') + (v.coveringSlow + Campaign.rules.cooldownBalance.slowDurationBonusSeconds) + ' s.' },
           { title: (es ? 'Soldado · Tajo sagrado' : 'Soldier · Holy Cleave') + time(second) + locked,
             text: power(second.soldier.multiplier) + (es ? ' a cada enemigo en un cono frontal.' : ' to each enemy in a forward cone.') },
           { title: (es ? 'Ranger · Descarga perforante' : 'Ranger · Piercing Volley') + time(second) + locked,
@@ -2183,7 +2184,7 @@
         (def.halfWidth ? ' · half-width ' + def.halfWidth : '') +
         (def.cap ? ' · at most ' + def.cap + ' targets' : '') +
         (def.slow ? ' · Slow ' +
-          Math.min(2.5, def.slow + tier * mastery.slowSecondsPerTier).toFixed(2) + 's' : '') +
+          (Math.min(2.5, def.slow + tier * mastery.slowSecondsPerTier) + R.cooldownBalance.slowDurationBonusSeconds).toFixed(2) + 's' : '') +
         (def.push ? ' · shove up to ' +
           Math.min(45, def.push + tier * mastery.pushUnitsPerTier) + ' units' : '') +
         (def.siphon ? ' · siphon ' +

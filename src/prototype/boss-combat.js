@@ -101,7 +101,7 @@
             !e.rangedAim &&
             !e.supportHeal &&
             !e.sequence?.length &&
-            !(e.slow > 0);
+            !(e.slow > 0 || e.dizzy > 0);
         state.confined = confined ? state.confined + elapsed : 0;
         state.stalled = pursuing && travel < cfg.minimumProgress ? state.stalled + elapsed : 0;
         state.x = e.x;
@@ -1119,7 +1119,7 @@
           R.rangedEnemyCombat.retreatSpeed *
             this.mountedMovementFactor(e) *
             (e.form === 'ringleader' ? R.rangedEnemyCombat.ringleaderRetreatMultiplier : 1) *
-            (e.slow > 0 ? 0.5 : 1) *
+            (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
             this.nightTempo(),
           dt,
         );
@@ -1176,7 +1176,7 @@
               this.mountedMovementFactor(e) *
               (e.form === 'ringleader'
                 ? R.rangedEnemyCombat.ringleaderRetreatMultiplier : 1) *
-              (e.slow > 0 ? 0.5 : 1) *
+              (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
               this.nightTempo(),
             dt,
           );
@@ -1209,22 +1209,22 @@
         // withdrawal cast. Neither Silence stops the normal covering basic
         // selected below this block.
         if (!this.mageSilenceActive(e) && !this.rogueEnemySilenced(e) &&
-            visible && e.cd <= 0) {
+            visible && this.ordinaryReady(e, 'cd')) {
           if (
             (e.captain || e.roomCaptain) &&
-            e.specialCd <= 0 &&
+            this.ordinaryReady(e, 'specialCd') &&
             gap < (this.captainProfile(e)?.specialRange || 420)
           )
-            skill = this.startCaptainAttack(e, target, true);
+            skill = this.startCaptainAttack(e, target, true, e.cd > 0 || e.specialCd > 0);
           else if (
             e.type === 'boss' &&
             gap < R.bossCadence.specialRange &&
             (!e.basicDue || gap > 200)
           )
-            skill = this.startAttack(e, bossTarget, null, true);
+            skill = this.startAttack(e, bossTarget, null, true, e.cd > 0);
           else if (
             e.nightOnly &&
-            e.species === 'wraith' &&
+            e.species === 'wraith' && e.cd <= 0 &&
             e.specialCd <= 0 &&
             gap < R.nightEnemyCombat.wraith.radius
           )
@@ -1271,13 +1271,16 @@
           ? this._criticalWorldNative.enhance(receipt, seconds, 'healTempo')
           : seconds;
       }
+      worldSecondary(receipt, current, lever) {
+        return this._criticalWorldNative?.secondary?.(receipt, current, lever) ?? current;
+      }
       worldCriticalSlowSeconds(receipt, seconds) {
-        return receipt?.critical
-          ? this._criticalWorldNative.enhance(receipt, seconds, 'slowDuration')
-          : seconds;
+        return this.worldSecondary(receipt, seconds, 'slowDuration');
       }
       worldBossEffect(a, current, lever, bounds) {
         const receipt = a?.criticalExecution;
+        if (lever === 'slowDuration' || lever === 'pushDistance')
+          return this.worldSecondary(receipt, current, lever);
         return receipt?.critical && receipt.effect?.lever === lever
           ? this._criticalWorldNative.enhance(receipt, current, lever, bounds)
           : current;
@@ -1344,7 +1347,7 @@
             target,
             this.worldCriticalDamage(criticalReceipt, this.weakenedEnemyDamage(e)),
             0,
-            e.id,
+            e.id, false, { criticalExecution: criticalReceipt },
           ))
             this.event('melee', {
               actor: 'enemy',
@@ -1811,9 +1814,14 @@
         this.event('warning', { family: e.family, bossHeal: true });
         return true;
       }
-      startAttack(e, target, indexOverride = null, withdrawal = false) {
+      startAttack(e, target, indexOverride = null, withdrawal = false, helpOnly = false) {
         const plans = R.attacks[e.family] || [];
         if (!plans.length) return false;
+        if (helpOnly) {
+          const eligible = this.bossAttackWeights(e, target, true);
+          indexOverride = plans.findIndex((plan, i) => plan.kind === 'summon' && eligible[i] > 0);
+          if (indexOverride < 0) return false;
+        }
         const selected = Number.isInteger(indexOverride)
             ? Math.max(0, Math.min(plans.length - 1, indexOverride))
             : this.chooseBossAttack(e, target, withdrawal),
@@ -1833,7 +1841,8 @@
         // Keep the native fallback for fixed/victim-specific follow-up plans.
         // Every queued beat is still built at the initial commitment.
         const nativeTarget = this.bossAttackTarget(e, target, selected, false);
-        const sequence = [...built.sequence, ...this.bossComboSequence(e, selected, nativeTarget)];
+        const sequence = helpOnly ? built.sequence :
+          [...built.sequence, ...this.bossComboSequence(e, selected, nativeTarget)];
         if (
           withdrawal &&
           [built.first, ...sequence].some((a) => !this.enemyWithdrawalPlan(e, a, a.index))
@@ -1853,6 +1862,7 @@
           }
         }
         if (!this.prepareAttackSequence(e, built.first, sequence)) return false;
+        if (helpOnly && e.dizzyDebt) delete e.dizzyDebt.cd;
         e.attackIndex = (e.attackIndex || 0) + 1;
         e.lastAttackIndex = selected;
         e.sequence = sequence;
@@ -2263,7 +2273,7 @@
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
               if (landed) {
-                this.applySlow(u, a.slowDuration || 0);
+                this.applyHostileControl(u, this.worldCriticalSlowSeconds(criticalReceipt, a.slowDuration || 0), e);
                 hit = true;
               }
               if (
@@ -2276,7 +2286,7 @@
             }
           // Legacy MP mode retains the Wraith's fixed heal; in cooldown mode
           // it siphons actual HP damage per victim instead of healing twice.
-          if (hit && R.resourceMode.manaEnabled) this.healHp(e, e.maxHp * a.heal);
+          if (hit && R.resourceMode.manaEnabled) this.healHp(e, this.worldSecondary(criticalReceipt, e.maxHp * a.heal, 'healAmount'));
           return;
         }
         if (a.nightSkill === 'pounce') {
@@ -2766,6 +2776,7 @@
               // Exactly one jaw victim, then three evenly spaced roll impacts.
               e.deathRoll = {
                 victim: u === this.hero ? 'hero' : u.id,
+                dizzySeconds: this.worldCriticalSlowSeconds(a.criticalExecution, 2),
                 // Calculate the original single-hit loss once. Each of the
                 // three roll ticks is already mitigated; armor must not apply thrice.
                 totalDamage: this.worldBossEffect(a, Math.max(
@@ -2807,7 +2818,7 @@
             }
             if (landed && e.family === 'ridge' && e.type === 'boss' && a.index === 1 && u.hp > 0) {
               const d = Math.max(1, dist(u, a));
-              const dest = this.safe(u.x + ((u.x - a.x) * 75) / d, u.y + ((u.y - a.y) * 75) / d);
+              const dest = this.safe(u.x + ((u.x - a.x) * this.worldBossEffect(a, 75, 'pushDistance')) / d, u.y + ((u.y - a.y) * this.worldBossEffect(a, 75, 'pushDistance')) / d);
               if (this.clearSegment(u, dest)) {
                 u.x = dest.x;
                 u.y = dest.y;
@@ -2837,11 +2848,9 @@
               });
             if (landed && (a.slow || a.slowDuration)) {
               const seconds = this.regularSlowDuration(e, a, a.slowDuration || 4);
-              this.applySlow(
+              this.applyDizzy(
                 u,
-                a.criticalExecution?.key?.startsWith('world/boss/')
-                  ? this.worldBossEffect(a, seconds, 'slowDuration')
-                  : seconds,
+                this.worldCriticalSlowSeconds(a.criticalExecution, seconds),
               );
             }
             if (party[0] !== this.hero || this.s.challenge.pending || this.s.challenge.gameOver)
@@ -2851,10 +2860,12 @@
           for (const p of patches) {
             // This is a separate native over-time hazard, not a second
             // critical strike. Do not persist its parent's release receipt.
-            if (p.criticalExecution) delete p.criticalExecution;
+            const { criticalExecution, ...patch } = p;
+            const bonus = this.worldCriticalSlowSeconds(a.criticalExecution, 3) - 3;
             this.s.hazards.push({
-            skillShape: 'area',
-              ...p,
+              skillShape: 'area',
+              ...patch,
+              ...(p.slow && bonus ? { slowBonus: bonus } : {}),
               family: e.family,
               species: e.species,
               sourceId: e.id,
@@ -2902,12 +2913,12 @@
                 return;
               if (landed && e.family === 'ridge' && a.index === 2 && u.hp > 0) {
                 const d = Math.max(1, dist(u, e));
-                const dest = this.safe(u.x + ((u.x - e.x) * 85) / d, u.y + ((u.y - e.y) * 85) / d);
+                const dest = this.safe(u.x + ((u.x - e.x) * this.worldBossEffect(a, 85, 'pushDistance')) / d, u.y + ((u.y - e.y) * this.worldBossEffect(a, 85, 'pushDistance')) / d);
                 if (this.clearSegment(u, dest)) {
                   u.x = dest.x;
                   u.y = dest.y;
                 }
-                this.applySlow(u, 2);
+                this.applyDizzy(u, this.worldCriticalSlowSeconds(a.criticalExecution, 2));
               }
               if (
                 this.hero !== hero ||
@@ -2961,7 +2972,7 @@
               );
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
-              if (hit && victim.hp > 0) this.applySlow(victim, move.slowSeconds || 2);
+              if (hit && victim.hp > 0) this.applyDizzy(victim, this.worldCriticalSlowSeconds(a.criticalExecution, move.slowSeconds || 2));
             }
           } else if (a.aerial === 'wingover' && completedFlight) {
             originalRogueMove.call(this, e, a.rogueAttack);

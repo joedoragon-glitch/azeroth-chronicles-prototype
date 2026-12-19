@@ -1230,6 +1230,7 @@
         return this.developerCompanionDamage(
           u, 'Basic attack', target,
           this.troopCriticalDamage(criticalReceipt, this.companionBasicAttackDamage(u)),
+          { automaticBasic: true, criticalExecution: criticalReceipt },
         );
       }
       companionCoverAttack(u, e, basicOnly = false) {
@@ -1818,7 +1819,7 @@
         if (!['soldier', 'archer'].includes(u.type)) return false;
         const cfg = R.companionSkills?.first,
           def = cfg?.[u.type];
-        if (!cfg || !def || !target || (u.skill1Cd || 0) > 0) return false;
+        if (!cfg || !def || !target || !this.companionReady(u, 'skill1Cd', true)) return false;
         const base = this.companionAttackDamage(u);
         if (u.type === 'soldier') {
           if (dist(u, target) > 80 || !this.line(u, target)) return false;
@@ -1939,8 +1940,8 @@
           target.returning ||
           (this.s.expeditionRank || 1) < R.companionSkills.veteran.expeditionRank ||
           dist(u, target) >= R.companionSkills.veteran.coveringRange ||
-          (u.skillGlobalCd || 0) > 0 ||
-          (this.mageSilenceActive(u) || this.concussionActive(u)) ||
+          !this.ordinaryReady(u, 'skillGlobalCd') ||
+          this.mageSilenceActive(u) ||
           this._companionCharges?.has(u.id) ||
           !this.tacticalDirectTargetable(target)
         )
@@ -1957,9 +1958,9 @@
           !this.companionSecondSkillUnlocked() ||
           !(u.type === 'pet' ? this.petDefinition(u) : R.companionSkills.second?.[u.type]) ||
           !target ||
-          (u.skill2Cd || 0) > 0 ||
+          !this.companionReady(u, 'skill2Cd', true) ||
           !targets.length ||
-          (this.mageSilenceActive(u) || this.concussionActive(u)) ||
+          this.mageSilenceActive(u) ||
           this._companionCharges?.has(u.id) ||
           !this.beginPartyCharge(u, 2)
         )
@@ -2129,7 +2130,7 @@
             this.clearPartyCharge(u);
             continue;
           }
-          if (this.concussionActive(u) || this.partyChargeNow() + 1e-9 < pending.readyAt) continue;
+          if ((this.concussionActive(u) && !this.reserveControlRoll(u, 'skill2Cd')) || this.partyChargeNow() + 1e-9 < pending.readyAt) continue;
           const selected = z.enemies.find(
             (foe) =>
               foe.id === pending.targetId &&
@@ -2272,7 +2273,7 @@
           .sort((a, b) => (a === target ? -1 : 0) - (b === target ? -1 : 0) ||
             dist(a, u) - dist(b, u) || this.idOrder(a, b))
           .slice(0, def.cap);
-        if (!victims.length) return false;
+        if (!victims.length || !this.companionReady(u, native ? 'skillNightCd' : 'skill3Cd', true)) return false;
         const key = native
             ? 'charm/night/' + (species === 'wraith' ? 'wraith-drain' : 'stalker-pounce')
             : 'charm/heritage/' + species,
@@ -2367,8 +2368,8 @@
             u.hp <= 0 || u.active === false || this.peace || this.s.recallActive ||
             !target || !this.zone().enemies.includes(target) || target.hp <= 0 ||
             target.neutral || target.returning || !this.tacticalDirectTargetable(target) ||
-            (this.mageSilenceActive(u) || this.concussionActive(u)) || this._companionCharges?.has(u.id) ||
-            (u.skillGlobalCd || 0) > 0 || !this.line(u, target) ||
+            this.mageSilenceActive(u) || this._companionCharges?.has(u.id) ||
+            !this.ordinaryReady(u, 'skillGlobalCd') || !this.line(u, target) ||
             this.companionSurvivalMode(u))
           return false;
         const cfg = R.balance.companions.charmedSkills,
@@ -2400,7 +2401,7 @@
             !(this.charmedEliteTrained(u) && heritage &&
               distance <= heritage.range)) return false;
         const eliteReady = distance <= reach && !!signature &&
-          (u.skill2Cd || 0) <= 0 && this.s.time >= team.elite;
+          this.companionReady(u, 'skill2Cd', true) && this.s.time >= team.elite;
         const nearby = eliteReady && ['scatter', 'sweep'].includes(signature.effect)
           ? this.zone().enemies.filter((e) =>
             e.hp > 0 && !e.neutral && !e.returning &&
@@ -2418,7 +2419,7 @@
         // Night-native powers are ADDITIONAL, not a replacement for the
         // species' Rogue basic. This preserves the authored ordinary,
         // Skill-2 Ringleader, night signature and third heritage identities.
-        if (!elite && ((u.skill1Cd || 0) > 0 ||
+        if (!elite && (!this.companionReady(u, 'skill1Cd', true) ||
             this.s.time < team.basic || distance > reach)) {
           if (nightNative && this.charmedSpeciesSpecial(
               u, target, nightNative, 'native')) return true;
@@ -2541,13 +2542,13 @@
         if (u.charmOrigin) return this.charmedCompanionSkill(u, target);
         if (
           !target ||
-          (u.skillGlobalCd || 0) > 0 ||
-          (this.mageSilenceActive(u) || this.concussionActive(u)) ||
+          !this.ordinaryReady(u, 'skillGlobalCd') ||
+          this.mageSilenceActive(u) ||
           this._companionCharges?.has(u.id)
         )
           return false;
-        const firstReady = (u.skill1Cd || 0) <= 0,
-          secondReady = this.companionSecondSkillUnlocked() && (u.skill2Cd || 0) <= 0,
+        const firstReady = this.companionReady(u, 'skill1Cd', true),
+          secondReady = this.companionSecondSkillUnlocked() && this.companionReady(u, 'skill2Cd', true),
           secondTargets = secondReady ? this.companionSecondSkillTargets(u, target) : [];
         // The normal area preference must not starve a useful heal/ward, or
         // retry another easily interrupted charge before a ready first special.
@@ -2907,7 +2908,7 @@
         if (
           !this.healCompanionCasters().includes(caster) ||
           this.companionHealCooldown(caster) > 0 ||
-          (this.mageSilenceActive(caster) || this.concussionActive(caster)) ||
+          (this.mageSilenceActive(caster) || !this.companionReady(caster, 'healCd')) ||
           !target || ![this.hero, ...this.activeLivingParty()].includes(target) ||
           !this.companionHealEligible(target, true) ||
           this.s.challenge.pending || this.s.challenge.gameOver
@@ -2973,7 +2974,7 @@
           cooldown: casters.length
             ? Math.max(0, Math.min(...casters.map((u) => this.companionHealCooldown(u))))
             : 0,
-          blocked: !casters.some((u) => this.companionHealCooldown(u) <= 0 && !(this.mageSilenceActive(u) || this.concussionActive(u))),
+          blocked: !casters.some((u) => this.companionHealCooldown(u) <= 0 && (!this.mageSilenceActive(u) && this.companionReady(u, 'healCd'))),
         };
       }
       requestRangerHeal() {
@@ -2982,7 +2983,7 @@
           return true;
         }
         const active = this.healCompanionCasters(),
-          ready = this.availablePartyHealers().some((u) => !(this.mageSilenceActive(u) || this.concussionActive(u)));
+          ready = this.availablePartyHealers().some((u) => (!this.mageSilenceActive(u) && this.companionReady(u, 'healCd')));
         if (
           !ready &&
           active.some((u) => this.companionHealCooldown(u) > 0) &&
@@ -3002,7 +3003,7 @@
       }
       resolveQueuedRangerHeal() {
         if (!this.queuedRangerHeal()) return false;
-        if (!this.availablePartyHealers().some((u) => !(this.mageSilenceActive(u) || this.concussionActive(u)))) return false;
+        if (!this.availablePartyHealers().some((u) => (!this.mageSilenceActive(u) && this.companionReady(u, 'healCd')))) return false;
         // A stored hero request must never fall back to a wounded companion.
         // An adequately covered hero does not need a redundant second effect.
         if (!this.companionHealEligible(this.hero, true)) {
@@ -3023,7 +3024,7 @@
           return false;
         const readyRangers = type === 'health'
             ? this.availablePartyHealers() : this.availableRangers(type),
-          rangers = readyRangers.filter((u) => !(this.mageSilenceActive(u) || this.concussionActive(u))),
+          rangers = readyRangers.filter((u) => (!this.mageSilenceActive(u) && this.companionReady(u, 'healCd'))),
           key = type === 'health' ? 'healCd' : 'manaCd';
         if (!rangers.length) {
           if (manual) {
@@ -3560,8 +3561,9 @@
         // its original registered identity has been restored so a nighttime
         // pet or Charmed survivor returns with the live monster passive.
         this.syncMonsterNightStats(dead);
-        delete dead.slowStacks;
-        delete dead.rogueSlow;
+        this.clearControl(dead);
+        delete dead.dizzyDebt;
+        delete dead.controlRolls;
         this.say('Companion recovered.');
         this.notice('Companion recovered', 4, this.companionDisplayName(dead), 'feedback');
         this.event('companionRecovery', { companionId: id });
@@ -4212,8 +4214,7 @@
             context.engaged &&
             u.type === 'soldier' && !u.charmOrigin &&
             u.hp <= u.maxHp * 0.5 &&
-            !(this.mageSilenceActive(u) || this.concussionActive(u)) &&
-            (u.survivalCd || 0) <= 0
+            !this.mageSilenceActive(u) && this.companionReady(u, 'survivalCd')
           ) {
             // This survival trigger is its own action: no basic-attack roll,
             // no new activation, no cooldown or immunity bypass.
@@ -4240,21 +4241,17 @@
         for (const u of living) {
           const recovery = this.cooldownRecoveryElapsed(u, dt);
           const specialRecovery = this.cooldownRecoveryElapsed(u, dt, false, true);
-          u.slow = Math.max(0, (u.slow || 0) - dt);
-          if (!u.slow) delete u.slowStacks;
-          if (u.rogueSlow > 0) {
-            u.rogueSlow = Math.max(0, u.rogueSlow - dt);
-            if (!u.rogueSlow) delete u.rogueSlow;
+          const ordinary = this.cooldownRecoveryElapsed(u, dt, false, true, true);
+          this.tickControl(u, dt);
+          u.cd = this.controlTick(u, 'cd', u.cd, recovery,
+            this.cooldownRecoveryElapsed(u, dt, false, false, true));
+          for (const key of ['skill1Cd', 'skill2Cd', 'skill3Cd', 'skillNightCd', 'skillGlobalCd'])
+            u[key] = this.controlTick(u, key, u[key], specialRecovery, ordinary, key !== 'skillGlobalCd');
+          if (u.charmOrigin) {
+            const factor = idleCharmHealers?.has(u) ? idleHealRecovery : 1;
+            u.charmSupportCd = this.controlTick(u, 'charmSupportCd', u.charmSupportCd,
+              specialRecovery * factor, ordinary * factor, false);
           }
-          u.cd = Math.max(0, u.cd - recovery);
-          u.skill1Cd = Math.max(0, (u.skill1Cd || 0) - specialRecovery);
-          u.skill2Cd = Math.max(0, (u.skill2Cd || 0) - specialRecovery);
-          u.skill3Cd = Math.max(0, (u.skill3Cd || 0) - specialRecovery);
-          u.skillNightCd = Math.max(0, (u.skillNightCd || 0) - specialRecovery);
-          u.skillGlobalCd = Math.max(0, (u.skillGlobalCd || 0) - specialRecovery);
-          if (u.charmOrigin)
-            u.charmSupportCd = Math.max(0, (u.charmSupportCd || 0) -
-              specialRecovery * (idleCharmHealers?.has(u) ? idleHealRecovery : 1));
           // Thornfang scatter overrides orders, doctrine and combat until
           // forced movement ends; then the unit resumes its normal assignment.
           if (u.deathRollHeld || u.keeperHeld || this.tacticalAdvanceScatter(u, dt)) {
@@ -4264,7 +4261,20 @@
             }
             continue;
           }
-          if (this.concussionActive(u)) continue;
+          if (this.concussionActive(u)) {
+            // No steering or order changes during Concussion.
+            const foe = z.enemies.find(e => e.hp > 0 && e.aggro && !e.neutral && !e.returning &&
+              dist(u, e) <= this.companionCombatReach(u) && this.line(u, e));
+            if (foe && !this.peace && !this.townBlocksOffense(u) && !u.order &&
+                !this._companionCharges?.has(u.id)) {
+              if (!this.s.recallActive && this.companionTrySkill(u, foe)) continue;
+              if (this.companionReady(u, 'cd')) {
+                if (u.type === 'pet') this.petDefensiveCounter(u, foe);
+                else this.companionCoverAttack(u, foe, true);
+              }
+            }
+            continue;
+          }
           // Run the existing judgment early for critical wounds, so a cast or
           // job cannot hide danger. No independent recovery state or HP gate.
           if (this.companionSurvivalMode(u)) {

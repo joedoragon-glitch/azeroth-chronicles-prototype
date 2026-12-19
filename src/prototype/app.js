@@ -814,8 +814,8 @@
       'Abre el mapa y busca las Antiguas bodegas del huerto.',
     'Select a destination on the map and choose Navigate.':
       'Elige un destino en el mapa y pulsa Ir.',
-    'Explore Old Orchard Cellars and study The Art of Misdirection (+1 critical chance point).':
-      'Explora las Antiguas bodegas del huerto y estudia El arte del engaño (+1 punto de probabilidad crítica).',
+    'Explore Old Orchard Cellars and study The Art of Misdirection.':
+      'Explora las Antiguas bodegas del huerto y estudia El arte del engaño.',
     'Barracks → Operations → Gather resources: dispatch idle companions.':
       'Cuartel → Operaciones → Recoger recursos: envía a tus compañeros disponibles.',
     'Escort your workers and recover their cargo as crowns at Town Supplies.':
@@ -862,8 +862,8 @@
     'Dispatch companions to gather tribute and recover crowns from their cargo.':
       'Envía compañeros a recoger tributo y recupera las coronas de la carga que transporten.',
     'Critical executions': 'Ejecuciones críticas',
-    'A critical execution strengthens a real attack or supported effect; it does not make a missed attack hit. The Art of Misdirection permanently increases your hero critical chance by one percentage point. The Keeper Archive explains detailed critical rules.':
-      'Una ejecución crítica refuerza un ataque real o un efecto compatible, pero no convierte un fallo en un acierto. El arte del engaño aumenta permanentemente la probabilidad crítica de tu personaje en un punto porcentual. El Archivo del Guardián explica las reglas detalladas.',
+    'A critical execution strengthens a real attack or supported effect; it does not make a missed attack hit. The Art of Misdirection permanently increases your hero critical chance by 2 percentage points, or 3 for the Rogue. The Keeper Archive explains detailed critical rules.':
+      'Una ejecución crítica refuerza un ataque real o un efecto compatible, pero no convierte un fallo en un acierto. El arte del engaño aumenta permanentemente la probabilidad crítica de tu personaje en 2 puntos porcentuales, o 3 para la Pícara. El Archivo del Guardián explica las reglas detalladas.',
   });
   Object.assign(spanishText, {
     'Uses one idle active Charmed companion':
@@ -1481,15 +1481,15 @@
     'Ward duration': 'Duración de protección',
     'Companion healing (% max HP)': 'Curación de compañeros (% PV máximos)',
     'New ordinary status resistance': 'Resistencia a nuevos efectos ordinarios',
-    'Remaining Slow and Concussion reduced': 'Reducción de ralentización y conmoción restantes',
+    'Remaining Slow, Dizzy and Concussion reduced': 'Reducción de Ralentización, Mareo y Conmoción restantes',
     'Sword combo; third hit cleaves': 'Combo de espada; el tercer golpe corta en área',
     'Fire a holy projectile': 'Dispara un proyectil sagrado',
     'Hit one foe; weaken its damage': 'Golpea a un enemigo y reduce su daño',
     'Holy Cleave: weaken a frontal group': 'Holy Cleave: debilita enemigos frente a ti',
-    'Raise your shield to reduce incoming damage and shorten new Slow effects':
-      'Alza el escudo para reducir el daño recibido y acortar las nuevas ralentizaciones',
+    'Raise your shield to reduce incoming damage and shorten new Slow and Dizzy effects':
+      'Alza el escudo para reducir el daño recibido y acortar los nuevos efectos de Ralentización y Mareo',
     'Concussion duration': 'Duración de Conmoción',
-    'New Slow duration and debt reduction': 'Reducción de duración y deuda de nuevas ralentizaciones',
+    'New Slow and Dizzy duration and Dizzy delay reduction': 'Reducción de duración de Ralentización y Mareo y de la demora por Mareo',
     'Shield Bash: strike and push a cone': 'Shield Bash: golpea y empuja en cono',
     'No Skill 1 while raised; other damage ×0.6. Tap to lower; cooldown starts on lowering.':
       'Sin Habilidad 1 mientras está alzado; el resto del daño ×0,6. Toca para bajarlo; ahí empieza la recuperación.',
@@ -1506,8 +1506,8 @@
       'Daño sagrado en área, curación del grupo durante 3 s y barrera inmediata',
     'Last Bastion: bigger blast, party healing over 5s, ward and partial cleanse':
       'Último Bastión: más área, curación del grupo durante 5 s, barrera y purificación parcial',
-    'Wards resist new Slow, knockback and Concussion. Last Bastion shortens existing Slow and Concussion without refunding debt. No immunity.':
-      'Las barreras resisten nuevas ralentizaciones, empujes y conmociones. Último Bastión acorta las ralentizaciones y conmociones activas sin devolver deuda de reutilización. Sin inmunidad.',
+    'Wards resist new Slow, Dizzy, knockback and Concussion. Last Bastion shortens existing Slow, Dizzy and Concussion without refunding debt. No immunity.':
+      'Las barreras resisten nuevos efectos de Ralentización, Mareo, empujes y conmociones. Último Bastión acorta la Ralentización, el Mareo y la Conmoción sin devolver deuda de reutilización. Sin inmunidad.',
     'Magic combo; third hit splashes': 'Combo mágico; el tercer golpe daña en área',
     'Arcane Beam: fire a powerful beam': 'Arcane Beam: dispara un rayo potente',
     'Hit and slow one foe': 'Golpea y ralentiza a un enemigo',
@@ -1526,8 +1526,8 @@
       'Fractura, Ruptura y Cataclismo suman sus porcentajes de vulnerabilidad mientras estén activos. Cada técnica renueva su propia duración; Fractura y Ruptura se recuperan de forma independiente.',
     'Damage and push nearby foes': 'Daña y empuja a enemigos cercanos',
     'Force Wave: wider damage and stronger push': 'Force Wave: más área y empuje más fuerte',
-    'Magic projectile + brief slow': 'Proyectil mágico y lentitud breve',
-    'Focused Beam: stronger shot + slow': 'Focused Beam: disparo más fuerte y lentitud',
+    'Magic projectile + brief Dizzy': 'Proyectil mágico y Mareo breve',
+    'Focused Beam: stronger shot + Dizzy': 'Focused Beam: disparo más fuerte y Mareo',
     'Damage leaps between nearby foes': 'El daño salta entre enemigos cercanos',
     'Chainstorm: stronger, wider chain': 'Chainstorm: cadena más fuerte y amplia',
     'Blast around the target; primary hit strongest':
@@ -1647,7 +1647,7 @@
   });
   // The Journal, rank preview and instructors use the same skill cards.
   Object.assign(spanishText, {
-    "Slow, Silence, interruption and protection": "Ralentización, silencio, interrupción y protección",
+    "Slow, Dizzy, Silence, interruption and protection": "Ralentización, mareo, silencio, interrupción y protección",
     "Teacher ranks · companion skills": "Rangos de los instructores · habilidades de tus compañeros",
     "Maximum rank": "Rango máximo",
     "Mira the Village Instructor": "Mira, instructora de la aldea",
@@ -1687,7 +1687,7 @@
     "Force Pulse": "Pulso de Fuerza",
     "Push / wider force wave": "Empuje / onda de mayor alcance",
     "Magic Shot": "Disparo Mágico",
-    "Slowing shot / focused beam": "Disparo que ralentiza / rayo concentrado",
+    "Dizzy shot / focused beam": "Disparo que causa Mareo / rayo concentrado",
     "Arcane Chain": "Cadena Arcana",
     "Chain / wider chainstorm": "Cadena / tormenta de mayor alcance",
     "Astral Detonation": "Detonación Astral",
@@ -1722,11 +1722,15 @@
     "Slow / Quickstep": "Ralentización / paso ligero",
     "Maximum hostile targets": "Máximo de enemigos",
     "Your / companion boon": "Duración del beneficio para el grupo",
+    "Dizzy": "Mareo",
+    "Dizzy duration": "Duración del Mareo",
+    "Enemy Dizzy": "Mareo del enemigo",
+    "Dizzy per pulse": "Mareo por pulso",
     "Enemy Slow": "Duración de la ralentización",
     "Your / companion movement": "Velocidad de movimiento del grupo",
     "Your / companion cooldown recovery": "Velocidad de recuperación de habilidades del grupo",
     "Critical enemy Slow": "Ralentización con un crítico",
-    "Can't Dance: wider Slow and stronger movement/recovery for Rogue and nearby allies": "Can't Dance abarca más terreno y aumenta aún más la velocidad de movimiento y de recuperación de habilidades del grupo.",
+    "Can't Dance: wider Dizzy and stronger movement/recovery for Rogue and nearby allies": "Can't Dance causa Mareo, abarca más terreno y aumenta aún más la velocidad de movimiento y de recuperación de habilidades del grupo.",
     "Interrupt / preparation protection": "Interrupción / protección durante la preparación",
     "Interrupt foes and protect Rogue's and nearby allies' charged preparations": "Interrumpes los ataques que se están preparando y proteges la preparación de tus habilidades cargadas y las de tus compañeros cercanos.",
     "Interrupted enemy cooldown": "Recuperación mínima tras la interrupción",
@@ -1742,13 +1746,13 @@
     "Other incoming heals increased": "Aumento de la curación recibida de otras fuentes",
     "Total healing on a critical": "Curación total con un crítico",
     "Rotten Chorus: stronger wither and healing benefits for Rogue and nearby allies": "Rotten Chorus aumenta el daño a los enemigos y la curación que reciben tú y tus compañeros cercanos.",
-    "The golden field slows enemies. The Rogue and companions inside it resist Slow.": "La zona dorada ralentiza a los enemigos. Dentro de ella, la ralentización te afecta menos a ti y a tus compañeros.",
+    "The golden field slows enemies. The Rogue and companions inside it resist Slow and Dizzy.": "La zona dorada ralentiza a los enemigos. Dentro de ella, la Ralentización y el Mareo les afectan menos a ti y a tus compañeros.",
     "Slow per pulse": "Ralentización por pulso",
-    "Inside Slow penalty resistance": "Resistencia a la ralentización dentro de la zona",
+    "Inside Slow and Dizzy resistance": "Resistencia a Ralentización y Mareo dentro de la zona",
     "Inside received damage reduction": "Reducción del daño recibido dentro de la zona",
     "Damage per field pulse": "Daño por pulso",
     "Maximum active fields": "Máximo de zonas activas",
-    "Briar Boogie slows and damages enemies. The Rogue and companions inside the wider violet field resist Slow and take less damage.": "Briar Boogie crea una zona violeta más amplia que daña y ralentiza a los enemigos. Dentro de ella, tú y tus compañeros reciben menos daño y la ralentización les afecta menos.",
+    "Briar Boogie inflicts Dizzy and damages enemies. The Rogue and companions inside the wider violet field resist Slow and Dizzy and take less damage.": "Briar Boogie crea una zona violeta más amplia que daña y causa Mareo a los enemigos. Dentro de ella, tú y tus compañeros reciben menos daño y la Ralentización y el Mareo les afectan menos.",
     "Critical damage reduction": "Reducción del daño con un crítico",
     "Cooldown debt / Borrowed Time": "Retraso de habilidades enemigas / recuperación del grupo",
     "Enemy cooldown debt": "Tiempo añadido a la recuperación del enemigo",
@@ -8431,7 +8435,7 @@
       if (success && codexLesson)
         openMenu(
           'Critical executions',
-          'A critical execution strengthens a real attack or supported effect; it does not make a missed attack hit. The Art of Misdirection permanently increases your hero critical chance by one percentage point. The Keeper Archive explains detailed critical rules.',
+          'A critical execution strengthens a real attack or supported effect; it does not make a missed attack hit. The Art of Misdirection permanently increases your hero critical chance by 2 percentage points, or 3 for the Rogue. The Keeper Archive explains detailed critical rules.',
           [action('Continue', afterCellarLesson)],
           closeMenu,
         );
@@ -10181,8 +10185,8 @@
       queuedCharges.has(slot) ||
       charge?.slot === slot ||
       charge?.committed ||
-      game.hero.cd[slot - 1] > 0 ||
-      (game.hero.chargedCd?.[slot - 1] || 0) > 0 ||
+      !game.skillReady(slot, false) ||
+      !game.skillReady(slot, true) ||
       game.partyChargeRecovery(game.hero) > 0;
     if (queued && queuedCharges.size >= queuedCharges.capacity) {
       status(
@@ -10338,7 +10342,7 @@
       wasQueued = charge.queued,
       targetId = charge.targetId,
       encountersAtStart = charge.encountersAtStart;
-    if (game.concussionActive(game.hero) && !interrupted && held + 1e-9 >= chargeSeconds()) {
+    if (!game.skillReady(slot, true) && game.concussionActive(game.hero) && !interrupted && held + 1e-9 >= chargeSeconds()) {
       if (!automatic) { charge.committed = true; charge.source = 'committed'; charge.pointerId = null; updateHUD(); }
       return !automatic;
     }
@@ -10460,16 +10464,18 @@
       (target.id === request.targetId || target.id === game.selectedHeroTarget()?.id);
   }
   function releaseCommittedCharge() {
-    if (!charge?.committed || !activePlay() || game.concussionActive(game.hero)) return;
+    if (!charge?.committed || !activePlay() || game.mageSilenceActive(game.hero) ||
+          (game.concussionActive(game.hero) && !game.skillReady(charge.slot, charge.charged))) return;
     const state = chargePresentation();
     if (!charge || !state || state.state === 'waiting' || state.state === 'charging') return;
     releaseCharge(charge.slot, charge.source, true);
   }
   function releaseQueuedCharge() {
-    if (!charge?.autoRelease || !activePlay() || game.concussionActive(game.hero) || game.hero.order?.type === 'skill-approach') return;
+    if (!charge?.autoRelease || !activePlay() || game.mageSilenceActive(game.hero) ||
+          (game.concussionActive(game.hero) && !game.skillReady(charge.slot, charge.charged)) || game.hero.order?.type === 'skill-approach') return;
     syncQueuedInput(charge);
     if (!charge.charged) {
-      if (!queuedInputReady(charge) || game.hero.cd[charge.slot - 1] > 0) return;
+      if (!queuedInputReady(charge) || !game.skillReady(charge.slot, false)) return;
       creditQueuedLesson(charge);
       const slot = charge.slot, target = chargeTarget(slot, charge.targetId, false);
       const allowed = queuedTargetAllowed(charge, target);
@@ -11682,8 +11688,12 @@
         '">❄ ' +
         (language === 'es' ? 'LENTO' : 'SLOW') +
         ' · ' +
-        h.slow.toFixed(1) +
+        '×' + (h.slowStacks || 1) + ' · ' + h.slow.toFixed(1) +
         's</span>';
+    if (h.dizzy > 0)
+      heroMarkup += '<span class="hero-ailment hero-dizzy" role="status">🌀 ' +
+        (language === 'es' ? 'MAREO' : 'DIZZY') + ' ×' + (h.dizzyStacks || 1) +
+        ' · ' + h.dizzy.toFixed(1) + 's</span>';
     setMarkup('hero-stats', heroMarkup);
     if (
       statusUntil &&
@@ -11783,11 +11793,11 @@
       b.disabled = false;
       b.classList.toggle('locked', !rank || b.disabled);
       b.classList.toggle('charging', charging);
-      b.classList.toggle('skill-ready', !!rank && h.cd[i] <= 0 && !charging && !queuedRequest);
+      b.classList.toggle('skill-ready', !!rank && game.skillReady(slot, false) && !charging && !queuedRequest);
       b.classList.toggle('skill-queued', !!queuedRequest);
       b.dataset.queuedForm = queuedRequest ? (queuedRequest.charged ? 'charged' : 'normal') : '';
       const revealed = game.skillRevealed(slot),
-        normalWait = h.cd[i] || 0,
+        normalWait = game.skillFormWait(slot, false),
         chargedWait = game.skillFormWait(slot, true),
         chargeTip = canChargeSlot(slot)
           ? (language === 'es' ? ' · Pulsa menos de ' : ' · Tap under ') +
@@ -11902,8 +11912,8 @@
               ? 'SHIELD ' + cooldownText(h.shieldStance)
               : !rank
                 ? 'Locked'
-                : h.cd[i] > 0
-                  ? cooldownText(h.cd[i]) + (game.independentSkillForms(slot) && chargedWait <= 0 ? ' C✓' : '')
+                : normalWait > 0
+                  ? cooldownText(normalWait) + (game.independentSkillForms(slot) && chargedWait <= 0 ? ' C✓' : '')
                   : chargedWait > 0
                     ? skillKeys()[i] + ' C' + cooldownText(chargedWait)
                     : skillKeys()[i];
