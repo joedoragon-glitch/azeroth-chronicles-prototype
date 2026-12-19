@@ -28,6 +28,7 @@
     // missing HP. Critical support executes that SAME budget more promptly,
     // without inventing extra healing, recipients or cooldown reductions.
     healTempo: Object.freeze({ operation: 'divide', values: Object.freeze([1.10, 1.25, 1.45]) }),
+    witherDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.20, 0.50, 1.00]) }),
     slowDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.20, 0.50, 1.00]) }),
     weakenDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.20, 0.50, 1.00]) }),
     vulnerabilityDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.20, 0.50, 1.00]) }),
@@ -71,7 +72,7 @@
     mage: [
       ['damage', 'damage'], ['slowDuration', 'slowDuration'],
       ['cooldownDebt', 'silenceDuration'], ['vulnerabilityDuration', 'vulnerabilityDuration'],
-      ['pushDistance', 'pushDistance'], ['slowDuration', 'slowDuration'],
+      ['pushDistance', 'pushDistance'], ['weakenDuration', 'witherDuration'],
       ['damage', 'damage'], ['damage', 'vulnerabilityDuration'],
     ],
     // Hawk damages the legal contact even if no retreat is active. Its crit

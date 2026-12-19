@@ -1464,9 +1464,11 @@
     'Tap and Charged recover independently.': 'Normal y cargada se recuperan por separado.',
     'Charged starts both recovery timers and requires both to be ready.':
       'La cargada inicia ambas recuperaciones y requiere que ambas estén listas.',
-    'Caster silence': 'Silencio de la maga',
+    'Party silence': 'Silencio del grupo',
     'Healing per ally': 'Curación por aliado',
     'Self-healing': 'Autocuración',
+    'Impact cone reach': 'Alcance del cono de impacto',
+    'Haste duration': 'Duración de Celeridad',
     'Movement speed': 'Velocidad de movimiento',
     'Companion movement': 'Movimiento de compañeros',
     'Companion basic attack speed': 'Ataques básicos de compañeros',
@@ -1520,18 +1522,19 @@
       'Proyectil rápido y esquivable: interrumpe una habilidad especial en preparación (no ataques básicos ni maniobras de pícaro) y bloquea temporalmente esa habilidad del jefe o capitán',
     'Silence Field: block nearby special skills':
       'Silence Field: bloquea habilidades especiales cercanas',
-    'The caster recovers after 0.75s. Enemies and companions remain silenced inside the field; basic attacks still work.':
-      'La maga se recupera tras 0,75 s. Enemigos y compañeros siguen silenciados dentro del campo; los ataques básicos siguen funcionando.',
+    'The Mage and companions recover 0.75s after release. Enemies inside stay silenced. Unfinished specials pause and resume. Basic attacks still work.':
+      'La maga y sus compañeros se recuperan 0,75 s después del lanzamiento. Los enemigos dentro del campo siguen silenciados. Las preparaciones se pausan y luego se reanudan. Los ataques básicos siguen disponibles.',
     'Dodgeable bolt: damage and vulnerability': 'Proyectil esquivable: daño y vulnerabilidad',
     'Arcane Rupture: area damage and vulnerability':
       'Arcane Rupture: daño en área y vulnerabilidad',
     'Fracture, Rupture and Cataclysm add their vulnerability percentages while active. Each technique refreshes its own duration; Fracture and Rupture recover independently.':
       'Fractura, Ruptura y Cataclismo suman sus porcentajes de vulnerabilidad mientras estén activos. Cada técnica renueva su propia duración; Fractura y Ruptura se recuperan de forma independiente.',
-    'Damage and push nearby foes': 'Daña y empuja a enemigos cercanos',
-    'Force Wave: wider damage and stronger push': 'Force Wave: más área y empuje más fuerte',
-    'Magic projectile + brief slow': 'Proyectil mágico y lentitud breve',
-    'Focused Beam: stronger shot + slow': 'Focused Beam: disparo más fuerte y lentitud',
-    'Damage leaps between nearby foes': 'El daño salta entre enemigos cercanos',
+    'Damage enemies around the target, then pull them together and inflict Concussion': 'Daña a los enemigos alrededor del objetivo, los atrae hacia él y causa Conmoción',
+    'Force Wave: damage and push enemies away from the Mage': 'Ola de Fuerza: daña y aleja a los enemigos de la maga',
+    'Ride stone into a foe. Interrupt and Weaken on impact in a short cone. Gain Haste.': 'Avanza sobre una roca. El impacto interrumpe y debilita en un cono corto. Ganas Celeridad.',
+    'Arcane Compression: strike at close range, inflict Wither and reduce healing': 'Compresión Arcana: golpea de cerca, causa marchitamiento y reduce la curación',
+    'Jump range': 'Alcance de cada salto',
+    'Jump to the nearest new foe after each contact': 'Tras cada contacto, salta al enemigo más cercano aún sin alcanzar',
     'Chainstorm: stronger, wider chain': 'Chainstorm: cadena más fuerte y amplia',
     'Blast around the target; primary hit strongest':
       'Explosión alrededor del objetivo; más daño al principal',
@@ -1687,10 +1690,11 @@
     "Other interrupt recovery": "Tiempo de recuperación de los demás enemigos",
     "Arcane Fracture": "Fractura Arcana",
     "Vulnerability / group rupture": "Vulnerabilidad individual / en grupo",
-    "Force Pulse": "Pulso de Fuerza",
-    "Push / wider force wave": "Empuje / onda de mayor alcance",
-    "Magic Shot": "Disparo Mágico",
-    "Slowing shot / focused beam": "Disparo que ralentiza / rayo concentrado",
+    "Implosion": "Implosión",
+    "Implosion / Force Wave": "Implosión / Ola de Fuerza",
+    "Pull together / push away": "Atracción / empuje",
+    "Earth Surge": "Embestida de Tierra",
+    "Earth Surge / Arcane Compression": "Embestida de Tierra / Compresión Arcana",
     "Arcane Chain": "Cadena Arcana",
     "Chain / wider chainstorm": "Cadena / tormenta de mayor alcance",
     "Astral Detonation": "Detonación Astral",
@@ -1739,7 +1743,7 @@
     "Critical enemy Hush": "Silencio con un crítico",
     "Enemy wither / Rogue and allied Mending": "Daño y curación a lo largo del tiempo",
     "Total Wither damage": "Daño total por enemigo",
-    "Enemy Wither damage cap": "Límite de daño por enemigo",
+    "Wither duration": "Duración del marchitamiento",
     "Enemy healing reduced": "Reducción de la curación enemiga",
     "Total healing per recipient": "Curación total por persona",
     "Other incoming heals increased": "Aumento de la curación recibida de otras fuentes",
@@ -1782,9 +1786,8 @@
   });
   function translateSegment(piece) {
     // Rank previews join two formatted values. Translate both sets of units.
-    if (/^\d+(?:\.\d+)?(?: HP|% HP, capped|% bonus|% max HP)/.test(piece))
+    if (/^\d+(?:\.\d+)?(?: HP|% bonus|% max HP)/.test(piece))
       return piece.replaceAll(' HP before defenses', ' PV antes de las defensas')
-        .replaceAll('% HP, capped', '% de los PV máximos, con límite')
         .replaceAll('% max HP', '% de los PV máximos')
         .replaceAll('% bonus', '% adicional').replaceAll(' HP', ' PV');
     if (chronicleTranslations.has(piece)) return chronicleTranslations.get(piece);
@@ -8937,7 +8940,7 @@
     if (target && (!locked || game.manualHeroTargetLocked))
       markNpe(locked ? 'targetLock' : 'targetCycle');
     // Explicit selection while charging deliberately switches its aim.
-    if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = target?.id ?? null;
+    if (charge && chargeNeedsTarget(charge.slot, charge.charged)) charge.targetId = target?.id ?? null;
     status(target ? (locked ? 'Locked · ' : 'Target · ') + target.name : 'No target nearby.');
     updateHUD();
   }
@@ -9023,7 +9026,8 @@
     chargeableSlots = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
   const canChargeSlot = (slot) => chargeableSlots.has(slot);
   // Ranger Skill 4 charges a companion rally: no enemy aim/lock required.
-  const chargeNeedsTarget = (slot) =>
+  const chargeNeedsTarget = (slot, charged = true) =>
+    (slot === 5 && game.hero.class === 'mage' && !charged) ||
     game.hero.class === 'rogue' || [1, 2, 6, 7].includes(slot) ||
     (slot === 8 && game.hero.class !== 'paladin') ||
     (slot === 4 && game.hero.class !== 'ranger');
@@ -9044,8 +9048,8 @@
         2: 'Frost Bolt',
         3: 'Spell Interrupt',
         4: 'Arcane Fracture',
-        5: 'Force Pulse / Force Wave',
-        6: 'Magic Shot',
+        5: 'Implosion / Force Wave',
+        6: 'Earth Surge',
         7: 'Arcane Chain / Chainstorm',
         8: 'Astral Detonation / Arcane Cataclysm',
       },
@@ -9159,7 +9163,7 @@
     return (Math.ceil(Math.max(0, seconds) * 10) / 10).toFixed(1);
   }
   function chargeTarget(slot, targetId = null, charged = true) {
-    if (!chargeNeedsTarget(slot)) return null;
+    if (!chargeNeedsTarget(slot, charged)) return null;
     // Cross prioritizes a deliberate selection, otherwise acquires a nearby
     // visible foe. The engine can approach before spending the charged clock.
     if (charged && slot === 1 && game.hero.class === 'paladin')
@@ -9530,7 +9534,7 @@
       manaStatus('Need ' + cost + ' MP.');
       return;
     }
-    if (chargeNeedsTarget(slot)) {
+    if (chargeNeedsTarget(slot, charged)) {
       status('No target in range.');
       return;
     }
@@ -9735,7 +9739,7 @@
     else if (!charge) charge = queuedCharges.values().next().value || null;
   }
   function queuedTargetAllowed(request, target) {
-    if (!chargeNeedsTarget(request.slot)) return true;
+    if (!chargeNeedsTarget(request.slot, request.charged)) return true;
     if (!target || target.returning) return false;
     const cross = request.charged && request.slot === 1 && game.hero.class === 'paladin';
     const range = game.heroSkillRange(request.slot, request.charged);
@@ -10249,7 +10253,7 @@
       const enemy = game.zone().enemies.find(e => e.id === tap.actor.id);
       if (game.lockTappedEnemy(enemy, { approach: !selectionOnly })) {
         markNpe('targetLock');
-        if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = enemy.id;
+        if (charge && chargeNeedsTarget(charge.slot, charge.charged)) charge.targetId = enemy.id;
         status('Locked · ' + enemy.name);
         updateHUD();
       } else status('No target nearby.');

@@ -15,14 +15,14 @@ function arena(cls, count = 1) {
   g.zone().props = [];
   g.zone().buildings = [];
   g.zone().npcs = [];
-  Object.assign(g.hero, { x: 500, y: 500, order: null, hp: 1000, maxHp: 1000 });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null, hp: 1000, maxHp: 1000 });
   g.hero.skills.fill(8);
   g.s.party = [];
   g.s.mercyTime = 0;
   const enemies = Array.from({ length: count }, (_, i) =>
     g.makeEnemy(
       { species: 'goblin', name: 'Critical native', level: 1, hp: 100000, damage: 0, gold: 0, xp: 0 },
-      { x: 580 + i * 8, y: 500 },
+      { x: 580 + i * 8, y: 1200 },
     ),
   );
   g.zone().enemies = enemies;

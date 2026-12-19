@@ -5,10 +5,10 @@
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     // Enemy-only charged hush is transient; never saved or inherited.
     const rogueEnemySilences = new WeakMap();
-    const rogueEnemyWithers = new WeakMap();
+    const enemyWithers = new WeakMap();
     // Wither spends its full native HP budget each simulation update. Only its
     // damage *presentation* is sampled; no new saved timers or combat rolls.
-    const rogueWitherVisualDue = new WeakMap();
+    const witherVisualDue = new WeakMap();
     // At most two finite mobile performance circles centered on the Rogue.
     // Weakly owned, unsaved and automatically scoped to the active region.
     const rogueMusicStations = new WeakMap();
@@ -41,10 +41,96 @@
           !!field &&
           field.zone === this.zoneId &&
           field.until > this.s.time &&
-          // Only the caster attunes to this field after its brief initial silence.
-          (unit !== this.hero || (field.casterUntil ?? field.until) > this.s.time) &&
-          dist(unit, field) <= field.radius
+          dist(unit, field) <= field.radius &&
+          // One release deadline for the whole party, including late arrivals.
+          ((field.casterUntil ?? field.until) > this.s.time ||
+            (unit !== this.hero && !this.s.party.includes(unit)))
         );
+      }
+      castEarthSurge(target, from, steps, power, scale, criticalReceipt) {
+        const cfg = R.heroTactics.mage.earthSurge, hero = this.hero;
+        const center = { x: target.x, y: target.y };
+        const angle = Math.atan2(center.y - from.y, center.x - from.x);
+        const damage = (power * cfg.damage + cfg.flatDamage) * scale;
+        const duration = this.criticalHeroValue(criticalReceipt,
+          cfg.weaken + cfg.weakenStep * steps, 'weakenDuration');
+        // Freeze the fan at impact. A lethal primary cannot move its origin.
+        const zone = this.zone(), deaths = this.s.statistics.deaths;
+        const victims = zone.enemies.filter(e => {
+          if (e === target || e.hp <= 0 || e.neutral || this.attackResetProtected(e) ||
+              dist(center, e) > cfg.radius) return false;
+          const dx = e.x - center.x, dy = e.y - center.y;
+          return dx * Math.cos(angle) + dy * Math.sin(angle) + 1e-9 >=
+            Math.hypot(dx, dy) * Math.cos(cfg.halfAngle) && this.line(center, e);
+        });
+        let hits = 0;
+        for (const e of [target, ...victims]) {
+          const action = this.mageInterruptAction(e);
+          const landed = this.damage(e, damage, 'hero', {
+            area: e !== target, skillShape: e === target ? 'single' : 'area', criticalExecution: criticalReceipt,
+          });
+          if (this.hero !== hero || this.zone() !== zone || this.s.statistics.deaths !== deaths ||
+              hero.hp <= 0 || this.peace) return true;
+          if (!landed) continue;
+          if (++hits === 1) hero.haste = cfg.haste + steps * cfg.hasteStep;
+          if (e.hp <= 0) continue;
+          if (action) this.interruptEnemyAction(e, action, null, 0);
+          this.applyWeaken(e, 1, duration);
+        }
+        this.event('spell', {
+          actor: 'hero', class: 'mage', slot: 6, source: 'hero', effect: 'earthSurge',
+          shape: 'cone', ...center, fromX: center.x, fromY: center.y, angle,
+          halfAngle: cfg.halfAngle, radius: cfg.radius, hits, target: target.id,
+        });
+        return true;
+      }
+      castImplosion(target, rank, steps, damage, criticalReceipt) {
+        // Snapshot the center before damage, even if the primary dies or moves.
+        const center = { x: target.x, y: target.y };
+        const area = R.advancedCharges[5].mage, cfg = R.heroTactics.mage.implosion;
+        const radius = area.radius + area.radiusStep * steps;
+        const victims = this.zone().enemies.filter(e =>
+          e.hp > 0 && !e.neutral && !this.attackResetProtected(e) &&
+          dist(e, center) <= radius && this.line(this.hero, e))
+          .sort((a, b) => Number(b === target) - Number(a === target) ||
+            dist(a, center) - dist(b, center) || this.idOrder(a, b))
+          .slice(0, R.heroAreaTargetCaps[5].normal);
+        const hits = [], hero = this.hero, zone = this.zoneId, deaths = this.s.statistics.deaths;
+        const changed = () => this.hero !== hero || this.zoneId !== zone ||
+          this.s.statistics.deaths !== deaths || hero.hp <= 0 || this.peace;
+        for (const enemy of victims) {
+          const receipt = {};
+          if (this.damage(enemy, damage, 'hero', {
+            area: true, skillShape: 'area', criticalExecution: criticalReceipt, knockbackReceipt: receipt,
+          })) hits.push({ enemy, receipt, x: enemy.x, y: enemy.y });
+          if (changed()) return true;
+        }
+        this.event('spell', {
+          actor: 'hero', class: 'mage', slot: 5, effect: 'implosion', source: 'hero',
+          ...center, radius, target: target.id,
+          contacts: hits.map(({ enemy, x, y }) => ({ target: enemy.id, x, y })),
+        });
+        const seconds = this.heroConcussionSeconds(rank);
+        for (const { enemy, receipt } of hits) {
+          if (enemy.hp <= 0 || !this.zone().enemies.includes(enemy)) continue;
+          const gap = dist(enemy, center);
+          // The center and already clustered enemies have no inward travel left.
+          if (gap <= cfg.spacing) {
+            this.applyConcussion(enemy, seconds * this.ordinaryStatusResidual(enemy), true);
+            continue;
+          }
+          const distance = Math.min(gap - cfg.spacing,
+            this.criticalHeroValue(criticalReceipt, gap * cfg.pullFraction, 'pushDistance'));
+          const fromX = enemy.x, fromY = enemy.y;
+          if (this.ordinaryKnockback(hero, enemy, distance, true,
+              { damage: receipt.damage, seconds, pullTo: center }) && !changed())
+            this.event('heroDisplace', {
+              actor: 'hero', class: 'mage', slot: 5, effect: 'implosion',
+              fromX, fromY, x: enemy.x, y: enemy.y, target: enemy.id,
+            });
+          if (changed()) return true;
+        }
+        return true;
       }
       paladinWeakenSpec(rank, form = 'tap') {
         const cfg = R.heroTactics.paladin.weaken[form];
@@ -76,8 +162,8 @@
       // Do not invoke the combat cleanse's Concussion grace or phase logic.
       clearRogueEnemyConditions(e) {
         rogueEnemySilences.delete(e);
-        rogueEnemyWithers.delete(e);
-        rogueWitherVisualDue.delete(e);
+        enemyWithers.delete(e);
+        witherVisualDue.delete(e);
       }
       rogueWeakenStacks(fraction) {
         // Compatibility migration, not final Rogue balance: nearest 10 points.
@@ -273,59 +359,54 @@
             .sort((a, b) => dist(a, target) - dist(b, target) || this.idOrder(a, b)),
         ].slice(0, count);
       }
+      nextMageJump(from, radius, visited, receipt) {
+        let nearest = null, best = radius;
+        for (const e of this.zone().enemies) {
+          if (e.hp <= 0 || e.neutral || visited.has(e) || this.attackResetProtected(e) ||
+              this.invalidChargedOpener(e, receipt)) continue;
+          const distance = dist(from, e);
+          if (distance > best || (nearest && distance === best && this.idOrder(e, nearest) >= 0)) continue;
+          const territory = e.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500;
+          if (!this.tacticalRogueLeashAllows(e, from, territory) || !this.line(from, e)) continue;
+          nearest = e;
+          best = distance;
+        }
+        return nearest;
+      }
       castMageChain(target, scale, steps, power, charged = false, receipt = null, criticalReceipt = null) {
         if (!target) return false;
         const cfg = charged ? R.classUltimates.mage.chargedChain : R.classUltimates.mage.chain;
         const radius = cfg.radius + (cfg.radiusStep || 0) * steps;
-        const enemies = this.huntTargets(target, radius, cfg.targets);
-        let hits = 0;
-        const chain = [];
-        enemies.forEach((enemy, index) => {
-          const coefficient =
-            index === 0
-              ? cfg.primaryDamage
-              : index === 1
-                ? cfg.secondaryDamage
-                : cfg.tertiaryDamage || cfg.extraDamage;
-          if (
-            this.damage(enemy, this.criticalHeroValue(criticalReceipt, power * coefficient * scale, 'damage'), 'hero', {
+        const hero = this.hero, zone = this.zone(), deaths = this.s.statistics.deaths;
+        const visited = new Set(), chain = [];
+        let enemy = target, from = hero, hits = 0;
+        for (let index = 0; enemy && index < cfg.targets; index++) {
+          visited.add(enemy);
+          // Snapshot the living contact before damage. A kill can remove
+          // the victim immediately without moving or breaking the next jump.
+          const point = { x: enemy.x, y: enemy.y, hp: enemy.hp };
+          const coefficient = index === 0 ? cfg.primaryDamage : index === 1
+            ? cfg.secondaryDamage : cfg.tertiaryDamage || cfg.extraDamage;
+          const contact = {};
+          const landed = this.damage(enemy,
+            this.criticalHeroValue(criticalReceipt, power * coefficient * scale, 'damage'), 'hero', {
               area: true, skillShape: 'area', criticalExecution: criticalReceipt,
-              ...(receipt ? { encountersAtStart: receipt } : {}),
-            })
-          ) {
-            hits++;
-            chain.push({ x: enemy.x, y: enemy.y, target: enemy.id });
-          }
+              mageRelay: from, chainContact: contact, encountersAtStart: receipt,
+            });
+          if (this.hero !== hero || this.zone() !== zone || this.s.statistics.deaths !== deaths ||
+              hero.hp <= 0 || this.peace) return true;
+          if (!landed && !contact.blocked) break;
+          if (landed) hits++;
+          chain.push({ x: point.x, y: point.y, target: enemy.id, blocked: !!contact.blocked });
+          from = point;
+          if (index + 1 < cfg.targets) enemy = this.nextMageJump(from, radius, visited, receipt);
+        }
+        this.event(charged ? 'chargedArea' : 'spell', {
+          actor: 'hero', source: 'hero', class: 'mage', slot: 7, charged,
+          effect: charged ? 'arcane-chainstorm' : 'arcane-chain', shape: 'chain',
+          x: target.x, y: target.y, target: target.id, fromX: hero.x, fromY: hero.y,
+          radius, hits, chain,
         });
-        if (charged)
-          this.event('chargedArea', {
-            actor: 'hero',
-            class: 'mage',
-            slot: 7,
-            effect: 'arcane-chainstorm',
-            shape: 'circle',
-            x: target.x,
-            y: target.y,
-            fromX: this.hero.x,
-            fromY: this.hero.y,
-            radius,
-            hits,
-            chain,
-          });
-        else
-          this.event('spell', {
-            actor: 'hero',
-            class: 'mage',
-            source: 'hero',
-            slot: 7,
-            x: target.x,
-            y: target.y,
-            radius,
-            target: target.id,
-            chain,
-            fromX: this.hero.x,
-            fromY: this.hero.y,
-          });
         return true;
       }
       castHeroUltimate(target, scale, steps, power, charged = false, receipt = null, criticalReceipt = null) {
@@ -601,18 +682,15 @@
             }
             pulse('vanguard-impact', hits, start.x, start.y, cfg.radius + cfg.radiusStep * steps);
           } else if (hero.class === 'mage') {
-            launch(target, power * cfg.damage * scale, 'beam', {
-              slow: this.criticalHeroValue(criticalReceipt, cfg.slow + cfg.slowStep * steps, 'slowDuration'),
-            });
-            this.event('charged', {
-              actor: 'hero',
-              class: 'mage',
-              slot,
-              x: hero.x,
-              y: hero.y,
-              targetX: target.x,
-              targetY: target.y,
-            });
+            if (deal(target, power * cfg.damage * scale)) {
+              if (target.hp > 0 && hero === this.hero && this.zone().enemies.includes(target)) {
+                const form = this.arcaneCompressionAtRank(rank);
+                form.seconds = this.criticalHeroValue(criticalReceipt, form.seconds, 'witherDuration');
+                this.applyHeroWither(target, form, encountersAtStart);
+              }
+              this.event('spell', { actor: 'hero', class: 'mage', slot: 6, charged: true,
+                effect: 'compression', target: target.id, x: target.x, y: target.y });
+            }
           } else {
             for (let j = 0; j < cfg.arrows; j++)
               launch(target, (power * cfg.damage * scale) / cfg.arrows, 'arrow', {
@@ -768,7 +846,7 @@
           return cfg.recovery * (1 - this.heroCooldownReduction());
         }
         if (this.hero.class === 'mage' && slot === 6) {
-          const cfg = charged ? R.advancedCharges[6].mage : R.heroTactics.mage.magicShot;
+          const cfg = charged ? R.advancedCharges[6].mage : R.heroTactics.mage.earthSurge;
           return cfg.recovery * (1 - this.heroCooldownReduction());
         }
         const first = R.chargedSkills.first;
@@ -797,7 +875,7 @@
         // wider coverage or stronger versions of the same effect.
         switch (this.hero.class) {
           case 'paladin': return slot === 1 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
-          case 'mage': return slot === 2 || slot === 3 || slot === 4 || slot === 6 || slot === 8;
+          case 'mage': return slot === 2 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 8;
           case 'ranger': return slot === 1 || slot === 4 || slot === 5 || slot === 7;
           case 'rogue': return slot === 3 || slot === 5 || slot === 8;
           default: return false;
@@ -959,6 +1037,8 @@
         if (slot === 3 && this.hero.class === 'mage' && !charged)
           return R.heroTactics.mage.interrupt.range + steps * R.heroTactics.mage.interrupt.rangeStep;
         if (slot === 4 && this.hero.class === 'mage') return R.heroTactics.mage.fracture.range;
+        if (slot === 6 && this.hero.class === 'mage' && charged) return R.advancedCharges[6].mage.range;
+        if (slot === 5 && this.hero.class === 'mage' && !charged) return R.heroTactics.mage.implosion.range;
         return second
           ? second.range
             ? second.range + steps * 5
@@ -1456,27 +1536,49 @@
           }
         }
       }
+      arcaneCompressionAtRank(rank) {
+        const cfg = R.advancedCharges[6].mage, steps = rank - 1;
+        return {
+          seconds: cfg.seconds + cfg.secondsStep * steps,
+          dotFraction: cfg.dotFraction + cfg.dotGrowth * steps / 7,
+          antiHeal: Math.min(1, cfg.antiHeal + cfg.antiHealStep * steps),
+        };
+      }
+      // Each landed application owns a full, uncapped max-HP budget.
+      applyHeroWither(e, form, encountersAtStart) {
+        const prev = enemyWithers.get(e);
+        const effects = prev?.zone === this.zoneId
+          ? prev.effects.filter(v => v.until > this.s.time) : [];
+        const damage = e.maxHp * form.dotFraction;
+        effects.push({
+          until: this.s.time + form.seconds,
+          remaining: this.hero.class === 'rogue' ? Math.max(3, damage) : damage,
+          antiHeal: form.antiHeal,
+          ...(encountersAtStart ? { encountersAtStart } : {}),
+        });
+        enemyWithers.set(e, { zone: this.zoneId, effects });
+      }
       // Read independently timed Wither without altering or persisting its WeakMap.
       rogueEnemyWithered(e) {
-        const state = rogueEnemyWithers.get(e);
-        return this.hero.class === 'rogue' && e?.hp > 0 &&
+        const state = enemyWithers.get(e);
+        return e?.hp > 0 &&
           state?.zone === this.zoneId &&
           state.effects.some(effect => effect.until > this.s.time);
       }
       rogueEnemyHealingFactor(e) {
-        const state = rogueEnemyWithers.get(e);
-        if (this.hero.class !== 'rogue' || state?.zone !== this.zoneId || e?.hp <= 0)
+        const state = enemyWithers.get(e);
+        if (state?.zone !== this.zoneId || e?.hp <= 0)
           return 1;
         const suppression = state.effects.reduce((sum, effect) =>
           sum + (effect.until > this.s.time ? effect.antiHeal : 0), 0);
         return 1 - Math.min(1, suppression);
       }
       tickRogueEnemyDot(e, dt) {
-        const state = rogueEnemyWithers.get(e);
-        if (this.hero.class !== 'rogue' || this.peace || e?.hp <= 0 ||
+        const state = enemyWithers.get(e);
+        if (this.peace || e?.hp <= 0 ||
             state?.zone !== this.zoneId) return false;
         if (this.inMillhavenSanctuary() || this.attackResetProtected(e)) {
-          rogueEnemyWithers.delete(e);
+          enemyWithers.delete(e);
           return false;
         }
         let landed = false;
@@ -1501,8 +1603,8 @@
         // One visible contact about every half-second instead of 20–60 tiny
         // flashes per second. Multiple legitimate Withers share this actor cue;
         // every underlying damage budget step remains separately authoritative.
-        if (landed && this.s.time >= (rogueWitherVisualDue.get(e) ?? -Infinity)) {
-          rogueWitherVisualDue.set(e, this.s.time + 0.5);
+        if (landed && this.s.time >= (witherVisualDue.get(e) ?? -Infinity)) {
+          witherVisualDue.set(e, this.s.time + 0.5);
           this.effects.push({ type: 'hit', x: e.x, y: e.y });
         }
         return landed;
@@ -1512,7 +1614,7 @@
       }
       rogueEnemySilenced(e) {
         const state = rogueEnemySilences.get(e);
-        return this.hero.class === 'rogue' && e?.hp > 0 &&
+        return e?.hp > 0 &&
           state?.zone === this.zoneId && state.until > this.s.time;
       }
       applyRogueEnemySilence(e, seconds) {
@@ -1561,7 +1663,6 @@
           if (charged) grow('silence', 1);
         } else if (slot === 4) {
           grow('dotFraction', charged ? 0.03 : 0.02);
-          grow('dotCap', charged ? 120 : 80);
           grow('antiHeal', charged ? 0.20 : 0.15);
           grow('healFraction', charged ? 0.06 : 0.04);
           grow('incomingHealing', charged ? 0.15 : 0.10);
@@ -1746,18 +1847,7 @@
               this.applyRogueEnemySilence(e, effectForm.silence);
             }
           }
-          if (slot === 4) {
-            const prev = rogueEnemyWithers.get(e);
-            const effects = prev?.zone === this.zoneId
-              ? prev.effects.filter((v) => v.until > this.s.time) : [];
-            effects.push({
-              until: this.s.time + effectForm.seconds,
-              remaining: Math.min(effectForm.dotCap, Math.max(3, e.maxHp * effectForm.dotFraction)),
-              antiHeal: effectForm.antiHeal,
-              ...opening,
-            });
-            rogueEnemyWithers.set(e, { zone: this.zoneId, effects });
-          }
+          if (slot === 4) this.applyHeroWither(e, effectForm, opening.encountersAtStart);
           if (slot === 3) {
             // Interrupt only an actual native warning/aim, never invent a cast.
             const warning = e.telegraph || e.rangedAim;
@@ -2013,11 +2103,11 @@
         if (this.hero.order?.type === 'skill-approach') return false;
         return this.cast(1, null, false, null, true);
       }
-      rushDestination(target) {
+      rushDestination(target, spacing = 100) {
         const gap = dist(this.hero, target);
         return {
-          x: target.x - ((target.x - this.hero.x) / gap) * 100,
-          y: target.y - ((target.y - this.hero.y) / gap) * 100,
+          x: target.x - ((target.x - this.hero.x) / gap) * spacing,
+          y: target.y - ((target.y - this.hero.y) / gap) * spacing,
         };
       }
       approachSkillTarget(target, slot, charged, encountersAtStart) {
@@ -2166,6 +2256,7 @@
             (slot === 1 ? (this.basicComboTargetId ?? this.s.heroTarget) : null),
           requiresTarget =
             [1, 2, 6, 7].includes(slot) ||
+            (slot === 5 && this.hero.class === 'mage' && !isCharged) ||
             (slot === 8 && this.hero.class !== 'paladin') ||
             (slot === 4 && this.hero.class !== 'ranger'),
           // Automatic basics may cover a nearby lawful enemy when a selected
@@ -2221,11 +2312,15 @@
             this.approachSkillTarget(wanted, slot, isCharged, encountersAtStart);
         }
         // A rushing melee strike must be able to reach the foe without crossing terrain.
+        const surge = slot === 6 && !isCharged && this.hero.class === 'mage';
         const dashFrom =
-          slot === 6 && this.hero.class === 'paladin' && dist(this.hero, target) > 120
+          surge || (slot === 6 && this.hero.class === 'paladin' && dist(this.hero, target) > 120)
             ? { x: this.hero.x, y: this.hero.y }
             : null;
-        const dashTo = dashFrom ? this.rushDestination(target) : null;
+        const dashTo = surge
+          ? (dist(this.hero, target) > R.heroTactics.mage.earthSurge.landing
+            ? this.rushDestination(target, R.heroTactics.mage.earthSurge.landing) : null)
+          : dashFrom ? this.rushDestination(target) : null;
         if (dashTo && this.inMillhavenSanctuary(dashTo)) return false;
         if (dashTo && !this.clearSegment(this.hero, dashTo))
           return this.hero.mp >= this.skillManaCost(slot, rank, isCharged) &&
@@ -2305,6 +2400,9 @@
           targetY: (interruptTarget || target)?.y,
           rank,
         });
+        if (surge) return this.castEarthSurge(target, dashFrom, steps, power, scale, criticalReceipt);
+        if (!isCharged && slot === 5 && this.hero.class === 'mage')
+          return this.castImplosion(target, rank, steps, power * 2.3 * scale, criticalReceipt);
         if (!isCharged && slot === 8) return this.castHeroUltimate(target, scale, steps, power, false, null, criticalReceipt);
         if (!isCharged && slot === 7 && this.hero.class === 'mage')
           return this.castMageChain(target, scale, steps, power, false, null, criticalReceipt);
@@ -2732,6 +2830,7 @@
                   criticalReceipt, cfg.duration + steps * cfg.durationStep, 'silenceDuration',
                 ),
               };
+              this.syncSilencedCompanionCharges();
               this.event('chargedArea', {
                 actor: 'hero',
                 class: 'mage',
@@ -3047,8 +3146,6 @@
               area: true, skillShape: 'area', criticalExecution: criticalReceipt, knockbackReceipt,
             });
             if (landed) contacts.push({ x: e.x, y: e.y, target: e.id });
-            if (landed && this.hero.class === 'mage' && slot === 5 && e.hp > 0)
-              this.shieldPush(e, this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.forcePulse.push + steps * R.heroTactics.mage.forcePulse.pushStep, 'pushDistance'), rank, knockbackReceipt);
           }
           this.event('spell', {
             actor: 'hero',
@@ -3069,9 +3166,7 @@
                 : slot === 2
                   ? power * 2.2
                   : slot === 6
-                    ? this.hero.class === 'mage'
-                      ? power * R.heroTactics.mage.magicShot.damage + R.heroTactics.mage.magicShot.flatDamage
-                      : power * 1.8 + 20
+                    ? power * 1.8 + 20
                     : power * 10) * scale,
             comboState = slot === 1 ? this.nextBasicCombo(target.id) : null,
             combo = comboState?.step || 0,
@@ -3165,10 +3260,8 @@
                 ...(automatic ? { automaticBasic: true } : {}),
                 ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
                 slow:
-                  this.hero.class === 'mage' && [2, 6].includes(slot)
-                    ? slot === 2
-                      ? this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.frostBolt.slow + steps * R.heroTactics.mage.frostBolt.slowStep, 'slowDuration')
-                      : this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.magicShot.slow + steps * R.heroTactics.mage.magicShot.slowStep, 'slowDuration')
+                  this.hero.class === 'mage' && slot === 2
+                    ? this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.frostBolt.slow + steps * R.heroTactics.mage.frostBolt.slowStep, 'slowDuration')
                     : this.hero.class === 'ranger' && slot === 2
                       ? this.criticalHeroValue(
                           criticalReceipt,

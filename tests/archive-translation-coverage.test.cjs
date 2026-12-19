@@ -33,7 +33,8 @@ const gapsFor = (text, names) => {
     .split('\0')
     .filter((fragment) => /[A-Za-z]{2}/.test(fragment));
 };
-const numbers = (text) => text.match(/\d+(?:\.\d+)?/g) || [];
+// Spanish decimal commas carry the same value. Keep every digit and the original order.
+const numbers = (text) => (text.match(/\d+(?:[.,]\d+)?/g) || []).map(n => n.replace(',', '.'));
 let checked = 0;
 const untranslated = new Set();
 for (const heroClass of ['paladin', 'mage', 'ranger', 'rogue']) {

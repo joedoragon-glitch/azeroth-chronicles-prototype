@@ -4,6 +4,7 @@
   const C =
     typeof module !== 'undefined' ? require('./combat-visuals.js') : root.PrototypeCombatVisuals;
   const palettes = {
+    earth: ['#c59360', '#f7d99f'],
     steel: ['#d4e3eb', '#7798b1'],
     holy: ['#f4d690', '#fff0be'],
     frost: ['#a7e2ed', '#e2fbff'],
@@ -68,12 +69,12 @@
         ['Arcane Rupture', 'fracture', 'arcane'],
       ],
       [
-        ['Force Pulse', 'force', 'force'],
+        ['Implosion', 'force', 'force'],
         ['Force Wave', 'force', 'force'],
       ],
       [
-        ['Magic Shot', 'bolt', 'arcane'],
-        ['Focused Arcane Beam', 'beam', 'arcane'],
+        ['Earth Surge', 'earth', 'earth'],
+        ['Arcane Compression', 'beam', 'arcane'],
       ],
       [
         ['Arcane Chain', 'chain', 'arcane'],
@@ -1028,7 +1029,7 @@
       const from = screen({ x: f.fromX, y: f.fromY });
       ctx.globalAlpha = fade * 0.5;
       line(ctx, from, p);
-      glyph(ctx, p.x, p.y - 10, 'repel', 7);
+      glyph(ctx, p.x, p.y - 10, f.effect === 'implosion' ? 'force' : 'repel', 7);
     } else if (f.stage === 'launch' && f.class === 'paladin') {
       // A brief spark at origin. The moving projectile owns the weapon.
       glyph(ctx, p.x, p.y - 15, 'consecrate', 4);
@@ -1050,6 +1051,16 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y - 17, 16 + 9 * t, Math.PI - 0.25, Math.PI + 1.15);
         ctx.stroke();
+      } else if (f.motif === 'earth') {
+        const from = screen({ x: f.fromX, y: f.fromY });
+        if (!reduced) wake(ctx, from, p, t, 16, '#c59360');
+        ctx.translate(p.x, p.y + 3);
+        ctx.rotate(Math.atan2(p.y - from.y, p.x - from.x));
+        ctx.fillStyle = '#795337';
+        ctx.beginPath();
+        ctx.moveTo(-22, 1); ctx.lineTo(-10, -7); ctx.lineTo(17, -6);
+        ctx.lineTo(24, 0); ctx.lineTo(10, 8); ctx.lineTo(-17, 6);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (f.class === 'paladin' && f.slot === 6) {
         const from = screen({ x: f.fromX, y: f.fromY });
         if (reduced) line(ctx, from, p);
@@ -1120,7 +1131,19 @@
         ctx.restore();
         return;
       }
-      if (f.shape === 'cone' && f.class === 'paladin') {
+      if (f.motif === 'earth') {
+        // Fan of stone splinters originates at the victim, never along the approach.
+        ctx.globalAlpha = fade;
+        for (let i = -2; i <= 2; ++i) {
+          const a = f.angle + i * f.halfAngle * 0.45;
+          const d = radius * (reduced ? 0.42 : 0.12 + t * 0.8) * (i % 2 ? 0.78 : 1);
+          const tip = screen({ x: origin.x + Math.cos(a) * d, y: origin.y + Math.sin(a) * d });
+          ctx.save(); ctx.translate(tip.x, tip.y); ctx.rotate(a);
+          ctx.fillStyle = i % 2 ? '#956744' : '#c59360';
+          ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(-5, -4); ctx.lineTo(-10, 2);
+          ctx.lineTo(-4, 4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+        }
+      } else if (f.shape === 'cone' && f.class === 'paladin') {
         C.swordSector(ctx, screen, { ...f, range: radius }, { reduced, color, light });
       } else if (f.shape === 'cone') {
         C.polygon(ctx, screen, C.sectorPoints(origin, radius, f.angle, f.halfAngle));
@@ -1159,7 +1182,9 @@
         // Open rings, never opaque arena-sized fills or white screen flashes.
         ring(ctx, screen, f, radius);
         ctx.globalAlpha = fade * 0.62;
-        const expansion = f.motif === 'silence' ? 1 : 0.22 + Math.min(1, t * 2) * 0.78;
+        const expansion = f.effect === 'implosion'
+          ? (reduced ? 0.35 : 1 - Math.min(1, t * 1.3) * 0.93)
+          : f.motif === 'silence' ? 1 : 0.22 + Math.min(1, t * 2) * 0.78;
         ring(ctx, screen, f, radius * expansion);
         if (f.charged && ['force', 'cataclysm', 'consecrate'].includes(f.motif)) {
           ctx.globalAlpha = fade * 0.28;
