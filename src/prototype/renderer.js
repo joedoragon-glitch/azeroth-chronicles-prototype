@@ -2940,7 +2940,7 @@
       const supplies = entity.kind === 'supplier';
       const refuge = entity.kind === 'rest' && entity.id === 'rest';
       const captain = entity.kind === 'recruiter';
-      if (!board && !supplies && !refuge && !captain) return false;
+      if ((!board && !supplies && !refuge && !captain) || game.s.discovered['npe:v1:skip']) return false;
       if (townCue.visit === undefined) townCue.visit = game.tutorialTownVisit();
       if (townCue.visit === 'board') return board;
       if (townCue.visit === 'supplies') return supplies;

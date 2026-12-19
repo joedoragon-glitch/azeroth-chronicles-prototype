@@ -382,6 +382,13 @@
         }
         return;
       }
+      const dusk = cfg.nightAt - cfg.twilightSeconds;
+      if (this.s.mode === 'normal' && !this.peace && this.s.clock < dusk &&
+          this.s.clock + dt >= dusk && !this.s.discovered['npe:v1:sunset'] &&
+          !this.tutorialSkipped()) {
+        this.s.discovered['npe:v1:sunset'] = true;
+        this.notice('Monsters grow stronger at night.', 5);
+      }
       this.s.clock = (this.s.clock + dt) % cfg.seconds;
       if (this.peace && this.s.victoryDawnRemaining > 0) {
         this.s.victoryDawnRemaining = Math.max(0, this.s.victoryDawnRemaining - dt);
@@ -1418,8 +1425,8 @@
         if (!p?.boardOpened) return 'Visit the Greenwood Quest Board to learn about adventures.';
         if (!p.storyViewed) return 'Open a Main Story objective at the Quest Board.';
         if (!p.sideViewed) return 'Inspect Side Quests at the Quest Board.';
-        if (!p.mapOpened) return 'Open your map and find Old Orchard Cellars.';
-        if (!p.navigationUsed) return 'Select a destination on the map and choose Navigate.';
+        if (!p.mapOpened) return 'Open Menu → Map and travel routes. Find Old Orchard Cellars.';
+        if (!p.navigationUsed) return 'Select a map marker. Navigate walks you there. Track quest shows the route so you can walk it yourself.';
         return 'Explore Old Orchard Cellars and study The Art of Misdirection (+1 critical chance point).';
       }
       if (q.kind === 'tutorial-gather') {
@@ -3860,7 +3867,19 @@
         },
       ];
     }
+    tutorialSkipped() {
+      return this.s.discovered['npe:v1:skip'] === true;
+    }
+    skipTutorial() {
+      // Keep real receipts and Barracks eligibility intact, including after reload.
+      this.s.discovered['npe:v1:skip'] = true;
+      for (const id of ['quest-barracks', 'quest-tutorial-board', 'quest-tutorial-gather']) {
+        const p = this.s.quests[id];
+        if (p && !p.paid) p.active = false;
+      }
+    }
     activeTutorialQuests() {
+      if (this.tutorialSkipped()) return [];
       const original = this.questDefs().find((q) => q.id === 'quest-barracks');
       const board = this.additionalTutorialDefs()[0];
       const gather = this.additionalTutorialDefs()[1];
@@ -3870,6 +3889,7 @@
       });
     }
     guidedTownTourActive() {
+      if (this.tutorialSkipped()) return false;
       const d = this.s.discovered, p = this.s.quests['quest-barracks'];
       return d['npe:v1:guidedSequence'] === true && !!p && !p.paid &&
         !p.barracksBriefed && !this.hasAnyBarracks() &&
@@ -3905,6 +3925,7 @@
       return 'return-captain';
     }
     tutorialStage(knownVisit) {
+      if (this.tutorialSkipped()) return 'complete';
       const p = this.s.quests['quest-barracks'];
       if (!p || p.paid) return 'complete';
       // A real construction started without the Captain still advances
@@ -3937,6 +3958,7 @@
       return true;
     }
     checkTutorialQuests() {
+      if (this.tutorialSkipped()) return undefined;
       const board = this.s.quests['quest-tutorial-board'];
       if (board?.active && !board.paid &&
           board.boardOpened && board.storyViewed && board.sideViewed &&
@@ -3948,6 +3970,7 @@
         this.completeTutorialQuest(gather, 'quest-tutorial-gather');
     }
     recordBoardTutorialStep(step) {
+      if (this.tutorialSkipped()) return false;
       if (!['boardOpened', 'storyViewed', 'sideViewed', 'mapOpened', 'navigationUsed'].includes(step))
         return false;
       if (!this.s.quests['quest-barracks']?.paid) return false;
@@ -3960,6 +3983,7 @@
       return true;
     }
     startGatheringTutorial() {
+      if (this.tutorialSkipped()) return false;
       if ((this.s.expeditionRank || 1) < 2 || !this.hasCompletedBarracks()) return false;
       this.initializeQuests();
       const p = this.s.quests['quest-tutorial-gather'];
@@ -3978,6 +4002,7 @@
       return first;
     }
     recordGatheringTutorialStep(step) {
+      if (this.tutorialSkipped()) return false;
       const p = this.s.quests['quest-tutorial-gather'];
       if (!p?.active || p.paid || !['gatherStarted', 'gatherDeposited'].includes(step) || p[step] ||
           (step === 'gatherDeposited' && !p.gatherStarted))
@@ -4035,12 +4060,12 @@
           };
         }
         const p = this.s.quests[q.id];
-        if (!p.closedByPeace && !p.paid) p.active = true;
+        if (!p.closedByPeace && !p.paid) p.active = !(q.tutorial && this.tutorialSkipped());
       }
       for (const q of this.additionalTutorialDefs())
         this.s.quests[q.id] ??= { active: false, count: 0, done: false, paid: false };
       const board = this.s.quests['quest-tutorial-board'];
-      if (!board.paid && !board.closedByPeace && this.s.quests['quest-barracks']?.paid)
+      if (!this.tutorialSkipped() && !board.paid && !board.closedByPeace && this.s.quests['quest-barracks']?.paid)
         board.active = true;
     }
     accept(id) {
@@ -4055,7 +4080,7 @@
       this.initializeQuests();
       for (const q of this.questDefs()) {
         const p = this.s.quests[q.id];
-        if (p.closedByPeace) continue;
+        if (p.closedByPeace || (q.tutorial && this.tutorialSkipped())) continue;
         if (!p.done) {
           const seen = (id) => this.s.discovered[q.region + ':' + id];
           p.done =

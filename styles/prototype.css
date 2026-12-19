@@ -2011,3 +2011,168 @@ body.menu-open::before {
   visibility: hidden;
   pointer-events: none;
 }
+
+/* Shared full-screen atlas. The header stays outside the map's coordinate system. */
+body[data-experience].menu-open #modal[data-view='atlas']:not([hidden]) {
+  position: fixed !important;
+  inset: 0 !important;
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  min-height: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--phone-safe-top, env(safe-area-inset-top, 0px))
+    var(--phone-safe-right, env(safe-area-inset-right, 0px))
+    var(--phone-safe-bottom, env(safe-area-inset-bottom, 0px))
+    var(--phone-safe-left, env(safe-area-inset-left, 0px));
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto auto;
+  grid-template-rows: auto minmax(0,1fr);
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: #21142d;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-title {
+  grid-area: 1/1;
+  align-self: center;
+  margin: 0;
+  padding: 4px 12px;
+  border: none;
+  font-size: clamp(15px,2vw,21px);
+  overflow-wrap: anywhere;
+}
+#modal[data-view='atlas'] .atlas-tools { grid-area: 1/2; display: flex; }
+body[data-experience] #modal[data-view='atlas'] #close-button,
+body[data-experience] #modal[data-view='atlas'] .atlas-tools button {
+  grid-area: 1/3;
+  position: static;
+  transform: none;
+  margin: 2px;
+  width: auto;
+  min-width: 44px;
+  height: auto;
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 4px 12px;
+  font: 600 13px/1.25 system-ui,sans-serif;
+  background: #372443;
+  border: 1px solid #805d93;
+  color: #fff6ea;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-content {
+  grid-area: 2/1/3/-1;
+  display: block;
+  position: relative;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  min-width: 0;
+  max-height: none;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-description,
+#modal[data-view='atlas'] #modal-description canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+#modal[data-view='atlas'] .atlas-route { pointer-events: none; }
+#modal[data-view='atlas'] #modal-description .atlas-pin {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle,#291b36 47%,#d9c6a1 49% 52%,transparent 54%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  position: absolute;
+  transform: translate(-50%,-50%);
+  font: 700 20px/1 system-ui,sans-serif;
+  color: #fff6e4;
+  border-radius: 50%;
+  cursor: pointer;
+}
+#modal[data-view='atlas'] .atlas-pin span {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 14px;
+  line-height: 18px;
+  width: 18px;
+  border-radius: 50%;
+  background: #251534;
+  color: #95fce4;
+}
+#modal[data-view='atlas'] .atlas-pin span.primary { color: #ffd457; }
+body[data-experience] #modal[data-view='atlas'] button:is(:focus-visible,.selected,[aria-pressed='true'],:hover) {
+  outline: 2px solid #ffda75;
+  outline-offset: -3px;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-actions {
+  position: absolute;
+  display: block;
+  top: 8px;
+  right: 8px;
+  width: min(328px,42%);
+  min-width: 0;
+  max-height: calc(100% - 16px);
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 12px;
+  background: #23132ef7;
+  box-shadow: 0 3px 16px #0006;
+  border: 1px solid #97739d;
+  border-radius: 10px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font: 400 clamp(13px,1.1vw,16px)/1.38 system-ui,sans-serif;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-actions:empty { display: none; }
+body[data-experience] #modal[data-view='atlas'] #modal-actions[data-side='left'] { left: 8px; right: auto; }
+#modal[data-view='atlas'] #modal-actions :is(h3,h4,p) { margin: 0 0 6px; }
+#modal[data-view='atlas'] #modal-actions :is(h3,h4) { color: #ffd270; }
+body[data-experience] #modal[data-view='atlas'] #modal-actions button {
+  display: inline-block;
+  margin: 2px 4px 6px 0;
+  min-height: 44px;
+  width: auto;
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+body[data-experience] #modal[data-view='field-reference'] {
+  --dialog-width: min(1100px,92vw);
+  width: var(--dialog-width);
+}
+body[data-experience] #modal[data-view='field-reference'] #modal-description.skill-reference {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr));
+  gap: 10px 16px;
+  max-height: none;
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+body[data-experience] #modal[data-view='field-reference'] #modal-description.skill-reference section {
+  border: none;
+  border-top: 1px solid #85699580;
+  margin: 0;
+  padding: 8px 4px;
+}
+#modal[data-view='field-reference'] #modal-description h3 { margin: 0 0 4px; color: #ffda89; }

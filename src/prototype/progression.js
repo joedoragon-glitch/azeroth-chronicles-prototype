@@ -472,6 +472,8 @@
           this.syncCompanionLevelStats();
           delete this.hero.potionEffect;
           this.hero.talentPoints++;
+          if (this.s.mode !== 'arena' && this.hero.talents.some((r, i) => r < this.talentMaxRank(i)))
+            this.s.discovered['npe:v1:talentPending'] = true;
           this.event('level', { level: this.hero.level });
           // The existing level message names the innate growth; Character holds the numbers.
           const growthName = {
@@ -485,12 +487,12 @@
               this.hero.level +
               '! ' +
               growthName +
-              ' improved. Training point available — press C or use Discipline Training.',
+              ' improved. Training point available.',
           );
           this.notice(
             'LEVEL ' + this.hero.level + ' · Training point available',
             5.5,
-            this.hero.level === 2
+            this.hero.level === 2 && !this.tutorialSkipped()
               ? 'One point raises a discipline by one rank. Open your hero panel → Talents.'
               : '',
             'milestone',

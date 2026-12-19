@@ -827,10 +827,14 @@
     'Open a Main Story objective at the Quest Board.':
       'Abre un objetivo de la Historia principal en el tablón de misiones.',
     'Inspect Side Quests at the Quest Board.': 'Examina las Misiones secundarias del tablón.',
+    'Monsters grow stronger at night.': 'De noche, los monstruos son más fuertes.',
+    'Open Menu → Map and travel routes. Find Old Orchard Cellars.': 'Abre Menú → Mapa y rutas de viaje. Busca las Antiguas bodegas del huerto.',
+    'Select a map marker. Navigate walks you there. Track quest shows the route so you can walk it yourself.':
+      'Toca un marcador. Con Ir caminarás automáticamente. Seguir misión te muestra el camino para que vayas por tu cuenta.',
     'Open your map and find Old Orchard Cellars.':
       'Abre el mapa y busca las Antiguas bodegas del huerto.',
     'Select a destination on the map and choose Navigate.':
-      'Elige un destino en el mapa y pulsa Navegar.',
+      'Elige un destino en el mapa y pulsa Ir.',
     'Explore Old Orchard Cellars and study The Art of Misdirection (+1 critical chance point).':
       'Explora las Antiguas bodegas del huerto y estudia El arte del engaño (+1 punto de probabilidad crítica).',
     'Barracks → Operations → Gather resources: dispatch idle companions.':
@@ -1686,7 +1690,7 @@
     // Level-up learning cues are dynamic; translate their current numeric value,
     // without changing the Campaign's authored event or milestone mechanics.
     const levelGrowth =
-      /^Level (\d+)! (Fortitude|Agility|Arcane Power) improved\. Training point available — press C or use Discipline Training\.$/.exec(
+      /^Level (\d+)! (Fortitude|Agility|Arcane Power|Mischief) improved\. Training point available\.$/.exec(
         piece,
       );
     if (levelGrowth)
@@ -1694,10 +1698,10 @@
         '¡Nivel ' +
         levelGrowth[1] +
         '! ' +
-        { Fortitude: 'Fortaleza', Agility: 'Agilidad', 'Arcane Power': 'Poder arcano' }[
+        { Fortitude: 'Fortaleza', Agility: 'Agilidad', Mischief: 'Travesura', 'Arcane Power': 'Poder arcano' }[
           levelGrowth[2]
         ] +
-        ' mejorado. Punto de entrenamiento disponible: pulsa C o entra en Entrenamiento de disciplinas.'
+        ' mejorado. Tienes un punto de talento.'
       );
     if (/^LEVEL \d+$/.test(piece)) return piece.replace('LEVEL ', 'NIVEL ');
     if (piece === 'Training point available') return 'Punto de entrenamiento disponible';
@@ -1963,8 +1967,6 @@
     commandHeld = false,
     commandContacts = new Map(),
     barracksGuideProbe = null,
-    firstTalentGuideHero = null,
-    firstTalentLearnedHero = null,
     focused = true,
     paused = false,
     charge = null,
@@ -3075,6 +3077,14 @@
     openMenu,
     closeMenu,
     practiceRecall,
+    skipLessons() {
+      game.skipTutorial();
+      recallPractice = null;
+      if (questGuide?.id === 'quest-barracks' || questGuide?.id?.startsWith('quest-tutorial-'))
+        clearWaypoint();
+      closeMenu();
+      updateHUD();
+    },
     showMap,
     finaleMenu,
     storyNavigate,
@@ -3293,7 +3303,7 @@
   const npePrefix = 'npe:v1:';
   let npeArrivalOwner = null;
   function npeEnabled() {
-    return game.s.discovered[npePrefix + 'enabled'] === true;
+    return game.s.discovered[npePrefix + 'enabled'] === true && !game.tutorialSkipped();
   }
   function npeDone(lesson) {
     return game.s.discovered[npePrefix + lesson] === true;
@@ -3644,20 +3654,15 @@
     }
     return barracksGuideProbe.key === key && barracksGuideProbe.ready;
   }
-  function firstTalentGuideReady() {
-    if (firstTalentGuideHero !== game.hero || firstTalentLearnedHero === game.hero) return false;
-    if (game.hero.talentPoints <= 0 ||
-        !game.hero.talents.some((rank, i) => rank < game.talentMaxRank(i))) {
-      firstTalentGuideHero = null;
-      return false;
-    }
-    return true;
+  function talentReminder() {
+    return npeDone('talentPending') && game.hero.talentPoints > 0 &&
+      game.hero.talents.some((rank, i) => rank < game.talentMaxRank(i));
   }
   function contextualMenuHint() {
     if (!activePlay() || sceneTransition || game.hero.hp <= 0 || game.peace ||
         game.s.mode === 'arena' || performance.now() < criticalNotices.quietAfter ||
         criticalNotices.active.some((notice) => notice.kind === 'warning')) return null;
-    if (firstTalentGuideReady() && !game.refugeThreat())
+    if (talentReminder() && game.hero.level === 2 && !game.tutorialSkipped() && !game.refugeThreat())
       return tr('One point raises a discipline by one rank. Open your hero panel → Talents.');
     if (barracksReadyForGuide())
       return tr('Safe plot available. Open your hero panel → Establish Basic Barracks (FREE).');
@@ -3680,7 +3685,7 @@
     const hint = contextual ? { text: contextual } : recallPractice && activePlay()
       ? { text: language === 'es' ? 'Pulsa Reagrupar para llamar a tus compañeros.' : 'Tap Recall squad to bring your companions back.' }
       : lesson;
-    $('menu-button').classList.toggle('tutorial-highlight', !!contextual &&
+    $('menu-button').classList.toggle('tutorial-highlight', (activePlay() && talentReminder()) || !!contextual &&
       !['critical', 'important'].includes(host.dataset.noticeTier));
     const visible = !statusUntil && (!host.textContent || host.dataset.noticeTier === 'tutorial');
     const movementLesson = visible && hint?.movementLesson === true;
@@ -4135,8 +4140,9 @@
   }
   function openMenu(title, description = '', actions = [], back = closeMenu, options = {}) {
     if (title === 'Talents' && game.hero.level >= 2 && game.hero.talentPoints > 0)
-      firstTalentLearnedHero = game.hero;
+      delete game.s.discovered[npePrefix + 'talentPending'];
     $('menu-button').classList.remove('tutorial-highlight');
+    menu?.dispose?.();
     const restored = menuPosition(title, back);
     bindingCapture = null;
     clearInput(true);
@@ -4295,6 +4301,12 @@
     if (restored && buttons[menuIndex] && !buttons[menuIndex].disabled)
       buttons[menuIndex].focus?.({ preventScroll: true });
     else $('modal').focus?.({ preventScroll: true });
+    if (menu.view === 'field-reference') {
+      descriptionHost.tabIndex = 0;
+      descriptionHost.setAttribute('role', 'document');
+      descriptionHost.setAttribute('aria-label', tr(title));
+      descriptionHost.focus?.({ preventScroll: true });
+    }
   }
   // The browser must receive a trusted click on the actual file input.
   // Preserve its stable DOM node and onchange handler between dialog rebuilds.
@@ -4608,6 +4620,7 @@
       input.key('menu') +
       (input.key('menu') === 'Esc' ? '' : ' / Esc') +
       '</small>';
+    if (platform.mode === 'phone') back.textContent = tr('Back');
     buttons.push(back);
     menuKeys.push('__back__');
     highlight();
@@ -4623,6 +4636,7 @@
     if (moveFocus) selected?.scrollIntoView({ block: 'nearest' });
   }
   function closeMenu() {
+    menu?.dispose?.();
     if (started && (!writerGuard.canWrite() || persistence.conflicted(game.s.mode))) {
       savedRunConflictMenu();
       return;
@@ -6430,7 +6444,7 @@
           'Equipment, Ranger support and Preparation Tonics.',
         ),
         action('Skill journal', () => skillBook(characterMenu)),
-        action('Talents', () => talents(characterMenu)),
+        action('Talents', () => talents(characterMenu), '', false, talentReminder()),
       ],
       openMain,
       { view: 'character' },
@@ -7806,12 +7820,14 @@
       action(
         'Map and travel routes',
         () => showMap(openMain),
-        language === 'es'
+        platform.mode === 'phone'
+          ? (language === 'es' ? 'Toca un marcador para ver la ruta.' : 'Tap a marker to preview the route.')
+          : language === 'es'
           ? 'Elige un destino en el mapa · Tecla: ' + mapKeyHint()
           : 'Choose a marked destination · Key: ' + mapKeyHint(),
       ),
       action('Quest journal', () => quests(false, openMain)),
-      action('Talents', () => talents(openMain), '', false, firstTalentGuideReady()),
+      action('Talents', () => talents(openMain), '', false, talentReminder()),
       action('Character', characterMenu),
       ...(game.s.phase === 'awakening'
         ? [
@@ -8118,6 +8134,13 @@
     }
     if (n.thornReport) {
       const lead = game.thornWitnessLead();
+      if (lead && !game.s.discovered['vale:last-report:' + lead.id]) {
+        // Keep the report, never a live position or a reference to the boss.
+        for (const key of Object.keys(game.s.discovered))
+          if (key.startsWith('vale:last-report:')) delete game.s.discovered[key];
+        game.s.discovered['vale:last-report:' + lead.id] = true;
+        save();
+      }
       openMenu(
         n.name,
         game.thornReport(true, lead),
@@ -8158,7 +8181,7 @@
     }
     if (
       n.kind === 'rest' &&
-      game.zoneId === 'vale' &&
+      !game.tutorialSkipped() && game.zoneId === 'vale' &&
       !game.s.discovered['vale:refuge-help:' + n.id]
     ) {
       refugeIntro(n);
@@ -8386,7 +8409,8 @@
   }
   function startNavigation(destination, label, choice, purpose = null) {
     if (game.hero.order?.type !== 'move') return;
-    game.recordBoardTutorialStep('navigationUsed');
+    if (purpose === 'map' || purpose === 'map-report') game.recordBoardTutorialStep('navigationUsed');
+    if (purpose === 'map-report') purpose = 'thorn-witness';
     // Only this explicitly selected map journey has automatic-travel priority.
     // A targeted but out-of-range skill must not replace it with a chase order.
     game.hero.order.navigation = true;
@@ -8745,242 +8769,330 @@
   }
 
   // prettier-ignore
-  function showMap(back = closeMenu) {
+  // Draw the authored geography only when a map opens or changes size.
+  // Keep labels, selection and route previews off the terrain layer.
+  function atlasTerrain(ctx, width, height, project, outside) {
+    const i = game.regionIndex(), rules = Campaign.rules;
+    const [ground, wood] = [
+      ['#435e49','#263f36'], ['#395757','#243e40'], ['#635e54','#41473a'],
+      ['#73563f','#4a4032'], ['#503e50','#352f41'],
+    ][i] || ['#43444a','#28373a'];
+    ctx.fillStyle = outside ? ground : '#453e49';
+    ctx.fillRect(0, 0, width, height);
+    const path = (points, color, weight) => {
+      ctx.beginPath();
+      points.map(project).forEach(({x,y}, j) => j ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = weight;
+      ctx.lineJoin = ctx.lineCap = 'round';
+      ctx.stroke();
+    };
+    if (outside) {
+      ctx.save();
+      const origin = project({x:0,y:0}), size = game.zoneSize();
+      ctx.translate(origin.x, origin.y);
+      ctx.scale((width-2*origin.x)/size, (height-2*origin.y)/size);
+      const oval = (x,y,a,b) => {
+        ctx.beginPath();
+        ctx.ellipse(x,y,a,b,0,0,Math.PI*2);
+        ctx.fill();
+      };
+      for (const p of rules.landforms[i]) {
+        ctx.fillStyle = /rise|bank|basin/.test(p.kind) ? '#11132626' : '#fbdb8e18';
+        if (p.shape === 'poly') {
+          ctx.beginPath();
+          p.points.forEach(([x,y]) => ctx.lineTo(x,y));
+          ctx.fill();
+        } else if (p.shape === 'ellipse') oval(p.x,p.y,p.rx,p.ry);
+        else ctx.fillRect(p.x1,p.y1,p.x2-p.x1,p.y2-p.y1);
+      }
+      for (const [x,y,a,b] of rules.forests[i]) {
+        ctx.fillStyle = wood;
+        oval(x,y,a,b);
+        ctx.fillStyle = '#d1e5943b';
+        for (let row=-2;row<=2;row++) for (let col=-2;col<=2;col++) {
+          if (row*row+col*col > 5) continue;
+          const u=x+(col+.25*(row%2))*a*.32, v=y+row*b*.34;
+          ctx.beginPath();
+          ctx.moveTo(u-14,v+14); ctx.lineTo(u,v-23); ctx.lineTo(u+14,v+14); ctx.fill();
+        }
+      }
+      // Greenwood uses individual trees in place of the other regions' forest patches.
+      if (!rules.forests[i].length) {
+        ctx.fillStyle=wood;
+        for (const p of game.zone().props)
+          if (p.greenwoodNature==='tree') oval(p.x,p.y,21,25);
+      }
+      const ink = kind => kind === 'lava' ? '#bd553a' :
+        ['rain-pools','water'].includes(kind) ? '#285571' : '#292636';
+      for (const p of rules.terrain[i]) {
+        ctx.fillStyle = ink(p.kind);
+        if (p.pools) for (const a of p.pools) oval(a.x,a.y,a.rx || a.r,a.ry || a.r);
+        else if (p.r) oval(p.x,p.y,p.r,p.r);
+        else {
+          let top = p.y1;
+          for (const [lo,hi] of p.gaps || []) {
+            ctx.fillRect(p.x1,top,p.x2-p.x1,lo-top);
+            top=hi;
+          }
+          ctx.fillRect(p.x1,top,p.x2-p.x1,p.y2-top);
+        }
+      }
+      const barrier = rules.barriers[i], [,,start,end] = barrier.bounds;
+      const banks = [];
+      for (let y=start;y<end;y+=16) banks.push([...rules.channelBanks(i,y),y]);
+      banks.push([...rules.channelBanks(i,end),end]);
+      ctx.fillStyle = ink(barrier.kind);
+      ctx.beginPath();
+      banks.forEach(([left,,y]) => ctx.lineTo(left,y));
+      banks.reverse().forEach(([,right,y]) => ctx.lineTo(right,y));
+      ctx.fill();
+      for (const [low,high] of barrier.gaps) {
+        const y=(low+high)/2, [a,b]=rules.channelBanks(i,y);
+        ctx.fillStyle='#bb9061';
+        ctx.fillRect(a-7,y-20,b-a+14,40);
+      }
+      ctx.restore();
+      const bridge = rules.greenwoodLayout?.millBridge;
+      if (i===0 && bridge) path([bridge.from,bridge.to],'#bb9061',6);
+    } else {
+      const step = game.zoneSize()/60;
+      ctx.fillStyle='#25202e';
+      for (let x=0;x<60;x++) for (let y=0;y<60;y++) {
+        if (!game.blocked((x+.5)*step,(y+.5)*step,game.zoneId,0,true)) continue;
+        const a=project({x:x*step,y:y*step}), b=project({x:(x+1)*step,y:(y+1)*step});
+        ctx.fillRect(a.x,a.y,b.x-a.x+1,b.y-a.y+1);
+      }
+    }
+    for (const road of game.zone().roads || []) {
+      path(road,'#31262580',5);
+      path(road,'#d9bd89',2.3);
+    }
+  }
+
+  function showMap(back = closeMenu, focusQuest = null) {
     startupEvent('map-opened', {zone:game.zoneId});
     if (game.s.mode === 'arena') return arenaDestinations();
     game.recordBoardTutorialStep('mapOpened');
-    const zone = game.zone();
-    const room = game.supplyRoom();
-    const side = game.sideDungeon();
-    const region = game.definition();
-    const destinations = game.mapDestinations();
-
-    let selected = null;
-    let route = null;
-    // Preserve the native nearest-first order within each category while
-    // giving long map lists predictable landmarks. This never reveals hidden
-    // bosses or services: only mapDestinations() supplies the entries.
-    const groupFor = (place) =>
-      place.kind === 'transport' || place.kind === 'exit'
-        ? 'Travel routes'
-        : place.kind === 'dungeon' || place.sideDungeon
-          ? 'Dungeon entrances'
-          : place.kind === 'rest' || place.kind === 'barracks'
-            ? 'Towns and camps'
-            : 'Places and threats';
-    const groups = ['Towns and camps', 'Travel routes', 'Dungeon entrances', 'Places and threats'];
-    const orderedPlaces = groups.flatMap((name) =>
-      destinations.filter((place) => groupFor(place) === name),
-    );
-    const choices = [
-      action(
-        'Navigate to selected',
-        () => {
-          if (!selected) return;
-          // Begin the new order after the dialog releases its held input.
-          const latest = findRoute(selected);
-          if (!latest) {
-            status('No walkable route to ' + selected.name + '.');
-            return;
-          }
-          closeMenu();
-          if (PrototypeInput.requestMove(game, latest.point)) {
-            startNavigation(selected, selected.name, latest);
-            status('Walking to ' + selected.name + '.');
-          } else status('Route blocked. Choose another destination.');
-        },
-        '',
-        true,
-      ),
-      ...groups.flatMap((group) => {
-        const places = orderedPlaces.filter((place) => groupFor(place) === group);
-        return places.length
-          ? [
-              menuControls.section(group),
-              ...places.map((place) =>
-                action(
-                  (place.icon || '•') + ' ' + place.name,
-                  () => choose(place),
-                  place.kind === 'transport'
-                    ? 'Walk to the travel service; choose your journey there.'
-                    : place.kind === 'dungeon' || place.sideDungeon
-                      ? 'Walk to the entrance, then interact to enter.'
-                      : '',
-                ),
-              ),
-            ]
-          : [];
-      }),
-      ...(navigationGuide || questGuide
-        ? [
-            action('Clear waypoint', () => {
-              clearWaypoint();
-              closeMenu();
-            }),
-          ]
-        : []),
-    ];
-    openMenu((room?.name || side?.name || region.name) + ' map', 'Choose a place, then select Navigate.', choices, back);
-    $('modal').setAttribute('data-view', 'map');
-    // Section headings do not participate in keyboard action indices.
-    const mapButtons = Array.from($('modal-actions').children).filter(
-      (node) => typeof node.onclick === 'function',
-    );
-    const go = mapButtons[0];
-    go.classList.add('route-go');
-    go.setAttribute('aria-live', 'polite');
-    orderedPlaces.forEach((_, index) =>
-      mapButtons[index + 1].setAttribute('aria-pressed', 'false'),
-    );
-    const map = document.createElement('canvas');
-    map.width = 480;
-    map.height = 320;
-    map.setAttribute('aria-label', tr('Map of the current area. Select a place to navigate.'));
-    $('modal-description').append(map);
-    const ctx = map.getContext('2d');
-    const size = game.zoneSize();
-    const sx = (x) => (x / size) * map.width;
-    const sy = (y) => (y / size) * map.height;
-
-    function findRoute(place) {
-      return game.navigationTarget(place);
+    const region = game.definition(), outside = game.zoneId === region.id;
+    const local = (en,es) => language === 'es' ? es : en;
+    const label = n => {
+      if (n.family === 'side-vale-cellars' || n.id === 'side-vale-cellars')
+        return local('Old Orchard Cellars','Antiguas bodegas del huerto');
+      if (n.kind === 'transport' && n.direction && language === 'es') {
+        const next = D.regions[game.regionIndex()+n.direction];
+        if (next) return (n.direction > 0 ? 'Viaje a ' : 'Regreso a ') + tr(next.name);
+      }
+      if (n.thornReport) return local(n.name,'Testigo del camino');
+      if (n.id==='port') return local('Departure point','Punto de partida');
+      return tr(n.name || n.kind || 'Map');
+    };
+    const s = game.s, places = game.mapDestinations().filter(n => !n.hidden && !n.thornFootprint);
+    const find = n => places.find(p => (n.id != null && p.id === n.id) || (p.x===n.x && p.y===n.y));
+    const regional = game.questDefs().filter(q => q.region===region.id && !q.tutorial);
+    if (outside && regional.some(q=>q.sites?.includes('port'))) {
+      const [x,y]=D.ports[game.regionIndex()];
+      if (!find({id:'port',x,y})) places.push({x,y,id:'port',kind:'landmark'});
     }
-
-    function drawMap() {
-      ctx.fillStyle = D.colors[game.regionIndex()] || '#263d40';
-      ctx.fillRect(0, 0, map.width, map.height);
-      ctx.strokeStyle = '#e0ddb21b';
-      ctx.lineWidth = 1;
-      for (let x = 40; x < map.width; x += 40) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, map.height);
-        ctx.stroke();
-      }
-      for (let y = 40; y < map.height; y += 40) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(map.width, y);
-        ctx.stroke();
-      }
-      for (let x = 0; x < size; x += 60)
-        for (let y = 0; y < size; y += 60)
-          if (game.blocked(x, y, game.zoneId, 0, true)) {
-            const cliff = region.id === 'highlands' && Campaign.rules.terrain[2].some(p => p.kind === 'cliff' && x > p.x1 && x < p.x2 && y > p.y1 && y < p.y2);
-            ctx.fillStyle = game.isDungeon() || cliff ? '#78807d' : '#355d72';
-            ctx.fillRect(sx(x), sy(y), sx(60) + 1, sy(60) + 1);
-          }
-      ctx.fillStyle = game.isDungeon() ? '#59615d' : '#77715a';
-      for (const prop of zone.props.filter(p => !p.decorative && p.r > 0)) {
-        ctx.beginPath();
-        ctx.ellipse(sx(prop.x), sy(prop.y), Math.max(1,sx(prop.r)), Math.max(1,sy(prop.r)), 0, 0, Math.PI*2);
-        ctx.fill();
-      }
-      ctx.strokeStyle = '#d9c898';
-      ctx.lineWidth = 2.5;
-      for (const road of zone.roads || []) {
-        ctx.beginPath();
-        road.forEach((point, index) =>
-          index
-            ? ctx.lineTo(sx(point.x), sy(point.y))
-            : ctx.moveTo(sx(point.x), sy(point.y)),
-        );
-        ctx.stroke();
-      }
-      if (route) {
-        ctx.strokeStyle = '#8ee7d0';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(sx(game.hero.x), sy(game.hero.y));
-        for (const point of route.path) ctx.lineTo(sx(point.x), sy(point.y));
-        ctx.stroke();
-      }
-      for (const place of destinations) {
-        const isPicked = place === selected;
-        const x = sx(place.x);
-        const y = sy(place.y);
-        ctx.beginPath();
-        ctx.arc(x, y, isPicked ? 7 : 4, 0, Math.PI * 2);
-        ctx.fillStyle =
-          place.kind === 'boss'
-            ? '#e78d82'
-            : place.kind === 'barracks'
-              ? '#e0c183'
-              : '#b7e1d5';
-        ctx.fill();
-        ctx.lineWidth = isPicked ? 2.5 : 1;
-        ctx.strokeStyle = isPicked ? '#ffffff' : '#142a32';
-        ctx.stroke();
-      }
-      ctx.beginPath();
-      ctx.arc(sx(game.hero.x), sy(game.hero.y), 6, 0, Math.PI * 2);
-      ctx.strokeStyle = '#fff2bd';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(sx(game.hero.x) - 9, sy(game.hero.y));
-      ctx.lineTo(sx(game.hero.x) + 9, sy(game.hero.y));
-      ctx.moveTo(sx(game.hero.x), sy(game.hero.y) - 9);
-      ctx.lineTo(sx(game.hero.x), sy(game.hero.y) + 9);
-      ctx.stroke();
-      ctx.strokeStyle = '#d9c898';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(0.5, 0.5, map.width - 1, map.height - 1);
+    if (outside) for (const n of game.visibleNPCs()) {
+      if (n.kind==='landmark' && !n.hidden && !n.internalSite && !find(n)) places.push(n);
     }
-
-    function choose(place) {
-      selected = place;
-      route = findRoute(place);
-      go.disabled = !route;
-      go.textContent = tr(route ? 'Navigate · ' + place.name : 'No route · ' + place.name);
-      orderedPlaces.forEach((candidate, index) => {
-        const button = mapButtons[index + 1];
-        const picked = candidate === place;
-        button.classList.toggle('route-picked', picked);
-        button.setAttribute('aria-pressed', String(picked));
-      });
-      // Section headings are DOM siblings, not keyboard menu actions.
-      // Match the selected real action, including grouped destination lists.
-      menuIndex = buttons.indexOf(mapButtons[orderedPlaces.indexOf(place) + 1]);
+    const pins = new Map();
+    const isMain = q => q.kind==='rescue' || q.requiresRescues;
+    const quests = [...game.activeTutorialQuests(), ...regional];
+    if (focusQuest && !quests.some(q => q.id===focusQuest)) {
+      const q=game.questDefs().find(q => q.id===focusQuest && !q.tutorial);
+      if (q) quests.push(q);
+    }
+    for (const q of quests) {
+      if (q.kind==='patrol' || q.kind==='night' && !outside) continue;
+      const n=q.kind==='night' && q.region===region.id && !s.quests[q.id]?.paid && !s.quests[q.id]?.closedByPeace
+        ? places.find(p=>p.id==='night-site') : game.questDestination(q.id);
+      if (!n || n.hidden || n.internalSite || n.type==='mob' || n.thornFootprint || !Number.isFinite(n.x) || !Number.isFinite(n.y)) continue;
+      const place=find(n) || {...n, name:n.name || q.name};
+      if (!places.includes(place)) places.push(place);
+      if (!pins.has(place)) pins.set(place,[]);
+      pins.get(place).push(q);
+    }
+    if (game.zoneId==='vale' && !s.keys.thorn && !s.rescued.thorn && !game.peace) {
+      const patrol=Campaign.rules.thornPatrol;
+      const leg=patrol.route.findIndex((_,i) => s.discovered['vale:last-report:thorn-lead-'+i]);
+      if (leg>=0) {
+        const [x,y]=patrol.route[leg];
+        places.push({x,y,id:'thorn-lead-'+leg,kind:'report',name:patrol.names[leg]});
+      }
+    }
+    const explored = p => s.discovered[region.id+':'+p.id] || (p.sideDungeon && s.criticalCodices?.[p.family]);
+    const discoverable = p => (p.kind==='landmark' && !p.thornReport) || p.sideDungeon;
+    const unknown = p => discoverable(p) && !explored(p) && !pins.has(p);
+    const name = p => unknown(p) ? local('Unexplored site','Lugar sin explorar') : label(p);
+    const area=game.supplyRoom() || game.sideDungeon() || (outside ? region : {name:game.boss(game.zoneId)?.place || region.name});
+    openMenu(local(label(area)+' map','Mapa de '+label(area)), '', [], back, {view:'atlas'});
+    const root=$('modal-description'), card=$('modal-actions'), close=$('close-button');
+    card.setAttribute('aria-live','polite');
+    close.textContent=tr('Back');
+    const add=(host,tag,cls,txt='') => {
+      const el=document.createElement(tag);
+      el.className=cls; el.textContent=txt; host.append(el);
+      return el;
+    };
+    const button=(host,cls,txt,click) => {
+      const b=add(host,'button',cls,txt);
+      b.type='button';
+      b.onclick=event => {
+        if (!writerGuard.canWrite() || persistence.conflicted(game.s.mode)) return savedRunConflictMenu();
+        click(event);
+      };
+      b.onfocus=() => { menuIndex=buttons.indexOf(b); highlight(); };
+      return b;
+    };
+    const canvas=add(root,'canvas','atlas-ground'), overlay=add(root,'canvas','atlas-route');
+    const tools=add($('modal'),'div','atlas-tools');
+    const markers=new Map();
+    let selected=null, route=null, legend=false, project;
+    const key=button(tools,'atlas-key',local('Legend','Leyenda'), () => {
+      if (legend) return dismiss();
+      dismiss();
+      legend=true;
+      add(card,'h3','',local('Map key','Leyenda'));
+      add(card,'p','',local('● You   ◆ Main story   ✦ Quest\n? Unexplored   ✓ Visited','● Tú   ◆ Historia   ✦ Misión\n? Sin explorar   ✓ Visitado'));
+      const sites=places.filter(discoverable);
+      const volumes=sites.filter(p=>p.sideDungeon);
+      if (volumes.length) add(card,'p','',local('Codices collected','Códices obtenidos')+' · '+volumes.filter(p=>s.criticalCodices?.[p.family]).length+'/'+volumes.length);
+      const rescues=regional.filter(q => q.kind==='rescue');
+      if (outside && sites.length) add(card,'p','',local('Sites visited','Lugares visitados')+' · '+sites.filter(explored).length+'/'+sites.length);
+      if (rescues.length) add(card,'p','',local('Specialists rescued','Especialistas rescatados')+' · '+rescues.filter(q => s.rescued[q.target]).length+'/'+rescues.length);
+      add(card,'p','',local('Choose a marker to see the route.','Elige un marcador para ver la ruta.'));
+      finishCard(key);
+    });
+    if (questGuide || navigationGuide) button(tools,'',local('Clear route','Quitar ruta'),e => {
+      clearWaypoint(); e.currentTarget.remove(); sync(key);
+    });
+    function sync(target) {
+      buttons=[...markers.values(),...tools.querySelectorAll('button'),...card.querySelectorAll('button'),close];
+      menuKeys=buttons.map((b,i) => b===close ? '__back__' : 'atlas-'+i);
+      menuIndex=Math.max(0,buttons.indexOf(target));
       highlight();
-      drawMap();
     }
-
-    // A canvas tap selects ONLY a listed destination, never an arbitrary
-    // ground coordinate. Compare distances in displayed CSS pixels, not
-    // intrinsic map pixels, so narrow/landscape layouts have equal accuracy.
-    // A close tie is intentionally left unselected: use the named list row.
-    let touchMapContact = false;
-    map.style.touchAction = 'manipulation';
-    map.onpointerdown = (event) => {
-      touchMapContact = event.pointerType === 'touch' || event.pointerType === 'pen';
-    };
-    map.onpointercancel = () => { touchMapContact = false; };
-    map.onclick = (event) => {
-      const touch = touchMapContact ||
-        event.pointerType === 'touch' || event.pointerType === 'pen';
-      touchMapContact = false;
-      const rect = map.getBoundingClientRect();
-      if (!rect.width || !rect.height || !Number.isFinite(event.clientX) ||
-          !Number.isFinite(event.clientY)) return;
-      const x = event.clientX - rect.left, y = event.clientY - rect.top;
-      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
-      const radius = touch ? 22 : 12;
-      const nearby = destinations
-        .map((place) => ({
-          place,
-          distance: Math.hypot(
-            sx(place.x) * rect.width / map.width - x,
-            sy(place.y) * rect.height / map.height - y,
-          ),
-        }))
-        .sort((a, b) => a.distance - b.distance);
-      if (!nearby.length || nearby[0].distance > radius) return;
-      if (nearby[1] && nearby[1].distance <= radius &&
-          nearby[1].distance - nearby[0].distance < 8) return;
-      choose(nearby[0].place);
-    };
-    drawMap();
+    function dismiss() {
+      const previous=markers.get(selected) || key;
+      selected=route=null; legend=false;
+      card.replaceChildren(); card.removeAttribute('data-side');
+      for (const b of markers.values()) b.setAttribute('aria-pressed','false');
+      paint(); sync(previous);
+      previous.focus({preventScroll:true});
+    }
+    function finishCard(target) {
+      button(card,'atlas-dismiss',local('Hide','Ocultar'),dismiss);
+      card.scrollTop=0;
+      const first=card.querySelector('button');
+      sync(first || target);
+      first?.focus({preventScroll:true});
+    }
+    function select(p) {
+      if (selected===p) return dismiss();
+      legend=false;
+      selected=p; route=game.navigationTarget(p);
+      for (const [n,b] of markers) b.setAttribute('aria-pressed',String(p===n));
+      card.replaceChildren();
+      add(card,'h3','',name(p));
+      const notes={
+        rest:local('Rest and recover your company.','Descansa y recupera a tu compañía.'),
+        transport:local('Walk to the departure point.','Ve al punto de partida.'),
+        report:local('Thornfang was seen nearby. He moves.','Vieron a Thornfang por aquí. No se queda quieto.'),
+        dungeon:local('Dungeon entrance','Entrada a la mazmorra'),
+        barracks:tr('Barracks'), exit:local('Return to the region','Volver a la región'),
+      };
+      if (p.sideDungeon && s.criticalCodices?.[p.family])
+        add(card,'p','',local('Codex collected','Códice obtenido'));
+      else if (p.thornReport) add(card,'p','',local('Ask where Thornfang was last seen.','Pregunta dónde vieron a Thornfang.'));
+      else if (notes[p.kind]) add(card,'p','',notes[p.kind]);
+      if (route) button(card,'atlas-go',local('Navigate','Ir'),() => {
+        const latest=game.navigationTarget(p);
+        if (!latest) return status(local('No walkable route.','No hay camino disponible.'));
+        closeMenu();
+        if (PrototypeInput.requestMove(game,latest.point)) {
+          startNavigation(p,name(p),latest,p.kind==='report'?'map-report':'map');
+          status(local('Walking to ','En camino a ')+name(p)+'.');
+          save();
+        }
+      });
+      else add(card,'p','',local('No walkable route.','No hay camino disponible.'));
+      for (const q of pins.get(p) || []) {
+        add(card,'h4','',tr(q.name));
+        add(card,'p','',tr(game.questProgress(q)));
+        button(card,'',local('Track quest','Seguir misión'),()=>storyNavigate(p,q.name,q.id));
+      }
+      paint(); finishCard(markers.get(p));
+    }
+    const icons={rest:'⌂',transport:'⇄',dungeon:'▲',mini:'⚑',barracks:'⚐',boss:'⚔',exit:'↩',report:'◎'};
+    for (const p of places) {
+      const qs=pins.get(p) || [], main=qs.some(isMain);
+      const icon=unknown(p) ? '?' : icons[p.kind] || (p.thornReport ? '!' : '◇');
+      const b=button(root,'atlas-pin',icon,()=>select(p));
+      const tag=main ? '◆' : qs.length ? '✦' : discoverable(p) && explored(p) ? '✓' : '';
+      if (tag) add(b,'span',main?'primary':'',tag);
+      b.title=name(p);
+      b.setAttribute('aria-label',[name(p),...qs.map(q=>tr(q.name))].join(' · '));
+      b.setAttribute('aria-pressed','false');
+      markers.set(p,b);
+    }
+    function paint() {
+      if (!project) return;
+      const c=overlay.getContext('2d');
+      c.clearRect(0,0,root.clientWidth,root.clientHeight);
+      const hero=project(game.hero);
+      if (route) {
+        c.beginPath(); c.moveTo(hero.x,hero.y);
+        for (const p of route.path) { const {x,y}=project(p); c.lineTo(x,y); }
+        c.strokeStyle='#91ffde'; c.lineWidth=3; c.setLineDash([7,4]); c.stroke(); c.setLineDash([]);
+      }
+      for (const [p,b] of markers) {
+        const {x,y}=project(p), u=parseFloat(b.style.left),v=parseFloat(b.style.top);
+        if (Math.hypot(u-x,v-y)>16) {
+          c.strokeStyle='#ffe3aa'; c.lineWidth=1; c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); c.stroke();
+          c.fillStyle='#ffe3aa'; c.fillRect(x-2,y-2,4,4);
+        }
+        if (selected===p) card.dataset.side=u>root.clientWidth/2?'left':'right';
+      }
+      c.beginPath(); c.arc(hero.x,hero.y,6,0,Math.PI*2);
+      c.fillStyle='#70ffe2'; c.fill(); c.strokeStyle='#17252d'; c.lineWidth=2; c.stroke();
+    }
+    function layout() {
+      const w=root.clientWidth,h=root.clientHeight, scale=Math.min(2,window.devicePixelRatio || 1);
+      if (!w || !h) return;
+      for (const layer of [canvas,overlay]) {
+        layer.width=Math.round(w*scale); layer.height=Math.round(h*scale);
+        layer.getContext('2d').scale(scale,scale);
+      }
+      const size=game.zoneSize();
+      project=p=>({x:26+p.x*(w-52)/size,y:26+p.y*(h-52)/size});
+      atlasTerrain(canvas.getContext('2d'),w,h,project,outside);
+      const occupied=[project(game.hero)];
+      for (const [p,b] of markers) {
+        const a=project(p);
+        let u=a.x,v=a.y;
+        for (let j=0;j<350;j++) {
+          const r=7*Math.sqrt(j), angle=j*2.4;
+          u=Math.max(23,Math.min(w-23,a.x+r*Math.cos(angle)));
+          v=Math.max(23,Math.min(h-23,a.y+r*Math.sin(angle)));
+          if (occupied.every((o,k)=>Math.max(Math.abs(o.x-u),Math.abs(o.y-v)) >= (k?45:30))) break;
+        }
+        occupied.push({x:u,y:v});
+        b.style.left=u+'px'; b.style.top=v+'px';
+      }
+      paint();
+    }
+    canvas.onclick=dismiss;
+    // A keyboard user can close the preview before moving to a covered pin.
+    menu.back=()=>(selected || legend) ? dismiss() : back();
+    const observer=new ResizeObserver(layout);
+    observer.observe(root);
+    menu.dispose=()=>{observer.disconnect();tools.remove();card.removeAttribute('data-side');card.removeAttribute('aria-live');};
+    layout();
+    const initial=focusQuest && places.find(p=>pins.get(p)?.some(q=>q.id===focusQuest));
+    if (initial) select(initial);
+    else sync(places.length ? markers.get(places[0]) : key);
   }
   $('squad-button').onclick = (e) => {
     audio.unlock();
@@ -9943,7 +10055,7 @@
     // Reading text owns its native scrolling keys. Tab/Escape still use the
     // dialog route; Enter must never activate an action behind focused prose.
     if (
-      menu?.view === 'archive-reading' &&
+      ['archive-reading', 'field-reference'].includes(menu?.view) &&
       document.activeElement === $('modal-description') &&
       [
         'ArrowUp',
@@ -9982,7 +10094,7 @@
         // let keyboard focus escape to the game underneath the open dialog.
         const descendants = Array.from(
           $('modal').querySelectorAll?.(
-            menu.view === 'archive-reading'
+            ['archive-reading', 'field-reference'].includes(menu.view)
               ? 'button, input, select, textarea, summary, [role="document"][tabindex="0"]'
               : 'button, input, select, textarea',
           ) || [],
@@ -10488,9 +10600,6 @@
     // completion or restored run must not lose observations before the next frame.
     for (const n of (game.notices || []).splice(0))
       if (n.id > state.lastId) {
-        if (n.firstTalentLesson && n.heroClass === game.hero.class &&
-            game.s.mode !== 'arena' && firstTalentLearnedHero !== game.hero)
-          firstTalentGuideHero = game.hero;
         // Repeated routine feedback replaces the previous routine receipt.
         if (n.kind === 'feedback') {
           state.waiting = state.waiting.filter((p) => p.kind !== 'feedback');
@@ -10503,10 +10612,10 @@
     const validVisit = (n) =>
       n.scope !== 'visit' || (n.zone === game.zoneId && n.visit === game.noticeVisit);
     const actionable = (n) =>
-      !n.requiresTalentPoints ||
+      !(n.tutorialArrival && game.tutorialSkipped()) && (!n.requiresTalentPoints ||
       (n.heroClass === game.hero.class &&
         game.hero.talentPoints > 0 &&
-        game.hero.talents.some((rank, i) => rank < game.talentMaxRank(i)));
+        game.hero.talents.some((rank, i) => rank < game.talentMaxRank(i))));
     const relevant = (n) =>
       actionable(n) && validVisit(n) && (n.scope !== 'region' || n.region === game.definition().id);
     // Regional lore waits for a return to its own region. Local warnings and
