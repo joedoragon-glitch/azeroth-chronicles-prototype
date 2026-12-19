@@ -103,13 +103,15 @@ npm run dev
 
 Open **http://127.0.0.1:8080/** for desktop or **http://127.0.0.1:8080/phone.html** for phone presentation. No third-party packages are required at runtime; npm installs development tools.
 
-For a scoped change, run the **affected focused tests** and relevant build check rather than defaulting to a full browser matrix. For example:
+Before running local tests, preview the checks assigned to the [focused PR workflow](.github/workflows/focused-deploy.yml). Substitute the actual target branch or base commit for `origin/main`.
 
 ```sh
-node scripts/build.cjs --check --site
+node .github/scripts/focused-ci.cjs --plan origin/main
 ```
 
-Normal pull requests use [focused checks](.github/workflows/focused-deploy.yml); the [comprehensive browser/game workflow](.github/workflows/pages.yml) is **manual and requires explicit owner approval**. A successful push to `main` can trigger GitHub Pages publication. Work on a feature branch, preserve existing saves and assets, and do not merge or deploy without current authorization. Use the [engineering change workflow](docs/MECHANIC_DEVELOPMENT.md) for approved gameplay, audio, UI and other changes: source ownership, focused tests, lifecycle checks, documentation, recoverable handoffs and explicit release authorization.
+The preview runs no tests. Generate changed assets and check formatting locally. Let GitHub verify the build and run the selected tests. Check for separate browser jobs before scheduling extra work. Run local checks for diagnosis, uncovered behavior or unavailable CI. See the [engineering workflow](docs/MECHANIC_DEVELOPMENT.md#4-test-what-changed-and-protect-existing-behavior) for evidence reuse and handoffs.
+
+Work on a feature branch and preserve existing saves. The [comprehensive browser/game workflow](.github/workflows/pages.yml) is **manual and requires explicit owner approval**. Merging and publishing each require authorization. A successful main push can publish Pages unless its commit message includes `[no-pages]`.
 
 ## Project documentation
 

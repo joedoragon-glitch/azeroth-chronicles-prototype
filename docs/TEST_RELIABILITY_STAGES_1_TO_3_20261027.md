@@ -85,9 +85,9 @@ Record results as **passed / failed / not run / needs further verification** wit
 
 **Stage 5 — Lean pre-CI development procedure (proposed, not approved for implementation).** Before candidate publication: verify changed contracts, native preconditions, original affected suites, expected-value review and exact build on current base; avoid duplicate checking of unchanged results. Measure repeat failures and diagnostic overhead. Reassess scope and necessity after Stage 1–3.
 
-## Handoff for another session
+## Historical handoff · stages 1–3
 
-Open this PR and read this document; recheck `main`, PR branch head and CI. Then inspect changed `focused-ci.cjs`, policy tests, selected fixture helpers and original tests. Continue on **this PR**, not a parallel test map. Read audit notes at document end or PR comments for exact remaining work. Do not interpret this document as approval to merge, deploy, alter gameplay or run the manual full suite. Never use a previous task approval for a future stage.
+The original instruction to resume the implementation PR applied to that audit only. The Stage 5 proposal above is not a mandatory local preflight. For current work, use the [validation policy](MECHANIC_DEVELOPMENT.md#4-test-what-changed-and-protect-existing-behavior) and the active feature PR. Inspect existing results before scheduling checks. Preserve the original audit evidence below.
 
 ## Stage 1–3 implementation and independent post-implementation audit
 
