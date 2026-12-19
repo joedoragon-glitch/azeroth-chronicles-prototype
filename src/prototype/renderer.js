@@ -2798,7 +2798,9 @@
           // for idle hostiles, including undiscovered bosses.
           if (entity.interactionOnly || (kind === 'enemy' && !enemyHudVisible(entity))) continue;
           const e = presentEntity(entity, kind);
-          if (e.presentation === 'scout-tracks' || !worldLabelVisible(e)) continue;
+          if (e.presentation === 'scout-tracks') continue;
+          if (kind === 'npc' && millhavenCue(e, townCue)) townCue.point = screen(e);
+          if (!worldLabelVisible(e)) continue;
           const p = screen(e);
           if (p.x < -40 || p.x > canvas.width + 40 || p.y < -100 || p.y > canvas.height + 100)
             continue;
@@ -2923,12 +2925,14 @@
           ctx.shadowBlur = 0;
         }
         if (kind === 'enemy' && !slot) drawCombatName(ctx, e, p, null);
-        if (kind === 'npc' && millhavenCue(e, townCue)) drawQuestCue(p);
       }
       ctx.restore();
     }
     function millhavenCue(entity, townCue) {
-      if (!townCue) return false;
+      // Guidance has its own reach. Neither NPC labels nor hostile health
+      // plates decide when a player can spot the next objective.
+      if (!townCue || Math.hypot(entity.x - game.hero.x, entity.y - game.hero.y) > 286)
+        return false;
       const board = entity.kind === 'quests' && entity.id === 'board';
       const supplies = entity.kind === 'supplier';
       const refuge = entity.kind === 'rest' && entity.id === 'rest';
@@ -2951,9 +2955,16 @@
       return false;
     }
     function drawQuestCue(p) {
+      if (!p || p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) return;
+      // On a short viewport put the marker beside the NPC if its normal
+      // position above the roof would be behind the tutorial banner.
+      const beside = p.y - 80 < 74;
+      const x = beside ? p.x + (p.x < canvas.width / 2 ? 31 : -31) : p.x;
+      const y = beside ? Math.max(74, p.y - 26) : p.y - 80;
+      ctx.save();
       ctx.fillStyle = '#f9ce72';
       ctx.beginPath();
-      ctx.arc(p.x, p.y - 80, 16, 0, Math.PI * 2);
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#fff1b4';
       ctx.lineWidth = 2;
@@ -2961,7 +2972,8 @@
       ctx.fillStyle = '#19291e';
       ctx.font = 'bold 23px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText('!', p.x, p.y - 72);
+      ctx.fillText('!', x, y + 8);
+      ctx.restore();
     }
     function drawArenaBoundary() {
       if (game.s.mode !== 'arena') return;
@@ -3093,6 +3105,7 @@
       drawBlockCues();
         targetGuidance();
         drawNavigationRoute();
+        drawQuestCue(townCue?.point);
         drawPausePresentation();
         if (overlayMark) {
           overlayMark('remainingCombatCues');
@@ -3432,7 +3445,7 @@
             if (slot) ctx.fillText(name, slot.x, slot.y, Math.min(slot.width, width || slot.width));
             ctx.shadowBlur = 0;
           }
-          if (millhavenCue(e, townCue)) drawQuestCue(p);
+          if (millhavenCue(e, townCue)) townCue.point = p;
         }
         if (sceneryPlaceName(e) && worldLabelVisible(e)) {
           const slot = labelSlots.get(e);
@@ -3567,6 +3580,7 @@
       drawBlockCues();
       targetGuidance();
       drawNavigationRoute();
+      drawQuestCue(townCue?.point);
       drawPausePresentation();
       finishPhase('effects');
     }

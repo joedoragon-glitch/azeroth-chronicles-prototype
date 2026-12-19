@@ -48,7 +48,7 @@ function shell(language, heroClass = 'paladin', options = {}) {
         contains: (x) => classes.has(x),
         toggle: (x, v) => (v ? classes.add(x) : classes.delete(x)),
       },
-      getContext: () => ctx,
+      getContext() { ctx.canvas=this; return ctx; },
       prepend(...x) {
         this.children.unshift(...x);
       },
@@ -165,7 +165,7 @@ function shell(language, heroClass = 'paladin', options = {}) {
   if (options.Date) scope.Date = options.Date;
   if (options.pixi) scope.PrototypePixiExperimental = options.pixi;
   if (options.graphicsGuard) scope.AzerothRendererSwitchGuard = options.graphicsGuard;
-  scope.PrototypeVisuals = { draw() {}, roads() {}, height: () => 40 };
+  scope.PrototypeVisuals = { draw() {}, roads() {}, terrain() {}, bridges() {}, footpaths() {}, height: () => 40 };
   scope.window = scope;
   vm.createContext(scope);
   vm.runInContext(

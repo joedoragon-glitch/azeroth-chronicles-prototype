@@ -1,5 +1,9 @@
 # Development state
 
+## Regional map follow-up · 19 December 2026 · unpublished
+
+The owner rejected the dev.309 Greenwood map during phone play. The same atlas serves all five regions. The candidate changes the presentation and discovery filtering, removes the leftover Confirm F button and separates town objectives from NPC labels. It retains the existing navigation, patrol witness, journey orders and v4 state. See [map behavior and reproduction](NPE_ONBOARDING_20261214.md). Owner visual acceptance and physical-device checks remain open. The published build below does not contain this correction.
+
 ## dev.309 published · 19 December 2026
 
 [PR #959](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/959) merged #934 Part One and #954 tutorial, maps and reporting together at `14c07e848d3b2c8894789539084ad350f134e564`. The [main workflow](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50478524295) built and published the combined update. #957 remains separate. Earlier branch holds and validation notes are historical. This is a development playtest. Device adoption, earned campaign acceptance and long-session follow-up remain separate.
