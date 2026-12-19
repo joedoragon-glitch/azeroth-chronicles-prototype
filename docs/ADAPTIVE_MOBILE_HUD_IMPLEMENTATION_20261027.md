@@ -2,15 +2,15 @@
 
 ## Skill feedback · 19 December 2026 · combined draft #965
 
-A ready skill counts preparation from first contact. Show the hero bar, charge effects and skill charging state only after the existing 350 ms hold threshold. A 650 ms preparation therefore first appears about 54% complete. Keep normal taps below 300 ms and cancellation from 300 to under 350 ms. A queued normal action shows its queue status alone. A queued charged action shows preparation when it starts, without a second hold delay.
+A ready skill counts preparation from first contact. A critical that bypasses Dizzy uses the usual ready state. Keep normal input or an existing queue request. Never reveal the pending roll or start an unrequested cast. Show the hero bar, charge effects and skill charging state only after the existing 350 ms hold threshold. A 650 ms preparation therefore first appears about 54% complete. Keep normal taps below 300 ms and cancellation from 300 to under 350 ms. A queued normal action shows its queue status alone. A queued charged action shows preparation when it starts, without a second hold delay.
 
-## Companion healing and the skill grid · 19 December 2026 · draft #964
+## Companion healing and the skill grid · #964 incorporated in #965
 
 The owner retired the on-screen Heal action. Earlier Heal visibility and emphasis requirements below are historical. Keep automatic party triage, all eight hero skills, low-health feedback and existing keyboard/mouse bindings. With mana disabled there is no support row. Learned skills occupy the lowest available row in each layout. Keep Recall, Target, Squad and Interact where they are. Moving commands above the skills is a possible future decision.
 
 Controlled Spanish Chromium check at 912 × 420 with an active Ranger confirmed one learned skill and eight learned skills both end at y=412. The full grid spans y=306–412. The canvas received hit tests above each grid and a critically injured hero received automatic healing without input. Physical-device comfort remains unverified.
 
-## Floating movement follow-up · 19 December 2026 · #962
+## Floating movement follow-up · #962 published in dev.316
 
 The owner reported missed movement starts inside the bottom-left area. In a Chromium field fixture with the adaptive controls revealed, 17 of 240 unobstructed sample points failed on both 800×375 and 740×360. The former 10-pixel padding rejected touches that reached the game canvas. A held world contact also prevented movement on all three tested layouts.
 
@@ -62,7 +62,7 @@ Audit actual English/Spanish tutorial messages, highlights, native trigger/recei
 `289698b` maps the shared HUD browser fixture to its two actual browser consumers without automatically launching a broad matrix or weakening unknown-helper coverage. The selector's deduplication, missing-owner and unknown-helper cases passed a controlled V8 check; `c23f7d9` adds persistent Node regression assertions. Exact new-head CI/build and browser acceptance remain pending. No gameplay changes during this takeover. Prior Work-mode capture/review claims above/below are preserved as recorded evidence, not independently reproduced in Chat mode. No merge or publication.
 
 
-The December draft implements this contract on dev.306 without a release bump. The older checkpoints below, including open design tasks, are historical. No change to #946 town layout, #934 classes, game balance, release authority or player saves. CI for the new head is a separate gate.
+That dev.306 draft shipped as dev.307 in #944. The older checkpoints below, including open design tasks, are historical. No change to #946 town layout, #934 classes, game balance, release authority or player saves. CI for the new head is a separate gate.
 
 - Device controls upgrade once via hudRevision 1. Classic can still be chosen afterwards. The gameplay stick floats in both modes. Keyboard presets and menu navigation stay independent.
 - Native visible-hostile introduction records npe:v1:combatIntro in the existing discovery map at ordinary save cadence. Prior manual/queue/target receipts and non-enrolled campaigns keep controls. A warning may supersede lesson copy. Skill 1, queue and Target lessons have priority over plot guidance. Captain practice uses the existing Recall receipt. The other tutorial quests still use native Board, Codex, route, cargo and deposit events.
