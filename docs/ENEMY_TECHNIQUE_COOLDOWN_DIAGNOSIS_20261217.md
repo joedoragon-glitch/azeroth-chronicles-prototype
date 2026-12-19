@@ -2,7 +2,7 @@
 
 ## Current decision and draft implementation — 17 December
 
-**Reconciled status:** [Authoritative #934 handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) owns current source, main synchronization, test evidence and next actions. Pre-speed-change native timings below are historical; latest exact-head validation not located. No restart of rejected general individual cooldown architecture.
+**Reconciled status:** [Authoritative #934 handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) owns current source, main synchronization, test evidence and next actions. Earlier timings are historical. The suppression suite passed in [focused validation on cc6fefe0](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332985). The separate Mage approach failure remains deferred until after Mage balancing. No restart of rejected general individual cooldown architecture.
 
 **Subsequent owner amendment:** Spell Interrupt acquires only live special preparations, excluding ordinary ranged aims and all enemy Rogue maneuvers. Selected eligible caster first, nearest eligible fallback, unchanged target lock, no cooldown when no target. Special healing is eligible if natively warned; immediate support healing is not retroactively cancellable. Trial Mage-only projectile speed 2000 retains real collision and action identity; mana remains disabled, Silence Field and legacy interrupts unchanged. New assertions pending native execution; historical timing receipts below use the former 550-speed projectile.
 

@@ -1,5 +1,7 @@
 # Tap/Charged Skill Cooldowns — Owner-Directed Asymmetric Recovery Contract
 
+> **#934 candidate amendment.** The October rule below still describes linked forms. For independent forms each action checks and starts its own recovery. Use the per-class slot list in the [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026). The original #439 draft status is historical.
+
 **24 October 2026 · Draft PR #439 · owner-requested correction for hero Skills 1–8**
 **Status:** new combat behavior implemented on PR #439's Area 1 draft branch and covered by a focused native smoke test, not merged, published, or fully playtested. This **supersedes** the older "one shared cooldown where either form blocks both for the full last-used duration" rule wherever that rule appears in the other PR documents. The owner has been the practical solo playtester and has reported that the former design makes charged skills unduly punish access to practical normal taps. The goal is to preserve tactical charged cooldowns while **never making a normal tap wait longer solely because charged was used**.
 

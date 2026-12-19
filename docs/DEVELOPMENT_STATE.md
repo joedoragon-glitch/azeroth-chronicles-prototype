@@ -1,6 +1,6 @@
 # Development state
 
-> **Unpublished #934 Part One candidate (18 December)** — dev.309 builds on dev.308 with the approved combat and class changes. [Owner authorization](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/934#issuecomment-7855928580) covers merge and normal Pages/PWA publication after validation. Manual desktop SwiftShader timeout deferred to owner testing. No Part Two.
+> **19 December 2026 — #934 dev.309 is unpublished.** Joel has put merge and publication on hold until he explicitly resumes them. This supersedes the 18 December authorization. The [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) governs validation and deferred work. Dark Crown author review may follow publication. Joel will investigate the recurring desktop Pixi timeout after publication. Revisit selected-target approach after Mage balance. No Part Two.
 
 **Thornfang soundtrack dev.308 merged on main (PR #955, issue #953, 17 December 2026):** Owner approved Candidate B (Fuller) following in-game feedback and two listening iterations. Preserve the exact complementary base and TRUE response masters from diagnostic commit `072e2b832f64c9f4cda88f740a5c65bb69fba591`; retain 116 BPM, loop, cue IDs, existing gains, all other audio, saves and gameplay. [Source and receipt](../tools/audio/thornfang-revisions.json). [Isolated render and decode evidence #50124269172](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50124269172) passed. Owner authorized technical integration, regression and publication; main merge `58d0632bd79b582e85454bb7d78a201253aafedb` verified. Pages succeeded in run #50136530024. Device listening remains separate. Independent class/tutorial branches excluded from #955.
 
@@ -323,9 +323,9 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.309 candidate on dev.308 main** | #955 approved soundtrack pair preserved; combined class validation pending. |
-| Build/cache version | **`0.9.1+snapshot.dev.309`** — unpublished | Exact master and combat fingerprints combined; reproducible build check pending. |
-| Focused automation | **dev.307 passed; combined #934 pending** | #50124269172 isolated rendering and decoding passed; exact merged-main and combined draft tests not verified here. |
+| Source | **dev.309 candidate on dev.308 main** | #955 soundtrack preserved. Audited game revision `cc6fefe0`. |
+| Build/cache version | **`0.9.1+snapshot.dev.309`** — unpublished | Recheck availability, reproducibility and worker metadata against the eventual release head. |
+| Focused automation | **#934 failed two suites on `cc6fefe0`** | Dark Crown layout and Mage selected-target approach. Separate Pixi timeout. Six other workflows passed. See [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) for exact runs and dispositions. |
 | GitHub Pages publication | **dev.308 deployment verified** | [#50136530024](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50136530024) on `58d0632b`. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
