@@ -667,7 +667,9 @@
               ' · ' +
               (capped
                 ? 'Instructor limit: Rank ' + cap
-                : 'Rank ' + rank + ' → ' + (rank + 1) + ' · Preview') +
+                : rank
+                  ? 'Rank ' + rank + ' → ' + (rank + 1) + ' · Preview'
+                  : 'Learn Rank 1 · Preview') +
               (!capped && !arenaFree && g.hero.gold < cost ? '\nNeed more crowns.' : ''),
             capped,
           );
@@ -754,6 +756,14 @@
         }),
       );
     }
+    function skillRecovery(g, slot) {
+      return {
+        title: 'Recovery rules',
+        text: g.independentSkillForms(slot)
+          ? 'Tap and Charged recover independently.'
+          : 'Charged starts both recovery timers and requires both to be ready.',
+      };
+    }
     function skillDetail(slot, back) {
       const g = getGame(),
         info = SkillReference.describe(g, slot);
@@ -766,17 +776,11 @@
             info.rank +
             (info.rank === 8
               ? ' · Maximum rank'
-              : ' · Automatic basics, Tap and Charged use this rank.') +
+              : slot === 1
+                ? ' · Automatic basics, Tap and Charged use this rank.'
+                : ' · This rank applies to both the normal and charged forms.') +
             (slot === 1 ? ' · Self-taught from Rank 1; rescued specialists refine it.' : ''),
-          sections: [
-            ...skillSections(info),
-            {
-              title: 'Recovery rules',
-              text: g.independentSkillForms(slot)
-                ? 'Tap and Charged recover independently.'
-                : 'Charged starts both recovery timers and requires both to be ready.',
-            },
-          ],
+          sections: [...skillSections(info), skillRecovery(g, slot)],
           note: info.note,
         },
         [
@@ -849,18 +853,22 @@
               ? 'Next instructor: ' + g.boss(trainer).captive + ' · ' + costLabel
               : 'No further instructor available.'
             : rank
-              ? 'Compare your upgrade before training.'
+              ? 'Current rank → next rank'
               : 'Learn both forms at Rank 1.',
           sections: rank
             ? SkillReference.changes(g, slot).map((block) => ({
                 ...block,
                 text: block.rows.length ? '' : 'No change at this rank.',
               }))
-            : skillSections(info),
+            : [...skillSections(info), skillRecovery(g, slot)],
           note: rank
-            ? 'Only changed effects are shown. Cooldowns stay the same.'
+            ? 'Only the values that change are shown. Your cooldowns stay the same.'
             : slot === 2 && !g.companionSecondSkillUnlocked()
-              ? 'Also unlocks advanced Soldier/Ranger and pet skills, plus Charmed monster elite traits.'
+              ? 'Soldiers learn Holy Cleave, Archers learn Piercing Volley and pets gain their charged skill. · ' +
+                (g.hero.class === 'rogue'
+                  ? 'Your Charmed companions also gain their elite traits.'
+                  : 'Only Charmed companions trained as Ringleaders gain their elite traits.') +
+                (info.note ? ' · ' + info.note : '')
               : info.note,
         },
         previewOnly
@@ -924,7 +932,7 @@
           });
       openMenu(
         'Skill journal',
-        'Choose a skill. View automatic Skill 1 basics, Tap and Charged effects with independent recovery.',
+        'Choose a skill to see what it does, how long it takes to recover and what improves at the next rank.',
         [
           ...choices,
           action(

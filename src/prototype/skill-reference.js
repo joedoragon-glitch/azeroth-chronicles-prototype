@@ -113,8 +113,7 @@
     rogue: [
       ['Ding and Sting', 'Bell burst / basic-damage refrain for Rogue and companions',
        'Perform a self-centered pulse, harming foes and boosting Rogue\'s and nearby allies\' basics',
-       'Raise a Racket: larger self-centered pulse, stronger basics for Rogue and nearby allies',
-       'Both prototype names are under owner revision; mechanics stay separate from labels.'],
+       'Raise a Racket: larger self-centered pulse, stronger basics for Rogue and nearby allies'],
     ],
     ranger: [
       [
@@ -171,48 +170,47 @@
     ],
   };
 
+  const rogueNotes = {
+    1: "You need an enemy in reach. You and nearby companions keep the bonus even if you move apart. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.",
+    2: "Your companions keep the bonus if they move away after you play.",
+    3: "Play while the enemy is preparing an attack. The charged form also silences ordinary enemies. They can still use basic attacks. Bosses and captains resist the silence.",
+    4: "The damage and healing shown are spread over the whole song. You cannot revive a fallen companion. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.",
+    5: "Both fields follow you and can overlap. Companions benefit even if they enter after activation. They lose the benefit as soon as they leave. You can start a fight with a boss using the violet field.",
+    6: "Play just after the enemy uses a skill. Once the skill is ready, it is too late to delay it.",
+    7: "Even if you cannot push an enemy back, you can still weaken it.",
+    8: "Last Laugh keeps ordinary enemies from using special skills. Bosses and captains are immune to this silence. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.",
+  };
   function card(game, slot) {
     // Repertoire labels are working descriptions, not owner-final names.
     const experimental = {
       2: ['Lead Feet', 'Slow / Quickstep',
-        'Slow nearby foes and quicken Rogue and companions in the same area',
-        'Can\'t Dance: wider Slow and stronger movement/recovery for Rogue and nearby allies',
-        'Phase 5 prototype name; subject to owner review.'],
+        'Slow nearby enemies. The Rogue and nearby companions move faster and recover skills sooner.',
+        'Can\'t Dance: wider Slow and stronger movement/recovery for Rogue and nearby allies'],
       5: ['Sticky Shuffle', 'Mobile music / Rogue and nearby allied protection',
-        'Carry a golden music field that Slows foes and protects Rogue and allies while inside',
-        'Briar Boogie: a wider violet field damages foes and protects Rogue and allies inside',
-        'Both fields follow the Rogue. Up to two fields can overlap.'],
+        'The golden field slows enemies. The Rogue and companions inside it resist Slow.',
+        'Briar Boogie slows and damages enemies. The Rogue and companions inside the wider violet field resist Slow and take less damage.'],
       8: ['Bad Bell Day', 'Enemy blast / Rogue and allied Finale',
-        'Blast foes while boosting Rogue\'s and nearby allies\' criticals and specials',
-        'Last Laugh: bigger blast and non-boss hush; stronger Finale for Rogue and nearby allies',
-        'One native Rogue critical receipt per legal performance; no extra pulses or rerolls.'],
+        'Damage nearby enemies. The Rogue and nearby companions gain critical chance and deal more damage with special skills.',
+        'Last Laugh deals more damage, silences ordinary enemies and strengthens the bonuses for the Rogue and nearby companions.'],
       4: ['Sour Note', 'Enemy wither / Rogue and allied Mending',
-        'Afflict foes with withering damage; mend Rogue and nearby allies',
-        'Rotten Chorus: stronger wither and healing benefits for Rogue and nearby allies',
-        'One finite damage and healing budget; no revival or recursively boosted healing.'],
-      3: ['Beat Breaker', 'Native cast interrupt / Steady Beat',
+        'Enemies lose health over time and receive less healing. The Rogue and nearby companions regain health and receive more healing.',
+        'Rotten Chorus: stronger wither and healing benefits for Rogue and nearby allies'],
+      3: ['Beat Breaker', 'Interrupt / preparation protection',
         'Interrupt foes and protect Rogue\'s and nearby allies\' charged preparations',
-        'Shut the Band Up: wider interrupt, non-boss hush and longer protection for Rogue and allies',
-        'No immunity to death, invalid casts, Recall or boss scripting.'],
+        'Shut the Band Up reaches farther, silences ordinary enemies and protects the Rogue and nearby companions longer.'],
       7: ['Wrong Foot', 'Push + Weaken / Firm Footing',
         'Displace and weaken foes; bolster Rogue\'s and nearby allies\' strikes',
-        'Panic Party: wider shove/Weaken and stronger Rogue and ally damage',
-        'First-play working title; gameplay values are provisional.'],
+        'Panic Party: wider shove/Weaken and stronger Rogue and ally damage'],
       6: ['Stolen Beat', 'Cooldown debt / Borrowed Time',
-        'Delay enemy skills; accelerate Rogue\'s and nearby allies\' special recovery',
-        'Time Out: larger debt pulse and stronger special recharge for Rogue and nearby allies',
-        'Phase 5 prototype name; subject to owner review.'],
+        'Delay enemy skills that are still recovering. The Rogue and nearby companions recover special skills faster.',
+        'Time Out delays enemies longer and helps the Rogue and nearby allies recover their special skills faster.'],
     };
     const row = game.hero.class === 'rogue' && slot !== 1
       ? (game.constructor.rules.roguePerformances[slot] ? experimental[slot] : null)
       : skillCards[game.hero.class]?.[slot - 1];
     return row
       ? { name: row[0], role: row[1], tap: row[2], charge: row[3],
-          note: (row[4] || '') + (game.hero.class === 'rogue'
-            ? slot === 5
-              ? ' Rogue and companions receive protection while inside the moving music field, even if they enter after activation. Leaving removes protection immediately; critical effects follow the same area.'
-              : ' Rogue and nearby companions receive the same friendly boon from the Rogue-centered circle at release. Timed boons persist for their listed duration; critical enhancements follow the same eligibility.'
-            : '') }
+          note: game.hero.class === 'rogue' ? rogueNotes[slot] : row[4] || '' }
       : null;
   }
   // Read-only projection of the same action registry used by native release.
@@ -226,7 +224,7 @@
       1: [['seconds','Critical boon duration','s'], ['seconds','Critical boon duration','s']],
       2: [['slow','Critical enemy Slow','s'], ['seconds','Critical boon duration','s']],
       3: [['debt','Critical interrupt cooldown','s'], ['silence','Critical enemy Hush','s']],
-      4: [['healFraction','Critical heal budget','% max HP'], ['healFraction','Critical heal budget','% max HP']],
+      4: [['healFraction','Total healing on a critical','% max HP'], ['healFraction','Total healing on a critical','% max HP']],
       5: [['slow','Critical enemy Slow','s'], ['ward','Critical damage reduction','%']],
       6: [['debt','Critical cooldown debt','s'], ['seconds','Critical boon duration','s']],
       7: [['outgoing','Critical outgoing damage bonus','%'], ['weaken','Critical Weaken duration','s']],
@@ -250,7 +248,7 @@
             { key: 'reach', label: 'Reach', value: x.range, unit: '' },
             { key: 'radius', label: 'Area radius', value: x.radius, unit: '' },
             { key: 'targets', label: 'Maximum hostile targets', value: x.cap, unit: '' },
-            { key: 'duration', label: slot === 5 ? 'Station lifetime' : 'Your / companion boon', value: x.seconds, unit: 's' },
+            { key: 'duration', label: slot === 5 ? 'Field duration' : 'Your / companion boon', value: x.seconds, unit: 's' },
             { key: 'cooldown', label: 'Cooldown',
               value: game.skillCooldown(slot, charged), unit: 's' },
           ];
@@ -263,29 +261,29 @@
             value: x.recovery * 100, unit: '%' },
         );
         if (slot === 5) metrics.push(
-          { key: 'slow', label: 'Enemy station pulse Slow', value: x.slow + R.cooldownBalance.slowDurationBonusSeconds, unit: 's' },
+          { key: 'slow', label: 'Slow per pulse', value: x.slow + R.cooldownBalance.slowDurationBonusSeconds, unit: 's' },
           { key: 'resistance', label: 'Inside Slow penalty resistance', value: x.slowResistance * 100, unit: '%' },
           { key: 'ward', label: 'Inside received damage reduction', value: x.ward * 100, unit: '%' },
-          { key: 'pulseDamage', label: 'Station pulse damage', value: (game.power()+8)*x.pulseDamage, unit: ' HP before defenses' },
-          { key: 'stations', label: 'Maximum active stations', value: 2, unit: '' },
+          { key: 'pulseDamage', label: 'Damage per field pulse', value: (game.power()+8)*x.pulseDamage, unit: ' HP before defenses' },
+          { key: 'stations', label: 'Maximum active fields', value: 2, unit: '' },
         );
         if (slot === 8) metrics.push(
           { key: 'damage', label: 'Enemy damage per hit',
             value: (game.power() + 12) * x.damage * (1 + 0.15 * (rank - 1)), unit: ' HP before defenses' },
           { key: 'criticalChance', label: 'Your / companion critical chance', value: x.criticalChance * 100, unit: 'pp' },
           { key: 'specialDamage', label: 'Your / companion special damage', value: x.specialDamage * 100, unit: '%' },
-          { key: 'silence', label: 'Eligible non-boss hush', value: x.silence || 0, unit: 's' },
+          { key: 'silence', label: 'Silence against ordinary enemies', value: x.silence || 0, unit: 's' },
         );
         if (slot === 4) metrics.push(
-          { key: 'dot', label: 'Enemy wither budget', value: x.dotFraction * 100, unit: '% HP, capped' },
+          { key: 'dot', label: 'Total Wither damage', value: x.dotFraction * 100, unit: '% HP, capped' },
           { key: 'dotCap', label: 'Enemy Wither damage cap', value: x.dotCap, unit: ' HP' },
           { key: 'antiHeal', label: 'Enemy healing reduced', value: x.antiHeal * 100, unit: '%' },
-          { key: 'heal', label: 'Your / companion heal budget', value: x.healFraction * 100, unit: '% max HP' },
+          { key: 'heal', label: 'Total healing per recipient', value: x.healFraction * 100, unit: '% max HP' },
           { key: 'incomingHealing', label: 'Other incoming heals increased', value: x.incomingHealing * 100, unit: '%' },
         );
         if (slot === 3) metrics.push(
           { key: 'interruptDebt', label: 'Interrupted enemy cooldown', value: x.debt, unit: 's' },
-          { key: 'silence', label: 'Eligible non-boss hush', value: x.silence || 0, unit: 's' },
+          { key: 'silence', label: 'Silence against ordinary enemies', value: x.silence || 0, unit: 's' },
           { key: 'protection', label: 'Your / companion cast protection', value: x.seconds, unit: 's' },
         );
         if (slot === 7) metrics.push(
@@ -365,13 +363,14 @@
         chargeCfg = game.rogueSkill1Config(true, rank);
       auto = {
         title: 'Automatic basics',
-        effect: 'Circular performer pulse: primary plus up to two nearby foes, with a wider five-contact third hit. A landed critical briefly boosts Rogue and nearby active allies\' basic damage. Charm normally has a 12% chance on eligible primary contact before damage, even on a would-be killing blow.',
+        effect: 'Each bell strike can hit your target and two nearby enemies. The third reaches farther and can hit five in all. A critical hit briefly boosts basic attacks for the Rogue and nearby companions. Charm normally has a 12% chance on eligible primary contact before damage, even on a would-be killing blow.',
         metrics: [],
       };
       add(auto, 'basicInterval', 'Basic attack interval', game.basicSkillCooldown(), 's');
       add(auto, 'comboDamage', 'Primary combo damage',
         R.basicAttackCombo.multipliers.map((v) => base * v));
-      add(auto, 'splashDamage', 'Secondary damage', base * cfg.splashMultiplier);
+      add(auto, 'splashDamage', 'Secondary combo damage',
+        R.basicAttackCombo.multipliers.map((v) => base * v * cfg.splashMultiplier));
       add(auto, 'reach', 'Reach / normal pulse radius', cfg.range);
       add(auto, 'finisherRadius', 'Third-hit pulse radius', cfg.finisherSplashRadius);
       add(auto, 'criticalCadence', 'Critical-only self / ally basic-damage bonus',

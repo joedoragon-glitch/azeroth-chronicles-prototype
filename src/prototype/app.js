@@ -1421,15 +1421,19 @@
     'Skill ranks do not shorten cooldowns. Discipline training can.':
       'Los rangos de habilidad no reducen la recuperación. El entrenamiento de disciplinas sí puede.',
     'Learn Rank 1': 'Aprender rango 1',
-    'Compare your upgrade before training.': 'Compara la mejora antes de entrenar.',
+    'Current rank → next rank': 'Rango actual → siguiente rango',
     'Learn both forms at Rank 1.': 'Aprende ambas versiones en rango 1.',
     'No change at this rank.': 'Sin cambios en este rango.',
-    'Only changed effects are shown. Cooldowns stay the same.':
-      'Solo se muestran efectos que cambian. La recuperación sigue igual.',
+    'Only the values that change are shown. Your cooldowns stay the same.':
+      'Solo ves los valores que cambian. Los tiempos de recuperación siguen siendo los mismos.',
     'Training unavailable here.': 'Entrenamiento no disponible aquí.',
     'Applies to Tap and Charged.': 'Se aplica a normal y cargada.',
-    'Also unlocks advanced Soldier and Ranger skills, plus charged pet skills.':
-      'También desbloquea habilidades avanzadas de Soldier y Ranger, y habilidades cargadas de mascotas.',
+    'Soldiers learn Holy Cleave, Archers learn Piercing Volley and pets gain their charged skill.':
+      'Los soldados aprenden Tajo Sagrado, los arqueros aprenden Descarga Perforante y las mascotas obtienen su habilidad cargada.',
+    'Your Charmed companions also gain their elite traits.':
+      'Tus compañeros encantados también obtienen sus rasgos de élite.',
+    'Only Charmed companions trained as Ringleaders gain their elite traits.':
+      'Solo los compañeros encantados que entrenaste como cabecillas obtienen sus rasgos de élite.',
     'No further instructor available.': 'No hay otro instructor disponible.',
     Preview: 'Vista previa',
     'Skills use crowns; Expedition training is free. Preview each skill to see what its next rank changes.':
@@ -1578,12 +1582,6 @@
     'Radiant Strike / Radiant Cross': 'Golpe radiante / Cruz radiante',
     'Arcane Beam / Wide Arcane Beam': 'Rayo arcano / Rayo arcano amplio',
     'Mobile music / Rogue and nearby allied protection': 'Música en movimiento / protección de la Pícara y sus aliados cercanos',
-    'Carry a golden music field that Slows foes and protects Rogue and allies while inside':
-      'Una zona musical dorada te sigue, ralentiza a los enemigos y protege a la Pícara y a sus aliados dentro de ella',
-    'Briar Boogie: a wider violet field damages foes and protects Rogue and allies inside':
-      'Briar Boogie: una zona violeta más amplia daña a los enemigos y protege a la Pícara y a los aliados dentro de ella',
-    'Both fields follow the Rogue. Up to two fields can overlap. Rogue and companions receive protection while inside the moving music field, even if they enter after activation. Leaving removes protection immediately; critical effects follow the same area.':
-      'Ambas zonas siguen a la Pícara. Pueden superponerse hasta dos. La Pícara y sus compañeros quedan protegidos dentro de la zona, aunque entren después de activarla. Al salir pierden la protección de inmediato. Los efectos críticos se aplican en la misma zona.',
     'Rapid Arrows / Hawk Interception': 'Flechas rápidas / Intercepción del halcón',
     'Self-taught from Rank 1; rescued specialists refine it.':
       'Aprendido por tu cuenta desde el rango 1; los especialistas rescatados lo perfeccionan.',
@@ -1618,8 +1616,8 @@
       'Los ataques básicos, la normal y la cargada usan el mismo rango.',
     'Rank 1 is self-taught; rescued specialists refine it.':
       'El rango 1 lo aprendiste por tu cuenta; los especialistas rescatados lo perfeccionan.',
-    'Choose a skill. View automatic Skill 1 basics, Tap and Charged effects with independent recovery.':
-      'Elige una habilidad. Consulta los ataques básicos automáticos, la normal y la cargada, con recuperaciones independientes.',
+    'Choose a skill to see what it does, how long it takes to recover and what improves at the next rank.':
+      'Elige una habilidad para ver qué hace, cuánto tarda en volver a estar disponible y qué mejora al subir de rango.',
     'Also improves automatic basics.': 'También mejora los ataques básicos automáticos.',
     'Basic attack interval': 'Intervalo de ataque básico',
     'Damage per pulse': 'Daño por pulso',
@@ -1650,7 +1648,145 @@
     'Help & Credits': 'Ayuda y créditos',
     'Try recovery': 'Intentar recuperar',
   });
+  // The Journal, rank preview and instructors use the same skill cards.
+  Object.assign(spanishText, {
+    "Slow, Silence, interruption and protection": "Ralentización, silencio, interrupción y protección",
+    "Teacher ranks · companion skills": "Rangos de los instructores · habilidades de tus compañeros",
+    "Maximum rank": "Rango máximo",
+    "Mira the Village Instructor": "Mira, instructora de la aldea",
+    "Sela the Frontier Instructor": "Sela, instructora de la frontera",
+    "Orin the Highland Instructor": "Orin, instructor de las tierras altas",
+    "Lyss the Advanced Instructor": "Lyss, instructora avanzada",
+    "Tovan the Final Instructor": "Tovan, instructor final",
+    "This rank applies to both the normal and charged forms.": "Este rango se aplica tanto a la forma normal como a la cargada.",
+    "You need an enemy in reach. You and nearby companions keep the bonus even if you move apart. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.": "Necesitas un enemigo a tu alcance. Tú y tus compañeros cercanos conservan la bonificación aunque se separen. Contra un jefe o capitán, empieza a cargar cuando ya estés en combate. Si lo haces antes, el enemigo desviará el daño de la forma cargada.",
+    "Your companions keep the bonus if they move away after you play.": "Tus compañeros conservan la bonificación aunque se alejen después de que toques.",
+    "Play while the enemy is preparing an attack. The charged form also silences ordinary enemies. They can still use basic attacks. Bosses and captains resist the silence.": "Toca mientras el enemigo prepara el ataque. La forma cargada también silencia a los enemigos comunes, que aún pueden usar ataques básicos. Los jefes y los capitanes resisten el silencio.",
+    "Both fields follow you and can overlap. Companions benefit even if they enter after activation. They lose the benefit as soon as they leave. You can start a fight with a boss using the violet field.": "Las dos zonas te siguen y pueden superponerse. Tus compañeros reciben el beneficio aunque entren después. En cuanto salen, lo pierden. Puedes iniciar el combate contra un jefe con la zona violeta.",
+    "Play just after the enemy uses a skill. Once the skill is ready, it is too late to delay it.": "Toca justo después de que el enemigo use una habilidad. Si ya la tiene lista, no podrás retrasarla.",
+    "Even if you cannot push an enemy back, you can still weaken it.": "Aunque no puedas hacer retroceder a un enemigo, puedes debilitarlo.",
+    "Last Laugh keeps ordinary enemies from using special skills. Bosses and captains are immune to this silence. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.": "Last Laugh impide que los enemigos comunes usen habilidades especiales. Los jefes y los capitanes son inmunes a este silencio. Contra un jefe o capitán, empieza a cargar cuando ya estés en combate. Si lo haces antes, el enemigo desviará el daño de la forma cargada.",
+    "Third-hit splash reach": "Alcance del tercer golpe",
+    "Third-hit cleave angle": "Ángulo de barrido del tercer golpe",
+    "Sundering Strike": "Golpe Hendidor",
+    "Shield Stance": "Postura de Escudo",
+    "Defense / shield knockback": "Defensa / empuje con el escudo",
+    "Judgment": "Juicio",
+    "Taunt / group taunt": "Provocación individual / en grupo",
+    "Holy Area": "Área Sagrada",
+    "Area hit / weakening wave": "Daño en área / onda debilitante",
+    "Vanguard Rush": "Avance de Vanguardia",
+    "Approach / impact push": "Acercamiento / empuje al impactar",
+    "Holy Assault": "Asalto Sagrado",
+    "Sanctuary Oath": "Juramento del Santuario",
+    "Party ward / Last Bastion": "Protección del grupo / Último Bastión",
+    "Frost Bolt": "Proyectil de Escarcha",
+    "Spell Interrupt": "Interrupción de Hechizo",
+    "Interrupt / silence field": "Interrupción / campo de silencio",
+    "Boss or captain skill suppression": "Tiempo que el jefe o capitán queda sin poder usar esa habilidad",
+    "Other interrupt recovery": "Tiempo de recuperación de los demás enemigos",
+    "Arcane Fracture": "Fractura Arcana",
+    "Vulnerability / group rupture": "Vulnerabilidad individual / en grupo",
+    "Force Pulse": "Pulso de Fuerza",
+    "Push / wider force wave": "Empuje / onda de mayor alcance",
+    "Magic Shot": "Disparo Mágico",
+    "Slowing shot / focused beam": "Disparo que ralentiza / rayo concentrado",
+    "Arcane Chain": "Cadena Arcana",
+    "Chain / wider chainstorm": "Cadena / tormenta de mayor alcance",
+    "Astral Detonation": "Detonación Astral",
+    "Area burst / brief fracture": "Explosión en área / vulnerabilidad breve",
+    "Pinning Shot": "Disparo Inmovilizador",
+    "Self-Heal": "Curación Propia",
+    "Personal / party healing": "Curación propia / del grupo",
+    "Movement Haste": "Celeridad de Movimiento",
+    "Personal speed / companion rally": "Velocidad propia / arenga a tus compañeros",
+    "Arrow Volley": "Descarga de Flechas",
+    "Area arrows / slowing rain": "Flechas en área / lluvia que ralentiza",
+    "Repelling Shot": "Disparo Repulsivo",
+    "Single push / repelling volley": "Empuje con una flecha / descarga",
+    "Piercing Arrow": "Flecha Perforante",
+    "Pierce / slowing piercing burst": "Perforación / perforación con ralentización",
+    "Hunter’s Salvo": "Salva del Cazador",
+    "Multi-target / grand hunt": "Varios objetivos / Gran Cacería",
+    "Bell burst / basic-damage refrain for Rogue and companions": "Campanada / mejora de los ataques básicos del grupo",
+    "Primary combo damage": "Daño al objetivo principal por golpe",
+    "Secondary combo damage": "Daño a cada objetivo secundario por golpe",
+    "Reach / normal pulse radius": "Alcance y radio de la campanada",
+    "Third-hit pulse radius": "Radio de la tercera campanada",
+    "Critical-only self / ally basic-damage bonus": "Bonificación al daño básico del grupo tras un crítico",
+    "Critical-only boon duration": "Duración de la bonificación tras un crítico",
+    "Perform a self-centered pulse, harming foes and boosting Rogue's and nearby allies' basics": "La campanada daña a los enemigos cercanos y mejora tus ataques básicos y los de tus compañeros en el área.",
+    "Area radius": "Radio",
+    "Maximum enemy hits": "Máximo de enemigos alcanzados",
+    "Your / companion basic-hit bonus": "Bonificación al daño básico del grupo",
+    "Your / companion boon duration": "Duración de la bonificación del grupo",
+    "Critical boon duration": "Duración de la bonificación con un crítico",
+    "Raise a Racket: larger self-centered pulse, stronger basics for Rogue and nearby allies": "Raise a Racket llega más lejos y aumenta aún más el daño de tus ataques básicos y los de tus compañeros cercanos.",
+    "Slow / Quickstep": "Ralentización / paso ligero",
+    "Maximum hostile targets": "Máximo de enemigos",
+    "Your / companion boon": "Duración del beneficio para el grupo",
+    "Enemy Slow": "Duración de la ralentización",
+    "Your / companion movement": "Velocidad de movimiento del grupo",
+    "Your / companion cooldown recovery": "Velocidad de recuperación de habilidades del grupo",
+    "Critical enemy Slow": "Ralentización con un crítico",
+    "Can't Dance: wider Slow and stronger movement/recovery for Rogue and nearby allies": "Can't Dance abarca más terreno y aumenta aún más la velocidad de movimiento y de recuperación de habilidades del grupo.",
+    "Interrupt / preparation protection": "Interrupción / protección durante la preparación",
+    "Interrupt foes and protect Rogue's and nearby allies' charged preparations": "Interrumpes los ataques que se están preparando y proteges la preparación de tus habilidades cargadas y las de tus compañeros cercanos.",
+    "Interrupted enemy cooldown": "Recuperación mínima tras la interrupción",
+    "Silence against ordinary enemies": "Silencio contra enemigos comunes",
+    "Your / companion cast protection": "Protección durante la preparación",
+    "Critical interrupt cooldown": "Recuperación mínima tras una interrupción crítica",
+    "Critical enemy Hush": "Silencio con un crítico",
+    "Enemy wither / Rogue and allied Mending": "Daño y curación a lo largo del tiempo",
+    "Total Wither damage": "Daño total por enemigo",
+    "Enemy Wither damage cap": "Límite de daño por enemigo",
+    "Enemy healing reduced": "Reducción de la curación enemiga",
+    "Total healing per recipient": "Curación total por persona",
+    "Other incoming heals increased": "Aumento de la curación recibida de otras fuentes",
+    "Total healing on a critical": "Curación total con un crítico",
+    "Rotten Chorus: stronger wither and healing benefits for Rogue and nearby allies": "Rotten Chorus aumenta el daño a los enemigos y la curación que reciben tú y tus compañeros cercanos.",
+    "The golden field slows enemies. The Rogue and companions inside it resist Slow.": "La zona dorada ralentiza a los enemigos. Dentro de ella, la ralentización te afecta menos a ti y a tus compañeros.",
+    "Slow per pulse": "Ralentización por pulso",
+    "Inside Slow penalty resistance": "Resistencia a la ralentización dentro de la zona",
+    "Inside received damage reduction": "Reducción del daño recibido dentro de la zona",
+    "Damage per field pulse": "Daño por pulso",
+    "Maximum active fields": "Máximo de zonas activas",
+    "Briar Boogie slows and damages enemies. The Rogue and companions inside the wider violet field resist Slow and take less damage.": "Briar Boogie crea una zona violeta más amplia que daña y ralentiza a los enemigos. Dentro de ella, tú y tus compañeros reciben menos daño y la ralentización les afecta menos.",
+    "Critical damage reduction": "Reducción del daño con un crítico",
+    "Cooldown debt / Borrowed Time": "Retraso de habilidades enemigas / recuperación del grupo",
+    "Enemy cooldown debt": "Tiempo añadido a la recuperación del enemigo",
+    "Your / companion special recovery": "Velocidad de recuperación de las habilidades especiales del grupo",
+    "Critical cooldown debt": "Tiempo añadido con un crítico",
+    "Time Out delays enemies longer and helps the Rogue and nearby allies recover their special skills faster.": "Time Out prolonga el retraso y permite que tú y tus compañeros cercanos recuperen antes sus habilidades especiales.",
+    "Push + Weaken / Firm Footing": "Empuje y debilitamiento / aumento del daño del grupo",
+    "Displace and weaken foes; bolster Rogue's and nearby allies' strikes": "Empujas y debilitas a los enemigos. Tú y tus compañeros cercanos hacen más daño.",
+    "Enemy push": "Distancia de empuje",
+    "Enemy Weaken": "Duración del debilitamiento",
+    "Your / companion outgoing damage": "Aumento del daño del grupo",
+    "Critical outgoing damage bonus": "Aumento del daño del grupo con un crítico",
+    "Panic Party: wider shove/Weaken and stronger Rogue and ally damage": "Panic Party empuja y debilita a más distancia y aumenta aún más el daño que hacen tú y tus compañeros cercanos.",
+    "Critical Weaken duration": "Duración del debilitamiento con un crítico",
+    "Enemy blast / Rogue and allied Finale": "Explosión / mejora de críticos y habilidades especiales",
+    "Enemy damage per hit": "Daño por enemigo",
+    "Your / companion critical chance": "Probabilidad de crítico del grupo",
+    "Your / companion special damage": "Daño de las habilidades especiales del grupo",
+    "Each bell strike can hit your target and two nearby enemies. The third reaches farther and can hit five in all. A critical hit briefly boosts basic attacks for the Rogue and nearby companions. Charm normally has a 12% chance on eligible primary contact before damage, even on a would-be killing blow.": "Cada campanada puede alcanzar a tu objetivo y a dos enemigos más. La tercera llega más lejos y alcanza hasta cinco en total. Un crítico mejora por unos instantes tus ataques básicos y los de tus compañeros cercanos. Si puedes encantar al objetivo principal, normalmente tienes un 12 % de probabilidad de hacerlo antes de causarle daño, incluso si el golpe iba a matarlo.",
+    "Slow nearby enemies. The Rogue and nearby companions move faster and recover skills sooner.": "Ralentizas a los enemigos cercanos. Tú y tus compañeros en el área se mueven más rápido y recuperan antes sus habilidades.",
+    "Enemies lose health over time and receive less healing. The Rogue and nearby companions regain health and receive more healing.": "Los enemigos pierden vida y reciben menos curación. Tú y tus compañeros cercanos recuperan vida y reciben más curación.",
+    "Delay enemy skills that are still recovering. The Rogue and nearby companions recover special skills faster.": "Retrasas las habilidades enemigas que están en recuperación. Tú y tus compañeros cercanos recuperan antes las habilidades especiales.",
+    "Damage nearby enemies. The Rogue and nearby companions gain critical chance and deal more damage with special skills.": "Dañas a los enemigos cercanos. Aumentan la probabilidad de crítico y el daño de las habilidades especiales de todo el grupo en el área.",
+    "Last Laugh deals more damage, silences ordinary enemies and strengthens the bonuses for the Rogue and nearby companions.": "Last Laugh causa más daño, silencia a los enemigos comunes y mejora aún más los críticos y las habilidades especiales del grupo.",
+    "Shut the Band Up reaches farther, silences ordinary enemies and protects the Rogue and nearby companions longer.": "Shut the Band Up llega más lejos, silencia a los enemigos comunes y prolonga la protección del grupo.",
+    "Field duration": "Duración de la zona musical",
+    "The damage and healing shown are spread over the whole song. You cannot revive a fallen companion. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.": "El daño y la curación se reparten a lo largo de la canción. Las cifras corresponden al total. No puedes revivir a un compañero caído. Contra un jefe o capitán, empieza a cargar cuando ya estés en combate. Si lo haces antes, el enemigo desviará el daño de la forma cargada."
+  });
   function translateSegment(piece) {
+    // Rank previews join two formatted values. Translate both sets of units.
+    if (/^\d+(?:\.\d+)?(?: HP|% HP, capped|% bonus|% max HP)/.test(piece))
+      return piece.replaceAll(' HP before defenses', ' PV antes de las defensas')
+        .replaceAll('% HP, capped', '% de los PV máximos, con límite')
+        .replaceAll('% max HP', '% de los PV máximos')
+        .replaceAll('% bonus', '% adicional').replaceAll(' HP', ' PV');
     if (chronicleTranslations.has(piece)) return chronicleTranslations.get(piece);
     // Announcement index titles use a 64-character preview of the original card.
     const chroniclePreview =
@@ -1703,11 +1839,15 @@
     if (/^LEVEL \d+$/.test(piece)) return piece.replace('LEVEL ', 'NIVEL ');
     if (piece === 'Training point available') return 'Punto de entrenamiento disponible';
     if (/^Search /.test(piece)) return piece.replace('Search ', 'Investigar ');
-    if (/^(Learn|Train) /.test(piece) && !spanishText[piece])
+    if (/^(Learn|Train) /.test(piece) && !spanishText[piece]) {
+      const name = piece.slice(6);
+      if (Object.prototype.hasOwnProperty.call(spanishText, name))
+        return (piece.startsWith('Learn ') ? 'Aprender ' : 'Entrenar ') + spanishText[name];
       return piece
         .replace(/^Learn /, 'Aprender ')
         .replace(/^Train /, 'Entrenar ')
         .replace('Expedition Skill', 'Expedición');
+    }
     if (/^Expedition Skill/.test(piece)) return piece.replace('Expedition Skill', 'Expedición');
     if (/^Rank /.test(piece)) return piece.replace('Rank ', 'Rango ');
     if (/^Instructor limit: Rank /.test(piece))
@@ -1715,7 +1855,7 @@
     if (/^Skill \d+$/.test(piece)) return piece.replace('Skill ', 'Habilidad ');
     if (/^\d+% inheritance/.test(piece)) return piece.replace('inheritance', 'herencia');
     if (/^Next instructor: /.test(piece))
-      return piece.replace('Next instructor: ', 'Siguiente instructor: ');
+      return 'Siguiente instructor: ' + tr(piece.slice('Next instructor: '.length));
     if (/% bonus/.test(piece)) return piece.replaceAll('% bonus', '% adicional');
     if (/^Next: /.test(piece)) return piece.replace('Next: ', 'Siguiente: ');
     if (/^Visit /.test(piece)) return piece.replace('Visit ', 'Visita a ');

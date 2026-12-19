@@ -1149,6 +1149,7 @@
     'Basic attack interval': 'Intervalo del ataque básico',
     "Primary combo damage": "Daño del combo principal",
     "Secondary damage": "Daño secundario",
+    "Secondary combo damage": "Daño a cada objetivo secundario por golpe",
     "Reach / normal pulse radius": "Alcance / radio del pulso normal",
     "Third-hit pulse radius": "Radio del pulso del tercer golpe",
     "Critical-only self / ally basic-damage bonus": "Bonificación al daño básico propio y aliado tras un crítico",
