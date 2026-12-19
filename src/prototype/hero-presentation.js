@@ -4,6 +4,7 @@
   const C =
     typeof module !== 'undefined' ? require('./combat-visuals.js') : root.PrototypeCombatVisuals;
   const palettes = {
+    water: ['#6adff8', '#e3ffff'],
     earth: ['#c59360', '#f7d99f'],
     steel: ['#d4e3eb', '#7798b1'],
     holy: ['#f4d690', '#fff0be'],
@@ -81,7 +82,7 @@
         ['Arcane Chainstorm', 'chain', 'arcane'],
       ],
       [
-        ['Astral Detonation', 'astral', 'arcane'],
+        ['Waterball', 'waterball', 'water'],
         ['Arcane Cataclysm', 'cataclysm', 'arcane'],
       ],
     ],
@@ -131,6 +132,9 @@
     ],
   };
   function profile(e) {
+    if (e.class === 'mage' && e.slot === 7 && e.water)
+      return { name: e.charged ? 'Abyssal Torrent' : 'Razor Current',
+        motif: 'jet', material: 'water', colors: palettes.water };
     // Automatic combo receipts are their own basic attack, not the promoted
     // normal Tap skill. Keep original sword/orb/bow silhouettes and foley.
     if ((e.slot || 1) === 1 && (e.automaticBasic || e.combo) && !e.charged) {
@@ -390,6 +394,11 @@
       ctx.quadraticCurveTo(x + size, y - size * 0.6, x, y + size);
       ctx.moveTo(x - size * 0.6, y + size);
       ctx.lineTo(x + size * 0.6, y - size);
+    } else if (motif === 'dizzy') {
+      for (let j = 0; j <= 28; j++) {
+        const a = j * 0.46, r = size * j / 28;
+        ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+      }
     } else if (motif === 'concussion') {
       ctx.moveTo(x - size * 0.8, y + size);
       ctx.lineTo(x - size * 0.8, y + size * 0.2);
@@ -963,6 +972,104 @@
     }
   }
 
+  // A projection only. Both renderer paths use the same clock and body lift.
+  function waterballLift(time, reduced) {
+    return 11 + (reduced ? 0 : 1.8 * Math.sin(time * 3.3));
+  }
+  function waterball(ctx, p, water, time, reduced, optimized) {
+    if (!water) return;
+    const t = reduced ? 0 : time, r = 40, lift = waterballLift(time, reduced);
+    ctx.save();
+    ctx.translate(p.x, p.y + 13);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 26, 6, 0, 0, 2 * Math.PI);
+    ctx.fillStyle = '#031b2b58';
+    ctx.fill();
+    ctx.translate(0, -30 - lift);
+    ctx.lineCap = 'round';
+    const skin = ctx.createRadialGradient(-6, -8, 7, 0, 0, r);
+    skin.addColorStop(0, '#bcffff09');
+    skin.addColorStop(0.65, '#38aee524');
+    skin.addColorStop(0.88, '#087bb16a');
+    skin.addColorStop(1, '#8af1ffab');
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = skin;
+    ctx.fill();
+    ctx.strokeStyle = '#aff8ffde';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.clip();
+    // Refracted arcs and streams of entrained bubbles hug the outer surface.
+    for (let i = 0; i < (optimized ? 2 : 4); i++) {
+      const a = t * (0.76 + i * 0.13) + i * 1.76;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r - 2, r - 6, a, 0.15, 1.65);
+      ctx.strokeStyle = i % 2 ? '#117cafab' : '#c9ffffa0';
+      ctx.lineWidth = 1 + (i % 2);
+      ctx.stroke();
+      if (optimized) continue;
+      for (let j = 0; j < 4; j++) {
+        const angle = a + j * 0.16, d = r - 5 - (j * 7 + i) % 10;
+        ctx.beginPath();
+        ctx.arc(Math.cos(angle) * d, Math.sin(angle) * d, j === 0 ? 1.65 : 0.85, 0, Math.PI * 2);
+        ctx.fillStyle = '#d4fbffcb';
+        ctx.fill();
+      }
+    }
+    ctx.beginPath();
+    ctx.ellipse(-21, -26, 10, 3.2, -0.62, 0, Math.PI * 2);
+    ctx.fillStyle = '#edffffdc';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 3, 0.41, 1.26);
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = '#ecffffbc';
+    ctx.stroke();
+    const age = time - water.rippleAt;
+    if (!reduced && age >= 0 && age < 0.29) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r - 1, 5 + age * 112, -0.26, 0, Math.PI * 2);
+      ctx.strokeStyle = '#edffff';
+      ctx.globalAlpha = 1 - age / 0.29;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function waterJet(ctx, a, b, charged, age, reduced, optimized, first) {
+    const x = b.x - a.x, y = b.y - a.y + (first ? 12 : 0);
+    const d = Math.hypot(x, y);
+    if (!d) return;
+    const start = first ? Math.min(37, d * 0.65) : 0, length = d - start;
+    const width = charged ? 8 : 5.5;
+    ctx.save();
+    ctx.translate(a.x, a.y - (first ? 28 : 16));
+    ctx.rotate(Math.atan2(y, x));
+    const wave = reduced ? 0 : Math.sin(age * 23) * Math.min(4, length * 0.03);
+    ctx.beginPath();
+    ctx.moveTo(start, 0);
+    ctx.bezierCurveTo(start + length * 0.26, wave, d - length * 0.34, -wave, d, 0);
+    ctx.strokeStyle = '#065a95';
+    ctx.lineWidth = width + 2;
+    ctx.stroke();
+    ctx.strokeStyle = '#39cbed';
+    ctx.lineWidth = width;
+    ctx.stroke();
+    ctx.strokeStyle = '#ebffff';
+    ctx.lineWidth = width * 0.38;
+    ctx.stroke();
+    if (!optimized && !reduced) {
+      ctx.fillStyle = '#b7faff';
+      for (let j = 0; j < 8; j++) {
+        const u = (age * 3.2 + j * 0.137) % 1;
+        ctx.beginPath();
+        ctx.ellipse(start + length * u, (j % 2 ? 1 : -1) * (width + u * 3), 3.2, 0.92, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
   function draw(
     ctx,
     screen,
@@ -1003,19 +1110,23 @@
         const a = screen(points[i - 1]),
           b = screen(points[i]);
         ctx.globalAlpha = fade * (i === points.length - 1 ? 0.85 : 0.65);
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y - 16);
-        const dx = b.x - a.x,
-          dy = b.y - a.y;
-        for (let j = 1; j < 5; j++) {
-          const offset = reduced ? 0 : j % 2 ? 4 : -4;
-          ctx.lineTo(
-            a.x + (dx * j) / 5 - (dy / Math.max(1, Math.hypot(dx, dy))) * offset,
-            a.y - 16 + (dy * j) / 5 + (dx / Math.max(1, Math.hypot(dx, dy))) * offset,
-          );
+        if (f.water) {
+          waterJet(ctx, a, b, f.charged, age, reduced, optimized, i === 1);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y - 16);
+          const dx = b.x - a.x,
+            dy = b.y - a.y;
+          for (let j = 1; j < 5; j++) {
+            const offset = reduced ? 0 : j % 2 ? 4 : -4;
+            ctx.lineTo(
+              a.x + (dx * j) / 5 - (dy / Math.max(1, Math.hypot(dx, dy))) * offset,
+              a.y - 16 + (dy * j) / 5 + (dx / Math.max(1, Math.hypot(dx, dy))) * offset,
+            );
+          }
+          ctx.lineTo(b.x, b.y - 16);
+          ctx.stroke();
         }
-        ctx.lineTo(b.x, b.y - 16);
-        ctx.stroke();
         if (!points[i].blocked) glyph(ctx, b.x, b.y - 16, 'orb', f.charged ? 8 : 5);
         else if (points[i].intercepted) {
           // Keep the arc at the blocker. Stagger only the impact accents.
@@ -1048,6 +1159,11 @@
       const physical = f.class === 'ranger';
       glyph(ctx, p.x, p.y - 15, physical ? 'repel' : f.motif, f.charged ? 8 : 5);
     } else if (f.stage === 'cast') {
+      if (f.water || f.motif === 'waterball') {
+        // The attached sphere and the resolved jet own this presentation.
+        ctx.restore();
+        return;
+      }
       if (f.projectileVolley && f.class === 'ranger') {
         // A bow-release glint only. Real shafts are drawn by the projectile
         // renderer using the same coordinates as their collision segments.
@@ -1480,9 +1596,9 @@
     ctx.restore();
     return true;
   }
-  function charge(ctx, screen, hero, cast, reduced = false) {
+  function charge(ctx, screen, hero, cast, reduced = false, water = false) {
     if (!cast || cast.waiting) return;
-    const def = profile({ class: hero.class, slot: cast.slot, charged: true }),
+    const def = profile({ class: hero.class, slot: cast.slot, charged: true, water }),
       p = screen(hero);
     if (!def) return;
     // Distinguish the two shield actions and the two sword actions at
@@ -1627,6 +1743,7 @@
       if (game.concussionActive?.(e)) marks.push(['concussion', '#ffd17a']);
       if (game.mageSilenceActive(e) || game.rogueEnemySilenced(e))
         marks.push(['silence', palettes.arcane[0]]);
+      if (e.dizzy > 0) marks.push(['dizzy', '#8deeff', e.dizzyStacks || 1]);
       if (e.slow > 0) marks.push(['ice', palettes.frost[0], e.slowStacks || 1]);
       if ((e.tauntUntil || 0) > now) marks.push(['judgment', palettes.holy[0]]);
       if (game.rogueEnemyWithered(e)) marks.push(['wither', palettes.jingle[0]]);
@@ -1744,6 +1861,7 @@
     ctx.restore();
   }
   const api = {
+    waterball, waterballLift,
     kiteShield,
     catalog,
     profile,

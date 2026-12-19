@@ -241,6 +241,7 @@
           if (unit.hp <= 0) this.clearPartyCharge(unit);
           return false;
         }
+        if (unit === this.hero && this.activeWaterball()) return false;
         // Rogue and her companions share in-area charge protection; death still breaks it.
         if (unit.hp > 0 &&
             this.rogueSongBoon?.(unit, 'steadyBeat')?.protection) return false;
@@ -682,9 +683,10 @@
       // Slow stack strength is one scalar per actor. Each extra hit suppresses
       // recovery with diminishing returns, without timers or work per stack.
       // Split the final frame at Slow expiry to keep recovery frame-rate stable.
-      cooldownRecoveryElapsed(unit, dt, enemy = false, special = false) {
+      cooldownRecoveryElapsed(unit, dt, enemy = false, special = false, ignoreDizzy = false) {
         if (!Number.isFinite(dt) || dt <= 0) return 0;
         const slow = Number.isFinite(unit?.slow) ? Math.max(0, unit.slow) : 0;
+        const dizzy = !ignoreDizzy && enemy && unit?.dizzy > 0 ? unit.dizzy : 0;
         const base = enemy
           ? R.cooldownBalance.enemySlowRecoveryMultiplier
           : R.cooldownBalance.slowRecoveryMultiplier;
@@ -703,7 +705,14 @@
           ? this.rogueStationProtection?.(unit) : null;
         const recovery = rawRecovery + (1 - rawRecovery) *
           (station?.resistance || 0);
-        const elapsed = dt - Math.min(dt, slow) * (1 - recovery);
+        let elapsed = dt - Math.min(dt, slow) * (1 - recovery);
+        // This draft still has legacy Slow. Share its recovery curve, using
+        // the stronger effect during overlap and splitting at both expiries.
+        if (dizzy) {
+          const rate = base / (1 + ((unit.dizzyStacks || 1) - 1) * perStack);
+          elapsed -= Math.min(dt, slow, dizzy) * Math.max(0, recovery - rate) +
+            Math.max(0, Math.min(dt, dizzy) - slow) * (1 - rate);
+        }
         // One native elapsed-time owner: movement song helps all party clocks;
         // borrowed-time helps special clocks only; every live song contributes.
         const quick = enemy ? null : this.rogueSongBoon?.(unit, 'quickstep');
@@ -730,6 +739,17 @@
       // No timer or array is allocated per stack. For heroes, companions and pets,
       // cooldown debt stops at the party cap. Enemy Slow remains unchanged.
       applySlow(unit, seconds, diagnostic = null) {
+        return this.applyControl(unit, seconds, false, diagnostic);
+      }
+      applyDizzy(unit, seconds, diagnostic = null) {
+        return this.applyControl(unit, seconds, true, diagnostic);
+      }
+      callsForHelp(e) {
+        const profiles = R.tacticalFoundation.rogueSignatures;
+        return e.form === 'ringleader' || !!(e.type === 'boss' ? profiles.bosses[e.family] :
+          profiles.captains[e.captainProfile])?.reinforceSpecies;
+      }
+      applyControl(unit, seconds, dizzy, diagnostic) {
         if (
           !unit ||
           unit.hp <= 0 ||
@@ -743,19 +763,21 @@
         // the shield never changes an existing Slow episode or cooldown debt.
         const duration = (seconds + R.cooldownBalance.slowDurationBonusSeconds) *
           this.ordinaryStatusResidual(unit);
-        const alreadySlowed = Number.isFinite(unit.slow) && unit.slow > 0;
-        const priorStacks = Number.isFinite(unit.slowStacks)
-          ? Math.max(1, Math.floor(unit.slowStacks))
+        const timer = dizzy ? 'dizzy' : 'slow', count = dizzy ? 'dizzyStacks' : 'slowStacks';
+        const alreadySlowed = Number.isFinite(unit[timer]) && unit[timer] > 0;
+        const priorStacks = Number.isFinite(unit[count])
+          ? Math.max(1, Math.floor(unit[count]))
           : 1;
         const isHero = unit === this.hero;
         const isCompanion = !isHero && this.s.party.includes(unit);
         const isEnemy = !isHero && !isCompanion;
-        const maxStacks = isEnemy ? Infinity : R.cooldownBalance.partySlowMaxStacks;
+        const maxStacks = isEnemy ? (dizzy ? R.cooldownBalance.enemyDizzyMaxStacks : Infinity)
+          : R.cooldownBalance.partySlowMaxStacks;
         // An uninterrupted party Slow episode has finite stack/debt pressure.
         // Enemy Slow stacking retains the existing offensive control behavior.
         const earnsDebt = !alreadySlowed || priorStacks < maxStacks;
-        unit.slowStacks = alreadySlowed ? Math.min(maxStacks, priorStacks + 1) : 1;
-        unit.slow = Math.max(alreadySlowed ? unit.slow : 0, duration);
+        unit[count] = alreadySlowed ? Math.min(maxStacks, priorStacks + 1) : 1;
+        unit[timer] = Math.max(alreadySlowed ? unit[timer] : 0, duration);
         const debt = earnsDebt
           ? duration *
             (isEnemy ? R.cooldownBalance.enemySlowDebtFraction : R.cooldownBalance.slowDebtFraction)
@@ -766,11 +788,11 @@
           if (unit.basicCd > 0) unit.basicCd += debt;
         } else {
           for (const key of isEnemy ? SLOW_ENEMY_COOLDOWNS : SLOW_COMPANION_COOLDOWNS)
-            if (Number.isFinite(unit[key]) && unit[key] > 0) unit[key] += debt;
+            if ((!dizzy || key !== 'summonCd') && Number.isFinite(unit[key]) && unit[key] > 0) unit[key] += debt;
         }
         if (isEnemy) {
           const rogueReady = this._tacticalRogueNext?.get(unit.id);
-          if (Number.isFinite(rogueReady) && rogueReady > this.s.time)
+          if ((!dizzy || !this.callsForHelp(unit)) && Number.isFinite(rogueReady) && rogueReady > this.s.time)
             this._tacticalRogueNext.set(unit.id, rogueReady + debt);
           for (const key of SLOW_ENEMY_DEADLINES)
             if (Number.isFinite(unit[key]) && unit[key] > this.s.time) unit[key] += debt;
@@ -836,7 +858,7 @@
           unit.noProgress = 0;
         } else {
           const cast = this.partyChargeState(unit);
-          if (cast && !cast.interrupted && (cast.pausedAt ?? this.partyChargeNow()) + 1e-9 < cast.readyAt) {
+          if (cast && !(unit === this.hero && this.activeWaterball()) && !cast.interrupted && (cast.pausedAt ?? this.partyChargeNow()) + 1e-9 < cast.readyAt) {
             cast.interrupted = true;
             this.recoverPartyCharge(unit);
             if (unit !== this.hero)
@@ -919,7 +941,7 @@
         return moved || (collided && !!hit);
       }
       slowMovementFactor(unit) {
-        if (!(unit?.slow > 0)) return 1;
+        if (!(unit?.slow > 0 || unit?.dizzy > 0)) return 1;
         const base = unit.rogueSlow > 0 ? R.tacticalFoundation.rogueSlowMovementFactor : 0.65,
           resisted = this.rogueStationProtection?.(unit)?.resistance || 0;
         return base + (1 - base) * resisted;
@@ -1286,6 +1308,11 @@
           ? Math.max(0, amount)
           : Math.max(3, amount - armor * this.armorEffectivenessFor(u));
         if (!impactDamage) mitigated = this.defendedDamage(u, mitigated, true);
+        const water = u === this.hero && this.activeWaterball();
+        if (water) {
+          mitigated *= 1 - water.reduction;
+          if (mitigated > 0) water.rippleAt = this.s.time;
+        }
         u.hp = Math.max(0, u.hp - mitigated);
         if (
           u === this.hero && u.class === 'rogue' && u.hp === 0 &&

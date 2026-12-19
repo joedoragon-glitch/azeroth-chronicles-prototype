@@ -353,7 +353,9 @@
         // Original launch receipts remain available to sprites/other consumers.
         // Foley follows the actual delayed projectile departure, never batch creation.
         if (!flight && !impact && !area && !cast && !swing && !charge) return true;
-        if (cast && !(event.charged || (e.class === 'ranger' && slot === 3))) return true;
+        const sphere = e.class === 'mage' && slot === 8 && !event.charged;
+        if (cast && !sphere && !(event.charged || (e.class === 'ranger' && slot === 3))) return true;
+        if (cast && e.water) return true; // The actual jet owns the sound.
         const phase = charge
           ? e.stage
           : flight
@@ -384,6 +386,19 @@
           previous = this.sourcePriority;
         this.sourcePriority = 1;
         try {
+          if (sphere || (area && e.water)) {
+            if (sphere) {
+              this.noiseBurst(now, 0.34, 0.034 * quiet, 'bandpass', 760, 1.3);
+              this.sweep(48, 68, now, 0.29, 0.032 * quiet, 'sine');
+              this.sweep(65, 80, now + 0.08, 0.18, 0.016 * quiet, 'sine');
+            } else {
+              const length = event.charged ? 0.34 : 0.23;
+              this.noiseBurst(now, length, 0.055 * weight, 'bandpass', 2200, 0.65);
+              this.sweep(75, 44, now, length, 0.032 * weight, 'triangle');
+              this.noiseBurst(now + 0.06, length, 0.035 * weight, 'lowpass', 830, 0.9);
+            }
+            return true;
+          }
           // Optional future recorded replacement; cold/missing recordings retain synthesis.
           if (
             this.playSoundEvent(

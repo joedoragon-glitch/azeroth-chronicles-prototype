@@ -565,8 +565,8 @@
         4: 'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.',
         5: 'Tap Implosion: damage up to 6 enemies around the target, then pull them together. Charge Force Wave: push up to 8 enemies away from the Mage. Both can cause Concussion and recover independently.',
         6: 'Tap Earth Surge: dash to the foe and gain 25% Haste on hit. The target and foes in a 90° cone extending 120 units behind it take full damage, interruption and Weaken. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.',
-        7: 'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. The two spells recover independently. Each jump seeks the nearest new enemy in clear sight of the previous one. A block negates that hit. The blocker takes the hits meant for other reachable enemies.',
-        8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.',
+        7: 'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Inside Waterball, Razor Current and Abyssal Torrent inflict Dizzy. Each stack slows recovery and adds time to recovering attacks. At six stacks, further hits only refresh the duration. The two spells recover independently. Each jump seeks the nearest new enemy in clear sight of the previous one. A block negates that hit. The blocker takes the hits meant for other reachable enemies.',
+        8: 'Tap Waterball: take 40–61% less damage for 5–8.5s while moving and attacking. Damage and Concussion cannot interrupt preparation. Water jets apply Dizzy per hit, including intercepted hits. Charge Arcane Cataclysm: hit up to 7 foes with brief 25–39% vulnerability.',
       },
       ranger: {
         1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. Hawk Interception reacts automatically to eligible tactical retreats when ready, or hold to launch manually. A successful catch can stop an active retreat; protected returns remain exempt.',
@@ -620,7 +620,7 @@
               5: 'Implosion / Force Wave',
               6: 'Earth Surge',
               7: 'Arcane Chain / Chainstorm',
-              8: 'Astral Detonation / Arcane Cataclysm',
+              8: 'Waterball / Arcane Cataclysm',
             },
             ranger: {
               1: 'Rapid Arrows / Hawk Interception',
@@ -1342,10 +1342,10 @@
       'Toque: Implosión daña hasta a 6 enemigos alrededor del objetivo y luego los atrae hacia él. Carga: Ola de Fuerza aleja hasta a 8 enemigos de la maga. Ambas pueden causar Conmoción y se recuperan por separado.',
     'Tap Earth Surge: dash to the foe and gain 25% Haste on hit. The target and foes in a 90° cone extending 120 units behind it take full damage, interruption and Weaken. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.':
       'Toque: Embestida de Tierra te acerca al enemigo y otorga un 25 % de Celeridad al acertar. El objetivo y los enemigos en un cono de 90° de 120 unidades detrás de él reciben daño completo, interrupción y Debilitar. Carga Compresión Arcana: golpea de cerca, causa marchitamiento y reduce la curación.',
-    'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. The two spells recover independently. Each jump seeks the nearest new enemy in clear sight of the previous one. A block negates that hit. The blocker takes the hits meant for other reachable enemies.':
-      'Cadena Arcana alcanza hasta 3 enemigos. Carga Tormenta de Cadenas para alcanzar hasta 5. Los dos hechizos se recuperan por separado. Cada salto busca al enemigo nuevo más cercano con línea de visión desde el anterior. El bloqueo anula ese golpe. Quien bloquea recibe los golpes destinados a los demás enemigos al alcance.',
-    'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.':
-      'Toque: Detonación Astral causa una explosión dirigida a hasta 5 enemigos. Carga: Cataclismo Arcano causa una explosión más fuerte a hasta 7 y una vulnerabilidad breve del 25–39 %. No concede inmunidad.',
+    'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Inside Waterball, Razor Current and Abyssal Torrent inflict Dizzy. Each stack slows recovery and adds time to recovering attacks. At six stacks, further hits only refresh the duration. The two spells recover independently. Each jump seeks the nearest new enemy in clear sight of the previous one. A block negates that hit. The blocker takes the hits meant for other reachable enemies.':
+      'Cadena Arcana alcanza hasta 3 enemigos. Carga Tormenta de Cadenas para alcanzar hasta 5. Dentro de Bola de Agua, Corriente Cortante y Torrente Abisal causan Mareo. Cada acumulación ralentiza la recuperación y añade tiempo a los ataques en recuperación. Tras seis acumulaciones, los golpes solo renuevan la duración. Los dos hechizos se recuperan por separado. Cada salto busca al enemigo nuevo más cercano con línea de visión desde el anterior. El bloqueo anula ese golpe. Quien bloquea recibe los golpes destinados a los demás enemigos al alcance.',
+    'Tap Waterball: take 40–61% less damage for 5–8.5s while moving and attacking. Damage and Concussion cannot interrupt preparation. Water jets apply Dizzy per hit, including intercepted hits. Charge Arcane Cataclysm: hit up to 7 foes with brief 25–39% vulnerability.':
+      'Toque: Bola de Agua reduce el daño recibido un 40–61 % durante 5–8,5 s mientras te mueves y atacas. El daño y la Conmoción no interrumpen la preparación. Los chorros causan Mareo por impacto, incluidos los interceptados. Carga: Cataclismo Arcano golpea hasta a 7 enemigos y causa vulnerabilidad breve del 25–39 %.',
     'Tap Pinning Shot: two slowing arrows. Charge Pinning Volley: slow enemies along a line.':
       'Toque: Disparo Fijador lanza dos flechas ralentizadoras. Carga: Descarga Fijadora ralentiza a los enemigos alineados.',
     'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.':
@@ -1997,7 +1997,7 @@
     ['Implosion / Force Wave', 'Implosión / Ola de Fuerza'],
     ['Earth Surge', 'Embestida de Tierra'],
     ['Arcane Chain / Chainstorm', 'Cadena Arcana / Tormenta de Cadenas'],
-    ['Astral Detonation / Arcane Cataclysm', 'Detonación Astral / Cataclismo Arcano'],
+    ['Waterball / Arcane Cataclysm', 'Bola de Agua / Cataclismo Arcano'],
     ['Bow Combo', 'Combo de Arco'],
     ['Pinning Shot', 'Disparo Inmovilizador'],
     ['Self-Heal / Party Heal', 'Curación Propia / Curación de Grupo'],

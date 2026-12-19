@@ -194,6 +194,8 @@
             delete e.idleWanderTarget;
             delete e.idleWanderWait;
             delete e.rogueDustCoverUntil;
+            delete e.dizzy;
+            delete e.dizzyStacks;
             e.returning = 0;
             if (e.hp > 0 && !e.neutral) {
               if (
@@ -816,6 +818,8 @@
             )
               throw Error('Invalid Thornfang retreat');
             delete e.rogueDustCoverUntil;
+            delete e.dizzy;
+            delete e.dizzyStacks;
             delete e.supportHeal;
             delete e.supportHealCd;
             if (seen.has(e.id) || (e.family && !ids.has(e.family))) throw Error('Invalid enemy');

@@ -6229,6 +6229,7 @@
     // Hostile slows hinder hero/companion casting more than sustained Mage frost
     // hinders enemy skills; both use the same temporary recovery mechanic.
     slowRecoveryMultiplier: 0.65,
+    enemyDizzyMaxStacks: 6,
     enemySlowRecoveryMultiplier: 0.85,
     // Flat duration adjustment applies to every successful Slow application.
     slowDurationBonusSeconds: 0.25,
@@ -6656,7 +6657,10 @@
       },
     },
     mage: {
-      normal: { radius: 210, radiusStep: 5, maxTargets: 5, primaryDamage: 6, splashDamage: 3.5 },
+      normal: {
+        duration: 5, durationStep: 0.5, reduction: 0.4, reductionStep: 0.03,
+        dizzy: 1.5, dizzyStep: 0.1,
+      },
       charged: {
         radius: 260,
         radiusStep: 10,

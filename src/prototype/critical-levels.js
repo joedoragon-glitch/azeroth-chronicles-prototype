@@ -73,7 +73,7 @@
       ['damage', 'damage'], ['slowDuration', 'slowDuration'],
       ['cooldownDebt', 'silenceDuration'], ['vulnerabilityDuration', 'vulnerabilityDuration'],
       ['pushDistance', 'pushDistance'], ['weakenDuration', 'witherDuration'],
-      ['damage', 'damage'], ['damage', 'vulnerabilityDuration'],
+      ['damage', 'damage'], ['wardDuration', 'vulnerabilityDuration'],
     ],
     // Hawk damages the legal contact even if no retreat is active. Its crit
     // therefore strengthens existing damage; interruption rules stay unchanged.

@@ -101,7 +101,7 @@
             !e.rangedAim &&
             !e.supportHeal &&
             !e.sequence?.length &&
-            !(e.slow > 0);
+            !(e.slow > 0 || e.dizzy > 0);
         state.confined = confined ? state.confined + elapsed : 0;
         state.stalled = pursuing && travel < cfg.minimumProgress ? state.stalled + elapsed : 0;
         state.x = e.x;
@@ -1119,7 +1119,7 @@
           R.rangedEnemyCombat.retreatSpeed *
             this.mountedMovementFactor(e) *
             (e.form === 'ringleader' ? R.rangedEnemyCombat.ringleaderRetreatMultiplier : 1) *
-            (e.slow > 0 ? 0.5 : 1) *
+            (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
             this.nightTempo(),
           dt,
         );
@@ -1176,7 +1176,7 @@
               this.mountedMovementFactor(e) *
               (e.form === 'ringleader'
                 ? R.rangedEnemyCombat.ringleaderRetreatMultiplier : 1) *
-              (e.slow > 0 ? 0.5 : 1) *
+              (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
               this.nightTempo(),
             dt,
           );

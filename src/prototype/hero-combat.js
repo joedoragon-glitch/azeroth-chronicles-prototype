@@ -151,6 +151,8 @@
         this.cleanseConcussion(e);
         e.slow = 0;
         delete e.slowStacks;
+        delete e.dizzy;
+        delete e.dizzyStacks;
         delete e.rogueSlow;
         delete e.tauntUntil;
         delete e.mageFractures;
@@ -359,6 +361,17 @@
             .sort((a, b) => dist(a, target) - dist(b, target) || this.idOrder(a, b)),
         ].slice(0, count);
       }
+      waterballSpec(rank) {
+        const cfg = R.classUltimates.mage.normal, steps = Math.max(0, Math.min(8, rank) - 1);
+        return { reduction: cfg.reduction + cfg.reductionStep * steps,
+          duration: cfg.duration + cfg.durationStep * steps,
+          dizzy: cfg.dizzy + cfg.dizzyStep * steps };
+      }
+      activeWaterball() {
+        const w = this._waterball;
+        return w && w.hero === this.hero && w.zone === this.zoneId && this.hero.hp > 0 &&
+          this.s.time < w.until ? w : null;
+      }
       nextMageJump(from, radius, visited, receipt) {
         let nearest = null, best = radius;
         for (const e of this.zone().enemies) {
@@ -378,6 +391,7 @@
         const cfg = charged ? R.classUltimates.mage.chargedChain : R.classUltimates.mage.chain;
         const radius = cfg.radius + (cfg.radiusStep || 0) * steps;
         const hero = this.hero, zone = this.zone(), deaths = this.s.statistics.deaths;
+        const water = this.activeWaterball();
         const visited = new Set(), chain = [];
         let enemy = target, from = hero, hits = 0, blocker = null, interceptFrom = null;
         for (let index = 0; enemy && index < cfg.targets; index++) {
@@ -399,7 +413,10 @@
           if (this.hero !== hero || this.zone() !== zone || this.s.statistics.deaths !== deaths ||
               hero.hp <= 0 || this.peace) return true;
           if (!landed && !contact.blocked) break;
-          if (landed) hits++;
+          if (landed) {
+            hits++;
+            if (water) this.applyDizzy(blocker || enemy, water.dizzy);
+          }
           if (blocker) {
             chain[chain.length - 1].intercepted++;
             if (blocker.hp <= 0 || !zone.enemies.includes(blocker)) break;
@@ -416,7 +433,9 @@
         }
         this.event(charged ? 'chargedArea' : 'spell', {
           actor: 'hero', source: 'hero', class: 'mage', slot: 7, charged,
-          effect: charged ? 'arcane-chainstorm' : 'arcane-chain', shape: 'chain',
+          water: !!water, shape: 'chain',
+          effect: water ? (charged ? 'abyssal-torrent' : 'razor-current')
+            : (charged ? 'arcane-chainstorm' : 'arcane-chain'),
           x: target.x, y: target.y, target: target.id, fromX: hero.x, fromY: hero.y,
           radius, hits, chain,
         });
@@ -1026,6 +1045,7 @@
         return target;
       }
       heroSkillRange(slot, charged = false) {
+        if (slot === 8 && !charged && this.hero.class === 'mage') return 0;
         if (this.hero.class === 'rogue')
           return slot === 1 ? this.rogueSkill1Config(charged).range :
             (R.roguePerformances[slot]?.[charged ? 'charged' : 'tap']?.range || 0);
@@ -2249,8 +2269,9 @@
           range = automatic && slot === 1
             ? this.heroBasicRange()
             : this.heroSkillRange(slot, isCharged),
-          selected = this.selectedHeroTarget(),
-          targets = this.zone().enemies.filter(
+          waterball = slot === 8 && !isCharged && this.hero.class === 'mage',
+          selected = waterball ? null : this.selectedHeroTarget(),
+          targets = waterball ? [] : this.zone().enemies.filter(
             (e) =>
               e.hp > 0 &&
               !e.neutral &&
@@ -2269,7 +2290,7 @@
           requiresTarget =
             [1, 2, 6, 7].includes(slot) ||
             (slot === 5 && this.hero.class === 'mage' && !isCharged) ||
-            (slot === 8 && this.hero.class !== 'paladin') ||
+            (slot === 8 && this.hero.class !== 'paladin' && !waterball) ||
             (slot === 4 && this.hero.class !== 'ranger'),
           // Automatic basics may cover a nearby lawful enemy when a selected
           // foe is beyond BASIC reach. The selection/lock stays intact for
@@ -2401,6 +2422,7 @@
           class: this.hero.class,
           slot,
           charged: isCharged,
+          ...(slot === 7 && this.activeWaterball() ? { water: true } : {}),
           automaticBasic: automatic && slot === 1,
           ...(reactiveHawk ? { reactiveHawk: true } : {}),
           x: this.hero.x,
@@ -2412,6 +2434,12 @@
           targetY: (interruptTarget || target)?.y,
           rank,
         });
+        if (waterball) {
+          const spec = this.waterballSpec(rank);
+          const duration = this.criticalHeroValue(criticalReceipt, spec.duration, 'wardDuration');
+          this._waterball = { ...spec, hero: this.hero, zone: this.zoneId, until: this.s.time + duration };
+          return true;
+        }
         if (surge) return this.castEarthSurge(target, dashFrom, steps, power, scale, criticalReceipt);
         if (!isCharged && slot === 5 && this.hero.class === 'mage')
           return this.castImplosion(target, rank, steps, power * 2.3 * scale, criticalReceipt);

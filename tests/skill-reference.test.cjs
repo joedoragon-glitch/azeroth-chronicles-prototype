@@ -127,6 +127,13 @@ for (const cls of ['paladin', 'mage', 'ranger'])
             near(g.s.party[0].rangerRallyUntil - g.s.time, m('duration'));
           }
         }
+        if (cls === 'mage' && slot === 8 && !charged) {
+          const water = g.activeWaterball();
+          near(m('protection'), water.reduction * 100);
+          near(m('duration'), water.until - g.s.time);
+          near(m('dizzy'), water.dizzy + C.rules.cooldownBalance.slowDurationBonusSeconds);
+          assert.equal(output.length, 0);
+        }
         if (cls === 'paladin' && slot === 3 && !charged) {
           near(m('protection'), 65 + 1.5 * (rank - 1));
           near(g.hero.shieldStance, 8);

@@ -1,6 +1,8 @@
 # Development state
 
-## 19 December 2026 — Part Two draft #957, dev.318
+## 19 December 2026 — Part Two draft #957, dev.319
+
+Waterball and both water chains are implemented for playtest. Reconcile the shared Dizzy resolver with #965 before combined validation.
 
 See [Part Two handoff](HERO_SKILLS_PART_TWO_20261219.md). #934 has since landed. The Part One hold below is historical. This separate draft retains its original comparison base until integration review against current main. Keep rolling HP #961 separate. No merge or publication.
 

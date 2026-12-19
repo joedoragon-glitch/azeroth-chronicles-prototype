@@ -3397,6 +3397,7 @@
                   R.dungeonSpace?.[zone]?.exit || { x: 160, y: 240 }
                 : { x: D.towns[i][0], y: D.towns[i][1] });
       this.clearPartyCharges();
+      this._waterball = null;
       this.s.gatheringTarget = null;
       this.tacticalClearThreat(); // Transient observations never survive zone travel.
       this.tacticalClearBurst();
@@ -4104,6 +4105,7 @@
       }
       this.clearPatrolResumes();
       this.clearPartyCharges();
+      this._waterball = null;
       for (const z of Object.values(this.s.zones)) this.clearVeraRepairs(z);
       for (const z of Object.values(this.s.zones))
         z.props = z.props.filter((p) => !p.garunTemporary && !p.garunPreview);
@@ -4291,6 +4293,8 @@
       this._tacticalRepositions?.delete(e.id);
       e.slow = 0;
       delete e.slowStacks;
+      delete e.dizzy;
+      delete e.dizzyStacks;
       this.clearConcussion(e);
       this._wards?.delete(e);
       delete e.rogueDustCoverUntil;
@@ -4732,6 +4736,7 @@
       this.advancePartyChargeClock(dt);
       dt = Math.min(dt, 0.1);
       this.s.time += dt;
+      if (this._waterball && !this.activeWaterball()) this._waterball = null;
       if (this.hero.silenceField) this.syncSilencedCompanionCharges();
       if (this.s.recallActive) {
         if (!Number.isFinite(this.s.recallExpiresAt))
@@ -6282,6 +6287,8 @@
       e.frozen = false;
       e.slow = 0;
       delete e.slowStacks;
+      delete e.dizzy;
+      delete e.dizzyStacks;
       this.clearConcussion(e);
       this._wards?.delete(e);
       delete e.hybridSelfHeal;
@@ -7620,6 +7627,8 @@
         if (e.telegraph?.valeMeleeCounter) e.telegraph = null;
         if (e.motion?.valeMeleeCounter) e.motion = null;
         const recovery = this.cooldownRecoveryElapsed(e, dt, true);
+        const summonRecovery = e.dizzy > 0
+          ? this.cooldownRecoveryElapsed(e, dt, true, false, true) : recovery;
         // Retreat belongs to the hero even when an outside ally has threat.
         if (e.hp > 0 && e.aggro && !e.returning && this.thornPatroller(e) &&
             this.inMillhavenSanctuary()) {
@@ -7631,8 +7640,11 @@
         // frame. Apply readiness debt once even on scripted/early-continue paths.
         if (e.hp > 0) {
           const nextRogue = this._tacticalRogueNext?.get(e.id);
-          if (recovery < dt && nextRogue > this.s.time - dt)
-            this._tacticalRogueNext.set(e.id, this.slowCooldownReadyAt(e, nextRogue, dt, true));
+          if (recovery < dt && nextRogue > this.s.time - dt) {
+            const elapsed = e.dizzy > 0 && this.callsForHelp(e) ? summonRecovery : recovery;
+            if (elapsed < dt)
+              this._tacticalRogueNext.set(e.id, this.s.time + Math.max(0, nextRogue - (this.s.time - dt) - elapsed));
+          }
           if (recovery < dt)
             for (const key of [
               'royalPrerogativeReadyAt',
@@ -7642,6 +7654,10 @@
               'ashNextAt',
             ])
               if (e[key] > this.s.time - dt) e[key] = this.slowCooldownReadyAt(e, e[key], dt, true);
+          if (e.dizzy > 0) {
+            e.dizzy = Math.max(0, e.dizzy - dt);
+            if (e.dizzy <= 1e-9) { delete e.dizzy; delete e.dizzyStacks; }
+          }
           if (e.slow > 0) e.slow = Math.max(0, e.slow - dt);
           if (!(e.slow > 0)) delete e.slowStacks;
         }
@@ -7747,7 +7763,7 @@
         }
         e.cd = Math.max(0, e.cd - recovery);
         e.specialCd = Math.max(0, (e.specialCd || 0) - recovery);
-        e.summonCd = Math.max(0, (e.summonCd || 0) - recovery);
+        e.summonCd = Math.max(0, (e.summonCd || 0) - summonRecovery);
         if (e.family === 'crypt' && e.type === 'boss') {
           e.anastylosis = Math.max(0, (e.anastylosis || 0) - dt);
           e.anastylosisCd = Math.max(0, (e.anastylosisCd || 0) - recovery);
@@ -8116,7 +8132,7 @@
                   (e.captainPhaseMove || 1) *
                   this.ownedSummonMovementFactor(e) *
                   (e.quotaOvertime > 0 ? 1.15 : 1) *
-                  (e.slow > 0 ? 0.5 : 1) *
+                  (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
                   nightTempo;
               if (gap > stop + 8) {
                 this.follow(e, castTarget, pace, dt, stop);
@@ -8348,7 +8364,7 @@
               this.ownedSummonMovementFactor(e) *
               (e.captainPursuit > 0 ? 1.2 : 1) *
               (e.quotaOvertime > 0 ? 1.15 : 1) *
-              (e.slow > 0 ? 0.5 : 1) *
+              (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
               (e.pursuitBurst > 0 ? pursuitBurstMultiplier : 1) *
               nightTempo,
             dt,

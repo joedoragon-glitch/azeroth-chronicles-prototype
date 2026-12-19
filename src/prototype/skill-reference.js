@@ -103,11 +103,11 @@
         'A block negates that hit. The blocker takes the hits meant for other reachable enemies.',
       ],
       [
-        'Astral Detonation',
-        'Area burst / brief fracture',
-        'Blast around the target; primary hit strongest',
-        'Arcane Cataclysm: bigger blast and brief vulnerability',
-        'No healing or immunity. Cataclysm stacks additively with Fracture and Rupture.',
+        'Waterball',
+        'Mobile defense / area burst',
+        'Waterball protects your casting while you move and attack. Both chains become water jets.',
+        'Arcane Cataclysm: area damage and brief vulnerability',
+        'Each water hit adds Dizzy, including redirected hits. Six stacks maximum. Cataclysm stacks with Fracture and Rupture.',
       ],
     ],
     // Working prototype names until the owner revisits bell-staff lore.
@@ -649,6 +649,13 @@
         [tap, R.classUltimates[cls].normal],
         [charge, R.classUltimates[cls].charged],
       ]) {
+        if (cls === 'mage' && f === tap) {
+          const water = game.waterballSpec(rank);
+          add(f, 'protection', 'Incoming damage reduced', water.reduction * 100, '%');
+          add(f, 'duration', 'Duration', water.duration, 's');
+          add(f, 'dizzy', 'Dizzy duration per hit', water.dizzy + R.cooldownBalance.slowDurationBonusSeconds, 's');
+          continue;
+        }
         radius(f, cfg);
         add(f, 'targets', 'Max targets', cfg.maxTargets || cfg.targets);
         if (cls === 'ranger') {

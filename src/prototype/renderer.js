@@ -757,6 +757,8 @@
       return phase;
     }
     function visualPosition(e, p) {
+      if (e.renderKind === 'hero' && game.activeWaterball?.())
+        return { x: p.x, y: p.y - heroArt.waterballLift(game.s.time, reducedMotion()) };
       const actor =
         e.renderKind === 'hero' ||
         e.renderKind === 'ally' ||
@@ -2336,6 +2338,8 @@
         ctx.stroke();
         ctx.restore();
       };
+      if (game.activeWaterball?.())
+        heroArt.waterball(ctx, p, game.activeWaterball(), game.s.time, reducedMotion(), skillEffectsOptimized());
       if (h.immune > 0) guard(p, 29, h.class);
       ward(h, p, 32);
       if (h.class === 'paladin' && (h.shieldStance || 0) > 0) {
@@ -3075,7 +3079,7 @@
         drawVisualFx();
         heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
         heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
-        heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
+        heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
         PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
         PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);
@@ -3549,7 +3553,7 @@
       drawVisualFx();
       heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
       heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
-      heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
+      heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
       PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
       PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);

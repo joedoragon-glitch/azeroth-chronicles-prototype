@@ -1537,12 +1537,12 @@
     'Jump to the nearest new foe after each contact': 'Tras cada contacto, salta al enemigo más cercano aún sin alcanzar',
     'A block negates that hit. The blocker takes the hits meant for other reachable enemies.': 'El bloqueo anula ese golpe. Quien bloquea recibe los golpes destinados a los demás enemigos al alcance.',
     'Chainstorm: stronger, wider chain': 'Chainstorm: cadena más fuerte y amplia',
-    'Blast around the target; primary hit strongest':
-      'Explosión alrededor del objetivo; más daño al principal',
-    'Arcane Cataclysm: bigger blast and brief vulnerability':
-      'Arcane Cataclysm: explosión mayor y vulnerabilidad breve',
-    'No healing or immunity. Cataclysm stacks additively with Fracture and Rupture.':
-      'Sin curación ni inmunidad. Cataclismo se acumula de forma aditiva con Fractura y Ruptura.',
+    'Waterball protects your casting while you move and attack. Both chains become water jets.': 'Bola de Agua protege tus lanzamientos mientras te mueves y atacas. Ambas cadenas se convierten en chorros de agua.',
+    'Each water hit adds Dizzy, including redirected hits. Six stacks maximum. Cataclysm stacks with Fracture and Rupture.': 'Cada impacto de agua añade Mareo, incluidos los golpes redirigidos. Máximo de seis acumulaciones. Cataclismo se acumula con Fractura y Ruptura.',
+    'Dizzy duration per hit': 'Duración de Mareo por impacto',
+    'Arcane Cataclysm: area damage and brief vulnerability': 'Cataclismo Arcano: daño en área y vulnerabilidad breve',
+    'Razor Current / Abyssal Torrent': 'Corriente Cortante / Torrente Abisal',
+    'Waterball / Arcane Cataclysm': 'Bola de Agua / Cataclismo Arcano',
     'Arrow combo; third hit fans out': 'Combo de flechas; el tercer golpe se abre en abanico',
     'Rapid Triple Shot: fire three arrows': 'Rapid Triple Shot: dispara tres flechas',
     'Two arrows slow one foe': 'Dos flechas ralentizan a un enemigo',
@@ -1698,8 +1698,8 @@
     "Earth Surge / Arcane Compression": "Embestida de Tierra / Compresión Arcana",
     "Arcane Chain": "Cadena Arcana",
     "Chain / wider chainstorm": "Cadena / tormenta de mayor alcance",
-    "Astral Detonation": "Detonación Astral",
-    "Area burst / brief fracture": "Explosión en área / vulnerabilidad breve",
+    "Waterball": "Bola de Agua",
+    "Mobile defense / area burst": "Defensa móvil / explosión en área",
     "Pinning Shot": "Disparo Inmovilizador",
     "Self-Heal": "Curación Propia",
     "Personal / party healing": "Curación propia / del grupo",
@@ -9030,7 +9030,7 @@
   const chargeNeedsTarget = (slot, charged = true) =>
     (slot === 5 && game.hero.class === 'mage' && !charged) ||
     game.hero.class === 'rogue' || [1, 2, 6, 7].includes(slot) ||
-    (slot === 8 && game.hero.class !== 'paladin') ||
+    (slot === 8 && game.hero.class !== 'paladin' && (charged || game.hero.class !== 'mage')) ||
     (slot === 4 && game.hero.class !== 'ranger');
   const skillLabel = (slot) => {
     const labels = {
@@ -9051,8 +9051,8 @@
         4: 'Arcane Fracture',
         5: 'Implosion / Force Wave',
         6: 'Earth Surge',
-        7: 'Arcane Chain / Chainstorm',
-        8: 'Astral Detonation / Arcane Cataclysm',
+        7: game.activeWaterball?.() ? 'Razor Current / Abyssal Torrent' : 'Arcane Chain / Chainstorm',
+        8: 'Waterball / Arcane Cataclysm',
       },
       ranger: {
         1: 'Rapid Arrows / Hawk Interception',

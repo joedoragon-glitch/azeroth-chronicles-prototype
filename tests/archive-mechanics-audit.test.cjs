@@ -118,11 +118,13 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           assert.equal(raw.length, cfg.targets);
           has(card[1], String(cfg.targets));
         }
-        if (cls === 'mage' && slot === 8)
-          assert.equal(
-            raw.length,
-            R.classUltimates.mage[charged ? 'charged' : 'normal'].maxTargets,
-          );
+        if (cls === 'mage' && slot === 8) {
+          assert.equal(raw.length, charged ? R.classUltimates.mage.charged.maxTargets : 0);
+          if (!charged) {
+            near(g.activeWaterball().reduction, 0.40 + 0.03 * (rank - 1), 'Waterball reduction');
+            has(card[1], '40–61%');
+          }
+        }
         if (cls === 'mage' && slot === 3 && charged) {
           const text = A.conditionTopics(R).find((t) => t[0] === 'Silence')[2];
           near(
