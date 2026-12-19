@@ -1444,26 +1444,15 @@
     }
     function regionalSpecialistObjective() {
       const game = getGame(), tutorial = game.s.quests['quest-barracks'];
-      // A placed, unfinished Barracks is the real next milestone regardless
-      // of whether the Captain/Recall briefing has been completed.
-      if (tutorial && !tutorial.paid && game.tutorialStage() === 'construction')
-        return 'FIELD BASE · ' +
-          game.questProgress(game.questDefs().find((q) => q.id === 'quest-barracks'));
-      if (tutorial && !tutorial.paid && game.hero.class === 'rogue')
-        return 'COMPANIONS · ' + game.questProgress(game.questDefs().find((q) => q.id === 'quest-barracks'));
-      if (tutorial && !tutorial.paid && !tutorial.captainBriefed)
-        return 'COMPANIONS · Meet the town Captain to learn about your Soldier and Ranger.';
-      if (tutorial && !tutorial.paid && !tutorial.recallPracticed)
-        return game.activeLivingParty().length
-          ? 'COMPANIONS · Try Recall squad to bring your companions back to you.'
-          : 'COMPANIONS · ' +
-              game.questProgress(game.questDefs().find((q) => q.id === 'quest-barracks'));
       if (tutorial && !tutorial.paid) {
-        if (getGame().hasAnyBarracks())
-          return 'FIELD BASE · Construction in progress. Keep your builder assigned.';
-        return tutorial.barracksBriefed
-          ? 'FIELD BASE · Find clear, safe ground off the road for your first Basic Barracks (FREE).'
-          : "COMPANIONS · Recall practiced. Continue the Captain's briefing.";
+        const stage = game.tutorialStage();
+        if (stage === 'practice-normal') return 'TUTORIAL · Practice a normal attack outside town.';
+        if (stage === 'practice-charged') return 'TUTORIAL · Practice a charged attack outside town.';
+        if (stage === 'return-captain' || stage === 'brief-barracks') return 'TUTORIAL · Return to the Captain.';
+        if (stage === 'recall' && game.activeLivingParty().length)
+          return 'COMPANIONS · Try Recall squad to bring your companions back to you.';
+        const prefix = stage === 'construction' || stage === 'barracks' ? 'FIELD BASE · ' : 'COMPANIONS · ';
+        return prefix + game.questProgress(game.questDefs().find(q => q.id === 'quest-barracks'), stage);
       }
       // A just-started, first-use Barracks gathering lesson must actually
       // guide its escort/deposit even if the earlier Board lesson remains open.
@@ -3086,8 +3075,10 @@
         'Your companions fight alongside you. Use Recall to call them back. They will stay close to you and defend themselves for five seconds. Use Recall again if you want to end the order sooner.',
         'Tus compañeros combaten a tu lado. Usa Reagrupar para llamarlos de vuelta. Permanecerán cerca de ti y se defenderán durante cinco segundos. Si quieres cancelar la orden antes, pulsa Reagrupar de nuevo.',
       );
-      const fieldPractice = guided && !practiced && canPractice &&
-        !(game.s.discovered['npe:v1:tap'] && game.s.discovered['npe:v1:charged']);
+      const step = game.captainPracticeStep();
+      const fieldPractice = step === 'practice-normal' || step === 'practice-charged';
+      // Remember the briefing separately from actually performing Recall.
+      if (step === 'return-captain') game.s.discovered['npe:v1:recallBriefed'] = true;
       const tourExplanation = say(
         'Before leaving Millhaven, get to know the services available here. Visit the Quest Board, the Supplies and the Refuge.',
         'Antes de salir de Millhaven, conoce los servicios del pueblo. Visita el tablón de misiones, los suministros y el refugio.',
@@ -3108,8 +3099,14 @@
           ? guided && visit ? tourExplanation
             : 'Recalled!\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\nPress Recall again to cancel early; the button shows when it is active.\n\nNext: build your first Barracks for FREE.'
           : fieldPractice
-            ? say('Go outside town and get familiar with your basic attacks and skills. Come back when you are ready.',
-                'Sal del pueblo y familiarízate con tus ataques básicos y habilidades. Regresa cuando estés listo.')
+            ? step === 'practice-charged'
+              ? say('Hold your first skill until it charges. Release it against a monster, then come back.',
+                  'Mantén pulsada la primera habilidad hasta que se cargue. Suéltala contra un monstruo y vuelve a verme.')
+              : game.s.discovered['npe:v1:charged']
+                ? say('You already know how to charge your attack. Now try a quick tap instead, then come back.',
+                    'Ya sabes cargar el ataque. Ahora prueba a dar un toque rápido y vuelve a verme.')
+                : say('Go outside town and practice your first skill against a monster. Try a quick attack and a charged one, then come back.',
+                  'Sal del pueblo y practica tu primera habilidad con algún monstruo. Prueba el ataque normal y el cargado. Cuando termines, vuelve a verme.')
           : guided && canPractice
             ? (rogue ? say('You have found your first companion.\n\n', 'Ya tienes tu primer compañero.\n\n') :
                 say('Your Soldier fights up close. Your Ranger attacks from a distance and can heal you.\n\n',
@@ -3223,7 +3220,7 @@
         tutorial = g.s.quests['quest-barracks'];
       if (tutorial && !tutorial.paid &&
           ((g.s.expeditionRank || 1) === 1 || g.guidedTownTourActive()) &&
-          ['captain', 'charm', 'recall', 'brief-barracks', 'tour-board', 'tour-supplies', 'tour-refuge'].includes(g.tutorialStage()))
+          ['captain', 'charm', 'practice-normal', 'practice-charged', 'return-captain', 'recall', 'brief-barracks', 'tour-board', 'tour-supplies', 'tour-refuge'].includes(g.tutorialStage()))
         companionBasics(back);
       else {
         g.briefCompanions();

@@ -1321,7 +1321,8 @@
             : visit === 'supplies' ? n.kind === 'supplier' : n.kind === 'rest' && n.id === 'rest');
           if (target) return target;
         }
-        if (!state.captainBriefed || (state.recallPracticed && !state.barracksBriefed))
+        if (!state.captainBriefed || this.captainPracticeStep() === 'return-captain' ||
+            (state.recallPracticed && !state.barracksBriefed))
           return z.npcs.find((n) => n.kind === 'recruiter') || null;
         return null;
       }
@@ -1402,7 +1403,7 @@
       if (q.kind === 'barracks') return nearest(z.buildings.filter((b) => b.progress < 4)) || null;
       return null;
     }
-    questProgress(q) {
+    questProgress(q, captainStage) {
       const p = this.s.quests[q.id],
         seen = (id) => !!this.s.discovered[q.region + ':' + id];
       if (p?.paid)
@@ -1426,7 +1427,7 @@
         return 'Escort your workers and recover their cargo as crowns at Town Supplies.';
       }
       if (q.kind === 'barracks') {
-        switch (this.tutorialStage()) {
+        switch (captainStage ?? this.tutorialStage()) {
           case 'captain':
             return this.hero.class === 'rogue'
               ? 'Meet the Captain: Rogues Charm monsters rather than hire Soldiers and Rangers.'
@@ -1435,10 +1436,20 @@
             return this.s.party.some((u) => this.isCharmedCompanion(u))
               ? 'Recover a fallen Charmed companion or Charm another eligible monster before practicing Recall.'
               : 'Charm an eligible monster with Rogue automatic attacks; the Rogue begins without companions.';
+          case 'practice-normal':
+            return 'The Captain wants you to practice outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.';
+          case 'practice-charged':
+            return 'Practice the charged attack on a monster. Hold Skill 1 until it charges, then release it.';
+          case 'return-captain':
+            return 'You have used both attacks. Return to the Captain in Millhaven to learn Recall.';
           case 'recall':
+            if (this.s.discovered['npe:v1:recallBriefed'] && this.activeLivingParty().length)
+              return 'Use Recall to bring your companions back. They defend you for five seconds. Use Recall again to end the order early.';
             return this.activeLivingParty().length
               ? 'Try Recall squad to bring your companions back to you.'
               : 'Recover a fallen companion or activate a resting ally before practicing Recall.';
+          case 'brief-barracks':
+            return 'Return to the Captain in Millhaven to learn how to establish your first Barracks.';
           case 'tour-board': return 'Visit the Quest Board in Millhaven.';
           case 'tour-supplies': return 'Visit Millhaven Supplies.';
           case 'tour-refuge': return 'Visit the Refuge in Millhaven.';
@@ -3867,6 +3878,7 @@
     tutorialTownVisit() {
       if (!this.guidedTownTourActive() || this.zoneId !== 'vale') return null;
       const d = this.s.discovered, p = this.s.quests['quest-barracks'];
+      if (!p.recallPracticed && d['npe:v1:recallBriefed']) return null;
       const refugeVisited = d['vale:refuge-help:rest'] === true;
       const wounded = this.hero.hp < this.hero.maxHp ||
         this.activeLivingParty().some(u => u.hp < u.maxHp);
@@ -3880,6 +3892,18 @@
       if (!refugeVisited) return 'refuge';
       return null;
     }
+    // Shared by the Captain, field prompts and quest guidance. These are
+    // recommendations only. An actual early Recall still counts.
+    captainPracticeStep() {
+      const p = this.s.quests['quest-barracks'], d = this.s.discovered;
+      if (!p?.captainBriefed || p.recallPracticed || !this.guidedTownTourActive() ||
+          !this.activeLivingParty().some(u => this.hero.class !== 'rogue' || this.isCharmedCompanion(u)))
+        return null;
+      if (d['npe:v1:recallBriefed']) return 'recall';
+      if (!d['npe:v1:tap']) return 'practice-normal';
+      if (!d['npe:v1:charged']) return 'practice-charged';
+      return 'return-captain';
+    }
     tutorialStage(knownVisit) {
       const p = this.s.quests['quest-barracks'];
       if (!p || p.paid) return 'complete';
@@ -3889,7 +3913,13 @@
       if (!p.captainBriefed) return 'captain';
       if (this.hero.class === 'rogue' && !this.activeLivingParty().some((u) => this.isCharmedCompanion(u)))
         return 'charm';
-      if (!p.recallPracticed) return 'recall';
+      if (!p.recallPracticed) {
+        const practice = this.captainPracticeStep();
+        if (practice && practice !== 'recall' &&
+            (knownVisit === undefined ? this.tutorialTownVisit() : knownVisit) === 'refuge')
+          return 'tour-refuge';
+        return practice || 'recall';
+      }
       // null means this pass already checked and found no tour destination.
       const visit = knownVisit === undefined ? this.tutorialTownVisit() : knownVisit;
       if (visit) return 'tour-' + visit;

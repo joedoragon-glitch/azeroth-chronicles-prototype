@@ -2947,7 +2947,7 @@
       if (townCue.visit === 'refuge') return refuge;
       if (captain) {
         const stage = game.tutorialStage(townCue.visit);
-        return stage === 'captain' || stage === 'brief-barracks';
+        return stage === 'captain' || stage === 'return-captain' || stage === 'brief-barracks';
       }
       if (board) {
         const chapter = game.s.quests['quest-tutorial-board'];

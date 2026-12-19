@@ -161,3 +161,9 @@ Source review only. No new tests or runs. Live desktop and landscape phone accep
 ## 18 December — Supplies scope clarification (#954)
 
 Remove the obsolete Ranger healing information at Supplies, including the inactive row and the English and Spanish description references. Keep both gathering entry points and the existing Barracks gathering lesson. No change to the tutorial sequence after construction, service unlocks, recovery mechanics or cargo handling.
+
+## 18 December — Captain and journal agreement (#954)
+
+The Captain sets the lesson. The journal explains how to complete that lesson and the HUD gives a short reminder. Guided first-company practice uses the real normal and charged Skill 1 casts in either order. Automatic attacks cannot substitute. After both, the journal and marker lead back to the Captain. The additive discovery flag `npe:v1:recallBriefed` records the Recall explanation or explicit selection of early practice. Only a real Recall counts as practice. This keeps the reminder accurate after closing the conversation or resuming a saved lesson.
+
+Honor companion availability, Rogue Charm, the injured party's Refuge detour, the next unvisited service and independent construction. Later chapters and non-guided progression remain available. Source review only. Live acceptance pending.

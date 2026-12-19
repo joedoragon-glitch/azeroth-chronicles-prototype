@@ -683,6 +683,19 @@
       'Habla con el capitán, prueba Reagrupar y establece tu primer cuartel básico (gratis).',
     'Meet the town Captain to learn about your Soldier and Ranger.':
       'Habla con el capitán para conocer a tu Soldado y tu Ranger.',
+    'The Captain wants you to practice outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.':
+      'El capitán te pidió que practicaras fuera de Millhaven. Acércate a un monstruo y pulsa la primera habilidad. Los ataques automáticos no cuentan.',
+    'Practice the charged attack on a monster. Hold Skill 1 until it charges, then release it.':
+      'Prueba el ataque cargado con un monstruo. Mantén pulsada la primera habilidad hasta que se cargue y suéltala.',
+    'You have used both attacks. Return to the Captain in Millhaven to learn Recall.':
+      'Ya probaste ambos ataques. Vuelve a hablar con el capitán en Millhaven para aprender a reagrupar a tus compañeros.',
+    'Return to the Captain in Millhaven to learn how to establish your first Barracks.':
+      'Vuelve a hablar con el capitán en Millhaven para que te explique cómo construir tu primer cuartel.',
+    'Practice a normal attack outside town.': 'Practica el ataque normal fuera del pueblo.',
+    'Practice a charged attack outside town.': 'Practica el ataque cargado fuera del pueblo.',
+    'Return to the Captain.': 'Regresa a ver al capitán.',
+    'Use Recall to bring your companions back. They defend you for five seconds. Use Recall again to end the order early.':
+      'Pulsa Reagrupar para llamar a tus compañeros. Te defenderán durante cinco segundos. Si quieres cancelar la orden antes, vuelve a pulsar Reagrupar.',
     'Try Recall squad to bring your companions back to you.':
       'Prueba Reagrupar para que tus compañeros regresen contigo.',
     'COMPANIONS · Meet the town Captain to learn about your Soldier and Ranger. Your first Barracks is FREE: Open Menu/Esc in the field → Establish Basic Barracks.':
@@ -3307,11 +3320,8 @@
     return guidedRogueOpening() && !npeDone('firstCharm') && !npeDone('charmBypass') &&
       !npeDone('combatIntro') && !npeDone('manual');
   }
-  function guidedSkillPractice() {
-    const q = game.s.quests['quest-barracks'];
-    return npeEnabled() && game.guidedTownTourActive() && q?.captainBriefed &&
-      (game.hero.class !== 'rogue' || npeDone('firstCharm')) &&
-      !q.recallPracticed && !(npeDone('tap') && npeDone('charged'));
+  function guidedSkillPractice(step = game.captainPracticeStep()) {
+    return npeEnabled() && (step === 'practice-normal' || step === 'practice-charged');
   }
   function queueNpeArrival() {
     if (!npeEnabled() || npeDone('arrival') || npeArrivalOwner === game) return;
@@ -3499,9 +3509,10 @@
       };
       return { text: say('Speak to the Captain in town.', 'Habla con el capitán en el pueblo.') };
     }
-    if (guidedSkillPractice() && !town) {
+    const practice = game.captainPracticeStep();
+    if (guidedSkillPractice(practice) && !town) {
       const key = phone ? 'ATK' : input.key('skill1');
-      const normal = !npeDone('tap');
+      const normal = practice === 'practice-normal';
       const nearby = npeNearbyHostiles();
       if (nearby.length || game.hero.class === 'rogue') markNpe('combatIntro');
       if (!nearby.length) return {
@@ -3521,17 +3532,16 @@
             ),
       };
     }
-    if (guidedSkillPractice() && town) return {
+    if (guidedSkillPractice(practice) && town) return {
       sequenceLesson: true,
       text: say('Leave town to practice your skills.', 'Sal del pueblo para practicar tus habilidades.'),
     };
-    if (game.guidedTownTourActive() &&
-        (game.hero.class !== 'rogue' || npeDone('firstCharm')) &&
-        npeDone('tap') && npeDone('charged') &&
-        !game.s.quests['quest-barracks']?.recallPracticed) {
+    if (practice === 'return-captain')
       return { sequenceLesson: true,
         text: say('Return to the Captain.', 'Regresa a ver al capitán.') };
-    }
+    if (practice === 'recall')
+      return { sequenceLesson: true, control: 'recall-button',
+        text: say('Use Recall to call your companions back.', 'Usa Reagrupar para llamar a tus compañeros.') };
     if (game.guidedTownTourActive() && game.s.quests['quest-barracks']?.recallPracticed)
       return null;
     if (npeDone('guidedSequence') && (game.s.expeditionRank || 1) >= 3 &&
@@ -3663,7 +3673,7 @@
           : ({ board: 'Visit the Quest Board in Millhaven.', supplies: 'Visit Millhaven Supplies.', refuge: 'Visit the Refuge. You can rest and recover there.' })[visit] }
       : null;
     if (tourHint) lesson = tourHint;
-    else if (activePlay() && game.guidedTownTourActive() && game.tutorialStage() === 'brief-barracks')
+    else if (activePlay() && game.guidedTownTourActive() && game.tutorialStage(visit) === 'brief-barracks')
       lesson = { sequenceLesson: true, text: language === 'es' ? 'Regresa a ver al capitán.' : 'Return to the Captain.' };
     const contextual = combatLesson || lesson?.charmLesson || lesson?.sequenceLesson ||
       tourHint || recallPractice ? null : contextualMenuHint();
@@ -8281,6 +8291,7 @@
   };
 
   function practiceRecall(complete) {
+    if (game.guidedTownTourActive()) markNpe('recallBriefed');
     recallPractice = { owner: game, complete };
     closeMenu();
     updateHUD();
@@ -11312,7 +11323,7 @@
       recallPractice = null;
     const practicingRecall = !!recallPractice ||
         (adaptivePhone() && town && game.tutorialStage() === 'recall' &&
-          !guidedSkillPractice() && game.activeLivingParty().length > 0),
+          game.activeLivingParty().length > 0),
       recallButton = $('recall-button'),
       recallActive = !!game.s.recallActive,
       recallRemaining = recallActive ? Math.ceil(game.recallSecondsRemaining()) : 0;
