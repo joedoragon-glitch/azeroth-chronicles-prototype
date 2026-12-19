@@ -56,8 +56,8 @@ for (const language of ['en', 'es']) {
     const movementHost = first.elements.get('status');
     assert(movementHost.classList.contains('movement-lesson'), 'movement has its own reading layout');
     assert.equal(movementHost.textContent, language === 'es'
-      ? 'Movimiento\nToca el suelo adonde quieras ir. También puedes mover a tu personaje manteniendo el dedo en la parte inferior izquierda de la pantalla y arrastrándolo en la dirección deseada.'
-      : 'Movement\nTap the ground where you want to go. You can also move your character by holding your finger on the bottom-left area of the screen and dragging in the desired direction.');
+      ? 'Movimiento\nPara moverte, arrastra el dedo en el lado izquierdo de la pantalla. O mantén pulsado el lugar adonde quieras ir durante 0,35 segundos y suelta.'
+      : 'Movement\nDrag on the left to move. Or hold your destination for 0.35 seconds and lift your finger.');
 
     assert(newGame.noticeHistory.some((n) => n.tutorialArrival), 'arrival premise is queued');
     assert(first.scope.Prototype.save(), 'ordinary save remains available');

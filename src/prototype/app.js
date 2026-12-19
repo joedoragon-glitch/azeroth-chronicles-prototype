@@ -1130,7 +1130,7 @@
       'Elige una acción y pulsa su nueva tecla. Esc cancela. Cada tecla corresponde a una acción.',
     'Choose your layout and movement controls.':
       'Elige la disposición y los controles de movimiento.',
-    'Tap reachable ground to move.': 'Toca terreno accesible para moverte.',
+    'Hold reachable ground for 0.35 seconds and release to walk. Tap an enemy to lock on. Hold and release to approach.': 'Mantén pulsado un punto accesible durante 0,35 segundos y suelta para caminar. Toca a un enemigo para fijarlo. Mantén pulsado y suelta para acercarte.',
     'Optimization Mode': 'Modo de optimización',
     'Atmospheric particles': 'Partículas ambientales',
     'Active draw target': 'Objetivo de dibujo activo',
@@ -1375,7 +1375,7 @@
       'Elige una acción para cambiar su tecla. Esc cancela.',
     'Restore default keys': 'Restaurar teclas predeterminadas',
     'Phone layout': 'Disposición táctil',
-    'Touch tap-to-move': 'Tocar para moverse',
+    'Hold to move': 'Mantener pulsado para moverse',
     'Mouse click-to-move': 'Clic para moverse',
     'Two thumbs': 'Dos pulgares',
     'Left hand': 'Mano izquierda',
@@ -3777,8 +3777,8 @@
           ? say('Movement', 'Movimiento') + '\n' +
             (input.preferences.touchMove
               ? say(
-                  'Tap the ground where you want to go. You can also move your character by holding your finger on the bottom-left area of the screen and dragging in the desired direction.',
-                  'Toca el suelo adonde quieras ir. También puedes mover a tu personaje manteniendo el dedo en la parte inferior izquierda de la pantalla y arrastrándolo en la dirección deseada.',
+                  'Drag on the left to move. Or hold your destination for 0.35 seconds and lift your finger.',
+                  'Para moverte, arrastra el dedo en el lado izquierdo de la pantalla. O mantén pulsado el lugar adonde quieras ir durante 0,35 segundos y suelta.',
                 )
               : say(
                   'Move your character by holding your finger on the bottom-left area of the screen and dragging in the desired direction.',
@@ -4104,10 +4104,10 @@
           'Adaptive hides skills in town. Touch the lower left in the field to show commands.',
         ),
         menuControls.toggle(
-          'Touch tap-to-move',
+          'Hold to move',
           p.touchMove,
           (enabled) => select('touchMove', enabled),
-          'Tap reachable ground to move.',
+          'Hold reachable ground for 0.35 seconds and release to walk. Tap an enemy to lock on. Hold and release to approach.',
         ),
         menuControls.section('Mouse controls'),
         menuControls.toggle(
@@ -10752,13 +10752,20 @@
   joystick.onpointermove = (e) => {
     if (e.pointerId === pointer) joyUpdate(e);
   };
+  const touchMoveHoldMs = 350;
+  // A thumb resting on the joystick to reveal commands must not send
+  // a walk order when a second finger operates the HUD.
+  document.addEventListener('pointerdown', (e) => {
+    if (joystickStart && e.pointerType === 'touch' && e.pointerId !== pointer)
+      joystickStart.tap = null;
+  }, true);
   function finishJoystickPointer(e) {
     if (e.pointerId !== pointer) return;
     const tap = joystickStart?.tap;
     releaseJoystick();
     // A drag clears the pending tap permanently, even if the thumb
     // returns to its starting point. Cancellations never issue commands.
-    if (e.type === 'pointerup' && tap && (tap.actor || e.timeStamp - tap.downAt <= 300))
+    if (e.type === 'pointerup' && tap)
       finishWorldTap(e, tap);
   }
   joystick.onpointerup =
@@ -10817,10 +10824,9 @@
     const inZone = canSteer && PrototypeInput.floatingJoystickZone(start, viewport);
     const actor = touch && input.preferences.touchMove ? renderer.touchActor(start.x, start.y) : null;
     if (inZone) {
-      // In the expanded area, a quick release still taps the original world
-      // point. A resting thumb or an intentional drag never sends a walk order.
-      if (!worldPointer && input.preferences.touchMove &&
-          (actor || !PrototypeInput.joystickRestArea(start, viewport))) {
+      // Only a stationary release can commit a world command. A drag wins
+      // even when the thumb paused for the entire hold interval first.
+      if (!worldPointer && input.preferences.touchMove) {
         start.tap = { ...start, actor, touch, zone: game.zoneId, downAt: e.timeStamp,
           target: world(start.x, start.y) };
       }
@@ -10843,6 +10849,7 @@
       x: e.clientX,
       y: e.clientY,
       target: world(e.clientX, e.clientY),
+      downAt: e.timeStamp,
       touch,
       actor,
       selectionOnly: pointer !== null,
@@ -10880,6 +10887,10 @@
       Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12
     )
       return;
+    // Classify the original hit once. A missed tap must neither start a
+    // route nor interrupt travel. Preserve desktop click and NPC behavior.
+    const held = e.timeStamp - tap.downAt >= touchMoveHoldMs;
+    if (tap.touch && !tap.actor && !held) return;
     const selectionOnly = tap.selectionOnly || pointer !== null;
     if (selectionOnly && tap.actor?.kind !== 'enemy') return;
     // A simultaneous selection cannot cancel joystick movement or leave a
@@ -10897,7 +10908,7 @@
     }
     if (tap.actor?.kind === 'enemy') {
       const enemy = game.zone().enemies.find(e => e.id === tap.actor.id);
-      if (game.lockTappedEnemy(enemy, { approach: !selectionOnly })) {
+      if (game.lockTappedEnemy(enemy, { approach: held && !selectionOnly })) {
         markNpe('targetLock');
         if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = enemy.id;
         status('Locked · ' + enemy.name);

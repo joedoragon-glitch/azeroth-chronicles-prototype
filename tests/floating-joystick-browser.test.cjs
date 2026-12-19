@@ -209,18 +209,25 @@ const server = http.createServer((req, res) => {
       await dispatch('touchMove', [{ ...above, y: above.y + 50 }]);
       assert(!(await active()), 'crossing from above never takes over a world gesture');
       await dispatch('touchEnd', []);
-      await dispatch('touchStart', [wide]);
-      await page.waitForTimeout(380);
-      await dispatch('touchEnd', []);
+      await page.touchscreen.tap(wide.x, wide.y);
       assert.equal(
         await page.evaluate(() => Prototype.game.hero.order),
         null,
-        'resting thumb does not walk',
+        'quick ground tap ignored',
       );
-      await page.touchscreen.tap(wide.x, wide.y);
+      await dispatch('touchStart', [wide]);
+      await page.waitForTimeout(380);
+      assert.equal(await page.evaluate(() => Prototype.game.hero.order), null, 'wait for release');
+      await dispatch('touchMove', [{ ...wide, y: wide.y + 32 }]);
+      await dispatch('touchMove', [wide]);
+      await dispatch('touchEnd', []);
+      assert.equal(await page.evaluate(() => Prototype.game.hero.order), null, 'late drag wins');
+      await dispatch('touchStart', [wide]);
+      await page.waitForTimeout(380);
+      await dispatch('touchEnd', []);
       assert(
         await page.evaluate(() => !!Prototype.game.hero.order),
-        'quick ground tap still walks',
+        'ground hold walks on release',
       );
       await page.evaluate(() => {
         Prototype.game.hero.order = null;

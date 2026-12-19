@@ -246,12 +246,6 @@
   }
   // Called only for a contact that hit the world canvas. Browser hit testing
   // gives actual HUD buttons priority, including during adaptive transitions.
-  function joystickRestArea(point, viewport) {
-    // Preserve the original spot where placing a thumb on bare ground
-    // never orders the hero to walk, even on a quick release.
-    return point.x <= Math.min(200, viewport.width * 0.43) &&
-      point.y >= viewport.height - Math.min(160, Math.max(116, viewport.height * 0.26));
-  }
   function floatingJoystickZone(point, viewport) {
     return point.x >= 0 && point.x <= viewport.width * 0.40 &&
       point.y >= viewport.height * 0.20 && point.y <= viewport.height;
@@ -339,7 +333,7 @@
     };
   }
   const api = { create, createSkillQueue, actions, defaults, presets, preferenceKey, requestMove,
-    joystickDeadZone, joystickRestArea, floatingJoystickVector, floatingJoystickZone, adaptiveHudLowHealth, adaptiveHudPresentation };
+    joystickDeadZone, floatingJoystickVector, floatingJoystickZone, adaptiveHudLowHealth, adaptiveHudPresentation };
   if (typeof module !== 'undefined') module.exports = api;
   else root.PrototypeInput = api;
 })(typeof window !== 'undefined' ? window : globalThis);

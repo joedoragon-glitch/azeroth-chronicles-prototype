@@ -101,8 +101,6 @@ const zone=Input.floatingJoystickZone;
 assert(zone({x:60,y:340},{width:800,height:375}),'landscape lower-left is eligible');
 const screen={width:912,height:420};
 assert(zone({x:364,y:84},screen),'upper right edge of the enlarged immediate area');
-assert(!Input.joystickRestArea({x:260,y:260},screen),'new area keeps ordinary ground taps');
-assert(Input.joystickRestArea({x:60,y:340},screen),'original thumb rest area preserved');
 assert(!zone({x:60,y:83},screen),'above the top boundary stays outside');
 assert(!zone({x:365,y:160},screen),'right of the boundary stays outside');
 assert(zone({x:55,y:740},{width:375,height:800}),'portrait lower-left remains eligible');

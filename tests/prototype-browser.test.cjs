@@ -423,7 +423,7 @@ await check('Reachable pointer destinations, cancellation and legacy phone layou
  await page.waitForTimeout(350);
  const point=await page.evaluate(()=>{const p=Prototype.game.safe(660,1040);const screen=Prototype.renderer.screen(p);if(document.elementFromPoint(screen.x,screen.y)!==document.querySelector('#world'))throw Error('Destination must be visible terrain: '+JSON.stringify(screen));return {x:screen.x,y:screen.y};});
  if(!v.touch)await page.evaluate(()=>Prototype.input.select('mouseMove',true));
- if(v.touch)await page.touchscreen.tap(point.x,point.y);else await page.mouse.click(point.x,point.y);
+ if(v.touch)await require('./helpers/camera-browser.cjs').holdGround(page,point);else await page.mouse.click(point.x,point.y);
  await page.waitForTimeout(80);assert(await page.evaluate(()=>!!Prototype.game.hero.order),'pointer creates reachable movement destination');
  await page.keyboard.down('a');await page.waitForTimeout(60);await page.keyboard.up('a');assert.equal(await page.evaluate(()=>Prototype.game.hero.order),null,'manual movement cancels tap destination');
  await page.evaluate(()=>Prototype.input.select('mouseMove',false));
@@ -767,7 +767,9 @@ await check('Distinct screen modes, resize stability, phone entry and offline sa
   await require('./helpers/language-browser.cjs').selectEnglish(hybrid);await hybrid.locator('#modal-actions button').first().tap();await hybrid.locator('#modal-actions button').first().tap();await hybrid.waitForFunction(()=>document.querySelector('#modal').hidden);
   await hybrid.locator('#menu-button').tap();assert(await hybrid.locator('#modal').isVisible(),'hybrid desktop accepts touch UI');await hybrid.locator('#close-button').tap();
   await hybrid.evaluate(()=>{const c=Prototype.game;c.enter('vale');Object.assign(c.hero,{x:600,y:900,order:null});});await hybrid.waitForTimeout(350);
-  const destination=await hybrid.evaluate(()=>Prototype.renderer.screen(Prototype.game.safe(740,940)));await hybrid.touchscreen.tap(destination.x,destination.y);await hybrid.waitForTimeout(60);assert(await hybrid.evaluate(()=>!!Prototype.game.hero.order),'hybrid touchscreen supports tap movement without a joystick');
+  const destination=await hybrid.evaluate(()=>Prototype.renderer.screen(Prototype.game.safe(740,940)));await hybrid.touchscreen.tap(destination.x,destination.y);await hybrid.waitForTimeout(60);assert(await hybrid.evaluate(()=>!Prototype.game.hero.order),'quick ground tap stays still');
+  await require('./helpers/camera-browser.cjs').holdGround(hybrid,destination);
+  assert(await hybrid.evaluate(()=>!!Prototype.game.hero.order),'hybrid touchscreen supports hold movement without a joystick');
   await hybrid.close();
  }
  const originalMode=await page.evaluate(()=>Prototype.game.s.mode);
