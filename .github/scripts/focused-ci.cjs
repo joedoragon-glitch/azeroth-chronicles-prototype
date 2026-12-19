@@ -67,7 +67,7 @@ const groups = [
       TEST + 'greenwood-scornfang-title.test.cjs',
     ],
   },
-  { match: /^\.github\//, tests: [TEST + 'focused-ci-report.test.cjs'] },
+  { match: /^\.github\//, tests: [TEST + 'focused-ci-report.test.cjs', TEST + 'reuse-focused.test.cjs'] },
   {
     match: /^tests\/helpers\/notice-browser\.cjs$/,
     tests: [TEST + 'notice-presentation.test.cjs'],
