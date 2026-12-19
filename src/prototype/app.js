@@ -2828,6 +2828,7 @@
           getOptimizationMode: () => false,
           getAtmosphericParticles: () => !pixiQuality.preset && pixiQuality.particles,
           getDiagnosticRecording: () => rendererDiagnosticActive,
+          onLoadingStage: (phase, info) => startup?.loading?.(phase, info),
           onPreparationProgress: ({ prepared, total }) => {
             // One loading surface throughout decode, terrain tiles and GPU
             // uploads; the count shows actual completed terrain tiles.
@@ -2871,15 +2872,17 @@
     ];
     return counters.map((value) => Number.isFinite(value) ? value : 0).join(':');
   }
-  function awaitResponsiveGraphics(pending) {
+  function awaitResponsiveGraphics(pending, entry) {
+    const trace = startup?.loading?.('graphics-guard', { entry, zone: game.zoneId });
     return new Promise((resolve) => {
       let finished = false, timer = null;
       let lastActivity = Date.now();
       let progress = graphicsProgressStamp();
-      const finish = (ready) => {
+      const finish = (ready, reason) => {
         if (finished) return;
         finished = true;
         if (timer !== null) clearTimeout(timer);
+        trace?.(ready === true ? 'ready' : reason === 'no-progress' ? 'timeout' : 'stopped', { reason });
         resolve(ready === true);
       };
       const check = () => {
@@ -2887,7 +2890,7 @@
         if (document.hidden || !focused) {
           // Hidden/blurred preparation is already cancelled by the renderer
           // guard. Do not leave an independent timer active in the background.
-          finish(false);
+          finish(false, document.hidden ? 'hidden' : 'blurred');
           return;
         }
         const current = graphicsProgressStamp();
@@ -2895,7 +2898,7 @@
           progress = current;
           lastActivity = Date.now();
         } else if (Date.now() - lastActivity >= GPU_PREPARATION_IDLE_MS) {
-          finish(false);
+          finish(false, 'no-progress');
           return;
         }
         timer = setTimeout(check, 10_000);
@@ -3036,7 +3039,7 @@
           };
           // Select explicit quality before Pixi creates its backing surfaces.
           if (!setOptimizationActive(false, 'pixi-prepare')) resize('pixi-prepare');
-          return awaitResponsiveGraphics(pixiGame.prepare());
+          return awaitResponsiveGraphics(pixiGame.prepare(), 'activation');
         },
         getFailureDetails: () => pixiGame.failureDetails?.() || null,
         // Do not rebuild a GPU scene while the player is moving or enemies
@@ -4983,15 +4986,22 @@
   }
   function warmScene(destination, combatFirst = false) {
     const sprites = typeof PrototypeSprites === 'undefined' ? null : PrototypeSprites;
-    if (!sprites?.warm || document.hidden) return null;
+    const trace = startup?.loading?.('scene-sprites', { zone: destination });
+    if (!sprites?.warm || document.hidden) {
+      trace?.('skipped', { reason: document.hidden ? 'hidden' : 'unavailable' });
+      return null;
+    }
     const keys = readOnlySceneKeys(destination, combatFirst);
-    if (!keys.length) return null;
+    if (!keys.length) {
+      trace?.('skipped', { reason: 'no-matching-keys' });
+      return null;
+    }
     // Loading is readiness-driven: a slow decode is not a failed decode.
     // Missing or broken images settle independently in the sprite cache.
     // This never changes campaign state, game randomness or simulation time.
     return Promise.resolve()
-      .then(() => sprites.warm(keys, combatFirst ? { variants: true, clips: true } : {}))
-      .catch(() => null);
+      .then(() => sprites.warm(keys, combatFirst ? { variants: true, clips: true, trace } : { trace }))
+      .catch(() => { trace?.('failed', { reason: 'warm-rejected' }); return null; });
   }
   function prepareGpuForArrival() {
     if (graphicsController.status().mode !== 'webgl2' || typeof pixiGame.warmArrival !== 'function')
@@ -5002,6 +5012,7 @@
       Promise.resolve()
         .then(() => pixiGame.warmArrival())
         .catch(() => false),
+      'arrival',
     );
   }
   function drawReadyScene() {
@@ -5326,7 +5337,7 @@
         refreshTitleScreen();
         return;
       }
-      startupEvent('sprites-settled', { zone: game.zoneId, skipped: false });
+      startupEvent('sprites-settled', { zone: game.zoneId, skipped: !titleWarmup });
       startupEvent('save-recovery-start');
       // Only Continue authorizes abnormal-session recovery.
       recoverLoadedSession();
@@ -5354,6 +5365,7 @@
         if (!entryAudioAttempted && audio.ctx) {
           entryAudioAttempted = true;
           startupEvent('audio-start');
+          const trace = startup?.loading?.('soundtrack', { zone: game.zoneId });
           $('title-loading').textContent =
             language === 'es' ? 'Preparando la música…' : 'Preparing soundtrack…';
           // Start the destination score before movement is enabled. Missing
@@ -5379,7 +5391,8 @@
             })
             .catch(() => false);
           void Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 5000))]).then(
-            () => {
+            (result) => {
+              trace?.(result === undefined ? 'timeout' : result ? 'ready' : 'stopped');
               if (epoch === titleEpoch) startupEvent('audio-settled');
               requestAnimationFrame(finish);
             },
@@ -7018,6 +7031,16 @@
       note: 'Browser-reported, potentially reduced/spoofed/coarse capabilities; null means unavailable, not unsupported. Existing userAgent, CPU concurrency and coarse RAM estimate are in this environment section. GPU details, when an actual game context existed, are graphicsRenderer.deviceGraphics. Heap estimates exclude browser/GPU/driver memory. No extra GPU probe, hardware scan, permission prompt, identifier or upload.',
     };
   }
+  // Inspect only approved local manifest paths, once at export. No network reads.
+  function resourceReport(loader) {
+    if (!loader) return null;
+    const entries = loader.inventory?.() || [];
+    const files = entries.filter(([path]) => typeof path === 'string' && path.length <= 136 &&
+      /^\.\/assets\/(sprites|materials)\/[a-zA-Z0-9_./-]+\.(png|webp)$/i.test(path) && !path.includes('..'));
+    const priority = { failed: 0, pending: 1, resident: 2, 'not-resident': 3 };
+    files.sort((a, b) => priority[a[1]] - priority[b[1]]);
+    return { ...loader.status(), files: files.slice(0, 128), omittedFiles: entries.length - Math.min(files.length, 128) };
+  }
   function exportPlaytestReport() {
     exportJSON(
       {
@@ -7106,8 +7129,8 @@
           canvasBacking: { ...canvasBackingDiagnostics },
         },
         audio: audio.status(),
-        sprites: typeof PrototypeSprites === 'undefined' ? null : PrototypeSprites.status(),
-        materials: typeof PrototypeMaterials === 'undefined' ? null : PrototypeMaterials.status(),
+        sprites: typeof PrototypeSprites === 'undefined' ? null : resourceReport(PrototypeSprites),
+        materials: typeof PrototypeMaterials === 'undefined' ? null : resourceReport(PrototypeMaterials),
         currency: 'crowns',
         mode: game.s.mode,
         phase: game.s.phase,

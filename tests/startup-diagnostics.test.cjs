@@ -128,6 +128,125 @@ function menu(app, label) {
   // Journal storage is independent: it must never touch campaign save keys.
   assert.deepEqual([...storage.values.keys()], [Journal.KEY]);
 
+  // A fallback or a subsequent document must not turn partial work into success.
+  {
+    let time = 0;
+    const disk = memory();
+    const start = () => Journal.create({ storage: disk, clock: () => time });
+    const run = start();
+    const tiles = run.loading('pixi-region-terrain-preparation', { zone: 'vale', total: 55 });
+    const writes = disk.writes;
+    for (let i = 1; i <= 12; i++) tiles('started', { completed: i });
+    assert.equal(disk.writes, writes, 'no per-tile storage writes');
+    time = 2200;
+    tiles('started', { completed: 16 });
+    const restored = start();
+    const prior = restored.report().attempts[0];
+    assert.equal(prior.outcome, 'interrupted');
+    assert.equal(prior.loading[0].state, 'started');
+    assert.equal(prior.loading[0].completed, 16);
+    assert.equal(prior.loading[0].elapsedMs, 2200);
+    const trace = restored.loading('pixi-sprite-preload', { total: 2 });
+    trace('failed', { completed: 1, failedFiles: [
+      './assets/sprites/missing.png', 'https://private.example/test.png',
+      './assets/sprites/../private.png', './assets/sprites/a.png?token=never-copy',
+    ] });
+    trace('ready');
+    restored.record('scene-revealed');
+    const after = start().report().attempts.at(-2);
+    assert.equal(after.outcome, 'ready');
+    assert.equal(after.loading[0].state, 'failed');
+    assert.deepEqual(after.loading[0].failedFiles, ['./assets/sprites/missing.png']);
+    for (let i = 0; i < 50; i++) restored.loading('scene-sprites')('ready');
+    assert.equal(last(restored).loading.length, restored.report().retention.maxLoadsPerAttempt);
+    assert(last(restored).droppedLoads > 0);
+    assert(disk.getItem(Journal.KEY).length <= Journal.MAX_BYTES);
+    denied.loading('material-manifest')('failed', { http: 503 });
+    assert.equal(last(denied).loading.at(-1).http, 503);
+  }
+
+  // Cold Continue exercises both the initial and post-recovery warmup.
+  {
+    const app = shell('en', 'mage', { stayOnTitle: true });
+    const sandbox = {
+      PrototypeStartupDiagnostics: app.scope.PrototypeStartupDiagnostics,
+      PrototypeSpriteFormat: require('../src/prototype/sprite-format'),
+      Image: class {
+        set src(path) {
+          this.width = this.height = 1;
+          queueMicrotask(() => path.endsWith('missing.png') ? this.onerror() : this.onload());
+        }
+      },
+    };
+    require('node:vm').runInNewContext(fs.readFileSync('src/prototype/sprites.js', 'utf8'), sandbox);
+    const sprites = app.scope.PrototypeSprites = sandbox.PrototypeSprites;
+    assert(sprites.installManifest({ version: 2, sprites: {
+      'hero:mage': { src: './assets/sprites/working.png', width: 1, height: 1,
+        variants: [{ id: 'a', src: './assets/sprites/missing.png', width: 1, height: 1 }] },
+    } }));
+    sprites.definitionFor = () => ({ key: 'hero:mage' });
+    app.elements.get('title-continue').click();
+    for (let i = 0; i < 6 && !app.scope.Prototype.started; i++) {
+      await new Promise(resolve => setImmediate(resolve));
+      app.frame(i * 20);
+    }
+    const attempt = last(app.scope.PrototypeStartupDiagnostics.journal);
+    assert.equal(attempt.outcome, 'ready');
+    const rows = attempt.loading.filter(row => row.phase === 'scene-sprites');
+    assert.equal(rows.length, 2);
+    for (const row of rows) {
+      assert.equal(row.state, 'partial');
+      assert.equal(row.completed, 1);
+      assert.equal(row.failedFiles[0], './assets/sprites/missing.png');
+    }
+    assert.equal(rows[1].cached, 1);
+    console.log('PASS partial sprite preparation and cache reuse on Continue');
+  }
+  // Run the actual Pixi preparation path with an injected texture rejection.
+  // No real GPU is needed to verify the evidence survives renderer disposal.
+  {
+    const vm = require('node:vm');
+    const j = Journal.create({ storage: memory() });
+    const sandbox = {
+      PrototypeStartupDiagnostics: { journal: j },
+      PrototypeMaterialContract: require('../src/prototype/material-contract'),
+      fetch: async () => ({ ok: false, status: 503 }),
+    };
+    vm.createContext(sandbox);
+    vm.runInContext(fs.readFileSync('src/prototype/materials.js', 'utf8'), sandbox);
+    await sandbox.PrototypeMaterials.load();
+    assert.equal(last(j).loading.at(-1).http, 503);
+    sandbox.fetch = async () => ({ ok: true, json: async () => ({
+      sprites: { 'hero:mage': { src: './assets/sprites/missing.png' } },
+    }) });
+    sandbox.PIXI = {
+      PrepareSystem: {}, extensions: { add() {} },
+      Application: class {
+        async init() {
+          this.canvas = { getContext: () => ({}), style: {}, setAttribute() {}, addEventListener() {}, remove() {} };
+          this.renderer = { prepare: { upload() {} } };
+        }
+        destroy() {}
+      },
+      Assets: { load: async () => { throw Error('never-copy'); } },
+    };
+    sandbox.AzerothPixiSceneBridge = sandbox.AzerothGpuSpriteAdapter = { create: () => ({}) };
+    sandbox.AzerothNativeWebGLCore = {};
+    vm.runInContext(fs.readFileSync('src/prototype/pixi-experimental.js', 'utf8'), sandbox);
+    const pixi = sandbox.PrototypePixiExperimental.create({
+      worldCanvas: { width: 400, parentNode: { insertBefore() {} } },
+      viewport: { width: 400, height: 300 }, canvasRenderer: {},
+      getGame: () => ({ zoneId: 'arena', s: { mode: 'arena' } }),
+      onLoadingStage: j.loading,
+    });
+    assert.equal(await pixi.prepare(), false);
+    const failed = last(j).loading.at(-1);
+    assert.equal(failed.phase, 'pixi-sprite-preload');
+    assert.equal(failed.state, 'failed');
+    assert.deepEqual(failed.failedFiles, ['./assets/sprites/missing.png']);
+    assert(!JSON.stringify(j.report()).includes('never-copy'));
+  }
+
   for (const language of ['en', 'es']) {
     let clock = 0;
     const app = shell(language, 'mage', { now: () => clock });
@@ -177,6 +296,26 @@ function menu(app, label) {
       );
     assert(!last(j).events.some((x) => x.stage === 'first-movement-observed'));
     assert.doesNotThrow(() => app.events.pagehide[0](), 'minimal lifecycle event stays nonfatal');
+    // Feed one missing and one valid image through the production sprite loader.
+    const vm = require('node:vm');
+    const sandbox = {
+      PrototypeStartupDiagnostics: app.scope.PrototypeStartupDiagnostics,
+      PrototypeSpriteFormat: require('../src/prototype/sprite-format'),
+      Image: class {
+        set src(path) {
+          this.width = this.height = 1;
+          if (path.endsWith('bad.png')) this.onerror();
+          else this.onload();
+        }
+      },
+    };
+    vm.runInNewContext(fs.readFileSync('src/prototype/sprites.js', 'utf8'), sandbox);
+    const sprites = app.scope.PrototypeSprites = sandbox.PrototypeSprites;
+    assert(sprites.installManifest({ version: 2, sprites: {
+      'hero:mage': { src: './assets/sprites/good.png', width: 1, height: 1 },
+      'hero:test': { src: './assets/sprites/bad.png', width: 1, height: 1 },
+    } }));
+    await sprites.warm(['hero:mage', 'hero:test'], { trace: j.loading('scene-sprites') });
     let blob;
     app.scope.URL.createObjectURL = (value) => {
       blob = value;
@@ -188,6 +327,13 @@ function menu(app, label) {
     menu(app, language === 'es' ? 'Exportar informe de prueba' : 'Export playtest report');
     const report = JSON.parse(await blob.text());
     assert.equal(report.performance.startupDiagnostics.attempts.at(-1).outcome, 'ready');
+    const loads = report.performance.startupDiagnostics.attempts.at(-1).loading;
+    const partial = loads.find(row => row.state === 'partial');
+    assert.deepEqual([partial.total, partial.completed, partial.failed], [2, 1, 1]);
+    assert.equal(loads.find(row => row.phase === 'sprite-decode').reason, 'image-load');
+    assert.deepEqual(report.sprites.files, [
+      ['./assets/sprites/bad.png', 'failed'], ['./assets/sprites/good.png', 'resident'],
+    ]);
     assert.equal(report.analysisGuide.version, 1);
     assert.equal(report.analysisGuide.language, 'en');
     const sections = new Map(
@@ -318,6 +464,7 @@ function menu(app, label) {
       ),
     );
   }
+  console.log('PASS loading evidence, reload, Pixi failure retention, EN/ES Playtest exports and lifecycle');
   const template = fs.readFileSync('templates/game.html', 'utf8');
   assert(template.indexOf('startup-diagnostics.js') < template.indexOf('src/sprint.js'));
   assert.equal(
