@@ -2959,10 +2959,9 @@
         healers = g.healCompanionCasters(),
         rangers = g.activeLivingParty().filter((u) => u.type === 'archer' && !u.charmOrigin),
         support = healers.length
-          ? healers.length +
-            ' active healer(s) · Heal ' +
-            g.rangerSupportAmount('health') +
-            ' HP.\nUse the Heal button. During cooldown, tap to queue hero healing. Automatic healing stays active.' +
+          ? (getLanguage() === 'es'
+              ? `Sanadores activos: ${healers.length}. Curan automáticamente a los heridos del grupo. Cada curación restaura ${g.rangerSupportAmount('health')} HP.`
+              : `Active healers: ${healers.length}. They automatically treat injured party members. Each heal restores ${g.rangerSupportAmount('health')} HP.`) +
             (Campaign.rules.resourceMode.manaEnabled && rangers.length
               ? '\nMana Recovery ' + g.rangerSupportAmount('mana') + ' MP.'
               : '')

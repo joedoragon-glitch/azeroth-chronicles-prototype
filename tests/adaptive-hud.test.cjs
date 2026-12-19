@@ -57,8 +57,9 @@ assert.equal(scope.document.body.dataset.hudPressure, 'quiet');
 assert.equal(scope.document.body.dataset.hudLowHp, 'true');
 assert((elements.get('hero-stats').innerHTML || '').includes('LOW HP'), 'visible textual low-HP label');
 assert.equal(elements.get('skill-1').disabled, false, 'idle ATK is never disabled');
-for (const id of ['target-button','recall-button','skill-1','quick-items'])
+for (const id of ['target-button','recall-button','skill-1'])
   assert(elements.get(id).classList.contains('hud-concealed'), id + ' hidden in town');
+assert(!elements.has('quick-items') && !elements.has('health-potion'));
 assert.equal(elements.get('menu-button').hidden, false, 'Menu remains one tap away');
 g.hero.hp = 80;
 scope.Prototype.updateHUD();

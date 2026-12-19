@@ -395,7 +395,6 @@
     'Charged skill interrupted.': 'Habilidad cargada interrumpida.',
     'Ranger Heal queued for the hero.': 'Curación del Ranger en cola para tu personaje.',
     'Heal queued for the hero.': 'Curación en cola para tu personaje.',
-    'Command Heal': 'Ordenar Curar',
     'No active companion can use Heal.': 'Ningún compañero activo puede usar Curar.',
     'Healer cannot use Heal while silenced.':
       'El sanador no puede usar Curar mientras esté silenciado.',
@@ -1314,16 +1313,11 @@
     'New game in Nightmare Mode': 'Nueva partida Pesadilla',
     'Unlocked by the peaceful ending': 'Se desbloquea con el final pacífico',
     'Weapons, armor and reforges.': 'Armas, armadura y reforjas.',
-    'Automatic healing and your Heal command.': 'Curación automática y tu orden de Curar.',
     'Temporary maximum HP boost.': 'Aumento temporal de salud máxima.',
     'Recruit a Ranger to unlock field Heal.':
       'Recluta un Ranger para desbloquear la curación de campo.',
     'Field Heal requires an active Ranger, Charmed ranged monster or ally-healing pet.':
       'Curar en el campo requiere un Ranger activo, un monstruo encantado a distancia o una mascota que cure aliados.',
-    'Use the Ranger Heal button. During cooldown, tap to queue hero healing. Automatic healing stays active.':
-      'Usa el botón Curar del Ranger. Durante la recuperación, toca para poner tu curación en cola. La curación automática sigue activa.',
-    'Use the Heal button. During cooldown, tap to queue hero healing. Automatic healing stays active.':
-      'Usa el botón Curar. Durante la recuperación, toca para poner tu curación en cola. La curación automática sigue activa.',
     ACTIVE: 'ACTIVO',
     '+10% maximum HP until rest or defeat.': ' +10% de salud máxima hasta descansar o caer.',
     '+10% maximum HP until rest or defeat. Use at a completed Barracks.':
@@ -3608,11 +3602,10 @@
       el.classList.toggle('hud-muted', visible && !prominent);
     };
     const danger = adaptiveHudState.pressure;
-    // Heal shares the grid but has its own availability and emphasis.
     for (let slot = 1; slot <= 8; slot++)
       show('skill-' + slot, !town && introduced && !guidedRogueCharmPending(),
         danger || lesson?.control === 'skill-1');
-    show('quick-items', !town, danger || game.hero.hp < game.hero.maxHp || !!game.queuedRangerHeal());
+    if (manaEnabled) show('quick-items', !town, danger || game.hero.mp < game.hero.maxMp);
     for (const id of ['target-button', 'recall-button', 'squad-button']) {
       const target = id === 'target-button';
       const recall = id === 'recall-button';
@@ -10538,24 +10531,18 @@
       save();
     }
   }
-  const quickItems = document.createElement('div');
-  quickItems.id = 'quick-items';
-  for (const [type, label, key] of manaEnabled
-    ? [
-        ['health', 'Heal', 'H'],
-        ['mana', 'Mana Regen', 'M'],
-      ]
-    : [['health', 'Heal', 'H']]) {
+  // No empty support row. The last learned skill row rests on the safe edge.
+  if (manaEnabled) {
+    const quickItems = document.createElement('div');
+    quickItems.id = 'quick-items';
     const b = document.createElement('button');
-    b.id = type + '-potion';
+    b.id = 'mana-potion';
     b.className = 'potion-button';
-    b.setAttribute('aria-label', (type === 'health' ? 'Command ' : 'Command Ranger ') + label);
-    b.onclick = (e) => {
-      useRangerSupport(type);
-    };
+    b.setAttribute('aria-label', tr('Command Ranger Mana Regen'));
+    b.onclick = () => useRangerSupport('mana');
     quickItems.append(b);
+    $('skills').append(quickItems);
   }
-  $('skills').append(quickItems);
   addEventListener('keydown', (e) => {
     if (
       e.ctrlKey ||
@@ -11682,84 +11669,23 @@
       $('status').textContent = '';
       statusUntil = 0;
     }
-    const rangers = game.activeLivingParty().filter((u) => u.type === 'archer' && !u.charmOrigin);
-    const healers = game.healCompanionCasters();
-    $('quick-items').classList.toggle('has-rangers', healers.length > 0 || rangers.length > 0);
-    for (const [type, label, key, cdKey, threshold] of manaEnabled
-      ? [
-          ['health', 'Heal', input.key('heal'), 'healCd', 50],
-          ['mana', 'Mana Regen', input.key('mana'), 'manaCd', 35],
-        ]
-      : [['health', 'Heal', input.key('heal'), 'healCd', 50]]) {
-      const b = $(type + '-potion'),
-        queuedHeal = type === 'health' ? game.queuedRangerHeal() : null,
-        casters = type === 'health' ? healers : rangers,
-        ready = (
-          type === 'health' ? game.availablePartyHealers() : game.availableRangers(type)
-        ).filter((u) => !game.mageSilenceActive(u)).length,
-        full =
-          type === 'health'
-            ? [h, ...game.activeLivingParty()].every((u) => u.hp >= u.maxHp)
-            : h.mp >= h.maxMp,
-        next = casters.length
-          ? Math.min(
-              ...casters.map((u) =>
-                type === 'health' ? game.companionHealCooldown(u) : u[cdKey] || 0,
-              ),
-            )
-          : 0;
-      const recovering = type === 'mana' && game.hasSupportEffect(h, 'mana');
-      const canQueueHeal =
-        type === 'health' && casters.some((u) => game.companionHealCooldown(u) > 0);
-      b.disabled =
-        !casters.length ||
-        (!ready && !canQueueHeal && !queuedHeal) ||
-        (full && !canQueueHeal && !queuedHeal) ||
-        recovering;
-      b.classList.toggle('support-queued', !!queuedHeal);
-      b.setAttribute(
-        'aria-label',
-        tr((type === 'health' ? 'Command ' : 'Command Ranger ') + label) +
-          (queuedHeal
-            ? language === 'es'
-              ? ' · Curación del personaje en cola'
-              : ' · Hero heal queued'
-            : ''),
-      );
-      b.hidden = platform.mode === 'phone' && !casters.length;
-      setMarkup(
-        type + '-potion',
-        tr(label) +
-          '<small><span class="key-hint">' +
-          key +
-          ' · </span>' +
-          (queuedHeal
-            ? (language === 'es' ? 'COLA ' : 'QUEUED ') +
-              (queuedHeal.cooldown > 0
-                ? cooldownText(queuedHeal.cooldown) + 's'
-                : language === 'es'
-                  ? 'esperando'
-                  : 'waiting')
-            : recovering
-              ? 'Restoring'
-              : ready
-                ? ready + (language === 'es' ? (ready === 1 ? ' listo' : ' listos') : ' ready')
-                : casters.length
-                  ? next.toFixed(1) + 's'
-                  : type === 'health'
-                    ? 'Need healer'
-                    : 'Need Ranger') +
-          '</small>',
-      );
-      b.title =
-        (type === 'health' ? 'Companion ' : 'Ranger ') +
-        label +
-        ' · ' +
-        (type === 'health'
-          ? (language === 'es'
-            ? 'restaura ' + game.rangerSupportAmount(type) + ' HP en 5s · urgencia primero · personaje <70%, compañeros <60% · máximo 2 curaciones si falta cobertura · recarga individual · toca durante recarga para poner en cola una Curación del personaje'
-            : 'restores ' + game.rangerSupportAmount(type) + ' HP over 5s · critical injuries first · hero <70%, companions <60% · up to 2 Heals if under-covered · individual cooldown · tap during cooldown to queue hero Heal')
-          : 'restores ' + game.rangerSupportAmount(type) + ' MP to the hero over five seconds · auto at ' + threshold + '% or less');
+    if (manaEnabled) {
+      const rangers = game.activeLivingParty().filter((u) => u.type === 'archer' && !u.charmOrigin),
+        ready = game.availableRangers('mana').filter((u) => !game.mageSilenceActive(u)).length,
+        recovering = game.hasSupportEffect(h, 'mana'),
+        b = $('mana-potion');
+      $('quick-items').classList.toggle('has-rangers', rangers.length > 0);
+      b.hidden = platform.mode === 'phone' && !rangers.length;
+      b.disabled = !ready || h.mp >= h.maxMp || recovering;
+      b.setAttribute('aria-label', tr('Command Ranger Mana Regen'));
+      const availability = recovering ? 'Restoring'
+        : ready ? ready + (language === 'es' ? (ready === 1 ? ' listo' : ' listos') : ' ready')
+        : rangers.length ? Math.min(...rangers.map(u => u.manaCd || 0)).toFixed(1) + 's'
+        : 'Need Ranger';
+      setMarkup('mana-potion', tr('Mana Regen') + '<small><span class="key-hint">' +
+        input.key('mana') + ' · </span>' + availability + '</small>');
+      b.title = 'Ranger Mana Regen · restores ' + game.rangerSupportAmount('mana') +
+        ' MP to the hero over five seconds · auto at 35% or less';
     }
     const remaining = Campaign.dungeonIds.filter((id) => !game.s.true[id]),
       liveFieldTrue = game
