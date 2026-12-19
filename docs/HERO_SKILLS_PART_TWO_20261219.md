@@ -53,7 +53,7 @@ Controlled production shell, rank 8, 20 ms frames, six goblins at x=480,680,880,
 
 ## Mage Skill 8 · Waterball and the two water chains · design approved in part
 
-Joel chose Waterball to replace Astral Detonation on tap. Keep Arcane Cataclysm on charge. The Mage floats inside a moving sphere of water, can attack and cast, gains protection from damage and can finish preparations under fire. Discuss the defensive model, strength, duration and interaction with other control effects before implementation.
+Joel chose Waterball to replace Astral Detonation on tap. Keep Arcane Cataclysm on charge. The Mage floats inside a moving sphere of water, can attack and cast, gains protection from damage and can finish preparations under fire. Joel approved percentage damage reduction for a fixed duration. The sphere has no separate HP pool. Discuss strength, duration and interaction with other control effects before implementation.
 
 While inside Waterball, both Skill 7 spells become high-pressure water currents emerging from the sphere. Preserve chaining, damage, separate cooldowns, preparation and interception. Normal lightning remains damage-only. Each successful water hit applies Dizzy once to the actual recipient, including each separate redirected hit. The blocked hit itself applies nothing. Protected enemies receive neither damage nor Dizzy. Do not award stacks for unfilled target slots. A second-position block in a full five-enemy Chainstorm gives the blocker three applications. With just two enemies it gives zero.
 
