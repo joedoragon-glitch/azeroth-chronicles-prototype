@@ -4864,7 +4864,8 @@
             const range = this.heroSkillRange(pendingSkill.slot, pendingSkill.charged);
             // Sight can clear a corner before a full-width Paladin rush fits.
             const gap = dist(h, target);
-            const clear = this.line(h, target) &&
+            const projectile = pendingSkill.slot === 1 && !pendingSkill.charged && h.class !== 'rogue';
+            const clear = (projectile ? this.rangedLine(h, target) : this.line(h, target)) &&
               (pendingSkill.slot !== 6 || h.class !== 'paladin' || gap <= 120 ||
                 this.clearSegment(h, this.rushDestination(target))) &&
               (h.class !== 'paladin' || pendingSkill.slot !== 1 || !pendingSkill.charged ||

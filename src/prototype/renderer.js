@@ -3608,9 +3608,10 @@
       // Keep carried Wraith lanterns attached to the same idle/bob position
       // Canvas paints. Pixi needs the live presentation point, not just the
       // collision/foot anchor, and the result is in screen pixels.
-      touchActor(x, y) {
+      touchActor(x, y, assist = null) {
         game = getGame();
         let hit = null, best = Infinity;
+        const contacts = assist ? [] : null;
         const consider = (e, kind) => {
           if (e.id == null || (kind === 'enemy' && (e.hp <= 0 || e.neutral))) return;
           const scale = zoom(), foot = screen(e);
@@ -3621,6 +3622,7 @@
           const dx = Math.abs(x - p.x * scale), dy = y - p.y * scale;
           if (dx > Math.max(22, height * 0.38) || dy > 10 || dy < -Math.max(34, height)) return;
           const score = Math.hypot(dx, dy + height * 0.4);
+          if (contacts && kind === 'enemy') contacts.push({ e, score });
           if (score < best) {
             hit = { kind, id: e.id };
             best = score;
@@ -3628,6 +3630,24 @@
         };
         for (const n of game.visibleNPCs()) consider(n, 'npc');
         for (const e of game.zone().enemies) consider(e, 'enemy');
+        // Never expand the hit boxes, override an NPC, or move a direct
+        // center hit. Only a near tie in screen pixels merits a second look.
+        if (contacts?.length > 1 && hit?.kind === 'enemy' && best > 4) {
+          const close = contacts.filter(c => c.score <= best + 6);
+          if (close.length > 1) {
+            const legal = close.filter(({ e }) => !e.returning && !game.attackResetProtected(e) &&
+              game.tacticalDirectTargetable(e) &&
+              Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= Math.min(680, assist.range) &&
+              game.line(game.hero, e));
+            if (legal.length) {
+              const nearest = legal.reduce((a, b) => a.score <= b.score ? a : b);
+              const choices = [nearest.e];
+              for (const c of legal) if (c !== nearest) choices.push(c.e);
+              const target = game.chooseControlTarget(assist.kind, choices, true);
+              return { kind: 'enemy', id: target.id };
+            }
+          }
+        }
         return hit;
       },
       visualPositionFor: (visual) => {

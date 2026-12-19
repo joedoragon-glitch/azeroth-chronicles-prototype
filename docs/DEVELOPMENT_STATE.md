@@ -1,6 +1,8 @@
 # Development state
 
-## 19 December 2026 — Part Two draft #957, dev.319
+## 19 December 2026 — Part Two draft #957, dev.320
+
+Single-target assistance and distant projectile checks are implemented. Continue with Ranger. Recheck touch and queue interaction with #965 at integration.
 
 Waterball and both water chains are implemented for playtest. Reconcile the shared Dizzy resolver with #965 before combined validation.
 

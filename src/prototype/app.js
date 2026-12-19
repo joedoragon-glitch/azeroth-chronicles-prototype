@@ -8941,7 +8941,7 @@
     if (target && (!locked || game.manualHeroTargetLocked))
       markNpe(locked ? 'targetLock' : 'targetCycle');
     // Explicit selection while charging deliberately switches its aim.
-    if (charge && chargeNeedsTarget(charge.slot, charge.charged)) charge.targetId = target?.id ?? null;
+    focusQueuedTargets(target?.id ?? null);
     status(target ? (locked ? 'Locked · ' : 'Target · ') + target.name : 'No target nearby.');
     updateHUD();
   }
@@ -9163,7 +9163,35 @@
   function cooldownText(seconds) {
     return (Math.ceil(Math.max(0, seconds) * 10) / 10).toFixed(1);
   }
-  function chargeTarget(slot, targetId = null, charged = true) {
+  // A fresh selection overrides stored queue aims. Do not restart a
+  // running preparation or alter its existing retargeting semantics.
+  function focusQueuedTargets(id) {
+    if (charge && chargeNeedsTarget(charge.slot, charge.charged)) {
+      charge.targetId = id;
+      charge.autoAim = false;
+    }
+    for (const request of queuedCharges.values()) {
+      if (request.started === null && chargeNeedsTarget(request.slot, request.charged)) {
+        request.targetId = id;
+        request.incidentalAim = false;
+      }
+    }
+  }
+  function nextTouchAssist() {
+    if (!queuedCharges.size || charge?.started != null) return null;
+    let next = null, soonest = Infinity;
+    // Match selectQueuedCharge: only the first request per slot competes.
+    for (const r of queuedCharges.heads()) {
+      if (r.input && !r.charged) continue;
+      const wait = Math.max(game.skillFormWait(r.slot, r.charged),
+        r.charged ? game.partyChargeRecovery(game.hero) : 0);
+      if (wait < soonest) { next = r; soonest = wait; }
+    }
+    if (!next) return null;
+    const kind = game.controlAim(next.slot, next.charged);
+    return kind ? { kind, range: game.heroSkillRange(next.slot, next.charged) } : null;
+  }
+  function chargeTarget(slot, targetId = null, charged = true, acquire = false) {
     if (!chargeNeedsTarget(slot, charged)) return null;
     // Cross prioritizes a deliberate selection, otherwise acquires a nearby
     // visible foe. The engine can approach before spending the charged clock.
@@ -9195,6 +9223,11 @@
     // Respect deliberate boss locks: a live locked boss that is out of
     // reach must not redirect the attack into a nearby summon.
     if (selected && game.manualHeroTargetLocked) return null;
+    // HUD readiness checks must never score targets.
+    if (acquire) {
+      const assisted = game.chooseControlTarget(game.controlAim(slot, charged), inRange);
+      if (assisted) return assisted;
+    }
     const preferred = inRange.find((e) => e.id === game.s.heroTarget);
     return (
       preferred ||
@@ -9277,11 +9310,16 @@
     charge.started = game.partyChargeState(game.hero).started;
     // Record which protected encounters were active at the instant charging began.
     charge.encountersAtStart = game.chargedEncounterSnapshot();
-    if (chargeNeedsTarget(charge.slot))
-      charge.targetId =
-        (charge.queued
-          ? chargeTarget(charge.slot, charge.targetId)
-          : npeFirstTarget(charge.slot) || chargedPreviewTarget())?.id ?? null;
+    if (chargeNeedsTarget(charge.slot)) {
+      const lesson = !charge.queued && npeFirstTarget(charge.slot);
+      // A short tap also starts this clock. Do not score its charged
+      // alternative until a charged release is actually requested.
+      charge.autoAim = !!game.controlAim(charge.slot, true) && !lesson &&
+        (charge.targetId == null || charge.incidentalAim) && !game.selectedHeroTarget();
+      charge.targetId = (charge.queued
+        ? chargeTarget(charge.slot, charge.targetId)
+        : lesson || chargedPreviewTarget())?.id ?? null;
+    }
     return true;
   }
   function syncChargeReady() {
@@ -9511,7 +9549,9 @@
       request.waitedCharged = pending || !game.skillReady(slot, true) ||
         game.partyChargeRecovery(game.hero) > 0;
       request.travelRevision = travelRevision;
+      const manual = game.selectedHeroTarget();
       request.targetId = chargeTarget(slot, null, false)?.id ?? null;
+      request.incidentalAim = !manual;
       request.source = 'queued';
       request.pointerId = null;
       beginQueuedInput(request, source, pointerId);
@@ -9674,7 +9714,19 @@
       return false;
     }
     // Resolve the aim after full preparation for both manual and queued releases.
-    const releaseTarget = chargeNeedsTarget(slot) ? chargeTarget(slot, targetId) : null;
+    const releaseTarget = chargeNeedsTarget(slot)
+      ? (charge.autoAim ? chargeTarget(slot, null, true, true) : null) || chargeTarget(slot, targetId)
+      : null;
+    if (wasQueued) {
+      // Check the actual release choice, not the earlier preview. Never
+      // authorize an automatic pursuit over a newer movement command.
+      if (!queuedTargetAllowed(charge, releaseTarget)) {
+        cancelCharge();
+        status('Target lost. Move closer.');
+        return;
+      }
+      creditQueuedLesson(charge);
+    }
     const failedRelease = {
       type: 'heroCharge',
       actor: 'hero',
@@ -9766,7 +9818,9 @@
     if (!charge.charged) {
       if (!queuedInputReady(charge) || game.hero.cd[charge.slot - 1] > 0) return;
       creditQueuedLesson(charge);
-      const slot = charge.slot, target = chargeTarget(slot, charge.targetId, false);
+      const slot = charge.slot;
+      const autoAim = charge.incidentalAim && game.controlAim(slot, false);
+      const target = chargeTarget(slot, autoAim ? null : charge.targetId, false, true);
       const allowed = queuedTargetAllowed(charge, target);
       cancelCharge(false);
       if (!allowed) status('Target lost. Move closer.');
@@ -9777,12 +9831,6 @@
     if (!game.skillReady(charge.slot, true)) return;
     const state = chargePresentation();
     if (!charge || !state || state.state === 'waiting' || state.state === 'charging') return;
-    if (state.ready && !queuedTargetAllowed(charge, chargeTarget(charge.slot, charge.targetId))) {
-      cancelCharge();
-      status('Target lost. Move closer.');
-      return;
-    }
-    if (state.ready) creditQueuedLesson(charge);
     releaseCharge(charge.slot, charge.source, true);
   }
   function cancelCharge(feedback = true, preserveQueued = false) {
@@ -10193,7 +10241,7 @@
     }
     if (e.pointerType !== 'mouse' && !input.preferences.touchMove) return;
     if (worldPointer || e.pointerId === pointer) return;
-    const actor = e.pointerType === 'touch' ? renderer.touchActor(e.clientX, e.clientY) : null;
+    const actor = e.pointerType === 'touch' ? renderer.touchActor(e.clientX, e.clientY, nextTouchAssist()) : null;
     // Only intentional enemy selection can coexist with a movement contact.
     if (pointer !== null && actor?.kind !== 'enemy') return;
     e.preventDefault();
@@ -10254,7 +10302,7 @@
       const enemy = game.zone().enemies.find(e => e.id === tap.actor.id);
       if (game.lockTappedEnemy(enemy, { approach: !selectionOnly })) {
         markNpe('targetLock');
-        if (charge && chargeNeedsTarget(charge.slot, charge.charged)) charge.targetId = enemy.id;
+        focusQueuedTargets(enemy.id);
         status('Locked · ' + enemy.name);
         updateHUD();
       } else status('No target nearby.');

@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 19 December 2026 — Single-target control assistance, dev.320 draft
+
+Favor useful recipients on automatic skill targeting. During ambiguous touch selection, consult the next expected queued form. Respect clear touches and existing mid-preparation retargeting. Keep the extra work off the combat tick. See the [Part Two handoff](HERO_SKILLS_PART_TWO_20261219.md) for eligible forms, trial priorities and exclusions. Keep Arcane Cataclysm unchanged.
+
 ## 19 December 2026 — Mage Skill 8, dev.319 draft
 
 Waterball replaces the tap detonation with mobile casting protection for 5–8.5 seconds and 40–61% mitigation. Keep the 18-second recovery and independent Arcane Cataclysm. Both water chains apply 1.5–2.2 seconds of base Dizzy per landed hit, including each intercepted follow-up. A blocked hit adds nothing. See the [Part Two handoff](HERO_SKILLS_PART_TWO_20261219.md) for playtest choices and the #965 integration boundary.

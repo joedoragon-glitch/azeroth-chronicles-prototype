@@ -75,8 +75,23 @@ Continue collaborative gameplay review, one interaction at a time. The numerical
 
 - The charged field records the cast position and zone. The current rules give radius 165 plus 10 per upgrade, duration 2 seconds plus 0.3 per upgrade before critical effects, and a shared 0.75 second friendly timer. Trace actual consumers in addition to reading the configuration.
 - Preserve selected eligible caster priority, nearest eligible fallback without lock transfer, no wasted cooldown when none qualifies, actual projectile contact and matching action identity. Retain boss and captain suppression of only the interrupted plan. No general individual enemy cooldowns. Keep Thornfang's 0.9 second Quick Reaction Force warning.
-- Second-thumb selection while moving is already implemented. Discuss dense group targeting before changing scoring. Keep the distant manually selected Mage approach comparison open until Mage balancing is finished. Preserve its assertion.
+- Keep second-thumb selection while moving. The 19 December single-target decision below supersedes the dense-group and distant-target review holds.
 - Retain the accepted Arcane Wave reach change, independent Frost and Skill 6 clocks. Follow the updated Skill 6 design above. Leave the general Slow study with #940 and the geometry study with #941. Review Fracture and skill access in actual play.
+
+## 19 December 2026 — Single-target assistance, dev.320 draft
+
+Joel accepted Arcane Cataclysm unchanged, including the ordinary 15% per additional rank on its 9× and 5× damage coefficients. Continue with Ranger. The eventual Mage remake waits until after enemy and class balancing.
+
+Joel authorized gameplay-first assistance with bounded work for single-enemy control and debuff skills across all heroes. Preserve mid-preparation retargeting. When no manual aim applies, prefer active fights, then tactical benefit, distance and stable ID. Estimates use available combat state. They do not predict exact future DPS or simulate paths.
+
+- Paladin. Sundering Strike weighs attack pressure and how much Weaken can still land, with a modest preference for vulnerable companions. Judgment favors threats near or aimed at wounded allies and discounts existing taunts.
+- Mage. Frost Bolt favors dangerous nearby pursuers with less Slow. Spell Interrupt honors an eligible selected cast, otherwise favors dangerous warnings the bolt can reach in time. Keep existing exclusions, fallback without changing lock, contact and action identity. Arcane Fracture favors durable targets under allied focus and discounts early refresh. Arcane Compression favors high max HP and ongoing healing.
+- Ranger. Manual Hawk favors active withdrawals. Automatic Hawk retains its dedicated reaction. Pinning Shot uses the Slow priority. Both Repelling forms favor close melee attackers. Charged Piercing Arrow favors dangerous defended targets.
+- Rogue. No qualifying single-target debuff. Exclude all areas, cones, chains and songs even if they require an initial target.
+
+A precise tap stays positional. With a waiting queue, use the next expected form by remaining wait and queue order among eligible slot heads. Only reconsider enemy hits within six screen pixels of the best score, outside a four-pixel direct hit. Values are playtest choices. No expanded hit boxes. Explicit selection updates waiting targeted requests. Existing charge retargeting stays available. No additional scoring on HUD refresh, movement, passive basic fire or cooldown ticks. Keep #965's separate 350 ms approach gesture and shared status system at integration, then repeat combined touch checks.
+
+Evidence. tests/control-targeting.test.cjs covers all 64 form classifications and 11 eligible forms with and without locks. Controlled production input verified queued Frost Bolt beating earlier Fracture on readiness, precise touch, renewed focus, charged release and mid-charge changes. Two overlapping enemies scored once each, zero scoring during cooldown wait. The original distant-target test put actors on water. Keep its release assertion on dry terrain and the separate test across water. Uncharged Skill 1 projectile approaches now use the same ranged sightline as direct release. No changes to movement collision or Rogue songs. Physical touch and device frame rate remain unverified.
 
 ## Sequence and boundaries
 

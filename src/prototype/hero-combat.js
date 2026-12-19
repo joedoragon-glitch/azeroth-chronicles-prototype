@@ -210,6 +210,108 @@
         const a = enemy?.telegraph;
         return a && a.timer > 0 && !a.rogueMove && !a.valeMeleeCounter ? a : null;
       }
+      // Only single-enemy forms. A primary on a cone, chain or song is not enough.
+      controlAim(slot, charged) {
+        switch (this.hero.class) {
+          case 'paladin':
+            return charged ? null : slot === 2 ? 'weaken' : slot === 4 ? 'taunt' : null;
+          case 'mage':
+            return charged ? (slot === 6 ? 'wither' : null) :
+              slot === 2 ? 'slow' : slot === 3 ? 'interrupt' : slot === 4 ? 'fracture' : null;
+          case 'ranger':
+            if (slot === 6) return 'repel';
+            return charged ? (slot === 1 ? 'hawk' : slot === 7 ? 'pierce' : null) :
+              slot === 2 ? 'slow' : null;
+          default: return null;
+        }
+      }
+      // Prefer an actual telegraph. Basic ranged aim stores a point, and
+      // ordinary pursuit has no persistent victim, so proximity is an estimate.
+      controlThreat(e, gap) {
+        const aim = e.telegraph || e.rangedAim;
+        const id = aim?.targetId;
+        const point = Number.isFinite(aim?.x) && Number.isFinite(aim?.y) ? aim : e;
+        let victim = null, distance = point === e ? gap : dist(point, this.hero);
+        if (id !== 'hero' && !(e.tauntUntil > this.s.time && !aim)) {
+          for (const u of this.s.party) {
+            if (u.active === false || !(u.hp > 0) || (id != null && id !== u.id)) continue;
+            const d = dist(point, u);
+            if (id != null || d < distance) {
+              victim = u;
+              distance = d;
+            }
+          }
+        }
+        const risk = victim ? 1 - Math.min(1, (victim.hpTarget ?? victim.hp) / Math.max(1, victim.maxHp)) : 0;
+        const interval = (e.type === 'boss' ? R.bossCadence.basicCooldown :
+          this.enemyRanged(e) ? 1.4 : R.balance.enemyOrdinaryMeleeBasicInterval) *
+          (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1) * (e.captainAttackRate || 1) *
+          (e.quotaOvertime > 0 ? 0.75 : 1);
+        return { victim, risk, distance, pressure: (e.damage || 1) / Math.max(0.1, interval) };
+      }
+      controlAimScore(kind, e, gap) {
+        if (kind === 'interrupt') {
+          const action = this.mageInterruptAction(e);
+          if (!action) return -1;
+          const spare = action.timer - gap / R.heroTactics.mage.interrupt.projectileSpeed;
+          if (spare <= 0) return 0;
+          return (e.damage || 1) * (action.damage || 1) * (1 + 0.25 / (0.25 + spare));
+        }
+        if (kind === 'hawk') return this.hawkRetreatKind(e) ? 1 : 0;
+        if (kind === 'fracture') {
+          let allies = 0;
+          for (const u of this.s.party)
+            if (u.active !== false && u.hp > 0 && this._tacticalPartyTargets?.get(u.id) === e.id) allies++;
+          const refresh = e.mageFractures?.fracture?.until > this.s.time + 1;
+          return (e.hpTarget ?? e.hp) * (1 + allies) * (refresh ? 0.25 : 1);
+        }
+        if (kind === 'wither') {
+          const healing = e.supportHeal?.remaining > 0 || e.hybridSelfHeal ||
+            (e.telegraph?.secondWind && !e.secondWindCancelled);
+          return e.maxHp * (1 + (healing ? 2 : 0) * this.rogueEnemyHealingFactor(e));
+        }
+        if (kind === 'pierce') {
+          const guarded = (e.roomCaptain && e.captainGuard > 0) ||
+            e.strainHardeningUntil > this.s.time || e.emergencyStabilizationUntil > this.s.time ||
+            e.royalFormationUntil > this.s.time || e.telegraph?.secondWind ||
+            (e.type === 'boss' && (e.family === 'crypt' || (e.family === 'citadel' && e.open <= 0) ||
+              (e.family === 'mire' && (e.mireLowestHpRatio ?? e.hp / e.maxHp) > 0.5)));
+          return (e.damage || 1) * (guarded ? 3 : 1);
+        }
+        if (kind === 'repel')
+          return (e.motion ? 0.1 : 1) * (this.enemyRanged(e) ? 0.6 : 1) *
+            Math.sqrt(e.damage || 1) / (50 + gap);
+        const { victim, risk, distance, pressure } = this.controlThreat(e, gap);
+        if (kind === 'taunt')
+          return (e.tauntUntil > this.s.time ? 0.1 : 1) * (victim ? 3 + 5 * risk : 1) * Math.sqrt(pressure);
+        if (kind === 'weaken') {
+          const stacks = this.paladinWeakenSpec(this.hero.skills[1]).stacks;
+          return pressure * Math.min(stacks, 7 - this.weakenState(e).count) * (1 + 0.15 * risk);
+        }
+        return pressure * (1 + risk) * (this.enemyRanged(e) ? 0.75 : 1) /
+          ((100 + distance) * (1 + (e.slow > 0 ? e.slowStacks || 1 : 0)));
+      }
+      // One pass over already legal candidates at acquisition only. No
+      // simulation tick, route search, combat roll or persistent target cache.
+      chooseControlTarget(kind, candidates, touch = false) {
+        if (!kind || !candidates.length) return null;
+        if (candidates.length === 1) return candidates[0];
+        let best = null, score = -Infinity, nearest = Infinity, active = false;
+        for (const e of candidates) {
+          const engaged = !touch && !!(e.aggro || e.telegraph || e.rangedAim);
+          if (active && !engaged) continue;
+          const gap = dist(e, this.hero);
+          const value = this.controlAimScore(kind, e, gap);
+          if ((engaged && !active) || value > score || (value === score && !touch &&
+              (gap < nearest || (gap === nearest && this.idOrder(e, best) < 0)))) {
+            best = e;
+            score = value;
+            nearest = gap;
+            active = engaged;
+          }
+        }
+        return best;
+      }
       tacticalSkillTarget(range, warningOnly = false) {
         const selected = this.selectedHeroTarget();
         const valid = (e) =>
@@ -221,9 +323,11 @@
           this.line(this.hero, e) &&
           (!warningOnly || this.mageInterruptAction(e));
         const targets = this.zone()
-          .enemies.filter(valid)
-          .sort((a, b) => dist(a, this.hero) - dist(b, this.hero) || this.idOrder(a, b));
-        return targets.find((e) => e.id === selected?.id) || targets[0] || null;
+          .enemies.filter(valid);
+        const chosen = targets.find(e => e.id === selected?.id);
+        if (chosen) return chosen;
+        if (warningOnly) return this.chooseControlTarget('interrupt', targets);
+        return targets.sort((a, b) => dist(a, this.hero) - dist(b, this.hero) || this.idOrder(a, b))[0] || null;
       }
       clearMageSuppression(e) {
         suppressedPlans.delete(e);
@@ -2314,7 +2418,9 @@
             targets.find((e) => e.id === preferredTargetId) ||
             (lockedOut
               ? null
-              : targets.find((e) => slot === 1 && e.id === this.s.heroTarget) ||
+              : (!automatic && !reactiveHawk && requiresTarget &&
+                  this.chooseControlTarget(this.controlAim(slot, isCharged), targets)) ||
+                targets.find((e) => slot === 1 && e.id === this.s.heroTarget) ||
                 targets.sort((a, b) => dist(a, this.hero) - dist(b, this.hero))[0]);
         // Deliberate Cross commands share native approach-and-release. No
         // clock is spent until the actual terrain-clipped hit is possible.
