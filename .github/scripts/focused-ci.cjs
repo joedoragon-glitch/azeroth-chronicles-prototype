@@ -75,7 +75,6 @@ const groups = [
   {
     match: /^tests\/helpers\/native-fixture-contracts\.cjs$/,
     tests: [
-      TEST + 'native-fixture-contracts.test.cjs',
       TEST + 'ranger-max-range-goblin-response.test.cjs',
       TEST + 'class-passives.test.cjs',
     ],

@@ -32,6 +32,8 @@ Local checks covered automatic Ranger rescue across v4 save/resume while visible
 - The 25 remaining cases passed on dev.316. Mixed tests retain their gameplay checks. Rolling damage changes target HP on impact and defeat resolves at visible zero. The previous instantaneous display assumption no longer applies. Old saves predate hpTarget.
 - Of the original 28, 26 passed locally after reconciliation. At Joel’s request the remaining local rolling-HP comparisons stopped before the updated Thornfang patrol and Vera inspection suites completed. Do not count them as passes or restart the old comparisons. Check the latest PR run for subsequent evidence. No gameplay changes or release authorization.
 
+- At `403ce3ac`, 104 of 105 focused suites passed. The only failure came from a fixed Ranger test lane blocked by a hickory on both dev.316 and the candidate. Joel retired that standalone test. Keep the tree, collision rules and the existing Ranger range checks. Use the latest PR run for the revised candidate.
+
 Open acceptance includes an earned beginner Cellars run, a continuous campaign, physical phone input, persisted saves through an actual update and balance under sustained enemy criticals. In particular, check reinforcement timing at six Dizzy stacks and mixed control on both sides. Controlled scenes and restored ending fixtures do not establish those results.
 
 The sections below record prior builds. Preserve their evidence and still-applicable mechanics. Their merge commands, publication grants and branch-specific task lists do not govern #965.
