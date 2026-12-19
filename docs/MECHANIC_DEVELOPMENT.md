@@ -78,6 +78,10 @@ npx prettier --check path/to/changed-file
 node scripts/build.cjs --check
 ```
 
+**Reusing PR checks on main.** A normal two-parent merge can reuse a successful same-repository PR run of the focused workflow targeting main when the previous main commit, PR head and full Git tree all match the recorded checkout. The push reads the latest matching run and its job steps through the GitHub Actions API. Look for the linked PR run in the push summary when the impacted tests and their optional audio tools are skipped. A skipped test step on a push cannot itself supply evidence for another push.
+
+Changed base or files, squash and rebase merges, direct commits, missing metadata, API errors and unsuccessful checks take the ordinary focused path. Every push still checks documentation and publication policy and builds the site with the new commit ID. The `[no-pages]` marker still prevents upload and deployment.
+
 The [normal workflow](../.github/workflows/focused-deploy.yml) selects focused checks and validates the build. The [full game/Chromium/WebKit workflow](../.github/workflows/pages.yml) is **manual and requires explicit owner authorization**; a documentation or small mechanic edit does not launch it automatically.
 
 ### When a test fails
