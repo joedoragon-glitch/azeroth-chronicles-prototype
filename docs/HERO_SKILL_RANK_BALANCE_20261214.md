@@ -21,7 +21,7 @@ The 18 audit and 12 prototype failures reproduced with the prior dev.308 engine.
 
 ### Part One checkpoint
 
-Main dev.308 `58d0632bd79b582e85454bb7d78a201253aafedb` including #955 was integrated at `ba9cda98`. The audited game and test revision is `cc6fefe01fa1afc2f756c30ee01f6cc30f140c9a`, **unpublished 0.9.1+snapshot.dev.309**. It supersedes the dev.307 comparison and the unversioned preparation notes. Documentation successors have their own SHAs.
+Main dev.308 `58d0632bd79b582e85454bb7d78a201253aafedb` including #955 was integrated at `ba9cda98`. The earlier audited game and test revision was `cc6fefe01fa1afc2f756c30ee01f6cc30f140c9a`, **unpublished 0.9.1+snapshot.dev.309**. It supersedes the dev.307 comparison and the unversioned preparation notes. The 19 December skill detail amendment follows documentation revision `383b5c5d`. Check the live PR head for its own validation.
 
 - [Focused validation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332985) **failed two suites**. Preserve both assertions. The earlier audit and prototype failure lists are no longer the active queue.
   - **Dark Crown** (`town-street-audit`): street and placement comparison differs from the original baseline, also seen on main. Pending Joel’s direct playtest, acceptance and feedback. This can follow publication. Leave the baseline intact.
@@ -29,6 +29,14 @@ Main dev.308 `58d0632bd79b582e85454bb7d78a201253aafedb` including #955 was integ
 - [Pixi migration](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444333015) **failed** the recurring manual desktop software-WebGL regional preload observation. See independent baseline below. Joel will investigate after publication. That timeout alone need not block release. An actual hang, failed recovery or new regression still needs triage.
 - Passed on that revision: [paired draw](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444333016), [menu](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332968), [browser PWA update](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444333002), [Greenwood](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332973), [contours](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332987) and [Highlands ferry](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332972). The earlier one-actor p95 failure on `10887b0b` and older 24-actor comparison below are separate measurements. Synthetic draw submission cannot establish device performance.
 - Native v4 continuity rerun with `PRIOR_CAMPAIGN_ROOT` pointing to the actual dev.308 engine and `node tests/pr934-v4-continuity.test.cjs` passed for all four classes in Normal and Nightmare. Omitting that variable exercises same-tree restoration only. Controlled Rogue progress and paid Highlands travel/reload evidence uses staged state. Keep earned campaign, long-session and device acceptance separate.
+
+### Skill effect detail amendment · 19 December
+
+Normal detail is the default. Use simplified skill accents only when Optimization Mode is active for the renderer doing the drawing. Pixi’s transparent combat overlay follows its explicit preset, including a saved selection. Full Canvas follows effective Optimization Mode (manual, automatic relief or protected recovery). Restore normal on the next draw when the mode turns off. Do not carry the Pixi preset into Canvas fallback.
+
+There is no separate FPS trigger for skills. Default Auto starts at 30 and can move to 20. A scheduled omission on a faster display is not an adaptive skip. Keep the 60 FPS option, reduced motion, warning geometry, bounded queue and first-paint protections independent. No changes to simulation, combat timing, saves or general optimization policy. Playtest JSON exposes `performance.render.skillEffectDetail` at export.
+
+The controlled painter test in `tests/pixi-fixed-quality-pilot.test.cjs` caught the old Pixi preset mismatch and passed after correction, including fallback and healthy 20/30/60 scheduling. This checks presentation decisions, not physical pixels. The focused and Pixi receipts above predate this amendment. The publication hold and deferrals remain in force.
 
 ### Audit decisions and implemented follow-ups
 

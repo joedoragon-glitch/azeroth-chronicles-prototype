@@ -37,7 +37,7 @@
         {
           path: 'performance',
           meaning:
-            'fps/sampleFrames/sampledWindowMs and work/render percentiles describe the recent bounded issued-draw window (up to 180 samples), not the whole playthrough or monitor-presented FPS. Small/empty samples cannot establish sustained speed. render.measuredLayer distinguishes Canvas full world from the Canvas combat overlay which remains in Pixi mode. Canvas counters or a Canvas backing store alone do not prove Canvas world fallback. Optimization, FPS, frameSkip, renderResolution and emergency overrides distinguish chosen preferences from effective policy.',
+            'fps/sampleFrames/sampledWindowMs and work/render percentiles describe the recent bounded issued-draw window (up to 180 samples), not the whole playthrough or monitor-presented FPS. Small/empty samples cannot establish sustained speed. render.measuredLayer distinguishes Canvas full world from the Canvas combat overlay which remains in Pixi mode. Canvas counters or a Canvas backing store alone do not prove Canvas world fallback. render.skillEffectDetail reports the normal or optimized skill art setting at export. It follows pixiQuality.preset on the Pixi overlay and effective optimizationMode on full Canvas. Reduced motion and effect queue limits apply separately. Optimization, FPS, frameSkip, renderResolution and emergency overrides distinguish chosen preferences from effective policy.',
         },
         {
           path: 'performance.frameProfile',

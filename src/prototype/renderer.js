@@ -539,6 +539,7 @@
     PrototypeSprites,
     PrototypeMaterials,
     renderLayer = 'full',
+    getPixiPreset = () => false,
     staticTerrainTimeSeconds = null,
     omitTerrainMotion = false,
     PrototypeGroundCache = root.PrototypeGroundCache ||
@@ -576,6 +577,9 @@
     const groundCache = PrototypeGroundCache ? new PrototypeGroundCache() : null;
     let cacheGround = true,
       optimized = false;
+    // The transparent combat overlay follows Pixi's explicit preset. Full
+    // Canvas follows its effective mode, including automatic relief.
+    const skillEffectsOptimized = () => renderLayer === 'overlay' ? getPixiPreset() : optimized;
     const phaseSamples = [];
     // Only the existing opt-in renderer recording activates these subpass clocks.
     let overlaySubpassEnabled = false,
@@ -1281,7 +1285,7 @@
                   life: 1 - game.partyChargeProgress(e),
                   max: 1,
                 },
-                { reduced: reducedMotion(), optimized },
+                { reduced: reducedMotion(), optimized: skillEffectsOptimized() },
               );
               drawPetSkillGeometry({
                 ...def,
@@ -1934,7 +1938,7 @@
         if (f.type === 'enemyVfx') continue;
         if (
           f.type === 'basicComboFinisher' &&
-          heroArt?.basicFinisher(ctx, screen, f, { reduced: reducedMotion(), optimized })
+          heroArt?.basicFinisher(ctx, screen, f, { reduced: reducedMotion(), optimized: skillEffectsOptimized() })
         ) {
           effectRecorder?.painted(f);
           continue;
@@ -1964,7 +1968,7 @@
           }
           heroArt?.draw(ctx, screen, presented, {
             reduced: reducedMotion(),
-            optimized,
+            optimized: skillEffectsOptimized(),
             width: canvas.width,
             height: canvas.height,
           });
@@ -2011,7 +2015,7 @@
           PrototypeCombatVisuals.charmHeritage(ctx, screen, f, { reduced: reducedMotion() });
         } else if (f.type === 'petSkill') {
           if (f.stage !== 'release' && !f.physicalProjectile) drawPetSkillGeometry(f);
-          PrototypeEnemyVfxArt?.petSkill?.(ctx, screen, f, { reduced: reducedMotion(), optimized });
+          PrototypeEnemyVfxArt?.petSkill?.(ctx, screen, f, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
         } else if (f.type === 'ability') {
           PrototypeCombatVisuals.ability(ctx, screen, f);
         } else if (f.type === 'contact') {
@@ -3080,7 +3084,7 @@
         PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder);
         for (const projectile of game.s.projectiles) drawProjectile(projectile);
         drawVisualFx();
-        heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized });
+        heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
         heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
         heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
@@ -3554,7 +3558,7 @@
       PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder);
       for (const p of game.s.projectiles) drawProjectile(p);
       drawVisualFx();
-      heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized });
+      heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
       heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
       heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
@@ -3754,6 +3758,7 @@
         ...stats,
         cameraZoom: zoom(),
         optimizationMode: optimized ? 'on' : 'off',
+        skillEffectDetail: skillEffectsOptimized() ? 'optimized' : 'normal',
         transientEffects: visualFx.length,
         criticalCues: criticalCues.length,
         blockCues: blockCues.length,

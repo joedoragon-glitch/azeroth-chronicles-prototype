@@ -1112,8 +1112,8 @@
     'Effective density': 'Densidad efectiva',
     'Custom resolution. Optimization Mode applies the performance limit.':
       'Resolución personalizada. El modo de optimización aplica el límite de rendimiento.',
-    'Use the Pixi performance preset. Turn it off to restore custom settings.':
-      'Usa el perfil de rendimiento de Pixi. Desactívalo para restaurar tus ajustes.',
+    'Limit resolution, hide atmospheric particles and simplify skill effects.':
+      'Limita la resolución, oculta las partículas ambientales y simplifica los efectos de las habilidades.',
     'Decorative motes only. The performance preset hides them.':
       'Solo partículas decorativas. El perfil de rendimiento las oculta.',
     'Auto · Recommended': 'Auto · Recomendado',
@@ -2670,7 +2670,9 @@
     const key = input.key('map');
     return input.actionFor('KeyM') === 'map' && key !== 'M' ? key + ' / M' : key;
   }
+  const pixiQuality = { preset: false, particles: true };
   const rendererSetup = {
+    getPixiPreset: () => pixiQuality.preset,
     getGame: () => game,
     platform,
     chargePresentation,
@@ -2707,7 +2709,6 @@
     renderResolution.preference,
   );
   const pixiQualityKey = 'azeroth-pixi-quality-v1';
-  const pixiQuality = { preset: false, particles: true };
   try {
     const saved = JSON.parse(localStorage.getItem(pixiQualityKey));
     if (typeof saved?.preset === 'boolean') pixiQuality.preset = saved.preset;
@@ -7277,7 +7278,7 @@
                 applyPixiQuality();
                 performancePage();
               },
-              'Use the Pixi performance preset. Turn it off to restore custom settings.',
+              'Limit resolution, hide atmospheric particles and simplify skill effects.',
               false,
             ),
             menuControls.toggle(

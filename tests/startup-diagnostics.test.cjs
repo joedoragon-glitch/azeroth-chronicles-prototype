@@ -371,6 +371,7 @@ function menu(app, label) {
     assert.equal(report.audio.settings.music, 0.23);
     assert.equal(report.audio.settings.muted, true);
     assert.equal(report.performance.frameRatePreference, '20');
+    assert.equal(report.performance.render.skillEffectDetail, 'normal');
     assert.equal(report.performance.renderResolution.preference, 'native');
     assert.equal(report.performance.frameSkip.enabled, false);
     assert.equal(report.performance.environment.device.platform, 'TestOS');
