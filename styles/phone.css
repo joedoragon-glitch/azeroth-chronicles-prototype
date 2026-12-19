@@ -781,6 +781,7 @@ body[data-experience='phone'][data-joystick-mode='floating'].floating-joystick-a
   )
   #joystick {
   opacity: 0.76;
+  transition-duration: 0s;
 }
 @media (prefers-reduced-motion: reduce) {
   body[data-experience='phone'][data-joystick-mode='floating']:not(.menu-open) #joystick {

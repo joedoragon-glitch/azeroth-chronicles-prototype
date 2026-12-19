@@ -1130,7 +1130,7 @@
       'Elige una acción y pulsa su nueva tecla. Esc cancela. Cada tecla corresponde a una acción.',
     'Choose your layout and movement controls.':
       'Elige la disposición y los controles de movimiento.',
-    'Tap reachable ground to move.': 'Toca terreno accesible para moverte.',
+    'Hold reachable ground for 0.35 seconds and release to walk. Tap an enemy to lock on. Hold and release to approach.': 'Mantén pulsado un punto accesible durante 0,35 segundos y suelta para caminar. Toca a un enemigo para fijarlo. Mantén pulsado y suelta para acercarte.',
     'Optimization Mode': 'Modo de optimización',
     'Atmospheric particles': 'Partículas ambientales',
     'Active draw target': 'Objetivo de dibujo activo',
@@ -1375,7 +1375,7 @@
       'Elige una acción para cambiar su tecla. Esc cancela.',
     'Restore default keys': 'Restaurar teclas predeterminadas',
     'Phone layout': 'Disposición táctil',
-    'Touch tap-to-move': 'Tocar para moverse',
+    'Hold to move': 'Mantener pulsado para moverse',
     'Mouse click-to-move': 'Clic para moverse',
     'Two thumbs': 'Dos pulgares',
     'Left hand': 'Mano izquierda',
@@ -3777,8 +3777,8 @@
           ? say('Movement', 'Movimiento') + '\n' +
             (input.preferences.touchMove
               ? say(
-                  'Tap the ground where you want to go. You can also move your character by holding your finger on the bottom-left area of the screen and dragging in the desired direction.',
-                  'Toca el suelo adonde quieras ir. También puedes mover a tu personaje manteniendo el dedo en la parte inferior izquierda de la pantalla y arrastrándolo en la dirección deseada.',
+                  'Drag on the left to move. Or hold your destination for 0.35 seconds and lift your finger.',
+                  'Para moverte, arrastra el dedo en el lado izquierdo de la pantalla. O mantén pulsado el lugar adonde quieras ir durante 0,35 segundos y suelta.',
                 )
               : say(
                   'Move your character by holding your finger on the bottom-left area of the screen and dragging in the desired direction.',
@@ -4104,10 +4104,10 @@
           'Adaptive hides skills in town. Touch the lower left in the field to show commands.',
         ),
         menuControls.toggle(
-          'Touch tap-to-move',
+          'Hold to move',
           p.touchMove,
           (enabled) => select('touchMove', enabled),
-          'Tap reachable ground to move.',
+          'Hold reachable ground for 0.35 seconds and release to walk. Tap an enemy to lock on. Hold and release to approach.',
         ),
         menuControls.section('Mouse controls'),
         menuControls.toggle(
@@ -8947,331 +8947,621 @@
     } else status('Route unavailable. Try again nearby.');
   }
 
-  // prettier-ignore
   // Draw the authored geography only when a map opens or changes size.
   // Keep labels, selection and route previews off the terrain layer.
   function atlasTerrain(ctx, width, height, project, outside) {
-    const i = game.regionIndex(), rules = Campaign.rules;
-    const [ground, wood] = [
-      ['#435e49','#263f36'], ['#395757','#243e40'], ['#635e54','#41473a'],
-      ['#73563f','#4a4032'], ['#503e50','#352f41'],
-    ][i] || ['#43444a','#28373a'];
-    ctx.fillStyle = outside ? ground : '#453e49';
+    const i = game.regionIndex(),
+      z = game.zone(),
+      size = game.zoneSize();
+    const origin = project({ x: 0, y: 0 }),
+      sx = (width - 2 * origin.x) / size,
+      sy = (height - 2 * origin.y) / size;
+    ctx.fillStyle = outside
+      ? ['#78945d', '#638b79', '#958974', '#937858', '#564854'][i]
+      : '#453e49';
     ctx.fillRect(0, 0, width, height);
-    const path = (points, color, weight) => {
-      ctx.beginPath();
-      points.map(project).forEach(({x,y}, j) => j ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
-      ctx.strokeStyle = color;
-      ctx.lineWidth = weight;
-      ctx.lineJoin = ctx.lineCap = 'round';
-      ctx.stroke();
-    };
     if (outside) {
+      // Draw the same static terrain, saved roads and crossings as the field.
+      // Keep the viewport in world units so the painters don't cull distant banks.
+      const identity = (p) => p,
+        bounds = { width: size, height: size };
       ctx.save();
-      const origin = project({x:0,y:0}), size = game.zoneSize();
       ctx.translate(origin.x, origin.y);
-      ctx.scale((width-2*origin.x)/size, (height-2*origin.y)/size);
-      const oval = (x,y,a,b) => {
-        ctx.beginPath();
-        ctx.ellipse(x,y,a,b,0,0,Math.PI*2);
-        ctx.fill();
-      };
-      for (const p of rules.landforms[i]) {
-        ctx.fillStyle = /rise|bank|basin/.test(p.kind) ? '#11132626' : '#fbdb8e18';
-        if (p.shape === 'poly') {
-          ctx.beginPath();
-          p.points.forEach(([x,y]) => ctx.lineTo(x,y));
-          ctx.fill();
-        } else if (p.shape === 'ellipse') oval(p.x,p.y,p.rx,p.ry);
-        else ctx.fillRect(p.x1,p.y1,p.x2-p.x1,p.y2-p.y1);
-      }
-      for (const [x,y,a,b] of rules.forests[i]) {
-        ctx.fillStyle = wood;
-        oval(x,y,a,b);
-        ctx.fillStyle = '#d1e5943b';
-        for (let row=-2;row<=2;row++) for (let col=-2;col<=2;col++) {
-          if (row*row+col*col > 5) continue;
-          const u=x+(col+.25*(row%2))*a*.32, v=y+row*b*.34;
-          ctx.beginPath();
-          ctx.moveTo(u-14,v+14); ctx.lineTo(u,v-23); ctx.lineTo(u+14,v+14); ctx.fill();
-        }
-      }
-      // Greenwood uses individual trees in place of the other regions' forest patches.
-      if (!rules.forests[i].length) {
-        ctx.fillStyle=wood;
-        for (const p of game.zone().props)
-          if (p.greenwoodNature==='tree') oval(p.x,p.y,21,25);
-      }
-      const ink = kind => kind === 'lava' ? '#bd553a' :
-        ['rain-pools','water'].includes(kind) ? '#285571' : '#292636';
-      for (const p of rules.terrain[i]) {
-        ctx.fillStyle = ink(p.kind);
-        if (p.pools) for (const a of p.pools) oval(a.x,a.y,a.rx || a.r,a.ry || a.r);
-        else if (p.r) oval(p.x,p.y,p.r,p.r);
-        else {
-          let top = p.y1;
-          for (const [lo,hi] of p.gaps || []) {
-            ctx.fillRect(p.x1,top,p.x2-p.x1,lo-top);
-            top=hi;
-          }
-          ctx.fillRect(p.x1,top,p.x2-p.x1,p.y2-top);
-        }
-      }
-      const barrier = rules.barriers[i], [,,start,end] = barrier.bounds;
-      const banks = [];
-      for (let y=start;y<end;y+=16) banks.push([...rules.channelBanks(i,y),y]);
-      banks.push([...rules.channelBanks(i,end),end]);
-      ctx.fillStyle = ink(barrier.kind);
-      ctx.beginPath();
-      banks.forEach(([left,,y]) => ctx.lineTo(left,y));
-      banks.reverse().forEach(([,right,y]) => ctx.lineTo(right,y));
-      ctx.fill();
-      for (const [low,high] of barrier.gaps) {
-        const y=(low+high)/2, [a,b]=rules.channelBanks(i,y);
-        ctx.fillStyle='#bb9061';
-        ctx.fillRect(a-7,y-20,b-a+14,40);
-      }
+      ctx.scale(sx, sy);
+      // The terrain artist also draws isometric soil washes internally.
+      // Invert the field projection so these align with north-up world points.
+      const iso = ({ x, y }) => ({ x: (size + x - y) * 0.76, y: (x + y) * 0.27 });
+      ctx.save();
+      ctx.transform(1 / 1.52, -1 / 1.52, 1 / 0.54, 1 / 0.54, -size / 2, size / 2);
+      PrototypeVisuals.terrain(
+        ctx,
+        iso,
+        i,
+        size,
+        null,
+        { width: size * 1.52, height: size * 0.54 },
+        z.crownInheritedDecks || [],
+        0,
+        true,
+      );
       ctx.restore();
-      const bridge = rules.greenwoodLayout?.millBridge;
-      if (i===0 && bridge) path([bridge.from,bridge.to],'#bb9061',6);
-    } else {
-      const step = game.zoneSize()/60;
-      ctx.fillStyle='#25202e';
-      for (let x=0;x<60;x++) for (let y=0;y<60;y++) {
-        if (!game.blocked((x+.5)*step,(y+.5)*step,game.zoneId,0,true)) continue;
-        const a=project({x:x*step,y:y*step}), b=project({x:(x+1)*step,y:(y+1)*step});
-        ctx.fillRect(a.x,a.y,b.x-a.x+1,b.y-a.y+1);
+      PrototypeVisuals.roads(
+        ctx,
+        z.roads || [],
+        identity,
+        i,
+        null,
+        bounds,
+        z.footpaths || [],
+        z.greenwoodRoadKinds || [],
+      );
+      PrototypeVisuals.footpaths(ctx, z.footpaths || [], identity, i);
+      PrototypeVisuals.bridges(ctx, identity, i, null, bounds);
+      ctx.restore();
+      // Extend only the outermost pixels into the touch-safe margin so a
+      // shoreline or a river reaching the world boundary continues to the edge.
+      const surface = ctx.canvas,
+        px = surface.width / width,
+        py = surface.height / height;
+      const x0 = Math.ceil(origin.x * px),
+        y0 = Math.ceil(origin.y * py);
+      const x1 = surface.width - x0,
+        y1 = surface.height - y0;
+      ctx.save();
+      ctx.resetTransform();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(surface, x0, y0, 1, y1 - y0, 0, y0, x0, y1 - y0);
+      ctx.drawImage(surface, x1 - 1, y0, 1, y1 - y0, x1, y0, x0, y1 - y0);
+      ctx.drawImage(surface, 0, y0, surface.width, 1, 0, 0, surface.width, y0);
+      ctx.drawImage(surface, 0, y1 - 1, surface.width, 1, 0, y1, surface.width, y0);
+      ctx.restore();
+      // Small upright silhouettes at actual prop locations, independent of map aspect.
+      const scale = Math.min(0.32, Math.max(0.13, Math.sqrt(sx * sy)));
+      for (const p of z.props) {
+        const kind = p.structure || p.greenwoodNature || '';
+        const building =
+          /house|cottage|workshop|smithy|mill$|watchpost|ore-crane|foundry-yard-flue|command-post/.test(
+            kind,
+          );
+        if (
+          !building &&
+          !/tree|sapling|willow|mangrove|reeds|cattails|obsidian|black-rock|furrow-plot|regrowth-birch|battlefield-poppies|pioneer-brush|crown-banner|fumarole|crystal-cluster|march-boardwalk|fishing-net|fish-rack|roost|wet-grass|marsh-bush/.test(
+            kind,
+          ) &&
+          !/🌳|🌲/.test(p.icon || '')
+        )
+          continue;
+        const { x, y } = project(p);
+        ctx.save();
+        ctx.translate(x, y);
+        const factor = scale * (building ? 1.45 : 0.95);
+        ctx.scale(factor, factor);
+        PrototypeVisuals.draw(ctx, { ...p, renderKind: 'prop' }, { x: 0, y: 0 }, i);
+        ctx.restore();
       }
-    }
-    for (const road of game.zone().roads || []) {
-      path(road,'#31262580',5);
-      path(road,'#d9bd89',2.3);
+    } else {
+      const step = size / 60;
+      ctx.fillStyle = '#25202e';
+      for (let x = 0; x < 60; x++)
+        for (let y = 0; y < 60; y++) {
+          if (!game.blocked((x + 0.5) * step, (y + 0.5) * step, game.zoneId, 0, true)) continue;
+          const a = project({ x: x * step, y: y * step }),
+            b = project({ x: (x + 1) * step, y: (y + 1) * step });
+          ctx.fillRect(a.x, a.y, b.x - a.x + 1, b.y - a.y + 1);
+        }
+      for (const road of z.roads || []) {
+        ctx.beginPath();
+        road.map(project).forEach(({ x, y }, j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.strokeStyle = '#d9bd89';
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
+      }
     }
   }
-
   function showMap(back = closeMenu, focusQuest = null) {
-    startupEvent('map-opened', {zone:game.zoneId});
+    startupEvent('map-opened', { zone: game.zoneId });
     if (game.s.mode === 'arena') return arenaDestinations();
     game.recordBoardTutorialStep('mapOpened');
-    const region = game.definition(), outside = game.zoneId === region.id;
-    const local = (en,es) => language === 'es' ? es : en;
-    const label = n => {
+    const region = game.definition(),
+      outside = game.zoneId === region.id;
+    const local = (en, es) => (language === 'es' ? es : en);
+    const label = (n) => {
       if (n.family === 'side-vale-cellars' || n.id === 'side-vale-cellars')
-        return local('Old Orchard Cellars','Antiguas bodegas del huerto');
+        return local('Old Orchard Cellars', 'Antiguas bodegas del huerto');
       if (n.kind === 'transport' && n.direction && language === 'es') {
-        const next = D.regions[game.regionIndex()+n.direction];
+        const next = D.regions[game.regionIndex() + n.direction];
         if (next) return (n.direction > 0 ? 'Viaje a ' : 'Regreso a ') + tr(next.name);
       }
-      if (n.thornReport) return local(n.name,'Testigo del camino');
-      if (n.id==='port') return local('Departure point','Punto de partida');
+      if (n.thornReport) return local(n.name, 'Testigo del camino');
+      if (n.id === 'port') return local('Departure point', 'Punto de partida');
       return tr(n.name || n.kind || 'Map');
     };
-    const s = game.s, places = game.mapDestinations().filter(n => !n.hidden && !n.thornFootprint);
-    const find = n => places.find(p => (n.id != null && p.id === n.id) || (p.x===n.x && p.y===n.y));
-    const regional = game.questDefs().filter(q => q.region===region.id && !q.tutorial);
-    if (outside && regional.some(q=>q.sites?.includes('port'))) {
-      const [x,y]=D.ports[game.regionIndex()];
-      if (!find({id:'port',x,y})) places.push({x,y,id:'port',kind:'landmark'});
+    const s = game.s,
+      places = game.mapDestinations().filter((n) => !n.hidden && !n.thornFootprint);
+    const find = (n) =>
+      places.find((p) => (n.id != null && p.id === n.id) || (p.x === n.x && p.y === n.y));
+    const regional = game.questDefs().filter((q) => q.region === region.id && !q.tutorial);
+    if (outside && regional.some((q) => q.sites?.includes('port'))) {
+      const [x, y] = D.ports[game.regionIndex()];
+      if (!find({ id: 'port', x, y })) places.push({ x, y, id: 'port', kind: 'landmark' });
     }
-    if (outside) for (const n of game.visibleNPCs()) {
-      if (n.kind==='landmark' && !n.hidden && !n.internalSite && !find(n)) places.push(n);
-    }
+    if (outside)
+      for (const n of game.visibleNPCs()) {
+        if (n.kind === 'landmark' && !n.hidden && !n.internalSite && !find(n)) places.push(n);
+      }
     const pins = new Map();
-    const isMain = q => q.kind==='rescue' || q.requiresRescues;
+    const isMain = (q) => q.kind === 'rescue' || q.requiresRescues;
     const quests = [...game.activeTutorialQuests(), ...regional];
-    if (focusQuest && !quests.some(q => q.id===focusQuest)) {
-      const q=game.questDefs().find(q => q.id===focusQuest && !q.tutorial);
+    if (focusQuest && !quests.some((q) => q.id === focusQuest)) {
+      const q = game.questDefs().find((q) => q.id === focusQuest && !q.tutorial);
       if (q) quests.push(q);
     }
     for (const q of quests) {
-      if (q.kind==='patrol' || q.kind==='night' && !outside) continue;
-      const n=q.kind==='night' && q.region===region.id && !s.quests[q.id]?.paid && !s.quests[q.id]?.closedByPeace
-        ? places.find(p=>p.id==='night-site') : game.questDestination(q.id);
-      if (!n || n.hidden || n.internalSite || n.type==='mob' || n.thornFootprint || !Number.isFinite(n.x) || !Number.isFinite(n.y)) continue;
-      const place=find(n) || {...n, name:n.name || q.name};
+      if (q.kind === 'patrol' || (q.kind === 'night' && !outside)) continue;
+      const n =
+        q.kind === 'night' &&
+        q.region === region.id &&
+        !s.quests[q.id]?.paid &&
+        !s.quests[q.id]?.closedByPeace
+          ? places.find((p) => p.id === 'night-site')
+          : game.questDestination(q.id);
+      if (
+        !n ||
+        n.hidden ||
+        n.internalSite ||
+        n.type === 'mob' ||
+        n.thornFootprint ||
+        !Number.isFinite(n.x) ||
+        !Number.isFinite(n.y)
+      )
+        continue;
+      const place = find(n) || { ...n, name: n.name || q.name };
       if (!places.includes(place)) places.push(place);
-      if (!pins.has(place)) pins.set(place,[]);
+      if (!pins.has(place)) pins.set(place, []);
       pins.get(place).push(q);
     }
-    if (game.zoneId==='vale' && !s.keys.thorn && !s.rescued.thorn && !game.peace) {
-      const patrol=Campaign.rules.thornPatrol;
-      const leg=patrol.route.findIndex((_,i) => s.discovered['vale:last-report:thorn-lead-'+i]);
-      if (leg>=0) {
-        const [x,y]=patrol.route[leg];
-        places.push({x,y,id:'thorn-lead-'+leg,kind:'report',name:patrol.names[leg]});
+    if (game.zoneId === 'vale' && !s.keys.thorn && !s.rescued.thorn && !game.peace) {
+      const patrol = Campaign.rules.thornPatrol;
+      const leg = patrol.route.findIndex(
+        (_, i) => s.discovered['vale:last-report:thorn-lead-' + i],
+      );
+      if (leg >= 0) {
+        const [x, y] = patrol.route[leg];
+        places.push({ x, y, id: 'thorn-lead-' + leg, kind: 'report', name: patrol.names[leg] });
       }
     }
-    const explored = p => s.discovered[region.id+':'+p.id] || (p.sideDungeon && s.criticalCodices?.[p.family]);
-    const discoverable = p => (p.kind==='landmark' && !p.thornReport) || p.sideDungeon;
-    const unknown = p => discoverable(p) && !explored(p) && !pins.has(p);
-    const name = p => unknown(p) ? local('Unexplored site','Lugar sin explorar') : label(p);
-    const area=game.supplyRoom() || game.sideDungeon() || (outside ? region : {name:game.boss(game.zoneId)?.place || region.name});
-    openMenu(local(label(area)+' map','Mapa de '+label(area)), '', [], back, {view:'atlas'});
-    const root=$('modal-description'), card=$('modal-actions'), close=$('close-button');
-    card.setAttribute('aria-live','polite');
-    close.textContent=tr('Back');
-    const add=(host,tag,cls,txt='') => {
-      const el=document.createElement(tag);
-      el.className=cls; el.textContent=txt; host.append(el);
+    const explored = (p) =>
+      s.discovered[region.id + ':' + p.id] || (p.sideDungeon && s.criticalCodices?.[p.family]);
+    const discoverable = (p) => (p.kind === 'landmark' && !p.thornReport) || p.sideDungeon;
+    const unknown = (p) =>
+      outside &&
+      discoverable(p) &&
+      !explored(p) &&
+      !pins
+        .get(p)
+        ?.some((q) => isMain(q) || q.tutorial || q.id === focusQuest || q.id === questGuide?.id);
+
+    const area =
+      game.supplyRoom() ||
+      game.sideDungeon() ||
+      (outside ? region : { name: game.boss(game.zoneId)?.place || region.name });
+    openMenu(local(label(area) + ' map', 'Mapa de ' + label(area)), '', [], back, {
+      view: 'atlas',
+    });
+    const root = $('modal-description'),
+      card = $('modal-actions'),
+      close = $('close-button');
+    card.setAttribute('aria-live', 'polite');
+    close.textContent = tr('Back');
+    const add = (host, tag, cls, txt = '') => {
+      const el = document.createElement(tag);
+      el.className = cls;
+      el.textContent = txt;
+      host.append(el);
       return el;
     };
-    const button=(host,cls,txt,click) => {
-      const b=add(host,'button',cls,txt);
-      b.type='button';
-      b.onclick=event => {
-        if (!writerGuard.canWrite() || persistence.conflicted(game.s.mode)) return savedRunConflictMenu();
+    const button = (host, cls, txt, click) => {
+      const b = add(host, 'button', cls, txt);
+      b.type = 'button';
+      b.onclick = (event) => {
+        if (!writerGuard.canWrite() || persistence.conflicted(game.s.mode))
+          return savedRunConflictMenu();
         click(event);
       };
-      b.onfocus=() => { menuIndex=buttons.indexOf(b); highlight(); };
+      b.onfocus = () => {
+        menuIndex = buttons.indexOf(b);
+        highlight();
+      };
       return b;
     };
-    const canvas=add(root,'canvas','atlas-ground'), overlay=add(root,'canvas','atlas-route');
-    const tools=add($('modal'),'div','atlas-tools');
-    const markers=new Map();
-    let selected=null, route=null, legend=false, project;
-    const key=button(tools,'atlas-key',local('Legend','Leyenda'), () => {
+    const canvas = add(root, 'canvas', 'atlas-ground'),
+      overlay = add(root, 'canvas', 'atlas-route');
+    const tools = add($('modal'), 'div', 'atlas-tools');
+    const markers = new Map();
+    let selected = null,
+      route = null,
+      legend = false,
+      project;
+    const key = button(tools, 'atlas-key', local('Legend', 'Leyenda'), () => {
       if (legend) return dismiss();
-      dismiss();
-      legend=true;
-      add(card,'h3','',local('Map key','Leyenda'));
-      add(card,'p','',local('● You   ◆ Main story   ✦ Quest\n? Unexplored   ✓ Visited','● Tú   ◆ Historia   ✦ Misión\n? Sin explorar   ✓ Visitado'));
-      const sites=places.filter(discoverable);
-      const volumes=sites.filter(p=>p.sideDungeon);
-      if (volumes.length) add(card,'p','',local('Codices collected','Códices obtenidos')+' · '+volumes.filter(p=>s.criticalCodices?.[p.family]).length+'/'+volumes.length);
-      const rescues=regional.filter(q => q.kind==='rescue');
-      if (outside && sites.length) add(card,'p','',local('Sites visited','Lugares visitados')+' · '+sites.filter(explored).length+'/'+sites.length);
-      if (rescues.length) add(card,'p','',local('Specialists rescued','Especialistas rescatados')+' · '+rescues.filter(q => s.rescued[q.target]).length+'/'+rescues.length);
-      add(card,'p','',local('Choose a marker to see the route.','Elige un marcador para ver la ruta.'));
+      choosing = null;
+      card.replaceChildren();
+      legend = true;
+      card.dataset.legend = 'true';
+      // Keep the hero visible while reading the key.
+      card.dataset.side = project(game.hero).x > root.clientWidth / 2 ? 'left' : 'right';
+
+      const entries = add(card, 'div', 'atlas-symbols');
+      function entry(icon, text, cls = '') {
+        const row = add(entries, 'div', '');
+        add(row, 'b', cls, icon);
+        add(row, 'span', '', text);
+      }
+      entry('▼', local('You', 'Tú'), 'hero');
+      if (visible.some((p) => badge(p) === '◆'))
+        entry('◆', local('Main story', 'Historia'), 'story');
+      if (visible.some((p) => badge(p) === '✦')) entry('✦', local('Quest', 'Misión'), 'quest');
+      if ([...groups.values()].some((g) => g.length > 1))
+        entry('2+', local('Nearby sites', 'Lugares cercanos'));
+      const keys = {
+        '⌂': local('Refuge', 'Refugio'),
+        '⇄': local('Travel', 'Viaje'),
+        '▲': local('Dungeon', 'Mazmorra'),
+        '⚐': tr('Barracks'),
+        '↩': local('Exit', 'Salida'),
+        '⚔': local('Boss', 'Jefe'),
+        '◎': local('Last sighting', 'Avistamiento'),
+        '⚑': local('Stronghold', 'Fortín'),
+        '!': local('Witness', 'Testigo'),
+        '◇': local('Landmark', 'Lugar'),
+      };
+      for (const [icon, text] of Object.entries(keys))
+        if (visible.some((p) => symbol(p) === icon)) entry(icon, text);
+      const sites = places.filter(discoverable);
+      const volumes = sites.filter((p) => p.sideDungeon);
+      if (volumes.length)
+        add(
+          card,
+          'p',
+          '',
+          local('Codices collected', 'Códices obtenidos') +
+            ' · ' +
+            volumes.filter((p) => s.criticalCodices?.[p.family]).length +
+            '/' +
+            volumes.length,
+        );
+      const rescues = regional.filter((q) => q.kind === 'rescue');
+      if (outside && sites.length)
+        add(
+          card,
+          'p',
+          '',
+          local('Sites visited', 'Lugares visitados') +
+            ' · ' +
+            sites.filter(explored).length +
+            '/' +
+            sites.length,
+        );
+      if (rescues.length)
+        add(
+          card,
+          'p',
+          '',
+          local('Specialists rescued', 'Especialistas rescatados') +
+            ' · ' +
+            rescues.filter((q) => s.rescued[q.target]).length +
+            '/' +
+            rescues.length,
+        );
+      key.setAttribute('aria-expanded', 'true');
       finishCard(key);
     });
-    if (questGuide || navigationGuide) button(tools,'',local('Clear route','Quitar ruta'),e => {
-      clearWaypoint(); e.currentTarget.remove(); sync(key);
-    });
+    key.setAttribute('aria-expanded', 'false');
+    if (questGuide || navigationGuide)
+      button(tools, '', local('Clear route', 'Quitar ruta'), (e) => {
+        clearWaypoint();
+        e.currentTarget.remove();
+        sync(key);
+      });
     function sync(target) {
-      buttons=[...markers.values(),...tools.querySelectorAll('button'),...card.querySelectorAll('button'),close];
-      menuKeys=buttons.map((b,i) => b===close ? '__back__' : 'atlas-'+i);
-      menuIndex=Math.max(0,buttons.indexOf(target));
+      buttons = [
+        ...[...markers.values()].filter((b) => !b.hidden),
+        ...tools.querySelectorAll('button'),
+        ...card.querySelectorAll('button'),
+        close,
+      ];
+      menuKeys = buttons.map((b, i) => (b === close ? '__back__' : 'atlas-' + i));
+      menuIndex = Math.max(0, buttons.indexOf(target));
       highlight();
     }
     function dismiss() {
-      const previous=markers.get(selected) || key;
-      selected=route=null; legend=false;
-      card.replaceChildren(); card.removeAttribute('data-side');
-      for (const b of markers.values()) b.setAttribute('aria-pressed','false');
-      paint(); sync(previous);
-      previous.focus({preventScroll:true});
+      if (legend && selected) {
+        const previous = selected;
+        selected = null;
+        return select(previous, route);
+      }
+      const previous =
+        markers.get([...groups.keys()].find((n) => groups.get(n).includes(selected || choosing))) ||
+        key;
+      choosing = null;
+      key.setAttribute('aria-expanded', 'false');
+      delete card.dataset.legend;
+      selected = route = null;
+      legend = false;
+      card.replaceChildren();
+      card.removeAttribute('data-side');
+      for (const b of markers.values()) b.setAttribute('aria-pressed', 'false');
+      paint();
+      sync(previous);
+      previous.focus({ preventScroll: true });
     }
     function finishCard(target) {
-      button(card,'atlas-dismiss',local('Hide','Ocultar'),dismiss);
-      card.scrollTop=0;
-      const first=card.querySelector('button');
+      button(card, 'atlas-dismiss', local('Hide', 'Ocultar'), dismiss);
+      card.scrollTop = 0;
+      const first = card.querySelector('button');
       sync(first || target);
-      first?.focus({preventScroll:true});
+      first?.focus({ preventScroll: true });
     }
-    function select(p) {
-      if (selected===p) return dismiss();
-      legend=false;
-      selected=p; route=game.navigationTarget(p);
-      for (const [n,b] of markers) b.setAttribute('aria-pressed',String(p===n));
+    function select(p, preview) {
+      if (selected === p && !legend) return dismiss();
+      legend = false;
+      choosing = null;
+      key.setAttribute('aria-expanded', 'false');
+      delete card.dataset.legend;
+      selected = p;
+      route = preview === undefined ? game.navigationTarget(p) : preview;
+      for (const [n, b] of markers)
+        b.setAttribute('aria-pressed', String(groups.get(n)?.includes(p) || false));
       card.replaceChildren();
-      add(card,'h3','',name(p));
-      const notes={
-        rest:local('Rest and recover your company.','Descansa y recupera a tu compañía.'),
-        transport:local('Walk to the departure point.','Ve al punto de partida.'),
-        report:local('Thornfang was seen nearby. He moves.','Vieron a Thornfang por aquí. No se queda quieto.'),
-        dungeon:local('Dungeon entrance','Entrada a la mazmorra'),
-        barracks:tr('Barracks'), exit:local('Return to the region','Volver a la región'),
+      add(card, 'h3', '', label(p));
+      const notes = {
+        rest: local('Rest and recover your company.', 'Descansa y recupera a tu compañía.'),
+        transport: local('Walk to the departure point.', 'Ve al punto de partida.'),
+        report: local(
+          'Thornfang was seen nearby. He moves.',
+          'Vieron a Thornfang por aquí. No se queda quieto.',
+        ),
+        dungeon: local('Dungeon entrance', 'Entrada a la mazmorra'),
+        barracks: tr('Barracks'),
+        exit: local('Return to the region', 'Volver a la región'),
       };
       if (p.sideDungeon && s.criticalCodices?.[p.family])
-        add(card,'p','',local('Codex collected','Códice obtenido'));
-      else if (p.thornReport) add(card,'p','',local('Ask where Thornfang was last seen.','Pregunta dónde vieron a Thornfang.'));
-      else if (notes[p.kind]) add(card,'p','',notes[p.kind]);
-      if (route) button(card,'atlas-go',local('Navigate','Ir'),() => {
-        const latest=game.navigationTarget(p);
-        if (!latest) return status(local('No walkable route.','No hay camino disponible.'));
-        closeMenu();
-        if (PrototypeInput.requestMove(game,latest.point)) {
-          startNavigation(p,name(p),latest,p.kind==='report'?'map-report':'map');
-          status(local('Walking to ','En camino a ')+name(p)+'.');
-          save();
-        }
-      });
-      else add(card,'p','',local('No walkable route.','No hay camino disponible.'));
+        add(card, 'p', '', local('Codex collected', 'Códice obtenido'));
+      else if (p.thornReport)
+        add(
+          card,
+          'p',
+          '',
+          local('Ask where Thornfang was last seen.', 'Pregunta dónde vieron a Thornfang.'),
+        );
+      else if (notes[p.kind]) add(card, 'p', '', notes[p.kind]);
+      if (route)
+        button(card, 'atlas-go', local('Navigate', 'Ir'), () => {
+          const latest = game.navigationTarget(p);
+          if (!latest) return status(local('No walkable route.', 'No hay camino disponible.'));
+          closeMenu();
+          if (PrototypeInput.requestMove(game, latest.point)) {
+            startNavigation(p, label(p), latest, p.kind === 'report' ? 'map-report' : 'map');
+            status(local('Walking to ', 'En camino a ') + label(p) + '.');
+            save();
+          }
+        });
+      else add(card, 'p', '', local('No walkable route.', 'No hay camino disponible.'));
       for (const q of pins.get(p) || []) {
-        add(card,'h4','',tr(q.name));
-        add(card,'p','',tr(game.questProgress(q)));
-        button(card,'',local('Track quest','Seguir misión'),()=>storyNavigate(p,q.name,q.id));
+        add(card, 'h4', '', tr(q.name));
+        add(card, 'p', '', tr(game.questProgress(q)));
+        button(card, '', local('Track quest', 'Seguir misión'), () =>
+          storyNavigate(p, q.name, q.id),
+        );
       }
-      paint(); finishCard(markers.get(p));
+      paint();
+      finishCard(markers.get(p));
     }
-    const icons={rest:'⌂',transport:'⇄',dungeon:'▲',mini:'⚑',barracks:'⚐',boss:'⚔',exit:'↩',report:'◎'};
-    for (const p of places) {
-      const qs=pins.get(p) || [], main=qs.some(isMain);
-      const icon=unknown(p) ? '?' : icons[p.kind] || (p.thornReport ? '!' : '◇');
-      const b=button(root,'atlas-pin',icon,()=>select(p));
-      const tag=main ? '◆' : qs.length ? '✦' : discoverable(p) && explored(p) ? '✓' : '';
-      if (tag) add(b,'span',main?'primary':'',tag);
-      b.title=name(p);
-      b.setAttribute('aria-label',[name(p),...qs.map(q=>tr(q.name))].join(' · '));
-      b.setAttribute('aria-pressed','false');
-      markers.set(p,b);
+    // Keep all discoverable sites for the regional totals. An unvisited site
+    // needs an actual lead before it becomes a selectable destination.
+    const active = (p) => pins.get(p)?.some((q) => q.id === focusQuest || q.id === questGuide?.id);
+    const priority = (p) =>
+      active(p)
+        ? 6
+        : p.kind === 'rest'
+          ? 5
+          : p.thornReport || p.kind === 'report'
+            ? 4
+            : pins.get(p)?.some(isMain)
+              ? 3
+              : pins.has(p)
+                ? 2
+                : discoverable(p)
+                  ? 0
+                  : 1;
+    const visible = places.filter((p) => !unknown(p)).sort((a, b) => priority(b) - priority(a));
+    const icons = {
+      rest: '⌂',
+      transport: '⇄',
+      dungeon: '▲',
+      mini: '⚑',
+      barracks: '⚐',
+      boss: '⚔',
+      exit: '↩',
+      report: '◎',
+    };
+    const symbol = (p) => (p.thornReport ? '!' : icons[p.kind] || '◇');
+    const badge = (p) => (pins.get(p)?.some(isMain) ? '◆' : pins.has(p) ? '✦' : '');
+    const groups = new Map();
+    let choosing = null;
+    function choose(p) {
+      const group = groups.get(p);
+      if (!group || group.length === 1) return select(p);
+      legend = false;
+      dismiss();
+      choosing = p;
+      card.dataset.side = project(p).x > root.clientWidth / 2 ? 'left' : 'right';
+      for (const n of group)
+        button(card, 'atlas-choice', symbol(n) + ' ' + label(n) + ' ' + badge(n), () => select(n));
+      finishCard(markers.get(p));
+    }
+    for (const p of visible) {
+      const b = button(root, 'atlas-pin', '', () => choose(p));
+      b.title = label(p);
+      b.dataset.kind = p.kind;
+      b.setAttribute('aria-pressed', 'false');
+      markers.set(p, b);
     }
     function paint() {
       if (!project) return;
-      const c=overlay.getContext('2d');
-      c.clearRect(0,0,root.clientWidth,root.clientHeight);
-      const hero=project(game.hero);
+      const c = overlay.getContext('2d');
+      c.clearRect(0, 0, root.clientWidth, root.clientHeight);
+      const hero = project(game.hero);
       if (route) {
-        c.beginPath(); c.moveTo(hero.x,hero.y);
-        for (const p of route.path) { const {x,y}=project(p); c.lineTo(x,y); }
-        c.strokeStyle='#91ffde'; c.lineWidth=3; c.setLineDash([7,4]); c.stroke(); c.setLineDash([]);
-      }
-      for (const [p,b] of markers) {
-        const {x,y}=project(p), u=parseFloat(b.style.left),v=parseFloat(b.style.top);
-        if (Math.hypot(u-x,v-y)>16) {
-          c.strokeStyle='#ffe3aa'; c.lineWidth=1; c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); c.stroke();
-          c.fillStyle='#ffe3aa'; c.fillRect(x-2,y-2,4,4);
+        c.beginPath();
+        c.moveTo(hero.x, hero.y);
+        for (const p of route.path) {
+          const { x, y } = project(p);
+          c.lineTo(x, y);
         }
-        if (selected===p) card.dataset.side=u>root.clientWidth/2?'left':'right';
+        c.strokeStyle = '#142632';
+        c.lineWidth = 5;
+        c.stroke();
+        c.strokeStyle = '#91ffde';
+        c.lineWidth = 3;
+        c.setLineDash([7, 4]);
+        c.stroke();
+        c.setLineDash([]);
       }
-      c.beginPath(); c.arc(hero.x,hero.y,6,0,Math.PI*2);
-      c.fillStyle='#70ffe2'; c.fill(); c.strokeStyle='#17252d'; c.lineWidth=2; c.stroke();
+      if (selected) {
+        const { x, y } = project(selected);
+        card.dataset.side = x > root.clientWidth / 2 ? 'left' : 'right';
+        c.beginPath();
+        c.arc(x, y, 15, 0, Math.PI * 2);
+        c.strokeStyle = '#382230';
+        c.lineWidth = 5;
+        c.stroke();
+        c.strokeStyle = '#ffdf75';
+        c.lineWidth = 3;
+        c.stroke();
+      }
+      // The pointer tip marks the exact position even when standing on a pin.
+      c.beginPath();
+      c.moveTo(hero.x, hero.y);
+      c.lineTo(hero.x - 10, hero.y - 21);
+      c.lineTo(hero.x, hero.y - 17);
+      c.lineTo(hero.x + 10, hero.y - 21);
+      c.closePath();
+      c.lineJoin = 'round';
+      c.lineWidth = 6;
+      c.strokeStyle = '#14303a';
+      c.stroke();
+      c.lineWidth = 2;
+      c.strokeStyle = '#f2fff7';
+      c.stroke();
+      c.fillStyle = '#12f7dd';
+      c.fill();
     }
     function layout() {
-      const w=root.clientWidth,h=root.clientHeight, scale=Math.min(2,window.devicePixelRatio || 1);
+      const w = root.clientWidth,
+        h = root.clientHeight,
+        scale = Math.min(2, window.devicePixelRatio || 1);
       if (!w || !h) return;
-      for (const layer of [canvas,overlay]) {
-        layer.width=Math.round(w*scale); layer.height=Math.round(h*scale);
-        layer.getContext('2d').scale(scale,scale);
+      for (const layer of [canvas, overlay]) {
+        layer.width = Math.round(w * scale);
+        layer.height = Math.round(h * scale);
+        layer.getContext('2d').scale(scale, scale);
       }
-      const size=game.zoneSize();
-      project=p=>({x:26+p.x*(w-52)/size,y:26+p.y*(h-52)/size});
-      atlasTerrain(canvas.getContext('2d'),w,h,project,outside);
-      const occupied=[project(game.hero)];
-      for (const [p,b] of markers) {
-        const a=project(p);
-        let u=a.x,v=a.y;
-        for (let j=0;j<350;j++) {
-          const r=7*Math.sqrt(j), angle=j*2.4;
-          u=Math.max(23,Math.min(w-23,a.x+r*Math.cos(angle)));
-          v=Math.max(23,Math.min(h-23,a.y+r*Math.sin(angle)));
-          if (occupied.every((o,k)=>Math.max(Math.abs(o.x-u),Math.abs(o.y-v)) >= (k?45:30))) break;
+      const size = game.zoneSize();
+      project = (p) => ({ x: 24 + (p.x * (w - 48)) / size, y: 24 + (p.y * (h - 48)) / size });
+      atlasTerrain(canvas.getContext('2d'), w, h, project, outside);
+      groups.clear();
+      for (const [p, b] of markers) {
+        const a = project(p);
+        b.style.left = a.x + 'px';
+        b.style.top = a.y + 'px';
+        const host = [...groups.keys()].find((n) => {
+          const o = project(n);
+          return Math.abs(a.x - o.x) < 44 && Math.abs(a.y - o.y) < 44;
+        });
+        b.hidden = !!host;
+        if (host) groups.get(host).push(p);
+        else groups.set(p, [p]);
+      }
+      const occupied = [...groups.keys(), game.hero].map((p) => ({ ...project(p), w: 34, h: 36 }));
+      for (const [p, group] of groups) {
+        const b = markers.get(p);
+        b.replaceChildren();
+        b.setAttribute('aria-pressed', String(group.includes(selected)));
+        add(b, 'span', 'atlas-icon', symbol(p));
+        const tag = group.some((n) => badge(n) === '◆')
+          ? '◆'
+          : group.some((n) => badge(n))
+            ? '✦'
+            : '';
+        if (tag) add(b, 'span', tag === '◆' ? 'primary' : 'quest', tag);
+        if (group.length > 1) add(b, 'span', 'atlas-count', String(group.length));
+        b.setAttribute(
+          'aria-label',
+          group
+            .flatMap((n) => [label(n), ...(pins.get(n) || []).map((q) => tr(q.name))])
+            .join(' · '),
+        );
+        if (p.kind !== 'rest' && !(p.kind === 'dungeon' && !p.sideDungeon) && !active(p)) continue;
+        const caption = add(b, 'span', 'atlas-town', label(p));
+        if (p.kind !== 'rest') caption.classList.add('atlas-site');
+        const a = project(p),
+          width = caption.offsetWidth || 100,
+          height = caption.offsetHeight || 20;
+        for (const [dx, dy] of [
+          [0, 24],
+          [0, -31],
+          [width / 2 + 19, 0],
+          [-width / 2 - 19, 0],
+        ]) {
+          const x = Math.min(w - width / 2 - 3, Math.max(width / 2 + 3, a.x + dx)),
+            y = a.y + dy;
+          if (
+            y < height / 2 ||
+            y > h - height / 2 ||
+            occupied.some(
+              (o) =>
+                Math.abs(x - o.x) < (width + o.w) / 2 &&
+                Math.abs(y - o.y) < (height + o.h) / 2 &&
+                (o.x !== a.x || o.y !== a.y),
+            )
+          )
+            continue;
+          caption.style.left = 22 + x - a.x + 'px';
+          caption.style.top = 22 + dy + 'px';
+          occupied.push({ x, y, w: width, h: height });
+          break;
         }
-        occupied.push({x:u,y:v});
-        b.style.left=u+'px'; b.style.top=v+'px';
+        if (!caption.style.left) caption.remove();
       }
       paint();
     }
-    canvas.onclick=dismiss;
+    canvas.onclick = dismiss;
     // A keyboard user can close the preview before moving to a covered pin.
-    menu.back=()=>(selected || legend) ? dismiss() : back();
-    const observer=new ResizeObserver(layout);
+    menu.back = () => (selected || choosing || legend ? dismiss() : back());
+    let lastWidth = root.clientWidth,
+      lastHeight = root.clientHeight;
+    const observer = new ResizeObserver(() => {
+      if (lastWidth === root.clientWidth && lastHeight === root.clientHeight) return;
+      lastWidth = root.clientWidth;
+      lastHeight = root.clientHeight;
+      layout();
+      if (choosing || legend) dismiss();
+      else sync(document.activeElement === document.body ? key : document.activeElement);
+    });
     observer.observe(root);
-    menu.dispose=()=>{observer.disconnect();tools.remove();card.removeAttribute('data-side');card.removeAttribute('aria-live');};
+    menu.dispose = () => {
+      observer.disconnect();
+      tools.remove();
+      delete card.dataset.legend;
+      card.removeAttribute('data-side');
+      card.removeAttribute('aria-live');
+    };
     layout();
-    const initial=focusQuest && places.find(p=>pins.get(p)?.some(q=>q.id===focusQuest));
+    const initial =
+      focusQuest && visible.find((p) => pins.get(p)?.some((q) => q.id === focusQuest));
     if (initial) select(initial);
-    else sync(places.length ? markers.get(places[0]) : key);
+    else sync(markers.get(visible[0]) || key);
   }
   $('squad-button').onclick = (e) => {
     audio.unlock();
@@ -10399,7 +10689,10 @@
         r.width * 0.4,
       );
       // Merely placing a stationary thumb does not cancel a guided journey.
-      if (wasStill && (joy.x || joy.y)) cancelTravel(true);
+      if (wasStill && (joy.x || joy.y)) {
+        joystickStart.tap = null;
+        cancelTravel(true);
+      }
     } else {
       const r = joystick.getBoundingClientRect(),
         dx = (e.clientX - r.left - r.width / 2) / (r.width * 0.4),
@@ -10409,63 +10702,24 @@
     }
     $('stick').style.transform = 'translate(' + joy.x * 24 + 'px,' + joy.y * 24 + 'px)';
   }
-  function beginFloatingJoystick(e) {
-    if (
-      !floatingGameplay() ||
-      !activePlay() ||
-      e.pointerType !== 'touch' ||
-      pointer !== null ||
-      (worldPointer !== null && worldPointer.actor?.kind !== 'enemy')
-    )
-      return false;
-    const obstacles = [
-      '#touch-interact-button',
-      '#recall-button',
-      '#target-button',
-      '#squad-button',
-      ...Array.from({ length: 8 }, (_, i) => '#skill-' + (i + 1)),
-      '#quick-items',
-      '#developer-summon',
-      '#developer-finisher',
-      '#cancel-navigation-button',
-      '#sprint-button',
-      '#update-button',
-      '#menu-button',
-      '#modal',
-    ].flatMap((selector) => {
-      const el = document.querySelector(selector);
-      if (
-        !el ||
-        el.hidden ||
-        getComputedStyle(el).pointerEvents === 'none' ||
-        getComputedStyle(el).display === 'none' ||
-        getComputedStyle(el).visibility === 'hidden'
-      )
-        return [];
-      const rect = el.getBoundingClientRect();
-      return [{ x: rect.left, y: rect.top, width: rect.width, height: rect.height }];
-    });
-    if (
-      !PrototypeInput.floatingJoystickZone(
-        { x: e.clientX, y: e.clientY },
-        { width: window.innerWidth, height: window.innerHeight },
-        obstacles,
-      )
-    )
-      return false;
+  function beginFloatingJoystick(e, start) {
+    // Only the canvas can initiate this gesture. A separate rectangle sweep
+    // used to veto empty space around controls even after a successful hit.
     e.preventDefault();
     audio.unlock();
     pointer = e.pointerId;
+    // A pending tap cannot lock out the movement thumb or later redirect it.
     if (worldPointer?.actor?.kind === 'enemy') worldPointer.selectionOnly = true;
+    else worldPointer = null;
     joystickTouchId = null;
-    joystickStart = { x: e.clientX, y: e.clientY };
+    joystickStart = start;
     joy = { x: 0, y: 0 };
     $('stick').style.transform = '';
     const rect = joystick.getBoundingClientRect();
-    const left = Math.max(0, Math.min(window.innerWidth - rect.width, e.clientX - rect.width / 2));
+    const left = Math.max(0, Math.min(window.innerWidth - rect.width, start.x - rect.width / 2));
     const top = Math.max(
       0,
-      Math.min(window.innerHeight - rect.height, e.clientY - rect.height / 2),
+      Math.min(window.innerHeight - rect.height, start.y - rect.height / 2),
     );
     joystick.style.setProperty('--floating-joystick-left', Math.round(left) + 'px');
     joystick.style.setProperty('--floating-joystick-top', Math.round(top) + 'px');
@@ -10477,7 +10731,6 @@
       updateHUD();
     }
     canvas.setPointerCapture?.(pointer);
-    return true;
   }
   joystick.onpointerdown = (e) => {
     if (menu || floatingGameplay()) return;
@@ -10499,8 +10752,21 @@
   joystick.onpointermove = (e) => {
     if (e.pointerId === pointer) joyUpdate(e);
   };
+  const touchMoveHoldMs = 350;
+  // A thumb resting on the joystick to reveal commands must not send
+  // a walk order when a second finger operates the HUD.
+  document.addEventListener('pointerdown', (e) => {
+    if (joystickStart && e.pointerType === 'touch' && e.pointerId !== pointer)
+      joystickStart.tap = null;
+  }, true);
   function finishJoystickPointer(e) {
-    if (e.pointerId === pointer) releaseJoystick();
+    if (e.pointerId !== pointer) return;
+    const tap = joystickStart?.tap;
+    releaseJoystick();
+    // A drag clears the pending tap permanently, even if the thumb
+    // returns to its starting point. Cancellations never issue commands.
+    if (e.type === 'pointerup' && tap)
+      finishWorldTap(e, tap);
   }
   joystick.onpointerup =
     joystick.onpointercancel =
@@ -10512,11 +10778,13 @@
   // iOS/WebKit may omit the pointer ending but still send the touch ending.
   // Match Touch.identifier explicitly: it need not equal PointerEvent.pointerId.
   const rememberJoystickTouch = (e) => {
-    if (pointer === null || joystickTouchId !== null || !joystickStart) return;
+    const start = joystickStart;
+    if (!start || joystickTouchId !== null) return;
     const contact = Array.from(e.changedTouches).find(
-      (touch) => Math.hypot(touch.clientX - joystickStart.x, touch.clientY - joystickStart.y) < 25,
+      (touch) => Math.hypot(touch.clientX - start.x, touch.clientY - start.y) < 25,
     );
-    if (contact) joystickTouchId = contact.identifier;
+    if (!contact) return;
+    joystickTouchId = contact.identifier;
   };
   for (const target of [joystick, canvas])
     target.addEventListener('touchstart', rememberJoystickTouch, { passive: true });
@@ -10542,7 +10810,28 @@
       }
       return;
     }
-    if (beginFloatingJoystick(e)) return;
+    const touch = e.pointerType === 'touch';
+    const floating = touch && floatingGameplay();
+    if (floating && e.isPrimary) {
+      // A new primary touch means no previous finger is still on the glass.
+      // Recover if the browser omitted both the release and capture-loss events.
+      if (pointer !== null) releaseJoystick();
+      if (worldPointer?.touch) worldPointer = null;
+    }
+    const start = { x: e.clientX, y: e.clientY };
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    const canSteer = floating && pointer === null;
+    const inZone = canSteer && PrototypeInput.floatingJoystickZone(start, viewport);
+    const actor = touch && input.preferences.touchMove ? renderer.touchActor(start.x, start.y) : null;
+    if (inZone) {
+      // Only a stationary release can commit a world command. A drag wins
+      // even when the thumb paused for the entire hold interval first.
+      if (!worldPointer && input.preferences.touchMove) {
+        start.tap = { ...start, actor, touch, zone: game.zoneId, downAt: e.timeStamp,
+          target: world(start.x, start.y) };
+      }
+      return beginFloatingJoystick(e, start);
+    }
     audio.unlock();
     if (e.pointerType === 'mouse' && !input.preferences.mouseMove) {
       e.preventDefault();
@@ -10551,15 +10840,17 @@
     }
     if (e.pointerType !== 'mouse' && !input.preferences.touchMove) return;
     if (worldPointer || e.pointerId === pointer) return;
-    const actor = e.pointerType === 'touch' ? renderer.touchActor(e.clientX, e.clientY) : null;
     // Only intentional enemy selection can coexist with a movement contact.
     if (pointer !== null && actor?.kind !== 'enemy') return;
+    if (joystickStart) joystickStart.tap = null;
     e.preventDefault();
     worldPointer = {
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
       target: world(e.clientX, e.clientY),
+      downAt: e.timeStamp,
+      touch,
       actor,
       selectionOnly: pointer !== null,
       zone: game.zoneId,
@@ -10572,19 +10863,22 @@
       joyUpdate(e);
       return;
     }
-    if (
-      worldPointer?.id === e.pointerId &&
-      Math.hypot(e.clientX - worldPointer.x, e.clientY - worldPointer.y) > 12
-    )
-      worldPointer.moved = true;
+    const tap = worldPointer;
+    if (tap?.id !== e.pointerId) return;
+    const distance = Math.hypot(e.clientX - tap.x, e.clientY - tap.y);
+    if (distance > 12) tap.moved = true;
   };
   canvas.onpointerup = (e) => {
     if (worldPointer?.id !== e.pointerId) return;
     const tap = worldPointer;
     worldPointer = null;
+    finishWorldTap(e, tap);
+  };
+  function finishWorldTap(e, tap) {
     if (
       !activePlay() ||
       tap.zone !== game.zoneId ||
+      (tap.touch && !input.preferences.touchMove) ||
       tap.moved ||
       keys.up ||
       keys.down ||
@@ -10593,6 +10887,10 @@
       Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12
     )
       return;
+    // Classify the original hit once. A missed tap must neither start a
+    // route nor interrupt travel. Preserve desktop click and NPC behavior.
+    const held = e.timeStamp - tap.downAt >= touchMoveHoldMs;
+    if (tap.touch && !tap.actor && !held) return;
     const selectionOnly = tap.selectionOnly || pointer !== null;
     if (selectionOnly && tap.actor?.kind !== 'enemy') return;
     // A simultaneous selection cannot cancel joystick movement or leave a
@@ -10610,7 +10908,7 @@
     }
     if (tap.actor?.kind === 'enemy') {
       const enemy = game.zone().enemies.find(e => e.id === tap.actor.id);
-      if (game.lockTappedEnemy(enemy, { approach: !selectionOnly })) {
+      if (game.lockTappedEnemy(enemy, { approach: held && !selectionOnly })) {
         markNpe('targetLock');
         if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = enemy.id;
         status('Locked · ' + enemy.name);
@@ -10619,7 +10917,7 @@
       return;
     }
     if (!PrototypeInput.requestMove(game, tap.target)) status('Path blocked.');
-  };
+  }
   canvas.onpointercancel = canvas.onlostpointercapture = (e) => {
     if (floatingGameplay() && e.pointerId === pointer) releaseJoystick();
     if (worldPointer?.id === e.pointerId) worldPointer = null;

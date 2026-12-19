@@ -1,6 +1,18 @@
 # Adaptive Mobile HUD — Four-Phase Implementation Tracker
 
-## Draft #954 continuation — 19 December 2026
+## Floating movement follow-up · 19 December 2026 · draft #962
+
+The owner reported missed movement starts inside the bottom-left area. In a Chromium field fixture with the adaptive controls revealed, 17 of 240 unobstructed sample points failed on both 800×375 and 740×360. The former 10-pixel padding rejected touches that reached the game canvas. A held world contact also prevented movement on all three tested layouts.
+
+Downward and diagonal starts often landed above the old cutoff. Use one floating start area on the world canvas, the left 40% from 20% of the screen height down to the bottom. Actual HUD buttons retain priority. The ring appears on contact. A drag that starts outside cannot take over after crossing the boundary. The same hold rule applies inside and outside the joystick area. A drag beyond 7 CSS pixels commits to steering even after returning to the origin. A second finger can steer while a world touch is pending. Enemy selection can coexist with steering. Fresh primary touches recover from a missing release. No change to Interact distance, movement speed, combat or saves.
+
+**19 December targeting decision.** On release, a touch lasting at least 350 ms orders travel to reachable ground or a single approach to the selected enemy’s basic attack range. Short ground taps leave current orders alone. Short enemy taps lock without approaching. NPC taps still interact or approach. An intentional drag, cancellation or second finger using a command prevents the resting joystick thumb from ordering travel. A second finger targeting during steering can only select. Keep the existing touchMove preference key and desktop mouse behavior.
+
+Keep the original hit on pointer down and existing overlap scoring. No wider search, recent-position cache or assisted retargeting. See the [combat decision](HERO_SKILL_RANK_BALANCE_20261214.md). The Target button retains its separate 550 ms lock gesture, and intentional skill approaches, automatic basic fallback and Mage Interrupt selection remain independent. When reconciling #957 preserve its form-specific charge targeting alongside #962's hold check. Tests cover the 349/350 ms boundary and overlapping enemies in `tests/touch-orders.test.cjs` and route preservation in `tests/navigation-stage2.test.cjs`.
+
+Reproduce with `tests/floating-joystick-browser.test.cjs` and `tests/adaptive-mobile-hud-integration-browser.test.cjs`. The expanded grid had zero misses in 3,966 unobstructed starts across 912×420, 800×375, 740×360 and 844×390 left-hand. Allow rendering between rows so thousands of synthetic contacts do not block the game loop. The grid uses synthetic pointer events with real browser layout. Chromium touch input separately covers downward and both diagonal starts at 23% of screen height, crossing from above, a stationary thumb, quick ground taps, concurrent contacts, NPC taps, drags and release. Physical iPhone acceptance remains open.
+
+## Merged #954 continuation — 19 December 2026
 
 The merged #944 gameplay rules below remain the baseline. Earlier implementation tasks and resume instructions are historical. The floating joystick controls field movement. All phone menus, NPCs and submenus use direct selection and scrolling. Early Recall must leave the first field skill accessible on meeting enemies outside town even during the tour. See [current evidence and acceptance gaps](DEVELOPMENT_STATE.md).
 
@@ -316,7 +328,7 @@ After #944 integration, the owner requested that the initial yellow “Your adve
 
 ### 17 December 2026 — first movement lesson readability
 
-Owner approved a separate Movement / Movimiento heading and natural bilingual instructions explaining tap-to-move and how to activate the invisible lower-left joystick by holding and dragging. Respect disabled tap-to-move preferences (joystick instructions only). The movement lesson alone may occupy the full safe landscape width over vitals; other status messages retain their original positioning and priority. Keep existing native movement completion, highlights, warning deferral and save behavior. If an update action is present, position the lesson below it. Portrait keeps its existing width; desktop keyboard guidance is unchanged. Draft #954 adds bilingual copy and layout lifecycle regression assertions; exact-head CI and physical-phone appearance are pending.
+The 19 December hold rule above supersedes the tap-to-move wording in this historical entry. Owner approved a separate Movement / Movimiento heading and natural bilingual instructions explaining tap-to-move and how to activate the invisible lower-left joystick by holding and dragging. Respect disabled tap-to-move preferences (joystick instructions only). The movement lesson alone may occupy the full safe landscape width over vitals; other status messages retain their original positioning and priority. Keep existing native movement completion, highlights, warning deferral and save behavior. If an update action is present, position the lesson below it. Portrait keeps its existing width; desktop keyboard guidance is unchanged. Draft #954 adds bilingual copy and layout lifecycle regression assertions; exact-head CI and physical-phone appearance are pending.
 
 ### 17 December 2026 — Rogue first Charm briefing and guidance
 

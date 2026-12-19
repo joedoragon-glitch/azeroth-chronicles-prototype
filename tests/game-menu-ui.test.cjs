@@ -470,7 +470,7 @@ for (const language of ['en', 'es']) {
     return node;
   };
   for (const [key, en, es] of [
-    ['touchMove', 'Touch tap-to-move', 'Tocar para moverse'],
+    ['touchMove', 'Hold to move', 'Mantener pulsado para moverse'],
     ['mouseMove', 'Mouse click-to-move', 'Clic para moverse'],
   ]) {
     const before = s.Prototype.input.preferences[key];

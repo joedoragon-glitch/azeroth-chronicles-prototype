@@ -1193,7 +1193,7 @@
     "src/prototype/rules.js": "743d7a9ac0ddc6af6c2e81ebaa6c2503883f28c4dd65aab5e386463ca929cb6e",
     "src/prototype/data.js": "e21cbbd9fcb30f85bcdb8a70531394e50887f1281544feb03486b86b98ae274c",
     "src/prototype/sprites.js": "d0eb990465cefb8a32840e03206be5eb7b2174340c62b6614ec7edd0e8c5b7f1",
-    "src/prototype/renderer.js": "d26df5defb8b55745d1cb04175fdd5f04966de648302057993f9841f211366c7",
+    "src/prototype/renderer.js": "9922af13d5e914d10f66cd5822abeec24548de10952df0fa52a3b46a1530978c",
     "src/prototype/greenwood-landscape.js": "a58cdf1f38e2cfec2d7fff903ae47dd52d336553bdf197613efcda7eb97f3b2f",
     "src/prototype/dark-crown-landscape.js": "8f4b1a6aca5daa3ac260703f6542c60fa074933b83603ba6f009d365533ad381"
   },

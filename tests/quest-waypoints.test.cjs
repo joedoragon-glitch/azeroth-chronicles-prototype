@@ -27,7 +27,7 @@ const site = g.questDestination('quest-4');
 assert(site?.id);
 g.s.discovered['vale:' + site.id] = true;
 assert.notEqual(g.questDestination('quest-4')?.id, site.id);
-let menu, tracked;
+let menu, tracked, mapped;
 const ui = Menus.create({
   getGame: () => g,
   Campaign: C,
@@ -38,7 +38,9 @@ const ui = Menus.create({
   },
   closeMenu() {},
   recallSquad() {},
-  showMap() {},
+  showMap(back, id) {
+    mapped = { back, id };
+  },
   finaleMenu() {},
   storyNavigate: (dest, label, id) => {
     tracked = { dest, label, id };
@@ -47,7 +49,16 @@ const ui = Menus.create({
 for (const board of [true, false]) {
   ui.quests(board);
   assert(!menu.actions.some((a) => a.label === 'Story guide'));
-  assert(menu.actions.some((a) => a.label.startsWith('Navigate ·')));
+  const rescue = g.questDefs().find((q) => q.id === 'quest-3');
+  menu.actions.find((a) => a.label === rescue.name).action();
+  menu.actions.find((a) => a.label === 'Show on map' && !a.disabled).action();
+  assert.equal(mapped.id, rescue.id);
+  menu.actions.find((a) => a.label === 'Track quest' && !a.disabled).action();
+  assert.equal(tracked.id, rescue.id);
+  menu.actions.find((a) => a.label === 'Navigate' && !a.disabled).action();
+  assert.equal(tracked.dest.family, 'crypt');
+  assert.equal(tracked.id, undefined);
+  mapped.back();
   assert(!menu.actions.some((a) => a.label.startsWith('Keeping Trade Open')));
   menu.actions.find((a) => a.label === 'Side Quests').action();
   assert.equal(menu.title, 'Side Quests');

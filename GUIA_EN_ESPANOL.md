@@ -64,13 +64,13 @@ El capitán de Millhaven te permite omitir el resto del tutorial. Sigues teniend
 
 Los siguientes son los **atajos predeterminados** del teclado. Puedes cambiar movimiento, interacción, apertura del menú, combate y otras teclas en **Ajustes → Controles → Personalizar teclado**. La tecla Esc siempre funciona como salida de emergencia de los menús. También hay distribuciones clásicas y alternativas.
 
-**Controles táctiles en la versión en desarrollo** — Con el movimiento por toque activado, toca un personaje para resaltarlo, acercarte e interactuar. Toca un enemigo para fijarlo y acercarte una vez hasta entrar en alcance. Si te mueves manualmente o eliges otro destino, se cancela el recorrido y desaparece el resaltado del personaje. El enemigo sigue fijado. Una habilidad en cola puede acercarte a su objetivo cuando esté lista. Los ataques básicos automáticos nunca inician una persecución.
+**Controles táctiles en la versión en desarrollo** — Con «Mantener pulsado para moverse» activado, toca a un enemigo para fijarlo sin moverte. Si quieres acercarte hasta que puedas alcanzarlo con el ataque básico, mantén pulsado al enemigo durante 0,35 segundos y suelta. Haz lo mismo en el suelo para caminar hasta allí. Un toque breve en el suelo no cambia tu ruta. Mientras usas la palanca, puedes fijar a un enemigo con otro dedo sin dejar de moverte. Toca a un personaje para acercarte e interactuar. Si te mueves manualmente o eliges otro destino, se cancela el recorrido y desaparece el resaltado del personaje. El enemigo sigue fijado. Una habilidad en cola puede acercarte a su objetivo cuando esté lista. Los ataques básicos automáticos nunca inician una persecución.
 
 En computadora, al acercarte a un personaje, objeto o recurso, aparece un aviso con su nombre y la tecla actual de **Interactuar**. Si cambias esa tecla, el aviso usa la nueva.
 
 | Lo que quieres hacer | Computadora o Chromebook | Teléfono |
 | --- | --- | --- |
-| Moverte | **W / A / S / D** | Palanca izquierda o tocar un destino accesible |
+| Moverte | **W / A / S / D** | Palanca izquierda o mantener pulsado un destino accesible durante 0,35 segundos y soltar |
 | Hablar, usar algo o confirmar | **F** | Botón **Interactuar** |
 | Habilidades 1 a 5 | **J / K / L / U / I** | Botones de habilidades |
 | Habilidades 6 a 8 | **Espacio / O / N** | Botones de habilidades |

@@ -44,15 +44,15 @@ Greenwood has a working mill and pond, cultivated orchards, a separate decorativ
 
 ## Controls
 
-**Touch controls in the development candidate** — With tap-to-move on, tap an NPC to outline it, walk over and interact. Tap an enemy to lock it and approach once until your basic attack can reach it. Move manually or tap another destination to stop walking. The enemy lock stays active. A queued targeted skill can close the gap when ready. Ordinary automatic attacks never start a chase.
+**Touch controls in the development candidate** — With Hold to move enabled, tap an enemy to lock on without moving. To get within basic attack range, hold the enemy for 0.35 seconds and release. Hold and release reachable ground the same way to walk there. A quick tap on the ground leaves your route alone. While steering, a second finger can lock a target without taking over movement. Tap an NPC to approach and interact. A queued targeted skill can close the gap when ready. Ordinary automatic attacks never start a chase.
 
-These are **default** desktop bindings. Movement, interaction, menu/back, combat, and utility keys can all be changed under **Settings → Controls → Customize keyboard → Movement and menu keys** (or the other key groups). Escape remains a safety fallback for opening and leaving menus; Enter remains available for confirmation. On phone, use the on-screen buttons and joystick or tap a reachable destination.
+These are **default** desktop bindings. Movement, interaction, menu/back, combat, and utility keys can all be changed under **Settings → Controls → Customize keyboard → Movement and menu keys** (or the other key groups). Escape remains a safety fallback for opening and leaving menus; Enter remains available for confirmation. On phone, use the on-screen buttons and joystick or hold and release a reachable destination.
 
 On desktop, a prompt shows the current **Interact** key and the nearby NPC, object, or resource it will act on. It follows your binding if you change it.
 
 | Action | Desktop / Chromebook | Phone |
 | --- | --- | --- |
-| Move | W / A / S / D | Touch the lower left and drag, or tap to move |
+| Move | W / A / S / D | Drag on the left, or hold a destination for 0.35 seconds and release |
 | Interact / confirm | F | Interact / tap |
 | Skills 1–5 | J / K / L / U / I | Skill buttons |
 | Skills 6–8 | Space / O / N | Skill buttons |
@@ -68,7 +68,7 @@ On desktop, a prompt shows the current **Interact** key and the nearby NPC, obje
 
 Tap **Target** to cycle eligible enemies; hold it for roughly **0.55 seconds** to lock the current target for the encounter. **Recall** is a five-second defensive regroup: the button shows ON and remaining seconds; press it again to cancel. Both automatic and manually activated hero attacks leave Recall alone. The five seconds count active game time, so pausing does not consume them. Companion labor cannot be newly assigned during the brief Recall hold. Menu selection follows the movement keys; F, Enter or Space confirms. Skills can be queued while cooling down. The Classic number-key preset and a mirrored left-hand preset are available in Controls.
 
-On a phone, tap-to-move is enabled by default; mouse click-to-move is optional and disabled by default. Manual input, opening a menu or pausing interrupts automatic travel. Controls can be customized under **Settings → Controls**; contextual gameplay onboarding and the Skill Journal teach play and skill details, while **Help & Credits** provides troubleshooting and report guidance. Optional profiling is under **Settings → Playtest tools**. The **[Guía del juego (Español)](GUIA_EN_ESPANOL.md)** gives additional guidance.
+On a phone, Hold to move is enabled by default. Mouse click-to-move is optional and disabled by default. Manual input, opening a menu or pausing interrupts automatic travel. Controls can be customized under **Settings → Controls**; contextual gameplay onboarding and the Skill Journal teach play and skill details, while **Help & Credits** provides troubleshooting and report guidance. Optional profiling is under **Settings → Playtest tools**. The **[Guía del juego (Español)](GUIA_EN_ESPANOL.md)** gives additional guidance.
 
 ## Saves, updates and diagnostics
 
