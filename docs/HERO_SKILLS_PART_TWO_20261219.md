@@ -24,7 +24,17 @@ Trial tuning for review retains 480 casting range and caps of six and eight resp
 
 Focused dev.311 evidence. The native open-lane check isolates geometry from blocks. All six targets fit Arcane Rupture at ranks 1 and 8. A separate timed production shell check used six durable goblins, a locked target, Soldier and Archer, 20 ms frames and Skill Block seed 12345. Tap I for 100 ms, pause 400 or 800 ms, hold U for 400 ms and allow preparation to finish. Five were concussed and four received Rupture vulnerability. By 1.16 s after the tap both ranks still held the five, by 1.56 s only rank 8 did. Physical controls and campaign encounters remain unverified.
 
-Next discuss independent recovery for Implosion and Force Wave. Keep the selected-target comparison at the end of this current Mage pass.
+Independent recovery for Implosion and Force Wave remains open. Keep the selected-target comparison at the end of this current Mage pass.
+
+## Mage Skill 6 · 19 December 2026 · design in progress
+
+The new direction supersedes retaining the two slowing projectiles for Part Two only. The current build still uses Magic Shot and Focused Beam. Leave #934 intact. Keep separate 3s and 7s base cooldowns and the offensive role of both forms. Names are working titles.
+
+- Earth Surge (tap). Ride moving earth to a selected enemy. Hit the primary and send a cone of earth behind it. Successful hits on the primary and cone victims interrupt eligible attacks still in preparation and apply one 10% Weaken stack each for 3s plus 0.5s per upgrade (6.5s at rank 8). No Fracture, Concussion, suppression, immunity or extra protection. The Mage must risk retaliation.
+- Approved initial Haste tuning. On successful impact grant the Mage 25% movement speed for 2s plus 0.2s per upgrade (3.4s at rank 8). Refresh duration without adding speed. Start on impact so travel consumes none of the benefit. Revisit after play. Earth Surge keeps its 3s cooldown (2.4s with maximum reduction).
+- Arcane Compression (charged). Concentrated, very high damage at close range with Wither and healing suppression. A player can dash in first or punish an enemy who approaches. Preserve the opportunity to retaliate during preparation.
+
+Next settle the dash landing distance and charged reach together. Cone dimensions, damage distribution and charged effect tuning remain open. Verify actual moving encounters before drawing conclusions about uptime or safety.
 
 ## Original review scope
 
@@ -33,7 +43,7 @@ Continue collaborative gameplay review, one interaction at a time. The numerical
 - The charged field records the cast position and zone. The current rules give radius 165 plus 10 per upgrade, duration 2 seconds plus 0.3 per upgrade before critical effects, and a shared 0.75 second friendly timer. Trace actual consumers in addition to reading the configuration.
 - Preserve selected eligible caster priority, nearest eligible fallback without lock transfer, no wasted cooldown when none qualifies, actual projectile contact and matching action identity. Retain boss and captain suppression of only the interrupted plan. No general individual enemy cooldowns. Keep Thornfang's 0.9 second Quick Reaction Force warning.
 - Second-thumb selection while moving is already implemented. Discuss dense group targeting before changing scoring. Keep the distant manually selected Mage approach comparison open until Mage balancing is finished. Preserve its assertion.
-- Retain the accepted Arcane Wave reach change, independent Frost and Skill 6 clocks, Magic Shot and Focused Beam. Leave the general Slow study with #940 and the geometry study with #941. Review Fracture and skill access in actual play.
+- Retain the accepted Arcane Wave reach change, independent Frost and Skill 6 clocks. Follow the updated Skill 6 design above. Leave the general Slow study with #940 and the geometry study with #941. Review Fracture and skill access in actual play.
 
 ## Sequence and boundaries
 
