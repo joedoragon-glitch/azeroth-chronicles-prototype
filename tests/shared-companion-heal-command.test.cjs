@@ -15,13 +15,14 @@ function scene(cls = 'rogue') {
   g.s.mercyTime = 0;
   g.s.valeFieldAwakened = true;
   for (const key of ['enemies', 'props', 'buildings', 'npcs', 'nodes']) g.zone()[key] = [];
-  Object.assign(g.hero, { x: 500, y: 500, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null });
+  assert(!g.inMillhavenSanctuary() && !g.blocked(g.hero.x, g.hero.y), 'heal/Charm fixture must be on legal hostile ground');
   return g;
 }
 function capture(g, species, ranged) {
   const enemy = g.makeEnemy(
     { species, name: species, level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-    { x: 585, y: 500 },
+    { x: 585, y: 1200 },
   );
   Object.assign(enemy, { ranged, aggro: true, returning: false });
   g.zone().enemies = [enemy];
@@ -38,6 +39,51 @@ function capture(g, species, ranged) {
 const effects = (g) => g.effects.filter((e) =>
   e.type === 'heal' && e.resource === 'health' && e.target === 'hero');
 try {
+  // Shared Training inherits the capped total, including Ranger's passive.
+  for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
+    const g = scene(cls);
+    for (const level of [1, 20, 40, 80]) {
+      g.hero.level = level;
+      for (let talent = 0; talent <= 5; talent++) {
+        g.hero.talents[1] = talent;
+        const passive = cls === 'ranger' ? level * R.balance.classPassives.ranger.cooldownReductionPerLevel : 0;
+        const total = Math.min(R.balance.classPassives.maxTotalCooldownReduction,
+          talent * R.cooldownBalance.reductionPerTalentRank + passive);
+        for (let rank = 0; rank <= 5; rank++) {
+          g.s.expeditionSkills.sharedTraining = rank;
+          const expected = total * rank / 5;
+          assert(Math.abs(g.companionInheritedCooldownReduction() - expected) < 1e-9);
+          assert(Math.abs(g.companionSpecialCooldown(10) - 10 * (1 - expected)) < 1e-9);
+        }
+      }
+    }
+    assert.equal(g.companionInheritedCooldownReduction(), g.heroCooldownReduction());
+  }
+  // Commit a shortened real Heal clock for all three authorized caster types.
+  for (const kind of ['ranger', 'charm', 'pet']) {
+    const g = scene(kind === 'charm' ? 'rogue' : 'ranger');
+    let caster;
+    if (kind === 'charm') caster = capture(g, 'goblin', true);
+    else {
+      if (kind === 'pet') {
+        g.s.normal.crypt = true;
+        g.s.true.crypt = true;
+      }
+      caster = kind === 'pet' ? g.unit('pet', 505, 1200, 'crypt') : g.unit('archer', 505, 1200);
+      g.s.party.push(caster);
+    }
+    g.hero.level = 20;
+    g.hero.talents[1] = 5;
+    g.s.expeditionSkills.sharedTraining = 5;
+    g.hero.hp = g.hero.maxHp * 0.5;
+    const expected = R.rangerSupport.cooldown * (kind === 'charm' ? 0.8 : 0.6);
+    assert(g.castCompanionHeal(caster, g.hero));
+    assert(Math.abs(g.companionHealCooldown(caster) - expected) < 1e-9);
+    assert.equal(g.hero.supportEffects.length, 1);
+    // A talent reset does not retroactively rewrite committed remaining seconds.
+    g.hero.talents[1] = 0;
+    assert(Math.abs(g.companionHealCooldown(caster) - expected) < 1e-9);
+  }
   // The exact player failure: Rogue with a genuine ranged Charmed healer,
   // no ordinary Ranger, must be able to use H's game command.
   {
@@ -73,7 +119,7 @@ try {
     const g = scene();
     g.s.normal.crypt = true;
     g.s.true.crypt = true;
-    const pet = g.unit('pet', 505, 500, 'crypt');
+    const pet = g.unit('pet', 505, 1200, 'crypt');
     g.s.party.push(pet);
     g.hero.hp = g.hero.maxHp - 40;
     g.autoRangerSupport();
@@ -86,7 +132,7 @@ try {
   {
     const fixtures = [
       () => {
-        const g = scene('paladin'), ally = g.unit('archer', 510, 500);
+        const g = scene('paladin'), ally = g.unit('archer', 510, 1200);
         g.s.party.push(ally);
         return { g, ally };
       },
@@ -97,7 +143,7 @@ try {
       () => {
         const g = scene();
         g.s.normal.crypt = g.s.true.crypt = true;
-        const ally = g.unit('pet', 510, 500, 'crypt');
+        const ally = g.unit('pet', 510, 1200, 'crypt');
         g.s.party.push(ally);
         return { g, ally };
       },
@@ -120,7 +166,7 @@ try {
       const foe = g.makeEnemy(
         { species: 'goblin', name: 'Threat', level: 1,
           hp: 2000, damage: 1, gold: 0, xp: 0 },
-        { x: 590, y: 500 },
+        { x: 590, y: 1200 },
       );
       foe.aggro = true;
       g.zone().enemies = [foe];
@@ -138,6 +184,44 @@ try {
       assert(Math.abs(ally[key] - (before - 0.05)) < 1e-6,
         'combat Heal recovery remains native ' + index);
     }
+  }
+  // Cooperative triage: two independent effects only when under-covered;
+  // the third ready healer must treat another critical patient instead.
+  {
+    const g = scene('paladin');
+    const first = g.unit('archer', 505, 1200),
+      second = g.unit('archer', 510, 1200),
+      third = g.unit('archer', 515, 1200),
+      patient = g.unit('soldier', 520, 1200);
+    g.s.party.push(first, second, third, patient);
+    for (let i = 1; i < 12; i++) g.xp(g.xpRequired());
+    g.manaCombatActive = () => true;
+    g.hero.hp = 5;
+    patient.hp = 5;
+    g.autoRangerSupport();
+    assert.equal(g.hero.supportEffects.length, 2, 'critical hero receives two insufficient heals');
+    assert.equal(patient.supportEffects.length, 1, 'third healer treats critical ally');
+    third.healCd = 0;
+    assert(!g.castCompanionHeal(third, g.hero), 'third effect prohibited even by direct command');
+    assert.equal(third.healCd, 0);
+    const before = g.hero.hp;
+    g.updateRangerSupport(1);
+    assert(g.hero.hp > before + 20, 'both committed heals deliver independently');
+    assert.equal(g.hero.supportEffects.length, 2);
+    // Adequate coverage blocks a second Heal, including manual calls.
+    g.hero.hp = g.hero.maxHp * 0.65;
+    g.hero.supportEffects = [{ type: 'health', remaining: g.hero.maxHp * 0.1, seconds: 4 }];
+    assert(!g.castCompanionHeal(third, g.hero));
+    // An uncovered critical companion outranks a moderately injured hero.
+    g.hero.supportEffects = [];
+    patient.supportEffects = [];
+    g.hero.hp = g.hero.maxHp * 0.5;
+    patient.hp = patient.maxHp * 0.15;
+    assert.equal(g.selectCompanionHealTarget([g.hero, patient]), patient);
+    assert.equal(g.selectCompanionHealTarget([g.hero, patient], true), g.hero);
+    patient.hp = patient.maxHp * 0.8;
+    assert.equal(g.selectCompanionHealTarget([patient]), null);
+    assert.equal(g.selectCompanionHealTarget([patient], false, false), patient);
   }
   // While healing is on cooldown H queues one hero request and gives it
   // priority over automatic treatment of a wounded different-species ally.
@@ -169,7 +253,7 @@ try {
     const g = scene();
     const ranged = capture(g, 'goblin', true);
     const melee = capture(g, 'skeleton', false);
-    const fake = g.unit('archer', 510, 500);
+    const fake = g.unit('archer', 510, 1200);
     fake.charmOrigin = { ...ranged.charmOrigin };
     g.s.party.push(fake);
     assert(!g.healCompanionCasters().includes(melee));
@@ -197,8 +281,8 @@ try {
     g.s.normal.thorn = true;
     g.s.true.crypt = true;
     g.s.true.thorn = true;
-    const pet = g.unit('pet', 505, 500, 'crypt');
-    const ordinary = g.unit('pet', 520, 500, 'thorn');
+    const pet = g.unit('pet', 505, 1200, 'crypt');
+    const ordinary = g.unit('pet', 520, 1200, 'thorn');
     g.s.party.push(pet, ordinary);
     assert(g.healCompanionCasters().includes(pet));
     assert(!g.healCompanionCasters().includes(ordinary));
@@ -211,18 +295,65 @@ try {
     assert(restored);
     assert.equal(restored.s.party.find((u) => u.petFamily === 'crypt').healCd, 10);
   }
+  // Native Stay Alive must account for already committed shared restoration
+  // at contact, without changing its damage, self heal or independent clock.
+  {
+    const g = scene('paladin');
+    g.s.normal.crypt = true;
+    g.s.true.crypt = true;
+    const pet = g.unit('pet', 505, 1200, 'crypt');
+    const other = g.unit('soldier', 515, 1200);
+    g.s.party.push(pet, other);
+    const target = { id: 'native-heal-witness', x: 550, y: 1200 };
+    g.line = () => true;
+    const impact = () => g.petSkillContact(pet, target, 1);
+    const setHealth = (heroHp, otherHp, incoming = 0) => {
+      g.hero.hp = g.hero.maxHp * heroHp;
+      other.hp = other.maxHp * otherHp;
+      g.hero.supportEffects = incoming > 0
+        ? [{ type: 'health', remaining: incoming, seconds: 4 }] : [];
+      other.supportEffects = [];
+    };
+    setHealth(0.2, 0.4, g.hero.maxHp);
+    let heroBefore = g.hero.hp, otherBefore = other.hp;
+    assert(impact());
+    assert.equal(g.hero.hp, heroBefore, 'covered hero does not waste native heal');
+    assert(other.hp > otherBefore, 'native heal redirects to uncovered companion');
+    setHealth(0.65, 0.15);
+    heroBefore = g.hero.hp; otherBefore = other.hp;
+    assert(impact());
+    assert.equal(g.hero.hp, heroBefore);
+    assert(other.hp > otherBefore, 'critical companion outranks moderate hero');
+    setHealth(0.2, 0.1, g.hero.maxHp * 0.1);
+    heroBefore = g.hero.hp; otherBefore = other.hp;
+    assert(impact());
+    assert(g.hero.hp > heroBefore, 'under-covered critical hero receives instant support');
+    assert.equal(other.hp, otherBefore, 'hero wins within critical tier');
+    setHealth(0.2, 0.2, g.hero.maxHp);
+    other.supportEffects = [{ type: 'health', remaining: other.maxHp, seconds: 4 }];
+    assert.equal(g.petSupportSkillNeeded(pet, 1), false, 'covered patients do not preempt a charged attack');
+    other.supportEffects[0].remaining = 1;
+    assert(g.petSupportSkillNeeded(pet, 1), 'inadequate coverage still merits instant aid');
+    other.supportEffects[0].remaining = other.maxHp;
+    heroBefore = g.hero.hp; otherBefore = other.hp;
+    assert(impact());
+    assert.equal(g.hero.hp, heroBefore);
+    assert.equal(other.hp, otherBefore, 'no redundant native ally heal');
+    assert.equal(g.hero.supportEffects.length, 1, 'native heal does not add a shared Heal stack');
+    assert.equal(pet.healCd, 0, 'native contact does not spend shared Heal cooldown');
+  }
   // A fake pet unlock, or a real pet without ally Heal, cannot grant H.
   {
     const g = scene();
-    const locked = g.unit('pet', 505, 500, 'crypt');
+    const locked = g.unit('pet', 505, 1200, 'crypt');
     g.s.party.push(locked);
     assert.equal(g.healCompanionCasters().length, 0);
   }
   // Original three-class Ranger H behavior and hero priority are unchanged.
   for (const cls of ['paladin', 'mage', 'ranger']) {
     const g = scene(cls);
-    const ranger = g.unit('archer', 505, 500);
-    const wounded = g.unit('soldier', 515, 500);
+    const ranger = g.unit('archer', 505, 1200);
+    const wounded = g.unit('soldier', 515, 1200);
     g.s.party.push(ranger, wounded);
     g.hero.hp = g.hero.maxHp - 20;
     wounded.hp = wounded.maxHp * 0.2;

@@ -808,13 +808,22 @@
       const found = terrainAtlas.zones.get(current.zoneId);
       return found?.signature === terrainSignature(current) ? found : null;
     }
-    async function prepareTerrainTiles(epoch) {
+    async function prepareTerrainTiles(epoch, progress) {
       const current = game();
-      if (current.s.mode === 'arena' || !current.zoneSize?.()) return true;
+      if (current.s.mode === 'arena' || !current.zoneSize?.()) {
+        progress?.('skipped', { reason: 'no-regional-terrain' });
+        return true;
+      }
       const region = parentRegion(current);
-      if (!region) return true;
+      if (!region) {
+        progress?.('skipped', { reason: 'no-parent-region' });
+        return true;
+      }
       if (terrainAtlas?.region !== region) terrainAtlas = { region, zones: new Map() };
-      if (tileCache(current)) return true;
+      if (tileCache(current)) {
+        progress?.('skipped', { reason: 'cached' });
+        return true;
+      }
       const signature = terrainSignature(current),
         zoneId = current.zoneId,
         zoom = platform.cameraZoom || 1,
@@ -825,6 +834,7 @@
         minY = -gutter,
         columns = Math.ceil((size * 1.52 * zoom + 2 * gutter) / REGION_TILE),
         rows = Math.ceil((size * 0.54 * zoom + 2 * gutter) / REGION_TILE);
+      progress?.('started', { completed: 0, total: columns * rows });
       const tiles = new Map(),
         viewportTile = { width: REGION_TILE, height: REGION_TILE };
       let tileX = minX,
@@ -870,6 +880,8 @@
           requireValue(tile.getContext('2d'), 'Terrain tile unavailable').drawImage(canvas, 0, 0);
           const finished = y * columns + x + 1;
           tiles.set(finished - 1, tile);
+          if (finished === 1 || finished === rows * columns || finished % 4 === 0)
+            progress?.('started', { completed: finished });
           if (finished === 1 || finished === rows * columns || finished % 4 === 0)
             options.onPreparationProgress?.({
               zone: zoneId,
@@ -1318,7 +1330,7 @@
         }
       }
     }
-    async function warmNeighborhood(epoch, arrival = false, heading = null) {
+    async function warmNeighborhood(epoch, arrival = false, heading = null, progress) {
       const started = typeof performance !== 'undefined' ? performance.now() : Date.now();
       const current = game(),
         zoom = platform.cameraZoom || 1;
@@ -1386,7 +1398,7 @@
           }
           return distance(a.point) - distance(b.point);
         });
-      let prepared = 0,
+      let prepared = 0, examined = 0, limited = false,
         steps = 0;
       for (const { entity, visual, point, key } of warmCandidates(fringe, current, arrival)) {
         if (
@@ -1401,7 +1413,8 @@
           return false;
         // Actual loss of the GPU context cancels above; there is no deadline.
         // The emergency byte guard still prevents a failed allocation loop.
-        if (imageBytes >= trimAt) break;
+        if (imageBytes >= trimAt) { limited = true; break; }
+        examined++;
         const painted = paintedVisual(visual);
         const chosen = adapter.commandFor(
           painted,
@@ -1422,6 +1435,7 @@
         );
         if (!cached) continue;
         prepared++;
+        if (prepared % 8 === 0) progress?.('started', { examined, completed: prepared });
         if (++steps % 2 === 0 && typeof requestAnimationFrame === 'function') {
           await new Promise((resolve) => requestAnimationFrame(resolve));
           if (epoch !== contextEpoch || game() !== current || current.zoneId !== originZone)
@@ -1432,6 +1446,9 @@
           }
         }
       }
+      progress?.(limited ? 'partial' : 'started', {
+        examined, completed: prepared, ...(limited ? { reason: 'byte-guard' } : {}),
+      });
       neighborhoodPrepared += prepared;
       neighborhoodWarmupMs +=
         (typeof performance !== 'undefined' ? performance.now() : Date.now()) - started;
@@ -1506,24 +1523,46 @@
         }
       });
     }
+    // Keep each attempt local. A late completion cannot finish a subsequent load.
+    function preparationLog(entry) {
+      let update;
+      return {
+        start(phase, info = {}) {
+          update?.('ready');
+          update = options.onLoadingStage?.('pixi-' + phase, { entry, zone: game()?.zoneId, ...info });
+          return update;
+        },
+        end(state, detail) {
+          update?.(state, detail);
+          update = null;
+        },
+      };
+    }
     async function warmArrival() {
       if (!active || !scene || !app || root.document?.hidden) return false;
       const epoch = contextEpoch,
         current = game();
       const before = new Set(baked.keys());
+      const log = preparationLog('arrival');
       try {
-        if (!(await prepareTerrainTiles(epoch))) return false;
-        if (!(await warmNeighborhood(epoch, true))) return false;
+        if (!(await prepareTerrainTiles(epoch, log.start('region-terrain-preparation')))) return false;
+        if (!(await warmNeighborhood(epoch, true, null, log.start('region-art-preparation')))) return false;
         if (epoch !== contextEpoch || current !== game() || !active) return false;
         // CPU procedural bakes alone do not make near-enemy WebGL frames ready.
         // Upload only the fresh textures; existing GPU sources remain reusable.
         const fresh = [...baked]
           .filter(([key]) => !before.has(key))
           .map(([, body]) => body.texture);
-        return await prepareGpuTextures(epoch, fresh, 'procedural');
+        log.start('gpu-procedural-upload', { total: fresh.length });
+        const ready = await prepareGpuTextures(epoch, fresh, 'procedural');
+        if (ready) log.end('ready', { completed: fresh.length });
+        return ready;
       } catch (error) {
+        log.end('failed');
         noteFailure('arrival-preparation-failed', 'nearby-enemies', error);
         return false;
+      } finally {
+        log.end('stopped');
       }
     }
     function ensureCrownLootTexture(zoom) {
@@ -1982,7 +2021,9 @@
       // A second opt-in trial must release the previous GPU context and scene.
       if (app) disposeResources();
       const thisEpoch = ++contextEpoch;
+      const log = preparationLog('activation');
       let stage = 'library-load';
+      log.start(stage);
       try {
         const PIXI = await loadPixi();
         stage = 'prepare-plugin';
@@ -1997,6 +2038,7 @@
           prepareExtensionLibrary = PIXI;
         }
         stage = 'application-init';
+        log.start(stage);
         requireValue(
           root.AzerothPixiSceneBridge &&
             root.AzerothGpuSpriteAdapter &&
@@ -2053,6 +2095,7 @@
         // Warm all canonical sprites once (~46 MiB decoded across 38 files).
         // Otherwise entering any previously unseen neighborhood forces fallback.
         stage = 'sprite-manifest';
+        log.start(stage);
         const response = await fetch('./assets/sprites/manifest.json');
         requireValue(response.ok, 'Original sprite manifest unavailable');
         const manifest = await response.json(),
@@ -2078,22 +2121,39 @@
         requireValue(urls.size > 0, 'Approved sprite manifest is empty');
         requireValue(urls.size <= 128, 'Unexpected sprite resource count');
         stage = 'sprite-preload';
+        const pending = new Set(urls);
+        const progress = log.start(stage, { total: urls.size, completed: 0,
+          pendingFiles: [...pending].slice(0, 4) });
         const approvedTextures = [];
         const preloadStarted = measureNow();
         await Promise.all(
           [...urls].map(async (src) => {
-            const texture = await PIXI.Assets.load(src);
-            requireValue(texture?.source, 'Approved sprite decode failed: ' + src);
+            let texture;
+            try {
+              texture = await PIXI.Assets.load(src);
+              requireValue(texture?.source, 'Approved sprite decode failed: ' + src);
+            } catch (error) {
+              pending.delete(src);
+              progress?.('failed', { completed: approvedTextures.length, failed: 1,
+                failedFiles: [src], pendingFiles: [...pending].slice(0, 4) });
+              throw error;
+            }
             texture.source.scaleMode = 'nearest';
             scene.registerTexture(src, texture);
             loaded.add(src);
             approvedTextures.push(texture);
+            pending.delete(src);
+            progress?.('started', { completed: approvedTextures.length,
+              pendingFiles: [...pending].slice(0, 4) });
           }),
         );
         startupSpritePreloadMs = Math.max(0, measureNow() - preloadStarted);
         stage = 'gpu-approved-upload';
+        log.start(stage, { total: approvedTextures.length });
         if (!(await prepareGpuTextures(thisEpoch, approvedTextures, 'approved'))) return false;
+        log.end('ready', { completed: approvedTextures.length });
         stage = 'first-scene';
+        log.start(stage);
         const firstSceneStarted = measureNow();
         drawBackground();
         actorFrame(null, 'preparation');
@@ -2106,10 +2166,12 @@
         // guard still presents its preparation panel. warmArrival() reuses
         // these same tiles rather than painting a second copy on Continue.
         stage = 'region-terrain-preparation';
-        if (!(await prepareTerrainTiles(thisEpoch))) return false;
+        if (!(await prepareTerrainTiles(thisEpoch, log.start(stage)))) return false;
         stage = 'region-art-preparation';
-        if (!(await warmNeighborhood(thisEpoch, true))) return false;
+        if (!(await warmNeighborhood(thisEpoch, true, null, log.start(stage)))) return false;
         stage = 'gpu-procedural-upload';
+        const batchSize = baked.size;
+        log.start(stage, { total: batchSize });
         if (
           !(await prepareGpuTextures(
             thisEpoch,
@@ -2119,8 +2181,10 @@
         )
           return false;
         if (thisEpoch !== contextEpoch) return false;
+        log.end('ready', { completed: batchSize });
         return true;
       } catch (error) {
+        log.end('failed', { reason: stage });
         noteFailure(
           stage === 'webgl2-context' ? 'context-unavailable' : 'preparation-failed',
           stage,
@@ -2128,6 +2192,8 @@
         );
         disposeResources();
         return false;
+      } finally {
+        log.end('stopped');
       }
     }
     function draw() {

@@ -288,7 +288,7 @@
       const img = new root.Image();
       let finished = false;
       let stallTimer = null;
-      const done = (ok) => {
+      const done = (ok, reason = 'image-load') => {
         if (finished) return;
         finished = true;
         if (stallTimer !== null) root.clearTimeout?.(stallTimer);
@@ -313,8 +313,13 @@
               (width !== job.resource.width || height !== job.resource.height)))
         ) {
           failed.add(job.id);
+          reason = 'image-dimensions';
           ok = false;
         } else if (!ok) failed.add(job.id);
+        if (!ok && failed.has(job.id) && failed.size <= 4)
+          root.PrototypeStartupDiagnostics?.journal?.loading?.('sprite-decode', {
+            failedFiles: [job.resource.src],
+          })?.('failed', { reason });
         if (ok && room(decoded)) {
           images.set(job.id, { image: img, bytes: decoded, used: ++tick });
           bytes += decoded;
@@ -327,16 +332,16 @@
       // forever. Guard the *individual resource*, never the whole scene or
       // the GPU: slow progress in other assets keeps its normal time budget.
       if (typeof root.setTimeout === 'function')
-        stallTimer = root.setTimeout(() => done(false), IMAGE_STALL_MS);
+        stallTimer = root.setTimeout(() => done(false, 'image-timeout'), IMAGE_STALL_MS);
       img.decoding = 'async';
       img.onload = () => {
         try {
           Promise.resolve(typeof img.decode === 'function' ? img.decode() : null).then(
             () => done(true),
-            () => done(false),
+            () => done(false, 'decode'),
           );
         } catch (_) {
-          done(false);
+          done(false, 'decode');
         }
       };
       img.onerror = () => done(false);
@@ -370,31 +375,60 @@
     return promise;
   }
   async function warm(keys = [], options = {}) {
-    const pending = [];
+    const pending = [], resources = [];
+    let cached = 0;
+    const request = (resource) => {
+      if (options.trace && images.has(identity(resource))) cached++;
+      resources.push(resource);
+      pending.push(ensure(resource));
+    };
     for (const key of keys) {
       const entry = manifest.sprites[key];
       if (!entry) continue;
-      pending.push(ensure(entry));
+      request(entry);
       if (options.variants)
-        for (const resource of entry.variants || []) pending.push(ensure(resource));
+        for (const resource of entry.variants || []) request(resource);
       if (options.clips)
         for (const clip of Object.values(entry.clips || {}))
-          for (const frame of clip.frames) pending.push(ensure(frame));
+          for (const frame of clip.frames) request(frame);
     }
-    await Promise.allSettled(pending);
+    const trace = options.trace;
+    trace?.('started', { total: pending.length, cached,
+      pendingFiles: resources.filter(r => loading.has(identity(r))).slice(0, 4).map(r => r.src) });
+    const results = await Promise.allSettled(pending);
+    if (trace) {
+      const readyFiles = [], failedFiles = [];
+      let completed = 0, failures = 0;
+      results.forEach((result, i) => {
+        const resource = resources[i];
+        if (result.status === 'fulfilled' && result.value) {
+          completed++;
+          if (readyFiles.length < 4) readyFiles.push(resource.src);
+        } else if (result.status === 'rejected' || failed.has(identity(resource))) {
+          failures++;
+          if (failedFiles.length < 4) failedFiles.push(resource.src);
+        }
+      });
+      trace(completed === pending.length ? 'ready' : 'partial', {
+        completed, failed: failures, readyFiles, failedFiles, pendingFiles: [],
+      });
+    }
     return status();
   }
   async function preload(url = DEFAULT_MANIFEST, keys = []) {
+    const trace = root.PrototypeStartupDiagnostics?.journal?.loading?.('sprite-manifest');
     const request = ++manifestRequest;
     if (typeof root.fetch === 'function') {
       try {
         const response = await root.fetch(url, { cache: 'no-cache' });
         if (response.ok) {
           const next = await response.json();
-          if (request === manifestRequest) installManifest(next);
-        }
-      } catch (_) {}
-    }
+          if (request !== manifestRequest) trace?.('stopped', { reason: 'superseded' });
+          else if (installManifest(next)) trace?.('ready', { total: active.size });
+          else trace?.('failed', { reason: 'invalid-manifest' });
+        } else trace?.('failed', { reason: 'http', http: response.status });
+      } catch (_) { trace?.('failed', { reason: 'fetch-or-parse' }); }
+    } else trace?.('skipped', { reason: 'no-fetch' });
     await warm(keys);
     return manifest;
   }
@@ -773,6 +807,10 @@
 
   const api = {
     DEFAULT_MANIFEST,
+    inventory: () => [...active].map(([id, resource]) => [
+      resource.src, failed.has(id) ? 'failed' : images.has(id) ? 'resident' :
+        loading.has(id) ? 'pending' : 'not-resident',
+    ]),
     candidateKeys,
     installManifest,
     definitionFor,

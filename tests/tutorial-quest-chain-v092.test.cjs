@@ -262,3 +262,42 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   assert(!C.restore(g.snapshot()).notices.some((n) => n.firstTalentLesson), 'no first-level notice synthesized on restore');
 }
 console.log('PASS v0.9.2 company/rogue/Board/Codex/gather and boss/captain auto-attack native regressions');
+
+ // Owner-approved safety net: both original conventional companions fallen.
+for (const cls of ['paladin','mage','ranger']) {
+  const g = fresh(cls), captain = g.zone().npcs.find(n => n.kind === 'recruiter');
+  Object.assign(g.hero,{x:captain.x,y:captain.y,gold:0});
+  g.zone().enemies = [];
+  const ids = g.s.party.map(u=>u.id);
+  g.s.party.forEach(u=>u.hp=0);
+  assert(g.captainRecoveryAssistanceAvailable());
+  assert(g.captainRecoveryAssistance());
+  assert.equal(g.hero.gold,0);
+  assert.deepEqual(g.s.party.map(u=>u.id),ids);
+  assert(g.s.party.every(u=>u.hp>0));
+  assert(!g.captainRecoveryAssistanceAvailable());
+  assert(C.restore(g.snapshot()).s.party.every(u=>u.hp>0));
+}
+console.log('PASS Captain emergency recovery preserves original company');
+
+ // Isolate tour routing; genuine service interactions need shell coverage.
+for (const cls of ['paladin','mage','ranger']) {
+  const g = fresh(cls);
+  g.s.discovered['npe:v1:guidedSequence']=true;
+  g.briefCompanions();
+  assert(g.recallParty());
+  assert.equal(g.tutorialStage(),'tour-board');
+  assert.equal(g.questDestination('quest-barracks').id,'board');
+  g.s.discovered['vale:quest-board-intro']=true;
+  assert.equal(g.tutorialStage(),'tour-supplies');
+  g.s.discovered['npe:v1:tour-supplies']=true;
+  assert.equal(g.tutorialStage(),'tour-refuge');
+  const refuge=g.questDestination('quest-barracks');
+  Object.assign(g.hero,{x:refuge.x,y:refuge.y});
+  assert(g.acknowledgeRefuge(refuge));
+  assert.equal(g.tutorialStage(),'brief-barracks');
+  g.briefBarracks();
+  assert.equal(g.tutorialStage(),'barracks');
+  assert.equal(C.restore(g.snapshot()).tutorialStage(),'barracks');
+}
+console.log('PASS guided tour stage routing');

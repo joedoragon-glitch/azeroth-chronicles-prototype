@@ -4,6 +4,8 @@ const assert = require('node:assert/strict'),
 function scene(family) {
   const g = new C('normal', 'paladin', () => 0.9),
     z = g.zone();
+  require('./helpers/field-opening.cjs').completeFieldOpening(g);
+  g.rollSkillBlock = () => 0.99; // Isolate successful contacts from the separate Dodge stream.
   for (const key of ['props', 'npcs', 'nodes', 'buildings', 'enemies']) z[key] = [];
   Object.assign(g.hero, { x: 600, y: 1500 });
   g.hero.level = 20;
@@ -29,14 +31,13 @@ for (const [family, slot, reduction] of [
     if (mode === 'interrupt' && slot === 1) continue;
     const { g, u, e } = scene(family);
     if (mode === 'stronger-ward') {
-      u.wardReduction = 0.6;
-      u.wardUntil = g.s.time + 10;
+      g.applyWard(u, 'external', 0.6, g.s.time + 10);
     }
     if (slot === 1) assert(g.companionUseFirstSkill(u, e));
     else {
       assert(g.companionUseSecondSkill(u, e));
       assert.equal(
-        u.wardReduction || 0,
+        g.activeWard(u)?.reduction || 0,
         mode === 'stronger-ward' ? 0.6 : 0,
         'preparation cannot grant an early ward',
       );
@@ -45,22 +46,22 @@ for (const [family, slot, reduction] of [
       g.resolveCompanionCharges();
     }
     if (mode === 'interrupt') {
-      assert.equal(u.wardReduction || 0, 0);
+      assert.equal(g.activeWard(u)?.reduction || 0, 0);
       assert.equal(u.skill2Cd, 0);
       continue;
     }
-    assert.equal(u.wardReduction, mode === 'stronger-ward' ? 0.6 : reduction);
-    assert.equal(u.wardUntil, g.s.time + (mode === 'stronger-ward' ? 10 : 4));
+    assert.equal(g.activeWard(u)?.reduction, mode === 'stronger-ward' ? 0.6 : reduction);
+    assert.equal(g.activeWard(u).until, g.s.time + (mode === 'stronger-ward' ? 10 : 4));
     if (mode === 'recall') {
       u.x = 900;
       assert(g.recallParty());
     }
     const hp = u.hp;
     g.hitParty(u, 100);
-    const factor = mode === 'stronger-ward' ? 0.4 : mode === 'recall' ? 0.5 : 1 - reduction;
+    const factor = (mode === 'stronger-ward' ? 0.4 : mode === 'recall' ? 0.5 : 1) * (1 - reduction);
     assert(
       Math.abs(hp - u.hp - (100 - g.companionArmor('pet') * 0.35) * factor) < 1e-7,
-      'real mitigation uses strongest layer',
+      'real mitigation multiplies independent layers',
     );
     if (mode === 'ordinary') {
       g.s.time += 4.01;
@@ -100,7 +101,7 @@ for (const family of Object.keys(C.rules.petCompanions).filter(
   const hits = g.zone().enemies.filter((e, i) => e.hp < before[i]);
   assert.equal(hits.length, def.cap || 1, family + ' real area cap');
   assert.equal(outside.hp, outside.maxHp, 'expanded area does not hit an outside enemy');
-  if (def.slow) assert(hits.every((e) => e.slow === def.slow));
+  if (def.slow) assert(hits.every((e) => e.slow === def.slow + C.rules.cooldownBalance.slowDurationBonusSeconds));
   assert.equal(u.skill2Cd, 12, 'original cooldown retained');
 }
 // Sovereign remains an ordinary pet: its existing first hit gains a bounded
@@ -117,5 +118,5 @@ for (const fraction of [1, 0.350001, 0.35, 0.2]) {
   assert(g.petSkillSummary('darklord', 1).includes('35% HP'));
 }
 console.log(
-  'PASS defensive pet real wards/expiry/strongest-layer/interrupt and all seven melee area caps/Slow/outside targets',
+  'PASS defensive pet real wards/expiry/layering/interrupt and all seven melee area caps/Slow/outside targets',
 );

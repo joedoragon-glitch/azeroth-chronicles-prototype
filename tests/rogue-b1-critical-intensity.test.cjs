@@ -15,17 +15,18 @@ function arena(rank,level) {
   const g=new Campaign('normal','rogue',()=>0.9);
   // Controlled post-opening fixture, not an earned skill-training playthrough.
   g.s.valeFieldAwakened=true; g.s.mercyTime=0;
-  Object.assign(g.hero,{x:500,y:500,order:null});
+  Object.assign(g.hero,{x:500,y:1200,order:null});
   g.hero.skills=Array(8).fill(rank);
   g.hero.hp=g.hero.maxHp*0.4;
   g.zone().props=[]; g.zone().buildings=[];
-  const ally=g.unit('soldier',520,500);
+  const ally=g.unit('soldier',520,1200);
   ally.hp=ally.maxHp*0.4;
   g.s.party=[ally];
   const foe=g.makeEnemy({species:'goblin',name:'Critical fixture',level:1,
-    hp:1000000,damage:0,gold:0,xp:0},{x:590,y:500});
+    hp:1000000,damage:0,gold:0,xp:0},{x:590,y:1200});
   foe.aggro=true; foe.cd=0.1; foe.specialCd=0.1;
   g.zone().enemies=[foe];
+  assert(!g.inMillhavenSanctuary() && !g.inMillhavenSanctuary(ally) && !g.inMillhavenSanctuary(foe), 'combat fixture outside Millhaven sanctuary');
   let rolls=0;
   const native=Native.createSession(Critical,Levels,{enabled:true,stream:{next(){
     rolls++;return level===0?0.99:0;
@@ -72,7 +73,7 @@ for(const rank of [1,4,8]) for(let slot=1;slot<=8;slot++) for(const charged of [
     assert(g.cast(slot,foe.id,charged),context+' legal release');
     releases++;
     assert.equal(rolls(),1,context+' one roll');
-    close(g.hero.cd[slot-1],g.skillCooldown(slot,false),context+' normal cooldown');
+    close(g.hero.cd[slot-1],charged && g.independentSkillForms(slot) ? 0 : g.skillCooldown(slot,false),context+' normal cooldown');
     close(g.hero.chargedCd[slot-1],charged?g.skillCooldown(slot,true):0,context+' charged cooldown');
     let actual;
     const family={1:'refrain',2:'quickstep',3:'steadyBeat',4:'mending',6:'borrowedTime',7:'firmFooting',8:'finale'}[slot];
@@ -104,10 +105,10 @@ for(const rank of [1,4,8]) for(let slot=1;slot<=8;slot++) for(const charged of [
     } else if(slot===6)actual=foe.specialCd-.1;
     else if(slot===7&&!charged){
       actual=boon.outgoing;close(other.outgoing,target,context+' ally outgoing');
-      close(g.rogueEnemyWeakenFraction(foe),form.weakenFraction,context+' unchanged Weaken');
+      close(g.rogueEnemyWeakenFraction(foe),g.rogueWeakenStacks(form.weakenFraction)/10,context+' unchanged Weaken');
     } else if(slot===7&&charged){
-      actual=foe.weakenUntil-start;
-      close(g.rogueEnemyWeakenFraction(foe),form.weakenFraction,context+' unchanged Weaken potency');
+      actual=g.weakenState(foe).until-start;
+      close(g.rogueEnemyWeakenFraction(foe),g.rogueWeakenStacks(form.weakenFraction)/10,context+' unchanged Weaken potency');
       g.s.time=start+target-.0001;assert(g.rogueEnemyWeakenFraction(foe)>0,context+' Weaken lives');
       g.s.time=start+target+.0001;assert.equal(g.rogueEnemyWeakenFraction(foe),0,context+' Weaken expires');
     }

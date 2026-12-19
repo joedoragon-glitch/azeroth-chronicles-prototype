@@ -108,6 +108,28 @@
       out.hiddenDurationMs = Math.max(0, Math.round(input.hiddenDurationMs));
     return out;
   }
+  // One mutable row per operation. Never write to storage per texture or frame.
+  const MAX_LOADS = 24;
+  function cleanLoad(input) {
+    const row = {
+      phase: code(input?.phase) || 'unknown',
+      state: ['started', 'ready', 'partial', 'failed', 'stopped', 'skipped', 'timeout'].includes(input?.state)
+        ? input.state : 'started',
+    };
+    for (const key of ['zone', 'reason', 'entry'])
+      if (code(input?.[key])) row[key] = input[key];
+    for (const key of ['startMs', 'elapsedMs', 'total', 'completed', 'failed', 'cached', 'examined', 'http'])
+      if (Number.isFinite(input?.[key])) row[key] = Math.max(0, Math.min(1e9, Math.round(input[key])));
+    // Never retain arbitrary URLs, query strings, response bodies or exception text.
+    for (const key of ['failedFiles', 'pendingFiles', 'readyFiles']) {
+      if (!Array.isArray(input?.[key])) continue;
+      row[key] = input[key].slice(0, 4).filter(path =>
+        typeof path === 'string' && path.length <= 136 &&
+        /^\.\/assets\/(sprites|materials)\/[a-zA-Z0-9_./-]+\.(png|webp)$/i.test(path) &&
+        !path.includes('..'));
+    }
+    return row;
+  }
   function create({
     storage = null,
     now = () => Date.now(),
@@ -173,6 +195,8 @@
                       ...details(old.firstFailure),
                     }
                   : null,
+              loading: Array.isArray(old.loading) ? old.loading.slice(-MAX_LOADS).map(cleanLoad) : [],
+              droppedLoads: Number.isSafeInteger(old.droppedLoads) && old.droppedLoads > 0 ? old.droppedLoads : 0,
               events,
             });
           }
@@ -196,6 +220,11 @@
           current.droppedEvents++;
           bytes = JSON.stringify(envelope());
         }
+        while (bytes.length > MAX_BYTES && current.loading.length) {
+          current.loading.shift();
+          current.droppedLoads++;
+          bytes = JSON.stringify(envelope());
+        }
         if (!storage?.setItem || bytes.length > MAX_BYTES) throw Error('unavailable');
         storage.setItem(KEY, bytes);
         available = true;
@@ -204,6 +233,26 @@
         available = false;
         lastWriteSucceeded = false;
       }
+    }
+    function loading(phase, info = {}) {
+      const attempt = current, start = clock();
+      const row = cleanLoad({ ...info, phase, startMs: start - origin, elapsedMs: 0, state: 'started' });
+      if (attempt.loading.length >= MAX_LOADS) {
+        attempt.loading.shift();
+        attempt.droppedLoads++;
+      }
+      attempt.loading.push(row);
+      persist();
+      let flushed = start;
+      return (state, detail = {}) => {
+        if (row.state !== 'started' || !attempt.loading.includes(row)) return;
+        const time = clock();
+        Object.assign(row, cleanLoad({ ...row, ...detail, phase, state, elapsedMs: time - start }));
+        if (state !== 'started' || time - flushed >= 2000) {
+          flushed = time;
+          persist();
+        }
+      };
     }
     function record(stage, input = {}) {
       if (!stages.has(stage)) return false;
@@ -240,6 +289,8 @@
     }
     function begin(kind) {
       current = {
+        loading: [],
+        droppedLoads: 0,
         kind: code(kind) || 'unknown',
         startedAt: now(),
         outcome: 'preparing',
@@ -292,6 +343,7 @@
         JSON.stringify({
           ...envelope(),
           retention: {
+            maxLoadsPerAttempt: MAX_LOADS,
             maxAttempts: MAX_ATTEMPTS,
             maxEventsPerAttempt: MAX_EVENTS,
             maxBytes: MAX_BYTES,
@@ -304,6 +356,7 @@
     begin('document-open');
     record('document-open', documentInfo);
     return Object.freeze({
+      loading,
       record,
       entry,
       foreground,

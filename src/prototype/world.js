@@ -3287,6 +3287,7 @@
           this.highlandsLandscape(z);
           this.syncThornArrival(z);
           this.greenwoodFinish?.(z);
+          this.greenwoodTrailLabels?.(z);
           this.greenwoodTributePlacement(z);
           this.greenwoodFreightDepot(z);
           // Keep only region-specific late street repairs; do not auto-join all roads.
@@ -3731,6 +3732,7 @@
         this.highlandsLandscape(z);
         this.syncThornArrival(z);
         this.greenwoodFinish?.(z);
+        this.greenwoodTrailLabels?.(z);
         this.greenwoodTributePlacement(z);
         this.greenwoodFreightDepot(z);
         // Keep only region-specific late street repairs; do not auto-join all roads.

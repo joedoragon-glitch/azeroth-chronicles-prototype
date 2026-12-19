@@ -45,7 +45,7 @@ async function selectPixi(page) {
       const r=Prototype.experimentalGraphics;
       return r.phase==='trial' ||
         (r.phase==='canvas' && !!(r.lastError || r.lastFallbackReason));
-    }, null, {timeout:240000});
+    }, null, {timeout:process.env.PIXI_BROWSER_FOCUSED === '1' ? 600000 : 240000});
   } catch (error) {
     const diagnostic = await page.evaluate(() => ({
       renderer: Prototype.experimentalGraphics,
@@ -214,6 +214,66 @@ async function inspectMageBeamOverlay(page, expectedMode) {
   assert(result.painted > 250, 'Charged art must actually paint a readable beam corridor');
   console.log('PASS Mage Skill 1 Canvas combat-overlay drawing (' + expectedMode + ')');
 }
+// Exercise actual shell pointer handlers with deterministic sprite acquisition
+// and capture stubs; not physical multi-touch/device acceptance.
+async function inspectJoystickTargeting(page) {
+  const result = await page.evaluate(() => {
+    const g = Prototype.game, r = Prototype.renderer, input = Prototype.input;
+    const canvas = document.getElementById('world'), j = document.getElementById('joystick');
+    const original = { state: g.snapshot(), touchActor: r.touchActor, canvasCapture: canvas.setPointerCapture,
+      joyCapture: j.setPointerCapture, joyMode: input.preferences.joystickMode,
+      touchMove: input.preferences.touchMove, lock: g.manualHeroTargetId,
+      lockZone: g.manualHeroTargetZone, locked: g.manualHeroTargetLocked };
+    const results = [];
+    try {
+      canvas.setPointerCapture = j.setPointerCapture = () => {};
+      input.select('touchMove', true);
+      const z = g.zone();
+      Object.assign(g.hero, { x: 600, y: 900, order: null });
+      const e = g.makeEnemy({species:'goblin',name:'Touch probe',level:1,hp:10000,
+        damage:0,gold:0,xp:0},{x:760,y:900});
+      Object.assign(z,{enemies:[e],props:[],buildings:[],npcs:[]});
+      r.touchActor = (x,y) => x > innerWidth/2 ? {kind:'enemy',id:e.id} : null;
+      const touch = (id,x,y) => ({pointerType:'touch',pointerId:id,button:0,isPrimary:id===701,
+        clientX:x,clientY:y,preventDefault(){}});
+      for (const mode of ['fixed','floating']) {
+        input.select('joystickMode',mode);
+        document.body.setAttribute('data-joystick-mode',mode);
+        g.manualHeroTargetId = g.s.heroTarget = null; g.manualHeroTargetLocked = false;
+        const box = j.getBoundingClientRect();
+        const motion = mode==='fixed' ? touch(701,box.left+box.width*.8,box.top+box.height*.5)
+          : touch(701,Math.min(60,innerWidth*.1),innerHeight-60);
+        const aim = touch(702,innerWidth*.7,innerHeight*.45);
+        const empty = touch(703,innerWidth*.4,innerHeight*.4);
+        if(mode==='fixed')j.onpointerdown(motion);else{
+          canvas.onpointerdown(motion);
+          canvas.onpointermove(touch(701,motion.clientX+25,motion.clientY));
+        }
+        const before = document.getElementById('stick').style.transform;
+        canvas.onpointerdown(empty);canvas.onpointerup(empty);
+        const emptySafe = !g.hero.order;
+        canvas.onpointerdown(aim);canvas.onpointerup(aim);
+        const locked = g.manualHeroTargetId===e.id && g.manualHeroTargetLocked;
+        const keepsMovement = !!before && document.getElementById('stick').style.transform===before;
+        const noPursuit = !g.hero.order;
+        if(mode==='fixed')j.onpointerup(motion);
+        else document.dispatchEvent(new PointerEvent('pointerup',{pointerType:'touch',pointerId:701,bubbles:true}));
+        results.push({mode,emptySafe,locked,keepsMovement,noPursuit});
+      }
+      return results;
+    } finally {
+      canvas.setPointerCapture=original.canvasCapture;j.setPointerCapture=original.joyCapture;
+      r.touchActor=original.touchActor;input.select('joystickMode',original.joyMode);
+      document.body.setAttribute('data-joystick-mode',original.joyMode);
+      input.select('touchMove',original.touchMove);g.s=original.state;
+      g.manualHeroTargetId=original.lock;g.manualHeroTargetZone=original.lockZone;
+      g.manualHeroTargetLocked=original.locked;
+    }
+  });
+  for (const row of result) assert(row.emptySafe && row.locked && row.keepsMovement && row.noPursuit,
+    'Two-thumb shell targeting: '+JSON.stringify(row));
+  console.log('PASS phone two-thumb targeting handlers '+JSON.stringify(result));
+}
 const types = {
   '.html': 'text/html', '.js': 'application/javascript',
   '.json': 'application/json', '.css': 'text/css',
@@ -332,6 +392,7 @@ async function run() {
         await enterPlayableGame(beamPage);
         await beamPage.waitForFunction(() => document.querySelector('#modal').hidden);
         await inspectMageBeamOverlay(beamPage, 'canvas2d');
+        if (phone) await inspectJoystickTargeting(beamPage);
         const mageGpu = await selectPixi(beamPage);
         if (mageGpu.mode === 'webgl2')
           await inspectMageBeamOverlay(beamPage, 'webgl2');

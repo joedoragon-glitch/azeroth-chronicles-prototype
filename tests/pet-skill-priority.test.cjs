@@ -48,14 +48,12 @@ function second(g, u, e, label) {
 for (const family of Object.keys(C.rules.petCompanions)) {
   const { g, u, e } = scene(family);
   if (family === 'mine') {
-    u.wardUntil = g.s.time + 4;
-    u.wardReduction = 0.25;
+    g.applyWard(u, 'pet:1', 0.25, g.s.time + 4);
   }
   if (family === 'cindermaw') {
     // Its second is single-target, unlike the other ten families.
     // An active ward means the ordinary first remains the preferred action.
-    u.wardUntil = g.s.time + 4;
-    u.wardReduction = 0.35;
+    g.applyWard(u, 'pet:2', 0.35, g.s.time + 4);
     first(g, u, e, family + ': non-area second retains first priority');
     continue;
   }
@@ -99,21 +97,18 @@ for (const family of Object.keys(C.rules.petCompanions)) {
 }
 {
   const { g, u, e } = scene('mine');
-  u.wardUntil = g.s.time + 10;
-  u.wardReduction = 0.6;
-  second(g, u, e, 'stronger live ward not overwritten');
+  g.applyWard(u, 'external', 0.6, g.s.time + 10);
+  first(g, u, e, 'a separate stronger ward does not replace the pet layer');
 }
 {
   const { g, u, e } = scene('mine');
-  u.wardUntil = g.s.time + 0.3;
-  u.wardReduction = 0.25;
+  g.applyWard(u, 'pet:1', 0.25, g.s.time + 0.3);
   first(g, u, e, 'expiring ward renewed');
 }
 {
   const { g, u, e } = scene('mine');
-  u.wardUntil = g.s.time + 0.3;
-  u.wardReduction = 0.6;
-  second(g, u, e, 'expiring stronger ward must not waste the first special');
+  g.applyWard(u, 'external', 0.6, g.s.time + 0.3);
+  first(g, u, e, 'expiring external protection does not suppress self-ward');
 }
 {
   const { g, u, e } = scene('mine');
@@ -129,8 +124,7 @@ for (const family of Object.keys(C.rules.petCompanions)) {
 }
 {
   const { g, u, e } = scene('cindermaw', 1);
-  u.wardUntil = g.s.time + 8;
-  u.wardReduction = 0.35;
+  g.applyWard(u, 'pet:2', 0.35, g.s.time + 8);
   first(g, u, e, 'protected Cinder retains first-single-target preference');
 }
 

@@ -58,7 +58,11 @@ for (const language of ['en', 'es']) {
 }
 for (const language of ['en', 'es']) {
   const es = language === 'es';
-  const { elements } = shell(language, 'paladin', { stayOnTitle: true });
+  let copiedEmail;
+  const { elements, scope, storage } = shell(language, 'paladin', {
+    stayOnTitle: true,
+    navigator: { clipboard: { writeText: (value) => { copiedEmail = value; return Promise.resolve(); } } },
+  });
   elements.get('title-saves').click();
   const save = elements.get('modal-actions').children;
   assert(save.some((entry) => entry.textContent === (es ? 'Tus partidas' : 'Your adventures')));
@@ -95,10 +99,26 @@ for (const language of ['en', 'es']) {
   assert.equal(elements.get('modal-actions').children.length, 2, 'only report and about remain at Help index');
   button(elements, es ? 'Problemas e informes' : 'Troubleshooting & reports').click();
   button(elements, es ? 'Informar de un problema' : 'Report a problem').click();
-  const reportCopy = elements.get('modal-description').textContent;
+  const report = elements.get('modal-description');
+  const allText = (node) => [node.textContent, ...node.children.map(allText)].join(' ');
+  const reportCopy = allText(report);
+  assert.equal(elements.get('modal').getAttribute('data-view'), 'report-problem');
+  assert.equal(report.children[0].children[0].textContent, es ? '1. Genera un informe de prueba' : '1. Generate a playtest report');
+  assert.equal(report.children[1].children[0].textContent, es ? '2. Envía el informe al creador' : '2. Send the report to the creator');
   assert(reportCopy.includes(es ? 'Ajustes → Herramientas de prueba → Exportar informe de prueba' : 'Settings → Playtest tools → Export playtest report'));
-  assert(reportCopy.includes(es ? 'no una partida guardada' : 'not a saved game'));
-  assert(reportCopy.includes(es ? 'Créditos y contacto' : 'Credits and contact'));
+  assert(reportCopy.includes(es ? 'no es una partida guardada' : 'not a saved game'));
+  assert(reportCopy.includes('joedoragon@gmail.com'));
+  assert(reportCopy.includes(es ? 'Basta con unas pocas palabras' : 'A few words are enough'));
+  const beforeReport = JSON.stringify(scope.Prototype.game.snapshot());
+  const beforeSave = storage.get('azeroth-v4-normal');
+  let downloaded;
+  scope.URL.createObjectURL = (blob) => { downloaded = blob; return 'blob:report-test'; };
+  button(elements, es ? 'Exportar informe de prueba' : 'Export playtest report').click();
+  assert(downloaded instanceof Blob && downloaded.size > 0 && downloaded.type === 'application/json');
+  button(elements, es ? 'Copiar dirección de correo' : 'Copy email address').click();
+  assert.equal(copiedEmail, 'joedoragon@gmail.com');
+  assert.equal(JSON.stringify(scope.Prototype.game.snapshot()), beforeReport);
+  assert.equal(storage.get('azeroth-v4-normal'), beforeSave);
   elements.get('close-button').click();
   button(elements, es ? 'Diagnósticos avanzados' : 'Advanced diagnostics').click();
   button(elements, es ? 'Medir el renderizado' : 'Renderer profiling').click();
@@ -160,7 +180,8 @@ const css = read('styles/prototype.css');
 const phone = read('styles/phone.css');
 for (const key of ['menu-canvas', 'menu-surface', 'menu-gold', 'menu-violet', 'menu-ink'])
   assert(css.includes('--' + key + ': '), 'missing design token: ' + key);
-assert.match(css, /#title-screen,[\s\S]*?#modal/);
+assert.match(css, /#title-screen \{[^}]*display: grid/);
+assert.match(css, /#modal \{[^}]*border-color: var\(--menu-edge\)/);
 assert.match(phone, /Responsive-density pass \(5 November 2026\)/);
 assert.match(phone, /font-size: clamp\(16px, calc\(9px \+ 2dvh\), 18px\)/);
 assert.match(phone, /#modal-actions \.menu-setting-label \{\s*min-height: 0/);

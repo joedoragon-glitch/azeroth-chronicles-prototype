@@ -56,11 +56,10 @@ for (const language of ['en', 'es']) {
   title('Character', 'Personaje');
   click(t('Skill journal', 'Diario de habilidades'));
   short();
-  click(t('Training and companions', 'Entrenamiento y compañeros'));
-  short();
+  assert(!e.get('modal-actions').children.some(b => b.textContent === t('Training and companions', 'Entrenamiento y compañeros')));
   click(t('Companion combat skills', 'Habilidades de combate de compañeros'));
-  assert(e.get('modal-description').textContent.includes('Power Strike'));
-  back();
+  assert(e.get('modal-description').children.some(section =>
+    section.children[0]?.textContent.includes(t('Power Strike', 'Golpe potente'))));
   back();
   back();
   title('Character', 'Personaje');
@@ -461,7 +460,7 @@ for (const language of ['en', 'es']) {
   );
   assert(!joystickRow, 'Fixed gameplay has retired');
   assert.equal(s.Prototype.input.preferences.joystickMode, 'floating');
-  assert.equal(e.get('joystick').getAttribute('aria-hidden'), 'false', 'menus keep fixed navigation');
+  assert.equal(e.get('joystick').getAttribute('aria-hidden'), 'true', 'menus hide gameplay movement');
 
   const toggle = (en, es) => {
     const node = e.get('modal-actions').children.find(
@@ -507,7 +506,11 @@ for (const language of ['en', 'es']) {
   short();
   const place = g.mapDestinations().find((p) => g.navigationTarget(p));
   assert(place);
-  click((place.icon || '•') + ' ' + place.name);
+  const pins = e.get('modal-description').querySelectorAll('button');
+  const pin = pins.find(b => b.title === place.name);
+  assert(pin, place.name);
+  pin.click();
+  assert.equal(pin.getAttribute('aria-pressed'), 'true');
   click(t('Navigate', 'Ir'));
   assert(e.get('modal').hidden);
   assert.equal(g.hero.order.type, 'move');
@@ -523,7 +526,8 @@ for (const language of ['en', 'es']) {
       .children.some((b) => b.textContent === t('Clear waypoint', 'Quitar ruta')),
   );
   click(t('Map and travel routes', 'Mapa y rutas de viaje'));
-  click(t('Clear waypoint', 'Quitar ruta'));
+  const tools = e.get('modal').children.find(x => x.className === 'atlas-tools');
+  tools.children.find(b => b.textContent === t('Clear route','Quitar ruta')).click();
   assert.equal(s.Prototype.trackedWaypoint, null);
 
   // Remaining keyboard shortcuts still open their pages directly.
@@ -573,7 +577,15 @@ for (const language of ['en', 'es']) {
   s.Prototype.updateHUD();
   assert(!panel.classList.contains('tutorial-highlight'), 'visiting Talents ends the lesson without spending a point');
   assert.equal(g.hero.talentPoints, 1);
-  const restored = shell(language, 'paladin', { storage: new Map([['azeroth-v4-normal', save]]) });
+  g.xp(g.xpRequired() - g.hero.xp);
+  s.Prototype.updateHUD();
+  assert(panel.classList.contains('tutorial-highlight'), 'another point renews the reminder');
+  const pending = shell(language, 'paladin', { storage: new Map([['azeroth-v4-normal', save]]) });
+  pending.scope.Prototype.updateHUD();
+  assert(pending.elements.get('menu-button').classList.contains('tutorial-highlight'));
+  const legacy = JSON.parse(save);
+  delete legacy.discovered['npe:v1:talentPending'];
+  const restored = shell(language, 'paladin', { storage: new Map([['azeroth-v4-normal', JSON.stringify(legacy)]]) });
   assert(!restored.elements.get('menu-button').classList.contains('tutorial-highlight'), 'old saved level does not replay the first-level event');
 }
 console.log(

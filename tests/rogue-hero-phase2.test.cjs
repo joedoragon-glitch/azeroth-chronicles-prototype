@@ -28,14 +28,15 @@ try {
     g.s.rogueCharmRng = 1; // preserve the original Phase-2 hit witness
     g.s.valeFieldAwakened = true;
     g.s.party = [];
-    Object.assign(g.hero, { x: 500, y: 500, order: null });
+    Object.assign(g.hero, { x: 500, y: 1200, order: null });
+    assert(!g.inMillhavenSanctuary(), 'combat fixture outside Millhaven sanctuary');
     g.zone().props = [];
     g.zone().buildings = [];
     const enemies = Array.from({ length: count }, (_, i) => {
       const e = g.makeEnemy(
         { species: 'goblin', name: 'Bell test foe', level: 1,
           hp: 10000, damage: 0, gold: 0, xp: 0 },
-        { x: 585 + i * 10, y: 500 },
+        { x: 585 + i * 10, y: 1200 },
       );
       e.aggro = true;
       e.returning = false;
@@ -177,7 +178,7 @@ try {
     const e = g.makeEnemy(
       { species, name: species, level: 1, hp: 10000,
         damage: 0, gold: 47, xp: 53 },
-      { x: 585, y: 500 },
+      { x: 585, y: 1200 },
     );
     e.ranged = ranged;
     e.aggro = true;
@@ -279,8 +280,87 @@ try {
   elite.hp = 1;
   excluded.hero.basicCd = 0;
   assert(excluded.cast(1, elite.id, false, null, true));
-  assert.equal(excluded.s.party.length, 0, 'lethal primary cannot Charm');
-  assert.equal(excluded.s.rogueCharmRng, 12345);
+  assert.equal(excluded.s.party.length, 1, 'would-be lethal primary can Charm before damage');
+  assert.equal(excluded.s.rogueCharmRng, (Math.imul(12345, 1664525) + 1013904223) >>> 0);
+  assert.equal(elite.hp, 1, 'successful conversion does not apply the killing blow');
+  assert.equal(excluded.s.party[0].hp, excluded.s.party[0].maxHp);
+  assert(!excluded.zone().enemies.includes(elite));
+  assert.doesNotThrow(() => Campaign.validate(excluded.snapshot()));
+
+  const unluckyCharm = fresh(1).g, unluckyCharmFoe = unluckyCharm.zone().enemies[0];
+  unluckyCharmFoe.hp = 1;
+  unluckyCharm.s.rogueCharmRng = 0; // next sample is approximately 0.236
+  const unluckyCharmKills = unluckyCharm.s.statistics.kills;
+  assert(unluckyCharm.cast(1, unluckyCharmFoe.id, false, null, true));
+  assert.equal(unluckyCharm.s.party.length, 0);
+  assert.equal(unluckyCharmFoe.hp, 0);
+  assert.equal(unluckyCharm.s.statistics.kills, unluckyCharmKills + 1);
+  assert.equal(unluckyCharm.s.rogueCharmRng, 1013904223);
+
+  const charmAshMiss = fresh(1).g, charmAshMissFoe = charmAshMiss.zone().enemies[0];
+  charmAshMissFoe.hp = 1;
+  charmAshMiss.s.rogueCharmRng = 12345;
+  charmAshMiss.ashMovementFactor = () => 0.5;
+  charmAshMiss.random = () => 0;
+  assert(charmAshMiss.cast(1, charmAshMissFoe.id, false, null, true));
+  assert.equal(charmAshMissFoe.hp, 1);
+  assert.equal(charmAshMiss.s.party.length, 0);
+  assert.equal(charmAshMiss.s.rogueCharmRng, 12345);
+  assert.equal(charmAshMiss.s.rogueCharmFailures, 0);
+
+  // Seed zero naturally produces eight consecutive samples above 12%.
+  // Run the actual basic/damage path, changing targets and retaining pity.
+  const pity = fresh(2), pityGame = pity.g;
+  pityGame.s.rogueCharmRng = 0;
+  let expectedRng = 0;
+  for (let i = 1; i <= 7; i++) {
+    const target = pity.enemies[i % 2];
+    pityGame.hero.basicCd = 0;
+    assert(pityGame.cast(1, target.id, false, null, true));
+    expectedRng = (Math.imul(expectedRng, 1664525) + 1013904223) >>> 0;
+    assert.equal(pityGame.s.rogueCharmRng, expectedRng);
+    assert.equal(pityGame.s.rogueCharmFailures, i);
+    assert.equal(pityGame.s.party.length, 0);
+  }
+  const pitySave = pityGame.snapshot();
+  const pityReload = Campaign.restore(pitySave, () => 0.9);
+  assert.equal(pityReload.s.rogueCharmFailures, 7);
+  assert.equal(pityReload.s.rogueCharmRng, expectedRng);
+  // Use a fresh lawful enemy after restoring, even if the normal restore
+  // resets encounter positioning. A protected target cannot consume pity.
+  const guaranteed = pityReload.makeEnemy(
+    { species: 'goblin', name: 'Pity witness', level: 1, hp: 10000,
+      damage: 0, gold: 0, xp: 0 },
+    { x: pityReload.hero.x + 85, y: pityReload.hero.y },
+  );
+  guaranteed.aggro = true;
+  guaranteed.returning = false;
+  guaranteed.hp = 1;
+  pityReload.zone().enemies = [guaranteed];
+  guaranteed.captain = true;
+  assert.equal(pityReload.rogueCharmAttempt(guaranteed, 1, pityReload.zoneId), false);
+  assert.equal(pityReload.s.rogueCharmFailures, 7);
+  assert.equal(pityReload.s.rogueCharmRng, expectedRng);
+  guaranteed.captain = false;
+  pityReload.hero.basicCd = 0;
+  assert(pityReload.cast(1, guaranteed.id, false, null, true));
+  assert.equal(pityReload.s.party.length, 1, 'eighth otherwise failed roll converts');
+  assert.equal(guaranteed.hp, 1, 'pity precedes lethal damage');
+  assert.equal(pityReload.s.rogueCharmFailures, 0);
+  assert.equal(pityReload.s.rogueCharmRng, 2748932008);
+  assert.doesNotThrow(() => Campaign.validate(pityReload.snapshot()));
+  const legacyPity = structuredClone(pitySave);
+  delete legacyPity.rogueCharmFailures;
+  assert.equal(Campaign.validate(legacyPity).rogueCharmFailures, 0);
+  for (const invalid of [-1, 8, 1.5, '7', null]) {
+    const invalidPity = structuredClone(pitySave);
+    invalidPity.rogueCharmFailures = invalid;
+    assert.throws(() => Campaign.validate(invalidPity), /Invalid Charm failure counter/);
+  }
+  const luckyPity = fresh().g;
+  luckyPity.s.rogueCharmFailures = 4;
+  capture(luckyPity);
+  assert.equal(luckyPity.s.rogueCharmFailures, 0, 'ordinary success resets pity');
 
   for (const [rankIndex, cap] of [3, 4, 4, 5, 6, 7].entries()) {
     const g = fresh(1).g;
@@ -297,7 +377,7 @@ try {
   }
   const reserveGame = fresh(1).g;
   reserveGame.s.party = Array.from({ length: 3 }, () =>
-    reserveGame.unit('soldier', 500, 500));
+    reserveGame.unit('soldier', 500, 1200));
   capture(reserveGame);
   assert.equal(reserveGame.s.party.at(-1).active, false,
     'full field admits captured ally into reserve');
@@ -337,9 +417,9 @@ try {
   const woundSource = capture(wounded, 'goblin', false, 0.25);
   const woundedAlly = wounded.s.party[0];
   const postHitFraction = woundSource.hp / woundSource.maxHp;
-  assert(postHitFraction > 0 && postHitFraction < 1, 'capture source survived wounded');
+  assert(postHitFraction > 0 && postHitFraction < 1, 'capture source remains wounded before damage');
   assert.equal(woundedAlly.hp, woundedAlly.maxHp,
-    'even a deeply wounded surviving monster is fully healed by Charm');
+    'even a deeply wounded monster is fully healed by Charm');
   assert.equal(woundedAlly.customName, 'Pipsqueak');
   const woundedSave = wounded.snapshot();
   assert.doesNotThrow(() => Campaign.validate(woundedSave));

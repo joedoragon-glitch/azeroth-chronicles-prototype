@@ -539,6 +539,7 @@
     PrototypeSprites,
     PrototypeMaterials,
     renderLayer = 'full',
+    getPixiPreset = () => false,
     staticTerrainTimeSeconds = null,
     omitTerrainMotion = false,
     PrototypeGroundCache = root.PrototypeGroundCache ||
@@ -576,6 +577,9 @@
     const groundCache = PrototypeGroundCache ? new PrototypeGroundCache() : null;
     let cacheGround = true,
       optimized = false;
+    // The transparent combat overlay follows Pixi's explicit preset. Full
+    // Canvas follows its effective mode, including automatic relief.
+    const skillEffectsOptimized = () => renderLayer === 'overlay' ? getPixiPreset() : optimized;
     const phaseSamples = [];
     // Only the existing opt-in renderer recording activates these subpass clocks.
     let overlaySubpassEnabled = false,
@@ -1281,7 +1285,7 @@
                   life: 1 - game.partyChargeProgress(e),
                   max: 1,
                 },
-                { reduced: reducedMotion(), optimized },
+                { reduced: reducedMotion(), optimized: skillEffectsOptimized() },
               );
               drawPetSkillGeometry({
                 ...def,
@@ -1934,7 +1938,7 @@
         if (f.type === 'enemyVfx') continue;
         if (
           f.type === 'basicComboFinisher' &&
-          heroArt?.basicFinisher(ctx, screen, f, { reduced: reducedMotion(), optimized })
+          heroArt?.basicFinisher(ctx, screen, f, { reduced: reducedMotion(), optimized: skillEffectsOptimized() })
         ) {
           effectRecorder?.painted(f);
           continue;
@@ -1963,8 +1967,9 @@
             };
           }
           heroArt?.draw(ctx, screen, presented, {
+            facing: f.class === 'paladin' ? actorFacingMemory.get(game.hero)?.side || 1 : 1,
             reduced: reducedMotion(),
-            optimized,
+            optimized: skillEffectsOptimized(),
             width: canvas.width,
             height: canvas.height,
           });
@@ -2011,7 +2016,7 @@
           PrototypeCombatVisuals.charmHeritage(ctx, screen, f, { reduced: reducedMotion() });
         } else if (f.type === 'petSkill') {
           if (f.stage !== 'release' && !f.physicalProjectile) drawPetSkillGeometry(f);
-          PrototypeEnemyVfxArt?.petSkill?.(ctx, screen, f, { reduced: reducedMotion(), optimized });
+          PrototypeEnemyVfxArt?.petSkill?.(ctx, screen, f, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
         } else if (f.type === 'ability') {
           PrototypeCombatVisuals.ability(ctx, screen, f);
         } else if (f.type === 'contact') {
@@ -2321,9 +2326,10 @@
       const h = game.hero,
         p = screen(h);
       const ward = (unit, point, radius) => {
-        if ((unit.wardUntil || 0) <= game.s.time) return;
+        if (!game.activeWard?.(unit)) return;
         ctx.save();
-        ctx.strokeStyle = '#f5df9ecc';
+        const bastion = game.activeWard(unit, 'lastBastion');
+        ctx.strokeStyle = bastion ? '#a6e3ff' : '#f5df9ecc';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.ellipse(point.x, point.y - 8, radius, radius * 0.38, 0, 0, Math.PI * 2);
@@ -2333,22 +2339,9 @@
       if (h.immune > 0) guard(p, 29, h.class);
       ward(h, p, 32);
       if (h.class === 'paladin' && (h.shieldStance || 0) > 0) {
-        // Raised-shield silhouette cue, rendered over either the original
-        // procedural hero or its canon-faithful static sprite.
-        ctx.save();
-        ctx.strokeStyle = '#beddfb';
-        ctx.fillStyle = '#477bb4bb';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(p.x - 24, p.y - 32);
-        ctx.lineTo(p.x - 40, p.y - 26);
-        ctx.lineTo(p.x - 39, p.y - 6);
-        ctx.lineTo(p.x - 26, p.y + 1);
-        ctx.lineTo(p.x - 17, p.y - 13);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
+        // Follow the live sprite's facing and reinforce its own shield.
+        const side = actorFacingMemory.get(h)?.side || 1;
+        heroArt?.kiteShield?.(ctx, p.x - side * 15, p.y - 11, 1.24, -side * 0.08);
       }
       if (
         h.silenceField &&
@@ -2796,7 +2789,7 @@
       }
       ctx.shadowBlur = 0;
     }
-    function drawPixiNameplates() {
+    function drawPixiNameplates(townCue) {
       const zone = game.zone(),
         records = [];
       const add = (list, kind) => {
@@ -2930,18 +2923,26 @@
           ctx.shadowBlur = 0;
         }
         if (kind === 'enemy' && !slot) drawCombatName(ctx, e, p, null);
-        if (kind === 'npc' && millhavenCue(e)) drawQuestCue(p);
+        if (kind === 'npc' && millhavenCue(e, townCue)) drawQuestCue(p);
       }
       ctx.restore();
     }
-    function millhavenCue(entity) {
-      if (game.zoneId !== 'vale') return false;
-      // The two existing ! cues serve the tutorial's real current chapter,
-      // not an arbitrary party-size rule or an unrelated discovery marker.
-      if (entity.kind === 'recruiter')
-        return game.tutorialStage() === 'captain' ||
-          game.tutorialStage() === 'brief-barracks';
-      if (entity.kind === 'quests' && entity.id === 'board') {
+    function millhavenCue(entity, townCue) {
+      if (!townCue) return false;
+      const board = entity.kind === 'quests' && entity.id === 'board';
+      const supplies = entity.kind === 'supplier';
+      const refuge = entity.kind === 'rest' && entity.id === 'rest';
+      const captain = entity.kind === 'recruiter';
+      if ((!board && !supplies && !refuge && !captain) || game.s.discovered['npe:v1:skip']) return false;
+      if (townCue.visit === undefined) townCue.visit = game.tutorialTownVisit();
+      if (townCue.visit === 'board') return board;
+      if (townCue.visit === 'supplies') return supplies;
+      if (townCue.visit === 'refuge') return refuge;
+      if (captain) {
+        const stage = game.tutorialStage(townCue.visit);
+        return stage === 'captain' || stage === 'return-captain' || stage === 'brief-barracks';
+      }
+      if (board) {
         const chapter = game.s.quests['quest-tutorial-board'];
         return !!game.s.quests['quest-barracks']?.paid &&
           !!chapter && !chapter.paid &&
@@ -3007,6 +3008,8 @@
       ctx.restore();
     }
     function render() {
+      // Shared only within this draw. Resolve lazily at the first eligible site.
+      const townCue = game.zoneId === 'vale' ? {} : null;
       // Bounded by this one permitted draw. Never cache mutable attack shapes
       // between simulation steps or change warning/damage geometry.
       const warningFrameShapes = new Map();
@@ -3062,7 +3065,7 @@
             healthPlate(e, p, renderKind);
         }
         if (overlayMark) overlayMark('healthPlates');
-        drawPixiNameplates();
+        drawPixiNameplates(townCue);
         if (overlayMark) overlayMark('nameplates');
         // Reuse the bounded alpha-mask painter: no GPU readback or new texture.
         const overlayVisible = collectVisibleEntities();
@@ -3080,6 +3083,7 @@
         PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder);
         for (const projectile of game.s.projectiles) drawProjectile(projectile);
         drawVisualFx();
+        heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
         heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
         heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
@@ -3428,7 +3432,7 @@
             if (slot) ctx.fillText(name, slot.x, slot.y, Math.min(slot.width, width || slot.width));
             ctx.shadowBlur = 0;
           }
-          if (millhavenCue(e)) drawQuestCue(p);
+          if (millhavenCue(e, townCue)) drawQuestCue(p);
         }
         if (sceneryPlaceName(e) && worldLabelVisible(e)) {
           const slot = labelSlots.get(e);
@@ -3553,6 +3557,7 @@
       PrototypeEnemyVfxArt?.actors(ctx, screen, game, visualFx, effectRecorder);
       for (const p of game.s.projectiles) drawProjectile(p);
       drawVisualFx();
+      heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
       heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
       heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
@@ -3752,6 +3757,7 @@
         ...stats,
         cameraZoom: zoom(),
         optimizationMode: optimized ? 'on' : 'off',
+        skillEffectDetail: skillEffectsOptimized() ? 'optimized' : 'normal',
         transientEffects: visualFx.length,
         criticalCues: criticalCues.length,
         blockCues: blockCues.length,

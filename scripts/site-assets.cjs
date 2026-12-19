@@ -92,6 +92,7 @@ const core = [
   'styles/desktop.css',
   'styles/phone.css',
   'styles/phone-frame.css',
+  'assets/ui/crooked-crown.webp',
   ...scripts,
   'manifest.webmanifest',
   'icons/icon-192.png',

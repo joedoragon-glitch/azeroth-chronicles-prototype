@@ -52,21 +52,25 @@ for (const cls of classes) {
     ]) {
       const { g, foe } = targetArena(cls);
       g.hero.talents[1] = talentRank;
-      const nominal =
-        slot === 1
-          ? charged
-            ? { paladin: 8, mage: 7, ranger: 8 }[cls]
-            : 3
-          : charged
-            ? R.cooldownBalance.chargedSeconds[slot]
-            : R.balance.skills.cooldowns[slot];
+      const baseNormal = slot === 1 ? (cls === 'paladin' ? 2 : 3) :
+        cls === 'paladin' && slot === 3 ? 6 :
+        cls === 'paladin' && slot === 4 ? 6 :
+        cls === 'paladin' && slot === 8 ? 14 :
+        cls === 'mage' && slot === 6 ? 3 : R.balance.skills.cooldowns[slot];
+      const nominal = !charged ? baseNormal :
+        slot === 1 ? { paladin: 5, mage: 7, ranger: 8 }[cls] :
+        cls === 'paladin' && slot === 4 ? 10 :
+        cls === 'paladin' && slot === 8 ? 20 :
+        cls === 'mage' && slot === 6 ? 7 : R.cooldownBalance.chargedSeconds[slot];
       const expected = nominal * ratio;
       assert(
         Math.abs(g.skillCooldown(slot, charged) - expected) < 1e-9,
         cls + ' rank ' + talentRank + ' slot ' + slot + ' charged ' + charged + ' cooldown',
       );
-      if (cls === 'mage' && slot === 3 && !charged)
-        foe.rangedAim = { remaining: 0.4, max: 0.4, targetId: 'hero' };
+      if (cls === 'mage' && slot === 3 && !charged) {
+        foe.species = 'wraith';
+        assert(g.startNightSkill(foe, g.hero), 'native warned special for Spell Interrupt');
+      }
       const before = g.hero.mp;
       assert(g.cast(slot, foe.id, charged), cls + ' slot ' + slot + ' casts without MP');
       assert.equal(g.hero.mp, before, cls + ' no resource consumed');
@@ -74,7 +78,7 @@ for (const cls of classes) {
         assert.equal(g.hero.cd[2], 0, 'stance cooldown waits for lowering');
         assert(g.cast(3));
       }
-      const normalExpected = (slot === 1 ? 3 : R.balance.skills.cooldowns[slot]) * ratio;
+      const normalExpected = charged && g.independentSkillForms(slot) ? 0 : baseNormal * ratio;
       assert(
         Math.abs(g.hero.cd[slot - 1] - normalExpected) < 1e-9,
         'normal cooldown begins with correct value',
@@ -113,7 +117,7 @@ for (const cls of classes) {
   );
   assert.equal(next.hero.mp, mpBefore, 'level-up does not refill dormant MP');
   const expectedReduction = 0.2 + (cls === 'ranger' ? 0.02 : 0);
-  assert(Math.abs(next.skillCooldown(8) - 24 * (1 - expectedReduction)) < 1e-9);
+  assert(Math.abs(next.skillCooldown(8) - (cls === 'paladin' ? 14 : 18) * (1 - expectedReduction)) < 1e-9);
   next.hero.gold = 500;
   next.s.rescued.archive = true;
   const gold = next.hero.gold;

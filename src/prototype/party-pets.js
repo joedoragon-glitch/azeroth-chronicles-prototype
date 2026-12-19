@@ -112,9 +112,9 @@
           ' · up to ' +
           (def.cap || 1) +
           ' target(s) · ' +
-          (slot === 1
+          Number(this.companionSpecialCooldown(slot === 1
             ? R.balance.companions.petFirstCooldown
-            : R.balance.companions.petSecondCooldown) +
+            : R.balance.companions.petSecondCooldown).toFixed(2)) +
           's recovery' +
           (def.slow ? ' · Slow ' + def.slow + 's' : '') +
           (def.heal ? ' · self-heal ' + Math.round(def.heal * 100) + '% HP' : '') +
@@ -206,7 +206,7 @@
         let hits = 0;
         if (projectile) {
           const distance = Math.max(1, dist(u, target));
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x,
             y: u.y,
@@ -277,10 +277,11 @@
         }
         // Valid releases pay cooldown even when every enemy blocks. Do not
         // award the on-contact self-heal/ward after a completely blocked skill.
-        u[key] =
+        u[key] = this.companionSpecialCooldown(
           slot === 1
             ? R.balance.companions.petFirstCooldown
-            : R.balance.companions.petSecondCooldown;
+            : R.balance.companions.petSecondCooldown,
+        );
         u.skillGlobalCd = R.companionSkills.globalCooldown;
         u.cd = Math.max(u.cd, 0.5);
         this.petSkillEvent(u, target, slot, 0, 'release');
@@ -304,16 +305,13 @@
           this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' });
         }
         if (def.allyHeal) {
-          const ally = [this.hero, ...this.activeLivingParty()]
-            .filter(
-              (a) =>
-                a !== u &&
-                a.hp > 0 &&
-                a.hp < a.maxHp &&
-                dist(u, a) <= def.healRange &&
-                this.line(u, a),
-            )
-            .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+          // Account for remaining shared Heal before choosing an instant
+          // native recipient. Critical injuries outrank moderate ones, with
+          // hero preference inside each urgency tier. Do not consume native
+          // healing on someone whose existing restoration covers their need.
+          const patient = this.petHealPatients(u, def)
+            .sort((a, b) => a.priority - b.priority || a.ratio - b.ratio)[0];
+          const ally = patient?.u;
           if (ally) {
             // One ally per contact, based on the pet's HP rather than the
             // recipient's pool; large hero HP cannot inflate the heal.
@@ -333,12 +331,8 @@
           }
         }
         if (u.hp > 0 && def.ward) {
-          // Self-only, strongest ward wins; never stacks with Paladin protection.
-          if ((u.wardUntil || 0) <= this.s.time || (u.wardReduction || 0) <= wardMastery) {
-            u.wardUntil =
-              this.s.time + this.petCriticalConsequence(criticalReceipt, def.duration, 'wardDuration');
-            u.wardReduction = wardMastery;
-          }
+          this.applyWard(u, 'pet:' + slot, wardMastery,
+            this.s.time + this.petCriticalConsequence(criticalReceipt, def.duration, 'wardDuration'));
         }
         this.petSkillEvent(u, target, slot, hits, 'impact', launchPoint);
         this.event('spell', {
@@ -445,7 +439,7 @@
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
         u.cd = R.balance.companions.petBasicInterval / this.companionRallyAttackSpeed(u);
         if (ranged) {
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x,
             y: u.y,
@@ -561,7 +555,7 @@
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
         u.cd = R.balance.companions.petBasicInterval / this.companionRallyAttackSpeed(u);
         if (ranged) {
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x,
             y: u.y,

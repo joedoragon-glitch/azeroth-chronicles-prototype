@@ -16,6 +16,7 @@ const fixture = (ms, head, overrides = {}) => ({
     firstFixtureBakes: count, textureSourcesBefore: count * 2,
     textureSourcesAfter: count * 2,
     p50: ms + count * .02, p95: (ms + count * .02) * 1.1,
+    cycleP50: ms * 3 + count, cycleP95: ms * 4 + count,
     bakesDelta: 0, active: true, outline: { surfaces: 4, bytes: 1048576 }, masks: 1,
   })),
   ...overrides,
@@ -88,6 +89,7 @@ const verySlowTailB = fixture(4.11, 'head');
 for (const run of [verySlowTailA, verySlowTailB]) {
   run.benchmarks[0].p50 = 1;
   run.benchmarks[0].p95 = 25;
+  run.benchmarks[0].cycleP95 = 30;
 }
 assert.equal(inspect([noisyTailA, noisyTailB], [verySlowTailA, verySlowTailB]).decision, 'HOLD');
 
@@ -95,3 +97,14 @@ const noisy = inspect([fixture(4, 'base'), fixture(8, 'base')], stable);
 assert.equal(noisy.decision, 'HOLD', 'unreliable baseline must remain blocking');
 assert(noisy.problems.some(p => p.includes('dispersion')));
 console.log('PASS #755: stable/repeated slowdown, single-run WATCH, source/environment integrity, cache stability and invalid-sample guards');
+
+testInvalid(fixture(7, 'head', { benchmarkVersion: 'pixi-755-steady-v2' }), /metadata/);
+testInvalid(invalidRow(2, row => { delete row.cycleP50; }), /Invalid steady/);
+testInvalid(invalidRow(2, row => { row.cycleP95 = 1; }), /Invalid steady/);
+const slowCompletion = structuredClone(stable);
+for (const run of slowCompletion) run.benchmarks[3].cycleP95 *= 2;
+const completion = inspect(base, slowCompletion);
+assert.equal(completion.details[3].p50.decision, 'GO');
+assert.equal(completion.details[3].cycleP95.decision, 'HOLD');
+assert.equal(completion.decision, 'HOLD');
+console.log('PASS #755: slower completion remains blocking even with unchanged submission');

@@ -159,12 +159,11 @@ try {
       'both physically overlapping station resistances add');
     close(g.rogueStationProtection(g.hero).ward, 0.12,
       'only charged station contributes actual damage ward');
-    ally.wardUntil = g.s.time + 10;
-    ally.wardReduction = 0.20;
+    g.applyWard(ally, 'sanctuary', 0.20, g.s.time + 10);
     ally.hp = 1000;
     ally.maxHp = 1000;
     assert(g.hitParty(ally,100,0,null,true), 'native strike contacts the warded ally');
-    close(ally.hp, 932,
+    close(ally.hp, 929.6,
       'native 20% ward and charged station 12% ward both mitigate one hit');
     g.s.time += 8.1;
     close(g.rogueStationProtection(ally).resistance, 0.50,
