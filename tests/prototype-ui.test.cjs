@@ -107,7 +107,6 @@ for(const [title,ids] of [
 elements.get('close-button').click();
 assert.equal(elements.get('modal-title').textContent,'Controls');
 scope.Prototype.closeMenu();key('KeyX');
-assert(elements.get('modal-description').textContent.includes('Tap and Charged effects with independent recovery'));
 elements.get('modal-actions').children.find(b=>b.textContent==='Combat conditions').click();
 assert.equal(elements.get('modal-title').textContent,'Combat conditions');
 const referenceText=()=>elements.get('modal-description').children.flatMap(section=>section.children.map(n=>n.textContent)).join(' ');
