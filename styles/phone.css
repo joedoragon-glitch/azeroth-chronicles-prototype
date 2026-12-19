@@ -2024,21 +2024,31 @@ body #modal[data-view='sound-settings'] .menu-setting:has(input.selected) {
   }
 }
 
-/* Service and teaching type scale: preserve touch targets and dedicated
-   character selection/Archive reading. The explicit Standard density
-   retains extra spacing, not disproportionate service labels. */
+/* Phone menu standard (see docs/NPE_ONBOARDING_20261214.md).
+   Density controls spacing. Keep native input sizing and tap areas intact. */
+body[data-experience='phone'] {
+  --menu-title-size: 17px;
+  --menu-body-size: 13px;
+  --menu-detail-size: 12px;
+}
 body[data-experience='phone'] #message .notice-card.notice-action,
 body[data-experience='phone'] #message .notice-card.notice-action .notice-detail {
-  font-size: 13px;
+  font-size: var(--menu-body-size);
   line-height: 1.4;
 }
-body[data-experience='phone'] #modal:not([data-view='archive-reading']):not([data-view='class-select']) h2 {
-  font-size: 17px;
+body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-view='class-select']) h2 {
+  font-size: var(--menu-title-size);
 }
-body[data-experience='phone'] #modal:not([data-view='archive-reading']):not([data-view='class-select']) #modal-description,
-body[data-experience='phone'] #modal:not([data-view='archive-reading']):not([data-view='class-select']) #modal-actions button {
-  font-size: 13px;
+body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-view='class-select'])
+  #close-button,
+body[data-experience='phone'] #modal:not(
+    [data-view='archive-reading'], [data-view='class-select'], [data-view='title-help-reading'], [data-view='title-credits']
+  ) #modal-description,
+body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-view='class-select'])
+  #modal-actions :is(button, .menu-import-picker, .menu-section, .menu-setting-label, .menu-setting-checkbox, output) {
+  font-size: var(--menu-body-size);
 }
-body[data-experience='phone'] #modal:not([data-view='archive-reading']):not([data-view='class-select']) #modal-actions .detail {
-  font-size: 12px;
+body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-view='class-select'])
+  #modal-actions :is(.detail, .menu-section-detail) {
+  font-size: var(--menu-detail-size);
 }

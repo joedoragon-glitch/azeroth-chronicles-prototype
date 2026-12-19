@@ -115,3 +115,15 @@ Guided adventures keep Rank 1 treatment, recovery, group and Expedition routes e
 The 17 December validation notes above describe earlier revisions. On the 1f07de71 runtime, local tests passed for EN/ES onboarding, native quest routing, and the expanded English production-shell tour. All four classes used Recall, opened the Board and Supplies, acknowledged the Refuge and restored the persisted v4 campaign after each stop. The test controls positioning, uses a native Rogue Charm in a prepared encounter, exercises Recovery and the Rogue policy, then sets Rank 4 and Full status to check the remote action. This does not establish earned upgrades or a continuous campaign playthrough.
 
 The cover fixture now defaults to no tour. Pixel tests check the current gold marker and exclude the other stops and minor Refuge in Canvas and the Pixi cue overlay. The only renderer diff from 58d0632b is four lines of visit selection. The sprite audit passed with the current renderer digest refreshed and historical receipts unchanged. These checks do not cover physical-device appearance or GPU loading. Review desktop migration separately from focused tests. Deeper visual review and owner playtesting remain second-visit work.
+
+## 18 December — shared phone menu typography (#954)
+
+Use the three phone CSS variables at the end of styles/phone.css for regular dialogs across the game, in English and Spanish, in portrait and landscape. This includes NPCs, tutorial dialogs, shops, Barracks, inventory, settings, save management and their submenus.
+
+- --menu-title-size (17 CSS px) for dialog titles.
+- --menu-body-size (13 CSS px) for descriptions, actions including Back, section and settings labels, displayed values and the import picker. Action notices also use this size.
+- --menu-detail-size (12 CSS px) for secondary descriptions and section notes.
+
+Auto, Compact and Standard keep their existing spacing and layout behavior. Preserve at least 44 CSS px for primary touch targets and 16 CSS px for native text entry to avoid iPhone focus zoom. Let content wrap and scroll. Use the shared roles for new regular controls. Record any new exception and its reason here.
+
+Character selection, Archive reading, long help and credits prose, title screen, gameplay HUD and desktop retain dedicated styles. This change covers the shared dialog components. Only the stylesheet and menu markup were reviewed. No new tests were run by owner direction. Physical phone acceptance remains open.
