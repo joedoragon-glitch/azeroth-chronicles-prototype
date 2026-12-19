@@ -885,6 +885,7 @@
     }
 
     setRefuge(zone, id) {
+      if (zone === 'vale' && id === 'minor' && !this.s.rescued.crypt) return;
       const n = this.s.zones[zone]?.npcs.find((n) => n.id === id && n.kind === 'rest');
       if (n) {
         this.s.refuge = zone;
@@ -916,7 +917,9 @@
       return true;
     }
     arriveRefuge(site) {
-      const n = this.zone().npcs.find((n) => n.id === site.id && n.kind === 'rest');
+      const id = this.zoneId === 'vale' && site.id === 'minor' && !this.s.rescued.crypt
+        ? 'rest' : site.id;
+      const n = this.zone().npcs.find((n) => n.id === id && n.kind === 'rest');
       if (!n) return;
       const point = n.servicePoint || n;
       Object.assign(this.hero, this.safe(point.x, point.y));
@@ -1158,6 +1161,7 @@
           // remain in the historical zone data without reappearing as loot.
           (n.kind !== 'critical-codex' || !this.s.criticalCodices?.[n.sideCodex]) &&
           (n.kind !== 'keeper' || this.keeperAvailable()) &&
+          (n.id !== 'cage-crypt' || !this.s.rescued.crypt) &&
           (n.id !== 'cage-archive' || !this.s.rescued.archive) &&
           (n.id !== 'archive-restorer' || this.archiveRestorerAvailable()) &&
           (!n.thornFootprint || n.expires > this.s.time) &&
@@ -2659,6 +2663,7 @@
       for (const [id, z] of Object.entries(this.s.zones)) {
         if (id === 'arena') continue; // Keep the separate hub specialists intact.
         if (dungeonIds.includes(id) || this.supplyRoom(id) || this.sideDungeon(id)) continue;
+        if (id === 'vale') this.lifebinderResidence(z);
         const i = this.regionIndex(id),
           [x, y] = D.towns[i];
         z.npcs = z.npcs.filter(
@@ -2688,7 +2693,8 @@
             offset = R.serviceOffsets[kind] || [-120, -120],
             exists = z.npcs.some((n) => n.id === 'service-' + b.id);
           if (this.s.rescued[b.id] && !exists) {
-            const p = this.safe(x + offset[0], y + offset[1], id);
+            const p = b.id === 'crypt' && z.borinStation
+              ? z.borinStation : this.safe(x + offset[0], y + offset[1], id);
             z.npcs.push({
               id: 'service-' + b.id,
               name: b.captive,
@@ -2798,6 +2804,8 @@
           (a, b) => dist(a.servicePoint || a, this.hero) - dist(b.servicePoint || b, this.hero),
         )[0];
       if (!site) return false;
+      const residence = this.zoneId === 'vale' && site.id === 'minor';
+      if (residence && !this.s.rescued.crypt) return false;
       if (this.refugeThreat()) {
         this.say('Cannot rest while nearby enemies are engaged. Retreat and end the fight first.');
         return false;
@@ -2815,10 +2823,18 @@
           u.hp = u.maxHp;
           u.supportEffects = [];
         }
+      if (residence) {
+        for (const u of this.s.party) {
+          if (u.hp > 0) continue;
+          this.removeCompanionRecoveryRequest(u.id);
+          this.restoreFallenCompanion(u);
+        }
+      }
       this.s.restCooldown = 90;
       this.setRefuge(this.s.zone, site.id);
       this.say(
-        'Rested at the refuge. Hero and all living companions restored. Fallen companions require recovery through the Captain or a barracks.',
+        residence ? 'Rested at the Lifebinder’s residence. Fallen companions recovered free of charge.' :
+          'Rested at the refuge. Hero and all living companions restored. Fallen companions require recovery through the Captain or a barracks.',
       );
       this.event('rest');
       if (this.peace && !this.s.finalRestCompleted) this.completeFinalRest('refuge', site);
@@ -2836,7 +2852,8 @@
       if (family === 'cindermaw')
         for (const z of Object.values(this.s.zones)) this.clearVeraRepairs(z);
       this.refreshNPCs();
-      this.say(this.boss(family).captive + ' is free and returning to town.');
+      this.say(family === 'crypt' ? 'Borin is waiting at the Lifebinder’s residence.' :
+        this.boss(family).captive + ' is free and returning to town.');
       this.notice(this.boss(family).captive + ' rescued · new services unlocked', 5.5);
       this.event('rescue', { family });
       this.checkQuests();

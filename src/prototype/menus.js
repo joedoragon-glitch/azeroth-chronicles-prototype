@@ -113,8 +113,8 @@
     "Gracias. ¡Creí que mis pies se rendirían antes de que aquel perro se cansara! Thornfang me pagaba por inspeccionar la residencia invernal y entrenar a sus defensores. Cada vez que intentaba volver a Millhaven, sus sabuesos me hacían regresar. Es un explorador experto; no esperes que olvide vuestro último combate."
   ],
   "crypt": [
-    "Good to be home. The Lifebinder had me helping turn the old Forest Crypt into a winter residence. His skeleton workers had opinions about what was changing. Scornfang's Goblins carefully moved old furnishings; he fought to preserve the stonework. And the Dark Lord wanted his guests comfortable, not reminded they were sleeping in a crypt. Fascinating job, if they'd let me leave.",
-    "Qué gusto estar en casa. Ayudaba al Lifebinder a convertir la vieja Cripta del Bosque en una residencia invernal. Sus esqueletos tenían sus propias opiniones sobre las obras. Los goblins de Scornfang trasladaban con cuidado los objetos antiguos, y él insistía en conservar la piedra original. El Dark Lord quería que sus invitados estuvieran cómodos, no que sintieran que dormían en una cripta. Un trabajo fascinante... si me hubieran dejado volver a casa."
+    "This is where the Lifebinder lives. He showed me how to operate some of his equipment in case one of the workers had an accident.\n\nYou would be surprised how many accidents you can have at a construction site when most of your employees are already dead.\n\nYou can use the place whenever you need to. I can even help you recover your fallen companions. Free of charge.\n\nI would appreciate it if, whenever the subject of my captivity comes up in Millhaven, you could limit yourself to telling them that you rescued me.",
+    "Aquí vive el Lifebinder. Me enseñó a usar algunos de sus equipos por si alguno de los obreros tenía un accidente.\n\nTe sorprendería la cantidad de accidentes que puede haber en una obra donde la mayoría de los trabajadores ya están muertos.\n\nPuedes usar la casa cuando te haga falta. Hasta puedo ayudarte a recuperar a tus compañeros caídos. Gratis.\n\nEso sí, te agradecería que, si en Millhaven sale a relucir lo de mi cautiverio, te limitaras a decirles que me rescataste."
   ],
   "mire": [
     "Thank you. I've taught all sorts, but Mirelings were a first. Try showing one how to defend itself when its first answer is to bite! Mirejaw knew those marshes better than any of us; he used shallow channels and mud to his advantage. Direjaw handled the guards and supplies. I'm glad to be back on dry ground.",
@@ -323,7 +323,8 @@
           !getGame().zone().npcs.includes(n) ||
           !getGame().s.rescued[n.family]) return '';
       const entry = specialistFirstConversations[n.family];
-      const flag = 'specialist:introduction:' + n.family;
+      // A pre-move introduction in Millhaven did not cover the residence.
+      const flag = n.family === 'crypt' ? 'vale:borin-home-intro' : 'specialist:introduction:' + n.family;
       if (!entry || getGame().s.discovered[flag]) return '';
       getGame().s.discovered[flag] = true;
       onSpecialistIntroduction();
@@ -1256,6 +1257,27 @@
         { view: 'npc-service-catalog' },
       );
     }
+    function borinConversation(n) {
+      const g = getGame(), es = getLanguage() === 'es';
+      const state = g.s.true.thorn ? 'true' : g.s.normal.thorn ? 'normal' : 'first';
+      const flag = 'vale:borin-residence:' + state;
+      const intro = firstSpecialistConversation(n);
+      if (g.s.discovered[flag] && !intro) return '';
+      const line = {
+        first: es
+          ? 'Si piensas ir detrás de Thornfang, te sugiero que aproveches esto antes de salir. Ese tipo es bastante más fuerte de lo que tú te imaginas. Y bastante más persistente.'
+          : 'If you intend to go after Thornfang, I suggest you use the facilities before you leave. That fellow is considerably stronger than you probably think. And considerably more persistent.',
+        normal: es
+          ? '¿Derrotaste a Thornfang? Bueno, felicidades.\n\nYo que tú, de todas formas, me acordaría de esta casa. Ese tipo tiene la desagradable costumbre de volver más fuerte. A decir verdad, no tengo ni idea de hasta dónde puede llegar.'
+          : 'You defeated Thornfang? Well, congratulations.\n\nI would still keep this place in mind. That fellow has a rather unpleasant habit of coming back stronger.\n\nTo be honest with you, I have no idea how strong he actually is.',
+        true: es
+          ? '¿Volviste a derrotar a Thornfang? ¿Después de ver lo que era capaz de hacer esta vez?\n\nBueno, o eres más fuerte que Thornfang o tienes una suerte increíble.\n\nSupongo que también puedes ser las dos cosas.'
+          : 'You defeated Thornfang again? Even after seeing what he was capable of this time?\n\nWell, either you are stronger than Thornfang or you are an incredibly lucky individual.\n\nI suppose you could be both.',
+      }[state];
+      g.s.discovered[flag] = true;
+      onSpecialistIntroduction();
+      return [intro, line].filter(Boolean).join('\n\n');
+    }
     function smith(n, back = closeMenu) {
       const tier = Campaign.rules.balance.equipment.tiers[n.family],
         weapon = getGame().equipmentCost('weapon', tier),
@@ -1283,7 +1305,8 @@
             '. ';
       openMenu(
         n.name,
-        firstSpecialistConversation(n) ||
+        (n.id === 'service-crypt' && getGame().zoneId === 'vale' &&
+          getGame().zone().npcs.includes(n) ? borinConversation(n) : firstSpecialistConversation(n)) ||
           (equipmentStatus + 'Equipment replaces the earlier tier in its slot. Tier purchases are one-time; bonuses do not stack.' +
           (supportActions.length ? ' This specialist also teaches companion equipment inheritance.' : '')),
         [

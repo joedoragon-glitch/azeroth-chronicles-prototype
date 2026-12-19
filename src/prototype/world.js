@@ -3247,6 +3247,7 @@
             this.greenwoodTrailLabels?.(z);
             this.greenwoodTributePlacement(z);
             this.greenwoodFreightDepot(z);
+          this.lifebinderResidence(z);
             this.ownerOccupiedEnvironment(z);
             return z;
           }
@@ -3289,6 +3290,7 @@
           this.greenwoodFinish?.(z);
           this.greenwoodTributePlacement(z);
           this.greenwoodFreightDepot(z);
+          this.lifebinderResidence(z);
           // Keep only region-specific late street repairs; do not auto-join all roads.
           this.marchCoastalFinalClearance(z);
           this.setSceneryTraversal(z);
@@ -3733,6 +3735,7 @@
         this.greenwoodFinish?.(z);
         this.greenwoodTributePlacement(z);
         this.greenwoodFreightDepot(z);
+        this.lifebinderResidence(z);
         // Keep only region-specific late street repairs; do not auto-join all roads.
         this.marchCoastalFinalClearance(z);
         this.setSceneryTraversal(z);
@@ -6137,6 +6140,62 @@
         } finally {
           this.s.zone = oldZone;
         }
+      }
+      lifebinderResidence(z) {
+        // Run after the final roads, including the scene-5 v4 fast path.
+        const cfg = R.greenwoodLayout;
+        if (z.id !== 'vale' || z.lifebinderResidenceVersion === 1 ||
+            cfg?.version !== 2 || z.greenwoodRedesignScene !== cfg.sceneVersion) return;
+        const site = z.npcs.find(n => n.id === 'minor' && n.kind === 'rest');
+        if (!site) return;
+        const sc = cfg.scale;
+        const q = (x, y) => ({ x: x * sc, y: y * sc });
+        const house = z.props.find(p => p.id === 'settlement-minor-0' &&
+          !p.playerOwned && !p.owned && !p.custom);
+        // Prefer the western shoulder of the Crypt road beyond the footbridge.
+        // Older campaigns may already have a player-built base on that plot.
+        const owned = [...z.buildings, ...z.nodes, ...z.props.filter(p => p.playerOwned || p.owned || p.custom)];
+        const plots = [[2030,2440],[2050,2630],[2370,2380],[2310,2760],[2160,2780]];
+        const selected = plots.find(([x,y]) => {
+          const p = q(x,y);
+          return owned.every(b => Math.hypot(b.x-p.x,b.y-p.y) > 165) &&
+            (this.s.zone !== 'vale' || [this.hero,...this.s.party].every(u =>
+              Math.hypot(u.x-p.x,u.y-p.y) > 70));
+        });
+        // Never overwrite an owned parcel. Retain the old cottage in that rare case.
+        const body = selected ? q(...selected) : { x: site.x, y: site.y };
+        const door = { x: body.x + 35, y: body.y + 100 };
+        const smith = { x: body.x - 80, y: body.y + 85 };
+        if (selected) {
+          const road = selected[1] <= 2450 ? q(2240, selected[1] + 50) : q(2370, 2585);
+          const lane = [road, door];
+          const nearLane = p => {
+            const dx = door.x-road.x, dy = door.y-road.y;
+            const t = Math.max(0,Math.min(1,((p.x-road.x)*dx+(p.y-road.y)*dy)/(dx*dx+dy*dy)));
+            return Math.hypot(p.x-road.x-t*dx,p.y-road.y-t*dy) < 52;
+          };
+          z.props = z.props.filter(p => p === house || p.playerOwned || p.owned || p.custom ||
+            !p.greenwoodAuthored || (!p.greenwoodNature && !['sapling', 'bush', 'tree'].includes(p.structure)) ||
+            (Math.hypot(p.x-body.x,p.y-body.y) > 110 && Math.hypot(p.x-smith.x,p.y-smith.y) > 65 &&
+              !nearLane(p)));
+          if (z.greenwoodNatureCensus) {
+            const nature = z.props.filter(p => p.greenwoodNature);
+            const trees = nature.filter(p => p.greenwoodNature === 'tree').length;
+            z.greenwoodNatureCensus = { trees, low: nature.length - trees };
+          }
+          (z.footpaths ||= []).push(lane);
+          (z.greenwoodRoutes ||= []).push({ kind: 'path', points: lane });
+        }
+        if (house) Object.assign(house,body);
+        else z.props.push({ id: 'lifebinder-cottage', structure: 'vale-cottage',
+          ...body, r: 38, decorative: false, roadBlocker: true, greenwoodAuthored: true });
+        Object.assign(site,body,{ name: 'Lifebinder’s Residence', servicePoint: door });
+        z.borinStation = smith;
+        const borin = z.npcs.find(n => n.id === 'service-crypt');
+        if (borin) Object.assign(borin,smith);
+        z.lifebinderResidenceVersion = 1;
+        if (this.s.refugeSite?.zone === 'vale' && this.s.refugeSite.id === 'minor')
+          this.setRefuge('vale', this.s.rescued.crypt ? 'minor' : 'rest');
       }
       greenwoodFreightDepot(z) {
         // A one-time, identity-preserving parcel correction for active 3200 Vale
