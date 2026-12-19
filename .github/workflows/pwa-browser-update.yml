@@ -34,7 +34,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Install focused Chromium runtime
         run: npx playwright install chromium --with-deps
-      - name: Check generated website and service worker
-        run: node scripts/build.cjs --check
+      # Focused validation checks this same PR checkout. Each browser still needs Pixi.
+      - name: Prepare browser dependency
+        run: node scripts/vendor-pixi.cjs --ensure
       - name: Exercise startup, in-game updates, offline mode and incremental transfers
         run: node tests/update-notice-browser.test.cjs

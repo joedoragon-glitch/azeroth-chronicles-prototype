@@ -69,14 +69,18 @@ Apply only relevant rows; an audio listening-room change, for instance, needs br
 - **Verify the lifecycle.** Test refusal, interrupted/invalid states, death, reset and persistence where applicable. Distinguish quick source tests from browser, visual, listening, long-session and real-device results.
 - **Test the final relevant candidate.** Use focused checks, the locked formatter and a reproducible build. Don't default to `npm run test:quick` (which is not mechanic-specific), a full-game matrix, or repeated runs of unchanged successful checks.
 
-Typical local commands (replace the placeholder with the actual affected test and file):
+**Assign each check once.** Preview before spending time on local suites.
 
 ```sh
-npm ci --ignore-scripts
-node tests/<relevant-test>.test.cjs
-npx prettier --check path/to/changed-file
-node scripts/build.cjs --check
+node .github/scripts/focused-ci.cjs --plan origin/main
 ```
+
+Use the actual PR base ref or commit. The preview compares the branch from its merge base, including staged, unstaged and nonignored untracked files. Exclude scratch files from the proposed change. With no arguments outside GitHub Actions the runner previews against CI_BASE_SHA or origin/main. Missing mappings for source and missing test files fail the preview. A plan executes no tests and supplies no passing evidence.
+
+- Leave listed tests, both mandatory guards and the reproducible build to the focused PR job. Generate required outputs and check formatting locally. The selector cannot predict every separate workflow or a newer merged base. Check browser jobs individually before scheduling extra work.
+- Reproduce a specific failure or run a necessary uncovered check locally. If CI is unavailable, use individual test commands or `CI_BASE_SHA=<full-base-sha> node .github/scripts/focused-ci.cjs --run` for committed changes. Standalone runs retain selected guards. Keep manual suites under their existing approval rules.
+- Batch related fixes into one push. Read the final run's report and logs before retrying. Record actual results and any gaps against the tested revision. Avoid repeating unchanged successes locally.
+- For main-targeted PRs the PWA update, Greenwood road preview and Pixi #763 jobs prepare their own Pixi dependency. The shared focused job checks generated files and syntax. Standalone visual dispatches still verify their own build.
 
 **Reusing PR checks on main.** A normal two-parent merge can reuse a successful same-repository PR run of the focused workflow targeting main when the previous main commit, PR head and full Git tree all match the recorded checkout. The push reads the latest matching run and its job steps through the GitHub Actions API. Look for the linked PR run in the push summary when the impacted tests and their optional audio tools are skipped. A skipped test step on a push cannot itself supply evidence for another push.
 
