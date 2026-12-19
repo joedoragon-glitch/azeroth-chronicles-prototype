@@ -146,7 +146,7 @@ function rasterScene({
         ? actor
         : obj('hero', 350, 350, { id: 'camera-hero', hp: 100, maxHp: 100 }),
     zoneId: 'vale',
-    s: { time: 0, statistics: { deaths: 0 }, rescued: {}, projectiles: [], loot: [], party: [] },
+    s: { time: 0, discovered: {}, quests: {}, statistics: { deaths: 0 }, rescued: {}, projectiles: [], loot: [], party: [] },
     mageSilenceActive: () => false,
     tutorialTownVisit: () => visit,
     // The original renderer's read-only Rogue status contract is present in the real Campaign.

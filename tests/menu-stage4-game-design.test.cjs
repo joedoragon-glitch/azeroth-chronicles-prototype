@@ -180,7 +180,8 @@ const css = read('styles/prototype.css');
 const phone = read('styles/phone.css');
 for (const key of ['menu-canvas', 'menu-surface', 'menu-gold', 'menu-violet', 'menu-ink'])
   assert(css.includes('--' + key + ': '), 'missing design token: ' + key);
-assert.match(css, /#title-screen,[\s\S]*?#modal/);
+assert.match(css, /#title-screen \{[^}]*display: grid/);
+assert.match(css, /#modal \{[^}]*border-color: var\(--menu-edge\)/);
 assert.match(phone, /Responsive-density pass \(5 November 2026\)/);
 assert.match(phone, /font-size: clamp\(16px, calc\(9px \+ 2dvh\), 18px\)/);
 assert.match(phone, /#modal-actions \.menu-setting-label \{\s*min-height: 0/);

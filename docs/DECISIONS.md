@@ -1,5 +1,13 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 19 December 2026 — #954 tutorial and navigation
+
+The Captain sets the current lesson. The board mirrors it until completion or confirmed Skip tutorial. The journal retains context. Skip removes tutorial gates only. Rescues, earned ranks, equipment, class abilities and rewards still require normal progression. Keep the level-two talent lesson and renew the reminder on every level-up awarding a usable point. Opening Menu alone leaves the reminder active until Talents opens.
+
+Keep both gathering entrances. Supplies opens inventory without the old Ranger healing advice. Instructors offer the Skill journal. The journal and Captain open companion combat skills directly. Expedition ranks stay at Barracks. Combat conditions use inline explanations and icons. Warn once at the first Normal sunset during guided play.
+
+Keep the board separate from the full-screen map in all five regions. Use current terrain, roads and destination data. Preserve discovery and fixed reports for roaming targets. Desktop supports mouse and keyboard. Landscape phone uses direct taps without keyboard hints, a menu joystick or Confirm overlay. Character selection sets the typography reference. The Lifebinder residence and later terrain art pass are separate work.
+
 ## 18 December 2026 — phone menus and submenus (#954)
 
 The owner retired the separate menu joystick and Confirm overlay across all phone dialogs. Use direct taps, scrolling and Back. Reuse the available landscape width inside the safe area. Preserve gameplay movement, physical keyboard navigation and explicit confirmation dialogs for consequential choices. This supersedes earlier fixed menu navigation decisions.

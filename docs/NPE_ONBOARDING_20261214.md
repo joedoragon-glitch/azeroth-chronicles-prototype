@@ -8,7 +8,9 @@ All five regions share the full-screen desktop and landscape phone map. Use regi
 
 Supplies links to inventory and retains gathering alongside Barracks. Skill instructors retain the journal. The Captain and journal open the same companion reference. Combat conditions are one scrollable bilingual reference. The Lifebinder residence belongs to a separate PR.
 
-Evidence for this continuation is source review and syntax checks only. No new automated or performance runs per owner direction. Earlier evidence does not validate these changes. Live desktop and landscape phone acceptance, all classes, save continuation and the earlier performance comparison remain pending. No release authorization.
+Continue functional and regression testing. Only the benchmark work remains paused for live comparison. See [current results and gaps](DEVELOPMENT_STATE.md). Earlier testing limits, release permissions and layout instructions below describe their original checkpoints only. Draft #954 has no merge or publication approval.
+
+## Historical checkpoints
 
 **Published foundation (#927): implemented, owner-accepted, merged and published.** [PR #927](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/927) integrated at [main `97e7956a`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/97e7956a9a4383438eac5f39ac57af6380d6c0ad) as dev.298. [main focused checks and Pages #49455243736](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49455243736) completed successfully on 15 December 2026 UTC (14 December local time). Hosted publication is verified; installed-PWA uptake and physical-device acceptance remain separate. The owner closed the extended PR-specific investigation and approved integration/publication on available evidence. This record is the authoritative NPE contract and historical evidence, not an instruction to resume the merged PR. Existing tutorial #868 remains the foundation; broader earned progression and physical-device acceptance remain separate under open [#866](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/866) and [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213).
 
@@ -25,7 +27,7 @@ This replaces the earlier recommendation that one manual form suffices for intro
 5. Guide first free Basic Barracks only after the tour in the recommended sequence. Keep independent legal construction, native quests/rewards, recovery and v4 compatibility intact.
 6. Advanced lessons (queue, target lock, talents, gathering) when relevant. Do not force completion of every teaching variation or strand a player who advances independently.
 
-**Current implementation and acceptance:** #954 includes field-first two-form practice for all four classes, shared guided Millhaven tour, Recall, first Barracks and contextual Rank 3 doctrine. The Rogue tap receipt and four-class EN/ES introductory receipt tests passed at `6e127d14` ([focused run #50146332011](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50146332011)); two renderer-related tests failed. The native tour-routing test covers the three conventional classes with controlled visit facts; earned four-class tours remain unverified. Progressive Barracks organization is now first-visit work; deeper visual review and owner play feedback are second-visit work. No merge or publication authorized.
+**Earlier implementation and acceptance:** #954 includes field-first two-form practice for all four classes, shared guided Millhaven tour, Recall, first Barracks and contextual Rank 3 doctrine. The Rogue tap receipt and four-class EN/ES introductory receipt tests passed at `6e127d14` ([focused run #50146332011](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50146332011)); two renderer-related tests failed. The native tour-routing test covers the three conventional classes with controlled visit facts; earned four-class tours remain unverified. Progressive Barracks organization is now first-visit work; deeper visual review and owner play feedback are second-visit work. No merge or publication authorized.
 
 ## Earlier owner direction (superseded where inconsistent)
 
@@ -134,22 +136,22 @@ Character selection is the owner's visual reference. Use the shared phone menu v
 - Elsewhere regular phone dialogs retain 17 / 13 / 12 px. Standard retains roomier spacing. Preserve 44 px minimum primary tap targets and 16 px native text entry for iPhone focus. Allow wrapping and scrolling.
 - Long reading uses dedicated prose sizes and HUD indicators preserve play space. See the desktop decision below for desktop dialogs. Document a functional reason for further exceptions.
 
-The owner's dev.308 iPhone screenshots show oversized Playtest tools content while the title, Back and character cards remain proportional. WebKit automatic text inflation is the likely explanation. Set text-size-adjust to 100% including the WebKit form at the root so the browser respects authored sizes across rotation. No change to viewport zoom, save data or preferences. Source review only by owner direction. Live iPhone comparison of both screens after rotation remains open.
+The owner's dev.308 iPhone screenshots show oversized Playtest tools content while the title, Back and character cards remain proportional. WebKit automatic text inflation is the likely explanation. Set text-size-adjust to 100% including the WebKit form at the root so the browser respects authored sizes across rotation. No change to viewport zoom, save data or preferences. This checkpoint covered source review only. Live iPhone comparison of both screens after rotation remains open.
 
 ## 18 December — landscape Quest Board and submenus (#954)
 
-The Spanish Rogue screenshot showed one oversized card below a full-width introduction, mixed-language progress and overlapping touch controls. The Board and journal now place the story summary beside the objectives when the content area has at least 466 CSS px. Narrower panels stack. Rescue cards show the objective or resolved progress, including outstanding guardian requirements. Open the quest for the complete briefing, progress, Track quest and Navigate. Local and all-region side quests, completed lists and quest detail actions use wrapping grids. Back stays outside the single scrolling content area. No new quest state or changes to navigation, tutorial credit, rewards or persistence.
+The Spanish Rogue screenshot showed one oversized card below a full-width introduction, mixed-language progress and overlapping touch controls. The journal alone retains the story summary and places it beside the objectives when the content area has at least 466 CSS px. Narrower panels stack. Rescue cards show the objective or resolved progress, including outstanding guardian requirements. Open the quest for the complete briefing, progress, Track quest and Navigate. Local and all-region side quests, completed lists and quest detail actions use wrapping grids. Back stays outside the single scrolling content area. No new quest state or changes to navigation, tutorial credit, rewards or persistence.
 
 Landscape phone menus at widths of 560 CSS px and up use the safe viewport. The later 18 December touch decision below removes the earlier reservation for joystick and Confirm. Preserve the existing tap areas and let content wrap rather than reducing the type scale. Spanish quest counters, active status and rescue progress use localized text.
 
-Source review only by owner direction. Device acceptance remains open for the Board and nested screens, including direct selection, scrolling, Back and the Spanish Rogue example. No merge or publication.
+This checkpoint covered source review only. Device acceptance remains open for the Board and nested screens, including direct selection, scrolling, Back and the Spanish Rogue example. No merge or publication.
 
 ## 18 December — desktop and Chromebook dialogs (#954)
 
 Owner decision supersedes the former left-side desktop action panel. Center all shared dialogs, including nested menus, in the usable window. The desktop experience is still selected by platform preference and input capabilities. Narrowing a desktop window reflows its contents without switching to phone controls.
 
 - Size dialogs by content. Short prompts stay compact. Catalogs, settings and long lists can fill two columns, with full rows for section headings, notes, file pickers, name fields and actions explicitly marked wide. Reading pages retain a comfortable line length.
-- On the Board, journal, map and character sheet, place information beside the actions when space permits. Narrow panels stack. Preserve the 3:2 map, existing scroll container, Back outside the scrolling content, and original action order. Keyboard traversal remains sequential in display order. No new key bindings or mouse handlers.
+- On the Board, journal, map and character sheet, place information beside the actions when space permits. Narrow panels stack. Use the full-screen map. Preserve the existing menu scroll container, Back outside the scrolling content, and original action order. Keyboard traversal remains sequential in display order. No new key bindings or mouse handlers.
 - Match the desktop class picker hierarchy in each density. Standard uses 20 px titles, 15 px labels and 13 px details. Compact retains its responsive title, 13.5 px buttons and 12 px details. Keep native text entry at 16 px and primary controls at least 44 px high. Existing HUD placement and saved preferences are unchanged.
 
 Desktop layout rules live in styles/desktop.css. Shared density rules still load in styles/phone.css. Source review only under the existing owner testing decision. Desktop and Chromebook visual and input acceptance remains open, including shorter windows, nested dialogs and Spanish text. The prior desktop Pixi loading timeout is a separate outstanding live check.
@@ -158,7 +160,7 @@ Desktop layout rules live in styles/desktop.css. Shared density rules still load
 
 The shared menu actions already accept taps. Remove the redundant fixed menu joystick, its selection loop, the separate Confirm control and the two reserved side margins. Hide gameplay movement and Interact while any modal is open. Opening a submenu keeps them hidden. Closing the last dialog returns control to the existing gameplay input system. Keep Back, native controls, map taps, outside-tap dismissal rules, keyboard navigation, and explicit confirmations such as save replacement.
 
-Character stats and actions share a row in landscape when space permits. Larger lists, choices and forms can use the freed width. Maintain safe insets, content scrolling and compact prompts. Existing regression expectations updated to reflect the revised controls. No new tests or runs by owner direction. Actual phone acceptance remains pending.
+Character stats and actions share a row in landscape when space permits. Larger lists, choices and forms can use the freed width. Maintain safe insets, content scrolling and compact prompts. Existing regression expectations updated to reflect the revised controls. No runs at that checkpoint. Actual phone acceptance remains pending.
 
 NPC conversations and nested services use the same touch actions. Interact and approach-on-tap both reach the shared interaction handler. A nearby NPC can open a dialog on pointer release, so consume the trailing world click without dismissing that dialog. A separate outside press still dismisses eligible dialogs. Source review only. Verify both entry routes, service selection and Back on device.
 
@@ -166,7 +168,7 @@ NPC conversations and nested services use the same touch actions. Interact and a
 
 Owner selected concept 2. A single static WebP emblem sits above the desktop menu or beside the landscape phone menu. The native buttons remain localized, with a gold marker for the primary action, pointer hover or keyboard focus. Continue appears with a valid save. Saved Games (Partidas guardadas) remains available for import, backup and recovery even on first launch. Keep the existing loading, update, recovery and backup notices. No changes to saves or world rendering.
 
-Source review only. No new tests or runs. Live desktop and landscape phone acceptance remains pending, including short screens, keyboard focus, Spanish and recovery notices.
+That checkpoint covered source review only. Live desktop and landscape phone acceptance remains pending, including short screens, keyboard focus, Spanish and recovery notices.
 
 ## 18 December — Supplies scope clarification (#954)
 

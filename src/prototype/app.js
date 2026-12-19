@@ -3552,8 +3552,13 @@
     if (practice === 'recall')
       return { sequenceLesson: true, control: 'recall-button',
         text: say('Use Recall to call your companions back.', 'Usa Reagrupar para llamar a tus compañeros.') };
-    if (game.guidedTownTourActive() && game.s.quests['quest-barracks']?.recallPracticed)
+    // Early Recall can start the town tour before the player meets a hostile.
+    // The tour may suppress text, but must never lock the field skill controls.
+    if (game.guidedTownTourActive() && game.s.quests['quest-barracks']?.recallPracticed) {
+      if (adaptivePhone() && !town && !npeDone('combatIntro') && npeNearbyHostiles().length)
+        markNpe('combatIntro');
       return null;
+    }
     if (npeDone('guidedSequence') && (game.s.expeditionRank || 1) >= 3 &&
         !npeDone('doctrine') && !town && game.squadDoctrineLabel().active)
       return {

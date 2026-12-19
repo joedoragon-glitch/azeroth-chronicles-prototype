@@ -90,3 +90,7 @@ A green CI result means: **no material synchronous CPU regression was detected u
 ## PR #954 measurement investigation, 18 December 2026
 
 [Original attempts](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50412906286) held at 8 actors (baseline dispersion) and 24 actors (median 3.95 → 5.35 ms), then at 48 actors (9.40 → 14.00 ms). The repeat cleared 24 actors (9.35 → 9.00 ms). The identical baseline changed substantially across runners. The cover fixture clears NPCs, and the only renderer change selects an NPC marker. These results alone cannot identify a gameplay slowdown. Fenced v3 tests the queueing hypothesis on both trees and additionally gates the synchronized cycle. Preserve both earlier attempts. Same-source splits of ordered samples are diagnostic only and never substitute for the independent comparison or a hardware test.
+
+## Draft #954 — 19 December 2026
+
+Keep the existing measurements for comparison with a future live playtest. Desktop Pixi loading remains unverified. Do not infer a player slowdown or a runner-only problem from the timeout. Continue functional regressions without launching additional benchmarks.

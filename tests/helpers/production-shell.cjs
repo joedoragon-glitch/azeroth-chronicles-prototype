@@ -18,11 +18,16 @@ function shell(language, heroClass = 'paladin', options = {}) {
     },
     { get: (o, k) => o[k] || (() => {}) },
   );
-  function el() {
+  function el(tag = '') {
     const classes = new Set(),
       attributes = new Map();
     let content = '';
     return {
+      tag, clientWidth: 800, clientHeight: 310,
+      remove() { if (this.parent) this.parent.children = this.parent.children.filter(x => x !== this); },
+      querySelectorAll(selector) {
+        return this.children.filter(x => x.tag === selector);
+      },
       firstChild: { textContent: '' },
       dataset: {},
       hidden: false,
@@ -52,6 +57,7 @@ function shell(language, heroClass = 'paladin', options = {}) {
         this.onfocus?.();
       },
       append(...x) {
+        for (const child of x) if (typeof child === "object") child.parent = this;
         this.children.push(...x);
       },
       replaceChildren(...x) {
@@ -66,10 +72,12 @@ function shell(language, heroClass = 'paladin', options = {}) {
       getAttribute(name) {
         return attributes.get(name) ?? null;
       },
-      querySelector: () => ({ textContent: '' }),
+      querySelector(selector) {
+        return selector === 'button' ? this.querySelectorAll(selector)[0] : {textContent: ''};
+      },
       scrollIntoView() {},
       click() {
-        if (!this.disabled) this.onclick?.();
+        if (!this.disabled) this.onclick?.({currentTarget:this});
       },
       getBoundingClientRect: () => ({ left: 12, top: 670, width: 110, height: 110 }),
       setPointerCapture() {},
@@ -81,6 +89,7 @@ function shell(language, heroClass = 'paladin', options = {}) {
     storage.set('azeroth-v4-normal', JSON.stringify(initial.snapshot()));
   storage.set('azeroth-display-language-v1', language);
   const scope = {
+    ResizeObserver: class { observe() {} disconnect() {} },
     Campaign: C,
     console,
     performance: { now: options.now || (() => 0) },

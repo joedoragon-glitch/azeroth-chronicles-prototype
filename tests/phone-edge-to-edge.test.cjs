@@ -48,7 +48,7 @@ test('the mounted game receives correctly rotated insets without reload or resiz
   assert(inline, 'missing inline frame initializer');
   const handlers = new Map();
   const props = new Map();
-  const gameRoot = { style: { setProperty: (key, value) => props.set(key, value) } };
+  const gameRoot = { style: { getPropertyValue: key => props.get(key) || '', setProperty: (key, value) => props.set(key, value) } };
   const frame = {
     contentDocument: { documentElement: gameRoot },
     addEventListener: (name, fn) => handlers.set('frame:' + name, fn),

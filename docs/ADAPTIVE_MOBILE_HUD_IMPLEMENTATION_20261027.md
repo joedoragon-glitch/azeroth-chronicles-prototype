@@ -1,5 +1,9 @@
 # Adaptive Mobile HUD — Four-Phase Implementation Tracker
 
+## Draft #954 continuation — 19 December 2026
+
+The merged #944 gameplay rules below remain the baseline. Earlier implementation tasks and resume instructions are historical. The floating joystick controls field movement. All phone menus, NPCs and submenus use direct selection and scrolling. Early Recall must leave the first field skill accessible on meeting enemies outside town even during the tour. See [current evidence and acceptance gaps](DEVELOPMENT_STATE.md).
+
 ## 17 December 2026 — approved definitive Adaptive gameplay HUD (merged #944)
 
 This section supersedes October's Classic-default, Fixed-default, indefinite dual-mode and no-hiding presentation requirements for the new candidate. Historical descriptions and evidence below remain valid for their dated implementation, not instructions to retain obsolete behavior. The owner approved the following design for #944; `a79c0bb` is the historical pre-redesign baseline, not the current runtime. The goal is a clean world view without lost input, hidden required tutorial controls or surprise changes to gameplay.

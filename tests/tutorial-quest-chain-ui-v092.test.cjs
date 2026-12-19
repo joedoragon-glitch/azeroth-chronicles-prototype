@@ -56,7 +56,8 @@ for (const language of ['en', 'es']) {
   assert(g.s.quests['quest-tutorial-board'].mapOpened);
   const cellar = g.mapDestinations().find((place) => place.family === 'side-vale-cellars');
   assert(cellar, 'real cellar entrance is a native map destination');
-  const row = buttons().find((x) => x.textContent.includes(cellar.name));
+  const row = e.get('modal-description').querySelectorAll('button').find(x =>
+    x.title === tr(cellar.name, 'Antiguas bodegas del huerto'));
   assert(row && !row.disabled, cellar.name);
   row.click();
   const go = buttons()[0];
@@ -317,3 +318,45 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   press('Resource expeditions');
 }
 console.log('PASS four-class town service visits, v4 resume, recovery and Full Barracks access');
+
+// A skip is a saved teaching choice. It must not simulate earned progression.
+for (const language of ['en', 'es']) {
+  const {scope, elements, storage} = shell(language, language === 'es' ? 'rogue' : 'paladin');
+  const game = scope.Prototype.game;
+  game.s.discovered['npe:v1:enabled'] = game.s.discovered['npe:v1:guidedSequence'] = true;
+  const captain = game.zone().npcs.find(n => n.kind === 'recruiter');
+  Object.assign(game.hero, {x: captain.x, y: captain.y});
+  scope.Prototype.updateHUD();
+  elements.get('touch-interact-button').click();
+  const skip = () => elements.get('modal-actions').children.find(b =>
+    b.textContent === (language === 'es' ? 'Omitir tutorial' : 'Skip tutorial')).click();
+  const gold = game.hero.gold;
+  skip();
+  assert(!game.tutorialSkipped());
+  elements.get('close-button').click();
+  assert(!game.tutorialSkipped());
+  skip();
+  skip();
+  const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v4-normal')));
+  restored.checkQuests();
+  assert(restored.tutorialSkipped());
+  assert.equal(restored.activeTutorialQuests().length, 0);
+  assert.equal(restored.tutorialTownVisit(), null);
+  assert.equal(restored.barracksBuildCost(), 0);
+  assert.equal(restored.hero.gold, gold);
+  assert.equal(restored.hero.level, 1);
+  assert(!restored.s.rescued.thorn && !restored.s.quests['quest-barracks'].paid);
+  assert(restored.s.quests['quest-1'].active);
+}
+for (const mode of ['normal','nightmare']) {
+  const g = new Campaign(mode);
+  const sunset = () => {
+    const cycle = Campaign.rules.dayCycle;
+    g.s.clock = cycle.nightAt - cycle.twilightSeconds - 0.1;
+    g.advanceDaylight(0.2);
+  };
+  sunset();
+  sunset();
+  assert.equal(g.notices.filter(n => n.text === 'Monsters grow stronger at night.').length, mode === 'normal' ? 1 : 0);
+}
+console.log('PASS confirmed Captain skip, v4 resume and first sunset');
