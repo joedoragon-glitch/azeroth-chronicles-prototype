@@ -386,7 +386,7 @@
               reason ||
                 (camp?.progress >= 4
                   ? 'Reuse this camp for recovery and companion services.'
-                  : (camp ? 'No extra cost' : cost ? cost + ' crowns' : 'First Barracks FREE') +
+                  : (camp ? 'No extra cost' : cost ? cost + ' crowns' : (getLanguage() === 'es' ? 'Primer cuartel' : 'First Barracks')) +
                     (game.hero.class === 'rogue'
                       ? ' · an idle active Charmed companion builds outside. Recovery switches when finished.'
                       : ' · one Soldier or Ranger builds outside. Recovery switches when finished.')),
@@ -3088,7 +3088,7 @@
         ranger: 'Your Ranger fights from range. Your Soldier companion handles close combat, while your Ranger companion attacks and heals. Recall brings both companions back to you.',
       };
       const rogueIntro = charmReady
-        ? 'Your Rogue has a Charmed ally who can fight, gather and build. Practice Recall together before establishing your free Barracks.'
+        ? 'Your Rogue has a Charmed ally who can fight, gather and build. Practice Recall together before establishing your first Barracks.'
         : charmOwned
           ? 'Your Rogue has already Charmed a monster, but no Charmed companion is living and active. Recover a fallen ally at the Captain or Charm another eligible monster before practicing Recall.'
           : 'As a Rogue, you have the ability to turn certain monsters into your companions.\n\nWhen your automatic bell attack hits an eligible primary target, you normally have a 12% chance to charm it before damage, even if the hit would kill it.\n\nIf you succeed, it will stop being your enemy and join you.';
@@ -3096,7 +3096,7 @@
         rogue && !charmOwned && !charmReady ? 'Charm' : 'Meet your company',
         showPracticed
           ? guided && visit ? tourExplanation
-            : 'Recalled!\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\nPress Recall again to cancel early; the button shows when it is active.\n\nNext: build your first Barracks for FREE.'
+            : 'Recalled!\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\nPress Recall again to cancel early; the button shows when it is active.\n\nNext: your first Barracks.'
           : fieldPractice
             ? step === 'practice-charged'
               ? say('Hold your first skill until it charges. Release it against a monster, then come back.',
@@ -3149,11 +3149,25 @@
       );
     }
     function barracksBasics(back = closeMenu) {
+      const g = getGame(), es = getLanguage() === 'es',
+        price = Campaign.rules.balance.barracks.buildCost,
+        offer = es
+          ? `Me sobra equipo de campaña. Llévatelo y no gastarás ni una corona en tu primer cuartel. Puedes levantar más donde te hagan falta. Cada uno te costará ${price} coronas.`
+          : `I’ve got camp gear to spare. Take it and your first Barracks won’t cost you a crown. You can build more wherever you need them. Each one costs ${price} crowns.`;
+      if (g.guidedBarracksSite()) {
+        const site = g.questDestination('quest-barracks');
+        return openMenu('Meet your company', offer + '\n\n' +
+          (es ? 'Cruza el arroyo. Hay un claro en la curva, antes del puente de piedra.'
+              : 'Cross the creek. There’s a clearing at the bend before the stone bridge.'),
+          [action(es ? 'Ir a la curva' : 'Walk to the bend',
+            () => storyNavigate(site, es ? 'la curva' : 'the bend', null, 'first-company')),
+           action(es ? 'Ir por mi cuenta' : 'Go on my own', closeMenu)], back);
+      }
       openMenu(
         'Meet your company',
-        getGame().hero.class === 'rogue'
-          ? 'Leave town. Find clear, safe ground off the road.\nAn idle eligible Charmed companion builds the first Barracks for FREE.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.'
-          : 'Leave town. Find clear, safe ground off the road.\nOne idle Soldier or Ranger builds the first Barracks for FREE.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.',
+        offer + '\n\n' + (es
+          ? 'Sal del pueblo. Busca terreno despejado y seguro fuera del camino. Curar heridas cuesta 30 coronas.'
+          : 'Leave town. Find clear, safe ground off the road. Treat wounds costs 30 crowns.'),
         [action("Let's go", closeMenu)],
         back,
       );
@@ -3167,8 +3181,8 @@
           ['quest-barracks', 'quest-tutorial-board', 'quest-tutorial-gather'].some(id => !g.s.quests[id]?.paid)) {
         const label = es ? 'Omitir tutorial' : 'Skip tutorial';
         items.push(action(label, () => openMenu(label,
-          es ? '¿Omitir las lecciones pendientes en esta aventura? Conservarás tu progreso y tu primer cuartel seguirá siendo gratis.'
-             : 'Skip the remaining lessons for this adventure? You keep your progress and your first Barracks is still free.',
+          es ? '¿Omitir las lecciones pendientes en esta aventura? Conservarás tu progreso y no tendrás que pagar por tu primer cuartel.'
+             : 'Skip the remaining lessons for this adventure? You keep your progress and you still won’t pay for your first Barracks.',
           [action(es ? 'Seguir con el tutorial' : 'Keep tutorial', back), action(label, skipLessons)], back)));
       }
       return items;
@@ -3235,6 +3249,11 @@
     function partyMenu(back = closeMenu) {
       const g = getGame(),
         tutorial = g.s.quests['quest-barracks'];
+      // After the last town stop, go straight to the Captain's assignment.
+      if (g.guidedTownTourActive() && g.tutorialStage() === 'brief-barracks') {
+        g.briefBarracks();
+        return barracksBasics(back);
+      }
       if (tutorial && !tutorial.paid &&
           ((g.s.expeditionRank || 1) === 1 || g.guidedTownTourActive()) &&
           ['captain', 'charm', 'practice-normal', 'practice-charged', 'return-captain', 'recall', 'brief-barracks', 'tour-board', 'tour-supplies', 'tour-refuge'].includes(g.tutorialStage()))

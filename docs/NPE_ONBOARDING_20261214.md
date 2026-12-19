@@ -1,5 +1,15 @@
 # New player experience — 14 December 2026
 
+## First Barracks at the Millhaven bend · 19 December 2026 · unpublished candidate
+
+In dev.316 the ordinary placement search could find a legal plot from the Captain's position. For the active guided assignment only, the hero must reach the bend across the creek before North Bridge (within 165 units of 1330,1000). The actual foundation must also fit a clearing beside the bend and pass normal road, terrain, obstacle and route checks. The ordinary search cannot substitute a town plot or a dungeon camp during this step.
+
+The Captain offers spare camp gear and explains that additional Barracks cost 20 crowns each, read from the balance rules. Show the route in town and offer an optional walk across the creek. Only highlight the hero panel and explain the build command when a valid plot and builder are available at the site. The first action carries no price label. Placing the first foundation still costs zero and subsequent orders show the ordinary price. Completion leads back to the Quest Board without crediting the later map lesson.
+
+Keep independent pre-briefing builds, skip, existing foundations, non-enrolled saves and later town construction under ordinary rules. Reuse the v4 briefing and construction state. Recreate directions on load without starting movement.
+
+Reproduce with `node tests/tutorial-quest-chain-ui-v092.test.cjs` for all four classes and `node tests/companion-onboarding-ui.test.cjs` for both languages. Controlled positioning and a Spanish Chromium phone viewport verified the cue change and price labels. Physical-device acceptance and a full earned playthrough remain open.
+
 ## Field controls and objective visibility · 19 December 2026 · candidate
 
 Remove the unused order-button from the page template. Keep direct taps, Interact, keyboard commands and explicit confirmations for consequential choices. The owner retained the existing 115-unit Interact threshold. The proposed increase was withdrawn.

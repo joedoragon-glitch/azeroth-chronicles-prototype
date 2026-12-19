@@ -9,6 +9,10 @@
   const clone = (x) => JSON.parse(JSON.stringify(x)),
     clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
     dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  // Millhaven's outbound road turns here, between the creek and North Bridge.
+  const firstCompanyBend = Object.freeze({
+    id: 'first-company-bend', kind: 'landmark', name: 'Millhaven road bend', x: 1330, y: 1000,
+  });
   const classes = R.balance.classes;
   // Foundations are movement/company metadata, not playable-class admission.
   // A fifth class can declare a foundation without joining New Game, saves
@@ -1324,6 +1328,11 @@
         // even if the player built independently before visiting the Captain.
         if (this.hasAnyBarracks())
           return nearest(z.buildings.filter((b) => b.kind === 'barracks' && b.progress < 4)) || null;
+        if (this.guidedBarracksSite()) {
+          if (this.zoneId === 'vale') return firstCompanyBend;
+          return z.npcs.find(n => this.isDungeon() ? n.kind === 'exit' :
+            n.kind === 'transport' && n.direction === -1) || null;
+        }
         const visit = this.tutorialTownVisit();
         if (visit) {
           const target = z.npcs.find(n => visit === 'board' ? n.kind === 'quests' && n.id === 'board'
@@ -1467,7 +1476,10 @@
               ? 'Construction in progress · keep an eligible companion assigned until complete'
               : 'Construction paused · assign an available companion at your unfinished Barracks.';
           case 'barracks':
-            return 'Find clear, safe ground off the road for your first Basic Barracks (FREE).';
+            if (this.guidedBarracksSite()) return this.atBarracksBend()
+              ? 'Use the Captain’s camp gear for your first Barracks.'
+              : this.barracksDirections();
+            return 'Find clear, safe ground off the road for your first Basic Barracks.';
           default:
             return "Continue the Captain's briefing for the next step.";
         }
@@ -3038,6 +3050,7 @@
         return this.hero.class === 'rogue'
           ? 'An idle active Charmed companion is needed to build. Recall workers or recover a fallen companion first.'
           : 'An idle active Soldier or Ranger is needed to build. Recall workers or recover a fallen companion first.';
+      if (!camp && this.guidedBarracksSite()) return this.barracksDirections();
       if (!camp && this.hero.gold < this.barracksBuildCost())
         return 'Not enough crowns to build a Barracks (' + this.barracksBuildCost() + ' needed).';
       return '';
@@ -3068,20 +3081,45 @@
       return true;
     }
 
+    // Only the Captain's guided first placement owns this location. Leave
+    // independent construction, existing foundations and skipped lessons alone.
+    guidedBarracksSite() {
+      const q = this.s.quests['quest-barracks'];
+      return this.s.discovered['npe:v1:guidedSequence'] === true &&
+        !!q?.barracksBriefed && q.active && !q.paid && !this.tutorialSkipped() &&
+        !this.hasAnyBarracks();
+    }
+    atBarracksBend() {
+      return this.zoneId === 'vale' && dist(this.hero, firstCompanyBend) <= 165;
+    }
+    barracksDirections() {
+      return this.zoneId === 'vale'
+        ? 'Cross the creek and stop at the bend before the stone bridge.'
+        : 'Return to Millhaven in Greenwood Vale.';
+    }
     // Shared native placement search: no spending, worker assignment or feedback.
     findBarracksPlot(anchor = this.hero) {
       if (this.isDungeon()) return null;
+      const guided = this.guidedBarracksSite();
+      if (guided && !this.atBarracksBend()) return null;
       const zone = this.zone(),
         origin = { x: anchor.x + 130, y: anchor.y },
-        candidates = [origin];
-      for (const radius of [85, 145, 205, 275, 355, 440])
-        for (let j = 0; j < 24; j++) {
-          const angle = (j * Math.PI) / 12;
-          candidates.push({
-            x: origin.x + Math.cos(angle) * radius,
-            y: origin.y + Math.sin(angle) * radius,
-          });
-        }
+        // Prefer the grass between the roads. Try the opposite shoulder if
+        // terrain or an older save occupies that clearing. Never relax clearance.
+        candidates = guided
+          ? [{ x: 1410, y: 800 }, { x: 1190, y: 1160 }, { x: 1460, y: 805 },
+             { x: 1210, y: 1190 }, { x: 1390, y: 780 }, { x: 1240, y: 1220 }]
+          : [origin];
+      if (!guided) {
+        for (const radius of [85, 145, 205, 275, 355, 440])
+          for (let j = 0; j < 24; j++) {
+            const angle = (j * Math.PI) / 12;
+            candidates.push({
+              x: origin.x + Math.cos(angle) * radius,
+              y: origin.y + Math.sin(angle) * radius,
+            });
+          }
+      }
       return candidates.find(
         (point) =>
           !this.blocked(point.x, point.y, this.zoneId, 50) &&
@@ -3094,7 +3132,7 @@
           this.route(anchor, point).length > 0,
       ) || null;
     }
-    // Presentation gate only. Never use this to prohibit independent construction.
+    // Presentation gate. Ordinary construction retains its independent rules.
     tutorialBarracksEligible() {
       if (
         this.s.mode === 'arena' ||
@@ -3103,6 +3141,7 @@
         this.s.challenge?.gameOver ||
         this.isDungeon() ||
         this.tutorialStage() !== 'barracks' ||
+        (this.guidedBarracksSite() && !this.atBarracksBend()) ||
         this.s.recallActive ||
         this.refugeThreat() ||
         this.hero.gold < this.barracksBuildCost()
@@ -3121,6 +3160,7 @@
       const builder = this.availableLabor()[0],
         cost = this.barracksBuildCost();
       if (!builder) return false;
+      if (this.guidedBarracksSite() && !this.tutorialBarracksEligible()) return false;
       const p = this.findBarracksPlot(anchor);
       if (!p) {
         this.say('No clear plot for barracks nearby. Move away from the road and try again.');
@@ -4024,8 +4064,8 @@
         region: 'vale',
         name: 'Your First Company',
         objective: this.hero.class === 'rogue'
-          ? 'Meet the Captain, Charm an eligible monster, practice Recall with your companion, then build your first Basic Barracks (free).'
-          : 'Meet the Captain, try Recall squad, then build your first Basic Barracks (free).',
+          ? 'Meet the Captain, Charm an eligible monster, practice Recall with your companion, then build your first Basic Barracks.'
+          : 'Meet the Captain, try Recall squad, then build your first Basic Barracks.',
         gold: 0,
         xp: 0,
         index: -1,
@@ -4982,7 +5022,10 @@
         } else if (h.order.type === 'move') {
           // Current map navigation only. Legacy hero 'attack' never enters
           // the active manual Skill 1 or passive-basic combat pathways.
-          const target = h.order;
+          // The Captain's explicit walk follows the road over the creek.
+          // A manual takeover drops the entire transient order as usual.
+          if (h.order.creekTurn && dist(h, h.order.creekTurn) <= 25) delete h.order.creekTurn;
+          const target = h.order.creekTurn || h.order;
           if (Number.isFinite(target.x) && Number.isFinite(target.y) && !target.neutral) {
             if (dist(h, target) > 25)
               this.follow(

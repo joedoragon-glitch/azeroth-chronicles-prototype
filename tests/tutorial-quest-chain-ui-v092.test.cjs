@@ -304,10 +304,52 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
     assert.equal(restored.tutorialStage(), g.tutorialStage(), cls + ' resume after ' + stop);
   }
   assert.equal(g.tutorialStage(), 'brief-barracks');
-  s.Prototype.closeMenu();
-  g.briefBarracks();
+  visit(g.questDestination('quest-barracks'));
+  const briefing = e.get('modal-description').textContent;
+  assert(briefing.includes('stone bridge') && briefing.includes('camp gear'));
+  assert(briefing.includes('build more') && briefing.includes(Campaign.rules.balance.barracks.buildCost + ' crowns'));
+  assert(!briefing.includes('FREE'));
   g.s.recallActive = false;
-  const base = finishBarracks(g);
+  assert(g.guidedBarracksSite());
+  assert(!g.build(), 'the Captain’s location cannot start the guided build');
+  assert(!g.tutorialBarracksReady());
+  assert(!e.get('menu-button').classList.contains('tutorial-highlight'));
+  const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v4-normal')));
+  restored.s.recallActive = false;
+  assert(!restored.build(), 'the site survives a v4 reload');
+  assert.equal(restored.questDestination('quest-barracks').id, 'first-company-bend');
+  restored.skipTutorial();
+  assert(restored.build(), 'skipping restores ordinary placement in town');
+  press('Walk to the bend');
+  assert(g.hero.order?.navigation);
+  assert(!g.s.quests['quest-tutorial-board'].navigationUsed);
+  let crossed = false;
+  for (let i = 0; i < 240 && g.hero.order; i++) {
+    g.tick(0.05);
+    if (Math.hypot(g.hero.x - 1107, g.hero.y - 765) < 40) crossed = true;
+  }
+  assert(crossed, 'route follows the creek crossing');
+  assert(g.atBarracksBend() && !g.hero.order);
+  assert(g.tutorialBarracksReady(), cls + ' ready at the bend');
+  const balance = g.hero.gold;
+  e.get('menu-button').click();
+  assert.equal(buttons()[0].textContent, 'Establish Basic Barracks');
+  press('Establish Basic Barracks');
+  assert.equal(g.hero.gold, balance);
+  const base = g.zone().buildings.find(b => b.kind === 'barracks');
+  assert(!g.inMillhavenSanctuary(base));
+  assert(g.distanceToRoad(g.zone(), base) >= 175);
+  assert(!g.guidedBarracksSite(), 'only the first construction is bound to this site');
+  for (let i = 0; i < 320 && base.progress < 4; i++) g.tick(0.05);
+  assert(base.progress >= 4, cls + ' builder can reach the plot and finish');
+  assert(g.s.quests['quest-tutorial-board'].active);
+  assert.equal(g.questDestination('quest-tutorial-board').id, 'board');
+  e.get('menu-button').click();
+  assert.equal(buttons()[0].textContent, 'Establish Basic Barracks · 20 crowns');
+  const ordinary = Campaign.restore(g.snapshot());
+  Object.assign(ordinary.hero, { x: 810, y: 730, gold: 20 });
+  assert(ordinary.build(), 'a second Barracks can still be ordered in town');
+  assert.equal(ordinary.hero.gold, 0);
   visit(base);
   press('Recovery');
   if (cls === 'rogue') {
