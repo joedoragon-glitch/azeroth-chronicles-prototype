@@ -2796,7 +2796,7 @@
       }
       ctx.shadowBlur = 0;
     }
-    function drawPixiNameplates() {
+    function drawPixiNameplates(townCue) {
       const zone = game.zone(),
         records = [];
       const add = (list, kind) => {
@@ -2930,22 +2930,26 @@
           ctx.shadowBlur = 0;
         }
         if (kind === 'enemy' && !slot) drawCombatName(ctx, e, p, null);
-        if (kind === 'npc' && millhavenCue(e)) drawQuestCue(p);
+        if (kind === 'npc' && millhavenCue(e, townCue)) drawQuestCue(p);
       }
       ctx.restore();
     }
-    function millhavenCue(entity) {
-      if (game.zoneId !== 'vale') return false;
-      // The two existing ! cues serve the tutorial's real current chapter,
-      // not an arbitrary party-size rule or an unrelated discovery marker.
-      const visit = game.tutorialTownVisit();
-      if (visit) return visit === 'board' ? entity.kind === 'quests' && entity.id === 'board'
-        : visit === 'supplies' ? entity.kind === 'supplier'
-        : entity.kind === 'rest' && entity.id === 'rest';
-      if (entity.kind === 'recruiter')
-        return game.tutorialStage() === 'captain' ||
-          game.tutorialStage() === 'brief-barracks';
-      if (entity.kind === 'quests' && entity.id === 'board') {
+    function millhavenCue(entity, townCue) {
+      if (!townCue) return false;
+      const board = entity.kind === 'quests' && entity.id === 'board';
+      const supplies = entity.kind === 'supplier';
+      const refuge = entity.kind === 'rest' && entity.id === 'rest';
+      const captain = entity.kind === 'recruiter';
+      if (!board && !supplies && !refuge && !captain) return false;
+      if (townCue.visit === undefined) townCue.visit = game.tutorialTownVisit();
+      if (townCue.visit === 'board') return board;
+      if (townCue.visit === 'supplies') return supplies;
+      if (townCue.visit === 'refuge') return refuge;
+      if (captain) {
+        const stage = game.tutorialStage(townCue.visit);
+        return stage === 'captain' || stage === 'brief-barracks';
+      }
+      if (board) {
         const chapter = game.s.quests['quest-tutorial-board'];
         return !!game.s.quests['quest-barracks']?.paid &&
           !!chapter && !chapter.paid &&
@@ -3011,6 +3015,8 @@
       ctx.restore();
     }
     function render() {
+      // Shared only within this draw. Resolve lazily at the first eligible site.
+      const townCue = game.zoneId === 'vale' ? {} : null;
       // Bounded by this one permitted draw. Never cache mutable attack shapes
       // between simulation steps or change warning/damage geometry.
       const warningFrameShapes = new Map();
@@ -3066,7 +3072,7 @@
             healthPlate(e, p, renderKind);
         }
         if (overlayMark) overlayMark('healthPlates');
-        drawPixiNameplates();
+        drawPixiNameplates(townCue);
         if (overlayMark) overlayMark('nameplates');
         // Reuse the bounded alpha-mask painter: no GPU readback or new texture.
         const overlayVisible = collectVisibleEntities();
@@ -3432,7 +3438,7 @@
             if (slot) ctx.fillText(name, slot.x, slot.y, Math.min(slot.width, width || slot.width));
             ctx.shadowBlur = 0;
           }
-          if (millhavenCue(e)) drawQuestCue(p);
+          if (millhavenCue(e, townCue)) drawQuestCue(p);
         }
         if (sceneryPlaceName(e) && worldLabelVisible(e)) {
           const slot = labelSlots.get(e);

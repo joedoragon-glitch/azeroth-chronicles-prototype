@@ -3880,7 +3880,7 @@
       if (!refugeVisited) return 'refuge';
       return null;
     }
-    tutorialStage() {
+    tutorialStage(knownVisit) {
       const p = this.s.quests['quest-barracks'];
       if (!p || p.paid) return 'complete';
       // A real construction started without the Captain still advances
@@ -3890,7 +3890,8 @@
       if (this.hero.class === 'rogue' && !this.activeLivingParty().some((u) => this.isCharmedCompanion(u)))
         return 'charm';
       if (!p.recallPracticed) return 'recall';
-      const visit = this.tutorialTownVisit();
+      // null means this pass already checked and found no tour destination.
+      const visit = knownVisit === undefined ? this.tutorialTownVisit() : knownVisit;
       if (visit) return 'tour-' + visit;
       return p.barracksBriefed ? 'barracks' : 'brief-barracks';
     }
