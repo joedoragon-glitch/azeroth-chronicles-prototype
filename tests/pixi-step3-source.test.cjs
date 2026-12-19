@@ -69,7 +69,8 @@ assert(
   'Canvas must expose its shared asset-safe visual contract',
 );
 assert(
-  canvas.includes('drawPixiNameplates();'),
+  canvas.includes('drawPixiNameplates(townCue);') &&
+    canvas.includes('millhavenCue(e, townCue)'),
   'World labels and recruitment cues must remain visible',
 );
 assert(

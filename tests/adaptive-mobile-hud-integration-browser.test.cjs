@@ -79,7 +79,8 @@ async function run(browserType, name, viewport, leftHand) {
     await page.waitForFunction(() => Prototype.game.s.quests['quest-barracks'].recallPracticed, null, {timeout:3000});
     assert(await page.evaluate(() => Prototype.game.s.quests['quest-barracks'].recallPracticed));
     await page.locator('#modal-actions button').first().tap();
-    await page.keyboard.press('Escape');
+    if (await visible('modal')) await page.keyboard.press('Escape');
+    assert(!await visible('modal'), 'dismiss the Captain without reopening Adventure');
     await page.evaluate(() => {
       const g = Prototype.game;
       Object.assign(g.hero,{x:1100,y:600,order:null,basicCd:100});
@@ -191,8 +192,8 @@ async function run(browserType, name, viewport, leftHand) {
     assert(gesture.moved.includes('translate(') && !gesture.moved.includes('translate(0px,0px)'),
       'floating gesture uses nonzero movement vector');
     await page.locator('#menu-button').tap();
-    assert.equal(await page.locator('#joystick').getAttribute('aria-hidden'), 'false',
-      'fixed joystick resumes in menus');
+    assert.equal(await page.locator('#joystick').getAttribute('aria-hidden'), 'true',
+      'menus hide gameplay movement');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#joystick').getAttribute('aria-hidden'), 'true');
     // The input preference is separate from the v4 save; both must survive refresh.

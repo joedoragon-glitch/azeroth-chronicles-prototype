@@ -16,7 +16,7 @@ function arena(rank, trained, critical) {
   const g = new Campaign('normal', 'rogue', () => 0.99);
   completeFieldOpening(g);
   g.s.mercyTime=0;
-  Object.assign(g.hero,{x:500,y:500,order:null});
+  Object.assign(g.hero,{x:500,y:1200,order:null});
   g.hero.skills=Array(8).fill(rank);
   g.hero.talents[1]=trained;
   const z=g.zone();
@@ -24,8 +24,10 @@ function arena(rank, trained, critical) {
   // The stationary endurance target avoids conflating balance with pursuit,
   // aggro reset and lethal damage in this clock-specific fixture.
   const foe=g.makeEnemy({species:'goblin',name:'Rotation fixture',level:1,
-    hp:1000000,damage:0,gold:0,xp:0},{x:590,y:500});
-  z.enemies=[foe]; g.engage(foe);
+    hp:1000000,damage:0,gold:0,xp:0},{x:590,y:1200});
+  z.enemies=[foe];
+  assert(!g.inMillhavenSanctuary() && !g.inMillhavenSanctuary(foe), 'combat fixture outside Millhaven sanctuary');
+  g.engage(foe);
   if (critical) g._criticalPartyNative=Native.createSession(Critical,Levels,{
     enabled:true,stream:{next(){return 0;}},
   });
@@ -51,9 +53,9 @@ for (const [rank,trained,critical] of [[1,0,false],[8,5,false],[8,5,true]]) {
       while(g.partyChargeProgress(h)<1) {
         tick();
         assert(g.partyChargeState(h) && !g.partyChargeState(h).interrupted);
-        assert(g.partyChargeNow()-start<1, 'fixed 0.65s preparation is finite');
+        assert(g.partyChargeNow()-start<g.skillPreparationTime(slot)+0.1, 'preparation is finite');
       }
-      assert(g.partyChargeNow()-start>=R.chargedSkills.holdSeconds-1e-8);
+      assert(g.partyChargeNow()-start>=g.skillPreparationTime(slot)-1e-8);
       g.clearPartyCharge(h);
     }
     assert(g.cast(slot,foe.id,charged),'eligible native release '+slot+'/'+charged);
@@ -61,7 +63,7 @@ for (const [rank,trained,critical] of [[1,0,false],[8,5,false],[8,5,true]]) {
     // Same form cannot be recast immediately.
     assert(!g.skillReady(slot,charged));
   };
-  const normal=[0,3,3,6,10,7,4,10,18], charged=[0,7,5,12,16,12,9,16,28];
+  const normal=[0,3,3,6,10,7,4,10,18], charged=[0,7,5,12,16,12,9,16,24];
   for(let i=1;i<=8;i++){
     close(g.skillCooldown(i),normal[i]*(1-trained*.04),'normal cooldown '+i);
     close(g.skillCooldown(i,true),charged[i]*(1-trained*.04),'charged cooldown '+i);

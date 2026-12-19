@@ -486,8 +486,11 @@
       }
 
       clearEncounterState(e, units = [this.hero, ...this.s.party]) {
+        this.clearMageSuppression(e);
         mobility.delete(e);
         returns.delete(e);
+        this.clearWeaken(e);
+        this.clearRogueEnemyConditions(e);
         for (const u of units) {
           if (u.keeperHeld === e.id) delete u.keeperHeld;
           if (e.deathRoll?.victim === (u === units[0] ? 'hero' : u.id)) delete u.deathRollHeld;
@@ -532,6 +535,7 @@
           'weakenFraction',
           'fractureUntil',
           'fractureFraction',
+          'mageFractures',
           'passiveAerialUntil',
           'passiveRepairReadyAt',
           'passiveVeteranUntil',
@@ -1378,6 +1382,7 @@
           alive = this.bossOwnedSummons(e).length,
           cap = this.bossSummonCap(e);
         return plans.map((plan, index) => {
+          if (this.magePlanSuppressed(e, plan)) return 0;
           if (e.family === 'citadel' && index === 3 && e.board) return 0;
           if (e.family === 'citadel' && index === 1 && !this.sentinelFormationOrders(e).length)
             return 0;
@@ -1417,6 +1422,7 @@
           !withdrawal &&
           e.family === 'citadel' &&
           !e.board &&
+          !this.magePlanSuppressed(e, plans[3]) &&
           dist(e, target) <= R.bossCadence.specialRange
         )
           return 3;
@@ -1435,7 +1441,16 @@
         // If every special is out of reach, resume closing distance.
         return -1;
       }
-      bossAttackTarget(e, fallback, index) {
+      bossTauntSelectable(e, plan, index) {
+        // Only target-selectable offensive geometries; authored victim
+        // selection, support, full rings and fixed arena patterns stay native.
+        return !!plan && !plan.selfDefense && !plan.royalTaxation &&
+          plan.angleDegrees !== 360 &&
+          !(e.family === 'archive' && index === 0 && e.hookedVictim) &&
+          !(e.family === 'cindermaw' && index === 4) &&
+          ['cone', 'sector', 'line', 'circle', 'volley', 'canister'].includes(plan.kind);
+      }
+      bossAttackTarget(e, fallback, index, allowTaunt = true) {
         const behavior = R.bossBehavior[e.family] || {},
           plan = R.attacks[e.family]?.[index];
         if (!plan || this.hero.hp <= 0 || !this.line(e, this.hero)) return fallback;
@@ -1447,8 +1462,9 @@
           (reach !== null && heroDistance > reach + 25)
         )
           return fallback;
-        // Authored hero-targeting remains authoritative. Targeted ground
-        // marks can occasionally challenge a protected backline as well.
+        if (allowTaunt && this.bossTauntSelectable(e, plan, index) &&
+            this.enemyTauntTargetAllowed(e)) return this.hero;
+        // Outside a lawful taunt, preserve authored hero/backline selection.
         const markBackline =
           plan.kind === 'circle' && fallbackDistance < 200 && heroDistance > fallbackDistance + 70;
         // The Keeper's chosen healer remains priority even for ground-targeted spells.
@@ -1723,6 +1739,7 @@
           );
         if (!combo) return [];
         const plan = R.attacks[e.family][combo.to];
+        if (this.magePlanSuppressed(e, plan)) return [];
         if (
           plan.kind === 'summon' &&
           (this.bossOwnedSummons(e).length >= this.bossSummonCap(e) || (e.summonCd || 0) > 0)
@@ -1801,7 +1818,7 @@
             ? Math.max(0, Math.min(plans.length - 1, indexOverride))
             : this.chooseBossAttack(e, target, withdrawal),
           actualTarget = selected < 0 ? null : this.bossAttackTarget(e, target, selected);
-        if (selected < 0) return false;
+        if (selected < 0 || this.magePlanSuppressed(e, plans[selected])) return false;
         if (e.family === 'archive' && selected === 0 && e.hookedVictim) {
           const held =
             e.hookedVictim === 'hero'
@@ -1813,7 +1830,10 @@
         if (e.family === 'archive' && plans[selected].sabotage) e.sabotageCd = 12;
         const built = this.buildBossAttack(e, selected, actualTarget, true);
         if (!built.first) return false;
-        const sequence = [...built.sequence, ...this.bossComboSequence(e, selected, actualTarget)];
+        // Keep the native fallback for fixed/victim-specific follow-up plans.
+        // Every queued beat is still built at the initial commitment.
+        const nativeTarget = this.bossAttackTarget(e, target, selected, false);
+        const sequence = [...built.sequence, ...this.bossComboSequence(e, selected, nativeTarget)];
         if (
           withdrawal &&
           [built.first, ...sequence].some((a) => !this.enemyWithdrawalPlan(e, a, a.index))
@@ -1837,6 +1857,10 @@
         e.lastAttackIndex = selected;
         e.sequence = sequence;
         e.telegraph = built.first;
+        // Equalisation's native healthiest-target commitment breaks current Taunt.
+        // A failed probe/plan never does; a fresh Taunt cannot redirect the warning.
+        if (e.family === 'cindermaw' && built.first.cinderMechanic === 'equalisation')
+          delete e.tauntUntil;
         if (e.family === 'mine' && selected === 1) this.prepareMineWorksPreview(e);
         this.event(
           'warning',

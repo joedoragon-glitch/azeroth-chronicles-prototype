@@ -162,6 +162,8 @@
         criticalCodices: {},
         // Independent, save-safe nickname rotation for automated Rogue captures.
         rogueNicknameCursor: { en: 0, es: 0 },
+        // Hidden campaign-wide hard pity for eligible automatic Charm rolls.
+        rogueCharmFailures: 0,
         // Rogue-only preference: the published default frees field slots on defeat.
         rogueFallenCharmSlotPolicy: 'release',
         gathered: {},
@@ -381,6 +383,13 @@
           }
         }
         return;
+      }
+      const dusk = cfg.nightAt - cfg.twilightSeconds;
+      if (this.s.mode === 'normal' && !this.peace && this.s.clock < dusk &&
+          this.s.clock + dt >= dusk && !this.s.discovered['npe:v1:sunset'] &&
+          !this.tutorialSkipped()) {
+        this.s.discovered['npe:v1:sunset'] = true;
+        this.notice('Monsters grow stronger at night.', 5);
       }
       this.s.clock = (this.s.clock + dt) % cfg.seconds;
       if (this.peace && this.s.victoryDawnRemaining > 0) {
@@ -1315,7 +1324,14 @@
         // even if the player built independently before visiting the Captain.
         if (this.hasAnyBarracks())
           return nearest(z.buildings.filter((b) => b.kind === 'barracks' && b.progress < 4)) || null;
-        if (!state.captainBriefed || (state.recallPracticed && !state.barracksBriefed))
+        const visit = this.tutorialTownVisit();
+        if (visit) {
+          const target = z.npcs.find(n => visit === 'board' ? n.kind === 'quests' && n.id === 'board'
+            : visit === 'supplies' ? n.kind === 'supplier' : n.kind === 'rest' && n.id === 'rest');
+          if (target) return target;
+        }
+        if (!state.captainBriefed || this.captainPracticeStep() === 'return-captain' ||
+            (state.recallPracticed && !state.barracksBriefed))
           return z.npcs.find((n) => n.kind === 'recruiter') || null;
         return null;
       }
@@ -1396,7 +1412,7 @@
       if (q.kind === 'barracks') return nearest(z.buildings.filter((b) => b.progress < 4)) || null;
       return null;
     }
-    questProgress(q) {
+    questProgress(q, captainStage) {
       const p = this.s.quests[q.id],
         seen = (id) => !!this.s.discovered[q.region + ':' + id];
       if (p?.paid)
@@ -1411,8 +1427,8 @@
         if (!p?.boardOpened) return 'Visit the Greenwood Quest Board to learn about adventures.';
         if (!p.storyViewed) return 'Open a Main Story objective at the Quest Board.';
         if (!p.sideViewed) return 'Inspect Side Quests at the Quest Board.';
-        if (!p.mapOpened) return 'Open your map and find Old Orchard Cellars.';
-        if (!p.navigationUsed) return 'Select a destination on the map and choose Navigate.';
+        if (!p.mapOpened) return 'Open Menu → Map and travel routes. Find Old Orchard Cellars.';
+        if (!p.navigationUsed) return 'Select a map marker. Navigate walks you there. Track quest shows the route so you can walk it yourself.';
         return 'Explore Old Orchard Cellars and study The Art of Misdirection (+1 critical chance point).';
       }
       if (q.kind === 'tutorial-gather') {
@@ -1420,7 +1436,7 @@
         return 'Escort your workers and recover their cargo as crowns at Town Supplies.';
       }
       if (q.kind === 'barracks') {
-        switch (this.tutorialStage()) {
+        switch (captainStage ?? this.tutorialStage()) {
           case 'captain':
             return this.hero.class === 'rogue'
               ? 'Meet the Captain: Rogues Charm monsters rather than hire Soldiers and Rangers.'
@@ -1429,10 +1445,23 @@
             return this.s.party.some((u) => this.isCharmedCompanion(u))
               ? 'Recover a fallen Charmed companion or Charm another eligible monster before practicing Recall.'
               : 'Charm an eligible monster with Rogue automatic attacks; the Rogue begins without companions.';
+          case 'practice-normal':
+            return 'The Captain wants you to practice outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.';
+          case 'practice-charged':
+            return 'Practice the charged attack on a monster. Hold Skill 1 until it charges, then release it.';
+          case 'return-captain':
+            return 'You have used both attacks. Return to the Captain in Millhaven to learn Recall.';
           case 'recall':
+            if (this.s.discovered['npe:v1:recallBriefed'] && this.activeLivingParty().length)
+              return 'Use Recall to bring your companions back. They defend you for five seconds. Use Recall again to end the order early.';
             return this.activeLivingParty().length
               ? 'Try Recall squad to bring your companions back to you.'
               : 'Recover a fallen companion or activate a resting ally before practicing Recall.';
+          case 'brief-barracks':
+            return 'Return to the Captain in Millhaven to learn how to establish your first Barracks.';
+          case 'tour-board': return 'Visit the Quest Board in Millhaven.';
+          case 'tour-supplies': return 'Visit Millhaven Supplies.';
+          case 'tour-refuge': return 'Visit the Refuge in Millhaven.';
           case 'construction':
             return this.activeLivingParty().some((u) => u.order?.type === 'build')
               ? 'Construction in progress · keep an eligible companion assigned until complete'
@@ -3400,6 +3429,10 @@
       this.tacticalClearBurst();
       this.tacticalClearRogueRegroup();
       this._tacticalScatter?.clear();
+      this._concussions = new WeakMap();
+      this._weakens = new WeakMap();
+      this._wards = new WeakMap();
+      this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
       this._tacticalRepositions?.clear();
       this._tacticalPartyTargets?.clear();
@@ -3840,7 +3873,19 @@
         },
       ];
     }
+    tutorialSkipped() {
+      return this.s.discovered['npe:v1:skip'] === true;
+    }
+    skipTutorial() {
+      // Keep real receipts and Barracks eligibility intact, including after reload.
+      this.s.discovered['npe:v1:skip'] = true;
+      for (const id of ['quest-barracks', 'quest-tutorial-board', 'quest-tutorial-gather']) {
+        const p = this.s.quests[id];
+        if (p && !p.paid) p.active = false;
+      }
+    }
     activeTutorialQuests() {
+      if (this.tutorialSkipped()) return [];
       const original = this.questDefs().find((q) => q.id === 'quest-barracks');
       const board = this.additionalTutorialDefs()[0];
       const gather = this.additionalTutorialDefs()[1];
@@ -3849,7 +3894,44 @@
         return !!p && p.active && !p.paid && !p.closedByPeace;
       });
     }
-    tutorialStage() {
+    guidedTownTourActive() {
+      if (this.tutorialSkipped()) return false;
+      const d = this.s.discovered, p = this.s.quests['quest-barracks'];
+      return d['npe:v1:guidedSequence'] === true && !!p && !p.paid &&
+        !p.barracksBriefed && !this.hasAnyBarracks() &&
+        this.definition().id === 'vale';
+    }
+    tutorialTownVisit() {
+      if (!this.guidedTownTourActive() || this.zoneId !== 'vale') return null;
+      const d = this.s.discovered, p = this.s.quests['quest-barracks'];
+      if (!p.recallPracticed && d['npe:v1:recallBriefed']) return null;
+      const refugeVisited = d['vale:refuge-help:rest'] === true;
+      const wounded = this.hero.hp < this.hero.maxHp ||
+        this.activeLivingParty().some(u => u.hp < u.maxHp);
+      if (!refugeVisited && wounded && p.captainBriefed && (d['npe:v1:basic'] || d['npe:v1:manual']) &&
+          (this.hero.class !== 'rogue' || d['npe:v1:firstCharm']) &&
+          (this.inTownProtection() || (d['npe:v1:tap'] && d['npe:v1:charged'])))
+        return 'refuge';
+      if (!p.recallPracticed) return null;
+      if (!d['vale:quest-board-intro']) return 'board';
+      if (!d['npe:v1:tour-supplies']) return 'supplies';
+      if (!refugeVisited) return 'refuge';
+      return null;
+    }
+    // Shared by the Captain, field prompts and quest guidance. These are
+    // recommendations only. An actual early Recall still counts.
+    captainPracticeStep() {
+      const p = this.s.quests['quest-barracks'], d = this.s.discovered;
+      if (!p?.captainBriefed || p.recallPracticed || !this.guidedTownTourActive() ||
+          !this.activeLivingParty().some(u => this.hero.class !== 'rogue' || this.isCharmedCompanion(u)))
+        return null;
+      if (d['npe:v1:recallBriefed']) return 'recall';
+      if (!d['npe:v1:tap']) return 'practice-normal';
+      if (!d['npe:v1:charged']) return 'practice-charged';
+      return 'return-captain';
+    }
+    tutorialStage(knownVisit) {
+      if (this.tutorialSkipped()) return 'complete';
       const p = this.s.quests['quest-barracks'];
       if (!p || p.paid) return 'complete';
       // A real construction started without the Captain still advances
@@ -3858,7 +3940,16 @@
       if (!p.captainBriefed) return 'captain';
       if (this.hero.class === 'rogue' && !this.activeLivingParty().some((u) => this.isCharmedCompanion(u)))
         return 'charm';
-      if (!p.recallPracticed) return 'recall';
+      if (!p.recallPracticed) {
+        const practice = this.captainPracticeStep();
+        if (practice && practice !== 'recall' &&
+            (knownVisit === undefined ? this.tutorialTownVisit() : knownVisit) === 'refuge')
+          return 'tour-refuge';
+        return practice || 'recall';
+      }
+      // null means this pass already checked and found no tour destination.
+      const visit = knownVisit === undefined ? this.tutorialTownVisit() : knownVisit;
+      if (visit) return 'tour-' + visit;
       return p.barracksBriefed ? 'barracks' : 'brief-barracks';
     }
     completeTutorialQuest(p, id) {
@@ -3873,6 +3964,7 @@
       return true;
     }
     checkTutorialQuests() {
+      if (this.tutorialSkipped()) return undefined;
       const board = this.s.quests['quest-tutorial-board'];
       if (board?.active && !board.paid &&
           board.boardOpened && board.storyViewed && board.sideViewed &&
@@ -3884,6 +3976,7 @@
         this.completeTutorialQuest(gather, 'quest-tutorial-gather');
     }
     recordBoardTutorialStep(step) {
+      if (this.tutorialSkipped()) return false;
       if (!['boardOpened', 'storyViewed', 'sideViewed', 'mapOpened', 'navigationUsed'].includes(step))
         return false;
       if (!this.s.quests['quest-barracks']?.paid) return false;
@@ -3896,6 +3989,7 @@
       return true;
     }
     startGatheringTutorial() {
+      if (this.tutorialSkipped()) return false;
       if ((this.s.expeditionRank || 1) < 2 || !this.hasCompletedBarracks()) return false;
       this.initializeQuests();
       const p = this.s.quests['quest-tutorial-gather'];
@@ -3914,6 +4008,7 @@
       return first;
     }
     recordGatheringTutorialStep(step) {
+      if (this.tutorialSkipped()) return false;
       const p = this.s.quests['quest-tutorial-gather'];
       if (!p?.active || p.paid || !['gatherStarted', 'gatherDeposited'].includes(step) || p[step] ||
           (step === 'gatherDeposited' && !p.gatherStarted))
@@ -3971,12 +4066,12 @@
           };
         }
         const p = this.s.quests[q.id];
-        if (!p.closedByPeace && !p.paid) p.active = true;
+        if (!p.closedByPeace && !p.paid) p.active = !(q.tutorial && this.tutorialSkipped());
       }
       for (const q of this.additionalTutorialDefs())
         this.s.quests[q.id] ??= { active: false, count: 0, done: false, paid: false };
       const board = this.s.quests['quest-tutorial-board'];
-      if (!board.paid && !board.closedByPeace && this.s.quests['quest-barracks']?.paid)
+      if (!this.tutorialSkipped() && !board.paid && !board.closedByPeace && this.s.quests['quest-barracks']?.paid)
         board.active = true;
     }
     accept(id) {
@@ -3991,7 +4086,7 @@
       this.initializeQuests();
       for (const q of this.questDefs()) {
         const p = this.s.quests[q.id];
-        if (p.closedByPeace) continue;
+        if (p.closedByPeace || (q.tutorial && this.tutorialSkipped())) continue;
         if (!p.done) {
           const seen = (id) => this.s.discovered[q.region + ':' + id];
           p.done =
@@ -4104,6 +4199,10 @@
       this.clearEncounterUnits();
       this.tacticalClearRogueRegroup();
       this._tacticalScatter?.clear();
+      this._concussions = new WeakMap();
+      this._weakens = new WeakMap();
+      this._wards = new WeakMap();
+      this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
       this.tacticalClearThreat();
       this._tacticalRepositions?.clear();
@@ -4281,6 +4380,8 @@
       this._tacticalRepositions?.delete(e.id);
       e.slow = 0;
       delete e.slowStacks;
+      this.clearConcussion(e);
+      this._wards?.delete(e);
       delete e.rogueDustCoverUntil;
       const victoryLevel = this.hero.level;
       this.cancelEncounter(e);
@@ -4795,15 +4896,19 @@
       const idleHealRecovery = this.alliedHealCooldownRecoveryMultiplier();
       // Only active, lawful Heal casters receive the idle bonus. A Soldier's
       // dormant healCd (or any other non-healer's) keeps native Slow recovery.
-      const idleHealers = idleHealRecovery > 1 ? new Set(this.healCompanionCasters()) : null;
+      const healers = new Set(this.healCompanionCasters());
       for (const u of this.s.party) {
-        const recovery = this.cooldownRecoveryElapsed(u, dt);
+        const recovery = this.cooldownRecoveryElapsed(u, dt),
+          // Shared Heal is a special regardless of caster family. Borrowed
+          // Time and Quickstep therefore use the same capped recovery path.
+          specialRecovery = this.cooldownRecoveryElapsed(u, dt, false, true);
         if (!u.keeperHeld)
           u.healCd = Math.max(
             0,
-            (u.healCd || 0) - recovery * (idleHealers?.has(u) ? idleHealRecovery : 1),
+            (u.healCd || 0) - (healers.has(u) ? specialRecovery * idleHealRecovery : recovery),
           );
-        u.manaCd = Math.max(0, (u.manaCd || 0) - recovery);
+        u.manaCd = Math.max(0, (u.manaCd || 0) -
+          (u.type === 'archer' && !u.charmOrigin ? specialRecovery : recovery));
         u.survivalCd = Math.max(0, (u.survivalCd || 0) - recovery);
         u.immune = Math.max(0, (u.immune || 0) - dt);
       }
@@ -4812,6 +4917,8 @@
         h.order = null;
       } else if (this.tacticalAdvanceScatter(h, dt)) {
         h.order = null;
+      } else if (this.concussionActive(h)) {
+        // Retain target and order; no voluntary movement until recovery.
       } else if (input.x || input.y) {
         h.order = null;
         const n = Math.hypot(input.x, input.y),
@@ -4842,7 +4949,9 @@
             const gap = dist(h, target);
             const clear = this.line(h, target) &&
               (pendingSkill.slot !== 6 || h.class !== 'paladin' || gap <= 120 ||
-                this.clearSegment(h, this.rushDestination(target)));
+                this.clearSegment(h, this.rushDestination(target))) &&
+              (h.class !== 'paladin' || pendingSkill.slot !== 1 || !pendingSkill.charged ||
+                gap > range || this.radiantCrossCanHit(target));
             if (gap <= range && clear) {
               // Cast through the ordinary resolver only after truly reaching
               // the target, preserving all skill costs, interrupts and cooldowns.
@@ -4958,6 +5067,9 @@
         this.s.challenge.gameOver
       )
         return;
+      // React after native enemy decisions, before flight advances. Never steal
+      // a pending manual Skill 1 request or launch from a renderer callback.
+      if (h.class === 'ranger' && !input.suppressReactiveHawk) this.castReactiveHawk();
       this.advanceHeroSkillEffects(dt);
       this.updateProjectiles(dt);
       if (this.s.mode === 'arena') this.arenaContainActors();
@@ -5172,6 +5284,7 @@
         e.cd = Math.min(e.cd, 0.15);
         e.specialCd = 0;
       } else if (phase.kind === 'carapace') {
+        if (e.captainProfile === 'supply-crown') this.cleanseEnemyNegativeConditions(e);
         e.captainReflect = 8;
         e.captainAttackRate = 0.85;
         e.specialCd = 0;
@@ -5287,6 +5400,30 @@
       }
       return made;
     }
+    // A single lawful free-decision predicate for basic and special targeting.
+    enemyTauntTargetAllowed(e, territory = null) {
+      territory ??= e.type === 'boss'
+            ? this.isDungeon()
+              ? 1800
+              : 700
+            : e.fieldCaptain
+              ? 900
+              : e.quotaOvertime > 0
+                ? 1300
+                : e.summon
+                  ? 900
+                  : 500;
+      return !e.returning && !e.neutral && e.hp > 0 &&
+        (e.tauntUntil || 0) > this.s.time &&
+          !e.telegraph && !e.rangedAim && !e.motion &&
+          this.hero.hp > 0 &&
+          dist(e, this.hero) <= 620 &&
+          this.line(e, this.hero) &&
+          this.tacticalRogueLeashAllows(e, this.hero, territory) &&
+          (this.isDungeon() || dist(this.hero, {
+            x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1],
+          }) >= 160);
+    }
     startCaptainAttack(e, target, withdrawal = false) {
       const profile = this.captainProfile(e),
         plans = profile?.attacks || [];
@@ -5297,6 +5434,7 @@
         eligible = plans
           .map((plan, index) => ({ plan, index }))
           .filter((x) => {
+            if (this.magePlanSuppressed(e, x.plan)) return false;
             if (withdrawal && !this.enemyWithdrawalPlan(e, x.plan, x.index)) return false;
             if (x.plan.kind === 'summon')
               return summonCfg && owned < (summonCfg.cap || 3) && (e.summonCd || 0) <= 0;
@@ -6232,6 +6370,8 @@
       e.frozen = false;
       e.slow = 0;
       delete e.slowStacks;
+      this.clearConcussion(e);
+      this._wards?.delete(e);
       delete e.hybridSelfHeal;
       delete e.hybridSelfHealCd;
       delete e.rogueDustCoverUntil;
@@ -7355,6 +7495,7 @@
         startingZone = this.zoneId,
         startingDeaths = this.s.statistics.deaths;
       for (const unit of this.combatTargets().filter(inside)) {
+        const knockbackReceipt = {};
         if (
           !this.hitParty(
             unit,
@@ -7365,7 +7506,7 @@
             0,
             e.family === 'cindermaw' ? e.id : undefined,
             false,
-            { shape: 'area', criticalExecution: criticalReceipt },
+            { shape: 'area', criticalExecution: criticalReceipt, knockbackReceipt },
           )
         )
           continue;
@@ -7383,13 +7524,12 @@
         if (move.effect === 'scatter' && e.family === 'thorn' && e.type === 'boss') {
           this.tacticalBeginScatter(e, unit, move.push || 70);
         } else if (move.effect === 'scatter' || move.effect === 'sweep') {
-          const d = Math.max(1, dist(e, unit)),
-            push = move.push || 65,
-            point = {
-              x: unit.x + ((unit.x - e.x) / d) * push,
-              y: unit.y + ((unit.y - e.y) / d) * push,
-            };
-          this.move(unit, point, 250, 0.36);
+          const seconds = e.type === 'boss' ? 3 : e.captain || e.roomCaptain || e.form === 'ringleader' ? 2 : 1.5;
+          this.ordinaryKnockback(e, unit, move.push || 110, false,
+            { damage: knockbackReceipt.damage, seconds });
+          if (this.hero !== startingHero || this.zoneId !== startingZone ||
+              this.s.statistics.deaths !== startingDeaths || this.s.challenge.pending ||
+              this.s.challenge.gameOver) return;
         } else this.applyRogueSlow(unit, move.slowSeconds || 2.4, e.id, move.name);
       }
       if (
@@ -7715,6 +7855,7 @@
         }
         e.quotaOvertime = Math.max(0, (e.quotaOvertime || 0) - dt);
         if (!e.quotaOvertime) delete e.quotaTarget;
+        if (this.concussionActive(e)) { e.noProgress = 0; continue; }
         if (
           e.family === 'ridge' &&
           e.type === 'boss' &&
@@ -7886,18 +8027,25 @@
           !this.updateVeraEscort(e, dt)
         )
           this.updateIdleWander(e, dt);
-        // Bosses can be provoked for ordinary attacks, but must preserve
-        // their scripted special-target choice and arena rules.
+        // Keep native reference for fixed and victim-specific boss mechanics.
+        // Target-selectable specials resolve lawful taunt at cast selection.
         const scriptedBossTarget = target;
-        // Judgment provokes living targets without deleting boss telegraphs,
-        // attack phases or the encounter's existing leash restrictions.
-        if (
-          (e.tauntUntil || 0) > this.s.time &&
-          this.hero.hp > 0 &&
-          dist(e, this.hero) <= 620 &&
-          this.line(e, this.hero)
-        )
-          target = this.hero;
+        const territory =
+          e.type === 'boss'
+            ? this.isDungeon()
+              ? 1800
+              : 700
+            : e.fieldCaptain
+              ? 900
+              : e.quotaOvertime > 0
+                ? 1300
+                : e.summon
+                  ? 900
+                  : 500;
+        // Only a lawful, uncommitted target decision can be redirected.
+        // A live deadline alone must not suppress native attacker selection.
+        const validTaunt = this.enemyTauntTargetAllowed(e, territory);
+        if (validTaunt) target = this.hero;
         if (e.guard && !e.ranged && this.hero.hp > 0) {
           const screenFor = z.enemies.find(
             (u) => u !== e && u.guard && u.pack === e.pack && u.ranged && u.hp > 0,
@@ -7929,18 +8077,6 @@
           if (e.veraEscort) this.updateVeraEscort(e, dt);
           continue;
         }
-        const territory =
-          e.type === 'boss'
-            ? this.isDungeon()
-              ? 1800
-              : 700
-            : e.fieldCaptain
-              ? 900
-              : e.quotaOvertime > 0
-                ? 1300
-                : e.summon
-                  ? 900
-                  : 500;
         // A real recent damaging actor takes priority over a merely closer
         // bystander, provided they are visible and inside the ORIGINAL leash.
         // Boss/captain scripting, taunts and unrelated pack acquisition retain
@@ -7950,7 +8086,7 @@
           e.type !== 'boss' &&
           !e.captain &&
           !e.roomCaptain &&
-          !(e.tauntUntil > this.s.time)
+          !validTaunt
         ) {
           const alert = this.enemyUnderFireAlert(e);
           if (alert?.source) {
@@ -8363,6 +8499,8 @@
         this._tacticalRepositions?.delete(e.id);
         delete e.rogueDustCoverUntil;
         this.cancelEncounter(e);
+        this.clearConcussion(e);
+        this._wards?.delete(e);
         e.returning = 1;
         e.pursuitBurst = 0;
         this.say(e.name + ' disengages.');
@@ -8509,6 +8647,7 @@
       }
       delete e.quotaTarget;
       delete e.idleWanderTarget;
+      this.clearMageSuppression(e);
       e.idleWanderWait = 1.5;
       e.specialCd = e.captain || e.roomCaptain ? 1.25 : e.nightOnly ? 1.5 : 0;
       e.summonCd = 0;

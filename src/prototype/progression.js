@@ -53,19 +53,46 @@
         return (this.hero.speed + this.heroTalentSpeedBonus() + this.heroPassiveSpeedBonus()) *
           (1 + (this.rogueSongBoon?.(this.hero, 'quickstep')?.move || 0));
       }
-      heroCooldownReduction() {
-        const training =
-          Math.min(5, this.hero.talents[1] || 0) *
+      heroTrainedCooldownReduction() {
+        return Math.min(5, Math.max(0, this.hero.talents[1] || 0)) *
           (R.resourceMode.manaEnabled ? 0 : R.cooldownBalance.reductionPerTalentRank);
+      }
+      heroCooldownReduction() {
         return Math.min(
           R.balance.classPassives.maxTotalCooldownReduction,
-          training + this.heroPassiveCooldownReduction(),
+          this.heroTrainedCooldownReduction() + this.heroPassiveCooldownReduction(),
         );
+      }
+      companionKnowsClass(id) {
+        // The existing Succession list records knowledge, not historical stats.
+        // The active hero is counted once even at pending/game-over boundaries.
+        return this.hero.class === id ||
+          (this.s.challenge?.succession === true && this.s.challenge.fallen.includes(id));
+      }
+      companionClassPassive(id, perLevel) {
+        return this.companionKnowsClass(id) ? perLevel * this.hero.level : 0;
+      }
+      companionInheritedCooldownReduction() {
+        const total = Math.min(R.balance.classPassives.maxTotalCooldownReduction,
+          this.heroTrainedCooldownReduction() + this.companionClassPassive('ranger',
+            R.balance.classPassives.ranger.cooldownReductionPerLevel));
+        return total * Math.min(1, Math.max(0, this.expeditionSupportFraction('sharedTraining')));
+      }
+      companionSpecialCooldown(base) {
+        // Commit once at release, just like hero skills. Existing save clocks
+        // remain literal seconds; do not rescale them on load or each tick.
+        return base * (1 - this.companionInheritedCooldownReduction());
       }
       armorEffectivenessFor(target) {
         const base = R.balance.classPassives.defaultArmorEffectiveness;
-        return target === this.hero && target.class === 'paladin'
-          ? base + R.balance.classPassives.paladin.armorEffectivenessPerLevel * target.level
+        if (target === this.hero)
+          return target.class === 'paladin'
+            ? base + R.balance.classPassives.paladin.armorEffectivenessPerLevel * target.level
+            : base;
+        return this.s.party.includes(target) && ['soldier', 'archer', 'pet'].includes(target.type)
+          ? base + this.companionClassPassive('paladin',
+            R.balance.classPassives.paladin.armorEffectivenessPerLevel) *
+            this.expeditionSupportFraction('sharedTraining')
           : base;
       }
       heroNaturalMaxHp() {
@@ -120,7 +147,8 @@
           (this.rogueSongBoon?.(this.hero, 'finale')?.criticalChance || 0);
         if (!this.s.party.some((u) => u.id === source &&
             ['soldier', 'archer', 'pet'].includes(u.type))) return 0;
-        const shared = earned * this.expeditionSupportFraction('sharedTraining');
+        const shared = (earned + this.companionClassPassive('rogue', 0.02)) *
+          this.expeditionSupportFraction('sharedTraining');
         const unit = this.s.party.find((u) => u.id === source);
         // An in-range Rogue Finale can boost each actor's own future
         // critical probability, never the unrelated hero/world streams.
@@ -138,18 +166,21 @@
       }
       companionInheritedHpBonus() {
         return Math.round(
-          this.heroTalentHpBonus() * this.expeditionSupportFraction('sharedTraining') +
+          (this.heroTalentHpBonus() + this.companionClassPassive('paladin',
+            R.balance.classPassives.paladin.hpPerLevel)) * this.expeditionSupportFraction('sharedTraining') +
             this.heroOtherHpBonus() * this.expeditionSupportFraction('sharedStrength'),
         );
       }
       companionInheritedDamageBonus() {
         return Math.round(
-          this.heroTalentDamageBonus() * this.expeditionSupportFraction('sharedTraining') +
+          (this.heroTalentDamageBonus() + this.companionClassPassive('mage',
+            R.balance.classPassives.mage.powerPerLevel)) * this.expeditionSupportFraction('sharedTraining') +
             this.heroOtherDamageBonus() * this.expeditionSupportFraction('sharedStrength'),
         );
       }
       companionInheritedSpeedBonus() {
-        return this.heroTalentSpeedBonus() * this.expeditionSupportFraction('sharedTraining');
+        return (this.heroTalentSpeedBonus() + this.companionClassPassive('ranger',
+          R.balance.classPassives.ranger.speedPerLevel)) * this.expeditionSupportFraction('sharedTraining');
       }
       companionMoveSpeed(base) {
         return base + this.companionInheritedSpeedBonus();
@@ -380,7 +411,7 @@
             pct +
             '% of ' +
             (id === 'sharedTraining'
-              ? 'applicable discipline-training HP, damage and movement speed'
+              ? 'applicable discipline and known class passive bonuses'
               : 'permanent bonus HP, damage and armor') +
             '.',
         );
@@ -472,6 +503,8 @@
           this.syncCompanionLevelStats();
           delete this.hero.potionEffect;
           this.hero.talentPoints++;
+          if (this.s.mode !== 'arena' && this.hero.talents.some((r, i) => r < this.talentMaxRank(i)))
+            this.s.discovered['npe:v1:talentPending'] = true;
           this.event('level', { level: this.hero.level });
           // The existing level message names the innate growth; Character holds the numbers.
           const growthName = {
@@ -485,12 +518,12 @@
               this.hero.level +
               '! ' +
               growthName +
-              ' improved. Training point available — press C or use Discipline Training.',
+              ' improved. Training point available.',
           );
           this.notice(
             'LEVEL ' + this.hero.level + ' · Training point available',
             5.5,
-            this.hero.level === 2
+            this.hero.level === 2 && !this.tutorialSkipped()
               ? 'One point raises a discipline by one rank. Open your hero panel → Talents.'
               : '',
             'milestone',

@@ -103,7 +103,8 @@ try {
   g.hero.cd[6] = 0;
   const priorEnemyAttack = foe.damage, previousUnitDamage = unit.damage;
   assert.equal(g.cast(7,foe.id),true);
-  assert(foe.weakenUntil > g.s.time && foe.weakenFraction > 0);
+  assert.equal(g.weakenState(foe).count, 2);
+  assert(g.weakenState(foe).until > g.s.time);
   assert(g.rogueSongBoon(unit,'firmFooting')?.outgoing === 0.15);
   assert.equal(g.rogueSongBoon(g.hero,'firmFooting')?.outgoing, 0.15);
   assert.equal(unit.damage,previousUnitDamage,'no permanent stat modification');
@@ -191,14 +192,15 @@ try {
   assert(g.rogueStationProtection(g.hero)?.ward === 0.12);
   const savedStation = g.snapshot();
   assert(!JSON.stringify(savedStation).includes('pulseDamage'));
-  unit.x += 400;
+  unit.x = g.hero.x + 400;
   assert.equal(g.rogueStationProtection(unit),null);
-  unit.x -= 400;
+  unit.x = g.hero.x + 20;
   g.hero.x -= 400;
-  assert.equal(g.rogueStationProtection(g.hero),null,
-    'station self-protection ceases immediately on exit');
+  assert.equal(g.rogueStationProtection(g.hero).ward, 0.12,
+    'the mobile field follows its performer');
+  assert.equal(g.rogueStationProtection(unit), null, 'ally left behind loses both fields');
   g.hero.x += 400;
-  assert(g.rogueStationProtection(g.hero), 'station protects on re-entry');
+  assert(g.rogueStationProtection(g.hero), 'performer remains protected while moving');
   // Empty legal hostile range never yields a free party boon or consumes CD.
   g.zone().enemies = [];
   g.hero.cd[1]=0;
@@ -362,9 +364,107 @@ try {
       'Skill '+slot+' charged guidance names Rogue');
   }
   const skill5Guide=Reference.describe(g,5);
-  assert(skill5Guide.note.includes('even if they enter after placement'));
+  assert(skill5Guide.note.includes('even if they enter after activation'));
   assert(skill5Guide.tap.metrics.some(m=>m.key==='duration'&&
-    m.label==='Station lifetime'));
+    m.label==='Field duration' && m.value === g.roguePerformanceAtRank(5, false).seconds));
+
+  // Exercise the same callbacks as Character > Skill journal, including
+  // preview-only actions. Browsing a rank must never train or mutate the hero.
+  for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
+    const game = new Campaign('normal', cls, () => 0.9);
+    let page;
+    const menus = require('../src/prototype/menus').create({
+      Campaign, D: Campaign.data, getGame: () => game,
+      action: (label, run, detail, disabled) => ({ label, run, detail, disabled }),
+      openMenu: (title, description, actions) => { page = { title, description, actions }; },
+      closeMenu: () => {},
+    });
+    for (let rank = 1; rank <= 8; rank++) {
+      game.hero.skills.fill(rank);
+      const before = game.snapshot();
+      menus.skillBook();
+      const list = page.actions;
+      for (let slot = 1; slot <= 8; slot++) {
+        list[slot - 1].run();
+        const { summary, sections, note } = page.description;
+        assert.doesNotMatch(note, /prototype|owner review|receipt|provisional/i);
+        assert.equal(sections.length, slot === 1 ? 4 : 3);
+        assert.equal(sections.at(-1).text.includes('independently'), game.independentSkillForms(slot));
+        if (rank < 8) {
+          assert.equal(summary.includes('Automatic basics'), slot === 1);
+          page.actions[0].run();
+          assert.deepEqual(page.description.sections.map(s => s.rows),
+            Reference.changes(game, slot).map(s => s.rows));
+        }
+      }
+      assert.deepEqual(game.snapshot(), before);
+    }
+
+    // Buy every lesson through the NPC callbacks. Derive expected rows from
+    // the actual ranks before and after payment, not the preview generator.
+    game.hero.skills.fill(0);
+    game.hero.skills[0] = 1;
+    game.hero.gold = 100000;
+    const families = Object.keys(R.teachers);
+    for (const family of families) game.s.rescued[family] = true;
+    for (let slot = 1; slot <= 8; slot++) {
+      for (let rank = slot === 1 ? 1 : 0; rank < 8; rank++) {
+        const family = families.find(id => R.teachers[id].maxRank > rank &&
+          R.teachers[id][rank ? 'train' : 'learn'].includes(slot));
+        const before = rank && Reference.describe(game, slot);
+        const gold = game.hero.gold, cost = game.skillTrainingCost(slot, rank);
+        menus.teacher({ family, name: game.boss(family).captive });
+        page.actions.find(a => a.label === 'Hero skills').run();
+        const choice = page.actions.find(a => a.detail.startsWith('Skill ' + slot + ' ·'));
+        assert(!choice.disabled);
+        choice.run();
+        const preview = page.description;
+        assert.equal(game.hero.gold, gold);
+        assert.equal(game.hero.skills[slot - 1], rank);
+        assert(page.actions[0].label.endsWith(' · ' + cost + ' crowns'));
+        assert(!page.actions[0].disabled);
+        if (!rank && slot === 2)
+          assert.equal(preview.note.includes('trained as Ringleaders'), cls !== 'rogue');
+        page.actions[0].run();
+        assert.equal(game.hero.gold, gold - cost);
+        assert.equal(game.hero.skills[slot - 1], rank + 1);
+        const after = Reference.describe(game, slot);
+        for (const form of ['auto', 'tap', 'charge'].filter(key => after[key])) {
+          const displayed = preview.sections.find(block => block.title === after[form].title);
+          const expected = after[form].metrics.flatMap(metric => {
+            const old = rank && before[form].metrics.find(m => m.key === metric.key);
+            if (old && Reference.value(old) === Reference.value(metric)) return [];
+            return [{ label: metric.label, value:
+              (old ? Reference.value(old) + ' → ' : '') + Reference.value(metric) }];
+          });
+          assert.deepEqual(displayed.rows, expected, [cls, slot, rank, form].join('/'));
+        }
+        if (rank + 1 === R.teachers[family].maxRank)
+          assert(page.actions.find(a => a.detail.startsWith('Skill ' + slot + ' ·')).disabled);
+      }
+    }
+  }
+  console.log('PASS 256 Journal entries, 224 rank previews and 252 NPC lessons with actual costs and effects');
+  // The bell's secondary damage follows each beat of the live combo.
+  for (const rank of [1, 8]) {
+    const { g: game, foe: primary } = fresh();
+    game.hero.skills[0] = rank;
+    const second = { ...primary, id: 'second', x: primary.x + 10 };
+    game.zone().enemies.push(second);
+    const metrics = Reference.describe(game, 1).auto.metrics;
+    const hits = [];
+    game.damage = (target, amount) => { hits.push([target.id, amount]); return true; };
+    for (let beat = 0; beat < 3; beat++) {
+      game.hero.basicCd = 0;
+      assert(game.castRogueBasic(primary.id));
+      for (const [enemy, key] of [[primary, 'comboDamage'], [second, 'splashDamage']]) {
+        const [id, actual] = hits.shift();
+        assert.equal(id, enemy.id);
+        assert(Math.abs(metrics.find(m => m.key === key).value[beat] - actual) < 1e-7);
+      }
+      assert.equal(hits.length, 0);
+    }
+  }
 
   // Audit actual effect consumption, not merely the presence of buff records.
   {

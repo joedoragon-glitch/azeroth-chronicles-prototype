@@ -15,19 +15,20 @@ const families = [
 function arena(family) {
   const g = new Campaign('normal', 'paladin', () => 0.9);
   completeFieldOpening(g);
+  g.rollSkillBlock = () => 0.99; // Isolate successful contacts from the separate Dodge stream.
   g.s.mercyTime = 0;
   for (const key of ['props', 'buildings', 'npcs', 'enemies']) g.zone()[key] = [];
-  Object.assign(g.hero, { x: 500, y: 500, hp: 500, maxHp: 1000, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, hp: 500, maxHp: 1000, order: null });
   g.hero.skills[1] = 1;
   g.s.companionCombatTraining = 2;
-  const unit = g.unit('pet', 520, 500, family);
+  const unit = g.unit('pet', 520, 1200, family);
   unit.hp = unit.maxHp * 0.5;
   g.s.party = [unit];
   const ranged = g.petDefinition(unit).role === 'ranged';
   const target = g.makeEnemy(
     { species: 'goblin', name: 'Pet critical target', level: 1,
       hp: 100000, damage: 0, xp: 0, gold: 0 },
-    { x: ranged ? 680 : 570, y: 500 },
+    { x: ranged ? 680 : 570, y: 1200 },
   );
   const extra = g.makeEnemy(
     { species: 'goblin', name: 'Pet area witness', level: 1,
@@ -35,7 +36,9 @@ function arena(family) {
     { x: target.x + 10, y: target.y + 8 },
   );
   g.zone().enemies = [target, extra];
+  assert(!g.inMillhavenSanctuary() && !g.inMillhavenSanctuary(unit) && !g.inMillhavenSanctuary(target), 'combat fixture outside Millhaven sanctuary');
   g.engage(target);
+  g.engage(extra);
   return { g, unit, target, extra };
 }
 function attach(g, level = 1, roll = 0) {
@@ -62,8 +65,8 @@ function inspect(a, b, lever, level, context) {
     close(b.target.slow, a.target.slow + amount, context + ' improves existing Slow');
     close(b.target.hp, a.target.hp, context + ' does not add damage');
   } else if (lever === 'wardDuration') {
-    close(b.unit.wardUntil, a.unit.wardUntil + amount, context + ' extends actual ward');
-    close(b.unit.wardReduction, a.unit.wardReduction, context + ' keeps ward strength');
+    close(b.g.activeWard(b.unit).until, a.g.activeWard(a.unit).until + amount, context + ' extends actual ward');
+    close(b.g.activeWard(b.unit).reduction, a.g.activeWard(a.unit).reduction, context + ' keeps ward strength');
   } else if (lever === 'healAmount') {
     assert(b.unit.hp > a.unit.hp, context + ' improves contact self-heal');
     assert(b.g.hero.hp > a.g.hero.hp, context + ' improves the same contact ally-heal');
