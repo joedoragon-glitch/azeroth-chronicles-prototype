@@ -1166,20 +1166,8 @@
         }
         openMenu(
           n.name,
-          manaEnabled
-            ? 'Combat potions have been retired. Rangers now provide field Heal and Mana Recovery, so the supply shop no longer requires you to maintain potion stock.'
-            : 'Tribute collection and delivery. Visiting unloads all company cargo, including resting and fallen companions. Rangers provide Heal in the field.',
-          [
-            barracksGatherAction(n, () => supplier(n, back)),
-            action(
-              'Ranger field support',
-              () => {},
-              manaEnabled
-                ? 'Heal triggers automatically at 50% HP or less · Mana Recovery at 35% MP or less · H/M command them manually'
-                : 'Heal activates automatically for injured allies; command it manually with H',
-              true,
-            ),
-          ],
+          'Tribute collection and delivery. Visiting unloads all company cargo, including resting and fallen companions.',
+          [barracksGatherAction(n, () => supplier(n, back))],
           back,
           { view: 'npc-service-catalog' },
         );

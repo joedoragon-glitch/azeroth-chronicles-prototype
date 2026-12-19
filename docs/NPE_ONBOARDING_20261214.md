@@ -157,3 +157,7 @@ NPC conversations and nested services use the same touch actions. Interact and a
 Owner selected concept 2. A single static WebP emblem sits above the desktop menu or beside the landscape phone menu. The native buttons remain localized, with a gold marker for the primary action, pointer hover or keyboard focus. Continue appears with a valid save. Saved Games (Partidas guardadas) remains available for import, backup and recovery even on first launch. Keep the existing loading, update, recovery and backup notices. No changes to saves or world rendering.
 
 Source review only. No new tests or runs. Live desktop and landscape phone acceptance remains pending, including short screens, keyboard focus, Spanish and recovery notices.
+
+## 18 December — Supplies scope clarification (#954)
+
+Remove the obsolete Ranger healing information at Supplies, including the inactive row and the English and Spanish description references. Keep both gathering entry points and the existing Barracks gathering lesson. No change to the tutorial sequence after construction, service unlocks, recovery mechanics or cargo handling.

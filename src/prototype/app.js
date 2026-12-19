@@ -210,8 +210,8 @@
     'Tribute delivered': 'Tributo entregado',
     'Locate & gather hidden Dark Lord Tribute':
       'Localizar y recolectar tributo oculto del Dark Lord',
-    'Tribute collection and delivery. Visiting unloads all company cargo, including resting and fallen companions. Rangers provide Heal in the field.':
-      'Recolección y entrega de tributo. Al visitar, se descarga toda la carga de la compañía, incluidos los compañeros en reserva y caídos. Los Rangers curan en el campo.',
+    'Tribute collection and delivery. Visiting unloads all company cargo, including resting and fallen companions.':
+      'Recolección y entrega de tributo. Al visitar, se descarga toda la carga de la compañía, incluidos los compañeros en reserva y caídos.',
     'All idle gatherers work one selected tribute site. Escort them along the waypoint; combat pauses work. Supplies unloads all company cargo. Hidden sources can be located here.':
       'Todos los recolectores disponibles trabajan en el tributo elegido. Escóltalos siguiendo la ruta; el combate pausa el trabajo. Suministros descarga toda la carga de la compañía. Aquí puedes localizar tributos ocultos.',
     'An idle gatherer is needed.': 'Necesitas un recolector disponible.',
