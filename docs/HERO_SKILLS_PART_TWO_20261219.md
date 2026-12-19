@@ -93,6 +93,16 @@ A precise tap stays positional. With a waiting queue, use the next expected form
 
 Evidence. tests/control-targeting.test.cjs covers all 64 form classifications and 11 eligible forms with and without locks. Controlled production input verified queued Frost Bolt beating earlier Fracture on readiness, precise touch, renewed focus, charged release and mid-charge changes. Two overlapping enemies scored once each, zero scoring during cooldown wait. The original distant-target test put actors on water. Keep its release assertion on dry terrain and the separate test across water. Uncharged Skill 1 projectile approaches now use the same ranged sightline as direct release. No changes to movement collision or Rogue songs. Physical touch and device frame rate remain unverified.
 
+## Hero queue · dev.321
+
+Hero requests survive brief retreats and Recall. Six consecutive seconds outside combat clear the queue. Re-engagement resets the count. The same window applies before first contact. Menus, pause and background time do not count. Entering protected town, changing zones, dying or reloading clears requests immediately.
+
+If an attack needs a target, give the existing warning once and keep its place within that slot. Other ready slots can fire. A missing target costs no cooldown. A charged request that loses its target must prepare again. Temporary incapacitation suspends dispatch. An actual interruption consumes only the interrupted preparation.
+
+The shell checks combat using the existing mana combat rule at 0.1-second intervals while requests exist, with a final check at expiry. A waiting request retries at most once every 0.125 seconds. No new background loop or save fields.
+
+Verified with production-shell tests in `tests/hero-queue-grace.test.cjs` and 64 Chromium cases in `tests/skill-queue-forms-browser.test.cjs`. Device comfort and integration with #965 remain open. See [queue rules](SKILL_QUEUE_FORMS_DEV139.md).
+
 ## Sequence and boundaries
 
 Continue with Ranger, then Rogue. Revisit the two Rogue scaling exceptions for Skills 4 and 5 during that review. Preserve the musical field opener against passive Thornfang. Joel accepted Paladin visuals and sounds for v0.9.2. Keep the wider audiovisual audit out of scope.

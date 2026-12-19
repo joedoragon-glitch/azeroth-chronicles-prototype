@@ -2108,6 +2108,8 @@
     paused = false,
     charge = null,
     queuedCharges = PrototypeInput.createSkillQueue(),
+    queueIdleSince = null,
+    nextCombatCheck = 0,
     chargeClockGame = null,
     gateDismissed = false,
     criticalNotices = {
@@ -3526,7 +3528,7 @@
     townOwner = game;
     insideTown = town;
     if (entering) {
-      queuedCharges.clear();
+      clearHeroQueue();
       if (game.hero.order?.type === 'skill-approach') {
         game.hero.order = null;
         game.hero.path = [];
@@ -3987,11 +3989,15 @@
   function clearInput(preserveNavigation = true) {
     syncPartyChargeClock();
     if (typeof Sprint !== 'undefined') Sprint.release();
-    if (queuedCharges.size)
-      status(language === 'es' ? 'Cola de habilidades cancelada.' : 'Skill queue cancelled.');
-    queuedCharges.clear();
+    // Releasing physical buttons is distinct from discarding accepted commands.
+    for (const r of queuedCharges.values()) {
+      if (!r.input) continue;
+      syncQueuedInput(r);
+      if (!r.charged) queuedCharges.remove(r);
+      r.input = null;
+    }
     game?.cancelRangerHealRequest();
-    cancelCharge();
+    if (charge && !charge.committed && !queuedCharges.contains(charge)) cancelCharge();
     cancelTargetPress();
     keys = {};
     resetCommands();
@@ -4141,6 +4147,7 @@
     clearInput(true);
     gateDismissed = false;
     menu = { title, description, actions, back, view: options.view || 'default' };
+    syncPartyChargeClock();
     $('modal').setAttribute(
       'data-view',
       options.view ||
@@ -5110,6 +5117,8 @@
     }
     rendererEvent('arrival-revealed', ticket.destination);
     cancelSceneTransition();
+    clearHeroQueue();
+    cancelCharge(false);
     clearInput();
     last = performance.now();
     frameSkip.suspend();
@@ -5135,6 +5144,8 @@
     $('scene-loading').hidden = false;
     $('scene-loading-retry').hidden = true;
     transitionLoadingText(label || destination, 'warm');
+    clearHeroQueue();
+    cancelCharge(false);
     clearInput();
     audio.setPaused(true);
     const proceed = () => {
@@ -5272,6 +5283,8 @@
     started = false;
     updateGpuTrial(graphicsController.status());
     paused = false;
+    clearHeroQueue();
+    cancelCharge(false);
     clearInput();
     // Title stops gameplay simulation, not its own theme's audio clock.
     audio.setPaused(!focused || document.hidden);
@@ -5324,6 +5337,8 @@
     $('title-loading').textContent =
       language === 'es' ? 'Cargando…' : 'Loading…';
     refreshTitleScreen();
+    clearHeroQueue();
+    cancelCharge(false);
     clearInput();
     let campaign = game;
     let entryAudioAttempted = false;
@@ -9086,6 +9101,78 @@
   function chargeTapSeconds() {
     return PrototypeRules.chargedSkills?.tapSeconds || 0.2;
   }
+  // Queue lifetime belongs to this session and advances only during simulation.
+  function clearHeroQueue() {
+    queuedCharges.clear();
+    if (charge?.autoRelease) cancelCharge(false);
+    queueIdleSince = null;
+    nextCombatCheck = 0;
+  }
+  function appendHeroRequest(request) {
+    if (!queuedCharges.size) {
+      queueIdleSince = null;
+      nextCombatCheck = 0;
+    }
+    return queuedCharges.append(request);
+  }
+  function queueExpired() {
+    const now = game.s.time;
+    if (now < nextCombatCheck && (queueIdleSince === null || now - queueIdleSince < 6)) return false;
+    nextCombatCheck = now + 0.1;
+    if (game.manaCombatActive()) queueIdleSince = null;
+    else queueIdleSince ??= now;
+    return queueIdleSince !== null && now - queueIdleSince >= 6 - 1e-9;
+  }
+  function heroCannotAct() {
+    const h = game.hero;
+    return h.deathRollHeld || h.keeperHeld || game.tacticalScatterState(h) ||
+      game.concussionActive(h) || game.mageSilenceActive(h);
+  }
+  function needsWarning(request) {
+    return request.slot === 3 && !request.charged && game.hero.class === 'mage';
+  }
+  // Keep the same id and queue position. A failed acquisition never stores
+  // prepared damage or a boss encounter receipt for a subsequent fight.
+  function waitForTarget(request) {
+    const notify = !request.waitingForTarget;
+    if (request === charge) {
+      game.clearPartyCharge(game.hero);
+      charge = null;
+    }
+    if (!request.queued) {
+      request.queued = request.autoRelease = true;
+      request.travelRevision = travelRevision;
+      request.incidentalAim = !game.selectedHeroTarget();
+      if (!appendHeroRequest(request)) {
+        status(language === 'es' ? 'Cola llena (16). Entrada rechazada.' : 'Queue full (16). Input rejected.');
+        return false;
+      }
+    }
+    request.source = 'queued';
+    request.input = request.pointerId = request.started = null;
+    request.committed = request.avBuildup = request.avRise = request.avReady = false;
+    request.waitingForTarget = true;
+    request.retryAt = game.s.time + 0.125;
+    delete request.encountersAtStart;
+    if (notify) chargeFailureStatus(request.slot, request.charged);
+    return true;
+  }
+  function manualTap(request) {
+    if (!activePlay()) return false;
+    const slot = request.slot;
+    if (npeManualCast(slot)) return true;
+    request.charged = false;
+    request.targetId = game.selectedHeroTarget()?.id ?? null;
+    if (!game.inTownProtection() && !heroCannotAct() && game.skillReady(slot, false) &&
+        (needsWarning(request) || (chargeNeedsTarget(slot, false) &&
+          !chargeTarget(slot, request.targetId, false))))
+      return waitForTarget(request);
+    chargeFailureStatus(slot, false);
+    return false;
+  }
+  function waitingForRetry(request) {
+    return request.retryAt > game.s.time + 1e-9;
+  }
   function queueInputRule() {
     return PrototypeRules.chargedSkills.queueInput;
   }
@@ -9330,17 +9417,20 @@
       charge.zone !== game.zoneId ||
       charge.deaths !== game.s.statistics.deaths ||
       game.hero.hp <= 0 ||
-      game.hero.deathRollHeld ||
-      game.hero.keeperHeld ||
-      game._tacticalScatter?.has('hero') ||
       (charge.started !== null && !game.partyChargeState(game.hero))
     ) {
       cancelCharge();
       return false;
     }
     if (charge.started !== null || !activePlay()) return false;
+    if (charge.autoRelease && (heroCannotAct() || waitingForRetry(charge))) return false;
     if (charge.autoRelease && game.hero.order?.type === 'skill-approach') return false;
     if (charge.autoRelease && (!queuedInputReady(charge) || !charge.charged)) return false;
+    if (charge.autoRelease && game.skillReady(charge.slot, true) &&
+        chargeNeedsTarget(charge.slot, true) && !queuedTargetAllowed(charge, chargeTarget(charge.slot, charge.targetId))) {
+      waitForTarget(charge);
+      return false;
+    }
     if (
       game.skillReady(charge.slot, true) &&
       game.partyChargeRecovery(game.hero) <= 0
@@ -9555,7 +9645,7 @@
       request.source = 'queued';
       request.pointerId = null;
       beginQueuedInput(request, source, pointerId);
-      queuedCharges.append(request);
+      appendHeroRequest(request);
       if (!charge) charge = request;
     } else {
       charge = request;
@@ -9657,10 +9747,10 @@
           game.skillFormWait(slot, true),
           game.partyChargeRecovery(game.hero),
         );
+      const request = charge;
       cancelCharge();
       if (quickTap) {
-        const cast = activePlay() && npeManualCast(slot);
-        if (!cast && activePlay()) chargeFailureStatus(slot, false);
+        const cast = manualTap(request);
         updateHUD();
         return cast;
       }
@@ -9695,17 +9785,22 @@
         return true;
       }
       const quickTap = !wasQueued && held + 1e-9 < chargeTapSeconds();
+      const request = charge;
       cancelCharge();
       if (!quickTap) {
         updateHUD();
         return false;
       }
-      const cast = activePlay() && npeManualCast(slot);
-      if (!cast && activePlay()) chargeFailureStatus(slot, false);
+      const cast = manualTap(request);
       updateHUD();
       return cast;
     }
     const state = chargePresentation();
+    if (!interrupted && state?.state === 'no-target' && !game.inTownProtection()) {
+      const kept = waitForTarget(charge);
+      updateHUD();
+      return kept;
+    }
     if (interrupted || !state?.ready) {
       cancelCharge();
       if (interrupted) status('Charged skill interrupted by damage.');
@@ -9721,8 +9816,7 @@
       // Check the actual release choice, not the earlier preview. Never
       // authorize an automatic pursuit over a newer movement command.
       if (!queuedTargetAllowed(charge, releaseTarget)) {
-        cancelCharge();
-        status('Target lost. Move closer.');
+        waitForTarget(charge);
         return;
       }
       creditQueuedLesson(charge);
@@ -9757,6 +9851,7 @@
     return cast;
   }
   function selectQueuedCharge() {
+    if (!queuedCharges.size) return;
     let invalidated = false;
     for (const request of queuedCharges.values())
       if (
@@ -9766,10 +9861,7 @@
         request.deaths !== game.s.statistics.deaths ||
         game.hero.hp <= 0 ||
         game.peace ||
-        !game.hero.skills[request.slot - 1] ||
-        game.hero.deathRollHeld ||
-        game.hero.keeperHeld ||
-        game._tacticalScatter?.has('hero')
+        !game.hero.skills[request.slot - 1]
       ) {
         queuedCharges.remove(request);
         invalidated = true;
@@ -9777,6 +9869,12 @@
     if (invalidated)
       status(language === 'es' ? 'Cola de habilidades cancelada.' : 'Skill queue cancelled.');
     if (charge?.autoRelease && !queuedCharges.contains(charge)) cancelCharge(false);
+    if (!queuedCharges.size) return;
+    if (queueExpired()) {
+      clearHeroQueue();
+      return;
+    }
+    if (heroCannotAct()) return;
     // A manual cast or a running charge keeps its normal preparation. Other
     // skills retain independent requests and wait for their own cooldown.
     if (charge && (!charge.autoRelease || charge.started !== null)) return;
@@ -9784,7 +9882,7 @@
       .heads()
       .find(
         (request) =>
-          queuedInputReady(request) &&
+          !waitingForRetry(request) && queuedInputReady(request) &&
           game.skillReady(request.slot, request.charged) &&
           (!request.charged || game.partyChargeRecovery(game.hero) <= 0),
       );
@@ -9807,13 +9905,14 @@
       (target.id === request.targetId || target.id === game.selectedHeroTarget()?.id);
   }
   function releaseCommittedCharge() {
-    if (!charge?.committed || !activePlay() || game.concussionActive(game.hero)) return;
+    if (!charge?.committed || !activePlay() || heroCannotAct()) return;
     const state = chargePresentation();
     if (!charge || !state || state.state === 'waiting' || state.state === 'charging') return;
     releaseCharge(charge.slot, charge.source, true);
   }
   function releaseQueuedCharge() {
-    if (!charge?.autoRelease || !activePlay() || game.concussionActive(game.hero) || game.hero.order?.type === 'skill-approach') return;
+    if (!charge?.autoRelease || !activePlay() || waitingForRetry(charge) ||
+        heroCannotAct() || game.hero.order?.type === 'skill-approach') return;
     syncQueuedInput(charge);
     if (!charge.charged) {
       if (!queuedInputReady(charge) || game.hero.cd[charge.slot - 1] > 0) return;
@@ -9821,10 +9920,17 @@
       const slot = charge.slot;
       const autoAim = charge.incidentalAim && game.controlAim(slot, false);
       const target = chargeTarget(slot, autoAim ? null : charge.targetId, false, true);
-      const allowed = queuedTargetAllowed(charge, target);
+      if (!queuedTargetAllowed(charge, target)) {
+        waitForTarget(charge);
+        return;
+      }
+      const cast = game.cast(slot, target?.id, false, null, false, true);
+      if (!cast && needsWarning(charge)) {
+        waitForTarget(charge);
+        return;
+      }
       cancelCharge(false);
-      if (!allowed) status('Target lost. Move closer.');
-      else if (!game.cast(slot, target?.id, false, null, false, true)) chargeFailureStatus(slot, false);
+      if (!cast) chargeFailureStatus(slot, false);
       updateHUD();
       return;
     }
@@ -9849,7 +9955,6 @@
       if (preserveQueued) {
         charge.started = null;
         charge.avBuildup = charge.avRise = charge.avReady = false;
-        charge.targetId = null;
         delete charge.encountersAtStart;
       } else queuedCharges.remove(charge);
     }
@@ -11228,8 +11333,8 @@
           : '') +
         (slot === 2 ? ' · Charged target locks when charging begins' : '') +
         (backlogLabel ? ' · ' + backlogLabel : '') +
-        (language === 'es' ? ' · Abrir el menú o entrar al pueblo cancela la cola'
-          : ' · Opening the menu or entering town clears the queue');
+        (language === 'es' ? ' · La cola espera al objetivo. Se borra al entrar al pueblo o tras 6 s fuera de combate.'
+          : ' · The queue waits for targets. Town entry or 6s out of combat clears it.');
       b.setAttribute(
         'aria-label',
         (language === 'es' ? 'Habilidad ' : 'Skill ') +

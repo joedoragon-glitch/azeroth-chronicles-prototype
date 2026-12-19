@@ -1,6 +1,8 @@
 # Development state
 
-## 19 December 2026 — Part Two draft #957, dev.320
+## 19 December 2026 — Part Two draft #957, dev.321
+
+[Hero queue](SKILL_QUEUE_FORMS_DEV139.md) now waits for targets and clears after six seconds outside combat. Focused shell and Chromium checks passed.
 
 Single-target assistance and distant projectile checks are implemented. Continue with Ranger. Recheck touch and queue interaction with #965 at integration.
 
