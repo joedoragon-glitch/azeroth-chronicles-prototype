@@ -236,22 +236,25 @@
 
   // Presentation-only floating touch geometry. The existing game tick still
   // receives the same x/y vector; no movement, pathfinding or speed rules change.
-  function floatingJoystickVector(start, point, radius, deadZone = 10) {
+  const joystickDeadZone = 7;
+  function floatingJoystickVector(start, point, radius, deadZone = joystickDeadZone) {
     const dx = point.x - start.x, dy = point.y - start.y;
     const distance = Math.hypot(dx, dy);
     if (!Number.isFinite(distance) || distance <= deadZone) return { x: 0, y: 0 };
     const factor = Math.max(1, distance / Math.max(1, radius));
     return { x: dx / radius / factor, y: dy / radius / factor };
   }
-  function floatingJoystickZone(point, viewport, obstacles = []) {
+  // Called only for a contact that hit the world canvas. Browser hit testing
+  // gives actual HUD buttons priority, including during adaptive transitions.
+  function floatingJoystickZone(point, viewport, drag = false) {
     const width = Math.min(200, viewport.width * 0.43);
     const height = Math.min(160, Math.max(116, viewport.height * 0.26));
-    if (!(point.x >= 0 && point.x <= width && point.y >= viewport.height - height &&
-          point.y <= viewport.height)) return false;
-    // Use actual onscreen button rectangles for both handedness layouts.
-    return !obstacles.some((rect) =>
-      point.x >= rect.x - 10 && point.x <= rect.x + rect.width + 10 &&
-      point.y >= rect.y - 10 && point.y <= rect.y + rect.height + 10);
+    // An intentional drag may start a little beyond the thumb area. A tap
+    // there still belongs to the world, including NPCs and enemies.
+    const reachX = drag ? Math.min(width + 56, viewport.width * 0.46) : width;
+    const reachY = drag ? Math.min(height + 44, viewport.height * 0.5) : height;
+    return point.x >= 0 && point.x <= reachX &&
+      point.y >= viewport.height - reachY && point.y <= viewport.height;
   }
   // HUD presentation is a separate, pure classifier. It never changes action
   // validity, movement or combat state. The previous snapshot implements
@@ -336,7 +339,7 @@
     };
   }
   const api = { create, createSkillQueue, actions, defaults, presets, preferenceKey, requestMove,
-    floatingJoystickVector, floatingJoystickZone, adaptiveHudLowHealth, adaptiveHudPresentation };
+    joystickDeadZone, floatingJoystickVector, floatingJoystickZone, adaptiveHudLowHealth, adaptiveHudPresentation };
   if (typeof module !== 'undefined') module.exports = api;
   else root.PrototypeInput = api;
 })(typeof window !== 'undefined' ? window : globalThis);

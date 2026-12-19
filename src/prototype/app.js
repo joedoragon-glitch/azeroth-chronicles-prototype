@@ -10689,7 +10689,10 @@
         r.width * 0.4,
       );
       // Merely placing a stationary thumb does not cancel a guided journey.
-      if (wasStill && (joy.x || joy.y)) cancelTravel(true);
+      if (wasStill && (joy.x || joy.y)) {
+        joystickStart.actor = null;
+        cancelTravel(true);
+      }
     } else {
       const r = joystick.getBoundingClientRect(),
         dx = (e.clientX - r.left - r.width / 2) / (r.width * 0.4),
@@ -10699,63 +10702,24 @@
     }
     $('stick').style.transform = 'translate(' + joy.x * 24 + 'px,' + joy.y * 24 + 'px)';
   }
-  function beginFloatingJoystick(e) {
-    if (
-      !floatingGameplay() ||
-      !activePlay() ||
-      e.pointerType !== 'touch' ||
-      pointer !== null ||
-      (worldPointer !== null && worldPointer.actor?.kind !== 'enemy')
-    )
-      return false;
-    const obstacles = [
-      '#touch-interact-button',
-      '#recall-button',
-      '#target-button',
-      '#squad-button',
-      ...Array.from({ length: 8 }, (_, i) => '#skill-' + (i + 1)),
-      '#quick-items',
-      '#developer-summon',
-      '#developer-finisher',
-      '#cancel-navigation-button',
-      '#sprint-button',
-      '#update-button',
-      '#menu-button',
-      '#modal',
-    ].flatMap((selector) => {
-      const el = document.querySelector(selector);
-      if (
-        !el ||
-        el.hidden ||
-        getComputedStyle(el).pointerEvents === 'none' ||
-        getComputedStyle(el).display === 'none' ||
-        getComputedStyle(el).visibility === 'hidden'
-      )
-        return [];
-      const rect = el.getBoundingClientRect();
-      return [{ x: rect.left, y: rect.top, width: rect.width, height: rect.height }];
-    });
-    if (
-      !PrototypeInput.floatingJoystickZone(
-        { x: e.clientX, y: e.clientY },
-        { width: window.innerWidth, height: window.innerHeight },
-        obstacles,
-      )
-    )
-      return false;
+  function beginFloatingJoystick(e, start) {
+    // Only the canvas can initiate this gesture. A separate rectangle sweep
+    // used to veto empty space around controls even after a successful hit.
     e.preventDefault();
     audio.unlock();
     pointer = e.pointerId;
+    // A pending tap cannot lock out the movement thumb or later redirect it.
     if (worldPointer?.actor?.kind === 'enemy') worldPointer.selectionOnly = true;
-    joystickTouchId = null;
-    joystickStart = { x: e.clientX, y: e.clientY };
+    else worldPointer = null;
+    joystickTouchId = start.touchId ?? null;
+    joystickStart = start;
     joy = { x: 0, y: 0 };
     $('stick').style.transform = '';
     const rect = joystick.getBoundingClientRect();
-    const left = Math.max(0, Math.min(window.innerWidth - rect.width, e.clientX - rect.width / 2));
+    const left = Math.max(0, Math.min(window.innerWidth - rect.width, start.x - rect.width / 2));
     const top = Math.max(
       0,
-      Math.min(window.innerHeight - rect.height, e.clientY - rect.height / 2),
+      Math.min(window.innerHeight - rect.height, start.y - rect.height / 2),
     );
     joystick.style.setProperty('--floating-joystick-left', Math.round(left) + 'px');
     joystick.style.setProperty('--floating-joystick-top', Math.round(top) + 'px');
@@ -10767,7 +10731,6 @@
       updateHUD();
     }
     canvas.setPointerCapture?.(pointer);
-    return true;
   }
   joystick.onpointerdown = (e) => {
     if (menu || floatingGameplay()) return;
@@ -10790,7 +10753,12 @@
     if (e.pointerId === pointer) joyUpdate(e);
   };
   function finishJoystickPointer(e) {
-    if (e.pointerId === pointer) releaseJoystick();
+    if (e.pointerId !== pointer) return;
+    const tap = joystickStart;
+    releaseJoystick();
+    // A drag clears the original actor permanently, even if the thumb
+    // returns to its starting point. Cancellations never issue commands.
+    if (e.type === 'pointerup' && tap?.actor) finishWorldTap(e, tap);
   }
   joystick.onpointerup =
     joystick.onpointercancel =
@@ -10802,11 +10770,14 @@
   // iOS/WebKit may omit the pointer ending but still send the touch ending.
   // Match Touch.identifier explicitly: it need not equal PointerEvent.pointerId.
   const rememberJoystickTouch = (e) => {
-    if (pointer === null || joystickTouchId !== null || !joystickStart) return;
+    const start = joystickStart || (worldPointer?.dragStart && worldPointer);
+    if (!start || joystickTouchId !== null || start.touchId != null) return;
     const contact = Array.from(e.changedTouches).find(
-      (touch) => Math.hypot(touch.clientX - joystickStart.x, touch.clientY - joystickStart.y) < 25,
+      (touch) => Math.hypot(touch.clientX - start.x, touch.clientY - start.y) < 25,
     );
-    if (contact) joystickTouchId = contact.identifier;
+    if (!contact) return;
+    if (joystickStart) joystickTouchId = contact.identifier;
+    else start.touchId = contact.identifier;
   };
   for (const target of [joystick, canvas])
     target.addEventListener('touchstart', rememberJoystickTouch, { passive: true });
@@ -10832,24 +10803,44 @@
       }
       return;
     }
-    if (beginFloatingJoystick(e)) return;
+    const touch = e.pointerType === 'touch';
+    const floating = touch && floatingGameplay();
+    if (floating && e.isPrimary) {
+      // A new primary touch means no previous finger is still on the glass.
+      // Recover if the browser omitted both the release and capture-loss events.
+      if (pointer !== null) releaseJoystick();
+      if (worldPointer?.touch) worldPointer = null;
+    }
+    const start = { x: e.clientX, y: e.clientY };
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    const canSteer = floating && pointer === null;
+    const inZone = canSteer && PrototypeInput.floatingJoystickZone(start, viewport);
+    const actor = touch && input.preferences.touchMove ? renderer.touchActor(start.x, start.y) : null;
+    if (inZone) {
+      if (actor && !worldPointer) Object.assign(start, { actor, touch, zone: game.zoneId });
+      return beginFloatingJoystick(e, start);
+    }
+    const dragStart = canSteer && PrototypeInput.floatingJoystickZone(start, viewport, true);
+    if (dragStart && worldPointer) return beginFloatingJoystick(e, start);
     audio.unlock();
     if (e.pointerType === 'mouse' && !input.preferences.mouseMove) {
       e.preventDefault();
       useRangerSupport('health');
       return;
     }
-    if (e.pointerType !== 'mouse' && !input.preferences.touchMove) return;
+    if (e.pointerType !== 'mouse' && !input.preferences.touchMove && !dragStart) return;
     if (worldPointer || e.pointerId === pointer) return;
-    const actor = e.pointerType === 'touch' ? renderer.touchActor(e.clientX, e.clientY) : null;
     // Only intentional enemy selection can coexist with a movement contact.
     if (pointer !== null && actor?.kind !== 'enemy') return;
+    if (joystickStart) joystickStart.actor = null;
     e.preventDefault();
     worldPointer = {
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
       target: world(e.clientX, e.clientY),
+      touch,
+      dragStart,
       actor,
       selectionOnly: pointer !== null,
       zone: game.zoneId,
@@ -10862,19 +10853,27 @@
       joyUpdate(e);
       return;
     }
-    if (
-      worldPointer?.id === e.pointerId &&
-      Math.hypot(e.clientX - worldPointer.x, e.clientY - worldPointer.y) > 12
-    )
-      worldPointer.moved = true;
+    const tap = worldPointer;
+    if (tap?.id !== e.pointerId) return;
+    const distance = Math.hypot(e.clientX - tap.x, e.clientY - tap.y);
+    if (tap.dragStart && distance > PrototypeInput.joystickDeadZone && floatingGameplay() && activePlay() &&
+        pointer === null && tap.zone === game.zoneId) {
+      worldPointer = null;
+      beginFloatingJoystick(e, { x: tap.x, y: tap.y, touchId: tap.touchId });
+      joyUpdate(e);
+    } else if (distance > 12) tap.moved = true;
   };
   canvas.onpointerup = (e) => {
     if (worldPointer?.id !== e.pointerId) return;
     const tap = worldPointer;
     worldPointer = null;
+    finishWorldTap(e, tap);
+  };
+  function finishWorldTap(e, tap) {
     if (
       !activePlay() ||
       tap.zone !== game.zoneId ||
+      (tap.touch && !input.preferences.touchMove) ||
       tap.moved ||
       keys.up ||
       keys.down ||
@@ -10909,7 +10908,7 @@
       return;
     }
     if (!PrototypeInput.requestMove(game, tap.target)) status('Path blocked.');
-  };
+  }
   canvas.onpointercancel = canvas.onlostpointercapture = (e) => {
     if (floatingGameplay() && e.pointerId === pointer) releaseJoystick();
     if (worldPointer?.id === e.pointerId) worldPointer = null;

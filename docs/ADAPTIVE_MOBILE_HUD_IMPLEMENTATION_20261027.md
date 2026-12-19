@@ -1,6 +1,14 @@
 # Adaptive Mobile HUD — Four-Phase Implementation Tracker
 
-## Draft #954 continuation — 19 December 2026
+## Floating movement follow-up · 19 December 2026 · draft #962
+
+The owner reported missed movement starts inside the bottom-left area. In a Chromium field fixture with the adaptive controls revealed, 17 of 240 unobstructed sample points failed on both 800×375 and 740×360. The former 10-pixel padding rejected touches that reached the game canvas. A held world contact also prevented movement on all three tested layouts.
+
+Keep the original immediate area. Let the browser give real buttons priority and show the ring immediately on canvas contact. Nearby drags can start up to 56 CSS pixels farther right or 44 higher, capped at 46% of the width and half the height. Taps in that margin still select or walk. Inside the core a stationary tap on an actor uses the existing interaction or targeting path. The drag threshold is 7 CSS pixels, down from 10. Crossing it commits to steering even after returning to the origin. A second finger can steer while a world touch is pending. Enemy selection can coexist with steering. Fresh primary touches recover from a missing release. No change to Interact distance, movement speed, combat or saves.
+
+Reproduce with `tests/floating-joystick-browser.test.cjs` and `tests/adaptive-mobile-hud-integration-browser.test.cjs`. The revised grid had zero missed starts on 800×375, 740×360 and 844×390 left-hand. The grid uses synthetic pointer events with real browser layout. Chromium touch input separately covers movement, concurrent touches, NPC taps, drags and release. Physical iPhone acceptance remains open.
+
+## Merged #954 continuation — 19 December 2026
 
 The merged #944 gameplay rules below remain the baseline. Earlier implementation tasks and resume instructions are historical. The floating joystick controls field movement. All phone menus, NPCs and submenus use direct selection and scrolling. Early Recall must leave the first field skill accessible on meeting enemies outside town even during the tour. See [current evidence and acceptance gaps](DEVELOPMENT_STATE.md).
 
