@@ -81,7 +81,7 @@ jobs:
         if: steps.reuse.outputs.matched != 'true'
         env:
           CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: node .github/scripts/focused-ci.cjs
+        run: node .github/scripts/focused-ci.cjs --after-guards
       - name: Preserve focused-test diagnostics
         if: always()
         uses: actions/upload-artifact@v4

@@ -1764,12 +1764,13 @@
         return now < burst.until ? cfg.burstMultiplier : 1;
       }
       companionBasicInterval(u) {
+        if (u.type === 'pet') return this.petDefinition(u).role === 'ranged'
+          ? R.balance.companions.petRangedBasicInterval
+          : R.balance.enemyMeleeBasicInterval;
         const profile = this.charmedCompanionProfile(u);
-        // Keep all existing quicker allied attacks, but prevent future Charm
-        // profiles from swinging slower than the native ordinary hostile.
-        const base = profile
-          ? Math.min(profile.interval || 0.85, R.balance.enemyOrdinaryMeleeBasicInterval)
-          : 0.85;
+        const base = u.type === 'soldier'
+          ? R.balance.enemyMeleeBasicInterval
+          : profile?.interval ?? 0.85;
         return this.charmedRingleaderCombatTraits(u) && u.hp > 0 &&
           u.hp <= u.maxHp * R.ringleaderScaling.frenzyThreshold
           ? base * R.ringleaderScaling.frenzyCooldown : base;

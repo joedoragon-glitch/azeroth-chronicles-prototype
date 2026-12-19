@@ -308,6 +308,14 @@ The owner requires enemy disengagement to remain **fast** and to prevent off-ter
 
 - Four boss slots combine cones, charges, circles, separated patches, projectiles, expanding rings and capped summons. Shared prototype primitives approximate some advanced animation descriptions while retaining readable warnings and safe routes.
 
+#### Shared melee baseline · 19 December 2026
+
+Joel set [#901](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/901) as preparation for later monster and boss balancing. Ordinary monsters, guardians, summons, Ringleaders, room and field captains, Normal and TRUE bosses, all Charmed melee species, hired Soldiers and melee pets share a 0.75-second basic melee recovery. The Paladin retains 0.85 seconds and his combo. The new baseline allows 13.3% more attacks per second than the untrained Paladin before modifiers. Species tuning will consider damage and skills together. This supersedes the interim 0.85 baseline, the split 0.80/0.75 proposal, the Charmed cap and individual Charmed melee timers. Ranged attacks retain their existing timing. Hero training, night tempo, frenzy, rally, captain phases and skill priorities still affect actual combat.
+
+Use the same base for ordinary attacks and defensive counters during Recall. Keep the movement floor separate from basic recovery. Ranged pets and hired Archers retain 0.85 seconds. The Paladin’s 100/110/120% sequence averages 110% on a single target over a complete cycle. The selected rate is approximate compensation. It grants no combo or finisher to other actors.
+
+[Leader Aura #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) is a separate proposal. Its frequency bonus is excluded from this combined release. [The combined combat candidate #965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965) combines #901 with rolling HP, Slow, Dizzy and criticals. Evaluate sustained fight pressure during playtesting. [Issue #895](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/895) tracks natural encounter timing and playtest evidence.
+
 ### Dated decisions and later revisions
 
 #### Arrival breathing room and tiered soft-knee burst defense · 9 October 2026

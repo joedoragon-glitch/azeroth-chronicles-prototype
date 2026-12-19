@@ -433,7 +433,7 @@
         if (distance > (ranged ? R.balance.companions.petBasicRange : R.balance.companions.petMeleeBasicRange) || !(ranged ? this.rangedLine(u, target) : this.line(u, target)))
           return false;
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
-        u.cd = R.balance.companions.petBasicInterval / this.companionRallyAttackSpeed(u);
+        u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
         if (ranged) {
           this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
@@ -549,7 +549,7 @@
         if (this.companionTrySkill(u, target)) return;
         if (u.cd > 0) return;
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
-        u.cd = R.balance.companions.petBasicInterval / this.companionRallyAttackSpeed(u);
+        u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
         if (ranged) {
           this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,

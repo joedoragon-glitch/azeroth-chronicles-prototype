@@ -2,13 +2,19 @@
 
 ## dev.317 combined candidate · unpublished
 
-[Draft #965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965) is the single release candidate for this work. It already incorporates #961 at `5f877520` and #964 at `b40e7e5e` on dev.316 (`a25e46b0`). Both input heads still matched on 19 December. Do not merge them separately or repeat their version bumps. Dev.316 remains published. Dev.317 is a development build. The v0.9.2 milestone remains open.
+[Draft #965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965) is the single release candidate for this work. It combines #961 at `5f877520`, #964 at `b40e7e5e` and #901 at `82502569` with dev.316 and the #966 validation changes on main (`3b41e4f8`). Do not merge them separately or repeat their version bumps. Dev.316 remains published. Dev.317 is a development build. The v0.9.2 milestone remains open.
 
 Resume from the current head of `release/dev317-rolling-hp-tutorial`. Check for changes since the [combat checkpoint](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/a2e1c13be62a2dfb5c4afc2f9c4a25314e9810bb) and use checks for the revision being evaluated. The PR tracks current results. Prior release authorizations ended with their respective builds. No merge, Pages or PWA release, or external testing is authorized here.
 
 - [Tutorial](NPE_ONBOARDING_20261214.md) and [phone controls](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) cover the guided bend, skip pricing, Cellar Codex, movement and charge cues. Keep automatic Ranger triage based on target HP. The touch Heal row is retired. The keyboard command remains.
 - [Gameplay decisions](DECISIONS.md) cover rolling HP, independent Paladin healing and combat rules. #940 supplies design history only. The separate Mage work in #957 must reconcile with this status system when integrated. Do not import its spell changes or apply #965’s slot 6 description to that branch.
 - Keep valid older tests and v4 fixtures. Compare failures against the applicable base and current rules. Retire only demonstrably superseded assertions or proven duplicates and preserve coverage of the underlying behavior.
+
+### Melee integration · 19 December 2026
+
+Joel requested one draft candidate and a stop before merge. #901 supplies 0.75-second non-hero melee basics, including Soldier, melee pets and Charmed melee. Hero and ranged baselines remain separate. Keep #951 Leader Aura and species tuning out of this candidate. The original pet audit predates rolling HP and does not establish combined encounter balance.
+
+The integrated cadence test observes target HP at impact. Ordinary and captain attacks retain their timing under Slow and a noncritical follow-up is delayed under Dizzy. Native tests covered 22 boss contacts and Charmed companion combat and restoration. See the current PR run for combined results.
 
 ### Combat rules in draft #965 · 19 December 2026
 

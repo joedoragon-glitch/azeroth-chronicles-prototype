@@ -6435,9 +6435,11 @@
     serviceClearance: 180,
     landingClearance: 75,
   };
+  const nonHeroMeleeSeconds = 0.75;
   const bossCadence = {
     specialRecoveryMultiplier: 0.25,
-    basicCooldown: 0.75,
+    basicCooldown: nonHeroMeleeSeconds,
+    rangedBasicCooldown: 0.75,
     skillsPerBasic: 4,
     // Effective existing reach (historically 600 × 1.2).
     specialRange: 720,
@@ -7107,8 +7109,7 @@
     // Approved hostile ranged BASIC reach is an absolute final distance, not
     // another 10% bonus on a legacy species-specific shotRange.
     enemyRangedBasicRange: 320,
-    // Hostile ground baseline also bounds Charmed melee cadence/pursuit parity.
-    enemyOrdinaryMeleeBasicInterval: 1.4,
+    enemyMeleeBasicInterval: nonHeroMeleeSeconds,
     enemyOrdinaryMeleePursuitSpeed: 175,
     // Melee/ordinary enemy awareness keeps its separate historical tuning.
     enemyAcquisitionRangeMultiplier: 1.1,
@@ -7316,46 +7317,47 @@
       }),
       // Native friendly creature baselines, keyed by actual authored subtype.
       // These values do not inherit hostile region/night/elite scaling.
+      // Melee shares enemyMeleeBasicInterval. Ranged profiles own their shot timings.
       charmed: {
         goblin: {
           // The starting Rogue has no inherited company bonuses in Greenwood.
           // Modest native HP/power improves early boss contribution.
-          melee: { hp: 112, damage: 12, armor: 3, speed: 1.14, interval: 0.78, reach: 65 },
+          melee: { hp: 112, damage: 12, armor: 3, speed: 1.14, reach: 65 },
           ranged: { hp: 100, damage: 13, armor: 2, speed: 1.1, interval: 1.03, reach: 240, retreat: 120, style: 'stone', shotSpeed: 816 },
         },
         skeleton: {
-          melee: { hp: 126, damage: 14, armor: 5, speed: 0.98, interval: 0.88, reach: 70 },
+          melee: { hp: 126, damage: 14, armor: 5, speed: 0.98, reach: 70 },
           ranged: { hp: 114, damage: 14, armor: 4, speed: 1, interval: 1, reach: 290, retreat: 155, style: 'arrow', shotSpeed: 850 },
         },
         mireling: {
-          melee: { hp: 122, damage: 12, armor: 6, speed: 0.95, interval: 0.96, reach: 72 },
+          melee: { hp: 122, damage: 12, armor: 6, speed: 0.95, reach: 72 },
           ranged: { hp: 110, damage: 12, armor: 4, speed: 0.97, interval: 1.08, reach: 230, retreat: 105, style: 'spit', shotSpeed: 660 },
         },
         reedbeast: {
-          melee: { hp: 138, damage: 13, armor: 7, speed: 0.93, interval: 1.04, reach: 74 },
+          melee: { hp: 138, damage: 13, armor: 7, speed: 0.93, reach: 74 },
           ranged: { hp: 118, damage: 13, armor: 5, speed: 0.96, interval: 1.1, reach: 250, retreat: 125, style: 'spit', shotSpeed: 650 },
         },
         wolf: {
-          melee: { hp: 112, damage: 15, armor: 4, speed: 1.2, interval: 0.73, reach: 68 },
+          melee: { hp: 112, damage: 15, armor: 4, speed: 1.2, reach: 68 },
         },
         ogre: {
-          melee: { hp: 176, damage: 19, armor: 10, speed: 0.8, interval: 1.26, reach: 86 },
+          melee: { hp: 176, damage: 19, armor: 10, speed: 0.8, reach: 86 },
           ranged: { hp: 152, damage: 17, armor: 8, speed: 0.83, interval: 1.23, reach: 260, retreat: 115, style: 'stone', shotSpeed: 600 },
         },
         orc: {
-          melee: { hp: 138, damage: 15, armor: 7, speed: 1.02, interval: 0.91, reach: 78 },
+          melee: { hp: 138, damage: 15, armor: 7, speed: 1.02, reach: 78 },
           ranged: { hp: 122, damage: 15, armor: 5, speed: 1.04, interval: 1.06, reach: 260, retreat: 125, style: 'axe', shotSpeed: 630 },
         },
         archer: {
-          melee: { hp: 110, damage: 12, armor: 4, speed: 1.06, interval: 0.9, reach: 72 },
+          melee: { hp: 110, damage: 12, armor: 4, speed: 1.06, reach: 72 },
           ranged: { hp: 104, damage: 14, armor: 3, speed: 1.08, interval: 0.94, reach: 280, retreat: 150, style: 'arrow', shotSpeed: 850 },
         },
         ashbeast: {
-          melee: { hp: 154, damage: 17, armor: 8, speed: 1.08, interval: 0.94, reach: 78 },
+          melee: { hp: 154, damage: 17, armor: 8, speed: 1.08, reach: 78 },
           ranged: { hp: 134, damage: 16, armor: 6, speed: 1.04, interval: 1.16, reach: 270, retreat: 130, style: 'cinder', shotSpeed: 680 },
         },
         crownguard: {
-          melee: { hp: 148, damage: 16, armor: 9, speed: 0.99, interval: 0.88, reach: 78 },
+          melee: { hp: 148, damage: 16, armor: 9, speed: 0.99, reach: 78 },
           ranged: { hp: 130, damage: 15, armor: 7, speed: 1, interval: 0.98, reach: 280, retreat: 150, style: 'arrow', shotSpeed: 850 },
         },
         // Night species join the friendly roster only through exact Rogue
@@ -7364,7 +7366,7 @@
           ranged: { hp: 108, damage: 13, armor: 4, speed: 1.05, interval: 1.1, reach: 225, retreat: 120, style: 'spectral', shotSpeed: 700 },
         },
         stalker: {
-          melee: { hp: 125, damage: 16, armor: 5, speed: 1.14, interval: 0.84, reach: 74 },
+          melee: { hp: 125, damage: 16, armor: 5, speed: 1.14, reach: 74 },
         },
       },
       hp: { soldier: 120, archer: 105, pet: 112 },
@@ -7372,7 +7374,7 @@
       petDamage: 13,
       petFirstCooldown: 8,
       petSecondCooldown: 12,
-      petBasicInterval: 0.85,
+      petRangedBasicInterval: 0.85,
       // Basic attacks only; melee pets and Soldier can be overridden separately.
       soldierMeleeBasicRange: meleeReach.soldier,
       petMeleeBasicRange: meleeReach.pet,

@@ -137,8 +137,25 @@ try {
       'wolf', 'ogre', 'orc', 'archer', 'ashbeast', 'crownguard', 'stalker']) {
       const game = fresh();
       const ally = capture(game, species, false);
-      assert(game.companionBasicInterval(ally) <= R.balance.enemyOrdinaryMeleeBasicInterval,
-        species + ': ordinary melee cadence at least native hostile cadence');
+      const expected = 0.75;
+      const x = R.barriers[0].bounds[1] + 400, y = 1700;
+      Object.assign(game.hero, { x: x - 30, y });
+      const target = game.makeEnemy({
+        species: 'goblin', name: 'Charmed basic target', level: 1,
+        hp: 10000, damage: 0, gold: 0, xp: 0,
+      }, { x: x + 50, y });
+      Object.assign(ally, { x, y, cd: 0 });
+      game.zone().enemies = [target];
+      assert(game.clearSegment(ally, target), species + ': unobstructed combat lane');
+      // Night scales enemy HP on engagement, before the first landed basic.
+      game.engage(target);
+      assert(target.aggro, species + ': actual enemy encounter is active');
+      const hp = game.targetHp(target);
+      assert(game.companionCoverAttack(ally, target, true),
+        species + ': authenticated melee emits an actual native basic strike');
+      assert(game.targetHp(target) < hp, species + ': basic strike deals damage');
+      assert(Math.abs(ally.cd - expected / game.companionRallyAttackSpeed(ally)) < 1e-9,
+        species + ': real basic sets effective native cooldown');
       assert(game.companionRallyMoveSpeed(ally, 230) >=
         R.balance.enemyOrdinaryMeleePursuitSpeed,
         species + ': ordinary combat movement at least hostile ground pursuit');
@@ -215,7 +232,7 @@ try {
   assert.equal(g.charmedCombatMoveFactor(goblin), R.ringleaderScaling.pursuit);
   goblin.hp = goblin.maxHp * 0.4;
   assert.equal(g.companionBasicInterval(goblin),
-    R.balance.companions.charmed.goblin.melee.interval *
+    R.balance.enemyMeleeBasicInterval *
     R.ringleaderScaling.frenzyCooldown, 'wounded elite inherits frenzy');
   assert.equal(g.companionTrySkill(goblin, testFoe), true,
     'Skill 2 unlocks goblin elite Rogue signature');
@@ -411,7 +428,8 @@ try {
       assert.equal(creature.companionArmor(ally),
         spec.armor + creature.companionInheritedArmorBonus());
       assert.equal(creature.companionCombatReach(ally), spec.reach);
-      assert.equal(creature.companionBasicInterval(ally), spec.interval);
+      const expectedInterval = role === 'melee' ? 0.75 : spec.interval;
+      assert.equal(creature.companionBasicInterval(ally), expectedInterval);
       assert.equal(creature.canGatherTribute(ally), true);
       if (role === 'ranged') {
         const woundedHero = creature.hero;
@@ -442,6 +460,7 @@ try {
       assert.equal(copy.charmOrigin.typeId, ally.charmOrigin.typeId);
       assert.equal(copy.customName, ally.customName);
       assert.equal(restored.charmedCompanionProfile(copy), spec);
+      assert.equal(restored.companionBasicInterval(copy), expectedInterval);
       restored.zone().enemies = [];
       restored.enter('march');
       const moved = restored.s.party.find((u) => u.id === copy.id);

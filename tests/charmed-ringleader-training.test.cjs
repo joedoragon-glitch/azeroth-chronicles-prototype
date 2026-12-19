@@ -62,7 +62,7 @@ try {
   const healthyHp = u.hp;
   u.hp = u.maxHp * 0.4;
   assert.equal(g.companionBasicInterval(u),
-    R.balance.companions.charmed.goblin.melee.interval *
+    R.balance.enemyMeleeBasicInterval *
       R.ringleaderScaling.frenzyCooldown,
     'Orin also grants wounded frenzy while keeping elite skill separately gated');
   u.hp = healthyHp;
