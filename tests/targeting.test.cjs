@@ -147,9 +147,11 @@ function encounter() {
     summons.every((s) => s.hp === s.maxHp),
     'no accidental hit against summons',
   );
-  Object.assign(game.hero, { x: 600, y: 1200 });
+  // Cycling from the farthest foe wraps to Summon 0 (~14 units), ahead of a (40).
+  Object.assign(game.hero, { x: 540, y: 1200 });
   assert.equal(game.cycleHeroTarget().id, summons[0].id, 'quick press moves to a new nearby foe');
   assert.equal(game.manualHeroTargetLocked, false, 'cycling releases the former lock');
+  assert.equal(game.hero.order, null, 'cycling cancels the approach to the former target');
   assert.equal(game.holdHeroTarget().id, summons[0].id, 'holding again locks the new selection');
   summons[0].hp = 0;
   assert.equal(game.selectedHeroTarget(), null, 'death immediately releases a held target');
@@ -469,7 +471,7 @@ for (const kind of ['archer', 'pet']) {
     zone.enemies = [foe];
     if (engaged) game.engage(foe);
     assert(Math.hypot(foe.x - game.hero.x, foe.y - game.hero.y) > 540);
-    if (blocked) game.line = () => false;
+    if (blocked) game.rangedLine = () => false;
     if (recalled) game.recallParty();
     const isThreat = game.squadThreats().includes(foe);
     assert.equal(
@@ -728,11 +730,15 @@ for (const [heroClass, reach] of [
   assert.equal(game.cycleHeroTarget(() => true)?.id, near.id);
   assert.equal(game.cycleHeroTarget(() => true)?.id, obscured.id);
   assert.equal(game.manualHeroTargetLocked, false, 'quick selection is not a hold lock');
+  // A solid obstruction blocks both ordinary sight and shots across terrain.
+  const originalRangedLine = game.rangedLine.bind(game);
+  game.rangedLine = (from, to) => to === obscured ? false : originalRangedLine(from, to);
   const originalLine = game.line.bind(game);
   game.line = (from, to) => to === obscured ? false : originalLine(from, to);
   assert.equal(game.selectedHeroTarget()?.id, obscured.id,
     'selection remains despite lost line of sight');
   assert(originalLine(game.hero, near));
+  assert(game.rangedLine(game.hero, near));
   assert.equal(game.castMovementBasic(), false,
     'quick-selected obscured foe presently suppresses firing at clear near foe');
 }
