@@ -6568,7 +6568,10 @@
         recoveryStep: 0.2, projectileSpeed: 2000,
       },
       frostBolt: { slow: 2, slowStep: 0.25 },
-      magicShot: { damage: 3, flatDamage: 20, recovery: 3, slow: 2, slowStep: 0.25 },
+      earthSurge: {
+        damage: 3, flatDamage: 20, recovery: 3, landing: 50, radius: 120, halfAngle: Math.PI / 4,
+        haste: 2, hasteStep: 0.2, weaken: 3, weakenStep: 0.5,
+      },
       implosion: { range: 480, pullFraction: 0.85, spacing: 24 },
       silence: { radius: 165, radiusStep: 10, duration: 2, durationStep: 0.3, casterDuration: 0.75 },
       fracture: {

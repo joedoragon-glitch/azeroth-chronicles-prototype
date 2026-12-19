@@ -90,9 +90,9 @@
         'Force Wave: damage and push enemies away from the Mage',
       ],
       [
-        'Magic Shot',
-        'Slowing shot / Arcane Compression',
-        'Magic projectile + brief slow',
+        'Earth Surge',
+        'Earth Surge / Arcane Compression',
+        'Ride stone into a foe. Interrupt and Weaken on impact in a short cone. Gain Haste.',
         'Arcane Compression: strike at close range, inflict Wither and reduce healing',
       ],
       [
@@ -588,7 +588,7 @@
         add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
     } else if (slot === 6) {
       add(tap, 'damage', 'Base damage', (cls === 'mage'
-        ? power * tactics.magicShot.damage + tactics.magicShot.flatDamage
+        ? power * tactics.earthSurge.damage + tactics.earthSurge.flatDamage
         : power * 1.8 + 20) * scale);
       damage(
         charge,
@@ -601,7 +601,13 @@
         add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       }
       if (cls === 'mage') {
-        add(tap, 'slow', 'Slow duration', tactics.magicShot.slow + steps * tactics.magicShot.slowStep, 's');
+        const surge = tactics.earthSurge;
+        add(tap, 'weakenStacks', 'Weaken stacks', 1);
+        add(tap, 'weaken', 'Enemy damage reduced', 10, '%');
+        add(tap, 'weakenDuration', 'Weaken duration', surge.weaken + steps * surge.weakenStep, 's');
+        add(tap, 'movement', 'Movement speed', 25, '% bonus');
+        add(tap, 'duration', 'Haste duration', surge.haste + steps * surge.hasteStep, 's');
+        add(tap, 'radius', 'Impact cone reach', surge.radius);
         const form = game.arcaneCompressionAtRank(rank);
         add(charge, 'range', 'Range', advanced.range);
         add(charge, 'dot', 'Total Wither damage', form.dotFraction * 100, '% max HP');

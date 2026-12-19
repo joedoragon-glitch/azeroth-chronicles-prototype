@@ -563,8 +563,8 @@
           's.',
         3: 'Tap Spell Interrupt: a fast dodgeable bolt cancels one prepared special on contact (not basic attacks or Rogue maneuvers) and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies inside. The Mage and companions recover 0.75s after release.',
         4: 'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.',
-        5: 'Tap Implosion: damage up to 6 enemies around the target, then pull them together. Charge Force Wave: push up to 8 enemies away from the Mage. Both can cause Concussion.',
-        6: 'Tap: a slowing magic shot. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.',
+        5: 'Tap Implosion: damage up to 6 enemies around the target, then pull them together. Charge Force Wave: push up to 8 enemies away from the Mage. Both can cause Concussion and recover independently.',
+        6: 'Tap Earth Surge: dash to the foe and gain 25% Haste on hit. The target and foes in a 90° cone extending 120 units behind it take full damage, interruption and Weaken. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.',
         7: 'Tap Arcane Chain: strike up to 3 foes. Charge Chainstorm: stronger chain against up to 5. No slow.',
         8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.',
       },
@@ -618,7 +618,7 @@
               3: 'Spell Interrupt / Silence Field',
               4: 'Arcane Fracture',
               5: 'Implosion / Force Wave',
-              6: 'Magic Shot',
+              6: 'Earth Surge',
               7: 'Arcane Chain / Chainstorm',
               8: 'Astral Detonation / Arcane Cataclysm',
             },
@@ -1338,10 +1338,10 @@
       'Toque: Interrupción de Hechizo lanza un proyectil rápido y esquivable que cancela una habilidad especial en preparación al impactar (no ataques básicos ni maniobras de pícaro) e impide temporalmente que el jefe o capitán vuelva a usar esa habilidad. Carga: Campo de Silencio silencia a los enemigos dentro del área. La maga y sus compañeros se recuperan 0,75 s después del lanzamiento.',
     'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.':
       'Toque: Fractura Arcana lanza un proyectil esquivable que daña y aumenta el daño recibido por un enemigo. Carga: Ruptura Arcana aplica vulnerabilidad a un grupo. Ambas se recuperan de forma independiente y se acumulan con Cataclismo.',
-    'Tap Implosion: damage up to 6 enemies around the target, then pull them together. Charge Force Wave: push up to 8 enemies away from the Mage. Both can cause Concussion.':
-      'Toque: Implosión daña hasta a 6 enemigos alrededor del objetivo y luego los atrae hacia él. Carga: Ola de Fuerza aleja hasta a 8 enemigos de la maga. Ambas pueden causar Conmoción.',
-    'Tap: a slowing magic shot. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.':
-      'Toque: disparo mágico ralentizador. Carga Compresión Arcana: golpea de cerca, causa marchitamiento y reduce la curación.',
+    'Tap Implosion: damage up to 6 enemies around the target, then pull them together. Charge Force Wave: push up to 8 enemies away from the Mage. Both can cause Concussion and recover independently.':
+      'Toque: Implosión daña hasta a 6 enemigos alrededor del objetivo y luego los atrae hacia él. Carga: Ola de Fuerza aleja hasta a 8 enemigos de la maga. Ambas pueden causar Conmoción y se recuperan por separado.',
+    'Tap Earth Surge: dash to the foe and gain 25% Haste on hit. The target and foes in a 90° cone extending 120 units behind it take full damage, interruption and Weaken. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.':
+      'Toque: Embestida de Tierra te acerca al enemigo y otorga un 25 % de Celeridad al acertar. El objetivo y los enemigos en un cono de 90° de 120 unidades detrás de él reciben daño completo, interrupción y Debilitar. Carga Compresión Arcana: golpea de cerca, causa marchitamiento y reduce la curación.',
     'Tap Arcane Chain: strike up to 3 foes. Charge Chainstorm: stronger chain against up to 5. No slow.':
       'Toque: Cadena Arcana alcanza hasta 3 enemigos. Carga: Tormenta de Cadenas causa más daño a un máximo de 5. No ralentiza.',
     'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.':
@@ -1995,7 +1995,7 @@
     ['Spell Interrupt / Silence Field', 'Interrupción de Hechizo / Campo de Silencio'],
     ['Arcane Fracture', 'Fractura Arcana'],
     ['Implosion / Force Wave', 'Implosión / Ola de Fuerza'],
-    ['Magic Shot', 'Disparo Mágico'],
+    ['Earth Surge', 'Embestida de Tierra'],
     ['Arcane Chain / Chainstorm', 'Cadena Arcana / Tormenta de Cadenas'],
     ['Astral Detonation / Arcane Cataclysm', 'Detonación Astral / Cataclismo Arcano'],
     ['Bow Combo', 'Combo de Arco'],

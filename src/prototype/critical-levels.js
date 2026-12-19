@@ -72,7 +72,7 @@
     mage: [
       ['damage', 'damage'], ['slowDuration', 'slowDuration'],
       ['cooldownDebt', 'silenceDuration'], ['vulnerabilityDuration', 'vulnerabilityDuration'],
-      ['pushDistance', 'pushDistance'], ['slowDuration', 'witherDuration'],
+      ['pushDistance', 'pushDistance'], ['weakenDuration', 'witherDuration'],
       ['damage', 'damage'], ['damage', 'vulnerabilityDuration'],
     ],
     // Hawk damages the legal contact even if no retreat is active. Its crit

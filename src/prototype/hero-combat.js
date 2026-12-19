@@ -47,6 +47,43 @@
             (unit !== this.hero && !this.s.party.includes(unit)))
         );
       }
+      castEarthSurge(target, from, steps, power, scale, criticalReceipt) {
+        const cfg = R.heroTactics.mage.earthSurge, hero = this.hero;
+        const center = { x: target.x, y: target.y };
+        const angle = Math.atan2(center.y - from.y, center.x - from.x);
+        const damage = (power * cfg.damage + cfg.flatDamage) * scale;
+        const duration = this.criticalHeroValue(criticalReceipt,
+          cfg.weaken + cfg.weakenStep * steps, 'weakenDuration');
+        // Freeze the fan at impact. A lethal primary cannot move its origin.
+        const zone = this.zone(), deaths = this.s.statistics.deaths;
+        const victims = zone.enemies.filter(e => {
+          if (e === target || e.hp <= 0 || e.neutral || this.attackResetProtected(e) ||
+              dist(center, e) > cfg.radius) return false;
+          const dx = e.x - center.x, dy = e.y - center.y;
+          return dx * Math.cos(angle) + dy * Math.sin(angle) + 1e-9 >=
+            Math.hypot(dx, dy) * Math.cos(cfg.halfAngle) && this.line(center, e);
+        });
+        let hits = 0;
+        for (const e of [target, ...victims]) {
+          const action = this.mageInterruptAction(e);
+          const landed = this.damage(e, damage, 'hero', {
+            area: e !== target, skillShape: e === target ? 'single' : 'area', criticalExecution: criticalReceipt,
+          });
+          if (this.hero !== hero || this.zone() !== zone || this.s.statistics.deaths !== deaths ||
+              hero.hp <= 0 || this.peace) return true;
+          if (!landed) continue;
+          if (++hits === 1) hero.haste = cfg.haste + steps * cfg.hasteStep;
+          if (e.hp <= 0) continue;
+          if (action) this.interruptEnemyAction(e, action, null, 0);
+          this.applyWeaken(e, 1, duration);
+        }
+        this.event('spell', {
+          actor: 'hero', class: 'mage', slot: 6, source: 'hero', effect: 'earthSurge',
+          shape: 'cone', ...center, fromX: center.x, fromY: center.y, angle,
+          halfAngle: cfg.halfAngle, radius: cfg.radius, hits, target: target.id,
+        });
+        return true;
+      }
       castImplosion(target, rank, steps, damage, criticalReceipt) {
         // Snapshot the center before damage, even if the primary dies or moves.
         const center = { x: target.x, y: target.y };
@@ -814,7 +851,7 @@
           return cfg.recovery * (1 - this.heroCooldownReduction());
         }
         if (this.hero.class === 'mage' && slot === 6) {
-          const cfg = charged ? R.advancedCharges[6].mage : R.heroTactics.mage.magicShot;
+          const cfg = charged ? R.advancedCharges[6].mage : R.heroTactics.mage.earthSurge;
           return cfg.recovery * (1 - this.heroCooldownReduction());
         }
         const first = R.chargedSkills.first;
@@ -843,7 +880,7 @@
         // wider coverage or stronger versions of the same effect.
         switch (this.hero.class) {
           case 'paladin': return slot === 1 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
-          case 'mage': return slot === 2 || slot === 3 || slot === 4 || slot === 6 || slot === 8;
+          case 'mage': return slot === 2 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 8;
           case 'ranger': return slot === 1 || slot === 4 || slot === 5 || slot === 7;
           case 'rogue': return slot === 3 || slot === 5 || slot === 8;
           default: return false;
@@ -2071,11 +2108,11 @@
         if (this.hero.order?.type === 'skill-approach') return false;
         return this.cast(1, null, false, null, true);
       }
-      rushDestination(target) {
+      rushDestination(target, spacing = 100) {
         const gap = dist(this.hero, target);
         return {
-          x: target.x - ((target.x - this.hero.x) / gap) * 100,
-          y: target.y - ((target.y - this.hero.y) / gap) * 100,
+          x: target.x - ((target.x - this.hero.x) / gap) * spacing,
+          y: target.y - ((target.y - this.hero.y) / gap) * spacing,
         };
       }
       approachSkillTarget(target, slot, charged, encountersAtStart) {
@@ -2280,11 +2317,15 @@
             this.approachSkillTarget(wanted, slot, isCharged, encountersAtStart);
         }
         // A rushing melee strike must be able to reach the foe without crossing terrain.
+        const surge = slot === 6 && !isCharged && this.hero.class === 'mage';
         const dashFrom =
-          slot === 6 && this.hero.class === 'paladin' && dist(this.hero, target) > 120
+          surge || (slot === 6 && this.hero.class === 'paladin' && dist(this.hero, target) > 120)
             ? { x: this.hero.x, y: this.hero.y }
             : null;
-        const dashTo = dashFrom ? this.rushDestination(target) : null;
+        const dashTo = surge
+          ? (dist(this.hero, target) > R.heroTactics.mage.earthSurge.landing
+            ? this.rushDestination(target, R.heroTactics.mage.earthSurge.landing) : null)
+          : dashFrom ? this.rushDestination(target) : null;
         if (dashTo && this.inMillhavenSanctuary(dashTo)) return false;
         if (dashTo && !this.clearSegment(this.hero, dashTo))
           return this.hero.mp >= this.skillManaCost(slot, rank, isCharged) &&
@@ -2364,6 +2405,7 @@
           targetY: (interruptTarget || target)?.y,
           rank,
         });
+        if (surge) return this.castEarthSurge(target, dashFrom, steps, power, scale, criticalReceipt);
         if (!isCharged && slot === 5 && this.hero.class === 'mage')
           return this.castImplosion(target, rank, steps, power * 2.3 * scale, criticalReceipt);
         if (!isCharged && slot === 8) return this.castHeroUltimate(target, scale, steps, power, false, null, criticalReceipt);
@@ -3129,9 +3171,7 @@
                 : slot === 2
                   ? power * 2.2
                   : slot === 6
-                    ? this.hero.class === 'mage'
-                      ? power * R.heroTactics.mage.magicShot.damage + R.heroTactics.mage.magicShot.flatDamage
-                      : power * 1.8 + 20
+                    ? power * 1.8 + 20
                     : power * 10) * scale,
             comboState = slot === 1 ? this.nextBasicCombo(target.id) : null,
             combo = comboState?.step || 0,
@@ -3225,10 +3265,8 @@
                 ...(automatic ? { automaticBasic: true } : {}),
                 ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
                 slow:
-                  this.hero.class === 'mage' && [2, 6].includes(slot)
-                    ? slot === 2
-                      ? this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.frostBolt.slow + steps * R.heroTactics.mage.frostBolt.slowStep, 'slowDuration')
-                      : this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.magicShot.slow + steps * R.heroTactics.mage.magicShot.slowStep, 'slowDuration')
+                  this.hero.class === 'mage' && slot === 2
+                    ? this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.frostBolt.slow + steps * R.heroTactics.mage.frostBolt.slowStep, 'slowDuration')
                     : this.hero.class === 'ranger' && slot === 2
                       ? this.criticalHeroValue(
                           criticalReceipt,

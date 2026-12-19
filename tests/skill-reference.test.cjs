@@ -229,7 +229,7 @@ console.log(
 
 {
   const expected = {
-    paladin: [1, 3, 4, 5, 6, 7], mage: [2, 3, 4, 6, 8],
+    paladin: [1, 3, 4, 5, 6, 7], mage: [2, 3, 4, 5, 6, 8],
     ranger: [1, 4, 5, 7], rogue: [3, 5, 8],
   };
   C.enableRoguePlaytest();
@@ -278,11 +278,11 @@ for (const training of [0, 5])
     near(g.hero.cd[1], 3 * ratio);
     near(g.hero.chargedCd[1], 6 * ratio);
     assert(!g.skillReady(2, false) && !g.skillReady(2, true));
-    assert.equal(g.independentSkillForms(6), true, 'owner-approved Magic Shot pair also independent');
+    assert.equal(g.independentSkillForms(6), true, 'owner-approved Earth Surge pair also independent');
   }
 console.log('PASS Frost Bolt and Frost Burst independent release clocks in both orders');
 
-/* Slot 6 retains separate clocks and damage for ranged tap and close contact. */
+/* Slot 6 retains separate clocks and damage for dash and close contact. */
 for (const rank of [1, 4, 8])
   for (const training of [0, 5])
     for (const firstCharged of [false, true]) {
@@ -307,9 +307,9 @@ for (const rank of [1, 4, 8])
       g.skillBlocks = () => false;
       for (const charged of [firstCharged, !firstCharged]) {
         const damage = (charged ? power * 5 : power * 3 + 20) * scale;
-        const duration = charged ? 3 + 0.5 * (rank - 1) : 2.25 + 0.25 * (rank - 1);
+        const duration = 3 + 0.5 * (rank - 1);
         near(metric(charged, 'damage'), damage);
-        near(metric(charged, charged ? 'duration' : 'slow'), duration);
+        near(metric(charged, charged ? 'duration' : 'weakenDuration'), duration);
         near(metric(charged, 'cooldown'), (charged ? 7 : 3) * ratio);
         assert(g.skillReady(6, charged));
         const before = e.hp;
@@ -320,17 +320,18 @@ for (const rank of [1, 4, 8])
           near(metric(true, 'dot'), 5 + 3 * (rank - 1) / 7);
           assert(g.rogueEnemyWithered(e));
         } else {
-          const shot = g.s.projectiles[g.s.projectiles.length - 1];
-          near(shot.damage, damage);
-          near(shot.slow + C.rules.cooldownBalance.slowDurationBonusSeconds, duration);
-          near(shot.speed, 550);
+          near(before - e.hp, damage);
+          near(g.hero.haste, 2 + 0.2 * (rank - 1));
+          near(g.weakenState(e).until - g.s.time, duration);
+          near(g.hero.x, e.x - 50);
+          assert.equal(g.s.projectiles.length, 0);
         }
         assert(!g.skillReady(6, charged));
       }
       near(g.hero.cd[5], 3 * ratio);
       near(g.hero.chargedCd[5], 7 * ratio);
     }
-console.log('PASS Magic Shot and Arcane Compression independent clocks, rank damage, contact payload and Journal parity');
+console.log('PASS Earth Surge and Arcane Compression independent clocks, rank damage, contact payload and Journal parity');
 
 /* Mage finisher reaches ordinary projectile range from rank 1 and grows per rank. */
 for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {

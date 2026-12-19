@@ -1,5 +1,9 @@
 # Development state
 
+## 19 December 2026 — Part Two draft #957, dev.314
+
+See [Part Two handoff](HERO_SKILLS_PART_TWO_20261219.md). #934 has since landed. The Part One hold below is historical. This separate draft retains its original comparison base until integration review against current main. Keep rolling HP #961 separate. No merge or publication.
+
 > **19 December 2026 — #934 dev.309 is unpublished.** Joel has put merge and publication on hold until he explicitly resumes them. This supersedes the 18 December authorization. The [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) governs validation and deferred work. Dark Crown author review may follow publication. Joel will investigate the recurring desktop Pixi timeout after publication. Revisit selected-target approach after Mage balance. Part Two now proceeds separately in [#957](HERO_SKILLS_PART_TWO_20261219.md). The owner accepted the Part One Paladin visuals and sound for v0.9.2. Neither draft has release approval.
 
 **#934 Paladin visuals (19 December, unpublished)** — Joel authorized the Paladin skill pass after `305557b3`. Implemented for visual review, including blocked contact and full-health healing cue corrections. The automatic combo and Radiant Cross are retained. See the [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) for scope and evidence. No broader visual audit, merge or publication.
@@ -300,8 +304,8 @@
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.312 -->
-**Current code/build version:** `0.9.1+snapshot.dev.312` — unpublished Part Two working build for #957 with Implosion, Arcane Compression and uncapped Wither. Reconcile version availability before release.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.314 -->
+**Current code/build version:** `0.9.1+snapshot.dev.314` — unpublished Part Two working build for #957 with Implosion, Earth Surge, Arcane Compression and uncapped Wither. Reconcile version availability before release.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -327,8 +331,8 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.312 Part Two on #934 dev.309** | #955 soundtrack preserved. Earlier audit `cc6fefe0` precedes the skill effect detail amendment. |
-| Build/cache version | **`0.9.1+snapshot.dev.312`** — unpublished | Recheck availability, reproducibility and worker metadata against the eventual release head. |
+| Source | **dev.314 Part Two on #934 dev.309** | #955 soundtrack preserved. Earlier audit `cc6fefe0` precedes the skill effect detail amendment. |
+| Build/cache version | **`0.9.1+snapshot.dev.314`** — unpublished | Recheck availability, reproducibility and worker metadata against the eventual release head. |
 | Focused automation | **#934 failed two suites on `cc6fefe0`** | Dark Crown layout and Mage selected-target approach. Separate Pixi timeout. Six other workflows passed. See [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) for exact runs and dispositions. |
 | GitHub Pages publication | **dev.308 deployment verified** | [#50136530024](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50136530024) on `58d0632b`. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |

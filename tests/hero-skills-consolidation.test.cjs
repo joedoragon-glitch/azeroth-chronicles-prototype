@@ -37,6 +37,56 @@ function arena(cls = 'mage') {
   g.s.companionCombatTraining = 2;
   return { g, e, u };
 }
+// A dash hits a moving target, never the lane behind the Mage.
+{
+  const {g,e}=arena();
+  g.skillBlocks=()=>false;
+  g.hero.skills[5]=8;
+  Object.assign(g.hero,{x:1100,y:1050});
+  Object.assign(e,{x:1390,y:1050});
+  Object.assign(e.home,{x:e.x,y:e.y});
+  assert(g.lockTappedEnemy(e));
+  g.move(e,{x:1400,y:1050},100,0.1);
+  const make=(dx,dy)=>g.makeEnemy({species:'goblin',name:'Pack',level:1,hp:100000,
+    damage:1,xp:0,gold:0},{x:e.x+dx,y:e.y+dy});
+  const victims=[e,make(120,0),make(60,60),make(60,-60)];
+  const excluded=[make(121,0),make(60,61),make(-120,0)];
+  g.zone().enemies=[...victims,...excluded];
+  for (const foe of g.zone().enemies) foe.telegraph={timer:1,index:0};
+  const damage=(g.power()*3+20)*2.05;
+  assert(g.cast(6,e.id,false));
+  near(g.hero.x,1350);
+  near(g.hero.haste,3.4);
+  for(const foe of victims){
+    near(100000-foe.hp,damage);
+    assert(!foe.telegraph);
+    near(g.weakenState(foe).fraction,0.1);
+    near(g.weakenState(foe).until-g.s.time,6.5);
+  }
+  for(const foe of excluded){
+    assert.equal(foe.hp,100000);
+    assert(foe.telegraph);
+    assert.equal(g.weakenState(foe).count,0);
+  }
+  assert(Visuals.queue(g.effects,g,[]).some(f=>f.motif==='earth' && f.radius===120 && f.hits===4));
+}
+{
+  const {g,e}=arena();
+  e.x=g.hero.x+20;
+  g.skillBlocks=()=>true;
+  assert(g.cast(6,e.id,false));
+  near(g.hero.x,500);
+  assert(!g.hero.haste && !g.weakenState(e).count);
+}
+for (const charged of [false,true]){
+  const {g,e}=arena();
+  g.skillBlocks=()=>false;
+  assert(g.cast(5,e.id,charged));
+  assert(g.skillReady(5,!charged));
+  assert(g.cast(5,e.id,!charged));
+  near(g.skillFormWait(5,false),9);
+  near(g.skillFormWait(5,true),15);
+}
 // Implosion hits before movement. The selected foe anchors the pack even
 // with a closer enemy standing on the Mage. Isolate geometry from random blocks.
 for (const rank of [1, 8]) {
