@@ -802,17 +802,14 @@
   });
   // v0.9.2 owner-authorized tutorial chain: authored bilingual UI.
   Object.assign(spanishText, {
-    'The Quest Board': 'El tablón de misiones',
+    'The Cellar Codex': 'El códice de las bodegas',
     'Recover Dark Lord Tribute': 'Recuperar el tributo del Señor Oscuro',
-    'Visit the Greenwood Quest Board to learn about adventures.':
-      'Visita el tablón de misiones de Greenwood para conocer las aventuras.',
-    'Open a Main Story objective at the Quest Board.':
-      'Abre un objetivo de la Historia principal en el tablón de misiones.',
-    'Inspect Side Quests at the Quest Board.': 'Examina las Misiones secundarias del tablón.',
+    'Find The Cellar Codex on the Quest Board in Millhaven.':
+      'Busca El códice de las bodegas en el tablón de misiones de Millhaven.',
     'Monsters grow stronger at night.': 'De noche, los monstruos son más fuertes.',
-    'Open Menu → Map and travel routes. Find Old Orchard Cellars.': 'Abre Menú → Mapa y rutas de viaje. Busca las Antiguas bodegas del huerto.',
-    'Select a map marker. Navigate walks you there. Track quest shows the route so you can walk it yourself.':
-      'Toca un marcador. Con Ir caminarás automáticamente. Seguir misión te muestra el camino para que vayas por tu cuenta.',
+    'Open The Cellar Codex and choose Show on map.': 'Abre El códice de las bodegas y elige Ver en el mapa.',
+    'Navigate walks you to the Cellars. Track quest shows the route so you can walk there yourself.':
+      'Pulsa Ir para caminar automáticamente hasta las bodegas o Seguir misión para ver la ruta e ir por tu cuenta.',
     'Open your map and find Old Orchard Cellars.':
       'Abre el mapa y busca las Antiguas bodegas del huerto.',
     'Select a destination on the map and choose Navigate.':
@@ -860,8 +857,8 @@
   });
   Object.assign(spanishText, {
     'Complete · lesson learned': 'Completa · lección aprendida',
-    'Learn Main Story, Side Quests and map navigation; study The Art of Misdirection in Old Orchard Cellars.':
-      'Aprende a distinguir la Historia principal de las Misiones secundarias y a orientarte con el mapa; estudia El arte del engaño en las Antiguas bodegas del huerto.',
+    'Use the map to reach Old Orchard Cellars and study The Art of Misdirection.':
+      'Usa el mapa para llegar a las Antiguas bodegas del huerto y estudia El arte del engaño.',
     'Dispatch companions to gather tribute and recover crowns from their cargo.':
       'Envía compañeros a recoger tributo y recupera las coronas de la carga que transporten.',
     'Critical executions': 'Ejecuciones críticas',
@@ -8286,6 +8283,16 @@
       () => appointmentMenu(n),
     );
   }
+  function afterCellarLesson() {
+    if (!game.s.quests['quest-tutorial-board']?.paid || game.tutorialSkipped() || game.peace ||
+        game.s.rescued.thorn || game.s.keys.thorn) return closeMenu();
+    const es = language === 'es';
+    openMenu('Main Story',
+      es ? 'En el diario de misiones encontrarás las misiones principales. Mira, la instructora de Millhaven, está en manos de Thornfang. Es un jefe. Explora la región y prepara a tu grupo antes de enfrentarte a él.'
+         : 'Your quest journal lists your main quests. Thornfang holds Mira, Millhaven’s instructor, captive. He’s a boss. Explore the region and prepare your party before you take him on.',
+      [action('Quest journal', () => quests(false)), action(es ? 'Seguir explorando' : 'Keep exploring', closeMenu)],
+      closeMenu);
+  }
   function finishNPCApproach() {
     const order = game.hero.order;
     if (order?.tapNPC == null || order.zone !== game.zoneId || !activePlay()) return;
@@ -8419,7 +8426,7 @@
         openMenu(
           'Critical executions',
           'A critical execution strengthens a real attack or supported effect; it does not make a missed attack hit. The Art of Misdirection permanently increases your hero critical chance by one percentage point. The Keeper Archive explains detailed critical rules.',
-          [action('Continue', closeMenu)],
+          [action('Continue', afterCellarLesson)],
           closeMenu,
         );
       return;
@@ -8586,7 +8593,8 @@
   }
   function startNavigation(destination, label, choice, purpose = null) {
     if (game.hero.order?.type !== 'move') return;
-    if (purpose === 'map' || purpose === 'map-report') game.recordBoardTutorialStep('navigationUsed');
+    if (purpose === 'map' && destination.family === 'side-vale-cellars')
+      game.recordBoardTutorialStep('navigationUsed');
     if (purpose === 'map-report') purpose = 'thorn-witness';
     if (destination.id === 'first-company-bend' && game.zoneId === 'vale') {
       companyTrailReceipt = { id: 'quest-barracks', campaign: game, deaths: game.s.statistics.deaths };
@@ -9381,9 +9389,11 @@
       for (const q of pins.get(p) || []) {
         add(card, 'h4', '', tr(q.name));
         add(card, 'p', '', tr(game.questProgress(q)));
-        button(card, '', local('Track quest', 'Seguir misión'), () =>
-          storyNavigate(p, q.name, q.id),
-        );
+        button(card, '', local('Track quest', 'Seguir misión'), () => {
+          storyNavigate(p, q.name, q.id);
+          if (route && q.kind === 'tutorial-board' && p.family === 'side-vale-cellars' &&
+              game.recordBoardTutorialStep('navigationUsed')) save();
+        });
       }
       paint();
       finishCard(markers.get(p));

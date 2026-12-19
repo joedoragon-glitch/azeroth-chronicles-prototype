@@ -36,6 +36,7 @@ for (const language of ['en', 'es']) {
     s.Prototype.closeMenu();
     e.get('touch-interact-button').click();
   };
+  g.s.discovered['npe:v1:guidedSequence'] = true;
   const base = finishBarracks(g);
   assert(g.s.quests['quest-tutorial-board'].active);
   assert(!g.s.quests['quest-tutorial-board'].boardOpened);
@@ -44,15 +45,12 @@ for (const language of ['en', 'es']) {
   interactAt(board);
   assert.equal(e.get('modal-title').textContent, tr('Quest board', 'Tablón de misiones'));
   assert(g.s.quests['quest-tutorial-board'].boardOpened);
-  assert(buttons().some((b) => b.textContent.startsWith(tr('The Quest Board', 'El tablón de misiones'))));
-  click(tr('A Teacher Taken', 'Una maestra cautiva'));
-  assert(g.s.quests['quest-tutorial-board'].storyViewed);
-  interactAt(board);
-  click(tr('Side Quests', 'Misiones secundarias'));
-  assert(g.s.quests['quest-tutorial-board'].sideViewed);
-  s.Prototype.closeMenu();
-  e.get('menu-button').click();
-  click(tr('Map and travel routes', 'Mapa y rutas de viaje'));
+  const name = tr('The Cellar Codex', 'El códice de las bodegas');
+  assert(!buttons().some(b => /Thornfang|A Teacher Taken|Una maestra cautiva|Side Quests|Misiones secundarias/.test(b.textContent)));
+  click(name);
+  assert.equal(e.get('modal-title').textContent, name);
+  assert(e.get('modal-description').textContent.includes(tr('goblins and traps', 'goblins y las trampas')));
+  click(tr('Show on map', 'Ver en el mapa'));
   assert(g.s.quests['quest-tutorial-board'].mapOpened);
   const cellar = g.mapDestinations().find((place) => place.family === 'side-vale-cellars');
   assert(cellar, 'real cellar entrance is a native map destination');
@@ -65,9 +63,15 @@ for (const language of ['en', 'es']) {
   assert(!g.s.quests['quest-tutorial-board'].navigationUsed, 'preview alone never counts');
   const go = buttons().find(b => b.className === 'atlas-go');
   assert(go && !go.disabled, 'cellar route is available');
-  go.click();
-  assert(g.s.quests['quest-tutorial-board'].navigationUsed, 'only real map route counts');
-  assert(g.hero.order?.navigation, 'native map movement remains intact');
+  if (language === 'es') {
+    click('Seguir misión');
+    assert.equal(s.Prototype.trackedQuest, 'quest-tutorial-board');
+    assert(!g.hero.order?.navigation, 'tracking leaves movement to the player');
+  } else {
+    go.click();
+    assert(g.hero.order?.navigation, 'native map movement remains intact');
+  }
+  assert(g.s.quests['quest-tutorial-board'].navigationUsed, 'both map routes count');
   assert(!g.s.quests['quest-tutorial-board'].paid, 'actual Codex still required');
   const midway = Campaign.restore(g.snapshot());
   assert(midway.s.quests['quest-tutorial-board'].navigationUsed);
@@ -87,6 +91,12 @@ for (const language of ['en', 'es']) {
     assert(!lesson.includes('probabilidad crítica de tu héroe'));
   }
   assert(Campaign.restore(g.snapshot()).s.quests['quest-tutorial-board'].paid);
+  click(tr('Continue', 'Continuar'));
+  assert.equal(e.get('modal-title').textContent, tr('Main Story', 'Historia principal'));
+  assert(e.get('modal-description').textContent.includes(tr('boss', 'jefe')));
+  assert(!g.hero.order?.navigation);
+  click(tr('Quest journal', 'Diario de misiones'));
+  assert(buttons().some(b => b.textContent.startsWith(tr('A Teacher Taken', 'Una maestra cautiva'))));
   // A previous Board visit must not be erased merely to restart its cue.
   assert(g.s.discovered['vale:quest-board-intro']);
 

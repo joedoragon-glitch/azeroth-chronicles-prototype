@@ -1,5 +1,13 @@
 # New player experience — 14 December 2026
 
+## The Cellar Codex · 19 December 2026 · draft #964
+
+After the first Barracks, return to Millhaven’s Board for The Cellar Codex (El códice de las bodegas). The guided Board and journal lead with the tutorial and leave the full list available through Browse all quests. Reading a main objective or opening Side Quests is no longer a lesson. Regional objectives remain active and pay automatically.
+
+Open the notice, choose Show on map and use Navigate or Track quest for Old Orchard Cellars. Previewing a marker alone earns no navigation credit. Study The Art of Misdirection for its existing one-time bonus. Continue from the critical lesson to an introduction to the main quests, with a warning about Thornfang and a choice to read the journal or keep exploring. No boss route starts automatically. The gathering lesson still appears separately on first use at Expedition Rank 2 after Mira’s training.
+
+Reuse quest-tutorial-board, including the existing map, route and book credit. Existing v4 storyViewed and sideViewed values are readable but no longer required. Skipping and independent play remain supported. Controlled bilingual tests cover both route choices and the handoff. Beginner combat readiness in the Cellars still needs earned play.
+
 ## Touch movement · 19 December 2026 · draft #964
 
 The phone lesson distinguishes steering by dragging on the left, tapping a villager to approach and interact, and holding open ground for 350 ms before releasing to walk. A brief ground tap leaves movement alone. The Captain hint distinguishes remote taps from nearby Interact. With touch travel disabled, teach steering and nearby Interact only. The enemy tap and hold rules remain unchanged.

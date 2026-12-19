@@ -129,12 +129,14 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   firstBase(g);
   const board = g.s.quests['quest-tutorial-board'];
   assert(g.recordBoardTutorialStep('boardOpened'));
-  assert(g.recordBoardTutorialStep('storyViewed'));
-  assert(g.recordBoardTutorialStep('sideViewed'));
+  assert.equal(g.questDestination('quest-tutorial-board')?.family, 'side-vale-cellars');
+  assert(!board.storyViewed && !board.sideViewed);
   assert(g.recordBoardTutorialStep('mapOpened'));
   assert(g.recordBoardTutorialStep('navigationUsed'));
   assert(!board.paid, 'the optional cellar book has not been studied');
-  assert.equal(g.questDestination('quest-tutorial-board')?.family, 'side-vale-cellars');
+  const legacy = g.snapshot();
+  Object.assign(legacy.quests['quest-tutorial-board'], {storyViewed: true, sideViewed: false});
+  assert.equal(C.restore(legacy).questDestination('quest-tutorial-board')?.family, 'side-vale-cellars');
   const midway = C.restore(g.snapshot(), () => 0.9);
   assert(midway.s.quests['quest-tutorial-board'].navigationUsed, 'map event survives restore');
   g.enter('side-vale-cellars');

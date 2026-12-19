@@ -2950,7 +2950,7 @@
         const chapter = game.s.quests['quest-tutorial-board'];
         return !!game.s.quests['quest-barracks']?.paid &&
           !!chapter && !chapter.paid &&
-          (!chapter.boardOpened || !chapter.storyViewed || !chapter.sideViewed);
+          !chapter.boardOpened;
       }
       return false;
     }

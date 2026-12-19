@@ -1312,7 +1312,7 @@
           return z.npcs.find((n) => n.kind === 'exit') || null;
         if (this.definition().id !== 'vale')
           return z.npcs.find((n) => n.kind === 'transport') || null;
-        if (!state.boardOpened || !state.storyViewed || !state.sideViewed)
+        if (!state.boardOpened)
           return z.npcs.find((n) => n.kind === 'quests') || null;
         return z.npcs.find((n) => n.sideDungeon && n.family === 'side-vale-cellars') || null;
       }
@@ -1433,11 +1433,9 @@
       if (p?.closedByPeace) return 'Resolved by peace';
       if (p?.done) return 'Complete';
       if (q.kind === 'tutorial-board') {
-        if (!p?.boardOpened) return 'Visit the Greenwood Quest Board to learn about adventures.';
-        if (!p.storyViewed) return 'Open a Main Story objective at the Quest Board.';
-        if (!p.sideViewed) return 'Inspect Side Quests at the Quest Board.';
-        if (!p.mapOpened) return 'Open Menu → Map and travel routes. Find Old Orchard Cellars.';
-        if (!p.navigationUsed) return 'Select a map marker. Navigate walks you there. Track quest shows the route so you can walk it yourself.';
+        if (!p?.boardOpened) return 'Find The Cellar Codex on the Quest Board in Millhaven.';
+        if (!p.mapOpened) return 'Open The Cellar Codex and choose Show on map.';
+        if (!p.navigationUsed) return 'Navigate walks you to the Cellars. Track quest shows the route so you can walk there yourself.';
         return 'Explore Old Orchard Cellars and study The Art of Misdirection (+1 critical chance point).';
       }
       if (q.kind === 'tutorial-gather') {
@@ -3902,8 +3900,8 @@
     additionalTutorialDefs() {
       return [
         {
-          id: 'quest-tutorial-board', region: 'vale', name: 'The Quest Board',
-          objective: 'Learn Main Story, Side Quests and map navigation; study The Art of Misdirection in Old Orchard Cellars.',
+          id: 'quest-tutorial-board', region: 'vale', name: 'The Cellar Codex',
+          objective: 'Use the map to reach Old Orchard Cellars and study The Art of Misdirection.',
           gold: 0, xp: 0, index: -1, kind: 'tutorial-board', tutorial: true,
         },
         {
@@ -4007,7 +4005,7 @@
       if (this.tutorialSkipped()) return undefined;
       const board = this.s.quests['quest-tutorial-board'];
       if (board?.active && !board.paid &&
-          board.boardOpened && board.storyViewed && board.sideViewed &&
+          board.boardOpened &&
           board.mapOpened && board.navigationUsed &&
           this.s.criticalCodices?.['side-vale-cellars'] === true)
         this.completeTutorialQuest(board, 'quest-tutorial-board');
@@ -4017,7 +4015,7 @@
     }
     recordBoardTutorialStep(step) {
       if (this.tutorialSkipped()) return false;
-      if (!['boardOpened', 'storyViewed', 'sideViewed', 'mapOpened', 'navigationUsed'].includes(step))
+      if (!['boardOpened', 'mapOpened', 'navigationUsed'].includes(step))
         return false;
       if (!this.s.quests['quest-barracks']?.paid) return false;
       this.initializeQuests();

@@ -3344,7 +3344,6 @@
       back = closeMenu,
       present = (summary, options) => openMenu('Story journal', summary, options, back),
       returnHere = () => storyJournal(back),
-      atBoard = false,
     ) {
       const game = getGame(),
         zone = game.zone(),
@@ -3431,7 +3430,6 @@
           return action(
             q.name,
             () => {
-              if (atBoard) getGame().recordBoardTutorialStep('storyViewed');
               const destination = getGame().questDestination(q.id);
               openMenu(
                 q.name,
@@ -3520,46 +3518,59 @@
         back,
       );
     }
-    function quests(atBoard, back = closeMenu, completed = false, sideQuests = false) {
+    function quests(atBoard, back = closeMenu, completed = false, sideQuests = false, browse = false) {
       const activeSuffix = getLanguage() === 'es' ? ' · ACTIVA' : ' · ACTIVE';
       if (!completed && !sideQuests) {
-        const returnHere = () => quests(atBoard, back);
+        const returnHere = () => quests(atBoard, back, false, false, browse);
         storyJournal(back, (summary, objectives) => {
           const g = getGame(),
-            tutorials = g.activeTutorialQuests();
+            tutorials = g.activeTutorialQuests(),
+            es = getLanguage() === 'es',
+            guided = !browse && g.s.discovered['npe:v1:guidedSequence'] && !g.tutorialSkipped() &&
+              g.zoneId === 'vale' && !g.peace && tutorials.some(q => ['barracks', 'tutorial-board'].includes(q.kind)),
+            cellar = guided && atBoard && tutorials.some(q => q.kind === 'tutorial-board');
           openMenu(
             atBoard ? 'Quest board' : 'Quest journal',
-            atBoard ? '' : summary,
+            guided || atBoard ? '' : summary,
             [
               ...tutorials.map((tutorial) =>
                 action(
                   tutorial.name + activeSuffix,
                   () => {
                     const destination = getGame().questDestination(tutorial.id);
-                    if (tutorial.kind === 'tutorial-board' && g.s.quests[tutorial.id].sideViewed)
-                      showMap(returnHere, tutorial.id);
-                    else if (destination) storyNavigate(destination, tutorial.name, tutorial.id);
+                    if (tutorial.kind === 'tutorial-board' && g.s.quests[tutorial.id].boardOpened) {
+                      const studied = g.s.criticalCodices?.['side-vale-cellars'];
+                      return openMenu(tutorial.name, studied ? g.questProgress(tutorial)
+                        : es ? 'En las Antiguas bodegas del huerto se conserva un libro llamado El arte del engaño. Busca el códice y estúdialo. Ten cuidado con los goblins y las trampas.'
+                             : 'A book called The Art of Misdirection lies in Old Orchard Cellars. Find the codex and study it. Watch out for goblins and traps.',
+                        [action(es ? 'Ver en el mapa' : 'Show on map', () => showMap(returnHere, tutorial.id))],
+                        returnHere, { view: 'quest-detail', layout: 'choices' });
+                    }
+                    if (destination) storyNavigate(destination, tutorial.name, tutorial.id);
                     else status(getGame().questProgress(tutorial));
                   },
-                  getGame().questProgress(tutorial),
+                  cellar && tutorial.kind === 'tutorial-board' && !g.s.quests[tutorial.id].mapOpened
+                    ? es ? 'Lee el encargo y localiza las bodegas en el mapa.'
+                         : 'Read the notice and find the Cellars on your map.'
+                    : g.questProgress(tutorial),
                 ),
               ),
-              ...objectives,
-              action(
-                'Side Quests',
-                () => {
-                  if (atBoard) getGame().recordBoardTutorialStep('sideViewed');
-                  quests(atBoard, returnHere, false, true);
-                },
-                'Optional tasks, exploration and extra rewards.',
-              ),
-              action('Completed quests', () => quests(atBoard, returnHere, true, true)),
-              ...(!atBoard ? [action('Announcements', () => announcements(returnHere))] : []),
+              ...(guided ? [action(es ? 'Ver todas las misiones' : 'Browse all quests',
+                () => quests(atBoard, returnHere, false, false, true))] : [
+                ...objectives,
+                action(
+                  'Side Quests',
+                  () => quests(atBoard, returnHere, false, true),
+                  'Optional tasks, exploration and extra rewards.',
+                ),
+                action('Completed quests', () => quests(atBoard, returnHere, true, true)),
+                ...(!atBoard ? [action('Announcements', () => announcements(returnHere))] : []),
+              ]),
             ],
             back,
             { view: atBoard ? 'quest-board' : 'quest-overview', layout: 'choices' },
           );
-        }, returnHere, atBoard);
+        }, returnHere);
         return;
       }
       const game = getGame(),
