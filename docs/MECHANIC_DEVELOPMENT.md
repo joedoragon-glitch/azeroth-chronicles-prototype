@@ -80,7 +80,17 @@ node scripts/build.cjs --check
 
 The [normal workflow](../.github/workflows/focused-deploy.yml) selects focused checks and validates the build. The [full game/Chromium/WebKit workflow](../.github/workflows/pages.yml) is **manual and requires explicit owner authorization**; a documentation or small mechanic edit does not launch it automatically.
 
-**If a test fails:** retain the exact failed *original* case, message, comparison base, tested commit SHA and Actions run. Diagnose a real regression, wrong assertion, invalid setup or infrastructure problem; leave unclear causes **unexplained** until established. A passing newly added test does not cancel a failed existing suite. [Test reliability dispositions](TEST_RELIABILITY_STAGES_1_TO_3_20261027.md) provides deeper guidance. Never waive failures just to show green CI.
+### When a test fails
+
+Compare the failure with approved behavior and the smallest relevant source or gameplay example. Keep the original failure evidence in the existing run or PR. Use the following rules in every workstream.
+
+- **Superseded requirement.** Delete the obsolete test. For a mixed case, remove only the obsolete assertion. If a current requirement needs coverage, test it directly. For example, drop an outdated three-class count while keeping checks that every supported class can save and reload.
+- **Duplicate.** Verify another case covers the same behavior, conditions and failure modes before removing the duplicate. Update any affected selectors or test lists.
+- **Invalid setup.** Repair the fixture when the behavior still matters. Move a combat setup outside sanctuary if needed and keep the hit assertion.
+- **Real regression.** Fix the game and keep the check. Protect v4 saves, migration, recovery, progression and other supported behavior. Preserve specifically deferred assertions pending their agreed review.
+- **Uncertain cause.** Investigate briefly. Preserve unresolved checks and distinguish infrastructure failures from game defects. Flag material risks at the affected decision or release gate.
+
+Briefly identify the superseding decision or equivalent coverage in the same change. Run the smallest relevant remaining checks together. Continue independent design work during validation. A passing replacement cannot by itself explain an earlier failure. [Test reliability dispositions](TEST_RELIABILITY_STAGES_1_TO_3_20261027.md) provides deeper guidance. Never waive failures just to show green CI.
 
 **Reuse valid evidence:** disconnection or a new chat does not invalidate tests on unchanged relevant inputs. Changes to code, tests, dependencies or build inputs can invalidate those results. A focused green run still cannot certify the full game or a physical device.
 
