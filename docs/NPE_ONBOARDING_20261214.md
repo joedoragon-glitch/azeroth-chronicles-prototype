@@ -118,12 +118,10 @@ The cover fixture now defaults to no tour. Pixel tests check the current gold ma
 
 ## 18 December — shared phone menu typography (#954)
 
-Use the three phone CSS variables at the end of styles/phone.css for regular dialogs across the game, in English and Spanish, in portrait and landscape. This includes NPCs, tutorial dialogs, shops, Barracks, inventory, settings, save management and their submenus.
+Character selection is the owner's visual reference. Use the shared phone menu variables in styles/phone.css across EN/ES dialogs, including NPCs, shops, Barracks, inventory, settings, Playtest tools and save management. Use the same scale for single-column text and cards.
 
-- --menu-title-size (17 CSS px) for dialog titles.
-- --menu-body-size (13 CSS px) for descriptions, actions including Back, section and settings labels, displayed values and the import picker. Action notices also use this size.
-- --menu-detail-size (12 CSS px) for secondary descriptions and section notes.
+- In Compact phone landscape (width ≥560, height ≤560 CSS px), including Automatic when it selects Compact, use the character screen's title (16–19 px), actions (13.5 px) and details (11.5–12.5 px). At 912 × 420 these resolve to 18.5 / 13.5 / 12.41 CSS px.
+- Elsewhere regular phone dialogs retain 17 / 13 / 12 px. Standard retains roomier spacing. Preserve 44 px minimum primary tap targets and 16 px native text entry for iPhone focus. Allow wrapping and scrolling.
+- Long reading uses dedicated prose sizes, HUD indicators preserve play space and the title and desktop retain their existing presentation. Document a functional reason for further exceptions.
 
-Auto, Compact and Standard keep their existing spacing and layout behavior. Preserve at least 44 CSS px for primary touch targets and 16 CSS px for native text entry to avoid iPhone focus zoom. Let content wrap and scroll. Use the shared roles for new regular controls. Record any new exception and its reason here.
-
-Character selection, Archive reading, long help and credits prose, title screen, gameplay HUD and desktop retain dedicated styles. This change covers the shared dialog components. Only the stylesheet and menu markup were reviewed. No new tests were run by owner direction. Physical phone acceptance remains open.
+The owner's dev.308 iPhone screenshots show oversized Playtest tools content while the title, Back and character cards remain proportional. WebKit automatic text inflation is the likely explanation. Set text-size-adjust to 100% including the WebKit form at the root so the browser respects authored sizes across rotation. No change to viewport zoom, save data or preferences. Source review only by owner direction. Live iPhone comparison of both screens after rotation remains open.
