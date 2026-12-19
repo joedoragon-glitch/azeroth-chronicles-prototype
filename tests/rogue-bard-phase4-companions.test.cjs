@@ -137,10 +137,7 @@ try {
       'wolf', 'ogre', 'orc', 'archer', 'ashbeast', 'crownguard', 'stalker']) {
       const game = fresh();
       const ally = capture(game, species, false);
-      const native = R.balance.companions.charmed[species].melee.interval;
-      const expected = Math.min(native, 0.8);
-      assert.equal(game.companionBasicInterval(ally), expected,
-        species + ': authenticated melee retains its faster attack or uses the 0.80s cap');
+      const expected = R.balance.companions.charmed[species].melee.interval;
       const x = R.barriers[0].bounds[1] + 400, y = 1700;
       Object.assign(game.hero, { x: x - 30, y });
       const target = game.makeEnemy({
@@ -431,8 +428,7 @@ try {
       assert.equal(creature.companionArmor(ally),
         spec.armor + creature.companionInheritedArmorBonus());
       assert.equal(creature.companionCombatReach(ally), spec.reach);
-      const interval = role === 'melee' ? Math.min(spec.interval, 0.8) : spec.interval;
-      assert.equal(creature.companionBasicInterval(ally), interval);
+      assert.equal(creature.companionBasicInterval(ally), spec.interval);
       assert.equal(creature.canGatherTribute(ally), true);
       if (role === 'ranged') {
         const woundedHero = creature.hero;
@@ -463,7 +459,7 @@ try {
       assert.equal(copy.charmOrigin.typeId, ally.charmOrigin.typeId);
       assert.equal(copy.customName, ally.customName);
       assert.equal(restored.charmedCompanionProfile(copy), spec);
-      assert.equal(restored.companionBasicInterval(copy), interval);
+      assert.equal(restored.companionBasicInterval(copy), spec.interval);
       restored.zone().enemies = [];
       restored.enter('march');
       const moved = restored.s.party.find((u) => u.id === copy.id);

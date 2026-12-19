@@ -7368,7 +7368,6 @@
       petFirstCooldown: 8,
       petSecondCooldown: 12,
       petBasicInterval: 0.85,
-      charmedMeleeBasicIntervalCeiling: 0.8,
       // Basic attacks only; melee pets and Soldier can be overridden separately.
       soldierMeleeBasicRange: meleeReach.soldier,
       petMeleeBasicRange: meleeReach.pet,
