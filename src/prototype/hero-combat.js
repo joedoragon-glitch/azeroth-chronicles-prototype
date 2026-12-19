@@ -47,6 +47,54 @@
             (unit !== this.hero && !this.s.party.includes(unit)))
         );
       }
+      castImplosion(target, rank, steps, damage, criticalReceipt) {
+        // Snapshot the center before damage, even if the primary dies or moves.
+        const center = { x: target.x, y: target.y };
+        const area = R.advancedCharges[5].mage, cfg = R.heroTactics.mage.implosion;
+        const radius = area.radius + area.radiusStep * steps;
+        const victims = this.zone().enemies.filter(e =>
+          e.hp > 0 && !e.neutral && !this.attackResetProtected(e) &&
+          dist(e, center) <= radius && this.line(this.hero, e))
+          .sort((a, b) => Number(b === target) - Number(a === target) ||
+            dist(a, center) - dist(b, center) || this.idOrder(a, b))
+          .slice(0, R.heroAreaTargetCaps[5].normal);
+        const hits = [], hero = this.hero, zone = this.zoneId, deaths = this.s.statistics.deaths;
+        const changed = () => this.hero !== hero || this.zoneId !== zone ||
+          this.s.statistics.deaths !== deaths || hero.hp <= 0 || this.peace;
+        for (const enemy of victims) {
+          const receipt = {};
+          if (this.damage(enemy, damage, 'hero', {
+            area: true, skillShape: 'area', criticalExecution: criticalReceipt, knockbackReceipt: receipt,
+          })) hits.push({ enemy, receipt, x: enemy.x, y: enemy.y });
+          if (changed()) return true;
+        }
+        this.event('spell', {
+          actor: 'hero', class: 'mage', slot: 5, effect: 'implosion', source: 'hero',
+          ...center, radius, target: target.id,
+          contacts: hits.map(({ enemy, x, y }) => ({ target: enemy.id, x, y })),
+        });
+        const seconds = this.heroConcussionSeconds(rank);
+        for (const { enemy, receipt } of hits) {
+          if (enemy.hp <= 0 || !this.zone().enemies.includes(enemy)) continue;
+          const gap = dist(enemy, center);
+          // The center and already clustered enemies have no inward travel left.
+          if (gap <= cfg.spacing) {
+            this.applyConcussion(enemy, seconds * this.ordinaryStatusResidual(enemy), true);
+            continue;
+          }
+          const distance = Math.min(gap - cfg.spacing,
+            this.criticalHeroValue(criticalReceipt, gap * cfg.pullFraction, 'pushDistance'));
+          const fromX = enemy.x, fromY = enemy.y;
+          if (this.ordinaryKnockback(hero, enemy, distance, true,
+              { damage: receipt.damage, seconds, pullTo: center }) && !changed())
+            this.event('heroDisplace', {
+              actor: 'hero', class: 'mage', slot: 5, effect: 'implosion',
+              fromX, fromY, x: enemy.x, y: enemy.y, target: enemy.id,
+            });
+          if (changed()) return true;
+        }
+        return true;
+      }
       paladinWeakenSpec(rank, form = 'tap') {
         const cfg = R.heroTactics.paladin.weaken[form];
         const level = Math.max(1, Math.min(8, Math.floor(rank || 1)));
@@ -960,6 +1008,7 @@
         if (slot === 3 && this.hero.class === 'mage' && !charged)
           return R.heroTactics.mage.interrupt.range + steps * R.heroTactics.mage.interrupt.rangeStep;
         if (slot === 4 && this.hero.class === 'mage') return R.heroTactics.mage.fracture.range;
+        if (slot === 5 && this.hero.class === 'mage' && !charged) return R.heroTactics.mage.implosion.range;
         return second
           ? second.range
             ? second.range + steps * 5
@@ -2167,6 +2216,7 @@
             (slot === 1 ? (this.basicComboTargetId ?? this.s.heroTarget) : null),
           requiresTarget =
             [1, 2, 6, 7].includes(slot) ||
+            (slot === 5 && this.hero.class === 'mage' && !isCharged) ||
             (slot === 8 && this.hero.class !== 'paladin') ||
             (slot === 4 && this.hero.class !== 'ranger'),
           // Automatic basics may cover a nearby lawful enemy when a selected
@@ -2306,6 +2356,8 @@
           targetY: (interruptTarget || target)?.y,
           rank,
         });
+        if (!isCharged && slot === 5 && this.hero.class === 'mage')
+          return this.castImplosion(target, rank, steps, power * 2.3 * scale, criticalReceipt);
         if (!isCharged && slot === 8) return this.castHeroUltimate(target, scale, steps, power, false, null, criticalReceipt);
         if (!isCharged && slot === 7 && this.hero.class === 'mage')
           return this.castMageChain(target, scale, steps, power, false, null, criticalReceipt);
@@ -3049,8 +3101,6 @@
               area: true, skillShape: 'area', criticalExecution: criticalReceipt, knockbackReceipt,
             });
             if (landed) contacts.push({ x: e.x, y: e.y, target: e.id });
-            if (landed && this.hero.class === 'mage' && slot === 5 && e.hp > 0)
-              this.shieldPush(e, this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.forcePulse.push + steps * R.heroTactics.mage.forcePulse.pushStep, 'pushDistance'), rank, knockbackReceipt);
           }
           this.event('spell', {
             actor: 'hero',

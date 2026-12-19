@@ -84,10 +84,10 @@
         'Fracture, Rupture and Cataclysm add their vulnerability percentages while active. Each technique refreshes its own duration; Fracture and Rupture recover independently.',
       ],
       [
-        'Force Pulse',
-        'Push / wider force wave',
-        'Damage and push nearby foes',
-        'Force Wave: wider damage and stronger push',
+        'Implosion',
+        'Pull together / push away',
+        'Damage enemies around the target, then pull them together and inflict Concussion',
+        'Force Wave: damage and push enemies away from the Mage',
       ],
       [
         'Magic Shot',
@@ -571,7 +571,8 @@
         'Max targets',
         slot === 5 ? R.heroAreaTargetCaps[5].charged : R.heroAreaTargetCaps[7].paladinCharged,
       );
-      add(tap, 'radius', 'Radius', slot === 5 ? 350 : 500);
+      if (cls === 'mage') radius(tap, advanced);
+      else add(tap, 'radius', 'Radius', slot === 5 ? 350 : 500);
       radius(charge, advanced);
       if (cls === 'paladin' && slot === 5) weaken(charge, 'wave');
       if (cls === 'paladin' && slot === 7) {
@@ -579,7 +580,7 @@
         add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       }
       if (cls === 'mage') {
-        add(tap, 'push', 'Push distance', tactics.forcePulse.push + steps * tactics.forcePulse.pushStep);
+        add(tap, 'range', 'Range', tactics.implosion.range);
         add(tap, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
         add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
         add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');

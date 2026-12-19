@@ -867,10 +867,13 @@
             target.deathRollHeld || target.keeperHeld || this.tacticalScatterState?.(target) ||
             (hostileTarget && this.attackResetProtected(target))) return false;
         const residual = this.ordinaryStatusResidual(target);
-        const intended = distance * residual, gap = dist(source, target);
+        // Implosion reverses travel only. The caster still owns terrain impact.
+        const origin = hit?.pullTo || source, direction = hit?.pullTo ? -1 : 1;
+        const intended = distance * residual, gap = dist(origin, target);
         if (gap < 1e-6) return false;
         const from = { x: target.x, y: target.y };
-        const dx = (target.x - source.x) / gap, dy = (target.y - source.y) / gap;
+        const dx = direction * (target.x - origin.x) / gap,
+          dy = direction * (target.y - origin.y) / gap;
         const pointAt = (length) => ({ x: from.x + dx * length, y: from.y + dy * length });
         const terrainClear = (length) => this.clearSegment(from, pointAt(length));
         let physical = intended;

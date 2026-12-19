@@ -37,6 +37,51 @@ function arena(cls = 'mage') {
   g.s.companionCombatTraining = 2;
   return { g, e, u };
 }
+// Implosion hits before movement. The selected foe anchors the pack even
+// with a closer enemy standing on the Mage. Isolate geometry from random blocks.
+for (const rank of [1, 8]) {
+  const { g } = arena();
+  g.hero.skills.fill(rank);
+  Object.assign(g.hero, { x: 1150, y: 1050 });
+  g.skillBlocks = () => false;
+  const radius = 360 + rank * 10;
+  const foes = g.zone().enemies = [0, radius, 200, 250, 300, 40, radius + 1].map(dx =>
+    g.makeEnemy({ species: 'goblin', name: 'Pack', level: 1, hp: 100000, damage: 1, gold: 0, xp: 0 },
+      { x: 1110 + dx, y: 1050 }));
+  const pack = foes.slice(0, 6), pull = g.ordinaryKnockback;
+  g.ordinaryKnockback = function (...args) {
+    assert(pack.every(f => f.hp < 100000));
+    return pull.apply(this, args);
+  };
+  assert(g.cast(5, foes[0].id, false));
+  near(foes[0].x, 1110);
+  near(foes[1].x, 1110 + radius * 0.15);
+  near(foes[5].x, 1134);
+  assert(pack.every(f => g.concussionActive(f)));
+  assert.equal(foes[6].hp, 100000);
+  assert(g.cast(4, foes[0].id, true));
+  assert(pack.every(f => g.fractureState(f).fraction > 0));
+}
+{
+  const { g, e } = arena();
+  g.zone().enemies = [];
+  assert(!g.cast(5, null, false));
+  assert.equal(g.hero.cd[4], 0);
+  g.zone().enemies = [e];
+  g.skillBlocks = () => false;
+  assert(g.cast(5, null, true));
+  assert(e.x > 570 && g.concussionActive(e));
+}
+{
+  const { g, e } = arena();
+  const blocked = g.makeEnemy({ species: 'goblin', name: 'Block', level: 1, hp: 1000,
+    damage: 1, gold: 0, xp: 0 }, { x: 620, y: 1200 });
+  g.zone().enemies.push(blocked);
+  g.skillBlocks = enemy => enemy === blocked;
+  assert(g.cast(5, e.id, false));
+  assert.equal(blocked.x, 620);
+  assert(!g.concussionActive(blocked));
+}
 // The field shares one deadline across the party, even with a separate input clock.
 for (const rank of [1, 8]) {
   const { g, e, u } = arena();

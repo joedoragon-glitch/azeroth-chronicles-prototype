@@ -1527,8 +1527,8 @@
       'Arcane Rupture: daño en área y vulnerabilidad',
     'Fracture, Rupture and Cataclysm add their vulnerability percentages while active. Each technique refreshes its own duration; Fracture and Rupture recover independently.':
       'Fractura, Ruptura y Cataclismo suman sus porcentajes de vulnerabilidad mientras estén activos. Cada técnica renueva su propia duración; Fractura y Ruptura se recuperan de forma independiente.',
-    'Damage and push nearby foes': 'Daña y empuja a enemigos cercanos',
-    'Force Wave: wider damage and stronger push': 'Force Wave: más área y empuje más fuerte',
+    'Damage enemies around the target, then pull them together and inflict Concussion': 'Daña a los enemigos alrededor del objetivo, los atrae hacia él y causa Conmoción',
+    'Force Wave: damage and push enemies away from the Mage': 'Ola de Fuerza: daña y aleja a los enemigos de la maga',
     'Magic projectile + brief slow': 'Proyectil mágico y lentitud breve',
     'Focused Beam: stronger shot + slow': 'Focused Beam: disparo más fuerte y lentitud',
     'Damage leaps between nearby foes': 'El daño salta entre enemigos cercanos',
@@ -1687,8 +1687,9 @@
     "Other interrupt recovery": "Tiempo de recuperación de los demás enemigos",
     "Arcane Fracture": "Fractura Arcana",
     "Vulnerability / group rupture": "Vulnerabilidad individual / en grupo",
-    "Force Pulse": "Pulso de Fuerza",
-    "Push / wider force wave": "Empuje / onda de mayor alcance",
+    "Implosion": "Implosión",
+    "Implosion / Force Wave": "Implosión / Ola de Fuerza",
+    "Pull together / push away": "Atracción / empuje",
     "Magic Shot": "Disparo Mágico",
     "Slowing shot / focused beam": "Disparo que ralentiza / rayo concentrado",
     "Arcane Chain": "Cadena Arcana",
@@ -8937,7 +8938,7 @@
     if (target && (!locked || game.manualHeroTargetLocked))
       markNpe(locked ? 'targetLock' : 'targetCycle');
     // Explicit selection while charging deliberately switches its aim.
-    if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = target?.id ?? null;
+    if (charge && chargeNeedsTarget(charge.slot, charge.charged)) charge.targetId = target?.id ?? null;
     status(target ? (locked ? 'Locked · ' : 'Target · ') + target.name : 'No target nearby.');
     updateHUD();
   }
@@ -9023,7 +9024,8 @@
     chargeableSlots = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
   const canChargeSlot = (slot) => chargeableSlots.has(slot);
   // Ranger Skill 4 charges a companion rally: no enemy aim/lock required.
-  const chargeNeedsTarget = (slot) =>
+  const chargeNeedsTarget = (slot, charged = true) =>
+    (slot === 5 && game.hero.class === 'mage' && !charged) ||
     game.hero.class === 'rogue' || [1, 2, 6, 7].includes(slot) ||
     (slot === 8 && game.hero.class !== 'paladin') ||
     (slot === 4 && game.hero.class !== 'ranger');
@@ -9044,7 +9046,7 @@
         2: 'Frost Bolt',
         3: 'Spell Interrupt',
         4: 'Arcane Fracture',
-        5: 'Force Pulse / Force Wave',
+        5: 'Implosion / Force Wave',
         6: 'Magic Shot',
         7: 'Arcane Chain / Chainstorm',
         8: 'Astral Detonation / Arcane Cataclysm',
@@ -9159,7 +9161,7 @@
     return (Math.ceil(Math.max(0, seconds) * 10) / 10).toFixed(1);
   }
   function chargeTarget(slot, targetId = null, charged = true) {
-    if (!chargeNeedsTarget(slot)) return null;
+    if (!chargeNeedsTarget(slot, charged)) return null;
     // Cross prioritizes a deliberate selection, otherwise acquires a nearby
     // visible foe. The engine can approach before spending the charged clock.
     if (charged && slot === 1 && game.hero.class === 'paladin')
@@ -9530,7 +9532,7 @@
       manaStatus('Need ' + cost + ' MP.');
       return;
     }
-    if (chargeNeedsTarget(slot)) {
+    if (chargeNeedsTarget(slot, charged)) {
       status('No target in range.');
       return;
     }
@@ -9735,7 +9737,7 @@
     else if (!charge) charge = queuedCharges.values().next().value || null;
   }
   function queuedTargetAllowed(request, target) {
-    if (!chargeNeedsTarget(request.slot)) return true;
+    if (!chargeNeedsTarget(request.slot, request.charged)) return true;
     if (!target || target.returning) return false;
     const cross = request.charged && request.slot === 1 && game.hero.class === 'paladin';
     const range = game.heroSkillRange(request.slot, request.charged);
@@ -10249,7 +10251,7 @@
       const enemy = game.zone().enemies.find(e => e.id === tap.actor.id);
       if (game.lockTappedEnemy(enemy, { approach: !selectionOnly })) {
         markNpe('targetLock');
-        if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = enemy.id;
+        if (charge && chargeNeedsTarget(charge.slot, charge.charged)) charge.targetId = enemy.id;
         status('Locked · ' + enemy.name);
         updateHUD();
       } else status('No target nearby.');

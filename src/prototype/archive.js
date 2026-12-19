@@ -563,7 +563,7 @@
           's.',
         3: 'Tap Spell Interrupt: a fast dodgeable bolt cancels one prepared special on contact (not basic attacks or Rogue maneuvers) and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies inside. The Mage and companions recover 0.75s after release.',
         4: 'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.',
-        5: 'Tap Force Pulse: knock back up to 6 enemies. Charge Force Wave: stronger push on up to 8. Neither slows.',
+        5: 'Tap Implosion: damage up to 6 enemies around the target, then pull them together. Charge Force Wave: push up to 8 enemies away from the Mage. Both can cause Concussion.',
         6: 'Tap: a slowing magic shot. Charge: stronger focused beam and longer slow.',
         7: 'Tap Arcane Chain: strike up to 3 foes. Charge Chainstorm: stronger chain against up to 5. No slow.',
         8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.',
@@ -617,7 +617,7 @@
               2: 'Frost Bolt',
               3: 'Spell Interrupt / Silence Field',
               4: 'Arcane Fracture',
-              5: 'Force Pulse / Force Wave',
+              5: 'Implosion / Force Wave',
               6: 'Magic Shot',
               7: 'Arcane Chain / Chainstorm',
               8: 'Astral Detonation / Arcane Cataclysm',
@@ -1338,8 +1338,8 @@
       'Toque: Interrupción de Hechizo lanza un proyectil rápido y esquivable que cancela una habilidad especial en preparación al impactar (no ataques básicos ni maniobras de pícaro) e impide temporalmente que el jefe o capitán vuelva a usar esa habilidad. Carga: Campo de Silencio silencia a los enemigos dentro del área. La maga y sus compañeros se recuperan 0,75 s después del lanzamiento.',
     'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.':
       'Toque: Fractura Arcana lanza un proyectil esquivable que daña y aumenta el daño recibido por un enemigo. Carga: Ruptura Arcana aplica vulnerabilidad a un grupo. Ambas se recuperan de forma independiente y se acumulan con Cataclismo.',
-    'Tap Force Pulse: knock back up to 6 enemies. Charge Force Wave: stronger push on up to 8. Neither slows.':
-      'Toque: Pulso de Fuerza empuja a un máximo de 6 enemigos. Carga: Ola de Fuerza empuja con más fuerza a un máximo de 8. Ninguna ralentiza.',
+    'Tap Implosion: damage up to 6 enemies around the target, then pull them together. Charge Force Wave: push up to 8 enemies away from the Mage. Both can cause Concussion.':
+      'Toque: Implosión daña hasta a 6 enemigos alrededor del objetivo y luego los atrae hacia él. Carga: Ola de Fuerza aleja hasta a 8 enemigos de la maga. Ambas pueden causar Conmoción.',
     'Tap: a slowing magic shot. Charge: stronger focused beam and longer slow.':
       'Toque: disparo mágico ralentizador. Carga: haz concentrado más potente y ralentización más duradera.',
     'Tap Arcane Chain: strike up to 3 foes. Charge Chainstorm: stronger chain against up to 5. No slow.':
@@ -1994,7 +1994,7 @@
     ['Frost Bolt', 'Proyectil de Escarcha'],
     ['Spell Interrupt / Silence Field', 'Interrupción de Hechizo / Campo de Silencio'],
     ['Arcane Fracture', 'Fractura Arcana'],
-    ['Force Pulse / Force Wave', 'Pulso de Fuerza / Ola de Fuerza'],
+    ['Implosion / Force Wave', 'Implosión / Ola de Fuerza'],
     ['Magic Shot', 'Disparo Mágico'],
     ['Arcane Chain / Chainstorm', 'Cadena Arcana / Tormenta de Cadenas'],
     ['Astral Detonation / Arcane Cataclysm', 'Detonación Astral / Cataclismo Arcano'],

@@ -1,5 +1,11 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Mage Skill 5 · Implosion and Force Wave · 19 December 2026 (#957)
+
+Joel chose Implosion for the tap. Damage first, then pull surviving enemies hit toward the selected enemy's original position. Keep Concussion. Charged Force Wave still pushes away from the Mage. Both radii grow from 370 to 440 by 10 per upgrade.
+
+Trial tuning for review retains 480 casting range and caps of six and eight respectively. Pull 85% of the gap, stopping at least 24 units from the center. Critical distance can tighten the group. Honor normal blocks, terrain, leashes and control resistance. No extra enemy-on-enemy damage. Cooldowns remain linked pending Joel's decision. Implosion locks both for 9 seconds. Force Wave starts 15 seconds on itself and 9 on Implosion before reductions.
+
 ## 19 December 2026 — Mage Skill 4 and later redesign (#957)
 
 Joel reaffirmed additive vulnerability as an intentional party reward. At rank 8, Arcane Fracture adds 25.5%, Arcane Rupture 30.5% and Arcane Cataclysm 39% to damage taken by the same affected enemy. Preserve the 95% overlap, independent durations and form cooldowns. The payoff must last long enough for follow-up attacks. Apply each effect after its own successful hit. No numerical change requested.

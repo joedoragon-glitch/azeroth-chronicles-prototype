@@ -68,7 +68,7 @@
         ['Arcane Rupture', 'fracture', 'arcane'],
       ],
       [
-        ['Force Pulse', 'force', 'force'],
+        ['Implosion', 'force', 'force'],
         ['Force Wave', 'force', 'force'],
       ],
       [
@@ -1028,7 +1028,7 @@
       const from = screen({ x: f.fromX, y: f.fromY });
       ctx.globalAlpha = fade * 0.5;
       line(ctx, from, p);
-      glyph(ctx, p.x, p.y - 10, 'repel', 7);
+      glyph(ctx, p.x, p.y - 10, f.effect === 'implosion' ? 'force' : 'repel', 7);
     } else if (f.stage === 'launch' && f.class === 'paladin') {
       // A brief spark at origin. The moving projectile owns the weapon.
       glyph(ctx, p.x, p.y - 15, 'consecrate', 4);
@@ -1159,7 +1159,9 @@
         // Open rings, never opaque arena-sized fills or white screen flashes.
         ring(ctx, screen, f, radius);
         ctx.globalAlpha = fade * 0.62;
-        const expansion = f.motif === 'silence' ? 1 : 0.22 + Math.min(1, t * 2) * 0.78;
+        const expansion = f.effect === 'implosion'
+          ? (reduced ? 0.35 : 1 - Math.min(1, t * 1.3) * 0.93)
+          : f.motif === 'silence' ? 1 : 0.22 + Math.min(1, t * 2) * 0.78;
         ring(ctx, screen, f, radius * expansion);
         if (f.charged && ['force', 'cataclysm', 'consecrate'].includes(f.motif)) {
           ctx.globalAlpha = fade * 0.28;
