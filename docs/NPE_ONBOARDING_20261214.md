@@ -14,7 +14,7 @@ After the first Barracks, return to Millhaven’s Board for The Cellar Codex (El
 
 Open the notice, choose Show on map and use Navigate or Track quest for Old Orchard Cellars. Previewing a marker alone earns no navigation credit. Study The Art of Misdirection once for 2 percentage points of critical chance, or 3 for the Rogue. Read the saved claim directly. Never grant another bonus for finishing the quest. Continue from the critical lesson to an introduction to the main quests, with a warning about Thornfang and a choice to read the journal or keep exploring. No boss route starts automatically. The gathering lesson still appears separately on first use at Expedition Rank 2 after Mira’s training.
 
-Reuse quest-tutorial-board, including the existing map, route and book credit. Existing v4 storyViewed and sideViewed values are readable but no longer required. Skipping and independent play remain supported. Earlier controlled bilingual checks covered both routes. At a2e1c13b the tutorial chain check still expects the former one-point reward. See [the validation handoff](DEVELOPMENT_STATE.md). Beginner combat readiness in the Cellars still needs earned play.
+Reuse quest-tutorial-board, including the existing map, route and book credit. Existing v4 storyViewed and sideViewed values are readable but no longer required. Skipping and independent play remain supported. Earlier controlled bilingual checks covered both routes. The tutorial chain now checks single book credit without requiring the obsolete one-point reward text. The focused chain passed locally. See [the validation handoff](DEVELOPMENT_STATE.md). Beginner combat readiness in the Cellars still needs earned play.
 
 ## Touch movement · 19 December 2026 · #964 in draft #965
 

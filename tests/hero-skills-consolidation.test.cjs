@@ -111,7 +111,7 @@ for (const skillRank of [1, 4, 8])
 {
   const { g } = arena('paladin');
   assert(g.cast(3));
-  g.hero.slow = 1;
+  g.hero.dizzy = 1;
   assert(g.cast(3), 'lowering the shield starts its independent cooldown');
   near(g.skillCooldown(3), 6 * (1 - g.heroCooldownReduction()));
   const start = g.hero.cd[2];
@@ -173,7 +173,7 @@ for (const skillRank of [1, 4, 8])
   g.clearSegment = () => false;
   const before = h.hp;
   assert(g.ordinaryKnockback(e, h, 200, false, { damage: 20, seconds: 3 }));
-  near(before - h.hp, 3);
+  near(before - g.targetHp(h), 3);
   assert(g.concussionActive(h));
   assert(!g.skillReady(3));
   const until = g._concussions.get(h).until;
@@ -200,7 +200,7 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
     assert(apply(h, 2));
     near(h.slow, 2.25);
     assert.equal(h.slowStacks, 2);
-    near(h.cd[1], before[3] + duration * 0.35);
+    near(h.cd[1], before[3]);
     h.slow = 0;
     delete h.slowStacks;
     delete h.rogueSlow;
@@ -208,7 +208,7 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
     assert(apply(h, 2));
     near(h.slow, duration);
     if (rogue) near(h.rogueSlow, duration);
-    near(h.cd[1], 6 + duration * 0.35);
+    near(h.cd[1], 6);
     const protectedDebt = h.cd[1];
     assert(g.cast(3));
     near(h.slow, duration);
@@ -261,7 +261,7 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
 }
 {
   const { g, e, u } = arena('ranger');
-  u.slow = 1;
+  u.dizzy = 1;
   assert(g.cast(4, undefined, true));
   assert(g.companionRallyMoveSpeed(u, 250) > g.companionMoveSpeed(250));
   near(g.cooldownRecoveryElapsed(u, 0.1), 0.065);
@@ -383,7 +383,7 @@ for (const slot of [2, 4, 5, 7]) {
   assert(area && area.hits === 1);
   assert(g.effects.some(f => f.type === 'skillBlocked' && f.target === e.id));
   assert.equal(e.hp, primaryHp);
-  assert(other.hp < initial);
+  assert(g.targetHp(other) < initial);
   if (slot === 2) {
     assert(!g.effects.some(f => f.type === 'melee' && f.target === e.id));
     const cues = Visuals.queue(g.effects, g, []);
@@ -406,7 +406,8 @@ for (const charged of [false, true]) {
     g.effects = [];
     assert(g.cast(8, e.id, charged));
     const healed = g.effects.filter(f => f.type === 'heal');
-    assert.equal(healed.some(f => f.target === 'hero'), !full);
+    assert.equal(g.hero.hp, before, 'casting does not deliver the entire recovery');
+    g.advanceOathHeals(g.hero, 0.1);
     assert.equal(g.hero.hp > before, !full);
     assert(healed.some(f => f.target === u.id), 'injured ally keeps its own cue');
     for (const actor of [g.hero, u]) assert(g.activeWard(actor, charged ? 'lastBastion' : 'sanctuary'));

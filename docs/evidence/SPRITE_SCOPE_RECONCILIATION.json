@@ -1189,8 +1189,8 @@
   ],
   "sources": {
     "src/prototype/visuals.js": "ee3eee616db6bd80c3fdde8cce443ef0f8e45000ade287c50036c6e22b265f4d",
-    "src/prototype/world.js": "3817646d16be9c95c7612dae2874ce5d58304bd97d6b36193e0e981d193e4367",
-    "src/prototype/rules.js": "74b31e5b2a974c3e0cda38221bf089fd0087545632ae7609dc2e73fa4a2d9c7d",
+    "src/prototype/world.js": "a06625f135b2c84df68d8d12c5b8e7a349088e81017581288329a2e5d10254a5",
+    "src/prototype/rules.js": "c45d7b635048bda606aa49f0dafd5b5fb4837c2d96870bfdc1146da023ae5c8e",
     "src/prototype/data.js": "e21cbbd9fcb30f85bcdb8a70531394e50887f1281544feb03486b86b98ae274c",
     "src/prototype/sprites.js": "d0eb990465cefb8a32840e03206be5eb7b2174340c62b6614ec7edd0e8c5b7f1",
     "src/prototype/renderer.js": "500e205a8395064695796f529d329f17d664c35aa0f8709fab22cd520ea49b42",

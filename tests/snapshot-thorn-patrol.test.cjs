@@ -83,9 +83,9 @@ for (const cls of ['paladin', 'mage', 'ranger'])
       assert(dist(e, e.home) > 1000);
       Object.assign(c.hero, c.safe(e.x + 60, e.y));
       c.s.mercyTime = 0;
-      const hp = e.hp;
+      const hp = c.targetHp(e);
       assert(c.damage(e, 10));
-      assert(e.hp < hp, 'ranged/melee opener works far from den');
+      assert(c.targetHp(e) < hp, 'ranged/melee opener works far from den');
       const anchor = { ...e.thornFightAnchor };
       assert.deepEqual(anchor, { x: e.x, y: e.y });
       assert(c.tacticalRogueLeashAllows(e, c.hero, 700));
@@ -128,6 +128,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
       for (let i = 0; i < 450; i++) frame(c, e, n);
       Object.assign(c.hero, c.safe(e.x + 45, e.y));
       c.damage(e, 1e6);
+      c.rollHp(e, 5, true);
       assert(e.hp <= 0);
       assert(c.s.keys.thorn);
       assert.equal(e.respawn, 120);

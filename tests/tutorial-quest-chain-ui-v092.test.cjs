@@ -82,8 +82,7 @@ for (const language of ['en', 'es']) {
   assert(g.s.quests['quest-tutorial-board'].paid);
   assert.equal(e.get('modal-title').textContent,
     tr('Critical executions', 'Ejecuciones críticas'));
-  assert(e.get('modal-description').textContent.includes(
-    tr('one percentage point', 'un punto porcentual')));
+  assert.equal(g.criticalCodexCount(), 1, 'the lesson credits the collected book once');
   if (language === 'es') {
     const lesson = e.get('modal-description').textContent;
     assert(lesson.includes('probabilidad crítica de tu personaje'),

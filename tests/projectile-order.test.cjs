@@ -31,11 +31,11 @@ function flight({ step, heroX = 325, wall = true, radius = 22, style = 'arrow' }
       style,
     },
   ];
-  const before = g.hero.hp;
+  const before = g.targetHp(g.hero);
   for (let elapsed = 0; elapsed < 1 && g.s.projectiles.length; elapsed += step)
     g.updateProjectiles(step);
   assert.equal(g.s.projectiles.length, 0);
-  return before - g.hero.hp;
+  return before - g.targetHp(g.hero);
 }
 for (const style of ['arrow', 'cargo', 'stone'])
   for (const radius of [6, 22, 34]) {

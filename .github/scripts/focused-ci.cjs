@@ -122,6 +122,14 @@ const groups = [
     ],
   },
   {
+    match: /^src\/prototype\/critical-world-native\.js$/,
+    tests: [
+      TEST + 'critical-campaign-rng-native.test.cjs',
+      TEST + 'critical-world-captain-cones-native.test.cjs',
+      TEST + 'critical-world-dread-ensiling-native.test.cjs',
+    ],
+  },
+  {
     // Keep the owner's merged Rogue stacking contract in every future
     // combat/party/journal regression, not only when its test file is edited.
     match: /^src\/prototype\/(?:hero-combat|party|skill-reference)\.js$/,

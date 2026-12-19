@@ -312,7 +312,7 @@ try {
   for (let i = 0; i < 4; i++)
     assert(Math.abs(
       hitCases[1].actualDamage[i] -
-      hitCases[0].actualDamage[i] * Levels.LEVERS.damage.values[0],
+      hitCases[0].actualDamage[i] * Levels.LEVERS.damage.values[Levels.DEFAULT_LEVELS.companion - 1],
     ) < 1e-6, 'Charmed basic and elite criticals match hostile damage-level effect');
   // A physically launched ranged move carries ONE frozen critical receipt,
   // and its normal Slow on actual contact is not increased by the crit.
@@ -346,7 +346,7 @@ try {
   assert.equal(critShot.castCompanionHeal(critArcher, critShot.hero), true);
   assert.equal(rangedRolls(), 3, 'the shared Heal rolls once, at casting');
   assert.equal(critShot.hero.supportEffects.at(-1).remaining,
-    critShot.rangerSupportAmount('health') * Levels.LEVERS.healAmount.values[0],
+    critShot.rangerSupportAmount('health') * Levels.LEVERS.healAmount.values[Levels.DEFAULT_LEVELS.companion - 1],
     'Charmed Heal crit preserves the normal allied Ranger effect');
   // A forged Charm has no right to draw critical randomness.
   const falseAlly = critShot.unit('archer', critArcher.x, critArcher.y);
@@ -485,6 +485,7 @@ try {
   const fallenName = fallenCharm.customName;
   fallenCharm.path = [{ x: 530, y: 1500 }];
   assert.equal(field.hitParty(fallenCharm, fallenCharm.hp + 100, 0, null, true), true);
+  field.rollHp(fallenCharm, 5);
   assert.equal(fallenCharm.hp, 0, 'native combat defeat');
   assert.equal(fallenCharm.active, false, 'field slot freed on defeat');
   assert.equal(fallenCharm.order, null);
@@ -532,6 +533,7 @@ try {
     const soldier = old.unit('soldier', old.hero.x, old.hero.y);
     old.s.party.push(soldier);
     assert.equal(old.hitParty(soldier, soldier.hp + 100, 0, null, true), true);
+    old.rollHp(soldier, 5);
     assert.equal(soldier.hp, 0);
     assert.equal(soldier.active, true, cls + ' retains legacy fallen-active behavior');
   }
@@ -554,6 +556,7 @@ try {
     queueRun.zone().buildings.push(base);
     for (const u of goblins.slice(0, 2)) {
       assert.equal(queueRun.hitParty(u, u.hp + 100, 0, null, true), true);
+      queueRun.rollHp(u, 5);
       assert.equal(u.hp, 0);
       assert.equal(u.active, false, 'native Rogue defeat frees the field slot');
     }
@@ -639,6 +642,7 @@ try {
 
     const name = goblins[0].customName;
     assert.equal(loyal.hitParty(goblins[0], goblins[0].hp + 100, 0, null, true), true);
+    loyal.rollHp(goblins[0], 5);
     assert.equal(goblins[0].hp, 0);
     assert.equal(goblins[0].active, true, 'opted-in fallen Charm reserves its slot');
     assert.equal(loyal.activeParty().length, 3);
@@ -656,6 +660,7 @@ try {
     assert.equal(prior.active, true, 'policy switch cannot retroactively rest the fallen');
     const second = saved.s.party.find((u) => u.id === oldIds[1]);
     assert.equal(saved.hitParty(second, second.hp + 100, 0, null, true), true);
+    saved.rollHp(second, 5);
     assert.equal(second.active, false, 'subsequent defeat uses release policy');
     const replacement = capture(saved, 'skeleton');
     assert.equal(replacement.active, true, 'newly freed slot admits later lawful Charm');

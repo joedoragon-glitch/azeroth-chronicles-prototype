@@ -75,11 +75,13 @@ paladin.hero.armorTier = 4;
 paladin.hero.reforges['armor:4'] = true;
 assert.equal(paladin.armor(), 39);
 paladin.hero.hp = 100;
+delete paladin.hero.hpTarget;
 assert(paladin.hitParty(paladin.hero, 30));
-near(paladin.hero.hp, 89.5, 'L15 Paladin damage after 39 armor at 0.50');
+near(paladin.targetHp(paladin.hero), 89.5, 'L15 Paladin damage after 39 armor at 0.50');
 paladin.hero.hp = 100;
+delete paladin.hero.hpTarget;
 assert(paladin.hitParty(paladin.hero, 1));
-near(paladin.hero.hp, 97, 'existing ordinary-hit floor');
+near(paladin.targetHp(paladin.hero), 97, 'existing ordinary-hit floor');
 assert.equal(ranger.armorEffectivenessFor(ranger.hero), 0.35);
 assert.equal(mage.armorEffectivenessFor(mage.hero), 0.35);
 
@@ -90,6 +92,7 @@ assert.equal(restored.hero.maxHp, 545);
 assert.equal(restored.s.heroPassiveVersion, 1);
 const old = JSON.parse(JSON.stringify(saved));
 delete old.heroPassiveVersion;
+delete old.hero.hpTarget; // This save predates rolling HP.
 old.hero.maxHp -= 5 * old.hero.level;
 old.hero.hp -= 5 * old.hero.level;
 const upgraded = Campaign.restore(old, () => 0.9);
