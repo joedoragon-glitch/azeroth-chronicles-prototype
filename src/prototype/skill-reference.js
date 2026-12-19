@@ -100,7 +100,7 @@
         'Chain / wider chainstorm',
         'Jump to the nearest new foe after each contact',
         'Chainstorm: stronger, wider chain',
-        'A block stops either chain. Earlier hits still count.',
+        'A block negates that hit. The blocker takes the hits meant for other reachable enemies.',
       ],
       [
         'Astral Detonation',

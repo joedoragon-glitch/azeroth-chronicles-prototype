@@ -96,16 +96,44 @@ for (const charged of [false, true]) {
     assert(g.cast(7, foes[0].id, charged));
     const fx = g.effects.find(f => f.slot === 7 && f.chain);
     assert.equal(rolls, stop + 1);
-    assert.equal(fx.hits, stop);
+    assert.equal(fx.hits, cap - 1);
+    assert.equal(fx.chain.at(-1).intercepted, cap - stop - 1);
     assert.equal(fx.chain.length, stop + 1);
     assert.equal(fx.chain.at(-1).target, foes[stop].id);
     assert(fx.chain.at(-1).blocked);
     assert(g.effects.some(f => f.type === 'skillBlocked' && f.target === foes[stop].id));
     assert(foes.slice(0, stop).every(e => e.hp < 100000));
-    assert(foes.slice(stop).every(e => e.hp === 100000));
+    const coefficients = charged ? [9, 6, 4, 4, 4] : [6.5, 4.5, 3];
+    const remaining = coefficients.slice(stop + 1).map(n => n * g.power());
+    near(100000 - foes[stop].hp, remaining.reduce((a,b) => a + b, 0));
+    assert.deepEqual(g.effects.filter(f => f.type === 'hit' && f.x === foes[stop].x)
+      .map(f => f.amount), remaining);
+    assert(foes.slice(stop + 1).every(e => e.hp === 100000 && !e.aggro));
     const visual = Visuals.queue(g.effects, g, []).find(f => f.stage === 'chain');
     assert.deepEqual(visual.chain, fx.chain);
   }
+}
+// A short chain never spends unused capacity. A dead blocker cannot
+// pass damage back to the saved victims.
+for (const scenario of ['alone', 'pair', 'gap', 'protected', 'partial', 'lethal']) {
+  const { g } = arena();
+  const count = { alone: 1, pair: 2, gap: 3, protected: 3, partial: 4, lethal: 5 }[scenario];
+  const foes = g.zone().enemies = Array.from({ length: count }, (_, i) =>
+    g.makeEnemy({ species: 'goblin', name: 'Relay', level: 1, hp: 100000,
+      damage: 1, xp: 0, gold: 0 }, { x: 570 + i * 150, y: 1200 }));
+  const blocker = foes[Math.min(1, count - 1)];
+  if (scenario === 'gap') foes[2].x += 400;
+  if (scenario === 'protected') foes[2].captain = true;
+  if (scenario === 'lethal') blocker.hp = 1;
+  g.line = () => true;
+  g.skillBlocks = e => e === blocker;
+  assert(g.cast(7, foes[0].id, true, g.chargedEncounterSnapshot()));
+  const last = g.effects.find(f => f.slot === 7 && f.chain).chain.at(-1);
+  assert.equal(last.target, blocker.id);
+  assert.equal(last.intercepted, scenario === 'partial' ? 2 : scenario === 'lethal' ? 1 : 0);
+  assert(foes.slice(2).every(e => e.hp === 100000 && !e.aggro));
+  if (scenario === 'lethal') assert.equal(blocker.hp, 0);
+  else near(100000 - blocker.hp, last.intercepted * 4 * g.power());
 }
 // A dash hits a moving target, never the lane behind the Mage.
 {

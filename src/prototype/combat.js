@@ -1018,7 +1018,7 @@
         // Preserve the existing world-RNG ash check before the independent
         // skill-evasion stream so missed ash contacts do not consume Dodge.
         if (this.ashMovementFactor(origin) < 1 && this.random() < 0.35) return false;
-        if (!options?.automaticBasic && this.skillBlocks(e, options?.skillShape, {
+        if (!options?.automaticBasic && !options?.chainIntercept && this.skillBlocks(e, options?.skillShape, {
           source, criticalExecution: options?.criticalExecution,
         })) {
           if (options?.chainContact) options.chainContact.blocked = true;

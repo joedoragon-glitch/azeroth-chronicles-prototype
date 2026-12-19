@@ -1017,6 +1017,17 @@
         ctx.lineTo(b.x, b.y - 16);
         ctx.stroke();
         if (!points[i].blocked) glyph(ctx, b.x, b.y - 16, 'orb', f.charged ? 8 : 5);
+        else if (points[i].intercepted) {
+          // Keep the arc at the blocker. Stagger only the impact accents.
+          const elapsed = age - (i - 1) * 0.045;
+          if (reduced) glyph(ctx, b.x, b.y - 16, 'orb', 6);
+          else for (let k = 1; k <= points[i].intercepted; k++) {
+            const phase = (elapsed - k * 0.075) / 0.12;
+            if (phase < 0 || phase >= 1) continue;
+            ctx.globalAlpha = fade * (1 - phase);
+            glyph(ctx, b.x, b.y - 16, 'orb', 5 + 10 * phase);
+          }
+        }
       }
     } else if (f.stage === 'cancel') {
       ctx.globalAlpha = fade * 0.45;

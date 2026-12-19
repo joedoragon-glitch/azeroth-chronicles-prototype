@@ -379,7 +379,7 @@
         const radius = cfg.radius + (cfg.radiusStep || 0) * steps;
         const hero = this.hero, zone = this.zone(), deaths = this.s.statistics.deaths;
         const visited = new Set(), chain = [];
-        let enemy = target, from = hero, hits = 0;
+        let enemy = target, from = hero, hits = 0, blocker = null, interceptFrom = null;
         for (let index = 0; enemy && index < cfg.targets; index++) {
           visited.add(enemy);
           // Snapshot the living contact before damage. A kill can remove
@@ -388,18 +388,29 @@
           const coefficient = index === 0 ? cfg.primaryDamage : index === 1
             ? cfg.secondaryDamage : cfg.tertiaryDamage || cfg.extraDamage;
           const contact = {};
-          const landed = this.damage(enemy,
+          // After a block, walk the remaining legal path without engaging
+          // those enemies. Only an actual next victim supplies a damage roll.
+          const landed = this.damage(blocker || enemy,
             this.criticalHeroValue(criticalReceipt, power * coefficient * scale, 'damage'), 'hero', {
               area: true, skillShape: 'area', criticalExecution: criticalReceipt,
-              mageRelay: from, chainContact: contact, encountersAtStart: receipt,
+              mageRelay: interceptFrom || from, chainContact: contact,
+              chainIntercept: !!blocker, encountersAtStart: receipt,
             });
           if (this.hero !== hero || this.zone() !== zone || this.s.statistics.deaths !== deaths ||
               hero.hp <= 0 || this.peace) return true;
           if (!landed && !contact.blocked) break;
           if (landed) hits++;
-          chain.push({ x: point.x, y: point.y, target: enemy.id, blocked: !!contact.blocked });
-          // Show the last segment reaching the blocker, but never relay it.
-          if (contact.blocked) break;
+          if (blocker) {
+            chain[chain.length - 1].intercepted++;
+            if (blocker.hp <= 0 || !zone.enemies.includes(blocker)) break;
+          } else {
+            chain.push({ x: point.x, y: point.y, target: enemy.id, blocked: !!contact.blocked });
+            if (contact.blocked) {
+              blocker = enemy;
+              interceptFrom = from;
+              chain[chain.length - 1].intercepted = 0;
+            }
+          }
           from = point;
           if (index + 1 < cfg.targets) enemy = this.nextMageJump(from, radius, visited, receipt);
         }

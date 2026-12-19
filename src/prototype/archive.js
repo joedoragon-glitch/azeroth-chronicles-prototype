@@ -86,7 +86,7 @@
           percent(R.skillBlock.companionSingle) + '% single-target and ' +
           percent(R.skillBlock.companionArea) +
           '% area per defender, including enemy Rogue maneuvers. The hero has no general Skill Block.\n' +
-          'Basic automatic attacks and combo finishers cannot be blocked; actual critical skill impacts bypass Skill Block. Each legal area target checks separately; a block cancels only that impact’s damage and linked effects. Casting still spends its cooldown even if all targets block.\n' +
+          'Basic automatic attacks and combo finishers cannot be blocked; actual critical skill impacts bypass Skill Block. Each legal area target checks separately; a block cancels only that impact’s damage and linked effects. Blocking Arcane Chain or Chainstorm redirects the remaining reachable hits to the blocker without another block roll. Casting still spends its cooldown even if all targets block.\n' +
           'Obstructed aim, misses, physical dodges, armor, wards and immunity are different from Skill Block.',
       ],
       [
@@ -565,7 +565,7 @@
         4: 'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.',
         5: 'Tap Implosion: damage up to 6 enemies around the target, then pull them together. Charge Force Wave: push up to 8 enemies away from the Mage. Both can cause Concussion and recover independently.',
         6: 'Tap Earth Surge: dash to the foe and gain 25% Haste on hit. The target and foes in a 90° cone extending 120 units behind it take full damage, interruption and Weaken. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.',
-        7: 'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Each jump seeks the nearest new enemy in clear sight of the previous one. A block stops the chain.',
+        7: 'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Each jump seeks the nearest new enemy in clear sight of the previous one. A block negates that hit. The blocker takes the hits meant for other reachable enemies.',
         8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.',
       },
       ranger: {
@@ -1342,8 +1342,8 @@
       'Toque: Implosión daña hasta a 6 enemigos alrededor del objetivo y luego los atrae hacia él. Carga: Ola de Fuerza aleja hasta a 8 enemigos de la maga. Ambas pueden causar Conmoción y se recuperan por separado.',
     'Tap Earth Surge: dash to the foe and gain 25% Haste on hit. The target and foes in a 90° cone extending 120 units behind it take full damage, interruption and Weaken. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.':
       'Toque: Embestida de Tierra te acerca al enemigo y otorga un 25 % de Celeridad al acertar. El objetivo y los enemigos en un cono de 90° de 120 unidades detrás de él reciben daño completo, interrupción y Debilitar. Carga Compresión Arcana: golpea de cerca, causa marchitamiento y reduce la curación.',
-    'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Each jump seeks the nearest new enemy in clear sight of the previous one. A block stops the chain.':
-      'Cadena Arcana alcanza hasta 3 enemigos. Carga Tormenta de Cadenas para alcanzar hasta 5. Cada salto busca al enemigo nuevo más cercano con línea de visión desde el anterior. Un bloqueo detiene la cadena.',
+    'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Each jump seeks the nearest new enemy in clear sight of the previous one. A block negates that hit. The blocker takes the hits meant for other reachable enemies.':
+      'Cadena Arcana alcanza hasta 3 enemigos. Carga Tormenta de Cadenas para alcanzar hasta 5. Cada salto busca al enemigo nuevo más cercano con línea de visión desde el anterior. El bloqueo anula ese golpe. Quien bloquea recibe los golpes destinados a los demás enemigos al alcance.',
     'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.':
       'Toque: Detonación Astral causa una explosión dirigida a hasta 5 enemigos. Carga: Cataclismo Arcano causa una explosión más fuerte a hasta 7 y una vulnerabilidad breve del 25–39 %. No concede inmunidad.',
     'Tap Pinning Shot: two slowing arrows. Charge Pinning Volley: slow enemies along a line.':
@@ -1400,7 +1400,7 @@
     ['Active lawful Soldiers, Archers, pets and Charmed companions block eligible hostile skills at ', 'Los soldados, arqueros, mascotas y compañeros encantados legítimos que estén activos bloquean habilidades enemigas válidas con una probabilidad del '],
     ['% single-target and ', '% contra un solo objetivo y del '],
     ['% area per defender, including enemy Rogue maneuvers. The hero has no general Skill Block.\n', '% por defensor en ataques de área, incluidas las maniobras rebeldes enemigas. Tu personaje no tiene bloqueo general de habilidades.\n'],
-    ['Basic automatic attacks and combo finishers cannot be blocked; actual critical skill impacts bypass Skill Block. Each legal area target checks separately; a block cancels only that impact’s damage and linked effects. Casting still spends its cooldown even if all targets block.\n', 'Los ataques básicos automáticos y remates de combos no se pueden bloquear; los impactos críticos reales de habilidades eluden el bloqueo. Cada objetivo válido de un ataque de área realiza su propia comprobación; un bloqueo anula solo el daño y los efectos ligados a ese impacto. La habilidad consume su recuperación habitual aunque todos los objetivos la bloqueen.\n'],
+    ['Basic automatic attacks and combo finishers cannot be blocked; actual critical skill impacts bypass Skill Block. Each legal area target checks separately; a block cancels only that impact’s damage and linked effects. Blocking Arcane Chain or Chainstorm redirects the remaining reachable hits to the blocker without another block roll. Casting still spends its cooldown even if all targets block.\n', 'Los ataques básicos automáticos y remates de combos no se pueden bloquear; los impactos críticos reales de habilidades eluden el bloqueo. Cada objetivo válido de un ataque de área realiza su propia comprobación; un bloqueo anula solo el daño y los efectos ligados a ese impacto. Quien bloquea Cadena Arcana o Tormenta de Cadenas recibe los golpes restantes que alcanzarían a otros enemigos, sin poder volver a bloquearlos. La habilidad consume su recuperación habitual aunque todos los objetivos la bloqueen.\n'],
     ['Obstructed aim, misses, physical dodges, armor, wards and immunity are different from Skill Block.', 'La puntería obstruida, los fallos, las esquivas físicas, la armadura, las protecciones y la inmunidad son distintos del bloqueo de habilidades.'],
 
     [
