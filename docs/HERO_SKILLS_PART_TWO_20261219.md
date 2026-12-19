@@ -30,11 +30,11 @@ Independent recovery for Implosion and Force Wave remains open. Keep the selecte
 
 The new direction supersedes retaining the two slowing projectiles for Part Two only. The current build still uses Magic Shot and Focused Beam. Leave #934 intact. Keep separate 3s and 7s base cooldowns and the offensive role of both forms. Names are working titles.
 
-- Earth Surge (tap). Ride moving earth to a selected enemy. Hit the primary and send a cone of earth behind it. Successful hits on the primary and cone victims interrupt eligible attacks still in preparation and apply one 10% Weaken stack each for 3s plus 0.5s per upgrade (6.5s at rank 8). No Fracture, Concussion, suppression, immunity or extra protection. The Mage must risk retaliation.
+- Earth Surge (tap). Ride moving earth to a selected enemy. Hit the primary once. At impact, project earth from that enemy along the direction of travel in a short 90° cone (45° to either side), with a fixed 120-unit radius matching Paladin basic melee reach. Only tightly grouped enemies behind the target should be caught. No sweep along the dash or propagation from secondary hits. This replaces the earlier 250-unit proposal. Successful hits on the primary and cone victims interrupt eligible attacks still in preparation and apply one 10% Weaken stack each for 3s plus 0.5s per upgrade (6.5s at rank 8). No Fracture, Concussion, suppression, immunity or extra protection. The Mage must risk retaliation.
 - Approved initial Haste tuning. On successful impact grant the Mage 25% movement speed for 2s plus 0.2s per upgrade (3.4s at rank 8). Refresh duration without adding speed. Start on impact so travel consumes none of the benefit. Revisit after play. Earth Surge keeps its 3s cooldown (2.4s with maximum reduction).
 - Arcane Compression (charged). Concentrated, very high damage at close range with Wither and healing suppression. A player can dash in first or punish an enemy who approaches. Preserve the opportunity to retaliate during preparation.
 
-Next settle the dash landing distance and charged reach together. Cone dimensions, damage distribution and charged effect tuning remain open. Verify actual moving encounters before drawing conclusions about uptime or safety.
+Next settle the dash landing distance and charged reach together. Damage distribution and charged effect tuning remain open. Verify actual moving encounters before drawing conclusions about uptime or safety.
 
 ## Original review scope
 
