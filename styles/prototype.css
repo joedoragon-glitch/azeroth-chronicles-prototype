@@ -1564,6 +1564,30 @@ body.title-active #modal {
   line-height: 1.5;
 }
 
+/* Activity only. The number of terrain tiles cannot predict total load time. */
+#title-loading:not([hidden])::before,
+#scene-loading-text.loading-active::before {
+  content: '';
+  display: inline-block;
+  box-sizing: border-box;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.55em;
+  vertical-align: -0.12em;
+  border: 0.14em solid #f6c75d47;
+  border-top-color: var(--menu-gold, #f6c75d);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #title-loading:not([hidden])::before,
+  #scene-loading-text.loading-active::before {
+    animation: scene-loading-turn 1.1s linear infinite;
+  }
+}
+@keyframes scene-loading-turn {
+  to { transform: rotate(1turn); }
+}
+
 #scene-loading-retry[hidden] {
   display: none !important;
 }

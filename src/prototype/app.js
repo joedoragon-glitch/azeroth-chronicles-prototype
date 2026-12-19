@@ -2829,17 +2829,7 @@
           getAtmosphericParticles: () => !pixiQuality.preset && pixiQuality.particles,
           getDiagnosticRecording: () => rendererDiagnosticActive,
           onLoadingStage: (phase, info) => startup?.loading?.(phase, info),
-          onPreparationProgress: ({ prepared, total }) => {
-            // One loading surface throughout decode, terrain tiles and GPU
-            // uploads; the count shows actual completed terrain tiles.
-            const message =
-              language === 'es'
-                ? 'Preparando terreno ' + prepared + '/' + total + '…'
-                : 'Preparing terrain ' + prepared + '/' + total + '…';
-            if (titleLoading && $('title-loading')) $('title-loading').textContent = message;
-            else if (sceneTransition && $('scene-loading-text'))
-              $('scene-loading-text').textContent = message;
-          },
+          // Terrain tiles are one part of the work. Keep counts in the report.
           onFailure: (failure) => {
             graphicsController?.webglFailed(failure);
             const recovery = graphicsController?.status();
@@ -5049,11 +5039,12 @@
   function transitionLoadingText(label, step) {
     const host = $('scene-loading-text');
     const es = language === 'es';
+    host.classList.add('loading-active');
     host.textContent =
       step === 'paint'
         ? es
-          ? 'Preparando la vista de llegada…'
-          : 'Drawing arrival scene…'
+          ? 'Preparando la zona…'
+          : 'Preparing the area…'
         : (es ? 'Preparando viaje · ' : 'Preparing travel · ') + label;
   }
   function cancelSceneTransition() {
@@ -5100,7 +5091,7 @@
     if (!ticket.painted || !drawReadyScene()) {
       // Preserve committed progress. Leave a clear retryable interruption state
       // rather than showing a partially rendered world.
-      transitionLoadingText('', 'paint');
+      $('scene-loading-text').classList.remove('loading-active');
       $('scene-loading-text').textContent =
         language === 'es'
           ? 'No se pudo dibujar la llegada. Intenta de nuevo.'
@@ -5167,7 +5158,7 @@
       // Only the existing domain action may spend fare, reset encounters,
       // create the entered zone or update quest/discovery state.
       if (menu) closeMenu();
-      transitionLoadingText(label || destination, 'paint');
+      // Keep the same status line throughout this trip.
       if (!save()) status('Saving failed. Export your run before closing.');
       // Native enter() has now built the real dungeon and placed the hero and
       // nearby enemies. Warm the close-range encounter artwork *after* that
@@ -5326,7 +5317,7 @@
       pending ? void pending.then(onSettled, onSettled) : onSettled();
     $('title-loading').hidden = false;
     $('title-loading').textContent =
-      language === 'es' ? 'Preparando la primera escena…' : 'Preparing first scene…';
+      language === 'es' ? 'Cargando la partida…' : 'Loading game…';
     refreshTitleScreen();
     clearInput();
     let campaign = game;
@@ -5347,8 +5338,6 @@
       // not silently abandon the title in its disabled loading state.
       campaign = game;
       if (menu) closeMenu();
-      $('title-loading').textContent =
-        language === 'es' ? 'Preparando la primera escena…' : 'Drawing first scene…';
       const finish = () => {
         if (
           epoch !== titleEpoch ||
@@ -5366,8 +5355,6 @@
           entryAudioAttempted = true;
           startupEvent('audio-start');
           const trace = startup?.loading?.('soundtrack', { zone: game.zoneId });
-          $('title-loading').textContent =
-            language === 'es' ? 'Preparando la música…' : 'Preparing soundtrack…';
           // Start the destination score before movement is enabled. Missing
           // audio must not trap the player behind a permanent loading screen.
           const ready = Promise.resolve(entryUnlock)
@@ -5469,8 +5456,6 @@
           gpuState.phase === 'canvas' &&
           gpuState.preferredRenderer === 'webgl2';
         if (!shouldRestorePixi) return showReadyFrame();
-        $('title-loading').textContent =
-          language === 'es' ? 'Preparando la partida…' : 'Preparing the game…';
         startupEvent('gpu-start', startupGraphics());
         const restoration = graphicsController.resumeConfirmedWebGL();
         const observedReadyFrame = (ready) => {
@@ -12088,6 +12073,7 @@
     // WebGL-to-Canvas recovery already ran; never re-commit gameplay.
     if (!ticket.drawFailed) return;
     $('scene-loading-retry').hidden = true;
+    transitionLoadingText('', 'paint');
     requestAnimationFrame(() => revealSceneTransition(ticket.token));
   };
   updateHUD();

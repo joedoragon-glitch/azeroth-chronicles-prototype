@@ -19,6 +19,9 @@ for (const language of ['en', 'es']) {
   assert.equal(storage.get('azeroth-v4-normal'), saved, 'no title autosave');
   elements.get('title-continue').click();
   assert.equal(scope.Prototype.started, false, 'Continue draws before activation');
+  const loading = elements.get('title-loading');
+  assert.equal(loading.hidden, false);
+  assert.equal(loading.textContent, language === 'es' ? 'Cargando la partida…' : 'Loading game…');
   frame(500);
   assert.equal(scope.Prototype.started, true, 'Continue activates the exact loaded run');
   assert.equal(title.hidden, true);
@@ -29,6 +32,7 @@ for (const language of ['en', 'es']) {
   assert(back, 'Return to Main Menu action should be available');
   back.click();
   assert.equal(scope.Prototype.started, false);
+  assert.equal(loading.hidden, true);
   assert.equal(title.hidden, false);
   documentEvents.visibilitychange?.forEach((fn) => fn());
   assert.equal(title.hidden, false, 'visibility does not reactivate the game');
@@ -260,7 +264,7 @@ for (const [label, launchRenderer, pending, recoveryPaused, expectedAttempts] of
 // A browser terminated in active gameplay leaves a tiny recovery marker. The
 // validated refuge relocation creates a NEW Campaign object; its first scene
 // must still pass the title readiness gate instead of leaving every button
-// disabled at "Drawing first scene…".
+// disabled while preparing the area.
 for (const language of ['en', 'es']) {
   const C = require('../src/prototype/engine');
   const initial = new C('normal', 'mage', () => 0.5);
