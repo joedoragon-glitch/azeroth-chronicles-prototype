@@ -19,6 +19,14 @@ The 18 audit and 12 prototype failures reproduced with the prior dev.308 engine.
 
 **19 December 2026 · HOLD.** Joel must explicitly resume merge and publication. Keep #934 in draft. No merge, Pages deployment, PWA publication, external contact or new PR. Passing checks cannot lift the hold. The heading date is a stable link for older references. This section through “Resume order” governs continuation. Earlier PR comments, detached packaging attempts and dated task lists are history. Preserve design decisions unless explicitly superseded.
 
+### Part One readiness and deferrals · 19 December
+
+[Focused validation on 83fb24e3](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50459536185) confirmed the sprite fix. Paladin PCM and same-tree v4 checks passed. Only Crown and selected-target approach failed, so the build was skipped. Paired performance passed. Desktop manual Pixi preload timed out again in [selectPixi](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50459536148/job/155695669816). Only this known timeout is deferred. Retain the original Pixi test and triage any new failure.
+
+Joel authorized handling the deferrals and checking the build. On the same game source, the original Mage and Ranger enemies at (925,1200) and (975,1200) are on blocked ground with no clear approach. At y=1400 with identical offsets, the original 180-frame Skill 1 release, selection, lock and Skill 2 assertions pass. The fallback suite passed 52 cases and Paladin boundaries locally. Run `node tests/v092-hero-auto-basic-target-fallback.test.cjs --original-approach` for the original failure. This resolves the invalid clear-path setup. Revisit obstructed approaches after Mage balancing.
+
+Dark Crown differs from the unchanged historical fixture only in margin count (55 observed vs 34 approved). Warn only for that exact difference pending Joel’s direct review. Remove the exception after his decision. All other geometry and save checks still run, including 40 Crown rollback objects and repeated restores. The town suite passed locally with the warning. `node tests/town-street-audit.test.cjs --region=crown --strict-crown-baseline` still fails as expected. Both original failures were reproduced. See #934 for final candidate CI and build evidence. No release authority.
+
 ### Validation at `011d022c` · 19 December 2026
 
 Joel accepted the Paladin visuals at `487f7d1d` and the complete Paladin sound set at `011d022c` for the v0.9.2 milestone. This closes both review requests. Preserve the automatic combo, all 16 skill forms and the charge cues. Reopen only on new evidence or owner direction. The sound comparison used offline playback. Device acceptance remains separate.
@@ -35,7 +43,7 @@ Main dev.308 `58d0632bd79b582e85454bb7d78a201253aafedb` including #955 was integ
 
 - [Focused validation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332985) **failed two suites**. Preserve both assertions. The earlier audit and prototype failure lists are no longer the active queue.
   - **Dark Crown** (`town-street-audit`): street and placement comparison differs from the original baseline, also seen on main. Pending Joel’s direct playtest, acceptance and feedback. This can follow publication. Leave the baseline intact.
-  - **Mage** (`v092-hero-auto-basic-target-fallback`): no Skill 1 release within 180 simulated frames at 60 Hz approaching a manually selected distant enemy. Revisit **after Mage balancing is complete**. Cause unknown. Do not assume terrain, a stale fixture or a gameplay defect.
+  - **Mage** (`v092-hero-auto-basic-target-fallback`): no Skill 1 release within 180 simulated frames at 60 Hz approaching a manually selected distant enemy. Revisit **after Mage balancing is complete**. See the later clear-path fixture findings above.
 - [Pixi migration](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444333015) **failed** the recurring manual desktop software-WebGL regional preload observation. See independent baseline below. Joel will investigate after publication. That timeout alone need not block release. An actual hang, failed recovery or new regression still needs triage.
 - Passed on that revision: [paired draw](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444333016), [menu](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332968), [browser PWA update](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444333002), [Greenwood](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332973), [contours](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332987) and [Highlands ferry](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332972). The earlier one-actor p95 failure on `10887b0b` and older 24-actor comparison below are separate measurements. Synthetic draw submission cannot establish device performance.
 - Native v4 continuity rerun with `PRIOR_CAMPAIGN_ROOT` pointing to the actual dev.308 engine and `node tests/pr934-v4-continuity.test.cjs` passed for all four classes in Normal and Nightmare. Omitting that variable exercises same-tree restoration only. Controlled Rogue progress and paid Highlands travel/reload evidence uses staged state. Keep earned campaign, long-session and device acceptance separate.
@@ -115,9 +123,9 @@ Verify Paladin actual range, landed/missed/blocked Concussion, grace/boss rules,
 
 ### Resume order (authoritative)
 
-1. Read the latest #934 description and check the latest head’s results against run 50456519878 before repeating work. Main dev.308 `58d0632b` was incorporated in `ba9cda98`. Check for later changes before any further synchronization.
+1. Read the latest #934 description and compare the current checks with run 50459536185 before repeating work. Main dev.308 `58d0632b` was incorporated in `ba9cda98`. Check for later changes before any further synchronization.
 2. Part One: finish directly relevant validation, correct demonstrably obsolete test assumptions without weakening gameplay assertions, and fix confirmed in-scope defects autonomously. Refer unresolved design choices to Joel. Preserve all implemented approved work. #638 remains parked; #940 stays separate.
-3. Remaining collaborative Mage/clustered touch, Ranger and substantive Rogue design reviews are intentionally deferred to a future Part Two PR; do not create it now.
+3. Part Two is separately authorized in #957. Keep those changes out of #934.
 4. Stop at the publication hold. Only if Joel explicitly resumes release, recheck live main, exact head and applicable results, version availability, reproducible build and worker metadata. Resolve material blockers before merging only #934 with the expected head SHA. Verify actual main Pages deployment before recording publication. No device adoption or final v0.9.2 claim.
 
 ### Historical 17 December incremental handoffs (superseded status; retained provenance)

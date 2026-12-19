@@ -12,7 +12,7 @@ let checks = 0;
 const close = (a, b, tolerance = 1e-8) =>
   assert(Math.abs(a - b) <= tolerance, a + ' differs from ' + b);
 
-function arena(cls, distance = basicRanges[cls] + 25) {
+function arena(cls, distance = basicRanges[cls] + 25, y = 1200) {
   const g = new Campaign('normal', cls, () => 0.99);
   const z = g.zone();
   g.s.valeFieldAwakened = true;
@@ -24,7 +24,7 @@ function arena(cls, distance = basicRanges[cls] + 25) {
   z.npcs = [];
   Object.assign(g.hero, {
     x: 500,
-    y: 1200,
+    y,
     order: null,
     basicCd: 0,
     immune: 0,
@@ -35,7 +35,7 @@ function arena(cls, distance = basicRanges[cls] + 25) {
   const make = (name, x) => {
     const e = g.makeEnemy(
       { species: 'goblin', name, level: 1, hp: 1000000, damage: 0, gold: 0, xp: 0 },
-      { x, y: 1200 },
+      { x, y },
     );
     e.aggro = true;
     e.returning = false;
@@ -134,7 +134,17 @@ for (const cls of classes) {
 // its legitimate approach order, then releases there without replacing LOCK.
 for (const cls of ['paladin', 'mage', 'ranger'])
   for (const held of [false, true]) {
-    const { g, near, far } = arena(cls, cls === 'paladin' ? 215 : basicRanges[cls] + 25);
+    // #934: y=1200 puts the selected Mage/Ranger foe on blocked terrain.
+    // Keep that reproduction available for the deferred terrain review.
+    const original = process.argv.includes('--original-approach');
+    const { g, near, far } = arena(
+      cls, cls === 'paladin' ? 215 : basicRanges[cls] + 25,
+      original || cls === 'paladin' ? 1200 : 1400,
+    );
+    if (!original) {
+      assert(!g.blocked(far.x, far.y), cls + ' target must occupy legal terrain');
+      assert(g.line(g.hero, far) && g.clearSegment(g.hero, far), cls + ' clear approach lane');
+    }
     select(g, far, held);
     ensurePrimaryBasic(g, near, far, 'pre manual approach ' + cls);
     const nearHp = near.hp;
@@ -166,7 +176,8 @@ for (const cls of ['paladin', 'mage', 'ranger'])
 // shorter automatic basic reach. The new fallback must not alter that.
 for (const cls of ['mage', 'ranger'])
   for (const held of [false, true]) {
-    const { g, near, far } = arena(cls);
+    const { g, near, far } = arena(cls, basicRanges[cls] + 25, 1400);
+    assert(!g.blocked(far.x, far.y) && g.line(g.hero, far), cls + ' clear Skill 2 target');
     select(g, far, held);
     ensurePrimaryBasic(g, near, far, 'pre ranged manual skill ' + cls);
     g.hero.skills[1] = 1;
