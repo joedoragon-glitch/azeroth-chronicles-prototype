@@ -76,6 +76,11 @@
   } catch (_) {}
   document.documentElement.lang = language === 'es' ? 'es-419' : 'en';
   const spanishText = {
+    'Lifebinder’s Residence': 'Residencia del Lifebinder',
+    'Borin the Village Smith': 'Borin, el herrero del pueblo',
+    'Borin is waiting at the Lifebinder’s residence.': 'Borin te espera en la residencia del Lifebinder.',
+    'Rested at the Lifebinder’s residence. Fallen companions recovered free of charge.':
+      'Descansaste en la residencia del Lifebinder. Tus compañeros caídos se recuperaron sin costo.',
     Surrendered: 'Se ha rendido',
     'The enemy is now neutral.': 'El enemigo ahora es neutral.',
     'Try recovery': 'Intentar recuperar',
@@ -4946,8 +4951,9 @@
     fps.suspend();
     updateHUD();
     $('menu-button').focus?.({ preventScroll: true });
+    ticket.onArrival?.();
   }
-  function sceneTransitionTo(destination, label, commit) {
+  function sceneTransitionTo(destination, label, commit, onArrival = null) {
     if (
       !started ||
       sceneTransition ||
@@ -4960,7 +4966,7 @@
     const token = ++sceneTransitionEpoch;
     const campaign = game;
     rendererEvent('arrival-start', destination);
-    sceneTransition = { token, campaign, destination, committed: false };
+    sceneTransition = { token, campaign, destination, committed: false, onArrival };
     $('scene-loading').hidden = false;
     $('scene-loading-retry').hidden = true;
     transitionLoadingText(label || destination, 'warm');
@@ -7856,12 +7862,62 @@
       interact(npc);
     }
   }
+  // The escort is two ordinary, cancellable navigation legs. No saved
+  // movement flag and no forced travel on a later Continue or unrelated exit.
+  function followBorin() {
+    const exit = game.zone().npcs.find(n => n.kind === 'exit');
+    if (game.zoneId !== 'crypt' || !game.s.rescued.crypt || !exit) return;
+    closeMenu();
+    if (game.interactionDistance(exit) <= 115) leaveCryptWithBorin(exit);
+    else storyNavigate(exit, exit.name, null, 'borin-exit');
+  }
+  function leaveCryptWithBorin(exit) {
+    if (game.zoneId !== 'crypt' || !game.s.rescued.crypt ||
+        !game.zone().npcs.includes(exit) || game.interactionDistance(exit) > 115) return;
+    sceneTransitionTo('vale', exit.name, () => game.interact(exit), () => {
+      const borin = game.zone().npcs.find(n => n.id === 'service-crypt');
+      if (borin) storyNavigate(borin, tr(borin.name));
+    });
+  }
+  function borinRescue() {
+    const es = language === 'es';
+    openMenu('Borin the Village Smith', es
+      ? '¿Ah, tú venías a rescatarme?\n\nAhora, ¿cómo explico yo esto cuando vuelva a Millhaven?\n\nA mí me trajeron a la fuerza. Eso es verdad. Lo que pasa es que en algún momento empezaron a pagarme bastante más de lo que ganaba en el pueblo.\n\nEse detalle creo que se me olvidó mencionarlo.\n\nOye, ven conmigo. Hay algo que creo que te va a servir.'
+      : 'Oh, you came to rescue me?\n\nWell, this is going to be a little difficult to explain when I get back to Millhaven.\n\nYou see, I was brought here against my will. That much is true. At some point, however, they started paying me considerably more than I was making at the village.\n\nI may have neglected to mention that last part.\n\nListen, come with me. There is something I think you will find useful.',
+      [action(es ? 'Seguir a Borin' : 'Follow Borin', followBorin),
+       action(es ? 'Iré después' : 'I’ll go later', closeMenu)]);
+  }
+  function residenceMenu(site) {
+    const es = language === 'es';
+    if (game.interactionDistance(site) > 115 || !game.zone().npcs.includes(site)) return;
+    if (!game.s.rescued.crypt) {
+      openMenu(site.name, es
+        ? 'Por lo visto, aquí vive el Lifebinder. Tiene sentido, considerando que donde trabaja todavía están en plena obra.\n\nHay libros, instrumentos, varios frascos con sustancias que no reconoces y lo que parece ser una sala de tratamiento bastante sofisticada.\n\nNo tienes la más remota idea de cómo funciona nada de esto. Y sabiendo a qué se dedica el dueño de la casa, quizás sea mejor dejar las cosas donde las encontraste.'
+        : 'Apparently, the Lifebinder lives here. Which makes sense, considering his workplace is still under construction.\n\nThere are books, instruments, several bottles containing substances you cannot identify and what appears to be a rather sophisticated treatment room.\n\nYou have absolutely no idea how any of this works. Considering what the man does for a living, perhaps you should leave everything where you found it.');
+      return;
+    }
+    const wait = game.refugeThreat() ? tr('Cannot rest during combat.')
+      : game.s.restCooldown > 0 && !game.peace
+        ? (es ? 'Podrás descansar en ' : 'Rest ready in ') + Math.ceil(game.s.restCooldown) + ' s.' : '';
+    openMenu(site.name, (es
+      ? 'Recupera toda tu salud, atiende a tu grupo y recupera gratis a tus compañeros caídos. Reaparecerás aquí si no has elegido un cuartel. Comparte los 90 segundos de espera con el refugio de Millhaven.'
+      : 'Restore your health and heal your party. Fallen companions recover free of charge. This becomes your refuge unless you have selected a Barracks. Both refuges share a 90s cooldown.') +
+      (wait ? '\n\n' + wait : ''), [
+      action(es ? 'Descansar y recuperar al grupo' : 'Rest and recover companions', () => {
+        if (!game.interact(site)) return residenceMenu(site);
+        closeMenu();
+        updateHUD();
+      }, wait, !!wait),
+    ]);
+  }
   function interact(n = nearestNPC()) {
     if (!n) {
       status('Nothing nearby to interact with.');
       return;
     }
     markNpe('interaction');
+    if (game.zoneId === 'vale' && n.kind === 'rest' && n.id === 'minor')
+      return residenceMenu(n);
     if (n.kind === 'thorn-homestead') {
       openMenu(n.name, siteBriefing(n.kind));
       return;
@@ -7919,6 +7975,10 @@
       return;
     }
     if (n.kind === 'exit') {
+      if (game.zoneId === 'crypt' && navigationGuide?.purpose === 'borin-exit') {
+        clearWaypoint();
+        return leaveCryptWithBorin(n);
+      }
       const destination =
         game.sideDungeon()?.region || game.supplyRoom()?.region || game.definition().id;
       sceneTransitionTo(destination, n.name || destination, () => game.interact(n));
@@ -7968,6 +8028,8 @@
       }
       save();
       updateHUD();
+      if (success && n.kind === 'cage' && n.family === 'crypt' && game.zoneId === 'crypt')
+        borinRescue();
       if (success && n.kind === 'throne' && !game.hero.regnalName) nameHeroMenu(true, closeMenu);
       if (success && codexLesson)
         openMenu(
@@ -8339,6 +8401,11 @@
     if (navigationArrived(guide)) {
       navigationGuide = null;
       cancelNavigationButton.hidden = true;
+      if (guide.purpose === 'borin-exit' && guide.autopilot) {
+        suspendedGatheringGuide = null;
+        leaveCryptWithBorin(guide.destination);
+        return;
+      }
       const gathering = suspendedGatheringGuide;
       suspendedGatheringGuide = null;
       // A still-active task regains its passive waypoint after arrival.

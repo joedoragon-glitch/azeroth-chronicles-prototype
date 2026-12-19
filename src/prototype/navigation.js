@@ -933,6 +933,7 @@
           }[region.id] || [];
         const places = this.visibleNPCs()
           .filter((n) =>
+            (zone.id === 'vale' && n.id === 'service-crypt') ||
             ['rest', 'transport', 'exit', 'dungeon', 'mini'].includes(n.kind) ||
             (!this.isDungeon() && storyPlaces.includes(n.id)),
           )

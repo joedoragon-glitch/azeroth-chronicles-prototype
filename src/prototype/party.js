@@ -3508,6 +3508,9 @@
         }
         const dead = this.companionCareTargets('recovery', request)[0];
         if (!this.spend(this.companionRecoveryCost())) return false;
+        return this.restoreFallenCompanion(dead);
+      }
+      restoreFallenCompanion(dead) {
         const id = dead.id,
           active = dead.active !== false,
           charmOrigin = dead.charmOrigin ? { ...dead.charmOrigin } : null,
