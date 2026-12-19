@@ -1,5 +1,9 @@
 # New player experience — 14 December 2026
 
+## Touch movement · 19 December 2026 · draft #964
+
+The phone lesson distinguishes steering by dragging on the left, tapping a villager to approach and interact, and holding open ground for 350 ms before releasing to walk. A brief ground tap leaves movement alone. The Captain hint distinguishes remote taps from nearby Interact. With touch travel disabled, teach steering and nearby Interact only. The enemy tap and hold rules remain unchanged.
+
 ## First Barracks at the Millhaven bend · 19 December 2026 · unpublished candidate
 
 In dev.316 the ordinary placement search could find a legal plot from the Captain's position. For the active guided assignment only, the hero must reach the bend across the creek before North Bridge (within 165 units of 1330,1000). The actual foundation must also fit a clearing beside the bend and pass normal road, terrain, obstacle and route checks. The ordinary search cannot substitute a town plot or a dungeon camp during this step.

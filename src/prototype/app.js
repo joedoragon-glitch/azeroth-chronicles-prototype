@@ -1110,7 +1110,7 @@
       'Elige una acción y pulsa su nueva tecla. Esc cancela. Cada tecla corresponde a una acción.',
     'Choose your layout and movement controls.':
       'Elige la disposición y los controles de movimiento.',
-    'Hold reachable ground for 0.35 seconds and release to walk. Tap an enemy to lock on. Hold and release to approach.': 'Mantén pulsado un punto accesible durante 0,35 segundos y suelta para caminar. Toca a un enemigo para fijarlo. Mantén pulsado y suelta para acercarte.',
+    'Tap a villager to approach and talk. Hold open ground for 0.35 seconds and release to walk. Tap an enemy to lock on or hold and release to approach.': 'Toca a un aldeano para acercarte y hablar. En terreno libre, mantén pulsado 0,35 segundos y suelta para caminar. Toca a un enemigo para fijarlo o mantén pulsado y suelta para acercarte.',
     'Optimization Mode': 'Modo de optimización',
     'Atmospheric particles': 'Partículas ambientales',
     'Active draw target': 'Objetivo de dibujo activo',
@@ -3754,8 +3754,8 @@
           ? say('Movement', 'Movimiento') + '\n' +
             (input.preferences.touchMove
               ? say(
-                  'Drag on the left to move. Or hold your destination for 0.35 seconds and lift your finger.',
-                  'Para moverte, arrastra el dedo en el lado izquierdo de la pantalla. O mantén pulsado el lugar adonde quieras ir durante 0,35 segundos y suelta.',
+                  'Drag on the left to steer. Tap a villager to walk over and talk.\nOn open ground, hold for 0.35 seconds, then release. A quick tap won’t move you.',
+                  'Arrastra el dedo en la zona izquierda para moverte. Toca a un aldeano para acercarte y hablar.\nEn terreno libre, mantén pulsado 0,35 segundos y suelta. Un toque breve no te mueve.',
                 )
               : say(
                   'Move your character by holding your finger on the bottom-left area of the screen and dragging in the desired direction.',
@@ -3769,7 +3769,10 @@
       return {
         control: phone ? 'touch-interact-button' : null,
         text: phone
-          ? say('Tap the Captain or use Interact.', 'Toca al capitán o pulsa Interactuar.')
+          ? input.preferences.touchMove
+            ? say('Tap the Captain to walk over and talk. Up close, you can also use Interact.',
+                'Toca al capitán para acercarte y hablar con él. De cerca también puedes pulsar Interactuar.')
+            : say('Walk up to the Captain and press Interact.', 'Acércate al capitán y pulsa Interactuar.')
           : say('Speak to the Captain: ', 'Habla con el capitán: ') + input.key('confirm'),
       };
     return null;
@@ -4091,7 +4094,7 @@
           'Hold to move',
           p.touchMove,
           (enabled) => select('touchMove', enabled),
-          'Hold reachable ground for 0.35 seconds and release to walk. Tap an enemy to lock on. Hold and release to approach.',
+          'Tap a villager to approach and talk. Hold open ground for 0.35 seconds and release to walk. Tap an enemy to lock on or hold and release to approach.',
         ),
         menuControls.section('Mouse controls'),
         menuControls.toggle(
