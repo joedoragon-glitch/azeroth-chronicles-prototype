@@ -125,3 +125,11 @@ Character selection is the owner's visual reference. Use the shared phone menu v
 - Long reading uses dedicated prose sizes, HUD indicators preserve play space and the title and desktop retain their existing presentation. Document a functional reason for further exceptions.
 
 The owner's dev.308 iPhone screenshots show oversized Playtest tools content while the title, Back and character cards remain proportional. WebKit automatic text inflation is the likely explanation. Set text-size-adjust to 100% including the WebKit form at the root so the browser respects authored sizes across rotation. No change to viewport zoom, save data or preferences. Source review only by owner direction. Live iPhone comparison of both screens after rotation remains open.
+
+## 18 December — landscape Quest Board and submenus (#954)
+
+The Spanish Rogue screenshot showed one oversized card below a full-width introduction, mixed-language progress and overlapping touch controls. The Board and journal now place the story summary beside the objectives when the content area has at least 466 CSS px. Narrower panels stack. Rescue cards show the objective or resolved progress, including outstanding guardian requirements. Open the quest for the complete briefing, progress, Track quest and Navigate. Local and all-region side quests, completed lists and quest detail actions use wrapping grids. Back stays outside the single scrolling content area. No new quest state or changes to navigation, tutorial credit, rewards or persistence.
+
+Landscape phone play at widths of 560 CSS px and up reserves safe insets and room for the live menu joystick and Confirm across in-game dialogs and their submenus. Title screens have no such controls. Preserve the existing tap areas and let content wrap rather than reducing the type scale. Spanish quest counters, active status and rescue progress use localized text.
+
+Source review only by owner direction. Device acceptance remains open for the Board and nested screens, including touch control clearance, scrolling, Back and the Spanish Rogue example. No merge or publication.

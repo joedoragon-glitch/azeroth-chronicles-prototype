@@ -2067,3 +2067,49 @@ body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-vi
   #modal-actions :is(.detail, .menu-section-detail) {
   font-size: var(--menu-detail-size);
 }
+
+/* In-game landscape menus, including nested dialogs, share the screen with
+   the 104px joystick and 96px Confirm button. Title menus hide both. */
+@media (orientation: landscape) and (min-width: 560px) {
+  body[data-experience='phone'].menu-open:not(.title-active) #modal {
+    --menu-left: max(8px, var(--phone-safe-left, env(safe-area-inset-left, 0px)));
+    --menu-right: max(8px, var(--phone-safe-right, env(safe-area-inset-right, 0px)));
+    --menu-edge: calc(104px * var(--phone-ui-fit, 1) + 8px);
+    left: calc(50% + (var(--menu-left) - var(--menu-right)) / 2);
+    right: auto;
+    max-width: calc(100vw - var(--menu-left) - var(--menu-right) - 2 * var(--menu-edge));
+  }
+  /* Use available panel width after safe areas, controls and density padding.
+     Keep one scroll position for Back, direct touch and joystick navigation. */
+  body[data-experience='phone'] #modal[data-view^='quest-'][data-menu-layout='choices'] {
+    width: min(880px, calc(100vw - 24px));
+  }
+  body[data-experience='phone'] #modal[data-view='quest-overview'] #modal-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: 6px 14px;
+  }
+  body[data-experience='phone'] #modal[data-view='quest-overview'] #modal-description {
+    flex: 1 1 184px;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  body[data-experience='phone'] #modal[data-view='quest-overview'] #modal-actions {
+    flex: 2 1 268px;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body[data-experience='phone'] #modal[data-view='quest-list'] #modal-actions {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 242px), 1fr));
+  }
+  body[data-experience='phone'] #modal[data-view='quest-detail'] #modal-actions {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
+  }
+  body[data-experience='phone'] #modal[data-view^='quest-'] #modal-actions button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

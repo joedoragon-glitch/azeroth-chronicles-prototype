@@ -3407,6 +3407,7 @@
               : captiveName + ' is free.'
             : rescueBriefings[q.target][getLanguage() === 'es' ? 1 : 0];
           const progress = game.questProgress(q);
+          const objective = q.objective.split('; clear compound guards')[0];
           return action(
             q.name,
             () => {
@@ -3414,16 +3415,18 @@
               const destination = getGame().questDestination(q.id);
               openMenu(
                 q.name,
-                [briefing, freed ? null : q.objective.split('; clear compound guards')[0], progress]
+                [briefing, freed ? null : objective, progress]
                   .filter(Boolean).join('\n\n'),
                 [
                   action('Track quest', () => storyNavigate(destination, q.name, q.id), '', !destination),
                   action('Navigate', () => storyNavigate(destination, q.name), '', !destination),
                 ],
                 returnHere,
+                { view: 'quest-detail', layout: 'choices' },
               );
             },
-            briefing + '\n' + progress,
+            // Keep outstanding guard requirements visible without repeating the briefing.
+            freed ? progress : [objective, ...progress.split(' · ').slice(1)].join(' · '),
           );
         });
       const summary = 'Main Story · ' + (region?.name || 'Region') + ' · ' + rescued + '/' +
@@ -3496,6 +3499,7 @@
       );
     }
     function quests(atBoard, back = closeMenu, completed = false, sideQuests = false) {
+      const activeSuffix = getLanguage() === 'es' ? ' · ACTIVA' : ' · ACTIVE';
       if (!completed && !sideQuests) {
         const returnHere = () => quests(atBoard, back);
         storyJournal(back, (summary, objectives) => {
@@ -3507,7 +3511,7 @@
             [
               ...tutorials.map((tutorial) =>
                 action(
-                  tutorial.name + ' · ACTIVE',
+                  tutorial.name + activeSuffix,
                   () => {
                     const destination = getGame().questDestination(tutorial.id);
                     if (destination) storyNavigate(destination, tutorial.name, tutorial.id);
@@ -3529,6 +3533,7 @@
               ...(!atBoard ? [action('Announcements', () => announcements(returnHere))] : []),
             ],
             back,
+            { view: 'quest-overview', layout: 'choices' },
           );
         }, returnHere, atBoard);
         return;
@@ -3556,7 +3561,7 @@
         [
           ...local.map((q) =>
             action(
-              q.name + (completed ? ' · Complete' : ' · ACTIVE'),
+              q.name + (completed ? ' · Complete' : activeSuffix),
               () => {
                 const destination = getGame().questDestination(q.id);
                 if (destination) storyNavigate(destination, q.name, q.id);
@@ -3586,6 +3591,7 @@
             : []),
         ],
         back,
+        { view: 'quest-list', layout: 'choices' },
       );
     }
     return {

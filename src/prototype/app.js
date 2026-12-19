@@ -1838,6 +1838,12 @@
     if (/^Return to /.test(piece)) return piece.replace('Return to ', 'Regresar a ');
     if (/^Awakening · /.test(piece))
       return piece.replace('Awakening', 'Despertar').replace('defeated', 'derrotados');
+    // Quest summaries reach this translator one middle-dot segment at a time.
+    if (/^\d+\/\d+ rescued$/.test(piece)) return piece.replace('rescued', 'rescatados');
+    if (piece === 'Captive freed') return 'Rescate completado';
+    if (piece.endsWith(' still captive'))
+      return 'Pendiente de rescate: ' + piece.split(' still captive')[0].split(' the ')[0];
+    if (piece === 'clear the field dungeon guardians') return 'Derrota a los guardianes de la mazmorra.';
     if (/^Specialists rescued · /.test(piece))
       return piece
         .replace('Specialists rescued', 'Especialistas rescatados')
