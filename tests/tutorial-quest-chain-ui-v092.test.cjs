@@ -60,8 +60,11 @@ for (const language of ['en', 'es']) {
     x.title === tr(cellar.name, 'Antiguas bodegas del huerto'));
   assert(row && !row.disabled, cellar.name);
   row.click();
-  const go = buttons()[0];
-  assert(!go.disabled);
+  const choice = buttons().find(b => b.className === 'atlas-choice' && b.textContent.includes(row.title));
+  if (choice) choice.click();
+  assert(!g.s.quests['quest-tutorial-board'].navigationUsed, 'preview alone never counts');
+  const go = buttons().find(b => b.className === 'atlas-go');
+  assert(go && !go.disabled, 'cellar route is available');
   go.click();
   assert(g.s.quests['quest-tutorial-board'].navigationUsed, 'only real map route counts');
   assert(g.hero.order?.navigation, 'native map movement remains intact');
