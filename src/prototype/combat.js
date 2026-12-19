@@ -980,9 +980,11 @@
         // A valid tactical retreat moves the active encounter, not the permanent
         // spawn. Allow damage near the retreat corridor/anchor; otherwise a
         // regrouper beyond its original home leash would become invulnerable.
-        const inCombatArea = this.tacticalRogueLeashAllows(e, origin, normalDamageTerritory);
-        if (!(options?.rangedImpact ? this.rangedLine(origin, e) : this.line(origin, e)) ||
-            !inCombatArea) return false;
+        // Only a Mage relay changes the contact point. Credit, safety, ash,
+        // offensive modifiers and boss encounter rules still use the caster.
+        const contact = options?.mageRelay ?? origin;
+        if (!(options?.rangedImpact ? this.rangedLine(contact, e) : this.line(contact, e)) ||
+            !this.tacticalRogueLeashAllows(e, contact, normalDamageTerritory)) return false;
         if (this.awaitsHeroAttack(e)) {
           if (source !== 'hero') {
             this.openingCompanionHit(e);
@@ -1018,7 +1020,10 @@
         if (this.ashMovementFactor(origin) < 1 && this.random() < 0.35) return false;
         if (!options?.automaticBasic && this.skillBlocks(e, options?.skillShape, {
           source, criticalExecution: options?.criticalExecution,
-        })) return false;
+        })) {
+          if (options?.chainContact) options.chainContact.blocked = true;
+          return false;
+        }
         // Released projectiles retain their Weaken factor; other hits sample at
         // contact. Terrain impact commits final HP directly.
         amount = this.effectiveDamage(origin, amount, options?.projectileWeakenFactor);

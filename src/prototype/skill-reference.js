@@ -98,7 +98,7 @@
       [
         'Arcane Chain',
         'Chain / wider chainstorm',
-        'Damage leaps between nearby foes',
+        'Jump to the nearest new foe after each contact',
         'Chainstorm: stronger, wider chain',
       ],
       [
@@ -636,7 +636,7 @@
             ),
           );
           add(f, 'targets', 'Max targets', cfg.targets);
-          radius(f, cfg);
+          add(f, 'radius', 'Jump range', cfg.radius + cfg.radiusStep * steps);
         }
       else {
         damage(tap, 10);

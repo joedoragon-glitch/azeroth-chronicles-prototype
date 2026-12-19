@@ -37,6 +37,67 @@ function arena(cls = 'mage') {
   g.s.companionCombatTraining = 2;
   return { g, e, u };
 }
+// Each jump measures from the last contact. The final victims are well
+// outside both the initial blast radius and the caster's personal range.
+for (const charged of [false, true]) {
+  const { g } = arena();
+  g.skillBlocks = () => false;
+  g.line = () => true;
+  const foes = g.zone().enemies = Array.from({length: 6}, (_, i) =>
+    g.makeEnemy({ species:'goblin', name:'Relay', level:1, hp:100000, damage:1, xp:0, gold:0 },
+      {x:650 + i * (charged ? 380 : 300), y:1200}));
+  const n = charged ? 5 : 3, power = g.power();
+  const values = charged ? [9,6,4,4,4,0] : [6.5,4.5,3,0,0,0];
+  assert(g.cast(7,foes[0].id,charged));
+  const fx = g.effects.find(f=>f.slot===7 && f.chain);
+  assert.deepEqual(fx.chain.map(p=>p.target),foes.slice(0,n).map(e=>e.id));
+  foes.forEach((e,i)=>near(100000-e.hp,values[i]*power));
+}
+{
+  const {g,e}=arena();
+  const make=(x,y)=>g.makeEnemy({species:'goblin',name:'Relay',level:1,hp:100000,
+    damage:1,xp:0,gold:0},{x,y});
+  const second=make(700,1200), third=make(800,1200), decoy=make(400,1200);
+  const wall=make(701,1200);
+  g.zone().enemies=[e,decoy,wall,third,second];
+  g.line=(a,b)=>b!==wall && !(a===g.hero && b===third);
+  g.skillBlocks=()=>false;
+  e.hp=1;
+  assert(g.cast(7,e.id,false));
+  assert(e.hp<=0 && second.hp<100000 && third.hp<100000);
+  assert.equal(decoy.hp,100000);
+  assert.equal(wall.hp,100000);
+}
+{
+  const {g,e}=arena();
+  const make=x=>g.makeEnemy({species:'goblin',name:'Relay',level:1,hp:100000,
+    damage:1,xp:0,gold:0},{x,y:1200});
+  const captain=make(630), next=make(680), gap=make(1061);
+  captain.captain=true;
+  g.zone().enemies=[e,captain,next,gap];
+  g.skillBlocks=()=>false;
+  g.line=()=>true;
+  assert(g.cast(7,e.id,true,g.chargedEncounterSnapshot()));
+  assert(e.hp<100000 && next.hp<100000);
+  assert.equal(captain.hp,100000);
+  assert.equal(gap.hp,100000);
+}
+{
+  const {g,e}=arena();
+  const make=x=>g.makeEnemy({species:'goblin',name:'Relay',level:1,hp:100000,
+    damage:1,xp:0,gold:0},{x,y:1200});
+  const middle=make(800),last=make(1050),extra=make(1110);
+  g.zone().enemies=[e,middle,last,extra];
+  g.skillBlocks=foe=>foe===middle;
+  g.line=()=>true;
+  assert(g.cast(7,e.id,false));
+  const fx=g.effects.find(f=>f.slot===7 && f.chain);
+  assert.equal(fx.hits,2);
+  assert.equal(fx.chain[1].blocked,true);
+  near(100000-last.hp,3*g.power());
+  assert.equal(middle.hp,100000);
+  assert.equal(extra.hp,100000);
+}
 // A dash hits a moving target, never the lane behind the Mage.
 {
   const {g,e}=arena();

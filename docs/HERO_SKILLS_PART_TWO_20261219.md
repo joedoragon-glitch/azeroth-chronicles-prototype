@@ -25,7 +25,7 @@ Trial tuning for review retains 480 casting range and caps of six and eight resp
 
 Focused dev.311 evidence. The native open-lane check isolates geometry from blocks. All six targets fit Arcane Rupture at ranks 1 and 8. A separate timed production shell check used six durable goblins, a locked target, Soldier and Archer, 20 ms frames and Skill Block seed 12345. Tap I for 100 ms, pause 400 or 800 ms, hold U for 400 ms and allow preparation to finish. Five were concussed and four received Rupture vulnerability. By 1.16 s after the tap both ranks still held the five, by 1.56 s only rank 8 did. Physical controls and campaign encounters remain unverified.
 
-Next discuss Skill 7. Both forms currently select enemies around the initial victim. No change to chain targeting approved yet. Keep the selected-target comparison at the end of this current Mage pass.
+Keep the selected-target comparison at the end of this current Mage pass.
 
 ## Mage Skill 6 · 19 December 2026 · dev.314 trial
 
@@ -42,6 +42,14 @@ Trial implementation uses 90-unit charged reach, immediate single-target contact
 Stop 50 units short of the target, or stay in place if already closer. Use the existing immediate rush movement with a stone trail. Each landed hit deals the full ranked 300% Power + 20, interrupts a live eligible special preparation without suppression and applies one 10% Weaken stack for 3–6.5 seconds. The critical duration bonus now extends Weaken. The 90° cone extends 120 units beyond the primary. Any successful impact refreshes 25% movement Haste for 2–3.4 seconds. No required follow-up.
 
 Controlled production shell check with 20 ms frames, rank 8, four engaged goblins and a 100 ms Space tap. The moving target reached x=1300.25 and the Mage stopped at x=1250.25. The two foes 60 and 90 units behind were also weakened. The fourth at 180 was untouched. Haste was 3.4 seconds on impact and 2.6 seconds after 800 ms. Native checks cover both Skill 5 orders, blocking, cone boundaries and interrupted preparations. Device and campaign play remain open. The legacy hero-skill-repairs.test.cjs Paladin rush admission assertion at line 57 fails identically on parent 6ee738ee and dev.314. No change to Paladin behavior.
+
+## 19 December 2026 — Mage Skill 7, dev.315 draft
+
+Joel approved true jumps for both Arcane Chain and Chainstorm. Start from the chosen enemy within 480 units. Each contact selects the nearest eligible unvisited enemy visible from that contact, with stable ID ordering for ties. Keep 3/5 targets and the existing 300–335 / 380–450 distances per jump. Preserve damage progression, recovery and preparation. Each contact supplies the origin for the next sight and territory checks. The Mage retains damage credit, offensive modifiers and safety restrictions. Respect reset protection and charged encounter restrictions. A lethal hit can relay from its impact point.
+
+The existing behavior of spending a contact on a block and continuing is retained pending Joel's decision. No cooldown change authorized.
+
+Controlled production shell, rank 8, 20 ms frames, six goblins at x=480,680,880,1080,1280,1340 and Mage at x=300, y=350. With Skill Block seed 12349, a 100 ms tap reached three and a 400 ms hold followed by completion reached five, ending 980 units from the caster. A separate obstructed lane stopped after two contacts. These checks do not establish campaign or device acceptance.
 
 ## 19 December 2026 — Uncapped Wither (#957)
 

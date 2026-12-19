@@ -359,59 +359,54 @@
             .sort((a, b) => dist(a, target) - dist(b, target) || this.idOrder(a, b)),
         ].slice(0, count);
       }
+      nextMageJump(from, radius, visited, receipt) {
+        let nearest = null, best = radius;
+        for (const e of this.zone().enemies) {
+          if (e.hp <= 0 || e.neutral || visited.has(e) || this.attackResetProtected(e) ||
+              this.invalidChargedOpener(e, receipt)) continue;
+          const distance = dist(from, e);
+          if (distance > best || (nearest && distance === best && this.idOrder(e, nearest) >= 0)) continue;
+          const territory = e.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500;
+          if (!this.tacticalRogueLeashAllows(e, from, territory) || !this.line(from, e)) continue;
+          nearest = e;
+          best = distance;
+        }
+        return nearest;
+      }
       castMageChain(target, scale, steps, power, charged = false, receipt = null, criticalReceipt = null) {
         if (!target) return false;
         const cfg = charged ? R.classUltimates.mage.chargedChain : R.classUltimates.mage.chain;
         const radius = cfg.radius + (cfg.radiusStep || 0) * steps;
-        const enemies = this.huntTargets(target, radius, cfg.targets);
-        let hits = 0;
-        const chain = [];
-        enemies.forEach((enemy, index) => {
-          const coefficient =
-            index === 0
-              ? cfg.primaryDamage
-              : index === 1
-                ? cfg.secondaryDamage
-                : cfg.tertiaryDamage || cfg.extraDamage;
-          if (
-            this.damage(enemy, this.criticalHeroValue(criticalReceipt, power * coefficient * scale, 'damage'), 'hero', {
+        const hero = this.hero, zone = this.zone(), deaths = this.s.statistics.deaths;
+        const visited = new Set(), chain = [];
+        let enemy = target, from = hero, hits = 0;
+        for (let index = 0; enemy && index < cfg.targets; index++) {
+          visited.add(enemy);
+          // Snapshot the living contact before damage. A kill can remove
+          // the victim immediately without moving or breaking the next jump.
+          const point = { x: enemy.x, y: enemy.y, hp: enemy.hp };
+          const coefficient = index === 0 ? cfg.primaryDamage : index === 1
+            ? cfg.secondaryDamage : cfg.tertiaryDamage || cfg.extraDamage;
+          const contact = {};
+          const landed = this.damage(enemy,
+            this.criticalHeroValue(criticalReceipt, power * coefficient * scale, 'damage'), 'hero', {
               area: true, skillShape: 'area', criticalExecution: criticalReceipt,
-              ...(receipt ? { encountersAtStart: receipt } : {}),
-            })
-          ) {
-            hits++;
-            chain.push({ x: enemy.x, y: enemy.y, target: enemy.id });
-          }
+              mageRelay: from, chainContact: contact, encountersAtStart: receipt,
+            });
+          if (this.hero !== hero || this.zone() !== zone || this.s.statistics.deaths !== deaths ||
+              hero.hp <= 0 || this.peace) return true;
+          if (!landed && !contact.blocked) break;
+          if (landed) hits++;
+          chain.push({ x: point.x, y: point.y, target: enemy.id, blocked: !!contact.blocked });
+          from = point;
+          if (index + 1 < cfg.targets) enemy = this.nextMageJump(from, radius, visited, receipt);
+        }
+        this.event(charged ? 'chargedArea' : 'spell', {
+          actor: 'hero', source: 'hero', class: 'mage', slot: 7, charged,
+          effect: charged ? 'arcane-chainstorm' : 'arcane-chain', shape: 'chain',
+          x: target.x, y: target.y, target: target.id, fromX: hero.x, fromY: hero.y,
+          radius, hits, chain,
         });
-        if (charged)
-          this.event('chargedArea', {
-            actor: 'hero',
-            class: 'mage',
-            slot: 7,
-            effect: 'arcane-chainstorm',
-            shape: 'circle',
-            x: target.x,
-            y: target.y,
-            fromX: this.hero.x,
-            fromY: this.hero.y,
-            radius,
-            hits,
-            chain,
-          });
-        else
-          this.event('spell', {
-            actor: 'hero',
-            class: 'mage',
-            source: 'hero',
-            slot: 7,
-            x: target.x,
-            y: target.y,
-            radius,
-            target: target.id,
-            chain,
-            fromX: this.hero.x,
-            fromY: this.hero.y,
-          });
         return true;
       }
       castHeroUltimate(target, scale, steps, power, charged = false, receipt = null, criticalReceipt = null) {

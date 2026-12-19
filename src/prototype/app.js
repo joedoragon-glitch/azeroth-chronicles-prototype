@@ -1533,7 +1533,8 @@
     'Force Wave: damage and push enemies away from the Mage': 'Ola de Fuerza: daña y aleja a los enemigos de la maga',
     'Ride stone into a foe. Interrupt and Weaken on impact in a short cone. Gain Haste.': 'Avanza sobre una roca. El impacto interrumpe y debilita en un cono corto. Ganas Celeridad.',
     'Arcane Compression: strike at close range, inflict Wither and reduce healing': 'Compresión Arcana: golpea de cerca, causa marchitamiento y reduce la curación',
-    'Damage leaps between nearby foes': 'El daño salta entre enemigos cercanos',
+    'Jump range': 'Alcance de cada salto',
+    'Jump to the nearest new foe after each contact': 'Tras cada contacto, salta al enemigo más cercano aún sin alcanzar',
     'Chainstorm: stronger, wider chain': 'Chainstorm: cadena más fuerte y amplia',
     'Blast around the target; primary hit strongest':
       'Explosión alrededor del objetivo; más daño al principal',
