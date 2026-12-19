@@ -2679,7 +2679,7 @@
     getPixiPreset: () => pixiQuality.preset,
     getGame: () => game,
     platform,
-    chargePresentation,
+    chargePresentation: visibleChargePresentation,
     queuedChargePresentation,
     isPaused: () => paused || !focused || document.hidden,
     getGuideRoute: () =>
@@ -10024,6 +10024,14 @@
       };
     });
   }
+  // Preparation starts on contact. Only show it once the player selects Charged.
+  // Queued holds already met the threshold before their preparation began.
+  function visibleChargePresentation() {
+    const state = chargePresentation();
+    if (!state || state.waiting) return null;
+    if (charge.autoRelease) return charge.charged ? state : null;
+    return state.elapsed + 1e-9 >= queueInputRule().holdSeconds ? state : null;
+  }
   function chargePresentation() {
     if (!charge) return null;
     syncChargeReady();
@@ -10276,7 +10284,7 @@
   }
   function observeChargeFeedback() {
     if (!charge || charge.started === null) return;
-    const state = chargePresentation();
+    const state = visibleChargePresentation();
     if (!state || !charge || state.state === 'interrupted') return;
     // Quiet taps do not trigger charging sounds. The input thresholds stay authoritative.
     if (!charge.avBuildup && state.elapsed >= chargeTapSeconds()) {
@@ -11766,7 +11774,7 @@
         rank = h.skills[i],
         backlog = queuedCharges.forSlot(slot),
         queuedRequest = backlog[0],
-        cast = charge?.slot === slot ? chargePresentation() : null,
+        cast = charge?.slot === slot ? visibleChargePresentation() : null,
         charging = !!cast;
       for (const request of backlog) syncQueuedInput(request);
       const backlogLabel = backlog
