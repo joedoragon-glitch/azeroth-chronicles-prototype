@@ -1,10 +1,10 @@
 # Gameplay and world decisions — consolidated by subject
 
-## 19 December 2026 — Mage Skill 7, dev.317 draft
+## 19 December 2026 — Mage Skill 7, dev.318 draft
 
 Joel approved true jumps for both Arcane Chain and Chainstorm. Start from the chosen enemy within 480 units. Each contact selects the nearest eligible unvisited enemy visible from that contact, with stable ID ordering for ties. Keep 3/5 targets and the existing 300–335 / 380–450 distances per jump. Preserve damage progression, recovery and preparation. Each contact supplies the origin for the next sight and territory checks. The Mage retains damage credit, offensive modifiers and safety restrictions. Respect reset protection and charged encounter restrictions. A lethal hit can relay from its impact point.
 
-Joel chose interception for both spells, superseding dev.316. A block cancels the current hit and stops the visible chain. Trace the remaining legal jumps without engaging their targets. Each reachable victim supplies one separate hit against the blocker at its original position in the damage progression. Apply normal mitigation without another block roll. No unused contacts become damage. If the blocker dies, the spell ends and the protected enemies stay safe. Keep existing cooldowns pending review.
+Joel chose interception for both spells, superseding dev.316. A block cancels the current hit and stops the visible chain. Trace the remaining legal jumps without engaging their targets. Each reachable victim supplies one separate hit against the blocker at its original position in the damage progression. Apply normal mitigation without another block roll. No unused contacts become damage. If the blocker dies, the spell ends and the protected enemies stay safe. Joel approved independent cooldowns. Arcane Chain starts only its own 12 seconds. Chainstorm keeps 0.9 seconds of preparation and starts only its own 18 seconds. Both retain normal cooldown reduction. Neither resets the other timer.
 
 ## 19 December 2026 — Earth Surge trial in #957
 

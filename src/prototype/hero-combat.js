@@ -884,11 +884,10 @@
         return R.chargedSkills.first.basicSeconds * (1 - this.heroCooldownReduction());
       }
       independentSkillForms(slot) {
-        // Distinct tactical alternatives, not merely higher damage,
-        // wider coverage or stronger versions of the same effect.
+        // Approved independent forms, including both Mage chain spells.
         switch (this.hero.class) {
           case 'paladin': return slot === 1 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
-          case 'mage': return slot === 2 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 8;
+          case 'mage': return [2, 3, 4, 5, 6, 7, 8].includes(slot);
           case 'ranger': return slot === 1 || slot === 4 || slot === 5 || slot === 7;
           case 'rogue': return slot === 3 || slot === 5 || slot === 8;
           default: return false;
