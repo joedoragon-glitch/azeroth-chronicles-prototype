@@ -4632,6 +4632,7 @@
         b.setAttribute('aria-label', tr(a.label));
         const heading = document.createElement('span');
         heading.textContent = translateMenu(a.label);
+        details(heading, a);
         fileRow.append(b, heading);
         b.onclick = () => highlight();
         b.onchange = () => commit(a, b.checked);
@@ -6045,7 +6046,7 @@
       { view: 'title-help' },
     );
   }
-  function start(mode, heroClass, succession, heroName = null) {
+  function start(mode, heroClass, succession, heroName = null, skipTutorial = false) {
     if (mode === 'arena' && !combatDiagnosticsEnabled) return;
     if (mode === 'developer' && !developerEnabled) return;
     if (mode === 'nightmare' && !profile.nightmareUnlocked) return;
@@ -6056,6 +6057,7 @@
     if (mode === 'normal' || mode === 'nightmare') {
       candidate.s.discovered[npePrefix + 'enabled'] = true;
       candidate.s.discovered[npePrefix + 'guidedSequence'] = true;
+      if (skipTutorial) candidate.skipTutorial();
     }
     try {
       persistence.writeCandidate(candidate);
@@ -6326,6 +6328,7 @@
     const say = (en, spanish) => (es ? spanish : en);
     let chosenMode = mode === 'nightmare' && !profile.nightmareUnlocked ? 'normal' : mode;
     let chosenSuccession = !special && !!succession;
+    let skipTutorial = false;
     let chosenClass = null;
     let enteredName = '';
     let field = null;
@@ -6351,7 +6354,7 @@
         )
       )
         return;
-      start(chosenMode, id, chosenSuccession, heroName);
+      start(chosenMode, id, chosenSuccession, heroName, skipTutorial);
     }
     const chosen = (entry, active) => {
       entry.uiChosen = active;
@@ -6413,16 +6416,13 @@
         );
         return special ? entry : chosen(entry, chosenClass === id);
       });
-      const begin = wide(
-        action(
-          say('Begin Adventure', 'Comenzar aventura'),
-          () => {
-            if (chosenClass) commitHero(chosenClass);
-          },
-          '',
-          !chosenClass,
-        ),
+      const begin = action(
+        say('Begin Adventure', 'Comenzar aventura'),
+        () => { if (chosenClass) commitHero(chosenClass); },
+        '',
+        !chosenClass,
       );
+      const price = Campaign.rules.balance.barracks.buildCost;
       begin.uiPrimary = true;
       openMenu(
         mode === 'arena'
@@ -6456,6 +6456,12 @@
                   ),
                   chosenMode === 'nightmare',
                 ),
+                {
+                  ...menuControls.checkbox(say('Skip tutorial', 'Omitir tutorial'), skipTutorial,
+                    value => { skipTutorial = value; }, false),
+                  detail: say(`If skipped, your first Barracks costs ${price} crowns.`,
+                    `Si lo omites, tu primer cuartel costará ${price} coronas.`),
+                },
                 begin,
                 ...(combatDiagnosticsEnabled
                   ? [wide(action('New Combat Diagnostics run', () => chooseClass('arena', false)))]

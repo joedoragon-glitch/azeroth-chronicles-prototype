@@ -129,7 +129,7 @@
         return R.balance.companions.barracksRecruitPrices[type] || 0;
       }
       barracksBuildCost() {
-        return this.hasAnyBarracks() ? R.balance.barracks.buildCost : 0;
+        return this.tutorialSkipped() || this.hasAnyBarracks() ? R.balance.barracks.buildCost : 0;
       }
       grant(gold, xp) {
         this.hero.gold += gold;

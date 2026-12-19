@@ -3915,7 +3915,7 @@
       return this.s.discovered['npe:v1:skip'] === true;
     }
     skipTutorial() {
-      // Keep real receipts and Barracks eligibility intact, including after reload.
+      // Keep earned progress. Future construction uses the ordinary price.
       this.s.discovered['npe:v1:skip'] = true;
       for (const id of ['quest-barracks', 'quest-tutorial-board', 'quest-tutorial-gather']) {
         const p = this.s.quests[id];

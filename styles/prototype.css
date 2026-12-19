@@ -1988,6 +1988,36 @@ body.menu-open::before {
   outline-offset: 2px;
   box-shadow: 0 0 15px #f6cb6280;
 }
+#modal[data-view='class-select'] .menu-setting-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid #65828c;
+  border-radius: 9px;
+  color: #f3e5c4;
+  cursor: pointer;
+}
+#modal[data-view='class-select'] .menu-setting-checkbox input {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--menu-gold);
+}
+#modal[data-view='class-select'] .menu-setting-checkbox .detail {
+  display: block;
+  font-size: 0.88em;
+  color: #d3e0e5;
+}
+#modal[data-view='class-select'] .menu-setting-checkbox:has(input:checked) {
+  border-color: var(--menu-gold);
+  background: var(--menu-picked);
+}
+#modal[data-view='class-select'] .menu-setting-checkbox:focus-within {
+  outline: 2px solid var(--menu-gold);
+}
 #modal[data-view='class-select'] #modal-actions button.menu-choice-active {
   border-color: var(--menu-gold);
   background: var(--menu-picked);

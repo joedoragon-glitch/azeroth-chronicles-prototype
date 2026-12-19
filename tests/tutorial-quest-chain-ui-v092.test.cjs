@@ -329,7 +329,11 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   assert(!restored.build(), 'the site survives a v4 reload');
   assert.equal(restored.questDestination('quest-barracks').id, 'first-company-bend');
   restored.skipTutorial();
+  restored.hero.gold = 19;
+  assert(!restored.build() && !restored.hasAnyBarracks());
+  restored.hero.gold = 20;
   assert(restored.build(), 'skipping restores ordinary placement in town');
+  assert.equal(restored.hero.gold, 0);
   press('Walk to the bend');
   assert(g.hero.order?.navigation);
   assert(!g.s.quests['quest-tutorial-board'].navigationUsed);
@@ -397,7 +401,7 @@ for (const language of ['en', 'es']) {
   assert(restored.tutorialSkipped());
   assert.equal(restored.activeTutorialQuests().length, 0);
   assert.equal(restored.tutorialTownVisit(), null);
-  assert.equal(restored.barracksBuildCost(), 0);
+  assert.equal(restored.barracksBuildCost(), 20);
   assert.equal(restored.hero.gold, gold);
   assert.equal(restored.hero.level, 1);
   assert(!restored.s.rescued.thorn && !restored.s.quests['quest-barracks'].paid);

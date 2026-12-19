@@ -1,5 +1,11 @@
 # New player experience — 14 December 2026
 
+## Skip tutorial · 19 December 2026 · draft #964
+
+Normal and Nightmare character selection include an unchecked Skip tutorial checkbox beside Begin Adventure. Changing class or reviewing a challenge keeps the choice within that creator session. The first save records a skip before arrival. The Captain can still end the remaining lessons.
+
+Skipping from either location removes the first Barracks subsidy. The same rule applies to loaded adventures already marked skipped. The first new foundation costs the standard 20 crowns, including a qualifying dungeon entrance camp. Skipping itself takes no crowns, grants no rewards and never charges for a foundation already placed. Ordinary tutorial play retains the Captain’s supplies.
+
 ## The Cellar Codex · 19 December 2026 · draft #964
 
 After the first Barracks, return to Millhaven’s Board for The Cellar Codex (El códice de las bodegas). The guided Board and journal lead with the tutorial and leave the full list available through Browse all quests. Reading a main objective or opening Side Quests is no longer a lesson. Regional objectives remain active and pay automatically.
@@ -18,7 +24,7 @@ In dev.316 the ordinary placement search could find a legal plot from the Captai
 
 The Captain offers spare camp gear and explains that additional Barracks cost 20 crowns each, read from the balance rules. Show the route in town and offer an optional walk across the creek. Only highlight the hero panel and explain the build command when a valid plot and builder are available at the site. The first action carries no price label. Placing the first foundation still costs zero and subsequent orders show the ordinary price. Completion leads back to the Quest Board without crediting the later map lesson.
 
-Keep independent pre-briefing builds, skip, existing foundations, non-enrolled saves and later town construction under ordinary rules. Reuse the v4 briefing and construction state. Recreate directions on load without starting movement.
+Independent pre-briefing builds, skipped adventures, existing foundations, non-enrolled saves and later town construction keep ordinary placement rules. Reuse the v4 briefing and construction state. Recreate directions on load without starting movement.
 
 Reproduce with `node tests/tutorial-quest-chain-ui-v092.test.cjs` for all four classes and `node tests/companion-onboarding-ui.test.cjs` for both languages. Controlled positioning and a Spanish Chromium phone viewport verified the cue change and price labels. Physical-device acceptance and a full earned playthrough remain open.
 

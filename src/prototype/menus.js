@@ -3180,8 +3180,11 @@
           ['quest-barracks', 'quest-tutorial-board', 'quest-tutorial-gather'].some(id => !g.s.quests[id]?.paid)) {
         const label = es ? 'Omitir tutorial' : 'Skip tutorial';
         items.push(action(label, () => openMenu(label,
-          es ? '¿Omitir las lecciones pendientes en esta aventura? Conservarás tu progreso y no tendrás que pagar por tu primer cuartel.'
-             : 'Skip the remaining lessons for this adventure? You keep your progress and you still won’t pay for your first Barracks.',
+          (es ? '¿Omitir el resto del tutorial? Conservarás tu progreso.'
+              : 'Skip the rest of the tutorial? You’ll keep your progress.') +
+          (g.hasAnyBarracks() ? '' : es
+            ? ` Tu primer cuartel costará ${Campaign.rules.balance.barracks.buildCost} coronas.`
+            : ` Your first Barracks will cost ${Campaign.rules.balance.barracks.buildCost} crowns.`),
           [action(es ? 'Seguir con el tutorial' : 'Keep tutorial', back), action(label, skipLessons)], back)));
       }
       return items;

@@ -11,6 +11,22 @@ const classes = ['paladin', 'mage', 'ranger', 'rogue'];
 const has = (g, lesson) => g.s.discovered[prefix + lesson] === true;
 
 for (const language of ['en', 'es']) {
+  const creator = shell(language, 'paladin', {stayOnTitle: true, seedSave: false});
+  creator.elements.get('title-new').click();
+  const rows = () => creator.elements.get('modal-actions').children;
+  const checkbox = () => rows().flatMap(row => row.children).find(el => el.type === 'checkbox');
+  assert.equal(checkbox().checked, false);
+  assert.equal(checkbox().getAttribute('aria-label'), language === 'es' ? 'Omitir tutorial' : 'Skip tutorial');
+  checkbox().checked = true;
+  checkbox().onchange();
+  rows().find(b => b.classList.contains('class-character-choice')).click();
+  assert(checkbox().checked, 'class selection retains the choice');
+  rows().find(b => b.classList.contains('menu-primary')).click();
+  const skipped = Campaign.restore(JSON.parse(creator.storage.get('azeroth-v4-normal')));
+  assert(skipped.tutorialSkipped());
+  assert.equal(skipped.barracksBuildCost(), 20);
+  assert.equal(skipped.activeTutorialQuests().length, 0);
+  assert(!creator.scope.Prototype.game.noticeHistory.some(n => n.tutorialArrival));
   const old = shell(language);
   assert(!has(old.scope.Prototype.game, 'enabled'), 'legacy save is not enrolled');
   assert(
@@ -32,6 +48,8 @@ for (const language of ['en', 'es']) {
     begin.click();
     const newGame = first.scope.Prototype.game;
     assert.equal(newGame.hero.class, cls);
+    assert(!newGame.tutorialSkipped());
+    assert.equal(newGame.barracksBuildCost(), 0);
     assert(has(newGame, 'enabled'), 'only a deliberately created run is enrolled');
     assert(has(newGame, 'guidedSequence'), 'new run opts into reordered lessons');
     assert(has(Campaign.restore(JSON.parse(first.storage.get('azeroth-v4-normal'))), 'enabled'));
