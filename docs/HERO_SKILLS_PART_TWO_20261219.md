@@ -6,7 +6,17 @@ Joel authorized a separate draft on 19 December 2026. This updates the earlier i
 
 The Mage and all companions in the field share a single 0.75-second Silence window from release. Leaving ends exposure. Reentry only uses the remaining window. A new arrival after recovery is unaffected. Enemies stay affected inside for the full field lifetime. While silenced, both sides defer unfinished special preparations and cannot start new specials or heals. A companion resumes the same charge with the remaining time and target, subject to ordinary interruption, survival, target and lifecycle checks. Basic attacks remain available to actors free to act. Preserve existing cooldown recovery, ongoing healing, launched projectiles and Spell Interrupt eligibility.
 
-This supersedes the older caster-only exception in the Part One notes for #957. Continue with Skill 4, Arcane Fracture and Arcane Rupture. Preserve additive stacking pending discussion.
+This supersedes the older caster-only exception in the Part One notes for #957.
+
+## Mage Skill 4 · 19 December 2026
+
+Joel reaffirmed additive vulnerability as an intentional party reward. At rank 8, Arcane Fracture adds 25.5%, Arcane Rupture 30.5% and Arcane Cataclysm 39% to damage taken by the same affected enemy. Preserve the 95% overlap, independent durations and form cooldowns. The payoff must last long enough for follow-up attacks. Apply each effect after its own successful hit. No numerical change requested.
+
+Continue the present Mage pass for practical needs, then Ranger and Rogue. Reserve the deeper Mage redesign for after the other classes and enemy balance, informed by personal play beyond Greenwood. It will likely fall after v0.9.2 and is not a release gate. Her intended identity is ingenuity through spells that solve actual encounter problems. See [earlier playthrough decision](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/778) and [#303](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/303). No replacement spells or enemy changes authorized here.
+
+Controlled keyboard checks on `0f2cf3c3` used the production shell with a simulated clock and 20 ms frames. With rank 8 skills, an engaged Ashen Warlord at 300 units, Soldier and Archer, use a 400 ms hold on Skill 4, a 100 ms tap on 4, then a 400 ms hold on 8. Allow full 0.65 s and 1.25 s preparation plus 0.4 or 0.8 s between actions. First overlap lasted about 3.9 or 3.8 s respectively. In the latter case the Mage, Archer and Soldier all dealt damage during it. Cataclysm itself benefits from the earlier 56% if both landed. The full benefit starts afterward. With a durable target and no timer resets, repeating inputs 30 s later yielded about 4.1 and 3.7 s respectively. At 26.5 s spacing with 0.4 s gaps, Cataclysm was still cooling during setup and the second overlap fell to 2.66 s. Movement can prevent the combo entirely. Base cooldowns are 16/12/25 s in this order. This is a conditional burst. Fixtures set ranks, party, health and encounter state and extended target HP for repeat runs. Physical input, earned builds and campaign-wide reliability remain unverified.
+
+Next gameplay discussion is Skill 5, Force Pulse and Force Wave. Keep the selected-target comparison at the end of this current Mage pass.
 
 ## Original review scope
 
