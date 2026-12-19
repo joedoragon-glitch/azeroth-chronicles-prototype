@@ -5317,7 +5317,7 @@
       pending ? void pending.then(onSettled, onSettled) : onSettled();
     $('title-loading').hidden = false;
     $('title-loading').textContent =
-      language === 'es' ? 'Cargando la partida…' : 'Loading game…';
+      language === 'es' ? 'Cargando…' : 'Loading…';
     refreshTitleScreen();
     clearInput();
     let campaign = game;

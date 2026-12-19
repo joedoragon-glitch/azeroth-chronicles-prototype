@@ -21,7 +21,7 @@ for (const language of ['en', 'es']) {
   assert.equal(scope.Prototype.started, false, 'Continue draws before activation');
   const loading = elements.get('title-loading');
   assert.equal(loading.hidden, false);
-  assert.equal(loading.textContent, language === 'es' ? 'Cargando la partida…' : 'Loading game…');
+  assert.equal(loading.textContent, language === 'es' ? 'Cargando…' : 'Loading…');
   frame(500);
   assert.equal(scope.Prototype.started, true, 'Continue activates the exact loaded run');
   assert.equal(title.hidden, true);
