@@ -101,9 +101,9 @@ console.log(
   assert.equal(await exported.text(), original, 'Export retains the exact unreadable bytes');
   click('Start a new Normal run');
   // The saved language is reused; a new campaign does not choose language again.
-  click('Choose Hero');
   app.scope.confirm = () => false;
   click('🛡');
+  click('Begin Adventure');
   assert.equal(
     app.storage.get(P.saveKey('normal')),
     original,
@@ -149,7 +149,7 @@ console.log(
   assert.equal(app.elements.get('title-import-feedback').hidden, false,
     'title must visibly confirm import instead of hiding the HUD status');
   assert.match(app.elements.get('title-import-feedback').textContent,
-    /Import successful.*Continue Adventure/);
+    /Import successful.*Continue to play/);
   // Import button embeds a native file input directly in its visible row. File selection
   // should visibly confirm success, identify the loaded save, and preserve a
   // separate Continue step. Cancellation does not pretend to have imported.
@@ -187,11 +187,13 @@ console.log(
     assert.equal(app.elements.get('title-import-feedback').hidden, false);
     assert.match(
       app.elements.get('title-import-feedback').textContent,
-      language === 'es' ? /Importación completada.*Continuar aventura/ :
-        /Import successful.*Continue Adventure/,
+      language === 'es' ? /Importación completada.*Continuar para jugar/ :
+        /Import successful.*Continue to play/,
     );
     assert.match(app.elements.get('title-preview').textContent,
       language === 'es' ? /Nivel 1/ : /Level 1/);
+    assert.equal(app.elements.get('title-continue').hidden, false);
+    assert.equal(app.elements.get('title-continue').disabled, false);
     app.elements.get('title-continue').click();
     app.frame(60);
     assert.equal(app.scope.Prototype.started, true,

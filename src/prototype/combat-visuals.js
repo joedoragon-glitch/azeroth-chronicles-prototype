@@ -1199,6 +1199,7 @@
         push(e, 'resetArrival', 0.28, 2);
       else if (e.type === 'chargeInterrupted' && (!e.zone || e.zone === game.zoneId))
         push(e, 'chargeInterrupted', 0.45, 5);
+      else if (e.type === 'impactDamage' && Number.isFinite(e.x)) push(e, 'hurt', 0.35, 3);
       else if (e.type === 'hurt' && Number.isFinite(e.x)) push(e, 'hurt', 0.25, 2);
       else if (e.type === 'heal') {
         const target =
@@ -1223,8 +1224,8 @@
         );
       } else if (e.type === 'spell' && [5, 7, 8].includes(e.slot) && Number.isFinite(e.radius))
         push(e, 'ability', e.slot === 8 ? 0.85 : 0.65, 5);
-      else if (e.type === 'swing')
-        push(e, 'swing', e.combo === 3 ? 0.32 : e.combo ? 0.25 : 0.18, 2);
+      else if (e.type === 'swing' || e.type === 'meleeReachCue')
+        push(e, 'swing', e.combo === 3 ? 0.34 : 0.26, 2);
       else if (e.type === 'basicComboFinisher') push(e, e.type, 0.45, 4);
       else if (e.type === 'petSkill') {
         // Ranged roles do not turn their instant line skills into traveling
@@ -1246,13 +1247,21 @@
         // warning on an aborted cast; damage/status comes only from combat.
         push(e, 'charmHeritage', 0.6, 5);
       }
-      else if (e.type === 'chargedArea')
-        push(
-          e,
-          e.type,
-          e.projectileVolley ? 0.16 : e.companion && e.role === 'soldier' ? 0.24 : 0.7,
-          5,
-        );
+      else if (e.type === 'projectileLaunch' && e.actor === 'companion' &&
+          e.role === 'archer' && e.style === 'arrow') {
+        const shot = game.s?.projectiles?.find(p => p.source === e.source && p.target === e.target &&
+          p.style === 'arrow' && !(p.delay > 0 || p.companionDelayedLaunch) &&
+          (!e.projectileId || p.id === e.projectileId));
+        if (shot && Number.isFinite(shot.dx) && Number.isFinite(shot.dy))
+          push({ ...e, stage: 'archer-release', angle: Math.atan2(shot.dy, shot.dx) }, 'heroSkill', 0.14, 2);
+      }
+      else if (e.type === 'chargedArea') {
+        if (e.companion && e.role === 'soldier' && e.shape === 'cone')
+          push({ ...e, stage: 'sword-sector' }, 'heroSkill', 0.28, 5);
+        else if (e.companion && e.role === 'archer' && e.projectileVolley)
+          push({ ...e, x: e.fromX, y: e.fromY, stage: 'archer-release' }, 'heroSkill', 0.16, 4);
+        else push(e, e.type, e.projectileVolley ? 0.16 : 0.7, 5);
+      }
       else if (e.type === 'chargedImpact') push(e, e.type, 0.3, 3);
     }
     // Only an opted-in developer recorder scans candidates.
@@ -1294,6 +1303,253 @@
       }
     }
     return next;
+  }
+  // Presentation-only geometry from the committed release receipt. Both
+  // Canvas and the Pixi overlay use this painter; never infer a hit from it.
+  function meleeSweepGeometry(screen, f, reduced = false) {
+    if (![f.x, f.y, f.targetX, f.targetY].every(Number.isFinite)) return [];
+    const from = screen({ x: f.x, y: f.y }),
+      to = screen({ x: f.targetX, y: f.targetY }),
+      origin = { x: from.x, y: from.y - (f.boss ? 24 : 16) },
+      end = { x: to.x, y: to.y - 13 },
+      dx = end.x - origin.x, dy = end.y - origin.y,
+      distance = Math.hypot(dx, dy);
+    if (!Number.isFinite(distance)) return [];
+    // Coincident actors do not have a meaningful aim. Retain a compact swipe.
+    if (Math.hypot(to.x - from.x, to.y - from.y) < 0.001)
+      return [{
+        start: { x: origin.x - 12, y: origin.y + 6 },
+        control: { x: origin.x - 7, y: origin.y - 14 },
+        end: { x: origin.x, y: origin.y - 8 },
+        followControl: { x: origin.x + 9, y: origin.y - 3 },
+        followEnd: { x: origin.x + 12, y: origin.y + 6 },
+      }];
+    const ux = dx / distance, uy = dy / distance,
+      nx = -uy, ny = ux,
+      organic = ['claw', 'wet', 'ash', 'spectral'].includes(f.material) ||
+        f.role === 'pet' || f.weapon === 'claw',
+      sides = f.combo === 3 || organic ? [-1, 1] : [f.combo === 2 ? -1 : 1],
+      // A foreshortened weapon-tip arc: approach near the wielder, cross the
+      // intended contact tangentially, then turn inward on follow-through.
+      // Side excursions are bounded at close range and do not grow into AoE.
+      span = Math.min(f.boss ? 35 : 26, Math.max(3, distance * (organic ? 0.29 : 0.40))),
+      point = (forward, lateral) => ({
+        x: origin.x + ux * forward + nx * lateral,
+        y: origin.y + uy * forward + ny * lateral,
+      });
+    return sides.map((side) => ({
+      start: point(Math.min(14, distance * 0.24), span * side * 0.52),
+      control: point(distance, span * side * 1.42),
+      end,
+      followControl: point(distance, -span * side * 0.66),
+      followEnd: point(distance * 0.45, -span * side * 0.78),
+    }));
+  }
+  function meleeSweep(ctx, screen, f, { reduced = false, color } = {}) {
+    const curves = meleeSweepGeometry(screen, f, reduced);
+    if (!curves.length) return false;
+    const age = Math.max(0, Math.min(1, 1 - f.life / f.max)),
+      fade = Math.max(0, Math.min(1, f.life / Math.min(f.max, 0.15))),
+      heavy = f.boss || f.combo === 3,
+      organic = ['claw', 'wet', 'ash', 'spectral'].includes(f.material) ||
+        f.role === 'pet' || f.weapon === 'claw',
+      palette = {
+        steel: '#d4e3eb', wood: '#d4b48b', stone: '#c0b9ae',
+        bone: '#e5dec7', claw: '#e4b5a1', wet: '#b2d1c6',
+        ash: '#e8ad91', spectral: '#b7d0e8',
+      },
+      stroke = color || palette[f.material] || (organic ? palette.claw : palette.steel),
+      width = heavy ? 4.4 : organic ? 2.3 : 3.6,
+      // Release is synchronous with actual contact. Begin at the cut, with
+      // the approach visible as afterimage, then reveal the follow-through
+      // and retire the trailing edge. Never delay or predict a hit marker.
+      lo = reduced ? 0 : Math.max(0, (age - 0.34) * 0.98),
+      hi = reduced ? 1 : Math.min(1, 0.56 + age * 1.04),
+      at = (curve, t) => {
+        const first = t <= 0.5, v = first ? 2 * t : 2 * t - 1,
+          u = 1 - v,
+          a = first ? curve.start : curve.end,
+          b = first ? curve.control : curve.followControl,
+          c = first ? curve.end : curve.followEnd;
+        return { x: u*u*a.x + 2*u*v*b.x + v*v*c.x,
+          y: u*u*a.y + 2*u*v*b.y + v*v*c.y };
+      };
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const curve of curves) {
+      // Bounded tapered ribbon rather than a uniformly bright connecting
+      // line. Darker materials retain their own color and organic double rake.
+      const left = [], right = [], mid = [], n = 16;
+      for (let i = 0; i <= n; i++) {
+        const q = i / n, t = lo + (hi - lo) * q,
+          p = at(curve, t),
+          a = at(curve, Math.max(0, t - 0.004)),
+          b = at(curve, Math.min(1, t + 0.004)),
+          dx = b.x - a.x, dy = b.y - a.y,
+          len = Math.hypot(dx, dy) || 1,
+          w = width * (0.08 + 0.92 * Math.sin(Math.PI * q)) *
+            (0.78 + 0.22 * Math.sin(Math.PI * t));
+        left.push({ x: p.x - dy / len * w, y: p.y + dx / len * w });
+        right.push({ x: p.x + dy / len * w * 0.42, y: p.y - dx / len * w * 0.42 });
+        mid.push(p);
+      }
+      ctx.fillStyle = stroke;
+      ctx.globalAlpha = fade * (organic ? 0.43 : 0.49);
+      ctx.beginPath();
+      [...left, ...right.reverse()].forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.globalAlpha = fade * 0.88;
+      ctx.lineWidth = heavy ? 1.8 : 1.3;
+      ctx.beginPath();
+      mid.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+      ctx.stroke();
+    }
+    ctx.restore();
+    return true;
+  }
+  // A release sector is an authored attack footprint, not a danger warning.
+  // Draw a swept blade edge inside it, with a low-key wash at full legal reach.
+  function swordSector(ctx, screen, f, { reduced = false, color = '#e9c37b', light = '#fff0c7' } = {}) {
+    const origin = { x: f.fromX ?? f.x, y: f.fromY ?? f.y },
+      range = f.range || f.radius, angle = f.angle, half = f.halfAngle;
+    if (![origin.x, origin.y, range, angle, half].every(Number.isFinite) || range <= 0 || half <= 0) return false;
+    const age = Math.max(0, Math.min(1, 1 - f.life / f.max)),
+      fade = Math.max(0, Math.min(1, f.life / Math.min(f.max, 0.15))),
+      point = (r, theta) => screen({ x: origin.x + Math.cos(theta) * r, y: origin.y + Math.sin(theta) * r }),
+      from = screen(origin), tip = point(range, angle);
+    ctx.save();
+    polygon(ctx, screen, sectorPoints(origin, range, angle, half));
+    ctx.clip();
+    const wash = ctx.createLinearGradient(from.x, from.y, tip.x, tip.y);
+    wash.addColorStop(0, color + '00');
+    wash.addColorStop(0.52, color + '27');
+    wash.addColorStop(0.88, color + '36');
+    wash.addColorStop(1, color + '0b');
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = wash;
+    ctx.fill();
+    // The broad cleaving arc traverses the actual sector. Its trailing edge
+    // opens inward, rather than outlining a triangle with straight spokes.
+    const head = reduced ? 1 : Math.min(1, 0.56 + age * 0.82),
+      tail = reduced ? 0 : Math.max(0, age * 0.50 - 0.16),
+      n = 20, outer = [], inner = [];
+    for (let i = 0; i <= n; i++) {
+      const q = i / n, phase = tail + (head - tail) * q,
+        an = angle - half + 2 * half * phase,
+        outerR = range * (0.10 + 0.90 * Math.sin(Math.PI * phase)),
+        thickness = range * (0.008 + 0.105 * Math.sin(Math.PI * q));
+      outer.push(point(outerR, an));
+      inner.push(point(Math.max(0, outerR - thickness), an));
+    }
+    ctx.fillStyle = color;
+    ctx.globalAlpha = fade * 0.49;
+    ctx.beginPath();
+    [...outer, ...inner.reverse()].forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = light; ctx.lineWidth = f.effect === 'cross-cleave' ? 2.1 : 1.6;
+    ctx.globalAlpha = fade * 0.9; ctx.lineCap = 'round';
+    ctx.beginPath();
+    outer.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
+    ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+  // Local release accent only. All real flight and hit positions remain
+  // owned by the projectile simulation (including staggered Triple Shot).
+  function bowRelease(ctx, screen, f, { reduced = false } = {}) {
+    if (![f.x, f.y, f.angle].every(Number.isFinite)) return;
+    const p = screen(f), q = screen({ x: f.x + Math.cos(f.angle) * 24, y: f.y + Math.sin(f.angle) * 24 }),
+      angle = Math.atan2(q.y - p.y, q.x - p.x), fade = Math.max(0, Math.min(1, f.life / f.max));
+    ctx.save();
+    ctx.translate(p.x, p.y - 13); ctx.rotate(angle);
+    ctx.strokeStyle = '#d8d7a1'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    ctx.globalAlpha = fade * 0.85;
+    ctx.beginPath(); ctx.moveTo(2, -8); ctx.quadraticCurveTo(13, 0, 2, 8); ctx.stroke();
+    if (!reduced) {
+      ctx.globalAlpha = fade * 0.4;
+      ctx.beginPath(); ctx.moveTo(1, -6); ctx.lineTo(-1 + 5 * (1 - fade), 0); ctx.lineTo(1, 6); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // Heritage release shapes use the same world coordinates as the resolver.
+  // The existing hit event supplies actual contact; the shape never claims damage.
+  function charmHeritage(ctx, screen, f, { reduced = false } = {}) {
+    if (![f.x, f.y, f.fromX, f.fromY].every(Number.isFinite)) return;
+    const from = { x: f.fromX, y: f.fromY },
+      center = { x: f.x, y: f.y },
+      angle = Number.isFinite(f.angle) ? f.angle : Math.atan2(f.y - f.fromY, f.x - f.fromX),
+      hue = f.species === 'wraith' ? '#bbb6ff' :
+        f.species === 'stalker' ? '#a88fe5' :
+        f.species === 'ashbeast' ? '#ffad72' :
+        ['reedbeast', 'mireling', 'goblin'].includes(f.species) ? '#a9d6a1' : '#e5d0a7',
+      fade = Math.max(0, Math.min(1, f.life / f.max));
+    ctx.save();
+    ctx.strokeStyle = hue;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = f.critical ? 3 : 2;
+    ctx.globalAlpha = fade * 0.85;
+    if (f.shape === 'circle') {
+      // Keep the true rim visible, with two opposing glints fading into it.
+      const rim = circlePoints(center, f.radius, 48);
+      polygon(ctx, screen, rim);
+      ctx.globalAlpha = fade * 0.35;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      const offset = reduced ? 0 : Math.floor((1 - fade) * 12);
+      for (let i = 0; i < 12; i++) {
+        const weight = Math.sin(Math.PI * (i + 0.5) / 12);
+        ctx.globalAlpha = fade * weight * 0.8;
+        ctx.lineWidth = weight * (f.critical ? 3 : 2);
+        ctx.beginPath();
+        for (const start of [offset, offset + 24]) {
+          const a = screen(rim[(start + i) % rim.length]), b = screen(rim[(start + i + 1) % rim.length]);
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        }
+        ctx.stroke();
+      }
+    } else if (f.shape === 'cone') {
+      swordSector(ctx, screen, { ...f, angle }, { reduced, color: hue, light: hue });
+    } else if (f.shape === 'line') {
+      const end = {
+        x: from.x + Math.cos(angle) * f.range,
+        y: from.y + Math.sin(angle) * f.range,
+      };
+      polygon(ctx, screen, capsulePoints(from, end, f.halfWidth));
+      ctx.clip();
+      const a = screen(from), b = screen(end),
+        trail = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      trail.addColorStop(0, hue + '00');
+      trail.addColorStop(reduced ? 0.6 : 0.4 + (1 - fade) * 0.5, hue);
+      trail.addColorStop(1, hue + '22');
+      ctx.globalAlpha = fade * 0.23;
+      ctx.fillStyle = trail;
+      ctx.fill();
+      ctx.globalAlpha = fade * 0.82;
+      ctx.strokeStyle = trail;
+      ctx.stroke();
+    } else if (f.shape === 'single') {
+      const release = {
+        x: f.releaseX ?? from.x,
+        y: f.releaseY ?? from.y,
+      };
+      if (release.x !== from.x || release.y !== from.y) {
+        const p = screen(from), q = screen(release);
+        ctx.globalAlpha = fade * 0.3;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - 16);
+        ctx.lineTo(q.x, q.y - 16);
+        ctx.stroke();
+      }
+      const material = ['skeleton', 'orc', 'crownguard'].includes(f.species) ? 'steel' : 'claw';
+      meleeSweep(ctx, screen, {
+        ...f, ...release, targetX: center.x, targetY: center.y, material,
+      }, { reduced, color: hue });
+    }
+    ctx.restore();
   }
   function contact(ctx, screen, f) {
     const p = screen(f),
@@ -1524,6 +1780,11 @@
     enemySupportStatus,
     chargeInterrupted,
     queue,
+    meleeSweepGeometry,
+    meleeSweep,
+    swordSector,
+    bowRelease,
+    charmHeritage,
     contact,
     ability,
     hazardKind,

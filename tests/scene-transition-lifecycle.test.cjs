@@ -452,10 +452,14 @@ function openForwardTravel(app) {
     app.frame(100);
     assert.equal(app.scope.Prototype.sceneLoading, true);
     assert.equal(app.elements.get('scene-loading-retry').hidden, false);
+    const loading = app.elements.get('scene-loading-text');
+    assert(!loading.classList.contains('loading-active'), 'stop the activity indicator while awaiting retry');
     assert.equal(app.elements.get('scene-loading-retry').textContent, 'Retry loading');
     const saved = JSON.stringify(game.snapshot());
     broken = false;
     app.elements.get('scene-loading-retry').click();
+    assert(loading.classList.contains('loading-active'));
+    assert.equal(loading.textContent, 'Preparing the area…');
     app.frame(200);
     assert.equal(app.scope.Prototype.sceneLoading, false);
     assert.equal(game.zoneId, arrival, 'retry may never replay travel');

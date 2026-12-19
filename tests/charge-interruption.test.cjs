@@ -22,14 +22,14 @@ function arena(type = 'soldier') {
   game.zone().props = [];
   game.zone().buildings = [];
   game.zone().npcs = [];
-  Object.assign(game.hero, { x: 500, y: 500, order: null });
+  Object.assign(game.hero, { x: 500, y: 1200, order: null });
   game.hero.skills[1] = 1;
   game.s.companionCombatTraining = 2;
-  const u = game.unit(type, 520, 500);
+  const u = game.unit(type, 520, 1200);
   game.s.party = [u];
   const e = game.makeEnemy(
     { species: 'goblin', name: 'Hold target', level: 1, hp: 10000, damage: 0, xp: 0, gold: 0 },
-    { x: type === 'soldier' ? 585 : 680, y: 500 },
+    { x: type === 'soldier' ? 585 : 680, y: 1200 },
   );
   game.zone().enemies = [e];
   game.engage(e);
@@ -284,7 +284,7 @@ console.log(
     target: 'hero',
     slot: 2,
     x: 500,
-    y: 500,
+    y: 1200,
   };
   const queued = FX.queue([event], game);
   assert(
@@ -327,4 +327,35 @@ for (const succession of [false, true]) {
     !game.effects.some((e) => e.type === 'chargeInterrupted'),
     'death after readiness is not a retroactive interruption',
   );
+}
+
+{
+  Campaign.enableRoguePlaytest();
+  const expected = { paladin: [0.9, 1.1], mage: [0.9, 1.25], ranger: [0.85, 1.1], rogue: [0.65, 1] };
+  for (const [cls, times] of Object.entries(expected)) {
+    const g = new Campaign('normal', cls, () => 0.9);
+    g.hero.hp = g.hero.maxHp = 1000;
+    const companion = g.unit('soldier', g.hero.x, g.hero.y);
+    for (const [i, slot] of [7, 8].entries()) {
+      const duration = times[i];
+      assert.equal(g.skillPreparationTime(slot), duration);
+      assert(g.beginPartyCharge(g.hero, slot));
+      assert(g.beginPartyCharge(companion, 2));
+      g.advancePartyChargeClock(duration / 2);
+      assert(Math.abs(g.partyChargeProgress(g.hero) - 0.5) < 1e-8);
+      g.advancePartyChargeClock(duration / 2 - 0.01);
+      assert(g.partyChargeProgress(g.hero) < 1);
+      assert(g.recordPartyChargeDamage(g.hero, 100), 'interrupt until the actual deadline');
+      g.clearPartyCharges();
+    }
+    assert(g.beginPartyCharge(g.hero, 8));
+    assert(g.beginPartyCharge(companion, 2));
+    g.advancePartyChargeClock(0.65);
+    assert(Math.abs(g.partyChargeProgress(companion) - 1) < 1e-8);
+    assert(g.partyChargeProgress(g.hero) < 1);
+    g.advancePartyChargeClock(times[1] - 0.65);
+    assert(Math.abs(g.partyChargeProgress(g.hero) - 1) < 1e-8);
+    assert(!g.recordPartyChargeDamage(g.hero, 100), 'completion wins exact deadline');
+  }
+  console.log('PASS variable hero preparation, unchanged companion clock, interruption and deadline');
 }

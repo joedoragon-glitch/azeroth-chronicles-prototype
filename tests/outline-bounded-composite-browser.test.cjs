@@ -79,6 +79,7 @@ function closure(text) {
             }
           }
           const draw = new Function(
+            'game',
             'occlusionPairs',
             'screen',
             'spriteHeight',
@@ -94,6 +95,7 @@ function closure(text) {
             'now',
             code + '; return drawOcclusionOutlines;',
           )(
+            { hero: {}, manaCombatActive: () => false },
             () => pairs,
             () => {},
             () => {},

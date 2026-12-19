@@ -109,6 +109,7 @@
             'actionFailed',
             'attackPlacementFailed',
             'archiveKnowledge',
+            'concussion',
           ].includes(type)
         )
           return null;
@@ -125,7 +126,7 @@
         return (
           type === 'enemyVfx' ||
           ['heroSkillCast', 'heroProjectileFlight', 'heroCharge', 'heroDisplace'].includes(type) ||
-          ['cargoTravel', 'cargoMiss', 'cargoWindup'].includes(type) ||
+          ['cargoTravel', 'cargoMiss', 'cargoWindup', 'impactDamage', 'concussion'].includes(type) ||
           contextualEffectTypes.has(type) ||
           Object.prototype.hasOwnProperty.call(eventNotes, type)
         );
@@ -368,6 +369,12 @@
           if (now - this.lastWarning < 0.35) return;
           this.lastWarning = now;
           this.duck();
+        }
+        if (kind === 'impactDamage') {
+          if (!this.allowSfx('impactDamage', now, 0.10)) return;
+          this.sweep(112, 43, now, 0.14, 0.038, 'triangle');
+          this.noiseBurst(now, 0.075, 0.018, 'lowpass', 850, 0.7);
+          return;
         }
         if (kind === 'chargeInterrupted') {
           if (!this.allowSfx('chargeInterrupted', now, 0.08)) return;

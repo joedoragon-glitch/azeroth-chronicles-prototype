@@ -2,6 +2,26 @@
 
 # Canon sprite brief — Paladin
 
+## Active owner-approved procedural design — 14 December 2026
+
+The owner explicitly approved both proposed columns of the isolated Canvas preview `paladin-comparison.png` (SHA-256 `df3ec5b455083f737b8784fe88276b8bd3e595c88b2c67b13664cb2403106b2a`), rendered by `paladin-preview.html` (SHA-256 `8eb2800442e9ca06fbf1b17056cab70d337d01a12fc582871be35a1dc49d9744`). The exact preview geometry and palette are authoritative for this art change: gambeson, mail hauberk and chausses, riveted blue or violet coat of plates/surcoat, great helm with separated eye slits, heater shield with gold cross, existing sword/grips and brown or violet cape; the Emperor retains the royal crown. No further surcoat lengthening was approved. The October brief below is historical wherever it conflicts. The open-face Dark Lord and allied bodies remain unchanged. No raster activation, combat or save changes.
+
+Generate fresh actual production-drawing gallery images using `node tools/visual-review/paladin-procedural-gallery.cjs`; old captures and retained raster/idle art remain historical. Candidate only; native render/CI and merge/publication are separate gates.
+
+## 14 December 2026 follow-up correction (current candidate)
+
+Owner requested connected sword arm and hand on both forms, refined hands, symmetrical regular cape edging and a period-appropriate sword and shield, with the same quality of craft as the Rogue art pass. The previous preview remains historical evidence; its generic sword and hand/cape treatment are superseded. Use a one-handed arming sword with tapered double-edged steel blade, shallow fuller, short wrapped grip, straight crossguard and small wheel pommel, informed by the [Royal Armouries 1300–1399 sword](https://royalarmouries.org/collection/object/object-29). Retain the heater shield, existing armour and class identity. Cuffs overlap the articulated gloves at the same wrist coordinates; the shield occludes the rear grip as appropriate. No general weapon helper changes. Native visual review of this corrected candidate is pending.
+
+## 14 December final full-refinement approval (current candidate)
+
+Owner approved applying the entire refinement following annotated feedback. The AI-generated review illustration is design intent only, not installed or an exact renderer capture. Production draws a continuous cloth chest with subtle facets, alternating interlocking mail rings, finer helm slits and ridge, uniform steel finger/thumb plates, sword at a shared closer wrist anchor, a continuous shield rim without redundant highlights, mirrored cape folds and edging, leather boots with soles, and a restrained faceted crown with the same silhouette and gem. Removed the generic humanoid underpainting from this specific drawing to prevent stray tan arms. Preserve the native foot anchor, all unrelated classes and open-face Dark Lord. Actual candidate visual acceptance and final CI remain separate from this design approval. Reconciled with main `5de6ec32` including merged Rogue #922.
+
+## Owner acceptance and release authorization
+
+The owner accepted the actual source-matched refined rendering and authorized merge and publication on 14 December 2026, explicitly requesting gallery and new-game selection reconciliation. `npm run sprite:paladin-gallery` generates both variants from current production drawing code, including the comparison sheet. The class picker uses the same uncrowned `PrototypeVisuals.draw` route, not a static image. Historical raster and frozen galleries are retained. Final exact-head CI and published-build verification remain separate.
+
+## Historical October brief
+
 This is the first asset-specific brief under the canonical sprite contract.
 
 The production procedural Paladin in `src/prototype/visuals.js` is the authority. This document records what is already there so the sprite can increase fidelity without changing identity.

@@ -1,13 +1,13 @@
 # Phase 2A — Canon Sprite Image-Generation Prompt Catalog (AUDITED)
 
-<!-- SPRITE_TOTALS {"entries":297,"generate":281,"alias":0,"procedural":16} -->
+<!-- SPRITE_TOTALS {"entries":297,"generate":280,"alias":0,"procedural":17} -->
 
 > **Current-source reconciliation — 31 October 2026:** Maintained, append-only inventory for **So I Became the Dark Lord's Problem**. All 296 earlier IDs, unused sprites, original master files and retained revisions are protected. The playable fourth hero Rogue/Pícara is added at ID 297. This catalog is **not** a directive to regenerate everything. Use current procedural source, later owner instructions, and the asset-specific approval workflow before future requests. Source checked against `main@07a3e7edef1d` (31 October); current release/device evidence remains in [Development state](DEVELOPMENT_STATE.md).
 
 ## Current game and retained-art reconciliation
 
 - **Playable hero roster:** Paladin (001), Mage (002), Ranger (003), Rogue/Pícara (297). Rogue has normal and crowned procedural artwork with one spherical jingle bell suspended from a crooked staff. She has no registered raster sprite; crowned Rogue remains procedural and is not an additional image job.
-- **Inventory accounting:** 297 stable entries: 281 possible one-at-a-time image prompts, 16 KEEP PROCEDURAL. **GENERATE** denotes a catalogued future candidate, not a command, approved appearance, installed sprite, or gameplay completion requirement. Old numbered entries are retained even when their subject is currently inactive.
+- **Inventory accounting:** 297 stable entries: 280 possible one-at-a-time image prompts, 17 KEEP PROCEDURAL. **GENERATE** denotes a catalogued future candidate, not a command, approved appearance, installed sprite, or gameplay completion requirement. Old numbered entries are retained even when their subject is currently inactive.
 - **Unused art is deliberately preserved.** There are 33 registered identities in the sprite manifest/approval registry, and the history registry retains revisions for 34 identities, including an unregistered ore sorting bay. Some registered images are not currently selected for display because accepted procedural artwork takes precedence. Do not erase, overwrite, rename, auto-enable or regenerate unused sources, candidate art, idle frames, originals or revision history. Preserve the [held PR #217 art batch](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/217), too. Recovery requires fresh source comparison and owner authorization.
 - **Current world beats historical prompts.** Greenwood Vale, structures/interiors, hero classes and art selections have evolved since the original catalog. Before generating, compare the actual `src/prototype/visuals.js` output, current authored world, [Rogue current visual contract](ROGUE_BARD_STATIC_VISUAL_DESIGN_20261026.md), [Greenwood creative decisions](GREENWOOD_VALE_OWNER_ART_DIRECTION_DECISIONS_20261028.md), existing registration and original master. Never revive a retired visual merely because a catalog entry exists.
 - **Official naming:** Copy-ready prompts use **So I Became the Dark Lord's Problem** where a name is needed; isolated sprites explicitly have no printed text. Historical filename/provenance identifiers are not title instructions. The pipeline normalizes *only* this naming replacement for prior catalog source hashes, protecting immutable old approvals while keeping design/appearance drift checks active.
@@ -2676,14 +2676,12 @@ These entries were reconciled from current production code and authored placemen
 
 ### 297 — Hero — Rogue (Pícara)
 
-**Current status — 31 October 2026:** The fourth playable hero has normal and crowned procedural artwork; no Rogue raster sprite is registered or approved. Future sprite work must capture the live normal form, not the rejected historical guitar proposal. Crowned Rogue remains procedural, not a second sprite job.
+**KEEP PROCEDURAL — DO NOT GENERATE A SPRITE**
 
-**Canonical cues:** Warm dark-brown complexion, uncovered long black wavy hair, confident mischievous expression, asymmetrical sari-inspired plum/violet/copper practical travel clothes, sash, skirt/trousers and gold/brass jewelry. One crooked staff carries exactly one oversized spherical jingle bell suspended from its top. Preserve actual current pose, staff grip, apparent native size, rooted feet, silhouette and palette. No guitar, strings, lute, strumming pose, extra weapon, second bell or speculative lore. Current owner decisions are in `ROGUE_BARD_STATIC_VISUAL_DESIGN_20261026.md`; its lower guitar proposals are historical and rejected.
+**Current status — 14 December 2026:** Owner approved the final normal/crowned two-form design and directed its procedural implementation. Both forms are generated directly by the shared game Canvas drawing routine; no registered raster or new sprite job.
+
+**Canonical cues:** Normal and crowned forms share warm brown complexion, confident sly face, long wavy dark hair with plum accents, brass earrings/headband, both visible hands, one hooked staff with one suspended spherical bell, violet/plum travel top, copper diagonal sari drape, layered curved gold-trimmed feminine skirt with pleated/scalloped lower hem, and boots. Crowned form adds a purple-gem circlet, gold-trimmed crimson mantle and double clasps. No bulky trousers, second weapon, animation rig, raster replacement or anchor changes.
 
 **Runtime sprite key:** `hero:rogue`
 
-*Future candidate only; no prepared production contract or registered raster.*
-
-**Image-generation prompt:**
-
-> Create exactly ONE isolated static 2D game sprite for So I Became the Dark Lord's Problem. Faithfully translate the current normal Rogue/Pícara procedural drawing, maintaining her exact gameplay silhouette, proportions, pose, colors, staff grip and ground anchor. She is a mischievous, warm dark-brown-skinned woman with long uncovered black wavy hair and asymmetric sari-inspired practical plum/violet/copper traveling attire, sash, skirt/trousers and brass adornments. Her single weapon is a crooked staff with precisely one oversized spherical jingle bell suspended from its head. No guitar, lute, strings, strumming, extra instrument or bell, invented jewelry, crown, magical aura, scenery, ground patch, baked shadow, frame, title, labels, watermark, UI or other character. Transparent background, modest margins, small gameplay-scale readability.
+**Current gallery:** `npm run sprite:rogue-gallery` renders the actual current source at 1× and 6× for both appearances. The old 37-card gallery remains a historical baseline. See [approved visual contract](ROGUE_BARD_STATIC_VISUAL_DESIGN_20261026.md).

@@ -111,9 +111,9 @@ assert.throws(() => tuning.effectFor('hero/paladin/1-tap','companion'), /mismatc
 
 assert.equal(tuning.effectFor('hero/paladin/1-charged','hero').level, 2);
 assert.equal(Levels.ACTIONS['hero/rogue/auto'].group, 'rogue');
-assert.equal(Levels.ACTIONS['hero/rogue/4-charged'].lever, 'healAmount');
-assert.equal(Levels.ACTIONS['hero/rogue/5-charged'].lever, 'wardStrength');
-assert.equal(Levels.ACTIONS['hero/rogue/8-charged'].lever, 'silenceDuration');
+assert.equal(Levels.ACTIONS['hero/rogue/4-charged'].lever, 'rogueHealAmount');
+assert.equal(Levels.ACTIONS['hero/rogue/5-charged'].lever, 'rogueWardStrength');
+assert.equal(Levels.ACTIONS['hero/rogue/8-charged'].lever, 'rogueHushDuration');
 assert.equal(Levels.createTuning().getLevel('rogue','normal'), 2);
 assert.equal(Levels.createTuning().getLevel('rogue','nightmare'), 2);
 assert.equal(Levels.createTuning().getLevel('rogue','developer'), 2);

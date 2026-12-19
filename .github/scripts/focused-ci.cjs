@@ -67,7 +67,7 @@ const groups = [
       TEST + 'greenwood-scornfang-title.test.cjs',
     ],
   },
-  { match: /^\.github\//, tests: [TEST + 'focused-ci-report.test.cjs'] },
+  { match: /^\.github\//, tests: [TEST + 'focused-ci-report.test.cjs', TEST + 'reuse-focused.test.cjs'] },
   {
     match: /^tests\/helpers\/notice-browser\.cjs$/,
     tests: [TEST + 'notice-presentation.test.cjs'],
@@ -232,6 +232,11 @@ const groups = [
       TEST + 'save-recovery-checkpoints.test.cjs',
       TEST + 'save-writer.test.cjs',
       TEST + 'restart-recovery.test.cjs',
+      TEST + 'npe-onboarding.test.cjs',
+      TEST + 'menu-stage4-game-design.test.cjs',
+      TEST + 'tutorial-quest-chain-ui-v092.test.cjs',
+      TEST + 'hero-skill1-area3-input.test.cjs',
+      TEST + 'touch-orders.test.cjs',
     ],
   },
   {
@@ -466,9 +471,23 @@ function selectTests(changed, exists = (file) => fs.existsSync(path.join(root, f
       if (exists(file)) chosen.add(file);
       covered = true;
     }
+    // #944: this shared title/creator fixture has two actual browser consumers.
+    // Record their acceptance explicitly; ordinary focused CI must not launch
+    // the separately authorized browser matrix or waive missing owner files.
+    if (file === TEST + 'helpers/hud-browser.cjs') {
+      for (const owner of [
+        TEST + 'adaptive-mobile-hud-integration-browser.test.cjs',
+        TEST + 'floating-joystick-browser.test.cjs',
+      ]) {
+        if (exists(owner)) {
+          if (!manualBrowser.includes(owner)) manualBrowser.push(owner);
+        } else missing.add(owner);
+      }
+      covered = true;
+    }
     if ((file.endsWith('-browser.test.cjs') || file === TEST + 'helpers/camera-browser.cjs') &&
         file.startsWith('tests/') && !covered) {
-      manualBrowser.push(file);
+      if (!manualBrowser.includes(file)) manualBrowser.push(file);
       covered = true; // Deferred to owner-approved browser acceptance, not architecture coverage.
     }
     if (file.startsWith('tests/') && file.endsWith('.test.cjs') && !file.includes('-browser')) {
@@ -559,7 +578,7 @@ function run(
       // The owner-approved full-current-region Pixi smoke is readiness-driven,
       // not bounded by the older 4-minute fringe-preload assumption. Preserve
       // the test and its failure reporting with a longer runner ceiling.
-      timeout: statusBrowser ? 660000 : pixiBrowser ? 360000 : narrowBrowser ? 240000 : undefined,
+      timeout: statusBrowser ? 660000 : file === TEST + 'pixi-renderer-browser.test.cjs' ? 720000 : pixiBrowser ? 360000 : narrowBrowser ? 240000 : undefined,
     });
     // Replay the full original stdout/stderr in CI; also retain a short
     // actionable first error for the structured report.

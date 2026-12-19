@@ -19,8 +19,16 @@ function finalRule(css, selector) {
   return css.slice(at, css.indexOf('}', at) + 1);
 }
 
-test('Option B reuses the native Menu and eight skill actions', () => {
-  assert.match(shell, /id="menu-button"[^>]*aria-label="Open game menu"/);
+test('The hero panel reuses the single native menu action and eight skill actions', () => {
+  for (const file of ['templates/game.html', 'index.html', 'prototype.html', 'phone-game.html']) {
+    const markup = read(file);
+    assert.equal((markup.match(/id="menu-button"/g) || []).length, 1);
+    assert.match(markup, /<button id="menu-button"[^>]*aria-label="Open game menu"[^>]*><span id="hero-stats"><\/span><\/button>/);
+    assert.doesNotMatch(markup, /☰ Menu <small>Esc<\/small>/);
+  }
+  assert.match(app, /\$\('menu-button'\)\.onclick =/);
+  assert.match(app, /\$\('menu-button'\)\.onkeydown = \$\('menu-button'\)\.onkeyup =/);
+  assert.doesNotMatch(app, /\$\('hero-stats'\)\.onclick\s*=/);
   assert.match(shell, /id="skills" aria-label="Skills"/);
   assert.match(app, /for \(let i = 0; i < 8; i\+\+\)/);
   assert.match(input, /Array\.from\(\{ length: 8 \}/);
@@ -63,25 +71,25 @@ test('Crowns remain visible inside the existing HP row on PC and phone', () => {
   assert.match(phone, /#hero-stats \.hud-low-health \{[\s\S]*?top: 13px;/);
 });
 
-test('Phone has one visible native Menu control with a readable label', () => {
+test('Phone hero panel is an accessible in-dock menu entrance', () => {
   const menu = finalRule(phone, "body[data-experience='phone'] #hud #menu-button");
-  assert.match(menu, /position: fixed/);
-  assert.match(menu, /right: max\(8px, var\(--phone-safe-right, env\(safe-area-inset-right\)\)\)/);
-  assert.match(menu, /width: 94px/);
-  assert.match(menu, /min-height: 46px/);
-  assert.match(menu, /font-size: 13px/);
-  assert.match(finalRule(phone, "body[data-experience='phone'] #hud #menu-button::before"), /content: none/);
-  assert.match(app, /'☰ Menú '| '☰ Menu '/);
-  assert(!/body\[data-experience='phone'\] #hud #menu-button \{[^}]*display: none/.test(phone));
+  assert.match(menu, /grid-column: 1/);
+  assert.match(menu, /width: 100%/);
+  assert.match(menu, /min-height: 44px/);
+  assert.match(menu, /touch-action: manipulation/);
+  assert.doesNotMatch(menu, /position: fixed/);
+  assert.doesNotMatch(phone, /#menu-button small\s*\{/,
+    'the level readout must not inherit the retired Menu shortcut hiding');
+  assert.match(read('styles/prototype.css'), /#hud #menu-button:focus-visible\s*\{/);
+  assert.match(app, /tr\('Open game menu'\)/);
 });
 
-test('The phone Menu and update action use distinct positions', () => {
+test('Update stays at the opposite safe edge without reserving an old Menu target', () => {
   const update = finalRule(phone, "body[data-experience='phone'] #update-button:not([hidden])");
-  const landscape = phone.slice(phone.indexOf('/* Option B (phone)'));
   assert.match(update, /top: max\(8px, var\(--phone-safe-top, env\(safe-area-inset-top\)\)\)/);
-  assert.match(update, /right: calc\(max\(8px, var\(--phone-safe-right, env\(safe-area-inset-right\)\)\) \+ 104px\)/);
-  assert.match(landscape, /@media \(orientation: landscape\) and \(min-width: 601px\)/);
-  assert.match(landscape, /top: calc\(max\(8px, var\(--phone-safe-top, env\(safe-area-inset-top\)\)\) \+ 54px\)/);
+  assert.match(update, /right: max\(8px, var\(--phone-safe-right, env\(safe-area-inset-right\)\)\)/);
+  assert.match(app, /updateVisible/);
+  assert.match(app, /rightOfHud/);
 });
 
 test('Option B leaves the existing two-thumb, left-hand and full phone grid rules intact', () => {
@@ -95,13 +103,14 @@ test('Option B leaves the existing two-thumb, left-hand and full phone grid rule
 
 
 test('Landscape Stage 2 reuses the merged title and protects wide phone menus', () => {
-  const landscape = phone.slice(phone.indexOf('/* Landscape phone Stage 2'));
+  const start = phone.indexOf('/* Landscape phone Stage 2');
+  const landscape = phone.slice(start, phone.indexOf('/* Stage 4: readability', start));
   assert(landscape.length > 1200, 'Stage 2 landscape override must remain in the phone stylesheet');
   assert.match(landscape, /@media \(orientation: landscape\) and \(min-width: 560px\) and \(max-height: 560px\)/);
   assert.match(landscape, /#title-screen nav button \{\s*min-height: 44px;/);
   assert.match(landscape, /\.title-active #modal\[data-dialog-size\] \{[\s\S]*?width: min\(/);
   assert.match(landscape, /#modal\[data-view='class-select'\] #modal-actions \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
-  assert.match(landscape, /#modal\[data-view='class-select'\] #modal-actions > \.character-name-field \{[\s\S]*?grid-column: 1 \/ -1;/);
+  assert.match(landscape, /#modal\[data-view='class-select'\]\s+#modal-actions\s+>\s+\.character-name-field \{[\s\S]*?grid-column: 1 \/ -1;/);
   for (const view of ['adventure', 'settings'])
     assert(landscape.includes("#modal[data-view='" + view + "'] #modal-actions"),
       'wide indexed menu must reuse existing view: ' + view);

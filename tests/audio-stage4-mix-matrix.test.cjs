@@ -43,7 +43,7 @@ for (const region of ['vale', 'march', 'highlands', 'frontier', 'crown']) {
   ]) {
     const cue = a.productionCue(scene({ region, zone: region, ...extra }));
     const expected = region === 'vale' && key === 'settlement'
-      ? director.places.vale.base : director.places[region][key];
+      ? (extra.night ? director.places.vale.night : director.places.vale.base) : director.places[region][key];
     assert.equal(cue.id, expected, region + '/' + key);
     isMusic(cue.id);
     placeCases++;

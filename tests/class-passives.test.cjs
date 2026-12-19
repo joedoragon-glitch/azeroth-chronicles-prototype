@@ -28,14 +28,14 @@ near(ranger.basicSkillCooldown(), R.chargedSkills.first.basicSeconds * 0.99, 'L1
 assert.equal(paladin.heroCooldownReduction(), 0);
 assert.equal(mage.heroCooldownReduction(), 0);
 
-// No passive gets misidentified as a companion-inheritable training/gear bonus.
+// Innate growth is shared through Shared Training, not misidentified as equipment.
 for (const game of [paladin, ranger, mage]) {
   setLegalExpeditionMaxRanks(game, ['sharedTraining', 'sharedStrength']);
 }
 assert.equal(paladin.heroOtherHpBonus(), 0);
-assert.equal(paladin.companionInheritedHpBonus(), 0);
-assert.equal(ranger.companionInheritedSpeedBonus(), 0);
-assert.equal(mage.companionInheritedDamageBonus(), 0);
+assert.equal(paladin.companionInheritedHpBonus(), 5);
+assert.equal(ranger.companionInheritedSpeedBonus(), 3);
+assert.equal(mage.companionInheritedDamageBonus(), 2);
 
 // Real level-up path, with original +25 HP plus Paladin +5 intact.
 paladin.xp(paladin.xpRequired());
@@ -64,7 +64,7 @@ assert.equal(ranger.heroMoveSpeed(), 488);
 mage.hero.talents[0] = 5;
 mage.hero.weapon = 4;
 assert.equal(mage.power(), 167);
-assert.equal(mage.heroOtherDamageBonus(), 70); // gear still inherited, innate mage power is not
+assert.equal(mage.heroOtherDamageBonus(), 70); // Shared Strength excludes innate power; Shared Training owns it
 ranger.hero.level = 100;
 near(ranger.heroCooldownReduction(), 0.6, 'combined reduction cap');
 assert(ranger.basicSkillCooldown() > 0);
@@ -101,6 +101,51 @@ deadOld.hero.hp = 0;
 assert.equal(Campaign.restore(deadOld, () => 0.9).hero.hp, 0);
 assert.equal(Campaign.restore(deadOld, () => 0.9).hero.maxHp, saved.hero.maxHp);
 
+// Actual Succession transitions reuse the existing fallen-class ledger.
+// No predecessor talent or personal class abilities are transferred.
+{
+  Campaign.enableRoguePlaytest();
+  const g = new Campaign('normal', 'paladin', () => 0.9, { succession: true });
+  setLegalExpeditionMaxRanks(g, ['sharedTraining']);
+  const id = g.s.party[0].id;
+  g.xp(g.xpRequired());
+  g.die();
+  assert(g.successor('rogue'));
+  assert.equal(g.hero.level, 1);
+  assert.deepEqual(g.s.challenge.fallen, ['paladin']);
+  const ally = g.s.party.find(u => u.id === id);
+  assert(ally);
+  assert.equal(g.companionInheritedHpBonus(), 5);
+  near(g.armorEffectivenessFor(ally), 0.36, 'fallen Paladin armor');
+  near(g.armorEffectivenessFor(g.hero), 0.35, 'Rogue does not inherit armor');
+  near(g.criticalPartyBonus(ally.id), 0.02, 'current Rogue passive');
+  for (let i = 1; i < 10; i++) g.xp(g.xpRequired());
+  assert.equal(g.companionInheritedHpBonus(), 50);
+  near(g.armorEffectivenessFor(ally), 0.45, 'legacy grows with successor level');
+  near(g.criticalPartyBonus(ally.id), 0.20, 'Rogue current level');
+  const restored = Campaign.restore(g.snapshot(), () => 0.9);
+  assert.equal(restored.companionInheritedHpBonus(), 50);
+  near(restored.criticalPartyBonus(id), 0.20, 'save retains class knowledge');
+  g.die();
+  assert(g.successor('ranger'));
+  assert.equal(g.hero.level, 1);
+  for (let i = 1; i < 10; i++) g.xp(g.xpRequired());
+  assert.equal(g.companionInheritedHpBonus(), 50);
+  assert.equal(g.companionInheritedSpeedBonus(), 30);
+  near(g.companionInheritedCooldownReduction(), 0.10, 'current Ranger');
+  near(g.criticalPartyBonus(id), 0.20, 'fallen Rogue');
+  near(g.criticalPartyBonus('hero'), 0, 'Ranger has no personal Rogue bonus');
+  g.die(); // last remaining class is selected automatically.
+  assert.equal(g.hero.class, 'mage');
+  for (let i = 1; i < 10; i++) g.xp(g.xpRequired());
+  assert.equal(g.companionInheritedHpBonus(), 50);
+  assert.equal(g.companionInheritedDamageBonus(), 20);
+  assert.equal(g.companionInheritedSpeedBonus(), 30);
+  near(g.companionInheritedCooldownReduction(), 0.10, 'fallen Ranger');
+  near(g.heroCooldownReduction(), 0, 'Mage has no personal Ranger reduction');
+  near(g.criticalPartyBonus(id), 0.20, 'all four class contributions');
+  assert.doesNotThrow(() => Campaign.validate(g.snapshot()));
+}
 // No active/charged skill constants, skill ranks, talent limits or equipment values touched.
 assert.deepEqual(R.balance.disciplines.maxRanks, [5, 5, 5, 3]);
 assert.deepEqual(R.balance.equipment.bonuses.weapon, [0, 15, 35, 55, 70]);

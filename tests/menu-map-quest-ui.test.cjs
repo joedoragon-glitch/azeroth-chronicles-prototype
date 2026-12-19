@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { shell } = require('./helpers/production-shell.cjs');
 
 for (const language of ['en', 'es']) {
-  const { scope: s, elements: e, events } = shell(language);
+  const { scope: s, elements: e } = shell(language);
   const g = s.Prototype.game;
   const tr = (en, es) => (language === 'en' ? en : es);
   const title = () => e.get('modal-title').textContent;
@@ -21,40 +21,22 @@ for (const language of ['en', 'es']) {
   };
   openRoot();
   click(tr('Map and travel routes', 'Mapa y rutas de viaje'));
-  assert.match(title(), /map|mapa/);
+  assert.match(title(), /map|mapa/i);
   const places = g.mapDestinations();
-  const sections = menu().filter((n) => n.className === 'menu-section');
-  assert(sections.length >= 2, 'map separates different kinds of available destinations');
-  const placeButtons = menu().filter((n) => typeof n.onclick === 'function');
-  assert.equal(placeButtons.length, places.length + 1, 'no route choices were lost');
-  assert(placeButtons[0].disabled, 'Navigate is unavailable until a destination is selected');
-  const town = places.find((p) => p.kind === 'rest' && p.id === 'rest');
-  assert(town);
-  const label = (town.icon || '•') + ' ' + town.name;
-  click(label);
-  const townButton = placeButtons.find((b) => b.textContent.startsWith(label));
-  assert(townButton.classList.contains('route-picked'), 'picked destination is highlighted');
-  assert(!placeButtons[0].disabled, 'a valid route enables Navigate');
-  assert(placeButtons[0].textContent.startsWith(tr('Navigate', 'Ir')));
-  assert.equal(
-    placeButtons.filter((b) => b.classList.contains('route-picked')).length,
-    1,
-    'only the current destination is highlighted',
-  );
-  const selectedState = JSON.stringify(g.snapshot());
-  const actualMap = e.get('modal-description').children.find((n) => n.width === 480);
-  assert(actualMap?.onclick, 'interactive map canvas remains available');
-  const size = g.zoneSize();
-  actualMap.onclick({
-    clientX: 12 + (town.x / size) * 110,
-    clientY: 670 + (town.y / size) * 110,
-  });
-  assert(
-    townButton.classList.contains('route-picked'),
-    'map coordinate selection matches the list',
-  );
-  assert.equal(JSON.stringify(g.snapshot()), selectedState, 'selecting a location is read-only');
-  placeButtons[0].click();
+  const pins = e
+    .get('modal-description')
+    .querySelectorAll('button')
+    .filter((b) => !b.hidden);
+  const town = places.find((p) => p.id === 'rest');
+  const pin = pins.find((b) => b.title === town.name);
+  assert(pin && !menu().length);
+  const before = JSON.stringify(g.snapshot());
+  pin.click();
+  assert.equal(pin.getAttribute('aria-pressed'), 'true');
+  assert.equal(pins.filter((b) => b.getAttribute('aria-pressed') === 'true').length, 1);
+  assert.equal(menu()[0].textContent, town.name);
+  assert.equal(JSON.stringify(g.snapshot()), before, 'preview is read-only');
+  click(tr('Navigate', 'Ir'));
   assert(e.get('modal').hidden, 'Navigate closes the map');
   assert.equal(g.hero.order?.type, 'move');
   assert(g.hero.path.length, 'native wayfinding still sets a route');
@@ -100,5 +82,5 @@ for (const language of ['en', 'es']) {
   );
 }
 console.log(
-  'PASS bilingual grouped map routes, canvas selection, quest navigation, Back and saved state',
+  'PASS bilingual map routes, settlement selection, quest navigation, Back and saved state',
 );

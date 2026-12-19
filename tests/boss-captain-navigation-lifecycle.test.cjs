@@ -32,6 +32,9 @@ function positionNear(g,e,d=95) {
 function reachableObstruction(g,e){
   const size=g.zoneSize(),origin={x:e.x,y:e.y};
   const valid=(a,b)=>{
+    // A body-width obstruction can still allow a direct boss special.
+    // Require blocked sight too so this fixture actually exercises pursuit.
+    if (g.line(a,b)) return null;
     if(distance(a,b)<100||distance(a,b)>420||g.blocked(a.x,a.y)||
        g.blocked(b.x,b.y)||g.clearSegment(a,b))return null;
     const route=g.route(a,b);

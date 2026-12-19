@@ -13,12 +13,14 @@ function arena(ranged = false) {
   completeFieldOpening(g);
   g.s.mercyTime = 0;
   for (const key of ['props','buildings','npcs','enemies']) g.zone()[key] = [];
-  Object.assign(g.hero, { x: 650, y: 500, hp: 2000, maxHp: 2000, immune: 0 });
+  // Use a clear Greenwood lane beyond Millhaven's sanctuary.
+  const x = Campaign.rules.barriers[0].bounds[1] + 400, y = 1700;
+  Object.assign(g.hero, { x: x + (ranged ? 140 : 40), y, hp: 2000, maxHp: 2000, immune: 0 });
   g.s.party = [];
   const e = g.makeEnemy(
     { species: ranged ? 'archer' : 'goblin', name: 'Native World attacker',
       level: 1, hp: 10000, damage: 140, gold: 0, xp: 0 },
-    { x: ranged ? 510 : 610, y: 500 },
+    { x, y },
   );
   e.damage = 140;
   e.ranged = ranged;
@@ -26,6 +28,7 @@ function arena(ranged = false) {
   e.cd = 0;
   e.supportHealCd = 100;
   g.zone().enemies = [e];
+  assert(g.clearSegment(e, g.hero), 'native combat lane is unobstructed');
   return {g,e};
 }
 function attach(g, level = 1, roll = 0) {

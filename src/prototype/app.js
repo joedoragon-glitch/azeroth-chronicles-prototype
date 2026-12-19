@@ -76,6 +76,8 @@
   } catch (_) {}
   document.documentElement.lang = language === 'es' ? 'es-419' : 'en';
   const spanishText = {
+    Surrendered: 'Se ha rendido',
+    'The enemy is now neutral.': 'El enemigo ahora es neutral.',
     'Try recovery': 'Intentar recuperar',
     'Recovery options': 'Opciones de recuperación',
     'Choose a recoverable run to review. Nothing is replaced until you confirm.':
@@ -208,8 +210,8 @@
     'Tribute delivered': 'Tributo entregado',
     'Locate & gather hidden Dark Lord Tribute':
       'Localizar y recolectar tributo oculto del Dark Lord',
-    'Tribute collection and delivery. Visiting unloads all company cargo, including resting and fallen companions. Rangers provide Heal in the field.':
-      'Recolección y entrega de tributo. Al visitar, se descarga toda la carga de la compañía, incluidos los compañeros en reserva y caídos. Los Rangers curan en el campo.',
+    'Tribute collection and delivery. Visiting unloads all company cargo, including resting and fallen companions.':
+      'Recolección y entrega de tributo. Al visitar, se descarga toda la carga de la compañía, incluidos los compañeros en reserva y caídos.',
     'All idle gatherers work one selected tribute site. Escort them along the waypoint; combat pauses work. Supplies unloads all company cargo. Hidden sources can be located here.':
       'Todos los recolectores disponibles trabajan en el tributo elegido. Escóltalos siguiendo la ruta; el combate pausa el trabajo. Suministros descarga toda la carga de la compañía. Aquí puedes localizar tributos ocultos.',
     'An idle gatherer is needed.': 'Necesitas un recolector disponible.',
@@ -681,6 +683,19 @@
       'Habla con el capitán, prueba Reagrupar y establece tu primer cuartel básico (gratis).',
     'Meet the town Captain to learn about your Soldier and Ranger.':
       'Habla con el capitán para conocer a tu Soldado y tu Ranger.',
+    'The Captain wants you to practice outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.':
+      'El capitán te pidió que practicaras fuera de Millhaven. Acércate a un monstruo y pulsa la primera habilidad. Los ataques automáticos no cuentan.',
+    'Practice the charged attack on a monster. Hold Skill 1 until it charges, then release it.':
+      'Prueba el ataque cargado con un monstruo. Mantén pulsada la primera habilidad hasta que se cargue y suéltala.',
+    'You have used both attacks. Return to the Captain in Millhaven to learn Recall.':
+      'Ya probaste ambos ataques. Vuelve a hablar con el capitán en Millhaven para aprender a reagrupar a tus compañeros.',
+    'Return to the Captain in Millhaven to learn how to establish your first Barracks.':
+      'Vuelve a hablar con el capitán en Millhaven para que te explique cómo construir tu primer cuartel.',
+    'Practice a normal attack outside town.': 'Practica el ataque normal fuera del pueblo.',
+    'Practice a charged attack outside town.': 'Practica el ataque cargado fuera del pueblo.',
+    'Return to the Captain.': 'Regresa a ver al capitán.',
+    'Use Recall to bring your companions back. They defend you for five seconds. Use Recall again to end the order early.':
+      'Pulsa Reagrupar para llamar a tus compañeros. Te defenderán durante cinco segundos. Si quieres cancelar la orden antes, vuelve a pulsar Reagrupar.',
     'Try Recall squad to bring your companions back to you.':
       'Prueba Reagrupar para que tus compañeros regresen contigo.',
     'COMPANIONS · Meet the town Captain to learn about your Soldier and Ranger. Your first Barracks is FREE: Open Menu/Esc in the field → Establish Basic Barracks.':
@@ -790,6 +805,16 @@
       'Terreno abierto fuera del camino. Un compañero lo construye.',
     'Open ground off the road. One companion builds it. Once built: Treat wounds heals the party for 30 crowns.':
       'Terreno abierto fuera del camino. Un compañero lo construye. Al terminar, Curar heridas restaura la salud del grupo por 30 coronas.',
+    'Leave town. Find clear, safe ground off the road.\nOne idle Soldier or Ranger builds the first Barracks for FREE.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.':
+      'Sal del pueblo. Busca terreno despejado y seguro fuera del camino.\nUn Soldado o Ranger libre construye el primer cuartel GRATIS.\nAl terminar: Curar heridas restaura la salud de tu grupo por 30 coronas cuando estés a salvo.',
+    'Leave town. Find clear, safe ground off the road.\nAn idle eligible Charmed companion builds the first Barracks for FREE.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.':
+      'Sal del pueblo. Busca terreno despejado y seguro fuera del camino.\nUn compañero encantado disponible construye el primer cuartel GRATIS.\nAl terminar: Curar heridas restaura toda la salud del grupo por 30 coronas cuando estés a salvo.',
+    'Find clear, safe ground off the road for your first Basic Barracks (FREE).':
+      'Busca terreno despejado y seguro fuera del camino para tu primer cuartel básico (GRATIS).',
+    'Safe plot available. Open your hero panel → Establish Basic Barracks (FREE).':
+      'Hay terreno seguro. Abre el panel de tu personaje → Establecer cuartel básico (GRATIS).',
+    'One point raises a discipline by one rank. Open your hero panel → Talents.':
+      'Un punto sube una disciplina un rango. Abre el panel de tu personaje → Talentos.',
     'Try Recall now': 'Prueba Reagrupar ahora',
     'Try it now': 'Pruébalo ahora',
   });
@@ -802,10 +827,14 @@
     'Open a Main Story objective at the Quest Board.':
       'Abre un objetivo de la Historia principal en el tablón de misiones.',
     'Inspect Side Quests at the Quest Board.': 'Examina las Misiones secundarias del tablón.',
+    'Monsters grow stronger at night.': 'De noche, los monstruos son más fuertes.',
+    'Open Menu → Map and travel routes. Find Old Orchard Cellars.': 'Abre Menú → Mapa y rutas de viaje. Busca las Antiguas bodegas del huerto.',
+    'Select a map marker. Navigate walks you there. Track quest shows the route so you can walk it yourself.':
+      'Toca un marcador. Con Ir caminarás automáticamente. Seguir misión te muestra el camino para que vayas por tu cuenta.',
     'Open your map and find Old Orchard Cellars.':
       'Abre el mapa y busca las Antiguas bodegas del huerto.',
     'Select a destination on the map and choose Navigate.':
-      'Elige un destino en el mapa y pulsa Navegar.',
+      'Elige un destino en el mapa y pulsa Ir.',
     'Explore Old Orchard Cellars and study The Art of Misdirection (+1 critical chance point).':
       'Explora las Antiguas bodegas del huerto y estudia El arte del engaño (+1 punto de probabilidad crítica).',
     'Barracks → Operations → Gather resources: dispatch idle companions.':
@@ -818,12 +847,20 @@
       'Encanta un monstruo elegible con los ataques automáticos de la Pícara; empiezas sin compañeros.',
     'Construction in progress · keep an eligible companion assigned until complete':
       'Construcción en curso · mantén asignado a un compañero elegible hasta finalizar',
-    'You begin alone. Your automatic bell strikes can Charm eligible surviving monsters. A lawful Charmed companion can fight, gather and build your first Barracks. After a Charm, return to practice Recall.':
-      'La pícara comienza sin compañía. Los golpes automáticos de su cascabel pueden encantar monstruos aptos que sobrevivan. Un aliado encantado puede combatir, recolectar y construir el primer cuartel. Después del primer encantamiento, vuelve para practicar Reagrupar.',
+    'You begin alone. Your automatic bell strikes can Charm eligible monsters before damage. A lawful Charmed companion can fight, gather and build your first Barracks. After a Charm, return to practice Recall.':
+      'La pícara comienza sin compañía. Los golpes automáticos de su cascabel pueden encantar monstruos aptos antes de infligir daño. Un aliado encantado puede combatir, recolectar y construir el primer cuartel. Después del primer encantamiento, vuelve para practicar Reagrupar.',
     'Find your first Charmed companion': 'Encuentra tu primer compañero encantado',
+    'Charm': 'Encantamiento',
+    'Find your first companion': 'Consigue tu primer compañero',
+    'Visit the Quest Board in Millhaven.': 'Visita el tablón de misiones de Millhaven.',
+    'Visit Millhaven Supplies.': 'Visita el puesto de suministros de Millhaven.',
+    'Visit the Refuge in Millhaven.': 'Visita el refugio de Millhaven.',
+    'Leave town and try to charm a monster.': 'Sal del pueblo y prueba a encantar un monstruo.',
+    'As a Rogue, you have the ability to turn certain monsters into your companions.\n\nWhen your automatic bell attack hits an eligible primary target, you normally have a 12% chance to charm it before damage, even if the hit would kill it.\n\nIf you succeed, it will stop being your enemy and join you.':
+      'Como Pícara, tienes la capacidad de convertir a ciertos monstruos en tus compañeros.\n\nSi el ataque automático de tu cascabel alcanza a un objetivo principal apto, normalmente tienes un 12 % de probabilidad de encantarlo antes de infligirle daño, incluso si el golpe fuera a matarlo.\n\nSi lo consigues, dejará de ser tu enemigo y se unirá a ti.',
     'Recover a companion first': 'Recupera antes un compañero',
-    'Charm an eligible surviving monster with your automatic bell strikes.':
-      'Encanta un monstruo elegible que sobreviva a los golpes automáticos de tu cascabel.',
+    'Charm an eligible monster with your automatic bell strikes before damage.':
+      'Encanta un monstruo elegible con los golpes automáticos de tu cascabel antes de infligir daño.',
     'Recall needs a living active companion.': 'Reagrupar necesita un compañero vivo y activo.',
     'Leave town. Find open ground off the road.\nOpen Menu → Establish Basic Barracks (FREE).\nAn idle eligible Charmed companion builds it.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.':
       'Sal del pueblo. Busca terreno abierto fuera del camino.\nAbre Menú → Establecer cuartel básico (GRATIS).\nLo construye un compañero encantado disponible.\nAl terminar: Curar heridas restaura toda la salud del grupo por 30 coronas cuando sea seguro.',
@@ -867,8 +904,8 @@
       'Tu pícara tiene un aliado encantado que puede luchar, recolectar y construir. Practica Reagrupar con él antes de establecer el primer cuartel gratis.',
     'Your Rogue has already Charmed a monster, but no Charmed companion is living and active. Recover a fallen ally at the Captain or Charm another eligible monster before practicing Recall.':
       'Tu pícara ya encantó a un monstruo, pero ahora no tiene ningún compañero encantado vivo y activo. Recupera a un aliado caído con el capitán o encanta a otro monstruo apto antes de practicar Reagrupar.',
-    'Your Rogue begins without companions. Automatic bell strikes can Charm eligible surviving monsters. A Charmed ally can fight, gather and build your first Barracks. Return to practice Recall after your first Charm.':
-      'Tu pícara comienza sin compañía. Sus golpes automáticos de cascabel pueden encantar monstruos aptos que sobrevivan. Un aliado encantado puede luchar, recolectar y construir el primer cuartel. Vuelve a practicar Reagrupar después de tu primer encantamiento.',
+    'Your Rogue begins without companions. Automatic bell strikes can Charm eligible monsters before damage. A Charmed ally can fight, gather and build your first Barracks. Return to practice Recall after your first Charm.':
+      'Tu pícara comienza sin compañía. Sus golpes automáticos de cascabel pueden encantar monstruos aptos antes de infligir daño. Un aliado encantado puede luchar, recolectar y construir el primer cuartel. Vuelve a practicar Reagrupar después de tu primer encantamiento.',
     'Meet the Captain, Charm an eligible monster, practice Recall with your companion, then build your first Basic Barracks (free).':
       'Habla con el capitán, encanta a un monstruo apto, practica Reagrupar con tu compañero y construye el primer cuartel básico (gratis).',
     'Recover a fallen Charmed companion or Charm another eligible monster before practicing Recall.':
@@ -1013,7 +1050,7 @@
     'Keep watch while a companion builds. Recall pauses work; progress is kept.':
       'Vigila mientras un compañero construye. Reagrupar pausa el trabajo; se conserva el progreso.',
     'Select fallen companions to recover for 40 crowns each. Short on crowns? Queue them in order. Treat wounds heals the hero and living companions for 30 crowns.':
-      'Elige qué compañeros caídos recuperar por 40 coronas cada uno. Si te faltan coronas, déjalos en cola por orden. Curar heridas devuelve toda la salud a tu personaje y a los compañeros vivos por 30 coronas.',
+      'Recupera compañeros caídos por 40 coronas cada uno. Sin fondos, ponlos en cola por orden. Curar heridas restaura al héroe y compañeros vivos por 30 coronas.',
     'Queue full: upgrade to Full Barracks for unlimited recovery requests.':
       'Cola llena: mejora a cuartel completo para recuperar compañeros sin límite de solicitudes.',
     'Your company has no fallen members.': 'No hay compañeros caídos en tu compañía.',
@@ -1093,15 +1130,15 @@
       'Elige una acción y pulsa su nueva tecla. Esc cancela. Cada tecla corresponde a una acción.',
     'Choose your layout and movement controls.':
       'Elige la disposición y los controles de movimiento.',
-    'Tap reachable ground to move.': 'Toca terreno accesible para moverte.',
+    'Hold reachable ground for 0.35 seconds and release to walk. Tap an enemy to lock on. Hold and release to approach.': 'Mantén pulsado un punto accesible durante 0,35 segundos y suelta para caminar. Toca a un enemigo para fijarlo. Mantén pulsado y suelta para acercarte.',
     'Optimization Mode': 'Modo de optimización',
     'Atmospheric particles': 'Partículas ambientales',
     'Active draw target': 'Objetivo de dibujo activo',
     'Effective density': 'Densidad efectiva',
     'Custom resolution. Optimization Mode applies the performance limit.':
       'Resolución personalizada. El modo de optimización aplica el límite de rendimiento.',
-    'Use the Pixi performance preset. Turn it off to restore custom settings.':
-      'Usa el perfil de rendimiento de Pixi. Desactívalo para restaurar tus ajustes.',
+    'Limit resolution, hide atmospheric particles and simplify skill effects.':
+      'Limita la resolución, oculta las partículas ambientales y simplifica los efectos de las habilidades.',
     'Decorative motes only. The performance preset hides them.':
       'Solo partículas decorativas. El perfil de rendimiento las oculta.',
     'Auto · Recommended': 'Auto · Recomendado',
@@ -1338,20 +1375,15 @@
       'Elige una acción para cambiar su tecla. Esc cancela.',
     'Restore default keys': 'Restaurar teclas predeterminadas',
     'Phone layout': 'Disposición táctil',
-    'Touch tap-to-move': 'Tocar para moverse',
+    'Hold to move': 'Mantener pulsado para moverse',
     'Mouse click-to-move': 'Clic para moverse',
     'Two thumbs': 'Dos pulgares',
     'Left hand': 'Mano izquierda',
-    'Movement joystick': 'Joystick de movimiento',
     'HUD style': 'Estilo de interfaz',
     Classic: 'Clásico',
     Adaptive: 'Adaptativo',
-    'Adaptive quietly reduces idle control backgrounds; all learned actions stay available.':
-      'Adaptativo atenúa los controles inactivos; todas las habilidades aprendidas siguen disponibles.',
-    Fixed: 'Fijo',
-    Floating: 'Flotante',
-    'Floating: touch the lower-left movement area; menus keep the fixed stick.':
-      'Flotante: toca la zona inferior izquierda para moverte; el menú conserva el joystick fijo.',
+    'Adaptive hides skills in town. Touch the lower left in the field to show commands.':
+      'Adaptativo oculta habilidades en el pueblo. En el campo, toca abajo a la izquierda para ver las órdenes.',
   });
   Object.assign(spanishText, {
     'iPhone / iPad: Safari → Share → Add to Home Screen → Add.\nAndroid / Chrome: browser menu → Install app or Add to Home screen.':
@@ -1391,8 +1423,8 @@
     'Weaken / frontal cleave': 'Debilitar / corte frontal',
     'Arrow combo / rapid triple': 'Combo de flechas / triple rápido',
     'Two slowing arrows / line': 'Dos flechas ralentizadoras / línea',
-    'Companions inherit applicable discipline-training HP, damage and movement speed.':
-      'Los compañeros heredan salud, daño y velocidad del entrenamiento de disciplinas aplicable.',
+    'Companions inherit discipline bonuses and innate stat growth from the current and fallen hero classes, scaled by current hero level and Shared Training rank.':
+      'Los compañeros heredan las bonificaciones de disciplina y el crecimiento innato de las clases actual y caídas, según el nivel del personaje actual y el rango de Entrenamiento compartido.',
   });
   Object.assign(spanishText, {
     'Choose a skill to preview its training.': 'Elige una habilidad para ver su entrenamiento.',
@@ -1405,8 +1437,8 @@
     'Compare changes and find an instructor.': 'Compara los cambios y encuentra un instructor.',
     'Using skills': 'Usar habilidades',
     'Tap, charge, cooldowns and damage figures.': 'Toques, cargas, recuperación y cifras de daño.',
-    'Tap for the normal form. Hold to prepare the charged form.':
-      'Toca para la versión normal. Mantén pulsado para preparar la cargada.',
+    'Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.':
+      'Toca para normal. Mantén al menos 0,35 s y suelta para cargada; la preparación termina automáticamente.',
     Controls: 'Controles',
     'Reading effects': 'Leer los efectos',
     'Damage figures use your current Power, before enemy defenses and situational bonuses. Healing cannot exceed maximum health. Distances use map units.':
@@ -1414,15 +1446,19 @@
     'Skill ranks do not shorten cooldowns. Discipline training can.':
       'Los rangos de habilidad no reducen la recuperación. El entrenamiento de disciplinas sí puede.',
     'Learn Rank 1': 'Aprender rango 1',
-    'Compare your upgrade before training.': 'Compara la mejora antes de entrenar.',
+    'Current rank → next rank': 'Rango actual → siguiente rango',
     'Learn both forms at Rank 1.': 'Aprende ambas versiones en rango 1.',
     'No change at this rank.': 'Sin cambios en este rango.',
-    'Only changed effects are shown. Cooldowns stay the same.':
-      'Solo se muestran efectos que cambian. La recuperación sigue igual.',
+    'Only the values that change are shown. Your cooldowns stay the same.':
+      'Solo ves los valores que cambian. Los tiempos de recuperación siguen siendo los mismos.',
     'Training unavailable here.': 'Entrenamiento no disponible aquí.',
     'Applies to Tap and Charged.': 'Se aplica a normal y cargada.',
-    'Also unlocks advanced Soldier and Ranger skills, plus charged pet skills.':
-      'También desbloquea habilidades avanzadas de Soldier y Ranger, y habilidades cargadas de mascotas.',
+    'Soldiers learn Holy Cleave, Archers learn Piercing Volley and pets gain their charged skill.':
+      'Los soldados aprenden Tajo Sagrado, los arqueros aprenden Descarga Perforante y las mascotas obtienen su habilidad cargada.',
+    'Your Charmed companions also gain their elite traits.':
+      'Tus compañeros encantados también obtienen sus rasgos de élite.',
+    'Only Charmed companions trained as Ringleaders gain their elite traits.':
+      'Solo los compañeros encantados que entrenaste como cabecillas obtienen sus rasgos de élite.',
     'No further instructor available.': 'No hay otro instructor disponible.',
     Preview: 'Vista previa',
     'Skills use crowns; Expedition training is free. Preview each skill to see what its next rank changes.':
@@ -1435,6 +1471,8 @@
     Arrows: 'Flechas',
     'Enemy damage reduced': 'Daño enemigo reducido',
     'Weaken duration': 'Duración de Debilitar',
+    'Weaken stacks': 'Acumulaciones de Debilitar',
+    'Area hit / radial knockback': 'Daño en área / empuje radial',
     'Enemy damage taken': 'Daño que recibe el enemigo',
     'Vulnerability duration': 'Duración de vulnerabilidad',
     'Slow duration': 'Duración de Lentitud',
@@ -1446,6 +1484,12 @@
     'Damage vs elites': 'Daño contra élites',
     'Push distance': 'Distancia de empuje',
     'Silence duration': 'Duración de Silencio',
+    'Recovery rules': 'Reglas de recuperación',
+    'Preparation time': 'Tiempo de preparación',
+    'Tap and Charged recover independently.': 'Normal y cargada se recuperan por separado.',
+    'Charged starts both recovery timers and requires both to be ready.':
+      'La cargada inicia ambas recuperaciones y requiere que ambas estén listas.',
+    'Caster silence': 'Silencio de la maga',
     'Healing per ally': 'Curación por aliado',
     'Self-healing': 'Autocuración',
     'Movement speed': 'Velocidad de movimiento',
@@ -1454,6 +1498,7 @@
     'Primary damage': 'Daño al objetivo principal',
     'Other targets': 'Daño a otros objetivos',
     'Taunt duration': 'Duración de provocación',
+    'Boss taunt duration': 'Duración de provocación de jefes',
     'Max targets': 'Máximo de objetivos',
     'Final arrow push': 'Empuje de la última flecha',
     'Damage: first / second / later': 'Daño: primero / segundo / siguientes',
@@ -1462,45 +1507,51 @@
     'Self-heal': 'Autocuración',
     'Party damage reduced': 'Daño al grupo reducido',
     'Ward duration': 'Duración de protección',
+    'Companion healing (% max HP)': 'Curación de compañeros (% PV máximos)',
+    'New ordinary status resistance': 'Resistencia a nuevos efectos ordinarios',
+    'Remaining Slow and Concussion reduced': 'Reducción de ralentización y conmoción restantes',
     'Sword combo; third hit cleaves': 'Combo de espada; el tercer golpe corta en área',
     'Fire a holy projectile': 'Dispara un proyectil sagrado',
     'Hit one foe; weaken its damage': 'Golpea a un enemigo y reduce su daño',
     'Holy Cleave: weaken a frontal group': 'Holy Cleave: debilita enemigos frente a ti',
-    'Raise your shield to reduce incoming damage': 'Alza el escudo para reducir el daño recibido',
+    'Raise your shield to reduce incoming damage and shorten new Slow effects':
+      'Alza el escudo para reducir el daño recibido y acortar las nuevas ralentizaciones',
+    'Concussion duration': 'Duración de Conmoción',
+    'New Slow duration and debt reduction': 'Reducción de duración y deuda de nuevas ralentizaciones',
     'Shield Bash: strike and push a cone': 'Shield Bash: golpea y empuja en cono',
     'No Skill 1 while raised; other damage ×0.6. Tap to lower; cooldown starts on lowering.':
       'Sin Habilidad 1 mientras está alzado; el resto del daño ×0,6. Toca para bajarlo; ahí empieza la recuperación.',
     'Dodgeable holy shot: hit + draw attention': 'Disparo sagrado esquivable: daño y provocación',
     'Grand Judgment: splash + group taunt': 'Grand Judgment: daño en área y provocación grupal',
-    'Boss taunt affects basic attacks briefly; scripted specials remain.':
-      'Provocar jefes afecta brevemente a sus ataques básicos; sus especiales continúan.',
+    'Boss taunt redirects new eligible attacks and specials; committed and fixed patterns remain.':
+      'La provocación de jefes redirige nuevos ataques y especiales elegibles; se mantienen los ataques ya iniciados y los patrones fijos.',
     'Damage nearby foes': 'Daña enemigos cercanos',
     'Consecrated Wave: wider damage and weaken': 'Consecrated Wave: más área de daño y debilitar',
     'Rush to a foe and strike': 'Acércate rápidamente a un enemigo y golpea',
     'Vanguard Impact: rush + short push wave': 'Vanguard Impact: avance y onda de empuje corta',
-    'Oath Strike: wider damage and weaken': 'Oath Strike: más área de daño y debilitar',
-    'Holy area damage, self-heal and nearby party ward':
-      'Daño sagrado en área, autocuración y protección de aliados cercanos',
-    'Last Bastion: bigger blast, self-heal, party ward and weaken':
-      'Last Bastion: más área, autocuración, protección del grupo y debilitar',
-    'No immunity. Ward and Shield Stance use only the stronger reduction.':
-      'Sin inmunidad. La protección y Shield Stance solo aplican la reducción más fuerte.',
+    'Oath Strike: wider damage and radial knockback': 'Oath Strike: más área de daño y empuje radial',
+    'Holy area damage, party healing and protective ward':
+      'Daño sagrado en área, curación del grupo y barrera protectora',
+    'Last Bastion: bigger blast, party healing, ward and partial cleanse':
+      'Último Bastión: más área, curación del grupo, barrera y purificación parcial',
+    'Wards resist new Slow, knockback and Concussion. Last Bastion shortens existing Slow and Concussion without refunding debt. No immunity.':
+      'Las barreras resisten nuevas ralentizaciones, empujes y conmociones. Último Bastión acorta las ralentizaciones y conmociones activas sin devolver deuda de reutilización. Sin inmunidad.',
     'Magic combo; third hit splashes': 'Combo mágico; el tercer golpe daña en área',
     'Arcane Beam: fire a powerful beam': 'Arcane Beam: dispara un rayo potente',
     'Hit and slow one foe': 'Golpea y ralentiza a un enemigo',
     'Frost Burst: damage and slow around the target':
       'Frost Burst: daño y lentitud alrededor del objetivo',
-    'Dodgeable bolt: stop one warned/aimed attack on hit':
-      'Proyectil esquivable: al acertar, interrumpe un ataque en preparación',
+    'Fast dodgeable bolt: interrupt a prepared special (not basic attacks or Rogue maneuvers) and temporarily suppress that boss or captain skill':
+      'Proyectil rápido y esquivable: interrumpe una habilidad especial en preparación (no ataques básicos ni maniobras de pícaro) y bloquea temporalmente esa habilidad del jefe o capitán',
     'Silence Field: block nearby special skills':
       'Silence Field: bloquea habilidades especiales cercanas',
-    'Silence affects you and companions too; basic attacks still work.':
-      'Silencio también os afecta a ti y a tus compañeros; los ataques básicos siguen funcionando.',
+    'The caster recovers after 0.75s. Enemies and companions remain silenced inside the field; basic attacks still work.':
+      'La maga se recupera tras 0,75 s. Enemigos y compañeros siguen silenciados dentro del campo; los ataques básicos siguen funcionando.',
     'Dodgeable bolt: damage and vulnerability': 'Proyectil esquivable: daño y vulnerabilidad',
     'Arcane Rupture: area damage and vulnerability':
       'Arcane Rupture: daño en área y vulnerabilidad',
-    'Fracture never stacks; the stronger effect applies.':
-      'La vulnerabilidad no se acumula; se aplica la más fuerte.',
+    'Fracture, Rupture and Cataclysm add their vulnerability percentages while active. Each technique refreshes its own duration; Fracture and Rupture recover independently.':
+      'Fractura, Ruptura y Cataclismo suman sus porcentajes de vulnerabilidad mientras estén activos. Cada técnica renueva su propia duración; Fractura y Ruptura se recuperan de forma independiente.',
     'Damage and push nearby foes': 'Daña y empuja a enemigos cercanos',
     'Force Wave: wider damage and stronger push': 'Force Wave: más área y empuje más fuerte',
     'Magic projectile + brief slow': 'Proyectil mágico y lentitud breve',
@@ -1511,8 +1562,8 @@
       'Explosión alrededor del objetivo; más daño al principal',
     'Arcane Cataclysm: bigger blast and brief vulnerability':
       'Arcane Cataclysm: explosión mayor y vulnerabilidad breve',
-    'No healing or immunity. Fracture is nonstacking.':
-      'Sin curación ni inmunidad. La vulnerabilidad no se acumula.',
+    'No healing or immunity. Cataclysm stacks additively with Fracture and Rupture.':
+      'Sin curación ni inmunidad. Cataclismo se acumula de forma aditiva con Fractura y Ruptura.',
     'Arrow combo; third hit fans out': 'Combo de flechas; el tercer golpe se abre en abanico',
     'Rapid Triple Shot: fire three arrows': 'Rapid Triple Shot: dispara tres flechas',
     'Two arrows slow one foe': 'Dos flechas ralentizan a un enemigo',
@@ -1555,6 +1606,7 @@
     'Radiant Strike': 'Golpe radiante',
     'Radiant Strike / Radiant Cross': 'Golpe radiante / Cruz radiante',
     'Arcane Beam / Wide Arcane Beam': 'Rayo arcano / Rayo arcano amplio',
+    'Mobile music / Rogue and nearby allied protection': 'Música en movimiento / protección de la Pícara y sus aliados cercanos',
     'Rapid Arrows / Hawk Interception': 'Flechas rápidas / Intercepción del halcón',
     'Self-taught from Rank 1; rescued specialists refine it.':
       'Aprendido por tu cuenta desde el rango 1; los especialistas rescatados lo perfeccionan.',
@@ -1570,27 +1622,27 @@
       'Combo mágico automático / rayo estrecho / rayo amplio',
     'Automatic bow combo / rapid arrows / hunting hawk':
       'Combo de arco automático / flechas rápidas / halcón cazador',
-    'Fire one focused holy projectile': 'Lanza un proyectil sagrado concentrado',
-    'Radiant Cross: two holy pulses along four arms':
-      'Cruz radiante: dos pulsos sagrados en cuatro brazos',
+    'Fire one focused holy projectile; inflict Concussion on eligible contact': 'Lanza un proyectil sagrado concentrado; inflige Conmoción al impactar a un enemigo elegible',
+    'Radiant Cross: two holy pulses along four arms; approaches the selected or nearest eligible enemy if needed':
+      'Cruz radiante: dos pulsos sagrados en cuatro brazos; se acerca al enemigo elegible seleccionado o más cercano si es necesario',
     'Fire one narrow Arcane Beam': 'Lanza un rayo arcano estrecho',
     'Wide Arcane Beam: hit every enemy along the broad line':
       'Rayo arcano amplio: golpea a todos los enemigos en la línea ancha',
     'Fire three rapid arrows at one foe': 'Dispara tres flechas rápidas a un enemigo',
-    'Hawk Interception: pursue one foe and stop an active retreat':
-      'Intercepción del halcón: persigue a un enemigo e interrumpe una retirada activa',
+    'Hawk Interception: automatically intercept an eligible retreat when ready; hold to launch manually':
+      'Intercepción del halcón: intercepta automáticamente una retirada válida cuando está lista; mantén para lanzarla manualmente',
     'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.':
       'Ataca independientemente en movimiento o en reposo. Tres golpes al mismo enemigo culminan en daño de área; las formas normal y cargada no reinician el combo.',
-    'Automatic Skill 1 basics attack independently. Tap for the normal technique. Hold to prepare the charged technique.':
-      'Los ataques básicos automáticos de la habilidad 1 funcionan aparte. Toca para la técnica normal; mantén para preparar la cargada.',
-    'Charged starts both recovery timers: short Tap and longer Charged. Tap returns after its own cooldown, even while Charged is still recovering. Tapping does not restart the charged lock. Charged needs both timers ready. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.':
-      'La cargada inicia las recuperaciones normal corta y cargada larga. La normal vuelve al acabar su recuperación, incluso si la cargada sigue ocupada. Usar normal no reinicia cargada; para cargar ambas deben estar listas. Toca para poner normal en cola o mantén brevemente para cargada. Un golpe fuerte interrumpe la preparación.',
+    'Automatic Skill 1 basics attack independently. Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.':
+      'Los ataques básicos automáticos de la habilidad 1 funcionan aparte. Toca para normal. Mantén al menos 0,35 s y suelta para cargada; la preparación termina automáticamente.',
+    'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.':
+      'Las formas mejoradas comparten recuperación: la cargada inicia ambos tiempos. Las formas tácticas distintas se recuperan de manera independiente; consulta el diario y la descripción del botón. Toca para poner normal en cola o mantén brevemente para cargada. Un golpe fuerte interrumpe la preparación.',
     'Automatic basics, Tap and Charged use this rank.':
       'Los ataques básicos, la normal y la cargada usan el mismo rango.',
     'Rank 1 is self-taught; rescued specialists refine it.':
       'El rango 1 lo aprendiste por tu cuenta; los especialistas rescatados lo perfeccionan.',
-    'Choose a skill. View automatic Skill 1 basics, Tap and Charged effects with independent recovery.':
-      'Elige una habilidad. Consulta los ataques básicos automáticos, la normal y la cargada, con recuperaciones independientes.',
+    'Choose a skill to see what it does, how long it takes to recover and what improves at the next rank.':
+      'Elige una habilidad para ver qué hace, cuánto tarda en volver a estar disponible y qué mejora al subir de rango.',
     'Also improves automatic basics.': 'También mejora los ataques básicos automáticos.',
     'Basic attack interval': 'Intervalo de ataque básico',
     'Damage per pulse': 'Daño por pulso',
@@ -1621,7 +1673,145 @@
     'Help & Credits': 'Ayuda y créditos',
     'Try recovery': 'Intentar recuperar',
   });
+  // The Journal, rank preview and instructors use the same skill cards.
+  Object.assign(spanishText, {
+    "Slow, Silence, interruption and protection": "Ralentización, silencio, interrupción y protección",
+    "Teacher ranks · companion skills": "Rangos de los instructores · habilidades de tus compañeros",
+    "Maximum rank": "Rango máximo",
+    "Mira the Village Instructor": "Mira, instructora de la aldea",
+    "Sela the Frontier Instructor": "Sela, instructora de la frontera",
+    "Orin the Highland Instructor": "Orin, instructor de las tierras altas",
+    "Lyss the Advanced Instructor": "Lyss, instructora avanzada",
+    "Tovan the Final Instructor": "Tovan, instructor final",
+    "This rank applies to both the normal and charged forms.": "Este rango se aplica tanto a la forma normal como a la cargada.",
+    "You need an enemy in reach. You and nearby companions keep the bonus even if you move apart. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.": "Necesitas un enemigo a tu alcance. Tú y tus compañeros cercanos conservan la bonificación aunque se separen. Contra un jefe o capitán, empieza a cargar cuando ya estés en combate. Si lo haces antes, el enemigo desviará el daño de la forma cargada.",
+    "Your companions keep the bonus if they move away after you play.": "Tus compañeros conservan la bonificación aunque se alejen después de que toques.",
+    "Play while the enemy is preparing an attack. The charged form also silences ordinary enemies. They can still use basic attacks. Bosses and captains resist the silence.": "Toca mientras el enemigo prepara el ataque. La forma cargada también silencia a los enemigos comunes, que aún pueden usar ataques básicos. Los jefes y los capitanes resisten el silencio.",
+    "Both fields follow you and can overlap. Companions benefit even if they enter after activation. They lose the benefit as soon as they leave. You can start a fight with a boss using the violet field.": "Las dos zonas te siguen y pueden superponerse. Tus compañeros reciben el beneficio aunque entren después. En cuanto salen, lo pierden. Puedes iniciar el combate contra un jefe con la zona violeta.",
+    "Play just after the enemy uses a skill. Once the skill is ready, it is too late to delay it.": "Toca justo después de que el enemigo use una habilidad. Si ya la tiene lista, no podrás retrasarla.",
+    "Even if you cannot push an enemy back, you can still weaken it.": "Aunque no puedas hacer retroceder a un enemigo, puedes debilitarlo.",
+    "Last Laugh keeps ordinary enemies from using special skills. Bosses and captains are immune to this silence. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.": "Last Laugh impide que los enemigos comunes usen habilidades especiales. Los jefes y los capitanes son inmunes a este silencio. Contra un jefe o capitán, empieza a cargar cuando ya estés en combate. Si lo haces antes, el enemigo desviará el daño de la forma cargada.",
+    "Third-hit splash reach": "Alcance del tercer golpe",
+    "Third-hit cleave angle": "Ángulo de barrido del tercer golpe",
+    "Sundering Strike": "Golpe Hendidor",
+    "Shield Stance": "Postura de Escudo",
+    "Defense / shield knockback": "Defensa / empuje con el escudo",
+    "Judgment": "Juicio",
+    "Taunt / group taunt": "Provocación individual / en grupo",
+    "Holy Area": "Área Sagrada",
+    "Area hit / weakening wave": "Daño en área / onda debilitante",
+    "Vanguard Rush": "Avance de Vanguardia",
+    "Approach / impact push": "Acercamiento / empuje al impactar",
+    "Holy Assault": "Asalto Sagrado",
+    "Sanctuary Oath": "Juramento del Santuario",
+    "Party ward / Last Bastion": "Protección del grupo / Último Bastión",
+    "Frost Bolt": "Proyectil de Escarcha",
+    "Spell Interrupt": "Interrupción de Hechizo",
+    "Interrupt / silence field": "Interrupción / campo de silencio",
+    "Boss or captain skill suppression": "Tiempo que el jefe o capitán queda sin poder usar esa habilidad",
+    "Other interrupt recovery": "Tiempo de recuperación de los demás enemigos",
+    "Arcane Fracture": "Fractura Arcana",
+    "Vulnerability / group rupture": "Vulnerabilidad individual / en grupo",
+    "Force Pulse": "Pulso de Fuerza",
+    "Push / wider force wave": "Empuje / onda de mayor alcance",
+    "Magic Shot": "Disparo Mágico",
+    "Slowing shot / focused beam": "Disparo que ralentiza / rayo concentrado",
+    "Arcane Chain": "Cadena Arcana",
+    "Chain / wider chainstorm": "Cadena / tormenta de mayor alcance",
+    "Astral Detonation": "Detonación Astral",
+    "Area burst / brief fracture": "Explosión en área / vulnerabilidad breve",
+    "Pinning Shot": "Disparo Inmovilizador",
+    "Self-Heal": "Curación Propia",
+    "Personal / party healing": "Curación propia / del grupo",
+    "Movement Haste": "Celeridad de Movimiento",
+    "Personal speed / companion rally": "Velocidad propia / arenga a tus compañeros",
+    "Arrow Volley": "Descarga de Flechas",
+    "Area arrows / slowing rain": "Flechas en área / lluvia que ralentiza",
+    "Repelling Shot": "Disparo Repulsivo",
+    "Single push / repelling volley": "Empuje con una flecha / descarga",
+    "Piercing Arrow": "Flecha Perforante",
+    "Pierce / slowing piercing burst": "Perforación / perforación con ralentización",
+    "Hunter’s Salvo": "Salva del Cazador",
+    "Multi-target / grand hunt": "Varios objetivos / Gran Cacería",
+    "Bell burst / basic-damage refrain for Rogue and companions": "Campanada / mejora de los ataques básicos del grupo",
+    "Primary combo damage": "Daño al objetivo principal por golpe",
+    "Secondary combo damage": "Daño a cada objetivo secundario por golpe",
+    "Reach / normal pulse radius": "Alcance y radio de la campanada",
+    "Third-hit pulse radius": "Radio de la tercera campanada",
+    "Critical-only self / ally basic-damage bonus": "Bonificación al daño básico del grupo tras un crítico",
+    "Critical-only boon duration": "Duración de la bonificación tras un crítico",
+    "Perform a self-centered pulse, harming foes and boosting Rogue's and nearby allies' basics": "La campanada daña a los enemigos cercanos y mejora tus ataques básicos y los de tus compañeros en el área.",
+    "Area radius": "Radio",
+    "Maximum enemy hits": "Máximo de enemigos alcanzados",
+    "Your / companion basic-hit bonus": "Bonificación al daño básico del grupo",
+    "Your / companion boon duration": "Duración de la bonificación del grupo",
+    "Critical boon duration": "Duración de la bonificación con un crítico",
+    "Raise a Racket: larger self-centered pulse, stronger basics for Rogue and nearby allies": "Raise a Racket llega más lejos y aumenta aún más el daño de tus ataques básicos y los de tus compañeros cercanos.",
+    "Slow / Quickstep": "Ralentización / paso ligero",
+    "Maximum hostile targets": "Máximo de enemigos",
+    "Your / companion boon": "Duración del beneficio para el grupo",
+    "Enemy Slow": "Duración de la ralentización",
+    "Your / companion movement": "Velocidad de movimiento del grupo",
+    "Your / companion cooldown recovery": "Velocidad de recuperación de habilidades del grupo",
+    "Critical enemy Slow": "Ralentización con un crítico",
+    "Can't Dance: wider Slow and stronger movement/recovery for Rogue and nearby allies": "Can't Dance abarca más terreno y aumenta aún más la velocidad de movimiento y de recuperación de habilidades del grupo.",
+    "Interrupt / preparation protection": "Interrupción / protección durante la preparación",
+    "Interrupt foes and protect Rogue's and nearby allies' charged preparations": "Interrumpes los ataques que se están preparando y proteges la preparación de tus habilidades cargadas y las de tus compañeros cercanos.",
+    "Interrupted enemy cooldown": "Recuperación mínima tras la interrupción",
+    "Silence against ordinary enemies": "Silencio contra enemigos comunes",
+    "Your / companion cast protection": "Protección durante la preparación",
+    "Critical interrupt cooldown": "Recuperación mínima tras una interrupción crítica",
+    "Critical enemy Hush": "Silencio con un crítico",
+    "Enemy wither / Rogue and allied Mending": "Daño y curación a lo largo del tiempo",
+    "Total Wither damage": "Daño total por enemigo",
+    "Enemy Wither damage cap": "Límite de daño por enemigo",
+    "Enemy healing reduced": "Reducción de la curación enemiga",
+    "Total healing per recipient": "Curación total por persona",
+    "Other incoming heals increased": "Aumento de la curación recibida de otras fuentes",
+    "Total healing on a critical": "Curación total con un crítico",
+    "Rotten Chorus: stronger wither and healing benefits for Rogue and nearby allies": "Rotten Chorus aumenta el daño a los enemigos y la curación que reciben tú y tus compañeros cercanos.",
+    "The golden field slows enemies. The Rogue and companions inside it resist Slow.": "La zona dorada ralentiza a los enemigos. Dentro de ella, la ralentización te afecta menos a ti y a tus compañeros.",
+    "Slow per pulse": "Ralentización por pulso",
+    "Inside Slow penalty resistance": "Resistencia a la ralentización dentro de la zona",
+    "Inside received damage reduction": "Reducción del daño recibido dentro de la zona",
+    "Damage per field pulse": "Daño por pulso",
+    "Maximum active fields": "Máximo de zonas activas",
+    "Briar Boogie slows and damages enemies. The Rogue and companions inside the wider violet field resist Slow and take less damage.": "Briar Boogie crea una zona violeta más amplia que daña y ralentiza a los enemigos. Dentro de ella, tú y tus compañeros reciben menos daño y la ralentización les afecta menos.",
+    "Critical damage reduction": "Reducción del daño con un crítico",
+    "Cooldown debt / Borrowed Time": "Retraso de habilidades enemigas / recuperación del grupo",
+    "Enemy cooldown debt": "Tiempo añadido a la recuperación del enemigo",
+    "Your / companion special recovery": "Velocidad de recuperación de las habilidades especiales del grupo",
+    "Critical cooldown debt": "Tiempo añadido con un crítico",
+    "Time Out delays enemies longer and helps the Rogue and nearby allies recover their special skills faster.": "Time Out prolonga el retraso y permite que tú y tus compañeros cercanos recuperen antes sus habilidades especiales.",
+    "Push + Weaken / Firm Footing": "Empuje y debilitamiento / aumento del daño del grupo",
+    "Displace and weaken foes; bolster Rogue's and nearby allies' strikes": "Empujas y debilitas a los enemigos. Tú y tus compañeros cercanos hacen más daño.",
+    "Enemy push": "Distancia de empuje",
+    "Enemy Weaken": "Duración del debilitamiento",
+    "Your / companion outgoing damage": "Aumento del daño del grupo",
+    "Critical outgoing damage bonus": "Aumento del daño del grupo con un crítico",
+    "Panic Party: wider shove/Weaken and stronger Rogue and ally damage": "Panic Party empuja y debilita a más distancia y aumenta aún más el daño que hacen tú y tus compañeros cercanos.",
+    "Critical Weaken duration": "Duración del debilitamiento con un crítico",
+    "Enemy blast / Rogue and allied Finale": "Explosión / mejora de críticos y habilidades especiales",
+    "Enemy damage per hit": "Daño por enemigo",
+    "Your / companion critical chance": "Probabilidad de crítico del grupo",
+    "Your / companion special damage": "Daño de las habilidades especiales del grupo",
+    "Each bell strike can hit your target and two nearby enemies. The third reaches farther and can hit five in all. A critical hit briefly boosts basic attacks for the Rogue and nearby companions. Charm normally has a 12% chance on eligible primary contact before damage, even on a would-be killing blow.": "Cada campanada puede alcanzar a tu objetivo y a dos enemigos más. La tercera llega más lejos y alcanza hasta cinco en total. Un crítico mejora por unos instantes tus ataques básicos y los de tus compañeros cercanos. Si puedes encantar al objetivo principal, normalmente tienes un 12 % de probabilidad de hacerlo antes de causarle daño, incluso si el golpe iba a matarlo.",
+    "Slow nearby enemies. The Rogue and nearby companions move faster and recover skills sooner.": "Ralentizas a los enemigos cercanos. Tú y tus compañeros en el área se mueven más rápido y recuperan antes sus habilidades.",
+    "Enemies lose health over time and receive less healing. The Rogue and nearby companions regain health and receive more healing.": "Los enemigos pierden vida y reciben menos curación. Tú y tus compañeros cercanos recuperan vida y reciben más curación.",
+    "Delay enemy skills that are still recovering. The Rogue and nearby companions recover special skills faster.": "Retrasas las habilidades enemigas que están en recuperación. Tú y tus compañeros cercanos recuperan antes las habilidades especiales.",
+    "Damage nearby enemies. The Rogue and nearby companions gain critical chance and deal more damage with special skills.": "Dañas a los enemigos cercanos. Aumentan la probabilidad de crítico y el daño de las habilidades especiales de todo el grupo en el área.",
+    "Last Laugh deals more damage, silences ordinary enemies and strengthens the bonuses for the Rogue and nearby companions.": "Last Laugh causa más daño, silencia a los enemigos comunes y mejora aún más los críticos y las habilidades especiales del grupo.",
+    "Shut the Band Up reaches farther, silences ordinary enemies and protects the Rogue and nearby companions longer.": "Shut the Band Up llega más lejos, silencia a los enemigos comunes y prolonga la protección del grupo.",
+    "Field duration": "Duración de la zona musical",
+    "The damage and healing shown are spread over the whole song. You cannot revive a fallen companion. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.": "El daño y la curación se reparten a lo largo de la canción. Las cifras corresponden al total. No puedes revivir a un compañero caído. Contra un jefe o capitán, empieza a cargar cuando ya estés en combate. Si lo haces antes, el enemigo desviará el daño de la forma cargada."
+  });
   function translateSegment(piece) {
+    // Rank previews join two formatted values. Translate both sets of units.
+    if (/^\d+(?:\.\d+)?(?: HP|% HP, capped|% bonus|% max HP)/.test(piece))
+      return piece.replaceAll(' HP before defenses', ' PV antes de las defensas')
+        .replaceAll('% HP, capped', '% de los PV máximos, con límite')
+        .replaceAll('% max HP', '% de los PV máximos')
+        .replaceAll('% bonus', '% adicional').replaceAll(' HP', ' PV');
     if (chronicleTranslations.has(piece)) return chronicleTranslations.get(piece);
     // Announcement index titles use a 64-character preview of the original card.
     const chroniclePreview =
@@ -1658,7 +1848,7 @@
     // Level-up learning cues are dynamic; translate their current numeric value,
     // without changing the Campaign's authored event or milestone mechanics.
     const levelGrowth =
-      /^Level (\d+)! (Fortitude|Agility|Arcane Power) improved\. Training point available — press C or use Discipline Training\.$/.exec(
+      /^Level (\d+)! (Fortitude|Agility|Arcane Power|Mischief) improved\. Training point available\.$/.exec(
         piece,
       );
     if (levelGrowth)
@@ -1666,19 +1856,23 @@
         '¡Nivel ' +
         levelGrowth[1] +
         '! ' +
-        { Fortitude: 'Fortaleza', Agility: 'Agilidad', 'Arcane Power': 'Poder arcano' }[
+        { Fortitude: 'Fortaleza', Agility: 'Agilidad', Mischief: 'Travesura', 'Arcane Power': 'Poder arcano' }[
           levelGrowth[2]
         ] +
-        ' mejorado. Punto de entrenamiento disponible: pulsa C o entra en Entrenamiento de disciplinas.'
+        ' mejorado. Tienes un punto de talento.'
       );
     if (/^LEVEL \d+$/.test(piece)) return piece.replace('LEVEL ', 'NIVEL ');
     if (piece === 'Training point available') return 'Punto de entrenamiento disponible';
     if (/^Search /.test(piece)) return piece.replace('Search ', 'Investigar ');
-    if (/^(Learn|Train) /.test(piece) && !spanishText[piece])
+    if (/^(Learn|Train) /.test(piece) && !spanishText[piece]) {
+      const name = piece.slice(6);
+      if (Object.prototype.hasOwnProperty.call(spanishText, name))
+        return (piece.startsWith('Learn ') ? 'Aprender ' : 'Entrenar ') + spanishText[name];
       return piece
         .replace(/^Learn /, 'Aprender ')
         .replace(/^Train /, 'Entrenar ')
         .replace('Expedition Skill', 'Expedición');
+    }
     if (/^Expedition Skill/.test(piece)) return piece.replace('Expedition Skill', 'Expedición');
     if (/^Rank /.test(piece)) return piece.replace('Rank ', 'Rango ');
     if (/^Instructor limit: Rank /.test(piece))
@@ -1686,7 +1880,7 @@
     if (/^Skill \d+$/.test(piece)) return piece.replace('Skill ', 'Habilidad ');
     if (/^\d+% inheritance/.test(piece)) return piece.replace('inheritance', 'herencia');
     if (/^Next instructor: /.test(piece))
-      return piece.replace('Next instructor: ', 'Siguiente instructor: ');
+      return 'Siguiente instructor: ' + tr(piece.slice('Next instructor: '.length));
     if (/% bonus/.test(piece)) return piece.replaceAll('% bonus', '% adicional');
     if (/^Next: /.test(piece)) return piece.replace('Next: ', 'Siguiente: ');
     if (/^Visit /.test(piece)) return piece.replace('Visit ', 'Visita a ');
@@ -1823,6 +2017,12 @@
     if (/^Return to /.test(piece)) return piece.replace('Return to ', 'Regresar a ');
     if (/^Awakening · /.test(piece))
       return piece.replace('Awakening', 'Despertar').replace('defeated', 'derrotados');
+    // Quest summaries reach this translator one middle-dot segment at a time.
+    if (/^\d+\/\d+ rescued$/.test(piece)) return piece.replace('rescued', 'rescatados');
+    if (piece === 'Captive freed') return 'Rescate completado';
+    if (piece.endsWith(' still captive'))
+      return 'Pendiente de rescate: ' + piece.split(' still captive')[0].split(' the ')[0];
+    if (piece === 'clear the field dungeon guardians') return 'Derrota a los guardianes de la mazmorra.';
     if (/^Specialists rescued · /.test(piece))
       return piece
         .replace('Specialists rescued', 'Especialistas rescatados')
@@ -1872,7 +2072,6 @@
         localStorage.setItem(languageKey, language);
       } catch (_) {}
     }
-    $('menu-button').firstChild.textContent = language === 'es' ? '☰ Menú ' : '☰ Menu ';
     refreshUpdateNotice();
     $('talent-button').firstChild.textContent =
       language === 'es' ? 'Entrenamiento · ' : 'Training · ';
@@ -1922,6 +2121,14 @@
     saveTimer = 0,
     hudTimer = 0,
     adaptiveHudState = null,
+    townOwner = null,
+    insideTown = false,
+    commandDeadline = 0,
+    commandTimer = null,
+    commandZone = null,
+    commandHeld = false,
+    commandContacts = new Map(),
+    barracksGuideProbe = null,
     focused = true,
     paused = false,
     charge = null,
@@ -2016,11 +2223,11 @@
     button.textContent = tr('Update available');
     button.setAttribute('aria-label', tr('Install available game update'));
     button.disabled = appUpdateBusy || appReloadRequested;
-    $('menu-button').classList.toggle('update-ready', appUpdateReady);
-    $('menu-button').setAttribute(
-      'aria-label',
-      tr('Open game menu') + (appUpdateReady ? ' · ' + tr('Update available') : ''),
-    );
+    const heroPanel = $('menu-button'),
+      label = tr('Open game menu') + (appUpdateReady ? ' · ' + tr('Update available') : '');
+    heroPanel.classList.toggle('update-ready', appUpdateReady);
+    heroPanel.setAttribute('aria-label', label);
+    heroPanel.title = label + ' · Esc';
   }
   // Only the pre-title startup gate and an explicit Install action may check.
   // A browser-driven updatefound event can still expose a ready, opt-in update.
@@ -2492,7 +2699,9 @@
     const key = input.key('map');
     return input.actionFor('KeyM') === 'map' && key !== 'M' ? key + ' / M' : key;
   }
+  const pixiQuality = { preset: false, particles: true };
   const rendererSetup = {
+    getPixiPreset: () => pixiQuality.preset,
     getGame: () => game,
     platform,
     chargePresentation,
@@ -2529,7 +2738,6 @@
     renderResolution.preference,
   );
   const pixiQualityKey = 'azeroth-pixi-quality-v1';
-  const pixiQuality = { preset: false, particles: true };
   try {
     const saved = JSON.parse(localStorage.getItem(pixiQualityKey));
     if (typeof saved?.preset === 'boolean') pixiQuality.preset = saved.preset;
@@ -2650,17 +2858,8 @@
           getOptimizationMode: () => false,
           getAtmosphericParticles: () => !pixiQuality.preset && pixiQuality.particles,
           getDiagnosticRecording: () => rendererDiagnosticActive,
-          onPreparationProgress: ({ prepared, total }) => {
-            // One loading surface throughout decode, terrain tiles and GPU
-            // uploads; the count shows actual completed terrain tiles.
-            const message =
-              language === 'es'
-                ? 'Preparando terreno ' + prepared + '/' + total + '…'
-                : 'Preparing terrain ' + prepared + '/' + total + '…';
-            if (titleLoading && $('title-loading')) $('title-loading').textContent = message;
-            else if (sceneTransition && $('scene-loading-text'))
-              $('scene-loading-text').textContent = message;
-          },
+          onLoadingStage: (phase, info) => startup?.loading?.(phase, info),
+          // Terrain tiles are one part of the work. Keep counts in the report.
           onFailure: (failure) => {
             graphicsController?.webglFailed(failure);
             const recovery = graphicsController?.status();
@@ -2693,15 +2892,17 @@
     ];
     return counters.map((value) => Number.isFinite(value) ? value : 0).join(':');
   }
-  function awaitResponsiveGraphics(pending) {
+  function awaitResponsiveGraphics(pending, entry) {
+    const trace = startup?.loading?.('graphics-guard', { entry, zone: game.zoneId });
     return new Promise((resolve) => {
       let finished = false, timer = null;
       let lastActivity = Date.now();
       let progress = graphicsProgressStamp();
-      const finish = (ready) => {
+      const finish = (ready, reason) => {
         if (finished) return;
         finished = true;
         if (timer !== null) clearTimeout(timer);
+        trace?.(ready === true ? 'ready' : reason === 'no-progress' ? 'timeout' : 'stopped', { reason });
         resolve(ready === true);
       };
       const check = () => {
@@ -2709,7 +2910,7 @@
         if (document.hidden || !focused) {
           // Hidden/blurred preparation is already cancelled by the renderer
           // guard. Do not leave an independent timer active in the background.
-          finish(false);
+          finish(false, document.hidden ? 'hidden' : 'blurred');
           return;
         }
         const current = graphicsProgressStamp();
@@ -2717,7 +2918,7 @@
           progress = current;
           lastActivity = Date.now();
         } else if (Date.now() - lastActivity >= GPU_PREPARATION_IDLE_MS) {
-          finish(false);
+          finish(false, 'no-progress');
           return;
         }
         timer = setTimeout(check, 10_000);
@@ -2798,6 +2999,7 @@
       snapshot.recoveryPaused &&
       snapshot.preferredRenderer === 'webgl2' &&
       started;
+    gpuTrialPanel.classList.toggle('recovery-paused', held);
     gpuTrialHint.hidden = held;
     // A launch remains one visible title-screen preparation, including
     // Pixi initialization and the actual saved arrival's GPU uploads.
@@ -2858,7 +3060,7 @@
           };
           // Select explicit quality before Pixi creates its backing surfaces.
           if (!setOptimizationActive(false, 'pixi-prepare')) resize('pixi-prepare');
-          return awaitResponsiveGraphics(pixiGame.prepare());
+          return awaitResponsiveGraphics(pixiGame.prepare(), 'activation');
         },
         getFailureDetails: () => pixiGame.failureDetails?.() || null,
         // Do not rebuild a GPU scene while the player is moving or enemies
@@ -3032,6 +3234,14 @@
     openMenu,
     closeMenu,
     practiceRecall,
+    skipLessons() {
+      game.skipTutorial();
+      recallPractice = null;
+      if (questGuide?.id === 'quest-barracks' || questGuide?.id?.startsWith('quest-tutorial-'))
+        clearWaypoint();
+      closeMenu();
+      updateHUD();
+    },
     showMap,
     finaleMenu,
     storyNavigate,
@@ -3245,7 +3455,437 @@
       !game.s.challenge.gameOver
     );
   }
-  // Settings owns remapping. How-to-play guidance lives under title Help & Credits.
+  // Optional, campaign-local onboarding facts use the existing v4 discovery map.
+  // Old saves are deliberately not opted in. No lesson authorizes a gameplay action.
+  const npePrefix = 'npe:v1:';
+  let npeArrivalOwner = null;
+  function npeEnabled() {
+    return game.s.discovered[npePrefix + 'enabled'] === true && !game.tutorialSkipped();
+  }
+  function npeDone(lesson) {
+    return game.s.discovered[npePrefix + lesson] === true;
+  }
+  function markNpe(...lessons) {
+    if (!started || !npeEnabled()) return;
+    // Persist with the next ordinary campaign save. Teaching must not
+    // introduce an extra synchronous storage write in a combat frame.
+    for (const lesson of lessons)
+      if (!npeDone(lesson)) game.s.discovered[npePrefix + lesson] = true;
+  }
+  // The reordered lessons are opt-in for deliberately created new adventures.
+  // Never hide previously available controls on an existing v4 save.
+  function guidedRogueOpening() {
+    return npeEnabled() && npeDone('guidedSequence') && game.hero.class === 'rogue' &&
+      game.definition().id === 'vale' && !game.s.quests['quest-barracks']?.paid;
+  }
+  function rememberFirstCharm() {
+    if (guidedRogueOpening() && !npeDone('firstCharm') &&
+        game.s.party.some((u) => game.isCharmedCompanion(u)))
+      markNpe('firstCharm');
+  }
+  function guidedRogueCharmPending() {
+    return guidedRogueOpening() && !npeDone('firstCharm') && !npeDone('charmBypass') &&
+      !npeDone('combatIntro') && !npeDone('manual');
+  }
+  function guidedSkillPractice(step = game.captainPracticeStep()) {
+    return npeEnabled() && (step === 'practice-normal' || step === 'practice-charged');
+  }
+  function queueNpeArrival() {
+    if (!npeEnabled() || npeDone('arrival') || npeArrivalOwner === game) return;
+    npeArrivalOwner = game;
+    const es = language === 'es';
+    game.notice(
+      es ? 'Tu aventura comienza' : 'Your adventure begins',
+      9,
+      es
+        ? 'El Señor Oscuro ha capturado a los especialistas que entrenan y equipan a los aventureros. Rescátalos para hacerte más fuerte. Habla con el capitán de Greenwood.'
+        : 'The Dark Lord has captured the specialists who train and equip adventurers. Free them to grow stronger. Speak with the Captain of Greenwood.',
+      undefined,
+      { tutorialArrival: true },
+    );
+  }
+  function observeNpeCombat(events) {
+    if (
+      !events.length ||
+      !started ||
+      !npeEnabled() ||
+      (npeDone('basic') && npeDone('manual') &&
+        (!npeDone('guidedSequence') || (npeDone('tap') && npeDone('charged'))) &&
+        ((game.s.expeditionRank || 1) < 3 || npeDone('doctrine')))
+    )
+      return;
+    const lessons = new Set();
+    for (const e of events) {
+      if (e.type === 'squadDoctrine' && (game.s.expeditionRank || 1) >= 3)
+        lessons.add('doctrine');
+      if (e.type === 'rogueCharm' && e.actor === 'hero' &&
+          game.s.charmCaptures?.[e.companionId])
+        lessons.add('firstCharm');
+      if (e.actor !== 'hero' || e.slot !== 1 || e.reactiveHawk) continue;
+      if (e.type === 'rogueBellBasic' || (e.type === 'heroSkillCast' && e.automaticBasic)) {
+        lessons.add('basic');
+      } else if (e.type === 'rogueBellSkill1' || e.type === 'heroSkillCast') {
+        lessons.add('manual');
+        lessons.add(e.charged || e.form === 'charged' ? 'charged' : 'tap');
+      }
+    }
+    if (lessons.size) markNpe(...lessons);
+  }
+  function npeNearbyHostiles() {
+    const range = 680;
+    return game.zone().enemies.filter(
+      (e) =>
+        e.hp > 0 &&
+        !e.neutral &&
+        !e.returning &&
+        !game.attackResetProtected(e) &&
+        game.tacticalDirectTargetable(e) &&
+        Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range &&
+        visibleHostile(e),
+    );
+  }
+  function npeFirstTarget(slot) {
+    if (
+      slot !== 1 ||
+      !npeEnabled() ||
+      (npeDone('manual') && !guidedSkillPractice()) ||
+      game.definition().id !== 'vale' ||
+      game.hero.order?.navigation ||
+      game.hero.order?.tapNPC != null
+    )
+      return null;
+    const selected = game.selectedHeroTarget();
+    if (selected) return selected;
+    // First-use assistance is bounded to visible ordinary hostiles. Native
+    // elite initiation, route, charge and cooldown rules remain authoritative.
+    return (
+      npeNearbyHostiles()
+        .filter((e) => e.type !== 'boss' && !e.captain && !e.roomCaptain)
+        .sort(
+          (a, b) =>
+            Math.hypot(a.x - game.hero.x, a.y - game.hero.y) -
+            Math.hypot(b.x - game.hero.x, b.y - game.hero.y),
+        )[0] || null
+    );
+  }
+  function npeManualCast(slot) {
+    const target = npeFirstTarget(slot);
+    return target
+      ? game.cast(slot, target.id, false, null, false, true)
+      : game.cast(slot, undefined, false);
+  }
+  function adaptivePhone() {
+    return platform.mode === 'phone' && input.preferences.hudStyle === 'adaptive';
+  }
+  // An edge, not a blanket ban on keyboard actions in town. Check both
+  // sides of movement and before a release can resolve between frames.
+  function syncTownEntry() {
+    const town = game.inTownProtection();
+    const entering = town && (townOwner !== game || !insideTown);
+    townOwner = game;
+    insideTown = town;
+    if (entering) {
+      queuedCharges.clear();
+      if (game.hero.order?.type === 'skill-approach') {
+        game.hero.order = null;
+        game.hero.path = [];
+      }
+      cancelCharge(false);
+    }
+    return town;
+  }
+  function resetCommands() {
+    if (commandTimer !== null) clearTimeout(commandTimer);
+    commandTimer = null;
+    commandDeadline = 0;
+    commandHeld = false;
+    commandZone = null;
+    commandContacts.clear();
+  }
+  function releaseCommands() {
+    if (!commandHeld) return;
+    commandHeld = false;
+    commandDeadline = performance.now() + 4000;
+    commandTimer = setTimeout(function expire() {
+      const remaining = commandDeadline - performance.now();
+      if (remaining > 0) commandTimer = setTimeout(expire, remaining);
+      else if (activePlay() && adaptivePhone()) updateHUD();
+    }, 4000);
+  }
+  function presentPhoneActions(town, lesson, practice, recalling) {
+    if (commandZone && (commandZone !== game.zone() || !activePlay())) resetCommands();
+    const now = performance.now();
+    const reveal = commandHeld || now < commandDeadline;
+    const introduced = !npeEnabled() || npeDone('combatIntro') ||
+      ['manualInput', 'manual', 'queued', 'targetCycle', 'targetLock'].some(npeDone);
+    const show = (id, visible, prominent) => {
+      const el = $(id);
+      el.classList.toggle('hud-concealed', !visible);
+      el.classList.toggle('hud-muted', visible && !prominent);
+    };
+    const danger = adaptiveHudState.pressure;
+    // Heal shares the grid but has its own availability and emphasis.
+    for (let slot = 1; slot <= 8; slot++)
+      show('skill-' + slot, !town && introduced && !guidedRogueCharmPending(),
+        danger || lesson?.control === 'skill-1');
+    show('quick-items', !town, danger || game.hero.hp < game.hero.maxHp || !!game.queuedRangerHeal());
+    for (const id of ['target-button', 'recall-button', 'squad-button']) {
+      const target = id === 'target-button';
+      const recall = id === 'recall-button';
+      const required = recall && practice;
+      const held = (target && !!targetPress) || [...commandContacts.values()].includes(id);
+      const active = lesson?.control === id || (recall && recalling);
+      show(id, required || (!town && (reveal || held || active)), danger || required || held || active);
+    }
+  }
+  function npeHint() {
+    if (!activePlay() || game.hero.hp <= 0 || game.peace) return null;
+    const town = game.inTownProtection();
+    const es = language === 'es';
+    const say = (en, spanish) => (es ? spanish : en);
+    const phone = platform.mode === 'phone';
+    rememberFirstCharm();
+    const charmLesson =
+      game.hero.class === 'rogue' &&
+      game.tutorialStage() === 'charm' &&
+      !game.s.party.some((u) => game.isCharmedCompanion(u))
+        ? {
+            charmLesson: true,
+            wideCharmLesson: phone && town,
+            text: say('Your first companion', 'Tu primer compañero') + '\n' +
+              say(
+                "Leave town and look for a monster. Get close enough to attack it automatically with your bell. If you don't manage to charm it, try another one.",
+                'Sal del pueblo y busca algún monstruo. Acércate lo suficiente para atacarlo automáticamente con tu cascabel. Si no consigues encantarlo, prueba con otro.',
+              ),
+          }
+        : null;
+    // The Captain quest is independent of the new-game-only NPE enrollment.
+    if (!npeEnabled()) return charmLesson;
+    // A player can leave the starting region before their first lesson.
+    // Keep the same visible-hostile trigger without replaying arrival cues.
+    const openingRegion = game.definition().id === 'vale';
+    if (!openingRegion && (!adaptivePhone() || npeDone('combatIntro'))) return charmLesson;
+    if (town && charmLesson) return charmLesson;
+    if (guidedRogueCharmPending() && !town) {
+      if (charmLesson) return {
+        charmLesson: true,
+        text: say(
+          'Basic attacks\nApproach a monster to attack it automatically with your bell. Only these attacks can charm it.',
+          'Ataques básicos\nAcércate a un monstruo para atacarlo automáticamente con tu cascabel. Solo estos ataques pueden encantarlo.',
+        ),
+      };
+      return { text: say('Speak to the Captain in town.', 'Habla con el capitán en el pueblo.') };
+    }
+    const practice = game.captainPracticeStep();
+    if (guidedSkillPractice(practice) && !town) {
+      const key = phone ? 'ATK' : input.key('skill1');
+      const normal = practice === 'practice-normal';
+      const nearby = npeNearbyHostiles();
+      if (nearby.length || game.hero.class === 'rogue') markNpe('combatIntro');
+      if (!nearby.length) return {
+        text: say('Find another monster to practice your skills.',
+          'Busca otro monstruo para practicar tus habilidades.'),
+      };
+      return {
+        control: 'skill-1',
+        text: normal
+          ? say(
+              'Your basic attacks continue automatically. Tap ' + key + ' to use a normal skill.',
+              'Tus ataques básicos siguen siendo automáticos. Pulsa ' + key + ' para usar una habilidad normal.',
+            )
+          : say(
+              'Hold ' + key + ' until the skill is charged, then release it.',
+              'Mantén pulsado ' + key + ' hasta que se cargue la habilidad y luego suéltalo.',
+            ),
+      };
+    }
+    if (guidedSkillPractice(practice) && town) return {
+      sequenceLesson: true,
+      text: say('Leave town to practice your skills.', 'Sal del pueblo para practicar tus habilidades.'),
+    };
+    if (practice === 'return-captain')
+      return { sequenceLesson: true,
+        text: say('Return to the Captain.', 'Regresa a ver al capitán.') };
+    if (practice === 'recall')
+      return { sequenceLesson: true, control: 'recall-button',
+        text: say('Use Recall to call your companions back.', 'Usa Reagrupar para llamar a tus compañeros.') };
+    // Early Recall can start the town tour before the player meets a hostile.
+    // The tour may suppress text, but must never lock the field skill controls.
+    if (game.guidedTownTourActive() && game.s.quests['quest-barracks']?.recallPracticed) {
+      if (adaptivePhone() && !town && !npeDone('combatIntro') && npeNearbyHostiles().length)
+        markNpe('combatIntro');
+      return null;
+    }
+    if (npeDone('guidedSequence') && (game.s.expeditionRank || 1) >= 3 &&
+        !npeDone('doctrine') && !town && game.squadDoctrineLabel().active)
+      return {
+        control: 'squad-button',
+        text: say(
+          (phone ? 'Use Squad' : 'Use ' + input.key('doctrine')) +
+            ' to change which enemies your companions prioritize.',
+          (phone ? 'Usa Escuadra' : 'Pulsa ' + input.key('doctrine')) +
+            ' para cambiar a qué enemigos dan prioridad tus compañeros.',
+        ),
+      };
+    if (town && npeDone('movement') && npeDone('interaction')) return null;
+    if (
+      !npeDone('manual') ||
+      !npeDone('queued') ||
+      !npeDone('targetCycle') ||
+      !npeDone('targetLock')
+    ) {
+      const nearby = town ? [] : npeNearbyHostiles();
+      if (nearby.length) {
+        markNpe('combatIntro');
+        const key = phone ? '' : ' (' + input.key('skill1') + ')';
+        if (!npeDone('manual'))
+          return {
+            control: npeDone('manualInput') ? null : 'skill-1',
+            text: say(
+              'Basics are automatic. Use Skill 1' + key + ': tap normal, hold briefly and release for charged.',
+              'Ataques básicos automáticos. Usa la habilidad 1' + key + ': pulsa normal o mantén brevemente y suelta para cargada.',
+            ),
+          };
+        if (!npeDone('queued') && game.hero.cd[0] > 0)
+          return {
+            control: 'skill-1',
+            text: say(
+              'Tap to queue normal; hold briefly for charged. Casts when ready.',
+              'Pulsa para encolar normal; mantén brevemente para cargada. Se usa al estar lista.',
+            ),
+          };
+        if (nearby.length >= 2 && (!npeDone('targetCycle') || !npeDone('targetLock'))) {
+          const key = phone ? '' : ' (' + input.key('target') + ')';
+          return {
+            control: 'target-button',
+            text: say(
+              (adaptivePhone() ? 'Touch lower left to show Target' : 'Target' + key) + ': tap to switch, hold to lock.',
+              (adaptivePhone() ? 'Toca abajo a la izquierda para ver Objetivo' : 'Objetivo' + key) + ': pulsa para cambiar, mantén para fijar.',
+            ),
+          };
+        }
+      }
+    }
+    if (!openingRegion) return charmLesson;
+    if (!town && npeDone('manualInput') && !npeDone('manual'))
+      return { text: say('Use Skill 1 on an enemy.', 'Usa la habilidad 1 contra un enemigo.') };
+    if (!npeDone('movement'))
+      return {
+        control: phone ? 'joystick' : null,
+        movementLesson: phone,
+        text: phone
+          ? say('Movement', 'Movimiento') + '\n' +
+            (input.preferences.touchMove
+              ? say(
+                  'Drag on the left to move. Or hold your destination for 0.35 seconds and lift your finger.',
+                  'Para moverte, arrastra el dedo en el lado izquierdo de la pantalla. O mantén pulsado el lugar adonde quieras ir durante 0,35 segundos y suelta.',
+                )
+              : say(
+                  'Move your character by holding your finger on the bottom-left area of the screen and dragging in the desired direction.',
+                  'Mueve a tu personaje manteniendo el dedo en la parte inferior izquierda de la pantalla y arrastrándolo en la dirección deseada.',
+                ))
+          : say('Move: ', 'Movimiento: ') +
+            ['up', 'left', 'down', 'right'].map((id) => input.key(id)).join(' / '),
+      };
+    if (charmLesson) return charmLesson;
+    if (!npeDone('interaction'))
+      return {
+        control: phone ? 'touch-interact-button' : null,
+        text: phone
+          ? say('Tap the Captain or use Interact.', 'Toca al capitán o pulsa Interactuar.')
+          : say('Speak to the Captain: ', 'Habla con el capitán: ') + input.key('confirm'),
+      };
+    return null;
+  }
+  // A live readiness proof is valid only for the sampled campaign, zone and
+  // exact anchor. Cheap eligibility is rechecked immediately; expensive plot
+  // searches are bounded to two per second while the first lesson is active.
+  function barracksReadyForGuide() {
+    if (!game.tutorialBarracksEligible()) {
+      barracksGuideProbe = null;
+      return false;
+    }
+    const now = performance.now(), zone = game.zone(), h = game.hero;
+    const key = [h.x, h.y, zone.props.length, zone.npcs.length, zone.buildings.length].join(':');
+    if (!barracksGuideProbe || barracksGuideProbe.owner !== game ||
+        barracksGuideProbe.zone !== zone || now >= barracksGuideProbe.nextAt) {
+      barracksGuideProbe = {
+        owner: game, zone, key, nextAt: now + 500,
+        ready: game.tutorialBarracksReady(),
+      };
+    }
+    return barracksGuideProbe.key === key && barracksGuideProbe.ready;
+  }
+  function talentReminder() {
+    return npeDone('talentPending') && game.hero.talentPoints > 0 &&
+      game.hero.talents.some((rank, i) => rank < game.talentMaxRank(i));
+  }
+  function contextualMenuHint() {
+    if (!activePlay() || sceneTransition || game.hero.hp <= 0 || game.peace ||
+        game.s.mode === 'arena' || performance.now() < criticalNotices.quietAfter ||
+        criticalNotices.active.some((notice) => notice.kind === 'warning')) return null;
+    if (talentReminder() && game.hero.level === 2 && !game.tutorialSkipped() && !game.refugeThreat())
+      return tr('One point raises a discipline by one rank. Open your hero panel → Talents.');
+    if (barracksReadyForGuide())
+      return tr('Safe plot available. Open your hero panel → Establish Basic Barracks (FREE).');
+    return null;
+  }
+  function renderNpeHint(lesson) {
+    const host = $('status');
+    const combatLesson = ['skill-1', 'target-button', 'squad-button'].includes(lesson?.control);
+    const visit = activePlay() && game.tutorialTownVisit();
+    const tourHint = visit && !combatLesson && !game.refugeThreat()
+      ? { text: language === 'es'
+          ? ({ board: 'Visita el tablón de misiones de Millhaven.', supplies: 'Visita el puesto de suministros de Millhaven.', refuge: 'Acércate al refugio. Allí podrás descansar y recuperarte.' })[visit]
+          : ({ board: 'Visit the Quest Board in Millhaven.', supplies: 'Visit Millhaven Supplies.', refuge: 'Visit the Refuge. You can rest and recover there.' })[visit] }
+      : null;
+    if (tourHint) lesson = tourHint;
+    else if (activePlay() && game.guidedTownTourActive() && game.tutorialStage(visit) === 'brief-barracks')
+      lesson = { sequenceLesson: true, text: language === 'es' ? 'Regresa a ver al capitán.' : 'Return to the Captain.' };
+    const contextual = combatLesson || lesson?.charmLesson || lesson?.sequenceLesson ||
+      tourHint || recallPractice ? null : contextualMenuHint();
+    const hint = contextual ? { text: contextual } : recallPractice && activePlay()
+      ? { text: language === 'es' ? 'Pulsa Reagrupar para llamar a tus compañeros.' : 'Tap Recall squad to bring your companions back.' }
+      : lesson;
+    $('menu-button').classList.toggle('tutorial-highlight', (activePlay() && talentReminder()) || !!contextual &&
+      !['critical', 'important'].includes(host.dataset.noticeTier));
+    const visible = !statusUntil && (!host.textContent || host.dataset.noticeTier === 'tutorial');
+    const movementLesson = visible && hint?.movementLesson === true;
+    host.classList.toggle('movement-lesson', movementLesson);
+    const showCharmLesson = visible && hint?.charmLesson === true;
+    const wideCharmLesson = showCharmLesson && hint.wideCharmLesson;
+    host.classList.toggle('charm-lesson', showCharmLesson);
+    host.classList.toggle('wide-charm-lesson', wideCharmLesson);
+    const wideTownTutorial = visible && !!hint && activePlay() && game.inTownProtection() &&
+      !game.refugeThreat() && platform.mode === 'phone';
+    host.classList.toggle('wide-town-tutorial', wideTownTutorial);
+    if (
+      (movementLesson || wideCharmLesson || wideTownTutorial) &&
+      window.innerWidth > window.innerHeight &&
+      !$('update-button').hidden &&
+      !criticalNotices.active.length
+    ) {
+      host.style.top = Math.ceil($('update-button').getBoundingClientRect().bottom + 8) + 'px';
+    }
+    // Highlight the native controls, never a new interaction target.
+    for (const control of ['skill-1', 'target-button', 'squad-button', 'joystick', 'touch-interact-button']) {
+      const button =
+        control === 'skill-1'
+          ? $('skills').children[0]
+          : $(control);
+      button?.classList.toggle('npe-highlight', !!hint && hint.control === control && visible);
+    }
+    if (!visible) return;
+    if (hint) {
+      host.dataset.noticeTier = 'tutorial';
+      host.setAttribute('role', 'status');
+      if (host.textContent !== hint.text) host.textContent = hint.text;
+    } else if (host.dataset.noticeTier === 'tutorial') {
+      host.textContent = '';
+      host.dataset.noticeTier = 'routine';
+    }
+  }
+  // Settings owns remapping; the existing help remains available pending onboarding acceptance.
   function help(back = closeMenu) {
     openMenu(
       'Controls',
@@ -3281,25 +3921,27 @@
           'Using skills',
           explain(
             'Using skills',
-            'Tap for normal, hold until CHARGED and release. Charged starts the short Tap cooldown and its own longer one; Tap returns earlier without extending Charged. Automatic Skill 1 basics continue separately. See the Skill journal.',
-            'Toca para normal o mantén hasta CARGADA y suelta. La cargada inicia ambas recuperaciones; normal vuelve antes y no prolonga cargada. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
+            'Tap for normal; hold at least 0.35s and release for charged. Preparation finishes automatically; powerful skills take longer. Upgraded forms share recovery; distinct tactical forms recover separately. Automatic Skill 1 basics continue separately. See the Skill journal.',
+            'Toca para normal; mantén al menos 0,35 s y suelta para cargada. La preparación termina automáticamente; las habilidades poderosas tardan más. Las formas mejoradas comparten recuperación; las formas tácticas distintas se recuperan por separado. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
           ),
         ),
         action(
           'Queued skills',
           explain(
             'Queued skills',
-            'During Tap recovery, tap to queue normal. Hold briefly to queue Charged until both timers are ready. A ready Tap can be used while Charged recovers. Blue numbers mean normal; gold means charged.',
-            'Mientras normal se recupera, tócala para ponerla en cola. Mantén brevemente para poner cargada en cola hasta que ambas recuperaciones terminen. Normal puede usarse aunque cargada siga en recuperación. Azul: normal; dorado: cargada.',
+            'During recovery, tap to queue normal or briefly hold to queue Charged until its required timers are ready. Independent tactical forms need only their own timer. Blue numbers mean normal; gold means charged.',
+            'Durante la recuperación, toca para poner normal en cola o mantén brevemente para cargada hasta que sus recuperaciones necesarias terminen. Las formas tácticas independientes solo necesitan su propia recuperación. Azul: normal; dorado: cargada.',
           ),
         ),
         action(
           'Targeting and dodging',
           explain(
             'Targeting and dodging',
+            (adaptivePhone() ? 'Touch the lower left in the field to show commands until four seconds after release. ' : '') +
             'Target: ' +
               input.key('target') +
               '. Tap to cycle; hold to lock.\nAim: gold is clear, amber is too far, red means an obstructed shot, not Skill Block. Only a legal skill impact can show Blocked! Dodge marked attacks.',
+            (adaptivePhone() ? 'En el campo, toca abajo a la izquierda para ver las órdenes hasta cuatro segundos después de soltar. ' : '') +
             'Objetivo: ' +
               input.key('target') +
               '. Toca para cambiar; mantén para fijar.\nPuntería: dorado, despejada; ámbar, lejos; rojo indica un disparo obstruido, no bloqueo de habilidades. ¡Bloqueado! solo aparece tras el impacto válido de una habilidad. Esquiva ataques marcados.',
@@ -3436,7 +4078,9 @@
     };
     openMenu(
       'Touch and mouse options',
-      'Choose your layout and movement controls.',
+      language === 'es'
+        ? 'Toca abajo a la izquierda y arrastra para moverte. En los menús, toca la opción que quieras.'
+        : 'Touch the lower left and drag to move. In menus, tap the option you want.',
       [
         menuControls.section('Touch controls'),
         menuControls.select(
@@ -3457,23 +4101,13 @@
             { value: 'adaptive', label: 'Adaptive' },
           ],
           (value) => select('hudStyle', value),
-          'Adaptive quietly reduces idle control backgrounds; all learned actions stay available.',
-        ),
-        menuControls.select(
-          'Movement joystick',
-          p.joystickMode,
-          [
-            { value: 'fixed', label: 'Fixed' },
-            { value: 'floating', label: 'Floating' },
-          ],
-          (value) => select('joystickMode', value),
-          'Floating: touch the lower-left movement area; menus keep the fixed stick.',
+          'Adaptive hides skills in town. Touch the lower left in the field to show commands.',
         ),
         menuControls.toggle(
-          'Touch tap-to-move',
+          'Hold to move',
           p.touchMove,
           (enabled) => select('touchMove', enabled),
-          'Tap reachable ground to move.',
+          'Hold reachable ground for 0.35 seconds and release to walk. Tap an enemy to lock on. Hold and release to approach.',
         ),
         menuControls.section('Mouse controls'),
         menuControls.toggle(
@@ -3488,8 +4122,12 @@
       () => help(back),
     );
   }
-  function cancelTravel() {
-    worldPointer = null;
+  let travelRevision = 0;
+  function cancelTravel(preserveEnemyTap = false) {
+    travelRevision++;
+    if (preserveEnemyTap && worldPointer?.actor?.kind === 'enemy')
+      worldPointer.selectionOnly = true;
+    else worldPointer = null;
     if (game) {
       if (navigationGuide?.autopilot && game.hero.order === navigationGuide.order) {
         navigationGuide.autopilot = false;
@@ -3501,6 +4139,7 @@
   }
   // Reset a released/orphaned contact and its visual thumb together.
   function releaseJoystick() {
+    releaseCommands();
     pointer = null;
     joystickTouchId = null;
     joystickStart = null;
@@ -3510,7 +4149,7 @@
   }
   function syncJoystickPresentation() {
     const invisible =
-      platform.mode === 'phone' && input.preferences.joystickMode === 'floating' && !menu;
+      !!menu || (platform.mode === 'phone' && input.preferences.joystickMode === 'floating');
     const control = $('joystick');
     control.tabIndex = invisible ? -1 : 0;
     control.setAttribute('aria-hidden', invisible ? 'true' : 'false');
@@ -3525,6 +4164,7 @@
     cancelCharge();
     cancelTargetPress();
     keys = {};
+    resetCommands();
     releaseJoystick();
     // Modal input cleanup must not cancel a still-owned walking order.
     if (
@@ -3546,6 +4186,9 @@
       onChange,
       detail,
       saveCampaign,
+    }),
+    checkbox: (label, value, onChange, saveCampaign = true) => ({
+      kind: 'checkbox', label, value: !!value, onChange, saveCampaign,
     }),
     slider: (
       label,
@@ -3660,6 +4303,10 @@
     return tr(value);
   }
   function openMenu(title, description = '', actions = [], back = closeMenu, options = {}) {
+    if (title === 'Talents' && game.hero.level >= 2 && game.hero.talentPoints > 0)
+      delete game.s.discovered[npePrefix + 'talentPending'];
+    $('menu-button').classList.remove('tutorial-highlight');
+    menu?.dispose?.();
     const restored = menuPosition(title, back);
     bindingCapture = null;
     clearInput(true);
@@ -3711,7 +4358,7 @@
     const visibleView = $('modal').getAttribute('data-view');
     const actionable = actions.filter((entry) => entry.kind !== 'section');
     const formControl = actions.some((entry) =>
-      ['slider', 'select', 'toggle', 'file'].includes(entry.kind),
+      ['slider', 'select', 'toggle', 'checkbox', 'file'].includes(entry.kind),
     );
     const readingView =
       structured ||
@@ -3818,6 +4465,12 @@
     if (restored && buttons[menuIndex] && !buttons[menuIndex].disabled)
       buttons[menuIndex].focus?.({ preventScroll: true });
     else $('modal').focus?.({ preventScroll: true });
+    if (menu.view === 'field-reference') {
+      descriptionHost.tabIndex = 0;
+      descriptionHost.setAttribute('role', 'document');
+      descriptionHost.setAttribute('aria-label', tr(title));
+      descriptionHost.focus?.({ preventScroll: true });
+    }
   }
   // The browser must receive a trusted click on the actual file input.
   // Preserve its stable DOM node and onchange handler between dialog rebuilds.
@@ -3826,7 +4479,6 @@
   // Fit actual painted alpha bounds rather than assigning unrelated artist scales.
   // Cache the four sources for this session; no per-frame readbacks or save changes.
   const classPreviewSources = new Map();
-  let rangerPickerLoadRequested = false;
   function paintClassSpritePreview(canvas, heroClass) {
     const ctx = canvas?.getContext?.('2d');
     if (!ctx) return;
@@ -3849,11 +4501,8 @@
       artist.save();
       artist.translate(stage.width / 2, stage.height * 0.72);
       artist.scale(2.15, 2.15);
-      let painted = false;
       try {
-        if (heroClass === 'ranger' && typeof PrototypeSprites !== 'undefined')
-          painted = !!PrototypeSprites.draw?.(artist, actor, { x: 0, y: 0 }, 0, false);
-        if (!painted) PrototypeVisuals.draw(artist, actor, { x: 0, y: 0 }, 0, false);
+        PrototypeVisuals.draw(artist, actor, { x: 0, y: 0 }, 0, false);
       } finally {
         artist.restore();
       }
@@ -3873,7 +4522,7 @@
       if (right < left || bottom < top) return;
       source = {
         stage,
-        sourceType: painted ? 'game-sprite' : 'game-procedural',
+        sourceType: 'game-procedural',
         left,
         top,
         width: right - left + 1,
@@ -3890,7 +4539,7 @@
     );
     const width = source.width * fit,
       height = source.height * fit;
-    ctx.imageSmoothingEnabled = source.sourceType !== 'game-sprite';
+    ctx.imageSmoothingEnabled = true;
     ctx.drawImage(
       source.stage,
       source.left,
@@ -3903,28 +4552,6 @@
       height,
     );
     canvas.dataset.previewSource = source.sourceType;
-  }
-  function warmRangerPickerPreview() {
-    if (
-      rangerPickerLoadRequested ||
-      typeof PrototypeSprites === 'undefined' ||
-      typeof PrototypeSprites.preload !== 'function' ||
-      typeof fetch !== 'function'
-    )
-      return;
-    rangerPickerLoadRequested = true;
-    // A player has explicitly opened the class picker. Load only the real
-    // Ranger body, not every animation, scene sprite or GPU texture.
-    PrototypeSprites.preload(undefined, ['hero:ranger'])
-      .then(() => {
-        classPreviewSources.delete('ranger');
-        const previews =
-          $('modal-actions').querySelectorAll?.(
-            '.class-sprite-preview[data-hero-class="ranger"]',
-          ) || [];
-        for (const canvas of previews) paintClassSpritePreview(canvas, 'ranger');
-      })
-      .catch(() => {}); // Offline class choice remains fully functional.
   }
   function renderActions() {
     const host = $('modal-actions');
@@ -4011,6 +4638,19 @@
           details(fileRow, a);
         }
         fileRow.append(b);
+      } else if (a.kind === 'checkbox') {
+        fileRow = document.createElement('label');
+        fileRow.className = 'menu-setting-checkbox';
+        b = document.createElement('input');
+        b.type = 'checkbox';
+        b.checked = a.value;
+        b.disabled = a.disabled === true;
+        b.setAttribute('aria-label', tr(a.label));
+        const heading = document.createElement('span');
+        heading.textContent = translateMenu(a.label);
+        fileRow.append(b, heading);
+        b.onclick = () => highlight();
+        b.onchange = () => commit(a, b.checked);
       } else if (a.kind === 'toggle') {
         b = document.createElement('button');
         b.className = 'menu-setting-toggle';
@@ -4098,7 +4738,6 @@
           details(copy, a);
           b.append(preview, copy);
           paintClassSpritePreview(preview, a.classId);
-          if (a.classId === 'ranger') warmRangerPickerPreview();
         } else {
           if (a.classId === 'rogue') {
             const symbol = document.createElement('span');
@@ -4145,6 +4784,7 @@
       input.key('menu') +
       (input.key('menu') === 'Esc' ? '' : ' / Esc') +
       '</small>';
+    if (platform.mode === 'phone') back.textContent = tr('Back');
     buttons.push(back);
     menuKeys.push('__back__');
     highlight();
@@ -4156,10 +4796,11 @@
     if (moveFocus && selected)
       (selected.disabled ? $('modal') : selected).focus?.({ preventScroll: true });
     // Never jump an answer down to the first action as its text opens.
-    // Explicit keyboard/joystick navigation still scrolls a chosen action into view.
+    // Explicit keyboard navigation still scrolls a chosen action into view.
     if (moveFocus) selected?.scrollIntoView({ block: 'nearest' });
   }
   function closeMenu() {
+    menu?.dispose?.();
     if (started && (!writerGuard.canWrite() || persistence.conflicted(game.s.mode))) {
       savedRunConflictMenu();
       return;
@@ -4296,11 +4937,7 @@
   document.addEventListener(
     'pointerdown',
     (event) => {
-      if (
-        !menu ||
-        $('modal').contains(event.target) ||
-        event.target.closest?.('#order-button, #joystick, #stick')
-      ) {
+      if (!menu || $('modal').contains(event.target)) {
         // WebKit can omit the click after a canceled pointerdown. A fresh
         // pointerdown must not inherit dismissal from the previous gesture.
         outsidePointerId = null;
@@ -4337,17 +4974,16 @@
     (event) => {
       // WebKit may not dispatch click after a prevented pointerdown.
       // Do not let an old outside-tap ID swallow a later, valid menu choice.
-      if (
-        menu &&
-        ($('modal').contains(event.target) ||
-          event.target.closest?.('#order-button, #joystick, #stick'))
-      ) {
+      if (menu && $('modal').contains(event.target)) {
         outsidePointerId = null;
         return;
       }
       if (outsidePointerId === null && !menu) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      // A nearby NPC opens on world pointerup. Its trailing click belongs
+      // to that same tap. A fresh outside tap dismisses on pointerdown.
+      if (outsidePointerId === null && event.target === canvas) return;
       outsidePointerId = null;
       dismissOutside();
     },
@@ -4519,15 +5155,22 @@
   }
   function warmScene(destination, combatFirst = false) {
     const sprites = typeof PrototypeSprites === 'undefined' ? null : PrototypeSprites;
-    if (!sprites?.warm || document.hidden) return null;
+    const trace = startup?.loading?.('scene-sprites', { zone: destination });
+    if (!sprites?.warm || document.hidden) {
+      trace?.('skipped', { reason: document.hidden ? 'hidden' : 'unavailable' });
+      return null;
+    }
     const keys = readOnlySceneKeys(destination, combatFirst);
-    if (!keys.length) return null;
+    if (!keys.length) {
+      trace?.('skipped', { reason: 'no-matching-keys' });
+      return null;
+    }
     // Loading is readiness-driven: a slow decode is not a failed decode.
     // Missing or broken images settle independently in the sprite cache.
     // This never changes campaign state, game randomness or simulation time.
     return Promise.resolve()
-      .then(() => sprites.warm(keys, combatFirst ? { variants: true, clips: true } : {}))
-      .catch(() => null);
+      .then(() => sprites.warm(keys, combatFirst ? { variants: true, clips: true, trace } : { trace }))
+      .catch(() => { trace?.('failed', { reason: 'warm-rejected' }); return null; });
   }
   function prepareGpuForArrival() {
     if (graphicsController.status().mode !== 'webgl2' || typeof pixiGame.warmArrival !== 'function')
@@ -4538,6 +5181,7 @@
       Promise.resolve()
         .then(() => pixiGame.warmArrival())
         .catch(() => false),
+      'arrival',
     );
   }
   function drawReadyScene() {
@@ -4574,11 +5218,12 @@
   function transitionLoadingText(label, step) {
     const host = $('scene-loading-text');
     const es = language === 'es';
+    host.classList.add('loading-active');
     host.textContent =
       step === 'paint'
         ? es
-          ? 'Preparando la vista de llegada…'
-          : 'Drawing arrival scene…'
+          ? 'Preparando la zona…'
+          : 'Preparing the area…'
         : (es ? 'Preparando viaje · ' : 'Preparing travel · ') + label;
   }
   function cancelSceneTransition() {
@@ -4625,7 +5270,7 @@
     if (!ticket.painted || !drawReadyScene()) {
       // Preserve committed progress. Leave a clear retryable interruption state
       // rather than showing a partially rendered world.
-      transitionLoadingText('', 'paint');
+      $('scene-loading-text').classList.remove('loading-active');
       $('scene-loading-text').textContent =
         language === 'es'
           ? 'No se pudo dibujar la llegada. Intenta de nuevo.'
@@ -4692,7 +5337,7 @@
       // Only the existing domain action may spend fare, reset encounters,
       // create the entered zone or update quest/discovery state.
       if (menu) closeMenu();
-      transitionLoadingText(label || destination, 'paint');
+      // Keep the same status line throughout this trip.
       if (!save()) status('Saving failed. Export your run before closing.');
       // Native enter() has now built the real dungeon and placed the hero and
       // nearby enemies. Warm the close-range encounter artwork *after* that
@@ -4722,14 +5367,11 @@
     if (!titleScreen) return;
     const es = language === 'es';
     const t = (en, spanish) => (es ? spanish : en);
-    $('title-heading').textContent = "So I Became the Dark Lord's Problem";
     titleScreen
       .querySelector?.('nav')
       ?.setAttribute?.('aria-label', es ? 'Menú principal' : 'Main menu');
-    $('title-tagline').textContent = t(
-      "He conquered the world. He wasn't expecting you.",
-      'Conquistó el mundo. No contaba contigo.',
-    );
+    $('title-tagline').hidden = true;
+    $('title-tagline').textContent = '';
     const valid = loaded && !!game?.s && !persistence.loadFailed(game.s.mode);
     const place = valid
       ? D.regions.find((region) => region.id === game.zoneId)?.name ||
@@ -4755,7 +5397,7 @@
     $('title-preview').textContent = valid
       ? t('Saved adventure', 'Aventura guardada') +
         ' · ' +
-        (game.hero.name || game.hero.class) +
+        (game.hero.name || heroClassLabel(game.hero.class)) +
         ' · ' +
         t('Level ', 'Nivel ') +
         game.hero.level +
@@ -4764,18 +5406,20 @@
         titleReminder
       : persistence.loadFailed(profile.activeMode)
         ? t('Saved adventure needs recovery', 'La partida requiere recuperación')
-        : t('Your adventure awaits', 'Tu aventura te espera');
+        : '';
     const importFeedback = $('title-import-feedback');
     importFeedback.hidden = !titleImportNotice || titleLoading;
     importFeedback.textContent = titleImportNotice
       ? t(
-          'Import successful. Select Continue Adventure to play.',
-          'Importación completada. Selecciona Continuar aventura para jugar.',
+          'Import successful. Select Continue to play.',
+          'Importación completada. Selecciona Continuar para jugar.',
         )
       : '';
-    $('title-continue').textContent = t('Continue Adventure', 'Continuar aventura');
+    $('title-continue').hidden = !valid;
+    $('title-continue').textContent = t('Continue', 'Continuar');
     $('title-new').textContent = t('New Game', 'Nueva partida');
-    $('title-saves').textContent = t('Saved Games & Backups', 'Partidas y copias de seguridad');
+    $('title-saves').textContent = t('Saved Games', 'Partidas guardadas');
+    $('title-saves').title = t('Saved Games & Backups', 'Partidas y copias de seguridad');
     $('title-settings').textContent = t('Settings', 'Ajustes');
     $('title-help').textContent = t('Help & Credits', 'Ayuda y créditos');
     refreshStartupUpdateNotice();
@@ -4853,7 +5497,7 @@
       pending ? void pending.then(onSettled, onSettled) : onSettled();
     $('title-loading').hidden = false;
     $('title-loading').textContent =
-      language === 'es' ? 'Preparando la primera escena…' : 'Preparing first scene…';
+      language === 'es' ? 'Cargando…' : 'Loading…';
     refreshTitleScreen();
     clearInput();
     let campaign = game;
@@ -4864,7 +5508,7 @@
         refreshTitleScreen();
         return;
       }
-      startupEvent('sprites-settled', { zone: game.zoneId, skipped: false });
+      startupEvent('sprites-settled', { zone: game.zoneId, skipped: !titleWarmup });
       startupEvent('save-recovery-start');
       // Only Continue authorizes abnormal-session recovery.
       recoverLoadedSession();
@@ -4874,8 +5518,6 @@
       // not silently abandon the title in its disabled loading state.
       campaign = game;
       if (menu) closeMenu();
-      $('title-loading').textContent =
-        language === 'es' ? 'Preparando la primera escena…' : 'Drawing first scene…';
       const finish = () => {
         if (
           epoch !== titleEpoch ||
@@ -4892,8 +5534,7 @@
         if (!entryAudioAttempted && audio.ctx) {
           entryAudioAttempted = true;
           startupEvent('audio-start');
-          $('title-loading').textContent =
-            language === 'es' ? 'Preparando la música…' : 'Preparing soundtrack…';
+          const trace = startup?.loading?.('soundtrack', { zone: game.zoneId });
           // Start the destination score before movement is enabled. Missing
           // audio must not trap the player behind a permanent loading screen.
           const ready = Promise.resolve(entryUnlock)
@@ -4917,7 +5558,8 @@
             })
             .catch(() => false);
           void Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 5000))]).then(
-            () => {
+            (result) => {
+              trace?.(result === undefined ? 'timeout' : result ? 'ready' : 'stopped');
               if (epoch === titleEpoch) startupEvent('audio-settled');
               requestAnimationFrame(finish);
             },
@@ -4938,6 +5580,7 @@
         runtime.reset();
         fps.suspend();
         restartGuard.arm(game);
+        queueNpeArrival();
         updateHUD();
         audio.setPaused(false);
         $('menu-button').focus?.({ preventScroll: true });
@@ -4993,8 +5636,6 @@
           gpuState.phase === 'canvas' &&
           gpuState.preferredRenderer === 'webgl2';
         if (!shouldRestorePixi) return showReadyFrame();
-        $('title-loading').textContent =
-          language === 'es' ? 'Preparando la partida…' : 'Preparing the game…';
         startupEvent('gpu-start', startupGraphics());
         const restoration = graphicsController.resumeConfirmedWebGL();
         const observedReadyFrame = (ready) => {
@@ -5081,7 +5722,7 @@
                   : 'Combat Diagnostics',
             () => selectSavedMode(mode),
             candidate
-              ? (candidate.hero.name || candidate.hero.class) +
+              ? (candidate.hero.name || heroClassLabel(candidate.hero.class)) +
                   ' · ' +
                   (es ? 'Nivel ' : 'Level ') +
                   candidate.hero.level +
@@ -5222,6 +5863,88 @@
         { view: 'title-help' },
       );
 
+    const reportEmail = 'joedoragon@gmail.com';
+    const reportProblem = (feedback = '') =>
+      openMenu(
+        say('Report a problem', 'Informar de un problema'),
+        {
+          summary: say(
+            'If the game is not working correctly, you can help the creator investigate the problem by following these steps.',
+            'Si el juego no funciona correctamente, puedes ayudar al creador a investigar el problema siguiendo estos pasos.',
+          ),
+          sections: [
+            {
+              title: say('1. Generate a playtest report', '1. Genera un informe de prueba'),
+              text: say(
+                'As soon as possible after the problem occurs, open:',
+                'Lo antes posible después de que ocurra el problema, accede a:',
+              ),
+              paragraphs: [
+                say(
+                  'Settings → Playtest tools → Export playtest report',
+                  'Ajustes → Herramientas de prueba → Exportar informe de prueba',
+                ),
+                say(
+                  'You can also use the export button below. If you are playing, export before closing or reloading the game.',
+                  'También puedes usar el botón de exportación de abajo. Si estás jugando, exporta antes de cerrar o recargar el juego.',
+                ),
+                say(
+                  'The downloaded file contains recent gameplay events, performance measurements and technical information that will help identify the problem. You do not need to activate any additional diagnostic tools.',
+                  'El archivo descargado contiene un registro de los acontecimientos recientes del juego, mediciones de rendimiento y datos técnicos que ayudarán a identificar el problema. No necesitas activar ninguna herramienta de diagnóstico adicional.',
+                ),
+              ],
+            },
+            {
+              title: say('2. Send the report to the creator', '2. Envía el informe al creador'),
+              text: say('Send the downloaded file to:', 'Envía el archivo descargado a:'),
+              paragraphs: [
+                reportEmail,
+                say(
+                  'Please include a brief description of what happened. A few words are enough. You can also attach a screenshot if available.',
+                  'Incluye, por favor, una breve explicación de lo ocurrido. Basta con unas pocas palabras. También puedes adjuntar una captura de pantalla si dispones de ella.',
+                ),
+              ],
+            },
+          ],
+          note: [
+            say(
+              'The report is not a saved game and is not sent automatically. Review the file before sharing.',
+              'El informe no es una partida guardada ni se envía automáticamente. Revisa el archivo antes de compartirlo.',
+            ),
+            feedback,
+          ]
+            .filter(Boolean)
+            .join('\n\n'),
+        },
+        [
+          performanceAction(
+            say('Export playtest report', 'Exportar informe de prueba'),
+            exportPlaytestReport,
+            say('Download the report file.', 'Descarga el archivo del informe.'),
+          ),
+          performanceAction(
+            say('Copy email address', 'Copiar dirección de correo'),
+            async () => {
+              const activeMenu = menu;
+              let message;
+              try {
+                await navigator.clipboard.writeText(reportEmail);
+                message = say('Email address copied.', 'Dirección de correo copiada.');
+              } catch (_) {
+                message = say(
+                  'Could not copy automatically. Select the email address above to copy it.',
+                  'No se pudo copiar automáticamente. Selecciona la dirección de arriba para copiarla.',
+                );
+              }
+              if (menu === activeMenu) reportProblem(message);
+            },
+            reportEmail,
+          ),
+        ],
+        troubleshooting,
+        { view: 'report-problem' },
+      );
+
     const troubleshooting = () =>
       openMenu(
         say('Troubleshooting & reports', 'Problemas e informes'),
@@ -5233,14 +5956,7 @@
           link(
             'Report a problem',
             'Informar de un problema',
-            () =>
-              read(
-                'Report a problem',
-                'Informar de un problema',
-                'Describe what you were doing, the region, your hero class and what happened. A screenshot can be enough to begin. You can export a local JSON playtest report from Settings → Screen and performance. Reports are not sent automatically: review them before sharing, because they can include game and device details. Never post private save backups publicly unless you intend to share your campaign.',
-                'Explica qué hacías, la región, la clase y qué ocurrió. Una captura puede bastar para empezar. Puedes exportar un informe JSON desde Ajustes → Pantalla y rendimiento. Los informes no se envían automáticamente: revísalos antes de compartirlos, porque pueden incluir datos del juego y del dispositivo. No publiques copias privadas de tus partidas sin querer compartirlas.',
-                troubleshooting,
-              ),
+            () => reportProblem(),
             'Screenshots and playtest reports.',
             'Capturas e informes de prueba.',
           ),
@@ -5327,45 +6043,6 @@
       '',
       [
         link(
-          'Quick Start',
-          'Primeros pasos',
-          () =>
-            read(
-              'Quick Start',
-              'Primeros pasos',
-              'The Dark Lord has captured the specialists who teach skills, forge equipment and help adventurers grow. Choose a hero and explore Greenwood Vale. Follow the Quest journal to find routes, rescue specialists and build your party.\n\nOn a phone, move with the joystick or tap reachable ground. Visit the Adventure menu for the map and quests. You can change touch and keyboard controls in Settings.',
-              'El Señor Oscuro ha capturado a los especialistas que enseñan habilidades, forjan equipo y ayudan a los aventureros. Elige un personaje y explora el Valle de Greenwood. Sigue el Diario de misiones, rescata especialistas y reúne compañeros.\n\nEn el teléfono, usa la palanca o toca terreno accesible. El menú Aventura ofrece el mapa y las misiones. Puedes ajustar los controles táctiles y las teclas en Ajustes.',
-            ),
-          'Your goal and first steps.',
-          'Tu objetivo y tus primeros pasos.',
-        ),
-        link(
-          'Combat & companions',
-          'Combate y compañeros',
-          () =>
-            read(
-              'Combat & companions',
-              'Combate y compañeros',
-              'Tap a skill for its normal form; hold and release to use its charged form. Target changes or locks an enemy. Recall brings companions back. Basic attacks can happen automatically, separately from the other skill buttons.\n\nThe Skill journal explains learned abilities and the Adventure menu opens your quests, map and character.',
-              'Toca una habilidad para usarla normalmente; mantén y suelta para usar la versión cargada. Objetivo cambia o fija un enemigo. Reagrupar hace volver a los compañeros. Los ataques básicos pueden ejecutarse automáticamente, aparte de los otros botones.\n\nEl Diario de habilidades explica las técnicas aprendidas, y el menú Aventura permite abrir misiones, mapa y personaje.',
-            ),
-          'Movement, skills, targeting and party.',
-          'Movimiento, habilidades, objetivo y grupo.',
-        ),
-        link(
-          'Saved games & updates',
-          'Partidas y actualizaciones',
-          () =>
-            read(
-              'Saved games & updates',
-              'Partidas y actualizaciones',
-              'Normal and Nightmare have separate saves stored in this browser. Saved Games & Backups on the Main Menu lets you export, import or recover them. Keep an exported backup outside the browser: clearing site data, reinstalling or losing the device can remove local saves.\n\nThe game checks for updates when it starts, before you enter the campaign. It does not periodically check during gameplay. If the browser discovers a ready update, an optional Update available notice appears; you choose when to install it. Your installed cache also works offline.',
-              'Normal y Pesadilla guardan partidas distintas en este navegador. Partidas y copias de seguridad, en el menú principal, permite exportarlas, importarlas o recuperarlas. Conserva una copia fuera del navegador: borrar los datos, reinstalar o perder el dispositivo puede eliminar las partidas.\n\nEl juego busca actualizaciones al iniciar, antes de entrar en la partida. No hace comprobaciones periódicas durante el juego. Si el navegador detecta una actualización lista, muestra un aviso opcional; tú eliges cuándo instalarla. La copia instalada también funciona sin conexión.',
-            ),
-          'Local saves, backups and offline play.',
-          'Partidas locales, copias y juego sin conexión.',
-        ),
-        link(
           'Troubleshooting & reports',
           'Problemas e informes',
           troubleshooting,
@@ -5392,6 +6069,10 @@
       new Campaign(mode, heroClass, Math.random, { succession }),
     );
     if (heroName) candidate.nameHero(heroName);
+    if (mode === 'normal' || mode === 'nightmare') {
+      candidate.s.discovered[npePrefix + 'enabled'] = true;
+      candidate.s.discovered[npePrefix + 'guidedSequence'] = true;
+    }
     try {
       persistence.writeCandidate(candidate);
     } catch (_) {
@@ -5631,9 +6312,9 @@
       en: 'Rogue',
       es: 'Pícara',
       detail:
-        'She begins alone, a jingling bell in hand instead of a squad. The Rogue disrupts opponents with unruly music, and monsters that survive her strikes may become Charmed allies.',
+        'She begins alone, a jingling bell in hand instead of a squad. The Rogue disrupts opponents with unruly music, and eligible monsters may become Charmed allies before her automatic strikes deal damage.',
       detailEs:
-        'La pícara empieza sola, con un cascabel en vez de escolta. Su música desconcierta al enemigo y los monstruos que sobreviven a sus golpes pueden convertirse en aliados encantados.',
+        'La pícara empieza sola, con un cascabel en vez de escolta. Su música desconcierta al enemigo y los monstruos aptos pueden convertirse en aliados encantados antes del daño de sus golpes automáticos.',
     },
   });
   function heroClassLabel(id, localized = language === 'es') {
@@ -5652,60 +6333,166 @@
   function chooseClass(mode, succession) {
     if (mode === 'arena' && !combatDiagnosticsEnabled) return;
     if (mode === 'developer' && !developerEnabled) return;
-    if (mode === 'developer' || mode === 'arena') succession = false;
     if (succession === undefined) {
       newGameMenu(mode);
       return;
     }
-    newAdventureMode = mode;
-    newAdventureSuccession = !!succession;
-    openMenu(
-      mode === 'arena'
-        ? 'New Combat Diagnostics adventure'
-        : mode === 'developer'
-          ? 'New Developer adventure'
-          : language === 'es'
-            ? 'Elegir personaje'
-            : 'Choose Hero',
-      mode === 'arena'
-        ? 'Low-spec combat testing without the campaign. Begin with Basic Attack, learn other skills from hub instructors for free, and choose enemies with the Arena Guide.'
-        : language === 'es'
-          ? 'Elige a tu protagonista y comienza la aventura.'
-          : 'Choose the hero whose adventure you want to play.',
-      Object.entries(Campaign.classes).map(([id, c]) =>
-        action(
+    const special = mode === 'arena' || mode === 'developer';
+    const es = language === 'es';
+    const say = (en, spanish) => (es ? spanish : en);
+    let chosenMode = mode === 'nightmare' && !profile.nightmareUnlocked ? 'normal' : mode;
+    let chosenSuccession = !special && !!succession;
+    let chosenClass = null;
+    let enteredName = '';
+    let field = null;
+    const rememberName = () => {
+      if (field) enteredName = field.value || '';
+    };
+    function commitHero(id) {
+      rememberName();
+      const heroName = enteredName.trim() ? Campaign.normalizeCharacterName(enteredName) : null;
+      if (enteredName.trim() && !heroName) {
+        $('modal-description').textContent = tr(
+          'Use 1–24 letters, numbers, spaces, apostrophes, periods or hyphens.',
+        );
+        field?.focus();
+        return;
+      }
+      if (
+        persistence.exists(chosenMode) &&
+        !confirm(
+          es
+            ? '¿Reemplazar la partida ' + chosenMode + '? Expórtala antes si quieres conservarla.'
+            : 'Replace the existing ' + chosenMode + ' run? Export it first to keep it.',
+        )
+      )
+        return;
+      start(chosenMode, id, chosenSuccession, heroName);
+    }
+    const chosen = (entry, active) => {
+      entry.uiChosen = active;
+      return entry;
+    };
+    const wide = (entry) => {
+      entry.uiWide = true;
+      return entry;
+    };
+    function challengeConfirm(kind) {
+      rememberName();
+      if (kind === 'nightmare' && !profile.nightmareUnlocked) return;
+      const isNightmare = kind === 'nightmare';
+      const enabled = isNightmare ? chosenMode === 'nightmare' : chosenSuccession;
+      if (enabled) {
+        if (isNightmare) chosenMode = 'normal';
+        else chosenSuccession = false;
+        return render();
+      }
+      const accept = action(say('Activate', 'Activar'), () => {
+        if (isNightmare) {
+          if (!profile.nightmareUnlocked) return render();
+          chosenMode = 'nightmare';
+        } else chosenSuccession = true;
+        render();
+      });
+      accept.uiPrimary = true;
+      openMenu(
+        isNightmare
+          ? say('Nightmare challenge', 'Desafío Pesadilla')
+          : say('Succession challenge', 'Desafío de sucesión'),
+        isNightmare
+          ? say(
+              'After a brief sunset, night persists until peace is restored, with stronger enemies under the night rules. Nightmare has its own save slot; Normal stays separate. Activate Nightmare for this adventure?',
+              'Tras un breve atardecer, la noche persiste hasta restaurar la paz, con enemigos más fuertes según las reglas nocturnas. Pesadilla tiene su propia partida; Normal se conserva por separado. ¿Activar Pesadilla para esta aventura?',
+            )
+          : say(
+              'If your hero falls, continue with another class. Fallen classes cannot return in this run. Lose all four and the adventure ends.',
+              'Si tu personaje cae, continúa con otra clase. Las clases caídas no regresan en esta partida. Si pierdes las cuatro, termina la aventura.',
+            ),
+        [action(say('Cancel', 'Cancelar'), render), accept],
+        render,
+      );
+    }
+    function render() {
+      const cards = Object.entries(Campaign.classes).map(([id, c]) => {
+        const entry = action(
           (id === 'rogue' ? '' : c.icon + ' ') + heroClassLabel(id),
           () => {
-            const rawName = $('character-name')?.value || '',
-              heroName = rawName.trim() ? Campaign.normalizeCharacterName(rawName) : null;
-            if (rawName.trim() && !heroName) {
-              $('modal-description').textContent = tr(
-                'Use 1–24 letters, numbers, spaces, apostrophes, periods or hyphens.',
-              );
-              return;
-            }
-            const exists = persistence.exists(mode);
-            if (
-              exists &&
-              !confirm(
-                language === 'es'
-                  ? '¿Reemplazar la partida ' + mode + '? Expórtala antes si quieres conservarla.'
-                  : 'Replace the existing ' + mode + ' run? Export it first to keep it.',
-              )
-            )
-              return;
-            start(mode, id, succession, heroName);
+            if (special) return commitHero(id);
+            rememberName();
+            chosenClass = id;
+            render();
           },
           heroClassDetail(id) + (classGrowthLine(id) ? '\n' + classGrowthLine(id) : ''),
           false,
           false,
           id,
+        );
+        return special ? entry : chosen(entry, chosenClass === id);
+      });
+      const begin = wide(
+        action(
+          say('Begin Adventure', 'Comenzar aventura'),
+          () => {
+            if (chosenClass) commitHero(chosenClass);
+          },
+          '',
+          !chosenClass,
         ),
-      ),
-      () => newGameMenu(mode, true),
-      { view: 'class-select' },
-    );
-    appendNameField();
+      );
+      begin.uiPrimary = true;
+      openMenu(
+        mode === 'arena'
+          ? 'New Combat Diagnostics adventure'
+          : mode === 'developer'
+            ? 'New Developer adventure'
+            : say('Choose Hero', 'Elegir personaje'),
+        mode === 'arena'
+          ? 'Low-spec combat testing without the campaign. Begin with Basic Attack, learn other skills from hub instructors for free, and choose enemies with the Arena Guide.'
+          : '',
+        [
+          ...cards,
+          ...(!special
+            ? [
+                chosen(
+                  action(
+                    say('Succession', 'Sucesión') + (chosenSuccession ? ' ✓' : ''),
+                    () => challengeConfirm('succession'),
+                    say('Fallen classes are lost permanently.', 'Las clases caídas se pierden permanentemente.'),
+                  ),
+                  chosenSuccession,
+                ),
+                chosen(
+                  action(
+                    say('Nightmare', 'Pesadilla') + (chosenMode === 'nightmare' ? ' ✓' : ''),
+                    () => challengeConfirm('nightmare'),
+                    profile.nightmareUnlocked
+                      ? say('Endless night until peace.', 'Noche permanente hasta restaurar la paz.')
+                      : say('Unlock with the peaceful ending.', 'Se desbloquea con el final pacífico.'),
+                    !profile.nightmareUnlocked,
+                  ),
+                  chosenMode === 'nightmare',
+                ),
+                begin,
+                ...(combatDiagnosticsEnabled
+                  ? [wide(action('New Combat Diagnostics run', () => chooseClass('arena', false)))]
+                  : []),
+                ...(developerEnabled
+                  ? [wide(action('New Developer Mode run', () => chooseClass('developer', false)))]
+                  : []),
+              ]
+            : []),
+        ],
+        special ? () => newGameMenu() : newAdventureBack,
+        { view: 'class-select' },
+      );
+      field = appendNameField(enteredName);
+      if (!special) {
+        const host = $('modal-actions');
+        const nameRow = host.children[host.children.length - 1];
+        host.insertBefore?.(nameRow, host.children[cards.length]);
+      }
+    }
+    render();
   }
   function awakeningChecklist() {
     return Campaign.dungeonIds.map((id) => {
@@ -5826,7 +6613,7 @@
           'Equipment, Ranger support and Preparation Tonics.',
         ),
         action('Skill journal', () => skillBook(characterMenu)),
-        action('Talents', () => talents(characterMenu)),
+        action('Talents', () => talents(characterMenu), '', false, talentReminder()),
       ],
       openMain,
       { view: 'character' },
@@ -5976,6 +6763,10 @@
   let rendererRecordingFrameEvents = null;
   const rendererDiagnosticCounters = [
     'proceduralBakes',
+    'preparationBakes',
+    'predictiveBakes',
+    'liveBakes',
+    'predictiveCombatStops',
     'proceduralCacheHits',
     'sharedProceduralHits',
     'proceduralEvictions',
@@ -6482,6 +7273,16 @@
       note: 'Browser-reported, potentially reduced/spoofed/coarse capabilities; null means unavailable, not unsupported. Existing userAgent, CPU concurrency and coarse RAM estimate are in this environment section. GPU details, when an actual game context existed, are graphicsRenderer.deviceGraphics. Heap estimates exclude browser/GPU/driver memory. No extra GPU probe, hardware scan, permission prompt, identifier or upload.',
     };
   }
+  // Inspect only approved local manifest paths, once at export. No network reads.
+  function resourceReport(loader) {
+    if (!loader) return null;
+    const entries = loader.inventory?.() || [];
+    const files = entries.filter(([path]) => typeof path === 'string' && path.length <= 136 &&
+      /^\.\/assets\/(sprites|materials)\/[a-zA-Z0-9_./-]+\.(png|webp)$/i.test(path) && !path.includes('..'));
+    const priority = { failed: 0, pending: 1, resident: 2, 'not-resident': 3 };
+    files.sort((a, b) => priority[a[1]] - priority[b[1]]);
+    return { ...loader.status(), files: files.slice(0, 128), omittedFiles: entries.length - Math.min(files.length, 128) };
+  }
   function exportPlaytestReport() {
     exportJSON(
       {
@@ -6570,8 +7371,8 @@
           canvasBacking: { ...canvasBackingDiagnostics },
         },
         audio: audio.status(),
-        sprites: typeof PrototypeSprites === 'undefined' ? null : PrototypeSprites.status(),
-        materials: typeof PrototypeMaterials === 'undefined' ? null : PrototypeMaterials.status(),
+        sprites: typeof PrototypeSprites === 'undefined' ? null : resourceReport(PrototypeSprites),
+        materials: typeof PrototypeMaterials === 'undefined' ? null : resourceReport(PrototypeMaterials),
         currency: 'crowns',
         mode: game.s.mode,
         phase: game.s.phase,
@@ -6582,109 +7383,13 @@
       'Azeroth_Playtest_Report.json',
     );
   }
-  let newAdventureMode = 'normal';
-  let newAdventureSuccession = false;
   function newAdventureBack() {
     if (started) openMain();
     else showTitleScreen();
   }
-  function newGameMenu(preferredMode = 'normal', preserveChoice = false) {
-    const es = language === 'es';
-    if (!preserveChoice) {
-      newAdventureMode =
-        preferredMode === 'nightmare' && profile.nightmareUnlocked ? 'nightmare' : 'normal';
-      newAdventureSuccession = false;
-    }
-    const selected = (mode) => newAdventureMode === mode;
-    const refresh = () => newGameMenu(newAdventureMode, true);
-    // A checked difficulty and the keyboard-focused action are different
-    // concepts: expose the actual choice independently of menu navigation.
-    const chosen = (entry, isChosen) => {
-      entry.uiChosen = !!isChosen;
-      return entry;
-    };
-    const primary = action(
-      es ? 'Elegir personaje' : 'Choose Hero',
-      () => chooseClass(newAdventureMode, newAdventureSuccession),
-      es ? 'Continúa con la selección de clase.' : 'Continue to class selection.',
-    );
-    primary.uiPrimary = true;
-    openMenu(
-      es ? 'Nueva aventura' : 'New Adventure',
-      es
-        ? 'Elige la dificultad y el desafío opcional antes de elegir a tu personaje.'
-        : 'Choose difficulty and optional challenge before selecting your hero.',
-      [
-        menuControls.section(es ? 'Dificultad' : 'Difficulty'),
-        chosen(
-          action(
-            (es ? 'Normal · Recomendada' : 'Normal · Recommended') +
-              (selected('normal') ? ' ✓' : ''),
-            () => {
-              newAdventureMode = 'normal';
-              refresh();
-            },
-            es ? 'Para tu primera aventura.' : 'For your first adventure.',
-          ),
-          selected('normal'),
-        ),
-        chosen(
-          action(
-            (es ? 'Pesadilla' : 'Nightmare') + (selected('nightmare') ? ' ✓' : ''),
-            () => {
-              newAdventureMode = 'nightmare';
-              refresh();
-            },
-            profile.nightmareUnlocked
-              ? es
-                ? 'Un desafío más difícil.'
-                : 'A more demanding adventure.'
-              : es
-                ? 'Se desbloquea con el final pacífico.'
-                : 'Unlock by completing the peaceful ending.',
-            !profile.nightmareUnlocked,
-          ),
-          selected('nightmare'),
-        ),
-        menuControls.section(es ? 'Desafío opcional' : 'Optional challenge'),
-        chosen(
-          action(
-            (es ? 'Sucesión' : 'Succession') +
-              ' · ' +
-              (newAdventureSuccession ? (es ? 'Activada' : 'On') : es ? 'Desactivada' : 'Off'),
-            () => {
-              newAdventureSuccession = !newAdventureSuccession;
-              refresh();
-            },
-            newAdventureSuccession
-              ? es
-                ? 'Las clases caídas no regresan. Si caen las cuatro, termina la partida.'
-                : 'Fallen classes cannot return. Lose all four and the run ends.'
-              : es
-                ? 'Recuperación habitual con sus penalizaciones. Activarla hace perder las clases caídas.'
-                : 'Standard recovery keeps its penalties. Turning this on permanently loses fallen classes.',
-          ),
-          newAdventureSuccession,
-        ),
-        ...(combatDiagnosticsEnabled
-          ? [
-              action(
-                'New Combat Diagnostics run',
-                () => chooseClass('arena', false),
-                'Separate playtest mode and save.',
-              ),
-            ]
-          : []),
-        ...(developerEnabled
-          ? [action('New Developer Mode run', () => chooseClass('developer', false))]
-          : []),
-        // The primary next-step action follows the decisions it commits, not
-        // the other way around. Players can still take the default path fast.
-        primary,
-      ],
-      newAdventureBack,
-      { view: 'new-adventure' },
-    );
+  function newGameMenu(preferredMode = 'normal') {
+    const mode = preferredMode === 'nightmare' && profile.nightmareUnlocked ? 'nightmare' : 'normal';
+    chooseClass(mode, false);
   }
   let effectRecording = false;
   const performanceAction = (label, callback, detail, key) => ({
@@ -6829,7 +7534,7 @@
                 applyPixiQuality();
                 performancePage();
               },
-              'Use the Pixi performance preset. Turn it off to restore custom settings.',
+              'Limit resolution, hide atmospheric particles and simplify skill effects.',
               false,
             ),
             menuControls.toggle(
@@ -7257,7 +7962,14 @@
       action(
         'Establish Basic Barracks · ' + costLabel,
         () => {
+          barracksGuideProbe = null;
           if (game.build()) closeMenu();
+          else {
+            // A failed native attempt invalidates the presentation receipt;
+            // it does not remove the ordinary construction action.
+            if (menu?.title === 'Adventure menu') menu.actions[0].tutorialHighlight = false;
+            $('modal-actions').children[0]?.classList.remove('tutorial-highlight');
+          }
         },
         !canBuild
           ? game.isDungeon()
@@ -7267,19 +7979,34 @@
               : 'An idle active Soldier or Ranger is needed'
           : 'Open ground off the road. One companion builds it. Once built: Treat wounds heals the party for 30 crowns.',
         !canBuild || game.hero.gold < cost,
-        !!game.s.quests['quest-barracks']?.barracksBriefed &&
-          !game.s.quests['quest-barracks'].paid &&
-          !game.hasAnyBarracks(),
+        game.tutorialBarracksReady(),
       ),
       ...(appUpdateReady ? [action('Install available game update', updateApp)] : []),
+      ...(guidedRogueCharmPending()
+        ? [action(
+            language === 'es' ? 'Mostrar habilidades' : 'Show skills',
+            () => {
+              markNpe('charmBypass', 'combatIntro');
+              save();
+              closeMenu();
+              updateHUD();
+            },
+            language === 'es'
+              ? 'Puedes usar tus habilidades antes de conseguir tu primer compañero.'
+              : 'You can use your skills before finding your first companion.',
+          )]
+        : []),
       action(
         'Map and travel routes',
         () => showMap(openMain),
-        language === 'es'
+        platform.mode === 'phone'
+          ? (language === 'es' ? 'Toca un marcador para ver la ruta.' : 'Tap a marker to preview the route.')
+          : language === 'es'
           ? 'Elige un destino en el mapa · Tecla: ' + mapKeyHint()
           : 'Choose a marked destination · Key: ' + mapKeyHint(),
       ),
       action('Quest journal', () => quests(false, openMain)),
+      action('Talents', () => talents(openMain), '', false, talentReminder()),
       action('Character', characterMenu),
       ...(game.s.phase === 'awakening'
         ? [
@@ -7296,7 +8023,14 @@
       action('Return to Main Menu', returnToTitleScreen),
     ]);
   }
+  // The status panel is the existing menu action, with native button semantics.
+  // Enter/Space activate it once, rather than also reaching the gameplay key map.
+  $('menu-button').onkeydown = $('menu-button').onkeyup = (e) => {
+    if (['Enter', 'Space'].includes(e.code)) e.stopPropagation();
+  };
   $('menu-button').onclick = (e) => {
+    e?.stopPropagation?.();
+    if (sceneTransition) return;
     audio.unlock();
     if (!started) showTitleScreen();
     else if (game.s.challenge.pending) successionMenu();
@@ -7558,18 +8292,34 @@
       () => appointmentMenu(n),
     );
   }
-  function interact() {
-    const n = nearestNPC();
+  function finishNPCApproach() {
+    const order = game.hero.order;
+    if (order?.tapNPC == null || order.zone !== game.zoneId || !activePlay()) return;
+    const npc = game.visibleNPCs().find(n => n.id === order.tapNPC);
+    if (npc && game.interactionDistance(npc) < 115) {
+      cancelTravel();
+      interact(npc);
+    }
+  }
+  function interact(n = nearestNPC()) {
     if (!n) {
       status('Nothing nearby to interact with.');
       return;
     }
+    markNpe('interaction');
     if (n.kind === 'thorn-homestead') {
       openMenu(n.name, siteBriefing(n.kind));
       return;
     }
     if (n.thornReport) {
       const lead = game.thornWitnessLead();
+      if (lead && !game.s.discovered['vale:last-report:' + lead.id]) {
+        // Keep the report, never a live position or a reference to the boss.
+        for (const key of Object.keys(game.s.discovered))
+          if (key.startsWith('vale:last-report:')) delete game.s.discovered[key];
+        game.s.discovered['vale:last-report:' + lead.id] = true;
+        save();
+      }
       openMenu(
         n.name,
         game.thornReport(true, lead),
@@ -7610,7 +8360,7 @@
     }
     if (
       n.kind === 'rest' &&
-      game.zoneId === 'vale' &&
+      !game.tutorialSkipped() && game.zoneId === 'vale' &&
       !game.s.discovered['vale:refuge-help:' + n.id]
     ) {
       refugeIntro(n);
@@ -7743,6 +8493,7 @@
   };
 
   function practiceRecall(complete) {
+    if (game.guidedTownTourActive()) markNpe('recallBriefed');
     recallPractice = { owner: game, complete };
     closeMenu();
     updateHUD();
@@ -7784,16 +8535,8 @@
     };
     openMenu(
       'Music and sound',
-      'Adjust all five volumes here. Muting preserves your levels.',
+      '',
       [
-        menuControls.toggle(
-          'Mute all sound',
-          settings.muted,
-          (muted) => apply({ muted }),
-          'Switch sound off or on without resetting the sliders.',
-          false,
-        ),
-        menuControls.section('Volume levels'),
         ...['master', 'music', 'ambience', 'effects', 'interface'].map((key) =>
           menuControls.slider(
             volumeLabel(key),
@@ -7807,8 +8550,10 @@
             false,
           ),
         ),
+        menuControls.checkbox('Mute all sound', settings.muted, (muted) => apply({ muted }), false),
       ],
       back,
+      { view: 'sound-settings' },
     );
   }
 
@@ -7843,7 +8588,8 @@
   }
   function startNavigation(destination, label, choice, purpose = null) {
     if (game.hero.order?.type !== 'move') return;
-    game.recordBoardTutorialStep('navigationUsed');
+    if (purpose === 'map' || purpose === 'map-report') game.recordBoardTutorialStep('navigationUsed');
+    if (purpose === 'map-report') purpose = 'thorn-witness';
     // Only this explicitly selected map journey has automatic-travel priority.
     // A targeted but out-of-range skill must not replace it with a chase order.
     game.hero.order.navigation = true;
@@ -8201,243 +8947,621 @@
     } else status('Route unavailable. Try again nearby.');
   }
 
-  // prettier-ignore
-  function showMap(back = closeMenu) {
-    startupEvent('map-opened', {zone:game.zoneId});
+  // Draw the authored geography only when a map opens or changes size.
+  // Keep labels, selection and route previews off the terrain layer.
+  function atlasTerrain(ctx, width, height, project, outside) {
+    const i = game.regionIndex(),
+      z = game.zone(),
+      size = game.zoneSize();
+    const origin = project({ x: 0, y: 0 }),
+      sx = (width - 2 * origin.x) / size,
+      sy = (height - 2 * origin.y) / size;
+    ctx.fillStyle = outside
+      ? ['#78945d', '#638b79', '#958974', '#937858', '#564854'][i]
+      : '#453e49';
+    ctx.fillRect(0, 0, width, height);
+    if (outside) {
+      // Draw the same static terrain, saved roads and crossings as the field.
+      // Keep the viewport in world units so the painters don't cull distant banks.
+      const identity = (p) => p,
+        bounds = { width: size, height: size };
+      ctx.save();
+      ctx.translate(origin.x, origin.y);
+      ctx.scale(sx, sy);
+      // The terrain artist also draws isometric soil washes internally.
+      // Invert the field projection so these align with north-up world points.
+      const iso = ({ x, y }) => ({ x: (size + x - y) * 0.76, y: (x + y) * 0.27 });
+      ctx.save();
+      ctx.transform(1 / 1.52, -1 / 1.52, 1 / 0.54, 1 / 0.54, -size / 2, size / 2);
+      PrototypeVisuals.terrain(
+        ctx,
+        iso,
+        i,
+        size,
+        null,
+        { width: size * 1.52, height: size * 0.54 },
+        z.crownInheritedDecks || [],
+        0,
+        true,
+      );
+      ctx.restore();
+      PrototypeVisuals.roads(
+        ctx,
+        z.roads || [],
+        identity,
+        i,
+        null,
+        bounds,
+        z.footpaths || [],
+        z.greenwoodRoadKinds || [],
+      );
+      PrototypeVisuals.footpaths(ctx, z.footpaths || [], identity, i);
+      PrototypeVisuals.bridges(ctx, identity, i, null, bounds);
+      ctx.restore();
+      // Extend only the outermost pixels into the touch-safe margin so a
+      // shoreline or a river reaching the world boundary continues to the edge.
+      const surface = ctx.canvas,
+        px = surface.width / width,
+        py = surface.height / height;
+      const x0 = Math.ceil(origin.x * px),
+        y0 = Math.ceil(origin.y * py);
+      const x1 = surface.width - x0,
+        y1 = surface.height - y0;
+      ctx.save();
+      ctx.resetTransform();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(surface, x0, y0, 1, y1 - y0, 0, y0, x0, y1 - y0);
+      ctx.drawImage(surface, x1 - 1, y0, 1, y1 - y0, x1, y0, x0, y1 - y0);
+      ctx.drawImage(surface, 0, y0, surface.width, 1, 0, 0, surface.width, y0);
+      ctx.drawImage(surface, 0, y1 - 1, surface.width, 1, 0, y1, surface.width, y0);
+      ctx.restore();
+      // Small upright silhouettes at actual prop locations, independent of map aspect.
+      const scale = Math.min(0.32, Math.max(0.13, Math.sqrt(sx * sy)));
+      for (const p of z.props) {
+        const kind = p.structure || p.greenwoodNature || '';
+        const building =
+          /house|cottage|workshop|smithy|mill$|watchpost|ore-crane|foundry-yard-flue|command-post/.test(
+            kind,
+          );
+        if (
+          !building &&
+          !/tree|sapling|willow|mangrove|reeds|cattails|obsidian|black-rock|furrow-plot|regrowth-birch|battlefield-poppies|pioneer-brush|crown-banner|fumarole|crystal-cluster|march-boardwalk|fishing-net|fish-rack|roost|wet-grass|marsh-bush/.test(
+            kind,
+          ) &&
+          !/🌳|🌲/.test(p.icon || '')
+        )
+          continue;
+        const { x, y } = project(p);
+        ctx.save();
+        ctx.translate(x, y);
+        const factor = scale * (building ? 1.45 : 0.95);
+        ctx.scale(factor, factor);
+        PrototypeVisuals.draw(ctx, { ...p, renderKind: 'prop' }, { x: 0, y: 0 }, i);
+        ctx.restore();
+      }
+    } else {
+      const step = size / 60;
+      ctx.fillStyle = '#25202e';
+      for (let x = 0; x < 60; x++)
+        for (let y = 0; y < 60; y++) {
+          if (!game.blocked((x + 0.5) * step, (y + 0.5) * step, game.zoneId, 0, true)) continue;
+          const a = project({ x: x * step, y: y * step }),
+            b = project({ x: (x + 1) * step, y: (y + 1) * step });
+          ctx.fillRect(a.x, a.y, b.x - a.x + 1, b.y - a.y + 1);
+        }
+      for (const road of z.roads || []) {
+        ctx.beginPath();
+        road.map(project).forEach(({ x, y }, j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.strokeStyle = '#d9bd89';
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
+      }
+    }
+  }
+  function showMap(back = closeMenu, focusQuest = null) {
+    startupEvent('map-opened', { zone: game.zoneId });
     if (game.s.mode === 'arena') return arenaDestinations();
     game.recordBoardTutorialStep('mapOpened');
-    const zone = game.zone();
-    const room = game.supplyRoom();
-    const side = game.sideDungeon();
-    const region = game.definition();
-    const destinations = game.mapDestinations();
+    const region = game.definition(),
+      outside = game.zoneId === region.id;
+    const local = (en, es) => (language === 'es' ? es : en);
+    const label = (n) => {
+      if (n.family === 'side-vale-cellars' || n.id === 'side-vale-cellars')
+        return local('Old Orchard Cellars', 'Antiguas bodegas del huerto');
+      if (n.kind === 'transport' && n.direction && language === 'es') {
+        const next = D.regions[game.regionIndex() + n.direction];
+        if (next) return (n.direction > 0 ? 'Viaje a ' : 'Regreso a ') + tr(next.name);
+      }
+      if (n.thornReport) return local(n.name, 'Testigo del camino');
+      if (n.id === 'port') return local('Departure point', 'Punto de partida');
+      return tr(n.name || n.kind || 'Map');
+    };
+    const s = game.s,
+      places = game.mapDestinations().filter((n) => !n.hidden && !n.thornFootprint);
+    const find = (n) =>
+      places.find((p) => (n.id != null && p.id === n.id) || (p.x === n.x && p.y === n.y));
+    const regional = game.questDefs().filter((q) => q.region === region.id && !q.tutorial);
+    if (outside && regional.some((q) => q.sites?.includes('port'))) {
+      const [x, y] = D.ports[game.regionIndex()];
+      if (!find({ id: 'port', x, y })) places.push({ x, y, id: 'port', kind: 'landmark' });
+    }
+    if (outside)
+      for (const n of game.visibleNPCs()) {
+        if (n.kind === 'landmark' && !n.hidden && !n.internalSite && !find(n)) places.push(n);
+      }
+    const pins = new Map();
+    const isMain = (q) => q.kind === 'rescue' || q.requiresRescues;
+    const quests = [...game.activeTutorialQuests(), ...regional];
+    if (focusQuest && !quests.some((q) => q.id === focusQuest)) {
+      const q = game.questDefs().find((q) => q.id === focusQuest && !q.tutorial);
+      if (q) quests.push(q);
+    }
+    for (const q of quests) {
+      if (q.kind === 'patrol' || (q.kind === 'night' && !outside)) continue;
+      const n =
+        q.kind === 'night' &&
+        q.region === region.id &&
+        !s.quests[q.id]?.paid &&
+        !s.quests[q.id]?.closedByPeace
+          ? places.find((p) => p.id === 'night-site')
+          : game.questDestination(q.id);
+      if (
+        !n ||
+        n.hidden ||
+        n.internalSite ||
+        n.type === 'mob' ||
+        n.thornFootprint ||
+        !Number.isFinite(n.x) ||
+        !Number.isFinite(n.y)
+      )
+        continue;
+      const place = find(n) || { ...n, name: n.name || q.name };
+      if (!places.includes(place)) places.push(place);
+      if (!pins.has(place)) pins.set(place, []);
+      pins.get(place).push(q);
+    }
+    if (game.zoneId === 'vale' && !s.keys.thorn && !s.rescued.thorn && !game.peace) {
+      const patrol = Campaign.rules.thornPatrol;
+      const leg = patrol.route.findIndex(
+        (_, i) => s.discovered['vale:last-report:thorn-lead-' + i],
+      );
+      if (leg >= 0) {
+        const [x, y] = patrol.route[leg];
+        places.push({ x, y, id: 'thorn-lead-' + leg, kind: 'report', name: patrol.names[leg] });
+      }
+    }
+    const explored = (p) =>
+      s.discovered[region.id + ':' + p.id] || (p.sideDungeon && s.criticalCodices?.[p.family]);
+    const discoverable = (p) => (p.kind === 'landmark' && !p.thornReport) || p.sideDungeon;
+    const unknown = (p) =>
+      outside &&
+      discoverable(p) &&
+      !explored(p) &&
+      !pins
+        .get(p)
+        ?.some((q) => isMain(q) || q.tutorial || q.id === focusQuest || q.id === questGuide?.id);
 
-    let selected = null;
-    let route = null;
-    // Preserve the native nearest-first order within each category while
-    // giving long map lists predictable landmarks. This never reveals hidden
-    // bosses or services: only mapDestinations() supplies the entries.
-    const groupFor = (place) =>
-      place.kind === 'transport' || place.kind === 'exit'
-        ? 'Travel routes'
-        : place.kind === 'dungeon' || place.sideDungeon
-          ? 'Dungeon entrances'
-          : place.kind === 'rest' || place.kind === 'barracks'
-            ? 'Towns and camps'
-            : 'Places and threats';
-    const groups = ['Towns and camps', 'Travel routes', 'Dungeon entrances', 'Places and threats'];
-    const orderedPlaces = groups.flatMap((name) =>
-      destinations.filter((place) => groupFor(place) === name),
-    );
-    const choices = [
-      action(
-        'Navigate to selected',
-        () => {
-          if (!selected) return;
-          // Begin the new order after the dialog releases its held input.
-          const latest = findRoute(selected);
-          if (!latest) {
-            status('No walkable route to ' + selected.name + '.');
-            return;
-          }
+    const area =
+      game.supplyRoom() ||
+      game.sideDungeon() ||
+      (outside ? region : { name: game.boss(game.zoneId)?.place || region.name });
+    openMenu(local(label(area) + ' map', 'Mapa de ' + label(area)), '', [], back, {
+      view: 'atlas',
+    });
+    const root = $('modal-description'),
+      card = $('modal-actions'),
+      close = $('close-button');
+    card.setAttribute('aria-live', 'polite');
+    close.textContent = tr('Back');
+    const add = (host, tag, cls, txt = '') => {
+      const el = document.createElement(tag);
+      el.className = cls;
+      el.textContent = txt;
+      host.append(el);
+      return el;
+    };
+    const button = (host, cls, txt, click) => {
+      const b = add(host, 'button', cls, txt);
+      b.type = 'button';
+      b.onclick = (event) => {
+        if (!writerGuard.canWrite() || persistence.conflicted(game.s.mode))
+          return savedRunConflictMenu();
+        click(event);
+      };
+      b.onfocus = () => {
+        menuIndex = buttons.indexOf(b);
+        highlight();
+      };
+      return b;
+    };
+    const canvas = add(root, 'canvas', 'atlas-ground'),
+      overlay = add(root, 'canvas', 'atlas-route');
+    const tools = add($('modal'), 'div', 'atlas-tools');
+    const markers = new Map();
+    let selected = null,
+      route = null,
+      legend = false,
+      project;
+    const key = button(tools, 'atlas-key', local('Legend', 'Leyenda'), () => {
+      if (legend) return dismiss();
+      choosing = null;
+      card.replaceChildren();
+      legend = true;
+      card.dataset.legend = 'true';
+      // Keep the hero visible while reading the key.
+      card.dataset.side = project(game.hero).x > root.clientWidth / 2 ? 'left' : 'right';
+
+      const entries = add(card, 'div', 'atlas-symbols');
+      function entry(icon, text, cls = '') {
+        const row = add(entries, 'div', '');
+        add(row, 'b', cls, icon);
+        add(row, 'span', '', text);
+      }
+      entry('▼', local('You', 'Tú'), 'hero');
+      if (visible.some((p) => badge(p) === '◆'))
+        entry('◆', local('Main story', 'Historia'), 'story');
+      if (visible.some((p) => badge(p) === '✦')) entry('✦', local('Quest', 'Misión'), 'quest');
+      if ([...groups.values()].some((g) => g.length > 1))
+        entry('2+', local('Nearby sites', 'Lugares cercanos'));
+      const keys = {
+        '⌂': local('Refuge', 'Refugio'),
+        '⇄': local('Travel', 'Viaje'),
+        '▲': local('Dungeon', 'Mazmorra'),
+        '⚐': tr('Barracks'),
+        '↩': local('Exit', 'Salida'),
+        '⚔': local('Boss', 'Jefe'),
+        '◎': local('Last sighting', 'Avistamiento'),
+        '⚑': local('Stronghold', 'Fortín'),
+        '!': local('Witness', 'Testigo'),
+        '◇': local('Landmark', 'Lugar'),
+      };
+      for (const [icon, text] of Object.entries(keys))
+        if (visible.some((p) => symbol(p) === icon)) entry(icon, text);
+      const sites = places.filter(discoverable);
+      const volumes = sites.filter((p) => p.sideDungeon);
+      if (volumes.length)
+        add(
+          card,
+          'p',
+          '',
+          local('Codices collected', 'Códices obtenidos') +
+            ' · ' +
+            volumes.filter((p) => s.criticalCodices?.[p.family]).length +
+            '/' +
+            volumes.length,
+        );
+      const rescues = regional.filter((q) => q.kind === 'rescue');
+      if (outside && sites.length)
+        add(
+          card,
+          'p',
+          '',
+          local('Sites visited', 'Lugares visitados') +
+            ' · ' +
+            sites.filter(explored).length +
+            '/' +
+            sites.length,
+        );
+      if (rescues.length)
+        add(
+          card,
+          'p',
+          '',
+          local('Specialists rescued', 'Especialistas rescatados') +
+            ' · ' +
+            rescues.filter((q) => s.rescued[q.target]).length +
+            '/' +
+            rescues.length,
+        );
+      key.setAttribute('aria-expanded', 'true');
+      finishCard(key);
+    });
+    key.setAttribute('aria-expanded', 'false');
+    if (questGuide || navigationGuide)
+      button(tools, '', local('Clear route', 'Quitar ruta'), (e) => {
+        clearWaypoint();
+        e.currentTarget.remove();
+        sync(key);
+      });
+    function sync(target) {
+      buttons = [
+        ...[...markers.values()].filter((b) => !b.hidden),
+        ...tools.querySelectorAll('button'),
+        ...card.querySelectorAll('button'),
+        close,
+      ];
+      menuKeys = buttons.map((b, i) => (b === close ? '__back__' : 'atlas-' + i));
+      menuIndex = Math.max(0, buttons.indexOf(target));
+      highlight();
+    }
+    function dismiss() {
+      if (legend && selected) {
+        const previous = selected;
+        selected = null;
+        return select(previous, route);
+      }
+      const previous =
+        markers.get([...groups.keys()].find((n) => groups.get(n).includes(selected || choosing))) ||
+        key;
+      choosing = null;
+      key.setAttribute('aria-expanded', 'false');
+      delete card.dataset.legend;
+      selected = route = null;
+      legend = false;
+      card.replaceChildren();
+      card.removeAttribute('data-side');
+      for (const b of markers.values()) b.setAttribute('aria-pressed', 'false');
+      paint();
+      sync(previous);
+      previous.focus({ preventScroll: true });
+    }
+    function finishCard(target) {
+      button(card, 'atlas-dismiss', local('Hide', 'Ocultar'), dismiss);
+      card.scrollTop = 0;
+      const first = card.querySelector('button');
+      sync(first || target);
+      first?.focus({ preventScroll: true });
+    }
+    function select(p, preview) {
+      if (selected === p && !legend) return dismiss();
+      legend = false;
+      choosing = null;
+      key.setAttribute('aria-expanded', 'false');
+      delete card.dataset.legend;
+      selected = p;
+      route = preview === undefined ? game.navigationTarget(p) : preview;
+      for (const [n, b] of markers)
+        b.setAttribute('aria-pressed', String(groups.get(n)?.includes(p) || false));
+      card.replaceChildren();
+      add(card, 'h3', '', label(p));
+      const notes = {
+        rest: local('Rest and recover your company.', 'Descansa y recupera a tu compañía.'),
+        transport: local('Walk to the departure point.', 'Ve al punto de partida.'),
+        report: local(
+          'Thornfang was seen nearby. He moves.',
+          'Vieron a Thornfang por aquí. No se queda quieto.',
+        ),
+        dungeon: local('Dungeon entrance', 'Entrada a la mazmorra'),
+        barracks: tr('Barracks'),
+        exit: local('Return to the region', 'Volver a la región'),
+      };
+      if (p.sideDungeon && s.criticalCodices?.[p.family])
+        add(card, 'p', '', local('Codex collected', 'Códice obtenido'));
+      else if (p.thornReport)
+        add(
+          card,
+          'p',
+          '',
+          local('Ask where Thornfang was last seen.', 'Pregunta dónde vieron a Thornfang.'),
+        );
+      else if (notes[p.kind]) add(card, 'p', '', notes[p.kind]);
+      if (route)
+        button(card, 'atlas-go', local('Navigate', 'Ir'), () => {
+          const latest = game.navigationTarget(p);
+          if (!latest) return status(local('No walkable route.', 'No hay camino disponible.'));
           closeMenu();
           if (PrototypeInput.requestMove(game, latest.point)) {
-            startNavigation(selected, selected.name, latest);
-            status('Walking to ' + selected.name + '.');
-          } else status('Route blocked. Choose another destination.');
-        },
-        '',
-        true,
-      ),
-      ...groups.flatMap((group) => {
-        const places = orderedPlaces.filter((place) => groupFor(place) === group);
-        return places.length
-          ? [
-              menuControls.section(group),
-              ...places.map((place) =>
-                action(
-                  (place.icon || '•') + ' ' + place.name,
-                  () => choose(place),
-                  place.kind === 'transport'
-                    ? 'Walk to the travel service; choose your journey there.'
-                    : place.kind === 'dungeon' || place.sideDungeon
-                      ? 'Walk to the entrance, then interact to enter.'
-                      : '',
-                ),
-              ),
-            ]
-          : [];
-      }),
-      ...(navigationGuide || questGuide
-        ? [
-            action('Clear waypoint', () => {
-              clearWaypoint();
-              closeMenu();
-            }),
-          ]
-        : []),
-    ];
-    openMenu((room?.name || side?.name || region.name) + ' map', 'Choose a place, then select Navigate.', choices, back);
-    $('modal').setAttribute('data-view', 'map');
-    // Section headings do not participate in keyboard action indices.
-    const mapButtons = Array.from($('modal-actions').children).filter(
-      (node) => typeof node.onclick === 'function',
-    );
-    const go = mapButtons[0];
-    go.classList.add('route-go');
-    go.setAttribute('aria-live', 'polite');
-    orderedPlaces.forEach((_, index) =>
-      mapButtons[index + 1].setAttribute('aria-pressed', 'false'),
-    );
-    const map = document.createElement('canvas');
-    map.width = 480;
-    map.height = 320;
-    map.setAttribute('aria-label', tr('Map of the current area. Select a place to navigate.'));
-    $('modal-description').append(map);
-    const ctx = map.getContext('2d');
-    const size = game.zoneSize();
-    const sx = (x) => (x / size) * map.width;
-    const sy = (y) => (y / size) * map.height;
-
-    function findRoute(place) {
-      return game.navigationTarget(place);
-    }
-
-    function drawMap() {
-      ctx.fillStyle = D.colors[game.regionIndex()] || '#263d40';
-      ctx.fillRect(0, 0, map.width, map.height);
-      ctx.strokeStyle = '#e0ddb21b';
-      ctx.lineWidth = 1;
-      for (let x = 40; x < map.width; x += 40) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, map.height);
-        ctx.stroke();
-      }
-      for (let y = 40; y < map.height; y += 40) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(map.width, y);
-        ctx.stroke();
-      }
-      for (let x = 0; x < size; x += 60)
-        for (let y = 0; y < size; y += 60)
-          if (game.blocked(x, y, game.zoneId, 0, true)) {
-            const cliff = region.id === 'highlands' && Campaign.rules.terrain[2].some(p => p.kind === 'cliff' && x > p.x1 && x < p.x2 && y > p.y1 && y < p.y2);
-            ctx.fillStyle = game.isDungeon() || cliff ? '#78807d' : '#355d72';
-            ctx.fillRect(sx(x), sy(y), sx(60) + 1, sy(60) + 1);
+            startNavigation(p, label(p), latest, p.kind === 'report' ? 'map-report' : 'map');
+            status(local('Walking to ', 'En camino a ') + label(p) + '.');
+            save();
           }
-      ctx.fillStyle = game.isDungeon() ? '#59615d' : '#77715a';
-      for (const prop of zone.props.filter(p => !p.decorative && p.r > 0)) {
-        ctx.beginPath();
-        ctx.ellipse(sx(prop.x), sy(prop.y), Math.max(1,sx(prop.r)), Math.max(1,sy(prop.r)), 0, 0, Math.PI*2);
-        ctx.fill();
-      }
-      ctx.strokeStyle = '#d9c898';
-      ctx.lineWidth = 2.5;
-      for (const road of zone.roads || []) {
-        ctx.beginPath();
-        road.forEach((point, index) =>
-          index
-            ? ctx.lineTo(sx(point.x), sy(point.y))
-            : ctx.moveTo(sx(point.x), sy(point.y)),
+        });
+      else add(card, 'p', '', local('No walkable route.', 'No hay camino disponible.'));
+      for (const q of pins.get(p) || []) {
+        add(card, 'h4', '', tr(q.name));
+        add(card, 'p', '', tr(game.questProgress(q)));
+        button(card, '', local('Track quest', 'Seguir misión'), () =>
+          storyNavigate(p, q.name, q.id),
         );
-        ctx.stroke();
       }
+      paint();
+      finishCard(markers.get(p));
+    }
+    // Keep all discoverable sites for the regional totals. An unvisited site
+    // needs an actual lead before it becomes a selectable destination.
+    const active = (p) => pins.get(p)?.some((q) => q.id === focusQuest || q.id === questGuide?.id);
+    const priority = (p) =>
+      active(p)
+        ? 6
+        : p.kind === 'rest'
+          ? 5
+          : p.thornReport || p.kind === 'report'
+            ? 4
+            : pins.get(p)?.some(isMain)
+              ? 3
+              : pins.has(p)
+                ? 2
+                : discoverable(p)
+                  ? 0
+                  : 1;
+    const visible = places.filter((p) => !unknown(p)).sort((a, b) => priority(b) - priority(a));
+    const icons = {
+      rest: '⌂',
+      transport: '⇄',
+      dungeon: '▲',
+      mini: '⚑',
+      barracks: '⚐',
+      boss: '⚔',
+      exit: '↩',
+      report: '◎',
+    };
+    const symbol = (p) => (p.thornReport ? '!' : icons[p.kind] || '◇');
+    const badge = (p) => (pins.get(p)?.some(isMain) ? '◆' : pins.has(p) ? '✦' : '');
+    const groups = new Map();
+    let choosing = null;
+    function choose(p) {
+      const group = groups.get(p);
+      if (!group || group.length === 1) return select(p);
+      legend = false;
+      dismiss();
+      choosing = p;
+      card.dataset.side = project(p).x > root.clientWidth / 2 ? 'left' : 'right';
+      for (const n of group)
+        button(card, 'atlas-choice', symbol(n) + ' ' + label(n) + ' ' + badge(n), () => select(n));
+      finishCard(markers.get(p));
+    }
+    for (const p of visible) {
+      const b = button(root, 'atlas-pin', '', () => choose(p));
+      b.title = label(p);
+      b.dataset.kind = p.kind;
+      b.setAttribute('aria-pressed', 'false');
+      markers.set(p, b);
+    }
+    function paint() {
+      if (!project) return;
+      const c = overlay.getContext('2d');
+      c.clearRect(0, 0, root.clientWidth, root.clientHeight);
+      const hero = project(game.hero);
       if (route) {
-        ctx.strokeStyle = '#8ee7d0';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(sx(game.hero.x), sy(game.hero.y));
-        for (const point of route.path) ctx.lineTo(sx(point.x), sy(point.y));
-        ctx.stroke();
+        c.beginPath();
+        c.moveTo(hero.x, hero.y);
+        for (const p of route.path) {
+          const { x, y } = project(p);
+          c.lineTo(x, y);
+        }
+        c.strokeStyle = '#142632';
+        c.lineWidth = 5;
+        c.stroke();
+        c.strokeStyle = '#91ffde';
+        c.lineWidth = 3;
+        c.setLineDash([7, 4]);
+        c.stroke();
+        c.setLineDash([]);
       }
-      for (const place of destinations) {
-        const isPicked = place === selected;
-        const x = sx(place.x);
-        const y = sy(place.y);
-        ctx.beginPath();
-        ctx.arc(x, y, isPicked ? 7 : 4, 0, Math.PI * 2);
-        ctx.fillStyle =
-          place.kind === 'boss'
-            ? '#e78d82'
-            : place.kind === 'barracks'
-              ? '#e0c183'
-              : '#b7e1d5';
-        ctx.fill();
-        ctx.lineWidth = isPicked ? 2.5 : 1;
-        ctx.strokeStyle = isPicked ? '#ffffff' : '#142a32';
-        ctx.stroke();
+      if (selected) {
+        const { x, y } = project(selected);
+        card.dataset.side = x > root.clientWidth / 2 ? 'left' : 'right';
+        c.beginPath();
+        c.arc(x, y, 15, 0, Math.PI * 2);
+        c.strokeStyle = '#382230';
+        c.lineWidth = 5;
+        c.stroke();
+        c.strokeStyle = '#ffdf75';
+        c.lineWidth = 3;
+        c.stroke();
       }
-      ctx.beginPath();
-      ctx.arc(sx(game.hero.x), sy(game.hero.y), 6, 0, Math.PI * 2);
-      ctx.strokeStyle = '#fff2bd';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(sx(game.hero.x) - 9, sy(game.hero.y));
-      ctx.lineTo(sx(game.hero.x) + 9, sy(game.hero.y));
-      ctx.moveTo(sx(game.hero.x), sy(game.hero.y) - 9);
-      ctx.lineTo(sx(game.hero.x), sy(game.hero.y) + 9);
-      ctx.stroke();
-      ctx.strokeStyle = '#d9c898';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(0.5, 0.5, map.width - 1, map.height - 1);
+      // The pointer tip marks the exact position even when standing on a pin.
+      c.beginPath();
+      c.moveTo(hero.x, hero.y);
+      c.lineTo(hero.x - 10, hero.y - 21);
+      c.lineTo(hero.x, hero.y - 17);
+      c.lineTo(hero.x + 10, hero.y - 21);
+      c.closePath();
+      c.lineJoin = 'round';
+      c.lineWidth = 6;
+      c.strokeStyle = '#14303a';
+      c.stroke();
+      c.lineWidth = 2;
+      c.strokeStyle = '#f2fff7';
+      c.stroke();
+      c.fillStyle = '#12f7dd';
+      c.fill();
     }
-
-    function choose(place) {
-      selected = place;
-      route = findRoute(place);
-      go.disabled = !route;
-      go.textContent = tr(route ? 'Navigate · ' + place.name : 'No route · ' + place.name);
-      orderedPlaces.forEach((candidate, index) => {
-        const button = mapButtons[index + 1];
-        const picked = candidate === place;
-        button.classList.toggle('route-picked', picked);
-        button.setAttribute('aria-pressed', String(picked));
-      });
-      // Section headings are DOM siblings, not keyboard menu actions.
-      // Match the selected real action, including grouped destination lists.
-      menuIndex = buttons.indexOf(mapButtons[orderedPlaces.indexOf(place) + 1]);
-      highlight();
-      drawMap();
+    function layout() {
+      const w = root.clientWidth,
+        h = root.clientHeight,
+        scale = Math.min(2, window.devicePixelRatio || 1);
+      if (!w || !h) return;
+      for (const layer of [canvas, overlay]) {
+        layer.width = Math.round(w * scale);
+        layer.height = Math.round(h * scale);
+        layer.getContext('2d').scale(scale, scale);
+      }
+      const size = game.zoneSize();
+      project = (p) => ({ x: 24 + (p.x * (w - 48)) / size, y: 24 + (p.y * (h - 48)) / size });
+      atlasTerrain(canvas.getContext('2d'), w, h, project, outside);
+      groups.clear();
+      for (const [p, b] of markers) {
+        const a = project(p);
+        b.style.left = a.x + 'px';
+        b.style.top = a.y + 'px';
+        const host = [...groups.keys()].find((n) => {
+          const o = project(n);
+          return Math.abs(a.x - o.x) < 44 && Math.abs(a.y - o.y) < 44;
+        });
+        b.hidden = !!host;
+        if (host) groups.get(host).push(p);
+        else groups.set(p, [p]);
+      }
+      const occupied = [...groups.keys(), game.hero].map((p) => ({ ...project(p), w: 34, h: 36 }));
+      for (const [p, group] of groups) {
+        const b = markers.get(p);
+        b.replaceChildren();
+        b.setAttribute('aria-pressed', String(group.includes(selected)));
+        add(b, 'span', 'atlas-icon', symbol(p));
+        const tag = group.some((n) => badge(n) === '◆')
+          ? '◆'
+          : group.some((n) => badge(n))
+            ? '✦'
+            : '';
+        if (tag) add(b, 'span', tag === '◆' ? 'primary' : 'quest', tag);
+        if (group.length > 1) add(b, 'span', 'atlas-count', String(group.length));
+        b.setAttribute(
+          'aria-label',
+          group
+            .flatMap((n) => [label(n), ...(pins.get(n) || []).map((q) => tr(q.name))])
+            .join(' · '),
+        );
+        if (p.kind !== 'rest' && !(p.kind === 'dungeon' && !p.sideDungeon) && !active(p)) continue;
+        const caption = add(b, 'span', 'atlas-town', label(p));
+        if (p.kind !== 'rest') caption.classList.add('atlas-site');
+        const a = project(p),
+          width = caption.offsetWidth || 100,
+          height = caption.offsetHeight || 20;
+        for (const [dx, dy] of [
+          [0, 24],
+          [0, -31],
+          [width / 2 + 19, 0],
+          [-width / 2 - 19, 0],
+        ]) {
+          const x = Math.min(w - width / 2 - 3, Math.max(width / 2 + 3, a.x + dx)),
+            y = a.y + dy;
+          if (
+            y < height / 2 ||
+            y > h - height / 2 ||
+            occupied.some(
+              (o) =>
+                Math.abs(x - o.x) < (width + o.w) / 2 &&
+                Math.abs(y - o.y) < (height + o.h) / 2 &&
+                (o.x !== a.x || o.y !== a.y),
+            )
+          )
+            continue;
+          caption.style.left = 22 + x - a.x + 'px';
+          caption.style.top = 22 + dy + 'px';
+          occupied.push({ x, y, w: width, h: height });
+          break;
+        }
+        if (!caption.style.left) caption.remove();
+      }
+      paint();
     }
-
-    // A canvas tap selects ONLY a listed destination, never an arbitrary
-    // ground coordinate. Compare distances in displayed CSS pixels, not
-    // intrinsic map pixels, so narrow/landscape layouts have equal accuracy.
-    // A close tie is intentionally left unselected: use the named list row.
-    let touchMapContact = false;
-    map.style.touchAction = 'manipulation';
-    map.onpointerdown = (event) => {
-      touchMapContact = event.pointerType === 'touch' || event.pointerType === 'pen';
+    canvas.onclick = dismiss;
+    // A keyboard user can close the preview before moving to a covered pin.
+    menu.back = () => (selected || choosing || legend ? dismiss() : back());
+    let lastWidth = root.clientWidth,
+      lastHeight = root.clientHeight;
+    const observer = new ResizeObserver(() => {
+      if (lastWidth === root.clientWidth && lastHeight === root.clientHeight) return;
+      lastWidth = root.clientWidth;
+      lastHeight = root.clientHeight;
+      layout();
+      if (choosing || legend) dismiss();
+      else sync(document.activeElement === document.body ? key : document.activeElement);
+    });
+    observer.observe(root);
+    menu.dispose = () => {
+      observer.disconnect();
+      tools.remove();
+      delete card.dataset.legend;
+      card.removeAttribute('data-side');
+      card.removeAttribute('aria-live');
     };
-    map.onpointercancel = () => { touchMapContact = false; };
-    map.onclick = (event) => {
-      const touch = touchMapContact ||
-        event.pointerType === 'touch' || event.pointerType === 'pen';
-      touchMapContact = false;
-      const rect = map.getBoundingClientRect();
-      if (!rect.width || !rect.height || !Number.isFinite(event.clientX) ||
-          !Number.isFinite(event.clientY)) return;
-      const x = event.clientX - rect.left, y = event.clientY - rect.top;
-      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
-      const radius = touch ? 22 : 12;
-      const nearby = destinations
-        .map((place) => ({
-          place,
-          distance: Math.hypot(
-            sx(place.x) * rect.width / map.width - x,
-            sy(place.y) * rect.height / map.height - y,
-          ),
-        }))
-        .sort((a, b) => a.distance - b.distance);
-      if (!nearby.length || nearby[0].distance > radius) return;
-      if (nearby[1] && nearby[1].distance <= radius &&
-          nearby[1].distance - nearby[0].distance < 8) return;
-      choose(nearby[0].place);
-    };
-    drawMap();
+    layout();
+    const initial =
+      focusQuest && visible.find((p) => pins.get(p)?.some((q) => q.id === focusQuest));
+    if (initial) select(initial);
+    else sync(markers.get(visible[0]) || key);
   }
   $('squad-button').onclick = (e) => {
     audio.unlock();
@@ -8450,6 +9574,14 @@
       save();
     }
   };
+  // Keep an accepted click alive across the grace deadline until pointerup.
+  for (const id of ['recall-button', 'squad-button']) {
+    $(id).addEventListener('pointerdown', (event) => {
+      if (adaptivePhone() && activePlay()) commandContacts.set(event.pointerId, id);
+    });
+  }
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    document.addEventListener(event, (e) => commandContacts.delete(e.pointerId), true);
   const targetHoldMs = 550;
   let targetPress = null;
   function visibleHostile(enemy) {
@@ -8461,8 +9593,10 @@
     const target = locked
       ? game.holdHeroTarget(visibleHostile, preferredId)
       : game.cycleHeroTarget(visibleHostile);
+    if (target && (!locked || game.manualHeroTargetLocked))
+      markNpe(locked ? 'targetLock' : 'targetCycle');
     // Explicit selection while charging deliberately switches its aim.
-    if (charge && (charge.slot === 1 || charge.slot === 2)) charge.targetId = target?.id ?? null;
+    if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = target?.id ?? null;
     status(target ? (locked ? 'Locked · ' : 'Target · ') + target.name : 'No target nearby.');
     updateHUD();
   }
@@ -8529,10 +9663,6 @@
     if (targetPress?.source === 'pointer' && targetPress.pointerId === e.pointerId)
       cancelTargetPress();
   };
-  $('order-button').onclick = (e) => {
-    audio.unlock();
-    if (menu) buttons[menuIndex]?.click();
-  };
   const skillNames = [
       'Basic attack',
       'Second attack',
@@ -8549,7 +9679,7 @@
   const canChargeSlot = (slot) => chargeableSlots.has(slot);
   // Ranger Skill 4 charges a companion rally: no enemy aim/lock required.
   const chargeNeedsTarget = (slot) =>
-    [1, 2, 6, 7].includes(slot) ||
+    game.hero.class === 'rogue' || [1, 2, 6, 7].includes(slot) ||
     (slot === 8 && game.hero.class !== 'paladin') ||
     (slot === 4 && game.hero.class !== 'ranger');
   const skillLabel = (slot) => {
@@ -8598,7 +9728,10 @@
     return tr(labels[game.hero.class]?.[slot] || skillNames[slot - 1]);
   };
   function chargeSeconds() {
-    return PrototypeRules.chargedSkills?.holdSeconds || 0.65;
+    const pending = game?.partyChargeState(game.hero);
+    return pending && charge && pending.slot === charge.slot
+      ? pending.readyAt - pending.started
+      : game?.skillPreparationTime(charge?.slot) ?? PrototypeRules.chargedSkills.holdSeconds;
   }
   function chargeTapSeconds() {
     return PrototypeRules.chargedSkills?.tapSeconds || 0.2;
@@ -8612,6 +9745,10 @@
       game.partyChargeNow() - request.input.pressedAt + 1e-9 >= queueInputRule().holdSeconds
     )
       request.charged = true;
+  }
+  function creditQueuedLesson(request) {
+    // The queue also routes ready alternative forms. Only credit a real wait.
+    if (request.charged ? request.waitedCharged : request.waitedNormal) markNpe('queued');
   }
   function queuedInputReady(request) {
     syncQueuedInput(request);
@@ -8641,7 +9778,7 @@
     request.input = null;
     // Match manual input's deliberate no-action gap, rather than upgrading
     // an ambiguous release into an accidental normal cast.
-    if (!request.charged && held >= chargeTapSeconds()) {
+    if (!request.charged && held + 1e-9 >= chargeTapSeconds()) {
       if (charge === request) cancelCharge(false);
       else queuedCharges.remove(request);
       status(language === 'es' ? 'Entrada cancelada.' : 'Input cancelled.');
@@ -8656,6 +9793,8 @@
       if (charge === request) cancelCharge(false);
       else queuedCharges.remove(request);
       game.cast(3, undefined, false);
+    } else {
+      creditQueuedLesson(request);
     }
     updateHUD();
     return true;
@@ -8674,11 +9813,12 @@
   function cooldownText(seconds) {
     return (Math.ceil(Math.max(0, seconds) * 10) / 10).toFixed(1);
   }
-  function chargedTargetRange(slot) {
-    return chargeNeedsTarget(slot) ? game.heroSkillRange(slot, true) : 0;
-  }
   function chargeTarget(slot, targetId = null, charged = true) {
     if (!chargeNeedsTarget(slot)) return null;
+    // Cross prioritizes a deliberate selection, otherwise acquires a nearby
+    // visible foe. The engine can approach before spending the charged clock.
+    if (charged && slot === 1 && game.hero.class === 'paladin')
+      return game.radiantCrossAim();
     const range = game.heroSkillRange(slot, charged),
       valid = game.zone().enemies.filter(
         (e) =>
@@ -8782,12 +9922,16 @@
   function startChargeClock() {
     if (!charge || charge.started !== null) return false;
     syncPartyChargeClock();
-    if ((game.hero.chargedCd?.[charge.slot - 1] || 0) > 0) return false;
+    if (!game.skillReady(charge.slot, true)) return false;
     if (!game.beginPartyCharge(game.hero, charge.slot)) return false;
     charge.started = game.partyChargeState(game.hero).started;
     // Record which protected encounters were active at the instant charging began.
     charge.encountersAtStart = game.chargedEncounterSnapshot();
-    if (chargeNeedsTarget(charge.slot)) charge.targetId = chargedPreviewTarget()?.id ?? null;
+    if (chargeNeedsTarget(charge.slot))
+      charge.targetId =
+        (charge.queued
+          ? chargeTarget(charge.slot, charge.targetId)
+          : npeFirstTarget(charge.slot) || chargedPreviewTarget())?.id ?? null;
     return true;
   }
   function syncChargeReady() {
@@ -8807,10 +9951,10 @@
       return false;
     }
     if (charge.started !== null || !activePlay()) return false;
+    if (charge.autoRelease && game.hero.order?.type === 'skill-approach') return false;
     if (charge.autoRelease && (!queuedInputReady(charge) || !charge.charged)) return false;
     if (
-      game.hero.cd[charge.slot - 1] <= 0 &&
-      (game.hero.chargedCd?.[charge.slot - 1] || 0) <= 0 &&
+      game.skillReady(charge.slot, true) &&
       game.partyChargeRecovery(game.hero) <= 0
     )
       return startChargeClock();
@@ -8827,8 +9971,7 @@
         ready:
           queuedInputReady(request) &&
           queuedCharges.get(request.slot) === request &&
-          game.hero.cd[request.slot - 1] <= 0 &&
-          (!request.charged || (game.hero.chargedCd?.[request.slot - 1] || 0) <= 0),
+          game.skillReady(request.slot, request.charged),
         charging: charge === request && request.started !== null,
         color: request.charged ? '#f6d77a' : '#9dc6dd',
       };
@@ -8871,8 +10014,7 @@
         ready: false,
         waiting: true,
         cooldown: Math.max(
-          game.hero.cd[charge.slot - 1],
-          charge.charged ? game.hero.chargedCd?.[charge.slot - 1] || 0 : 0,
+          game.skillFormWait(charge.slot, charge.charged),
           game.partyChargeRecovery(game.hero),
         ),
         cost,
@@ -8881,7 +10023,7 @@
         color,
       };
     const elapsed = Math.max(0, game.partyChargeNow() - charge.started),
-      progress = Math.min(1, elapsed / chargeSeconds());
+      progress = Math.min(1, (elapsed + 1e-9) / chargeSeconds());
     if (progress < 1)
       return {
         slot: charge.slot,
@@ -8910,7 +10052,10 @@
         targetId: charge.targetId ?? null,
         color,
       };
-    if (chargeNeedsTarget(charge.slot) && !chargeTarget(charge.slot, charge.targetId))
+    const cross = charge.slot === 1 && game.hero.class === 'paladin',
+      readyTarget = chargeNeedsTarget(charge.slot) ? chargeTarget(charge.slot, charge.targetId) : null;
+    if (cross) charge.targetId = readyTarget?.id ?? null;
+    if (chargeNeedsTarget(charge.slot) && !readyTarget)
       return {
         slot: charge.slot,
         state: 'no-target',
@@ -8967,6 +10112,7 @@
     };
   }
   function beginCharge(slot, source, pointerId = null) {
+    syncTownEntry();
     const rank = game.hero.skills[slot - 1];
     if (!canChargeSlot(slot) || !activePlay() || !rank || game.peace) return false;
     syncPartyChargeClock();
@@ -8979,6 +10125,7 @@
     const queued =
       queuedCharges.has(slot) ||
       charge?.slot === slot ||
+      charge?.committed ||
       game.hero.cd[slot - 1] > 0 ||
       (game.hero.chargedCd?.[slot - 1] || 0) > 0 ||
       game.partyChargeRecovery(game.hero) > 0;
@@ -8990,6 +10137,7 @@
       );
       return false;
     }
+    if (slot === 1 && npeFirstTarget(slot)) markNpe('manualInput');
     if (!queued && charge) cancelCharge(true, true);
     const request = {
       slot,
@@ -9008,6 +10156,12 @@
       input: null,
     };
     if (queued) {
+      const pending = queuedCharges.has(slot) || !!charge?.committed;
+      request.waitedNormal = pending || !game.skillReady(slot, false);
+      request.waitedCharged = pending || !game.skillReady(slot, true) ||
+        game.partyChargeRecovery(game.hero) > 0;
+      request.travelRevision = travelRevision;
+      request.targetId = chargeTarget(slot, null, false)?.id ?? null;
       request.source = 'queued';
       request.pointerId = null;
       beginQueuedInput(request, source, pointerId);
@@ -9023,8 +10177,8 @@
   function chargeFailureStatus(slot, charged) {
     const rank = game.hero.skills[slot - 1],
       cost = game.skillManaCost(slot, rank, charged);
-    if (game.hero.cd[slot - 1] > 0) {
-      status('Skill ' + slot + ' · ' + cooldownText(game.hero.cd[slot - 1]) + 's.');
+    if (!game.skillReady(slot, charged)) {
+      status('Skill ' + slot + ' · ' + cooldownText(game.skillFormWait(slot, charged)) + 's.');
       return;
     }
     if (game.hero.mp < cost) {
@@ -9092,6 +10246,7 @@
     }
   }
   function releaseCharge(slot, source, automatic = false, pointerId = null) {
+    syncTownEntry();
     if (!automatic && finishQueuedInput(slot, source, pointerId)) return true;
     if (!charge || charge.slot !== slot || charge.source !== source) return false;
     if (!automatic && source === 'pointer' && charge.pointerId !== pointerId) return false;
@@ -9107,15 +10262,14 @@
     }
     if (charge.started === null) {
       const quickTap =
-          !charge.queued && game.partyChargeNow() - charge.pressedAt < chargeTapSeconds(),
+          !charge.queued && game.partyChargeNow() - charge.pressedAt + 1e-9 < chargeTapSeconds(),
         remaining = Math.max(
-          game.hero.cd[slot - 1],
-          game.hero.chargedCd?.[slot - 1] || 0,
+          game.skillFormWait(slot, true),
           game.partyChargeRecovery(game.hero),
         );
       cancelCharge();
       if (quickTap) {
-        const cast = activePlay() && game.cast(slot, undefined, false);
+        const cast = activePlay() && npeManualCast(slot);
         if (!cast && activePlay()) chargeFailureStatus(slot, false);
         updateHUD();
         return cast;
@@ -9129,14 +10283,34 @@
       wasQueued = charge.queued,
       targetId = charge.targetId,
       encountersAtStart = charge.encountersAtStart;
-    if (held < chargeSeconds()) {
-      const quickTap = !wasQueued && held < chargeTapSeconds();
+    if (game.concussionActive(game.hero) && !interrupted && held + 1e-9 >= chargeSeconds()) {
+      if (!automatic) { charge.committed = true; charge.source = 'committed'; charge.pointerId = null; updateHUD(); }
+      return !automatic;
+    }
+    if (held + 1e-9 < chargeSeconds()) {
+      // A deliberate short hold selects Charged without shortening preparation.
+      // Detach from the released contact; keep its original clock, aim,
+      // encounter receipt and interruption state until completion.
+      if (!automatic && !wasQueued && held + 1e-9 >= queueInputRule().holdSeconds) {
+        if (interrupted) {
+          cancelCharge();
+          status('Charged skill interrupted by damage.');
+          updateHUD();
+          return false;
+        }
+        charge.committed = true;
+        charge.source = 'committed';
+        charge.pointerId = null;
+        updateHUD();
+        return true;
+      }
+      const quickTap = !wasQueued && held + 1e-9 < chargeTapSeconds();
       cancelCharge();
       if (!quickTap) {
         updateHUD();
         return false;
       }
-      const cast = activePlay() && game.cast(slot, undefined, false);
+      const cast = activePlay() && npeManualCast(slot);
       if (!cast && activePlay()) chargeFailureStatus(slot, false);
       updateHUD();
       return cast;
@@ -9149,7 +10323,7 @@
       updateHUD();
       return false;
     }
-    // The charge is still released manually; only the aim is resolved now.
+    // Resolve the aim after full preparation for both manual and queued releases.
     const releaseTarget = chargeNeedsTarget(slot) ? chargeTarget(slot, targetId) : null;
     const failedRelease = {
       type: 'heroCharge',
@@ -9169,6 +10343,8 @@
         chargeNeedsTarget(slot) ? releaseTarget?.id : undefined,
         true,
         encountersAtStart,
+        false,
+        wasQueued || !!npeFirstTarget(slot),
       );
     if (!cast && activePlay()) {
       renderer.queue([failedRelease]);
@@ -9207,52 +10383,57 @@
       .find(
         (request) =>
           queuedInputReady(request) &&
-          game.hero.cd[request.slot - 1] <= 0 &&
-          (!request.charged || (game.hero.chargedCd?.[request.slot - 1] || 0) <= 0) &&
+          game.skillReady(request.slot, request.charged) &&
           (!request.charged || game.partyChargeRecovery(game.hero) <= 0),
       );
     if (ready) charge = ready;
     else if (!charge) charge = queuedCharges.values().next().value || null;
   }
+  function queuedTargetAllowed(request, target) {
+    if (!chargeNeedsTarget(request.slot)) return true;
+    if (!target || target.returning) return false;
+    const cross = request.charged && request.slot === 1 && game.hero.class === 'paladin';
+    const range = game.heroSkillRange(request.slot, request.charged);
+    if (cross ? game.radiantCrossCanHit(target) :
+        Math.hypot(target.x - game.hero.x, target.y - game.hero.y) <= range &&
+        game.line(game.hero, target)) return true;
+    // A later movement command overrides a stored approach, including a
+    // retreat that ended while this request was still cooling down.
+    return request.travelRevision === travelRevision &&
+      !keys.up && !keys.down && !keys.left && !keys.right && !joy.x && !joy.y &&
+      !game.hero.order?.navigation && game.hero.order?.tapNPC == null &&
+      (target.id === request.targetId || target.id === game.selectedHeroTarget()?.id);
+  }
+  function releaseCommittedCharge() {
+    if (!charge?.committed || !activePlay() || game.concussionActive(game.hero)) return;
+    const state = chargePresentation();
+    if (!charge || !state || state.state === 'waiting' || state.state === 'charging') return;
+    releaseCharge(charge.slot, charge.source, true);
+  }
   function releaseQueuedCharge() {
-    if (!charge?.autoRelease || !activePlay()) return;
+    if (!charge?.autoRelease || !activePlay() || game.concussionActive(game.hero) || game.hero.order?.type === 'skill-approach') return;
     syncQueuedInput(charge);
     if (!charge.charged) {
       if (!queuedInputReady(charge) || game.hero.cd[charge.slot - 1] > 0) return;
-      // A normal request has no preparation, but obeys the same no-chase rule.
-      const slot = charge.slot,
-        target = chargeTarget(slot, null, false);
-      const invalid =
-        chargeNeedsTarget(slot) &&
-        (!target ||
-          Math.hypot(target.x - game.hero.x, target.y - game.hero.y) >
-            game.heroSkillRange(slot, false) ||
-          !game.line(game.hero, target));
+      creditQueuedLesson(charge);
+      const slot = charge.slot, target = chargeTarget(slot, charge.targetId, false);
+      const allowed = queuedTargetAllowed(charge, target);
       cancelCharge(false);
-      if (invalid) status('Target lost. Move closer.');
-      else if (!game.cast(slot, target?.id, false)) chargeFailureStatus(slot, false);
+      if (!allowed) status('Target lost. Move closer.');
+      else if (!game.cast(slot, target?.id, false, null, false, true)) chargeFailureStatus(slot, false);
       updateHUD();
       return;
     }
-    if ((game.hero.chargedCd?.[charge.slot - 1] || 0) > 0) return;
+    if (!game.skillReady(charge.slot, true)) return;
     const state = chargePresentation();
     if (!charge || !state || state.state === 'waiting' || state.state === 'charging') return;
-    const slot = charge.slot,
-      target = chargeNeedsTarget(slot) ? chargeTarget(slot, charge.targetId) : null;
-    // An automatic request can fire at a valid current target; it must not
-    // turn a later retreat into a new approach order.
-    if (
-      state.ready &&
-      chargeNeedsTarget(slot) &&
-      (!target ||
-        Math.hypot(target.x - game.hero.x, target.y - game.hero.y) > chargedTargetRange(slot) ||
-        !game.line(game.hero, target))
-    ) {
+    if (state.ready && !queuedTargetAllowed(charge, chargeTarget(charge.slot, charge.targetId))) {
       cancelCharge();
       status('Target lost. Move closer.');
       return;
     }
-    releaseCharge(slot, charge.source, true);
+    if (state.ready) creditQueuedLesson(charge);
+    releaseCharge(charge.slot, charge.source, true);
   }
   function cancelCharge(feedback = true, preserveQueued = false) {
     if (!charge) return;
@@ -9287,7 +10468,7 @@
       b.onclick = (e) => {
         e?.preventDefault?.();
         if (activePlay() && (!canChargeSlot(slot) || (e?.isTrusted && e.detail === 0)))
-          game.cast(slot);
+          npeManualCast(slot);
       };
       b.onpointerdown = (e) => {
         if (e?.button > 0) return;
@@ -9385,7 +10566,7 @@
     // Reading text owns its native scrolling keys. Tab/Escape still use the
     // dialog route; Enter must never activate an action behind focused prose.
     if (
-      menu?.view === 'archive-reading' &&
+      ['archive-reading', 'field-reference'].includes(menu?.view) &&
       document.activeElement === $('modal-description') &&
       [
         'ArrowUp',
@@ -9424,7 +10605,7 @@
         // let keyboard focus escape to the game underneath the open dialog.
         const descendants = Array.from(
           $('modal').querySelectorAll?.(
-            menu.view === 'archive-reading'
+            ['archive-reading', 'field-reference'].includes(menu.view)
               ? 'button, input, select, textarea, summary, [role="document"][tabindex="0"]'
               : 'button, input, select, textarea',
           ) || [],
@@ -9496,7 +10677,6 @@
   });
   const joystick = $('joystick');
   syncJoystickPresentation();
-  let menuJoyTime = 0;
   const floatingGameplay = () =>
     platform.mode === 'phone' && input.preferences.joystickMode === 'floating' && !menu;
   function joyUpdate(e) {
@@ -9509,7 +10689,10 @@
         r.width * 0.4,
       );
       // Merely placing a stationary thumb does not cancel a guided journey.
-      if (wasStill && (joy.x || joy.y)) cancelTravel();
+      if (wasStill && (joy.x || joy.y)) {
+        joystickStart.tap = null;
+        cancelTravel(true);
+      }
     } else {
       const r = joystick.getBoundingClientRect(),
         dx = (e.clientX - r.left - r.width / 2) / (r.width * 0.4),
@@ -9519,71 +10702,38 @@
     }
     $('stick').style.transform = 'translate(' + joy.x * 24 + 'px,' + joy.y * 24 + 'px)';
   }
-  function beginFloatingJoystick(e) {
-    if (
-      !floatingGameplay() ||
-      !activePlay() ||
-      e.pointerType !== 'touch' ||
-      pointer !== null ||
-      worldPointer !== null
-    )
-      return false;
-    const obstacles = [
-      '#touch-interact-button',
-      '#recall-button',
-      '#target-button',
-      '#squad-button',
-      '#skills',
-      '#quick-items',
-      '#developer-summon',
-      '#developer-finisher',
-      '#cancel-navigation-button',
-      '#sprint-button',
-      '#update-button',
-      '#menu-button',
-      '#order-button',
-      '#modal',
-    ].flatMap((selector) => {
-      const el = document.querySelector(selector);
-      if (
-        !el ||
-        el.hidden ||
-        getComputedStyle(el).display === 'none' ||
-        getComputedStyle(el).visibility === 'hidden'
-      )
-        return [];
-      const rect = el.getBoundingClientRect();
-      return [{ x: rect.left, y: rect.top, width: rect.width, height: rect.height }];
-    });
-    if (
-      !PrototypeInput.floatingJoystickZone(
-        { x: e.clientX, y: e.clientY },
-        { width: window.innerWidth, height: window.innerHeight },
-        obstacles,
-      )
-    )
-      return false;
+  function beginFloatingJoystick(e, start) {
+    // Only the canvas can initiate this gesture. A separate rectangle sweep
+    // used to veto empty space around controls even after a successful hit.
     e.preventDefault();
     audio.unlock();
     pointer = e.pointerId;
+    // A pending tap cannot lock out the movement thumb or later redirect it.
+    if (worldPointer?.actor?.kind === 'enemy') worldPointer.selectionOnly = true;
+    else worldPointer = null;
     joystickTouchId = null;
-    joystickStart = { x: e.clientX, y: e.clientY };
+    joystickStart = start;
     joy = { x: 0, y: 0 };
     $('stick').style.transform = '';
     const rect = joystick.getBoundingClientRect();
-    const left = Math.max(0, Math.min(window.innerWidth - rect.width, e.clientX - rect.width / 2));
+    const left = Math.max(0, Math.min(window.innerWidth - rect.width, start.x - rect.width / 2));
     const top = Math.max(
       0,
-      Math.min(window.innerHeight - rect.height, e.clientY - rect.height / 2),
+      Math.min(window.innerHeight - rect.height, start.y - rect.height / 2),
     );
     joystick.style.setProperty('--floating-joystick-left', Math.round(left) + 'px');
     joystick.style.setProperty('--floating-joystick-top', Math.round(top) + 'px');
     document.body.classList.add('floating-joystick-active');
+    if (adaptivePhone()) {
+      if (commandTimer !== null) clearTimeout(commandTimer);
+      commandZone = game.zone();
+      commandHeld = true;
+      updateHUD();
+    }
     canvas.setPointerCapture?.(pointer);
-    return true;
   }
   joystick.onpointerdown = (e) => {
-    if (floatingGameplay()) return;
+    if (menu || floatingGameplay()) return;
     if (e.pointerType === 'mouse') return;
     if (pointer !== null) {
       // A new primary contact or missing old capture proves the old touch ended.
@@ -9593,7 +10743,7 @@
     }
     e.preventDefault();
     audio.unlock();
-    cancelTravel();
+    cancelTravel(true);
     pointer = e.pointerId;
     joystickStart = { x: e.clientX, y: e.clientY };
     joystick.setPointerCapture(pointer);
@@ -9602,8 +10752,21 @@
   joystick.onpointermove = (e) => {
     if (e.pointerId === pointer) joyUpdate(e);
   };
+  const touchMoveHoldMs = 350;
+  // A thumb resting on the joystick to reveal commands must not send
+  // a walk order when a second finger operates the HUD.
+  document.addEventListener('pointerdown', (e) => {
+    if (joystickStart && e.pointerType === 'touch' && e.pointerId !== pointer)
+      joystickStart.tap = null;
+  }, true);
   function finishJoystickPointer(e) {
-    if (e.pointerId === pointer) releaseJoystick();
+    if (e.pointerId !== pointer) return;
+    const tap = joystickStart?.tap;
+    releaseJoystick();
+    // A drag clears the pending tap permanently, even if the thumb
+    // returns to its starting point. Cancellations never issue commands.
+    if (e.type === 'pointerup' && tap)
+      finishWorldTap(e, tap);
   }
   joystick.onpointerup =
     joystick.onpointercancel =
@@ -9615,11 +10778,13 @@
   // iOS/WebKit may omit the pointer ending but still send the touch ending.
   // Match Touch.identifier explicitly: it need not equal PointerEvent.pointerId.
   const rememberJoystickTouch = (e) => {
-    if (pointer === null || joystickTouchId !== null || !joystickStart) return;
+    const start = joystickStart;
+    if (!start || joystickTouchId !== null) return;
     const contact = Array.from(e.changedTouches).find(
-      (touch) => Math.hypot(touch.clientX - joystickStart.x, touch.clientY - joystickStart.y) < 25,
+      (touch) => Math.hypot(touch.clientX - start.x, touch.clientY - start.y) < 25,
     );
-    if (contact) joystickTouchId = contact.identifier;
+    if (!contact) return;
+    joystickTouchId = contact.identifier;
   };
   for (const target of [joystick, canvas])
     target.addEventListener('touchstart', rememberJoystickTouch, { passive: true });
@@ -9645,7 +10810,28 @@
       }
       return;
     }
-    if (beginFloatingJoystick(e)) return;
+    const touch = e.pointerType === 'touch';
+    const floating = touch && floatingGameplay();
+    if (floating && e.isPrimary) {
+      // A new primary touch means no previous finger is still on the glass.
+      // Recover if the browser omitted both the release and capture-loss events.
+      if (pointer !== null) releaseJoystick();
+      if (worldPointer?.touch) worldPointer = null;
+    }
+    const start = { x: e.clientX, y: e.clientY };
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    const canSteer = floating && pointer === null;
+    const inZone = canSteer && PrototypeInput.floatingJoystickZone(start, viewport);
+    const actor = touch && input.preferences.touchMove ? renderer.touchActor(start.x, start.y) : null;
+    if (inZone) {
+      // Only a stationary release can commit a world command. A drag wins
+      // even when the thumb paused for the entire hold interval first.
+      if (!worldPointer && input.preferences.touchMove) {
+        start.tap = { ...start, actor, touch, zone: game.zoneId, downAt: e.timeStamp,
+          target: world(start.x, start.y) };
+      }
+      return beginFloatingJoystick(e, start);
+    }
     audio.unlock();
     if (e.pointerType === 'mouse' && !input.preferences.mouseMove) {
       e.preventDefault();
@@ -9653,13 +10839,21 @@
       return;
     }
     if (e.pointerType !== 'mouse' && !input.preferences.touchMove) return;
-    if (worldPointer || pointer !== null) return;
+    if (worldPointer || e.pointerId === pointer) return;
+    // Only intentional enemy selection can coexist with a movement contact.
+    if (pointer !== null && actor?.kind !== 'enemy') return;
+    if (joystickStart) joystickStart.tap = null;
     e.preventDefault();
     worldPointer = {
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
       target: world(e.clientX, e.clientY),
+      downAt: e.timeStamp,
+      touch,
+      actor,
+      selectionOnly: pointer !== null,
+      zone: game.zoneId,
       moved: false,
     };
     canvas.setPointerCapture?.(e.pointerId);
@@ -9669,20 +10863,23 @@
       joyUpdate(e);
       return;
     }
-    if (
-      worldPointer?.id === e.pointerId &&
-      Math.hypot(e.clientX - worldPointer.x, e.clientY - worldPointer.y) > 12
-    )
-      worldPointer.moved = true;
+    const tap = worldPointer;
+    if (tap?.id !== e.pointerId) return;
+    const distance = Math.hypot(e.clientX - tap.x, e.clientY - tap.y);
+    if (distance > 12) tap.moved = true;
   };
   canvas.onpointerup = (e) => {
     if (worldPointer?.id !== e.pointerId) return;
     const tap = worldPointer;
     worldPointer = null;
+    finishWorldTap(e, tap);
+  };
+  function finishWorldTap(e, tap) {
     if (
       !activePlay() ||
+      tap.zone !== game.zoneId ||
+      (tap.touch && !input.preferences.touchMove) ||
       tap.moved ||
-      pointer !== null ||
       keys.up ||
       keys.down ||
       keys.left ||
@@ -9690,10 +10887,37 @@
       Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12
     )
       return;
-    // Intentional world movement takes over even when the tapped spot is blocked.
-    cancelTravel();
+    // Classify the original hit once. A missed tap must neither start a
+    // route nor interrupt travel. Preserve desktop click and NPC behavior.
+    const held = e.timeStamp - tap.downAt >= touchMoveHoldMs;
+    if (tap.touch && !tap.actor && !held) return;
+    const selectionOnly = tap.selectionOnly || pointer !== null;
+    if (selectionOnly && tap.actor?.kind !== 'enemy') return;
+    // A simultaneous selection cannot cancel joystick movement or leave a
+    // pursuit order behind when the movement thumb is released.
+    if (!selectionOnly) cancelTravel();
+    if (tap.actor?.kind === 'npc') {
+      const npc = game.visibleNPCs().find(n => n.id === tap.actor.id);
+      if (!npc) return;
+      if (game.interactionDistance(npc) < 115) return interact(npc);
+      const route = game.navigationTarget(npc);
+      if (!route) return status('Path blocked.');
+      game.hero.path = route.path;
+      game.hero.order = { type: 'move', ...route.point, tapNPC: npc.id, zone: game.zoneId, stalled: 0 };
+      return;
+    }
+    if (tap.actor?.kind === 'enemy') {
+      const enemy = game.zone().enemies.find(e => e.id === tap.actor.id);
+      if (game.lockTappedEnemy(enemy, { approach: held && !selectionOnly })) {
+        markNpe('targetLock');
+        if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = enemy.id;
+        status('Locked · ' + enemy.name);
+        updateHUD();
+      } else status('No target nearby.');
+      return;
+    }
     if (!PrototypeInput.requestMove(game, tap.target)) status('Path blocked.');
-  };
+  }
   canvas.onpointercancel = canvas.onlostpointercapture = (e) => {
     if (floatingGameplay() && e.pointerId === pointer) releaseJoystick();
     if (worldPointer?.id === e.pointerId) worldPointer = null;
@@ -9703,8 +10927,6 @@
     if (e.target === canvas || e.target.closest?.('#hud, #skills, #movement, #modal, #message'))
       e.preventDefault();
   });
-  // Make readouts explicit tap targets so touch adjustment cannot choose a nearby button.
-  $('hero-stats').onclick = (e) => e?.stopPropagation?.();
   // Keep a briefly hidden live game paused and saved without discarding its
   // scene. A sustained interruption still enters the guarded title/Continue
   // recovery path. Classify on visibility return: iOS suspends background
@@ -9918,10 +11140,10 @@
     const validVisit = (n) =>
       n.scope !== 'visit' || (n.zone === game.zoneId && n.visit === game.noticeVisit);
     const actionable = (n) =>
-      !n.requiresTalentPoints ||
+      !(n.tutorialArrival && game.tutorialSkipped()) && (!n.requiresTalentPoints ||
       (n.heroClass === game.hero.class &&
         game.hero.talentPoints > 0 &&
-        game.hero.talents.some((rank, i) => rank < game.talentMaxRank(i)));
+        game.hero.talents.some((rank, i) => rank < game.talentMaxRank(i))));
     const relevant = (n) =>
       actionable(n) && validVisit(n) && (n.scope !== 'region' || n.region === game.definition().id);
     // Regional lore waits for a return to its own region. Local warnings and
@@ -10021,6 +11243,7 @@
         index = state.waiting.findIndex((n) => relevant(n) && n.kind === 'narration');
       if (index < 0) break;
       const [notice] = state.waiting.splice(index, 1);
+      if (notice.tutorialArrival) markNpe('arrival');
       state.active.push({
         ...notice,
         until: now + (notice.duration || 5.5) * 1000,
@@ -10029,9 +11252,16 @@
     const { innerWidth: width, innerHeight: height } = window;
     const phone = platform.mode === 'phone';
     const landscape = phone && width > height;
+    // The opening premise may temporarily cover the vitals on a landscape
+    // phone. Every other notice retains the normal HUD-safe layout.
+    const wideArrival =
+      landscape && state.active.length === 1 &&
+      (state.active[0].tutorialArrival === true ||
+        (state.active[0].firstTalentLesson === true && game.inTownProtection() && !inCombat));
     const prompt = $('desktop-interaction');
     const promptVisible = !phone && !prompt.hidden;
     const cancelVisible = !phone && !cancelNavigationButton.hidden;
+    const updateVisible = !$('update-button').hidden;
     const layout = [
       platform.mode,
       width,
@@ -10039,6 +11269,8 @@
       language,
       promptVisible ? prompt.textContent : '',
       cancelVisible,
+      updateVisible,
+      wideArrival,
     ].join(':');
     if (layout !== state.layout) {
       state.layout = layout;
@@ -10049,19 +11281,26 @@
       let left = edge('left'),
         right = width - edge('right');
       let top = Math.max(8, hud.top);
-      if (phone) {
-        const menuButton = $('menu-button').getBoundingClientRect();
-        if (landscape && menuButton.left - hud.right >= 304) {
+      const update = updateVisible ? $('update-button').getBoundingClientRect() : null;
+      if (wideArrival) {
+        // Respect device insets and a live update action, not the HP dock.
+        if (update) {
+          if (update.left - 8 - left >= 304) right = Math.min(right, update.left - 8);
+          else top = Math.max(top, update.bottom + 8);
+        }
+      } else if (phone) {
+        const rightOfHud = update ? Math.min(right, update.left - 8) : right;
+        if (landscape && rightOfHud - hud.right >= 304) {
           left = Math.max(left, hud.right + 8);
-          right = Math.min(right, menuButton.left - 8);
+          right = rightOfHud;
         } else {
-          top = Math.max(hud.bottom, menuButton.bottom) + 8;
+          top = Math.max(hud.bottom, update?.bottom || 0) + 8;
         }
       } else {
         const dock = cancelVisible
           ? Math.min(hud.left, cancelNavigationButton.getBoundingClientRect().left)
           : hud.left;
-        right = Math.min(right, dock - 12);
+        right = Math.min(right, dock - 12, update ? update.left - 8 : Infinity);
         if (promptVisible) {
           const promptRect = prompt.getBoundingClientRect();
           if (right - promptRect.right >= 312) left = Math.max(left, promptRect.right + 12);
@@ -10073,7 +11312,9 @@
         }
       }
       const available = Math.max(1, right - left);
-      host.style.width = Math.min(available, phone ? (landscape ? 680 : 420) : 800) + 'px';
+      host.style.width =
+        (wideArrival ? available : Math.min(available, phone ? (landscape ? 680 : 420) : 800)) +
+        'px';
       host.style.left = left + available / 2 + 'px';
       host.style.top = top + 'px';
     }
@@ -10089,7 +11330,7 @@
           if (n.requiresTalentPoints) {
             card.type = 'button';
             card.className += ' notice-action';
-            card.setAttribute('aria-label', tr('Open Talents') + ' · ' + n.text);
+            card.setAttribute('aria-label', tr('Open Talents') + ' · ' + tr(n.text));
             card.onkeydown = card.onkeyup = (e) => {
               if (['Enter', 'Space'].includes(e.code)) e.stopPropagation();
             };
@@ -10112,12 +11353,9 @@
             };
           }
           if (n.kind === 'warning') card.setAttribute('role', 'alert');
-          const displayedText =
-            language === 'es' && n.textEs
-              ? n.textEs
-              : n.kind === 'narration' || n.kind === 'milestone'
-                ? tr(n.text)
-                : n.text;
+          const displayedText = language === 'es' && n.textEs
+            ? n.textEs
+            : n.kind === 'warning' ? n.text : tr(n.text);
           card.textContent = displayedText;
           if (n.detail) {
             const detail = document.createElement('small');
@@ -10313,7 +11551,8 @@
     const h = game.hero,
       hp = Math.max(0, Math.min(100, (h.hp / h.maxHp) * 100)),
       mp = manaEnabled ? Math.max(0, Math.min(100, (h.mp / h.maxMp) * 100)) : 0;
-    const adaptive = platform.mode === 'phone' && input.preferences.hudStyle === 'adaptive';
+    const town = syncTownEntry();
+    const adaptive = adaptivePhone();
     const lowHP =
       adaptive && PrototypeInput.adaptiveHudLowHealth(h.hp, h.maxHp, adaptiveHudState?.lowHP);
     const talentButton = $('talent-button'),
@@ -10329,14 +11568,14 @@
           input.key('training')
         : 'Talents · press ' + input.key('training');
     let heroMarkup =
-      '<div class="hero-title"><span>' +
+      '<span class="hero-title"><span>' +
       (h.class === 'rogue' ? rogueJingleIconSvg : Campaign.classes[h.class].icon) +
       ' ' +
       game.heroDisplayName() +
       '</span><small>' +
       (language === 'es' ? 'NIVEL ' : 'LEVEL ') +
       h.level +
-      '</small></div><div class="resource-line health"><span class="health-readout"><span class="hp-count">HP ' +
+      '</small></span><span class="resource-line health"><span class="health-readout"><span class="hp-count">HP ' +
       Math.ceil(h.hp) +
       ' / ' +
       h.maxHp +
@@ -10358,31 +11597,32 @@
           (language === 'es' ? 'VIDA BAJA' : 'LOW HP') +
           '</small>'
         : '') +
-      '</div>' +
+      '</span>' +
       (manaEnabled
-        ? '<div class="resource-line mana"><span>MP ' +
+        ? '<span class="resource-line mana"><span>MP ' +
           Math.floor(h.mp) +
           ' / ' +
           h.maxMp +
           '</span><i style="--fill:' +
           mp +
-          '%"></i></div>'
+          '%"></i></span>'
         : '') +
-      '<div class="wallet"><span class="gold">' +
+      '<span class="wallet"><span class="gold">' +
       Math.floor(h.gold) +
       (language === 'es' ? ' coronas</span><span>XP ' : ' crowns</span><span>XP ') +
       Math.floor(h.xp) +
       ' / ' +
       game.xpRequired(h.level) +
-      '</span></div>';
-    const heroEffects = h.supportEffects || [],
-      activeRecovery = heroEffects
-        .filter((e) => manaEnabled || e.type === 'health')
-        .sort((a, b) => a.seconds - b.seconds)[0];
+      '</span></span>';
+    const heroEffects = (h.supportEffects || []).filter((e) => e.seconds > 0 && e.remaining > 0),
+      healthEffects = heroEffects.filter((e) => e.type === 'health'),
+      activeRecovery = (healthEffects.length ? healthEffects : heroEffects.filter((e) => manaEnabled && e.type === 'mana'))
+        .sort((a, b) => b.seconds - a.seconds)[0];
     if (activeRecovery)
       heroMarkup +=
-        '<small class="restoring">Ranger restoring ' +
+        '<small class="restoring">' + (language === 'es' ? 'Restaurando ' : 'Restoring ') +
         (activeRecovery.type === 'health' ? 'HP' : 'MP') +
+        (activeRecovery.type === 'health' && healthEffects.length > 1 ? ' ×' + healthEffects.length : '') +
         ' · ' +
         activeRecovery.seconds.toFixed(1) +
         's</small>';
@@ -10454,7 +11694,7 @@
       b.hidden = platform.mode === 'phone' && !casters.length;
       setMarkup(
         type + '-potion',
-        label +
+        tr(label) +
           '<small><span class="key-hint">' +
           key +
           ' · </span>' +
@@ -10468,7 +11708,7 @@
             : recovering
               ? 'Restoring'
               : ready
-                ? ready + ' ready'
+                ? ready + (language === 'es' ? (ready === 1 ? ' listo' : ' listos') : ' ready')
                 : casters.length
                   ? next.toFixed(1) + 's'
                   : type === 'health'
@@ -10481,12 +11721,10 @@
         label +
         ' · ' +
         (type === 'health'
-          ? 'restores ' + game.rangerSupportAmount(type) + ' HP to one injured ally · hero priority'
-          : 'restores ' + game.rangerSupportAmount(type) + ' MP to the hero') +
-        ' over five seconds · auto at ' +
-        threshold +
-        '% or less · 10-second cooldown belongs only to the companion who casts it' +
-        (type === 'health' ? ' · Tap during cooldown to queue one Heal for the hero' : '');
+          ? (language === 'es'
+            ? 'restaura ' + game.rangerSupportAmount(type) + ' HP en 5s · urgencia primero · personaje <70%, compañeros <60% · máximo 2 curaciones si falta cobertura · recarga individual · toca durante recarga para poner en cola una Curación del personaje'
+            : 'restores ' + game.rangerSupportAmount(type) + ' HP over 5s · critical injuries first · hero <70%, companions <60% · up to 2 Heals if under-covered · individual cooldown · tap during cooldown to queue hero Heal')
+          : 'restores ' + game.rangerSupportAmount(type) + ' MP to the hero over five seconds · auto at ' + threshold + '% or less');
     }
     const remaining = Campaign.dungeonIds.filter((id) => !game.s.true[id]),
       liveFieldTrue = game
@@ -10562,16 +11800,18 @@
       b.dataset.queuedForm = queuedRequest ? (queuedRequest.charged ? 'charged' : 'normal') : '';
       const revealed = game.skillRevealed(slot),
         normalWait = h.cd[i] || 0,
-        chargedWait = h.chargedCd?.[i] || 0,
+        chargedWait = game.skillFormWait(slot, true),
         chargeTip = canChargeSlot(slot)
-          ? ' · Tap under ' +
+          ? (language === 'es' ? ' · Pulsa menos de ' : ' · Tap under ') +
             chargeTapSeconds().toFixed(2) +
-            's for normal · hold ' +
-            chargeSeconds().toFixed(2) +
-            's for charged' +
-            (language === 'es'
-              ? ' · La cargada inicia ambas recuperaciones; la normal vuelve antes'
-              : ' · Charged starts both recoveries; Tap returns sooner without extending Charged') +
+            (language === 'es' ? ' s para normal · mantén ' : 's for normal · hold ') +
+            queueInputRule().holdSeconds.toFixed(2) +
+            (language === 'es' ? ' s y suelta para cargada · ' : 's then release for charged · ') + game.skillPreparationTime(slot).toFixed(2) + (language === 'es' ? ' s de preparación total' : 's total preparation') +
+            (game.independentSkillForms(slot)
+              ? language === 'es' ? ' · Formas con recuperaciones independientes' : ' · Forms recover independently'
+              : language === 'es'
+                ? ' · La cargada inicia ambas recuperaciones; la normal vuelve antes'
+                : ' · Charged starts both recoveries; Tap returns sooner without extending Charged') +
             ' · ' +
             (language === 'es' ? 'Normal ' : 'Tap ') +
             (normalWait > 0
@@ -10581,8 +11821,8 @@
                 : 'ready') +
             ' · ' +
             (language === 'es' ? 'Cargada ' : 'Charged ') +
-            (Math.max(normalWait, chargedWait) > 0
-              ? cooldownText(Math.max(normalWait, chargedWait)) + 's'
+            (chargedWait > 0
+              ? cooldownText(chargedWait) + 's'
               : language === 'es'
                 ? 'lista'
                 : 'ready') +
@@ -10608,17 +11848,18 @@
           : '') +
         (slot === 2 ? ' · Charged target locks when charging begins' : '') +
         (backlogLabel ? ' · ' + backlogLabel : '') +
-        (language === 'es' ? ' · Menú/Retirada: cancelar cola' : ' · Menu/Recall: clear queue');
+        (language === 'es' ? ' · Abrir el menú o entrar al pueblo cancela la cola'
+          : ' · Opening the menu or entering town clears the queue');
       b.setAttribute(
         'aria-label',
-        'Skill ' +
+        (language === 'es' ? 'Habilidad ' : 'Skill ') +
           slot +
           ' ' +
           (revealed ? skillLabel(slot) : 'Undiscovered') +
           (canChargeSlot(slot)
             ? (language === 'es'
-                ? ' · Toca para normal, mantén para cargar'
-                : ' · tap for normal or hold to charge') +
+                ? ' · Toca para normal; mantén brevemente y suelta para cargada'
+                : ' · tap for normal; briefly hold and release for charged') +
               (language === 'es' ? ' · Normal ' : ' · Tap ') +
               (normalWait > 0
                 ? cooldownText(normalWait) + 's'
@@ -10626,8 +11867,8 @@
                   ? 'lista'
                   : 'ready') +
               (language === 'es' ? ' · Cargada ' : ' · Charged ') +
-              (Math.max(normalWait, chargedWait) > 0
-                ? cooldownText(Math.max(normalWait, chargedWait)) + 's'
+              (chargedWait > 0
+                ? cooldownText(chargedWait) + 's'
                 : language === 'es'
                   ? 'lista'
                   : 'ready')
@@ -10667,14 +11908,14 @@
           : queuedCharges.has(slot)
             ? queuedSkillLabel(queuedRequest).replace(' ', '\n') +
               ' ' +
-              cooldownText(Math.max(h.cd[i], queuedRequest?.charged ? chargedWait : 0)) +
+              cooldownText(game.skillFormWait(slot, !!queuedRequest?.charged)) +
               's'
             : slot === 3 && h.class === 'paladin' && h.shieldStance > 0
               ? 'SHIELD ' + cooldownText(h.shieldStance)
               : !rank
                 ? 'Locked'
                 : h.cd[i] > 0
-                  ? cooldownText(h.cd[i])
+                  ? cooldownText(h.cd[i]) + (game.independentSkillForms(slot) && chargedWait <= 0 ? ' C✓' : '')
                   : chargedWait > 0
                     ? skillKeys()[i] + ' C' + cooldownText(chargedWait)
                     : skillKeys()[i];
@@ -10695,7 +11936,6 @@
       const prompt = n.name ? label + ' · ' + tr(n.name) : label;
       if (desktopInteraction.textContent !== prompt) desktopInteraction.textContent = prompt;
     }
-    $('order-button').textContent = tr('Confirm');
     $('desktop-hints').textContent =
       ['up', 'left', 'down', 'right'].map((id) => input.key(id)).join('') +
       ' · ' +
@@ -10717,8 +11957,11 @@
     $('talent-button').querySelector('small').textContent = input.key('training');
     if ($('squad-button').querySelector('small'))
       $('squad-button').querySelector('small').textContent = input.key('doctrine');
-    if (recallPractice && recallPractice.owner !== game) recallPractice = null;
-    const practicingRecall = !!recallPractice,
+    if (recallPractice && recallPractice.owner !== game)
+      recallPractice = null;
+    const practicingRecall = !!recallPractice ||
+        (adaptivePhone() && town && game.tutorialStage() === 'recall' &&
+          game.activeLivingParty().length > 0),
       recallButton = $('recall-button'),
       recallActive = !!game.s.recallActive,
       recallRemaining = recallActive ? Math.ceil(game.recallSecondsRemaining()) : 0;
@@ -10759,26 +12002,26 @@
       targetButton = $('target-button');
     targetButton.classList.toggle('has-target', !!selected);
     targetButton.classList.toggle('target-locked', !!selected && !!game.manualHeroTargetLocked);
-    targetButton.setAttribute(
-      'aria-label',
-      selected
-        ? (game.manualHeroTargetLocked ? 'Locked target: ' : 'Target: ') +
-            selected.name +
-            '. Tap to cycle or hold to lock.'
-        : 'Tap to cycle enemies; hold to lock target',
-    );
-    targetButton.title = selected
-      ? 'Hero target: ' +
-        selected.name +
-        (game.manualHeroTargetLocked ? ' · LOCKED for this encounter' : '') +
-        ' · Tap ' +
-        input.key('target') +
-        ' to cycle, hold to lock'
-      : 'Tap to cycle visible enemies · hold for ' + (targetHoldMs / 1000).toFixed(2) + 's to lock';
+    const targetName = selected
+      ? (game.manualHeroTargetLocked
+          ? language === 'es' ? 'Objetivo fijado: ' : 'Locked target: '
+          : tr('Target') + ': ') + selected.name + '. '
+      : '';
+    targetButton.setAttribute('aria-label', targetName + (language === 'es'
+      ? 'Pulsa para cambiar de enemigo o mantén para fijar el objetivo.'
+      : 'Tap to cycle enemies; hold to lock target'));
+    const holdSeconds = (targetHoldMs / 1000).toFixed(2);
+    targetButton.title = targetName + (language === 'es'
+      ? 'Pulsa ' + input.key('target') + ' para cambiar o mantén ' + holdSeconds + ' s para fijar.'
+      : 'Tap ' + input.key('target') + ' to cycle, hold for ' + holdSeconds + 's to lock');
     if (targetButton.querySelector('small'))
       targetButton.querySelector('small').textContent = input.key('target');
     const navigating = visibleNavigationRoute();
     cancelNavigationButton.hidden = !navigating;
+    const lesson = npeHint();
+    const concealForCharm = guidedRogueCharmPending();
+    for (let slot = 1; slot <= 8; slot++)
+      $('skill-' + slot)?.classList.toggle('npe-charm-concealed', concealForCharm);
     if (adaptive) {
       // One bounded snapshot during the existing 150ms HUD update, never per render.
       const nearby = (entity, distance) =>
@@ -10801,7 +12044,7 @@
         {
           hp: h.hp,
           maxHp: h.maxHp,
-          threat,
+          threat: threat || lesson?.control === 'skill-1' || lesson?.control === 'target-button',
           projectile,
           hazard,
           target: !!selected,
@@ -10818,6 +12061,7 @@
         adaptiveHudState,
         performance.now(),
       );
+      presentPhoneActions(town, lesson, practicingRecall, recallActive);
       const attrs = {
         hudContext: adaptiveHudState.context,
         hudPressure: adaptiveHudState.pressure ? 'high' : 'quiet',
@@ -10831,6 +12075,7 @@
     cancelNavigationButton.textContent = tr('Cancel navigation');
     cancelNavigationButton.setAttribute('aria-label', tr('Cancel navigation'));
     updateCriticalNotice();
+    renderNpeHint(lesson);
   }
   // Idle probes are rate-limited but successful basic attacks keep native cadence.
   let nextAutoBasicProbeAt = 0;
@@ -10992,10 +12237,11 @@
     const intervalMs = now - last;
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
+    const preparingGraphics = graphicsController?.status().phase === 'preparing';
     const frozen =
       !writerGuard.canWrite() ||
       persistence.conflicted(game.s.mode) ||
-      graphicsController?.status().phase === 'preparing' ||
+      preparingGraphics ||
       paused ||
       menu ||
       !focused ||
@@ -11043,14 +12289,6 @@
     syncPartyChargeClock();
     if (typeof PrototypeSprites !== 'undefined') PrototypeSprites.advance(dt * 1000, !simulating);
     if (simulating) progressTargetPress();
-    if (menu) {
-      menuJoyTime -= dt;
-      if (Math.abs(joy.y) > 0.4 && menuJoyTime <= 0 && buttons.length) {
-        menuIndex = (menuIndex + (joy.y > 0 ? 1 : -1) + buttons.length) % buttons.length;
-        highlight(true);
-        menuJoyTime = 0.3;
-      }
-    }
     const stageTimes = !frozen
       ? {
           simulationMs: 0,
@@ -11106,12 +12344,14 @@
         };
       const simulationAt = performance.now(),
         marks = {};
+      syncTownEntry();
       game.crowdDiagnosticsBeginFrame();
       try {
         game.tick(dt, {
           x,
           y,
           speedFactor,
+          suppressReactiveHawk: charge?.slot === 1 || queuedCharges.has(1),
           performanceMark: (stage) => {
             marks[stage] = performance.now();
           },
@@ -11183,12 +12423,13 @@
         stageTimes.enemyAIMs = Math.max(0, marks.enemyEnd - marks.partyEnd);
       if (marks.enemyExtraStart !== undefined && marks.enemyExtraEnd !== undefined)
         stageTimes.enemyAIMs += Math.max(0, marks.enemyExtraEnd - marks.enemyExtraStart);
+      syncTownEntry();
       selectQueuedCharge();
       updateQuestGuide();
       updateNavigationGuide();
       syncChargeReady();
-      // A held charged skill must not secretly resume after a damaging hit.
-      // A genuine sub-0.2s tap is still an ordinary, immediate skill.
+      // Held and committed charged skills cannot resume after a damaging hit.
+      // An ordinary tap below the input threshold remains an immediate skill.
       if (
         charge &&
         charge.started !== null &&
@@ -11199,6 +12440,7 @@
         status('Charged skill interrupted by damage.');
       }
       observeChargeFeedback();
+      releaseCommittedCharge();
       releaseQueuedCharge();
       if (
         game.s.mode !== 'developer' &&
@@ -11215,8 +12457,12 @@
         game.hero === movingHero &&
         game.zoneId === was.zone &&
         game.s.statistics.deaths === was.deaths
-      )
-        audio.footstep(game, Math.hypot(movingHero.x - was.x, movingHero.y - was.y));
+      ) {
+        const distance = Math.hypot(movingHero.x - was.x, movingHero.y - was.y);
+        audio.footstep(game, distance);
+        if ((x || y || was.order) && distance > 0 && !npeDone('movement')) markNpe('movement');
+      }
+      finishNPCApproach();
       if (Sprint.enabled) Sprint.hud();
       saveTimer += dt;
       if (saveTimer >= 5) {
@@ -11226,6 +12472,7 @@
     }
     const eventAt = stageTimes ? performance.now() : 0;
     const events = game.effects.splice(0);
+    observeNpeCombat(events);
     if (effectRecording && game.s.mode !== 'developer') {
       effectRecording = false;
       renderer.setEffectDiagnostics(false);
@@ -11236,6 +12483,10 @@
       audio.effect(e);
       if (e.type === 'chargeInterrupted' && e.target === 'hero')
         status('Charged skill interrupted.');
+      if (e.type === 'impactDamage' && e.target === 'hero')
+        status(language === 'es' ? 'Daño por impacto: ' + Math.round(e.amount) : 'Impact damage: ' + Math.round(e.amount));
+      if (e.type === 'concussion' && e.target === 'hero')
+        status(language === 'es' ? 'Conmoción.' : 'Concussion.');
       if (e.type === 'hawkRetreatInterrupted')
         status(language === 'es' ? 'Retirada interrumpida.' : 'Retreat interrupted.');
       if (e.type === 'actionFailed' && e.reason === 'crowns')
@@ -11403,7 +12654,9 @@
       renderResolution.suspend();
       fps.suspend();
       runtime.suspend();
-      if (runtime.shouldDrawIdle(now)) drawWorld();
+      // During a renderer retry the world is frozen. Keep the last Canvas
+      // frame behind the live DOM prompt while Pixi prepares the same region.
+      if (!preparingGraphics && runtime.shouldDrawIdle(now)) drawWorld();
     }
     // Only a successfully completed ordinary simulation frame clears the
     // critical-recovery marker. Stale image probes alone cannot certify it.
@@ -11491,6 +12744,7 @@
     // WebGL-to-Canvas recovery already ran; never re-commit gameplay.
     if (!ticket.drawFailed) return;
     $('scene-loading-retry').hidden = true;
+    transitionLoadingText('', 'paint');
     requestAnimationFrame(() => revealSceneTransition(ticket.token));
   };
   updateHUD();

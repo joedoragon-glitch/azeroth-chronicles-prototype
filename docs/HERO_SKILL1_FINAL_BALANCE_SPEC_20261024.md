@@ -1,6 +1,10 @@
 # Hero Skill 1 — consolidated numerical and implementation-ready design specification
 
-**24 October 2026 · Draft PR #439 · owner-approved first-pass balance; Area 1 gameplay implementation now present on draft branch, not merged/deployed.**
+> **#934 candidate amendment.** The October tables below are historical. The [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) governs the reactive Hawk transfer, current independent forms and Paladin changes. Paladin sword reach is 120, Radiant Strike reaches 190 with 2s recovery and Radiant Cross has independent 5s recovery. Deliberate Cross commands may approach before release. Preserve manual cancellation and actual footprint checks.
+
+> **14 December 2026 — owner-approved scoped balance (PR #932, merged at a4b28328; dev.300 published):** The approved Hawk Interception lockout is 5.0 + 0.5 × (rank − 1) seconds, from 5.0s at Rank 1 to 8.5s at Rank 8. Every paid rank improves suppression. This changes only same-family retreat suppression after a lawful contact during an active eligible retreat; no blanket stun or mark, no changes to damage, cooldowns, flight, other classes, mandatory boss returns or saves. The previous 4.0–4.6s values are historical pre-release baseline; the merged source implements the new values. PR #439 is already merged (`7d964915`); its October draft status and unfinished implementation instructions are historical, not tasks to reopen. Exact-head focused #49456926502 and PWA #49456926479 passed. Owner authorized merge and publication; dev.300 Pages #49459262447 succeeded. No further balance change is implied.
+
+**Historical 24 October 2026 checkpoint (PR #439, subsequently merged):** owner-approved first-pass balance and Area 1 implementation. The dated baseline and other implementation notes below are retained for provenance; consult current source for unrelated later changes.
 **Baseline:** `main` at `e4e8234b5f784ddc9492fe79d956fd0a696b12af`, existing [design/companion audit](HERO_SKILL1_SELF_TAUGHT_COMBAT_DESIGN_20261024.md), [companion dependency matrix](HERO_SKILL1_COMPANION_DEPENDENCIES_20261024.md), and [hero damage/cooldown source audit](HERO_SKILLS_COOLDOWN_ROTATION_DAMAGE_AUDIT_20261015.md). Values below are the **chosen first-implementation specification**, rather than vague candidate ranges. Numerical effectiveness is **not certified** by a simulation or playtest; any actual adjustment requires reported focused evidence and owner review.
 
 ## One discipline, three actions, no additional rank or specialist
@@ -59,7 +63,7 @@ Every Tap uses a *normal* activation (no 0.65s wind-up, no `charged:true` mislea
 | Effects | Pure holy-area **damage**. No taunt, weaken, push, heal, ward, invulnerability, new resource or armor piercing. |
 | Terrain/protection | Every candidate must be legally reachable by the holy arm through terrain/line-of-sight; truncate effect at solid barriers on the relevant arm, no cross-through-wall damage. Respect protected openings and encounter reset. |
 
-**Cast admission:** Require at least one valid enemy in the charged cross's *effective reach* (not the old 120-unit Paladin Tap limit), unless owner later explicitly authorizes empty-space pre-casting. Prevent automatic dash/pursuit or replacing an active navigation route to reach such a target. Class Skill 5 and 7 circles/weakening remain distinct because this cross uses narrow arms, a positioning requirement and timed revisit, not a radius blast or status debuff.
+**Cast admission:** Require at least one valid enemy in the charged cross's *effective reach* (not the old 120-unit Paladin Tap limit), unless owner later explicitly authorizes empty-space pre-casting. Prevent automatic dash/pursuit or replacing an active navigation route to reach such a target. Class Skills 5 and 7 remain distinct area attacks because this cross uses narrow arms, positioning and timed revisit rather than a radius blast or status debuff. In the implemented draft #934 repertoire revision, charged Skill 5 retains Weaken and charged Skill 7 replaces Weaken with radial knockback.
 
 **Focus tests:** Rank-1/8 cross sizes, clipping/walls, rotated diagonal axis, damage from at most two pulses per target, center crossing, 8-target cap, area enemies entering/leaving between pulses, no extra stage damage after faint visual fade, no attack while Shield Stance raised.
 
@@ -95,12 +99,12 @@ Every Tap uses a *normal* activation (no 0.65s wind-up, no `charged:true` mislea
 | Absolute flight lifetime | **1.25 seconds** after launch; expiry on either lifetime or cumulative flight budget, whichever occurs first. |
 | Contact radius | **22 units** from hawk center to target's actual collision footprint (consistent with existing friendly hit allowance), one contact only. The target may move, but cannot use **ordinary projectile sidestep/dodge** to invalidate an otherwise legal contact. |
 | Damage on valid contact | **`2.25 B M(r)`** single-target raw damage, using existing armor/shields, protections and burst compression; no unconditional defense-piercing. |
-| Interrupt | **Only on valid hawk contact**: immediately stop the target's **currently active, interruptible tactical retreat** (if any), without a universal stun/silence, and suppress reactivation of **that same retreat family/maneuver** for **`4.0 + 0.15k(r)` seconds**: **4.0s** rank 1, **4.6s** rank 8. |
+| Interrupt | **Only on valid hawk contact**: immediately stop the target's **currently active, interruptible tactical retreat** (if any), without a universal stun/silence, and suppress reactivation of **that same retreat family/maneuver** for **`5.0 + 0.5(r−1)` seconds**: **5.0s** rank 1, **8.5s** rank 8 (14 December 2026 owner-approved candidate; every paid rank). |
 | Nonretreating enemies | Hawk still deals its normal damage on contact; **no preemptive blanket anti-retreat mark** when the enemy is not actively withdrawing. |
 | Identity/cost | One momentary hawk **ability effect**, not a recruit, summon, independent AI actor, party member, boss pet or separate skill tree; no extra resource consumption. |
 | Terrain/protection | The hawk **cannot bypass solid barriers, map/room/zone limits, invulnerable phases, neutral protections, encounter leash, or protected narrative returns**. If no authorized path remains or target leaves the valid encounter, expire harmlessly. |
 
-**Detailed retreat-semantic matrix:** See [§10 in the core design document](HERO_SKILL1_SELF_TAUGHT_COMBAT_DESIGN_20261024.md#10-ranger-charged-skill-1--pursuit-hawk-and-tactical-retreat-counter-core-identity-owner-directed-exact-rules-pending). **Implement by explicit current-retreat kind at impact and a per-target cooldown gate at each relevant initiation point, not by deleting random enemy fields.** Required:
+**Detailed retreat-semantic matrix:** See [§10 in the core design document](HERO_SKILL1_SELF_TAUGHT_COMBAT_DESIGN_20261024.md#10-ranger-charged-skill-1--pursuit-hawk-and-tactical-retreat-counter-final-numbers-in-linked-specification). **Implement by explicit current-retreat kind at impact and a per-target cooldown gate at each relevant initiation point, not by deleting random enemy fields.** Required:
 1. **Rogue regroup:** interrupt `thinking/travel/escape`, clear current travel/escape work safely, maintain **active encounter** and a valid local anchor, and override existing **new-wound exception** while suppression is active so it does not simply restart instantly. Never reset threat/home or open a path into a safe town.
 2. **Rogue withdrawal maneuver:** only `style:'withdraw'` / actual authored withdrawal, not every `rogueMove`. Cancel retreat component and its related action if explicitly a retreat-only windup; do not delete a separate committed offensive warning. Other Rogue snare/shove/defense is still usable.
 3. **Ranged backpedal:** currently `enemyBackpedal` is a per-tick movement decision **without a distinct authored timer**. Add *transient observation of actual backpedal execution*, interrupt movement on contact, and check short suppression before the next backpedal decision. No general root or global ranged combat disable.
@@ -118,14 +122,14 @@ All damages below are *before defense*; `B = P+12` and damage uses `M(r)` once a
 
 | Skill 1 rank | `M(r)` | `k` | Paladin Cross arm reach / full width | Mage Wide Beam reach / full width | Hawk flight budget / same-retreat suppression |
 | --- | ---: | ---: | --- | --- | --- |
-| **1** | **1.00** | 0 | **190 / 70** | **440 / 96** | **560 / 4.00s** |
-| **2** | **1.15** | 1 | 200 / 78 | 450 / 104 | 575 / 4.15s |
-| **3** | **1.30** | 1 | 200 / 78 | 450 / 104 | 575 / 4.15s |
-| **4** | **1.45** | 2 | 210 / 86 | 460 / 112 | 590 / 4.30s |
-| **5** | **1.60** | 2 | 210 / 86 | 460 / 112 | 590 / 4.30s |
-| **6** | **1.75** | 3 | 220 / 94 | 470 / 120 | 605 / 4.45s |
-| **7** | **1.90** | 3 | 220 / 94 | 470 / 120 | 605 / 4.45s |
-| **8** | **2.05** | 4 | **230 / 102** | **480 / 128** | **620 / 4.60s** |
+| **1** | **1.00** | 0 | **190 / 70** | **440 / 96** | **560 / 5.00s** |
+| **2** | **1.15** | 1 | 200 / 78 | 450 / 104 | 575 / 5.50s |
+| **3** | **1.30** | 1 | 200 / 78 | 450 / 104 | 575 / 6.00s |
+| **4** | **1.45** | 2 | 210 / 86 | 460 / 112 | 590 / 6.50s |
+| **5** | **1.60** | 2 | 210 / 86 | 460 / 112 | 590 / 7.00s |
+| **6** | **1.75** | 3 | 220 / 94 | 470 / 120 | 605 / 7.50s |
+| **7** | **1.90** | 3 | 220 / 94 | 470 / 120 | 605 / 8.00s |
+| **8** | **2.05** | 4 | **230 / 102** | **480 / 128** | **620 / 8.50s** |
 
 **Damage relationships for any rank:** Auto basic beats = **`[1, 1.1, 1.2] * B * M(r)`**; Tap = **`3 B M(r)`** total for a perfect connect; Paladin charged = **`1.5 B M(r)` twice = `3 B M(r)`** per foe at both pulses; Mage charged = **`2.4 B M(r)`** per foe; Ranger hawk = **`2.25 B M(r)`** per legal contact. Rank increases do **not** create more cross pulses, beam hits, hawks, target-count slots or separate status stacking.
 
@@ -172,7 +176,7 @@ This design intentionally changes the **meaning of slot 1 normal versus charged*
 2. Former charged-to-Tap shots: keep projectile timings/speeds/identity, normal 3s cooldown and immediate activation; rank scaling unchanged. Retain charge hold, interrupts, queued behavior and protected opener on **new** charged.
 3. Paladin Cross: unique-hit-per-pulse, 8 distinct cap, rotating aim, 0.35s second pulse, movement without extra root and no self-damage, protected LOS/clipping; shield blocks both modes.
 4. Mage Beam: every legal enemy in path, **no numerical target cap**, width edge vs selected target, no through-wall/guard bypass, one hit each; Silence blocks activated modes but not auto.
-5. Ranger Hawk: 450 initial range, **1.25s or cumulative path limit**, single tracked target, ordinary dodge can't negate actual contact, no contact if obstruction, 4.0–4.6s **same-retreat only** lock; test all audited retreat kinds + safety exclusions.
+5. Ranger Hawk: 450 initial range, **1.25s or cumulative path limit**, single tracked target, ordinary dodge can't negate actual contact, no contact if obstruction, 5.0–8.5s **same-retreat only** lock; test all audited retreat kinds + safety exclusions.
 6. Companion parity: Soldier Archer + 11 pet families ordinary/first/second skills, native timers, damage inheritance, Rally/Slow/Silence and Hero Skill 2 unlock; save rehydration of old positive hero/companion cooldowns.
 7. First Vale/Thornfang protected opening, boss/TRUE phases, recalling, nav/map order, manual lock, offscreen/menu/game-over/emergency recovery, redraw/frame skipping. Ensure new effects integrate with sound/render safely without expensive repeated allocations/target scans.
 8. Player documentation: readable bilingual Journal, training/teacher preview, Keeper archive, normal/charged figures, upgraded geometry/lockout, HUD action descriptions and first-combat guidance reflect the exact **live** rules, no invented specialist/lore or extra skill slot.

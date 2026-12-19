@@ -27,7 +27,7 @@
         {
           path: 'performance.startupDiagnostics',
           meaning:
-            'Automatic bounded startup/foreground attempts, oldest to newest; no profiler or player movement required. startedAt/updatedAt are Unix wall-clock milliseconds; event elapsedMs is relative to that attempt, including waiting/suspension, not CPU time. ready means scene gate completed, not verified monitor pixels. first-live-draw is synchronous submission; first-movement-observed requires actual movement. Interrupted preparation is not proof of a crash or GPU fault. firstFailure may survive dropped middle events; check retention, dropped counts and persistence status. History before recorder installation/load is unavailable.',
+            'Automatic bounded startup/foreground attempts, oldest to newest; no profiler or player movement required. startedAt/updatedAt are Unix wall-clock milliseconds; event elapsedMs is relative to that attempt, including waiting/suspension, not CPU time. ready means scene gate completed, not verified monitor pixels. first-live-draw is synchronous submission; first-movement-observed requires actual movement. Interrupted preparation is not proof of a crash or GPU fault. firstFailure may survive dropped middle events; check retention, dropped counts and persistence status. History before recorder installation/load is unavailable. Each attempt.loading row describes one operation. startMs is relative to the attempt. elapsedMs runs through the last checkpoint, including suspension. A started row lacks a final observation. Look for stopped, failed, partial, skipped and timeout, even after Canvas succeeds. graphics-guard no-progress is the game watchdog, not a test deadline. Compare activation and arrival. Sprite warm counts include reused references (cached means resident at request time), and partial may include budget skips. File lists sample up to four local paths per state. Pending lists describe a checkpoint, not a proven culprit. Soundtrack ready only means the entry gate returned true. Pixi art examined counts candidates, completed counts new bakes, byte-guard means work was limited. A ready scene is not proof of complete regional coverage. Check droppedLoads and prior attempts.',
         },
         {
           path: 'performance.graphicsRenderer',
@@ -37,7 +37,7 @@
         {
           path: 'performance',
           meaning:
-            'fps/sampleFrames/sampledWindowMs and work/render percentiles describe the recent bounded issued-draw window (up to 180 samples), not the whole playthrough or monitor-presented FPS. Small/empty samples cannot establish sustained speed. render.measuredLayer distinguishes Canvas full world from the Canvas combat overlay which remains in Pixi mode. Canvas counters or a Canvas backing store alone do not prove Canvas world fallback. Optimization, FPS, frameSkip, renderResolution and emergency overrides distinguish chosen preferences from effective policy.',
+            'fps/sampleFrames/sampledWindowMs and work/render percentiles describe the recent bounded issued-draw window (up to 180 samples), not the whole playthrough or monitor-presented FPS. Small/empty samples cannot establish sustained speed. render.measuredLayer distinguishes Canvas full world from the Canvas combat overlay which remains in Pixi mode. Canvas counters or a Canvas backing store alone do not prove Canvas world fallback. render.skillEffectDetail reports the normal or optimized skill art setting at export. It follows pixiQuality.preset on the Pixi overlay and effective optimizationMode on full Canvas. Reduced motion and effect queue limits apply separately. Optimization, FPS, frameSkip, renderResolution and emergency overrides distinguish chosen preferences from effective policy.',
         },
         {
           path: 'performance.frameProfile',
@@ -94,12 +94,12 @@
         {
           path: 'sprites',
           meaning:
-            'Current sprite loading/cache/failure status. Availability/cache counters are not proof that a sprite was visible or caused a frame stall.',
+            'Current sprite loading/cache/failure status. files pairs a local path with its export-time state, up to 128 per group, failures first. See omittedFiles. Not-resident includes never requested and evicted. Shared assets can use one path. Availability/cache counters are not proof that a sprite was visible or caused a frame stall.',
         },
         {
           path: 'materials',
           meaning:
-            'Current material loading/cache/status. Counts and availability are not per-frame GPU timings or proof of a rendering bottleneck.',
+            'Current material loading/cache/status. files uses the same format as sprites. A loaded manifest does not mean every material has decoded. Counts and availability are not per-frame GPU timings or proof of a rendering bottleneck.',
         },
         {
           path: 'mode',

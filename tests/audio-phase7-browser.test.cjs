@@ -18,8 +18,19 @@ const evidence = JSON.parse(fs.readFileSync(evidenceFile, 'utf8'));
 assert.equal(evidence.candidateCount, 65);
 const ids = evidence.recordings.map((r) => r.id);
 assert.equal(new Set(ids).size, 65);
-for (const id of ids) assert.equal(manifest.assets[id].sha256,
-  evidence.recordings.find((r) => r.id === id).sha256);
+const revisions = require('../tools/audio/greenwood-revisions.json');
+assert.deepEqual(Object.keys(revisions).sort(),
+  ['action-vale', 'night-vale', 'place-vale', 'settlement-vale']);
+const thorn = require('../tools/audio/thornfang-revisions.json').revisions;
+assert.deepEqual(Object.keys(thorn).sort(), ['boss-thorn', 'boss-thorn-true']);
+const currentRevisions = {...revisions, ...thorn};
+for (const {id, sha256} of evidence.recordings) {
+  if (currentRevisions[id]) assert.equal(currentRevisions[id].previous, sha256, id);
+  assert.equal(manifest.assets[id].sha256, currentRevisions[id]?.sha256 || sha256, id);
+  const actual = require('node:crypto').createHash('sha256')
+    .update(fs.readFileSync(path.join(root, manifest.assets[id].src))).digest('hex');
+  assert.equal(actual, manifest.assets[id].sha256, id + ' actual recording');
+}
 const prefix = '/azeroth-chronicles-prototype/';
 const types = {'.html':'text/html','.js':'text/javascript','.json':'application/json',
   '.css':'text/css','.mp3':'audio/mpeg','.svg':'image/svg+xml','.png':'image/png'};
@@ -37,13 +48,14 @@ async function main() {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   let browser;
   try {
-    browser = await chromium.launch({headless: true,
+    browser = await chromium.launch({headless: true, executablePath:process.env.CHROMIUM_EXECUTABLE,
       args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required']});
     const context = await browser.newContext({viewport:{width:1024,height:800},
       serviceWorkers:'block'});
     const page = await context.newPage(), errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     const url = 'http://127.0.0.1:' + server.address().port + prefix;
+    await page.addInitScript(() => localStorage.setItem('azeroth-display-language-v1','en'));
     await page.goto(url);
     await page.waitForFunction(() => {
       // Actual recordingManifest is fetched lazily *after* the first browser
@@ -105,6 +117,11 @@ async function main() {
     const feed = async (zone, boss = null) => page.evaluate(({zone, boss}) => {
       const a = Prototype.audio, c = new Campaign('normal', 'paladin', () => .43);
       c.enter(zone);
+      // Spawn is now inside the approved chamber district. Exercise the actual road.
+      if (zone === 'vale') {
+        const edge = c.zone().props.find(p => p.id === 'settlement-major-6');
+        Object.assign(c.hero, {x:edge.x+390,y:edge.y});
+      }
       if (boss) c.zone().enemies.push({
         id:'phase7-game-boss', type:'boss',family:boss.family,form:boss.form,
         hp:1000,maxHp:1000,aggro:true,neutral:false,name:'Audio QA boss'
@@ -135,6 +152,56 @@ async function main() {
     }
     await page.waitForFunction(() => ![...Prototype.audio.voices].some(
       (v) => v.recordedScore?.id === 'title'),null,{timeout:8000});
+    // A real town departure within the refuge hold. Verify actual Web Audio
+    // levels before engagement as well as the scheduled beat and loop phase.
+    const travel = await page.evaluate(async () => {
+      const a = Prototype.audio, c = window.phase7Campaign;
+      const wait = async (ok) => {
+        const until = performance.now() + 12000;
+        while (!ok()) {
+          if (performance.now() > until) throw Error('Greenwood transition timed out');
+          await new Promise(resolve => setTimeout(resolve, 20));
+        }
+      };
+      const tick = () => window.phase7RealUpdate(c, false, {started:true});
+      const rest = c.zone().npcs.find(n => n.kind === 'rest');
+      c.night = () => true;
+      Object.assign(c.hero, {x:rest.x,y:rest.y});
+      tick();
+      await wait(() => a.recordedScore?.id === 'millhaven-chamber');
+      const town = a.recordedScore;
+      await wait(() => a.ctx.currentTime > town.at + .6);
+      tick();
+      const edge = c.zone().props.find(p => p.id === 'settlement-major-6');
+      Object.assign(c.hero, {x:edge.x+390,y:edge.y});
+      tick();
+      const selection = JSON.parse(a.productionKey)[0];
+      await wait(() => a.recordedScore?.id === 'night-vale');
+      const night = a.recordedScore;
+      tick();
+      await wait(() => a.ctx.currentTime > night.at + .15);
+      const quiet = night.voices[1].gain.gain.value;
+      c.zone().enemies.push({type:'grunt',hp:10,aggro:true,x:c.hero.x+100,y:c.hero.y});
+      tick();
+      await wait(() => a.ctx.currentTime > a.settlementUntil + .1);
+      tick();
+      const kept = night === a.recordedScore && night.voices[1].targetGain > 0;
+      c.night = () => false;
+      tick();
+      await wait(() => a.recordedScore?.id === 'place-vale');
+      const day = a.recordedScore;
+      tick();
+      const phaseError = day.voices[0].offset - day.voices[0].osc.loopStart -
+        (day.at - night.at) % day.duration;
+      return {selection, quiet, kept, beats:(night.at-town.at)*92/60, phaseError,
+        synchronized:day.voices[0].offset === day.voices[1].offset};
+    });
+    assert.equal(travel.selection, 'night-vale');
+    assert.equal(travel.quiet, 0);
+    assert(travel.kept && travel.synchronized);
+    assert(Math.abs(travel.beats - Math.round(travel.beats)) < 1e-6);
+    assert(Math.abs(travel.phaseError) < 1e-6);
+    console.log('PASS Greenwood exit, combat and dawn', travel);
     const normal = await feed('crypt',{family:'crypt',form:'normal'});
     assert.equal(normal.selector,'boss-crypt');
     await page.waitForFunction(() => Prototype.audio.recordedScore?.id==='boss-crypt' &&
@@ -250,6 +317,7 @@ async function main() {
     offlinePage.on('requestfailed',r=>failures.push({
       status:'network failure',url:r.url(),reason:r.failure()?.errorText
     }));
+    await offlinePage.addInitScript(() => localStorage.setItem('azeroth-display-language-v1','en'));
     await offlinePage.goto(url);
     try {
       await offlinePage.evaluate(async () => {
@@ -288,7 +356,7 @@ async function main() {
     });
     assert.equal(cachedAudio.version,'azeroth-app-v'+require('../package.json').version,
       'the offline soundtrack must belong to this exact draft build');
-    assert.equal(cachedAudio.audio,148, 'all 147 recordings plus manifest must be cached');
+    assert.equal(cachedAudio.audio,149, 'all 148 recordings plus manifest must be cached');
     assert(cachedAudio.complete>180,'game must have its offline scripts/assets as well');
     await offlineContext.setOffline(true);
     await offlinePage.reload({waitUntil:'domcontentloaded',timeout:30000});
@@ -311,7 +379,7 @@ async function main() {
     assert(Object.values(off.loaded).every(x=>x.duration>20 && x.channels>=1));
     assert(off.cache.decodedBytes<=off.cache.decodedBudget);
     assert.equal(off.audioError,null);
-    console.log('PASS Phase7 single-Chromium offline real PWA: 147 cached recorded assets + manifest, offline reload, Title playback and representative new music/ambience hash+decode; no network');
+    console.log('PASS Phase7 single-Chromium offline real PWA: 148 cached recorded assets + manifest, offline reload, Title playback and representative new music/ambience hash+decode; no network');
     console.log(JSON.stringify({cachedAudio,offline:off,heard:false,deviceVerified:false}));
     await offlineContext.close();
   } finally {

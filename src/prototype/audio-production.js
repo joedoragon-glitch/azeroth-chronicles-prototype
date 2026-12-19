@@ -107,6 +107,7 @@
           scene.interior === 'outdoors' && !scene.peace &&
           !scene.estateApproach && !fighting) return {
             id: 'millhaven-chamber',
+            valeClock: 'town',
             bpm: 92,
             fade: outdoorTravelFade,
             stems: [{ id: 'millhaven-chamber', gain: 0.7 }],
@@ -118,16 +119,10 @@
         let base = scene.peace && p.peace ? p.peace : p.base;
         if (!scene.peace && scene.interior === 'outdoors') {
           if (scene.zone === 'vale') {
-            // The roads and fields beyond Millhaven use the recorded
-            // Greenwood exploration track. Within the expanded town,
-            // productionCue returned control to the original synthesizer.
-            // The former town recording belongs to the winter-retreat approach.
-            // Real nearby fighting (and its brief release tail) takes priority.
-            const nearbyEngaged = scene.nearbyEngaged ?? scene.engaged ?? 0;
-            const fighting = nearbyEngaged > 0 ||
-              (this.ctx && this.ctx.currentTime < (this.combatUntil || 0));
+            // Millhaven has its own cue. A rest NPC or its four-second hold
+            // must never insert the daylight score into a nighttime journey.
             if (scene.estateApproach && !fighting && p.settlement) base = p.settlement;
-            else if (scene.night && !scene.settlement && p.night) base = p.night;
+            else if (scene.night && p.night) base = p.night;
           } else {
             if (scene.settlement && p.settlement) base = p.settlement;
             else if (scene.night && p.night) base = p.night;
@@ -140,6 +135,7 @@
             : scene.settlement ? (p.settlementGain ?? 0.62) : (p.gain ?? 0.74);
         return {
           id: base,
+          valeClock: scene.zone === 'vale' && outdoorTravelFade ? 'roads' : null,
           bpm: tempos[base],
           fade: outdoorTravelFade ?? p.fade ?? 1.2,
           stems: [

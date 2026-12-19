@@ -128,3 +128,47 @@ for (const family of rangedFamilies) {
 }
 console.log('PASS Soldier and ' + meleeFamilies.length +
   ' melee pet families at configured boundaries, ranged pet basics at 270/285, Archer basic paths unified');
+
+// Basic shots use the actual firing position, including during retreat.
+// Keep special skills on cooldown so they cannot mask a skipped basic.
+for (const family of [
+  null,
+  ...Object.keys(Campaign.rules.petCompanions).filter(
+    (f) => Campaign.rules.petCompanions[f].role === 'ranged',
+  ),
+]) {
+  const { g, u, enemy } = scene(family ? 'pet' : 'archer', 30, family);
+  g._tacticalPartyTargets = new Map();
+  for (const distance of [30, 90, 149, 150, 200, 280, 281]) {
+    for (const dt of [0, 0.05]) {
+      Object.assign(u, { x: 520, y: 500, cd: 0, path: [] });
+      enemy.x = u.x + distance;
+      g.s.projectiles = [];
+      g.companionFight(u, enemy, [u], dt);
+      const shot = g.s.projectiles.find((p) => p.source === u.id);
+      const gap = Math.hypot(u.x - enemy.x, u.y - enemy.y);
+      assert.equal(
+        !!shot,
+        (family ? gap : distance) <= 280,
+        (family || 'archer') + ' at ' + distance,
+      );
+      if (shot) {
+        assert.equal(shot.target, enemy.id);
+        assert.equal(shot.x, family ? u.x : 520);
+        assert(u.cd > 0);
+        g.companionFight(u, enemy, [u], 0);
+        assert.equal(g.s.projectiles.length, 1, 'no duplicate fire during recovery');
+      }
+    }
+  }
+  Object.assign(u, { x: 520, y: 500, cd: 0, path: [] });
+  enemy.x = 550;
+  g.hero.x = 320;
+  g.s.projectiles = [];
+  g.recallParty();
+  g.updateParty(0.05);
+  assert(u.x < 520 && g.s.projectiles.some((p) => p.source === u.id), 'defensive return shot');
+}
+console.log(
+  'PASS Archer and every ranged pet at close range, in motion, at range limit and on Recall',
+);

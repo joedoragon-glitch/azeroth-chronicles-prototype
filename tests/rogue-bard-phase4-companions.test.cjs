@@ -22,14 +22,14 @@ try {
     g.zone().enemies = [];
     g.zone().props = [];
     g.zone().buildings = [];
-    Object.assign(g.hero, { x: 500, y: 500, order: null });
+    Object.assign(g.hero, { x: 500, y: 1500, order: null });
     g.hero.gold = 10000;
     return g;
   }
   function capture(g, species = 'goblin', ranged = false) {
     const foe = g.makeEnemy(
       { species, name: species, level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-      { x: 585, y: 500 },
+      { x: 585, y: 1500 },
     );
     foe.ranged = ranged;
     // Night-only species must be acquired from lawful nighttime encounters.
@@ -92,7 +92,7 @@ try {
       assert.equal(shot.speed, expected, species + ': actual ally launch');
       assert.equal(shot.life, flight.life, species + ': actual ally lifetime');
     }
-    const conventional = fresh().unit('archer', 500, 500);
+    const conventional = fresh().unit('archer', 500, 1500);
     assert.deepEqual(fresh().charmedProjectileFlight(conventional),
       { speed: R.projectileFlight.companion.archerBasic,
         life: 450 * R.balance.friendlyProjectiles.lifeSeconds / R.projectileFlight.companion.archerBasic,
@@ -140,16 +140,17 @@ try {
       const native = R.balance.companions.charmed[species].melee.interval;
       const expected = Math.min(native, 0.8);
       assert.equal(game.companionBasicInterval(ally), expected,
-        species + ': authentic melee retains faster native basic or receives 0.80s cap');
+        species + ': authenticated melee retains its faster attack or uses the 0.80s cap');
+      const x = R.barriers[0].bounds[1] + 400, y = 1700;
+      Object.assign(game.hero, { x: x - 30, y });
       const target = game.makeEnemy({
         species: 'goblin', name: 'Charmed basic target', level: 1,
         hp: 10000, damage: 0, gold: 0, xp: 0,
-      }, { x: 550, y: 500 });
-      Object.assign(ally, { x: 500, y: 500, cd: 0 });
+      }, { x: x + 50, y });
+      Object.assign(ally, { x, y, cd: 0 });
       game.zone().enemies = [target];
-      // Authentic night-only Stalker capture keeps night active. Engage first:
-      // its enemy's night-scaled maximum HP is established before measuring
-      // damage, rather than mistaking the lawful HP increase for a missed hit.
+      assert(game.clearSegment(ally, target), species + ': unobstructed combat lane');
+      // Night scales enemy HP on engagement, before the first landed basic.
       game.engage(target);
       assert(target.aggro, species + ': actual enemy encounter is active');
       const hp = target.hp;
@@ -190,7 +191,7 @@ try {
   assert.equal(goblin.hp, goblin.maxHp, 'captured at proper full friendly HP');
   assert.equal(goblin.damage, 12, 'Greenwood Charmed base power, not Soldier base');
   assert.equal(g.companionCombatReach(goblin), 65);
-  assert.equal(g.companionTrySkill(goblin, { x: 550, y: 500, hp: 100 }), false,
+  assert.equal(g.companionTrySkill(goblin, { x: 550, y: 1500, hp: 100 }), false,
     'no inherited Soldier skill or fabricated target');
   // A lawful captured goblin gains its actual species maneuver with an
   // ordinary cooldown, not the conventional Soldier Power Strike.
@@ -375,7 +376,7 @@ try {
   assert.equal(rangedRolls(), 3, 'rejected charmer cannot roll');
   critShot.s.party.pop();
 
-  const forged = g.unit('soldier', 510, 500);
+  const forged = g.unit('soldier', 510, 1500);
   forged.charmOrigin = { ...goblin.charmOrigin };
   forged.active = true;
   g.s.party.push(forged);
@@ -430,7 +431,8 @@ try {
       assert.equal(creature.companionArmor(ally),
         spec.armor + creature.companionInheritedArmorBonus());
       assert.equal(creature.companionCombatReach(ally), spec.reach);
-      assert.equal(creature.companionBasicInterval(ally), spec.interval);
+      const interval = role === 'melee' ? Math.min(spec.interval, 0.8) : spec.interval;
+      assert.equal(creature.companionBasicInterval(ally), interval);
       assert.equal(creature.canGatherTribute(ally), true);
       if (role === 'ranged') {
         const woundedHero = creature.hero;
@@ -461,6 +463,7 @@ try {
       assert.equal(copy.charmOrigin.typeId, ally.charmOrigin.typeId);
       assert.equal(copy.customName, ally.customName);
       assert.equal(restored.charmedCompanionProfile(copy), spec);
+      assert.equal(restored.companionBasicInterval(copy), interval);
       restored.zone().enemies = [];
       restored.enter('march');
       const moved = restored.s.party.find((u) => u.id === copy.id);
@@ -502,7 +505,7 @@ try {
   const fallenCharm = goblins[0], fallenId = fallenCharm.id;
   const fallenOrigin = { ...fallenCharm.charmOrigin };
   const fallenName = fallenCharm.customName;
-  fallenCharm.path = [{ x: 530, y: 500 }];
+  fallenCharm.path = [{ x: 530, y: 1500 }];
   assert.equal(field.hitParty(fallenCharm, fallenCharm.hp + 100, 0, null, true), true);
   assert.equal(fallenCharm.hp, 0, 'native combat defeat');
   assert.equal(fallenCharm.active, false, 'field slot freed on defeat');
@@ -520,13 +523,13 @@ try {
   assert.equal(reserveCapture.active, false, 'full field retains new Charm in reserve');
   const fourthGoblin = field.makeEnemy(
     { species: 'goblin', name: 'Quota check', level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
-    { x: 585, y: 500 },
+    { x: 585, y: 1500 },
   );
   fourthGoblin.aggro = true;
   field.zone().enemies = [fourthGoblin];
   fourthGoblin.hp -= 1;
   const rngBeforeQuota = field.s.rogueCharmRng;
-  assert.equal(field.rogueCharmAttempt(fourthGoblin, 10000, field.zoneId), false,
+  assert.equal(field.rogueCharmAttempt(fourthGoblin, 1, field.zoneId), false,
     'fallen Goblin continues to occupy its per-type ownership quota');
   assert.equal(field.s.rogueCharmRng, rngBeforeQuota);
   assert.equal(field.s.party.filter((u) => u.charmOrigin?.typeId === fallenOrigin.typeId).length, 3);
@@ -566,7 +569,7 @@ try {
     const names = goblins.slice(0, 2).map((u) => u.customName);
     goblins[0].masteryPoints = 3;
     const base = {
-      id: 'rogue-multi-recovery', kind: 'barracks', x: 550, y: 560,
+      id: 'rogue-multi-recovery', kind: 'barracks', x: 550, y: 1560,
       progress: 4, full: false, queue: 0, queueType: null,
       upgradeProgress: 0, upgradePaid: false,
     };
@@ -622,7 +625,7 @@ try {
     const oldIds = goblins.slice(0, 2).map((u) => u.id);
     const oldOrigins = goblins.slice(0, 2).map((u) => ({ ...u.charmOrigin }));
     const base = {
-      id: 'loyal-rogue-barracks', kind: 'barracks', x: 550, y: 560,
+      id: 'loyal-rogue-barracks', kind: 'barracks', x: 550, y: 1560,
       progress: 4, full: false, queue: 0, queueType: null,
       upgradeProgress: 0, upgradePaid: false,
     };
@@ -720,7 +723,7 @@ try {
   // active capacity; they cannot make new Rogue captures.
   for (const cls of ['paladin', 'mage', 'ranger']) {
     const ordinary = new Campaign('normal', cls, () => 0.9);
-    const unit = ordinary.unit('soldier', 500, 500);
+    const unit = ordinary.unit('soldier', 500, 1500);
     assert.equal(ordinary.companionMaxHp('soldier'), ordinary.companionMaxHp(unit));
     assert.equal(ordinary.companionArmor(unit), ordinary.companionArmor('soldier'));
     assert.equal(ordinary.expeditionPartyCap(1), 2);

@@ -12,15 +12,15 @@ function arena(cls = 'mage', rank = 1, training = 0, count = 1) {
   g.zone().props = [];
   g.zone().buildings = [];
   g.zone().npcs = [];
-  Object.assign(g.hero, { x: 500, y: 500, order: null, hp: 1000, maxHp: 1000 });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null, hp: 1000, maxHp: 1000 });
   g.hero.skills.fill(rank);
   g.hero.talents[1] = training;
-  g.s.party = [g.unit('soldier', 520, 500)];
+  g.s.party = [g.unit('soldier', 520, 1200)];
   g.s.mercyTime = 0;
   const enemies = Array.from({ length: count }, (_, i) =>
     g.makeEnemy(
       { species: 'goblin', name: 'Integration', level: 1, hp: 100000, damage: 0, gold: 0, xp: 0 },
-      { x: 580 + i * 8, y: 500 },
+      { x: 580 + i * 8, y: 1200 },
     ),
   );
   g.zone().enemies = enemies;
@@ -35,22 +35,26 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         const { g, e } = arena(cls, rank, training),
           h = g.hero;
         h.hp = 1;
-        if (cls === 'mage' && slot === 3)
-          e.rangedAim = { timer: 1, remaining: 1, max: 1, targetId: 'hero' };
+        if (cls === 'mage' && slot === 3) {
+          e.species = 'wraith';
+          assert(g.startNightSkill(e, h));
+        }
         const companions = JSON.stringify(
           g.s.party.map((u) => [u.cd, u.skill1Cd, u.skill2Cd, u.skillGlobalCd]),
         );
         assert(g.cast(slot, e.id, true), `${cls} ${rank} ${training} charged ${slot}`);
-        near(h.cd[slot - 1], g.skillCooldown(slot, false));
+        near(h.cd[slot - 1], g.independentSkillForms(slot) ? 0 : g.skillCooldown(slot, false));
         near(h.chargedCd[slot - 1], g.skillCooldown(slot, true));
         assert(!g.cast(slot, e.id, true));
         const lock = h.chargedCd[slot - 1];
         h.cd[slot - 1] = 0;
         h.hp = 1;
         if (cls === 'mage' && slot === 3) {
-          assert(!g.cast(slot, e.id, false), 'native Silence still blocks the caster');
-          delete h.silenceField;
-          e.rangedAim = { timer: 1, remaining: 1, max: 1, targetId: 'hero' };
+          assert(!g.cast(slot, e.id, false), 'initial native Silence still blocks the caster');
+          g.s.time = h.silenceField.casterUntil;
+          assert(!g.mageSilenceActive(h), 'caster recovers without removing the field');
+          assert(h.silenceField.until > g.s.time, 'field remains active');
+          assert(g.startNightSkill(e, h), 'new native warned special after caster silence');
         }
         assert(g.cast(slot, e.id, false), `${cls} normal ${slot} during charged lock`);
         near(h.chargedCd[slot - 1], lock);
@@ -129,7 +133,7 @@ for (const { id: family } of C.data.bosses) {
   const { g, e } = arena('mage');
   g.s.normal[family] = g.s.true[family] = true;
   g.s.expeditionRank = 6;
-  const u = g.unit('pet', 540, 500, family);
+  const u = g.unit('pet', 540, 1200, family);
   g.s.party = [u];
   g.hero.cd.fill(3);
   g.hero.chargedCd.fill(8);
@@ -174,7 +178,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
 // residue until expiry. The tolerance is far below one world pixel.
 for (const dt of [1 / 60, 1 / 30, 0.1]) {
   const { g } = arena('ranger');
-  const boss = g.bossEnemy(g.boss('thorn'), 'normal', { x: 584, y: 502 });
+  const boss = g.bossEnemy(g.boss('thorn'), 'normal', { x: 584, y: 1202 });
   g.zone().enemies = [boss];
   assert(g.damage(boss, 1, 'hero'));
   const before = boss.hp;

@@ -2,11 +2,42 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 
+exports.holdGround = async function (page, { x, y }) {
+  if (page.context().browser().browserType().name() === 'chromium') {
+    const session = await page.context().newCDPSession(page);
+    try {
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await page.waitForTimeout(400);
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } finally {
+      await session.detach();
+    }
+    return;
+  }
+  // Playwright WebKit exposes taps only. Dispatch the timed pointer pair
+  // on the hit-tested element, without claiming native hold coverage.
+  await page.evaluate(async ({ x, y }) => {
+    const target = document.elementFromPoint(x, y);
+    const capture = target.setPointerCapture;
+    const emit = type => target.dispatchEvent(new PointerEvent(type, {
+      pointerType: 'touch', pointerId: 807, clientX: x, clientY: y, bubbles: true, cancelable: true,
+    }));
+    try {
+      target.setPointerCapture = () => {};
+      emit('pointerdown');
+      await new Promise(resolve => setTimeout(resolve, 400));
+      emit('pointerup');
+    } finally {
+      target.setPointerCapture = capture;
+    }
+  }, { x, y });
+};
+
 exports.verifyCamera = async function (page, results, tag, touch, capture = false) {
   assert.equal(
     await page.evaluate(() => Prototype.platform.cameraZoom),
-    1.5,
-    'Chosen 150% default is active',
+    1.25,
+    'Chosen 125% default is active',
   );
   await page.evaluate(() => {
     const p = Prototype;
@@ -25,11 +56,10 @@ exports.verifyCamera = async function (page, results, tag, touch, capture = fals
   });
   try {
     const hud = await page.locator('#hud').boundingBox();
-    for (const scale of [1, 1.5, 1.75]) {
+    for (const scale of [1, 1.25, 1.5, 1.75]) {
       await page.keyboard.press('Escape');
       await page.getByRole('button', { name: 'Settings', exact: true }).click();
       await page.getByRole('button', { name: 'Screen and performance', exact: true }).click();
-      await page.getByRole('button', { name: 'Display', exact: true }).click();
       await page.getByRole('combobox', { name: 'Camera zoom', exact: true }).selectOption(String(scale));
       await page.evaluate(() => Prototype.closeMenu());
       assert(await page.locator('#modal').isHidden());
@@ -83,13 +113,13 @@ exports.verifyCamera = async function (page, results, tag, touch, capture = fals
           { once: true, capture: true },
         );
       });
-      if (touch) await page.touchscreen.tap(probe.screen.x, probe.screen.y);
+      if (touch) await exports.holdGround(page, probe.screen);
       else await page.mouse.click(probe.screen.x, probe.screen.y);
       const { order, expected } = await page.evaluate(() => ({
         order: Prototype.game.hero.order,
         expected: __cameraPointerExpected,
       }));
-      assert(order, 'Native pointer creates travel at the zoomed destination');
+      assert(order, 'Pointer creates travel at the zoomed destination');
       assert(
         Math.hypot(order.x - expected.x, order.y - expected.y) < 1e-7,
         'Pointer movement uses world coordinates',

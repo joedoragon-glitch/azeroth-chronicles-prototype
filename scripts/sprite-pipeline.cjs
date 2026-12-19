@@ -182,8 +182,11 @@ function currentDesignFor(key, contract = null) {
   const manifest = json(registryFiles[1]);
   Sprites.installManifest(manifest);
   const registered = manifest.sprites[key];
-  const selected = contract
-    ? Sprites.definitionFor(contract.entity, contract.region)?.key === key
+  const preview = decision?.proceduralPreview;
+  const entity = contract?.entity ?? preview?.variants[0]?.entity;
+  const region = contract?.region ?? preview?.region;
+  const selected = entity
+    ? Sprites.definitionFor(entity, region)?.key === key
       ? 'raster'
       : 'procedural'
     : null;
@@ -219,6 +222,7 @@ function asset(query) {
     (item) =>
       item.id === needle ||
       item.name.toLowerCase() === needle ||
+      item.declaredKey === needle ||
       bindings.some((c) => c.catalogId === item.id && c.key === needle),
   );
   const matches = exact.length
@@ -251,7 +255,9 @@ function asset(query) {
           ? 'Review existing sprite against currentDesign first; retained registration is not proof of runtime selection. Revise only within the requested scope, preserving source and dependent frames.'
           : binding
             ? 'Resume accepted design handoff and prepare this exact key'
-            : 'Reconcile an exact contract before preparation',
+            : item.status === 'procedural'
+              ? 'Keep procedural; render the current source using the recorded gallery command.'
+              : 'Reconcile an exact contract before preparation',
       };
     }),
   };

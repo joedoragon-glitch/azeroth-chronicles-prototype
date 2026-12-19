@@ -54,16 +54,9 @@ const server = http.createServer((req, res) => {
       assert(titlePlayback.gain > 0 && titlePlayback.music > 0 &&
         titlePlayback.master > 0 && titlePlayback.started && !titlePlayback.paused,
         'title must have an active nonzero recorded output, not just a selected ID');
-      // Current player flow: New Game -> Normal (Standard defaults) ->
-      // Choose Hero -> Paladin. The former four obsolete modal clicks never
-      // navigated this revised menu and could silently invalidate the journey.
       await page.locator('#title-new').click();
-      await page.locator('#modal-actions').getByRole('button', { name: /Normal/i }).first().click();
-      const chooseHero = page.locator('#modal-actions button.menu-primary');
-      assert((await chooseHero.textContent()).includes('Choose Hero'),
-        'normal/standard setup exposes the real Choose Hero action');
-      await chooseHero.click();
       await page.locator('#modal-actions').getByRole('button', { name: /Paladin/ }).first().click();
+      await page.locator('#modal-actions button.menu-primary').click();
       // started=true precedes completion of the asynchronous arrival scene.
       // A real playable transition also dismisses the loading and menu
       // surfaces. Checking audio before this boundary races the sanctioned

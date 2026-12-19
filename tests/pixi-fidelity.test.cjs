@@ -264,6 +264,7 @@ const runtime = {
       commandFor: (entity, point, { facing = 1 } = {}) => {
         facingOptions.push({ id: entity.id, facing });
         return (entity.renderKind === 'prop' && entity.structure !== 'dead-tree') ||
+          (entity.renderKind === 'hero' && entity.class && !require('../src/prototype/sprites.js').definitionFor(entity)) ||
           entity.species === 'orc' ||
           entity.renderKind === 'building'
           ? { supported: false, reason: 'original-game-procedural-art' }
@@ -1091,6 +1092,91 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   runtime.cancelIdleCallback = () => {
     idleCallback = null;
   };
+  // Real campaign heroes have no entity ID. Walking must change the transform
+  // without replacing the body, even across a long sequence of unique points.
+  const Campaign = require('../src/prototype/engine.js');
+  Campaign.enableRoguePlaytest();
+  const savedHero = game.hero;
+  for (const role of ['paladin', 'mage', 'ranger', 'rogue']) {
+    game.hero = new Campaign('normal', role, () => 0.73).hero;
+    assert.equal(game.hero.class, role);
+    const travel = runtime.PrototypePixiExperimental.create(gpuOptions);
+    assert(await travel.prepare());
+    travel.activate();
+    const before = travel.status();
+    assert(before.proceduralBakes > 0);
+    for (let i = 0; i < 240; i++) {
+      game.hero.x++;
+      travel.draw();
+    }
+    const after = travel.status();
+    console.log(role, 'new textures in 240 moves:', after.proceduralBakes - before.proceduralBakes);
+    assert.equal(after.proceduralBakes, before.proceduralBakes);
+    assert.equal(after.proceduralBytes, before.proceduralBytes);
+    assert.equal(after.liveBakes, 0);
+    game.s.throneClaimed = true;
+    travel.draw();
+    assert.equal(travel.status().proceduralBakes, before.proceduralBakes + 1);
+    assert.equal(travel.status().liveBakes, 1);
+    game.s.throneClaimed = false;
+    travel.release();
+  }
+  game.hero = savedHero;
+  // Admitted combat variants must reuse exactly the live painter's keys.
+  game.enemyRanged = Campaign.prototype.enemyRanged;
+  const leader = {
+    id: 'ranged-leader', species: 'orc', form: 'ringleader', ranged: true,
+    hp: 12, maxHp: 12, x: game.hero.x + 15, y: game.hero.y,
+  };
+  game.enemies = [leader, { ...leader, id: 'melee', form: 'normal', ranged: false }];
+  const initialEnemies = JSON.stringify(game.enemies);
+  const combatGpu = runtime.PrototypePixiExperimental.create(gpuOptions);
+  assert(await combatGpu.prepare());
+  assert.equal(JSON.stringify(game.enemies), initialEnemies);
+  assert.equal(combatGpu.status().preparationBakes, 5);
+  assert.equal(combatGpu.status().proceduralGpuPrepared, 5);
+  combatGpu.activate();
+  const bodies = new Set();
+  for (const frenzy of [false, true]) {
+    for (const rangedAim of [null, { x: 15, y: 20 }]) {
+      Object.assign(leader, { frenzy, rangedAim });
+      combatGpu.draw();
+      bodies.add(frames.at(-1).find((a) => a.key === 'enemy:ranged-leader').textureId);
+    }
+  }
+  assert.equal(bodies.size, 4);
+  assert.equal(combatGpu.status().liveBakes, 0);
+  game.enemies = [];
+  delete game.enemyRanged;
+  combatGpu.release();
+
+  const optional = runtime.PrototypePixiExperimental.create(gpuOptions);
+  assert(await optional.prepare());
+  optional.activate();
+  optional.draw();
+  game.props = Array.from({ length: 4 }, (_, i) => ({
+    id: 'late-' + i, structure: 'lumber-pile', x: game.hero.x + 1100 + i, y: game.hero.y,
+  }));
+  game.hero.x += 200;
+  optional.draw();
+  assert.equal(typeof idleCallback, 'function');
+  holdWarmFrames = true;
+  const pending = idleCallback();
+  assert.equal(optional.status().predictiveBakes, 2);
+  game.s.projectiles = [{ id: 'incoming' }];
+  holdWarmFrames = false;
+  deferredWarmFrame();
+  deferredWarmFrame = null;
+  await pending;
+  assert.equal(optional.status().predictiveCombatStops, 1);
+  assert.equal(optional.status().predictiveBakes, 2);
+  assert(await optional.warmArrival(), 'mandatory work can finish in combat');
+  assert.equal(optional.status().preparationBakes, 2);
+  assert.equal(optional.status().proceduralBakes, 4);
+  optional.release();
+  game.props = [];
+  game.s.projectiles = [];
+  game.hero.x -= 200;
   const terrainGpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   assert.equal(await terrainGpu.prepare(), true);
   terrainGpu.activate();
@@ -1098,6 +1184,7 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
     terrainGpu.status().cachedTerrainZones.includes('vale'),
     'full current-region background tiles were prepared before activation',
   );
+  assert.equal(terrainGpu.status().backgroundLookaheadMisses, 0);
   const terrainBase = terrainGpu.status().backgroundRepaints,
     initialReuses = terrainGpu.status().terrainTileReuses,
     oldX = game.hero.x,
@@ -1133,6 +1220,7 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
     'combat while moving continues to reuse prepared terrain',
   );
   game.s.projectiles = [];
+  assert.equal(terrainGpu.status().backgroundLookaheadMisses, 0);
   terrainGpu.release();
   assert.equal(terrainGpu.status().backgroundLookaheadBytes, 0);
   game.hero.x = oldX;

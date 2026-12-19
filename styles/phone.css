@@ -1,3 +1,10 @@
+/* Keep WebKit from inflating long, full-width blocks after rotation.
+   The game manages responsive type. Leave viewport zoom and input sizes alone. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 /* Phone gameplay keeps the world visible and combat within thumb reach. */
 body[data-experience='phone'] #update-button {
   width: min(
@@ -30,19 +37,6 @@ body[data-experience='phone'] #hud {
 body[data-experience='phone'] #hud h1,
 body[data-experience='phone'] #objective,
 body[data-experience='phone'] #talent-button {
-  display: none;
-}
-body[data-experience='phone'] #hud #menu-button {
-  grid-column: 2;
-  grid-row: 1;
-  margin: 0;
-  padding: 4px;
-  min-height: 44px;
-  width: 44px;
-  text-align: center;
-  font-size: 11px;
-}
-body[data-experience='phone'] #menu-button small {
   display: none;
 }
 body[data-experience='phone'] #hero-stats {
@@ -198,22 +192,6 @@ body[data-experience='phone'] #touch-interact-button {
   color: #fce9bb;
   background: linear-gradient(155deg, #69563b, #3e392d);
 }
-body[data-experience='phone'] #order-button {
-  right: max(8px, var(--phone-safe-right, env(safe-area-inset-right)));
-  bottom: max(8px, var(--phone-safe-bottom, env(safe-area-inset-bottom)));
-  width: 96px;
-  min-height: 52px;
-  display: none;
-}
-body[data-experience='phone'].menu-open #order-button {
-  display: block;
-}
-body[data-experience='phone'].menu-open #touch-interact-button {
-  display: none;
-}
-body[data-experience='phone'].menu-open #movement {
-  z-index: 11;
-}
 body[data-experience='phone'] #modal {
   top: max(8px, var(--phone-safe-top, env(safe-area-inset-top)));
   right: max(8px, var(--phone-safe-right, env(safe-area-inset-right)));
@@ -319,18 +297,6 @@ body[data-experience='phone'] .resource-line {
 }
 body[data-experience='phone'] .resource-line i {
   height: 5px;
-}
-body[data-experience='phone'] #hud #menu-button {
-  width: 42px;
-  min-height: 42px;
-  padding: 4px;
-  font-size: 0;
-}
-body[data-experience='phone'] #hud #menu-button::before {
-  content: '☰';
-  display: inline-block;
-  font-size: 20px;
-  line-height: 1;
 }
 body[data-experience='phone'] #status {
   top: calc(max(8px, var(--phone-safe-top, env(safe-area-inset-top))) + 59px);
@@ -506,8 +472,7 @@ body[data-experience='phone'] #joystick,
 body[data-experience='phone'] #recall-button,
 body[data-experience='phone'] #target-button,
 body[data-experience='phone'] #squad-button,
-body[data-experience='phone'] #touch-interact-button,
-body[data-experience='phone'] #order-button {
+body[data-experience='phone'] #touch-interact-button {
   transform: scale(var(--phone-ui-fit, 1));
   transform-origin: bottom left;
 }
@@ -677,9 +642,8 @@ body[data-experience='phone'] #cancel-navigation-button {
   }
 }
 
-/* Option B (phone): the original Menu action stays one tap away. It is
-   independently visible at the top right, not a second invented control.
-   Movement, targeting, charged skills, and alternate handedness are untouched. */
+/* Compact phone dock: the hero panel itself opens Adventure. The separate
+   top-right Menu control is retired; update keeps its own safe-area target. */
 body[data-experience='phone'] #hud {
   width: min(186px, calc(100vw - 118px));
   grid-template-columns: minmax(0, 1fr);
@@ -690,44 +654,22 @@ body[data-experience='phone'] #hud {
 body[data-experience='phone'] #location {
   display: none;
 }
-body[data-experience='phone'] #hero-stats {
-  grid-column: 1;
-}
 body[data-experience='phone'] #hud #menu-button {
-  position: fixed;
-  top: max(8px, var(--phone-safe-top, env(safe-area-inset-top)));
-  right: max(8px, var(--phone-safe-right, env(safe-area-inset-right)));
-  left: auto;
-  width: 94px;
-  min-height: 46px;
-  padding: 8px 6px;
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  min-height: 44px;
   margin: 0;
-  font-size: 13px;
-  font-weight: 750;
-  line-height: 1.15;
-  text-align: center;
-  background: linear-gradient(155deg, #2b4957, #1c3441);
-  border-color: #a5b5a5a8;
+  padding: 0;
+  font-size: inherit;
+  text-align: left;
   touch-action: manipulation;
 }
-body[data-experience='phone'] #hud #menu-button::before {
-  content: none;
-}
-/* The update prompt retains its own click target; never stack it over Menu.
-   In landscape it shares the top edge, in portrait it falls below Menu. */
 body[data-experience='phone'] #update-button:not([hidden]) {
-  top: calc(max(8px, var(--phone-safe-top, env(safe-area-inset-top))) + 54px);
+  top: max(8px, var(--phone-safe-top, env(safe-area-inset-top)));
   right: max(8px, var(--phone-safe-right, env(safe-area-inset-right)));
   width: 94px;
   max-width: 94px;
-}
-@media (orientation: landscape) and (min-width: 601px) {
-  body[data-experience='phone'] #update-button:not([hidden]) {
-    top: max(8px, var(--phone-safe-top, env(safe-area-inset-top)));
-    right: calc(max(8px, var(--phone-safe-right, env(safe-area-inset-right))) + 104px);
-    width: 105px;
-    max-width: 105px;
-  }
 }
 
 /* A3: long Keeper answers remain legible and scroll within the available viewport. */
@@ -812,13 +754,15 @@ body[data-experience='phone'] #modal[data-view='character'] #modal-description.s
   line-height: 1.35;
 }
 
-/* Optional floating joystick: unchanged fixed layout is the default and is
-   always restored for menu navigation. Phone fit scaling remains on transform. */
+/* Menu entries are direct touch targets. Hide the entire gameplay control
+   group, including Interact, until the final dialog closes. */
+body[data-experience='phone'].menu-open #movement {
+  display: none;
+}
 body[data-experience='phone'][data-joystick-mode='floating']:not(.menu-open) #movement {
   pointer-events: none;
 }
-body[data-experience='phone'][data-joystick-mode='floating']:not(.menu-open) #touch-interact-button,
-body[data-experience='phone'][data-joystick-mode='floating']:not(.menu-open) #order-button {
+body[data-experience='phone'][data-joystick-mode='floating']:not(.menu-open) #touch-interact-button {
   pointer-events: auto;
 }
 body[data-experience='phone'][data-joystick-mode='floating']:not(.menu-open) #joystick {
@@ -836,7 +780,8 @@ body[data-experience='phone'][data-joystick-mode='floating'].floating-joystick-a
     .menu-open
   )
   #joystick {
-  opacity: 0.88;
+  opacity: 0.76;
+  transition-duration: 0s;
 }
 @media (prefers-reduced-motion: reduce) {
   body[data-experience='phone'][data-joystick-mode='floating']:not(.menu-open) #joystick {
@@ -844,9 +789,34 @@ body[data-experience='phone'][data-joystick-mode='floating'].floating-joystick-a
   }
 }
 
-/* Phase 2 adaptive HUD — presentation only. Controls retain their full
-   touch targets, positions, charges, queues, keyboard focus and click owners.
-   Classic is the default and remains byte-for-byte unaffected by this gate. */
+html:lang(es) body[data-experience='phone'] #touch-interact-button {
+  width: 76px;
+}
+body[data-experience='phone'][data-hud-style='adaptive'] #skills {
+  pointer-events: none;
+}
+/* Preserve native layout, learned slots and disabled states. Concealed
+   groups stop taking input as soon as the four-second grace ends. */
+body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button) {
+  transition: opacity 160ms ease;
+}
+body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button).hud-muted:not(:active):not(:has(:active, :focus-visible)):not(:focus-visible) {
+  opacity: 0.6;
+}
+body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button).hud-concealed {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms ease, visibility 0s linear 160ms;
+}
+body[data-experience='phone'][data-hud-style='adaptive'] .hud-concealed,
+body[data-experience='phone'][data-hud-style='adaptive'] .hud-concealed * {
+  pointer-events: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-experience='phone'][data-hud-style='adaptive'] :is(#skills > button, #quick-items, #recall-button, #target-button, #squad-button) {
+    transition: none !important;
+  }
+}
 body[data-experience='phone'][data-hud-style='adaptive']:not(.menu-open)[data-hud-pressure='quiet']
   #skills
   > button:not(.charging):not(.skill-queued):not(.tutorial-highlight):not(:focus-visible) {
@@ -909,24 +879,6 @@ body[data-experience='phone'][data-hud-style='adaptive'][data-hud-low-hp='true']
   background: linear-gradient(to right, #ec9c70 var(--fill), #493a38 var(--fill));
   border-color: #e3b0919e;
 }
-body[data-experience='phone'][data-hud-style='adaptive'] #skills > button,
-body[data-experience='phone'][data-hud-style='adaptive'] #recall-button,
-body[data-experience='phone'][data-hud-style='adaptive'] #target-button,
-body[data-experience='phone'][data-hud-style='adaptive'] #squad-button {
-  transition:
-    background 160ms ease,
-    border-color 160ms ease,
-    box-shadow 160ms ease;
-}
-@media (prefers-reduced-motion: reduce) {
-  body[data-experience='phone'][data-hud-style='adaptive'] #skills > button,
-  body[data-experience='phone'][data-hud-style='adaptive'] #recall-button,
-  body[data-experience='phone'][data-hud-style='adaptive'] #target-button,
-  body[data-experience='phone'][data-hud-style='adaptive'] #squad-button {
-    transition: none;
-  }
-}
-
 /* Phase 3: high-contrast notification rail for BOTH Classic and Adaptive.
    Opaque surfaces prevent world art from washing out the text. All foreground/
    background pairs (including detail text) exceed WCAG AA 4.5:1 in isolation.
@@ -970,6 +922,28 @@ body[data-experience='phone'] #status.notice-deferred {
     #status:not([data-notice-tier='critical']):not([data-notice-tier='important']) {
     top: max(8px, var(--phone-safe-top, env(safe-area-inset-top)));
     max-width: min(280px, calc(100vw - 410px));
+  }
+}
+/* The first movement lesson is reading space, not a routine receipt.
+   It may cover vitals on landscape phones, but not device safe areas. */
+#status:is(.movement-lesson, .charm-lesson)[data-notice-tier='tutorial'] {
+  white-space: pre-line;
+  font-weight: 500;
+}
+#status:is(.movement-lesson, .charm-lesson)[data-notice-tier='tutorial']::first-line {
+  font-weight: 750;
+}
+@media (orientation: landscape) {
+  body[data-experience='phone'] #status:is(.movement-lesson, .wide-charm-lesson, .wide-town-tutorial)[data-notice-tier='tutorial'] {
+    left: max(12px, var(--phone-safe-left, env(safe-area-inset-left)));
+    right: max(12px, var(--phone-safe-right, env(safe-area-inset-right)));
+    top: max(8px, var(--phone-safe-top, env(safe-area-inset-top)));
+    width: auto;
+    max-width: none;
+    box-sizing: border-box;
+    transform: none;
+    padding: 7px 11px;
+    font-size: 14px;
   }
 }
 body[data-experience='phone'] #message .notice-card {
@@ -1316,7 +1290,7 @@ body[data-experience='phone'] #modal-actions output {
     );
   }
   body[data-experience='phone']:not(.title-active)
-    #modal[data-dialog-size='regular']:not([data-view='map']):not(
+    #modal[data-dialog-size='regular']:not([data-view='character']):not([data-view='map']):not(
       [data-view='archive-reading']
     ):not([data-view='archive-index']):not([data-view='archive-shelf']):not(
       [data-view='npc-service-catalog']
@@ -1370,9 +1344,7 @@ body[data-experience='phone'] #modal-actions output {
     );
   }
 
-  /* Gameplay service hubs: only comparable top-level choices use columns.
-     Rosters, equipment upgrades, NPC transaction catalogs and Keeper prose
-     must remain one-column, naturally scrollable content. */
+  /* Comparable services can share a row. Keep full readings scrollable. */
   body[data-experience='phone'] #modal[data-view='barracks-hub'],
   body[data-experience='phone'] #modal[data-view='npc-training-hub'] {
     width: min(
@@ -1562,7 +1534,15 @@ body[data-experience='phone'] #modal-actions output {
 @media (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
   body[data-experience='phone'] #modal,
   body[data-experience='phone'].title-active #modal {
+    --card-action-size: 13.5px;
+    --card-detail-size: clamp(11.5px, calc(8px + 1.05dvh), 12.5px);
     padding: clamp(6px, 1.5dvh, 9px);
+  }
+  /* Share the character card scale with single-column menus and reports. */
+  body[data-experience='phone'][data-menu-density-effective='compact'] #modal {
+    --menu-title-size: var(--compact-title-size);
+    --menu-body-size: var(--card-action-size);
+    --menu-detail-size: var(--card-detail-size);
   }
   body[data-experience='phone'] #modal h2 {
     font-size: clamp(16px, calc(9px + 2dvh), 18px);
@@ -1599,7 +1579,7 @@ body[data-experience='phone'] #modal-actions output {
   body[data-experience='phone'] #modal-actions .menu-import-picker .detail,
   body[data-experience='phone'] #modal[data-view='class-select'] #modal-actions .class-role,
   body[data-experience='phone'] #modal[data-view='class-select'] #modal-actions .class-growth {
-    font-size: clamp(11.5px, calc(8px + 1.05dvh), 12.5px);
+    font-size: var(--card-detail-size);
     line-height: 1.26;
     margin-top: 1px;
   }
@@ -1633,7 +1613,7 @@ body[data-experience='phone'] #modal-actions output {
 
   /* Four-class choice and New Adventure are small decision grids, not prose. */
   body[data-experience='phone'] #modal[data-view='class-select'] #modal-actions button {
-    font-size: 13.5px;
+    font-size: var(--card-action-size);
     min-height: 56px;
     padding: 4px 7px;
   }
@@ -1702,7 +1682,7 @@ body[data-experience='phone'] #modal-actions output {
   }
   body[data-experience='phone'] #modal[data-view='character'] {
     width: min(
-      690px,
+      880px,
       calc(100vw - 20px - var(--phone-safe-left, 0px) - var(--phone-safe-right, 0px))
     );
   }
@@ -1788,10 +1768,11 @@ body[data-experience='phone'] #modal-actions output {
    responsive mode until CSS viewport/safe-area geometry actually changes.
    Never globally scale the DOM: text fields and 44px touch targets stay usable. */
 body[data-menu-density-effective='compact'] #modal {
+  --compact-title-size: clamp(16px, 2.5dvh + 8px, 19px);
   padding: clamp(6px, 1.5dvh, 10px);
 }
 body[data-menu-density-effective='compact'] #modal h2 {
-  font-size: clamp(16px, 2.5dvh + 8px, 19px);
+  font-size: var(--compact-title-size);
   line-height: 1.2;
   margin-bottom: 4px;
   padding-bottom: 3px;
@@ -1927,44 +1908,168 @@ body[data-menu-density-effective='standard']
   width: 76px;
   height: 88px;
 }
-/* PC class selection makes genuine use of desktop width. Four comparable
-   characters are visible in a two-column grid without four narrow stacked
-   paragraphs; the optional name field spans both columns. */
-@media (min-width: 900px) and (min-height: 560px) {
-  body[data-experience='desktop'] #modal[data-view='class-select'] {
-    width: min(760px, calc(100vw - 48px));
-    max-height: min(90dvh, 810px);
+/* Sound settings: six controls, no duplicate prose or group headings.
+   Loaded after density policies so the dedicated panel remains compact. */
+body #modal[data-view='sound-settings'] #modal-description {
+  display: none;
+}
+body[data-experience='phone'] #modal[data-view='sound-settings'][data-menu-layout='form'] #modal-actions {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px 9px;
+}
+body #modal[data-view='sound-settings'] #modal-actions .menu-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  padding: 3px 9px;
+  align-items: center;
+  min-width: 0;
+}
+body #modal[data-view='sound-settings'] #modal-actions .menu-setting-label {
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+body #modal[data-view='sound-settings'] #modal-actions .menu-setting output {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 14px;
+  color: var(--ui-brass, #e1be78);
+}
+body #modal[data-view='sound-settings'] #modal-actions .menu-setting-input {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+}
+body #modal[data-view='sound-settings'] .menu-setting-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 9px;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 14px;
+  color: #e8eff1;
+  cursor: pointer;
+}
+body #modal[data-view='sound-settings'] .menu-setting-checkbox input {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: #d8bb7d;
+  cursor: pointer;
+}
+body #modal[data-view='sound-settings'] .menu-setting-checkbox:focus-within,
+body #modal[data-view='sound-settings'] .menu-setting-checkbox:has(input.selected),
+body #modal[data-view='sound-settings'] .menu-setting:has(input.selected) {
+  outline: 2px solid #e1be78;
+  outline-offset: -2px;
+}
+@media (min-width: 620px) {
+  body[data-experience='phone'] #modal[data-view='sound-settings'][data-menu-layout='form'] {
+    width: min(700px, calc(100vw - 20px - var(--phone-safe-left, 0px) - var(--phone-safe-right, 0px)));
   }
-  body[data-experience='desktop'] #modal[data-view='class-select'] #modal-actions {
+  body[data-experience='phone'] #modal[data-view='sound-settings'][data-menu-layout='form'] #modal-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  body[data-experience='desktop']
-    #modal[data-view='class-select']
-    #modal-actions
-    > .character-name-field,
-  body[data-experience='desktop'] #modal[data-view='class-select'] #modal-actions > .menu-section,
-  body[data-experience='desktop']
-    #modal[data-view='class-select']
-    #modal-actions
-    > .menu-section-detail {
-    grid-column: 1 / -1;
-  }
-  body[data-experience='desktop']
-    #modal[data-view='class-select']
-    #modal-actions
-    button.class-character-choice {
-    min-width: 0;
-    overflow-wrap: break-word;
-    align-self: stretch;
   }
 }
 
-/* Title menus are not field interaction panels. Center them on PC, keeping
-   the established left-side position for actual in-game menus. */
-body[data-experience='desktop'].title-active #modal {
-  top: 50%;
-  left: 50%;
-  bottom: auto;
-  right: auto;
-  transform: translate(-50%, -50%);
+/* Phone menu standard (see docs/NPE_ONBOARDING_20261214.md). */
+body[data-experience='phone'] {
+  --menu-title-size: 17px;
+  --menu-body-size: 13px;
+  --menu-detail-size: 12px;
+}
+body[data-experience='phone'] #message .notice-card.notice-action,
+body[data-experience='phone'] #message .notice-card.notice-action .notice-detail {
+  font-size: var(--menu-body-size);
+  line-height: 1.4;
+}
+body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-view='class-select']) h2 {
+  font-size: var(--menu-title-size);
+}
+body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-view='class-select'])
+  #close-button,
+body[data-experience='phone'] #modal:not(
+    [data-view='archive-reading'], [data-view='class-select'], [data-view='title-help-reading'], [data-view='title-credits']
+  ) #modal-description,
+body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-view='class-select'])
+  #modal-actions :is(button, .menu-import-picker, .menu-section, .menu-setting-label, .menu-setting-checkbox, output) {
+  font-size: var(--menu-body-size);
+}
+body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-view='class-select'])
+  #modal-actions :is(.detail, .menu-section-detail) {
+  font-size: var(--menu-detail-size);
+}
+
+/* Landscape menus and submenus share the safe viewport. No thumb gutters. */
+@media (orientation: landscape) and (min-width: 560px) {
+  body[data-experience='phone'].menu-open:not(.title-active) #modal {
+    --menu-left: max(8px, var(--phone-safe-left, env(safe-area-inset-left, 0px)));
+    --menu-right: max(8px, var(--phone-safe-right, env(safe-area-inset-right, 0px)));
+    left: calc(50% + (var(--menu-left) - var(--menu-right)) / 2);
+    right: auto;
+    max-width: calc(100vw - var(--menu-left) - var(--menu-right));
+  }
+  /* Keep one scrolling surface and the existing Back position. */
+  body[data-experience='phone'] #modal[data-view='character'][data-dialog-size],
+  body[data-experience='phone']:not(.title-active)
+    #modal:is([data-menu-layout='choices'], [data-menu-layout='form'], [data-view='barracks-hub'],
+      [data-view='npc-training-hub']):where(:not([data-menu-count='1'], [data-menu-count='2'])) {
+    width: min(880px, 100vw - 24px);
+  }
+  body[data-experience='phone'] #modal[data-view^='quest-'][data-menu-layout='choices'] {
+    width: min(880px, calc(100vw - 24px));
+  }
+  body[data-experience='phone'] #modal[data-view='character'] #modal-content,
+  body[data-experience='phone'] #modal[data-view='quest-overview'] #modal-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: 6px 14px;
+  }
+  body[data-experience='phone'] #modal[data-view='character'] #modal-description,
+  body[data-experience='phone'] #modal[data-view='quest-overview'] #modal-description {
+    flex: 1 1 184px;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  body[data-experience='phone'] #modal[data-view='character'] #modal-actions,
+  body[data-experience='phone'] #modal[data-view='quest-overview'] #modal-actions {
+    flex: 2 1 268px;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body[data-experience='phone'] #modal[data-view='character'] #modal-description {
+    flex: 1 1 300px;
+  }
+  body[data-experience='phone'] #modal[data-view='character'] #modal-description.skill-reference dd {
+    white-space: normal;
+  }
+  body[data-experience='phone'] #modal[data-view='character'] #modal-actions {
+    flex: 1 1 250px;
+  }
+  /* Long rosters and inventory lists can exceed the 12-choice classifier. */
+  body[data-experience='phone'] #modal[data-menu-layout='stack'][data-view='default']
+    #modal-actions:has(> button:nth-of-type(6)),
+  body[data-experience='phone'] #modal[data-view='quest-list'] #modal-actions {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 242px), 1fr));
+  }
+  body[data-experience='phone'] #modal[data-view='quest-detail'] #modal-actions {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
+  }
+  body[data-experience='phone'] #modal #modal-actions button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }

@@ -32,7 +32,7 @@ a.setRecordedScore = async (spec) => {
   a.update(campaign, false, { started: true });
   await a.productionPending;
   const selected = a.recordedScore.id;
-  assert(selected.startsWith('place-') || selected.startsWith('settlement-'));
+  assert.equal(selected, 'millhaven-chamber', 'new games begin inside Millhaven');
   const before = starts;
   a.update(campaign, false, { started: true, menu: true });
   assert.equal(a.recordedScore.id, selected);

@@ -1,5 +1,5 @@
 'use strict';
-// Deferred combined-source cases. Do not execute before the shared validation gate.
+// Combined native resolver and interaction checks.
 const assert = require('node:assert/strict');
 const { completeFieldOpening } = require('./helpers/field-opening.cjs');
 const Campaign = require('../src/prototype/engine.js');
@@ -11,7 +11,7 @@ function arena(cls = 'mage') {
   const g = new Campaign('normal', cls, () => 0.9);
   completeFieldOpening(g);
   g.s.mercyTime = 0;
-  Object.assign(g.hero, { x: 500, y: 500, order: null, slow: 0, immune: 0 });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null, slow: 0, immune: 0 });
   g.hero.skills = Array(8).fill(1);
   g.hero.cd = Array(8).fill(0);
   g.hero.hp = g.hero.maxHp / 2;
@@ -29,10 +29,10 @@ function arena(cls = 'mage') {
       gold: 0,
       xp: 0,
     },
-    { x: 570, y: 500 },
+    { x: 570, y: 1200 },
   );
   z.enemies = [e];
-  const u = g.unit('soldier', 520, 500);
+  const u = g.unit('soldier', 520, 1200);
   g.s.party = [u];
   g.s.companionCombatTraining = 2;
   return { g, e, u };
@@ -46,15 +46,17 @@ for (const skillRank of [1, 4, 8])
       for (const charged of [false, true]) {
         const { g, e } = arena(cls);
         g.hero.skills.fill(skillRank);
-        if (cls === 'mage' && slot === 3 && !charged)
-          e.rangedAim = { remaining: 0.4, max: 0.4, targetId: 'hero' };
+        if (cls === 'mage' && slot === 3 && !charged) {
+          e.species = 'wraith';
+          assert(g.startNightSkill(e, g.hero));
+        }
         const rank = g.hero.skills[slot - 1];
         assert(g.cast(slot, e.id, charged), `${cls} ${slot} ${charged} admission`);
         const event = g.effects.find((f) => f.type === 'heroSkillCast');
         assert(event && event.slot === slot && event.charged === charged);
         assert.equal(g.hero.skills[slot - 1], rank);
         const cooldown =
-          cls === 'paladin' && slot === 3 && !charged ? 0 : g.skillCooldown(slot, false);
+          (cls === 'paladin' && slot === 3 && !charged) || (charged && g.independentSkillForms(slot)) ? 0 : g.skillCooldown(slot, false);
         near(g.hero.cd[slot - 1], cooldown);
         near(g.hero.chargedCd[slot - 1], charged ? g.skillCooldown(slot, true) : 0);
         const fx = Visuals.queue(g.effects, g, []);
@@ -96,13 +98,12 @@ for (const skillRank of [1, 4, 8])
   h.hp = h.maxHp = 100;
   h.shieldStance = 8;
   h.shieldRank = 8;
-  h.wardUntil = g.s.time + 5;
-  h.wardReduction = 0.3;
+  g.applyWard(h, 'sanctuary', 0.3, g.s.time + 5);
   assert(g.beginPartyCharge(h, 4));
   g.hitParty(h, 20, 0, null, true);
-  near(g.partyChargeState(h).lostHp, 5.4);
-  assert(!g.partyChargeState(h).interrupted, 'strongest single defense precedes charge accounting');
-  g.hitParty(h, 6, 0, null, true);
+  near(g.partyChargeState(h).lostHp, 3.43);
+  assert(!g.partyChargeState(h).interrupted, 'sequential defenses precede charge accounting');
+  g.hitParty(h, 22, 0, null, true);
   assert(g.partyChargeState(h).interrupted);
   assert(!g.cast(4, e.id, true), 'domain release cannot bypass charged recovery');
   near(h.cd[3], 0);
@@ -111,7 +112,8 @@ for (const skillRank of [1, 4, 8])
   const { g } = arena('paladin');
   assert(g.cast(3));
   g.hero.slow = 1;
-  assert(g.cast(3), 'lowering the shield starts its shared cooldown');
+  assert(g.cast(3), 'lowering the shield starts its independent cooldown');
+  near(g.skillCooldown(3), 6 * (1 - g.heroCooldownReduction()));
   const start = g.hero.cd[2];
   g.zone().enemies = [];
   g.s.party = [];
@@ -119,10 +121,108 @@ for (const skillRank of [1, 4, 8])
   near(g.hero.cd[2], start - 0.065);
   assert.equal(g.hero.shieldStance, 0);
 }
+// Ordinary displacement must not silently stop at the old 42/90-unit caps.
+{
+  const { g } = arena('paladin');
+  const h = g.hero, source = { x: 0, y: 0, hp: 100 },
+    victim = { x: 100, y: 0, hp: 100 };
+  // Isolate the native movement resolver from the random arena terrain.
+  g.clearSegment = () => true;
+  g.attackResetProtected = () => false;
+  g.tacticalRogueLeashAllows = () => true;
+  for (const distance of [80, 100, 130, 190, 240]) {
+    victim.x = 100;
+    assert(g.ordinaryKnockback(source, victim, distance, true));
+    near(victim.x, 100 + distance);
+  }
+  h.x = 100; h.y = 0; h.shieldStance = 8; h.shieldRank = 8;
+  assert(g.ordinaryKnockback(source, h, 200));
+  near(h.x, 160);
+  g.clearSegment = () => false;
+  assert(!g.ordinaryKnockback(source, victim, 240, true));
+}
+// Collision impact uses the primary HP receipt; Concussion has a nonrefreshing grace.
+{
+  const { g } = arena('paladin');
+  const source = { x: 0, y: 0, id: 'attacker', hp: 100 },
+    target = { x: 100, y: 0, id: 'victim', hp: 100 };
+  g.clearSegment = (_, point) => point.x <= 150;
+  g.tacticalRogueLeashAllows = () => true;
+  g.attackResetProtected = () => false;
+  let impact = 0;
+  g.commitEnemyHpDamage = (unit, amount) => { impact += amount; unit.hp -= amount; return true; };
+  assert(g.ordinaryKnockback(source, target, 200, true, { damage: 40, seconds: 1.5 }));
+  assert(Math.abs(target.x - 150) < 0.5);
+  assert(Math.abs(impact - 15) < 0.1);
+  assert(g.concussionActive(target));
+  assert(!g.applyConcussion(target, 2.9, true));
+  g.s.time += 1.5;
+  assert(!g.concussionActive(target));
+  assert(!g.applyConcussion(target, 2.9, true));
+  g.s.time += 1.5;
+  assert(g.applyConcussion(target, 2.9, true));
+  target.x = 100; impact = 0;
+  g.tacticalRogueLeashAllows = () => false;
+  assert(!g.ordinaryKnockback(source, target, 200, true, { damage: 40, seconds: 1.5 }));
+  near(impact, 0);
+}
+// Actual HP resolver: an already mitigated primary receipt is never mitigated again.
+{
+  const { g, e } = arena('paladin'), h = g.hero;
+  h.shieldStance = 8; h.shieldRank = 8;
+  g.clearSegment = () => false;
+  const before = h.hp;
+  assert(g.ordinaryKnockback(e, h, 200, false, { damage: 20, seconds: 3 }));
+  near(before - h.hp, 3);
+  assert(g.concussionActive(h));
+  assert(!g.skillReady(3));
+  const until = g._concussions.get(h).until;
+  h.shieldStance = 0;
+  near(g._concussions.get(h).until, until);
+  assert(!Object.prototype.hasOwnProperty.call(h, 'concussionUntil'));
+}
+// Shield resistance is sampled only at incoming Slow contact.
+for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
+  for (const rogue of [false, true]) {
+    const { g, u } = arena('paladin'), h = g.hero;
+    h.skills[2] = rank;
+    const apply = (actor, seconds) => rogue
+      ? g.applyRogueSlow(actor, seconds)
+      : g.applySlow(actor, seconds);
+    const duration = 2.25 * (1 - (0.35 + (rank - 1) * 0.05));
+    h.cd[1] = 6;
+    assert(apply(h, 2));
+    const before = [h.slow, h.slowStacks, h.rogueSlow, h.cd[1],
+      g.slowMovementFactor(h), g.cooldownRecoveryElapsed(h, 1)];
+    assert(g.cast(3));
+    assert.deepEqual([h.slow, h.slowStacks, h.rogueSlow, h.cd[1],
+      g.slowMovementFactor(h), g.cooldownRecoveryElapsed(h, 1)], before);
+    assert(apply(h, 2));
+    near(h.slow, 2.25);
+    assert.equal(h.slowStacks, 2);
+    near(h.cd[1], before[3] + duration * 0.35);
+    h.slow = 0;
+    delete h.slowStacks;
+    delete h.rogueSlow;
+    h.cd[1] = 6;
+    assert(apply(h, 2));
+    near(h.slow, duration);
+    if (rogue) near(h.rogueSlow, duration);
+    near(h.cd[1], 6 + duration * 0.35);
+    const protectedDebt = h.cd[1];
+    assert(g.cast(3));
+    near(h.slow, duration);
+    near(h.cd[1], protectedDebt);
+    assert(apply(u, 2));
+    near(u.slow, 2.25);
+    assert(apply(h, 2));
+    near(h.slow, 2.25);
+  }
+}
 {
   const { g, e, u } = arena();
   assert(g.companionUseSecondSkill(u, e));
-  assert(g.cast(3, undefined, true), 'silence is a real bilateral special restriction');
+  assert(g.cast(3, undefined, true), 'silence initially affects the caster and other nearby actors');
   const before = e.hp;
   g.advancePartyChargeClock(0.65);
   g.resolveCompanionCharges();
@@ -130,13 +230,27 @@ for (const skillRank of [1, 4, 8])
   assert.equal(u.skill2Cd, 0, 'silenced preparation does not spend the full cooldown');
   assert(!g.partyChargeState(u));
   assert(g.castMovementBasic(), 'automatic basics remain possible during Silence');
-  assert(!g.cast(1, e.id), 'promoted activated Tap still obeys Silence');
+  assert(!g.cast(1, e.id), 'promoted activated Tap obeys initial caster Silence');
+  const field = g.hero.silenceField;
+  assert(g.mageSilenceActive(g.hero) && g.mageSilenceActive(e) && g.mageSilenceActive(u));
+  g.s.time = field.casterUntil - 0.001;
+  assert(g.mageSilenceActive(g.hero), 'caster remains silenced just before recovery');
+  g.s.time = field.casterUntil;
+  assert(!g.mageSilenceActive(g.hero), 'caster recovers at 0.75 seconds');
+  assert(g.mageSilenceActive(e) && g.mageSilenceActive(u), 'enemy and companion remain silenced');
+  assert(g.cast(1, e.id), 'caster can use a manual skill while still inside the field');
+  const x = g.hero.x;
+  g.hero.x = field.x + field.radius + 1;
+  assert(!g.mageSilenceActive(g.hero));
+  g.hero.x = x;
+  assert(!g.mageSilenceActive(g.hero), 'reentry never reapplies expired caster silence');
+  assert(!g.snapshot().hero.silenceField, 'temporary field does not enter saves');
   e.ranged = true;
   e.aggro = true;
   e.pack = 'healing';
   const ally = g.makeEnemy(
     { species: 'goblin', name: 'Wounded ally', level: 1, hp: 1000, damage: 10, xp: 0, gold: 0 },
-    { x: 590, y: 500 },
+    { x: 590, y: 1200 },
   );
   Object.assign(ally, { hp: 100, aggro: true, pack: 'healing' });
   g.zone().enemies.push(ally);
@@ -198,7 +312,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     charged: true,
     stage: 'ready',
     x: 500,
-    y: 500,
+    y: 1200,
   });
   assert(calls.length > 0, cls + ' ready feedback reaches the installed hero audio owner');
   calls.length = 0;
@@ -212,7 +326,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     charged: true,
     stage: 'cancel',
     x: 500,
-    y: 500,
+    y: 1200,
   });
   assert.equal(calls.length, 0, 'mute applies to new charge feedback');
   assert.equal(
@@ -222,9 +336,80 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
       role: 'soldier',
       source: 'ally',
       x: 500,
-      y: 500,
+      y: 1200,
     }),
     false,
     'hero owner leaves companion events on their existing route',
   );
 }
+
+// Mobile music follows live owner geometry; render projection cannot extend lifetime.
+{
+  Campaign.enableRoguePlaytest();
+  const { g, e, u } = arena('rogue');
+  g.hero.skills[4] = 8;
+  g.line = () => true;
+  assert(g.cast(5, e.id, true));
+  const initial = g.rogueMusicFields();
+  assert.equal(initial.length, 1);
+  assert.equal(initial[0].radius, 275);
+  near(initial[0].x, g.hero.x);
+  near(g.rogueStationProtection(u).resistance, 0.70);
+  g.hero.x += 500;
+  assert.equal(g.rogueStationProtection(u), null);
+  near(g.rogueMusicFields()[0].x, g.hero.x);
+  u.x = g.hero.x + 10; u.y = g.hero.y;
+  near(g.rogueStationProtection(u).resistance, 0.70);
+  g.s.time = initial[0].until;
+  assert.equal(g.rogueMusicFields().length, 0);
+  assert.equal(g.rogueStationProtection(u), null);
+}
+
+// Paladin combat feedback must follow individual outcomes, even when the
+// primary target blocks and a second foe inside the same area takes damage.
+for (const slot of [2, 4, 5, 7]) {
+  const { g, e } = arena('paladin');
+  const other = g.makeEnemy(
+    { species: 'goblin', name: 'Second target', level: 1, hp: 100000, damage: 1, gold: 0, xp: 0 },
+    { x: 595, y: 1220 },
+  );
+  g.zone().enemies.push(other);
+  const initial = other.hp, primaryHp = e.hp;
+  const origin = { x: other.x, y: other.y };
+  g.s.skillBlockRngState = 51; // First area roll 0.003, second 0.803.
+  g.effects = [];
+  assert(g.cast(slot, e.id, true));
+  const area = g.effects.find(f => f.type === 'chargedArea' && f.slot === slot);
+  assert(area && area.hits === 1);
+  assert(g.effects.some(f => f.type === 'skillBlocked' && f.target === e.id));
+  assert.equal(e.hp, primaryHp);
+  assert(other.hp < initial);
+  if (slot === 2) {
+    assert(!g.effects.some(f => f.type === 'melee' && f.target === e.id));
+    const cues = Visuals.queue(g.effects, g, []);
+    assert(cues.some(f => f.stage === 'area' && f.shape === 'cone'));
+    assert(!cues.some(f => f.stage === 'impact' && f.target === e.id));
+  } else if (slot === 4) {
+    assert.equal(area.primaryLanded, false);
+    assert(other.tauntUntil > g.s.time);
+  } else {
+    assert.deepEqual(area.contacts, [{ ...origin, target: other.id }]);
+    if (slot === 7) assert.notEqual(other.x, origin.x);
+  }
+}
+for (const charged of [false, true]) {
+  for (const full of [true, false]) {
+    const { g, e, u } = arena('paladin');
+    if (full) g.hero.hp = g.hero.maxHp;
+    u.hp = u.maxHp / 2;
+    const before = g.hero.hp;
+    g.effects = [];
+    assert(g.cast(8, e.id, charged));
+    const healed = g.effects.filter(f => f.type === 'heal');
+    assert.equal(healed.some(f => f.target === 'hero'), !full);
+    assert.equal(g.hero.hp > before, !full);
+    assert(healed.some(f => f.target === u.id), 'injured ally keeps its own cue');
+    for (const actor of [g.hero, u]) assert(g.activeWard(actor, charged ? 'lastBastion' : 'sanctuary'));
+  }
+}
+console.log('PASS Paladin partial blocks, pre-push contacts and independent healing/ward feedback');

@@ -48,7 +48,7 @@ try {
     native.setCriticalLevel('rogue', 1);
     g.tickRogueStations();
     assert(observed.some(({ target, seconds }) =>
-      target === foe && Math.abs(seconds - (R.roguePerformances[5].tap.slow + 1)) < 1e-9),
+      target === foe && Math.abs(seconds - (R.roguePerformances[5].tap.slow + 0.75)) < 1e-9),
       'station pulse inherits original Level-3 Slow, not the new slider value');
     g.s.time += 0.7;
     g.tickRogueStations();
@@ -59,8 +59,8 @@ try {
     const { g, ally, foe, rolls } = arena();
     assert.equal(g.cast(5, foe.id, true), true);
     const ward = g.rogueStationProtection(ally)?.ward;
-    assert(Math.abs(ward - 0.12) < 1e-9,
-      'charged Level-3 station ward capped at 12% while ally is inside');
+    assert(Math.abs(ward - 0.20) < 1e-9,
+      'charged Rank-1 Level-3 station ward is 20% while ally is inside');
     assert.equal(rolls(), 1);
     g.s.time += 0.7;
     g.tickRogueStations();
@@ -73,9 +73,9 @@ try {
     const self = g.rogueSongBoon(g.hero, 'mending');
     assert(self, 'critical Mending keeps the heroine in the same eligible set');
     assert(boon, 'lawful ally receives Mending');
-    const expected = ally.maxHp * R.roguePerformances[4].charged.healFraction * 1.45;
+    const expected = ally.maxHp * R.roguePerformances[4].charged.healFraction * 1.50;
     assert(Math.abs(self.remainingHeal -
-      g.hero.maxHp * R.roguePerformances[4].charged.healFraction * 1.45) < 1e-7);
+      g.hero.maxHp * R.roguePerformances[4].charged.healFraction * 1.50) < 1e-7);
     assert(Math.abs(boon.remainingHeal - expected) < 1e-7,
       'Level-3 critical Mending increases total HoT budget once');
     native.setCriticalLevel('rogue', 1);

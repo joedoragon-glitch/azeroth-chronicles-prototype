@@ -19,10 +19,15 @@ concurrency:
 jobs:
   focused:
     name: Focused validation
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     # The selected native scene/route regressions can exceed 15 minutes together;
     # preserve the existing focused suite instead of silently dropping tests.
-    timeout-minutes: 22
+    # #934 reached the 22-minute ceiling during prototype.test.cjs after
+    # the software WebGL journey. Keep every selected file and assertion.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,10 +54,18 @@ jobs:
         run: |
           node tests/docs-release-consistency.test.cjs
           node scripts/docs-release-consistency.cjs
+      - name: Check for matching PR validation
+        id: reuse
+        if: github.event_name == 'push'
+        env:
+          CI_BASE_SHA: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/reuse-focused.cjs
       # The ordinary focused runner intentionally omits audio tooling by default.
       # Install true MP3 decoders only when an audio-affecting PR selects
       # acoustic/signal tests. Never weaken those tests to synthetic/no-op passes.
       - name: Provide FFmpeg/FFprobe for impacted physical-audio tests
+        if: steps.reuse.outputs.matched != 'true'
         env:
           CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         shell: bash
@@ -65,6 +78,7 @@ jobs:
             command -v ffprobe
           fi
       - name: Check only impacted subsystems
+        if: steps.reuse.outputs.matched != 'true'
         env:
           CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node .github/scripts/focused-ci.cjs
@@ -115,6 +129,15 @@ jobs:
           else
             node scripts/build.cjs --check
           fi
+      # Only a successful main-targeted PR can supply evidence for a later push.
+      - name: Record tested parents and tree
+        id: tested
+        if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          echo "identity=$(git show -s --format='%P %T' HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Validated ${{ steps.tested.outputs.identity }}
+        if: steps.tested.outcome == 'success'
+        run: echo "Focused tests and build passed."
       # A reviewed code-only merge may carry [no-pages] in its HEAD commit.
       # Still run focused CI; skip both artifact upload and Pages deployment.
       - name: Upload validated Pages package

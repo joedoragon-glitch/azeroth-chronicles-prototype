@@ -1,5 +1,7 @@
 # Boss/captain encounter-space audit — live dev.127
 
+**Historical status note (16 December 2026):** This is dev.127 evidence. The unresolved unidentified captain observation is owned by [#945](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/945); the subsequent dev.129 spatial implementation is linked below. No new investigation or retune is authorized by this archive.
+
 Owner request: audit where bosses and captains actually spawn against their **current** skills, movement and summoned groups. Include dungeon entrances and remaining fort coverage. This is an audit, not permission to retune encounters or replace every arena.
 
 Runtime baseline: dev.127 / PR #363. The only gameplay-facing change in that release is restriction feedback; this audit changes no maps, spawns, combat or balance.

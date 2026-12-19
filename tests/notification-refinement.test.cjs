@@ -67,19 +67,22 @@ for (const language of ['en', 'es']) {
   assert(!elements.get('menu-button').hidden, language + ': Menu remains reachable');
   assert(!elements.get('recall-button').hidden, language + ': Recall remains reachable');
 }
-for (const [mode, width, height, hud, menuButton, expected] of [
+for (const [mode, width, height, hud, update, expected] of [
+  ['phone', 852, 393, { left: 20, right: 208, top: 10, bottom: 74 },
+    null, [216, 840, 10]],
   ['phone', 852, 393, { left: 20, right: 208, top: 10, bottom: 74 },
     { left: 742, right: 836, top: 10, bottom: 56 }, [216, 734, 10]],
   ['phone', 568, 320, { left: 12, right: 200, top: 8, bottom: 70 },
     { left: 462, right: 556, top: 8, bottom: 54 }, [12, 556, 78]],
   ['desktop', 1366, 768, { left: 1166, right: 1354, top: 12, bottom: 174 },
-    { left: 1174, right: 1346, top: 20, bottom: 56 }, [12, 1154, 12]],
+    null, [12, 1154, 12]],
 ]) {
   const { scope, elements } = shell('en');
   scope.Prototype.platform.select(mode);
   Object.assign(scope, { innerWidth: width, innerHeight: height });
   elements.get('hud').getBoundingClientRect = () => hud;
-  elements.get('menu-button').getBoundingClientRect = () => menuButton;
+  elements.get('update-button').hidden = !update;
+  if (update) elements.get('update-button').getBoundingClientRect = () => update;
   elements.get('desktop-interaction').hidden = true;
   const game = scope.Prototype.game;
   game.zone().enemies = [];

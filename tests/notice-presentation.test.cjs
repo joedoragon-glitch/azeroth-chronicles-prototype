@@ -41,12 +41,15 @@ const game = {
   enemies: [],
   activeLivingParty: () => [],
   attackResetProtected: require('../src/prototype/engine.js').prototype.attackResetProtected,
+  patrolResume: () => null,
   roamingBoss: () => false,
   fieldBossReturning: () => false,
 };
 const context = {
   game,
   criticalNotices: {},
+  firstTalentGuideHero: null,
+  firstTalentLearnedHero: null,
   performance: { now: () => clock },
   $: (id) => (id === 'message' ? host : status),
   document: { hidden: false, createElement: element },
@@ -127,6 +130,8 @@ assert.deepEqual(visible(), ['narration'], 'protected stationary reset cannot st
 game.roamingBoss = () => true;
 update();
 assert.equal(host.children.length, 0, 'a returning roaming boss remains a real threat');
+game.patrolResume = () => ({ townReset: true });
+assert(game.attackResetProtected(game.enemies[0]), 'a sanctuary-triggered roaming reset is protected');
 context.game = { ...game, notices: [], s: { ...game.s }, zone: () => ({ enemies: [] }) };
 update();
 assert.equal(host.children.length, 0, 'new campaign discards old transient notices');
@@ -276,6 +281,7 @@ for (const queued of [true, false]) {
   context.menu = queued ? {} : null;
   leveling.xp(leveling.xpRequired());
   update();
+  assert.equal(context.firstTalentGuideHero, leveling.hero, 'native first-level notice identifies this hero for the contextual lesson');
   assert.equal(context.criticalNotices[queued ? 'waiting' : 'active'].length, 1);
   assert(leveling.talent(0));
   context.menu = null;

@@ -9,21 +9,25 @@ function test(name, run) {
 }
 function arena(make, gap = 200) {
   const c = new C('normal', 'paladin', () => 0.5),
-    p = { x: 1400, y: 1700 };
+    p = { x: 1400, y: 1000 };
   c.zone().props = [];
+  // Earn field activation and use a clear corridor outside the current river.
+  require('./helpers/field-opening.cjs').completeFieldOpening(c);
+  c.s.thornHeroInitiated = true;
+  c.s.mercyTime = 0;
   c.s.party = [];
   c.s.time = 30;
   const e = make(c, p),
     ally = c.makeEnemy(
       { species: 'goblin', level: 2, hp: 10000, damage: 0, xp: 0, gold: 0 },
-      { x: 1000, y: 1700 },
+      { x: 1000, y: 1000 },
     );
   Object.assign(e, { aggro: true, fightStart: 0, cd: 0, specialCd: 0, summonCd: 100 });
   Object.assign(ally, { cd: 100, specialCd: 100 });
   c.zone().enemies = [e, ally];
   Object.assign(c.hero, {
     x: 1400 + gap,
-    y: 1700,
+    y: 1000,
     hp: 10000,
     maxHp: 10000,
     level: e.level + 1,
@@ -33,7 +37,7 @@ function arena(make, gap = 200) {
   const state = {
     phase: 'travel',
     allyId: ally.id,
-    destination: { x: 1000, y: 1700 },
+    destination: { x: 1000, y: 1000 },
     retreatOrigin: p,
     travelRemaining: 12,
     stalled: 0,
@@ -180,22 +184,24 @@ test('support healing wins before firing, skills or Rogue; full cooldown and pul
   ally.home = { x: ally.x, y: ally.y };
   step();
   assert(ally.supportHeal);
-  assert.equal(e.supportHealCd, 10);
+  assert.equal(e.supportHealCd, C.rules.enemySupportHealing.ordinary.cooldown);
   assert(!e.rangedAim && !e.telegraph);
   assert.equal(e.x, 1400);
   const hp = ally.hp;
   step(0.1);
   assert(ally.hp > hp);
-  assert(e.supportHealCd < 10);
+  assert(e.supportHealCd < C.rules.enemySupportHealing.ordinary.cooldown);
   assert(e.rangedAim?.withdrawal);
 });
 test('leader self-healing wins over a ready withdrawal special', () => {
-  const { e, step } = arena(captain('supply-vale'));
+  const { c, e, step } = arena(captain('supply-vale'));
   e.hp = e.maxHp * 0.5;
   step();
   assert(e.supportHeal);
   assert(!e.telegraph);
-  assert.equal(e.supportHealCd, 10);
+  assert.equal(e.supportHealCd || 0, 0, 'Self-healing preserves the independent ally clock');
+  delete e.supportHeal;
+  assert(!c.enemySupportHeal(e), 'Self recovery blocks immediate repetition');
 });
 test('authored boss recovery wins before a fresh Rogue decision', () => {
   const { c, e, step } = arena(boss('darklord'));

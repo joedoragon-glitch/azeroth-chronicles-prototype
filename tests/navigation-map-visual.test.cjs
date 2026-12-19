@@ -1,150 +1,290 @@
 'use strict';
-// One focused Chromium browser smoke for Stage 5. No full-game/browser matrix.
-// Use installed Chrome on Actions, or an explicitly configured local executable.
-const fs = require('node:fs'), http = require('node:http'),
-  path = require('node:path'), assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+// Bounded menu-only acceptance; no combat, GPU certification or full browser journey.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+const playwright = require('playwright');
 const root = path.resolve(__dirname, '..');
-const mime = { '.html':'text/html', '.js':'application/javascript', '.css':'text/css',
-  '.json':'application/json', '.webp':'image/webp', '.png':'image/png',
-  '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json' };
-const server = http.createServer((req,res) => {
+const engine = process.env.BROWSER_ENGINE || 'chromium';
+const output = path.join(root, 'test-artifacts', 'regional-atlas', engine);
+fs.mkdirSync(output, { recursive: true });
+const mime = {
+  '.html': 'text/html',
+  '.js': 'application/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json',
+};
+const server = http.createServer((req, res) => {
   try {
     const rel = decodeURIComponent((req.url || '/').split('?')[0]).replace(/^\/+/, '');
     const file = path.resolve(root, rel || 'index.html');
-    if (!file.startsWith(root + path.sep) || !fs.existsSync(file) ||
-        fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    if (
+      !file.startsWith(root + path.sep) ||
+      !fs.existsSync(file) ||
+      fs.statSync(file).isDirectory()
+    ) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
     res.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream');
     fs.createReadStream(file).pipe(res);
-  } catch (e) { res.writeHead(500); res.end(); }
-});
-function overlaps(a,b) {
-  if (!a || !b) return false;
-  return Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>1 &&
-    Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>1;
-}
-async function startPage(browser, mode, width, height) {
-  const context=await browser.newContext({ viewport:{width,height},
-    hasTouch:mode!=='desktop', isMobile:mode!=='desktop' });
-  const page=await context.newPage();
-  page.setDefaultTimeout(15000);
-  await page.goto('http://127.0.0.1:'+server.address().port+
-    '/phone.html?experience='+mode, {waitUntil:'domcontentloaded'});
-  await require('./helpers/language-browser.cjs').selectEnglish(page);
-  // Select the default standard challenge, then begin Normal adventure.
-  await page.keyboard.press('f');
-  await page.keyboard.press('f');
-  await page.waitForFunction(() => !!window.Prototype &&
-    document.querySelector('#modal').hidden);
-  await page.evaluate(() => {
-    const g=Prototype.game;
-    g.enter('vale');
-    g.zone().enemies=[];
-    g.s.party=[];
-    g.hero.hp=g.hero.maxHp;
-    const town=g.zone().npcs.find(n=>n.kind==='rest' && n.id==='rest');
-    Object.assign(g.hero,g.safe(town.x+150,town.y+120));
-    // Verify the real menu/renderer; only suppress wandering simulation.
-    g.tick=()=>{};
-    Prototype.closeMenu();
-    Prototype.updateHUD();
-  });
-  return { page,context };
-}
-async function exercise(page, mode, tag) {
-  await page.keyboard.press('m');
-  const modal=page.locator('#modal'),canvas=page.locator('#modal-description canvas'),
-    cancel=page.locator('#cancel-navigation-button');
-  assert(await modal.isVisible(), tag+' map visible via existing M shortcut');
-  assert(await canvas.isVisible(), tag+' map canvas exists');
-  assert(!(await cancel.isVisible()), tag+' Cancel absent on map inspection');
-  const rect=await canvas.boundingBox();
-  assert(rect && Math.abs(rect.width/rect.height-1.5)<0.035,
-    tag+' displayed map keeps intrinsic 3:2 aspect ratio, including phone');
-  const picked=await page.evaluate(({x:left,y:top,width,height})=>{
-    const g=Prototype.game, list=g.mapDestinations(), size=g.zoneSize(),
-      options=list.filter(p=>g.navigationTarget(p) &&
-        Math.hypot(p.x-g.hero.x,p.y-g.hero.y)>250);
-    const ranked=options.map(p=>({
-      p, separation:Math.min(...list.filter(q=>q!==p).map(q=>
-        Math.hypot((q.x-p.x)*width/size,(q.y-p.y)*height/size))),
-    })).sort((a,b)=>b.separation-a.separation);
-    const choice=ranked[0]?.p;
-    if(!choice)return null;
-    return {id:choice.id,name:choice.name,
-      x:left+choice.x/size*width,y:top+choice.y/size*height,
-      separation:ranked[0].separation};
-  },rect);
-  assert(picked && picked.separation>22,tag+' isolated real destination marker');
-  if(mode==='desktop') await page.mouse.click(picked.x,picked.y);
-  else await page.touchscreen.tap(picked.x,picked.y);
-  const selected=page.locator('#modal-actions button.route-picked');
-  assert.equal(await selected.count(),1,tag+' one marker selected');
-  assert((await selected.textContent()).includes(picked.name),
-    tag+' rendered marker selects its own destination after CSS scaling');
-  assert.equal(await selected.getAttribute('aria-pressed'),'true',
-    tag+' selected list entry is announced accessibly');
-  assert(await selected.evaluate(node=>node.classList.contains('selected')),
-    tag+' keyboard highlight points to the selected action, not a heading');
-  assert.equal((await page.evaluate(()=>Prototype.game.hero.order)),null,
-    tag+' marker selection never issues a move');
-  await page.locator('#modal-actions button.route-go').click();
-  assert(await modal.isHidden(),tag+' explicit Navigate leaves map');
-  assert(await cancel.isVisible(),tag+' contextual cancel appears for active journey');
-  const order=await page.evaluate(()=>Prototype.game.hero.order);
-  assert.equal(order.type,'move',tag+' nav orders the hero to walk');
-  assert.equal(order.navigation,true,tag+' move is navigation-owned');
-  const cancelRect=await cancel.boundingBox();
-  const hud=await page.locator('#hud').boundingBox();
-  assert(!overlaps(cancelRect,hud),tag+' cancel stays clear of HUD');
-  for(const selector of ['#joystick','#skills','#target-button','#recall-button']){
-    const control=page.locator(selector);
-    if(await control.isVisible())assert(!overlaps(cancelRect,await control.boundingBox()),
-      tag+' Cancel stays clear of '+selector);
+  } catch (e) {
+    res.writeHead(500);
+    res.end();
   }
-  await page.keyboard.press('m');
-  assert(!(await cancel.isVisible()),tag+' map menu temporarily hides contextual Cancel');
-  await page.keyboard.press('Escape');
-  assert(await cancel.isVisible(),tag+' cancel returns when leaving the map');
-  await page.keyboard.press(mode==='desktop'?'w':'w');
-  const info=await page.evaluate(()=>Prototype.navigationState);
-  assert(info.active && !info.autopilot,tag+' manual movement stops only autopilot');
-  assert(await cancel.isVisible(),tag+' waypoint still has explicit Cancel');
-  await cancel.click();
-  assert(await cancel.isHidden(),tag+' Cancel disappears after dismissal');
-  assert.equal(await page.evaluate(()=>Prototype.trackedWaypoint),null,
-    tag+' cleared waypoint no longer exists');
-  console.log('PASS Stage 5 Chromium '+tag+' rendered marker, layout, manual control and Cancel');
+});
+function overlaps(a, b) {
+  if (!a || !b) return false;
+  return (
+    Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 1 &&
+    Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 1
+  );
 }
-(async()=>{
+(async () => {
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
   let browser;
   try {
-    await new Promise((res,rej)=>{server.once('error',rej);
-      server.listen(0,'127.0.0.1',res);});
-    const launch=process.env.CHROMIUM_EXECUTABLE?
-      {executablePath:process.env.CHROMIUM_EXECUTABLE,headless:true,
-        args:['--no-sandbox','--disable-dev-shm-usage']}:
-      {channel:'chrome',headless:true,args:['--no-sandbox']};
-    browser=await chromium.launch(launch);
-    for(const {mode,width,height,tag} of [
-      {mode:'desktop',width:1280,height:800,tag:'desktop'},
-      {mode:'phone',width:375,height:800,tag:'portrait two-thumb'},
-      {mode:'phone',width:800,height:375,tag:'landscape left-hand'},
-    ]){
-      const {page,context}=await startPage(browser,mode,width,height);
-      try {
-        if(mode==='phone' && width>height) {
-          // Exercise the alternative compact layout without changing the
-          // playable campaign, including navigation controls at the right.
-          await page.evaluate(()=>{
-            Prototype.input.select('phoneLayout','left-hand');
-            document.body.setAttribute('data-phone-layout','left-hand');
-            Prototype.updateHUD();
-          });
+    // The focused Ubuntu runner provides Chrome without a Playwright download.
+    const executablePath = engine === 'chromium'
+      ? process.env.CHROMIUM_EXECUTABLE ||
+        (process.env.GITHUB_ACTIONS && fs.existsSync('/usr/bin/google-chrome')
+          ? '/usr/bin/google-chrome'
+          : undefined)
+      : undefined;
+    browser = await playwright[engine].launch({ executablePath });
+    for (const phone of [true, false]) {
+      const lang = phone ? 'es' : 'en';
+      const page = await browser.newPage({
+        viewport: phone ? { width: 800, height: 375 } : { width: 1280, height: 720 },
+        hasTouch: phone,
+      });
+      const errors = [];
+      page.on('pageerror', (err) => errors.push(err.message));
+      await page.addInitScript((l) => {
+        localStorage.setItem('azeroth-display-language-v1', l);
+        localStorage.setItem('azeroth-pixi-settings-baseline-v1', 'applied');
+        localStorage.setItem('azeroth-renderer-webgl-primary-v1', 'applied');
+        localStorage.setItem('azeroth-renderer-choice-v1', 'canvas2d');
+      }, lang);
+      await page.goto(
+        'http://127.0.0.1:' + server.address().port + (phone ? '/phone.html' : '/index.html'),
+      );
+      if (phone)
+        await page
+          .frameLocator('#phone-game-frame')
+          .locator('#title-screen')
+          .waitFor({ state: 'attached', timeout: 15000 });
+      const f = phone ? page.frame({ url: /phone-game.html/ }) : page.mainFrame();
+      await f.waitForFunction(
+        () => window.Prototype?.renderer && document.querySelector('#startup-update')?.hidden,
+      );
+      await f.locator('#title-new').click();
+      await f.getByRole('button', { name: /Palad/i }).click();
+      await f.locator('#modal-actions button.menu-primary').click();
+      await f.waitForFunction(
+        () =>
+          window.Prototype?.started &&
+          document.querySelector('#title-screen')?.hidden &&
+          document.querySelector('#scene-loading')?.hidden !== false,
+        null,
+        { timeout: 90000 },
+      );
+      assert.equal(await f.locator('#order-button').count(), 0);
+      assert.equal(await f.locator('#touch-interact-button').count(), 1);
+      // Exercise the real two cue painters, independent of GPU availability.
+      const samples = await f.evaluate(() => {
+        const { game, renderer } = Prototype;
+        const captain = game.visibleNPCs().find((n) => n.kind === 'recruiter');
+        const origin = { x: game.hero.x, y: game.hero.y };
+        const proto = CanvasRenderingContext2D.prototype,
+          fill = proto.fillText;
+        const rows = [];
+        let marks = 0;
+        try {
+          proto.fillText = function (text, ...args) {
+            if (text === '!' && this.font.includes('23px')) marks++;
+            return fill.call(this, text, ...args);
+          };
+          for (const layer of ['full', 'overlay']) {
+            renderer.setRenderLayer(layer);
+            for (const distance of [220, 221, 286, 287]) {
+              game.hero.x = captain.x + distance;
+              game.hero.y = captain.y;
+              marks = 0;
+              renderer.draw();
+              rows.push([
+                layer,
+                distance,
+                marks,
+                renderer.labelVisible({ ...captain, renderKind: 'npc' }),
+              ]);
+            }
+          }
+        } finally {
+          proto.fillText = fill;
+          Object.assign(game.hero, origin);
+          renderer.setRenderLayer('full');
         }
-        await exercise(page,mode,tag);
-      } finally { await context.close(); }
+        return rows;
+      });
+      for (const [layer, distance, marks, label] of samples) {
+        assert.equal(marks, Number(distance <= 286), JSON.stringify({ layer, distance, marks }));
+        assert.equal(label, distance <= 220);
+      }
+      console.log('PASS', lang, 'objective and label boundaries, Canvas and Pixi overlay');
+      for (const id of ['vale', 'march', 'highlands', 'frontier', 'crown']) {
+        await f.evaluate((id) => {
+          Prototype.closeMenu();
+          const g = Prototype.game;
+          g.tick = () => {};
+          g.enter(id);
+          Prototype.updateHUD();
+        }, id);
+        await page.keyboard.press('z');
+        await f.locator('.atlas-ground').waitFor({ timeout: 5000 });
+        const capture = (suffix) =>
+          page.screenshot({ path: path.join(output, lang + id + suffix + '.png') });
+        const visible = f.locator('.atlas-pin:visible');
+        const geometry = () =>
+          visible.evaluateAll((buttons) =>
+            buttons.map((b) => {
+              const { x, y, width, height } = b.getBoundingClientRect();
+              return { x, y, width, height, title: b.title };
+            }),
+          );
+        const press = (b) => (phone ? b.tap() : b.click());
+        const before = await geometry();
+        const initialCount = await f.locator('.atlas-pin').count();
+        if (phone && id === 'vale') {
+          await page.setViewportSize({ width: 375, height: 800 });
+          await page.waitForFunction(() => innerWidth < innerHeight);
+          await page.setViewportSize({ width: 800, height: 375 });
+          await f.waitForFunction(
+            (w) => document.querySelector('.atlas-ground').clientWidth === w,
+            800,
+          );
+        }
+        assert(before.length >= 2);
+        assert.equal(await f.locator('#message').isVisible(), false);
+        assert.equal(
+          await f
+            .locator('.atlas-pin')
+            .evaluateAll((bs) => bs.some((b) => b.textContent.includes('?'))),
+          false,
+        );
+        const check = (list) =>
+          list.forEach((b, i) => {
+            assert(b.width >= 44 && b.height >= 44, JSON.stringify(b));
+            for (const a of list.slice(0, i))
+              assert(
+                Math.abs(a.x - b.x) >= 43.95 || Math.abs(a.y - b.y) >= 43.95,
+                JSON.stringify([a, b]),
+              );
+          });
+        check(before);
+        await capture('');
+        await press(f.locator('.atlas-key'));
+        assert.deepEqual(await geometry(), before);
+        assert.match(
+          await f.locator('#modal-actions').innerText(),
+          /Sites visited|Lugares visitados/,
+        );
+        await capture('key');
+        await press(f.locator('.atlas-dismiss'));
+        assert.deepEqual(await geometry(), before);
+        const minor = await f.evaluate(() => Prototype.game.definition().minor);
+        const pin = f.locator('.atlas-pin:visible').filter({ hasText: minor });
+        if (phone) await press(pin);
+        else {
+          await pin.focus();
+          await page.keyboard.press('Enter');
+        }
+        assert.equal(
+          await pin.getAttribute('aria-pressed'),
+          (await f.locator('.atlas-choice').count()) ? 'false' : 'true',
+        );
+        if (await f.locator('.atlas-choice').count())
+          await press(f.locator('.atlas-choice').filter({ hasText: minor }));
+        assert.equal(await f.locator('#modal-actions h3').textContent(), minor);
+        assert.equal(await f.evaluate(() => Prototype.game.hero.order), null);
+        assert(await f.locator('.atlas-go').isVisible());
+        await capture('route');
+        await press(f.locator('.atlas-key'));
+        await press(f.locator('.atlas-dismiss'));
+        assert.equal(await f.locator('#modal-actions h3').textContent(), minor);
+        assert.deepEqual(await geometry(), before);
+        await press(f.locator('.atlas-dismiss'));
+        await f.evaluate(() => {
+          Prototype.closeMenu();
+          const g = Prototype.game;
+          for (const n of g.visibleNPCs())
+            if (n.kind === 'landmark' || n.sideDungeon)
+              g.s.discovered[g.zoneId + ':' + n.id] = true;
+        });
+        await page.keyboard.press('z');
+        await f.locator('.atlas-ground').waitFor();
+        const dense = await geometry();
+        check(dense);
+        await capture('visited');
+        assert((await f.locator('.atlas-pin').count()) > initialCount);
+        console.log('PASS', lang, id, before.length, dense.length);
+        if (id === 'vale') {
+          if (phone) {
+            await f.evaluate(() => Prototype.input.select('phoneLayout', 'left-hand'));
+          }
+          const destination = f.locator('.atlas-pin:visible').filter({ hasText: minor });
+          await press(destination);
+          if (await f.locator('.atlas-choice').count())
+            await press(f.locator('.atlas-choice').filter({ hasText: minor }));
+          await press(f.locator('.atlas-go'));
+          assert.equal(await f.evaluate(() => Prototype.game.hero.order?.type), 'move');
+          assert(await f.evaluate(() => Prototype.navigationState.active));
+          const cancel = f.locator('#cancel-navigation-button');
+          assert(await cancel.isVisible());
+          const box = await cancel.boundingBox();
+          for (const selector of [
+            '#hud',
+            '#joystick',
+            '#skills',
+            '#target-button',
+            '#recall-button',
+          ]) {
+            const control = f.locator(selector);
+            if (await control.isVisible())
+              assert(!overlaps(box, await control.boundingBox()), selector + ' overlaps cancel');
+          }
+          await page.keyboard.press('w');
+          assert(
+            await f.evaluate(
+              () => Prototype.navigationState.active && !Prototype.navigationState.autopilot,
+            ),
+          );
+
+          await page.keyboard.press('z');
+          assert(await cancel.isHidden());
+          if (phone) await press(f.locator('.atlas-tools button').last());
+          else {
+            await page.keyboard.press('Escape');
+            await press(cancel);
+          }
+          assert.equal(await f.evaluate(() => Prototype.trackedWaypoint), null);
+        }
+      }
+      await page.close();
+      assert.deepEqual(errors, []);
     }
-  } catch(e) { console.error(e); process.exitCode=1; }
-  finally { await browser?.close(); await new Promise(res=>server.close(res)); }
-})();
+  } finally {
+    await browser?.close();
+  }
+})()
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  })
+  .finally(() => server.close());

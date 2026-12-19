@@ -604,7 +604,7 @@
         if ((s.hero.shieldStance || 0) > 0)
           s.hero.cd[2] = Math.max(
             s.hero.cd[2],
-            R.balance.skills.cooldowns[3] *
+            (s.hero.class === 'paladin' ? R.heroTactics.paladin.shield.recovery : R.balance.skills.cooldowns[3]) *
               (1 -
                 (R.resourceMode.manaEnabled
                   ? 0
@@ -826,6 +826,11 @@
                 (!Number.isInteger(e.rematchTier) || e.rematchTier < 0 || e.rematchTier > 2))
               throw Error('Invalid rematch tier');
             if (e.hp > e.maxHp || !e.home) throw Error('Invalid enemy health');
+            if (e.surrendered !== undefined &&
+                (e.surrendered !== true || !e.neutral || e.hp <= 0 || !e.deathPaid ||
+                 e.type !== 'mob' || e.summon || e.guard || e.captain ||
+                 e.roomCaptain || e.fieldCaptain || e.aggro || e.returning))
+              throw Error('Invalid surrendered enemy');
             if (
               s.phase === 'peace' &&
               (!e.neutral || e.summon || e.guard || e.family === 'darklord')
@@ -898,6 +903,11 @@
             s.rogueCharmRng > 4294967295)
         )
           throw Error('Invalid Charm RNG state');
+        // Optional v4 addition; saves predating hard pity start at zero.
+        if (s.rogueCharmFailures === undefined) s.rogueCharmFailures = 0;
+        if (!Number.isInteger(s.rogueCharmFailures) ||
+            s.rogueCharmFailures < 0 || s.rogueCharmFailures > 7)
+          throw Error('Invalid Charm failure counter');
         // Legacy v4 campaigns have no nickname rotation yet.
         // Older version-4 runs retain the published default.
         s.rogueFallenCharmSlotPolicy ??= 'release';
