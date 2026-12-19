@@ -4793,6 +4793,9 @@
       if (outsidePointerId === null && !menu) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      // A nearby NPC opens on world pointerup. Its trailing click belongs
+      // to that same tap. A fresh outside tap dismisses on pointerdown.
+      if (outsidePointerId === null && event.target === canvas) return;
       outsidePointerId = null;
       dismissOutside();
     },
