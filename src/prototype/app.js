@@ -1464,7 +1464,7 @@
     'Tap and Charged recover independently.': 'Normal y cargada se recuperan por separado.',
     'Charged starts both recovery timers and requires both to be ready.':
       'La cargada inicia ambas recuperaciones y requiere que ambas estén listas.',
-    'Caster silence': 'Silencio de la maga',
+    'Party silence': 'Silencio del grupo',
     'Healing per ally': 'Curación por aliado',
     'Self-healing': 'Autocuración',
     'Movement speed': 'Velocidad de movimiento',
@@ -1520,8 +1520,8 @@
       'Proyectil rápido y esquivable: interrumpe una habilidad especial en preparación (no ataques básicos ni maniobras de pícaro) y bloquea temporalmente esa habilidad del jefe o capitán',
     'Silence Field: block nearby special skills':
       'Silence Field: bloquea habilidades especiales cercanas',
-    'The caster recovers after 0.75s. Enemies and companions remain silenced inside the field; basic attacks still work.':
-      'La maga se recupera tras 0,75 s. Enemigos y compañeros siguen silenciados dentro del campo; los ataques básicos siguen funcionando.',
+    'The Mage and companions recover 0.75s after release. Enemies inside stay silenced. Unfinished specials pause and resume. Basic attacks still work.':
+      'La maga y sus compañeros se recuperan 0,75 s después del lanzamiento. Los enemigos dentro del campo siguen silenciados. Las preparaciones se pausan y luego se reanudan. Los ataques básicos siguen disponibles.',
     'Dodgeable bolt: damage and vulnerability': 'Proyectil esquivable: daño y vulnerabilidad',
     'Arcane Rupture: area damage and vulnerability':
       'Arcane Rupture: daño en área y vulnerabilidad',

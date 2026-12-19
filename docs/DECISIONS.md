@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 19 December 2026 — Mage Silence Field (#957)
+
+The Mage and all companions in the field share a single 0.75-second Silence window from release. Leaving ends exposure. Reentry only uses the remaining window. A new arrival after recovery is unaffected. Enemies stay affected inside for the full field lifetime. While silenced, both sides defer unfinished special preparations and cannot start new specials or heals. A companion resumes the same charge with the remaining time and target, subject to ordinary interruption, survival, target and lifecycle checks. Basic attacks remain available to actors free to act. Preserve existing cooldown recovery, ongoing healing, launched projectiles and Spell Interrupt eligibility. See the [Part Two handoff](HERO_SKILLS_PART_TWO_20261219.md).
+
 ## 17 December 2026 — Beginner Paladin Skill 1 and deliberate approach (#934)
 
 Owner reopens Skill 1 after beginner play. Radiant Strike: projectile reach 190 distinct from sword 120, 2s base recovery, eligible-contact native Concussion 1.5–2.9s. Radiant Cross: 5s independent recovery, selected eligible enemy first even out of reach, otherwise nearest eligible visible foe; deliberate approach until effective footprint, no cooldown on cancelled or no lawful target. Manual movement cancels approach for deliberate skills; preserve native navigation, queued movement safeguards, passive basic and reactive behavior. Earlier target-free/no-pursuit proposals superseded. Existing damage, preparation, geometry, protections retained; Slow separate #940, mana disabled. [Governing handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) records source and validation. No release authority.

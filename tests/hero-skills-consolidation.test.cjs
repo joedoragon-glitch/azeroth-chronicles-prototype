@@ -37,6 +37,78 @@ function arena(cls = 'mage') {
   g.s.companionCombatTraining = 2;
   return { g, e, u };
 }
+// The field shares one deadline across the party, even with a separate input clock.
+for (const rank of [1, 8]) {
+  const { g, e, u } = arena();
+  let now = 20;
+  g.setPartyChargeClock(() => now);
+  g.hero.skills[2] = rank;
+  g.engage(e);
+  e.cd = 5; // Isolate Silence from incoming melee damage.
+  assert(g.companionUseSecondSkill(u, e));
+  now += 0.25;
+  assert(g.cast(3, undefined, true));
+  const field = g.hero.silenceField, pending = g.partyChargeState(u);
+  const originalX = u.x;
+  now += 0.4;
+  g.s.time += 0.4;
+  g.updateParty(0.01);
+  g.resolveCompanionCharges();
+  assert.equal(g.partyChargeState(u), pending);
+  near(g.partyChargeProgress(u), 0.25 / 0.65);
+  u.x = field.x + field.radius + 1;
+  g.resolveCompanionCharges();
+  assert(!g.mageSilenceActive(u));
+  now += 0.1;
+  g.s.time += 0.1;
+  u.x = originalX;
+  g.resolveCompanionCharges();
+  near(g.partyChargeProgress(u), 0.35 / 0.65);
+  assert(g.mageSilenceActive(u));
+  now += 0.25;
+  g.s.time = field.casterUntil;
+  g.resolveCompanionCharges();
+  assert(!g.mageSilenceActive(u) && g.mageSilenceActive(e));
+  near(g.partyChargeProgress(u), 0.35 / 0.65);
+  now += 0.299;
+  g.resolveCompanionCharges();
+  assert.equal(g.partyChargeState(u), pending);
+  now += 0.001;
+  g.resolveCompanionCharges();
+  assert(!g.partyChargeState(u) && u.skill2Cd > 0);
+  u.x = field.x + field.radius + 1;
+  assert(!g.mageSilenceActive(u));
+  u.x = originalX;
+  assert(!g.mageSilenceActive(u), 'reentry cannot renew the friendly window');
+}
+{
+  const { g, e, u } = arena();
+  g.engage(e);
+  e.cd = 5; // Isolate Silence from incoming melee damage.
+  assert(g.companionUseSecondSkill(u, e));
+  g.tick(0.1);
+  assert(g.cast(3, undefined, true));
+  for (let i = 0; i < 7; i++) g.tick(0.1);
+  near(g.partyChargeProgress(u), 0.1 / 0.65);
+  assert(g.recordPartyChargeDamage(u, u.maxHp * 0.2), 'damage can still interrupt a paused charge');
+  g.resolveCompanionCharges();
+  assert(!g.partyChargeState(u));
+  assert.equal(u.skill2Cd, 0);
+}
+{
+  const { g, e } = arena();
+  const healer = g.unit('archer', 520, 1200);
+  const pet = g.unit('pet', 530, 1200, 'thorn');
+  g.s.party.push(healer, pet);
+  assert(g.cast(3, undefined, true));
+  const field = g.hero.silenceField;
+  g.s.time = field.casterUntil - 0.001;
+  assert(g.mageSilenceActive(pet));
+  assert(!g.castCompanionHeal(healer, g.hero));
+  g.s.time = field.casterUntil;
+  assert(!g.mageSilenceActive(pet) && g.mageSilenceActive(e));
+  assert(g.castCompanionHeal(healer, g.hero), 'healing resumes inside the active field');
+}
 // The domain API intentionally permits direct charged resolution: shell timing
 // has its own keyboard/touch coverage. Here verify every resolver emits truthful
 // presentation and retains the common cooldown/rank contract.
@@ -228,7 +300,8 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
   g.resolveCompanionCharges();
   assert.equal(e.hp, before);
   assert.equal(u.skill2Cd, 0, 'silenced preparation does not spend the full cooldown');
-  assert(!g.partyChargeState(u));
+  assert(g.partyChargeState(u), 'Silence preserves the allied preparation');
+  near(g.partyChargeProgress(u), 0);
   assert(g.castMovementBasic(), 'automatic basics remain possible during Silence');
   assert(!g.cast(1, e.id), 'promoted activated Tap obeys initial caster Silence');
   const field = g.hero.silenceField;
@@ -237,7 +310,16 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
   assert(g.mageSilenceActive(g.hero), 'caster remains silenced just before recovery');
   g.s.time = field.casterUntil;
   assert(!g.mageSilenceActive(g.hero), 'caster recovers at 0.75 seconds');
-  assert(g.mageSilenceActive(e) && g.mageSilenceActive(u), 'enemy and companion remain silenced');
+  assert(g.mageSilenceActive(e) && !g.mageSilenceActive(u), 'only the enemy remains silenced');
+  g.resolveCompanionCharges();
+  near(g.partyChargeProgress(u), 0);
+  g.advancePartyChargeClock(0.649);
+  g.resolveCompanionCharges();
+  assert(g.partyChargeState(u));
+  g.advancePartyChargeClock(0.001);
+  g.resolveCompanionCharges();
+  assert(!g.partyChargeState(u) && u.skill2Cd > 0, 'resumed charge spends its cooldown once');
+  assert(e.hp < before);
   assert(g.cast(1, e.id), 'caster can use a manual skill while still inside the field');
   const x = g.hero.x;
   g.hero.x = field.x + field.radius + 1;

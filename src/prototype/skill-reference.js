@@ -74,7 +74,7 @@
         'Interrupt / silence field',
         'Fast dodgeable bolt: interrupt a prepared special (not basic attacks or Rogue maneuvers) and temporarily suppress that boss or captain skill',
         'Silence Field: block nearby special skills',
-        'The caster recovers after 0.75s. Enemies and companions remain silenced inside the field; basic attacks still work.',
+        'The Mage and companions recover 0.75s after release. Enemies inside stay silenced. Unfinished specials pause and resume. Basic attacks still work.',
       ],
       [
         'Arcane Fracture',
@@ -507,7 +507,7 @@
           tactics.silence.duration + steps * tactics.silence.durationStep,
           's',
         );
-        add(charge, 'casterSilence', 'Caster silence', tactics.silence.casterDuration, 's');
+        add(charge, 'casterSilence', 'Party silence', tactics.silence.casterDuration, 's');
       } else {
         for (const f of [tap, charge])
           add(

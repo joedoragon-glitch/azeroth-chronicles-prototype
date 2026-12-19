@@ -41,9 +41,10 @@
           !!field &&
           field.zone === this.zoneId &&
           field.until > this.s.time &&
-          // Only the caster attunes to this field after its brief initial silence.
-          (unit !== this.hero || (field.casterUntil ?? field.until) > this.s.time) &&
-          dist(unit, field) <= field.radius
+          dist(unit, field) <= field.radius &&
+          // One release deadline for the whole party, including late arrivals.
+          ((field.casterUntil ?? field.until) > this.s.time ||
+            (unit !== this.hero && !this.s.party.includes(unit)))
         );
       }
       paladinWeakenSpec(rank, form = 'tap') {
@@ -2732,6 +2733,7 @@
                   criticalReceipt, cfg.duration + steps * cfg.durationStep, 'silenceDuration',
                 ),
               };
+              this.syncSilencedCompanionCharges();
               this.event('chargedArea', {
                 actor: 'hero',
                 class: 'mage',

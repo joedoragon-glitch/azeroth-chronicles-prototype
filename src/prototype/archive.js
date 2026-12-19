@@ -152,12 +152,12 @@
       ],
       [
         'Silence',
-        'Blocks special skills for enemies and companions inside the field; the caster recovers after 0.75s. Movement and ordinary attacks still work.',
+        'Enemies inside cannot start specials. The Mage and companions recover 0.75s after release. Movement and ordinary attacks remain available when free to act.',
         'The Mage’s Silence Field stays where cast for ' +
           R.heroTactics.mage.silence.duration +
           '–' +
           (Math.round((R.heroTactics.mage.silence.duration + 7 * R.heroTactics.mage.silence.durationStep) * 100) / 100) +
-          ' seconds by rank. The caster is affected only for the first 0.75 seconds after release. It suppresses new specials, support-heal activation and unfinished companion charged releases. The warnings remain visible: enemy specials already being prepared wait rather than disappearing; projectiles, hazards, healing pulses and committed movement continue. It neither adds Slow nor freezes cooldown recovery. Leaving the field or its expiry ends Silence; damage immunity does not erase the field.',
+          ' seconds by rank. The Mage and companions share the first 0.75 seconds of Silence after release. Silence blocks new specials and heals. Companion charges pause and resume with their remaining preparation time. The warnings remain visible: enemy specials already being prepared wait rather than disappearing; projectiles, hazards, healing pulses and committed movement continue. It neither adds Slow nor freezes cooldown recovery. Leaving the field or its expiry ends Silence; damage immunity does not erase the field.',
       ],
       [
         'Interrupted charges',
@@ -561,7 +561,7 @@
           '–' +
           slowDuration(R, R.chargedSkills.second.mage.slow + 7 * R.chargedSkills.second.mage.slowStep) +
           's.',
-        3: 'Tap Spell Interrupt: a fast dodgeable bolt cancels one prepared special on contact (not basic attacks or Rogue maneuvers) and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies and companions inside, and the caster for up to 0.75s.',
+        3: 'Tap Spell Interrupt: a fast dodgeable bolt cancels one prepared special on contact (not basic attacks or Rogue maneuvers) and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies inside. The Mage and companions recover 0.75s after release.',
         4: 'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.',
         5: 'Tap Force Pulse: knock back up to 6 enemies. Charge Force Wave: stronger push on up to 8. Neither slows.',
         6: 'Tap: a slowing magic shot. Charge: stronger focused beam and longer slow.',
@@ -1075,7 +1075,9 @@
     "Boss or captain skill suppression": "Bloqueo de habilidad de jefe o capitán",
     "Other interrupt recovery": "Recuperación de otras interrupciones",
     "Interrupted enemy cooldown": "Recuperación del enemigo interrumpido",
-    "Caster silence": "Silencio de la maga",
+    "Party silence": "Silencio del grupo",
+    "Concussion duration": "Duración de Conmoción",
+    "Preparation time": "Tiempo de preparación",
     "Your / companion cast protection": "Protección de la preparación propia y aliada",
     "Enemy push": "Empuje enemigo",
     "Enemy Weaken": "Duración del debilitamiento enemigo",
@@ -1285,8 +1287,8 @@
       'Golpear todos a la vez puede causar menos daño del esperado. Los impactos de tu compañía se acumulan por enemigo, así que otro atacante no evita esa reducción. Reserva la descarga más fuerte para una oportunidad clara.',
     'Move and recover skill cooldowns more slowly, including skills used while already slowed.':
       'El movimiento y la recuperación de las habilidades se ralentizan, incluso si la habilidad se utiliza bajo ese efecto.',
-    'Blocks special skills for enemies and companions inside the field; the caster recovers after 0.75s. Movement and ordinary attacks still work.':
-      'Bloquea las habilidades especiales de enemigos y compañeros dentro del campo; la maga se recupera tras 0,75 s. El movimiento y los ataques normales siguen funcionando.',
+    'Enemies inside cannot start specials. The Mage and companions recover 0.75s after release. Movement and ordinary attacks remain available when free to act.':
+      'Los enemigos dentro del campo no pueden iniciar habilidades especiales. La maga y sus compañeros se recuperan 0,75 s después del lanzamiento. Quienes estén libres para actuar pueden moverse y usar ataques normales.',
     'HP damage can cancel an unfinished charged skill; brief retry recovery replaces its full cooldown.':
       'El daño a la salud puede interrumpir una habilidad cargada antes de completarse; una breve recuperación sustituye al tiempo completo de reutilización.',
     'Weaken reduces outgoing damage; Fracture increases damage taken.':
@@ -1332,8 +1334,8 @@
       'Toque: Juramento del Santuario cura al paladín un 15 %–22 % y a compañeros cercanos un 8 %–15 %; barrera del 20 %–30,5 % y resistencia a efectos del 20 %–41 % durante 5–8,5 s. Carga: Último Bastión cura al paladín un 20 %–30,5 % y a compañeros un 12 %–22,5 %; barrera del 30 %–44 % y resistencia del 30 %–58 % durante 7–12,25 s; acorta una vez las ralentizaciones y conmociones activas. Recuperación compartida (14/20 s). Sin inmunidad ni devolución de deuda de reutilización.',
     'Tap Frost Bolt: damage and slow one foe for 2–2.2s. Charge Frost Burst: slow nearby enemies for 3.2–4.2s.':
       'Toque: Proyectil de Escarcha daña y ralentiza a un enemigo durante 2–2.2 s. Carga: Explosión de Escarcha ralentiza a los enemigos próximos durante 3.2–4.2 s.',
-    'Tap Spell Interrupt: a fast dodgeable bolt cancels one prepared special on contact (not basic attacks or Rogue maneuvers) and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies and companions inside, and the caster for up to 0.75s.':
-      'Toque: Interrupción de Hechizo lanza un proyectil rápido y esquivable que cancela una habilidad especial en preparación al impactar (no ataques básicos ni maniobras de pícaro) e impide temporalmente que el jefe o capitán vuelva a usar esa habilidad. Carga: Campo de Silencio silencia a enemigos y compañeros dentro del área, y a la maga durante un máximo de 0,75 s.',
+    'Tap Spell Interrupt: a fast dodgeable bolt cancels one prepared special on contact (not basic attacks or Rogue maneuvers) and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies inside. The Mage and companions recover 0.75s after release.':
+      'Toque: Interrupción de Hechizo lanza un proyectil rápido y esquivable que cancela una habilidad especial en preparación al impactar (no ataques básicos ni maniobras de pícaro) e impide temporalmente que el jefe o capitán vuelva a usar esa habilidad. Carga: Campo de Silencio silencia a los enemigos dentro del área. La maga y sus compañeros se recuperan 0,75 s después del lanzamiento.',
     'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.':
       'Toque: Fractura Arcana lanza un proyectil esquivable que daña y aumenta el daño recibido por un enemigo. Carga: Ruptura Arcana aplica vulnerabilidad a un grupo. Ambas se recuperan de forma independiente y se acumulan con Cataclismo.',
     'Tap Force Pulse: knock back up to 6 enemies. Charge Force Wave: stronger push on up to 8. Neither slows.':
@@ -1464,11 +1466,11 @@
     ],
     [
       'The Mage’s Silence Field stays where cast for ',
-      'El Campo de Silencio de la maga permanece donde se lanzó durante ',
+      'El Campo de Silencio del grupo permanece donde se lanzó durante ',
     ],
     [
-      ' seconds by rank. The caster is affected only for the first 0.75 seconds after release. It suppresses new specials, support-heal activation and unfinished companion charged releases.',
-      ' segundos según el rango. La maga solo se ve afectada durante los primeros 0,75 segundos tras el lanzamiento. Suprime nuevas habilidades especiales, el inicio de curación de apoyo y las cargas inacabadas de compañeros.',
+      ' seconds by rank. The Mage and companions share the first 0.75 seconds of Silence after release. Silence blocks new specials and heals. Companion charges pause and resume with their remaining preparation time.',
+      ' segundos según el rango. La maga y sus compañeros comparten los primeros 0,75 segundos de Silencio tras el lanzamiento. El Silencio impide iniciar habilidades especiales y curaciones. Las cargas de los compañeros se pausan y luego se reanudan con el tiempo de preparación restante.',
     ],
     [
       'The warnings remain visible: enemy specials already being prepared wait rather than disappearing;',

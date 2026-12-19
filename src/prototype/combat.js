@@ -163,12 +163,32 @@
         if (!remaining) this._partyChargeRecovery?.delete(unit);
         return remaining;
       }
+      // The browser supplies an active-play clock independent of simulation time.
+      // Freeze the individual preparation without stopping cooldowns or other actors.
+      syncSilencedCompanionCharges() {
+        if (!this._companionCharges?.size) return;
+        for (const { unit } of this._companionCharges.values()) {
+          const cast = this.partyChargeState(unit);
+          if (!cast || cast.interrupted) continue;
+          if (this.mageSilenceActive(unit)) {
+            cast.pausedAt ??= this.partyChargeNow();
+          } else if (cast.pausedAt != null) {
+            const elapsed = this.partyChargeNow() - cast.pausedAt;
+            const field = this.hero.silenceField;
+            const overrun = Math.max(0, this.s.time - (field?.casterUntil ?? this.s.time));
+            const held = Math.max(0, elapsed - overrun);
+            cast.started += held;
+            cast.readyAt += held;
+            delete cast.pausedAt;
+          }
+        }
+      }
       partyChargeProgress(unit) {
         const cast = this.partyChargeState(unit);
         return cast
           ? Math.min(
               1,
-              Math.max(0, (this.partyChargeNow() - cast.started) / (cast.readyAt - cast.started)),
+              Math.max(0, ((cast.pausedAt ?? this.partyChargeNow()) - cast.started) / (cast.readyAt - cast.started)),
             )
           : 0;
       }
@@ -217,7 +237,7 @@
         // Completion wins an exact deadline tie for both actors. Damage after
         // readiness cannot break preparation; death still clears an unreleased
         // action before respawn/Developer immortality can revive the actor.
-        if (this.partyChargeNow() + 1e-9 >= cast.readyAt) {
+        if ((cast.pausedAt ?? this.partyChargeNow()) + 1e-9 >= cast.readyAt) {
           if (unit.hp <= 0) this.clearPartyCharge(unit);
           return false;
         }
@@ -816,7 +836,7 @@
           unit.noProgress = 0;
         } else {
           const cast = this.partyChargeState(unit);
-          if (cast && !cast.interrupted && this.partyChargeNow() + 1e-9 < cast.readyAt) {
+          if (cast && !cast.interrupted && (cast.pausedAt ?? this.partyChargeNow()) + 1e-9 < cast.readyAt) {
             cast.interrupted = true;
             this.recoverPartyCharge(unit);
             if (unit !== this.hero)

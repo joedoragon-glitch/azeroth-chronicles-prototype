@@ -40,6 +40,10 @@ for (const language of ['en', 'es'])
             c.children[0]?.textContent === t('Tap', 'Normal') ||
             c.children[0]?.textContent === t('Charged', 'Cargada'),
         );
+      if (cls === 'mage' && slot === 3) {
+        assert(text(host).includes(t('Party silence', 'Silencio del grupo')));
+        assert(text(host).includes(t('The Mage and companions recover', 'La maga y sus compañeros se recuperan')));
+      }
       assert(host.classList.contains('skill-reference'));
       assert.equal(sections.length, 2, 'each form has a separate readable section');
       for (const [i, form] of ['tap', 'charge'].entries()) {
@@ -81,8 +85,10 @@ for (const language of ['en', 'es'])
     Object.assign(g.hero, { x: mira.x, y: mira.y, gold: 0 });
     s.Prototype.closeMenu();
     e.get('touch-interact-button').click();
-    click(t('Hero skills', 'Habilidades del héroe'));
-    const name = Ref.card(g, 1).name;
+    click(t('Hero skills', 'Habilidades del personaje'));
+    const name = t(Ref.card(g, 1).name, {
+      paladin: 'Golpe radiante', mage: 'Rayo arcano', ranger: 'Flechas rápidas', rogue: 'Ding and Sting',
+    }[cls]);
     click(t('Train ', 'Entrenar ') + name);
     assert(e.get('modal-actions').children[0].disabled);
     const poor = g.snapshot();
