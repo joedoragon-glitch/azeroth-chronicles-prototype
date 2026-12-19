@@ -122,7 +122,7 @@ Character selection is the owner's visual reference. Use the shared phone menu v
 
 - In Compact phone landscape (width ≥560, height ≤560 CSS px), including Automatic when it selects Compact, use the character screen's title (16–19 px), actions (13.5 px) and details (11.5–12.5 px). At 912 × 420 these resolve to 18.5 / 13.5 / 12.41 CSS px.
 - Elsewhere regular phone dialogs retain 17 / 13 / 12 px. Standard retains roomier spacing. Preserve 44 px minimum primary tap targets and 16 px native text entry for iPhone focus. Allow wrapping and scrolling.
-- Long reading uses dedicated prose sizes, HUD indicators preserve play space and the title and desktop retain their existing presentation. Document a functional reason for further exceptions.
+- Long reading uses dedicated prose sizes and HUD indicators preserve play space. See the desktop decision below for desktop dialogs. Document a functional reason for further exceptions.
 
 The owner's dev.308 iPhone screenshots show oversized Playtest tools content while the title, Back and character cards remain proportional. WebKit automatic text inflation is the likely explanation. Set text-size-adjust to 100% including the WebKit form at the root so the browser respects authored sizes across rotation. No change to viewport zoom, save data or preferences. Source review only by owner direction. Live iPhone comparison of both screens after rotation remains open.
 
@@ -133,3 +133,13 @@ The Spanish Rogue screenshot showed one oversized card below a full-width introd
 Landscape phone play at widths of 560 CSS px and up reserves safe insets and room for the live menu joystick and Confirm across in-game dialogs and their submenus. Title screens have no such controls. Preserve the existing tap areas and let content wrap rather than reducing the type scale. Spanish quest counters, active status and rescue progress use localized text.
 
 Source review only by owner direction. Device acceptance remains open for the Board and nested screens, including touch control clearance, scrolling, Back and the Spanish Rogue example. No merge or publication.
+
+## 18 December — desktop and Chromebook dialogs (#954)
+
+Owner decision supersedes the former left-side desktop action panel. Center all shared dialogs, including nested menus, in the usable window. The desktop experience is still selected by platform preference and input capabilities. Narrowing a desktop window reflows its contents without switching to phone controls.
+
+- Size dialogs by content. Short prompts stay compact. Catalogs, settings and long lists can fill two columns, with full rows for section headings, notes, file pickers, name fields and actions explicitly marked wide. Reading pages retain a comfortable line length.
+- On the Board, journal, map and character sheet, place information beside the actions when space permits. Narrow panels stack. Preserve the 3:2 map, existing scroll container, Back outside the scrolling content, and original action order. Keyboard traversal remains sequential in display order. No new key bindings or mouse handlers.
+- Match the desktop class picker hierarchy in each density. Standard uses 20 px titles, 15 px labels and 13 px details. Compact retains its responsive title, 13.5 px buttons and 12 px details. Keep native text entry at 16 px and primary controls at least 44 px high. Existing HUD placement and saved preferences are unchanged.
+
+Desktop layout rules live in styles/desktop.css. Shared density rules still load in styles/phone.css. Source review only under the existing owner testing decision. Desktop and Chromebook visual and input acceptance remains open, including shorter windows, nested dialogs and Spanish text. The prior desktop Pixi loading timeout is a separate outstanding live check.
