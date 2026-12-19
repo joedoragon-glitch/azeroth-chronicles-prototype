@@ -139,15 +139,17 @@ for (const heroClass of ['paladin', 'mage', 'ranger']) {
     g.syncCompanionLevelStats();
     assert.equal(u.maxHp, Math.round((baseHp + bonusHp) * 1.2));
     assert.equal(g.companionAttackDamage(u) - baseHit, bonusHit);
-    const hp = u.hp;
+    const hp = g.targetHp(u);
     g.hitParty(u, 100);
-    assert(Math.abs(hp - u.hp - (100 - g.companionArmor(u) * g.armorEffectivenessFor(u))) < 1e-7);
+    assert(Math.abs(hp - g.targetHp(u) - (100 - g.companionArmor(u) * g.armorEffectivenessFor(u))) < 1e-7);
     u.rangerRallyZone = g.zoneId;
     u.rangerRallyUntil = g.s.time + 10;
     u.rangerRallyMovement = 0.25;
     u.rangerRallyAttack = 0.2;
     assert.equal(g.companionRallyMoveSpeed(u, 255), g.companionMoveSpeed(255) * 1.25);
     assert.equal(g.companionRallyAttackSpeed(u), 1.2);
+    // Let the visible bar settle before checking wounds across level changes.
+    g.rollHp(u, 5);
     const wounds = u.maxHp - u.hp;
     g.hero.level++;
     g.hero.maxHp += 18;
@@ -182,7 +184,7 @@ for (const name of names) {
       }
     // The hero stands within committed support range of the target. No hero
     // attacks or target movement toward the ally inflate delivered damage.
-    const initial = g.zone().enemies.reduce((n, e) => n + e.hp, 0);
+    const initial = g.zone().enemies.reduce((n, e) => n + g.targetHp(e), 0);
     let moved = 0,
       last = { x: u.x, y: u.y };
     ticks(g, 30, (t) => {
@@ -190,7 +192,7 @@ for (const name of names) {
       moved += Math.hypot(u.x - last.x, u.y - last.y);
       last = { x: u.x, y: u.y };
     });
-    const damage = initial - g.zone().enemies.reduce((n, e) => n + e.hp, 0);
+    const damage = initial - g.zone().enemies.reduce((n, e) => n + g.targetHp(e), 0);
     const petCasts = events.filter((v) => v.type === 'petSkill' && v.stage === 'release');
     report.combat.push({
       name,
@@ -284,16 +286,16 @@ for (const name of families)
     );
     // One Recall cancels the action, applies actual mitigation, reaches the hero,
     // and does not autonomously resume offensive skills during the defensive hold.
-    u.hp = u.maxHp;
+    g.restoreFullHp(u);
     Object.assign(u, { x: g.hero.x - 320, y: g.hero.y });
     assert(g.recallParty());
-    const hp = u.hp;
+    const hp = g.targetHp(u);
     g.hitParty(u, 100);
     // A pet can enter Recall with an active ward from the targeting exercise.
     let expected = (100 - g.companionArmor(u) * g.armorEffectivenessFor(u)) * 0.5;
     for (const ward of g._wards?.get(u)?.values() || [])
       if (ward.until > g.s.time) expected *= 1 - ward.reduction;
-    assert(Math.abs(hp - u.hp - expected) < 1e-7);
+    assert(Math.abs(hp - g.targetHp(u) - expected) < 1e-7);
     const at = events.length;
     g.zone().enemies = [];
     ticks(g, 5);

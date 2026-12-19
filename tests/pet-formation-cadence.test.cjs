@@ -91,14 +91,14 @@ for (const family of families)
     else g.updatePetCombat(u, e, [u], 0);
     const interval = ranged ? 0.85 : 0.75;
     assert.equal(u.cd, interval, 'basic cadence matches troops in ' + mode);
-    const hp = e.hp,
+    const hp = g.targetHp(e),
       shots = g.s.projectiles.length;
     assert.equal(
       g.petDefensiveCounter(u, e),
       false,
       'cadence cannot be bypassed by a defensive counter',
     );
-    assert.equal(e.hp, hp);
+    assert.equal(g.targetHp(e), hp);
     assert.equal(g.s.projectiles.length, shots);
     u.cd = 0;
     u.rangerRallyZone = g.zoneId;

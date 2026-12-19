@@ -12,9 +12,9 @@ Resume from the current head of `release/dev317-rolling-hp-tutorial`. Check for 
 
 ### Melee integration · 19 December 2026
 
-Joel requested one draft candidate and a stop before merge. #901 supplies 0.75-second non-hero melee basics, including Soldier, melee pets and Charmed melee. Hero and ranged baselines remain separate. Keep #951 Leader Aura and species tuning out of this candidate. The original pet audit predates rolling HP and does not establish combined encounter balance.
+Joel requested one draft candidate and a stop before merge. #901 supplies 0.75-second non-hero melee basics, including Soldier, melee pets and Charmed melee. Hero and ranged baselines remain separate. Keep #951 Leader Aura and species tuning out of this candidate. The pet audit now measures target HP for mitigation and delivered damage, with visible wounds settled before level changes. All 189 local cases passed on the combination. These controlled cases do not establish encounter balance.
 
-The integrated cadence test observes target HP at impact. Ordinary and captain attacks retain their timing under Slow and a noncritical follow-up is delayed under Dizzy. Native tests covered 22 boss contacts and Charmed companion combat and restoration. See the current PR run for combined results.
+The integrated cadence test observes target HP at impact. Ordinary and captain attacks retain their timing under Slow and a noncritical follow-up is delayed under Dizzy. Native tests covered 22 boss contacts and Charmed companion combat and restoration. The PWA test at 80e42cb6 passed after an earlier undefined progress read during navigation. Capture gold in the ready document and assert its exact value. See the current PR run for final results.
 
 ### Combat rules in draft #965 · 19 December 2026
 
