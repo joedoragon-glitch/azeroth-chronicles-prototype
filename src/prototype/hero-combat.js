@@ -1474,7 +1474,15 @@
           const live = Math.max(0.01, effect.until - (this.s.time - dt)),
             amount = Math.min(effect.remaining,
               effect.remaining * Math.min(dt, live) / live);
-          if (!(amount > 0) || !this.damage(e, amount, 'hero', { area: true, periodicDamage: true })) continue;
+          if (!(amount > 0)) continue;
+          const receipt = effect.encountersAtStart;
+          if (!this.damage(e, amount, 'hero', {
+            area: true, periodicDamage: true, encountersAtStart: receipt,
+          })) {
+            // Deflect this Wither once. Keep other casts, anti-heal and allied Mending.
+            if (receipt && this.invalidChargedOpener(e, receipt)) effect.remaining = 0;
+            continue;
+          }
           effect.remaining -= amount;
           landed = true;
         }
@@ -1633,7 +1641,7 @@
       // Phase 5: mirrored combat-only area songs. A single legal primary
       // anchors the performance; enemies and living allies are resolved in
       // the identical circle without coupling the two outcomes. No Charm.
-      castRoguePerformance(slot, targetId = null, charged = false) {
+      castRoguePerformance(slot, targetId = null, charged = false, encountersAtStart = null) {
         const h = this.hero, rank = h.skills[slot - 1],
           form = this.roguePerformanceAtRank(slot, charged, rank),
           selected = this.selectedHeroTarget(),
@@ -1696,6 +1704,9 @@
             ...(slot === 4 ? { criticalMending: true } : {}),
           };
         }
+        // Mobile music fields may open combat, including against passive Thornfang.
+        // Only charged Wither and Finale carry the hold's encounter snapshot.
+        const opening = charged && encountersAtStart ? { encountersAtStart } : {};
         if (slot === 5) {
           const current = (rogueMusicStations.get(this) || []).filter((f) =>
             f.zone === this.zoneId && f.until > this.s.time);
@@ -1717,7 +1728,7 @@
           if (slot === 8) {
             const scale = 1 + 0.15 * (rank - 1);
             this.damage(e, (this.power() + 12) * effectForm.damage * scale, 'hero',
-              { area: true });
+              { area: true, ...opening });
             if (effectForm.silence && e.hp > 0 && e.type !== 'boss' &&
                 !e.captain && !e.roomCaptain && !(e.immune > 0)) {
               this.applyRogueEnemySilence(e, effectForm.silence);
@@ -1731,6 +1742,7 @@
               until: this.s.time + effectForm.seconds,
               remaining: Math.min(effectForm.dotCap, Math.max(3, e.maxHp * effectForm.dotFraction)),
               antiHeal: effectForm.antiHeal,
+              ...opening,
             });
             rogueEnemyWithers.set(e, { zone: this.zoneId, effects });
           }
@@ -2062,7 +2074,7 @@
             return automatic && !charged ? this.castRogueBasic(targetId)
               : !automatic ? this.castRogueSkill1(targetId, !!charged, encountersAtStart)
               : false;
-          return !automatic ? this.castRoguePerformance(slot, targetId, !!charged) : false;
+          return !automatic ? this.castRoguePerformance(slot, targetId, !!charged, encountersAtStart) : false;
         }
         if (!implementedHeroCombatClasses.has(this.hero.class)) return false;
         if (this.s.mode === 'developer' && slot === 1 && automatic) return false;

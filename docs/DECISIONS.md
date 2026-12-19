@@ -270,6 +270,7 @@ The owner requires enemy disengagement to remain **fast** and to prevent off-ter
 
 #### Protected boss/captain openings
 
+- Rogue exception approved 18 December 2026 (#934). Skill 5 musical fields may damage bosses and captains even if created before combat, including passive Thornfang. Charged Skill 4 Wither damage and Skill 8 direct damage follow the protected opening rule per enemy. Preserve Mending and other non-damage effects.
 - Protected enemy opening rule: a charged damaging skill whose hold began before that boss (normal/TRUE) or captain (field/room) entered aggro is deflected on contact. Only that illegal charged hit is negated, and delayed Ranger burst hits from the same attack are cancelled; existing aggro, HP damage from companions or ordinary attacks, position, buffs/debuffs and other encounter state remain intact. The same charge is legal when started during that enemy's active encounter, even at 100% HP. Aggro acquired later during a hold never validates a precharge. Ordinary opponents, normal attacks and charged healing keep their behavior. Movement while charging remains unrestricted. Hold receipts are transient and do not change v4 saves.
 
 #### Dungeon TRUE progression and entrance timing

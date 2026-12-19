@@ -84,7 +84,7 @@ function witherArena() {
     say(){},event(){},summonCaptainAdds(){},worldCriticalAction:()=>null,
     hitParty(u,amount){u.hp-=amount;},
   });
-  for(const name of ['triggerCaptainPhase','captainProfile','captainOwnedSummons',
+  for(const name of ['inMillhavenSanctuary','townBlocksOffense','triggerCaptainPhase','captainProfile','captainOwnedSummons',
     'enemyHealingActor','advanceEnemySupportHeal','advanceHybridSelfHeal'])
     f[name]=Campaign.prototype[name];
   const cast=(target,charged=true)=>assert(f.castRoguePerformance(4,target.id,charged),'native Wither cast admitted');

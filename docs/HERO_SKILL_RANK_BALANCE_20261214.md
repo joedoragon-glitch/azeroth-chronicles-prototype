@@ -1,5 +1,9 @@
 # Hero skill rank progression balance — 14 December 2026
 
+## Rogue opening decision (18 December, #934)
+
+Joel approved Skill 5 musical fields as a deliberate way to open a fight, including against passive Thornfang. Preserve normal field timing and all other targeting and sanctuary protections. For charged Skills 4 and 8, test each boss and captain against the encounter at the start of preparation. Later engagement cannot authorize the hit. Deflect only that cast’s Wither damage or direct damage. Keep healing suppression, allied Mending, ordinary targets and legal casts intact. Covered in `tests/rogue-charged-openings.test.cjs`. No change to v4. Publication remains on hold during the audit.
+
 ## Part One validation for dev.309 (18 December)
 
 The 18 audit and 12 prototype failures reproduced with the prior dev.308 engine. The fixtures now exercise hostile ground outside the enlarged sanctuary, opening admission, charge and projectile timing, formation, patrol clocks, bounded tactical decisions, authored attack geometry, Nightmare twilight and the separate tutorial records. Healthy and wounded isolation have separate coverage. No gameplay change accompanies these repairs.
