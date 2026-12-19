@@ -564,7 +564,7 @@
         3: 'Tap Spell Interrupt: a fast dodgeable bolt cancels one prepared special on contact (not basic attacks or Rogue maneuvers) and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies inside. The Mage and companions recover 0.75s after release.',
         4: 'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.',
         5: 'Tap Implosion: damage up to 6 enemies around the target, then pull them together. Charge Force Wave: push up to 8 enemies away from the Mage. Both can cause Concussion.',
-        6: 'Tap: a slowing magic shot. Charge: stronger focused beam and longer slow.',
+        6: 'Tap: a slowing magic shot. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.',
         7: 'Tap Arcane Chain: strike up to 3 foes. Charge Chainstorm: stronger chain against up to 5. No slow.',
         8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.',
       },
@@ -1068,7 +1068,7 @@
     "Your / companion special damage": "Daño especial propio y aliado",
     "Eligible non-boss hush": "Silencio de enemigos aptos que no sean jefes",
     "Enemy wither budget": "Daño total de marchitamiento enemigo",
-    "Enemy Wither damage cap": "Límite de daño de marchitamiento enemigo",
+    "Wither duration": "Duración del marchitamiento",
     "Enemy healing reduced": "Reducción de la curación enemiga",
     "Your / companion heal budget": "Curación total propia y aliada",
     "Other incoming heals increased": "Aumento de otras curaciones recibidas",
@@ -1340,8 +1340,8 @@
       'Toque: Fractura Arcana lanza un proyectil esquivable que daña y aumenta el daño recibido por un enemigo. Carga: Ruptura Arcana aplica vulnerabilidad a un grupo. Ambas se recuperan de forma independiente y se acumulan con Cataclismo.',
     'Tap Implosion: damage up to 6 enemies around the target, then pull them together. Charge Force Wave: push up to 8 enemies away from the Mage. Both can cause Concussion.':
       'Toque: Implosión daña hasta a 6 enemigos alrededor del objetivo y luego los atrae hacia él. Carga: Ola de Fuerza aleja hasta a 8 enemigos de la maga. Ambas pueden causar Conmoción.',
-    'Tap: a slowing magic shot. Charge: stronger focused beam and longer slow.':
-      'Toque: disparo mágico ralentizador. Carga: haz concentrado más potente y ralentización más duradera.',
+    'Tap: a slowing magic shot. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.':
+      'Toque: disparo mágico ralentizador. Carga Compresión Arcana: golpea de cerca, causa marchitamiento y reduce la curación.',
     'Tap Arcane Chain: strike up to 3 foes. Charge Chainstorm: stronger chain against up to 5. No slow.':
       'Toque: Cadena Arcana alcanza hasta 3 enemigos. Carga: Tormenta de Cadenas causa más daño a un máximo de 5. No ralentiza.',
     'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.':

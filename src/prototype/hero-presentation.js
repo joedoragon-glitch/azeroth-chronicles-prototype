@@ -73,7 +73,7 @@
       ],
       [
         ['Magic Shot', 'bolt', 'arcane'],
-        ['Focused Arcane Beam', 'beam', 'arcane'],
+        ['Arcane Compression', 'beam', 'arcane'],
       ],
       [
         ['Arcane Chain', 'chain', 'arcane'],

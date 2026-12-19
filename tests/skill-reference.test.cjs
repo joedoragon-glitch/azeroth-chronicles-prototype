@@ -282,7 +282,7 @@ for (const training of [0, 5])
   }
 console.log('PASS Frost Bolt and Frost Burst independent release clocks in both orders');
 
-/* Approved interim slot 6 tuning, retaining original projectile and Slow identity. */
+/* Slot 6 retains separate clocks and damage for ranged tap and close contact. */
 for (const rank of [1, 4, 8])
   for (const training of [0, 5])
     for (const firstCharged of [false, true]) {
@@ -295,7 +295,7 @@ for (const rank of [1, 4, 8])
       const z = g.zone();
       z.props = []; z.buildings = []; z.npcs = [];
       g.line = () => true; g.rangedLine = () => true;
-      const e = g.makeEnemy({ species: 'goblin', name: 'Beam recovery target', level: 1,
+      const e = g.makeEnemy({ species: 'goblin', name: 'Compression recovery target', level: 1,
         hp: 1000000, damage: 0, xp: 0, gold: 0 }, { x: 570, y: 1200 });
       z.enemies = [e];
       const ratio = 1 - training * 0.04, scale = 1 + 0.15 * (rank - 1), power = g.power();
@@ -303,25 +303,34 @@ for (const rank of [1, 4, 8])
       const metric = (charged, key) => (charged ? info.charge : info.tap).metrics.find(m => m.key === key).value;
       near(g.skillPreparationTime(6), 0.65);
       near(g.heroSkillRange(6, false), 480);
-      near(g.heroSkillRange(6, true), 480);
+      near(g.heroSkillRange(6, true), 90);
+      g.skillBlocks = () => false;
       for (const charged of [firstCharged, !firstCharged]) {
         const damage = (charged ? power * 5 : power * 3 + 20) * scale;
-        const duration = charged ? 2.75 + 0.35 * (rank - 1) : 2.25 + 0.25 * (rank - 1);
+        const duration = charged ? 3 + 0.5 * (rank - 1) : 2.25 + 0.25 * (rank - 1);
         near(metric(charged, 'damage'), damage);
-        near(metric(charged, 'slow'), duration);
+        near(metric(charged, charged ? 'duration' : 'slow'), duration);
         near(metric(charged, 'cooldown'), (charged ? 7 : 3) * ratio);
         assert(g.skillReady(6, charged));
+        const before = e.hp;
         assert(g.cast(6, e.id, charged));
-        const shot = g.s.projectiles[g.s.projectiles.length - 1];
-        near(shot.damage, damage);
-        near(shot.slow + C.rules.cooldownBalance.slowDurationBonusSeconds, duration);
-        near(shot.speed, charged ? 1000 : 550);
+        if (charged) {
+          near(before - e.hp, damage);
+          near(metric(true, 'antiHeal'), 30 + 10 * (rank - 1));
+          near(metric(true, 'dot'), 5 + 3 * (rank - 1) / 7);
+          assert(g.rogueEnemyWithered(e));
+        } else {
+          const shot = g.s.projectiles[g.s.projectiles.length - 1];
+          near(shot.damage, damage);
+          near(shot.slow + C.rules.cooldownBalance.slowDurationBonusSeconds, duration);
+          near(shot.speed, 550);
+        }
         assert(!g.skillReady(6, charged));
       }
       near(g.hero.cd[5], 3 * ratio);
       near(g.hero.chargedCd[5], 7 * ratio);
     }
-console.log('PASS Magic Shot and Focused Beam independent clocks, rank damage, contact payload and Journal parity');
+console.log('PASS Magic Shot and Arcane Compression independent clocks, rank damage, contact payload and Journal parity');
 
 /* Mage finisher reaches ordinary projectile range from rank 1 and grows per rank. */
 for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {

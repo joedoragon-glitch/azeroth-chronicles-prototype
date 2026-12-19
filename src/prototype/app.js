@@ -1530,7 +1530,7 @@
     'Damage enemies around the target, then pull them together and inflict Concussion': 'Daña a los enemigos alrededor del objetivo, los atrae hacia él y causa Conmoción',
     'Force Wave: damage and push enemies away from the Mage': 'Ola de Fuerza: daña y aleja a los enemigos de la maga',
     'Magic projectile + brief slow': 'Proyectil mágico y lentitud breve',
-    'Focused Beam: stronger shot + slow': 'Focused Beam: disparo más fuerte y lentitud',
+    'Arcane Compression: strike at close range, inflict Wither and reduce healing': 'Compresión Arcana: golpea de cerca, causa marchitamiento y reduce la curación',
     'Damage leaps between nearby foes': 'El daño salta entre enemigos cercanos',
     'Chainstorm: stronger, wider chain': 'Chainstorm: cadena más fuerte y amplia',
     'Blast around the target; primary hit strongest':
@@ -1691,7 +1691,7 @@
     "Implosion / Force Wave": "Implosión / Ola de Fuerza",
     "Pull together / push away": "Atracción / empuje",
     "Magic Shot": "Disparo Mágico",
-    "Slowing shot / focused beam": "Disparo que ralentiza / rayo concentrado",
+    "Slowing shot / Arcane Compression": "Disparo ralentizador / Compresión Arcana",
     "Arcane Chain": "Cadena Arcana",
     "Chain / wider chainstorm": "Cadena / tormenta de mayor alcance",
     "Astral Detonation": "Detonación Astral",
@@ -1740,7 +1740,7 @@
     "Critical enemy Hush": "Silencio con un crítico",
     "Enemy wither / Rogue and allied Mending": "Daño y curación a lo largo del tiempo",
     "Total Wither damage": "Daño total por enemigo",
-    "Enemy Wither damage cap": "Límite de daño por enemigo",
+    "Wither duration": "Duración del marchitamiento",
     "Enemy healing reduced": "Reducción de la curación enemiga",
     "Total healing per recipient": "Curación total por persona",
     "Other incoming heals increased": "Aumento de la curación recibida de otras fuentes",
@@ -1783,9 +1783,8 @@
   });
   function translateSegment(piece) {
     // Rank previews join two formatted values. Translate both sets of units.
-    if (/^\d+(?:\.\d+)?(?: HP|% HP, capped|% bonus|% max HP)/.test(piece))
+    if (/^\d+(?:\.\d+)?(?: HP|% bonus|% max HP)/.test(piece))
       return piece.replaceAll(' HP before defenses', ' PV antes de las defensas')
-        .replaceAll('% HP, capped', '% de los PV máximos, con límite')
         .replaceAll('% max HP', '% de los PV máximos')
         .replaceAll('% bonus', '% adicional').replaceAll(' HP', ' PV');
     if (chronicleTranslations.has(piece)) return chronicleTranslations.get(piece);

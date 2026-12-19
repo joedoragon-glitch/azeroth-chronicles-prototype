@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 19 December 2026 — Uncapped Wither (#957)
+
+Joel removed flat Wither damage caps from Sour Note, Rotten Chorus and Arcane Compression. Each successful application uses the victim's maximum HP. Across ranks 1–8 use 3–5% for Sour Note and 5–8% for Rotten Chorus and Arcane Compression, spread over each effect's lifetime. Retain the Rogue's minimum of 3, independent application timers, encounter protection, cleansing and existing damage modifiers. Healing suppression remains limited to 100%.
+
 ## Mage Skill 5 · Implosion and Force Wave · 19 December 2026 (#957)
 
 Joel chose Implosion for the tap. Damage first, then pull surviving enemies hit toward the selected enemy's original position. Keep Concussion. Charged Force Wave still pushes away from the Mage. Both radii grow from 370 to 440 by 10 per upgrade.

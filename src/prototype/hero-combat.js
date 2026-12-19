@@ -5,10 +5,10 @@
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     // Enemy-only charged hush is transient; never saved or inherited.
     const rogueEnemySilences = new WeakMap();
-    const rogueEnemyWithers = new WeakMap();
+    const enemyWithers = new WeakMap();
     // Wither spends its full native HP budget each simulation update. Only its
     // damage *presentation* is sampled; no new saved timers or combat rolls.
-    const rogueWitherVisualDue = new WeakMap();
+    const witherVisualDue = new WeakMap();
     // At most two finite mobile performance circles centered on the Rogue.
     // Weakly owned, unsaved and automatically scoped to the active region.
     const rogueMusicStations = new WeakMap();
@@ -125,8 +125,8 @@
       // Do not invoke the combat cleanse's Concussion grace or phase logic.
       clearRogueEnemyConditions(e) {
         rogueEnemySilences.delete(e);
-        rogueEnemyWithers.delete(e);
-        rogueWitherVisualDue.delete(e);
+        enemyWithers.delete(e);
+        witherVisualDue.delete(e);
       }
       rogueWeakenStacks(fraction) {
         // Compatibility migration, not final Rogue balance: nearest 10 points.
@@ -650,18 +650,15 @@
             }
             pulse('vanguard-impact', hits, start.x, start.y, cfg.radius + cfg.radiusStep * steps);
           } else if (hero.class === 'mage') {
-            launch(target, power * cfg.damage * scale, 'beam', {
-              slow: this.criticalHeroValue(criticalReceipt, cfg.slow + cfg.slowStep * steps, 'slowDuration'),
-            });
-            this.event('charged', {
-              actor: 'hero',
-              class: 'mage',
-              slot,
-              x: hero.x,
-              y: hero.y,
-              targetX: target.x,
-              targetY: target.y,
-            });
+            if (deal(target, power * cfg.damage * scale)) {
+              if (target.hp > 0 && hero === this.hero && this.zone().enemies.includes(target)) {
+                const form = this.arcaneCompressionAtRank(rank);
+                form.seconds = this.criticalHeroValue(criticalReceipt, form.seconds, 'witherDuration');
+                this.applyHeroWither(target, form, encountersAtStart);
+              }
+              this.event('spell', { actor: 'hero', class: 'mage', slot: 6, charged: true,
+                effect: 'compression', target: target.id, x: target.x, y: target.y });
+            }
           } else {
             for (let j = 0; j < cfg.arrows; j++)
               launch(target, (power * cfg.damage * scale) / cfg.arrows, 'arrow', {
@@ -1008,6 +1005,7 @@
         if (slot === 3 && this.hero.class === 'mage' && !charged)
           return R.heroTactics.mage.interrupt.range + steps * R.heroTactics.mage.interrupt.rangeStep;
         if (slot === 4 && this.hero.class === 'mage') return R.heroTactics.mage.fracture.range;
+        if (slot === 6 && this.hero.class === 'mage' && charged) return R.advancedCharges[6].mage.range;
         if (slot === 5 && this.hero.class === 'mage' && !charged) return R.heroTactics.mage.implosion.range;
         return second
           ? second.range
@@ -1506,27 +1504,49 @@
           }
         }
       }
+      arcaneCompressionAtRank(rank) {
+        const cfg = R.advancedCharges[6].mage, steps = rank - 1;
+        return {
+          seconds: cfg.seconds + cfg.secondsStep * steps,
+          dotFraction: cfg.dotFraction + cfg.dotGrowth * steps / 7,
+          antiHeal: Math.min(1, cfg.antiHeal + cfg.antiHealStep * steps),
+        };
+      }
+      // Each landed application owns a full, uncapped max-HP budget.
+      applyHeroWither(e, form, encountersAtStart) {
+        const prev = enemyWithers.get(e);
+        const effects = prev?.zone === this.zoneId
+          ? prev.effects.filter(v => v.until > this.s.time) : [];
+        const damage = e.maxHp * form.dotFraction;
+        effects.push({
+          until: this.s.time + form.seconds,
+          remaining: this.hero.class === 'rogue' ? Math.max(3, damage) : damage,
+          antiHeal: form.antiHeal,
+          ...(encountersAtStart ? { encountersAtStart } : {}),
+        });
+        enemyWithers.set(e, { zone: this.zoneId, effects });
+      }
       // Read independently timed Wither without altering or persisting its WeakMap.
       rogueEnemyWithered(e) {
-        const state = rogueEnemyWithers.get(e);
-        return this.hero.class === 'rogue' && e?.hp > 0 &&
+        const state = enemyWithers.get(e);
+        return e?.hp > 0 &&
           state?.zone === this.zoneId &&
           state.effects.some(effect => effect.until > this.s.time);
       }
       rogueEnemyHealingFactor(e) {
-        const state = rogueEnemyWithers.get(e);
-        if (this.hero.class !== 'rogue' || state?.zone !== this.zoneId || e?.hp <= 0)
+        const state = enemyWithers.get(e);
+        if (state?.zone !== this.zoneId || e?.hp <= 0)
           return 1;
         const suppression = state.effects.reduce((sum, effect) =>
           sum + (effect.until > this.s.time ? effect.antiHeal : 0), 0);
         return 1 - Math.min(1, suppression);
       }
       tickRogueEnemyDot(e, dt) {
-        const state = rogueEnemyWithers.get(e);
-        if (this.hero.class !== 'rogue' || this.peace || e?.hp <= 0 ||
+        const state = enemyWithers.get(e);
+        if (this.peace || e?.hp <= 0 ||
             state?.zone !== this.zoneId) return false;
         if (this.inMillhavenSanctuary() || this.attackResetProtected(e)) {
-          rogueEnemyWithers.delete(e);
+          enemyWithers.delete(e);
           return false;
         }
         let landed = false;
@@ -1551,8 +1571,8 @@
         // One visible contact about every half-second instead of 20–60 tiny
         // flashes per second. Multiple legitimate Withers share this actor cue;
         // every underlying damage budget step remains separately authoritative.
-        if (landed && this.s.time >= (rogueWitherVisualDue.get(e) ?? -Infinity)) {
-          rogueWitherVisualDue.set(e, this.s.time + 0.5);
+        if (landed && this.s.time >= (witherVisualDue.get(e) ?? -Infinity)) {
+          witherVisualDue.set(e, this.s.time + 0.5);
           this.effects.push({ type: 'hit', x: e.x, y: e.y });
         }
         return landed;
@@ -1562,7 +1582,7 @@
       }
       rogueEnemySilenced(e) {
         const state = rogueEnemySilences.get(e);
-        return this.hero.class === 'rogue' && e?.hp > 0 &&
+        return e?.hp > 0 &&
           state?.zone === this.zoneId && state.until > this.s.time;
       }
       applyRogueEnemySilence(e, seconds) {
@@ -1611,7 +1631,6 @@
           if (charged) grow('silence', 1);
         } else if (slot === 4) {
           grow('dotFraction', charged ? 0.03 : 0.02);
-          grow('dotCap', charged ? 120 : 80);
           grow('antiHeal', charged ? 0.20 : 0.15);
           grow('healFraction', charged ? 0.06 : 0.04);
           grow('incomingHealing', charged ? 0.15 : 0.10);
@@ -1796,18 +1815,7 @@
               this.applyRogueEnemySilence(e, effectForm.silence);
             }
           }
-          if (slot === 4) {
-            const prev = rogueEnemyWithers.get(e);
-            const effects = prev?.zone === this.zoneId
-              ? prev.effects.filter((v) => v.until > this.s.time) : [];
-            effects.push({
-              until: this.s.time + effectForm.seconds,
-              remaining: Math.min(effectForm.dotCap, Math.max(3, e.maxHp * effectForm.dotFraction)),
-              antiHeal: effectForm.antiHeal,
-              ...opening,
-            });
-            rogueEnemyWithers.set(e, { zone: this.zoneId, effects });
-          }
+          if (slot === 4) this.applyHeroWither(e, effectForm, opening.encountersAtStart);
           if (slot === 3) {
             // Interrupt only an actual native warning/aim, never invent a cast.
             const warning = e.telegraph || e.rangedAim;

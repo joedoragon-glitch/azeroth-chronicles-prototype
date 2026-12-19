@@ -53,6 +53,49 @@ function advanceWither(game, foe, seconds, dt) {
 }
 
 try {
+  // High HP exposes any flat cap. Isolate status damage from random blocks.
+  for (const [cls, slot, charged, low, high, seconds] of [
+    ['rogue', 4, false, 3, 5, 8],
+    ['rogue', 4, true, 5, 8, 12],
+    ['mage', 6, true, 5, 8, 3],
+  ]) for (const rank of [1, 8]) {
+    const g = new Campaign('normal', cls, () => 0.9);
+    require('./helpers/field-opening.cjs').completeFieldOpening(g);
+    Object.assign(g.hero, { x: 500, y: 1200, order: null });
+    g.s.mercyTime = 0;
+    g.hero.skills.fill(rank);
+    g.skillBlocks = () => false;
+    const e = g.makeEnemy({ species: 'goblin', name: 'Wither', level: 1,
+      hp: 10000, damage: 0, gold: 0, xp: 0 }, { x: 580, y: 1200 });
+    g.zone().enemies = [e];
+    assert(g.cast(slot, e.id, charged));
+    const before = e.hp;
+    if (cls === 'mage') {
+      assert(before < e.maxHp && !(e.slow > 0));
+      assert.equal(g.heroSkillRange(6, true), 90);
+      assert.equal(g.rogueEnemyHealingFactor(e), rank === 8 ? 0 : 0.7);
+      assert(g.skillReady(6, false));
+    }
+    advanceWither(g, e, seconds + (rank === 1 ? 0 : cls === 'mage' ? 3.5 : 2), 0.05);
+    const expected = e.maxHp * (rank === 1 ? low : high) / 100;
+    assert(Math.abs(before - e.hp - expected) < 0.01, [cls, charged, rank, before - e.hp, expected].join(' '));
+    assert.equal(g.rogueEnemyHealingFactor(e), 1);
+  }
+  {
+    const g = new Campaign('normal', 'mage', () => 0.9);
+    require('./helpers/field-opening.cjs').completeFieldOpening(g);
+    g.s.mercyTime = 0;
+    Object.assign(g.hero, { x: 500, y: 1200, order: null });
+    g.hero.skills.fill(8);
+    const e = g.makeEnemy({ species: 'goblin', name: 'Blocked', level: 1,
+      hp: 10000, damage: 0, gold: 0, xp: 0 }, { x: 590, y: 1200 });
+    g.zone().enemies = [e];
+    g.skillBlocks = () => true;
+    assert(g.cast(6, e.id, true));
+    assert.equal(e.hp, e.maxHp);
+    assert(!g.rogueEnemyWithered(e));
+    assert.equal(g.rogueEnemyHealingFactor(e), 1);
+  }
   // Wither consumes a finite damage budget independent of simulation cadence;
   // it must not generate a one-frame visual flash for *every* small budget step.
   const samples = [1 / 20, 1 / 30, 1 / 60].map((dt) => {

@@ -91,9 +91,9 @@
       ],
       [
         'Magic Shot',
-        'Slowing shot / focused beam',
+        'Slowing shot / Arcane Compression',
         'Magic projectile + brief slow',
-        'Focused Beam: stronger shot + slow',
+        'Arcane Compression: strike at close range, inflict Wither and reduce healing',
       ],
       [
         'Arcane Chain',
@@ -275,8 +275,7 @@
           { key: 'silence', label: 'Silence against ordinary enemies', value: x.silence || 0, unit: 's' },
         );
         if (slot === 4) metrics.push(
-          { key: 'dot', label: 'Total Wither damage', value: x.dotFraction * 100, unit: '% HP, capped' },
-          { key: 'dotCap', label: 'Enemy Wither damage cap', value: x.dotCap, unit: ' HP' },
+          { key: 'dot', label: 'Total Wither damage', value: x.dotFraction * 100, unit: '% max HP' },
           { key: 'antiHeal', label: 'Enemy healing reduced', value: x.antiHeal * 100, unit: '%' },
           { key: 'heal', label: 'Total healing per recipient', value: x.healFraction * 100, unit: '% max HP' },
           { key: 'incomingHealing', label: 'Other incoming heals increased', value: x.incomingHealing * 100, unit: '%' },
@@ -603,7 +602,11 @@
       }
       if (cls === 'mage') {
         add(tap, 'slow', 'Slow duration', tactics.magicShot.slow + steps * tactics.magicShot.slowStep, 's');
-        add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
+        const form = game.arcaneCompressionAtRank(rank);
+        add(charge, 'range', 'Range', advanced.range);
+        add(charge, 'dot', 'Total Wither damage', form.dotFraction * 100, '% max HP');
+        add(charge, 'duration', 'Wither duration', form.seconds, 's');
+        add(charge, 'antiHeal', 'Enemy healing reduced', form.antiHeal * 100, '%');
       }
       if (cls === 'ranger') {
         add(tap, 'push', 'Push distance', 110 + game.heroControlSteps(rank) * 10);
