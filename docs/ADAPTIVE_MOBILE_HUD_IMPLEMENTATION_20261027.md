@@ -1,6 +1,6 @@
 # Adaptive Mobile HUD — Four-Phase Implementation Tracker
 
-## Floating movement follow-up · 19 December 2026 · draft #962
+## Floating movement follow-up · 19 December 2026 · published dev.316 via #962
 
 The owner reported missed movement starts inside the bottom-left area. In a Chromium field fixture with the adaptive controls revealed, 17 of 240 unobstructed sample points failed on both 800×375 and 740×360. The former 10-pixel padding rejected touches that reached the game canvas. A held world contact also prevented movement on all three tested layouts.
 
