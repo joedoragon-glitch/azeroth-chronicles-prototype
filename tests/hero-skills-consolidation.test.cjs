@@ -364,3 +364,52 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   assert.equal(g.rogueMusicFields().length, 0);
   assert.equal(g.rogueStationProtection(u), null);
 }
+
+// Paladin combat feedback must follow individual outcomes, even when the
+// primary target blocks and a second foe inside the same area takes damage.
+for (const slot of [2, 4, 5, 7]) {
+  const { g, e } = arena('paladin');
+  const other = g.makeEnemy(
+    { species: 'goblin', name: 'Second target', level: 1, hp: 100000, damage: 1, gold: 0, xp: 0 },
+    { x: 595, y: 1220 },
+  );
+  g.zone().enemies.push(other);
+  const initial = other.hp, primaryHp = e.hp;
+  const origin = { x: other.x, y: other.y };
+  g.s.skillBlockRngState = 51; // First area roll 0.003, second 0.803.
+  g.effects = [];
+  assert(g.cast(slot, e.id, true));
+  const area = g.effects.find(f => f.type === 'chargedArea' && f.slot === slot);
+  assert(area && area.hits === 1);
+  assert(g.effects.some(f => f.type === 'skillBlocked' && f.target === e.id));
+  assert.equal(e.hp, primaryHp);
+  assert(other.hp < initial);
+  if (slot === 2) {
+    assert(!g.effects.some(f => f.type === 'melee' && f.target === e.id));
+    const cues = Visuals.queue(g.effects, g, []);
+    assert(cues.some(f => f.stage === 'area' && f.shape === 'cone'));
+    assert(!cues.some(f => f.stage === 'impact' && f.target === e.id));
+  } else if (slot === 4) {
+    assert.equal(area.primaryLanded, false);
+    assert(other.tauntUntil > g.s.time);
+  } else {
+    assert.deepEqual(area.contacts, [{ ...origin, target: other.id }]);
+    if (slot === 7) assert.notEqual(other.x, origin.x);
+  }
+}
+for (const charged of [false, true]) {
+  for (const full of [true, false]) {
+    const { g, e, u } = arena('paladin');
+    if (full) g.hero.hp = g.hero.maxHp;
+    u.hp = u.maxHp / 2;
+    const before = g.hero.hp;
+    g.effects = [];
+    assert(g.cast(8, e.id, charged));
+    const healed = g.effects.filter(f => f.type === 'heal');
+    assert.equal(healed.some(f => f.target === 'hero'), !full);
+    assert.equal(g.hero.hp > before, !full);
+    assert(healed.some(f => f.target === u.id), 'injured ally keeps its own cue');
+    for (const actor of [g.hero, u]) assert(g.activeWard(actor, charged ? 'lastBastion' : 'sanctuary'));
+  }
+}
+console.log('PASS Paladin partial blocks, pre-push contacts and independent healing/ward feedback');

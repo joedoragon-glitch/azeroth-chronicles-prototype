@@ -261,6 +261,20 @@
       ctx.lineTo(x + size * 1.2, y - size);
       ctx.lineTo(x + size * 1.2, y + size * 0.25);
       ctx.lineTo(x - size, y + size * 0.25);
+    } else if (motif === 'vault') {
+      for (const side of [-1, 1]) {
+        ctx.moveTo(x + size * side * 0.8, y + size * 0.8);
+        ctx.quadraticCurveTo(x + size * side, y - size * 0.55, x, y - size);
+      }
+    } else if (motif === 'oath-blade') {
+      ctx.moveTo(x, y - size);
+      ctx.lineTo(x, y + size);
+      ctx.moveTo(x - size * 0.7, y - size * 0.4);
+      ctx.lineTo(x + size * 0.7, y - size * 0.4);
+    } else if (motif === 'cleave-edge') {
+      ctx.moveTo(x - size, y + size * 0.4);
+      ctx.quadraticCurveTo(x, y - size * 1.6, x + size, y - size * 0.2);
+      ctx.quadraticCurveTo(x, y - size * 0.7, x - size, y + size * 0.4);
     } else if (['shield', 'bash', 'sanctuary', 'bastion'].includes(motif)) {
       ctx.moveTo(x - size * 0.7, y - size);
       ctx.lineTo(x + size * 0.7, y - size);
@@ -696,11 +710,263 @@
     }
     ctx.restore();
   }
+  // Paladin art is driven by committed release, contact and displacement
+  // events. A radius describes reach, never a promise that everyone was hit.
+  function kiteShield(ctx, x, y, scale, turn = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    ctx.scale(scale, scale);
+    ctx.beginPath();
+    ctx.moveTo(0, -12);
+    ctx.lineTo(9, -8);
+    ctx.quadraticCurveTo(10, 6, 0, 13);
+    ctx.quadraticCurveTo(-10, 6, -9, -8);
+    ctx.closePath();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#152938';
+    ctx.stroke();
+    ctx.fillStyle = '#27608a';
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = '#d9f6ff';
+    ctx.stroke();
+    ctx.fillStyle = '#83cced88';
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(-7, -7);
+    ctx.quadraticCurveTo(-7, 5, 0, 11);
+    ctx.fill();
+    ctx.fillStyle = '#ffe19a';
+    ctx.beginPath();
+    ctx.moveTo(0, -8);
+    ctx.lineTo(2, -3);
+    ctx.lineTo(6, -1);
+    ctx.lineTo(2, 1);
+    ctx.lineTo(0, 8);
+    ctx.lineTo(-2, 1);
+    ctx.lineTo(-6, -1);
+    ctx.lineTo(-2, -3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function oathBlade(ctx, x, y, length, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(length / 40, length / 40);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-3.5, -24);
+    ctx.lineTo(0, -30);
+    ctx.lineTo(3.5, -24);
+    ctx.closePath();
+    ctx.fillStyle = '#ffe59d';
+    ctx.strokeStyle = '#79471e';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fill();
+    ctx.fillStyle = '#fffbe0';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -29);
+    ctx.lineTo(3, -24);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-9, -24);
+    ctx.quadraticCurveTo(0, -30, 9, -24);
+    ctx.moveTo(0, -26);
+    ctx.lineTo(0, -38);
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ffdd88';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Short, tapered wake along an already completed move. Close-range
+  // Vanguard casts have identical endpoints and get no invented travel.
+  function wake(ctx, a, b, age, width, color) {
+    const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
+    if (!(length > 3)) return;
+    ctx.save();
+    ctx.translate(b.x, b.y - 10);
+    ctx.rotate(Math.atan2(dy, dx));
+    ctx.fillStyle = color;
+    for (const side of [-1, 1]) {
+      const w = width * side;
+      ctx.beginPath();
+      ctx.moveTo(-length * (1 - age * 0.8), w * 0.3);
+      ctx.quadraticCurveTo(-length * 0.32, w * 1.1, 0, w * 0.55);
+      ctx.quadraticCurveTo(-length * 0.32, w * 0.65, -length * (1 - age * 0.8), w * 0.3);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function paladinArea(ctx, screen, f, t, fade, reduced, optimized, facing) {
+    const p = screen(f), r = f.radius || f.range, detail = !reduced && !optimized;
+    const point = (angle, scale) => screen({
+      x: f.x + r * scale * Math.cos(angle), y: f.y + r * scale * Math.sin(angle),
+    });
+    if (!(r > 0)) return;
+    if (f.slot === 3 && f.shape === 'cone') {
+      // A broad shield rim drives forward in the real sector. No sword sweep.
+      const progress = reduced ? 1 : Math.min(1, 0.28 + t * 3);
+      const q = point(f.angle, 1);
+      ctx.save();
+      C.polygon(ctx, screen, C.sectorPoints(f, r, f.angle, f.halfAngle));
+      ctx.clip();
+      ctx.globalAlpha = fade * 0.22;
+      ctx.fillStyle = '#86cfff';
+      ctx.fill();
+      for (const s of detail ? [1, 0.84] : [1]) {
+        ctx.beginPath();
+        for (let i = -10; i <= 10; i++) {
+          const b = point(f.angle + f.halfAngle * i / 10, s * progress);
+          if (i === -10) ctx.moveTo(b.x, b.y);
+          else ctx.lineTo(b.x, b.y);
+        }
+        ctx.globalAlpha = fade * (s === 1 ? 0.95 : 0.42);
+        ctx.strokeStyle = '#c2efff';
+        ctx.lineWidth = s === 1 ? 3 : 1;
+        ctx.stroke();
+      }
+      ctx.restore();
+      // Keep the shield on the arm. Only the shock front crosses the cone.
+      const thrust = reduced ? 0 : Math.sin(Math.min(1, t * 2) * Math.PI);
+      const side = Math.sign(q.x - p.x);
+      ctx.globalAlpha = fade;
+      kiteShield(ctx, p.x - facing * 15 + side * thrust * 4, p.y - 11, 1.24, side * 0.15);
+      return;
+    }
+    ctx.globalAlpha = fade * 0.42;
+    ctx.lineWidth = 1.5;
+    ring(ctx, screen, f, r);
+    if (f.slot === 4) {
+      // Center the verdict on the chosen enemy, even on a partial block.
+      // Only a confirmed hit receives the vertical strike.
+      if (f.primaryLanded) {
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = '#fff1b4';
+        ctx.lineWidth = 2.6;
+        line(ctx, { x: p.x, y: p.y - 42 }, { x: p.x, y: p.y - 6 });
+        ctx.lineWidth = 1.6;
+        line(ctx, { x: p.x - 11, y: p.y - 26 }, { x: p.x + 11, y: p.y - 26 });
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y - 30, 14, 5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      for (let i = 0; i < 4; i++) {
+        const q = point(Math.PI / 4 + i * Math.PI / 2, 0.9);
+        ctx.globalAlpha = fade * 0.85;
+        glyph(ctx, q.x, q.y, 'judgment', 6);
+      }
+    } else if (f.slot === 5) {
+      // Sunlight on the ground. The outer edge appears at release, with
+      // a second crest for the Weaken wave inside the same footprint.
+      const petals = detail ? 12 : 8;
+      const reach = reduced ? 0.84 : 0.45 + 0.5 * Math.min(1, t * 3);
+      for (let i = 0; i < petals; i++) {
+        const a = i * Math.PI * 2 / petals;
+        const l = point(a - 0.13, 0.36), h = point(a + 0.13, 0.36);
+        const tip = point(a, reach * (i % 2 ? 0.68 : 1)), root = point(a, 0.09);
+        ctx.beginPath();
+        ctx.moveTo(root.x, root.y);
+        ctx.quadraticCurveTo(l.x, l.y, tip.x, tip.y);
+        ctx.quadraticCurveTo(h.x, h.y, root.x, root.y);
+        ctx.fillStyle = i % 2 ? '#ffd26e' : '#fff5bd';
+        ctx.globalAlpha = fade * (i % 2 ? 0.19 : 0.34);
+        ctx.fill();
+      }
+      if (f.charged) {
+        ctx.globalAlpha = fade * 0.8;
+        ctx.lineWidth = 2.4;
+        ring(ctx, screen, f, r * reach);
+      }
+      for (const hit of f.contacts || []) {
+        const q = screen(hit);
+        ctx.globalAlpha = fade * 0.9;
+        glyph(ctx, q.x, q.y - 12, f.charged ? 'sunder' : 'consecrate', 7);
+      }
+    } else if (f.slot === 6) {
+      // Broken, low shock front at the arrival point. No defensive icons.
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4, scale = reduced ? 1 : Math.min(1, 0.52 + t * 2.6);
+        const l = point(a - 0.26, scale * 0.86), h = point(a + 0.26, scale * 0.86);
+        const tip = point(a, scale);
+        ctx.globalAlpha = fade * 0.85;
+        ctx.fillStyle = '#ffe6a4';
+        ctx.beginPath();
+        ctx.moveTo(l.x, l.y);
+        ctx.quadraticCurveTo(tip.x, tip.y - 9, h.x, h.y);
+        ctx.lineTo(tip.x, tip.y);
+        ctx.fill();
+      }
+    } else if (f.slot === 7) {
+      // The blade is already at contact on the first frame. In particular
+      // it must not follow a pushed victim or arrive after impact damage.
+      for (const contact of f.contacts || []) {
+        const q = screen(contact);
+        ctx.globalAlpha = fade * (1 - t * 0.46);
+        oathBlade(ctx, q.x, q.y - 7, f.charged ? 42 : 32, f.charged ? 0 : -0.35);
+        if (detail && f.charged) {
+          ctx.globalAlpha = fade * 0.62;
+          ctx.strokeStyle = '#ffe189';
+          for (const side of [-1, 1])
+            line(ctx, { x: q.x, y: q.y - 7 }, { x: q.x + side * 16, y: q.y - 14 });
+        }
+      }
+    } else if (f.slot === 8) {
+      // Sanctuary is a warm arch over the caster. Last Bastion adds a
+      // steel-blue vaulted wall. Persistent protection is drawn per recipient.
+      const lift = reduced ? 1 : Math.min(1, 0.88 + t * 0.8);
+      const count = f.charged ? 5 : 1;
+      for (let i = 0; i < count; i++) {
+        const offset = i - (count - 1) / 2;
+        const x = p.x + offset * 54, y = p.y + 5 - Math.abs(offset) * 4;
+        const height = (90 - Math.abs(offset) * 17) * lift;
+        const edge = offset ? '#b4deff' : '#ffe096';
+        const glow = ctx.createLinearGradient(x, y - height, x, y);
+        glow.addColorStop(0, edge);
+        glow.addColorStop(0.7, edge + '9a');
+        glow.addColorStop(1, edge + '00');
+        ctx.beginPath();
+        ctx.moveTo(x - 27, y);
+        ctx.lineTo(x - 27, y - height * 0.55);
+        ctx.quadraticCurveTo(x - 26, y - height * 0.81, x, y - height);
+        ctx.quadraticCurveTo(x + 26, y - height * 0.81, x + 27, y - height * 0.55);
+        ctx.lineTo(x + 27, y);
+        ctx.globalAlpha = fade * 0.15;
+        ctx.fillStyle = glow;
+        ctx.fill();
+        ctx.globalAlpha = fade * (offset ? 0.56 : 0.9);
+        ctx.strokeStyle = glow;
+        ctx.lineWidth = offset ? 1.5 : 2;
+        ctx.stroke();
+        if (detail) {
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (const side of [-1, 1]) {
+            ctx.moveTo(x + 22 * side, y);
+            ctx.bezierCurveTo(x + 22 * side, y - height * 0.56,
+              x + 23 * side, y - height * 0.67, x, y - height + 7);
+          }
+          ctx.stroke();
+          if (offset) glyph(ctx, x, y - height + 19, 'sanctuary', 5);
+        }
+      }
+    }
+  }
+
   function draw(
     ctx,
     screen,
     f,
-    { reduced = false, optimized = false, width = 1280, height = 800 } = {},
+    { reduced = false, optimized = false, facing = 1, width = 1280, height = 800 } = {},
   ) {
     if (f.stage === 'sword-sector') {
       C.swordSector(ctx, screen, f, { reduced });
@@ -754,11 +1020,18 @@
     } else if (f.stage === 'cancel') {
       ctx.globalAlpha = fade * 0.45;
       glyph(ctx, p.x, p.y - 19, f.motif, reduced ? 8 : 10 - t * 5);
+    } else if (f.stage === 'displace' && f.class === 'paladin') {
+      const from = screen({ x: f.fromX, y: f.fromY });
+      if (reduced) line(ctx, from, p);
+      else wake(ctx, from, p, t, 7, '#ffdf93');
     } else if (f.stage === 'displace') {
       const from = screen({ x: f.fromX, y: f.fromY });
       ctx.globalAlpha = fade * 0.5;
       line(ctx, from, p);
       glyph(ctx, p.x, p.y - 10, 'repel', 7);
+    } else if (f.stage === 'launch' && f.class === 'paladin') {
+      // A brief spark at origin. The moving projectile owns the weapon.
+      glyph(ctx, p.x, p.y - 15, 'consecrate', 4);
     } else if (f.stage === 'launch') {
       const physical = f.class === 'ranger';
       glyph(ctx, p.x, p.y - 15, physical ? 'repel' : f.motif, f.charged ? 8 : 5);
@@ -777,25 +1050,30 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y - 17, 16 + 9 * t, Math.PI - 0.25, Math.PI + 1.15);
         ctx.stroke();
+      } else if (f.class === 'paladin' && f.slot === 6) {
+        const from = screen({ x: f.fromX, y: f.fromY });
+        if (reduced) line(ctx, from, p);
+        else wake(ctx, from, p, t, 17, f.charged ? '#ffde8c' : '#c3e5ff');
+        if (f.directMelee) C.meleeSweep(ctx, screen, f, { reduced, color });
       } else if (f.directMelee) {
         C.meleeSweep(ctx, screen, f, { reduced, color });
-        if (f.slot === 6 && !reduced) {
-          const from = screen({ x: f.fromX, y: f.fromY });
-          ctx.globalAlpha = fade * 0.4;
-          line(ctx, from, p);
-        }
-      } else if (f.class === 'paladin' && [1, 2, 6].includes(f.slot) && !(f.charged && f.slot === 1)) {
+      } else if (f.class === 'paladin' && f.slot === 2) {
+        // A short gold edge at the hilt leads into the actual Cleave cone.
         const target = screen({ x: f.targetX ?? f.x + 50, y: f.targetY ?? f.y }),
           a = Math.atan2(target.y - p.y, target.x - p.x),
           swing = reduced ? 0 : (t - 0.5) * 1.6;
         ctx.beginPath();
         ctx.arc(p.x, p.y - 16, f.charged ? 33 : 25, a - 0.8 + swing, a + 0.3 + swing);
         ctx.stroke();
-        if (f.slot === 6 && !reduced) {
-          const from = screen({ x: f.fromX, y: f.fromY });
-          ctx.globalAlpha = fade * 0.4;
-          line(ctx, from, p);
-        }
+      } else if (f.class === 'paladin' && !f.charged && [1, 4].includes(f.slot)) {
+        glyph(ctx, p.x + facing * 16, p.y - 24, f.slot === 1 ? 'consecrate' : 'judgment', 7);
+      } else if (f.class === 'paladin' && f.slot !== 1) {
+        // Light the weapon or braced shield without obscuring the helmet.
+        const side = f.slot === 3 ? -facing : facing;
+        ctx.globalAlpha = fade * 0.65;
+        ctx.beginPath();
+        ctx.arc(p.x + side * 14, p.y - 15, 11, -2.6, 0.4);
+        ctx.stroke();
       } else if ([3, 4].includes(f.slot) || f.charged) {
         glyph(ctx, p.x, p.y - 22, f.motif, f.charged ? 13 : 9);
       }
@@ -804,8 +1082,23 @@
         ctx.globalAlpha *= 0.35;
         glyph(ctx, p.x, p.y - 12, 'shield', 6);
       } else {
-        glyph(ctx, p.x, p.y - 13, f.motif, (f.charged ? 14 : 10) * (0.85 + t * 0.3));
-        shards(ctx, { x: p.x, y: p.y - 12 }, t, count, f.material === 'frost');
+        if (f.class === 'paladin' && f.slot === 2) {
+          // A split edge on confirmed contact. The persistent bars and stack
+          // count above it are owned by the actual Weaken state.
+          for (const side of [-1, 1]) {
+            const x = p.x + side * (2 + t * 5);
+            ctx.beginPath();
+            ctx.moveTo(x + side * 7, p.y - 22);
+            ctx.lineTo(x, p.y - 16);
+            ctx.lineTo(x + side * 4, p.y - 14);
+            ctx.lineTo(x - side * 2, p.y - 6);
+            ctx.stroke();
+          }
+        } else if (!(f.class === 'paladin' && f.slot === 3)) {
+          glyph(ctx, p.x, p.y - 13, f.motif, (f.charged ? 14 : 10) * (0.85 + t * 0.3));
+        }
+        if (f.class !== 'paladin' || f.slot !== 3)
+          shards(ctx, { x: p.x, y: p.y - 12 }, t, count, f.material === 'frost');
         if (f.motif === 'judgment') {
           line(ctx, { x: p.x, y: p.y - (f.charged ? 67 : 45) }, { x: p.x, y: p.y - 8 });
           line(ctx, { x: p.x - 9, y: p.y - 32 }, { x: p.x + 9, y: p.y - 32 });
@@ -822,6 +1115,11 @@
       const radius = Math.max(0, f.radius || f.range || 0),
         origin = { x: f.fromX ?? f.x, y: f.fromY ?? f.y };
       ctx.globalAlpha = fade * 0.3;
+      if (f.class === 'paladin' && f.slot >= 3) {
+        paladinArea(ctx, screen, f, t, fade, reduced, optimized, facing);
+        ctx.restore();
+        return;
+      }
       if (f.shape === 'cone' && f.class === 'paladin') {
         C.swordSector(ctx, screen, { ...f, range: radius }, { reduced, color, light });
       } else if (f.shape === 'cone') {
@@ -1103,6 +1401,19 @@
       ctx.lineWidth = 1.05;
       strokeBeam();
       glyph(ctx, q.x, q.y, 'orb', 5.2 * Math.sqrt(width));
+    } else if (heroClass === 'paladin' && p.style === 'holy' && [1, 4].includes(p.slot)) {
+      // Draw the leading edge at the real projectile, never at its destination.
+      if (p.slot === 1) {
+        oathBlade(ctx, q.x, q.y - 14, 30, angle - Math.PI / 2);
+      } else {
+        ctx.translate(q.x, q.y - 14);
+        ctx.beginPath();
+        ctx.arc(0, 0, 9, 0, 2 * Math.PI);
+        ctx.fillStyle = '#633b20';
+        ctx.fill();
+        ctx.stroke();
+        glyph(ctx, 0, 0, 'judgment', 6);
+      }
     } else if (p.style === 'holy') {
       ctx.translate(q.x, q.y);
       ctx.rotate(angle);
@@ -1138,6 +1449,11 @@
     const def = profile({ class: hero.class, slot: cast.slot, charged: true }),
       p = screen(hero);
     if (!def) return;
+    // Distinguish the two shield actions and the two sword actions at
+    // preparation time, without changing the HUD's charge or queue clocks.
+    const motif = hero.class === 'paladin'
+      ? ({ 2: 'cleave-edge', 6: 'repel', 7: 'oath-blade', 8: 'vault' }[cast.slot] || def.motif)
+      : def.motif;
     const progress = cast.progress,
       valid = cast.state === 'charging' || cast.ready;
     ctx.save();
@@ -1145,7 +1461,7 @@
     ctx.lineWidth = cast.ready ? 2.5 : 1.5;
     ctx.globalAlpha = 0.8;
     // Fixed glyph and filling arc stay readable when motion is reduced.
-    glyph(ctx, p.x + 23, p.y - 26, def.motif, 6 + progress * 2);
+    glyph(ctx, p.x + 23, p.y - 26, motif, 6 + progress * 2);
     ctx.beginPath();
     ctx.arc(p.x + 23, p.y - 26, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
     ctx.stroke();
@@ -1162,7 +1478,7 @@
     }
     if (cast.ready) {
       ctx.strokeStyle = def.colors[1];
-      glyph(ctx, p.x + 23, p.y - 26, def.motif, 4);
+      glyph(ctx, p.x + 23, p.y - 26, motif, 4);
     }
     ctx.restore();
   }
@@ -1309,10 +1625,11 @@
           y = p.y - 17 + i * 13;
         ctx.strokeStyle = '#17242b';
         ctx.lineWidth = 3.5;
-        glyph(ctx, x, y, motif, 4);
+        const size = motif === 'judgment' ? 5.5 : 4;
+        glyph(ctx, x, y, motif, size);
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.5;
-        glyph(ctx, x, y, motif, 4);
+        glyph(ctx, x, y, motif, size);
         if (((motif === 'ice' || motif === 'fracture') && stacks > 1) || (motif === 'sunder' && stacks > 0)) {
           ctx.fillStyle = '#17242be8';
           ctx.fillRect(x + 6, y - 5, 21, 10);
@@ -1391,6 +1708,7 @@
     ctx.restore();
   }
   const api = {
+    kiteShield,
     catalog,
     profile,
     owns,

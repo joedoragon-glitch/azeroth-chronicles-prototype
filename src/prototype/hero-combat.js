@@ -398,6 +398,7 @@
             hits++;
           }
           if (hero.class === 'paladin') {
+            const beforeHeal = hero.hp;
             hero.hp = Math.min(hero.maxHp, hero.hp + this.criticalHeroValue(charged ? null : criticalReceipt, hero.maxHp * (cfg.heal + cfg.healStep * steps), 'healAmount'));
             const living = [
               hero,
@@ -420,7 +421,7 @@
               this.applyWard(ally, charged ? 'lastBastion' : 'sanctuary',
                 cfg.wardReduction + cfg.wardReductionStep * steps, until, resistance);
             }
-            this.event('heal', {
+            if (hero.hp > beforeHeal) this.event('heal', {
               skillPresentation: true,
               x: hero.x,
               y: hero.y,
@@ -500,6 +501,9 @@
             ...(piercing ? { piercing: true } : {}),
             ...(encountersAtStart ? { encountersAtStart } : {}),
           });
+        // Only the two capped Paladin pulses need individual contact art.
+        // Preserve locations before Oath Strike moves the victims.
+        const contacts = hero.class === 'paladin' && (slot === 5 || slot === 7) ? [] : null;
         const pulse = (effect, hits, x = hero.x, y = hero.y, r = radius) =>
           this.event('chargedArea', {
             slot,
@@ -514,6 +518,7 @@
             fromX: hero.x,
             fromY: hero.y,
             hits,
+            ...(contacts ? { contacts } : {}),
           });
         const launch = (enemy, damage, style, extra = {}) => {
           const d = Math.max(1, dist(hero, enemy));
@@ -561,6 +566,7 @@
               });
               hits++;
             } else if (deal(enemy, power * cfg.damage * scale, true)) {
+              contacts?.push({ x: enemy.x, y: enemy.y, target: enemy.id });
               if (hero.class === 'paladin' && cfg.weaken) this.weakenEnemy(enemy, rank, criticalReceipt, 'wave');
               if (hero.class === 'mage' && enemy.hp > 0)
                 this.shieldPush(enemy, this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance'), rank, knockbackReceipt);
@@ -637,6 +643,7 @@
             let hits = 0;
             for (const enemy of foes)
               if (deal(enemy, power * cfg.damage * scale, true)) {
+                contacts?.push({ x: enemy.x, y: enemy.y, target: enemy.id });
                 if (hero.class === 'paladin' && enemy.hp > 0)
                   this.shieldPush(enemy, cfg.push + cfg.pushStep * this.heroControlSteps(rank), rank, knockbackReceipt);
                 hits++;
@@ -2575,13 +2582,14 @@
             });
             return true;
           }
-          let hits = 0;
+          let hits = 0, primaryLanded = false;
           for (const e of this.zone()
             .enemies.filter((e) => e.hp > 0 && !e.neutral && inside(e) && this.line(this.hero, e))
             .sort((a, b) => this.idOrder(a, b))) {
             if (this.damage(e, damage, 'hero', { area: true, encountersAtStart,
               skillShape: 'area', criticalExecution: criticalReceipt })) {
               hits++;
+              if (e === target) primaryLanded = true;
               if (def.slow)
                 this.applySlow(e, this.criticalHeroValue(
                   this.hero.class === 'mage' ? criticalReceipt : null,
@@ -2599,17 +2607,20 @@
                 );
             }
           }
-          this.event(this.hero.class === 'paladin' ? 'melee' : 'spell', {
-            actor: 'hero',
-            class: this.hero.class,
-            source: 'hero',
-            slot,
-            charged: true,
-            weapon: this.hero.class === 'paladin' ? 'sword' : undefined,
-            x: target.x,
-            y: target.y,
-            target: target.id,
-          });
+          // The arc is unconditional. A secondary hit cannot authorize a
+          // melee flash or impact sound on a blocked primary target.
+          if (this.hero.class !== 'paladin' || primaryLanded)
+            this.event(this.hero.class === 'paladin' ? 'melee' : 'spell', {
+              actor: 'hero',
+              class: this.hero.class,
+              source: 'hero',
+              slot,
+              charged: true,
+              weapon: this.hero.class === 'paladin' ? 'sword' : undefined,
+              x: target.x,
+              y: target.y,
+              target: target.id,
+            });
           this.event('chargedArea', {
             slot,
             class: this.hero.class,
@@ -2855,7 +2866,7 @@
                     )
                     .sort((a, b) => this.idOrder(a, b))
                 : [target];
-            let hits = 0;
+            let hits = 0, primaryLanded = false;
             for (const enemy of targets) {
               const damage =
                 (isCharged
@@ -2878,6 +2889,7 @@
               if (this.damage(enemy, damage, 'hero', { area: isCharged, encountersAtStart,
                 skillShape: isCharged ? 'area' : 'single',
                 criticalExecution: criticalReceipt })) {
+                if (enemy === target) primaryLanded = true;
                 // Captains and bosses keep their authored scripted specials;
                 // boss basic-target provocation is deliberately short-lived.
                 const tauntDuration =
@@ -2898,6 +2910,7 @@
                 class: 'paladin',
                 slot: 4,
                 effect: 'grand-judgment',
+                primaryLanded,
                 shape: 'circle',
                 x: target.x,
                 y: target.y,

@@ -1967,6 +1967,7 @@
             };
           }
           heroArt?.draw(ctx, screen, presented, {
+            facing: f.class === 'paladin' ? actorFacingMemory.get(game.hero)?.side || 1 : 1,
             reduced: reducedMotion(),
             optimized: skillEffectsOptimized(),
             width: canvas.width,
@@ -2327,7 +2328,8 @@
       const ward = (unit, point, radius) => {
         if (!game.activeWard?.(unit)) return;
         ctx.save();
-        ctx.strokeStyle = '#f5df9ecc';
+        const bastion = game.activeWard(unit, 'lastBastion');
+        ctx.strokeStyle = bastion ? '#a6e3ff' : '#f5df9ecc';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.ellipse(point.x, point.y - 8, radius, radius * 0.38, 0, 0, Math.PI * 2);
@@ -2337,22 +2339,9 @@
       if (h.immune > 0) guard(p, 29, h.class);
       ward(h, p, 32);
       if (h.class === 'paladin' && (h.shieldStance || 0) > 0) {
-        // Raised-shield silhouette cue, rendered over either the original
-        // procedural hero or its canon-faithful static sprite.
-        ctx.save();
-        ctx.strokeStyle = '#beddfb';
-        ctx.fillStyle = '#477bb4bb';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(p.x - 24, p.y - 32);
-        ctx.lineTo(p.x - 40, p.y - 26);
-        ctx.lineTo(p.x - 39, p.y - 6);
-        ctx.lineTo(p.x - 26, p.y + 1);
-        ctx.lineTo(p.x - 17, p.y - 13);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
+        // Follow the live sprite's facing and reinforce its own shield.
+        const side = actorFacingMemory.get(h)?.side || 1;
+        heroArt?.kiteShield?.(ctx, p.x - side * 15, p.y - 11, 1.24, -side * 0.08);
       }
       if (
         h.silenceField &&
