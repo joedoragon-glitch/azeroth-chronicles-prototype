@@ -6433,10 +6433,10 @@
     serviceClearance: 180,
     landingClearance: 75,
   };
-  const basicAttackSeconds = 0.85;
+  const nonHeroMeleeSeconds = 0.75;
   const bossCadence = {
     specialRecoveryMultiplier: 0.25,
-    basicCooldown: basicAttackSeconds,
+    basicCooldown: nonHeroMeleeSeconds,
     rangedBasicCooldown: 0.75,
     skillsPerBasic: 4,
     // Effective existing reach (historically 600 × 1.2).
@@ -6492,7 +6492,7 @@
     // Skill 1's three forms use the same rank but independent basic and
     // asymmetric normal/charged readiness; Skills 2–8 keep original figures.
     first: {
-      basicSeconds: basicAttackSeconds,
+      basicSeconds: 0.85,
       normalSeconds: 3,
       paladinNormalSeconds: 2,
       chargedSeconds: { paladin: 5, mage: 7, ranger: 8 },
@@ -7104,7 +7104,7 @@
     // Approved hostile ranged BASIC reach is an absolute final distance, not
     // another 10% bonus on a legacy species-specific shotRange.
     enemyRangedBasicRange: 320,
-    enemyMeleeBasicInterval: basicAttackSeconds,
+    enemyMeleeBasicInterval: nonHeroMeleeSeconds,
     enemyOrdinaryMeleePursuitSpeed: 175,
     // Melee/ordinary enemy awareness keeps its separate historical tuning.
     enemyAcquisitionRangeMultiplier: 1.1,
@@ -7369,7 +7369,7 @@
       petDamage: 13,
       petFirstCooldown: 8,
       petSecondCooldown: 12,
-      petBasicInterval: 0.85,
+      petRangedBasicInterval: 0.85,
       // Basic attacks only; melee pets and Soldier can be overridden separately.
       soldierMeleeBasicRange: meleeReach.soldier,
       petMeleeBasicRange: meleeReach.pet,

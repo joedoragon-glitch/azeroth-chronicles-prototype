@@ -137,7 +137,7 @@ try {
       'wolf', 'ogre', 'orc', 'archer', 'ashbeast', 'crownguard', 'stalker']) {
       const game = fresh();
       const ally = capture(game, species, false);
-      const expected = 0.85;
+      const expected = 0.75;
       const x = R.barriers[0].bounds[1] + 400, y = 1700;
       Object.assign(game.hero, { x: x - 30, y });
       const target = game.makeEnemy({
@@ -428,7 +428,7 @@ try {
       assert.equal(creature.companionArmor(ally),
         spec.armor + creature.companionInheritedArmorBonus());
       assert.equal(creature.companionCombatReach(ally), spec.reach);
-      const expectedInterval = role === 'melee' ? 0.85 : spec.interval;
+      const expectedInterval = role === 'melee' ? 0.75 : spec.interval;
       assert.equal(creature.companionBasicInterval(ally), expectedInterval);
       assert.equal(creature.canGatherTribute(ally), true);
       if (role === 'ranged') {

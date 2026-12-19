@@ -8,9 +8,9 @@ const R = Campaign.rules;
 const close = (actual, expected, note) =>
   assert(Math.abs(actual - expected) < 1e-8, note + ': ' + actual + ' vs ' + expected);
 
-assert.equal(R.balance.enemyMeleeBasicInterval, 0.85);
-assert.equal(R.bossCadence.basicCooldown, 0.85, 'boss shares Paladin base recovery');
-assert.equal(R.balance.companions.petBasicInterval, 0.85, 'pet cadence unchanged');
+assert.equal(R.balance.enemyMeleeBasicInterval, 0.75);
+assert.equal(R.bossCadence.basicCooldown, 0.75, 'boss shares non-hero melee base recovery');
+assert.equal(R.balance.companions.petRangedBasicInterval, 0.85, 'ranged pet cadence unchanged');
 
 function scene(attrs = {}, clock = 100, gap = 50) {
   const g = new Campaign('normal', 'paladin', () => 0.9);
@@ -78,12 +78,12 @@ function observe(attrs, options = {}) {
 }
 
 for (const [name, attrs, base] of [
-  ['ordinary', {}, 0.85],
-  ['guardian', { guard: true }, 0.85],
-  ['ringleader', { form: 'ringleader' }, 0.85],
-  ['captain', { captain: true, captainProfile: 'frontier-overseer' }, 0.85],
-  ['room captain', { roomCaptain: true, captainProfile: 'supply-vale' }, 0.85],
-  ['field captain', { fieldCaptain: true, captainProfile: 'frontier-overseer' }, 0.85],
+  ['ordinary', {}, 0.75],
+  ['guardian', { guard: true }, 0.75],
+  ['ringleader', { form: 'ringleader' }, 0.75],
+  ['captain', { captain: true, captainProfile: 'frontier-overseer' }, 0.75],
+  ['room captain', { roomCaptain: true, captainProfile: 'supply-vale' }, 0.75],
+  ['field captain', { fieldCaptain: true, captainProfile: 'frontier-overseer' }, 0.75],
 ]) {
   for (const dt of [0.05, 0.1, 0.2]) {
     const { g, starts, warnings } = observe(attrs, { dt, specialsDisabled: true });
@@ -129,12 +129,12 @@ for (const [attrs, base] of [
 {
   const { g, e } = scene({ type: 'boss', family: 'crypt' });
   g.enemyStartBasic(e, g.hero, false);
-  close(e.cd, 0.85, 'boss uses shared melee timing');
+  close(e.cd, 0.75, 'boss uses shared melee timing');
 }
 {
   const { g } = scene();
   const soldier = g.unit('soldier', g.hero.x + 15, g.hero.y);
-  close(g.companionBasicInterval(soldier), 0.85, 'hired Soldier has no enemy buff');
+  close(g.companionBasicInterval(soldier), 0.75, 'hired Soldier shares melee baseline');
   close(g.basicSkillCooldown(), 0.85, 'Paladin basic remains unmodified');
   g.hero.talents[1] = 5;
   close(g.basicSkillCooldown(), 0.68, 'hero earned CDR remains a separate path');

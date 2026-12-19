@@ -90,7 +90,7 @@ for (const name of names) {
   for (const level of [1, 10, 20, 30]) {
     g.hero.level = level;
     g.syncCompanionLevelStats();
-    const interval = u.type === 'pet' ? C.rules.balance.companions.petBasicInterval : 0.85;
+    const interval = g.companionBasicInterval(u);
     report.stats.push({
       name,
       level,

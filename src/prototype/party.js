@@ -1763,6 +1763,9 @@
         return now < burst.until ? cfg.burstMultiplier : 1;
       }
       companionBasicInterval(u) {
+        if (u.type === 'pet') return this.petDefinition(u).role === 'ranged'
+          ? R.balance.companions.petRangedBasicInterval
+          : R.balance.enemyMeleeBasicInterval;
         const profile = this.charmedCompanionProfile(u);
         const base = u.type === 'soldier'
           ? R.balance.enemyMeleeBasicInterval
