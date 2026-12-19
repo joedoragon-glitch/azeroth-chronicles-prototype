@@ -5170,7 +5170,6 @@
     if (!titleScreen) return;
     const es = language === 'es';
     const t = (en, spanish) => (es ? spanish : en);
-    $('title-heading').textContent = "So I Became the Dark Lord's Problem";
     titleScreen
       .querySelector?.('nav')
       ?.setAttribute?.('aria-label', es ? 'Menú principal' : 'Main menu');
@@ -5210,18 +5209,20 @@
         titleReminder
       : persistence.loadFailed(profile.activeMode)
         ? t('Saved adventure needs recovery', 'La partida requiere recuperación')
-        : t('Your adventure awaits', 'Tu aventura te espera');
+        : '';
     const importFeedback = $('title-import-feedback');
     importFeedback.hidden = !titleImportNotice || titleLoading;
     importFeedback.textContent = titleImportNotice
       ? t(
-          'Import successful. Select Continue Adventure to play.',
-          'Importación completada. Selecciona Continuar aventura para jugar.',
+          'Import successful. Select Continue to play.',
+          'Importación completada. Selecciona Continuar para jugar.',
         )
       : '';
-    $('title-continue').textContent = t('Continue Adventure', 'Continuar aventura');
+    $('title-continue').hidden = !valid;
+    $('title-continue').textContent = t('Continue', 'Continuar');
     $('title-new').textContent = t('New Game', 'Nueva partida');
-    $('title-saves').textContent = t('Saved Games & Backups', 'Partidas y copias de seguridad');
+    $('title-saves').textContent = t('Saved Games', 'Partidas guardadas');
+    $('title-saves').title = t('Saved Games & Backups', 'Partidas y copias de seguridad');
     $('title-settings').textContent = t('Settings', 'Ajustes');
     $('title-help').textContent = t('Help & Credits', 'Ayuda y créditos');
     refreshStartupUpdateNotice();

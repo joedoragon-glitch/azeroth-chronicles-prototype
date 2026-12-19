@@ -12,7 +12,7 @@
 <div id="message" role="status" aria-live="polite" aria-atomic="true"></div><div id="stamina-status" hidden></div><button id="sprint-button" hidden>Sprint · Q</button><div id="skills" aria-label="Skills"></div>
 <div id="desktop-interaction" role="status" hidden></div>
 <div id="desktop-hints">WASD · Move &nbsp; E · Target &nbsp; F · Interact &nbsp; Z · Map &nbsp; I · Inventory &nbsp; Esc · Menu</div>
-<div id="movement"><div id="joystick" role="button" tabindex="0" aria-label="Move hero"><div id="stick"></div></div><button id="touch-interact-button" aria-label="Interact">F<br><small>Interact</small></button></div>
+<div id="movement"><div id="joystick" role="button" tabindex="0" aria-label="Move hero"><div id="stick"></div></div><button id="touch-interact-button" aria-label="Interact">F<br><small>Interact</small></button><button id="order-button">Confirm<br><small>F</small></button></div>
 <section id="modal" hidden aria-modal="true" role="dialog" aria-labelledby="modal-title"><h2 id="modal-title"></h2><div id="modal-content"><div id="modal-description"></div><div id="modal-actions"></div></div><button id="close-button">Back <small>F / Esc</small></button></section>
 <input id="import-file" type="file" accept="application/json,.json" hidden>
 <section id="scene-loading" aria-labelledby="scene-loading-heading" aria-live="polite" aria-busy="true" hidden>
@@ -25,12 +25,12 @@
 <section id="title-screen" aria-labelledby="title-heading" hidden>
   <div class="title-panel">
     <p id="title-tagline"></p>
-    <h1 id="title-heading">So I Became the Dark Lord's Problem</h1>
+    <h1 id="title-heading"><img src="./assets/ui/crooked-crown.webp" width="1774" height="887" alt="So I Became the Dark Lord's Problem"></h1>
     <p id="title-preview"></p><p id="title-import-feedback" role="status" aria-live="polite" hidden></p>
     <nav aria-label="Main menu">
-      <button type="button" id="title-continue">Continue Adventure</button>
+      <button type="button" id="title-continue">Continue</button>
       <button type="button" id="title-new">New Game</button>
-      <button type="button" id="title-saves">Saved Games &amp; Backups</button>
+      <button type="button" id="title-saves">Saved Games</button>
       <button type="button" id="title-settings">Settings</button>
       <button type="button" id="title-help">Help &amp; Credits</button>
     </nav>

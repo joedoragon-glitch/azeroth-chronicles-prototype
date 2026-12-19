@@ -151,3 +151,9 @@ The shared menu actions already accept taps. Remove the redundant fixed menu joy
 Character stats and actions share a row in landscape when space permits. Larger lists, choices and forms can use the freed width. Maintain safe insets, content scrolling and compact prompts. Existing regression expectations updated to reflect the revised controls. No new tests or runs by owner direction. Actual phone acceptance remains pending.
 
 NPC conversations and nested services use the same touch actions. Interact and approach-on-tap both reach the shared interaction handler. A nearby NPC can open a dialog on pointer release, so consume the trailing world click without dismissing that dialog. A separate outside press still dismisses eligible dialogs. Source review only. Verify both entry routes, service selection and Back on device.
+
+## 18 December — Crooked Crown title screen (#954)
+
+Owner selected concept 2. A single static WebP emblem sits above the desktop menu or beside the landscape phone menu. The native buttons remain localized, with a gold marker for the primary action, pointer hover or keyboard focus. Continue appears with a valid save. Saved Games (Partidas guardadas) remains available for import, backup and recovery even on first launch. Keep the existing loading, update, recovery and backup notices. No changes to saves or world rendering.
+
+Source review only. No new tests or runs. Live desktop and landscape phone acceptance remains pending, including short screens, keyboard focus, Spanish and recovery notices.
