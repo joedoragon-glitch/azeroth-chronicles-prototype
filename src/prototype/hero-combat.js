@@ -332,7 +332,7 @@
         const hero = this.hero;
         const cfg = R.classUltimates[hero.class][charged ? 'charged' : 'normal'];
         const radius = cfg.radius + (cfg.radiusStep || 0) * steps;
-        let hits = 0;
+        let hits = 0, healed = false;
         if (hero.class === 'ranger') {
           const foes = this.huntTargets(target, radius, cfg.targets);
           // The hunt stays a crowd skill. Against a truly isolated enemy it
@@ -400,6 +400,7 @@
           if (hero.class === 'paladin') {
             const beforeHeal = hero.hp;
             hero.hp = Math.min(hero.maxHp, hero.hp + this.criticalHeroValue(charged ? null : criticalReceipt, hero.maxHp * (cfg.heal + cfg.healStep * steps), 'healAmount'));
+            healed = hero.hp > beforeHeal;
             const living = [
               hero,
               ...this.activeLivingParty().filter(
@@ -413,9 +414,11 @@
               if (ally !== hero) {
                 const before = ally.hp;
                 ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * (cfg.allyHeal + cfg.allyHealStep * steps));
-                if (ally.hp > before)
+                if (ally.hp > before) {
+                  healed = true;
                   this.event('heal', { skillPresentation: true, x: ally.x, y: ally.y,
                     resource: 'health', target: ally.id });
+                }
               }
               if (cfg.cleanse) this.shortenOrdinaryStatus(ally, resistance);
               this.applyWard(ally, charged ? 'lastBastion' : 'sanctuary',
@@ -436,6 +439,7 @@
             actor: 'hero',
             class: hero.class,
             slot: 8,
+            ...(hero.class === 'paladin' ? { healed } : {}),
             effect:
               hero.class === 'paladin'
                 ? 'last-bastion'
@@ -456,6 +460,7 @@
             class: hero.class,
             source: 'hero',
             slot: 8,
+            ...(hero.class === 'paladin' ? { hits, healed } : {}),
             x: center.x,
             y: center.y,
             radius,
