@@ -104,6 +104,11 @@
     class Save {
       snapshot() {
         const out = clone(this.s);
+        // Scripted removals may have happened since the last combat step.
+        for (const u of [out.hero, ...out.party]) {
+          if (u.hp <= 0) { delete u.hpTarget; delete u.oathHeals; }
+          else if (u.hpTarget >= u.hp) delete u.hpTarget;
+        }
         out.recallActive = !!this.s.recallActive;
         if (out.recallActive)
           out.recallExpiresAt = Number.isFinite(this.s.recallExpiresAt)
@@ -180,6 +185,7 @@
                   timer: e.board.timer,
                 }
               : null;
+            if (e.hp <= 0 || e.hpTarget >= e.hp) delete e.hpTarget;
             this.clearEncounterState(e, [out.hero, ...out.party]);
             if (board && out.phase !== 'peace') e.board = board;
             e.telegraph = null;
@@ -200,8 +206,12 @@
                 !((['thorn', 'cindermaw'].includes(e.family) && e.type === 'boss') || e.veraEscort)
               )
                 Object.assign(e, e.home);
-              e.hp = e.maxHp;
-              e.heroParticipated = false;
+              // Preserve the countdown through a save. Ordinary settled
+              // enemies keep the established encounter reset contract.
+              if (e.hpTarget == null) {
+                e.hp = e.maxHp;
+                e.heroParticipated = false;
+              }
               e.mercyProvoked = false;
             }
           }
@@ -461,6 +471,17 @@
         const finite = (v, min, max) => {
           if (!Number.isFinite(v) || v < min || v > max) throw Error('Invalid save number');
         };
+        const checkRolling = (u) => {
+          if (u.hpTarget !== undefined) finite(u.hpTarget, 0, u.hp);
+          if (u.oathHeals === undefined) return;
+          if (!Array.isArray(u.oathHeals) || u.oathHeals.length > 2)
+            throw Error('Invalid oath healing');
+          for (const h of u.oathHeals) {
+            finite(h?.remaining, 0, 1e9);
+            finite(h?.seconds, Number.MIN_VALUE, 5);
+          }
+        };
+        checkRolling(s.hero);
         if (s.treasuryRecovery === undefined) s.treasuryRecovery = {};
         if (
           !s.treasuryRecovery ||
@@ -825,6 +846,8 @@
             if (e.rematchTier !== undefined &&
                 (!Number.isInteger(e.rematchTier) || e.rematchTier < 0 || e.rematchTier > 2))
               throw Error('Invalid rematch tier');
+            checkRolling(e);
+            if (e.hpRollLeftAt !== undefined) finite(e.hpRollLeftAt, 0, s.time);
             if (e.hp > e.maxHp || !e.home) throw Error('Invalid enemy health');
             if (e.surrendered !== undefined &&
                 (e.surrendered !== true || !e.neutral || e.hp <= 0 || !e.deathPaid ||
@@ -1085,6 +1108,7 @@
             'carry',
           ])
             finite(u[f], 0, 1e9);
+          checkRolling(u);
           if (u.hp > u.maxHp || !Array.isArray(u.supportEffects) || u.supportEffects.length > 20)
             throw Error('Invalid companion health');
           for (const e of u.supportEffects) {

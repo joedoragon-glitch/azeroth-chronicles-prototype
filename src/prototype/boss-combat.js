@@ -334,11 +334,11 @@
           return;
         const cfg = R.snapshotPassives.mine,
           amount = Math.min(
-            e.maxHp - e.hp,
+            e.maxHp - this.targetHp(e),
             e.maxHp * cfg.repairFraction[e.form === 'true' ? 'true' : 'normal'],
           );
         if (amount <= 0) return;
-        e.hp += amount;
+        this.healHp(e, amount);
         e.passiveRepairReadyAt = this.s.time + cfg.repairCooldown;
         this.event('heal', {
           x: e.x,
@@ -371,26 +371,26 @@
                 u.species === 'ashbeast' &&
                 dist(u, e) <= cfg.radius,
             )
-            .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
+            .sort((a, b) => this.targetHp(a) / a.maxHp - this.targetHp(b) / b.maxHp);
           const form = e.form === 'true' ? 'true' : 'normal';
-          if (e.hp < e.maxHp * cfg.threshold) {
+          if (this.targetHp(e) < e.maxHp * cfg.threshold) {
             const budget = e.maxHp * cfg.bossHealCap[form] - (e.passiveRegenTotal || 0),
               heal = Math.max(
                 0,
                 Math.min(
-                  e.maxHp - e.hp,
+                  e.maxHp - this.targetHp(e),
                   e.maxHp * (allies.length ? cfg.bossRegen[form] : cfg.soloRegen[form]) * dt,
                   budget,
                 ),
               );
             if (heal > 0) {
-              e.hp += heal;
+              this.healHp(e, heal);
               e.passiveRegenTotal = (e.passiveRegenTotal || 0) + heal;
             }
           }
           for (const ally of allies.slice(0, cfg.allyCap))
-            if (ally.hp < ally.maxHp)
-              ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * cfg.allyRegen[form] * dt);
+            if (this.targetHp(ally) < ally.maxHp)
+              this.healHp(ally, ally.maxHp * cfg.allyRegen[form] * dt);
         }
       }
       abyssFlightLegs(e, target, sign = 1) {
@@ -617,7 +617,7 @@
             )
               wetSeconds = Math.max(wetSeconds, Math.min(dt, h.life));
           const rate = R.marchesPassives.groundwaterRecharge[e.form === 'true' ? 'true' : 'normal'];
-          e.hp = Math.min(e.maxHp, e.hp + e.maxHp * rate * wetSeconds);
+          this.healHp(e, e.maxHp * rate * wetSeconds);
         }
       }
 
@@ -638,7 +638,7 @@
           e.type === 'boss' &&
           e.family === 'archive' &&
           !e.emergencyStabilizationUsed &&
-          e.hp <= e.maxHp * R.marchesPassives.emergencyStabilization.threshold
+          this.targetHp(e) <= e.maxHp * R.marchesPassives.emergencyStabilization.threshold
         ) {
           const p = R.marchesPassives.emergencyStabilization[e.form === 'true' ? 'true' : 'normal'];
           e.emergencyStabilizationUsed = true;
@@ -1453,7 +1453,7 @@
       bossAttackTarget(e, fallback, index, allowTaunt = true) {
         const behavior = R.bossBehavior[e.family] || {},
           plan = R.attacks[e.family]?.[index];
-        if (!plan || this.hero.hp <= 0 || !this.line(e, this.hero)) return fallback;
+        if (!plan || this.hero.hpTarget === 0 || this.hero.hp <= 0 || !this.line(e, this.hero)) return fallback;
         const heroDistance = dist(e, this.hero),
           fallbackDistance = dist(e, fallback),
           reach = this.bossCenteredReach(e, plan);
@@ -1776,7 +1776,7 @@
           !cfg ||
           e.type !== 'boss' ||
           e.hp <= 0 ||
-          e.hp >= e.maxHp * (cfg.threshold || R.bossRecovery.threshold) ||
+          this.targetHp(e) >= e.maxHp * (cfg.threshold || R.bossRecovery.threshold) ||
           (e.family === 'darklord' && e.secondWindUsed) ||
           (e.healCd || 0) > 0 ||
           e.telegraph ||
@@ -2229,9 +2229,9 @@
         }
         if (a.bossHeal) {
           if (e.hp > 0 && (!a.secondWind || !e.secondWindCancelled)) {
-            const amount = Math.min(e.maxHp - e.hp, e.maxHp * a.healFraction);
+            const amount = Math.min(e.maxHp - this.targetHp(e), e.maxHp * a.healFraction);
             if (amount > 0) {
-              e.hp += amount;
+              this.healHp(e, amount);
               this.event('heal', {
                 x: e.x,
                 y: e.y,
@@ -2276,7 +2276,7 @@
             }
           // Legacy MP mode retains the Wraith's fixed heal; in cooldown mode
           // it siphons actual HP damage per victim instead of healing twice.
-          if (hit && R.resourceMode.manaEnabled) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * a.heal);
+          if (hit && R.resourceMode.manaEnabled) this.healHp(e, e.maxHp * a.heal);
           return;
         }
         if (a.nightSkill === 'pounce') {
@@ -2968,9 +2968,9 @@
           } else if (a.aerial === 'go-around' && e.hp > 0 && completedFlight) {
             // Retreat must physically finish. A blocked/expired motion is not
             // a successful Go-Around, even when its windup was valid.
-            const amount = Math.min(e.maxHp - e.hp, e.maxHp * a.healFraction);
+            const amount = Math.min(e.maxHp - this.targetHp(e), e.maxHp * a.healFraction);
             if (amount > 0) {
-              e.hp += amount;
+              this.healHp(e, amount);
               this.event('heal', {
                 x: e.x,
                 y: e.y,

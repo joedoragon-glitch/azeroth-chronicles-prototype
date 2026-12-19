@@ -2206,3 +2206,9 @@ body[data-experience] #modal[data-view='field-reference'] #modal-description.ski
 body.menu-open #gpu-renderer-trial.recovery-paused {
   display: none;
 }
+
+/* Shared desktop and phone HP layer, drawn by the existing HUD update. */
+#hero-stats .resource-line.health i {
+  background: linear-gradient(to right, #76bf92 var(--safe), var(--pending) var(--safe),
+    var(--pending) var(--fill), #20302c var(--fill));
+}

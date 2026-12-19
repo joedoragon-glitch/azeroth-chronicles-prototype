@@ -1672,7 +1672,7 @@
             const live = Math.max(0.01, effect.until - (this.s.time - dt)),
               paid = Math.min(effect.remainingHeal,
                 effect.remainingHeal * Math.min(dt, live) / live);
-            u.hp = Math.min(u.maxHp, u.hp + paid);
+            this.healHp(u, paid);
             effect.remainingHeal = Math.max(0, effect.remainingHeal - paid);
           }
         }
@@ -2159,7 +2159,7 @@
           const own = this.activeWard(u, 'pet:' + slot);
           if (!own || own.until - this.s.time <= 0.5) return true;
         }
-        if (def.heal && u.maxHp - u.hp >= u.maxHp * def.heal * 0.5) return true;
+        if (def.heal && u.maxHp - this.targetHp(u) >= u.maxHp * def.heal * 0.5) return true;
         if (!def.allyHeal) return false;
         const worthwhile = u.maxHp * def.allyHeal * 0.5;
         return this.petHealPatients(u, def, worthwhile).length > 0;
@@ -2167,8 +2167,8 @@
       // Evaluate again on impact: another healer may act during flight.
       petHealPatients(pet, def, minimumMissing = 0) {
         return [this.hero, ...this.activeLivingParty()]
-          .filter(a => a !== pet && a.hp > 0 && a.hp < a.maxHp &&
-            a.maxHp - a.hp >= minimumMissing && dist(pet, a) <= def.healRange &&
+          .filter(a => a !== pet && a.hp > 0 && this.targetHp(a) < a.maxHp &&
+            a.maxHp - this.targetHp(a) >= minimumMissing && dist(pet, a) <= def.healRange &&
             this.line(pet, a))
           .map(a => this.companionHealPatient(a))
           .filter(p => !p.incoming || p.projected < p.threshold);
@@ -2296,13 +2296,13 @@
         let landed = 0, actualDamage = 0;
         const previousDirect = this.developerCompanionBeginDirect(u, def.name);
         for (const e of victims) {
-          const hp = e.hp, knockbackReceipt = {};
+          const hp = this.targetHp(e), knockbackReceipt = {};
           if (!this.damage(e, damage, u.id, { area: def.shape !== 'single',
             skillShape: def.shape === 'single' ? 'single' : 'area',
             criticalExecution: receipt, knockbackReceipt }))
             continue;
           landed++;
-          actualDamage += Math.max(0, hp - e.hp);
+          actualDamage += Math.max(0, hp - this.targetHp(e));
           if (e.hp <= 0) continue;
           if (def.slow) this.applySlow(e, Math.min(2.5,
             enhance(def.slow + tier * mastery.slowSecondsPerTier, 'slowDuration')));
@@ -2318,11 +2318,11 @@
         // damage, Slow and Siphon stay gated by genuine landed contacts.
         // Siphon is based on actual post-mitigation lost HP, never theoretical
         // damage. No overheal or duplicate support-heal critical roll.
-        if (def.siphon && u.hp > 0 && u.hp < u.maxHp) {
-          const recovered = Math.min(u.maxHp - u.hp,
+        if (def.siphon && u.hp > 0 && this.targetHp(u) < u.maxHp) {
+          const recovered = Math.min(u.maxHp - this.targetHp(u),
             actualDamage * (def.siphon + tier * mastery.siphonFractionPerTier));
           if (recovered > 0) {
-            u.hp += recovered;
+            this.healHp(u, recovered);
             this.event('heal', { actor: 'companion', resource: 'health',
               x: u.x, y: u.y, source: u.id, target: u.id });
           }
@@ -2881,14 +2881,14 @@
           Number.isFinite(e.remaining) && e.remaining > 0);
         const incoming = health.reduce((sum, e) => sum + e.remaining, 0),
           hero = u === this.hero,
-          ratio = u.hp / u.maxHp,
+          ratio = this.targetHp(u) / u.maxHp,
           threshold = hero ? R.rangerSupport.healThreshold : R.rangerSupport.companionHealThreshold,
-          projected = Math.min(1, (u.hp + incoming) / u.maxHp);
+          projected = Math.min(1, (this.targetHp(u) + incoming) / u.maxHp);
         return { u, count: health.length, incoming, ratio, threshold, projected,
           priority: ratio < R.rangerSupport.criticalHealThreshold ? (hero ? 0 : 1) : (hero ? 2 : 3) };
       }
       companionHealEligible(u, manual = false, engaged = true) {
-        if (!u || u.hp <= 0 || u.hp >= u.maxHp) return false;
+        if (!u || u.hp <= 0 || this.targetHp(u) >= u.maxHp) return false;
         const patient = this.companionHealPatient(u);
         if (patient.count >= R.rangerSupport.maxConcurrentHeals) return false;
         // Even outside combat or under manual command, the second Heal is
@@ -3104,14 +3104,15 @@
             const field = e.type === 'health' ? 'hp' : 'mp',
               max = e.type === 'health' ? 'maxHp' : 'maxMp';
             if (field === 'mp' && u !== this.hero) continue;
-            if (u[field] >= u[max]) continue;
+            if ((field === 'hp' ? this.targetHp(u) : u[field]) >= u[max]) continue;
             const step = Math.min(dt, e.seconds),
               amount = (e.remaining * step) / e.seconds;
-            u[field] = Math.min(u[max], u[field] + amount *
-              (field === 'hp' ? 1 + (this.rogueSongBoon(u, 'mending')?.incomingHealing || 0) : 1));
+            if (field === 'hp')
+              this.healHp(u, amount * (1 + (this.rogueSongBoon(u, 'mending')?.incomingHealing || 0)));
+            else u.mp = Math.min(u.maxMp, u.mp + amount);
             e.remaining = Math.max(0, e.remaining - amount);
             e.seconds = Math.max(0, e.seconds - step);
-            if (e.seconds > 0 && e.remaining > 0 && u[field] < u[max]) next.push(e);
+            if (e.seconds > 0 && e.remaining > 0 && (field === 'hp' ? this.targetHp(u) : u[field]) < u[max]) next.push(e);
           }
           u.supportEffects = next;
         }
@@ -3306,12 +3307,12 @@
         return this.s.party.filter(
           (u) =>
             ids.has(u.id) &&
-            (kind === 'recovery' ? u.hp <= 0 : kind === 'treatment' && u.hp > 0 && u.hp < u.maxHp),
+            (kind === 'recovery' ? u.hp <= 0 : kind === 'treatment' && u.hp > 0 && this.targetHp(u) < u.maxHp),
         );
       }
       companionCareHeroWounded(kind, request) {
         return kind === 'treatment' && request?.heroWounded === true &&
-          this.hero.hp > 0 && this.hero.hp < this.hero.maxHp;
+          this.hero.hp > 0 && this.targetHp(this.hero) < this.hero.maxHp;
       }
       companionCareCandidate(kind, barracksId = null, companionId = null) {
         const units =
@@ -3321,11 +3322,11 @@
                   ? this.s.party.find((u) => u.id === companionId)
                   : this.s.party.find((u) => u.hp <= 0),
               ].filter(Boolean)
-            : this.s.party.filter((u) => u.hp > 0 && u.hp < u.maxHp);
+            : this.s.party.filter((u) => u.hp > 0 && this.targetHp(u) < u.maxHp);
         return {
           companionIds: units.map((u) => u.id),
           ...(kind === 'treatment'
-            ? { heroWounded: this.hero.hp > 0 && this.hero.hp < this.hero.maxHp }
+            ? { heroWounded: this.hero.hp > 0 && this.targetHp(this.hero) < this.hero.maxHp }
             : {}),
           barracksId,
           zone: this.zoneId,
@@ -3533,7 +3534,7 @@
           u.damage = this.charmedCompanionProfile(u).damage;
           u.charmSupportCd = 0;
           u.maxHp = this.companionMaxHp(u);
-          u.hp = u.maxHp;
+          this.restoreFullHp(u);
           u.customName = dead.customName;
         }
         this.clearPartyCharge(dead);
@@ -3553,7 +3554,7 @@
         });
         if (charmRingleaderTrained) {
           dead.maxHp = this.companionMaxHp(dead);
-          dead.hp = dead.maxHp;
+          this.restoreFullHp(dead);
         }
         // Recovery rebuilds a temporary, unregistered unit. Re-evaluate after
         // its original registered identity has been restored so a nighttime
@@ -3581,11 +3582,11 @@
         const healHero = this.companionCareHeroWounded('treatment', request);
         if (!this.spend(this.companionTreatmentCost())) return false;
         if (healHero) {
-          this.hero.hp = this.hero.maxHp;
+          this.restoreFullHp(this.hero);
           this.event('heal', { x: this.hero.x, y: this.hero.y, resource: 'health', target: 'hero' });
         }
         for (const u of wounded) {
-          u.hp = u.maxHp;
+          this.restoreFullHp(u);
           this.event('heal', { x: u.x, y: u.y, resource: 'health', target: u.id });
         }
         this.say('Party wounds treated. Fallen companions still require recovery.');

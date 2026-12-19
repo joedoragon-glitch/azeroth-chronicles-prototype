@@ -1,5 +1,11 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 19 December 2026 — Rolling HP and Paladin recovery
+
+Apply mitigated hits immediately to a target HP floor of zero. Discard overkill. Visible life drains smoothly at 20% of maximum per simulation second, including in safety. Healing retains its delivery speed and raises target HP first. AI healing uses target HP. Phases and offensive thresholds use visible life. Combatants can act until visible zero, when defeat and rewards resolve. At target zero, exclude ordinary direct targeting and further damage. Enemy Rogue maneuvers retain their targeting exception. A rescue restores ordinary targeting. Use layered bars without animation effects or skulls. Older v4 saves begin with no pending damage.
+
+Joel explicitly approved separate base cooldowns for Sanctuary Oath (14 seconds) and Last Bastion (20 seconds), superseding the shared Skill 8 lock. Preserve amounts and immediate wards. Capture living eligible allies at release with range and line of sight. Both healing amounts accrue independently over three and five seconds even after recipients move away. No change to other skill recovery.
+
 ## 17 December 2026 — Beginner Paladin Skill 1 and deliberate approach (#934)
 
 Owner reopens Skill 1 after beginner play. Radiant Strike: projectile reach 190 distinct from sword 120, 2s base recovery, eligible-contact native Concussion 1.5–2.9s. Radiant Cross: 5s independent recovery, selected eligible enemy first even out of reach, otherwise nearest eligible visible foe; deliberate approach until effective footprint, no cooldown on cancelled or no lawful target. Manual movement cancels approach for deliberate skills; preserve native navigation, queued movement safeguards, passive basic and reactive behavior. Earlier target-free/no-pursuit proposals superseded. Existing damage, preparation, geometry, protections retained; Slow separate #940, mana disabled. [Governing handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) records source and validation. No release authority.

@@ -298,9 +298,7 @@
           healMastery = 1 + tier * R.balance.companions.mastery.nativeDamagePerTier,
           wardMastery = Math.min(0.75, (def.ward || 0) + tier * 0.005);
         if (u.hp > 0 && def.heal) {
-          u.hp = Math.min(
-            u.maxHp,
-            u.hp + this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount'),
+          this.healHp(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount'),
           );
           this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' });
         }
@@ -315,10 +313,7 @@
           if (ally) {
             // One ally per contact, based on the pet's HP rather than the
             // recipient's pool; large hero HP cannot inflate the heal.
-            ally.hp = Math.min(
-              ally.maxHp,
-              ally.hp +
-                this.petCriticalConsequence(criticalReceipt, u.maxHp * def.allyHeal * healMastery, 'healAmount'),
+            this.healHp(ally, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.allyHeal * healMastery, 'healAmount'),
             );
             this.event('heal', {
               x: ally.x,
