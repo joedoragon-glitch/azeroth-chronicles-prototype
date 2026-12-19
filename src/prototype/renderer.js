@@ -1335,12 +1335,19 @@
       }
       ctx.fillStyle = '#0c1a19dd';
       ctx.fillRect(left - 2, y - 2, w + 4, 8);
-      ctx.fillStyle = '#5a645b';
+      ctx.fillStyle = '#20302c';
       ctx.fillRect(left, y, w, 4);
-      ctx.fillStyle = renderKind === 'enemy' ? '#e87966' : '#91d59c';
-      ctx.fillRect(left, y, w * Math.max(0, Math.min(1, e.hp / e.maxHp)), 4);
+      const visibleWidth = w * Math.max(0, Math.min(1, e.hp / e.maxHp));
+      const safeWidth = e.hpTarget == null ? visibleWidth :
+        Math.min(visibleWidth, w * e.hpTarget / e.maxHp);
+      ctx.fillStyle = '#76bf92';
+      ctx.fillRect(left, y, safeWidth, 4);
+      if (visibleWidth > safeWidth) {
+        ctx.fillStyle = e.hpTarget === 0 ? '#e45b52' : '#efb447';
+        ctx.fillRect(left + safeWidth, y, visibleWidth - safeWidth, 4);
+      }
       ctx.fillStyle = '#ffffff77';
-      ctx.fillRect(left, y, w * Math.max(0, Math.min(1, e.hp / e.maxHp)), 1);
+      ctx.fillRect(left, y, visibleWidth, 1);
       if (e.veraEquipment) {
         ctx.fillStyle = '#3c3025dd';
         ctx.fillRect(left, y + 7, w, 3);

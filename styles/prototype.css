@@ -2332,3 +2332,9 @@ body.menu-open #gpu-renderer-trial.recovery-paused {
 #modal[data-view='atlas'] .atlas-symbols .quest { color:#a4ffe5; }
 #modal[data-view='atlas'] .atlas-ground { box-shadow:inset 0 0 24px #20192b69; }
 body[data-experience] #modal[data-view='atlas'] #modal-description .atlas-pin:not(:focus-visible,:hover) { outline: none; }
+
+/* Shared desktop and phone HP layer, drawn by the existing HUD update. */
+#hero-stats .resource-line.health i {
+  background: linear-gradient(to right, #76bf92 var(--safe), var(--pending) var(--safe),
+    var(--pending) var(--fill), #20302c var(--fill));
+}

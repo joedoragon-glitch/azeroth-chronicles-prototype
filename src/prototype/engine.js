@@ -562,11 +562,11 @@
         (!this.enemyHealLeader(healer) ||
           (healer.type !== 'boss' && (healer.captain || healer.roomCaptain)))
       )
-        return u.hp > 0 && u.maxHp > 0 && u.hp < u.maxHp;
+        return u.hp > 0 && u.maxHp > 0 && this.targetHp(u) < u.maxHp;
       if (healer && healer.type !== 'boss' && u.type !== 'boss' && this.enemyHealLeader(u))
-        return u.hp > 0 && u.hp / u.maxHp <= cfg.captain.threshold;
+        return u.hp > 0 && this.targetHp(u) / u.maxHp <= cfg.captain.threshold;
       return (
-        u.hp / u.maxHp <= (this.tacticalRogueRegroup(u) ? cfg.regroupThreshold : cfg.threshold)
+        this.targetHp(u) / u.maxHp <= (this.tacticalRogueRegroup(u) ? cfg.regroupThreshold : cfg.threshold)
       );
     }
     enemySupportHeal(e) {
@@ -595,7 +595,7 @@
         return false;
       const inReach = (u) =>
           u.hp > 0 &&
-          u.hp < u.maxHp &&
+          this.targetHp(u) < u.maxHp &&
           !u.supportHeal &&
           dist(e, u) <= cfg.range &&
           (e === u || this.line(e, u)),
@@ -624,7 +624,7 @@
           e.captain ||
           e.roomCaptain ||
           (e.form === 'ringleader' && !e.hybrid),
-        self = selfReady && selfAllowed && inReach(e) && e.hp / e.maxHp <= cfg.threshold ? e : null,
+        self = selfReady && selfAllowed && inReach(e) && this.targetHp(e) / e.maxHp <= cfg.threshold ? e : null,
         targets = self ? [...injured, self] : injured;
       if (!targets.length) return false;
       const multiplier = this.enemyHealMultiplier(e);
@@ -650,10 +650,10 @@
               ? cfg.captain.duration
               : cfg.duration,
           amount = buffed
-            ? target.maxHp - target.hp
+            ? target.maxHp - this.targetHp(target)
             : captainRecipient
-              ? (target.maxHp - target.hp) * cfg.captain.missingFraction
-              : Math.min(target.maxHp - target.hp, target.maxHp * cfg.fraction * multiplier);
+              ? (target.maxHp - this.targetHp(target)) * cfg.captain.missingFraction
+              : Math.min(target.maxHp - this.targetHp(target), target.maxHp * cfg.fraction * multiplier);
         if (!(amount > 0) || !Number.isFinite(amount)) continue;
         // The first actual eligible treatment commits the whole cast.
         // A single immutable World decision is shared by every original
@@ -737,10 +737,10 @@
         e.hybridSelfHeal ||
         (e.hybridSelfHealCd || 0) > 0 ||
         !(e.maxHp > 0) ||
-        e.hp / e.maxHp > cfg.threshold
+        this.targetHp(e) / e.maxHp > cfg.threshold
       )
         return false;
-      const amount = Math.min(e.maxHp - e.hp, e.maxHp * cfg.fraction);
+      const amount = Math.min(e.maxHp - this.targetHp(e), e.maxHp * cfg.fraction);
       if (!(amount > 0)) return false;
       e.hybridSelfHeal = {
         source: e.id,
@@ -782,11 +782,11 @@
         return;
       }
       const step = Math.min(dt, h.seconds),
-        amount = Math.min(e.maxHp - e.hp, (h.remaining * step) / h.seconds);
-      if (amount > 0) e.hp = Math.min(e.maxHp, e.hp + amount * this.rogueEnemyHealingFactor(e));
+        amount = Math.min(e.maxHp - this.targetHp(e), (h.remaining * step) / h.seconds);
+      if (amount > 0) this.healHp(e, amount * this.rogueEnemyHealingFactor(e));
       h.remaining = Math.max(0, h.remaining - Math.max(0, amount));
       h.seconds = Math.max(0, h.seconds - step);
-      if (h.seconds <= 0 || h.remaining <= 0 || e.hp >= e.maxHp) delete e.hybridSelfHeal;
+      if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e.hybridSelfHeal;
     }
     enemySupportApproach(e, dt) {
       const cfg = R.enemySupportHealing;
@@ -817,7 +817,7 @@
             dist(e, u) > cfg.range &&
             dist(e, u) <= cfg.range + 210,
         )
-        .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || this.idOrder(a, b))[0];
+        .sort((a, b) => this.targetHp(a) / a.maxHp - this.targetHp(b) / b.maxHp || this.idOrder(a, b))[0];
       // The previous full-route feasibility check duplicated follow()'s
       // route, causing the measured Treasury healer frame spike.
       // A pending bounded path is not a failed support attempt.
@@ -854,11 +854,11 @@
         return;
       }
       const step = Math.min(dt, h.seconds),
-        amount = Math.min(e.maxHp - e.hp, (h.remaining * step) / h.seconds);
-      if (amount > 0) e.hp = Math.min(e.maxHp, e.hp + amount * this.rogueEnemyHealingFactor(e));
+        amount = Math.min(e.maxHp - this.targetHp(e), (h.remaining * step) / h.seconds);
+      if (amount > 0) this.healHp(e, amount * this.rogueEnemyHealingFactor(e));
       h.remaining = Math.max(0, h.remaining - Math.max(0, amount));
       h.seconds = Math.max(0, h.seconds - step);
-      if (h.seconds <= 0 || h.remaining <= 0 || e.hp >= e.maxHp) delete e.supportHeal;
+      if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e.supportHeal;
     }
     event(type, data = {}) {
       if (type === 'companionSkill' && this.s.mode === 'developer')
@@ -2811,11 +2811,11 @@
         return false;
       this.clearTonic();
       this.hero.supportEffects = [];
-      this.hero.hp = this.hero.maxHp;
+      this.restoreFullHp(this.hero);
       if (R.resourceMode.manaEnabled) this.hero.mp = this.hero.maxMp;
       for (const u of this.activeParty())
         if (u.hp > 0) {
-          u.hp = u.maxHp;
+          this.restoreFullHp(u);
           u.supportEffects = [];
         }
       this.s.finalRestCompleted = true;
@@ -2847,11 +2847,11 @@
       }
       this.clearTonic();
       this.hero.supportEffects = [];
-      this.hero.hp = this.hero.maxHp;
+      this.restoreFullHp(this.hero);
       if (R.resourceMode.manaEnabled) this.hero.mp = this.hero.maxMp;
       for (const u of this.activeParty())
         if (u.hp > 0) {
-          u.hp = u.maxHp;
+          this.restoreFullHp(u);
           u.supportEffects = [];
         }
       this.s.restCooldown = 90;
@@ -3522,6 +3522,7 @@
       for (const z of Object.values(this.s.zones)) {
         z.enemies = z.enemies.filter((e) => !e.summon);
         for (const e of z.enemies) {
+          if (e.hpTarget != null && z !== this.zone()) e.hpRollLeftAt ??= this.s.time;
           const thornReturn =
             e.family === 'thorn' && e.type === 'boss' && (e.aggro || e.returning || e.thornReturn);
           this.clearEncounterState(e);
@@ -3539,7 +3540,7 @@
           e.rangedAim = null;
           e.frozen = false;
           delete e.rogueDustCoverUntil;
-          if (e.hp > 0 && !e.surrendered) {
+          if (e.hp > 0 && !e.surrendered && e.hpTarget == null) {
             if (!((['thorn', 'cindermaw'].includes(e.family) && e.type === 'boss') || e.veraEscort))
               Object.assign(e, e.home);
             e.hp = e.baseHp;
@@ -3881,11 +3882,11 @@
           )
             return false;
           this.s.fountains[this.s.zone] = true;
-          this.hero.hp = Math.min(this.hero.maxHp, this.hero.hp + 0.6 * this.hero.maxHp);
+          this.healHp(this.hero, 0.6 * this.hero.maxHp);
           if (R.resourceMode.manaEnabled)
             this.hero.mp = Math.min(this.hero.maxMp, this.hero.mp + 0.6 * this.hero.maxMp);
           this.activeParty().forEach((u) => {
-            if (u.hp > 0) u.hp = Math.min(u.maxHp, u.hp + 0.6 * u.maxHp);
+            if (u.hp > 0) this.healHp(u, 0.6 * u.maxHp);
           });
           return true;
         default:
@@ -3944,8 +3945,8 @@
       const d = this.s.discovered, p = this.s.quests['quest-barracks'];
       if (!p.recallPracticed && d['npe:v1:recallBriefed']) return null;
       const refugeVisited = d['vale:refuge-help:rest'] === true;
-      const wounded = this.hero.hp < this.hero.maxHp ||
-        this.activeLivingParty().some(u => u.hp < u.maxHp);
+      const wounded = this.targetHp(this.hero) < this.hero.maxHp ||
+        this.activeLivingParty().some(u => this.targetHp(u) < u.maxHp);
       if (!refugeVisited && wounded && p.captainBriefed && (d['npe:v1:basic'] || d['npe:v1:manual']) &&
           (this.hero.class !== 'rogue' || d['npe:v1:firstCharm']) &&
           (this.inTownProtection() || (d['npe:v1:tap'] && d['npe:v1:charged'])))
@@ -4300,7 +4301,7 @@
           );
         return;
       }
-      this.hero.hp = this.hero.maxHp;
+      this.restoreFullHp(this.hero);
       if (R.resourceMode.manaEnabled) this.hero.mp = this.hero.maxMp;
       this.hero.tonic = false;
       this.hero.immune = 0;
@@ -4859,6 +4860,16 @@
       this.advancePartyChargeClock(dt);
       dt = Math.min(dt, 0.1);
       this.s.time += dt;
+      const previousDeaths = this.s.statistics.deaths;
+      this.advanceOathHeals(this.hero, dt);
+      this.rollHp(this.hero, dt);
+      if (this.s.statistics.deaths !== previousDeaths || this.s.challenge?.pending || this.s.challenge?.gameOver) return;
+      for (const ally of this.s.party) {
+        this.advanceOathHeals(ally, dt);
+        this.rollHp(ally, dt);
+      }
+      const escort = this.zone().escort;
+      if (escort?.hpTarget != null) this.rollHp(escort, dt);
       if (this.s.recallActive) {
         if (!Number.isFinite(this.s.recallExpiresAt))
           this.s.recallExpiresAt = this.s.time + R.companionRecall.durationSeconds;
@@ -5062,7 +5073,7 @@
         const [tx, ty] = D.towns[this.regionIndex()];
         if (dist(h, { x: tx, y: ty }) < this.townSafetyRadius('healing')) {
           this.setRefuge(this.s.zone, 'rest');
-          if (!this.refugeThreat()) h.hp = Math.min(h.maxHp, h.hp + 8 * dt);
+          if (!this.refugeThreat()) this.healHp(h, 8 * dt);
         }
         for (const n of z.npcs.filter((n) => n.kind === 'landmark' || n.sideDungeon))
           if (dist(h, n) < 120) {
@@ -5316,7 +5327,7 @@
         e.cd = Math.min(e.cd, 0.15);
         e.specialCd = 0;
       } else if (phase.kind === 'molt') {
-        e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.5);
+        this.healHp(e, e.maxHp * 0.5);
         e.captainPhaseMove = 1.2;
         e.specialCd = 0;
       } else if (phase.kind === 'howl') {
@@ -5443,6 +5454,7 @@
     }
     // A single lawful free-decision predicate for basic and special targeting.
     enemyTauntTargetAllowed(e, territory = null) {
+      if (this.hero.hpTarget === 0) return false;
       territory ??= e.type === 'boss'
             ? this.isDungeon()
               ? 1800
@@ -6375,6 +6387,7 @@
       return false;
     }
     tacticalFieldSurrenderEligible(e) {
+      if (e?.hpTarget === 0) return false;
       // Pilot: only ordinary unsummoned roaming field enemies. Named posts,
       // dungeon/treasury guardians, scripted captains and bosses retain their
       // existing victory, specialist, reward and respawn contracts.
@@ -6855,7 +6868,7 @@
         threat = this.tacticalHighestThreatTarget(e, fallback),
         closeTargets =
           signature && ['scatter', 'sweep'].includes(signature.effect)
-            ? this.combatTargets()
+            ? this.combatTargets(true)
                 .filter(
                   (unit) => unit.hp > 0 && dist(unit, e) <= signature.radius && this.line(e, unit),
                 )
@@ -7032,7 +7045,7 @@
             !u.cinderDelegate &&
             dist(u, e) <= cfg.radius,
         ),
-        party = this.combatTargets();
+        party = this.combatTargets(true);
       if (!this._tacticalCinderResponses) this._tacticalCinderResponses = new Map();
       const admitted = () =>
         [...this._tacticalCinderResponses.values()].filter(
@@ -7341,10 +7354,18 @@
       return true;
     }
     tacticalResolveRogueMove(e, move) {
+      this._resolvingRogueMove = true;
+      try {
+        return this.resolveRogueContact(e, move);
+      } finally {
+        this._resolvingRogueMove = false;
+      }
+    }
+    resolveRogueContact(e, move) {
       const target =
         move.targetId === 'hero'
           ? this.hero
-          : this.combatTargets().find((u) => u !== this.hero && u.id === move.targetId);
+          : this.combatTargets(true).find((u) => u !== this.hero && u.id === move.targetId);
       if (move.mobileRogueCast) {
         // Targeted Rogue actions must still be in the caster's actual reach
         // on release. Reanchoring the target marker alone cannot create
@@ -7396,7 +7417,7 @@
             hero = this.hero,
             zone = this.zoneId,
             deaths = this.s.statistics.deaths;
-          for (const unit of this.combatTargets()) {
+          for (const unit of this.combatTargets(true)) {
             if (
               unit.hp <= 0 ||
               this.distanceToSegment(unit, start, move) > R.combatGeometry.lineHalfWidth ||
@@ -7430,7 +7451,7 @@
         }
         // Ordinary ground-marked basics cover the entire fixed warning circle.
         // Actor-only elite basics retain their targeted, reach-limited contract.
-        const victims = (move.mobileRogueCast ? [target] : this.combatTargets()).filter(
+        const victims = (move.mobileRogueCast ? [target] : this.combatTargets(true)).filter(
           (unit) => unit && unit.hp > 0 && dist(unit, move) <= move.radius && this.line(e, unit),
         );
         if (!victims.length) return;
@@ -7535,7 +7556,7 @@
       const startingHero = this.hero,
         startingZone = this.zoneId,
         startingDeaths = this.s.statistics.deaths;
-      for (const unit of this.combatTargets().filter(inside)) {
+      for (const unit of this.combatTargets(true).filter(inside)) {
         const knockbackReceipt = {};
         if (
           !this.hitParty(
@@ -7738,9 +7759,17 @@
         deaths = this.s.statistics.deaths,
         nightTempo = this.nightTempo(),
         hasWoundedAllies = z.enemies.some(
-          (u) => u.hp > 0 && u.hp < u.maxHp && !u.neutral && !u.returning,
+          (u) => u.hp > 0 && this.targetHp(u) < u.maxHp && !u.neutral && !u.returning,
         );
       for (const e of [...z.enemies]) {
+        if (e.hpTarget != null && !e.neutral) {
+          // Settle time away on the owning map so kills never pay in another region.
+          const elapsed = e.hpRollLeftAt == null ? dt : Math.max(dt, this.s.time - e.hpRollLeftAt);
+          delete e.hpRollLeftAt;
+          this.rollHp(e, elapsed, true);
+          if (this.zone() !== z || this.s.statistics.deaths !== deaths) return;
+          if (e.hp <= 0) continue;
+        }
         // Surrendered actors remain alive and visible but never tick hostile
         // casts, damage-over-time, healing, pursuit or regroup logic.
         if (e.surrendered && e.neutral) continue;
@@ -7867,7 +7896,7 @@
           continue;
         }
         e.slow = Math.max(0, e.slow || 0);
-        if (!e.aggro && !e.eliteNightBonus) {
+        if (!e.aggro && !e.eliteNightBonus && e.hpTarget == null) {
           const m = this.multipliers(),
             ratio = e.hp / e.maxHp;
           e.maxHp = e.baseHp * m.hp;
@@ -8068,6 +8097,14 @@
           !this.updateVeraEscort(e, dt)
         )
           this.updateIdleWander(e, dt);
+        // A dying hero can still be selected by a Rogue maneuver. Keep
+        // existing warnings ticking even if every potential victim is dying.
+        if (!target || target.hpTarget === 0) target = candidates[0] || this.hero;
+        if (!candidates.length && !e.telegraph && !e.rangedAim && !e.motion) {
+          if (e.returning) this.disengage(e, dt);
+          else if (e.aggro && !this.mageSilenceActive(e)) this.tacticalAutoRogue(e, this.hero);
+          continue;
+        }
         // Keep native reference for fixed and victim-specific boss mechanics.
         // Target-selectable specials resolve lawful taunt at cast selection.
         const scriptedBossTarget = target;
@@ -8087,7 +8124,7 @@
         // A live deadline alone must not suppress native attacker selection.
         const validTaunt = this.enemyTauntTargetAllowed(e, territory);
         if (validTaunt) target = this.hero;
-        if (e.guard && !e.ranged && this.hero.hp > 0) {
+        if (e.guard && !e.ranged && this.hero.hp > 0 && this.hero.hpTarget !== 0) {
           const screenFor = z.enemies.find(
             (u) => u !== e && u.guard && u.pack === e.pack && u.ranged && u.hp > 0,
           );
@@ -8136,7 +8173,7 @@
                 ? this.hero
                 : this.activeLivingParty().find((unit) => unit.id === alert.source);
             if (
-              attacker?.hp > 0 &&
+              attacker?.hp > 0 && attacker.hpTarget !== 0 &&
               this.tacticalRogueLeashAllows(e, attacker, territory) &&
               this.enemyRangedLine(e, attacker) &&
               (this.isDungeon() ||
@@ -8229,7 +8266,7 @@
             const castTarget =
               e.telegraph.targetId === 'hero'
                 ? this.hero
-                : this.combatTargets().find((u) => u.id === e.telegraph.targetId);
+                : this.combatTargets(true).find((u) => u.id === e.telegraph.targetId);
             if (castTarget?.hp > 0 && this.line(e, castTarget)) {
               const gap = dist(e, castTarget),
                 rangedCast = !!e.ranged && !e.hybrid,
@@ -8506,7 +8543,7 @@
           const alert = this.enemyUnderFireAlert(e);
           const attacker = alert?.source === 'hero' ? this.hero :
             this.activeLivingParty().find((unit) => unit.id === alert?.source);
-          if (this.tacticalFieldSurrenderEligible(e) && attacker?.hp > 0 &&
+          if (this.tacticalFieldSurrenderEligible(e) && attacker?.hp > 0 && attacker.hpTarget !== 0 &&
               dist(attacker, e) <= 480 &&
               this.tacticalRogueLeashAllows(e, attacker, territory) &&
               this.enemyRangedLine(e, attacker) &&
@@ -8638,8 +8675,10 @@
       e.sequence = [];
       e.motion = null;
       e.rangedAim = null;
-      e.hp = e.baseHp;
-      e.maxHp = e.baseHp;
+      if (e.hpTarget == null) {
+        e.hp = e.baseHp;
+        e.maxHp = e.baseHp;
+      }
       delete e.supportHeal;
       delete e.hybridSelfHeal;
       e.hybridSelfHealCd = 0;
@@ -9078,7 +9117,7 @@
           continue;
         }
         z.packTimers[pack] = (z.packTimers[pack] || 0) + dt;
-        if (z.packTimers[pack] >= 60) {
+        if (z.packTimers[pack] >= 60 && !members.some(e => e.hpTarget != null)) {
           for (const e of members) {
             // The ordinary offscreen pack renewal represents a new encounter;
             // the old surrender is never revoked while the party is nearby.

@@ -1502,10 +1502,10 @@
     'Rush to a foe and strike': 'Acércate rápidamente a un enemigo y golpea',
     'Vanguard Impact: rush + short push wave': 'Vanguard Impact: avance y onda de empuje corta',
     'Oath Strike: wider damage and radial knockback': 'Oath Strike: más área de daño y empuje radial',
-    'Holy area damage, party healing and protective ward':
-      'Daño sagrado en área, curación del grupo y barrera protectora',
-    'Last Bastion: bigger blast, party healing, ward and partial cleanse':
-      'Último Bastión: más área, curación del grupo, barrera y purificación parcial',
+    'Holy area damage, party healing over 3s and immediate ward':
+      'Daño sagrado en área, curación del grupo durante 3 s y barrera inmediata',
+    'Last Bastion: bigger blast, party healing over 5s, ward and partial cleanse':
+      'Último Bastión: más área, curación del grupo durante 5 s, barrera y purificación parcial',
     'Wards resist new Slow, knockback and Concussion. Last Bastion shortens existing Slow and Concussion without refunding debt. No immunity.':
       'Las barreras resisten nuevas ralentizaciones, empujes y conmociones. Último Bastión acorta las ralentizaciones y conmociones activas sin devolver deuda de reutilización. Sin inmunidad.',
     'Magic combo; third hit splashes': 'Combo mágico; el tercer golpe daña en área',
@@ -9929,7 +9929,7 @@
     );
   }
   function chargeHealNeeded() {
-    return [game.hero, ...game.activeLivingParty()].some((u) => u.hp > 0 && u.hp < u.maxHp);
+    return [game.hero, ...game.activeLivingParty()].some((u) => u.hp > 0 && game.targetHp(u) < u.maxHp);
   }
   function chargeRallyAvailable() {
     if (game.hero.class !== 'ranger') return false;
@@ -11629,8 +11629,8 @@
       '">' +
       Math.floor(h.gold).toLocaleString(language === 'es' ? 'es-ES' : 'en-US') +
       '</span></span><i style="--fill:' +
-      hp +
-      '%"></i>' +
+      hp + '%;--safe:' + (100 * game.targetHp(h) / h.maxHp) +
+      '%;--pending:' + (h.hpTarget === 0 ? '#e45b52' : '#efb447') + '"></i>' +
       (lowHP
         ? '<small class="hud-low-health" aria-label="' +
           (language === 'es' ? 'Salud baja' : 'Low health') +

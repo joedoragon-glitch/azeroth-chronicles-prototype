@@ -6622,6 +6622,7 @@
         maxTargets: 8,
         damage: 3,
         heal: 0.15,
+        healSeconds: 3,
         healStep: 0.01,
         wardReduction: 0.2,
         wardReductionStep: 0.015,
@@ -6639,6 +6640,7 @@
         maxTargets: 10,
         damage: 5.5,
         heal: 0.2,
+        healSeconds: 5,
         healStep: 0.015,
         wardReduction: 0.3,
         wardReductionStep: 0.02,
@@ -7097,6 +7099,7 @@
   // Live balance ownership. Arrays retain their original slot/tier indices and fallbacks.
   // Historical migration mappings and procedural coordinates intentionally remain separate.
   const balance = {
+    hpLossPerSecond: 0.20,
     mountedMovementMultiplier: 1.3,
     enemySpecialReachMultiplier: 1.2,
     // Approved hostile ranged BASIC reach is an absolute final distance, not

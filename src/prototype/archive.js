@@ -410,7 +410,7 @@
       topics: [
         [
           'Steel, wounds and armor',
-          'Armor takes the edge off a blow. Even a well-armored fighter can be wounded; immunity is what stops the hit entirely. Your companions rely on their own armor and any bonuses your training passes to them.',
+          'Armor takes the edge off a blow. Even a well-armored fighter can be wounded; immunity is what stops the hit entirely. Your companions rely on their own armor and any bonuses your training passes to them. Everyone loses up to 20% of maximum HP each second. Amber shows pending damage. Red means a fatal wound. Healing can still save you until the bar empties, even in town.',
           'Before shields and wards: max(3, incoming damage − armor × ' + number(game.armorEffectivenessFor(game.hero)) + '). Your armor: ' +
             number(game.armor()) +
             ', including equipment and reforges. Music, separate wards and Shield Stance then reduce damage in that order; immunity stops the hit.',
@@ -547,7 +547,7 @@
         5: 'Tap: holy area damage to 6 enemies. Charge Consecrated Wave: stronger holy damage and weaken up to 8.',
         6: 'Tap Vanguard Rush: approach and strike. Charge Vanguard Impact: rush, then push nearby enemies.',
         7: 'Tap: holy damage to 6 enemies. Charge Oath Strike: stronger holy damage and radial knockback of 150–220 units to up to 8.',
-        8: 'Tap Sanctuary Oath: heal self 15%–22% and nearby companions 8%–15%; ward 20%–30.5%, status resistance 20%–41% for 5–8.5s. Charge Last Bastion: heal self 20%–30.5% and companions 12%–22.5%; ward 30%–44%, status resistance 30%–58% for 7–12.25s; shorten existing Slow and Concussion once. Shared recovery (14s/20s). No immunity or cooldown-debt refund.',
+        8: 'Tap Sanctuary Oath: heal self 15%–22% and nearby companions 8%–15% over 3s; ward 20%–30.5%, status resistance 20%–41% for 5–8.5s. Charge Last Bastion: heal self 20%–30.5% and companions 12%–22.5% over 5s; ward 30%–44%, status resistance 30%–58% for 7–12.25s; shorten existing Slow and Concussion once. Separate cooldowns (14s/20s). Both heals continue together even after leaving range. No immunity or cooldown-debt refund.',
       },
       mage: {
         1: 'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike every foe along a broad, obstacle-limited line.',
@@ -1083,7 +1083,7 @@
     "Weaken duration": "Duración de Debilitar",
     "Area hit / radial knockback": "Golpe de área / empuje radial",
     "Oath Strike: wider damage and radial knockback": "Golpe del Juramento: daño más amplio y empuje radial",
-    "Last Bastion: bigger blast, party healing, ward and partial cleanse": "Último Bastión: explosión mayor, curación de grupo, barrera y limpieza parcial",
+    "Last Bastion: bigger blast, party healing over 5s, ward and partial cleanse": "Último Bastión: explosión mayor, curación de grupo durante 5 s, barrera y limpieza parcial",
     "Wards resist new Slow, knockback and Concussion. Last Bastion shortens existing Slow and Concussion without refunding debt. No immunity.": "Las barreras resisten nuevas Ralentizaciones, empujes y Conmociones. Último Bastión acorta la Ralentización y la Conmoción activas sin devolver la deuda de reutilización. Sin inmunidad.",
     "Enemy damage reduced": "Reducción del daño enemigo",
     "Your / companion outgoing damage": "Daño infligido propio y aliado",
@@ -1279,8 +1279,8 @@
       ' El entrenamiento de maná mejora la recuperación, no la capacidad de tus reservas.',
     ' Cooldown training shortens the wait between skills.':
       ' El entrenamiento de recuperación reduce la espera entre habilidades.',
-    'Armor takes the edge off a blow. Even a well-armored fighter can be wounded; immunity is what stops the hit entirely. Your companions rely on their own armor and any bonuses your training passes to them.':
-      'La armadura amortigua los golpes, pero incluso un combatiente bien protegido puede resultar herido. Solo la inmunidad bloquea completamente un impacto. Tus compañeros dependen de su propia armadura y de las bonificaciones que les transmite tu entrenamiento.',
+    'Armor takes the edge off a blow. Even a well-armored fighter can be wounded; immunity is what stops the hit entirely. Your companions rely on their own armor and any bonuses your training passes to them. Everyone loses up to 20% of maximum HP each second. Amber shows pending damage. Red means a fatal wound. Healing can still save you until the bar empties, even in town.':
+      'La armadura amortigua los golpes, pero incluso un combatiente bien protegido puede resultar herido. Solo la inmunidad bloquea completamente un impacto. Tus compañeros dependen de su propia armadura y de las bonificaciones que les transmite tu entrenamiento. Todos pierden hasta el 20 % de sus PS máximos por segundo. El ámbar indica daño pendiente y el rojo, una herida mortal. Mientras quede vida, una cura puede salvarte incluso en el pueblo.',
     'Landing every blow at once gives less damage than you might expect. Your company’s blows are counted together against each foe, so another attacker does not bypass the reduction. Save your strongest volley for an exposed opening.':
       'Golpear todos a la vez puede causar menos daño del esperado. Los impactos de tu compañía se acumulan por enemigo, así que otro atacante no evita esa reducción. Reserva la descarga más fuerte para una oportunidad clara.',
     'Move and recover skill cooldowns more slowly, including skills used while already slowed.':
@@ -1328,8 +1328,8 @@
       'Toque: Avance de Vanguardia se acerca y golpea. Carga: Impacto de Vanguardia se abalanza y luego empuja a enemigos próximos.',
     'Tap: holy damage to 6 enemies. Charge Oath Strike: stronger holy damage and radial knockback of 150–220 units to up to 8.':
       'Toque: daño sagrado a hasta 6 enemigos. Carga: Golpe del Juramento causa más daño sagrado y empuja radialmente de 150 a 220 unidades a un máximo de 8.',
-    'Tap Sanctuary Oath: heal self 15%–22% and nearby companions 8%–15%; ward 20%–30.5%, status resistance 20%–41% for 5–8.5s. Charge Last Bastion: heal self 20%–30.5% and companions 12%–22.5%; ward 30%–44%, status resistance 30%–58% for 7–12.25s; shorten existing Slow and Concussion once. Shared recovery (14s/20s). No immunity or cooldown-debt refund.':
-      'Toque: Juramento del Santuario cura al paladín un 15 %–22 % y a compañeros cercanos un 8 %–15 %; barrera del 20 %–30,5 % y resistencia a efectos del 20 %–41 % durante 5–8,5 s. Carga: Último Bastión cura al paladín un 20 %–30,5 % y a compañeros un 12 %–22,5 %; barrera del 30 %–44 % y resistencia del 30 %–58 % durante 7–12,25 s; acorta una vez las ralentizaciones y conmociones activas. Recuperación compartida (14/20 s). Sin inmunidad ni devolución de deuda de reutilización.',
+    'Tap Sanctuary Oath: heal self 15%–22% and nearby companions 8%–15% over 3s; ward 20%–30.5%, status resistance 20%–41% for 5–8.5s. Charge Last Bastion: heal self 20%–30.5% and companions 12%–22.5% over 5s; ward 30%–44%, status resistance 30%–58% for 7–12.25s; shorten existing Slow and Concussion once. Separate cooldowns (14s/20s). Both heals continue together even after leaving range. No immunity or cooldown-debt refund.':
+      'Toque: Juramento del Santuario cura al paladín un 15 %–22 % y a compañeros cercanos un 8 %–15 % durante 3 s; barrera del 20 %–30,5 % y resistencia a efectos del 20 %–41 % durante 5–8,5 s. Carga: Último Bastión cura al paladín un 20 %–30,5 % y a compañeros un 12 %–22,5 % durante 5 s; barrera del 30 %–44 % y resistencia del 30 %–58 % durante 7–12,25 s; acorta una vez las ralentizaciones y conmociones activas. Recuperaciones independientes (14/20 s). Ambas curaciones continúan a la vez aunque salgas del alcance. Sin inmunidad ni devolución de deuda de reutilización.',
     'Tap Frost Bolt: damage and slow one foe for 2–2.2s. Charge Frost Burst: slow nearby enemies for 3.2–4.2s.':
       'Toque: Proyectil de Escarcha daña y ralentiza a un enemigo durante 2–2.2 s. Carga: Explosión de Escarcha ralentiza a los enemigos próximos durante 3.2–4.2 s.',
     'Tap Spell Interrupt: a fast dodgeable bolt cancels one prepared special on contact (not basic attacks or Rogue maneuvers) and temporarily blocks reuse of that boss or captain skill. Charge Silence Field: silence enemies and companions inside, and the caster for up to 0.75s.':

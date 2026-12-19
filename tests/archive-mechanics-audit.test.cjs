@@ -167,6 +167,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         }
         if (cls === 'paladin' && slot === 8) {
           const cfg = R.classUltimates.paladin[charged ? 'charged' : 'normal'];
+          g.advanceOathHeals(g.hero, cfg.healSeconds);
           near((g.hero.hp - 1) / g.hero.maxHp, cfg.heal + cfg.healStep * (rank - 1), 'Sanctuary/Last Bastion healing');
           near(g.activeWard(g.hero).reduction, cfg.wardReduction + cfg.wardReductionStep * (rank - 1), 'Native ward');
           has(card[1], pc(cfg.heal) + '%');
@@ -333,19 +334,19 @@ for (const cls of ['paladin', 'mage', 'ranger'])
 {
   const g = arena(),
     hero = g.hero;
-  hero.hp = hero.maxHp;
+  g.restoreFullHp(hero);
   const before = hero.hp,
     amount = 100;
   g.hitParty(hero, amount);
-  near(before - hero.hp, Math.max(3, amount - g.armor() * g.armorEffectivenessFor(hero)), 'Native armor formula');
+  near(before - g.targetHp(hero), Math.max(3, amount - g.armor() * g.armorEffectivenessFor(hero)), 'Native armor formula');
   has(topic(g, 'Steel, wounds and armor')[2], 'max(3, incoming damage − armor × 0.47)');
-  hero.hp = hero.maxHp;
+  g.restoreFullHp(hero);
   hero.shieldStance = 8;
   hero.shieldRank = 1;
   g.applyWard(hero, 'sanctuary', 0.2, g.s.time + 5);
   g.hitParty(hero, amount);
   near(
-    hero.maxHp - hero.hp,
+    hero.maxHp - g.targetHp(hero),
     Math.max(3, amount - g.armor() * g.armorEffectivenessFor(hero)) *
       0.8 * (1 - R.heroTactics.paladin.shield.reduction),
     'Ward then stance',
@@ -360,9 +361,9 @@ for (const cls of ['paladin', 'mage', 'ranger'])
   hero.shieldStance = 0;
   g.admitOpeningHeroAttack(e);
   g.engage(e, true);
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   g.damage(e, 100, 'hero');
-  near(hp - e.hp, 100 * R.balance.fortifications.incomingMultiplier, 'Fort incoming factor');
+  near(hp - g.targetHp(e), 100 * R.balance.fortifications.incomingMultiplier, 'Fort incoming factor');
   const text = topic(g, 'Fortified enemies and covering fire')[1];
   has(text, pc(1 - R.balance.fortifications.incomingMultiplier) + '% less damage');
   has(text, pc(R.balance.fortifications.rangeMultiplier - 1) + '% reach');
@@ -382,9 +383,9 @@ for (const cls of ['paladin', 'mage', 'ranger'])
     e.open = open;
     g.zone().enemies = [e];
     g.admitOpeningHeroAttack(e);
-    const hp = e.hp;
+    const hp = g.targetHp(e);
     g.damage(e, 100);
-    near(hp - e.hp, 100 * multiplier, 'Native shell/core multiplier');
+    near(hp - g.targetHp(e), 100 * multiplier, 'Native shell/core multiplier');
     has(topic(g, 'Openings and stubborn defenders')[1], pc(multiplier) + '%');
   }
 }
@@ -509,7 +510,7 @@ for (const manual of [false, true]) {
     e.aggro = true;
     e.hp = e.maxHp * 0.1;
     g.zone().enemies = [e];
-    const hp = e.hp;
+    const hp = g.targetHp(e);
     g.snapshotPassiveRegen(1);
     near(e.hp - hp, e.maxHp * p.cindermaw.soloRegen[form], 'Cindermaw solo rate');
     e.passiveRegenTotal = e.maxHp * p.cindermaw.bossHealCap[form];

@@ -869,7 +869,6 @@ body[data-experience='phone'][data-hud-style='adaptive'][data-hud-low-hp='true']
   #hero-stats
   .resource-line.health
   i {
-  background: linear-gradient(to right, #ec9c70 var(--fill), #493a38 var(--fill));
   border-color: #e3b0919e;
 }
 /* Phase 3: high-contrast notification rail for BOTH Classic and Adaptive.

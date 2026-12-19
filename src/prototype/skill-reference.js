@@ -51,8 +51,8 @@
       [
         'Sanctuary Oath',
         'Party ward / Last Bastion',
-        'Holy area damage, party healing and protective ward',
-        'Last Bastion: bigger blast, party healing, ward and partial cleanse',
+        'Holy area damage, party healing over 3s and immediate ward',
+        'Last Bastion: bigger blast, party healing over 5s, ward and partial cleanse',
         'Wards resist new Slow, knockback and Concussion. Last Bastion shortens existing Slow and Concussion without refunding debt. No immunity.',
       ],
     ],

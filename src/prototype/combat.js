@@ -99,9 +99,87 @@
         });
         return true;
       }
-      combatTargets() {
+      // hp is the visible, living value. Only an unsettled loss needs a
+      // second value in v4. A hit changes the destination exactly once.
+      targetHp(u) {
+        return u.hpTarget == null ? u.hp : Math.min(u.hp, u.hpTarget);
+      }
+      healHp(u, amount) {
+        if (!(u.hp > 0 && amount > 0)) return 0;
+        const before = this.targetHp(u);
+        const next = Math.min(u.maxHp, before + amount);
+        if (next >= u.hp) {
+          u.hp = next;
+          delete u.hpTarget;
+        } else u.hpTarget = next;
+        if (next > 0) this._fatalHits?.delete(u);
+        return next - before;
+      }
+      restoreFullHp(u) {
+        delete u.hpTarget;
+        this._fatalHits?.delete(u);
+        u.hp = u.maxHp;
+      }
+      startOathHeal(u, amount, seconds) {
+        if (!(u.hp > 0 && amount > 0)) return false;
+        (u.oathHeals ??= []).push({ remaining: amount, seconds });
+        this.event('heal', { skillPresentation: true, x: u.x, y: u.y,
+          resource: 'health', target: u === this.hero ? 'hero' : u.id });
+        return true;
+      }
+      advanceOathHeals(u, dt) {
+        const effects = u.oathHeals;
+        if (!effects) return;
+        for (let i = effects.length - 1; i >= 0; --i) {
+          const h = effects[i];
+          const paid = h.remaining * Math.min(1, dt / h.seconds);
+          this.healHp(u, paid);
+          h.seconds -= dt;
+          h.remaining -= paid;
+          if (h.seconds <= 1e-9 || h.remaining <= 0) effects.splice(i, 1);
+        }
+        if (!effects.length) delete u.oathHeals;
+      }
+      // Use simulation seconds, including when resting or travelling. A
+      // second hit never adds time. Reaching zero owns all death side effects.
+      rollHp(u, dt, enemy = false) {
+        if (u.hpTarget == null) return;
+        if (u.hp <= 0) {
+          delete u.hpTarget;
+          delete u.oathHeals;
+          return;
+        }
+        const next = u.hp - u.maxHp * R.balance.hpLossPerSecond * dt;
+        if (next > u.hpTarget + 1e-9) {
+          u.hp = next;
+          return;
+        }
+        u.hp = Math.min(u.hp, u.hpTarget);
+        delete u.hpTarget;
+        if (u.hp > 0) return;
+        if (u === this.hero && u.class === 'rogue' && !u.rogueEndureUsed) {
+          const endure = R.rogueHeroFoundation.endure;
+          u.hp = endure.floorHp;
+          u.rogueEndureUsed = true;
+          u.rogueEndureUntil = this.s.time + endure.duration;
+          this._fatalHits?.delete(u);
+          this.event('rogueEndure', { actor: 'hero', class: 'rogue', duration: endure.duration, hp: u.hp });
+          return;
+        }
+        delete u.oathHeals;
+        if (enemy) {
+          this.clearEnemyUnderFire(u);
+          this.kill(u);
+        } else {
+          const cause = this._fatalHits?.get(u);
+          this._fatalHits?.delete(u);
+          this.finishPartyDeath(u, cause);
+        }
+      }
+      combatTargets(rogueMove = false) {
         const z = this.s.zones[this.s.zone];
-        return [this.hero, ...this.activeLivingParty(), ...(z?.escort?.hp > 0 ? [z.escort] : [])];
+        const targets = [this.hero, ...this.activeLivingParty(), ...(z?.escort?.hp > 0 ? [z.escort] : [])];
+        return rogueMove ? targets : targets.filter(u => u.hpTarget !== 0);
       }
 
       // Passive basics assist active leader encounters but cannot start them.
@@ -504,7 +582,7 @@
             : e.captain || e.roomCaptain
               ? R.enemyRogueGeometry.acquisition.captain
               : R.enemyRogueGeometry.acquisition.other,
-          candidates = this.combatTargets().filter(
+          candidates = this.combatTargets(true).filter(
             (u) =>
               u.hp > 0 &&
               dist(e, u) <=
@@ -521,10 +599,10 @@
       }
 
       tacticalDirectTargetable(e) {
-        return !!e && (e.rogueDustCoverUntil || 0) <= (this.s.time || 0);
+        return !!e && e.hpTarget !== 0 && (e.rogueDustCoverUntil || 0) <= (this.s.time || 0);
       }
 
-      tacticalDropDustTarget(e) {
+      tacticalDropDustTarget(e, mortal = false) {
         if (!e?.id) return;
         // Direct target selection is invalid immediately, not merely at the
         // moment damage would land. Other foes remain auto-targetable.
@@ -534,7 +612,8 @@
           this.manualHeroTargetLocked = false;
           this.manualHeroTargetZone = null;
         }
-        if (this.hero.order?.type === 'attack' && this.hero.order.id === e.id)
+        if (this.hero.order?.tapEnemy === e.id ||
+            (this.hero.order?.type === 'attack' && this.hero.order.id === e.id))
           this.hero.order = null;
         if (this.basicComboTargetId === e.id) this.resetBasicCombo();
         for (const u of this.s.party) {
@@ -543,6 +622,11 @@
         if (this._tacticalPartyTargets)
           for (const [id, targetId] of this._tacticalPartyTargets)
             if (targetId === e.id) this._tacticalPartyTargets.delete(id);
+        if (mortal) {
+          if (this.hero.order?.type === 'skill-approach' && this.hero.order.id === e.id)
+            this.hero.order = null;
+          return;
+        }
         // Already launched single-target shots are abandoned. Area effects
         // retain their own hit geometry and remain able to damage the goblin.
         this.s.projectiles = this.s.projectiles.filter(
@@ -942,6 +1026,7 @@
           !e ||
           e.hp <= 0 ||
           e.neutral ||
+          e.hpTarget === 0 ||
           (!options?.area && !this.tacticalDirectTargetable(e)) ||
           this.peace ||
           (options?.automaticBasic && !this.automaticHeroTargetAllowed(e)) ||
@@ -1132,7 +1217,7 @@
         if (source === 'hero' && this.hero.class === 'rogue' && !options?.automaticBasic)
           amount *= 1 + (this.rogueSongBoon(this.hero, 'finale')?.specialDamage || 0);
         if ((e.fractureUntil || 0) > this.s.time) amount *= 1 + this.fractureState(e).fraction;
-        const actualDamage = Math.max(0, Math.min(e.hp, amount));
+        const actualDamage = Math.max(0, Math.min(this.targetHp(e), amount));
         // Resolve the Rogue's primary Charm after native hit/mitigation
         // gates but before HP loss, damage accounting and kill rewards.
         if (source === 'hero' && options?.automaticBasic && !options?.area &&
@@ -1142,10 +1227,12 @@
         return this.commitEnemyHpDamage(e, amount, source, origin, options);
       }
       commitEnemyHpDamage(e, amount, source, origin, options = null) {
-        const actualDamage = Math.max(0, Math.min(e.hp, amount));
+        const actualDamage = Math.max(0, Math.min(this.targetHp(e), amount));
         const reflected =
           !options?.impactDamage && e.captainProfile === 'supply-crown' && e.captainReflect > 0 ? actualDamage * 0.3 : 0;
-        e.hp = Math.max(0, e.hp - amount);
+        if (!(actualDamage > 0)) return false;
+        e.hpTarget = Math.max(0, this.targetHp(e) - amount);
+        if (!e.hpTarget) this.tacticalDropDustTarget(e, true);
         this.recordMarchesDamage(e, actualDamage);
         // Per-attack defensive patterns (Veteran's Instinct / Violation)
         // must not count dozens of HP-budget slices as distinct attacks.
@@ -1162,10 +1249,6 @@
         if (!options?.periodicDamage) this.effects.push({ type: 'hit', x: e.x, y: e.y, amount });
         if (options?.impactDamage && actualDamage > 0)
           this.event('impactDamage', { x: e.x, y: e.y, target: e.id, amount: actualDamage });
-        if (e.hp === 0) {
-          this.clearEnemyUnderFire(e);
-          this.kill(e);
-        }
         if (reflected > 0 && origin.hp > 0) this.hitParty(origin, reflected, 0, null, true);
         return true;
       }
@@ -1253,31 +1336,26 @@
             : ['soldier', 'archer', 'pet'].includes(u.type)
               ? this.companionArmor(u)
               : 5 + this.hero.level * 0.5;
-        const oldHp = u.hp;
+        const oldHp = this.targetHp(u);
         let mitigated = alreadyMitigated
           ? Math.max(0, amount)
           : Math.max(3, amount - armor * this.armorEffectivenessFor(u));
         if (!impactDamage) mitigated = this.defendedDamage(u, mitigated, true);
-        u.hp = Math.max(0, u.hp - mitigated);
-        if (
-          u === this.hero && u.class === 'rogue' && u.hp === 0 &&
-          u.rogueEndureUsed !== true && oldHp > 0
-        ) {
-          // Once per life is the conservative Phase-2 recovery policy; no
-          // unapproved 90s retrigger or automatic death is invented.
-          u.hp = R.rogueHeroFoundation.endure.floorHp;
-          u.rogueEndureUsed = true;
-          u.rogueEndureUntil = this.s.time + R.rogueHeroFoundation.endure.duration;
-          this.event('rogueEndure', { actor: 'hero', class: 'rogue', duration: 2, hp: u.hp });
-        }
-        const lostHp = Math.max(0, oldHp - u.hp);
+        if (oldHp <= 0) return !!this._resolvingRogueMove;
+        if (!(mitigated > 0)) return false;
+        u.hpTarget = Math.max(0, oldHp - mitigated);
+        const lostHp = Math.max(0, oldHp - u.hpTarget);
         if (skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = lostHp;
         if (impactDamage && lostHp > 0) {
           this.effects.push({ type: 'hit', x: u.x, y: u.y, amount: lostHp });
           this.event('impactDamage', { x: u.x, y: u.y, target: u === this.hero ? 'hero' : u.id, amount: lostHp });
         }
-        if (oldHp > u.hp && attacker) this.noteGatheringAttack(u, attacker);
-        this.recordPartyChargeDamage(u, oldHp - u.hp);
+        if (lostHp > 0 && attacker) this.noteGatheringAttack(u, attacker);
+        this.recordPartyChargeDamage(u, lostHp);
+        if (u === this.hero && u.hpTarget === 0) {
+          this._fatalHits ??= new WeakMap();
+          this._fatalHits.set(u, { source: rangedSourceId, damage: mitigated, hpBefore: oldHp });
+        }
         if (u === this.hero) this.recordDeveloperDamage('incoming', mitigated);
         if (R.resourceMode.manaEnabled && u === this.hero && manaDrain > 0)
           this.drainMana(u, manaDrain);
@@ -1292,13 +1370,13 @@
             manaDrain > 0 &&
             (source?.species === 'wraith' ||
               (source?.type === 'boss' && R.vitalitySiphon.bossFamilies.includes(source.family)));
-          if (source && source.hp > 0 && source.hp < source.maxHp && (cinder || spectral)) {
+          if (source && source.hp > 0 && this.targetHp(source) < source.maxHp && (cinder || spectral)) {
             const heal = Math.min(
-              source.maxHp - source.hp,
-              (oldHp - u.hp) * (cinder ? R.ashFeeding.healFraction : R.vitalitySiphon.healFraction),
+              source.maxHp - this.targetHp(source),
+              lostHp * (cinder ? R.ashFeeding.healFraction : R.vitalitySiphon.healFraction),
             );
             if (heal > 0) {
-              source.hp += heal;
+              this.healHp(source, heal);
               this.event(cinder ? 'ashFeeding' : 'lifeSiphon', {
                 source: source.id,
                 target: u === this.hero ? 'hero' : u.id,
@@ -1312,6 +1390,9 @@
           }
         }
         this.event('hurt', { x: u.x, y: u.y, target: u === this.hero ? 'hero' : u.id });
+        return true;
+      }
+      finishPartyDeath(u, cause) {
         if (u === this.hero && this.s.mode === 'developer' && u.hp === 0) {
           u.hp = u.maxHp;
           this.event('heal', { x: u.x, y: u.y, target: 'hero', amount: u.maxHp });
@@ -1326,7 +1407,7 @@
           // A fallen Rogue Charm frees its field slot, not its ownership.
           if (u !== this.hero) this.reserveFallenRogueCharm(u);
           if (u === this.hero)
-            this.die({ source: rangedSourceId, damage: mitigated, hpBefore: oldHp });
+            this.die(cause);
         }
         return true;
       }

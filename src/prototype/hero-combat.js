@@ -125,7 +125,7 @@
       tacticalSkillTarget(range, warningOnly = false) {
         const selected = this.selectedHeroTarget();
         const valid = (e) =>
-          e.hp > 0 &&
+          e.hp > 0 && e.hpTarget !== 0 &&
           !e.neutral &&
           !this.attackResetProtected(e) &&
           this.tacticalDirectTargetable(e) &&
@@ -264,7 +264,7 @@
             .enemies.filter(
               (enemy) =>
                 enemy !== target &&
-                enemy.hp > 0 &&
+                enemy.hp > 0 && enemy.hpTarget !== 0 &&
                 !enemy.neutral &&
                 !this.attackResetProtected(enemy) &&
                 dist(enemy, target) <= radius &&
@@ -358,7 +358,7 @@
           const center = hero.class === 'paladin' ? hero : target;
           const eligible = this.zone().enemies.filter(
             (e) =>
-              e.hp > 0 &&
+              e.hp > 0 && e.hpTarget !== 0 &&
               !e.neutral &&
               !this.attackResetProtected(e) &&
               dist(e, center) <= radius &&
@@ -398,9 +398,9 @@
             hits++;
           }
           if (hero.class === 'paladin') {
-            const beforeHeal = hero.hp;
-            hero.hp = Math.min(hero.maxHp, hero.hp + this.criticalHeroValue(charged ? null : criticalReceipt, hero.maxHp * (cfg.heal + cfg.healStep * steps), 'healAmount'));
-            healed = hero.hp > beforeHeal;
+            const seconds = cfg.healSeconds;
+            healed = this.startOathHeal(hero, this.criticalHeroValue(charged ? null : criticalReceipt,
+              hero.maxHp * (cfg.heal + cfg.healStep * steps), 'healAmount'), seconds);
             const living = [
               hero,
               ...this.activeLivingParty().filter(
@@ -411,26 +411,12 @@
             const until = this.s.time + this.criticalHeroValue(charged ? criticalReceipt : null,
               cfg.wardDuration + cfg.wardStep * steps, 'wardDuration');
             for (const ally of living) {
-              if (ally !== hero) {
-                const before = ally.hp;
-                ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * (cfg.allyHeal + cfg.allyHealStep * steps));
-                if (ally.hp > before) {
-                  healed = true;
-                  this.event('heal', { skillPresentation: true, x: ally.x, y: ally.y,
-                    resource: 'health', target: ally.id });
-                }
-              }
+              if (ally !== hero && this.startOathHeal(ally,
+                  ally.maxHp * (cfg.allyHeal + cfg.allyHealStep * steps), seconds)) healed = true;
               if (cfg.cleanse) this.shortenOrdinaryStatus(ally, resistance);
               this.applyWard(ally, charged ? 'lastBastion' : 'sanctuary',
                 cfg.wardReduction + cfg.wardReductionStep * steps, until, resistance);
             }
-            if (hero.hp > beforeHeal) this.event('heal', {
-              skillPresentation: true,
-              x: hero.x,
-              y: hero.y,
-              resource: 'health',
-              target: 'hero',
-            });
           }
         }
         const center = hero.class === 'paladin' ? hero : target;
@@ -475,7 +461,7 @@
         const start = { x: hero.x, y: hero.y };
         const radius = (cfg.radius || 0) + (cfg.radiusStep || 0) * steps;
         const eligible = (enemy, center = hero, range = radius) =>
-          enemy.hp > 0 &&
+          enemy.hp > 0 && enemy.hpTarget !== 0 &&
           !enemy.neutral &&
           !this.attackResetProtected(enemy) &&
           dist(enemy, center) <= range &&
@@ -715,7 +701,7 @@
             (e) =>
               e !== target &&
               (!automatic || this.automaticHeroTargetAllowed(e)) &&
-              e.hp > 0 &&
+              e.hp > 0 && e.hpTarget !== 0 &&
               !e.neutral &&
               dist(e, from) <= range &&
               Math.abs(delta(Math.atan2(e.y - from.y, e.x - from.x), angle)) <= halfAngle &&
@@ -796,7 +782,7 @@
         // Distinct tactical alternatives, not merely higher damage,
         // wider coverage or stronger versions of the same effect.
         switch (this.hero.class) {
-          case 'paladin': return slot === 1 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
+          case 'paladin': return slot === 1 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7 || slot === 8;
           case 'mage': return slot === 2 || slot === 3 || slot === 4 || slot === 6 || slot === 8;
           case 'ranger': return slot === 1 || slot === 4 || slot === 5 || slot === 7;
           case 'rogue': return slot === 3 || slot === 5 || slot === 8;
@@ -884,7 +870,7 @@
           enemy = this.zone().enemies.find(
             (e) =>
               e.id === id &&
-              e.hp > 0 &&
+              e.hp > 0 && e.hpTarget !== 0 &&
               !e.neutral &&
               !this.attackResetProtected(e) &&
               this.tacticalDirectTargetable(e) &&
@@ -907,7 +893,7 @@
         const enemies = this.zone()
           .enemies.filter(
             (e) =>
-              e.hp > 0 &&
+              e.hp > 0 && e.hpTarget !== 0 &&
               !e.neutral &&
               !this.attackResetProtected(e) &&
               this.tacticalDirectTargetable(e) &&
@@ -1037,7 +1023,7 @@
         // envelope and sight; do not seek unseen enemies across the map.
         const selected = this.selectedHeroTarget(),
           preferred = targetId ?? selected?.id,
-          eligible = e => e.hp > 0 && !e.neutral && !e.returning &&
+          eligible = e => e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
             !this.attackResetProtected(e) && this.tacticalDirectTargetable(e),
           chosen = this.zone().enemies.find(e => e.id === preferred && eligible(e));
         if (chosen && (chosen === selected || dist(this.hero, chosen) <= 680))
@@ -1053,7 +1039,7 @@
           arms = this.radiantCrossArms(f);
         const candidates = this.zone().enemies.filter(
           (e) =>
-            e.hp > 0 &&
+            e.hp > 0 && e.hpTarget !== 0 &&
             !e.neutral &&
             !e.returning &&
             !this.attackResetProtected(e) &&
@@ -1443,7 +1429,7 @@
           field.nextPulse = this.s.time + 0.65;
           if (this.inMillhavenSanctuary()) continue;
           const contacts = this.zone().enemies.filter((e) =>
-            e.hp > 0 && !e.neutral && !e.returning &&
+            e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
             !this.attackResetProtected(e) &&
             this.tacticalDirectTargetable(e) &&
             dist(e, this.hero) <= field.radius && this.line(this.hero, e))
@@ -1600,7 +1586,7 @@
           (charged && this.partyChargeRecovery(h) > 0) ||
           this.mageSilenceActive(h) || !this.skillReady(1, charged)) return false;
         const eligible = this.zone().enemies.filter((e) =>
-          e.hp > 0 && !e.neutral && !e.returning &&
+          e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
           !this.attackResetProtected(e) && this.tacticalDirectTargetable(e) &&
           dist(e, h) <= form.range && this.line(h, e),
         ),
@@ -1665,7 +1651,7 @@
           this.mageSilenceActive(h) || !this.skillReady(slot, charged))
           return false;
         const candidates = this.zone().enemies.filter((e) =>
-          e.hp > 0 && !e.neutral && !e.returning &&
+          e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
           !this.attackResetProtected(e) && this.tacticalDirectTargetable(e) &&
           dist(e, h) <= form.range && this.line(h, e));
         const locked = !!selected || targetId !== null && targetId !== undefined,
@@ -1881,7 +1867,7 @@
         const u = this.unit(profile.role, primary.x, primary.y);
         // Every legitimate Charm is a fully healed, immediately named ally.
         // Naming is automatic in both active-group and reserve admissions.
-        u.hp = u.maxHp;
+        this.restoreFullHp(u);
         u.icon = primary.icon;
         u.name = profile.typeName;
         u.customName = this.nextRogueCharmNickname();
@@ -1890,7 +1876,7 @@
         const friendly = this.charmedCompanionProfile(u);
         u.damage = friendly.damage;
         u.maxHp = this.companionMaxHp(u);
-        u.hp = u.maxHp;
+        this.restoreFullHp(u);
         u.active = this.activeParty().length < this.expeditionPartyCap();
         // No kill() call: no XP, loot, quests, streaks or death rewards.
         // Retire every active target pointer/order before detaching the foe.
@@ -1940,7 +1926,7 @@
         const selected = this.selectedHeroTarget(),
           preferred = targetId ?? selected?.id ?? this.basicComboTargetId ?? this.s.heroTarget,
           eligible = this.zone().enemies.filter((e) =>
-            e.hp > 0 && !e.neutral && !e.returning &&
+            e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
             this.automaticHeroTargetAllowed(e) && !this.attackResetProtected(e) &&
             this.tacticalDirectTargetable(e) &&
             dist(e, this.hero) <= cfg.range && this.line(this.hero, e),
@@ -1973,7 +1959,7 @@
           const max = combo.step === 3 ? cfg.finisherSecondaryCap : cfg.secondaryCap,
             radius = combo.step === 3 ? cfg.finisherSplashRadius : cfg.splashRadius;
           const secondary = this.zone().enemies.filter((e) =>
-            e !== primary && e.hp > 0 && !e.neutral && !e.returning &&
+            e !== primary && e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
             this.automaticHeroTargetAllowed(e) && !this.attackResetProtected(e) &&
             this.tacticalDirectTargetable(e) &&
             dist(e, this.hero) <= radius && this.line(this.hero, e),
@@ -2076,7 +2062,7 @@
               !this.hero.deathRollHeld && !this.hero.keeperHeld && !this.tacticalScatterState(this.hero) &&
               !this.s.challenge.pending && !this.s.challenge.gameOver && this.hero.hp > 0 &&
               (!charged || this.partyChargeRecovery(this.hero) <= 0)) {
-            const target = this.zone().enemies.find(e => e.id === targetId && e.hp > 0 &&
+            const target = this.zone().enemies.find(e => e.id === targetId && e.hp > 0 && e.hpTarget !== 0 &&
               !e.neutral && !this.attackResetProtected(e) && this.tacticalDirectTargetable(e));
             if (target && (dist(this.hero, target) > this.heroSkillRange(slot, charged) ||
                 !this.line(this.hero, target)))
@@ -2150,7 +2136,7 @@
           selected = this.selectedHeroTarget(),
           targets = this.zone().enemies.filter(
             (e) =>
-              e.hp > 0 &&
+              e.hp > 0 && e.hpTarget !== 0 &&
               !e.neutral &&
               (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e)) &&
               (!reactiveHawk || (e.id === targetId && !!this.hawkRetreatKind(e))) &&
@@ -2180,7 +2166,7 @@
               this.zone().enemies.some(
                 (e) =>
                   e.id === targetId &&
-                  e.hp > 0 &&
+                  e.hp > 0 && e.hpTarget !== 0 &&
                   !e.neutral &&
                   !this.attackResetProtected(e) &&
                   this.tacticalDirectTargetable(e),
@@ -2212,7 +2198,7 @@
           const wanted = this.zone().enemies.find(
             (e) =>
               e.id === preferredTargetId &&
-              e.hp > 0 &&
+              e.hp > 0 && e.hpTarget !== 0 &&
               !e.neutral &&
               !this.attackResetProtected(e) &&
               this.tacticalDirectTargetable(e),
@@ -2233,8 +2219,8 @@
         if (slot === 3 && this.hero.class === 'ranger') {
           const living = [this.hero, ...this.activeLivingParty()].filter((u) => u.hp > 0);
           if (isCharged) {
-            if (living.every((u) => u.hp >= u.maxHp)) return false;
-          } else if (this.hero.hp >= this.hero.maxHp) return false;
+            if (living.every((u) => this.targetHp(u) >= u.maxHp)) return false;
+          } else if (this.targetHp(this.hero) >= this.hero.maxHp) return false;
         }
         const mageInterrupt = slot === 3 && this.hero.class === 'mage' && !isCharged,
           interruptTarget = mageInterrupt
@@ -2548,7 +2534,7 @@
             // #464 physical Pinning Volley: preserve selection, original arrow
             // count and wall/contact checks. No critical status before impact.
             const foes = this.zone()
-              .enemies.filter((e) => e.hp > 0 && !e.neutral && inside(e) && this.line(this.hero, e))
+              .enemies.filter((e) => e.hp > 0 && e.hpTarget !== 0 && !e.neutral && inside(e) && this.line(this.hero, e))
               .sort((a, b) => this.idOrder(a, b));
             for (const foe of foes) {
               const distance = Math.max(1, dist(from, foe));
@@ -2589,7 +2575,7 @@
           }
           let hits = 0, primaryLanded = false;
           for (const e of this.zone()
-            .enemies.filter((e) => e.hp > 0 && !e.neutral && inside(e) && this.line(this.hero, e))
+            .enemies.filter((e) => e.hp > 0 && e.hpTarget !== 0 && !e.neutral && inside(e) && this.line(this.hero, e))
             .sort((a, b) => this.idOrder(a, b))) {
             if (this.damage(e, damage, 'hero', { area: true, encountersAtStart,
               skillShape: 'area', criticalExecution: criticalReceipt })) {
@@ -2665,7 +2651,7 @@
               for (const enemy of this.zone()
                 .enemies.filter(
                   (e) =>
-                    e.hp > 0 &&
+                    e.hp > 0 && e.hpTarget !== 0 &&
                     !e.neutral &&
                     !this.attackResetProtected(e) &&
                     dist(e, this.hero) <= reach &&
@@ -2764,10 +2750,10 @@
             );
             if (isCharged) {
               const targets = [this.hero, ...this.activeLivingParty()].filter(
-                (u) => u.hp > 0 && u.hp < u.maxHp,
+                (u) => u.hp > 0 && this.targetHp(u) < u.maxHp,
               );
               for (const u of targets) {
-                u.hp = Math.min(u.maxHp, u.hp + amount);
+                this.healHp(u, amount);
                 this.event('heal', {
                   skillPresentation: true,
                   x: u.x,
@@ -2793,7 +2779,7 @@
                 hits: targets.length,
               });
             } else {
-              this.hero.hp = Math.min(this.hero.maxHp, this.hero.hp + amount);
+              this.healHp(this.hero, amount);
               this.event('heal', {
                 skillPresentation: true,
                 x: this.hero.x,
@@ -2864,7 +2850,7 @@
                 ? this.zone()
                     .enemies.filter(
                       (e) =>
-                        e.hp > 0 &&
+                        e.hp > 0 && e.hpTarget !== 0 &&
                         !e.neutral &&
                         dist(e, target) <= radius &&
                         this.line(this.hero, e),
@@ -2933,7 +2919,7 @@
                 ? this.zone()
                     .enemies.filter(
                       (e) =>
-                        e.hp > 0 &&
+                        e.hp > 0 && e.hpTarget !== 0 &&
                         !e.neutral &&
                         dist(e, target) <= radius &&
                         this.line(this.hero, e),
@@ -3003,7 +2989,7 @@
           for (const e of this.zone()
             .enemies.filter(
               (e) =>
-                e.hp > 0 &&
+                e.hp > 0 && e.hpTarget !== 0 &&
                 !e.neutral &&
                 !this.attackResetProtected(e) &&
                 dist(e, this.hero) < (slot === 5 ? 350 : 500),

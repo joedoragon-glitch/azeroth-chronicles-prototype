@@ -498,7 +498,7 @@
             (this.hero.class === 'paladin' ? R.balance.classPassives.paladin.hpPerLevel : 0);
           // Keep dormant MP capacity age-correct for a future reactivation.
           this.hero.maxMp += R.manaBalance.perLevel;
-          this.hero.hp = this.hero.maxHp;
+          this.restoreFullHp(this.hero);
           if (R.resourceMode.manaEnabled) this.hero.mp = this.hero.maxMp;
           this.syncCompanionLevelStats();
           delete this.hero.potionEffect;
