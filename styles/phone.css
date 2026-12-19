@@ -192,22 +192,6 @@ body[data-experience='phone'] #touch-interact-button {
   color: #fce9bb;
   background: linear-gradient(155deg, #69563b, #3e392d);
 }
-body[data-experience='phone'] #order-button {
-  right: max(8px, var(--phone-safe-right, env(safe-area-inset-right)));
-  bottom: max(8px, var(--phone-safe-bottom, env(safe-area-inset-bottom)));
-  width: 96px;
-  min-height: 52px;
-  display: none;
-}
-body[data-experience='phone'].menu-open #order-button {
-  display: block;
-}
-body[data-experience='phone'].menu-open #touch-interact-button {
-  display: none;
-}
-body[data-experience='phone'].menu-open #movement {
-  z-index: 11;
-}
 body[data-experience='phone'] #modal {
   top: max(8px, var(--phone-safe-top, env(safe-area-inset-top)));
   right: max(8px, var(--phone-safe-right, env(safe-area-inset-right)));
@@ -488,8 +472,7 @@ body[data-experience='phone'] #joystick,
 body[data-experience='phone'] #recall-button,
 body[data-experience='phone'] #target-button,
 body[data-experience='phone'] #squad-button,
-body[data-experience='phone'] #touch-interact-button,
-body[data-experience='phone'] #order-button {
+body[data-experience='phone'] #touch-interact-button {
   transform: scale(var(--phone-ui-fit, 1));
   transform-origin: bottom left;
 }
@@ -771,13 +754,15 @@ body[data-experience='phone'] #modal[data-view='character'] #modal-description.s
   line-height: 1.35;
 }
 
-/* Optional floating joystick: unchanged fixed layout is the default and is
-   always restored for menu navigation. Phone fit scaling remains on transform. */
+/* Menu entries are direct touch targets. Hide the entire gameplay control
+   group, including Interact, until the final dialog closes. */
+body[data-experience='phone'].menu-open #movement {
+  display: none;
+}
 body[data-experience='phone'][data-joystick-mode='floating']:not(.menu-open) #movement {
   pointer-events: none;
 }
-body[data-experience='phone'][data-joystick-mode='floating']:not(.menu-open) #touch-interact-button,
-body[data-experience='phone'][data-joystick-mode='floating']:not(.menu-open) #order-button {
+body[data-experience='phone'][data-joystick-mode='floating']:not(.menu-open) #touch-interact-button {
   pointer-events: auto;
 }
 body[data-experience='phone'][data-joystick-mode='floating']:not(.menu-open) #joystick {
@@ -1304,7 +1289,7 @@ body[data-experience='phone'] #modal-actions output {
     );
   }
   body[data-experience='phone']:not(.title-active)
-    #modal[data-dialog-size='regular']:not([data-view='map']):not(
+    #modal[data-dialog-size='regular']:not([data-view='character']):not([data-view='map']):not(
       [data-view='archive-reading']
     ):not([data-view='archive-index']):not([data-view='archive-shelf']):not(
       [data-view='npc-service-catalog']
@@ -1358,9 +1343,7 @@ body[data-experience='phone'] #modal-actions output {
     );
   }
 
-  /* Gameplay service hubs: only comparable top-level choices use columns.
-     Rosters, equipment upgrades, NPC transaction catalogs and Keeper prose
-     must remain one-column, naturally scrollable content. */
+  /* Comparable services can share a row. Keep full readings scrollable. */
   body[data-experience='phone'] #modal[data-view='barracks-hub'],
   body[data-experience='phone'] #modal[data-view='npc-training-hub'] {
     width: min(
@@ -1698,7 +1681,7 @@ body[data-experience='phone'] #modal-actions output {
   }
   body[data-experience='phone'] #modal[data-view='character'] {
     width: min(
-      690px,
+      880px,
       calc(100vw - 20px - var(--phone-safe-left, 0px) - var(--phone-safe-right, 0px))
     );
   }
@@ -2026,22 +2009,26 @@ body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-vi
   font-size: var(--menu-detail-size);
 }
 
-/* In-game landscape menus, including nested dialogs, share the screen with
-   the 104px joystick and 96px Confirm button. Title menus hide both. */
+/* Landscape menus and submenus share the safe viewport. No thumb gutters. */
 @media (orientation: landscape) and (min-width: 560px) {
   body[data-experience='phone'].menu-open:not(.title-active) #modal {
     --menu-left: max(8px, var(--phone-safe-left, env(safe-area-inset-left, 0px)));
     --menu-right: max(8px, var(--phone-safe-right, env(safe-area-inset-right, 0px)));
-    --menu-edge: calc(104px * var(--phone-ui-fit, 1) + 8px);
     left: calc(50% + (var(--menu-left) - var(--menu-right)) / 2);
     right: auto;
-    max-width: calc(100vw - var(--menu-left) - var(--menu-right) - 2 * var(--menu-edge));
+    max-width: calc(100vw - var(--menu-left) - var(--menu-right));
   }
-  /* Use available panel width after safe areas, controls and density padding.
-     Keep one scroll position for Back, direct touch and joystick navigation. */
+  /* Keep one scrolling surface and the existing Back position. */
+  body[data-experience='phone'] #modal[data-view='character'][data-dialog-size],
+  body[data-experience='phone']:not(.title-active)
+    #modal:is([data-menu-layout='choices'], [data-menu-layout='form'], [data-view='barracks-hub'],
+      [data-view='npc-training-hub']):where(:not([data-menu-count='1'], [data-menu-count='2'])) {
+    width: min(880px, 100vw - 24px);
+  }
   body[data-experience='phone'] #modal[data-view^='quest-'][data-menu-layout='choices'] {
     width: min(880px, calc(100vw - 24px));
   }
+  body[data-experience='phone'] #modal[data-view='character'] #modal-content,
   body[data-experience='phone'] #modal[data-view='quest-overview'] #modal-content {
     display: flex;
     flex-wrap: wrap;
@@ -2049,24 +2036,38 @@ body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-vi
     align-content: flex-start;
     gap: 6px 14px;
   }
+  body[data-experience='phone'] #modal[data-view='character'] #modal-description,
   body[data-experience='phone'] #modal[data-view='quest-overview'] #modal-description {
     flex: 1 1 184px;
     min-width: 0;
     margin: 0;
     overflow-wrap: anywhere;
   }
+  body[data-experience='phone'] #modal[data-view='character'] #modal-actions,
   body[data-experience='phone'] #modal[data-view='quest-overview'] #modal-actions {
     flex: 2 1 268px;
     min-width: 0;
     grid-template-columns: minmax(0, 1fr);
   }
+  body[data-experience='phone'] #modal[data-view='character'] #modal-description {
+    flex: 1 1 300px;
+  }
+  body[data-experience='phone'] #modal[data-view='character'] #modal-description.skill-reference dd {
+    white-space: normal;
+  }
+  body[data-experience='phone'] #modal[data-view='character'] #modal-actions {
+    flex: 1 1 250px;
+  }
+  /* Long rosters and inventory lists can exceed the 12-choice classifier. */
+  body[data-experience='phone'] #modal[data-menu-layout='stack'][data-view='default']
+    #modal-actions:has(> button:nth-of-type(6)),
   body[data-experience='phone'] #modal[data-view='quest-list'] #modal-actions {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 242px), 1fr));
   }
   body[data-experience='phone'] #modal[data-view='quest-detail'] #modal-actions {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
   }
-  body[data-experience='phone'] #modal[data-view^='quest-'] #modal-actions button {
+  body[data-experience='phone'] #modal #modal-actions button {
     min-width: 0;
     overflow-wrap: anywhere;
   }

@@ -130,9 +130,9 @@ The owner's dev.308 iPhone screenshots show oversized Playtest tools content whi
 
 The Spanish Rogue screenshot showed one oversized card below a full-width introduction, mixed-language progress and overlapping touch controls. The Board and journal now place the story summary beside the objectives when the content area has at least 466 CSS px. Narrower panels stack. Rescue cards show the objective or resolved progress, including outstanding guardian requirements. Open the quest for the complete briefing, progress, Track quest and Navigate. Local and all-region side quests, completed lists and quest detail actions use wrapping grids. Back stays outside the single scrolling content area. No new quest state or changes to navigation, tutorial credit, rewards or persistence.
 
-Landscape phone play at widths of 560 CSS px and up reserves safe insets and room for the live menu joystick and Confirm across in-game dialogs and their submenus. Title screens have no such controls. Preserve the existing tap areas and let content wrap rather than reducing the type scale. Spanish quest counters, active status and rescue progress use localized text.
+Landscape phone menus at widths of 560 CSS px and up use the safe viewport. The later 18 December touch decision below removes the earlier reservation for joystick and Confirm. Preserve the existing tap areas and let content wrap rather than reducing the type scale. Spanish quest counters, active status and rescue progress use localized text.
 
-Source review only by owner direction. Device acceptance remains open for the Board and nested screens, including touch control clearance, scrolling, Back and the Spanish Rogue example. No merge or publication.
+Source review only by owner direction. Device acceptance remains open for the Board and nested screens, including direct selection, scrolling, Back and the Spanish Rogue example. No merge or publication.
 
 ## 18 December — desktop and Chromebook dialogs (#954)
 
@@ -143,3 +143,9 @@ Owner decision supersedes the former left-side desktop action panel. Center all 
 - Match the desktop class picker hierarchy in each density. Standard uses 20 px titles, 15 px labels and 13 px details. Compact retains its responsive title, 13.5 px buttons and 12 px details. Keep native text entry at 16 px and primary controls at least 44 px high. Existing HUD placement and saved preferences are unchanged.
 
 Desktop layout rules live in styles/desktop.css. Shared density rules still load in styles/phone.css. Source review only under the existing owner testing decision. Desktop and Chromebook visual and input acceptance remains open, including shorter windows, nested dialogs and Spanish text. The prior desktop Pixi loading timeout is a separate outstanding live check.
+
+## 18 December — direct touch throughout phone menus (#954)
+
+The shared menu actions already accept taps. Remove the redundant fixed menu joystick, its selection loop, the separate Confirm control and the two reserved side margins. Hide gameplay movement and Interact while any modal is open. Opening a submenu keeps them hidden. Closing the last dialog returns control to the existing gameplay input system. Keep Back, native controls, map taps, outside-tap dismissal rules, keyboard navigation, and explicit confirmations such as save replacement.
+
+Character stats and actions share a row in landscape when space permits. Larger lists, choices and forms can use the freed width. Maintain safe insets, content scrolling and compact prompts. Existing regression expectations updated to reflect the revised controls. No new tests or runs by owner direction. Actual phone acceptance remains pending.

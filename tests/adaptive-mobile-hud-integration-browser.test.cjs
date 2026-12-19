@@ -191,8 +191,8 @@ async function run(browserType, name, viewport, leftHand) {
     assert(gesture.moved.includes('translate(') && !gesture.moved.includes('translate(0px,0px)'),
       'floating gesture uses nonzero movement vector');
     await page.locator('#menu-button').tap();
-    assert.equal(await page.locator('#joystick').getAttribute('aria-hidden'), 'false',
-      'fixed joystick resumes in menus');
+    assert.equal(await page.locator('#joystick').getAttribute('aria-hidden'), 'true',
+      'menus hide gameplay movement');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#joystick').getAttribute('aria-hidden'), 'true');
     // The input preference is separate from the v4 save; both must survive refresh.

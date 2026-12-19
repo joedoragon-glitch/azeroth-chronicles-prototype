@@ -70,9 +70,8 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.evaluate(() => Prototype.game.hero.order), null, 'tap in thumb zone does not navigate');
       assert.equal(await page.locator('#menu-button').isVisible(), true);
       await page.locator('#menu-button').tap();
-      assert.equal(await page.locator('#joystick').evaluate((e) => getComputedStyle(e).opacity), '1',
-        'menu restores fixed joystick');
-      assert.equal(await page.locator('#joystick').getAttribute('aria-hidden'), 'false');
+      assert(await page.locator('#joystick').isHidden(), 'menus hide gameplay movement');
+      assert.equal(await page.locator('#joystick').getAttribute('aria-hidden'), 'true');
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#joystick').getAttribute('aria-hidden'), 'true');
       assert.deepEqual(errors, []);

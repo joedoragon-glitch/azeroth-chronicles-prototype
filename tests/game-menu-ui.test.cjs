@@ -461,7 +461,7 @@ for (const language of ['en', 'es']) {
   );
   assert(!joystickRow, 'Fixed gameplay has retired');
   assert.equal(s.Prototype.input.preferences.joystickMode, 'floating');
-  assert.equal(e.get('joystick').getAttribute('aria-hidden'), 'false', 'menus keep fixed navigation');
+  assert.equal(e.get('joystick').getAttribute('aria-hidden'), 'true', 'menus hide gameplay movement');
 
   const toggle = (en, es) => {
     const node = e.get('modal-actions').children.find(

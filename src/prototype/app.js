@@ -3902,8 +3902,8 @@
     openMenu(
       'Touch and mouse options',
       language === 'es'
-        ? 'Toca abajo a la izquierda y arrastra para moverte. En los menús, usa la palanca fija y Confirmar.'
-        : 'Touch the lower left and drag to move. Menus use the fixed stick and Confirm.',
+        ? 'Toca abajo a la izquierda y arrastra para moverte. En los menús, toca la opción que quieras.'
+        : 'Touch the lower left and drag to move. In menus, tap the option you want.',
       [
         menuControls.section('Touch controls'),
         menuControls.select(
@@ -3970,7 +3970,7 @@
   }
   function syncJoystickPresentation() {
     const invisible =
-      platform.mode === 'phone' && input.preferences.joystickMode === 'floating' && !menu;
+      !!menu || (platform.mode === 'phone' && input.preferences.joystickMode === 'floating');
     const control = $('joystick');
     control.tabIndex = invisible ? -1 : 0;
     control.setAttribute('aria-hidden', invisible ? 'true' : 'false');
@@ -4609,7 +4609,7 @@
     if (moveFocus && selected)
       (selected.disabled ? $('modal') : selected).focus?.({ preventScroll: true });
     // Never jump an answer down to the first action as its text opens.
-    // Explicit keyboard/joystick navigation still scrolls a chosen action into view.
+    // Explicit keyboard navigation still scrolls a chosen action into view.
     if (moveFocus) selected?.scrollIntoView({ block: 'nearest' });
   }
   function closeMenu() {
@@ -4749,11 +4749,7 @@
   document.addEventListener(
     'pointerdown',
     (event) => {
-      if (
-        !menu ||
-        $('modal').contains(event.target) ||
-        event.target.closest?.('#order-button, #joystick, #stick')
-      ) {
+      if (!menu || $('modal').contains(event.target)) {
         // WebKit can omit the click after a canceled pointerdown. A fresh
         // pointerdown must not inherit dismissal from the previous gesture.
         outsidePointerId = null;
@@ -4790,11 +4786,7 @@
     (event) => {
       // WebKit may not dispatch click after a prevented pointerdown.
       // Do not let an old outside-tap ID swallow a later, valid menu choice.
-      if (
-        menu &&
-        ($('modal').contains(event.target) ||
-          event.target.closest?.('#order-button, #joystick, #stick'))
-      ) {
+      if (menu && $('modal').contains(event.target)) {
         outsidePointerId = null;
         return;
       }
@@ -9075,10 +9067,6 @@
     if (targetPress?.source === 'pointer' && targetPress.pointerId === e.pointerId)
       cancelTargetPress();
   };
-  $('order-button').onclick = (e) => {
-    audio.unlock();
-    if (menu) buttons[menuIndex]?.click();
-  };
   const skillNames = [
       'Basic attack',
       'Second attack',
@@ -10051,7 +10039,6 @@
   });
   const joystick = $('joystick');
   syncJoystickPresentation();
-  let menuJoyTime = 0;
   const floatingGameplay = () =>
     platform.mode === 'phone' && input.preferences.joystickMode === 'floating' && !menu;
   function joyUpdate(e) {
@@ -10096,7 +10083,6 @@
       '#sprint-button',
       '#update-button',
       '#menu-button',
-      '#order-button',
       '#modal',
     ].flatMap((selector) => {
       const el = document.querySelector(selector);
@@ -10145,7 +10131,7 @@
     return true;
   }
   joystick.onpointerdown = (e) => {
-    if (floatingGameplay()) return;
+    if (menu || floatingGameplay()) return;
     if (e.pointerType === 'mouse') return;
     if (pointer !== null) {
       // A new primary contact or missing old capture proves the old touch ended.
@@ -11297,7 +11283,6 @@
       const prompt = n.name ? label + ' · ' + tr(n.name) : label;
       if (desktopInteraction.textContent !== prompt) desktopInteraction.textContent = prompt;
     }
-    $('order-button').textContent = tr('Confirm');
     $('desktop-hints').textContent =
       ['up', 'left', 'down', 'right'].map((id) => input.key(id)).join('') +
       ' · ' +
@@ -11650,14 +11635,6 @@
     syncPartyChargeClock();
     if (typeof PrototypeSprites !== 'undefined') PrototypeSprites.advance(dt * 1000, !simulating);
     if (simulating) progressTargetPress();
-    if (menu) {
-      menuJoyTime -= dt;
-      if (Math.abs(joy.y) > 0.4 && menuJoyTime <= 0 && buttons.length) {
-        menuIndex = (menuIndex + (joy.y > 0 ? 1 : -1) + buttons.length) % buttons.length;
-        highlight(true);
-        menuJoyTime = 0.3;
-      }
-    }
     const stageTimes = !frozen
       ? {
           simulationMs: 0,

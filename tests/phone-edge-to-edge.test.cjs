@@ -33,7 +33,7 @@ test('safe areas protect the real HUD, menus, title and controls within the uncr
   const phone = read('styles/phone.css');
   const shared = read('styles/prototype.css');
   for (const id of ['#joystick', '#skills', '#movement', '#recall-button', '#target-button',
-    '#touch-interact-button', '#order-button', '#squad-button', '#hud', '#menu-button',
+    '#touch-interact-button', '#close-button', '#squad-button', '#hud', '#menu-button',
     '#modal', '#update-button'])
     assert(phone.includes(id) || shared.includes(id), 'missing protected control ' + id);
   assert.match(shared, /#title-screen[\s\S]*?var\(--phone-safe-top, env\(safe-area-inset-top\)\)/);
