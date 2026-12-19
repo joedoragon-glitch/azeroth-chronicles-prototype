@@ -1016,7 +1016,7 @@
         }
         ctx.lineTo(b.x, b.y - 16);
         ctx.stroke();
-        glyph(ctx, b.x, b.y - 16, 'orb', f.charged ? 8 : 5);
+        if (!points[i].blocked) glyph(ctx, b.x, b.y - 16, 'orb', f.charged ? 8 : 5);
       }
     } else if (f.stage === 'cancel') {
       ctx.globalAlpha = fade * 0.45;

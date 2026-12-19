@@ -1535,6 +1535,7 @@
     'Arcane Compression: strike at close range, inflict Wither and reduce healing': 'Compresión Arcana: golpea de cerca, causa marchitamiento y reduce la curación',
     'Jump range': 'Alcance de cada salto',
     'Jump to the nearest new foe after each contact': 'Tras cada contacto, salta al enemigo más cercano aún sin alcanzar',
+    'A block stops either chain. Earlier hits still count.': 'Un bloqueo detiene cualquiera de las dos cadenas. Los golpes anteriores conservan su efecto.',
     'Chainstorm: stronger, wider chain': 'Chainstorm: cadena más fuerte y amplia',
     'Blast around the target; primary hit strongest':
       'Explosión alrededor del objetivo; más daño al principal',

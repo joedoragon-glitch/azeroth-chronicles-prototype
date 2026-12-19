@@ -1,10 +1,10 @@
 # Gameplay and world decisions — consolidated by subject
 
-## 19 December 2026 — Mage Skill 7, dev.315 draft
+## 19 December 2026 — Mage Skill 7, dev.316 draft
 
 Joel approved true jumps for both Arcane Chain and Chainstorm. Start from the chosen enemy within 480 units. Each contact selects the nearest eligible unvisited enemy visible from that contact, with stable ID ordering for ties. Keep 3/5 targets and the existing 300–335 / 380–450 distances per jump. Preserve damage progression, recovery and preparation. Each contact supplies the origin for the next sight and territory checks. The Mage retains damage credit, offensive modifiers and safety restrictions. Respect reset protection and charged encounter restrictions. A lethal hit can relay from its impact point.
 
-The existing behavior of spending a contact on a block and continuing is retained pending Joel's decision. No cooldown change authorized.
+Joel approved stopping both spells on the first block (dev.316). Keep previous damage. The blocker takes none, shows the block and ends the visible arc. No further target selection or block rolls. Leave the shared cooldown unchanged.
 
 ## 19 December 2026 — Earth Surge trial in #957
 

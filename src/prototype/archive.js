@@ -565,7 +565,7 @@
         4: 'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.',
         5: 'Tap Implosion: damage up to 6 enemies around the target, then pull them together. Charge Force Wave: push up to 8 enemies away from the Mage. Both can cause Concussion and recover independently.',
         6: 'Tap Earth Surge: dash to the foe and gain 25% Haste on hit. The target and foes in a 90° cone extending 120 units behind it take full damage, interruption and Weaken. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.',
-        7: 'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Each jump seeks the nearest new enemy in clear sight of the previous one.',
+        7: 'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Each jump seeks the nearest new enemy in clear sight of the previous one. A block stops the chain.',
         8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.',
       },
       ranger: {
@@ -1342,8 +1342,8 @@
       'Toque: Implosión daña hasta a 6 enemigos alrededor del objetivo y luego los atrae hacia él. Carga: Ola de Fuerza aleja hasta a 8 enemigos de la maga. Ambas pueden causar Conmoción y se recuperan por separado.',
     'Tap Earth Surge: dash to the foe and gain 25% Haste on hit. The target and foes in a 90° cone extending 120 units behind it take full damage, interruption and Weaken. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.':
       'Toque: Embestida de Tierra te acerca al enemigo y otorga un 25 % de Celeridad al acertar. El objetivo y los enemigos en un cono de 90° de 120 unidades detrás de él reciben daño completo, interrupción y Debilitar. Carga Compresión Arcana: golpea de cerca, causa marchitamiento y reduce la curación.',
-    'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Each jump seeks the nearest new enemy in clear sight of the previous one.':
-      'Cadena Arcana alcanza hasta 3 enemigos. Carga Tormenta de Cadenas para alcanzar hasta 5. Cada salto busca al enemigo nuevo más cercano con línea de visión desde el anterior.',
+    'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Each jump seeks the nearest new enemy in clear sight of the previous one. A block stops the chain.':
+      'Cadena Arcana alcanza hasta 3 enemigos. Carga Tormenta de Cadenas para alcanzar hasta 5. Cada salto busca al enemigo nuevo más cercano con línea de visión desde el anterior. Un bloqueo detiene la cadena.',
     'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.':
       'Toque: Detonación Astral causa una explosión dirigida a hasta 5 enemigos. Carga: Cataclismo Arcano causa una explosión más fuerte a hasta 7 y una vulnerabilidad breve del 25–39 %. No concede inmunidad.',
     'Tap Pinning Shot: two slowing arrows. Charge Pinning Volley: slow enemies along a line.':

@@ -82,21 +82,30 @@ for (const charged of [false, true]) {
   assert.equal(captain.hp,100000);
   assert.equal(gap.hp,100000);
 }
-{
-  const {g,e}=arena();
-  const make=x=>g.makeEnemy({species:'goblin',name:'Relay',level:1,hp:100000,
-    damage:1,xp:0,gold:0},{x,y:1200});
-  const middle=make(800),last=make(1050),extra=make(1110);
-  g.zone().enemies=[e,middle,last,extra];
-  g.skillBlocks=foe=>foe===middle;
-  g.line=()=>true;
-  assert(g.cast(7,e.id,false));
-  const fx=g.effects.find(f=>f.slot===7 && f.chain);
-  assert.equal(fx.hits,2);
-  assert.equal(fx.chain[1].blocked,true);
-  near(100000-last.hp,3*g.power());
-  assert.equal(middle.hp,100000);
-  assert.equal(extra.hp,100000);
+// Exercise the real block resolver at every link, including the selected foe.
+for (const charged of [false, true]) {
+  const cap = charged ? 5 : 3;
+  for (let stop = 0; stop < cap; stop++) {
+    const { g } = arena();
+    const foes = g.zone().enemies = Array.from({ length: cap + 1 }, (_, i) =>
+      g.makeEnemy({ species: 'goblin', name: 'Blocker', level: 1, hp: 100000,
+        damage: 1, xp: 0, gold: 0 }, { x: 570 + i * 100, y: 1200 }));
+    let rolls = 0;
+    g.rollSkillBlock = () => rolls++ === stop ? 0 : 0.99;
+    g.line = () => true;
+    assert(g.cast(7, foes[0].id, charged));
+    const fx = g.effects.find(f => f.slot === 7 && f.chain);
+    assert.equal(rolls, stop + 1);
+    assert.equal(fx.hits, stop);
+    assert.equal(fx.chain.length, stop + 1);
+    assert.equal(fx.chain.at(-1).target, foes[stop].id);
+    assert(fx.chain.at(-1).blocked);
+    assert(g.effects.some(f => f.type === 'skillBlocked' && f.target === foes[stop].id));
+    assert(foes.slice(0, stop).every(e => e.hp < 100000));
+    assert(foes.slice(stop).every(e => e.hp === 100000));
+    const visual = Visuals.queue(g.effects, g, []).find(f => f.stage === 'chain');
+    assert.deepEqual(visual.chain, fx.chain);
+  }
 }
 // A dash hits a moving target, never the lane behind the Mage.
 {

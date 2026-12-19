@@ -398,6 +398,8 @@
           if (!landed && !contact.blocked) break;
           if (landed) hits++;
           chain.push({ x: point.x, y: point.y, target: enemy.id, blocked: !!contact.blocked });
+          // Show the last segment reaching the blocker, but never relay it.
+          if (contact.blocked) break;
           from = point;
           if (index + 1 < cfg.targets) enemy = this.nextMageJump(from, radius, visited, receipt);
         }

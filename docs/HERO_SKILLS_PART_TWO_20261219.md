@@ -43,13 +43,13 @@ Stop 50 units short of the target, or stay in place if already closer. Use the e
 
 Controlled production shell check with 20 ms frames, rank 8, four engaged goblins and a 100 ms Space tap. The moving target reached x=1300.25 and the Mage stopped at x=1250.25. The two foes 60 and 90 units behind were also weakened. The fourth at 180 was untouched. Haste was 3.4 seconds on impact and 2.6 seconds after 800 ms. Native checks cover both Skill 5 orders, blocking, cone boundaries and interrupted preparations. Device and campaign play remain open. The legacy hero-skill-repairs.test.cjs Paladin rush admission assertion at line 57 fails identically on parent 6ee738ee and dev.314. No change to Paladin behavior.
 
-## 19 December 2026 — Mage Skill 7, dev.315 draft
+## 19 December 2026 — Mage Skill 7, dev.316 draft
 
 Joel approved true jumps for both Arcane Chain and Chainstorm. Start from the chosen enemy within 480 units. Each contact selects the nearest eligible unvisited enemy visible from that contact, with stable ID ordering for ties. Keep 3/5 targets and the existing 300–335 / 380–450 distances per jump. Preserve damage progression, recovery and preparation. Each contact supplies the origin for the next sight and territory checks. The Mage retains damage credit, offensive modifiers and safety restrictions. Respect reset protection and charged encounter restrictions. A lethal hit can relay from its impact point.
 
-The existing behavior of spending a contact on a block and continuing is retained pending Joel's decision. No cooldown change authorized.
+Joel approved stopping both spells on the first block (dev.316). Keep previous damage. The blocker takes none, shows the block and ends the visible arc. No further target selection or block rolls. Leave the shared cooldown unchanged.
 
-Controlled production shell, rank 8, 20 ms frames, six goblins at x=480,680,880,1080,1280,1340 and Mage at x=300, y=350. With Skill Block seed 12349, a 100 ms tap reached three and a 400 ms hold followed by completion reached five, ending 980 units from the caster. A separate obstructed lane stopped after two contacts. These checks do not establish campaign or device acceptance.
+Controlled production shell, rank 8, 20 ms frames, six goblins at x=480,680,880,1080,1280,1340 and Mage at x=300, y=350. With Skill Block seed 12349, a 100 ms tap reached three and a 400 ms hold followed by completion reached five, ending 980 units from the caster. A separate obstructed lane stopped after two contacts. With seed 51 the first enemy blocked Chainstorm and no later contact occurred. The native checks exercise all three and five possible block positions. These checks do not establish campaign or device acceptance.
 
 ## 19 December 2026 — Uncapped Wither (#957)
 
