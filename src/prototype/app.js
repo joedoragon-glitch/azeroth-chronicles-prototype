@@ -2843,6 +2843,7 @@
       snapshot.recoveryPaused &&
       snapshot.preferredRenderer === 'webgl2' &&
       started;
+    gpuTrialPanel.classList.toggle('recovery-paused', held);
     gpuTrialHint.hidden = held;
     // A launch remains one visible title-screen preparation, including
     // Pixi initialization and the actual saved arrival's GPU uploads.
@@ -11713,10 +11714,11 @@
     const intervalMs = now - last;
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
+    const preparingGraphics = graphicsController?.status().phase === 'preparing';
     const frozen =
       !writerGuard.canWrite() ||
       persistence.conflicted(game.s.mode) ||
-      graphicsController?.status().phase === 'preparing' ||
+      preparingGraphics ||
       paused ||
       menu ||
       !focused ||
@@ -12123,7 +12125,9 @@
       renderResolution.suspend();
       fps.suspend();
       runtime.suspend();
-      if (runtime.shouldDrawIdle(now)) drawWorld();
+      // During a renderer retry the world is frozen. Keep the last Canvas
+      // frame behind the live DOM prompt while Pixi prepares the same region.
+      if (!preparingGraphics && runtime.shouldDrawIdle(now)) drawWorld();
     }
     // Only a successfully completed ordinary simulation frame clears the
     // critical-recovery marker. Stale image probes alone cannot certify it.

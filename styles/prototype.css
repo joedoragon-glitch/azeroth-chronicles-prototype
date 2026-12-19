@@ -2176,3 +2176,9 @@ body[data-experience] #modal[data-view='field-reference'] #modal-description.ski
   padding: 8px 4px;
 }
 #modal[data-view='field-reference'] #modal-description h3 { margin: 0 0 4px; color: #ffda89; }
+
+/* Keep the passive recovery prompt behind menus. An active Keep/Revert
+   trial still has priority and its original countdown. */
+body.menu-open #gpu-renderer-trial.recovery-paused {
+  display: none;
+}
