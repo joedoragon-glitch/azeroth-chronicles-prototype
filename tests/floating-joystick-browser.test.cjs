@@ -34,6 +34,7 @@ const server = http.createServer((req, res) => {
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE });
     for (const size of [
+      { width: 912, height: 420 },
       { width: 800, height: 375 },
       { width: 740, height: 360 },
       { width: 844, height: 390, leftHand: true },
@@ -49,6 +50,7 @@ const server = http.createServer((req, res) => {
       await page.evaluate((leftHand) => {
         const game = Prototype.game;
         game.enter('vale');
+        window.testCaptain = game.zone().npcs.find((n) => n.kind === 'recruiter');
         game.zone().enemies = [];
         game.zone().npcs = [];
         game.zone().nodes = [];
@@ -117,7 +119,7 @@ const server = http.createServer((req, res) => {
       );
       // Sweep the real input layer after the adaptive command buttons appear.
       // Synthetic contacts can exercise capture loss without a physical pointer.
-      const grid = await page.evaluate(() => {
+      const grid = await page.evaluate(async () => {
         const w = document.getElementById('world'),
           prior = w.setPointerCapture;
         w.setPointerCapture = () => {};
@@ -143,12 +145,15 @@ const server = http.createServer((req, res) => {
         const miss = [];
         let count = 0;
         try {
-          for (let y = innerHeight - 115; y < innerHeight; y += 10)
-            for (let x = 5; x < 200; x += 10) {
+          for (let y = Math.ceil(innerHeight * 0.2); y < innerHeight; y += 10) {
+            // Let gameplay render between rows of synthetic contacts.
+            await new Promise(requestAnimationFrame);
+            for (let x = 5; x <= innerWidth * 0.4; x += 10) {
               if (document.elementFromPoint(x, y) !== w) continue;
               count++;
               if (!test(x, y)) miss.push([x, y]);
             }
+          }
           event('pointerdown', 88, innerWidth * 0.55, innerHeight * 0.53, true);
           const second = test(60, innerHeight - 48);
           event('pointerup', 88, innerWidth * 0.55, innerHeight * 0.53);
@@ -169,7 +174,8 @@ const server = http.createServer((req, res) => {
           w.setPointerCapture = prior;
         }
       });
-      assert(grid.count > 150);
+      assert(grid.count > 300);
+      console.log('Eligible canvas starts', grid.count, 'missed', grid.miss.length);
       assert.deepEqual(grid.miss, []);
       assert(grid.second && grid.recovered && grid.ended);
       assert.equal(grid.order, null);
@@ -185,23 +191,45 @@ const server = http.createServer((req, res) => {
       assert(!(await active()), 'lifting only the movement thumb releases the ring');
       await dispatch('touchEnd', []);
       assert.equal(await page.evaluate(() => Prototype.game.hero.order), null);
-      const edge = { x: 231, y: size.height - 132, id: 15 };
-      await dispatch('touchStart', [edge]);
-      assert(!(await active()), 'outside the core a touch starts as a tap');
-      await dispatch('touchMove', [{ ...edge, x: edge.x + 5 }]);
-      assert(!(await active()), 'small thumb tremor does not steal the tap');
-      await dispatch('touchMove', [{ ...edge, x: edge.x + 8 }]);
-      await page.waitForFunction(
-        () => document.body.classList.contains('floating-joystick-active'),
-        null,
-        { timeout: 2000 },
-      );
+      const wide = { x: Math.floor(size.width * 0.38), y: Math.ceil(size.height * 0.23), id: 14 };
+      for (const dx of [0, 24, -24]) {
+        await dispatch('touchStart', [wide]);
+        assert(await active(), 'upper area starts immediately');
+        await dispatch('touchMove', [{ ...wide, x: wide.x + dx, y: wide.y + 35 }]);
+        const vector = await page.evaluate(() => {
+          const m = new DOMMatrix(getComputedStyle(document.getElementById('stick')).transform);
+          return [m.m41, m.m42];
+        });
+        assert(vector[1] > 0 && Math.sign(vector[0]) === Math.sign(dx), JSON.stringify(vector));
+        await dispatch('touchEnd', []);
+        assert.equal(await page.evaluate(() => Prototype.game.hero.order), null);
+      }
+      const above = { ...wide, y: Math.floor(size.height * 0.18) };
+      await dispatch('touchStart', [above]);
+      await dispatch('touchMove', [{ ...above, y: above.y + 50 }]);
+      assert(!(await active()), 'crossing from above never takes over a world gesture');
       await dispatch('touchEnd', []);
-      assert(!(await active()));
-      assert.equal(await page.evaluate(() => Prototype.game.hero.order), null);
+      await dispatch('touchStart', [wide]);
+      await page.waitForTimeout(380);
+      await dispatch('touchEnd', []);
+      assert.equal(
+        await page.evaluate(() => Prototype.game.hero.order),
+        null,
+        'resting thumb does not walk',
+      );
+      await page.touchscreen.tap(wide.x, wide.y);
+      assert(
+        await page.evaluate(() => !!Prototype.game.hero.order),
+        'quick ground tap still walks',
+      );
+      await page.evaluate(() => {
+        Prototype.game.hero.order = null;
+        Prototype.game.hero.path = [];
+      });
       // Place a real NPC under the thumb and test both interpretations.
       const hit = await page.evaluate(({ x, y }) => {
         const { game, renderer } = Prototype;
+        game.tick = () => {};
         const pos = renderer.world(x, y + 12);
         game.zone().npcs.push({ ...pos, id: 'thumb-npc', kind: 'supplier', name: 'Supplies' });
         return renderer.touchActor(x, y);
@@ -225,6 +253,22 @@ const server = http.createServer((req, res) => {
         g.hero.path = [];
         g.zone().npcs = [];
       });
+      if (size.width === 912) {
+        await page.evaluate(() => {
+          const g = Prototype.game;
+          g.zone().npcs.push({ ...window.testCaptain, x: g.hero.x + 40, y: g.hero.y });
+          Prototype.updateHUD();
+        });
+        const interact = page.locator('#touch-interact-button');
+        assert(await interact.isVisible());
+        await dispatch('touchStart', [wide]);
+        assert(await active(), 'Interact visible does not shrink the active area');
+        await dispatch('touchCancel', []);
+        await interact.tap();
+        assert(await page.locator('#modal').isVisible());
+        assert(!(await active()));
+        await page.keyboard.press('Escape');
+      }
       assert.equal(await page.locator('#menu-button').isVisible(), true);
       await page.locator('#menu-button').tap();
       assert(await page.locator('#joystick').isHidden(), 'menus hide gameplay movement');

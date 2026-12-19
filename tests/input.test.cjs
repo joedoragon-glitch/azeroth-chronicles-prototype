@@ -99,11 +99,12 @@ assert(Math.abs(v({x:55,y:300},{x:155,y:300},42).x-1)<1e-9,'vector remains bound
 assert(Math.hypot(...Object.values(v({x:20,y:20},{x:100,y:100},42)))<=1.00001);
 const zone=Input.floatingJoystickZone;
 assert(zone({x:60,y:340},{width:800,height:375}),'landscape lower-left is eligible');
-assert(!zone({x:210,y:340},{width:800,height:375}),'right-side gameplay taps remain world taps');
-assert(!zone({x:60,y:170},{width:800,height:375}),'upper-left world taps remain world taps');
-assert(zone({x:230,y:230},{width:800,height:375},true),'near-edge drag may start movement');
-assert(!zone({x:230,y:230},{width:800,height:375}),'near-edge tap keeps its destination');
-assert(!zone({x:310,y:230},{width:800,height:375},true),'central world remains outside');
+const screen={width:912,height:420};
+assert(zone({x:364,y:84},screen),'upper right edge of the enlarged immediate area');
+assert(!Input.joystickRestArea({x:260,y:260},screen),'new area keeps ordinary ground taps');
+assert(Input.joystickRestArea({x:60,y:340},screen),'original thumb rest area preserved');
+assert(!zone({x:60,y:83},screen),'above the top boundary stays outside');
+assert(!zone({x:365,y:160},screen),'right of the boundary stays outside');
 assert(zone({x:55,y:740},{width:375,height:800}),'portrait lower-left remains eligible');
 controls.select('joystickMode','invalid');assert.equal(controls.preferences.joystickMode,'floating','invalid selection falls back safely');
 controls.select('hudStyle','invalid');assert.equal(controls.preferences.hudStyle,'adaptive','invalid HUD style falls back safely');
