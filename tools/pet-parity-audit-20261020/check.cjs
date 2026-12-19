@@ -27,6 +27,8 @@ if (process.env.PET_AUDIT_BASELINE) {
     module.exports.install(C, { D: C.data, R: C.rules });
   }
 }
+// Keep the original relative distances on open terrain outside Millhaven.
+const arenaX = C.rules.barriers[0].bounds[1] + 600, arenaY = 1700;
 const families = C.data.bosses.map((b) => b.id);
 const names = ['soldier', 'archer', ...families];
 const round = (n) => Math.round(n * 100) / 100;
@@ -45,22 +47,24 @@ function scene(name, heroClass = 'paladin') {
     z = g.zone();
   for (const key of ['props', 'npcs', 'nodes', 'buildings', 'enemies']) z[key] = [];
   g.s.mercyTime = 0;
+  require('../../tests/helpers/field-opening.cjs').completeFieldOpening(g);
+  g.s.clock = 100;
   g.s.expeditionRank = 6;
   g.s.companionCombatTraining = 2;
   g.hero.level = 20;
   g.hero.maxHp = g.hero.hp = g.heroNaturalMaxHp();
-  Object.assign(g.hero, { x: 850, y: 900, order: null });
+  Object.assign(g.hero, { x: arenaX, y: arenaY, order: null });
   g.formationHeading = { x: 1, y: 0 };
   const pet = families.includes(name);
   if (pet) g.s.normal[name] = g.s.true[name] = true;
   if (name === 'darklord') g.s.phase = 'awakening';
-  const u = g.unit(pet ? 'pet' : name, 895, 900, pet ? name : null);
+  const u = g.unit(pet ? 'pet' : name, arenaX + 45, arenaY, pet ? name : null);
   g.s.party = [u];
   const ranged = name === 'archer' || g.petDefinition(u)?.role === 'ranged';
-  if (ranged) u.x = 720;
+  if (ranged) u.x = arenaX - 130;
   const e = g.makeEnemy(
     { species: 'goblin', name: 'Audit aim', level: 20, hp: 1000000, damage: 0, xp: 0, gold: 0 },
-    { x: 950, y: 900 },
+    { x: arenaX + 100, y: arenaY },
   );
   z.enemies = [e];
   g.engage(e);
@@ -90,7 +94,9 @@ for (const name of names) {
   for (const level of [1, 10, 20, 30]) {
     g.hero.level = level;
     g.syncCompanionLevelStats();
-    const interval = g.companionBasicInterval(u);
+    const interval = process.env.PET_AUDIT_BASELINE
+      ? (u.type === 'pet' ? C.rules.balance.companions.petBasicInterval : 0.85)
+      : g.companionBasicInterval(u);
     report.stats.push({
       name,
       level,
@@ -100,6 +106,11 @@ for (const name of names) {
       basicDps: round(g.companionAttackDamage(u) / interval),
     });
   }
+}
+// Check the basic DPS table without running encounters or replacing historical findings.
+if (require.main === module && process.argv.includes('--stats-only')) {
+  console.log(JSON.stringify(report.stats));
+  return;
 }
 for (const heroClass of ['paladin', 'mage', 'ranger']) {
   for (const name of names) {
@@ -113,11 +124,16 @@ for (const heroClass of ['paladin', 'mage', 'ranger']) {
     g.hero.weapon = g.hero.armorTier = 4;
     g.hero.reforges = { 'weapon:4': true, 'armor:4': true };
     g.s.expeditionSkills = { sharedTraining: 5, sharedStrength: 4 };
-    const bonusHp = g.heroTalentHpBonus() + 50;
-    const bonusHit = g.heroTalentDamageBonus() + g.heroOtherDamageBonus();
+    const passives = C.rules.balance.classPassives;
+    const bonusHp = g.heroTalentHpBonus() + 50 +
+      g.companionClassPassive('paladin', passives.paladin.hpPerLevel);
+    const bonusHit = g.heroTalentDamageBonus() + g.heroOtherDamageBonus() +
+      g.companionClassPassive('mage', passives.mage.powerPerLevel);
+    const bonusSpeed = g.heroTalentSpeedBonus() +
+      g.companionClassPassive('ranger', passives.ranger.speedPerLevel);
     assert.equal(g.companionInheritedHpBonus(), bonusHp);
     assert.equal(g.companionInheritedDamageBonus(), bonusHit);
-    assert.equal(g.companionMoveSpeed(255), 255 + g.heroTalentSpeedBonus());
+    assert.equal(g.companionMoveSpeed(255), 255 + bonusSpeed);
     assert.equal(g.companionArmor(u.type) - baseArmor, g.heroEquipmentArmorBonus());
     g.s.companionVitalityRank = 2;
     g.syncCompanionLevelStats();
@@ -125,7 +141,7 @@ for (const heroClass of ['paladin', 'mage', 'ranger']) {
     assert.equal(g.companionAttackDamage(u) - baseHit, bonusHit);
     const hp = u.hp;
     g.hitParty(u, 100);
-    assert(Math.abs(hp - u.hp - (100 - g.companionArmor(u.type) * 0.35)) < 1e-7);
+    assert(Math.abs(hp - u.hp - (100 - g.companionArmor(u) * g.armorEffectivenessFor(u))) < 1e-7);
     u.rangerRallyZone = g.zoneId;
     u.rangerRallyUntil = g.s.time + 10;
     u.rangerRallyMovement = 0.25;
@@ -147,7 +163,7 @@ for (const heroClass of ['paladin', 'mage', 'ranger']) {
       bonusHp,
       bonusHit,
       bonusArmor: g.heroEquipmentArmorBonus(),
-      bonusSpeed: g.heroTalentSpeedBonus(),
+      bonusSpeed,
     });
     report.formations.push({ name, heroClass, offset: g.partyFormationOffset(u) });
   }
@@ -159,7 +175,7 @@ for (const name of names) {
       for (let i = 1; i < 6; i++) {
         const add = g.makeEnemy(
           { species: 'goblin', level: 20, hp: 1000000, damage: 0, xp: 0, gold: 0 },
-          { x: 950 + i * 4, y: 900 + i * 3 },
+          { x: arenaX + 100 + i * 4, y: arenaY + i * 3 },
         );
         g.zone().enemies.push(add);
         g.engage(add);
@@ -170,7 +186,7 @@ for (const name of names) {
     let moved = 0,
       last = { x: u.x, y: u.y };
     ticks(g, 30, (t) => {
-      if (mode === 'moving') e.y = 900 + Math.sin(t * 2) * 120;
+      if (mode === 'moving') e.y = arenaY + Math.sin(t * 2) * 120;
       moved += Math.hypot(u.x - last.x, u.y - last.y);
       last = { x: u.x, y: u.y };
     });
@@ -227,7 +243,7 @@ for (const name of families)
     assert.equal(g.squadDoctrineLabel().mode, heroClass === 'paladin' ? 'focus' : 'guard');
     const add = g.makeEnemy(
       { species: 'goblin', level: 20, hp: 1000000, damage: 0, xp: 0, gold: 0 },
-      { x: 890, y: 930 },
+      { x: arenaX + 40, y: arenaY + 30 },
     );
     g.zone().enemies.push(add);
     g.engage(add);
@@ -273,7 +289,11 @@ for (const name of families)
     assert(g.recallParty());
     const hp = u.hp;
     g.hitParty(u, 100);
-    assert(Math.abs(hp - u.hp - (100 - g.companionArmor('pet') * 0.35) * 0.5) < 1e-7);
+    // A pet can enter Recall with an active ward from the targeting exercise.
+    let expected = (100 - g.companionArmor(u) * g.armorEffectivenessFor(u)) * 0.5;
+    for (const ward of g._wards?.get(u)?.values() || [])
+      if (ward.until > g.s.time) expected *= 1 - ward.reduction;
+    assert(Math.abs(hp - u.hp - expected) < 1e-7);
     const at = events.length;
     g.zone().enemies = [];
     ticks(g, 5);
@@ -310,7 +330,7 @@ for (const name of families)
 for (const name of families.filter((f) => C.rules.petCompanions[f].role === 'ranged')) {
   for (const heroClass of ['paladin', 'mage', 'ranger']) {
     const { g, u, e, events } = scene(name, heroClass);
-    Object.assign(g.hero, { x: 400, y: 400 });
+    Object.assign(g.hero, { x: arenaX, y: arenaY });
     g.formationHeading = { x: 0, y: 1 };
     Object.assign(u, g.partyFollowPoint(u));
     Object.assign(e, { x: u.x, y: u.y });

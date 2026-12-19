@@ -16,6 +16,10 @@ const TEST = 'tests/';
 const PILOT = 'tools/webgl-pilot/';
 const groups = [
   {
+    match: /^tools\/pet-parity-audit-20261020\/check\.cjs$/,
+    tests: [TEST + 'pet-audit-cadence.test.cjs'],
+  },
+  {
     match:
       /^src\/prototype\/(?:startup-diagnostics|playtest-report-guide)\.js$|^src\/prototype\/app\.js$|^scripts\/site-assets\.cjs$|^templates\/game\.html$/,
     tests: [TEST + 'startup-diagnostics.test.cjs'],

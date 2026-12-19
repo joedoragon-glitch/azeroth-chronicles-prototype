@@ -1,5 +1,7 @@
 # Published pet parity implementation — dev.113
 
+> **19 December 2026 · [#901 melee decision](DECISIONS.md#shared-melee-baseline--19-december-2026).** Melee pets and Soldiers use 0.75 seconds. Ranged pets and hired Archers retain 0.85 seconds. The pet split applies to ordinary attacks and defensive counters during Recall, before Rally. The common interval, damage measurements and approval below describe dev.113 only.
+
 Published through PR #347 / `33f92576e644c7e293e16912b4abcd634703ae5a`; package-only run 39499111241 succeeded, and all 31 exact live files match at 2026-10-20 21:18:30 UTC. Normal workflow restored; temporary publisher removed. Receipt: `docs/evidence/PET_PARITY_DEV113_PUBLICATION_20261020.json`.
 
 Joel accepted the audited assessment and plan on 20 October (“Okay, perfect… I agree. Good.”). This supplies the requested final approval for the three behavior repairs plus common basic cadence and hero-class formations; publish after the combined audit. No pet nerfs or individual family stat/skill buffs are included. Sovereign progression identity remains for a later decision.
