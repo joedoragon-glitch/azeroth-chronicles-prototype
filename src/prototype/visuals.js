@@ -18875,6 +18875,168 @@
       line([[37, -40], [41, -31], [51, -27], [53, -33]], '#5e4132', 2);
       oval(49, -29, 1.3, 1.3, '#c5a26c');
     }
+    // The bed, tilt hoops and both axles share one depth vector. Wheel
+    // centres follow the same ground line even with smaller steering wheels.
+    function valeCarriage() {
+      const depthX = 11,
+        depthY = -8,
+        ground = 24;
+      const axles = [
+        [-46, 14],
+        [-2, 12],
+      ];
+      const rim = (x, y, r, far) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(0.97, 1);
+        oval(1.4, -0.6, r, r, '#514332');
+        oval(0, 0, r, r, far ? '#503e30' : '#ad7946');
+        oval(0, 0, r - 2, r - 2, far ? '#3e392e' : '#4b4032');
+        for (let i = 0; i < 5; i++) {
+          const angle = (Math.PI * i) / 5;
+          const x1 = (r - 2.4) * Math.cos(angle),
+            y1 = (r - 2.4) * Math.sin(angle);
+          line(
+            [
+              [-x1, -y1],
+              [x1, y1],
+            ],
+            far ? '#66513b' : '#c29154',
+            1.5,
+          );
+        }
+        oval(0, 0, 3.4, 3.4, far ? '#796142' : '#d8ab68');
+        oval(0, 0, 1.65, 1.65, '#555043');
+        ctx.restore();
+      };
+      for (const [x, r] of axles) {
+        fillOval(x, ground, r, 1.7, '#243420', 0.36);
+        fillOval(x + depthX, ground + depthY, r, 1.7, '#243420', 0.26);
+        rim(x + depthX, ground - r + depthY, r, true);
+        timber([x, ground - r], [x + depthX, ground - r + depthY], 3, '#513c2c');
+      }
+      // Sills, sprung undercarriage and raised floor.
+      timber([-61, 2], [10, 2], 4, '#654630');
+      for (const [x, r] of axles) {
+        timber([x, ground - r], [x, 1], 5, '#725039');
+        line(
+          [
+            [x - 10, 2],
+            [x, 6],
+            [x + 10, 2],
+          ],
+          '#433a2f',
+          2.6,
+        );
+      }
+      softPoly(
+        [
+          [-63, -18],
+          [7, -18],
+          [18, -26],
+          [-52, -26],
+        ],
+        '#674b34',
+        1,
+      );
+      // One continuous linen cover. The end bow lands on both top rails.
+      shaped('#d8c192', () => {
+        ctx.moveTo(-63, -18);
+        ctx.bezierCurveTo(-65, -40, -59, -55, -46, -55);
+        ctx.lineTo(13, -55);
+        ctx.bezierCurveTo(3, -52, 1, -33, 1, -18);
+        ctx.closePath();
+      });
+      ctx.fillStyle = '#b99b6b';
+      ctx.beginPath();
+      ctx.moveTo(-62, -19);
+      ctx.lineTo(-62, -28);
+      ctx.quadraticCurveTo(-32, -23, 1, -29);
+      ctx.lineTo(1, -19);
+      ctx.fill();
+      for (const x of [-60, -44, -28, -12]) {
+        ctx.beginPath();
+        ctx.moveTo(x, -18);
+        ctx.bezierCurveTo(x - 1, -34, x + 3, -51, x + 13, -54);
+        ctx.strokeStyle = '#92764e';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + 1.4, -22);
+        ctx.quadraticCurveTo(x + 2, -41, x + 9, -49);
+        ctx.strokeStyle = '#efdbac';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      shaped('#44362a', () => {
+        ctx.moveTo(0, -18);
+        ctx.bezierCurveTo(-1, -40, 4, -55, 13, -55);
+        ctx.bezierCurveTo(19, -55, 20, -38, 18, -26);
+      });
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.bezierCurveTo(-1, -40, 4, -55, 13, -55);
+      ctx.bezierCurveTo(19, -55, 20, -38, 18, -26);
+      ctx.strokeStyle = '#f1d8a3';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      // Cargo sits behind the lip of the front board.
+      softRect(4, -32, 12, 13, '#996733', 1);
+      line(
+        [
+          [5, -31],
+          [15, -31],
+          [15, -21],
+        ],
+        '#c49861',
+        1.3,
+      );
+      line(
+        [
+          [5, -22],
+          [14, -30],
+        ],
+        '#dfb674',
+        1.5,
+      );
+      boards(-63, -18, 70, 18, '#a46d40', true);
+      softPoly(
+        [
+          [7, -18],
+          [18, -26],
+          [18, -8],
+          [7, 0],
+        ],
+        '#76482e',
+        1,
+      );
+      for (const y of [-12, -6])
+        line(
+          [
+            [8, y],
+            [17, y - 7],
+          ],
+          '#513722',
+          1,
+        );
+      timber([-63, -18], [7, -18], 2.4, '#bb925a');
+      timber([7, -18], [18, -26], 2.4, '#b28a57');
+      for (const x of [-60, -44, -28, -12, 5]) {
+        timber([x, -18], [x, 0], 2, '#755031');
+        oval(x, -15, 0.9, 0.9, '#e2b877');
+        line(
+          [
+            [x - 1, -21],
+            [x + 1, -17],
+          ],
+          '#f2dfb8',
+          1.2,
+        );
+      }
+      oval(16, -19.5, 1.6, 1.6, '#c9a370');
+      for (const [x, r] of axles) rim(x, ground - r, r, false);
+      craftAt(-60, 1, 0.4, () => lantern(0, -20));
+    }
     function craftedTransport() {
       if (e.icon === '🐉' || /Dragon/.test(e.name || '')) {
         dragon('#8b9980');
@@ -19049,11 +19211,23 @@
         );
         return;
       }
-      // Beneath the wagon, ground the wheels and horse separately.
       if (region === 0) {
-        fillOval(-47, 26, 13, 2, '#243420', 0.38);
-        fillOval(-5, 21, 10, 2, '#243420', 0.38);
         fillOval(58, 20, 29, 3, '#243420', 0.35);
+        timber([16, -8], [57, -5], 2.6, '#7c593c');
+        valeCarriage();
+        craftAt(57, -3, 0.84, wagonHorse);
+        // Fitted breeching, saddle pad and collar transfer the pull to both shafts.
+        line([[37, -19], [39, -8], [46, -3], [62, -4], [75, -13]], '#4b3327', 2);
+        line([[53, -23], [54, -2]], '#473730', 3);
+        line([[53, -22], [54, -3]], '#bf9361', 0.8);
+        line([[70, -23], [77, -13], [72, -5]], '#44342e', 4);
+        line([[70, -23], [77, -13], [72, -5]], '#c09260', 1.3);
+        timber([6, -3], [71, 0], 2.5, '#9d754a');
+        line([[69, 0], [76, -12]], '#48382c', 2);
+        for (const [x, y] of [[76, -12], [54, -5], [40, -8]]) oval(x, y, 1.5, 1.5, '#dbb478');
+        line([[16, -19], [38, -16], [62, -21], [98, -27]], '#50372a', 1.5);
+        line([[16, -20], [38, -17], [62, -22], [98, -28]], '#c4a375', 0.6);
+        return;
       }
       // Timber underframe, rear axle and smaller steering wheels.
       timber([-52, 6], [13, 2], 5, '#634e38');
@@ -19101,33 +19275,11 @@
       ctx.strokeStyle = '#d8c49b';
       ctx.lineWidth = 2.3;
       ctx.stroke();
-      if (region === 0) {
-        softPoly([[-4, -20], [23, -24], [16, -18], [8, -14], [-6, -14]], '#755639', 1);
-        line([[-59, -15], [-4, -20]], '#e3cc98', 1.5);
-        for (const x of [-51, -34, -17])
-          line([[x, -22], [x + 0.5, -31], [x + 3, -39]], '#cfb88a', 1.3);
-      }
       sack(5, -23, 0.54, '#b49a71');
       craftAt(14, -25, 0.45, () => crateBody(0, 0));
       timber([8, -14], [25, -16], 3.5, '#a77f51');
       // Shaft, breast collar and traces connect the horse to the underframe.
       timber([10, -3], [57, 0], 2.6, '#7c593c');
-      if (region === 0) {
-        craftAt(57, -3, 0.84, wagonHorse);
-        // Fitted breeching, saddle pad and collar transfer the pull to both shafts.
-        line([[37, -19], [39, -8], [46, -3], [62, -4], [75, -13]], '#4b3327', 2);
-        line([[53, -23], [54, -2]], '#473730', 3);
-        line([[53, -22], [54, -3]], '#bf9361', 0.8);
-        line([[70, -23], [77, -13], [72, -5]], '#44342e', 4);
-        line([[70, -23], [77, -13], [72, -5]], '#c09260', 1.3);
-        timber([9, 2], [71, 0], 2.5, '#9d754a');
-        line([[69, 0], [76, -12]], '#48382c', 2);
-        for (const [x, y] of [[76, -12], [54, -5], [40, -8]]) oval(x, y, 1.5, 1.5, '#dbb478');
-        line([[20, -19], [38, -16], [62, -21], [98, -27]], '#50372a', 1.5);
-        line([[20, -20], [38, -17], [62, -22], [98, -28]], '#c4a375', 0.6);
-        craftAt(-58, 3, 0.4, () => lantern(0, -20));
-        return;
-      }
       craftAt(56, -1, 0.74, wagonHorse);
       shaped('#5b4032', () => {
         ctx.moveTo(77, -36);
