@@ -8,6 +8,8 @@
   "preparedContracts": 75,
   "families": {
     "decoration": [
+      "wolf-den",
+      "rope-coil",
       "vale-working-mill",
       "mill-sluice",
       "fruit-cellar",
@@ -1188,8 +1190,8 @@
     }
   ],
   "sources": {
-    "src/prototype/visuals.js": "ee3eee616db6bd80c3fdde8cce443ef0f8e45000ade287c50036c6e22b265f4d",
-    "src/prototype/world.js": "05a64c6b0171fc270ae2fa227109fb8ebb313983d956973e7bcbfd976ad68c3e",
+    "src/prototype/visuals.js": "3641e9cc0e790bb2f4a6552850ee824cf4fba601bd11592d6bcbad25fa84d9e2",
+    "src/prototype/world.js": "1a4f75505e904828f09fc9edde90f9b291a84da161b6d76e36ad51a9f85876de",
     "src/prototype/rules.js": "743d7a9ac0ddc6af6c2e81ebaa6c2503883f28c4dd65aab5e386463ca929cb6e",
     "src/prototype/data.js": "e21cbbd9fcb30f85bcdb8a70531394e50887f1281544feb03486b86b98ae274c",
     "src/prototype/sprites.js": "d0eb990465cefb8a32840e03206be5eb7b2174340c62b6614ec7edd0e8c5b7f1",

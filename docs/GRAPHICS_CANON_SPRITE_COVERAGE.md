@@ -289,6 +289,7 @@ Many broad procedural systems are classified here rather than receiving pointles
 | `goblin-camp` | GENERATE 076 |
 | `mire-nests` | GENERATE 077 |
 | `wolf-den` | GENERATE 078 |
+| `rope-coil` | PROCEDURAL — small hemp coil on the Ironroot shore, shared Canvas and Pixi drawing |
 | `ogre-hearth` | GENERATE 079 |
 | `orc-bivouac` | GENERATE 080 |
 | `ash-roost` | GENERATE 081 |

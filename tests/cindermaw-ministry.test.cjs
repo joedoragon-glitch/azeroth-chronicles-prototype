@@ -9,13 +9,12 @@ function scene(mode = 'normal', form = 'normal', cls = 'mage', succession = fals
   const c = nightContext.campaign(mode, cls, () => 0.9, { succession });
   c.s.party = [];
   c.s.mercyTime = 0;
-  if (roost) c.enter('crown');
+  c.enter('crown');
   const e = c.bossEnemy(
     c.boss('cindermaw'),
     form,
-    // The shared mechanical arena must admit all four delegation approaches;
-    // the former east approach now correctly intersects Greenwood's river.
-    roost ? { x: 2200, y: 1750 } : c.safe(600, 900),
+    // Use open Crown ground for four approaches and the native roost for Cordon.
+    roost ? { x: 2200, y: 1750 } : { x: 2070, y: 1550 },
   );
   c.zone().enemies = [e];
   c.hero.hp = c.hero.maxHp = 1e6;
@@ -138,7 +137,8 @@ for (const mode of nightContext.contexts)
       const hp = u.hp,
         heroHp = c.hero.hp;
       c.damage(u, 100, 'hero', { alreadyMitigated: true });
-      assert.equal(hp - u.hp, 65);
+      const fort = c.enemyFort(u);
+      assert.equal(hp - u.hp, 65 * (fort ? C.rules.balance.fortifications.incomingMultiplier : 1));
       assert(c.hero.hp < heroHp);
       c.damage(u, 100, 'hero', { alreadyMitigated: true });
       assert.equal(e.cinderProtectionCast.reactions, 1, 'per-attacker cooldown');
@@ -256,6 +256,8 @@ for (const mode of nightContext.contexts)
       c.hero.skills[2] = 1;
       c.hero.cd[2] = 0;
       assert(c.cast(3), 'Mage releases the actual interrupt');
+      // Exercise the successful-hit branch. A legitimate Skill Block keeps the order alive.
+      c.rollSkillBlock = () => 1;
       c.updateProjectiles(0.1); // The interrupt now requires bolt contact.
       assert.equal(first.telegraph, null);
       assert.doesNotThrow(() => c.updateCinderDelegate(first, 0.05));

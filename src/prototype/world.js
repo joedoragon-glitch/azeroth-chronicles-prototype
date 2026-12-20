@@ -742,6 +742,17 @@
             );
             if (q) Object.assign(p, q);
           }
+          // The handoff plot predates these streets. Apply its original road
+          // clearance to the finished layout, once during scene composition.
+          for (const p of moving) {
+            if (p.regionalDistrict !== 'burned-hamlet-home' ||
+                this.distanceToRoad(walking, p) >= 60) continue;
+            const q = choose(p, p, (point) =>
+              this.distanceToRoad(walking, point) >= 60 && shoreClear(point, p) &&
+              !this.blocked(point.x, point.y, z.id, 24) &&
+              !z.props.some((other) => other !== p && dist(point, other) < 45));
+            if (q) Object.assign(p, q);
+          }
           for (const [j, row] of cfg.poppies.entries()) {
             const [x, y, form] = row,
               p = {

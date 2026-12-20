@@ -1,5 +1,7 @@
 # Runtime architecture — current system map
 
+**Combat map access · 19 December 2026 candidate.** `zone()` initializes the scene and applies layout repairs. Call it on entry and at simulation setup. For repeated combat reads of an initialized scene, `liveZone()` resolves the current object each time, including arena stage changes. Enemy and tick interruption guards compare object identity because a restore may replace a zone without changing its ID. Do not cache an enemy list or a combat verdict across callbacks. See `tests/zone-combat-reads.test.cjs`.
+
 **So I Became the Dark Lord's Problem** · Source owners reconciled against [main@323bb2a7](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/323bb2a75ceec9bafa8dfe9d567be057309a0115), **29 October 2026**. [Development state](DEVELOPMENT_STATE.md) owns current build/publication evidence. **3 November 2026 scoped refresh:** renderer source ownership was rechecked against current published main; the original 29 October architecture review remains a dated baseline, not a claim of full-system recertification.
 
 **Purpose:** Help an owner, contributor or AI agent find the *actual owning code*, understand how systems interact, and make an approved change without creating a second game state, bypassing save compatibility or modifying gameplay from a rendering module. This document describes current source boundaries; it is **not** an authorization to implement or merge anything.

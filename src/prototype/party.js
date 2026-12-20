@@ -2867,7 +2867,7 @@
         if (this.manaCombatActive() ||
             this.s.projectiles.some((p) => p.source === 'enemy')) return 1;
         const living = this.activeLivingParty();
-        if (this.zone().enemies.some((e) => e.hp > 0 && e.aggro &&
+        if (this.liveZone().enemies.some((e) => e.hp > 0 && e.aggro &&
             !e.neutral && !e.returning && living.some((u) => dist(e, u) < 700)))
           return 1;
         return R.rangerSupport.idleHealCooldownRecoveryMultiplier;
