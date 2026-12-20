@@ -2,7 +2,7 @@
 
 **Game:** So I Became the Dark Lord's Problem (SIBDLP)  
 **Owner approval:** 3 November 2026 — game-design direction and phased implementation approach approved.  
-**Status:** Approved design, implementation complete on continuing draft PR #772, and **17/17 selected focused suites plus targeted desktop/phone-emulated browser checks passed** on source commit `ef75f708d34e782e8f7d5ccd70f2685d52556841` (3 November 2026). **Not merged, deployed, or physical-device verified**; owner approval required for those gates.  
+**[PR #772](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/772) merged.** All 17 selected focused suites and the targeted desktop and phone-emulated browser checks passed on `ef75f708d34e782e8f7d5ccd70f2685d52556841` on 3 November 2026. The draft instructions below describe that checkpoint.
 **Source baseline:** `main` at `42bed35fd5dad6b68cc44a19bd453fb8a733f9ea`, containing merged Skill Block PR [#760](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/760). The exact merge completed the focused checks and automatic Pages publication in [run 41637089826](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41637089826); real-device visual/learning acceptance remains unverified.  
 **Scope:** Teach an already implemented combat mechanic through existing, bilingual player-learning surfaces. No combat design, numerical tuning, story rewrite, or new tutorial framework.
 
@@ -16,7 +16,7 @@
 > this document describing "no companion night bonus" are historical baseline text,
 > **superseded by this explicit owner decision**.
 
-> **Independent-session entrypoint:** The next developer should implement this contract on this same draft PR. Read this document, the PR body, current `main`, `AGENTS.md`, `docs/MECHANIC_DEVELOPMENT.md`, `docs/KEEPER_REFERENCE_WRITING.md`, `docs/COMBAT_CONDITIONS_V09.md`, and the original [Skill Block owner contract](SKILL_EVASION_OWNER_CONTRACT_20261101.md). Do not rely on any ChatGPT conversation to recover the task. The owner has approved the design and asks the next session to own engineering, focused checks and documentation; **merge/publication and comprehensive game testing remain separately controlled**.
+> The original [Skill Block contract](SKILL_EVASION_OWNER_CONTRACT_20261101.md) records the design decisions. For current behavior, compare [combat.js](../src/prototype/combat.js) with the in-game guide and Archive on the same branch. The implementation handoff is closed.
 
 ## 1. Game-design problem: explain the event without interrupting combat
 
@@ -145,7 +145,7 @@ The detailed text should reveal, in reader-friendly order:
 
 - Run the smallest relevant original reference, localization, menu, combat-cue and renderer regressions. Do a targeted real UI/browser walkthrough where warranted (fresh hero, gated Keeper, English/Spanish, keyboard, phone viewport, PvE AoE and combat fallback); do not silently launch a full-game or cross-browser suite.
 - Validate the meaningful examples against the live implementation; reject incorrect figures, confused red-aim terminology, affected class spoilers, incorrect combat receipts, focus/Back regressions, performance budget violations or accidentally altered author-approved prose. Treat actual relevant failures as blockers, unrelated minor debt with the repository deferral policy.
-- Update this design contract **in place** with implemented/checked/remaining status and exact tested SHA/CI links; reconcile `docs/COMBAT_CONDITIONS_V09.md`, the documentation directory and maintained player help as appropriate. A runtime change gets its normal version/build/cache fingerprint process; the current design-only commit does not.
+- Record the tested revision and reconcile the documentation directory and player help with the verified behavior.
 - Finish with one reliable PR handoff and verification boundaries. Keep the PR **draft, unmerged and unpublished** until the owner's separate release authorization.
 
 **Exit:** The explanation works end-to-end, copy is accurate and correctly localized, original focused checks/build are green, docs match behavior, and untested hardware/subjective findings remain explicitly pending.
