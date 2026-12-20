@@ -2,6 +2,21 @@
 
 This revision supersedes the raised crossing previews and the repeated rib pattern on cooled lava. The owner approved the Greenwood pass and all eight remaining crossings. Physical device review remains open.
 
+## Flooded Marches | accepted revision, 20 December 2026
+
+The owner accepted both the initial renderer review and the follow-up corrections for integration on draft #968. The initial preview-only handoff at 2417d024 is historical. No merge, Pages deployment or release authorized. Keep the existing palette, subdued water and vegetation, and original raster sources for rollback. The procedural ferry selection applies to the Marches departure only. Greenwood and the return shore retain their own selections.
+
+- The two freshwater ponds use wet margins without the old static spokes. The seasonal channel has a timber crossing and waterside roots and pilings. It stays walkable. Other local bend smoothing affects the drawing. Reedport’s actual board is at (245,1150) inside the town healing radius. The six wallow enemies retain their starts. The hamlet reuses Millhaven kitchen beds and furrows in regional colors.
+- The owner authorized a larger defensive enclosure and additional blocking walls. The west approach enters at (1980,1113). The eastern road now links the Treasury approach to the Watchhouse outside the perimeter. Keep the netted nesting bank separate from the plain stockade. The existing garrison spikes guard the gate and the field trap still protects the cage. Preserve both trap owners, activation rules, defender positions and bonus polygons. No AI, rewards or new combat mechanics.
+- v4 retains existing IDs. Apply scenery by identity before shore filtering. If a new wall would overlap an occupant, retain the previous enclosure and retry on a later load. Never move the hero to fit scenery. Keep the nest’s original bonus anchor at (1940,1120) even though the seven wall IDs now follow a bank.
+- Lantern Shore has broken masonry with visible upper and end faces, a recessed watch lamp and sheltered records. Keep night Wraith clearance and daylight sailing. Preserve the Archive and separate Treasury interior work in #973.
+
+### Evidence and limits
+
+Normal Mage, seed 1, existing Canvas renderer with separate reflections at 1.25×. Compare the revised review against integrated source at 852×393 around (1910,2660), (940,430), (350,1100), (857,1350), (452,1530), (2620,1430), (1940,1110) and (1770,1280) by day and night. Include the empty wallow pair and the wider 1440×740 day view at (2200,1020). All 19 local frames matched. These are fixed-camera diagnostic captures with a native Canvas backend. Physical-device acceptance and an earned playthrough remain open.
+
+The Marches street audit, four-seed coastal checks and regional handoffs passed locally. Regression coverage includes both directions through the gate, blocking, defended bounds, both traps, board access, retaining original prop IDs and retrying an occupied v4 upgrade. Sprite scope includes Ironroot rope and current source fingerprints. The lifecycle fixture uses a dedicated raster body because goblin swordsmen are procedural. The Pixi bridge exercises the actual Keeper cage including rounded brass fittings. Refer to live checks on the current PR head for CI.
+
 ## Greenwood | 20 December 2026
 
 The approved bridge treatment is revised A on both crossings. Keep the subdued stone and timber, low caps and short water-facing shadows. Only the stone finish extends onto the approaches. Leave both playable gaps unchanged.
@@ -74,13 +89,13 @@ Local diagnostic at 844 × 390, zoom 1, Normal Mage, fixed random 0.73. Run the 
 
 ## Flooded Marches overworld | scope and future gameplay
 
-For #968 keep the Florida-inspired pass visual and local. Reuse a small set of silhouettes, distinguish firmer ground from wet margins, and relocate misplaced scenery without deleting props. Keep roads, interaction points, defenders, traps and travel usable. Review the actual game view with occupants present before accepting changes. Terrain color and vegetation alone must never imply a new collision boundary or a damaging patch. Map resizing is outside v0.9.2.
+The approved board, gate, trap placement and road changes above supersede the original placement freeze. Keep other changes local. Reuse a small set of silhouettes, distinguish firmer ground from wet margins, and relocate misplaced scenery without deleting props. Keep roads, interaction points, defenders, traps and travel usable. Review the actual game view with occupants present before accepting changes. Terrain color and vegetation alone must never imply a new collision boundary or a damaging patch. Map resizing is outside v0.9.2.
 
 ### Crowding at the start of a new campaign
 
 At dc78df84, six seeded Normal Mage starts (seeds 1–6, 32-bit LCG with multiplier 1664525 and increment 1013904223) gave the same result on entering march. Of 41 daytime enemies, 15 were in the western third, 11 in the middle and 15 in the east by world X. The lake reduces usable land in the middle. These are spawn counts, not encounter rates or a measure of density per walkable area.
 
-- At Reedport, three wallow residents and the three members of march-pack-7 start within 140 units of (880,1320). Keep the board and road visible. Moving scenery cannot separate those packs.
+- At Reedport, three wallow residents and the three members of march-pack-7 start within 140 units of (880,1320). The accepted layout moves the quest board to Reedport and leaves both packs here.
 - Eleven enemies start within 320 units of (2100,1100), including Mirejaw. Preserve the distinction between the nesting bank and the redoubt. Test sightlines with guards present.
 - Forcing night and calling updateNight added four Lantern Wraiths. This checks initial spawning only.
 
@@ -91,4 +106,4 @@ At dc78df84, six seeded Normal Mage starts (seeds 1–6, 32-bit LCG with multipl
 - Mosquito swarms would appear only at night around still freshwater, drain HP, heal themselves and receive the shared monster night bonuses. Aim for a noticeable presence at multiple suitable banks without crowding routes or piling onto existing encounters. No spawn count, balance values or displacement of existing groups approved.
 - The current Marches night spawner assumes one species. Separate swarm spawning and dawn cleanup from the Wraith lifecycle. Keep Lantern Shore quest credit and ferry clearance specific to Wraiths. Verify reinforcements and save restoration independently.
 
-These ideas and any enemy redistribution require separate review. No gameplay implementation belongs in this visual pass.
+These ideas and any enemy redistribution require separate review. The defensive layout approval does not authorize those additional mechanics.

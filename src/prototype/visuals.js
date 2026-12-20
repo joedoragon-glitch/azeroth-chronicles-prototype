@@ -362,6 +362,616 @@
     frontier: ['training-dummy', 'field-kitchen'],
     highlands: ['ore-cart', 'bone-pile'],
   };
+  const marches = (() => {
+    // Use native Canvas commands so Pixi's tracked painter sees exact bounds.
+    // Only the fixed local art recipes below supply paths. Cache by silhouette.
+    const shapes = new Map();
+    function trace(ctx, d) {
+      let ops = shapes.get(d);
+      if (!ops) {
+        const tokens = d.match(/[MLHVQZ]|-?(?:\d*\.)?\d+(?:e[+-]?\d+)?/gi);
+        ops = [];
+        let x = 0,
+          y = 0,
+          j = 0;
+        while (j < tokens.length) {
+          const op = tokens[j++],
+            cmd = op.toUpperCase(),
+            rel = op !== cmd;
+          if (cmd === 'Z') {
+            ops.push(['closePath']);
+            continue;
+          }
+          const u = rel ? x : 0,
+            v = rel ? y : 0;
+          if (cmd === 'Q') {
+            const cx = u + Number(tokens[j++]),
+              cy = v + Number(tokens[j++]);
+            x = u + Number(tokens[j++]);
+            y = v + Number(tokens[j++]);
+            ops.push(['quadraticCurveTo', cx, cy, x, y]);
+          } else {
+            if (cmd !== 'V') x = u + Number(tokens[j++]);
+            if (cmd !== 'H') y = v + Number(tokens[j++]);
+            ops.push([cmd === 'M' ? 'moveTo' : 'lineTo', x, y]);
+          }
+        }
+        if (shapes.size < 512) shapes.set(d, ops);
+      }
+      ctx.beginPath();
+      for (const [op, ...args] of ops) ctx[op](...args);
+    }
+    const ink = '#25312d',
+      tau = Math.PI * 2;
+    const disk = (x, y, w, h, seed = 0, jitter = .1) => Array.from({
+      length: 64
+    }, (_, i) => {
+      let a = tau * i / 64,
+        d = 1 + jitter * (Math.sin(3 * a + seed) + .48 * Math.cos(7 * a - seed) + .35 * Math.sin(11 * a + seed));
+      return {
+        x: x + w * d * Math.cos(a),
+        y: y + h * d * Math.sin(a)
+      };
+    });
+    // Align earthworks with the authored defensive posts, never with live actors.
+    const props = {
+      "42": {
+        "x": 2250,
+        "y": 930
+      },
+      "43": {
+        "x": 2320,
+        "y": 930
+      },
+      "44": {
+        "x": 1932.8527781341247,
+        "y": 1373.2636298207894
+      },
+      "45": {
+        "x": 1990,
+        "y": 1310
+      },
+      "46": {
+        "x": 2066.007790352787,
+        "y": 1364.6708922103614
+      },
+      "47": {
+        "x": 2175.1743371481684,
+        "y": 1415.7557528611262
+      },
+      "48": {
+        "x": 2126.915971899766,
+        "y": 1492.3467082966426
+      },
+      "49": {
+        "x": 2603.9196048864396,
+        "y": 1162.3867961152255
+      },
+      "50": {
+        "x": 2523.5833456657997,
+        "y": 1082.481252118678
+      },
+      "51": {
+        "x": 2370,
+        "y": 1000
+      },
+      "148": {
+        "x": 1795,
+        "y": 1015
+      },
+      "149": {
+        "x": 1870,
+        "y": 975
+      },
+      "150": {
+        "x": 2010,
+        "y": 975
+      },
+      "151": {
+        "x": 2085,
+        "y": 1015
+      },
+      "152": {
+        "x": 2147.604575995928,
+        "y": 1308.186453967151
+      },
+      "153": {
+        "x": 1980,
+        "y": 1275
+      },
+      "154": {
+        "x": 1900,
+        "y": 1275
+      },
+      "160": {
+        "x": 1035,
+        "y": 1340
+      },
+      "161": {
+        "x": 995,
+        "y": 1440
+      },
+      "162": {
+        "x": 920,
+        "y": 1475
+      },
+      "163": {
+        "x": 840,
+        "y": 1475
+      }
+    };
+    const soil = (poly, line, visible) => {
+      for (let seq of [[160,161,162,163]]) {
+        for (let j = 1; j < seq.length; j++) {
+          let a = props[seq[j - 1]],
+            b = props[seq[j]];
+          if (!a || !b) continue;
+          line(a, b, '#514b4666', 17);
+          line(a, b, '#827b6877', 9);
+          for (let m = 1; m < 9; m++) {
+            let x = a.x + (b.x - a.x) * m / 10,
+              y = a.y + (b.y - a.y) * m / 10;
+            poly(disk(x, y, 9, 7, m), '#73644988');
+          }
+        }
+      }
+      let seed = 77,
+        rnd = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
+      for (let i = 0; i < 485; i++) {
+        let x = 70 + rnd() * 2770,
+          y = 70 + rnd() * 2680,
+          w = 22 + 75 * rnd(),
+          h = w * (.27 + .63 * rnd());
+        if (!visible({
+          x,
+          y
+        })) continue;
+        poly(disk(x, y, w, h, i, .17), ['#6f795f38', '#82735339', '#25312d28', '#70816a2e'][i % 4]);
+        if (i % 3 === 1) poly(disk(x + 12, y - 5, w * .78, h * .65, i + 3, .13), '#78684b30');
+        for (let j = 0; j < 6; j++) {
+          let a = x + w * Math.sin(i * j) * .6,
+            b = y + h * Math.cos(i + j) * .4;
+          poly([{
+            x: a,
+            y: b
+          }, {
+            x: a + 4,
+            y: b - 3
+          }, {
+            x: a + 8,
+            y: b + j % 4
+          }, {
+            x: a + 3,
+            y: b + 2
+          }], j % 2 ? '#b8b18b67' : '#25312d58');
+        }
+      }
+      for (let [x, y, w, h] of [[890, 1320, 148, 115], [1915, 1110, 105, 170], [1000, 2350, 127, 92], [2060, 2660, 95, 74], [2180, 1100, 171, 145], [2640, 470, 106, 90], [1090, 660, 166, 82], [440, 2240, 100, 80]]) {
+        poly(disk(x, y, w, h, x), '#73644976');
+        poly(disk(x, y, w * .82, h * .72, y), '#827b6866');
+        if (x === 890 || x === 1915) {
+          poly(disk(x - 12, y, w * .72, h * .58, y), '#514b4699');
+          poly(disk(x - 18, y, w * .56, h * .43, x), '#47736aaa');
+        }
+      }
+    };
+    const shallows = (poly, line, {
+      x,
+      y,
+      r
+    }) => {
+      const band = (d, c, k) => poly(disk(x, y, r + d, r + d, x, k), c);
+      band(17, '#73644988', .048);
+      band(9, '#70816a', .028);
+      band(0, '#315f6c', 0);
+      band(-4, '#47736a', .009);
+      band(-12, '#397783', .032);
+      for (let i = 0; i < 7; i++) {
+        let t = i * .92 + x,
+          a = x + Math.cos(t) * (r - 10),
+          b = y + Math.sin(t) * (r - 10);
+        for (let j = 0; j < 4; j++) {
+          let u = a + Math.sin(j * 4) * 13,
+            v = b + Math.cos(j * 4) * 13;
+          poly(disk(u, v, 5 + j, 5 + j, j), '#315f6c', 0);
+          poly(disk(u - 2, v - 2, 5 + j, 5 + j, j), j % 2 ? '#70816a' : '#7b9670');
+        }
+        if (i % 2 === 0) for (let j = -6; j <= 6; j++) {
+          let u = x + Math.cos(t + j * .017) * (r + 3),
+            v = y + Math.sin(t + j * .017) * (r + 3),
+            h = 9 + Math.sin(j * 3.8) * 5;
+          line({
+            x: u,
+            y: v
+          }, {
+            x: u - h + j * .8,
+            y: v - h - j * .8
+          }, j % 3 ? '#7b9670' : '#b8b18b', 1.5);
+        }
+      }
+    };
+    // Stable art variants from the accepted review. Never index into a saved prop array.
+    const ids = new Map(Object.entries({
+      "forest-0-0": 0,
+      "forest-0-6": 1,
+      "forest-0-8": 2,
+      "forest-0-26": 3,
+      "forest-0-29": 4,
+      "forest-0-31": 5,
+      "forest-1-7": 6,
+      "forest-1-23": 7,
+      "forest-1-25": 8,
+      "forest-1-27": 9,
+      "forest-1-28": 10,
+      "forest-1-33": 11,
+      "forest-1-44": 12,
+      "forest-2-0": 13,
+      "forest-2-4": 14,
+      "forest-2-6": 15,
+      "forest-2-8": 16,
+      "forest-2-10": 17,
+      "forest-2-20": 18,
+      "forest-2-22": 19,
+      "forest-2-24": 20,
+      "forest-2-25": 21,
+      "forest-2-26": 22,
+      "forest-2-27": 23,
+      "forest-2-29": 24,
+      "forest-2-36": 25,
+      "forest-2-44": 26,
+      "mini-wall-field-mire-3": 42,
+      "mini-wall-field-mire-4": 43,
+      "mini-wall-field-mire-8": 44,
+      "mini-wall-field-mire-9": 45,
+      "mini-wall-field-mire-10": 46,
+      "mini-wall-field-mire-11": 47,
+      "mini-wall-field-mire-12": 48,
+      "mini-wall-field-mire-13": 49,
+      "mini-wall-field-mire-15": 50,
+      "mini-wall-field-mire-17": 51,
+      "side-entrance-side-march-watchhouse-0": 52,
+      "side-entrance-side-march-watchhouse-1": 53,
+      "aesthetic-nature-13": 71,
+      "aesthetic-nature-14": 72,
+      "aesthetic-nature-15": 73,
+      "aesthetic-nature-16": 74,
+      "aesthetic-nature-17": 75,
+      "aesthetic-nature-18": 76,
+      "aesthetic-nature-19": 77,
+      "aesthetic-nature-20": 78,
+      "aesthetic-nature-21": 79,
+      "aesthetic-nature-24": 80,
+      "aesthetic-nature-25": 81,
+      "aesthetic-nature-27": 82,
+      "aesthetic-nature-28": 83,
+      "aesthetic-nature-29": 84,
+      "aesthetic-nature-30": 85,
+      "aesthetic-nature-31": 86,
+      "aesthetic-nature-32": 87,
+      "aesthetic-nature-33": 88,
+      "aesthetic-nature-36": 89,
+      "aesthetic-nature-37": 90,
+      "aesthetic-nature-38": 91,
+      "aesthetic-nature-39": 92,
+      "aesthetic-nature-42": 93,
+      "aesthetic-nature-43": 94,
+      "aesthetic-nature-44": 95,
+      "aesthetic-nature-45": 96,
+      "aesthetic-nature-46": 97,
+      "aesthetic-nature-49": 98,
+      "aesthetic-nature-50": 99,
+      "aesthetic-nature-51": 100,
+      "aesthetic-nature-52": 101,
+      "aesthetic-nature-53": 102,
+      "aesthetic-nature-54": 103,
+      "aesthetic-nature-55": 104,
+      "aesthetic-nature-57": 105,
+      "aesthetic-nature-58": 106,
+      "aesthetic-nature-59": 107,
+      "aesthetic-nature-60": 108,
+      "aesthetic-nature-61": 109,
+      "aesthetic-nature-62": 110,
+      "aesthetic-nature-63": 111,
+      "aesthetic-nature-65": 112,
+      "aesthetic-nature-66": 113,
+      "aesthetic-nature-67": 114,
+      "aesthetic-nature-68": 115,
+      "aesthetic-nature-69": 116,
+      "aesthetic-nature-70": 117,
+      "aesthetic-nature-73": 118,
+      "aesthetic-nature-74": 119,
+      "aesthetic-nature-75": 120,
+      "aesthetic-nature-76": 121,
+      "aesthetic-nature-79": 122,
+      "aesthetic-nature-80": 123,
+      "aesthetic-nature-81": 124,
+      "aesthetic-nature-82": 125,
+      "aesthetic-nature-83": 126,
+      "aesthetic-bank-86": 127,
+      "world-life-habitat-13": 131,
+      "stronghold-mire-nest-hold-wall-0": 148,
+      "stronghold-mire-nest-hold-wall-1": 149,
+      "stronghold-mire-nest-hold-wall-2": 150,
+      "stronghold-mire-nest-hold-wall-3": 151,
+      "stronghold-mire-nest-hold-wall-5": 152,
+      "stronghold-mire-nest-hold-wall-6": 153,
+      "stronghold-mire-nest-hold-wall-7": 154,
+      "stronghold-reedbeast-wallow-hold-wall-4": 160,
+      "stronghold-reedbeast-wallow-hold-wall-5": 161,
+      "stronghold-reedbeast-wallow-hold-wall-6": 162,
+      "stronghold-reedbeast-wallow-hold-wall-7": 163,
+      "regional-handoff-2": 166,
+      "stronghold-lantern-wraith-hold-prop-2": 355,
+      "stronghold-lantern-wraith-hold-wall-2": 360,
+      "stronghold-lantern-wraith-hold-wall-3": 361,
+      "stronghold-lantern-wraith-hold-wall-6": 362,
+      "stronghold-lantern-wraith-hold-quay-0": 363,
+      "stronghold-lantern-wraith-hold-quay-1": 364
+    }));
+    for (let i = 0; i < 180; i++) ids.set('lantern-coast-' + i, 175 + i);
+    const draw = (c, e, p) => {
+      let i = ids.get(e.id),
+        k = e.structure;
+      if (e.id === 'mini-field-mire') k = 'gate';else if (e.id === 'night-site') k = 'watch';else if (e.id === 'mire-nests') k = 'bank';else if (e.renderKind !== 'prop' || i === undefined && !['mangrove', 'marsh-bush', 'cattails', 'driftwood'].includes(k) || e.furnishingZone || e.archiveArt || e.treasuryBoss) return false;
+      if (e.icon === '🌲' || k === 'regrowth-willow') k = 'cypress';
+      if (!['cypress', 'mangrove', 'marsh-bush', 'wet-grass', 'reeds', 'cattails', 'driftwood', 'palisade', 'gate', 'watch', 'bank', 'stonewall', 'lean-to', 'scroll-stack', 'shelf'].includes(k)) return false;
+      c.save();
+      c.translate(p.x, p.y + 8);
+      c.lineJoin = c.lineCap = 'round';
+      const path = (d, color, w = 1.25, edge = ink) => {
+          trace(c, d);
+          if (color) {
+            c.fillStyle = color;
+            c.fill();
+          }
+          if (w) {
+            c.strokeStyle = edge;
+            c.lineWidth = w;
+            c.stroke();
+          }
+        },
+        line = (d, color, w = 1) => path(d, null, w, color),
+        oval = (x, y, w, h, color, edge = 0) => {
+          c.beginPath();
+          c.ellipse(x, y, w, h, 0, 0, tau);
+          c.fillStyle = color;
+          c.fill();
+          if (edge) {
+            c.lineWidth = edge;
+            c.strokeStyle = ink;
+            c.stroke();
+          }
+        },
+        wood = '#856c4b',
+        light = '#b8a078',
+        leaf = '#638066',
+        sun = '#80966d',
+        shade = '#435e52';
+      let v = (i || 0) % 5;
+      if (k === 'mangrove' || k === 'cypress') {
+        let tidal = k === 'mangrove';
+        if (i === 9) c.scale(.72, .72);
+        c.scale(i % 3 === 1 ? -.96 : 1, .88 + v * .045);
+        oval(0, 6, 32, 8, '#18291e55');
+        if (tidal) {
+          for (let [a, b, h] of [[-34, 1, 27], [28, 3, 35], [19, 10, 17], [-21, 12, 20], [-8, 14, 13], [8, 12, 11]]) {
+            let mid = a * .91;
+            path('M-3 -' + h + ' Q' + mid + ' -' + (h - 3) + ' ' + (a - 1) + ' ' + b + ' l3 0 Q' + mid + ' -' + (h - 10) + ' 3 ' + (6 - h) + 'Z', '#835e45', 1);
+          }
+          path('M-5 -9 Q-2 -35 -25 -43 L-23 -47 L-3 -35 L4 -60 L8 -56 L5 -33 L25 -47 L27 -43 Q5 -29 4 -11 L0 -7Z', wood);
+        } else {
+          for (let j of [-29, -20, 18, 25, 31]) {
+            let b = 6 + 4 * Math.sin(j);
+            path('M' + j + ' ' + b + ' q2 -15 4 -' + (10 + j % 5) + ' l3 ' + (10 + j % 5) + 'Z', wood, 1);
+          }
+          path('M-19 7 Q-7 -1 -5 -38 L-24 -56 L-20 -56 L-4 -46 L-1 -83 L4 -83 L5 -53 L23 -65 L25 -62 L5 -43 Q6 -1 19 6 L8 5 L5 10 L-1 5 L-9 10 L-9 5Z', '#806e55');
+          line('M-10 4 Q-2 -14 -2 -40 M1 -17 L5 5', light, 1.5);
+          line('M-4 5 L0 -26 L2 -9', '#514b46', 1.4);
+        }
+        let crowns = tidal ? [[-24, -42, 1], [20, -43, 1.08], [0, -58, 1.15], [-6, -39, .73]] : [[-21, -54, .87], [19, -63, .86], [-8, -76, 1.06], [4, -87, .64]];
+        for (let [a, b, s] of crowns) {
+          c.save();
+          c.translate(a, b + v % 3 * 2);
+          c.scale(s, tidal ? s : s * .82);
+          path('M-23 3 Q-24 -4 -16 -5 Q-13 -13 -4 -11 Q5 -17 12 -9 Q21 -10 21 -3 L26 2 Q21 8 12 6 Q8 11 -2 7 Q-11 10 -15 6 Q-21 7 -23 3Z', shade);
+          path('M-22 2 Q-22 -4 -15 -4 Q-11 -12 -4 -10 Q6 -16 12 -8 Q19 -9 20 -2 L12 2 L6 0 L-3 4 L-8 2Z', leaf, 0);
+          line('M-15 -4 Q-10 -12 -4 -9 Q5 -15 11 -8 M-9 -3 L-4 -5', sun, 2);
+          if (!tidal && Math.abs(a) > 12) for (let j of [9, 13, 16]) line('M' + j + ' 5 q-2 8 0 ' + (9 + (j + v) % 6 * 2), '#92a48a', 1.4);
+          c.restore();
+        }
+      } else if (k === 'marsh-bush') {
+        oval(0, 5, 29, 6, '#25312d66');
+        for (let [a, b, r] of [[-16, -8, -1], [12, -16, .75], [-3, -22, -.1], [5, -6, 1.2]]) {
+          line('M0 5 L' + a + ' ' + b, light, 2);
+          c.save();
+          c.translate(a, b);
+          c.rotate(r);
+          let d = 'M0 3';
+          for (let j = -4; j <= 4; j++) {
+            let t = j * .31,
+              l = 21 + 3 * Math.sin(j * 5 + v);
+            d += ' L' + Math.sin(t) * l + ' ' + -Math.cos(t) * l + ' L' + Math.sin(t + .15) * 14 + ' ' + -Math.cos(t + .15) * 14;
+          }
+          path(d + 'Z', a < 0 ? leaf : sun, 1);
+          for (let j = -2; j <= 2; j++) line('M0 1 L' + Math.sin(j * .53) * 16 + ' ' + -Math.cos(j * .53) * 16, shade, .9);
+          c.restore();
+        }
+      } else if (['wet-grass', 'reeds', 'cattails'].includes(k)) {
+        let low = k === 'wet-grass';
+        c.scale(.86 + v * .04, low ? .53 : .95);
+        oval(0, 4, 22, 4, '#25312d44');
+        for (let j = -7; j <= 7; j++) {
+          let a = j * 2.1,
+            b = -(14 + Math.sin(j * 3.5 + v) * 8 + 9 * Math.cos(j * .2)),
+            d = j * 1.6 + v;
+          path('M' + a + ' 6 q0 -13 ' + d + ' ' + b + ' q' + (3 - d) + ' ' + (-b - 10) + ' 3 0Z', [sun, '#969359', leaf, '#aca673'][Math.abs(j) % 4], .65, shade);
+        }
+        if (k === 'cattails') for (let a of [-10, 2, 12]) {
+          let h = -26 + Math.sin(a) * 6;
+          line('M' + a + ' 5 l3 ' + h, light, 1.3);
+          line('M' + (a + 3) + ' ' + (h + 3) + ' l1 -8', ink, 4);
+          line('M' + (a + 3) + ' ' + (h + 3) + ' l1 -8', wood, 2.4);
+        }
+      } else if (k === 'driftwood') {
+        c.scale(v % 2 ? -1 : 1, 1);
+        oval(0, 4, 26, 4, '#25312d66');
+        path('M-25 1 L-7 -3 L-15 -13 L-10 -11 L-2 -4 L13 -8 L20 -15 L18 -7 L27 -8 L17 -2 L3 0 L-12 6 L-24 6Z', '#927d61');
+        line('M-22 2 L-6 0 L12 -6', light, 1.4);
+        oval(-23, 3, 3, 3, '#675744', 1);
+      } else if (k === 'palisade') {
+        let wallow = i >= 160,
+          nest = i >= 148 && !wallow,
+          ang = {
+            42: .34,
+            43: .34,
+            44: -.36,
+            45: .24,
+            46: .48,
+            47: .52,
+            48: -.15,
+            49: .58,
+            50: .58,
+            51: .4,
+            148: -.28,
+            149: .27,
+            150: .46,
+            151: .46,
+            152: .1,
+            153: .35,
+            154: .36,
+            160: -.4,
+            161: .24,
+            162: .24,
+            163: .2
+          }[i] || 0;
+        c.transform(1, ang, 0, 1, 0, 0);
+        let w = wallow ? 31 : nest ? 31 : i === 51 ? 26 : 37,
+          h = 46;
+        oval(0, 5, w, 5, '#25312d55');
+        for (let x = -w; x < w; x += 10) {
+          let t = h + 3 * Math.sin(i + x) + (x === -w || x + 10 >= w ? 6 : 0);
+          path('M' + x + ' 5 v-' + t + ' l4 -8 l5 8 v' + t + 'Z', x % 3 ? wood : '#756245');
+          line('M' + (x + 2) + ' ' + (7 - t) + 'v' + (t - 5), light, 1);
+        }
+        for (let y of [-h * .68, -3]) {
+          path('M-' + w + ' ' + y + ' h' + (w * 2 + 4) + 'v4 h-' + (w * 2 + 4) + 'Z', '#987d58', 1);
+          for (let x of [-w + 5, w - 4]) line('M' + x + ' ' + (y - 2) + 'l3 8m0 -8l-3 8', '#c9b88a', 1.1);
+        }
+        if (wallow || nest) {
+          for (let x = -w; x < w - 9; x += 10) {
+            line('M'+x+' -31l10 26M'+x+' -5l10 -26', '#b8ae83', .9);
+          }
+        }
+        if (!wallow && !nest) line('M-' + (w - 7) + ' -4 L' + (w - 5) + ' -25', '#6e593f', 4);
+      } else if (k === 'gate') {
+        c.transform(1,-0.355,0,1,0,0);
+        for (let s of [-1, 1]) {
+          c.save();
+          c.scale(s, 1);
+          for (let j = 0; j < 4; j++) {
+            c.save();
+            c.translate(43 + j * 9, -j * 2);
+            path('M0 4V-23L4 -30L9 -23V4Z', wood);
+            line('M2 -22V1', light);
+            c.restore();
+          }
+          line('M40 -15L78 -23 M40 0L76 -8', ink, 5);
+          line('M40 -15L78 -23 M40 0L76 -8', light, 2.5);
+          path('M29 5V-50L35 -62L42 -51V5Z', wood);
+          line('M32 -49V2', light, 2);
+          line('M28 -42h15m-15 5h15m-15 30h15', light, 2);
+          path('M42 -46L57 -40L52 -34L56 -27L42 -31Z', '#436361');
+          c.restore();
+        }
+        path('M-48 -47L44 -48L49 -38L-45 -37Z', wood);
+        line('M-42 -45L41 -46', light, 2);
+        path('M-15 -52L0 -59L15 -52L10 -36L0 -30L-10 -36Z', '#435e52');
+        line('M-9 -47L-5 -41L0 -48L5 -41L9 -47', '#e7ddbf', 2);
+      } else if (k === 'bank') {
+        oval(0, 2, 36, 10, '#514b46');
+        for (let j = 0; j < 3; j++) oval(j * 12 - 12, -5 + 3 * Math.cos(j), 6, 8, '#b8b18b', 1);
+        for (let j = 0; j < 5; j++) line('M-29 ' + (j - 6) + ' Q-4 ' + (11 + j) + ' 29 ' + (j - 7), j % 2 ? light : wood, 2);
+      } else if (k === 'stonewall' || k === 'watch') {
+        // Broken courses share one receding axis. Expose the bed and end
+        // face of each stone so the returns follow the breaks in the wall.
+        const tower = k === 'watch';
+        const masonry = (x, y, w, depth, j) => {
+          const face = ['#788278', '#89917c', '#707e70'][j % 3];
+          path('M'+x+' '+y+'l'+depth+' -5v-10l-'+depth+' 5Z', '#536558', 1);
+          path('M'+x+' '+y+'h'+w+'v-10h-'+w+'Z', face, 1);
+          path('M'+x+' '+(y-10)+'l'+depth+' -5h'+w+'l-'+depth+' 5Z', '#a2aa90', 1);
+          path('M'+(x+w)+' '+y+'l'+depth+' -5v-10l-'+depth+' 5Z', '#56695d', 1);
+          line('M'+(x+2)+' '+(y-9)+'h'+(w-4), '#bdbea2', .85);
+        };
+        oval(0, 2, 38, 8, '#25312d66');
+        if (tower) {
+          // A continuous plinth, paired jambs and a recessed lamp niche.
+          c.transform(1, .19, 0, 1, -4, 1);
+          path('M-27 0V-58H27V0Z', '#243831');
+          for (let j=0;j<6;j++) {
+            const open=j>0 && j<5;
+            const widths=open?[17,20,17]:j?[13,27,14]:[18,18,18];
+            let x=-27;
+            for (const [i,w] of widths.entries()) {
+              if (!open || i!==1) masonry(x,-10*j,w,9,j+i);
+              x+=w;
+            }
+          }
+          masonry(-30,-60,30,10,1);
+          masonry(0,-60,30,10,0);
+          masonry(-26,-70,13,9,2);
+          masonry(12,-70,15,9,0);
+          path('M-6 -51H7L11 -44H-10Z', '#526353');
+          path('M-6 -43H7V-23H-6Z', '#c6aa69');
+          line('M0 -43V-23M-8 -22H9M-7 -42H8', ink, 2);
+          line('M-3 -39V-28', '#e7ddbf', 2);
+          line('M-26 -57l7 4l-2 6l5 3', '#49584c', 1.6);
+        } else {
+          c.transform(1, v%2 ? .31 : -.31, 0, 1, -4, 3);
+          const heights=v%2?[4,3,3,2]:[2,3,4,4];
+          for (let j=0;j<4;j++) for(let a=0;a<4;a++) {
+            if (j>=heights[a]) continue;
+            const x=-32+16*a+(j%2 && a?4:0);
+            masonry(x,-10*j,16+(j%2?(a===0?4:a===3?-4:0):0),8,j+a);
+          }
+          line('M-24 -15l5 3l-3 5l6 4', '#49584c', 1.4);
+        }
+      } else if (k === 'lean-to' || i === 166) {
+        let desk = i === 166;
+        for (let x of [-43, 42]) {
+          line('M' + x + ' 3v-52', ink, 6);
+          line('M' + x + ' 3v-52', wood, 4);
+        }
+        path('M-53 -39L-34 -66L36 -64L54 -38Q0 -31 -53 -39Z', desk ? '#687f69' : '#a18b61');
+        line('M-49 -41L-33 -63L35 -62L50 -40', light, 2);
+        for (let x of [-22, 0, 22]) line('M' + x + ' -63l' + x * .38 + ' 26', '#736449', 1);
+        if (desk) {
+          path('M-32 -16H31V-10H-32Z M-28 -10H-24V4H-28Z M22 -10H26V4H22Z', wood);
+          for (let a of [-20, 5]) path('M' + a + ' -17l3 -7h16l-2 7Z', '#e7ddbf', 1);
+        }
+        if (i === 346) {
+          path('M-38 -7V-1H4V-7Z M-34 -1V14H-30V-1Z M-3 -1V14H1V-1Z', wood);
+          line('M-38 -6H4', light, 2);
+        }
+      } else if (k === 'shelf') {
+        path('M-14 2V-31H14V2Z', wood);
+        for (let y of [-27, -14]) {
+          line('M-11 ' + y + 'h22', ink, 9);
+          for (let x of [-8, -1, 6]) oval(x, y, 3, 3, '#e7ddbf', .6);
+        }
+      } else if (k === 'scroll-stack') {
+        for (let y of [-3, -8, -13]) path('M-9 ' + y + 'l2 -5h18l-2 5Z', '#e7ddbf', 1);
+      }
+      c.restore();
+      return true;
+    };
+    return {
+      draw,
+      soil,
+      shallows
+    };
+  })();
+
   // Sunken Archive art is scoped to presentation copies. Keep both renderers
   // on the same drawing and placement code, including the three extra props.
   const archiveArt = (() => {
@@ -1966,6 +2576,54 @@
   }
 
   function draw(ctx, e, p, region = 0, rescued = false, ambientLayer = null) {
+    if (region === 1 && e.renderKind === 'prop' && e.x > 150 && e.x < 1180) {
+      const bank = R.drainageBanks(e.x);
+      if (Math.abs(e.y-bank.y) < bank.width && (e.icon === '🌲' || e.structure === 'march-stilt-house')) {
+        ctx.save();
+        ctx.strokeStyle = '#a2cdbb99';
+        ctx.lineWidth = 1.4;
+        const house = e.structure === 'march-stilt-house';
+        for (const dx of house ? [-37, 37] : [0]) {
+          for (const w of house ? [15, 22] : [27, 38]) {
+            ctx.beginPath();
+            ctx.ellipse(p.x+dx,p.y+15,w,w*.24,0,0.08,2.95);
+            ctx.stroke();
+          }
+          if (house) {
+            ctx.fillStyle = '#67553e';
+            ctx.fillRect(p.x+dx-3,p.y-4,6,20);
+          }
+        }
+        ctx.restore();
+      }
+    }
+    if (region === 1 && e.renderKind === 'prop' && (e.marchSpan || e.marchRail)) {
+      const span=e.marchSpan,dx=span?span.b.x-span.a.x:e.marchRail===2?0:50,dy=span?span.b.y-span.a.y:e.marchRail===2?50:0;
+      const w=.76*(dx-dy),h=.27*(dx+dy),length=Math.hypot(w,h);
+      const posts=Math.max(2,Math.ceil(length/8)),high=46;
+      const path=(points,fill,edge='#25312d',width=1.1)=>{
+        ctx.beginPath();
+        points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+        if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+        ctx.strokeStyle=edge;ctx.lineWidth=width;ctx.stroke()
+      };
+      ctx.save();ctx.translate(p.x,p.y+10);
+      path([[-w/2,-h/2],[w/2,h/2],[w/2+9,h/2+6],[-w/2+9,-h/2+6]],"#25312d77","#25312d55");
+      for(let i=0;i<posts;i++){
+        const t=(h<0?-1:1)*((i+.5)/posts-.5),x=w*t,y=h*t;
+        const k=high+(i%2?0:3),r=Math.max(5,Math.abs(w)/posts*.55);
+        path([[x-r,y],[x-r,y-k],[x,y-k-6],[x+r,y-k],[x+r,y]],i%2?'#816748':'#907553');
+        path([[x,y-k-6],[x+r,y-k],[x+r,y],[x+r*.4,y]],"#604f38","#544938",.7);
+        path([[x-r+2,y-k],[x-r+2,y-2]],null,'#b09972',1);
+      }
+      for(const y of [-high*.7,-4]){
+        const ends=[[-w/2,y-h/2],[w/2,y+h/2]];
+        path(ends,null,'#39372c',5);path(ends,null,'#a18762',2.6)
+      }
+      if(!span)for(let i=0;i<4;i++){const x=w*(i/4-.5),y=h*(i/4-.5);for(const d of [1,-1])path([[x,y-18+d*13],[x+w/4,y+h/4-18-d*13]],null,"#b8ae83",1)}
+      ctx.restore();return;
+    }
+    if (region === 1 && e.id !== 'mire-nests' && marches.draw(ctx, e, p)) return;
     if (archiveArt.draw(ctx, e, p)) return;
     if (e.furnishingZone && e.renderKind === 'prop')
       return drawFurnishing(ctx, e, p, e.furnishingZone);
@@ -12391,18 +13049,18 @@
                 [x + side * 6, y - 5],
                 [x + side * 2, y - 4],
               ],
-              '#5e843f',
+              (region === 1 ? '#506c51' : '#5e843f'),
               1,
             );
           }
-          oval(x, y - 3, 3.15, 3.25, index % 2 ? '#92ad5e' : '#819e51');
+          oval(x, y - 3, 3.15, 3.25, index % 2 ? (region === 1 ? '#91a672' : '#92ad5e') : (region === 1 ? '#80966d' : '#819e51'));
           line(
             [
               [x - 1.8, y - 3],
               [x, y - 4.7],
               [x + 1, y - 4],
             ],
-            '#c0cf7e',
+            (region === 1 ? '#b8bd8c' : '#c0cf7e'),
             0.9,
           );
         } else {
@@ -12415,10 +13073,10 @@
                 [x + s * 2, y - h + 2],
                 [x + s * 4 + lean, y - h],
               ],
-              s ? '#577339' : '#92a749',
+              s ? (region === 1 ? '#587253' : '#577339') : (region === 1 ? '#92a16b' : '#92a749'),
               1.7,
             );
-            fillOval(x + s * 3.6 + lean, y - h, 1.24, 2.3, s ? '#cd9e4e' : '#e5c574');
+            fillOval(x + s * 3.6 + lean, y - h, 1.24, 2.3, s ? (region === 1 ? '#b8a078' : '#cd9e4e') : (region === 1 ? '#c5b37a' : '#e5c574'));
           }
         }
       }
@@ -12431,9 +13089,9 @@
             [dx + 22, -4],
             [dx + 5, 9],
           ];
-          poly([p[0], p[3], p[2], [dx + 22, 0], [dx + 5, 13], [dx - 22, 4]], '#745033');
-          poly(p, '#795237');
-          for (let i = 0; i < 4; i++) line([p[i], p[(i + 1) % 4]], '#c39963', 1.7);
+          poly([p[0], p[3], p[2], [dx + 22, 0], [dx + 5, 13], [dx - 22, 4]], (region === 1 ? '#584932' : '#745033'));
+          poly(p, (region === 1 ? '#685841' : '#795237'));
+          for (let i = 0; i < 4; i++) line([p[i], p[(i + 1) % 4]], (region === 1 ? '#a68b62' : '#c39963'), 1.7);
           for (const [i, [x, y]] of [
             [-5, -6],
             [7, -2],
@@ -12448,11 +13106,11 @@
         const w = orchard ? 30 : 42,
           d = 25;
         const corners = [at(-w, -d), at(w, -d), at(w, d), at(-w, d)];
-        softPoly(corners, '#926a43', 3);
+        softPoly(corners, (region === 1 ? '#79674c' : '#926a43'), 3);
         for (let i = 0; i < 3; i++) {
           const v = (i - 1) * 16;
-          line([at(-w + 4, v + 3), at(w - 4, v + 3)], '#60462f', 3.3);
-          line([at(-w + 4, v + 1), at(w - 4, v + 1)], '#bd8d57', 1.6);
+          line([at(-w + 4, v + 3), at(w - 4, v + 3)], (region === 1 ? '#4e4636' : '#60462f'), 3.3);
+          line([at(-w + 4, v + 1), at(w - 4, v + 1)], (region === 1 ? '#a48b60' : '#bd8d57'), 1.6);
           for (let j = 0; j < 5; j++) {
             const [x, y] = at(((j - 2) * (w - 6)) / 2, v);
             crop(x, y, false, j + i);
@@ -13893,9 +14551,12 @@
           sack(-30, 10, 0.4);
           break;
         case 'mire-nests':
-          pool();
-          nest(-10, 3, 0.6, true);
-          nest(10, 5, 0.55, true);
+          if (region === 1) marches.draw(ctx, e, { x: 0, y: -8 });
+          else {
+            pool();
+            nest(-10, 3, 0.6, true);
+            nest(10, 5, 0.55, true);
+          }
           for (const [index, [x, y]] of [
             [-8, 3],
             [9, 4],
@@ -20156,6 +20817,15 @@
           break;
         case 'furrow-plot':
         case 'garden':
+          if (region === 1 && kind === 'garden' && !e.furnishingZone) {
+            ctx.save();
+            const kitchen = e.id === 'aesthetic-hamlet-8';
+            const scale = kitchen ? .83 : .86;
+            ctx.scale(scale, scale);
+            valeCrops(kitchen);
+            ctx.restore();
+            break;
+          }
           if (region === 0 && (e.greenwoodField || e.greenwoodKitchen)) {
             valeCrops(!!e.greenwoodKitchen);
             break;
@@ -24921,7 +25591,7 @@ function havenBanks(ctx,screen,poly,line,visible){
       }
       if (greenwoodShore) {
         waterside(ctx,screen,visible,true);
-      } else {
+      } else if (region !== 1) {
         for (let y = y1; y < y2; y += 58) {
           const end = Math.min(y2, y + 58),
             seed = Math.imul(Math.floor(y / 58) + region * 17, 73856093) >>> 0,
@@ -25174,24 +25844,40 @@ function havenBanks(ctx,screen,poly,line,visible){
       if (region === 2 && !omitTerrainMotion) ironrootCurrent(time, visible, line);
     } else strip(b.kind, ...b.bounds, (y) => R.channelBanks(region, y));
     if (region === 1) {
-      const left = [],
-        right = [];
-      for (let x = 0; x <= 1230; x += 15) {
-        const { y, width } = R.drainageBanks(x);
-        left.push({ x, y: y - width });
-        right.push({ x, y: y + width });
+      marches.soil(poly, line, visible);
+      // The shallow course remains walkable. Blend into the basin without
+      // drawing the old squared end or crossing the far bank.
+      const ribbon = (scale, color, offset = 0) => {
+        const north = [], south = [];
+        for (let x = 0; x <= 1270; x += 10) {
+          const { y, width } = R.drainageBanks(x);
+          const mid = y + Math.sin(x * 0.023) * 5 + offset;
+          const w = width * scale + 3 * Math.sin(x * 0.045);
+          for (const side of [-1, 1]) {
+            const py = mid + side * w;
+            const edge = x > 1100 ? Math.min(x, R.channelBanks(1, py)[0] + 3) : x;
+            (side < 0 ? north : south).push({ x: edge, y: py });
+          }
+        }
+        poly([...north, ...south.reverse()], color);
+      };
+      ribbon(1.21, '#756e5788');
+      ribbon(1.04, '#68765a');
+      ribbon(0.91, '#47736a');
+      ribbon(0.67, '#406e70');
+      ribbon(0.34, '#39778399', 4);
+      for (let n = 0; n < 45; n++) {
+        const x = 166 + n * 22, { y, width } = R.drainageBanks(x);
+        const side = n % 2 ? 1 : -1;
+        const py = y + side * width * (0.94 + 0.13 * Math.sin(n * 8));
+        if (x >= R.channelBanks(1, py)[0] - 20 && x > 1100) continue;
+        if (n % 3) line({ x, y: py }, { x: x + 13, y: py + 3 }, '#b8b18b77', 1.6);
+        if (n % 4 === 1) {
+          const sy = y + side * width * 0.41;
+          line({ x, y: sy }, { x: x + 22, y: sy - 2 }, '#a2cdbb77', 1.2);
+          line({ x: x + 7, y: sy + 7 }, { x: x + 16, y: sy + 6 }, '#a2cdbb55', 1);
+        }
       }
-      poly([...left, ...right.reverse()], '#61785b88');
-      poly(
-        [
-          ...left.map((p) => ({ x: p.x, y: p.y + 12 })),
-          ...right
-            .slice()
-            .reverse()
-            .map((p) => ({ x: p.x, y: p.y - 12 })),
-        ],
-        '#47736a99',
-      );
     }
     const harbor = R.harbors?.[['vale', 'march', 'highlands', 'frontier', 'crown'][region]];
     if (harbor) {
@@ -25602,33 +26288,37 @@ function havenBanks(ctx,screen,poly,line,visible){
               return { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
             }),
           water = kind === 'water';
-        poly(circle(p.r + 6), water ? '#70816a' : kind === 'obsidian' ? '#625568' : '#827b68');
-        poly(circle(p.r), water ? '#315f6c' : kind === 'obsidian' ? '#302f39' : '#514b46');
-        poly(
-          circle(p.r - 12),
-          water ? '#397783' : kind === 'obsidian' ? '#403b4d' : '#645d52',
-          water
-            ? null
-            : kind === 'obsidian'
-              ? 'terrain:rock:obsidian'
-              : 'terrain:rock:cliff-ravine',
-        );
-        for (let n = 0; n < 12; n++) {
-          const a = (n * Math.PI) / 6,
-            r = p.r - 7,
-            q = { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
-          if (!visible(q)) continue;
+        if (water && region === 1) {
+          marches.shallows(poly, line, p);
+        } else {
+          poly(circle(p.r + 6), water ? '#70816a' : kind === 'obsidian' ? '#625568' : '#827b68');
+          poly(circle(p.r), water ? '#315f6c' : kind === 'obsidian' ? '#302f39' : '#514b46');
           poly(
-            [
-              q,
-              {
-                x: p.x + Math.cos(a + 0.13) * (r - 10 - (n % 3) * 5),
-                y: p.y + Math.sin(a + 0.13) * (r - 10 - (n % 3) * 5),
-              },
-              { x: p.x + Math.cos(a + 0.25) * r, y: p.y + Math.sin(a + 0.25) * r },
-            ],
-            water ? '#65796a88' : kind === 'obsidian' ? '#82709266' : '#aba18a77',
+            circle(p.r - 12),
+            water ? '#397783' : kind === 'obsidian' ? '#403b4d' : '#645d52',
+            water
+              ? null
+              : kind === 'obsidian'
+                ? 'terrain:rock:obsidian'
+                : 'terrain:rock:cliff-ravine',
           );
+          for (let n = 0; n < 12; n++) {
+            const a = (n * Math.PI) / 6,
+              r = p.r - 7,
+              q = { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
+            if (!visible(q)) continue;
+            poly(
+              [
+                q,
+                {
+                  x: p.x + Math.cos(a + 0.13) * (r - 10 - (n % 3) * 5),
+                  y: p.y + Math.sin(a + 0.13) * (r - 10 - (n % 3) * 5),
+                },
+                { x: p.x + Math.cos(a + 0.25) * r, y: p.y + Math.sin(a + 0.25) * r },
+              ],
+              water ? '#65796a88' : kind === 'obsidian' ? '#82709266' : '#aba18a77',
+            );
+          }
         }
         if (water && !omitTerrainMotion)
           for (let j = 0; j < 4; j++) {
@@ -25636,7 +26326,7 @@ function havenBanks(ctx,screen,poly,line,visible){
               x = p.x - p.r * 0.25 + Math.sin(time * 0.8 + j) * 5;
             line({ x, y }, { x: x + p.r * 0.45, y: y + 5 }, '#b4d4c388', 1);
           }
-        else
+        else if (!water || region !== 1)
           for (let a = 0; a < Math.PI * 2; a += Math.PI / 3)
             line(
               { x: p.x + Math.cos(a) * p.r * 0.2, y: p.y + Math.sin(a) * p.r * 0.2 },
@@ -25830,6 +26520,35 @@ function havenBanks(ctx,screen,poly,line,visible){
       ctx.stroke();
     };
     ctx.save();
+
+    if (region === 1) {
+      // Short low plank crossing on the existing Reedport road alignment.
+      const at = (t, w) => ({ x: 710 + 200 * t - 0.66 * w, y: 1475 + 180 * t + 0.743 * w });
+      const span = (lo, hi, w, color) =>
+        polygon([at(lo,-w), at(hi,-w), at(hi,w), at(lo,w)], color);
+      span(-0.015, 1.035, 39, '#493e32');
+      for (let j = 0; j < 20; j++) {
+        const t = j / 20;
+        span(t, t + 0.048, 37, ['#987d58','#a1855c','#907451'][j % 3]);
+        line(at(t, -37), at(t, 37), '#5b4a37', 1.1);
+        if (j % 3 === 1) line(at(t + 0.02, -15), at(t + 0.02, 20), '#c5ab7b88', 1);
+      }
+      for (const side of [-1, 1]) {
+        const w = 36 * side;
+        line(at(0,w), at(1,w), '#493e32', 5);
+        line(at(0,w), at(1,w), '#b19a6d', 2.5);
+        for (const t of [0.04, 0.35, 0.66, 0.96]) {
+          const q = screen(at(t,w));
+          ctx.fillStyle = '#6e573e';
+          ctx.strokeStyle = '#34372c';
+          ctx.lineWidth = 1;
+          ctx.fillRect(q.x-3.5,q.y-8,7,12);
+          ctx.strokeRect(q.x-3.5,q.y-8,7,12);
+          ctx.fillStyle = '#c5ab7b';
+          ctx.fillRect(q.x-3,q.y-8,6,2);
+        }
+      }
+    }
     for (const [lo, hi] of gaps) {
       if (region === 0 && R.greenwoodLayout?.version === 2) {
         [x1, x2] = R.channelBanks(0, (lo + hi) / 2);
@@ -26287,6 +27006,28 @@ function havenBanks(ctx,screen,poly,line,visible){
     }
     return true;
   }
+  // Soften angular bends inside the existing road width. Retain junctions,
+  // fixed crossing ends and the dry landing at the start of the boardwalk.
+  function marchRoadLine(path) {
+    const out = [];
+    for (let j = 0; j < path.length; j++) {
+      const p = path[j], a = path[j-1], b = path[j+1];
+      if (!a || !b || (p.x === 710 && p.y === 1475) || (p.x === 910 && p.y === 1655)) {
+        out.push(p);
+        continue;
+      }
+      const near = (q) => {
+        const d = Math.hypot(q.x-p.x, q.y-p.y), f = Math.min(0.32, 68 / d);
+        return { x:p.x+(q.x-p.x)*f, y:p.y+(q.y-p.y)*f };
+      };
+      const l = near(a), r = near(b);
+      for (let i = 0; i <= 6; i++) {
+        const t = i/6, u = 1-t;
+        out.push({x:u*u*l.x+2*u*t*p.x+t*t*r.x, y:u*u*l.y+2*u*t*p.y+t*t*r.y});
+      }
+    }
+    return out;
+  }
   function roadGeometry(paths, region) {
     const commands = [];
     const barrier = R.barriers[region],
@@ -26353,6 +27094,7 @@ function havenBanks(ctx,screen,poly,line,visible){
         }
       }
       if (region === 2) path = path.filter((p) => !(p.x < 470 && p.y >= 1810 && p.y <= 2020));
+      if (region === 1) path = marchRoadLine(path.map(p=>p.x===700&&p.y===1490?{x:710,y:1475}:p.x===920&&p.y===1640?{x:910,y:1655}:p));
       for (const q of path) nodes.set(q.x + ':' + q.y, q);
       for (let j = 1; j < path.length; j++) {
         const a = path[j - 1],

@@ -125,7 +125,10 @@
             return offset ? [{ x: p.x - offset[0], y: p.y - offset[1] }] : [];
           });
           const median = (values) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
-          const center = anchors.length
+          // The bank now uses a straight netted defense. Preserve its original bonus polygon.
+          const center = plan.id === 'mire-nest-hold' && z.marchFortVersion === 1
+            ? { x: 1940, y: 1120 }
+            : anchors.length
             ? { x: median(anchors.map((p) => p.x)), y: median(anchors.map((p) => p.y)) }
             : this.creatureStrongholdCenter(z, plan);
           if (!center) continue;

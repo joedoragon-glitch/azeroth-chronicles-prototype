@@ -243,3 +243,43 @@ console.log(
     }
   }
 }
+// The visible gate is also the only gap in the movement perimeter.
+{
+  const old = new C('normal', 'mage', () => 0.73);
+  old.marchRedoubtLayout = old.marchSceneryLayout = () => {};
+  old.enter('march');
+  const bounds = old.fortAreas().map((f) => [f.id, f.points]);
+  const original = old.zone().props.map((p) => p.id);
+  Object.assign(old.hero, { x: 2200, y: 770 });
+  const paused = C.restore(old.snapshot());
+  assert(!paused.zone().marchFortVersion, 'do not build on a returning player');
+  assert(!paused.blocked(paused.hero.x, paused.hero.y));
+  Object.assign(paused.hero, { x: 350, y: 1100 });
+  const upgraded = C.restore(paused.snapshot());
+  for (const g of [fresh(), upgraded, C.restore(upgraded.snapshot())]) {
+    const z = g.zone();
+    const board = z.npcs.find((n) => n.id === 'board');
+    assert(g.inTownProtection(board) && g.route(g.hero, board).length);
+    assert(z.enemies.every((e) => dist(e, board) > 170));
+    assert.deepEqual(g.fortAreas().map((f) => [f.id, f.points]), bounds);
+    const walls = z.props.filter((p) => p.marchSpan);
+    assert(walls.length > 20);
+    for (const [i, wall] of walls.entries()) {
+      if (i) assert(dist(wall, walls[i - 1]) <= wall.r + walls[i - 1].r + 0.01);
+      assert(g.blocked(wall.x, wall.y, 'march', 15));
+    }
+    const cage = z.npcs.find((n) => n.id === 'cage-mire');
+    const gate = z.npcs.find((n) => n.id === 'mini-field-mire');
+    const east = { x: 2640, y: 1100 };
+    assert(!g.clearSegment(east, cage, 15));
+    for (const [from, to] of [[east, cage], [cage, east]]) {
+      const path = [from, ...g.route(from, to)];
+      assert(dist(path.at(-1), to) < 45);
+      assert(path.some((p, i) => i && g.distanceToSegment(gate, path[i - 1], p) < 85));
+    }
+    assert(g.traps().some((p) => dist(p, gate) < 30));
+    assert(g.traps().some((p) => dist(p, cage) < 60));
+    assert.equal(z.props.filter((p) => p.structure === 'garden').length, 2);
+    assert(original.every((id) => z.props.some((p) => p.id === id)));
+  }
+}

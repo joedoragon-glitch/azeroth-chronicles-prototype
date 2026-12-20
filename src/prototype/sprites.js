@@ -14,6 +14,9 @@
     'prop:bush:vale',
     'prop:sapling:vale',
     'prop:cattails:march',
+    'prop:driftwood:march',
+    'prop:mangrove:march',
+    'prop:marsh-bush:march',
     'prop:alpine-scrub:highlands',
     'prop:heather:highlands',
     'prop:mint-workbench:highlands',
@@ -253,6 +256,7 @@
       // Keep the registered master for the gallery. Only the ordinary hostile
       // swordsman uses the original goblinBody and sword in live encounters.
       if (e.renderKind === 'enemy' && key === 'enemy:goblin') return null;
+      if (region === 1 && key === 'transport:ferry' && e.id === 'outbound') return null;
       if (proceduralProps.has(key)) return null;
       const entry = manifest.sprites[key];
       if (entry?.src) return { key, entry };

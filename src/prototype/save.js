@@ -1544,6 +1544,7 @@
             c.roadNetwork(z);
             c.marchCoastalLayout(z);
             c.lanternShoreLayout(z);
+            c.marchSceneryLayout(z);
           }
           z.props = z.props.filter(
             (p) =>

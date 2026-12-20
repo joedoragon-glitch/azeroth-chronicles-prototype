@@ -1,7 +1,100 @@
 /* Authored regions, settlements and interiors. Content work belongs here. */
 (function (root) {
   'use strict';
+  // Approved Marches scenery only. Match both identity and structure on v4 restore.
+  const marchScenery = {
+    'side-entrance-side-march-watchhouse-0': ['reeds', 2695, 1705],
+    'side-entrance-side-march-watchhouse-1': ['driftwood', 2720, 1590],
+    'side-entrance-side-march-watchhouse-2': ['fishing-net', 2337.5, 1812.5],
+    'treasury-approach-0': ['reed-nest', 2637.5, 412.5],
+    'treasury-approach-1': ['fish-rack', 2460, 570],
+    'treasury-approach-2': ['shell-hoard', 2492.5, 387.5],
+    'aesthetic-town-0': ['market', 245, 1625],
+    'aesthetic-town-2': ['laundry', 250, 1300],
+    'aesthetic-town-3': ['well', 467.5, 1387.5],
+    'aesthetic-town-5': ['cart', 280, 1460],
+    'aesthetic-town-6': ['crate', 365, 1445],
+    'aesthetic-town-7': ['ration', 260, 1760],
+    'aesthetic-hamlet-8': ['garden', 1020, 380],
+    'aesthetic-hamlet-9': ['woodpile', 1195, 483],
+    'aesthetic-hamlet-10': ['barrel', 815, 545],
+    'aesthetic-hamlet-11': ['well', 910, 520],
+    'aesthetic-hamlet-12': ['laundry', 972.5, 887.5],
+    'aesthetic-nature-14': ['cattails', 415, 1565],
+    'aesthetic-nature-19': ['driftwood', 414, 1418],
+    'aesthetic-nature-38': ['reeds', 1243, 1441],
+    'aesthetic-nature-52': ['reeds', 1650, 874],
+    'aesthetic-nature-74': ['marsh-bush', 2398.844251797411, 306.86381277234887],
+    'aesthetic-nature-80': ['driftwood', 2775, 385],
+    'world-life-civilian-0': ['garden', 1100, 292],
+    'world-life-civilian-1': ['laundry', 807.5, 602.5],
+    'world-life-habitat-13': ['lean-to', 935, 2340],
+    'world-life-habitat-14': ['cookfire', 1002.5, 2302.5],
+    'world-life-habitat-15': ['stolen-goods', 1025, 2245],
+    'world-life-habitat-16': ['sleep-roll', 922.5, 2322.5],
+    'world-life-habitat-17': ['fishing-net', 1150, 2330],
+    'world-life-field-18': ['mire-pool', 2125, 925],
+    'world-life-field-19': ['reed-nest', 1720, 1290],
+    'world-life-field-20': ['mud-nest', 1738.5, 961.5],
+    'world-life-field-21': ['fish-rack', 2325, 1055],
+    'world-life-field-22': ['shell-hoard', 2367, 1373],
+    'world-life-field-23': ['drift-seat', 2415, 1135],
+    'stronghold-mire-nest-hold-prop-0': ['mud-nest', 1753, 1192],
+    'stronghold-mire-nest-hold-prop-1': ['reed-nest', 1640, 1030],
+    'stronghold-mire-nest-hold-prop-2': ['fish-rack', 1665, 975],
+    'stronghold-mire-nest-hold-prop-4': ['wallow', 1820, 1310],
+    'stronghold-mire-nest-hold-prop-5': ['drift-seat', 2140, 770],
+    'stronghold-mire-nest-hold-prop-6': ['bone-pile', 1825, 1415],
+    'stronghold-reedbeast-wallow-hold-prop-1': ['mud-nest', 837, 1343],
+    'stronghold-reedbeast-wallow-hold-prop-2': ['fish-rack', 1147.5, 1402.5],
+    'stronghold-reedbeast-wallow-hold-prop-3': ['reed-nest', 1032.5, 1652.5],
+    'stronghold-reedbeast-wallow-hold-prop-4': ['bone-pile', 1091, 1429],
+    'stronghold-reedbeast-wallow-hold-prop-5': ['fishing-net', 932.5, 1157.5],
+    'regional-handoff-0': ['drying-rack', 340, 2360],
+    'regional-handoff-1': ['supply-stack', 270, 2190],
+    'regional-handoff-2': ['scroll-stack', 490, 2210],
+    'regional-handoff-4': ['fish-rack', 1159, 771],
+    'regional-handoff-6': ['cart', 720, 1170],
+    'regional-handoff-7': ['tool-rack', 1337.5, 842.5],
+    'public-lantern-march-1': ['roadside-lantern', 1110, 555],
+    'lantern-coast-18': ['driftwood', 2687.5, 1637.5],
+    'lantern-coast-19': ['driftwood', 2415, 1810],
+    'lantern-coast-81': ['cattails', 408.37174528442245, 2425.821906806898],
+    'lantern-coast-85': ['driftwood', 215, 2105],
+    'lantern-coast-91': ['driftwood', 257.9876033147916, 1843.832105861571],
+    'lantern-coast-93': ['cattails', 319.3975203105183, 1737.604142180795],
+    'lantern-coast-107': ['wet-grass', 1500, 822.30825],
+    'lantern-coast-109': ['regrowth-willow', 1411.5, 738.5],
+    'lantern-coast-111': ['wet-grass', 1224.042, 535],
+    'lantern-coast-112': ['regrowth-willow', 1355, 420],
+    'lantern-coast-119': ['fishing-net', 1212, 728],
+    'lantern-coast-120': ['fish-rack', 1265, 885],
+    'lantern-coast-121': ['mangrove', 465, 2075],
+    'lantern-coast-124': ['mangrove', 1070, 2170],
+    'lantern-coast-126': ['wet-grass', 795, 2355],
+    'lantern-coast-127': ['marsh-bush', 1255, 2415],
+    'lantern-coast-128': ['mangrove', 780, 2445],
+    'lantern-coast-129': ['reeds', 1190, 2240],
+    'lantern-coast-130': ['marsh-bush', 845, 2505],
+    'lantern-coast-131': ['reeds', 840, 2340],
+    'lantern-coast-169': ['fishing-net', 1495, 2435],
+    'lantern-coast-170': ['fish-rack', 1355, 2575],
+    'lantern-coast-171': ['lean-to', 2068.5, 2581.5],
+    'lantern-coast-172': ['shelf', 2087.5, 2572.5],
+    'lantern-coast-173': ['scroll-stack', 2048.5, 2586.5],
+    'lantern-coast-174': ['drift-seat', 1450, 2530],
+    'lantern-coast-177': ['grave-lamp', 1985, 2735],
+    'lantern-coast-178': ['grave-lamp', 1896, 2494],
+    'stronghold-lantern-wraith-hold-prop-2': ['scroll-stack', 2058.5, 2576.5],
+    'stronghold-lantern-wraith-hold-prop-3': ['caretaker-table', 1621.5, 2528.5],
+    'stronghold-lantern-wraith-hold-prop-4': ['drift-seat', 1555, 2545],
+    'stronghold-lantern-wraith-hold-lived-3': ['drift-seat', 1865, 2625],
+    'stronghold-lantern-wraith-hold-lived-4': ['grave-lamp', 1744, 2456],
+    'owner-occupied-light-mire-nest-hold': ['cookfire', 1686.5, 843.5],
+    'owner-occupied-light-reedbeast-wallow-hold': ['cookfire', 792.5, 1157.5],
+  };
   const roadPlans = new Map();
+  const checkedMarch = new WeakSet();
   const checkedRoost = new WeakSet();
   const DarkCrownLandscape = root.PrototypeDarkCrownLandscape ||
     (typeof require === 'function' ? require('./dark-crown-landscape.js') : null);
@@ -2564,6 +2657,7 @@
         return nearest;
       }
       roadSetback(p) {
+        if (p.marchSpan || p.marchRail) return 85; // 26 post + 31 road + 28 clearance.
         if (p.greenwoodWall) return 60; // Low line-built perimeter: cart half-width 31 + wall 5 + party 20, not a house roof.
         if (p.structure === 'fruit-cellar') return 110; // Low earth-bank entrance, not a two-storey roof.
         if (p.stronghold && p.r > 0) return 85;
@@ -2890,6 +2984,148 @@
         } finally {
           this.s.zone = previous;
         }
+      }
+      marchRedoubtLayout(z) {
+        if (z.id !== 'march' || z.marchFortVersion === 1 || checkedMarch.has(z)) return;
+        checkedMarch.add(z);
+        const nest = z.npcs.find(n => n.id === 'mire-nests');
+        if (!nest) return;
+        // A single opening facing the original approach. At most 50 units
+        // between centers so the existing circular movement blockers touch.
+        const gate = z.npcs.find(n => n.id === 'mini-field-mire');
+        const approach = z.roads.find(r => r.at(-1)?.x === 2020 && r.at(-1).y === 1120);
+        const east = z.roads.find(r => r[0]?.x === 2020 && r[0].y === 1120);
+        const old = z.props.filter(p => p.mini === 'field-mire' && p.structure === 'palisade');
+        if (!gate || !approach || !east || !old.length) return;
+        const corners = [[1980, 1035], [1980, 886], [2110, 770], [2410, 770], [2530, 890], [2530, 1210], [2410, 1330], [2080, 1330], [1980, 1230], [1980, 1190]];
+        const wall = [];
+        for (let j = 1; j < corners.length; j++) {
+          const [x, y] = corners[j - 1],
+            [u, v] = corners[j],
+            d = Math.hypot(u - x, v - y);
+          const count = Math.ceil(d / 50);
+          for (let k = 0; k < count; k++) {
+            const a = k / count,
+              b = (k + 1) / count;
+            const start = {
+                x: x + a * (u - x),
+                y: y + a * (v - y)
+              },
+              end = {
+                x: x + b * (u - x),
+                y: y + b * (v - y)
+              };
+            const w = old[wall.length] || {
+              id: 'mini-wall-field-mire-bank-' + wall.length,
+              structure: 'palisade',
+              mini: 'field-mire',
+              icon: '🪨'
+            };
+            wall.push({
+              ...w,
+              x: (start.x + end.x) / 2,
+              y: (start.y + end.y) / 2,
+              r: 25,
+              marchSpan: {
+                a: start,
+                b: end
+              }
+            });
+          }
+        }
+        const fence = z.props.filter(p => p.stronghold === 'mire-nest-hold' && p.structure === 'palisade');
+        const rails = [[1700, 1285], [1700, 1335], [1700, 1385], [1750, 1385], [1800, 1385], [1850, 1385], [1900, 1385]];
+        if (fence.length !== rails.length || old.length > wall.length || z.props.length - old.length + wall.length + 7 > 512) return;
+        if ([...fence, ...old].some(p => p.owned || p.custom || p.playerOwned)) return;
+        const bank = fence.map((p, i) => ({
+          ...p,
+          x: rails[i][0],
+          y: rails[i][1],
+          marchRail: i < 2 ? 2 : 1
+        }));
+        // Older saves can have people or a Barracks on the new perimeter.
+        // Defer the complete site until a later load, never move an occupant.
+        const occupied = [...z.buildings, ...z.enemies.filter(e => e.hp > 0), ...z.props.filter(p => !p.decorative && p.r && !old.includes(p) && !fence.includes(p))];
+        if (this.s.zone === z.id) occupied.push(this.hero, ...this.s.party);
+        if ([...wall, ...bank].some(w => occupied.some(e => Math.hypot(w.x - e.x, w.y - e.y) < w.r + (e.r || 15)))) return;
+        z.props = z.props.filter(p => !old.includes(p) && !fence.includes(p)).concat(wall, bank);
+        Object.assign(gate, {
+          x: 1980,
+          y: 1113
+        });
+        Object.assign(nest, {
+          x: 1810,
+          y: 1260
+        });
+        for (const t of z.ownerDefensiveTraps || []) if (t.owner === "mire-nest-hold") Object.assign(t, {
+          x: 1995,
+          y: 1113
+        });
+        z.roads = z.roads.map(path => path === approach ? [...path.slice(0, -1), {
+          x: 1980,
+          y: 1113
+        }, {
+          x: 2160,
+          y: 1113
+        }] : path === east ? [{
+          x: 2520,
+          y: 520
+        }, {
+          x: 2650,
+          y: 760
+        }, {
+          x: 2680,
+          y: 1070
+        }, ...path.slice(2)] : path);
+        const yard = {
+          "lantern-coast-160": [2840, 1150],
+          "lantern-coast-164": [2840, 960],
+          "lantern-coast-161": [2770, 1290],
+          "lantern-coast-162": [2790, 1050],
+          "lantern-coast-166": [2770, 1190],
+          "lantern-coast-167": [2770, 1110],
+          "aesthetic-nature-83": [2750, 1340],
+          'world-life-field-18': [2150, 905],
+          'world-life-field-19': [1770, 1205],
+          'world-life-field-20': [1670, 1280],
+          'world-life-field-21': [2410, 975],
+          'world-life-field-22': [2400, 1110],
+          'world-life-field-23': [2260, 855],
+          'stronghold-mire-nest-hold-prop-2': [1780, 1440],
+          'stronghold-mire-nest-hold-prop-4': [1730, 1445],
+          'stronghold-mire-nest-hold-prop-5': [1850, 1460],
+          'stronghold-mire-nest-hold-lived-3': [1920, 1450],
+          'owner-occupied-light-mire-nest-hold': [1710, 1380]
+        };
+        for (const p of z.props) if (p.decorative && !p.custom && !p.owned && !p.playerOwned && Object.hasOwn(yard, p.id)) [p.x, p.y] = yard[p.id];
+        for (const [id, structure, x, y] of [['command', 'lean-to', 2300, 815], ['stores', 'supply-stack', 2410, 870], ['arms', 'weapon-rack', 2100, 1235], ['mess', 'cookfire', 2230, 960], ['seat', 'drift-seat', 2310, 965], ['shelter', 'lean-to', 2160, 1290], ['barrel', 'barrel', 2410, 1210]]) {
+          z.props.push({
+            id: 'mire-yard-' + id,
+            structure,
+            x,
+            y,
+            r: 0,
+            decorative: true
+          });
+        }
+        z.marchFortVersion = 1;
+      }
+      marchSceneryLayout(z) {
+        if (z.id !== 'march' || z.marchSceneryVersion === 1) return;
+        const board = z.npcs.find((n) => n.id === 'board');
+        if (board) Object.assign(board, { x: 245, y: 1150 });
+        // Two town services formerly landed in tidal water and were pruned on reload.
+        for (const id of ['aesthetic-town-0', 'aesthetic-town-7']) {
+          if (z.props.some((p) => p.id === id)) continue;
+          const [structure, x, y] = marchScenery[id];
+          z.props.push({ id, x, y, structure, r: 0, decorative: true });
+        }
+        for (const p of z.props) {
+          if (!p.decorative || p.r !== 0 || p.playerOwned || p.owned || p.custom) continue;
+          const entry = marchScenery[p.id];
+          if (entry && entry[0] === p.structure) [p.x, p.y] = [entry[1], entry[2]];
+        }
+        z.marchSceneryVersion = 1;
       }
       reedportRefugeSpacing(z) {
         if (z.id !== 'march' || z.reedportRefugeSpacingVersion === 1) return;
@@ -3296,6 +3532,8 @@
           this.clearCrossingsAndRedoubt(z);
           this.setSceneryTraversal(z);
           this.ownerOccupiedEnvironment(z);
+          this.marchSceneryLayout(z);
+          this.marchRedoubtLayout(z);
           return z;
         }
         const i = this.regionIndex(),
@@ -3742,6 +3980,8 @@
         this.clearCrossingsAndRedoubt(z);
         this.setSceneryTraversal(z);
         this.ownerOccupiedEnvironment(z);
+        this.marchSceneryLayout(z);
+        this.marchRedoubtLayout(z);
         return z;
       }
       regionalDestinations(z) {

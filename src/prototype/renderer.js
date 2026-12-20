@@ -1151,7 +1151,7 @@
       // cannot remain at full daylight strength beneath moonlight/lanterns.
       // Reading the existing daylight phase adds no saved state or new clock.
       const darkness = !game.isDungeon?.() ? game.daylightPhase?.().darkness || 0 : 0;
-      const shadowOpacity = Math.round(16 * (e.greenwoodWall || flatGround || selfGrounded ? 0 :
+      const shadowOpacity = Math.round(16 * (e.greenwoodWall || e.marchSpan || e.marchRail || flatGround || selfGrounded ? 0 :
         treasuryServiceProp ? 0.42 : littlePlant ? 0.30 : 1) *
         (1 - 0.72 * darkness)) / 16;
       const type = e.renderKind,

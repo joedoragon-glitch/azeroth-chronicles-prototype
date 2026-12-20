@@ -138,6 +138,7 @@
       "training-dummy",
       "grave-marker",
       "pup-nest",
+      "rope-coil",
       "fishing-net",
       "wallow",
       "ore-cart",
@@ -1188,12 +1189,12 @@
     }
   ],
   "sources": {
-    "src/prototype/visuals.js": "dcda87107ef55baa7f7d89ce73cb7a5ca2c51a0da3d52ee4fac2e8cec8f294af",
-    "src/prototype/world.js": "7598dd9eba436e5274b5c41fcf672b41111354b9fe6661f8ee7a9ae282b4fb94",
+    "src/prototype/visuals.js": "050cbbef9c90148860932e000ac78b15ea11ce2658a507220a769fce22c91071",
+    "src/prototype/world.js": "b84e4fd45cb5c12c544252da83702b140b3ef32fb28739225d2fd41d3032718e",
     "src/prototype/rules.js": "2ec054ab7c23bc1143342a8a52f1a11f9eb07f629c93916c439782d80eedd4e8",
     "src/prototype/data.js": "e21cbbd9fcb30f85bcdb8a70531394e50887f1281544feb03486b86b98ae274c",
-    "src/prototype/sprites.js": "f0feb0c3e4efc1dcc9460e6df98bd1079abd4ffadd65ee3a73cef21865f5bb2b",
-    "src/prototype/renderer.js": "e2ba5e01661bc3b2c09bf3a5643b96ad7dce1d2b614d38f2f475788d7b5d87c0",
+    "src/prototype/sprites.js": "e05b8738e930495a5ed74b248a97f2da3d413339be599d112c4b6cf51b4c4a02",
+    "src/prototype/renderer.js": "87d0224a2af79f7116c6f4e98425c0cbce95e782f8382b3f44a6268a56ef85a7",
     "src/prototype/greenwood-landscape.js": "92f6c3b2ebc45c3a99658343bdd666c3ee86fdd7a2d703b4b9aa9859161c91d5",
     "src/prototype/dark-crown-landscape.js": "b16251e4508d19747a68f439631477007e4c6d1380b878aa3d16829f8f04b644"
   },
