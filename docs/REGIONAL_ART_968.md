@@ -1,18 +1,22 @@
 # Regional art review for PR 968
 
-This revision supersedes the raised crossing previews and the repeated rib pattern on cooled lava. The owner approved the Greenwood changes below. Physical device review remains open.
+This revision supersedes the raised crossing previews and the repeated rib pattern on cooled lava. The owner approved the Greenwood pass and all eight remaining crossings. Physical device review remains open.
 
 ## Greenwood | 20 December 2026
 
-The approved bridge treatment is revised A on both crossings. Keep the subdued stone and timber, low caps and short water-facing shadows. Only the stone finish extends onto the approaches. Leave both playable gaps unchanged. Other regions retain their existing treatment.
+The approved bridge treatment is revised A on both crossings. Keep the subdued stone and timber, low caps and short water-facing shadows. Only the stone finish extends onto the approaches. Leave both playable gaps unchanged.
 
 Millhaven has wider river bends, a reshaped feeder creek and millpond, bank vegetation, low retaining edges and a painted overflow channel beside the working mill. The mill door path ends at the landing. Preserve the original wheel, interaction points and both Barracks clearings. Scene-5 saves update only known former prop and path positions. Skip owned or customized props and avoid moving scenery into existing building sites. Keep the scene version and v4 save format.
 
 Use the fuller orchard crowns with muted foliage, Greenwood procedural shrubs and saplings, and three reusable habitat-based wildflower profiles. Existing dandelions remain. Keep the registered sprites for recovery. No new textures or per-frame random choices are needed.
 
-Fixed-time Canvas comparisons matched both approved crossings and the Millhaven overview, yard, mill and Barracks views. Normal and Nightmare saves from the previous PR head restored to the new layout and reloaded consistently. All 25 NPC and service anchors matched. The guided placement methods from #965 (01c54097) accepted the preferred plot and all five fallback plots with earlier choices occupied. This is a placement check, not a complete tutorial playthrough.
+The initial fixed-time Canvas comparisons matched both approved crossings and the Millhaven overview, yard, mill and Barracks views. Bank revision 2 moves the workshop from (1416, 589) to (1416, 604) to clear Thornfang’s first woodland guide. Retain the original patrol, captive and waypoint behavior. Normal and Nightmare saves from the previous PR head restored to the new layout and reloaded consistently. All 25 NPC and service anchors matched. The guided placement methods from #965 (01c54097) accepted the preferred plot and all five fallback plots with earlier choices occupied. This is a placement check, not a complete tutorial playthrough.
 
 ## Crossings
+
+All ten crossings use the approved low edging and short shadows. The lake causeway has three intermediate supports in weathered timber. Ironroot uses grey stone on the north crossing and timber on both southern spans. The Frontier uses warm sandstone and Dark Crown uses violet-grey basalt. The separate unobstructed Ironroot comparison was for inspection only. Keep all foreground trees.
+
+Fixed-time Canvas renders matched the eight approved regional previews. The regional crossing test checks both directions on every span. The Greenwood patrol test covers the full eight-leg loop with Mira and the watermill test covers saved workshop positions.
 
 Keep all ten regional decks in the terrain plane. Draw each longitudinal edge with the road projection, with timber planks across the travel direction or staggered stone courses. Preserve Greenwood's 100 and 80 unit openings. The remaining eight use 84 units for a 70 unit road with narrow bindings. Rendering and collision use the same barrier gaps and bank profiles. The lowest Ironroot and southern Crown crossings meet roads at y=3000 and y=2400. Frontier and Crown approaches converge before the crossing, including on restored maps. Loose props remain separate.
 

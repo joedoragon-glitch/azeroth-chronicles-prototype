@@ -7,6 +7,13 @@ let departure;
 for (const [i, r] of C.data.regions.entries()) {
   game.enter(r.id);
   const z = game.zone();
+  for (const [lo, hi] of C.rules.barriers[i].gaps) {
+    const y = (lo + hi) / 2;
+    const [west, east] = C.rules.channelBanks(i, y);
+    const a = { x: west - 35, y }, b = { x: east + 35, y };
+    assert(game.clearSegment(a, b, 15) && game.clearSegment(b, a, 15),
+      r.id + ' must have a clear two-way crossing at ' + y);
+  }
   const surface = createCanvas(640, 480);
   V.bridges(surface.getContext("2d"), p => ({ x: (p.x - p.y) * .1 + 320, y: (p.x + p.y) * .06 }), i);
   const render = (n) => {

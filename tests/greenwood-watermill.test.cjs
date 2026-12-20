@@ -165,10 +165,17 @@ if (process.env.CI && process.env.GITHUB_HEAD_REF ===
   Object.assign(prop(z, 'greenwood-carpenter-0'), { x: 1160, y: 450, custom: true });
   const residents = (zone) => zone.npcs.map(({ id, x, y, servicePoint }) => [id, x, y, servicePoint]);
   const saved = JSON.parse(JSON.stringify(game.snapshot()));
+  const prior = JSON.parse(JSON.stringify(saved));
+  prior.zones.vale.greenwoodBankRevision = 1;
+  Object.assign(prop(prior.zones.vale, 'settlement-major-6'), { x: 1416, y: 589 });
+  const repaired = C.restore(prior, () => 0.73).zone();
+  assert.equal(prop(repaired, 'settlement-major-6').y, 604);
+  assert.equal(repaired.greenwoodBankRevision, 2);
   const loaded = C.restore(saved, () => 0.73);
   for (const scene of [loaded.zone(), C.restore(loaded.snapshot(), () => 0.73).zone()]) {
     assert.deepEqual(residents(scene), residents(z));
     assert.equal(prop(scene, 'settlement-major-6').x, 1416);
+    assert.equal(prop(scene, 'settlement-major-6').y, 604);
     assert.equal(prop(scene, 'greenwood-carpenter-0').x, 1160);
     assert.deepEqual(scene.greenwoodRoutes.at(-1).points, cfg.millDoorFootpath);
     assert(scene.footpaths.some((path) => JSON.stringify(path) === JSON.stringify(cfg.millDoorFootpath)));

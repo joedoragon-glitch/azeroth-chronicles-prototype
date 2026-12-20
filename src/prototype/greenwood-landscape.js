@@ -461,7 +461,7 @@
           z.bridgeApproaches[1].width = 80;
         // Apply the bank correction once to saved scene-5 layouts without
         // regenerating scenery or replacing customized or player-owned objects.
-        if (!z.greenwoodBankRevision) {
+        if ((z.greenwoodBankRevision || 0) < 2) {
           const point = ([x, y]) => ({ x: x * cfg.scale, y: y * cfg.scale });
           const former = [
             [1200, 1660], [1210, 1575], [1250, 1495],
@@ -477,7 +477,10 @@
             if (route.kind === 'path') shorten(route.points);
           for (const [id, kind, from, to] of [
             ['settlement-major-5', 'vale-cottage', [970, 360], [905, 420]],
-            ['settlement-major-6', 'vale-workshop', [1390, 600], [1416, 589]],
+            // Both the original and first bank revision must clear Thornfang's
+            // woodland guide at (1410, 550) while keeping the tutorial plot free.
+            ['settlement-major-6', 'vale-workshop', [1390, 600], [1416, 604]],
+            ['settlement-major-6', 'vale-workshop', [1416, 589], [1416, 604]],
             ['greenwood-carpenter-0', 'woodpile', [1160, 450], [1130, 444]],
             ['greenwood-carpenter-1', 'tool-rack', [1050, 450], [1032, 434]],
             ['greenwood-carpenter-2', 'cart', [1250, 480], [985, 555]],
@@ -487,6 +490,7 @@
             ['greenwood-mill-2', 'barrel', [1390, 1410], [1296, 1350]],
             ['greenwood-composition-flowers-26', 'wildflowers', [850, 920], [831, 937]],
           ]) {
+            if (z.greenwoodBankRevision === 1 && id !== 'settlement-major-6') continue;
             const prop = z.props.find((p) => p.id === id);
             if (!prop || prop.structure !== kind || prop.owned || prop.playerOwned ||
                 prop.custom || distance(prop, point(from)) > 0.01) continue;
@@ -494,7 +498,7 @@
             if (z.buildings.some((b) => distance(b, next) < 190)) continue;
             Object.assign(prop, next);
           }
-          z.greenwoodBankRevision = 1;
+          z.greenwoodBankRevision = 2;
         }
         if (z.greenwoodWatermillVersion === 2) return;
         const lane = cfg.millServiceLane, footpath = cfg.millDoorFootpath,
@@ -1565,7 +1569,7 @@
             ['settlement-major-3', 'vale-cottage', [250, 940]],
             ['settlement-major-4', 'vale-cottage', [380, 1180]],
             ['settlement-major-5', 'vale-cottage', [905, 420]],
-            ['settlement-major-6', 'vale-workshop', [1416, 589]],
+            ['settlement-major-6', 'vale-workshop', [1416, 604]],
             ['settlement-major-7', 'vale-cottage', [850, 260]],
             ['settlement-minor-0', 'vale-cottage', [370, 1560]],
             ['settlement-minor-1', 'vale-cottage', [170, 1840]],

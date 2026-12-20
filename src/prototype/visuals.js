@@ -25664,7 +25664,15 @@ function havenBanks(ctx,screen,poly,line,visible){
     }
     ctx.restore();
   }
-  // Flat road surface. A stone curb or timber binding is in the deck plane.
+  // The deck shares the road plane. Low coping and shaded faces carry depth.
+  // Palette order: deck, shadow, support, fascia, cap, lip, outline.
+  const crossingColors = {
+    marsh: ['#927e5e', '#6a5742', '#77634a', '#836d4e', '#9f8964', '#b29d76', '#554738'],
+    granite: ['#928f7e', '#68665a', '#74715f', '#827f6b', '#a39f89', '#b7b196', '#565448'],
+    timber: ['#9b7b56', '#695039', '#795d40', '#876947', '#a5855d', '#b8996e', '#564331'],
+    sandstone: ['#907966', '#655345', '#735e4d', '#826b57', '#a18a72', '#b29c81', '#55473d'],
+    basalt: ['#797582', '#514d5d', '#615c69', '#6c6673', '#898491', '#9d98a4', '#474352'],
+  };
   function crossingSpan(ctx, screen, west, east, lo, hi, stone, materials, region) {
     const inset = region === 1 ? 9 : 16;
     const x0 = west - inset - (region === 0 && stone ? 13 : 0),
@@ -25684,10 +25692,19 @@ function havenBanks(ctx,screen,poly,line,visible){
       ctx.fill();
       return points;
     };
-    const ink = stone ? '#504e48' : '#4b3929';
+    const causeway = region === 1;
+    const colors = causeway ? crossingColors.marsh
+      : region === 2 ? (stone ? crossingColors.granite : crossingColors.timber)
+      : region === 3 ? crossingColors.sandstone
+      : region === 4 ? crossingColors.basalt : [];
+    const [deck, shadow, support, fascia, cap, lip, outline] = colors;
     const trim = stone ? ['#c8bfa3', '#ada790', '#b5b098', '#c0ae94', '#aba5ac'][region] : '#c19a6d';
-    const base = stone ? ['#958e76', '#a39a85', '#999989', '#a0927f', '#85818a'][region] : region === 0 ? '#a6825f' : '#b49468';
-    // Greenwood only. Project the shallow trim using the deck basis (0.76 pixels per world unit).
+    const base = stone ? '#958e76' : '#a6825f';
+    const ink = stone ? '#504e48' : '#4b3929';
+    // The long lake crossing has three intermediate supports. Align each
+    // pair of caps with its support without changing the walkable surface.
+    const piers = causeway ? [x0 + L / 4, x0 + L / 2, x0 + 3 * L / 4] : [];
+    // Project the shallow trim using the deck basis (0.76 pixels per world unit).
 
     function surround(before) {
       const scale = (screen({x:x0+100,y:lo}).x-screen({x:x0,y:lo}).x)/76;
@@ -25705,39 +25722,39 @@ function havenBanks(ctx,screen,poly,line,visible){
         face(front,[a,d,z],[b,d,z],[b,d,h],[a,d,h]);
         slab(a,b,c,d,h,col);
       };
-      const shade='#19262739',dark=stone?'#69644f':'#654c36',light=stone?'#c5bb99':'#c89f75';
+      const shade='#19262739',dark=shadow ?? (stone?'#69644f':'#654c36'),light=lip ?? (stone?'#c5bb99':'#c89f75');
       const depth=5;
       if(before){
         slab(west+6,east-6,lo+4,hi+6,-depth-1,shade);
-        face(stone?'#746e5a':'#795a40',[x0+2,hi,0],[x1-2,hi,0],[x1-2,hi,-depth],[x0+2,hi,-depth]);
-        for(const x of [x0+2,x1-22]){
-          prism(x,x+20,hi-2,hi+6,-depth-4,-1,dark,stone?'#807960':'#866446',dark);
-          slab(x,x+20,hi,hi+6,-1,trim);
+        face(shadow ?? (stone?'#746e5a':'#795a40'),[x0+2,hi,0],[x1-2,hi,0],[x1-2,hi,-depth],[x0+2,hi,-depth]);
+        for (const x of [x0 + 2, ...piers.map((p) => p - 10), x1 - 22]) {
+          prism(x,x+20,hi-2,hi+6,-depth-4,-1,dark,support ?? (stone?'#807960':'#866446'),dark);
+          slab(x,x+20,hi,hi+6,-1,cap ?? trim);
         }
         return;
       }
       for(const side of [-1,1]){
         const c=side<0?lo-3:hi-5,d=c+8,h=2.8;
         slab(x0,x1,c+2,d+3,0,'#34271521');
-        const n=stone?7:3;
+        const n = causeway ? 12 : stone ? 7 : 3;
         for(let i=0;i<n;i++){
           const a=x0+i*L/n,b=a+L/n;
-          prism(a,b,c,d,-1,h,dark,stone?'#827961':'#8b6849',dark);
-          slab(a+.6,b-.6,c+.4,d-.45,h,stone?(i%2?'#a69d80':'#b0a68b'):'#ad855e');
+          prism(a,b,c,d,-1,h,dark,fascia ?? (stone?'#827961':'#8b6849'),dark);
+          slab(a+.6,b-.6,c+.4,d-.45,h,cap ?? (stone?(i%2?'#a69d80':'#b0a68b'):'#ad855e'));
           slab(a+1,b-1,c+.5,c+1.8,h,light);
         }
-        for(const x of [x0+5,x1-5]){
+        for (const x of [x0 + 5, ...piers, x1 - 5]) {
           const m=4.6,top=5;
-          prism(x-m,x+m,c+4-m,c+4+m,0,top,trim,stone?'#898069':'#906b49',dark);
-          prism(x-m-1,x+m+1,c+3-m,c+5+m,top-2,top+1,stone?'#b7ab8c':'#b98f67',stone?'#9c9276':'#9b7352',dark);
+          prism(x-m,x+m,c+4-m,c+4+m,0,top,cap ?? trim,fascia ?? (stone?'#898069':'#906b49'),dark);
+          prism(x-m-1,x+m+1,c+3-m,c+5+m,top-2,top+1,cap ?? (stone?'#b7ab8c':'#b98f67'),fascia ?? (stone?'#9c9276':'#9b7352'),dark);
           slab(x-m,x+m,c+3-m,c+4.5-m,top+1,light);
           if(!stone)slab(x-1.5,x+1.5,c+2.5,c+5.5,top+1,dark);
         }
       }
     }
-    if(region===0)surround(true);
-    box(x0 - 1, x1 + 1, lo - 1, hi + 1, ink);
-    const points = box(x0, x1, lo + 2, hi - 2, base);
+    surround(true);
+    box(x0 - 1, x1 + 1, lo - 1, hi + 1, outline ?? ink);
+    const points = box(x0, x1, lo + 2, hi - 2, deck ?? base);
     if (!stone) materials?.paint(ctx, 'terrain:bridge:wood-grain', screen, points, Math.PI / 2);
     const rows = stone ? 3 : 1,
       step = L / Math.round(L / (stone ? 38 : 16));
@@ -25755,7 +25772,7 @@ function havenBanks(ctx,screen,poly,line,visible){
           b,
           ['#ffedc80a', '#3522170b', '#ffefd012', '#321f1506'][(k + j * 3) % 4],
         );
-        if (x > x0) box(x - 1, x + 1, a, b, stone ? '#403d3959' : region === 0 ? '#49332685' : '#483225a8');
+        if (x > x0) box(x - 1, x + 1, a, b, stone ? '#403d3959' : '#49332685');
         if (!stone) for (let y of [lo + 10, hi - 12]) box(x + 4, x + 6, y, y + 2, '#665039');
       }
     }
@@ -25764,8 +25781,8 @@ function havenBanks(ctx,screen,poly,line,visible){
       box(x0, x1, y + 1, y + 2, stone ? '#f2e6cb80' : '#e0c394');
       for (let x = x0 + 32; x < x1 - 3; x += stone ? 32 : 65) box(x, x + 1.6, y, y + 5, ink);
     }
-    for (let x of [x0, x1 - 3]) box(x, x + 3, lo + 4, hi - 4, stone ? '#777366' : '#705338');
-    if(region===0)surround(false);
+    for (let x of [x0, x1 - 3]) box(x, x + 3, lo + 4, hi - 4, support ?? (stone ? '#777366' : '#705338'));
+    surround(false);
   }
   function bridges(ctx, screen, region = 0, materials = null, viewport = null) {
     let {
