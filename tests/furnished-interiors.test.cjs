@@ -17,6 +17,7 @@ const game = new Campaign('normal', 'mage', () => 0.73);
 const designs = new Set();
 let moved = 0;
 for (const id of [
+  'archive',
   'crypt',
   'supply-vale',
   'side-vale-cellars',
@@ -47,6 +48,10 @@ for (const id of [
     state = JSON.stringify(game.s);
   for (const e of z.props) {
     const v = renderer.presentEntity(e, 'prop');
+    if (id === 'archive' && v.archiveArt) {
+      assert.equal(e.r, 0);
+      assert(!game.blocked(v.x, v.y, id, 8), v.structure + ' clear anchor');
+    }
     if (!v.furnishingZone) continue;
     assert.equal(v.furnishingZone, id);
     assert(!sprites.definitionFor(v, game.regionIndex()), e.structure + ' raster override');
@@ -86,8 +91,8 @@ for (const id of [
 }
 assert.equal(moved, 6);
 assert.equal(designs.size, 22);
-for (const id of ['archive', 'mine', 'supply-crown', 'citadel', 'abyss'])
+for (const id of ['mine', 'supply-crown', 'citadel', 'abyss'])
   assert(!PrototypeVisuals.hasInteriorFloor(id));
 console.log(
-  'PASS seven cached and direct floors, 22 procedural designs, six visual offsets, unchanged world state',
+  'PASS eight cached and direct floors, 22 procedural designs, six visual offsets, unchanged world state',
 );

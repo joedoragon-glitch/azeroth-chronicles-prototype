@@ -362,6 +362,949 @@
     frontier: ['training-dummy', 'field-kitchen'],
     highlands: ['ore-cart', 'bone-pile'],
   };
+  // Sunken Archive art is scoped to presentation copies. Keep both renderers
+  // on the same drawing and placement code, including the three extra props.
+  const archiveArt = (() => {
+    'use strict';
+    const ink = '#20262a',
+      wood = '#785039',
+      deep = '#483437',
+      honey = '#b78049',
+      oak = '#99673d',
+      gold = '#e0b86c',
+      brass = '#a68048',
+      teal = '#2d666c',
+      sea = '#71b0a6',
+      paper = '#efdfb7',
+      red = '#983f42',
+      shadow = '#0d161963';
+    function artist(c) {
+      function form(f, s = ink, w = 1.6) {
+        if (f) {
+          c.fillStyle = f;
+          c.fill();
+        }
+        if (s) {
+          c.strokeStyle = s;
+          c.lineWidth = w;
+          c.stroke();
+        }
+      }
+      function path(a) {
+        c.beginPath();
+        for (let i = 0; i < a.length; i += 2) c[i ? 'lineTo' : 'moveTo'](a[i], a[i + 1]);
+      }
+      function poly(a, ...z) {
+        path(a);
+        c.closePath();
+        form(...z);
+      }
+      function l(a, s = ink, w = 1.4) {
+        path(a);
+        form(null, s, w);
+      }
+      function b(x, y, w, h, f, s = ink, d = 1.4, r = 1.4) {
+        c.beginPath();
+        c.roundRect(x, y, w, h, r);
+        form(f, s, d);
+      }
+      function o(x, y, w, h, f, s = ink, d = 1.3) {
+        c.beginPath();
+        c.ellipse(x, y, w, h, 0, 0, 7);
+        form(f, s, d);
+      }
+      function bar(a, col, w = 3) {
+        l(a, ink, w + 2);
+        l(a, col, w);
+      }
+      function at(x, y, s, fn) {
+        c.save();
+        c.translate(x, y);
+        c.scale(s, s);
+        fn();
+        c.restore();
+      }
+      function light(x, y, r) {
+        let g = c.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, '#ffcb6890');
+        g.addColorStop(1, '#ffad3300');
+        o(x, y, r, r, g, null);
+      }
+      function lamp(x, y) {
+        light(x, y - 7, 30);
+        b(x - 5, y - 14, 10, 14, brass);
+        b(x - 3, y - 12, 6, 10, '#ffda7a', deep, 1);
+        l([x, y - 10, x, y - 5], '#fff1c3', 2);
+        poly([x - 7, y - 14, x, y - 20, x + 7, y - 14], teal);
+        o(x, y - 20, 2, 2, gold);
+      }
+      function open(x, y) {
+        b(x - 15, y - 11, 30, 13, red);
+        for (let d of [-1, 1]) {
+          poly(
+            [
+              x,
+              y,
+              x + 6 * d,
+              y - 2,
+              x + 13 * d,
+              y - 1,
+              x + 13 * d,
+              y - 12,
+              x + 6 * d,
+              y - 13,
+              x,
+              y - 11,
+            ],
+            paper,
+            deep,
+            1,
+          );
+          for (let j = 4; j < 11; j += 2.6)
+            l([x + 3 * d, y - j, x + 10 * d, y - j - 1], '#765744', 0.8);
+        }
+        l([x + 1, y - 1, x + 1, y + 4], red, 1.7);
+      }
+      function quill(x, y) {
+        b(x - 4, y - 6, 8, 7, teal);
+        poly(
+          [
+            x + 2,
+            y - 11,
+            x + 4,
+            y - 20,
+            x + 13,
+            y - 27,
+            x + 11,
+            y - 17,
+            x + 7,
+            y - 15,
+            x + 8,
+            y - 14,
+          ],
+          paper,
+          deep,
+          1,
+        );
+        l([x, y - 5, x + 9, y - 21], brass, 1);
+      }
+      function tome(x, y, col, w = 22) {
+        b(x, y - 6, w, 6, col, ink, 1);
+        l([x + 4, y - 3, x + w - 2, y - 3], paper, 2);
+      }
+      function glass(x, y, col) {
+        poly(
+          [
+            x - 2,
+            y - 17,
+            x + 2,
+            y - 17,
+            x + 2,
+            y - 11,
+            x + 6,
+            y - 6,
+            x + 5,
+            y,
+            x - 5,
+            y,
+            x - 6,
+            y - 6,
+            x - 2,
+            y - 11,
+          ],
+          '#b9d9d5',
+        );
+        poly([x - 4, y - 7, x + 4, y - 7, x + 4, y - 2, x - 4, y - 2], col, null);
+        l([x - 3, y - 8, x - 3, y - 5], '#fff6dc', 1.4);
+        b(x - 3, y - 19, 6, 4, honey, ink, 0.8);
+      }
+      function desk(w) {
+        for (let x of [-w + 3, w - 10]) {
+          b(x, -22, 7, 25, wood);
+          b(x - 1, -3, 9, 6, brass);
+        }
+        b(-w, -22, w * 2, 12, wood);
+        b(-w - 2, -24, w * 2 + 4, 5, honey);
+        poly([-w - 2, -24, -w + 5, -39, w - 5, -39, w + 2, -24], oak);
+        l([-w, -23, w, -23], gold, 1);
+        for (let x of [-w + 13, w - 13]) {
+          b(x - 8, -18, 16, 7, oak, deep, 1);
+          o(x, -14, 1.5, 1.5, gold);
+        }
+      }
+      function shelf(w, n, seed, grand = false) {
+        b(-w, -n * 19 - 8, w * 2, n * 19 + 10, deep);
+        for (let j = 0; j < n; j++) {
+          let y = -4 - j * 19;
+          for (let x = -w + 5, i = 0; x < w - 7; i++) {
+            let a = (i * 7 + j * 11 + seed * 3) % 13,
+              h = 10 + (a % 6),
+              v = 4 + (a % 4);
+            if (x + v > w - 3) break;
+            if ((i + j + seed) % 8 === 0 && x + 15 < w - 6) {
+              tome(x, y, teal, 14);
+              tome(x, y - 6, red, 13);
+              x += 16;
+              continue;
+            }
+            b(
+              x,
+              y - h,
+              v,
+              h,
+              [red, '#ab9158', '#527c78', '#836557', '#967347', '#58717e', '#9e5650'][a % 7],
+              ink,
+              0.7,
+              0.3,
+            );
+            l([x + 1, y - h + 3, x + v - 1, y - h + 3], gold, 0.9);
+            if (i % 2) l([x + 1, y - 3, x + v - 1, y - 3], gold, 0.9);
+            x += v + 0.5;
+          }
+          b(-w, y, w * 2, 4, oak, ink, 1);
+        }
+        for (let x of [-w, w - 5]) {
+          b(x, -19 * n - 8, 5, n * 19 + 10, wood);
+          b(x - 2, -4, 9, 7, brass);
+        }
+        let y = -19 * n - 8;
+        b(-w - 3, y, 2 * w + 6, 6, honey);
+        l([-w, y + 1, w, y + 1], gold);
+        if (grand) {
+          for (let u of [-w + 2, w - 2]) {
+            l([u, -6, u, y + 6], brass, 2);
+            b(u - 5, y + 4, 10, 6, brass);
+            o(u, y - 4, 4, 4, gold);
+          }
+          poly([-w, y, -w + 7, y - 5, -10, y - 5, 0, y - 13, 10, y - 5, w - 7, y - 5, w, y], teal);
+          poly([-5, y - 5, 0, y - 10, 5, y - 5, 0, y], gold, deep, 1);
+        } else b(-8, y, 16, 5, gold, deep, 1);
+      }
+      function ripple(x, y, r) {
+        for (let a of [-1, 1]) {
+          l([x + a * r * 0.44, y + 3, x + a * r, y, x + a * r * 0.6, y - 2], '#abd9cd', 1.3);
+          l([x + a * r * 0.37, y + 5, x + a * r * 0.7, y + 4], '#7aaba9', 1);
+        }
+      }
+      function seat() {
+        b(-17, -42, 34, 39, wood);
+        b(-13, -38, 26, 27, teal);
+        for (let x of [-16, 11]) {
+          b(x, -23, 5, 26, oak);
+          o(x + 2, -23, 3, 3, gold);
+        }
+        b(-15, -16, 30, 8, '#558e86');
+        b(-12, -12, 24, 3, brass);
+      }
+      function lampstand() {
+        b(-8, -2, 16, 5, '#4f6061');
+        b(-3, -29, 6, 27, '#526566');
+        b(-6, -30, 12, 5, brass);
+        lamp(0, -30);
+      }
+      function prop(k, e) {
+        const x = e.x,
+          y = e.y;
+        if (k !== 'water' && e.sceneRole !== 'submerged')
+          o(1, 3, k === 'torch' ? 10 : k === 'scroll-stack' ? 20 : 34, 6, shadow, null);
+        switch (k) {
+          case 'shelf': {
+            let wet = e.sceneRole === 'submerged',
+              rich = y > 1080 && !wet;
+            if (wet) {
+              c.save();
+              c.beginPath();
+              c.rect(-45, -95, 90, 93);
+              c.clip();
+              c.translate(0, 16);
+              c.rotate(0.095);
+            }
+            shelf(rich ? 39 : 40, rich ? 4 : 3, Math.floor(x / 10), rich);
+            if (wet) {
+              c.restore();
+              b(-36, -10, 72, 12, '#38757899', null);
+              ripple(0, 1, 47);
+              l([-25, -1, 13, -1], '#99c5b7', 1.7);
+            }
+            break;
+          }
+          case 'scroll-stack':
+            if (e.id === 'archive-ledger') {
+              desk(26);
+              b(-17, -48, 34, 25, deep);
+              b(-16, -51, 32, 25, red, gold, 1.8);
+              b(-13, -48, 26, 19, null, gold, 1);
+              l([-9, -49, -9, -27], gold, 1);
+              poly([1, -35, 8, -34, 10, -18, 5, -22, 2, -18], red);
+              o(4, -36, 6, 6, gold, ink, 1);
+              o(4, -36, 3, 3, red, deep, 0.7);
+              l([-3, -44, 8, -44], paper, 1.6);
+              break;
+            }
+            tome(-16, 1, teal, 28);
+            tome(-13, -5, red);
+            for (let i = 0; i < 2; i++) {
+              let a = -9 + i * 5,
+                m = -17 - i * 6;
+              b(a, m, 23, 6, paper);
+              o(a, m + 3, 3, 3, '#b89863');
+              l([a + 9, m, a + 9, m + 6], red, 2);
+            }
+            break;
+          case 'scribe-desk':
+            if (e.dungeonDistrict === 'record-intake') {
+              desk(49);
+              for (let d of [-34, 31]) {
+                b(d - 10, -31, 20, 6, deep);
+                for (let i = 0; i < 3; i++) {
+                  b(d - 8 + i, -34 - 3 * i, 16, 3, i === 2 ? paper : '#cdb280', wood, 0.75);
+                }
+                l([d, -41, d, -31], red, 2);
+              }
+              open(-5, -26);
+              quill(15, -27);
+              b(-15, -19, 30, 8, teal, brass, 1);
+              l([-9, -15, 9, -15], gold, 1);
+              break;
+            }
+            desk(39);
+            if (e.sceneRole === 'alchemy') {
+              for (let i of [-22, -7, 9]) glass(i, -29, i < 0 ? sea : '#e4ad53');
+              lamp(25, -31);
+            } else {
+              open(-3, -27);
+              quill(16, -27);
+              lamp(-26, -30);
+              if (e.sceneRole === 'fish-study') {
+                tome(20, -26, teal, 15);
+                tome(21, -32, red, 14);
+              }
+            }
+            break;
+          case 'workbench':
+            desk(37);
+            open(-4, -27);
+            glass(-23, -29, sea);
+            glass(13, -29, '#c28c39');
+            glass(26, -26, '#599c8e');
+            bar([-28, -40, -28, -63, 0, -63], brass, 2);
+            o(-16, -54, 6, 7, '#b6d8c7');
+            l([-16, -63, -16, -57], ink, 2);
+            l([-16, -49, -16, -46, -23, -44], sea, 2);
+            break;
+          case 'drying-rack':
+            for (let a of [-31, 31]) {
+              b(a - 2, -49, 5, 51, oak);
+              b(a - 6, -3, 13, 6, wood);
+              o(a, -51, 3, 3, gold);
+            }
+            b(-37, -49, 74, 5, wood);
+            b(-31, -10, 62, 4, wood);
+            for (let j = 0; j < 3; j++) {
+              let x = -27 + 19 * j,
+                y = -42 + (j % 2) * 3;
+              poly(
+                [x, y, x + 16, y, x + 17, y + 24, x + 12, y + 23, x + 5, y + 26, x - 1, y + 24],
+                j === 1 ? '#d3bb87' : paper,
+                deep,
+                1,
+              );
+              b(x + 5, y - 5, 4, 8, brass, ink, 0.8);
+              b(x + 2, y + 5, 4, 5, j === 2 ? teal : red, null);
+              for (let a = 0; a < 5; a++)
+                l([x + (a < 2 ? 7 : 2), y + 6 + 3 * a, x + 14 - (a % 3), y + 6 + 3 * a], wood, 0.95);
+            }
+            break;
+          case 'supply-stack':
+            if (e.sceneRole === 'pump') {
+              b(-23, -7, 46, 9, wood);
+              b(-10, -35, 18, 29, teal);
+              b(-12, -37, 22, 7, brass);
+              bar([-4, -36, -4, -45, 20, -32, 27, -22], wood, 4);
+              bar([-8, -24, -24, -24, -24, -17], brass, 5);
+              b(-12, -13, 22, 6, brass);
+              if (y > 1100) {
+                l([-24, -16, -24, -5], '#91d6d8', 2);
+                ripple(-23, -4, 13);
+                ripple(0, 3, 34);
+              }
+            } else {
+              b(-28, -25, 56, 25, wood);
+              b(-30, -31, 60, 8, oak);
+              for (let a of [-22, 15]) b(a, -31, 6, 31, '#526462');
+              b(-10, -21, 20, 10, paper);
+              l([-6, -16, 6, -16], wood);
+              tome(-24, -30, teal);
+              tome(-23, -36, red);
+              glass(11, -30, sea);
+            }
+            break;
+          case 'press':
+            b(-27, -7, 54, 8, oak);
+            for (let a of [-22, 17]) b(a, -47, 6, 44, wood);
+            b(-27, -48, 54, 7, honey);
+            b(-3, -58, 6, 40, brass);
+            bar([-12, -56, 12, -56], wood, 3);
+            for (let u = -40; u < -22; u += 4) l([-3, u + 2, 3, u], ink, 1);
+            tome(-16, -7, red, 34);
+            tome(-15, -13, teal, 33);
+            b(-19, -24, 38, 6, oak);
+            break;
+          case 'water':
+            if (e.x < 400) {
+              c.save();
+              c.rotate(0.08);
+              b(-23, -17, 46, 20, wood);
+              b(-26, -22, 52, 6, oak);
+              for (let i of [-19, 12]) b(i, -22, 6, 25, '#526462');
+              tome(-11, -22, red);
+              tome(-14, -28, teal);
+              c.restore();
+              ripple(0, 3, 32);
+              break;
+            }
+
+            c.rotate(-0.16);
+            b(-12, -4, 24, 6, '#b79662', deep, 1);
+            poly([-12, -4, -6, -12, 14, -10, 12, -3], paper, deep, 1);
+            for (let j = 0; j < 3; j++) l([-5, -10 + j * 2, 8, -9 + j * 2], wood, 1);
+            c.rotate(0.16);
+            ripple(0, 1, 22);
+            break;
+          case 'driftwood':
+            bar([-26, -4, 12, 1, 22, -5], wood, 5);
+            bar([-10, -2, -16, -12], oak, 3);
+            ripple(1, 2, 33);
+            break;
+          case 'stone-seat':
+            seat();
+            break;
+          case 'sleep-roll':
+            b(-31, -21, 62, 20, wood);
+            for (let x of [-32, 27]) {
+              b(x, -27, 6, 30, wood);
+              o(x + 3, -28, 3, 3, gold);
+            }
+            b(-26, -24, 52, 15, teal);
+            b(-26, -26, 14, 12, paper);
+            l([16, -23, 16, -10], gold, 2);
+            break;
+          case 'fishing-net':
+            bar([-20, 1, -20, -31], wood, 3);
+            bar([13, 2, 13, -26], wood, 3);
+            for (let i = 0; i < 6; i++) {
+              l([-20 + i * 6, -30 + i, -17 + i * 6, -10 + i], brass, 1);
+              l([-20, -30 + i * 4, 13, -25 + i * 4], brass, 1);
+            }
+            bar([7, 1, 28, -58], oak, 2);
+            l([28, -58, 38, -25], paper, 1);
+            o(38, -24, 2, 4, red);
+            o(-17, -5, 11, 6, wood);
+            o(-17, -8, 10, 4, '#496f6c');
+            break;
+          case 'rune':
+            desk(23);
+            tome(-18, -26, red, 19);
+            tome(-16, -32, teal, 18);
+            quill(9, -26);
+            break;
+          case 'torch':
+            lampstand();
+            break;
+        }
+      }
+      function keeper(captive) {
+        o(0, 4, 31, 7, shadow, null);
+        poly(
+          [
+            -10, -56, -21, -48, -24, -26, -31, -4, -20, 0, -13, -4, -6, 1, 6, -1, 14, 2, 29, -4, 22,
+            -34, 16, -49, 8, -56,
+          ],
+          '#244052',
+        );
+        poly([-11, -49, 11, -49, 18, -7, 5, -1, -6, -1, -17, -6], '#35626a');
+        l([-13, -8, -4, -5, 5, -5, 16, -9], brass, 2);
+        for (let d of [-1, 1]) {
+          poly([d * 4, -50, d * 15, -48, d * 12, -31, d * 21, -8, d * 11, -4, d * 6, -21], '#28505c');
+          l([d * 5, -44, d * 9, -24, d * 14, -6], gold, 1.4);
+          poly([d * 14, -48, d * 20, -44, d * 27, -24, d * 20, -19, d * 11, -33], '#40747c');
+          l([d * 17, -25, d * 25, -29], gold, 2);
+        }
+        poly([-19, -46, -11, -54, 9, -54, 20, -46, 12, -40, 0, -36, -13, -40], '#214352');
+        l([-18, -46, 0, -36, 18, -46], gold, 1.6);
+        o(0, -37, 4, 4, gold);
+        o(0, -37, 2, 2, sea, null);
+        poly(
+          [-17, -52, -14, -68, -8, -77, 1, -83, 12, -76, 17, -65, 18, -50, 10, -45, -10, -45],
+          '#254959',
+        );
+        poly(
+          [-14, -53, -12, -66, -6, -72, 0, -76, 9, -71, 14, -59, 14, -51, 0, -46],
+          '#162d39',
+          '#c7ab6c',
+          1.5,
+        );
+        poly(
+          [-10, -62, -6, -68, 1, -69, 10, -64, 10, -54, 6, -48, 1, -45, -6, -48, -10, -54],
+          '#a1c6bf',
+        );
+        poly([-9, -60, 0, -66, 10, -60, 9, -64, 1, -70, -7, -67], '#608787', null);
+        for (let d of [-1, 1]) {
+          l([d * 2, -58, d * 8, -60], ink, 2);
+          o(d * 5, -56, 2.5, 2.7, ink, null);
+          o(d * 5, -56, 1.15, 1.15, '#a9f6dc', null);
+          l([d * 7, -53, d * 8, -51], '#4b827e', 1.1);
+        }
+        l([0, -56, -1, -53, 1, -53], '#48726e');
+        l([-3, -50, 3, -50], ink, 1.2);
+        l([0, -79, 0, -74], gold, 1.7);
+        o(-21, -22, 4, 5, '#88b4b0');
+        b(-29, -29, 19, 24, '#69393a', ink, 1.8);
+        b(-26, -26, 14, 18, null, gold, 1);
+        l([-26, -27, -26, -7], gold, 2);
+        poly([-21, -17, -18, -21, -15, -17, -18, -13], gold, null);
+        l([-26, -6, -13, -6], paper, 1);
+        if (!captive) {
+          bar([28, -65, 28, -1], brass, 3.2);
+          bar([16, -9, 20, -4, 28, 0, 36, -5, 40, -11], '#93a8a0', 3);
+          for (let d of [-1, 1]) poly([28 + 13 * d, -13, 28 + 14 * d, -5, 28 + 7 * d, -9], '#abbdb0');
+          bar([19, -12, 37, -12], brass, 2);
+          o(28, -64, 7, 8, gold);
+          o(28, -64, 4, 5, '#66b6ae');
+          o(27, -66, 1.7, 1.7, paper, null);
+          l([20, -71, 28, -76, 36, -71], gold, 1.6);
+        }
+        o(captive ? 21 : 26, -23, 4, 5, '#94bab1');
+        l([captive ? 19 : 24, -23, captive ? 23 : 28, -22], teal, 1.2);
+      }
+      function cage() {
+        for (let d of [-1, 1]) {
+          let x = d * 43;
+          bar([x, 6, x, -83], '#58676a', 6);
+          bar([d * 32, -87, d * 32, 8], '#45595e', 3);
+          for (let y of [-85, -75, 1]) b(x - 5, y, 10, 6, brass);
+          o(x, -90, 4, 5, gold);
+        }
+        poly([-47, -83, -37, -94, -18, -101, 0, -105, 18, -101, 37, -94, 47, -83], '#39565c');
+        for (let x of [-30, -12, 12, 30]) l([x, -84, x * 0.45, -99], '#86a59e', 1.4);
+        b(-47, -88, 94, 6, '#648184');
+        for (let x of [-21, 21]) bar([x, -82, x, 9], '#728783', 2.6);
+        poly([-47, 0, -31, 7, 31, 7, 47, 0, 47, 7, 32, 14, -32, 14, -47, 7], '#394b50');
+        l([-46, 1, -30, 8, 30, 8, 46, 1], brass, 2);
+        b(28, -42, 10, 13, gold);
+        o(33, -37, 1.6, 2, ink, null);
+        l([33, -37, 33, -33], ink, 1.7);
+      }
+      function neri(e) {
+        const skin = '#e5b48b',
+          hair = '#593927',
+          blue = '#43657c',
+          linen = '#e8dbb9';
+        o(0, 4, 19, 4, shadow, null);
+        for (let d of [-1, 1]) b(d * 8 - 4, -7, 9, 10, wood);
+        poly([-10, -41, -15, -27, -19, -4, -7, 0, 7, 0, 19, -4, 13, -27, 11, -41], blue);
+        l([-17, -6, -8, -3, 8, -3, 17, -6], sea, 2);
+        for (let d of [-1, 1]) {
+          poly([d * 10, -39, d * 15, -38, d * 19, -24, d * 12, -20, d * 8, -33], '#7e9dad');
+          l([d * 12, -22, d * 18, -25], linen, 2);
+        }
+        poly([-8, -39, 8, -39, 8, -25, 12, -6, 0, -4, -12, -6, -8, -25], linen);
+        b(-13, -26, 26, 4, wood);
+        b(-4, -26, 8, 4, gold);
+        b(-8, -18, 16, 8, '#c8b698', wood, 1);
+        for (let i of [-5, 0, 5]) b(i - 1.6, -20, 3.2, 8, i === 0 ? red : teal, ink, 0.8);
+        o(10, -64, 8, 8, hair);
+        l([6, -68, 12, -69, 15, -64], oak, 1.6);
+        o(0, -53, 14, 16, hair);
+        b(-4, -43, 8, 7, skin);
+        o(0, -51, 11.5, 13, skin);
+        poly([-12, -52, -13, -60, -7, -66, 4, -68, 11, -63, 13, -52, 8, -54, 3, -60, -2, -56], hair);
+        l([-10, -59, -4, -63, 4, -64], oak, 1.45);
+        l([-12, -62, 11, -68], gold, 1.5);
+        for (let d of [-1, 1]) {
+          o(d * 5, -51, 1.9, 2.5, ink, null);
+          o(d * 5 - 0.3, -52, 0.65, 0.7, paper, null);
+          l([d * 3, -55, d * 7, -56], hair, 1.4);
+          o(d * 7, -47, 2, 1.2, '#bb705b88', null);
+        }
+        l([-2, -44, 1, -43, 4, -45], '#984d48', 1.2);
+        if (e.id === 'cage-archive') {
+          for (let j = 0; j < 5; j++) o(-19 - j * 3, -18 + j * 4, 2.3, 3, brass, ink, 1);
+          b(-38, -4, 11, 7, '#465054');
+          b(-20, -24, 8, 6, brass);
+        }
+        if (e.bookRestoring) {
+          at(2, -17, 1.1, () => open(0, 0));
+          l([11, -27, 19, -36], wood, 2);
+          l([11, -27, 8, -23], gold, 2);
+        } else at(15, -18, 1.07, () => glass(0, 0, '#52b3b1'));
+        for (let d of [-1, 1]) o(d * 15, -19, 3.7, 4.2, skin);
+      }
+      return { prop, cage, keeper, neri, poly, b, l };
+    }
+    const extras = [
+      ['workbench', 1195, 530],
+      ['press', 754, 339],
+      ['shelf', 150, 565],
+    ].map(([structure, x, y], j) => ({
+      structure,
+      x,
+      y,
+      decorative: true,
+      r: 0,
+      id: 'archive-detail-' + j,
+    }));
+    const moves = {
+      '230,600': [273, 545],
+      '360,1080': [322, 1141],
+      '280,290': [231, 323],
+      '900,570': [865, 532],
+      '520,590': [140, 921],
+      '280,450': [184, 413],
+      '450,290': [455, 214],
+      '620,450': [557, 395],
+      '790,430': [755, 476],
+      '668,487': [610, 322],
+      '1190,700': [1327, 729],
+      '1280,550': [1320, 454],
+      '1100,645': [1090, 691],
+      '1000,920': [803, 1012],
+      '850,880': [1156, 886],
+      '900,1000': [889, 992],
+      '1130,890': [1177, 838],
+      '1200,1000': [1221, 960],
+      '1010,1150': [1010, 1270],
+      '1300,1150': [1341, 1145],
+      '1100,1310': [1160, 1344],
+      '1290,1310': [1330, 1330],
+      '490,1160': [448, 1160],
+      '440,1045': [387, 980],
+      '600,780': [571, 801],
+    };
+    function place(e) {
+      if (e.structure === 'warm-brazier') return;
+      const pair = moves[e.x + ',' + e.y];
+      if (pair) [e.x, e.y] = pair;
+      e.archiveArt = true;
+    }
+    function draw(c, e, p) {
+      let isBoss =
+          e.renderKind === 'enemy' &&
+          e.family === 'archive' &&
+          e.type === 'boss' &&
+          e.form === 'normal',
+        neri = e.id === 'cage-archive' || e.id === 'archive-restorer';
+      if (!isBoss && !neri && !e.archiveArt && e.id !== 'archive-ledger') return false;
+      c.save();
+      c.translate(p.x, p.y);
+      c.lineJoin = c.lineCap = 'round';
+      const a = artist(c);
+      if (isBoss) a.keeper(e.kind === 'keeper');
+      else if (neri) a.neri(e);
+      else a.prop(e.structure, e);
+      c.restore();
+      return true;
+    }
+    function cage(c, p) {
+      c.save();
+      c.translate(p.x, p.y);
+      c.lineJoin = c.lineCap = 'round';
+      artist(c).cage();
+      c.restore();
+    }
+    function rim(c, S, edges) {
+      c.save();
+      c.lineJoin = 'round';
+      const { poly, l } = artist(c);
+      for (const [a, b] of edges) {
+        let p = S(a),
+          q = S(b),
+          f = b.x < a.x || b.y > a.y,
+          h = f ? 1 : a.y > 1300 && b.y > 1300 ? 1 : 27,
+          base = f ? 14 : 0;
+        let A = p.x,
+          B = p.y - h,
+          D = q.x,
+          E = q.y - h;
+        poly([A, B, D, E, D, q.y + base, A, p.y + base], f ? '#38474e' : '#40565a', '#26343a', 1);
+        let n = Math.ceil(Math.abs(A - D) / 33);
+        for (let j = 0; j < n; j++) {
+          let t = j / n,
+            x = A + (D - A) * t,
+            y = B + (E - B) * t;
+          l([x, y, x, y + (f ? 14 : 13)], '#23383a', 1.6);
+          if (!f)
+            l(
+              [
+                x + (D - A) / n / 2,
+                y + 13 + (E - B) / n / 2,
+                x + (D - A) / n / 2,
+                y + 27 + (E - B) / n / 2,
+              ],
+              '#23383a',
+              1.3,
+            );
+        }
+        if (!f) l([A, B + 13, D, E + 13], '#293c41', 1.4);
+        l([A, B, D, E], '#21363a', 7);
+        l([A, B, D, E], '#8b9f93', 4);
+        l([A, B - 2, D, E - 2], '#cec6a2', 1);
+      }
+      c.restore();
+    }
+    return { draw, place, cage, rim, extras };
+  })();
+  function archiveFloor(c, p, size) {
+    c.save();
+    c.transform(0.76, 0.27, -0.76, 0.27, p.x, p.y);
+    c.beginPath();
+    c.rect(0, 0, size, size);
+    c.clip();
+    const box = (x, y, w, h, f) => {
+        c.fillStyle = f;
+        c.fillRect(x, y, w, h);
+      },
+      line = (a, f, w = 1) => {
+        c.beginPath();
+        for (let i = 0; i < a.length; i += 2) i ? c.lineTo(a[i], a[i + 1]) : c.moveTo(a[i], a[i + 1]);
+        c.strokeStyle = f;
+        c.lineWidth = w;
+        c.stroke();
+      },
+      disk = (x, y, w, h, f) => {
+        c.beginPath();
+        c.ellipse(x, y, w, h, 0, 0, 7);
+        c.fillStyle = f;
+        c.fill();
+      },
+      edge = (x, y, w, h, f, n = 2) => {
+        c.lineWidth = n;
+        c.strokeStyle = f;
+        c.strokeRect(x, y, w, h);
+      };
+    let state = 3526;
+    const rnd = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+    function paving(x, y, w, h, b, d, t, wood = false) {
+      c.save();
+      c.beginPath();
+      c.rect(x, y, w, h);
+      c.clip();
+      box(x, y, w, h, t);
+      for (let j = 0; j * d < h; j++)
+        for (let i = -1; i * b < w; i++) {
+          let a = x + i * b + ((j % (wood ? 3 : 2)) * b) / (wood ? 3 : 2),
+            u = y + j * d;
+          box(a, u, b, d, rnd() < 0.5 ? '#ffdea30a' : '#0e101514');
+          line([a + b, u, a, u, a, u + d], '#19131a76', 2);
+          line([a + 2, u + d, a + 2, u + 2, a + b, u + 2], '#ffedc533', 1.4);
+          if (wood) {
+            for (let k of [5, b - 6]) disk(a + k, u + d / 2, 1.6, 1.6, '#2114129b');
+            let m = a + 10 + rnd() * 38,
+              n = u + 4 + rnd() * (d - 8);
+            line([m, n, m + 23, n - 1, m + 57, n + 1, m + 75, n], '#30180c42', 1.2);
+            if (rnd() < 0.3) disk(m + 38, n, 6, 1.6, '#4525176b');
+          } else {
+            if (rnd() < 0.09)
+              line([a + 18, u, a + 27, u + 10, a + 23, u + 14, a + 38, u + 21], '#17111b61', 1.5);
+            for (let k = 0; k < 3; k++)
+              disk(
+                a + 5 + rnd() * (b - 10),
+                u + 5 + rnd() * (d - 10),
+                1 + rnd() * 4,
+                1.3,
+                '#ffe9bf12',
+              );
+          }
+        }
+      c.restore();
+    }
+    function rug(x, y, w, h, f, g, t) {
+      box(x + 2, y + 3, w, h, '#140d137a');
+      for (let j = 4; j < h; j += 5) for (let k of [x - 6, x + w]) box(k, y + j, 6, 2, g);
+      box(x, y, w, h, f);
+      edge(x, y, w, h, '#241925', 3);
+      edge(x + 5, y + 5, w - 10, h - 10, g, 3);
+      edge(x + 13, y + 13, w - 26, h - 26, t, 2);
+      for (let d of [10, w - 10])
+        for (let i = 17; i < h - 10; i += 14)
+          line(
+            [
+              x + d - 3,
+              y + i,
+              x + d,
+              y + i - 4,
+              x + d + 3,
+              y + i,
+              x + d,
+              y + i + 4,
+              x + d - 3,
+              y + i,
+            ],
+            g,
+            1.8,
+          );
+      for (let j = 17; j < h - 15; j += 6) box(x + 16, y + j, w - 32, 1, '#ffeabb14');
+      for (let r of [1, 0.75, 0.25]) {
+        let a = x + w / 2,
+          b = y + h / 2,
+          l = (w / 2 - 22) * r,
+          k = (h / 2 - 20) * r;
+        line([a - l, b, a, b - k, a + l, b, a, b + k, a - l, b], r === 0.75 ? t : g, 2.5);
+      }
+    }
+    function trim(x, y, w, h) {
+      edge(x, y, w, h, '#292128', 9);
+      edge(x, y, w, h, '#b49465', 3);
+      edge(x + 10, y + 10, w - 20, h - 20, '#ad9268', 1.8);
+      for (let a of [x, x + w])
+        for (let b of [y, y + h]) {
+          box(a - 6, b - 6, 12, 12, '#2b2127');
+          box(a - 4, b - 4, 8, 8, '#c4a477');
+        }
+    }
+    function soot(x, y, w) {
+      for (let i = 0; i < 8; i++) disk(x, y, w - (i * w) / 10, w - (i * w) / 10, '#110c1613');
+    }
+    paving(0, 0, size, size, 100, 53, '#536365');
+    // Reading gallery and threshold
+    paving(110, 513, 530, 475, 152, 24, '#75563e', true);
+    trim(126, 528, 498, 442);
+    rug(198, 194, 295, 174, '#23444b', '#c99557', '#468380');
+    paving(1050, 216, 320, 570, 65, 65, '#74817a');
+    trim(1064, 231, 289, 538);
+    rug(1072, 475, 254, 140, '#36585b', '#d5b372', '#54867f');
+    paving(804, 818, 421, 202, 134, 23, '#725240', true);
+    rug(824, 840, 376, 163, '#69343b', '#c59659', '#9f6650');
+    paving(966, 1075, 430, 322, 84, 52, '#485960');
+    trim(980, 1090, 389, 280);
+    for (let z of [1170, 1178, 1186]) {
+      let k = z - 1170;
+      line(
+        [1175, 1102 + k, 1338 - k, 1227, 1175, 1352 - k, 1012 + k, 1227, 1175, 1102 + k],
+        k === 8 ? '#bf995f99' : '#283c43',
+        3,
+      );
+    }
+    for (let x of [1020, 1334])
+      for (let y of [1120, 1340]) {
+        line([x - 16, y, x, y - 16, x + 16, y, x, y + 16, x - 16, y], '#c1a16c', 3);
+      }
+    // Bronze open codex inlay
+    for (let d of [-1, 1]) {
+      let sigil = [
+        [-48, -33],
+        [-10, -34],
+        [0, -26],
+        [0, 34],
+        [-12, 27],
+        [-48, 27],
+        [-48, -33],
+      ]
+        .map(([a, b]) => [1175 + a * d + b, 1227 - a * d + b])
+        .flat();
+      line(sigil, '#c6a4689c', 3);
+      for (let j = -15; j < 19; j += 10)
+        line(
+          [1175 - 36 * d + j, 1227 + 36 * d + j, 1175 - 15 * d + j, 1227 + 15 * d + j],
+          '#c6a46880',
+          2,
+        );
+    }
+    // Timber duckboards near the drying stations
+    for (let x of [554, 721]) {
+      paving(x, 355, 146, 144, 146, 24, '#846348', true);
+      edge(x, 355, 146, 144, '#433936', 5);
+    }
+    // Shallow, still water over the existing boards and stone. The outline
+    // extends behind the perimeter clip on both sides, including the stacks.
+    c.restore();
+    c.save();
+    c.translate(p.x, p.y);
+    const shore = [
+      [58, 317],
+      [100, 291],
+      [128, 289],
+      [149, 282],
+      [174, 282],
+      [201, 288],
+      [229, 288],
+      [249, 300],
+      [280, 302],
+      [292, 308],
+      [317, 308],
+      [344, 310],
+      [371, 308],
+      [392, 309],
+      [412, 321],
+      [442, 331],
+      [475, 347],
+      [494, 356],
+      [524, 356],
+      [553, 369],
+      [570, 369],
+      [590, 381],
+      [626, 388],
+      [654, 405],
+      [692, 413],
+      [717, 426],
+      [725, 449],
+      [745, 466],
+      [790, 473],
+      [823, 479],
+      [808, 482],
+      [759, 500],
+      [727, 518],
+      [676, 533],
+      [640, 549],
+      [553, 585],
+    ];
+    // Distance into the shallows. Vary the transparent margin to let the
+    // material underneath change gradually rather than tracing a raised lip.
+    const path = (k) => {
+      c.beginPath();
+      for (let i = 0; i < shore.length; i++) {
+        const [a, b] = shore[i],
+          dx = a - 950,
+          dy = b - 3 + Math.max(0, i - 15) * 4.2;
+        const r = k * (0.8 + 0.23 * Math.sin(i * 0.9) + 0.15 * Math.cos(i * 2.1));
+        c[i ? 'lineTo' : 'moveTo'](dx - (i > 28 ? 0.91 : 0.39) * r, dy + (i > 28 ? -0.32 : 0.82) * r);
+      }
+      c.lineTo(-940, 700);
+      c.closePath();
+    };
+    for (let j = -4; j < 22; j++) {
+      path(j * 3);
+      c.fillStyle = j < 0 ? '#142f3820' : j === 0 ? '#41757852' : j < 6 ? '#427b802b' : '#28627323';
+      c.fill();
+    }
+    path(0);
+    c.clip();
+    for (let j = 0; j < 136; j++) {
+      let x = -830 + rnd() * 735,
+        y = 295 + rnd() * 354,
+        w = 4 + rnd() * 22;
+      line(
+        [x, y, x + w * 0.43, y - 0.65, x + w, y],
+        j % 3 ? '#91d1ca55' : '#173c4a4a',
+        0.75 + rnd() * 0.65,
+      );
+    }
+    for (let j = 0; j < shore.length - 2; j++) {
+      let [x, y] = shore[j];
+      x -= 950;
+      y += -3 + Math.max(0, j - 15) * 4.2;
+      for (let i = 0; i < 3; i++) {
+        let a = x - 7 + rnd() * 12,
+          d = y + 3 + rnd() * 11;
+        line(
+          [a - 12, d, a - 6, d - 0.6, a + 2 + rnd() * 7, d],
+          i === 0 ? '#c3e7d68a' : '#98cdc761',
+          1,
+        );
+      }
+    }
+    c.restore();
+  }
   const furnishedFloors = new Set([
     'crypt',
     'supply-vale',
@@ -372,7 +1315,7 @@
     'side-march-watchhouse',
   ]);
   function hasInteriorFloor(id) {
-    return furnishedFloors.has(id);
+    return id === 'archive' || furnishedFloors.has(id);
   }
   // Shift only the six reviewed, nonblocking decorations on the renderer's
   // private copy. Both Canvas and Pixi depth-sort this copy.
@@ -810,6 +1753,7 @@
   // Project the entire room from one origin. Fixed-seed grain and mortar stay
   // registered when the camera moves or the backing store is rebuilt.
   function drawInteriorFloor(c, p, id, size) {
+    if (id === 'archive') return archiveFloor(c, p, size);
     if (!hasInteriorFloor(id)) return;
     c.save();
     c.transform(0.76, 0.27, -0.76, 0.27, p.x, p.y);
@@ -1022,6 +1966,7 @@
   }
 
   function draw(ctx, e, p, region = 0, rescued = false, ambientLayer = null) {
+    if (archiveArt.draw(ctx, e, p)) return;
     if (e.furnishingZone && e.renderKind === 'prop')
       return drawFurnishing(ctx, e, p, e.furnishingZone);
     // Optional bake-time separation of original animal pixels from their home.
@@ -24862,7 +25807,7 @@
     };
     const block = (x1, x2, y1, y2) => {
       const rise =
-          dungeonId === 'supply-highlands'
+          dungeonId === 'archive' ? 31 : dungeonId === 'supply-highlands'
             ? Math.max(x2 - x1, y2 - y1) <= 45
               ? 44
               : 30
@@ -24899,7 +25844,7 @@
         ctx.stroke();
       }
 
-      if (dungeonId === 'supply-highlands' || greenwoodInterior) {
+      if (dungeonId === 'archive' || dungeonId === 'supply-highlands' || greenwoodInterior) {
         // Masonry courses and staggered joints make the counting screens real built cover.
         for (const [a, b] of [
           [top[1], top[2]],
@@ -24956,7 +25901,7 @@
     ctx.clip();
     for (const s of layout.surfaces || []) {
       // The storehouse floor already includes the packed earth, unfinished bay and private rug.
-      if (dungeonId === 'supply-vale') continue;
+      if (dungeonId === 'supply-vale' || dungeonId === 'archive') continue;
       const [x1, x2, y1, y2] = s.bounds;
       const color =
         s.kind === 'flooded'
@@ -25020,7 +25965,8 @@
     }
     ctx.restore();
 
-    for (const [a, b] of dungeonEdges(dungeonId, size)) {
+    if (dungeonId === 'archive') archiveArt.rim(ctx, screen, dungeonEdges(dungeonId, size));
+    else for (const [a, b] of dungeonEdges(dungeonId, size)) {
       const p = screen(a),
         q = screen(b);
       ctx.strokeStyle = palette.side;
@@ -25673,6 +26619,7 @@
     ctx.fillRect(1, -2, 1.2, 1.2);
   }
   root.PrototypeVisuals = {
+    archiveArt,
     furnishProp,
     hasInteriorFloor,
     drawInteriorFloor,

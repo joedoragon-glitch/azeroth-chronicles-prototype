@@ -41,3 +41,9 @@ The owner approved the 22 prop designs and seven floor previews for implementati
 The renderer moves six zero-radius decorations on presentation copies only. The cache and direct painter use one world origin. No changes to collision, encounters, rewards, saved coordinates, or save validation. The existing Greenwood migration fixture now expects the two inactive tutorial records on historical saves. The Treasury ending fixture admits Thornfang before simulating victory.
 
 Run node tests/furnished-interiors.test.cjs for live room selection, all 22 drawings, six clear offsets, cache reuse, direct rendering and unchanged simulation state. The Phase 3 native captures cover 14 interiors. Physical device acceptance and publication remain separate.
+
+## Sunken Archive · approved second preview
+
+The Flooded Marches pass starts with the Archive only. The approved interior has shallow water spreading over the floor along the western stacks, clear shelving beside the partitions, separate work areas and restored study textiles. The props, lamps, ledger, Neri, normal Keeper and captive cage share procedural drawings. The TRUE form retains its existing artwork. The extra shelf, press and workbench live only in the presentation layer.
+
+Neri's last repair stop and return aisle keep her clear of the captive Keeper after the pact. No change to player collision, rescue conditions, rewards or the save format. The furnished-interiors check now covers eight floors. Archive restoration, Keeper and floor-seam tests cover the repair circuit, rescue, TRUE encounter, old saves and passage boundaries. Device review remains separate. Mirejaw’s Treasury remains under review with no implementation approval.

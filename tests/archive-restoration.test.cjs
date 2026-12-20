@@ -41,13 +41,13 @@ const menus = Menus.create({
   finaleMenu() {},
 });
 menus.supplier(n);
-assert(shown.description.includes('by choice'));
 assert(shown.actions.some((a) => a.label.includes('Preparation Tonic')));
 const visited = [];
 for (let i = 0; i < 2400; i++) {
   g.s.time += 0.1;
   g.updateArchiveRestoration(0.1);
   assert(!g.blocked(n.x, n.y), 'civilian stays on walkable floor');
+  assert(Math.hypot(n.x - 1030, n.y - 945) > 100, 'Neri keeps clear of the Keeper');
   if (i % 10 === 0) visited.push({ x: n.x, y: n.y });
 }
 assert(

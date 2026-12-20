@@ -91,7 +91,7 @@
     { x: 480, y: 650 },
     { x: 530, y: 850 },
     { x: 700, y: 1180 },
-    { x: 1030, y: 945 },
+    { x: 891, y: 930 },
   ];
   class Campaign {
     constructor(mode = 'normal', heroClass = 'paladin', random = Math.random, options = {}) {
@@ -1040,7 +1040,11 @@
       }
       trip.retry = Math.max(0, trip.retry - dt);
       if (!trip.path.length && trip.retry <= 0) {
-        trip.path = this.route(n, target);
+        // Return through the open aisle clear of the captive Keeper.
+        const via = { x: 925, y: 750 };
+        trip.path = trip.index === 0 && n.y > 850
+          ? [...this.route(n, via), ...this.route(via, target)]
+          : this.route(n, target);
         trip.retry = 2;
       }
       while (trip.path.length && dist(n, trip.path[0]) < 2) trip.path.shift();

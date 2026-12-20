@@ -887,7 +887,9 @@
     }
     function spriteHeight(e) {
       const fallback =
-          e.kind === 'keeper' ? 140 : e.kind === 'archive-record' ? 45 : PrototypeVisuals.height(e),
+          e.kind === 'keeper' ? 140 : e.kind === 'archive-record' ? 74 :
+          ['cage-archive', 'archive-restorer'].includes(e.id) ? 93 :
+          e.type === 'boss' && e.family === 'archive' ? 102 : PrototypeVisuals.height(e),
         rescued = !!game.s.rescued[e.family];
       return PrototypeSprites
         ? PrototypeSprites.height(e, game.regionIndex(), rescued, fallback)
@@ -1139,7 +1141,7 @@
       if (littlePlant) { rx = 7; ry = 2; }
       // The farmyard painter now supplies small contact at actual posts and
       // timbers. Generic entity-sized bubbles would double those contacts.
-      const selfGrounded = e.furnishingZone || e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
+      const selfGrounded = e.id === 'archive-ledger' || e.archiveArt || e.furnishingZone || e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
         (e.stronghold === 'raider-drill-redoubt' && e.structure === 'stockade');
       const treasuryServiceProp = /^stronghold-treasury-yard-prop-/.test(String(e.id || ''));
       if (treasuryServiceProp) { rx = 11; ry = 3; }
@@ -2569,6 +2571,7 @@
           : {}),
       };
       if (renderKind === 'prop') PrototypeVisuals.furnishProp?.(visual, game.zoneId);
+      if (game.zoneId === 'archive' && renderKind === 'prop') PrototypeVisuals.archiveArt.place(visual);
       const registered = PrototypeSprites?.definitionFor?.(
         visual,
         game.regionIndex(),
@@ -2601,16 +2604,7 @@
     }
     function drawKeeperCage(ctx, e, p) {
       if (e.renderKind === 'npc' && e.kind === 'keeper') {
-        // A roomy iron cage, drawn around the visible captive, not a tiny icon.
-        ctx.strokeStyle = '#d4bea0';
-        ctx.lineWidth = 2.5;
-        ctx.strokeRect(p.x - 55, p.y - 112, 110, 144);
-        for (let x = -44; x <= 44; x += 22) {
-          ctx.beginPath();
-          ctx.moveTo(p.x + x, p.y - 112);
-          ctx.lineTo(p.x + x, p.y + 32);
-          ctx.stroke();
-        }
+        PrototypeVisuals.archiveArt.cage(ctx,p);
       }
     }
     function drawPursuitCue(ctx, e, p) {
@@ -2661,7 +2655,8 @@
               renderKind === 'npc' && e.harbor && e.kind === 'transport'
                 ? Campaign.rules?.harbors?.[game.zoneId]?.vessel
                 : null,
-            p = screen(vessel ? { ...e, ...vessel } : e),
+            archiveVisual = renderKind === 'prop' && game.zoneId === 'archive' ? presentEntity(e, renderKind) : null,
+            p = screen(archiveVisual || (vessel ? { ...e, ...vessel } : e)),
             margin = e.harbor ? Math.max(180, 240 * zoom()) : 180;
           if (
             p.x < -margin ||
@@ -2679,10 +2674,11 @@
             (p.x < -20 || p.x > canvas.width + 20 || p.y < -40 || p.y > canvas.height + 30)
           )
             continue;
-          entities.push(presentEntity(e, renderKind));
+          entities.push(archiveVisual || presentEntity(e, renderKind));
         }
       }
       add(z.props, 'prop');
+      if (game.zoneId === 'archive') add(PrototypeVisuals.archiveArt.extras, 'prop');
       // Authored civic terrain has one fixed, depth-sorted body; no saved duplicate prop.
       if (
         game.s.mode !== 'arena' &&
