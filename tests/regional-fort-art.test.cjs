@@ -11,6 +11,13 @@ for (const [i, { id }] of C.data.regions.entries()) {
     const [left, right] = C.rules.channelBanks(i, y);
     const a = { x: left - 25, y }, b = { x: right + 25, y };
     assert(g.clearSegment(a, b, 14) && g.clearSegment(b, a, 14), id);
+    assert(g.blocked((left + right) / 2, lo + 5, id, 14), id + ' bridge edge');
+    for (const [start, target] of [[a, b], [b, a]]) {
+      const actor = { ...start };
+      for (let step = 0; step < 150 && Math.abs(actor.x - target.x) > 2; step++)
+        g.follow(actor, target, 300, 0.1, 1);
+      assert(Math.hypot(actor.x - target.x, actor.y - target.y) <= 2, id + ' crossing traversal');
+    }
     count++;
   }
   if (i < 3) continue;

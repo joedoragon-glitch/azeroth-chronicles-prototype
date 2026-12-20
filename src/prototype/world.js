@@ -5138,6 +5138,191 @@
         this.lanternShoreLayout(z);
         this.highlandsTributeLayout(z);
       }
+      // Consolidate only known junctions. Match both ends so old saves with
+      // different regional layouts keep their own routes and player buildings.
+      repairRegionalJunctions(z) {
+        if (z.roadJunctionVersion === 1 || !['frontier', 'crown'].includes(z.id)) return;
+        const points = (pairs) => pairs.map(([x, y]) => ({ x, y }));
+        const key = (p) => Math.round(p.x) + ',' + Math.round(p.y);
+        const replace = (ends, lines) => {
+          const routes = z.roads.filter((r) => r.length && ends.includes(key(r[0]) + '>' + key(r.at(-1))));
+          if (!ends.every((k) => routes.some((r) => key(r[0]) + '>' + key(r.at(-1)) === k))) return;
+          const fresh = lines.map(points);
+          if (
+            z.buildings.some((b) =>
+              fresh.some((r) => r.some((p, i) => i && this.distanceToSegment(b, r[i - 1], p) < (b.r || 32) + 35)),
+            )
+          )
+            return;
+          z.roads = z.roads.filter((r) => !routes.includes(r)).concat(fresh);
+        };
+        if (z.id === 'frontier') {
+          // One north crossing, with the checkpoint and bivouac branching off it.
+          replace(
+            [
+              '1875,725>1865,639',
+              '1170,525>1300,1000',
+              '1170,525>2600,1650',
+              '1375,725>1320,760',
+              '1300,1000>1900,1250',
+              '1300,1000>1170,1025',
+              '1275,750>1295,750',
+              '1615,725>1615,750',
+              '1295,750>1615,750',
+            ],
+            [
+              [
+                [1170, 750],
+                [1875, 750],
+                [2575, 725],
+                [2575, 1625],
+                [2600, 1650],
+              ],
+              [
+                [1875, 625],
+                [1875, 1250],
+              ],
+            ],
+          );
+          // Pass around the hamlet cottage at the southeast corner of the grid.
+          replace(
+            ['1125,1500>1112,1639', '1170,350>1170,1450', '155,1450>1170,1450', '1125,1450>1125,1500'],
+            [
+              [
+                [1170, 350],
+                [1170, 1290],
+                [1050, 1410],
+                [1050, 1450],
+                [1125, 1570],
+                [1125, 1625],
+              ],
+              [
+                [155, 1450],
+                [1050, 1450],
+              ],
+            ],
+          );
+          // Keep the south approach clear of the forest and the ravine.
+          replace(
+            ['1925,1925>1594,2181', '1295,2160>1615,2160', '1112,1639>1295,2160'],
+            [
+              [
+                [1125, 1625],
+                [1275, 1625],
+                [1275, 2160],
+                [1615, 2160],
+                [1725, 1925],
+                [1925, 1925],
+              ],
+            ],
+          );
+          replace(
+            ['2975,1625>3050,1735', '3025,1625>3070,1535', '3075,1525>3000,1350'],
+            [
+              [
+                [2975, 1625],
+                [2975, 1350],
+              ],
+              [
+                [2975, 1625],
+                [3080, 1625],
+              ],
+            ],
+          );
+          replace(
+            ['2975,2375>2717,2334'],
+            [
+              [
+                [2975, 2275],
+                [2720, 2275],
+                [2717, 2334],
+              ],
+            ],
+          );
+          replace(
+            ['3075,3175>3030,2985', '2825,2625>3070,3195', '2975,2575>2360,3175', '2375,3175>2370,2965'],
+            [
+              [
+                [2975, 2575],
+                [2975, 2625],
+                [2375, 2625],
+                [2375, 3175],
+              ],
+              [
+                [2975, 2625],
+                [3075, 2725],
+                [3075, 3195],
+              ],
+            ],
+          );
+        } else {
+          // Combine the duplicate connectors beside Crownwatch and keep the gate road.
+          replace(
+            [
+              '1130,780>1150,625',
+              '1150,625>1250,1800',
+              '1150,625>2200,1750',
+              '1225,1000>1195,1000',
+              '1515,975>1515,1000',
+              '1195,1000>1515,1000',
+            ],
+            [
+              [
+                [1130, 780],
+                [1190, 730],
+                [1225, 730],
+                [1225, 1800],
+                [1100, 1800],
+              ],
+              [
+                [1225, 1000],
+                [1515, 1000],
+                [2175, 975],
+                [2175, 1725],
+                [2200, 1750],
+              ],
+            ],
+          );
+          // A single foundry road replaces the staircase and two parallel bridge ramps.
+          replace(
+            [
+              '1250,1800>1650,3580',
+              '1195,2225>1195,2400',
+              '1515,2375>1515,2400',
+              '1195,2400>1515,2400',
+              '500,2300>1260,2300',
+            ],
+            [
+              [
+                [500, 2300],
+                [900, 2300],
+                [1150, 2400],
+                [1625, 2400],
+                [1625, 3575],
+                [1650, 3580],
+              ],
+            ],
+          );
+          if (z.roostCourtVersion === 1)
+            replace(
+              ['2175,1140>2544,2094', '3225,2475>3178,2392'],
+              [
+                [
+                  [2775, 975],
+                  [2775, 2075],
+                  [2544, 2094],
+                ],
+                [
+                  [2775, 2075],
+                  [3175, 2075],
+                  [3175, 2475],
+                  [3225, 2475],
+                ],
+              ],
+            );
+        }
+        z.roadJunctionVersion = 1;
+      }
       alignDeckRoads(z) {
         if (z.deckRoadsVersion === 1 || !['frontier', 'crown'].includes(z.id)) return;
         const b = R.barriers[z.id === 'crown' ? 4 : 3];
@@ -5271,6 +5456,7 @@
       clearCrossingsAndRedoubt(z) {
         this.alignDeckRoads(z);
         if (z.id === 'crown') this.arrangeRoost(z);
+        this.repairRegionalJunctions(z);
         if (z.id === 'frontier') {
           // The generic 85-unit road buffer can omit the three NW posts.
           // The road at y=725 leaves room for its half-width and the posts.

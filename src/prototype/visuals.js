@@ -2954,6 +2954,114 @@
         );
       }
     }
+    // Faces follow the map axes. Height is measured in the same projected
+    // units as a standing guard, independent of the stock prop multiplier.
+    function bastion(stone, gate) {
+      const w = gate ? 23 : stone ? 37 : 33,
+        h = gate ? 94 : stone ? 112 : 103;
+      fillOval(0, 4, w + 6, w * 0.43, '#201c23', 0.36);
+      for (const s of [-1, 1]) {
+        const lit = s < 0,
+          wood = lit ? '#986442' : '#68432f',
+          rock = lit ? '#817d88' : '#565567';
+        const at = (t, z, r = w) => [s * r * t, (1 - t) * r * 0.355 - z];
+        function band(b, t, r, c) {
+          poly([at(0, b, r), at(1, b, r), at(1, t, r), at(0, t, r)], c);
+        }
+        band(0, h, w, stone ? rock : wood);
+        for (let z = 10, i = 0; z < h - 24; z += stone ? 11 : 9, i++) {
+          line([at(0, z), at(1, z)], stone ? '#393747' : '#4d3227', 1);
+          if (stone) for (let f of i % 2 ? [0.5] : [0.23, 0.77]) line([at(f, z), at(f, z + 11)], '#413e50', 1);
+        }
+        band(0, 12, w + 3, lit ? '#726c67' : '#49474b');
+        if (!stone) {
+          for (let t of [0, 1]) timber(at(t, 10), at(t, h - 19), 4, '#61422d');
+          timber(at(0.08, 15), at(0.92, h - 34), 4, '#774c30');
+        } else {
+          for (const z of [32, 61]) {
+            line([at(0.5, z), at(0.5, z + 13)], '#232430', 4);
+            line([at(0.5, z + 8), at(0.65, z + 8)], '#232430', 2);
+          }
+        }
+        const r = w + 5;
+        for (let t of [0.17, 0.81])
+          poly([at(t, h - 38), at(t, h - 27, r), at(t, h - 27)], stone ? '#575261' : '#52321e');
+        band(h - 28, h - 21, r, stone ? (lit ? '#aca3a2' : '#827987') : wood);
+        band(h - 21, h, r, '#24232a');
+        for (let t of [0, 0.5, 1])
+          line([at(t, h - 21, r), at(t, h, r)], stone ? (lit ? '#aaa4ae' : '#777384') : wood, stone ? 6 : 4);
+        band(h - 4, h + 1, r, stone ? rock : wood);
+        const roof = w + 11,
+          tip = [0, -h - (stone ? 41 : 32)],
+          a = at(0, h, roof),
+          b = at(1, h, roof);
+        poly([a, b, tip], stone ? (lit ? '#774757' : '#4f3447') : lit ? '#b0603c' : '#7e422f');
+        for (let t of [0.32, 0.57, 0.8]) {
+          const row = (p) => p.map((v, i) => tip[i] + (v - tip[i]) * t);
+          line([row(a), row(b)], stone ? '#402939' : '#693829', 1.6);
+        }
+        line([a, b], stone ? '#bb9c73' : '#64341e', 3);
+        line([tip, b], '#cf9962', 1.6);
+      }
+      if (gate) {
+        const top = -h - (stone ? 41 : 32);
+        timber([0, top], [0, top - 31], 2);
+        poly(
+          [
+            [0, top - 30],
+            [-29, top - 26],
+            [-21, top - 19],
+            [-28, top - 11],
+            [0, top - 14],
+          ],
+          stone ? '#933957' : '#ae442a',
+        );
+        fillPoly(
+          [
+            [-8, top - 26],
+            [-13, top - 21],
+            [-8, top - 17],
+            [-4, top - 22],
+          ],
+          '#f8ca76',
+        );
+      }
+    }
+    // Project the two world axes independently. Each post owns half of each
+    // adjoining bay, so neither the renderer order nor zoom can open a seam.
+    function raiderPalisade() {
+      const index = Number(e.id.split('-').at(-1));
+      const north = index <= 4,
+        south = index >= 5 && index <= 11;
+      const front = south || index >= 17,
+        height = front ? 54 : 65;
+      ctx.save();
+      ctx.scale(1 / scale, 1 / scale);
+      function bay(axis, dir, h) {
+        const at = (d, z) => [axis * dir * d * 0.76, dir * d * 0.27 - z];
+        const face = (l, r, b, t, c) => poly([at(l, b), at(r, b), at(r, t), at(l, t)], c);
+        line([at(0, -3), at(25, -3)], '#251c1955', 4);
+        face(-0.35, 25.55, -3, h - 3, axis > 0 ? '#62442e' : '#463328');
+        for (let k = 0; k < 2; k++) {
+          let a = k * 12.7,
+            b = a + 12.7;
+          const top = h + (k === 1 ? 1 : 0);
+          poly(
+            [at(a, 0), at(a, top - 9), at(a + 6, top + 1), at(b, top - 9), at(b, 0)],
+            axis > 0 ? ['#a47247', '#986744', '#ad7951'][k] : ['#755238', '#805838', '#896144'][k],
+          );
+          line([at(a + 2, top - 9), at(a + 2, 3)], '#d5a674', 0.75);
+        }
+        for (let z of [6, h - 19]) {
+          face(0, 25.5, z, z + 6, axis > 0 ? '#795031' : '#5e422d');
+          line([at(0, z + 6), at(25, z + 6)], '#c89d65', 0.8);
+          fillOval(...at(8, z + 1.5), 0.9, 0.9, ink);
+        }
+      }
+      if (e.fortCorner || index === 2 || index === 3) bastion(false, !e.fortCorner);
+      else for (let dir of [-1, 1]) bay(north || south ? 1 : -1, dir, height);
+      ctx.restore();
+    }
     function roostWall() {
       const { x, y, roostEdges } = e,
         corner = roostEdges.some((d) => Math.abs(d) === 1) && roostEdges.some((d) => Math.abs(d) === 2);
@@ -2961,101 +3069,31 @@
       ctx.scale(1 / scale, 1 / scale);
       function course(axis, dir, near) {
         const at = (d, z) => [axis * dir * d * 0.76, dir * d * 0.27 - z],
-          h = near ? 19 : 31;
+          h = near ? 58 : 70;
         line([at(0, -3), at(25, -3)], '#201c2755', 5);
-        for (let j = 0; j < (near ? 3 : 5); j++) {
-          const b = j * 6 - 2;
+        for (let j = 0; j < (near ? 6 : 7); j++) {
+          const b = j * 10 - 2;
           const split = j % 2 ? 16 : 7;
           for (let [l, r] of [
             [-0.35, split],
             [split, 25.45],
           ]) {
             poly(
-              [at(l, b), at(r, b), at(r, b + 6), at(l, b + 6)],
+              [at(l, b), at(r, b), at(r, b + 10), at(l, b + 10)],
               axis > 0 ? ['#827e8b', '#787887', '#848392'][j % 3] : ['#545563', '#63616f', '#615d70'][j % 3],
             );
           }
         }
         poly([at(0, h - 5), at(25.4, h - 5), at(25.4, h), at(0, h)], axis > 0 ? '#a39c9c' : '#817b87');
         line([at(0, h), at(25, h)], '#c7baa6', 1.4);
-        poly([at(0, h), at(13, h), at(13, h + 7), at(0, h + 7)], axis > 0 ? '#9995a0' : '#757683');
-        line([at(0, h + 7), at(13, h + 7)], '#c1b8aa', 1.5);
+        poly([at(0, h), at(12, h), at(12, h + 13), at(0, h + 13)], axis > 0 ? '#9995a0' : '#757683');
+        line([at(0, h + 13), at(12, h + 13)], '#c1b8aa', 1.5);
       }
-      for (const edge of roostEdges)
-        course(Math.abs(edge) === 1 ? 1 : -1, Math.sign(edge), Math.abs(edge) === 1 ? y > 1350 : x > 2000);
       const gate = y === 1350 && (x === 2100 || x === 2250);
-      if ((corner && x !== 2450) || gate) {
-        const w = gate ? 14 : 20,
-          h = gate ? 54 : x === 2650 && y === 2000 ? 32 : 48;
-        for (const side of [-1, 1]) {
-          const d = side * w;
-          poly(
-            [
-              [0, 7],
-              [d, 0],
-              [d, -h],
-              [0, 7 - h],
-            ],
-            side < 0 ? '#817885' : '#575365',
-          );
-          for (let z = 1; z < h; z += 7)
-            line(
-              [
-                [0, 7 - z],
-                [d, -z],
-              ],
-              '#403d49',
-              0.8,
-            );
-          line(
-            [
-              [d * 0.55, 3 - h + 9],
-              [d * 0.55, 3 - h + 19],
-            ],
-            '#282435',
-            3,
-          );
-          poly(
-            [
-              [0, 7 - h],
-              [d * 1.15, -h],
-              [d * 1.15, -h - 6],
-              [0, 1 - h],
-            ],
-            side < 0 ? '#aca3a1' : '#827987',
-          );
-          poly(
-            [
-              [0, 1 - h],
-              [d * 1.15, -h - 6],
-              [0, -h - 22],
-            ],
-            side < 0 ? '#764c58' : '#503847',
-          );
-          line(
-            [
-              [0, -h - 22],
-              [d * 1.15, -h - 6],
-            ],
-            '#c09d72',
-            1.5,
-          );
-        }
-        if (gate) {
-          timber([0, -h - 21], [0, -h - 41], 1.7);
-          poly(
-            [
-              [0, -h - 40],
-              [-20, -h - 37],
-              [-15, -h - 32],
-              [-20, -h - 26],
-              [0, -h - 29],
-            ],
-            '#843649',
-          );
-          fillOval(-7, -h - 35, 2, 2, '#e5be73');
-        }
-      }
+      if ((corner && x !== 2450) || gate) bastion(true, gate);
+      else
+        for (const edge of roostEdges)
+          course(Math.abs(edge) === 1 ? 1 : -1, Math.sign(edge), Math.abs(edge) === 1 ? y > 1350 : x > 2000);
       ctx.restore();
     }
     function crownBowman() {
@@ -6088,189 +6126,310 @@
         bib = '#cfb993',
         steel = '#8198a3',
         trim = '#d6b579';
-      fillOval(-2, 13, 36, 4, '#212722', 0.38);
-      // The far paws sit one plane back. Hind legs fold at the hock.
+      ctx.save();
+      ctx.translate(0, -1.5);
+      ctx.scale(1.055, 1.1);
+      fillOval(1, 13, 49, 5, '#141b1c', 0.42);
       function paw(x, y, c) {
         softPoly(
           [
-            [x - 2, y - 3],
-            [x + 2, y - 3],
-            [x + 6, y],
-            [x + 5, y + 2],
-            [x - 3, y + 2],
+            [x - 5, y - 5],
+            [x + 2, y - 5],
+            [x + 7, y - 2],
+            [x + 7, y + 2],
+            [x - 5, y + 2],
           ],
           c,
           1.5,
         );
-        line(
-          [
-            [x + 2, y],
-            [x + 2, y + 1],
-          ],
-          ink,
-          0.7,
-        );
+        for (let t of [1, 4])
+          line(
+            [
+              [x + t, y - 1],
+              [x + t, y + 1],
+            ],
+            ink,
+            0.8,
+          );
       }
-      for (const x of [-14, 24]) {
-        softPoly(
-          [
-            [x - 5, -11],
-            [x + 3, -10],
-            [x + 1, 9],
-            [x - 2, 9],
-            [x - 3, 1],
-          ],
-          shade,
-          1,
-        );
-        paw(x, 8, shade);
-      }
-      shaped(fur, () => {
-        ctx.moveTo(-18, -17);
-        ctx.bezierCurveTo(-34, -24, -36, -5, -50, -10);
-        ctx.quadraticCurveTo(-42, 5, -27, -4);
-        ctx.lineTo(-30, 0);
-        ctx.lineTo(-17, -8);
-      });
-      fillPoly(
+      // Far hock and foreleg are set slightly back on the ground plane.
+      softPoly(
         [
-          [-46, -8],
-          [-36, -5],
-          [-26, -11],
-          [-32, -5],
-          [-41, -4],
-        ],
-        bib,
-      );
-      shaped(fur, () => {
-        ctx.moveTo(-26, -3);
-        ctx.quadraticCurveTo(-30, -22, -12, -20);
-        ctx.lineTo(9, -21);
-        ctx.lineTo(23, -29);
-        ctx.lineTo(30, -17);
-        ctx.quadraticCurveTo(28, -3, 19, 0);
-        ctx.lineTo(15, 11);
-        ctx.lineTo(11, 11);
-        ctx.lineTo(12, -3);
-        ctx.quadraticCurveTo(-2, -1, -13, -6);
-        ctx.lineTo(-22, 4);
-        ctx.lineTo(-21, 12);
-        ctx.lineTo(-25, 12);
-        ctx.lineTo(-28, 2);
-        ctx.lineTo(-23, -4);
-      });
-      fillPoly(
-        [
-          [-13, -8],
-          [3, -6],
-          [11, -10],
-          [8, -5],
-          [-4, -4],
-        ],
-        bib,
-      );
-      for (const x of [-23, 13]) paw(x, 12, bib);
-      line(
-        [
-          [-23, -4],
-          [-18, -11],
-          [-20, -15],
+          [-31, -18],
+          [-12, -16],
+          [-16, -4],
+          [-23, 2],
+          [-21, 9],
+          [-28, 9],
+          [-31, 0],
+          [-27, -7],
         ],
         shade,
-        1.4,
+        2,
       );
       softPoly(
         [
-          [11, -19],
-          [22, -31],
-          [20, -38],
-          [28, -32],
-          [32, -34],
-          [31, -30],
-          [37, -24],
-          [46, -21],
-          [43, -15],
-          [32, -13],
-          [26, -5],
-          [24, -8],
-          [20, -2],
-          [18, -7],
-          [14, -5],
-          [16, -14],
-          [10, -12],
+          [24, -21],
+          [39, -22],
+          [36, -5],
+          [39, 8],
+          [32, 8],
+          [28, -3],
         ],
-        fur,
-        1,
+        shade,
+        2,
+      );
+      paw(-24, 8, shade);
+      paw(36, 8, shade);
+      shaped(fur, () => {
+        ctx.moveTo(-28, -29);
+        ctx.bezierCurveTo(-54, -37, -51, -13, -72, -18);
+        ctx.quadraticCurveTo(-63, -2, -47, -8);
+        ctx.lineTo(-52, -4);
+        ctx.quadraticCurveTo(-32, -8, -28, -22);
+      });
+      fillPoly(
+        [
+          [-69, -16],
+          [-59, -14],
+          [-48, -21],
+          [-52, -14],
+          [-46, -15],
+          [-55, -10],
+          [-62, -11],
+        ],
+        bib,
+      );
+      shaped(fur, () => {
+        ctx.moveTo(-41, -11);
+        ctx.bezierCurveTo(-48, -29, -31, -36, -17, -32);
+        ctx.lineTo(5, -32);
+        ctx.lineTo(25, -42);
+        ctx.lineTo(44, -27);
+        ctx.quadraticCurveTo(43, -3, 28, -2);
+        ctx.lineTo(25, 10);
+        ctx.lineTo(17, 10);
+        ctx.lineTo(16, -1);
+        ctx.lineTo(12, -6);
+        ctx.quadraticCurveTo(-3, -4, -15, -10);
+        ctx.lineTo(-22, -9);
+        ctx.lineTo(-34, 2);
+        ctx.lineTo(-33, 12);
+        ctx.lineTo(-41, 12);
+        ctx.lineTo(-44, -1);
+        ctx.lineTo(-38, -9);
+      });
+      fillPoly(
+        [
+          [-26, -12],
+          [-9, -12],
+          [6, -10],
+          [12, -14],
+          [10, -8],
+          [4, -7],
+          [-7, -8],
+        ],
+        bib,
       );
       fillPoly(
         [
-          [20, -22],
-          [31, -20],
-          [43, -20],
-          [42, -16],
-          [31, -14],
-          [23, -7],
-          [24, -11],
-          [19, -8],
-          [21, -16],
-          [17, -15],
+          [-40, -21],
+          [-35, -27],
+          [-25, -29],
+          [-29, -26],
+          [-22, -24],
+          [-34, -24],
+        ],
+        '#cfb99366',
+      );
+      line(
+        [
+          [-38, -9],
+          [-31, -10],
+          [-26, -17],
+          [-28, -21],
+        ],
+        shade,
+        2,
+      );
+      line(
+        [
+          [16, -1],
+          [14, -10],
+          [17, -18],
+        ],
+        shade,
+        2,
+      );
+      paw(-37, 12, bib);
+      paw(21, 12, bib);
+      softPoly(
+        [
+          [5, -30],
+          [13, -39],
+          [11, -43],
+          [25, -42],
+          [30, -47],
+          [29, -57],
+          [41, -48],
+          [48, -53],
+          [47, -44],
+          [54, -36],
+          [67, -32],
+          [64, -24],
+          [49, -20],
+          [44, -10],
+          [40, -14],
+          [32, -1],
+          [30, -7],
+          [21, -3],
+          [24, -13],
+          [17, -10],
+          [19, -21],
+          [10, -17],
+          [13, -25],
+          [6, -23],
+        ],
+        fur,
+        1.4,
+      );
+      fillPoly(
+        [
+          [28, -33],
+          [41, -30],
+          [63, -31],
+          [62, -25],
+          [47, -21],
+          [39, -15],
+          [40, -21],
+          [31, -11],
+          [32, -17],
+          [25, -13],
+          [27, -21],
+          [20, -18],
+          [26, -27],
+          [19, -26],
         ],
         bib,
+      );
+      fillPoly(
+        [
+          [9, -31],
+          [21, -40],
+          [18, -35],
+          [30, -40],
+          [22, -31],
+          [25, -32],
+          [15, -25],
+          [17, -31],
+        ],
+        shade,
       );
       poly(
         [
-          [22, -35],
-          [27, -31],
-          [24, -29],
+          [31, -53],
+          [38, -47],
+          [34, -43],
         ],
         shade,
       );
-      line(
+      fillPoly(
         [
-          [30, -25],
-          [35, -24],
+          [39, -41],
+          [51, -37],
+          [48, -34],
+          [43, -35],
         ],
         ink,
-        2.6,
       );
-      fillOval(33, -24, 1.2, 0.7, '#ffc853');
+      fillPoly(
+        [
+          [43, -38],
+          [49, -36.5],
+          [46, -35],
+        ],
+        '#ffc04f',
+      );
+      line(
+        [
+          [40, -42],
+          [49, -39],
+        ],
+        shade,
+        1.6,
+      );
+      fillPoly(
+        [
+          [31, -43],
+          [38, -40],
+          [36, -37],
+          [28, -39],
+        ],
+        shade,
+      );
       softPoly(
         [
-          [42, -22],
-          [47, -21],
-          [45, -18],
-          [42, -19],
+          [60, -33],
+          [68, -33],
+          [66, -28],
+          [62, -28],
         ],
         ink,
         1,
       );
-      line(
+      fillPoly(
         [
-          [32, -18],
-          [38, -17],
-          [44, -18],
+          [44, -30],
+          [52, -28],
+          [65, -29],
+          [61, -25],
+          [52, -24],
         ],
         ink,
-        1.3,
       );
       fillPoly(
         [
-          [37, -17],
-          [39, -17],
-          [37, -14],
+          [58, -27],
+          [61, -27],
+          [59, -24],
+        ],
+        '#fff4d1',
+      );
+      fillPoly(
+        [
+          [52, -27],
+          [56, -27],
+          [53, -21],
         ],
         '#fff4d1',
       );
       line(
         [
-          [17, -24],
-          [22, -17],
-          [29, -13],
+          [25, -37],
+          [31, -27],
+          [43, -19],
         ],
-        '#513636',
-        3,
+        ink,
+        6,
       );
-      oval(23, -16, 2, 2, trim);
+      line(
+        [
+          [25, -37],
+          [31, -27],
+          [43, -19],
+        ],
+        '#754834',
+        4,
+      );
+      for (let [x, y] of [
+        [27, -33],
+        [38, -22],
+      ])
+        fillOval(x, y, 1, 1, trim);
+      oval(32, -26, 3.4, 3.4, trim);
+      oval(32, -26, 1.6, 1.6, shade);
+      ctx.restore();
+      ctx.translate(0, -16);
       softPoly(
         [
           [-19, -21],
@@ -6426,7 +6585,7 @@
         );
       line(
         [
-          [23, -16],
+          [34, -14],
           [14, -31],
           [8, -43],
         ],
@@ -13190,7 +13349,7 @@
           );
       }
     }
-    function blockwork(x, y, w, h, color = '#85877b', course = 7) {
+    function blockwork(x, y, w, h, color = '#85877b', course = 7, frontOnly = false) {
       rect(x, y, w, h, color);
       for (let q = course, i = 0; q < h; q += course, i++) {
         line(
@@ -13219,6 +13378,7 @@
         '#b5b6a0',
         1.2,
       );
+      if (frontOnly) return;
       poly(
         [
           [x + w, y],
@@ -14638,70 +14798,103 @@
       );
       oval(x, y, r, depth, top);
     }
+    // Front elevation. Both eaves share the support line and the ridge
+    // is centered on the frame, even for the narrower well canopy.
     function pitchedAwning(w, y, rise, light, dark) {
-      const ridge = y - rise;
+      const top = y - rise,
+        ridge = w - rise * 0.84;
+      softRect(-w + 2, y - 1, w * 2 - 4, 4, '#513e34', 0.8);
       poly(
         [
           [-w, y],
-          [-w * 0.4, ridge],
-          [w * 0.5, ridge - 3],
-          [w, y - 4],
-          [w * 0.88, y + 2],
-          [-w * 0.12, y + 6],
+          [-ridge, top],
+          [ridge, top],
+          [w, y],
         ],
         dark,
       );
-      poly(
-        [
-          [-w, y],
-          [-w * 0.4, ridge],
-          [-w * 0.12, y + 6],
-        ],
-        light,
-      );
-      for (let f of [0.33, 0.66])
+      const rows = Math.round(rise / 5);
+      for (let j = 0; j < rows; j++) {
+        const upper = top + (rise * j) / rows,
+          lower = top + (rise * (j + 1)) / rows;
+        const width = ridge + ((w - ridge) * j) / rows;
+        for (let x = -Math.floor(width / 10) * 10 + (j % 2 ? 5 : 0); x < width - 1; x += 10) {
+          if (x <= -width + 1) continue;
+          line(
+            [
+              [x, upper],
+              [x, lower],
+            ],
+            '#241d285e',
+            0.8,
+          );
+        }
+        if (j)
+          line(
+            [
+              [-width, upper],
+              [width, upper],
+            ],
+            '#2923319c',
+            1,
+          );
         line(
           [
-            [-w * 0.4 + w * 0.28 * f, ridge + f * (rise + 6)],
-            [w * (0.5 + 0.42 * f), ridge - 3 + f * (rise + 5)],
+            [-width, upper + 0.8],
+            [width, upper + 0.8],
           ],
-          '#403935',
-          0.95,
+          '#f5dfba44',
+          0.7,
         );
-      for (let f of [0.2, 0.44, 0.71])
+      }
+      for (const side of [-1, 1]) {
         line(
           [
-            [-w * 0.4 + w * 0.9 * f, ridge - f * 3],
-            [-w * 0.12 + w * f, y + 6 - 4 * f],
+            [side * ridge, top],
+            [side * w, y],
           ],
-          '#e4cea54d',
-          0.85,
+          ink,
+          2.7,
         );
+        line(
+          [
+            [side * ridge, top],
+            [side * w, y],
+          ],
+          light,
+          1.3,
+        );
+      }
       line(
         [
           [-w, y],
-          [-w * 0.12, y + 6],
-          [w * 0.88, y + 2],
-          [w, y - 4],
+          [w, y],
         ],
         ink,
-        2.7,
+        2.5,
       );
       line(
         [
-          [-w, y - 1],
-          [-w * 0.12, y + 5],
-          [w * 0.88, y + 1],
+          [-w, y - 0.7],
+          [w, y - 0.7],
         ],
-        '#c0a077',
-        1.3,
+        '#be996d',
+        1,
       );
       line(
         [
-          [-w * 0.4, ridge],
-          [w * 0.5, ridge - 3],
+          [-ridge - 1, top],
+          [ridge + 1, top],
         ],
-        '#cfad7d',
+        ink,
+        3.2,
+      );
+      line(
+        [
+          [-ridge - 1, top],
+          [ridge + 1, top],
+        ],
+        '#c5a67a',
         1.5,
       );
     }
@@ -14909,16 +15102,9 @@
     }
     function utilityHouse(inlet) {
       const roof = inlet ? '#47666f' : '#625c6c';
-      poly(
-        [
-          [27, -27],
-          [41, -34],
-          [41, 6],
-          [27, 14],
-        ],
-        '#555565',
-      );
-      blockwork(-37, -27, 65, 41, '#817d88', 7);
+      ctx.save();
+      ctx.translate(4.5, 0);
+      blockwork(-37, -27, 65, 41, '#817d88', 7, true);
       softRect(-38, 10, 67, 5, '#615f69', 1);
       for (let x of [-34, 25]) softRect(x - 3, -26, 6, 38, '#686573', 1);
       softRect(-26, -21, 23, 35, '#3e3d49', 2);
@@ -14943,16 +15129,18 @@
         ink,
         1.2,
       );
-      pitchedAwning(45, -30, 18, '#88818b', roof);
       softRect(-28, 12, 28, 5, '#aaa49c', 1);
+      ctx.restore();
+      pitchedAwning(40, -29, 19, '#88818b', roof);
+      oval(29, -8, 6, 6, '#524e52');
       for (let [c, w] of [
         [ink, 10],
         ['#95816e', 7],
       ])
         line(
           [
-            [34, -8],
-            [34, 1],
+            [29, -8],
+            [29, 1],
             [42, 6],
             [42, 12],
           ],
@@ -14963,12 +15151,12 @@
       oval(42, 12, 5, 2, '#30333b');
     }
     function loadingBay() {
-      blockwork(-39, 8, 78, 10, '#777481', 5);
+      blockwork(-39, 8, 78, 10, '#777481', 5, true);
       poly(
         [
           [-39, 8],
-          [-31, 0],
-          [43, 0],
+          [-37, 0],
+          [37, 0],
           [39, 8],
         ],
         '#96897d',
@@ -14979,7 +15167,7 @@
         softRect(x - 3, 2, 6, 7, '#545263', 1);
       }
       timber([-37, -27], [37, -27], 5, '#706455');
-      pitchedAwning(44, -32, 15, '#8b8080', '#595b71');
+      pitchedAwning(44, -31, 16, '#8b8080', '#595b71');
       crateBody(-20, 7, 0.52);
       crateBody(20, 7, 0.49);
       oval(0, -22, 4, 4, '#967955');
@@ -20085,131 +20273,6 @@
           break;
       }
     }
-    // Project the two world axes independently. Each post owns half of each
-    // adjoining bay, so neither the renderer order nor zoom can open a seam.
-    function raiderPalisade() {
-      const index = Number(e.id.split('-').at(-1));
-      const north = index <= 4,
-        south = index >= 5 && index <= 11,
-        west = index >= 12 && index <= 16;
-      const front = south || index >= 17,
-        height = front ? 17 : 30;
-      ctx.save();
-      ctx.scale(1 / scale, 1 / scale);
-      function bay(axis, dir, h) {
-        const at = (d, z) => [axis * dir * d * 0.76, dir * d * 0.27 - z];
-        const face = (l, r, b, t, c) => poly([at(l, b), at(r, b), at(r, t), at(l, t)], c);
-        line([at(0, -3), at(25, -3)], '#251c1955', 4);
-        face(-0.35, 25.55, -3, h - 3, axis > 0 ? '#62442e' : '#463328');
-        for (let k = 0; k < 3; k++) {
-          let a = k * 8.4,
-            b = a + 8.4;
-          const top = h + (k === 1 ? 1 : 0);
-          poly(
-            [at(a, 0), at(a, top - 3), at(a + 4, top + 1), at(b, top - 3), at(b, 0)],
-            axis > 0 ? ['#a47247', '#986744', '#ad7951'][k] : ['#755238', '#805838', '#896144'][k],
-          );
-          line([at(a + 2, top - 3), at(a + 2, 3)], '#d5a674', 0.75);
-        }
-        for (let z of [2, h - 8]) {
-          face(0, 25.5, z, z + 3, axis > 0 ? '#795031' : '#5e422d');
-          line([at(0, z + 3), at(25, z + 3)], '#c89d65', 0.8);
-          fillOval(...at(8, z + 1.5), 0.9, 0.9, ink);
-        }
-      }
-      if (e.fortCorner) {
-        const left = index === 4 || index === 11,
-          upper = index === 0 || index === 4;
-        bay(1, left ? -1 : 1, north ? 30 : 17);
-        bay(-1, upper ? 1 : -1, index === 0 || index === 5 ? 30 : 17);
-        fillOval(0, 5, 21, 5, '#201a19', 0.35);
-        const h = index === 11 ? 34 : 49;
-        for (let sign of [-1, 1]) {
-          const x = sign * 19;
-          poly(
-            [
-              [0, 8],
-              [x, 1],
-              [x, -h - 5],
-              [0, -h + 2],
-            ],
-            sign < 0 ? '#a67346' : '#765035',
-          );
-          for (let z = 3; z < h; z += 6)
-            line(
-              [
-                [0, 7 - z],
-                [x, -z],
-              ],
-              '#553b2c',
-              1,
-            );
-          for (let d of [0, x]) timber([d, d ? 0 : 6], [d, d ? -h - 4 : -h + 2], 2.5, '#68402b');
-          poly(
-            [
-              [0, 1 - h],
-              [x, -h - 6],
-              [x, -h + 8],
-              [0, 15 - h],
-            ],
-            '#242930',
-          );
-          timber([0, 15 - h], [x, 8 - h], 3);
-          timber([x, 8 - h], [x, -h - 6], 2.6);
-          poly(
-            [
-              [0, -h - 24],
-              [sign * 26, -h - 5],
-              [0, 4 - h],
-            ],
-            sign < 0 ? '#ab5939' : '#794231',
-          );
-          for (let t of [0.56, 0.8])
-            line(
-              [
-                [0, -h - 24 + t * 28],
-                [sign * 26 * t, -h - 24 + t * 19],
-              ],
-              '#5c3729',
-              1,
-            );
-          timber([0, 4 - h], [sign * 26, -h - 5], 2.4, '#75422e');
-        }
-        timber([0, 4 - h], [0, -h - 24], 1.7, '#bc8852');
-      } else {
-        for (let dir of [-1, 1]) {
-          if ((index === 2 && dir === 1) || (index === 3 && dir === -1)) continue;
-          bay(north || south ? 1 : -1, dir, height);
-        }
-        if (index === 2 || index === 3) {
-          const x = index === 2 ? 2 : -2,
-            y = (x * 0.27) / 0.76;
-          softRect(x - 5, y - 42, 10, 47, '#6e4a32', 1);
-          for (let z of [-39, -29, -6]) softRect(x - 6, y + z, 12, 4, '#51534e', 0.6);
-          timber([x, y - 41], [x, y - 61], 1.8);
-          poly(
-            [
-              [x, y - 60],
-              [x - 19, y - 57],
-              [x - 14, y - 53],
-              [x - 20, y - 47],
-              [x, y - 50],
-            ],
-            '#953d2c',
-          );
-          fillPoly(
-            [
-              [x - 5, y - 58],
-              [x - 9, y - 54],
-              [x - 5, y - 52],
-            ],
-            '#efbc69',
-          );
-          oval(x, y - 33, 2, 2, '#d7ab66');
-        }
-      }
-      ctx.restore();
-    }
     function craftedDefense() {
       if (e.roostWall) return roostWall();
       if (e.stronghold === 'raider-drill-redoubt' && e.id?.includes('-wall-')) return raiderPalisade();
@@ -20719,112 +20782,156 @@
         return;
       }
       if (e.icon === '⛵') {
-        // Owner correction: same design at 150% of the dev.136 ferry footprint.
+        // Same 1.5x frame as the selected ferry sprite. Each fitting is
+        // measured along the same deck, from the near gunwale to the far one.
         ctx.scale(1.5, 1.5);
-        // Selected twin-hull/reed-canopy ferry; retained when the raster is loading.
-        const hull = (dy, color) => {
-          shaped(color, () => {
-            ctx.moveTo(-53, dy - 4);
-            ctx.quadraticCurveTo(-2, dy + 2, 59, dy - 10);
-            ctx.quadraticCurveTo(50, dy + 12, 14, dy + 13);
-            ctx.quadraticCurveTo(-35, dy + 14, -53, dy - 4);
+        const deck = (x, t = 0, h = 0) => [x + 12 * t, x * 0.145 + 5 - 14 * t - h];
+        function hull(t, wood) {
+          const p = (x, h) => deck(x, t, h);
+          shaped(wood, () => {
+            ctx.moveTo(...p(-53, 6));
+            ctx.quadraticCurveTo(...p(0, -4), ...p(54, 11));
+            ctx.quadraticCurveTo(...p(48, -9), ...p(22, -10));
+            ctx.quadraticCurveTo(...p(-45, -13), ...p(-53, 6));
           });
-          line(
-            [
-              [-47, dy],
-              [0, dy + 7],
-              [46, dy + 1],
-            ],
-            '#b09b71',
-            1,
-          );
-        };
-        hull(-12, '#73654b');
+          for (let [h, c, w] of [
+            [3, ink, 4],
+            [3, '#587874', 2.6],
+            [0, '#694c34', 0.8],
+          ]) {
+            ctx.beginPath();
+            ctx.moveTo(...p(-49, h));
+            ctx.quadraticCurveTo(...p(4, h - 10), ...p(50, h + 4));
+            ctx.strokeStyle = c;
+            ctx.lineWidth = w;
+            ctx.stroke();
+          }
+        }
+        hull(1, '#6c5439');
+        poly([deck(-46, 0), deck(-46, 1), deck(44, 1), deck(44, 0)], '#b69a6c');
+        for (let x = -42; x < 44; x += 6) line([deck(x, 0), deck(x, 1)], '#7a6145', 0.7);
+        for (let x of [-27, -10, 7, 24]) timber(deck(x, 1), deck(x, 1, 20), 2.4, '#6b5036');
+        for (let x of [-24, 0]) {
+          for (let i of [1, 17]) timber(deck(x + i, 0.34), deck(x + i, 0.34, 4), 2.5);
+          poly([deck(x, 0.29, 4), deck(x + 18, 0.29, 4), deck(x + 18, 0.29, 1), deck(x, 0.29, 1)], '#64543e');
+          poly([deck(x, 0.29, 4), deck(x + 18, 0.29, 4), deck(x + 18, 0.71, 4), deck(x, 0.71, 4)], '#72817a');
+          poly([deck(x, 0.71, 4), deck(x + 18, 0.71, 4), deck(x + 18, 0.71, 10), deck(x, 0.71, 10)], '#866745');
+        }
+        hull(0, '#95714a');
+        const arch = (x, t) => deck(x, t, 16 + 12 * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2)));
+        const ribs = Array.from({ length: 17 }, (_, i) => i / 16);
         poly(
           [
-            [-46, -13],
-            [40, -16],
-            [48, 0],
-            [-43, 5],
+            ...ribs.slice(0, 11).map((t) => arch(-28, t)),
+            ...ribs
+              .slice(0, 11)
+              .reverse()
+              .map((t) => arch(25, t)),
           ],
-          '#9d875d',
+          '#b6a06a',
         );
-        for (let x = -35; x < 40; x += 14)
+        for (let i = 1; i < 10; i++)
+          line([arch(-28, i / 16), arch(25, i / 16)], i % 2 ? '#dfc78b' : '#907545', 0.65);
+        for (let x = -26; x < 24; x += 3)
+          line(
+            ribs.slice(0, 11).map((t) => arch(x, t)),
+            '#5c462837',
+            0.65,
+          );
+        for (let x of [-28, -10, 8, 25]) {
+          timber(deck(x, 0), arch(x, 0), 2.8, '#78573a');
+          for (let [color, w] of [
+            [ink, 2.8],
+            ['#806044', 1.6],
+          ])
+            line(
+              ribs.slice(0, x === 25 ? 17 : 11).map((t) => arch(x, t)),
+              color,
+              w,
+            );
+          for (let z of [1, 3, 14, 16]) line([deck(x - 1.7, 0, z), deck(x + 1.7, 0, z)], '#d7bf87', 1);
+        }
+        timber(deck(-29, 0, 6), deck(26, 0, 6), 1.5, '#85683f');
+        for (let x of [-31, 2, 37]) {
+          const [a, b] = deck(x, 0);
           line(
             [
-              [x, -12],
-              [x + 5, 3],
+              [a, b - 5],
+              [a, b + 1],
             ],
-            '#6f6049',
-            0.7,
+            '#d3bb85',
+            1.5,
           );
-        for (const x of [-15, 15]) {
-          softRect(x - 9, -15, 21, 7, '#667b70', 1);
-          softRect(x - 9, -20, 21, 6, '#8e7a55', 1);
+          oval(a, b + 5, 2.8, 4.3, '#bea16a');
+          for (let z of [4, 6])
+            line(
+              [
+                [a - 2, b + z],
+                [a + 2, b + z],
+              ],
+              '#8c7044',
+              0.8,
+            );
         }
-        craftAt(-40, -10, 0.52, () => human('worker'));
-        timber([-46, -8], [-69, 5], 3, '#806b48');
-        for (const x of [-29, 31]) timber([x, -6], [x - 2, -30], 2.5, '#796846');
-        shaped('#b5a46e', () => {
-          ctx.moveTo(-34, -27);
-          ctx.quadraticCurveTo(-29, -42, -19, -40);
-          ctx.lineTo(31, -33);
-          ctx.quadraticCurveTo(41, -28, 39, -20);
-          ctx.lineTo(-23, -25);
-          ctx.closePath();
+        for (const t of [0, 1]) {
+          const [a, b] = deck(41, t);
+          timber([a, b], [a, b - 14], 2.2, '#765637');
+          line(
+            [
+              [a, b - 13],
+              [a + 5, b - 13],
+              [a + 5, b - 11],
+            ],
+            ink,
+            1.2,
+          );
+          softRect(a + 2.6, b - 11, 5, 7, '#504431', 0.8);
+          fillOval(a + 5, b - 7.5, 1.4, 2.5, '#ffe19a');
+        }
+        const [fx, fy] = deck(-43, 0.32);
+        craftAt(fx, fy - 1, 1, () => {
+          for (let side of [-1, 1]) {
+            timber([side * 2, -8], [side * 3, -1], 2.6, '#604730');
+            softRect(side * 3 - 2, -2, 4, 2.5, '#42332b', 0.5);
+          }
+          softPoly(
+            [
+              [-5, -14],
+              [4, -14],
+              [5, -6],
+              [-5, -6],
+            ],
+            '#997247',
+            1,
+          );
+          line(
+            [
+              [-4, -7],
+              [4, -7],
+            ],
+            '#493930',
+            1.5,
+          );
+          oval(0, -17, 4.6, 5.2, '#dfac7b');
+          for (let x of [-2, 2]) fillOval(x, -17, 0.58, 0.83, ink);
+          line(
+            [
+              [-1, -14],
+              [1, -14],
+            ],
+            '#834a33',
+            0.55,
+          );
+          oval(0, -21, 5, 3, '#b89860');
+          oval(0, -20, 6.5, 1.4, '#cfb277');
         });
-        for (let x = -25; x < 34; x += 7)
-          line(
-            [
-              [x, -34 + (x + 25) * 0.1],
-              [x + 4, -25 + (x + 25) * 0.07],
-            ],
-            '#d1bd81',
-            0.7,
-          );
-        for (const x of [-29, -4, 31])
-          line(
-            [
-              [x - 3, -27],
-              [x, -37 + (x + 29) * 0.1],
-              [x + 6, -24],
-            ],
-            '#716549',
-            2,
-          );
-        hull(3, '#8a7451');
-        line(
-          [
-            [-47, 0],
-            [4, 5],
-            [55, -5],
-          ],
-          '#607d73',
-          3,
-        );
-        for (const [x, y] of [
-          [-36, 8],
-          [0, 13],
-          [37, 8],
-        ]) {
-          oval(x, y, 3.2, 5, '#c0ab78');
-          line(
-            [
-              [x - 2, y - 2],
-              [x + 2, y - 1],
-            ],
-            '#786a4d',
-            0.8,
-          );
+        timber([fx + 4, fy - 9], [fx - 24, fy + 10], 2.4, '#876341');
+        for (let side of [-1, 1]) {
+          const hand = [fx + side * 2, fy - 6 - side * 1.4];
+          timber([fx + side * 4, fy - 13], hand, 2.4, '#a17d52');
+          oval(...hand, 1.45, 1.45, '#dcac7f');
         }
-        for (const [x, y] of [
-          [44, -9],
-          [52, -20],
-        ]) {
-          timber([x, y + 5], [x, y - 12], 2, '#6e6245');
-          softRect(x - 3, y - 13, 6, 8, '#ddaf56', 1);
-          rect(x - 2, y - 11, 3, 4, '#f7d57c');
-        }
+        timber([fx - 16, fy + 5], [fx - 25, fy + 11], 4, '#956e43');
         return;
       }
       if (e.icon === '🐫') return packCamel();
@@ -21960,7 +22067,7 @@
       const military = ['orc', 'archer', 'crownguard'].includes(e.species);
       if (e.mountedCrownRider) {
         // Rank trim follows the elevated profile helmet, never the animal's chest.
-        craftAt(0, 0, 1.14, () => {
+        craftAt(0, -18.24, 1.14, () => {
           shaped('#9a6556', () => {
             ctx.moveTo(-5, -62);
             ctx.quadraticCurveTo(-7, -74, 2, -75);
@@ -22035,7 +22142,7 @@
     if (e.structure === 'frontier-grain-silo') return 165;
     if (e.structure === 'frontier-civic-fountain') return 110;
     if (e.type === 'pet') return 58;
-    if (e.mountedCrownRider) return 99;
+    if (e.mountedCrownRider) return 118;
     if (e.type === 'boss') return e.form === 'true' ? 140 : 102;
     if (e.captain || e.roomCaptain) return 68;
     if (e.renderKind === 'building' && e.kind === 'barracks') return 88;
