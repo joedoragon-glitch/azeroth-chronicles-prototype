@@ -146,6 +146,9 @@ console.log(
 
 {
   const c = new C('normal', 'mage', () => 0.6);
+  // A peaceful campaign has already admitted Thornfang from the opening queue.
+  c.xp(c.xpRequired());
+  assert(!c.zone().thornArrival);
   for (const b of C.data.bosses) c.victory(b.id, 'normal');
   for (const id of ['darklord', ...C.dungeonIds]) c.victory(id, 'true');
   claimThrone(c);c.checkEnding();

@@ -27,3 +27,17 @@ Match towers and wall heights to the guards and the adjacent watchtowers. Some n
 The Frontier and Crown road pass replaces overlapping approaches, a cottage obstruction, zigzags and service road gaps. It does not run automatic map-wide clearance. Match known endpoints once per zone and skip replacements over player buildings. On four additional seeds (0x47564103, 11, 2026, 907), each region had zero obstructed centerline segments at radius 15. The street audit retains the historical fixture for unaffected placements and save checks. Superseded raw road and setback totals no longer define acceptance on the revised maps. The Ironroot verge count may decrease after bridge prop relocation. Retire the obsolete nine-crossing test with its fixed rectangular banks. The regional fort test now runs actual movement both ways on all ten current crossings and checks actor clearance near their edges.
 
 Comparisons are native Canvas captures and isolated asset renders. Road comparisons hold the other artwork constant. Review on hardware and owner acceptance remain pending.
+
+## Approved interior and field pass · 19 December 2026
+
+The owner approved the 22 prop designs and seven floor previews for implementation in #968. Earlier review notes about pending decisions do not apply to those designs. The selection is room-specific. Preserve the worker bedding beyond the Forest Crypt guest wing and the unchanged versions of these props elsewhere.
+
+- Forest Crypt guest wing uses restored stone, inlaid borders and bedside textiles. The game table sits on the estate rug. Guest beds, lounge, hearth, game table and rug use the new drawings.
+- Scornfang’s Treasury uses storehouse boards, an earthen receiving area, an unfinished masonry bay, a ledger mat and the private carpet already specified by the room plan. Cradles, workbench, ledger and cot match the work and household areas.
+- Orchard Cellars use aged brick and woven sleeping mats with cots, preserves and tools. The Drowned Watchhouse has shallow water, reed nesting platforms and shells. These shallows are decorative.
+- Signal Keep has a darkened beacon hearth, ore cart and household rug. The Shrine has ritual trim, barracks textiles, memoranda, a training dummy and a field kitchen. The Foundry uses heat-darkened brick pads, drain grates, press, cooling rack and grindstone.
+- Frontier kitchens and training dummies and Ironroot ore carts and remains share the approved field drawings.
+
+The renderer moves six zero-radius decorations on presentation copies only. The cache and direct painter use one world origin. No changes to collision, encounters, rewards, saved coordinates, or save validation. The existing Greenwood migration fixture now expects the two inactive tutorial records on historical saves. The Treasury ending fixture admits Thornfang before simulating victory.
+
+Run node tests/furnished-interiors.test.cjs for live room selection, all 22 drawings, six clear offsets, cache reuse, direct rendering and unchanged simulation state. The Phase 3 native captures cover 14 interiors. Physical device acceptance and publication remain separate.

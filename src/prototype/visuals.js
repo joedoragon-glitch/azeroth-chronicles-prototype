@@ -345,7 +345,685 @@
     }
     ctx.restore();
   }
+  // These room-specific variants are presentation data only. The worker bedding
+  // beyond the guest wing and all unlisted uses retain their original drawings.
+  const furnishedProps = {
+    crypt: ['estate-hearth', 'estate-rug', 'estate-lounge', 'sleep-roll', 'game-table'],
+    'supply-vale': ['reclamation-cradles', 'reclamation-bench', 'reclamation-ledger', 'goblin-cot'],
+    'side-vale-cellars': ['goblin-cot', 'tool-basket', 'preserve-rack'],
+    'side-highlands-signal': ['active-signal-beacon', 'ore-cart'],
+    'side-frontier-shrine': ['scornfang-memoranda', 'training-dummy', 'field-kitchen'],
+    'side-crown-foundry': [
+      'crown-foundry-forming',
+      'crown-foundry-finishing',
+      'crown-foundry-cooling-rack',
+    ],
+    'side-march-watchhouse': ['shell-hoard', 'reed-nest'],
+    frontier: ['training-dummy', 'field-kitchen'],
+    highlands: ['ore-cart', 'bone-pile'],
+  };
+  const furnishedFloors = new Set([
+    'crypt',
+    'supply-vale',
+    'side-vale-cellars',
+    'side-highlands-signal',
+    'side-frontier-shrine',
+    'side-crown-foundry',
+    'side-march-watchhouse',
+  ]);
+  function hasInteriorFloor(id) {
+    return furnishedFloors.has(id);
+  }
+  // Shift only the six reviewed, nonblocking decorations on the renderer's
+  // private copy. Both Canvas and Pixi depth-sort this copy.
+  function furnishProp(visual, id) {
+    if (!furnishedProps[id]?.includes(visual.structure)) return;
+    if (id === 'crypt' && visual.structure === 'sleep-roll' && visual.x > 700) return;
+    visual.furnishingZone = id;
+    if (visual.r !== 0) return;
+    const e = visual;
+
+    if (id === 'side-vale-cellars' && e.structure === 'preserve-rack')
+      Object.assign(e, { x: 381, y: 250 });
+    if (id === 'side-march-watchhouse' && e.structure === 'reed-nest' && e.x === 455)
+      Object.assign(e, { x: 350, y: 263 });
+    if (e.structure === 'estate-rug') Object.assign(e, { x: 410, y: 1210 });
+    if (e.structure === 'reclamation-ledger') Object.assign(e, { x: 799, y: 556 });
+    if (e.structure === 'reclamation-cradles' && id === 'supply-vale' && e.x === 540)
+      Object.assign(e, { x: 502, y: 244 });
+    if (id === 'crypt' && e.structure === 'sleep-roll' && e.x === 240)
+      Object.assign(e, { x: 248, y: 1128 });
+  }
+  function drawFurnishing(c, e, p, id) {
+    const k = e.structure;
+
+    c.save();
+    c.translate(p.x, p.y);
+    c.lineCap = c.lineJoin = 'round';
+    const ink = '#242327',
+      gold = '#d8ad65',
+      wood = '#8d5b3a',
+      oak = '#bc8652',
+      dark = '#563b30',
+      iron = '#495057',
+      silver = '#a5aeab',
+      paper = '#ebd7a5',
+      red = '#8a3940',
+      wine = '#672d42',
+      slate = '#68636a';
+    function paint(f, s = ink, w = 1.45) {
+      if (f) {
+        c.fillStyle = f;
+        c.fill();
+      }
+      if (s) {
+        c.strokeStyle = s;
+        c.lineWidth = w;
+        c.stroke();
+      }
+    }
+    function path(a) {
+      c.beginPath();
+      for (let i = 0; i < a.length; i += 2) c[i ? 'lineTo' : 'moveTo'](a[i], a[i + 1]);
+    }
+    function poly(a, ...arg) {
+      path(a);
+      c.closePath();
+      paint(...arg);
+    }
+    function l(a, f = ink, w = 1.2) {
+      path(a);
+      paint(null, f, w);
+    }
+    function b(x, y, w, h, f, r = 1, s = ink) {
+      c.beginPath();
+      if (c.roundRect) c.roundRect(x, y, w, h, r);
+      else c.rect(x, y, w, h);
+      paint(f, s);
+    }
+    function o(x, y, w, h, f, s = ink, t = 1.2) {
+      c.beginPath();
+      c.ellipse(x, y, w, h, 0, 0, 7);
+      paint(f, s, t);
+    }
+    function bar(a, f = wood, w = 4) {
+      l(a, ink, w + 2);
+      l(a, f, w);
+    }
+    function beam(x, y, w, h, f = wood) {
+      b(x, y, w, h, f);
+      l([x + 1, y + 1, x + w - 1, y + 1], oak, 0.9);
+    }
+    function fire(x, y, s) {
+      c.save();
+      c.translate(x, y);
+      c.scale(s, s);
+      let g = c.createRadialGradient(0, -7, 0, 0, -7, 28);
+      g.addColorStop(0, '#ffb44085');
+      g.addColorStop(1, '#fa6c1000');
+      o(0, -7, 28, 28, g, null);
+      poly([-10, 0, -12, -13, -6, -9, -2, -24, 5, -12, 9, -16, 11, -4, 7, 1], '#e87438', '#a24e26');
+      poly([-6, 0, -2, -14, 2, -5, 6, -9, 4, 1], '#ffda75', null);
+      c.restore();
+    }
+    function table(w, h) {
+      for (let x of [-w + 4, w - 9]) {
+        beam(x, -h, 5, h + 6);
+        b(x - 1, 1, 7, 4, iron);
+      }
+      beam(-w, -h, w * 2, 6);
+      poly([-w, -h, -w + 6, -h - 12, w - 6, -h - 12, w, -h], oak);
+      l([-w + 3, -h - 5, w - 3, -h - 5], wood);
+    }
+    function seal(x, y) {
+      o(x, y, 2.4, 2.5, red, dark, 0.7);
+      o(x, y - 0.4, 0.9, 1, gold, null);
+    }
+    function book(x, y) {
+      b(x - 1, y, 24, 12, dark, 2);
+      for (let i of [0, 11]) {
+        let a = x + i;
+        poly([a, y, a + 10, y - 2, a + 11, y + 9, a, y + 10], paper, dark, 0.85);
+        for (let j of [2, 5, 7]) l([a + 2, y + j, a + 8, y + j - 1], '#8c6a46', 0.75);
+      }
+      seal(x + 19, y + 7);
+    }
+    if (k !== 'estate-rug') o(0, 4, 29, 5, '#130f1657', null);
+    switch (k) {
+      case 'estate-rug':
+        for (let i = -4; i <= 4; i++) {
+          for (let d of [-1, 1])
+            l(
+              [d * (85 - 13.5 * Math.abs(i)), i * 5, d * (91 - 13.5 * Math.abs(i)), i * 5],
+              gold,
+              1.6,
+            );
+        }
+        for (let [r, f] of [
+          [86, wine],
+          [79, gold],
+          [75, '#924858'],
+          [63, '#542a40'],
+        ])
+          poly([-r, 0, 0, -r * 0.37, r, 0, 0, r * 0.37], f, ink, 0.9);
+        for (let d of [-1, 1]) poly([d * 49, 0, d * 57, -4, d * 67, 0, d * 57, 4], gold, null);
+        break;
+      case 'estate-hearth':
+        b(-34, -3, 68, 10, slate);
+        b(-28, -48, 56, 46, '#77717a');
+        b(-19, -33, 38, 32, '#27222a', 12);
+        for (let d of [-1, 1]) {
+          for (let j = 0; j < 4; j++)
+            b(d * 23 - 5, -12 - 9 * j, 10, 10, j % 2 ? '#91858a' : '#a09690');
+          b(d * 24 - 7, -5, 14, 9, slate);
+          b(d * 21 - 4, -56, 8, 9, '#d8b574');
+          o(d * 21, -58, 1.9, 4, '#ffc365', null);
+        }
+        l([-29, 2, 29, 2], '#b79f88', 1.6);
+        for (let j = -2; j <= 2; j++) {
+          c.save();
+          c.translate(0, -16);
+          c.rotate(j * 0.49);
+          b(-5, -24, 10, 10, j === 0 ? gold : '#aba098');
+          c.restore();
+        }
+        beam(-33, -48, 66, 7, dark);
+        l([-31, -46, 31, -46], gold, 1.7);
+        poly([-12, -49, -15, -64, 0, -70, 15, -64, 12, -49, 0, -44], wine, gold);
+        poly([-8, -60, -4, -57, 0, -64, 4, -57, 8, -60, 6, -53, -6, -53], gold, null);
+        fire(0, -6, 1);
+        bar([-13, -4, 14, -4], dark, 3);
+        for (let x of [-12, -4, 4, 12]) l([x, -9, x, -1], iron, 2);
+        break;
+      case 'estate-lounge':
+        for (let x of [-27, 22]) beam(x, -6, 5, 13, dark);
+        b(-32, -40, 64, 37, dark, 10);
+        b(-29, -38, 58, 31, wine, 9, gold);
+        for (let x of [-18, -6, 6, 18]) {
+          l([x - 5, -33, x + 6, -22], '#9f5261');
+          l([x + 6, -33, x - 5, -22], '#9f5261');
+          o(x, -28, 1, 1, gold, null);
+        }
+        b(-32, -14, 64, 15, dark, 3);
+        for (let x of [-24, 0]) b(x, -18, 24, 12, '#a5535e', 4);
+        for (let x of [-30, 30]) {
+          b(x - 6, -23, 12, 21, wine, 4);
+          o(x, -20, 6, 4, '#b46862', gold);
+        }
+        l([-25, -3, 25, -3], gold, 1.5);
+        for (let x of [-20, -10, 0, 10, 20]) o(x, -6, 1.1, 1, gold, null);
+        poly([7, -20, 12, -34, 26, -29, 21, -17], '#315859', gold);
+        break;
+      case 'sleep-roll':
+      case 'goblin-cot': {
+        const rich = id === 'crypt';
+        if (!rich) c.scale(0.84, 0.84);
+        for (let x of [-35, 30]) {
+          beam(x, -16, 5, 22, dark);
+          o(x + 2, -17, 3.4, 3, rich ? gold : oak);
+        }
+        b(-35, -18, 70, 15, wood);
+        poly([-34, -16, -28, -34, 39, -34, 34, -16], paper);
+        poly([34, -16, 39, -34, 39, -21, 34, -3], dark);
+        l([-31, -6, 30, -6], oak, 1.4);
+        b(-29, -31, 18, 12, '#eee1bc', 5);
+        l([-26, -29, -23, -27], gold, 0.85);
+        poly([-14, -16, -7, -34, 39, -34, 34, -16, 34, -9, -14, -9], rich ? wine : '#50716a');
+        l([-9, -10, -9, -16, -2, -33], rich ? gold : '#9bb690', 2);
+        for (let x of [9, 19, 29]) l([x, -27, x - 3, -17], rich ? '#995065' : '#73938c');
+        if (rich) {
+          b(-38, -38, 7, 35, dark);
+          b(-31, -48, 6, 16, dark);
+          poly([-35, -36, -28, -46, -28, -32, -35, -14], wood);
+          bar([-35, -36, -28, -46], gold, 2);
+          for (let [x, y] of [
+            [-35, -40],
+            [-28, -49],
+          ])
+            o(x, y, 4, 4, gold);
+        }
+        break;
+      }
+      case 'game-table':
+        table(33, 16);
+        poly([-22, -17, -17, -28, 14, -28, 20, -17], '#344941', gold);
+        for (let x of [-13, -6, 4, 10]) o(x, x < 0 ? -21 : -24, 2.2, 2, x < 0 ? paper : '#413437');
+        b(22, -27, 5, 8, gold);
+        break;
+      case 'reclamation-cradles':
+        if (id === 'supply-vale') c.scale(1.18, 1.18);
+        b(-30, -12, 60, 15, wood);
+        for (let x of [-26, 23]) beam(x, -27, 5, 31);
+        poly([-20, -13, -17, -22, -6, -28, 14, -23, 19, -12], '#969290');
+        l([-12, -16, -4, -22, 4, -17, 13, -19], '#59535b', 2);
+        for (let x of [-17, 15]) l([x, -22, x + 1, 2], gold, 2);
+        b(6, -11, 12, 10, paper);
+        seal(14, -6);
+        break;
+      case 'reclamation-bench':
+        table(37, 18);
+        b(-29, -37, 15, 9, slate);
+        b(-26, -44, 9, 8, '#aba197');
+        b(-30, -47, 17, 4, '#c4b8a0');
+        l([-24, -40, -20, -42, -17, -38], '#564842', 0.9);
+        l([-26, -33, -15, -33], paper);
+        b(-10, -27, 12, 6, paper);
+        seal(-3, -24);
+        bar([1, -23, 19, -37], wood, 2.5);
+        bar([14, -41, 23, -32], iron, 5);
+        bar([8, -22, 27, -30], silver, 1.9);
+        break;
+      case 'scornfang-memoranda':
+        table(32, 17);
+        b(-22, -41, 44, 15, dark);
+        for (let i of [-17, -6, 5]) {
+          b(i, -45, 11, 18, paper);
+          for (let y of [-41, -38, -35]) l([i + 2, y, i + 8, y], '#8a7759', 0.7);
+        }
+        seal(10, -30);
+        book(-16, -28);
+        o(18, -23, 4, 4, iron);
+        l([18, -24, 26, -40], paper);
+        break;
+      case 'reclamation-ledger':
+        table(32, 17);
+        book(-10, -29);
+        b(-24, -29, 12, 7, red);
+        b(-24, -34, 12, 5, wood);
+        o(21, -24, 4, 4, iron);
+        l([21, -25, 27, -43], paper);
+        poly([22, -32, 23, -41, 31, -49, 29, -39], paper, dark, 0.8);
+        break;
+      case 'tool-basket':
+        bar([-7, -10, -17, -38]);
+        bar([-24, -36, -9, -41], silver, 4);
+        bar([5, -10, 14, -35]);
+        bar([7, -39, 21, -32], iron, 5);
+        poly([-22, -16, 22, -16, 17, 4, -17, 4], wood);
+        for (let y of [-12, -7, -2]) l([-17, y, 17, y], gold, 1.4);
+        for (let x of [-12, 0, 12]) l([x, -16, x, 3], dark, 1.5);
+        break;
+      case 'preserve-rack':
+        b(-30, -59, 60, 62, dark);
+        for (let y of [-39, -20, -1]) {
+          for (let j = 0; j < 4; j++) {
+            let x = -21 + j * 14;
+            b(x - 5, y - 14, 11, 14, ['#874639', '#b77c37', '#787e49', '#853444'][(j - y) % 4], 3);
+            b(x - 5, y - 15, 11, 4, paper);
+            l([x - 3, y - 9, x - 3, y - 6], '#ffdc8e', 1.5);
+          }
+          beam(-31, y, 62, 4);
+        }
+        beam(-32, -61, 64, 5);
+        break;
+      case 'active-signal-beacon':
+        b(-27, -5, 54, 11, slate);
+        b(-23, -14, 46, 10, '#848084');
+        for (let d of [-1, 1]) {
+          bar([d * 18, -13, d * 11, -35], iron, 5);
+          l([d * 14, -16, 0, -31], gold, 2);
+        }
+        poly([-25, -44, -13, -29, 13, -29, 25, -44], iron);
+        fire(0, -40, 1.5);
+        for (let x of [-21, -10, 0, 10, 21]) bar([x, -47, x * 0.6, -31], iron, 2);
+        bar([-25, -45, 25, -45], oak, 2);
+        bar([-17, -31, 17, -31], gold, 2);
+        break;
+      case 'reed-nest':
+      case 'shell-hoard':
+        o(0, -1, 28, 9, '#594634');
+        for (let j = 0; j < 14; j++) {
+          let x = 30 * Math.sin(j * 0.45),
+            y = -2 + 9 * Math.cos(j * 0.45);
+          l([x - 4, y - 3, x + 6, y + 2], j % 2 ? gold : '#9c965d', 2);
+        }
+        if (k === 'reed-nest') {
+          for (let x of [-10, 0, 11]) {
+            let y = x === 0 ? -11 : -6;
+            o(x, y, 6, 8, '#c3b888');
+            for (let [dx, dy] of [
+              [-2, -4],
+              [2, -2],
+              [0, 1],
+            ])
+              o(x + dx, y + dy, 0.9, 1, '#685c46', null);
+          }
+          for (let a of [-20, -10, 0, 10]) l([a, -4, a + 9, 2, a + 17, -2], gold, 2.2);
+        } else
+          for (let [x, y] of [
+            [-15, -5],
+            [12, -8],
+            [0, -17],
+            [1, 0],
+          ]) {
+            o(x, y, 9, 7, '#d6c7ae');
+            for (let a of [-5, 0, 5]) l([x, y + 6, x + a, y - 5], '#927661', 0.9);
+          }
+        break;
+      case 'training-dummy':
+        bar([-15, 4, 15, 4], dark, 5);
+        bar([0, 3, 0, -43], wood, 5);
+        bar([-24, -28, 24, -28], oak, 5);
+        b(-12, -34, 24, 26, '#b98a52', 6);
+        o(0, -46, 10, 11, '#c8a263');
+        l([-7, -50, 6, -43], dark);
+        for (let x of [-5, 0, 5]) l([x, -54, x + 2, -60], gold, 2);
+        for (let [r, f] of [
+          [10, red],
+          [6, paper],
+          [3, red],
+        ])
+          o(0, -23, r, r, f);
+        break;
+      case 'field-kitchen':
+        for (let d of [-1, 1]) bar([d * 28, 3, d * 20, -45], wood, 4);
+        bar([-28, -44, 28, -44], oak, 4);
+        l([0, -43, 0, -34, -13, -24, 13, -24, 0, -34], iron, 2);
+        for (let d of [-1, 1]) bar([-16, d * 3, 16, -d * 3], dark, 4);
+        fire(0, -3, 0.69);
+        poly([-17, -24, -14, -13, -8, -8, 8, -8, 14, -13, 17, -24], iron);
+        o(0, -24, 17, 5, '#252d32');
+        o(0, -24, 14, 3, '#975631');
+        for (let x of [-7, -1, 8]) o(x, -24, 2, 1.3, gold, null);
+        l([-12, -19, -9, -14, -5, -13], silver, 1.5);
+        break;
+      case 'ore-cart':
+        for (let x of [-20, 20]) {
+          o(x, 0, 8, 8, iron);
+          o(x, 0, 4, 4, silver);
+          o(x, 0, 1, 1, ink);
+        }
+        beam(-32, -11, 64, 6, dark);
+        for (let [x, y] of [
+          [-21, -26],
+          [-7, -33],
+          [8, -30],
+          [21, -26],
+        ]) {
+          poly([x - 11, y + 6, x - 7, y - 8, x + 3, y - 10, x + 10, y - 3, x + 8, y + 7], slate);
+          poly([x - 7, y - 8, x + 3, y - 10, x, y - 3, x - 8, y + 1], silver, null);
+        }
+        poly([-34, -28, 34, -28, 27, -9, -27, -9], wood);
+        l([-28, -18, 28, -18], dark);
+        bar([-35, -29, 35, -29], iron, 3);
+        for (let d of [-1, 1]) {
+          bar([d * 25, -28, d * 20, -9], iron, 3);
+          o(d * 24, -25, 1, 1, paper, null);
+        }
+        break;
+      case 'bone-pile':
+        c.scale(0.83, 0.83);
+        for (let [x, y, u, v] of [
+          [-7, 4, 28, -10],
+          [-7, -12, 25, 3],
+          [9, 0, 31, 0],
+        ]) {
+          bar([x, y, u, v], paper, 2);
+          for (let [a, h] of [
+            [x, y],
+            [u, v],
+          ])
+            o(a, h, 2.5, 3, paper);
+        }
+        o(-15, -10, 12, 11, '#caba9c');
+        b(-22, -6, 15, 8, paper);
+        for (let x of [-20, -11]) o(x, -10, 3, 3, ink);
+        for (let x of [-18, -14, -10]) l([x, -1, x, 2], dark, 0.9);
+        break;
+      case 'crown-foundry-forming':
+        b(-29, -6, 58, 11, slate);
+        for (let x of [-24, 15]) {
+          b(x, -52, 9, 48, iron);
+          l([x + 2, -49, x + 2, -7], silver, 1);
+        }
+        b(-28, -55, 56, 9, '#787780');
+        b(-6, -46, 12, 17, silver);
+        b(-14, -32, 28, 10, iron);
+        b(-13, -13, 26, 7, iron);
+        b(-9, -17, 19, 4, '#e68d4b');
+        o(24, -32, 9, 9, wood);
+        o(24, -32, 4, 4, gold);
+        break;
+      case 'crown-foundry-finishing':
+        table(29, 12);
+        o(-4, -28, 19, 19, '#8c8981');
+        o(-4, -28, 15, 15, '#b6ad9d');
+        o(-4, -28, 5, 5, iron);
+        bar([-4, -28, 1, -14], wood, 4);
+        bar([-4, -28, -10, -14], wood, 4);
+        bar([12, -29, 30, -35], silver, 2);
+        bar([25, -33, 34, -36], wood, 3);
+        break;
+      case 'crown-foundry-cooling-rack':
+        for (let x of [-27, 27]) bar([x, 3, x, -37], iron, 4);
+        for (let y of [-7, -33]) bar([-30, y, 30, y], wood, 4);
+        for (let x of [-18, -6, 6, 18]) {
+          poly([x - 3, -31, x + 3, -31, x + 3, -11, x, -4, x - 3, -11], x < 0 ? silver : '#d18958');
+          l([x, -29, x, -12], paper, 0.9);
+          bar([x - 4, -30, x + 4, -30], iron, 2);
+        }
+        break;
+    }
+    c.restore();
+  }
+
+  // Project the entire room from one origin. Fixed-seed grain and mortar stay
+  // registered when the camera moves or the backing store is rebuilt.
+  function drawInteriorFloor(c, p, id, size) {
+    if (!hasInteriorFloor(id)) return;
+    c.save();
+    c.transform(0.76, 0.27, -0.76, 0.27, p.x, p.y);
+    c.beginPath();
+    c.rect(0, 0, size, size);
+    c.clip();
+    const box = (x, y, w, h, f) => {
+        c.fillStyle = f;
+        c.fillRect(x, y, w, h);
+      },
+      line = (a, f, w = 1) => {
+        c.beginPath();
+        for (let i = 0; i < a.length; i += 2) i ? c.lineTo(a[i], a[i + 1]) : c.moveTo(a[i], a[i + 1]);
+        c.strokeStyle = f;
+        c.lineWidth = w;
+        c.stroke();
+      },
+      disk = (x, y, w, h, f) => {
+        c.beginPath();
+        c.ellipse(x, y, w, h, 0, 0, 7);
+        c.fillStyle = f;
+        c.fill();
+      },
+      edge = (x, y, w, h, f, n = 2) => {
+        c.lineWidth = n;
+        c.strokeStyle = f;
+        c.strokeRect(x, y, w, h);
+      };
+    let state = 3526;
+    const rnd = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+    function paving(x, y, w, h, b, d, t, wood = false) {
+      c.save();
+      c.beginPath();
+      c.rect(x, y, w, h);
+      c.clip();
+      box(x, y, w, h, t);
+      for (let j = 0; j * d < h; j++)
+        for (let i = -1; i * b < w; i++) {
+          let a = x + i * b + ((j % (wood ? 3 : 2)) * b) / (wood ? 3 : 2),
+            u = y + j * d;
+          box(a, u, b, d, rnd() < 0.5 ? '#ffdea30a' : '#0e101514');
+          line([a + b, u, a, u, a, u + d], '#19131a76', 2);
+          line([a + 2, u + d, a + 2, u + 2, a + b, u + 2], '#ffedc533', 1.4);
+          if (wood) {
+            for (let k of [5, b - 6]) disk(a + k, u + d / 2, 1.6, 1.6, '#2114129b');
+            let m = a + 10 + rnd() * 38,
+              n = u + 4 + rnd() * (d - 8);
+            line([m, n, m + 23, n - 1, m + 57, n + 1, m + 75, n], '#30180c42', 1.2);
+            if (rnd() < 0.3) disk(m + 38, n, 6, 1.6, '#4525176b');
+          } else {
+            if (rnd() < 0.09)
+              line([a + 18, u, a + 27, u + 10, a + 23, u + 14, a + 38, u + 21], '#17111b61', 1.5);
+            for (let k = 0; k < 3; k++)
+              disk(
+                a + 5 + rnd() * (b - 10),
+                u + 5 + rnd() * (d - 10),
+                1 + rnd() * 4,
+                1.3,
+                '#ffe9bf12',
+              );
+          }
+        }
+      c.restore();
+    }
+    function rug(x, y, w, h, f, g, t) {
+      box(x + 2, y + 3, w, h, '#140d137a');
+      for (let j = 4; j < h; j += 5) for (let k of [x - 6, x + w]) box(k, y + j, 6, 2, g);
+      box(x, y, w, h, f);
+      edge(x, y, w, h, '#241925', 3);
+      edge(x + 5, y + 5, w - 10, h - 10, g, 3);
+      edge(x + 13, y + 13, w - 26, h - 26, t, 2);
+      for (let d of [10, w - 10])
+        for (let i = 17; i < h - 10; i += 14)
+          line(
+            [
+              x + d - 3,
+              y + i,
+              x + d,
+              y + i - 4,
+              x + d + 3,
+              y + i,
+              x + d,
+              y + i + 4,
+              x + d - 3,
+              y + i,
+            ],
+            g,
+            1.8,
+          );
+      for (let j = 17; j < h - 15; j += 6) box(x + 16, y + j, w - 32, 1, '#ffeabb14');
+      if (id.includes('cellars') || id.includes('signal')) {
+        for (let i = 23; i < w - 20; i += 11) {
+          box(x + i, y + 15, 3, h - 30, '#ebcb8c28');
+          box(x + i + 4, y + 15, 2, h - 30, '#1d111836');
+        }
+        for (let i of [21, h - 26]) box(x + 15, y + i, w - 30, 4, g);
+        return;
+      }
+      for (let r of [1, 0.75, 0.25]) {
+        let a = x + w / 2,
+          b = y + h / 2,
+          l = (w / 2 - 22) * r,
+          k = (h / 2 - 20) * r;
+        line([a - l, b, a, b - k, a + l, b, a, b + k, a - l, b], r === 0.75 ? t : g, 2.5);
+      }
+    }
+    function trim(x, y, w, h) {
+      edge(x, y, w, h, '#292128', 9);
+      edge(x, y, w, h, '#b49465', 3);
+      edge(x + 10, y + 10, w - 20, h - 20, '#ad9268', 1.8);
+      for (let a of [x, x + w])
+        for (let b of [y, y + h]) {
+          box(a - 6, b - 6, 12, 12, '#2b2127');
+          box(a - 4, b - 4, 8, 8, '#c4a477');
+        }
+    }
+    function soot(x, y, w) {
+      for (let i = 0; i < 8; i++) disk(x, y, w - (i * w) / 10, w - (i * w) / 10, '#110c1613');
+    }
+    if (id === 'crypt') {
+      paving(0, 0, size, size, 96, 53, '#534a50');
+      paving(170, 940, 514, 422, 76, 48, '#665557');
+      trim(180, 950, 494, 401);
+      rug(216, 1156, 112, 66, '#642831', '#b39462', '#a9564d');
+      rug(530, 1156, 112, 66, '#642831', '#b39462', '#a9564d');
+      rug(734, 1064, 175, 144, '#403047', '#b19065', '#88526a');
+      soot(285, 1300, 52);
+    } else if (id === 'supply-vale') {
+      paving(0, 0, size, size, 153, 26, '#77583e', true);
+      paving(480, 151, 370, 335, 92, 56, '#706655');
+      box(90, 180, 250, 180, '#64513a');
+      edge(90, 180, 250, 180, '#493825', 5);
+      for (let i = 0; i < 140; i++)
+        disk(
+          94 + 241 * rnd(),
+          186 + 168 * rnd(),
+          1 + 3 * rnd(),
+          1.7,
+          i % 2 ? '#26191155' : '#c8a06655',
+        );
+      rug(111, 651, 238, 172, '#713c33', '#ceab74', '#935645');
+      rug(728, 503, 117, 169, '#374a43', '#bc995e', '#697861');
+      for (let a of [488, 841]) box(a, 151, 5, 334, '#47382a');
+      for (let b of [425, 454]) line([498, b, 626, b + 2, 693, b, 746, b + 3], '#30201544', 4);
+    } else if (id.includes('cellars')) {
+      paving(0, 0, size, size, 72, 36, '#765544');
+      rug(741, 177, 190, 142, '#38534b', '#c4a275', '#7f8561');
+      rug(130, 477, 270, 157, '#815035', '#cca76b', '#b8844e');
+      rug(620, 795, 172, 116, '#384c45', '#bc996c', '#7a8563');
+    } else if (id.includes('watchhouse')) {
+      paving(0, 0, size, size, 97, 55, '#4c605b');
+      for (let i = 0; i < 3; i++) {
+        c.beginPath();
+        c.moveTo(0, 400 + i * 8);
+        c.bezierCurveTo(260, 304 + i * 12, 345, 542 + i * 7, 552, 440 + i * 8);
+        c.bezierCurveTo(820, 332 + i * 6, 759, 319 + i * 12, 1100, 323 + i * 5);
+        c.lineTo(1100, 554 - i * 8);
+        c.bezierCurveTo(831, 482 - i * 6, 672, 729 - i * 12, 364, 671 - i * 9);
+        c.bezierCurveTo(205, 638 - i * 11, 133, 477 - i * 10, 0, 542 - i * 10);
+        c.closePath();
+        c.fillStyle = ['#283e4140', '#85b3ab55', '#2658648a'][i];
+        c.fill();
+      }
+      c.save();
+      c.clip();
+      for (let i = 0; i < 105; i++) {
+        let a = rnd() * 1100,
+          b = 330 + rnd() * 360;
+        line([a, b, a + 12, b - 10, a + 17, b - 17], '#9ccdcc54', 2);
+      }
+      c.restore();
+      for (let [x, y] of [
+        [350, 263],
+        [730, 825],
+        [826, 558],
+      ]) {
+        paving(x - 70, y - 44, 140, 88, 140, 17.6, '#786747', true);
+        edge(x - 70, y - 44, 140, 88, '#372e23', 3);
+      }
+    } else if (id.includes('signal')) {
+      paving(0, 0, size, size, 110, 61, '#69665b');
+      paving(695, 235, 178, 162, 59.34, 54, '#504d46');
+      edge(695, 235, 178, 162, '#383532', 5);
+      soot(785, 315, 91);
+      rug(141, 474, 334, 166, '#614031', '#bca16e', '#a15a36');
+    } else if (id.includes('shrine')) {
+      paving(0, 0, size, size, 102, 56, '#69534a');
+      trim(121, 139, 228, 224);
+      rug(146, 172, 113, 170, '#673136', '#d1a66c', '#aa6449');
+      rug(603, 157, 161, 142, '#5f3030', '#c19b61', '#a46941');
+      rug(142, 480, 328, 142, '#684035', '#bc986c', '#985234');
+    } else {
+      paving(0, 0, size, size, 98, 54, '#514b52');
+      for (let [a, b, w, h] of [
+        [121, 146, 132, 303],
+        [535, 183, 127, 142],
+        [576, 496, 135, 133],
+        [858, 465, 123, 116],
+      ]) {
+        paving(a, b, w, h, w / 3, h / 5, '#734c41');
+        edge(a, b, w, h, '#27252b', 5);
+        soot(a + w / 2, b + h / 2, w * 0.55);
+      }
+      for (let a of [475, 716]) {
+        box(a, 140, 15, 530, '#29232b');
+        for (let b = 143; b < 667; b += 9) box(a + 1, b, 13, 4, '#746763');
+      }
+    }
+    c.restore();
+  }
+
   function draw(ctx, e, p, region = 0, rescued = false, ambientLayer = null) {
+    if (e.furnishingZone && e.renderKind === 'prop')
+      return drawFurnishing(ctx, e, p, e.furnishingZone);
     // Optional bake-time separation of original animal pixels from their home.
     // The normal Canvas artist takes the unchanged direct path.
     let paintingAmbient = false;
@@ -24277,6 +24955,8 @@
     dungeonFloorPath(ctx, screen, dungeonId, size);
     ctx.clip();
     for (const s of layout.surfaces || []) {
+      // The storehouse floor already includes the packed earth, unfinished bay and private rug.
+      if (dungeonId === 'supply-vale') continue;
       const [x1, x2, y1, y2] = s.bounds;
       const color =
         s.kind === 'flooded'
@@ -24993,6 +25673,9 @@
     ctx.fillRect(1, -2, 1.2, 1.2);
   }
   root.PrototypeVisuals = {
+    furnishProp,
+    hasInteriorFloor,
+    drawInteriorFloor,
     draw,
     drawDarkLordProfile,
     frontierTreeShoots,

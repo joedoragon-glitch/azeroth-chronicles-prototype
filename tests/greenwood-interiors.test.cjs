@@ -76,7 +76,13 @@ for (const [id, input] of fixtures.saves) {
     z = g.zone();
   assert.equal(JSON.stringify(raw), original, 'import untouched');
   assert.equal(z.greenwoodInteriorVersion, 1);
-  assert.deepEqual(state(g.snapshot()), state(raw), 'earned state');
+  // These historic saves predate the two tutorial quests. Restoring them
+  // creates inactive entries, without advancing or paying either quest.
+  const expected = state(raw);
+  expected.quests = { ...raw.quests };
+  for (const key of ['quest-tutorial-board', 'quest-tutorial-gather'])
+    expected.quests[key] ??= { active: false, count: 0, done: false, paid: false };
+  assert.deepEqual(state(g.snapshot()), expected, 'earned state');
   assert.deepEqual(
     z.enemies.map((e) => e.id),
     room.enemies.map((e) => e.id),

@@ -1139,7 +1139,7 @@
       if (littlePlant) { rx = 7; ry = 2; }
       // The farmyard painter now supplies small contact at actual posts and
       // timbers. Generic entity-sized bubbles would double those contacts.
-      const selfGrounded = e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
+      const selfGrounded = e.furnishingZone || e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
         (e.stronghold === 'raider-drill-redoubt' && e.structure === 'stockade');
       const treasuryServiceProp = /^stronghold-treasury-yard-prop-/.test(String(e.id || ''));
       if (treasuryServiceProp) { rx = 11; ry = 3; }
@@ -2568,6 +2568,7 @@
           ? { ambientTime: (PrototypeSprites?.timeMs?.() ?? now()) / 1000 }
           : {}),
       };
+      if (renderKind === 'prop') PrototypeVisuals.furnishProp?.(visual, game.zoneId);
       const registered = PrototypeSprites?.definitionFor?.(
         visual,
         game.regionIndex(),
@@ -3171,7 +3172,24 @@
             }
         };
         let reused = false;
-        if (cacheGround && !dungeon && !room && groundCache) {
+        const interior = PrototypeVisuals.hasInteriorFloor?.(game.zoneId);
+        if (interior) {
+          // Keep the authored clip on the destination. The cached surface and
+          // direct fallback share world coordinates and exclude actors and walls.
+          const paint = (target, anchor) => {
+            PrototypeVisuals.drawInteriorFloor(target, anchor, game.zoneId, size);
+            stats.floorTilesPainted++;
+          };
+          const cached = cacheGround && groundCache?.draw(ctx, {
+            width: canvas.width,
+            height: canvas.height,
+            origin,
+            scene: z,
+            revision: 'furnished-' + game.zoneId,
+            paint,
+          });
+          if (!cached) paint(ctx, origin);
+        } else if (cacheGround && !dungeon && !room && groundCache) {
           const key = 'terrain:ground:' + ['vale', 'march', 'highlands', 'frontier', 'crown'][i];
           reused = groundCache.draw(ctx, {
             width: canvas.width,
@@ -3186,7 +3204,7 @@
             paint: paintFloor,
           });
         } else groundCache?.clear();
-        for (let x = bounds.x1; x <= bounds.x2; x += 80)
+        if (!interior) for (let x = bounds.x1; x <= bounds.x2; x += 80)
           for (let y = bounds.y1; y <= bounds.y2; y += 80) {
             stats.tileCandidates++;
             const p = screen({ x, y });
