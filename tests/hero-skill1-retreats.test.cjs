@@ -280,3 +280,49 @@ console.log('PASS ranked Hawk pursuit, input priority, escape and missed flights
   assert(!other.returning && other.y > 1680, 'only the pursued enemy keeps running');
   assert.equal(g._heroSkillEffects.find((f) => f.kind === 'hawk').targetId, other.id);
 }
+
+// The normal tick reuses combatants from the enemy pass, including a mob
+// that starts fighting during this turn. No extra idle roster traversal.
+{
+  const { g, e } = arena();
+  const idle = Array.from({ length: 32 }, (_, i) => ({
+    ...e, id: 'idle-' + i, aggro: false, hp: 0, neutral: true, surrendered: true,
+  }));
+  g.zone().enemies.push(...idle);
+  g.hero.basicCd = 100;
+  e.aggro = false;
+  e.mercyProvoked = true;
+  g.enemyRangedLine = () => true;
+  const react = g.castReactiveHawk.bind(g);
+  let calls = 0;
+  g.castReactiveHawk = candidates => {
+    calls++;
+    assert.deepEqual(candidates?.map(u => u.id), [e.id]);
+    return react(candidates);
+  };
+  g.tick(.025);
+  assert.equal(calls, 1);
+}
+{
+  const { g, e } = arena();
+  const second = { ...e, id: 'nearer', x: e.x - 35 };
+  g.zone().enemies.push(second);
+  reactiveRetreat(g, e);
+  g._tacticalRegroups.set(second.id, { ...g.tacticalRogueRegroup(e) });
+  g.hero.basicCd = 100;
+  g.tick(.025);
+  assert.equal(g._heroSkillEffects.find(f => f.kind === 'hawk').targetId, second.id,
+    'urgent escape still considers a nearer enemy later in the update');
+}
+for (let rank = 1; rank <= 8; rank++) {
+  const { g, e } = arena();
+  g.hero.skills[0] = rank;
+  reactiveRetreat(g, e);
+  const range = g.heroSkillRange(1, true);
+  e.x = g.hero.x + range;
+  e.y = g.hero.y + 1;
+  assert(!g.castReactiveHawk([e]), 'outside the circle at rank ' + rank);
+  e.y = g.hero.y;
+  assert(g.castReactiveHawk([e]), 'exact range at rank ' + rank);
+}
+console.log('PASS Hawk shortlist, urgent nearest target and all eight circular range boundaries');

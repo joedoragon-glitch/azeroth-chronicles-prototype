@@ -12,6 +12,10 @@ Only one hawk can fly. It crosses obstacles in both directions and must return t
 
 Manual and healer hits add Dizzy. Ranks 1–8 apply 1/1/2/2/3/3/4/4 stacks for 2.0–3.4 seconds (+0.2 per rank). A retreat interception retains the original interrupt without added Dizzy. Preserve pursuit of the original target only, 450–485 launch range, 800–1,080 speed, 680–750 outbound budget, 1.25 s outbound limit and 5–8.5 s same-family lockout. Only active outbound pursuit delays ordinary escape beyond 480. The target keeps moving. The accepted maximum-night rank 1 miss remains possible.
 
+During the regular enemy update, collect engaged actors only when retreat interception is available. Evaluate their current positions against the actual rank range at release. Keep the early escape exception. If an enemy is about to move out of reach before the update finishes, consider the whole roster once so a nearer retreat later in the update still wins. Never run both searches in the same tick. No persistent radius or spatial index is needed.
+
+The focused retreat test covers same-tick engagement, nearest-target priority and both sides of the launch boundary at every rank. A local Node microbenchmark on a 32-enemy Greenwood roster with eight engaged measured roughly 2.3 µs before and 0.7 µs after for a minimal roster pass plus the ready Hawk check (median of nine batches of 8,000). This does not measure full frame time or phone performance.
+
 ## Shared combat conditions
 
 Concussion pauses skill recovery on affected actors for the exact overlap with a frame. Existing treatments and status durations continue. Preserve immunities and 1.5 s grace. Weaken scales outgoing healing at release by 10% per stack up to seven. Wither scales the target payment separately. Three stacks and 50% Wither pay 35%. New damage cannot enlarge a treatment already committed. Base enemy healing stays unchanged.

@@ -2076,7 +2076,7 @@
         return !(this.hero[route === 'heal' ? 'hawkHealCd' : 'hawkRetreatCd'] > 0) &&
           !this.hawkAway() && !this.concussionActive(this.hero) && !this.mageSilenceActive(this.hero);
       }
-      castReactiveHawk() {
+      castReactiveHawk(combatants = this.zone().enemies) {
         const h = this.hero;
         if (h.class !== 'ranger' || h.hp <= 0 || !h.skills[0] ||
             this.hawkAway() || this.peace || this.s.mode === 'developer' ||
@@ -2096,11 +2096,12 @@
               this.cast(1, e.id, true, this.chargedEncounterSnapshot(), false, false, 'heal'))
             return true;
         }
-        if (h.hawkRetreatCd > 0) return false;
+        if (h.hawkRetreatCd > 0 || !combatants?.length) return false;
         const range = this.heroSkillRange(1, true);
         let chosen = null, closest = Infinity;
-        for (const e of this.zone().enemies) {
-          if (e.hp <= 0 || e.hpTarget === 0 || e.neutral || !e.aggro || e.returning) continue;
+        for (const e of combatants) {
+          if (!e.aggro || e.hp <= 0 || e.hpTarget === 0 || e.neutral || e.returning) continue;
+          if (Math.abs(h.x - e.x) > range || Math.abs(h.y - e.y) > range) continue;
           const gap = dist(h, e);
           if (gap > range || gap > closest ||
               !this.hawkRetreatKind(e) || !this.automaticHeroTargetAllowed(e) ||

@@ -5062,7 +5062,10 @@
       // An escape can cross both launch range and the escape threshold in one step.
       // Move the existing reaction forward for that case, at most once per tick.
       let hawkPending = h.class === 'ranger' && !input.suppressReactiveHawk;
-      this.updateEnemies(dt, hawkPending ? () => {
+      // Reuse the enemy update for ordinary reactions. An imminent escape
+      // still needs the entire field of contenders, including actors whose
+      // turns have not run yet, to preserve nearest-target priority.
+      const hawkCandidates = this.updateEnemies(dt, hawkPending ? () => {
         if (!hawkPending) return;
         hawkPending = false;
         this.castReactiveHawk();
@@ -5083,7 +5086,7 @@
       )
         return;
       // Otherwise include newly announced withdrawals before flight advances.
-      if (hawkPending) this.castReactiveHawk();
+      if (hawkPending) this.castReactiveHawk(hawkCandidates);
       this.advanceHeroSkillEffects(dt);
       this.updateProjectiles(dt);
       if (this.s.mode === 'arena') this.arenaContainActors();
@@ -7716,7 +7719,13 @@
         hasWoundedAllies = z.enemies.some(
           (u) => u.hp > 0 && u.hp < u.maxHp && !u.neutral && !u.returning,
         );
+      // Only collect combatants when the bird can intercept. Keep references
+      // for this tick so movement and new withdrawals count at decision time.
+      const watchRetreats = beforeEscape && !this.hero.hawkRetreatCd && !this.hawkAway();
+      const combatants = watchRetreats ? [] : null;
       for (const e of [...z.enemies]) {
+        const engaged = e.aggro;
+        if (combatants && engaged) combatants.push(e);
         // Surrendered actors remain alive and visible but never tick hostile
         // casts, damage-over-time, healing, pursuit or regroup logic.
         if (e.surrendered && e.neutral) continue;
@@ -8094,6 +8103,7 @@
           if (e.veraEscort) this.updateVeraEscort(e, dt);
           continue;
         }
+        if (combatants && !engaged) combatants.push(e);
         // A real recent damaging actor takes priority over a merely closer
         // bystander, provided they are visible and inside the ORIGINAL leash.
         // Boss/captain scripting, taunts and unrelated pack acquisition retain
@@ -8502,6 +8512,7 @@
       }
       this.updateThornCaptive(dt);
       this.updateVeraFieldwork(dt);
+      return combatants;
     }
     disengage(e, dt, resetPoint = null, shelteredTarget = false) {
       const resume = this.patrolResume(e);
