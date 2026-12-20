@@ -1545,6 +1545,11 @@
             c.marchCoastalLayout(z);
             c.lanternShoreLayout(z);
             c.marchSceneryLayout(z);
+            // Early #968 review saves used a tighter turn beside the Treasury.
+            if (z.marchFortVersion === 1) {
+              const approach = z.roads.find((r) => r[0]?.x === 2520 && r[0].y === 520);
+              if (approach?.[1]?.x === 2650 && approach[1].y === 760) approach[1].x = 2620;
+            }
           }
           z.props = z.props.filter(
             (p) =>

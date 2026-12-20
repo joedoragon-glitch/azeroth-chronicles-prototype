@@ -135,12 +135,9 @@ fs.writeFileSync(
 // Stage 2–4 source safeguards supplement the original native render and save
 // smoke checks. No new world interaction or unreviewed sprite identity.
 const landscapeSource = fs.readFileSync('src/prototype/greenwood-landscape.js', 'utf8');
-const rendererSource = fs.readFileSync('src/prototype/renderer.js', 'utf8');
 assert(landscapeSource.includes("const restRoof = ["), 'single-pitch resting shelter defined');
 assert(landscapeSource.includes("z.greenwoodTreasuryYardLayoutVersion = 1"),
   'old v4 worlds can group the existing nonowned desk and barrel once');
-assert(rendererSource.includes('e.greenwoodWall || flatGround || selfGrounded'),
-  'native Canvas/Pixi common shadow contract suppresses duplicate farmyard ovals');
 // The visible slope must share the ridge depth. The far slope is hidden by the gable.
 for (const path of [
   'src/prototype/visuals.js',

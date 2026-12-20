@@ -1190,7 +1190,7 @@
   ],
   "sources": {
     "src/prototype/visuals.js": "559d921e88f1628ee517679330a6ed81b595ffb865f7cf9fa9de42dacda68335",
-    "src/prototype/world.js": "de5b76be2f66341679fdf2532a30893fa5b0c279d046e348256cdb24a4ca06f4",
+    "src/prototype/world.js": "4582eef225d8c45cc0ea5fb14e8783fd993e6260ba401151911aef6cd41d70be",
     "src/prototype/rules.js": "ed2134c9f45f9c7e45e74a9c5d6600894434462e1747dace620ae99d4a030714",
     "src/prototype/data.js": "8d898111e4864521f512c132de11910cb6902ebd28d2e7b5ccd62c64dc648cd0",
     "src/prototype/sprites.js": "e05b8738e930495a5ed74b248a97f2da3d413339be599d112c4b6cf51b4c4a02",
