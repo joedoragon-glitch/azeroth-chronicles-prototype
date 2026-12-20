@@ -2,11 +2,11 @@
 
 ## 19 December 2026 — Part Two draft #957, dev.322
 
-Mage effects and sound are implemented for [owner review](HERO_SKILLS_PART_TWO_20261219.md). Stay on Mage until that review is complete.
+Joel accepted [Mage visuals and sound](HERO_SKILLS_PART_TWO_20261219.md) for v0.9.2 on 19 December 2026. Next is Ranger Skill 1.
 
 [Hero queue](SKILL_QUEUE_FORMS_DEV139.md) now waits for targets and clears after six seconds outside combat. Focused shell and Chromium checks passed.
 
-Single-target assistance and distant projectile checks are implemented. Ranger follows Mage acceptance. Recheck touch and queue interaction with #965 at integration.
+Single-target assistance and distant projectile checks are implemented. Recheck touch and queue interaction with #965 at integration.
 
 Waterball and both water chains are implemented for playtest. Reconcile the shared Dizzy resolver with #965 before combined validation.
 
