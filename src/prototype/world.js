@@ -1123,6 +1123,12 @@
         }
       }
       crownAshCourtyard(z) {
+        // zone() also runs during enemy updates. Existing props need no placement
+        // checks. Read live IDs so incomplete saves still take the repair path.
+        if (
+          z.props.some((p) => p.id === 'crown-ash-courtyard-paving') &&
+          z.props.some((p) => p.id === 'crown-ash-courtyard-garden')
+        ) return;
         const homes = ['settlement-minor-0', 'settlement-minor-1'];
         if (!homes.every((id) => z.props.some((prop) => prop.id === id))) return;
         const lanes = { roads: [...z.roads, ...(z.footpaths || [])] };
