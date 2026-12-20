@@ -3292,6 +3292,7 @@
           this.greenwoodFreightDepot(z);
           // Keep only region-specific late street repairs; do not auto-join all roads.
           this.marchCoastalFinalClearance(z);
+          this.clearCrossingDecks(z);
           this.setSceneryTraversal(z);
           this.ownerOccupiedEnvironment(z);
           return z;
@@ -3737,6 +3738,7 @@
         this.greenwoodFreightDepot(z);
         // Keep only region-specific late street repairs; do not auto-join all roads.
         this.marchCoastalFinalClearance(z);
+        this.clearCrossingDecks(z);
         this.setSceneryTraversal(z);
         this.ownerOccupiedEnvironment(z);
         return z;
@@ -5134,6 +5136,28 @@
         this.marchTownRoadLink(z);
         this.lanternShoreLayout(z);
         this.highlandsTributeLayout(z);
+      }
+      // Reapply after landscape placement on new and restored maps. The toll
+      // chest remains the same collectible, including any partial balance.
+      clearCrossingDecks(z) {
+        if (z.id === 'highlands') {
+          const verge = {
+            'world-life-civilian-3': [1780, 840],
+            'highlands-tribute-scene-1-1': [1410, 1120],
+            'highlands-tribute-scene-2-1': [1710, 2390],
+          };
+          for (const p of z.props) {
+            if (!p.decorative || !Object.hasOwn(verge, p.id)) continue;
+            [p.x, p.y] = verge[p.id];
+          }
+        } else if (z.id === 'march') {
+          const toll = z.nodes.find(n => n.id === 'tribute-march-causeway-toll');
+          if (toll && toll.x >= 1120 && toll.x <= 1690) {
+            Object.assign(toll, this.safe(1790, 1680, z.id));
+            for (const u of this.s.party)
+              if (u.order?.id === toll.id) delete u.order.journey;
+          }
+        }
       }
       highlandsTributeLayout(z, finalLayout = false) {
         const cfg = R.highlandsTribute;

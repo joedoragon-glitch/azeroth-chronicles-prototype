@@ -1,0 +1,48 @@
+const assert = require('node:assert/strict');
+const C = require('../src/prototype/engine');
+const V = require('../src/prototype/visuals');
+const { createCanvas } = require('@napi-rs/canvas');
+const game = new C('normal', 'ranger', () => 0.73);
+let departure;
+for (const [i, r] of C.data.regions.entries()) {
+  game.enter(r.id);
+  const z = game.zone();
+  const surface = createCanvas(640, 480);
+  V.bridges(surface.getContext("2d"), p => ({ x: (p.x - p.y) * .1 + 320, y: (p.x + p.y) * .06 }), i);
+  const render = (n) => {
+    const c = createCanvas(500, 320),
+      ctx = c.getContext('2d');
+    ctx.translate(245, 200);
+    ctx.scale(1.8, 1.8);
+    V.draw(ctx, { ...n, renderKind: 'npc' }, { x: 0, y: 0 }, i);
+    const pixels = Buffer.from(ctx.getImageData(0, 0, 500, 320).data);
+    assert(pixels.some((v) => v));
+    return pixels;
+  };
+  if (i)
+    assert(
+      departure.equals(
+        render(z.npcs.find((n) => n.id === (i === 4 ? 'crown-travel-frontier-return' : 'return'))),
+      ),
+      r.id,
+    );
+  if (i < 4) departure = render(z.npcs.find((n) => n.id === 'outbound'));
+  if (i === 1 || i === 2) {
+    for (const [lo, hi] of C.rules.barriers[i].gaps) {
+      const [l, h] = C.rules.channelBanks(i, (lo + hi) / 2);
+      for (const e of [...z.props, ...z.nodes]) {
+        assert(!(e.x > l - 18 && e.x < h + 18 && e.y > lo && e.y < hi), e.id);
+      }
+    }
+  }
+}
+const raw = game.snapshot();
+const chest = (z) => z.nodes.find((n) => n.id === 'tribute-march-causeway-toll');
+Object.assign(chest(raw.zones.march), { x: 1552, y: 1737, amount: 43 });
+const restored = C.restore(raw);
+restored.enter('march');
+const t = chest(restored.zone());
+assert.equal(t.amount, 43);
+assert(t.x > 1708 && !restored.blocked(t.x, t.y, 'march', 14));
+assert.deepEqual(chest(C.restore(restored.snapshot()).zone()), t);
+console.log('PASS four transport pairs, unobstructed decks, restored causeway toll balance and position');

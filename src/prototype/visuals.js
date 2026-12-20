@@ -5771,343 +5771,903 @@
     function crownDirewolfRider(ranged = false) {
       ctx.save();
       ctx.scale(1.14, 1.14);
-      // Animal and rider both face right. A single visible bent leg follows the
-      // near flank; the far leg is occluded by the saddle and animal's body.
-      ctx.save();
-      ctx.translate(0, 13);
-      ctx.scale(1.22, 1.22);
-      ctx.translate(0, -13);
-      wolf(region === 2 ? '#79614b' : '#65717c');
-      for (const x of [-17, -5, 9])
-        poly(
+      const fur = region === 2 ? '#88694e' : '#64727d',
+        shade = region === 2 ? '#604936' : '#404c5a',
+        bib = '#cfb993',
+        steel = '#8198a3',
+        trim = '#d6b579';
+      fillOval(-2, 13, 36, 4, '#212722', 0.38);
+      // The far paws sit one plane back. Hind legs fold at the hock.
+      function paw(x, y, c) {
+        softPoly(
           [
-            [x, -16],
-            [x + 7, -21],
-            [x + 13, -16],
-            [x + 8, -8],
+            [x - 2, y - 3],
+            [x + 2, y - 3],
+            [x + 6, y],
+            [x + 5, y + 2],
+            [x - 3, y + 2],
           ],
-          '#8c9699',
+          c,
+          1.5,
         );
-      poly(
-        [
-          [14, -25],
-          [25, -23],
-          [29, -15],
-          [35, -12],
-          [32, -8],
-          [17, -11],
-        ],
-        '#9eafb3',
-      );
-      line(
-        [
-          [14, -22],
-          [21, -21],
-          [25, -16],
-        ],
-        '#d8d5b9',
-        1.1,
-      );
-      line(
-        [
-          [29, -12],
-          [18, -15],
-          [12, -10],
-        ],
-        '#b89b6a',
-        2,
-      );
-      poly(
-        [
-          [-15, -22],
-          [-12, -28],
-          [3, -28],
-          [9, -21],
-          [3, -17],
-          [-10, -18],
-        ],
-        '#614a3b',
-      );
-      line(
-        [
-          [-12, -22],
-          [0, -25],
-          [7, -21],
-        ],
-        '#bd9c67',
-        2.5,
-      );
-      line(
-        [
-          [-4, -20],
-          [-1, -4],
-        ],
-        '#5d4b38',
-        3,
-      );
-      line(
-        [
-          [-3, -20],
-          [0, -5],
-        ],
-        '#c4a776',
-        0.7,
-      );
-      ctx.restore();
-      // Small far boot and stirrup peek beyond the chest, not a second spread leg.
-      softPoly(
-        [
-          [7, -18],
-          [11, -17],
-          [13, -8],
-          [18, -7],
-          [18, -4],
-          [10, -4],
-        ],
-        '#485766',
-        1,
-      );
-      line(
-        [
-          [9, -4],
-          [18, -4],
-        ],
-        '#c2a676',
-        1.4,
-      );
-      if (ranged) backQuiver(-11, -44, 0.65);
-      // Profile coat and plate: narrower back, forward chest, one side insignia.
-      shaped('#41566a', () => {
-        ctx.moveTo(-9, -28);
-        ctx.lineTo(-10, -43);
-        ctx.quadraticCurveTo(-6, -49, 2, -47);
-        ctx.lineTo(10, -40);
-        ctx.lineTo(8, -27);
-        ctx.lineTo(-3, -25);
-      });
-      poly(
-        [
-          [-6, -45],
-          [3, -45],
-          [9, -39],
-          [7, -31],
-          [-6, -32],
-        ],
-        '#9eafb8',
-      );
-      poly(
-        [
-          [3, -45],
-          [9, -39],
-          [7, -31],
-          [2, -33],
-        ],
-        '#687e8e',
-      );
-      line(
-        [
-          [-5, -42],
-          [-4, -34],
-        ],
-        '#d9ddcd',
-        1.1,
-      );
-      poly(
-        [
-          [-2, -40],
-          [1, -43],
-          [4, -40],
-          [1, -37],
-        ],
-        '#dbc17e',
-      );
-      // Hip, forward knee, dropped shin and forward boot describe a riding seat.
-      shaped('#586679', () => {
-        ctx.moveTo(-8, -28);
-        ctx.lineTo(0, -29);
-        ctx.lineTo(11, -19);
-        ctx.lineTo(8, -7);
-        ctx.lineTo(13, -5);
-        ctx.lineTo(13, -2);
-        ctx.lineTo(2, -2);
-        ctx.lineTo(1, -8);
-        ctx.lineTo(3, -17);
-        ctx.lineTo(-7, -22);
-      });
-      poly(
-        [
-          [5, -20],
-          [11, -19],
-          [9, -10],
-          [3, -11],
-        ],
-        '#91a6ae',
-      );
-      line(
-        [
-          [5, -18],
-          [7, -12],
-        ],
-        '#d0d6c6',
-        1,
-      );
-      line(
-        [
-          [1, -24],
-          [1, -5],
-          [14, -5],
-        ],
-        '#b39a69',
-        1.2,
-      );
-      line(
-        [
-          [1, -2],
-          [14, -2],
-        ],
-        '#d0b57d',
-        1.6,
-      );
-      // Visored profile helmet, with a nose-facing edge rather than two eyes.
-      shaped('#8ea2ad', () => {
-        ctx.moveTo(-7, -50);
-        ctx.lineTo(-7, -58);
-        ctx.quadraticCurveTo(0, -66, 8, -59);
-        ctx.lineTo(11, -52);
-        ctx.lineTo(9, -47);
-        ctx.lineTo(1, -46);
-        ctx.lineTo(-4, -49);
-      });
-      poly(
-        [
-          [1, -55],
-          [10, -55],
-          [12, -51],
-          [8, -48],
-          [1, -48],
-        ],
-        '#b6c4c5',
-      );
-      line(
-        [
-          [3, -54],
-          [9, -53],
-        ],
-        '#233b45',
-        1.7,
-      );
-      line(
-        [
-          [-5, -57],
-          [0, -60],
-          [5, -59],
-        ],
-        '#e2d1a2',
-        1.2,
-      );
-      poly(
-        [
-          [-1, -62],
-          [1, -70],
-          [4, -62],
-        ],
-        '#d9c086',
-      );
-      // Forward arms and reins are tied to the same seated shoulder and muzzle.
-      line(
-        [
-          [1, -41],
-          [8, -34],
-          [15, -30],
-        ],
-        '#526c7b',
-        5,
-      );
-      line(
-        [
-          [4, -41],
-          [10, -39],
-          [20, -40],
-        ],
-        '#8398a2',
-        4,
-      );
-      line(
-        [
-          [15, -30],
-          [27, -25],
-          [41, -16],
-        ],
-        '#584334',
-        1.2,
-      );
-      line(
-        [
-          [15, -29],
-          [28, -20],
-          [41, -14],
-        ],
-        '#b69a6c',
-        0.8,
-      );
-      if (ranged) {
-        craftAt(24, -31, 0.75, () => bow(0, 0));
         line(
           [
-            [12, -39],
-            [32, -40],
+            [x + 2, y],
+            [x + 2, y + 1],
           ],
-          '#c6ae7f',
+          ink,
+          0.7,
+        );
+      }
+      for (const x of [-14, 24]) {
+        softPoly(
+          [
+            [x - 5, -11],
+            [x + 3, -10],
+            [x + 1, 9],
+            [x - 2, 9],
+            [x - 3, 1],
+          ],
+          shade,
+          1,
+        );
+        paw(x, 8, shade);
+      }
+      shaped(fur, () => {
+        ctx.moveTo(-18, -17);
+        ctx.bezierCurveTo(-34, -24, -36, -5, -50, -10);
+        ctx.quadraticCurveTo(-42, 5, -27, -4);
+        ctx.lineTo(-30, 0);
+        ctx.lineTo(-17, -8);
+      });
+      fillPoly(
+        [
+          [-46, -8],
+          [-36, -5],
+          [-26, -11],
+          [-32, -5],
+          [-41, -4],
+        ],
+        bib,
+      );
+      shaped(fur, () => {
+        ctx.moveTo(-26, -3);
+        ctx.quadraticCurveTo(-30, -22, -12, -20);
+        ctx.lineTo(9, -21);
+        ctx.lineTo(23, -29);
+        ctx.lineTo(30, -17);
+        ctx.quadraticCurveTo(28, -3, 19, 0);
+        ctx.lineTo(15, 11);
+        ctx.lineTo(11, 11);
+        ctx.lineTo(12, -3);
+        ctx.quadraticCurveTo(-2, -1, -13, -6);
+        ctx.lineTo(-22, 4);
+        ctx.lineTo(-21, 12);
+        ctx.lineTo(-25, 12);
+        ctx.lineTo(-28, 2);
+        ctx.lineTo(-23, -4);
+      });
+      fillPoly(
+        [
+          [-13, -8],
+          [3, -6],
+          [11, -10],
+          [8, -5],
+          [-4, -4],
+        ],
+        bib,
+      );
+      for (const x of [-23, 13]) paw(x, 12, bib);
+      line(
+        [
+          [-23, -4],
+          [-18, -11],
+          [-20, -15],
+        ],
+        shade,
+        1.4,
+      );
+      softPoly(
+        [
+          [11, -19],
+          [22, -31],
+          [20, -38],
+          [28, -32],
+          [32, -34],
+          [31, -30],
+          [37, -24],
+          [46, -21],
+          [43, -15],
+          [32, -13],
+          [26, -5],
+          [24, -8],
+          [20, -2],
+          [18, -7],
+          [14, -5],
+          [16, -14],
+          [10, -12],
+        ],
+        fur,
+        1,
+      );
+      fillPoly(
+        [
+          [20, -22],
+          [31, -20],
+          [43, -20],
+          [42, -16],
+          [31, -14],
+          [23, -7],
+          [24, -11],
+          [19, -8],
+          [21, -16],
+          [17, -15],
+        ],
+        bib,
+      );
+      poly(
+        [
+          [22, -35],
+          [27, -31],
+          [24, -29],
+        ],
+        shade,
+      );
+      line(
+        [
+          [30, -25],
+          [35, -24],
+        ],
+        ink,
+        2.6,
+      );
+      fillOval(33, -24, 1.2, 0.7, '#ffc853');
+      softPoly(
+        [
+          [42, -22],
+          [47, -21],
+          [45, -18],
+          [42, -19],
+        ],
+        ink,
+        1,
+      );
+      line(
+        [
+          [32, -18],
+          [38, -17],
+          [44, -18],
+        ],
+        ink,
+        1.3,
+      );
+      fillPoly(
+        [
+          [37, -17],
+          [39, -17],
+          [37, -14],
+        ],
+        '#fff4d1',
+      );
+      line(
+        [
+          [17, -24],
+          [22, -17],
+          [29, -13],
+        ],
+        '#513636',
+        3,
+      );
+      oval(23, -16, 2, 2, trim);
+      softPoly(
+        [
+          [-19, -21],
+          [9, -22],
+          [11, -11],
+          [-5, -6],
+          [-20, -12],
+        ],
+        '#34465b',
+        2,
+      );
+      line(
+        [
+          [-19, -14],
+          [-5, -9],
+          [9, -13],
+        ],
+        trim,
+        1.3,
+      );
+      softRect(-15, -25, 24, 6, '#65432f', 2);
+      if (ranged) backQuiver(-14, -41, 0.68);
+      softPoly(
+        [
+          [-11, -44],
+          [1, -49],
+          [7, -40],
+          [3, -26],
+          [-10, -24],
+        ],
+        '#374b65',
+        3,
+      );
+      poly(
+        [
+          [-7, -44],
+          [3, -45],
+          [6, -36],
+          [2, -30],
+          [-7, -31],
+        ],
+        steel,
+      );
+      line(
+        [
+          [-10, -28],
+          [4, -29],
+        ],
+        '#754934',
+        3,
+      );
+      oval(0, -29, 1.6, 1.6, trim);
+      softPoly(
+        [
+          [-10, -27],
+          [-3, -27],
+          [9, -20],
+          [4, -11],
+          [-1, -12],
+          [1, -18],
+          [-10, -20],
+        ],
+        '#4c5c74',
+        2,
+      );
+      softPoly(
+        [
+          [2, -20],
+          [9, -19],
+          [5, -11],
+          [9, -9],
+          [9, -7],
+          [-1, -7],
+        ],
+        '#403532',
+        1,
+      );
+      poly(
+        [
+          [2, -20],
+          [9, -19],
+          [6, -13],
+          [1, -14],
+        ],
+        steel,
+      );
+      line(
+        [
+          [-1, -7],
+          [10, -7],
+        ],
+        trim,
+        1.4,
+      );
+      softPoly(
+        [
+          [-10, -48],
+          [-11, -57],
+          [-6, -63],
+          [2, -64],
+          [8, -59],
+          [9, -51],
+          [2, -45],
+        ],
+        '#495f79',
+        3,
+      );
+      fillPoly(
+        [
+          [-9, -56],
+          [-5, -61],
+          [2, -62],
+          [7, -57],
+          [0, -58],
+        ],
+        steel,
+      );
+      line(
+        [
+          [-10, -55],
+          [0, -58],
+          [9, -56],
+        ],
+        trim,
+        1.3,
+      );
+      poly(
+        [
+          [0, -56],
+          [9, -55],
+          [11, -51],
+          [4, -46],
+          [0, -48],
+        ],
+        steel,
+      );
+      line(
+        [
+          [1, -54],
+          [9, -53],
+        ],
+        ink,
+        2,
+      );
+      for (let x of [3, 5, 7])
+        line(
+          [
+            [x, -51],
+            [x, -49],
+          ],
+          ink,
+          0.7,
+        );
+      line(
+        [
+          [23, -16],
+          [14, -31],
+          [8, -43],
+        ],
+        '#4c3525',
+        1.4,
+      );
+      const arm = (pts, c) => {
+        line(pts, ink, 6);
+        line(pts, c, 4);
+        oval(...pts.at(-1), 2.6, 2.6, steel);
+      };
+      if (ranged) {
+        arm(
+          [
+            [2, -42],
+            [12, -43],
+            [23, -47],
+          ],
+          steel,
+        );
+        arm(
+          [
+            [-5, -42],
+            [-11, -39],
+            [6, -46],
+          ],
+          '#637f93',
+        );
+        line(
+          [
+            [15, -63],
+            [6, -46],
+            [18, -31],
+          ],
+          '#e3d5aa',
+          0.8,
+        );
+        for (let [c, w] of [
+          [ink, 3.4],
+          ['#bd8953', 1.9],
+        ]) {
+          ctx.beginPath();
+          ctx.moveTo(15, -63);
+          ctx.bezierCurveTo(17, -56, 25, -59, 24, -47);
+          ctx.bezierCurveTo(26, -38, 19, -37, 18, -31);
+          ctx.strokeStyle = c;
+          ctx.lineWidth = w;
+          ctx.stroke();
+        }
+        line(
+          [
+            [5, -46],
+            [34, -47],
+          ],
+          '#e0bc79',
           1.3,
         );
         poly(
           [
-            [32, -40],
-            [28, -42],
-            [28, -38],
+            [32, -49],
+            [39, -47],
+            [32, -45],
           ],
-          '#b8c5bb',
+          steel,
         );
       } else {
-        line(
+        arm(
           [
-            [11, -23],
-            [22, -41],
-            [49, -64],
+            [2, -42],
+            [10, -37],
+            [15, -31],
           ],
-          '#bea16f',
-          3,
+          steel,
         );
-        poly(
+        arm(
           [
-            [46, -63],
-            [56, -72],
-            [52, -60],
-            [48, -57],
-          ],
-          '#acbdc2',
-        );
-        line(
-          [
-            [51, -67],
-            [49, -60],
-          ],
-          '#e6e9d6',
-          1,
-        );
-        poly(
-          [
-            [-12, -39],
             [-5, -42],
-            [-2, -30],
-            [-9, -27],
+            [1, -36],
+            [19, -40],
           ],
-          '#5f788d',
+          steel,
+        );
+        timber([10, -29], [47, -62], 2);
+        poly(
+          [
+            [45, -63],
+            [56, -72],
+            [50, -58],
+          ],
+          steel,
         );
       }
-      grip(15, -30, '#aebbc0');
-      grip(20, -40, '#aebbc0');
+      softPoly(
+        [
+          [-11, -43],
+          [-5, -48],
+          [1, -44],
+          [0, -38],
+          [-10, -37],
+        ],
+        steel,
+        2,
+      );
+      line(
+        [
+          [-10, -40],
+          [-1, -41],
+        ],
+        trim,
+        1.3,
+      );
       ctx.restore();
+    }
+    function packCamel() {
+      const coat = '#be8954',
+        light = '#e2ba7c',
+        dark = '#835837';
+      fillOval(1, 15, 35, 4, '#242820', 0.32);
+      function leg(x, y, k, c) {
+        softPoly(
+          [
+            [x - 5, -16],
+            [x + 5, -16],
+            [x + 3, -7],
+            [x + k + 2, 0],
+            [x + k, y - 2],
+            [x + k + 4, y],
+            [x + k + 3, y + 2],
+            [x + k - 4, y + 2],
+            [x + k - 3, 1],
+            [x - 4, -6],
+          ],
+          c,
+          2,
+        );
+        softPoly(
+          [
+            [x + k - 3, y - 1],
+            [x + k + 3, y - 1],
+            [x + k + 6, y + 2],
+            [x + k - 4, y + 2],
+          ],
+          '#513b2d',
+          1,
+        );
+      }
+      leg(-13, 10, 4, dark);
+      leg(23, 10, 2, dark);
+      line(
+        [
+          [-24, -24],
+          [-31, -15],
+          [-33, 0],
+        ],
+        dark,
+        2,
+      );
+      oval(-33, 0, 2, 4, '#573a29');
+      leg(-21, 14, -4, coat);
+      leg(15, 14, 0, coat);
+      shaped(coat, () => {
+        ctx.moveTo(-27, -13);
+        ctx.bezierCurveTo(-34, -33, -20, -52, -11, -40);
+        ctx.quadraticCurveTo(-3, -27, 3, -40);
+        ctx.quadraticCurveTo(13, -54, 21, -29);
+        ctx.bezierCurveTo(31, -30, 28, -53, 39, -56);
+        ctx.lineTo(46, -49);
+        ctx.bezierCurveTo(38, -38, 43, -16, 25, -10);
+        ctx.quadraticCurveTo(1, -2, -22, -9);
+        ctx.lineTo(-24, -6);
+      });
+      fillPoly(
+        [
+          [21, -13],
+          [32, -27],
+          [38, -45],
+          [36, -29],
+          [32, -19],
+          [25, -13],
+          [14, -10],
+          [-8, -8],
+        ],
+        light,
+      );
+      softPoly(
+        [
+          [33, -53],
+          [32, -61],
+          [38, -56],
+          [44, -56],
+          [50, -51],
+          [57, -48],
+          [58, -44],
+          [54, -42],
+          [42, -45],
+          [38, -43],
+        ],
+        coat,
+        2,
+      );
+      fillPoly(
+        [
+          [41, -49],
+          [49, -50],
+          [56, -47],
+          [56, -44],
+          [45, -45],
+        ],
+        light,
+      );
+      fillOval(43, -52, 1.5, 1.4, ink);
+      fillOval(55, -47, 1.2, 0.9, ink);
+      line(
+        [
+          [51, -45],
+          [57, -44],
+        ],
+        dark,
+        1,
+      );
+      line(
+        [
+          [39, -56],
+          [43, -45],
+          [52, -44],
+          [52, -49],
+        ],
+        '#583b2b',
+        1.7,
+      );
+      line(
+        [
+          [44, -45],
+          [31, -33],
+          [15, -32],
+        ],
+        '#deb66b',
+        1.3,
+      );
+      oval(43, -45, 1.5, 1.5, '#dcb265');
+      softPoly(
+        [
+          [-24, -34],
+          [-5, -30],
+          [15, -35],
+          [22, -10],
+          [0, -5],
+          [-25, -10],
+        ],
+        '#883e30',
+        2,
+      );
+      line(
+        [
+          [-23, -13],
+          [-1, -8],
+          [20, -13],
+        ],
+        '#e9bd69',
+        2,
+      );
+      for (let x of [-15, 7]) {
+        softRect(x - 9, -31, 17, 18, '#926137', 3);
+        softRect(x - 9, -32, 17, 7, '#b9874f', 2);
+        for (let d of [-5, 4]) {
+          line(
+            [
+              [x + d, -32],
+              [x + d, -14],
+            ],
+            '#573f2a',
+            2,
+          );
+          softRect(x + d - 1.5, -25, 3, 3, '#d7ab67', 0.5);
+        }
+      }
+      softRect(-18, -38, 30, 7, '#68877e', 3);
+      for (let x of [-12, 5])
+        line(
+          [
+            [x, -38],
+            [x, -31],
+          ],
+          '#e2b775',
+          2,
+        );
+    }
+    function hillCart() {
+      fillOval(-1, 13, 33, 5, '#29251d', 0.4);
+      for (let x of [-16, 16]) wheel(x + 6, 0, 8);
+      timber([16, -8], [41, 1], 3);
+      poly(
+        [
+          [-31, -20],
+          [-19, -28],
+          [30, -28],
+          [20, -20],
+        ],
+        '#624530',
+      );
+      poly(
+        [
+          [20, -20],
+          [30, -28],
+          [28, -10],
+          [18, -3],
+        ],
+        '#735338',
+      );
+      boards(-30, -20, 50, 16, '#a17345', true);
+      for (let x of [-28, -6, 18]) timber([x, -20], [x, -4], 2.4, '#795037');
+      timber([-30, -21], [20, -21], 2.6, '#c0975d');
+      timber([-30, -21], [-19, -28], 2.4);
+      timber([-19, -28], [30, -28], 2.4);
+      timber([20, -21], [30, -28], 2.4);
+      timber([-29, -3], [18, -3], 3, '#60432c');
+      timber([18, -4], [37, 6], 3);
+      for (let x of [-21, 11]) wheel(x, 4, 10);
+    }
+    function hillWatch() {
+      fillOval(0, 6, 35, 10, '#29251d', 0.36);
+      for (let x of [-25, 25]) {
+        softRect(x - 5, -2, 10, 6, '#85816e', 1);
+        timber([x, -2], [x, -78], 5);
+        timber([x, -5], [-x * 0.17, -46], 3);
+      }
+      timber([0, 9], [0, -37], 5);
+      for (let x of [-25, 25]) timber([0, -12], [x, -45], 3);
+      poly(
+        [
+          [-32, -47],
+          [0, -59],
+          [32, -47],
+          [0, -35],
+        ],
+        '#b28a57',
+      );
+      for (let x of [-31, 31]) {
+        timber([x, -47], [0, -35], 5);
+        timber([x, -47], [x, -78], 3);
+        let t = x < 0 ? 0 : 19;
+        for (let h of [0, 8]) timber([x, -65 + h], [t, -53 + h - Math.abs(t) * 0.39], 3);
+        timber([t, -35 - Math.abs(t) * 0.39], [t, -53 - Math.abs(t) * 0.39], 3);
+      }
+      timber([0, -35], [0, -71], 4);
+      for (let x of [3, 18]) timber([x, -35 - x * 0.39], [x + 10, 12 - x * 0.39], 2.5, '#bd915c');
+      for (let k = 1; k < 8; k++) timber([3 + k * 1.25, -36 + k * 5.87], [18 + k * 1.25, -42 + k * 5.87], 1.7);
+      for (let x of [-39, 39]) {
+        poly(
+          [
+            [0, -106],
+            [x, -80],
+            [0, -66],
+          ],
+          x < 0 ? '#996348' : '#724536',
+        );
+        for (let t of [0.46, 0.68, 0.87])
+          line(
+            [
+              [x * t, -106 + 26 * t],
+              [0, -106 + 40 * t],
+            ],
+            '#51372d',
+            1.4,
+          );
+        timber([x, -80], [0, -66], 3);
+        timber([0, -106], [x, -80], 2);
+      }
+      timber([0, -106], [0, -66], 2.4, '#c38d5b');
+    }
+    function packRuins() {
+      const seed = Number(e.id.split('-').at(-1));
+      fillOval(0, 9, 27, 5, '#263223', 0.36);
+      for (let j = 0; j < 5; j++) {
+        let a = -22;
+        if (j < 3)
+          fillPoly(
+            [
+              [a, 9 - j * 7],
+              [a, 2 - j * 7],
+              [22, 2 - j * 7],
+              [22, 9 - j * 7],
+            ],
+            '#46483e',
+          );
+        for (let k = 0; k < 4; k++) {
+          let w = (j % 2 ? [8, 13, 12, 11] : [14, 11, 10, 9])[k],
+            y = 9 - j * 7;
+          if (j < 3 || j <= 2 + ((k + seed * 2) % 3)) {
+            softPoly(
+              [
+                [a, y],
+                [a, y - 7],
+                [a + w, y - 7],
+                [a + w, y],
+              ],
+              ['#777967', '#918d74', '#818672', '#898572'][(j + k + seed) % 4],
+              1,
+            );
+            line(
+              [
+                [a + 2, y - 6],
+                [a + w - 2, y - 6],
+              ],
+              '#b7b197',
+              1,
+            );
+            if (j >= 2 && (seed + k + j) % 3 === 1) fillOval(a + 4, y - 6, 4, 1.6, '#647340');
+          }
+          a += w;
+        }
+      }
+      for (let x of [-21, 13 + (seed % 6)])
+        softPoly(
+          [
+            [x - 4, 11],
+            [x, 5],
+            [x + 5, 6],
+            [x + 7, 11],
+          ],
+          '#989378',
+          1,
+        );
+    }
+    function packDen() {
+      fillOval(0, 8, 40, 8, '#293222', 0.5);
+      softPoly(
+        [
+          [-38, 5],
+          [-31, -21],
+          [-12, -34],
+          [19, -31],
+          [32, -19],
+          [39, 7],
+        ],
+        '#565749',
+        4,
+      );
+      softPoly(
+        [
+          [-27, 6],
+          [-17, -17],
+          [7, -21],
+          [20, -15],
+          [27, 7],
+        ],
+        '#242822',
+        5,
+      );
+      for (let side of [-1, 1]) {
+        for (let j = 0; j < 3; j++) {
+          let x = side * (31 - j * 6),
+            y = 10 - j * 12;
+          softPoly(
+            [
+              [x - 9, y],
+              [x - 6, y - 14],
+              [x + 4, y - 16],
+              [x + 10, y - 4],
+              [x + 7, y + 1],
+            ],
+            j === 1 ? '#737460' : '#878572',
+            2,
+          );
+          line(
+            [
+              [x - 6, y - 12],
+              [x + 3, y - 14],
+              [x + 6, y - 10],
+            ],
+            '#b3b093',
+            1.5,
+          );
+        }
+      }
+      softPoly(
+        [
+          [-26, -21],
+          [-13, -36],
+          [13, -34],
+          [25, -23],
+          [12, -18],
+          [-10, -20],
+        ],
+        '#898872',
+        2,
+      );
+      softPoly(
+        [
+          [-28, -23],
+          [-14, -37],
+          [15, -35],
+          [24, -27],
+          [9, -29],
+          [-2, -25],
+          [-11, -29],
+        ],
+        '#657846',
+        2,
+      );
+      for (let x of [-33, 27, 32, -27]) {
+        softPoly(
+          [
+            [x - 4, 9],
+            [x - 2, 3],
+            [x + 3, 4],
+            [x + 5, 10],
+          ],
+          '#6d715b',
+          1,
+        );
+        line(
+          [
+            [x - 1, 4],
+            [x + 3, 5],
+          ],
+          '#b0ae8a',
+          1,
+        );
+      }
+      fillOval(-2, 6, 23, 5, '#68512e');
+      for (let k = 0; k < 16; k++) {
+        let x = -18 + k * 2;
+        line(
+          [
+            [x, 4 + (k % 5)],
+            [x + 5, 6 + (k % 3)],
+          ],
+          k % 2 ? '#b69c59' : '#927b46',
+          1.1,
+        );
+      }
+    }
+    function mineFrame() {
+      for (let x of [-20, 20]) {
+        softRect(x - 5, 4, 10, 7, '#858572', 1);
+        timber([x, 4], [x, -36], 5);
+        timber([x, -20], [x * 0.35, -36], 3);
+        softRect(x - 3, -31, 6, 4, '#526060', 0.7);
+      }
+      timber([-27, -36], [27, -36], 6);
+      oval(0, -34, 4, 4, '#7e8880');
+      oval(0, -34, 1, 1, ink);
+      line(
+        [
+          [3, -35],
+          [3, -15],
+          [-2, -12],
+          [-4, -15],
+        ],
+        '#d7b981',
+        1.6,
+      );
     }
     function crocodile(c = '#71886a', boss = false) {
       shaped(c, () => {
@@ -11247,6 +11807,10 @@
           craftAt(23, 2, 0.4, () => grassTuft(0, 4, true));
           break;
         case 'wolf-den':
+          if (region === 2) {
+            packDen();
+            break;
+          }
           craftedDecoration('cindermaw-ash-den');
           craftAt(-21, -10, 0.5, () => tree());
           break;
@@ -19157,6 +19721,7 @@
       );
     }
     function wagonHorse() {
+      const valeRoute = region === 0 || (region === 1 && e.icon === '🐎');
       const bay = '#916848';
       shaped('#594236', () => {
         ctx.moveTo(-23, -14);
@@ -19164,7 +19729,7 @@
         ctx.quadraticCurveTo(-30, 4, -25, -2);
       });
       for (const [x, y, bend, color] of [
-        [-17, -4, region === 0 ? 1 : -5, '#70503c'], [region === 0 ? 13 : 17, -5, 2, '#70503c'],
+        [-17, -4, valeRoute ? 1 : -5, '#70503c'], [valeRoute ? 13 : 17, -5, 2, '#70503c'],
         [-23, 1, -6, bay], [23, -1, 2, bay],
       ]) {
         shaped(color, () => {
@@ -19197,7 +19762,7 @@
         ctx.lineTo(39, -36);
         ctx.quadraticCurveTo(28, -35, 20, -23);
       });
-      if (region === 0) softPoly([[39, -41], [43, -49], [44, -40]], '#8c5c3e', 0.8);
+      if (valeRoute) softPoly([[39, -41], [43, -49], [44, -40]], '#8c5c3e', 0.8);
       shaped('#ab7b56', () => {
         ctx.moveTo(35, -41);
         ctx.lineTo(34, -50);
@@ -19208,7 +19773,7 @@
         ctx.lineTo(39, -32);
         ctx.quadraticCurveTo(32, -35, 35, -41);
       });
-      if (region === 0) {
+      if (valeRoute) {
         line([[40, -40], [46, -36], [53, -30]], '#e4c195', 1.6);
         line([[-18, -20], [-12, -22], [-6, -21]], '#bb875c', 1.5);
         line([[-32, 5], [-33, -4], [-30, -9]], '#876045', 1.4);
@@ -19216,7 +19781,7 @@
           line([[x, -33 - (x - 23)], [x - 4, -26 - (x - 23)]], '#755340', 1);
       }
       oval(51, -27, 5, 3, '#725140');
-      if (region === 0) fillOval(54, -28, 1.2, 0.9, ink);
+      if (valeRoute) fillOval(54, -28, 1.2, 0.9, ink);
       oval(43, -37, 1.3, 1.3, '#302b23');
       line([[37, -40], [41, -31], [51, -27], [53, -33]], '#5e4132', 2);
       oval(49, -29, 1.3, 1.3, '#c5a26c');
@@ -19534,30 +20099,8 @@
         }
         return;
       }
-      if (e.icon === '🐫') {
-        craftAt(0, -2, 1, () => draftAnimal(true));
-        for (const x of [-22, 20]) {
-          softRect(x - 6, -25, 13, 22, '#8e6b47', 2);
-          line(
-            [
-              [x, -23],
-              [x, -4],
-            ],
-            '#d7ba83',
-            2,
-          );
-        }
-        line(
-          [
-            [-13, -29],
-            [34, -44],
-          ],
-          '#bba576',
-          1.6,
-        );
-        return;
-      }
-      if (region === 0) {
+      if (e.icon === '🐫') return packCamel();
+      if (region === 0 || (region === 1 && e.icon === '🐎')) {
         fillOval(58, 20, 29, 3, '#243420', 0.35);
         timber([16, -8], [57, -5], 2.6, '#7c593c');
         valeCarriage();
@@ -19642,6 +20185,28 @@
     }
 
     function craftedDispatch() {
+      if (e.renderKind === 'prop') {
+        if (region === 2 && e.id?.startsWith('stronghold-wolf-packhold-wall-')) {
+          packRuins();
+          return true;
+        }
+        if (region === 2 && e.structure === 'wolf-den') {
+          nest(0, 5, 0.84);
+          return true;
+        }
+        if (region === 2 && e.structure === 'mine-supports') {
+          mineFrame();
+          return true;
+        }
+        if ((region === 2 || region === 3) && e.structure === 'cart') {
+          hillCart();
+          return true;
+        }
+        if ((region === 2 || region === 3) && e.structure === 'watchpost') {
+          hillWatch();
+          return true;
+        }
+      }
       if (e.kind === 'bundle') {
         sack(-7, 5, 1.2, '#b5a17d');
         softRect(4, -12, 25, 25, '#aa8c65', 4);
@@ -21350,6 +21915,132 @@
   }
 
   // World-space surfaces avoid losing narrow barriers between coarse tile samples.
+  // The same moving highlights serve Canvas and the retained Pixi terrain.
+  function ironrootCurrent(time, visible, line) {
+    const b = R.barriers[2];
+    for (let j = 0, y = 32; y < b.bounds[3] - 35; j++, y += 38 + ((j * 37) % 39)) {
+      if (b.gaps.some(([lo, hi]) => y >= lo - 45 && y <= hi + 45)) continue;
+      const drift = 4 * Math.sin(time * 1.35 + j * 7.1);
+      const sample = (v, f) => {
+        const [l, r] = R.channelBanks(2, v);
+        return { x: l + (r - l) * f, y: v };
+      };
+      const f = 0.22 + (0.55 * ((j * 47) % 83)) / 83;
+      const start = sample(y + drift, f);
+      if (!visible(start)) continue;
+      const len = 12 + ((j * 31) % 19);
+      line(start, sample(y + drift + len, f + 0.008), '#b0ddd38c', 1.15);
+      if (j % 3 !== 1)
+        line(sample(y + drift + 7, f - 0.045), sample(y + drift + len * 0.78, f - 0.04), '#d0e5db65', 0.8);
+    }
+  }
+
+  // All profiles use the collision banks as their zero. A positive offset
+  // goes toward the channel centre on either side.
+  function rockyChannel(region, poly, line, visible) {
+    const river = region === 2,
+      b = R.barriers[region],
+      end = b.bounds[3];
+    const rows = [];
+    for (let y = 0; ; y = Math.min(y + 12, end)) {
+      const [lo, hi] = R.channelBanks(region, y);
+      rows.push({ lo, hi, y });
+      if (y === end) break;
+    }
+    const point = ({ lo, hi, y }, side, d) => ({ x: side < 0 ? lo + d : hi - d, y });
+    const ribbon = (l, r, color, material = null) => poly(l.concat(r.slice().reverse()), color, material);
+    const base = (side) => rows.map((p) => point(p, side, 0));
+    ribbon(base(-1), base(1), river ? '#285d70' : '#29252a', river ? null : 'terrain:rock:cliff-ravine');
+    if (river) {
+      const core = (side) =>
+        rows.map((p) => point(p, side, 14 + 5 * Math.cos(p.y / 57 + side) + 2 * Math.sin(p.y / 19)));
+      ribbon(core(-1), core(1), '#346f7c');
+    }
+    for (const side of [-1, 1]) {
+      const layer = (offset) =>
+        rows.map((p, j) => {
+          const n =
+            Math.sin(p.y / 43 + side * 6.8) * 0.53 +
+            Math.sin(p.y / 17 + side * 2.6) * 0.31 +
+            Math.cos(j * 2.2 + side) * 0.16;
+          return point(p, side, offset(n, p));
+        });
+      const edge = base(side);
+      const land = layer((n) => -14 - 7 * n),
+        lip = layer((n) => -6 - 3 * n);
+      ribbon(land, edge, river ? '#646c50' : '#75634f');
+      ribbon(lip, edge, river ? '#969477' : '#a38d70');
+      if (river) {
+        ribbon(
+          edge,
+          layer((n) => 6 + 3 * n),
+          side < 0 ? '#487d79' : '#528782',
+        );
+      } else {
+        // Weathered shelves below the lip descend into a shaded cleft.
+        const toe = layer((n, p) => (side < 0 ? 31 : 17) + 9 * n + 4 * Math.sin(p.y / 74 + side));
+        const shelf = layer((n) => (side < 0 ? 15 : 8) + 5 * n);
+        ribbon(edge, toe, side < 0 ? '#50403a' : '#3a3130');
+        ribbon(edge, shelf, side < 0 ? '#79604e' : '#584638');
+        ribbon(
+          edge,
+          layer((n) => 3 + 1.7 * n),
+          side < 0 ? '#b2936c' : '#79644c',
+        );
+      }
+      for (
+        let j = 0, y = 18 + (side + 1) * 14;
+        y < end - 18;
+        j++, y += 31 + ((j * 73 + side * 17 + 51) % 67)
+      ) {
+        if (b.gaps.some(([lo, hi]) => y >= lo - 24 && y <= hi + 24)) continue;
+        const seed = Math.imul(j + side * 61, 2654435761) >>> 0;
+        const at = (d, t) => {
+          const [lo, hi] = R.channelBanks(region, y + t);
+          return { x: side < 0 ? lo + d : hi - d, y: y + t };
+        };
+        if (!visible(at(0, 0))) continue;
+        if (!river) {
+          const deep = side < 0 ? 21 : 11,
+            span = 12 + (seed % 23);
+          const start = at(1, -7),
+            corner = at(deep * 0.62, -2),
+            foot = at(deep + (seed % 7), 5);
+          poly(
+            [start, corner, foot, at(deep - 3, span), at(4, span - 3)],
+            side < 0 ? '#645044' : '#473931',
+          );
+          poly(
+            [start, at(-3, 1), at(-4, span - 7), at(4, span - 3), corner],
+            side < 0 ? '#927358' : '#735b46',
+          );
+          line(start, corner, '#c09b72', 0.95);
+          line(corner, foot, '#372f29', 1.2);
+          line(at(deep * 0.64, 6), at(deep * 0.56, span - 3), '#382f29aa', 1);
+        }
+        const count = river ? 2 + (seed % 3) : 1 + (seed % 2);
+        for (let k = 0; k < count; k++) {
+          const r = k === 0 ? 5 + (seed % 6) : 2 + ((seed >>> (k * 3)) % 4);
+          const x = river ? (k === 0 ? 3 + (seed % 9) : -6 + k * 3) : -5 - (seed % 3),
+            z = k * 11;
+          const q = (u, v) => at(x + r * u, z + r * v);
+          const a = q(-1, -0.1),
+            c = q(0.22, -1.2),
+            d = q(1, -0.4),
+            e = q(0.8, 0.62),
+            f = q(-0.4, 1);
+          poly([a, c, d, q(1.2, 0.55), q(-0.1, 1.38), f], river ? '#384f49' : '#43372d');
+          poly([a, c, d, e, f], river ? '#707767' : '#8b7359');
+          poly([a, c, d, q(0.05, 0.24)], river ? '#a1a287' : '#ae9473');
+          if (river && k === 0) {
+            line(q(0.85, 0.58), q(0.5, 1.85), '#b1d4bfaa', 1.45);
+            line(q(0.23, 1.8), q(0.1, 2.5), '#dce7cc77', 0.9);
+          }
+        }
+      }
+    }
+  }
+
   // Pixi's immutable terrain tiles omit these live strokes and draw them
   // over the cached background using the same world-space composition.
   function terrainMotionLines(region, screen, viewport, time) {
@@ -21418,7 +22109,8 @@
       }
     };
     const barrier = R.barriers[region];
-    strip(barrier.kind, ...barrier.bounds, (y) => R.channelBanks(region, y));
+    if (region === 2) ironrootCurrent(time, visible, line);
+    else strip(barrier.kind, ...barrier.bounds, (y) => R.channelBanks(region, y));
     const harbor = R.harbors?.[['vale', 'march', 'highlands', 'frontier', 'crown'][region]];
     if (harbor?.water && !harbor.water.points) {
       const w = harbor.water;
@@ -21850,7 +22542,10 @@
     if (region === 0 && R.greenwoodLayout?.version === 2)
       GreenwoodLandscape.drawGround(ctx, screen, R.greenwoodLayout, bounds);
     const b = R.barriers[region];
-    strip(b.kind, ...b.bounds, (y) => R.channelBanks(region, y));
+    if (region === 2 || region === 3) {
+      rockyChannel(region, poly, line, visible);
+      if (region === 2 && !omitTerrainMotion) ironrootCurrent(time, visible, line);
+    } else strip(b.kind, ...b.bounds, (y) => R.channelBanks(region, y));
     if (region === 1) {
       const left = [],
         right = [];
@@ -21871,78 +22566,18 @@
         '#47736a99',
       );
     }
-    if (region === 2) {
-      // Snowmelt sits inside the ravine floor: an uneven wet bed and shallow
-      // pools, not a constant-width stroke running down the map.
-      const bed = [],
-        water = [],
-        samples = [];
-      for (let y = b.bounds[2]; y <= b.bounds[3]; y = Math.min(b.bounds[3], y + 16)) {
-        const [lo, hi] = R.channelBanks(region, y),
-          width = hi - lo,
-          center = (lo + hi) / 2 + Math.sin(y / 99) * width * 0.18 + Math.sin(y / 31) * 4,
-          half = width * (0.055 + 0.09 * (0.5 + 0.5 * Math.sin(y / 83 + 0.7))),
-          left = Math.max(lo + 18, center - half),
-          right = Math.min(hi - 18, center + half);
-        bed.push([
-          { x: left - 4, y },
-          { x: right + 4, y },
-        ]);
-        water.push([
-          { x: left, y },
-          { x: right, y },
-        ]);
-        samples.push({ y, left, right, half });
-        if (y === b.bounds[3]) break;
-      }
-      const ribbon = (pairs) => [...pairs.map((p) => p[0]), ...pairs.map((p) => p[1]).reverse()];
-      poly(ribbon(bed), '#354a4b');
-      poly(ribbon(water), '#3d6269');
-      for (let n = 6; n < samples.length - 3; n += 11) {
-        const p = samples[n],
-          mid = (p.left + p.right) / 2,
-          q = screen({ x: mid, y: p.y });
-        if (!visible({ x: mid, y: p.y })) continue;
-        const sheen = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, 42);
-        sheen.addColorStop(0, '#91b0a955');
-        sheen.addColorStop(1, '#91b0a900');
-        poly(ribbon(water.slice(n - 3, n + 4)), sheen);
-        // Small exposed wet stones interrupt the edges and narrow the riffles.
-        const x = n % 2 ? p.left + 2 : p.right - 2;
-        poly(
-          [
-            { x: x - 3, y: p.y - 4 },
-            { x: x + 4, y: p.y - 2 },
-            { x: x + 5, y: p.y + 7 },
-            { x: x - 2, y: p.y + 9 },
-          ],
-          '#515c58',
-        );
-        line({ x: x - 2, y: p.y - 3 }, { x: x + 3, y: p.y - 1 }, '#9b9c8877', 0.8);
-      }
-      // Short cross-current glints mark separate pools. They never join into
-      // another bright centerline and remain beneath the existing bridge decks.
-      for (let n = 4; n < samples.length; n += 9) {
-        const p = samples[n],
-          mid = (p.left + p.right) / 2;
-        if (!visible({ x: mid, y: p.y })) continue;
-        line({ x: p.left + 2, y: p.y }, { x: mid + p.half * 0.35, y: p.y + 2 }, '#9bb9b477', 0.9);
-        if (p.half > 10)
-          line({ x: mid - 2, y: p.y + 9 }, { x: p.right - 2, y: p.y + 11 }, '#71989866', 0.8);
-      }
-    }
     const harbor = R.harbors?.[['vale', 'march', 'highlands', 'frontier', 'crown'][region]];
     if (harbor) {
       const w = harbor.water,
         d = harbor.dock;
       if (w.points) {
         const bank = w.points.slice(0, w.bankCount);
-        // The tidal polygon remains the exact collision edge. Adjacent Marches
+        // The tidal polygon remains the exact collision edge. Adjacent coastal
         // segments share one offset at every bend, including concave inlets.
-        if (region === 1) {
+        if (region === 1 || region === 2) {
           const normals = bank.slice(1).map((p, j) => {
             const dx = p.x - bank[j].x, dy = p.y - bank[j].y;
-            const length = Math.hypot(dx, dy) || 1;
+            const length = (Math.hypot(dx, dy) || 1) * (region === 2 ? -1 : 1);
             return { x: -dy / length, y: dx / length };
           });
           const joins = bank.map((p, j) => {
@@ -21966,9 +22601,9 @@
             outer.push(edge.at(-1));
             poly(bank.concat(outer.reverse()), color);
           };
-          margin(61, '#576647');
-          margin(47, '#6b6b4d');
-          margin(22, '#847b59');
+          margin(61, region === 2 ? '#656843' : '#576647');
+          margin(47, region === 2 ? '#777454' : '#6b6b4d');
+          margin(22, region === 2 ? '#998864' : '#847b59');
         } else {
           for (let j = 1; j < bank.length; j++) {
             const a = bank[j - 1],
@@ -22396,7 +23031,7 @@
     ctx.restore();
   }
   // Dimensions follow the route's physical opening. The x axis runs bank to bank.
-  function greenwoodSpan(ctx, screen, west, east, lo, hi, stone, materials) {
+  function crossingSpan(ctx, screen, west, east, lo, hi, stone, materials, region) {
     const length = east - west + 36,
       width = hi - lo;
     const at = (x, y, h = 0) => {
@@ -22499,7 +23134,7 @@
           );
     } else {
       // Paired trestles and the load-bearing beam under the front edge.
-      for (const x of [24, L - 24]) {
+      for (const x of (L > 300 ? [24, L / 4, L / 2, 3 * L / 4, L - 24] : [24, L - 24])) {
         slab(x - 4, x + 4, W - 5, W + 3, -4, 23, '#bb8954', '#805536', '#4c3729');
         for (const sign of [-1, 1])
           path(
@@ -22528,12 +23163,12 @@
       W,
       0,
       4,
-      stone ? '#706855' : '#573c2a',
+      stone ? '#706855' : '#4b3929',
       stone ? '#807562' : '#795134',
       stone ? '#766e5a' : '#70492f',
     );
-    const rows = stone ? 6 : 1,
-      step = stone ? 28 : L / 13;
+    const rows = stone ? Math.max(6, Math.round(W / 22)) : 1,
+      step = stone ? 28 : L / Math.max(13, Math.ceil(L / 14));
     for (let j = 0; j < rows; j++) {
       const c = (W * j) / rows,
         d = (W * (j + 1)) / rows;
@@ -22541,8 +23176,10 @@
         const a = Math.max(0, k * step - ((j % 2) * step) / 2),
           b = Math.min(L, (k + 1) * step - ((j % 2) * step) / 2);
         const color = stone
-          ? ['#b4a68c', '#bfb296', '#aea38d', '#c3b79e', '#b7ad93']
-          : ['#ba8755', '#c19562', '#b78451', '#cca16a', '#b78b5c'];
+          ? region === 4 ? ['#847b78','#968c85','#887f7f','#a09387','#847979']
+            : region === 2 ? ['#969986','#aaa994','#939584','#b2ae94','#a4a48c']
+            : ['#b4a68c', '#bfb296', '#aea38d', '#c3b79e', '#b7ad93']
+          : ['#b49468', '#c19562', '#b78451', '#cca16a', '#b78b5c'];
         path(
           [
             [a + 0.6, c + 0.45],
@@ -22558,7 +23195,7 @@
             [a + 1, c + 1],
             [b - 1, c + 1],
           ],
-          stone ? '#e1d5b5' : '#edc685',
+          stone ? '#e1d5b5' : '#e0c394',
           0.75,
         );
         if (!stone) {
@@ -22628,8 +23265,9 @@
       } else {
         for (const h of [9, 18])
           slab(1, L - 1, y - 1.5, y + 1.5, h, 3, '#d0a36e', '#80522e', '#513924');
-        for (let i = 0; i <= 4; i++) {
-          const x = 3 + ((L - 6) * i) / 4;
+        const bays = Math.max(4, Math.ceil(L / 46));
+        for (let i = 0; i <= bays; i++) {
+          const x = 3 + ((L - 6) * i) / bays;
           slab(x - 2.6, x + 2.6, y - 2.6, y + 2.6, 22, 25, '#e6bd83', '#966333', '#533b28');
           for (const h of [15, 17])
             path(
@@ -22699,79 +23337,7 @@
         )
       )
         continue;
-      if (region === 0 && R.greenwoodLayout?.version === 2) {
-        greenwoodSpan(ctx, screen, x1, x2, lo, hi, stone, materials);
-        continue;
-      }
-      polygon(
-        [
-          { x: x1 - 24, y: lo - 8 },
-          { x: x2 + 24, y: lo - 8 },
-          { x: x2 + 24, y: hi + 8 },
-          { x: x1 - 24, y: hi + 8 },
-        ],
-        stone ? '#3b3833' : '#4b3929',
-      );
-      for (const y of [lo, hi]) {
-        const a = screen({ x: x1 - 18, y }),
-          b = screen({ x: x2 + 18, y });
-        ctx.fillStyle = stone ? '#56554b' : '#665039';
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.lineTo(b.x, b.y + 6);
-        ctx.lineTo(a.x, a.y + 6);
-        ctx.closePath();
-        ctx.fill();
-      }
-      polygon(
-        [
-          { x: x1 - 18, y: lo },
-          { x: x2 + 18, y: lo },
-          { x: x2 + 18, y: hi },
-          { x: x1 - 18, y: hi },
-        ],
-        stone ? '#a6a08c' : '#b49468',
-      );
-      for (let x = x1 - 12; x < x2 + 18; x += stone ? 40 : 18)
-        line({ x, y: lo }, { x, y: hi }, stone ? '#716e61' : '#705338');
-      for (let x = x1 + 6; x < x2; x += stone ? 40 : 36) {
-        for (const y of [lo + 5, hi - 5]) {
-          const p = screen({ x, y });
-          ctx.fillStyle = stone ? '#c3c0a155' : '#5b5140';
-          ctx.fillRect(p.x - 1, p.y - 1, 2, 1.5);
-        }
-        if (!stone) line({ x: x - 4, y: lo + 8 }, { x: x + 7, y: hi - 8 }, '#d2b88655', 0.7);
-      }
-
-      for (const y of [lo, hi]) {
-        line({ x: x1 - 18, y }, { x: x2 + 18, y }, stone ? '#d0cbb5' : '#e0c394', 3);
-        for (const x of [x1 - 12, x2 + 12]) {
-          const p = screen({ x, y });
-          ctx.strokeStyle = stone ? '#bdb7a4' : '#c5a577';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x, p.y - 12);
-          ctx.stroke();
-          ctx.fillStyle = stone ? '#e5dcc0' : '#edcf91';
-          ctx.beginPath();
-          ctx.arc(p.x, p.y - 13, 3, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      line(
-        { x: x1 - 13, y: (lo + hi) / 2 },
-        { x: x2 + 13, y: (lo + hi) / 2 },
-        stone ? '#d4cdb166' : '#f2d6a166',
-        1,
-      );
-      for (const x of [x1 - 14, x2 + 14])
-        for (const y of [lo + 12, hi - 12]) {
-          const p = screen({ x, y });
-          ctx.fillStyle = stone ? '#666558' : '#6a5139';
-          ctx.fillRect(p.x - 2, p.y - 1, 3, 2);
-        }
+      crossingSpan(ctx, screen, x1, x2, lo, hi, stone, materials, region);
     }
     if (region === 0 && R.greenwoodLayout?.version === 2) {
       // Mill service geometry is owned by the current region layout. The
