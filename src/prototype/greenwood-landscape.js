@@ -2849,46 +2849,39 @@
       line([-73, -107], [0, -84], '#d1ad7b', 1.5);
       line([0, -84], [74, -107], '#ad8864', 1.3);
       line([0, -150], [0, -84], '#533d2b', 2.7);
-      // The plane of the two rims follows the race. All paddles and spokes
-      // use this same projection. The axle goes into the mill at right angles.
-      const hub = [-87, -43], depth = [13, 4.5];
-      const rimPoint = (angle, radius, layer) => {
-        const x = Math.cos(angle) * radius * .71;
-        return [hub[0] + x + depth[0]*layer,
-          hub[1] + Math.sin(angle)*radius - x*.34 + depth[1]*layer];
-      };
-      const pin=(p,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(...p,r,0,Math.PI*2);ctx.fill()};
-      const pitch=Math.PI/8;
-      function rim(layer) {
-        for(let j=0;j<16;j+=2){
-          const a=j*pitch, start=rimPoint(a,0,layer), end=rimPoint(a,32,layer);
-          line(start,end,'#423226',4.8);
-          line(start,end,layer?'#705338':'#b58b56',2.8);
-        }
-        for(let j=0;j<16;j++){
-          const a=j*pitch,b=a+pitch;
-          const sector=[rimPoint(a,36,layer),rimPoint(b,36,layer),rimPoint(b,30,layer),rimPoint(a,30,layer)];
-          poly(sector,layer?'#694930':j%2?'#b78b57':'#bf9862');
-          line(sector[0],sector[1],'#432f23',1.9);
-          line(sector[2],sector[3],'#503823',1.3);
-          if(!layer){
-            line(sector[0],sector[3],'#765130',.85);
-            pin(rimPoint(a,33,0),1.2,'#483b2f');
-          }
-        }
+      // Bank-side wheel and its real wood axle; the authored channel meets
+      // the wheel near the shared headrace/tailrace coordinate.
+      const wx = -79.8,
+        wy = -56.25;
+      line([-62, -56], [wx + 4, wy], '#4b4130', 7);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#513b2c';
+      ctx.beginPath();
+      ctx.ellipse(wx, wy, 25, 36, -0.13, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#b59a69';
+      ctx.stroke();
+      for (let j = 0; j < 12; j++) {
+        const a = (j * Math.PI) / 6,
+          sx = wx + Math.cos(a) * 24,
+          sy = wy + Math.sin(a) * 35;
+        line([wx, wy], [sx, sy], j % 2 ? '#bfa576' : '#92734b', 2.6);
+        line(
+          [sx - Math.sin(a) * 6, sy + Math.cos(a) * 6],
+          [sx + Math.sin(a) * 6, sy - Math.cos(a) * 6],
+          '#c2a77a',
+          3.2,
+        );
       }
-      line(hub,[-54,-32],'#43362a',10);
-      line(hub,[-54,-32],'#86613e',6);
-      rim(1);
-      for(let j=0;j<16;j++){
-        const a=j*pitch, blade=[rimPoint(a,31,0),rimPoint(a,39,0),rimPoint(a,39,1),rimPoint(a,31,1)];
-        poly(blade,Math.sin(a)<0?'#b88b55':'#755339');
-        line(blade[1],blade[2],'#46352a',2.3);
-        line(blade[1],blade[2],'#c49b66',.85);
-        line(blade[2],blade[3],'#483426',1.1);
-      }
-      rim(0);
-      for(const [radius,color] of [[7.5,'#392e26'],[6,'#bd965f'],[3.4,'#51483a'],[1.5,'#9c9980']])pin(hub,radius,color);
+      ctx.fillStyle = '#d1bc8c';
+      ctx.beginPath();
+      ctx.arc(wx, wy, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#574a36';
+      ctx.beginPath();
+      ctx.arc(wx, wy, 2.5, 0, Math.PI * 2);
+      ctx.fill();
       line([-15,-59],[-15,-51],'#704c30',3);
       // Understated functional lantern on the dry-side door post, not the roof.
       line([-15, -58], [-8, -63], '#544b3b', 2.8);
