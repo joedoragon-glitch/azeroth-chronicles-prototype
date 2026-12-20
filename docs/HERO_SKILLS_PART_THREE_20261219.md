@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue Ranger Skill 1 with the automatic bow combo, then Rapid Arrows.
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue Ranger Skill 1 with Rapid Arrows.
 
 ## Hawk Interception — approved on 20 December 2026
 
@@ -26,7 +26,15 @@ Run the focused hero-skill1-hawk-control test alongside the retreat, Skill 1, co
 
 A local reconciliation with #965 at 01c54097 passed the Hawk control, rolling HP and Slow/Dizzy tests. The drafts remain separate. This branch uses the existing cooldown-impairment resolver until the split lands. When combining, keep native applyDizzy and its cap, exempt summon clocks from Dizzy, freeze even their recovery during Concussion, and exclude frozen time from both normal and impaired controlTick elapsed values. Apply incoming debt to both reaction clocks as well as hold0. Keep the single-flight check in skillReady. Resolve healing overlaps using targetHp and healHp, scaling each cast once before startOathHeal or other treatment storage. Retain the newer opening fixture, native critical receipts, updated condition text and manual Hawk terrain exemption.
 
-Next discuss the automatic finisher. In a controlled three-shot sequence, a secondary enemy 60 units beside a target at 450 was untouched while a nearer enemy took 55% of base damage. With the primary at 220 both secondary enemies took damage. The fan originates at release and reaches 260. No combo or Rapid Arrows changes approved.
+## Resonant Shot — approved on 20 December 2026
+
+The Ranger keeps the automatic 100/110/120% same-target sequence. On a landed third arrow, other eligible enemies with clear sight from the actual struck enemy take 55% of base damage within 120 + 10 × (rank − 1) units. The radius is captured at release. A miss produces no pulse. This replaces the 260-unit fan. Preserve the arrow and character art. The third shaft carries two strands of light, with a quiet pluck at launch and a fifth and octave on contact. At integration with #969 keep its physical arrow drawing and shot argument alongside this overlay.
+
+Controlled tests covered long-range primary contact, exact radius, outside exclusion, blocked flight, Weaken at release, all preview ranks, Canvas with and without reduced motion, and sound events. Audiovisual acceptance in gameplay is still open. English and Spanish Journal, tooltip, Archive and shared upgrade metrics cover the change.
+
+## Next discussion — Rapid Arrows
+
+No changes approved. Three 900-unit/s arrows, nominally 80 ms apart, each aim at the current position of the same foe when launched. In a controlled 10 ms simulation, a stationary target at 450 took three hits. A target moving perpendicular at 100 units/s took none at 450 and three at 150. Stopping after 260 or 360 ms at the longer distance yielded two or one hits respectively. Discuss leading the target while keeping physical flight and allowing dodges.
 
 ## Review order and acceptance
 

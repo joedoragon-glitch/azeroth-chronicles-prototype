@@ -392,8 +392,9 @@
         first = R.chargedSkills.first;
       auto = {
         title: 'Automatic basics',
-        effect:
-          'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.',
+        effect: cls === 'ranger'
+          ? 'While moving or standing, fire three times at the same foe. If the third arrow hits, Resonant Shot damages other enemies around the impact. Tapping or holding Skill 1 keeps the combo.'
+          : 'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.',
         metrics: [],
       };
       add(auto, 'basicInterval', 'Basic attack interval', game.basicSkillCooldown(), 's');
@@ -415,6 +416,7 @@
       if (cls === 'paladin')
         add(auto, 'finisherAngle', 'Third-hit cleave angle', game.basicFinisherHalfAngle(cls, rank) * 360 / Math.PI, '°');
       if (cls === 'ranger') {
+        add(auto, 'finisherRadius', 'Resonant Shot radius', game.basicFinisherRange(cls, rank));
         add(tap, 'damage', 'Damage per arrow', base);
         add(tap, 'arrows', 'Arrows', 3);
       } else add(tap, 'damage', 'Base damage', base * R.chargedSkills.basicDamageMultiplier);

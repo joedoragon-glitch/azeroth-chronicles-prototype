@@ -355,7 +355,6 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
       'in-flight release range cannot silently grow after a rank upgrade');
   }
   near(g.basicFinisherRange('paladin', rank), 150 + 5 * (rank - 1));
-  near(g.basicFinisherRange('ranger', rank), 260);
 }
 console.log('PASS ranked Mage Arcane Wave reach, unchanged splash damage, cone/LOS/eligibility and visual receipt');
 
@@ -394,7 +393,5 @@ for (let rank = 1; rank <= 8; rank++) {
   near(receipt.halfAngle, halfAngle);
   near(g.basicFinisherRange('mage', rank), 400 + 10 * (rank - 1));
   near(g.basicFinisherHalfAngle('mage', rank), 0.6);
-  near(g.basicFinisherRange('ranger', rank), 260);
-  near(g.basicFinisherHalfAngle('ranger', rank), 0.5);
 }
 console.log('PASS Paladin ranked Cross Cleave geometry, eligibility, unchanged secondary damage and Journal parity');

@@ -384,6 +384,8 @@
           previous = this.sourcePriority;
         this.sourcePriority = 1;
         try {
+          if (flight && e.resonant)
+            this.tone(74, now, 0.19, 0.021 * weight, 'triangle', 'effects', 0.003);
           // Optional future recorded replacement; cold/missing recordings retain synthesis.
           if (
             this.playSoundEvent(

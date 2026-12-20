@@ -690,7 +690,7 @@
       }
       basicFinisherHalfAngle(heroClass = this.hero.class, rank = this.hero.skills[0]) {
         const def = R.basicAttackCombo?.finisher?.[heroClass];
-        return def ? def.halfAngle + (def.halfAngleStep || 0) * Math.max(0, Math.min(8, rank || 1) - 1) : 0;
+        return def?.halfAngle != null ? def.halfAngle + (def.halfAngleStep || 0) * Math.max(0, Math.min(8, rank || 1) - 1) : 0;
       }
       basicComboFinisher(
         target,
@@ -701,11 +701,14 @@
         automatic = false,
         projectileWeakenFactor = undefined,
         releaseRange = undefined,
+        impact = target,
       ) {
         const cfg = R.basicAttackCombo?.finisher,
           def = cfg?.[heroClass];
         if (!target || !def) return 0;
-        const range = releaseRange ?? this.basicFinisherRange(heroClass),
+        const resonance = def.effect === 'resonant-shot',
+          origin = resonance ? impact : from,
+          range = releaseRange ?? this.basicFinisherRange(heroClass),
           halfAngle = this.basicFinisherHalfAngle(heroClass);
         const angle = Math.atan2(target.y - from.y, target.x - from.x),
           delta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
@@ -717,9 +720,9 @@
               (!automatic || this.automaticHeroTargetAllowed(e)) &&
               e.hp > 0 &&
               !e.neutral &&
-              dist(e, from) <= range &&
-              Math.abs(delta(Math.atan2(e.y - from.y, e.x - from.x), angle)) <= halfAngle &&
-              this.line(from, e),
+              dist(e, origin) <= range &&
+              (resonance || Math.abs(delta(Math.atan2(e.y - from.y, e.x - from.x), angle)) <= halfAngle) &&
+              this.line(origin, e),
           )
           .sort((a, b) => this.idOrder(a, b))) {
           if (
@@ -732,14 +735,10 @@
         this.event('basicComboFinisher', {
           class: heroClass,
           effect: def.effect,
-          shape: 'cone',
-          x: target.x,
-          y: target.y,
-          fromX: from.x,
-          fromY: from.y,
-          angle,
-          range,
-          halfAngle,
+          ...(resonance
+            ? { shape: 'circle', x: impact.x, y: impact.y, radius: range }
+            : { shape: 'cone', x: target.x, y: target.y, fromX: from.x, fromY: from.y,
+                angle, range, halfAngle }),
           hits,
           targetId: target.id,
         });

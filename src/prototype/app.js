@@ -1466,6 +1466,7 @@
     Cooldown: 'Recuperación',
     'Base damage': 'Daño base',
     'Combo damage': 'Daño del combo',
+    'Resonant Shot radius': 'Radio de Disparo resonante',
     'Third-hit splash': 'Daño de área del tercer golpe',
     'Damage per arrow': 'Daño por flecha',
     Arrows: 'Flechas',
@@ -1615,6 +1616,8 @@
     'Wide Arcane Beam': 'Rayo arcano amplio',
     'Rapid Arrows': 'Flechas rápidas',
     'Hawk Interception': 'Intercepción del halcón',
+    'While moving or standing, fire three times at the same foe. If the third arrow hits, Resonant Shot damages other enemies around the impact. Tapping or holding Skill 1 keeps the combo.':
+      'En movimiento o en reposo, dispara tres veces al mismo enemigo. Si acierta la tercera flecha, Disparo resonante daña a otros enemigos alrededor del impacto. Tocar o mantener pulsada la habilidad 1 conserva el combo.',
     'Automatic basics': 'Ataques básicos automáticos',
     'Automatic sword combo / holy projectile / Radiant Cross':
       'Combo de espada automático / proyectil sagrado / Cruz radiante',
@@ -11844,7 +11847,11 @@
         (rank ? ' · Rank ' + rank : ' · Not learned') +
         chargeTip +
         (slot === 1
-          ? ' · Same-target combo: 100% → 110% → 120% · third hit adds 55% frontal splash'
+          ? h.class === 'ranger'
+            ? language === 'es'
+              ? ' · Mismo objetivo: 100% → 110% → 120% · Disparo resonante: 55% a otros enemigos alrededor del impacto'
+              : ' · Same target: 100% → 110% → 120% · Resonant Shot: 55% to other enemies around the impact'
+            : ' · Same-target combo: 100% → 110% → 120% · third hit adds 55% frontal splash'
           : '') +
         (i === 0 && PrototypeRules.movementBasicClasses[h.class]
           ? language === 'es'

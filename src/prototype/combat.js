@@ -1593,6 +1593,7 @@
             this.event('heroProjectileFlight', {
               actor: 'hero',
               class: hero.class,
+              ...(p.comboClass === 'ranger' && p.basicComboFinisher ? { resonant: true } : {}),
               slot: p.slot || 1,
               x: p.x,
               y: p.y,
@@ -1737,6 +1738,7 @@
                 !!p.automaticBasic,
                 p.weakenAtRelease,
                 p.finisherRange,
+                contactPoint,
               );
             if (landed && p.petSkillSlot) {
               const pet = this.s.party.find((unit) => unit.id === p.source && unit.type === 'pet');

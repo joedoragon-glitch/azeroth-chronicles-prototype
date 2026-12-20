@@ -1215,6 +1215,44 @@
   // The combo's contact cone uses the same arcane material as its flying orbs.
   // Paint within the actual hit sector; this never owns hit tests or damage.
   function basicFinisher(ctx, screen, f, { reduced = false, optimized = false } = {}) {
+    if (f.class === 'ranger' && f.effect === 'resonant-shot') {
+      // Sample in world space so the ripples follow the ground projection.
+      const age = Math.max(0, Math.min(1, 1 - f.life / f.max)),
+        center = screen(f),
+        front = reduced ? 1 : 1 - 0.78 * (1 - age) ** 4,
+        fade = (1 - age) ** 1.4;
+      ctx.save();
+      ctx.lineCap = 'round';
+      const glow = ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, 26);
+      glow.addColorStop(0, '#fff6cc');
+      glow.addColorStop(0.32, '#bfeeb478');
+      glow.addColorStop(1, '#90d9b900');
+      ctx.globalAlpha = fade * (reduced ? 0.35 : 0.8);
+      ctx.fillStyle = glow;
+      ctx.fillRect(center.x - 26, center.y - 26, 52, 52);
+      // Paired strands separate and meet like vibrating bowstrings.
+      const strands = reduced || optimized ? 1 : 3;
+      for (let j = 0; j < strands; j++) {
+        ctx.globalAlpha = fade * (j ? 0.46 : 0.72);
+        ctx.strokeStyle = j === 1 ? '#ffdf91' : '#bcf6d3';
+        ctx.lineWidth = j ? 1 : 1.6;
+        for (let side = 0; side < 4; side++) {
+          ctx.beginPath();
+          for (let i = 0; i <= 18; i++) {
+            const t = i / 18,
+              a = side * Math.PI / 2 + 0.1 + t * 1.36,
+              bend = j ? Math.sin(t * Math.PI) * (0.09 + 0.055 * Math.sin(4 * a + age * 14)) : 0,
+              r = f.radius * front * (1 - j * bend),
+              q = screen({ x: f.x + Math.cos(a) * r, y: f.y + Math.sin(a) * r });
+            if (i) ctx.lineTo(q.x, q.y);
+            else ctx.moveTo(q.x, q.y);
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      return true;
+    }
     if (f.class === 'paladin') return C.swordSector(ctx, screen, f, { reduced });
     if (f.class !== 'mage') return false;
     const origin = { x: f.fromX, y: f.fromY },
@@ -1347,6 +1385,21 @@
     if (heroClass === 'ranger' && p.style === 'arrow') {
       // This is the actual renderer for ALL physical Ranger arrows; the
       // generic renderer fallback never sees these basic/Skill 1 projectiles.
+      if (p.basicComboFinisher) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#c4f9cc';
+        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = 0.8;
+        for (const sign of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(1, 0);
+          ctx.quadraticCurveTo(-12, sign * (reduced ? 4 : 8), -28, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       rangerFlightArrow(ctx, q, angle, !!p.piercing, !!p.charged);
     } else if (heroClass === 'ranger') {
       arrow(ctx, tail, q, p.piercing ? 2.4 : 1.7);

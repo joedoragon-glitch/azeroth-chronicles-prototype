@@ -48,6 +48,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
       near(info.charge.metrics.find((m) => m.key === 'damage').value, 2.25 * base);
       const metric = (key) => info.charge.metrics.find((m) => m.key === key).value;
       near(metric('reach'), g.heroSkillRange(1, true));
+      near(info.auto.metrics.find(m => m.key === 'finisherRadius').value, 120 + 10 * (rank - 1));
       near(metric('flightSpeed'), 800 + 40 * (rank - 1));
       near(metric('flight'), 680 + 10 * (rank - 1));
       near(info.charge.metrics.find((m) => m.key === 'retreatLock').value, 5 + 0.5 * (rank - 1));
@@ -303,3 +304,23 @@ for (const reduced of [false, true]) {
   }
 }
 console.log('PASS actual Canvas cross/beam/hawk surfaces in ordinary and reduced motion');
+
+const pulse = { type: 'basicComboFinisher', effect: 'resonant-shot', class: 'ranger',
+  x: 220, y: 220, shape: 'circle', radius: 190, hits: 2 };
+const [resonance] = Visuals.queue([pulse], new C('normal', 'ranger', () => .9), []);
+for (const reduced of [false, true]) {
+  const ctx = createCanvas(440, 440).getContext('2d');
+  assert(HeroArt.basicFinisher(ctx, p => p, { ...resonance, life: .29 }, { reduced }));
+  assert(ctx.getImageData(0, 0, 440, 440).data.some((v, i) => i % 4 === 3 && v > 0));
+  assert.equal(ctx.globalAlpha, 1);
+}
+sound.settings.muted = false;
+sound.ctx.currentTime = 3;
+played.length = 0;
+sound.effect({ type: 'heroProjectileFlight', actor: 'hero', class: 'ranger',
+  slot: 1, style: 'arrow', resonant: true });
+assert(played.some(([type, note]) => type === 'tone' && note === 74));
+played.length = 0;
+sound.effect(pulse);
+assert.deepEqual(played.filter(([type]) => type === 'tone').map(row => row[1]), [81, 86]);
+console.log('PASS Resonant Shot rendering, reduced motion and release/impact notes');
