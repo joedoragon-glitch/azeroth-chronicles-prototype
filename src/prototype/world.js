@@ -2,6 +2,7 @@
 (function (root) {
   'use strict';
   const roadPlans = new Map();
+  const checkedRoost = new WeakSet();
   const DarkCrownLandscape = root.PrototypeDarkCrownLandscape ||
     (typeof require === 'function' ? require('./dark-crown-landscape.js') : null);
   // Evidence-confirmed reverse of the *rejected* dev.233 global final-pass moves.
@@ -3292,7 +3293,7 @@
           this.greenwoodFreightDepot(z);
           // Keep only region-specific late street repairs; do not auto-join all roads.
           this.marchCoastalFinalClearance(z);
-          this.clearCrossingDecks(z);
+          this.clearCrossingsAndRedoubt(z);
           this.setSceneryTraversal(z);
           this.ownerOccupiedEnvironment(z);
           return z;
@@ -3738,7 +3739,7 @@
         this.greenwoodFreightDepot(z);
         // Keep only region-specific late street repairs; do not auto-join all roads.
         this.marchCoastalFinalClearance(z);
-        this.clearCrossingDecks(z);
+        this.clearCrossingsAndRedoubt(z);
         this.setSceneryTraversal(z);
         this.ownerOccupiedEnvironment(z);
         return z;
@@ -5137,10 +5138,170 @@
         this.lanternShoreLayout(z);
         this.highlandsTributeLayout(z);
       }
-      // Reapply after landscape placement on new and restored maps. The toll
-      // chest remains the same collectible, including any partial balance.
-      clearCrossingDecks(z) {
-        if (z.id === 'highlands') {
+      alignDeckRoads(z) {
+        if (z.deckRoadsVersion === 1 || !['frontier', 'crown'].includes(z.id)) return;
+        const b = R.barriers[z.id === 'crown' ? 4 : 3];
+        const [left, right] = b.bounds;
+        // Existing saves may contain a parallel path through the former wide
+        // opening. Meet the named crossing before either road reaches the bank.
+        for (const [lo, hi] of b.gaps) {
+          const y = (lo + hi) / 2;
+          for (const route of z.roads) {
+            for (let i = 1; i < route.length; i++) {
+              let a = route[i - 1],
+                c = route[i];
+              if (
+                Math.min(a.x, c.x) >= right ||
+                Math.max(a.x, c.x) <= left ||
+                Math.abs(a.y - y) > 130 ||
+                Math.abs(c.y - y) > 130
+              )
+                continue;
+              if (a.x === c.x && (a.x <= left || a.x >= right)) continue;
+              if (Math.abs(a.x - c.x) < 1 && a.x > left && a.x < right) {
+                a.y = c.y = y;
+                continue;
+              }
+              const lead = a.x < c.x ? 1 : -1;
+              const entry = lead > 0 ? left : right,
+                exit = lead > 0 ? right : left;
+              const join = [];
+              if (Math.abs(a.x - entry) > 150 && a.y !== y) join.push({ x: entry - lead * 100, y });
+              else a.y = y;
+              if (Math.abs(c.x - exit) > 150 && c.y !== y) join.push({ x: exit + lead * 100, y });
+              else c.y = y;
+              route.splice(i, 0, ...join);
+              i += join.length;
+            }
+            for (let i = route.length - 1; i > 0; i--) if (dist(route[i], route[i - 1]) < 0.1) route.splice(i, 1);
+          }
+        }
+        z.deckRoadsVersion = 1;
+      }
+      // Only try a physical rebuild once per loaded map.
+      arrangeRoost(z) {
+        if (z.id !== 'crown' || z.roostCourtVersion === 1 || checkedRoost.has(z)) return;
+        checkedRoost.add(z);
+        const mini = 'field-cindermaw';
+        if (!z.minis?.some((m) => m.id === mini)) return;
+        const walls = [];
+        for (let x = 2000; x <= 2650; x += 50)
+          for (let y = 1350; y <= 2000; y += 50) {
+            if (y > 1950 && x < 2450) continue;
+            if (
+              x !== 2000 &&
+              x !== 2650 &&
+              y !== 1350 &&
+              !(y === 1950 && x <= 2450) &&
+              !(x === 2450 && y >= 1950) &&
+              y !== 2000
+            )
+              continue;
+            if (y === 1350 && (x === 2150 || x === 2200)) continue;
+            walls.push({
+              id: 'mini-wall-' + mini + '-' + walls.length,
+              mini,
+              x,
+              y,
+              r: 26,
+              structure: 'stonewall',
+              roostWall: true,
+              icon: '🪨',
+            });
+          }
+        for (const wall of walls) {
+          wall.roostEdges = walls
+            .filter((other) => dist(wall, other) === 50)
+            .map((other) => (other.x - wall.x) / 50 + (2 * (other.y - wall.y)) / 50);
+        }
+        // An occupied future wall must never strand an existing party or building.
+        // Keep that save's old enclosure until it is clear on a later load.
+        const stationary = (e) =>
+          e.mini === mini && e.guard && !e.aggro && !e.returning && e.home && dist(e, e.home) < 2;
+        const occupants = [...z.buildings, ...z.enemies.filter((e) => e.hp > 0 && !stationary(e))];
+        if (this.s.zone === z.id) occupants.push(this.hero, ...this.s.party);
+        if (walls.some((w) => occupants.some((u) => dist(w, u) < (u.r || 22) + 29))) return;
+        const spur = z.roads.find(
+          (r) => r[0]?.x === 2200 && r[0]?.y === 1750 && r.some((p) => p.x === 2525 && p.y === 1725),
+        );
+        if (!spur) return;
+        // Join the existing northern road before the gate. The east service
+        // road skirts the wall and retains its original southern destination.
+        const destination = spur.at(-1);
+        z.roads = z.roads.map((r) =>
+          r !== spur ? r : [{ x: 2175, y: 1140 }, { x: 2775, y: 1140 }, { x: 2775, y: 2075 }, destination],
+        );
+        z.props = z.props.filter((p) => !(p.mini === mini && p.id.startsWith('mini-wall-'))).concat(walls);
+        const stations = [
+          [2090, 1600],
+          [2210, 1470],
+          [2350, 1445],
+          [2530, 1490],
+          [2370, 1740],
+          [2340, 1570],
+          [2470, 1690],
+          [2180, 1870],
+          [2090, 1450],
+          [2070, 1770],
+          [2220, 1590],
+          [2530, 1860],
+        ];
+        for (const [i, e] of z.enemies.filter((e) => e.mini === mini && e.guard).entries()) {
+          if (!stations[i]) break;
+          const [x, y] = stations[i],
+            idle = stationary(e);
+          e.home = { x, y };
+          if (idle && e.hp > 0) Object.assign(e, e.home);
+        }
+        const furnishings = [
+          [2100, 1480],
+          [2320, 1395],
+          [2060, 1880],
+          [2310, 1410],
+          [2070, 1420],
+          [2550, 1790],
+        ];
+        for (const p of z.props) {
+          if (!p.decorative) continue;
+          const slot = /^world-life-field-(28|29|30|31|32|33)$/.exec(p.id);
+          if (slot) [p.x, p.y] = furnishings[Number(slot[1]) - 28];
+        }
+        z.roostCourtVersion = 1;
+      }
+      clearCrossingsAndRedoubt(z) {
+        this.alignDeckRoads(z);
+        if (z.id === 'crown') this.arrangeRoost(z);
+        if (z.id === 'frontier') {
+          // The generic 85-unit road buffer can omit the three NW posts.
+          // The road at y=725 leaves room for its half-width and the posts.
+          const stronghold = 'raider-drill-redoubt';
+          const ring = z.props.filter(p => p.stronghold === stronghold && p.structure === 'stockade');
+          if (ring.length === 19 && ring.every(p => Number(p.id.split('-').at(-1)) >= 3)) {
+            const occupied = [...z.buildings, ...z.enemies.filter(e => e.hp > 0)];
+            if (this.s.zone === z.id) occupied.push(this.hero, ...this.s.party);
+            const missing = [0, 1, 2].map(i => ({
+              id: 'stronghold-' + stronghold + '-wall-' + i,
+              x: 2900 + 50 * i, y: 800, r: 26, stronghold, structure: 'stockade',
+              strongholdDefenseStyle: 'fort', fortCorner: i === 0,
+            }));
+            if (!missing.some(w => occupied.some(e => dist(w, e) < (e.r || 22) + 29)))
+              z.props.push(...missing);
+          }
+          const yard = {
+            'lean-to': [2960, 1170],
+            'field-kitchen': [3080, 1170],
+            'weapon-rack': [3150, 850],
+            'training-dummy': [2940, 975],
+            'supply-stack': [3050, 1055],
+          };
+          for (const p of z.props) {
+            if (!p.decorative) continue;
+            if (p.stronghold === 'raider-drill-redoubt' && Object.hasOwn(yard, p.structure))
+              [p.x, p.y] = yard[p.structure];
+            if (p.id === 'world-life-habitat-16' && p.structure === 'training-dummy')
+              [p.x, p.y] = [3270, 850];
+          }
+        } else if (z.id === 'highlands') {
           const verge = {
             'world-life-civilian-3': [1780, 840],
             'highlands-tribute-scene-1-1': [1410, 1120],

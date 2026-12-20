@@ -216,10 +216,10 @@
       tileY = y / 80;
     // Select marks by substrate so a lava lobe, a broken flow edge and a
     // cinder bed read differently at gameplay zoom. All share the tile cache.
-    const rope = field.material === 'young-basalt' && field.fracture < 0.58 && field.cinder < 0.66;
-    const clinker = !rope && field.fracture > 0.58 && field.cinder < 0.66;
-    const grainCount = Math.round(5 + 8 * field.cinder);
-    const mineralGlint = field.scoria > 0.35 ? '#c384655c' : '#c7b0a94a';
+    const smoothFlow = field.material === 'young-basalt' && field.fracture < 0.58 && field.cinder < 0.66;
+    const clinker = !smoothFlow && field.fracture > 0.58 && field.cinder < 0.66;
+    const grainCount = Math.round(3 + 5 * field.cinder);
+    const mineralGlint = field.scoria > 0.35 ? '#c384653d' : '#c7b0a92c';
     for (let n = 0; n < grainCount; n++) {
       const u = 10 + hash2(tileX, tileY, 401 + n * 23) * 60;
       const v = 10 + hash2(tileX, tileY, 719 + n * 31) * 60;
@@ -227,27 +227,30 @@
         py = p.y + (u + v) * 0.27;
       const variation = hash2(tileX, tileY, 907 + n * 47);
       ctx.beginPath();
-      if (rope && n < 2) {
-        const span = 7 + variation * 13;
-        const tilt = (hash2(tileX, tileY, 831) - 0.5) * 11;
-        ctx.strokeStyle = '#827b9138';
-        ctx.lineWidth = 1.3;
-        for (let rib = 0; rib < 2 + Number(variation > 0.6); rib++) {
-          const y = py + rib * 2.8;
-          ctx.moveTo(px - span, y + 3 - tilt);
-          ctx.quadraticCurveTo(px - span * 0.22, y - 6, px + span, y + 1 + tilt);
-        }
-      } else if (clinker && n < 4) {
+      if (smoothFlow && n === 0 && variation > 0.58) {
+        // A single low-contrast cooling shelf. Avoid fine parallel ridges
+        // that shimmer together when the camera moves at phone scale.
+        const span = 11 + variation * 9;
+        const tilt = (hash2(tileX, tileY, 831) - 0.5) * 9;
+        ctx.fillStyle = '#1d1c2c22';
+        ctx.moveTo(px - span, py - tilt);
+        ctx.lineTo(px - span * 0.35, py - 4);
+        ctx.lineTo(px + span, py + tilt);
+        ctx.lineTo(px + span * 0.24, py + 4);
+        ctx.closePath();
+        ctx.fill();
+        continue;
+      } else if (clinker && n === 0 && variation > 0.45) {
         const span = 3 + variation * 8;
-        const bend = n % 2 ? 1 : -1;
-        ctx.strokeStyle = n % 2 ? '#91839240' : '#191a2678';
+        const bend = variation > 0.72 ? 1 : -1;
+        ctx.strokeStyle = bend > 0 ? '#91839228' : '#191a2645';
         ctx.lineWidth = 1.2;
         ctx.moveTo(px - span, py + bend * 2);
         ctx.lineTo(px - span * 0.25, py - bend * 3);
         ctx.lineTo(px + span * 0.25, py + bend * 2);
         ctx.lineTo(px + span, py - bend);
       } else {
-        ctx.strokeStyle = n % 3 === 0 ? mineralGlint : '#20202d62';
+        ctx.strokeStyle = n % 3 === 0 ? mineralGlint : '#20202d42';
         ctx.lineWidth = 0.8 + variation * 0.6;
         ctx.moveTo(px, py);
         ctx.lineTo(px + 0.6 + variation * 2.4, py - variation);

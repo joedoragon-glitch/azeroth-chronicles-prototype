@@ -2752,35 +2752,35 @@
         [1660, 1840],
       ],
     },
-    { kind: 'water', bounds: [1120, 1690, 1450, 2070], gaps: [[1710, 1850]] },
+    { kind: 'water', bounds: [1120, 1690, 1450, 2070], gaps: [[1738, 1822]] },
     {
       kind: 'water',
       bounds: [1500, 2230, 0, 3400],
       gaps: [
-        [840, 1060],
-        [2180, 2420],
-        [2870, 3090],
+        [908, 992],
+        [2258, 2342],
+        [2958, 3042],
       ],
     },
     {
       kind: 'ravine',
       bounds: [1400, 1510, 0, 3400],
       gaps: [
-        [630, 870],
-        [2070, 2250],
+        [708, 792],
+        [2118, 2202],
       ],
     },
     {
       kind: 'lava',
       bounds: [1300, 1410, 0, 3800],
       gaps: [
-        [850, 1150],
-        [2260, 2510],
+        [958, 1042],
+        [2358, 2442],
       ],
     },
   ];
   // Shared bank geometry: collision and painting read this exact function.
-  // Bridge throats retain their established position and full deck width.
+  // The flat decks cover the road and a narrow binding along each edge.
   const channelProfiles = [
     { bend: 25, width: 0.12 },
     { bend: 68, width: 0.16, endCap: 150 },

@@ -735,6 +735,7 @@
           // The body owns its single leather back quiver.
           break;
         case 'crownguard':
+          if (e.ranged) break;
           poly(
             [
               [-13, -35],
@@ -2953,8 +2954,319 @@
         );
       }
     }
+    function roostWall() {
+      const { x, y, roostEdges } = e,
+        corner = roostEdges.some((d) => Math.abs(d) === 1) && roostEdges.some((d) => Math.abs(d) === 2);
+      ctx.save();
+      ctx.scale(1 / scale, 1 / scale);
+      function course(axis, dir, near) {
+        const at = (d, z) => [axis * dir * d * 0.76, dir * d * 0.27 - z],
+          h = near ? 19 : 31;
+        line([at(0, -3), at(25, -3)], '#201c2755', 5);
+        for (let j = 0; j < (near ? 3 : 5); j++) {
+          const b = j * 6 - 2;
+          const split = j % 2 ? 16 : 7;
+          for (let [l, r] of [
+            [-0.35, split],
+            [split, 25.45],
+          ]) {
+            poly(
+              [at(l, b), at(r, b), at(r, b + 6), at(l, b + 6)],
+              axis > 0 ? ['#827e8b', '#787887', '#848392'][j % 3] : ['#545563', '#63616f', '#615d70'][j % 3],
+            );
+          }
+        }
+        poly([at(0, h - 5), at(25.4, h - 5), at(25.4, h), at(0, h)], axis > 0 ? '#a39c9c' : '#817b87');
+        line([at(0, h), at(25, h)], '#c7baa6', 1.4);
+        poly([at(0, h), at(13, h), at(13, h + 7), at(0, h + 7)], axis > 0 ? '#9995a0' : '#757683');
+        line([at(0, h + 7), at(13, h + 7)], '#c1b8aa', 1.5);
+      }
+      for (const edge of roostEdges)
+        course(Math.abs(edge) === 1 ? 1 : -1, Math.sign(edge), Math.abs(edge) === 1 ? y > 1350 : x > 2000);
+      const gate = y === 1350 && (x === 2100 || x === 2250);
+      if ((corner && x !== 2450) || gate) {
+        const w = gate ? 14 : 20,
+          h = gate ? 54 : x === 2650 && y === 2000 ? 32 : 48;
+        for (const side of [-1, 1]) {
+          const d = side * w;
+          poly(
+            [
+              [0, 7],
+              [d, 0],
+              [d, -h],
+              [0, 7 - h],
+            ],
+            side < 0 ? '#817885' : '#575365',
+          );
+          for (let z = 1; z < h; z += 7)
+            line(
+              [
+                [0, 7 - z],
+                [d, -z],
+              ],
+              '#403d49',
+              0.8,
+            );
+          line(
+            [
+              [d * 0.55, 3 - h + 9],
+              [d * 0.55, 3 - h + 19],
+            ],
+            '#282435',
+            3,
+          );
+          poly(
+            [
+              [0, 7 - h],
+              [d * 1.15, -h],
+              [d * 1.15, -h - 6],
+              [0, 1 - h],
+            ],
+            side < 0 ? '#aca3a1' : '#827987',
+          );
+          poly(
+            [
+              [0, 1 - h],
+              [d * 1.15, -h - 6],
+              [0, -h - 22],
+            ],
+            side < 0 ? '#764c58' : '#503847',
+          );
+          line(
+            [
+              [0, -h - 22],
+              [d * 1.15, -h - 6],
+            ],
+            '#c09d72',
+            1.5,
+          );
+        }
+        if (gate) {
+          timber([0, -h - 21], [0, -h - 41], 1.7);
+          poly(
+            [
+              [0, -h - 40],
+              [-20, -h - 37],
+              [-15, -h - 32],
+              [-20, -h - 26],
+              [0, -h - 29],
+            ],
+            '#843649',
+          );
+          fillOval(-7, -h - 35, 2, 2, '#e5be73');
+        }
+      }
+      ctx.restore();
+    }
+    function crownBowman() {
+      backQuiver(-15, -22, 0.87);
+      for (let x of [-7, 6]) {
+        softRect(x - 4, -5, 8, 16, '#39343f', 2);
+        softRect(x - 4, 5, 9, 9, '#654837', 2);
+        softRect(x - 5, 11, 12, 5, '#433336', 2);
+        line(
+          [
+            [x - 3, 6],
+            [x + 3, 6],
+          ],
+          '#a78258',
+          1.6,
+        );
+      }
+      softPoly(
+        [
+          [-10, -22],
+          [8, -22],
+          [13, 4],
+          [-13, 4],
+        ],
+        '#593d59',
+        2,
+      );
+      line(
+        [
+          [-11, 2],
+          [11, 2],
+        ],
+        '#c19658',
+        1.4,
+      );
+      softPoly(
+        [
+          [-11, -20],
+          [0, -24],
+          [11, -20],
+          [8, -5],
+          [0, -3],
+          [-9, -6],
+        ],
+        '#70869a',
+        2,
+      );
+      fillPoly(
+        [
+          [-9, -19],
+          [0, -22],
+          [0, -6],
+          [-7, -8],
+        ],
+        '#9badb0',
+      );
+      line(
+        [
+          [-10, -4],
+          [9, -4],
+        ],
+        '#44312b',
+        3.5,
+      );
+      softRect(-3, -6, 6, 4, '#d2a257', 0.5);
+      softPoly(
+        [
+          [-10, -28],
+          [-10, -36],
+          [-4, -43],
+          [4, -44],
+          [11, -37],
+          [10, -24],
+          [3, -20],
+          [-6, -22],
+        ],
+        '#5d7083',
+        3,
+      );
+      fillPoly(
+        [
+          [-8, -36],
+          [-2, -42],
+          [3, -42],
+          [1, -35],
+        ],
+        '#adbbbd',
+      );
+      line(
+        [
+          [-11, -34],
+          [0, -35],
+          [11, -33],
+        ],
+        '#ceb280',
+        2,
+      );
+      poly(
+        [
+          [-7, -32],
+          [10, -32],
+          [9, -28],
+          [-5, -28],
+        ],
+        '#21222b',
+      );
+      for (let x of [-2, 6]) fillOval(x, -30, 1, 0.65, '#edc384');
+      poly(
+        [
+          [-5, -27],
+          [2, -29],
+          [10, -27],
+          [7, -22],
+          [2, -20],
+          [-4, -22],
+        ],
+        '#899ba2',
+      );
+      for (let x of [-1, 2, 5])
+        line(
+          [
+            [x, -26],
+            [x, -23],
+          ],
+          '#374254',
+          1,
+        );
+      line(
+        [
+          [-9, -21],
+          [0, -18],
+          [9, -21],
+        ],
+        '#833d50',
+        3,
+      );
+      const arm = (pts) => {
+        line(pts, ink, 7);
+        line(pts, '#647789', 5);
+        oval(...pts.at(-1), 3, 3, '#79543a');
+      };
+      arm([
+        [8, -18],
+        [14, -14],
+        [23, -15],
+      ]);
+      arm([
+        [-9, -17],
+        [-15, -10],
+        [1, -15],
+      ]);
+      softPoly(
+        [
+          [-17, -17],
+          [-13, -22],
+          [-7, -21],
+          [-5, -16],
+          [-13, -13],
+        ],
+        '#92a3ad',
+        2,
+      );
+      line(
+        [
+          [-15, -15],
+          [-7, -18],
+        ],
+        '#ceaf71',
+        1.5,
+      );
+      line(
+        [
+          [16, -38],
+          [1, -15],
+          [17, 8],
+        ],
+        '#e6d6aa',
+        0.85,
+      );
+      for (let [c, w] of [
+        [ink, 3.8],
+        ['#bc9054', 2],
+      ]) {
+        ctx.beginPath();
+        ctx.moveTo(16, -38);
+        ctx.bezierCurveTo(13, -32, 27, -31, 24, -15);
+        ctx.bezierCurveTo(28, -3, 15, 1, 17, 8);
+        ctx.lineWidth = w;
+        ctx.strokeStyle = c;
+        ctx.stroke();
+      }
+      line(
+        [
+          [-2, -15],
+          [33, -15],
+        ],
+        '#dcb875',
+        1.5,
+      );
+      poly(
+        [
+          [31, -18],
+          [38, -15],
+          [31, -12],
+        ],
+        '#a9c1c4',
+      );
+    }
     function crownSoldier() {
       const ancestry = e.crownAncestry || e.species;
+      if (ancestry === 'crownguard' && e.ranged) return crownBowman();
       if (ancestry === 'orc') {
         orcBody();
         return;
@@ -14312,6 +14624,389 @@
       line([[7,4],[8,4.4]],ink,1.1);
       ctx.restore();
     }
+    // The visible face and end grain share a rim on tanks, wells and buckets.
+    function roundCourse(x, y, r, depth, h, body, top) {
+      shaped(
+        body,
+        () => {
+          ctx.moveTo(x - r, y);
+          ctx.lineTo(x - r, y + h);
+          ctx.bezierCurveTo(x - r, y + h + depth * 1.33, x + r, y + h + depth * 1.33, x + r, y + h);
+          ctx.lineTo(x + r, y);
+        },
+        0.95,
+      );
+      oval(x, y, r, depth, top);
+    }
+    function pitchedAwning(w, y, rise, light, dark) {
+      const ridge = y - rise;
+      poly(
+        [
+          [-w, y],
+          [-w * 0.4, ridge],
+          [w * 0.5, ridge - 3],
+          [w, y - 4],
+          [w * 0.88, y + 2],
+          [-w * 0.12, y + 6],
+        ],
+        dark,
+      );
+      poly(
+        [
+          [-w, y],
+          [-w * 0.4, ridge],
+          [-w * 0.12, y + 6],
+        ],
+        light,
+      );
+      for (let f of [0.33, 0.66])
+        line(
+          [
+            [-w * 0.4 + w * 0.28 * f, ridge + f * (rise + 6)],
+            [w * (0.5 + 0.42 * f), ridge - 3 + f * (rise + 5)],
+          ],
+          '#403935',
+          0.95,
+        );
+      for (let f of [0.2, 0.44, 0.71])
+        line(
+          [
+            [-w * 0.4 + w * 0.9 * f, ridge - f * 3],
+            [-w * 0.12 + w * f, y + 6 - 4 * f],
+          ],
+          '#e4cea54d',
+          0.85,
+        );
+      line(
+        [
+          [-w, y],
+          [-w * 0.12, y + 6],
+          [w * 0.88, y + 2],
+          [w, y - 4],
+        ],
+        ink,
+        2.7,
+      );
+      line(
+        [
+          [-w, y - 1],
+          [-w * 0.12, y + 5],
+          [w * 0.88, y + 1],
+        ],
+        '#c0a077',
+        1.3,
+      );
+      line(
+        [
+          [-w * 0.4, ridge],
+          [w * 0.5, ridge - 3],
+        ],
+        '#cfad7d',
+        1.5,
+      );
+    }
+    function drawWell() {
+      const roof = ['#9a5838', '#657367', '#546676', '#855338', '#595875'][region] || '#83634a';
+      for (let j = 1; j >= 0; j--) {
+        roundCourse(0, -5 + j * 7, 22, 7, 7, j ? '#7d7969' : '#9a9886', '#ada88e');
+        for (let x = -18 + 5 * j; x < 22; x += 10) {
+          const y = -5 + j * 7 + 7 * Math.sqrt(1 - (x * x) / 484);
+          line(
+            [
+              [x, y],
+              [x, y + 6],
+            ],
+            '#534f43',
+            0.9,
+          );
+        }
+      }
+      roundCourse(0, -8, 24, 8, 4, '#9b9480', '#c2b99d');
+      oval(0, -8, 17, 5.4, '#233d3e');
+      fillOval(0, -7, 14, 3.4, '#406665');
+      line(
+        [
+          [-11, -7],
+          [-5, -6],
+        ],
+        '#91b5a4',
+        0.8,
+      );
+      for (let x of [-24, 24]) {
+        timber([x, 5], [x, -40], 4.6, '#885d3a');
+        timber([x, -28], [x * 0.55, -40], 2.5);
+        softRect(x - 3, 0, 6, 7, '#595e55', 1);
+      }
+      timber([-26, -24], [29, -24], 3.5);
+      softRect(-8, -29, 16, 10, '#91663b', 2);
+      for (let x = -6; x <= 5; x += 2)
+        line(
+          [
+            [x, -28],
+            [x, -20],
+          ],
+          '#dabc83',
+          1,
+        );
+      line(
+        [
+          [0, -22],
+          [0, -7],
+        ],
+        '#ddc691',
+        1.5,
+      );
+      timber([29, -24], [31, -16], 2.2);
+      oval(31, -15, 2.5, 2, '#b89b69');
+      pitchedAwning(32, -40, 14, '#b0875e', roof);
+      roundCourse(20, 7, 6, 2.5, 8, '#88603c', '#493e31');
+      line(
+        [
+          [14, 8],
+          [16, 2],
+          [22, 2],
+          [26, 8],
+        ],
+        '#c4b086',
+        1.4,
+      );
+      line(
+        [
+          [14, 12],
+          [20, 14],
+          [26, 12],
+        ],
+        '#454940',
+        1.4,
+      );
+    }
+    function volcanicVent() {
+      softPoly(
+        [
+          [-26, 8],
+          [-16, -2],
+          [2, -6],
+          [17, -3],
+          [26, 8],
+          [11, 13],
+          [-14, 12],
+        ],
+        '#514c58',
+        2,
+      );
+      for (let j = 0; j < 8; j++) {
+        const q = (a, r) => [Math.cos(a) * r, 3 + Math.sin(a) * r * 0.4];
+        let a = (j * Math.PI) / 4,
+          b = a + Math.PI / 4;
+        poly(
+          [q(a, 10), q(a, 18 + (j % 3)), q(b, 18 + ((j + 1) % 3)), q(b, 10)],
+          ['#736876', '#8b7980', '#6c6470'][j % 3],
+        );
+      }
+      oval(0, 3, 11, 4, '#302b36');
+      fillOval(-1, 3, 7, 2, '#9e6245', 0.67);
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-6 + i * 3, 4);
+        ctx.bezierCurveTo(-12 + i * 3, -13, 12 + i * 3, -14, -2 + i * 5, -29);
+        ctx.bezierCurveTo(-9 + i * 3, -38, -1 + i * 6, -46, 13 + i * 6, -48);
+        ctx.bezierCurveTo(-1 + i * 7, -36, 14 + i * 5, -31, 10 + i * 3, -22);
+        ctx.bezierCurveTo(12 + i * 3, -14, -2 + i * 3, -9, 1 + i * 3, 4);
+        const mist = ctx.createLinearGradient(0, 4, 0, -48);
+        mist.addColorStop(0, '#ece1c548');
+        mist.addColorStop(0.45, '#c3c6c529');
+        mist.addColorStop(1, '#bdbac900');
+        ctx.fillStyle = mist;
+        ctx.fill();
+      }
+    }
+    function waterTower() {
+      const small = e.id === 'ash-refuge-water-tower',
+        city = e.id === 'crownwatch-water-tower';
+      const color = small ? '#527975' : city ? '#506b79' : '#64617a';
+      ctx.save();
+      ctx.scale(small ? 0.89 : 1, small ? 0.81 : city ? 1.08 : 0.96);
+      blockwork(-22, -13, 44, 26, '#787480', 6);
+      for (let x of [-17, 17]) {
+        blockwork(x - 5, -55, 10, 63, '#8e8c95', 7);
+        softRect(x - 7, 4, 14, 8, '#686878', 1);
+        timber([x, -32], [-x, -52], 3, '#555360');
+      }
+      softRect(-8, -9, 16, 22, '#393946', 2);
+      for (let x of [-5, 0, 5])
+        line(
+          [
+            [x, -6],
+            [x, 11],
+          ],
+          '#847568',
+          1.3,
+        );
+      softRect(-30, -59, 60, 7, '#676477', 1);
+      roundCourse(0, -94, 28, 8, 33, color, '#838b92');
+      for (let x = -24; x < 28; x += 8) {
+        let d = 8 * Math.sqrt(1 - (x * x) / 784);
+        line(
+          [
+            [x, -94 + d],
+            [x, -61 + d],
+          ],
+          '#393a4799',
+          1,
+        );
+      }
+      for (let y of [-91, -78, -66]) {
+        for (let [c, w] of [
+          [ink, 4],
+          ['#b4a787', 2.3],
+        ]) {
+          ctx.beginPath();
+          ctx.moveTo(-28, y);
+          ctx.bezierCurveTo(-28, y + 10.6, 28, y + 10.6, 28, y);
+          ctx.strokeStyle = c;
+          ctx.lineWidth = w;
+          ctx.stroke();
+        }
+      }
+      oval(0, -94, 31, 9, '#494556');
+      for (let j = 0; j < 8; j++) {
+        let p = (t) => [31 * Math.cos((t * Math.PI) / 8), -94 + 8 * Math.sin((t * Math.PI) / 8)];
+        poly(
+          [[0, -111], p(j), p(j + 1)],
+          ['#595668', '#656277', '#777483', '#888490', '#9c969c', '#aaa1a1', '#918c95', '#797386'][j],
+        );
+      }
+      oval(0, -110, 4, 2, '#c6a777');
+      if (city) {
+        softRect(-5, -119, 10, 9, '#888491', 1);
+        poly(
+          [
+            [-8, -118],
+            [0, -125],
+            [8, -118],
+          ],
+          '#b09679',
+        );
+      }
+      for (let [c, w] of [
+        [ink, 6],
+        ['#b28c60', 3.5],
+      ])
+        line(
+          [
+            [23, -66],
+            [24, -41],
+            [32, -33],
+            [32, 7],
+          ],
+          c,
+          w,
+        );
+      for (let y of [-42, -22, 4]) softRect(28 + (y === -42 ? -8 : 0), y, 8, 4, '#756759', 1);
+      oval(32, -13, 5, 5, '#814836');
+      oval(32, -13, 2, 2, '#cfb683');
+      ctx.restore();
+    }
+    function utilityHouse(inlet) {
+      const roof = inlet ? '#47666f' : '#625c6c';
+      poly(
+        [
+          [27, -27],
+          [41, -34],
+          [41, 6],
+          [27, 14],
+        ],
+        '#555565',
+      );
+      blockwork(-37, -27, 65, 41, '#817d88', 7);
+      softRect(-38, 10, 67, 5, '#615f69', 1);
+      for (let x of [-34, 25]) softRect(x - 3, -26, 6, 38, '#686573', 1);
+      softRect(-26, -21, 23, 35, '#3e3d49', 2);
+      boards(-23, -18, 17, 30, '#694d3e');
+      for (let y of [-14, 6]) timber([-23, y], [-9, y], 1.8, '#55545a');
+      oval(-9, -3, 1.5, 1.5, '#d6b476');
+      softRect(3, -18, 16, 15, '#413f45', 1);
+      softRect(5, -16, 12, 11, inlet ? '#7caaa8' : '#d7a86d', 1);
+      line(
+        [
+          [11, -16],
+          [11, -5],
+        ],
+        ink,
+        1.2,
+      );
+      line(
+        [
+          [5, -11],
+          [17, -11],
+        ],
+        ink,
+        1.2,
+      );
+      pitchedAwning(45, -30, 18, '#88818b', roof);
+      softRect(-28, 12, 28, 5, '#aaa49c', 1);
+      for (let [c, w] of [
+        [ink, 10],
+        ['#95816e', 7],
+      ])
+        line(
+          [
+            [34, -8],
+            [34, 1],
+            [42, 6],
+            [42, 12],
+          ],
+          c,
+          w,
+        );
+      oval(42, 12, 7, 4, '#a29c92');
+      oval(42, 12, 5, 2, '#30333b');
+    }
+    function loadingBay() {
+      blockwork(-39, 8, 78, 10, '#777481', 5);
+      poly(
+        [
+          [-39, 8],
+          [-31, 0],
+          [43, 0],
+          [39, 8],
+        ],
+        '#96897d',
+      );
+      for (let x of [-34, 34]) {
+        timber([x, 8], [x, -29], 4, '#716455');
+        timber([x, -13], [x * 0.57, -29], 3, '#966f46');
+        softRect(x - 3, 2, 6, 7, '#545263', 1);
+      }
+      timber([-37, -27], [37, -27], 5, '#706455');
+      pitchedAwning(44, -32, 15, '#8b8080', '#595b71');
+      crateBody(-20, 7, 0.52);
+      crateBody(20, 7, 0.49);
+      oval(0, -22, 4, 4, '#967955');
+      line(
+        [
+          [1, -22],
+          [1, -7],
+          [-3, -5],
+          [-5, -8],
+        ],
+        '#d3b582',
+        1.6,
+      );
+    }
+    function waterHatch() {
+      roundCourse(0, 0, 13, 6, 3, '#525160', '#85838a');
+      oval(0, 0, 10, 4, '#474b54');
+      for (let x = -6; x <= 6; x += 4)
+        line(
+          [
+            [x, -3],
+            [x, 3],
+          ],
+          '#979895',
+          1.4,
+        );
+    }
     function craftedDecoration(kind) {
       switch (kind) {
         case 'vale-working-mill': {
@@ -15656,16 +16351,7 @@
         // These are working receiving/shipping/exhaust features, not extra
         // entrances or claims of a completed city-wide heat network.
         case 'crown-foundry-yard-loading':
-          blockwork(-39, 8, 78, 12, '#797780', 4);
-          for (const x of [-34, 34]) {
-            line([[x, 8], [x, -27]], '#a3a6a4', 4);
-            softRect(x - 4, -29, 8, 6, '#c4b8ab', 1.4);
-          }
-          softPoly([[-42, -27], [0, -44], [42, -27], [0, -15]],
-            '#5e5f71', 2);
-          line([[-39, -26], [0, -40], [38, -26]], '#b5a79e', 1.6);
-          crateBody(-24, 10, 0.54);
-          crateBody(21, 12, 0.48);
+          loadingBay();
           break;
         case 'crown-foundry-yard-flue':
           blockwork(-32, 6, 64, 15, '#7a777c', 6);
@@ -15790,28 +16476,9 @@
           }
           break;
         }
-        case 'crown-water-tower': {
-          const civic = e.id === 'crownwatch-water-tower';
-          const refuge = e.id === 'ash-refuge-water-tower';
-          ctx.save();
-          ctx.scale(refuge ? 0.87 : civic ? 1 : 1.1, refuge ? 0.79 : civic ? 1.12 : 0.94);
-          fillOval(0, 10, 32, 13, '#272633', 0.3);
-          blockwork(-23, -23, 46, 38, '#706d7c', 6);
-          for (const x of [-16, 16]) blockwork(x - 5, -67, 10, 72, '#888593', 7);
-          softRect(-29, -91, 58, 39, refuge ? '#5c7470' : civic ? '#60767e' : '#6e697a', 6);
-          for (const y of [-84, -73, -62])
-            softRect(-28, y, 56, 3, '#a4aca7', 1);
-          softPoly([[-33, -89], [0, -109], [33, -89], [0, -80]], '#a5a0a5', 2);
-          if (civic) {
-            softRect(-7, -114, 14, 12, '#8f8b99', 2);
-            softPoly([[-10, -113], [0, -122], [10, -113]], '#c7b79d', 1);
-          }
-          softRect(-7, -12, 14, 26, '#444652', 2);
-          line([[22, -54], [22, -19], [33, -15], [33, 10]], '#a8a391', 3);
-          oval(33, -8, 6, 4, '#637a80');
-          ctx.restore();
+        case 'crown-water-tower':
+          waterTower();
           break;
-        }
         case 'crown-bathhouse':
           fillOval(0, 13, 58, 15, '#272532', 0.25);
           blockwork(-52, -42, 104, 58, '#a19a98', 8);
@@ -15830,17 +16497,9 @@
           oval(34, -70, 7, 3, '#454852');
           break;
         case 'crown-water-inlet':
-        case 'crown-wastewater-house': {
-          const inlet = kind === 'crown-water-inlet';
-          blockwork(-37, -25, 74, 39, '#777685', 6);
-          softPoly([[-41, -24], [0, -45], [41, -24], [0, -12]],
-            inlet ? '#697e85' : '#6d686e', 2);
-          softRect(-13, -18, 25, 29, '#484851', 3);
-          line([[-6, -12], [6, -12]], '#bab09d', 2);
-          softRect(22, -9, 10, 10, inlet ? '#8ca6a3' : '#af8e67', 2);
-          oval(33, 11, 10, 5, '#464650');
+        case 'crown-wastewater-house':
+          utilityHouse(kind === 'crown-water-inlet');
           break;
-        }
         case 'crown-bath-exchanger':
           blockwork(-23, 2, 46, 12, '#75747e', 4);
           softRect(-15, -25, 30, 30, '#7d7b7e', 4);
@@ -15849,9 +16508,7 @@
           line([[14, -12], [24, -12], [24, 11]], '#789b9e', 4);
           break;
         case 'crown-water-hatch':
-          oval(0, 3, 13, 7, '#4f5562');
-          oval(0, 1, 10, 5, '#8a9292');
-          line([[-5, 1], [5, 1]], '#535d65', 1.5);
+          waterHatch();
           break;
         case 'crown-ministry-frontage':
           // Distinct public administrative offices: civic craftsmanship,
@@ -17489,23 +18146,7 @@
           timber([-24, -5], [-24, 7], 2.5, '#929e86');
           break;
         case 'fumarole':
-          rockPiece(0, 10, 24, 12, true);
-          oval(0, 4, 11, 4, '#40454a');
-          ctx.save();
-          ctx.globalAlpha = 0.4;
-          for (const [x, y] of [
-            [-9, -3],
-            [4, -15],
-            [0, -29],
-          ]) {
-            ctx.strokeStyle = '#c3d2c7';
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.moveTo(x, y + 5);
-            ctx.bezierCurveTo(x - 12, y - 4, x + 13, y - 10, x + 1, y - 18);
-            ctx.stroke();
-          }
-          ctx.restore();
+          volcanicVent();
           break;
         case 'obsidian':
           rockPiece(0, 9, 18, 48, true);
@@ -17589,47 +18230,7 @@
           }
           break;
         case 'well':
-          blockwork(-24, -4, 48, 20, '#929989', 7);
-          oval(0, -4, 25, 9, '#b6b8a1');
-          oval(0, -5, 17, 5, '#3e5c54');
-          for (const x of [-25, 25]) timber([x, 8], [x, -35], 5);
-          line(
-            [
-              [-24, -20],
-              [24, -20],
-            ],
-            '#8b6c47',
-            6,
-          );
-          line(
-            [
-              [0, -20],
-              [0, -3],
-            ],
-            '#c5ad79',
-            1.5,
-          );
-          softPoly(
-            [
-              [-30, -35],
-              [0, -51],
-              [31, -35],
-              [26, -30],
-              [-27, -30],
-            ],
-            '#8d7351',
-            1.5,
-          );
-          rimBowl(20, 8, 7, '#88764f', '#5c705c');
-          line(
-            [
-              [14, 7],
-              [20, -1],
-              [26, 7],
-            ],
-            '#a99c74',
-            1.2,
-          );
+          drawWell();
           break;
         case 'barrel':
           shaped('#95754c', () => {
@@ -19484,7 +20085,134 @@
           break;
       }
     }
+    // Project the two world axes independently. Each post owns half of each
+    // adjoining bay, so neither the renderer order nor zoom can open a seam.
+    function raiderPalisade() {
+      const index = Number(e.id.split('-').at(-1));
+      const north = index <= 4,
+        south = index >= 5 && index <= 11,
+        west = index >= 12 && index <= 16;
+      const front = south || index >= 17,
+        height = front ? 17 : 30;
+      ctx.save();
+      ctx.scale(1 / scale, 1 / scale);
+      function bay(axis, dir, h) {
+        const at = (d, z) => [axis * dir * d * 0.76, dir * d * 0.27 - z];
+        const face = (l, r, b, t, c) => poly([at(l, b), at(r, b), at(r, t), at(l, t)], c);
+        line([at(0, -3), at(25, -3)], '#251c1955', 4);
+        face(-0.35, 25.55, -3, h - 3, axis > 0 ? '#62442e' : '#463328');
+        for (let k = 0; k < 3; k++) {
+          let a = k * 8.4,
+            b = a + 8.4;
+          const top = h + (k === 1 ? 1 : 0);
+          poly(
+            [at(a, 0), at(a, top - 3), at(a + 4, top + 1), at(b, top - 3), at(b, 0)],
+            axis > 0 ? ['#a47247', '#986744', '#ad7951'][k] : ['#755238', '#805838', '#896144'][k],
+          );
+          line([at(a + 2, top - 3), at(a + 2, 3)], '#d5a674', 0.75);
+        }
+        for (let z of [2, h - 8]) {
+          face(0, 25.5, z, z + 3, axis > 0 ? '#795031' : '#5e422d');
+          line([at(0, z + 3), at(25, z + 3)], '#c89d65', 0.8);
+          fillOval(...at(8, z + 1.5), 0.9, 0.9, ink);
+        }
+      }
+      if (e.fortCorner) {
+        const left = index === 4 || index === 11,
+          upper = index === 0 || index === 4;
+        bay(1, left ? -1 : 1, north ? 30 : 17);
+        bay(-1, upper ? 1 : -1, index === 0 || index === 5 ? 30 : 17);
+        fillOval(0, 5, 21, 5, '#201a19', 0.35);
+        const h = index === 11 ? 34 : 49;
+        for (let sign of [-1, 1]) {
+          const x = sign * 19;
+          poly(
+            [
+              [0, 8],
+              [x, 1],
+              [x, -h - 5],
+              [0, -h + 2],
+            ],
+            sign < 0 ? '#a67346' : '#765035',
+          );
+          for (let z = 3; z < h; z += 6)
+            line(
+              [
+                [0, 7 - z],
+                [x, -z],
+              ],
+              '#553b2c',
+              1,
+            );
+          for (let d of [0, x]) timber([d, d ? 0 : 6], [d, d ? -h - 4 : -h + 2], 2.5, '#68402b');
+          poly(
+            [
+              [0, 1 - h],
+              [x, -h - 6],
+              [x, -h + 8],
+              [0, 15 - h],
+            ],
+            '#242930',
+          );
+          timber([0, 15 - h], [x, 8 - h], 3);
+          timber([x, 8 - h], [x, -h - 6], 2.6);
+          poly(
+            [
+              [0, -h - 24],
+              [sign * 26, -h - 5],
+              [0, 4 - h],
+            ],
+            sign < 0 ? '#ab5939' : '#794231',
+          );
+          for (let t of [0.56, 0.8])
+            line(
+              [
+                [0, -h - 24 + t * 28],
+                [sign * 26 * t, -h - 24 + t * 19],
+              ],
+              '#5c3729',
+              1,
+            );
+          timber([0, 4 - h], [sign * 26, -h - 5], 2.4, '#75422e');
+        }
+        timber([0, 4 - h], [0, -h - 24], 1.7, '#bc8852');
+      } else {
+        for (let dir of [-1, 1]) {
+          if ((index === 2 && dir === 1) || (index === 3 && dir === -1)) continue;
+          bay(north || south ? 1 : -1, dir, height);
+        }
+        if (index === 2 || index === 3) {
+          const x = index === 2 ? 2 : -2,
+            y = (x * 0.27) / 0.76;
+          softRect(x - 5, y - 42, 10, 47, '#6e4a32', 1);
+          for (let z of [-39, -29, -6]) softRect(x - 6, y + z, 12, 4, '#51534e', 0.6);
+          timber([x, y - 41], [x, y - 61], 1.8);
+          poly(
+            [
+              [x, y - 60],
+              [x - 19, y - 57],
+              [x - 14, y - 53],
+              [x - 20, y - 47],
+              [x, y - 50],
+            ],
+            '#953d2c',
+          );
+          fillPoly(
+            [
+              [x - 5, y - 58],
+              [x - 9, y - 54],
+              [x - 5, y - 52],
+            ],
+            '#efbc69',
+          );
+          oval(x, y - 33, 2, 2, '#d7ab66');
+        }
+      }
+      ctx.restore();
+    }
     function craftedDefense() {
+      if (e.roostWall) return roostWall();
+      if (e.stronghold === 'raider-drill-redoubt' && e.id?.includes('-wall-')) return raiderPalisade();
       const stone = e.structure === 'stonewall',
         style = e.strongholdDefenseStyle;
       if (stone) {
@@ -23030,261 +23758,59 @@
     }
     ctx.restore();
   }
-  // Dimensions follow the route's physical opening. The x axis runs bank to bank.
+  // Flat road surface. A stone curb or timber binding is in the deck plane.
   function crossingSpan(ctx, screen, west, east, lo, hi, stone, materials, region) {
-    const length = east - west + 36,
-      width = hi - lo;
-    const at = (x, y, h = 0) => {
-      const p = screen({ x: west - 18 + x, y: lo + y });
-      return [p.x, p.y - h];
-    };
-    const path = (points, color, weight = 0) => {
+    const inset = region === 1 ? 9 : 16;
+    const x0 = west - inset,
+      x1 = east + inset,
+      L = x1 - x0;
+    const box = (a, b, c, d, color) => {
+      const points = [
+        { x: a, y: c },
+        { x: b, y: c },
+        { x: b, y: d },
+        { x: a, y: d },
+      ];
+      ctx.fillStyle = color;
       ctx.beginPath();
-      points.forEach(([x, y, h], i) => {
-        const p = at(x, y, h);
-        if (i) ctx.lineTo(...p);
-        else ctx.moveTo(...p);
-      });
-      if (weight) {
-        ctx.strokeStyle = color;
-        ctx.lineWidth = weight;
-        ctx.stroke();
-      } else {
-        ctx.closePath();
-        ctx.fillStyle = color;
-        ctx.fill();
-      }
+      points.map(screen).forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.closePath();
+      ctx.fill();
+      return points;
     };
-    const slab = (a, b, c, d, h, depth, top, front, side) => {
-      path(
-        [
-          [a, d, h],
-          [b, d, h],
-          [b, d, h - depth],
-          [a, d, h - depth],
-        ],
-        front,
-      );
-      path(
-        [
-          [b, c, h],
-          [b, d, h],
-          [b, d, h - depth],
-          [b, c, h - depth],
-        ],
-        side,
-      );
-      path(
-        [
-          [a, c, h],
-          [b, c, h],
-          [b, d, h],
-          [a, d, h],
-        ],
-        top,
-      );
-    };
-    ctx.save();
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    const L = length,
-      W = width;
-    path(
-      [
-        [0, 0],
-        [L, 0],
-        [L, W + 19],
-        [8, W + 19],
-      ],
-      '#172f3270',
-    );
-    if (stone) {
-      // Near spandrel with a shallow segmental arch and tapered ring stones.
-      const arch = (i, r = 0) => {
-        const t = (i - 6.5) / 6.5;
-        return [L / 2 + t * (L / 2 - 26 + r * 0.6), W + 5, -11 - 16 * t * t + r];
-      };
-      path([[0, W + 7, -21], [L, W + 7, -21], [L, W + 20, -23], [6, W + 20, -23]], '#193a3433');
-      const ring = Array.from({ length: 14 }, (_, i) => arch(i));
-      path(
-        [[0, W + 5, 0], [L, W + 5, 0], [L, W + 5, -27], ...ring.reverse(), [0, W + 5, -27]],
-        '#504a3e',
-      );
-      for (let i = 0; i < 13; i++) {
-        const rise = i === 6 ? 11 : 8;
-        path(
-          [arch(i), arch(i + 1), arch(i + 1, rise), arch(i, rise)],
-          ['#94856b', '#b29e7c', '#a49479', '#c0ae8a'][i % 4],
-        );
-        path([arch(i), arch(i, rise)], '#615846', 0.9);
-        path([arch(i), arch(i + 1)], '#433c32', 1.4);
-      }
-      for (const x of [0, L - 24])
-        for (let j = 2; j >= 0; j--)
-          slab(
-            x - j,
-            x + 24 + j,
-            W + 4,
-            W + 7 + j,
-            -j * 9,
-            8.8,
-            ['#b4a382', '#9b8d74', '#837961'][j],
-            ['#8e8066', '#796e58', '#615c4b'][j],
-            '#504a3e',
-          );
-    } else {
-      // Paired trestles and the load-bearing beam under the front edge.
-      for (const x of (L > 300 ? [24, L / 4, L / 2, 3 * L / 4, L - 24] : [24, L - 24])) {
-        slab(x - 4, x + 4, W - 5, W + 3, -4, 23, '#bb8954', '#805536', '#4c3729');
-        for (const sign of [-1, 1])
-          path(
-            [
-              [x, W + 3, -20],
-              [x + sign * 17, W + 3, -6],
-            ],
-            '#69442c',
-            4,
-          );
-        path(
-          [
-            [x - 7, W + 4, -24],
-            [x + 9, W + 4, -24],
-          ],
-          '#86b6aa',
-          1,
-        );
-      }
-      slab(1, L - 1, W - 6, W + 4, -2, 7, '#a17449', '#624330', '#3b3128');
-    }
-    slab(
-      0,
-      L,
-      0,
-      W,
-      0,
-      4,
-      stone ? '#706855' : '#4b3929',
-      stone ? '#807562' : '#795134',
-      stone ? '#766e5a' : '#70492f',
-    );
-    const rows = stone ? Math.max(6, Math.round(W / 22)) : 1,
-      step = stone ? 28 : L / Math.max(13, Math.ceil(L / 14));
+    const ink = stone ? '#504e48' : '#4b3929';
+    const trim = stone ? ['#c8bfa3', '#ada790', '#b5b098', '#c0ae94', '#aba5ac'][region] : '#c19a6d';
+    const base = stone ? ['#9e9982', '#a39a85', '#999989', '#a0927f', '#85818a'][region] : '#b49468';
+    box(x0 - 1, x1 + 1, lo - 1, hi + 1, ink);
+    const points = box(x0, x1, lo + 2, hi - 2, base);
+    if (!stone) materials?.paint(ctx, 'terrain:bridge:wood-grain', screen, points, Math.PI / 2);
+    const rows = stone ? 3 : 1,
+      step = L / Math.round(L / (stone ? 38 : 16));
     for (let j = 0; j < rows; j++) {
-      const c = (W * j) / rows,
-        d = (W * (j + 1)) / rows;
-      for (let k = 0; k * step - ((j % 2) * step) / 2 < L - 0.01; k++) {
-        const a = Math.max(0, k * step - ((j % 2) * step) / 2),
-          b = Math.min(L, (k + 1) * step - ((j % 2) * step) / 2);
-        const color = stone
-          ? region === 4 ? ['#847b78','#968c85','#887f7f','#a09387','#847979']
-            : region === 2 ? ['#969986','#aaa994','#939584','#b2ae94','#a4a48c']
-            : ['#b4a68c', '#bfb296', '#aea38d', '#c3b79e', '#b7ad93']
-          : ['#b49468', '#c19562', '#b78451', '#cca16a', '#b78b5c'];
-        path(
-          [
-            [a + 0.6, c + 0.45],
-            [b - 0.6, c + 0.45],
-            [b - 0.6, d - 0.45],
-            [a + 0.6, d - 0.45],
-          ],
-          color[(k * 3 + j * j + j * 2) % 5],
+      const a = lo + 6 + (j * (hi - lo - 12)) / rows,
+        b = lo + 6 + ((j + 1) * (hi - lo - 12)) / rows;
+      if (j) box(x0, x1, a - 1, a + 1, '#453d354d');
+      for (let k = 0; k * step < L; k++) {
+        const x = x0 + k * step + (j % 2) * step * 0.5;
+        if (x >= x1 - 0.01) break;
+        box(
+          x,
+          Math.min(x1, x + step),
+          a,
+          b,
+          ['#ffedc80a', '#3522170b', '#ffefd012', '#321f1506'][(k + j * 3) % 4],
         );
-        path(
-          [
-            [a + 1, d - 1],
-            [a + 1, c + 1],
-            [b - 1, c + 1],
-          ],
-          stone ? '#e1d5b5' : '#e0c394',
-          0.75,
-        );
-        if (!stone) {
-          const x = a + 4 + (k % 4);
-          path(
-            [
-              [x, 10 + (k % 5)],
-              [x + 1, 32],
-              [x, 55 + (k % 11)],
-            ],
-            '#81552f99',
-            0.85,
-          );
-          for (const y of [7, W - 7])
-            path(
-              [
-                [a + step / 2, y],
-                [a + step / 2 + 0.4, y],
-              ],
-              '#4c392b',
-              1.8,
-            );
-        }
+        if (x > x0) box(x - 1, x + 1, a, b, stone ? '#403d3959' : '#483225a8');
+        if (!stone) for (let y of [lo + 10, hi - 12]) box(x + 4, x + 6, y, y + 2, '#665039');
       }
     }
-    if (!stone)
-      materials?.paint(
-        ctx,
-        'terrain:bridge:wood-grain',
-        screen,
-        [
-          { x: west - 18, y: lo },
-          { x: east + 18, y: lo },
-          { x: east + 18, y: hi },
-          { x: west - 18, y: hi },
-        ],
-        Math.PI / 2,
-      );
-    for (const y of [-3, W + 3]) {
-      if (stone) {
-        for (let i = 0; i < 9; i++) {
-          const x = (i * L) / 9;
-          slab(
-            x,
-            x + L / 9 - 0.55,
-            y - 3,
-            y + 3,
-            8,
-            10,
-            '#d6c49e',
-            i % 2 ? '#908369' : '#a39679',
-            '#695f4e',
-          );
-          path(
-            [
-              [x, y + 3, 7],
-              [x + L / 9 - 1, y + 3, 7],
-            ],
-            '#f3ddb1',
-            1,
-          );
-        }
-        for (const x of [4, L - 4]) {
-          slab(x - 5, x + 5, y - 5, y + 5, 15, 17, '#c5b18b', '#938264', '#665a48');
-          slab(x - 6, x + 6, y - 6, y + 6, 18, 4, '#e1cfaa', '#b6a07b', '#857356');
-        }
-      } else {
-        for (const h of [9, 18])
-          slab(1, L - 1, y - 1.5, y + 1.5, h, 3, '#d0a36e', '#80522e', '#513924');
-        const bays = Math.max(4, Math.ceil(L / 46));
-        for (let i = 0; i <= bays; i++) {
-          const x = 3 + ((L - 6) * i) / bays;
-          slab(x - 2.6, x + 2.6, y - 2.6, y + 2.6, 22, 25, '#e6bd83', '#966333', '#533b28');
-          for (const h of [15, 17])
-            path(
-              [
-                [x - 2.6, y + 2.6, h],
-                [x + 2.6, y + 2.6, h],
-                [x + 2.6, y - 2.6, h],
-              ],
-              '#d5b37d',
-              1.25,
-            );
-        }
-      }
+    for (let y of [lo + 1, hi - 6]) {
+      box(x0, x1, y, y + 5, trim);
+      box(x0, x1, y + 1, y + 2, stone ? '#f2e6cb80' : '#e0c394');
+      for (let x = x0 + 32; x < x1 - 3; x += stone ? 32 : 65) box(x, x + 1.6, y, y + 5, ink);
     }
-    ctx.restore();
+    for (let x of [x0, x1 - 3]) box(x, x + 3, lo + 4, hi - 4, stone ? '#777366' : '#705338');
   }
-
   function bridges(ctx, screen, region = 0, materials = null, viewport = null) {
     let {
         bounds: [x1, x2],

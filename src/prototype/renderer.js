@@ -1139,7 +1139,8 @@
       if (littlePlant) { rx = 7; ry = 2; }
       // The farmyard painter now supplies small contact at actual posts and
       // timbers. Generic entity-sized bubbles would double those contacts.
-      const selfGrounded = String(e.greenwoodFacility || '').startsWith('thorn-');
+      const selfGrounded = e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
+        (e.stronghold === 'raider-drill-redoubt' && e.structure === 'stockade');
       const treasuryServiceProp = /^stronghold-treasury-yard-prop-/.test(String(e.id || ''));
       if (treasuryServiceProp) { rx = 11; ry = 3; }
       rx *= scale;
