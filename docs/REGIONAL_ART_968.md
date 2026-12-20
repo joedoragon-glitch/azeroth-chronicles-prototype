@@ -71,3 +71,24 @@ Neri's last repair stop and return aisle keep her clear of the captive Keeper af
 The existing Ironroot landing requested a rope-coil with no drawing. An empty bake could be skipped during arrival and fail later when the prop became visible. The landing now has procedural rope art. The regional crossing test checks the actual alpha output of the landing props. Browser parity uses a test-only enemy key for registered-body accessories so the real swordsman stays procedural even with its old image cached.
 
 Local diagnostic at 844 × 390, zoom 1, Normal Mage, fixed random 0.73. Run the Pixi arrival warmer on each major region in travel order, entering its main dungeon, side interior and available supply room separately and returning after each, then revisit Greenwood. All 35 sprite sources loaded. No attempted procedural bakes returned empty after the fix. All 14 interior returns reused the parent terrain and procedural art. Returning from Crown to Greenwood rebuilt 55 terrain tiles and reused actor art. This used real Canvas pixels and simulated GPU registration and upload. It does not establish GPU timing, hardware acceptance, every possible encounter state or campaign progression.
+
+## Flooded Marches overworld | scope and future gameplay
+
+For #968 keep the Florida-inspired pass visual and local. Reuse a small set of silhouettes, distinguish firmer ground from wet margins, and relocate misplaced scenery without deleting props. Keep roads, interaction points, defenders, traps and travel usable. Review the actual game view with occupants present before accepting changes. Terrain color and vegetation alone must never imply a new collision boundary or a damaging patch. Map resizing is outside v0.9.2.
+
+### Crowding at the start of a new campaign
+
+At dc78df84, six seeded Normal Mage starts (seeds 1–6, 32-bit LCG with multiplier 1664525 and increment 1013904223) gave the same result on entering march. Of 41 daytime enemies, 15 were in the western third, 11 in the middle and 15 in the east by world X. The lake reduces usable land in the middle. These are spawn counts, not encounter rates or a measure of density per walkable area.
+
+- At Reedport, three wallow residents and the three members of march-pack-7 start within 140 units of (880,1320). Keep the board and road visible. Moving scenery cannot separate those packs.
+- Eleven enemies start within 320 units of (2100,1100), including Mirejaw. Preserve the distinction between the nesting bank and the redoubt. Test sightlines with guards present.
+- Forcing night and calling updateNight added four Lantern Wraiths. This checks initial spawning only.
+
+### Intended gameplay for separate discussion | deferred
+
+- Saw palmetto thickets could hurt the player on contact. Discuss contact rules, damage and pathfinding before implementation.
+- Clearly identifiable sunken mud could slow traversal. No magnitude, party behavior or interaction with combat effects has been settled.
+- Mosquito swarms would appear only at night around still freshwater, drain HP, heal themselves and receive the shared monster night bonuses. Aim for a noticeable presence at multiple suitable banks without crowding routes or piling onto existing encounters. No spawn count, balance values or displacement of existing groups approved.
+- The current Marches night spawner assumes one species. Separate swarm spawning and dawn cleanup from the Wraith lifecycle. Keep Lantern Shore quest credit and ferry clearance specific to Wraiths. Verify reinforcements and save restoration independently.
+
+These ideas and any enemy redistribution require separate review. No gameplay implementation belongs in this visual pass.
