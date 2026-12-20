@@ -8,17 +8,17 @@ function setup(heroClass, tier) {
   const c = new Campaign('normal', heroClass, () => 0.9);
   c.zone().props = [];
   c.zone().buildings = [];
-  Object.assign(c.hero, { x: 500, y: 500, order: null });
+  Object.assign(c.hero, { x: 500, y: 1200, order: null });
   c.hero.skills[0] = c.hero.skills[1] = 1;
   c.hero.cd = Array(8).fill(0);
   c.s.party = [];
   c.s.mercyTime = 0;
   const e =
     tier === 'boss' || tier === 'true'
-      ? c.bossEnemy(c.boss('thorn'), tier === 'true' ? 'true' : 'normal', { x: 580, y: 500 })
+      ? c.bossEnemy(c.boss('thorn'), tier === 'true' ? 'true' : 'normal', { x: 580, y: 1200 })
       : c.makeEnemy(
           { species: 'goblin', name: 'Opener', level: 1, hp: 10000, damage: 0, xp: 0, gold: 0 },
-          { x: 580, y: 500 },
+          { x: 580, y: 1200 },
         );
   if (tier === 'captain') e.captain = true;
   if (tier === 'roomCaptain') e.roomCaptain = true;

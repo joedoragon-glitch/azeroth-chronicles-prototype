@@ -105,7 +105,7 @@ const renderer = fs.readFileSync(path.join(__dirname, '../src/prototype/renderer
 const sprites = fs.readFileSync(path.join(__dirname, '../src/prototype/sprites.js'), 'utf8');
 assert(renderer.includes("edge.globalCompositeOperation = 'destination-out'"));
 assert(renderer.includes("edge.globalCompositeOperation = 'destination-in'"));
-assert(renderer.includes('ctx.globalAlpha = 0.46'), 'a soft translucent rim, not a neon marker');
+assert(renderer.includes('ctx.globalAlpha = pair.selected ? 1 : 0.46'), 'a soft translucent rim, not a neon marker');
 assert(renderer.includes('drawOcclusionOutlines(entities);'));
 assert(sprites.includes('if (!options?.silhouette) overlay(ctx, e, p, entry, scale);'));
 
@@ -124,6 +124,8 @@ function rasterScene({
   renderLayer = 'full',
   nowMs = 1000,
   inCombat = false,
+  tapped = false,
+  visit = null,
 } = {}) {
   const surface = createCanvas(400, 330);
   const actor = obj(actorKind, 200, 200, {
@@ -144,8 +146,9 @@ function rasterScene({
         ? actor
         : obj('hero', 350, 350, { id: 'camera-hero', hp: 100, maxHp: 100 }),
     zoneId: 'vale',
-    s: { time: 0, statistics: { deaths: 0 }, rescued: {}, projectiles: [], loot: [], party: [] },
+    s: { time: 0, discovered: {}, quests: {}, statistics: { deaths: 0 }, rescued: {}, projectiles: [], loot: [], party: [] },
     mageSilenceActive: () => false,
+    tutorialTownVisit: () => visit,
     // The original renderer's read-only Rogue status contract is present in the real Campaign.
     rogueEnemySilenced: () => false,
     rogueEnemyWithered: () => false,
@@ -168,6 +171,7 @@ function rasterScene({
     selectedHeroTarget: () => null,
     peace: false,
   };
+  if (tapped) game.hero.order = { type: 'move', tapNPC: actor.id };
   const visuals = {
     height: (e) => (e.renderKind === 'prop' ? 85 : 65),
     draw(ctx, e, p) {
@@ -241,6 +245,12 @@ assert(
   'a character behind an authored tree canopy receives the bounded contour',
 );
 for (const renderLayer of ['full', 'overlay']) {
+  for (const inCombat of [false, true]) {
+    const scene = { actorKind: 'npc', renderLayer, foreground: false, inCombat };
+    assert.equal(pixelsWithAndWithoutHelper(scene), 0, 'untapped NPC has no contour');
+    const edge = pixelsWithAndWithoutHelper({ ...scene, tapped: true });
+    assert(edge > 25 && edge < 650, 'selected NPC gets a silhouette edge in ' + renderLayer);
+  }
   for (const actorKind of ['hero', 'enemy', 'ally']) {
     assert(
       pixelsWithAndWithoutHelper({ actorKind, renderLayer }) > 25,
@@ -407,3 +417,28 @@ console.log(
   }
 }
 console.log('PASS opt-in overlay attribution preserves pixel-identical silhouettes.');
+
+for (const renderLayer of ['full', 'overlay']) {
+  const stops = [
+    ['board', 'quests', 'board'],
+    ['supplies', 'supplier', 'supply-vale'],
+    ['refuge', 'rest', 'rest'],
+  ];
+  for (const [visit] of stops) {
+    for (const [stop, kind, id] of [...stops, ['minor', 'rest', 'minor']]) {
+      const { surface, painter, actor } = rasterScene({
+        actorKind: 'npc', renderLayer, foreground: false, visit,
+      });
+      Object.assign(actor, { kind, id });
+      painter.draw();
+      const pixels = surface.getContext('2d').getImageData(0, 0, 400, 330).data;
+      let gold = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i] === 249 && pixels[i + 1] === 206 && pixels[i + 2] === 114) gold++;
+      }
+      assert(visit === stop ? gold > 100 : gold === 0,
+        renderLayer + ' tour ' + visit + ' at ' + id + ': ' + gold + ' gold pixels');
+    }
+  }
+}
+console.log('PASS only the current town stop receives the gold marker in Canvas and the Pixi cue overlay');

@@ -1,5 +1,7 @@
 # SIBDLP v0.9.2 — Combined-release integration and new-chat handoff
 
+> **Closed workstream · 16 November 2026.** The owner authorized [#908](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/908), which merged as `e028fab5` and published separately as `985c3e80` after focused checks. The pre-approval instructions, pending runs and branch SHAs below are historical. Use [Development state](DEVELOPMENT_STATE.md) for current publication evidence. Save continuity, earned campaign progression and physical-device acceptance remain open for the future v0.9.2 milestone.
+
 **Checkpoint date:** 2026-11-16. The continuation below supersedes the earlier run statuses. Use the PR's validation section for the latest commit and workflow receipts.
 **Status:** OWNER'S FINAL GO **NOT GIVEN**. The selected batch is source-staged in [draft PR #908](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/908), but it is **not yet a fully validated release candidate**. This is a continuing workstream, not a declaration that v0.9.2 was completed or released.
 

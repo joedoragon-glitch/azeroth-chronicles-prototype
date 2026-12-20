@@ -14,17 +14,18 @@ function arena(cls) {
   game.zone().props = [];
   game.zone().buildings = [];
   game.zone().npcs = [];
-  Object.assign(game.hero, { x: 500, y: 500, order: null, hp: 200, maxHp: 1000 });
+  Object.assign(game.hero, { x: 500, y: 1200, order: null, hp: 200, maxHp: 1000 });
   game.hero.skills.fill(8);
-  game.s.party = [game.unit('soldier', 520, 500)];
+  game.s.party = [game.unit('soldier', 520, 1200)];
   Object.assign(game.s.party[0], { hp: 100, maxHp: 1000 });
   game.s.mercyTime = 0;
   const enemy = game.makeEnemy(
     { species: 'goblin', name: 'Native skill fixture', level: 1,
       hp: 100000, damage: 0, gold: 0, xp: 0 },
-    { x: 580, y: 500 },
+    { x: 580, y: 1200 },
   );
   game.zone().enemies = [enemy];
+  assert(!game.inMillhavenSanctuary(), 'critical fixture uses lawful field ground');
   assert(game.damage(enemy, 1, 'hero'));
   return { game, enemy };
 }
@@ -34,9 +35,9 @@ function observe(game) {
   return JSON.stringify({
     hp: game.hero.hp, haste: game.hero.haste, shieldStance: game.hero.shieldStance,
     silence: game.hero.silenceField?.until,
-    ward: game.hero.wardUntil,
-    ally: [troop.hp, troop.rangerRallyUntil, troop.wardUntil],
-    enemy: [enemy.hp, enemy.x, enemy.y, enemy.cd, enemy.specialCd, enemy.weakenUntil,
+    ward: game.activeWard(game.hero)?.until,
+    ally: [troop.hp, troop.rangerRallyUntil, game.activeWard(troop)?.until],
+    enemy: [enemy.hp, enemy.x, enemy.y, enemy.cd, enemy.specialCd, game.weakenState(enemy),
       enemy.slow, enemy.slowStacks, enemy.tauntUntil, enemy.fractureUntil],
     shots: game.s.projectiles.map(p => [
       p.slot, p.damage, p.slow, p.rangerVolleySlow, p.push, p.tauntDuration, p.fractureDuration
@@ -50,8 +51,9 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
       const { game: original, enemy: eA } = arena(cls);
       const { game: enhanced, enemy: eB } = arena(cls);
       if (cls === 'mage' && slot === 3 && !charged) {
-        eA.rangedAim = {timer: 1, remaining: 1, max: 1, targetId: 'hero'};
-        eB.rangedAim = {timer: 1, remaining: 1, max: 1, targetId: 'hero'};
+        eA.species = eB.species = 'wraith';
+        assert(original.startNightSkill(eA, original.hero));
+        assert(enhanced.startNightSkill(eB, enhanced.hero));
       }
       let rolls = 0;
       enhanced._criticalPartyNative = Native.createSession(Critical, Levels, {

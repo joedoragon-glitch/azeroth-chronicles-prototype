@@ -31,7 +31,7 @@ for (const language of ['en', 'es']) {
   assert.equal(scope.Prototype.input.actionFor('Tab'), 'doctrine');
   moveKey('KeyM');
   assert(elements.get('modal').hidden === false, 'M opens the map directly');
-  assert(elements.get('modal-title').textContent.endsWith(' map'));
+  assert.equal(elements.get('modal-title').textContent, t('Greenwood Vale map', 'Mapa de Greenwood Vale'));
   assert(cancel.hidden, 'merely opening the map must not display Cancel');
   scope.Prototype.closeMenu();
   moveKey('KeyZ');
@@ -61,17 +61,19 @@ for (const language of ['en', 'es']) {
   assert(cancel.hidden, 'quest-only guidance must not display navigation Cancel');
   scope.Prototype.closeMenu();
 
+  const atlasButtons = () => elements.get('modal-description').querySelectorAll('button');
+  const clearRoute = () => elements.get('modal').children.find(c => c.className === 'atlas-tools').children.find(b => b.textContent === t('Clear route', 'Quitar ruta'));
   const startMapRoute = () => {
     scope.Prototype.closeMenu();
     elements.get('menu-button').click();
     menuButton(t('Map and travel routes', 'Mapa y rutas de viaje')).click();
-    const place = game.mapDestinations().find((site) =>
-      Math.hypot(game.hero.x - site.x, game.hero.y - site.y) > 350 &&
-      game.navigationTarget(site),
-    );
-    assert(place, 'a distant walkable authored destination exists');
-    menuButton((place.icon || '•') + ' ' + place.name).click();
-    const go = elements.get('modal-actions').children.find((b) => b.classList.contains('route-go'));
+    const place = game.mapDestinations().find(site => site.id === 'minor');
+    const pin = atlasButtons().find(b => !b.hidden && b.title === place.name);
+    assert(pin, 'walkable town pin is visible');
+    pin.click();
+    const card = elements.get('modal-actions');
+    card.children.find(b => b.className === 'atlas-choice' && b.textContent.includes(place.name))?.click();
+    const go = card.children.find(b => b.className === 'atlas-go');
     assert(go && !go.disabled, 'selected destination has an explicit Navigate action');
     go.click();
     assert(elements.get('modal').hidden);
@@ -93,7 +95,7 @@ for (const language of ['en', 'es']) {
   elements.get('menu-button').click();
   assert.equal(game.hero.order, originalOrder, 'opening menu does not cancel navigation');
   menuButton(t('Map and travel routes', 'Mapa y rutas de viaje')).click();
-  menuButton(t('Clear waypoint', 'Quitar ruta')); // Must be available after MAP navigation.
+  assert(clearRoute()); // Must be available after MAP navigation.
   scope.Prototype.closeMenu();
   assert.equal(game.hero.order, originalOrder, 'closing map does not cancel navigation');
 
@@ -152,15 +154,18 @@ for (const language of ['en', 'es']) {
   joystick.onpointerup({ pointerId: 901 });
   cancel.click();
 
-  // A deliberate world tap also takes over, even if the tapped ground is blocked.
+  // A deliberate ground hold also takes over, even if the tapped ground is blocked.
   startMapRoute();
   const canvas = elements.get('world');
   const touch = { pointerType: 'touch', button: 0, pointerId: 902,
     clientX: 190, clientY: 510, preventDefault() {} };
-  canvas.onpointerdown(touch);
-  canvas.onpointerup(touch);
+  canvas.onpointerdown({ ...touch, timeStamp: 0 });
+  canvas.onpointerup({ ...touch, timeStamp: 50 });
+  assert.equal(scope.Prototype.navigationState.autopilot, true, 'missed tap preserves route');
+  canvas.onpointerdown({ ...touch, timeStamp: 100 });
+  canvas.onpointerup({ ...touch, timeStamp: 450 });
   assert.equal(scope.Prototype.navigationState.autopilot, false,
-    'world tap takes over the navigation session');
+    'ground hold takes over the navigation session');
   assert(scope.Prototype.trackedWaypoint, 'new manual move does not dismiss the selected guide');
   cancel.click();
 
@@ -191,7 +196,7 @@ for (const language of ['en', 'es']) {
   startMapRoute();
   elements.get('menu-button').click();
   menuButton(t('Map and travel routes', 'Mapa y rutas de viaje')).click();
-  menuButton(t('Clear waypoint', 'Quitar ruta')).click();
+  clearRoute().click();
   assert.equal(game.hero.order, null);
   assert.equal(scope.Prototype.trackedWaypoint, null);
 

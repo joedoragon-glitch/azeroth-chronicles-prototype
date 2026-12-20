@@ -84,13 +84,14 @@ for (const form of ['normal', 'true']) {
     x: 1300, y: 1000, fromX: 1100, fromY: 1000,
     angle: 0, radius: 400, coefficient: 1,
   };
-  const hp = c.hero.hp;
+  const impactHp = () => c.targetHp ? c.targetHp(c.hero) : c.hero.hp;
+  const hp = impactHp();
   c.resolveArea(e, { ...area, kind: 'circle' });
-  assert(c.hero.hp < hp, 'ground pulse lands on its marked footprint');
-  const afterGround = c.hero.hp;
+  assert(impactHp() < hp, 'ground pulse lands on its marked footprint');
+  const afterGround = impactHp();
   for (const kind of ['line', 'cone', 'sector'])
     c.resolveArea(e, { ...area, kind });
-  assert.equal(c.hero.hp, afterGround,
+  assert.equal(impactHp(), afterGround,
     'physically directed attacks never bypass blocking terrain');
 }
 // The original #902 audit also established that captain acquisition is not
@@ -249,7 +250,27 @@ for (const [key, oldRange] of Object.entries({
   for (const p of game.s.projectiles)
     close(p.speed * p.life, R.attacks.crypt[1].volleyReach,
       'real arrow travel equals the range projected by its warning');
-  assert.equal(FX.warningShapes(a, []).length, 3, 'all three lanes are warned');
+  const lanes = FX.warningShapes(a, []);
+  assert.equal(lanes.length, 3, 'all three lanes are warned');
+  for (const lane of lanes)
+    close(Math.hypot(lane[8].x - a.fromX, lane[8].y - a.fromY), 780 + 22,
+      'Crypt warning tip includes the projectile radius');
+  assert.equal(R.volleyReach({ kind: 'volley' }), 780, 'legacy Crypt telegraph');
+  const supply = new C('normal', 'paladin', () => 0.9);
+  supply.enter('supply-vale');
+  supply.s.party = [];
+  const captain = supply.zone().enemies.find(u => u.roomCaptain);
+  Object.assign(supply.hero, { x: captain.x + 100, y: captain.y });
+  supply.random = () => 0.75;
+  assert(supply.startCaptainAttack(captain, supply.hero));
+  const tracking = captain.telegraph;
+  assert(tracking.tracking && tracking.index === 3);
+  assert(supply.companionDangerShapes().some(shape => shape.source === captain &&
+    shape.shape === 'cone' && shape.radius === 1008), 'tracking danger uses its own reach');
+  close(FX.warningShapes(tracking, [])[0][8].x - captain.x, 1008 + 22, 'tracking warning tip');
+  supply.resolveAttack(captain);
+  const [shot] = supply.s.projectiles;
+  close(shot.speed * shot.life, 1008, 'tracking flight preserves the authored range');
 
   e = enemy('citadel');
   a = game.buildBossAttack(e, 0, game.hero, true).first;

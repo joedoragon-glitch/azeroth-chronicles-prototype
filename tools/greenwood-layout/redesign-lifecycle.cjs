@@ -85,9 +85,19 @@ for (const [name, raw] of fixtures.saves) {
     const g = C.restore(raw, rng(0x47564102)),
       once = g.snapshot();
     check('input untouched', input === JSON.stringify(raw));
-    check('progress preserved', equal(progress(raw), progress(once)), {
+    // Historical fixtures predate the two tutorial records. Require their
+    // exact initial values while still comparing every prior quest and payout.
+    const expected = progress(raw);
+    expected.quests = { ...raw.quests };
+    for (const id of ['quest-tutorial-board', 'quest-tutorial-gather'])
+      if (!Object.hasOwn(expected.quests, id))
+        expected.quests[id] = {
+          active: id === 'quest-tutorial-board' && raw.quests['quest-barracks']?.paid === true,
+          count: 0, done: false, paid: false,
+        };
+    check('progress preserved', equal(expected, progress(once)), {
       changed: Object.keys(progress(raw)).filter(
-        (k) => !equal(progress(raw)[k], progress(once)[k]),
+        (k) => !equal(expected[k], progress(once)[k]),
       ),
     });
     const twice = C.restore(once, rng(0x47564102)).snapshot();

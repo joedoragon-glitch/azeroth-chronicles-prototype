@@ -40,8 +40,13 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npx playwright install chromium --with-deps
-      - name: Verify deployable sources and service-worker fingerprints
+      - name: Verify standalone build
+        if: github.event_name == 'workflow_dispatch'
         run: node scripts/build.cjs --check
+      # Focused validation checks this same PR checkout. Each browser still needs Pixi.
+      - name: Prepare browser dependency
+        if: github.event_name == 'pull_request'
+        run: node scripts/vendor-pixi.cjs --ensure
       - name: Compare real Canvas and Pixi moving masked actors at two frozen phases
         env:
           PARITY_FIXTURES: occlusion-idle

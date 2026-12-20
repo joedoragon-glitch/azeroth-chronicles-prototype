@@ -14,15 +14,15 @@ try {
     g.s.party = [];
     g.s.mercyTime = 0;
     g.s.valeFieldAwakened = true;
-    Object.assign(g.hero, { x: 500, y: 500, order: null });
+    Object.assign(g.hero, { x: 500, y: 1200, order: null });
     g.zone().props = [];
     g.zone().buildings = [];
-    const unit = g.unit('soldier', 590, 500);
+    const unit = g.unit('soldier', 590, 1200);
     g.s.party = [unit];
     const foe = g.makeEnemy(
       { species: 'goblin', name: 'Hostile for song', level: 1,
         hp: 10000, damage: 0, gold: 0, xp: 0 },
-      { x: 590, y: 500 },
+      { x: 590, y: 1200 },
     );
     foe.aggro = true;
     foe.returning = false;
@@ -59,12 +59,12 @@ try {
   assert.equal(songEffects.length,1);
   assert.equal(songEffects[0].allies,1);
   const boon = g.rogueSongBoon(unit,'quickstep');
-  assert(boon.move <= 0.12 && boon.recovery <= 0.08);
+  assert(boon.move === 0.12 && boon.recovery === 0.06);
   g.hero.cd[1] = 0;
   assert.equal(g.cast(2, foe.id, true), true,'charged family available');
-  assert(Math.abs(g.rogueSongBoon(unit,'quickstep').move - 0.20) < 1e-8,
+  assert(Math.abs(g.rogueSongBoon(unit,'quickstep').move - 0.30) < 1e-8,
     'normal and charged movement bonuses add while both last');
-  assert(Math.abs(g.cooldownRecoveryElapsed(unit,1) - 1.13) < 1e-8,
+  assert(Math.abs(g.cooldownRecoveryElapsed(unit,1) - 1.16) < 1e-8,
     'normal and charged generic cooldown recovery contributions add');
   const earlySave = g.snapshot();
   assert(!JSON.stringify(earlySave).includes('quickstep'),
@@ -86,14 +86,14 @@ try {
     g.cooldownRecoveryElapsed(g.hero,1), 'Rogue specials recover faster than her basic');
   assert(g.cooldownRecoveryElapsed(unit,1,false,true) >
     g.cooldownRecoveryElapsed(unit,1,false,false),'special-only acceleration');
-  assert(Math.abs(g.cooldownRecoveryElapsed(unit,1,false,true)-1.25)<1e-8,
-    'tap Quickstep and tap Borrowed Time contribute exactly 25%');
+  assert(Math.abs(g.cooldownRecoveryElapsed(unit,1,false,true)-1.28)<1e-8,
+    'both Quicksteps and tap Borrowed Time contribute exactly 28%');
   g.hero.cd[5] = 0;
   assert.equal(g.cast(6,foe.id,true),true,'charged Skill 6 stacks with both tap songs');
-  assert(Math.abs(g.cooldownRecoveryElapsed(unit,1,false,true)-1.43)<1e-8,
-    'all three song contributions exceed the old arbitrary 25% cap');
+  assert(Math.abs(g.cooldownRecoveryElapsed(unit,1,false,true)-1.46)<1e-8,
+    'four song contributions add below the B1 recovery ceiling');
   assert.equal(g.cast(6,foe.id),false);
-  g.s.time += 9;
+  g.s.time += 12.1;
   assert.equal(g.rogueSongBoon(unit,'quickstep'),null);
   assert.equal(g.rogueSongBoon(unit,'borrowedTime'),null);
   assert.equal(g.cooldownRecoveryElapsed(unit,1),1);
@@ -103,16 +103,17 @@ try {
   g.hero.cd[6] = 0;
   const priorEnemyAttack = foe.damage, previousUnitDamage = unit.damage;
   assert.equal(g.cast(7,foe.id),true);
-  assert(foe.weakenUntil > g.s.time && foe.weakenFraction > 0);
-  assert(g.rogueSongBoon(unit,'firmFooting')?.outgoing === 0.05);
-  assert.equal(g.rogueSongBoon(g.hero,'firmFooting')?.outgoing, 0.05);
+  assert.equal(g.weakenState(foe).count, 2);
+  assert(g.weakenState(foe).until > g.s.time);
+  assert(g.rogueSongBoon(unit,'firmFooting')?.outgoing === 0.15);
+  assert.equal(g.rogueSongBoon(g.hero,'firmFooting')?.outgoing, 0.15);
   assert.equal(unit.damage,previousUnitDamage,'no permanent stat modification');
   assert.equal(foe.damage,priorEnemyAttack,'hostile native attack untouched');
   assert(Reference.describe(g,7)?.charge.metrics.some((m)=>m.key==='outgoing'));
   g.hero.cd[6] = 0;
   assert.equal(g.cast(7,foe.id,true),true);
-  assert(Math.abs(g.rogueSongBoon(unit,'firmFooting').outgoing - 0.13) < 1e-8,
-    'normal +5% and charged +8% outgoing bonuses combine');
+  assert(Math.abs(g.rogueSongBoon(unit,'firmFooting').outgoing - 0.37) < 1e-8,
+    'normal +15% and charged +22% outgoing bonuses combine');
   // Prior Skill 7 knockbacks can put the heroine beyond the next song's
   // friendly radius. Move into the real footprint before testing self-buffs.
   g.hero.x = foe.x - 80;
@@ -153,20 +154,20 @@ try {
   const hitBefore = foe.hp;
   assert.equal(g.cast(8,foe.id),true);
   assert(foe.hp < hitBefore);
-  assert(Math.abs(g.criticalPartyChance(unit.id)-chanceBefore-0.04) < 1e-8);
-  assert(Math.abs(g.criticalPartyChance('hero')-heroChance-0.04) < 1e-8,
+  assert(Math.abs(g.criticalPartyChance(unit.id)-chanceBefore-0.08) < 1e-8);
+  assert(Math.abs(g.criticalPartyChance('hero')-heroChance-0.08) < 1e-8,
     'Finale grants Rogue the same temporary critical chance as companions');
   assert(g.rogueCompanionSpecialDamage(unit,100) > 100);
   g.hero.cd[7] = 0;
   assert.equal(g.cast(8,foe.id,true),true);
-  assert(Math.abs(g.rogueSongBoon(unit,'finale').criticalChance - 0.10) < 1e-8,
+  assert(Math.abs(g.rogueSongBoon(unit,'finale').criticalChance - 0.20) < 1e-8,
     'both distinct Finale critical opportunities combine');
   // Skill 5: ephemeral two-station ceiling, no benefit outside footprints,
   // and direct native slow pulses rather than a new permanent actor.
   g.hero.cd[4] = 0;
   assert.equal(g.cast(5,foe.id),true);
-  assert(g.rogueStationProtection(unit)?.resistance === 0.25);
-  assert(g.rogueStationProtection(g.hero)?.resistance === 0.25);
+  assert(g.rogueStationProtection(unit)?.resistance === 0.35);
+  assert(g.rogueStationProtection(g.hero)?.resistance === 0.35);
   const originalLine = g.line;
   let heroSightlineChecks = 0;
   g.line = function(from, to, ...args) {
@@ -174,11 +175,11 @@ try {
     return originalLine.call(this, from, to, ...args);
   };
   for (let i = 0; i < 40; i++)
-    assert(g.rogueStationProtection(g.hero)?.resistance === 0.25);
+    assert(g.rogueStationProtection(g.hero)?.resistance === 0.35);
   assert.equal(heroSightlineChecks, 0,
     'unchanged hero position/time reuses the prior sightline result');
   g.hero.x += 1;
-  assert(g.rogueStationProtection(g.hero)?.resistance === 0.25);
+  assert(g.rogueStationProtection(g.hero)?.resistance === 0.35);
   assert(heroSightlineChecks <= 2, 'one position change checks at most two stations');
   g.hero.x -= 1;
   g.line = originalLine;
@@ -186,19 +187,20 @@ try {
   assert(foe.slow > 0);
   g.hero.cd[4] = 0;
   assert.equal(g.cast(5,foe.id,true),true);
-  assert(Math.abs(g.rogueStationProtection(unit).resistance - 0.65) < 1e-8,
+  assert(Math.abs(g.rogueStationProtection(unit).resistance - 0.85) < 1e-8,
     'overlapping normal and charged station Slow protection adds');
-  assert(g.rogueStationProtection(g.hero)?.ward === 0.06);
+  assert(g.rogueStationProtection(g.hero)?.ward === 0.12);
   const savedStation = g.snapshot();
   assert(!JSON.stringify(savedStation).includes('pulseDamage'));
-  unit.x += 400;
+  unit.x = g.hero.x + 400;
   assert.equal(g.rogueStationProtection(unit),null);
-  unit.x -= 400;
+  unit.x = g.hero.x + 20;
   g.hero.x -= 400;
-  assert.equal(g.rogueStationProtection(g.hero),null,
-    'station self-protection ceases immediately on exit');
+  assert.equal(g.rogueStationProtection(g.hero).ward, 0.12,
+    'the mobile field follows its performer');
+  assert.equal(g.rogueStationProtection(unit), null, 'ally left behind loses both fields');
   g.hero.x += 400;
-  assert(g.rogueStationProtection(g.hero), 'station protects on re-entry');
+  assert(g.rogueStationProtection(g.hero), 'performer remains protected while moving');
   // Empty legal hostile range never yields a free party boon or consumes CD.
   g.zone().enemies = [];
   g.hero.cd[1]=0;
@@ -228,7 +230,7 @@ try {
   const many = fresh(), partyGame = many.g;
   partyGame.hero.skills[4] = 1;
   for (let i = 0; i < 4; i++) {
-    const ally = partyGame.unit('soldier', 595 + i * 4, 500);
+    const ally = partyGame.unit('soldier', 595 + i * 4, 1200);
     partyGame.s.party.push(ally);
   }
   assert(partyGame.cast(5, many.foe.id, true));
@@ -332,7 +334,7 @@ try {
     assert.equal(receipt.y,h.y);
     assert.equal(receipt.radius,radius);
     assert.equal(sample.g.rogueSongBoon(h,'firmFooting')?.outgoing,
-      charged?0.08:0.05,'performer retains damage buff after target displacement');
+      charged?0.22:0.15,'performer retains damage buff after target displacement');
     assert(sample.foe.x>=prior,'enemy push must not move primary toward Rogue');
   }
   // Every performance needs a lawful hostile within Rogue's own area.
@@ -362,9 +364,107 @@ try {
       'Skill '+slot+' charged guidance names Rogue');
   }
   const skill5Guide=Reference.describe(g,5);
-  assert(skill5Guide.note.includes('even if they enter after placement'));
+  assert(skill5Guide.note.includes('even if they enter after activation'));
   assert(skill5Guide.tap.metrics.some(m=>m.key==='duration'&&
-    m.label==='Station lifetime'));
+    m.label==='Field duration' && m.value === g.roguePerformanceAtRank(5, false).seconds));
+
+  // Exercise the same callbacks as Character > Skill journal, including
+  // preview-only actions. Browsing a rank must never train or mutate the hero.
+  for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
+    const game = new Campaign('normal', cls, () => 0.9);
+    let page;
+    const menus = require('../src/prototype/menus').create({
+      Campaign, D: Campaign.data, getGame: () => game,
+      action: (label, run, detail, disabled) => ({ label, run, detail, disabled }),
+      openMenu: (title, description, actions) => { page = { title, description, actions }; },
+      closeMenu: () => {},
+    });
+    for (let rank = 1; rank <= 8; rank++) {
+      game.hero.skills.fill(rank);
+      const before = game.snapshot();
+      menus.skillBook();
+      const list = page.actions;
+      for (let slot = 1; slot <= 8; slot++) {
+        list[slot - 1].run();
+        const { summary, sections, note } = page.description;
+        assert.doesNotMatch(note, /prototype|owner review|receipt|provisional/i);
+        assert.equal(sections.length, slot === 1 ? 4 : 3);
+        assert.equal(sections.at(-1).text.includes('independently'), game.independentSkillForms(slot));
+        if (rank < 8) {
+          assert.equal(summary.includes('Automatic basics'), slot === 1);
+          page.actions[0].run();
+          assert.deepEqual(page.description.sections.map(s => s.rows),
+            Reference.changes(game, slot).map(s => s.rows));
+        }
+      }
+      assert.deepEqual(game.snapshot(), before);
+    }
+
+    // Buy every lesson through the NPC callbacks. Derive expected rows from
+    // the actual ranks before and after payment, not the preview generator.
+    game.hero.skills.fill(0);
+    game.hero.skills[0] = 1;
+    game.hero.gold = 100000;
+    const families = Object.keys(R.teachers);
+    for (const family of families) game.s.rescued[family] = true;
+    for (let slot = 1; slot <= 8; slot++) {
+      for (let rank = slot === 1 ? 1 : 0; rank < 8; rank++) {
+        const family = families.find(id => R.teachers[id].maxRank > rank &&
+          R.teachers[id][rank ? 'train' : 'learn'].includes(slot));
+        const before = rank && Reference.describe(game, slot);
+        const gold = game.hero.gold, cost = game.skillTrainingCost(slot, rank);
+        menus.teacher({ family, name: game.boss(family).captive });
+        page.actions.find(a => a.label === 'Hero skills').run();
+        const choice = page.actions.find(a => a.detail.startsWith('Skill ' + slot + ' ·'));
+        assert(!choice.disabled);
+        choice.run();
+        const preview = page.description;
+        assert.equal(game.hero.gold, gold);
+        assert.equal(game.hero.skills[slot - 1], rank);
+        assert(page.actions[0].label.endsWith(' · ' + cost + ' crowns'));
+        assert(!page.actions[0].disabled);
+        if (!rank && slot === 2)
+          assert.equal(preview.note.includes('trained as Ringleaders'), cls !== 'rogue');
+        page.actions[0].run();
+        assert.equal(game.hero.gold, gold - cost);
+        assert.equal(game.hero.skills[slot - 1], rank + 1);
+        const after = Reference.describe(game, slot);
+        for (const form of ['auto', 'tap', 'charge'].filter(key => after[key])) {
+          const displayed = preview.sections.find(block => block.title === after[form].title);
+          const expected = after[form].metrics.flatMap(metric => {
+            const old = rank && before[form].metrics.find(m => m.key === metric.key);
+            if (old && Reference.value(old) === Reference.value(metric)) return [];
+            return [{ label: metric.label, value:
+              (old ? Reference.value(old) + ' → ' : '') + Reference.value(metric) }];
+          });
+          assert.deepEqual(displayed.rows, expected, [cls, slot, rank, form].join('/'));
+        }
+        if (rank + 1 === R.teachers[family].maxRank)
+          assert(page.actions.find(a => a.detail.startsWith('Skill ' + slot + ' ·')).disabled);
+      }
+    }
+  }
+  console.log('PASS 256 Journal entries, 224 rank previews and 252 NPC lessons with actual costs and effects');
+  // The bell's secondary damage follows each beat of the live combo.
+  for (const rank of [1, 8]) {
+    const { g: game, foe: primary } = fresh();
+    game.hero.skills[0] = rank;
+    const second = { ...primary, id: 'second', x: primary.x + 10 };
+    game.zone().enemies.push(second);
+    const metrics = Reference.describe(game, 1).auto.metrics;
+    const hits = [];
+    game.damage = (target, amount) => { hits.push([target.id, amount]); return true; };
+    for (let beat = 0; beat < 3; beat++) {
+      game.hero.basicCd = 0;
+      assert(game.castRogueBasic(primary.id));
+      for (const [enemy, key] of [[primary, 'comboDamage'], [second, 'splashDamage']]) {
+        const [id, actual] = hits.shift();
+        assert.equal(id, enemy.id);
+        assert(Math.abs(metrics.find(m => m.key === key).value[beat] - actual) < 1e-7);
+      }
+      assert.equal(hits.length, 0);
+    }
+  }
 
   // Audit actual effect consumption, not merely the presence of buff records.
   {
@@ -376,7 +476,7 @@ try {
     const previous=sample.foe.hp;
     assert(campaign.castRogueBasic(sample.foe.id));
     const actual=previous-sample.foe.hp;
-    const expected=(campaign.power()+12)*R.rogueHeroFoundation.basic.primaryMultiplier*1.05;
+    const expected=(campaign.power()+12)*R.rogueHeroFoundation.basic.primaryMultiplier*1.15;
     assert(Math.abs(actual-expected)<1e-6,
       'Skill 1 heroine refrain actually increases her automatic basic hit');
   }
@@ -411,8 +511,8 @@ try {
     const sample=fresh(), campaign=sample.g, hero=campaign.hero,
       ally=sample.unit, form=R.roguePerformances[4][charged?'charged':'tap'];
     hero.skills[3]=1;
-    hero.hp-=20;
-    ally.hp-=20;
+    hero.hp *= 0.5;
+    ally.hp *= 0.5;
     const beforeHero=hero.hp, beforeAlly=ally.hp;
     assert(campaign.cast(4,sample.foe.id,charged));
     for(let second=0;second<form.seconds;second++){
@@ -437,7 +537,7 @@ try {
     const second=sample.foe.hp;
     assert(campaign.damage(sample.foe,100,'hero'));
     const unbuffed=second-sample.foe.hp;
-    assert(Math.abs(buffed/unbuffed-1.05)<1e-6,
+    assert(Math.abs(buffed/unbuffed-1.15)<1e-6,
       'Skill 7 heroine damage multiplier applies in the shared damage resolver');
   }
   {
@@ -445,20 +545,20 @@ try {
     hero.skills[7]=1;
     const beforeChance=campaign.criticalPartyChance('hero');
     assert(campaign.cast(8,sample.foe.id));
-    assert(Math.abs(campaign.criticalPartyChance('hero')-beforeChance-.04)<1e-8);
+    assert(Math.abs(campaign.criticalPartyChance('hero')-beforeChance-.08)<1e-8);
     const first=sample.foe.hp;
     assert(campaign.damage(sample.foe,100,'hero'));
     const special=first-sample.foe.hp;
     const second=sample.foe.hp;
     assert(campaign.damage(sample.foe,100,'hero',{automaticBasic:true}));
     const basic=second-sample.foe.hp;
-    assert(Math.abs(special/basic-1.04)<1e-6,
+    assert(Math.abs(special/basic-1.12)<1e-6,
       'Skill 8 heroine bonus affects special hits but not automatic basics');
   }
   // Non-Rogue classes retain their exact original cooldown/movement behavior.
   for(const cls of ['paladin','mage','ranger']) {
     const normal = new Campaign('normal',cls,()=>0.9);
-    const native = normal.unit('soldier',500,500);
+    const native = normal.unit('soldier',500,1200);
     assert.equal(normal.companionRallyMoveSpeed(native,230),
       normal.companionMoveSpeed(230));
     assert.equal(normal.cooldownRecoveryElapsed(native,1,false,true),1);

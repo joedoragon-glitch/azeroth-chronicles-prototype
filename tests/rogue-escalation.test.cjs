@@ -2,6 +2,14 @@
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine');
 
+function settleExtended(c, e) {
+  for (let tick = 0; tick < 4000; tick++) {
+    const result = c.tacticalBeginExtendedRetreat(e);
+    if (result !== null) return result;
+    c.s.time += 0.05;
+  }
+  throw Error('extended retreat failed to settle within fixture budget');
+}
 function encounter(region = 'vale', roll = 0.25) {
   const c = new Campaign('normal', 'paladin', () => roll);
   c.s.zone = region;
@@ -46,6 +54,10 @@ function encounter(region = 'vale', roll = 0.25) {
   });
   c._tacticalPartyTargets = new Map(c.s.party.map(u => [u.id, a.id]));
   c.route = (_actor, destination) => [{ x: destination.x, y: destination.y }];
+  c.advanceBudgetedRoute = (_actor, destination) => ({
+    pending: false, path: [{ x: destination.x, y: destination.y }], state: null
+  });
+  c.clearSegment = () => true; // synthetic direct fixture only
   return { c, z, a, b, add };
 }
 
@@ -55,12 +67,12 @@ function encounter(region = 'vale', roll = 0.25) {
   const far = add(2400, 'normal');
   z.enemies.push(far);
   assert(!c.tacticalRegroupCandidates(a).includes(far), 'distant ally beyond local awareness');
-  assert(c.tacticalBeginExtendedRetreat(a), 'known occupied home available');
+  assert.equal(settleExtended(c, a), true, 'known occupied home available');
   const state = c.tacticalRogueRegroup(a);
   assert.equal(state.phase, 'extended');
   assert.equal(state.allyId, far.id);
   assert.equal(state.destination.x, far.home.x);
-  assert(c.tacticalBeginExtendedRetreat(b), 'second defender can choose same distant ally');
+  assert.equal(settleExtended(c, b), true, 'second defender can choose same distant ally');
   assert.equal(c.tacticalRogueRegroup(b).destination.x, far.home.x);
   assert.equal(c.tacticalRogueRegroup(b).allyId, far.id,
     'coordination keeps the actual living refuge, not the guiding Ringleader');
@@ -83,7 +95,7 @@ console.log('PASS paired ringleaders can reach an occupied outpost beyond 750');
 {
   const { c, z, a, add } = encounter();
   z.enemies.push(add(250, 'normal'));
-  assert(c.tacticalBeginExtendedRetreat(a));
+  assert.equal(settleExtended(c, a), true);
   c._tacticalRogueNext = new Map([[a.id, c.s.time + 20]]);
   let moveGoal = null;
   c.follow = (actor, destination) => {
@@ -332,7 +344,7 @@ console.log('PASS the three-defender branch of the 50/50 roll');
     else { a.captain = true; a.captainProfile = 'supply-vale'; }
     const ordinary = add(1580, 'normal');
     z.enemies.push(ordinary);
-    assert(c.tacticalBeginExtendedRetreat(a),
+    assert.equal(settleExtended(c, a), true,
       role + ' must be able to seek an occupied post held by an ordinary monster');
     const state = c.tacticalRogueRegroup(a);
     assert.equal(state.allyId, ordinary.id);
@@ -435,7 +447,7 @@ console.log('PASS healthy monsters do not flee a solo hero solely because of lev
   otherBoss.type = 'boss';
   otherBoss.family = 'mire';
   z.enemies.push(otherBoss);
-  assert(c.tacticalBeginExtendedRetreat(a), 'another living boss may be a nearby refuge');
+  assert.equal(settleExtended(c, a), true, 'another living boss may be a nearby refuge');
   assert.equal(c.tacticalRogueRegroup(a).allyId, otherBoss.id);
   const { c: distant, z: area, a: leader, add: make } = encounter();
   area.enemies = [leader];
@@ -547,6 +559,8 @@ console.log('PASS withdrawal covering actions and supported dash releases stay d
   // Vale position rather than treating every straight line as a legal path.
   const { c, z, a, add } = encounter();
   c.route = Campaign.prototype.route.bind(c);
+  c.advanceBudgetedRoute = Campaign.prototype.advanceBudgetedRoute.bind(c);
+  c.clearSegment = Campaign.prototype.clearSegment.bind(c);
   c.follow = Campaign.prototype.follow.bind(c);
   z.enemies = [a];
   let chosen = null;
@@ -554,7 +568,7 @@ console.log('PASS withdrawal covering actions and supported dash releases stay d
     const occupant = add(x, 'normal');
     z.enemies = [a, occupant];
     c._tacticalExtendedSearchAfter?.delete(a.id);
-    if (c.tacticalBeginExtendedRetreat(a)) {
+    if (settleExtended(c, a)) {
       chosen = occupant;
       break;
     }
@@ -663,14 +677,14 @@ console.log('PASS only occupied posts can serve as territorial refuge');
   const { c, z, a, add } = encounter();
   z.enemies.push(add(2400, 'normal'));
   let probes = 0;
-  c.route = () => { probes++; return []; };
-  assert.equal(c.tacticalBeginExtendedRetreat(a), false, 'unreachable post rejected');
+  c.advanceBudgetedRoute = () => { probes++; return { pending: false, path: [], state: null }; };
+  assert.equal(settleExtended(c, a), false, 'unreachable post rejected');
   assert(probes > 0);
   const first = probes;
   assert.equal(c.tacticalBeginExtendedRetreat(a), false);
   assert.equal(probes, first, 'blocked route probing is rate-limited');
   c.s.time += 5.1;
-  assert.equal(c.tacticalBeginExtendedRetreat(a), false);
+  assert.equal(settleExtended(c, a), false);
   assert(probes > first, 'new route may be considered after bounded pause');
 }
 console.log('PASS unreachable territorial paths do not trigger unbounded route probes');
@@ -678,7 +692,7 @@ console.log('PASS unreachable territorial paths do not trigger unbounded route p
 {
   const { c, z, a, add } = encounter();
   z.enemies.push(add(2400, 'normal'));
-  assert(c.tacticalBeginExtendedRetreat(a));
+  assert.equal(settleExtended(c, a), true);
   assert.equal(c.hawkRetreatKind(a), 'regroup',
     'extended withdrawal remains interruptible by the established Ranger counter');
   assert(c.hawkInterruptRetreat(a, 'regroup', 2));
@@ -718,12 +732,12 @@ console.log('PASS repeated guardian replenishment remains bounded in memory and 
   const far = add(2400, 'normal');
   z.enemies.push(third, far);
   assert.equal(c.tacticalLocalSupport(b), 3, 'three local bodies before withdrawal');
-  assert(c.tacticalBeginExtendedRetreat(a));
+  assert.equal(settleExtended(c, a), true);
   assert.equal(c.tacticalLocalSupport(b), 2,
     'a retreating defender is no longer counted as stationary local support');
   assert(!c.tacticalRegroupCandidates(b).includes(a),
     'a moving Ringleader cannot be mistaken for ordinary local regroup support');
-  assert(c.tacticalBeginExtendedRetreat(b),
+  assert.equal(settleExtended(c, b), true,
     'explicit distant coordination remains available despite local exclusion');
   assert.equal(c.tacticalRogueRegroup(b).allyId, far.id);
 }

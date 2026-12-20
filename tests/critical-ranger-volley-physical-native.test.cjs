@@ -12,7 +12,7 @@ function arena() {
   for (const k of ['props', 'buildings', 'npcs', 'enemies']) g.zone()[k] = [];
   g.s.party = [];
   Object.assign(g.hero, {
-    x: 500, y: 500, hp: 1000, maxHp: 1000, mp: 10000,
+    x: 500, y: 1200, hp: 1000, maxHp: 1000, mp: 10000,
     skills: Array(8).fill(8), cd: Array(8).fill(0),
     chargedCd: Array(8).fill(0), order: null,
   });
@@ -20,10 +20,11 @@ function arena() {
   const enemy = g.makeEnemy(
     { species: 'goblin', name: 'Ranger physical target', level: 1,
       hp: 1000000, damage: 0, xp: 0, gold: 0 },
-    { x: 780, y: 500 },
+    { x: 780, y: 1200 },
   );
   enemy.hp = enemy.maxHp = 1000000;
   g.zone().enemies = [enemy];
+  assert(!g.inMillhavenSanctuary() && !g.inMillhavenSanctuary(enemy), 'combat fixture outside Millhaven sanctuary');
   g.engage(enemy);
   return { g, enemy };
 }
@@ -75,3 +76,26 @@ for (const [slot, charged, lever] of [[2, true, 'slowDuration'], [5, false, 'dam
   }
 }
 console.log('PASS Ranger physical critical volleys: no early hits, one receipt, normal collision');
+
+/* #934: actual Rapid Arrows release timing and individual snapshot isolation. */
+{
+  const { g, enemy } = arena();
+  assert(g.cast(1, enemy.id, false));
+  const shots = [...g.s.projectiles];
+  assert.equal(shots.length, 3);
+  assert.equal(shots[0].weakenAtRelease, 1);
+  assert.equal(shots[1].weakenAtRelease, undefined);
+  assert.equal(shots[2].weakenAtRelease, undefined);
+  g.applyWeaken(g.hero, 2, 10);
+  g.updateProjectiles(.09);
+  g.updateProjectiles(.01);
+  assert.equal(shots[1].weakenAtRelease, .8);
+  assert.equal(shots[2].weakenAtRelease, undefined);
+  g.clearWeaken(g.hero);
+  g.updateProjectiles(.1);
+  g.updateProjectiles(.01);
+  assert.equal(shots[2].weakenAtRelease, 1);
+  for (let i = 0; i < 50 && g.s.projectiles.length; i++) g.updateProjectiles(.05);
+  assert.equal(g.s.projectiles.length, 0);
+}
+console.log('PASS #934 actual Rapid Arrows independent Weaken release receipts');

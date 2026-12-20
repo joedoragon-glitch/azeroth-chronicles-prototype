@@ -88,8 +88,10 @@ game = new Campaign('normal', 'paladin');
 catalog.supplier({ kind: 'supplies', name: 'Town Supplies', family: 'vale' }, back);
 assert.equal(opened.view, 'npc-service-catalog');
 assert(
-  opened.actions.some((a) => a.label.includes('Ranger field support')),
-  'specialized supplier services remain reachable',
+  opened.actions.some(a => a.label === 'My inventory' && !a.disabled) &&
+    opened.actions.some(a => a.label.includes('Gather resources')) &&
+    !opened.actions.some(a => a.label.includes('Ranger field support')),
+  'inventory and gathering replace obsolete healing advice',
 );
 game.zone().buildings.push({ id: 'design-audit-barracks', progress: 4, full: false });
 catalog.barracksMenu({ id: 'design-audit-barracks' }, back);

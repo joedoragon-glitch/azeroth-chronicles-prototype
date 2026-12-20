@@ -46,15 +46,23 @@ const server = http.createServer((req, res) => {
     });
     const page = await context.newPage();
     await page.goto(
-      'http://127.0.0.1:' + server.address().port + '/' + (webkit ? 'phone.html' : 'index.html'),
+      'http://127.0.0.1:' + server.address().port + '/' + (webkit ? 'phone-game.html' : 'index.html'),
     );
     await page.waitForFunction(() => window.Prototype);
-    await require('./helpers/language-browser.cjs').selectEnglish(page);
-    await page.keyboard.press('f');
-    await page.keyboard.press('f');
-    await page.waitForFunction(() => document.querySelector('#modal').hidden);
+    await page.locator('#language-welcome [data-language=en]').click();
+    await page.locator('#title-new').click();
+    await page.getByRole('button', { name: /paladin/i }).first().click();
+    await page.locator('#modal-actions button.menu-primary').click();
+    await page.waitForFunction(() => Prototype.started && !Prototype.sceneLoading &&
+      document.querySelector('#modal').hidden);
     await page.evaluate(() => {
       const g = Prototype.game;
+      const opening = g.makeEnemy({ species: 'goblin', name: 'Opening', level: 1,
+        hp: 1, damage: 0, gold: 0, xp: 0 }, { x: g.hero.x + 40, y: g.hero.y });
+      g.zone().enemies.push(opening);
+      g.damage(opening, opening.maxHp + 10);
+      g.castMovementBasic = () => false;
+      g.rollSkillBlock = () => 0.99;
       g.zone().props = [];
       g.zone().npcs = [];
       g.zone().nodes = [];
@@ -71,14 +79,14 @@ const server = http.createServer((req, res) => {
         const selectedAtCast = this.selectedHeroTarget()?.id ?? null;
         const manualAtCast = this.manualHeroTargetId ?? null;
         const result = cast.call(this, slot, target, charged, ...rest);
-        if (result)
+        if (result && !rest[1])
           __cooldownCasts.push({
             slot,
             targetId: target ?? null,
             selectedAtCast,
             manualAtCast,
             charged: !!charged,
-            cd: this.hero.cd[slot - 1],
+            cd: (charged ? this.hero.chargedCd : this.hero.cd)[slot - 1],
             mp: this.hero.mp,
           });
         return result;
@@ -127,7 +135,9 @@ const server = http.createServer((req, res) => {
               g.s.party = cls === 'ranger' && slot === 4 ? [g.unit('soldier', 620, 900)] : [];
               h.talents = [0, rank, 0, 0];
               h.cd = Array(8).fill(0);
-              h.cd[slot - 1] = 5;
+              h.chargedCd = Array(8).fill(0);
+              h.chargedCd[slot - 1] = 5;
+              g.clearTransientHeroEffects();
               const e = g.makeEnemy(
                 {
                   species: 'goblin',
@@ -141,6 +151,7 @@ const server = http.createServer((req, res) => {
                 { x: 680, y: 900 },
               );
               g.zone().enemies = [e];
+              if (cls === 'mage' && slot === 3) e.rangedAim = {remaining: 3, max: 3, targetId: 'hero'};
               g.s.heroTarget = e.id;
               g.s.projectiles = [];
               window.__cooldownCasts = [];
@@ -149,26 +160,21 @@ const server = http.createServer((req, res) => {
             { cls, rank, slot },
           );
           await press(slot);
+          await page.waitForFunction(() => Prototype.queuedChargePresentation()
+            .some(request => request.charged));
           const waiting = await page.evaluate(() => Prototype.chargePresentation());
-          assert(
-            waiting?.waiting && waiting.progress === 0,
-            'queued charge does not preload its hold: ' +
-              JSON.stringify({ cls, rank, slot, waiting }),
-          );
+          assert(waiting?.waiting && waiting.progress === 0, JSON.stringify({ cls, rank, slot, waiting }));
           assert.equal(await page.evaluate(() => __cooldownCasts.length), 0);
-          await page.evaluate((slot) => {
-            Prototype.game.hero.cd[slot - 1] = 0.05;
-          }, slot);
-          await page.waitForFunction(() => Prototype.chargePresentation()?.state === 'charging');
-          await page.waitForFunction(() => Prototype.chargePresentation()?.ready, null, {
-            timeout: 3000,
-          });
           await release(slot);
+          await page.evaluate(slot => { Prototype.game.hero.chargedCd[slot - 1] = 0.05; }, slot);
+          await page.waitForFunction(() => Prototype.chargePresentation()?.state === 'charging');
+          await page.waitForFunction(() => __cooldownCasts.length > 0, null, { timeout: 5000 });
           const rows = await page.evaluate(() => __cooldownCasts);
           assert.equal(rows.length, 1, JSON.stringify({ cls, rank, slot, rows }));
           assert(rows[0].charged);
           assert.equal(rows[0].mp, 0);
-          const expected = [0, 3, 6, 20, 20, 18, 12, 25, 40][slot] * (1 - 0.04 * rank);
+          const base = slot === 1 ? (cls === 'mage' ? 7 : 8) : [0, 0, 6, 14, 16, 15, 10, 18, 25][slot];
+          const expected = base * (1 - 0.04 * rank - (cls === 'ranger' ? 0.01 : 0));
           assert(
             Math.abs(rows[0].cd - expected) < 1e-9,
             JSON.stringify({ cls, rank, slot, rows, expected }),
@@ -189,7 +195,7 @@ const server = http.createServer((req, res) => {
         g.s.projectiles = [];
         Object.assign(g.hero, { class: 'ranger', x: 600, y: 900, order: null });
         g.hero.skills[0] = 1;
-        g.hero.cd[0] = 0;
+        g.hero.cd[0] = g.hero.chargedCd[0] = 0;
         g.s.heroTarget = e.id;
         Prototype.updateHUD();
       }, kind);
@@ -210,8 +216,8 @@ const server = http.createServer((req, res) => {
       await release(1);
       const deflected = await page.evaluate(() => {
         const g = Prototype.game;
-        g.updateProjectiles(0.2);
-        g.updateProjectiles(0.2);
+        g.advanceHeroSkillEffects(0.2); g.updateProjectiles(0.2);
+        g.advanceHeroSkillEffects(0.2); g.updateProjectiles(0.2);
         const e = g.zone().enemies[0];
         return {
           hp: e.hp,
@@ -225,7 +231,7 @@ const server = http.createServer((req, res) => {
       assert.equal(deflected.shots, 0, 'no delayed Ranger arrows remain');
       assert(deflected.feedback, kind + ' displays deflection feedback');
       await page.evaluate(() => {
-        Prototype.game.hero.cd[0] = 0;
+        Prototype.game.hero.cd[0] = Prototype.game.hero.chargedCd[0] = 0;
       });
       await press(1);
       await page.waitForFunction(() => Prototype.chargePresentation()?.ready, null, {
@@ -234,7 +240,7 @@ const server = http.createServer((req, res) => {
       await release(1);
       const valid = await page.evaluate(() => {
         const g = Prototype.game;
-        g.updateProjectiles(0.2);
+        g.advanceHeroSkillEffects(0.2); g.updateProjectiles(0.2);
         const e = g.zone().enemies[0];
         return { hp: e.hp, maxHp: e.maxHp, aggro: e.aggro };
       });
@@ -251,7 +257,7 @@ const server = http.createServer((req, res) => {
               const g = Prototype.game;
               Object.assign(g.hero, { class: cls, x: 600, y: 900, order: null });
               g.hero.skills = Array(8).fill(1);
-              g.hero.cd = Array(8).fill(0);
+              g.hero.cd = Array(8).fill(0); g.hero.chargedCd = Array(8).fill(0);
               g.manualHeroTargetId = null;
               g.manualHeroTargetZone = null;
               g.manualHeroTargetLocked = false;
@@ -337,7 +343,7 @@ const server = http.createServer((req, res) => {
         const g = Prototype.game;
         Object.assign(g.hero, { class: 'paladin', x: 600, y: 900, order: null });
         g.hero.skills = Array(8).fill(1);
-        g.hero.cd = Array(8).fill(0);
+        g.hero.cd = Array(8).fill(0); g.hero.chargedCd = Array(8).fill(0);
         g.manualHeroTargetId = null;
         g.manualHeroTargetZone = null;
         g.manualHeroTargetLocked = false;
@@ -446,7 +452,7 @@ const server = http.createServer((req, res) => {
           immune: 0,
         });
         g.hero.skills = Array(8).fill(1);
-        g.hero.cd = Array(8).fill(0);
+        g.hero.cd = Array(8).fill(0); g.hero.chargedCd = Array(8).fill(0);
         g.s.mercyTime = 0;
         g.manualHeroTargetId = null;
         g.manualHeroTargetLocked = false;
@@ -540,7 +546,7 @@ const server = http.createServer((req, res) => {
         (webkit ? 'WebKit touch' : 'Chromium keyboard') +
         ' ' +
         count +
-        ' zero-MP queued charges across all classes, ranks 0–5 and charged slots, plus cancellation',
+        ' zero-MP queued charges across Paladin, Mage and Ranger, ranks 0–5 and charged slots, plus cancellation',
     );
   } finally {
     await browser.close();

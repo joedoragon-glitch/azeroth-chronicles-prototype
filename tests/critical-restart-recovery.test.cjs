@@ -102,6 +102,31 @@ function fixture(succession = false) {
 }
 
 
+// Check HP at the recovery boundary and account independently for each
+// ordinary simulation tick in the healing band after safe arrival.
+function observeRecovery(game, originalHp) {
+  let expected = originalHp;
+  const tick = game.tick.bind(game);
+  game.tick = (dt, ...args) => {
+    const before = game.s.time;
+    const result = tick(dt, ...args);
+    if (game.s.time > before && game.inTownProtection() && !game.refugeThreat())
+      expected = Math.min(game.hero.maxHp, expected + 8 * Math.min(dt, 0.1));
+    assert.equal(game.hero.hp, expected, 'only normal refuge healing changes HP');
+    return result;
+  };
+  for (const method of ['emergencyResetEncounter', 'emergencyReturnToSafety']) {
+    const action = game[method].bind(game);
+    game[method] = (...args) => {
+      const hp = game.hero.hp;
+      const result = action(...args);
+      assert.equal(game.hero.hp, hp, method + ' must preserve HP exactly');
+      return result;
+    };
+  }
+  return () => expected;
+}
+
 // The core restart sentinel is already supplied by PR #422 and tested in
 // restart-recovery.test.cjs. This follow-up covers only live escalation.
 {
@@ -120,6 +145,7 @@ function fixture(succession = false) {
     originalReturn = running.emergencyReturnToSafety.bind(running);
   running.emergencyResetEncounter = () => { resets++; return originalReset(); };
   running.emergencyReturnToSafety = () => { relocations++; return originalReturn(); };
+  const expectedHp = observeRecovery(running, g.hero.hp);
   app.frame(0);
   app.frame(700);
   assert(app.scope.Prototype.frameSkip.emergency);
@@ -127,7 +153,7 @@ function fixture(succession = false) {
   assert.equal(resets, 1, 'A sustained near-freeze resets encounter once');
   assert.equal(relocations, 1, 'Continued near-freeze triggers one refuge fallback');
   assert.equal(running.s.statistics.deaths, 0);
-  assert.equal(running.hero.hp, g.hero.hp);
+  assert.equal(running.hero.hp, expectedHp());
   assert.equal(running.hero.gold, g.hero.gold);
   assert.equal(running.s.challenge.pending, false);
   const latest = JSON.parse(saved.get(Persistence.saveKey('normal')));
@@ -148,13 +174,14 @@ function fixture(succession = false) {
     returnSafe = running.emergencyReturnToSafety.bind(running);
   running.emergencyResetEncounter = () => { attempts++; return reset(); };
   running.emergencyReturnToSafety = () => { relocations++; return returnSafe(); };
+  const expectedHp = observeRecovery(running, g.hero.hp);
   app.frame(0);
   app.frame(700);
   for (let now = 900; now <= 17000; now += 200) app.frame(now);
   assert.equal(attempts, 1, 'One reset attempt, with no hostile targets');
   assert.equal(relocations, 1, 'Unresolved rendering-only stall reaches safe arrival');
   assert.equal(running.s.statistics.deaths, 0);
-  assert.equal(running.hero.hp, g.hero.hp);
+  assert.equal(running.hero.hp, expectedHp());
   assert.equal(running.hero.gold, g.hero.gold);
 }
 // Paused/menu time must not advance a still-pending emergency escalation.

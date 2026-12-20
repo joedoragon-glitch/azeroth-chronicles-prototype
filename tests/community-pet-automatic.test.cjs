@@ -1,9 +1,9 @@
 'use strict';
-// Authored only. Do not execute until the owner authorizes consolidated validation.
 const assert = require('node:assert/strict');
 const C = require('../src/prototype/engine.js');
 function scene(family, distance) {
   const g = new C('normal', 'paladin', () => 0.9);
+  require('./helpers/field-opening.cjs').completeFieldOpening(g);
   const z = g.zone();
   z.props = [];
   z.npcs = [];
@@ -21,12 +21,13 @@ function scene(family, distance) {
   let origin;
   for (const x of [400, 900, 1600, 2200]) {
     for (const y of [400, 900, 1600, 2200]) {
-      if (g.blocked(x, y)) continue;
+      if (g.blocked(x, y) || g.inMillhavenSanctuary({ x, y })) continue;
       Object.assign(g.hero, { x, y });
       const anchor = g.partyFollowPoint(u);
       if (
         [0, 80, 150, 230, 305, 410].every(
           (dx) =>
+            !g.inMillhavenSanctuary({ x: anchor.x + dx, y: anchor.y }) &&
             !g.blocked(anchor.x + dx, anchor.y) &&
             g.line(anchor, { x: anchor.x + dx, y: anchor.y }),
         )
@@ -140,11 +141,11 @@ for (const family of ['crypt', 'archive', 'abyss', 'citadel']) {
 // the real line owner to prove the same automatic path resumes when sight returns.
 {
   const { g, u, events } = scene('citadel', 270),
-    line = g.line;
-  g.line = () => false;
+    line = g.line, rangedLine = g.rangedLine;
+  g.line = g.rangedLine = () => false;
   ticks(g, 0.5);
-  assert(!events.some((e) => e.type === 'petSkill' || e.type === 'projectileLaunch'));
-  g.line = line;
+  assert(!events.some((e) => e.source === u.id && (e.type === 'petSkill' || e.type === 'projectileLaunch')));
+  g.line = line; g.rangedLine = rangedLine;
   ticks(g, 5);
   assert(events.some((e) => e.type === 'petSkill' && e.source === u.id));
 }
@@ -182,7 +183,7 @@ for (const family of ['crypt', 'archive', 'abyss', 'citadel']) {
   events.length = 0;
   ticks(g, 0.05);
   assert(
-    !events.some((e) => e.type === 'petSkill' || e.type === 'projectileLaunch'),
+    !events.some((e) => e.source === u.id && (e.type === 'petSkill' || e.type === 'projectileLaunch')),
     'wall blocks initial fire',
   );
   ticks(g, 12);
@@ -210,6 +211,7 @@ for (const [family, slot] of [
   const before = collateral.hp;
   assert(g.petSkillTargets(u, e, slot).includes(collateral));
   assert.equal(g.petSkillTargets(u, collateral, slot).length, 0);
+  g.rollSkillBlock = () => 0.99; // Exercise landed area collateral.
   assert(g.usePetSkill(u, e, slot));
   assert(collateral.hp < before);
 }
@@ -240,11 +242,14 @@ for (const { id: family } of C.data.bosses) {
     const count = () => events.filter((e) => e.type === 'petSkill' && e.slot === 2).length;
     const before = count();
     if (transition === 'save') {
+      g.applyWard(u, 'sanctuary', 0.25, g.s.time + 10);
+      // Historical scalar exports must also be scrubbed.
       u.wardUntil = g.s.time + 10;
       u.wardReduction = 0.25;
       const restored = C.restore(g.snapshot());
       assert(!restored.partyChargeState(restored.s.party[0]));
       assert(!restored._companionCharges?.size);
+      assert(!restored.activeWard(restored.s.party[0]));
       assert(!restored.s.party[0].wardUntil && !restored.s.party[0].wardReduction);
       continue;
     }
@@ -262,8 +267,10 @@ for (const { id: family } of C.data.bosses) {
   const { g, u } = scene(family);
   u.cd = u.skill1Cd = u.skill2Cd = u.skillGlobalCd = 10;
   assert(g.applySlow(u, 0.03));
+  u.slow = 0.03; // final partial frame of the extended Slow episode
+  const afterDebt = u.cd;
   ticks(g, 0.05);
-  const expected = 10 - (0.05 - 0.03 * (1 - C.rules.cooldownBalance.slowRecoveryMultiplier));
+  const expected = afterDebt - (0.05 - 0.03 * (1 - C.rules.cooldownBalance.slowRecoveryMultiplier));
   for (const field of ['cd', 'skill1Cd', 'skill2Cd', 'skillGlobalCd'])
     assert(Math.abs(u[field] - expected) < 1e-8, family + ' shares partial-frame Slow on ' + field);
   u.immune = 1;

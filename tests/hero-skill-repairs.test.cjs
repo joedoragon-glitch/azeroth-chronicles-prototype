@@ -65,13 +65,15 @@ console.log('PASS regional skill-6 teaching and historical-rank preservation');
 }
 {
   const { game, enemy } = arena();
-  const foe = enemy(790, 500);
-  game.zone().props.push({ x: 645, y: 500, r: 30 });
+  // Keep both sides of the obstacle outside the town disengagement radius.
+  Object.assign(game.hero, { x: 1000, y: 1000 });
+  const foe = enemy(1290, 1000);
+  game.zone().props.push({ x: 1145, y: 1000, r: 30 });
   const hp = foe.hp;
   assert(game.cast(6, foe.id), 'A blocked targeted rush queues a legal walk around the wall');
   assert.equal(game.hero.order?.type, 'skill-approach');
   assert.equal(game.hero.order?.id, foe.id);
-  assert.equal(game.hero.x, 500, 'Blocked rush does not move hero');
+  assert.equal(game.hero.x, 1000, 'Blocked rush does not move hero');
   assert.equal(foe.hp, hp, 'Blocked rush cannot hit through wall');
   assert.equal(game.hero.cd[5], 0, 'Blocked rush does not consume cooldown');
   for (let i = 0; i < 400 && game.hero.cd[5] === 0; i++) {

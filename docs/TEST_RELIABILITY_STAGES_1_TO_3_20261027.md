@@ -2,6 +2,8 @@
 
 **Approved scope:** 27 October 2026. **Owner authorized documentation, a draft PR, implementation of Stages 1–3, targeted/focused verification, then an independent audit.** Stages 4–5 are deferred pending reassessment. **No merge, deployment, comprehensive game matrix, or full browser matrix is authorized.**
 
+> **Standing update, 19 December 2026.** Apply [the current failure workflow](MECHANIC_DEVELOPMENT.md#when-a-test-fails) across workstreams. Retain historical evidence of failures. Remove proven obsolete tests or assertions from active coverage. The dated stages and their permissions remain historical.
+
 ## Mission and decisions
 
 Tests must detect real gameplay regressions without regularly blocking development because they assume obsolete contracts, construct impossible campaigns, or misclassify environmental failures. A first failing test is not necessarily a poor test: identify the cause before changing gameplay or expectations. The success criterion is *accurate evidence and fewer avoidable repeat failures*, not artificially green CI.

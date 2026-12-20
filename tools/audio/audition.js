@@ -632,7 +632,7 @@
     $('guide-recipe').textContent = key
       ? 'Exact event implementation: src/prototype/audio-effects.js, audio-production.js and audio-catalog.js.'
       : entry?.creationMethod === 'authored-recorded-source-score'
-        ? 'Exact Phase 3–6 recorded-instrument score: ' + entry.sourceScore + '. The historic score-book is not this master.'
+        ? 'Exact recorded-instrument score: ' + entry.sourceScore + '. The historic score-book is not this master.'
         : entry?.managedBy === 'score-book'
           ? 'Original preserved Dark Crown music: tools/audio/score-book.json; renderer: render-score.py.'
         : entry?.managedBy === 'environment-book'

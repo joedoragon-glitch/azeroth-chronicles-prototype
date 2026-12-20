@@ -1,7 +1,9 @@
-# Game Menu Usability Overhaul — continuing project (Steps 3–7)
+# Game Menu Usability Overhaul — implemented history and current sound-panel reference (Steps 3–7)
 
-**Working branch:** `game-menu-overhaul-steps3-7`  
-**Review:** One draft PR for all remaining steps. Do not merge/publish until the owner approves the completed project.  
+> **Current status:** Steps 3–7 merged in [PR #415](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/415) at `173ffb88`. The older working-branch, review and merge instructions below are historical. [PR #929](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/929) superseded the earlier sound menu with five compact native sliders and a native labeled mute checkbox. It merged code-only at `1d2b4d61` and was published with #927 in dev.298 ([Pages #49455243736](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49455243736)). The separate #930 dev.297 packaging draft is closed unmerged. The later #928 audio default (35% music for fresh/missing preferences) published in dev.302; the sound UI itself does not alter saved audio values. No further review/merge or menu redesign is required for these completed releases. Physical-device and accessibility acceptance remain distinct.
+
+**Historical working branch:** `game-menu-overhaul-steps3-7`  
+**Original review plan (completed):** One draft PR for Steps 3–7; historical approval and integration gates below do not reopen #415 or #929.  
 **Starting point:** `main` after Step 1 PR #413 and Step 2 PR #414, `b6a7a7c3517db02de2fefeb1445d9a78d56d2d58`.  
 **Plan:** Project source `AZEROTH_CHRONICLES_MENU_AUDIT_2026-10-23.md` (the seven-step menu audit).
 
@@ -51,7 +53,7 @@
   - A **separate read-only Step 7 audit** is recorded in `docs/MENU_STEP7_AUDIT_20261023.md` with source findings, focused evidence and device/accessibility limits.
   - **Owner's distinct post-menu concern:** the underlying route solver, clickable map, Navigate and Clear waypoint may be buggy/suboptimal. These are *not* considered fixed by Step 7 and are explicitly deferred to a new-chat audit in `docs/MAP_WAYFINDING_FOLLOWUP.md`.
 
-## Remaining work: integrated review and owner-approved release
+## Historical integrated review and owner-approved release plan (completed)
 
 All seven feature milestones have been implemented (Steps 1–2 published in PRs #413–414; Steps 3–7 isolated together in this draft PR #415). Review the complete Steps 3–7 diff and reconcile concurrent main changes before any merge or deployment. Run focused integration checks and a publishable-build check; request permission first for full-game/device test matrices. Merge/release only with explicit owner approval.
 
@@ -95,6 +97,12 @@ Each milestone gets its own focused commits, applicable regression tests, explic
 
 No claim of physical-device, real-keyboard/browser-focus or screen-reader certification is made by the production-shell mock tests.
 
+## 14 December 2026 — owner-approved sound panel refinement
+
+The former Step 3 button-switch and explanatory copy are historical, superseded by the merged and published owner-approved sound-settings view from #929. The Music and sound dialog contains five native range controls with aligned labels/percentages, then a native labeled mute checkbox. No introductory copy, separate volume heading, or button-sized mute explanation. Wide logical viewports use two columns and three rows; small widths preserve one-column scrolling. The checkbox label is a full-size tap target and native keyboard interaction is preserved. All five sliders remain adjustable while muted.
+
+The #929 UI-only change did not alter audio defaults, recordings, gains, mixer behavior, saves or other menu layouts. Use profile persistence, not campaign serialization. Its bilingual production-shell, Chromium/WebKit menu, focused/PWA and Pixi acceptance passed (#49448994518, #49448994590, #49448994521, #49448994508); code-only merge and later dev.298 publication are complete. The separate #928 default-mix release is now published in dev.302. Native hardware and subjective aesthetics remain distinct from browser emulation; no further #929-specific acceptance is ordered.
+
 ## Step 3 validation gates
 
 - `tests/game-menu-ui.test.cjs`: actual bilingual production-shell traversal, five independent sliders, 0/100/37% adjustments and readouts, immediate persistence, mute preserving levels, reopening, sound window staying open, and unchanged campaign state.
@@ -104,6 +112,6 @@ No claim of physical-device, real-keyboard/browser-focus or screen-reader certif
 
 Hardware audio audition, physical touch comfort and screen reader behavior remain unverified until explicitly checked. No unverified loudness improvement is claimed.
 
-## Restrictions
+## Historical implementation restrictions (not a new work order)
 
 No changes to gameplay, NPCs, economy, input bindings, camera, frame-rate/adaptive-skip behavior, Canvas/PixiJS trial, graphics or sound mix implementation, campaign save format, service-worker files, or version metadata. No independent merge, deployment, or release in Steps 3–6. Run the final focused integrated checks before proposing the single concluding merge for Steps 3–7.

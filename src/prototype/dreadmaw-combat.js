@@ -211,6 +211,7 @@
           .map((p, i) => ({ p, i }))
           .filter(
             (x) =>
+              !this.magePlanSuppressed(e, x.p) &&
               this.dreadEligible(e, target, x.i) &&
               (!withdrawal || this.enemyWithdrawalPlan(e, x.p, x.i)),
           );
@@ -303,6 +304,7 @@
             : a.duration;
           e.dreadFeedCd = a.cooldown;
           for (const u of eligible) {
+            this.cleanseEnemyNegativeConditions(u);
             u.dreadFeedUntil = this.s.time + duration;
             u.cd = Math.min(u.cd, 0.25);
           }
@@ -461,7 +463,7 @@
           m.hits.push(key);
           this.hitParty(
             u,
-            this.worldCriticalDamage(m.criticalExecution, e.damage * m.coefficient),
+            this.worldCriticalDamage(m.criticalExecution, this.weakenedEnemyDamage(e) * m.coefficient),
             0, e.id,
           );
           if (interrupted(this, hero, zone, deaths)) return;
@@ -521,7 +523,7 @@
                 Math.cos(Math.atan2(u.y - v.y, u.x - v.x) - v.angle) >=
                   Math.cos((v.angleDegrees * Math.PI) / 360));
             if (u.hp <= 0 || !inside || !this.line(v, u)) continue;
-            const hit = this.hitParty(u, e.damage * v.coefficient, 0, e.id);
+            const hit = this.hitParty(u, this.weakenedEnemyDamage(e) * v.coefficient, 0, e.id);
             if (interrupted(this, hero, zone, deaths)) return true;
             if (hit) this.enemyVfxResolvedContact?.(e, v, u);
             if (hit && v.slow) this.applySlow(u, v.slowDuration);
@@ -551,7 +553,7 @@
                 !this.line(ring, u)
               )
                 continue;
-              const landed = this.hitParty(u, e.damage * ring.coefficient, 0, e.id);
+              const landed = this.hitParty(u, this.weakenedEnemyDamage(e) * ring.coefficient, 0, e.id);
               if (interrupted(this, hero, zone, deaths)) return true;
               if (landed) this.enemyVfxResolvedContact?.(e, ring, u);
             }
@@ -563,7 +565,7 @@
               const landed = this.hitParty(
                 u,
                 this.worldCriticalDamage(
-                  ring.criticalExecution, e.damage * ring.finalCoefficient,
+                  ring.criticalExecution, this.weakenedEnemyDamage(e) * ring.finalCoefficient,
                 ),
                 0, e.id,
               );

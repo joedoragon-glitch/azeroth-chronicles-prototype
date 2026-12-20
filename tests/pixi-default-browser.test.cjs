@@ -92,7 +92,7 @@ async function enterPlayableGame(page, hero = 'Paladin', developer = false) {
     if (!(await page.locator('#title-continue').isDisabled())) {
       await page.locator('#title-continue').click();
     } else {
-      const titleGeometry = await page.locator('#title-screen nav button').evaluateAll((nodes) =>
+      const titleGeometry = await page.locator('#title-screen nav button:visible').evaluateAll((nodes) =>
         nodes.map((node) => {
           const rect = node.getBoundingClientRect(),
             css = getComputedStyle(node);
@@ -106,7 +106,7 @@ async function enterPlayableGame(page, hero = 'Paladin', developer = false) {
           };
         }),
       );
-      assert.equal(titleGeometry.length, 5);
+      assert.equal(titleGeometry.length, (await page.locator('#title-continue').isVisible()) ? 5 : 4);
       for (const item of titleGeometry) {
         assert(item.height >= 44 && item.font >= 15, JSON.stringify(item));
         assert(
@@ -115,9 +115,7 @@ async function enterPlayableGame(page, hero = 'Paladin', developer = false) {
         );
       }
       await page.locator('#title-new').click();
-      await page
-        .getByRole('button', { name: developer ? 'New Developer Mode run' : /^Choose Hero/ })
-        .click();
+      if (developer) await page.getByRole('button', { name: 'New Developer Mode run' }).click();
       const geometry = await page.evaluate(() => {
         const modal = document.querySelector('#modal'),
           back = document.querySelector('#close-button');
@@ -126,7 +124,7 @@ async function enterPlayableGame(page, hero = 'Paladin', developer = false) {
         return {
           heading: parseFloat(getComputedStyle(modal.querySelector('h2')).fontSize),
           body: parseFloat(getComputedStyle(document.querySelector('#modal-description')).fontSize),
-          cards: [...document.querySelectorAll('#modal-actions button')].map((node) => ({
+          cards: [...document.querySelectorAll('#modal-actions button.class-character-choice')].map((node) => ({
             font: parseFloat(getComputedStyle(node).fontSize),
             details: [...node.querySelectorAll('.detail')].map((x) =>
               parseFloat(getComputedStyle(x).fontSize),
@@ -161,6 +159,7 @@ async function enterPlayableGame(page, hero = 'Paladin', developer = false) {
         .getByRole('button', { name: new RegExp(hero) })
         .first()
         .click();
+      if (!developer) await page.locator('#modal-actions button.menu-primary').click();
     }
   }
   await page.waitForFunction(
@@ -254,6 +253,7 @@ async function downloadReport(page) {
   await page.locator('#menu-button').click();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'Playtest tools', exact: true }).click();
+  assert(await page.locator('#gpu-renderer-trial').isHidden(), 'recovery notice must not cover report export');
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: /^Export playtest report/ }).click();
   const report = JSON.parse(fs.readFileSync(await (await download).path(), 'utf8'));
@@ -352,6 +352,7 @@ async function startupCase(browser, host, scenario) {
     const state = await page.evaluate(() => Prototype.experimentalGraphics);
     if (['unavailable', 'interrupted', 'repeated'].includes(scenario)) {
       const report = await downloadReport(page);
+      if (scenario !== 'unavailable') assert(await page.locator('#gpu-renderer-trial').isVisible());
       const g = report.performance.graphicsRenderer;
       assert.equal(g.activeRenderer, 'canvas2d');
       assert.equal(g.preferredRenderer, 'webgl2');
@@ -615,9 +616,11 @@ async function startupCase(browser, host, scenario) {
       }
       await page.locator('#menu-button').click();
       await page.getByRole('button', { name: 'Return to Main Menu', exact: true }).click();
+      await page.locator('#title-continue:enabled').waitFor({ state: 'visible' });
       await enterPlayableGame(page);
       assert.equal(await page.evaluate(() => Prototype.experimentalGraphics.mode), 'webgl2');
       await page.reload();
+      await page.locator('#title-continue:enabled').waitFor({ state: 'visible' });
       await enterPlayableGame(page);
       assert.equal(await page.evaluate(() => Prototype.experimentalGraphics.mode), 'webgl2');
     } else if (scenario === 'unavailable') {

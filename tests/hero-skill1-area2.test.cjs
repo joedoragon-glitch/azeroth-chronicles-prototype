@@ -15,7 +15,7 @@ function near(a, b) {
   assert(Math.abs(a - b) < 1e-7, `${a} vs ${b}`);
 }
 for (const cls of ['paladin', 'mage', 'ranger']) {
-  for (const rank of [1, 2, 4, 6, 8]) {
+  for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
     const g = new C('normal', cls, () => 0.9);
     g.hero.skills[0] = rank;
     const info = Skills.describe(g, 1);
@@ -27,8 +27,8 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     // Rank-independent base seconds are modified by earned class passives.
     // Keep the authored 3/8/7-second bases, but compare the actual cooldown.
     const reduction = g.heroCooldownReduction();
-    near(normal.value, 3 * (1 - reduction));
-    near(charged.value, { paladin: 8, mage: 7, ranger: 8 }[cls] * (1 - reduction));
+    near(normal.value, (cls === 'paladin' ? 2 : 3) * (1 - reduction));
+    near(charged.value, { paladin: 5, mage: 7, ranger: 8 }[cls] * (1 - reduction));
     const mult = 1 + 0.15 * (rank - 1),
       base = (g.power() + 12) * mult,
       k = Math.floor(rank / 2);
@@ -36,19 +36,19 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     if (cls === 'paladin') {
       near(info.tap.metrics.find((m) => m.key === 'damage').value, 3 * base);
       near(info.charge.metrics.find((m) => m.key === 'damage').value, 1.5 * base);
-      near(info.charge.metrics.find((m) => m.key === 'reach').value, 190 + 10 * k);
-      near(info.charge.metrics.find((m) => m.key === 'width').value, 70 + 8 * k);
+      near(info.charge.metrics.find((m) => m.key === 'reach').value, 190 + 12 * (rank - 1));
+      near(info.charge.metrics.find((m) => m.key === 'width').value, 70 + 8 * (rank - 1));
       assert.equal(info.charge.metrics.find((m) => m.key === 'pulses').value, 2);
     } else if (cls === 'mage') {
       near(info.charge.metrics.find((m) => m.key === 'damage').value, 2.4 * base);
-      near(info.charge.metrics.find((m) => m.key === 'width').value, 96 + 8 * k);
-      near(info.charge.metrics.find((m) => m.key === 'reach').value, 440 + 10 * k);
+      near(info.charge.metrics.find((m) => m.key === 'width').value, 96 + 8 * (rank - 1));
+      near(info.charge.metrics.find((m) => m.key === 'reach').value, 440 + 20 * (rank - 1));
     } else {
       near(info.tap.metrics.find((m) => m.key === 'damage').value, base);
       assert.equal(info.tap.metrics.find((m) => m.key === 'arrows').value, 3);
       near(info.charge.metrics.find((m) => m.key === 'damage').value, 2.25 * base);
       near(info.charge.metrics.find((m) => m.key === 'flight').value, 560 + 15 * k);
-      near(info.charge.metrics.find((m) => m.key === 'retreatLock').value, 4 + 0.15 * k);
+      near(info.charge.metrics.find((m) => m.key === 'retreatLock').value, 5 + 0.5 * (rank - 1));
     }
     if (rank < 8) {
       const deltas = Skills.changes(g, 1, rank);

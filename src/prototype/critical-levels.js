@@ -12,6 +12,16 @@
   // attack count, recovery, collision, AI, cooldown or immunity. These initial
   // authoring figures are candidates, NOT native gameplay balance evidence.
   const LEVERS = Object.freeze({
+    rogueSongDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([1, 2, 3]) }),
+    rogueSlowDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.5, 1, 1.5]) }),
+    rogueInterruptDebt: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.5, 1, 1.5]) }),
+    rogueHushDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.25, 0.5, 0.75]) }),
+    rogueHealAmount: Object.freeze({ operation: 'multiply', values: Object.freeze([1.2, 1.35, 1.5]) }),
+    rogueStationSlow: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.25, 0.5, 0.75]) }),
+    rogueWardStrength: Object.freeze({ operation: 'addFraction', values: Object.freeze([0.03, 0.05, 0.08]) }),
+    rogueCooldownDebt: Object.freeze({ operation: 'addSeconds', values: Object.freeze([0.3, 0.6, 0.9]) }),
+    rogueOutgoingStrength: Object.freeze({ operation: 'addFraction', values: Object.freeze([0.03, 0.05, 0.08]) }),
+    rogueWeakenDuration: Object.freeze({ operation: 'addSeconds', values: Object.freeze([1, 2, 3]) }),
     damage: Object.freeze({ operation: 'multiply', values: Object.freeze([1.08, 1.20, 1.40]) }),
     healAmount: Object.freeze({ operation: 'multiply', values: Object.freeze([1.10, 1.25, 1.45]) }),
     // Existing hostile healing can already restore 100% of an ordinary ally's
@@ -47,10 +57,10 @@
   const heroSkills = Object.freeze({
     // Slot and form identity is independent of revisable display names.
     rogue: [
-      ['damage', 'damage'], ['slowDuration', 'hasteDuration'],
-      ['cooldownDebt', 'silenceDuration'], ['healAmount', 'healAmount'],
-      ['slowDuration', 'wardStrength'], ['cooldownDebt', 'hasteDuration'],
-      ['pushDistance', 'weakenDuration'], ['damage', 'silenceDuration'],
+      ['rogueSongDuration', 'rogueSongDuration'], ['rogueSlowDuration', 'rogueSongDuration'],
+      ['rogueInterruptDebt', 'rogueHushDuration'], ['rogueHealAmount', 'rogueHealAmount'],
+      ['rogueStationSlow', 'rogueWardStrength'], ['rogueCooldownDebt', 'rogueSongDuration'],
+      ['rogueOutgoingStrength', 'rogueWeakenDuration'], ['rogueSongDuration', 'rogueHushDuration'],
     ],
     paladin: [
       ['damage', 'damage'], ['weakenDuration', 'weakenDuration'],
