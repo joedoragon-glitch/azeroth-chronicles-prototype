@@ -246,7 +246,7 @@ console.log(
 // The visible gate is also the only gap in the movement perimeter.
 {
   const old = new C('normal', 'mage', () => 0.73);
-  old.marchRedoubtLayout = old.marchSceneryLayout = () => {};
+  old.marchArrivalLayout = old.marchRedoubtLayout = old.marchSceneryLayout = () => {};
   old.enter('march');
   const bounds = old.fortAreas().map((f) => [f.id, f.points]);
   const original = old.zone().props.map((p) => p.id);
@@ -259,6 +259,13 @@ console.log(
   for (const g of [fresh(), upgraded, C.restore(upgraded.snapshot())]) {
     const z = g.zone();
     const board = z.npcs.find((n) => n.id === 'board');
+    const wagon = z.npcs.find((n) => n.id === 'return');
+    assert.equal(dist(wagon, R.travelArrivalStands.march), 0);
+    assert.equal(g.distanceToRoad(z, wagon), 0);
+    for (const p of [wagon, ...z.props.filter((p) => ['market', 'well'].includes(p.structure))]) {
+      const bank = R.drainageBanks(p.x);
+      assert(p.y + 100 < bank.y - bank.width && !g.blocked(p.x, p.y, 'march', 65, true));
+    }
     assert(g.inTownProtection(board) && g.route(g.hero, board).length);
     assert(z.enemies.every((e) => dist(e, board) > 170));
     assert.deepEqual(g.fortAreas().map((f) => [f.id, f.points]), bounds);
@@ -282,4 +289,16 @@ console.log(
     assert.equal(z.props.filter((p) => p.structure === 'garden').length, 2);
     assert(original.every((id) => z.props.some((p) => p.id === id)));
   }
+}
+
+{
+  const g = new C('normal', 'mage', () => 0.73);
+  g.hero.gold = 500;
+  assert(g.travel(1));
+  const wagon = g.zone().npcs.find((n) => n.id === 'return');
+  assert(g.inTownProtection() && g.clearSegment(g.hero, wagon, 15));
+  const previous = g.snapshot();
+  previous.zones.march.marchSceneryVersion = 1;
+  const layout = (z) => z.props.map(({id, x, y}) => [id, x, y]);
+  assert.deepEqual(layout(C.restore(previous).zone()), layout(g.zone()));
 }

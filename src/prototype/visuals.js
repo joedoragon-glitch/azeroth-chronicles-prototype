@@ -546,7 +546,7 @@
           }], j % 2 ? '#b8b18b67' : '#25312d58');
         }
       }
-      for (let [x, y, w, h] of [[890, 1320, 148, 115], [1915, 1110, 105, 170], [1000, 2350, 127, 92], [2060, 2660, 95, 74], [2180, 1100, 171, 145], [2640, 470, 106, 90], [1090, 660, 166, 82], [440, 2240, 100, 80]]) {
+      for (let [x, y, w, h] of [[285, 1305, 105, 88], [490, 878, 87, 68], [890, 1320, 148, 115], [1915, 1110, 105, 170], [1000, 2350, 127, 92], [2060, 2660, 95, 74], [2180, 1100, 171, 145], [2640, 470, 106, 90], [1090, 660, 166, 82], [440, 2240, 100, 80]]) {
         poly(disk(x, y, w, h, x), '#73644976');
         poly(disk(x, y, w * .82, h * .72, y), '#827b6866');
         if (x === 890 || x === 1915) {
@@ -754,11 +754,20 @@
         c.scale(i % 3 === 1 ? -.96 : 1, .88 + v * .045);
         oval(0, 6, 32, 8, '#18291e55');
         if (tidal) {
-          for (let [a, b, h] of [[-34, 1, 27], [28, 3, 35], [19, 10, 17], [-21, 12, 20], [-8, 14, 13], [8, 12, 11]]) {
-            let mid = a * .91;
-            path('M-3 -' + h + ' Q' + mid + ' -' + (h - 3) + ' ' + (a - 1) + ' ' + b + ' l3 0 Q' + mid + ' -' + (h - 10) + ' 3 ' + (6 - h) + 'Z', '#835e45', 1);
+          // Crooked forks, overlapping roots and a low, spreading crown.
+          oval(-6, 3, 29, 5, '#4e5040');
+          for (const root of [
+            'M-21 -31 Q-20 -9 -29 -2 L-37 0 M-24 -9 L-20 1',
+            'M14 -22 Q17 -9 26 -4 L33 -3 M21 -8 L20 3',
+            'M-5 -15 L-13 -4 L-21 4 M-13 -4 L-10 6',
+            'M-3 -16 Q3 -3 11 2 L17 2 M4 -4 L2 6',
+          ]) {
+            line(root, ink, 3.9);
+            line(root, '#845f47', 2);
           }
-          path('M-5 -9 Q-2 -35 -25 -43 L-23 -47 L-3 -35 L4 -60 L8 -56 L5 -33 L25 -47 L27 -43 Q5 -29 4 -11 L0 -7Z', wood);
+          path('M-16 5 L-8 -6 L-12 -23 L-27 -36 L-21 -37 L-8 -29 L-13 -53 L-8 -51 L-2 -28 L15 -37 L25 -49 L28 -45 L22 -34 L5 -22 L-1 -11 L-1 -1 L6 6 L-5 3 L-6 -3Z', '#806046');
+          line('M-13 1 L-6 -7 L-9 -23 M-4 -18 L1 -24 L15 -34', '#ad8961', 1.4);
+          line('M-34 2l9 1 M-18 7l15 1 M11 6l13 -2', '#788364', 1.6);
         } else {
           for (let j of [-29, -20, 18, 25, 31]) {
             let b = 6 + 4 * Math.sin(j);
@@ -768,11 +777,13 @@
           line('M-10 4 Q-2 -14 -2 -40 M1 -17 L5 5', light, 1.5);
           line('M-4 5 L0 -26 L2 -9', '#514b46', 1.4);
         }
-        let crowns = tidal ? [[-24, -42, 1], [20, -43, 1.08], [0, -58, 1.15], [-6, -39, .73]] : [[-21, -54, .87], [19, -63, .86], [-8, -76, 1.06], [4, -87, .64]];
+        let crowns = tidal ? (v % 2
+          ? [[-27,-35,.94],[21,-43,1.12],[-9,-50,1.26],[-4,-33,.82],[33,-31,.72]]
+          : [[-26,-42,1.12],[12,-36,1.15],[-9,-53,1],[26,-46,.82],[-19,-30,.83]]) : [[-21, -54, .87], [19, -63, .86], [-8, -76, 1.06], [4, -87, .64]];
         for (let [a, b, s] of crowns) {
           c.save();
           c.translate(a, b + v % 3 * 2);
-          c.scale(s, tidal ? s : s * .82);
+          c.scale(s, tidal ? s * .93 : s * .82);
           path('M-23 3 Q-24 -4 -16 -5 Q-13 -13 -4 -11 Q5 -17 12 -9 Q21 -10 21 -3 L26 2 Q21 8 12 6 Q8 11 -2 7 Q-11 10 -15 6 Q-21 7 -23 3Z', shade);
           path('M-22 2 Q-22 -4 -15 -4 Q-11 -12 -4 -10 Q6 -16 12 -8 Q19 -9 20 -2 L12 2 L6 0 L-3 4 L-8 2Z', leaf, 0);
           line('M-15 -4 Q-10 -12 -4 -9 Q5 -15 11 -8 M-9 -3 L-4 -5', sun, 2);
@@ -14047,36 +14058,31 @@
           craftedDecoration('rail');
         });
       } else if (theme === 'flooded') {
-        craftAt(0, -2, 1, () => craftedHouse('march-stilt-house'));
-        line(
-          [
-            [-23, -28],
-            [-8, -35],
-            [3, -28],
-          ],
-          '#515f4e',
-          2,
-        );
-        fillOval(0, 19, 32, 5, '#5d8879', 0.25);
-        recessedDoor(-7, -13, 18, 26, true, 1);
-        poly(
-          [
-            [5, -40],
-            [14, -45],
-            [19, -29],
-            [10, -32],
-          ],
-          '#465f50',
-        );
-        timber([7, -40], [18, -29], 2, '#a7a17c');
-        line(
-          [
-            [-22, -2],
-            [-17, 5],
-          ],
-          '#546e5b',
-          1.8,
-        );
+        // Drowned Watchhouse. A flooded stone guardroom with an open
+        // observation gallery above the tide mark, facing the pond road.
+        fillOval(0, 16, 43, 8, '#25312d', 0.4);
+        blockwork(-31, -27, 62, 41, '#838e7d', 8);
+        softRect(-31, 5, 62, 9, '#536e62', 0.8);
+        for (const side of [-1, 1]) {
+          const x = side * 23;
+          softRect(x - 2, -19, 5, 13, '#263932', 1);
+          timber([x, -29], [side * 14, -13], 4, '#705638');
+          timber([x, -58], [x, -29], 5);
+          timber([x, -45], [side * 12, -57], 3);
+          timber([side * 32, 14], [side * 32, -12], 4, '#675842');
+        }
+        softRect(-38, -36, 76, 8, '#846944', 1.3);
+        for (let x = -35; x <= 35; x += 10) timber([x,-34],[x,-44],2);
+        timber([-37,-44],[37,-44],3,'#a28b60');
+        poly([[-39,-55],[-16,-69],[17,-69],[38,-55],[14,-55],[9,-60],[8,-55]], '#52695f');
+        line([[-31,-57],[-13,-66],[15,-66]], '#92a188', 1.4);
+        timber([-38,-54],[37,-54],3);
+        timber([-12,-66],[-12,-84],3.5);
+        poly([[-11,-83],[14,-81],[8,-76],[11,-72],[-11,-74]], '#8c654b');
+        line([[-7,-80],[4,-79]], '#ccba93', 2);
+        recessedDoor(0, -19, 21, 32, true, 1);
+        for (let i=0; i<3; i++) softRect(-14-i*2,11+i*3,28+i*4,3,'#987e59',.9);
+        for (const x of [-29, 28]) line([[x-8,15],[x+2,17],[x+9,15]], '#8daf9d', 1.4);
       } else {
         const w = military ? 43 : 34,
           top = military ? -46 : -35;
@@ -25990,15 +25996,33 @@ function havenBanks(ctx,screen,poly,line,visible){
             ],
             '#786748',
           );
-          for (let t = 12; t < len; t += 23) {
-            const x = ax + (dx * t) / len,
-              y = ay + (dy * t) / len;
-            line(
-              { x: x + nx * 29, y: y + ny * 29 },
-              { x: x - nx * 29, y: y - ny * 29 },
-              '#b6a17a',
-              1.6,
-            );
+          const at = (t, side) => ({
+            x: ax + dx * t + nx * side,
+            y: ay + dy * t + ny * side,
+          });
+          const count = Math.ceil(len / 16);
+          for (let j = 0; j < count; j++) {
+            const t = j / count, end = (j + 1) / count;
+            poly([at(t, -30), at(end, -30), at(end, 30), at(t, 30)],
+              ['#99805c', '#907652', '#997c54'][j % 3]);
+            line(at(t, -30), at(t, 30), '#574733', 1.25);
+            line(at(t + 0.12 / count, -30), at(t + 0.12 / count, 30), '#baa278', 0.9);
+            for (const side of [-24, 24]) {
+              const p = screen(at((t + end) / 2, side));
+              ctx.fillStyle = '#544535';
+              ctx.fillRect(p.x - 0.8, p.y - 0.8, 1.6, 1.6);
+            }
+          }
+          for (const side of [-30, 30]) {
+            line(at(0, side), at(1, side), '#493a2c', 4);
+            line(at(0, side), at(1, side), '#a58b63', 2);
+            for (let j = 0; j < count; j += 5) {
+              const p = screen(at(j / count, side));
+              ctx.fillStyle = '#493a2c';
+              ctx.fillRect(p.x - 3, p.y - 8, 6, 11);
+              ctx.fillStyle = '#b19b75';
+              ctx.fillRect(p.x - 2, p.y - 8, 4, 3);
+            }
           }
         }
       } else strip('water', w.x1, w.x2, w.y1, w.y2);

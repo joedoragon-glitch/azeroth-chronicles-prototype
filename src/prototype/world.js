@@ -1,7 +1,10 @@
 /* Authored regions, settlements and interiors. Content work belongs here. */
 (function (root) {
   'use strict';
-  // Approved Marches scenery only. Match both identity and structure on v4 restore.
+  // Keep the original generation anchor so a transport move cannot
+  // reroll houses, forest obstacles and coastal sites on fresh campaigns.
+  const priorMarchStand = { x: 145, y: 1380 };
+  // Match both identity and structure on v4 restore.
   const marchScenery = {
     'side-entrance-side-march-watchhouse-0': ['reeds', 2695, 1705],
     'side-entrance-side-march-watchhouse-1': ['driftwood', 2720, 1590],
@@ -9,23 +12,24 @@
     'treasury-approach-0': ['reed-nest', 2637.5, 412.5],
     'treasury-approach-1': ['fish-rack', 2460, 570],
     'treasury-approach-2': ['shell-hoard', 2492.5, 387.5],
-    'aesthetic-town-0': ['market', 245, 1625],
-    'aesthetic-town-2': ['laundry', 250, 1300],
-    'aesthetic-town-3': ['well', 467.5, 1387.5],
-    'aesthetic-town-5': ['cart', 280, 1460],
-    'aesthetic-town-6': ['crate', 365, 1445],
-    'aesthetic-town-7': ['ration', 260, 1760],
+    'aesthetic-town-0': ['market', 495, 875],
+    'aesthetic-town-2': ['laundry', 165, 780],
+    'aesthetic-town-3': ['well', 305, 885],
+    'aesthetic-town-5': ['cart', 525, 1365],
+    'aesthetic-town-6': ['crate', 320, 1000],
+    'aesthetic-town-7': ['ration', 610, 900],
     'aesthetic-hamlet-8': ['garden', 1020, 380],
     'aesthetic-hamlet-9': ['woodpile', 1195, 483],
     'aesthetic-hamlet-10': ['barrel', 815, 545],
     'aesthetic-hamlet-11': ['well', 910, 520],
     'aesthetic-hamlet-12': ['laundry', 972.5, 887.5],
     'aesthetic-nature-14': ['cattails', 415, 1565],
-    'aesthetic-nature-19': ['driftwood', 414, 1418],
+    'aesthetic-nature-19': ['driftwood', 322, 1820],
     'aesthetic-nature-38': ['reeds', 1243, 1441],
     'aesthetic-nature-52': ['reeds', 1650, 874],
     'aesthetic-nature-74': ['marsh-bush', 2398.844251797411, 306.86381277234887],
     'aesthetic-nature-80': ['driftwood', 2775, 385],
+    'world-life-civilian-2': ['tax-post', 530, 1150],
     'world-life-civilian-0': ['garden', 1100, 292],
     'world-life-civilian-1': ['laundry', 807.5, 602.5],
     'world-life-habitat-13': ['lean-to', 935, 2340],
@@ -1547,7 +1551,7 @@
           place('board', 210, 55);
           place('rest', 0, 0);
           const crownTravelHub = (R.crownRoutes || []).some((r) => z.id === 'crown' && r.travelHub);
-          const rearStand = R.travelArrivalStands?.[z.id];
+          const rearStand = z.id === 'march' ? priorMarchStand : R.travelArrivalStands?.[z.id];
           if (rearStand) {
             const homeward = by('return');
             if (homeward)
@@ -1582,7 +1586,7 @@
             [field.x, field.y],
             D.ports[i],
             ...(R.travelArrivalStands?.[z.id]
-              ? [[R.travelArrivalStands[z.id].x, R.travelArrivalStands[z.id].y]]
+              ? z.id === 'march' ? [[priorMarchStand.x, priorMarchStand.y]] : [[R.travelArrivalStands[z.id].x, R.travelArrivalStands[z.id].y]]
               : []),
             // Roads finish at an approach to a major entrance or stronghold,
             // never underneath its artwork or defensive walls.
@@ -3110,8 +3114,19 @@
         }
         z.marchFortVersion = 1;
       }
+      marchArrivalLayout(z) {
+        if (z.id !== 'march' || z.reedportStandVersion === 1) return;
+        const wagon = z.npcs.find((n) => n.id === 'return');
+        if (!wagon) return;
+        const stand = R.travelArrivalStands.march;
+        Object.assign(wagon, stand);
+        z.roads = z.roads.map((road) =>
+          road[0]?.x === priorMarchStand.x && road[0].y === priorMarchStand.y ? [{ ...stand }, ...road.slice(1)] : road,
+        );
+        z.reedportStandVersion = 1;
+      }
       marchSceneryLayout(z) {
-        if (z.id !== 'march' || z.marchSceneryVersion === 1) return;
+        if (z.id !== 'march' || z.marchSceneryVersion === 2) return;
         const board = z.npcs.find((n) => n.id === 'board');
         if (board) Object.assign(board, { x: 245, y: 1150 });
         // Two town services formerly landed in tidal water and were pruned on reload.
@@ -3122,16 +3137,20 @@
         }
         for (const p of z.props) {
           if (!p.decorative || p.r !== 0 || p.playerOwned || p.owned || p.custom) continue;
+          // The second review moves only town assets. Do not reapply the
+          // earlier scenery pass over a completed redoubt or eastern road.
+          if (z.marchSceneryVersion === 1 && !String(p.id).startsWith('aesthetic-town-') &&
+              p.id !== 'world-life-civilian-2' && p.id !== 'aesthetic-nature-19') continue;
           const entry = marchScenery[p.id];
           if (entry && entry[0] === p.structure) [p.x, p.y] = [entry[1], entry[2]];
         }
-        z.marchSceneryVersion = 1;
+        z.marchSceneryVersion = 2;
       }
       reedportRefugeSpacing(z) {
         if (z.id !== 'march' || z.reedportRefugeSpacingVersion === 1) return;
         // Keep the refuge frontage open. These are decorative town services,
         // not deleted objects or changes to player buildings/enemy territory.
-        const layout = {
+        const layout = z.marchSceneryVersion ? {} : {
           'aesthetic-town-0': [150, 1600],
           'aesthetic-town-5': [600, 1550],
           'aesthetic-town-7': [80, 1680],
@@ -3534,6 +3553,7 @@
           this.ownerOccupiedEnvironment(z);
           this.marchSceneryLayout(z);
           this.marchRedoubtLayout(z);
+          this.marchArrivalLayout(z);
           return z;
         }
         const i = this.regionIndex(),
@@ -3982,6 +4002,7 @@
         this.ownerOccupiedEnvironment(z);
         this.marchSceneryLayout(z);
         this.marchRedoubtLayout(z);
+        this.marchArrivalLayout(z);
         return z;
       }
       regionalDestinations(z) {
@@ -4004,7 +4025,7 @@
           move('entrance', D.entrances[i]);
           // Highlands retains its inbound ferry and original distant outbound caravan.
           if (z.id !== 'march') move('outbound', D.ports[i]);
-          const rearStand = R.travelArrivalStands?.[z.id];
+          const rearStand = z.id === 'march' ? priorMarchStand : R.travelArrivalStands?.[z.id];
           if (rearStand) move('return', [rearStand.x, rearStand.y]);
           if (z.id === 'crown') {
             z.npcs = z.npcs.filter((n) => n.id !== 'return' && !n.crownTravelHub);
@@ -5940,7 +5961,7 @@
           );
           const roads = [
             [
-              [145, 1380],
+              [priorMarchStand.x, priorMarchStand.y],
               [350, 1370],
               [560, 1250],
               [650, 1110],

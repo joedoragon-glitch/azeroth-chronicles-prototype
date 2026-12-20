@@ -3153,11 +3153,11 @@
   }
   // Ferries use harbors; inbound overland arrivals use rear town stands, not outbound departures.
   const travelArrivalStands = {
-    march: { x: 145, y: 1380 },
+    march: { x: 285, y: 1305 },
     frontier: { x: 155, y: 615 },
   };
   const travelArrivals = {
-    'vale>march': { transportId: 'return', dx: 95, dy: 30 },
+    'vale>march': { transportId: 'return', dx: 104, dy: -104 },
     'march>vale': { transportId: 'outbound', dx: 95, dy: 25 },
     'march>highlands': { x: 425, y: 1900 },
     'highlands>march': { x: 1770, y: 2770 },
@@ -3166,7 +3166,7 @@
     'frontier>crown': { transportId: 'crown-travel-frontier-return', dx: 95, dy: 50 },
     'crown>frontier': { transportId: 'outbound', dx: 95, dy: 25 },
     'crown>highlands': { transportId: 'outbound', dx: 95, dy: 25 },
-    'crown>march': { transportId: 'return', dx: 95, dy: 30 },
+    'crown>march': { transportId: 'return', dx: 104, dy: -104 },
     'crown>vale': { transportId: 'outbound', dx: 95, dy: 25 },
   };
   const dungeonWorkstations = {
