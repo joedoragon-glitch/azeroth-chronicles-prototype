@@ -1,5 +1,9 @@
 # Coastal Marches and Lantern Shore — dev.134
 
+## Shoreline correction · 19 December 2026 · PR #968
+
+The Flooded Marches now use continuous mud and grass margins along all 65 coastal segments. Both sides of each bend share the same offset join. Only the landward edges are softened. The tidal polygon remains the water and collision boundary. Dock, boardwalk, movement, saves and other regions are unchanged. The native coastal test checks both near and outer coverage at every interior bend.
+
 Owner scope, 21 October 2026: rework Flooded Marches as a coherent coastal swamp; use the southern edge and other underused edges, relocate major sites and their associated assets, avoid a straight coastline and copied regional layout. Lantern Shore is the ferry district. At night its Wraiths collectively block onward passage until cleared; waiting for daylight is the alternative. Preserve their existing combat strength and Archive-related lore. Implement/audit/publish with focused checks; broad GitHub testing remains deferred.
 
 ## Authored arrangement

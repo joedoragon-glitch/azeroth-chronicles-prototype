@@ -222,3 +222,24 @@ console.log(
   'PASS coastal Marches: four seeds, principal routes, water/roads, Wraith separation, night clear/day wait, fare/work guards, exact collision and ' +
     (Old ? 'actual dev133 migration/camp/idempotence' : 'current save lifecycle'),
 );
+// Sample inside the dry bank at every turn, where independent rectangular
+// shore segments used to leave triangular holes between adjacent faces.
+{
+  const { createCanvas } = require('@napi-rs/canvas');
+  const V = require('../src/prototype/visuals');
+  const water = R.harbors.march.water;
+  const bank = water.points.slice(0, water.bankCount);
+  const canvas = createCanvas(3200, 3200), ctx = canvas.getContext('2d');
+  V.terrain(ctx, ({ x, y }) => ({ x: x + 100, y: y + 100 }), 1, 3000, null, canvas, [], 0, true);
+  for (let j = 1; j < bank.length - 1; j++) {
+    const p = bank[j];
+    const normal = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
+    const a = normal(bank[j - 1], p), b = normal(p, bank[j + 1]);
+    const angle = Math.atan2(Math.sin(a) + Math.sin(b), Math.cos(a) + Math.cos(b));
+    for (const distance of [12, 32]) {
+      const x = p.x + distance * Math.cos(angle), y = p.y + distance * Math.sin(angle);
+      const alpha = ctx.getImageData(Math.round(x) + 100, Math.round(y) + 100, 1, 1).data[3];
+      assert.equal(alpha, 255, 'continuous Marches tide margin at bend ' + j + ', offset ' + distance);
+    }
+  }
+}

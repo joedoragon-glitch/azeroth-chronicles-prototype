@@ -21937,21 +21937,54 @@
         d = harbor.dock;
       if (w.points) {
         const bank = w.points.slice(0, w.bankCount);
-        // The painted tide boundary is the same polygon used by collision.
-        for (let j = 1; j < bank.length; j++) {
-          const a = bank[j - 1],
-            b = bank[j],
-            len = Math.hypot(b.x - a.x, b.y - a.y),
-            nx = ((region === 2 ? 1 : -1) * (b.y - a.y)) / len,
-            ny = ((region === 2 ? -1 : 1) * (b.x - a.x)) / len;
-          poly(
-            [a, b, { x: b.x + nx * 62, y: b.y + ny * 62 }, { x: a.x + nx * 62, y: a.y + ny * 62 }],
-            '#716e4f',
-          );
-          poly(
-            [a, b, { x: b.x + nx * 24, y: b.y + ny * 24 }, { x: a.x + nx * 24, y: a.y + ny * 24 }],
-            '#8a8060',
-          );
+        // The tidal polygon remains the exact collision edge. Adjacent Marches
+        // segments share one offset at every bend, including concave inlets.
+        if (region === 1) {
+          const normals = bank.slice(1).map((p, j) => {
+            const dx = p.x - bank[j].x, dy = p.y - bank[j].y;
+            const length = Math.hypot(dx, dy) || 1;
+            return { x: -dy / length, y: dx / length };
+          });
+          const joins = bank.map((p, j) => {
+            const prev = normals[j - 1] || normals[0];
+            const next = normals[j] || normals.at(-1);
+            const divisor = Math.max(1, 1 + prev.x * next.x + prev.y * next.y);
+            return { x: (prev.x + next.x) / divisor, y: (prev.y + next.y) / divisor };
+          });
+          const margin = (width, color) => {
+            const edge = bank.map((p, j) => {
+              const d = width * (1 + 0.12 * Math.sin(j * 1.73) + 0.08 * Math.cos(j * 0.83));
+              return { x: p.x + joins[j].x * d, y: p.y + joins[j].y * d };
+            });
+            // Soften the dry margin only. Keep the first and last ends intact.
+            const outer = [edge[0]];
+            for (let j = 1; j < edge.length; j++) {
+              const a = edge[j - 1], b = edge[j];
+              for (const t of [0.17, 0.83])
+                outer.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+            }
+            outer.push(edge.at(-1));
+            poly(bank.concat(outer.reverse()), color);
+          };
+          margin(61, '#576647');
+          margin(47, '#6b6b4d');
+          margin(22, '#847b59');
+        } else {
+          for (let j = 1; j < bank.length; j++) {
+            const a = bank[j - 1],
+              b = bank[j],
+              len = Math.hypot(b.x - a.x, b.y - a.y),
+              nx = ((region === 2 ? 1 : -1) * (b.y - a.y)) / len,
+              ny = ((region === 2 ? -1 : 1) * (b.x - a.x)) / len;
+            poly(
+              [a, b, { x: b.x + nx * 62, y: b.y + ny * 62 }, { x: a.x + nx * 62, y: a.y + ny * 62 }],
+              '#716e4f',
+            );
+            poly(
+              [a, b, { x: b.x + nx * 24, y: b.y + ny * 24 }, { x: a.x + nx * 24, y: a.y + ny * 24 }],
+              '#8a8060',
+            );
+          }
         }
         poly(w.points, '#426e70');
         const deep = w.points.map((p, j) =>
