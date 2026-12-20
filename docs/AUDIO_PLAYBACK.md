@@ -1,5 +1,9 @@
 # Sound design and audio production — current game
 
+## Title and Millhaven music draft · 19 December 2026
+
+The owner approved the [three exact recordings](../tools/audio/title-town-revisions.json) for integration. The title uses the 80 BPM piano arrangement. Before liberation, calm outdoor Millhaven uses `millhaven-chamber` by day and `millhaven-night` at night. Both masters include the reviewed attenuation. Ordinary town crossings fade over 3.2 seconds. Combat, estate, liberation and the original synth fallback retain priority under their existing conditions. Candidate B and the original Phase 6 title are historical. Keep the reviewed MP3s when regenerating older scores. No publication or physical-device acceptance is implied.
+
 ## Thornfang #953 owner-approved Candidate B
 
 The revised base and complementary TRUE response retain existing director gains (base .78, ordinary response .12, TRUE response .55), 116 BPM and the shared 16-bar loop. The ordinary arrangement gains accompaniment progressively through beats 8–20, tapering during beats 56–64. The previous TRUE combination is invariant before MP3 encoding. The owner accepted the audition, not yet live-device playback. [Exact sources and evidence](../tools/audio/thornfang-revisions.json). No runtime changes or other boss/music changes.

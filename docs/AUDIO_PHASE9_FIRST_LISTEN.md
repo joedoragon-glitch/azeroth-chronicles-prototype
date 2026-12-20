@@ -1,10 +1,14 @@
 # Phase 9 — first soundtrack listening and owner creative review
 
-## Greenwood listening order · dev.306 candidate · 17 December 2026
+## Title and Millhaven music draft · 19 December 2026
+
+The owner approved the [three exact recordings](../tools/audio/title-town-revisions.json) for integration. The title uses the 80 BPM piano arrangement. Before liberation, calm outdoor Millhaven uses `millhaven-chamber` by day and `millhaven-night` at night. Both masters include the reviewed attenuation. Ordinary town crossings fade over 3.2 seconds. Combat, estate, liberation and the original synth fallback retain priority under their existing conditions. Candidate B and the original Phase 6 title are historical. Keep the reviewed MP3s when regenerating older scores. No publication or physical-device acceptance is implied.
+
+## Greenwood listening order · updated for the town draft · 17 December 2026
 
 The October links below are historical reference recordings. Use these branch-relative links for the current outdoor comparison.
 
-1. Begin with [Millhaven Chamber](../assets/audio/music/millhaven-chamber.mp3), the owner-selected B recording, then [Orchard Roads](../assets/audio/music/place-vale.mp3). Listen for the flute greeting as the town harmony recedes.
+1. Begin with [Millhaven by day](../assets/audio/music/millhaven-chamber.mp3) and [Millhaven at night](../assets/audio/music/millhaven-night.mp3), then [Orchard Roads](../assets/audio/music/place-vale.mp3). Listen for the flute greeting as the town harmony recedes.
 2. Compare [nightfall](../assets/audio/music/night-vale.mp3) with the same daytime phrase. In the Scene Mixer raise [the encounter layer](../assets/audio/music/action-vale.mp3) over each. It is accompaniment. Check for a clear melody and room for nearby warnings.
 3. Visit the [winter approach](../assets/audio/music/settlement-vale.mp3), whose older catalogue name still mentions hearths. Compare the fragments with the [unchanged peace recording](../assets/audio/music/peace-vale.mp3).
 4. For the critical travel check leave town, meet a hostile within a second and let engagement lapse. Repeat at night from the rest point. Check for unwanted daylight, early percussion, gaps and restarts.

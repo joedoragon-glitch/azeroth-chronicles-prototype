@@ -23,7 +23,7 @@ const server = http.createServer((req, res) => {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   let browser;
   try {
-    browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+    browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE, args: ['--no-sandbox'] });
     const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1024, height: 780 } });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -94,7 +94,7 @@ const server = http.createServer((req, res) => {
       });
       assert.equal(peacefulMix.id, peacefulMix.expected);
       assert(peacefulMix.town && peacefulMix.voiceGain > 0,
-        'peaceful Millhaven must have audible recorded Candidate B output');
+        'peaceful Millhaven must have audible recorded daytime music output');
       await page.locator('#menu-button').click();
       await page.waitForFunction(() => document.querySelector('#modal-title')?.textContent === 'Adventure menu');
       await page.waitForTimeout(160);
@@ -211,7 +211,7 @@ const server = http.createServer((req, res) => {
           a.cue?.id === 'vale' && a.recordedScore?.voices[0]?.targetGain > 0;
       }, null, { timeout: 20000 });
       assert.equal(await page.evaluate(() => Prototype.audio.productionCue(Prototype.audio.context)?.id),
-        'millhaven-chamber', 'returning to real Millhaven resumes Candidate B');
+        'millhaven-chamber', 'returning to real Millhaven resumes daytime music');
 
       await page.evaluate(() => Prototype.closeMenu());
       await page.locator('#menu-button').click();

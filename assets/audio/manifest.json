@@ -4,22 +4,22 @@
     "millhaven-chamber": {
       "kind": "music",
       "src": "./assets/audio/music/millhaven-chamber.mp3",
-      "duration": 85.629388,
-      "sha256": "11a6aeb67001e5d1deb2b4aa0c04af39f6a922d5ce104c0edf88990d73e3373d",
+      "duration": 62.60868480725624,
+      "sha256": "7dae406e989a4e563f096956d48aa1143d2744c1618b4154556b95e05df4e5c4",
       "loop": {
         "start": 0,
-        "end": 83.47826086956522
+        "end": 62.60868480725624
       },
       "credits": {
-        "author": "Original SIBDLP Millhaven theme; owner-approved Candidate B synthesized chamber arrangement",
-        "license": "Original project-owned composition"
+        "author": "Original SIBDLP arrangement using the project recorded instrument bank",
+        "license": "Original project music with CC0-1.0 samples"
       },
-      "title": "Millhaven Chamber",
+      "title": "Millhaven — Day",
       "bpm": 92,
-      "managedBy": "millhaven-owner-approved-candidate-b",
-      "creationMethod": "original-theme-source-derived-synthesized-recording",
-      "generationGuide": "Owner listened to Candidate B and approved its exact synthesized MP3. Reuses the original 92 BPM 32-bar Millhaven source melody, not phase3 score-book or CC0 sample bank. Preserve the specific approved file and source SHA-256.",
-      "sourceScore": "src/prototype/audio-catalog.js"
+      "managedBy": "approved-masters",
+      "generationGuide": "Owner-approved Millhaven-Day.mp3, 24 bars at 92 BPM. Preserve the reviewed master. See tools/audio/title-town-revisions.json and phase3-sample-bank.json.",
+      "creationMethod": "approved-chamber-arrangement",
+      "sourceScore": "tools/audio/title-town-revisions.json"
     },
     "place-vale": {
       "kind": "music",
@@ -1216,22 +1216,22 @@
     "title": {
       "kind": "music",
       "src": "./assets/audio/music/title.mp3",
-      "duration": 42.039138322,
-      "sha256": "cd6dcd7070252960896e1b243d159bdb5c7ecbd70477a70216d0f78519865370",
+      "duration": 48.0,
+      "sha256": "1b204e958ea384ffe3188d92812e474bb757d329cebe76236aff5d1c7adf62f9",
       "loop": {
-        "start": 0.15,
-        "end": 41.88913832199547
+        "start": 0,
+        "end": 48.0
       },
       "credits": {
-        "author": "Original SIBDLP composition performed using verified CC0 recorded instrument samples; refer to source scores and pinned sample bank",
-        "license": "CC0-1.0"
+        "author": "Original SIBDLP arrangement using the project recorded instrument bank",
+        "license": "Original project music with CC0-1.0 samples"
       },
       "title": "The Unfinished Road",
-      "bpm": 92,
-      "managedBy": "score-book",
-      "generationGuide": "Source-authoritative phase6 narrative, 92 BPM, authored in tools/audio/phase6-scores.json; verified CC0 recorded instrument samples. Do not use the original procedural score-book melody for this recorded master.",
-      "creationMethod": "authored-recorded-source-score",
-      "sourceScore": "tools/audio/phase6-scores.json"
+      "bpm": 80,
+      "managedBy": "approved-masters",
+      "generationGuide": "Owner-approved The-Unfinished-Road.mp3, 16 bars at 80 BPM. Preserve the reviewed master. See tools/audio/title-town-revisions.json and phase3-sample-bank.json.",
+      "creationMethod": "approved-chamber-arrangement",
+      "sourceScore": "tools/audio/title-town-revisions.json"
     },
     "finale": {
       "kind": "music",
@@ -2812,6 +2812,26 @@
       },
       "generationGuide": "72-second source-authored guarded mono environmental master. Original field/foley source licenses, authors, SHA-1/SHA-256 and creative constraints: tools/audio/environment-727-treasury-studies.json. Human aesthetic approval and native-device hearing not yet performed.",
       "creativeSource": "Original field/foley source, SHA-frozen Stage 2–5 #727 studio. Filename studio-cindermaw-roost-vault-727.mp3; encoded SHA-256 e6618901d4ad427ab1e60c85697ea19bacc9e55b139d7e21815c453d012b6ead"
+    },
+    "millhaven-night": {
+      "kind": "music",
+      "src": "./assets/audio/music/millhaven-night.mp3",
+      "duration": 56.470589569161,
+      "sha256": "1b3c24556df9baa0e308f3b4b72745c235ce188e24a01220863b6e2b9f8677cf",
+      "loop": {
+        "start": 0,
+        "end": 56.470589569161
+      },
+      "credits": {
+        "author": "Original SIBDLP arrangement using the project recorded instrument bank",
+        "license": "Original project music with CC0-1.0 samples"
+      },
+      "title": "Millhaven — Night",
+      "bpm": 68,
+      "managedBy": "approved-masters",
+      "generationGuide": "Owner-approved Millhaven-Night.mp3, 16 bars at 68 BPM. Preserve the reviewed master. See tools/audio/title-town-revisions.json and phase3-sample-bank.json.",
+      "creationMethod": "approved-chamber-arrangement",
+      "sourceScore": "tools/audio/title-town-revisions.json"
     }
   },
   "director": {

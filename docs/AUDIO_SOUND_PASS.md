@@ -1,5 +1,9 @@
 # Soundtrack and sound identity — living creative reference
 
+## Title and Millhaven music draft · 19 December 2026
+
+The owner approved the [three exact recordings](../tools/audio/title-town-revisions.json) for integration. The title uses the 80 BPM piano arrangement. Before liberation, calm outdoor Millhaven uses `millhaven-chamber` by day and `millhaven-night` at night. Both masters include the reviewed attenuation. Ordinary town crossings fade over 3.2 seconds. Combat, estate, liberation and the original synth fallback retain priority under their existing conditions. Candidate B and the original Phase 6 title are historical. Keep the reviewed MP3s when regenerating older scores. No publication or physical-device acceptance is implied.
+
 ## Thornfang owner-approved revision (#953) · 17 December 2026
 
 Candidate B (Fuller) is the accepted revision of *Thorn Underfoot*. The original opening is retained in PCM before encoding; the continuation develops the flute motif over coherent Dorian harmonies. Gradually enrich ordinary accompaniment during beats 8–20 and taper during beats 56–64. The complementary response retains the TRUE mix before MP3 encoding. Preserve cue IDs, 116 BPM, 16 bars, loop endpoints and existing director gains. The two exact selected stems, not the premixed audition, are registered. [Source, hashes, reproduction and evidence](../tools/audio/thornfang-revisions.json). The earlier Phase 5 records are historical; no other boss, Greenwood recording, peace or runtime is changed. Owner approved the audition; live game playback and release checks are separate.
