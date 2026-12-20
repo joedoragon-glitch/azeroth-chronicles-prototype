@@ -126,6 +126,12 @@ Controlled Chromium comparison at 844 × 390 with a fixed camera anchor, rank 8,
 
 Run `node tests/mage-effects.test.cjs` for live cast routing, beam completion, drawing checks, overlap, charge stages, intercepted hits, PCM bounds and cleanup. The Mage finisher ornament, Waterball and suppression checks complement it. Two legacy suites also fail on the unchanged baseline. The beam flight fixture attempts damage inside town, and two soundtrack scenarios assume unavailable boss and throne fixtures. The targeted field test verifies actual beam hits independently. Joel accepted the dev.322 Mage visuals and sound for v0.9.2 on 19 December 2026 after reviewing the comparison. Physical-device playback, Pixi device performance and full campaign validation remain open. No merge or publication.
 
+## Mage learning surfaces · dev.323
+
+The Journal and instructors use the same rank projections. The Journal explains Earth Surge’s approach versus impact cone, Arcane Compression’s maximum-HP damage over time, each chain’s initial range versus jump range, Waterball forms and interruption protection. Controls explain queue expiry and ambiguous touch selection. The Spanish quick guide uses the Archive translations for every status. Both include Dizzy, Wither and Concussion.
+
+Controlled production-shell verification in `tests/skill-journal-ui.test.cjs` exercised the five teacher menus in English and Spanish with rescues and funds supplied. Each language covered seven first lessons and 56 upgrades, including the self-taught opener, through rank 8. Checked quoted figures, charges and resulting ranks. Skill reference, Archive reference, mechanics and translation checks passed. This is not an earned campaign or physical-device test. Check the descriptions of Slow and Dizzy, the six-stack limit and the input wording against the integrated rules when combining branches. No combat or economy changes.
+
 ## Sequence and boundaries
 
 Resume with Ranger Skill 1, one gameplay decision at a time. Rogue follows Ranger. Revisit the two Rogue scaling exceptions for Skills 4 and 5 during that review. Preserve the musical field opener against passive Thornfang. Joel accepted Paladin visuals and sounds for v0.9.2. Keep the wider audiovisual audit out of scope.

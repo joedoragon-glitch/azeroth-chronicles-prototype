@@ -178,6 +178,21 @@
         'Weaken reduces outgoing damage by 10% per active stack, up to seven; stacks expire independently and excess applications do not refresh them. Mage Fracture is vulnerability, not Slow or Silence: the active percentages from Fracture, Rupture and Cataclysm add together, helping hero and companion hits. Each technique refreshes only its own duration, and expires independently. Charged Cataclysm gives a stronger but shorter burst window than the longer Skill 4 vulnerability.',
       ],
       [
+        'Dizzy',
+        'Waterball turns both chain spells into jets. Dizzy halves pursuit speed and delays attack recovery. Calls for help are exempt.',
+        'Redirected hits also count. At six stacks, further hits refresh Dizzy without adding extra time to recovering attacks.',
+      ],
+      [
+        'Wither',
+        'Wither deals damage over time based on enemy maximum HP and reduces healing received.',
+        'Each application deals its own damage over its full duration. Healing reduction adds up to a maximum of 100%.',
+      ],
+      [
+        'Concussion',
+        'Concussion briefly prevents action. Bosses are immune. Waterball protects preparation but does not let the Mage act while incapacitated.',
+        'Concussion cannot be reapplied during its effect or for 1.5 seconds after recovery.',
+      ],
+      [
         'Taunt',
         'Judgment draws ordinary attacks and newly selected offensive specials toward the Paladin when eligible.',
         'Judgment and Grand Judgment redirect new ordinary and eligible offensive special target choices while the Paladin is alive, reachable and visible. Boss taunt lasts 3 seconds for Judgment or 4 for Grand Judgment at every rank. Committed attacks, victim-specific mechanics and fixed patterns keep their native rules; area damage, phases, terrain and arena limits remain.',
@@ -185,7 +200,7 @@
       [
         'Haste and Companion Rally',
         'Haste speeds your movement; Rally speeds nearby companions’ movement and ordinary attacks, not their specials.',
-        'Ranger Skill 4 tap gives 25% hero movement haste. Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown. Rally raises companion movement 15–19% and ordinary attack speed 8–12% by rank. It does not accelerate special preparation, special/healing cooldowns or grant a dash. Slow still reduces movement and recovery independently.',
+        'Earth Surge gives the Mage 25% movement haste on a hit. Ranger Skill 4 tap gives 25% hero movement haste. Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown. Rally raises companion movement 15–19% and ordinary attack speed 8–12% by rank. It does not accelerate special preparation, special/healing cooldowns or grant a dash. Slow still reduces movement and recovery independently.',
       ],
       [
         'Shields, wards and immunity',
@@ -1234,6 +1249,9 @@
     Silence: 'Silencio',
     'Interrupted charges': 'Cargas interrumpidas',
     'Weaken and Fracture': 'Debilitar y Fractura',
+    Dizzy: 'Mareo',
+    Wither: 'Marchitamiento',
+    Concussion: 'Conmoción',
     Taunt: 'Provocación',
     'Haste and Companion Rally': 'Celeridad y arenga de compañeros',
     'Shields, wards and immunity': 'Escudos, protecciones e inmunidad',
@@ -1291,6 +1309,18 @@
       'Los enemigos dentro del campo no pueden iniciar habilidades especiales. La maga y sus compañeros se recuperan 0,75 s después del lanzamiento. Quienes estén libres para actuar pueden moverse y usar ataques normales.',
     'HP damage can cancel an unfinished charged skill; brief retry recovery replaces its full cooldown.':
       'El daño a la salud puede interrumpir una habilidad cargada antes de completarse; una breve recuperación sustituye al tiempo completo de reutilización.',
+    'Waterball turns both chain spells into jets. Dizzy halves pursuit speed and delays attack recovery. Calls for help are exempt.':
+      'Bola de Agua convierte ambas cadenas en chorros. El Mareo reduce a la mitad la velocidad de persecución y retrasa la recuperación de los ataques, salvo las llamadas de auxilio.',
+    'Redirected hits also count. At six stacks, further hits refresh Dizzy without adding extra time to recovering attacks.':
+      'Los impactos redirigidos también cuentan. Tras seis acumulaciones, los golpes renuevan el Mareo sin añadir más tiempo a los ataques en recuperación.',
+    'Wither deals damage over time based on enemy maximum HP and reduces healing received.':
+      'El marchitamiento causa daño con el tiempo según los PV máximos del enemigo y reduce la curación recibida.',
+    'Each application deals its own damage over its full duration. Healing reduction adds up to a maximum of 100%.':
+      'Cada aplicación inflige su propio daño durante toda su duración. La reducción de la curación se suma hasta un máximo del 100 %.',
+    'Concussion briefly prevents action. Bosses are immune. Waterball protects preparation but does not let the Mage act while incapacitated.':
+      'La Conmoción impide actuar brevemente. Los jefes son inmunes. Bola de Agua protege la preparación, pero la maga no puede actuar mientras esté incapacitada.',
+    'Concussion cannot be reapplied during its effect or for 1.5 seconds after recovery.':
+      'La Conmoción no se puede volver a aplicar mientras dure su efecto ni durante los 1,5 segundos posteriores a la recuperación.',
     'Weaken reduces outgoing damage; Fracture increases damage taken.':
       'Debilitar reduce el daño infligido; Fractura aumenta el daño recibido.',
     'Judgment draws ordinary attacks and newly selected offensive specials toward the Paladin when eligible.':
@@ -1541,6 +1571,10 @@
     [
       'Committed attacks, victim-specific mechanics and fixed patterns keep their native rules; area damage, phases, terrain and arena limits remain.',
       'Los ataques ya iniciados, las mecánicas con víctimas específicas y los patrones fijos conservan sus reglas; se mantienen el daño de área, las fases y los límites del terreno y la arena.',
+    ],
+    [
+      'Earth Surge gives the Mage 25% movement haste on a hit.',
+      'Embestida de Tierra concede a la maga un 25 % de celeridad de movimiento al impactar.',
     ],
     [
       'Ranger Skill 4 tap gives 25% hero movement haste.',

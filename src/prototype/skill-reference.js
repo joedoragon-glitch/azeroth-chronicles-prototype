@@ -87,27 +87,27 @@
         'Implosion',
         'Pull together / push away',
         'Damage enemies around the target, then pull them together and inflict Concussion',
-        'Force Wave: damage and push enemies away from the Mage',
+        'Force Wave: damage and push enemies away from the Mage. Both forms can cause Concussion.',
       ],
       [
         'Earth Surge',
         'Earth Surge / Arcane Compression',
-        'Ride stone into a foe. Interrupt and Weaken on impact in a short cone. Gain Haste.',
-        'Arcane Compression: strike at close range, inflict Wither and reduce healing',
+        'Ride stone to the target. The target and foes in the cone behind it take full damage, interruption and Weaken. Gain Haste on the first hit.',
+        'Arcane Compression: strike one foe at close range. Wither deals a percentage of its maximum HP over time and reduces healing.',
       ],
       [
         'Arcane Chain',
         'Chain / wider chainstorm',
-        'Jump to the nearest new foe after each contact',
-        'Chainstorm: stronger, wider chain',
+        'Jump to the nearest new foe visible from the previous target.',
+        'Chainstorm: hit harder and jump farther. In Waterball, the two forms become Razor Current and Abyssal Torrent.',
         'A block negates that hit. The blocker takes the hits meant for other reachable enemies.',
       ],
       [
         'Waterball',
         'Mobile defense / area burst',
-        'Waterball protects your casting while you move and attack. Both chains become water jets.',
+        'Move, attack and cast inside Waterball. Damage and Concussion cannot interrupt preparation. Both chains become water jets.',
         'Arcane Cataclysm: area damage and brief vulnerability',
-        'Each water hit adds Dizzy, including redirected hits. Six stacks maximum. Cataclysm stacks with Fracture and Rupture.',
+        'Water hits, including redirected hits, add Dizzy and delay recovery. After six stacks, hits only refresh Dizzy. Cataclysm stacks with Fracture and Rupture.',
       ],
     ],
     // Working prototype names until the owner revisits bell-staff lore.
@@ -603,6 +603,8 @@
       }
       if (cls === 'mage') {
         const surge = tactics.earthSurge;
+        add(tap, 'reach', 'Dash reach', game.heroSkillRange(6, false));
+        add(tap, 'angle', 'Impact cone angle', surge.halfAngle * 360 / Math.PI, '°');
         add(tap, 'weakenStacks', 'Weaken stacks', 1);
         add(tap, 'weaken', 'Enemy damage reduced', 10, '%');
         add(tap, 'weakenDuration', 'Weaken duration', surge.weaken + steps * surge.weakenStep, 's');
@@ -637,6 +639,7 @@
             ),
           );
           add(f, 'targets', 'Max targets', cfg.targets);
+          add(f, 'reach', 'Initial target range', game.heroSkillRange(7, f === charge));
           add(f, 'radius', 'Jump range', cfg.radius + cfg.radiusStep * steps);
         }
       else {

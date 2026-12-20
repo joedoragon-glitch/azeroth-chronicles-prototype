@@ -1086,6 +1086,7 @@
     'Companion commands': 'Órdenes de compañeros',
     'Using skills': 'Usar habilidades',
     'Queued skills': 'Habilidades en cola',
+    'Choose an effect for a short explanation.': 'Elige un efecto para ver una breve explicación.',
     'Targeting and dodging': 'Apuntar y esquivar',
     'Combat conditions': 'Estados de combate',
     'Companion combat skills': 'Habilidades de combate de compañeros',
@@ -1452,6 +1453,10 @@
     'Vulnerability duration': 'Duración de vulnerabilidad',
     'Slow duration': 'Duración de Lentitud',
     Reach: 'Alcance',
+    Range: 'Alcance',
+    'Dash reach': 'Alcance de la embestida',
+    'Impact cone angle': 'Ángulo del cono de impacto',
+    'Arcane Chain / Chainstorm': 'Cadena Arcana / Tormenta de Cadenas',
     Radius: 'Radio',
     Width: 'Anchura',
     'Incoming damage reduced': 'Daño recibido reducido',
@@ -1517,28 +1522,37 @@
     'Arcane Beam: fire a powerful beam': 'Arcane Beam: dispara un rayo potente',
     'Hit and slow one foe': 'Golpea y ralentiza a un enemigo',
     'Frost Burst: damage and slow around the target':
-      'Frost Burst: daño y lentitud alrededor del objetivo',
+      'Explosión de Escarcha: daño y lentitud alrededor del objetivo',
     'Fast dodgeable bolt: interrupt a prepared special (not basic attacks or Rogue maneuvers) and temporarily suppress that boss or captain skill':
       'Proyectil rápido y esquivable: interrumpe una habilidad especial en preparación (no ataques básicos ni maniobras de pícaro) y bloquea temporalmente esa habilidad del jefe o capitán',
     'Silence Field: block nearby special skills':
-      'Silence Field: bloquea habilidades especiales cercanas',
+      'Campo de Silencio: bloquea habilidades especiales cercanas',
     'The Mage and companions recover 0.75s after release. Enemies inside stay silenced. Unfinished specials pause and resume. Basic attacks still work.':
       'La maga y sus compañeros se recuperan 0,75 s después del lanzamiento. Los enemigos dentro del campo siguen silenciados. Las preparaciones se pausan y luego se reanudan. Los ataques básicos siguen disponibles.',
     'Dodgeable bolt: damage and vulnerability': 'Proyectil esquivable: daño y vulnerabilidad',
     'Arcane Rupture: area damage and vulnerability':
-      'Arcane Rupture: daño en área y vulnerabilidad',
+      'Ruptura Arcana: daño en área y vulnerabilidad',
     'Fracture, Rupture and Cataclysm add their vulnerability percentages while active. Each technique refreshes its own duration; Fracture and Rupture recover independently.':
       'Fractura, Ruptura y Cataclismo suman sus porcentajes de vulnerabilidad mientras estén activos. Cada técnica renueva su propia duración; Fractura y Ruptura se recuperan de forma independiente.',
     'Damage enemies around the target, then pull them together and inflict Concussion': 'Daña a los enemigos alrededor del objetivo, los atrae hacia él y causa Conmoción',
-    'Force Wave: damage and push enemies away from the Mage': 'Ola de Fuerza: daña y aleja a los enemigos de la maga',
-    'Ride stone into a foe. Interrupt and Weaken on impact in a short cone. Gain Haste.': 'Avanza sobre una roca. El impacto interrumpe y debilita en un cono corto. Ganas Celeridad.',
-    'Arcane Compression: strike at close range, inflict Wither and reduce healing': 'Compresión Arcana: golpea de cerca, causa marchitamiento y reduce la curación',
+    'Force Wave: damage and push enemies away from the Mage. Both forms can cause Concussion.':
+      'Ola de Fuerza: daña y aleja a los enemigos de la maga. Ambas formas pueden causar Conmoción.',
+    'Ride stone to the target. The target and foes in the cone behind it take full damage, interruption and Weaken. Gain Haste on the first hit.':
+      'Avanza sobre una roca hasta el objetivo. Tanto él como los enemigos en el cono a su espalda reciben todo el daño, Interrupción y Debilitar. Ganas Celeridad con el primer impacto.',
+    'Arcane Compression: strike one foe at close range. Wither deals a percentage of its maximum HP over time and reduces healing.':
+      'Compresión Arcana: golpea de cerca a un enemigo. El marchitamiento le quita un porcentaje de sus PV máximos con el tiempo y reduce la curación que recibe.',
+    'An attack without a target waits while other skills can fire. Recall keeps the queue. Menus and pauses stop the timer. Six seconds out of combat, town entry, travel to another zone, death or reload clear the queue.':
+      'Un ataque sin objetivo espera mientras se ejecutan otras habilidades. Reagrupar conserva la cola. Los menús y las pausas detienen el contador. La cola se borra tras seis segundos fuera de combate, al entrar al pueblo, cambiar de zona, morir o recargar la partida.',
     'Jump range': 'Alcance de cada salto',
-    'Jump to the nearest new foe after each contact': 'Tras cada contacto, salta al enemigo más cercano aún sin alcanzar',
+    'Jump to the nearest new foe visible from the previous target.':
+      'Salta al enemigo más cercano aún sin alcanzar que sea visible desde el objetivo anterior.',
     'A block negates that hit. The blocker takes the hits meant for other reachable enemies.': 'El bloqueo anula ese golpe. Quien bloquea recibe los golpes destinados a los demás enemigos al alcance.',
-    'Chainstorm: stronger, wider chain': 'Chainstorm: cadena más fuerte y amplia',
-    'Waterball protects your casting while you move and attack. Both chains become water jets.': 'Bola de Agua protege tus lanzamientos mientras te mueves y atacas. Ambas cadenas se convierten en chorros de agua.',
-    'Each water hit adds Dizzy, including redirected hits. Six stacks maximum. Cataclysm stacks with Fracture and Rupture.': 'Cada impacto de agua añade Mareo, incluidos los golpes redirigidos. Máximo de seis acumulaciones. Cataclismo se acumula con Fractura y Ruptura.',
+    'Chainstorm: hit harder and jump farther. In Waterball, the two forms become Razor Current and Abyssal Torrent.':
+      'Tormenta de Cadenas: golpea más fuerte y salta más lejos. En Bola de Agua, las dos formas se convierten en Corriente Cortante y Torrente Abisal.',
+    'Move, attack and cast inside Waterball. Damage and Concussion cannot interrupt preparation. Both chains become water jets.':
+      'Puedes moverte, atacar y lanzar hechizos dentro de Bola de Agua. Ni el daño ni la Conmoción interrumpen la preparación. Ambas cadenas se convierten en chorros de agua.',
+    'Water hits, including redirected hits, add Dizzy and delay recovery. After six stacks, hits only refresh Dizzy. Cataclysm stacks with Fracture and Rupture.':
+      'Los impactos de agua, incluidos los redirigidos, acumulan Mareo y retrasan la recuperación. Tras seis acumulaciones solo renuevan el Mareo. Cataclismo se suma a Fractura y Ruptura.',
     'Dizzy duration per hit': 'Duración de Mareo por impacto',
     'Arcane Cataclysm: area damage and brief vulnerability': 'Cataclismo Arcano: daño en área y vulnerabilidad breve',
     'Razor Current / Abyssal Torrent': 'Corriente Cortante / Torrente Abisal',
@@ -1743,7 +1757,7 @@
     "Critical interrupt cooldown": "Recuperación mínima tras una interrupción crítica",
     "Critical enemy Hush": "Silencio con un crítico",
     "Enemy wither / Rogue and allied Mending": "Daño y curación a lo largo del tiempo",
-    "Total Wither damage": "Daño total por enemigo",
+    "Total Wither damage": "Daño total de marchitamiento",
     "Wither duration": "Duración del marchitamiento",
     "Enemy healing reduced": "Reducción de la curación enemiga",
     "Total healing per recipient": "Curación total por persona",
@@ -3761,8 +3775,8 @@
           'Queued skills',
           explain(
             'Queued skills',
-            'During recovery, tap to queue normal or briefly hold to queue Charged until its required timers are ready. Independent tactical forms need only their own timer. Blue numbers mean normal; gold means charged.',
-            'Durante la recuperación, toca para poner normal en cola o mantén brevemente para cargada hasta que sus recuperaciones necesarias terminen. Las formas tácticas independientes solo necesitan su propia recuperación. Azul: normal; dorado: cargada.',
+            'During recovery, tap to queue normal or briefly hold to queue Charged until its required timers are ready. Independent tactical forms need only their own timer. Blue numbers mean normal; gold means charged.\n\nAn attack without a target waits while other skills can fire. Recall keeps the queue. Menus and pauses stop the timer. Six seconds out of combat, town entry, travel to another zone, death or reload clear the queue.',
+            'Durante la recuperación, toca para poner normal en cola o mantén brevemente para cargada hasta que sus recuperaciones necesarias terminen. Las formas tácticas independientes solo necesitan su propia recuperación. Azul: normal; dorado: cargada.\n\nUn ataque sin objetivo espera mientras se ejecutan otras habilidades. Reagrupar conserva la cola. Los menús y las pausas detienen el contador. La cola se borra tras seis segundos fuera de combate, al entrar al pueblo, cambiar de zona, morir o recargar la partida.',
           ),
         ),
         action(
@@ -3772,11 +3786,11 @@
             (adaptivePhone() ? 'Touch the lower left in the field to show commands until four seconds after release. ' : '') +
             'Target: ' +
               input.key('target') +
-              '. Tap to cycle; hold to lock.\nAim: gold is clear, amber is too far, red means an obstructed shot, not Skill Block. Only a legal skill impact can show Blocked! Dodge marked attacks.',
+              '. Tap to cycle; hold to lock.\nAim: gold is clear, amber is too far, red means an obstructed shot, not Skill Block. Only a legal skill impact can show Blocked! Dodge marked attacks. When enemies overlap, a tap favors a useful target for the next queued skill. A clear tap takes priority.',
             (adaptivePhone() ? 'En el campo, toca abajo a la izquierda para ver las órdenes hasta cuatro segundos después de soltar. ' : '') +
             'Objetivo: ' +
               input.key('target') +
-              '. Toca para cambiar; mantén para fijar.\nPuntería: dorado, despejada; ámbar, lejos; rojo indica un disparo obstruido, no bloqueo de habilidades. ¡Bloqueado! solo aparece tras el impacto válido de una habilidad. Esquiva ataques marcados.',
+              '. Toca para cambiar; mantén para fijar.\nPuntería: dorado, despejada; ámbar, lejos; rojo indica un disparo obstruido, no bloqueo de habilidades. ¡Bloqueado! solo aparece tras el impacto válido de una habilidad. Esquiva ataques marcados. Si se superponen varios enemigos, el toque favorece a un objetivo útil para la siguiente habilidad en cola. Un toque preciso tiene prioridad.',
           ),
         ),
         action('Combat conditions', () => combatConditions(returnHere)),
@@ -4126,15 +4140,6 @@
         value,
         PrototypeArchive.translationNames(game, { D, R: Campaign.rules }),
       );
-    }
-    if (
-      language === 'es' &&
-      typeof PrototypeArchive !== 'undefined' &&
-      (menu?.title === 'Skill Block' || value === 'Skill Block')
-    ) {
-      // The ungated quick guide shares Archive's exact technical copy.
-      const label = PrototypeArchive.translateArchiveLabel(value);
-      return label !== value ? label : PrototypeArchive.translateArchive(value);
     }
     return tr(value);
   }
@@ -11315,23 +11320,23 @@
               ? ' · Toca para poner normal en cola; mantén brevemente para cargada'
               : ' · During cooldown: tap queues normal; briefly hold queues charged') +
             (manaEnabled
-              ? ' · Charged cost ' + chargedManaPercent(slot) + '% max MP'
-              : ' · charged cooldown ' + game.skillCooldown(slot, true).toFixed(1) + 's')
+              ? (language === 'es' ? ' · Coste de la cargada ' : ' · Charged cost ') + chargedManaPercent(slot) + (language === 'es' ? '% de PM máximos' : '% max MP')
+              : (language === 'es' ? ' · Recuperación de la cargada ' : ' · charged cooldown ') + game.skillCooldown(slot, true).toFixed(1) + 's')
           : '';
       b.title =
         (revealed ? skillLabel(slot) : 'Undiscovered skill') +
         (b.disabled ? ' · Disabled in Developer Mode' : '') +
-        (rank ? ' · Rank ' + rank : ' · Not learned') +
+        (rank ? (language === 'es' ? ' · Rango ' : ' · Rank ') + rank : language === 'es' ? ' · Sin aprender' : ' · Not learned') +
         chargeTip +
         (slot === 1
-          ? ' · Same-target combo: 100% → 110% → 120% · third hit adds 55% frontal splash'
+          ? language === 'es' ? ' · Combo contra el mismo objetivo: 100% → 110% → 120% · el tercer golpe añade un 55% de daño frontal en área' : ' · Same-target combo: 100% → 110% → 120% · third hit adds 55% frontal splash'
           : '') +
         (i === 0 && PrototypeRules.movementBasicClasses[h.class]
           ? language === 'es'
             ? ' · Los ataques automáticos continúan durante la carga si el combate lo permite'
             : ' · Automatic basics continue during charge when combat allows'
           : '') +
-        (slot === 2 ? ' · Charged target locks when charging begins' : '') +
+        (slot === 2 ? language === 'es' ? ' · El objetivo se fija al comenzar la carga' : ' · Charged target locks when charging begins' : '') +
         (backlogLabel ? ' · ' + backlogLabel : '') +
         (language === 'es' ? ' · La cola espera al objetivo. Se borra al entrar al pueblo o tras 6 s fuera de combate.'
           : ' · The queue waits for targets. Town entry or 6s out of combat clears it.');

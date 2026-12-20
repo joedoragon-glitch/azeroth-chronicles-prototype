@@ -814,6 +814,10 @@
               text: 'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.',
             },
             {
+              title: 'Queued skills',
+              text: 'An attack without a target waits while other skills can fire. Recall keeps the queue. Menus and pauses stop the timer. Six seconds out of combat, town entry, travel to another zone, death or reload clear the queue.',
+            },
+            {
               title: 'Reading effects',
               text: 'Damage figures use your current Power, before enemy defenses and situational bonuses. Healing cannot exceed maximum health. Distances use map units.',
             },
@@ -910,9 +914,13 @@
       openMenu(
         'Combat conditions',
         'Choose an effect for a short explanation.',
-        Archive.conditionTopics(Campaign.rules).map(([name, brief]) =>
-          action(name, () => openMenu(name, brief, [], () => combatConditions(back))),
-        ),
+        Archive.conditionTopics(Campaign.rules).map(([name, brief]) => {
+          const spanish = getLanguage() === 'es';
+          const title = spanish ? Archive.translateArchiveLabel(name) : name;
+          return action(title, () => openMenu(
+            title, spanish ? Archive.translateArchive(brief) : brief, [], () => combatConditions(back),
+          ));
+        }),
         back,
       );
     }

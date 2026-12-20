@@ -1,6 +1,8 @@
 # Development state
 
-## 19 December 2026 — Part Two draft #957, dev.322
+## 19 December 2026 — Part Two draft #957, dev.323
+
+Mage Journal, instructor training, Archive, conditions and controls reconciled in English and Spanish. Revisit condition descriptions when integrating the separate status changes.
 
 Joel accepted [Mage visuals and sound](HERO_SKILLS_PART_TWO_20261219.md) for v0.9.2 on 19 December 2026. Next is Ranger Skill 1.
 
