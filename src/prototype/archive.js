@@ -569,7 +569,7 @@
         8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.',
       },
       ranger: {
-        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. Hawk Interception reacts automatically to eligible tactical retreats when ready, or hold to launch manually. A successful catch can stop an active retreat; protected returns remain exempt.',
+        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. Hawk Interception reacts automatically to eligible tactical retreats when ready, or hold to launch manually. The fleeing target keeps moving but cannot complete an ordinary escape while the hawk pursues it. Only a hit can interrupt the retreat. Protected returns are exempt. Each rank increases launch range, flight speed, travel distance and lockout duration.',
         2: 'Tap Pinning Shot: two slowing arrows. Charge Pinning Volley: slow enemies along a line.',
         3: 'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.',
         4: 'Tap Movement Haste: move 25% faster. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.',
@@ -1139,8 +1139,8 @@
       'Aprendiste a manejar la espada antes de rescatar a estos especialistas. Los golpes básicos son automáticos; toca Golpe radiante para un disparo sagrado que inflige Conmoción al impactar a un enemigo elegible, o mantén Cruz radiante para dos pulsos en forma de cruz. La cruz se acerca al enemigo elegible seleccionado o más cercano si es necesario y se lanza al estar al alcance; el movimiento manual cancela el acercamiento. Sin un enemigo elegible, no consume su recarga. Ambas técnicas mejoran con el mismo rango, pero se recargan de forma independiente.',
     'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike every foe along a broad, obstacle-limited line.':
       'Veo que ya conoces los fundamentos del combate arcano. Los ataques automáticos forman una secuencia de tres golpes; toca Rayo arcano para concentrarte en un enemigo o mantén Rayo arcano amplio para alcanzar a todos los enemigos en una línea ancha limitada por obstáculos.',
-    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. Hawk Interception reacts automatically to eligible tactical retreats when ready, or hold to launch manually. A successful catch can stop an active retreat; protected returns remain exempt.':
-      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Toca Flechas rápidas para tres disparos. Intercepción del halcón reacciona automáticamente a retiradas tácticas válidas cuando está lista, o mantén para lanzarla manualmente. Un contacto exitoso puede interrumpir una retirada activa; los retornos protegidos quedan excluidos.',
+    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. Hawk Interception reacts automatically to eligible tactical retreats when ready, or hold to launch manually. The fleeing target keeps moving but cannot complete an ordinary escape while the hawk pursues it. Only a hit can interrupt the retreat. Protected returns are exempt. Each rank increases launch range, flight speed, travel distance and lockout duration.':
+      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Toca Flechas rápidas para tres disparos. Intercepción del halcón reacciona automáticamente a retiradas tácticas válidas cuando está lista, o mantén para lanzarla manualmente. El objetivo sigue corriendo, pero no puede completar una huida normal mientras lo persigue el halcón. Solo un impacto puede interrumpir la retirada. Los retornos protegidos quedan excluidos. Cada rango aumenta el alcance inicial, la velocidad de vuelo, la distancia recorrida y la duración del bloqueo.',
     'Automatic basics: ': 'Ataques básicos automáticos: ',
     'Tap: ': 'Normal: ',
     'Charged: ': 'Cargada: ',
@@ -1167,6 +1167,7 @@
     'Damage per enemy': 'Daño por enemigo',
     'Initial target range': 'Alcance inicial',
     'Maximum flight path': 'Distancia máxima del halcón',
+    'Flight speed (units/s)': 'Velocidad de vuelo (unidades/s)',
     'Flight lifetime': 'Duración del vuelo',
     'Retreat lockout': 'Bloqueo de retirada',
     Pulses: 'Pulsos',

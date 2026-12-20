@@ -221,3 +221,62 @@ console.log('PASS reactive Hawk eligibility, native tick, input priority, indepe
   assert.equal(e.hp, hp);
   assert(!g.hawkRetreatLocked(e, 'regroup'), 'no contact, no suppression');
 }
+
+// Use the real enemy update before flight. A direct cast alone misses the
+// one-step race between a retreat, acquisition and the 480-unit escape check.
+function escapingAtRange(rank, night = false) {
+  const { g, e } = arena();
+  g.hero.skills[0] = rank;
+  g.hero.basicCd = 100;
+  const range = 450 + 5 * (rank - 1);
+  assert.equal(g.heroSkillRange(1, true), range);
+  e.x = g.hero.x;
+  e.y = g.hero.y + range;
+  e.home = { x: e.x, y: e.y };
+  reactiveRetreat(g, e);
+  Object.assign(g.tacticalRogueRegroup(e), { seekDelay: 1, stalled: 0 });
+  if (night) {
+    g.night = () => true;
+    g.nightPoints = () => 100;
+  }
+  return { g, e };
+}
+for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
+  const { g, e } = escapingAtRange(rank);
+  const start = e.y;
+  g.tick(.025);
+  const flight = g._heroSkillEffects.find((f) => f.kind === 'hawk');
+  assert.equal(flight.targetId, e.id);
+  assert.equal(flight.budget, 680 + 10 * (rank - 1));
+  assert.equal(flight.traveled, (800 + 40 * (rank - 1)) * .025);
+  assert(e.y > start && !g.hawkRetreatLocked(e, 'regroup'));
+  for (let i = 0; i < 42 && g._heroSkillEffects.length; i++) g.tick(.025);
+  assert(g.hawkRetreatLocked(e, 'regroup'), 'stationary Ranger rank ' + rank);
+  assert.equal(g.hero.y, 1200);
+}
+for (const mode of ['queued', 'cooldown', 'obstructed', 'manual', 'night']) {
+  const { g, e } = escapingAtRange(1, mode === 'night');
+  if (mode === 'manual') assert(g.cast(1, e.id, true));
+  if (mode === 'cooldown') g.hero.chargedCd[0] = 5;
+  for (let i = 0; i < 45 && !e.returning; i++) {
+    if (mode === 'obstructed' && i === 5) g.clearSegment = () => false;
+    g.tick(.025, { x: 0, y: 0, suppressReactiveHawk: mode === 'queued' });
+    if (g.hawkRetreatLocked(e, 'regroup')) break;
+  }
+  assert.equal(g.hawkRetreatLocked(e, 'regroup'), mode === 'manual', mode);
+  if (mode !== 'manual') assert(e.returning, mode);
+  if (mode === 'queued') assert.equal(g.hero.chargedCd[0], 0);
+  if (mode === 'obstructed' || mode === 'night')
+    assert(g.effects.some((f) => f.type === 'heroHawk' && f.phase === 'expire'));
+}
+console.log('PASS ranked Hawk pursuit, input priority, escape and missed flights');
+{
+  const { g, e } = escapingAtRange(1);
+  const other = { ...structuredClone(e), id: 'other-escape', y: e.y - 10 };
+  g.zone().enemies.push(other);
+  g._tacticalRegroups.set(other.id, structuredClone(g.tacticalRogueRegroup(e)));
+  for (let i = 0; i < 8; i++) g.tick(.025);
+  assert(e.returning, 'an untargeted enemy escapes normally');
+  assert(!other.returning && other.y > 1680, 'only the pursued enemy keeps running');
+  assert.equal(g._heroSkillEffects.find((f) => f.kind === 'hawk').targetId, other.id);
+}

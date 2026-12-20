@@ -948,7 +948,7 @@
             ? cfg.paladin.reach + cfg.paladin.reachStep * steps
             : this.hero.class === 'mage'
               ? cfg.mage.reach + cfg.mage.reachStep * steps
-              : cfg.ranger.launchRange;
+              : cfg.ranger.launchRange + cfg.ranger.launchStep * ((this.hero.skills[0] || 1) - 1);
         }
         // Radiant Strike is a projectile; Sundering Strike remains melee.
         if (slot === 1 && this.hero.class === 'paladin') return 190;
@@ -1259,7 +1259,7 @@
           }
           const gap = dist(f, target),
             contact = cfg.hitRadius + this.actorRadius(target),
-            available = Math.min(cfg.speed * dt, f.budget - f.traveled);
+            available = Math.min((cfg.speed + (f.rank - 1) * cfg.speedStep) * dt, f.budget - f.traveled);
           f.elapsed += dt;
           if (gap > contact && available <= 0) {
             this.event('heroHawk', {
@@ -2502,7 +2502,7 @@
               elapsed: 0,
               traveled: 0,
               rank,
-              budget: cfg.ranger.pathBudget + steps * cfg.ranger.pathStep,
+              budget: cfg.ranger.pathBudget + (rank - 1) * cfg.ranger.pathStep,
             });
             this.event('heroHawk', {
               actor: 'hero',

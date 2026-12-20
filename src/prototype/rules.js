@@ -6507,14 +6507,16 @@
       mage: { reach: 440, reachStep: 20, halfWidth: 48, halfWidthStep: 4, damage: 2.4 },
       ranger: {
         launchRange: 450,
-        speed: 650,
-        pathBudget: 560,
-        pathStep: 15,
+        launchStep: 5,
+        speed: 800,
+        speedStep: 40,
+        pathBudget: 680,
+        pathStep: 10,
         lifetime: 1.25,
         hitRadius: 22,
         damage: 2.25,
         retreatLock: 5,
-        retreatStep: 0.5, // Per paid rank (1–8), not the flight-distance milestones.
+        retreatStep: 0.5, // All Hawk steps apply per paid rank.
       },
     },
     manaFractions: { 1: 0.2, 2: 0.3, 3: 0.35 },

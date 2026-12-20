@@ -435,8 +435,9 @@
       } else {
         const c = first.ranger;
         add(charge, 'damage', 'Base damage', base * c.damage);
-        add(charge, 'reach', 'Initial target range', c.launchRange);
-        add(charge, 'flight', 'Maximum flight path', c.pathBudget + c.pathStep * steps);
+        add(charge, 'reach', 'Initial target range', c.launchRange + c.launchStep * (rank - 1));
+        add(charge, 'flightSpeed', 'Flight speed (units/s)', c.speed + c.speedStep * (rank - 1));
+        add(charge, 'flight', 'Maximum flight path', c.pathBudget + c.pathStep * (rank - 1));
         add(charge, 'flightLife', 'Flight lifetime', c.lifetime, 's');
         add(charge, 'retreatLock', 'Retreat lockout', c.retreatLock + c.retreatStep * (rank - 1), 's');
       }

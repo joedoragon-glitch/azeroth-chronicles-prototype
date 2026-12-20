@@ -30,8 +30,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     near(normal.value, (cls === 'paladin' ? 2 : 3) * (1 - reduction));
     near(charged.value, { paladin: 5, mage: 7, ranger: 8 }[cls] * (1 - reduction));
     const mult = 1 + 0.15 * (rank - 1),
-      base = (g.power() + 12) * mult,
-      k = Math.floor(rank / 2);
+      base = (g.power() + 12) * mult;
     near(info.auto.metrics.find((m) => m.key === 'comboDamage').value[0], base);
     if (cls === 'paladin') {
       near(info.tap.metrics.find((m) => m.key === 'damage').value, 3 * base);
@@ -47,7 +46,10 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
       near(info.tap.metrics.find((m) => m.key === 'damage').value, base);
       assert.equal(info.tap.metrics.find((m) => m.key === 'arrows').value, 3);
       near(info.charge.metrics.find((m) => m.key === 'damage').value, 2.25 * base);
-      near(info.charge.metrics.find((m) => m.key === 'flight').value, 560 + 15 * k);
+      const metric = (key) => info.charge.metrics.find((m) => m.key === key).value;
+      near(metric('reach'), g.heroSkillRange(1, true));
+      near(metric('flightSpeed'), 800 + 40 * (rank - 1));
+      near(metric('flight'), 680 + 10 * (rank - 1));
       near(info.charge.metrics.find((m) => m.key === 'retreatLock').value, 5 + 0.5 * (rank - 1));
     }
     if (rank < 8) {

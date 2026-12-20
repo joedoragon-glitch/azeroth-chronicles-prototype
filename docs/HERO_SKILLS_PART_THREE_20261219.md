@@ -1,12 +1,18 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Start with Ranger Skill 1. No new tuning is approved by this handoff.
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue Ranger Skill 1 with the automatic bow combo, then Rapid Arrows.
 
-## First conversation — Can the Hawk catch a retreating enemy?
+## Hawk Interception — approved on 20 December 2026
 
 Review the playable Ranger’s automatic bow combo, Rapid Arrows on tap and Hawk Interception on hold. Rapid Arrows fires three arrows. The two skill forms recover independently. Hawk can also launch automatically against an eligible enemy withdrawing in combat. An enemy resetting to its post is excluded. The automatic reaction chooses the closest eligible retreat in range and sight. Respect existing suppression during player input, preparation and pending orders, including #932.
 
-Before proposing changes, trace the actual release and flight through the input, combat and projectile code. Compare a close withdrawal with one near the launch limit, including a moving Ranger, broken line of sight, a queued Skill 1 request and a manual launch. Distinguish a missed reaction from a flight that starts and expires before contact. Show Joel what happens in a fight and discuss one decision at a time. The earlier longer-flight proposal remains unapproved.
+Joel approved target-specific pursuit (B). From rank 1 to 8, launch range grows from 450 to 485 (+5), speed from 800 to 1,080 (+40 units/s), and cumulative flight distance from 680 to 750 (+10). Keep the 1.25 s lifetime, damage, contact radius and 5–8.5 s same-family lockout. This supersedes the earlier pending decision and the old milestone-based path budget. Do not adopt the experimental 730–800 distance.
+
+Check automatic release before an escaping enemy steps out of range. Only an active flight targeting that enemy delays ordinary escape completion beyond 480. It keeps moving. Only a landed hit during an eligible retreat interrupts it. No passive Ranger-wide effect, new saved state or suspension of protected returns.
+
+Controlled engine checks cover stationary full-range interceptions at all ranks, manual release, queued input suppression, obstruction and a rank 1 miss at maximum night tempo. Joel accepted that edge case. The English and Spanish Archive and shared Journal/instructor metrics reflect the new values. Existing Canvas, reduced motion and audio event tests passed. In-motion artistic review, device acceptance and earned campaign testing remain open.
+
+Next discuss the automatic finisher. In a controlled three-shot sequence, a secondary enemy 60 units beside a target at 450 was untouched while a nearer enemy took 55% of base damage. With the primary at 220 both secondary enemies took damage. The fan originates at release and reaches 260. No combo or Rapid Arrows changes approved.
 
 ## Review order and acceptance
 

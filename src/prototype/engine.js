@@ -5051,7 +5051,14 @@
       const enemyMark = typeof input.performanceEnemyMark === 'function'
         ? input.performanceEnemyMark : null;
       enemyMark?.('rosterStart');
-      this.updateEnemies(dt);
+      // An escape can cross both launch range and the escape threshold in one step.
+      // Move the existing reaction forward for that case, at most once per tick.
+      let hawkPending = h.class === 'ranger' && !input.suppressReactiveHawk;
+      this.updateEnemies(dt, hawkPending ? () => {
+        if (!hawkPending) return;
+        hawkPending = false;
+        this.castReactiveHawk();
+      } : null);
       enemyMark?.('rosterEnd');
       enemyMark?.('rogueStationsStart');
       this.tickRogueStations();
@@ -5067,9 +5074,8 @@
         this.s.challenge.gameOver
       )
         return;
-      // React after native enemy decisions, before flight advances. Never steal
-      // a pending manual Skill 1 request or launch from a renderer callback.
-      if (h.class === 'ranger' && !input.suppressReactiveHawk) this.castReactiveHawk();
+      // Otherwise include newly announced withdrawals before flight advances.
+      if (hawkPending) this.castReactiveHawk();
       this.advanceHeroSkillEffects(dt);
       this.updateProjectiles(dt);
       if (this.s.mode === 'arena') this.arenaContainActors();
@@ -6562,7 +6568,10 @@
         );
         state.stalled = dist(before, e) > Math.max(0.1, dt * 10) ? 0 : state.stalled + dt;
         e.noProgress = 0;
-        if (dist(target, e) > 480) {
+        // Only ordinary escape completion waits for this target's live Hawk.
+        // No saved status, movement penalty or exception to protected resets.
+        if (dist(target, e) > 480 &&
+            !this._heroSkillEffects?.some((f) => f.kind === 'hawk' && f.targetId === e.id)) {
           this.disengage(e, dt);
           return true;
         }
@@ -7679,7 +7688,7 @@
       return e.hybrid ? Math.max(band, this.enemyHybridMeleeRange(e) + 40) : band;
     }
 
-    updateEnemies(dt) {
+    updateEnemies(dt, beforeEscape = null) {
       // Called guards are not persistent dungeon slots. Reap dead bodies
       // after combat (not inside kill), without a per-frame roster scan.
       if (this._tacticalEmergencyCleanupPending) {
@@ -8153,6 +8162,9 @@
           !e.motion &&
           ((!e.telegraph && !e.rangedAim) || covering || extendedCover || escapeCover)
         ) {
+          if (beforeEscape && regroup.phase === 'escape' && this.skillReady(1, true) &&
+              dist(this.hero, e) <= this.heroSkillRange(1, true) && this.line(this.hero, e))
+            beforeEscape();
           const held =
             regroup.phase === 'extended'
               ? this.tacticalAdvanceExtendedRetreat(e, target, dt)

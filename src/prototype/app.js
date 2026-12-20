@@ -1650,6 +1650,7 @@
     'Damage per enemy': 'Daño por enemigo',
     'Initial target range': 'Alcance inicial del objetivo',
     'Maximum flight path': 'Recorrido máximo del halcón',
+    'Flight speed (units/s)': 'Velocidad de vuelo (unidades/s)',
     'Flight lifetime': 'Duración del vuelo',
     'Retreat lockout': 'Bloqueo de retirada',
     'Tap ready': 'Normal lista',
