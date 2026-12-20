@@ -32,7 +32,9 @@
   const river = [
     [0, 1730, 68],
     [450, 1790, 78],
+    [720, 1742, 98],
     [1000, 1670, 67],
+    [1300, 1580, 98],
     [1550, 1500, 88],
     [2280, 1740, 64],
     [2730, 1610, 81],
@@ -97,8 +99,8 @@
       const a = path[Math.max(0, j - 1)],
         b = path[Math.min(path.length - 1, j + 1)],
         d = distance(a, b) || 1;
-      const dx = (-(b.y - a.y) / d) * width,
-        dy = ((b.x - a.x) / d) * width;
+      const w=subdivisions===4 ? width*(1+.17*Math.sin(j*.53)+.07*Math.sin(j*.89)+(width===18?3.5*Math.max(0,j/path.length-.62):0)):width;
+      const dx = (-(b.y - a.y) / d) * w, dy = ((b.x - a.x) / d) * w;
       left.push({ x: path[j].x + dx, y: path[j].y + dy });
       right.push({ x: path[j].x - dx, y: path[j].y - dy });
     }
@@ -121,12 +123,24 @@
         });
       }
     }
+    // Flare the last five samples of both banks into the millpond inlet.
+    if (subdivisions === 4 && width === 18) {
+      [[20,892,1091],[21,880,1106],[22,865,1113],[23,845,1116],[24,842,1160]].forEach(([i,x,y])=>left[i]={x,y});
+      [[20,935,1110],[21,936,1125],[22,943,1139],[23,957,1149],[24,966,1180]].forEach(([i,x,y])=>right[i]={x,y});
+    }
     const polygon = [...left, ...right.reverse(), ...cap];
     const xs = polygon.map((p) => p.x),
       ys = polygon.map((p) => p.y),
       x = (Math.min(...xs) + Math.max(...xs)) / 2,
       y = (Math.min(...ys) + Math.max(...ys)) / 2;
     return { x, y, rx: Math.max(...xs) - x, ry: Math.max(...ys) - y, points: polygon };
+  }
+  function basin(x,y){
+    const points=Array.from({length:64},(_,j)=>{
+      const t=j*Math.PI/32, r=1+.095*Math.sin(3*t+.65)+.06*Math.sin(5*t-.8)+.035*Math.cos(7*t);
+      return {x:x+151*Math.cos(t)*r+14*Math.sin(t),y:y+130*Math.sin(t)*r};
+    });
+    return {x,y,rx:185,ry:160,points};
   }
   function configure(D, R, size = 3200) {
     if (R.greenwoodLayout || D.regions[0].size !== 2700)
@@ -241,7 +255,7 @@
       [a.north.y - 50, a.north.y + 50],
       [a.south.y - 40, a.south.y + 40],
     ];
-    const pond = ellipse(a.pond.x, a.pond.y, 140, 120),
+    const pond = basin(a.pond.x, a.pond.y),
       headrace = [
         [1005, 1340],
         [1040, 1390],
@@ -260,18 +274,16 @@
       ].map(q),
       stream = [
         [900, 880],
-        [875, 980],
-        [930, 1090],
-        [950, 1160],
+        [884, 920], [890, 963], [939, 1009], [947, 1052], [915, 1102], [895, 1180],
       ].map(q),
       // An upstream, walkable shallow tributary connects to the real millpond.
       upperCreek = [
-        [1220, 0], [1240, 180], [1280, 350], [1265, 515],
-        [1190, 680], [1090, 780], [940, 875], [900, 880],
+        [1220, 0], [1240, 180], [1280, 350], [1220, 432], [1228, 505], [1220, 587],
+        [1178, 682], [1107, 765], [1040, 816], [964, 821], [921, 850], [900, 880], [896, 892],
       ].map(q),
-      shallowCreek = { ...ribbon(upperCreek, 17, { subdivisions: 2 }), shallow: true },
+      shallowCreek = { ...ribbon(upperCreek, 20, { subdivisions: 4 }), shallow: true },
       waters = [
-        pond, ribbon(stream, 16, { subdivisions: 2 }),
+        pond, ribbon(stream, 18, { subdivisions: 4 }),
         ribbon(headrace, 12), ribbon(tailrace, 20, { subdivisions: 3 }), shallowCreek,
       ],
       millBridge = {
@@ -298,7 +310,7 @@
       // 84-unit-wide timber deck and then bends to the actual mill door.
       millDoorFootpath = [
         [1200, 1660], [1210, 1575], [1250, 1495],
-        [1400, 1490], [1290, 1490], [1210, 1485],
+        [1210, 1485],
       ].map(q);
     R.terrain[0] = [
       { kind: 'rain-pools', wetland: true, pools: waters,
@@ -368,7 +380,7 @@
       waters,
       headrace,
       tailrace,
-      upperCreek,
+      upperCreek, stream,
       millBridge,
       creekCulvert,
       woodlandCulvert,
@@ -447,6 +459,43 @@
         if (z.bridgeApproaches?.[1] &&
             z.bridgeApproaches[1].width !== 80)
           z.bridgeApproaches[1].width = 80;
+        // Apply the bank correction once to saved scene-5 layouts without
+        // regenerating scenery or replacing customized or player-owned objects.
+        if (!z.greenwoodBankRevision) {
+          const point = ([x, y]) => ({ x: x * cfg.scale, y: y * cfg.scale });
+          const former = [
+            [1200, 1660], [1210, 1575], [1250, 1495],
+            [1400, 1490], [1290, 1490], [1210, 1485],
+          ].map(point);
+          const shorten = (path) => {
+            if (path?.length === former.length &&
+                path.every((p, i) => distance(p, former[i]) < 0.01))
+              path.splice(0, path.length, ...cfg.millDoorFootpath.map((p) => ({ ...p })));
+          };
+          z.footpaths.forEach(shorten);
+          for (const route of z.greenwoodRoutes || [])
+            if (route.kind === 'path') shorten(route.points);
+          for (const [id, kind, from, to] of [
+            ['settlement-major-5', 'vale-cottage', [970, 360], [905, 420]],
+            ['settlement-major-6', 'vale-workshop', [1390, 600], [1416, 589]],
+            ['greenwood-carpenter-0', 'woodpile', [1160, 450], [1130, 444]],
+            ['greenwood-carpenter-1', 'tool-rack', [1050, 450], [1032, 434]],
+            ['greenwood-carpenter-2', 'cart', [1250, 480], [985, 555]],
+            ['greenwood-homes-3', 'barrel', [1020, 1080], [1100, 1292]],
+            ['greenwood-homes-5', 'woodpile', [1030, 235], [1145, 300]],
+            ['greenwood-mill-1', 'supply-stack', [1410, 1380], [1320, 1330]],
+            ['greenwood-mill-2', 'barrel', [1390, 1410], [1296, 1350]],
+            ['greenwood-composition-flowers-26', 'wildflowers', [850, 920], [831, 937]],
+          ]) {
+            const prop = z.props.find((p) => p.id === id);
+            if (!prop || prop.structure !== kind || prop.owned || prop.playerOwned ||
+                prop.custom || distance(prop, point(from)) > 0.01) continue;
+            const next = point(to);
+            if (z.buildings.some((b) => distance(b, next) < 190)) continue;
+            Object.assign(prop, next);
+          }
+          z.greenwoodBankRevision = 1;
+        }
         if (z.greenwoodWatermillVersion === 2) return;
         const lane = cfg.millServiceLane, footpath = cfg.millDoorFootpath,
           previousLane = [[1200,1660],[1290,1600],[1350,1530],[1400,1490]]
@@ -475,8 +524,8 @@
           z.greenwoodRoutes.push({kind:'path',points:footpath.map((p)=>({...p}))});
         const targets = [
           ['greenwood-mill-0',1450,1410],
-          ['greenwood-mill-1',1410,1380],
-          ['greenwood-mill-2',1390,1410],
+          ['greenwood-mill-1',1320,1330],
+          ['greenwood-mill-2',1296,1350],
         ];
         // Move only replaceable legacy work scenery, never owner objects,
         // actors, residents, saved orders, tribute or physical infrastructure.
@@ -1021,7 +1070,7 @@
           ['flowers', 2900, 1700],
           ['flowers', 2060, 2020],
           ['flowers', 2560, 2880],
-          ['flowers', 850, 920],
+          ['flowers', 831, 937],
           ['flowers', 1140, 800],
           ['flowers', 340, 740],
           ['flowers', 2320, 2120],
@@ -1515,8 +1564,8 @@
             ['settlement-major-2', 'vale-workshop', [1100, 360]],
             ['settlement-major-3', 'vale-cottage', [250, 940]],
             ['settlement-major-4', 'vale-cottage', [380, 1180]],
-            ['settlement-major-5', 'vale-cottage', [970, 360]],
-            ['settlement-major-6', 'vale-workshop', [1390, 600]],
+            ['settlement-major-5', 'vale-cottage', [905, 420]],
+            ['settlement-major-6', 'vale-workshop', [1416, 589]],
             ['settlement-major-7', 'vale-cottage', [850, 260]],
             ['settlement-minor-0', 'vale-cottage', [370, 1560]],
             ['settlement-minor-1', 'vale-cottage', [170, 1840]],
@@ -1534,17 +1583,17 @@
               ['roadside-lantern', 650, 500],
             ],
             carpenter: [
-              ['woodpile', 1160, 450],
-              ['tool-rack', 1050, 450],
-              ['cart', 1250, 480],
+              ['woodpile', 1130, 444],
+              ['tool-rack', 1032, 434],
+              ['cart', 985, 555],
             ],
             homes: [
               ['laundry', 130, 900],
               ['garden', 190, 1070],
               ['garden', 490, 1080],
-              ['barrel', 1020, 1080],
+              ['barrel', 1100, 1292],
               ['garden', 160, 330],
-              ['woodpile', 1030, 235],
+              ['woodpile', 1145, 300],
               ['furrow-plot', 230, 1300],
               ['furrow-plot', 340, 1300],
               ['farm-tool-rack', 400, 1370],
@@ -1715,22 +1764,6 @@
               }),
             );
           }
-          const stands = [
-            [250, 160, 300, 150],
-            [1260, 280, 270, 200],
-            [280, 1210, 250, 260],
-            [180, 2460, 170, 290],
-            [1230, 2920, 270, 210],
-            [2300, 240, 300, 180],
-            [2940, 1900, 210, 360],
-            [2220, 2980, 280, 180],
-            [2040, 1780, 260, 240],
-            [2100, 680, 200, 240],
-            [2940, 2490, 180, 230],
-            [1390, 1910, 190, 250],
-            [1200, 2200, 190, 190],
-            [2870, 120, 220, 100],
-          ];
           let trees = 0,
             low = 0;
           for (let j = 0; j < 260; j++) {
@@ -3366,6 +3399,100 @@
     }
     ctx.restore();
   }
+  const stands = [
+    [250, 160, 300, 150],
+    [1260, 280, 270, 200],
+    [280, 1210, 250, 260],
+    [180, 2460, 170, 290],
+    [1230, 2920, 270, 210],
+    [2300, 240, 300, 180],
+    [2940, 1900, 210, 360],
+    [2220, 2980, 280, 180],
+    [2040, 1780, 260, 240],
+    [2100, 680, 200, 240],
+    [2940, 2490, 180, 230],
+    [1390, 1910, 190, 250],
+    [1200, 2200, 190, 190],
+    [2870, 120, 220, 100],
+  ];
+  // Greenwood uses one fixed profile per species at every existing flower anchor.
+  const brook = [[1220,0],[1240,195],[1280,350],[1241,433],[1270,518],[1190,680],
+    [1107,765],[964,821],[900,880],[890,963],[947,1052],[933,1190]];
+  const race = [[1005,1340],[1040,1390],[1110,1415],[1180,1510],[1320,1570],[1436,1550]];
+  function nearStream(x,y,path) {
+    for(let i=1;i<path.length;i++){
+      const [a,b]=path[i-1], dx=path[i][0]-a, dy=path[i][1]-b;
+      if(y<b-106 || y>path[i][1]+106) continue;
+      const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));
+      if((x-a-t*dx)**2+(y-b-t*dy)**2 < 106**2) return true;
+    }
+    return false;
+  }
+  function habitat(x,y){
+    if (x>1250 && x<2110) {
+      const [l,r]=riverBanks(y);
+      if(x>=l-105 && x<=r+105) return 1;
+    }
+    if(x<1500 && (nearStream(x,y,brook)||nearStream(x,y,race)||
+       ((x-900)/248)**2+((y-1260)/220)**2<1)) return 1;
+    for(const [cx,cy,rx,ry] of stands)
+      if(((x-cx)/(rx+100))**2+((y-cy)/(ry+100))**2<1) return 2;
+    return 0;
+  }
+  // Closed ray silhouettes, computed once. The mistflower has a flat cluster.
+  function rays(n,inner,outer) {
+    const points=[];
+    for(let i=0;i<2*n;i++){
+      const a=i*Math.PI/n, r=i%2?inner:outer;
+      points.push(Math.cos(a)*r,Math.sin(a)*r*.87);
+    }
+    return points;
+  }
+  const flowers=[
+    {petal:'#dec17b',disk:'#63452e',radius:1.72,shape:rays(9,2.65,4.7)},
+    {petal:'#a8abc7',disk:'#c6c6da',radius:0,shape:
+      [-4,1,-4.8,-1,-3.8,-.8,-4,-2.6,-2.7,-2,-2.2,-3.6,-1.3,-2.8,-.4,-4,0,-3,1.4,-3.8,1.7,-2.5,3,-3,3,-1.9,4.7,-2,4,-.5,5,0,3,1.6,0,2.4,-2,2]},
+    {petal:'#e1dbc5',disk:'#c29253',radius:1.23,shape:rays(8,1.73,4.55)}
+  ];
+  function head(ctx,x,y,f){
+    const v=f.shape;
+    ctx.moveTo(x+v[0],y+v[1]);
+    for(let i=2;i<v.length;i+=2)ctx.lineTo(x+v[i],y+v[i+1]);
+    ctx.closePath();
+  }
+  function center(ctx,x,y,f){
+    if(f.radius){
+      ctx.moveTo(x+f.radius,y);ctx.arc(x,y,f.radius,0,Math.PI*2);
+    }else{
+      for(let i=-1;i<=1;i++){
+        const v=y-1.65+Math.abs(i);
+        ctx.moveTo(x+i*2-.6,v);ctx.lineTo(x+i*2,v-1.6);
+        ctx.lineTo(x+i*2+.85,v+.6);ctx.closePath();
+      }
+    }
+  }
+  const cluster=[[-18,-4],[-5,-13],[9,-7],[21,0]];
+  const flecks=[[-10,-2.5],[5,5],[15,0]];
+  function drawFlowers(ctx,x,y,fallback=false){
+    const f=flowers[habitat(x,y)],points=fallback?flecks:cluster;
+    ctx.save();
+    if(!fallback && ((x*31+y*17)%13)<6)ctx.scale(-1,1);
+    if(fallback)ctx.scale(.4,.4);
+    else {
+    ctx.beginPath();
+    for(const [u,v] of cluster){
+      ctx.moveTo(u-3,12);ctx.lineTo(u,v);
+      ctx.moveTo(u-2,7);ctx.lineTo(u-5,4);
+    }
+    ctx.strokeStyle='#758c62';ctx.lineWidth=1;ctx.stroke();
+    }
+    ctx.beginPath();
+    for(const [u,v] of points)head(ctx,u,v,f);
+    ctx.fillStyle=f.petal;ctx.fill();
+    ctx.beginPath();
+    for(const [u,v] of points)center(ctx,u,v,f);
+    ctx.fillStyle=f.disk;ctx.fill();ctx.restore();
+  }
   // Stable unscaled meadow geometry is created once, outside the frame loop.
   // No save fields, runtime noise or per-frame RNG state are involved.
   const meadowSamples = [
@@ -3399,9 +3526,14 @@
       const a = j * 2.3999632297 + (h % 23) * 0.017;
       const r = Math.sqrt(((h >>> 8) % 997) / 997);
       const dandelion = j % 7 === 0;
+      let fx=cx+Math.cos(a)*rx*r,fy=cy+Math.sin(a)*ry*r;
+      if(Math.abs(fx-915)<1&&Math.abs(fy-864)<1){fx=946;fy=883}
+      if(Math.abs(fx-885)<1&&Math.abs(fy-967)<1){fx=855;fy=974}
+      if(fy>1330&&fy<1370&&fx>880&&fx<982)fy+=66;
       return {
-        x: cx + Math.cos(a) * rx * r,
-        y: cy + Math.sin(a) * ry * r,
+        x: fx,
+        y: fy,
+        species: dandelion ? -1 : habitat(fx,fy),
         h,
         dandelion,
         stem: dandelion ? 13 + (h % 4) : 8 + (h % 5),
@@ -3424,6 +3556,7 @@
         tone: (h >>> 26) % 3,
         leaf: i % 5 === 0,
         bloom: i === 0 && (seed >>> 16) % 3 === 0 ? h : 0,
+        species: i===0 && (seed>>>16)%3===0 ? habitat(x+(h%135)-67,y+((h>>>8)%135)-67) : -1,
       };
     }) };
   });
@@ -3528,7 +3661,7 @@
           continue;
         visibleTufts[tuft.tone].push({ ...p, height: tuft.height, leaf: tuft.leaf });
         if (tuft.bloom)
-          meadowVisible.push({ ...p, h: tuft.bloom, stem: 8 + tuft.height / 3, lean: 2 });
+          meadowVisible.push({ ...p, species: tuft.species, h: tuft.bloom, stem: 8 + tuft.height / 3, lean: 2 });
 
       }
     }
@@ -3601,37 +3734,17 @@
             ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
           }
       ctx.stroke();
-      const petalColors = ['#d4be9b', '#c8b0b4', '#b7bdd0', '#e1cc94'];
-      for (let color = 0; color < petalColors.length; color++) {
-        ctx.fillStyle = petalColors[color];
+      for(let i=0;i<flowers.length;i++){
+        const f=flowers[i];
         ctx.beginPath();
-        for (const f of meadowVisible) {
-          if (f.dandelion || (f.h >>> 3) % petalColors.length !== color) continue;
-          const x = f.x + f.lean,
-            y = f.y - f.stem;
-          // One small scalloped silhouette avoids overlapping antialiased petals.
-          ctx.moveTo(x - 3, y - 1);
-          ctx.lineTo(x - 1, y - 2);
-          ctx.lineTo(x, y - 4);
-          ctx.lineTo(x + 2, y - 2);
-          ctx.lineTo(x + 4, y);
-          ctx.lineTo(x + 2, y + 3);
-          ctx.lineTo(x, y + 2);
-          ctx.lineTo(x - 2, y + 3);
-          ctx.closePath();
-        }
-        ctx.fill();
+        for(const b of meadowVisible)
+          if(b.species===i)head(ctx,b.x+b.lean,b.y-b.stem,f);
+        ctx.fillStyle=f.petal;ctx.fill();
+        ctx.beginPath();
+        for(const b of meadowVisible)
+          if(b.species===i)center(ctx,b.x+b.lean,b.y-b.stem,f);
+        ctx.fillStyle=f.disk;ctx.fill();
       }
-      ctx.fillStyle = '#9f9866';
-      ctx.beginPath();
-      for (const f of meadowVisible)
-        if (!f.dandelion) {
-          const x = f.x + f.lean,
-            y = f.y - f.stem;
-          ctx.moveTo(x + 1.05, y);
-          ctx.arc(x, y, 1.05, 0, Math.PI * 2);
-        }
-      ctx.fill();
     }
     ctx.restore();
   }
@@ -3641,6 +3754,7 @@
     riverBanks,
     hash,
     plan,
+    drawFlowers,
     drawNature,
     drawFacility,
     drawRoofCourses,

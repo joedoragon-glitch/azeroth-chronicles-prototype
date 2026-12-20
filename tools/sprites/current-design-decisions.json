@@ -173,9 +173,26 @@
       ],
       "selectedRepresentation": "procedural"
     },
-    "prop:wildflowers:vale": {
-      "traits": "Owner selected current procedural gallery #09, including its silhouette, composition and proportions. Retained raster is comparison/rollback source; do not use it to undo that choice.",
+    "prop:bush:vale": {
+      "traits": "Muted, low Piedmont shrub clusters. Owner approved the procedural Greenwood pass. Keep the registered image available for rollback.",
       "decisionDocuments": [
+        "docs/REGIONAL_ART_968.md"
+      ],
+      "handoffs": [],
+      "selectedRepresentation": "procedural"
+    },
+    "prop:sapling:vale": {
+      "traits": "Young trees with the Greenwood foliage palette. Owner approved the procedural Greenwood pass. Keep the registered image available for rollback.",
+      "decisionDocuments": [
+        "docs/REGIONAL_ART_968.md"
+      ],
+      "handoffs": [],
+      "selectedRepresentation": "procedural"
+    },
+    "prop:wildflowers:vale": {
+      "traits": "Greenwood uses procedural black-eyed Susans, blue mistflower and white wood asters with habitat-based placement. Preserve the original dandelion accents and retain the registered image for rollback.",
+      "decisionDocuments": [
+        "docs/REGIONAL_ART_968.md",
         "docs/PROCEDURAL_SELECTIONS_20261020.md"
       ],
       "handoffs": [

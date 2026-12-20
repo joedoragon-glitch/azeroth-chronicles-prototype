@@ -146,3 +146,41 @@ console.log('PASS Greenwood mill: source-to-edge, two original crossings, genuin
 if (process.env.CI && process.env.GITHUB_HEAD_REF ===
   'design/greenwood-watermill-district-20261105')
   require('../tools/greenwood-layout/watermill-review.cjs');
+
+// Existing scene-5 campaigns can carry both copies of the older mill path.
+{
+  const game = new C('normal', 'mage', () => 0.73);
+  game.enter('vale');
+  const z = game.zone();
+  const oldPath = [[1200,1660],[1210,1575],[1250,1495],[1400,1490],[1290,1490],[1210,1485]]
+    .map(([x, y]) => ({ x, y }));
+  delete z.greenwoodBankRevision;
+  z.greenwoodRoutes.at(-1).points = oldPath;
+  const doorIndex = z.footpaths.findIndex((path) =>
+    JSON.stringify(path) === JSON.stringify(cfg.millDoorFootpath));
+  assert(doorIndex >= 0);
+  z.footpaths[doorIndex] = oldPath;
+  const prop = (zone, id) => zone.props.find((p) => p.id === id);
+  Object.assign(prop(z, 'settlement-major-6'), { x: 1390, y: 600 });
+  Object.assign(prop(z, 'greenwood-carpenter-0'), { x: 1160, y: 450, custom: true });
+  const residents = (zone) => zone.npcs.map(({ id, x, y, servicePoint }) => [id, x, y, servicePoint]);
+  const saved = JSON.parse(JSON.stringify(game.snapshot()));
+  const loaded = C.restore(saved, () => 0.73);
+  for (const scene of [loaded.zone(), C.restore(loaded.snapshot(), () => 0.73).zone()]) {
+    assert.deepEqual(residents(scene), residents(z));
+    assert.equal(prop(scene, 'settlement-major-6').x, 1416);
+    assert.equal(prop(scene, 'greenwood-carpenter-0').x, 1160);
+    assert.deepEqual(scene.greenwoodRoutes.at(-1).points, cfg.millDoorFootpath);
+    assert(scene.footpaths.some((path) => JSON.stringify(path) === JSON.stringify(cfg.millDoorFootpath)));
+    assert.equal(scene.greenwoodRoutes.length, 19);
+  }
+}
+for (const [lo, hi] of C.rules.barriers[0].gaps) {
+  const game = new C('normal', 'mage', () => 0.73);
+  game.enter('vale');
+  const y = (lo + hi) / 2;
+  const [west, east] = C.rules.channelBanks(0, y);
+  const a = { x: west - 50, y }, b = { x: east + 50, y };
+  assert(game.clearSegment(a, b, 15) && game.clearSegment(b, a, 15));
+}
+console.log('PASS Millhaven bank migration, custom scenery, service anchors and both Greenwood decks');

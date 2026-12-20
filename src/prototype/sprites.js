@@ -11,6 +11,8 @@
   // Keep registered originals intact; only these regional bodies use fallback.
   const proceduralProps = new Set([
     'prop:wildflowers:vale',
+    'prop:bush:vale',
+    'prop:sapling:vale',
     'prop:cattails:march',
     'prop:alpine-scrub:highlands',
     'prop:heather:highlands',

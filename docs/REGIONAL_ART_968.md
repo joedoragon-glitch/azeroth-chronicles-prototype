@@ -1,6 +1,16 @@
 # Regional art review for PR 968
 
-This revision supersedes the raised crossing previews and the repeated rib pattern on cooled lava. Owner acceptance and physical device review remain open.
+This revision supersedes the raised crossing previews and the repeated rib pattern on cooled lava. The owner approved the Greenwood changes below. Physical device review remains open.
+
+## Greenwood | 20 December 2026
+
+The approved bridge treatment is revised A on both crossings. Keep the subdued stone and timber, low caps and short water-facing shadows. Only the stone finish extends onto the approaches. Leave both playable gaps unchanged. Other regions retain their existing treatment.
+
+Millhaven has wider river bends, a reshaped feeder creek and millpond, bank vegetation, low retaining edges and a painted overflow channel beside the working mill. The mill door path ends at the landing. Preserve the original wheel, interaction points and both Barracks clearings. Scene-5 saves update only known former prop and path positions. Skip owned or customized props and avoid moving scenery into existing building sites. Keep the scene version and v4 save format.
+
+Use the fuller orchard crowns with muted foliage, Greenwood procedural shrubs and saplings, and three reusable habitat-based wildflower profiles. Existing dandelions remain. Keep the registered sprites for recovery. No new textures or per-frame random choices are needed.
+
+Fixed-time Canvas comparisons matched both approved crossings and the Millhaven overview, yard, mill and Barracks views. Normal and Nightmare saves from the previous PR head restored to the new layout and reloaded consistently. All 25 NPC and service anchors matched. The guided placement methods from #965 (01c54097) accepted the preferred plot and all five fallback plots with earlier choices occupied. This is a placement check, not a complete tutorial playthrough.
 
 ## Crossings
 

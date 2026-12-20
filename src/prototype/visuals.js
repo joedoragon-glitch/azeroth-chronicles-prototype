@@ -2006,7 +2006,10 @@
       GreenwoodLandscape.drawWall(ctx, e, p);
       return;
     }
+    if(region===0 && e.renderKind==='prop' && ['fruit-tree','bush','sapling','reeds'].includes(e.structure))return greenPlant(ctx,p.x,p.y,e.id,e.structure);
     if (region === 0 && e.renderKind === 'prop' && e.greenwoodNature) {
+      if(e.greenwoodNature==='understory' && Math.hypot(e.x-1030,e.y-2300)<100)
+        return greenPlant(ctx,p.x,p.y,e.id,'sedge');
       GreenwoodLandscape.drawNature(ctx, e, p);
       return;
     }
@@ -13716,7 +13719,7 @@
             [1, 0.8],
             [24, 0.62],
           ])
-            craftAt(x, 4, sc, () => tree('fruit'));
+            craftAt(x, 4, sc * .87, () => greenPlant(ctx,0,0,'orchard-'+x,'sapling'));
           timber([-34, 14], [34, 14], 2);
           break;
         case 'den-ruins':
@@ -19484,6 +19487,7 @@
           );
           break;
         case 'wildflowers':
+          if(region===0){GreenwoodLandscape.drawFlowers(ctx,e.x,e.y);break;}
           for (const [x, y, c] of [
             [-18, -4, '#c9a8a8'],
             [-5, -13, '#e0cd95'],
@@ -24056,12 +24060,8 @@
         }
         dot(headX, headY + 0.3, 0.8, '#b9af7f');
       } else if (k === 5) {
-        for (const [ox, c] of [
-          [-4, '#d9bd7b'],
-          [2, '#d7a5ad'],
-          [6, '#e6dfb1'],
-        ])
-          dot(x + ox, y + (ox % 3), 1.5, c);
+        ctx.translate(x,y);
+        GreenwoodLandscape.drawFlowers(ctx,worldX,worldY,true);
       } else {
         for (const [ox, oy] of [
           [-5, 1],
@@ -24605,6 +24605,191 @@
     return lines;
   }
 
+function greenPlant(ctx,x,y,id,kind){
+  let seed=String(id).split('').reduce((n,c)=>Math.imul(31,n)+c.charCodeAt(0)|0,719);
+  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
+  rand();rand();
+  ctx.save();ctx.translate(x,y);ctx.lineCap='round';ctx.lineJoin='round';
+  function dot(x,y,w,h,f,a=0){ctx.beginPath();ctx.ellipse(x,y,w,h,a,0,7);ctx.fillStyle=f;ctx.fill()}
+  function twig(x,y,u,v,f,w){ctx.strokeStyle=f;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()}
+  function leaf(x,y,a,r,w,f){
+    const dx=Math.cos(a)*r,dy=Math.sin(a)*r,nx=-Math.sin(a)*w,ny=Math.cos(a)*w;
+    ctx.beginPath();ctx.moveTo(x,y);
+    ctx.quadraticCurveTo(x+dx*.48+nx,y+dy*.48+ny,x+dx,y+dy);
+    ctx.quadraticCurveTo(x+dx*.52-nx,y+dy*.52-ny,x,y);
+    ctx.fillStyle=f;ctx.fill();
+  }
+  const warm=rand()<.5,p=warm?['#45593b','#607348','#758353','#93965e']:['#40573f','#56704b','#6e8257','#8c965f'];
+  function canopy(x,y,r,p,fruit=false){
+    dot(x,y,r,r*.63,p[0]);
+    for(let j=0;j<8;j++){
+      let a=j*.785,l=r*(.34+rand()*.17);
+      dot(x+Math.cos(a)*r*.72,y+Math.sin(a)*r*.46,l,l*.87,p[0]);
+    }
+    for(let j=0;j<11;j++){
+      let a=j*2.4,d=Math.sqrt(j/11),u=x+r*(Math.cos(a)*d*.76-.08),v=y+r*(Math.sin(a)*d*.51-.13);
+      dot(u,v,r*.44,r*.34,p[v>y+.06*r?1:2]);
+      if(j%2===0)dot(u-r*.1,v-r*.19,r*.21,r*.092,p[3],-.34);
+    }
+    if(fruit)for(let j=0;j<2;j++){
+      let u=x+(j-.5)*r*.91,v=y+r*(.13+rand()*.35);
+      twig(u,v,u+1,v-5,'#403322',1.4);dot(u,v,3.9,4,'#472f25');dot(u,v-.6,3,3.2,j?'#bd6441':'#a75034');dot(u-1,v-2,1,1,'#e4b976');
+    }
+  }
+  const fruitPalette=warm?['#394835','#536343','#697c4c','#90975e']:['#364839','#4c6448','#617a53','#869462'];
+  if(kind==='fruit-tree'||kind==='sapling'){
+    let young=kind==='sapling',s=young ? .56:(String(id)==="greenwood-orchard-2" ? .76:.89+rand()*.13);
+    ctx.scale(s*(rand()<.5?1:-1),s);
+    dot(2,4,29,5,'#192c2359');dot(-2,4,17,4,'#182c24ab');
+    let k=rand()*16-8, fork=-13-rand()*13, lean=rand()*8-4, left=17+rand()*9, right=18+rand()*8;
+    for(let [f,w] of [['#302e24',10],['#735336',6.5],['#9c7747',2]]){
+      let a=f==='#9c7747'?-1.8:0;
+      twig(a,2,k+a,fork,f,w);twig(k+a,fork,-6+a,-51,f,w*.78);
+      for(let j of [-1,1]){
+        twig(a,0,j*10,4,f,w*.55);
+        let arm=j<0?-left:right;let mid=arm*.72+lean,elbow=-29+j*lean;twig(k+a,fork+2,mid,elbow,f,w*.71);twig(mid,elbow,arm,-47,f,w*.52)
+      }
+    }
+    canopy(0,-50,22,fruitPalette);
+    canopy(-left,-43-rand()*10,17+rand()*5,fruitPalette,!young);canopy(right,-43-rand()*10,17+rand()*5,fruitPalette,!young);canopy(k+lean,-57-rand()*10,18+rand()*5,fruitPalette,!young);
+    if(young){twig(-11,5,-11,-47,'#473322',5);twig(-11,4,-11,-47,'#c49a62',3);twig(-12,-24,k+4,-22,'#debf75',3)}
+  }else if(kind==='bush'||kind==='thicket'){
+    const small=kind==='thicket',size=small ? .56+rand()*.19:1;
+    ctx.scale(size,size);
+    dot(0,1,22,3.5,'#2c382845');
+    for(let j=-2;j<=2;j++){
+      const a=-1.57+j*.49+rand()*.24-.12,r=14+rand()*11;
+      const dx=Math.cos(a)*r,dy=Math.sin(a)*r;
+      twig(0,0,dx,dy,'#605638',1.6);
+      for(let n=0;n<3;n++){
+        const u=dx*(.34+n*.26),v=dy*(.34+n*.26);
+        leaf(u,v,a-.94,8+rand()*4,4,p[n]);
+        leaf(u,v,a+.81,7+rand()*4,3.8,p[n+1]);
+      }
+      leaf(dx*.82,dy*.82,a,9,3.9,p[2]);
+    }
+  }else if(kind==='stone'){
+    for(let j=0;j<3;j++){let u=rand()*20-10,v=rand()*4,w=2+rand()*4;dot(u,v,w+1,w*.65,'#394a40');dot(u-.4,v-1,w,w*.51,'#958969');dot(u-1,v-1.7,w*.58,w*.2,'#c2b693')}
+  }else{
+    let n=kind==='reeds'?3:1;
+    for(let j=0;j<n;j++){
+      let u=9*(j-(n-1)/2),h=n===3?22:8+rand()*8;
+      dot(u,0,10,2.6,'#243f3442');
+      for(let i=-2;i<=2;i++){
+        let w=i*4,v=-h*(.42+rand()*.67);
+        ctx.beginPath();ctx.moveTo(u-1.8,1);ctx.quadraticCurveTo(u+w*.47,v,u+w,v+2);ctx.quadraticCurveTo(u+w*.49,v+3,u+1.8,0);ctx.fillStyle=['#4e633f','#74804e','#93965d','#62744b'][(i+3)%4];ctx.fill()
+      }
+    }
+  }
+  ctx.restore()
+}
+function waterside(ctx,screen,visible,main){
+ const cfg=R.greenwoodLayout;
+ function place(x,y,k,id){if(!visible({x,y}))return;const p=screen({x,y});greenPlant(ctx,p.x,p.y,id,k)}
+ function patch(x,y,i){
+   let key=Math.abs(Math.sin(i*46.112)*1588)|0;
+   place(x,y,key%9===0?'stone':key%5===1?'thicket':'sedge',key);
+   if(key%4!==0)place(x+8,y-5,key%7===0?'stone':'sedge',key+27);
+ }
+ if(main){
+   for(let side of [-1,1]){
+     for(let i=0,y=18;y<3190;i++,y+=12+Math.abs(Math.sin(i*9+side))*24){
+       if(R.barriers[0].gaps.some(([a,b])=>y>a-48&&y<b+48)||side<0&&Math.abs(y-1550)<39)continue;
+       let x=R.channelBanks(0,y)[side>0?1:0], t=Math.sin(y*.034+side*3);
+       if(t<-.77)continue;
+       patch(x+side*(6+7*Math.abs(Math.cos(i*13))),y,i+side*700);
+       if(t>.63 && i%3!==1)place(x+side*27,y-3,'thicket',i*29);
+     }
+   }
+ }else{
+   const shore=cfg.waters[0].points;
+   for(let i=0;i<shore.length;i++){
+     let {x,y}=shore[i];
+     if((y<1175&&x>855&&x<963)||(x>976&&y>1308)||Math.sin(i*1.7)<-.37)continue;
+     patch(x+(x-900)*.045,y+(y-1260)*.045,i+301);
+     if(i%13===0)place(x+(x-900)*.09,y+(y-1260)*.09,'reeds',i+734)
+   }
+   for(let [x,y,k] of [[851,1109,'sedge'],[867,1110,'stone'],[960,1137,'reeds'],[956,1130,'stone'],[960,1126,'sedge']])place(x,y,k,x);
+   for(let idx of [1,4]){
+     const pts=cfg.waters[idx].points;
+     for(let i=2;i<pts.length-2;i++){
+       const a=pts[i],b=pts[pts.length-1-i],x=a.x+.28*(a.x-b.x),y=a.y+.28*(a.y-b.y);
+       if(y<30||y>1080||Math.hypot(x-1107,y-765)<74||Math.hypot(x-1262,y-274)<50||i%2===0||i%7===1)continue;
+       place(x,y,i%5===0?"stone":"sedge",i+70*idx);
+       if(i%8===1)place(x+(a.x-b.x)*.23,y+(a.y-b.y)*.23,'thicket',i*77);
+     }
+   }
+   for(let [idx,path] of [[],[],cfg.headrace,cfg.tailrace].entries()){
+    for(let j=1;j<path.length;j++){
+     let a=path[j-1],b=path[j],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);
+     for(let d=11;d<l;d+=32){
+       let side=Math.sin(d+j*53)>0?1:-1,r=side*[21,21,15,24][idx],x=a.x+(dx*d-dy*r)/l,y=a.y+(dy*d+dx*r)/l;
+       if(((x-900)/142)**2+((y-1260)/124)**2<1||x>1405||Math.hypot(x-1230,y-1535)<63||Math.hypot(x-1107,y-765)<60||Math.hypot(x-1262,y-274)<39)continue;
+       place(x,y,d%5===0?'stone':'sedge',x|0)
+     }
+    }
+   }
+ }
+}
+
+function havenBanks(ctx,screen,poly,line,visible){
+  const cfg=R.greenwoodLayout;
+  // The open riverside meadow narrows on the approaches to the stone bridge.
+  const strip=(start,end,edge,f)=>{
+    const inner=[],outer=[];
+    for(let y=start;y<=end;y+=8){
+      let x=R.channelBanks(0,y)[0],d=edge*(.84+.14*Math.cos(y/47)+.09*Math.sin(y/19))*Math.min(1,(y-start)/68,(end-y)/66);
+      inner.push({x:x-10,y});outer.push({x:x-10-d,y});
+    }
+    poly(inner.concat(outer.reverse()),f);
+  };
+  for(let [a,b] of [[416,936],[1064,1528]]){
+    strip(a,b,94,'#88905d48');strip(a,b,64,'#344f3959');strip(a,b,44,'#76805475');
+  }
+  function wall(path,depth){
+    const p=path.map(([x,y])=>screen({x,y}));
+    function block(a,b,f){
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(b.x,b.y+depth);ctx.lineTo(a.x,a.y+depth);ctx.closePath();ctx.fillStyle=f;ctx.fill()
+    }
+    ctx.save();ctx.lineJoin='round';
+    for(let i=1;i<p.length;i++){
+      const a=p[i-1],b=p[i],n=Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/14);
+      const q=t=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+      block(a,b,'#4c513c');
+      for(let j=0;j<n;j++){
+        let u=q(j/n),v=q((j+.94)/n);
+        block(u,v,['#837c5b','#74765b','#918260','#78755a'][(i+j)%4]);
+      }
+      ctx.strokeStyle='#b9a57c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      ctx.strokeStyle='#404634';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(a.x,a.y+depth);ctx.lineTo(b.x,b.y+depth);ctx.stroke();
+    }
+    ctx.restore()
+  }
+  // Discontinuous low retaining courses bordering the carpenter yard and well.
+  wall([[990,607],[1040,610],[1105,578],[1154,529],[1172,460],[1168,416]],6);
+  wall([[741,997],[800,987],[832,964],[846,917],[877,855],[940,797]],6);
+  // Lower maintenance bench. The center notch releases into the dry channel.
+  const path=[[839,1330],[866,1382],[926,1444],[1006,1488],[1071,1497],[1120,1489],[1166,1490]];
+  function bed(w,c){
+    const l=[],r=[];
+    for(let i=0;i<path.length;i++){
+      let [x,y]=path[i],a=path[Math.max(0,i-1)],b=path[Math.min(i+1,path.length-1)],dx=b[0]-a[0],dy=b[1]-a[1],d=w/Math.hypot(dx,dy);
+      l.push({x:x-dy*d,y:y+dx*d});r.push({x:x+dy*d,y:y-dx*d})
+    }
+    poly([...l,...r.reverse()],c)
+  }
+  bed(22,'#495c40');bed(18,'#928965');bed(13,'#727459');bed(9,'#586b5a');
+  for(let j=0;j<20;j++){
+    const i=1+j%5,t=(j*37%97)/100;
+    let x=path[i][0]*(1-t)+path[i+1][0]*t,y=path[i][1]*(1-t)+path[i+1][1]*t;
+    const p=screen({x,y:y+Math.sin(j*23)*9});
+    ctx.fillStyle=j%3?'#aaa07a':'#585f4c';
+    ctx.beginPath();ctx.ellipse(p.x,p.y,2+j%3,1.5,0,0,7);ctx.fill()
+  }
+  wall([[774,1313],[801,1362],[836,1385],[853,1392]],8);
+  wall([[886,1369],[938,1367],[978,1342]],8);
+}
+
   function terrain(
     ctx,
     screen,
@@ -24691,8 +24876,9 @@
           right = [];
         for (let y = y1; y <= y2; y = Math.min(y2, y + 12)) {
           const [lo, hi] = banks(y);
-          left.push({ x: lo + inset, y });
-          right.push({ x: hi - inset, y });
+          const margin=greenwoodShore&&inset<0?-inset:0;
+          left.push({ x: lo + inset -margin*(.24*Math.sin(y*.053)+.11*Math.sin(y*.125)), y });
+          right.push({ x: hi - inset +margin*(.23*Math.sin(y*.071)+.18*Math.cos(y*.14)), y });
           if (y === y2) break;
         }
         poly([...left, ...right.reverse()], color, material);
@@ -24717,42 +24903,7 @@
         );
       }
       if (greenwoodShore) {
-        // Sparse dry-land patches rooted outside the legal river. Vary spacing,
-        // side, scale and hue without per-frame RNG or new collidable props.
-        for (let y = y1 + 43; y < y2 - 34; y += 91) {
-          if (R.barriers[region].gaps.some(([lo, hi]) => y >= lo - 65 && y <= hi + 65)) continue;
-          for (const side of [-1, 1]) {
-            const index = Math.floor(y / 91);
-            const seed =
-              (Math.imul(index + (side + 2) * 17, 73856093) ^ Math.imul(index + 37, 19349663)) >>>
-              0;
-            if (seed % 6 === 0) continue;
-            const [lo, hi] = banks ? banks(y) : [x1, x2],
-              edge = side < 0 ? lo : hi,
-              cx = edge + side * (26 + (seed % 17)),
-              cy = y + ((seed >>> 7) % 21) - 10,
-              rx = 9 + ((seed >>> 12) % 7),
-              ry = 10 + ((seed >>> 16) % 13);
-            if (!visible({ x: cx, y: cy })) continue;
-            poly(
-              Array.from({ length: 12 }, (_, j) => {
-                const a = (j * Math.PI) / 6,
-                  variation = 1 + Math.sin(a * 3 + (seed % 11)) * 0.09;
-                return { x: cx + Math.cos(a) * rx * variation, y: cy + Math.sin(a) * ry };
-              }),
-              seed % 3 === 0 ? '#596f4b99' : '#4c694d88',
-            );
-            // A few low temperate grass/fern strokes; not a Marches reed wall.
-            if (seed % 3 !== 1)
-              for (let j = -1; j <= 1; j++)
-                line(
-                  { x: cx + j * 5, y: cy + 2 },
-                  { x: cx + j * 4 + (seed % 5) - 2, y: cy - 8 - ((seed >>> (j + 3)) % 6) },
-                  '#879c6988',
-                  0.9,
-                );
-          }
-        }
+        waterside(ctx,screen,visible,true);
       } else {
         for (let y = y1; y < y2; y += 58) {
           const end = Math.min(y2, y + 58),
@@ -24999,6 +25150,7 @@
     ctx.restore();
     if (region === 0 && R.greenwoodLayout?.version === 2)
       GreenwoodLandscape.drawGround(ctx, screen, R.greenwoodLayout, bounds);
+    if(region===0 && R.greenwoodLayout?.version===2)havenBanks(ctx,screen,poly,line,visible);
     const b = R.barriers[region];
     if (region === 2 || region === 3) {
       rockyChannel(region, poly, line, visible);
@@ -25283,10 +25435,17 @@
           // connected channels at the pond, wheel and river confluence.
           for (let index = 0; index < p.pools.length; index++) {
             const pool = p.pools[index],
-              rim = pool.points.map((q) => ({
-                x: pool.x + (q.x - pool.x) * 1.055,
-                y: pool.y + (q.y - pool.y) * 1.055,
-              }));
+              rim = pool.points.map((q,i) => {
+                const stream=index===1||index===4;
+                const c=stream?pool.points[pool.points.length-1-i]:pool;
+                const k=stream ? .22+.07*Math.sin(i*1.6):index===0 ? .08+.025*Math.cos(i*.8):.055;
+                return {x:q.x+(q.x-c.x)*k,y:q.y+(q.y-c.y)*k};
+              });
+            if(index===1||index===4||index===0){
+              poly(rim,'#6d7653');
+              poly(pool.points.map((q,i)=>({x:(q.x+rim[i].x)/2,y:(q.y+rim[i].y)/2})),'#958765');
+              continue;
+            }
             if (index === 3) {
               // The tailrace is one continuous water surface with the river.
               // Its earthy outer rim stops at the *real* western riverbank,
@@ -25307,27 +25466,44 @@
               ctx.restore();
             } else poly(rim, pool.shallow ? '#71806a' : '#68745b');
           }
-          for (const pool of p.pools)
-            poly(pool.points, pool.shallow ? '#3c6b6d' : '#285d70');
-          for (const pool of p.pools)
-            poly(pool.points, pool.shallow ? '#4c7b79' : '#397783');
-          // A few subdued strokes distinguish the shallow woodland feeder
-          // from the deep, quiet millpond without permanent animation.
-          const feeder = R.greenwoodLayout.upperCreek || [];
-          for (let j = 1; j < feeder.length - 1; j += 2) {
-            const q = feeder[j];
-            if (visible(q))
-              line({ x:q.x-7, y:q.y+2 }, { x:q.x+6, y:q.y-1 },
-                '#b1c2ac70', 0.9);
+          for(const pool of p.pools)poly(pool.points,'#517e79');
+          for(const index of [1,4,0,2,3]){
+            const pool=p.pools[index];
+            if(index===0)continue;
+            if(index>1&&index<4){poly(pool.points,'#397783');continue}
+            const inner=pool.points.map((q,i)=>{
+              const b=pool.points[pool.points.length-1-i],k=.11+.04*Math.sin(i*.84);
+              return {x:q.x+(b.x-q.x)*k,y:q.y+(b.y-q.y)*k};
+            });
+            poly(inner,'#40757a');
+            for(let i=2;i<inner.length/2-1;i+=3){
+              const mid=n=>({x:.6*inner[n].x+.4*inner[inner.length-1-n].x,y:.6*inner[n].y+.4*inner[inner.length-1-n].y});
+              line(mid(i),mid(i+1),'#a4c8b266',1.2);
+            }
           }
-          // Quiet pond reflections; directed channels stay unobstructed.
-          const pond = p.pools[0];
-          for (let j = -1; j <= 1; j++) {
-            const y = pond.y + j * pond.ry * 0.28,
-              x = pond.x - pond.rx * 0.24;
-            if (visible({ x, y }))
-              line({ x, y }, { x: x + pond.rx * 0.28, y: y + 4 }, '#a5bdb15c', 1);
+          const pond=p.pools[0];
+          for(let j=0;j<3;j++){
+            const shape=pond.points.map(({x,y},i)=>{
+              const k=[.935,.81,.62][j]+.035*Math.sin(i*.49+j);
+              return {x:904+j*6+(x-904)*k,y:1264+j*8+(y-1264)*k}
+            });
+            poly(shape,['#40787a','#376f7b','#316875'][j]);
           }
+          // Merge the tailrace end cap into the river. Hints of current bend downstream.
+          let edge=R.channelBanks(0,1550)[0];
+          poly([{x:edge+9,y:1515},{x:edge+49,y:1515},{x:edge+49,y:1595},{x:edge+23,y:1595},{x:edge+7,y:1554}],'#397783');
+          for(let j=0;j<2;j++){
+            let a=screen({x:edge-42+j*9,y:1563-j*10}),b=screen({x:edge+22+j*7,y:1548-j*5}),c=screen({x:edge+35+j*12,y:1582-j*9});
+            ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(b.x,b.y,c.x,c.y);ctx.strokeStyle='#98c7b768';ctx.lineWidth=1.3;ctx.stroke()
+          }
+          for(let [x,y,k] of [[1395,1529,'sedge'],[1400,1533,'stone'],[1404,1578,'sedge'],[1386,1585,'thicket']]){
+            const q=screen({x,y});greenPlant(ctx,q.x,q.y,x,k)
+          }
+          for(let i=0;i<13;i++){
+            let x=901+Math.cos(i*2.3)*79,y=1260+Math.sin(i*7)*59,r=5+i%4*4;
+            line({x:x-r,y:y+r},{x:x+r,y:y-r},'#aad7c456',1.25);
+          }
+          waterside(ctx,screen,visible,false);
           continue;
         }
         for (const pool of p.pools) {
@@ -25491,8 +25667,8 @@
   // Flat road surface. A stone curb or timber binding is in the deck plane.
   function crossingSpan(ctx, screen, west, east, lo, hi, stone, materials, region) {
     const inset = region === 1 ? 9 : 16;
-    const x0 = west - inset,
-      x1 = east + inset,
+    const x0 = west - inset - (region === 0 && stone ? 13 : 0),
+      x1 = east + inset + (region === 0 && stone ? 5 : 0),
       L = x1 - x0;
     const box = (a, b, c, d, color) => {
       const points = [
@@ -25510,7 +25686,56 @@
     };
     const ink = stone ? '#504e48' : '#4b3929';
     const trim = stone ? ['#c8bfa3', '#ada790', '#b5b098', '#c0ae94', '#aba5ac'][region] : '#c19a6d';
-    const base = stone ? ['#9e9982', '#a39a85', '#999989', '#a0927f', '#85818a'][region] : '#b49468';
+    const base = stone ? ['#958e76', '#a39a85', '#999989', '#a0927f', '#85818a'][region] : region === 0 ? '#a6825f' : '#b49468';
+    // Greenwood only. Project the shallow trim using the deck basis (0.76 pixels per world unit).
+
+    function surround(before) {
+      const scale = (screen({x:x0+100,y:lo}).x-screen({x:x0,y:lo}).x)/76;
+      const face=(color,...verts)=>{
+        ctx.beginPath();
+        verts.forEach(([x,y,h],i)=>{
+          const p=screen({x,y});
+          ctx[i?'lineTo':'moveTo'](p.x,p.y-h*scale);
+        });
+        ctx.closePath();ctx.fillStyle=color;ctx.fill();
+      };
+      const slab=(a,b,c,d,h,col)=>face(col,[a,c,h],[b,c,h],[b,d,h],[a,d,h]);
+      const prism=(a,b,c,d,z,h,col,front,end)=>{
+        face(end,[b,c,z],[b,d,z],[b,d,h],[b,c,h]);
+        face(front,[a,d,z],[b,d,z],[b,d,h],[a,d,h]);
+        slab(a,b,c,d,h,col);
+      };
+      const shade='#19262739',dark=stone?'#69644f':'#654c36',light=stone?'#c5bb99':'#c89f75';
+      const depth=5;
+      if(before){
+        slab(west+6,east-6,lo+4,hi+6,-depth-1,shade);
+        face(stone?'#746e5a':'#795a40',[x0+2,hi,0],[x1-2,hi,0],[x1-2,hi,-depth],[x0+2,hi,-depth]);
+        for(const x of [x0+2,x1-22]){
+          prism(x,x+20,hi-2,hi+6,-depth-4,-1,dark,stone?'#807960':'#866446',dark);
+          slab(x,x+20,hi,hi+6,-1,trim);
+        }
+        return;
+      }
+      for(const side of [-1,1]){
+        const c=side<0?lo-3:hi-5,d=c+8,h=2.8;
+        slab(x0,x1,c+2,d+3,0,'#34271521');
+        const n=stone?7:3;
+        for(let i=0;i<n;i++){
+          const a=x0+i*L/n,b=a+L/n;
+          prism(a,b,c,d,-1,h,dark,stone?'#827961':'#8b6849',dark);
+          slab(a+.6,b-.6,c+.4,d-.45,h,stone?(i%2?'#a69d80':'#b0a68b'):'#ad855e');
+          slab(a+1,b-1,c+.5,c+1.8,h,light);
+        }
+        for(const x of [x0+5,x1-5]){
+          const m=4.6,top=5;
+          prism(x-m,x+m,c+4-m,c+4+m,0,top,trim,stone?'#898069':'#906b49',dark);
+          prism(x-m-1,x+m+1,c+3-m,c+5+m,top-2,top+1,stone?'#b7ab8c':'#b98f67',stone?'#9c9276':'#9b7352',dark);
+          slab(x-m,x+m,c+3-m,c+4.5-m,top+1,light);
+          if(!stone)slab(x-1.5,x+1.5,c+2.5,c+5.5,top+1,dark);
+        }
+      }
+    }
+    if(region===0)surround(true);
     box(x0 - 1, x1 + 1, lo - 1, hi + 1, ink);
     const points = box(x0, x1, lo + 2, hi - 2, base);
     if (!stone) materials?.paint(ctx, 'terrain:bridge:wood-grain', screen, points, Math.PI / 2);
@@ -25530,7 +25755,7 @@
           b,
           ['#ffedc80a', '#3522170b', '#ffefd012', '#321f1506'][(k + j * 3) % 4],
         );
-        if (x > x0) box(x - 1, x + 1, a, b, stone ? '#403d3959' : '#483225a8');
+        if (x > x0) box(x - 1, x + 1, a, b, stone ? '#403d3959' : region === 0 ? '#49332685' : '#483225a8');
         if (!stone) for (let y of [lo + 10, hi - 12]) box(x + 4, x + 6, y, y + 2, '#665039');
       }
     }
@@ -25540,6 +25765,7 @@
       for (let x = x0 + 32; x < x1 - 3; x += stone ? 32 : 65) box(x, x + 1.6, y, y + 5, ink);
     }
     for (let x of [x0, x1 - 3]) box(x, x + 3, lo + 4, hi - 4, stone ? '#777366' : '#705338');
+    if(region===0)surround(false);
   }
   function bridges(ctx, screen, region = 0, materials = null, viewport = null) {
     let {
@@ -25633,10 +25859,10 @@
             });
             const block = (u, v, w, d, color) =>
               polygon([bank(u,v), bank(u+w,v), bank(u+w,v+d), bank(u,v+d)], color);
-            block(-16, 0, 32, 12, '#294746');
-            block(-12, 10, 24, 5, '#345d5b');
+            block(-21, 0, 42, 12, '#294746');
+            block(-17, 10, 34, 5, '#345d5b');
             for (const sign of [-1, 1]) {
-              const u = sign < 0 ? -27 : 15;
+              const u = sign < 0 ? -32 : 20;
               block(u, -3, 12, 16, '#584f3c');
               block(u+1, -2, 10, 12, '#a18e6c');
               line(bank(u+1, -2), bank(u+1, 10), '#ddc79f', 1.3);
