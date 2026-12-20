@@ -292,7 +292,10 @@
       x = from.x + (to.x - from.x) * progress,
       y = from.y + (to.y - from.y) * progress;
     return {
-      x: (x - y) * 0.76,
+      // Compress only inward travel so independently turning sheep do not intersect.
+      x: e.structure === 'pasture-sheep' && (index ? x < y : x > y)
+        ? 2 * Math.tanh((x - y) * 0.38)
+        : (x - y) * 0.76,
       y: (x + y) * 0.27,
       facing: to.x - from.x - (to.y - from.y) < 0 ? -1 : 1,
       walking: progress < 1,
@@ -10131,6 +10134,21 @@
         ctx.quadraticCurveTo(25, -18, 9, -18);
         ctx.quadraticCurveTo(-20, -18, -43, -3);
       });
+      if (!older) {
+        // A living turf cap with trailing sod and small stones in the retaining banks.
+        for (const sign of [-1, 1]) {
+          for (let j = 0; j < 4; j++) {
+            const x = sign * (32 + j * 3), y = 8 - (j % 2) * 4;
+            softPoly([[x - 3, y], [x - 2, y - 4], [x + 2, y - 5], [x + 3, y]],
+              j % 2 ? '#96926e' : '#77785a', 0.7);
+          }
+          for (let j = 0; j < 8; j++) {
+            const x = sign * (8 + j * 4), y = -40 + j * 2 + j * j * 0.27;
+            line([[x - 2, y], [x, y - 1], [x + 2, y + 1]], '#b0b66e', 1.1);
+            line([[x, y + 1], [x - sign * 2, y + 3]], '#586737', 1);
+          }
+        }
+      }
       const masonry = older ? ['#827a64', '#aaa087', '#918c74'] : ['#b2ad8d', '#c1b595', '#9f9d83'];
       for (const side of [-1, 1])
         for (let row = 0; row < 3; row++) {
@@ -10165,7 +10183,15 @@
       } else {
         softRect(-7, -44, 14, 7, '#514e3c', 1);
         for (const x of [-4, 0, 4]) line([[x, -43], [x, -39]], '#a38d5d', 1.1);
-        craftAt(34, 14, 0.45, () => crateBody(0, -7));
+        for (const x of [-36, -29, 31, 39]) {
+          const y = -30 + (Math.abs(x) - 28) * 1.75;
+          line([[x - 3, y - 4], [x, y], [x + 2, y - 5]], '#a4af66', 1.6);
+        }
+        line([[-13, -15], [12, -15]], '#b69b66', 0.9);
+        line([[12, -7], [12, 0]], '#473b2b', 2.4);
+        oval(12, -2, 2.1, 2.4, '#c0a15c');
+        oval(12, -2, 0.7, 0.9, '#473b2b');
+        craftAt(36, 14, 0.4, () => crateBody(0, -7));
       }
     }
     function carvedGateway(family) {
@@ -10491,22 +10517,19 @@
           ],
           '#9c7c56',
         );
-        // Properly joined agricultural roof: matching slopes share a single
-        // front gable and the same 42,-16 depth vector on every corner.
+        // Properly joined agricultural roof. The far slope is hidden by the gable.
         const roofFrontLeft = [-52, -52],
           roofFrontRidge = [-12, -79],
           roofFrontRight = [29, -39],
-          roofRearLeft = [-10, -68],
           roofRearRidge = [30, -95],
           roofRearRight = [71, -55];
-        softPoly(
-          [roofFrontLeft, roofFrontRidge, roofRearRidge, roofRearLeft],
-          '#97714d',
-        );
         softPoly(
           [roofFrontRidge, roofFrontRight, roofRearRight, roofRearRidge],
           '#604735',
         );
+        softPoly([roofFrontLeft, roofFrontRidge, [-12, -76], [-46, -46]], '#503b2b', 0.6);
+        line([[-45, -48], [22, -34]], '#493928', 3);
+        line([[-44, -47], [21, -33]], '#c29a68', 1);
         // Seal the small eave overhang to the existing storehouse walls,
         // instead of exposing a green background wedge at the roof junction.
         softPoly([roofFrontRight, roofRearRight, [62, -48], [22, -34]], '#493a2c');
@@ -10515,12 +10538,11 @@
         // roof below the actual eaves.
         line([roofFrontLeft, roofFrontRidge, roofFrontRight], '#b5986e', 2.4);
         line([roofFrontRidge, roofRearRidge], '#b5986e', 2);
-        line([roofFrontLeft, roofRearLeft], '#a78a66', 1.5);
+
         line([roofFrontRight, roofRearRight], '#a78a66', 1.5);
         GreenwoodLandscape.drawRoofCourses(line, roofFrontRidge, roofFrontRight,
           roofRearRidge, roofRearRight, '#43372f', '#9b7655');
-        GreenwoodLandscape.drawRoofCourses(line, roofFrontRidge, roofFrontLeft,
-          roofRearRidge, roofRearLeft, '#715137', '#c19a69');
+
         // Braced timber bays on a low masonry footing.
         softPoly([[-46, -8], [22, 6], [62, -8], [62, -1], [22, 12], [-46, -2]],
           '#88816c', 1);
@@ -10545,6 +10567,12 @@
             3,
           );
         softRect(-4, -15, 7, 9, '#a08b57', 1);
+        line([[-31, -37], [10, -29]], '#392d22', 3);
+        line([[-31, -39], [10, -31]], '#c29b68', 1.6);
+        for (const y of [-30, -10])
+          for (const x of [-26, -15, -7, 5])
+            oval(x, y + (x + 28) * 0.17, 0.85, 0.85, '#c5ad79');
+        oval(-0.5, -11, 1, 1.4, '#392f26');
         softRect(-19, -65, 16, 13, '#70543b', 1);
         softRect(-17, -63, 12, 9, '#332e28', 1);
         for (const x of [-14, -10, -6]) line([[x, -63], [x, -54]], '#a88456', 1.1);
@@ -10558,17 +10586,13 @@
             2,
           );
         mountedSconce(-35,-18,'workshop');
-        // A shallow former loading apron with one clear doorway lane,
-        // flanked by secure goods and a modest records station.
-        softPoly(
-          [
-            [-49, 7],
-            [15, 21],
-            [46, 10],
-            [-18, -5],
-          ],
-          '#82745a',
-        );
+        // A shallow former loading apron starts at the sill, outside the door.
+        softPoly([[-32, 1], [11, 10], [-8, 19], [-51, 10]], '#86765d', 1);
+        for (let j = 0; j < 4; j++) {
+          const x = -32 - j * 4.75, y = 1 + j * 2.25;
+          line([[x, y], [x + 43, y + 9]], '#544636', 1);
+          line([[x, y + 0.8], [x + 43, y + 9.8]], '#bf9b69', 0.65);
+        }
         // No oversized loose pallet/mat painted into the same tiny apron.
         // Keep the actual exterior yard props; do not duplicate them on the
         // entrance apron where they crowd the loading threshold.
@@ -13268,6 +13292,53 @@
             1.3,
           );
     }
+    // Keep each animal a self-contained layer for the Pixi walking poses.
+    function valeSheep(lamb) {
+      for (const [x, foot, shade] of [[-7, -5, '#66594a'], [7, 10, '#66594a'], [-11, -12, '#a79679'], [9, 7, '#a79679']]) {
+        const y = shade === '#66594a' ? 9 : 11;
+        line([[x, 0], [foot - 0.5, 6], [foot, y]], ink, 3.6);
+        line([[x, 0], [foot - 0.5, 6], [foot, y - 1]], shade, 2);
+        softPoly([[foot-1.6,y-1],[foot+1,y-1],[foot+2,y+1],[foot-1.5,y+1]],'#423931',.6);
+      }
+      shaped('#c8bda1',()=>{
+        ctx.moveTo(-14,-11);ctx.quadraticCurveTo(-22,-10,-18,-4);ctx.quadraticCurveTo(-14,-3,-14,-11);
+      },.9);
+      shaped(lamb?'#f5eacb':'#e3d6b6',()=>{
+        ctx.moveTo(-15,-10);
+        ctx.bezierCurveTo(-16,-15,-11,-18,-7,-17);
+        ctx.quadraticCurveTo(-3,-21,2,-18);
+        ctx.quadraticCurveTo(8,-20,11,-16);
+        ctx.bezierCurveTo(18,-15,17,-10,15,-6);
+        ctx.quadraticCurveTo(17,0,12,2);
+        ctx.quadraticCurveTo(10,6,5,4);
+        ctx.quadraticCurveTo(1,7,-4,4);
+        ctx.quadraticCurveTo(-10,6,-12,2);
+        ctx.bezierCurveTo(-17,1,-18,-6,-15,-10);
+      },1.35);
+      // Soft fleece scallops share a single outline and a shaded underbelly.
+      ctx.fillStyle='#aa9775';
+      ctx.beginPath();ctx.moveTo(-15,-5);ctx.quadraticCurveTo(-12,0,-8,-2);
+      ctx.quadraticCurveTo(-4,1,0,-1);ctx.quadraticCurveTo(5,1,9,-4);
+      ctx.lineTo(12,0);ctx.quadraticCurveTo(9,5,5,3);ctx.quadraticCurveTo(1,6,-4,3);
+      ctx.quadraticCurveTo(-11,5,-15,-5);ctx.fill();
+      for(const [x,y] of [[-10,-12],[-3,-15],[5,-14],[-6,-7],[1,-9]]){
+        ctx.beginPath();ctx.arc(x,y,2.7,3.5,5.8);ctx.strokeStyle='#fff4d4';ctx.lineWidth=1.4;ctx.stroke();
+      }
+      ctx.save();ctx.translate(13,lamb?-10:-9);ctx.rotate(lamb?-.18:.18);
+      shaped('#594a3e',()=>{ctx.moveTo(1,-5);ctx.quadraticCurveTo(10,-10,8,-6);ctx.lineTo(4,-2);},1);
+      shaped(lamb?'#877360':'#645447',()=>{
+        ctx.moveTo(-4,-5);ctx.quadraticCurveTo(2,-9,5,-4);ctx.lineTo(9,3);
+        ctx.quadraticCurveTo(9,8,4,8);ctx.quadraticCurveTo(-3,7,-4,1);
+      },1.25);
+      shaped('#a08a72',()=>{ctx.moveTo(-3,-3);ctx.quadraticCurveTo(-12,-5,-9,0);ctx.quadraticCurveTo(-5,2,-3,-3);},1);
+      shaped('#f1e5c8',()=>{ctx.moveTo(-5,-4);ctx.quadraticCurveTo(-6,-9,-2,-8);
+        ctx.quadraticCurveTo(2,-11,4,-7);ctx.quadraticCurveTo(8,-4,3,-4);ctx.quadraticCurveTo(0,-1,-5,-4);},.9);
+      oval(2,-1,1.25,1.35,'#211f1b');
+      ctx.fillStyle='#fff4d4';ctx.fillRect(1.5,-1.8,.8,.8);
+      oval(6,5,3.2,2.3,'#a89278');
+      line([[7,4],[8,4.4]],ink,1.1);
+      ctx.restore();
+    }
     function craftedDecoration(kind) {
       switch (kind) {
         case 'vale-working-mill': {
@@ -15238,8 +15309,9 @@
           for (const x of [-29, 29]) timber([x, 14], [x, -13], 3);
           timber([-29, -8], [29, -8], 3);
           timber([-29, 4], [29, 4], 3);
-          for (const [index, x] of [-9, 7].entries())
+          for (const [index, x] of (region === 0 ? [-15, 15] : [-9, 7]).entries())
             ambientAt(x, 5, 0.48, index, () => {
+              if (region === 0) return valeSheep(index === 1);
               for (const dx of [-7, 7]) {
                 line(
                   [
@@ -16776,41 +16848,11 @@
           break;
         case 'pasture-sheep':
           for (const [index, [x, y, sc]] of [
-            [-13, 2, 1],
-            [18, -2, 0.78],
+            [-23, 5, 1],
+            [23, -6, 0.78],
           ].entries())
             ambientAt(x, y, sc, index, () => {
-              for (const dx of [-9, 8]) {
-                line(
-                  [
-                    [dx, 0],
-                    [dx, 10],
-                  ],
-                  '#857f68',
-                  3,
-                );
-                softRect(dx - 2, 8, 4, 4, '#4c5648', 1);
-              }
-              oval(0, -5, 16, 11, '#b9bda4');
-              for (const [a, b] of [
-                [-11, -9],
-                [0, -14],
-                [11, -9],
-                [-7, -1],
-                [7, -1],
-              ])
-                oval(a, b, 7, 6, '#d2ceb0');
-              oval(16, -5, 7, 7, '#7b7e65');
-              softPoly(
-                [
-                  [11, -9],
-                  [8, -13],
-                  [15, -11],
-                ],
-                '#777a60',
-                1.5,
-              );
-              oval(18, -7, 1.2, 1.2, '#283d33');
+              valeSheep(index === 1);
             });
           break;
         case 'poultry-yard':
@@ -18776,7 +18818,7 @@
         ctx.quadraticCurveTo(-30, 4, -25, -2);
       });
       for (const [x, y, bend, color] of [
-        [-17, -4, -5, '#70503c'], [17, -5, 2, '#70503c'],
+        [-17, -4, region === 0 ? 1 : -5, '#70503c'], [region === 0 ? 13 : 17, -5, 2, '#70503c'],
         [-23, 1, -6, bay], [23, -1, 2, bay],
       ]) {
         shaped(color, () => {
@@ -18809,6 +18851,7 @@
         ctx.lineTo(39, -36);
         ctx.quadraticCurveTo(28, -35, 20, -23);
       });
+      if (region === 0) softPoly([[39, -41], [43, -49], [44, -40]], '#8c5c3e', 0.8);
       shaped('#ab7b56', () => {
         ctx.moveTo(35, -41);
         ctx.lineTo(34, -50);
@@ -18819,7 +18862,15 @@
         ctx.lineTo(39, -32);
         ctx.quadraticCurveTo(32, -35, 35, -41);
       });
+      if (region === 0) {
+        line([[40, -40], [46, -36], [53, -30]], '#e4c195', 1.6);
+        line([[-18, -20], [-12, -22], [-6, -21]], '#bb875c', 1.5);
+        line([[-32, 5], [-33, -4], [-30, -9]], '#876045', 1.4);
+        for (const x of [23, 27, 31])
+          line([[x, -33 - (x - 23)], [x - 4, -26 - (x - 23)]], '#755340', 1);
+      }
       oval(51, -27, 5, 3, '#725140');
+      if (region === 0) fillOval(54, -28, 1.2, 0.9, ink);
       oval(43, -37, 1.3, 1.3, '#302b23');
       line([[37, -40], [41, -31], [51, -27], [53, -33]], '#5e4132', 2);
       oval(49, -29, 1.3, 1.3, '#c5a26c');
@@ -18998,6 +19049,12 @@
         );
         return;
       }
+      // Beneath the wagon, ground the wheels and horse separately.
+      if (region === 0) {
+        fillOval(-47, 26, 13, 2, '#243420', 0.38);
+        fillOval(-5, 21, 10, 2, '#243420', 0.38);
+        fillOval(58, 20, 29, 3, '#243420', 0.35);
+      }
       // Timber underframe, rear axle and smaller steering wheels.
       timber([-52, 6], [13, 2], 5, '#634e38');
       wheel(-42, 5, 11);
@@ -19044,11 +19101,33 @@
       ctx.strokeStyle = '#d8c49b';
       ctx.lineWidth = 2.3;
       ctx.stroke();
+      if (region === 0) {
+        softPoly([[-4, -20], [23, -24], [16, -18], [8, -14], [-6, -14]], '#755639', 1);
+        line([[-59, -15], [-4, -20]], '#e3cc98', 1.5);
+        for (const x of [-51, -34, -17])
+          line([[x, -22], [x + 0.5, -31], [x + 3, -39]], '#cfb88a', 1.3);
+      }
       sack(5, -23, 0.54, '#b49a71');
       craftAt(14, -25, 0.45, () => crateBody(0, 0));
       timber([8, -14], [25, -16], 3.5, '#a77f51');
       // Shaft, breast collar and traces connect the horse to the underframe.
       timber([10, -3], [57, 0], 2.6, '#7c593c');
+      if (region === 0) {
+        craftAt(57, -3, 0.84, wagonHorse);
+        // Fitted breeching, saddle pad and collar transfer the pull to both shafts.
+        line([[37, -19], [39, -8], [46, -3], [62, -4], [75, -13]], '#4b3327', 2);
+        line([[53, -23], [54, -2]], '#473730', 3);
+        line([[53, -22], [54, -3]], '#bf9361', 0.8);
+        line([[70, -23], [77, -13], [72, -5]], '#44342e', 4);
+        line([[70, -23], [77, -13], [72, -5]], '#c09260', 1.3);
+        timber([9, 2], [71, 0], 2.5, '#9d754a');
+        line([[69, 0], [76, -12]], '#48382c', 2);
+        for (const [x, y] of [[76, -12], [54, -5], [40, -8]]) oval(x, y, 1.5, 1.5, '#dbb478');
+        line([[20, -19], [38, -16], [62, -21], [98, -27]], '#50372a', 1.5);
+        line([[20, -20], [38, -17], [62, -22], [98, -28]], '#c4a375', 0.6);
+        craftAt(-58, 3, 0.4, () => lantern(0, -20));
+        return;
+      }
       craftAt(56, -1, 0.74, wagonHorse);
       shaped('#5b4032', () => {
         ctx.moveTo(77, -36);
@@ -21884,6 +21963,258 @@
     }
     ctx.restore();
   }
+  // Dimensions follow the route's physical opening. The x axis runs bank to bank.
+  function greenwoodSpan(ctx, screen, west, east, lo, hi, stone, materials) {
+    const length = east - west + 36,
+      width = hi - lo;
+    const at = (x, y, h = 0) => {
+      const p = screen({ x: west - 18 + x, y: lo + y });
+      return [p.x, p.y - h];
+    };
+    const path = (points, color, weight = 0) => {
+      ctx.beginPath();
+      points.forEach(([x, y, h], i) => {
+        const p = at(x, y, h);
+        if (i) ctx.lineTo(...p);
+        else ctx.moveTo(...p);
+      });
+      if (weight) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = weight;
+        ctx.stroke();
+      } else {
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+    };
+    const slab = (a, b, c, d, h, depth, top, front, side) => {
+      path(
+        [
+          [a, d, h],
+          [b, d, h],
+          [b, d, h - depth],
+          [a, d, h - depth],
+        ],
+        front,
+      );
+      path(
+        [
+          [b, c, h],
+          [b, d, h],
+          [b, d, h - depth],
+          [b, c, h - depth],
+        ],
+        side,
+      );
+      path(
+        [
+          [a, c, h],
+          [b, c, h],
+          [b, d, h],
+          [a, d, h],
+        ],
+        top,
+      );
+    };
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    const L = length,
+      W = width;
+    path(
+      [
+        [0, 0],
+        [L, 0],
+        [L, W + 19],
+        [8, W + 19],
+      ],
+      '#172f3270',
+    );
+    if (stone) {
+      // Near spandrel with a shallow segmental arch and tapered ring stones.
+      const arch = (i, r = 0) => {
+        const t = (i - 6.5) / 6.5;
+        return [L / 2 + t * (L / 2 - 26 + r * 0.6), W + 5, -11 - 16 * t * t + r];
+      };
+      path([[0, W + 7, -21], [L, W + 7, -21], [L, W + 20, -23], [6, W + 20, -23]], '#193a3433');
+      const ring = Array.from({ length: 14 }, (_, i) => arch(i));
+      path(
+        [[0, W + 5, 0], [L, W + 5, 0], [L, W + 5, -27], ...ring.reverse(), [0, W + 5, -27]],
+        '#504a3e',
+      );
+      for (let i = 0; i < 13; i++) {
+        const rise = i === 6 ? 11 : 8;
+        path(
+          [arch(i), arch(i + 1), arch(i + 1, rise), arch(i, rise)],
+          ['#94856b', '#b29e7c', '#a49479', '#c0ae8a'][i % 4],
+        );
+        path([arch(i), arch(i, rise)], '#615846', 0.9);
+        path([arch(i), arch(i + 1)], '#433c32', 1.4);
+      }
+      for (const x of [0, L - 24])
+        for (let j = 2; j >= 0; j--)
+          slab(
+            x - j,
+            x + 24 + j,
+            W + 4,
+            W + 7 + j,
+            -j * 9,
+            8.8,
+            ['#b4a382', '#9b8d74', '#837961'][j],
+            ['#8e8066', '#796e58', '#615c4b'][j],
+            '#504a3e',
+          );
+    } else {
+      // Paired trestles and the load-bearing beam under the front edge.
+      for (const x of [24, L - 24]) {
+        slab(x - 4, x + 4, W - 5, W + 3, -4, 23, '#bb8954', '#805536', '#4c3729');
+        for (const sign of [-1, 1])
+          path(
+            [
+              [x, W + 3, -20],
+              [x + sign * 17, W + 3, -6],
+            ],
+            '#69442c',
+            4,
+          );
+        path(
+          [
+            [x - 7, W + 4, -24],
+            [x + 9, W + 4, -24],
+          ],
+          '#86b6aa',
+          1,
+        );
+      }
+      slab(1, L - 1, W - 6, W + 4, -2, 7, '#a17449', '#624330', '#3b3128');
+    }
+    slab(
+      0,
+      L,
+      0,
+      W,
+      0,
+      4,
+      stone ? '#706855' : '#573c2a',
+      stone ? '#807562' : '#795134',
+      stone ? '#766e5a' : '#70492f',
+    );
+    const rows = stone ? 6 : 1,
+      step = stone ? 28 : L / 13;
+    for (let j = 0; j < rows; j++) {
+      const c = (W * j) / rows,
+        d = (W * (j + 1)) / rows;
+      for (let k = 0; k * step - ((j % 2) * step) / 2 < L - 0.01; k++) {
+        const a = Math.max(0, k * step - ((j % 2) * step) / 2),
+          b = Math.min(L, (k + 1) * step - ((j % 2) * step) / 2);
+        const color = stone
+          ? ['#b4a68c', '#bfb296', '#aea38d', '#c3b79e', '#b7ad93']
+          : ['#ba8755', '#c19562', '#b78451', '#cca16a', '#b78b5c'];
+        path(
+          [
+            [a + 0.6, c + 0.45],
+            [b - 0.6, c + 0.45],
+            [b - 0.6, d - 0.45],
+            [a + 0.6, d - 0.45],
+          ],
+          color[(k * 3 + j * j + j * 2) % 5],
+        );
+        path(
+          [
+            [a + 1, d - 1],
+            [a + 1, c + 1],
+            [b - 1, c + 1],
+          ],
+          stone ? '#e1d5b5' : '#edc685',
+          0.75,
+        );
+        if (!stone) {
+          const x = a + 4 + (k % 4);
+          path(
+            [
+              [x, 10 + (k % 5)],
+              [x + 1, 32],
+              [x, 55 + (k % 11)],
+            ],
+            '#81552f99',
+            0.85,
+          );
+          for (const y of [7, W - 7])
+            path(
+              [
+                [a + step / 2, y],
+                [a + step / 2 + 0.4, y],
+              ],
+              '#4c392b',
+              1.8,
+            );
+        }
+      }
+    }
+    if (!stone)
+      materials?.paint(
+        ctx,
+        'terrain:bridge:wood-grain',
+        screen,
+        [
+          { x: west - 18, y: lo },
+          { x: east + 18, y: lo },
+          { x: east + 18, y: hi },
+          { x: west - 18, y: hi },
+        ],
+        Math.PI / 2,
+      );
+    for (const y of [-3, W + 3]) {
+      if (stone) {
+        for (let i = 0; i < 9; i++) {
+          const x = (i * L) / 9;
+          slab(
+            x,
+            x + L / 9 - 0.55,
+            y - 3,
+            y + 3,
+            8,
+            10,
+            '#d6c49e',
+            i % 2 ? '#908369' : '#a39679',
+            '#695f4e',
+          );
+          path(
+            [
+              [x, y + 3, 7],
+              [x + L / 9 - 1, y + 3, 7],
+            ],
+            '#f3ddb1',
+            1,
+          );
+        }
+        for (const x of [4, L - 4]) {
+          slab(x - 5, x + 5, y - 5, y + 5, 15, 17, '#c5b18b', '#938264', '#665a48');
+          slab(x - 6, x + 6, y - 6, y + 6, 18, 4, '#e1cfaa', '#b6a07b', '#857356');
+        }
+      } else {
+        for (const h of [9, 18])
+          slab(1, L - 1, y - 1.5, y + 1.5, h, 3, '#d0a36e', '#80522e', '#513924');
+        for (let i = 0; i <= 4; i++) {
+          const x = 3 + ((L - 6) * i) / 4;
+          slab(x - 2.6, x + 2.6, y - 2.6, y + 2.6, 22, 25, '#e6bd83', '#966333', '#533b28');
+          for (const h of [15, 17])
+            path(
+              [
+                [x - 2.6, y + 2.6, h],
+                [x + 2.6, y + 2.6, h],
+                [x + 2.6, y - 2.6, h],
+              ],
+              '#d5b37d',
+              1.25,
+            );
+        }
+      }
+    }
+    ctx.restore();
+  }
+
   function bridges(ctx, screen, region = 0, materials = null, viewport = null) {
     let {
         bounds: [x1, x2],
@@ -21936,6 +22267,10 @@
         )
       )
         continue;
+      if (region === 0 && R.greenwoodLayout?.version === 2) {
+        greenwoodSpan(ctx, screen, x1, x2, lo, hi, stone, materials);
+        continue;
+      }
       polygon(
         [
           { x: x1 - 24, y: lo - 8 },
@@ -22030,42 +22365,39 @@
           { x: a.x - nx*w - tx*ext, y: a.y - ny*w - ty*ext },
         ];
         if (culvert) {
-          // A compacted roadbed continues across the shallow feeder. Only
-          // the two *banks* show masonry cheeks and dark water portals.
-          // Draw nothing that changes the authoritative walkable shallows.
-          // Match Greenwood's existing compacted-earth farm road. The
-          // culvert reads as uninterrupted ground, not a timber bridge.
-          polygon(corners(half + 5, 3), '#766e55');
-          polygon(corners(half, 2), '#ac8d66');
-          for (const track of [-0.42, 0.42]) {
-            line(
-              { x: a.x + nx*half*track, y: a.y + ny*half*track },
-              { x: b.x + nx*half*track, y: b.y + ny*half*track },
-              '#7d674d', 1.25,
-            );
-          }
+          // Keep the continuous earthen road already drawn below. Only the
+          // headwalls and water belong to this pass, including the oblique lane.
           const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-          // For a diagonal creek, follow the water centerline out from each shoulder.
           const flowAcross = deck.flow ? deck.flow.x * nx + deck.flow.y * ny : 0;
           const flowX = flowAcross ? deck.flow.x / flowAcross : nx;
           const flowY = flowAcross ? deck.flow.y / flowAcross : ny;
+          const shoulder = half + (deck.flow ? 2 : 7);
           for (const side of [-1, 1]) {
-            const rim = {
-              x: mid.x + flowX * (half + 3) * side,
-              y: mid.y + flowY * (half + 3) * side,
-            };
-            const outer = {
-              x: rim.x + flowX * 9 * side,
-              y: rim.y + flowY * 9 * side,
-            };
-            // The mouth is a small water-darkened gap between stone cheeks,
-            // not a solid black stripe through the middle of the road.
-            const wing = (p, n) => ({ x:p.x + tx*n, y:p.y + ty*n });
-            polygon([wing(rim,-12),wing(rim,12),wing(outer,12),wing(outer,-12)],
-              '#354c4d');
-            line(wing(rim,-12), wing(outer,-12), '#b5a68a', 2.2);
-            line(wing(rim,12), wing(outer,12), '#b5a68a', 2.2);
-            line(wing(outer,-12), wing(outer,12), '#857c68', 1.5);
+            const bank = (u, v) => ({
+              x: mid.x + tx * u + side * (shoulder * flowX + v * nx),
+              y: mid.y + ty * u + side * (shoulder * flowY + v * ny),
+            });
+            const block = (u, v, w, d, color) =>
+              polygon([bank(u,v), bank(u+w,v), bank(u+w,v+d), bank(u,v+d)], color);
+            block(-16, 0, 32, 12, '#294746');
+            block(-12, 10, 24, 5, '#345d5b');
+            for (const sign of [-1, 1]) {
+              const u = sign < 0 ? -27 : 15;
+              block(u, -3, 12, 16, '#584f3c');
+              block(u+1, -2, 10, 12, '#a18e6c');
+              line(bank(u+1, -2), bank(u+1, 10), '#ddc79f', 1.3);
+              line(bank(u, 5), bank(u+11, 5), '#6d604c', 1);
+            }
+            block(-30, -5, 60, 6, '#635944');
+            ctx.save();
+            ctx.translate(0, -3);
+            for (let j = 0; j < 5; j++) {
+              const u = -30 + 12 * j;
+              block(u, -6, 11.4, 5.6, j % 2 ? '#bcaa85' : '#cdbc98');
+              line(bank(u, -6), bank(u+11, -6), '#e1d2ae', 1);
+            }
+            ctx.restore();
+            line(bank(-8, 13), bank(3, 13), '#88b0a2', 1);
           }
           continue;
         }

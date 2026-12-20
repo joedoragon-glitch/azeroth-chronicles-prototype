@@ -2208,6 +2208,16 @@
         2,
       );
     };
+    function straw(x, y, radius) {
+      oval(x, y + 1, radius, 6, '#86633c');
+      oval(x, y - 1, radius - 1, 5.5, '#c49b59');
+      for (let i = 0; i < 34; i++) {
+        const angle = i * 2.4, r = Math.sqrt(i / 34);
+        const u = x + (radius - 4) * Math.cos(angle) * r, v = y - 2 + 5 * Math.sin(angle) * r;
+        stroke([[u - 3, v + Math.sin(i)], [u + 3, v - Math.cos(i)]],
+          ['#f1d08a', '#ad7c43', '#e2bc6b'][i % 3], 1);
+      }
+    }
     if (kind === 'thorn-lodge') {
       // Appropriated agricultural store: the loading opening is retained at
       // wolf scale while the surrounding monumental roof is reauthored.
@@ -2289,18 +2299,11 @@
         ],
         '#27372e',
       );
-      poly([[-32, -18], [-15, -24], [14, -17], [14, 9], [-32, 0]], '#465044');
-      stroke([[-25, -20], [-25, -5], [-15, -3]], '#6c6048', 2);
-      oval(-8, 4, 24, 7, '#b29a72');
-      for (let j = 0; j < 6; j++)
-        stroke(
-          [
-            [-28 + j * 8, 2],
-            [-23 + j * 8, 6],
-          ],
-          '#d8bf8d',
-          1,
-        );
+      // Recessed doorway, return jamb and dry straw carried across the sill.
+      poly([[-34, -49], [-27, -47], [-27, -5], [-34, 1]], '#604832');
+      poly([[-34, 1], [-10, -12], [17, -7], [17, 11]], '#746045');
+      stroke([[-29, -43], [-29, -5]], '#99714c', 1.5);
+      straw(-8, 3, 23);
       stroke(
         [
           [-38, 1],
@@ -2323,35 +2326,32 @@
           '#302d28',
           2,
         );
-      // Clean two-plane pitched roof: matching depth vectors and one
-      // front gable, with restrained weathering rather than overlapping
-      // diagonal shingles along the visible left eave.
+      // The left slope faces away. Only its front rake is visible above the gable.
       const roofFrontLeft = [-64, -67],
         roofFrontRidge = [-14, -98],
         roofFrontRight = [36, -50],
-        roofRearLeft = [-16, -83],
         roofRearRidge = [34, -114],
         roofRearRight = [84, -66];
-      poly(
-        [roofFrontLeft, roofFrontRidge, roofRearRidge, roofRearLeft],
-        '#94734f',
-      );
       poly(
         [roofFrontRidge, roofFrontRight, roofRearRight, roofRearRidge],
         '#624c38',
       );
+      poly([roofFrontLeft, roofFrontRidge, [-14, -94], [-60, -59]], '#523e2e');
+      stroke([[-59, -62], [31, -45]], beam, 4);
+      stroke([[-14, -93], [-14, -54]], beam, 4);
+      stroke([[-40, -59], [-14, -80], [12, -49]], '#705036', 3);
+      stroke([[-57, -61], [29, -44]], '#d1a875', 1.2);
       // Close the overhanging right eave onto the real side wall. Without
       // this narrow fascia, the backdrop shows through as a green wedge.
       poly([roofFrontRight, roofRearRight, [84, -63], [31, -45]], '#4b3b2d');
       poly([roofFrontRidge, roofFrontRight, [31, -45], [-14, -95]], '#574332');
       stroke([roofFrontLeft, roofFrontRidge, roofFrontRight], edge, 2.5);
       stroke([roofFrontRidge, roofRearRidge], '#b6956a', 2);
-      stroke([roofFrontLeft, roofRearLeft], '#a98c64', 1.6);
+
       stroke([roofFrontRight, roofRearRight], '#a98c64', 1.6);
       drawRoofCourses(stroke, roofFrontRidge, roofFrontRight, roofRearRidge, roofRearRight,
         '#493a30', '#a68058');
-      drawRoofCourses(stroke, roofFrontRidge, roofFrontLeft, roofRearRidge, roofRearLeft,
-        '#705238', '#b39266');
+
       stroke(
         [
           [-61, -61],
@@ -2368,6 +2368,12 @@
         beam,
         4,
       );
+      stroke([[31, -44], [31, 13]], beam, 4);
+      stroke([[33, -44], [33, 10]], '#a78559', 1);
+      stroke([[46, -23], [63, -12], [80, -38]], '#493727', 4);
+      stroke([[46, -24], [63, -13], [80, -39]], '#ac8758', 1.5);
+      for (const [x, y] of [[-38, -52], [21, -42], [-14, -55], [31, -45]])
+        oval(x, y, 1.35, 1.35, '#c5b58e');
       lantern(40, -25);
     } else if (kind === 'thorn-rest-bay') {
       // Lower former livestock lean-to, now a wolf rest bay: one continuous
@@ -2419,17 +2425,10 @@
         ],
         '#4e4638',
       );
-      oval(0, -3, 30, 8, '#b5a074');
-      oval(-2, -5, 25, 5, '#d1bc8b');
-      for (let j = 0; j < 5; j++)
-        stroke(
-          [
-            [-25 + j * 11, -4],
-            [-19 + j * 11, 1],
-          ],
-          '#ddc998',
-          1.5,
-        );
+      for (let j = 0; j < 4; j++)
+        stroke([[-39, -13 - j * 8], [4, -31 - j * 8]], '#4e392c', 1.3);
+      stroke([[-40, -10], [3, -57]], '#99754c', 3);
+      straw(0, -3, 30);
       for (const [x, y, topY] of [
         [-43, -2, -60],
         [7, 12, -32],
@@ -2446,6 +2445,10 @@
         [60, -62],
         [8, -38],
       ];
+      stroke([[-43, -58], [7, -34], [54, -57]], beam, 6);
+      stroke([[54, -38], [39, -50]], '#906940', 4);
+      stroke([[6, -16], [-11, -42]], '#957149', 4);
+      poly([restRoof[0], restRoof[3], [8, -32], [-48, -56]], '#573c28');
       poly(restRoof, '#896645');
       poly(
         [
@@ -2457,19 +2460,13 @@
         '#4a3b2d',
       );
       stroke(restRoof.concat([restRoof[0]]), '#c5a477', 3);
-      for (let j = 1; j < 4; j++) {
-        const t = j / 4;
-        stroke(
-          [
-            [-48 + 52 * t, -62 - 24 * t],
-            [8 + 52 * t, -38 - 24 * t],
-          ],
-          '#ad875b',
-          1.2,
-        );
+      drawRoofCourses(stroke, restRoof[0], restRoof[3], restRoof[1], restRoof[2],
+        '#5b402c', '#c59c69');
+      for (const [x, y, top] of [[-43, -2, -55], [7, 12, -32], [54, -7, -53]]) {
+        stroke([[x - 1, top], [x - 1, y]], '#b28b5e', 1.4);
+        stroke([[x - 3, y - 2], [x + 3, y - 2]], '#544b3a', 4);
+        oval(x, top + 3, 1.3, 1.3, '#ccaf79');
       }
-      stroke([[43, -28], [53, -33]], '#b39a6f', 2);
-      oval(44, -26, 3, 4, '#c7a572');
     } else if (kind === 'thorn-gear') {
       // A low open gear rack on the former threshing edge, not another roof.
       poly(
