@@ -1,5 +1,22 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Leader Aura and armor · 20 December 2026
+
+[Draft #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) uses #965's native World probability of 20% and non-hero melee baseline of 0.75 seconds. Party starts at 10%. All four aura benefits coexist.
+
+| Living superior | Radius | Attack | Armor | World crit points | Basic frequency |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ringleader | 400 | 8% | 8% | 10 | 10% |
+| Captain | 600 | 13% | 13% | 10 | 10% |
+| Boss | 600 | 17% | 17% | 10 | 15% |
+| TRUE or Awakened boss | 800 | 20% | 20% | 10 | 20% |
+
+Add one contribution per strictly higher rank in the current zone, including the radius boundary. Exclude neutral, surrendered, returning and dying actors and Arena. Summons keep their own ranks. No self, peer or recursive bonuses. Use one existing World roll at release or its earlier Dizzy reservation. Never reroll projectiles or paid reservations. Basic recovery uses the increased rate, preserving ranged warning duration. Healing amounts, special cooldowns, summon cadence and critical intensity are unchanged.
+
+Use the [audit](https://docs.google.com/spreadsheets/d/1uyKLGvYlzqm26oP4nHvRy9Ji4fwPXEFGDaUugwuKWhA/edit#gid=9527) and `rules.enemyArmor` for combat profiles. Multiply base armor by the summed multiplier and round up once. Match boss family and phase, never displayed level. Awakened defense uses the agreed level 18 schedule even when rematch HP changes. Summons retain at least 75% of the matching defender rounded upward, preserving higher original values such as Veyra’s 62. The regular Crown shield backup retains 63 versus 62 on its caller.
+
+At the armor step use `max(3, incoming − armor × effectiveness)`. Enemy effectiveness is 0.35. Hero class and companion passives remain local. Resolve before existing encounter defenses, shields, Slow and rolling HP. Preserve piercing and direct terrain impact. Wither pays once on its finite budget. Death Roll also pays once for three beats. Never bake temporary aura into saves, attack stats or Charmed companions.
+
 ## 19 December 2026 — combined candidate #965
 
 [Development state](DEVELOPMENT_STATE.md) tracks release status. The following rules supersede earlier tutorial, Heal button, Slow, critical level and Codex instructions for this branch.
@@ -314,7 +331,7 @@ Joel set [#901](https://github.com/joedoragon-glitch/azeroth-chronicles-prototyp
 
 Use the same base for ordinary attacks and defensive counters during Recall. Keep the movement floor separate from basic recovery. Ranged pets and hired Archers retain 0.85 seconds. The Paladin’s 100/110/120% sequence averages 110% on a single target over a complete cycle. The selected rate is approximate compensation. It grants no combo or finisher to other actors.
 
-[Leader Aura #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) is a separate proposal. Its frequency bonus is excluded from this combined release. [The combined combat candidate #965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965) combines #901 with rolling HP, Slow, Dizzy and criticals. Evaluate sustained fight pressure during playtesting. [Issue #895](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/895) tracks natural encounter timing and playtest evidence.
+[Leader Aura #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) is implemented in its own draft. The #965 baseline alone excludes those bonuses. [The combined combat candidate #965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965) combines #901 with rolling HP, Slow, Dizzy and criticals. Evaluate sustained fight pressure during playtesting. [Issue #895](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/895) tracks natural encounter timing and playtest evidence.
 
 ### Dated decisions and later revisions
 

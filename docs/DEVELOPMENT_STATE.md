@@ -1,10 +1,18 @@
 # Development state
 
-## dev.317 combined candidate · unpublished
+## Draft #951 · dev.318 · 20 December 2026
+
+Resume on [#951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951), branch `feature/enemy-leader-aura-20261217`. This draft uses the exact [#965 source](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/01c54097751dd286b799b967f0645e3e6571b40a). Compare against that revision for the feature delta. #965 remains a separate, unpublished candidate without Leader Aura. Keep both drafts separate from release approval. No merge, deployment or PWA update is authorized. Recheck ancestry, version and generated files if the combined candidate moves.
+
+[Combat decisions](DECISIONS.md#leader-aura-and-armor--20-december-2026) supersede the old critical-only draft, the 400-unit Captain and the increasing boss crit values. Armor and aura are derived in combat. v4 stores no new stats. The approved [armor audit](https://docs.google.com/spreadsheets/d/1uyKLGvYlzqm26oP4nHvRy9Ji4fwPXEFGDaUugwuKWhA/edit#gid=9527) uses column F. Earlier calculations are historical.
+
+Local evidence covers the armor lookup against 549 spreadsheet rows, live boss summons, all five Captains, early TRUE versus Awakening, emergency backups, attack and mitigation, critical reservations, cadence, rolling HP, Slow, Dizzy, Orin training, Succession and v4 restoration. Repeated spreadsheet profiles are intentional. The comparison uses fixtures and native encounter checks. Earned campaign balance, sustained pressure, browser and device acceptance remain open. Use #951 checks for hosted build status. The earlier release evidence below belongs to #965.
+
+## Prior baseline · dev.317 combined candidate · unpublished
 
 [Draft #965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965) is the single release candidate for this work. It combines #961 at `5f877520`, #964 at `b40e7e5e` and #901 at `82502569` with dev.316 and the #966 validation changes on main (`3b41e4f8`). Do not merge them separately or repeat their version bumps. Dev.316 remains published. Dev.317 is a development build. The v0.9.2 milestone remains open.
 
-Resume from the current head of `release/dev317-rolling-hp-tutorial`. Check for changes since the [combat checkpoint](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/a2e1c13be62a2dfb5c4afc2f9c4a25314e9810bb) and use checks for the revision being evaluated. The PR tracks current results. Prior release authorizations ended with their respective builds. No merge, Pages or PWA release, or external testing is authorized here.
+For #965 alone, use `release/dev317-rolling-hp-tutorial`. Check for changes since the [combat checkpoint](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/a2e1c13be62a2dfb5c4afc2f9c4a25314e9810bb) and use checks for the revision being evaluated. The PR tracks current results. Prior release authorizations ended with their respective builds. No merge, Pages or PWA release, or external testing is authorized here.
 
 - [Tutorial](NPE_ONBOARDING_20261214.md) and [phone controls](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) cover the guided bend, skip pricing, Cellar Codex, movement and charge cues. Keep automatic Ranger triage based on target HP. The touch Heal row is retired. The keyboard command remains.
 - [Gameplay decisions](DECISIONS.md) cover rolling HP, independent Paladin healing and combat rules. #940 supplies design history only. The separate Mage work in #957 must reconcile with this status system when integrated. Do not import its spell changes or apply #965’s slot 6 description to that branch.
@@ -12,7 +20,7 @@ Resume from the current head of `release/dev317-rolling-hp-tutorial`. Check for 
 
 ### Melee integration · 19 December 2026
 
-Joel requested one draft candidate and a stop before merge. #901 supplies 0.75-second non-hero melee basics, including Soldier, melee pets and Charmed melee. Hero and ranged baselines remain separate. Keep #951 Leader Aura and species tuning out of this candidate. The pet audit now measures target HP for mitigation and delivered damage, with visible wounds settled before level changes. All 189 local cases passed on the combination. These controlled cases do not establish encounter balance.
+Joel requested one draft candidate and a stop before merge. #901 supplies 0.75-second non-hero melee basics, including Soldier, melee pets and Charmed melee. Hero and ranged baselines remain separate. #965 excludes #951. The #951 draft adds the approved armor and auras on this baseline. The pet audit now measures target HP for mitigation and delivered damage, with visible wounds settled before level changes. All 189 local cases passed on the combination. These controlled cases do not establish encounter balance.
 
 The integrated cadence test observes target HP at impact. Ordinary and captain attacks retain their timing under Slow and a noncritical follow-up is delayed under Dizzy. Native tests covered 22 boss contacts and Charmed companion combat and restoration. The PWA test at 80e42cb6 passed after an earlier undefined progress read during navigation. Capture gold in the ready document and assert its exact value. See the current PR run for final results.
 
@@ -371,8 +379,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.317 -->
-**Current code/build version:** `0.9.1+snapshot.dev.317` — draft combined candidate.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.318 -->
+**Current code/build version:** `0.9.1+snapshot.dev.318` — Leader Aura draft #951.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -398,9 +406,9 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.317 draft** | #961 and #964 on #962. |
-| Build/cache version | **`0.9.1+snapshot.dev.317`** — unpublished | Combined review only. |
-| Focused automation | **dev.317 pending** | Review combined candidate results. |
+| Source | **dev.318 draft** | #951 on #965 at 01c54097. |
+| Build/cache version | **`0.9.1+snapshot.dev.318`** — unpublished | Review #951 separately. |
+| Focused automation | **dev.318 draft** | See #951 for hosted checks on this revision. |
 | GitHub Pages publication | **dev.316 deployment verified** | [Pages run](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50525011251) and public response checks. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |

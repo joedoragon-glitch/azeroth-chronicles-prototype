@@ -251,6 +251,7 @@
       companionArmor(type) {
         const profile = typeof type === 'object' ? this.charmedCompanionProfile(type) : null;
         const base =
+          (type?.charmRingleaderTrained ? profile?.trainedArmor : undefined) ??
           profile?.armor ?? R.balance.companions.armor[typeof type === 'object' ? type.type : type];
         if (base === undefined) throw Error('Unknown companion type');
         return base + this.companionInheritedArmorBonus();

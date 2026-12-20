@@ -1492,7 +1492,7 @@
         for (const effect of state.effects) {
           if (e.hp <= 0) break;
           if (effect.until <= this.s.time - dt || !(effect.remaining > 0)) continue;
-          const live = Math.max(0.01, effect.until - (this.s.time - dt)),
+          const live = effect.until - (this.s.time - dt),
             amount = Math.min(effect.remaining,
               effect.remaining * Math.min(dt, live) / live);
           if (!(amount > 0)) continue;
@@ -1764,7 +1764,8 @@
               ? prev.effects.filter((v) => v.until > this.s.time) : [];
             effects.push({
               until: this.s.time + effectForm.seconds,
-              remaining: Math.min(effectForm.dotCap, Math.max(3, e.maxHp * effectForm.dotFraction)),
+              remaining: this.enemyDamageAfterArmor(e,
+                Math.min(effectForm.dotCap, Math.max(3, e.maxHp * effectForm.dotFraction))),
               antiHeal: effectForm.antiHeal, criticalReceipt,
               ...opening,
             });

@@ -606,13 +606,15 @@
         // Ask the authoritative stat formula to preview a promoted copy.
         // Rounding the already-rounded beforeHp * 2.5 can promise a different
         // maximum HP from what the real training transaction grants.
-        afterHp = g.companionMaxHp({ ...u, charmRingleaderTrained: true }),
+        promoted = { ...u, charmRingleaderTrained: true },
+        afterHp = g.companionMaxHp(promoted),
         afterDamage = beforeDamage * Campaign.rules.ringleaderScaling.damage;
       openMenu(
         'Ringleader Training · ' + companionIdentityLabel(u),
         'Orin will train this individual monster, not the entire species. ' +
           'HP ' + beforeHp + ' → ' + afterHp +
           ' · attack ' + beforeDamage.toFixed(1) + ' → ' + afterDamage.toFixed(1) +
+          ' · 🛡 ' + g.companionArmor(u) + ' → ' + g.companionArmor(promoted) +
           ' · mastery Tier ' + g.companionMasteryTier(u) +
           ' remains unchanged. Crowns ' + Math.floor(g.hero.gold) + '.',
         [action(
