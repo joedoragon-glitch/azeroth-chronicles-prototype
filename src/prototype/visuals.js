@@ -19060,6 +19060,23 @@
               oval(3, 6, 4, 2.5, '#bba67f');
             });
           break;
+        case 'rope-coil': {
+          // A single length of mooring rope laid flat with a loose end.
+          const tail = [[-5, 7], [9, 9], [16, 7], [21, 9]];
+          line(tail, ink, 4);
+          line(tail, '#b89763', 2.2);
+          for (const radius of [15, 11, 7]) {
+            ctx.beginPath();
+            ctx.ellipse(-3, 0, radius, radius * 0.52, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = '#51422f';
+            ctx.lineWidth = 4.5;
+            ctx.stroke();
+            ctx.strokeStyle = '#c1a06d';
+            ctx.lineWidth = 2.8;
+            ctx.stroke();
+          }
+          break;
+        }
         case 'fishing-net':
           for (const x of [-28, 28]) timber([x, 13], [x, -28], 3);
           for (let j = 0; j < 5; j++) {

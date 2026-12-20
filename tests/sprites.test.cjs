@@ -91,15 +91,17 @@ assert.deepEqual(Sprites.candidateKeys({renderKind:'building',progress:4,full:fa
 assert(Sprites.installManifest({version:2,sprites:{
  'hero:paladin':{src:'./assets/sprites/paladin.webp',displayWidth:84,displayHeight:108,anchorX:.5,anchorY:.88,labelHeight:96},
  'hero:ranger':{src:'./assets/sprites/ranger.webp',displayWidth:84,displayHeight:108,anchorX:.5,anchorY:.88,labelHeight:96},
+ 'enemy:parity-fixture':{src:'./assets/sprites/goblin.webp',displayWidth:64,displayHeight:72},
  'enemy:goblin':{src:'./assets/sprites/goblin.webp',displayWidth:64,displayHeight:72}
 }}));
 assert.equal(Sprites.definitionFor({renderKind:'hero',class:'paladin'}),null,'owner-selected Paladin stays procedural');
 assert.equal(Sprites.definitionFor({renderKind:'hero',class:'ranger'}),null,'owner-selected Ranger stays procedural even with retained raster');
-assert.equal(Sprites.definitionFor({renderKind:'enemy',species:'goblin'}).key,'enemy:goblin');
+assert.equal(Sprites.definitionFor({renderKind:'enemy',species:'goblin'}),null,'swordsman stays procedural with rollback art registered');
 assert.equal(Sprites.definitionFor({renderKind:'enemy',species:'goblin',ranged:true}),null,'ranged variant must not silently use melee sprite');
 assert.equal(Sprites.definitionFor({renderKind:'enemy',species:'goblin',captain:true}),null,'captain must remain procedural until captain art exists');
 assert.equal(Sprites.height({renderKind:'hero',class:'ranger'},0,false,54),54);
-assert.equal(Sprites.height({renderKind:'enemy',species:'goblin'},0,false,54),72*.88);
+assert.equal(Sprites.height({renderKind:'enemy',species:'goblin'},0,false,54),54);
+assert.equal(Sprites.height({renderKind:'enemy',species:'parity-fixture'},0,false,54),72*.88);
 assert.equal(Sprites.height({renderKind:'enemy',species:'wolf'},0,false,54),54);
 assert.equal(Sprites.entityScale({visualScale:1.18},{scale:1}),1.18);
 assert.equal(Sprites.entityScale({type:'boss',form:'true'},{scale:1}),1.14);
@@ -108,14 +110,15 @@ console.log('PASS Static sprite registry preserves exact variants, anchors, scal
 // A failed/missing image returns false, and the actual renderer reaches its procedural owner.
 (async()=>{
  const vm=require('node:vm'),fixtures=require('./helpers/sprite-fixtures.cjs');
- const fixtureManifest=fixtures.manifest();fixtureManifest.sprites['hero:ranger']=fixtureManifest.sprites['hero:paladin'];fixtureManifest.sprites['enemy:goblin']=fixtureManifest.sprites['hero:paladin'];fixtureManifest.sprites['ally:archer']=fixtureManifest.sprites['hero:paladin'];
+ const fixtureManifest=fixtures.manifest();fixtureManifest.sprites['hero:ranger']=fixtureManifest.sprites['hero:paladin'];fixtureManifest.sprites['enemy:parity-fixture']=fixtureManifest.sprites['enemy:goblin']=fixtureManifest.sprites['hero:paladin'];fixtureManifest.sprites['ally:archer']=fixtureManifest.sprites['hero:paladin'];
  const scope={console,Image:class{set src(src){queueMicrotask(()=>{if(src.endsWith('test-fixture-b.png'))this.onerror();else{this.width=this.naturalWidth=2;this.height=this.naturalHeight=2;this.onload();}})}},fetch:async()=>new Response(JSON.stringify(fixtureManifest)),Response};
  vm.createContext(scope);vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/prototype/sprite-format.js'),'utf8'),scope);vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/prototype/sprites.js'),'utf8'),scope);
  const sprites=scope.PrototypeSprites;await sprites.preload(undefined,Object.keys(fixtureManifest.sprites));assert.equal(sprites.status().loaded,1);assert.equal(sprites.status().failed,1);
  const drawn=[],ctx=new Proxy({measureText:t=>({width:String(t).length*6}),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:(...args)=>{if(k==='drawImage')drawn.push(args)}});
  assert.equal(sprites.draw(ctx,{renderKind:'hero',class:'paladin'},{x:100,y:100}),false,'owner-selected Paladin body stays procedural even when an image is cached');
  assert.equal(sprites.draw(ctx,{renderKind:'hero',class:'ranger'},{x:100,y:100}),false,'owner-selected Ranger stays procedural even with cached raster');
- assert(sprites.draw(ctx,{renderKind:'enemy',species:'goblin'},{x:100,y:100}));
+ assert.equal(sprites.draw(ctx,{renderKind:'enemy',species:'goblin'},{x:100,y:100}),false);
+ assert(sprites.draw(ctx,{renderKind:'enemy',species:'parity-fixture'},{x:100,y:100}));
  assert.deepEqual(drawn[0].slice(1),[84,65,32,40],'default/explicit anchors and dimensions apply at drawing');
  assert.equal(sprites.draw(ctx,{renderKind:'ally',type:'archer'},{x:100,y:100}),false,'companion Archer stays procedural even with a loaded image');
  assert.equal(sprites.draw(ctx,{renderKind:'enemy',species:'goblin',ranged:true},{x:100,y:100}),false,'absent exact variant stays procedural');

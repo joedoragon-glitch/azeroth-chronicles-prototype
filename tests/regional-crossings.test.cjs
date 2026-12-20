@@ -16,14 +16,14 @@ for (const [i, r] of C.data.regions.entries()) {
   }
   const surface = createCanvas(640, 480);
   V.bridges(surface.getContext("2d"), p => ({ x: (p.x - p.y) * .1 + 320, y: (p.x + p.y) * .06 }), i);
-  const render = (n) => {
+  const render = (n, renderKind = 'npc') => {
     const c = createCanvas(500, 320),
       ctx = c.getContext('2d');
     ctx.translate(245, 200);
     ctx.scale(1.8, 1.8);
-    V.draw(ctx, { ...n, renderKind: 'npc' }, { x: 0, y: 0 }, i);
+    V.draw(ctx, { ...n, renderKind }, { x: 0, y: 0 }, i);
     const pixels = Buffer.from(ctx.getImageData(0, 0, 500, 320).data);
-    assert(pixels.some((v) => v));
+    assert(pixels.some((v, index) => index % 4 === 3 && v), n.id);
     return pixels;
   };
   if (i)
@@ -34,6 +34,11 @@ for (const [i, r] of C.data.regions.entries()) {
       r.id,
     );
   if (i < 4) departure = render(z.npcs.find((n) => n.id === 'outbound'));
+  if (r.id === 'highlands') {
+    const landing = z.props.filter((p) => p.id?.startsWith('appalachian-shore-'));
+    assert(landing.some((p) => p.structure === 'rope-coil'));
+    for (const prop of landing) render(prop, 'prop');
+  }
   if (i === 1 || i === 2) {
     for (const [lo, hi] of C.rules.barriers[i].gaps) {
       const [l, h] = C.rules.channelBanks(i, (lo + hi) / 2);
