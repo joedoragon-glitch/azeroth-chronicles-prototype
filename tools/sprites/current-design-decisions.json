@@ -141,14 +141,14 @@
       }
     },
     "ally:archer": {
-      "traits": "Owner explicitly retained this raster identity. Review against current procedural canon before proposing any replacement; no new procedural switch approved.",
+      "traits": "Owner restored the procedural goblin companion on 19 December 2026. Use the feathered cap, pointed ears, bow and quiver. Retain the previous raster only for historical comparison.",
       "decisionDocuments": [
         "docs/PROCEDURAL_CHARACTER_QUICKFIX_20261020.md"
       ],
       "handoffs": [
         "tools/sprites/design-handoffs/approved-art-raster-ally-archer.json"
       ],
-      "selectedRepresentation": "raster"
+      "selectedRepresentation": "procedural"
     },
     "enemy:goblin": {
       "traits": "Retain accepted melee Goblin playful asymmetrical half-smile, small tooth and organic ears. Hostile ranged Slingers (including Ringleaders/Crown variants) retain the sly/plotting expression and use a compact two-cord leather hand sling with a small dark stone cradle plus a muted hip satchel of spare stones. Avoid oversized diagonal sticks, face-like bright stones and large square bags; never bows or quivers. Friendly companion Archer keeps bow/quiver; melee Goblins keep swords. Do not share the slinger equipment with those other roles.",

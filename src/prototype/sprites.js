@@ -235,10 +235,10 @@
       return null;
     // Owner-selected procedural hero artwork and every soldier tier supersede
     // retained raster bodies. Keep stable keys, registrations and clips for recovery;
-    // the companion Archer remains raster.
+    // the friendly goblin Archer now uses the same procedural selection policy.
     if (
       (e?.renderKind === 'hero' && ['paladin', 'mage', 'ranger'].includes(e.class)) ||
-      (e?.renderKind === 'ally' && !e.charmOrigin && (e.class || e.type) === 'soldier')
+      (e?.renderKind === 'ally' && !e.charmOrigin && (e.type === 'archer' || (e.class || e.type) === 'soldier'))
     )
       return null;
     // Owner-selected Greenwood cottage uses the current procedural design.

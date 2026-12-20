@@ -108,7 +108,7 @@ console.log('PASS Static sprite registry preserves exact variants, anchors, scal
 // A failed/missing image returns false, and the actual renderer reaches its procedural owner.
 (async()=>{
  const vm=require('node:vm'),fixtures=require('./helpers/sprite-fixtures.cjs');
- const fixtureManifest=fixtures.manifest();fixtureManifest.sprites['hero:ranger']=fixtureManifest.sprites['hero:paladin'];fixtureManifest.sprites['enemy:goblin']=fixtureManifest.sprites['hero:paladin'];fixtureManifest.sprites['ally:archer']=fixtureManifest.sprites['ally:soldier'];
+ const fixtureManifest=fixtures.manifest();fixtureManifest.sprites['hero:ranger']=fixtureManifest.sprites['hero:paladin'];fixtureManifest.sprites['enemy:goblin']=fixtureManifest.sprites['hero:paladin'];fixtureManifest.sprites['ally:archer']=fixtureManifest.sprites['hero:paladin'];
  const scope={console,Image:class{set src(src){queueMicrotask(()=>{if(src.endsWith('test-fixture-b.png'))this.onerror();else{this.width=this.naturalWidth=2;this.height=this.naturalHeight=2;this.onload();}})}},fetch:async()=>new Response(JSON.stringify(fixtureManifest)),Response};
  vm.createContext(scope);vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/prototype/sprite-format.js'),'utf8'),scope);vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/prototype/sprites.js'),'utf8'),scope);
  const sprites=scope.PrototypeSprites;await sprites.preload(undefined,Object.keys(fixtureManifest.sprites));assert.equal(sprites.status().loaded,1);assert.equal(sprites.status().failed,1);
@@ -117,13 +117,13 @@ console.log('PASS Static sprite registry preserves exact variants, anchors, scal
  assert.equal(sprites.draw(ctx,{renderKind:'hero',class:'ranger'},{x:100,y:100}),false,'owner-selected Ranger stays procedural even with cached raster');
  assert(sprites.draw(ctx,{renderKind:'enemy',species:'goblin'},{x:100,y:100}));
  assert.deepEqual(drawn[0].slice(1),[84,65,32,40],'default/explicit anchors and dimensions apply at drawing');
- assert.equal(sprites.draw(ctx,{renderKind:'ally',type:'archer'},{x:100,y:100}),false,'failed image stays procedural');
+ assert.equal(sprites.draw(ctx,{renderKind:'ally',type:'archer'},{x:100,y:100}),false,'companion Archer stays procedural even with a loaded image');
  assert.equal(sprites.draw(ctx,{renderKind:'enemy',species:'goblin',ranged:true},{x:100,y:100}),false,'absent exact variant stays procedural');
  const C=require('../src/prototype/engine'),Renderer=require('../src/prototype/renderer'),c=new C('normal','ranger',()=>.9);
  c.zone().props=[];c.zone().enemies=[];c.zone().npcs=[];c.zone().nodes=[];c.zone().buildings=[];
  c.s.party=[c.unit('archer',c.hero.x+25,c.hero.y)];const procedural=[];let heroDrawn=false;
  Renderer.create({getGame:()=>c,canvas:{width:375,height:812},ctx,platform:{cameraAnchor:()=>({x:190,y:400})},Campaign:C,PrototypeVisuals:{...Visuals,draw(_ctx,e){procedural.push(e.id||e.class);if(e.renderKind==='hero'&&e.class==='ranger')heroDrawn=true;}},PrototypeCombatVisuals:require('../src/prototype/combat-visuals'),PrototypeSprites:sprites,now:()=>16000,chargePresentation:()=>null,isPaused:()=>false}).draw();
- assert(procedural.includes(c.s.party[0].id),'renderer actually calls procedural draw for failed asset');
+ assert(procedural.includes(c.s.party[0].id),'renderer actually calls procedural draw for the companion Archer');
  assert(heroDrawn||procedural.includes('ranger'),'renderer uses the approved procedural Ranger even with cached raster');
  console.log('PASS loaded, failed and absent image paths exercise actual renderer fallback and anchored drawing');
 })().catch(e=>{console.error(e);process.exitCode=1});

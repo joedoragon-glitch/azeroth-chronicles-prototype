@@ -6661,31 +6661,349 @@
       }
     }
 
+    // Ground at +15. The scout and archer share field kit, never a hero or enemy body.
+    function fieldFigure(role) {
+      const guard = role === 'soldier',
+        goblin = role === 'goblin-archer';
+      const leather = '#755039',
+        brass = '#d7ae63',
+        shadow = '#42382e',
+        light = '#f4d798',
+        metal = '#93adb4',
+        shine = '#cfdfdb',
+        dark = '#49616b',
+        green = goblin ? '#698651' : '#486958',
+        flesh = goblin ? '#acb974' : '#dbac82';
+      // Each segment is a line endpoint or a quadratic control point and endpoint.
+      function panel(color, x, y, ...segments) {
+        shaped(
+          color,
+          () => {
+            ctx.moveTo(x, y);
+            for (const s of segments)
+              if (s.length === 2) ctx.lineTo(...s);
+              else ctx.quadraticCurveTo(...s);
+          },
+          1.05,
+        );
+      }
+      function seam(c, w, ...points) {
+        line(points, c, w);
+      }
+      function rivet(x, y, r = 1.3) {
+        oval(x, y, r, r, brass);
+        fillOval(x - 0.25, y - 0.36, r * 0.48, r * 0.38, light);
+      }
+      function glove(x, y, c) {
+        softRect(x - 2.8, y - 2.7, 5.6, 5.7, c, 2);
+        seam(shadow, 0.68, [x - 0.9, y + 0.55], [x + 2.1, y + 0.55]);
+        seam(c, 1.7, [x - 2, y - 1.3], [x - 0.5, y - 0.4]);
+        seam(guard ? shine : '#d3a36a', 0.7, [x - 1.7, y - 1.6], [x + 0.98, y - 1.6]);
+      }
+      if (goblin) {
+        ctx.translate(0, 1.5);
+        ctx.scale(0.94, 0.9);
+      }
+      if (!guard) {
+        panel(
+          goblin ? '#38533d' : '#354f44',
+          -9,
+          -22,
+          [-14, -17, -16, -3],
+          [-17, 10],
+          [-11, 8, -7, 11],
+          [3, 7],
+          [14, 11],
+          [12, -14],
+          [8, -22],
+        );
+        fillPoly(
+          [
+            [-11, -14],
+            [-14, 7],
+            [-7, 2],
+          ],
+          green,
+        );
+      }
+      for (const d of [-1, 1]) {
+        ctx.save();
+        ctx.scale(d, 1);
+        panel('#514637', 1, -1, [8, -3], [8.6, 10], [3, 10]);
+        panel(guard ? dark : leather, 2.5, 5, [9, 4], [9, 10], [13, 11, 12, 14], [3, 14], [3, 10]);
+        seam(ink, 1.4, [3, 14], [12, 14]);
+        seam(guard ? shine : '#b48455', 1, [4, 6], [8.5, 5.5]);
+        seam(guard ? metal : '#a67548', 1.3, [5, 8], [5, 10], [8, 11]);
+        ctx.restore();
+      }
+      panel(
+        guard ? '#38586a' : green,
+        -8,
+        -19,
+        [0, -23],
+        [9, -19],
+        [8, -7],
+        [10, 2],
+        [2, 4],
+        [0, 1],
+        [-2, 4],
+        [-10, 2],
+        [-8, -6],
+      );
+      seam(guard ? brass : '#abb980', 1, [-9, 1], [-3, 2.5], [0, -1], [3, 2.5], [9, 1]);
+      softRect(-9, -5, 18, 4, leather, 1);
+      softRect(-2.5, -5, 5, 4, brass, 0.7);
+      fillPoly(
+        [
+          [-1, -4],
+          [1, -4],
+          [1, -2],
+          [-1, -2],
+        ],
+        shadow,
+      );
+      for (const d of [-1, 1]) {
+        ctx.save();
+        ctx.scale(d, 1);
+        panel(guard ? dark : green, 8, -18, [14, -19, 15, -11], [16, -6], [11, -4], [9, -10]);
+        panel(guard ? metal : leather, 10, -10, [15, -12], [18, -6], [13, -3]);
+        seam(guard ? shine : '#c59765', 1, [12, -9], [15, -10]);
+        ctx.restore();
+      }
+      if (guard) {
+        panel(metal, -10, -18, [-6, -21], [6, -21], [10, -18], [8, -8], [0, -5], [-8, -8]);
+        fillPoly(
+          [
+            [0, -17],
+            [9, -18],
+            [7, -9],
+            [0, -6],
+          ],
+          '#69868f',
+        );
+        seam(shine, 1.2, [-8, -16], [0, -13], [8, -16]);
+        seam(shine, 1, [0, -13], [0, -7]);
+        for (const s of [-1, 1]) {
+          ctx.save();
+          ctx.scale(s, 1);
+          panel(metal, 7, -18, [12, -24, 17, -16], [18, -13], [10, -12]);
+          seam(shine, 1.3, [10, -18], [13, -18.8], [15, -17]);
+          seam(dark, 1, [10, -14], [17, -15]);
+          ctx.restore();
+        }
+        // Narrow visor between a domed kettle helm and an articulated bevor.
+        panel(dark, -9, -29, [-8, -21], [0, -18], [8, -21], [9, -30]);
+        panel(metal, -10, -31, [-9, -41, 0, -41], [9, -41, 10, -31], [11, -28], [-11, -28]);
+        fillPoly(
+          [
+            [2, -40],
+            [6, -38],
+            [9, -30],
+            [2, -30],
+          ],
+          '#6d8b94',
+        );
+        seam(shine, 1.3, [-7, -33], [-5, -36], [-3, -37]);
+        seam(brass, 1.8, [0, -41], [0, -30]);
+        softRect(-11, -31, 22, 3, dark, 1);
+        seam(shine, 0.9, [-9, -30], [9, -30]);
+        rivet(0, -29.5, 1.35);
+        softRect(-7.8, -27.7, 15.6, 4, '#152129', 1);
+        seam(metal, 0.8, [-7, -26.8], [0, -25.5], [7, -26.8]);
+        panel(metal, -8, -25, [0, -23], [8, -25], [7, -19], [0, -16], [-7, -19]);
+        fillPoly(
+          [
+            [0, -22.5],
+            [7.5, -24],
+            [6.5, -19.5],
+            [0, -17],
+          ],
+          '#68838d',
+        );
+        seam(shine, 1, [0, -23], [0, -17.5]);
+        for (const x of [-5, -3, 3, 5]) seam(ink, 0.85, [x, -22], [x, -20]);
+        panel('#425e68', -24, -10, [-16, -13], [-7, -10], [-8, 4], [-10, 9, -16, 12], [-22, 9, -23, 4]);
+        seam(brass, 1.4, [-22, -8], [-16, -11], [-9, -8], [-10, 4], [-16, 10], [-21, 4], [-22, -8]);
+        fillPoly(
+          [
+            [-16, -8],
+            [-12, -1],
+            [-16, 6],
+            [-20, -1],
+          ],
+          '#d8c07d',
+        );
+        rivet(-16, -1, 1.7);
+        ctx.save();
+        ctx.translate(16, -5);
+        ctx.rotate(0.15);
+        panel(steel, -2, -6, [-1.65, -21], [0, -27], [1.65, -21], [2, -6]);
+        seam(shine, 1.25, [0, -23], [0, -7]);
+        softRect(-1.4, -6, 2.8, 12, leather);
+        softRect(-5, -6.5, 10, 2.5, brass, 1);
+        rivet(0, 5, 1.5);
+        glove(0, 0, metal);
+        ctx.restore();
+        return;
+      }
+      if (goblin) {
+        for (const x of [-20, -17, -14]) {
+          const y = x === -17 ? -39 : -33;
+          seam('#e3c183', 1.15, [x, y], [x + 3, -15]);
+          softPoly(
+            [
+              [x - 2, y - 3],
+              [x + 1, y - 2],
+              [x + 2, y + 3],
+              [x - 1, y + 2],
+            ],
+            '#e0d1a1',
+            0.6,
+          );
+        }
+        panel(leather, -20, -22, [-12, -23], [-10, -8], [-17, -6]);
+        seam(brass, 1.8, [-19, -20], [-13, -21]);
+      }
+      seam(ink, 4.5, [-8, -18], [7, -6]);
+      seam(leather, 3, [-8, -18], [7, -6]);
+      seam('#c99862', 0.8, [-7, -18], [7, -7]);
+      rivet(1, -11, 1.4);
+      if (!goblin) {
+        softRect(8, -7, 5, 12, '#d0b587', 2);
+        seam(leather, 2, [8, -2], [13, -2]);
+      }
+      softRect(-15, -6, 8, 8, leather, 2);
+      panel('#a2774b', -15, -6, [-7, -6], [-8, -3], [-11, -2], [-15, -3]);
+      rivet(-11, -3, 0.82);
+      if (!goblin) {
+        panel(
+          '#30483d',
+          -11,
+          -23,
+          [-13, -35, -5, -41],
+          [3, -44, 8, -38],
+          [13, -32, 10, -23],
+          [7, -18],
+          [-7, -18],
+        );
+      } else {
+        for (const s of [-1, 1]) {
+          ctx.save();
+          ctx.scale(s, 1);
+          panel(flesh, 6, -32, [11, -32, 18, -36], [16, -26, 7, -25]);
+          fillPoly(
+            [
+              [9, -30],
+              [15.5, -33.3],
+              [12, -28],
+              [9, -27],
+            ],
+            '#957453',
+          );
+          ctx.restore();
+        }
+        rivet(-12, -26.5, 1.3);
+      }
+      panel(
+        flesh,
+        -8,
+        -31,
+        [-7, -38, 1, -37],
+        [9, -36, 8, -29],
+        [8, -23, 3, -20],
+        [0, -19, -4, -21],
+        [-8, -24, -8, -31],
+      );
+      fillPoly(
+        [
+          [-7.4, -32],
+          [-4, -31],
+          [-5, -25],
+          [-2, -21],
+          [-6, -24],
+        ],
+        goblin ? '#87965a' : '#bd835c',
+      );
+      for (const s of [-1, 1]) {
+        const x = 3.7 * s + 0.5;
+        seam('#43372b', 1.15, [x - s * 1.55, -30.1], [x + s * 1.5, -30.9]);
+        fillOval(x, -28.2, 1.18, 1.53, ink);
+        fillOval(x + 0.3, -28.65, 0.36, 0.4, bone);
+      }
+      seam(goblin ? '#687040' : '#9d664b', 0.8, [0.5, -28], [1.6, -26], [0.5, -25.8]);
+      seam('#593c30', 0.9, [-1.8, -23.8], [1, -23.5], [3.7, -24.4]);
+      if (goblin) {
+        fillPoly(
+          [
+            [1.7, -23.8],
+            [3, -24],
+            [2.6, -22.4],
+          ],
+          bone,
+        );
+        panel(
+          '#497449',
+          -10,
+          -33,
+          [-9, -40, -3, -41],
+          [3, -43, 13, -37],
+          [8, -36],
+          [9, -32],
+          [0, -35, -10, -33],
+        );
+        seam('#d2b873', 1.3, [-9, -35], [0, -36], [8, -34]);
+        panel('#ce8753', -7, -36, [-13, -39, -13, -45], [-7, -44, -7, -36]);
+        rivet(-7, -36);
+      } else {
+        panel(
+          '#53765b',
+          -10,
+          -27,
+          [-11, -39, -2, -42],
+          [7, -42, 10, -32],
+          [10, -27],
+          [6, -34, 0, -35],
+          [-7, -34, -10, -27],
+        );
+        seam('#94a677', 1, [-8, -33], [-4, -36], [0, -37], [5, -35]);
+        panel('#7c5136', -8, -30, [-7, -34, 1, -34], [-2, -31], [-6, -29], [-7, -25]);
+        seam('#925e40', 1.1, [-3, -22.7], [0, -21.5], [3, -22]);
+      }
+      panel(green, -13, -19, [-8, -23], [-1, -19, 8, -22], [13, -17], [7, -15], [2, -12], [-6, -16]);
+      seam('#aab883', 1, [-8, -20], [-1, -17], [6, -19]);
+      rivet(7, -18, 2);
+      glove(-14, -6, leather);
+      if (goblin) {
+        seam('#e3d7a5', 0.83, [13, -24], [14, 11]);
+        const arc = () => {
+          ctx.beginPath();
+          ctx.moveTo(13, -24);
+          ctx.quadraticCurveTo(15, -23, 17, -20);
+          ctx.quadraticCurveTo(24, -8, 16, 7);
+          ctx.quadraticCurveTo(15, 9, 14, 11);
+          ctx.stroke();
+        };
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 3.7;
+        arc();
+        ctx.strokeStyle = '#bf8851';
+        ctx.lineWidth = 2;
+        arc();
+        seam(brass, 1.7, [15, -22], [17, -20]);
+        seam(brass, 1.7, [16, 7], [14, 9]);
+        softRect(17, -11, 3.5, 10, leather, 1);
+        glove(17.8, -6, leather);
+      } else {
+        panel('#986942', 17, 14, [16, -16], [15, -30], [18, -34], [20, -32], [18, -28], [19, 14]);
+        seam('#dcb37a', 0.9, [17, -28], [18, -31]);
+        seam(brass, 2.5, [16.6, -24], [17.1, -21]);
+        softRect(16, -11, 3, 10, shadow, 1);
+        glove(16.5, -6, leather);
+        softRect(16, 11, 3.4, 4, dark, 1);
+      }
+    }
     function goblinArcher() {
-      goblinBody(false, true, true);
-      softPoly(
-        [
-          [-10, -18],
-          [-15, -9],
-          [-7, -7],
-          [0, -13],
-          [8, -7],
-          [12, -12],
-          [9, -18],
-        ],
-        '#69875b',
-        2,
-      );
-      line(
-        [
-          [-8, -14],
-          [0, -10],
-          [8, -14],
-        ],
-        '#a1b181',
-        1,
-      );
-      grip(15, -4, '#9caa78');
+      fieldFigure('goblin-archer');
     }
 
     // Rogue first-play procedural art: one static presentation shared by the
@@ -19636,107 +19954,7 @@
       }
       ctx.restore();
     } else if (e.kind === 'patrol-report') {
-      // A practical trail scout: moss cloak, copper clasp and worn field gear.
-      poly(
-        [
-          [-14, -26],
-          [-23, 11],
-          [-8, 15],
-          [1, 9],
-          [17, 13],
-          [15, -25],
-        ],
-        '#4f6453',
-      );
-      humanoid('#78866a', skin, 0.95, false);
-      oval(0, -31, 11, 13, '#43594c');
-      oval(0, -29, 7, 8, '#d3ad88');
-      poly(
-        [
-          [-13, -36],
-          [-8, -43],
-          [5, -42],
-          [13, -34],
-          [6, -35],
-          [0, -38],
-          [-6, -35],
-        ],
-        '#60745b',
-      );
-      line(
-        [
-          [-5, -29],
-          [-3, -29],
-        ],
-        '#25312d',
-        1.3,
-      );
-      line(
-        [
-          [3, -29],
-          [5, -29],
-        ],
-        '#25312d',
-        1.3,
-      );
-      line(
-        [
-          [-3, -24],
-          [3, -24],
-        ],
-        '#8d6653',
-        1,
-      );
-      poly(
-        [
-          [-10, -21],
-          [9, -22],
-          [6, -15],
-          [-6, -17],
-        ],
-        '#b98c5e',
-      );
-      oval(6, -20, 2.4, 2.4, '#cfaa69');
-      line(
-        [
-          [-10, -17],
-          [11, 0],
-        ],
-        '#7d5d40',
-        3.5,
-      );
-      rect(-19, -4, 10, 12, '#8c6b47');
-      rect(-19, -4, 10, 4, '#b59a6b');
-      line(
-        [
-          [19, -28],
-          [21, 14],
-        ],
-        '#92734f',
-        3,
-      );
-      line(
-        [
-          [18, -29],
-          [22, -28],
-        ],
-        '#bba27b',
-        2,
-      );
-      rect(11, -7, 5, 13, '#c6b58e');
-
-      face(0, -29, '#d3ad88', 0.85);
-      // One hand on the satchel side; the other alone grasps the staff.
-      grip(-14, -1);
-      grip(20, -4);
-      line(
-        [
-          [-17, -2],
-          [-12, -1],
-        ],
-        '#c4ad7b',
-        1,
-      );
+      fieldFigure('observer');
     } else if (e.presentation === 'scout-tracks') {
       ctx.save();
       // Impressions lie in the isometric ground plane, not upright little feet.
@@ -20002,6 +20220,7 @@
       const role = allyBodyKind(e);
       if (e.type === 'pet') bossPet(e.petFamily);
       else if (role === 'goblin-archer') goblinArcher();
+      else if (e.type === 'soldier') fieldFigure('soldier');
       else human(role);
     } else if (e.type === 'boss' || e.captainProfile === 'supply-highlands') {
       // All boss forms use one renderer-owned contact treatment. Baking a
