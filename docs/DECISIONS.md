@@ -1,5 +1,7 @@
 # Gameplay and world decisions — consolidated by subject
 
+> Draft #970 · 20 December 2026. The [Part Three handoff](HERO_SKILLS_PART_THREE_20261219.md) supersedes older Hawk targeting, terrain and recovery rules. One bird serves three independent 5 s cooldowns. Concussion pauses skill recovery and Weaken reduces outgoing healing. The #965 integration check was local. No release is authorized here.
+
 ## 17 December 2026 — Beginner Paladin Skill 1 and deliberate approach (#934)
 
 Owner reopens Skill 1 after beginner play. Radiant Strike: projectile reach 190 distinct from sword 120, 2s base recovery, eligible-contact native Concussion 1.5–2.9s. Radiant Cross: 5s independent recovery, selected eligible enemy first even out of reach, otherwise nearest eligible visible foe; deliberate approach until effective footprint, no cooldown on cancelled or no lawful target. Manual movement cancels approach for deliberate skills; preserve native navigation, queued movement safeguards, passive basic and reactive behavior. Earlier target-free/no-pursuit proposals superseded. Existing damage, preparation, geometry, protections retained; Slow separate #940, mana disabled. [Governing handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) records source and validation. No release authority.

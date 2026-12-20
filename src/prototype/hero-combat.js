@@ -399,7 +399,7 @@
           }
           if (hero.class === 'paladin') {
             const beforeHeal = hero.hp;
-            hero.hp = Math.min(hero.maxHp, hero.hp + this.criticalHeroValue(charged ? null : criticalReceipt, hero.maxHp * (cfg.heal + cfg.healStep * steps), 'healAmount'));
+            hero.hp = Math.min(hero.maxHp, hero.hp + this.outgoingHeal(hero, this.criticalHeroValue(charged ? null : criticalReceipt, hero.maxHp * (cfg.heal + cfg.healStep * steps), 'healAmount')));
             healed = hero.hp > beforeHeal;
             const living = [
               hero,
@@ -413,7 +413,7 @@
             for (const ally of living) {
               if (ally !== hero) {
                 const before = ally.hp;
-                ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * (cfg.allyHeal + cfg.allyHealStep * steps));
+                ally.hp = Math.min(ally.maxHp, ally.hp + this.outgoingHeal(hero, ally.maxHp * (cfg.allyHeal + cfg.allyHealStep * steps)));
                 if (ally.hp > before) {
                   healed = true;
                   this.event('heal', { skillPresentation: true, x: ally.x, y: ally.y,
@@ -809,7 +809,30 @@
         const charge = this.hero.chargedCd?.[i] || 0;
         return this.independentSkillForms(slot) ? charge : Math.max(normal, charge);
       }
+      hawkAway() {
+        return !!this._heroSkillEffects?.some(f => f.kind === 'hawk');
+      }
+      hawkDizzy(rank) {
+        const cfg = R.chargedSkills.first.ranger;
+        return { stacks: Math.ceil(rank / 2), seconds: cfg.dizzySeconds + cfg.dizzyStep * (rank - 1) };
+      }
+      applyHawkDizzy(target, rank) {
+        if (target.immune > 0 || this.peace) return;
+        const { stacks, seconds } = this.hawkDizzy(rank);
+        // #965 splits the old cooldown status into Dizzy and damage-only Slow.
+        // Its native resolver owns critical reservations, debt and the stack cap.
+        const apply = this.applyDizzy || this.applySlow;
+        const duration = seconds - R.cooldownBalance.slowDurationBonusSeconds;
+        for (let i = 0; i < stacks; i++) {
+          if (!this.applyDizzy && target.slow > 0 && target.slowStacks >= 6) {
+            target.slow = Math.max(target.slow, seconds * this.ordinaryStatusResidual(target));
+            break;
+          }
+          if (!apply.call(this, target, duration)) break;
+        }
+      }
       skillReady(slot, charged = false) {
+        if (slot === 1 && charged && this.hero.class === 'ranger' && this.hawkAway()) return false;
         return !this.concussionActive(this.hero) && this.skillFormWait(slot, charged) <= 0;
       }
       // Auto basics may cover a nearer lawful enemy while a deliberate selection
@@ -1237,9 +1260,25 @@
             return false;
           }
           if (f.kind !== 'hawk') return false;
+          // The same bird flies home even after a miss or a block. The return
+          // follows the moving Ranger over terrain and cannot hit anything.
+          if (f.returning) {
+            const dx = this.hero.x - f.x, dy = this.hero.y - f.y;
+            const gap = Math.hypot(dx, dy);
+            const step = (cfg.speed + (f.rank - 1) * cfg.speedStep) * dt;
+            const fromX = f.x, fromY = f.y;
+            const fraction = gap ? Math.min(1, step / gap) : 1;
+            f.x += dx * fraction;
+            f.y += dy * fraction;
+            this.event('heroHawk', {
+              actor: 'hero', class: 'ranger', slot: 1, phase: 'flight', returning: true,
+              x: f.x, y: f.y, fromX, fromY, angle: Math.atan2(dy, dx), targetId: f.targetId,
+            });
+            return fraction < 1;
+          }
           const target = this.zone().enemies.find((e) => e.id === f.targetId);
           if (
-            !target ||
+            !target || target.hpTarget === 0 ||
             target.hp <= 0 ||
             target.neutral ||
             target.returning ||
@@ -1255,7 +1294,8 @@
               y: f.y,
               targetId: f.targetId,
             });
-            return false;
+            f.returning = true;
+            return true;
           }
           const gap = dist(f, target),
             contact = cfg.hitRadius + this.actorRadius(target),
@@ -1271,7 +1311,8 @@
               y: f.y,
               targetId: f.targetId,
             });
-            return false;
+            f.returning = true;
+            return true;
           }
           const travel = Math.min(Math.max(0, gap - contact), available);
           const next =
@@ -1281,18 +1322,6 @@
                   y: f.y + ((target.y - f.y) / gap) * travel,
                 }
               : { x: f.x, y: f.y };
-          if (!this.clearSegment(f, next, 0)) {
-            this.event('heroHawk', {
-              actor: 'hero',
-              class: 'ranger',
-              slot: 1,
-              phase: 'expire',
-              x: f.x,
-              y: f.y,
-              targetId: f.targetId,
-            });
-            return false;
-          }
           const old = { x: f.x, y: f.y };
           f.x = next.x;
           f.y = next.y;
@@ -1314,9 +1343,11 @@
             // Check active retreat before damage mutates regroup and threat.
             const retreat = this.hawkRetreatKind(target);
             const landed = this.damage(target, f.damage * cfg.damage, 'hero', {
-              skillShape: 'single', criticalExecution: f.criticalExecution,
+              hawkImpact: true, skillShape: 'single', criticalExecution: f.criticalExecution,
               encountersAtStart: f.encountersAtStart,
             });
+            if (landed && f.route !== 'retreat' && target.hp > 0 && target.hpTarget !== 0)
+              this.applyHawkDizzy(target, f.rank);
             const interrupted =
               landed && retreat
                 ? this.hawkInterruptRetreat(
@@ -1336,7 +1367,8 @@
               landed,
               interrupted,
             });
-            return false;
+            f.returning = true;
+            return true;
           }
           const alive = f.elapsed < cfg.lifetime && f.traveled < f.budget;
           if (!alive)
@@ -1349,7 +1381,8 @@
               y: f.y,
               targetId: f.targetId,
             });
-          return alive;
+          f.returning = !alive;
+          return true;
         });
       }
       // Independently authored releases: automatic combo, manual Skill 1
@@ -1362,6 +1395,7 @@
       }
       clearTransientHeroEffects() {
         rogueMusicStations.delete(this);
+        delete this._hawkHealer;
         this._heroSkillEffects = [];
       }
       // Read-only projection follows the performer.
@@ -2029,33 +2063,55 @@
         };
         return true;
       }
-      // A native, engaged tactical withdrawal may trigger the existing Hawk.
-      // Automatic release uses its charged clock only, never a tap/basic clock.
+      // Remember one release, not every patient or healing tick. A healer
+      // that casts during flight may be intercepted when the bird gets home.
+      noticeHawkHeal(e, assistedCombat = false) {
+        const h = this.hero;
+        if (h.class !== 'ranger' || !h.skills[0] || h.hawkHealCd > 0 ||
+            (!e.aggro && !assistedCombat) || !this.automaticHeroTargetAllowed(e) ||
+            this.attackResetProtected(e) || dist(h, e) > this.heroSkillRange(1, true)) return;
+        this._hawkHealer = { enemy: e, zone: this.zoneId, until: this.s.time + 3 };
+      }
+      hawkReactionReady(route) {
+        return !(this.hero[route === 'heal' ? 'hawkHealCd' : 'hawkRetreatCd'] > 0) &&
+          !this.hawkAway() && !this.concussionActive(this.hero) && !this.mageSilenceActive(this.hero);
+      }
       castReactiveHawk() {
         const h = this.hero;
         if (h.class !== 'ranger' || h.hp <= 0 || !h.skills[0] ||
-            !this.skillReady(1, true) || this.peace || this.s.mode === 'developer' ||
+            this.hawkAway() || this.peace || this.s.mode === 'developer' ||
             this.s.challenge.pending || this.s.challenge.gameOver ||
             h.deathRollHeld || h.keeperHeld || this.tacticalScatterState(h) ||
-            this.mageSilenceActive(h) || this.partyChargeRecovery(h) > 0 ||
+            this.mageSilenceActive(h) || this.concussionActive(h) || this.partyChargeRecovery(h) > 0 ||
             this.partyChargeState(h) ||
             (h.order?.type === 'skill-approach' && h.order.slot === 1 && h.order.charged) ||
             h.mp < this.skillManaCost(1, h.skills[0], true)) return false;
+        const notice = this._hawkHealer;
+        if (notice) {
+          delete this._hawkHealer;
+          const e = notice.enemy;
+          if (notice.until >= this.s.time && notice.zone === this.zoneId && e.hp > 0 &&
+              e.hpTarget !== 0 && !e.returning && this.zone().enemies.includes(e) &&
+              this.hawkReactionReady('heal') &&
+              this.cast(1, e.id, true, this.chargedEncounterSnapshot(), false, false, 'heal'))
+            return true;
+        }
+        if (h.hawkRetreatCd > 0) return false;
         const range = this.heroSkillRange(1, true);
         let chosen = null, closest = Infinity;
         for (const e of this.zone().enemies) {
-          if (e.hp <= 0 || e.neutral || !e.aggro || e.returning) continue;
+          if (e.hp <= 0 || e.hpTarget === 0 || e.neutral || !e.aggro || e.returning) continue;
           const gap = dist(h, e);
           if (gap > range || gap > closest ||
               !this.hawkRetreatKind(e) || !this.automaticHeroTargetAllowed(e) ||
-              !this.tacticalDirectTargetable(e) || !this.line(h, e)) continue;
+              !this.tacticalDirectTargetable(e)) continue;
           if (gap < closest || (chosen && this.idOrder(e, chosen) < 0)) {
             chosen = e;
             closest = gap;
           }
         }
         return chosen
-          ? this.cast(1, chosen.id, true, this.chargedEncounterSnapshot(), false, false, true)
+          ? this.cast(1, chosen.id, true, this.chargedEncounterSnapshot(), false, false, 'retreat')
           : false;
       }
       cast(slot, targetId, charged = false, encountersAtStart = null, automatic = false, queued = false, reactiveHawk = false) {
@@ -2092,7 +2148,11 @@
         if (this.s.mode === 'developer' && slot === 1 && automatic) return false;
         const i = slot - 1,
           rank = this.hero.skills[i],
-          isCharged = !!charged && slot >= 1 && slot <= 8;
+          isCharged = !!charged && slot >= 1 && slot <= 8,
+          hawk = this.hero.class === 'ranger' && slot === 1 && isCharged;
+        if (hawk && (this.hero.hp <= 0 || this.hero.deathRollHeld || this.hero.keeperHeld ||
+            this.tacticalScatterState(this.hero) || this.s.challenge.pending || this.s.challenge.gameOver ||
+            this.concussionActive(this.hero) || this.hawkAway())) return false;
         if (
           this.s.challenge.pending ||
           this.s.challenge.gameOver ||
@@ -2126,7 +2186,7 @@
           !rank ||
           (automatic && slot === 1
             ? (this.hero.basicCd || 0) > 0
-            : !this.skillReady(slot, isCharged)) ||
+            : reactiveHawk ? !this.hawkReactionReady(reactiveHawk) : !this.skillReady(slot, isCharged)) ||
           this.peace
         ) {
           if (!rank) this.say('This skill must be learned from a rescued instructor.');
@@ -2153,11 +2213,12 @@
               e.hp > 0 &&
               !e.neutral &&
               (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e)) &&
-              (!reactiveHawk || (e.id === targetId && !!this.hawkRetreatKind(e))) &&
+              (!reactiveHawk || (e.id === targetId && e.hpTarget !== 0 && !e.returning &&
+                (reactiveHawk === 'heal' || !!this.hawkRetreatKind(e)))) &&
               !this.attackResetProtected(e) &&
               this.tacticalDirectTargetable(e) &&
               dist(e, this.hero) <= range &&
-              (!isCharged && slot === 1
+              (hawk ? !e.returning && e.hpTarget !== 0 : !isCharged && slot === 1
                 ? this.rangedLine(this.hero, e) : this.line(this.hero, e)),
           ),
           preferredTargetId =
@@ -2270,7 +2331,10 @@
           // retain the asymmetric shared lock.
           if (!isCharged || !this.independentSkillForms(slot))
             this.hero.cd[i] = this.skillCooldown(slot, false);
-          if (isCharged) this.hero.chargedCd[i] = this.skillCooldown(slot, true);
+          // Commit on takeoff. A later block, miss or map change never refunds it.
+          if (reactiveHawk)
+            this.hero[reactiveHawk === 'heal' ? 'hawkHealCd' : 'hawkRetreatCd'] = this.skillCooldown(1, true);
+          else if (isCharged) this.hero.chargedCd[i] = this.skillCooldown(slot, true);
         }
         if (!reactiveHawk && target && requiresTarget && !assistedCross)
           this.s.heroTarget = selected?.id || target.id;
@@ -2496,7 +2560,7 @@
           } else {
             (this._heroSkillEffects ||= []).push({
               ...snapshot,
-              kind: 'hawk',
+              kind: 'hawk', route: reactiveHawk || 'manual',
               x: from.x,
               y: from.y,
               elapsed: 0,
@@ -2508,7 +2572,7 @@
               actor: 'hero',
               class: 'ranger',
               slot: 1,
-              phase: 'launch',
+              phase: 'launch', route: reactiveHawk || 'manual',
               x: from.x,
               y: from.y,
               targetId: target.id,
@@ -2759,9 +2823,9 @@
               });
             }
           } else {
-            const amount = this.criticalHeroValue(
+            const amount = this.outgoingHeal(this.hero, this.criticalHeroValue(
               criticalReceipt, (45 + power * 0.5) * scale, 'healAmount',
-            );
+            ));
             if (isCharged) {
               const targets = [this.hero, ...this.activeLivingParty()].filter(
                 (u) => u.hp > 0 && u.hp < u.maxHp,

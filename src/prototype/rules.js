@@ -6493,7 +6493,7 @@
       basicSeconds: 0.85,
       normalSeconds: 3,
       paladinNormalSeconds: 2,
-      chargedSeconds: { paladin: 5, mage: 7, ranger: 8 },
+      chargedSeconds: { paladin: 5, mage: 7, ranger: 5 },
       paladin: {
         reach: 190,
         reachStep: 12,
@@ -6510,6 +6510,8 @@
         launchStep: 5,
         speed: 800,
         speedStep: 40,
+        dizzySeconds: 2,
+        dizzyStep: 0.2,
         pathBudget: 680,
         pathStep: 10,
         lifetime: 1.25,

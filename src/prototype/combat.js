@@ -463,6 +463,14 @@
         else this._weakens.delete(unit);
         return removed;
       }
+      // Freeze outgoing potency when the heal is committed. Wither belongs
+      // to the patient and is evaluated on each actual payment instead.
+      outgoingHeal(caster, amount) {
+        return amount * this.weakenFactor(caster);
+      }
+      enemyInstantHeal(caster, patient, amount) {
+        return this.outgoingHeal(caster, amount) * this.rogueEnemyHealingFactor(patient);
+      }
       clearWeaken(unit) {
         this._weakens?.delete(unit);
       }
@@ -683,7 +691,10 @@
           ? this.rogueStationProtection?.(unit) : null;
         const recovery = rawRecovery + (1 - rawRecovery) *
           (station?.resistance || 0);
-        const elapsed = dt - Math.min(dt, slow) * (1 - recovery);
+        // Cooldowns pause, but healing pulses, condition expiry and world
+        // time continue. Only count impairment after the frozen interval.
+        const held = this.concussionOverlap(unit, dt);
+        const elapsed = dt - held - Math.max(0, Math.min(dt, slow) - held) * (1 - recovery);
         // One native elapsed-time owner: movement song helps all party clocks;
         // borrowed-time helps special clocks only; every live song contributes.
         const quick = enemy ? null : this.rogueSongBoon?.(unit, 'quickstep');
@@ -741,6 +752,10 @@
             (isEnemy ? R.cooldownBalance.enemySlowDebtFraction : R.cooldownBalance.slowDebtFraction)
           : 0;
         if (isHero) {
+          if (unit.class === 'ranger') {
+            if (unit.hawkRetreatCd > 0) unit.hawkRetreatCd += debt;
+            if (unit.hawkHealCd > 0) unit.hawkHealCd += debt;
+          }
           for (const timers of [unit.cd, unit.chargedCd || []])
             for (let i = 0; i < timers.length; i++) if (timers[i] > 0) timers[i] += debt;
           if (unit.basicCd > 0) unit.basicCd += debt;
@@ -779,6 +794,12 @@
       }
 
       // Transient actor/zone state; no new v4 fields or persisted grace.
+      concussionOverlap(unit, dt) {
+        const state = this._concussions?.get(unit);
+        if (!state || state.zone !== this.zoneId) return 0;
+        const start = Math.max(this.s.time - dt, state.started);
+        return Math.max(0, Math.min(dt, Math.min(this.s.time, state.until) - start));
+      }
       concussionActive(unit) {
         const state = this._concussions?.get(unit);
         return !!(unit && unit.hp > 0 && !unit.neutral && state && state.zone === this.zoneId &&
@@ -809,7 +830,7 @@
         if (prior && prior.zone === this.zoneId && prior.graceUntil > this.s.time) return false;
         if (!this._concussions) this._concussions = new WeakMap();
         const until = this.s.time + seconds;
-        this._concussions.set(unit, { zone: this.zoneId, until, graceUntil: until + 1.5 });
+        this._concussions.set(unit, { zone: this.zoneId, started: this.s.time, until, graceUntil: until + 1.5 });
         if (hostileTarget) {
           const warning = unit.telegraph || unit.rangedAim;
           if (warning) this.interruptEnemyAction(unit, warning, null, 0);
@@ -958,8 +979,10 @@
         // spawn. Allow damage near the retreat corridor/anchor; otherwise a
         // regrouper beyond its original home leash would become invulnerable.
         const inCombatArea = this.tacticalRogueLeashAllows(e, origin, normalDamageTerritory);
-        if (!(options?.rangedImpact ? this.rangedLine(origin, e) : this.line(origin, e)) ||
-            !inCombatArea) return false;
+        // Only a Ranger Hawk already at its target can strike over terrain.
+        const airborne = options?.hawkImpact && source === 'hero' && this.hero.class === 'ranger';
+        if (!inCombatArea || (!airborne &&
+            !(options?.rangedImpact ? this.rangedLine(origin, e) : this.line(origin, e)))) return false;
         if (this.awaitsHeroAttack(e)) {
           if (source !== 'hero') {
             this.openingCompanionHit(e);
@@ -1295,7 +1318,7 @@
           if (source && source.hp > 0 && source.hp < source.maxHp && (cinder || spectral)) {
             const heal = Math.min(
               source.maxHp - source.hp,
-              (oldHp - u.hp) * (cinder ? R.ashFeeding.healFraction : R.vitalitySiphon.healFraction),
+              this.enemyInstantHeal(source, source, (oldHp - u.hp) * (cinder ? R.ashFeeding.healFraction : R.vitalitySiphon.healFraction)),
             );
             if (heal > 0) {
               source.hp += heal;

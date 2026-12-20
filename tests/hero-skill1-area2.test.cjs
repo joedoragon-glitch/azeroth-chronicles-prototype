@@ -25,10 +25,10 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     const normal = info.tap.metrics.find((m) => m.key === 'cooldown');
     const charged = info.charge.metrics.find((m) => m.key === 'cooldown');
     // Rank-independent base seconds are modified by earned class passives.
-    // Keep the authored 3/8/7-second bases, but compare the actual cooldown.
+    // Keep the authored 3/5/7-second bases, but compare the actual cooldown.
     const reduction = g.heroCooldownReduction();
     near(normal.value, (cls === 'paladin' ? 2 : 3) * (1 - reduction));
-    near(charged.value, { paladin: 5, mage: 7, ranger: 8 }[cls] * (1 - reduction));
+    near(charged.value, { paladin: 5, mage: 7, ranger: 5 }[cls] * (1 - reduction));
     const mult = 1 + 0.15 * (rank - 1),
       base = (g.power() + 12) * mult;
     near(info.auto.metrics.find((m) => m.key === 'comboDamage').value[0], base);
@@ -275,7 +275,11 @@ sound.heroSkillEffect(events[0]);
 assert.equal(played.length, prior, 'mute suppresses new foley');
 const projected = Visuals.queue(events, new C('normal', 'mage', () => 0.9), []);
 assert(projected.some((f) => f.stage === 'skill1-wide-beam'));
-assert(projected.some((f) => f.stage === 'skill1-hawk-impact'));
+assert.deepEqual(projected.filter(f => f.stage?.startsWith('skill1-hawk-')).map(f => f.stage),
+  ['skill1-hawk-expire'], 'only the latest bird is visible');
+const home = Visuals.queue([{ ...events.find(e => e.phase === 'flight'), returning: true }],
+  new C('normal', 'ranger', () => .9), projected);
+assert.deepEqual(home.filter(f => f.stage?.startsWith('skill1-hawk-')).map(f => f.returning), [true]);
 console.log(
   'PASS Area 2 live rank figures, class-specific visual receipts/draw, offline foley and mute',
 );

@@ -35,7 +35,7 @@ function arena(family = null, form = 'normal') {
 function impact(g, e) {
   const before = e.hp;
   assert(g.cast(1, e.id, true));
-  for (let i = 0; i < 8 && g._heroSkillEffects.length; i++) {
+  for (let i = 0; i < 8 && g._heroSkillEffects.some(f => !f.returning); i++) {
     g.s.time += 0.025;
     g.advanceHeroSkillEffects(0.025);
   }
@@ -148,9 +148,9 @@ function reactiveRetreat(g, e) {
   assert.equal(g.s.heroTarget, oldTarget);
   assert.equal(g.hero.order, order);
   assert.equal(g.hero.mp, mp - g.skillManaCost(1, 8, true));
-  assert(g.hero.chargedCd[0] > 0);
-  assert(!g.castReactiveHawk(), 'charged cooldown prevents duplicate launch');
-  for (let i = 0; i < 40 && g._heroSkillEffects.length; i++) {
+  assert(g.hero.hawkRetreatCd > 0);
+  assert(!g.castReactiveHawk(), 'active Hawk prevents duplicate launch');
+  for (let i = 0; i < 40 && g._heroSkillEffects.some(f => !f.returning); i++) {
     g.s.time += .025;
     e.x += 2;
     g.advanceHeroSkillEffects(.025);
@@ -172,7 +172,7 @@ for (const kind of ['ordinary', 'neutral', 'returning', 'outside', 'unengaged', 
   if (kind === 'manual') assert(g.beginPartyCharge(g.hero, 1));
   const mp = g.hero.mp;
   assert(!g.castReactiveHawk(), kind + ' must not trigger Hawk');
-  assert.equal(g.hero.chargedCd[0], 0);
+  assert.equal(g.hero.hawkRetreatCd, 0);
   assert.equal(g.hero.mp, mp);
 }
 {
@@ -184,9 +184,9 @@ for (const kind of ['ordinary', 'neutral', 'returning', 'outside', 'unengaged', 
   // the retreat itself before the reaction is evaluated.
   g.updateEnemies = () => {};
   g.tick(.025, { x: 0, y: 0, suppressReactiveHawk: true });
-  assert.equal(g.hero.chargedCd[0], 0, 'pending manual input has priority');
+  assert.equal(g.hero.hawkRetreatCd, 0, 'pending manual input has priority');
   g.tick(.025);
-  assert(g.hero.chargedCd[0] > 0, 'native simulation reacts');
+  assert(g.hero.hawkRetreatCd > 0, 'native simulation reacts');
 }
 console.log('PASS reactive Hawk eligibility, native tick, input priority, independent recovery and approved rank lockout');
 {
@@ -196,11 +196,11 @@ console.log('PASS reactive Hawk eligibility, native tick, input priority, indepe
   assert(!g.castReactiveHawk(), 'a retreat cannot bypass Concussion');
   g.s.time += 1.5;
   assert(g.castReactiveHawk());
-  const paid = g.hero.chargedCd[0];
+  const paid = g.hero.hawkRetreatCd;
   assert(paid > 0);
   g.enter('march');
   assert.equal(g._heroSkillEffects.length, 0, 'no in-flight Hawk after travel');
-  assert.equal(g.hero.chargedCd[0], paid);
+  assert.equal(g.hero.hawkRetreatCd, paid);
 }
 {
   const { g, e } = arena();
@@ -212,7 +212,7 @@ console.log('PASS reactive Hawk eligibility, native tick, input priority, indepe
   assert(!g.blocked(e.x, e.y) && g.line(g.hero, e), 'legal near-range retreat fixture');
   assert(g.castReactiveHawk());
   const hp = e.hp;
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 80; i++) {
     g.s.time += 0.025;
     e.y += 16;
     g.advanceHeroSkillEffects(0.025);
@@ -257,16 +257,16 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
 for (const mode of ['queued', 'cooldown', 'obstructed', 'manual', 'night']) {
   const { g, e } = escapingAtRange(1, mode === 'night');
   if (mode === 'manual') assert(g.cast(1, e.id, true));
-  if (mode === 'cooldown') g.hero.chargedCd[0] = 5;
+  if (mode === 'cooldown') g.hero.hawkRetreatCd = 5;
   for (let i = 0; i < 45 && !e.returning; i++) {
     if (mode === 'obstructed' && i === 5) g.clearSegment = () => false;
     g.tick(.025, { x: 0, y: 0, suppressReactiveHawk: mode === 'queued' });
     if (g.hawkRetreatLocked(e, 'regroup')) break;
   }
-  assert.equal(g.hawkRetreatLocked(e, 'regroup'), mode === 'manual', mode);
-  if (mode !== 'manual') assert(e.returning, mode);
-  if (mode === 'queued') assert.equal(g.hero.chargedCd[0], 0);
-  if (mode === 'obstructed' || mode === 'night')
+  assert.equal(g.hawkRetreatLocked(e, 'regroup'), mode === 'manual' || mode === 'obstructed', mode);
+  if (mode !== 'manual' && mode !== 'obstructed') assert(e.returning, mode);
+  if (mode === 'queued') assert.equal(g.hero.hawkRetreatCd, 0);
+  if (mode === 'night')
     assert(g.effects.some((f) => f.type === 'heroHawk' && f.phase === 'expire'));
 }
 console.log('PASS ranked Hawk pursuit, input priority, escape and missed flights');

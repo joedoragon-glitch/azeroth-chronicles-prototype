@@ -45,7 +45,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const reduction = checkLevelOneReduction(g, cls);
   assert(g.cast(1, e.id, true), cls + ' charged Skill 1');
   close(g.hero.cd[0], cls === 'mage' ? 3 * (1 - reduction) : 0);
-  close(g.hero.chargedCd[0], { paladin: 5, mage: 7, ranger: 8 }[cls] * (1 - reduction));
+  close(g.hero.chargedCd[0], { paladin: 5, mage: 7, ranger: 5 }[cls] * (1 - reduction));
   assert(!g.cast(1, e.id, true), 'cannot charge again while either timer is busy');
   g.hero.cd[0] = 0;
   const oldLock = g.hero.chargedCd[0];
@@ -113,7 +113,9 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   assert(g.hawkRetreatLocked(e, 'regroup'));
   assert(!g.tacticalAutoRogue(e, g.hero),
     'Rogue may not immediately restart from new wound');
-  assert.equal(g._heroSkillEffects.length, 0, 'hawk ends after impact');
+  assert(g.hawkAway() && g._heroSkillEffects[0].returning);
+  g.advanceHeroSkillEffects(.1);
+  assert(!g.hawkAway(), 'Hawk returns to the Ranger');
 }
 
 {

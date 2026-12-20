@@ -595,6 +595,13 @@
           s.hero.chargedCd.some((v) => !Number.isFinite(v) || v < 0 || v > 1e9)
         )
           throw Error('Invalid charged cooldowns');
+        if (s.hero.class === 'ranger') {
+          // A pre-split save paid for all routes on its single Hawk clock.
+          for (const key of ['hawkRetreatCd', 'hawkHealCd']) {
+            if (s.hero[key] === undefined) s.hero[key] = s.hero.chargedCd[0];
+            finite(s.hero[key], 0, 1e9);
+          }
+        }
         if (s.hero.basicCd === undefined) s.hero.basicCd = legacyBasicRemaining;
         finite(s.hero.basicCd, 0, 1e9);
         // Strip transient fields from historical or interrupted exports.

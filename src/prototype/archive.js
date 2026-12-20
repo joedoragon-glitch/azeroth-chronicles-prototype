@@ -174,8 +174,8 @@
       ],
       [
         'Weaken and Fracture',
-        'Weaken reduces outgoing damage; Fracture increases damage taken.',
-        'Weaken reduces outgoing damage by 10% per active stack, up to seven; stacks expire independently and excess applications do not refresh them. Mage Fracture is vulnerability, not Slow or Silence: the active percentages from Fracture, Rupture and Cataclysm add together, helping hero and companion hits. Each technique refreshes only its own duration, and expires independently. Charged Cataclysm gives a stronger but shorter burst window than the longer Skill 4 vulnerability.',
+        'Weaken reduces outgoing damage and healing; Fracture increases damage taken.',
+        'Weaken reduces outgoing damage and healing by 10% per active stack, up to seven; stacks expire independently and excess applications do not refresh them. Mage Fracture is vulnerability, not Slow or Silence: the active percentages from Fracture, Rupture and Cataclysm add together, helping hero and companion hits. Each technique refreshes only its own duration, and expires independently. Charged Cataclysm gives a stronger but shorter burst window than the longer Skill 4 vulnerability.',
       ],
       [
         'Taunt',
@@ -195,7 +195,7 @@
       [
         'Dust and displacement',
         'Goblin dust blocks direct targeting; area attacks still work. Knockback can cause Concussion and terrain impact damage.',
-        'Dust cover protects the caster from selection and incoming targeted shots, not area damage. A shove obeys terrain collision. Thornfang’s forced scatter briefly overrides movement commands; ordinary knockbacks can cause Concussion: movement and new attacks stop, unfinished preparation is interrupted, and cooldowns keep recovering. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules. Ground warning shapes show the affected area, while their label follows the caster; a warning alone applies no damage or condition.',
+        'Dust cover protects the caster from selection and incoming targeted shots, not area damage. A shove obeys terrain collision. Thornfang’s forced scatter briefly overrides movement commands; ordinary knockbacks can cause Concussion: movement and new attacks stop, unfinished preparation is interrupted, and cooldowns pause. Active treatments continue. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules. Ground warning shapes show the affected area, while their label follows the caster; a warning alone applies no damage or condition.',
       ],
       [
         'Healing in battle',
@@ -569,7 +569,7 @@
         8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.',
       },
       ranger: {
-        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. Hawk Interception reacts automatically to eligible tactical retreats when ready, or hold to launch manually. The fleeing target keeps moving but cannot complete an ordinary escape while the hawk pursues it. Only a hit can interrupt the retreat. Protected returns are exempt. Each rank increases launch range, flight speed, travel distance and lockout duration.',
+        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
         2: 'Tap Pinning Shot: two slowing arrows. Charge Pinning Volley: slow enemies along a line.',
         3: 'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.',
         4: 'Tap Movement Haste: move 25% faster. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.',
@@ -1085,7 +1085,7 @@
     "Oath Strike: wider damage and radial knockback": "Golpe del Juramento: daño más amplio y empuje radial",
     "Last Bastion: bigger blast, party healing, ward and partial cleanse": "Último Bastión: explosión mayor, curación de grupo, barrera y limpieza parcial",
     "Wards resist new Slow, knockback and Concussion. Last Bastion shortens existing Slow and Concussion without refunding debt. No immunity.": "Las barreras resisten nuevas Ralentizaciones, empujes y Conmociones. Último Bastión acorta la Ralentización y la Conmoción activas sin devolver la deuda de reutilización. Sin inmunidad.",
-    "Enemy damage reduced": "Reducción del daño enemigo",
+    "Enemy damage and healing reduced": "Reducción del daño y la curación del enemigo",
     "Your / companion outgoing damage": "Daño infligido propio y aliado",
     "Enemy cooldown debt": "Tiempo añadido a la recuperación enemiga",
     "Your / companion special recovery": "Recuperación especial propia y aliada",
@@ -1139,8 +1139,8 @@
       'Aprendiste a manejar la espada antes de rescatar a estos especialistas. Los golpes básicos son automáticos; toca Golpe radiante para un disparo sagrado que inflige Conmoción al impactar a un enemigo elegible, o mantén Cruz radiante para dos pulsos en forma de cruz. La cruz se acerca al enemigo elegible seleccionado o más cercano si es necesario y se lanza al estar al alcance; el movimiento manual cancela el acercamiento. Sin un enemigo elegible, no consume su recarga. Ambas técnicas mejoran con el mismo rango, pero se recargan de forma independiente.',
     'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike every foe along a broad, obstacle-limited line.':
       'Veo que ya conoces los fundamentos del combate arcano. Los ataques automáticos forman una secuencia de tres golpes; toca Rayo arcano para concentrarte en un enemigo o mantén Rayo arcano amplio para alcanzar a todos los enemigos en una línea ancha limitada por obstáculos.',
-    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. Hawk Interception reacts automatically to eligible tactical retreats when ready, or hold to launch manually. The fleeing target keeps moving but cannot complete an ordinary escape while the hawk pursues it. Only a hit can interrupt the retreat. Protected returns are exempt. Each rank increases launch range, flight speed, travel distance and lockout duration.':
-      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Toca Flechas rápidas para tres disparos. Intercepción del halcón reacciona automáticamente a retiradas tácticas válidas cuando está lista, o mantén para lanzarla manualmente. El objetivo sigue corriendo, pero no puede completar una huida normal mientras lo persigue el halcón. Solo un impacto puede interrumpir la retirada. Los retornos protegidos quedan excluidos. Cada rango aumenta el alcance inicial, la velocidad de vuelo, la distancia recorrida y la duración del bloqueo.',
+    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.':
+      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Toca Flechas rápidas para tres disparos. El halcón intercepta retiradas y ataca a quien lance una curación. Mantén para elegir un enemigo. Un impacto puede detener la retirada. Los ataques manuales y contra sanadores causan Mareo. Cada modo inicia su propia recarga base de 5 s al despegar, incluso si bloquean el ataque. El halcón sobrevuela obstáculos en ambos sentidos y debe regresar antes de salir de nuevo.',
     'Automatic basics: ': 'Ataques básicos automáticos: ',
     'Tap: ': 'Normal: ',
     'Charged: ': 'Cargada: ',
@@ -1169,6 +1169,8 @@
     'Maximum flight path': 'Distancia máxima del halcón',
     'Flight speed (units/s)': 'Velocidad de vuelo (unidades/s)',
     'Flight lifetime': 'Duración del vuelo',
+    'Dizzy stacks': 'Acumulaciones de Mareo',
+    'Dizzy duration': 'Duración del Mareo',
     'Retreat lockout': 'Bloqueo de retirada',
     Pulses: 'Pulsos',
     Width: 'Anchura',
@@ -1290,8 +1292,8 @@
       'Bloquea las habilidades especiales de enemigos y compañeros dentro del campo; la maga se recupera tras 0,75 s. El movimiento y los ataques normales siguen funcionando.',
     'HP damage can cancel an unfinished charged skill; brief retry recovery replaces its full cooldown.':
       'El daño a la salud puede interrumpir una habilidad cargada antes de completarse; una breve recuperación sustituye al tiempo completo de reutilización.',
-    'Weaken reduces outgoing damage; Fracture increases damage taken.':
-      'Debilitar reduce el daño infligido; Fractura aumenta el daño recibido.',
+    'Weaken reduces outgoing damage and healing; Fracture increases damage taken.':
+      'Debilitar reduce el daño infligido y la curación otorgada; Fractura aumenta el daño recibido.',
     'Judgment draws ordinary attacks and newly selected offensive specials toward the Paladin when eligible.':
       'Juicio atrae hacia el paladín los ataques ordinarios y los nuevos especiales ofensivos cuando son elegibles.',
     'Haste speeds your movement; Rally speeds nearby companions’ movement and ordinary attacks, not their specials.':
@@ -1514,8 +1516,8 @@
       'Interrupción de Hechizo de la maga cancela una habilidad especial enemiga en preparación, incluida la curación advertida, pero no ataques básicos ni maniobras de pícaro. Los ataques posteriores en cola se mantienen.',
     ],
     [
-      'Weaken reduces outgoing damage by 10% per active stack, up to seven; stacks expire independently and excess applications do not refresh them.',
-      'Debilitar reduce el daño infligido un 10 % por acumulación activa, hasta siete; las acumulaciones caducan por separado y las aplicaciones sobrantes no las renuevan.',
+      'Weaken reduces outgoing damage and healing by 10% per active stack, up to seven; stacks expire independently and excess applications do not refresh them.',
+      'Debilitar reduce el daño infligido y la curación otorgada un 10 % por acumulación activa, hasta siete; las acumulaciones caducan por separado y las aplicaciones sobrantes no las renuevan.',
     ],
     [
       'Mage Fracture is vulnerability, not Slow or Silence:',
@@ -1589,8 +1591,8 @@
       'La dispersión forzada de Thornfang anula brevemente las órdenes de movimiento;',
     ],
     [
-      'ordinary knockbacks can cause Concussion: movement and new attacks stop, unfinished preparation is interrupted, and cooldowns keep recovering. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules.',
-      'los empujones ordinarios pueden causar Conmoción: detienen el movimiento y los ataques nuevos, interrumpen la preparación incompleta y permiten recuperar las habilidades. No se renueva mientras está activa y concede 1,5 s de protección al terminar. El terreno sólido puede añadir hasta un 50 % del daño de salud original; los límites invisibles del encuentro no lo causan. La Postura de Escudo reduce los nuevos desplazamientos, la duración de Conmoción y la fuerza del impacto. Los controles especiales de los jefes mantienen sus reglas.',
+      'ordinary knockbacks can cause Concussion: movement and new attacks stop, unfinished preparation is interrupted, and cooldowns pause. Active treatments continue. Concussion cannot refresh while active and grants 1.5s of protection after recovery. Solid terrain can add impact damage up to 50% of the original HP loss; invisible encounter limits do not. Shield Stance reduces new displacement, Concussion duration and impact force. Scripted boss controls retain their own rules.',
+      'los empujones ordinarios pueden causar Conmoción: detienen el movimiento y los ataques nuevos, interrumpen la preparación incompleta y pausan las recargas. Los tratamientos activos continúan. No se renueva mientras está activa y concede 1,5 s de protección al terminar. El terreno sólido puede añadir hasta un 50 % del daño de salud original; los límites invisibles del encuentro no lo causan. La Postura de Escudo reduce los nuevos desplazamientos, la duración de Conmoción y la fuerza del impacto. Los controles especiales de los jefes mantienen sus reglas.',
     ],
     [
       'Ground warning shapes show the affected area, while their label follows the caster;',

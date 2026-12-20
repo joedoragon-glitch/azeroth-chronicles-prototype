@@ -651,8 +651,9 @@
               (u, v) => u.hp / u.maxHp - v.hp / v.maxHp || u.hp - v.hp || this.idOrder(u, v),
             )[0];
           if (recipient) {
-            const amount = Math.min(actual, recipient.maxHp - recipient.hp);
+            const amount = Math.min(this.enemyInstantHeal(e, recipient, actual), recipient.maxHp - recipient.hp);
             recipient.hp += amount;
+            if (amount > 0) this.noticeHawkHeal(e);
             this.event('heal', {
               x: recipient.x,
               y: recipient.y,

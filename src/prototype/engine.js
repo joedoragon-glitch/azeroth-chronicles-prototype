@@ -222,6 +222,7 @@
         skills: [1, 0, 0, 0, 0, 0, 0, 0],
         cd: Array(8).fill(0),
         chargedCd: Array(8).fill(0),
+        ...(heroClass === 'ranger' ? { hawkHealCd: 0, hawkRetreatCd: 0 } : {}),
         basicCd: 0,
         immune: 0,
         haste: 0,
@@ -645,11 +646,11 @@
             : captainRecipient
               ? cfg.captain.duration
               : cfg.duration,
-          amount = buffed
+          amount = this.outgoingHeal(e, buffed
             ? target.maxHp - target.hp
             : captainRecipient
               ? (target.maxHp - target.hp) * cfg.captain.missingFraction
-              : Math.min(target.maxHp - target.hp, target.maxHp * cfg.fraction * multiplier);
+              : Math.min(target.maxHp - target.hp, target.maxHp * cfg.fraction * multiplier));
         if (!(amount > 0) || !Number.isFinite(amount)) continue;
         // The first actual eligible treatment commits the whole cast.
         // A single immutable World decision is shared by every original
@@ -694,6 +695,7 @@
         });
       }
       if (!healed) return false;
+      if (this.hero.class === 'ranger') this.noticeHawkHeal(e, targets.some(u => u.aggro));
       // Treating allies never spends the captain's independent self clock.
       // Healing only self never spends its ordinary-ally support clock.
       if (allyTreated) {
@@ -736,7 +738,7 @@
         e.hp / e.maxHp > cfg.threshold
       )
         return false;
-      const amount = Math.min(e.maxHp - e.hp, e.maxHp * cfg.fraction);
+      const amount = this.outgoingHeal(e, Math.min(e.maxHp - e.hp, e.maxHp * cfg.fraction));
       if (!(amount > 0)) return false;
       e.hybridSelfHeal = {
         source: e.id,
@@ -746,6 +748,7 @@
         allowIdle: true,
       };
       e.hybridSelfHealCd = cfg.cooldown;
+      this.noticeHawkHeal(e);
       this.event('heal', {
         x: e.x,
         y: e.y,
@@ -4874,6 +4877,10 @@
         heroSpecialRecovery = this.cooldownRecoveryElapsed(h, dt, false, true);
       h.cd = h.cd.map((c) => Math.max(0, c - heroSpecialRecovery));
       h.chargedCd = h.chargedCd.map((c) => Math.max(0, c - heroSpecialRecovery));
+      if (h.class === 'ranger') {
+        h.hawkHealCd = Math.max(0, (h.hawkHealCd || 0) - heroSpecialRecovery);
+        h.hawkRetreatCd = Math.max(0, (h.hawkRetreatCd || 0) - heroSpecialRecovery);
+      }
       h.basicCd = Math.max(0, h.basicCd - heroRecovery);
       if ((h.shieldStance || 0) > 0) {
         h.shieldStance = Math.max(0, h.shieldStance - dt);
@@ -4947,7 +4954,8 @@
             const range = this.heroSkillRange(pendingSkill.slot, pendingSkill.charged);
             // Sight can clear a corner before a full-width Paladin rush fits.
             const gap = dist(h, target);
-            const clear = this.line(h, target) &&
+            const clear = (h.class === 'ranger' && pendingSkill.slot === 1 && pendingSkill.charged ||
+              this.line(h, target)) &&
               (pendingSkill.slot !== 6 || h.class !== 'paladin' || gap <= 120 ||
                 this.clearSegment(h, this.rushDestination(target))) &&
               (h.class !== 'paladin' || pendingSkill.slot !== 1 || !pendingSkill.charged ||
@@ -5281,7 +5289,7 @@
         e.cd = Math.min(e.cd, 0.15);
         e.specialCd = 0;
       } else if (phase.kind === 'molt') {
-        e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.5);
+        e.hp = Math.min(e.maxHp, e.hp + this.enemyInstantHeal(e, e, e.maxHp * 0.5));
         e.captainPhaseMove = 1.2;
         e.specialCd = 0;
       } else if (phase.kind === 'howl') {
@@ -6571,7 +6579,7 @@
         // Only ordinary escape completion waits for this target's live Hawk.
         // No saved status, movement penalty or exception to protected resets.
         if (dist(target, e) > 480 &&
-            !this._heroSkillEffects?.some((f) => f.kind === 'hawk' && f.targetId === e.id)) {
+            !this._heroSkillEffects?.some((f) => f.kind === 'hawk' && !f.returning && f.targetId === e.id)) {
           this.disengage(e, dt);
           return true;
         }
@@ -8162,8 +8170,8 @@
           !e.motion &&
           ((!e.telegraph && !e.rangedAim) || covering || extendedCover || escapeCover)
         ) {
-          if (beforeEscape && regroup.phase === 'escape' && this.skillReady(1, true) &&
-              dist(this.hero, e) <= this.heroSkillRange(1, true) && this.line(this.hero, e))
+          if (beforeEscape && regroup.phase === 'escape' && this.hawkReactionReady('retreat') &&
+              dist(this.hero, e) <= this.heroSkillRange(1, true))
             beforeEscape();
           const held =
             regroup.phase === 'extended'

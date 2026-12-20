@@ -1469,7 +1469,7 @@
     'Third-hit splash': 'Daño de área del tercer golpe',
     'Damage per arrow': 'Daño por flecha',
     Arrows: 'Flechas',
-    'Enemy damage reduced': 'Daño enemigo reducido',
+    'Enemy damage and healing reduced': 'Reducción del daño y la curación del enemigo',
     'Weaken duration': 'Duración de Debilitar',
     'Weaken stacks': 'Acumulaciones de Debilitar',
     'Area hit / radial knockback': 'Daño en área / empuje radial',
@@ -1512,7 +1512,7 @@
     'Remaining Slow and Concussion reduced': 'Reducción de ralentización y conmoción restantes',
     'Sword combo; third hit cleaves': 'Combo de espada; el tercer golpe corta en área',
     'Fire a holy projectile': 'Dispara un proyectil sagrado',
-    'Hit one foe; weaken its damage': 'Golpea a un enemigo y reduce su daño',
+    'Hit one foe to reduce its damage and outgoing healing': 'Golpea a un enemigo para reducir el daño que inflige y la curación que proporciona',
     'Holy Cleave: weaken a frontal group': 'Holy Cleave: debilita enemigos frente a ti',
     'Raise your shield to reduce incoming damage and shorten new Slow effects':
       'Alza el escudo para reducir el daño recibido y acortar las nuevas ralentizaciones',
@@ -1629,8 +1629,8 @@
     'Wide Arcane Beam: hit every enemy along the broad line':
       'Rayo arcano amplio: golpea a todos los enemigos en la línea ancha',
     'Fire three rapid arrows at one foe': 'Dispara tres flechas rápidas a un enemigo',
-    'Hawk Interception: automatically intercept an eligible retreat when ready; hold to launch manually':
-      'Intercepción del halcón: intercepta automáticamente una retirada válida cuando está lista; mantén para lanzarla manualmente',
+    'Hawk Interception: intercept retreats or strike healers automatically. Hold to aim. Manual and healer hits inflict Dizzy. Each use recovers separately. Wait for the hawk to return.':
+      'Intercepción del halcón: intercepta retiradas o ataca a sanadores automáticamente. Mantén para apuntar. Los ataques manuales y contra sanadores causan Mareo. Cada uso se recarga por separado. Espera a que vuelva el halcón.',
     'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.':
       'Ataca independientemente en movimiento o en reposo. Tres golpes al mismo enemigo culminan en daño de área; las formas normal y cargada no reinician el combo.',
     'Automatic Skill 1 basics attack independently. Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.':
@@ -1652,6 +1652,8 @@
     'Maximum flight path': 'Recorrido máximo del halcón',
     'Flight speed (units/s)': 'Velocidad de vuelo (unidades/s)',
     'Flight lifetime': 'Duración del vuelo',
+    'Dizzy stacks': 'Acumulaciones de Mareo',
+    'Dizzy duration': 'Duración del Mareo',
     'Retreat lockout': 'Bloqueo de retirada',
     'Tap ready': 'Normal lista',
     'Charged ready': 'Cargada lista',
@@ -6305,9 +6307,9 @@
       en: 'Ranger',
       es: 'Explorador',
       detail:
-        'He reads the battlefield from behind his bow, moving before enemies can close in. The Ranger sends his hawk to disrupt retreats, then heals and rallies his companions.',
+        'He reads the battlefield from behind his bow, moving before enemies can close in. The Ranger sends his hawk to intercept retreats and disrupt healers, then heals and rallies his companions.',
       detailEs:
-        'El explorador se mueve antes de que el enemigo acorte distancias. Su arco y su halcón frenan retiradas, mientras sus curaciones y arengas mantienen en pie a la compañía.',
+        'El explorador se mueve antes de que el enemigo acorte distancias. Su arco y su halcón frenan retiradas y hostigan a los sanadores, mientras sus curaciones y arengas mantienen en pie a la compañía.',
     },
     rogue: {
       en: 'Rogue',
@@ -9831,7 +9833,8 @@
           game.tacticalDirectTargetable(e),
       ),
       inRange = valid.filter(
-        (e) => Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range && game.line(game.hero, e),
+        (e) => Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range &&
+          ((charged && slot === 1 && game.hero.class === 'ranger') || game.line(game.hero, e)),
       );
     // A chosen target remains charged even outside attack range. The hero
     // approaches only after release; charge preparation never moves him.
@@ -10397,7 +10400,8 @@
     const range = game.heroSkillRange(request.slot, request.charged);
     if (cross ? game.radiantCrossCanHit(target) :
         Math.hypot(target.x - game.hero.x, target.y - game.hero.y) <= range &&
-        game.line(game.hero, target)) return true;
+        ((request.charged && request.slot === 1 && game.hero.class === 'ranger') ||
+          game.line(game.hero, target))) return true;
     // A later movement command overrides a stored approach, including a
     // retreat that ended while this request was still cooling down.
     return request.travelRevision === travelRevision &&

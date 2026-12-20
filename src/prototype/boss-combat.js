@@ -335,7 +335,7 @@
         const cfg = R.snapshotPassives.mine,
           amount = Math.min(
             e.maxHp - e.hp,
-            e.maxHp * cfg.repairFraction[e.form === 'true' ? 'true' : 'normal'],
+            this.enemyInstantHeal(e, e, e.maxHp * cfg.repairFraction[e.form === 'true' ? 'true' : 'normal']),
           );
         if (amount <= 0) return;
         e.hp += amount;
@@ -379,7 +379,7 @@
                 0,
                 Math.min(
                   e.maxHp - e.hp,
-                  e.maxHp * (allies.length ? cfg.bossRegen[form] : cfg.soloRegen[form]) * dt,
+                  this.enemyInstantHeal(e, e, e.maxHp * (allies.length ? cfg.bossRegen[form] : cfg.soloRegen[form]) * dt),
                   budget,
                 ),
               );
@@ -390,7 +390,7 @@
           }
           for (const ally of allies.slice(0, cfg.allyCap))
             if (ally.hp < ally.maxHp)
-              ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * cfg.allyRegen[form] * dt);
+              ally.hp = Math.min(ally.maxHp, ally.hp + this.enemyInstantHeal(e, ally, ally.maxHp * cfg.allyRegen[form] * dt));
         }
       }
       abyssFlightLegs(e, target, sign = 1) {
@@ -617,7 +617,7 @@
             )
               wetSeconds = Math.max(wetSeconds, Math.min(dt, h.life));
           const rate = R.marchesPassives.groundwaterRecharge[e.form === 'true' ? 'true' : 'normal'];
-          e.hp = Math.min(e.maxHp, e.hp + e.maxHp * rate * wetSeconds);
+          e.hp = Math.min(e.maxHp, e.hp + this.enemyInstantHeal(e, e, e.maxHp * rate * wetSeconds));
         }
       }
 
@@ -2229,9 +2229,10 @@
         }
         if (a.bossHeal) {
           if (e.hp > 0 && (!a.secondWind || !e.secondWindCancelled)) {
-            const amount = Math.min(e.maxHp - e.hp, e.maxHp * a.healFraction);
+            const amount = Math.min(e.maxHp - e.hp, this.enemyInstantHeal(e, e, e.maxHp * a.healFraction));
             if (amount > 0) {
               e.hp += amount;
+              this.noticeHawkHeal(e);
               this.event('heal', {
                 x: e.x,
                 y: e.y,
@@ -2276,7 +2277,7 @@
             }
           // Legacy MP mode retains the Wraith's fixed heal; in cooldown mode
           // it siphons actual HP damage per victim instead of healing twice.
-          if (hit && R.resourceMode.manaEnabled) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * a.heal);
+          if (hit && R.resourceMode.manaEnabled) e.hp = Math.min(e.maxHp, e.hp + this.enemyInstantHeal(e, e, e.maxHp * a.heal));
           return;
         }
         if (a.nightSkill === 'pounce') {
@@ -2968,9 +2969,10 @@
           } else if (a.aerial === 'go-around' && e.hp > 0 && completedFlight) {
             // Retreat must physically finish. A blocked/expired motion is not
             // a successful Go-Around, even when its windup was valid.
-            const amount = Math.min(e.maxHp - e.hp, e.maxHp * a.healFraction);
+            const amount = Math.min(e.maxHp - e.hp, this.enemyInstantHeal(e, e, e.maxHp * a.healFraction));
             if (amount > 0) {
               e.hp += amount;
+              this.noticeHawkHeal(e);
               this.event('heal', {
                 x: e.x,
                 y: e.y,

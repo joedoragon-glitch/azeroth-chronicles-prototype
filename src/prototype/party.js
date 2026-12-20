@@ -1650,8 +1650,8 @@
           // critical levels cannot amplify its later delivery ticks again.
           // B1 Rank-8 charged Mending: 16%, or 24% with a level-3 critical.
           // The bound is per cast, not a limit on overlapping songs.
-          remainingHeal: Math.min(u.maxHp * (form.criticalMending === true ? 0.24 : 0.16),
-            u.maxHp * Math.max(0, form.healFraction || 0)),
+          remainingHeal: this.outgoingHeal(this.hero, Math.min(u.maxHp * (form.criticalMending === true ? 0.24 : 0.16),
+            u.maxHp * Math.max(0, form.healFraction || 0))),
           criticalChance: Math.max(0, form.criticalChance || 0),
           specialDamage: Math.max(0, form.specialDamage || 0),
         });
@@ -2320,7 +2320,7 @@
         // damage. No overheal or duplicate support-heal critical roll.
         if (def.siphon && u.hp > 0 && u.hp < u.maxHp) {
           const recovered = Math.min(u.maxHp - u.hp,
-            actualDamage * (def.siphon + tier * mastery.siphonFractionPerTier));
+            this.outgoingHeal(u, actualDamage * (def.siphon + tier * mastery.siphonFractionPerTier)));
           if (recovered > 0) {
             u.hp += recovered;
             this.event('heal', { actor: 'companion', resource: 'health',
@@ -2916,7 +2916,7 @@
             (1 + this.companionMasteryTier(caster) *
               R.balance.companions.mastery.nativeDamagePerTier),
           criticalReceipt = this.troopCriticalRelease(caster, 'heal'),
-          amount = this.troopCriticalSupportAmount(criticalReceipt, originalAmount);
+          amount = this.outgoingHeal(caster, this.troopCriticalSupportAmount(criticalReceipt, originalAmount));
         const cooldown = this.companionSpecialCooldown(R.rangerSupport.cooldown);
         if (caster.charmOrigin) caster.charmSupportCd = cooldown;
         else caster.healCd = cooldown;
@@ -2929,7 +2929,7 @@
         this.say(
           name + ' casts Heal on ' +
           (target === this.hero ? 'the hero' : this.companionDisplayName(target)) +
-          ' · restoring ' + amount + ' HP over ' + R.rangerSupport.duration + ' seconds.',
+          ' · restoring ' + Number(amount.toFixed(2)) + ' HP over ' + R.rangerSupport.duration + ' seconds.',
         );
         this.event('heal', {
           x: target.x, y: target.y, fromX: caster.x, fromY: caster.y,

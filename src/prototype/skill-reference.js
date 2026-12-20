@@ -13,7 +13,7 @@
       [
         'Sundering Strike',
         'Weaken / frontal cleave',
-        'Hit one foe; weaken its damage',
+        'Hit one foe to reduce its damage and outgoing healing',
         'Holy Cleave: weaken a frontal group',
       ],
       [
@@ -120,7 +120,7 @@
         'Rapid Arrows',
         'Automatic bow combo / rapid arrows / hunting hawk',
         'Fire three rapid arrows at one foe',
-        'Hawk Interception: automatically intercept an eligible retreat when ready; hold to launch manually',
+        'Hawk Interception: intercept retreats or strike healers automatically. Hold to aim. Manual and healer hits inflict Dizzy. Each use recovers separately. Wait for the hawk to return.',
       ],
       [
         'Pinning Shot',
@@ -290,7 +290,7 @@
           { key: 'push', label: 'Enemy push', value: x.push, unit: '' },
           { key: 'concussion', label: 'Concussion duration', value: game.heroConcussionSeconds(rank), unit: 's' },
           { key: 'weaken', label: 'Enemy Weaken', value: x.weaken, unit: 's' },
-          { key: 'weakenStrength', label: 'Enemy damage reduced', value: game.rogueWeakenStacks(x.weakenFraction) * 10, unit: '%' },
+          { key: 'weakenStrength', label: 'Enemy damage and healing reduced', value: game.rogueWeakenStacks(x.weakenFraction) * 10, unit: '%' },
           { key: 'outgoing', label: 'Your / companion outgoing damage', value: x.outgoing * 100, unit: '%' },
         );
         if (slot === 6) metrics.push(
@@ -328,7 +328,7 @@
     function weaken(f, form) {
       const spec = game.paladinWeakenSpec(rank, form);
       add(f, 'weakenStacks', 'Weaken stacks', spec.stacks);
-      add(f, 'weaken', 'Enemy damage reduced', spec.stacks * 10, '%');
+      add(f, 'weaken', 'Enemy damage and healing reduced', spec.stacks * 10, '%');
       add(f, 'weakenDuration', 'Weaken duration', spec.duration, 's');
     }
     function fracture(f, cfg, ultimate = false) {
@@ -439,6 +439,9 @@
         add(charge, 'flightSpeed', 'Flight speed (units/s)', c.speed + c.speedStep * (rank - 1));
         add(charge, 'flight', 'Maximum flight path', c.pathBudget + c.pathStep * (rank - 1));
         add(charge, 'flightLife', 'Flight lifetime', c.lifetime, 's');
+        const dizzy = game.hawkDizzy(rank);
+        add(charge, 'dizzyStacks', 'Dizzy stacks', dizzy.stacks);
+        add(charge, 'dizzyDuration', 'Dizzy duration', dizzy.seconds, 's');
         add(charge, 'retreatLock', 'Retreat lockout', c.retreatLock + c.retreatStep * (rank - 1), 's');
       }
     } else if (slot === 2) {

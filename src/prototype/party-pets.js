@@ -300,7 +300,7 @@
         if (u.hp > 0 && def.heal) {
           u.hp = Math.min(
             u.maxHp,
-            u.hp + this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount'),
+            u.hp + this.outgoingHeal(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount')),
           );
           this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' });
         }
@@ -318,7 +318,7 @@
             ally.hp = Math.min(
               ally.maxHp,
               ally.hp +
-                this.petCriticalConsequence(criticalReceipt, u.maxHp * def.allyHeal * healMastery, 'healAmount'),
+                this.outgoingHeal(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.allyHeal * healMastery, 'healAmount')),
             );
             this.event('heal', {
               x: ally.x,
