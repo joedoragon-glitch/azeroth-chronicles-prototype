@@ -1192,7 +1192,7 @@
     "src/prototype/world.js": "7598dd9eba436e5274b5c41fcf672b41111354b9fe6661f8ee7a9ae282b4fb94",
     "src/prototype/rules.js": "2ec054ab7c23bc1143342a8a52f1a11f9eb07f629c93916c439782d80eedd4e8",
     "src/prototype/data.js": "e21cbbd9fcb30f85bcdb8a70531394e50887f1281544feb03486b86b98ae274c",
-    "src/prototype/sprites.js": "a5054d934825c90e151059273edcc25e3fa25ba01775be2708fa0442239afd56",
+    "src/prototype/sprites.js": "f0feb0c3e4efc1dcc9460e6df98bd1079abd4ffadd65ee3a73cef21865f5bb2b",
     "src/prototype/renderer.js": "e2ba5e01661bc3b2c09bf3a5643b96ad7dce1d2b614d38f2f475788d7b5d87c0",
     "src/prototype/greenwood-landscape.js": "92f6c3b2ebc45c3a99658343bdd666c3ee86fdd7a2d703b4b9aa9859161c91d5",
     "src/prototype/dark-crown-landscape.js": "b16251e4508d19747a68f439631477007e4c6d1380b878aa3d16829f8f04b644"

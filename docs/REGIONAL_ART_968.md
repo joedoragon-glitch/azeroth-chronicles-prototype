@@ -12,6 +12,10 @@ Use the fuller orchard crowns with muted foliage, Greenwood procedural shrubs an
 
 The initial fixed-time Canvas comparisons matched both approved crossings and the Millhaven overview, yard, mill and Barracks views. Bank revision 2 moves the workshop from (1416, 589) to (1416, 604) to clear Thornfang’s first woodland guide. Retain the original patrol, captive and waypoint behavior. Normal and Nightmare saves from the previous PR head restored to the new layout and reloaded consistently. All 25 NPC and service anchors matched. The guided placement methods from #965 (01c54097) accepted the preferred plot and all five fallback plots with earlier choices occupied. This is a placement check, not a complete tutorial playthrough.
 
+## Goblin swordsmen
+
+The ordinary hostile `enemy:goblin` uses the existing procedural body and sword. Keep the sprite master and clips registered for comparison and rollback. Resolve the exact enemy key so slingers, guards, captains, Crown troops and charmed allies retain their previous selections. No combat, equipment or save changes.
+
 ## Crossings
 
 All ten crossings use the approved low edging and short shadows. The lake causeway has three intermediate supports in weathered timber. Ironroot uses grey stone on the north crossing and timber on both southern spans. The Frontier uses warm sandstone and Dark Crown uses violet-grey basalt. The separate unobstructed Ironroot comparison was for inspection only. Keep all foreground trees.

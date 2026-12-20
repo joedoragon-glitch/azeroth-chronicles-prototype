@@ -250,6 +250,9 @@
     if (e?.form === 'ringleader' && ['orc', 'archer', 'crownguard'].includes(e.species))
       return null;
     for (const key of candidateKeys(e, region, rescued)) {
+      // Keep the registered master for the gallery. Only the ordinary hostile
+      // swordsman uses the original goblinBody and sword in live encounters.
+      if (e.renderKind === 'enemy' && key === 'enemy:goblin') return null;
       if (proceduralProps.has(key)) return null;
       const entry = manifest.sprites[key];
       if (entry?.src) return { key, entry };
