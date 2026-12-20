@@ -363,7 +363,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
   g.engage(e, true);
   const hp = g.targetHp(e);
   g.damage(e, 100, 'hero');
-  near(hp - g.targetHp(e), 100 * R.balance.fortifications.incomingMultiplier, 'Fort incoming factor');
+  near(hp - g.targetHp(e), g.enemyDamageAfterArmor(e, 100) * R.balance.fortifications.incomingMultiplier, 'Fort incoming factor');
   const text = topic(g, 'Fortified enemies and covering fire')[1];
   has(text, pc(1 - R.balance.fortifications.incomingMultiplier) + '% less damage');
   has(text, pc(R.balance.fortifications.rangeMultiplier - 1) + '% reach');
@@ -385,7 +385,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
     g.admitOpeningHeroAttack(e);
     const hp = g.targetHp(e);
     g.damage(e, 100);
-    near(hp - g.targetHp(e), 100 * multiplier, 'Native shell/core multiplier');
+    near(hp - g.targetHp(e), g.enemyDamageAfterArmor(e, 100) * multiplier, 'Native shell/core multiplier');
     has(topic(g, 'Openings and stubborn defenders')[1], pc(multiplier) + '%');
   }
 }
