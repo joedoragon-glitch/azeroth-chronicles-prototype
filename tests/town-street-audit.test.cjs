@@ -53,9 +53,19 @@ function checkRestoredRegionalBaseline(id) {
     return actual+.01<required
       ? [[b.id,rounded(b.x),rounded(b.y),rounded(actual),required]]:[];
   }).sort((a,b)=>a[0].localeCompare(b[0]));
+  // The original district audit predates the civic, freight, water and
+  // habitat layers. Verify their native setbacks separately, without
+  // counting those later additions as moved historical buildings.
+  const additions = id !== 'crown' ? [] : margins.filter(p =>
+    p.crownUtility || /^crown-(habitat-|south-bridge-main-|industrial-freight-|civic-forecourt-|ash-courtyard-)/.test(p.id));
+  for (const p of additions) {
+    const min = p.crownUtility ? p.r + 15 : p.id.startsWith('crown-habitat-') ? 45 :
+      p.id.startsWith('crown-industrial-freight-') ? 52 : 30;
+    assert(game.distanceToRoad(zone,p) >= min, p.id+' road margin');
+  }
   const actual={
     roads:zone.roads.length,connected:connected.size,unsafeSegments,
-    marginCount:margins.length,blockingProps:blocked,services,playerBuildings
+    marginCount:margins.length-additions.length,blockingProps:blocked,services,playerBuildings
   };
   assert.deepEqual(actual,historic.regions[id],
     id+' changed from the owner-approved original regional street/placement baseline');

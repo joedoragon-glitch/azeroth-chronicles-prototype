@@ -113,7 +113,7 @@ console.log('PASS native World healing: three levels, unchanged budgets/cooldown
     },{x:500,y:600});
     x.g.zone().enemies.push(leader);
   }
-  const noncritical=attach(a.g,1,.25), critical=attach(b.g,1,.15);
+  const noncritical=attach(a.g,1,.35), critical=attach(b.g,1,.25);
   assert(a.g.enemySupportHeal(a.healer));
   assert(b.g.enemySupportHeal(b.healer));
   assert.equal(noncritical.count(),1);

@@ -24,7 +24,7 @@ try {
     g.s.party = [];
     g.s.mercyTime = 0;
     g.s.valeFieldAwakened = true;
-    Object.assign(g.hero, { x: 500, y: 500, order: null });
+    Object.assign(g.hero, { x: 500, y: 1200, order: null });
     g.zone().props = [];
     g.zone().buildings = [];
     const make = (name, x, y) => {
@@ -37,10 +37,10 @@ try {
       e.returning = false;
       return e;
     };
-    const primary = make('primary', 600, 500);
-    const opposite = make('opposite', 400, 500);
-    const near = g.unit('soldier', 420, 500);
-    const far = g.unit('soldier', 830, 500);
+    const primary = make('primary', 600, 1200);
+    const opposite = make('opposite', 400, 1200);
+    const near = g.unit('soldier', 420, 1200);
+    const far = g.unit('soldier', 830, 1200);
     g.s.party = [near, far];
     g.zone().enemies = [primary, opposite];
     return { g, primary, opposite, near, far, make };
@@ -98,7 +98,7 @@ try {
   // A basic pulse reaches all directions rather than only a facing cone,
   // and the third hit is wider without changing primary/splash multipliers.
   const { g, primary, opposite, make } = arena();
-  const outsideNormal = make('outer at 230', 500, 730);
+  const outsideNormal = make('outer at 230', 500, 1430);
   g.zone().enemies = [primary, opposite, outsideNormal];
   g.s.party = [];
   assert.equal(R.rogueHeroFoundation.basic.primaryMultiplier, 0.8);
@@ -123,8 +123,8 @@ try {
     assert.equal(projected[1].x, g.hero.x);
     assert.equal(projected[1].radius, evt.radius);
   }
-  assert(opposite.hp < opposite.maxHp, 'opposite-side enemy struck');
-  assert(outsideNormal.hp < outsideNormal.maxHp,
+  assert(g.targetHp(opposite) < opposite.maxHp, 'opposite-side enemy struck');
+  assert(g.targetHp(outsideNormal) < outsideNormal.maxHp,
     'third-hit wider circle reaches enemy at 230 units');
   assert.doesNotThrow(() => Campaign.validate(g.snapshot()));
   console.log('PASS Rogue 16 self-centered performances, station origin, full-circle auto and bounded VFX');

@@ -11,22 +11,21 @@
       });
     const resolver = Critical.createResolver({ enabled: true, stream: options.stream });
     const tuning = options.tuning || Levels.createTuning();
+    function reserve(game, key, source, auraChance) {
+      // A Dizzy reservation owns the roll even if the leader later leaves.
+      const worldModifier = auraChance ??
+        game.enemyLeaderAuraBonus?.(game.zone?.()?.enemies?.find(e => e.id === source)) ?? 0;
+      return resolver.release({
+        action: {}, key, domain: 'world', released: true, bonuses: { worldModifier },
+      });
+    }
     function release(game, key, source, auraChance) {
       const def = Levels.ACTIONS[key];
       if (!def || def.group !== 'world')
         throw Error('Unknown native World critical action: ' + key);
       if (!game?.s || typeof source !== 'string' || !source)
         throw Error('World action needs real campaign and actor');
-      const sample = resolver.release({
-        action: {},
-        key,
-        domain: 'world',
-        released: true,
-        bonuses: {
-          worldModifier: auraChance ??
-            (game.enemyLeaderAuraBonus?.(game.zone?.()?.enemies?.find((e) => e.id === source)) || 0),
-        },
-      });
+      const sample = game.consumeControlRoll?.(source, key) ?? reserve(game, key, source, auraChance);
       // The UI owns a bounded actor-following !, not any combat consequence.
       // Do not record cosmetic events in saved combat statistics.
       if (sample.critical && Array.isArray(game.effects))
@@ -39,9 +38,17 @@
       });
     }
     return Object.freeze({
-      enabled: true, release,
+      enabled: true, reserve, release,
       enhance(receipt, current, lever, bounds) {
         return Levels.enhanceExisting(receipt, current, lever, bounds);
+      },
+      // Only callers resolving an existing secondary consequence use this.
+      // Read the release level, even for a projectile landing after a tuning change.
+      secondary(receipt, current, lever, bounds) {
+        if (!receipt?.critical || receipt.group !== 'world' || !(current > 0)) return current;
+        const rule = Levels.LEVERS[lever];
+        const effect = { lever, operation: rule.operation, value: rule.values[receipt.intensity - 1] };
+        return Levels.enhanceExisting({ critical: true, effect }, current, lever, bounds);
       },
       criticalLevels() { return tuning.snapshot(); },
       setCriticalLevel(group, level, mode) {

@@ -16,6 +16,10 @@ const TEST = 'tests/';
 const PILOT = 'tools/webgl-pilot/';
 const groups = [
   {
+    match: /^src\/prototype\/(?:rules|combat|boss-combat|progression|engine)\.js$/,
+    tests: [TEST + 'boss-mechanics-armor.test.cjs'],
+  },
+  {
     // World critical chance and Leader Aura share the actual release owners.
     match: /^src\/prototype\/(?:critical-world-native|critical-executions|critical-levels|boss-combat|engine|rules)\.js$/,
     tests: [
@@ -23,6 +27,10 @@ const groups = [
       TEST + 'critical-world-basic-native.test.cjs',
       TEST + 'critical-world-heal-native.test.cjs',
     ],
+  },
+  {
+    match: /^tools\/pet-parity-audit-20261020\/check\.cjs$/,
+    tests: [TEST + 'pet-audit-cadence.test.cjs'],
   },
   {
     match:
@@ -76,7 +84,7 @@ const groups = [
       TEST + 'greenwood-scornfang-title.test.cjs',
     ],
   },
-  { match: /^\.github\//, tests: [TEST + 'focused-ci-report.test.cjs'] },
+  { match: /^\.github\//, tests: [TEST + 'focused-ci-report.test.cjs', TEST + 'reuse-focused.test.cjs'] },
   {
     match: /^tests\/helpers\/notice-browser\.cjs$/,
     tests: [TEST + 'notice-presentation.test.cjs'],
@@ -84,7 +92,6 @@ const groups = [
   {
     match: /^tests\/helpers\/native-fixture-contracts\.cjs$/,
     tests: [
-      TEST + 'native-fixture-contracts.test.cjs',
       TEST + 'ranger-max-range-goblin-response.test.cjs',
       TEST + 'class-passives.test.cjs',
     ],
@@ -128,6 +135,14 @@ const groups = [
       TEST + 'charge-interruption.test.cjs',
       TEST + 'pet-skill-activation.test.cjs',
       TEST + 'pet-skill-priority.test.cjs',
+    ],
+  },
+  {
+    match: /^src\/prototype\/critical-world-native\.js$/,
+    tests: [
+      TEST + 'critical-campaign-rng-native.test.cjs',
+      TEST + 'critical-world-captain-cones-native.test.cjs',
+      TEST + 'critical-world-dread-ensiling-native.test.cjs',
     ],
   },
   {
@@ -480,9 +495,23 @@ function selectTests(changed, exists = (file) => fs.existsSync(path.join(root, f
       if (exists(file)) chosen.add(file);
       covered = true;
     }
+    // #944: this shared title/creator fixture has two actual browser consumers.
+    // Record their acceptance explicitly; ordinary focused CI must not launch
+    // the separately authorized browser matrix or waive missing owner files.
+    if (file === TEST + 'helpers/hud-browser.cjs') {
+      for (const owner of [
+        TEST + 'adaptive-mobile-hud-integration-browser.test.cjs',
+        TEST + 'floating-joystick-browser.test.cjs',
+      ]) {
+        if (exists(owner)) {
+          if (!manualBrowser.includes(owner)) manualBrowser.push(owner);
+        } else missing.add(owner);
+      }
+      covered = true;
+    }
     if ((file.endsWith('-browser.test.cjs') || file === TEST + 'helpers/camera-browser.cjs') &&
         file.startsWith('tests/') && !covered) {
-      manualBrowser.push(file);
+      if (!manualBrowser.includes(file)) manualBrowser.push(file);
       covered = true; // Deferred to owner-approved browser acceptance, not architecture coverage.
     }
     if (file.startsWith('tests/') && file.endsWith('.test.cjs') && !file.includes('-browser')) {
@@ -532,6 +561,36 @@ function diffPaths(base, head = 'HEAD') {
   );
   return bytes.toString('utf8').split('\0').filter(Boolean);
 }
+// These exact tests are mandatory earlier steps of the same focused job.
+const guards = ['tests/pages-publication-guard.test.cjs', 'tests/docs-release-consistency.test.cjs'];
+function afterGuards(selection) {
+  return { ...selection, tests: selection.tests.filter((file) => !guards.includes(file)) };
+}
+
+function plan(base, cwd = root) {
+  if (!base || base.startsWith('-')) throw Error('Provide a PR base ref or commit after --plan');
+  const git = (...args) => cp.execFileSync('git', args, { cwd, encoding: 'utf8' });
+  const ancestor = git('merge-base', base, 'HEAD').trim();
+  const paths = new Set(
+    (git('diff', '--name-only', '--no-renames', '-z', ancestor, '--') +
+      git('ls-files', '--others', '--exclude-standard', '-z'))
+      .split('\0')
+      .filter(Boolean),
+  );
+  const selection = afterGuards(
+    selectTests([...paths], (file) => fs.existsSync(path.join(cwd, file))),
+  );
+  return {
+    planOnly: true,
+    ancestor,
+    changedFiles: paths.size,
+    githubGuards: guards,
+    githubBuild: 'node scripts/build.cjs --check',
+    ...selection,
+    sourceGaps: selection.uncovered.filter(requiresBehaviorCoverage),
+  };
+}
+
 function run(
   paths,
   invoke = (file) => {
@@ -573,7 +632,7 @@ function run(
       // The owner-approved full-current-region Pixi smoke is readiness-driven,
       // not bounded by the older 4-minute fringe-preload assumption. Preserve
       // the test and its failure reporting with a longer runner ceiling.
-      timeout: statusBrowser ? 660000 : pixiBrowser ? 360000 : narrowBrowser ? 240000 : undefined,
+      timeout: statusBrowser ? 660000 : file === TEST + 'pixi-renderer-browser.test.cjs' ? 720000 : pixiBrowser ? 360000 : narrowBrowser ? 240000 : undefined,
     });
     // Replay the full original stdout/stderr in CI; also retain a short
     // actionable first error for the structured report.
@@ -588,9 +647,13 @@ function run(
         result.error?.message || (!ok ? extractFailureDetail(result.stderr, result.stdout) : null),
     };
   },
+  guardsPassed = false,
 ) {
   const startedAt = new Date().toISOString();
-  const { tests, uncovered, missing, manualBrowser } = selectTests(paths);
+  const selection = selectTests(paths);
+  const { tests, uncovered, missing, manualBrowser } = guardsPassed
+    ? afterGuards(selection)
+    : selection;
   const sourceGaps = uncovered.filter(requiresBehaviorCoverage);
   let testedSha = process.env.GITHUB_SHA || null;
   try {
@@ -704,11 +767,21 @@ function run(
 }
 if (require.main === module) {
   try {
-    const changed = diffPaths(process.env.CI_BASE_SHA);
-    run(changed);
+    const [mode, base, ...extra] = process.argv.slice(2);
+    const actions = process.env.GITHUB_ACTIONS === 'true';
+    if (mode === '--plan' || (!actions && !mode)) {
+      if (extra.length) throw Error('Usage: --plan <base>');
+      const preview = plan(base || process.env.CI_BASE_SHA || 'origin/main');
+      console.log(JSON.stringify(preview, null, 2));
+      if (preview.sourceGaps.length || preview.missing.length) process.exitCode = 1;
+    } else {
+      const guarded = actions && mode === '--after-guards';
+      if (base || (mode && mode !== '--run' && !guarded)) throw Error('Invalid focused CI mode');
+      run(diffPaths(process.env.CI_BASE_SHA), undefined, guarded);
+    }
   } catch (error) {
     console.error('::error::' + (error?.message || error));
     process.exitCode = 1;
   }
 }
-module.exports = { selectTests, diffPaths, run };
+module.exports = { selectTests, diffPaths, run, plan, afterGuards };

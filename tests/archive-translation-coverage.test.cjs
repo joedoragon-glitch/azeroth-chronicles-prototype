@@ -33,7 +33,7 @@ const gapsFor = (text, names) => {
     .split('\0')
     .filter((fragment) => /[A-Za-z]{2}/.test(fragment));
 };
-const numbers = (text) => text.match(/\d+(?:\.\d+)?/g) || [];
+const numbers = (text) => text.replace(/(\d),(?=\d)/g, '$1.').match(/\d+(?:\.\d+)?/g) || [];
 let checked = 0;
 const untranslated = new Set();
 for (const heroClass of ['paladin', 'mage', 'ranger', 'rogue']) {
@@ -155,8 +155,6 @@ for (const lang of ['en', 'es']) {
     'Reading metadata cannot leak to other menus',
   );
 }
-// Main has moved independently (#429/#431). Translate its exact Slow copy
-// already, without importing or reverting those mechanics on this stacked PR.
 assert.equal(A.translateArchive('blockable shot; effects require contact'),
   'disparo bloqueable; los efectos requieren contacto',
   'pet Skill Block wording is localized without changing its mechanics');
@@ -175,18 +173,14 @@ const variedBlock = A.conditionTopics({
 }).find(([name]) => name === 'Skill Block');
 assert.deepEqual(numbers(A.translateArchive(variedBlock[2])), numbers(variedBlock[2]),
   'modified rules keep exact figure order in Spanish');
-const currentSlow = require('./fixtures/archive-slow-main-20261024.json');
-for (const text of currentSlow.topic) {
-  assert.deepEqual(gapsFor(text, []), [], 'New main Slow copy has complete technical translation');
-  assert.deepEqual(numbers(A.translateArchive(text)), numbers(text));
+for (const name of ['Slow', 'Dizzy', 'Critical actions and control']) {
+  const topic = A.conditionTopics(C.rules).find(row => row[0] === name);
+  assert(topic);
+  for (const text of topic) {
+    assert.deepEqual(gapsFor(text, []), []);
+    assert.deepEqual(numbers(A.translateArchive(text)), numbers(text));
+  }
 }
-assert(
-  A.translateArchive(currentSlow.topic[2]).includes(
-    'la deuda de reutilización acumulada permanece',
-  ),
-  'The new main Slow translation retains lasting cooldown debt',
-);
-
 assert.equal(
   A.translateArchive(
     ' · heals one wounded ally within 333 for 12.75% of the pet’s maximum HP; clear line required',

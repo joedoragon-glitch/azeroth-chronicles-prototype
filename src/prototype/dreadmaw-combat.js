@@ -203,14 +203,16 @@
         }
         return { first: a, sequence };
       }
-      startCaptainAttack(e, target, withdrawal = false) {
-        if (!dread(e)) return previous.startCaptainAttack.call(this, e, target, withdrawal);
+      startCaptainAttack(e, target, withdrawal = false, helpOnly = false) {
+        if (!dread(e)) return previous.startCaptainAttack.call(this, e, target, withdrawal, helpOnly);
         const plans = R.roomCaptains['supply-crown'].attacks,
           brood = this.captainOwnedSummons(e).length;
         let eligible = plans
           .map((p, i) => ({ p, i }))
           .filter(
             (x) =>
+              (!helpOnly || x.p.kind === 'summon') &&
+              !this.magePlanSuppressed(e, x.p) &&
               this.dreadEligible(e, target, x.i) &&
               (!withdrawal || this.enemyWithdrawalPlan(e, x.p, x.i)),
           );
@@ -249,6 +251,7 @@
         e.lastCaptainAttack = chosen.i;
         e.sequence = built.sequence;
         e.telegraph = built.first;
+        if (e.dizzyDebt) delete e.dizzyDebt.specialCd;
         e.specialCd = R.roomCaptains['supply-crown'].specialCooldown * (e.captainPhase ? 0.82 : 1);
         this.event('warning', { captain: e.captainProfile, index: chosen.i });
         return true;
@@ -303,6 +306,7 @@
             : a.duration;
           e.dreadFeedCd = a.cooldown;
           for (const u of eligible) {
+            this.cleanseEnemyNegativeConditions(u);
             u.dreadFeedUntil = this.s.time + duration;
             u.cd = Math.min(u.cd, 0.25);
           }
@@ -353,7 +357,7 @@
         }
         // Explicit specialist release owner, after the real cone warning.
         // The original direct contact may crit; delegated vapor-over-time
-        // and its Slow remain wholly native and never carry this receipt.
+        // keeps its own damage and inherits just the enhanced Dizzy duration.
         if (a.dreadMechanic === 'ensiling' && a.captainSkill &&
             a.captainProfile === 'supply-crown' && a.index === 2 &&
             a.kind === 'cone' && !a.criticalExecution) {
@@ -408,7 +412,7 @@
             slow: a.dreadMechanic === 'ensiling',
             skill: a.index,
             tickInterval: a.vaporTick,
-            slowDuration: a.slowDuration,
+            slowDuration: this.worldCriticalSlowSeconds(a.criticalExecution, a.slowDuration),
           });
           e.dreadVapors = e.dreadVapors.slice(-4);
         }
@@ -461,7 +465,7 @@
           m.hits.push(key);
           this.hitParty(
             u,
-            this.worldCriticalDamage(m.criticalExecution, e.damage * m.coefficient),
+            this.worldCriticalDamage(m.criticalExecution, this.weakenedEnemyDamage(e) * m.coefficient),
             0, e.id,
           );
           if (interrupted(this, hero, zone, deaths)) return;
@@ -521,10 +525,10 @@
                 Math.cos(Math.atan2(u.y - v.y, u.x - v.x) - v.angle) >=
                   Math.cos((v.angleDegrees * Math.PI) / 360));
             if (u.hp <= 0 || !inside || !this.line(v, u)) continue;
-            const hit = this.hitParty(u, e.damage * v.coefficient, 0, e.id);
+            const hit = this.hitParty(u, this.weakenedEnemyDamage(e) * v.coefficient, 0, e.id);
             if (interrupted(this, hero, zone, deaths)) return true;
             if (hit) this.enemyVfxResolvedContact?.(e, v, u);
-            if (hit && v.slow) this.applySlow(u, v.slowDuration);
+            if (hit && v.slow) this.applyDizzy(u, v.slowDuration);
           }
         }
         if (e.dreadVapors) e.dreadVapors = e.dreadVapors.filter((v) => v.life > 0);
@@ -551,7 +555,7 @@
                 !this.line(ring, u)
               )
                 continue;
-              const landed = this.hitParty(u, e.damage * ring.coefficient, 0, e.id);
+              const landed = this.hitParty(u, this.weakenedEnemyDamage(e) * ring.coefficient, 0, e.id);
               if (interrupted(this, hero, zone, deaths)) return true;
               if (landed) this.enemyVfxResolvedContact?.(e, ring, u);
             }
@@ -563,7 +567,7 @@
               const landed = this.hitParty(
                 u,
                 this.worldCriticalDamage(
-                  ring.criticalExecution, e.damage * ring.finalCoefficient,
+                  ring.criticalExecution, this.weakenedEnemyDamage(e) * ring.finalCoefficient,
                 ),
                 0, e.id,
               );

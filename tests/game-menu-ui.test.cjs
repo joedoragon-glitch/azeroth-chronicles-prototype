@@ -15,8 +15,12 @@ for (const language of ['en', 'es']) {
   const back = () => e.get('close-button').click();
   const short = () =>
     assert(e.get('modal-description').textContent.trim().split(/\s+/).length <= 45);
-  e.get('menu-button').click();
-  assert.equal(e.get('modal-actions').children.length, 6);
+  const heroPanel = e.get('menu-button');
+  assert.equal(heroPanel.getAttribute('aria-label'), t('Open game menu', 'Abrir menú del juego'));
+  heroPanel.click();
+  title('Adventure menu', 'Menú de aventura');
+  assert.equal(e.get('modal-actions').children.length, 7);
+  assert(e.get('modal-actions').children.some((b) => b.textContent === t('Talents', 'Talentos')), 'direct root Talents route');
   assert(!e.get('modal-actions').children.some((b) =>
     b.textContent.startsWith(t('Codices of the Unforeseen', 'Códices de lo Imprevisto'))),
     'critical Codices are discovered in-world, not managed in the main menu');
@@ -52,17 +56,20 @@ for (const language of ['en', 'es']) {
   title('Character', 'Personaje');
   click(t('Skill journal', 'Diario de habilidades'));
   short();
-  click(t('Training and companions', 'Entrenamiento y compañeros'));
-  short();
+  assert(!e.get('modal-actions').children.some(b => b.textContent === t('Training and companions', 'Entrenamiento y compañeros')));
   click(t('Companion combat skills', 'Habilidades de combate de compañeros'));
-  assert(e.get('modal-description').textContent.includes('Power Strike'));
-  back();
+  assert(e.get('modal-description').children.some(section =>
+    section.children[0]?.textContent.includes(t('Power Strike', 'Golpe potente'))));
   back();
   back();
   title('Character', 'Personaje');
   click(t('Talents', 'Talentos'));
   short();
   back();
+  back();
+  title('Adventure menu', 'Menú de aventura');
+  click(t('Talents', 'Talentos'));
+  title('Talents', 'Talentos');
   back();
   title('Adventure menu', 'Menú de aventura');
   click(t('Quest journal', 'Diario de misiones'));
@@ -437,7 +444,7 @@ for (const language of ['en', 'es']) {
   );
   assert(hudRow, 'independent Classic/Adaptive preference appears in both languages');
   const hudSelect = hudRow.children.find((child) => child.className === 'menu-setting-input');
-  assert.equal(hudSelect.value, 'classic', 'old saves preserve Classic by default');
+  assert.equal(hudSelect.value, 'adaptive', 'old saves migrate to Adaptive');
   hudSelect.value = 'adaptive';
   hudSelect.onchange();
   assert.equal(s.Prototype.input.preferences.hudStyle, 'adaptive');
@@ -451,18 +458,9 @@ for (const language of ['en', 'es']) {
     (node) => node.className === 'menu-setting' &&
       node.children.some((child) => child.textContent === t('Movement joystick', 'Joystick de movimiento')),
   );
-  assert(joystickRow, 'separate movement joystick setting exists in both languages');
-  const joystickSelect = joystickRow.children.find((child) => child.className === 'menu-setting-input');
-  assert.equal(joystickSelect.value, 'fixed', 'fixed mode is the compatible default');
-  joystickSelect.value = 'floating';
-  joystickSelect.onchange();
+  assert(!joystickRow, 'Fixed gameplay has retired');
   assert.equal(s.Prototype.input.preferences.joystickMode, 'floating');
-  assert.equal(e.get('modal').hidden, false, 'switching input mode does not close the menu');
-  assert.equal(JSON.parse(storage.get(s.PrototypeInput.preferenceKey)).joystickMode, 'floating');
-  assert.equal(e.get('joystick').getAttribute('aria-hidden'), 'false', 'menu always keeps fixed accessible joystick');
-  joystickSelect.value = 'fixed';
-  joystickSelect.onchange();
-  assert.equal(s.Prototype.input.preferences.joystickMode, 'fixed');
+  assert.equal(e.get('joystick').getAttribute('aria-hidden'), 'true', 'menus hide gameplay movement');
 
   const toggle = (en, es) => {
     const node = e.get('modal-actions').children.find(
@@ -472,7 +470,7 @@ for (const language of ['en', 'es']) {
     return node;
   };
   for (const [key, en, es] of [
-    ['touchMove', 'Touch tap-to-move', 'Tocar para moverse'],
+    ['touchMove', 'Hold to move', 'Mantener pulsado para moverse'],
     ['mouseMove', 'Mouse click-to-move', 'Clic para moverse'],
   ]) {
     const before = s.Prototype.input.preferences[key];
@@ -508,7 +506,11 @@ for (const language of ['en', 'es']) {
   short();
   const place = g.mapDestinations().find((p) => g.navigationTarget(p));
   assert(place);
-  click((place.icon || '•') + ' ' + place.name);
+  const pins = e.get('modal-description').querySelectorAll('button');
+  const pin = pins.find(b => b.title === place.name);
+  assert(pin, place.name);
+  pin.click();
+  assert.equal(pin.getAttribute('aria-pressed'), 'true');
   click(t('Navigate', 'Ir'));
   assert(e.get('modal').hidden);
   assert.equal(g.hero.order.type, 'move');
@@ -524,7 +526,8 @@ for (const language of ['en', 'es']) {
       .children.some((b) => b.textContent === t('Clear waypoint', 'Quitar ruta')),
   );
   click(t('Map and travel routes', 'Mapa y rutas de viaje'));
-  click(t('Clear waypoint', 'Quitar ruta'));
+  const tools = e.get('modal').children.find(x => x.className === 'atlas-tools');
+  tools.children.find(b => b.textContent === t('Clear route','Quitar ruta')).click();
   assert.equal(s.Prototype.trackedWaypoint, null);
 
   // Remaining keyboard shortcuts still open their pages directly.
@@ -542,6 +545,48 @@ for (const language of ['en', 'es']) {
     events.keydown.forEach(fn=>fn({code,preventDefault(){}}));
     assert(e.get('modal').hidden, code+' does not open an Inventory/Quest shortcut');
   }
+}
+// A genuine native level-up creates the lesson; restoring a level-two save does not replay it.
+for (const language of ['en', 'es']) {
+  const { scope: s, elements: e } = shell(language);
+  const g = s.Prototype.game, panel = e.get('menu-button');
+  g.zone().enemies = [];
+  g.s.projectiles = [];
+  g.s.hazards = [];
+  g.notices.length = 0;
+  s.Prototype.updateHUD();
+  assert(!panel.classList.contains('tutorial-highlight'));
+  g.xp(g.xpRequired() - g.hero.xp);
+  assert.equal(g.hero.level, 2);
+  assert.equal(g.hero.talentPoints, 1);
+  const save = JSON.stringify(g.snapshot());
+  s.Prototype.updateHUD();
+  assert(panel.classList.contains('tutorial-highlight'), 'first native level-up teaches hero menu');
+  assert(!s.Prototype.paused, 'no forced level-up modal or pause');
+  assert(!e.has('modal') || e.get('modal').hidden, 'no visible forced level-up modal');
+  panel.click();
+  const talent = e.get('modal-actions').children.find((b) =>
+    b.textContent === (language === 'en' ? 'Talents' : 'Talentos'));
+  assert(talent?.classList.contains('tutorial-highlight'));
+  talent.click();
+  assert.equal(e.get('modal-title').textContent, language === 'en' ? 'Talents' : 'Talentos');
+  e.get('close-button').click();
+  assert(!e.get('modal-actions').children.find((b) =>
+    b.textContent === (language === 'en' ? 'Talents' : 'Talentos')).classList.contains('tutorial-highlight'));
+  s.Prototype.closeMenu();
+  s.Prototype.updateHUD();
+  assert(!panel.classList.contains('tutorial-highlight'), 'visiting Talents ends the lesson without spending a point');
+  assert.equal(g.hero.talentPoints, 1);
+  g.xp(g.xpRequired() - g.hero.xp);
+  s.Prototype.updateHUD();
+  assert(panel.classList.contains('tutorial-highlight'), 'another point renews the reminder');
+  const pending = shell(language, 'paladin', { storage: new Map([['azeroth-v4-normal', save]]) });
+  pending.scope.Prototype.updateHUD();
+  assert(pending.elements.get('menu-button').classList.contains('tutorial-highlight'));
+  const legacy = JSON.parse(save);
+  delete legacy.discovered['npe:v1:talentPending'];
+  const restored = shell(language, 'paladin', { storage: new Map([['azeroth-v4-normal', JSON.stringify(legacy)]]) });
+  assert(!restored.elements.get('menu-button').classList.contains('tutorial-highlight'), 'old saved level does not replay the first-level event');
 }
 console.log(
   'PASS bilingual menus, WASD/right-hand default, keyboard preset switching, no Inventory/Quest shortcuts and unchanged campaign',

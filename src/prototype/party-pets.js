@@ -112,11 +112,11 @@
           ' · up to ' +
           (def.cap || 1) +
           ' target(s) · ' +
-          (slot === 1
+          Number(this.companionSpecialCooldown(slot === 1
             ? R.balance.companions.petFirstCooldown
-            : R.balance.companions.petSecondCooldown) +
+            : R.balance.companions.petSecondCooldown).toFixed(2)) +
           's recovery' +
-          (def.slow ? ' · Slow ' + def.slow + 's' : '') +
+          (def.slow ? ' · Dizzy ' + (def.slow + R.cooldownBalance.slowDurationBonusSeconds) + 's' : '') +
           (def.heal ? ' · self-heal ' + Math.round(def.heal * 100) + '% HP' : '') +
           (def.allyHeal
             ? ' · heals one wounded ally within ' +
@@ -181,6 +181,7 @@
           .slice(0, def.cap || 1);
       }
       usePetSkill(u, target, slot, targets = this.petSkillTargets(u, target, slot)) {
+        if (this.townBlocksOffense(u)) return false;
         if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, slot))
           return false;
         const def = this.petSkillDefinition(u, slot),
@@ -192,7 +193,7 @@
           u.hp <= 0 ||
           u.active === false ||
           this.mageSilenceActive(u) ||
-          (u[key] || 0) > 0 ||
+          !this.companionReady(u, key, true) ||
           !targets.length
         )
           return false;
@@ -205,7 +206,7 @@
         let hits = 0;
         if (projectile) {
           const distance = Math.max(1, dist(u, target));
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x,
             y: u.y,
@@ -266,7 +267,7 @@
               continue;
             hits++;
             if (def.slow)
-              this.applySlow(
+              this.applyDizzy(
                 e,
                 this.petCriticalConsequence(criticalReceipt,
                   Math.min(2.5, def.slow + slowMastery), 'slowDuration'),
@@ -276,10 +277,11 @@
         }
         // Valid releases pay cooldown even when every enemy blocks. Do not
         // award the on-contact self-heal/ward after a completely blocked skill.
-        u[key] =
+        u[key] = this.companionSpecialCooldown(
           slot === 1
             ? R.balance.companions.petFirstCooldown
-            : R.balance.companions.petSecondCooldown;
+            : R.balance.companions.petSecondCooldown,
+        );
         u.skillGlobalCd = R.companionSkills.globalCooldown;
         u.cd = Math.max(u.cd, 0.5);
         this.petSkillEvent(u, target, slot, 0, 'release');
@@ -296,30 +298,22 @@
           healMastery = 1 + tier * R.balance.companions.mastery.nativeDamagePerTier,
           wardMastery = Math.min(0.75, (def.ward || 0) + tier * 0.005);
         if (u.hp > 0 && def.heal) {
-          u.hp = Math.min(
-            u.maxHp,
-            u.hp + this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount'),
+          this.healHp(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount'),
           );
           this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' });
         }
         if (def.allyHeal) {
-          const ally = [this.hero, ...this.activeLivingParty()]
-            .filter(
-              (a) =>
-                a !== u &&
-                a.hp > 0 &&
-                a.hp < a.maxHp &&
-                dist(u, a) <= def.healRange &&
-                this.line(u, a),
-            )
-            .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+          // Account for remaining shared Heal before choosing an instant
+          // native recipient. Critical injuries outrank moderate ones, with
+          // hero preference inside each urgency tier. Do not consume native
+          // healing on someone whose existing restoration covers their need.
+          const patient = this.petHealPatients(u, def)
+            .sort((a, b) => a.priority - b.priority || a.ratio - b.ratio)[0];
+          const ally = patient?.u;
           if (ally) {
             // One ally per contact, based on the pet's HP rather than the
             // recipient's pool; large hero HP cannot inflate the heal.
-            ally.hp = Math.min(
-              ally.maxHp,
-              ally.hp +
-                this.petCriticalConsequence(criticalReceipt, u.maxHp * def.allyHeal * healMastery, 'healAmount'),
+            this.healHp(ally, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.allyHeal * healMastery, 'healAmount'),
             );
             this.event('heal', {
               x: ally.x,
@@ -332,12 +326,8 @@
           }
         }
         if (u.hp > 0 && def.ward) {
-          // Self-only, strongest ward wins; never stacks with Paladin protection.
-          if ((u.wardUntil || 0) <= this.s.time || (u.wardReduction || 0) <= wardMastery) {
-            u.wardUntil =
-              this.s.time + this.petCriticalConsequence(criticalReceipt, def.duration, 'wardDuration');
-            u.wardReduction = wardMastery;
-          }
+          this.applyWard(u, 'pet:' + slot, wardMastery,
+            this.s.time + this.petCriticalConsequence(criticalReceipt, def.duration, 'wardDuration'));
         }
         this.petSkillEvent(u, target, slot, hits, 'impact', launchPoint);
         this.event('spell', {
@@ -428,9 +418,11 @@
         return this.developerCompanionDamage(
           u, 'Basic attack', target,
           this.petCriticalConsequence(criticalReceipt, this.companionAttackDamage(u), 'damage'),
+          { automaticBasic: true, criticalExecution: criticalReceipt },
         );
       }
       petDefensiveCounter(u, target) {
+        if (this.townBlocksOffense(u)) return false;
         if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 0))
           return false;
         const def = this.petDefinition(u);
@@ -441,9 +433,9 @@
         if (distance > (ranged ? R.balance.companions.petBasicRange : R.balance.companions.petMeleeBasicRange) || !(ranged ? this.rangedLine(u, target) : this.line(u, target)))
           return false;
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
-        u.cd = R.balance.companions.petBasicInterval / this.companionRallyAttackSpeed(u);
+        u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
         if (ranged) {
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x,
             y: u.y,
@@ -503,6 +495,7 @@
         return true;
       }
       updatePetCombat(u, target, living, dt) {
+        if (this.townBlocksOffense(u)) return false;
         const def = this.petDefinition(u);
         if (!def) {
           this.followPartyMember(u, living, dt);
@@ -556,9 +549,9 @@
         if (this.companionTrySkill(u, target)) return;
         if (u.cd > 0) return;
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
-        u.cd = R.balance.companions.petBasicInterval / this.companionRallyAttackSpeed(u);
+        u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
         if (ranged) {
-          this.s.projectiles.push({
+          this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
             x: u.x,
             y: u.y,

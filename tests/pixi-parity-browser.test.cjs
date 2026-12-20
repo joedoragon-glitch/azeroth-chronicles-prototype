@@ -647,6 +647,16 @@ async function main() {
             base = structuredClone(g.hero),
             result = [];
           const quantile = (sorted, q) => sorted[Math.ceil(q * sorted.length) - 1];
+          // SwiftShader can block a later submission on an earlier frame. Read
+          // one pixel from the live WebGL buffer before timing the next draw.
+          // Keep the complete synchronized interval as a separate guard.
+          const gl = document.getElementById('world-pixi-experimental').getContext('webgl2');
+          const pixel = new Uint8Array(4);
+          const drain = () => {
+            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+            if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR)
+              throw Error('Invalid WebGL readback in paired benchmark');
+          };
           for (const count of [1, 8, 24, 48]) {
             room.enemies = Array.from({ length: count - 1 }, (_, i) => ({
               ...base,
@@ -671,7 +681,8 @@ async function main() {
               gpu.draw();
               painter.draw();
             }
-            const before = gpu.status(), samples = [];
+            drain();
+            const before = gpu.status(), samples = [], cycles = [];
             for (let j = 0; j < perfSamples; j++) {
               const start = performance.now();
               gpu.draw();
@@ -683,7 +694,11 @@ async function main() {
                 while (performance.now() < until) {}
               }
               samples.push(performance.now() - start);
+              drain();
+              cycles.push(performance.now() - start);
             }
+            const drawOrderMs = samples.slice(), cycleOrderMs = cycles.slice();
+            cycles.sort((x, y) => x - y);
             samples.sort((x, y) => x - y);
             const after = gpu.status();
             const bakesDelta = after.proceduralBakes - before.proceduralBakes;
@@ -698,6 +713,9 @@ async function main() {
               firstFixtureTextureSources: afterFirst.sceneMetrics?.textureSources ?? null,
               p50: quantile(samples, 0.5),
               p95: quantile(samples, 0.95),
+              cycleP50: quantile(cycles, 0.5),
+              cycleP95: quantile(cycles, 0.95),
+              drawOrderMs, cycleOrderMs,
               minMs: samples[0],
               maxMs: samples.at(-1),
               bakesDelta,
@@ -733,7 +751,7 @@ async function main() {
           backingRatio,
           zoom: Number(process.env.PARITY_ZOOM || 1.5),
           optimized: process.env.PARITY_OPTIMIZED !== '0',
-          benchmarkVersion: 'pixi-755-steady-v2',
+          benchmarkVersion: 'pixi-755-fenced-v3',
           injectedDelayMs: process.env.PARITY_PERF === '1' ? Number(process.env.PARITY_PERF_DELAY_MS || 0) : 0,
           perfSamples: process.env.PARITY_PERF === '1' ? Number(process.env.PARITY_PERF_SAMPLES || 96) : null,
           perfWarmup: process.env.PARITY_PERF === '1' ? Number(process.env.PARITY_PERF_WARMUP || 16) : null,

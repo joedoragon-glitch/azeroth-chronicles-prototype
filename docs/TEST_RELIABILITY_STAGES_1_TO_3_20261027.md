@@ -2,6 +2,8 @@
 
 **Approved scope:** 27 October 2026. **Owner authorized documentation, a draft PR, implementation of Stages 1–3, targeted/focused verification, then an independent audit.** Stages 4–5 are deferred pending reassessment. **No merge, deployment, comprehensive game matrix, or full browser matrix is authorized.**
 
+> **Standing update, 19 December 2026.** Apply [the current failure workflow](MECHANIC_DEVELOPMENT.md#when-a-test-fails) across workstreams. Retain historical evidence of failures. Remove proven obsolete tests or assertions from active coverage. The dated stages and their permissions remain historical.
+
 ## Mission and decisions
 
 Tests must detect real gameplay regressions without regularly blocking development because they assume obsolete contracts, construct impossible campaigns, or misclassify environmental failures. A first failing test is not necessarily a poor test: identify the cause before changing gameplay or expectations. The success criterion is *accurate evidence and fewer avoidable repeat failures*, not artificially green CI.
@@ -105,7 +107,7 @@ Open this PR and read this document; recheck `main`, PR branch head and CI. Then
 - New `tests/helpers/native-fixture-contracts.cjs` enforces legal Expedition support maxima, finite/unblocked native LOS geometry and active-actor membership/level before basic projectile testing. Its arrow helper compares enemy HP **after engagement at projectile release**, preventing pre-engagement HP scaling from posing as damage.
 - The original `class-passives.test.cjs` uses legal current Expedition maxima rather than inventing rank 5.
 - The original `ranger-max-range-goblin-response.test.cjs` exercises native level-4 arrows, legal Vale 350/400/440/449/450-unit lanes, and the real first-kill field admission helper. Its anchored-hit scenario was revised only after checking the newly merged design in [PR #521](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/521): **fresh damage while already anchored** opens tactical thinking with the existing cooldown and does not force an immediate chase. Pre-arrival damage, unhit holds, summons, captains and ringleaders remain protected, including the original and newly authored negative controls.
-- `tests/native-fixture-contracts.test.cjs` proves explicit failures on illegal Expedition names, invalid coordinates, fake targets and incorrect Ranger level, plus a real 450-unit arrow hit.
+- #965 retired the standalone helper test by owner request. Its fixed 450-unit shot crosses a Greenwood hickory. The shared prerequisites still apply to the Ranger and class-passive suites. The standalone invalid-input examples retired with that file. Solid cover is checked in `liquid-ranged-combat.test.cjs`.
 
 **Limitation:** the selected fixture work is representative and contract-based, not a claim that every historical game-state fixture in this large repository is now native.
 

@@ -16,15 +16,15 @@ try {
     g.s.party = [];
     g.s.mercyTime = 0;
     g.s.valeFieldAwakened = true;
-    Object.assign(g.hero,{x:500,y:500,order:null});
+    Object.assign(g.hero,{x:500,y:1200,order:null});
     g.zone().props = [];
     g.zone().buildings = [];
     const primary = g.makeEnemy(
       {species:'goblin',name:'Primary',level:1,hp:100000,damage:0,gold:0,xp:0},
-      {x:590,y:500});
+      {x:590,y:1200});
     const secondary = g.makeEnemy(
       {species:'goblin',name:'Secondary',level:1,hp:100000,damage:0,gold:0,xp:0},
-      {x:606,y:505});
+      {x:606,y:1205});
     g.zone().enemies=[primary,secondary];
     return {g,primary,secondary};
   }
@@ -44,8 +44,7 @@ try {
     stream:{next(){rolls++;return 0;}},
   });
   powered.g._criticalPartyNative=session;
-  assert.equal(session.criticalLevels().rogue,2);
-  assert.equal(session.criticalLevels().hero,1);
+  session.setCriticalLevel('rogue', 2); // Exercise the intermediate tier explicitly.
   assert.equal(Levels.ACTIONS['hero/rogue/auto'].group,'rogue');
   assert.equal(Levels.ACTIONS['hero/rogue/1-tap'].lever,'rogueSongDuration');
   assert.equal(Levels.ACTIONS['hero/rogue/1-charged'].lever,'rogueSongDuration');

@@ -76,10 +76,8 @@ async function capture(page,label) {
           assert(titleDialog.x >= 0 && titleDialog.x + titleDialog.width <= config.width + 1,
             config.name + ' title dialog stays within screen');
         }
-        // The first-use welcome already selected EN/ES. New Game now proceeds
-        // directly from mode to challenge and class, with no repeated language menu.
-        await page.getByRole('button',{name:/Normal/i}).first().click();
-        await page.getByRole('button',{name:config.spanish?'Muerte normal y recuperación en refugio':'Standard death and refuge recovery',exact:true}).click();
+        // The current title flow opens the unified class/challenge page directly.
+        // Normal with standard recovery is the default; choose a hero and Begin.
         if (config.phone && config.width > config.height) {
           const columns = await page.locator('#modal[data-view="class-select"] #modal-actions')
             .evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
@@ -93,6 +91,7 @@ async function capture(page,label) {
           assert(choice && choice.height >= 58, config.name + ' class choices remain finger-sized');
         }
         await page.getByRole('button',{name:/Palad[ií]n/i}).first().click();
+        await page.getByRole('button',{name:config.spanish?'Comenzar aventura':'Begin Adventure',exact:true}).click();
         await page.waitForFunction(()=>window.Prototype?.started &&
           document.querySelector('#title-screen')?.hidden &&
           document.querySelector('#scene-loading')?.hidden !== false,{timeout:60000});
@@ -100,15 +99,16 @@ async function capture(page,label) {
           const g=Prototype.game;
           g.tick=()=>{};
           g.enter('vale');
-          Object.assign(g.hero,{class:'ranger',x:600,y:900,hp:750,maxHp:1000,gold:42424,order:null});
+          Object.assign(g.hero,{class:'ranger',x:1100,y:600,hp:750,maxHp:1000,gold:42424,order:null});
+          g.s.discovered['npe:v1:combatIntro']=true; // post-introduction geometry fixture
           g.hero.skills=Array(8).fill(1);
-          g.s.party=[g.unit('archer',650,900)];
+          g.s.party=[g.unit('archer',1150,600)];
           g.zone().enemies=[];
           if(left){Prototype.input.select('phoneLayout','left-hand');document.body.dataset.phoneLayout='left-hand';}
           Prototype.updateHUD();
         },{left:!!config.left});
         for(let n=1;n<=8;n++) assert(await page.locator('#skill-'+n).isVisible(),config.name+' skill '+n+' must remain usable');
-        assert(await page.locator('#health-potion').isVisible(),config.name+' Ranger Heal command remains');
+        assert.equal(await page.locator('#health-potion, #quick-items').count(),0);
         // The balance must appear on the HP text row at every viewport, with no
         // additional dock height as the amount grows.
         const balance=page.locator('#hero-stats .hud-crowns');
@@ -160,13 +160,13 @@ async function capture(page,label) {
         assert(grownCrown.x>=grownDock.x&&grownCrown.x+grownCrown.width<=grownDock.x+grownDock.width+1,config.name+' six-digit balance fits the dock');
         await page.evaluate(()=>{Prototype.game.hero.gold=42424;Prototype.updateHUD();});
         const controls={};
-        for(const id of ['#hud','#menu-button','#skills','#joystick','#recall-button','#target-button','#touch-interact-button','#squad-button','#health-potion']) controls[id]=await box(page,id);
+        for(const id of ['#hud','#menu-button','#skills','#joystick','#recall-button','#target-button','#touch-interact-button','#squad-button']) controls[id]=await box(page,id);
         const m=controls['#menu-button'];assert(m,config.name+' Menu present');
         assert(m.x>=0&&m.y>=0&&m.x+m.width<=config.width+1&&m.y+m.height<=config.height+1,config.name+' Menu inside screen');
         if(config.phone){
           assert(m.width>=90&&m.height>=44,config.name+' readable touch Menu size');
-          assert((await page.locator('#menu-button').textContent()).toLowerCase().includes(config.spanish?'menú':'menu'),config.name+' localized Menu label present');
-          assert(!overlaps(m,controls['#hud']),config.name+' Menu and HP dock separate');
+          assert((await page.locator('#menu-button').getAttribute('aria-label')).toLowerCase().includes(config.spanish?'menú':'menu'),config.name+' localized accessible Menu label present');
+          assert(m.x>=hpDock.x && m.x+m.width<=hpDock.x+hpDock.width+1 && m.y>=hpDock.y && m.y+m.height<=hpDock.y+hpDock.height+1,config.name+' full hero menu action is inside the dock');
           assert(!overlaps(controls['#skills'],controls['#joystick']),config.name+' skill grid avoids joystick');
           assert(!overlaps(controls['#skills'],controls['#recall-button']),config.name+' skill grid avoids Recall');
           assert(!overlaps(controls['#skills'],controls['#target-button']),config.name+' skill grid avoids Target');
@@ -183,6 +183,23 @@ async function capture(page,label) {
         assert.equal(errors.length,0,config.name+' no page exceptions: '+errors.join(' | '));
         console.log('AZ_HUD_GEOMETRY '+config.name+' '+JSON.stringify(controls));
         await capture(page,config.name);
+        assert.equal(await page.locator('#menu-button #hero-stats').count(),1,'one real hero menu control');
+        for(const part of ['.hero-title', '.hp-count', '.hud-crowns']){
+          const control=page.locator('#hero-stats '+part);
+          if(config.phone) await control.tap(); else await control.click();
+          assert(await page.locator('#modal').isVisible(),config.name+' '+part+' opens Adventure');
+          await page.keyboard.press('Escape');
+          assert(await page.locator('#modal').isHidden(),config.name+' Escape closes Adventure');
+        }
+        if(!config.phone){
+          for(const key of ['Enter','Space']){
+            await page.locator('#menu-button').focus();
+            await page.keyboard.press(key);
+            assert(await page.locator('#modal').isVisible(),key+' opens Adventure from focused hero');
+            await page.keyboard.press('Escape');
+            assert(await page.locator('#modal').isHidden());
+          }
+        }
         if(config.phone) await page.locator('#menu-button').tap(); else await page.locator('#menu-button').click();
         assert(await page.locator('#modal').isVisible(),config.name+' Menu opens');
         if (config.phone && config.width > config.height) {
@@ -280,11 +297,8 @@ async function capture(page,label) {
       // Full campaign activation from a physically upright phone: game time
       // must advance, and rotating must not remount or pause the Campaign.
       await inside.locator('#title-new').tap();
-      await inside.getByRole('button',{name:/Normal/i}).first().tap();
-      await inside.getByRole('button',{
-        name:'Standard death and refuge recovery',exact:true,
-      }).tap();
       await inside.getByRole('button',{name:/Palad[ií]n/i}).first().tap();
+      await inside.getByRole('button',{name:'Begin Adventure',exact:true}).tap();
       await outer.waitForFunction(() =>
         document.querySelector('#phone-game-frame')?.contentWindow?.Prototype?.started,
         null,{timeout:90000});

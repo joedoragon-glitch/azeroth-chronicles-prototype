@@ -191,13 +191,13 @@ const server = http.createServer((req, res) => {
         form: document.querySelector('#skill-2').dataset.queuedForm,
       }));
     let cases = 0;
-    const hold = async (slot = 2, seconds = 0.27, id = 91) => {
+    const hold = async (slot = 2, seconds = 0.37, id = 91) => {
       await down(slot, id);
       await step(seconds);
       await up(slot, id);
     };
     for (const cls of ['paladin', 'mage', 'ranger'])
-      for (const seconds of [0, 0.27, 0.7]) {
+      for (const seconds of [0, 0.37, 0.7]) {
         await reset(cls);
         if (seconds) await hold(2, seconds);
         else await tap();
@@ -234,7 +234,7 @@ const server = http.createServer((req, res) => {
         if (charged) await hold(slot);
         else await tap(slot);
         await step(1);
-        if (charged) await step(0.66);
+        if (charged) await step((await page.evaluate(slot => Prototype.game.skillPreparationTime(slot), slot)) + 0.02);
         const casts = (await state()).casts;
         assert.equal(casts.length, 1, `slot ${slot}`);
         assert.equal(casts[0].charged, charged);
@@ -250,7 +250,7 @@ const server = http.createServer((req, res) => {
     // Hold across expiry: no normal release or charge preload.
     await reset('mage', 0.05);
     await down();
-    await step(0.24);
+    await step(0.34);
     assert.equal((await state()).casts.length, 0);
     await step(0.02);
     assert((await state()).queue[0].charged);
@@ -261,18 +261,18 @@ const server = http.createServer((req, res) => {
     cases++;
     await reset('mage', 0.05);
     await down();
-    await step(0.24);
+    await step(0.34);
     await up();
     await step(0.01);
     assert.equal((await state()).casts.length, 0, 'ambiguous release cancels');
     assert.equal((await state()).queue.length, 0);
     cases++;
     // Boundaries and forgiving long holds select exactly one matching form.
-    for (const seconds of [0.1, 0.2, 0.249, 0.25, 0.251, 0.4, 0.65, 0.9]) {
+    for (const seconds of [0.1, 0.29, 0.3, 0.349, 0.35, 0.351, 0.4, 0.65, 0.9]) {
       await reset('mage', 2);
       await hold(2, seconds);
-      const charged = seconds >= 0.25;
-      if (seconds >= 0.2 && !charged) {
+      const charged = seconds >= 0.35;
+      if (seconds >= 0.3 && !charged) {
         assert.equal((await state()).queue.length, 0);
         assert.equal((await state()).casts.length, 0);
         cases++;
@@ -297,14 +297,19 @@ const server = http.createServer((req, res) => {
     assert.equal((await state()).casts.length, 1);
     assert(!(await state()).casts[0].charged);
     cases++;
-    // Ready-skill manual tap/hold behavior remains unchanged.
+    // Ready-skill deliberate short hold commits full preparation.
     await reset('mage', 0);
     await tap();
     assert.equal((await state()).casts.length, 1);
     assert(!(await state()).casts[0].charged);
     await reset('mage', 0);
-    await hold(2, 0.26);
+    await hold(2, 0.36);
     assert.equal((await state()).casts.length, 0);
+    await step(0.28);
+    assert.equal((await state()).casts.length, 0, 'no early release');
+    await step(0.03);
+    assert.equal((await state()).casts.length, 1, 'short hold finishes automatically');
+    assert((await state()).casts[0].charged);
     await reset('mage', 0);
     await down();
     await step(0.66);
@@ -363,7 +368,7 @@ const server = http.createServer((req, res) => {
     await down(2, 91);
     await down(2, 92);
     await up(2, 92);
-    await step(0.27);
+    await step(0.37);
     assert((await state()).queue[0].charged);
     await up(2, 91);
     cases++;
@@ -426,7 +431,7 @@ const server = http.createServer((req, res) => {
     cases++;
     await reset();
     await page.keyboard.down('k');
-    await step(0.26);
+    await step(0.36);
     await page.keyboard.up('k');
     assert((await state()).queue[0].charged);
     cases++;
@@ -441,7 +446,7 @@ const server = http.createServer((req, res) => {
     await reset();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
-    await step(0.27);
+    await step(0.37);
     await page.mouse.up();
     assert((await state()).queue[0].charged);
     cases++;
@@ -461,7 +466,7 @@ const server = http.createServer((req, res) => {
         },
       ],
     });
-    await step(0.27);
+    await step(0.37);
     await touchSession.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     assert((await state()).queue[0].charged);
     await touchSession.detach();
@@ -497,7 +502,7 @@ const server = http.createServer((req, res) => {
     await step(0.02);
     assert.equal((await state()).queue.length, 0);
     cases++;
-    // Actual companion Heal button/key route queues one hero-directed request.
+    // Actual companion Heal keyboard shortcut queues one hero-directed request.
     await reset();
     await tap();
     await page.evaluate(() => {
@@ -507,12 +512,11 @@ const server = http.createServer((req, res) => {
       g.s.party.push(r);
       Prototype.updateHUD();
     });
-    assert(await page.locator('#health-potion').isEnabled());
-    await page.locator('#health-potion').click();
-    assert(await page.evaluate(() => !!Prototype.game.queuedRangerHeal()));
-    assert((await page.locator('#health-potion small').textContent()).includes('QUEUED'));
+    assert.equal(await page.locator('#health-potion').count(), 0);
     await page.keyboard.press('h');
-    await page.locator('#health-potion').click();
+    assert(await page.evaluate(() => !!Prototype.game.queuedRangerHeal()));
+    await page.keyboard.press('h');
+    await page.keyboard.press('h');
     await page.evaluate(() => {
       const g = Prototype.game;
       g.s.party.find((u) => u.type === 'archer').healCd = 0;
@@ -544,7 +548,7 @@ const server = http.createServer((req, res) => {
         g.s.party.push(r);
         Prototype.updateHUD();
       });
-      await page.locator('#health-potion').click();
+      await page.keyboard.press('h');
       if (cancel === 'recall') await page.locator('#recall-button').click();
       else await page.evaluate(() => Prototype.openMenu('Heal cancel', '', []));
       assert.equal(await page.evaluate(() => Prototype.game.queuedRangerHeal()), null);
@@ -556,9 +560,9 @@ const server = http.createServer((req, res) => {
     fs.mkdirSync(out, { recursive: true });
     await reset('ranger', 3);
     await tap();
-    await page.evaluate(() => (Prototype.game.hero.cd[3] = 3));
+    await page.evaluate(() => (Prototype.game.hero.chargedCd[3] = 3));
     await down(4);
-    await step(0.27);
+    await step(0.37);
     await up(4);
     await page.evaluate(() => {
       const g = Prototype.game,
@@ -567,7 +571,7 @@ const server = http.createServer((req, res) => {
       g.s.party.push(r);
       Prototype.updateHUD();
     });
-    await page.locator('#health-potion').click();
+    await page.keyboard.press('h');
     await page.screenshot({
       path: path.join(out, 'phone-queued-en.jpg'),
       type: 'jpeg',
@@ -593,9 +597,9 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => Prototype.closeMenu());
     await reset('ranger', 3);
     await tap();
-    await page.evaluate(() => (Prototype.game.hero.cd[3] = 3));
+    await page.evaluate(() => (Prototype.game.hero.chargedCd[3] = 3));
     await down(4);
-    await step(0.27);
+    await step(0.37);
     await up(4);
     await page.evaluate(() => {
       const g = Prototype.game,
@@ -604,8 +608,7 @@ const server = http.createServer((req, res) => {
       g.s.party.push(r);
       Prototype.updateHUD();
     });
-    await page.locator('#health-potion').click();
-    assert((await page.locator('#health-potion small').textContent()).includes('COLA'));
+    await page.keyboard.press('h');
     assert((await state()).label.includes('NORMAL\nCOLA'));
     assert((await page.locator('#skill-4 small').textContent()).includes('CARGADA\nCOLA'));
     await page.screenshot({

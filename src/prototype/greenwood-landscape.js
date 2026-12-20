@@ -1908,6 +1908,7 @@
           this.greenwoodWatermillScene(z);
           this.greenwoodRefinementScene(z);
           this.greenwoodCompositionFinish(z);
+          this.greenwoodTrailLabels?.(z);
         } finally {
           this.s.zone = previous;
         }

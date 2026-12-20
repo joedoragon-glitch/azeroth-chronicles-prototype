@@ -8,7 +8,10 @@ const assert = require('node:assert/strict'),
 
 // Run the actual browser script graph without CommonJS or a DOM. Domain modules
 // must install before Campaign is exported and keep all state on that instance.
-const context = vm.createContext({});
+function browserContext() {
+  return vm.createContext({ performance, document: { addEventListener() {} }, addEventListener() {} });
+}
+const context = browserContext();
 context.window = context;
 const engineIndex = inventory.scripts.indexOf('src/prototype/engine.js');
 assert(engineIndex > 0);
@@ -22,7 +25,7 @@ assert.equal(typeof context.Campaign, 'function');
 // The independent published audition page loads the same owners explicitly.
 // Execute its real scripts through engine export, so a missing owner fails here
 // instead of surfacing as a later audio-button timeout in a browser.
-const auditionContext = vm.createContext({});
+const auditionContext = browserContext();
 auditionContext.window = auditionContext;
 const auditionGraph = [
   ...fs
@@ -34,8 +37,10 @@ assert(auditionEngine > 0);
 const canonicalEngine = inventory.scripts.indexOf('src/prototype/engine.js');
 assert(canonicalEngine >= 0, 'authoritative campaign script inventory must include engine');
 const expectedEntryGraph = inventory.scripts.slice(0, canonicalEngine + 1)
+  // The listening room must not write the game startup recovery journal.
+  .filter((file) => file !== 'src/prototype/startup-diagnostics.js')
   .map((file) => path.resolve(__dirname, '..', file));
-// The standalone page must use the identical complete browser graph, not a
+// The standalone page must use the identical Campaign dependencies, not a
 // hand-maintained subset. This detects omitted/duplicate/misordered scripts
 // before any campaign/audio test attempts playback.
 assert.deepEqual(
@@ -64,7 +69,7 @@ for (const file of auditionGraph.slice(0, auditionEngine + 1))
   vm.runInContext(fs.readFileSync(file, 'utf8'), auditionContext, { filename: file });
 assert.equal(typeof auditionContext.Campaign.prototype.updateCinderRegularState, 'function');
 // Exercise the exact independent frozen-renderer Campaign graph too.
-const frozenContext = vm.createContext({});
+const frozenContext = browserContext();
 frozenContext.window = frozenContext;
 const frozenGraph = require('../scripts/perf-renderer-graph.cjs');
 for (const file of frozenGraph.campaign)

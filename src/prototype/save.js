@@ -104,6 +104,11 @@
     class Save {
       snapshot() {
         const out = clone(this.s);
+        // Scripted removals may have happened since the last combat step.
+        for (const u of [out.hero, ...out.party]) {
+          if (u.hp <= 0) { delete u.hpTarget; delete u.oathHeals; }
+          else if (u.hpTarget >= u.hp) delete u.hpTarget;
+        }
         out.recallActive = !!this.s.recallActive;
         if (out.recallActive)
           out.recallExpiresAt = Number.isFinite(this.s.recallExpiresAt)
@@ -180,6 +185,7 @@
                   timer: e.board.timer,
                 }
               : null;
+            if (e.hp <= 0 || e.hpTarget >= e.hp) delete e.hpTarget;
             this.clearEncounterState(e, [out.hero, ...out.party]);
             if (board && out.phase !== 'peace') e.board = board;
             e.telegraph = null;
@@ -200,8 +206,12 @@
                 !((['thorn', 'cindermaw'].includes(e.family) && e.type === 'boss') || e.veraEscort)
               )
                 Object.assign(e, e.home);
-              e.hp = e.maxHp;
-              e.heroParticipated = false;
+              // Preserve the countdown through a save. Ordinary settled
+              // enemies keep the established encounter reset contract.
+              if (e.hpTarget == null) {
+                e.hp = e.maxHp;
+                e.heroParticipated = false;
+              }
               e.mercyProvoked = false;
             }
           }
@@ -461,6 +471,17 @@
         const finite = (v, min, max) => {
           if (!Number.isFinite(v) || v < min || v > max) throw Error('Invalid save number');
         };
+        const checkRolling = (u) => {
+          if (u.hpTarget !== undefined) finite(u.hpTarget, 0, u.hp);
+          if (u.oathHeals === undefined) return;
+          if (!Array.isArray(u.oathHeals) || u.oathHeals.length > 2)
+            throw Error('Invalid oath healing');
+          for (const h of u.oathHeals) {
+            finite(h?.remaining, 0, 1e9);
+            finite(h?.seconds, Number.MIN_VALUE, 5);
+          }
+        };
+        checkRolling(s.hero);
         if (s.treasuryRecovery === undefined) s.treasuryRecovery = {};
         if (
           !s.treasuryRecovery ||
@@ -604,7 +625,7 @@
         if ((s.hero.shieldStance || 0) > 0)
           s.hero.cd[2] = Math.max(
             s.hero.cd[2],
-            R.balance.skills.cooldowns[3] *
+            (s.hero.class === 'paladin' ? R.heroTactics.paladin.shield.recovery : R.balance.skills.cooldowns[3]) *
               (1 -
                 (R.resourceMode.manaEnabled
                   ? 0
@@ -825,6 +846,8 @@
             if (e.rematchTier !== undefined &&
                 (!Number.isInteger(e.rematchTier) || e.rematchTier < 0 || e.rematchTier > 2))
               throw Error('Invalid rematch tier');
+            checkRolling(e);
+            if (e.hpRollLeftAt !== undefined) finite(e.hpRollLeftAt, 0, s.time);
             if (e.hp > e.maxHp || !e.home) throw Error('Invalid enemy health');
             if (e.surrendered !== undefined &&
                 (e.surrendered !== true || !e.neutral || e.hp <= 0 || !e.deathPaid ||
@@ -903,6 +926,11 @@
             s.rogueCharmRng > 4294967295)
         )
           throw Error('Invalid Charm RNG state');
+        // Optional v4 addition; saves predating hard pity start at zero.
+        if (s.rogueCharmFailures === undefined) s.rogueCharmFailures = 0;
+        if (!Number.isInteger(s.rogueCharmFailures) ||
+            s.rogueCharmFailures < 0 || s.rogueCharmFailures > 7)
+          throw Error('Invalid Charm failure counter');
         // Legacy v4 campaigns have no nickname rotation yet.
         // Older version-4 runs retain the published default.
         s.rogueFallenCharmSlotPolicy ??= 'release';
@@ -1080,6 +1108,7 @@
             'carry',
           ])
             finite(u[f], 0, 1e9);
+          checkRolling(u);
           if (u.hp > u.maxHp || !Array.isArray(u.supportEffects) || u.supportEffects.length > 20)
             throw Error('Invalid companion health');
           for (const e of u.supportEffects) {
@@ -1286,11 +1315,39 @@
           if (z.awakenedGuardWave !== undefined && z.awakenedGuardWave !== s.awakeningLevel)
             throw Error('Invalid guardian return level');
         if (s.hero.slow !== undefined) finite(s.hero.slow, 0, 60);
+        // Optional v4 fields. Keep legacy cooldowns as saved and validate
+        // pending decisions without advancing either critical stream.
+        const validClock = /^(?:(?:tap|hold)[0-7]|basicCd|cd|specialCd|skill[123]Cd|skillNightCd|skillGlobalCd|healCd|manaCd|survivalCd|charmSupportCd|supportHealCd|hybridSelfHealCd|anastylosisCd|sabotageCd|rogue)$/;
+        const checkControl = (unit, cap) => {
+          if (unit.dizzy !== undefined) finite(unit.dizzy, 0, 60);
+          if (unit.dizzyStacks !== undefined &&
+              (!Number.isSafeInteger(unit.dizzyStacks) || unit.dizzyStacks < 0 || unit.dizzyStacks > cap))
+            throw Error('Invalid Dizzy stacks');
+          if (unit.slowStacks !== undefined &&
+              (!Number.isSafeInteger(unit.slowStacks) || unit.slowStacks < 0))
+            throw Error('Invalid Slow stacks');
+          for (const field of ['controlRolls', 'dizzyDebt']) {
+            const data = unit[field];
+            if (data === undefined) continue;
+            if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid control state');
+            for (const [key, value] of Object.entries(data)) {
+              if (!validClock.test(key)) throw Error('Invalid control timer');
+              if (field === 'dizzyDebt') finite(value, 0, Number.MAX_SAFE_INTEGER);
+              else {
+                if (!value || typeof value.critical !== 'boolean') throw Error('Invalid pending critical');
+                finite(value.chance, 0, 1);
+              }
+            }
+          }
+        };
+        for (const unit of [s.hero, ...s.party]) checkControl(unit, Campaign.rules.cooldownBalance.partyDizzyMaxStacks);
+        for (const z of Object.values(s.zones))
+          for (const unit of z.enemies || []) checkControl(unit, Campaign.rules.cooldownBalance.enemyDizzyMaxStacks);
         // Optional v4 condition detail; older saves simply use ordinary Slow.
         for (const unit of [s.hero, ...s.party])
           if (unit.rogueSlow !== undefined) {
             finite(unit.rogueSlow, 0, 60);
-            unit.rogueSlow = Math.min(unit.rogueSlow, unit.slow || 0);
+            unit.rogueSlow = Math.min(unit.rogueSlow, Math.max(unit.slow || 0, unit.dizzy || 0));
           }
         if (s.refugeSite) {
           if (

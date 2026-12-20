@@ -20,7 +20,7 @@ function arena(cls = 'paladin', count = 1) {
   const g = new Campaign('normal', cls, () => 0.9);
   g.s.mercyTime = 0;
   g.s.valeFieldAwakened = true;
-  Object.assign(g.hero, { x: 500, y: 500, hp: g.hero.maxHp, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, hp: g.hero.maxHp, order: null });
   g.s.party = [];
   g.zone().props = [];
   g.zone().buildings = [];
@@ -28,7 +28,7 @@ function arena(cls = 'paladin', count = 1) {
     const e = g.makeEnemy(
       { species: 'goblin', name: 'Skill 1 test foe', level: 1,
         hp: 10000, damage: 0, gold: 0, xp: 0 },
-      { x: 585 + i * 30, y: 500 },
+      { x: 585 + i * 30, y: 1200 },
     );
     e.aggro = true;
     e.returning = false;
@@ -44,13 +44,13 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const { g, enemies: [e] } = arena(cls);
   const reduction = checkLevelOneReduction(g, cls);
   assert(g.cast(1, e.id, true), cls + ' charged Skill 1');
-  close(g.hero.cd[0], 3 * (1 - reduction));
-  close(g.hero.chargedCd[0], { paladin: 8, mage: 7, ranger: 8 }[cls] * (1 - reduction));
+  close(g.hero.cd[0], cls === 'mage' ? 3 * (1 - reduction) : 0);
+  close(g.hero.chargedCd[0], { paladin: 5, mage: 7, ranger: 8 }[cls] * (1 - reduction));
   assert(!g.cast(1, e.id, true), 'cannot charge again while either timer is busy');
   g.hero.cd[0] = 0;
   const oldLock = g.hero.chargedCd[0];
   assert(g.cast(1, e.id, false), 'promoted Tap returns during longer charged cooldown');
-  close(g.hero.cd[0], 3 * (1 - reduction));
+  close(g.hero.cd[0], (cls === 'paladin' ? 2 : 3) * (1 - reduction));
   close(g.hero.chargedCd[0], oldLock);
   // A separate automatic combo must never change either activated timer.
   g.hero.basicCd = 0;
@@ -120,7 +120,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const { g, enemies: [e] } = arena('mage');
   g.hero.skills[1] = 1;
   assert(g.cast(2, e.id, true), 'existing charged Skill 2');
-  close(g.hero.cd[1], 3);
+  close(g.hero.cd[1], 0); // Owner-approved independent Frost forms.
   close(g.hero.chargedCd[1], 6);
   g.hero.cd[1] = 0;
   assert(g.cast(2, e.id, false), 'normal Skill 2 usable during charged recovery');
@@ -131,12 +131,12 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const { g, enemies: [e] } = arena('paladin');
   g.hero.skills[2] = 1;
   assert(g.cast(3, e.id, true), 'charged Shield Bash');
-  close(g.hero.cd[2], 8);
-  close(g.hero.chargedCd[2], 20);
+  close(g.hero.cd[2], 0);
+  close(g.hero.chargedCd[2], 14);
   g.hero.cd[2] = 0;
   assert(g.cast(3), 'normal Shield Stance available before charged Bash');
   assert(g.hero.shieldStance > 0);
-  close(g.hero.chargedCd[2], 20);
+  close(g.hero.chargedCd[2], 14);
 }
 
 {
@@ -159,3 +159,81 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
 }
 
 console.log('PASS stage 1 Skill 1 forms, cooldown asymmetry, cross, beam, hawk, Shield Stance and v4 timers');
+
+/* Owner-approved beginner Paladin: assisted Cross, independent clocks and
+ * contact-only native Concussion. Native terrain and target admission remain. */
+for (const rank of [1, 8]) {
+  const { g, enemies: [e] } = arena('paladin');
+  g.hero.skills[0] = rank;
+  const normal = g.skillCooldown(1), charge = g.skillCooldown(1, true);
+  close(normal, 2);
+  close(charge, 5);
+  close(g.skillPreparationTime(1), 0.65);
+  const hp = g.targetHp(e);
+  assert(g.cast(1, e.id, false));
+  const projectile = g.s.projectiles.find(p => p.source === 'hero' && p.slot === 1);
+  assert(projectile);
+  close(projectile.concussionSeconds, 1.5 + 0.2 * (rank - 1));
+  assert(!g.concussionActive(e), 'no debuff at launch');
+  for (let i = 0; i < 20 && g.targetHp(e) >= hp; i++) g.updateProjectiles(0.025);
+  assert(g.targetHp(e) < hp, 'actual holy projectile contact');
+  assert(g.concussionActive(e), 'eligible contact inflicts Concussion');
+  close(g._concussions.get(e).until - g.s.time, projectile.concussionSeconds);
+  assert(!g.applyConcussion(e, 10, true), 'native grace prevents immediate reapplication');
+  assert(g.cast(1, undefined, true), 'Cross can release while tap cools');
+  close(g.hero.cd[0], normal);
+  close(g.hero.chargedCd[0], charge);
+}
+{
+  const { g, enemies: [near, far] } = arena('paladin', 2);
+  far.x = 730;
+  far.home = { x: far.x, y: far.y };
+  g.manualHeroTargetId = far.id;
+  g.manualHeroTargetZone = g.zoneId;
+  g.manualHeroTargetLocked = true;
+  g.s.heroTarget = far.id;
+  assert.equal(g.radiantCrossAim().id, far.id, 'out-of-range deliberate selection takes priority over a nearer foe');
+  assert(!g.radiantCrossCanHit(far));
+  assert(g.route(g.hero, far).length, 'real approach route exists');
+  assert(g.cast(1, undefined, true));
+  assert.equal(g.hero.order?.type, 'skill-approach');
+  assert.equal(g.hero.order.id, far.id);
+  assert.equal(g.hero.chargedCd[0], 0, 'no cooldown before reaching the target');
+  assert.equal(g.selectedHeroTarget()?.id, far.id);
+  assert.equal(g.s.heroTarget, far.id);
+  g.updateEnemies = g.updateParty = g.updatePacks = g.updateElites = g.updateNight = () => {};
+  g.tick(0.05, { x: -1, y: 0 });
+  assert.equal(g.hero.order, null, 'manual movement cancels approach');
+  assert.equal(g.hero.chargedCd[0], 0, 'cancelled pursuit spends nothing');
+  assert(g.cast(1, undefined, true), 'new deliberate command can approach again');
+  for (let i = 0; i < 180 && g.hero.chargedCd[0] <= 0; i++) g.tick(1 / 60, { x: 0, y: 0 });
+  assert(g.hero.chargedCd[0] > 0, 'approach releases when in effective reach');
+  assert.equal(g.hero.order, null);
+  assert.equal(g.selectedHeroTarget()?.id, far.id);
+}
+{
+  const { g, enemies: [e] } = arena('paladin');
+  e.x = 730;
+  e.home = { x: e.x, y: e.y };
+  assert(g.line(g.hero, e), 'unselected approach fixture visible');
+  assert.equal(g.radiantCrossAim()?.id, e.id);
+  assert(g.cast(1, undefined, true), 'unselected nearby enemy can be approached');
+  assert.equal(g.hero.order?.id, e.id);
+  assert.equal(g.hero.chargedCd[0], 0);
+  e.hp = 0;
+  g.tick(0.05, { x: 0, y: 0 });
+  assert.equal(g.hero.order, null, 'lost enemy cancels approach');
+  assert.equal(g.hero.chargedCd[0], 0);
+}
+{
+  const { g, enemies: [a, b] } = arena('paladin', 2);
+  g.manualHeroTargetId = b.id;
+  g.manualHeroTargetZone = g.zoneId;
+  g.manualHeroTargetLocked = true;
+  g.s.heroTarget = b.id;
+  assert.equal(g.radiantCrossAim().id, b.id, 'eligible selection takes priority');
+  g.zone().enemies = [];
+  assert(!g.cast(1, undefined, true), 'empty field rejects');
+  assert.equal(g.hero.chargedCd[0], 0);
+}
+console.log('PASS Paladin beginner Skill 1 independent recovery, native Concussion, assisted Cross and empty-field rejection');

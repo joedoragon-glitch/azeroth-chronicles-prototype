@@ -386,15 +386,18 @@
         if (!isMinister(e)) return previous.bossAttackWeights.call(this, e, target, allowRepeat);
         const plans = R.attacks.cindermaw,
           d = dist(e, target),
-          wounded = this.cinderAllies(e, 360).some((u) => u.hp < u.maxHp),
+          wounded = this.cinderAllies(e, 360).some((u) => this.targetHp(u) < u.maxHp),
           cap = this.bossSummonCap(e);
         return plans.map((p, i) => {
+          if (this.magePlanSuppressed(e, p)) return 0;
           if (!allowRepeat && e.lastAttackIndex === i) return 0;
           if (e.cinderDelegation) return 0;
           if (e.cinderCordon && ![2, 6].includes(i)) return 0;
           if (i === 0 && !this.cinderGapPlan(e, target)) return 0;
-          if (i === 1 && !this.clearSegment(e, target, 15)) return 0;
-          if (i === 3 && !this.cinderSealPlan(e, target)) return 0;
+          const offensiveTarget = [1, 3].includes(i) && this.enemyTauntTargetAllowed(e)
+            ? this.bossAttackTarget(e, target, i) : target;
+          if (i === 1 && !this.clearSegment(e, offensiveTarget, 15)) return 0;
+          if (i === 3 && !this.cinderSealPlan(e, offensiveTarget)) return 0;
           if (
             i === 2 &&
             (!this.cinderAllies(e, p.radius).length || (e.cinderProtectionCd || 0) > 0)
@@ -411,9 +414,9 @@
           return weight;
         });
       }
-      bossAttackTarget(e, fallback = this.hero, index = 0) {
+      bossAttackTarget(e, fallback = this.hero, index = 0, allowTaunt = true) {
         if (isMinister(e) && index === 4) return this.cinderHealthiest(e) || fallback;
-        return previous.bossAttackTarget.call(this, e, fallback, index);
+        return previous.bossAttackTarget.call(this, e, fallback, index, allowTaunt);
       }
       buildBossAttack(e, index, target, includeTrue = true) {
         if (!isMinister(e) || index === 6)
@@ -481,7 +484,7 @@
       }
       damage(unit, amount, source = 'hero', options = null) {
         const protectedState = this.cinderProtection(unit),
-          before = unit?.hp,
+          before = unit && this.targetHp(unit),
           hero = this.hero,
           zone = this.zoneId,
           deaths = this.s.statistics.deaths,
@@ -492,7 +495,7 @@
             source,
             options,
           );
-        const lost = Math.max(0, (before || 0) - (unit?.hp || 0));
+        const lost = Math.max(0, (before || 0) - (unit ? this.targetHp(unit) : 0));
         if (!protectedState || !result || !lost || interrupted(this, hero, zone, deaths))
           return result;
         const { owner } = protectedState,
@@ -517,7 +520,7 @@
         cast.last[source] = this.s.time;
         const landed = this.hitParty(
           attacker,
-          owner.damage * p.retaliationCoefficient,
+          this.weakenedEnemyDamage(owner) * p.retaliationCoefficient,
           0,
           owner.id,
         );
@@ -616,8 +619,11 @@
           const duration = this.worldBossEffect(a, a.duration, 'wardDuration');
           e.cinderProtectionCast = { until: this.s.time + duration, reactions: 0, last: {} };
           e.cinderProtectionCd = a.protectionCooldown;
-          for (const u of protectedAllies)
+          this.cleanseWeaken(e, 2);
+          for (const u of protectedAllies) {
+            this.cleanseWeaken(u, 2);
             u.cinderGuard = { owner: e.id, until: this.s.time + duration };
+          }
         } else if (a.cinderMechanic === 'seals') {
           this.cinderCriticalAction(e, a);
           return previous.resolveAttack.call(this, e);
@@ -632,21 +638,21 @@
           if (!target || target.hp <= 0 || dist(target, a) > a.radius || !this.line(e, target))
             return;
           this.cinderCriticalAction(e, a);
-          const hp = target.hp;
+          const hp = this.targetHp(target);
           this.hitParty(
-            target, this.worldBossEffect(a, e.damage * a.coefficient, 'damage'), 0, e.id,
+            target, this.worldBossEffect(a, this.weakenedEnemyDamage(e) * a.coefficient, 'damage'), 0, e.id,
           );
           if (interrupted(this, hero, zone, deaths) || !alive(e) || !e.aggro) return;
-          const actual = Math.max(0, hp - target.hp);
+          const actual = Math.max(0, hp - this.targetHp(target));
           if (!actual) return;
           const recipient = this.cinderAllies(e, a.allyRange)
-            .filter((u) => u.hp < u.maxHp)
+            .filter((u) => this.targetHp(u) < u.maxHp)
             .sort(
-              (u, v) => u.hp / u.maxHp - v.hp / v.maxHp || u.hp - v.hp || this.idOrder(u, v),
+              (u, v) => this.targetHp(u) / u.maxHp - this.targetHp(v) / v.maxHp || this.targetHp(u) - this.targetHp(v) || this.idOrder(u, v),
             )[0];
           if (recipient) {
-            const amount = Math.min(actual, recipient.maxHp - recipient.hp);
-            recipient.hp += amount;
+            const amount = Math.min(actual, recipient.maxHp - this.targetHp(recipient));
+            this.healHp(recipient, amount);
             this.event('heal', {
               x: recipient.x,
               y: recipient.y,
@@ -875,8 +881,8 @@
           const landed = this.hitParty(
             unit,
             final
-              ? this.worldBossEffect(c, e.damage * p.blastCoefficient, 'damage')
-              : e.damage * p.coefficient,
+              ? this.worldBossEffect(c, this.weakenedEnemyDamage(e) * p.blastCoefficient, 'damage')
+              : this.weakenedEnemyDamage(e) * p.coefficient,
             0,
             e.id,
           );
@@ -941,7 +947,7 @@
           m.hits.push(key);
           if (m.cinderMotion === 'distraint') this.cinderStripTemporaryDefense(unit);
           this.hitParty(
-            unit, this.worldBossEffect(m, e.damage * m.coefficient, 'damage'), 0, e.id,
+            unit, this.worldBossEffect(m, this.weakenedEnemyDamage(e) * m.coefficient, 'damage'), 0, e.id,
           );
           if (interrupted(this, hero, zone, deaths)) return;
         }

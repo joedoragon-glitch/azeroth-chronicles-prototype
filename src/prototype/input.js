@@ -94,8 +94,9 @@
       bindings: { ...defaults },
       preset: 'right',
       phoneLayout: 'two-thumb',
-      joystickMode: 'fixed',
-      hudStyle: 'classic',
+      joystickMode: 'floating',
+      hudRevision: 1,
+      hudStyle: 'adaptive',
       touchMove: true,
       mouseMove: false,
     };
@@ -138,10 +139,16 @@
           preferences.preset = detectPreset(preferences.bindings);
         }
         preferences.phoneLayout = saved.phoneLayout === 'left-hand' ? 'left-hand' : 'two-thumb';
-        preferences.joystickMode = saved.joystickMode === 'floating' ? 'floating' : 'fixed';
-        preferences.hudStyle = saved.hudStyle === 'adaptive' ? 'adaptive' : 'classic';
+        // Upgrade once. A subsequent explicit Classic selection is intentional.
+        if (saved.hudRevision === 1 && saved.hudStyle === 'classic')
+          preferences.hudStyle = 'classic';
         preferences.touchMove = saved.touchMove !== false;
         preferences.mouseMove = saved.mouseMove === true;
+        if (saved.hudRevision !== 1 || saved.joystickMode !== 'floating' ||
+            saved.hudStyle !== preferences.hudStyle)
+          storage.setItem(preferenceKey, JSON.stringify({
+            ...saved, hudRevision: 1, joystickMode: 'floating', hudStyle: preferences.hudStyle,
+          }));
       }
     } catch (_) {}
     function persist() {
@@ -200,9 +207,9 @@
         if (name === 'phoneLayout')
           preferences.phoneLayout = value === 'left-hand' ? value : 'two-thumb';
         else if (name === 'joystickMode')
-          preferences.joystickMode = value === 'floating' ? 'floating' : 'fixed';
+          preferences.joystickMode = 'floating';
         else if (name === 'hudStyle')
-          preferences.hudStyle = value === 'adaptive' ? 'adaptive' : 'classic';
+          preferences.hudStyle = value === 'classic' ? 'classic' : 'adaptive';
         else if (name === 'touchMove' || name === 'mouseMove') preferences[name] = value === true;
         persist();
       },
@@ -229,22 +236,19 @@
 
   // Presentation-only floating touch geometry. The existing game tick still
   // receives the same x/y vector; no movement, pathfinding or speed rules change.
-  function floatingJoystickVector(start, point, radius, deadZone = 10) {
+  const joystickDeadZone = 7;
+  function floatingJoystickVector(start, point, radius, deadZone = joystickDeadZone) {
     const dx = point.x - start.x, dy = point.y - start.y;
     const distance = Math.hypot(dx, dy);
     if (!Number.isFinite(distance) || distance <= deadZone) return { x: 0, y: 0 };
     const factor = Math.max(1, distance / Math.max(1, radius));
     return { x: dx / radius / factor, y: dy / radius / factor };
   }
-  function floatingJoystickZone(point, viewport, obstacles = []) {
-    const width = Math.min(200, viewport.width * 0.43);
-    const height = Math.min(160, Math.max(116, viewport.height * 0.26));
-    if (!(point.x >= 0 && point.x <= width && point.y >= viewport.height - height &&
-          point.y <= viewport.height)) return false;
-    // Use actual onscreen button rectangles for both handedness layouts.
-    return !obstacles.some((rect) =>
-      point.x >= rect.x - 10 && point.x <= rect.x + rect.width + 10 &&
-      point.y >= rect.y - 10 && point.y <= rect.y + rect.height + 10);
+  // Called only for a contact that hit the world canvas. Browser hit testing
+  // gives actual HUD buttons priority, including during adaptive transitions.
+  function floatingJoystickZone(point, viewport) {
+    return point.x >= 0 && point.x <= viewport.width * 0.40 &&
+      point.y >= viewport.height * 0.20 && point.y <= viewport.height;
   }
   // HUD presentation is a separate, pure classifier. It never changes action
   // validity, movement or combat state. The previous snapshot implements
@@ -329,7 +333,7 @@
     };
   }
   const api = { create, createSkillQueue, actions, defaults, presets, preferenceKey, requestMove,
-    floatingJoystickVector, floatingJoystickZone, adaptiveHudLowHealth, adaptiveHudPresentation };
+    joystickDeadZone, floatingJoystickVector, floatingJoystickZone, adaptiveHudLowHealth, adaptiveHudPresentation };
   if (typeof module !== 'undefined') module.exports = api;
   else root.PrototypeInput = api;
 })(typeof window !== 'undefined' ? window : globalThis);

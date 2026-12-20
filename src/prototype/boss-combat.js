@@ -9,7 +9,7 @@
       // Hybrid ranged defense never changes saved actor fields or Rogue cadence.
       hybridSpacing = new WeakMap(),
       leaderAuraFrames = new WeakMap();
-    const noLeaderAura = Object.freeze({ criticalChancePoints: 0, basicFrequencyPercent: 0 });
+    const noLeaderAura = Object.freeze({ criticalChancePoints: 0, basicFrequencyPercent: 0, powerPercent: 0 });
     class BossCombat {
       fieldBossOpenDirections(point) {
         const cfg = R.fieldBossMobility;
@@ -103,7 +103,7 @@
             !e.rangedAim &&
             !e.supportHeal &&
             !e.sequence?.length &&
-            !(e.slow > 0);
+            !(e.slow > 0 || e.dizzy > 0);
         state.confined = confined ? state.confined + elapsed : 0;
         state.stalled = pursuing && travel < cfg.minimumProgress ? state.stalled + elapsed : 0;
         state.x = e.x;
@@ -336,11 +336,11 @@
           return;
         const cfg = R.snapshotPassives.mine,
           amount = Math.min(
-            e.maxHp - e.hp,
+            e.maxHp - this.targetHp(e),
             e.maxHp * cfg.repairFraction[e.form === 'true' ? 'true' : 'normal'],
           );
         if (amount <= 0) return;
-        e.hp += amount;
+        this.healHp(e, amount);
         e.passiveRepairReadyAt = this.s.time + cfg.repairCooldown;
         this.event('heal', {
           x: e.x,
@@ -373,26 +373,26 @@
                 u.species === 'ashbeast' &&
                 dist(u, e) <= cfg.radius,
             )
-            .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
+            .sort((a, b) => this.targetHp(a) / a.maxHp - this.targetHp(b) / b.maxHp);
           const form = e.form === 'true' ? 'true' : 'normal';
-          if (e.hp < e.maxHp * cfg.threshold) {
+          if (this.targetHp(e) < e.maxHp * cfg.threshold) {
             const budget = e.maxHp * cfg.bossHealCap[form] - (e.passiveRegenTotal || 0),
               heal = Math.max(
                 0,
                 Math.min(
-                  e.maxHp - e.hp,
+                  e.maxHp - this.targetHp(e),
                   e.maxHp * (allies.length ? cfg.bossRegen[form] : cfg.soloRegen[form]) * dt,
                   budget,
                 ),
               );
             if (heal > 0) {
-              e.hp += heal;
+              this.healHp(e, heal);
               e.passiveRegenTotal = (e.passiveRegenTotal || 0) + heal;
             }
           }
           for (const ally of allies.slice(0, cfg.allyCap))
-            if (ally.hp < ally.maxHp)
-              ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * cfg.allyRegen[form] * dt);
+            if (this.targetHp(ally) < ally.maxHp)
+              this.healHp(ally, ally.maxHp * cfg.allyRegen[form] * dt);
         }
       }
       abyssFlightLegs(e, target, sign = 1) {
@@ -488,8 +488,11 @@
       }
 
       clearEncounterState(e, units = [this.hero, ...this.s.party]) {
+        this.clearMageSuppression(e);
         mobility.delete(e);
         returns.delete(e);
+        this.clearWeaken(e);
+        this.clearRogueEnemyConditions(e);
         for (const u of units) {
           if (u.keeperHeld === e.id) delete u.keeperHeld;
           if (e.deathRoll?.victim === (u === units[0] ? 'hero' : u.id)) delete u.deathRollHeld;
@@ -534,6 +537,7 @@
           'weakenFraction',
           'fractureUntil',
           'fractureFraction',
+          'mageFractures',
           'passiveAerialUntil',
           'passiveRepairReadyAt',
           'passiveVeteranUntil',
@@ -615,7 +619,7 @@
             )
               wetSeconds = Math.max(wetSeconds, Math.min(dt, h.life));
           const rate = R.marchesPassives.groundwaterRecharge[e.form === 'true' ? 'true' : 'normal'];
-          e.hp = Math.min(e.maxHp, e.hp + e.maxHp * rate * wetSeconds);
+          this.healHp(e, e.maxHp * rate * wetSeconds);
         }
       }
 
@@ -636,7 +640,7 @@
           e.type === 'boss' &&
           e.family === 'archive' &&
           !e.emergencyStabilizationUsed &&
-          e.hp <= e.maxHp * R.marchesPassives.emergencyStabilization.threshold
+          this.targetHp(e) <= e.maxHp * R.marchesPassives.emergencyStabilization.threshold
         ) {
           const p = R.marchesPassives.emergencyStabilization[e.form === 'true' ? 'true' : 'normal'];
           e.emergencyStabilizationUsed = true;
@@ -1119,7 +1123,7 @@
           R.rangedEnemyCombat.retreatSpeed *
             this.mountedMovementFactor(e) *
             (e.form === 'ringleader' ? R.rangedEnemyCombat.ringleaderRetreatMultiplier : 1) *
-            (e.slow > 0 ? 0.5 : 1) *
+            (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
             this.nightTempo(),
           dt,
         );
@@ -1176,7 +1180,7 @@
               this.mountedMovementFactor(e) *
               (e.form === 'ringleader'
                 ? R.rangedEnemyCombat.ringleaderRetreatMultiplier : 1) *
-              (e.slow > 0 ? 0.5 : 1) *
+              (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
               this.nightTempo(),
             dt,
           );
@@ -1209,22 +1213,22 @@
         // withdrawal cast. Neither Silence stops the normal covering basic
         // selected below this block.
         if (!this.mageSilenceActive(e) && !this.rogueEnemySilenced(e) &&
-            visible && e.cd <= 0) {
+            visible && this.ordinaryReady(e, 'cd')) {
           if (
             (e.captain || e.roomCaptain) &&
-            e.specialCd <= 0 &&
+            this.ordinaryReady(e, 'specialCd') &&
             gap < (this.captainProfile(e)?.specialRange || 420)
           )
-            skill = this.startCaptainAttack(e, target, true);
+            skill = this.startCaptainAttack(e, target, true, e.cd > 0 || e.specialCd > 0);
           else if (
             e.type === 'boss' &&
             gap < R.bossCadence.specialRange &&
             (!e.basicDue || gap > 200)
           )
-            skill = this.startAttack(e, bossTarget, null, true);
+            skill = this.startAttack(e, bossTarget, null, true, e.cd > 0);
           else if (
             e.nightOnly &&
-            e.species === 'wraith' &&
+            e.species === 'wraith' && e.cd <= 0 &&
             e.specialCd <= 0 &&
             gap < R.nightEnemyCombat.wraith.radius
           )
@@ -1274,7 +1278,8 @@
         return unit.form === 'ringleader' ? 1 : 0;
       }
       enemyLeaderAuraRank(unit) {
-        if (!unit || !(unit.hp > 0) || unit.neutral || unit.returning) return -1;
+        if (!unit || !(unit.hp > 0) || unit.hpTarget === 0 || unit.neutral || unit.surrendered ||
+            unit.returning || unit.thornReturn || unit.cinderReturn) return -1;
         return this.enemyLeaderAuraTier(unit);
       }
       enemyLeaderAuraIndex() {
@@ -1294,10 +1299,10 @@
       }
       enemyLeaderAuraBonuses(unit) {
         const rank = this.enemyLeaderAuraRank(unit);
-        if (this.peace || rank < 0 || rank >= R.enemyLeaderAura.length) return noLeaderAura;
+        if (this.s.mode === 'arena' || this.peace || rank < 0 || rank >= R.enemyLeaderAura.length) return noLeaderAura;
         const index = this.enemyLeaderAuraIndex();
         if (!index.members.has(unit)) return noLeaderAura;
-        let seen = 0, chance = 0, frequency = 0;
+        let seen = 0, chance = 0, frequency = 0, powerPercent = 0;
         const superiorMask = ((1 << (R.enemyLeaderAura.length + 1)) - 1) &
           ~((1 << (rank + 1)) - 1);
         for (const leader of index.leaders) {
@@ -1308,12 +1313,13 @@
             dy = leader.y - unit.y;
           if (dx * dx + dy * dy <= aura.radius * aura.radius) {
             seen |= 1 << superior;
+            powerPercent += aura.powerPercent;
             chance += aura.criticalChancePoints;
             frequency += aura.basicFrequencyPercent;
             if (seen === superiorMask) break;
           }
         }
-        return seen ? { criticalChancePoints: chance / 100, basicFrequencyPercent: frequency / 100 } : noLeaderAura;
+        return seen ? { powerPercent, criticalChancePoints: chance / 100, basicFrequencyPercent: frequency / 100 } : noLeaderAura;
       }
       enemyLeaderAuraBonus(unit, effect = 'criticalChancePoints') {
         return this.enemyLeaderAuraBonuses(unit)[effect];
@@ -1342,13 +1348,16 @@
           ? this._criticalWorldNative.enhance(receipt, seconds, 'healTempo')
           : seconds;
       }
+      worldSecondary(receipt, current, lever) {
+        return this._criticalWorldNative?.secondary?.(receipt, current, lever) ?? current;
+      }
       worldCriticalSlowSeconds(receipt, seconds) {
-        return receipt?.critical
-          ? this._criticalWorldNative.enhance(receipt, seconds, 'slowDuration')
-          : seconds;
+        return this.worldSecondary(receipt, seconds, 'slowDuration');
       }
       worldBossEffect(a, current, lever, bounds) {
         const receipt = a?.criticalExecution;
+        if (lever === 'slowDuration' || lever === 'pushDistance')
+          return this.worldSecondary(receipt, current, lever);
         return receipt?.critical && receipt.effect?.lever === lever
           ? this._criticalWorldNative.enhance(receipt, current, lever, bounds)
           : current;
@@ -1377,9 +1386,11 @@
       }
       enemyStartBasic(e, target, ranged) {
         const nightTempo = this.nightTempo();
+        const interval = ranged
+          ? (e.type === 'boss' ? R.bossCadence.rangedBasicCooldown : 1.4)
+          : R.balance.enemyMeleeBasicInterval;
         e.cd =
-          ((e.type === 'boss' ? R.bossCadence.basicCooldown :
-            ranged ? 1.4 : R.balance.enemyOrdinaryMeleeBasicInterval) *
+          (interval *
             (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1) *
             (e.captainAttackRate || 1) *
             (e.quotaOvertime > 0 ? 0.75 : 1)) /
@@ -1417,9 +1428,9 @@
           });
           if (this.hitParty(
             target,
-            this.worldCriticalDamage(criticalReceipt, this.weakenedEnemyDamage(e)),
+            this.worldCriticalDamage(criticalReceipt, this.weakenedEnemyDamage(e, aura)),
             0,
-            e.id,
+            e.id, false, { criticalExecution: criticalReceipt },
           ))
             this.event('melee', {
               actor: 'enemy',
@@ -1457,6 +1468,7 @@
           alive = this.bossOwnedSummons(e).length,
           cap = this.bossSummonCap(e);
         return plans.map((plan, index) => {
+          if (this.magePlanSuppressed(e, plan)) return 0;
           if (e.family === 'citadel' && index === 3 && e.board) return 0;
           if (e.family === 'citadel' && index === 1 && !this.sentinelFormationOrders(e).length)
             return 0;
@@ -1496,6 +1508,7 @@
           !withdrawal &&
           e.family === 'citadel' &&
           !e.board &&
+          !this.magePlanSuppressed(e, plans[3]) &&
           dist(e, target) <= R.bossCadence.specialRange
         )
           return 3;
@@ -1514,10 +1527,19 @@
         // If every special is out of reach, resume closing distance.
         return -1;
       }
-      bossAttackTarget(e, fallback, index) {
+      bossTauntSelectable(e, plan, index) {
+        // Only target-selectable offensive geometries; authored victim
+        // selection, support, full rings and fixed arena patterns stay native.
+        return !!plan && !plan.selfDefense && !plan.royalTaxation &&
+          plan.angleDegrees !== 360 &&
+          !(e.family === 'archive' && index === 0 && e.hookedVictim) &&
+          !(e.family === 'cindermaw' && index === 4) &&
+          ['cone', 'sector', 'line', 'circle', 'volley', 'canister'].includes(plan.kind);
+      }
+      bossAttackTarget(e, fallback, index, allowTaunt = true) {
         const behavior = R.bossBehavior[e.family] || {},
           plan = R.attacks[e.family]?.[index];
-        if (!plan || this.hero.hp <= 0 || !this.line(e, this.hero)) return fallback;
+        if (!plan || this.hero.hpTarget === 0 || this.hero.hp <= 0 || !this.line(e, this.hero)) return fallback;
         const heroDistance = dist(e, this.hero),
           fallbackDistance = dist(e, fallback),
           reach = this.bossCenteredReach(e, plan);
@@ -1526,8 +1548,9 @@
           (reach !== null && heroDistance > reach + 25)
         )
           return fallback;
-        // Authored hero-targeting remains authoritative. Targeted ground
-        // marks can occasionally challenge a protected backline as well.
+        if (allowTaunt && this.bossTauntSelectable(e, plan, index) &&
+            this.enemyTauntTargetAllowed(e)) return this.hero;
+        // Outside a lawful taunt, preserve authored hero/backline selection.
         const markBackline =
           plan.kind === 'circle' && fallbackDistance < 200 && heroDistance > fallbackDistance + 70;
         // The Keeper's chosen healer remains priority even for ground-targeted spells.
@@ -1802,6 +1825,7 @@
           );
         if (!combo) return [];
         const plan = R.attacks[e.family][combo.to];
+        if (this.magePlanSuppressed(e, plan)) return [];
         if (
           plan.kind === 'summon' &&
           (this.bossOwnedSummons(e).length >= this.bossSummonCap(e) || (e.summonCd || 0) > 0)
@@ -1838,7 +1862,7 @@
           !cfg ||
           e.type !== 'boss' ||
           e.hp <= 0 ||
-          e.hp >= e.maxHp * (cfg.threshold || R.bossRecovery.threshold) ||
+          this.targetHp(e) >= e.maxHp * (cfg.threshold || R.bossRecovery.threshold) ||
           (e.family === 'darklord' && e.secondWindUsed) ||
           (e.healCd || 0) > 0 ||
           e.telegraph ||
@@ -1873,14 +1897,19 @@
         this.event('warning', { family: e.family, bossHeal: true });
         return true;
       }
-      startAttack(e, target, indexOverride = null, withdrawal = false) {
+      startAttack(e, target, indexOverride = null, withdrawal = false, helpOnly = false) {
         const plans = R.attacks[e.family] || [];
         if (!plans.length) return false;
+        if (helpOnly) {
+          const eligible = this.bossAttackWeights(e, target, true);
+          indexOverride = plans.findIndex((plan, i) => plan.kind === 'summon' && eligible[i] > 0);
+          if (indexOverride < 0) return false;
+        }
         const selected = Number.isInteger(indexOverride)
             ? Math.max(0, Math.min(plans.length - 1, indexOverride))
             : this.chooseBossAttack(e, target, withdrawal),
           actualTarget = selected < 0 ? null : this.bossAttackTarget(e, target, selected);
-        if (selected < 0) return false;
+        if (selected < 0 || this.magePlanSuppressed(e, plans[selected])) return false;
         if (e.family === 'archive' && selected === 0 && e.hookedVictim) {
           const held =
             e.hookedVictim === 'hero'
@@ -1892,7 +1921,11 @@
         if (e.family === 'archive' && plans[selected].sabotage) e.sabotageCd = 12;
         const built = this.buildBossAttack(e, selected, actualTarget, true);
         if (!built.first) return false;
-        const sequence = [...built.sequence, ...this.bossComboSequence(e, selected, actualTarget)];
+        // Keep the native fallback for fixed/victim-specific follow-up plans.
+        // Every queued beat is still built at the initial commitment.
+        const nativeTarget = this.bossAttackTarget(e, target, selected, false);
+        const sequence = helpOnly ? built.sequence :
+          [...built.sequence, ...this.bossComboSequence(e, selected, nativeTarget)];
         if (
           withdrawal &&
           [built.first, ...sequence].some((a) => !this.enemyWithdrawalPlan(e, a, a.index))
@@ -1912,10 +1945,15 @@
           }
         }
         if (!this.prepareAttackSequence(e, built.first, sequence)) return false;
+        if (helpOnly && e.dizzyDebt) delete e.dizzyDebt.cd;
         e.attackIndex = (e.attackIndex || 0) + 1;
         e.lastAttackIndex = selected;
         e.sequence = sequence;
         e.telegraph = built.first;
+        // Equalisation's native healthiest-target commitment breaks current Taunt.
+        // A failed probe/plan never does; a fresh Taunt cannot redirect the warning.
+        if (e.family === 'cindermaw' && built.first.cinderMechanic === 'equalisation')
+          delete e.tauntUntil;
         if (e.family === 'mine' && selected === 1) this.prepareMineWorksPreview(e);
         this.event(
           'warning',
@@ -2284,9 +2322,9 @@
         }
         if (a.bossHeal) {
           if (e.hp > 0 && (!a.secondWind || !e.secondWindCancelled)) {
-            const amount = Math.min(e.maxHp - e.hp, e.maxHp * a.healFraction);
+            const amount = Math.min(e.maxHp - this.targetHp(e), e.maxHp * a.healFraction);
             if (amount > 0) {
-              e.hp += amount;
+              this.healHp(e, amount);
               this.event('heal', {
                 x: e.x,
                 y: e.y,
@@ -2318,7 +2356,7 @@
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
               if (landed) {
-                this.applySlow(u, a.slowDuration || 0);
+                this.applyHostileControl(u, this.worldCriticalSlowSeconds(criticalReceipt, a.slowDuration || 0), e);
                 hit = true;
               }
               if (
@@ -2331,7 +2369,7 @@
             }
           // Legacy MP mode retains the Wraith's fixed heal; in cooldown mode
           // it siphons actual HP damage per victim instead of healing twice.
-          if (hit && R.resourceMode.manaEnabled) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * a.heal);
+          if (hit && R.resourceMode.manaEnabled) this.healHp(e, this.worldSecondary(criticalReceipt, e.maxHp * a.heal, 'healAmount'));
           return;
         }
         if (a.nightSkill === 'pounce') {
@@ -2821,17 +2859,15 @@
               // Exactly one jaw victim, then three evenly spaced roll impacts.
               e.deathRoll = {
                 victim: u === this.hero ? 'hero' : u.id,
+                dizzySeconds: this.worldCriticalSlowSeconds(a.criticalExecution, 2),
                 // Calculate the original single-hit loss once. Each of the
                 // three roll ticks is already mitigated; armor must not apply thrice.
-                totalDamage: this.worldBossEffect(a, Math.max(
-                  3,
-                  this.weakenedEnemyDamage(e) * a.coefficient -
-                    (u === this.hero
-                      ? this.armor()
-                      : ['soldier', 'archer', 'pet'].includes(u.type)
-                        ? this.companionArmor(u.type)
-                        : 5 + this.hero.level * 0.5) *
-                      this.armorEffectivenessFor(u),
+                totalDamage: this.worldBossEffect(a, this.damageAfterArmor(
+                  u, this.weakenedEnemyDamage(e) * a.coefficient,
+                  u === this.hero ? this.armor() :
+                    ['soldier', 'archer', 'pet'].includes(u.type)
+                      ? this.companionArmor(u)
+                      : 5 + this.hero.level * 0.5,
                 ), 'damage'),
                 life: 1.5,
                 elapsed: 0,
@@ -2862,7 +2898,7 @@
             }
             if (landed && e.family === 'ridge' && e.type === 'boss' && a.index === 1 && u.hp > 0) {
               const d = Math.max(1, dist(u, a));
-              const dest = this.safe(u.x + ((u.x - a.x) * 75) / d, u.y + ((u.y - a.y) * 75) / d);
+              const dest = this.safe(u.x + ((u.x - a.x) * this.worldBossEffect(a, 75, 'pushDistance')) / d, u.y + ((u.y - a.y) * this.worldBossEffect(a, 75, 'pushDistance')) / d);
               if (this.clearSegment(u, dest)) {
                 u.x = dest.x;
                 u.y = dest.y;
@@ -2892,11 +2928,9 @@
               });
             if (landed && (a.slow || a.slowDuration)) {
               const seconds = this.regularSlowDuration(e, a, a.slowDuration || 4);
-              this.applySlow(
+              this.applyDizzy(
                 u,
-                a.criticalExecution?.key?.startsWith('world/boss/')
-                  ? this.worldBossEffect(a, seconds, 'slowDuration')
-                  : seconds,
+                this.worldCriticalSlowSeconds(a.criticalExecution, seconds),
               );
             }
             if (party[0] !== this.hero || this.s.challenge.pending || this.s.challenge.gameOver)
@@ -2906,10 +2940,12 @@
           for (const p of patches) {
             // This is a separate native over-time hazard, not a second
             // critical strike. Do not persist its parent's release receipt.
-            if (p.criticalExecution) delete p.criticalExecution;
+            const { criticalExecution, ...patch } = p;
+            const bonus = this.worldCriticalSlowSeconds(a.criticalExecution, 3) - 3;
             this.s.hazards.push({
-            skillShape: 'area',
-              ...p,
+              skillShape: 'area',
+              ...patch,
+              ...(p.slow && bonus ? { slowBonus: bonus } : {}),
               family: e.family,
               species: e.species,
               sourceId: e.id,
@@ -2957,12 +2993,12 @@
                 return;
               if (landed && e.family === 'ridge' && a.index === 2 && u.hp > 0) {
                 const d = Math.max(1, dist(u, e));
-                const dest = this.safe(u.x + ((u.x - e.x) * 85) / d, u.y + ((u.y - e.y) * 85) / d);
+                const dest = this.safe(u.x + ((u.x - e.x) * this.worldBossEffect(a, 85, 'pushDistance')) / d, u.y + ((u.y - e.y) * this.worldBossEffect(a, 85, 'pushDistance')) / d);
                 if (this.clearSegment(u, dest)) {
                   u.x = dest.x;
                   u.y = dest.y;
                 }
-                this.applySlow(u, 2);
+                this.applyDizzy(u, this.worldCriticalSlowSeconds(a.criticalExecution, 2));
               }
               if (
                 this.hero !== hero ||
@@ -3016,16 +3052,16 @@
               );
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
-              if (hit && victim.hp > 0) this.applySlow(victim, move.slowSeconds || 2);
+              if (hit && victim.hp > 0) this.applyDizzy(victim, this.worldCriticalSlowSeconds(a.criticalExecution, move.slowSeconds || 2));
             }
           } else if (a.aerial === 'wingover' && completedFlight) {
             originalRogueMove.call(this, e, a.rogueAttack);
           } else if (a.aerial === 'go-around' && e.hp > 0 && completedFlight) {
             // Retreat must physically finish. A blocked/expired motion is not
             // a successful Go-Around, even when its windup was valid.
-            const amount = Math.min(e.maxHp - e.hp, e.maxHp * a.healFraction);
+            const amount = Math.min(e.maxHp - this.targetHp(e), e.maxHp * a.healFraction);
             if (amount > 0) {
-              e.hp += amount;
+              this.healHp(e, amount);
               this.event('heal', {
                 x: e.x,
                 y: e.y,

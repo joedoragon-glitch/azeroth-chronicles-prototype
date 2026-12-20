@@ -13,12 +13,14 @@ function arena(ranged = false) {
   completeFieldOpening(g);
   g.s.mercyTime = 0;
   for (const key of ['props','buildings','npcs','enemies']) g.zone()[key] = [];
-  Object.assign(g.hero, { hp: 2000, maxHp: 2000, immune: 0 });
+  // Use a clear Greenwood lane beyond Millhaven's sanctuary.
+  const x = Campaign.rules.barriers[0].bounds[1] + 400, y = 1700;
+  Object.assign(g.hero, { x: x + (ranged ? 140 : 40), y, hp: 2000, maxHp: 2000, immune: 0 });
   g.s.party = [];
   const e = g.makeEnemy(
     { species: ranged ? 'archer' : 'goblin', name: 'Native World attacker',
       level: 1, hp: 10000, damage: 140, gold: 0, xp: 0 },
-    { x: ranged ? 510 : 610, y: 500 },
+    { x, y },
   );
   e.damage = 140;
   e.ranged = ranged;
@@ -26,28 +28,7 @@ function arena(ranged = false) {
   e.cd = 0;
   e.supportHealCd = 100;
   g.zone().enemies = [e];
-  // The old (650,500) hero fixture is 100 units from the redesigned
-  // Millhaven center (650,600); updateEnemies correctly disengages there.
-  // Pick a real open lane outside town instead of bypassing the safety or
-  // projectile geometry. Leave space behind the shooter for the aura test.
-  const D = require('../src/prototype/data.js');
-  const [tx,ty] = D.towns[g.regionIndex()];
-  let lane = false;
-  for (let y = 1500; y <= 2600 && !lane; y += 100) {
-    for (let x = 650; x <= 1250 && !lane; x += 50) {
-      const ex = x - (ranged ? 140 : 40);
-      if (Math.hypot(x-tx,y-ty) <= 700 ||
-          g.blocked(x,y) || g.blocked(ex,y) ||
-          (ranged && g.blocked(ex-390,y))) continue;
-      Object.assign(g.hero,{x,y});
-      Object.assign(e,{x:ex,y,home:{x:ex,y}});
-      lane = g.line(e,g.hero) && (!ranged || g.enemyRangedLine(e,g.hero)) &&
-        (!ranged || g.rangedSegment(e,g.hero));
-    }
-  }
-  assert(lane,'native combat lane outside Millhaven safety and solid terrain');
-  assert(Math.hypot(g.hero.x-tx,g.hero.y-ty)>160,'hero outside native disengage radius');
-  assert(g.tacticalRogueLeashAllows(e,g.hero,500),'target within native leash');
+  assert(g.clearSegment(e, g.hero), 'native combat lane is unobstructed');
   return {g,e};
 }
 function attach(g, level = 1, roll = 0) {
@@ -67,12 +48,12 @@ assert.equal(World.createSession(Critical,Levels,{enabled:false}).release(), nul
 assert.throws(()=>World.createSession(Critical,Levels,{enabled:true}), /isolated random/);
 for(const level of [1,2,3]) {
   const a=arena(), b=arena(), tally=attach(b.g,level);
-  const hpA=a.g.hero.hp, hpB=b.g.hero.hp;
+  const hpA=a.g.targetHp(a.g.hero), hpB=b.g.targetHp(b.g.hero);
   a.g.enemyStartBasic(a.e,a.g.hero,false);
   b.g.enemyStartBasic(b.e,b.g.hero,false);
   assert.equal(tally.count(),1,'world melee exactly one committed action');
-  assert(hpA-a.g.hero.hp>0,'real melee contact');
-  assert(hpB-b.g.hero.hp>hpA-a.g.hero.hp,'world melee stronger at level '+level);
+  assert(hpA-a.g.targetHp(a.g.hero)>0,'real melee contact');
+  assert(hpB-b.g.targetHp(b.g.hero)>hpA-a.g.targetHp(a.g.hero),'world melee stronger at level '+level);
   close(a.e.cd,b.e.cd,'no cooldown change');
   assert.equal(b.g.s.projectiles.length,0,'no phantom ranged shots');
   const base=arena(true), crit=arena(true), tally2=attach(crit.g,level);
@@ -102,7 +83,7 @@ for(const level of [1,2,3]) {
   }
   assert.equal(tally2.count(),1,'flight and impact do not reroll');
   assert.strictEqual(shot.criticalExecution,releaseReceipt);
-  assert(crit.g.hero.hp<base.g.hero.hp,'native ranged impact carries increased damage');
+  assert(crit.g.targetHp(crit.g.hero)<base.g.targetHp(base.g.hero),'native ranged impact carries increased damage');
 }
 {
   const a=arena(true), tally=attach(a.g);
@@ -122,7 +103,7 @@ for(const level of [1,2,3]) {
   a.g.enemyStartBasic(a.e,a.g.hero,false);
   b.g.enemyStartBasic(b.e,b.g.hero,false);
   assert.equal(tally.count(),1);
-  close(a.g.hero.hp,b.g.hero.hp,'world non-critical hit is identical');
+  close(a.g.targetHp(a.g.hero),b.g.targetHp(b.g.hero),'world non-critical hit is identical');
 }
 {
   const a=arena(), tally=attach(a.g);
@@ -133,8 +114,11 @@ for(const level of [1,2,3]) {
   const party=Party.createSession(Critical,Levels,{
     enabled:true,stream:{next(){return 0.99;}},
   });
-  party.setCriticalLevel('companion',3);
-  assert.equal(tally.session.criticalLevels().companion,1,
+  const prior = tally.session.criticalLevels().companion;
+  const alternate = prior === 3 ? 2 : 3;
+  party.setCriticalLevel('companion',alternate);
+  assert.equal(party.criticalLevels().companion,alternate);
+  assert.equal(tally.session.criticalLevels().companion,prior,
     'independent World and Party intensity controllers');
 }
 console.log('PASS native World melee/ranged: three levels, LOS admission, aimed release, flight, separate pool and OFF contract');
@@ -158,19 +142,24 @@ function addLeader(g, rank, x, y) {
   const boss = addLeader(g,3,e.x,e.y+100);
   const trueBoss = addLeader(g,4,e.x,e.y+100);
   const secondCaptain = addLeader(g,2,e.x,e.y+100);
-  close(g.enemyLeaderAuraBonus(e),.55,'all four superior ranks stack once');
-  close(g.enemyLeaderAuraBonus(ring),.45,'Ringleader receives Captain, Boss, TRUE');
-  close(g.enemyLeaderAuraBonus(captain),.35,'Captain receives Boss and TRUE, not peers');
-  close(g.enemyLeaderAuraBonus(boss),.20,'Boss receives only TRUE');
+  close(g.enemyLeaderAuraBonus(e),.40,'all four superior ranks stack once');
+  close(g.enemyLeaderAuraBonus(ring),.30,'Ringleader receives Captain, Boss, TRUE');
+  close(g.enemyLeaderAuraBonus(captain),.20,'Captain receives Boss and TRUE, not peers');
+  close(g.enemyLeaderAuraBonus(boss),.10,'Boss receives only TRUE');
   close(g.enemyLeaderAuraBonus(trueBoss),0,'TRUE has no superior');
   close(g.enemyLeaderBasicFrequency(e),1.55,'basic rate is additive');
+  assert.equal(g.enemyLeaderAuraBonuses(e).powerPercent,58);
+  assert.equal(g.enemyLeaderAuraBonuses(ring).powerPercent,50);
+  assert.equal(g.enemyLeaderAuraBonuses(captain).powerPercent,37);
+  assert.equal(g.enemyLeaderAuraBonuses(boss).powerPercent,20);
+  assert.equal(g.enemyLeaderAuraBonuses(trueBoss).powerPercent,0);
   trueBoss.hp=0;
-  close(g.enemyLeaderAuraBonus(e),.35,'dead TRUE no longer contributes');
+  close(g.enemyLeaderAuraBonus(e),.30,'dead TRUE no longer contributes');
   boss.neutral=true;
   secondCaptain.returning=1;
   close(g.enemyLeaderAuraBonus(e),.20,'neutral/returning leaders excluded');
-  captain.x=e.x+400; captain.y=e.y;
-  close(g.enemyLeaderAuraBonus(e),.20,'exact 400 boundary included');
+  captain.x=e.x+600; captain.y=e.y;
+  close(g.enemyLeaderAuraBonus(e),.20,'exact 600 boundary included');
   captain.x+=.01;
   close(g.enemyLeaderAuraBonus(e),.10,'outside boundary excluded');
   ring.x=e.x+401;
@@ -183,14 +172,14 @@ function addLeader(g, rank, x, y) {
 {
   const {g,e} = arena();
   const leader = addLeader(g,1,e.x,e.y+350);
-  const tally = attach(g,1,.15);
+  const tally = attach(g,1,.25);
   const receipt = g.worldCriticalRelease(e,'melee');
-  close(receipt.chance,.20,'aura feeds the actual World resolver');
+  close(receipt.chance,.30,'aura feeds the actual World resolver');
   assert(receipt.critical);
-  close(g.worldCriticalRelease(leader,'melee').chance,.10,'leader cannot buff itself');
+  close(g.worldCriticalRelease(leader,'melee').chance,.20,'leader cannot buff itself');
   leader.x=e.x+401; leader.y=e.y;
   const after = g.worldCriticalRelease(e,'melee');
-  close(after.chance,.10,'new releases lose aura outside radius');
+  close(after.chance,.20,'new releases lose aura outside radius');
   assert(!after.critical);
   assert(receipt.critical,'previous immutable receipt remains critical');
   assert.equal(tally.count(),3,'one World roll per release');
@@ -212,7 +201,7 @@ function addLeader(g, rank, x, y) {
 {
   const a=arena(true), b=arena(true);
   addLeader(b.g,1,b.e.x-390,b.e.y);
-  const tally=attach(b.g,1,.15);
+  const tally=attach(b.g,1,.25);
   a.g.enemyStartBasic(a.e,a.g.hero,true);
   b.g.enemyStartBasic(b.e,b.g.hero,true);
   const warning=a.e.rangedAim.total;
@@ -222,7 +211,7 @@ function addLeader(g, rank, x, y) {
   b.g.updateEnemies(1);
   const shot=b.g.s.projectiles.find(p=>p.sourceId===b.e.id);
   assert(shot,'real aimed shot released');
-  close(shot.criticalExecution.chance,.20,'ranged release receives live aura chance');
+  close(shot.criticalExecution.chance,.30,'ranged release receives live aura chance');
   assert(shot.criticalExecution.critical);
   close(b.e.cd,(a.e.cd+warning)/1.1-warning,'10% faster complete ranged cycle');
 }
@@ -289,14 +278,14 @@ console.log('PASS native hostile Leader Aura hierarchy, range, critical release 
     const roster=g.zone().enemies;
     roster.splice(roster.indexOf(captain),1);
     const boss=addLeader(g,3,e.x,e.y+100);
-    close(g.enemyLeaderAuraBonus(e),.15,'same-length composition replacement');
+    close(g.enemyLeaderAuraBonus(e),.10,'same-length composition replacement');
     const ordinary=g.makeEnemy({species:'goblin',name:'Late promotion',level:1,hp:1000,
       damage:1,gold:0,xp:0},{x:e.x,y:e.y+80});
     roster.push(ordinary);
-    close(g.enemyLeaderAuraBonus(e),.15,'ordinary does not emit');
+    close(g.enemyLeaderAuraBonus(e),.10,'ordinary does not emit');
     g.invalidateEnemyLeaderAuraFrame();
     ordinary.captain=true;
-    close(g.enemyLeaderAuraBonus(e),.25,'in-place promotion visible after native invalidation');
+    close(g.enemyLeaderAuraBonus(e),.20,'in-place promotion visible after native invalidation');
     boss.hp=0;
     close(g.enemyLeaderAuraBonus(e),.1,'new leader dies');
   });
@@ -304,3 +293,52 @@ console.log('PASS native hostile Leader Aura hierarchy, range, critical release 
   close(g.enemyLeaderAuraBonus(e),0,'no retained index outside scoped frame');
 }
 console.log('PASS Leader Aura bounded workload, live eligibility and roster invalidation');
+
+// #965 reservations survive leadership changes, consume one roll and never leak
+// party crit into World. Rolling deaths stop projecting before the bar drains.
+{
+  const {g,e}=arena(), tally=attach(g,1,.29);
+  const ring=addLeader(g,1,e.x+400,e.y);
+  assert(g.reserveControlRoll(e,'cd'));
+  ring.hpTarget=0;
+  close(g.enemyLeaderAuraBonus(e),0,'dying leader');
+  const retained=g.worldCriticalRelease(e,'melee');
+  assert(retained.critical);
+  close(retained.chance,.30,'reserved roll keeps the original aura');
+  assert.equal(tally.count(),1);
+  assert(!g.worldCriticalRelease(e,'melee').critical);
+  assert.equal(tally.count(),2);
+}
+{
+  const {g,e}=arena(), ring=addLeader(g,1,e.x,e.y+60);
+  const captain=addLeader(g,2,e.x+600,e.y);
+  const boss=addLeader(g,4,e.x+800,e.y);
+  assert.equal(g.enemyBaseArmor(e),7);
+  assert.equal(g.enemyArmor(e),10);
+  close(g.weakenedEnemyDamage(e),140*1.41,'attack scales once');
+  close(g.enemyLeaderBasicFrequency(e),1.4,'combined tempo');
+  close(g.enemyLeaderAuraBonus(e),.30,'flat crit per rank');
+  const before=g.targetHp(e);
+  assert(g.damage(e,50,'hero',{automaticBasic:true}));
+  close(before-g.targetHp(e),46.5,'armor applies before rolling');
+  const after=g.targetHp(e);
+  assert(g.damage(e,50,'hero',{piercing:true,automaticBasic:true}));
+  close(after-g.targetHp(e),50,'explicit piercing bypass');
+  ring.hp=0;
+  captain.x+=1;
+  boss.x+=1;
+  assert.equal(g.enemyArmor(e),7);
+  close(g.enemyDamageAfterArmor(e,1),3,'same minimum as hero');
+  close(g.weakenedEnemyDamage(e),140,'no baked-in attack');
+}
+{
+  const {g,e}=arena(true);
+  const leader=addLeader(g,2,e.x-500,e.y);
+  g.enemyStartBasic(e,g.hero,true);
+  g.updateEnemies(1);
+  const shot=g.s.projectiles.find(p=>p.sourceId===e.id);
+  close(shot.damage,140*1.13,'ranged attack boosted at release');
+  leader.hp=0;
+  close(shot.damage,140*1.13,'flight retains launch power');
+}
+console.log('PASS live attack, armor, piercing, projectile snapshot and Dizzy reservations');

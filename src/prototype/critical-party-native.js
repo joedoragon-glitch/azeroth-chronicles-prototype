@@ -16,6 +16,12 @@
       });
     const resolver = Critical.createResolver({ enabled: true, stream: options.stream });
     const tuning = options.tuning || Levels.createTuning();
+    function reserve(game, key, source) {
+      return resolver.release({
+        action: {}, key, domain: 'party', released: true,
+        bonuses: { partyBonus: game.criticalPartyBonus?.(source) || 0 },
+      });
+    }
     function release(game, key, source) {
       const definition = Levels.ACTIONS[key];
       if (!definition || definition.group === 'world')
@@ -25,10 +31,7 @@
       const group = definition.group;
       // A separate action identity is constructed ONCE at the release owner.
       // Never invoke this from projectile impact, Cross pulse, HoT tick or update.
-      const sample = resolver.release({
-        action: {}, key, domain: 'party', released: true,
-        bonuses: { partyBonus: game.criticalPartyBonus?.(source) || 0 },
-      });
+      const sample = game.consumeControlRoll?.(source, key) ?? reserve(game, key, source);
       // Presentation-only cue, never a gameplay/statistics event or save item.
       // The renderer resolves the actor's live position on its next paint.
       if (sample.critical && Array.isArray(game.effects))
@@ -42,7 +45,7 @@
     }
     return Object.freeze({
       enabled: true,
-      release,
+      reserve, release,
       enhance(receipt, amount, lever, bounds) {
         return Levels.enhanceExisting(receipt, amount, lever, bounds);
       },

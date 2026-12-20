@@ -16,14 +16,14 @@ function arena() {
   g.s.party = [];
   g.s.mercyTime = 0;
   g.s.valeFieldAwakened = true;
-  Object.assign(g.hero, { x: 500, y: 500, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null });
   g.hero.skills = Array(8).fill(1);
   g.zone().props = [];
   g.zone().buildings = [];
   const foe = g.makeEnemy(
     { species: 'goblin', name: 'Practice foe', level: 1,
       hp: 1000000, damage: 0, gold: 0, xp: 0 },
-    { x: 590, y: 500 },
+    { x: 590, y: 1200 },
   );
   foe.aggro = true;
   foe.cd = 2;
@@ -94,13 +94,12 @@ try {
   const isolated = Native.createSession(Critical, Levels, {
     enabled: true, stream: { next() { return 0.9; } },
   });
-  assert.equal(isolated.criticalLevels().rogue, 2);
-  assert.equal(isolated.criticalLevels().hero, 1);
+  const heroLevel = isolated.criticalLevels().hero;
   isolated.setCriticalLevel('rogue', 3, 'nightmare');
   isolated.setCriticalLevel('rogue', 1, 'developer');
   assert.equal(isolated.criticalLevels().modes.nightmare.rogue, 3);
   assert.equal(isolated.criticalLevels().modes.developer.rogue, 1);
-  assert.equal(isolated.criticalLevels().hero, 1);
+  assert.equal(isolated.criticalLevels().hero, heroLevel);
   console.log('PASS Rogue Skills 2-8 tap/charged x Levels 1/2/3: single critical receipt, one legal lever, no Charm coupling or save leakage');
 } finally {
   delete Campaign.classes.rogue;

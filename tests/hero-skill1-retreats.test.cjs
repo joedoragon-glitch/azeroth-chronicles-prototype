@@ -9,11 +9,11 @@ function arena(family = null, form = 'normal') {
   g.zone().props = [];
   g.zone().buildings = [];
   g.zone().npcs = [];
-  Object.assign(g.hero, { x: 500, y: 500, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null });
   g.s.party = [];
   g.s.mercyTime = 0;
   const e = family
-    ? g.bossEnemy(g.boss(family), form, { x: 600, y: 500 })
+    ? g.bossEnemy(g.boss(family), form, { x: 600, y: 1200 })
     : g.makeEnemy(
         {
           species: 'skeleton',
@@ -24,7 +24,7 @@ function arena(family = null, form = 'normal') {
           gold: 0,
           xp: 0,
         },
-        { x: 600, y: 500 },
+        { x: 600, y: 1200 },
       );
   if (!family) e.ranged = true;
   g.zone().enemies = [e];
@@ -33,13 +33,13 @@ function arena(family = null, form = 'normal') {
   return { g, e };
 }
 function impact(g, e) {
-  const before = e.hp;
+  const before = g.targetHp(e);
   assert(g.cast(1, e.id, true));
   for (let i = 0; i < 8 && g._heroSkillEffects.length; i++) {
     g.s.time += 0.025;
     g.advanceHeroSkillEffects(0.025);
   }
-  assert(e.hp < before, `legal hawk contact deals damage: ${e.family || e.species} ${JSON.stringify(g.effects.slice(-3))}`);
+  assert(g.targetHp(e) < before, `legal hawk contact deals damage: ${e.family || e.species} ${JSON.stringify(g.effects.slice(-3))}`);
 }
 for (const family of [null, 'thorn', 'abyss']) {
   const { g, e } = arena(family);
@@ -70,7 +70,7 @@ for (const family of [null, 'thorn', 'abyss']) {
 }
 {
   const { g, e } = arena('thorn');
-  const a = (e.telegraph = { rogueMove: true, style: 'withdraw', timer: 1, x: 550, y: 500 });
+  const a = (e.telegraph = { rogueMove: true, style: 'withdraw', timer: 1, x: 550, y: 1200 });
   impact(g, e);
   assert(g.hawkRetreatLocked(e, 'withdraw'));
   assert.equal(e.telegraph, a, 'hawk never discards the committed attack');
@@ -110,9 +110,9 @@ for (const form of ['normal', 'true']) {
       e.aggro = false;
     }
     if (kind === 'offensive')
-      e.motion = { aerial: 'high-yo-yo', life: 2, target: { x: 700, y: 500 } };
+      e.motion = { aerial: 'high-yo-yo', life: 2, target: { x: 700, y: 1200 } };
     if (kind === 'goAround')
-      e.motion = { aerial: 'go-around', life: 2, healFraction: 0.1, target: { x: 700, y: 500 } };
+      e.motion = { aerial: 'go-around', life: 2, healFraction: 0.1, target: { x: 700, y: 1200 } };
     if (kind === 'healing') e.telegraph = { bossHeal: true, timer: 1 };
     const motion = e.motion,
       warning = e.telegraph;
@@ -125,3 +125,99 @@ for (const form of ['normal', 'true']) {
 console.log(
   'PASS hawk optional mob/boss retreat interruption, family-only expiry, committed warnings and protected return/flight/heal exemptions',
 );
+
+
+// Reactive release preserves the published geometry, damage, rank lockout,
+// manual input priority, target selection and independent automatic recovery.
+function reactiveRetreat(g, e) {
+  g._tacticalRegroups = new Map([[e.id, {
+    phase: 'escape', anchor: { x: e.x, y: e.y }, fleeRemaining: 2,
+  }]]);
+}
+{
+  const { g, e } = arena();
+  reactiveRetreat(g, e);
+  g.hero.skills[0] = 8;
+  g.hero.cd[0] = 2;
+  g.hero.basicCd = .4;
+  const oldTarget = g.s.heroTarget, order = g.hero.order, mp = g.hero.mp;
+  const before = g.targetHp(e);
+  assert(g.castReactiveHawk(), 'Hawk reacts despite tap/basic recovery');
+  assert.equal(g.hero.cd[0], 2);
+  assert.equal(g.hero.basicCd, .4);
+  assert.equal(g.s.heroTarget, oldTarget);
+  assert.equal(g.hero.order, order);
+  assert.equal(g.hero.mp, mp - g.skillManaCost(1, 8, true));
+  assert(g.hero.chargedCd[0] > 0);
+  assert(!g.castReactiveHawk(), 'charged cooldown prevents duplicate launch');
+  for (let i = 0; i < 40 && g._heroSkillEffects.length; i++) {
+    g.s.time += .025;
+    e.x += 2;
+    g.advanceHeroSkillEffects(.025);
+  }
+  assert(g.targetHp(e) < before, 'moving retreat receives native Hawk contact');
+  assert(g.hawkRetreatLocked(e, 'regroup'));
+  g.s.time += 8.49;
+  assert(g.hawkRetreatLocked(e, 'regroup'), 'published rank-8 duration');
+  g.s.time += .02;
+  assert(!g.hawkRetreatLocked(e, 'regroup'));
+}
+for (const kind of ['ordinary', 'neutral', 'returning', 'outside', 'unengaged', 'manual']) {
+  const { g, e } = arena();
+  if (kind !== 'ordinary') reactiveRetreat(g, e);
+  if (kind === 'neutral') e.neutral = true;
+  if (kind === 'returning') e.returning = 1;
+  if (kind === 'outside') e.x = g.hero.x + g.heroSkillRange(1, true) + 1;
+  if (kind === 'unengaged') e.aggro = false;
+  if (kind === 'manual') assert(g.beginPartyCharge(g.hero, 1));
+  const mp = g.hero.mp;
+  assert(!g.castReactiveHawk(), kind + ' must not trigger Hawk');
+  assert.equal(g.hero.chargedCd[0], 0);
+  assert.equal(g.hero.mp, mp);
+}
+{
+  const { g, e } = arena();
+  reactiveRetreat(g, e);
+  g.hero.cd[0] = 2;
+  g.hero.basicCd = 100;
+  // Controlled state for the native simulation admission, without changing
+  // the retreat itself before the reaction is evaluated.
+  g.updateEnemies = () => {};
+  g.tick(.025, { x: 0, y: 0, suppressReactiveHawk: true });
+  assert.equal(g.hero.chargedCd[0], 0, 'pending manual input has priority');
+  g.tick(.025);
+  assert(g.hero.chargedCd[0] > 0, 'native simulation reacts');
+}
+console.log('PASS reactive Hawk eligibility, native tick, input priority, independent recovery and approved rank lockout');
+{
+  const { g, e } = arena();
+  reactiveRetreat(g, e);
+  assert(g.applyConcussion(g.hero, 1.5));
+  assert(!g.castReactiveHawk(), 'a retreat cannot bypass Concussion');
+  g.s.time += 1.5;
+  assert(g.castReactiveHawk());
+  const paid = g.hero.chargedCd[0];
+  assert(paid > 0);
+  g.enter('march');
+  assert.equal(g._heroSkillEffects.length, 0, 'no in-flight Hawk after travel');
+  assert.equal(g.hero.chargedCd[0], paid);
+}
+{
+  const { g, e } = arena();
+  reactiveRetreat(g, e);
+  // The eastward edge intersects native Vale terrain. Use the open south lane
+  // at the same launch distance, preserving the moving-target escape test.
+  e.x = g.hero.x;
+  e.y = g.hero.y + g.heroSkillRange(1, true) - 1;
+  assert(!g.blocked(e.x, e.y) && g.line(g.hero, e), 'legal near-range retreat fixture');
+  assert(g.castReactiveHawk());
+  const hp = g.targetHp(e);
+  for (let i = 0; i < 60; i++) {
+    g.s.time += 0.025;
+    e.y += 16;
+    g.advanceHeroSkillEffects(0.025);
+  }
+  assert.equal(g._heroSkillEffects.length, 0, 'finite path and lifetime');
+  assert.equal(g.targetHp(e), hp);
+  assert(!g.hawkRetreatLocked(e, 'regroup'), 'no contact, no suppression');
+}

@@ -13,16 +13,16 @@ function fresh() {
   const g = new Campaign('normal', 'rogue', () => 0.9);
   g.s.mercyTime = 0;
   g.s.valeFieldAwakened = true;
-  Object.assign(g.hero, { x: 500, y: 500, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null });
   g.hero.skills = Array(8).fill(1);
   g.zone().props = [];
   g.zone().buildings = [];
-  const ally = g.unit('soldier', 520, 500);
+  const ally = g.unit('soldier', 520, 1200);
   g.s.party = [ally];
   const foe = g.makeEnemy({
     species:'goblin', name:'Stacking target', level:1,
     hp:1000000, damage:100, gold:0, xp:0,
-  }, { x: 590, y: 500 });
+  }, { x: 590, y: 1200 });
   foe.aggro = true;
   g.zone().enemies = [foe];
   return { g, ally, foe };
@@ -34,6 +34,16 @@ function sing(g, foe, slot, charged = false) {
     'legal ' + (charged ? 'charged ' : 'tap ') + 'skill ' + slot);
 }
 try {
+  // A single Wither pays flat armor once, independently of simulation FPS.
+  for (const fps of [30, 60, 120]) {
+    const {g,foe}=fresh();
+    sing(g,foe,4);
+    for (let i=1;i<=8*fps;i++) {
+      g.s.time=i/fps;
+      g.tickRogueEnemyDot(foe,1/fps);
+    }
+    close(foe.maxHp-g.targetHp(foe),80-7*.35,'Wither budget at '+fps+' FPS');
+  }
   {
     const { g, ally, foe } = fresh();
     const baseline = g.companionAttackDamage(ally);
@@ -65,7 +75,7 @@ try {
       'Rogue receives same movement stacking');
     close(g.rogueSongBoon(ally,'quickstep').recovery, 0.16,
       'Skill 2 normal and charged recovery add');
-    assert(foe.slowStacks >= 2, 'two legal hostile Slow hits increase stack count');
+    assert(foe.slowStacks === 1 && foe.dizzyStacks === 1, 'the two forms apply distinct conditions');
     // Native Ranger Rally should not erase the song's contribution either.
     ally.rangerRallyZone = g.zoneId;
     ally.rangerRallyUntil = g.s.time + 5;
@@ -122,7 +132,7 @@ try {
     g.advanceRogueMending(0.5);
     assert(ally.hp > beforeHP, 'independent Mending ticks heal without duplicating grants');
     assert(g.tickRogueEnemyDot(foe,0.5), 'both hostile DoT budgets tick');
-    assert(foe.hp < foeHP, 'hostile DoT from both casts actually harms');
+    assert(g.targetHp(foe) < foeHP, 'hostile DoT from both casts actually harms');
     g.s.time = 8.1;
     close(g.rogueEnemyHealingFactor(foe), 0.55,
       'tap anti-heal expires while charged still suppresses');
@@ -159,12 +169,11 @@ try {
       'both physically overlapping station resistances add');
     close(g.rogueStationProtection(g.hero).ward, 0.12,
       'only charged station contributes actual damage ward');
-    ally.wardUntil = g.s.time + 10;
-    ally.wardReduction = 0.20;
+    g.applyWard(ally, 'sanctuary', 0.20, g.s.time + 10);
     ally.hp = 1000;
     ally.maxHp = 1000;
     assert(g.hitParty(ally,100,0,null,true), 'native strike contacts the warded ally');
-    close(ally.hp, 932,
+    close(g.targetHp(ally), 929.6,
       'native 20% ward and charged station 12% ward both mitigate one hit');
     g.s.time += 8.1;
     close(g.rogueStationProtection(ally).resistance, 0.50,

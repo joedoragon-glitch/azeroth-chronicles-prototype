@@ -100,15 +100,21 @@
       return true;
     }
     async load(url = './assets/materials/manifest.json') {
-      if (this.optimizationMode) return this.status();
+      const trace = root.PrototypeStartupDiagnostics?.journal?.loading?.('material-manifest');
+      if (this.optimizationMode) {
+        trace?.('skipped', { reason: 'optimization-mode' });
+        return this.status();
+      }
       const request = ++this.request;
       try {
         const response = await this.fetch?.(url, { cache: 'no-cache' });
         if (response?.ok) {
           const next = await response.json();
-          if (request === this.request) this.install(next);
-        }
-      } catch (_) {}
+          if (request !== this.request) trace?.('stopped', { reason: 'superseded' });
+          else if (this.install(next)) trace?.('ready', { total: this.active.size });
+          else trace?.('failed', { reason: 'invalid-manifest' });
+        } else trace?.('failed', { reason: 'http-or-no-fetch', http: response?.status });
+      } catch (_) { trace?.('failed', { reason: 'fetch-or-parse' }); }
       return this.status();
     }
     room(size) {
@@ -134,7 +140,7 @@
         const img = new this.Image();
         let done = false,
           timer;
-        const finish = (ok) => {
+        const finish = (ok, reason = 'image-load') => {
           if (done) return;
           done = true;
           clearTimeout(timer);
@@ -148,6 +154,10 @@
             ok = false;
           } else if (!ok || w !== job.entry.width || h !== job.entry.height) {
             this.failed.add(job.id);
+            if (this.failed.size <= 4)
+              root.PrototypeStartupDiagnostics?.journal?.loading?.('material-decode', {
+                failedFiles: [job.entry.src],
+              })?.('failed', { reason: ok ? 'image-dimensions' : reason });
             ok = false;
           }
           if (ok && this.room(size)) {
@@ -158,17 +168,17 @@
           } else job.resolve(null);
           this.pump();
         };
-        timer = setTimeout(() => finish(false), this.timeout);
+        timer = setTimeout(() => finish(false, 'image-timeout'), this.timeout);
         timer.unref?.();
         img.decoding = 'async';
         img.onload = () => {
           try {
             Promise.resolve(img.decode?.()).then(
               () => finish(true),
-              () => finish(false),
+              () => finish(false, 'decode'),
             );
           } catch (_) {
-            finish(false);
+            finish(false, 'decode');
           }
         };
         img.onerror = () => finish(false);
@@ -360,6 +370,13 @@
       } finally {
         ctx.restore();
       }
+    }
+    inventory() {
+      return Object.values(this.entries).map(entry => {
+        const id = this.identity(entry);
+        return [entry.src, this.failed.has(id) ? 'failed' : this.cache.has(id) ? 'resident' :
+          this.pending.has(id) ? 'pending' : 'not-resident'];
+      });
     }
     status() {
       return {

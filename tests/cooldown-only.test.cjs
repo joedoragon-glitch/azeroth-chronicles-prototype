@@ -15,13 +15,13 @@ const classes = ['paladin', 'mage', 'ranger'];
 function targetArena(cls) {
   const g = new Campaign('normal', cls, () => 0.9);
   completeFieldOpening(g);
-  g.s.party = [g.unit('soldier', 510, 500)];
+  g.s.party = [g.unit('soldier', 510, 1200)];
   g.zone().props = [];
   g.hero.skills = Array(8).fill(1);
   g.hero.cd = Array(8).fill(0);
   g.hero.mp = 0;
   g.hero.hp = Math.max(1, g.hero.maxHp - 45);
-  Object.assign(g.hero, { x: 500, y: 500 });
+  Object.assign(g.hero, { x: 500, y: 1200 });
   const foe = g.makeEnemy(
     {
       species: 'goblin',
@@ -32,7 +32,7 @@ function targetArena(cls) {
       gold: 0,
       xp: 0,
     },
-    { x: 580, y: 500 },
+    { x: 580, y: 1200 },
   );
   g.zone().enemies = [foe];
   return { g, foe };
@@ -52,21 +52,25 @@ for (const cls of classes) {
     ]) {
       const { g, foe } = targetArena(cls);
       g.hero.talents[1] = talentRank;
-      const nominal =
-        slot === 1
-          ? charged
-            ? { paladin: 8, mage: 7, ranger: 8 }[cls]
-            : 3
-          : charged
-            ? R.cooldownBalance.chargedSeconds[slot]
-            : R.balance.skills.cooldowns[slot];
+      const baseNormal = slot === 1 ? (cls === 'paladin' ? 2 : 3) :
+        cls === 'paladin' && slot === 3 ? 6 :
+        cls === 'paladin' && slot === 4 ? 6 :
+        cls === 'paladin' && slot === 8 ? 14 :
+        cls === 'mage' && slot === 6 ? 3 : R.balance.skills.cooldowns[slot];
+      const nominal = !charged ? baseNormal :
+        slot === 1 ? { paladin: 5, mage: 7, ranger: 8 }[cls] :
+        cls === 'paladin' && slot === 4 ? 10 :
+        cls === 'paladin' && slot === 8 ? 20 :
+        cls === 'mage' && slot === 6 ? 7 : R.cooldownBalance.chargedSeconds[slot];
       const expected = nominal * ratio;
       assert(
         Math.abs(g.skillCooldown(slot, charged) - expected) < 1e-9,
         cls + ' rank ' + talentRank + ' slot ' + slot + ' charged ' + charged + ' cooldown',
       );
-      if (cls === 'mage' && slot === 3 && !charged)
-        foe.rangedAim = { remaining: 0.4, max: 0.4, targetId: 'hero' };
+      if (cls === 'mage' && slot === 3 && !charged) {
+        foe.species = 'wraith';
+        assert(g.startNightSkill(foe, g.hero), 'native warned special for Spell Interrupt');
+      }
       const before = g.hero.mp;
       assert(g.cast(slot, foe.id, charged), cls + ' slot ' + slot + ' casts without MP');
       assert.equal(g.hero.mp, before, cls + ' no resource consumed');
@@ -74,7 +78,7 @@ for (const cls of classes) {
         assert.equal(g.hero.cd[2], 0, 'stance cooldown waits for lowering');
         assert(g.cast(3));
       }
-      const normalExpected = (slot === 1 ? 3 : R.balance.skills.cooldowns[slot]) * ratio;
+      const normalExpected = charged && g.independentSkillForms(slot) ? 0 : baseNormal * ratio;
       assert(
         Math.abs(g.hero.cd[slot - 1] - normalExpected) < 1e-9,
         'normal cooldown begins with correct value',
@@ -113,7 +117,7 @@ for (const cls of classes) {
   );
   assert.equal(next.hero.mp, mpBefore, 'level-up does not refill dormant MP');
   const expectedReduction = 0.2 + (cls === 'ranger' ? 0.02 : 0);
-  assert(Math.abs(next.skillCooldown(8) - 24 * (1 - expectedReduction)) < 1e-9);
+  assert(Math.abs(next.skillCooldown(8) - (cls === 'paladin' ? 14 : 18) * (1 - expectedReduction)) < 1e-9);
   next.hero.gold = 500;
   next.s.rescued.archive = true;
   const gold = next.hero.gold;
@@ -134,10 +138,10 @@ console.log('PASS legacy saves, talent preservation, disabled mana restoration a
   g.hero.mp = 0;
   const foe = g.zone().enemies.find((e) => e.type === 'mob');
   Object.assign(foe, { x: g.hero.x + 80, y: g.hero.y, aggro: true, damage: 0, baseDamage: 0 });
-  const hp = g.hero.hp;
+  const hp = g.targetHp(g.hero);
   g.hero.immune = 0;
   assert(g.hitParty(g.hero, 20, 0.12), 'magical damage still hurts hero');
-  assert(g.hero.hp < hp, 'enemy health threat preserved');
+  assert(g.targetHp(g.hero) < hp, 'enemy health threat preserved');
   assert.equal(g.hero.mp, 0, 'no hidden MP drain');
 }
 console.log('PASS enemy attacks preserve health damage while resource effect remains dormant');
@@ -157,10 +161,10 @@ console.log('PASS enemy attacks preserve health damage while resource effect rem
   // Complete the area's lazy enemy normalization before measuring a direct hit;
   // the world may adjust authored monster HP when first revisited.
   g.zone();
-  const beforeHero = g.hero.hp,
+  const beforeHero = g.targetHp(g.hero),
     beforeAsh = ash.hp;
   assert(g.hitParty(g.hero, 160, 0.04, ash.id));
-  const taken = beforeHero - g.hero.hp;
+  const taken = beforeHero - g.targetHp(g.hero);
   assert(
     Math.abs(ash.hp - beforeAsh - taken * 0.15) < 1e-8,
     'Cinder Siphon heals full 15% of real HP damage ' +
@@ -176,11 +180,11 @@ console.log('PASS enemy attacks preserve health damage while resource effect rem
   assert(ash.hp - beforeAsh > 0.01 * ash.maxHp, 'Cinder Siphon is NOT capped to 1% of max HP');
   const soldier = g.s.party.find((u) => u.type === 'soldier');
   soldier.hp = soldier.maxHp;
-  const soldierBefore = soldier.hp,
+  const soldierBefore = g.targetHp(soldier),
     ashBefore = ash.hp;
   assert(g.hitParty(soldier, 30, 0.04, ash.id));
   assert(
-    Math.abs(ash.hp - ashBefore - (soldierBefore - soldier.hp) * 0.15) < 1e-8,
+    Math.abs(ash.hp - ashBefore - (soldierBefore - g.targetHp(soldier)) * 0.15) < 1e-8,
     'Ash-beasts also siphon companions',
   );
   g.hero.immune = 2;
@@ -201,33 +205,33 @@ console.log(
   g.zone().props = [];
   g.hero.maxHp = g.hero.hp = 10000;
   g.hero.immune = 0;
-  Object.assign(g.hero, { x: 500, y: 500 });
+  Object.assign(g.hero, { x: 500, y: 1200 });
   const def = Campaign.data.bosses.find((b) => b.id === 'crypt');
-  const crypt = g.bossEnemy(def, 'normal', { x: 480, y: 500 });
+  const crypt = g.bossEnemy(def, 'normal', { x: 480, y: 1200 });
   crypt.hp = crypt.maxHp * 0.5;
   // Stress a high-damage AoE so its 15% transfer demonstrably exceeds 2%.
   crypt.damage = 160;
   g.zone().enemies = [crypt];
   const soldier = g.s.party.find((u) => u.type === 'soldier');
   soldier.hp = soldier.maxHp = 10000;
-  Object.assign(soldier, { x: 510, y: 515, active: true });
+  Object.assign(soldier, { x: 510, y: 1215, active: true });
   for (const u of g.s.party.filter((u) => u !== soldier)) u.active = false;
-  const heroBefore = g.hero.hp,
-    soldierBefore = soldier.hp,
+  const heroBefore = g.targetHp(g.hero),
+    soldierBefore = g.targetHp(soldier),
     bossBefore = crypt.hp;
   g.resolveArea(crypt, {
     kind: 'circle',
     count: 1,
     x: 500,
-    y: 505,
+    y: 1205,
     fromX: 480,
-    fromY: 500,
+    fromY: 1200,
     radius: 160,
     coefficient: 1,
     manaDrain: 0.05,
     persistent: false,
   });
-  const actualLoss = heroBefore - g.hero.hp + (soldierBefore - soldier.hp);
+  const actualLoss = heroBefore - g.targetHp(g.hero) + (soldierBefore - g.targetHp(soldier));
   assert(actualLoss > 0, 'boss area hits active hero and companion');
   const gained = crypt.hp - bossBefore;
   assert(
@@ -248,7 +252,7 @@ console.log(
   assert.equal(crypt.hp, frozen, 'immunity denies boss life-steal');
 
   const dragonDef = Campaign.data.bosses.find((b) => b.id === 'abyss');
-  const dragon = g.bossEnemy(dragonDef, 'normal', { x: 480, y: 500 });
+  const dragon = g.bossEnemy(dragonDef, 'normal', { x: 480, y: 1200 });
   dragon.hp = dragon.maxHp / 2;
   g.zone().enemies = [dragon];
   g.hero.immune = 0;
@@ -269,41 +273,41 @@ console.log(
   // party damage and never applies the rejected 2%-of-boss-max-HP cast cap.
   const g = new Campaign('normal', 'mage', () => 0.9);
   const bossDef = Campaign.data.bosses.find((b) => b.id === 'darklord');
-  const darkLord = g.bossEnemy(bossDef, 'normal', { x: 500, y: 500 });
+  const darkLord = g.bossEnemy(bossDef, 'normal', { x: 500, y: 1200 });
   darkLord.hp = darkLord.maxHp * 0.5;
   g.s.expeditionRank = 6;
   g.zone().props = [];
   g.zone().enemies = [darkLord];
-  Object.assign(g.hero, { x: 500, y: 500, hp: 10000, maxHp: 10000, immune: 0 });
+  Object.assign(g.hero, { x: 500, y: 1200, hp: 10000, maxHp: 10000, immune: 0 });
   g.s.party = Array.from({ length: 6 }, (_, i) => {
     const u = g.unit(
       i % 2 ? 'archer' : 'soldier',
       520 + (i % 3) * 10,
-      510 + Math.floor(i / 3) * 20,
+      1210 + Math.floor(i / 3) * 20,
     );
     u.maxHp = u.hp = 10000;
     return u;
   });
   const victims = [g.hero, ...g.s.party];
-  const previousHP = victims.map((u) => u.hp);
+  const previousHP = victims.map((u) => g.targetHp(u));
   const bossBefore = darkLord.hp;
   darkLord.damage = 500;
   g.resolveArea(darkLord, {
     kind: 'circle',
     count: 1,
     x: 520,
-    y: 510,
+    y: 1210,
     fromX: 500,
-    fromY: 500,
+    fromY: 1200,
     radius: 200,
     coefficient: 1,
     manaDrain: 0.12,
     persistent: false,
   });
-  const totalActualDamage = victims.reduce((sum, u, i) => sum + previousHP[i] - u.hp, 0);
+  const totalActualDamage = victims.reduce((sum, u, i) => sum + previousHP[i] - g.targetHp(u), 0);
   const totalHealing = darkLord.hp - bossBefore;
   assert(
-    totalActualDamage > 0 && victims.every((u, i) => u.hp < previousHP[i]),
+    totalActualDamage > 0 && victims.every((u, i) => g.targetHp(u) < previousHP[i]),
     'the area damages the hero and all six active companions',
   );
   assert(
@@ -323,7 +327,7 @@ console.log('PASS 7-target Dark Lord life-siphon stress case with no percent-max
     const g = new Campaign('normal', 'mage', () => 0.9);
     const cfg = R.bossRecovery[family];
     const def = Campaign.data.bosses.find((b) => b.id === family);
-    const boss = g.bossEnemy(def, 'normal', { x: 500, y: 500 });
+    const boss = g.bossEnemy(def, 'normal', { x: 500, y: 1200 });
     g.zone().enemies = [boss];
     boss.hp = boss.maxHp * 0.5;
     assert(g.startBossRecovery(boss), family + ' starts its own heal when wounded');
@@ -353,7 +357,7 @@ console.log('PASS 7-target Dark Lord life-siphon stress case with no percent-max
     boss.healCd = 0;
     boss.hp = boss.maxHp * 0.9;
     assert(!g.startBossRecovery(boss), family + ' cannot heal when not sufficiently injured');
-    assert.equal(g.hero.hp, g.hero.maxHp, 'self-heal does not damage the party');
+    assert.equal(g.targetHp(g.hero), g.hero.maxHp, 'self-heal does not damage the party');
   }
 }
 console.log('PASS independently telegraphed Dragon and Sentinel cooldown healing');
@@ -362,14 +366,14 @@ for (const slot of [5, 7]) {
   const { g, foe } = targetArena('mage');
   const neutral = g.makeEnemy(
     { species: 'goblin', name: 'Neutral bystander', level: 1, hp: 1000, damage: 0, gold: 0, xp: 0 },
-    { x: 550, y: 520 },
+    { x: 550, y: 1220 },
   );
   neutral.neutral = true;
   g.zone().enemies.push(neutral);
-  const neutralHp = neutral.hp;
+  const neutralHp = g.targetHp(neutral);
   assert(g.cast(slot, foe.id), 'Mage frost area ' + slot + ' casts');
   assert.equal(foe.slow || 0, 0, 'force and chain do not invent frost');
-  assert.equal(neutral.hp, neutralHp, 'neutral target receives no damage');
+  assert.equal(g.targetHp(neutral), neutralHp, 'neutral target receives no damage');
   assert.equal(neutral.slow || 0, 0, 'neutral target does not receive frost');
 
   const rejected = targetArena('mage');

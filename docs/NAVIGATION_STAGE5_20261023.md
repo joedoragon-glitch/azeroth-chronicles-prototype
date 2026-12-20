@@ -1,5 +1,7 @@
 # Azeroth Chronicles — Stage 5 map input and navigation integration
 
+> Historical map layout. The [current regional map handoff](NPE_ONBOARDING_20261214.md) supersedes the fixed canvas, persistent list, legacy shortcut assumptions and old browser fixture below. Preserve explicit navigation, manual takeover and route cleanup.
+
 **Date:** 23 October 2026 (owner local). **Scope:** [Issue #420](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/420), cumulative [draft PR #421](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/421). This is a focused stage checkpoint, **not the final approval-to-merge audit**.
 
 ## Preserved game contract

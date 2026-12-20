@@ -1,4 +1,5 @@
 'use strict';
+require('./helpers/legacy-skill-evasion.cjs')();
 const assert=require('node:assert/strict');
 const C=require('../src/prototype/engine.js');
 const Crit=require('../src/prototype/critical-executions.js');
@@ -9,9 +10,9 @@ function scene(species, party=false){
  const g=new C('normal','paladin',()=>.99);completeFieldOpening(g);
  const z=g.zone();for(const k of ['props','buildings','npcs','enemies'])z[k]=[];
  g.s.party=[];g.s.mercyTime=0;g.s.time=30;
- Object.assign(g.hero,{x:548,y:500,hp:10000,maxHp:10000,immune:0});
- if(party){const u=g.unit('soldier',550,520);u.hp=u.maxHp=10000;g.s.party=[u];}
- const e=g.makeEnemy({species,name:'Night '+species,level:1,hp:10000,damage:140,gold:0,xp:0},{x:500,y:500});
+ Object.assign(g.hero,{x:548,y:1200,hp:10000,maxHp:10000,immune:0});
+ if(party){const u=g.unit('soldier',550,1220);u.hp=u.maxHp=10000;g.s.party=[u];}
+ const e=g.makeEnemy({species,name:'Night '+species,level:1,hp:10000,damage:140,gold:0,xp:0},{x:500,y:1200});
  Object.assign(e,{aggro:true,nightOnly:true,specialCd:0});z.enemies=[e];g.zone=()=>z;
  return {g,e};
 }
@@ -44,7 +45,7 @@ for(const species of ['wraith','stalker']){
    assert.equal(y.g.effects.filter(e=>e.type==='hurt').length,
      x.g.effects.filter(e=>e.type==='hurt').length,'no additional victims');
   }
-  const a=10000-x.g.hero.hp,b=10000-y.g.hero.hp;
+  const a=10000-x.g.targetHp(x.g.hero),b=10000-y.g.targetHp(y.g.hero);
   assert(a>0,species+' native contact exists');
   assert(b>a,species+' tier '+level+' changes only existing hit');
   close(x.e.specialCd,y.e.specialCd,'special cooldown intact');
@@ -53,7 +54,7 @@ for(const species of ['wraith','stalker']){
  assert(x.g.startNightSkill(x.e,x.g.hero));assert(y.g.startNightSkill(y.e,y.g.hero));
  x.g.resolveAttack(x.e);y.g.resolveAttack(y.e);
  if(species==='stalker'){stepMotion(x.g,x.e);stepMotion(y.g,y.e);}
- assert.equal(t.count(),1);close(x.g.hero.hp,y.g.hero.hp,'noncritical parity');
+ assert.equal(t.count(),1);close(x.g.targetHp(x.g.hero),y.g.targetHp(y.g.hero),'noncritical parity');
  const z=scene(species),uncast=attach(z.g);
  assert(z.g.startNightSkill(z.e,z.g.hero));z.e.telegraph=null;
  z.g.resolveAttack(z.e);assert.equal(uncast.count(),0,'cancelled warning no roll');

@@ -62,10 +62,6 @@ h2 {
   color: #ffe9ab;
   font-weight: 700;
 }
-#menu-button.update-ready {
-  border-color: #e9c773;
-  box-shadow: inset 0 0 0 2px #e9c77388;
-}
 #hud {
   position: fixed;
   padding: 10px;
@@ -131,9 +127,6 @@ h2 {
   font-size: 8px;
   line-height: 1.15;
 }
-#skills .support-queued {
-  border-color: #9dc6dd;
-}
 #quick-items {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -153,7 +146,6 @@ h2 {
   border-radius: 50%;
   pointer-events: none;
 }
-#order-button,
 #touch-interact-button {
   position: fixed;
   z-index: 12;
@@ -231,6 +223,7 @@ body.menu-open #skills {
     inset 0 1px #fff3c044,
     0 0 0 2px #ffe29499;
 }
+#hud #menu-button.tutorial-highlight,
 #recall-button.tutorial-highlight,
 #modal-actions button.tutorial-highlight {
   color: #fff2bd;
@@ -322,12 +315,29 @@ button:disabled {
   border-bottom: 1px solid #b2b68c55;
   padding-bottom: 8px;
 }
-#hud #menu-button {
-  color: #f3d99c;
-  border-color: #c5ac72a3;
-}
 #hero-stats {
+  display: block;
   line-height: 1.35;
+}
+#hud #menu-button {
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+#hud #menu-button:hover,
+#hud #menu-button:focus-visible {
+  border-color: #e9c773;
+}
+#hud #menu-button:focus-visible {
+  outline: 2px solid #e9c773;
+  outline-offset: 0;
+}
+#hud #menu-button.update-ready {
+  border-color: #e9c773;
+  box-shadow: inset 0 0 0 1px #e9c77388;
 }
 #hero-stats .hero-title {
   display: flex;
@@ -457,16 +467,6 @@ button:disabled {
   background: radial-gradient(circle at 35% 30%, #b8d0a0, #6f9676 70%, #4f785e);
   border: 2px solid #d2d8b4;
   box-shadow: 0 3px 9px #07180eaa;
-}
-#order-button {
-  border-color: #e8ca8d;
-  color: #fce9bb;
-  background: linear-gradient(155deg, #69563b, #3e392d);
-  font-weight: 750;
-  text-align: center;
-  box-shadow:
-    inset 0 1px #f5dfac66,
-    0 3px 12px #07120dcc;
 }
 #modal {
   border-color: #c6bb92;
@@ -722,7 +722,6 @@ button:focus-visible {
 #status {
   color: #e1bc91;
 }
-#hud #menu-button,
 #talent-button,
 #close-button {
   color: #f0d398;
@@ -1412,40 +1411,51 @@ body.menu-open #cancel-navigation-button {
   position: fixed;
   inset: 0;
   z-index: 8;
-  background: radial-gradient(ellipse at 50% 25%, #274337 0%, #14291f 52%, #07130f 100%);
   display: grid;
   place-items: center;
+  grid-template-columns: minmax(0, 1fr);
   overflow-y: auto;
-  padding: max(18px, var(--phone-safe-top, env(safe-area-inset-top))) 18px
-    max(18px, var(--phone-safe-bottom, env(safe-area-inset-bottom)));
   overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: max(8px, var(--phone-safe-top, env(safe-area-inset-top)))
+    max(12px, var(--phone-safe-right, env(safe-area-inset-right)))
+    max(8px, var(--phone-safe-bottom, env(safe-area-inset-bottom)))
+    max(12px, var(--phone-safe-left, env(safe-area-inset-left)));
+  background:
+    radial-gradient(ellipse 52% 18% at 7% 94%, #753b9066, transparent),
+    radial-gradient(ellipse 65% 24% at 95% 102%, #64337d77, transparent),
+    radial-gradient(ellipse at 50% 60%, #281032, #110617 80%);
+  color: var(--menu-ink);
 }
 .title-panel {
-  width: min(100%, 480px);
-  border: 1px solid #b69a6380;
-  border-radius: 18px;
-  padding: clamp(22px, 5vw, 40px);
-  background: #14251edc;
-  box-shadow: 0 12px 50px #0008;
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  width: min(100%, 1140px);
   text-align: center;
 }
 #title-heading {
-  color: #f0ddb0;
-  font-family: Georgia, serif;
-  font-size: clamp(24px, 5.2vw, 38px);
-  line-height: 1.15;
-  margin: 8px 0 18px;
-}
-#title-tagline {
-  color: #c3ad80;
-  font-size: 12px;
-  letter-spacing: 0.03em;
   margin: 0;
+  width: min(100%, 106vh);
+  min-width: 0;
+  font: bold 24px Georgia, serif;
+}
+#title-heading img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 #title-preview {
-  min-height: 34px;
-  color: #c7d8cb;
+  margin: 4px 0;
   font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+#title-preview:empty,
+#title-continue[hidden] {
+  display: none;
 }
 #title-import-feedback[hidden] {
   display: none !important;
@@ -1458,33 +1468,51 @@ body.menu-open #cancel-navigation-button {
 }
 #title-screen nav {
   display: grid;
-  gap: 10px;
-  margin-top: 16px;
+  width: min(100%, 420px);
+  margin: 4px 0;
 }
 #title-screen nav button {
-  min-height: 48px;
-  padding: 12px 16px;
-  border: 1px solid #9bb39b60;
-  border-radius: 9px;
-  background: #253e34;
-  color: #f4e9ce;
-  font-size: 15px;
+  min-height: clamp(44px, 6.3vh, 68px);
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  color: #f2e8ff;
+  font-size: clamp(17px, 2.6vh, 30px);
+  line-height: 1.2;
   cursor: pointer;
 }
-#title-screen nav button:first-child:not(:disabled) {
-  border-color: #d4b479;
-  background: #375245;
-}
-#title-screen nav button:hover:not(:disabled),
-#title-screen nav button:focus-visible {
-  border-color: #f1d9a0;
-  background: #416452;
-  outline: 2px solid #d4b479;
-  outline-offset: 2px;
-}
 #title-screen nav button:disabled {
-  opacity: 0.45;
+  color: var(--menu-quiet);
   cursor: not-allowed;
+}
+#title-screen nav button:focus-visible {
+  outline: 2px solid var(--menu-gold);
+  outline-offset: -2px;
+}
+/* The primary action yields its ornament to pointer or keyboard selection. */
+#title-screen nav button:is(:hover, :focus-visible):enabled,
+#title-screen nav:not(:has(button:is(:hover, :focus-visible):enabled))
+  :is(#title-continue:enabled, #title-continue:disabled + #title-new:enabled) {
+  --pointer-visibility: visible;
+  color: var(--menu-gold);
+  font-weight: 700;
+}
+#title-screen nav button::before,
+#title-screen nav button::after {
+  content: '';
+  display: inline-block;
+  width: 1.2em;
+  height: 0.44em;
+  margin: 0 0.5em;
+  vertical-align: middle;
+  background: currentColor;
+  clip-path: polygon(0 50%, 62% 37%, 73% 0, 84% 37%, 100% 50%, 84% 63%, 73% 100%, 62% 63%);
+  visibility: var(--pointer-visibility, hidden);
+}
+#title-screen nav button::after {
+  transform: scaleX(-1);
 }
 #startup-update-notice[hidden] {
   display: none !important;
@@ -1549,6 +1577,30 @@ body.title-active #modal {
 #scene-loading-text {
   margin: 14px 0 0;
   line-height: 1.5;
+}
+
+/* Activity only. The number of terrain tiles cannot predict total load time. */
+#title-loading:not([hidden])::before,
+#scene-loading-text.loading-active::before {
+  content: '';
+  display: inline-block;
+  box-sizing: border-box;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.55em;
+  vertical-align: -0.12em;
+  border: 0.14em solid #f6c75d47;
+  border-top-color: var(--menu-gold, #f6c75d);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #title-loading:not([hidden])::before,
+  #scene-loading-text.loading-active::before {
+    animation: scene-loading-turn 1.1s linear infinite;
+  }
+}
+@keyframes scene-loading-turn {
+  to { transform: rotate(1turn); }
 }
 
 #scene-loading-retry[hidden] {
@@ -1714,85 +1766,32 @@ body[data-experience='phone'].title-active #modal {
   transform: none;
 }
 
-/* Landscape phones need a side-by-side title and menu instead of a tall portrait card. */
-@media (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
-  body[data-experience='phone'] #title-screen {
-    place-items: center;
-    padding: max(8px, var(--phone-safe-top, env(safe-area-inset-top)))
-      max(12px, var(--phone-safe-right, env(safe-area-inset-right)))
-      max(8px, var(--phone-safe-bottom, env(safe-area-inset-bottom)))
-      max(12px, var(--phone-safe-left, env(safe-area-inset-left)));
-  }
+/* Keep landscape touch targets beside the logo. */
+@media (orientation: landscape) {
   body[data-experience='phone'] .title-panel {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
-    column-gap: clamp(10px, 2.2vw, 22px);
-    row-gap: 3px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: repeat(6, auto);
+    width: min(100%, 1340px);
     align-items: center;
-    text-align: left;
-    width: min(100%, 940px);
-    padding: clamp(10px, 2.3vh, 18px) clamp(12px, 2.3vw, 22px);
-    border-radius: 15px;
   }
-  body[data-experience='phone'] #title-tagline {
+  body[data-experience='phone'] .title-panel > :not(nav) {
     grid-column: 1;
-    grid-row: 1;
-    font-size: clamp(9px, 1.5vw, 11px);
-    line-height: 1.3;
-    margin: 0;
+    margin: 2px 0;
+    font-size: 12px;
   }
   body[data-experience='phone'] #title-heading {
-    grid-column: 1;
-    grid-row: 2;
-    font-size: clamp(20px, 2.8vw, 29px);
-    line-height: 1.1;
-    margin: 5px 0 10px;
-    overflow-wrap: normal;
-  }
-  body[data-experience='phone'] #title-preview {
-    grid-column: 1;
-    grid-row: 3;
-    font-size: 11px;
-    line-height: 1.35;
-    margin: 0;
-    min-height: 0;
-  }
-  body[data-experience='phone'] #title-import-feedback {
-    grid-column: 1;
-    grid-row: 4;
-    font-size: 11px;
-    line-height: 1.35;
-    margin: 0;
-  }
-  body[data-experience='phone'] #startup-update-notice {
-    grid-column: 1;
-    grid-row: 5;
-    font-size: 10px;
-    line-height: 1.3;
-    margin: 2px 0 0;
-  }
-  body[data-experience='phone'] #title-loading {
-    grid-column: 1;
-    grid-row: 6;
-    font-size: 10px;
-    margin: 2px 0 0;
+    width: min(100%, 132vh);
   }
   body[data-experience='phone'] #title-screen nav {
     grid-column: 2;
     grid-row: 1 / 7;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: clamp(4px, 0.9vh, 7px);
-    margin: 0;
+    gap: clamp(2px, 1vh, 8px);
     min-width: 0;
   }
-  body[data-experience='phone'] #title-screen nav button {
-    min-height: 42px;
-    padding: 8px 11px;
-    font-size: clamp(12px, 1.7vw, 15px);
-    line-height: 1.2;
-    text-align: left;
+}
+@media (max-height: 630px) {
+  body[data-experience='desktop'] #title-heading {
+    width: min(100%, max(180px, 200vh - 580px));
   }
 }
 /* Stage 4: the original gold-crown/violet-magic icon is the menu color authority.
@@ -1811,14 +1810,12 @@ body[data-experience='phone'].title-active #modal {
   --menu-amber: #f0a54e;
   --menu-danger: #ff9680;
 }
-#title-screen,
 #startup-update,
 #language-welcome,
 #scene-loading {
   background: radial-gradient(ellipse at 45% 24%, #352047 0%, #1b1129 52%, #0c0715 100%);
   color: var(--menu-ink);
 }
-.title-panel,
 .startup-update-panel,
 .language-welcome-card,
 .scene-loading-panel {
@@ -1843,22 +1840,12 @@ body[data-experience='phone'].title-active #modal {
 .language-welcome-note {
   color: var(--menu-secondary);
 }
-#title-screen nav button,
 .language-welcome-choices button {
   background: var(--menu-raised);
   color: var(--menu-ink);
   border-color: var(--menu-edge);
   text-shadow: none;
 }
-#title-screen nav button:first-child:not(:disabled),
-#title-screen nav:has(#title-continue:disabled) #title-new {
-  background: #46301e;
-  color: #fff4d6;
-  border-color: var(--menu-gold);
-  font-weight: 700;
-}
-#title-screen nav button:hover:not(:disabled),
-#title-screen nav button:focus-visible,
 .language-welcome-choices button:focus-visible {
   background: var(--menu-picked);
   border-color: var(--menu-violet);
@@ -1978,7 +1965,6 @@ body.menu-open::before {
 #modal-actions .menu-section-detail {
   font-size: 13px;
 }
-#title-screen nav button:disabled,
 #modal-actions button:disabled {
   opacity: 1;
   color: var(--menu-quiet);
@@ -2002,6 +1988,36 @@ body.menu-open::before {
   outline-offset: 2px;
   box-shadow: 0 0 15px #f6cb6280;
 }
+#modal[data-view='class-select'] .menu-setting-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid #65828c;
+  border-radius: 9px;
+  color: #f3e5c4;
+  cursor: pointer;
+}
+#modal[data-view='class-select'] .menu-setting-checkbox input {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--menu-gold);
+}
+#modal[data-view='class-select'] .menu-setting-checkbox .detail {
+  display: block;
+  font-size: 0.88em;
+  color: #d3e0e5;
+}
+#modal[data-view='class-select'] .menu-setting-checkbox:has(input:checked) {
+  border-color: var(--menu-gold);
+  background: var(--menu-picked);
+}
+#modal[data-view='class-select'] .menu-setting-checkbox:focus-within {
+  outline: 2px solid var(--menu-gold);
+}
 #modal[data-view='class-select'] #modal-actions button.menu-choice-active {
   border-color: var(--menu-gold);
   background: var(--menu-picked);
@@ -2013,4 +2029,312 @@ body.menu-open::before {
 }
 #modal[data-view='class-select'] #modal-actions button.menu-primary:disabled {
   opacity: 0.5;
+}
+
+/* Problem reports use two readable steps and the existing scrolling dialog. */
+#modal[data-view='report-problem'] #modal-description {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+#modal[data-view='report-problem'] #modal-description section {
+  background: var(--menu-raised);
+  border-color: var(--menu-violet);
+}
+#modal[data-view='report-problem'] #modal-description h3 {
+  color: var(--menu-gold);
+  font-size: 1.05em;
+}
+#modal[data-view='report-problem'] #modal-description section p:nth-of-type(2) {
+  color: var(--menu-gold);
+  font-weight: 600;
+}
+#modal[data-view='report-problem'] #modal-description .skill-note {
+  white-space: pre-line;
+}
+
+/* Only a newly enrolled Rogue's first Charm lesson conceals manual skills.
+   Native casts, hotkeys and the explicit menu bypass are not gated. */
+#skills > button.npe-charm-concealed {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Shared full-screen atlas. The header stays outside the map's coordinate system. */
+body[data-experience].menu-open #modal[data-view='atlas']:not([hidden]) {
+  position: fixed !important;
+  inset: 0 !important;
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  min-height: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--phone-safe-top, env(safe-area-inset-top, 0px))
+    var(--phone-safe-right, env(safe-area-inset-right, 0px))
+    var(--phone-safe-bottom, env(safe-area-inset-bottom, 0px))
+    var(--phone-safe-left, env(safe-area-inset-left, 0px));
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto auto;
+  grid-template-rows: auto minmax(0,1fr);
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: #21142d;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-title {
+  grid-area: 1/1;
+  align-self: center;
+  margin: 0;
+  padding: 4px 12px;
+  border: none;
+  font-size: clamp(15px,2vw,21px);
+  overflow-wrap: anywhere;
+}
+#modal[data-view='atlas'] .atlas-tools { grid-area: 1/2; display: flex; }
+body[data-experience] #modal[data-view='atlas'] #close-button,
+body[data-experience] #modal[data-view='atlas'] .atlas-tools button {
+  grid-area: 1/3;
+  position: static;
+  transform: none;
+  margin: 2px;
+  width: auto;
+  min-width: 44px;
+  height: auto;
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 4px 12px;
+  font: 600 13px/1.25 system-ui,sans-serif;
+  background: #372443;
+  border: 1px solid #805d93;
+  color: #fff6ea;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-content {
+  grid-area: 2/1/3/-1;
+  display: block;
+  position: relative;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  min-width: 0;
+  max-height: none;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-description,
+#modal[data-view='atlas'] #modal-description canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+body.menu-open:has(#modal[data-view='atlas']) #message {
+  display: none !important;
+}
+#modal[data-view='atlas'] .atlas-route {
+  pointer-events: none;
+  z-index: 2;
+}
+#modal[data-view='atlas'] #modal-description .atlas-pin {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  box-shadow: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font:
+    700 15px/1 system-ui,
+    sans-serif;
+  color: #fff6e4;
+  border-radius: 50%;
+  cursor: pointer;
+  overflow: visible;
+}
+#modal[data-view='atlas'] #modal-description .atlas-pin[hidden] {
+  display: none;
+}
+#modal[data-view='atlas'] .atlas-pin span {
+  pointer-events: none;
+  text-shadow: none;
+  color: #fff6e4;
+  background: #231831;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #12111acf;
+}
+#modal[data-view='atlas'] .atlas-pin .atlas-icon {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid #eed6a0;
+}
+#modal[data-view='atlas']
+  .atlas-pin[data-kind='landmark']:has(.atlas-icon:only-child)
+  .atlas-icon {
+  width: 13px;
+  height: 13px;
+  font-size: 11px;
+}
+#modal[data-view='atlas'] .atlas-pin :is(.primary, .quest, .atlas-count) {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font:
+    bold 12px/15px system-ui,
+    sans-serif;
+  width: 15px;
+  color: #a4ffe5;
+}
+#modal[data-view='atlas'] .atlas-pin .primary {
+  color: #ffcd44;
+}
+#modal[data-view='atlas'] .atlas-pin .atlas-count {
+  left: 1px;
+  color: #fff;
+  font-size: 10px;
+}
+#modal[data-view='atlas'] .atlas-pin .atlas-town {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  background: #211729ed;
+  color: #ffe4aa;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font:
+    bold clamp(13px, 1.15vw, 17px) / 1.1 Georgia,
+    serif;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-actions[data-legend] {
+  width: min(252px, 38%);
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+body[data-experience]
+  #modal[data-view='atlas']
+  button:is(:focus-visible, .selected, [aria-pressed='true'], :hover) {
+  outline: 2px solid #ffda75;
+  outline-offset: -3px;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-actions {
+  z-index: 3;
+  position: absolute;
+  display: block;
+  top: 8px;
+  right: 8px;
+  width: min(328px, 42%);
+  min-width: 0;
+  max-height: calc(100% - 16px);
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 12px;
+  background: #23132ef7;
+  box-shadow: 0 3px 16px #0006;
+  border: 1px solid #97739d;
+  border-radius: 10px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font:
+    400 clamp(13px, 1.1vw, 16px) / 1.38 system-ui,
+    sans-serif;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-actions:empty {
+  display: none;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-actions[data-side='left'] {
+  left: 8px;
+  right: auto;
+}
+#modal[data-view='atlas'] #modal-actions :is(h3, h4, p) {
+  margin: 0 0 6px;
+}
+#modal[data-view='atlas'] #modal-actions :is(h3, h4) {
+  color: #ffd270;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-actions button {
+  display: inline-block;
+  margin: 2px 4px 6px 0;
+  min-height: 44px;
+  width: auto;
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+body[data-experience] #modal[data-view='atlas'] #modal-actions button.atlas-choice {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+body[data-experience] #modal[data-view='field-reference'] {
+  --dialog-width: min(1100px,92vw);
+  width: var(--dialog-width);
+}
+body[data-experience] #modal[data-view='field-reference'] #modal-description.skill-reference {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr));
+  gap: 10px 16px;
+  max-height: none;
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+body[data-experience] #modal[data-view='field-reference'] #modal-description.skill-reference section {
+  border: none;
+  border-top: 1px solid #85699580;
+  margin: 0;
+  padding: 8px 4px;
+}
+#modal[data-view='field-reference'] #modal-description h3 { margin: 0 0 4px; color: #ffda89; }
+
+/* Keep the passive recovery prompt behind menus. An active Keep/Revert
+   trial still has priority and its original countdown. */
+body.menu-open #gpu-renderer-trial.recovery-paused {
+  display: none;
+}
+#modal[data-view='atlas'] .atlas-pin .atlas-site {
+  background: #201c2cd1;
+  color: #fff6dc;
+  font: 600 clamp(12px,1vw,15px)/1.15 system-ui,sans-serif;
+}
+#modal[data-view='atlas'] .atlas-symbols {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 4px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #755b7c;
+}
+#modal[data-view='atlas'] .atlas-symbols div { display:flex; align-items:center; gap:4px; }
+#modal[data-view='atlas'] .atlas-symbols b { min-width:18px; text-align:center; }
+#modal[data-view='atlas'] .atlas-symbols .hero { color:#12f7dd; }
+#modal[data-view='atlas'] .atlas-symbols .story { color:#ffcd44; }
+#modal[data-view='atlas'] .atlas-symbols .quest { color:#a4ffe5; }
+#modal[data-view='atlas'] .atlas-ground { box-shadow:inset 0 0 24px #20192b69; }
+body[data-experience] #modal[data-view='atlas'] #modal-description .atlas-pin:not(:focus-visible,:hover) { outline: none; }
+
+/* Shared desktop and phone HP layer, drawn by the existing HUD update. */
+#hero-stats .resource-line.health i {
+  background: linear-gradient(to right, #76bf92 var(--safe), var(--pending) var(--safe),
+    var(--pending) var(--fill), #20302c var(--fill));
 }

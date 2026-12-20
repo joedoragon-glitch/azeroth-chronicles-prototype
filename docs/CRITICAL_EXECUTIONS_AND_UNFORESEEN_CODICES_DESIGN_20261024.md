@@ -1,4 +1,7 @@
 # Critical Executions and the Codices of the Unforeseen
+
+> Historical design. Use [current combat decisions](DECISIONS.md) for the 20% World baseline in #965 and the additional 10 percentage points per superior rank in #951.
+
 **Status:** Tentative design proposal · 24 October 2026 · draft PR only  
 **Change class:** Design/documentation only. No mechanics, probabilities, assets, menus, saves, tests, release or deployment are changed by this proposal.  
 **Approval boundary:** All numbers beyond the two agreed 10% starting chances, all book names, reward amounts, acquisition rules and individual special effects require subsequent review.

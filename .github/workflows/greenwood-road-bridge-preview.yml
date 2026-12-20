@@ -35,8 +35,13 @@ jobs:
       - run: npx playwright install chromium --with-deps
       - name: Resolve exact local Chromium
         run: echo "CHROMIUM_EXECUTABLE=$(node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
-      - name: Check exact production-source fingerprints
+      - name: Verify standalone build
+        if: github.event_name == 'workflow_dispatch'
         run: node scripts/build.cjs --check
+      # Focused validation checks this same PR checkout. Each browser still needs Pixi.
+      - name: Prepare browser dependency
+        if: github.event_name == 'pull_request'
+        run: node scripts/vendor-pixi.cjs --ensure
       - name: Capture Millhaven junctions and both complete bridge approaches at real 150 percent camera
         shell: bash
         env:
