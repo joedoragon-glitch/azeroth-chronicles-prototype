@@ -1358,7 +1358,8 @@
         bone: '#e5dec7', claw: '#e4b5a1', wet: '#b2d1c6',
         ash: '#e8ad91', spectral: '#b7d0e8',
       },
-      stroke = color || palette[f.material] || (organic ? palette.claw : palette.steel),
+      petColor = f.petFamily && R.petCompanions[f.petFamily]?.color,
+      stroke = color || petColor || (f.companionSkill === 'power-strike' ? '#ffe29c' : null) || palette[f.material] || (organic ? palette.claw : palette.steel),
       width = heavy ? 4.4 : organic ? 2.3 : 3.6,
       // Release is synchronous with actual contact. Begin at the cut, with
       // the approach visible as afterimage, then reveal the follow-through
@@ -1465,7 +1466,7 @@
       angle = Math.atan2(q.y - p.y, q.x - p.x), fade = Math.max(0, Math.min(1, f.life / f.max));
     ctx.save();
     ctx.translate(p.x, p.y - 13); ctx.rotate(angle);
-    ctx.strokeStyle = '#d8d7a1'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    ctx.strokeStyle = f.projectileVolley ? '#defaa7' : '#d8d7a1'; ctx.lineWidth = f.projectileVolley ? 2.3 : 1.4; ctx.lineCap = 'round';
     ctx.globalAlpha = fade * 0.85;
     ctx.beginPath(); ctx.moveTo(2, -8); ctx.quadraticCurveTo(13, 0, 2, 8); ctx.stroke();
     if (!reduced) {
@@ -1571,6 +1572,23 @@
       c = colors[style] || colors.magic;
     ctx.save();
     ctx.globalAlpha = a;
+    if (style === 'arrow' && Number.isFinite(f.directionX) && Number.isFinite(f.directionY)) {
+      const tail = screen({ x: f.x - f.directionX * 15, y: f.y - f.directionY * 15 });
+      ctx.translate(p.x, p.y);
+      ctx.rotate(Math.atan2(p.y - tail.y, p.x - tail.x));
+      for (const side of [-1, 1]) {
+        const d = 4 + grow * 13;
+        ctx.beginPath();
+        ctx.moveTo(-d, side * d * 0.4);
+        ctx.lineTo(-d - 6, side * d * 0.9);
+        ctx.lineTo(-d + 2, side * d * 0.8);
+        ctx.closePath();
+        ctx.fillStyle = f.landed === false ? '#a7b6bd' : c;
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
     ctx.strokeStyle = c;
     ctx.fillStyle = c;
     ctx.lineWidth = 1.8;

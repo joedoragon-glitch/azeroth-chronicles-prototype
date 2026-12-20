@@ -16,7 +16,7 @@
       ['call', 'bone'],
       ['seal', 'spectral'],
       ['rupture', 'water'],
-      ['call', 'stone'],
+      ['ward', 'bone'],
     ],
     mire: [
       ['bite', 'mire'],
@@ -66,7 +66,7 @@
     cindermaw: [
       ['pressure', 'ember'],
       ['rush', 'ash'],
-      ['command', 'ember'],
+      ['ward', 'ember'],
       ['seal', 'ember'],
       ['seal', 'ash'],
       ['rush', 'ash'],
@@ -209,11 +209,25 @@
         { scatter: 'howl', sweep: 'sweep', bind: 'roots', pivot: 'pivot', rally: 'command' }[
           a.effect
         ] ||
-        { snare: 'bind', shove: 'shove', dash: 'pivot', withdraw: 'withdraw' }[a.style] ||
+        { slab: 'slam', snare: 'bind', shove: 'shove', dash: 'pivot', withdraw: 'withdraw' }[
+          a.style
+        ] ||
         'shove';
       pair = [action, material];
     } else if (parts[0] === 'enemy')
       pair = [parts[2] === 'frenzy' ? 'frenzy' : basicActions[parts[1]], species[parts[1]]];
+    // A basic hit has its own equipment sweep. Never replay a boss opener.
+    if (identity.kind === 'melee' && !a.rogueMove) {
+      const material = identity.presentation?.material;
+      pair = [
+        'contact',
+        { claw: 'fur', wet: 'mire', wood: 'dust', arcane: 'shadow' }[material] ||
+          (palette[material] ? material : pair?.[1]),
+      ];
+    }
+    if (a.selfDefense || a.effect === 'cover') pair = ['ward', pair?.[1]];
+    if (a.sabotage) pair = ['seal', 'spectral'];
+    if (a.slowOnly) pair = ['frost', 'water'];
     if (!pair?.[0] || !palette[pair[1]]) return null;
     // Individual species keep their actual material even when sharing a tactical action.
     return Object.freeze({
@@ -415,7 +429,13 @@
     for (let j = 0; j < n; j++) {
       const t = j * 2.399,
         q = offset(p, r * (0.22 + (j % 3) * 0.2), t);
-      if (mat === 'stone' || mat === 'steel' || mat === 'bone') {
+      if (rec.action === 'frost') {
+        const end = offset(q, 10 + progress * 9, t);
+        line(ctx, screen, [q, end], dark, 3);
+        line(ctx, screen, [q, end], light, 1.5);
+        for (const side of [-1, 1])
+          line(ctx, screen, [offset(q, 7, t), offset(q, 12, t + side * 0.5)], light, 1.4);
+      } else if (mat === 'stone' || mat === 'steel' || mat === 'bone') {
         if (rec.action === 'fall' || rec.action === 'bombard')
           chip(ctx, screen, q, 4 + (j % 2) * 2, rec.colors, (1 - progress) * 18);
         else
@@ -482,6 +502,54 @@
     }
     ctx.clip();
   }
+  // Project both edges from world space so the stroke respects foreshortening.
+  function rake(ctx, screen, center, radius, angle, half, rec, t) {
+    const claws = rec.action === 'claw',
+      jaws = rec.action === 'bite';
+    const count = claws ? 3 : jaws ? 2 : 1;
+    for (let j = 0; j < count; j++) {
+      const path = [],
+        edge = [],
+        sign = jaws && j ? -1 : 1;
+      for (let i = 0; i <= 16; i++) {
+        const u = i / 16,
+          along = jaws
+            ? (u - 1) * (1 - t * 0.6)
+            : -1 + u * (1.25 + 0.75 * Math.min(1, t * 3)) + 0.15 * t;
+        const a = angle + half * along * sign * 0.94;
+        const r =
+          radius * ((claws ? 0.51 + j * 0.13 : 0.7) + 0.12 * t + 0.06 * Math.sin(u * Math.PI));
+        const width = Math.min(13, radius * 0.085) * Math.sin(u * Math.PI) * (claws ? 0.6 : 1);
+        path.push(offset(center, r, a));
+        edge.push(offset(center, r - width, a));
+      }
+      line(ctx, screen, path, rec.colors[1], 3.6);
+      for (const point of edge.reverse()) {
+        const q = screen(point);
+        ctx.lineTo(q.x, q.y);
+      }
+      ctx.fillStyle = rec.colors[0];
+      ctx.fill();
+      line(ctx, screen, path, '#fff2d3', 1.45);
+    }
+  }
+  // Instant line hits leave a full-length wake. No travelling damage front.
+  function wake(ctx, screen, from, to, rec, t, width) {
+    const dx = to.x - from.x,
+      dy = to.y - from.y,
+      len = Math.hypot(dx, dy) || 1;
+    for (const side of [-1, 1]) {
+      const points = [];
+      for (let i = 0; i <= 18; i++) {
+        const u = i / 18,
+          w =
+            side * width * Math.sin(Math.PI * u) * (0.56 + 0.32 * Math.sin(11 * u - 6 * t + side));
+        points.push({ x: from.x + u * dx - (dy * w) / len, y: from.y + u * dy + (dx * w) / len });
+      }
+      line(ctx, screen, points, rec.colors[1], 5);
+      line(ctx, screen, points, rec.colors[0], 1.9);
+    }
+  }
   function footprint(ctx, screen, f, game, progress, density) {
     const a = f.geometry,
       rec = recipe(f.identity, a, f),
@@ -495,19 +563,9 @@
     ctx.globalAlpha = 0.65 * (f.life / f.max);
     if (a.kind === 'cone' || a.kind === 'sector') {
       const center = { x: a.x, y: a.y },
-        half = a.kind === 'sector' ? 0.65 : 1.1;
+        half = a.angleDegrees ? (a.angleDegrees * Math.PI) / 360 : a.kind === 'sector' ? 0.65 : 1.1;
       if (['cleave', 'claw', 'bite', 'sweep'].includes(rec.action)) {
-        for (let j = 0; j < (rec.action === 'claw' ? 3 : 2); j++)
-          arc(
-            ctx,
-            screen,
-            center,
-            a.radius * (0.4 + progress * 0.36 + j * 0.07),
-            a.angle,
-            half * 0.76,
-            rec.colors[j % 2],
-            j ? 1.5 : 3,
-          );
+        rake(ctx, screen, center, a.radius, a.angle, half, rec, progress);
       } else {
         for (let j = 0; j < density; j++) {
           const p = offset(
@@ -528,22 +586,28 @@
             p = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
           surface(ctx, screen, p, 18, rec, progress, 2, a.angle);
         }
-        if (rec.action === 'channel')
-          curve(
-            ctx,
-            screen,
-            from,
-            { x: (from.x + to.x) / 2 + Math.sin(progress * 2) * 10, y: (from.y + to.y) / 2 - 10 },
-            to,
-            rec.colors[0],
-            2,
-          );
+        if (rec.action === 'channel' || rec.action === 'rush')
+          wake(ctx, screen, from, to, rec, progress, 24);
       }
     } else
       for (const p of patches) {
         if (['slam', 'landing', 'bombard'].includes(rec.action)) {
           arc(ctx, screen, p, p.radius * (0.25 + progress * 0.4), 0.6, 2.5, rec.colors[1], 3);
           arc(ctx, screen, p, p.radius * (0.28 + progress * 0.4), 0.6, 2.4, rec.colors[0], 1.3);
+        }
+        if (['slam', 'landing', 'bombard', 'rupture'].includes(rec.action)) {
+          for (let j = 0; j < density; j++) {
+            const a = j * 2.4,
+              base = offset(p, p.radius * (0.18 + 0.49 * progress), a);
+            chip(
+              ctx,
+              screen,
+              base,
+              3 + (j % 3),
+              rec.colors,
+              Math.sin(progress * Math.PI) * (9 + (j % 3) * 5),
+            );
+          }
         }
         if (rec.action === 'landing' && rec.material === 'fur')
           for (let j = 0; j < 3; j++)
@@ -567,7 +631,65 @@
     ctx.globalAlpha = stage === 'windup' ? 0.55 : 0.75 * (f.life / f.max || 1);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    if (stage === 'spawn') {
+    if (!f.petFamily && stage === 'windup' && rec.action !== 'ward' && rec.action !== 'seal') {
+      // Gather at the caster, leaving the warning edge and safe gaps untouched.
+      const charge = progress * progress;
+      const summon = f.geometry?.kind === 'summon';
+      for (let j = 0; j < 3; j++) {
+        const a = j * 2.094 + progress * 1.6;
+        const r = 36 - 13 * charge;
+        const x = q.x + r * Math.cos(a),
+          y = q.y - 17 + Math.sin(a) * 10 - charge * 13;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(
+          x - 6 * Math.sin(a),
+          y + 3,
+          x - 10 * Math.sin(a),
+          y + (summon ? 12 : 5),
+        );
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = dark;
+        ctx.stroke();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = light;
+        ctx.stroke();
+      }
+    }
+    if (rec.action === 'contact') {
+      if (stage === 'impact' && f.target) {
+        for (const side of [-1, 1])
+          chip(
+            ctx,
+            screen,
+            offset(p, 6 + progress * 9, side * 1.8),
+            3,
+            rec.colors,
+            13 + 7 * Math.sin(progress * Math.PI),
+          );
+      }
+    } else if (rec.action === 'ward' || rec.action === 'seal') {
+      // Outward bracing plates for protection, inward locking bands for control.
+      const guard = rec.action === 'ward',
+        size = guard ? 38 : 19;
+      const open = stage === 'windup' ? 1 - progress : 0;
+      for (const side of [-1, 1]) {
+        const x = q.x + side * (size + open * 10);
+        ctx.beginPath();
+        ctx.moveTo(x - side * 8, q.y - 44);
+        ctx.quadraticCurveTo(x + side * 14, q.y - 24, x - side * 7, q.y - 4);
+        ctx.quadraticCurveTo(x + side * 3, q.y - 24, x - side * 8, q.y - 44);
+        ctx.fillStyle = dark;
+        ctx.fill();
+        ctx.strokeStyle = guard ? '#bbe8d8' : light;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    } else if (rec.action === 'projectile' && stage === 'release') {
+      // The physical projectile already owns the flight.
+      for (const side of [-1, 1])
+        chip(ctx, screen, offset(p, 8, side * 1.7), 2, rec.colors, 14 + progress * 8);
+    } else if (stage === 'spawn') {
       surface(ctx, screen, p, 24, { ...rec, action: 'fall' }, progress, 3);
       ellipse(ctx, screen, p, 12 + progress * 5, 4, light, 1.3);
     } else if (stage === 'phase' && rec.action === 'carapace') {
@@ -637,7 +759,7 @@
             1.8,
           );
       } else if (rec.action === 'volley')
-        for (const delta of [-0.22, 0, 0.22])
+        for (const delta of f.geometry?.tracking ? [0] : [-0.22, 0, 0.22])
           line(ctx, screen, [offset(p, 8, angle + delta), offset(p, 28, angle + delta)], light, 2);
       else arc(ctx, screen, p, 25 + progress * 15, angle, 0.7, light, 2.6);
     } else if (rec.action === 'bind' || rec.action === 'roots') {
@@ -838,6 +960,15 @@
     ctx.lineWidth = 1.2;
     ctx.strokeStyle = rec.colors[0];
     ctx.fillStyle = rec.colors[1];
+    if (['cinder', 'spectral', 'spit'].includes(p.style)) {
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(1, side * 3);
+        ctx.quadraticCurveTo(-12, side * 6, -23, side * 2);
+        ctx.lineTo(-4, 0);
+        ctx.fill();
+      }
+    }
     if (rec.material === 'bone' && m?.a.kind === 'volley') {
       ctx.beginPath();
       ctx.moveTo(-8, -2);
@@ -864,6 +995,11 @@
       ctx.lineTo(-12, -3);
       ctx.moveTo(-8, 0);
       ctx.lineTo(-12, 3);
+      ctx.strokeStyle = '#482d25';
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      ctx.strokeStyle = '#ffd6a1';
+      ctx.lineWidth = 1.4;
       ctx.stroke();
     } else if (p.style === 'axe') {
       ctx.rotate(p.life * 8);
@@ -919,7 +1055,7 @@
     ],
     crypt: [
       ['drain', 'spectral'],
-      ['pool', 'bone'],
+      ['frost', 'water'],
     ],
     mire: [
       ['landing', 'mire'],
@@ -951,7 +1087,7 @@
     ],
     cindermaw: [
       ['seal', 'ember'],
-      ['command', 'ash'],
+      ['slam', 'ash'],
     ],
     darklord: [
       ['cleave', 'shadow'],
@@ -1009,7 +1145,19 @@
             p = offset(from, distance, angle);
           surface(ctx, screen, p, Math.min(18, f.halfWidth * 0.6), rec, progress, 1, angle);
         }
-        if (f.petFamily === 'archive' || f.petFamily === 'citadel')
+        if (f.petFamily === 'archive')
+          wake(ctx, screen, from, offset(from, f.range, angle), rec, progress, f.halfWidth * 0.8);
+        if (f.petFamily === 'ridge')
+          for (let j = 1; j <= 3; j++)
+            chip(
+              ctx,
+              screen,
+              offset(from, (j * f.range) / 4, angle),
+              6,
+              rec.colors,
+              6 * Math.sin(progress * Math.PI),
+            );
+        if (f.petFamily === 'citadel')
           line(ctx, screen, [from, offset(from, f.range, angle)], rec.colors[0], 2.5);
       } else if (f.shape === 'cone') {
         for (let n = 0; n < count; n++) {
@@ -1017,18 +1165,16 @@
             p = offset(from, f.range * (0.45 + progress * 0.35), a);
           surface(ctx, screen, p, 12, rec, progress, 1, a);
         }
-        arc(
-          ctx,
-          screen,
-          from,
-          f.range * (0.35 + progress * 0.6),
-          angle,
-          f.halfAngle,
-          rec.colors[0],
-          2.2,
-        );
+        rake(ctx, screen, from, f.range, angle, f.halfAngle, rec, progress);
       } else if (f.shape === 'circle') {
         const radius = f.radius * (0.3 + progress * 0.65);
+        if (f.petFamily === 'abyss' || f.petFamily === 'mire' || f.petFamily === 'cindermaw') {
+          for (let j = 0; j < 3; j++) {
+            const a = (j * Math.PI * 2) / 3 + progress * 2;
+            arc(ctx, screen, to, radius, a, 0.82, rec.colors[1], 5);
+            arc(ctx, screen, to, radius, a, 0.82, rec.colors[0], 2);
+          }
+        }
         for (let n = 0; n < count; n++)
           surface(
             ctx,
@@ -1065,14 +1211,34 @@
     return true;
   }
   function petProjectile(ctx, screen, p, options = {}) {
-    if (!p.petSkillSlot) return false;
-    const rec = petRecipe(p.petFamily, p.petSkillSlot);
+    if (p.delay > 0 || (!p.petSkillSlot && p.style !== 'pet')) return false;
+    const rec = petRecipe(p.petFamily, p.petSkillSlot || 1);
     if (!rec) return false;
-    const tail = { x: p.x - p.dx * 25, y: p.y - p.dy * 25 };
+    const q = screen(p),
+      tail = screen({ x: p.x - p.dx * 22, y: p.y - p.dy * 22 });
     ctx.save();
-    line(ctx, screen, [tail, p], rec.colors[1], 4);
-    line(ctx, screen, [tail, p], rec.colors[0], 1.7);
-    surface(ctx, screen, p, 7, rec, 0.35, options.optimized ? 1 : 2, Math.atan2(p.dy, p.dx));
+    ctx.translate(q.x, q.y);
+    ctx.rotate(Math.atan2(q.y - tail.y, q.x - tail.x));
+    const scale = p.petSkillSlot ? 1 : 0.66;
+    ctx.scale(scale, scale);
+    const [light, dark] = rec.colors;
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = light;
+    ctx.fillStyle = dark;
+    const fins = p.petFamily === 'abyss' ? 3 : p.petFamily === 'crypt' ? 2 : 1;
+    for (let j = 0; j < fins; j++) {
+      const d = (j - (fins - 1) / 2) * 6;
+      ctx.beginPath();
+      ctx.moveTo(-24 + Math.abs(d), d);
+      ctx.quadraticCurveTo(-6, d - 7, 7, 0);
+      ctx.quadraticCurveTo(-2, d + 6, -24 + Math.abs(d), d);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#fffce4';
+    ctx.beginPath();
+    ctx.ellipse(1, 0, 4, 2, 0, 0, 2 * Math.PI);
+    ctx.fill();
     ctx.restore();
     return true;
   }

@@ -15,6 +15,11 @@ function arena(cls = 'ranger') {
   // Ranger/Archer combat must occur after the actual protected Vale opening.
   // A companion cannot legally initiate damage while that intro is active.
   completeFieldOpening(game);
+  // Use an interior for the isolated flight lane. The old Vale coordinates
+  // now belong to Millhaven's sanctuary.
+  game.enter('crypt');
+  game.line = game.rangedLine = game.rangedSegment = () => true;
+  game.skillBlocks = () => false; // Isolate committed hits from random evasion.
   game.zone().props = [];
   game.zone().buildings = [];
   game.zone().npcs = [];
@@ -132,7 +137,7 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   const p = game.s.projectiles.find(p => p.rangerDelayedLaunch);
   game.hero.y = 550;
   game.updateProjectiles(0.2);
-  game.clearSegment = () => false;
+  game.rangedSegment = () => false;
   const beforeHp = enemy.hp;
   game.updateProjectiles(0.05);
   assert(!game.s.projectiles.includes(p), 'terrain blocks the physical launched arrow');
@@ -192,7 +197,7 @@ for (const slot of [2, 5]) {
   const { game, enemy } = arena();
   assert(game.cast(slot, enemy.id, slot === 2));
   const hp = enemy.hp;
-  game.clearSegment = () => false;
+  game.rangedSegment = () => false;
   game.updateProjectiles(0.05);
   assert.equal(enemy.hp, hp, 'terrain obstruction protects enemy for slot ' + slot);
   assert(!game.s.projectiles.some(p => p.slot === slot), 'the blocked arrow is removed');
@@ -211,11 +216,11 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   const initial = game.effects.filter(e =>
     e.type === 'projectileLaunch' && e.actor === 'companion' && e.source === archer.id);
   assert.equal(initial.length, 1, 'one first Archer arrow/volley sound receipt at admission');
-  assert.equal(initial[0].count, 3, 'legacy triple-shot sound remains intact');
+  assert.equal(initial[0].count, 3, 'three arrows are planned');
   assert.equal(initial[0].releasedCount, 1, 'only first Archer arrow actually leaves immediately');
   assert.equal(initial[0].pendingCount, 2, 'two Archer arrows remain pending');
   assert.equal(new Audio().soundKind(initial[0]), 'tripleShot',
-    'the original single planned volley retains its three-shot sound');
+    'the opening release identifies Triple Shot');
   archer.x = 525;
   archer.y = 570;
   enemy.y = 540;
@@ -232,22 +237,16 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   near(archerLaunches[0].x, x, 'Archer actual launch receipt X');
   near(archerLaunches[0].y, y, 'Archer actual launch receipt Y');
   assert.equal(archerLaunches[0].releasedCount, 1);
-  assert.equal(archerLaunches[0].presentationHandled, true,
-    'actual Archer subrelease must not schedule another whole-volley foley');
-  assert.equal(new Audio().soundKind(archerLaunches[0]), null,
-    'existing audio router suppresses bookkeeping-only later departures');
-  // Exercise the actual audio consumer, not merely its static type mapping:
-  // original batch can sound once, subrelease is diagnostic-only.
   const audio = new Audio();
   const heard = [];
-  audio.ctx = { currentTime: 1, state: 'running' };
-  audio.playSoundEvent = () => false;
-  audio.rapidBow = (_time, heroic, count) => heard.push({ heroic, count });
+  audio.ctx = {currentTime: 1, state: 'running'};
+  audio.bowRelease = at => heard.push(at);
+  audio.rapidBow = () => assert.fail('no advance schedule for a delayed arrow');
   audio.effect(initial[0]);
-  audio.ctx.currentTime += 0.1;
+  assert.deepEqual(heard, [1]);
+  audio.ctx.currentTime = 1.1;
   audio.effect(archerLaunches[0]);
-  assert.deepEqual(heard, [{ heroic: false, count: 3 }],
-    'actual audio.effect dispatch plays one original triple volley only');
+  assert.deepEqual(heard, [1, 1.1], 'one string sound on each actual departure');
   near(p.x, x + p.dx * p.speed * dt, 'Archer moving release x');
   near(p.y, y + p.dy * p.speed * dt, 'Archer moving release y');
   const launched = { x: p.x, y: p.y, dx: p.dx, dy: p.dy };
@@ -402,7 +401,7 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
     return originalSlow.apply(this, args);
   };
   assert(game.cast(2, enemy.id, true));
-  game.clearSegment = () => false;
+  game.rangedSegment = () => false;
   for (let i = 0; i < 15; i++) game.updateProjectiles(dt);
   assert.equal(enemy.hp, before, 'wall prevents Pinning Volley physical damage');
   assert.equal(slowingCalls, 0, 'wall prevents Pinning Volley slow');

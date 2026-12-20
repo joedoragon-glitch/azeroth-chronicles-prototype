@@ -1,5 +1,12 @@
 # Development state
 
+## dev.324 encounter effects · draft for review · 19 December 2026
+
+Based on main 3b41e4f. The enemy inventory covers 264 identities. Ordinary melee keeps the equipment sweep with contact-only accents. Defenses, control, movement and damage use different cues. Ground art follows the existing warning shapes. Companion Archer (Ranger in the field) Triple Shot now sounds on each actual departure. Piercing Volley uses one draw weighted by its simultaneous shafts. Pet projectile flight and contact use family and skill metadata. A landed physical pet skill shares its spell cue, without another magic impact. The 40-effect cap and mixer priorities still apply.
+
+This draft does not include the concurrent Mage, character art or combined release branches. Reconcile their changes and regenerate build metadata at integration. Scripted Chromium encounters and offline Web Audio comparisons are presentation evidence only. Physical-phone mix, crowded play and owner acceptance remain open. No change to combat rules, saves, campaign progression or publication status.
+
+
 ## dev.316 regional map and controls · 19 December 2026 · publication pending
 
 The owner rejected the dev.309 Greenwood map during phone play. The same atlas serves all five regions. The candidate changes the presentation and discovery filtering, removes the leftover Confirm F button and separates town objectives from NPC labels. It retains the existing navigation, patrol witness, journey orders and v4 state. See [map behavior and reproduction](NPE_ONBOARDING_20261214.md). Owner visual acceptance and physical-device checks remain open. The same candidate addresses [missed floating joystick starts](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) on open ground near controls and during overlapping touches. Quick enemy taps now lock without approach. Ground travel and enemy approach require a 350 ms hold and release. The owner authorized merge and publication of [#962](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/962). Verify the Pages deployment before recording it as live. Recall and Interact can miss secondary touches during steering. Separate branches #957 and #961 are excluded.
@@ -327,8 +334,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.316 -->
-**Current code/build version:** `0.9.1+snapshot.dev.316` — #962 development candidate, pending Pages verification.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.324 -->
+**Current code/build version:** `0.9.1+snapshot.dev.324` — encounter effects draft from 3b41e4f, unpublished.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -355,7 +362,7 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
 | Source | **dev.316 candidate** | #962 on main after #960. |
-| Build/cache version | **`0.9.1+snapshot.dev.316`** — candidate | Publication pending. |
+| Build/cache version | **`0.9.1+snapshot.dev.324`** — candidate | Publication pending. |
 | Focused automation | **#962 focused checks** | Eleven local suites passed, along with Chromium joystick and camera checks. Mage beam fixture fails before firing on both the previous and revised touch handlers. See #962 for exact-head workflow status. |
 | GitHub Pages publication | **dev.309 deployment verified** | [Release job](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50478524295/job/155763424065) on `14c07e84`. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |

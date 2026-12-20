@@ -133,10 +133,10 @@
             return;
           }
           if (this.playSoundEvent('effect.' + d.key, details)) {
-            this.enemyAccent(now, d, e.stage, e.variant);
+            this.enemyAccent(now, details, e.stage, e.variant);
             return;
           }
-          this.enemyMaterial(now, { ...d, contact: e.contact }, e.stage, warning, e.variant);
+          this.enemyMaterial(now, details, e.stage, warning, e.variant);
         } finally {
           this.sourcePriority = previous;
         }
@@ -184,7 +184,57 @@
         }
         this.enemyAccent(now, d, stage, variant);
       }
+      // Shape the tail of both recorded and synthesised releases. Two voices
+      // replace the old uniform note pair, with no added per-victim layers.
+      enemyGesture(now, d, variant) {
+        const [hz, high, low] = textures[d.material] || textures.claw;
+        const notes = motifs[d.accent] || motifs[d.personality] || [low, low + 7];
+        const pitch = notes[0] + (variant === 'true' ? -3 : 0);
+        const g = d.geometry || {};
+        const air = (delay, length, freq, level = 0.054, texture = 'fall') =>
+          this.noiseBurst(now + delay, length, level, 'bandpass', freq, 1.15, 'effects', texture);
+        const bend = (a, b, length, delay = 0, wave = 'triangle') =>
+          this.sweep(a, b, now + delay, length, 0.033, wave);
+        if (g.selfDefense || d.action === 'cover') {
+          this.tone(pitch + 7, now, 0.54, 0.042, 'sine', 'effects', 0.032);
+          this.tone(pitch + 14, now + 0.065, 0.62, 0.029, 'sine', 'effects', 0.042);
+        } else if (g.sabotage || ['snare', 'bind'].includes(d.action)) {
+          bend(high + 9, high - 5, 0.115);
+          air(0.09, 0.052, 2200);
+        } else if (d.summon || ['rally', 'howl', 'frenzy'].includes(d.action)) {
+          bend(pitch - 3, notes[1], 0.23, 0, 'sine');
+          bend(pitch + 9, notes[1] + 12, 0.19, 0.055);
+        } else if (
+          g.charge ||
+          ['dash', 'pivot', 'withdraw', 'pattern-charge', 'shove'].includes(d.action)
+        ) {
+          air(0, 0.15, 620);
+          air(0.053, 0.105, 1950, 0.025);
+        } else if (d.action === 'line') {
+          air(0, 0.29, hz, 0.069, 'rise');
+          air(0.044, 0.245, 1800, 0.057);
+        } else if (d.action === 'ring' || g.slowOnly) {
+          bend(pitch + 19, pitch + 7, 0.25, 0, 'sine');
+          bend(pitch + 26, pitch + 14, 0.19, 0.055, 'sine');
+        } else if (['volley', 'canister', 'scatter', 'projectile'].includes(d.action)) {
+          air(0, 0.045, hz * 1.4);
+          bend(high + 7, high - 12, 0.085);
+        } else if (['cone', 'sector', 'sweep'].includes(d.action)) {
+          if (d.material === 'claw') {
+            air(0, 0.225, 2800, 0.082, 'rake');
+            air(0.013, 0.19, 900, 0.068);
+          } else {
+            air(0, 0.19, hz * 1.25);
+            bend(high + 4, low, 0.16, 0.017);
+          }
+        } else if (['circle', 'slab', 'checkerboard', 'formation'].includes(d.action)) {
+          bend(pitch + 17, pitch - 7, 0.2);
+          air(0.034, 0.28, hz * 1.2, 0.078, 'rake');
+        } else return false;
+        return true;
+      }
       enemyAccent(now, d, stage, variant = 'normal') {
+        if (stage === 'release' && this.enemyGesture(now, d, variant)) return;
         const release = stage === 'release',
           phase = stage === 'phase',
           impact = stage === 'impact',

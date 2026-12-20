@@ -15,6 +15,9 @@ const approx = (a, b, message) =>
 function arena(family, distance = 210) {
   const game = new Campaign('normal', 'paladin', () => 0.9);
   completeFieldOpening(game);
+  // The flight fixture crosses the rebuilt river. Test walls explicitly below.
+  game.line = game.rangedLine = game.rangedSegment = () => true;
+  game.skillBlocks = () => false; // Isolate committed hits from random evasion.
   const zone = game.zone();
   for (const key of ['props', 'npcs', 'buildings', 'enemies']) zone[key] = [];
   game.s.time = 30;

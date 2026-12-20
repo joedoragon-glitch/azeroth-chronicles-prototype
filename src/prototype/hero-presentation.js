@@ -1275,7 +1275,7 @@
   }
   // Physical Ranger arrows are rigid world-locked objects, not ribbons.
   // Auto-attack combos and each delayed normal Skill 1 shaft share this art.
-  function rangerFlightArrow(ctx, q, angle, piercing = false, charged = false) {
+  function rangerFlightArrow(ctx, q, angle, piercing = false, charged = false, shot = {}) {
     ctx.save();
     ctx.translate(q.x, q.y);
     ctx.rotate(angle);
@@ -1301,7 +1301,21 @@
     ctx.lineTo(0, 3.3);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#b4b8a4';
+    // Identify the physical shaft by head and fletching, never by a beam.
+    if (piercing || shot.push || shot.slow || shot.rangerVolleySlow) {
+      ctx.strokeStyle = piercing ? '#faffdc' : shot.push ? '#ffd595' : '#c6eff0';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (const side of [-1, 1]) {
+        ctx.moveTo(-6, side * (shot.push ? 4 : 1));
+        ctx.lineTo(1, side * (shot.push ? 4 : 3));
+        ctx.lineTo(piercing ? 10 : 3, 0);
+      }
+      ctx.stroke();
+    }
+    ctx.fillStyle = shot.companionSkill === 'triple-shot' ? '#f1c780'
+      : piercing ? '#c9ee92' : shot.push ? '#e9ad73'
+      : shot.slow || shot.rangerVolleySlow ? '#a7e4e2' : '#b4b8a4';
     for (const side of [-1, 1]) {
       ctx.beginPath();
       ctx.moveTo(-20, 0);
@@ -1329,7 +1343,7 @@
       if (p.delay > 0 || p.companionDelayedLaunch) return true;
       const q = screen(p), tail = screen({ x: p.x - p.dx * 28, y: p.y - p.dy * 28 });
       rangerFlightArrow(ctx, q, Math.atan2(q.y - tail.y, q.x - tail.x),
-        !!p.piercing || p.companionSkill === 'piercing-volley', p.companionSkill === 'piercing-volley');
+        !!p.piercing || p.companionSkill === 'piercing-volley', p.companionSkill === 'piercing-volley', p);
       return true;
     }
     // Crossing the delay threshold does not release a staggered arrow until
@@ -1347,7 +1361,7 @@
     if (heroClass === 'ranger' && p.style === 'arrow') {
       // This is the actual renderer for ALL physical Ranger arrows; the
       // generic renderer fallback never sees these basic/Skill 1 projectiles.
-      rangerFlightArrow(ctx, q, angle, !!p.piercing, !!p.charged);
+      rangerFlightArrow(ctx, q, angle, !!p.piercing, !!p.charged, p);
     } else if (heroClass === 'ranger') {
       arrow(ctx, tail, q, p.piercing ? 2.4 : 1.7);
     } else if (p.style === 'beam') {

@@ -75,9 +75,11 @@
           // Authored Charmed ability foley uses one existing recorded/synth
           // action per real cast; avoid 12 new overlapping audio voices.
           if (e.kind === 'charmHeritage')
-            return ['wraith', 'stalker'].includes(e.species) ? 'magicCast'
+            return ['wraith', 'stalker'].includes(e.species)
+              ? 'magicCast'
               : ['skeleton', 'ogre', 'orc', 'crownguard'].includes(e.species)
-                ? 'powerStrike' : 'creatureImpact';
+                ? 'powerStrike'
+                : 'creatureImpact';
           if (e.special === 'piercing-volley') return null;
           if (e.kind === 'soldierGuard') return 'guardCast';
           return e.class === 'paladin'
@@ -126,7 +128,9 @@
         return (
           type === 'enemyVfx' ||
           ['heroSkillCast', 'heroProjectileFlight', 'heroCharge', 'heroDisplace'].includes(type) ||
-          ['cargoTravel', 'cargoMiss', 'cargoWindup', 'impactDamage', 'concussion'].includes(type) ||
+          ['cargoTravel', 'cargoMiss', 'cargoWindup', 'impactDamage', 'concussion'].includes(
+            type,
+          ) ||
           contextualEffectTypes.has(type) ||
           Object.prototype.hasOwnProperty.call(eventNotes, type)
         );
@@ -181,6 +185,63 @@
       creatureImpact(now) {
         this.noiseBurst(now, 0.09, 0.07, 'lowpass', 720, 0.5);
         this.tone(36, now, 0.1, 0.055, 'triangle', 'effects', 0.002);
+      }
+      petFoley(now, e) {
+        const pet = R.petCompanions[e.petFamily];
+        if (!pet) return false;
+        const slot = e.petSkillSlot;
+        const skill = slot === 2 ? pet.second : slot === 1 ? pet.first : null;
+        const launch = e.type === 'projectileLaunch';
+        // The landed spell owns physical skill contact. No second magic burst.
+        if (e.type === 'projectileImpact' && slot && e.landed) return true;
+        if (!this.allowSfx('pet:' + e.type, now, 0.052)) return true;
+        const [pitch, hz] = {
+          thorn: [48, 1360],
+          crypt: [73, 2350],
+          mire: [46, 680],
+          archive: [65, 1640],
+          ridge: [42, 2860],
+          mine: [35, 460],
+          warlord: [51, 2100],
+          abyss: [54, 790],
+          citadel: [64, 3200],
+          cindermaw: [39, 1190],
+          darklord: [57, 930],
+        }[e.petFamily] || [54, 1100];
+        const arc = skill?.shape === 'circle',
+          line = skill?.shape === 'line';
+        const length = launch ? 0.105 : arc ? 0.23 : line ? 0.175 : skill ? 0.145 : 0.083;
+        const rising = launch || line || skill?.heal;
+        const start = pitch + (rising ? -3 : skill ? 14 : 8);
+        this.noiseBurst(
+          now,
+          length,
+          launch ? 0.027 : 0.049,
+          'bandpass',
+          hz,
+          1.1,
+          'effects',
+          rising ? 'rise' : 'fall',
+        );
+        this.sweep(
+          start,
+          pitch + (rising ? 12 : -5),
+          now,
+          length,
+          0.036,
+          pet.role === 'ranged' ? 'sine' : 'triangle',
+        );
+        if (skill && !launch)
+          this.tone(
+            pitch + (skill.ward ? 19 : arc ? 12 : 7),
+            now + 0.035,
+            length,
+            0.021,
+            'sine',
+            'effects',
+            0.004,
+          );
+        return true;
       }
       bowRelease(now, hero = false, weight = 1) {
         const boost = Math.max(0.8, Math.min(1.5, weight));
@@ -370,8 +431,14 @@
           this.lastWarning = now;
           this.duck();
         }
+        if (kind === 'skillBlocked') {
+          if (!this.allowSfx(kind, now, 0.1)) return;
+          this.noiseBurst(now, 0.064, 0.035, 'bandpass', 2650, 1.8);
+          this.tone(83, now, 0.12, 0.024, 'sine', 'effects', 0.002);
+          return;
+        }
         if (kind === 'impactDamage') {
-          if (!this.allowSfx('impactDamage', now, 0.10)) return;
+          if (!this.allowSfx('impactDamage', now, 0.1)) return;
           this.sweep(112, 43, now, 0.14, 0.038, 'triangle');
           this.noiseBurst(now, 0.075, 0.018, 'lowpass', 850, 0.7);
           return;
@@ -383,6 +450,26 @@
           return;
         }
         if (kind === 'footstep' && !this.allowSfx('footstep', now, 0.16)) return;
+        if (
+          e.role === 'pet' &&
+          e.petFamily &&
+          ['melee', 'projectileLaunch', 'projectileImpact', 'spell'].includes(type) &&
+          this.petFoley(now, e)
+        )
+          return;
+        if (kind === 'tripleShot' && e.releasedCount === 1) {
+          if (this.allowSfx('archer-string', now, 0.027)) this.bowRelease(now, false, 1.08);
+          return;
+        }
+        if (kind === 'piercingVolley' && e.arrows > 0) {
+          // Simultaneous shafts share a single draw. Weight follows real count.
+          this.bowRelease(now, false, 1.12 + Math.min(3, e.arrows) * 0.12);
+          this.sweep(89, 60, now, 0.145, 0.03, 'sine');
+          return;
+        }
+        if (kind === 'powerStrike' || kind === 'companionHolyCleave') {
+          this.sweep(kind === 'powerStrike' ? 61 : 74, 39, now, 0.13, 0.033, 'triangle');
+        }
         if (this.playSoundEvent('effect.' + kind, e)) return;
         if (kind === 'heroSteelImpact') {
           this.steelImpact(now, true, comboWeight);
@@ -446,6 +533,18 @@
           return;
         }
         if (kind === 'enemySteelSwing' || kind === 'enemyBodySwing') {
+          const pitch =
+            { steel: 81, bone: 74, wood: 56, stone: 47, wet: 51, claw: 62, ash: 53, spectral: 78 }[
+              e.material
+            ] || 59;
+          this.sweep(
+            pitch,
+            e.boss ? pitch - 24 : pitch - 15,
+            now,
+            e.boss ? 0.14 : 0.085,
+            0.021,
+            'sine',
+          );
           this.noiseBurst(
             now,
             0.07,

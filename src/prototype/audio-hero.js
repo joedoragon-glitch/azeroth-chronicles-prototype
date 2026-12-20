@@ -441,6 +441,8 @@
             if (flight) {
               this.bowRelease(now, true, weight * (slot === 7 ? 1.2 : 1));
               if (slot === 7) this.sweep(85, 64, now, 0.12, 0.018 * weight, 'triangle');
+              if (slot === 2) this.sweep(76, 83, now, 0.065, 0.018 * weight, 'sine');
+              if (slot === 6) this.noiseBurst(now, 0.105, 0.03 * weight, 'bandpass', 580, 0.9);
             } else if (impact) {
               this.noiseBurst(
                 now,
@@ -460,9 +462,9 @@
                 0.002,
               );
             } else if (area && slot === 2) {
-              this.rapidBow(now, true, 3, 0.75 * weight);
+              this.bowRelease(now, true, 1.15 * weight);
             } else if (area && slot === 5 && !event.charged) {
-              this.rapidBow(now, true, 3, 0.7 * weight);
+              this.bowRelease(now, true, 1.1 * weight);
             }
             return true;
           }

@@ -1553,10 +1553,7 @@
               source: caster.id,
               style: 'arrow',
               special: 'triple-shot',
-              // The initial legacy three-shot sound has already scheduled
-              // the volley. A real later subrelease is an observable event,
-              // NOT a second full three-shot audio/performance cue.
-              presentationHandled: true,
+              // Each real departure owns one string release.
               projectileId: p.id,
               releasedCount: 1,
               x: caster.x,
@@ -1741,6 +1738,7 @@
               actor: p.source === 'hero' ? 'hero' : 'companion',
               class: p.source === 'hero' ? this.hero.class : undefined,
               role: p.source === 'hero' ? undefined : p.style === 'pet' ? 'pet' : 'archer',
+              ...(p.style === 'pet' ? { petFamily: p.petFamily, petSkillSlot: p.petSkillSlot } : {}),
               source: p.source,
               style: p.style || 'arrow',
               effect: p.effect,
