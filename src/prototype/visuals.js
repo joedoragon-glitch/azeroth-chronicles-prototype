@@ -9721,7 +9721,370 @@
         );
       }
     }
+    // Staggered joints follow the actual hip boundaries at each course.
+    function pitchedCourses(x, y, half, top, ridge, rows, base, edge, sun) {
+      const width = (t) => half + (ridge - half) * t;
+      poly(
+        [
+          [x - half, y],
+          [x - ridge, top],
+          [x + ridge, top],
+          [x + half, y],
+        ],
+        base,
+      );
+      for (let i = 0; i < rows; i++) {
+        const a = i / rows,
+          b = (i + 1) / rows,
+          lo = y + (top - y) * a,
+          hi = y + (top - y) * b,
+          w = width(a),
+          v = width(b);
+        if (i)
+          line(
+            [
+              [x - w, lo],
+              [x + w, lo],
+            ],
+            edge,
+            1,
+          );
+        line(
+          [
+            [x - w + 1, lo - 0.95],
+            [x + w - 1, lo - 0.95],
+          ],
+          sun,
+          0.65,
+        );
+        for (let j = -half + 6 + (i % 2) * 4.5; j < half; j += 9) {
+          const u = j * (1 - 0.22 * a),
+            t = j * (1 - 0.22 * b);
+          if (Math.abs(u) < w - 1 && Math.abs(t) < v - 1)
+            line(
+              [
+                [x + u, lo - 0.4],
+                [x + t, hi + 0.4],
+              ],
+              edge,
+              0.7,
+            );
+        }
+      }
+      for (const s of [-1, 1])
+        line(
+          [
+            [x + s * half, y],
+            [x + s * ridge, top],
+          ],
+          edge,
+          1.7,
+        );
+      line(
+        [
+          [x - ridge, top],
+          [x + ridge, top],
+        ],
+        edge,
+        3.3,
+      );
+      line(
+        [
+          [x - ridge, top - 0.7],
+          [x + ridge, top - 0.7],
+        ],
+        sun,
+        1,
+      );
+    }
+    function greenwoodCottage() {
+      const refuge = e.kind === 'rest',
+        style = Number(String(e.id || '').slice(-1)) % 3 || 0;
+      const wood = '#81593e',
+        trim = '#b58858',
+        plaster = ['#d4bc90', '#d9c79e', '#cbb591'][style];
+      // The return wall and the oversailing eave use the same (11,-6) projection.
+      poly(
+        [
+          [28, -22],
+          [39, -28],
+          [39, 9],
+          [28, 15],
+        ],
+        '#86795d',
+      );
+      line(
+        [
+          [37, -25],
+          [37, 9],
+        ],
+        '#564736',
+        2,
+      );
+      for (const y of [-17, -11, -5, 1])
+        line(
+          [
+            [29, y],
+            [37, y - 4.4],
+          ],
+          '#675b46',
+          0.8,
+        );
+      poly(
+        [
+          [28, 8],
+          [39, 2],
+          [39, 9],
+          [28, 15],
+        ],
+        '#686f61',
+      );
+      line(
+        [
+          [29, 12],
+          [38, 7],
+        ],
+        '#494f46',
+        0.85,
+      );
+      rect(-31, -23, 60, 37, plaster);
+      blockwork(-31, 8, 60, 7, '#93917c', 4);
+      for (const x of [-29, 3, 27]) timber([x, -22], [x, 9], 3.4, wood);
+      timber([4, 7], [26, 7], 2.5, wood);
+      for (const s of [-1, 1]) timber([15 + s * 11, -14], [15 + s * 5, -21], 2, wood);
+      fillPoly(
+        [
+          [-30, -22],
+          [29, -22],
+          [29, -16],
+          [-30, -18],
+        ],
+        '#4d3828',
+        0.26,
+      );
+      recessedDoor(-9, -12, 17, 26, false, 0);
+      timber([-20, -15], [2, -15], 2.7, wood);
+      softRect(6, -14, 18, 16, '#664835', 1);
+      rect(8, -12, 14, 12, refuge ? '#e0ba72' : '#547477');
+      fillPoly(
+        [
+          [9, -11],
+          [15, -11],
+          [9, -5],
+        ],
+        '#a3bbb0',
+      );
+      line(
+        [
+          [15, -12],
+          [15, 0],
+        ],
+        '#cfb890',
+        1.25,
+      );
+      line(
+        [
+          [8, -6],
+          [22, -6],
+        ],
+        '#cfb890',
+        1.15,
+      );
+      timber([6, 2], [24, 2], 2, trim);
+      if (style !== 1) {
+        for (let j = 0; j < 5; j++) {
+          const x = 9 + j * 3;
+          fillOval(x, 1.5, 2.2, 1.8, '#48633b');
+          fillOval(x + 1, j % 2 ? 1 : 0, 1, 1, style ? '#e9b560' : '#d98972');
+        }
+        softPoly(
+          [
+            [7, 2],
+            [23, 2],
+            [22, 5.5],
+            [8, 5.5],
+          ],
+          wood,
+          0.6,
+        );
+        line(
+          [
+            [8, 3],
+            [22, 3],
+          ],
+          trim,
+          0.8,
+        );
+      }
+      poly(
+        [
+          [13, -49],
+          [34, -22],
+          [45, -28],
+        ],
+        '#784734',
+      );
+      for (let j = 1; j < 5; j++)
+        line(
+          [
+            [13 + (21 * j) / 5, -49 + (27 * j) / 5],
+            [13 + (32 * j) / 5, -49 + (21 * j) / 5],
+          ],
+          '#533a2c',
+          0.8,
+        );
+      pitchedCourses(0, -22, 34, -49, 13, 5, ['#b36a48', '#a45c40', '#ae714c'][style], '#704332', '#e39b69');
+      timber([-34, -21], [34, -21], 3.4, wood);
+      timber([34, -21], [45, -27], 3.4, '#65462f');
+      // A small loft vent with a hood breaks up the clay tile plane.
+      if (style !== 2 || refuge) {
+        poly(
+          [
+            [-14, -29],
+            [-14, -36],
+            [-6, -42],
+            [2, -36],
+            [2, -29],
+          ],
+          '#c5a579',
+        );
+        rect(-10, -36, 8, 7, '#39453e');
+        for (const x of [-8, -5])
+          line(
+            [
+              [x, -35],
+              [x, -30],
+            ],
+            trim,
+            1,
+          );
+        timber([-16, -35], [-6, -43], 2.2, wood);
+        timber([-6, -43], [4, -35], 2.2, wood);
+        timber([-14, -29], [2, -29], 1.8, trim);
+      }
+      poly(
+        [
+          [27, -51],
+          [31, -53],
+          [31, -36],
+          [27, -34],
+        ],
+        '#63675c',
+      );
+      blockwork(19, -51, 8, 17, '#a39a81', 5);
+      softRect(17.5, -53, 14, 4, '#817762', 0.8);
+      line(
+        [
+          [19, -52],
+          [30, -52],
+        ],
+        '#cbb692',
+        1,
+      );
+      line(
+        [
+          [18, -34],
+          [28, -34],
+          [31, -36],
+        ],
+        '#564737',
+        1.8,
+      );
+      mountedSconce(-25, -12, refuge ? 'refuge' : 'home');
+    }
+    function valeCrops(kitchen) {
+      // Parallel furrows in the same ground projection as the roads.
+      function crop(x, y, leafy, index) {
+        fillOval(x, y + 1, 5, 1.5, '#423827', 0.48);
+        if (leafy) {
+          for (const side of [-1, 1]) {
+            softPoly(
+              [
+                [x, y],
+                [x + side * 5, y - 1],
+                [x + side * 6, y - 5],
+                [x + side * 2, y - 4],
+              ],
+              '#5e843f',
+              1,
+            );
+          }
+          oval(x, y - 3, 3.15, 3.25, index % 2 ? '#92ad5e' : '#819e51');
+          line(
+            [
+              [x - 1.8, y - 3],
+              [x, y - 4.7],
+              [x + 1, y - 4],
+            ],
+            '#c0cf7e',
+            0.9,
+          );
+        } else {
+          for (const s of [-1, 0, 1]) {
+            const h = 6 + ((index * 5 + s + 3) % 4),
+              lean = (index % 3) - 1;
+            line(
+              [
+                [x, y],
+                [x + s * 2, y - h + 2],
+                [x + s * 4 + lean, y - h],
+              ],
+              s ? '#577339' : '#92a749',
+              1.7,
+            );
+            fillOval(x + s * 3.6 + lean, y - h, 1.24, 2.3, s ? '#cd9e4e' : '#e5c574');
+          }
+        }
+      }
+      if (kitchen) {
+        // Separate timber surrounds and one narrow footpath.
+        for (const dx of [-25, 25]) {
+          const p = [
+            [dx - 22, 0],
+            [dx - 5, -13],
+            [dx + 22, -4],
+            [dx + 5, 9],
+          ];
+          poly([p[0], p[3], p[2], [dx + 22, 0], [dx + 5, 13], [dx - 22, 4]], '#745033');
+          poly(p, '#795237');
+          for (let i = 0; i < 4; i++) line([p[i], p[(i + 1) % 4]], '#c39963', 1.7);
+          for (const [i, [x, y]] of [
+            [-5, -6],
+            [7, -2],
+            [-13, 0],
+            [0, 4],
+          ].entries())
+            crop(dx + x, y, true, i);
+        }
+      } else {
+        const orchard = e.id === 'greenwood-orchard-6';
+        const at = (u, v) => [(orchard ? 29 : 0) + u + v, (v - u) * 0.35];
+        const w = orchard ? 30 : 42,
+          d = 25;
+        const corners = [at(-w, -d), at(w, -d), at(w, d), at(-w, d)];
+        softPoly(corners, '#926a43', 3);
+        for (let i = 0; i < 3; i++) {
+          const v = (i - 1) * 16;
+          line([at(-w + 4, v + 3), at(w - 4, v + 3)], '#60462f', 3.3);
+          line([at(-w + 4, v + 1), at(w - 4, v + 1)], '#bd8d57', 1.6);
+          for (let j = 0; j < 5; j++) {
+            const [x, y] = at(((j - 2) * (w - 6)) / 2, v);
+            crop(x, y, false, j + i);
+            line(
+              [
+                [x - 3, y - 1],
+                [x, y],
+                [x + 3, y - 3],
+              ],
+              '#66823b',
+              1.2,
+            );
+          }
+        }
+      }
+    }
     function craftedHouse(kind = 'house') {
+      if (kind === 'vale-cottage') return greenwoodCottage();
       const r = kind.startsWith('vale')
         ? 0
         : kind.startsWith('march')
@@ -10341,101 +10704,206 @@
     // and visible roof framing. No new collision, gameplay state or animation.
     function winterEstateGateway() {
       fillOval(0, 17, 103, 14, '#2b4034', 0.22);
-      // A broad, finished-to-the-door forecourt connects the old burial entry
-      // to the newer household wings and the existing freight road.
-      poly([[-97, 14], [95, 14], [108, 23], [-107, 23]], '#948f79');
+      poly(
+        [
+          [-97, 14],
+          [95, 14],
+          [108, 23],
+          [-107, 23],
+        ],
+        '#948f79',
+      );
       for (const y of [17, 21])
-        line([[-87, y], [89, y]], '#b4ae91', 1);
-      // The left wing is already weather-tight: re-used cool stone at the
-      // footing, fresh cladding and a properly glazed residential window.
-      blockwork(-97, -42, 56, 58, '#92988a', 9);
-      boards(-91, -37, 43, 48, '#8c7556', true);
-      timber([-91, -41], [-91, 13], 3);
-      timber([-47, -42], [-47, 13], 3);
-      // The old crypt remains recognizable in the middle, not as the
-      // silhouette of the whole structure.
-      blockwork(-43, -66, 86, 83, '#8a9486', 8);
-      for (const x of [-37, 37])
-        line([[x, -59], [x, 13]], '#c1bea4', 2);
-      // New residential wing: one cladded bay, with its outer roof and
-      // carpenter's framing intentionally unfinished.
-      blockwork(43, -45, 50, 62, '#8e9584', 9);
-      boards(47, -38, 43, 54, '#967955', true);
-      poly([[93, -44], [107, -54], [107, 8], [93, 17]], '#686e60');
-      for (const x of [-70, 68]) {
-        softRect(x - 11, -33, 22, 27, '#594d3d', 2);
-        softRect(x - 8, -30, 16, 21, '#d1b781', 1);
-        line([[x, -30], [x, -9]], '#765b43', 1.5);
-        line([[x - 8, -20], [x + 8, -20]], '#765b43', 1.5);
-        // House shutters, not bars or funerary tracery.
-        timber([x - 12, -30], [x - 12, -7], 2, '#a18b63');
-        timber([x + 12, -30], [x + 12, -7], 2, '#a18b63');
+        line(
+          [
+            [-87, y],
+            [89, y],
+          ],
+          '#b4ae91',
+          1,
+        );
+      for (const x of [-81, -54, 54, 81])
+        line(
+          [
+            [x, 15],
+            [x * 1.06, 22],
+          ],
+          '#716c5a',
+          0.8,
+        );
+      // Both wings share a wall plate and a masonry plinth. The east
+      // return uses the same projected depth from footing to ridge.
+      const depth = [12, -7],
+        back = ([x, y]) => [x + depth[0], y + depth[1]];
+      const corner = [94, 16],
+        plate = [94, -43],
+        apex = [69, -72],
+        inner = [44, -43];
+      poly([plate, back(plate), back(corner), corner], '#69533f');
+      for (let y = -37; y < 10; y += 6) line([[94, y], back([94, y])], '#463d31', 0.9);
+      poly([[94, 8], back([94, 8]), back(corner), corner], '#697164');
+      line([[94, 12], back([94, 12])], '#484f45', 0.85);
+      timber(back(plate), back([94, 8]), 3, '#735336');
+      timber(plate, back(plate), 3, '#916c49');
+      timber([94, 6], back([94, -26]), 2.4, '#977550');
+      for (const side of [-1, 1]) {
+        const x = side * 69;
+        boards(x - 25, -43, 50, 52, side === 1 ? '#a38158' : '#917151', true);
+        blockwork(x - 26, 8, 52, 9, '#939580', 5);
+        for (const dx of [-23, 23]) timber([x + dx, -42], [x + dx, 9], 3.6, '#795337');
+        timber([x - 24, 7], [x + 24, 7], 3, '#775234');
+        softRect(x - 12, -34, 24, 29, '#523f31', 1);
+        rect(x - 9, -31, 18, 23, '#cfad70');
+        fillPoly(
+          [
+            [x - 8, -30],
+            [x + 6, -30],
+            [x - 8, -14],
+          ],
+          '#ebcb90',
+        );
+        for (const y of [-24, -16])
+          line(
+            [
+              [x - 9, y],
+              [x + 9, y],
+            ],
+            '#755839',
+            1.3,
+          );
+        line(
+          [
+            [x, -31],
+            [x, -8],
+          ],
+          '#755839',
+          1.7,
+        );
+        for (const s of [-1, 1]) {
+          const u = x + s * 16;
+          rect(u - 3, -32, 6, 25, '#516552');
+          for (const y of [-29, -10])
+            line(
+              [
+                [u - 2, y],
+                [u + 2, y],
+              ],
+              '#b49964',
+              1,
+            );
+          line(
+            [
+              [u - 2, -11],
+              [u + 2, -28],
+            ],
+            '#81906a',
+            1,
+          );
+        }
+        timber([x - 14, -35], [x + 14, -35], 3, '#735439');
+        timber([x - 14, -4], [x + 14, -4], 3, '#be9b6c');
       }
-      recessedDoor(0, -38, 39, 52, true);
-      // Keep the original crypt arch as an inset historical feature.
-      shaped('#a4a996', () => {
-        ctx.moveTo(-27, -39);
-        ctx.quadraticCurveTo(-28, -73, 0, -78);
-        ctx.quadraticCurveTo(28, -73, 27, -39);
-        ctx.lineTo(19, -39);
-        ctx.quadraticCurveTo(20, -63, 0, -66);
-        ctx.quadraticCurveTo(-20, -63, -19, -39);
+      pitchedCourses(-69, -44, 32, -69, 13, 4, '#697565', '#404d49', '#99a28b');
+      timber([-100, -43], [-40, -43], 3.5, '#594d39');
+      // Open trusses, ridge beam and purlin above the eastern addition.
+      poly([inner, apex, plate], '#55493a');
+      for (const [a, b] of [
+        [inner, apex],
+        [apex, plate],
+        [inner, plate],
+      ])
+        timber(back(a), back(b), 3, '#846340');
+      for (const p of [apex, [82, -57], plate]) timber(p, back(p), 3, '#b3905f');
+      for (const p of [inner, plate]) timber(p, apex, 3.8, '#b89160');
+      timber(inner, plate, 4, '#a17c50');
+      timber(apex, [69, -43], 3, '#c09a65');
+      for (const sign of [-1, 1]) timber([69, -44], [69 + sign * 12, -57], 2.5, '#a88253');
+      // Recess the vaulted entrance below the eave, with uninterrupted
+      // jambs carrying the spring of the arch down to the threshold.
+      blockwork(-44, -65, 88, 82, '#899384', 8);
+      for (const x of [-39, 39]) {
+        blockwork(x - 4, -59, 8, 74, '#a5a993', 12);
+        for (const y of [-57, 8]) softRect(x - 6, y, 12, 6, '#bdb9a2', 1);
+      }
+      const arch = (r, a) => [r * Math.cos(a), -21 - r * Math.sin(a)];
+      shaped('#172925', () => {
+        ctx.moveTo(-22, 14);
+        ctx.lineTo(-22, -21);
+        ctx.bezierCurveTo(-22, -50, 22, -50, 22, -21);
+        ctx.lineTo(22, 14);
       });
-      // Opening remains dark and accessible after the old stone surround.
-      softRect(-19, -38, 38, 50, '#263a32', 0.8);
-      for (const x of [-23, -11, 0, 11, 23])
-        line([[x, -67 + Math.abs(x) * 0.35], [x * 0.82, -55 + Math.abs(x) * 0.32]], '#65766b', 0.8);
-      skull(0, -68, 3.2); // subdued retained keystone; no new burial symbolism
-      poly([[-28, 14], [28, 14], [38, 21], [-38, 21]], '#c0b69b');
-      line([[-34, 22], [35, 22]], '#797d6b', 2);
-      // One calm, symmetrical slate hip roof sits squarely over the old
-      // masonry heart. A flat short upper ridge and matching eaves avoid
-      // twisted projected planes reaching into the adjacent wings.
-      poly([[-101, -43], [-82, -69], [-59, -69], [-40, -43]], '#707361');
-      line([[-99, -43], [-82, -67], [-59, -67]], '#b3a487', 1.3);
+      for (const s of [-1, 1]) {
+        poly(
+          [
+            [s * 22, -21],
+            [s * 17, -19],
+            [s * 17, 9],
+            [s * 22, 14],
+          ],
+          s < 0 ? '#465044' : '#303e37',
+        );
+        for (let j = 0; j < 4; j++)
+          softRect(s < 0 ? -31 : 22, -21 + j * 8.7, 9, 8.7, j % 2 ? '#acac92' : '#989e8c', 0.8);
+        softRect(s * 26 - 6, -24, 12, 4, '#c4bea0', 0.6);
+      }
+      for (let i = 0; i < 13; i++) {
+        const a = (i * Math.PI) / 13,
+          b = ((i + 1) * Math.PI) / 13,
+          r = i === 6 ? 35 : 31;
+        poly(
+          [arch(r, a), arch(r, b), arch(22, b), arch(22, a)],
+          i === 6 ? '#c8b893' : i % 2 ? '#a6ad99' : '#b4b8a2',
+        );
+      }
+      craftAt(0, -50, 0.42, () => skull(0, 0, 8));
+      for (let j = 0; j < 3; j++) {
+        const w = 14 + j * 2,
+          y = 5 + j * 3;
+        poly(
+          [
+            [-w, y],
+            [w, y],
+            [w + 2, y + 3],
+            [-w - 2, y + 3],
+          ],
+          ['#3e4940', '#586052', '#737665'][j],
+        );
+      }
+      for (let j = 0; j < 2; j++) {
+        const w = 23 + j * 5,
+          y = 14 + j * 4;
+        poly(
+          [
+            [-w, y],
+            [w, y],
+            [w + 5, y + 4],
+            [-w - 5, y + 4],
+          ],
+          j ? '#9d9a83' : '#bcb398',
+        );
+        line(
+          [
+            [-w, y + 1],
+            [w, y + 1],
+          ],
+          '#d1c7a9',
+          0.8,
+        );
+      }
       const roofHalfEave = 54,
         roofHalfRidge = 23,
-        roofEaveY = -64,
-        roofRidgeY = -101;
-      poly([
-        [-roofHalfEave, roofEaveY],
-        [-roofHalfRidge, roofRidgeY],
-        [roofHalfRidge, roofRidgeY],
-        [roofHalfEave, roofEaveY],
-      ], '#707a70');
-      // Symmetrical front fascia hides the original flat stone-wall top.
-      poly([
-        [-roofHalfEave, roofEaveY],
-        [roofHalfEave, roofEaveY],
-        [roofHalfEave, roofEaveY + 5],
-        [-roofHalfEave, roofEaveY + 5],
-      ], '#526358');
-      line([
-        [-roofHalfEave, roofEaveY],
-        [-roofHalfRidge, roofRidgeY],
-        [roofHalfRidge, roofRidgeY],
-        [roofHalfEave, roofEaveY],
-      ], '#b8b7a8', 1.8);
-      line([[-roofHalfEave, roofEaveY + 5], [roofHalfEave, roofEaveY + 5]],
-        '#929a8e', 1.2);
-      for (const y of [-73, -82, -91]) {
-        const half = roofHalfEave -
-          (roofHalfEave - roofHalfRidge) * ((roofEaveY - y) / (roofEaveY - roofRidgeY));
-        line([[-half + 7, y], [half - 7, y]], '#869188', 0.8);
-      }
-      // The eastern addition stays visibly under construction: a centered
-      // front roof frame, not an asymmetric extra closed roof volume.
-      poly([[45, -48], [70, -75], [96, -48], [96, -44], [45, -44]], '#796a52');
-      timber([46, -49], [70, -75], 3, '#a78c66');
-      timber([70, -75], [95, -49], 3, '#a78c66');
-      timber([54, -54], [54, 17], 3, '#ad936d');
-      timber([93, -51], [93, 18], 3, '#ad936d');
-      timber([54, -52], [94, -52], 3, '#ad936d');
-      timber([70, -74], [70, -52], 2, '#c6aa7d');
-      // A small maintained sill and a partly prepared wing tell the story
-      // without covering the approach with unrelated stacks of loot.
-      poly([[49, 13], [94, 13], [99, 19], [45, 19]], '#a7a38d');
-      line([[47, -3], [89, -3]], '#b9a07c', 1);
+        roofEaveY = -64;
+      pitchedCourses(0, roofEaveY, roofHalfEave, -101, roofHalfRidge, 6, '#61716c', '#394c4b', '#889b91');
+      rect(-roofHalfEave, roofEaveY, 2 * roofHalfEave, 5, '#485a50');
+      line(
+        [
+          [-53, -60],
+          [53, -60],
+        ],
+        '#a4a991',
+        1.2,
+      );
+      for (const x of [-42, -34, 34, 42]) softRect(x - 2, -63, 4, 6, '#746349', 0.5);
     }
     function orchardCellar(older) {
       oval(0, 15, 47, 12, '#273a2d66');
@@ -17068,71 +17536,8 @@
           break;
         case 'furrow-plot':
         case 'garden':
-          if (region === 0 && e.greenwoodField) {
-            // An occupied field reads as three cultivated strips, not a
-            // miniature soil token. Rows are rendered, never new crop nodes.
-            for (const [dx, dy] of [
-              [-48, 9],
-              [0, -7],
-              [48, -23],
-            ]) {
-              softPoly(
-                [
-                  [dx - 32, dy + 1],
-                  [dx - 8, dy - 15],
-                  [dx + 34, dy - 5],
-                  [dx + 7, dy + 13],
-                ],
-                '#816b49',
-                2,
-              );
-              for (const v of [-6, 2, 10]) {
-                line(
-                  [
-                    [dx - 24 + v, dy + v * 0.3],
-                    [dx + 25 + v, dy - 6 + v * 0.3],
-                  ],
-                  '#5d593d',
-                  1.4,
-                );
-              }
-              for (const [fx, fy] of [
-                [-19, 2],
-                [-7, -3],
-                [9, 4],
-                [21, -3],
-              ])
-                foliage(dx + fx, dy + fy, 4.5, 4.5, '#6e8d51');
-            }
-            break;
-          }
-          if (region === 0 && e.greenwoodKitchen) {
-            for (const dx of [-28, 27]) {
-              softPoly(
-                [
-                  [dx - 22, 1],
-                  [dx - 8, -17],
-                  [dx + 24, -8],
-                  [dx + 8, 11],
-                ],
-                '#8a7752',
-                2,
-              );
-              for (const [x, y] of [
-                [dx - 12, -2],
-                [dx, -8],
-                [dx + 13, 0],
-              ])
-                foliage(x, y, 5, 6, '#71915c');
-            }
-            line(
-              [
-                [-52, 15],
-                [52, 15],
-              ],
-              '#b09b6e',
-              1.3,
-            );
+          if (region === 0 && (e.greenwoodField || e.greenwoodKitchen)) {
+            valeCrops(!!e.greenwoodKitchen);
             break;
           }
           softPoly(
@@ -22774,26 +23179,35 @@
         }
         // A low timber deck with visible edges, plank rhythm and dry-bank
         // abutments. The deep millrace remains impassable away from this deck.
-        polygon(corners(half + 6, 2), '#544331');
-        polygon(corners(half), '#a8895e');
-        for (let t = 10; t < length - 7; t += 17) {
-          const x = a.x + tx*t, y = a.y + ty*t;
-          line(
-            { x:x+nx*(half-5), y:y+ny*(half-5) },
-            { x:x-nx*(half-5), y:y-ny*(half-5) },
-            '#71573e', 2,
-          );
+        const deckPoint = (t, offset) => ({
+          x: a.x + tx*length*t + nx*offset, y: a.y + ty*length*t + ny*offset,
+        });
+        ctx.save();
+        ctx.translate(0, 4);
+        polygon(corners(half + 5, 1), '#483726');
+        ctx.restore();
+        polygon(corners(half + 5, 1), '#624932');
+        for(let i=0;i<9;i++){
+          const l=i/9,r=(i+1)/9;
+          polygon([deckPoint(l,-half),deckPoint(l,half),deckPoint(r,half),deckPoint(r,-half)],
+            ['#af865b','#ba9364','#a88258'][i%3]);
+          line(deckPoint(l,-half),deckPoint(l,half),'#654932',1.2);
+          line(deckPoint(l+.018,-half),deckPoint(l+.018,half),'#d4af7a',.8);
+          for(const side of [-1,1]){
+            const p=screen(deckPoint(l+.05,side*(half-6)));
+            ctx.fillStyle='#514330';
+            ctx.fillRect(p.x-1,p.y-1,2,2);
+          }
         }
-        for (const side of [-1,1]) {
-          const edge = (p) => ({
-            x: p.x + nx*(half+2)*side, y: p.y + ny*(half+2)*side,
-          });
-          line(edge(a), edge(b), '#c7a97e', 2.7);
-          for (const t of [0.07,0.93]) {
-            const p = edge({ x:a.x+tx*length*t, y:a.y+ty*length*t });
-            const q = screen(p);
-            ctx.strokeStyle='#65513b';ctx.lineWidth=3;
-            ctx.beginPath();ctx.moveTo(q.x,q.y+2);ctx.lineTo(q.x,q.y-10);ctx.stroke();
+        for(const side of [-1,1]){
+          const edge=t=>deckPoint(t,side*(half+2));
+          line(edge(0),edge(1),'#57442e',6);
+          line(edge(0),edge(1),'#c59e69',3);
+          for(const t of [.05,.95]){
+            const q=screen(edge(t));
+            ctx.fillStyle='#5e4833';ctx.fillRect(q.x-3,q.y-9,6,12);
+            ctx.fillStyle='#aa865c';ctx.fillRect(q.x-2,q.y-8,3,10);
+            ctx.fillStyle='#dfc18b';ctx.fillRect(q.x-3,q.y-10,6,3);
           }
         }
         for (const bank of [a,b]) {

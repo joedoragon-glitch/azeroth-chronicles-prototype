@@ -2600,7 +2600,7 @@
       // looked like multiple unrelated houses sharing a wheel.
       ctx.fillStyle = '#17291e66';
       ctx.beginPath();
-      ctx.ellipse(2, 16, 86, 20, -0.08, 0, Math.PI * 2);
+      ctx.ellipse(10, 12, 74, 13, -0.12, 0, Math.PI * 2);
       ctx.fill();
       // Two masonry foundation faces meet at the same front corner.
       poly(
@@ -2654,6 +2654,21 @@
         ],
         '#927651',
       );
+      // The underside of the overhang closes the gap above both wall plates.
+      for(const side of [-1,1]){
+        poly([[0,-84],[side*73,-107],[side*67,-94],[0,-71]],'#493c2c');
+        line([0,-73],[side*66,-95],'#725439',3);
+        for(let i=1;i<5;i++){
+          const x=side*i*13, y=-75-i*4.3;
+          line([x,y],[x-side*2,y-6],'#886444',3);
+        }
+        for(let row=0;row<3;row++){
+          for(let u=side>0?9:56;u<68;u+=15){
+            const x=u+(row%2)*6,y=-6-u/3+row*8;
+            if(x<66)line([side*x,y],[side*x,y+7],'#515b52',.85);
+          }
+        }
+      }
       // Vertical planking follows each wall plane, not world-aligned decals.
       for (let j = 1; j < 9; j++) {
         const f = j / 9,
@@ -2714,6 +2729,11 @@
         line(a, b, '#664e34', 4);
       line([-62, -96], [-1, -75], '#e0c797', 1.5);
       line([2, -76], [65, -97], '#b5986a', 1.2);
+      // Braced lower bays, locked to the projected floor and sill beams.
+      for(const [start,end] of [[4,31],[64,37]]){
+        const a=[start,-13-start/3],b=[end,-37-end/3];
+        line(a,b,'#5f452f',4);line(a,b,'#98734b',2);
+      }
       // The live facility painter owns the entrance (Visuals.draw dispatches
       // here before the legacy decoration). Cut it down through the plinth
       // to the dry loading apron, not a closed panel above the foundation.
@@ -2764,6 +2784,15 @@
         line([x + 7, y - 2], [x + 7, y + 15], '#b59c71', 1.3);
         line([x, y + 17], [x + 14, y + 12], '#634f39', 2);
       }
+      for (const [x,y,w,rise,h] of [[-57,-82,13,4,14],[18,-77,14,-5,18],[47,-86,14,-5,18]]) {
+        for (const u of [0,1]) {
+          const top=y+rise*u;
+          line([x+w*u,top],[x+w*u,top+h],'#674931',2);
+        }
+        line([x,y+h*.5],[x+w,y+rise+h*.5],'#bd9868',1.3);
+        line([x-2,y+h],[x+w+2,y+rise+h],'#5a422c',3.2);
+        line([x-2,y+h-1],[x+w+2,y+rise+h-1],'#ba9463',1);
+      }
       // A coherent hipped roof closes onto both walls. The previous trial
       // left a visible gap between eaves and timber facade; now every eave
       // follows the two actual wall planes and one connected front corner.
@@ -2784,17 +2813,19 @@
         ],
         '#76573d',
       );
-      for (let row = 1; row < 5; row++) {
-        const t = row / 5;
-        // Roof courses radiate down each slope, meeting continuously at the
-        // front hip seam rather than crossing onto an unrelated roof surface.
-        line(
-          [-73 * t, -150 + 43 * t],
-          [0, -150 + 66 * t],
-          row % 2 ? '#c4a16d99' : '#664b35aa',
-          1.3,
-        );
-        line([0, -150 + 66 * t], [74 * t, -150 + 43 * t], row % 2 ? '#93704d99' : '#4a3a30aa', 1.2);
+      // Course ends converge at the hip. Split the shakes on each face separately.
+      for(const side of [-1,1]){
+        const tile=(t,u)=>[side*(side<0?73:74)*u,-150+66*t-23*u];
+        for(let j=1;j<=7;j++){
+          const t=j/7,prev=(j-1)/7;
+          line(tile(t,0),tile(t,t),side<0?'#6c4b32':'#4b3829',1.3);
+          line(tile(t-.02,0),tile(t-.02,t-.02),side<0?'#c59e6c':'#96704e',.75);
+          for(let k=0;k<j-1;k++){
+            const u=(k+(j%2?.72:.28))/7;
+            line(tile(t,u),tile(prev,u),'#56392099',.75);
+          }
+        }
+        line(tile(0,0),tile(1,1),'#523d2d',2.5);
       }
       // Connected timber fascia physically sits beneath both roof planes.
       poly(
@@ -2818,39 +2849,47 @@
       line([-73, -107], [0, -84], '#d1ad7b', 1.5);
       line([0, -84], [74, -107], '#ad8864', 1.3);
       line([0, -150], [0, -84], '#533d2b', 2.7);
-      // Bank-side wheel and its real wood axle; the authored channel meets
-      // the wheel near the shared headrace/tailrace coordinate.
-      const wx = -79.8,
-        wy = -56.25;
-      line([-62, -56], [wx + 4, wy], '#4b4130', 7);
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = '#513b2c';
-      ctx.beginPath();
-      ctx.ellipse(wx, wy, 25, 36, -0.13, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = '#b59a69';
-      ctx.stroke();
-      for (let j = 0; j < 12; j++) {
-        const a = (j * Math.PI) / 6,
-          sx = wx + Math.cos(a) * 24,
-          sy = wy + Math.sin(a) * 35;
-        line([wx, wy], [sx, sy], j % 2 ? '#bfa576' : '#92734b', 2.6);
-        line(
-          [sx - Math.sin(a) * 6, sy + Math.cos(a) * 6],
-          [sx + Math.sin(a) * 6, sy - Math.cos(a) * 6],
-          '#c2a77a',
-          3.2,
-        );
+      // The plane of the two rims follows the race. All paddles and spokes
+      // use this same projection. The axle goes into the mill at right angles.
+      const hub = [-87, -43], depth = [13, 4.5];
+      const rimPoint = (angle, radius, layer) => {
+        const x = Math.cos(angle) * radius * .71;
+        return [hub[0] + x + depth[0]*layer,
+          hub[1] + Math.sin(angle)*radius - x*.34 + depth[1]*layer];
+      };
+      const pin=(p,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(...p,r,0,Math.PI*2);ctx.fill()};
+      const pitch=Math.PI/8;
+      function rim(layer) {
+        for(let j=0;j<16;j+=2){
+          const a=j*pitch, start=rimPoint(a,0,layer), end=rimPoint(a,32,layer);
+          line(start,end,'#423226',4.8);
+          line(start,end,layer?'#705338':'#b58b56',2.8);
+        }
+        for(let j=0;j<16;j++){
+          const a=j*pitch,b=a+pitch;
+          const sector=[rimPoint(a,36,layer),rimPoint(b,36,layer),rimPoint(b,30,layer),rimPoint(a,30,layer)];
+          poly(sector,layer?'#694930':j%2?'#b78b57':'#bf9862');
+          line(sector[0],sector[1],'#432f23',1.9);
+          line(sector[2],sector[3],'#503823',1.3);
+          if(!layer){
+            line(sector[0],sector[3],'#765130',.85);
+            pin(rimPoint(a,33,0),1.2,'#483b2f');
+          }
+        }
       }
-      ctx.fillStyle = '#d1bc8c';
-      ctx.beginPath();
-      ctx.arc(wx, wy, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#574a36';
-      ctx.beginPath();
-      ctx.arc(wx, wy, 2.5, 0, Math.PI * 2);
-      ctx.fill();
+      line(hub,[-54,-32],'#43362a',10);
+      line(hub,[-54,-32],'#86613e',6);
+      rim(1);
+      for(let j=0;j<16;j++){
+        const a=j*pitch, blade=[rimPoint(a,31,0),rimPoint(a,39,0),rimPoint(a,39,1),rimPoint(a,31,1)];
+        poly(blade,Math.sin(a)<0?'#b88b55':'#755339');
+        line(blade[1],blade[2],'#46352a',2.3);
+        line(blade[1],blade[2],'#c49b66',.85);
+        line(blade[2],blade[3],'#483426',1.1);
+      }
+      rim(0);
+      for(const [radius,color] of [[7.5,'#392e26'],[6,'#bd965f'],[3.4,'#51483a'],[1.5,'#9c9980']])pin(hub,radius,color);
+      line([-15,-59],[-15,-51],'#704c30',3);
       // Understated functional lantern on the dry-side door post, not the roof.
       line([-15, -58], [-8, -63], '#544b3b', 2.8);
       line([-8, -63], [-8, -58], '#544b3b', 2);
@@ -2876,7 +2915,9 @@
       // Short sill and worn loading boards lead toward the real dry landing
       // at millEntrance; they do not expand the solid building footprint.
       poly([[-51, 4], [-18, 15], [-25, 21], [-58, 10]], '#aaa087');
-      poly([[-57, 11], [-25, 22], [-42, 31], [-73, 21]], '#987d57');
+      poly([[-58,10],[-25,21],[-42,33],[-74,22]],'#584430');
+      poly([[-58,10],[-25,21],[-42,30],[-74,20]],'#b49161');
+      line([-74,20],[-42,30],'#d2b383',1.3);
       for (let j = 0; j < 3; j++)
         line([-60 + j * 10, 13 + j * 3.4], [-71 + j * 10, 20 + j * 3.4], '#604b36', 1.1);
     } else if (e.greenwoodFacility === 'weir') {
@@ -2909,10 +2950,16 @@
       }
       for (let j = 0; j < 6; j++) {
         const x = -19 + j * 9;
-        line([x, -13 - j * 2.1], [x, 2 - j * 2.1], '#aa8b5e', 6);
+        line([x, -13 - j * 2.25], [x, 2 - j * 2.25], '#64472e', 9);
+        line([x, -12 - j * 2.25], [x, 1 - j * 2.25], '#ac895d', 7.8);
       }
-      line([-29, -32], [35, -48], '#765839', 4);
-      line([-2, -40], [-2, -26], '#4c5048', 2.5);
+      line([-29, -32], [35, -48], '#503a27', 6);
+      line([-29, -33], [35, -49], '#99744b', 3);
+      line([-22,0],[26,-12],'#654932',3);
+      line([-22,-12],[26,-24],'#624932',4);
+      line([-22,-12],[26,-24],'#bf9862',1);
+      line([-2, -40], [-2, -17], '#4c5048', 3);
+      line([-4,-39],[-4,-18],'#ae936e',1);
       line([-8, -39], [4, -42], '#adab91', 2);
     } else if (e.greenwoodFacility === 'new-planting') {
       for (const [x, y] of [
