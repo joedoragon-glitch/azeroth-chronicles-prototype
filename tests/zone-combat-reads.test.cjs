@@ -50,3 +50,30 @@ for (const sameId of [true, false]) {
   assert.equal(visits, 1);
 }
 console.log('PASS live combat reads, roster cost, restored zones and mid-update replacement');
+
+// Healthy roster today, wounded ally on the next decision. No prepared
+// roster snapshot may hide newly eligible patients.
+{
+  const g = new Campaign('developer', 'mage', () => 0.73);
+  g.enter('march');
+  const z = g.zone();
+  const healer = z.enemies.find((e) => e.ranged && !g.enemyHealLeader(e) && g.enemyHealProfile(e));
+  const patient = z.enemies.find((e) =>
+    !g.enemyHealLeader(e) && g.enemyHealTeammate(healer, e) &&
+    Math.hypot(e.x - healer.x, e.y - healer.y) < Campaign.rules.enemySupportHealing.range &&
+    g.line(healer, e));
+  assert(patient);
+  const prepare = g.zone;
+  let preparations = 0;
+  g.zone = function () {
+    preparations++;
+    return prepare.call(this);
+  };
+  assert(!g.enemySupportHeal(healer));
+  assert(!g.enemySupportApproach(healer, 1 / 30));
+  g.tacticalLocalSupport(healer);
+  assert.equal(preparations, 0);
+  patient.hp = Math.ceil(patient.maxHp / 3);
+  assert(g.enemySupportHeal(healer));
+  assert(patient.supportHeal);
+}

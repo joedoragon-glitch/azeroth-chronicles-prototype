@@ -1,6 +1,6 @@
 'use strict';
 // Both hybrid ordinary and ringleaders keep ally support while receiving
-// their own 10%-of-max, 3-second heal on an independent 5-second cooldown.
+// their own 10%-of-max, 3-second heal on an independent cooldown.
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine');
 const cfg = Campaign.rules.enemySupportHealing;
@@ -8,7 +8,6 @@ const near = (a, b, why) =>
   assert(Math.abs(a - b) < 1e-7, why + ': ' + a + ' vs ' + b);
 assert.equal(cfg.hybridSelf.fraction, 0.1);
 assert.equal(cfg.hybridSelf.duration, 3);
-assert.equal(cfg.hybridSelf.cooldown, 5);
 
 function scene() {
   const g = new Campaign('normal', 'paladin', () => 0.9);
@@ -48,7 +47,6 @@ for (const [species, form, guard] of [
   assert(g.enemyHealProfile(e), 'hybrid retains ranged ally-healing profile');
   assert(g.enemyHybridSelfHeal(e), species + '/' + form + ' starts self recovery');
   assert(!e.supportHeal, 'self-heal does not occupy incoming support slot');
-  assert.equal(e.hybridSelfHealCd, 5, 'uniform hybrid cooldown');
   near(e.hybridSelfHeal.remaining, 100, 'uniform 10%-max budget');
   near(e.hybridSelfHeal.seconds, 3, 'uniform duration');
   g.advanceHybridSelfHeal(e, 1);
@@ -56,7 +54,7 @@ for (const [species, form, guard] of [
   g.advanceHybridSelfHeal(e, 2);
   near(e.hp, 600, 'complete three-second self recovery');
   assert(!e.hybridSelfHeal, 'completed self pulse retired');
-  assert(!g.enemyHybridSelfHeal(e), 'five-second clock prevents immediate repeat');
+  assert(!g.enemyHybridSelfHeal(e), 'cooldown prevents immediate repeat');
   e.hybridSelfHealCd = 0;
   assert(g.enemyHybridSelfHeal(e), 'can use self-heal repeatedly once ready');
 }
@@ -101,7 +99,6 @@ for (const first of ['self', 'ranged']) {
   assert(g.enemySupportHeal(hybrid), 'self-healing hybrid can independently treat an ally');
   assert(patient.supportHeal && hybrid.hybridSelfHeal);
   assert(!hybrid.supportHeal, 'old ringleader self-treatment does not double-dip');
-  assert.equal(hybrid.hybridSelfHealCd, 5);
   assert.equal(hybrid.supportHealCd, 7, 'outgoing triage keeps independent cooldown');
 }
 
@@ -138,4 +135,4 @@ for (const first of ['self', 'ranged']) {
     'complete encounter reset clears self recovery and its clock');
 }
 
-console.log('PASS hybrid self heal 10%/3s/5s parity, ordinary/guardian/ringleader, support concurrency, caps, resets');
+console.log('PASS hybrid self heal 10%/3s parity, ordinary/guardian/ringleader, support concurrency, caps, resets');

@@ -602,7 +602,7 @@
           dist(e, u) <= cfg.range &&
           (e === u || this.line(e, u)),
         injured = allyReady
-          ? this.zone().enemies.filter(
+          ? this.liveZone().enemies.filter(
               (u) =>
                 this.enemyHealTeammate(e, u) &&
                 inReach(u) &&
@@ -805,7 +805,7 @@
       )
         return false;
       const leaderRecovery = enemyLeaderHealRecovery.get(e) || 0;
-      const ally = this.zone()
+      const ally = this.liveZone()
         .enemies.filter(
           (u) =>
             this.enemyHealTeammate(e, u) &&
