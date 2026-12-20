@@ -4,6 +4,8 @@
 
 Based on main 3b41e4f. The enemy inventory covers 264 identities. Ordinary melee keeps the equipment sweep with contact-only accents. Defenses, control, movement and damage use different cues. Ground art follows the existing warning shapes. Companion Archer (Ranger in the field) Triple Shot now sounds on each actual departure. Piercing Volley uses one draw weighted by its simultaneous shafts. Pet projectile flight and contact use family and skill metadata. A landed physical pet skill shares its spell cue, without another magic impact. The 40-effect cap and mixer priorities still apply.
 
+The second pass adds material animation, companion guard feedback and cached audio gestures. Review the 20-scene first/second pass capture and the three Paladin/Mage comparisons against #957 at a06f501. The captures sample the roster. They do not establish aesthetic acceptance of every attack.
+
 This draft does not include the concurrent Mage, character art or combined release branches. Reconcile their changes and regenerate build metadata at integration. Scripted Chromium encounters and offline Web Audio comparisons are presentation evidence only. Physical-phone mix, crowded play and owner acceptance remain open. No change to combat rules, saves, campaign progression or publication status.
 
 

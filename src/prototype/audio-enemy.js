@@ -64,6 +64,34 @@
     goblin: 65,
     stone: 30,
   });
+  // A skill can use a different material from its caster's usual attacks.
+  function releaseTimbre(d, g) {
+    if (g.selfDefense || d.action === 'cover') return 'ward';
+    if (g.slowOnly) return 'ice';
+    if (g.sabotage || d.action === 'bind') return 'roots';
+    if (d.summon || ['howl', 'rally', 'frenzy', 'command'].includes(d.action)) return 'spirit';
+    if (g.charge || ['dash', 'pivot', 'withdraw'].includes(d.action)) return 'flight';
+    if (d.family === 'archive' && ['line', 'cone', 'circle'].includes(d.action)) return 'water';
+    if (d.family === 'abyss' && g.index === 1) return 'vortex';
+    if (d.family === 'abyss' && g.index === 2) return 'stone';
+    if (d.family === 'warlord' && g.index === 1) return 'ember';
+    if (d.family === 'citadel' && g.index === 0) return 'steel';
+    return (
+      {
+        claw: 'claw',
+        wet: 'water',
+        ash: 'ember',
+        bone: 'wood',
+        arrow: 'bow',
+        steel: 'steel',
+        wood: 'wood',
+        stone: 'stone',
+        root: 'roots',
+        dust: 'wood',
+        holy: 'ward',
+      }[d.material] || 'spirit'
+    );
+  }
   function install(Audio) {
     class Owner {
       enemySoundDecision(e) {
@@ -191,6 +219,17 @@
         const notes = motifs[d.accent] || motifs[d.personality] || [low, low + 7];
         const pitch = notes[0] + (variant === 'true' ? -3 : 0);
         const g = d.geometry || {};
+        // The warning and recorded foundation keep their original scheduling.
+        // Only a release receives the long material tail, never each victim.
+        const voice = releaseTimbre(d, g);
+        if (
+          this.encounterGesture?.(
+            voice,
+            d.accent ? 1 : 0.59,
+            (variant === 'true' ? 0.86 : 1) * (0.79 + pitch / 230),
+          )
+        )
+          return true;
         const air = (delay, length, freq, level = 0.054, texture = 'fall') =>
           this.noiseBurst(now + delay, length, level, 'bandpass', freq, 1.15, 'effects', texture);
         const bend = (a, b, length, delay = 0, wave = 'triangle') =>

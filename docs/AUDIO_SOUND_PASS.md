@@ -2,6 +2,14 @@
 
 ## Combat sound and visual timing · [draft #969](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/969) · dev.324
 
+### Second artistic pass
+
+Use the Paladin and Mage as references for timing, silhouettes and material detail. Keep auto attacks shorter than specials. Ground fractures and wakes follow the resolved shape. The Whelp’s rotating ash implies no displacement. Soldier Guard shows a brief activation cue, independent of the protection timer. No new warning, hit, projectile or damage event is created.
+
+Web Audio layers one cached mono gesture over the existing recording or fallback at hostile release. Basic melee keeps its own contact route. Pet timbres follow family, slot and delivery. Guard, string, shaft and steel sounds follow real companion actions. Throttle repeated accents, duck under warnings and yield under voice pressure. On limited audio contexts keep the existing procedural fallback. Shared timbres cover the roster without a separate recording per identity.
+
+### Timing
+
 The following applies to the encounter effects candidate. Keep the danger warning audible over the attack itself. A release can miss. Give ground effects their own sound and reserve victim contact for confirmed hits. Hidden preparations retain audio without revealing a location.
 
 | Combat event | Visual and sound treatment |
