@@ -75,7 +75,7 @@
       ],
       [
         ['Earth Surge', 'earth', 'earth'],
-        ['Arcane Compression', 'beam', 'arcane'],
+        ['Arcane Compression', 'fracture', 'arcane'],
       ],
       [
         ['Arcane Chain', 'chain', 'arcane'],
@@ -200,6 +200,8 @@
       if (!p) continue;
       const emit = (stage, life, extra = {}) =>
         push({ ...e, ...extra, stage, ...p }, 'heroSkill', life, 4);
+      // Frost Burst also emits a legacy spell receipt at the same instant.
+      if (e.class === 'mage' && e.type === 'spell' && e.slot === 2 && e.charged) continue;
       if (e.class === 'rogue' && e.type === 'rogueBellBasic') {
         // A landed basic releases one self-centered visible pulse, not a
         // distant target impact or one separate VFX per splash victim.
@@ -656,6 +658,7 @@
         { x: from.x - nx, y: from.y - ny },
       ]);
       ctx.fill();
+      ctx.translate(0, -16);
       const visibleHalfWidth = Math.hypot(
         screen(shift).x - start.x, screen(shift).y - start.y,
       );
@@ -1037,12 +1040,298 @@
     }
     ctx.restore();
   }
+  // Mage signatures use the simulation's centers and paths. Only fragments
+  // leave the ground plane. No extra particles persist between frames.
+  function ink(ctx, color, width) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+  function spark(ctx, x, y, r, tint, turn = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    ctx.beginPath();
+    ctx.moveTo(-r, 0);
+    ctx.quadraticCurveTo(-1, -1, 0, -r * 0.72);
+    ctx.quadraticCurveTo(1, -1, r, 0);
+    ctx.quadraticCurveTo(1, 1, 0, r * 0.72);
+    ctx.quadraticCurveTo(-1, 1, -r, 0);
+    ctx.fillStyle = tint;
+    ctx.fill();
+    ctx.restore();
+  }
+  function splinter(ctx, x, y, angle, size, stone = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(size, size);
+    const tip = stone ? 0.73 : 1;
+    ctx.beginPath();
+    ctx.moveTo(-0.32, 0);
+    ctx.lineTo(-0.26, -0.61);
+    ctx.lineTo(0.13, -1);
+    ctx.lineTo(0.33, -tip * 0.65);
+    ctx.lineTo(0.25, -0.08);
+    ctx.closePath();
+    ctx.fillStyle = stone ? '#714337' : '#2865a4';
+    ctx.fill();
+    ink(ctx, stone ? '#482e27' : '#bcfbff', 1.1 / size);
+    ctx.beginPath();
+    ctx.moveTo(-0.32, 0);
+    ctx.lineTo(-0.26, -0.61);
+    ctx.lineTo(0.13, -1);
+    ctx.lineTo(0, -0.38);
+    ctx.fillStyle = stone ? '#ca8351' : '#62dfff';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-0.26, -0.61);
+    ctx.lineTo(0.13, -1);
+    ctx.lineTo(0.33, -tip * 0.65);
+    ctx.lineTo(0, -0.38);
+    ctx.fillStyle = stone ? '#ffe09a' : '#edffff';
+    ctx.fill();
+    ctx.restore();
+  }
+  function mageMissile(ctx, p, reduced) {
+    const frost = p.slot === 2, cut = p.slot === 3, crack = p.slot === 4;
+    const tint = frost ? '#5aeaff' : cut ? '#ffe393' : crack ? '#f384ea' : '#bd90ff';
+    const r = p.combo === 3 ? 10 : p.combo === 2 ? 8 : 7;
+    if (!reduced) {
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-13, side * r, -r * 4, side * 2);
+        ctx.quadraticCurveTo(-14, side * 2, 0, 0);
+        ctx.fillStyle = tint + 'bd';
+        ctx.fill();
+      }
+      spark(ctx, -21, -4, 3, '#fff6ff');
+    }
+    if (frost) splinter(ctx, -13, 0, Math.PI / 2, 25);
+    else if (cut || crack) {
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(-12, side * 8);
+        ctx.lineTo(cut ? 4 : -4, side * 3);
+        ctx.lineTo(10, 0);
+        ink(ctx, tint, 5);
+        ink(ctx, '#fffbe8', 1.6);
+      }
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#7247c6';
+      ctx.fill();
+      ink(ctx, tint, 2);
+      spark(ctx, 0, 0, r + 2, '#fff6ff', 0.25);
+    }
+  }
+  function discharge(ctx, a, b, age, charged, reduced, optimized) {
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    if (len < 1) return;
+    ctx.save();
+    ctx.translate(a.x, a.y - 16);
+    ctx.rotate(Math.atan2(dy, dx));
+    const phase = reduced ? 0 : Math.floor(age * 11) + Math.floor(len) % 7;
+    const n = optimized || reduced ? 7 : 13;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let i = 1; i < n; i++) {
+      const u = i / n, x = len * u;
+      const y = Math.sin(phase * 3 + i * 14.37) * Math.min(len * 0.09, charged ? 12 : 8)
+        * (i % 2 ? 1 : -0.65);
+      ctx.lineTo(x, y);
+      if (charged && !reduced && !optimized && (i === 3 || i === 9)) {
+        ctx.lineTo(x + 9, y * 1.6);
+        ctx.lineTo(x + 7, y * 2);
+        ctx.lineTo(x + 19, y * 2.4);
+        ctx.moveTo(x, y);
+      }
+    }
+    ctx.lineTo(len, 0);
+    if (!optimized) ink(ctx, '#7750ef57', charged ? 15 : 9);
+    ink(ctx, charged ? '#997aff' : '#709aff', charged ? 6 : 4);
+    ink(ctx, '#f7fcff', charged ? 2.6 : 1.6);
+    ctx.restore();
+  }
+  function mageArt(ctx, screen, f, p, t, reduced, optimized) {
+    const tau = Math.PI * 2, n = reduced ? 4 : optimized ? 7 : 12;
+    const bloom = 1 - (1 - t) ** 3, r = f.radius || 0;
+    const at = (a, d) => screen({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d });
+    if (f.stage === 'displace') {
+      const a = screen({ x: f.fromX, y: f.fromY });
+      if (!reduced) {
+        ctx.beginPath();
+        ctx.moveTo(a.x + (p.x - a.x) * t, a.y + (p.y - a.y) * t - 9);
+        ctx.quadraticCurveTo((a.x + p.x) / 2, (a.y + p.y) / 2 - 21, p.x, p.y - 9);
+        ink(ctx, '#75ebec75', 8);
+        ink(ctx, '#dcffff', 1.7);
+      }
+      return true;
+    }
+    if (f.stage === 'cast' && f.slot === 6 && !f.charged) {
+      const a = screen({ x: f.fromX, y: f.fromY });
+      const dx = p.x - a.x, dy = p.y - a.y;
+      if (!reduced && Math.hypot(dx, dy) > 8) {
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(a.x + dx * 0.6, a.y + dy * 0.6 + 10, p.x, p.y);
+        ink(ctx, '#743f28a1', 16);
+        ink(ctx, '#ffcc82', 3);
+        for (let i = 1; i < n; i++) {
+          const u = i / n;
+          splinter(ctx, a.x + dx * u, a.y + dy * u + (i % 3) * 3,
+            Math.atan2(dy, dx) + 0.72, 5 + u * 13, true);
+        }
+      }
+      for (let i = -1; i <= 1; i++)
+        splinter(ctx, p.x + i * 13, p.y + 11, 1.25 + i * 0.24, 17, true);
+      return true;
+    }
+    if (f.stage === 'cast' && f.motif === 'waterball') {
+      if (!reduced) for (let i = 0; i < n; i++) {
+        const a = i * tau / n, x = p.x + Math.cos(a) * 39;
+        ctx.beginPath();
+        ctx.moveTo(x, p.y + Math.sin(a) * 8);
+        ctx.quadraticCurveTo(x * 2 - p.x, p.y - 43 * bloom, p.x + 21 * Math.cos(a), p.y - 58 * bloom);
+        ink(ctx, '#93efffa8', 2);
+      }
+      return true;
+    }
+    if (f.stage === 'impact' && f.landed !== false) {
+      const crush = f.effect === 'compression', frost = f.slot === 2;
+      const x = p.x, y = p.y - 16;
+      if (crush) {
+        const size = 8 + 27 * (1 - Math.min(t * 2.4, 1));
+        for (let i = 0; i < 3; i++) {
+          const a = i * tau / 3 + t * 3;
+          ctx.beginPath();
+          ctx.arc(x, y, size, a, a + 1.54);
+          ink(ctx, '#52278fd9', 9);
+          ink(ctx, '#ef9aff', 4);
+          ink(ctx, '#fff4ff', 1.3);
+        }
+        spark(ctx, x, y, 14 + 27 * Math.sin(t * Math.PI), '#fff5ff', -0.29);
+      } else if (f.slot === 3) {
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(x + side * (7 + t * 13), y - 17);
+          ctx.lineTo(x - side * 4, y);
+          ctx.lineTo(x + side * 12, y + 12);
+          ink(ctx, '#6836aa', 6);
+          ink(ctx, '#ffedac', 2.5);
+        }
+      } else if (f.slot === 4) {
+        for (let i = 0; i < 5; i++) {
+          const a = tau * i / 5;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + Math.cos(a + 0.5) * 11, y + Math.sin(a + 0.5) * 11);
+          ctx.lineTo(x + Math.cos(a) * 31 * bloom, y + Math.sin(a) * 31 * bloom);
+          ink(ctx, '#621b82', 5);
+          ink(ctx, '#ffbbfb', 2);
+        }
+      } else {
+        spark(ctx, x, y, (f.style === 'beam' ? 28 : 17) * (1 - t * 0.5), '#fffaff', 0.4);
+      }
+      if (!reduced) for (let i = 0; i < n; i++) {
+        const a = tau * i / n, d = (i % 2 ? 30 : 19) * bloom;
+        const u = x + d * Math.cos(a), v = y + d * Math.sin(a) + 14 * t * t;
+        if (frost) splinter(ctx, u, v, a + 1.57, 6 + i % 5);
+        else spark(ctx, u, v, 3.5, f.slot === 3 ? '#ffeca5' : '#f4bfff', a);
+      }
+      return true;
+    }
+    if (f.stage !== 'area' || !r) return false;
+    if (f.effect === 'earthSurge') {
+      const fan = optimized || reduced ? 5 : 9;
+      for (let i = 0; i < fan; i++) {
+        const a = f.angle + f.halfAngle * (2 * i / (fan - 1) - 1) * 0.94;
+        const q = at(a, r * bloom * (i % 2 ? 0.58 : 0.91));
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+        ink(ctx, '#643f2eaa', 7);
+        ink(ctx, '#ffd180', 2);
+        splinter(ctx, q.x, q.y, Math.atan2(q.y - p.y, q.x - p.x) + 0.93,
+          (i % 2 ? 17 : 27) * (1 - t * 0.48), true);
+      }
+      return true;
+    }
+    if (![2, 3, 4, 5, 8].includes(f.slot)) return false;
+    const frost = f.slot === 2, force = f.slot === 5, seal = f.slot === 3;
+    const star = f.slot === 8, inward = f.effect === 'implosion';
+    const tint = frost ? '#87ecff' : force ? '#65f6eb' : seal ? '#ceb8ff' : star ? '#ffce8e' : '#fa96fb';
+    C.circlePath(ctx, screen, f, r);
+    ctx.fillStyle = tint + '14';
+    ctx.fill();
+    ink(ctx, tint + '94', 1.4);
+    if (force || seal) {
+      const u = seal ? 0.92 : inward ? (1 - t) ** 2 : 1 - (1 - t) ** 2;
+      for (let i = 0; i < n; i++) {
+        const a = tau * i / n + (inward ? -t : t);
+        const q = at(a, r * u), b = at(a + 2.7 / n, r * u);
+        const c = at(a + 4.9 / n, r * u);
+        ctx.beginPath();
+        ctx.moveTo(q.x, q.y);
+        ctx.quadraticCurveTo(b.x, b.y - 10, c.x, c.y);
+        ink(ctx, seal ? '#7653c3ad' : '#2781a99c', 9);
+        ink(ctx, tint, 3);
+        if (seal) {
+          ctx.beginPath();
+          ctx.moveTo(q.x, q.y);
+          ctx.lineTo(q.x, q.y - 31 * (1 - t));
+          ink(ctx, '#e4cbff', 1.6);
+          spark(ctx, q.x, q.y - 31 * (1 - t), 6, '#fff3ff');
+        } else if (!reduced) {
+          const v = at(a + 0.19, r * (inward ? Math.min(1, u + 0.32) : Math.max(0, u - 0.32)));
+          ctx.beginPath();
+          ctx.moveTo(v.x, v.y);
+          ctx.quadraticCurveTo(b.x, b.y, q.x, q.y);
+          ink(ctx, '#abfffe9e', 2.5);
+        }
+      }
+      if (inward) spark(ctx, p.x, p.y - 14, 31 * bloom, '#b0ffff', -0.2);
+    } else {
+      for (let i = 0; i < n; i++) {
+        const a = tau * i / n + 0.36, d = r * (i % 2 ? 0.92 : 0.57) * bloom;
+        const q = at(a, d), mid = at(a + 0.19, d * 0.55);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(mid.x, mid.y);
+        ctx.lineTo(q.x, q.y);
+        ink(ctx, frost ? '#317ccf80' : '#501487a6', 6);
+        ink(ctx, tint, 1.9);
+        if (frost) splinter(ctx, q.x, q.y, Math.cos(a + 0.79) * 0.6,
+          (16 + i % 4 * 7) * Math.sin(Math.PI * t) + 5);
+        else {
+          const end = at(a - 0.2, d * 0.79);
+          ctx.beginPath();
+          ctx.moveTo(mid.x, mid.y);
+          ctx.lineTo(end.x, end.y);
+          ink(ctx, tint, 1.3);
+          spark(ctx, q.x, q.y - 16 * t, 6, '#fff3ff', a);
+        }
+      }
+      if (star) {
+        ctx.beginPath();
+        ctx.moveTo(p.x - 48, p.y - 210);
+        ctx.quadraticCurveTo(p.x - 14, p.y - 112, p.x, p.y);
+        ink(ctx, '#7620af57', 45 * (1 - t));
+        ink(ctx, '#f88dffa6', 23 * (1 - t));
+        ink(ctx, '#fff6cf', 9 * (1 - t));
+        spark(ctx, p.x, p.y - 9, 58 * (1 - t), '#fffbe9', -0.13);
+      }
+    }
+    return true;
+  }
   function waterJet(ctx, a, b, charged, age, reduced, optimized, first) {
     const x = b.x - a.x, y = b.y - a.y + (first ? 12 : 0);
     const d = Math.hypot(x, y);
     if (!d) return;
     const start = first ? Math.min(37, d * 0.65) : 0, length = d - start;
-    const width = charged ? 8 : 5.5;
+    const width = charged ? 9 : 5.5;
     ctx.save();
     ctx.translate(a.x, a.y - (first ? 28 : 16));
     ctx.rotate(Math.atan2(y, x));
@@ -1059,6 +1348,15 @@
     ctx.strokeStyle = '#ebffff';
     ctx.lineWidth = width * 0.38;
     ctx.stroke();
+    if (charged && !reduced) {
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(start, 0);
+        ctx.bezierCurveTo(start + length * 0.2, side * 17 + wave,
+          d - length * 0.3, -side * 17 - wave, d, 0);
+        ink(ctx, '#a5faff', 2);
+      }
+    }
     if (!optimized && !reduced) {
       ctx.fillStyle = '#b7faff';
       for (let j = 0; j < 8; j++) {
@@ -1103,6 +1401,10 @@
     ctx.lineWidth = f.charged ? 2.3 : 1.7;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    if (f.class === 'mage' && mageArt(ctx, screen, f, p, t, reduced, optimized)) {
+      ctx.restore();
+      return;
+    }
     if (f.stage === 'chain') {
       const points = [{ x: f.fromX, y: f.fromY }, ...f.chain];
       for (let i = 1; i < points.length; i++) {
@@ -1113,21 +1415,19 @@
         if (f.water) {
           waterJet(ctx, a, b, f.charged, age, reduced, optimized, i === 1);
         } else {
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y - 16);
-          const dx = b.x - a.x,
-            dy = b.y - a.y;
-          for (let j = 1; j < 5; j++) {
-            const offset = reduced ? 0 : j % 2 ? 4 : -4;
-            ctx.lineTo(
-              a.x + (dx * j) / 5 - (dy / Math.max(1, Math.hypot(dx, dy))) * offset,
-              a.y - 16 + (dy * j) / 5 + (dx / Math.max(1, Math.hypot(dx, dy))) * offset,
-            );
-          }
-          ctx.lineTo(b.x, b.y - 16);
-          ctx.stroke();
+          discharge(ctx, a, b, age, f.charged, reduced, optimized);
         }
-        if (!points[i].blocked) glyph(ctx, b.x, b.y - 16, 'orb', f.charged ? 8 : 5);
+        if (!points[i].blocked) {
+          spark(ctx, b.x, b.y - 16, f.charged ? 15 : 10, '#f5ffff', -0.4);
+          if (f.water && !reduced) {
+            for (const side of [-1, 1]) {
+              ctx.beginPath();
+              ctx.moveTo(b.x, b.y - 16);
+              ctx.quadraticCurveTo(b.x + side * 12, b.y - 44, b.x + side * 19, b.y - 18);
+              ink(ctx, '#a8faff', 2);
+            }
+          }
+        }
         else if (points[i].intercepted) {
           // Keep the arc at the blocker. Stagger only the impact accents.
           const elapsed = age - (i - 1) * 0.045;
@@ -1178,16 +1478,6 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y - 17, 16 + 9 * t, Math.PI - 0.25, Math.PI + 1.15);
         ctx.stroke();
-      } else if (f.motif === 'earth') {
-        const from = screen({ x: f.fromX, y: f.fromY });
-        if (!reduced) wake(ctx, from, p, t, 16, '#c59360');
-        ctx.translate(p.x, p.y + 3);
-        ctx.rotate(Math.atan2(p.y - from.y, p.x - from.x));
-        ctx.fillStyle = '#795337';
-        ctx.beginPath();
-        ctx.moveTo(-22, 1); ctx.lineTo(-10, -7); ctx.lineTo(17, -6);
-        ctx.lineTo(24, 0); ctx.lineTo(10, 8); ctx.lineTo(-17, 6);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (f.class === 'paladin' && f.slot === 6) {
         const from = screen({ x: f.fromX, y: f.fromY });
         if (reduced) line(ctx, from, p);
@@ -1258,19 +1548,7 @@
         ctx.restore();
         return;
       }
-      if (f.motif === 'earth') {
-        // Fan of stone splinters originates at the victim, never along the approach.
-        ctx.globalAlpha = fade;
-        for (let i = -2; i <= 2; ++i) {
-          const a = f.angle + i * f.halfAngle * 0.45;
-          const d = radius * (reduced ? 0.42 : 0.12 + t * 0.8) * (i % 2 ? 0.78 : 1);
-          const tip = screen({ x: origin.x + Math.cos(a) * d, y: origin.y + Math.sin(a) * d });
-          ctx.save(); ctx.translate(tip.x, tip.y); ctx.rotate(a);
-          ctx.fillStyle = i % 2 ? '#956744' : '#c59360';
-          ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(-5, -4); ctx.lineTo(-10, 2);
-          ctx.lineTo(-4, 4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-        }
-      } else if (f.shape === 'cone' && f.class === 'paladin') {
+      if (f.shape === 'cone' && f.class === 'paladin') {
         C.swordSector(ctx, screen, { ...f, range: radius }, { reduced, color, light });
       } else if (f.shape === 'cone') {
         C.polygon(ctx, screen, C.sectorPoints(origin, radius, f.angle, f.halfAngle));
@@ -1496,6 +1774,13 @@
     ctx.strokeStyle = def.colors[0];
     ctx.fillStyle = def.colors[1];
     ctx.lineWidth = p.charged ? 2.2 : 1.5;
+    if (heroClass === 'mage' && p.style !== 'beam') {
+      ctx.translate(q.x, q.y - 16);
+      ctx.rotate(angle);
+      mageMissile(ctx, p, reduced);
+      ctx.restore();
+      return true;
+    }
     if (heroClass === 'ranger' && p.style === 'arrow') {
       // This is the actual renderer for ALL physical Ranger arrows; the
       // generic renderer fallback never sees these basic/Skill 1 projectiles.
@@ -1515,6 +1800,7 @@
       // its luminous tail is visually tethered to the moving caster.
       // Old flight breadcrumbs bend proportionally toward the live origin;
       // the distant head stays fixed, so it never teleports with the hero.
+      if (p.mageSkill1Homing) ctx.translate(0, -16);
       const beamPoints = [screen(origin)],
         stride = Math.max(1, Math.ceil(path.length / 18));
       for (let i = 1; i < path.length; i += stride) {

@@ -1,7 +1,7 @@
 /* Original procedural hero foley. Uses the existing mixer, voice pool and cleanup. */
 (function (root) {
   'use strict';
-  // Paladin. Render each original mono layer once, at first use. Reuse the
+  // Render each original mono layer once, at first use. Reuse the
   // PCM across ranks, targets and mix changes. No decoder, fetch or timers.
   const rate = 24000;
   function forge(ctx, name) {
@@ -56,6 +56,11 @@
         layer(at + i * 9, length, lift, root * r, root * r * .997, .24 / (1 + i * .4)));
       air(at, length, lift, 2600, 900, .11);
     }
+    // Stagger quieter overtones so the decay remains audible after contact.
+    function shimmer(ms, root, weight) {
+      [1, 1.009, 1.502, 2.01].forEach((m, i) =>
+        layer(ms + i * 23, 637 - 47 * i, 35, root * m, root * (m + .008), weight / (1 + .43 * i)));
+    }
     switch (name) {
       case 'cut': blade(0, 177, 650); break;
       case 'return': blade(0, 151, 865); air(7, 104, 10, 410, 1200, .44); break;
@@ -96,7 +101,136 @@
       case 'rise': air(0, 237, 71, 750, 2640, .32); layer(0, 239, 61, 220, 440, .22); break;
       case 'ready': ring(0, 587, 375, .26); light(0, 440, 298); break;
       case 'cancel': air(0, 201, 12, 1260, 110, .46); layer(0, 177, 9, 293, 97, .19); break;
-      default: throw Error('Unknown Paladin layer ' + name);
+      // Mage. A detuned fifth ties the arcane spells together. Ice uses
+      // inharmonic modes, stone uses short clustered, low pitched transients.
+      case 'gather': air(0, 283, 120, 450, 2100, .3); layer(0, 315, 108, 215, 324, .2); break;
+      case 'lift': layer(0, 213, 50, 324, 486, .25); air(0, 200, 67, 840, 2710, .25); break;
+      case 'focus': ring(0, 648, 320, .31, [1, 1.505, 2.02]); break;
+      case 'lost': layer(0, 124, 7, 324, 96, .22); air(0, 176, 11, 1230, 180, .37); break;
+      case 'orb':
+        shimmer(4, 486, .079);
+        layer(0, 164, 12, 335, 633, .3);
+        layer(4, 169, 13, 502, 948, .13);
+        air(0, 183, 6, 1530, 530, .42);
+        break;
+      case 'touch': shimmer(4, 432, .12); ring(0, 432, 223, .31, [1, 1.505, 2.07]); air(0, 98, 1, 1810, 304, .57); break;
+      case 'fan':
+        shimmer(24, 324, .23);
+        air(0, 335, 9, 2100, 260, .81);
+        layer(0, 294, 4, 279, 83, .58);
+        ring(22, 324, 438, .28, [1, 1.505, 2.005, 3]);
+        break;
+      case 'ray':
+      case 'corridor': {
+        const wide = name === 'corridor', d = wide ? 726 : 311;
+        shimmer(26, wide ? 216 : 432, .19);
+        air(0, d, 13, 3100, 790, .36);
+        for (const m of [1, 1.012, 1.504]) {
+          layer(0, d, 24, 219 * m, 482 * m, .21);
+          if (wide) layer(19, d, 17, 162 * m, 108 * m, .16);
+        }
+        break;
+      }
+      case 'flare': ring(0, 648, 337, .36, [1, 1.505, 2.021]); blow(0, 163, .42); break;
+      case 'iceNeedle':
+        air(0, 280, 11, 3700, 1280, .61);
+        ring(0, 1197, 251, .22, [1, 1.46, 2.32]);
+        break;
+      case 'shiver':
+      case 'glacier': {
+        const big = name === 'glacier';
+        if (big) { blow(0, 133, .83); air(21, 527, 67, 4100, 1290, .42); }
+        for (let i = 0; i < (big ? 9 : 4); i++) {
+          const at = 13 * i + 3 * i * i;
+          ring(at, 805 + i * 541 % 940, 253, .24, [1, 1.453, 2.09]);
+          air(at, 83, 1, 4280, 1020, .37);
+        }
+        break;
+      }
+      case 'flick': air(0, 87, 5, 1750, 3730, .6); layer(0, 65, 3, 870, 1410, .21); break;
+      case 'cutoff':
+        layer(0, 90, 2, 966, 86, .62);
+        air(0, 61, 1, 3650, 270, .74);
+        ring(13, 513, 89, .35, [1, 1.31, 2.2]);
+        break;
+      case 'hush':
+        shimmer(45, 216, .21);
+        air(0, 412, 34, 2390, 105, .64);
+        for (const f of [324, 328, 486]) layer(0, 613, 14, f, f * .51, .24);
+        break;
+      case 'rift':
+        air(0, 226, 14, 890, 2030, .46);
+        layer(0, 245, 8, 531, 395, .34);
+        layer(0, 211, 12, 517, 670, .21);
+        break;
+      case 'crack':
+      case 'fault':
+      case 'nova': {
+        const nova = name === 'nova', small = name === 'crack';
+        blow(0, small ? 212 : 111, .62);
+        for (let i = 0; i < (small ? 2 : 5); i++) {
+          air(i * 27, 107, 1, 3640 - i * 500, 460, .6);
+          ring(i * 27, 410 + i * 97, 325, .18, [1, 1.36, 2.68]);
+        }
+        if (!small) shimmer(73, nova ? 216 : 342, .19);
+        if (nova) {
+          layer(0, 741, 9, 183, 39, .75);
+          air(36, 856, 81, 1360, 135, .92);
+          ring(33, 216, 907, .41, [1, 1.505, 2.01, 3]);
+        }
+        break;
+      }
+      case 'inward':
+        air(0, 360, 164, 240, 2480, .7);
+        layer(0, 296, 156, 107, 444, .43);
+        blow(157, 131, .81);
+        break;
+      case 'outward':
+        blow(0, 137, .75);
+        air(0, 513, 10, 2850, 217, 1);
+        layer(2, 368, 12, 427, 71, .43);
+        break;
+      case 'strata':
+        air(0, 593, 34, 334, 74, 1.21);
+        layer(7, 443, 27, 151, 51, .48);
+        blow(0, 109, .9);
+        for (let i = 0; i < 7; i++) {
+          const at = i * 14 + i * i * 3;
+          air(at, 145, 2, 510 + i * 251 % 1300, 170, .64);
+          layer(at, 99, 1, 180 + i * 101 % 170, 60, .46);
+        }
+        break;
+      case 'collapse':
+        shimmer(89, 162, .24);
+        layer(0, 206, 7, 654, 79, .5);
+        air(0, 191, 73, 1900, 248, .63);
+        blow(74, 89, 1);
+        ring(87, 162, 552, .33, [1, 1.505, 2.005, 3]);
+        break;
+      case 'spark':
+      case 'thunder':
+        // Uneven electrical arcs and a low, resonant discharge beneath the snap.
+        layer(0, 198, 3, 183, 63, .43);
+        layer(21, 226, 9, 522, 118, .18);
+        for (let i = 0; i < 9; i++) {
+          air(i * i * 3, 23, 1, i % 2 ? 3930 : 1490, 221, .73 / (1 + i * .14));
+          layer(i * i * 3, 13, 1, 1600 - 89 * i, 104, .36);
+        }
+        if (name === 'thunder') { air(16, 636, 54, 510, 90, 1.25); blow(0, 107, .73); }
+        break;
+      case 'bubble':
+      case 'current':
+      case 'torrent': {
+        const sphere = name === 'bubble', wide = name === 'torrent';
+        air(0, sphere ? 578 : wide ? 428 : 297, sphere ? 69 : 5, sphere ? 630 : 3530, 415, .73);
+        if (wide) air(15, 507, 14, 946, 250, .92);
+        for (let i = 0; i < 8; i++) {
+          const f = 279 + i * 307 % 681;
+          layer(i * (sphere ? 43 : 20), 80, 3, f, f * 1.51, sphere ? .26 : .13);
+        }
+        break;
+      }
+      default: throw Error('Unknown hero layer ' + name);
     }
     const buffer = ctx.createBuffer(1, end, rate), data = buffer.getChannelData(0);
     let peak = .001, power = 0;
@@ -117,17 +251,17 @@
 
   // Each gameplay receipt contributes only its own sound. Movement and
   // contact arrive in the same simulation tick, so never delay damage foley.
-  function paladin(audio, e) {
+  function player(audio, owner) {
     const ctx = audio.ctx, now = ctx.currentTime;
     const quiet = now - audio.lastWarning < .4 ? .4 : 1;
-    function play(name, level = 1) {
+    return function play(name, level = 1, delay = 0) {
       if (audio.voices.size > 38 || !audio.reserveVoice(1) ||
-          !audio.allowSfx('paladin:' + name, now, .045)) return;
-      const cache = audio.paladinBuffers ??= new Map();
+          (!delay && !audio.allowSfx(owner + ':' + name, now, .045))) return;
+      const cache = audio[owner + 'Buffers'] ??= new Map();
       if (!cache.has(name)) cache.set(name, forge(ctx, name));
       const osc = ctx.createBufferSource(), gain = ctx.createGain();
       osc.buffer = cache.get(name);
-      gain.gain.value = level * quiet;
+      gain.gain.value = level * quiet * (owner === 'mage' ? .62 : 1);
       osc.connect(gain);
       gain.connect(audio.buses.effects);
       const voice = { osc, gain, bus: 'effects', score: null, priority: 1 };
@@ -137,8 +271,51 @@
         gain.disconnect();
         audio.voices.delete(voice);
       };
-      osc.start(now);
+      osc.start(now + delay);
+      return true;
+    };
+  }
+
+  // Sound the actual release, not the input or duplicate cast summary.
+  // Relay accents share a buffer. Cap their count at the five legal contacts.
+  function mage(audio, e) {
+    const cast = e.type === 'heroSkillCast', area = e.type === 'chargedArea';
+    let name, level = 0.84;
+    if (e.type === 'heroCharge') {
+      name = { build: 'gather', rise: 'lift', ready: 'focus', cancel: 'lost' }[e.stage];
+      level = 0.36;
+    } else if (e.type === 'basicComboFinisher') name = 'fan';
+    else if (cast && e.slot === 8 && !e.charged) name = 'bubble';
+    else if (e.type === 'heroSkillArea' && e.phase === 'launch') name = 'corridor';
+    else if (e.type === 'heroProjectileFlight') {
+      name = e.style === 'beam' ? 'ray' : [null, 'orb', 'iceNeedle', 'flick', 'rift'][e.slot];
+      level = name === 'orb' ? 0.5 : 0.72;
+    } else if (e.type === 'projectileImpact') {
+      name = e.landed === false ? 'glance' : e.style === 'beam' ? 'flare'
+        : [null, 'touch', 'shiver', 'cutoff', 'crack'][e.slot];
+      level = name === 'touch' || name === 'glance' ? 0.46 : 0.79;
+    } else if (e.type === 'spell' || area) {
+      if (e.chain?.length) {
+        name = e.water ? (area ? 'torrent' : 'current') : (area ? 'thunder' : 'spark');
+        const end = e.chain[e.chain.length - 1];
+        const play = player(audio, 'mage');
+        if (!play(name, level)) return;
+        for (let i = 1; i < Math.min(5, e.chain.length); i++)
+          play(e.water ? 'current' : 'spark', 0.31, i * 0.045);
+        for (let i = 1; i <= Math.min(5 - e.chain.length, end.intercepted || 0); i++)
+          play(e.water ? 'current' : 'spark', 0.32, (e.chain.length - 1) * 0.045 + i * 0.075);
+        return;
+      }
+      if (area) name = { 2: 'glacier', 3: 'hush', 4: 'fault', 5: 'outward', 8: 'nova' }[e.slot];
+      else if (e.effect === 'implosion') name = 'inward';
+      else if (e.effect === 'earthSurge') name = 'strata';
+      else if (e.effect === 'compression') name = 'collapse';
     }
+    if (name) player(audio, 'mage')(name, level);
+  }
+
+  function paladin(audio, e) {
+    const play = player(audio, 'paladin');
     const hit = e.hits > 0 || e.contacts?.length > 0;
     const charged = e.type === 'chargedArea';
     switch (e.type) {
@@ -220,7 +397,10 @@
           (typeof require === 'function' ? require('./hero-presentation.js') : null);
         // The third sword stroke already includes the cross-cut tail.
         const finisher = e.class === 'paladin' && e.type === 'basicComboFinisher';
-        if (!finisher && !art?.owns(e)) return false;
+        const mageFinish = e.class === 'mage' && e.type === 'basicComboFinisher';
+        const pcm = e.class === 'mage' && this.ctx?.createBuffer &&
+          this.ctx.createBufferSource && this.ctx.createGain;
+        if (!finisher && !(mageFinish && pcm) && !art?.owns(e)) return false;
         if (
           !this.ctx ||
           this.paused ||
@@ -229,6 +409,10 @@
           !this.mixLevel('effects')
         )
           return true;
+        if (pcm && (mageFinish || (e.slot >= 1 && e.slot <= 8))) {
+          mage(this, e);
+          return true;
+        }
         // Preserve legacy unnumbered event bindings and the lightweight
         // oscillator path on contexts without PCM source support.
         if (e.class === 'paladin' && (finisher || (e.slot >= 1 && e.slot <= 8)) &&

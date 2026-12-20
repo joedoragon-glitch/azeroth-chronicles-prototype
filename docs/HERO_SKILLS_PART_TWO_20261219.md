@@ -103,8 +103,31 @@ The shell checks combat using the existing mana combat rule at 0.1-second interv
 
 Verified with production-shell tests in `tests/hero-queue-grace.test.cjs` and 64 Chromium cases in `tests/skill-queue-forms-browser.test.cjs`. Device comfort and integration with #965 remain open. See [queue rules](SKILL_QUEUE_FORMS_DEV139.md).
 
+## Mage visuals and sound · dev.322
+
+Joel requested an implemented comparison before moving on. The baseline is dev.321 at `9d13ef23`. This pass changes presentation only. It leaves damage, timing, reach, targeting, save data and other classes’ skill designs intact.
+
+| Action | Visual review and revision | Sound |
+| --- | --- | --- |
+| Arcane Combo | Tiny diamonds became tailed, luminous orbs. Retain the existing hit-sector finisher. | Soft flight, glassy contact and a broader third hit without the old volume spike. |
+| Arcane Beam / Wide Arcane Beam | Retain the chosen helix, live moving origin and clipped corridor. Lift the bright strands to torso height while leaving the ground footprint in place. | Short ray and separate contact, sustained lower chord on wide release. No replay on completion. |
+| Frost Bolt / Frost Burst | Replace the flat dart with faceted ice. Raise a crown of ice from the impact center. Suppress the redundant spell accent. | Ice whistle, splintering contacts and a heavier cluster of cracks. |
+| Spell Interrupt / Silence Field | A gold-edged cutting bolt and crossed contact distinguish the interrupt. A violet perimeter settles onto the existing persistent field. | A short cut versus a descending, muffled chord. |
+| Arcane Fracture / Arcane Rupture | Pink branching cracks at one target versus fissures across the footprint. | A brittle split versus a cascading break. |
+| Implosion / Force Wave | Follow actual displacement. Inward spiral at the selected enemy versus expanding crest at the Mage. | Rising suction and thump versus a front-loaded outward rush. |
+| Earth Surge / Arcane Compression | Stone wake along the completed dash. The short stone fan begins at the victim. Compression collapses around a single victim in place of the old beam motif. | Gravel and low impacts versus a concentrated descending strike. |
+| Arcane Chain / Arcane Chainstorm | Replace uniform zigzags with bright broken arcs and charged branches. Retain the actual relay path and interception stop. | Crackle with a heavier low layer on Chainstorm. Follow the resolved jumps and intercepted accents. |
+| Waterball / Arcane Cataclysm | Retain the floating sphere and add rising water at release. Replace the generic ultimate ring with a falling column and radial cracks. | Rising bubbles versus a low impact and resonant tail. |
+| Razor Current / Abyssal Torrent | Spray at contacts and intertwined streams for the heavier jet. | Flowing water and denser spray replace electrical sounds inside Waterball. |
+
+The shared Canvas overlay uses bounded procedural paths with reduced-motion and optimized variants. Audio uses cached mono buffers, the existing voice budget and warning attenuation. No extra animation loop. No external assets. Existing oscillator fallback remains available for contexts without PCM sources.
+
+Controlled Chromium comparison at 844 × 390 with a fixed camera anchor, rank 8, stationary goblins and 30 Hz simulation. The auto combo, sixteen forms and two water variants produced identical hero event sequences across both builds. Render the isolated effects bus from those events with OfflineAudioContext. Both recordings receive the same playback gain and peak limiting in the comparison. No soundtrack or live crowd mix. The footage starts at release and does not measure charge durations.
+
+Run `node tests/mage-effects.test.cjs` for live cast routing, beam completion, drawing checks, overlap, charge stages, intercepted hits, PCM bounds and cleanup. The Mage finisher ornament, Waterball and suppression checks complement it. Two legacy suites also fail on the unchanged baseline. The beam flight fixture attempts damage inside town, and two soundtrack scenarios assume unavailable boss and throne fixtures. The targeted field test verifies actual beam hits independently. Physical-device playback, Pixi device performance, full campaign and owner aesthetic acceptance remain open. No merge or publication.
+
 ## Sequence and boundaries
 
-Continue with Ranger, then Rogue. Revisit the two Rogue scaling exceptions for Skills 4 and 5 during that review. Preserve the musical field opener against passive Thornfang. Joel accepted Paladin visuals and sounds for v0.9.2. Keep the wider audiovisual audit out of scope.
+Stay with the Mage for Joel’s visual and sound review. When he moves on, continue with Ranger, then Rogue. Revisit the two Rogue scaling exceptions for Skills 4 and 5 during that review. Preserve the musical field opener against passive Thornfang. Joel accepted Paladin visuals and sounds for v0.9.2. Keep the wider audiovisual audit out of scope.
 
 Use the live source, preserve concurrent changes, v4 saves, EN/ES journal and trainer accuracy, and focused evidence. The opening commit was documentation only. The companion change was dev.310. Implosion was dev.311. Uncapped Wither uses provisional dev.312. Earth Surge and independent Skill 5 recovery use provisional dev.314. Part One landed. Reconcile against actual main before retargeting. Never merge Part Two into #934. No release number is reserved here.
