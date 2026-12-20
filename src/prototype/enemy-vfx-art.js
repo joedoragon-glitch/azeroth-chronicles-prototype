@@ -512,9 +512,9 @@
             Math.min(32, r * 0.34) *
             swell *
             (0.56 + 0.44 * Math.sin(Math.PI * t)) *
-            (ash ? 1.55 : 1);
+            (ash ? 1.35 : 1);
         outer.push([q.x, q.y - h]);
-        inner.push([b.x, b.y - h * 0.4]);
+        inner.push([b.x, b.y - h * 0.57]);
         if (i === 10 || i === 12) {
           const x = q.x,
             y = q.y - h,
@@ -530,7 +530,11 @@
           );
         }
       }
+      // Leave the creature readable through the curl, with a solid leading lip.
+      ctx.save();
+      ctx.globalAlpha *= ash ? 0.46 : 0.68;
       facet(ctx, outer.concat([...inner].reverse()), dark);
+      ctx.restore();
       facet(
         ctx,
         outer.concat(
