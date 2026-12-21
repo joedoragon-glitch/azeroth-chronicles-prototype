@@ -93,7 +93,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Night Ringleader Rogue 20261020](NIGHT_RINGLEADER_ROGUE_20261020.md) — *Dated record.* Describes night ringleader rogue decisions, constraints or engineering observations from its original development checkpoint.
 - [Release Candidate Healing Rogue 20261025](RELEASE_CANDIDATE_HEALING_ROGUE_20261025.md) — *Dated record.* Documents historical release planning, gates and evidence for healing rogue.
 - **[Rogue AI Phase2](ROGUE_AI_PHASE2.md)** — **Reference.** Describes a particular development stage of rogue AI and its recorded work status.
-- **[Rogue Bard Canonical Owner Handoff 20261027](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md)** — **Design reference.** Preserves rogue bard canonical owner context, known work and next-stage questions from a dated handoff.
+- **[Rogue Bard Canonical Owner Handoff 20261027](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md)** — [Part Four](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md#part-four) starts from B1 after the Ranger review.
 - [Rogue Bard Class Independence Audit 20261027](ROGUE_BARD_CLASS_INDEPENDENCE_AUDIT_20261027.md) — *Dated record.* Examines rogue bard class independence for source or design inconsistencies, recording dated findings and limits.
 - [Rogue Bard Discussion Record 20261026](ROGUE_BARD_DISCUSSION_RECORD_20261026.md) — *Dated record.* Preserves owner discussion and evolving decisions about rogue bard discussion, subject to later rulings.
 - [Rogue Bard Dual Sided Performances Critical Tiers 20261027](ROGUE_BARD_DUAL_SIDED_PERFORMANCES_CRITICAL_TIERS_20261027.md) — *Dated record.* Discusses rogue bard dual sided performances critical tiers measurements, bottlenecks or optimization trade-offs.
@@ -168,7 +168,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Hero Skill1 AV And In Game Guidance Scope 20261024](HERO_SKILL1_AV_AND_IN_GAME_GUIDANCE_SCOPE_20261024.md) — *Dated record.* Specifies intended hero skill1 av and in game guidance scope behavior or boundaries, subject to later decisions.
 - [Hero Skill1 Companion Dependencies 20261024](HERO_SKILL1_COMPANION_DEPENDENCIES_20261024.md) — *Dated record.* Describes hero skill1 companion dependencies decisions, constraints or engineering observations from its original development checkpoint.
 - [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) — *Merged #934.* Records the first round of hero balance decisions and checks.
-- **[Part Three handoff](HERO_SKILLS_PART_THREE_20261219.md)** — Draft #970 covers Ranger and Rogue work, shared combat changes and the integration checks for #965.
+- **[Part Three handoff](HERO_SKILLS_PART_THREE_20261219.md)** — Draft #970 covers Ranger, shared combat changes and the #975 integration checklist.
 - [Hero Skill1 Final Balance Spec 20261024](HERO_SKILL1_FINAL_BALANCE_SPEC_20261024.md) — *Dated record.* Describes hero skill1 final balance spec decisions, constraints or engineering observations from its original development checkpoint.
 - [Hero Skill1 Self Taught Combat Design 20261024](HERO_SKILL1_SELF_TAUGHT_COMBAT_DESIGN_20261024.md) — *Dated record.* Specifies intended hero skill1 self taught combat design behavior or boundaries, subject to later decisions.
 - [Hero Skills Consolidation 20261015](HERO_SKILLS_CONSOLIDATION_20261015.md) — *Dated record.* Describes hero skills consolidation decisions, constraints or engineering observations from its original development checkpoint.
