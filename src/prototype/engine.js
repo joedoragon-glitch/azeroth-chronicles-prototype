@@ -5039,6 +5039,12 @@
         const [px, py] = D.ports[this.regionIndex()];
         if (dist(h, { x: px, y: py }) < 140) this.discover('port');
         const minor = this.minorRefugePoint();
+        // Burned Hamlet's visible doorway and its recovery point are distinct.
+        // Reaching the building counts for exploration without moving the refuge.
+        if (z.id === 'frontier' && !this.s.discovered['frontier:minor']) {
+          const door = z.npcs.find(n => n.id === 'minor' && n.kind === 'rest');
+          if (door && dist(h, door) < 120) this.discover('minor');
+        }
         if (dist(h, minor) < 180) {
           this.discover('minor');
           this.setRefuge(this.s.zone, 'minor');

@@ -632,7 +632,7 @@
           ["entrance",{"x":2930,"y":2775}],
           ["cage-warlord",{"x":2470,"y":1440}],
           ["overlook",{"x":1840,"bivouac":1}],
-          ["checkpoint",{"x":2410,"y":1460,"bivouac":2}],
+          ["checkpoint",{"x":2270,"y":1590,"bivouac":2}],
           ["orc-bivouac",{"x":2000,"y":245,"bivouac":1}],
           ["mini-field-warlord",{"x":2240,"y":1590,"works":{"gate":true,"flip":false,"piers":true,"half":72.5}}]
         ],
@@ -1010,6 +1010,7 @@
     }
     for (const node of z.nodes || []) {
       if (node.id === 'tribute-march-lantern-cache') Object.assign(node,{x:2025,y:2685});
+      if (node.id === 'tribute-highlands-ogre-cache') Object.assign(node,{x:3020,y:2135});
       if (node.id === 'tribute-frontier-overlook-cache') Object.assign(node,{x:1886.2132034355964,y:1991.2132034355964});
     }
     if (z.id === 'crown' && game.crownHabitat) {

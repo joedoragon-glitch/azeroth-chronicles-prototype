@@ -9,6 +9,20 @@ for (const [id, count] of Object.entries(expected)) {
   assert.equal(z.regionalWorks, 1, id);
   assert.equal(new Set(g.fortAreas().map(a => a.id)).size, count, id);
   assert.equal(new Set(z.props.map(p => p.id)).size, z.props.length);
+  if (id === 'frontier') {
+    for (const [site, visible] of [['checkpoint', 'mini-field-warlord'], ['minor', 'minor']]) {
+      const door = z.npcs.find(n => n.id === visible);
+      const approach = g.route(g.hero, door).at(-1);
+      assert(approach && !g.blocked(approach.x, approach.y), visible);
+      Object.assign(g.hero, { x: approach.x, y: approach.y });
+      g.tick(0.01);
+      assert(g.s.discovered['frontier:' + site], visible + ' gives exploration credit');
+    }
+  }
+  if (id === 'highlands') {
+    const reserve = z.nodes.find(n => n.tributeId === 'ogre-cache');
+    assert(g.distanceToRoad(z, reserve) > 85 && !g.blocked(reserve.x, reserve.y));
+  }
   if (id === 'march') {
     const store = z.props.find(p => p.portArt === 'textile');
     const tower = z.npcs.find(n => n.portArt === 'beacon');

@@ -16,6 +16,8 @@ Local checks covered fortifications, regional fort art, crossings, Ironroot, coa
 
 The follow-up keeps the legacy 2700-unit Greenwood fixture independent of the redesigned map. Mira can slide along one axis on a blocked diagonal. The two assigned escorts assemble with Cindermaw when the zone first generates. The remote return lane stays clear. Road checks use the actual gate openings, centerlines and service setbacks. The sprite catalog keeps its original keys while live regional drawing takes precedence. Keep both Canvas and Pixi lava highlights moving above the cooled crust.
 
+The Warlord checkpoint credits the visible gate. Burned Hamlet also credits the doorway while retaining its separate recovery location. The concealed Ironroot signal reserve stays off the road. A local route audit reached all 36 survey and night-site references from their regional boards. The three relocated tribute sources paid out once after a mid-cargo save with combat isolated. These are targeted simulations.
+
 GitHub checks belong to each commit. Physical-device acceptance and a full campaign playthrough remain separate. Recheck shared files and regenerate the package when combining branches. Keep the separate interior work in #973 independent.
 
 ## Earlier review record
