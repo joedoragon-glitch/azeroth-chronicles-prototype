@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with the charged Ranger Skill 2 replacement.
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 3.
 
 ## Hawk Interception — approved on 20 December 2026
 
@@ -54,9 +54,19 @@ Recovery uses the intended target at release, including misses. Ordinary foes an
 
 Local checks include all ranks, endpoint timing, both recovery tiers, live healing and boss attacks while pinned, blocked shots, a critical, primary and secondary Thread exclusion, Canvas and audio receipts, v4 cooldown persistence and transient cleanup. The previous focused run exposed obsolete Ranger opening cooldown assumptions and rule-file fingerprint drift. The cooldown suite and sprite-scope audit passed locally with the reviewed combat-only rules changes. No sprite inventory change. Keep visual and listening review, device and campaign acceptance open.
 
-## Next discussion — replace Pinning Volley
+## Arrow Volley — Ranger Skill 2 charged, approved 20 December 2026
 
-The existing charged version remains available pending a design decision. It prepares for 0.65 s, checks a corridor and launches one physical arrow per eligible enemy (240% Power before rank scaling and one Slow). It still shares the tap lock. Decide recovery independence with the replacement. Preserve the separate enemy Bone Archer ability. No replacement approved. Reconcile with #965 on integration.
+Replaces the playable Ranger's Pinning Volley. Leave the Bone Archer attack untouched. The primary locks at charge start, with normal invalid-target handling. After 0.65 s preparation, release at 480 reach. Select eligible secondary enemies around that primary at release, ordered by distance to it and then stable identity. Radius 180–250 (+10 per rank). Arrows 3/3/4/4/5/5/6/6. Allocate evenly, starting with the primary and then nearest foes. Cap each enemy at three. At rank 8, one through four enemies receive 3, 3+3, 2+2+2 or 2+2+1+1 respectively. Do not reassign misses.
+
+Each arrow deals 240% ranked Power on physical contact, with no Slow. Share one damage critical roll. Release simultaneous shafts from slightly different points on the bow. Predict each victim's movement at launch, without homing or altering automatic attack aim. Keep normal obstacle, opener, block and reset protections. Shadow Pin and Arrow Volley recover independently. Volley has 8 s base cooldown, 3.2 s with maximum reduction. Learn through the English and Spanish Journal, instructor, tooltip and Archive. Preserve physical arrow art when integrating #969.
+
+Local controlled checks covered 56 rank/group combinations, opposite movement, converging hits, independent clocks, obstacles, criticals and the 730-unit outer boundary. Device and in-motion audiovisual acceptance remain open.
+
+Do not remove or replace Skill 5 tap until that discussion. It temporarily shares the Arrow Volley name and retains its older Ranger-centered attack. Shadow Decoy is a candidate for a later skill, not approved for implementation.
+
+## Next discussion — Self-Heal and Party Heal
+
+Skill 3 remains unchanged. Tap heals the Ranger. Hold heals every injured active living party member and the Ranger, with no range check even though the presentation radius is 240. At 20 Power the rank 1 heal was 55 per recipient, including a soldier 1,000 units away. Tap starts 8 s base recovery. Hold starts both the 8 s and 14 s timers. Check #965 targetHp and healHp when combining. No redesign approved.
 
 ## Review order and acceptance
 

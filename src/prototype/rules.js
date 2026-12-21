@@ -6526,7 +6526,7 @@
     second: {
       paladin: { shape: 'cone', range: 185, halfAngle: 0.8, effect: 'holy-cleave' },
       mage: { shape: 'circle', radius: 160, radiusStep: 8, effect: 'frost-burst', slow: 3.2, slowStep: 0.3 },
-      ranger: { shape: 'line', range: 480, halfWidth: 55, effect: 'piercing-volley' },
+      ranger: { shape: 'circle', range: 480, effect: 'arrow-volley' },
     },
   };
   // Paladin and Mage secondary effects grow every paid rank; Ranger
@@ -6598,7 +6598,7 @@
     ranger: {
       thread: { cooldown: 8, radius: 180 },
       pin: { damage: 2.4, seconds: 2, step: .2, recovery: 8, leaderRecovery: 16 },
-      volley: { slow: 1.5, slowStep: 0.25 },
+      volley: { damage: 2.4, recovery: 8, radius: 180, radiusStep: 10, perTarget: 3 },
       // Charged Skill 4: simple nearby-companion rally, not a dash or dodge.
       // Attack speed affects ordinary swings/shots only, not special cooldowns.
       rally: {

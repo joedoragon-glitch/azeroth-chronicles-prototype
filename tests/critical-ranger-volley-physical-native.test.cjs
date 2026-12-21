@@ -36,7 +36,7 @@ function attach(g) {
   g._criticalPartyNative = session;
   return () => samples;
 }
-for (const [slot, charged, lever] of [[2, true, 'slowDuration'], [5, false, 'damage']]) {
+for (const [slot, charged] of [[2, true], [5, false]]) {
   const base = arena(), enhanced = arena(), count = attach(enhanced.g);
   const hp = enhanced.enemy.hp;
   assert(base.g.cast(slot, base.enemy.id, charged));
@@ -55,12 +55,8 @@ for (const [slot, charged, lever] of [[2, true, 'slowDuration'], [5, false, 'dam
     assert.strictEqual(p.criticalExecution, receipt, 'original arrows share frozen receipt');
     assert.equal(p.dx, ordinary[i].dx, 'flight direction unchanged');
     assert.equal(p.dy, ordinary[i].dy, 'flight direction unchanged');
-    if (lever === 'damage') assert(p.damage > ordinary[i].damage);
-    else {
-      assert.equal(p.damage, ordinary[i].damage, 'Slow critical adds no damage');
-      assert(p.rangerVolleySlow > ordinary[i].rangerVolleySlow);
-      assert.equal(p.slow, ordinary[i].slow, 'original secondary Slow unchanged');
-    }
+    assert(p.damage > ordinary[i].damage);
+    assert(!p.slow);
   });
   assert(enhanced.g.effects.some(e => e.projectileVolley && e.source === 'hero'));
   for (let i = 0; i < 20 &&
@@ -69,11 +65,8 @@ for (const [slot, charged, lever] of [[2, true, 'slowDuration'], [5, false, 'dam
     enhanced.g.updateProjectiles(.1);
   }
   assert.equal(count(), 1, 'individual impacts do not reroll');
-  if (lever === 'damage') assert(enhanced.enemy.hp < base.enemy.hp);
-  else {
-    assert.equal(enhanced.enemy.hp, base.enemy.hp, 'Slow crit leaves damage unchanged');
-    assert(enhanced.enemy.slow > base.enemy.slow, 'Slow increases at contact');
-  }
+  assert(enhanced.enemy.hp < base.enemy.hp);
+  assert(!enhanced.enemy.slow);
 }
 console.log('PASS Ranger physical critical volleys: no early hits, one receipt, normal collision');
 
@@ -243,7 +236,7 @@ for (let rank=1;rank<=8;rank++) {
   const recovery = .99 - .04*g.hero.talents[1];
   near(g.skillCooldown(1),8*recovery);
   near(g.skillCooldown(1,true),5*recovery);
-  near(g.skillCooldown(2,true),6*recovery);
+  near(g.skillCooldown(2,true),8*recovery);
   const hp=e.hp, p=shootPin(g,e);
   near(g.hero.cd[1],8*recovery);
   near(hp-e.hp,p.damage);
@@ -342,3 +335,72 @@ for (const family of [null, 'mine', 'thorn']) {
   assert(!g.shadowPinned(e));
 }
 console.log('PASS Shadow Pin live enemy support, boss attacks and release');
+
+// Test every rank with more and fewer enemies than arrows. Deliberately
+// reverse roster order to distinguish distance from iteration order.
+{
+  const {g,e,add}=threadArena();
+  const party=[e,...Array.from({length:6},(_,i)=>add('additional-'+i,25*(i+1)))];
+  g.rangedLine=g.rangedSegment=()=>true;
+  for(let rank=1;rank<=8;rank++) for(let n=1;n<=7;n++) {
+    g.hero.skills[1]=rank;
+    g.zone().enemies=party.slice(0,n).reverse();
+    g.hero.chargedCd[1]=0;
+    g.s.projectiles=[];
+    assert(g.cast(2,e.id,true));
+    const shots=g.s.projectiles;
+    const expected=Array(n).fill(0), budget=3+Math.floor((rank-1)/2);
+    for(let i=0;i<Math.min(budget,3*n);i++) expected[i%n]++;
+    assert.deepEqual(party.slice(0,n).map(u=>shots.filter(p=>p.target===u.id).length),expected);
+    near(g.hero.chargedCd[1],7.92);
+    near(g.hero.cd[1],0);
+    for(const p of shots) {
+      assert(!p.delay && !p.slow && p.area);
+      near(p.damage,2.4*g.power()*(1+.15*(rank-1)));
+    }
+    assert(!g.cast(2,e.id,true));
+  }
+  assert(g.cast(2,e.id));
+}
+{
+  const {g,e,add}=threadArena();
+  g.hero.level=40;
+  g.hero.talents[1]=5;
+  const other=add('moving',90);
+  g.rangedLine=g.rangedSegment=()=>true;
+  g._threadMotion=new WeakMap([[e,{x:e.x,y:e.y-2.5,dt:.025,time:g.s.time}],
+    [other,{x:other.x,y:other.y+2.5,dt:.025,time:g.s.time}]]);
+  assert(g.cast(2,e.id));
+  g.s.projectiles=[];
+  assert(g.cast(2,e.id,true));
+  near(g.hero.cd[1],3.2);
+  near(g.hero.chargedCd[1],3.2);
+  const hp=e.hp, shots=[...g.s.projectiles];
+  for (const foe of [e,other]) assert.equal(new Set(shots.filter(p=>p.target===foe.id).map(p=>p.y)).size,3);
+  for(let i=0;i<25;i++) {
+    e.y+=2.5;
+    other.y-=2.5;
+    g.s.time+=.025;
+    g.updateProjectiles(.025);
+  }
+  for(const foe of [e,other]) {
+    near(hp-foe.hp,3*shots[0].damage);
+    assert(!foe.slow);
+  }
+}
+{
+  const {g,e,add}=threadArena();
+  g.rangedSegment=g.rangedLine=()=>true;
+  const edge=add('edge',0,{x:1230}), outside=add('outside',0,{x:1230.01});
+  e.x=980;
+  add('return',35,{returning:true});
+  add('dead',25,{hp:0});
+  add('neutral',15,{neutral:true});
+  assert(g.cast(2,e.id,true));
+  assert.deepEqual(g.s.projectiles.map(p=>p.target),[e.id,e.id,e.id,edge.id,edge.id,edge.id]);
+  const hp=edge.hp;
+  for(let i=0;i<40;i++)g.updateProjectiles(.025);
+  near(hp-edge.hp,3*98.4);
+  near(outside.hp,hp);
+}
+console.log('PASS 56 Volley allocations, independent clocks, separate leads, converging hits and range boundary');

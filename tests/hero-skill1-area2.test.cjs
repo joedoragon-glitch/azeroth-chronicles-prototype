@@ -377,3 +377,34 @@ console.log('PASS Silver Thread slack, snap, reduced motion and paired notes');
   }
 }
 console.log('PASS Shadow Pin status art, impact sound, Spanish name and all ranked previews');
+
+{
+  const g = new C('normal','ranger',()=>.9);
+  for (let rank=1;rank<=8;rank++) {
+    const {charge}=Skills.describe(g,2,rank);
+    const stat=key=>charge.metrics.find(m=>m.key===key).value;
+    near(stat('arrows'),3+Math.floor((rank-1)/2));
+    near(stat('radius'),180+10*(rank-1));
+    near(stat('reach'),480);
+    near(stat('perTarget'),3);
+    near(stat('cooldown'),7.92);
+    assert(!charge.metrics.some(m=>m.key==='slow'));
+  }
+  assert.equal(Archive.translateArchive('Arrow Volley · 6 arrows · radius 250 · reach 480'),
+    'Descarga de flechas · 6 flechas · radio 250 · alcance 480');
+  const event={type:'chargedArea',actor:'hero',class:'ranger',slot:2,projectileVolley:true,
+    effect:'arrow-volley',arrows:3,x:30,y:80};
+  const effects=Visuals.queue([event],g,[]);
+  assert(effects.some(f=>f.stage==='cast') && !effects.some(f=>f.stage==='impact'));
+  sound.ctx.currentTime+=1;
+  played.length=0;
+  sound.effect(event);
+  assert(played.some(([type])=>type==='sweep'));
+  const ctx=createCanvas(220,160).getContext('2d');
+  for(const y of [69,80,91]) {
+    assert(HeroArt.projectile(ctx,p=>p,{x:100,y,dx:1,dy:0,source:'hero',slot:2,
+      style:'arrow',charged:true},'ranger'));
+    assert(ctx.getImageData(95,y-1,5,3).data.some((v,i)=>i%4===3 && v>0));
+  }
+}
+console.log('PASS Arrow Volley previews, Spanish figures, physical shafts and release cue');

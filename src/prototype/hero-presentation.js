@@ -101,7 +101,7 @@
       ],
       [
         ['Shadow Pin', 'pin', 'arrow'],
-        ['Pinning Volley', 'pin', 'arrow'],
+        ['Arrow Volley', 'volley', 'arrow'],
       ],
       [
         ['Self-Heal', 'restore', 'nature'],

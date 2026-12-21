@@ -7734,13 +7734,16 @@
       const watchRetreats = beforeEscape && !this.hero.hawkRetreatCd && !this.hawkAway();
       const combatants = watchRetreats ? [] : null;
       const observe = this.hero.class === 'ranger' && !this.peace && this.hero.hp > 0;
+      // At maximum rank a secondary can stand beyond the primary's 480 reach.
+      const leadRange = observe && this.hero.skills[1]
+        ? R.chargedSkills.second.ranger.range + this.arrowVolleySpec(this.hero.skills[1]).radius : 540;
       if (observe) this._threadMotion ||= new WeakMap();
       let fighting = false;
       for (const e of [...z.enemies]) {
         const engaged = e.aggro;
         if (observe && e.hp > 0 && !e.neutral && !e.returning) {
           if (engaged) fighting = true;
-          if (Math.abs(e.x - this.hero.x) <= 540 && Math.abs(e.y - this.hero.y) <= 540) {
+          if (Math.abs(e.x - this.hero.x) <= leadRange && Math.abs(e.y - this.hero.y) <= leadRange) {
             let sample = this._threadMotion.get(e);
             if (!sample) this._threadMotion.set(e, sample = {});
             sample.x = e.x;

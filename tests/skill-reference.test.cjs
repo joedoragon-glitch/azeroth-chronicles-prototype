@@ -74,12 +74,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         if (m('healing') !== undefined) near(g.hero.hp - 1, m('healing'));
         if (m('slow') !== undefined) {
           const shot = g.s.projectiles[0];
-          // Ranger's charged Pinning Volley launches physical arrows with
-          // rangerVolleySlow applied only on actual contact. The ordinary
-          // shot.slow field is correctly zero until that moment.
-          const actual = shot?.rangerVolleySlow
-            ? shot.rangerVolleySlow + C.rules.cooldownBalance.slowDurationBonusSeconds
-            : shot?.slow
+          const actual = shot?.slow
               ? shot.slow + C.rules.cooldownBalance.slowDurationBonusSeconds
               : enemy.slow;
           assert(
@@ -230,7 +225,7 @@ console.log(
 {
   const expected = {
     paladin: [1, 3, 4, 5, 6, 7], mage: [2, 3, 4, 6, 8],
-    ranger: [1, 4, 5, 7], rogue: [3, 5, 8],
+    ranger: [1, 2, 4, 5, 7], rogue: [3, 5, 8],
   };
   C.enableRoguePlaytest();
   for (const [cls, slots] of Object.entries(expected)) {

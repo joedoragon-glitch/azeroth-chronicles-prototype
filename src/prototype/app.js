@@ -1422,7 +1422,7 @@
     'Basic attack / holy burst': 'Ataque básico / explosión sagrada',
     'Weaken / frontal cleave': 'Debilitar / corte frontal',
     'Arrow combo / rapid triple': 'Combo de flechas / triple rápido',
-    'Pin one enemy / slow a line': 'Inmoviliza a un enemigo / ralentiza en línea',
+    'Pin one enemy / volley around a target': 'Inmoviliza a un enemigo / descarga alrededor del objetivo',
     'Companions inherit discipline bonuses and innate stat growth from the current and fallen hero classes, scaled by current hero level and Shared Training rank.':
       'Los compañeros heredan las bonificaciones de disciplina y el crecimiento innato de las clases actual y caídas, según el nivel del personaje actual y el rango de Entrenamiento compartido.',
   });
@@ -1510,6 +1510,7 @@
     'Max targets': 'Máximo de objetivos',
     'Final arrow push': 'Empuje de la última flecha',
     'Damage: first / second / later': 'Daño: primero / segundo / siguientes',
+    'Maximum arrows per enemy': 'Máximo de flechas por enemigo',
     'Arrows per target': 'Flechas por objetivo',
     'Arrows if one foe': 'Flechas contra un solo enemigo',
     'Self-heal': 'Autocuración',
@@ -1575,7 +1576,7 @@
     'Arrow combo; third hit fans out': 'Combo de flechas; el tercer golpe se abre en abanico',
     'Rapid Triple Shot: fire three arrows': 'Rapid Triple Shot: dispara tres flechas',
     'Pin one enemy in place. It can still attack, heal and cast, but Silver Thread cannot select it. Aiming at a captain or boss doubles recovery.': 'Clava la sombra de un enemigo al suelo. Aún puede atacar, curar y usar habilidades. Hilo de plata no puede seleccionarlo. Apuntar a un capitán o jefe duplica el tiempo de recuperación.',
-    'Pinning Volley: line hit + slow': 'Descarga fijadora: daño en línea y ralentización',
+    'Arrow Volley: lead each foe separately. Spread arrows evenly around your target, starting with it, then the nearest foes. Up to three arrows per enemy. Recovers independently.': 'Descarga de flechas: anticipa el movimiento de cada enemigo. Reparte las flechas por igual, primero al objetivo y luego a los enemigos más cercanos a él. Máximo de tres por enemigo. Recuperación independiente.',
     'Heal yourself': 'Cúrate',
     'Party Heal: you + wounded living allies': 'Party Heal: tú y tus aliados vivos heridos',
     'Cannot revive fallen companions.': 'No revive compañeros caídos.',
@@ -9847,7 +9848,9 @@
       ),
       inRange = valid.filter(
         (e) => Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range &&
-          ((charged && slot === 1 && game.hero.class === 'ranger') || game.line(game.hero, e)),
+          (charged && slot === 2 && game.hero.class === 'ranger'
+            ? !e.returning && e.hpTarget !== 0 && game.rangedLine(game.hero, e)
+            : (charged && slot === 1 && game.hero.class === 'ranger') || game.line(game.hero, e)),
       );
     // A chosen target remains charged even outside attack range. The hero
     // approaches only after release; charge preparation never moves him.
@@ -11868,7 +11871,13 @@
             ? ' · Los ataques automáticos continúan durante la carga si el combate lo permite'
             : ' · Automatic basics continue during charge when combat allows'
           : '') +
-        (slot === 2 ? ' · Charged target locks when charging begins' : '') +
+        (slot === 2 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Descarga de flechas: fija el objetivo al iniciar la carga y reparte hasta ' +
+              game.arrowVolleySpec(rank).arrows + ' flechas al soltar. Máximo de tres por enemigo.'
+            : ' · Arrow Volley locks the target at charge start and distributes up to ' +
+              game.arrowVolleySpec(rank).arrows + ' arrows at release. Three per enemy at most.'
+          : slot === 2 ? ' · Charged target locks when charging begins' : '') +
         (backlogLabel ? ' · ' + backlogLabel : '') +
         (language === 'es' ? ' · Abrir el menú o entrar al pueblo cancela la cola'
           : ' · Opening the menu or entering town clears the queue');

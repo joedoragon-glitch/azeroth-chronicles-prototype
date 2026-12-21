@@ -1762,7 +1762,6 @@
               victim.tauntUntil = Math.max(victim.tauntUntil || 0, this.s.time + duration);
             }
             if (landed && p.slow) this.applySlow(victim, p.slow);
-            if (landed && p.rangerVolleySlow) this.applySlow(victim, p.rangerVolleySlow);
             if (landed && p.concussionSeconds > 0 && p.source === 'hero' && victim.hp > 0)
               this.applyConcussion(victim, p.concussionSeconds * this.ordinaryStatusResidual(victim), true);
             if (landed && p.push && victim.hp > 0 && p.source === 'hero')

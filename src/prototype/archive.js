@@ -570,7 +570,7 @@
       },
       ranger: {
         1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
-        2: 'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Charge Pinning Volley to slow enemies in a line.',
+        2: 'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Hold for Arrow Volley. It leads each foe and shares arrows evenly, starting with your target and then the nearest enemies. Up to three arrows each. Independent cooldown.',
         3: 'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.',
         4: 'Tap Movement Haste: move 25% faster. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.',
         5: 'Tap: hit up to 6 nearby enemies. Charge Arrow Rain: fire stronger slowing arrows at up to 8.',
@@ -688,28 +688,20 @@
                 })()
               : '') +
             (slot === 2 && shape
-              ? '\nCharged ' +
-                shape.shape +
-                ': ' +
-                (shape.range
-                  ? 'reach ' + (shape.range + 5 * milestones)
-                  : 'radius ' + (shape.radius + (shape.radiusStep || 5) * milestones)) +
-                ' paces.' +
-                (game.hero.class === 'mage' || game.hero.class === 'ranger'
-                  ? (game.hero.class === 'ranger'
-                      ? ' Root duration: ' + number(game.shadowPinDuration(rank))
-                      : ' Tap Slow: ' + slowDuration(R, R.heroTactics.mage.frostBolt.slow +
-                          milestones * R.heroTactics.mage.frostBolt.slowStep)) +
-                    ' seconds; charged Slow: ' +
-                    slowDuration(
-                      R,
-                      game.hero.class === 'mage'
-                        ? shape.slow + shape.slowStep * milestones
-                        : R.heroTactics.ranger.volley.slow +
-                            milestones * R.heroTactics.ranger.volley.slowStep,
-                    ) +
-                    ' seconds on a fresh hit.'
-                  : '')
+              ? game.hero.class === 'ranger'
+                ? '\nShadow Pin · ' + number(game.shadowPinDuration(rank)) + ' s' +
+                  '\nArrow Volley · ' + game.arrowVolleySpec(rank).arrows + ' arrows · radius ' +
+                  game.arrowVolleySpec(rank).radius + ' · reach ' + shape.range
+                : '\nCharged ' + shape.shape + ': ' +
+                  (shape.range
+                    ? 'reach ' + (shape.range + 5 * milestones)
+                    : 'radius ' + (shape.radius + (shape.radiusStep || 5) * milestones)) +
+                  ' paces.' + (game.hero.class === 'mage'
+                    ? ' Tap Slow: ' + slowDuration(R, R.heroTactics.mage.frostBolt.slow +
+                        milestones * R.heroTactics.mage.frostBolt.slowStep) +
+                      ' seconds; charged Slow: ' + slowDuration(R, shape.slow + shape.slowStep * milestones) +
+                      ' seconds on a fresh hit.'
+                    : '')
               : '') +
             (slot >= 2 && slot <= 8
               ? '\nCharged recovery: ' +
@@ -1349,8 +1341,8 @@
       'Toque: Cadena Arcana alcanza hasta 3 enemigos. Carga: Tormenta de Cadenas causa más daño a un máximo de 5. No ralentiza.',
     'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.':
       'Toque: Detonación Astral causa una explosión dirigida a hasta 5 enemigos. Carga: Cataclismo Arcano causa una explosión más fuerte a hasta 7 y una vulnerabilidad breve del 25–39 %. No concede inmunidad.',
-    'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Charge Pinning Volley to slow enemies in a line.':
-      'Toca Sombra clavada para inmovilizar a un enemigo. Puede seguir luchando y curando. Hilo de plata lo excluye. Contra capitanes y jefes, la recuperación tarda el doble. Mantén pulsado para usar Descarga fijadora y ralentizar a los enemigos en línea.',
+    'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Hold for Arrow Volley. It leads each foe and shares arrows evenly, starting with your target and then the nearest enemies. Up to three arrows each. Independent cooldown.':
+      'Toca Sombra clavada para inmovilizar a un enemigo. Puede seguir luchando y curando. Hilo de plata lo excluye. Contra capitanes y jefes, la recuperación tarda el doble. Mantén pulsado para usar Descarga de flechas. Anticipa el movimiento de cada enemigo y reparte las flechas por igual, primero al objetivo y luego a los más cercanos a él. Máximo de tres por enemigo. Recuperación independiente.',
     'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.':
       'Toque: te curas. Carga: te curas y curas a compañeros vivos heridos. Ninguna versión resucita a los caídos.',
     'Tap Movement Haste: move 25% faster. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.':
@@ -2007,6 +1999,9 @@
     ['Self-Heal / Party Heal', 'Curación Propia / Curación de Grupo'],
     ['Movement Haste / Rally', 'Celeridad de Movimiento / Arenga'],
     ['Arrow Volley / Arrow Rain', 'Descarga de Flechas / Lluvia de Flechas'],
+    ['Arrow Volley', 'Descarga de flechas'],
+    [' arrows · radius ', ' flechas · radio '],
+    [' · reach ', ' · alcance '],
     ['Repelling Shot / Volley', 'Disparo Repulsivo / Descarga'],
     ['Piercing Arrow', 'Flecha Perforante'],
     ['Hunter’s Salvo / Grand Hunt', 'Salva del Cazador / Gran Cacería'],

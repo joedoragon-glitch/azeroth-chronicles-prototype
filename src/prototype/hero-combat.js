@@ -64,9 +64,9 @@
       }
       // Estimate one straight-line intercept from the last completed enemy step.
       // Never steer a released projectile or transfer its aim to a different actor.
-      threadAim(target, speed) {
-        const h = this.hero, x = target.x - h.x, y = target.y - h.y;
-        const sample = this._threadMotion?.get(target);
+      rangerArrowAim(target, speed, origin = this.hero) {
+        const h = origin, x = target.x - h.x, y = target.y - h.y;
+        const sample = !this.shadowPinned(target) && this._threadMotion?.get(target);
         const direction = (x, y) => {
           const d = Math.max(1, Math.hypot(x, y));
           return { dx: x / d, dy: y / d };
@@ -82,6 +82,51 @@
           }
         }
         return direction(x, y);
+      }
+      arrowVolleySpec(rank) {
+        const cfg = R.heroTactics.ranger.volley;
+        return { arrows: 3 + Math.floor((rank - 1) / 2),
+          radius: cfg.radius + cfg.radiusStep * (rank - 1), perTarget: cfg.perTarget };
+      }
+      releaseArrowVolley(target, rank, damage, criticalReceipt, encountersAtStart) {
+        const h = this.hero, speed = R.projectileFlight.hero.rangerCharged;
+        const { arrows, radius, perTarget } = this.arrowVolleySpec(rank);
+        const others = this.zone().enemies.filter(e =>
+          e !== target && this.threadEligible(e) && dist(target, e) <= radius &&
+          this.automaticHeroTargetAllowed(e) && !this.invalidChargedOpener(e, encountersAtStart) &&
+          this.rangedLine(h, e)
+        ).sort((a,b) => dist(target,a) - dist(target,b) || this.idOrder(a,b));
+        const foes = [target, ...others.slice(0, arrows - 1)];
+        const total = Math.min(arrows, foes.length * perTarget);
+        const amount = this.criticalHeroValue(criticalReceipt, damage, 'damage');
+        this.engage(target);
+        // One shaft per foe per round, with extras starting at the selected enemy.
+        // Offset nocks along the bow so simultaneous arrows converge independently.
+        for (const [i, foe] of foes.entries()) {
+          const count = Math.floor(total / foes.length) + (i < total % foes.length ? 1 : 0);
+          const d = Math.max(1, dist(h, foe));
+          for (let j = 0; j < count; j++) {
+            const offset = (j - (count - 1) / 2) * Math.min(11, d / 6);
+            let origin = { x: h.x - offset * (foe.y - h.y) / d, y: h.y + offset * (foe.x - h.x) / d };
+            if (offset && !this.rangedSegment(h, origin)) origin = h;
+            this.queueFriendlyProjectile(h, {
+              id: 'projectile-' + this.s.nextId++, source: 'hero', slot: 2, style: 'arrow',
+              x: origin.x, y: origin.y, ...this.rangerArrowAim(foe, speed, origin),
+              target: foe.id, damage: amount, speed, charged: true, area: true,
+              life: (R.chargedSkills.second.ranger.range + radius) *
+                R.balance.friendlyProjectiles.lifeSeconds / speed,
+              ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
+              ...(encountersAtStart ? { encountersAtStart } : {}),
+            });
+          }
+        }
+        this.event('chargedArea', {
+          slot: 2, class: 'ranger', actor: 'hero', source: 'hero', effect: 'arrow-volley',
+          shape: 'circle', projectileVolley: true, x: h.x, y: h.y, fromX: h.x, fromY: h.y,
+          angle: Math.atan2(target.y - h.y, target.x - h.x), target: target.id,
+          radius, hits: 0, arrows: total,
+        });
+        return true;
       }
       threadEligible(e) {
         return e && e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
@@ -915,7 +960,8 @@
         return Math.ceil(costs[slot] * (1 + R.manaBalance.rankCostGrowth * Math.max(0, rank - 1)));
       }
       skillCooldown(slot, charged = false, target = null) {
-        if (this.hero.class === 'ranger' && slot === 2 && !charged) {
+        if (this.hero.class === 'ranger' && slot === 2) {
+          if (charged) return R.heroTactics.ranger.volley.recovery * (1 - this.heroCooldownReduction());
           const cfg = R.heroTactics.ranger.pin;
           const leader = target && (target.type === 'boss' || target.captain || target.roomCaptain || target.fieldCaptain);
           return (leader ? cfg.leaderRecovery : cfg.recovery) * (1 - this.heroCooldownReduction());
@@ -963,7 +1009,7 @@
         switch (this.hero.class) {
           case 'paladin': return slot === 1 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
           case 'mage': return slot === 2 || slot === 3 || slot === 4 || slot === 6 || slot === 8;
-          case 'ranger': return slot === 1 || slot === 4 || slot === 5 || slot === 7;
+          case 'ranger': return slot === 1 || slot === 2 || slot === 4 || slot === 5 || slot === 7;
           case 'rogue': return slot === 3 || slot === 5 || slot === 8;
           default: return false;
         }
@@ -1147,6 +1193,7 @@
         if (slot === 3 && this.hero.class === 'mage' && !charged)
           return R.heroTactics.mage.interrupt.range + steps * R.heroTactics.mage.interrupt.rangeStep;
         if (slot === 4 && this.hero.class === 'mage') return R.heroTactics.mage.fracture.range;
+        if (second && this.hero.class === 'ranger') return second.range;
         return second
           ? second.range
             ? second.range + steps * 5
@@ -2319,6 +2366,7 @@
         const i = slot - 1,
           rank = this.hero.skills[i],
           isCharged = !!charged && slot >= 1 && slot <= 8,
+          volley = this.hero.class === 'ranger' && slot === 2 && isCharged,
           thread = this.hero.class === 'ranger' && slot === 1 && !isCharged && !automatic,
           hawk = this.hero.class === 'ranger' && slot === 1 && isCharged;
         if (hawk && (this.hero.hp <= 0 || this.hero.deathRollHeld || this.hero.keeperHeld ||
@@ -2383,6 +2431,7 @@
             (e) =>
               e.hp > 0 &&
               !e.neutral &&
+              (!volley || (!e.returning && e.hpTarget !== 0)) &&
               (!thread || (!this.isAbducted(e) && !this.shadowPinned(e) && !e.returning && e.hpTarget !== 0)) &&
               (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e)) &&
               (!reactiveHawk || (e.id === targetId && e.hpTarget !== 0 && !e.returning &&
@@ -2390,7 +2439,7 @@
               !this.attackResetProtected(e) &&
               this.tacticalDirectTargetable(e) &&
               dist(e, this.hero) <= range &&
-              (hawk ? !e.returning && e.hpTarget !== 0 : !isCharged && slot === 1
+              (hawk ? !e.returning && e.hpTarget !== 0 : volley || (!isCharged && slot === 1)
                 ? this.rangedLine(this.hero, e) : this.line(this.hero, e)),
           ),
           preferredTargetId =
@@ -2620,7 +2669,7 @@
             this.queueFriendlyProjectile(this.hero, {
               id: 'projectile-' + this.s.nextId++, source: 'hero', slot, style: 'arrow',
               x: this.hero.x, y: this.hero.y, target: target.id, speed,
-              ...this.threadAim(target, speed), damage, skillShape: 'single',
+              ...this.rangerArrowAim(target, speed), damage, skillShape: 'single',
               life: 620 * R.balance.friendlyProjectiles.lifeSeconds / speed,
               thread: { rank, tired: this.tiredStacks(), length: dist(this.hero, target), excluded },
               ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
@@ -2739,6 +2788,8 @@
           return true;
         }
         if (isCharged && slot === 2) {
+          if (volley) return this.releaseArrowVolley(target, rank,
+            power * R.heroTactics.ranger.volley.damage * scale, criticalReceipt, encountersAtStart);
           const base = chargedSecond || R.chargedSkills.second[this.hero.class],
             def = {
               ...base,
@@ -2747,7 +2798,7 @@
               halfWidth: base.halfWidth ? base.halfWidth + steps * 2 : 0,
               slow: base.slow ? base.slow + steps * (base.slowStep || 0.25) : 0,
             },
-            damage = power * (this.hero.class === 'ranger' ? 2.4 : 2.2) * scale,
+            damage = power * 2.2 * scale,
             angle = Math.atan2(target.y - this.hero.y, target.x - this.hero.x),
             from = { x: this.hero.x, y: this.hero.y },
             end = {
@@ -2766,49 +2817,6 @@
                     ? this.distanceToSegment(e, from, end) <= def.halfWidth
                     : false;
           this.engage(target);
-          if (this.hero.class === 'ranger') {
-            // #464 physical Pinning Volley: preserve selection, original arrow
-            // count and wall/contact checks. No critical status before impact.
-            const foes = this.zone()
-              .enemies.filter((e) => e.hp > 0 && !e.neutral && inside(e) && this.line(this.hero, e))
-              .sort((a, b) => this.idOrder(a, b));
-            for (const foe of foes) {
-              const distance = Math.max(1, dist(from, foe));
-              this.queueFriendlyProjectile(this.hero, {
-                id: 'projectile-' + this.s.nextId++,
-                x: from.x,
-                y: from.y,
-                dx: (foe.x - from.x) / distance,
-                dy: (foe.y - from.y) / distance,
-                target: foe.id,
-                damage,
-                source: 'hero',
-                speed: R.projectileFlight.hero.rangerCharged,
-                life: 650 * R.balance.friendlyProjectiles.lifeSeconds / R.projectileFlight.hero.rangerCharged,
-                style: 'arrow',
-                slot: 2,
-                charged: true,
-                area: true,
-                slow: def.slow || 0,
-                rangerVolleySlow: this.criticalHeroValue(
-                  criticalReceipt,
-                  R.heroTactics.ranger.volley.slow +
-                    steps * R.heroTactics.ranger.volley.slowStep,
-                  'slowDuration',
-                ),
-                ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
-                ...(encountersAtStart ? { encountersAtStart } : {}),
-              });
-            }
-            this.event('chargedArea', {
-              slot, class: 'ranger', actor: 'hero', source: 'hero',
-              effect: def.effect, shape: 'line', projectileVolley: true,
-              x: from.x, y: from.y, fromX: from.x, fromY: from.y,
-              angle, range: def.range || 0, halfWidth: def.halfWidth || 0,
-              hits: 0, arrows: foes.length,
-            });
-            return true;
-          }
           let hits = 0, primaryLanded = false;
           for (const e of this.zone()
             .enemies.filter((e) => e.hp > 0 && !e.neutral && inside(e) && this.line(this.hero, e))
@@ -2823,15 +2831,6 @@
                   def.slow, 'slowDuration',
                 ));
               if (this.hero.class === 'paladin') this.weakenEnemy(e, rank, criticalReceipt, 'charged');
-              if (this.hero.class === 'ranger')
-                this.applySlow(
-                  e,
-                  this.criticalHeroValue(
-                    criticalReceipt,
-                    R.heroTactics.ranger.volley.slow + steps * R.heroTactics.ranger.volley.slowStep,
-                    'slowDuration',
-                  ),
-                );
             }
           }
           // The arc is unconditional. A secondary hit cannot authorize a

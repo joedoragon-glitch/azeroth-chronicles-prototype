@@ -124,9 +124,9 @@
       ],
       [
         'Shadow Pin',
-        'Pin one enemy / slow a line',
+        'Pin one enemy / volley around a target',
         'Pin one enemy in place. It can still attack, heal and cast, but Silver Thread cannot select it. Aiming at a captain or boss doubles recovery.',
-        'Pinning Volley: line hit + slow',
+        'Arrow Volley: lead each foe separately. Spread arrows evenly around your target, starting with it, then the nearest foes. Up to three arrows per enemy. Recovers independently.',
       ],
       [
         'Self-Heal',
@@ -452,7 +452,8 @@
       }
     } else if (slot === 2) {
       damage(tap, cls === 'ranger' ? tactics.pin.damage : 2.2);
-      damage(charge, cls === 'ranger' ? 2.4 : 2.2);
+      if (cls === 'ranger') damage(charge, tactics.volley.damage, 'Damage per arrow');
+      else damage(charge, 2.2);
       if (cls === 'paladin') {
         weaken(tap, 'tap');
         weaken(charge, 'charged');
@@ -463,16 +464,13 @@
         add(tap, 'root', 'Root duration', game.shadowPinDuration(rank), 's');
         add(tap, 'leaderCooldown', 'Cooldown against captains and bosses',
           game.skillCooldown(2, false, { type: 'boss' }), 's');
-        add(
-          charge,
-          'slow',
-          'Slow duration',
-          tactics.volley.slow + steps * tactics.volley.slowStep,
-          's',
-        );
+        const spec = game.arrowVolleySpec(rank);
+        add(charge, 'arrows', 'Arrows', spec.arrows);
+        add(charge, 'perTarget', 'Maximum arrows per enemy', spec.perTarget);
+        add(charge, 'radius', 'Radius', spec.radius);
       }
       const cfg = R.chargedSkills.second[cls];
-      if (cfg.range) add(charge, 'reach', 'Reach', cfg.range + steps * 5);
+      if (cfg.range) add(charge, 'reach', 'Reach', cfg.range + (cls === 'ranger' ? 0 : steps * 5));
       if (cfg.radius) add(charge, 'radius', 'Radius', cfg.radius + steps * (cfg.radiusStep || 5));
       if (cfg.halfWidth) add(charge, 'width', 'Width', (cfg.halfWidth + steps * 2) * 2);
     } else if (slot === 3) {

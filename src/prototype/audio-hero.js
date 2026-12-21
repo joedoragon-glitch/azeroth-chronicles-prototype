@@ -480,8 +480,10 @@
                 'effects',
                 0.002,
               );
-            } else if (area && slot === 2) {
-              this.rapidBow(now, true, 3, 0.75 * weight);
+            } else if (area && slot === 2 && e.projectileVolley) {
+              // One string release. Layer a brief rush under the actual bow sound.
+              this.noiseBurst(now, .14, .012 * weight, 'bandpass', 2100, .7);
+              this.sweep(81, 68, now, .16, .011 * weight, 'triangle');
             } else if (area && slot === 5 && !event.charged) {
               this.rapidBow(now, true, 3, 0.7 * weight);
             }
