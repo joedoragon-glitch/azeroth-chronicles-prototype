@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). **Ranger production pass implemented and checked.** Joel delegated the practical review and wants the finished result. Keep the separate combined-build and physical-device checks open. Rogue B1 is the next class topic. Keep the separate enemy healing changes from #981 when combining.
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). **Ranger review corrections accepted. English and Spanish learning materials reconciled on the draft.** Joel delegated the practical review and wants the finished result. Keep the separate combined-build and physical-device checks open. Rogue B1 is the next class topic. Keep the separate enemy healing changes from #981 when combining.
 
 ## Hawk Interception — approved on 20 December 2026
 
@@ -204,6 +204,14 @@ Ten bow releases were checked in both directions. Use the committed shot heading
 Nine focused local files passed covering production art and audio, postcast geometry, terrain effects, hawk control, Rally, Vaulting Shot, Armorbreaker, Last Lesson and Countermand. The refreshed 17-scene reel remains controlled Canvas evidence. Browser, Pixi and physical-device acceptance stay open.
 
 **Owner review.** Joel accepted the four corrections shown at 882e71ed on 21 December 2026 for v0.9.2. These cover companion Archer movement during Rally, mirrored bow releases, the shared hawk artwork and Silver Thread. Combined gameplay, browser audio, Pixi and physical-device verification remain open.
+
+## Ranger learning materials — 21 December 2026
+
+The Journal, first lessons, upgrade comparisons and Archive figures use the same rank projection. Each form is named. Recovery values include the current passive and training. Field Treatment shows the primary amount, ticks, healing per tick and total before overhealing or modifiers. Last Breath uses the patient’s maximum HP. Control help distinguishes reserving the next treatment from a manual Party Heal. Keep the companion Heal command separate.
+
+Nine focused local files passed. The learning regression opens all 64 Ranger Journal ranks, 56 comparisons and seven first lessons (Skill 1 starts learned). It checks Archive values against English and Spanish menu values. The production shell checks the eight button titles and accessibility labels in both languages. The expanded skill reference suite compared 384 native releases across Ranger, Mage and Paladin. These are controlled checks, not device or earned campaign acceptance.
+
+At combined draft #975 f86d79a4 the pre-integration healer limit was still two. Preserve #970’s single primary treatment per patient, including the shared companion Heal eligibility rule and tooltip. Lingering care can overlap a new primary. Keep #975’s separate Slow and Dizzy rules and their localized condition help, including the damage penalty for Slow. Do not replace them with the older standalone status fallback. Preserve the combined control layout and Mage and Paladin translations. Recheck the joined menus against the integrated mechanics.
 
 ## Review order and acceptance
 

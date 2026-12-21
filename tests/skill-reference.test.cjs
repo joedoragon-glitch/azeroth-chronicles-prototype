@@ -5,7 +5,7 @@ const assert = require('node:assert/strict'),
 const near = (a, b) => assert(Math.abs(a - b) < 1e-7, `${a} != ${b}`);
 let casts = 0;
 for (const cls of ['paladin', 'mage', 'ranger'])
-  for (const rank of cls !== 'ranger' ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 8])
+  for (const rank of [1, 2, 3, 4, 5, 6, 7, 8])
     for (let slot = 1; slot <= 8; slot++)
       for (const charged of [false, true]) {
         const g = new C('normal', cls, () => 0.9);

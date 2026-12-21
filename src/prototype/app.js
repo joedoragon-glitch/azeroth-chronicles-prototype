@@ -1483,7 +1483,7 @@
     'Area hit / radial knockback': 'Daño en área / empuje radial',
     'Enemy damage taken': 'Daño que recibe el enemigo',
     'Vulnerability duration': 'Duración de vulnerabilidad',
-    'Slow duration': 'Duración de Lentitud',
+    'Slow duration': 'Duración de Ralentización',
     Reach: 'Alcance',
     Radius: 'Radio',
     Width: 'Anchura',
@@ -1501,8 +1501,8 @@
     'Healing per ally': 'Curación por aliado',
     'Self-healing': 'Autocuración',
     'Movement speed': 'Velocidad de movimiento',
-    'Companion movement': 'Movimiento de compañeros',
-    'Companion basic attack speed': 'Ataques básicos de compañeros',
+    'Companion movement': 'Velocidad de movimiento de los compañeros',
+    'Companion basic attack speed': 'Velocidad de ataque básico de los compañeros',
     'Primary damage': 'Daño al objetivo principal',
     'Other targets': 'Daño a otros objetivos',
     'Taunt duration': 'Duración de provocación',
@@ -1588,12 +1588,17 @@
     'Follow-up attackers': 'Atacantes de apoyo',
     'Echoes of Life': 'Ecos de vida',
     'Last Breath': 'Último aliento',
-    'Automatic triage treats one patient over 5 s. Tap even during cooldown to reserve your next treatment for yourself. Then 2–5 lingering ticks heal 5% each, once per second.': 'El triaje automático trata a un paciente durante 5 s. Toca incluso durante la recarga para reservarte la próxima cura. Después recibirá de 2 a 5 pulsos, uno por segundo, del 5 % cada uno.',
-    'Party Heal treats you and wounded allies within 600 units through obstacles over 5 s. No lingering ticks. Independent recovery.': 'Curación de grupo te trata a ti y a tus aliados heridos en un radio de 600 durante 5 s, incluso tras obstáculos. Sin pulsos posteriores. Recarga independiente.',
-    'One primary treatment at a time per patient. Lingering ticks allow a new treatment. Fallen allies cannot be revived.': 'Cada paciente admite un solo tratamiento principal a la vez. Los pulsos posteriores permiten otro tratamiento. No revive a los caídos.',
-    'Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment.': 'Cada impacto automático permite que tus aliados cercanos se turnen para atacar al mismo enemigo con todo el daño básico. Ecos de vida comparte la cura individual y sus pulsos con otros aliados heridos sin tratamiento.',
+    'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second.':
+      'Tratas automáticamente a un herido durante 5 s. Toca incluso durante la recarga para reservarte la próxima cura. Queda en espera hasta que la necesites. Después del tratamiento, el paciente recibe un pulso por segundo, cada uno del 5 % de la cura original.',
+    'Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready.':
+      'Mantén pulsado para curarte y tratar a tus aliados heridos durante 5 s, incluso tras obstáculos. Se excluye a quienes ya reciben tratamiento principal. No deja pulsos posteriores. Si nadie necesita la cura o puede recibirla, la habilidad sigue disponible.',
+    'One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.':
+      'Cada paciente admite un solo tratamiento principal a la vez, sin importar quién lo cure. Puede recibir otro durante los pulsos posteriores sin perderlos. Ninguna de las dos habilidades revive a los caídos.',
+    'Each automatic arrow that hits calls nearby allies to take turns attacking the same foe. Echoes of Life shares part of the HP actually restored by Field Treatment, including lingering ticks, with other wounded allies free of primary treatment. Party Heal does not echo.':
+      'Cada flecha automática que acierta hace que los aliados cercanos se turnen para atacar al mismo enemigo. Ecos de vida comparte parte de los PV que realmente restaura Cura de campaña, incluidos sus pulsos, con otros heridos sin tratamiento principal. Curación de grupo no genera ecos.',
     'Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery.': 'Contraorden reserva tu halcón. Golpea una vez, sigue al objetivo e invierte las bonificaciones de liderazgo cercanas. Golpea a cada enemigo que inicie una habilidad, aunque se interrumpa. Los ataques básicos no provocan represalias. Si el objetivo muere, da prioridad a tu selección, luego a líderes, sanadores y enemigos cercanos. La intercepción se reanuda al volver. Recarga independiente.',
-    'Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo.': 'Último aliento te salva a ti y a cada aliado cercano una vez con 1 PS. Su cura de 3 s espera a que termine el tratamiento en curso. No da inmunidad. Funciona en solitario.',
+    'Last Breath saves you and each nearby ally once at 1 HP, even when fighting alone. It restores a share of maximum HP over 3 s after any current treatment. You can still take damage.':
+      'Último aliento te salva una vez con 1 PV, incluso en solitario. También salva una vez a cada aliado cercano. Restaura parte de los PV máximos durante 3 s al terminar cualquier tratamiento en curso. Sigues expuesto al daño.',
     'Cannot revive fallen companions.': 'No revive compañeros caídos.',
     'Move 30% faster and leave a decoy for enemies targeting you. Only your deliberate skill hits reveal you to each boss or captain you hit. Basic shots, automatic Hawk and allies are safe.':
       'Te mueves un 30 % más rápido y dejas un señuelo para quienes te persiguen. Solo si aciertas con una habilidad manual te descubre el jefe o capitán alcanzado. Los ataques básicos, el halcón automático y los aliados no te delatan.',
@@ -1609,10 +1614,13 @@
     'Heartseeker': 'Buscacorazones',
     'Damage at full HP': 'Daño con todos los PV',
     'Damage at 20% HP or less': 'Daño con un 20 % de PV o menos',
-    'Finishing shot / slowing rain': 'Remate / lluvia que ralentiza',
-    'One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count.': 'Una flecha que inflige más daño cuanto menos PV le queden al enemigo. Alcanza su máximo con un 20 % de PV o menos. Cuentan el daño y las curas que reciba antes del impacto.',
-    'Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.': 'Lluvia de flechas salva obstáculos y cae alrededor del punto de disparo. Cada enemigo cercano puede recibir un golpe y una acumulación de Lentitud. Puedes moverte tras disparar. Un giro brusco permite esquivar las flechas. Sin objetivos, no hay tiempo de recarga.',
-    'Shoot one foe and push it back': 'Dispara a un enemigo y empújalo',
+    'Finishing shot / rain around you':
+      'Remate / lluvia a tu alrededor',
+    'The less HP the enemy has on impact, the harder the arrow hits. Damage peaks at 20% HP or less. Damage and healing already applied count even while the HP bar is moving.':
+      'Cuantos menos PV tenga el enemigo al impactar la flecha, más daño recibe. El daño es máximo con un 20 % de PV o menos. Cuentan el daño y las curas ya aplicados, aunque la barra de vida siga moviéndose.',
+    'Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.': 'Lluvia de flechas salva obstáculos y cae alrededor del punto de disparo. Cada enemigo cercano puede recibir un golpe y una acumulación de Ralentización. Puedes moverte tras disparar. Un giro brusco permite esquivar las flechas. Sin objetivos, no hay tiempo de recarga.',
+    'Push one enemy back on impact and inflict Concussion. You stay in place.':
+      'Al impactar, empujas al enemigo y le causas Conmoción. Tú permaneces en tu sitio.',
     'Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.': 'Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado.',
     'Repelling Shot / Vaulting Shot': 'Disparo repulsivo / Disparo acrobático',
     'Vaulting Shot': 'Disparo acrobático',
@@ -1669,9 +1677,10 @@
     'Fire one narrow Arcane Beam': 'Lanza un rayo arcano estrecho',
     'Wide Arcane Beam: hit every enemy along the broad line':
       'Rayo arcano amplio: golpea a todos los enemigos en la línea ancha',
-    'Lead one foe with a silver arrow. Move away to drag bound enemies. Move closer to shorten their threads. Each thread snaps for double basic damage. Recasting releases the group and requires new targets.': 'Una flecha de plata anticipa el movimiento del objetivo. Aléjate para arrastrar a los enemigos o acércate para acortar los hilos. Cada hilo inflige el doble del daño básico al romperse. Repetir la técnica libera al grupo y exige objetivos nuevos.',
-    'Hawk Interception: intercept retreats or strike healers automatically. Hold to aim. Manual and healer hits inflict Dizzy. Each use recovers separately. Wait for the hawk to return.':
-      'Intercepción del halcón: intercepta retiradas o ataca a sanadores automáticamente. Mantén para apuntar. Los ataques manuales y contra sanadores causan Mareo. Cada uso se recarga por separado. Espera a que vuelva el halcón.',
+    'Fire one arrow. Nearby threads favor healers, then leaders, then the nearest foes. Move away to pull or approach to shorten the threads. Only the first foe takes the arrow hit. Each thread snaps for twice that damage. Recasting releases the group and requires new targets.':
+      'Dispara una flecha. Los hilos adicionales dan prioridad a sanadores, luego a líderes y después a los enemigos más cercanos. Aléjate para arrastrarlos o acércate para acortar los hilos. Solo el primer enemigo recibe el flechazo. Cada hilo inflige el doble de ese daño al romperse. Si repites la habilidad, sueltas al grupo y debes elegir otros objetivos.',
+    'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy. The hawk must return before flying again.':
+      'Mantén pulsado para enviar al halcón por encima de los obstáculos. También intercepta retiradas y ataca a quien lance una cura. Cada una de las tres órdenes se recarga por separado. Solo los ataques manuales y los que responden a una cura causan Mareo. Espera a que regrese para volver a enviarlo.',
     'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.':
       'Ataca independientemente en movimiento o en reposo. Tres golpes al mismo enemigo culminan en daño de área; las formas normal y cargada no reinician el combo.',
     'Automatic Skill 1 basics attack independently. Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.':
@@ -1771,9 +1780,9 @@
     "Shadow Step": "Paso sombrío",
     "Decoy / companion rally": "Señuelo / arenga a tus compañeros",
     "Arrow Volley": "Descarga de Flechas",
-    "Repelling Shot": "Disparo Repulsivo",
+    "Repelling Shot": "Disparo repulsivo",
     "Push / backward leap": "Empujón / salto hacia atrás",
-    "Piercing Arrow": "Flecha Perforante",
+    "Piercing Arrow": "Flecha perforante",
     "Line shot / Armorbreaker": "Disparo en línea / Rompearmaduras",
 
     "Bell burst / basic-damage refrain for Rogue and companions": "Campanada / mejora de los ataques básicos del grupo",
@@ -1847,6 +1856,27 @@
     "Shut the Band Up reaches farther, silences ordinary enemies and protects the Rogue and nearby companions longer.": "Shut the Band Up llega más lejos, silencia a los enemigos comunes y prolonga la protección del grupo.",
     "Field duration": "Duración de la zona musical",
     "The damage and healing shown are spread over the whole song. You cannot revive a fallen companion. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.": "El daño y la curación se reparten a lo largo de la canción. Las cifras corresponden al total. No puedes revivir a un compañero caído. Contra un jefe o capitán, empieza a cargar cuando ya estés en combate. Si lo haces antes, el enemigo desviará el daño de la forma cargada."
+  });
+  Object.assign(spanishText, {
+    'Abduction cuts off leader auras and new healing from allies. Self-healing and ongoing care continue. Each successful cast adds one Tired stack. With one stack your next bind lasts 3 s, with two it lasts 1 s. Leave combat or go 12 s without binding to clear both.': 'Secuestro anula las auras de liderazgo y bloquea nuevas curas de aliados. Las curas propias y las que ya están en curso continúan. Cada uso exitoso acumula Cansancio. Con un nivel, el próximo vínculo dura 3 s. Con dos, dura 1 s. Ambos desaparecen al salir del combate o tras 12 s sin atar enemigos.',
+    'Armorbreaker works equally against captains and bosses. It helps attacks that check armor. Piercing Arrow already ignores armor.': 'Rompearmaduras reduce el mismo porcentaje de armadura a capitanes y jefes. Beneficia a los ataques que tienen en cuenta la armadura. Flecha perforante ya la ignora.',
+    'Shadow Pin / Arrow Volley': 'Sombra clavada / Descarga de flechas',
+    'Field Treatment / Party Heal': 'Cura de campaña / Curación de grupo',
+    'Party Heal': 'Curación de grupo',
+    'Shadow Step / Companion Rally': 'Paso sombrío / Arenga',
+    'Companion Rally': 'Arenga',
+    'Arrow Rain': 'Lluvia de flechas',
+    'Piercing Arrow / Armorbreaker': 'Flecha perforante / Rompearmaduras',
+    'The Last Lesson / Countermand': 'La última lección / Contraorden',
+    'Countermand': 'Contraorden',
+    'Tap and charged skills recover independently. Tap Skill 3 to reserve your next treatment for yourself, even during recovery. Hold it for Party Heal. The hawk must return before it can fly again.':
+      'Las formas normales y cargadas se recargan por separado. Toca la habilidad 3 para reservarte la próxima cura, incluso durante la recarga. Mantenla pulsada para usar Curación de grupo. El halcón debe regresar antes de volver a salir.',
+    'Recovery times include your Ranger passive and training. Raising a skill rank does not shorten them.':
+      'Los tiempos de recarga ya incluyen la pasiva del explorador y el entrenamiento. Subir el rango de una habilidad no acorta su recarga.',
+    'Binding with one Tired stack': 'Vínculo con un nivel de Cansancio',
+    'Binding with two Tired stacks': 'Vínculo con dos niveles de Cansancio',
+    'Total including lingering healing': 'Curación total con los pulsos posteriores',
+    'Emergency treatment duration': 'Duración de la cura de emergencia',
   });
   function translateSegment(piece) {
     // Rank previews join two formatted values. Translate both sets of units.
@@ -3785,8 +3815,8 @@
           return {
             control: npeDone('manualInput') ? null : 'skill-1',
             text: game.hero.class === 'ranger' ? say(
-              'Basics are automatic. Tap Silver Thread and move away to pull. Hold for the charged Hawk.',
-              'Ataques automáticos. Toca Hilo de plata y aléjate para tirar. Mantén para la versión cargada del halcón.',
+              'Your bow fires automatically. Tap Silver Thread and move away to pull. Hold and release to send your hawk.',
+              'El arco dispara solo. Toca Hilo de plata y aléjate para arrastrar al enemigo. Mantén pulsado y suelta para enviar al halcón.',
             ) : say(
               'Basics are automatic. Use Skill 1' + key + ': tap normal, hold briefly and release for charged.',
               'Ataques básicos automáticos. Usa la habilidad 1' + key + ': pulsa normal o mantén brevemente y suelta para cargada.',
@@ -9753,13 +9783,13 @@
       },
       ranger: {
         1: 'Silver Thread / Hawk Interception',
-        2: 'Shadow Pin',
-        3: 'Field Treatment',
-        4: 'Shadow Step / Rally',
+        2: 'Shadow Pin / Arrow Volley',
+        3: 'Field Treatment / Party Heal',
+        4: 'Shadow Step / Companion Rally',
         5: 'Heartseeker / Arrow Rain',
         6: 'Repelling Shot / Vaulting Shot',
-        7: 'Piercing Arrow',
-        8: 'The Last Lesson',
+        7: 'Piercing Arrow / Armorbreaker',
+        8: 'The Last Lesson / Countermand',
       },
       rogue: {
         1: 'Ding and Sting / Raise a Racket',
@@ -11779,13 +11809,13 @@
           '</small>',
       );
       b.title =
-        (type === 'health' ? 'Companion ' : 'Ranger ') +
-        label +
+        (language === 'es' && type === 'health' ? 'Curación del compañero' :
+          (type === 'health' ? 'Companion ' : 'Ranger ') + label) +
         ' · ' +
         (type === 'health'
           ? (language === 'es'
-            ? 'restaura ' + game.rangerSupportAmount(type) + ' HP en 5s · urgencia primero · personaje <70%, compañeros <60% · máximo 2 curaciones si falta cobertura · recarga individual · toca durante recarga para poner en cola una Curación del personaje'
-            : 'restores ' + game.rangerSupportAmount(type) + ' HP over 5s · critical injuries first · hero <70%, companions <60% · up to 2 Heals if under-covered · individual cooldown · tap during cooldown to queue hero Heal')
+            ? 'restaura ' + game.rangerSupportAmount(type) + ' PV en 5 s · prioridad a heridos graves · héroe <70 %, compañeros <60 % · un tratamiento principal por paciente · recarga individual · toca durante la recarga para pedir una cura para ti'
+            : 'restores ' + game.rangerSupportAmount(type) + ' HP over 5s · critical injuries first · hero <70%, companions <60% · one primary treatment per patient · individual cooldown · tap during cooldown to queue hero Heal')
           : 'restores ' + game.rangerSupportAmount(type) + ' MP to the hero over five seconds · auto at ' + threshold + '% or less');
     }
     const remaining = Campaign.dungeonIds.filter((id) => !game.s.true[id]),
@@ -11888,17 +11918,20 @@
               : language === 'es'
                 ? 'lista'
                 : 'ready') +
-            (language === 'es'
+            (slot === 3 && h.class === 'ranger'
+              ? (language === 'es' ? ' · Toca para reservar tu cura o mantén para curar al grupo'
+                : ' · Tap to reserve care for yourself or hold to heal the party')
+              : language === 'es'
               ? ' · Toca para poner normal en cola; mantén brevemente para cargada'
               : ' · During cooldown: tap queues normal; briefly hold queues charged') +
             (manaEnabled
               ? ' · Charged cost ' + chargedManaPercent(slot) + '% max MP'
-              : ' · charged cooldown ' + game.skillCooldown(slot, true).toFixed(1) + 's')
+              : (language === 'es' ? ' · Recarga de la forma cargada ' : ' · Charged cooldown ') + game.skillCooldown(slot, true).toFixed(1) + 's')
           : '';
       b.title =
-        (revealed ? skillLabel(slot) : 'Undiscovered skill') +
-        (b.disabled ? ' · Disabled in Developer Mode' : '') +
-        (rank ? ' · Rank ' + rank : ' · Not learned') +
+        (revealed ? skillLabel(slot) : language === 'es' ? 'Habilidad sin descubrir' : 'Undiscovered skill') +
+        (b.disabled ? (language === 'es' ? ' · Desactivada en modo desarrollador' : ' · Disabled in Developer Mode') : '') +
+        (rank ? (language === 'es' ? ' · Rango ' : ' · Rank ') + rank : language === 'es' ? ' · Sin aprender' : ' · Not learned') +
         chargeTip +
         (slot === 1
           ? h.class === 'ranger'
@@ -11919,6 +11952,11 @@
             : ' · Arrow Volley locks the target at charge start and distributes up to ' +
               game.arrowVolleySpec(rank).arrows + ' arrows at release. Three per enemy at most.'
           : slot === 2 ? ' · Charged target locks when charging begins' : '') +
+        (slot === 4 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Deja un señuelo o mantén pulsado para que tus compañeros sigan a tu objetivo actual.'
+            : ' · Leave a decoy or hold to direct companions to your current target.'
+          : '') +
         (slot === 5 && h.class === 'ranger' && rank
           ? language === 'es'
             ? ' · Lluvia de flechas supera obstáculos y alcanza hasta a ' + game.arrowRainSpec(rank).targets +
@@ -11957,7 +11995,7 @@
         (language === 'es' ? 'Habilidad ' : 'Skill ') +
           slot +
           ' ' +
-          (revealed ? skillLabel(slot) : 'Undiscovered') +
+          (revealed ? skillLabel(slot) : language === 'es' ? 'Sin descubrir' : 'Undiscovered') +
           (canChargeSlot(slot)
             ? (language === 'es'
                 ? ' · Toca para normal; mantén brevemente y suelta para cargada'
@@ -11982,10 +12020,12 @@
           {
             paladin: { 2: 'SUN', 3: 'SHLD', 4: 'JUDGE' },
             mage: { 2: 'FROST', 3: 'STOP', 4: 'ARC' },
-            ranger: { 2: 'PIN', 3: 'HEAL', 4: language === 'es' ? 'PASO' : 'STEP' },
+            ranger: language === 'es'
+              ? { 1: 'HILO', 2: 'FIJA', 3: 'CURA', 4: 'PASO', 5: 'TIRO', 6: 'ALEJA', 7: 'PERF', 8: 'FINAL' }
+              : { 1: 'BIND', 2: 'PIN', 3: 'HEAL', 4: 'STEP', 5: 'SHOT', 6: 'PUSH', 7: 'PIERCE', 8: 'FINAL' },
           }[h.class]?.[slot] || icons[i];
       b.querySelector('small').textContent = b.disabled
-        ? 'OFF'
+        ? (language === 'es' ? 'DES.' : 'OFF')
         : charging
           ? cast.state === 'waiting'
             ? queuedSkillLabel(queuedRequest).replace(' ', '\n') +
@@ -11993,20 +12033,20 @@
               cooldownText(cast.cooldown) +
               's'
             : cast.state === 'interrupted'
-              ? 'BROKEN'
+              ? (language === 'es' ? 'INTERR.' : 'BROKEN')
               : cast.state === 'charging'
                 ? (queuedRequest ? (language === 'es' ? 'CARGADA\n' : 'CHARGED\n') : '') +
                   Math.min(99, Math.round(cast.progress * 100)) +
                   '%'
                 : cast.state === 'need-mp'
-                  ? 'NEED MP'
+                  ? (language === 'es' ? 'FALTA PM' : 'NEED MP')
                   : cast.state === 'no-target'
-                    ? 'NO TARGET'
+                    ? (language === 'es' ? 'SIN OBJ.' : 'NO TARGET')
                     : cast.state === 'no-heal'
-                      ? 'NO HEAL'
+                      ? (language === 'es' ? 'SIN CURA' : 'NO HEAL')
                       : cast.state === 'no-allies'
-                        ? 'NO ALLIES'
-                        : 'CHARGED'
+                        ? (language === 'es' ? 'SIN ALIADOS' : 'NO ALLIES')
+                        : (language === 'es' ? 'CARGADA' : 'CHARGED')
           : queuedCharges.has(slot)
             ? queuedSkillLabel(queuedRequest).replace(' ', '\n') +
               ' ' +
@@ -12015,7 +12055,7 @@
             : slot === 3 && h.class === 'paladin' && h.shieldStance > 0
               ? 'SHIELD ' + cooldownText(h.shieldStance)
               : !rank
-                ? 'Locked'
+                ? (language === 'es' ? 'Bloq.' : 'Locked')
                 : h.cd[i] > 0
                   ? cooldownText(h.cd[i]) + (game.independentSkillForms(slot) && chargedWait <= 0 ? ' C✓' : '')
                   : chargedWait > 0

@@ -574,14 +574,14 @@
         8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.',
       },
       ranger: {
-        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
+        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Abduction blocks new healing from allies and stops the enemy from receiving or granting leader auras. Recasting requires new targets. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
         2: 'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Hold for Arrow Volley. It leads each foe and shares arrows evenly, starting with your target and then the nearest enemies. Up to three arrows each. Independent cooldown.',
-        3: 'Automatic triage treats one patient over 5 s. Tap even during cooldown to reserve your next treatment for yourself. Then 2–5 lingering ticks heal 5% each, once per second. Party Heal treats you and wounded allies within 600 units through obstacles over 5 s. No lingering ticks. Independent recovery. One primary treatment at a time per patient. Lingering ticks allow a new treatment. Fallen allies cannot be revived.',
+        3: 'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second. Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready. One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.',
         4: 'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Hold for Companion Rally. Nearby allies follow your target, move 15–27% faster and use basic attacks 8–20% faster for 4–5.4 s.',
-        5: 'Tap Heartseeker. One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count. Hold for Arrow Rain. Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.',
-        6: 'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.',
+        5: 'Tap Heartseeker. Damage peaks at 20% HP or less. Damage and healing already applied count even while the HP bar is moving. Hold for Arrow Rain. It strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.',
+        6: 'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently. Repelling Shot also causes Concussion.',
         7: 'Tap Piercing Arrow. The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow. Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for Armorbreaker. One piercing hit reduces armor by 30–65% for 4–5.4 s. The whole company benefits.',
-        8: 'Tap for The Last Lesson. Stay within 600 units. Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment. Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo. Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery.',
+        8: 'Each automatic arrow that hits calls nearby allies to take turns attacking the same foe. Echoes of Life shares part of the HP actually restored by Field Treatment, including lingering ticks, with other wounded allies free of primary treatment. Party Heal does not echo. Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery. Last Breath saves you and each nearby ally once at 1 HP, even when fighting alone. It restores a share of maximum HP over 3 s after any current treatment. You can still take damage.',
       },
       rogue: {
         1: "The Rogue's automatic bell strikes can Charm eligible monsters before damage. Tap Ding and Sting to harm nearby foes and strengthen allied basics; charge Raise a Racket for a wider performance.",
@@ -629,12 +629,12 @@
             },
             ranger: {
               1: 'Silver Thread / Hawk Interception',
-              2: 'Shadow Pin',
+              2: 'Shadow Pin / Arrow Volley',
               3: 'Field Treatment / Party Heal',
-              4: 'Shadow Step / Rally',
+              4: 'Shadow Step / Companion Rally',
               5: 'Heartseeker / Arrow Rain',
               6: 'Repelling Shot / Vaulting Shot',
-              7: 'Piercing Arrow',
+              7: 'Piercing Arrow / Armorbreaker',
               8: 'The Last Lesson / Countermand',
             },
             rogue: {
@@ -657,6 +657,22 @@
               : '',
             ...skills[game.hero.class],
           };
+        if (game.hero.class === 'ranger') {
+          const ref = typeof PrototypeSkillReference !== 'undefined'
+            ? PrototypeSkillReference : require('./skill-reference.js');
+          const info = ref.describe(game, slot, rank);
+          const figures = (form) => form.metrics.map(metric =>
+            metric.label + ': ' + ref.value(metric)).join(' · ');
+          return [
+            'Skill ' + slot + ' · ' + labels.ranger[slot],
+            effects[slot],
+            'Your ranger · Rank ' + rank + (game.hero.skills[slot - 1] ? '' : ' (not learned)') +
+              (info.auto ? '\nAutomatic basics: ' + figures(info.auto) : '') +
+              '\nTap: ' + figures(info.tap) + '\nCharged: ' + figures(info.charge) +
+              (info.auto ? '\nCombo resets after ' + R.basicAttackCombo.resetSeconds +
+                ' seconds without a compatible target.' : ''),
+          ];
+        }
         return [
           'Skill ' + slot + ' · ' + (labels[game.hero.class]?.[slot] || title),
           effects[slot],
@@ -693,11 +709,7 @@
                 })()
               : '') +
             (slot === 2 && shape
-              ? game.hero.class === 'ranger'
-                ? '\nShadow Pin · ' + number(game.shadowPinDuration(rank)) + ' s' +
-                  '\nArrow Volley · ' + game.arrowVolleySpec(rank).arrows + ' arrows · radius ' +
-                  game.arrowVolleySpec(rank).radius + ' · reach ' + shape.range
-                : '\nCharged ' + shape.shape + ': ' +
+              ? '\nCharged ' + shape.shape + ': ' +
                   (shape.range
                     ? 'reach ' + (shape.range + 5 * milestones)
                     : 'radius ' + (shape.radius + (shape.radiusStep || 5) * milestones)) +
@@ -707,18 +719,6 @@
                       ' seconds; charged Slow: ' + slowDuration(R, shape.slow + shape.slowStep * milestones) +
                       ' seconds on a fresh hit.'
                     : '')
-              : '') +
-            (slot === 4 && game.hero.class === 'ranger'
-              ? '\nShadow Step · +30% · ' + number(game.shadowStepSpec(rank).duration) +
-                ' s · Decoy duration · ' + number(game.shadowStepSpec(rank).decoy) + ' s'
-              : '') +
-            (slot === 8 && game.hero.class === 'ranger' && rank
-              ? '\n' + number(game.lastLessonSpec(rank).duration) + ' s · Echoes of Life ' +
-                game.lastLessonSpec(rank).echo + '% · Last Breath ' + game.lastLessonSpec(rank).rescue + '%'
-              : '') +
-            (slot === 7 && game.hero.class === 'ranger' && rank
-              ? '\nArmorbreaker · −' + game.armorbreakerSpec(rank).percent + '% · ' +
-                number(game.armorbreakerSpec(rank).duration) + ' s'
               : '') +
             (slot >= 2 && slot <= 8
               ? '\nCharged recovery: ' +
@@ -1144,8 +1144,8 @@
       'Aprendiste a manejar la espada antes de rescatar a estos especialistas. Los golpes básicos son automáticos; toca Golpe radiante para un disparo sagrado que inflige Conmoción al impactar a un enemigo elegible, o mantén Cruz radiante para dos pulsos en forma de cruz. La cruz se acerca al enemigo elegible seleccionado o más cercano si es necesario y se lanza al estar al alcance; el movimiento manual cancela el acercamiento. Sin un enemigo elegible, no consume su recarga. Ambas técnicas mejoran con el mismo rango, pero se recargan de forma independiente.',
     'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike every foe along a broad, obstacle-limited line.':
       'Veo que ya conoces los fundamentos del combate arcano. Los ataques automáticos forman una secuencia de tres golpes; toca Rayo arcano para concentrarte en un enemigo o mantén Rayo arcano amplio para alcanzar a todos los enemigos en una línea ancha limitada por obstáculos.',
-    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.':
-      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Contra un mismo objetivo, la tercera flecha automática activa Disparo resonante al impactar e inflige un 55% del daño básico a otros enemigos alrededor del impacto. Hilo de plata ata a enemigos cercanos. Prioriza a los sanadores, luego a los líderes y después a los más próximos. Solo tú puedes acortar el hilo al acercarte. Al tirar pierdes los aumentos temporales de velocidad. Tirar del Stone Colossus rompe su hilo al instante. Los demás hilos se rompen tras 0,35 s de arrastre obstruido. Cada uso exitoso añade un nivel de Cansancio. El siguiente vínculo dura 3 s con un nivel o 1 s con dos. Sal del combate o pasa 12 s sin atar a nadie para recuperarte. El halcón intercepta retiradas y ataca a quien lance una curación. Mantén para elegir un enemigo. Un impacto puede detener la retirada. Los ataques manuales y contra sanadores causan Mareo. Cada modo inicia su propia recarga base de 5 s al despegar, incluso si bloquean el ataque. El halcón sobrevuela obstáculos en ambos sentidos y debe regresar antes de salir de nuevo.',
+    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Abduction blocks new healing from allies and stops the enemy from receiving or granting leader auras. Recasting requires new targets. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.':
+      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Contra un mismo objetivo, la tercera flecha automática activa Disparo resonante al impactar e inflige un 55% del daño básico a otros enemigos alrededor del impacto. Hilo de plata ata a enemigos cercanos. Secuestro bloquea nuevas curas de aliados e impide recibir u otorgar auras de liderazgo. Para repetir la habilidad necesitas otros objetivos. Prioriza a los sanadores, luego a los líderes y después a los más próximos. Solo tú puedes acortar el hilo al acercarte. Al tirar pierdes los aumentos temporales de velocidad. Tirar del Stone Colossus rompe su hilo al instante. Los demás hilos se rompen tras 0,35 s de arrastre obstruido. Cada uso exitoso añade un nivel de Cansancio. El siguiente vínculo dura 3 s con un nivel o 1 s con dos. Sal del combate o pasa 12 s sin atar a nadie para recuperarte. El halcón intercepta retiradas y ataca a quien lance una curación. Mantén para elegir un enemigo. Un impacto puede detener la retirada. Los ataques manuales y contra sanadores causan Mareo. Cada modo inicia su propia recarga base de 5 s al despegar, incluso si bloquean el ataque. El halcón sobrevuela obstáculos en ambos sentidos y debe regresar antes de salir de nuevo.',
     'Automatic basics: ': 'Ataques básicos automáticos: ',
     'Tap: ': 'Normal: ',
     'Charged: ': 'Cargada: ',
@@ -1177,6 +1177,11 @@
     'Damage per pulse': 'Daño por pulso',
     'Damage per enemy': 'Daño por enemigo',
     'Initial target range': 'Alcance inicial',
+    'Shadow Pin / Arrow Volley': 'Sombra clavada / Descarga de flechas',
+    'Shadow Step / Companion Rally': 'Paso sombrío / Arenga',
+    'Piercing Arrow / Armorbreaker': 'Flecha perforante / Rompearmaduras',
+    'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.':
+      'Toca para empujar a un enemigo con Disparo repulsivo. Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado.',
     'Maximum flight path': 'Distancia máxima del halcón',
     'Flight speed (units/s)': 'Velocidad de vuelo (unidades/s)',
     'Flight lifetime': 'Duración del vuelo',
@@ -1363,18 +1368,18 @@
       'Toque: Detonación Astral causa una explosión dirigida a hasta 5 enemigos. Carga: Cataclismo Arcano causa una explosión más fuerte a hasta 7 y una vulnerabilidad breve del 25–39 %. No concede inmunidad.',
     'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Hold for Arrow Volley. It leads each foe and shares arrows evenly, starting with your target and then the nearest enemies. Up to three arrows each. Independent cooldown.':
       'Toca Sombra clavada para inmovilizar a un enemigo. Puede seguir luchando y curando. Hilo de plata lo excluye. Contra capitanes y jefes, la recuperación tarda el doble. Mantén pulsado para usar Descarga de flechas. Anticipa el movimiento de cada enemigo y reparte las flechas por igual, primero al objetivo y luego a los más cercanos a él. Máximo de tres por enemigo. Recuperación independiente.',
-    'Automatic triage treats one patient over 5 s. Tap even during cooldown to reserve your next treatment for yourself. Then 2–5 lingering ticks heal 5% each, once per second. Party Heal treats you and wounded allies within 600 units through obstacles over 5 s. No lingering ticks. Independent recovery. One primary treatment at a time per patient. Lingering ticks allow a new treatment. Fallen allies cannot be revived.':
-      'El triaje automático trata a un paciente durante 5 s. Toca incluso durante la recarga para reservarte la próxima cura. Después recibirá de 2 a 5 pulsos, uno por segundo, del 5 % cada uno. Curación de grupo te trata a ti y a tus aliados heridos en un radio de 600 durante 5 s, incluso tras obstáculos. Sin pulsos posteriores. Recarga independiente. Cada paciente admite un solo tratamiento principal a la vez. Los pulsos posteriores permiten otro tratamiento. No revive a los caídos.',
+    'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second. Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready. One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.':
+      'Tratas automáticamente a un herido durante 5 s. Toca incluso durante la recarga para reservarte la próxima cura. Queda en espera hasta que la necesites. Después del tratamiento, el paciente recibe un pulso por segundo, cada uno del 5 % de la cura original. Mantén pulsado para curarte y tratar a tus aliados heridos durante 5 s, incluso tras obstáculos. Se excluye a quienes ya reciben tratamiento principal. No deja pulsos posteriores. Si nadie necesita la cura o puede recibirla, la habilidad sigue disponible. Cada paciente admite un solo tratamiento principal a la vez, sin importar quién lo cure. Puede recibir otro durante los pulsos posteriores sin perderlos. Ninguna de las dos habilidades revive a los caídos.',
     'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Hold for Companion Rally. Nearby allies follow your target, move 15–27% faster and use basic attacks 8–20% faster for 4–5.4 s.':
       'Toca para usar Paso sombrío. Dejas un señuelo y te mueves un 30 % más rápido. Solo te descubre el jefe o capitán al que aciertes con una habilidad manual. Mantén pulsado para usar Arenga. Durante 4–5,4 s, los aliados cercanos siguen a tu objetivo, se mueven un 15–27 % más rápido y aceleran sus ataques básicos un 8–20 %.',
-    'Tap Heartseeker. One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count. Hold for Arrow Rain. Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.':
-      'Toca para disparar Buscacorazones. Una flecha que inflige más daño cuanto menos PV le queden al enemigo. Alcanza su máximo con un 20 % de PV o menos. Cuentan el daño y las curas que reciba antes del impacto. Mantén pulsado para usar Lluvia de flechas. Lluvia de flechas salva obstáculos y cae alrededor del punto de disparo. Cada enemigo cercano puede recibir un golpe y una acumulación de Lentitud. Puedes moverte tras disparar. Un giro brusco permite esquivar las flechas. Sin objetivos, no hay tiempo de recarga.',
-    'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.':
-      'Toca para empujar a un enemigo con Disparo repulsivo. Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado.',
+    'Tap Heartseeker. Damage peaks at 20% HP or less. Damage and healing already applied count even while the HP bar is moving. Hold for Arrow Rain. It strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.':
+      'Toca para disparar Buscacorazones. El daño es máximo con un 20 % de PV o menos. Cuentan el daño y las curas ya aplicados, aunque la barra de vida siga moviéndose. Mantén pulsado para usar Lluvia de flechas. Salva obstáculos y cae alrededor del punto de disparo. Cada enemigo cercano puede recibir un golpe y una acumulación de Ralentización. Puedes moverte tras disparar. Un giro brusco permite esquivar las flechas. Sin objetivos, no hay tiempo de recarga.',
+    'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently. Repelling Shot also causes Concussion.':
+      'Toca para empujar a un enemigo con Disparo repulsivo. Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado. Disparo repulsivo también causa Conmoción.',
     'Tap Piercing Arrow. The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow. Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for Armorbreaker. One piercing hit reduces armor by 30–65% for 4–5.4 s. The whole company benefits.':
       'Toca para usar Flecha perforante. La flecha anticipa el movimiento del objetivo y atraviesa enemigos en línea recta. El primer impacto inflige todo el daño y cada impacto posterior inflige el 70 % del anterior. Todos perforan las defensas. Los obstáculos detienen la flecha. Apunta a un máximo de 480 unidades. La flecha recorre hasta 750 y puede alcanzar de 2 a 5 enemigos según el rango. Mantén pulsado para usar Rompearmaduras. Un impacto perforante reduce la armadura entre un 30 y un 65 % durante 4–5,4 s. Toda la compañía se beneficia.',
-    'Tap for The Last Lesson. Stay within 600 units. Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment. Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo. Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery.':
-      'Toca para usar La última lección. Mantente a 600 unidades o menos. Cada impacto automático permite que tus aliados cercanos se turnen para atacar al mismo enemigo con todo el daño básico. Ecos de vida comparte la cura individual y sus pulsos con otros aliados heridos sin tratamiento. Último aliento te salva a ti y a cada aliado cercano una vez con 1 PS. Su cura de 3 s espera a que termine el tratamiento en curso. No da inmunidad. Funciona en solitario. Contraorden reserva tu halcón. Golpea una vez, sigue al objetivo e invierte las bonificaciones de liderazgo cercanas. Golpea a cada enemigo que inicie una habilidad, aunque se interrumpa. Los ataques básicos no provocan represalias. Si el objetivo muere, da prioridad a tu selección, luego a líderes, sanadores y enemigos cercanos. La intercepción se reanuda al volver. Recarga independiente.',
+    'Each automatic arrow that hits calls nearby allies to take turns attacking the same foe. Echoes of Life shares part of the HP actually restored by Field Treatment, including lingering ticks, with other wounded allies free of primary treatment. Party Heal does not echo. Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery. Last Breath saves you and each nearby ally once at 1 HP, even when fighting alone. It restores a share of maximum HP over 3 s after any current treatment. You can still take damage.':
+      'Cada flecha automática que acierta hace que los aliados cercanos se turnen para atacar al mismo enemigo. Ecos de vida comparte parte de los PV que realmente restaura Cura de campaña, incluidos sus pulsos, con otros heridos sin tratamiento principal. Curación de grupo no genera ecos. Contraorden reserva tu halcón. Golpea una vez, sigue al objetivo e invierte las bonificaciones de liderazgo cercanas. Golpea a cada enemigo que inicie una habilidad, aunque se interrumpa. Los ataques básicos no provocan represalias. Si el objetivo muere, da prioridad a tu selección, luego a líderes, sanadores y enemigos cercanos. La intercepción se reanuda al volver. Recarga independiente. Último aliento te salva una vez con 1 PV, incluso en solitario. También salva una vez a cada aliado cercano. Restaura parte de los PV máximos durante 3 s al terminar cualquier tratamiento en curso. Sigues expuesto al daño.',
   });
   // Technical lines are generated from current rules. Preserve every numeric
   // token and formula while translating recurring labels and explanations.
@@ -1806,6 +1811,49 @@
     ['at your level', 'a tu nivel'],
   ];
   const archiveTechnicalCopy = [
+    // Whole metric labels precede shorter Archive terms.
+    ["Basic attack interval: ", "Intervalo de ataque básico: "],
+    ["Binding with one Tired stack: ", "Vínculo con un nivel de Cansancio: "],
+    ["Binding with two Tired stacks: ", "Vínculo con dos niveles de Cansancio: "],
+    ["Preparation time: ", "Tiempo de preparación: "],
+    ["Initial target range: ", "Alcance inicial del objetivo: "],
+    ["Maximum flight path: ", "Recorrido máximo del halcón: "],
+    ["Root duration: ", "Duración de la inmovilización: "],
+    ["Cooldown against captains and bosses: ", "Recuperación contra capitanes y jefes: "],
+    ["Damage per arrow: ", "Daño por flecha: "],
+    ["Maximum arrows per enemy: ", "Máximo de flechas por enemigo: "],
+    ["Radius: ", "Radio: "],
+    ["Primary healing: ", "Curación principal: "],
+    ["Treatment duration: ", "Duración del tratamiento: "],
+    ["Lingering ticks: ", "Pulsos posteriores: "],
+    ["Healing per tick: ", "Curación por pulso: "],
+    ["Total including lingering healing: ", "Curación total con los pulsos posteriores: "],
+    ["Healing per ally: ", "Curación por aliado: "],
+    ["Movement speed: ", "Velocidad de movimiento: "],
+    ["Duration: ", "Duración: "],
+    ["Companion movement: ", "Velocidad de movimiento de los compañeros: "],
+    ["Companion basic attack speed: ", "Velocidad de ataque básico de los compañeros: "],
+    ["Damage at full HP: ", "Daño con todos los PV: "],
+    ["Damage at 20% HP or less: ", "Daño con un 20 % de PV o menos: "],
+    ["Time to impact: ", "Tiempo hasta el impacto: "],
+    [" · Slow duration: ", " · Duración de Ralentización: "],
+    ["Push distance: ", "Distancia de empuje: "],
+    ["Concussion duration: ", "Duración de Conmoción: "],
+    ["Maximum leap distance: ", "Distancia máxima del salto: "],
+    ["Leap duration: ", "Duración del salto: "],
+    ["First hit damage: ", "Daño del primer impacto: "],
+    ["Aim range: ", "Alcance al apuntar: "],
+    ["Total flight distance: ", "Recorrido total: "],
+    ["Damage retained per hit: ", "Daño que conserva tras cada impacto: "],
+    ["Armor reduction: ", "Reducción de armadura: "],
+    ["Armor reduction duration: ", "Duración de la reducción de armadura: "],
+    ["Follow-up attackers: ", "Atacantes de apoyo: "],
+    ["Emergency treatment duration: ", "Duración de la cura de emergencia: "],
+    ["Arrival damage: ", "Daño al llegar: "],
+    ["Retaliation damage: ", "Daño por represalia: "],
+    ["% bonus", "% adicional"],
+    ["% max HP", "% de los PV máximos"],
+
     ['Exact calculation', 'Cálculo exacto'],
     ['Automatic combat healing: hero below 70% HP, companions below 60%. Heal Rank ', 'Curación automática en combate: personaje por debajo del 70% de salud, compañeros por debajo del 60%. Rango de Curación '],
     [
@@ -2028,7 +2076,7 @@
     ['Echoes of Life', 'Ecos de vida'],
     ['Last Breath', 'Último aliento'],
     ['Armorbreaker', 'Rompearmaduras'],
-    ['Piercing Arrow', 'Flecha Perforante'],
+    ['Piercing Arrow', 'Flecha perforante'],
     ['The Last Lesson / Countermand', 'La última lección / Contraorden'],
     ['Rapid Deployment: Wolves move +', 'Despliegue Rápido: los lobos se mueven un +'],
     ['Structural Consolidation: reduction ', 'Consolidación Estructural: reducción del '],

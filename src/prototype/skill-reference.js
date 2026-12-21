@@ -2,6 +2,7 @@
    No casts, purchases, temporary hero mutation or saved presentation state. */
 (function (root) {
   'use strict';
+  const rangerChargedNames = ["", "Hawk Interception", "Arrow Volley", "Party Heal", "Companion Rally", "Arrow Rain", "Vaulting Shot", "Armorbreaker", "Countermand"];
   const skillCards = {
     paladin: [
       [
@@ -119,8 +120,9 @@
       [
         'Silver Thread',
         'Automatic bow combo / Silver Thread / hunting hawk',
-        'Lead one foe with a silver arrow. Move away to drag bound enemies. Move closer to shorten their threads. Each thread snaps for double basic damage. Recasting releases the group and requires new targets.',
-        'Hawk Interception: intercept retreats or strike healers automatically. Hold to aim. Manual and healer hits inflict Dizzy. Each use recovers separately. Wait for the hawk to return.',
+        'Fire one arrow. Nearby threads favor healers, then leaders, then the nearest foes. Move away to pull or approach to shorten the threads. Only the first foe takes the arrow hit. Each thread snaps for twice that damage. Recasting releases the group and requires new targets.',
+        'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy. The hawk must return before flying again.',
+        'Abduction cuts off leader auras and new healing from allies. Self-healing and ongoing care continue. Each successful cast adds one Tired stack. With one stack your next bind lasts 3 s, with two it lasts 1 s. Leave combat or go 12 s without binding to clear both.',
       ],
       [
         'Shadow Pin',
@@ -131,9 +133,9 @@
       [
         'Field Treatment',
         'Automatic care / Party Heal',
-        'Automatic triage treats one patient over 5 s. Tap even during cooldown to reserve your next treatment for yourself. Then 2–5 lingering ticks heal 5% each, once per second.',
-        'Party Heal treats you and wounded allies within 600 units through obstacles over 5 s. No lingering ticks. Independent recovery.',
-        'One primary treatment at a time per patient. Lingering ticks allow a new treatment. Fallen allies cannot be revived.',
+        'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second.',
+        'Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready.',
+        'One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.',
       ],
       [
         'Shadow Step',
@@ -144,14 +146,14 @@
       ],
       [
         'Heartseeker',
-        'Finishing shot / slowing rain',
-        'One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count.',
+        'Finishing shot / rain around you',
+        'The less HP the enemy has on impact, the harder the arrow hits. Damage peaks at 20% HP or less. Damage and healing already applied count even while the HP bar is moving.',
         'Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.',
       ],
       [
         'Repelling Shot',
         'Push / backward leap',
-        'Shoot one foe and push it back',
+        'Push one enemy back on impact and inflict Concussion. You stay in place.',
         'Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.',
       ],
       [
@@ -159,13 +161,14 @@
         'Line shot / Armorbreaker',
         'The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow.',
         'Armorbreaker pierces one enemy and reduces its armor for the whole company, including pets. Repeated hits refresh the duration. The reduction never stacks.',
+        'Armorbreaker works equally against captains and bosses. It helps attacks that check armor. Piercing Arrow already ignores armor.',
       ],
       [
         'The Last Lesson',
         'Company command / Countermand',
-        'Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment.',
+        'Each automatic arrow that hits calls nearby allies to take turns attacking the same foe. Echoes of Life shares part of the HP actually restored by Field Treatment, including lingering ticks, with other wounded allies free of primary treatment. Party Heal does not echo.',
         'Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery.',
-        'Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo.',
+        'Last Breath saves you and each nearby ally once at 1 HP, even when fighting alone. It restores a share of maximum HP over 3 s after any current treatment. You can still take damage.',
       ],
     ],
   };
@@ -316,6 +319,10 @@
     if (cls === 'rogue' && slot !== 1) return null;
     const tap = { title: 'Tap', effect: c.tap, metrics: [] },
       charge = { title: 'Charged', effect: c.charge, metrics: [] };
+    if (cls === 'ranger') {
+      tap.title += ' · ' + c.name;
+      charge.title += ' · ' + rangerChargedNames[slot];
+    }
     function add(form, key, label, value, unit = '') {
       // Slow's shared application owner adds this duration to every landed effect.
       if (key === 'slow') value += R.cooldownBalance.slowDurationBonusSeconds;
@@ -418,6 +425,8 @@
       if (cls === 'ranger') {
         add(auto, 'finisherRadius', 'Resonant Shot radius', game.basicFinisherRange(cls, rank));
         const thread = game.silverThreadSpec(rank);
+        add(tap, 'oneTired', 'Binding with one Tired stack', game.silverThreadSpec(rank, 1).seconds, 's');
+        add(tap, 'twoTired', 'Binding with two Tired stacks', game.silverThreadSpec(rank, 2).seconds, 's');
         add(tap, 'damage', 'Arrow impact', base);
         add(tap, 'snapDamage', 'Damage per snapped thread', base * 2);
         add(tap, 'bindings', 'Maximum bound enemies', thread.count);
@@ -461,6 +470,7 @@
         add(tap, 'slow', 'Slow duration', tactics.frostBolt.slow + steps * tactics.frostBolt.slowStep, 's');
         add(charge, 'slow', 'Slow duration', R.chargedSkills.second.mage.slow + steps * R.chargedSkills.second.mage.slowStep, 's');
       } else {
+        add(tap, 'reach', 'Reach', game.heroSkillRange(2, false));
         add(tap, 'root', 'Root duration', game.shadowPinDuration(rank), 's');
         add(tap, 'leaderCooldown', 'Cooldown against captains and bosses',
           game.skillCooldown(2, false, { type: 'boss' }), 's');
@@ -526,6 +536,7 @@
         for (const f of [tap, charge]) add(f, 'treatment', 'Treatment duration', care.seconds, 's');
         add(tap, 'ticks', 'Lingering ticks', care.ticks);
         add(tap, 'tickAmount', 'Healing per tick', care.amount * .05, ' HP');
+        add(tap, 'totalCare', 'Total including lingering healing', care.amount * (1 + care.ticks * .05), ' HP');
         add(charge, 'radius', 'Radius', care.radius);
       }
     } else if (slot === 4) {
@@ -608,6 +619,7 @@
         add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
       }
       if (cls === 'ranger') {
+        add(tap, 'reach', 'Reach', game.heroSkillRange(6, false));
         add(tap, 'push', 'Push distance', 110 + game.heroControlSteps(rank) * 10);
         add(tap, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
         add(charge, 'leap', 'Maximum leap distance', game.vaultDistance(rank));
@@ -655,7 +667,8 @@
           add(f, 'duration', 'Duration', lesson.duration, 's');
           add(f, 'followUps', 'Follow-up attackers', lesson.attackers);
           add(f, 'echo', 'Echoes of Life', lesson.echo, '%');
-          add(f, 'lastBreath', 'Last Breath', lesson.rescue, '%');
+          add(f, 'lastBreath', 'Last Breath', lesson.rescue, '% max HP');
+          add(f, 'rescueSeconds', 'Emergency treatment duration', lesson.treatment, 's');
           continue;
         }
         if (cls === 'ranger') {

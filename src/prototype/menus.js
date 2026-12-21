@@ -812,14 +812,18 @@
           sections: [
             {
               title: 'Controls',
-              text: 'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.',
+              text: getGame().hero.class === 'ranger'
+                ? 'Tap and charged skills recover independently. Tap Skill 3 to reserve your next treatment for yourself, even during recovery. Hold it for Party Heal. The hawk must return before it can fly again.'
+                : 'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.',
             },
             {
               title: 'Reading effects',
               text: 'Damage figures use your current Power, before enemy defenses and situational bonuses. Healing cannot exceed maximum health. Distances use map units.',
             },
           ],
-          note: 'Skill ranks do not shorten cooldowns. Discipline training can.',
+          note: getGame().hero.class === 'ranger'
+            ? 'Recovery times include your Ranger passive and training. Raising a skill rank does not shorten them.'
+            : 'Skill ranks do not shorten cooldowns. Discipline training can.',
         },
         [],
         back,
@@ -854,7 +858,7 @@
               ? 'Next instructor: ' + g.boss(trainer).captive + ' · ' + costLabel
               : 'No further instructor available.'
             : rank
-              ? 'Current rank → next rank'
+              ? 'Current rank → next rank' + (g.hero.class === 'ranger' ? ' · ' + info.role : '')
               : 'Learn both forms at Rank 1.',
           sections: rank
             ? SkillReference.changes(g, slot).map((block) => ({
@@ -863,7 +867,8 @@
               }))
             : [...skillSections(info), skillRecovery(g, slot)],
           note: rank
-            ? 'Only the values that change are shown. Your cooldowns stay the same.'
+            ? 'Only the values that change are shown. Your cooldowns stay the same.' +
+              (g.hero.class === 'ranger' && info.note ? '\n' + info.note : '')
             : slot === 2 && !g.companionSecondSkillUnlocked()
               ? 'Soldiers learn Holy Cleave, Archers learn Piercing Volley and pets gain their charged skill. · ' +
                 (g.hero.class === 'rogue'
@@ -910,6 +915,7 @@
       const entries = [
         ['☾', 'Monsters after dark', 'Monstruos de noche', 'Monsters have more health, move faster and hit harder. They attack faster and block more skills.', 'Los monstruos tienen más vida, se mueven y atacan más rápido, golpean más fuerte y bloquean más habilidades.'],
         ['❄', 'Slow', 'Ralentización', 'Slows movement and delays skill recovery.', 'Te mueves más despacio y tus habilidades tardan más en volver a estar disponibles.'],
+        ['🪶', 'Hawk Interception', 'Intercepción del halcón', 'Manual hits and responses to healing cause Dizzy, slowing movement and skill recovery. Intercepting a retreat does not add Dizzy.', 'Los ataques manuales y los que responden a una cura causan Mareo, que retrasa el movimiento y la recuperación de habilidades. Interceptar una retirada no causa Mareo.'],
         ['∅', 'Silence', 'Silencio', 'No special skills inside the field. You can still move and use basic attacks.', 'Dentro del área solo puedes moverte y usar ataques básicos.'],
         ['ϟ', 'Interrupted charges', 'Carga interrumpida', 'Losing health can interrupt a charge. You can try again after a short delay.', 'Si pierdes vida mientras cargas una habilidad, la carga puede interrumpirse. Podrás intentarlo de nuevo en breve.'],
         ['↓', 'Weaken', 'Debilitamiento', 'The enemy deals less damage.', 'El enemigo hace menos daño.'],
