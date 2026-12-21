@@ -1179,6 +1179,7 @@
       return { rx, ry, marker, shadowOpacity };
     }
     function entityShadow(e, p) {
+      if(e.watchExit)return;
       const { rx, ry, shadowOpacity } = groundPresentation(e);
       if (shadowOpacity <= 0) return;
       ctx.save();
@@ -3336,7 +3337,7 @@
           continue;
         const w = worldLabelWidth(name, e);
         const h = namedCompanion(e) ? 20 : 17;
-        const baseY = e.renderKind === 'node' ? anchor.y - 25 : anchor.y - labelHeight(e) - 5;
+        const baseY = e.renderKind === 'node' ? anchor.y - 25 : anchor.y - (e.watchExit?98:labelHeight(e)) - 5;
         let slot = null;
         if (charmedCompanion(e)) {
           // A Charmed nickname stays above the actor, even in a crowd.

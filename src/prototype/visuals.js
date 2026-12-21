@@ -3211,6 +3211,19 @@
   // Shift only the six reviewed, nonblocking decorations on the renderer's
   // private copy. Both Canvas and Pixi depth-sort this copy.
   function furnishProp(visual, id) {
+    if(id==='side-march-watchhouse'&&['reed-nest','shell-hoard','fish-rack','fishing-net','drift-seat','torch','pillar','mud-nest'].includes(visual.structure)){
+      visual.furnishingZone=id;
+      visual.shoreItem=!['reed-nest','shell-hoard'].includes(visual.structure);
+      const xy={'fish-rack':[62,309],'fishing-net':[192,325],'drift-seat':[866,168],'shell-hoard':[712,103]};
+      if(visual.structure==='reed-nest')[visual.x,visual.y]=visual.x===455?[168,554]:[324,916];
+      if(visual.structure==='mud-nest')[visual.x,visual.y]=visual.x===210?[123,885]:[288,583];
+      if (visual.structure === 'torch') {
+        const at = {295:[438,601],760:[805,880],190:[285,93],665:[649,263]}[visual.x];
+        if (at) [visual.x,visual.y] = at;
+      }
+      if(xy[visual.structure])[visual.x,visual.y]=xy[visual.structure];
+      return;
+    }
     if (!furnishedProps[id]?.includes(visual.structure)) return;
     if (id === 'crypt' && visual.structure === 'sleep-roll' && visual.x > 700) return;
     visual.furnishingZone = id;
@@ -3219,8 +3232,6 @@
 
     if (id === 'side-vale-cellars' && e.structure === 'preserve-rack')
       Object.assign(e, { x: 381, y: 250 });
-    if (id === 'side-march-watchhouse' && e.structure === 'reed-nest' && e.x === 455)
-      Object.assign(e, { x: 350, y: 263 });
     if (e.structure === 'estate-rug') Object.assign(e, { x: 410, y: 1210 });
     if (e.structure === 'reclamation-ledger') Object.assign(e, { x: 799, y: 556 });
     if (e.structure === 'reclamation-cradles' && id === 'supply-vale' && e.x === 540)
@@ -3323,6 +3334,74 @@
       seal(x + 19, y + 7);
     }
     if (k !== 'estate-rug') o(0, 4, 29, 5, '#130f1657', null);
+    if (e.shoreItem) {
+      const stone='#77918a',deep='#435e59',pale='#b9c8ac',reed='#c0a36b',bark='#795739',w="#3e6468";
+      function plinth(x,y,r,h){
+        const t=r*.36
+        poly([x-r,y-h,x,y-h+t,x,y+t,x-r,y],stone);
+        poly([x,y-h+t,x+r,y-h,x+r,y,x,y+t],deep);
+        poly([x-r,y-h,x,y-h-t,x+r,y-h,x,y-h+t],pale);
+        l([x-r+3,y-h+3,x-2,y-h+t+2],'#e4dcb2',1)
+      }
+      const shade=(r)=>o(0,1,r,r*.31,'#12242766',null);
+      switch(k){
+        case 'pillar':
+          shade(28);plinth(0,0,23,7);
+          plinth(0,-7,19,9);
+          if(e.y===1010){
+            poly([-8,-16,-8,-34,-5,-31,-1,-42,2,-30,7,-35,7,-16],bark);
+            b(-9,-23,18,6,deep);l([-5,-29,-5,-25],reed,1.5);break;
+          }
+          beam(-7,-59,14,44,bark);b(-9,-22,18,6,deep)
+          if(e.x===70){
+            plinth(0,-52,14,7);plinth(0,-59,20,6);
+          }else{
+            bar([-2,-37,-22,-50],bark,5);bar([2,-37,20,-63],bark,5);
+            const end=e.y===425?-18:-10;
+            bar([end,-57-end*.355,e.y===185?141:183,-57-(e.y===185?141:183)*.355],bark,10);
+            l([end,-59-end*.355,135,-107],reed,1.5)
+            for(let u of [-12,10])l([u,-63-u*.355,u,-52-u*.355],deep,3)
+          }
+          for(let i=0;i<7;i++)o(-15+i*2,-5+i*.8,2.7,1.5,'#65764a',null)
+          break;
+        case 'torch':
+          shade(17);plinth(0,0,14,6);beam(-3,-39,6,32,bark);
+          b(-9,-46,18,22,deep);b(-6,-44,12,16,'#f1c26f');fire(0,-29,.63);
+          for(let x of [-6,0,6])l([x,-44,x,-27],ink,1.35);
+          poly([-13,-45,0,-55,13,-45],stone);b(-12,-46,24,3,deep);
+          b(-10,-28,20,4,deep);o(0,-55,2.5,2.5,gold);break;
+        case 'fish-rack':case 'fishing-net':{
+          const net=k==='fishing-net';shade(38)
+          for(let x of [-32,32]){
+            bar([x,-3,x,-54],bark,6);bar([x-9,1,x+9,-6],bark,4)
+            for(let i=0;i<3;i++)l([x-4,-48+i*2,x+4,-49+i*2],reed,1.6)
+          }
+          bar([-39,-50,39,-50],wood,5);
+          if(net){
+            for(let j=0;j<=9;j++){
+              let x=-29+58*j/9,h=12*Math.sin(Math.PI*j/9)
+              l([x,-48,x,-21+h],reed,1)
+              o(x,-45+h*.3,2.4,2.6,j%2?pale:'#ce8a54')
+            }
+            for(let j=0;j<6;j++){let a=[];for(let i=0;i<=9;i++)a.push(-29+i*58/9,-44+j*4.6+(4+j*1.6)*Math.sin(Math.PI*i/9));l(a,j===5?reed:'#b8a782',j===5?2.5:1.2)}
+          }else for(let x of [-22,-8,7,22]){
+            let y=-32+3*Math.sin(x)
+            l([x,-49,x,y],reed);
+            poly([x,y-4,x-6,y-10,x+6,y-11],stone);o(x,y+6,5.4,12,'#9bada1');
+            l([x-3,y,x-3,y+12],pale,2);l([x-4,y+10,x+4,y+8],deep);o(x+2,y+13,1,1,ink);
+          }break}
+        case 'drift-seat':
+          shade(33);for(let x of [-23,22]){beam(x-3,-35,6,34,bark);bar([x,-14,x-7,3],wood,5)}
+          b(-29,-34,58,12,wood);l([-26,-30,25,-30],reed)
+          poly([-27,-17,29,-17,21,-9,-36,-9],'#b08a5c');b(-36,-10,57,5,bark);
+          for(let x of [-23,21])o(x,-28,1.5,1.5,iron);break;
+        case 'mud-nest':
+          shade(33);o(0,-2,32,10,'#78593c');o(0,-6,28,8,'#554938');
+          for(let i=0;i<12;i++){let a=i*.53,x=26*Math.sin(a),y=7*Math.cos(a)-5;l([x-7,y-2,x+6,y+2],i%2?reed:'#93815a',2)}
+          for(let x of [-10,0,10])o(x,-8-4*Math.cos(x),5,6,'#baa881');break;
+      }
+      c.restore();return;
+    }
     switch (k) {
       case 'estate-rug':
         for (let i = -4; i <= 4; i++) {
@@ -3795,34 +3874,62 @@
       rug(130, 477, 270, 157, '#815035', '#cca76b', '#b8844e');
       rug(620, 795, 172, 116, '#384c45', '#bc996c', '#7a8563');
     } else if (id.includes('watchhouse')) {
-      paving(0, 0, size, size, 97, 55, '#4c605b');
-      for (let i = 0; i < 3; i++) {
-        c.beginPath();
-        c.moveTo(0, 400 + i * 8);
-        c.bezierCurveTo(260, 304 + i * 12, 345, 542 + i * 7, 552, 440 + i * 8);
-        c.bezierCurveTo(820, 332 + i * 6, 759, 319 + i * 12, 1100, 323 + i * 5);
-        c.lineTo(1100, 554 - i * 8);
-        c.bezierCurveTo(831, 482 - i * 6, 672, 729 - i * 12, 364, 671 - i * 9);
-        c.bezierCurveTo(205, 638 - i * 11, 133, 477 - i * 10, 0, 542 - i * 10);
-        c.closePath();
-        c.fillStyle = ['#283e4140', '#85b3ab55', '#2658648a'][i];
-        c.fill();
+      paving(0,0,size,size,83,56,'#53655e');
+      // timber duty room, worn central aisle and masonry thresholds
+      function border(x,y,w,h){
+        edge(x,y,w,h,'#303f37',7); edge(x,y,w,h,'#a9aa89',2);
       }
-      c.save();
-      c.clip();
-      for (let i = 0; i < 105; i++) {
-        let a = rnd() * 1100,
-          b = 330 + rnd() * 360;
-        line([a, b, a + 12, b - 10, a + 17, b - 17], '#9ccdcc54', 2);
+      function deck(x,y,w,h){
+        paving(x,y,w,h,156,24,'#796a52',true);
+        edge(x,y,w,h,'#463c2d',8);edge(x,y,w,h,'#b49b6e',2);
+        for(let i=6;i<w;i+=45) for(let j of [5,h-5]) disk(x+i,y+j,2,2,'#342e23')
+      }
+      deck(620,562,453,372);
+      paving(480,0,124,size,62,43,'#687770');border(480,0,124,size);
+      paving(0,78,480,142,77,47,'#66766a');border(0,78,480,142);
+      deck(12,242,386,115);
+      deck(636,28,430,192);
+      // Water lies over settled flagstones. Chipped edges follow the masonry joints.
+      const bank=[[0,400],[74,400],[74,424],[151,424],[151,411],[221,411],[221,438],[307,438],[307,459],[396,459],[396,435],[466,435],[466,539],[441,539],[441,617],[466,617],[466,738],[439,738],[439,831],[464,831],[464,973],[432,973],[432,1100],[0,1100]];
+      function patch(v,k){c.beginPath();for(let p of v)c.lineTo(...p);c.closePath();c.fillStyle=k;c.fill()}
+      patch(bank,'#2a4442');c.save();c.clip();
+      paving(0,390,475,730,77,52,'#405b58');
+      box(0,390,480,740,'#246371aa');
+      for(let i=0;i<60;i++){
+        let x=rnd()*455,y=405+rnd()*710;
+        disk(x,y,20+rnd()*70,15+rnd()*44,i%2?'#143f4729':'#7cafa71a');
+        line([x-7,y+8,x+4,y-4,x+11,y-9],'#abd2bf77',1.8);
+      }
+      for(let [x,y] of [[67,790],[120,1030],[396,625],[175,477],[260,970]]){
+        for(let i=0;i<6;i++){
+          let a=x+55*rnd(),b=y+45*rnd(),r=5+7*rnd()
+          disk(a,b,r,r,'#253f3c');disk(a-2,b-2,r,r,i%2?'#769263':'#657f57');
+          line([a-3,b-2,a+r,b-5],'#425e48',2)
+        }
       }
       c.restore();
-      for (let [x, y] of [
-        [350, 263],
-        [730, 825],
-        [826, 558],
-      ]) {
-        paving(x - 70, y - 44, 140, 88, 140, 17.6, '#786747', true);
-        edge(x - 70, y - 44, 140, 88, '#372e23', 3);
+      for(let j=0;j<14;j++){
+        const [x,y]=bank[j],[u,v]=bank[j+1];
+        patch([[x,y],[u,v],[u+16,v+16],[x+16,y+16]],'#324940');
+        line([x,y,u,v],'#97a491',3);
+        line([x+16,y+16,u+16,v+16],'#8baea490',2)
+      }
+      for(let i=0;i<4;i++){
+        const x=392+i*21;
+        box(x,658,22,140,['#476961','#56766a','#758773','#94a18a'][i]);
+        edge(x,658,22,140,"#35463c",2); line([x+3,659,x+3,797],"#acb39a",2); line([x+19,659,x+19,797],"#304f47",4)
+      }
+      for(let [x,y] of [[168,554],[123,885],[324,916],[288,583]]){
+        disk(x,y,67,46,'#253e36a0');disk(x,y,62,41,'#676745');
+        for(let i=0;i<75;i++){
+          const a=rnd()*6.28,b=x+Math.cos(a)*rnd()*60,d=y+Math.sin(a)*rnd()*39;
+          line([b,d,b+12*Math.sin(a),d-14*Math.cos(a)],i%2?'#ad9865':'#7f8254',2)
+        }
+      }
+      for(let [x,y] of [[751,106],[764,686],[288,583]]){
+        for(let j=0;j<26;j++){
+          let a=x+rnd()*75-35,b=y+rnd()*48-24; line([a,b,a+9,b-8],'#b3996588',2)
+        }
       }
     } else if (id.includes('signal')) {
       paving(0, 0, size, size, 110, 61, '#69665b');
@@ -3854,9 +3961,98 @@
       }
     }
     c.restore();
+      if(id==='side-march-watchhouse'){
+      c.save(); c.translate(p.x,p.y);c.lineJoin='round';
+      const pt=(u,v,h=0)=>[(u-v)*.76,(u+v)*.27-h];
+      function shape(a,col,stroke='#2a3d39',w=1){
+        c.beginPath();for(let v of a)c.lineTo(...v);if(col){c.closePath();c.fillStyle=col;c.fill()}
+        if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}
+      }
+      for(let side of [-1,1]){
+        const f=(x,h,d=0)=>side===1?pt(x,d,h):pt(d,x,h)
+        function panel(x,X,b,t,k,d=0){shape([f(x,b,d),f(X,b,d),f(X,t,d),f(x,t,d)],k)}
+        panel(0,size,-1,54,'#536961');
+        for(let j=0;j<5;j++)for(let x=0;x<size;){
+          const X=Math.min(x+(j%2&&x===0?18:38),size)
+          panel(x,X,j*10,j*10+10,j===0?'#4e6a61':(side===1?['#76897b','#849486','#7b8f81']:['#60776d','#6a8175','#708577'])[(j+Math.floor(x/38))%3])
+          shape([f(x+1,j*10+9),f(X-1,j*10+9)],null,'#bfd2ac55',1)
+          x=X
+        }
+        panel(0,size,50,55,'#8c704d')
+        shape([f(0,55),f(size,55),f(size,55,-12),f(0,55,-12)],'#aab59e')
+        panel(0,size,2,6,'#40594f')
+        for(let x of (side===1?[104,470,1000]:[53,238,425,835,1010])){
+          panel(x-6,x+6,0,54,'#725b43',3)
+          panel(x-4,x-1,0,51,'#a68557',4)
+          for(let d of [-1,1])shape([f(x,29,4),f(x+d*21,50,4),f(x+d*13,50,4),f(x,39,4)],'#8c704c')
+          for(let h of [5,42])panel(x-7,x+7,h,h+5,'#405956',5)
+        }
+        for(let x of [362,680,885]){
+          panel(x-7,x+7,18,43,'#263e37')
+          panel(x-3,x+3,20,41,'#9bb8a3')
+          panel(x-10,x+10,15,19,'#b0b99c')
+        }
+        for(let x of [side===1?758:604]){
+          const [a,b]=f(x,34,5)
+          c.save();c.translate(a,b);c.transform(.94,side*.33,0,1,0,0)
+          shape([[-15,-15],[15,-15],[15,13],[9,12],[7,20],[0,16],[-12,21],[-15,12]],'#584660')
+          shape([[-18,-15],[18,-15]],null,'#bc9d6e',3)
+          art_insignia.profile(c,0,-1,1.25);c.restore()
+        }
+        for(let x=340;x<575;x+=7){
+          const h=6+4*Math.sin(x*.24)+2*Math.cos(x*.61)
+          shape([f(x+1,1),f(x+8,1),f(x+8,h),f(x+1,h+2)],'#69795399',null)
+        }
+        const g=(x,h,d=0)=>side===1?pt(x,size+d,h):pt(size+d,x,h)
+        for(let x=0;x<size;x+=44){
+          const X=Math.min(size,x+44)
+          shape([g(x,0),g(X,0),g(X,-11),g(x,-11)],'#3b534d')
+          shape([g(x,0),g(X,0),g(X,0,-12),g(x,0,-12)],'#8b9c89')
+        }
+      }
+
+      // Recess in the left perimeter wall, on its projected axis.
+      c.save();c.translate(...pt(0,150));c.transform(1,-.27/.76,0,1,0,0);
+      const rect=(x,y,w,h,k)=>shape([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],k);
+      rect(-38,-66,76,66,'#172c29');
+      rect(-32,-57,13,57,'#624c37');
+      for(let x of [-39,31]){rect(x,-63,9,64,'#906d47');rect(x,-11,9,7,'#415756');rect(x,-54,9,6,'#415756')}
+      rect(-44,-69,88,9,'#98784e');rect(-46,-73,92,4,'#a9b19b');
+      for(let x of [-35,35])shape([[x,-61],[x*.5,-61],[x,-43]],'#826143');
+      c.restore()
+      for(let j=0;j<2;j++)shape([pt(j*11,97),pt(j*11,203),pt(j*11+11,203),pt(j*11+11,97)],j?'#889581':'#b5b9a0')
+      // Keep the desk on the floor after the player learns the codex.
+      c.save();
+      c.translate(...pt(735,635));
+      for (const x of [-31,26])
+        shape([[x,-23],[x+6,-23],[x+6,2],[x,2]], '#705039');
+      shape([[-36,-22],[36,-22],[36,-15],[-36,-15]], '#805c3e');
+      shape([[-37,-22],[37,-22],[30,-39],[-30,-39]], '#a5885b');
+      c.restore();
+      // Surviving arms rail beside the dry guardroom.
+      c.save(); c.translate(...pt(1032,727));c.transform(1,-.35,0,1,0,0)
+      const bar=(x,y,u,v,w,k)=>{shape([[x,y],[u,v]],null,'#26312c',w+2);shape([[x,y],[u,v]],null,k,w)}
+      for(let x of [-45,45])bar(x,3,x,-43,6,'#876448')
+      for(let h of [-5,-34])bar(-50,h,50,h,6,'#86644b')
+      for(let x of [-33,-17,1]){
+        bar(x,0,x+4,-49,3,'#af8b5b')
+        shape([[x,-47],[x+4,-61],[x+9,-47],[x+4,-43]],'#92aaa4')
+      }
+      art_insignia.shield(c,(x,h)=>[x+23,-h-19],0,1.25)
+      c.restore()
+      for(let [x,y] of [[32,459],[54,472],[287,485],[400,535],[343,1050],[46,1020],[76,999],[429,818]]){
+        let [a,b]=pt(x,y);
+        for(let i=-4;i<=4;i++){
+          shape([[a+i*2,b],[a+i*3,b-6],[a+i*4,b-15-6*Math.cos(i+x)]],null,i%2?'#89976a':'#acac71',1.6)
+        }
+        shape([[a-14,b],[a,b+2],[a+16,b-1]],null,'#93b5aa',1)
+      }
+      c.restore()
+    }
   }
 
   function draw(ctx, e, p, region = 0, rescued = false, ambientLayer = null) {
+    if(e.watchExit)return;
     if(e.portArt)return art_splitart(ctx,e,p,region)
     if(e.bivouac){art_timber(ctx,p,region,e.bivouac);return}
     if(e.picket){art_detail.draw(ctx,e,p,region);return}
@@ -24884,6 +25080,9 @@
       // An authored collectible book, not a humanoid NPC. Keep its existing
       // interactable identity so historical v4 room instances still work.
       ctx.save();
+      if(e.id==='critical-codex-side-march-watchhouse'){
+        ctx.translate(0,-31);ctx.scale(.85,.85);
+      }
       ctx.rotate(-0.14);
       softPoly(
         [

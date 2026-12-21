@@ -961,13 +961,42 @@
   // Leave the shoreline wildlife and fishing props where they were generated.
   const pondScenery = {
     'aesthetic-nature-43': ['reeds', 1400, 983],
-    'settlement-minor-5': ['march-boardwalk', 1290, 964],
+    'settlement-minor-5': ['march-boardwalk', 1290, 920],
     'regional-handoff-7': ['tool-rack', 1335, 880],
     'lantern-coast-109': ['regrowth-willow', 1190, 586],
     'lantern-coast-107': ['wet-grass', 1478, 795],
   };
+  // Apply after seeding the residents and their lighting. Stable prop IDs
+  // let existing rooms keep kills, trap state, loot and codex progress.
+  function finishWatchhouse(z, game) {
+    if (z.id !== 'side-march-watchhouse' || z.watchhouseInteriorVersion === 1) return;
+    const posts = [[470,185], [470,425], [470,1010], [1000,185],
+      [1000,425], [1000,1010], [70,425]];
+    const retired = new Set(['wallow', 'water', 'sleep-roll']);
+    z.props = z.props.filter(p => !(p.id?.startsWith('side-decor-') && retired.has(p.structure)));
+    for (const p of z.props) {
+      if (p.structure === 'pillar' && p.id?.startsWith('side-wall-')) {
+        const at = posts[Number(p.id.slice('side-wall-'.length))];
+        if (at) [p.x, p.y] = at;
+      }
+      if (p.id === 'side-decor-9' && p.structure === 'bone-pile')
+        Object.assign(p, { x: 90, y: 389 });
+    }
+    const exit = z.npcs.find(n => n.kind === 'exit');
+    if (exit) Object.assign(exit, { x: 64, y: 150, watchExit: true });
+    z.watchhouseInteriorVersion = 1;
+    // Recover only positions covered by relocated collision circles.
+    const moved = [...z.enemies, ...z.enemies.map(e => e.home),
+      ...(game.s.loot || []).filter(e => e.zone === z.id)];
+    if (game.s.zone === z.id) moved.push(game.hero, ...game.s.party);
+    for (const unit of moved) {
+      if (unit && posts.some(([x,y]) => Math.hypot(unit.x-x, unit.y-y) < 43))
+        Object.assign(unit, game.safe(unit.x, unit.y, z.id));
+    }
+  }
   function finishOutdoor(z, game) {
-    if (z.id === 'march' && !z.watchhousePondVersion) {
+    finishWatchhouse(z, game);
+    if (z.id === 'march' && z.watchhousePondVersion !== 2) {
       const watch = z.npcs.find(n => n.id === 'watch');
       if (watch) {
         Object.assign(watch, { x: 1450, y: 878 });
@@ -975,7 +1004,7 @@
           const target = pondScenery[p.id];
           if (target && target[0] === p.structure) [p.x, p.y] = [target[1], target[2]];
         }
-        z.watchhousePondVersion = 1;
+        z.watchhousePondVersion = 2;
       }
     }
     const plan = outdoorWorks[z.id];
@@ -4785,6 +4814,7 @@
           this.crownFoundryProduction(z);
           this.defenderEncounterLayout(z);
           this.ownerOccupiedEnvironment(z);
+          finishWatchhouse(z, this);
           return z;
         }
         const region = r.id,
