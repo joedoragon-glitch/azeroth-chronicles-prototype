@@ -2,6 +2,7 @@
 const { completeFieldOpening } = require('./helpers/field-opening.cjs');
 const assert=require('node:assert/strict'),C=require('../src/prototype/engine.js');let passed=0;
 const fresh=(cls='paladin',mode='normal',opts={})=>new C(mode,cls,()=>.9,opts);
+const assertNear=(actual,expected,message)=>assert(Math.abs(actual-expected)<1e-7,message||actual+' != '+expected);
 const boss=c=>c.zone().enemies.find(e=>e.type==='boss');
 const kill=(c,e)=>{e.heroParticipated=true;e.hp=0;c.kill(e);};
 function test(name,fn){try{fn();passed++;console.log('PASS '+name);}catch(e){process.exitCode=1;console.error('FAIL '+name+' '+e.stack);}}
@@ -31,9 +32,9 @@ test('F02 sealed boss resets; ground blasts retain footprints and directed attac
  assert(!c.blocked(e.x,e.y));assert(!c.blocked(c.hero.x,c.hero.y));assert(!c.line(e,c.hero));
  c.admitOpeningHeroAttack(e);c.engage(e);assert(e.aggro);c.rollSkillBlock=()=>.999;
  const area={x:1300,y:1000,fromX:1100,fromY:1000,angle:0,radius:400,coefficient:1};
- const hp=c.hero.hp;c.resolveArea(e,{...area,kind:'circle'});assert(c.hero.hp<hp,'PT-007 ground blast retains committed footprint');
- const after=c.hero.hp;
- for(const kind of ['line','cone','sector']){c.resolveArea(e,{...area,kind});assert.equal(c.hero.hp,after,kind+' physical LOS blocks contact');}
+ const hp=c.targetHp(c.hero);c.resolveArea(e,{...area,kind:'circle'});assert(c.targetHp(c.hero)<hp,'PT-007 ground blast retains committed footprint');
+ const after=c.targetHp(c.hero);
+ for(const kind of ['line','cone','sector']){c.resolveArea(e,{...area,kind});assert.equal(c.targetHp(c.hero),after,kind+' physical LOS blocks contact');}
  e.hp=e.maxHp*.5;
  const nativeFinish=c.finishDisengage,originalFollow=c.follow;let completed=false;
  c.finishDisengage=function(actor){const result=nativeFinish.call(this,actor);if(actor===e){assert(!e.aggro);assert.equal(e.returning,0);assert.equal(e.hp,e.baseHp);assert.equal(e.noProgress,0);completed=true;}return result;};
@@ -59,7 +60,7 @@ test('F06 class skills retain frost, arrows, dedicated haste and class-specific 
   if(cls==='mage')assert.equal(e.slow,2+C.rules.cooldownBalance.slowDurationBonusSeconds);
   assert(c.cast(6,e.id));if(cls==='ranger'){assert.equal(c.hero.haste||0,0);assert(c.cast(4));assert(c.hero.haste>0);}
   c.hero.hp=1;assert(c.cast(8,e.id));
-  if(cls==='paladin'){assert(c.hero.hp>1);assert(c.activeWard(c.hero).until>c.s.time);}else assert.equal(c.hero.hp,1);
+  if(cls==='paladin'){c.advanceOathHeals(c.hero,3);assert(c.hero.hp>1);assert(c.activeWard(c.hero).until>c.s.time);}else assert.equal(c.hero.hp,1);
   assert.equal(c.hero.immune,0,'ultimates grant no universal immunity');
  }
 });
@@ -75,9 +76,9 @@ test('F10 minor refuge survives death and reload',()=>{
  assert.deepEqual([r.hero.x,r.hero.y],[expected.x,expected.y]);
 });
 test('F11 Succession preserves a recovery crossing after paid outward travel',()=>{const c=fresh('paladin','normal',{succession:true});c.hero.gold=25;assert(c.travel(1));c.die();c.successor('mage');assert(c.travel(1));assert.equal(c.hero.gold,0);});
-test('F12 ranged basics fire immediately while remaining dodgeable and terrain-blocked',()=>{const c=fresh();c.enter('frontier');const e=c.zone().enemies.find(e=>e.species==='archer');c.s.party=[];c.zone().enemies=[e];Object.assign(e,{x:1600,y:750,home:{x:1600,y:750}});Object.assign(c.hero,{x:1760,y:750});c.engage(e);const hp=c.hero.hp;c.updateEnemies(.1);assert(!e.rangedAim);assert(c.s.projectiles.length);assert.equal(c.hero.hp,hp);const p=c.s.projectiles[0];assert.equal(p.speed,850);assert(Math.abs(p.speed*p.life-650)<1e-8);assert.equal(e.cd,1.5/(c.nightTempo()*(1+c.enemyLeaderAuraBonuses(e).basicFrequencyPercent)));c.zone().props.push({x:p.x+p.dx*35,y:p.y+p.dy*35,r:24});c.updateProjectiles(.3);assert.equal(c.s.projectiles.length,0);assert.equal(c.hero.hp,hp);const b=c.bossEnemy(c.boss('crypt'),'normal',{x:1000,y:1000});b.attackIndex=0;c.zone().enemies=[b];Object.assign(c.hero,{x:1200,y:1000});c.startAttack(b,c.hero,1);c.resolveAttack(b);assert.equal(c.s.projectiles[0].speed,720);});
-test('F13 boss specials chain rapidly while warnings stay authored and every fourth special yields one fast basic',()=>{const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());const e=boss(c);assert(e);c.admitOpeningHeroAttack(e);c.s.party=[];c.zone().enemies=[e];Object.assign(c.hero,{x:e.x+60,y:e.y,maxHp:100000,hp:100000});c.engage(e);e.attackIndex=2;c.startAttack(e,c.hero,2);const warning=e.telegraph.total,hp=c.hero.hp,coefficient=e.telegraph.coefficient,expected=Math.max(3,e.damage*coefficient-c.armor()*(0.35+0.01*c.hero.level));c.resolveAttack(e);console.log("F13_DAMAGE",JSON.stringify({rawDamage:e.damage,coefficient,armor:c.armor(),level:c.hero.level,expected,actual:hp-c.hero.hp,warning}));assert(Math.abs(hp-c.hero.hp-expected)<1e-8,"authored Paladin armor mitigation");assert.equal(warning,1.2);e.telegraph.timer=0;c.updateEnemies(.1);assert.equal(e.cd,.25);assert.equal(e.basicDue,false);e.cd=0;c.updateEnemies(.1);assert(e.telegraph,'boss immediately begins another warned special');e.telegraph=null;e.motion=null;e.sequence=[];e.attackIndex=3;e.cd=0;e.basicDue=false;c.startAttack(e,c.hero,3);e.telegraph.timer=0;c.updateEnemies(.1);assert(e.basicDue,'fourth special schedules one basic');e.cd=0;c.updateEnemies(.1);assert.equal(e.telegraph,null);assert.equal(e.basicDue,false);assert.equal(e.cd,.75);assert.equal(C.rules.bossCadence.specialRange,720);});
-test('F14 pounce moves to its mark, mine openings increase output, and Dark Lord Crown phase becomes weighted rather than scripted',()=>{const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());const e=boss(c);assert(e);c.admitOpeningHeroAttack(e);c.zone().props=[];c.s.party=[];c.zone().enemies=[e];Object.assign(c.hero,{x:e.x+150,y:e.y});e.attackIndex=0;c.startAttack(e,c.hero,1);const mark={x:e.telegraph.x,y:e.telegraph.y};c.resolveAttack(e);for(let i=0;i<10&&e.motion;i++)c.advanceMotion(e,.1);assert(Math.hypot(e.x-mark.x,e.y-mark.y)<20);c.enter('mine');const m=boss(c);Object.assign(c.hero,c.safe(m.x-60,m.y));m.open=0;const h=m.hp;c.damage(m,100);const closed=h-m.hp;m.open=3;const h2=m.hp;c.damage(m,100);assert(m.hp<h2-closed);c.enter('crown');const d=c.bossEnemy(c.boss('darklord'),'normal',{x:3250,y:3200});c.zone().enemies=[d];const crownRangeTarget={x:d.x+210,y:d.y};d.hp=d.maxHp*.8;assert.equal(c.bossAttackWeights(d,crownRangeTarget)[3],0);d.hp=d.maxHp*.4;const low=c.bossAttackWeights(d,crownRangeTarget);assert(low[3]>0);d.lastAttackIndex=3;assert.equal(c.bossAttackWeights(d,c.hero)[3],0,'Crown phase cannot immediately repeat itself');});
+test('F12 ranged basics fire immediately while remaining dodgeable and terrain-blocked',()=>{const c=fresh();c.enter('frontier');const e=c.zone().enemies.find(e=>e.species==='archer');c.enemyFort=()=>null;c.s.party=[];c.zone().enemies=[e];Object.assign(e,{x:1600,y:750,home:{x:1600,y:750}});Object.assign(c.hero,{x:1760,y:750});c.engage(e);const hp=c.targetHp(c.hero);c.updateEnemies(.1);assert(!e.rangedAim);assert(c.s.projectiles.length);assert.equal(c.hero.hp,hp);const p=c.s.projectiles[0];assert.equal(p.speed,850);assert(Math.abs(p.speed*p.life-650)<1e-8);assert.equal(e.cd,1.5/(c.nightTempo()*(1+c.enemyLeaderAuraBonuses(e).basicFrequencyPercent)));c.zone().props.push({id:'test-shot-blocker',x:p.x+p.dx*35,y:p.y+p.dy*35,r:24});c.updateProjectiles(.3);assert.equal(c.s.projectiles.length,0);assert.equal(c.hero.hp,hp);const b=c.bossEnemy(c.boss('crypt'),'normal',{x:1000,y:1000});b.attackIndex=0;c.zone().enemies=[b];Object.assign(c.hero,{x:1200,y:1000});c.startAttack(b,c.hero,1);c.resolveAttack(b);assert.equal(c.s.projectiles[0].speed,720);});
+test('F13 boss specials chain rapidly while warnings stay authored and every fourth special yields one fast basic',()=>{const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());const e=boss(c);assert(e);c.admitOpeningHeroAttack(e);c.s.party=[];c.zone().enemies=[e];Object.assign(c.hero,{x:e.x+60,y:e.y,maxHp:100000,hp:100000});c.engage(e);e.attackIndex=2;c.startAttack(e,c.hero,2);const warning=e.telegraph.total,hp=c.targetHp(c.hero),coefficient=e.telegraph.coefficient,expected=Math.max(3,e.damage*coefficient-c.armor()*(0.35+0.01*c.hero.level));c.resolveAttack(e);console.log("F13_DAMAGE",JSON.stringify({rawDamage:e.damage,coefficient,armor:c.armor(),level:c.hero.level,expected,actual:hp-c.targetHp(c.hero),warning}));assert(Math.abs(hp-c.targetHp(c.hero)-expected)<1e-8,"authored Paladin armor mitigation");assert.equal(warning,1.2);e.telegraph.timer=0;c.updateEnemies(.1);assert.equal(e.cd,.25);assert.equal(e.basicDue,false);e.cd=0;c.updateEnemies(.1);assert(e.telegraph,'boss immediately begins another warned special');e.telegraph=null;e.motion=null;e.sequence=[];e.attackIndex=3;e.cd=0;e.basicDue=false;c.startAttack(e,c.hero,3);e.telegraph.timer=0;c.updateEnemies(.1);assert(e.basicDue,'fourth special schedules one basic');e.cd=0;c.updateEnemies(.1);assert.equal(e.telegraph,null);assert.equal(e.basicDue,false);assert.equal(e.cd,.75);assert.equal(C.rules.bossCadence.specialRange,720);});
+test('F14 pounce moves to its mark, mine openings increase output, and Dark Lord Crown phase becomes weighted rather than scripted',()=>{const c=fresh();completeFieldOpening(c);c.xp(c.xpRequired());const e=boss(c);assert(e);c.admitOpeningHeroAttack(e);c.zone().props=[];c.s.party=[];c.zone().enemies=[e];Object.assign(c.hero,{x:e.x+150,y:e.y});e.attackIndex=0;c.startAttack(e,c.hero,1);const mark={x:e.telegraph.x,y:e.telegraph.y};c.resolveAttack(e);for(let i=0;i<10&&e.motion;i++)c.advanceMotion(e,.1);assert(Math.hypot(e.x-mark.x,e.y-mark.y)<20);c.enter('mine');const m=boss(c);Object.assign(c.hero,c.safe(m.x-60,m.y));m.open=0;const h=c.targetHp(m);c.damage(m,100);const closed=h-c.targetHp(m);m.open=3;const h2=c.targetHp(m);c.damage(m,100);assert(c.targetHp(m)<h2-closed);c.enter('crown');const d=c.bossEnemy(c.boss('darklord'),'normal',{x:3250,y:3200});c.zone().enemies=[d];const crownRangeTarget={x:d.x+210,y:d.y};d.hp=d.maxHp*.8;assert.equal(c.bossAttackWeights(d,crownRangeTarget)[3],0);d.hp=d.maxHp*.4;const low=c.bossAttackWeights(d,crownRangeTarget);assert(low[3]>0);d.lastAttackIndex=3;assert.equal(c.bossAttackWeights(d,c.hero)[3],0,'Crown phase cannot immediately repeat itself');});
 test('F16 arrival failure rolls back fare, ticket and destination even after mutation',()=>{const c=fresh();c.hero.gold=25;const before=c.snapshot();c.enter=()=>{c.s.zone='march';c.hero.gold=0;throw Error('arrival');};assert(!c.travel(1));assert.deepEqual(c.snapshot(),before);});
 test('F17 idle night health preserves fraction',()=>{const c=fresh(),e=c.zone().enemies.find(x=>x.type==='mob');c.zone().enemies=[e];e.hp=e.baseHp/2;c.s.clock=500;c.updateEnemies(.1);assert(Math.abs(e.hp/e.maxHp-.5)<1e-9);assert(e.maxHp>e.baseHp);});
 test('F19 optional Full Barracks are valid resource deposits',()=>{const c=fresh();c.zone().enemies=[];c.s.rescued.ridge=true;while(c.s.expeditionRank<4)c.trainExpedition('ridge');c.hero.gold=1000;assert(c.build());const b=c.zone().buildings.at(-1);for(let i=0;i<50;i++)c.updateParty(.1);assert.equal(b.full,false,'Rank 4 build still starts Basic');assert(c.upgradeBarracks(b.id));for(let i=0;i<50;i++)c.updateParty(.1);assert(b.full,'deposit behavior requires the optional Full upgrade');const u=c.activeLivingParty()[0];Object.assign(u,{x:b.x+10,y:b.y+10,carry:35,order:{type:'deposit'}});assert.equal(c.depositSite(u).id,b.id,'Full Barracks is the nearest valid deposit site');const g=c.hero.gold;c.updateParty(.1);assert.equal(c.hero.gold,g+35);assert.equal(u.carry,0,'deposit empties the carried resources');});
@@ -106,8 +107,8 @@ test('F33 failed retreat safely expires without suppressing later normal leash',
 
 test('F34 a single nearby companion is sufficient for a voluntary regroup',()=>{const c=fresh();const e=c.makeEnemy({species:'wolf',name:'solitary',level:1,hp:80,damage:1,gold:0,xp:0},{x:1400,y:1700}),near=c.makeEnemy({species:'wolf',name:'one ally',level:1,hp:80,damage:1,gold:0,xp:0},{x:1520,y:1700}),far=[0,1,2].map(i=>c.makeEnemy({species:'wolf',name:'distant wolf',level:1,hp:80,damage:1,gold:0,xp:0},{x:1950+i*25,y:1700}));for(const f of far)f.pack='distant-pack';e.aggro=true;c.s.party=[];Object.assign(c.hero,{x:e.x,y:e.y,level:2});c.zone().enemies=[e,near,...far];c.route=()=>[{x:near.x,y:near.y}];const groups=c.tacticalRegroupGroups(e);assert.equal(groups[0].members.length,1,'nearest lone ally remains a valid group');assert.equal(groups[0].members[0],near);assert(c.tacticalBeginRogueRegroup(e,near,0),'one ally is sufficient without any 3-member minimum');assert.equal(near.aggro,false,'awareness and route setup do not recruit an ally');});
 
-test('F35 rogue regroup travel halves incoming hero and companion damage only while in transit',()=>{const c=fresh(),e=c.makeEnemy({species:'wolf',name:'regrouper',level:1,hp:1000,damage:1,gold:0,xp:0},{x:1400,y:1700}),ally=c.makeEnemy({species:'wolf',name:'support',level:1,hp:100,damage:1,gold:0,xp:0},{x:1950,y:1700}),archer=c.unit('archer',1400,1700);c.zone().enemies=[e,ally];c.s.party=[archer];e.aggro=true;c.hero.level=3;Object.assign(c.hero,{x:1400,y:1700});c.route=()=>[{x:ally.x,y:ally.y}];c.line=()=>true;assert(c.tacticalBeginRogueRegroup(e,ally));const initial=e.hp;assert(c.damage(e,100));assert.equal(initial-e.hp,50,'hero damage is reduced by 50% during travel');const afterHero=e.hp;assert(c.damage(e,100,archer.id));assert.equal(afterHero-e.hp,50,'companion damage is reduced by 50% during travel');assert.equal(c.tacticalThreatSnapshot(e).reduce((sum,v)=>sum+v.damage,0),100,'threat records actual post-reduction damage');Object.assign(e,{x:1900,y:1700});Object.assign(archer,{x:1900,y:1700});Object.assign(c.hero,{x:1900,y:1700});const atDistance=e.hp;assert(c.damage(e,100,archer.id),'regrouper remains damageable beyond normal home distance');assert.equal(atDistance-e.hp,50,'50% reduction persists through distant portion of valid travel');c.tacticalAdvanceRogueRegroup(e,c.hero,.1);assert.equal(c.tacticalRogueRegroup(e)?.phase,'anchored');const afterArrival=e.hp;assert(c.damage(e,100));assert.equal(afterArrival-e.hp,100,'reduction ends immediately on regroup arrival');c.tacticalStopRogueRegroup(e);const afterStop=e.hp;assert(c.damage(e,100));assert.equal(afterStop-e.hp,100,'cancelled regroup grants no lingering resistance');});
-test('F36 rogue damage protection is never active for normal engaged enemies',()=>{const c=fresh(),e=c.makeEnemy({species:'wolf',name:'ordinary wolf',level:1,hp:1000,damage:1,gold:0,xp:0},{x:1400,y:1700});c.zone().enemies=[e];e.aggro=true;Object.assign(c.hero,{x:1400,y:1700,level:3});c.line=()=>true;const hp=e.hp;assert(c.damage(e,120));assert.equal(hp-e.hp,120,'normal combat damage remains unchanged');});
+test('F35 rogue regroup travel halves incoming hero and companion damage only while in transit',()=>{const c=fresh(),e=c.makeEnemy({species:'wolf',name:'regrouper',level:1,hp:1000,damage:1,gold:0,xp:0},{x:1400,y:1700}),ally=c.makeEnemy({species:'wolf',name:'support',level:1,hp:100,damage:1,gold:0,xp:0},{x:1950,y:1700}),archer=c.unit('archer',1400,1700);c.zone().enemies=[e,ally];c.s.party=[archer];e.aggro=true;c.hero.level=3;Object.assign(c.hero,{x:1400,y:1700});c.route=()=>[{x:ally.x,y:ally.y}];c.line=()=>true;assert(c.tacticalBeginRogueRegroup(e,ally));c.enemyFort=()=>null;const normalDamage=c.enemyDamageAfterArmor(e,100), travelDamage=normalDamage/2;const initial=c.targetHp(e);assert(c.damage(e,100));assertNear(initial-c.targetHp(e),travelDamage,'hero damage is reduced by 50% during travel');const afterHero=c.targetHp(e);assert(c.damage(e,100,archer.id));assertNear(afterHero-c.targetHp(e),travelDamage,'companion damage is reduced by 50% during travel');assertNear(c.tacticalThreatSnapshot(e).reduce((sum,v)=>sum+v.damage,0),2*travelDamage,'threat records actual post-reduction damage');Object.assign(e,{x:1900,y:1700});Object.assign(archer,{x:1900,y:1700});Object.assign(c.hero,{x:1900,y:1700});const atDistance=c.targetHp(e);assert(c.damage(e,100,archer.id),'regrouper remains damageable beyond normal home distance');assertNear(atDistance-c.targetHp(e),travelDamage,'50% reduction persists through distant portion of valid travel');c.tacticalAdvanceRogueRegroup(e,c.hero,.1);assert.equal(c.tacticalRogueRegroup(e)?.phase,'anchored');const afterArrival=c.targetHp(e);assert(c.damage(e,100));assertNear(afterArrival-c.targetHp(e),normalDamage,'reduction ends immediately on regroup arrival');c.tacticalStopRogueRegroup(e);const afterStop=c.targetHp(e);assert(c.damage(e,100));assertNear(afterStop-c.targetHp(e),normalDamage,'cancelled regroup grants no lingering resistance');});
+test('F36 rogue damage protection is never active for normal engaged enemies',()=>{const c=fresh(),e=c.makeEnemy({species:'wolf',name:'ordinary wolf',level:1,hp:1000,damage:1,gold:0,xp:0},{x:1400,y:1700});c.zone().enemies=[e];e.aggro=true;Object.assign(c.hero,{x:1400,y:1700,level:3});c.line=()=>true;const hp=c.targetHp(e);assert(c.damage(e,120));assertNear(hp-c.targetHp(e),c.enemyDamageAfterArmor(e,120),'normal combat damage remains unchanged');});
 
 test('F37 all normal and TRUE boss families preserve warnings and authored area geometry',()=>{
   const R=C.rules;
@@ -134,10 +135,10 @@ test('F37 all normal and TRUE boss families preserve warnings and authored area 
           assert.equal(e.cinderCordon.radius,plan.initialRadius);
           assert(Number.isFinite(e.cinderCordon.gapAngle)&&Number.isFinite(e.cinderCordon.nextGap));
           assert.notEqual(e.cinderCordon.gapAngle,e.cinderCordon.nextGap);
-        }else assert.equal(c.s.hazards.at(-1).life,plan.slowOnly?plan.waveLife:2.208,def.id+' '+form+' actual expanding ring duration');
+        }else {assert(c.s.hazards.length,def.id+' '+form+' ring produced a hazard');assert.equal(c.s.hazards.at(-1).life,plan.slowOnly?plan.waveLife:2.208,def.id+' '+form+' actual expanding ring duration');}
       }
       if(a.count>1&&kind==='circle'){
-        assert.equal(c.attackPatches(a)[0].radius, (def.id==='crypt'&&i===3)||(def.id==='warlord'&&i===1)?72*1.2:103.5,def.id+' '+form+' multi-target reach');
+        assert.equal(c.attackPatches(a)[0].radius, (def.id==='crypt'&&i===3)||(def.id==='warlord'&&i===1)?86.4:103.5,def.id+' '+form+' multi-target reach');
       }
     }
   }
@@ -256,9 +257,9 @@ test('F45 arrived rogue recruits only immediate support and executes one low dam
   assert(ally.aggro,'nearby support joins after hero pursues to the regroup location');
   assert(!remote.aggro,'far same-pack allies are not chained into the encounter');
   assert(e.telegraph?.rogueMove,'regrouper makes one readable special');
-  const hp=c.hero.hp,move=e.telegraph;
+  const hp=c.targetHp(c.hero),move=e.telegraph;
   c.tacticalResolveRogueMove(e,move);
-  assert(c.hero.hp<hp&&c.hero.hp>hp-5,'rogue move deals only modest damage');
+  assert(c.targetHp(c.hero)<hp&&c.targetHp(c.hero)>hp-5,'rogue move deals only modest damage');
   assert((c.hero.slow||0)>0,'species-appropriate disruption applies without hard stun');
   e.telegraph=null;c.tacticalAdvanceRogueRegroup(e,c.hero,.1);
   assert(!e.telegraph,'rogue move cannot spam inside a single encounter');
@@ -330,10 +331,10 @@ test('F50 interrupted rogue retreat sheds its protection and cannot chain',()=>{
   c.zone().enemies=[e,ally];c.s.party=[];e.aggro=true;c.line=()=>true;
   Object.assign(c.hero,{x:1420,y:1700,level:3});c.route=()=>[{x:ally.x,y:ally.y}];
   assert(c.tacticalBeginRogueRegroup(e,ally));
-  const start=e.hp;assert(c.damage(e,100));assert.equal(start-e.hp,50);
+  const start=c.targetHp(e);assert(c.damage(e,100));assertNear(start-c.targetHp(e),c.enemyDamageAfterArmor(e,100)/2);
   ally.hp=0;c.tacticalAdvanceRogueRegroup(e,c.hero,.1);
   assert.equal(c.tacticalRogueRegroup(e)?.phase,'thinking','dead support triggers another tactical evaluation');
-  const after=e.hp;assert(c.damage(e,100));assert.equal(after-e.hp,50,'re-evaluating a failed retreat retains temporary protection');
+  const after=c.targetHp(e);assert(c.damage(e,100));assertNear(after-c.targetHp(e),c.enemyDamageAfterArmor(e,100)/2,'re-evaluating a failed retreat retains temporary protection');
   ally.hp=100;
   assert.equal(c.tacticalBeginRogueRegroup(e,ally),false,'unlimited retry is prohibited even when the ally returns');
 });
@@ -371,7 +372,7 @@ test('F53 wounded monster thinks under 50% protection then seeks a single ally',
   Object.assign(c.hero,{x:1240,y:1000,level:2});e.hp=29;e.aggro=true;
   assert(c.tacticalAutoRogue(e,c.hero),'wound starts rogue deliberation even during first second');
   assert.equal(c.tacticalRogueRegroup(e)?.phase,'thinking');
-  const before=e.hp;assert(c.damage(e,10));assert.equal(before-e.hp,5,'thinking wounded monster gets temporary 50%');
+  const before=c.targetHp(e);assert(c.damage(e,10));assertNear(before-c.targetHp(e),c.enemyDamageAfterArmor(e,10)/2,'thinking wounded monster gets temporary 50%');
   assert(decide(c,e));
   assert.equal(c.tacticalRogueRegroup(e)?.phase,'travel','first choice is an ally, not the named maneuver');
   assert.equal(ally.aggro,false,'discovery alone never auto-pulls');
@@ -470,8 +471,8 @@ test('F60 wounded monsters three levels above an underleveled hero never retreat
   assert(c.tacticalRogueWounded(e),'a severely hurt monster is still classified as wounded');
   assert.equal(c.tacticalRogueEligibility(e,3),false,'outlevel protection overrides wounds and numbers');
   assert.equal(c.tacticalAutoRogue(e,c.hero),false,'underleveled player cannot trigger wounded retreat');
-  const before=e.hp,reward=c.enemyReward(e);
-  assert(c.damage(e,100));assert.equal(before-e.hp,100,'normal damage applies, without tactical mitigation');
+  const before=c.targetHp(e),reward=c.enemyReward(e);
+  assert(c.damage(e,100));assertNear(before-c.targetHp(e),c.enemyDamageAfterArmor(e,100),'normal damage applies, without tactical mitigation');
   assert.deepEqual(c.enemyReward(e),reward,'woundedness does not alter earned XP or gold');
 });
 
@@ -580,13 +581,13 @@ test('F66 rogue binding warnings use their actual hit circle and respect cover',
  Object.assign(c.hero,{x:1490,y:1700,hp:1000,maxHp:1000,slow:0});
  assert(c.tacticalRogueMove(e,c.hero));const move=e.telegraph;
  assert(move.rogueSignature&&move.effect==='bind'&&move.total>=1.4);
- const hp=c.hero.hp;
+ const hp=c.targetHp(c.hero);
  c.hero.x+=move.radius+30;c.tacticalResolveRogueMove(e,move);
- assert.equal(c.hero.hp,hp,'stepping outside the visible mark avoids the hit');
+ assert.equal(c.targetHp(c.hero),hp,'stepping outside the visible mark avoids the hit');
  c.hero.x=move.x;c.line=()=>false;c.tacticalResolveRogueMove(e,move);
- assert.equal(c.hero.hp,hp,'solid cover negates the mark');
+ assert.equal(c.targetHp(c.hero),hp,'solid cover negates the mark');
  c.line=()=>true;c.tacticalResolveRogueMove(e,move);
- assert(c.hero.hp<hp&&c.hero.slow>0,'remaining inside the readable mark gets modest snare');
+ assert(c.targetHp(c.hero)<hp&&c.hero.dizzy>0&&c.hero.rogueSlow>0,'remaining inside the readable mark gets modest snare');
 });
 test('F67 Thornfang scatter forces living attackers apart with transient terrain-safe movement',()=>{
  const c=fresh(),e=c.bossEnemy(c.boss('thorn'),'normal',{x:1200,y:1000}),
@@ -596,9 +597,9 @@ test('F67 Thornfang scatter forces living attackers apart with transient terrain
  c.tacticalRogueOutnumbered=()=>true;
  Object.assign(c.hero,{x:1250,y:1045,hp:1000,maxHp:1000});
  assert(c.tacticalRogueMove(e,c.hero));const a=e.telegraph;
- const before=c.hero.hp,allyHp=soldier.hp,enemyCount=c.zone().enemies.length;
+ const before=c.targetHp(c.hero),allyHp=soldier.hp,enemyCount=c.zone().enemies.length;
  c.tacticalResolveRogueMove(e,a);
- assert(c.hero.hp<before&&soldier.hp<allyHp);
+ assert(c.targetHp(c.hero)<before&&c.targetHp(soldier)<allyHp);
  assert(c.tacticalScatterState(c.hero)&&c.tacticalScatterState(soldier),'both attackers forcibly scattered');
  const pos={x:c.hero.x,y:c.hero.y},allyPos={x:soldier.x,y:soldier.y};
  c.tacticalAdvanceScatter(c.hero,.1);c.tacticalAdvanceScatter(soldier,.1);
@@ -690,9 +691,9 @@ test('F73 rogue targeting resolves escorts as active combat participants',()=>{
  c.tacticalRogueOutnumbered=()=>false;
  assert(c.tacticalRogueMove(e,escort),'an escort within reach is a valid fallback target');
  assert.equal(e.telegraph.targetId,escort.id);
- const before=escort.hp;
+ const before=c.targetHp(escort);
  c.tacticalResolveRogueMove(e,e.telegraph);
- assert(escort.hp<before,'the named rogue move resolves against its marked escort');
+ assert(c.targetHp(escort)<before,'the named rogue move resolves against its marked escort');
  assert(escort.slow>0,'the intended disruption effect also applies to the escort');
 });
 test('F74 goblin dust cancels active hero locks, squad targeting and homing projectiles',()=>{
@@ -707,8 +708,8 @@ test('F74 goblin dust cancels active hero locks, squad targeting and homing proj
  c.tacticalRogueOutnumbered=()=>false;
  assert(c.tacticalRogueMove(g,c.hero));
  assert.equal(g.telegraph.name,'Blinding Dust');
- const hp=c.hero.hp;c.tacticalResolveRogueMove(g,g.telegraph);
- assert(c.hero.hp<hp&&c.hero.slow>=1.65,'dust hits and slows');
+ const hp=c.targetHp(c.hero);c.tacticalResolveRogueMove(g,g.telegraph);
+ assert(c.targetHp(c.hero)<hp&&c.hero.slow>=1.65,'dust hits and slows');
  assert.equal(c.tacticalDirectTargetable(g),false);
  assert.equal(c.s.heroTarget,null,'hero target lock cleared');
  assert.equal(c.hero.order,null,'held auto-attack order stopped');
@@ -717,7 +718,7 @@ test('F74 goblin dust cancels active hero locks, squad targeting and homing proj
  assert(!c.s.projectiles.some(p=>p.target===g.id),'existing homing shots cancelled');
  assert(!c.squadThreats().includes(g),'companions cannot auto-reacquire covered goblin');
  assert(c.squadThreats().includes(other),'other enemies remain eligible');
- const before=g.hp;
+ const before=c.targetHp(g);
  assert.equal(c.damage(g,20),false,'direct hero damage rejected by resolver');
  assert.equal(c.damage(g,20,soldier.id),false,'direct companion damage rejected');
  assert.equal(g.hp,before);
@@ -725,9 +726,9 @@ test('F74 goblin dust cancels active hero locks, squad targeting and homing proj
  assert.equal(g.hp,before,'hero basic selects someone else instead of protected goblin');
  c.updateParty(.1);
  assert(![...c._tacticalPartyTargets.values()].includes(g.id),'companions retarget or return to follow');
- const areaStart=g.hp;
+ const areaStart=c.targetHp(g);
  assert(c.damage(g,20,'hero',{area:true}),'area effect still lands');
- assert(g.hp<areaStart,'dust is not invulnerability');
+ assert(c.targetHp(g)<areaStart,'dust is not invulnerability');
  c.hero.order={type:'attack',id:g.id};c.tick(.1,{x:0,y:0});
  assert.equal(c.hero.order,null,'newly issued auto-follow also drops covered target');
  c.s.time+=1.66;
@@ -824,20 +825,20 @@ test('F78 Blinding Dust redirects auto targeting, respects AoE, and expires exac
  dust.aggro=true;other.aggro=true;c.tacticalRogueOutnumbered=()=>false;
  assert(c.tacticalRogueMove(dust,c.hero));
  c.tacticalResolveRogueMove(dust,dust.telegraph);
- const before=dust.hp,otherBefore=other.hp;
+ const before=c.targetHp(dust),otherBefore=other.hp;
  assert.equal(c.damage(dust,55,'hero'),false,'manual and auto direct damage cannot land');
- assert.equal(dust.hp,before,'direct attacks do not damage the covered goblin');
+ assert.equal(c.targetHp(dust),before,'direct attacks do not damage the covered goblin');
  assert(!c.squadThreats().includes(dust),'companion doctrine must exclude covered enemy');
  assert(c.squadThreats().includes(other),'companion may focus another enemy');
  c.updateParty(.1);
- const normalizedDustHp=dust.hp,otherBeforeCast=other.hp;
+ const normalizedDustHp=c.targetHp(dust),otherBeforeCast=other.hp;
  assert(![...c._tacticalPartyTargets.values()].includes(dust.id));
  assert(c._tacticalPartyTargets.get(ally.id)===other.id,
   'companion changes to an eligible foe instead of attacking dust');
  c.hero.cd[0]=0;
  assert(c.cast(1,dust.id,false,null,true),'hero basic auto-attack redirects to an eligible foe');
- assert.equal(dust.hp,normalizedDustHp,'retargeted basic does not strike the covered goblin');
- assert(other.hp<otherBeforeCast,'uncovered enemy receives the retargeted basic attack');
+ assert.equal(c.targetHp(dust),normalizedDustHp,'retargeted basic does not strike the covered goblin');
+ assert(c.targetHp(other)<otherBeforeCast,'uncovered enemy receives the retargeted basic attack');
  assert(c.damage(dust,10,'hero',{area:true}),'area damage still reaches the dust-covered goblin');
  c.s.time=46.64;assert.equal(c.tacticalDirectTargetable(dust),false);
  c.s.time=46.65;assert.equal(c.tacticalDirectTargetable(dust),true);
@@ -849,10 +850,10 @@ test('F79 skill relocation does not reset the encounter or make the boss immune 
  Object.assign(c.hero,{x:1820,y:1200,hp:10000,maxHp:10000});
  const from={x:e.x,y:e.y};e.x=1770;
  c.tacticalRecordRogueReposition(e,from,c.hero);
- const before=e.hp;
+ const before=c.targetHp(e);
  assert(c.tacticalRogueLeashAllows(e,c.hero,700),'skill-created separation permits fight to continue');
  assert(c.damage(e,20),'wounded boss remains vulnerable inside rogue reposition corridor');
- assert(e.hp<before&&e.aggro&&!e.returning,'same wounded engagement continues');
+ assert(c.targetHp(e)<before&&e.aggro&&!e.returning,'same wounded engagement continues');
  c.hero.x=3000;
  assert.equal(c.tacticalRogueLeashAllows(e,c.hero,700),false,'genuine escape still disengages');
  c.s.time+=4.1;c.hero.x=1820;

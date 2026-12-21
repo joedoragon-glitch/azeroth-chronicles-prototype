@@ -83,9 +83,9 @@ for (let i = 0; i < 2; i++) {
 const defender = z.enemies.find((e) => e.stronghold === 'skeleton-watch');
 assert(defender);
 const originalPosition = { x: defender.x, y: defender.y };
-Object.assign(defender, { x: 2670, y: 2060 - 159.99 });
+Object.assign(defender, { x: 2670, y: 2110 - 199.99 });
 assert(g.enemyFort(defender));
-defender.y = 2060 - 160.01;
+defender.y = 2110 - 200.01;
 assert.equal(g.enemyFort(defender), null);
 Object.assign(defender, originalPosition);
 // Native hazard timing and native damage; do not stub the trap resolver.
@@ -135,14 +135,10 @@ fs.writeFileSync(
 // Stage 2–4 source safeguards supplement the original native render and save
 // smoke checks. No new world interaction or unreviewed sprite identity.
 const landscapeSource = fs.readFileSync('src/prototype/greenwood-landscape.js', 'utf8');
-const rendererSource = fs.readFileSync('src/prototype/renderer.js', 'utf8');
 assert(landscapeSource.includes("const restRoof = ["), 'single-pitch resting shelter defined');
 assert(landscapeSource.includes("z.greenwoodTreasuryYardLayoutVersion = 1"),
   'old v4 worlds can group the existing nonowned desk and barrel once');
-assert(rendererSource.includes('e.greenwoodWall || flatGround || selfGrounded'),
-  'native Canvas/Pixi common shadow contract suppresses duplicate farmyard ovals');
-// Structural roof regression: test the projected geometry, not a screenshot
-// baseline. Both planes must use the same ridge and parallel depth offset.
+// The visible slope must share the ridge depth. The far slope is hidden by the gable.
 for (const path of [
   'src/prototype/visuals.js',
   'src/prototype/greenwood-landscape.js',
@@ -158,24 +154,22 @@ for (const path of [
   const frontLeft = point('roofFrontLeft'),
     frontRidge = point('roofFrontRidge'),
     frontRight = point('roofFrontRight'),
-    rearLeft = point('roofRearLeft'),
     rearRidge = point('roofRearRidge'),
     rearRight = point('roofRearRight');
   const delta = (a, b) => [b[0] - a[0], b[1] - a[1]];
-  assert.deepEqual(delta(frontLeft, rearLeft), delta(frontRidge, rearRidge),
-    path + ': left eave and ridge follow the same roof-depth axis');
   assert.deepEqual(delta(frontRight, rearRight), delta(frontRidge, rearRidge),
     path + ': right eave and ridge follow the same roof-depth axis');
   assert(frontRidge[0] > frontLeft[0] && frontRidge[0] < frontRight[0],
     path + ': ridge sits between the gable eaves');
   assert(frontRidge[1] < frontLeft[1] && frontRidge[1] < frontRight[1],
     path + ': roof slopes descend away from the ridge');
-  assert(source.includes('[roofFrontLeft, roofFrontRidge, roofRearRidge, roofRearLeft]'),
-    path + ': near slope uses the exact shared ridge');
+  assert(!source.includes("drawRoofCourses(stroke, roofFrontRidge, roofFrontLeft") &&
+    !source.includes("drawRoofCourses(line, roofFrontRidge, roofFrontLeft"),
+    path + ": hidden roof courses must not project over the front gable");
   assert(source.includes('[roofFrontRidge, roofFrontRight, roofRearRight, roofRearRidge]'),
-    path + ': far slope uses the exact shared ridge');
+    path + ': visible slope uses the exact shared ridge');
 }
-// Owner's follow-up: preserve the two shared-depth pitched roofs and remove
+// Owner's follow-up: preserve the two pitched roofs and remove
 // only repeated painted threshold props; saved yard equipment is untouched.
 const repairedRoofArt = fs.readFileSync('src/prototype/visuals.js', 'utf8');
 assert(repairedRoofArt.includes('const roofHalfEave = 54,') &&

@@ -95,7 +95,7 @@
     { x: 480, y: 650 },
     { x: 530, y: 850 },
     { x: 700, y: 1180 },
-    { x: 1030, y: 945 },
+    { x: 891, y: 930 },
   ];
   class Campaign {
     constructor(mode = 'normal', heroClass = 'paladin', random = Math.random, options = {}) {
@@ -986,21 +986,23 @@
             : guards +
               ' guardians' +
               (pending ? ' + incoming ringleaders' : '') +
-              (m.type === 'field' && !this.s.normal[m.family]
+              (m.type === 'field' && !(z.id==='vale'&&m.id==='field-thorn') && !this.s.normal[m.family]
                 ? ' + ' + this.boss(m.family).name
                 : '')) +
         ' · ' +
         (m.type === 'resource'
           ? 'Clear to unlock expedition resources and marked supplies.'
-          : 'Clear the guardians, defeat the boss and free the captive for the local quest reward.') +
-        ' Two open approaches and cover allow retreat. Guardians give reduced crowns and EXP.'
+          : m.type === 'treasury'
+            ? 'Clear the courtyard guardians to enter the Treasury.'
+            : 'Clear the guardians, defeat the boss and free the captive for the local quest reward.') +
+        (m.type === 'treasury' ? ' Guardians give reduced crowns and EXP.' : ' Two open approaches and cover allow retreat. Guardians give reduced crowns and EXP.')
       );
     }
     checkMinis() {
       if (this.isDungeon() || this.peace) return;
       const z = this.s.zones[this.s.zone];
       for (const m of z?.minis || []) {
-        if (m.cleared || (m.type === 'field' && !this.s.normal[m.family])) continue;
+        if (m.cleared || (m.type === 'field' && !(z.id==='vale'&&m.id==='field-thorn') && !this.s.normal[m.family])) continue;
         if (
           z.enemies.some((e) => e.mini === m.id && e.hp > 0 && !e.neutral) ||
           Object.values(this.s.pending).some(
@@ -1014,7 +1016,7 @@
             ' cleared. ' +
             (m.type === 'resource'
               ? 'Troops can gather and supplies can be recovered.'
-              : 'Any completed quest reward is delivered automatically.'),
+              : m.type==='treasury' ? '' : 'Any completed quest reward is delivered automatically.'),
         );
         this.event('miniClear', { id: m.id });
         this.checkQuests();
@@ -1074,7 +1076,11 @@
       }
       trip.retry = Math.max(0, trip.retry - dt);
       if (!trip.path.length && trip.retry <= 0) {
-        trip.path = this.route(n, target);
+        // Return through the open aisle clear of the captive Keeper.
+        const via = { x: 925, y: 750 };
+        trip.path = trip.index === 0 && n.y > 850
+          ? [...this.route(n, via), ...this.route(via, target)]
+          : this.route(n, target);
         trip.retry = 2;
       }
       while (trip.path.length && dist(n, trip.path[0]) < 2) trip.path.shift();
@@ -1393,6 +1399,8 @@
           null
         );
       }
+      if (q.kind === 'bundles' && q.clear && this.zoneId === q.region && !this.miniCleared(q.clear,q.region))
+        return z.npcs.find(n=>n.mini===q.clear && n.kind==='mini') || z.npcs.find(n=>n.id==='supply-entrance') || null;
       if (this.zoneId !== targetZone)
         return z.npcs.find((n) => n.kind === 'dungeon' && n.family === targetZone) || null;
       if (rescue === 'thorn' && !this.s.keys.thorn && !this.s.rescued.thorn)
@@ -1476,18 +1484,18 @@
         switch (captainStage ?? this.tutorialStage()) {
           case 'captain':
             return this.hero.class === 'rogue'
-              ? 'Meet the Captain: Rogues Charm monsters rather than hire Soldiers and Rangers.'
-              : 'Meet the town Captain to learn about your Soldier and Ranger.';
+              ? 'Meet the Captain: look for a companion among the local monsters.'
+              : 'Meet the town Captain to find out what is happening in Greenwood.';
           case 'charm':
             return this.s.party.some((u) => this.isCharmedCompanion(u))
               ? 'Recover a fallen Charmed companion or Charm another eligible monster before practicing Recall.'
               : 'Charm an eligible monster with Rogue automatic attacks; the Rogue begins without companions.';
           case 'practice-normal':
-            return 'The Captain wants you to practice outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.';
+            return 'Warm up outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.';
           case 'practice-charged':
-            return 'Practice the charged attack on a monster. Hold Skill 1 until it charges, then release it.';
+            return 'Use your charged attack on a monster. Hold Skill 1 until it charges, then release it.';
           case 'return-captain':
-            return 'You have used both attacks. Return to the Captain in Millhaven to learn Recall.';
+            return 'You have used both attacks. Return to the Captain in Millhaven.';
           case 'recall':
             if (this.s.discovered['npe:v1:recallBriefed'] && this.activeLivingParty().length)
               return 'Use Recall to bring your companions back. They defend you for five seconds. Use Recall again to end the order early.';
@@ -1495,7 +1503,7 @@
               ? 'Try Recall squad to bring your companions back to you.'
               : 'Recover a fallen companion or activate a resting ally before practicing Recall.';
           case 'brief-barracks':
-            return 'Return to the Captain in Millhaven to learn how to establish your first Barracks.';
+            return 'Return to the Captain in Millhaven for camp supplies.';
           case 'tour-board': return 'Visit the Quest Board in Millhaven.';
           case 'tour-supplies': return 'Visit Millhaven Supplies.';
           case 'tour-refuge': return 'Visit the Refuge in Millhaven.';
@@ -1517,7 +1525,7 @@
           Array.from({ length: q.target }, (_, j) => j).filter((j) => seen('bundle-' + j)).length +
           '/' +
           q.target +
-          ' supplies recovered'
+          ' supplies recovered' + (q.clear && !this.miniCleared(q.clear,q.region) ? ' · clear courtyard guardians' : '')
         );
       if (q.kind === 'patrol') return (p?.count || 0) + '/' + q.target + ' outdoor enemies';
       if (q.kind === 'night')
@@ -1729,6 +1737,36 @@
       // Normal, dead and newly generated guardian records stay distinct.
       // The existing guardian scaling pass handles only fresh recruits once.
     }
+    placeTreasuryFurniture(z, room, layout) {
+      z.props = z.props.filter(
+        (p) =>
+          !/^room-(pillar|crate)-/.test(String(p.id || '')) &&
+          !/^treasury-/.test(String(p.id || '')),
+      );
+      for (const [j, [x, y, structure, radius, sceneRole]] of layout.entries()) {
+        const p = this.safe(x, y, z.id);
+        z.props.push({
+          id: 'treasury-' + j,
+          ...p,
+          r: radius || 0,
+          decorative: !radius,
+          structure,
+          treasuryBoss: room.boss,
+          ...(sceneRole ? { sceneRole } : {}),
+        });
+      }
+      if (room.id !== 'supply-march') return;
+      z.mirejawFloorVersion = 1;
+      // A saved occupant can be standing on the relocated bench or chest.
+      const obstacles = z.props.filter(p => ['drift-seat', 'boss-chest'].includes(p.structure));
+      const occupants = [...z.enemies, ...z.enemies.map(e => e.home),
+        ...(this.s.loot || []).filter(item => item.zone === z.id)];
+      if (this.s.zone === z.id) occupants.push(this.hero, ...this.s.party);
+      for (const unit of occupants) {
+        if (unit && obstacles.some(p => Math.hypot(unit.x - p.x, unit.y - p.y) < p.r + 15))
+          Object.assign(unit, this.safe(unit.x, unit.y, z.id));
+      }
+    }
     treasuryInterior(z) {
       const room = this.supplyRoom(z.id),
         layout = room && R.treasuryDecor?.[room.id],
@@ -1740,6 +1778,9 @@
         z.treasuryEntryVersion = 1;
       }
       if (z.treasuryVersion === targetVersion) {
+        // Keep v3 cache indices, guard state and rewards intact on a decor-only upgrade.
+        if (room.id === 'supply-march' && z.mirejawFloorVersion !== 1)
+          this.placeTreasuryFurniture(z, room, layout);
         // Append only new nonblocking character-life details to historical
         // saves. Never rebuild the Treasury or reset caches, guards or captain.
         for (const [j, [x, y, structure, radius, sceneRole]] of layout.entries()) {
@@ -1758,23 +1799,7 @@
       }
       z.room = true;
       z.treasury = room.boss;
-      z.props = z.props.filter(
-        (p) =>
-          !/^room-(pillar|crate)-/.test(String(p.id || '')) &&
-          !/^treasury-/.test(String(p.id || '')),
-      );
-      for (const [j, [x, y, structure, radius, sceneRole]] of layout.entries()) {
-        const p = this.safe(x, y, z.id);
-        z.props.push({
-          id: 'treasury-' + j,
-          ...p,
-          r: radius || 0,
-          decorative: !radius,
-          structure,
-          treasuryBoss: room.boss,
-          ...(sceneRole ? { sceneRole } : {}),
-        });
-      }
+      this.placeTreasuryFurniture(z, room, layout);
       const exit = z.npcs.find((n) => n.id === 'exit');
       if (exit) {
         exit.name = 'Leave ' + room.name;
@@ -3494,6 +3519,7 @@
                   R.dungeonSpace?.[zone]?.exit || { x: 160, y: 240 }
                 : { x: D.towns[i][0], y: D.towns[i][1] });
       this.clearPartyCharges();
+      this._waterball = null;
       this.s.gatheringTarget = null;
       this.tacticalClearThreat(); // Transient observations never survive zone travel.
       this.tacticalClearBurst();
@@ -3532,9 +3558,12 @@
         ? this.zone().npcs.find((n) => n.id === arrival.transportId && n.kind === 'transport')
         : null;
       if (arrival?.transportId && !transport) throw Error('Destination transport is missing');
+      const sideEntrance = arrival?.sideEntranceId
+        ? this.zone().npcs.find(n => n.id === arrival.sideEntranceId && n.sideDungeon)
+        : null;
       const landing = transport
         ? { x: transport.x + (arrival.dx || 0), y: transport.y + (arrival.dy || 0) }
-        : p;
+        : sideEntrance ? {x:sideEntrance.x+45,y:sideEntrance.y+35} : p;
       const q = this.safe(landing.x, landing.y);
       Object.assign(this.hero, q);
       let arrivalSlot = 0;
@@ -3882,7 +3911,7 @@
             const entrance = this.s.zones[side.region]?.npcs.find(
               (n) => n.family === side.id || n.id === side.site,
             );
-            return this.enter(side.region, entrance && { x: entrance.x + 45, y: entrance.y + 35 });
+            return this.enter(side.region, entrance && { x: entrance.x + 45, y: entrance.y + 35, sideEntranceId: entrance.id });
           }
           if (!room) {
             const region = this.definition().id,
@@ -3895,6 +3924,10 @@
           return this.enter(room.region, entrance && { x: entrance.x + 35, y: entrance.y + 40 });
         }
         case 'dungeon':
+          if (npc.treasury && npc.mini && !this.peace) {
+            this.checkMinis();
+            if (!this.miniCleared(npc.mini)) { this.say(this.miniStatus(npc.mini)); return false; }
+          }
           if (npc.sideDungeon) this.discover(npc.id);
           return this.enter(npc.family);
         case 'fountain':
@@ -4120,7 +4153,7 @@
             ...rule,
             target: room ? room.count : rule.target,
             objective:
-              (room ? room.objective : q[2]) + (rule.clear ? '; clear compound guards' : ''),
+              (room ? room.objective : q[2]) + (rule.clear ? (room ? '; clear courtyard guardians' : '; clear compound guards') : ''),
           };
         }),
       ];
@@ -4168,7 +4201,7 @@
                 : q.kind === 'patrol'
                   ? p.count >= q.target
                   : q.kind === 'bundles'
-                    ? Array.from({ length: q.target }, (_, j) => j).every((j) =>
+                    ? (!q.clear || this.peace || this.miniCleared(q.clear,q.region)) && Array.from({ length: q.target }, (_, j) => j).every((j) =>
                         seen('bundle-' + j),
                       )
                     : q.kind === 'escort'
@@ -4264,6 +4297,7 @@
       }
       this.clearPatrolResumes();
       this.clearPartyCharges();
+      this._waterball = null;
       for (const z of Object.values(this.s.zones)) this.clearVeraRepairs(z);
       for (const z of Object.values(this.s.zones))
         z.props = z.props.filter((p) => !p.garunTemporary && !p.garunPreview);
@@ -4827,7 +4861,8 @@
             p &&
             !p.done &&
             (['patrol', 'night', 'escort'].includes(q.kind) ||
-              (q.clear && !this.miniCleared(q.clear, q.region)))
+              (q.kind === 'rescue' && q.target === 'thorn' && !this.s.rescued.thorn) ||
+              (q.kind === 'rescue' && q.clear && !this.miniCleared(q.clear, q.region)))
           ) {
             p.closedByPeace = true;
             p.active = false;
@@ -4901,6 +4936,9 @@
       }
       const escort = this.zone().escort;
       if (escort?.hpTarget != null) this.rollHp(escort, dt);
+
+      if (this._waterball && !this.activeWaterball()) this._waterball = null;
+      if (this.hero.silenceField) this.syncSilencedCompanionCharges();
       if (this.s.recallActive) {
         if (!Number.isFinite(this.s.recallExpiresAt))
           this.s.recallExpiresAt = this.s.time + R.companionRecall.durationSeconds;
@@ -5029,7 +5067,8 @@
             const range = this.heroSkillRange(pendingSkill.slot, pendingSkill.charged);
             // Sight can clear a corner before a full-width Paladin rush fits.
             const gap = dist(h, target);
-            const clear = this.line(h, target) &&
+            const projectile = pendingSkill.slot === 1 && !pendingSkill.charged && h.class !== 'rogue';
+            const clear = (projectile ? this.rangedLine(h, target) : this.line(h, target)) &&
               (pendingSkill.slot !== 6 || h.class !== 'paladin' || gap <= 120 ||
                 this.clearSegment(h, this.rushDestination(target))) &&
               (h.class !== 'paladin' || pendingSkill.slot !== 1 || !pendingSkill.charged ||
@@ -5120,6 +5159,12 @@
         const [px, py] = D.ports[this.regionIndex()];
         if (dist(h, { x: px, y: py }) < 140) this.discover('port');
         const minor = this.minorRefugePoint();
+        // Burned Hamlet's visible doorway and its recovery point are distinct.
+        // Reaching the building counts for exploration without moving the refuge.
+        if (z.id === 'frontier' && !this.s.discovered['frontier:minor']) {
+          const door = z.npcs.find(n => n.id === 'minor' && n.kind === 'rest');
+          if (door && dist(h, door) < 120) this.discover('minor');
+        }
         if (dist(h, minor) < 180) {
           this.discover('minor');
           this.setRefuge(this.s.zone, 'minor');
@@ -9245,7 +9290,7 @@
             ? R.dungeonTraps[this.s.zone].map(([x, y, kind], index) => ({ x, y, kind, index }))
             : activeMinis.flatMap((m, mi) => {
                 const saved = (m.trapPosts || []).map((p) => ({ ...p, miniId: m.id }));
-                if (saved.length) return saved;
+                if (saved.length || m.type === 'treasury') return saved;
                 const kinds = R.outdoorMiniTrapKinds[this.s.zone] || ['spikes'],
                   returnOffsets = [[50, 65]];
                 return returnOffsets.map(([dx, dy], j) => ({

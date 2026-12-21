@@ -86,7 +86,7 @@
             ],
           };
         }
-        // The owner's approved Candidate B plays only within Millhaven's
+        // The approved day or night arrangement plays only within Millhaven's
         // live civic footprint. The original Vale synthesizer remains source
         // and failure fallback; roads, estate, combat and bosses are distinct.
         // Nearby combat and its short release tail retain priority.
@@ -105,13 +105,17 @@
             : null;
         if (scene.millhavenTown && scene.zone === 'vale' &&
           scene.interior === 'outdoors' && !scene.peace &&
-          !scene.estateApproach && !fighting) return {
-            id: 'millhaven-chamber',
+          !scene.estateApproach && !fighting) {
+          const id = scene.night ? 'millhaven-night' : 'millhaven-chamber';
+          // The approved files already include the town mix attenuation.
+          return {
+            id,
             valeClock: 'town',
-            bpm: 92,
+            bpm: tempos[id],
             fade: outdoorTravelFade,
-            stems: [{ id: 'millhaven-chamber', gain: 0.7 }],
+            stems: [{ id, gain: 1 }],
           };
+        }
         const p =
           director.places[scene.zone] ||
           director.places[scene.region] ||
@@ -268,7 +272,7 @@
         // road score over Millhaven. Exhaust bounded retries once, then
         // restore the preserved original synth. A later route change resets
         // retry identity and permits another attempt.
-        if (spec.id === 'millhaven-chamber' && retry &&
+        if (spec.valeClock === 'town' && retry &&
             retry.attempts >= 3 && !retry.pending && !retry.fallback &&
             this.recordedScore?.id !== spec.id) {
           retry.fallback = true;

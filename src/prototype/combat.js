@@ -242,12 +242,32 @@
         if (!remaining) this._partyChargeRecovery?.delete(unit);
         return remaining;
       }
+      // The browser supplies an active-play clock independent of simulation time.
+      // Freeze the individual preparation without stopping cooldowns or other actors.
+      syncSilencedCompanionCharges() {
+        if (!this._companionCharges?.size) return;
+        for (const { unit } of this._companionCharges.values()) {
+          const cast = this.partyChargeState(unit);
+          if (!cast || cast.interrupted) continue;
+          if (this.mageSilenceActive(unit)) {
+            cast.pausedAt ??= this.partyChargeNow();
+          } else if (cast.pausedAt != null) {
+            const elapsed = this.partyChargeNow() - cast.pausedAt;
+            const field = this.hero.silenceField;
+            const overrun = Math.max(0, this.s.time - (field?.casterUntil ?? this.s.time));
+            const held = Math.max(0, elapsed - overrun);
+            cast.started += held;
+            cast.readyAt += held;
+            delete cast.pausedAt;
+          }
+        }
+      }
       partyChargeProgress(unit) {
         const cast = this.partyChargeState(unit);
         return cast
           ? Math.min(
               1,
-              Math.max(0, (this.partyChargeNow() - cast.started) / (cast.readyAt - cast.started)),
+              Math.max(0, ((cast.pausedAt ?? this.partyChargeNow()) - cast.started) / (cast.readyAt - cast.started)),
             )
           : 0;
       }
@@ -298,10 +318,11 @@
         // Completion wins an exact deadline tie for both actors. Damage after
         // readiness cannot break preparation; death still clears an unreleased
         // action before respawn/Developer immortality can revive the actor.
-        if (this.partyChargeNow() + 1e-9 >= cast.readyAt) {
+        if ((cast.pausedAt ?? this.partyChargeNow()) + 1e-9 >= cast.readyAt) {
           if (unit.hp <= 0) this.clearPartyCharge(unit);
           return false;
         }
+        if (unit === this.hero && this.activeWaterball()) return false;
         // Rogue and her companions share in-area charge protection; death still breaks it.
         if (unit.hp > 0 &&
             this.rogueSongBoon?.(unit, 'steadyBeat')?.protection) return false;
@@ -1091,7 +1112,7 @@
           unit.noProgress = 0;
         } else {
           const cast = this.partyChargeState(unit);
-          if (cast && !cast.interrupted && this.partyChargeNow() + 1e-9 < cast.readyAt) {
+          if (cast && !(unit === this.hero && this.activeWaterball()) && !cast.interrupted && (cast.pausedAt ?? this.partyChargeNow()) + 1e-9 < cast.readyAt) {
             cast.interrupted = true;
             this.recoverPartyCharge(unit);
             if (unit !== this.hero)
@@ -1122,10 +1143,13 @@
             target.deathRollHeld || target.keeperHeld || this.tacticalScatterState?.(target) ||
             (hostileTarget && this.attackResetProtected(target))) return false;
         const residual = this.ordinaryStatusResidual(target);
-        const intended = distance * residual, gap = dist(source, target);
+        // Implosion reverses travel only. The caster still owns terrain impact.
+        const origin = hit?.pullTo || source, direction = hit?.pullTo ? -1 : 1;
+        const intended = distance * residual, gap = dist(origin, target);
         if (gap < 1e-6) return false;
         const from = { x: target.x, y: target.y };
-        const dx = (target.x - source.x) / gap, dy = (target.y - source.y) / gap;
+        const dx = direction * (target.x - origin.x) / gap,
+          dy = direction * (target.y - origin.y) / gap;
         const pointAt = (length) => ({ x: from.x + dx * length, y: from.y + dy * length });
         const terrainClear = (length) => this.clearSegment(from, pointAt(length));
         let physical = intended;
@@ -1233,9 +1257,11 @@
         // A valid tactical retreat moves the active encounter, not the permanent
         // spawn. Allow damage near the retreat corridor/anchor; otherwise a
         // regrouper beyond its original home leash would become invulnerable.
-        const inCombatArea = this.tacticalRogueLeashAllows(e, origin, normalDamageTerritory);
-        if (!(options?.rangedImpact ? this.rangedLine(origin, e) : this.line(origin, e)) ||
-            !inCombatArea) return false;
+        // Only a Mage relay changes the contact point. Credit, safety, ash,
+        // offensive modifiers and boss encounter rules still use the caster.
+        const contact = options?.mageRelay ?? origin;
+        if (!(options?.rangedImpact ? this.rangedLine(contact, e) : this.line(contact, e)) ||
+            !this.tacticalRogueLeashAllows(e, contact, normalDamageTerritory)) return false;
         if (this.awaitsHeroAttack(e)) {
           if (source !== 'hero') {
             this.openingCompanionHit(e);
@@ -1269,9 +1295,12 @@
         // Preserve the existing world-RNG ash check before the independent
         // skill-evasion stream so missed ash contacts do not consume Dodge.
         if (this.ashMovementFactor(origin) < 1 && this.random() < 0.35) return false;
-        if (!options?.automaticBasic && this.skillBlocks(e, options?.skillShape, {
+        if (!options?.automaticBasic && !options?.chainIntercept && this.skillBlocks(e, options?.skillShape, {
           source, criticalExecution: options?.criticalExecution,
-        })) return false;
+        })) {
+          if (options?.chainContact) options.chainContact.blocked = true;
+          return false;
+        }
         // Released projectiles retain their Weaken factor; other hits sample at
         // contact. Terrain impact commits final HP directly.
         amount = this.effectiveDamage(origin, amount, options?.projectileWeakenFactor);
@@ -1545,6 +1574,11 @@
         if (!impactDamage) {
           mitigated *= this.slowDamageFactor(attacker, skillBlock?.criticalExecution);
           if (!mitigated) return true;
+        }
+        const water = u === this.hero && this.activeWaterball();
+        if (water) {
+          mitigated *= 1 - water.reduction;
+          if (mitigated > 0) water.rippleAt = this.s.time;
         }
         u.hpTarget = Math.max(0, oldHp - mitigated);
         const lostHp = Math.max(0, oldHp - u.hpTarget);

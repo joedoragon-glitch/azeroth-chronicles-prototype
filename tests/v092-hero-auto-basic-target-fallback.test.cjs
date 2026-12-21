@@ -304,3 +304,23 @@ for (const rank of [1, 8]) {
   }
 }
 console.log('PASS Paladin sword 120 / projectile 190 reach boundaries at ranks 1 and 8');
+
+// Both actors have dry footing on opposite banks. A manually ordered
+// projectile can fire once in reach without walking all the way around.
+for (const cls of ['mage', 'ranger']) {
+  const { g, far } = arena(cls);
+  g.hero.x = 1155 - basicRanges[cls] - 25;
+  far.x = 1155;
+  g.hero.y = far.y = 1400;
+  g.zone().enemies = [far];
+  assert(!g.blocked(far.x, far.y, g.s.zone, 16));
+  assert(!g.blocked(g.hero.x, g.hero.y, g.s.zone, 16));
+  assert(!g.line(g.hero, far) && g.rangedLine(g.hero, far));
+  select(g, far, true);
+  g.updateEnemies = g.updateParty = g.updateProjectiles = () => {};
+  assert(g.cast(1));
+  assert.equal(g.hero.order?.type, 'skill-approach');
+  for (let i = 0; i < 30 && !g.hero.cd[0]; i++) g.tick(1 / 60);
+  assert(g.hero.cd[0] > 0 && g.s.projectiles.some(p => p.target === far.id));
+  assert(!g.line(g.hero, far), 'release did not require a walking path across water');
+}

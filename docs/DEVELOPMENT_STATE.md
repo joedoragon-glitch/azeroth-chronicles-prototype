@@ -1,14 +1,14 @@
 # Development state
 
-## Enemy healing draft · dev.326 · 21 December 2026
+## Enemy healing input · #981 · integrated into #975
 
-#976 builds on #975 at `5359b4db`, including immediate ranged fire. This is a separate unpublished integration input. Refresh generated outputs against the final combined tree. No deployment or device acceptance is implied.
+#981 implements #976 over #975 at `5359b4db`, including immediate ranged fire. Its exact source is `a7b35f07`. Integrated in the unpublished combined candidate; standalone validation is not combined acceptance.
 
 Ordinary ranged healers count pending recovery against destination HP. They check healing Ringleaders, bosses, captains, other Ringleaders, then regulars and guardians. Lowest HP fraction wins within a rank. In combat, the single requires below 60% for ordinary troops or below 70% for leaders. Idle ordinary troops may be topped off. Preserve the idle captain gate and combat-only boss treatment. The group trigger is inclusive at 90% for bosses, 70% for other leaders and 60% for ordinary troops. Cast it first, then reassess the single. No duplicate pulse of the same kind. Healing wins the next free action before a basic shot. Retain independent Hybrid Recovery, the existing captain and boss caster profiles and hostile-only line of sight. See [combat conditions](COMBAT_CONDITIONS_V09.md) for amounts.
 
-## Combined development draft · dev.325 · 21 December 2026
+## Combined development draft · dev.327 · 21 December 2026
 
-Use `release/combined-dev325-20261221` for the first group of passing inputs. The individual build numbers and release instructions below describe their original branches. Dev.316 remains live. This is preparation only. No merge to main, Pages deployment or PWA update is authorized.
+Use `release/combined-dev325-20261221` for the combined approved inputs. The individual build numbers and release instructions below describe their original branches. Dev.316 remains live. This is preparation only. No merge to main, Pages deployment or PWA update is authorized.
 
 | Work | Input | Integration notes |
 | --- | --- | --- |
@@ -19,8 +19,15 @@ Use `release/combined-dev325-20261221` for the first group of passing inputs. Th
 | Regional fixes and performance | #971 `7a04108e` | Preserve healer decisions, placement repair and route collision behavior. |
 | Validation guidance and publication history | #967 `c1cb9e95` and #963 `cbd5daad` | Retain dev.316 deployment evidence and avoid duplicate runs. |
 | Immediate hostile ranged basics | #979 `6fbdc56a` including `67fbbd60` | Fire immediately with 1.50 s nominal recovery. Keep special warnings, straight flight and existing tempo modifiers. Preserve this behavior when adding Mage, Ranger and healing changes. |
+| Enemy heal rebalance | #981 `a7b35f07` | Independent of player Ranger healing; retain priority, single and group timers. |
+| Regional art Part A | #968 `e053caa4` | Approved art only, excluding rejected Mirejaw/Mirelings; Part B separate. |
+| Greenwood compounds and Gardener Hamlet | #978 `6a941a7f` | Combined all three visual early returns; preserve Treasury access and v4 migration. |
+| Millhaven Captain | #974 `5e7f3c21` | Bilingual approved warm-up dialogue, not a mechanical change. |
+| Mira rescue | #977 `f499f631` | Preserve #978 courtyard independence; rescue and legacy unpaid/peace regressions retained. |
+| Music | #972 `647fb78c` | Three approved recordings including Millhaven night; keep generated catalog and offline assets. |
+| Mage and shared targeting/queue | #957 `a06f5019` | Preserve #965 rolling HP, control rolls, touch holds, and #951 armor. Use actual melee cadence for control scoring. |
 
-Joel confirmed work is complete on Mage #957, title and Millhaven music #972, Captain dialogue #974 and Mira’s rescue #977. They await integration. Check the latest heads first. #974 already builds on #965. The music and rescue branches still have failed checks on their December 21 review heads. No pull request checks were reported for the exact Mage and Captain heads. Keep Ranger and Rogue #970 and targeted art #968 outside this revision. Reconcile Greenwood #978 with regional art Part A #968 before integration. Older standalone drafts await separate owner review after preparation. Broader visual redesign #973 is deferred until after v0.9.2.
+All seven inputs are prepared for combined validation, not approved for publication. Ranger/Rogue #970 continues separately; #976 healing is no longer the reason for the Ranger pause. Part B #980 and broader #973 remain outside this draft. The previous standalone tests are evidence only. Local build, targeting, Waterball, defensive hierarchy, Greenwood relocation and Mira rescue regressions passed. The remaining audit and dungeon-pressure checks are not yet fully green (including projectile/fort fixtures, boss ring geometry and ranged hybrid fixtures). Audit their current behavior before acceptance. Music browser lifecycle checks and the new combined GitHub run remain unverified.
 
 The [first combined run](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50744948091) failed in nine combat test files. At impact, check target HP for damage and blocked or missed hits. For defeat and revival, advance the health bar to zero before checking cleanup. Cindermaw’s guard reduces the incoming amount before armor and fort mitigation. The old assumption that an otherwise lethal hit immediately interrupts Equalisation is retired. Transfer happens at impact, while defeat depends on the remaining drain. Keep the independent transfer, immunity, dead-recipient and recovery checks. In the live Cindermaw selector fixture, keep wounded allies available without refilling lethally hit summons every tick. Their defeat must free room for reinforcements.
 
@@ -47,7 +54,7 @@ Local evidence covers the armor lookup against 549 spreadsheet rows, live boss s
 For #965 alone, use `release/dev317-rolling-hp-tutorial`. Check for changes since the [combat checkpoint](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/a2e1c13be62a2dfb5c4afc2f9c4a25314e9810bb) and use checks for the revision being evaluated. The PR tracks current results. Prior release authorizations ended with their respective builds. No merge, Pages or PWA release, or external testing is authorized here.
 
 - [Tutorial](NPE_ONBOARDING_20261214.md) and [phone controls](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) cover the guided bend, skip pricing, Cellar Codex, movement and charge cues. Keep automatic Ranger triage based on target HP. The touch Heal row is retired. The keyboard command remains.
-- [Gameplay decisions](DECISIONS.md) cover rolling HP, independent Paladin healing and combat rules. #940 supplies design history only. The separate Mage work in #957 must reconcile with this status system when integrated. Do not import its spell changes or apply #965’s slot 6 description to that branch.
+- [Gameplay decisions](DECISIONS.md) cover rolling HP, independent Paladin healing and combat rules. #940 supplies design history only. The separate Mage branch #957 has now been reconciled into dev.327; #965 alone retains its historical slot 6 description.
 - Keep valid older tests and v4 fixtures. Compare failures against the applicable base and current rules. Retire only demonstrably superseded assertions or proven duplicates and preserve coverage of the underlying behavior.
 
 ### Melee integration · 19 December 2026
@@ -58,7 +65,7 @@ The integrated cadence test observes target HP at impact. Ordinary and captain a
 
 ### Combat rules in draft #965 · 19 December 2026
 
-This candidate supersedes the October Slow cap, book rewards, base critical probabilities and single-effect enemy critical design. #940 remains diagnostic. #957 is separate.
+This candidate supersedes the October Slow cap, book rewards, base critical probabilities and single-effect enemy critical design. #940 remains diagnostic. #957 was separate at this historical checkpoint; see dev.327 above.
 
 - Slow affects movement and cuts ordinary outgoing damage by 10 percentage points per stack. Stacks are unlimited. Damage stops at zero, while legal contacts can still inflict conditions. Slow never delays cooldowns.
 - Dizzy affects movement and recovery. The party can receive four stacks and enemies six. Excess applications refresh duration without further debt. Calls for help, including summons and recruitment, use ordinary timing. Both conditions can coexist.
@@ -411,8 +418,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.326 -->
-**Current code/build version:** `0.9.1+snapshot.dev.326` — enemy healing draft, unpublished.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.327 -->
+**Current code/build version:** `0.9.1+snapshot.dev.327` — combined draft, unpublished.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -438,8 +445,8 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.326 draft** | #976 over #975 at `5359b4db`. |
-| Build/cache version | **`0.9.1+snapshot.dev.326`** — unpublished | Keep the candidate separate from the live build. |
+| Source | **dev.327 draft** | Combined #975 with seven additional approved inputs; hosted validation pending. |
+| Build/cache version | **`0.9.1+snapshot.dev.327`** — unpublished | Keep the candidate separate from the live build. |
 | Focused automation | **Combined draft** | Use the checks for the current combined commit. |
 | GitHub Pages publication | **dev.316 deployment verified** | [Pages run](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50525011251) and public response checks. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |

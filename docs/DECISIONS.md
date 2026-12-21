@@ -38,6 +38,50 @@ Apply mitigated hits immediately to a target HP floor of zero. Discard overkill.
 
 Joel explicitly approved separate base cooldowns for Sanctuary Oath (14 seconds) and Last Bastion (20 seconds), superseding the shared Skill 8 lock. Preserve amounts and immediate wards. Capture living eligible allies at release with range and line of sight. Both healing amounts accrue independently over three and five seconds even after recipients move away. No change to other skill recovery.
 
+## 19 December 2026 — Hero queue, dev.321 draft
+
+Hero requests survive brief retreats and Recall. Six consecutive seconds outside combat clear the queue. Re-engagement resets the count. The same window applies before first contact. Menus, pause and background time do not count. Entering protected town, changing zones, dying or reloading clears requests immediately.
+
+If an attack needs a target, give the existing warning once and keep its place within that slot. Other ready slots can fire. A missing target costs no cooldown. A charged request that loses its target must prepare again. Temporary incapacitation suspends dispatch. An actual interruption consumes only the interrupted preparation.
+
+## 19 December 2026 — Single-target control assistance, dev.320 draft
+
+Favor useful recipients on automatic skill targeting. During ambiguous touch selection, consult the next expected queued form. Respect clear touches and existing mid-preparation retargeting. Keep the extra work off the combat tick. See the [Part Two handoff](HERO_SKILLS_PART_TWO_20261219.md) for eligible forms, trial priorities and exclusions. Keep Arcane Cataclysm unchanged.
+
+## 19 December 2026 — Mage Skill 8, dev.319 draft
+
+Waterball replaces the tap detonation with mobile casting protection for 5–8.5 seconds and 40–61% mitigation. Keep the 18-second recovery and independent Arcane Cataclysm. Both water chains apply 1.5–2.2 seconds of base Dizzy per landed hit, including each intercepted follow-up. A blocked hit adds nothing. See the [Part Two handoff](HERO_SKILLS_PART_TWO_20261219.md) for playtest choices and the #965 integration boundary.
+
+## 19 December 2026 — Mage Skill 7, dev.318 draft
+
+Joel approved true jumps for both Arcane Chain and Chainstorm. Start from the chosen enemy within 480 units. Each contact selects the nearest eligible unvisited enemy visible from that contact, with stable ID ordering for ties. Keep 3/5 targets and the existing 300–335 / 380–450 distances per jump. Preserve damage progression, recovery and preparation. Each contact supplies the origin for the next sight and territory checks. The Mage retains damage credit, offensive modifiers and safety restrictions. Respect reset protection and charged encounter restrictions. A lethal hit can relay from its impact point.
+
+Joel chose interception for both spells, superseding dev.316. A block cancels the current hit and stops the visible chain. Trace the remaining legal jumps without engaging their targets. Each reachable victim supplies one separate hit against the blocker at its original position in the damage progression. Apply normal mitigation without another block roll. No unused contacts become damage. If the blocker dies, the spell ends and the protected enemies stay safe. Joel approved independent cooldowns. Arcane Chain starts only its own 12 seconds. Chainstorm keeps 0.9 seconds of preparation and starts only its own 18 seconds. Both retain normal cooldown reduction. Neither resets the other timer.
+
+## 19 December 2026 — Earth Surge trial in #957
+
+Stop 50 units short of the target, or stay in place if already closer. Use the existing immediate rush movement with a stone trail. Each landed hit deals the full ranked 300% Power + 20, interrupts a live eligible special preparation without suppression and applies one 10% Weaken stack for 3–6.5 seconds. The critical duration bonus now extends Weaken. The 90° cone extends 120 units beyond the primary. Any successful impact refreshes 25% movement Haste for 2–3.4 seconds. No required follow-up.
+
+## 19 December 2026 — Uncapped Wither (#957)
+
+Joel removed flat Wither damage caps from Sour Note, Rotten Chorus and Arcane Compression. Each successful application uses the victim's maximum HP. Across ranks 1–8 use 3–5% for Sour Note and 5–8% for Rotten Chorus and Arcane Compression, spread over each effect's lifetime. Retain the Rogue's minimum of 3, independent application timers, encounter protection, cleansing and existing damage modifiers. Healing suppression remains limited to 100%.
+
+## Mage Skill 5 · Implosion and Force Wave · 19 December 2026 (#957)
+
+Joel chose Implosion for the tap. Damage first, then pull surviving enemies hit toward the selected enemy's original position. Keep Concussion. Charged Force Wave still pushes away from the Mage. Both radii grow from 370 to 440 by 10 per upgrade.
+
+Trial tuning for review retains 480 casting range and caps of six and eight respectively. Pull 85% of the gap, stopping at least 24 units from the center. Critical distance can tighten the group. Honor normal blocks, terrain, leashes and control resistance. No extra enemy-on-enemy damage. Joel approved independent recovery. Implosion takes 9 seconds and Force Wave takes 15 seconds before reductions.
+
+## 19 December 2026 — Mage Skill 4 and later redesign (#957)
+
+Joel reaffirmed additive vulnerability as an intentional party reward. At rank 8, Arcane Fracture adds 25.5%, Arcane Rupture 30.5% and Arcane Cataclysm 39% to damage taken by the same affected enemy. Preserve the 95% overlap, independent durations and form cooldowns. The payoff must last long enough for follow-up attacks. Apply each effect after its own successful hit. No numerical change requested.
+
+Continue the present Mage pass for practical needs, then Ranger and Rogue. Reserve the deeper Mage redesign for after the other classes and enemy balance, informed by personal play beyond Greenwood. It will likely fall after v0.9.2 and is not a release gate. Her intended identity is ingenuity through spells that solve actual encounter problems. See [earlier playthrough decision](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/778) and [#303](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/303). No replacement spells or enemy changes authorized here.
+
+## 19 December 2026 — Mage Silence Field (#957)
+
+The Mage and all companions in the field share a single 0.75-second Silence window from release. Leaving ends exposure. Reentry only uses the remaining window. A new arrival after recovery is unaffected. Enemies stay affected inside for the full field lifetime. While silenced, both sides defer unfinished special preparations and cannot start new specials or heals. A companion resumes the same charge with the remaining time and target, subject to ordinary interruption, survival, target and lifecycle checks. Basic attacks remain available to actors free to act. Preserve existing cooldown recovery, ongoing healing, launched projectiles and Spell Interrupt eligibility. See the [Part Two handoff](HERO_SKILLS_PART_TWO_20261219.md).
+
 ## 17 December 2026 — Beginner Paladin Skill 1 and deliberate approach (#934)
 
 Owner reopens Skill 1 after beginner play. Radiant Strike: projectile reach 190 distinct from sword 120, 2s base recovery, eligible-contact native Concussion 1.5–2.9s. Radiant Cross: 5s independent recovery, selected eligible enemy first even out of reach, otherwise nearest eligible visible foe; deliberate approach until effective footprint, no cooldown on cancelled or no lawful target. Manual movement cancels approach for deliberate skills; preserve native navigation, queued movement safeguards, passive basic and reactive behavior. Earlier target-free/no-pursuit proposals superseded. Existing damage, preparation, geometry, protections retained; Slow separate #940, mana disabled. [Governing handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) records source and validation. No release authority.
@@ -87,7 +131,7 @@ Owner-approved town protections prioritize the public buildings used by the hero
 Historical approval, fulfilled by merged and published dev.303 ([exact-main Pages #49752164840](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49752164840)). Owner accepted the reviewed [PR #943](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/943) candidate and authorized its narrow merge/publication after documentation reconciliation and passing release checks. The intended visual balance is believable full weapon movement conveyed through restrained, style-aware strokes on the existing static sprites. Preserve native three-step Paladin combo and landed-only contact, wall-clipped Radiant Cross, swept Cross Cleave/Holy Cleave, distinct hostile/pet/Charmed materials and physical Archer/Ranger projectile flight; no placeholder outline wedges, detached beams or false hit markers. No skeletal animation redesign, class rebalance, new mechanics or save change is authorized. Controlled desktop/phone browser captures are not physical-device or sustained autonomous combat acceptance. Preserve existing evidence and regenerate temporary frames as needed; do not assign the owner screenshot management. #934 was paused at that checkpoint and has since resumed independently; it requires overlap reconciliation before its own integration. This specific approval is not general permission for other merges or publications.
 
 
-> **19 December 2026 — #934 Part One.** Merge and publication are on hold until Joel explicitly resumes them. Preserve implemented work across all four classes. Further collaborative Mage, Ranger and Rogue reviews belong to a later PR. Do not open it now. The [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) governs deferred gameplay evaluation, author acceptance and validation. Keep #638 parked and preserve the Greenwood companion deferral.
+> **19 December 2026 — #934 Part One.** Merge and publication are on hold until Joel explicitly resumes them. Preserve implemented work across all four classes. The owner opened #957 separately for further collaborative Mage, Ranger and Rogue reviews. The [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) governs deferred gameplay evaluation, author acceptance and validation. Keep #638 parked and preserve the Greenwood companion deferral.
 
 > **14 December 2026 — Mage vulnerability amendment:** owner explicitly approves additive stacking of Arcane Fracture, Rupture and Cataclysm. Each technique refreshes/expires independently. Skill 4 forms recover independently so all three can overlap through ordinary play; the subsequent tactical-form amendment extends independent recovery to the explicitly classified pairs in the rank-balance workstream; other forms retain shared recovery. See [rank-balance workstream](HERO_SKILL_RANK_BALANCE_20261214.md). This supersedes earlier nonstacking Mage guidance only.
 

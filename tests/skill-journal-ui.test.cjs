@@ -40,6 +40,10 @@ for (const language of ['en', 'es'])
             c.children[0]?.textContent === t('Tap', 'Normal') ||
             c.children[0]?.textContent === t('Charged', 'Cargada'),
         );
+      if (cls === 'mage' && slot === 3) {
+        assert(text(host).includes(t('Party silence', 'Silencio del grupo')));
+        assert(text(host).includes(t('The Mage and companions recover', 'La maga y sus compañeros se recuperan')));
+      }
       assert(host.classList.contains('skill-reference'));
       assert.equal(sections.length, 2, 'each form has a separate readable section');
       for (const [i, form] of ['tap', 'charge'].entries()) {
@@ -60,6 +64,7 @@ for (const language of ['en', 'es'])
       back();
       click(t('Using skills', 'Usar habilidades'));
       assert(text(host).includes(t('before enemy defenses', 'antes de defensas')));
+      assert(text(host).includes(t('Six seconds out of combat', 'seis segundos fuera de combate')));
       back();
       back();
       assert(!host.classList.contains('skill-reference'), 'normal menus reset structured content');
@@ -104,6 +109,57 @@ for (const language of ['en', 'es'])
       text(e.get('modal-description')).includes(Ref.value(Ref.describe(g, 1).tap.metrics[1])),
       'journal refreshes actual newly trained output',
     );
+    if (cls === 'mage') {
+      const host = e.get('modal-description');
+      const Archive = require('../src/prototype/archive.js');
+      journal();
+      click(t('Combat conditions', 'Estados de combate'));
+      for (const [name, brief] of Archive.conditionTopics(Campaign.rules)) {
+        click(t(name, Archive.translateArchiveLabel(name)));
+        assert(text(host).includes(t(brief, Archive.translateArchive(brief))), name);
+        back();
+      }
+      // Walk the native teacher menus with controlled rescues and funds.
+      g.hero.skills.fill(0);
+      g.hero.skills[0] = 1;
+      g.hero.gold = 100000;
+      for (const [family, catalog] of Object.entries(Campaign.rules.teachers)) {
+        s.Prototype.closeMenu();
+        g.s.keys[family] = true;
+        if (!g.s.rescued[family]) assert(g.rescue(family));
+        g.enter(g.boss(family).region);
+        const teacher = g.zone().npcs.find(n => n.kind === 'teacher' && n.family === family);
+        Object.assign(g.hero, { x: teacher.x, y: teacher.y });
+        e.get('touch-interact-button').click();
+        click(t('Hero skills', 'Habilidades del personaje'));
+        for (const [position, slot] of catalog.train.entries()) {
+          for (let rank = g.hero.skills[slot - 1]; rank < catalog.maxRank; rank++) {
+            const gold = g.hero.gold, fee = g.skillTrainingCost(slot, rank);
+            const button = e.get('modal-actions').children[position];
+            assert(!button.disabled, family + '/' + slot);
+            button.click();
+            const preview = text(host);
+            const localized = value => t(value, value.replaceAll('% bonus', '% adicional')
+              .replaceAll('% max HP', '% de los PV máximos'));
+            if (!rank) {
+              const info = Ref.describe(g, slot, 1);
+              for (const form of [info.tap, info.charge])
+                for (const metric of form.metrics) assert(preview.includes(localized(Ref.value(metric))), metric.label);
+            } else {
+              for (const block of Ref.changes(g, slot))
+                for (const row of block.rows) assert(preview.includes(localized(row.value)), row.label);
+            }
+            if (language === 'es')
+              assert(!/\b(Range|Chainstorm|Frost Burst|Silence Field|Arcane Rupture)\b/.test(preview), preview);
+            assert.equal(g.hero.gold, gold);
+            e.get('modal-actions').children[0].click();
+            assert.equal(g.hero.skills[slot - 1], rank + 1);
+            assert.equal(g.hero.gold, gold - fee);
+          }
+        }
+      }
+      assert(g.hero.skills.every(rank => rank === 8));
+    }
   }
 if (!hadRogue) {
   delete Campaign.classes.rogue;

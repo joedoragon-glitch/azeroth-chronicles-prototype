@@ -66,3 +66,9 @@ Per-design references and current sprite decisions are updated in the same chang
 Spawn audit: four original dev.137 seed controls retain 49/49 native outdoor IDs (48 ordinary enemies and Ridge Tyrant), with clear relocated homes and unchanged night/leave/return/reload counts. Both scheduled ringleaders and TRUE Ridge spawn on valid ground. Pending bases now reuse their original monster’s migrated home, preserving counts and timers. Evidence: `tools/visual-review/highlands-dev138/spawn-checks.json`.
 
 The owner then requested the complete procedural Treasury interior overhaul. [Crag’s defended household](HIGHLANDS_TREASURY_DEV138.md) records the authored layout, original seven-defender roster, defensive cover/crossfire, native 150% review and saved recovery/quest progress. This is a possible quality pilot for future Treasuries; the other interiors are outside this update.
+
+## Candidate in PR #968, 19 December 2026
+
+The western bank now joins successive shoreline segments. The snowmelt channel follows the existing banks with one water surface and short moving highlights. All three crossings retain their openings. Two loose racks and a supply stack stand on the approaches. The packhold landmark owns the cave mouth, while the separate wolf bedding and broken walls frame the site. Silver and copper retain separate mine entrances. Only mounted Crown direwolf troops receive the revised rider art.
+
+The four interregional transport pairs must match in both directions. Check with `node tests/regional-crossings.test.cjs` for the Canvas pairs, crossings and restored Marches toll balance. The toll is now on the east approach. Run `node tests/environment-liquid-motion.test.cjs` for channel motion and static backing separation. Native captures do not establish physical iPhone or live Pixi acceptance. Publication remains on hold.

@@ -63,12 +63,10 @@ const copy = (v) => structuredClone(v),
             a.managedBy===undefined &&
             a.credits?.author?.includes('SIBDLP') &&
             a.credits?.license?.includes('CC0')
-          : id === 'millhaven-chamber'
-            ? a.kind === 'music' &&
-              a.managedBy === 'millhaven-owner-approved-candidate-b' &&
-              a.creationMethod === 'original-theme-source-derived-synthesized-recording' &&
-              a.sourceScore === 'src/prototype/audio-catalog.js' &&
-              a.sha256 === '11a6aeb67001e5d1deb2b4aa0c04af39f6a922d5ce104c0edf88990d73e3373d'
+          : id in require('../tools/audio/title-town-revisions.json')
+            ? a.kind === 'music' && a.managedBy === 'approved-masters' &&
+              a.creationMethod === 'approved-chamber-arrangement' &&
+              a.sourceScore === 'tools/audio/title-town-revisions.json'
             : a.managedBy ===
               (a.kind === 'ambience'
                 ? 'environment-book'

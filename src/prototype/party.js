@@ -1084,7 +1084,7 @@
           !this.s.recallActive &&
           observation &&
           !observation.interrupted &&
-          !(this.mageSilenceActive(u) || this.concussionActive(u)) &&
+          !this.concussionActive(u) &&
           this.companionSafeContribution(u, prepared, 2)
         ) {
           state.contributing = true;
@@ -1973,7 +1973,6 @@
           unit: u,
           zone: this.zoneId,
           targetId: target.id,
-          readyAt: this.partyChargeState(u).readyAt,
         });
         this.event('companionChargeStart', {
           source: u.id,
@@ -2107,6 +2106,7 @@
         return true;
       }
       resolveCompanionCharges() {
+        this.syncSilencedCompanionCharges();
         const z = this.zone();
         for (const [id, pending] of this._companionCharges || []) {
           const u = pending.unit,
@@ -2119,7 +2119,6 @@
             u.hp > 0 &&
             !u.deathRollHeld &&
             !u.keeperHeld &&
-            !this.mageSilenceActive(u) &&
             !this._tacticalScatter?.has(u.id) &&
             !this.peace &&
             (!this.companionSurvivalMode(u) ||
@@ -2133,7 +2132,7 @@
             this.clearPartyCharge(u);
             continue;
           }
-          if ((this.concussionActive(u) && !this.reserveControlRoll(u, 'skill2Cd')) || this.partyChargeNow() + 1e-9 < pending.readyAt) continue;
+          if (observation.pausedAt != null || (this.concussionActive(u) && !this.reserveControlRoll(u, 'skill2Cd')) || this.partyChargeNow() + 1e-9 < observation.readyAt) continue;
           const selected = z.enemies.find(
             (foe) =>
               foe.id === pending.targetId &&
@@ -4307,7 +4306,7 @@
               pending.unit !== u ||
               !observation ||
               observation.interrupted ||
-              (this.mageSilenceActive(u) || this.concussionActive(u))
+              this.concussionActive(u)
             ) {
               this._companionCharges.delete(u.id);
               this.clearPartyCharge(u);

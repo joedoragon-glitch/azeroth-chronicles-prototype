@@ -23,7 +23,7 @@ assert.deepEqual(Object.keys(revisions).sort(),
   ['action-vale', 'night-vale', 'place-vale', 'settlement-vale']);
 const thorn = require('../tools/audio/thornfang-revisions.json').revisions;
 assert.deepEqual(Object.keys(thorn).sort(), ['boss-thorn', 'boss-thorn-true']);
-const currentRevisions = {...revisions, ...thorn};
+const currentRevisions = {...revisions, ...thorn, ...require('../tools/audio/title-town-revisions.json')};
 for (const {id, sha256} of evidence.recordings) {
   if (currentRevisions[id]) assert.equal(currentRevisions[id].previous, sha256, id);
   assert.equal(manifest.assets[id].sha256, currentRevisions[id]?.sha256 || sha256, id);
@@ -81,7 +81,7 @@ async function main() {
     assert.equal(title.id, 'title');
     assert.equal(title.voices, 1);
     assert.equal(title.paused, false);
-    assert(title.duration > 40 && title.duration < 43,
+    assert(title.duration === 48,
       'actual recorded theme plays at title, not the old 22s prototype');
 
     // Suppress only the app's repeat frame selection so the same live audio
@@ -168,7 +168,7 @@ async function main() {
       c.night = () => true;
       Object.assign(c.hero, {x:rest.x,y:rest.y});
       tick();
-      await wait(() => a.recordedScore?.id === 'millhaven-chamber');
+      await wait(() => a.recordedScore?.id === 'millhaven-night');
       const town = a.recordedScore;
       await wait(() => a.ctx.currentTime > town.at + .6);
       tick();
@@ -193,13 +193,13 @@ async function main() {
       tick();
       const phaseError = day.voices[0].offset - day.voices[0].osc.loopStart -
         (day.at - night.at) % day.duration;
-      return {selection, quiet, kept, beats:(night.at-town.at)*92/60, phaseError,
+      return {selection, quiet, kept, townBpm:town.bpm, phaseError,
         synchronized:day.voices[0].offset === day.voices[1].offset};
     });
     assert.equal(travel.selection, 'night-vale');
     assert.equal(travel.quiet, 0);
     assert(travel.kept && travel.synchronized);
-    assert(Math.abs(travel.beats - Math.round(travel.beats)) < 1e-6);
+    assert.equal(travel.townBpm, 68);
     assert(Math.abs(travel.phaseError) < 1e-6);
     console.log('PASS Greenwood exit, combat and dawn', travel);
     const normal = await feed('crypt',{family:'crypt',form:'normal'});
@@ -305,7 +305,7 @@ async function main() {
     await context.close();
 
     // Separate focused offline run in the *same* Chromium process. This uses
-    // the actual new 147-asset PWA service worker and a completely fresh
+    // the actual new 149-asset PWA service worker and a completely fresh
     // browser cache: no mocked network or synthetic audio fixtures.
     const offlineContext = await browser.newContext({viewport:{width:1024,height:800},
       serviceWorkers:'allow'});
@@ -356,7 +356,7 @@ async function main() {
     });
     assert.equal(cachedAudio.version,'azeroth-app-v'+require('../package.json').version,
       'the offline soundtrack must belong to this exact draft build');
-    assert.equal(cachedAudio.audio,149, 'all 148 recordings plus manifest must be cached');
+    assert.equal(cachedAudio.audio,150, 'all 149 recordings plus manifest must be cached');
     assert(cachedAudio.complete>180,'game must have its offline scripts/assets as well');
     await offlineContext.setOffline(true);
     await offlinePage.reload({waitUntil:'domcontentloaded',timeout:30000});
@@ -368,7 +368,7 @@ async function main() {
       Prototype.audio.recordedScore?.id==='title',null,{timeout:30000});
     const off = await offlinePage.evaluate(async () => {
       const a=Prototype.audio,store=await a.assetsForRecordings();
-      const ids=['place-vale','boss-crypt','finale','env-highlands-autumn'];
+      const ids=['title','millhaven-chamber','millhaven-night','place-vale','boss-crypt','finale','env-highlands-autumn'];
       const out={};
       for(const id of ids){
         const item=await store.load(id);
@@ -379,7 +379,7 @@ async function main() {
     assert(Object.values(off.loaded).every(x=>x.duration>20 && x.channels>=1));
     assert(off.cache.decodedBytes<=off.cache.decodedBudget);
     assert.equal(off.audioError,null);
-    console.log('PASS Phase7 single-Chromium offline real PWA: 148 cached recorded assets + manifest, offline reload, Title playback and representative new music/ambience hash+decode; no network');
+    console.log('PASS Phase7 single-Chromium offline real PWA: 149 cached recorded assets + manifest, offline reload, Title playback and representative new music/ambience hash+decode; no network');
     console.log(JSON.stringify({cachedAudio,offline:off,heard:false,deviceVerified:false}));
     await offlineContext.close();
   } finally {

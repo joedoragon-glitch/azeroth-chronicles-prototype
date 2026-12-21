@@ -1140,7 +1140,7 @@
     },
     march: {
       'night-site':
-        'Lantern Shore is the southern mangrove coast and ferry departure. The Lantern Wraiths study and sort records here between visits to the Keeper’s Archive. Their lamps mark the old shore watch. At night the ferryman waits until the Wraiths are cleared; daylight opens the crossing again.',
+        'Lantern Shore is the southern mangrove coast and ferry departure. At night the ferryman waits until the Wraiths are cleared; daylight opens the crossing again.',
       'bridge-lake':
         'Reedport fish and paper for the Keeper’s Archive travel along this Crown-maintained causeway. Lantern Wraiths help preserve records and take care with their lamps; the Archive’s flooding remains unexplained.',
     },
@@ -1505,9 +1505,9 @@
     ['west-levy-water-inlet-service', 315, 1710, 45, 'crown-water-inlet'],
     ['crownwatch-water-tower', 1150, 545, 48, 'crown-water-tower'],
     ['ash-refuge-water-tower', 332, 2158, 45, 'crown-water-tower'],
-    ['east-service-water-tower', 2980, 2700, 48, 'crown-water-tower'],
+    ['east-service-water-tower', 2890, 2670, 48, 'crown-water-tower'],
     ['public-geothermal-bathhouse', 1039, 672, 72, 'crown-bathhouse'],
-    ['cool-west-bank-heat-exchanger', 1155, 818, 25, 'crown-bath-exchanger'],
+    ['cool-west-bank-heat-exchanger', 1060, 895, 25, 'crown-bath-exchanger'],
     ['southwest-covered-wastewater-service', 450, 3257, 53, 'crown-wastewater-house'],
   ];
   const crownDistricts = [
@@ -2073,17 +2073,14 @@
       [480, 305, 'supply-stack', 0, 'scornfang-relocation-inventory'],
     ],
     'supply-march': [
-      [165, 690, 'mire-pool', 0],
       [275, 205, 'fish-rack', 18],
       [690, 205, 'reed-nest', 26],
       [665, 500, 'shell-hoard', 22],
-      [175, 445, 'drift-seat', 18],
-      [785, 760, 'boss-chest', 20],
-      [360, 700, 'mud-nest', 0],
+      [105, 495, 'drift-seat', 18],
+      [680, 810, 'boss-chest', 20],
+      [315, 785, 'mud-nest', 0],
       [470, 205, 'fishing-net', 0],
-      [560, 690, 'wallow', 0],
-      [745, 405, 'bone-pile', 0],
-      [330, 460, 'sleep-roll', 0],
+      [562, 116, 'bone-pile', 0],
     ],
     'supply-highlands': [
       [160, 350, 'ridge-hearth', 18, 'household-hearth'],
@@ -2735,13 +2732,13 @@
     quest('sites', null, ['fortress-gate']),
   ];
   for (const [index, family] of [
-    [0, 'thorn'],
     [6, 'mire'],
     [12, 'ridge'],
     [18, 'warlord'],
     [26, 'cindermaw'],
   ])
     quests[index].clear = 'field-' + family;
+  quests[2].clear = 'field-thorn'; // Treasury courtyard, independent of Mira.
   quests[29].requiresRescues = ['cindermaw', 'citadel'];
   // The renderer and collision engine share these exact boundaries and crossing gaps.
   const barriers = [
@@ -2753,35 +2750,35 @@
         [1660, 1840],
       ],
     },
-    { kind: 'water', bounds: [1120, 1690, 1450, 2070], gaps: [[1710, 1850]] },
+    { kind: 'water', bounds: [1120, 1690, 1450, 2070], gaps: [[1738, 1822]] },
     {
       kind: 'water',
       bounds: [1500, 2230, 0, 3400],
       gaps: [
-        [840, 1060],
-        [2180, 2420],
-        [2870, 3090],
+        [908, 992],
+        [2258, 2342],
+        [2958, 3042],
       ],
     },
     {
       kind: 'ravine',
       bounds: [1400, 1510, 0, 3400],
       gaps: [
-        [630, 870],
-        [2070, 2250],
+        [708, 792],
+        [2118, 2202],
       ],
     },
     {
       kind: 'lava',
       bounds: [1300, 1410, 0, 3800],
       gaps: [
-        [850, 1150],
-        [2260, 2510],
+        [958, 1042],
+        [2358, 2442],
       ],
     },
   ];
   // Shared bank geometry: collision and painting read this exact function.
-  // Bridge throats retain their established position and full deck width.
+  // The flat decks cover the road and a narrow binding along each edge.
   const channelProfiles = [
     { bend: 25, width: 0.12 },
     { bend: 68, width: 0.16, endCap: 150 },
@@ -2929,7 +2926,7 @@
         y2: 1500,
         gaps: [[980, 1160]],
       },
-      { kind: 'orrery', x: 1850, y: 3150, r: 70 },
+      { kind: 'orrery', x: 1930, y: 2930, r: 70 },
     ],
   ];
   const landforms = [
@@ -3098,14 +3095,15 @@
         ].map(([x, y]) => ({ x, y })),
         bankCount: 33,
       },
-      dock: { x1: 1705, x2: 1840, y1: 2730, y2: 2920 },
+      dock: { x1: 1728, x2: 1818, y1: 2750, y2: 2878 },
       arrival: { x: 1770, y: 2770 },
       // Keep the vessel in the tidal water beside the dock's outer corner.
-      boat: { x: 1900, y: 2940 },
+      boat: { x: 1888, y: 2928 },
+      vessel: { x: 1985, y: 2935 },
       boardwalk: [
         { x: 1830, y: 2410 },
         { x: 1770, y: 2730 },
-        { x: 1770, y: 2860 },
+        { x: 1770, y: 2751 },
       ],
       shore: { x: 1770, y: 2800 },
       name: 'Lantern Shore Ferry',
@@ -3154,11 +3152,11 @@
   }
   // Ferries use harbors; inbound overland arrivals use rear town stands, not outbound departures.
   const travelArrivalStands = {
-    march: { x: 145, y: 1380 },
+    march: { x: 285, y: 1305 },
     frontier: { x: 155, y: 615 },
   };
   const travelArrivals = {
-    'vale>march': { transportId: 'return', dx: 95, dy: 30 },
+    'vale>march': { transportId: 'return', dx: 104, dy: -104 },
     'march>vale': { transportId: 'outbound', dx: 95, dy: 25 },
     'march>highlands': { x: 425, y: 1900 },
     'highlands>march': { x: 1770, y: 2770 },
@@ -3167,7 +3165,7 @@
     'frontier>crown': { transportId: 'crown-travel-frontier-return', dx: 95, dy: 50 },
     'crown>frontier': { transportId: 'outbound', dx: 95, dy: 25 },
     'crown>highlands': { transportId: 'outbound', dx: 95, dy: 25 },
-    'crown>march': { transportId: 'return', dx: 95, dy: 30 },
+    'crown>march': { transportId: 'return', dx: 104, dy: -104 },
     'crown>vale': { transportId: 'outbound', dx: 95, dy: 25 },
   };
   const dungeonWorkstations = {
@@ -3202,7 +3200,7 @@
       [2000, 2180, 'woodpile', 'estate-approach'],
       [2120, 2240, 'tool-rack', 'estate-approach'],
       [2240, 2180, 'supply-stack', 'estate-approach', 'construction'],
-      // A tiny working grove south of Orchard Hamlet; the named abandoned orchard stays wild.
+      // A tiny working grove south of Gardener Hamlet; the named abandoned orchard stays wild.
       [840, 1040, 'fruit-tree', 'hamlet-orchard'],
       [910, 1040, 'fruit-tree', 'hamlet-orchard'],
       [840, 1110, 'fruit-tree', 'hamlet-orchard'],
@@ -6286,6 +6284,7 @@
     // Hostile Dizzy hits hinder hero/companion casting more than sustained Mage frost
     // hinders enemy skills; both use the same temporary recovery mechanic.
     slowRecoveryMultiplier: 0.65,
+    enemyDizzyMaxStacks: 6,
     enemySlowRecoveryMultiplier: 0.85,
     // Flat duration adjustment applies to every successful Slow application.
     slowDurationBonusSeconds: 0.25,
@@ -6629,8 +6628,11 @@
         recoveryStep: 0.2, projectileSpeed: 2000,
       },
       frostBolt: { slow: 2, slowStep: 0.25 },
-      magicShot: { damage: 3, flatDamage: 20, recovery: 3, slow: 2, slowStep: 0.25 },
-      forcePulse: { push: 90, pushStep: 10 },
+      earthSurge: {
+        damage: 3, flatDamage: 20, recovery: 3, landing: 50, radius: 120, halfAngle: Math.PI / 4,
+        haste: 2, hasteStep: 0.2, weaken: 3, weakenStep: 0.5,
+      },
+      implosion: { range: 480, pullFraction: 0.85, spacing: 24 },
       silence: { radius: 165, radiusStep: 10, duration: 2, durationStep: 0.3, casterDuration: 0.75 },
       fracture: {
         range: 480,
@@ -6716,7 +6718,10 @@
       },
     },
     mage: {
-      normal: { radius: 210, radiusStep: 5, maxTargets: 5, primaryDamage: 6, splashDamage: 3.5 },
+      normal: {
+        duration: 5, durationStep: 0.5, reduction: 0.4, reductionStep: 0.03,
+        dizzy: 1.5, dizzyStep: 0.1,
+      },
       charged: {
         radius: 260,
         radiusStep: 10,
@@ -6773,7 +6778,8 @@
     },
     6: {
       paladin: { radius: 120, radiusStep: 4, damage: 3.4, push: 100, pushStep: 10 },
-      mage: { damage: 5.0, recovery: 7, slow: 2.5, slowStep: 0.35 },
+      mage: { damage: 5.0, recovery: 7, range: 90, dotFraction: 0.05, dotGrowth: 0.03,
+        seconds: 3, secondsStep: 0.5, antiHeal: 0.30, antiHealStep: 0.10 },
       ranger: { arrows: 3, damage: 4.2, push: 150, pushStep: 10 },
     },
     7: {
@@ -6832,11 +6838,11 @@
     4: Object.freeze({
       tap: Object.freeze({
         range: 225, radius: 225, cap: 3, seconds: 8,
-        dotFraction: 0.03, dotCap: 80, antiHeal: 0.30, healFraction: 0.06, incomingHealing: 0.15,
+        dotFraction: 0.03, antiHeal: 0.30, healFraction: 0.06, incomingHealing: 0.15,
       }),
       charged: Object.freeze({
         range: 280, radius: 280, cap: 4, seconds: 12,
-        dotFraction: 0.05, dotCap: 120, antiHeal: 0.45, healFraction: 0.10, incomingHealing: 0.25,
+        dotFraction: 0.05, antiHeal: 0.45, healFraction: 0.10, incomingHealing: 0.25,
       }),
     }),
     3: Object.freeze({
@@ -7181,7 +7187,7 @@
       projectileSpeedMultiplier: 1.3,
       compoundHalfSize: 190,
       // Global outdoor garrison pursuit leeway, derived from position (no saved timer).
-      outdoorLeeway: 160,
+      outdoorLeeway: 200,
       interiorZones: ['abyss', 'citadel', 'side-highlands-signal', ...supplyRooms.map((r) => r.id)],
       outdoorAreas: [
         {

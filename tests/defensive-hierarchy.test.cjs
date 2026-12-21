@@ -23,9 +23,9 @@ function scene(cls) {
   return { g, h, u, e };
 }
 function loss(g, unit, amount = 100, impact = false) {
-  const before = unit.hp;
+  const before = g.targetHp(unit);
   assert(g.hitParty(unit, amount, 0, null, true, null, impact));
-  return before - unit.hp;
+  return before - g.targetHp(unit);
 }
 for (const cls of Object.keys(Campaign.classes)) {
   const { g, h, u, e } = scene(cls);
@@ -42,16 +42,16 @@ for (const cls of Object.keys(Campaign.classes)) {
     h.shieldStance = 8;
     h.shieldRank = 1;
     near(loss(g, h), 19.6);
-    const hp = h.hp;
+    const hp = g.targetHp(h);
     g.hitParty(h, 1);
-    near(hp - h.hp, 3 * 0.8 * 0.7 * 0.35);
+    near(hp - g.targetHp(h), 3 * 0.8 * 0.7 * 0.35);
     h.shieldStance = 0;
   }
   // No native enemy ward grant. Probe the shared branch with a synthetic layer.
-  const before = e.hp;
+  const before = g.targetHp(e);
   g.applyWard(e, 'fixture', 0.2, 105);
   assert(g.damage(e, 10));
-  near(before - e.hp, 8);
+  near(before - g.targetHp(e), g.enemyDamageAfterArmor(e, 10) * 0.8);
   g.s.time = 105;
   near(loss(g, u), 70);
   g.applyWard(u, 'first', 0.1, 110);
@@ -154,6 +154,8 @@ for (const rank of [1, 4, 8]) {
     const res = charged ? 0.30 + 0.04 * steps : 0.20 + 0.03 * steps;
     const dur = charged ? 7 + 0.75 * steps : 5 + 0.5 * steps;
     assert(g.cast(8, e.id, charged));
+    g.advanceOathHeals(h, charged ? 5 : 3);
+    g.advanceOathHeals(u, charged ? 5 : 3);
     near(h.hp, 400 + 1000 * (charged ? 0.20 + 0.015 * steps : 0.15 + 0.01 * steps));
     near(u.hp, 400 + 1000 * (charged ? 0.12 + 0.015 * steps : 0.08 + 0.01 * steps));
     near(remote.hp, remoteHp);
@@ -188,7 +190,7 @@ for (const rank of [1, 4, 8]) {
   h.skills[7] = 8;
   g.heroCooldownReduction = () => 0.2; // arithmetic fixture, not earned training
   assert(g.cast(8, e.id, true));
-  near(h.cd[7], 11.2); near(h.chargedCd[7], 16);
+  near(h.cd[7], 0); near(h.chargedCd[7], 16);
   // Advance exactly the ordinary recovery; use native casts, no independent ward injection.
   g.s.time += 11.2; h.cd[7] = 0; h.chargedCd[7] -= 11.2;
   assert(g.cast(8, e.id, false));
@@ -445,15 +447,15 @@ console.log('PASS eligible boss special target selection and native exceptions')
   g.rollSkillBlock = () => .999;
   g.applyWeaken(h, 3, 5);
   g.applyWeaken(u, 2, 5);
-  let before = e.hp;
+  let before = g.targetHp(e);
   assert(g.damage(e, 100, 'hero'));
-  near(before - e.hp, 70);
-  before = e.hp;
+  near(before - g.targetHp(e), g.enemyDamageAfterArmor(e, 70));
+  before = g.targetHp(e);
   assert(g.damage(e, 100, u.id));
-  near(before - e.hp, 80);
+  near(before - g.targetHp(e), g.enemyDamageAfterArmor(e, 80));
   g.s.time += 5;
-  before = e.hp;
+  before = g.targetHp(e);
   assert(g.damage(e, 100, 'hero'));
-  near(before - e.hp, 100);
+  near(before - g.targetHp(e), g.enemyDamageAfterArmor(e, 100));
 }
 console.log('PASS delayed Ash Carapace, cleanse boundaries and native party Weaken contacts');

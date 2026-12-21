@@ -202,6 +202,8 @@
             delete e.idleWanderTarget;
             delete e.idleWanderWait;
             delete e.rogueDustCoverUntil;
+            delete e.dizzy;
+            delete e.dizzyStacks;
             e.returning = 0;
             if (e.hp > 0 && !e.neutral) {
               if (
@@ -839,6 +841,8 @@
             )
               throw Error('Invalid Thornfang retreat');
             delete e.rogueDustCoverUntil;
+            delete e.dizzy;
+            delete e.dizzyStacks;
             delete e.supportHeal;
             delete e.supportHealCd;
             delete e.areaHeal;
@@ -1179,8 +1183,9 @@
                 family = D.bosses.find((b) => b.region === id && b.kind === 'field')?.id;
               if (
                 regionIndex < 0 ||
-                !['field', 'resource'].includes(m.type) ||
-                m.id !== (m.type === 'field' ? 'field-' + family : 'resource-' + id) ||
+                !(m.type === 'treasury' && id === 'vale' && m.id === 'field-thorn') &&
+                  (!['field', 'resource'].includes(m.type) ||
+                  m.id !== (m.type === 'field' ? 'field-' + family : 'resource-' + id)) ||
                 typeof m.cleared !== 'boolean' ||
                 !Array.isArray(m.trapPosts) ||
                 m.trapPosts.length > 2
@@ -1196,7 +1201,9 @@
               }
             }
           }
-          if (!Array.isArray(z.props) || z.props.length > 512) throw Error('Invalid zone assets');
+          // Dark Crown's expanded defenses use 540 props. Keep a bounded
+          // per-region allowance independent of resources and player buildings.
+          if (!Array.isArray(z.props) || z.props.length > 640) throw Error('Invalid zone assets');
           for (const f of ['nodes', 'buildings'])
             if (!Array.isArray(z[f]) || z[f].length > 300) throw Error('Invalid zone assets');
           if (!z.packTimers || typeof z.packTimers !== 'object') throw Error('Invalid pack timers');
@@ -1600,6 +1607,12 @@
             c.roadNetwork(z);
             c.marchCoastalLayout(z);
             c.lanternShoreLayout(z);
+            c.marchSceneryLayout(z);
+            // Early #968 review saves used a tighter turn beside the Treasury.
+            if (z.marchFortVersion === 1) {
+              const approach = z.roads.find((r) => r[0]?.x === 2520 && r[0].y === 520);
+              if (approach?.[1]?.x === 2650 && approach[1].y === 760) approach[1].x = 2620;
+            }
           }
           z.props = z.props.filter(
             (p) =>

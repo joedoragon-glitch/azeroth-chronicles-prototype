@@ -233,7 +233,7 @@
     )
       return false;
     return (
-      /(?:^|[-_])(?:house|cottage|workshop|smithy|hut|lodge|hall|tower|watchhouse|watchpost|keep|fort|fortress|gatehouse|barracks|chapel|tent|tree|mangrove|wall|stonewall|stockade|palisade|rock|boulder|cliff|pillar|statue|shrine|roost|hatchery|forge|furnace|kiln|kennel|gate|arch|ruin|shelf|wardrobe|large|canopy|wagon|cart|stall|screen|supply-stack|weapon-rack)(?:[-_]|$)/i.test(
+      /(?:^|[-_])(?:mint-workbench|house|cottage|workshop|smithy|hut|lodge|hall|tower|watchhouse|watchpost|keep|fort|fortress|gatehouse|barracks|chapel|tent|tree|mangrove|wall|stonewall|stockade|palisade|rock|boulder|cliff|pillar|statue|shrine|roost|hatchery|forge|furnace|kiln|kennel|gate|arch|ruin|shelf|wardrobe|large|canopy|wagon|cart|stall|screen|supply-stack|weapon-rack)(?:[-_]|$)/i.test(
         structure,
       ) ||
       (Number(e.r) >= 16 && !/(?:^|[-_])(?:barrel|crate|post|log)(?:[-_]|$)/.test(structure)) ||
@@ -757,6 +757,8 @@
       return phase;
     }
     function visualPosition(e, p) {
+      if (e.renderKind === 'hero' && game.activeWaterball?.())
+        return { x: p.x, y: p.y - heroArt.waterballLift(game.s.time, reducedMotion()) };
       const actor =
         e.renderKind === 'hero' ||
         e.renderKind === 'ally' ||
@@ -887,7 +889,9 @@
     }
     function spriteHeight(e) {
       const fallback =
-          e.kind === 'keeper' ? 140 : e.kind === 'archive-record' ? 45 : PrototypeVisuals.height(e),
+          e.kind === 'keeper' ? 140 : e.kind === 'archive-record' ? 74 :
+          ['cage-archive', 'archive-restorer'].includes(e.id) ? 93 :
+          e.type === 'boss' && e.family === 'archive' ? 102 : PrototypeVisuals.height(e),
         rescued = !!game.s.rescued[e.family];
       return PrototypeSprites
         ? PrototypeSprites.height(e, game.regionIndex(), rescued, fallback)
@@ -1139,7 +1143,8 @@
       if (littlePlant) { rx = 7; ry = 2; }
       // The farmyard painter now supplies small contact at actual posts and
       // timbers. Generic entity-sized bubbles would double those contacts.
-      const selfGrounded = String(e.greenwoodFacility || '').startsWith('thorn-');
+      const selfGrounded = e.picket || ["sleep-roll","lean-to","highland-wall","crown-wall"].includes(e.structure) || ["supply-entrance","lookout","entrance"].includes(e.id) || e.structure==="stonewall" || e.span || e.tower || e.structure==="highland-stone-house" || e.id === 'archive-ledger' || e.archiveArt || e.furnishingZone || e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
+        (e.stronghold === 'raider-drill-redoubt' && e.structure === 'stockade');
       const treasuryServiceProp = /^stronghold-treasury-yard-prop-/.test(String(e.id || ''));
       if (treasuryServiceProp) { rx = 11; ry = 3; }
       rx *= scale;
@@ -1148,7 +1153,7 @@
       // cannot remain at full daylight strength beneath moonlight/lanterns.
       // Reading the existing daylight phase adds no saved state or new clock.
       const darkness = !game.isDungeon?.() ? game.daylightPhase?.().darkness || 0 : 0;
-      const shadowOpacity = Math.round(16 * (e.greenwoodWall || flatGround || selfGrounded ? 0 :
+      const shadowOpacity = Math.round(16 * (e.greenwoodWall || e.marchSpan || e.marchRail || flatGround || selfGrounded ? 0 :
         treasuryServiceProp ? 0.42 : littlePlant ? 0.30 : 1) *
         (1 - 0.72 * darkness)) / 16;
       const type = e.renderKind,
@@ -1176,6 +1181,7 @@
       return { rx, ry, marker, shadowOpacity };
     }
     function entityShadow(e, p) {
+      if(e.watchExit)return;
       const { rx, ry, shadowOpacity } = groundPresentation(e);
       if (shadowOpacity <= 0) return;
       ctx.save();
@@ -2344,6 +2350,8 @@
         ctx.stroke();
         ctx.restore();
       };
+      if (game.activeWaterball?.())
+        heroArt.waterball(ctx, p, game.activeWaterball(), game.s.time, reducedMotion(), skillEffectsOptimized());
       if (h.immune > 0) guard(p, 29, h.class);
       ward(h, p, 32);
       if (h.class === 'paladin' && (h.shieldStance || 0) > 0) {
@@ -2575,6 +2583,8 @@
           ? { ambientTime: (PrototypeSprites?.timeMs?.() ?? now()) / 1000 }
           : {}),
       };
+      if (renderKind === 'prop') PrototypeVisuals.furnishProp?.(visual, game.zoneId);
+      if (game.zoneId === 'archive' && renderKind === 'prop') PrototypeVisuals.archiveArt.place(visual);
       const registered = PrototypeSprites?.definitionFor?.(
         visual,
         game.regionIndex(),
@@ -2607,16 +2617,7 @@
     }
     function drawKeeperCage(ctx, e, p) {
       if (e.renderKind === 'npc' && e.kind === 'keeper') {
-        // A roomy iron cage, drawn around the visible captive, not a tiny icon.
-        ctx.strokeStyle = '#d4bea0';
-        ctx.lineWidth = 2.5;
-        ctx.strokeRect(p.x - 55, p.y - 112, 110, 144);
-        for (let x = -44; x <= 44; x += 22) {
-          ctx.beginPath();
-          ctx.moveTo(p.x + x, p.y - 112);
-          ctx.lineTo(p.x + x, p.y + 32);
-          ctx.stroke();
-        }
+        PrototypeVisuals.archiveArt.cage(ctx,p);
       }
     }
     function drawPursuitCue(ctx, e, p) {
@@ -2667,7 +2668,8 @@
               renderKind === 'npc' && e.harbor && e.kind === 'transport'
                 ? Campaign.rules?.harbors?.[game.zoneId]?.vessel
                 : null,
-            p = screen(vessel ? { ...e, ...vessel } : e),
+            archiveVisual = renderKind === 'prop' && game.zoneId === 'archive' ? presentEntity(e, renderKind) : null,
+            p = screen(archiveVisual || (vessel ? { ...e, ...vessel } : e)),
             margin = e.harbor ? Math.max(180, 240 * zoom()) : 180;
           if (
             p.x < -margin ||
@@ -2685,10 +2687,11 @@
             (p.x < -20 || p.x > canvas.width + 20 || p.y < -40 || p.y > canvas.height + 30)
           )
             continue;
-          entities.push(presentEntity(e, renderKind));
+          entities.push(archiveVisual || presentEntity(e, renderKind));
         }
       }
       add(z.props, 'prop');
+      if (game.zoneId === 'archive') add(PrototypeVisuals.archiveArt.extras, 'prop');
       // Authored civic terrain has one fixed, depth-sorted body; no saved duplicate prop.
       if (
         game.s.mode !== 'arena' &&
@@ -2726,7 +2729,7 @@
       add(game.activeLivingParty(), 'ally');
       add([game.hero], 'hero');
       if (z.escort) add([{ ...z.escort, icon: '🧑‍🌾', name: 'Supply escort' }], 'ally');
-      entities.sort((a, b) => a.x + a.y - b.x - b.y);
+      entities.sort((a, b) => a.x + a.y + (a.province?70:a.tower?48:0) - b.x - b.y - (b.province?70:b.tower?48:0));
       stats.entitiesDrawn = entities.length;
       return entities;
     }
@@ -3105,7 +3108,7 @@
         drawVisualFx();
         heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
         heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
-        heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
+        heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
         PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
         PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);
@@ -3178,7 +3181,24 @@
             }
         };
         let reused = false;
-        if (cacheGround && !dungeon && !room && groundCache) {
+        const interior = PrototypeVisuals.hasInteriorFloor?.(game.zoneId);
+        if (interior) {
+          // Keep the authored clip on the destination. The cached surface and
+          // direct fallback share world coordinates and exclude actors and walls.
+          const paint = (target, anchor) => {
+            PrototypeVisuals.drawInteriorFloor(target, anchor, game.zoneId, size);
+            stats.floorTilesPainted++;
+          };
+          const cached = cacheGround && groundCache?.draw(ctx, {
+            width: canvas.width,
+            height: canvas.height,
+            origin,
+            scene: z,
+            revision: 'furnished-' + game.zoneId,
+            paint,
+          });
+          if (!cached) paint(ctx, origin);
+        } else if (cacheGround && !dungeon && !room && groundCache) {
           const key = 'terrain:ground:' + ['vale', 'march', 'highlands', 'frontier', 'crown'][i];
           reused = groundCache.draw(ctx, {
             width: canvas.width,
@@ -3193,7 +3213,7 @@
             paint: paintFloor,
           });
         } else groundCache?.clear();
-        for (let x = bounds.x1; x <= bounds.x2; x += 80)
+        if (!interior) for (let x = bounds.x1; x <= bounds.x2; x += 80)
           for (let y = bounds.y1; y <= bounds.y2; y += 80) {
             stats.tileCandidates++;
             const p = screen({ x, y });
@@ -3235,6 +3255,7 @@
             z.crownInheritedDecks || [],
             staticTerrainTimeSeconds,
             omitTerrainMotion,
+            z.props,
           );
         PrototypeVisuals.roads(
           ctx,
@@ -3328,7 +3349,7 @@
           continue;
         const w = worldLabelWidth(name, e);
         const h = namedCompanion(e) ? 20 : 17;
-        const baseY = e.renderKind === 'node' ? anchor.y - 25 : anchor.y - labelHeight(e) - 5;
+        const baseY = e.renderKind === 'node' ? anchor.y - 25 : anchor.y - (e.watchExit?98:labelHeight(e)) - 5;
         let slot = null;
         if (charmedCompanion(e)) {
           // A Charmed nickname stays above the actor, even in a crowd.
@@ -3580,7 +3601,7 @@
       drawVisualFx();
       heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
       heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
-      heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
+      heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
       PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
       PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);
@@ -3636,9 +3657,10 @@
       // Keep carried Wraith lanterns attached to the same idle/bob position
       // Canvas paints. Pixi needs the live presentation point, not just the
       // collision/foot anchor, and the result is in screen pixels.
-      touchActor(x, y) {
+      touchActor(x, y, assist = null) {
         game = getGame();
         let hit = null, best = Infinity;
+        const contacts = assist ? [] : null;
         const consider = (e, kind) => {
           if (e.id == null || (kind === 'enemy' && (e.hp <= 0 || e.neutral))) return;
           const scale = zoom(), foot = screen(e);
@@ -3649,6 +3671,7 @@
           const dx = Math.abs(x - p.x * scale), dy = y - p.y * scale;
           if (dx > Math.max(22, height * 0.38) || dy > 10 || dy < -Math.max(34, height)) return;
           const score = Math.hypot(dx, dy + height * 0.4);
+          if (contacts && kind === 'enemy') contacts.push({ e, score });
           if (score < best) {
             hit = { kind, id: e.id };
             best = score;
@@ -3656,6 +3679,24 @@
         };
         for (const n of game.visibleNPCs()) consider(n, 'npc');
         for (const e of game.zone().enemies) consider(e, 'enemy');
+        // Never expand the hit boxes, override an NPC, or move a direct
+        // center hit. Only a near tie in screen pixels merits a second look.
+        if (contacts?.length > 1 && hit?.kind === 'enemy' && best > 4) {
+          const close = contacts.filter(c => c.score <= best + 6);
+          if (close.length > 1) {
+            const legal = close.filter(({ e }) => !e.returning && !game.attackResetProtected(e) &&
+              game.tacticalDirectTargetable(e) &&
+              Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= Math.min(680, assist.range) &&
+              game.line(game.hero, e));
+            if (legal.length) {
+              const nearest = legal.reduce((a, b) => a.score <= b.score ? a : b);
+              const choices = [nearest.e];
+              for (const c of legal) if (c !== nearest) choices.push(c.e);
+              const target = game.chooseControlTarget(assist.kind, choices, true);
+              return { kind: 'enemy', id: target.id };
+            }
+          }
+        }
         return hit;
       },
       visualPositionFor: (visual) => {
