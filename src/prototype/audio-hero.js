@@ -474,9 +474,12 @@
           const motif = def.motif;
           if (e.class === 'ranger' && [1, 2, 5, 6, 7, 8].includes(slot)) {
             if (flight) {
+              if (motif === 'heartseeker') this.sweep(72, 87, now, .11, .013 * weight, 'triangle');
               this.bowRelease(now, true, weight * (slot === 7 ? 1.2 : 1));
               if (slot === 7) this.sweep(85, 64, now, 0.12, 0.018 * weight, 'triangle');
             } else if (impact) {
+              if (e.wound != null && e.landed && motif === 'heartseeker')
+                this.tone(60 + 12 * e.wound, now + .025, .18, (.012 + .018 * e.wound) * weight, 'sine', 'effects', .003);
               this.noiseBurst(
                 now,
                 slot === 7 ? 0.09 : 0.055,
@@ -498,8 +501,6 @@
               // One string release. Layer a brief rush under the actual bow sound.
               this.noiseBurst(now, .14, .012 * weight, 'bandpass', 2100, .7);
               this.sweep(81, 68, now, .16, .011 * weight, 'triangle');
-            } else if (area && slot === 5 && !event.charged) {
-              this.rapidBow(now, true, 3, 0.7 * weight);
             }
             return true;
           }

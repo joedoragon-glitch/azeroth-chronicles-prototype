@@ -573,7 +573,7 @@
         2: 'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Hold for Arrow Volley. It leads each foe and shares arrows evenly, starting with your target and then the nearest enemies. Up to three arrows each. Independent cooldown.',
         3: 'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.',
         4: 'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Hold for Companion Rally. Nearby allies follow your target, move 15–27% faster and use basic attacks 8–20% faster for 4–5.4 s.',
-        5: 'Tap: hit up to 6 nearby enemies. Charge Arrow Rain: fire stronger slowing arrows at up to 8.',
+        5: 'Tap Heartseeker. One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count. Hold for Arrow Rain. Arrow Rain fires slowing arrows at up to eight nearby enemies.',
         6: 'Tap Repelling Shot: push one enemy with an arrow. Charge Repelling Volley: three arrows and a stronger final push; no haste.',
         7: 'Tap Piercing Arrow: one guard-piercing strike. Charge: stronger piercing strike plus slow.',
         8: 'Tap Hunter’s Salvo: arrows at up to 3 foes. Charge Grand Hunt: two arrows each at up to 5. Extra arrow against a lone foe; no piercing.',
@@ -627,7 +627,7 @@
               2: 'Shadow Pin',
               3: 'Self-Heal / Party Heal',
               4: 'Shadow Step / Rally',
-              5: 'Arrow Volley / Arrow Rain',
+              5: 'Heartseeker / Arrow Rain',
               6: 'Repelling Shot / Volley',
               7: 'Piercing Arrow',
               8: 'Hunter’s Salvo / Grand Hunt',
@@ -1351,8 +1351,8 @@
       'Toque: te curas. Carga: te curas y curas a compañeros vivos heridos. Ninguna versión resucita a los caídos.',
     'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Hold for Companion Rally. Nearby allies follow your target, move 15–27% faster and use basic attacks 8–20% faster for 4–5.4 s.':
       'Toca para usar Paso sombrío. Dejas un señuelo y te mueves un 30 % más rápido. Solo te descubre el jefe o capitán al que aciertes con una habilidad manual. Mantén pulsado para usar Arenga. Durante 4–5,4 s, los aliados cercanos siguen a tu objetivo, se mueven un 15–27 % más rápido y aceleran sus ataques básicos un 8–20 %.',
-    'Tap: hit up to 6 nearby enemies. Charge Arrow Rain: fire stronger slowing arrows at up to 8.':
-      'Toque: golpea hasta 6 enemigos cercanos. Carga: Lluvia de Flechas dispara proyectiles ralentizadores más fuertes contra hasta 8 enemigos.',
+    'Tap Heartseeker. One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count. Hold for Arrow Rain. Arrow Rain fires slowing arrows at up to eight nearby enemies.':
+      'Toca para disparar Buscacorazones. Una flecha que inflige más daño cuanto menos PV le queden al enemigo. Alcanza su máximo con un 20 % de PV o menos. Cuentan el daño y las curas que reciba antes del impacto. Mantén pulsado para usar Lluvia de flechas. Lluvia de flechas ralentiza hasta a ocho enemigos cercanos.',
     'Tap Repelling Shot: push one enemy with an arrow. Charge Repelling Volley: three arrows and a stronger final push; no haste.':
       'Toque: Disparo Repelente empuja a un enemigo con una flecha. Carga: Descarga Repelente lanza tres flechas y termina con un empujón más fuerte; no concede celeridad.',
     'Tap Piercing Arrow: one guard-piercing strike. Charge: stronger piercing strike plus slow.':
@@ -2004,7 +2004,7 @@
     ['Shadow Step', 'Paso sombrío'],
     ['Decoy duration', 'Duración del señuelo'],
     ['Shadow Step / Rally', 'Paso sombrío / Arenga'],
-    ['Arrow Volley / Arrow Rain', 'Descarga de Flechas / Lluvia de Flechas'],
+    ['Heartseeker / Arrow Rain', 'Buscacorazones / Lluvia de flechas'],
     ['Arrow Volley', 'Descarga de flechas'],
     [' arrows · radius ', ' flechas · radio '],
     [' · reach ', ' · alcance '],

@@ -142,7 +142,7 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
 for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   for (const { slot, charged } of [
     { slot: 2, charged: true }, // target-centered Arrow Volley
-    { slot: 5, charged: false }, // normal Arrow Volley
+    { slot: 5, charged: false }, // Heartseeker
   ]) {
     const { game, enemy } = arena();
     assert(game.cast(slot, enemy.id, charged), 'Ranger volley must cast ' + slot);
@@ -152,8 +152,8 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
     const arrows = game.s.projectiles.filter(p => p.source === 'hero' && p.slot === slot);
     assert(arrows.length > 0, 'Volley must emit real arrows for slot ' + slot);
     assert.equal(enemy.hp, enemy.maxHp, 'no phantom instant arrow damage for slot ' + slot);
-    assert(arrows.every(p => p.style === 'arrow' && p.area), 'use real arrow colliders');
-    assert(game.effects.some(e =>
+    assert(arrows.every(p => p.style === 'arrow' && (slot === 2 ? p.area : p.skillShape === 'single' && !p.area)), 'use real arrow colliders');
+    if (slot === 2) assert(game.effects.some(e =>
       e.slot === slot && e.projectileVolley && (e.type === 'chargedArea' || e.type === 'spell')),
       'presentation must suppress fake flying shafts'
     );

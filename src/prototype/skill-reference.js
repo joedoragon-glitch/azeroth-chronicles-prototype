@@ -143,10 +143,10 @@
         'Switch targets to redirect them. Without a target they fight normally. Healing and survival still take priority.',
       ],
       [
-        'Arrow Volley',
-        'Area arrows / slowing rain',
-        'Hit nearby foes',
-        'Arrow Rain: wider hits and slow',
+        'Heartseeker',
+        'Finishing shot / slowing rain',
+        'One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count.',
+        'Arrow Rain fires slowing arrows at up to eight nearby enemies.',
       ],
       [
         'Repelling Shot',
@@ -552,21 +552,24 @@
         }
       }
     } else if (slot === 5 || (slot === 7 && cls === 'paladin')) {
-      damage(tap, slot === 7 ? 6 : 2.3);
+      if (cls === 'ranger') {
+        const { base, bonus } = tactics.heartseeker;
+        damage(tap, base, 'Damage at full HP');
+        damage(tap, base + bonus, 'Damage at 20% HP or less', 'maximumDamage');
+        add(tap, 'reach', 'Reach', game.heroSkillRange(slot, false));
+      } else {
+        damage(tap, slot === 7 ? 6 : 2.3);
+        add(tap, 'targets', 'Max targets',
+          slot === 5 ? R.heroAreaTargetCaps[5].normal : R.heroAreaTargetCaps[7].paladinNormal);
+        add(tap, 'radius', 'Radius', slot === 5 ? 350 : 500);
+      }
       damage(charge, advanced.damage);
-      add(
-        tap,
-        'targets',
-        'Max targets',
-        slot === 5 ? R.heroAreaTargetCaps[5].normal : R.heroAreaTargetCaps[7].paladinNormal,
-      );
       add(
         charge,
         'targets',
         'Max targets',
         slot === 5 ? R.heroAreaTargetCaps[5].charged : R.heroAreaTargetCaps[7].paladinCharged,
       );
-      add(tap, 'radius', 'Radius', slot === 5 ? 350 : 500);
       radius(charge, advanced);
       if (cls === 'paladin' && slot === 5) weaken(charge, 'wave');
       if (cls === 'paladin' && slot === 7) {

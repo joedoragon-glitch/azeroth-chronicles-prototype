@@ -2414,6 +2414,7 @@
         const i = slot - 1,
           rank = this.hero.skills[i],
           isCharged = !!charged && slot >= 1 && slot <= 8,
+          heartseeker = this.hero.class === 'ranger' && slot === 5 && !isCharged,
           volley = this.hero.class === 'ranger' && slot === 2 && isCharged,
           thread = this.hero.class === 'ranger' && slot === 1 && !isCharged && !automatic,
           hawk = this.hero.class === 'ranger' && slot === 1 && isCharged;
@@ -2479,7 +2480,7 @@
             (e) =>
               e.hp > 0 &&
               !e.neutral &&
-              (!volley || (!e.returning && e.hpTarget !== 0)) &&
+              (!(volley || heartseeker) || (!e.returning && e.hpTarget !== 0)) &&
               (!thread || (!this.isAbducted(e) && !this.shadowPinned(e) && !e.returning && e.hpTarget !== 0)) &&
               (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e)) &&
               (!reactiveHawk || (e.id === targetId && e.hpTarget !== 0 && !e.returning &&
@@ -2487,7 +2488,7 @@
               !this.attackResetProtected(e) &&
               this.tacticalDirectTargetable(e) &&
               dist(e, this.hero) <= range &&
-              (hawk ? !e.returning && e.hpTarget !== 0 : volley || (!isCharged && slot === 1)
+              (hawk ? !e.returning && e.hpTarget !== 0 : volley || heartseeker || (!isCharged && slot === 1)
                 ? this.rangedLine(this.hero, e) : this.line(this.hero, e)),
           ),
           preferredTargetId =
@@ -2495,7 +2496,7 @@
             selected?.id ??
             (slot === 1 ? (this.basicComboTargetId ?? this.s.heroTarget) : null),
           requiresTarget =
-            [1, 2, 6, 7].includes(slot) ||
+            heartseeker || [1, 2, 6, 7].includes(slot) ||
             (slot === 8 && this.hero.class !== 'paladin') ||
             (slot === 4 && this.hero.class !== 'ranger'),
           // Automatic basics may cover a nearby lawful enemy when a selected
@@ -2546,6 +2547,7 @@
           const wanted = this.zone().enemies.find(
             (e) =>
               e.id === preferredTargetId &&
+              (!heartseeker || (!e.returning && e.hpTarget !== 0)) &&
               (!thread || (!this.isAbducted(e) && !this.shadowPinned(e))) &&
               e.hp > 0 &&
               !e.neutral &&
@@ -2647,6 +2649,21 @@
           targetY: (interruptTarget || target)?.y,
           rank,
         });
+        if (heartseeker) {
+          const speed = R.projectileFlight.hero.rangerCharged;
+          this.engage(target);
+          // Commit Power, rank and one critical roll now. Only wounds vary in flight.
+          this.queueFriendlyProjectile(this.hero, {
+            id: 'projectile-' + this.s.nextId++, source: 'hero', slot, style: 'arrow',
+            x: this.hero.x, y: this.hero.y, ...this.rangerArrowAim(target, speed, this.hero),
+            target: target.id, effect: 'heartseeker', speed, skillShape: 'single',
+            damage: this.criticalHeroValue(criticalReceipt, power * R.heroTactics.ranger.heartseeker.base * scale, 'damage'),
+            life: 650 * R.balance.friendlyProjectiles.lifeSeconds / speed,
+            ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
+            ...(encountersAtStart ? { encountersAtStart } : {}),
+          });
+          return true;
+        }
         if (!isCharged && slot === 8) return this.castHeroUltimate(target, scale, steps, power, false, null, criticalReceipt);
         if (!isCharged && slot === 7 && this.hero.class === 'mage')
           return this.castMageChain(target, scale, steps, power, false, null, criticalReceipt);
@@ -3281,30 +3298,6 @@
                 this.idOrder(a, b),
             )
             .slice(0, areaLimit)) {
-            if (this.hero.class === 'ranger' && slot === 5) {
-              // #464 physical Arrow Volley. The immutable action receipt
-              // follows each original arrow until actual legal contact.
-              const d = Math.max(1, dist(this.hero, e));
-              this.queueFriendlyProjectile(this.hero, {
-                id: 'projectile-' + this.s.nextId++,
-                x: this.hero.x,
-                y: this.hero.y,
-                dx: (e.x - this.hero.x) / d,
-                dy: (e.y - this.hero.y) / d,
-                target: e.id,
-                damage: this.criticalHeroValue(
-                  criticalReceipt, power * 2.3 * scale, 'damage',
-                ),
-                source: 'hero',
-                speed: R.projectileFlight.hero.rangerCharged,
-                life: 650 * R.balance.friendlyProjectiles.lifeSeconds / R.projectileFlight.hero.rangerCharged,
-                style: 'arrow',
-                slot: 5,
-                area: true,
-                ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
-              });
-              continue;
-            }
             const knockbackReceipt = {};
             const landed = this.damage(e, this.criticalHeroValue(
               this.hero.class !== 'mage' ? criticalReceipt : null,
@@ -3323,8 +3316,6 @@
             slot,
             radius: slot === 5 ? 350 : 500,
             contacts,
-            ...(this.hero.class === 'ranger' && slot === 5
-              ? { projectileVolley: true } : {}),
             x: this.hero.x,
             y: this.hero.y,
           });

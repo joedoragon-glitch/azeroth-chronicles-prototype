@@ -58,7 +58,8 @@ for (const [slot, charged] of [[2, true], [5, false]]) {
     assert(p.damage > ordinary[i].damage);
     assert(!p.slow);
   });
-  assert(enhanced.g.effects.some(e => e.projectileVolley && e.source === 'hero'));
+  if (slot === 2) assert(enhanced.g.effects.some(e => e.projectileVolley && e.source === 'hero'));
+  else assert.equal(shots[0].effect, 'heartseeker');
   for (let i = 0; i < 20 &&
     (base.g.s.projectiles.length || enhanced.g.s.projectiles.length); i++) {
     base.g.updateProjectiles(.1);

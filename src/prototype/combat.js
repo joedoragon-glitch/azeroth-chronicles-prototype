@@ -1698,6 +1698,12 @@
                 ((p.source === 'hero' && (p.slot > 1 || (p.slot === 1 && p.charged))) ||
                   p.companionSkill || p.petSkillSlot)
                 ? (p.area ? 'area' : 'single') : null);
+            // Read the actual recipient after interception, before this hit.
+            // Use destination HP on rolling-health builds and live HP otherwise.
+            const seeker = p.effect === 'heartseeker' && R.heroTactics.ranger.heartseeker;
+            const wound = seeker && victim.maxHp > 0
+              ? Math.min(1, Math.max(0, (1 - (this.targetHp?.(victim) ?? victim.hp) / victim.maxHp) / seeker.missingCap))
+              : 0;
             const knockbackReceipt = p.push ? {} : null;
             const landed =
               p.effect === 'interrupt'
@@ -1713,7 +1719,7 @@
                     p.interruptRecovery, p.interruptSuppression))
                 : this.damage(
                     victim,
-                    p.damage,
+                    seeker ? p.damage * (1 + wound * seeker.bonus / seeker.base) : p.damage,
                     p.source,
                     p.encountersAtStart || p.area || p.piercing || p.automaticBasic ||
                     skillShape || p.criticalExecution
@@ -1780,6 +1786,7 @@
               style: p.style || 'arrow',
               effect: p.effect,
               slot: p.slot,
+              ...(seeker && landed ? { wound } : {}),
               x: contactPoint.x,
               y: contactPoint.y,
               target: victim.id,

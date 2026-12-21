@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 5 tap, then hold. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 5 hold, Arrow Rain. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
 
 ## Hawk Interception — approved on 20 December 2026
 
@@ -62,7 +62,7 @@ Each arrow deals 240% ranked Power on physical contact, with no Slow. Share one 
 
 Local controlled checks covered 56 rank/group combinations, opposite movement, converging hits, independent clocks, obstacles, criticals and the 730-unit outer boundary. Device and in-motion audiovisual acceptance remain open.
 
-Do not remove or replace Skill 5 tap until that discussion. It temporarily shares the Arrow Volley name and retains its older Ranger-centered attack. The decoy concept was subsequently approved and implemented as Shadow Step in Skill 4.
+Skill 5 tap became Heartseeker. Keep Arrow Volley on Skill 2 hold. The decoy concept was subsequently approved and implemented as Shadow Step in Skill 4.
 
 ## Ranger Skill 3 — healing paused on 21 December 2026
 
@@ -126,13 +126,21 @@ Use matching green chevrons on the current shared target and rallied allies. Pla
 
 Controlled checks in `tests/ranger-companion-rally.test.cjs` cover all eight ranks, eligibility boundaries, manual switching, next automatic target after death, in-flight arrows, pets, Archer healing, critical retreat, Recall, doctrine restoration, the visual cue, sound and Spanish reference. Companion and Shadow Step regression checks cover v4 cleanup and independent clocks. When integrating #975 or its successor, keep rolling HP eligibility and active-party safety. In-motion audiovisual acceptance, physical-device testing and earned progression remain open.
 
-## Next discussion — Ranger Skill 5
+## Heartseeker — Ranger Skill 5 tap, approved 21 December 2026
 
-Begin with the older tap Arrow Volley, currently named the same as Skill 2 hold. It fires one physical arrow per nearby enemy up to six within 350 of the Ranger, 230% ranked Power, 9 s base recovery. Charged Arrow Rain fires one per enemy up to eight within 370–410, 290% ranked Power with Slow, independent 15 s base recovery. Both target around the Ranger. A controlled rank 8 probe with one and ten nearby enemies emitted 1/1 and 6/8 arrows respectively. Discuss tap first. No replacement approved.
+The old six-target tap became a single finishing arrow. Keep Skill 2 Volley and Skill 5 Rain distinct. No Wither, healing penalty, execution threshold or faster HP drain. Recovery is independent at 9 s base (3.6 s at maximum reduction). Implementation choices for playtesting include 480 reach and the same predictive release as Volley, without homing. Preserve physical collision, single-target defenses, elite Shadow Step reveal and a single damage critical receipt.
+
+Before mitigation and criticals, use Power × (1 + 0.15 × (rank − 1)) × (2.3 + 6 × min(1, missing fraction / 0.8)). Read the actual victim at contact, after interception. Account for pending damage and healing through targetHp on rolling builds. Use live HP on this branch. Do not select an enemy already rolling toward zero. Keep the normal rescue window. A crimson arrow trail and converging impact marks accompany one bow release and an impact tone that rises with the bonus. English and Spanish lessons and rank previews use Heartseeker / Buscacorazones.
+
+Controlled local evidence covers all eight ranks at seven HP levels, healing in flight, single-target blocks, cooldown independence, predictive flight, criticals, terrain, Canvas and audio dispatch. A separate local probe used #975 e2439aa7 combat methods targetHp, healHp, commitEnemyHpDamage and rollHp with the #970 projectile. At 800 visible HP out of 1,000, a destination of 300 yielded 87.5% of the bonus. A 300 heal before impact reduced it to 50%. A lethal hit still drained 200 HP per second and a 40 HP rescue survived. Recheck after full integration. Device, listening and in-motion approval remain open.
+
+## Next discussion — Ranger Skill 5 hold
+
+Keep Arrow Rain. The existing 0.65 s charge shoots one physical arrow at each of up to eight nearest enemies within 370–410 of the Ranger, 290% ranked Power with Slow and independent 15 s recovery. A controlled rank 8 probe with one and ten nearby enemies emitted one and eight arrows respectively. Discuss its role against moving enemies. No changes to Rain approved yet. Avoid persistent ground traps that rely on enemies chasing the Ranger.
 
 ## Review order and acceptance
 
-1. Preserve Skills 1, 2 and 4. Review Skills 5–8 one subject at a time. Return to Skill 3 once healing is settled. Check Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
+1. Preserve Skills 1, 2, 4 and Heartseeker. Review Arrow Rain and Skills 6–8 one subject at a time. Return to Skill 3 once healing is settled. Check Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
 2. Review Rogue from B1, including basic attacks and all eight pairs. Revisit the Skill 4 and 5 scaling exceptions, Charm and pity, overlapping songs, Weaken, Wither, criticals, preparation and companion interactions. Preserve the approved uncapped maximum-HP Wither budgets from Part Two. Sour Note deals 3–5% and Rotten Chorus 5–8% across ranks.
 3. For each class, prioritize usable skills, movement and distinct tactical choices. Leave fine damage tuning for playtesting unless Joel decides otherwise. Check automatic and assisted targeting only where applicable. Preserve explicit aim and avoid extra per-frame scans. Review the automatic attack and both forms of every skill in motion, then sound. Show implemented comparisons for acceptance. Reconcile the English and Spanish Journal, instructor lessons and rank previews, Archive, condition help and controls.
 

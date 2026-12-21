@@ -1588,7 +1588,12 @@
     'Switch targets to redirect them. Without a target they fight normally. Healing and survival still take priority.':
       'Cambia de objetivo para dirigirlos. Si no tienes uno, luchan como de costumbre. Curarse, sanar a otros y ponerse a salvo siguen siendo prioritarios.',
     'Hit nearby foes': 'Golpea enemigos cercanos',
-    'Arrow Rain: wider hits and slow': 'Arrow Rain: más área de daño y lentitud',
+    'Heartseeker': 'Buscacorazones',
+    'Damage at full HP': 'Daño con todos los PV',
+    'Damage at 20% HP or less': 'Daño con un 20 % de PV o menos',
+    'Finishing shot / slowing rain': 'Remate / lluvia que ralentiza',
+    'One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count.': 'Una flecha que inflige más daño cuanto menos PV le queden al enemigo. Alcanza su máximo con un 20 % de PV o menos. Cuentan el daño y las curas que reciba antes del impacto.',
+    'Arrow Rain fires slowing arrows at up to eight nearby enemies.': 'Lluvia de flechas ralentiza hasta a ocho enemigos cercanos.',
     'Shoot one foe and push it back': 'Dispara a un enemigo y empújalo',
     'Repelling Volley: 3 arrows + stronger push':
       'Repelling Volley: tres flechas y empuje más fuerte',
@@ -1743,7 +1748,6 @@
     "Shadow Step": "Paso sombrío",
     "Decoy / companion rally": "Señuelo / arenga a tus compañeros",
     "Arrow Volley": "Descarga de Flechas",
-    "Area arrows / slowing rain": "Flechas en área / lluvia que ralentiza",
     "Repelling Shot": "Disparo Repulsivo",
     "Single push / repelling volley": "Empuje con una flecha / descarga",
     "Piercing Arrow": "Flecha Perforante",
@@ -9698,7 +9702,8 @@
     chargeableSlots = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
   const canChargeSlot = (slot) => chargeableSlots.has(slot);
   // Ranger Skill 4 charges a companion rally: no enemy aim/lock required.
-  const chargeNeedsTarget = (slot) =>
+  const chargeNeedsTarget = (slot, charged = true) =>
+    (!charged && slot === 5 && game.hero.class === 'ranger') ||
     game.hero.class === 'rogue' || [1, 2, 6, 7].includes(slot) ||
     (slot === 8 && game.hero.class !== 'paladin') ||
     (slot === 4 && game.hero.class !== 'ranger');
@@ -9729,7 +9734,7 @@
         2: 'Shadow Pin',
         3: 'Self-Heal',
         4: 'Shadow Step / Rally',
-        5: 'Arrow Volley',
+        5: 'Heartseeker',
         6: 'Repelling Shot / Volley',
         7: 'Piercing Arrow',
         8: 'Hunters Salvo / Grand Hunt',
@@ -9834,7 +9839,7 @@
     return (Math.ceil(Math.max(0, seconds) * 10) / 10).toFixed(1);
   }
   function chargeTarget(slot, targetId = null, charged = true) {
-    if (!chargeNeedsTarget(slot)) return null;
+    if (!chargeNeedsTarget(slot, charged)) return null;
     // Cross prioritizes a deliberate selection, otherwise acquires a nearby
     // visible foe. The engine can approach before spending the charged clock.
     if (charged && slot === 1 && game.hero.class === 'paladin')
@@ -9851,7 +9856,7 @@
       ),
       inRange = valid.filter(
         (e) => Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range &&
-          (charged && slot === 2 && game.hero.class === 'ranger'
+          ((charged ? slot === 2 : slot === 5) && game.hero.class === 'ranger'
             ? !e.returning && e.hpTarget !== 0 && game.rangedLine(game.hero, e)
             : (charged && slot === 1 && game.hero.class === 'ranger') || game.line(game.hero, e)),
       );
@@ -10412,7 +10417,7 @@
     else if (!charge) charge = queuedCharges.values().next().value || null;
   }
   function queuedTargetAllowed(request, target) {
-    if (!chargeNeedsTarget(request.slot)) return true;
+    if (!chargeNeedsTarget(request.slot, !!request.charged)) return true;
     if (!target || target.returning) return false;
     const cross = request.charged && request.slot === 1 && game.hero.class === 'paladin';
     const range = game.heroSkillRange(request.slot, request.charged);

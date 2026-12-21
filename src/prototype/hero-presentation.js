@@ -113,7 +113,7 @@
         ['Companion Rally', 'rally', 'nature'],
       ],
       [
-        ['Arrow Volley', 'volley', 'arrow'],
+        ['Heartseeker', 'heartseeker', 'arrow'],
         ['Arrow Rain', 'volley', 'arrow'],
       ],
       [
@@ -1106,7 +1106,21 @@
         ctx.globalAlpha *= 0.35;
         glyph(ctx, p.x, p.y - 12, 'shield', 6);
       } else {
-        if (f.class === 'paladin' && f.slot === 2) {
+        if (f.effect === 'heartseeker') {
+          const size = (8 + 9 * f.wound) * (1 - .55 * t);
+          ctx.save();
+          ctx.translate(p.x, p.y - 12);
+          ctx.strokeStyle = '#ff586c';
+          ctx.lineWidth = 1.5 + f.wound;
+          for (const sign of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(sign * size, -size * .6);
+            ctx.lineTo(sign * size * .35, 0);
+            ctx.lineTo(sign * size, size * .6);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (f.class === 'paladin' && f.slot === 2) {
           // A split edge on confirmed contact. The persistent bars and stack
           // count above it are owned by the actual Weaken state.
           for (const side of [-1, 1]) {
@@ -1409,6 +1423,20 @@
     if (heroClass === 'ranger' && p.style === 'arrow') {
       // This is the actual renderer for ALL physical Ranger arrows; the
       // generic renderer fallback never sees these basic/Skill 1 projectiles.
+      if (p.effect === 'heartseeker') {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#ff6478';
+        ctx.lineWidth = 1.6;
+        for (const sign of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(2, 0);
+          ctx.quadraticCurveTo(-14, sign * 7, -34, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       if (p.shadowPin) {
         ctx.save();
         ctx.translate(q.x, q.y);
