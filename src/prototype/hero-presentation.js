@@ -238,8 +238,11 @@
         const swing = directMelee && events.find((f) =>
           f.type === 'swing' && f.actor === 'hero' && f.slot === e.slot &&
           f.x === e.x && f.y === e.y && f.targetX === e.targetX && f.targetY === e.targetY);
+        const bowRelease = e.class === 'ranger' &&
+          (e.automaticBasic || (e.slot === 1 && !e.charged) || e.slot === 2 ||
+            (e.slot >= 5 && e.slot <= 7));
         emit('cast', directMelee ? 0.32 : e.charged ? 0.3 : 0.22,
-          directMelee ? { directMelee: true, combo: swing?.combo || 0 } : {});
+          directMelee ? { directMelee: true, combo: swing?.combo || 0 } : bowRelease ? { bowRelease } : {});
       }
       else if (e.type === 'heroCharge' && e.stage === 'cancel') emit('cancel', 0.18);
       else if (e.type === 'heroDisplace') emit('displace', 0.22);
@@ -719,47 +722,115 @@
       ctx.lineJoin = 'round';
       ctx.lineWidth = 1.25;
       ctx.strokeStyle = '#281f19';
-      for (const side of [-1,1]) {
-        ctx.save();
-        ctx.scale(1, side * (.88 + .23 * beat));
-        ctx.fillStyle = '#a86837';
-        ctx.beginPath();
-        ctx.moveTo(5, 0);
-        ctx.quadraticCurveTo(4, 10, -1, 14);
-        for (let k=0; k<4; k++) {
-          ctx.lineTo(-8-k*2.1+beat*3, 22-k*2.9);
-          ctx.lineTo(-5-k*1.7, 15-k*2.7);
-        }
-        ctx.lineTo(-6, 0);
-        ctx.fill();
-        ctx.stroke();
-        ctx.strokeStyle = '#f5c778';
-        ctx.beginPath();
-        ctx.moveTo(4, 1);
-        ctx.quadraticCurveTo(3, 11, -6+beat*2, 16);
-        ctx.stroke();
-        ctx.restore();
-      }
-      ctx.fillStyle = '#744329';
+      // Feather groups stay readable at field scale. The wrists bend into
+      // the beat while the barred tail and head hold the flight heading.
+      const ink = '#302022';
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#ae5932';
       ctx.beginPath();
-      ctx.moveTo(-3,0);
-      ctx.lineTo(-15,-5);
-      ctx.lineTo(-13,0);
-      ctx.lineTo(-15,5);
+      ctx.moveTo(-4,0);
+      ctx.lineTo(-16,-5);
+      ctx.quadraticCurveTo(-19,0,-16,5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#edce8b';
+      ctx.strokeStyle = '#48282a';
+      ctx.lineWidth = 2;
+      line(ctx, {x:-14.6,y:-3.7}, {x:-14.6,y:3.7});
+      ctx.lineWidth = .7;
+      ctx.strokeStyle = '#efaf64';
+      line(ctx, {x:-16.3,y:-3}, {x:-16.3,y:3});
+      for (const side of [-1,1]) {
+        ctx.save();
+        ctx.scale(1, side * (.88 + .23 * beat));
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#513033';
+        ctx.beginPath();
+        ctx.moveTo(4, 1);
+        ctx.bezierCurveTo(6,7,3,13,beat*3,17);
+        // Rounded, splayed primary tips with increasingly swept inner feathers.
+        for (let k=0; k<5; k++) {
+          const x = beat*3-3-k*(3.9-.34*k), y = 22-k*(1.3+.48*k);
+          ctx.quadraticCurveTo(x+1,y+.8,x,y);
+          ctx.quadraticCurveTo(x-1,y-.8,x+2.4,y-5);
+        }
+        ctx.quadraticCurveTo(-9,4,-6,1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#a75630';
+        ctx.beginPath();
+        ctx.moveTo(4,0);
+        ctx.quadraticCurveTo(6,9,-2+beat*2,17);
+        ctx.lineTo(-2+beat,13);
+        ctx.quadraticCurveTo(-9,18,-5,11);
+        ctx.quadraticCurveTo(-11,14,-7,8);
+        ctx.quadraticCurveTo(-11,9,-5,0);
+        ctx.fill();
+        ctx.fillStyle = '#d59347';
+        ctx.beginPath();
+        ctx.moveTo(4,1);
+        ctx.quadraticCurveTo(6,7,-1+beat*2,15);
+        ctx.lineTo(-1,10);
+        ctx.lineTo(-4,11);
+        ctx.lineTo(-3,7);
+        ctx.lineTo(-6,7);
+        ctx.lineTo(-2,1);
+        ctx.fill();
+        ctx.strokeStyle = '#ffe2a0';
+        ctx.beginPath();
+        ctx.moveTo(3,2);
+        ctx.quadraticCurveTo(5,8,-1+beat*2,15);
+        ctx.stroke();
+        ctx.strokeStyle = '#ca9a6c';
+        ctx.lineWidth = .8;
+        for (let k=1;k<4;k++) {
+          const x = beat*3-3-k*(3.9-.34*k), y = 22-k*(1.3+.48*k);
+          line(ctx, {x:x+1,y:y-1.8}, {x:x+2.5,y:y-4});
+        }
+        ctx.restore();
+      }
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#7f4129';
       ctx.beginPath();
-      ctx.ellipse(0,0,9,3.3,0,0,Math.PI*2);
+      ctx.moveTo(-10,0);
+      ctx.bezierCurveTo(-1,-6,5,-5,8,0);
+      ctx.bezierCurveTo(5,5,-1,6,-10,0);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#fff3cb';
+      ctx.fillStyle = '#ca7c39';
       ctx.beginPath();
-      ctx.arc(7,0,3,0,Math.PI*2);
+      ctx.moveTo(-7,0);
+      ctx.quadraticCurveTo(-1,-4,5,-2);
+      ctx.lineTo(3,1);
       ctx.fill();
-      ctx.fillStyle = '#e6a640';
-      ctx.fillRect(9,-1,3,2);
+      ctx.fillStyle = '#ffe4aa';
+      ctx.beginPath();
+      ctx.moveTo(1,-3);
+      ctx.bezierCurveTo(13,-6,13,6,1,3);
+      ctx.lineTo(3,1);
+      ctx.lineTo(0,0);
+      ctx.lineTo(3,-1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f9ab34';
+      ctx.beginPath();
+      ctx.moveTo(9,-1.6);
+      ctx.quadraticCurveTo(14,-1,12.5,1.8);
+      ctx.lineTo(9,1.3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.lineWidth = 1.8;
+      for (const side of [-1,1]) {
+        line(ctx, {x:4,y:side*2.8}, {x:8,y:side*1.6});
+        ctx.fillStyle = '#ffbf49';
+        ctx.fillRect(7,side*1.9-.45,1,.9);
+      }
       if (f.phase === 'impact') {
         ctx.strokeStyle = '#fff5bd';
         ctx.lineWidth = 2;
@@ -1030,7 +1101,7 @@
     ctx,
     screen,
     f,
-    { reduced = false, optimized = false, facing = 1, width = 1280, height = 800 } = {},
+    { reduced = false, optimized = false, facing = 1, rangerBody = null, width = 1280, height = 800 } = {},
   ) {
     if (f.effect === 'arrow-rain' && f.stage === 'area' && f.drops) {
       const age = f.max - f.life, center = screen(f);
@@ -1039,8 +1110,8 @@
         const rise = age / .17;
         ctx.globalAlpha *= 1 - rise ** 3;
         for (let i = -2; i <= 2; i++)
-          rangerFlightArrow(ctx, { x: center.x + i * (2 + 7 * rise),
-            y: center.y - 20 - 115 * rise }, -Math.PI / 2 + i * .055, false, true);
+          rangerFlightArrow(ctx, { x: center.x + facing * 21 + i * (2 + 7 * rise),
+            y: center.y - 15 - 115 * rise }, -Math.PI / 2 + i * .055, false, true);
       }
       // The brighter shafts use the simulation's fixed landing points.
       // Deterministic scattered shafts are paint only, never extra hits.
@@ -1111,13 +1182,22 @@
     if (f.stage === 'thread-snap') {
       const q = screen(f), age = 1 - f.life / f.max;
       ctx.save();
-      ctx.translate(q.x, q.y - 9);
-      ctx.rotate(f.angle || 0);
+      const a = f.angle || 0;
+      const toward = screen({ x: f.x + Math.cos(a), y: f.y + Math.sin(a) });
+      ctx.translate(q.x, q.y - 10);
+      ctx.rotate(Math.atan2(toward.y - q.y, toward.x - q.x));
       ctx.globalAlpha = 1 - age;
       ctx.strokeStyle = '#e0f6ff';
       ctx.lineWidth = 1.4;
       for (const side of [-1, 1]) {
         const x = side * (reduced ? 4 : 3 + age * 13);
+        if (!reduced) {
+          ctx.fillStyle = '#d6faff';
+          for (let i = 0; i < 3; i++) {
+            const reach = 3 + age * (7 + 5*i);
+            ctx.fillRect(side*reach, (i-1)*reach*.85, 1.7, 1.7);
+          }
+        }
         ctx.beginPath();
         ctx.moveTo(x, -3);
         ctx.quadraticCurveTo(x + side * 6, 6, x + side * 14, 0);
@@ -1197,41 +1277,40 @@
       // A brief spark at origin. The moving projectile owns the weapon.
       glyph(ctx, p.x, p.y - 15, 'consecrate', 4);
     } else if (f.stage === 'launch') {
-      const physical = f.class === 'ranger';
-      glyph(ctx, p.x, p.y - 15, physical ? 'repel' : f.motif, f.charged ? 8 : 5);
+      if (f.class !== 'ranger') glyph(ctx, p.x, p.y - 15, f.motif, f.charged ? 8 : 5);
     } else if (f.stage === 'cast') {
-      if (f.class === 'ranger' && (f.automaticBasic || (f.slot <= 2 && !(f.slot === 1 && f.charged)) ||
-          (f.slot >= 5 && f.slot <= 7)) && !f.projectileVolley) {
-        // A single flex and string rebound at the actual release point.
-        // Never draw a second arrow or an advance line to the target.
+      if (f.bowRelease) {
+        // Trace the painted bow in body space. Only the small sparks follow aim.
         const up = f.slot === 5 && f.charged;
         const q = screen({x:f.targetX ?? f.x, y:f.targetY ?? f.y});
         const angle = up ? -1.57 : Math.atan2(q.y-p.y,q.x-p.x);
         const tint = f.slot === 5 && !up ? '#ff97a2' : f.slot === 2 && !f.charged ?
           '#ddadff' : f.slot === 1 && !f.automaticBasic ? '#e6f9ff' : '#ffe9a3';
         ctx.save();
-        ctx.translate(p.x,p.y-15);
-        ctx.rotate(angle);
+        const body = rangerBody || p;
+        ctx.translate(body.x + facing * 21, body.y - 15);
+        ctx.scale(facing, 1);
         ctx.globalAlpha = .84 * (1-t);
         ctx.strokeStyle = tint;
-        ctx.lineWidth = 1.6;
-        const x = 15 + 11*t;
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(x-5,-18);
-        ctx.quadraticCurveTo(x+10,0,x-5,18);
+        ctx.moveTo(-5,-17);
+        ctx.quadraticCurveTo(5,0,-5,17);
         ctx.stroke();
         if (!reduced) {
-          const recoil = 10*Math.sin(t*10)*(1-t);
+          const recoil = 5*Math.sin(t*10)*(1-t);
           ctx.lineWidth = .9;
           ctx.beginPath();
-          ctx.moveTo(x-5,-18);
-          ctx.lineTo(x-6+recoil,0);
-          ctx.lineTo(x-5,18);
+          ctx.moveTo(-5,-17);
+          ctx.lineTo(-6+recoil,0);
+          ctx.lineTo(-5,17);
           ctx.stroke();
-          for(const sign of [-1,1]) {
+          ctx.scale(facing, 1);
+          ctx.rotate(angle);
+          for (const sign of [-1,1]) {
             ctx.beginPath();
-            ctx.moveTo(x+4,sign*3);
-            ctx.lineTo(x+13+t*12,sign*(5+t*8));
+            ctx.moveTo(2,sign*2);
+            ctx.lineTo(10+t*9,sign*(4+t*5));
             ctx.stroke();
           }
         }
@@ -1247,10 +1326,7 @@
       } else if (f.class === 'ranger' && f.slot === 8 && f.charged) {
         glyph(ctx,p.x,p.y-36,'hawk',10);
       } else if (f.projectileVolley && f.class === 'ranger') {
-        // A bow-release glint only. Real shafts are drawn by the projectile
-        // renderer using the same coordinates as their collision segments.
-        ctx.globalAlpha = fade * 0.55;
-        glyph(ctx, p.x, p.y - 16, 'arrow', 8);
+        // The cast already owns the single bow flash for the entire volley.
       } else if (f.class === 'rogue') {
         glyph(ctx, p.x, p.y - 24, 'jingle', 9);
         ctx.globalAlpha = fade * 0.55;
@@ -1690,6 +1766,8 @@
     ctx.fillStyle = def.colors[1];
     ctx.lineWidth = p.charged ? 2.2 : 1.5;
     if (heroClass === 'ranger' && p.style === 'arrow') {
+      // Project the shaft at grip height above its ground collision segment.
+      ctx.translate(0, -15);
       // This is the actual renderer for ALL physical Ranger arrows; the
       // generic renderer fallback never sees these basic/Skill 1 projectiles.
       if (p.pierceFlight) {
@@ -2047,7 +2125,95 @@
       ctx.restore();
     }
   }
-  function statuses(ctx, screen, game, width, height, reduced = false) {
+  // A silver cord with a moving reflection, cinched at the waist. Real slack
+  // adds droop to the slight natural curve. A snag turns the cord amber.
+  function silverThreads(ctx, screen, game, reduced, facing, body) {
+    const hero = game.hero, p = body || screen(hero);
+    const x = p.x + facing * 21, y = p.y - 15;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    let index = 0;
+    for (const [unit, bind] of game._threads) {
+      const end = screen(unit), side = end.x < x ? -1 : 1;
+      const width = unit.type === 'boss' ? 17 : 12;
+      const ex = end.x - side * width * .6, ey = end.y - 10;
+      const slack = Math.max(0, bind.length - Math.hypot(unit.x-hero.x, unit.y-hero.y));
+      const span = Math.hypot(ex-x,ey-y);
+      const sag = Math.min(span * .16, Math.min(5,span * .024) + slack * .32);
+      const light = bind.blocked ? '#ffc46c' : '#c7f4ff';
+      const dark = bind.blocked ? '#622e19' : '#203653';
+      const u = reduced ? .55 : .09 + .82 * ((game.s.time * .72 + index * .27) % 1);
+      index++;
+      ctx.save();
+      ctx.globalAlpha *= slack > 3 ? .55 : .82;
+      const silk = ctx.createLinearGradient(x,y,ex,ey);
+      silk.addColorStop(0,light);
+      silk.addColorStop(u-.085,bind.blocked ? '#de8145' : '#94bfd6ab');
+      silk.addColorStop(u,'#fffdf3');
+      silk.addColorStop(u+.085,bind.blocked ? light : '#aacfe6aa');
+      silk.addColorStop(1,bind.blocked ? '#db894a' : '#88bdd9');
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.quadraticCurveTo((x+ex)/2,(y+ey)/2+sag*2,ex,ey);
+      ctx.strokeStyle = dark + '66';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.strokeStyle = bind.blocked ? '#f59d4726' : '#b3eaff24';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.strokeStyle = silk;
+      ctx.lineWidth = 1.05;
+      ctx.stroke();
+      if (!reduced && span > 64) {
+        ctx.translate(x+(ex-x)*u, y+(ey-y)*u+4*sag*u*(1-u));
+        ctx.rotate(Math.atan2(ey-y+4*sag*(1-2*u),ex-x));
+        ctx.fillStyle = '#fffef2';
+        ctx.beginPath();
+        ctx.moveTo(-6,0);
+        ctx.lineTo(-1,-.7);
+        ctx.lineTo(0,-2.7);
+        ctx.lineTo(.9,-.6);
+        ctx.lineTo(6,0);
+        ctx.lineTo(.8,.6);
+        ctx.lineTo(0,2.7);
+        ctx.lineTo(-.8,.6);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.translate(end.x,ey);
+      ctx.scale(side,1);
+      ctx.beginPath();
+      ctx.moveTo(-width,-3);
+      ctx.bezierCurveTo(-width+1,1, width-3,6, width,2);
+      ctx.moveTo(-width,2);
+      ctx.bezierCurveTo(-width+2,6, width-1,0, width,-4);
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+      ctx.strokeStyle = light;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+      ctx.translate(-width*.6,0);
+      ctx.scale(.82,.82);
+      ctx.beginPath();
+      ctx.moveTo(-3.5,0);
+      ctx.lineTo(0,-4.5);
+      ctx.lineTo(3.5,0);
+      ctx.lineTo(0,4.5);
+      ctx.closePath();
+      ctx.fillStyle = dark;
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#fffbed';
+      ctx.fillRect(-1,-1.5,2,3);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function statuses(ctx, screen, game, width, height, reduced = false, facing = 1, body = null) {
     const field = game._countermand;
     if (field) {
       const center = screen(field.anchor);
@@ -2179,30 +2345,7 @@
       }
       ctx.restore();
     }
-    // Both rendering paths use this overlay. Slack is visible even in reduced motion.
-    if (game._threads?.size) {
-      const start = screen(game.hero);
-      ctx.save();
-      for (const [unit, line] of game._threads) {
-        const end = screen(unit);
-        const slack = line.length - Math.hypot(unit.x - game.hero.x, unit.y - game.hero.y);
-        const sag = Math.max(0, Math.min(32, slack * .32));
-        ctx.beginPath();
-        ctx.moveTo(start.x, start.y - 8);
-        ctx.quadraticCurveTo((start.x + end.x) / 2, (start.y + end.y) / 2 - 8 + sag * 2,
-          end.x, end.y - 8);
-        ctx.strokeStyle = '#11243199';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.strokeStyle = line.blocked ? '#ffca83' : sag > 1 ? '#c2dfefb0' : '#eefcff';
-        ctx.lineWidth = 1.35;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.ellipse(end.x, end.y - 8, 11, 4, -.2, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
+    if (game._threads?.size) silverThreads(ctx, screen, game, reduced, facing, body);
     // Preserve the existing budgets: at most three markers per enemy and 24
     // enemies per draw. Reserve those slots for consequential active statuses
     // and the selected target / bosses rather than raw world-array order.
@@ -2324,7 +2467,7 @@
       const tired = ally === game.hero && game.tiredStacks?.();
       if (tired) {
         ctx.save();
-        ctx.translate(p.x, p.y - 49);
+        ctx.translate(p.x - 43, p.y - 52);
         ctx.fillStyle = '#15202bf0';
         ctx.beginPath();
         ctx.roundRect(-14, -8, 28, 16, 6);

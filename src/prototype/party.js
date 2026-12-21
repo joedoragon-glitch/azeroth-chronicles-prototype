@@ -4141,8 +4141,9 @@
         if (u.type === 'archer') {
           const d = dist(u, e),
             visible = this.rangedLine(u, e),
-            anchor = this.partyFollowPoint(u, living);
-          if (d < (monster?.retreat ?? 150)) {
+            anchor = this.partyFollowPoint(u, living),
+            retreat = monster?.retreat ?? 150;
+          if (d < retreat) {
             // A Charmed ranged creature can release its close-range native or
             // heritage skill while still retreating THIS frame. Otherwise short
             // cone and circle heritage options could never become reachable.
@@ -4182,6 +4183,9 @@
           if (
             dist(u, anchor) > 70 &&
             dist(anchor, e) <= this.companionCombatReach(u) &&
+            // Already in firing position. Do not step back into retreat range
+            // just to regain formation, even if the far endpoint is safe.
+            (monster || this.distanceToSegment(e, u, anchor) >= retreat) &&
             this.rangedLine(anchor, e)
           ) {
             if (!monster) this.archerBasic(u, e, d);

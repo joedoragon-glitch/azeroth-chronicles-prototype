@@ -90,3 +90,21 @@ for(const reduced of [false,true]){
   assert.equal(Buffer.from(a).equals(Buffer.from(b)),reduced);
 }
 console.log('PASS',samples.size,'distinct Ranger PCM cues, bounds, mute, misses, cleanup and hawk motion');
+// A displaced body deliberately separates the grip from the release coordinates.
+for (const reduced of [true,false]) for (const facing of [-1,1]) {
+  for (const form of [0,1,3,4,9,10,11,12,13,14]) {
+    brush.clearRect(0,0,300,200);
+    const body = {x:130,y:134};
+    Art.queue([{actor:'hero',type:'heroSkillCast',class:'ranger',slot:Math.ceil(form/2)||1,
+      charged:!!form && form%2===0,automaticBasic:!form,x:0,y:0,targetX:facing*90,targetY:0}],
+      (v,type,life)=>Art.draw(brush,screen,{...v,max:life,life},{reduced,facing,rangerBody:body}));
+    const grip = side=>brush.getImageData(body.x+side*21-3,body.y-18,6,6).data.some(Boolean);
+    assert(grip(facing) && !grip(-facing),'one release on the visible bow for form '+form);
+  }
+  brush.clearRect(0,0,300,200);
+  const arrow = Object.freeze({source:'hero',style:'arrow',slot:1,x:0,y:0,dx:facing,dy:-facing});
+  Art.projectile(brush,screen,arrow,'ranger',reduced);
+  assert(brush.getImageData(144,82,12,6).data.some(Boolean));
+  assert(!brush.getImageData(144,97,12,6).data.some(Boolean));
+}
+console.log('PASS ten mirrored release pairs, reduced motion and rigid shaft height');

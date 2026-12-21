@@ -798,6 +798,15 @@
     // Attack intent outranks footsteps, so Mirelings never fire through their
     // tails. Idle social/wilderness actors retain their last visible heading.
     const actorFacingMemory = new WeakMap();
+    function rangerBodyPosition() {
+      const h = game.hero;
+      return visualPosition({ renderKind: 'hero', spriteIdentity: h, id: h.id, name: h.name }, screen(h));
+    }
+    function drawHeroStatuses() {
+      heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height, reducedMotion(),
+        actorFacingMemory.get(game.hero)?.side || 1, game._threads?.size ? rangerBodyPosition() : null);
+    }
+    let bowRelease = null;
     function paintedFacing(e) {
       // Neri turns toward actual bookcases while restoring pages; the other
       // NPCs keep their existing neutral presentation and combat AI is untouched.
@@ -832,7 +841,11 @@
       if (!target && e.motion?.target) target = e.motion.target;
       if (!target && e.path?.length) target = e.path[0];
       if (!target && moved) target = { x: e.x + (e.x - old.x) * 4, y: e.y + (e.y - old.y) * 4 };
-      const side = bodyFacingSide(e, target, old.side);
+      // An automatic shot can have no manual lock. Hold its committed
+      // heading through string recoil, even while stepping backwards.
+      const side = e.renderKind === 'hero' && bowRelease
+        ? bodyFacingSide(bowRelease, { x: bowRelease.targetX, y: bowRelease.targetY }, old.side)
+        : bodyFacingSide(e, target, old.side);
       actorFacingMemory.set(owner, { x: e.x, y: e.y, side });
       return side;
     }
@@ -1717,6 +1730,7 @@
       ) {
         effectRecorder?.sceneReset(visualFx);
         visualFx = [];
+        bowRelease = null;
         criticalCues = [];
         blockCues = [];
         visualScene = { game, zone: game.zoneId, deaths: game.s.statistics.deaths };
@@ -1725,6 +1739,8 @@
       effectRecorder?.receipts(events);
       const previous = visualFx;
       visualFx = PrototypeCombatVisuals.queue(events, game, visualFx, effectRecorder);
+      if (game.hero.class === 'ranger' && events.length)
+        bowRelease = visualFx.findLast((f) => f.bowRelease) || null;
       effectRecorder?.filtered(previous, visualFx);
       for (const event of events) {
         if (event.type === 'skillBlocked' && event.target &&
@@ -1794,6 +1810,7 @@
         if (effectRecorder && f.life <= 0) effectRecorder.expiry(f);
       }
       visualFx = visualFx.filter((f) => f.life > 0);
+      if (bowRelease?.life <= 0) bowRelease = null;
       // A cue remains pending until it has actually been painted once.
       // This does not force rendering or add a recurring simulation timer.
       for (const cue of criticalCues) if (cue.drawn) cue.life -= Math.max(0, dt);
@@ -1973,7 +1990,9 @@
             };
           }
           heroArt?.draw(ctx, screen, presented, {
-            facing: f.class === 'paladin' ? actorFacingMemory.get(game.hero)?.side || 1 : 1,
+            facing: f.class === 'paladin' || f.class === 'ranger'
+              ? actorFacingMemory.get(game.hero)?.side || 1 : 1,
+            rangerBody: f.bowRelease ? rangerBodyPosition() : null,
             reduced: reducedMotion(),
             optimized: skillEffectsOptimized(),
             width: canvas.width,
@@ -3102,7 +3121,7 @@
         for (const projectile of game.s.projectiles) drawProjectile(projectile);
         drawVisualFx();
         heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
-        heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height, reducedMotion());
+        drawHeroStatuses();
         heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
         PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
@@ -3577,7 +3596,7 @@
       for (const p of game.s.projectiles) drawProjectile(p);
       drawVisualFx();
       heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
-      heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height, reducedMotion());
+      drawHeroStatuses();
       heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
       PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
