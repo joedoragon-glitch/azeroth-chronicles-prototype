@@ -10629,14 +10629,14 @@
       (target.id === request.targetId || target.id === game.selectedHeroTarget()?.id);
   }
   function releaseCommittedCharge() {
-    if (!charge?.committed || !activePlay() || game.mageSilenceActive(game.hero) ||
+    if (!charge?.committed || !activePlay() || heroCannotAct() ||
           (game.concussionActive(game.hero) && !game.skillReady(charge.slot, charge.charged))) return;
     const state = chargePresentation();
     if (!charge || !state || state.state === 'waiting' || state.state === 'charging') return;
     releaseCharge(charge.slot, charge.source, true);
   }
   function releaseQueuedCharge() {
-    if (!charge?.autoRelease || !activePlay() || waitingForRetry(charge) || game.mageSilenceActive(game.hero) ||
+    if (!charge?.autoRelease || !activePlay() || waitingForRetry(charge) || heroCannotAct() ||
           (game.concussionActive(game.hero) && !game.skillReady(charge.slot, charge.charged)) || game.hero.order?.type === 'skill-approach') return;
     syncQueuedInput(charge);
     if (!charge.charged) {

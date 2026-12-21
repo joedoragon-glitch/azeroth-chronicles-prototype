@@ -162,3 +162,7 @@ At dc78df84, six seeded Normal Mage starts (seeds 1–6, 32-bit LCG with multipl
 - The current Marches night spawner assumes one species. Separate swarm spawning and dawn cleanup from the Wraith lifecycle. Keep Lantern Shore quest credit and ferry clearance specific to Wraiths. Verify reinforcements and save restoration independently.
 
 These ideas and any further enemy redistribution require separate review. The defensive layout approval does not authorize those additional mechanics.
+
+### Combined dev.329 courtyard repair
+
+The approved Dark Crown perimeter intersects the old Ash courtyard decorative planter at (840,2115). It is moved to clear ground at (780,2080), preserving its stable ID and nonblocking design. Existing exact legacy placements migrate through the same clearance checks; player construction, roads, walls, buildings and resource nodes are unchanged. Fresh courtyard, missing-prop repair and repeat v4 restore pass.

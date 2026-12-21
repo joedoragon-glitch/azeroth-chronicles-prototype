@@ -7,6 +7,14 @@ const zone = game.zone();
 const courtyard = () => zone.props.filter((p) => p.id.startsWith('crown-ash-courtyard-'));
 const initial = structuredClone(courtyard());
 assert.equal(initial.length, 2);
+const garden = initial.find(p => p.id.endsWith('-garden'));
+assert.deepEqual([garden.x,garden.y],[780,2080]);
+assert(!game.blocked(garden.x,garden.y,zone.id,15,true),'planter clears the revised stone perimeter');
+const old = game.snapshot();
+Object.assign(old.zones.crown.props.find(p=>p.id===garden.id),{x:840,y:2115});
+const migrated=Campaign.restore(old);
+assert.deepEqual(migrated.zone().props.find(p=>p.id===garden.id),garden);
+assert.deepEqual(Campaign.restore(migrated.snapshot()).zone().props.find(p=>p.id===garden.id),garden);
 const blocked = game.blocked;
 let checks = 0;
 game.blocked = function (...args) {

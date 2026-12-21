@@ -67,7 +67,9 @@ const server=http.createServer((req,res)=>{
       page.on('pageerror',e=>errors.push(e.message));
       await page.addInitScript(()=>localStorage.setItem('audio-audit-709-sentinel','untouched'));
       try{
-        await page.goto('http://127.0.0.1:'+server.address().port+prefix+(phone?'phone.html':'index.html'));
+        // The public phone shell is an orientation wrapper; the audio owner
+        // lives in its actual phone-game.html document (as in audio-browser).
+        await page.goto('http://127.0.0.1:'+server.address().port+prefix+(phone?'phone-game.html':'index.html'));
         await page.waitForFunction(()=>!!window.Prototype?.audio && !!window.Campaign &&
           (!document.querySelector('#language-welcome')?.hidden ||
             !document.querySelector('#title-screen')?.hidden) &&

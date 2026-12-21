@@ -59,15 +59,11 @@ for (const mode of ['normal', 'nightmare'])
       'six real ordinary records enroll independently of magical personnel',
     );
     const admitted = [...c._tacticalCinderResponses.keys()];
-    assert(
-      admitted.every(
-        (id) =>
-          distance(
-            c.zone().enemies.find((u) => u.id === id),
-            e,
-          ) > 195,
-      ),
-    );
+    const responders=admitted.map(id=>c.zone().enemies.find(u=>u.id===id));
+    assert(responders.some(u=>distance(u,e)>195),'distant native responders still participate');
+    assert(responders.every(u=>u.pack && !u.summon && u.species==='ashbeast' &&
+      distance(u,e)<=C.rules.bossSummoning.cinderResponse.radius && c.route(u,e).length),
+      'all recruited real natives have valid physical routes; nearby units are also eligible');
     assert.deepEqual(
       c.zone().enemies.map((u) => u.id),
       ids,

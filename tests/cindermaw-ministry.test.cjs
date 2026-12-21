@@ -200,6 +200,10 @@ for (const mode of nightContext.contexts)
     {
       const { c, e } = scene(mode, form),
         troops = allies(c, e, 4);
+      // A four-way approach must use a truly open target, not the newly walled lane.
+      Object.assign(c.hero,{x:2225,y:1475});
+      assert(c.clearSegment(e,c.hero,15));
+      assert.equal(c.cinderDelegatePlan(e,c.hero).length,4);
       const ids = c.zone().enemies.map((u) => u.id),
         homes = troops.map((u) => JSON.stringify(u.home));
       const a = cast(c, e, 5);
@@ -257,9 +261,11 @@ for (const mode of nightContext.contexts)
       Object.assign(c.hero, c.safe(first.x + 25, first.y));
       c.hero.skills[2] = 1;
       c.hero.cd[2] = 0;
-      assert(c.cast(3), 'Mage releases the actual interrupt');
-      // Exercise the successful-hit branch. A legitimate Skill Block keeps the order alive.
+      // Exercise the successful-hit branch against this particular delegate.
       c.rollSkillBlock = () => 1;
+      assert(c.enemyRangedLine(first,c.hero),'interrupt fixture has open bolt line');
+      assert(c.lockTappedEnemy(first,{approach:false}),'manually select this delegate');
+      assert(c.cast(3,first.id), 'Mage releases the actual interrupt');
       c.updateProjectiles(0.1); // The interrupt now requires bolt contact.
       assert.equal(first.telegraph, null);
       assert.doesNotThrow(() => c.updateCinderDelegate(first, 0.05));

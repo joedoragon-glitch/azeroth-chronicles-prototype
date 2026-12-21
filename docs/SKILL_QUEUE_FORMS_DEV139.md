@@ -12,7 +12,7 @@ The queue handles cooldowns so players can focus on positioning and timing. Thes
 
 The shell checks combat using the existing mana combat rule at 0.1-second intervals while requests exist, with a final check at expiry. A waiting request retries at most once every 0.125 seconds. No new background loop or save fields.
 
-Verified with production-shell tests in `tests/hero-queue-grace.test.cjs` and 64 Chromium cases in `tests/skill-queue-forms-browser.test.cjs`. Device comfort and integration with #965 remain open.
+Verified with production-shell tests in `tests/hero-queue-grace.test.cjs` and 64 Chromium cases in `tests/skill-queue-forms-browser.test.cjs`. Device comfort remains open. Integrated into #975; dev.329 fixes confirmed queue loss on recovery during Keeper/death-roll/Scatter holds by applying the same incapacitation gate at each release. The queue-grace regression passes locally. Preserve #965 critical execution through Concussion and Slow; existing actual interruption still consumes only the interrupted preparation.
 
 ## Ranger companion Heal
 

@@ -94,10 +94,11 @@ for (const mode of ['normal', 'nightmare']) {
 // of its previous attacker: a hidden shooter must not replace a visible threat.
 {
   const { g, e } = scene('normal');
-  const soldier = g.unit('soldier', 900, 1000);
+  const soldier = g.unit('soldier', 915, 940);
   Object.assign(soldier, { hp: 10000, maxHp: 10000, order: null });
   g.s.party = [soldier];
   assert(g.damage(e, 25, 'hero'));
+  assert(g.enemyRangedLine(e,soldier)&&g.clearSegment(e,soldier,15),'the alternative threat has real line and clear footing');
   const visible = g.enemyRangedLine.bind(g);
   g.enemyRangedLine = (enemy, actor) => actor !== g.hero && visible(enemy, actor);
   const beforeX = e.x;

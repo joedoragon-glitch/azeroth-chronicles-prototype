@@ -164,7 +164,7 @@ for (const language of ['en', 'es']) {
   key('keyup');
   assert.deepEqual(h.queue(), ['2:C', '2:N'], 'keyboard uses the same FIFO');
   h.events.blur.forEach((fn) => fn());
-  assert.equal(h.queue().length, 0, 'focus loss clears input');
+  assert.deepEqual(h.queue(), ['2:C', '2:N'], 'focus loss preserves committed queue per #957');
 }
 {
   const q = Input.createSkillQueue(),
@@ -183,7 +183,9 @@ for (const language of ['en', 'es']) {
   h.press();
   h.g.zone().enemies = [];
   h.step(0.4);
-  assert.equal(h.queue().length, 0, 'impossible target is consumed instead of blocking forever');
+  assert.equal(h.queue().length, 1, 'missing target keeps its place during the six-second grace');
+  h.step(6.1);
+  assert.equal(h.queue().length, 0, 'six seconds out of combat clears missing-target request');
   assert.equal(h.casts.filter((c) => c.slot !== 1).length, 0);
 }
 {

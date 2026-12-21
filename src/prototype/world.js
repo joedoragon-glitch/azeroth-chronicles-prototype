@@ -2305,16 +2305,17 @@
       crownAshCourtyard(z) {
         // zone() also runs during enemy updates. Existing props need no placement
         // checks. Read live IDs so incomplete saves still take the repair path.
-        if (
-          z.props.some((p) => p.id === 'crown-ash-courtyard-paving') &&
-          z.props.some((p) => p.id === 'crown-ash-courtyard-garden')
-        ) return;
+        const garden = z.props.find((p) => p.id === 'crown-ash-courtyard-garden');
+        // The approved stone perimeter now intersects the old decorative
+        // planter position. Only migrate that exact obsolete placement.
+        if (garden?.x === 840 && garden.y === 2115) z.props.splice(z.props.indexOf(garden), 1);
+        else if (garden && z.props.some((p) => p.id === 'crown-ash-courtyard-paving')) return;
         const homes = ['settlement-minor-0', 'settlement-minor-1'];
         if (!homes.every((id) => z.props.some((prop) => prop.id === id))) return;
         const lanes = { roads: [...z.roads, ...(z.footpaths || [])] };
         for (const [id, x, y, structure] of [
           ['crown-ash-courtyard-paving', 805, 2010, 'crown-civic-tilecourt'],
-          ['crown-ash-courtyard-garden', 840, 2115, 'crown-sheltered-planter'],
+          ['crown-ash-courtyard-garden', 780, 2080, 'crown-sheltered-planter'],
         ]) {
           const point = { x, y };
           if (
