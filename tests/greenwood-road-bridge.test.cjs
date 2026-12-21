@@ -11,8 +11,8 @@ assert.equal(Campaign.rules.greenwoodLayout.version, 2);
 assert.equal(z.greenwoodRoadBridgeVersion, 1, 'separate non-destructive road migration');
 assert.equal(z.greenwoodHomesteadVersion, 1, 'published Thornfang homestead retained alongside roads');
 assert.equal(z.greenwoodCompositionVersion, 1, 'botanical overlay runs after completed route shaping');
-assert.equal(z.greenwoodRoutes.length, 29,
-  '17 canonical routes remain indexed; mill farm and door footpath append last');
+assert.equal(z.greenwoodRoutes.length, 32,
+  '17 canonical routes remain indexed; mill, estate and Gardener Hamlet paths appended');
 assert.equal(z.greenwoodRoutes[17].kind, 'farm', 'mill farm access appends after canonical routes');
 assert.equal(z.greenwoodRoutes[18].kind, 'path', 'mill doorway uses a narrow footpath');
 assert.equal(z.greenwoodRoutes[6].kind, 'path', 'independent freight apron retained');

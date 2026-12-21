@@ -399,7 +399,7 @@
   }
   function install(C, { D, R }) {
     class Landscape {
-      greenwoodCompoundFinish(z) { return relocateCompounds(this,z); }
+      greenwoodCompoundFinish(z) { return relocateGardenerHamlet(this, relocateCompounds(this,z)); }
       // A one-time exterior-only correction for fresh Vale and saved scene-5
       // campaigns. Repositions the existing dungeon entrance and construction
       // props without regenerating terrain, bosses, player camps or paid state.
@@ -4015,6 +4015,92 @@ bed('unfinished-east',3060,2730,80,124,'unfinished');add('new-tree-east',3060,27
     }
     live.greenwoodCompoundRevision=1;
     return live;
+  }
+  // Owner-approved follow-up to the compound exchange. Different revision so
+  // existing #978 preview saves and historical v4 campaigns receive it once.
+  const hamletRetry = new WeakMap();
+  function relocateGardenerHamlet(game, z) {
+    if (z.id !== 'vale' || z.greenwoodCompoundRevision !== 1) return z;
+    const refuge = z.npcs.find(n => n.id === 'minor' && n.kind === 'rest');
+    if (!refuge) return z;
+    refuge.name = 'Gardener Hamlet';
+    if (z.greenwoodGardenerHamletRevision === 1) return z;
+    if ((hamletRetry.get(z) ?? -Infinity) > game.s.time) return z;
+    hamletRetry.set(z, game.s.time + 1);
+    const locations = [
+      ['settlement-minor-0', 2055, 2160],
+      ['greenwood-working-cellar', 370, 1560],
+      ['settlement-minor-3', 1080, 1810],
+    ];
+    const owned = p => p.owned || p.playerOwned || p.custom;
+    const moving = locations.map(([id,x,y]) => {
+      const p = z.props.find(p => p.id === id && !owned(p));
+      return p && { ...p, x, y };
+    });
+    const cellars = z.npcs.find(n => n.id === 'den-ruins' && n.sideDungeon);
+    const lantern = z.props.find(p => p.id === 'greenwood-owner-public-light-hamlet');
+    if (moving.some(p => !p) || !cellars || !lantern || z.props.length >= 640) return z;
+    const pack = z.enemies.filter(e => e.pack === 'vale-pack-8' && !e.summon)
+      .sort((a,b) => game.idOrder(a,b));
+    if (pack.some(e => e.hp > 0 && (e.aggro || e.motion || e.telegraph || e.returning))) return z;
+    const targets = [{x:1240,y:2140},{x:1300,y:2060},{x:1175,y:1950}];
+    const servicePoint = {x:2090,y:2260};
+    const fixed = [...z.buildings, ...z.props.filter(p => !p.decorative && p.r &&
+      !locations.some(([id]) => id === p.id)), ...z.enemies.filter(e => e.hp > 0 && !pack.includes(e)),
+      ...z.npcs.filter(n => n.presentation === 'mobile-captive'),
+      ...(game.zoneId === 'vale' ? [game.hero,...game.activeParty()] : [])];
+    const overlaps = (a,b) => b.greenwoodWall
+      ? game.distanceToSegment(a,b.greenwoodWall.a,b.greenwoodWall.b)<(a.r||15)+5
+      : Math.hypot(a.x-b.x,a.y-b.y)<(a.r||15)+(b.r||15);
+    if (moving.some(p => fixed.some(a => overlaps(p,a))) ||
+        [servicePoint,{x:1120,y:2040},...targets].some(p => fixed.some(a => overlaps(p,a))))
+      return z;
+    // No new monsters, rewards, site IDs or interior instances. Existing
+    // pending ringleaders follow their original member's new home.
+    for (const [i,e] of pack.entries()) {
+      const old = e.home, home = targets[Math.min(i, targets.length-1)];
+      for (const pending of Object.values(game.s.pending))
+        if (pending.zone === 'vale' && pending.base?.pack === e.pack && pending.base.home &&
+            (pending.base.id === e.id || Math.hypot(pending.base.home.x-old.x,pending.base.home.y-old.y)<1)) {
+          pending.base.home = {...home}; Object.assign(pending.base,home);
+        }
+      Object.assign(e,home,{home:{...home}});
+      for (const key of ['path','pathTarget','idleWanderTarget']) delete e[key];
+    }
+    z.props = z.props.map(p => moving.find(m => m.id === p.id) || p);
+    z.props.push({...lantern,id:'greenwood-gardener-refuge-light',x:2035,y:2350});
+    Object.assign(refuge,{x:2055,y:2160,servicePoint});
+    Object.assign(cellars,{x:1120,y:2040});
+    if (game.s.refugeSite?.zone === 'vale' && game.s.refugeSite.id === 'minor')
+      Object.assign(game.s.refugeSite,servicePoint);
+    const smoothApproach = raw => {
+      const points = raw.map(([x,y]) => ({x,y})), out = [points[0]];
+      const d = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+      for (let i=1;i<points.length-1;i++) {
+        const [a,b,c] = points.slice(i-1,i+2),
+          r = Math.min(45,d(a,b)*.35,d(b,c)*.35),
+          s = {x:b.x+(a.x-b.x)*r/d(a,b),y:b.y+(a.y-b.y)*r/d(a,b)},
+          e = {x:b.x+(c.x-b.x)*r/d(b,c),y:b.y+(c.y-b.y)*r/d(b,c)};
+        out.push(s);
+        for (let j=1;j<=8;j++) {
+          const t=j/8,u=1-t;
+          out.push({x:u*u*s.x+2*u*t*b.x+t*t*e.x,y:u*u*s.y+2*u*t*b.y+t*t*e.y});
+        }
+      }
+      out.push(points.at(-1));
+      return out;
+    };
+    for (const raw of [
+      [[1020,2183],[1080,2150],[1120,2090]],
+      [[1095,1660],[1120,1715],[1115,1770],[1115,1810]],
+      [[2080,2304],[2090,2260],[2090,2240]],
+    ]) {
+      const points = smoothApproach(raw);
+      z.footpaths.push(points);
+      z.greenwoodRoutes.push({kind:'path',points});
+    }
+    z.greenwoodGardenerHamletRevision = 1;
+    return z;
   }
   const estateArt=(()=>{
 const poly=(c,points,fill,stroke=null,w=1)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}};

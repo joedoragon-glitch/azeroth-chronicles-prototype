@@ -42,3 +42,60 @@ for(const mode of ['normal','nightmare']){
  assert(restored.zone().enemies.filter(e=>e.mini===mini.id).every(e=>e.hp<=0));
  console.log('PASS',mode,'two-stage Treasury, Mira independence, permanent clearance, two quest caches, estate geometry and v4 reload');
 }
+
+// New follow-up: actual location, access, selected refuge, side-dungeon
+// identity and migration from the previous #978 layout. Reverse only the
+// newly introduced revision to make a small reproducible legacy fixture.
+{
+ const g=new C('normal','paladin',rng(0x47564103)),z=g.zone();
+ const minor=z.npcs.find(n=>n.id==='minor'),door=z.npcs.find(n=>n.id==='den-ruins');
+ const coords=p=>[p.x,p.y];
+ assert.equal(z.greenwoodGardenerHamletRevision,1);
+ assert.equal(minor.name,'Gardener Hamlet');assert.deepEqual(coords(minor),[2055,2160]);
+ assert.deepEqual(coords(minor.servicePoint),[2090,2260]);
+ assert.equal(door.family,'side-vale-cellars');assert.deepEqual(coords(door),[1120,2040]);
+ for(const [id,x,y] of [['settlement-minor-0',2055,2160],['greenwood-working-cellar',370,1560],
+   ['settlement-minor-3',1080,1810],['greenwood-gardener-refuge-light',2035,2350]])
+   assert.deepEqual(coords(z.props.find(p=>p.id===id)),[x,y]);
+ const pack=z.enemies.filter(e=>e.pack==='vale-pack-8');
+ assert.deepEqual(pack.map(e=>coords(e.home)),[[1240,2140],[1300,2060],[1175,1950]]);
+ assert.equal(pack.filter(e=>e.ranged).length,1);
+ for(const p of [minor.servicePoint,door,...pack.map(e=>e.home)]) {
+   assert(!g.blocked(p.x,p.y,'vale',15));
+   const route=g.route(g.hero,p);assert(route.length&&Math.hypot(route.at(-1).x-p.x,route.at(-1).y-p.y)<1);
+ }
+ g.setRefuge('vale','minor');g.s.discovered['vale:minor']=true;
+ g.s.restCooldown=42;g.s.hero.gold=555;
+ const legacy=g.snapshot(),old=legacy.zones.vale;
+ delete old.greenwoodGardenerHamletRevision;
+ for(const [id,x,y] of [['settlement-minor-0',370,1560],['greenwood-working-cellar',1120,2040],['settlement-minor-3',1000,1920]])
+   Object.assign(old.props.find(p=>p.id===id),{x,y});
+ old.props=old.props.filter(p=>p.id!=='greenwood-gardener-refuge-light');
+ Object.assign(old.npcs.find(n=>n.id==='minor'),{name:'Orchard Hamlet',x:370,y:1560,servicePoint:{x:405,y:1660}});
+ Object.assign(old.npcs.find(n=>n.id==='den-ruins'),{x:1080,y:2510});
+ old.footpaths.splice(-3);old.greenwoodRoutes.splice(-3);
+ old.enemies.filter(e=>e.pack==='vale-pack-8').forEach((e,i)=>{
+   const [x,y]=[[1315,1630],[1254,1654],[1285,1597]][i];Object.assign(e,{x,y,home:{x,y}});
+ });
+ Object.assign(legacy.refugeSite,{x:405,y:1660});
+ const before=JSON.stringify(legacy),restored=C.restore(legacy,rng(0x47564103));
+ assert.equal(JSON.stringify(legacy),before);
+ assert.equal(restored.zone().greenwoodGardenerHamletRevision,1);
+ assert.deepEqual(coords(restored.s.refugeSite),[2090,2260]);
+ assert.equal(restored.s.restCooldown,42);assert.equal(restored.hero.gold,555);
+ assert(restored.s.discovered['vale:minor']);
+ restored.arriveRefuge(restored.s.refugeSite);assert.deepEqual(coords(restored.hero),[2090,2260]);
+ const q=restored.zone().npcs.find(n=>n.id==='den-ruins');Object.assign(restored.hero,q);
+ assert(restored.interact(q));assert.equal(restored.zoneId,'side-vale-cellars');
+ const inside=restored.snapshot();inside.zones.vale=JSON.parse(JSON.stringify(old));
+ Object.assign(inside.refugeSite,{x:405,y:1660});
+ const fromInside=C.restore(inside,rng(0x47564103)),exit=fromInside.zone().npcs.find(n=>n.kind==='exit');
+ Object.assign(fromInside.hero,exit);assert(fromInside.interact(exit));
+ assert.equal(fromInside.zoneId,'vale');assert.deepEqual(coords(fromInside.hero),[1165,2075]);
+ assert.deepEqual(coords(fromInside.s.refugeSite),[2090,2260]);
+ assert.equal(fromInside.zone().greenwoodGardenerHamletRevision,1);
+ const again=C.restore(fromInside.snapshot(),rng(0x47564103));
+ assert.equal(again.zone().props.filter(p=>p.id==='greenwood-gardener-refuge-light').length,1);
+ assert.equal(again.zone().greenwoodRoutes.length,32);
+ console.log('PASS Gardener Hamlet relocation, actual clear routes, old refuge and dungeon-save exit, unchanged economy and discovery');
+}

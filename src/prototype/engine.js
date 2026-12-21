@@ -3470,9 +3470,12 @@
         ? this.zone().npcs.find((n) => n.id === arrival.transportId && n.kind === 'transport')
         : null;
       if (arrival?.transportId && !transport) throw Error('Destination transport is missing');
+      const sideEntrance = arrival?.sideEntranceId
+        ? this.zone().npcs.find(n => n.id === arrival.sideEntranceId && n.sideDungeon)
+        : null;
       const landing = transport
         ? { x: transport.x + (arrival.dx || 0), y: transport.y + (arrival.dy || 0) }
-        : p;
+        : sideEntrance ? {x:sideEntrance.x+45,y:sideEntrance.y+35} : p;
       const q = this.safe(landing.x, landing.y);
       Object.assign(this.hero, q);
       let arrivalSlot = 0;
@@ -3819,7 +3822,7 @@
             const entrance = this.s.zones[side.region]?.npcs.find(
               (n) => n.family === side.id || n.id === side.site,
             );
-            return this.enter(side.region, entrance && { x: entrance.x + 45, y: entrance.y + 35 });
+            return this.enter(side.region, entrance && { x: entrance.x + 45, y: entrance.y + 35, sideEntranceId: entrance.id });
           }
           if (!room) {
             const region = this.definition().id,
