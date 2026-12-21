@@ -39,69 +39,14 @@ function arena(cls = 'ranger') {
 
 let verified = 0;
 for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
-  for (const { slot, charged, name } of [
-    { slot: 8, charged: true, name: 'Grand Hunt' },
-  ]) {
-    const { game, enemy } = arena();
-    assert(game.cast(slot, enemy.id, charged), name + ' must cast');
-    const delayed = game.s.projectiles.filter(p => p.delay > 0 && p.style === 'arrow');
-    assert(delayed.length > 0, name + ' contains one or more staggered arrows');
-    assert(delayed.every(p => p.rangerDelayedLaunch), name + ' carries a real deferred bow release');
-
-    // Keep one of the later arrows pending while hero and target move.
-    const p = delayed.reduce((latest, next) => next.delay > latest.delay ? next : latest);
-    const old = { x: p.x, y: p.y };
-    assert(!game.effects.some(e => e.type === 'projectileLaunch' && e.projectileId === p.id),
-      name + ' must not create a launch receipt for a still-pending missile');
-    game.hero.x = 500 + (slot * 3);
-    game.hero.y = 1265;
-    enemy.x = 770;
-    enemy.y = 1230;
-    let ticks = 0;
-    while (p.delay > 0 && ticks++ < 40) game.updateProjectiles(dt);
-    assert(ticks < 40, name + ' delay eventually reaches launch');
-    near(p.x, old.x, name + ' collider stays dormant until its real release');
-    near(p.y, old.y, name + ' dormant location not used for visible arrow');
-    assert(p.rangerDelayedLaunch, name + ' stays non-rendered at zero delay');
-    assert(!game.effects.some(e => e.type === 'projectileLaunch' && e.projectileId === p.id),
-      name + ' crossing the delay deadline is not an actual bow release');
-    assert(
-      HeroArt.projectile({ save() { throw Error('premature visible arrow'); } },
-        point => point, p, 'ranger'),
-      name + ' must not draw its bow origin until the collider has launched',
-    );
-
-    const live = { x: game.hero.x, y: game.hero.y };
-    const aim = { x: enemy.x - live.x, y: enemy.y - live.y };
-    const length = Math.hypot(aim.x, aim.y);
-    game.updateProjectiles(dt);
-    assert.equal(p.rangerDelayedLaunch, undefined, name + ' really released');
-    const realLaunch = game.effects.filter(e =>
-      e.type === 'projectileLaunch' && e.projectileId === p.id);
-    assert.equal(realLaunch.length, 1, name + ' reports exactly one actual delayed departure');
-    near(realLaunch[0].x, live.x, name + ' real launch event X matches living bow');
-    near(realLaunch[0].y, live.y, name + ' real launch event Y matches living bow');
-    assert.equal(realLaunch[0].releasedCount, 1);
-    near(p.dx, aim.x / length, name + ' aims from the current Ranger');
-    near(p.dy, aim.y / length, name + ' release vector uses current target');
-    near(p.x, live.x + p.dx * p.speed * dt, name + ' actual collider starts at live bow X');
-    near(p.y, live.y + p.dy * p.speed * dt, name + ' actual collider starts at live bow Y');
-    const flight = game.effects.filter(e => e.type === 'heroProjectileFlight' && e.slot === slot).at(-1);
-    assert(flight, name + ' has a real physical launch receipt');
-    near(flight.x, live.x, name + ' visual release X matches collider');
-    near(flight.y, live.y, name + ' visual release Y matches collider');
-    const released = { x: p.x, y: p.y, dx: p.dx, dy: p.dy };
-    // Once fired, a sidestep does not teleport or tether the arrow.
-    game.hero.x += 180;
-    game.hero.y -= 90;
-    enemy.x += 10; // Ordinary arrows do not reacquire a moving target.
-    game.updateProjectiles(dt);
-    near(p.dx, released.dx, name + ' holds its independent trajectory');
-    near(p.dy, released.dy, name + ' holds its independent heading');
-    near(p.x, released.x + released.dx * p.speed * dt, name + ' flies independently X');
-    near(p.y, released.y + released.dy * p.speed * dt, name + ' flies independently Y');
-    verified++;
-  }
+  const { game, enemy } = arena();
+  assert(game.cast(8, enemy.id, true));
+  assert.equal(game.s.projectiles.length, 0);
+  assert.equal(enemy.hp, enemy.maxHp);
+  for (let i = 0; i < 1/dt && !game._countermand; i++) game.advanceHeroSkillEffects(dt);
+  assert(game._countermand && enemy.hp < enemy.maxHp);
+  assert.equal(game.effects.filter(e => e.type === 'heroHawk' && e.phase === 'impact').length, 1);
+  verified++;
 }
 
 // Original collision rules remain authoritative after release.
@@ -286,18 +231,6 @@ for (const cause of ['source-dead', 'target-gone']) {
   assert(!game.s.projectiles.includes(delayed), cause + ' discards unreleased Archer arrow');
   assert(!game.effects.some(e => e.type === 'projectileLaunch' && e.projectileId === delayed.id),
     cause + ' never emits a phantom launch');
-}
-{
-  const { game, enemy } = arena();
-  assert(game.cast(8, enemy.id, true), 'Grand Hunt schedules its authored volley');
-  const delayed = game.s.projectiles.find(p => p.rangerDelayedLaunch);
-  assert(delayed, 'Hunt includes pending independent arrows');
-  const before = game.effects.filter(e => e.type === 'projectileLaunch' && e.slot === 8);
-  assert(!before.some(e => e.projectileId === delayed.id), 'no early individual Hunt arrow release');
-  game.zone().enemies = [];
-  for (let i = 0; i < 20; i++) game.updateProjectiles(0.05);
-  assert(!game.effects.some(e => e.type === 'projectileLaunch' && e.projectileId === delayed.id),
-    'abandoned Hunt missile never announces a release');
 }
 // Native pack load checks both real moving entities and the unchanged
 // 40-effect visual queue budget; this does not claim device FPS certification.

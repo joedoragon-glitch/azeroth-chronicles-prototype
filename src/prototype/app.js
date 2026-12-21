@@ -1511,8 +1511,8 @@
     'Final arrow push': 'Empuje de la última flecha',
     'Damage: first / second / later': 'Daño: primero / segundo / siguientes',
     'Maximum arrows per enemy': 'Máximo de flechas por enemigo',
-    'Arrows per target': 'Flechas por objetivo',
-    'Arrows if one foe': 'Flechas contra un solo enemigo',
+    'Arrival damage': 'Daño al llegar',
+    'Retaliation damage': 'Daño por represalia',
     'Self-heal': 'Autocuración',
     'Party damage reduced': 'Daño al grupo reducido',
     'Ward duration': 'Duración de protección',
@@ -1580,7 +1580,7 @@
     'Field Treatment': 'Cura de campaña',
     'Automatic care / Party Heal': 'Cura automática / Curación de grupo',
     'The Last Lesson': 'La última lección',
-    'Company command / Grand Hunt': 'Mando de la compañía / Gran cacería',
+    'Company command / Countermand': 'Mando de la compañía / Contraorden',
     'Primary healing': 'Curación principal',
     'Treatment duration': 'Duración del tratamiento',
     'Lingering ticks': 'Pulsos posteriores',
@@ -1592,7 +1592,7 @@
     'Party Heal treats you and wounded allies within 600 units through obstacles over 5 s. No lingering ticks. Independent recovery.': 'Curación de grupo te trata a ti y a tus aliados heridos en un radio de 600 durante 5 s, incluso tras obstáculos. Sin pulsos posteriores. Recarga independiente.',
     'One primary treatment at a time per patient. Lingering ticks allow a new treatment. Fallen allies cannot be revived.': 'Cada paciente admite un solo tratamiento principal a la vez. Los pulsos posteriores permiten otro tratamiento. No revive a los caídos.',
     'Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment.': 'Cada impacto automático permite que tus aliados cercanos se turnen para atacar al mismo enemigo con todo el daño básico. Ecos de vida comparte la cura individual y sus pulsos con otros aliados heridos sin tratamiento.',
-    'Grand Hunt fires two arrows each at up to five foes or three at a lone foe. No piercing. Independent recovery.': 'Gran cacería dispara dos flechas por enemigo contra un máximo de cinco, o tres contra uno solo. No perfora. Recarga independiente.',
+    'Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery.': 'Contraorden reserva tu halcón. Golpea una vez, sigue al objetivo e invierte las bonificaciones de liderazgo cercanas. Golpea a cada enemigo que inicie una habilidad, aunque se interrumpa. Los ataques básicos no provocan represalias. Si el objetivo muere, da prioridad a tu selección, luego a líderes, sanadores y enemigos cercanos. La intercepción se reanuda al volver. Recarga independiente.',
     'Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo.': 'Último aliento te salva a ti y a cada aliado cercano una vez con 1 PS. Su cura de 3 s espera a que termine el tratamiento en curso. No da inmunidad. Funciona en solitario.',
     'Cannot revive fallen companions.': 'No revive compañeros caídos.',
     'Move 30% faster and leave a decoy for enemies targeting you. Only your deliberate skill hits reveal you to each boss or captain you hit. Basic shots, automatic Hawk and allies are safe.':
@@ -9885,7 +9885,7 @@
         (e) => Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range &&
           ((charged ? slot === 2 : slot === 5 || slot === 7) && game.hero.class === 'ranger'
             ? !e.returning && e.hpTarget !== 0 && game.rangedLine(game.hero, e)
-            : (charged && slot === 1 && game.hero.class === 'ranger') || game.line(game.hero, e)),
+            : (charged && (slot === 1 || slot === 8) && game.hero.class === 'ranger') || game.line(game.hero, e)),
       );
     // A chosen target remains charged even outside attack range. The hero
     // approaches only after release; charge preparation never moves him.
@@ -10031,6 +10031,9 @@
       };
     });
   }
+  function waitingForCountermandHawk(slot) {
+    return slot === 8 && game.hero.class === 'ranger' && game.hawkAway();
+  }
   function chargePresentation() {
     if (!charge) return null;
     syncChargeReady();
@@ -10078,7 +10081,7 @@
       };
     const elapsed = Math.max(0, game.partyChargeNow() - charge.started),
       progress = Math.min(1, (elapsed + 1e-9) / chargeSeconds());
-    if (progress < 1)
+    if (progress < 1 || waitingForCountermandHawk(charge.slot))
       return {
         slot: charge.slot,
         state: 'charging',
@@ -10341,7 +10344,7 @@
       wasQueued = charge.queued,
       targetId = charge.targetId,
       encountersAtStart = charge.encountersAtStart;
-    if (game.concussionActive(game.hero) && !interrupted && held + 1e-9 >= chargeSeconds()) {
+    if ((game.concussionActive(game.hero) || waitingForCountermandHawk(slot)) && !interrupted && held + 1e-9 >= chargeSeconds()) {
       if (!automatic) { charge.committed = true; charge.source = 'committed'; charge.pointerId = null; updateHUD(); }
       return !automatic;
     }
@@ -10454,7 +10457,7 @@
     const range = game.heroSkillRange(request.slot, request.charged);
     if (cross ? game.radiantCrossCanHit(target) :
         Math.hypot(target.x - game.hero.x, target.y - game.hero.y) <= range &&
-        ((request.charged && request.slot === 1 && game.hero.class === 'ranger') ||
+        ((request.charged && (request.slot === 1 || request.slot === 8) && game.hero.class === 'ranger') ||
           game.line(game.hero, target))) return true;
     // A later movement command overrides a stored approach, including a
     // retreat that ended while this request was still cooling down.
@@ -11943,8 +11946,8 @@
             : (game._reserveRangerHeal ? ' · Next treatment reserved for you' : ' · Tap to reserve your next treatment')
           : '') +
         (slot === 8 && h.class === 'ranger' && rank
-          ? language === 'es' ? ' · Mando y rescate en un radio de 600. Mantén para Gran cacería.'
-            : ' · Command and rescue within 600. Hold for Grand Hunt.'
+          ? language === 'es' ? ' · Mando y rescate en un radio de 600. Mantén para Contraorden.'
+            : ' · Command and rescue within 600. Hold for Countermand.'
           : '') +
         (backlogLabel ? ' · ' + backlogLabel : '') +
         (language === 'es' ? ' · Abrir el menú o entrar al pueblo cancela la cola'

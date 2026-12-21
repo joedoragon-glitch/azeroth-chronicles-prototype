@@ -126,7 +126,7 @@
       ],
       [
         ['The Last Lesson', 'lesson', 'nature'],
-        ['Grand Hunt', 'hunt', 'arrow'],
+        ['Countermand', 'countermand', 'nature'],
       ],
     ],
   };
@@ -219,7 +219,7 @@
       }
       else if (e.type === 'threadSnap') emit('thread-snap', .22);
       else if (e.type === 'threadBind' || e.type === 'shadowPin') continue;
-      else if (e.type === 'heroHawk' && e.slot === 1)
+      else if (e.type === 'heroHawk' && (e.slot === 1 || e.slot === 8))
         emit('skill1-hawk-' + e.phase, e.phase === 'flight' ? 0.13 : 0.28);
       else if (e.type === 'hawkRetreatInterrupted') {
         // Contact already shows the interruption marker; avoid duplicate flashes.
@@ -687,10 +687,26 @@
         ctx, [start, end], visibleHalfWidth, age * 8,
         reduced, optimized, true,
       );
+    } else if (f.stage === 'skill1-hawk-retaliation') {
+      const p = screen(f), q = screen({ x: f.fromX, y: f.fromY });
+      ctx.globalAlpha = fade;
+      ctx.strokeStyle = '#ffdf82';
+      ctx.lineWidth = reduced ? 1.5 : 3;
+      ctx.beginPath();
+      ctx.moveTo(q.x, q.y - 28);
+      ctx.quadraticCurveTo((q.x+p.x)/2, Math.min(p.y,q.y)-48, p.x,p.y);
+      ctx.stroke();
     } else if (f.stage.startsWith('skill1-hawk-')) {
       const p = screen(f),
         a = f.angle || 0;
-      ctx.translate(p.x, p.y - 12);
+      if (f.slot === 8) {
+        ctx.globalAlpha = fade * .3;
+        ctx.fillStyle = '#201922';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, 13, 5, a, 0, 2*Math.PI);
+        ctx.fill();
+      }
+      ctx.translate(p.x, p.y - (f.slot === 8 ? 28 : 12));
       ctx.rotate(a);
       ctx.globalAlpha = fade * (f.phase === 'expire' ? 0.25 : 0.9);
       ctx.strokeStyle = f.phase === 'impact' ? '#f2ecb0' : '#d9e4ac';
@@ -1886,6 +1902,18 @@
     }
   }
   function statuses(ctx, screen, game, width, height, reduced = false) {
+    const field = game._countermand;
+    if (field) {
+      const center = screen(field.anchor);
+      ctx.save();
+      ctx.strokeStyle = '#ffdf82';
+      ctx.globalAlpha = .48;
+      ctx.lineWidth = reduced ? 1 : 2;
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, field.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     const lesson = game.activeLastLesson?.();
     if (lesson || game._reserveRangerHeal) {
       const q = screen(game.hero);

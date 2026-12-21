@@ -63,6 +63,13 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           g.s.time += .45;
           g.advanceHeroSkillEffects(.45);
         }
+        if (cls === 'ranger' && slot === 8 && charged) {
+          g.advanceHeroSkillEffects(.2);
+          near(raw[0], m('arrival'));
+          near(g._countermand.retaliation, m('retaliation'));
+          near(g._countermand.left, m('duration'));
+          near(g._countermand.radius, m('radius'));
+        }
         // Hawk damage occurs on actual contact, never at launch.
         if (cls === 'ranger' && slot === 1 && charged) g.advanceHeroSkillEffects(0.2);
         // Charged Mage's beam is a traveling effect; sample actual arrival.

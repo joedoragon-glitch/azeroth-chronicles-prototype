@@ -581,7 +581,7 @@
         5: 'Tap Heartseeker. One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count. Hold for Arrow Rain. Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.',
         6: 'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.',
         7: 'Tap Piercing Arrow. The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow. Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for Armorbreaker. One piercing hit reduces armor by 30–65% for 4–5.4 s. The whole company benefits.',
-        8: 'Tap for The Last Lesson. Stay within 600 units. Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment. Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo. Grand Hunt fires two arrows each at up to five foes or three at a lone foe. No piercing. Independent recovery.',
+        8: 'Tap for The Last Lesson. Stay within 600 units. Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment. Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo. Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery.',
       },
       rogue: {
         1: "The Rogue's automatic bell strikes can Charm eligible monsters before damage. Tap Ding and Sting to harm nearby foes and strengthen allied basics; charge Raise a Racket for a wider performance.",
@@ -635,7 +635,7 @@
               5: 'Heartseeker / Arrow Rain',
               6: 'Repelling Shot / Vaulting Shot',
               7: 'Piercing Arrow',
-              8: 'The Last Lesson / Grand Hunt',
+              8: 'The Last Lesson / Countermand',
             },
             rogue: {
               1: "Ding and Sting / Raise a Racket",
@@ -1373,8 +1373,8 @@
       'Toca para empujar a un enemigo con Disparo repulsivo. Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado.',
     'Tap Piercing Arrow. The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow. Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for Armorbreaker. One piercing hit reduces armor by 30–65% for 4–5.4 s. The whole company benefits.':
       'Toca para usar Flecha perforante. La flecha anticipa el movimiento del objetivo y atraviesa enemigos en línea recta. El primer impacto inflige todo el daño y cada impacto posterior inflige el 70 % del anterior. Todos perforan las defensas. Los obstáculos detienen la flecha. Apunta a un máximo de 480 unidades. La flecha recorre hasta 750 y puede alcanzar de 2 a 5 enemigos según el rango. Mantén pulsado para usar Rompearmaduras. Un impacto perforante reduce la armadura entre un 30 y un 65 % durante 4–5,4 s. Toda la compañía se beneficia.',
-    'Tap for The Last Lesson. Stay within 600 units. Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment. Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo. Grand Hunt fires two arrows each at up to five foes or three at a lone foe. No piercing. Independent recovery.':
-      'Toca para usar La última lección. Mantente a 600 unidades o menos. Cada impacto automático permite que tus aliados cercanos se turnen para atacar al mismo enemigo con todo el daño básico. Ecos de vida comparte la cura individual y sus pulsos con otros aliados heridos sin tratamiento. Último aliento te salva a ti y a cada aliado cercano una vez con 1 PS. Su cura de 3 s espera a que termine el tratamiento en curso. No da inmunidad. Funciona en solitario. Gran cacería dispara dos flechas por enemigo contra un máximo de cinco, o tres contra uno solo. No perfora. Recarga independiente.',
+    'Tap for The Last Lesson. Stay within 600 units. Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment. Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo. Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery.':
+      'Toca para usar La última lección. Mantente a 600 unidades o menos. Cada impacto automático permite que tus aliados cercanos se turnen para atacar al mismo enemigo con todo el daño básico. Ecos de vida comparte la cura individual y sus pulsos con otros aliados heridos sin tratamiento. Último aliento te salva a ti y a cada aliado cercano una vez con 1 PS. Su cura de 3 s espera a que termine el tratamiento en curso. No da inmunidad. Funciona en solitario. Contraorden reserva tu halcón. Golpea una vez, sigue al objetivo e invierte las bonificaciones de liderazgo cercanas. Golpea a cada enemigo que inicie una habilidad, aunque se interrumpa. Los ataques básicos no provocan represalias. Si el objetivo muere, da prioridad a tu selección, luego a líderes, sanadores y enemigos cercanos. La intercepción se reanuda al volver. Recarga independiente.',
   });
   // Technical lines are generated from current rules. Preserve every numeric
   // token and formula while translating recurring labels and explanations.
@@ -2029,7 +2029,7 @@
     ['Last Breath', 'Último aliento'],
     ['Armorbreaker', 'Rompearmaduras'],
     ['Piercing Arrow', 'Flecha Perforante'],
-    ['The Last Lesson / Grand Hunt', 'La última lección / Gran cacería'],
+    ['The Last Lesson / Countermand', 'La última lección / Contraorden'],
     ['Rapid Deployment: Wolves move +', 'Despliegue Rápido: los lobos se mueven un +'],
     ['Structural Consolidation: reduction ', 'Consolidación Estructural: reducción del '],
     ['Groundwater Recharge: heals ', 'Recarga Subterránea: cura un '],

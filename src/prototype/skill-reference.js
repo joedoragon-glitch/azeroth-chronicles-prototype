@@ -162,9 +162,9 @@
       ],
       [
         'The Last Lesson',
-        'Company command / Grand Hunt',
+        'Company command / Countermand',
         'Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment.',
-        'Grand Hunt fires two arrows each at up to five foes or three at a lone foe. No piercing. Independent recovery.',
+        'Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery.',
         'Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo.',
       ],
     ],
@@ -658,13 +658,18 @@
           add(f, 'lastBreath', 'Last Breath', lesson.rescue, '%');
           continue;
         }
+        if (cls === 'ranger') {
+          const field = game.countermandSpec(rank);
+          damage(f, cfg.arrival, 'Arrival damage', 'arrival');
+          damage(f, cfg.retaliation, 'Retaliation damage', 'retaliation');
+          add(f, 'radius', 'Radius', field.radius);
+          add(f, 'duration', 'Duration', field.duration, 's');
+          add(f, 'reach', 'Reach', game.heroSkillRange(8, true));
+          continue;
+        }
         radius(f, cfg);
         add(f, 'targets', 'Max targets', cfg.maxTargets || cfg.targets);
-        if (cls === 'ranger') {
-          damage(f, cfg.damagePerArrow, 'Damage per arrow');
-          add(f, 'arrows', 'Arrows per target', cfg.arrowsPerTarget || 1);
-          add(f, 'isolated', 'Arrows if one foe', cfg.isolatedArrows);
-        } else if (cls === 'paladin') {
+        if (cls === 'paladin') {
           damage(f, cfg.damage);
           add(f, 'healing', 'Self-heal', game.hero.maxHp * (cfg.heal + cfg.healStep * steps), ' HP');
           add(f, 'ward', 'Party damage reduced', (cfg.wardReduction + cfg.wardReductionStep * steps) * 100, '%');

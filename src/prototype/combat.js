@@ -981,7 +981,7 @@
         // Vaulting Shot leaves the bow before the leap. Recheck its path
         // from that position so the leap itself cannot invalidate a legal hit.
         const pierceOrigin = source === 'hero' && options?.pierceOrigin;
-        const shotOrigin = pierceOrigin || (source === 'hero' && options?.vaultOrigin) || origin;
+        const shotOrigin = pierceOrigin || (source === 'hero' && options?.countermandOrigin) || (source === 'hero' && options?.vaultOrigin) || origin;
         // Allow a verified through-shot to reach ordinary units beyond targeting
         // range. Keep encounter boundaries for bosses and defended posts.
         const territory = pierceOrigin && e.type !== 'boss' && !this.tacticalDefenderTerritory(e)

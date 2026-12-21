@@ -269,6 +269,20 @@
           }
           return true;
         }
+        if (e.class === 'ranger' && e.slot === 8 && e.charged &&
+            (e.type === 'heroHawk' || e.type === 'heroSkillCast')) {
+          if (e.type === 'heroSkillCast' || e.phase === 'flight') return true;
+          const now = this.ctx.currentTime;
+          if (this.voices.size > 38 || !this.allowSfx('countermand:' + e.phase, now, .07)) return true;
+          const level = now - this.lastWarning < .4 ? .4 : 1;
+          if (e.phase === 'impact') {
+            this.sweep(93, 74, now, .34, .024 * level, 'sine');
+            this.sweep(88, 70, now + .07, .27, .009 * level, 'triangle');
+          } else if (e.phase === 'retaliation') {
+            this.sweep(84, 62, now, .105, .015 * level, 'triangle');
+          } else this.sweep(66, 85, now, .18, .016 * level, 'sine');
+          return true;
+        }
         // New Skill 1 gameplay receipts sound only at their actual mechanical
         // stages. Bounded single-voice accents prevent crowd hit multiplication.
         if (e.slot === 1 && ['heroSkillArea', 'heroHawk'].includes(e.type)) {

@@ -1173,9 +1173,9 @@
     // A flight sample replaces the previous silhouette, including samples
     // left from the outbound leg or an earlier launch in this same frame.
     heroArt?.queue(events, (e, type, duration, priority) => {
-      if (e.type === 'heroHawk') {
+      if (e.type === 'heroHawk' && e.phase !== 'retaliation') {
         for (let i = next.length - 1; i >= 0; i--)
-          if (next[i].stage?.startsWith('skill1-hawk-')) next.splice(i, 1);
+          if (next[i].stage?.startsWith('skill1-hawk-') && next[i].phase !== 'retaliation') next.splice(i, 1);
       }
       push(e, type, duration, priority);
     });

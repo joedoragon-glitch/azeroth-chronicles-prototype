@@ -6691,12 +6691,8 @@
       normal: { radius: 600, recovery: 40, seconds: 6, step: .4,
         rescue: 15, rescueStep: 3, treatment: 3, echoes: [15,17,19,21,23,25,27,30] },
       charged: {
-        radius: 320,
-        radiusStep: 10,
-        targets: 5,
-        arrowsPerTarget: 2,
-        isolatedArrows: 3,
-        damagePerArrow: 4,
+        radius: 300, radiusStep: 20, seconds: 5, step: .4,
+        arrival: 5, retaliation: 2.5, recovery: 45,
       },
     },
   });

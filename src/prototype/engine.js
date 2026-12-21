@@ -4959,7 +4959,7 @@
             const range = this.heroSkillRange(pendingSkill.slot, pendingSkill.charged);
             // Sight can clear a corner before a full-width Paladin rush fits.
             const gap = dist(h, target);
-            const clear = (h.class === 'ranger' && pendingSkill.slot === 1 && pendingSkill.charged ||
+            const clear = (h.class === 'ranger' && (pendingSkill.slot === 1 || pendingSkill.slot === 8) && pendingSkill.charged ||
               this.line(h, target)) &&
               (pendingSkill.slot !== 6 || h.class !== 'paladin' || gap <= 120 ||
                 this.clearSegment(h, this.rushDestination(target))) &&
@@ -6599,7 +6599,7 @@
         // A live Hawk or thread delays ordinary escape completion.
         // No saved status, movement penalty or exception to protected resets.
         if (dist(target, e) > 480 && !this.isAbducted(e) &&
-            !this._heroSkillEffects?.some((f) => f.kind === 'hawk' && !f.returning && f.targetId === e.id)) {
+            !this._heroSkillEffects?.some((f) => f.kind === 'hawk' && f.route !== 'countermand' && !f.returning && f.targetId === e.id)) {
           this.disengage(e, dt);
           return true;
         }
@@ -9416,6 +9416,28 @@
       ? PrototypeDreadmawCombat
       : require('./dreadmaw-combat.js');
   DreadmawCombat.install(Campaign, { R });
+  // Observe successful starts after species overrides. Queued stages, heal
+  // ticks, basic attacks and rejected AI decisions never pass this boundary.
+  for (const key of ['startAttack', 'startBossRecovery', 'startCaptainAttack', 'startNightSkill',
+    'tacticalRogueMove', 'tacticalEmergencyCall', 'enemySupportHeal', 'enemyHybridSelfHeal']) {
+    const start = Campaign.prototype[key];
+    Campaign.prototype[key] = function (enemy, ...args) {
+      const started = start.call(this, enemy, ...args);
+      if (started && this._countermand) this.countermandAttempt(enemy);
+      return started;
+    };
+  }
+  // Invert the final stacked contribution at the recipient. Leave the
+  // shared roster and the leader's influence outside the circle untouched.
+  const leaderBonuses = Campaign.prototype.enemyLeaderAuraBonuses;
+  if (leaderBonuses) Campaign.prototype.enemyLeaderAuraBonuses = function (unit) {
+    const bonuses = leaderBonuses.call(this, unit);
+    return this._countermand && this.countermandCovers(unit) ? {
+      powerPercent: -bonuses.powerPercent || 0,
+      criticalChancePoints: -bonuses.criticalChancePoints || 0,
+      basicFrequencyPercent: -bonuses.basicFrequencyPercent || 0,
+    } : bonuses;
+  };
   const Party = typeof PrototypeParty !== 'undefined' ? PrototypeParty : require('./party.js');
   Party.install(Campaign, { D, R });
   const PartyPets =

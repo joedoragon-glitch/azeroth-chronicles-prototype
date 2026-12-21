@@ -277,15 +277,11 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
 {
   const { g, e } = arena('ranger');
   assert(g.cast(8, e.id, true));
-  const arrows = g.s.projectiles;
-  assert.equal(arrows.length, 3, 'approved isolated-target ultimate keeps three actual arrows');
-  g.effects = [];
-  g.updateProjectiles(0.01);
-  assert.equal(
-    g.effects.filter((f) => f.type === 'heroProjectileFlight').length,
-    1,
-    'only the first actual departure sounds before staggered arrows launch',
-  );
+  assert.equal(g.s.projectiles.length, 0, 'Countermand sends the hawk alone');
+  assert.equal(g.effects.filter(f => f.type === 'heroHawk' && f.phase === 'launch').length, 1);
+  assert(!g._countermand);
+  g.advanceHeroSkillEffects(.5);
+  assert.equal(g._countermand.anchor, e);
 }
 assert.equal(R.chargedSkills.holdSeconds, 0.65);
 assert.equal(R.cooldownBalance.slowRecoveryMultiplier, 0.65);

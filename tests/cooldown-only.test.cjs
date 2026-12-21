@@ -60,6 +60,7 @@ for (const cls of classes) {
         cls === 'paladin' && slot === 8 ? 14 :
         cls === 'mage' && slot === 6 ? 3 : R.balance.skills.cooldowns[slot];
       const nominal = !charged ? baseNormal :
+        cls === 'ranger' && slot === 8 ? 45 :
         cls === 'ranger' && slot === 2 ? 8 :
         slot === 1 ? { paladin: 5, mage: 7, ranger: 5 }[cls] :
         cls === 'paladin' && slot === 4 ? 10 :
