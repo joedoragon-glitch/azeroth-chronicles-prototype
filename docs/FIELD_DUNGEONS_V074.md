@@ -2,6 +2,8 @@
 
 # Outdoor dungeons and specialist rescue audit — v0.7.4
 
+> **21 December 2026 — v0.9.2 owner decision (candidate):** The older five-compound quest requirement below is superseded for Greenwood only. *A Teacher Taken* requires defeating Thornfang and freeing Mira, with no Skeleton guardian clearance. The four guardians remain at their existing posts with unchanged roles, rewards, AI and compound-clear mechanics. They are unrelated to Thornfang's inspection work and must not become his mobile escort. All four other field rescue quest requirements remain unchanged. Preserve the saved quest identity, once-only reward and already-closed peace records. A rescued, unpaid active v4 quest completes on normal reconciliation; unearned rescues remain closed by peace. No merge or publication authorized.
+
 ## Implemented encounters
 
 Each region now contains two small outdoor dungeons. They use the existing map, rather than separate loading-screen interiors. They have actual solid defenses, staged guardian groups, persistent clearance and a specific objective incentive.
