@@ -425,6 +425,16 @@
                 'bandpass', 760 + i * 290, .9);
             return true;
           }
+          if (e.effect === 'lingering-care') {
+            this.tone(81, now, .125, .012 * weight, 'sine', 'effects', .012);
+            return true;
+          }
+          if (def.motif === 'lesson' && e.type === 'spell') {
+            const notes = e.effect === 'last-breath' ? [76, 83] : [55, 62, 71];
+            notes.forEach((note, i) => this.tone(note, now + i * .075, .29,
+              .026 * weight, i ? 'sine' : 'triangle', 'effects', .01));
+            return true;
+          }
           if (def.motif === 'rally' && e.type === 'chargedArea') {
             // One rising call at release. Target changes stay silent.
             this.tone(62, now, .14, .023 * weight, 'triangle', 'effects', .012);

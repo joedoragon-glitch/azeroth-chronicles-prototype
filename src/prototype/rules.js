@@ -6288,7 +6288,7 @@
     healThreshold: 0.7,
     companionHealThreshold: 0.6,
     criticalHealThreshold: 0.3,
-    maxConcurrentHeals: 2,
+    maxConcurrentHeals: 1,
     manaThreshold: 0.35,
     cooldown: 10,
     // Allied Heal cooldowns recover twice as fast only while the party is safe.
@@ -6688,7 +6688,8 @@
       },
     },
     ranger: {
-      normal: { radius: 260, targets: 3, damagePerArrow: 5, isolatedArrows: 2 },
+      normal: { radius: 600, recovery: 40, seconds: 6, step: .4,
+        rescue: 15, rescueStep: 3, treatment: 3, echoes: [15,17,19,21,23,25,27,30] },
       charged: {
         radius: 320,
         radiusStep: 10,

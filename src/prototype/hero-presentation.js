@@ -105,7 +105,7 @@
         ['Arrow Volley', 'volley', 'arrow'],
       ],
       [
-        ['Self-Heal', 'restore', 'nature'],
+        ['Field Treatment', 'restore', 'nature'],
         ['Party Heal', 'restore', 'nature'],
       ],
       [
@@ -125,7 +125,7 @@
         ['Armorbreaker', 'pierce', 'arrow'],
       ],
       [
-        ["Hunter's Salvo", 'hunt', 'arrow'],
+        ['The Last Lesson', 'lesson', 'nature'],
         ['Grand Hunt', 'hunt', 'arrow'],
       ],
     ],
@@ -427,6 +427,16 @@
       ctx.lineTo(x + size * .45, y + size * .25);
       ctx.moveTo(x + size, y + size * .4);
       ctx.lineTo(x + size * .95, y - size * .16);
+    } else if (motif === 'lesson') {
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + size * .7);
+        ctx.lineTo(x + side * size, y + size * .25);
+        ctx.lineTo(x + side * size, y - size * .75);
+        ctx.lineTo(x, y - size * .3);
+        ctx.closePath();
+        ctx.stroke();
+      }
     } else if (['shadow-step', 'rally', 'repel'].includes(motif)) {
       for (const dx of [-4, 4]) {
         ctx.moveTo(x + dx - 3, y + size * 0.5);
@@ -1223,6 +1233,33 @@
       const radius = Math.max(0, f.radius || f.range || 0),
         origin = { x: f.fromX ?? f.x, y: f.fromY ?? f.y };
       ctx.globalAlpha = fade * 0.3;
+      if (f.effect === 'lingering-care') {
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = '#9bffc8';
+        ctx.lineWidth = 1.6;
+        const y = p.y - 14 - (reduced ? 0 : 11 * t);
+        glyph(ctx, p.x, y, 'restore', 6);
+        ctx.beginPath();
+        ctx.arc(p.x, y, 8 + (reduced ? 0 : 4 * t), 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+      if (f.motif === 'lesson') {
+        const rescue = f.effect === 'last-breath';
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = rescue ? '#ffda7b' : '#c4ffd1';
+        ctx.lineWidth = 2;
+        glyph(ctx, p.x, p.y - 24, rescue ? 'restore' : 'lesson', 13);
+        for (const side of [-1,1]) {
+          ctx.beginPath();
+          const angle = side * Math.PI / 2;
+          ctx.arc(p.x, p.y - 24, 18 + (reduced ? 0 : t * 22), angle - 1, angle + 1);
+          ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
       if (f.class === 'paladin' && f.slot >= 3) {
         paladinArea(ctx, screen, f, t, fade, reduced, optimized, facing);
         ctx.restore();
@@ -1849,6 +1886,32 @@
     }
   }
   function statuses(ctx, screen, game, width, height, reduced = false) {
+    const lesson = game.activeLastLesson?.();
+    if (lesson || game._reserveRangerHeal) {
+      const q = screen(game.hero);
+      ctx.save();
+      ctx.lineWidth = 2;
+      if (lesson) {
+        const left = (lesson.until - game.s.time) / lesson.duration;
+        ctx.strokeStyle = '#ffe19b';
+        ctx.beginPath();
+        ctx.arc(q.x, q.y - 28, 12, -Math.PI / 2, Math.PI * (2 * left - .5));
+        ctx.stroke();
+        glyph(ctx, q.x, q.y - 28, 'lesson', 7);
+        for (const u of [game.hero, ...game.activeLivingParty()]) {
+          if (lesson.rescued.has(u) || u.hpTarget === 0 ||
+              Math.hypot(u.x - game.hero.x, u.y - game.hero.y) > lesson.radius) continue;
+          const a = screen(u);
+          ctx.strokeStyle = '#afffdc';
+          glyph(ctx, a.x - 17, a.y - 20, 'restore', 4);
+        }
+      }
+      if (game._reserveRangerHeal) {
+        ctx.strokeStyle = '#fff2b0';
+        glyph(ctx, q.x + 15, q.y - 36, 'restore', 5);
+      }
+      ctx.restore();
+    }
     if (game._armorBreaks) for (const enemy of game._armorBreaks.keys()) {
       const mark = game.activeArmorBreak(enemy);
       if (!mark) continue;

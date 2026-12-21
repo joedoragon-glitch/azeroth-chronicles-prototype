@@ -75,7 +75,13 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         const output = raw.length ? raw : g.s.projectiles.map((p) => p.damage);
         if (m('damage') !== undefined)
           near(output[0], Array.isArray(m('damage')) ? m('damage')[0] : m('damage'));
-        if (m('healing') !== undefined) near(g.hero.hp - 1, m('healing'));
+        if (m('healing') !== undefined) {
+          if (cls === 'ranger' && slot === 3) {
+            near(g.hero.hp, 1);
+            g.updateRangerSupport(5);
+          }
+          near(g.hero.hp - 1, m('healing'));
+        }
         if (m('slow') !== undefined) {
           const shot = g.s.projectiles[0];
           const actual = shot?.slow
@@ -229,7 +235,7 @@ console.log(
 {
   const expected = {
     paladin: [1, 3, 4, 5, 6, 7], mage: [2, 3, 4, 6, 8],
-    ranger: [1, 2, 4, 5, 6, 7], rogue: [3, 5, 8],
+    ranger: [1, 2, 3, 4, 5, 6, 7, 8], rogue: [3, 5, 8],
   };
   C.enableRoguePlaytest();
   for (const [cls, slots] of Object.entries(expected)) {

@@ -1297,6 +1297,9 @@
           ? Math.max(0, amount)
           : Math.max(3, amount - armor * this.armorEffectivenessFor(u));
         if (!impactDamage) mitigated = this.defendedDamage(u, mitigated, true);
+        // Resolve lethal intent before committing HP or a rolling destination.
+        if (this._lastLesson && mitigated >= oldHp && this.lastBreath(u))
+          mitigated = Math.max(0, oldHp - 1);
         u.hp = Math.max(0, u.hp - mitigated);
         if (
           u === this.hero && u.class === 'rogue' && u.hp === 0 &&
@@ -1830,6 +1833,8 @@
                 p.finisherRange,
                 contactPoint,
               );
+            if (landed && p.source === 'hero' && p.automaticBasic && this._lastLesson)
+              this.lessonFollowUp(victim);
             if (landed && p.petSkillSlot) {
               const pet = this.s.party.find((unit) => unit.id === p.source && unit.type === 'pet');
               if (pet)

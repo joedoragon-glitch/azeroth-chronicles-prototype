@@ -576,12 +576,12 @@
       ranger: {
         1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
         2: 'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Hold for Arrow Volley. It leads each foe and shares arrows evenly, starting with your target and then the nearest enemies. Up to three arrows each. Independent cooldown.',
-        3: 'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.',
+        3: 'Automatic triage treats one patient over 5 s. Tap even during cooldown to reserve your next treatment for yourself. Then 2–5 lingering ticks heal 5% each, once per second. Party Heal treats you and wounded allies within 600 units through obstacles over 5 s. No lingering ticks. Independent recovery. One primary treatment at a time per patient. Lingering ticks allow a new treatment. Fallen allies cannot be revived.',
         4: 'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Hold for Companion Rally. Nearby allies follow your target, move 15–27% faster and use basic attacks 8–20% faster for 4–5.4 s.',
         5: 'Tap Heartseeker. One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count. Hold for Arrow Rain. Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.',
         6: 'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.',
         7: 'Tap Piercing Arrow. The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow. Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for Armorbreaker. One piercing hit reduces armor by 30–65% for 4–5.4 s. The whole company benefits.',
-        8: 'Tap Hunter’s Salvo: arrows at up to 3 foes. Charge Grand Hunt: two arrows each at up to 5. Extra arrow against a lone foe; no piercing.',
+        8: 'Tap for The Last Lesson. Stay within 600 units. Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment. Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo. Grand Hunt fires two arrows each at up to five foes or three at a lone foe. No piercing. Independent recovery.',
       },
       rogue: {
         1: "The Rogue's automatic bell strikes can Charm eligible monsters before damage. Tap Ding and Sting to harm nearby foes and strengthen allied basics; charge Raise a Racket for a wider performance.",
@@ -630,12 +630,12 @@
             ranger: {
               1: 'Silver Thread / Hawk Interception',
               2: 'Shadow Pin',
-              3: 'Self-Heal / Party Heal',
+              3: 'Field Treatment / Party Heal',
               4: 'Shadow Step / Rally',
               5: 'Heartseeker / Arrow Rain',
               6: 'Repelling Shot / Vaulting Shot',
               7: 'Piercing Arrow',
-              8: 'Hunter’s Salvo / Grand Hunt',
+              8: 'The Last Lesson / Grand Hunt',
             },
             rogue: {
               1: "Ding and Sting / Raise a Racket",
@@ -712,6 +712,10 @@
               ? '\nShadow Step · +30% · ' + number(game.shadowStepSpec(rank).duration) +
                 ' s · Decoy duration · ' + number(game.shadowStepSpec(rank).decoy) + ' s'
               : '') +
+            (slot === 8 && game.hero.class === 'ranger' && rank
+              ? '\n' + number(game.lastLessonSpec(rank).duration) + ' s · Echoes of Life ' +
+                game.lastLessonSpec(rank).echo + '% · Last Breath ' + game.lastLessonSpec(rank).rescue + '%'
+              : '') +
             (slot === 7 && game.hero.class === 'ranger' && rank
               ? '\nArmorbreaker · −' + game.armorbreakerSpec(rank).percent + '% · ' +
                 number(game.armorbreakerSpec(rank).duration) + ' s'
@@ -784,7 +788,7 @@
         ],
         [
           'A Ranger’s care',
-          'Healers prioritize critical injuries below 30% HP, with the hero first within each urgency tier. A second Heal is allowed only when existing restoration cannot reach the patient’s combat threshold; never more than two. Manual Heal favors the hero. Recall brings companions back to your side; Barracks recovery brings back the fallen.' +
+          'Healers prioritize critical injuries below 30% HP, with the hero first within each urgency tier. One primary treatment at a time per patient. Lingering ticks allow a new treatment. Fallen allies cannot be revived. Recall brings companions back to your side; Barracks recovery brings back the fallen.' +
             (mana ? ' Rangers can also restore your mana.' : ''),
           'Automatic combat healing: hero below 70% HP, companions below 60%. Heal Rank ' +
             game.rangerSupportRank('health') +
@@ -1320,8 +1324,8 @@
       'Cada victoria contra un jefe TRUE desbloquea permanentemente un compañero en miniatura en Cuartel → Compañía → Colección de mascotas de jefes. Cada mascota ocupa una plaza normal y no invoca criaturas ni trabaja.',
     'Shared Training passes discipline bonuses and innate stat growth to companions: Paladin health and armor effectiveness, Mage damage, Ranger speed and special cooldown reduction, and Rogue critical chance. In Succession, fallen classes contribute at the current hero’s level, to companions only. Shared Strength passes other health and damage bonuses, plus armor and reforges. Each lesson passes more as its rank rises.':
       'Entrenamiento compartido transmite a los compañeros las bonificaciones de disciplina y el crecimiento innato: salud y eficacia de armadura del paladín, daño del mago, velocidad y reducción de recarga del explorador, y probabilidad crítica de la pícara. En Sucesión, las clases caídas contribuyen según el nivel del personaje actual, solo a los compañeros. Fuerza compartida transmite otras bonificaciones de salud y daño, además de armadura y reforjas. Cada mejora aumenta la proporción transmitida.',
-    'Healers prioritize critical injuries below 30% HP, with the hero first within each urgency tier. A second Heal is allowed only when existing restoration cannot reach the patient’s combat threshold; never more than two. Manual Heal favors the hero. Recall brings companions back to your side; Barracks recovery brings back the fallen.':
-      'Los sanadores priorizan heridas críticas por debajo del 30% de salud, con el personaje primero dentro de cada nivel de urgencia. Se permite una segunda Curación solo si la restauración en curso no alcanza el umbral de combate del paciente; nunca más de dos. La curación manual favorece al personaje. Reagrupar acerca a los compañeros; la recuperación del cuartel devuelve a los caídos.',
+    'Healers prioritize critical injuries below 30% HP, with the hero first within each urgency tier. One primary treatment at a time per patient. Lingering ticks allow a new treatment. Fallen allies cannot be revived. Recall brings companions back to your side; Barracks recovery brings back the fallen.':
+      'Los sanadores priorizan heridas críticas por debajo del 30% de salud, con el personaje primero dentro de cada nivel de urgencia. Cada paciente admite un solo tratamiento principal a la vez. Los pulsos posteriores permiten otro tratamiento. No revive a los caídos. Reagrupar acerca a los compañeros; la recuperación del cuartel devuelve a los caídos.',
     ' Rangers can also restore your mana.': ' Los exploradores también pueden restaurar tu maná.',
   });
   // Fixed skill descriptions are technical help rather than author-final lore.
@@ -1359,8 +1363,8 @@
       'Toque: Detonación Astral causa una explosión dirigida a hasta 5 enemigos. Carga: Cataclismo Arcano causa una explosión más fuerte a hasta 7 y una vulnerabilidad breve del 25–39 %. No concede inmunidad.',
     'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Hold for Arrow Volley. It leads each foe and shares arrows evenly, starting with your target and then the nearest enemies. Up to three arrows each. Independent cooldown.':
       'Toca Sombra clavada para inmovilizar a un enemigo. Puede seguir luchando y curando. Hilo de plata lo excluye. Contra capitanes y jefes, la recuperación tarda el doble. Mantén pulsado para usar Descarga de flechas. Anticipa el movimiento de cada enemigo y reparte las flechas por igual, primero al objetivo y luego a los más cercanos a él. Máximo de tres por enemigo. Recuperación independiente.',
-    'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.':
-      'Toque: te curas. Carga: te curas y curas a compañeros vivos heridos. Ninguna versión resucita a los caídos.',
+    'Automatic triage treats one patient over 5 s. Tap even during cooldown to reserve your next treatment for yourself. Then 2–5 lingering ticks heal 5% each, once per second. Party Heal treats you and wounded allies within 600 units through obstacles over 5 s. No lingering ticks. Independent recovery. One primary treatment at a time per patient. Lingering ticks allow a new treatment. Fallen allies cannot be revived.':
+      'El triaje automático trata a un paciente durante 5 s. Toca incluso durante la recarga para reservarte la próxima cura. Después recibirá de 2 a 5 pulsos, uno por segundo, del 5 % cada uno. Curación de grupo te trata a ti y a tus aliados heridos en un radio de 600 durante 5 s, incluso tras obstáculos. Sin pulsos posteriores. Recarga independiente. Cada paciente admite un solo tratamiento principal a la vez. Los pulsos posteriores permiten otro tratamiento. No revive a los caídos.',
     'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Hold for Companion Rally. Nearby allies follow your target, move 15–27% faster and use basic attacks 8–20% faster for 4–5.4 s.':
       'Toca para usar Paso sombrío. Dejas un señuelo y te mueves un 30 % más rápido. Solo te descubre el jefe o capitán al que aciertes con una habilidad manual. Mantén pulsado para usar Arenga. Durante 4–5,4 s, los aliados cercanos siguen a tu objetivo, se mueven un 15–27 % más rápido y aceleran sus ataques básicos un 8–20 %.',
     'Tap Heartseeker. One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count. Hold for Arrow Rain. Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.':
@@ -1369,8 +1373,8 @@
       'Toca para empujar a un enemigo con Disparo repulsivo. Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado.',
     'Tap Piercing Arrow. The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow. Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for Armorbreaker. One piercing hit reduces armor by 30–65% for 4–5.4 s. The whole company benefits.':
       'Toca para usar Flecha perforante. La flecha anticipa el movimiento del objetivo y atraviesa enemigos en línea recta. El primer impacto inflige todo el daño y cada impacto posterior inflige el 70 % del anterior. Todos perforan las defensas. Los obstáculos detienen la flecha. Apunta a un máximo de 480 unidades. La flecha recorre hasta 750 y puede alcanzar de 2 a 5 enemigos según el rango. Mantén pulsado para usar Rompearmaduras. Un impacto perforante reduce la armadura entre un 30 y un 65 % durante 4–5,4 s. Toda la compañía se beneficia.',
-    'Tap Hunter’s Salvo: arrows at up to 3 foes. Charge Grand Hunt: two arrows each at up to 5. Extra arrow against a lone foe; no piercing.':
-      'Toque: Salva del Cazador alcanza hasta 3 enemigos. Carga: Gran Cacería dispara dos flechas por enemigo contra hasta 5. Añade una flecha si hay un solo objetivo; no perfora.',
+    'Tap for The Last Lesson. Stay within 600 units. Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment. Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo. Grand Hunt fires two arrows each at up to five foes or three at a lone foe. No piercing. Independent recovery.':
+      'Toca para usar La última lección. Mantente a 600 unidades o menos. Cada impacto automático permite que tus aliados cercanos se turnen para atacar al mismo enemigo con todo el daño básico. Ecos de vida comparte la cura individual y sus pulsos con otros aliados heridos sin tratamiento. Último aliento te salva a ti y a cada aliado cercano una vez con 1 PS. Su cura de 3 s espera a que termine el tratamiento en curso. No da inmunidad. Funciona en solitario. Gran cacería dispara dos flechas por enemigo contra un máximo de cinco, o tres contra uno solo. No perfora. Recarga independiente.',
   });
   // Technical lines are generated from current rules. Preserve every numeric
   // token and formula while translating recurring labels and explanations.
@@ -2012,7 +2016,7 @@
     ['Astral Detonation / Arcane Cataclysm', 'Detonación Astral / Cataclismo Arcano'],
     ['Bow Combo', 'Combo de Arco'],
     ['Shadow Pin', 'Sombra clavada'],
-    ['Self-Heal / Party Heal', 'Curación Propia / Curación de Grupo'],
+    ['Field Treatment / Party Heal', 'Cura de campaña / Curación de grupo'],
     ['Shadow Step', 'Paso sombrío'],
     ['Decoy duration', 'Duración del señuelo'],
     ['Shadow Step / Rally', 'Paso sombrío / Arenga'],
@@ -2021,9 +2025,11 @@
     [' arrows · radius ', ' flechas · radio '],
     [' · reach ', ' · alcance '],
     ['Repelling Shot / Vaulting Shot', 'Disparo repulsivo / Disparo acrobático'],
+    ['Echoes of Life', 'Ecos de vida'],
+    ['Last Breath', 'Último aliento'],
     ['Armorbreaker', 'Rompearmaduras'],
     ['Piercing Arrow', 'Flecha Perforante'],
-    ['Hunter’s Salvo / Grand Hunt', 'Salva del Cazador / Gran Cacería'],
+    ['The Last Lesson / Grand Hunt', 'La última lección / Gran cacería'],
     ['Rapid Deployment: Wolves move +', 'Despliegue Rápido: los lobos se mueven un +'],
     ['Structural Consolidation: reduction ', 'Consolidación Estructural: reducción del '],
     ['Groundwater Recharge: heals ', 'Recarga Subterránea: cura un '],

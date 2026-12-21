@@ -31,6 +31,63 @@
       return this._armorBreaks ? this.armorAfterBreak(enemy, armor) : armor;
     };
     class HeroCombat {
+      rangerHealSpec(rank) {
+        return { amount: (45 + this.power() * .5) * (1 + .15 * (rank - 1)),
+          ticks: 2 + Math.floor((rank - 1) / 2), radius: 600, seconds: 5 };
+      }
+      partyHealTargets() {
+        const radius = this.rangerHealSpec(this.hero.skills[2]).radius;
+        return [this.hero, ...this.activeLivingParty()].filter(u =>
+          dist(this.hero, u) <= radius && this.companionHealEligible(u, true));
+      }
+      lastLessonSpec(rank) {
+        const cfg = R.classUltimates.ranger.normal;
+        return { radius: cfg.radius, duration: cfg.seconds + cfg.step * (rank - 1),
+          attackers: 1 + Math.floor((rank - 1) / 3), echo: cfg.echoes[rank - 1],
+          rescue: cfg.rescue + cfg.rescueStep * (rank - 1), treatment: cfg.treatment };
+      }
+      activeLastLesson() {
+        const field = this._lastLesson;
+        return field && field.hero === this.hero && field.zone === this.zoneId &&
+          field.until > this.s.time + 1e-8 && !this.peace && this.hero.hp > 0 &&
+          this.hero.hpTarget !== 0 ? field : null;
+      }
+      startLastLesson(rank) {
+        const spec = this.lastLessonSpec(rank);
+        this._lastLesson = { ...spec, until: this.s.time + spec.duration,
+          hero: this.hero, zone: this.zoneId, rescued: new Set(), cursor: 0 };
+        this.event('spell', { actor: 'hero', source: 'hero', class: 'ranger', slot: 8,
+          effect: 'last-lesson', radius: spec.radius, x: this.hero.x, y: this.hero.y });
+        return true;
+      }
+      lessonFollowUp(target) {
+        const field = this.activeLastLesson();
+        if (!field || this.s.recallActive) return;
+        const allies = this.activeLivingParty();
+        let hits = 0;
+        for (let i = 0; i < allies.length && hits < field.attackers; i++) {
+          if (target.hp <= 0 || target.hpTarget === 0 || !this.activeLastLesson()) break;
+          const u = allies[field.cursor % allies.length];
+          field.cursor = (field.cursor + 1) % allies.length;
+          if (u.hpTarget === 0 || dist(this.hero, u) > field.radius || this.concussionActive(u) ||
+              this.tacticalScatterState(u) || this._companionCharges?.has(u.id) ||
+              this.partyChargeState(u) || !['soldier','archer','pet'].includes(u.type)) continue;
+          if (this.companionCoverAttack(u, target, true, true)) hits++;
+        }
+      }
+      lastBreath(u) {
+        const field = this.activeLastLesson();
+        if (!field || field.rescued.has(u) || dist(u, this.hero) > field.radius ||
+            (u !== this.hero && !this.activeLivingParty().includes(u))) return false;
+        field.rescued.add(u);
+        // An existing primary finishes first. The emergency budget remains
+        // with this patient after they leave command range or the field ends.
+        (u.supportEffects ||= []).push({ type: 'health', lastBreath: true,
+          remaining: u.maxHp * field.rescue / 100, seconds: field.treatment });
+        this.event('spell', { actor: 'hero', source: 'hero', class: 'ranger', slot: 8,
+          effect: 'last-breath', x: u.x, y: u.y, radius: 38, target: u === this.hero ? 'hero' : u.id });
+        return true;
+      }
       armorbreakerSpec(rank) {
         const cfg = R.heroTactics.ranger.armorbreaker;
         return { percent: cfg.percent + cfg.percentStep * (rank - 1),
@@ -1066,6 +1123,8 @@
         return Math.ceil(costs[slot] * (1 + R.manaBalance.rankCostGrowth * Math.max(0, rank - 1)));
       }
       skillCooldown(slot, charged = false, target = null) {
+        if (slot === 8 && this.hero.class === 'ranger' && !charged)
+          return R.classUltimates.ranger.normal.recovery * (1 - this.heroCooldownReduction());
         if (this.hero.class === 'ranger' && slot === 2) {
           if (charged) return R.heroTactics.ranger.volley.recovery * (1 - this.heroCooldownReduction());
           const cfg = R.heroTactics.ranger.pin;
@@ -1115,7 +1174,7 @@
         switch (this.hero.class) {
           case 'paladin': return slot === 1 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
           case 'mage': return slot === 2 || slot === 3 || slot === 4 || slot === 6 || slot === 8;
-          case 'ranger': return slot === 1 || slot === 2 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
+          case 'ranger': return [1, 2, 3, 4, 5, 6, 7, 8].includes(slot);
           case 'rogue': return slot === 3 || slot === 5 || slot === 8;
           default: return false;
         }
@@ -1772,6 +1831,8 @@
         delete this._tired;
         delete this._threadMotion;
         delete this._armorBreaks;
+        delete this._lastLesson;
+        delete this._reserveRangerHeal;
         delete this._shadowPins;
         this._heroSkillEffects = [];
       }
@@ -2500,7 +2561,7 @@
         // Classify by actual effect. Charged shield bash, Mage interrupt
         // and Rogue songs (including Mending's Wither) affect enemies.
         if (this.inMillhavenSanctuary() &&
-            !(this.hero.class === 'ranger' && (slot === 3 || slot === 4)) &&
+            !(this.hero.class === 'ranger' && (slot === 3 || slot === 4 || (slot === 8 && !charged))) &&
             !(this.hero.class === 'paladin' && slot === 3 && !charged)) return false;
         // Rogue songs keep their performer-centered area. Only a queued
         // request may walk into range before calling the ordinary resolver.
@@ -2527,6 +2588,8 @@
         const i = slot - 1,
           rank = this.hero.skills[i],
           isCharged = !!charged && slot >= 1 && slot <= 8,
+          lesson = this.hero.class === 'ranger' && slot === 8 && !isCharged,
+          rangerCare = this.hero.class === 'ranger' && slot === 3,
           pierce = this.hero.class === 'ranger' && slot === 7 && !isCharged,
           vault = this.hero.class === 'ranger' && slot === 6 && isCharged,
           rain = this.hero.class === 'ranger' && slot === 5 && isCharged && this.arrowRainSpec(rank),
@@ -2566,6 +2629,11 @@
           });
           return true;
         }
+        if (rangerCare && rank && !isCharged && !automatic && !this.peace &&
+            !this.mageSilenceActive(this.hero) && this.hero.hp > 0 && this.hero.hpTarget !== 0) {
+          this._reserveRangerHeal = true;
+          if (!this.skillReady(3) || !this.companionHealEligible(this.hero, true)) return true;
+        }
         if (
           !rank ||
           (automatic && slot === 1
@@ -2592,7 +2660,7 @@
             ? this.heroBasicRange()
             : this.heroSkillRange(slot, isCharged),
           selected = this.selectedHeroTarget(),
-          targets = rain ? this.zone().enemies.filter(e =>
+          targets = lesson || rangerCare ? [] : rain ? this.zone().enemies.filter(e =>
             dist(e,this.hero) <= rain.radius && this.rainTargetAllowed(e, encountersAtStart)
           ) : this.zone().enemies.filter(
             (e) =>
@@ -2615,7 +2683,7 @@
             (slot === 1 ? (this.basicComboTargetId ?? this.s.heroTarget) : null),
           requiresTarget =
             heartseeker || [1, 2, 6, 7].includes(slot) ||
-            (slot === 8 && this.hero.class !== 'paladin') ||
+            (slot === 8 && this.hero.class !== 'paladin' && !lesson) ||
             (slot === 4 && this.hero.class !== 'ranger'),
           // Automatic basics may cover a nearby lawful enemy when a selected
           // foe is beyond BASIC reach. The selection/lock stays intact for
@@ -2686,11 +2754,18 @@
         if (dashTo && !this.clearSegment(this.hero, dashTo))
           return this.hero.mp >= this.skillManaCost(slot, rank, isCharged) &&
             this.approachSkillTarget(target, slot, charged, encountersAtStart);
-        if (slot === 3 && this.hero.class === 'ranger') {
-          const living = [this.hero, ...this.activeLivingParty()].filter((u) => u.hp > 0);
-          if (isCharged) {
-            if (living.every((u) => u.hp >= u.maxHp)) return false;
-          } else if (this.hero.hp >= this.hero.maxHp) return false;
+        let patients;
+        if (rangerCare) {
+          if (this.mageSilenceActive(this.hero) || this.hero.hp <= 0 || this.hero.hpTarget === 0 ||
+              (automatic && (isCharged || this.partyChargeState(this.hero)))) return false;
+          if (isCharged) patients = this.partyHealTargets();
+          else if (this._reserveRangerHeal) patients = this.companionHealEligible(this.hero, true) ? [this.hero] : [];
+          else {
+            const patient = this.selectCompanionHealTarget([this.hero, ...this.activeLivingParty()],
+              false, this.alliedHealCooldownRecoveryMultiplier() === 1);
+            patients = patient ? [patient] : [];
+          }
+          if (!patients.length) return false;
         }
         const mageInterrupt = slot === 3 && this.hero.class === 'mage' && !isCharged,
           interruptTarget = mageInterrupt
@@ -2743,7 +2818,7 @@
         // No hook exists in production until an explicit, tested session is
         // attached; queued/cancelled attempts return before this commitment.
         const criticalReceipt =
-          slot >= 1 && slot <= 8 && this._criticalPartyNative
+          !lesson && slot >= 1 && slot <= 8 && this._criticalPartyNative
             ? this._criticalPartyNative.release(
                 this,
                 'hero/' + this.hero.class + '/' +
@@ -2768,6 +2843,7 @@
           targetY: (interruptTarget || target)?.y,
           rank,
         });
+        if (lesson) return this.startLastLesson(rank);
         if (rain) return this.releaseArrowRain(targets, rain, power * scale, criticalReceipt, encountersAtStart);
         if (heartseeker) {
           const speed = R.projectileFlight.hero.rangerCharged;
@@ -3164,49 +3240,21 @@
               });
             }
           } else {
-            const amount = this.outgoingHeal(this.hero, this.criticalHeroValue(
-              criticalReceipt, (45 + power * 0.5) * scale, 'healAmount',
-            ));
-            if (isCharged) {
-              const targets = [this.hero, ...this.activeLivingParty()].filter(
-                (u) => u.hp > 0 && u.hp < u.maxHp,
-              );
-              for (const u of targets) {
-                u.hp = Math.min(u.maxHp, u.hp + amount);
-                this.event('heal', {
-                  skillPresentation: true,
-                  x: u.x,
-                  y: u.y,
-                  resource: 'health',
-                  target: u === this.hero ? 'hero' : u.id,
-                });
-              }
-              this.event('chargedArea', {
-                slot,
-                class: this.hero.class,
-                effect: R.chargedSkills.third.effect,
-                shape: 'circle',
-                x: this.hero.x,
-                y: this.hero.y,
-                fromX: this.hero.x,
-                fromY: this.hero.y,
-                angle: 0,
-                radius: 240,
-                range: 0,
-                halfAngle: 0,
-                halfWidth: 0,
-                hits: targets.length,
-              });
-            } else {
-              this.hero.hp = Math.min(this.hero.maxHp, this.hero.hp + amount);
-              this.event('heal', {
-                skillPresentation: true,
-                x: this.hero.x,
-                y: this.hero.y,
-                resource: 'health',
-                target: 'hero',
-              });
+            const spec = this.rangerHealSpec(rank);
+            const amount = this.outgoingHeal(this.hero,
+              this.criticalHeroValue(criticalReceipt, spec.amount, 'healAmount'));
+            if (!isCharged) delete this._reserveRangerHeal;
+            for (const u of patients) {
+              (u.supportEffects ||= []).push({ type: 'health', seconds: spec.seconds,
+                remaining: amount, ...(isCharged ? {} : { rangerTicks: spec.ticks, tickAmount: amount * .05 }) });
+              this.event('heal', { skillPresentation: true, x: u.x, y: u.y, resource: 'health',
+                fromX: this.hero.x, fromY: this.hero.y, target: u === this.hero ? 'hero' : u.id });
             }
+            if (isCharged) this.event('chargedArea', {
+              slot, class: 'ranger', effect: R.chargedSkills.third.effect, shape: 'circle',
+              x: this.hero.x, y: this.hero.y, fromX: this.hero.x, fromY: this.hero.y,
+              radius: spec.radius, hits: patients.length,
+            });
           }
         } else if (slot === 4) {
           if (this.hero.class === 'ranger') {

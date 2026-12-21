@@ -1577,8 +1577,23 @@
     'Rapid Triple Shot: fire three arrows': 'Rapid Triple Shot: dispara tres flechas',
     'Pin one enemy in place. It can still attack, heal and cast, but Silver Thread cannot select it. Aiming at a captain or boss doubles recovery.': 'Clava la sombra de un enemigo al suelo. Aún puede atacar, curar y usar habilidades. Hilo de plata no puede seleccionarlo. Apuntar a un capitán o jefe duplica el tiempo de recuperación.',
     'Arrow Volley: lead each foe separately. Spread arrows evenly around your target, starting with it, then the nearest foes. Up to three arrows per enemy. Recovers independently.': 'Descarga de flechas: anticipa el movimiento de cada enemigo. Reparte las flechas por igual, primero al objetivo y luego a los enemigos más cercanos a él. Máximo de tres por enemigo. Recuperación independiente.',
-    'Heal yourself': 'Cúrate',
-    'Party Heal: you + wounded living allies': 'Party Heal: tú y tus aliados vivos heridos',
+    'Field Treatment': 'Cura de campaña',
+    'Automatic care / Party Heal': 'Cura automática / Curación de grupo',
+    'The Last Lesson': 'La última lección',
+    'Company command / Grand Hunt': 'Mando de la compañía / Gran cacería',
+    'Primary healing': 'Curación principal',
+    'Treatment duration': 'Duración del tratamiento',
+    'Lingering ticks': 'Pulsos posteriores',
+    'Healing per tick': 'Curación por pulso',
+    'Follow-up attackers': 'Atacantes de apoyo',
+    'Echoes of Life': 'Ecos de vida',
+    'Last Breath': 'Último aliento',
+    'Automatic triage treats one patient over 5 s. Tap even during cooldown to reserve your next treatment for yourself. Then 2–5 lingering ticks heal 5% each, once per second.': 'El triaje automático trata a un paciente durante 5 s. Toca incluso durante la recarga para reservarte la próxima cura. Después recibirá de 2 a 5 pulsos, uno por segundo, del 5 % cada uno.',
+    'Party Heal treats you and wounded allies within 600 units through obstacles over 5 s. No lingering ticks. Independent recovery.': 'Curación de grupo te trata a ti y a tus aliados heridos en un radio de 600 durante 5 s, incluso tras obstáculos. Sin pulsos posteriores. Recarga independiente.',
+    'One primary treatment at a time per patient. Lingering ticks allow a new treatment. Fallen allies cannot be revived.': 'Cada paciente admite un solo tratamiento principal a la vez. Los pulsos posteriores permiten otro tratamiento. No revive a los caídos.',
+    'Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment.': 'Cada impacto automático permite que tus aliados cercanos se turnen para atacar al mismo enemigo con todo el daño básico. Ecos de vida comparte la cura individual y sus pulsos con otros aliados heridos sin tratamiento.',
+    'Grand Hunt fires two arrows each at up to five foes or three at a lone foe. No piercing. Independent recovery.': 'Gran cacería dispara dos flechas por enemigo contra un máximo de cinco, o tres contra uno solo. No perfora. Recarga independiente.',
+    'Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo.': 'Último aliento te salva a ti y a cada aliado cercano una vez con 1 PS. Su cura de 3 s espera a que termine el tratamiento en curso. No da inmunidad. Funciona en solitario.',
     'Cannot revive fallen companions.': 'No revive compañeros caídos.',
     'Move 30% faster and leave a decoy for enemies targeting you. Only your deliberate skill hits reveal you to each boss or captain you hit. Basic shots, automatic Hawk and allies are safe.':
       'Te mueves un 30 % más rápido y dejas un señuelo para quienes te persiguen. Solo si aciertas con una habilidad manual te descubre el jefe o capitán alcanzado. Los ataques básicos, el halcón automático y los aliados no te delatan.',
@@ -1612,10 +1627,6 @@
     'Armorbreaker': 'Rompearmaduras',
     'Armor reduction': 'Reducción de armadura',
     'Armor reduction duration': 'Duración de la reducción de armadura',
-    'Fire arrows at several foes': 'Dispara flechas a varios enemigos',
-    'Grand Hunt: fire two arrows per foe': 'Grand Hunt: dispara dos flechas por enemigo',
-    'When isolated, fire 2 normal or 3 charged arrows at one foe. No piercing.':
-      'Contra un solo enemigo, dispara dos flechas normales o tres cargadas. No atraviesan defensa.',
   });
   Object.assign(spanishText, {
     'Rest here to heal you and living companions.':
@@ -1764,8 +1775,7 @@
     "Push / backward leap": "Empujón / salto hacia atrás",
     "Piercing Arrow": "Flecha Perforante",
     "Line shot / Armorbreaker": "Disparo en línea / Rompearmaduras",
-    "Hunter’s Salvo": "Salva del Cazador",
-    "Multi-target / grand hunt": "Varios objetivos / Gran Cacería",
+
     "Bell burst / basic-damage refrain for Rogue and companions": "Campanada / mejora de los ataques básicos del grupo",
     "Primary combo damage": "Daño al objetivo principal por golpe",
     "Secondary combo damage": "Daño a cada objetivo secundario por golpe",
@@ -9717,7 +9727,7 @@
   const chargeNeedsTarget = (slot, charged = true) =>
     (!charged && slot === 5 && game.hero.class === 'ranger') ||
     game.hero.class === 'rogue' || [1, 2, 6, 7].includes(slot) ||
-    (slot === 8 && game.hero.class !== 'paladin') ||
+    (slot === 8 && game.hero.class !== 'paladin' && (charged || game.hero.class !== 'ranger')) ||
     (slot === 4 && game.hero.class !== 'ranger');
   const skillLabel = (slot) => {
     const labels = {
@@ -9744,12 +9754,12 @@
       ranger: {
         1: 'Silver Thread / Hawk Interception',
         2: 'Shadow Pin',
-        3: 'Self-Heal',
+        3: 'Field Treatment',
         4: 'Shadow Step / Rally',
         5: 'Heartseeker / Arrow Rain',
         6: 'Repelling Shot / Vaulting Shot',
         7: 'Piercing Arrow',
-        8: 'Hunters Salvo / Grand Hunt',
+        8: 'The Last Lesson',
       },
       rogue: {
         1: 'Ding and Sting / Raise a Racket',
@@ -9819,6 +9829,11 @@
       if (charge === request) cancelCharge(false);
       else queuedCharges.remove(request);
       status(language === 'es' ? 'Entrada cancelada.' : 'Input cancelled.');
+    } else if (!request.charged && slot === 3 && game.hero.class === 'ranger') {
+      // Reserve immediately. A delayed generic queue item can lose to automatic triage.
+      if (charge === request) cancelCharge(false);
+      else queuedCharges.remove(request);
+      game.cast(3);
     } else if (
       !request.charged &&
       slot === 3 &&
@@ -9922,7 +9937,7 @@
     );
   }
   function chargeHealNeeded() {
-    return [game.hero, ...game.activeLivingParty()].some((u) => u.hp > 0 && u.hp < u.maxHp);
+    return game.partyHealTargets().length > 0;
   }
   function chargeRallyAvailable() {
     if (game.hero.class !== 'ranger') return false;
@@ -11921,6 +11936,15 @@
             : ' · Tap to pierce up to ' + game.piercingArrowTargets(rank) +
               ' enemies in line. Each hit retains 70% of the previous damage. Hold for Armorbreaker. −' +
               game.armorbreakerSpec(rank).percent + '% armor for ' + game.armorbreakerSpec(rank).duration + ' s.'
+          : '') +
+        (slot === 3 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? (game._reserveRangerHeal ? ' · Próxima cura reservada' : ' · Toca para reservarte la próxima cura')
+            : (game._reserveRangerHeal ? ' · Next treatment reserved for you' : ' · Tap to reserve your next treatment')
+          : '') +
+        (slot === 8 && h.class === 'ranger' && rank
+          ? language === 'es' ? ' · Mando y rescate en un radio de 600. Mantén para Gran cacería.'
+            : ' · Command and rescue within 600. Hold for Grand Hunt.'
           : '') +
         (backlogLabel ? ' · ' + backlogLabel : '') +
         (language === 'es' ? ' · Abrir el menú o entrar al pueblo cancela la cola'

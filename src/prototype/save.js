@@ -461,6 +461,25 @@
         const finite = (v, min, max) => {
           if (!Number.isFinite(v) || v < min || v > max) throw Error('Invalid save number');
         };
+        const checkTreatment = (e, unit) => {
+          if (e.lastBreath !== undefined || e.rangerTicks !== undefined ||
+              e.lingering !== undefined || e.tickAmount !== undefined) {
+            if (e.type !== 'health' || s.hero.class !== 'ranger') throw Error('Invalid Ranger treatment');
+            if (e.lastBreath === true) {
+              if (e.rangerTicks !== undefined || e.lingering !== undefined || e.tickAmount !== undefined)
+                throw Error('Invalid emergency treatment');
+              finite(e.remaining, 0, Math.max(1000, unit.maxHp * .36));
+              finite(e.seconds, 0, 3);
+              return;
+            }
+            if (e.lastBreath !== undefined || !Number.isInteger(e.rangerTicks) ||
+                e.rangerTicks < 1 || e.rangerTicks > 5 ||
+                (e.lingering !== undefined && e.lingering !== true)) throw Error('Invalid lingering treatment');
+            finite(e.tickAmount, 0, 1000);
+          }
+          finite(e.remaining, 0, 1000);
+          finite(e.seconds, 0, 5);
+        };
         if (s.treasuryRecovery === undefined) s.treasuryRecovery = {};
         if (
           !s.treasuryRecovery ||
@@ -896,8 +915,7 @@
         for (const e of s.hero.supportEffects) {
           if (!e || !['health', 'mana'].includes(e.type))
             throw Error('Invalid hero recovery effect');
-          finite(e.remaining, 0, 1000);
-          finite(e.seconds, 0, 5);
+          checkTreatment(e, s.hero);
         }
 
         // A standalone imported charmOrigin is never an entitlement. The
@@ -1096,8 +1114,7 @@
             throw Error('Invalid companion health');
           for (const e of u.supportEffects) {
             if (!e || e.type !== 'health') throw Error('Invalid companion recovery effect');
-            finite(e.remaining, 0, 1000);
-            finite(e.seconds, 0, 5);
+            checkTreatment(e, u);
           }
         }
         if (Object.keys(captures).some((id) => !capturedIds.has(id)))

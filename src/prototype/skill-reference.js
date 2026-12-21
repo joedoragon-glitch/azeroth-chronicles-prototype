@@ -129,11 +129,11 @@
         'Arrow Volley: lead each foe separately. Spread arrows evenly around your target, starting with it, then the nearest foes. Up to three arrows per enemy. Recovers independently.',
       ],
       [
-        'Self-Heal',
-        'Personal / party healing',
-        'Heal yourself',
-        'Party Heal: you + wounded living allies',
-        'Cannot revive fallen companions.',
+        'Field Treatment',
+        'Automatic care / Party Heal',
+        'Automatic triage treats one patient over 5 s. Tap even during cooldown to reserve your next treatment for yourself. Then 2–5 lingering ticks heal 5% each, once per second.',
+        'Party Heal treats you and wounded allies within 600 units through obstacles over 5 s. No lingering ticks. Independent recovery.',
+        'One primary treatment at a time per patient. Lingering ticks allow a new treatment. Fallen allies cannot be revived.',
       ],
       [
         'Shadow Step',
@@ -161,11 +161,11 @@
         'Armorbreaker pierces one enemy and reduces its armor for the whole company, including pets. Repeated hits refresh the duration. The reduction never stacks.',
       ],
       [
-        'Hunter’s Salvo',
-        'Multi-target / grand hunt',
-        'Fire arrows at several foes',
-        'Grand Hunt: fire two arrows per foe',
-        'When isolated, fire 2 normal or 3 charged arrows at one foe. No piercing.',
+        'The Last Lesson',
+        'Company command / Grand Hunt',
+        'Automatic hits call nearby allies to take turns striking the same foe at full basic damage. Echoes of Life shares single-target healing and lingering ticks with other wounded allies free of treatment.',
+        'Grand Hunt fires two arrows each at up to five foes or three at a lone foe. No piercing. Independent recovery.',
+        'Last Breath saves you and each nearby ally once at 1 HP. Its 3 s treatment waits for any current treatment. No immunity. Works solo.',
       ],
     ],
   };
@@ -518,10 +518,15 @@
           add(
             f,
             'healing',
-            f === tap ? 'Self-healing' : 'Healing per ally',
-            (45 + power * 0.5) * scale,
+            f === tap ? 'Primary healing' : 'Healing per ally',
+            game.rangerHealSpec(rank).amount,
             ' HP',
           );
+        const care = game.rangerHealSpec(rank);
+        for (const f of [tap, charge]) add(f, 'treatment', 'Treatment duration', care.seconds, 's');
+        add(tap, 'ticks', 'Lingering ticks', care.ticks);
+        add(tap, 'tickAmount', 'Healing per tick', care.amount * .05, ' HP');
+        add(charge, 'radius', 'Radius', care.radius);
       }
     } else if (slot === 4) {
       if (cls === 'ranger') {
@@ -644,6 +649,15 @@
         [tap, R.classUltimates[cls].normal],
         [charge, R.classUltimates[cls].charged],
       ]) {
+        if (cls === 'ranger' && f === tap) {
+          const lesson = game.lastLessonSpec(rank);
+          add(f, 'radius', 'Radius', lesson.radius);
+          add(f, 'duration', 'Duration', lesson.duration, 's');
+          add(f, 'followUps', 'Follow-up attackers', lesson.attackers);
+          add(f, 'echo', 'Echoes of Life', lesson.echo, '%');
+          add(f, 'lastBreath', 'Last Breath', lesson.rescue, '%');
+          continue;
+        }
         radius(f, cfg);
         add(f, 'targets', 'Max targets', cfg.maxTargets || cfg.targets);
         if (cls === 'ranger') {
