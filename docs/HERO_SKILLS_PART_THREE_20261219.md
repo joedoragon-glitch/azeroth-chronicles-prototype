@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 7 hold, Armorbreaker. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). **Paused 21 December 2026. Ranger Skill 7 hold, Armorbreaker, is pending author review.** Resume with the proposal below when Joel returns. No implementation authorized. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
 
 ## Hawk Interception — approved on 20 December 2026
 
@@ -68,7 +68,7 @@ Skill 5 tap became Heartseeker. Keep Arrow Volley on Skill 2 hold. The decoy con
 
 Joel paused both forms until the healing rules under [issue #976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976) are decided. Continue the Ranger review without waiting. Do not implement these changes or mark Skill 3 complete. The pause concerns healing only. Preserve Skill 2 Shadow Pin and Arrow Volley.
 
-### Current gameplay on #970 at b2a3e2e3
+### Healing baseline on #970 at b2a3e2e3
 
 Self-Heal is an immediate manual self-heal with 8 s base recovery. Holding for 0.65 s immediately heals the wounded Ranger and all injured living active allies on release. Party Heal starts both 8 s and 14 s clocks. Its 240-unit graphic imposes no range or sight check. At 20 Power, ranks 1 and 8 restored 55 and 112.75 HP per recipient, including a Soldier 1,000 units away on hold. Companion Heal already delivers gradual aid and can assign two treatments when projected coverage is insufficient. The new Ranger design below is not in this build.
 
@@ -85,7 +85,7 @@ Ranger is the specialist healer. A support player should be able to control enem
 
 - Party Heal's final amount, delivery schedule, lingering effect if any, range, sight requirements, cooldown and relationship to single-target recovery. The existing values above describe the baseline only.
 - Exact boundaries for native effects such as Little Lifebinder's contact heal and separate hybrid recovery. Preserve approved independent Paladin treatments, Rogue Mending, drain and passive regeneration. Do not silently reclassify those effects.
-- Enemy balance changes, including whether ordinary archers should heal one patient and Ringleaders should retain area treatment. No recipient cap, strength change or cooldown change has been selected. Resolve the wider problem in #976.
+- Enemy healer rules are tracked separately under #976. Recheck current decisions and any related drafts before returning to Skill 3. The original audit below records the behavior reproduced at the time.
 
 ### Evidence and resumption
 
@@ -160,9 +160,28 @@ Physical contact order decides damage, including multiple contacts in one update
 
 Controlled regression in tests/ranger-piercing-arrow.test.cjs covers all ranks at 20/30/60 Hz and a single long step, overlapping paths, moving aim, cover, range, defense, criticals, charged isolation, Canvas, sound dispatch and bilingual reference. A separate local probe used #975 e2439aa7 armor and rolling HP damage methods with the draft projectile. Rank 3 applied 260, 182 and 127.4 to units with 37, 37 and 32 armor. During integration retain the combined projectile terrain checks and rolling HP safeguards. Repeat on the complete candidate. Live visuals, sound and device acceptance remain open.
 
-## Next discussion — Ranger Skill 7 hold, Armorbreaker
+## Ranger Skill 7 hold — Armorbreaker pending author review
 
-Undecided. Hold remains one penetrating hit at 480 reach for 1200% ranked Power plus Slow for 1.75–2.75 s after 0.85 s preparation, with independent 18 s recovery. Discuss its role with the armor from #951 before changing it.
+**Confirmed by Joel.** Apply the same percentage reduction and duration to all eligible enemies, including captains and bosses. The company should benefit from the target's reduced armor. No boss exception.
+
+**Implemented at 17375d82.** Hold for 0.85 s at 480 reach. One penetrating hit deals 1200% ranked Power and applies Slow for 1.75–2.75 s. Independent 18 s recovery. It does not yet reduce armor.
+
+**Proposal awaiting approval.** Replace Slow with temporary armor reduction on a landed hit. Keep the initial damage, penetration, reach, charge and cooldown. Refresh on reapplication without stacking. All attacks that normally check armor benefit, including companion and pet hits. Piercing Arrow already bypasses armor.
+
+| Rank | Proposed armor reduction | Proposed duration |
+| --- | --- | --- |
+| 1 | 30% | 4.0 s |
+| 2 | 35% | 4.2 s |
+| 3 | 40% | 4.4 s |
+| 4 | 45% | 4.6 s |
+| 5 | 50% | 4.8 s |
+| 6 | 55% | 5.0 s |
+| 7 | 60% | 5.2 s |
+| 8 | 65% | 5.4 s |
+
+Duration matches Companion Rally at equal ranks. With the 60% cooldown reduction cap the 18 s clock becomes 7.2 s. At rank 8, 5.4 s divided by 7.2 s gives a theoretical 75% uptime before preparation, misses and travel timing. This is a design estimate. No Armorbreaker balance test or implementation has been performed for this proposal.
+
+**Resume here.** Ask Joel to review the scaling and replacement of Slow before coding. Preserve the approved equal treatment of enemies. Check the combined armor resolver and aura interactions first if approved. Skill 8 follows Armorbreaker. Skill 3 remains paused under #976.
 
 ## Review order and acceptance
 
@@ -178,5 +197,6 @@ This draft starts on main at `3b41e4f85728caef5758113e762c24d5f3ea7006`. The dra
 
 - Paladin Part One #934 is complete through #959. Preserve the approved work.
 - Joel accepted Mage for this stage at [#957](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/957), dev.323, `a06f5019d414b9a0bf79d12e0eec392d793776b7`. Joel is coordinating its combined release separately. Preserve the shared six-second queue, assisted targeting including manual Hawk, independent automatic Hawk and Wither changes when integrated. Do not duplicate that branch here. The deeper Mage remake waits for class and enemy balancing.
-- Check #965 or its successor for rolling HP, Slow, Dizzy, criticals, melee cadence and touch controls. Reconcile affected interactions and player help against the integrated behavior. Check #969 for physical Ranger arrow and companion sound changes before adjusting those effects.
+- At this checkpoint #975 e2439aa7 includes #965 via #951 (rolling HP, Slow, Dizzy, criticals, melee and touch controls), #951 armor and leader auras, and #969 physical arrows and sound. It does not yet include #970. Refresh the combined candidate before integration. Preserve its damage, targeting and presentation changes alongside the approved Ranger behavior.
+- Gameplay checkpoint 17375d82 passed all seven applicable GitHub workflows. Four others were skipped. The earlier Pixi installation failure is historical. Controlled compatibility probes do not establish full combined gameplay, earned progression, audiovisual or device acceptance.
 - No merge, publication or player-facing update is authorized here. This draft does not own the combined release.
