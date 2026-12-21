@@ -56,23 +56,12 @@ for (const ranged of [false, true]) {
     g.line = () => true;
     g.updateEnemies(0.001);
     if (ranged) {
-      assert(e.rangedAim);
-      near(
-        e.rangedAim.timer,
-        C.rules.rangedEnemyCombat.aimTime,
-        'Aim warning retains its authored duration',
-      );
-      for (let i = 0; i < 20 && e.rangedAim; i++) {
-        g.s.time += 0.1;
-        g.updateEnemies(0.1);
-      }
-      assert(!e.rangedAim);
+      assert(!e.rangedAim && g.s.projectiles.some(p => p.sourceId === e.id));
     }
     results.push(e.cd);
   }
   near(
-    (results[0] + (ranged ? C.rules.rangedEnemyCombat.aimTime : 0)) /
-      (results[1] + (ranged ? C.rules.rangedEnemyCombat.aimTime : 0)),
+    results[0] / results[1],
     1.25,
     (ranged ? 'Ranged' : 'Melee') + ' complete basic attack cycle is 25% faster at maximum counter',
   );

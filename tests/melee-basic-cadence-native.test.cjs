@@ -126,9 +126,8 @@ for (const [attrs, base] of [
 {
   const { g, e } = scene({ ranged: true, shotRange: 280 });
   g.enemyStartBasic(e, g.hero, true);
-  close(e.cd, 1.4, 'original hostile ranged aim admission is unchanged');
-  close(e.rangedAim.timer, R.rangedEnemyCombat.aimTime,
-    'physical shot warning retains exact original aim time');
+  assert(!e.rangedAim && g.s.projectiles.some(p => p.sourceId === e.id));
+  close(e.cd, 1.5, 'full recovery follows immediate fire');
 }
 {
   const { g, e } = scene({ type: 'boss', family: 'crypt' });

@@ -49,6 +49,7 @@ for (const [shotRange, distance, shouldAcquire] of [
   [290, 321, false],
 ]) {
   const { g, e } = scene('normal');
+  Object.assign(e, { x: 1000, y: 1000, home: { x: 1000, y: 1000 } });
   Object.assign(e, { ranged: true, shotRange, cd: 0, specialCd: 100 });
   Object.assign(g.hero, { x: e.x + distance, y: e.y });
   assert.equal(g.enemyFort(e), null, 'outdoor range fixture is not fortified');
@@ -57,7 +58,7 @@ for (const [shotRange, distance, shouldAcquire] of [
   tick(g, 1, 0.01);
   assert.equal(e.aggro, shouldAcquire, 'outdoor native detection ' + shotRange + '/' + distance);
   if (shouldAcquire)
-    assert(e.rangedAim, 'newly detected ranged enemy can start a basic aim');
+    assert(!e.rangedAim && g.s.projectiles.some(p => p.sourceId === e.id), 'newly detected ranged enemy can fire immediately');
 }
 
 // A real attacker outside passive acquisition must override an unrelated closer

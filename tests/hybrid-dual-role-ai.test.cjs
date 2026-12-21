@@ -25,7 +25,7 @@ function scene() {
       if (c.blocked(a.x, a.y, 'vale', 15) ||
           c.blocked(b.x, b.y, 'vale', 15) ||
           c.blocked(retreat.x, retreat.y, 'vale', 15) ||
-          !c.line(a, b) || !c.clearSegment(a, retreat, 12)) continue;
+          !c.line(a, {x:x+dx*300, y:y+dy*300}) || !c.line(a, b) || !c.clearSegment(a, retreat, 12)) continue;
       from = a; to = b;
       break;
     }
@@ -113,8 +113,8 @@ function toFinite(n) { return Number.isFinite(n) ? n : 0; }
   assert(gap > c.enemyHybridMeleeRange(e) && gap < c.enemyRangedRange(e),
     'test target is outside melee stance but inside ranged basic reach');
   c.enemyStartBasic(e, c.hero, true);
-  assert(e.rangedAim,
-    'hybrid retains the native ranged aim and launch above melee threshold');
+  assert(!e.rangedAim && c.s.projectiles.some(p => p.sourceId === e.id),
+    'hybrid retains the native immediate launch above melee threshold');
 }
 
 console.log('PASS dual-role hybrids: ranged healing, recovery-only backstep, elite melee, role switch and no cast conflict');

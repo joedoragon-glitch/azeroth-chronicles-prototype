@@ -1251,7 +1251,6 @@
         )
           return false;
         this.enemyStartBasic(e, target, ranged);
-        if (e.rangedAim) e.rangedAim.withdrawal = true;
         return true;
       }
       // Cache only structural membership, never position, health or eligibility.
@@ -1386,30 +1385,15 @@
       }
       enemyStartBasic(e, target, ranged) {
         const nightTempo = this.nightTempo();
-        const interval = ranged
-          ? (e.type === 'boss' ? R.bossCadence.rangedBasicCooldown : 1.4)
-          : R.balance.enemyMeleeBasicInterval;
-        e.cd =
-          (interval *
-            (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1) *
-            (e.captainAttackRate || 1) *
-            (e.quotaOvertime > 0 ? 0.75 : 1)) /
-          nightTempo;
         if (ranged) {
-          const aimTime =
-            R.rangedEnemyCombat.aimTime *
-            (e.frenzy ? R.ringleaderScaling.frenzyAim : 1) *
-            (e.captainAttackRate || 1) *
-            (e.quotaOvertime > 0 ? 0.8 : 1);
-          e.rangedAim = {
-            x: target.x,
-            y: target.y,
-            timer: aimTime,
-            total: aimTime,
-          };
+          this.releaseEnemyRangedBasic(e, target, nightTempo);
         } else {
-          // Only a basic recovery is shortened; authored special/aim timers
-          // are not multiplied. The next release samples current leadership.
+          e.cd =
+            (R.balance.enemyMeleeBasicInterval *
+              (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1) *
+              (e.captainAttackRate || 1) *
+              (e.quotaOvertime > 0 ? 0.75 : 1)) /
+            nightTempo;
           const aura = this.enemyLeaderAuraBonuses(e);
           e.cd /= 1 + aura.basicFrequencyPercent;
           const criticalReceipt = this.worldCriticalRelease(e, 'melee', aura.criticalChancePoints);
