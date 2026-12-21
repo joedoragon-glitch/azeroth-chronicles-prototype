@@ -139,8 +139,8 @@
         'Shadow Step',
         'Decoy / companion rally',
         'Move 30% faster and leave a decoy for enemies targeting you. Only your deliberate skill hits reveal you to each boss or captain you hit. Basic shots, automatic Hawk and allies are safe.',
-        'Companion Rally: nearby companions move and attack faster',
-        'Nearby living allies only; no dash and no faster special skills.',
+        'Companion Rally: nearby allies follow your current target, move faster and speed up basic attacks.',
+        'Switch targets to redirect them. Without a target they fight normally. Healing and survival still take priority.',
       ],
       [
         'Arrow Volley',
@@ -529,23 +529,11 @@
         add(tap, 'movement', 'Movement speed', step.movement, '% bonus');
         add(tap, 'duration', 'Duration', step.duration, 's');
         add(tap, 'decoy', 'Decoy duration', step.decoy, 's');
-        const cfg = tactics.rally;
-        add(
-          charge,
-          'movement',
-          'Companion movement',
-          (cfg.movementBonus + cfg.movementStep * steps) * 100,
-          '% bonus',
-        );
-        add(
-          charge,
-          'attackSpeed',
-          'Companion basic attack speed',
-          (cfg.attackSpeedBonus + cfg.attackSpeedStep * steps) * 100,
-          '% bonus',
-        );
-        add(charge, 'duration', 'Duration', cfg.duration + cfg.durationStep * steps, 's');
-        radius(charge, cfg);
+        const rally = game.companionRallySpec(rank);
+        add(charge, 'movement', 'Companion movement', rally.movement, '% bonus');
+        add(charge, 'attackSpeed', 'Companion basic attack speed', rally.attack, '% bonus');
+        add(charge, 'duration', 'Duration', rally.duration, 's');
+        add(charge, 'radius', 'Radius', rally.radius);
       } else {
         const a = cls === 'paladin' ? tactics.judgment : tactics.fracture,
           b = cls === 'paladin' ? tactics.grandJudgment : tactics.rupture;

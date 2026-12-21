@@ -405,6 +405,13 @@
         try {
           if (flight && e.resonant)
             this.tone(74, now, 0.19, 0.021 * weight, 'triangle', 'effects', 0.003);
+          if (def.motif === 'rally' && e.type === 'chargedArea') {
+            // One rising call at release. Target changes stay silent.
+            this.tone(62, now, .14, .023 * weight, 'triangle', 'effects', .012);
+            this.tone(69, now + .082, .24, .026 * weight, 'triangle', 'effects', .012);
+            this.tone(74, now + .105, .24, .013 * weight, 'sine', 'effects', .015);
+            return true;
+          }
           if (def.motif === 'shadow-step' && e.type === 'spell') {
             // Air at the bow, followed by a quieter, falling echo.
             this.noiseBurst(now, .16, .023 * weight, 'bandpass', 2050, .85);

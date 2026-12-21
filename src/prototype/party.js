@@ -1679,7 +1679,7 @@
       }
       companionRallyMoveSpeed(u, base) {
         const rally = this.rangerRallyActive(u)
-          ? Math.min(0.25, u.rangerRallyMovement || 0) : 0;
+          ? Math.min(0.27, u.rangerRallyMovement || 0) : 0;
         const quickstep = this.rogueSongBoon(u, 'quickstep')?.move || 0;
         const profile = this.charmedCompanionProfile(u);
         const speed = this.companionMoveSpeed(base) * (profile?.speed || 1);
@@ -4184,6 +4184,14 @@
           // idle Heal clock; only authenticated active ranged healers qualify.
           idleCharmHealers = idleHealRecovery > 1
             ? new Set(this.healCompanionCasters().filter((u) => !!u.charmOrigin)) : null;
+        // Both manual selection and automatic bow releases update heroTarget.
+        // Resolve once per squad update, only among existing legal threats.
+        // Do not change doctrine, pull idle enemies or redirect committed casts.
+        const rallyTarget = this.hero.class === 'ranger' && this.s.heroTarget &&
+          living.some(u => this.rangerRallyActive(u))
+          ? context.threats.find(e => e.id === this.s.heroTarget && e.hpTarget !== 0 &&
+              !this.attackResetProtected(e))
+          : null;
         const returningLabor = this._gatherRecallResume;
         if (returningLabor && (!this.s.recallActive || returningLabor.zone !== this.zoneId))
           this._gatherRecallResume = null;
@@ -4517,8 +4525,8 @@
             }
             continue;
           }
-          let e = null;
-          if (context.engaged) {
+          let e = rallyTarget && this.rangerRallyActive(u) ? rallyTarget : null;
+          if (!e && context.engaged) {
             if (context.boss) {
               if (this.s.squadDoctrine === 'focus') e = context.bossEnemy;
               else {

@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Companion Rally, the charged form of Ranger Skill 4. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 5 tap, then hold. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
 
 ## Hawk Interception — approved on 20 December 2026
 
@@ -62,7 +62,7 @@ Each arrow deals 240% ranked Power on physical contact, with no Slow. Share one 
 
 Local controlled checks covered 56 rank/group combinations, opposite movement, converging hits, independent clocks, obstacles, criticals and the 730-unit outer boundary. Device and in-motion audiovisual acceptance remain open.
 
-Do not remove or replace Skill 5 tap until that discussion. It temporarily shares the Arrow Volley name and retains its older Ranger-centered attack. Shadow Decoy is a candidate for a later skill, not approved for implementation.
+Do not remove or replace Skill 5 tap until that discussion. It temporarily shares the Arrow Volley name and retains its older Ranger-centered attack. The decoy concept was subsequently approved and implemented as Shadow Step in Skill 4.
 
 ## Ranger Skill 3 — healing paused on 21 December 2026
 
@@ -105,13 +105,34 @@ Joel approved a first playtest with a stationary decoy and 30% movement speed. T
 - The shadow is transient. Retain paid cooldowns on v4 reload. The overlay uses the procedural Ranger with a silver timer, dark translucent tint and optional feathers. A short breath and two tones distinguish the release from Rally. The English and Spanish references use Shadow Step / Paso sombrío.
 - Controlled checks in `tests/ranger-shadow-step.test.cjs` cover rank endpoints and intermediate values, aim, expiration, per-enemy reveal, blocking, manual and automatic Hawk routes, companion and pet attacks, Resonant Shot, save recovery, visual and sound events. Recheck elite contacts against the combined rolling-HP damage path. Device, in-motion and listening acceptance remain open.
 
-## Next discussion — Companion Rally
+## Ranger Skill 4 hold — Companion Rally, 21 December 2026
 
-Hold is unchanged. Preparation takes 0.65 s. It needs a living active ally in sight within 350–390 units. Only qualifying companions at release get 15–19% movement and 8–12% faster basic attacks for 4–5 s. These gains step at ranks 2, 4, 6 and 8. No faster specials or healing. Independent 16 s base recovery. With no qualifying companion the cast fails without spending cooldown. No redesign approved.
+Keep the Companion Rally name. Hold for 0.65 s to rally living active companions and pets in range and sight at release. No enemy selection is required to use it. No eligible ally means no expenditure. Preserve the 16 s base recovery, independent of Shadow Step, with existing reductions. The 22 s alternative and stronger 36% / 29% proposal were declined.
+
+| Rank | Movement | Basic attack speed | Duration | Radius |
+| --- | --- | --- | --- | --- |
+| 1 | +15% | +8% | 4 s | 350 |
+| 2 | +17% | +10% | 4.2 s | 370 |
+| 3 | +19% | +12% | 4.4 s | 390 |
+| 4 | +21% | +14% | 4.6 s | 410 |
+| 5 | +23% | +16% | 4.8 s | 430 |
+| 6 | +25% | +18% | 5 s | 450 |
+| 7 | +26% | +19% | 5.2 s | 470 |
+| 8 | +27% | +20% | 5.4 s | 490 |
+
+The player can correct a mistaken selection or redirect the company as soon as a target dies. Rallied allies use the Ranger’s current manual or automatic target on each new combat decision. No separate ranking of healers, leaders or wounded enemies. Reuse the current eligible squad threats. Do not enlist idle enemies or override safety, Recall, existing orders, healing or committed attacks. If no eligible target exists, use normal AI and retain the bonuses. Preserve the selected squad doctrine for unaffected units and after expiry. Special skills and healing do not recharge faster.
+
+Use matching green chevrons on the current shared target and rallied allies. Play one rising call on release. Target switches are silent. Keep English and Spanish learning materials, the HUD range gate and rank previews aligned with companionRallySpec. The original rank milestones and 25% movement cap no longer apply to Rally.
+
+Controlled checks in `tests/ranger-companion-rally.test.cjs` cover all eight ranks, eligibility boundaries, manual switching, next automatic target after death, in-flight arrows, pets, Archer healing, critical retreat, Recall, doctrine restoration, the visual cue, sound and Spanish reference. Companion and Shadow Step regression checks cover v4 cleanup and independent clocks. When integrating #975 or its successor, keep rolling HP eligibility and active-party safety. In-motion audiovisual acceptance, physical-device testing and earned progression remain open.
+
+## Next discussion — Ranger Skill 5
+
+Begin with the older tap Arrow Volley, currently named the same as Skill 2 hold. It fires one physical arrow per nearby enemy up to six within 350 of the Ranger, 230% ranked Power, 9 s base recovery. Charged Arrow Rain fires one per enemy up to eight within 370–410, 290% ranked Power with Slow, independent 15 s base recovery. Both target around the Ranger. A controlled rank 8 probe with one and ten nearby enemies emitted 1/1 and 6/8 arrows respectively. Discuss tap first. No replacement approved.
 
 ## Review order and acceptance
 
-1. Preserve Skills 1–2. Review Skills 4–8 one subject at a time. Return to Skill 3 once healing is settled. Check Companion Rally, Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
+1. Preserve Skills 1, 2 and 4. Review Skills 5–8 one subject at a time. Return to Skill 3 once healing is settled. Check Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
 2. Review Rogue from B1, including basic attacks and all eight pairs. Revisit the Skill 4 and 5 scaling exceptions, Charm and pity, overlapping songs, Weaken, Wither, criticals, preparation and companion interactions. Preserve the approved uncapped maximum-HP Wither budgets from Part Two. Sour Note deals 3–5% and Rotten Chorus 5–8% across ranks.
 3. For each class, prioritize usable skills, movement and distinct tactical choices. Leave fine damage tuning for playtesting unless Joel decides otherwise. Check automatic and assisted targeting only where applicable. Preserve explicit aim and avoid extra per-frame scans. Review the automatic attack and both forms of every skill in motion, then sound. Show implemented comparisons for acceptance. Reconcile the English and Spanish Journal, instructor lessons and rank previews, Archive, condition help and controls.
 

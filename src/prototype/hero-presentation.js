@@ -1790,6 +1790,12 @@
       (game.manualHeroTargetZone === game.zoneId && game.manualHeroTargetId) ||
       game.s.heroTarget ||
       (game.hero.order?.type === 'skill-approach' ? game.hero.order.id : null);
+    // Match the companion chevrons only when at least one rallied ally is
+    // actually following this target. Reuse the current tactical intent map.
+    const rallyId = game.hero.class === 'ranger' && game.s.heroTarget &&
+      game.activeLivingParty().some(u => game.rangerRallyActive?.(u) &&
+        game._tacticalPartyTargets?.get(u.id) === game.s.heroTarget)
+      ? game.s.heroTarget : null;
     const chosen = [];
     const flags = [];
     const limit = 24;
@@ -1808,6 +1814,18 @@
       if (chosen.length >= limit && !priority) continue;
       const p = screen(e);
       if (p.x < -35 || p.x > width + 35 || p.y < -70 || p.y > height + 35) continue;
+      if (rallyId && e.id === rallyId && !e.neutral && e.hpTarget !== 0) {
+        ctx.save();
+        ctx.translate(p.x, p.y + 18);
+        ctx.rotate(-Math.PI / 2);
+        ctx.strokeStyle = '#152a27';
+        ctx.lineWidth = 4;
+        glyph(ctx, 0, 0, 'rally', 7);
+        ctx.strokeStyle = palettes.nature[1];
+        ctx.lineWidth = 2;
+        glyph(ctx, 0, 0, 'rally', 7);
+        ctx.restore();
+      }
       const marks = [];
       // Concussion is the immediate action-blocking priority; preserve the other bounded status marks.
       if (game.concussionActive?.(e)) marks.push(['concussion', '#ffd17a']);

@@ -918,7 +918,7 @@
         ['⚑', 'Taunt', 'Provocación', 'Judgment draws ordinary attacks to the Paladin. Boss specials can still target others.', 'Juicio atrae los ataques normales hacia el paladín. Los jefes aún pueden dirigir sus habilidades a otros.'],
         ['◐', 'Shadow Step', 'Paso sombrío', 'Your decoy draws pursuers. Manual skill hits reveal you to the boss or captain struck.', 'El señuelo atrae a tus perseguidores. Si aciertas con una habilidad manual, el jefe o capitán alcanzado te descubre.'],
         ['»', 'Haste', 'Celeridad', 'Increases movement speed.', 'Te mueves más rápido.'],
-        ['♟', 'Companion Rally', 'Arenga', 'Nearby companions move and use basic attacks faster.', 'Los compañeros cercanos se mueven y usan sus ataques básicos más rápido.'],
+        ['♟', 'Companion Rally', 'Arenga', 'Rallied allies follow your target, move faster and use basic attacks faster.', 'Tus aliados siguen a tu objetivo, se mueven más rápido y aceleran sus ataques básicos.'],
         ['⬡', 'Shields and wards', 'Escudos y protecciones', 'Reduce incoming damage. You can still get hurt.', 'Reducen el daño que recibes. Aún pueden herirte.'],
         ['✦', 'Immunity', 'Inmunidad', 'Prevents hits while active.', 'Mientras dure, no te alcanzan los golpes.'],
         ['♜', 'Fortifications and covering fire', 'Fortificaciones y fuego de cobertura', 'Defenders take less damage inside a fort. Ranged defenders can shoot farther and over their walls.', 'Los defensores reciben menos daño dentro del fuerte. Los tiradores tienen más alcance y disparan por encima de los muros.'],

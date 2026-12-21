@@ -1605,6 +1605,16 @@
           ? this._criticalPartyNative.release(this, 'hero/rogue/' + action, 'hero')
           : null;
       }
+      companionRallySpec(rank) {
+        const cfg = R.heroTactics.ranger.rally;
+        const steps = Math.max(0, Math.min(7, (rank || 1) - 1));
+        return {
+          movement: cfg.movementPercent[steps],
+          attack: cfg.attackPercent[steps],
+          duration: cfg.duration + cfg.durationStep * steps,
+          radius: cfg.radius + cfg.radiusStep * steps,
+        };
+      }
       shadowStepSpec(rank) {
         const steps = Math.max(0, Math.min(7, rank - 1));
         return { duration: 4 + 0.25 * steps, decoy: 1.5 + 0.25 * steps, movement: 30 };
@@ -2572,8 +2582,7 @@
         // A companion-only rally needs an eligible recipient. Unlike tap
         // Haste, charged Ranger Skill 4 should never waste 20s in solo play.
         if (slot === 4 && this.hero.class === 'ranger' && isCharged) {
-          const radius =
-            R.heroTactics.ranger.rally.radius + steps * R.heroTactics.ranger.rally.radiusStep;
+          const { radius } = this.companionRallySpec(rank);
           if (
             !this.activeLivingParty().some(
               (ally) => dist(ally, this.hero) <= radius && this.line(this.hero, ally),
@@ -3065,13 +3074,13 @@
         } else if (slot === 4) {
           if (this.hero.class === 'ranger') {
             if (isCharged) {
-              const rally = R.heroTactics.ranger.rally,
-                radius = rally.radius + rally.radiusStep * steps,
+              const rally = this.companionRallySpec(rank),
+                radius = rally.radius,
                 until = this.s.time + this.criticalHeroValue(
-                  criticalReceipt, rally.duration + rally.durationStep * steps, 'hasteDuration',
+                  criticalReceipt, rally.duration, 'hasteDuration',
                 ),
-                movement = rally.movementBonus + rally.movementStep * steps,
-                attackSpeed = rally.attackSpeedBonus + rally.attackSpeedStep * steps;
+                movement = rally.movement / 100,
+                attackSpeed = rally.attack / 100;
               let allies = 0;
               for (const ally of this.activeLivingParty()) {
                 if (dist(ally, this.hero) > radius || !this.line(this.hero, ally)) continue;

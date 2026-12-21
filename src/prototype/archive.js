@@ -184,8 +184,8 @@
       ],
       [
         'Shadow Step and Companion Rally',
-        'Leave a decoy and move faster. Rally speeds up nearby companions and their basic attacks.',
-        'Shadow Step grants 30% movement for 4–5.75 s and leaves a stationary decoy for 1.5–3.25 s. Enemies targeting you attack it instead. Existing attacks and area damage remain dangerous. Only bosses and captains you hit with a manual attack skill see through it. Basic shots, Resonant Shot, automatic Hawk and allies preserve the deception. Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown. Rally raises companion movement 15–19% and ordinary attack speed 8–12% by rank. It does not accelerate special preparation, special/healing cooldowns or grant a dash. Slow still reduces movement and recovery independently.',
+        'Leave a decoy and move faster. Rally speeds up your companions and directs them to your current target.',
+        'Shadow Step grants 30% movement for 4–5.75 s and leaves a stationary decoy for 1.5–3.25 s. Enemies targeting you attack it instead. Existing attacks and area damage remain dangerous. Only bosses and captains you hit with a manual attack skill see through it. Basic shots, Resonant Shot, automatic Hawk and allies preserve the deception. Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown. Rally reaches 350–490 units and grants 15–27% movement and 8–20% basic attack speed for 4–5.4 s. Allies follow your manual or automatic target as it changes. Without one they fight normally. Healing and survival take priority. It does not accelerate special preparation, special/healing cooldowns or grant a dash. Slow still reduces movement and recovery independently.',
       ],
       [
         'Shields, wards and immunity',
@@ -572,7 +572,7 @@
         1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
         2: 'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Hold for Arrow Volley. It leads each foe and shares arrows evenly, starting with your target and then the nearest enemies. Up to three arrows each. Independent cooldown.',
         3: 'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.',
-        4: 'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.',
+        4: 'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Hold for Companion Rally. Nearby allies follow your target, move 15–27% faster and use basic attacks 8–20% faster for 4–5.4 s.',
         5: 'Tap: hit up to 6 nearby enemies. Charge Arrow Rain: fire stronger slowing arrows at up to 8.',
         6: 'Tap Repelling Shot: push one enemy with an arrow. Charge Repelling Volley: three arrows and a stronger final push; no haste.',
         7: 'Tap Piercing Arrow: one guard-piercing strike. Charge: stronger piercing strike plus slow.',
@@ -1294,8 +1294,8 @@
       'Debilitar reduce el daño infligido y la curación otorgada; Fractura aumenta el daño recibido.',
     'Judgment draws ordinary attacks and newly selected offensive specials toward the Paladin when eligible.':
       'Juicio atrae hacia el paladín los ataques ordinarios y los nuevos especiales ofensivos cuando son elegibles.',
-    'Leave a decoy and move faster. Rally speeds up nearby companions and their basic attacks.':
-      'Deja un señuelo y muévete más rápido. Arenga acelera el movimiento y los ataques básicos de tus compañeros cercanos.',
+    'Leave a decoy and move faster. Rally speeds up your companions and directs them to your current target.':
+      'Deja un señuelo y muévete más rápido. Arenga acelera a tus compañeros y los dirige hacia tu objetivo actual.',
     'Shields and wards reduce damage; immunity blocks hits. Paladin protection is not invulnerability.':
       'Los escudos y las protecciones reducen el daño; la inmunidad bloquea los impactos. La protección del paladín no es invulnerabilidad.',
     'Goblin dust blocks direct targeting; area attacks still work. Knockback can cause Concussion and terrain impact damage.':
@@ -1349,8 +1349,8 @@
       'Toca Sombra clavada para inmovilizar a un enemigo. Puede seguir luchando y curando. Hilo de plata lo excluye. Contra capitanes y jefes, la recuperación tarda el doble. Mantén pulsado para usar Descarga de flechas. Anticipa el movimiento de cada enemigo y reparte las flechas por igual, primero al objetivo y luego a los más cercanos a él. Máximo de tres por enemigo. Recuperación independiente.',
     'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.':
       'Toque: te curas. Carga: te curas y curas a compañeros vivos heridos. Ninguna versión resucita a los caídos.',
-    'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.':
-      'Toca para usar Paso sombrío. Dejas un señuelo y te mueves un 30 % más rápido. Solo te descubre el jefe o capitán al que aciertes con una habilidad manual. Carga: Arenga de Compañeros acelera brevemente el movimiento de aliados cercanos un 15–19 % y sus ataques básicos un 8–12 %.',
+    'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Hold for Companion Rally. Nearby allies follow your target, move 15–27% faster and use basic attacks 8–20% faster for 4–5.4 s.':
+      'Toca para usar Paso sombrío. Dejas un señuelo y te mueves un 30 % más rápido. Solo te descubre el jefe o capitán al que aciertes con una habilidad manual. Mantén pulsado para usar Arenga. Durante 4–5,4 s, los aliados cercanos siguen a tu objetivo, se mueven un 15–27 % más rápido y aceleran sus ataques básicos un 8–20 %.',
     'Tap: hit up to 6 nearby enemies. Charge Arrow Rain: fire stronger slowing arrows at up to 8.':
       'Toque: golpea hasta 6 enemigos cercanos. Carga: Lluvia de Flechas dispara proyectiles ralentizadores más fuertes contra hasta 8 enemigos.',
     'Tap Repelling Shot: push one enemy with an arrow. Charge Repelling Volley: three arrows and a stronger final push; no haste.':
@@ -1550,8 +1550,8 @@
       'La Arenga cargada necesita aliados vivos cercanos con línea de visión; sin ellos no consume reutilización.',
     ],
     [
-      'Rally raises companion movement 15–19% and ordinary attack speed 8–12% by rank.',
-      'Arenga aumenta el movimiento de los compañeros un 15–19 % y la velocidad de ataques ordinarios un 8–12 %, según el rango.',
+      'Rally reaches 350–490 units and grants 15–27% movement and 8–20% basic attack speed for 4–5.4 s. Allies follow your manual or automatic target as it changes. Without one they fight normally. Healing and survival take priority.',
+      'Arenga alcanza 350–490 unidades. Durante 4–5,4 s, aumenta la velocidad de movimiento un 15–27 % y la de los ataques básicos un 8–20 %. Los aliados te siguen al cambiar de objetivo, tanto manual como automático. Sin objetivo luchan como de costumbre. Curar y ponerse a salvo tienen prioridad.',
     ],
     [
       'It does not accelerate special preparation, special/healing cooldowns or grant a dash.',

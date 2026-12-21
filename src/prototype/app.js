@@ -1583,10 +1583,10 @@
     'Move 30% faster and leave a decoy for enemies targeting you. Only your deliberate skill hits reveal you to each boss or captain you hit. Basic shots, automatic Hawk and allies are safe.':
       'Te mueves un 30 % más rápido y dejas un señuelo para quienes te persiguen. Solo si aciertas con una habilidad manual te descubre el jefe o capitán alcanzado. Los ataques básicos, el halcón automático y los aliados no te delatan.',
     'Decoy duration': 'Duración del señuelo',
-    'Companion Rally: nearby companions move and attack faster':
-      'Companion Rally: compañeros cercanos se mueven y atacan más rápido',
-    'Nearby living allies only; no dash and no faster special skills.':
-      'Solo aliados vivos cercanos; sin avance rápido ni especiales más veloces.',
+    'Companion Rally: nearby allies follow your current target, move faster and speed up basic attacks.':
+      'Arenga: los aliados cercanos siguen a tu objetivo actual, se mueven más rápido y aceleran sus ataques básicos.',
+    'Switch targets to redirect them. Without a target they fight normally. Healing and survival still take priority.':
+      'Cambia de objetivo para dirigirlos. Si no tienes uno, luchan como de costumbre. Curarse, sanar a otros y ponerse a salvo siguen siendo prioritarios.',
     'Hit nearby foes': 'Golpea enemigos cercanos',
     'Arrow Rain: wider hits and slow': 'Arrow Rain: más área de daño y lentitud',
     'Shoot one foe and push it back': 'Dispara a un enemigo y empújalo',
@@ -9910,8 +9910,7 @@
   function chargeRallyAvailable() {
     if (game.hero.class !== 'ranger') return false;
     const rank = game.hero.skills[3] || 1,
-      rally = PrototypeRules.heroTactics.ranger.rally,
-      radius = rally.radius + Math.floor(rank / 2) * rally.radiusStep;
+      radius = game.companionRallySpec(rank).radius;
     return game
       .activeLivingParty()
       .some(

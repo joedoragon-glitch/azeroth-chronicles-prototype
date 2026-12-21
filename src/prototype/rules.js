@@ -6599,17 +6599,12 @@
       thread: { cooldown: 8, radius: 180 },
       pin: { damage: 2.4, seconds: 2, step: .2, recovery: 8, leaderRecovery: 16 },
       volley: { damage: 2.4, recovery: 8, radius: 180, radiusStep: 10, perTarget: 3 },
-      // Charged Skill 4: simple nearby-companion rally, not a dash or dodge.
-      // Attack speed affects ordinary swings/shots only, not special cooldowns.
+      // Companion Rally advances every rank, unlike the older paired milestones.
       rally: {
-        radius: 350,
-        radiusStep: 10,
-        duration: 4,
-        durationStep: 0.25,
-        movementBonus: 0.15,
-        movementStep: 0.01,
-        attackSpeedBonus: 0.08,
-        attackSpeedStep: 0.01,
+        radius: 350, radiusStep: 20,
+        duration: 4, durationStep: 0.2,
+        movementPercent: [15, 17, 19, 21, 23, 25, 26, 27],
+        attackPercent: [8, 10, 12, 14, 16, 18, 19, 20],
       },
     },
   });
