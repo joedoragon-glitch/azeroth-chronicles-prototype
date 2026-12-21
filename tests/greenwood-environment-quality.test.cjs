@@ -83,9 +83,9 @@ for (let i = 0; i < 2; i++) {
 const defender = z.enemies.find((e) => e.stronghold === 'skeleton-watch');
 assert(defender);
 const originalPosition = { x: defender.x, y: defender.y };
-Object.assign(defender, { x: 2670, y: 2060 - 199.99 });
+Object.assign(defender, { x: 2670, y: 2110 - 199.99 });
 assert(g.enemyFort(defender));
-defender.y = 2060 - 200.01;
+defender.y = 2110 - 200.01;
 assert.equal(g.enemyFort(defender), null);
 Object.assign(defender, originalPosition);
 // Native hazard timing and native damage; do not stub the trap resolver.

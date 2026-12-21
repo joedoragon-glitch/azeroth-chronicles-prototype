@@ -1151,8 +1151,9 @@
                 family = D.bosses.find((b) => b.region === id && b.kind === 'field')?.id;
               if (
                 regionIndex < 0 ||
-                !['field', 'resource'].includes(m.type) ||
-                m.id !== (m.type === 'field' ? 'field-' + family : 'resource-' + id) ||
+                !(m.type === 'treasury' && id === 'vale' && m.id === 'field-thorn') &&
+                  (!['field', 'resource'].includes(m.type) ||
+                  m.id !== (m.type === 'field' ? 'field-' + family : 'resource-' + id)) ||
                 typeof m.cleared !== 'boolean' ||
                 !Array.isArray(m.trapPosts) ||
                 m.trapPosts.length > 2

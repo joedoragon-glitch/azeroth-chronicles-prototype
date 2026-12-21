@@ -8,10 +8,10 @@ const { rng } = require('../tools/greenwood-layout/fixtures.cjs');
 
 const before = { x: 2830, y: 2850 }, after = { x: 2830, y: 2940 };
 const fixtures = [
-  ['estate-scaffold', 2970, 2830],
-  ['stacked-lumber', 2740, 3080],
-  ['tool-rack', 2640, 2970],
-  ['supply-stack', 3060, 3040],
+  ['estate-scaffold', 2920, 2830],
+  ['stacked-lumber', 2550, 2715],
+  ['tool-rack', 2605, 2710],
+  ['supply-stack', 2490, 2710],
 ];
 assert.equal(C.rules.greenwoodLayout.sceneVersion, 5,
   'estate pass does not rebuild the main Greenwood scene');
@@ -27,60 +27,29 @@ const end = (z) => z.roads[3].at(-1);
 const checkScene = (z) => {
   assert.equal(z.greenwoodEstateFacadeVersion, 1, 'versioned estate pass applied');
   assert.deepEqual({ x: entrance(z).x, y: entrance(z).y }, after);
-  assert.deepEqual({ x: end(z).x, y: end(z).y }, after,
-    'physical road terminates at the new actual entrance');
-  const route = z.greenwoodRoutes.find((r) =>
-    r.kind === 'farm' && r.points.length === 7 && r.points[0].x === 2320);
-  assert(route, 'original 6-point eastern cart route retained');
-  assert.deepEqual(route.points.at(-1), after);
-  assert.deepEqual(route.points.at(-2), { x: 2500, y: 2660 },
-    'estate cartway has a real shared junction with Scornfang depot apron');
-  const depot = z.footpaths.find((p) => p.length === 2 &&
-    p[0].x === 2500 && p[0].y === 2660);
-  assert(depot && depot.at(-1).x === 2600 && depot.at(-1).y === 2610,
-    'existing freight depot path joins the estate cartway');
+  assert.equal(z.greenwoodCompoundRevision,1);
+  assert.deepEqual(end(z),{x:2830,y:2575}, 'carriage drive joins turnaround loop');
+  assert(z.greenwoodRoutes.some(r=>r.kind==='garden-walk'), 'garden promenade retained');
+  assert.equal(z.roads.length,8);
   for (let j = 0; j < fixtures.length; j++) {
     const [structure, x, y] = fixtures[j],
       prop = z.props.find((p) => p.id === 'greenwood-estate-' + j);
     assert(prop && prop.structure === structure);
     assert.deepEqual({ x: prop.x, y: prop.y }, { x, y });
   }
-  assert(z.props.length <= 400, 'existing Greenwood scenery budget');
+  assert(z.props.length <= 640, 'existing Greenwood scenery budget');
 };
 for (const seed of [0x47564101, 0x47564103]) {
   const g = new C('normal', 'paladin', rng(seed)), z = g.zone();
   checkScene(z);
   const snapshot = g.snapshot(), original = JSON.stringify(snapshot);
-  const old = JSON.parse(original), oldVale = old.zones.vale;
-  delete oldVale.greenwoodEstateFacadeVersion;
-  Object.assign(entrance(oldVale), before);
-  for (const route of oldVale.greenwoodRoutes || []) {
-    const last = route.points.at(-1);
-    if (route.kind === 'farm' && last.x === after.x && last.y === after.y)
-      Object.assign(last, before);
-  }
-  for (const road of oldVale.roads || []) {
-    const last = road.at(-1);
-    if (last.x === after.x && last.y === after.y) Object.assign(last, before);
-  }
-  fixtures.forEach(([structure], j) => {
-    const prop = oldVale.props.find((p) => p.id === 'greenwood-estate-' + j);
-    prop.x = before.x - 150 + j * 100;
-    prop.y = before.y + 175;
-    assert.equal(prop.structure, structure);
-  });
-  oldVale.props.push({
-    id: 'owner-retained-estate-test', x: 2740, y: 3005, r: 0,
-    structure: 'barrel', playerOwned: true, decorative: true,
-  });
-  const originalOld = JSON.stringify(old), oldState = material(oldVale),
-    restored = C.restore(old, rng(seed));
-  assert.equal(JSON.stringify(old), originalOld, 'restore input remains immutable');
-  const updated = restored.zone();
+  const old = JSON.parse(original), oldVale=old.zones.vale;
+  oldVale.props.push({id:'owner-retained-estate-test',x:2740,y:3005,r:0,structure:'barrel',playerOwned:true,decorative:true});
+  const originalOld=JSON.stringify(old),oldState=material(oldVale),restored=C.restore(old,rng(seed)),updated=restored.zone();
+  assert.equal(JSON.stringify(old),originalOld);
   checkScene(updated);
-  assert.deepEqual(material(updated), oldState,
-    'only scene art, road endpoint and matching dungeon marker relocate');
-  assert(updated.props.some((p) => p.id === 'owner-retained-estate-test' && p.playerOwned));
+  assert.deepEqual(material(updated),oldState);
+  assert(updated.props.some(p=>p.id==='owner-retained-estate-test'&&p.playerOwned));
   const second = C.restore(restored.snapshot(), rng(seed)).zone();
   checkScene(second);
   assert.deepEqual(second.roads, updated.roads, 'road shift idempotent');

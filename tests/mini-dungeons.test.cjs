@@ -7,7 +7,7 @@ let passed=0;function test(name,fn){try{fn();passed++;console.log('PASS '+name);
 for(const [i,r]of C.data.regions.entries())test(r.id+' keeps one field-boss compound while tribute and creature strongholds remain separate systems',()=>{
  const c=fresh();c.enter(r.id);const z=c.zone(),fieldBoss=C.data.bosses.find(b=>b.region===r.id&&b.kind==='field');
  assert.equal(z.minis.length,1,r.id+' has exactly one outdoor mini-compound');
- const m=z.minis[0];assert.equal(m.type,'field');assert.equal(m.family,fieldBoss.id);assert.equal(m.id,'field-'+fieldBoss.id);
+ const m=z.minis[0];assert.equal(m.type,r.id==='vale'?'treasury':'field');assert.equal(m.family,fieldBoss.id);assert.equal(m.id,'field-'+fieldBoss.id);
  assert(!z.minis.some(x=>x.type==='resource'),'resource mini-fort is retired');
  assert(z.nodes.length===4&&z.nodes.every(n=>n.tribute&&!n.mini),'tribute is outdoor labor, not mini-dungeon loot');
  const walls=z.props.filter(p=>p.mini===m.id);assert(walls.length>=3,r.id+' field compound has cover');
@@ -19,11 +19,11 @@ for(const [i,r]of C.data.regions.entries())test(r.id+' keeps one field-boss comp
 });
 
 test('Field compound guardians and the captive remain part of the regional specialist quest',()=>{
- for(const r of C.data.regions){const c=fresh();c.enter(r.id);const z=c.zone(),m=z.minis[0],q=c.questDefs().find(q=>q.clear===m.id),boss=z.enemies.find(e=>e.family===m.family&&e.form==='normal'),captive=z.npcs.find(n=>n.kind==='cage'&&n.family===m.family);assert(q&&boss&&captive,r.id+' field progression authored');kill(c,boss);Object.assign(c.hero,captive);assert(c.interact(captive));assert(!c.s.quests[q.id].done,'boss and captive alone do not clear guarded compound');const gold=c.hero.gold;for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);assert(m.cleared);assert(c.s.quests[q.id].done&&c.s.quests[q.id].paid);assert.equal(c.hero.gold,gold+q.gold);const restored=C.restore(c.snapshot());assert(restored.zone().minis[0].cleared);assert(!restored.traps().some(t=>t.miniId===m.id));}
+ for(const r of C.data.regions.filter(r=>r.id!=='vale')){const c=fresh();c.enter(r.id);const z=c.zone(),m=z.minis[0],q=c.questDefs().find(q=>q.clear===m.id),boss=z.enemies.find(e=>e.family===m.family&&e.form==='normal'),captive=z.npcs.find(n=>n.kind==='cage'&&n.family===m.family);assert(q&&boss&&captive,r.id+' field progression authored');kill(c,boss);Object.assign(c.hero,captive);assert(c.interact(captive));assert(!c.s.quests[q.id].done,'boss and captive alone do not clear guarded compound');const gold=c.hero.gold;for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);assert(m.cleared);assert(c.s.quests[q.id].done&&c.s.quests[q.id].paid);assert.equal(c.hero.gold,gold+q.gold);const restored=C.restore(c.snapshot());assert(restored.zone().minis[0].cleared);assert(!restored.traps().some(t=>t.miniId===m.id));}
 });
 
 test('Pending field-compound ringleaders prevent clear and retain mini identity with reduced rewards',()=>{
- const c=new C('normal','paladin',()=>.2),z=c.zone(),m=z.minis[0],boss=z.enemies.find(e=>e.family===m.family&&e.form==='normal'),guards=z.enemies.filter(e=>e.mini===m.id),counts=new Map();kill(c,boss,false);for(const e of guards)counts.set(e.species,(counts.get(e.species)||0)+1);const species=[...counts].find(([,n])=>n>=2)?.[0],pair=guards.filter(e=>e.species===species).slice(0,2);assert.equal(pair.length,2);
+ const c=new C('normal','paladin',()=>.2),z=c.zone(),m=z.minis[0],guards=z.enemies.filter(e=>e.mini===m.id),counts=new Map();for(const e of guards)counts.set(e.species,(counts.get(e.species)||0)+1);const species=[...counts].find(([,n])=>n>=2)?.[0],pair=guards.filter(e=>e.species===species).slice(0,2);assert.equal(pair.length,2);
  pair.forEach(e=>kill(c,e,true));assert(Object.values(c.s.pending).some(p=>p.base.mini===m.id));for(const e of guards.filter(e=>e.hp>0))kill(c,e,false);c.checkMinis();assert(!m.cleared,'pending guardian ringleader keeps compound contested');
  c.updateElites(3);const elites=z.enemies.filter(e=>e.form==='ringleader'&&e.mini===m.id);assert(elites.length>=1);elites.forEach(e=>{assert(e.guard);assert(e.gold<=Math.floor((4+8)/2*.35)*1.5+1e-9);assert(e.xp<=4*1.5+1e-9);kill(c,e,false);});c.updateElites(.1);c.checkMinis();assert(m.cleared);
 });
@@ -41,7 +41,7 @@ test('Old saves with a retired resource mini normalize to one field compound wit
 
 test('Outdoor mini traps belong only to the field compound and stop after it is cleared',()=>{
  const map={vale:'crypt',march:'archive',highlands:'mine',frontier:'abyss',crown:'citadel'};
- for(const region of Object.keys(map)){const c=fresh();c.enter(region);const z=c.zone(),m=z.minis[0],cfg=C.rules.outdoorMiniTrapTuning[region],indoor=C.rules.dungeonTrapTuning[map[region]],traps=c.traps();assert.deepEqual(cfg,indoor);assert(traps.length>=1,region+' field-compound trap');assert(traps.every(t=>t.miniId===m.id&&t.cycleLength===cfg.cycle&&t.damageFraction===cfg.damage&&t.warningTime===cfg.warning));const t=traps[0];z.clock=(cfg.warning+.1-t.index*cfg.offset+cfg.cycle*30)%cfg.cycle;Object.assign(c.hero,{x:t.x,y:t.y});const hp=c.hero.hp;c.updateTraps(.1);assert(c.hero.hp<hp,region+' trap damages');for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);if(z.enemies.some(e=>e.family===m.family&&e.hp>0)){const b=z.enemies.find(e=>e.family===m.family&&e.hp>0);kill(c,b);}c.checkMinis();assert(!c.traps().some(t=>t.miniId===m.id));}
+ for(const region of Object.keys(map).filter(r=>r!=='vale')){const c=fresh();c.enter(region);const z=c.zone(),m=z.minis[0],cfg=C.rules.outdoorMiniTrapTuning[region],indoor=C.rules.dungeonTrapTuning[map[region]],traps=c.traps().filter(t=>t.miniId===m.id);assert.deepEqual(cfg,indoor);assert(traps.length>=1,region+' field-compound trap');assert(traps.every(t=>t.miniId===m.id&&t.cycleLength===cfg.cycle&&t.damageFraction===cfg.damage&&t.warningTime===cfg.warning));const t=traps[0];z.clock=(cfg.warning+.1-t.index*cfg.offset+cfg.cycle*30)%cfg.cycle;Object.assign(c.hero,{x:t.x,y:t.y});const hp=c.hero.hp;c.updateTraps(.1);assert(c.hero.hp<hp,region+' trap damages');for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);if(z.enemies.some(e=>e.family===m.family&&e.hp>0)){const b=z.enemies.find(e=>e.family===m.family&&e.hp>0);kill(c,b);}c.checkMinis();assert(!c.traps().some(t=>t.miniId===m.id));}
 });
 
 test('Side interiors replace failed resource-mini locations without becoming boss or gathering dungeons',()=>{
@@ -50,7 +50,7 @@ test('Side interiors replace failed resource-mini locations without becoming bos
 });
 
 test('Peace leaves tribute recoverable without paying an unearned field-compound quest',()=>{
- const c=fresh();assert(c.s.quests['quest-0'].active);c.s.keys.thorn=true;c.rescue('thorn');c.trainExpedition('thorn');for(const b of C.data.bosses)c.victory(b.id,'normal');for(const id of ['darklord',...C.dungeonIds])c.victory(id,'true');claimThrone(c);c.checkEnding();assert(c.s.quests['quest-0'].closedByPeace);c.checkQuests();assert(!c.claim('quest-0'));const node=c.visibleResourceNodes()[0];assert(node&&c.gather(node.id));assert(!c.traps().length);
+ const c=fresh();assert(c.s.quests['quest-0'].active);c.s.keys.thorn=true;c.rescue('thorn');c.trainExpedition('thorn');for(const b of C.data.bosses)c.victory(b.id,'normal');for(const id of ['darklord',...C.dungeonIds])c.victory(id,'true');claimThrone(c);c.checkEnding();assert(c.s.quests['quest-0'].paid,'Mira rescue already earned');c.checkQuests();assert(!c.claim('quest-0'));const node=c.visibleResourceNodes()[0];assert(node&&c.gather(node.id));assert(!c.traps().length);
 });
 
 test('Malformed field-compound saves are rejected',()=>{for(const mutate of [s=>s.zones.vale.minis[0].id='bad',s=>s.zones.vale.minis[0].cleared='yes',s=>s.zones.vale.minis[0].trapPosts=[{x:NaN,y:1,kind:'spikes',index:100}]]){const s=fresh().snapshot();mutate(s);assert.throws(()=>C.restore(s));}});

@@ -3857,6 +3857,7 @@
   }
 
   function draw(ctx, e, p, region = 0, rescued = false, ambientLayer = null) {
+    if (region === 0 && e.gardenAsset) return GreenwoodLandscape.drawEstateAsset(ctx,e,p,drawDarkLordProfile);
     if(e.portArt)return art_splitart(ctx,e,p,region)
     if(e.bivouac){art_timber(ctx,p,region,e.bivouac);return}
     if(e.picket){art_detail.draw(ctx,e,p,region);return}
@@ -25724,6 +25725,7 @@
     return 54;
   }
   function height(e) {
+    if (e.gardenAsset) return 110;
     const scale =
       featureScale(e) > 1 && Number.isFinite(e.visualScale) && e.visualScale > 0
         ? e.visualScale
@@ -27611,7 +27613,7 @@ function havenBanks(ctx,screen,poly,line,visible){
       for (const y of [d.y1 + 4, d.y2 - 4]) line({ x: d.x1, y }, { x: d.x2, y }, '#c3ac94', 3);
     }
     ctx.restore();
-    if (region === 0) art_kennel.ground(ctx, screen);
+    if (region === 0) { art_kennel.ground(ctx, screen); GreenwoodLandscape.drawEstateGround(ctx,screen,props); }
   }
   // The deck shares the road plane. Low coping and shaded faces carry depth.
   // Palette order: deck, shadow, support, fascia, cap, lip, outline.
@@ -27622,6 +27624,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     sandstone: ['#907966', '#655345', '#735e4d', '#826b57', '#a18a72', '#b29c81', '#55473d'],
     basalt: ['#797582', '#514d5d', '#615c69', '#6c6673', '#898491', '#9d98a4', '#474352'],
   };
+
   function crossingSpan(ctx, screen, west, east, lo, hi, stone, materials, region) {
     const inset = region === 1 ? 9 : 16;
     const x0 = west - inset - (region === 0 && stone ? 13 : 0),

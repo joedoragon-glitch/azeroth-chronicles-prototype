@@ -952,21 +952,23 @@
             : guards +
               ' guardians' +
               (pending ? ' + incoming ringleaders' : '') +
-              (m.type === 'field' && !this.s.normal[m.family]
+              (m.type === 'field' && !(z.id==='vale'&&m.id==='field-thorn') && !this.s.normal[m.family]
                 ? ' + ' + this.boss(m.family).name
                 : '')) +
         ' · ' +
         (m.type === 'resource'
           ? 'Clear to unlock expedition resources and marked supplies.'
-          : 'Clear the guardians, defeat the boss and free the captive for the local quest reward.') +
-        ' Two open approaches and cover allow retreat. Guardians give reduced crowns and EXP.'
+          : m.type === 'treasury'
+            ? 'Clear the courtyard guardians to enter the Treasury.'
+            : 'Clear the guardians, defeat the boss and free the captive for the local quest reward.') +
+        (m.type === 'treasury' ? ' Guardians give reduced crowns and EXP.' : ' Two open approaches and cover allow retreat. Guardians give reduced crowns and EXP.')
       );
     }
     checkMinis() {
       if (this.isDungeon() || this.peace) return;
       const z = this.s.zones[this.s.zone];
       for (const m of z?.minis || []) {
-        if (m.cleared || (m.type === 'field' && !this.s.normal[m.family])) continue;
+        if (m.cleared || (m.type === 'field' && !(z.id==='vale'&&m.id==='field-thorn') && !this.s.normal[m.family])) continue;
         if (
           z.enemies.some((e) => e.mini === m.id && e.hp > 0 && !e.neutral) ||
           Object.values(this.s.pending).some(
@@ -980,7 +982,7 @@
             ' cleared. ' +
             (m.type === 'resource'
               ? 'Troops can gather and supplies can be recovered.'
-              : 'Any completed quest reward is delivered automatically.'),
+              : m.type==='treasury' ? '' : 'Any completed quest reward is delivered automatically.'),
         );
         this.event('miniClear', { id: m.id });
         this.checkQuests();
@@ -1358,6 +1360,8 @@
           null
         );
       }
+      if (q.kind === 'bundles' && q.clear && this.zoneId === q.region && !this.miniCleared(q.clear,q.region))
+        return z.npcs.find(n=>n.mini===q.clear && n.kind==='mini') || z.npcs.find(n=>n.id==='supply-entrance') || null;
       if (this.zoneId !== targetZone)
         return z.npcs.find((n) => n.kind === 'dungeon' && n.family === targetZone) || null;
       if (rescue === 'thorn' && !this.s.keys.thorn && !this.s.rescued.thorn)
@@ -1481,7 +1485,7 @@
           Array.from({ length: q.target }, (_, j) => j).filter((j) => seen('bundle-' + j)).length +
           '/' +
           q.target +
-          ' supplies recovered'
+          ' supplies recovered' + (q.clear && !this.miniCleared(q.clear,q.region) ? ' · clear courtyard guardians' : '')
         );
       if (q.kind === 'patrol') return (p?.count || 0) + '/' + q.target + ' outdoor enemies';
       if (q.kind === 'night')
@@ -3828,6 +3832,10 @@
           return this.enter(room.region, entrance && { x: entrance.x + 35, y: entrance.y + 40 });
         }
         case 'dungeon':
+          if (npc.treasury && npc.mini && !this.peace) {
+            this.checkMinis();
+            if (!this.miniCleared(npc.mini)) { this.say(this.miniStatus(npc.mini)); return false; }
+          }
           if (npc.sideDungeon) this.discover(npc.id);
           return this.enter(npc.family);
         case 'fountain':
@@ -4053,7 +4061,7 @@
             ...rule,
             target: room ? room.count : rule.target,
             objective:
-              (room ? room.objective : q[2]) + (rule.clear ? '; clear compound guards' : ''),
+              (room ? room.objective : q[2]) + (rule.clear ? (room ? '; clear courtyard guardians' : '; clear compound guards') : ''),
           };
         }),
       ];
@@ -4101,7 +4109,7 @@
                 : q.kind === 'patrol'
                   ? p.count >= q.target
                   : q.kind === 'bundles'
-                    ? Array.from({ length: q.target }, (_, j) => j).every((j) =>
+                    ? (!q.clear || this.peace || this.miniCleared(q.clear,q.region)) && Array.from({ length: q.target }, (_, j) => j).every((j) =>
                         seen('bundle-' + j),
                       )
                     : q.kind === 'escort'
@@ -4761,7 +4769,8 @@
             p &&
             !p.done &&
             (['patrol', 'night', 'escort'].includes(q.kind) ||
-              (q.clear && !this.miniCleared(q.clear, q.region)))
+              (q.kind === 'rescue' && q.target === 'thorn' && !this.s.rescued.thorn) ||
+              (q.kind === 'rescue' && q.clear && !this.miniCleared(q.clear, q.region)))
           ) {
             p.closedByPeace = true;
             p.active = false;
@@ -9093,7 +9102,7 @@
             ? R.dungeonTraps[this.s.zone].map(([x, y, kind], index) => ({ x, y, kind, index }))
             : activeMinis.flatMap((m, mi) => {
                 const saved = (m.trapPosts || []).map((p) => ({ ...p, miniId: m.id }));
-                if (saved.length) return saved;
+                if (saved.length || m.type === 'treasury') return saved;
                 const kinds = R.outdoorMiniTrapKinds[this.s.zone] || ['spikes'],
                   returnOffsets = [[50, 65]];
                 return returnOffsets.map(([dx, dy], j) => ({

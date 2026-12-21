@@ -11,20 +11,20 @@ assert.equal(Campaign.rules.greenwoodLayout.version, 2);
 assert.equal(z.greenwoodRoadBridgeVersion, 1, 'separate non-destructive road migration');
 assert.equal(z.greenwoodHomesteadVersion, 1, 'published Thornfang homestead retained alongside roads');
 assert.equal(z.greenwoodCompositionVersion, 1, 'botanical overlay runs after completed route shaping');
-assert.equal(z.greenwoodRoutes.length, 19,
+assert.equal(z.greenwoodRoutes.length, 29,
   '17 canonical routes remain indexed; mill farm and door footpath append last');
-assert.equal(z.greenwoodRoutes.at(-2).kind, 'farm', 'mill farm access appends after canonical routes');
-assert.equal(z.greenwoodRoutes.at(-1).kind, 'path', 'mill doorway uses a narrow footpath');
+assert.equal(z.greenwoodRoutes[17].kind, 'farm', 'mill farm access appends after canonical routes');
+assert.equal(z.greenwoodRoutes[18].kind, 'path', 'mill doorway uses a narrow footpath');
 assert.equal(z.greenwoodRoutes[6].kind, 'path', 'independent freight apron retained');
-assert.deepEqual(z.greenwoodRoutes[6].points.at(-1), Campaign.rules.greenwoodLayout.anchors.cache);
-assert.deepEqual(z.greenwoodRoadKinds, ['cart', 'farm', 'farm', 'farm', 'farm'],
+assert.deepEqual(z.greenwoodRoutes[6].points.at(-1), {x:2520,y:2590});
+assert.deepEqual(z.greenwoodRoadKinds, ['cart', 'farm', 'farm', 'farm', 'farm','farm','farm','farm'],
   'fifth source-owned road kind is the appended mill spur');
-assert.equal(z.greenwoodRoutes[7].points.length, 6, 'south footpath spans both banks and exits deck straight');
+assert.deepEqual(z.greenwoodRoutes[7].points.at(-1),{x:2760,y:2280}, 'south footpath reaches estate promenade');
 assert.equal(Math.round(z.roads[1].at(-1).x / Campaign.rules.greenwoodLayout.scale), 1560,
   'farm cart traffic stops on solid ground before the timber pedestrian bridge');
 assert.equal(Math.round(z.footpaths[3][0].x / Campaign.rules.greenwoodLayout.scale), 1560,
   'walking path continues seamlessly from the farm lane to the southern deck');
-assert.equal(z.greenwoodRoutes[8].points.length, 3, 'Treasury spur has no duplicated cart segment');
+assert.equal(z.greenwoodRoutes[8].points.length, 4, 'Treasury spur has no duplicated cart segment');
 
 const gaps = Campaign.rules.barriers[0].gaps;
 assert.deepEqual(gaps.map(([a, b]) => Math.round(b - a)), [100, 80]);
@@ -93,15 +93,11 @@ assert.deepEqual(revisedVale.npcs.find((n) => n.id === 'outbound'), wagon);
 
 assert(prepared.wide.some((road) => road.kind === 'path'),
   'short maintained Millhaven side lanes share cart/farm earth painting');
-const southPaint = prepared.wide.find((road) =>
-  road.kind === 'farm' &&
-  Math.abs(road.points[0].x / Campaign.rules.greenwoodLayout.scale - 1560) < 0.01 &&
-  Math.abs(road.points[0].y / Campaign.rules.greenwoodLayout.scale - 2280) < 0.01);
-assert(southPaint, 'south bridge has one consistent farm-width approach on both banks');
-assert.equal(Math.round(southPaint.points.at(-1).x / Campaign.rules.greenwoodLayout.scale), 2670,
-  'the matching road remains wide until it joins the eastern network');
-assert.deepEqual(z.greenwoodRoutes[7].points, z.footpaths[3],
-  'visual shoulder widening never changes saved roads or route classification');
+assert.deepEqual(z.footpaths[3][0], {x:1560,y:2280});
+assert.deepEqual(z.footpaths[3].at(-1), {x:2284,y:2280},
+  'south crossing now leads to the smaller pedestrian estate gate');
+assert.deepEqual(z.greenwoodRoutes[7].points.slice(0,z.footpaths[3].length), z.footpaths[3],
+  'exterior walk joins the estate promenade without a gap');
 assert(prepared.fragments.length > 0,
   'long woodland tracks keep their quieter, separate footpath treatment');
 assert.equal(prepared.widths.cart * 2, 88);

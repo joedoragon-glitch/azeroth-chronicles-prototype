@@ -30,6 +30,7 @@ const groups = [
     tests: [
       TEST + 'greenwood-flagship.test.cjs',
       TEST + 'greenwood-679-candidate.test.cjs',
+      TEST + 'greenwood-compound-relocation.test.cjs',
       TEST + 'town-street-audit.test.cjs',
     ],
   },

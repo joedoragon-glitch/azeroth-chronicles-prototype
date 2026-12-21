@@ -229,7 +229,7 @@ function fixture() {
     }
   }
   assert.equal(holds, C.rules.creatureStrongholds.length, 'all creature strongholds checked');
-  assert.equal(authoredFields, 5, 'all five authored field-boss sites inspected');
+  assert.equal(authoredFields, 4, 'four remaining authored field-boss sites inspected');
   assert(fields >= 4 && fields <= authoredFields,
     'every actually walled field compound uses the margin; unwalled sites remain exempt');
   assert.equal(crownParcels, cfg.outdoorAreas.length, 'all Crown parcels checked');
@@ -250,9 +250,9 @@ function fixture() {
     minY = Math.min(...wallEnds.map((p) => p.y)),
     maxY = Math.max(...wallEnds.map((p) => p.y)),
     eastY = (minY + maxY) / 2;
-  defender.x = eastX + cfg.outdoorLeeway - 10;
-  defender.y = eastY;
-  assert(defender.x > eastX, 'pursuer has stepped outside the actual visible eastern wall');
+  defender.x = 2715;
+  defender.y = minY - cfg.outdoorLeeway + 10;
+  assert(defender.y < minY, 'pursuer has stepped outside the actual visible eastern wall');
   assert.equal(g.enemyFort(defender)?.id, 'skeleton-watch', 'protection persists in the real wall apron');
   assert.equal(g.enemyRangedRange(defender), 416, 'position grants the fortified ranged basic value');
   // The natural Skeleton Watch guard in this fixture is melee. Its awareness
@@ -275,7 +275,7 @@ function fixture() {
   const restoredGuard = restored.zone().enemies.find((enemy) => enemy.id === defender.id);
   assert.equal(restored.enemyFort(restoredGuard)?.id, 'skeleton-watch',
     'restoring v4 save derives the same protection without saved timers');
-  defender.x = eastX + cfg.outdoorLeeway + 25;
+  defender.y = minY - cfg.outdoorLeeway - 25;
   assert.equal(g.enemyFort(defender), null, 'outside the true wall + outdoor apron removes protection');
   assert.equal(g.enemyRangedRange(defender), 320, 'normal basic attack range returns');
   const outside = { source: 'enemy', sourceId: defender.id, x: defender.x, y: defender.y,

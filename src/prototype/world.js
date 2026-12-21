@@ -4526,7 +4526,7 @@
             this.greenwoodTributePlacement(z);
             this.greenwoodFreightDepot(z);
             this.ownerOccupiedEnvironment(z);
-            return finishOutdoor(z, this);
+            return this.greenwoodCompoundFinish?.(finishOutdoor(z, this)) || z;
           }
           this.rollbackDev233GlobalStreets(z);
           this.greenwoodMigrate?.(z);
@@ -4576,7 +4576,7 @@
           this.marchSceneryLayout(z);
           this.marchRedoubtLayout(z);
           this.marchArrivalLayout(z);
-          return finishOutdoor(z, this);
+          return this.greenwoodCompoundFinish?.(finishOutdoor(z, this)) || z;
         }
         const i = this.regionIndex(),
           r = D.regions[i],
@@ -5034,7 +5034,7 @@
         this.marchSceneryLayout(z);
         this.marchRedoubtLayout(z);
         this.marchArrivalLayout(z);
-        return finishOutdoor(z, this);
+        return this.greenwoodCompoundFinish?.(finishOutdoor(z, this)) || z;
       }
       regionalDestinations(z) {
         const destinationVersion = z.id === 'crown' ? 5 : originalDepartureRegion(z.id) ? 4 : 3;
@@ -7343,6 +7343,10 @@
         }
       }
       creatureStrongholdCenter(z, cfg) {
+        if (z.id === "vale" && z.greenwoodCompoundRevision === 1) {
+          if(cfg.id === "goblin-road-fort") return {x:2150,y:1335};
+          if(cfg.id === "skeleton-watch") return {x:2715,y:2620};
+        }
         if (cfg.site) {
           const site = R.sites[this.regionIndex(z.id)].find(([id]) => id === cfg.site);
           if (site) return { x: site[2], y: site[3] };
@@ -7817,7 +7821,7 @@
         const marker = z.npcs.find((n) => n.id === 'cache' && n.kind === 'landmark');
         if (!marker) return;
         const before = { x: marker.x, y: marker.y },
-          anchor = cfg.anchors.cache;
+          anchor = z.greenwoodCompoundRevision === 1 ? {x:2520,y:2605} : cfg.anchors.cache;
         let target;
         try {
           target = this.safe(anchor.x, anchor.y, z.id);
@@ -7883,7 +7887,7 @@
             for (const key of ['path', 'pathTarget', 'idleWanderTarget']) delete e[key];
           }
         const sc = cfg.scale,
-          props = [
+          props = z.greenwoodCompoundRevision === 1 ? [[2500,2650,'cart'],[2560,2635,'supply-stack'],[2475,2570,'scribe-desk'],[2585,2670,'stacked-lumber']] : [
             [2515, 2570, 'cart'],
             [2670, 2570, 'supply-stack'],
             [2600, 2500, 'scribe-desk'],
@@ -7944,7 +7948,7 @@
             node = z.nodes.find((n) => n.id === 'tribute-vale-' + source.id);
           if (!marker || !node) return; // No partial migration marker.
           const [dx, dy] = source.offset,
-            target = this.safe(marker.x + dx, marker.y + dy, z.id);
+            target = z.greenwoodCompoundRevision === 1 && source.id==='woodland-cache' ? {x:2110,y:1455} : this.safe(marker.x + dx, marker.y + dy, z.id);
           if (Math.hypot(target.x - node.x, target.y - node.y) > 1) moved.add(node.id);
           Object.assign(node, target, {
             site: source.site,
