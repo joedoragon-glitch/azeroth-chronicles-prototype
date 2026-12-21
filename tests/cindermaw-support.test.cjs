@@ -201,6 +201,11 @@ for (const boundary of ['disengage', 'death', 'travel', 'blocked']) {
   }
   if (boundary === 'travel') c.enter('vale');
   if (boundary === 'blocked') {
+    const alreadyInRange = new Set([...c._tacticalCinderResponses.keys()].filter(id => {
+      const u = c.zone().enemies.find(unit => unit.id === id);
+      return distance(u, e) <= C.rules.bossSummoning.cinderResponse.joinRadius && c.line(u, e);
+    }));
+    assert(alreadyInRange.size < 6, 'at least one actual distant response must travel');
     c.move = () => false;
     for (let n = 0; n < 6; n++)
       for (const id of [...c._tacticalCinderResponses.keys()])
@@ -208,6 +213,10 @@ for (const boundary of ['disengage', 'death', 'travel', 'blocked']) {
           c.zone().enemies.find((u) => u.id === id),
           0.5,
         );
+    assert.deepEqual([...c._tacticalCinderResponses.keys()].sort(), [...alreadyInRange].sort(),
+      'blocked travel cancels distant orders; responders already in join range need no movement');
+    assert([...c._tacticalCinderResponses.values()].every(state => state.joined));
+    c.cancelEncounter(e);
   }
   assert.equal(c._tacticalCinderResponses.size, 0, boundary + ' cancels response orders');
   console.log('PASS native response ' + boundary + ' cleanup');
