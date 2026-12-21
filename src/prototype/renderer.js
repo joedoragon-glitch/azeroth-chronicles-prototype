@@ -3096,7 +3096,7 @@
         for (const projectile of game.s.projectiles) drawProjectile(projectile);
         drawVisualFx();
         heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
-        heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
+        heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height, reducedMotion());
         heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
         PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
@@ -3571,7 +3571,7 @@
       for (const p of game.s.projectiles) drawProjectile(p);
       drawVisualFx();
       heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
-      heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
+      heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height, reducedMotion());
       heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
       PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);

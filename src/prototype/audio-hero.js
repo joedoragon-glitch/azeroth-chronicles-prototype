@@ -405,6 +405,13 @@
         try {
           if (flight && e.resonant)
             this.tone(74, now, 0.19, 0.021 * weight, 'triangle', 'effects', 0.003);
+          if (def.motif === 'shadow-step' && e.type === 'spell') {
+            // Air at the bow, followed by a quieter, falling echo.
+            this.noiseBurst(now, .16, .023 * weight, 'bandpass', 2050, .85);
+            this.sweep(74, 86, now, .105, .016 * weight, 'sine');
+            this.tone(69, now + .075, .24, .014 * weight, 'triangle', 'effects', .014);
+            return true;
+          }
           // Optional future recorded replacement; cold/missing recordings retain synthesis.
           if (
             this.playSoundEvent(

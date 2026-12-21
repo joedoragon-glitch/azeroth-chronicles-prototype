@@ -912,7 +912,7 @@
         }
         if (npc && this.interactionDistance(target) < 115) return;
         const before = { x: h.x, y: h.y };
-        const speed = this.heroMoveSpeed() * (h.haste > 0 ? 1.25 : 1) *
+        const speed = this.heroMoveSpeed() * this.hasteMovementFactor() *
           this.slowMovementFactor(h) * this.mireBogMovementFactor(h) * this.ashMovementFactor(h);
         this.follow(h, npc ? order : target, speed, dt, 10);
         order.stalled = dist(h, before) < 0.1 ? order.stalled + dt : 0;

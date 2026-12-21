@@ -183,9 +183,9 @@
         'Judgment and Grand Judgment redirect new ordinary and eligible offensive special target choices while the Paladin is alive, reachable and visible. Boss taunt lasts 3 seconds for Judgment or 4 for Grand Judgment at every rank. Committed attacks, victim-specific mechanics and fixed patterns keep their native rules; area damage, phases, terrain and arena limits remain.',
       ],
       [
-        'Haste and Companion Rally',
-        'Haste speeds your movement; Rally speeds nearby companions’ movement and ordinary attacks, not their specials.',
-        'Ranger Skill 4 tap gives 25% hero movement haste. Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown. Rally raises companion movement 15–19% and ordinary attack speed 8–12% by rank. It does not accelerate special preparation, special/healing cooldowns or grant a dash. Slow still reduces movement and recovery independently.',
+        'Shadow Step and Companion Rally',
+        'Leave a decoy and move faster. Rally speeds up nearby companions and their basic attacks.',
+        'Shadow Step grants 30% movement for 4–5.75 s and leaves a stationary decoy for 1.5–3.25 s. Enemies targeting you attack it instead. Existing attacks and area damage remain dangerous. Only bosses and captains you hit with a manual attack skill see through it. Basic shots, Resonant Shot, automatic Hawk and allies preserve the deception. Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown. Rally raises companion movement 15–19% and ordinary attack speed 8–12% by rank. It does not accelerate special preparation, special/healing cooldowns or grant a dash. Slow still reduces movement and recovery independently.',
       ],
       [
         'Shields, wards and immunity',
@@ -572,7 +572,7 @@
         1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
         2: 'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Hold for Arrow Volley. It leads each foe and shares arrows evenly, starting with your target and then the nearest enemies. Up to three arrows each. Independent cooldown.',
         3: 'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.',
-        4: 'Tap Movement Haste: move 25% faster. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.',
+        4: 'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.',
         5: 'Tap: hit up to 6 nearby enemies. Charge Arrow Rain: fire stronger slowing arrows at up to 8.',
         6: 'Tap Repelling Shot: push one enemy with an arrow. Charge Repelling Volley: three arrows and a stronger final push; no haste.',
         7: 'Tap Piercing Arrow: one guard-piercing strike. Charge: stronger piercing strike plus slow.',
@@ -626,7 +626,7 @@
               1: 'Silver Thread / Hawk Interception',
               2: 'Shadow Pin',
               3: 'Self-Heal / Party Heal',
-              4: 'Movement Haste / Rally',
+              4: 'Shadow Step / Rally',
               5: 'Arrow Volley / Arrow Rain',
               6: 'Repelling Shot / Volley',
               7: 'Piercing Arrow',
@@ -702,6 +702,10 @@
                       ' seconds; charged Slow: ' + slowDuration(R, shape.slow + shape.slowStep * milestones) +
                       ' seconds on a fresh hit.'
                     : '')
+              : '') +
+            (slot === 4 && game.hero.class === 'ranger'
+              ? '\nShadow Step · +30% · ' + number(game.shadowStepSpec(rank).duration) +
+                ' s · Decoy duration · ' + number(game.shadowStepSpec(rank).decoy) + ' s'
               : '') +
             (slot >= 2 && slot <= 8
               ? '\nCharged recovery: ' +
@@ -1230,7 +1234,7 @@
     'Interrupted charges': 'Cargas interrumpidas',
     'Weaken and Fracture': 'Debilitar y Fractura',
     Taunt: 'Provocación',
-    'Haste and Companion Rally': 'Celeridad y arenga de compañeros',
+    'Shadow Step and Companion Rally': 'Paso sombrío y Arenga',
     'Shields, wards and immunity': 'Escudos, protecciones e inmunidad',
     'Dust and displacement': 'Polvo y desplazamiento',
     'Healing in battle': 'Curación en combate',
@@ -1290,8 +1294,8 @@
       'Debilitar reduce el daño infligido y la curación otorgada; Fractura aumenta el daño recibido.',
     'Judgment draws ordinary attacks and newly selected offensive specials toward the Paladin when eligible.':
       'Juicio atrae hacia el paladín los ataques ordinarios y los nuevos especiales ofensivos cuando son elegibles.',
-    'Haste speeds your movement; Rally speeds nearby companions’ movement and ordinary attacks, not their specials.':
-      'Celeridad acelera tu movimiento; Arenga acelera el movimiento y los ataques normales de los compañeros cercanos, no sus habilidades especiales.',
+    'Leave a decoy and move faster. Rally speeds up nearby companions and their basic attacks.':
+      'Deja un señuelo y muévete más rápido. Arenga acelera el movimiento y los ataques básicos de tus compañeros cercanos.',
     'Shields and wards reduce damage; immunity blocks hits. Paladin protection is not invulnerability.':
       'Los escudos y las protecciones reducen el daño; la inmunidad bloquea los impactos. La protección del paladín no es invulnerabilidad.',
     'Goblin dust blocks direct targeting; area attacks still work. Knockback can cause Concussion and terrain impact damage.':
@@ -1345,8 +1349,8 @@
       'Toca Sombra clavada para inmovilizar a un enemigo. Puede seguir luchando y curando. Hilo de plata lo excluye. Contra capitanes y jefes, la recuperación tarda el doble. Mantén pulsado para usar Descarga de flechas. Anticipa el movimiento de cada enemigo y reparte las flechas por igual, primero al objetivo y luego a los más cercanos a él. Máximo de tres por enemigo. Recuperación independiente.',
     'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.':
       'Toque: te curas. Carga: te curas y curas a compañeros vivos heridos. Ninguna versión resucita a los caídos.',
-    'Tap Movement Haste: move 25% faster. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.':
-      'Toque: Celeridad de Movimiento aumenta tu velocidad un 25 %. Carga: Arenga de Compañeros acelera brevemente el movimiento de aliados cercanos un 15–19 % y sus ataques básicos un 8–12 %.',
+    'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.':
+      'Toca para usar Paso sombrío. Dejas un señuelo y te mueves un 30 % más rápido. Solo te descubre el jefe o capitán al que aciertes con una habilidad manual. Carga: Arenga de Compañeros acelera brevemente el movimiento de aliados cercanos un 15–19 % y sus ataques básicos un 8–12 %.',
     'Tap: hit up to 6 nearby enemies. Charge Arrow Rain: fire stronger slowing arrows at up to 8.':
       'Toque: golpea hasta 6 enemigos cercanos. Carga: Lluvia de Flechas dispara proyectiles ralentizadores más fuertes contra hasta 8 enemigos.',
     'Tap Repelling Shot: push one enemy with an arrow. Charge Repelling Volley: three arrows and a stronger final push; no haste.':
@@ -1538,8 +1542,8 @@
       'Los ataques ya iniciados, las mecánicas con víctimas específicas y los patrones fijos conservan sus reglas; se mantienen el daño de área, las fases y los límites del terreno y la arena.',
     ],
     [
-      'Ranger Skill 4 tap gives 25% hero movement haste.',
-      'El toque de la habilidad 4 del explorador concede un 25 % de celeridad al movimiento del personaje.',
+      'Shadow Step grants 30% movement for 4–5.75 s and leaves a stationary decoy for 1.5–3.25 s. Enemies targeting you attack it instead. Existing attacks and area damage remain dangerous. Only bosses and captains you hit with a manual attack skill see through it. Basic shots, Resonant Shot, automatic Hawk and allies preserve the deception.',
+      'Paso sombrío aumenta tu velocidad un 30 % durante 4–5,75 s y deja un señuelo inmóvil durante 1,5–3,25 s. Quienes te tenían en la mira lo atacan. Los ataques ya iniciados y el daño de área siguen siendo peligrosos. Solo te descubren los jefes y capitanes a los que aciertes con una habilidad ofensiva manual. Los disparos básicos, el disparo resonante, el halcón automático y tus aliados no te delatan.',
     ],
     [
       'Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown.',
@@ -1997,7 +2001,9 @@
     ['Bow Combo', 'Combo de Arco'],
     ['Shadow Pin', 'Sombra clavada'],
     ['Self-Heal / Party Heal', 'Curación Propia / Curación de Grupo'],
-    ['Movement Haste / Rally', 'Celeridad de Movimiento / Arenga'],
+    ['Shadow Step', 'Paso sombrío'],
+    ['Decoy duration', 'Duración del señuelo'],
+    ['Shadow Step / Rally', 'Paso sombrío / Arenga'],
     ['Arrow Volley / Arrow Rain', 'Descarga de Flechas / Lluvia de Flechas'],
     ['Arrow Volley', 'Descarga de flechas'],
     [' arrows · radius ', ' flechas · radio '],

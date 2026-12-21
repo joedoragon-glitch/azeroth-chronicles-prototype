@@ -136,9 +136,9 @@
         'Cannot revive fallen companions.',
       ],
       [
-        'Movement Haste',
-        'Personal speed / companion rally',
-        'Move faster',
+        'Shadow Step',
+        'Decoy / companion rally',
+        'Move 30% faster and leave a decoy for enemies targeting you. Only your deliberate skill hits reveal you to each boss or captain you hit. Basic shots, automatic Hawk and allies are safe.',
         'Companion Rally: nearby companions move and attack faster',
         'Nearby living allies only; no dash and no faster special skills.',
       ],
@@ -525,8 +525,10 @@
       }
     } else if (slot === 4) {
       if (cls === 'ranger') {
-        add(tap, 'movement', 'Movement speed', 25, '% bonus');
-        add(tap, 'duration', 'Duration', Math.min(6, 4 + 0.25 * (rank - 1)), 's');
+        const step = game.shadowStepSpec(rank);
+        add(tap, 'movement', 'Movement speed', step.movement, '% bonus');
+        add(tap, 'duration', 'Duration', step.duration, 's');
+        add(tap, 'decoy', 'Decoy duration', step.decoy, 's');
         const cfg = tactics.rally;
         add(
           charge,

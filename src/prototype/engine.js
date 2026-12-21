@@ -4931,7 +4931,7 @@
         const n = Math.hypot(input.x, input.y),
           speed =
             this.heroMoveSpeed() *
-            (h.haste > 0 ? 1.25 : 1) *
+            this.hasteMovementFactor() *
             this.slowMovementFactor(h) *
             this.mireBogMovementFactor(h) *
             this.ashMovementFactor(h) *
@@ -4974,7 +4974,7 @@
               const before = { x: h.x, y: h.y },
                 speed =
                   this.heroMoveSpeed() *
-                  (h.haste > 0 ? 1.25 : 1) *
+                  this.hasteMovementFactor() *
                   this.slowMovementFactor(h) *
                   this.mireBogMovementFactor(h) *
                   this.ashMovementFactor(h);
@@ -4997,7 +4997,7 @@
                 h,
                 target,
                 this.heroMoveSpeed() *
-                  (h.haste > 0 ? 1.25 : 1) *
+                  this.hasteMovementFactor() *
                   this.slowMovementFactor(h) *
                   this.mireBogMovementFactor(h) *
                   this.ashMovementFactor(h),
@@ -5506,7 +5506,7 @@
           ? Math.max(R.rematchAdaptation.captainWarningFloor, baseWarning * rematch.warningScale)
           : 0,
         markHero =
-          plan.kind === 'circle' &&
+          !target.shadowStep && plan.kind === 'circle' &&
           this.hero.hp > 0 &&
           dist(e, this.hero) < profile.specialRange &&
           this.line(e, this.hero),
@@ -6841,7 +6841,7 @@
           !!this.tacticalRogueRegroup(e)?.anchor,
         wantsSignature =
           tier === 'ringleader' ? pressured || this.tacticalRogueWounded(e) : pressured,
-        threat = this.tacticalHighestThreatTarget(e, fallback),
+        threat = this.shadowTarget(e) || this.tacticalHighestThreatTarget(e, fallback),
         closeTargets =
           signature && ['scatter', 'sweep'].includes(signature.effect)
             ? this.combatTargets()
@@ -7709,7 +7709,116 @@
       return e.hybrid ? Math.max(band, this.enemyHybridMeleeRange(e) + 40) : band;
     }
 
+    // Use the same native decision at release and in the AI. Only already
+    // engaged pursuers can be fooled. Do not enlist a new enemy or ally.
+    enemyInitialTarget(e, z) {
+      const candidates = this.combatTargets();
+      // Keeper focuses available archers, the healers, within normal combat reach.
+      const ridgeOwner = e.summon
+        ? z.enemies.find((u) => u.id === e.owner && u.type === 'boss' && u.family === 'ridge')
+        : null;
+      const ridgeLeader =
+        ridgeOwner && e.ranged
+          ? ridgeOwner.ledgerMarkUntil > this.s.time
+            ? ridgeOwner.ledgerMarkedId
+            : this.tacticalThreatSnapshot(ridgeOwner)[0]?.source
+          : null;
+      const ridgeTarget =
+        ridgeLeader === 'hero'
+          ? this.hero
+          : candidates.find((u) => u.id === ridgeLeader && u.hp > 0) || null;
+      const keeperHealer =
+        e.type === 'boss' && e.family === 'archive'
+          ? candidates
+              .filter(
+                (u) =>
+                  u.type === 'archer' &&
+                  !u.keeperHeld &&
+                  u.hp > 0 &&
+                  dist(e, u) <= 600 &&
+                  this.line(e, u),
+              )
+              .sort((u, v) => dist(e, u) - dist(e, v))[0]
+          : null;
+      const keeperHero =
+        e.type === 'boss' &&
+        e.family === 'archive' &&
+        !candidates.some((u) => u.type === 'archer' && u.hp > 0)
+          ? this.hero
+          : null;
+      return keeperHero ||
+        (ridgeTarget && dist(e, ridgeTarget) < 700 && this.line(e, ridgeTarget)
+          ? ridgeTarget
+          : null) ||
+        keeperHealer ||
+        (e.quotaOvertime > 0 && this.hero.hp > 0
+          ? this.hero
+          : e.summon &&
+              (e.ranged || e.trueSummonRole === 'captain') &&
+              this.hero.hp > 0 &&
+              dist(e, this.hero) < 700
+            ? this.hero
+            : candidates.sort((a, b) => dist(e, a) - dist(b, e))[0]);
+    }
+    enemyTargetTerritory(e) {
+      return e.type === 'boss'
+          ? this.isDungeon()
+            ? 1800
+            : 700
+          : e.fieldCaptain
+            ? 900
+            : e.quotaOvertime > 0
+              ? 1300
+              : e.summon
+                ? 900
+                : 500;
+    }
+    enemyGuardTarget(e, z, target, validTaunt) {
+      if (validTaunt) target = this.hero;
+      if (e.guard && !e.ranged && this.hero.hp > 0) {
+        const screenFor = z.enemies.find(
+          (u) => u !== e && u.guard && u.pack === e.pack && u.ranged && u.hp > 0,
+        );
+        if (screenFor && dist(this.hero, screenFor) < R.rangedEnemyCombat.guardianScreenRange)
+          target = this.hero;
+      }
+      return target;
+    }
+    enemyAttackerTarget(e, target, validTaunt, territory) {
+      // A real recent damaging actor takes priority over a merely closer
+      // bystander, provided they are visible and inside the ORIGINAL leash.
+      // Boss/captain scripting, taunts and unrelated pack acquisition retain
+      // their existing targeting rules.
+      if (
+        e.aggro &&
+        e.type !== 'boss' &&
+        !e.captain &&
+        !e.roomCaptain &&
+        !validTaunt
+      ) {
+        const alert = this.enemyUnderFireAlert(e);
+        if (alert?.source) {
+          const attacker =
+            alert.source === 'hero'
+              ? this.hero
+              : this.activeLivingParty().find((unit) => unit.id === alert.source);
+          if (
+            attacker?.hp > 0 &&
+            this.tacticalRogueLeashAllows(e, attacker, territory) &&
+            this.enemyRangedLine(e, attacker) &&
+            (this.isDungeon() ||
+              dist(attacker, {
+                x: D.towns[this.regionIndex()][0],
+                y: D.towns[this.regionIndex()][1],
+              }) >= this.townSafetyRadius('disengage'))
+          )
+            target = attacker;
+        }
+      }
+      return target;
+    }
     updateEnemies(dt, beforeEscape = null) {
+      if (this._shadowStep && !this.activeShadow()) delete this._shadowStep;
       // Called guards are not persistent dungeon slots. Reap dead bodies
       // after combat (not inside kill), without a per-frame roster scan.
       if (this._tacticalEmergencyCleanupPending) {
@@ -8013,54 +8122,7 @@
         if (this.s.statistics.deaths !== deaths) return;
         if (cinderAdvanced) continue;
         if (this.updateCinderResponse(e, dt)) continue;
-        const candidates = this.combatTargets();
-        // Keeper focuses available archers, the healers, within normal combat reach.
-        const ridgeOwner = e.summon
-          ? z.enemies.find((u) => u.id === e.owner && u.type === 'boss' && u.family === 'ridge')
-          : null;
-        const ridgeLeader =
-          ridgeOwner && e.ranged
-            ? ridgeOwner.ledgerMarkUntil > this.s.time
-              ? ridgeOwner.ledgerMarkedId
-              : this.tacticalThreatSnapshot(ridgeOwner)[0]?.source
-            : null;
-        const ridgeTarget =
-          ridgeLeader === 'hero'
-            ? this.hero
-            : candidates.find((u) => u.id === ridgeLeader && u.hp > 0) || null;
-        const keeperHealer =
-          e.type === 'boss' && e.family === 'archive'
-            ? candidates
-                .filter(
-                  (u) =>
-                    u.type === 'archer' &&
-                    !u.keeperHeld &&
-                    u.hp > 0 &&
-                    dist(e, u) <= 600 &&
-                    this.line(e, u),
-                )
-                .sort((u, v) => dist(e, u) - dist(e, v))[0]
-            : null;
-        const keeperHero =
-          e.type === 'boss' &&
-          e.family === 'archive' &&
-          !candidates.some((u) => u.type === 'archer' && u.hp > 0)
-            ? this.hero
-            : null;
-        let target =
-          keeperHero ||
-          (ridgeTarget && dist(e, ridgeTarget) < 700 && this.line(e, ridgeTarget)
-            ? ridgeTarget
-            : null) ||
-          keeperHealer ||
-          (e.quotaOvertime > 0 && this.hero.hp > 0
-            ? this.hero
-            : e.summon &&
-                (e.ranged || e.trueSummonRole === 'captain') &&
-                this.hero.hp > 0 &&
-                dist(e, this.hero) < 700
-              ? this.hero
-              : candidates.sort((a, b) => dist(e, a) - dist(b, e))[0]);
+        let target = this.enemyInitialTarget(e, z);
         // Hybrid restoration is a self-action, independent of allied support
         // and available in both active encounters and a wounded idle phase.
         if (!e.aggro && this.enemyHybridSelfHeal(e)) continue;
@@ -8082,30 +8144,12 @@
           this.updateIdleWander(e, dt);
         // Keep native reference for fixed and victim-specific boss mechanics.
         // Target-selectable specials resolve lawful taunt at cast selection.
-        const scriptedBossTarget = target;
-        const territory =
-          e.type === 'boss'
-            ? this.isDungeon()
-              ? 1800
-              : 700
-            : e.fieldCaptain
-              ? 900
-              : e.quotaOvertime > 0
-                ? 1300
-                : e.summon
-                  ? 900
-                  : 500;
+        let scriptedBossTarget = target;
+        const territory = this.enemyTargetTerritory(e);
         // Only a lawful, uncommitted target decision can be redirected.
         // A live deadline alone must not suppress native attacker selection.
         const validTaunt = this.enemyTauntTargetAllowed(e, territory);
-        if (validTaunt) target = this.hero;
-        if (e.guard && !e.ranged && this.hero.hp > 0) {
-          const screenFor = z.enemies.find(
-            (u) => u !== e && u.guard && u.pack === e.pack && u.ranged && u.hp > 0,
-          );
-          if (screenFor && dist(this.hero, screenFor) < R.rangedEnemyCombat.guardianScreenRange)
-            target = this.hero;
-        }
+        target = this.enemyGuardTarget(e, z, target, validTaunt);
         if (
           !e.aggro &&
           !(this.thornPatroller(e) && this.inMillhavenSanctuary()) &&
@@ -8132,36 +8176,9 @@
         }
         if (observe) fighting = true;
         if (combatants && !engaged) combatants.push(e);
-        // A real recent damaging actor takes priority over a merely closer
-        // bystander, provided they are visible and inside the ORIGINAL leash.
-        // Boss/captain scripting, taunts and unrelated pack acquisition retain
-        // their existing targeting rules.
-        if (
-          e.aggro &&
-          e.type !== 'boss' &&
-          !e.captain &&
-          !e.roomCaptain &&
-          !validTaunt
-        ) {
-          const alert = this.enemyUnderFireAlert(e);
-          if (alert?.source) {
-            const attacker =
-              alert.source === 'hero'
-                ? this.hero
-                : this.activeLivingParty().find((unit) => unit.id === alert.source);
-            if (
-              attacker?.hp > 0 &&
-              this.tacticalRogueLeashAllows(e, attacker, territory) &&
-              this.enemyRangedLine(e, attacker) &&
-              (this.isDungeon() ||
-                dist(attacker, {
-                  x: D.towns[this.regionIndex()][0],
-                  y: D.towns[this.regionIndex()][1],
-                }) >= this.townSafetyRadius('disengage'))
-            )
-              target = attacker;
-          }
-        }
+        target = this.enemyAttackerTarget(e, target, validTaunt, territory);
+        const shadow = this.shadowTarget(e);
+        if (shadow) target = scriptedBossTarget = shadow;
         if (
           !this.tacticalRogueLeashAllows(e, target, territory) ||
           (!this.isDungeon() &&
@@ -8544,6 +8561,7 @@
       return combatants;
     }
     disengage(e, dt, resetPoint = null, shelteredTarget = false) {
+      this._shadowStep?.fooled.delete(e);
       const resume = this.patrolResume(e);
       if (!e.returning) {
         // Only the current return is locked. finishDisengage retires this receipt.

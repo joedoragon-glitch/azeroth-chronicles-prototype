@@ -916,6 +916,7 @@
         ['⚡', 'Fracture', 'Fractura', 'The enemy takes more damage.', 'El enemigo recibe más daño.'],
         ['◈', 'Skill Block', 'Bloqueo de habilidades', 'A blocked hit deals no damage or effects. Critical hits bypass the block.', 'Un golpe bloqueado no hace daño ni aplica efectos. Los golpes críticos no se pueden bloquear.'],
         ['⚑', 'Taunt', 'Provocación', 'Judgment draws ordinary attacks to the Paladin. Boss specials can still target others.', 'Juicio atrae los ataques normales hacia el paladín. Los jefes aún pueden dirigir sus habilidades a otros.'],
+        ['◐', 'Shadow Step', 'Paso sombrío', 'Your decoy draws pursuers. Manual skill hits reveal you to the boss or captain struck.', 'El señuelo atrae a tus perseguidores. Si aciertas con una habilidad manual, el jefe o capitán alcanzado te descubre.'],
         ['»', 'Haste', 'Celeridad', 'Increases movement speed.', 'Te mueves más rápido.'],
         ['♟', 'Companion Rally', 'Arenga', 'Nearby companions move and use basic attacks faster.', 'Los compañeros cercanos se mueven y usan sus ataques básicos más rápido.'],
         ['⬡', 'Shields and wards', 'Escudos y protecciones', 'Reduce incoming damage. You can still get hurt.', 'Reducen el daño que recibes. Aún pueden herirte.'],

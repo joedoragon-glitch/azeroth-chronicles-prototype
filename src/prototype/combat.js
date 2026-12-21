@@ -1167,6 +1167,12 @@
       }
       commitEnemyHpDamage(e, amount, source, origin, options = null) {
         const actualDamage = Math.max(0, Math.min(e.hp, amount));
+        // Resolve at actual contact, per victim. Basic arrows and Resonant Shot
+        // have no offensive skill shape. Passive damage cannot reveal the Ranger.
+        if (this._shadowStep && source === 'hero' && actualDamage > 0 &&
+            this.enemyHealLeader(e) && options?.skillShape &&
+            !options.automaticBasic && !options.automaticHawk)
+          this._shadowStep.fooled.delete(e);
         const reflected =
           !options?.impactDamage && e.captainProfile === 'supply-crown' && e.captainReflect > 0 ? actualDamage * 0.3 : 0;
         e.hp = Math.max(0, e.hp - amount);

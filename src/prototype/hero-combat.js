@@ -1555,7 +1555,7 @@
             // Check active retreat before damage mutates regroup and threat.
             const retreat = this.hawkRetreatKind(target);
             const landed = this.damage(target, f.damage * cfg.damage, 'hero', {
-              hawkImpact: true, skillShape: 'single', criticalExecution: f.criticalExecution,
+              hawkImpact: true, automaticHawk: f.route !== 'manual', skillShape: 'single', criticalExecution: f.criticalExecution,
               encountersAtStart: f.encountersAtStart,
             });
             if (landed && f.route !== 'retreat' && target.hp > 0 && target.hpTarget !== 0)
@@ -1605,7 +1605,45 @@
           ? this._criticalPartyNative.release(this, 'hero/rogue/' + action, 'hero')
           : null;
       }
+      shadowStepSpec(rank) {
+        const steps = Math.max(0, Math.min(7, rank - 1));
+        return { duration: 4 + 0.25 * steps, decoy: 1.5 + 0.25 * steps, movement: 30 };
+      }
+      hasteMovementFactor() {
+        const h = this.hero;
+        if (!(h.haste > 0)) return 1;
+        return h.class === 'ranger' ? 1 + this.shadowStepSpec(h.skills[3]).movement / 100 : 1.25;
+      }
+      startShadowStep(rank, receipt) {
+        const h = this.hero, z = this.zone(), spec = this.shadowStepSpec(rank);
+        // Critical haste changes only the original movement duration.
+        h.haste = Math.min(6, this.criticalHeroValue(receipt, spec.duration, 'hasteDuration'));
+        const fooled = new WeakSet();
+        for (const e of z.enemies) {
+          if (!e.aggro || e.returning || e.neutral || !(e.hp > 0)) continue;
+          const territory = this.enemyTargetTerritory(e);
+          const taunt = this.enemyTauntTargetAllowed(e, territory);
+          const target = this.enemyGuardTarget(e, z, this.enemyInitialTarget(e, z), taunt);
+          if (this.enemyAttackerTarget(e, target, taunt, territory) === h &&
+              this.tacticalRogueLeashAllows(e, h, territory)) fooled.add(e);
+        }
+        // An aim point only. No party entry, physical blocker, HP pool or save identity.
+        this._shadowStep = {
+          zone: this.zoneId, fooled, started: this.s.time, until: this.s.time + spec.decoy,
+          point: { x: h.x, y: h.y, id: 'shadow-step', shadowStep: true, hp: 1 },
+        };
+      }
+      activeShadow() {
+        const s = this._shadowStep;
+        return s && s.zone === this.zoneId && s.until > this.s.time && !this.peace &&
+          this.hero.class === 'ranger' && this.hero.hp > 0 ? s : null;
+      }
+      shadowTarget(e) {
+        const s = this._shadowStep && this.activeShadow();
+        return s && s.fooled.has(e) ? s.point : null;
+      }
       clearTransientHeroEffects() {
+        delete this._shadowStep;
         rogueMusicStations.delete(this);
         delete this._hawkHealer;
         delete this._threads;
@@ -3066,9 +3104,7 @@
                 hits: allies,
               });
             } else {
-              this.hero.haste = Math.min(
-                6, this.criticalHeroValue(criticalReceipt, 4 + 0.25 * (rank - 1), 'hasteDuration'),
-              );
+              this.startShadowStep(rank, criticalReceipt);
               this.event('spell', {
                 actor: 'hero',
                 class: 'ranger',

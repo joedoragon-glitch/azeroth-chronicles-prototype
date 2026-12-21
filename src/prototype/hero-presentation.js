@@ -10,6 +10,7 @@
     arcane: ['#ba9ee9', '#e3ceff'],
     force: ['#86d5db', '#ccf3f0'],
     arrow: ['#d5c29a', '#f0e4c8'],
+    shadow: ['#928db9', '#e0e7ff'],
     nature: ['#a9ce96', '#daebbd'],
     jingle: ['#d5a15d', '#fff0bd'],
     song: ['#a987c7', '#e7caee'],
@@ -108,7 +109,7 @@
         ['Party Heal', 'restore', 'nature'],
       ],
       [
-        ['Movement Haste', 'haste', 'nature'],
+        ['Shadow Step', 'shadow-step', 'shadow'],
         ['Companion Rally', 'rally', 'nature'],
       ],
       [
@@ -419,7 +420,7 @@
         ctx.moveTo(x - dx, y - dy);
         ctx.lineTo(x + dx, y + dy);
       }
-    } else if (['haste', 'rally', 'repel'].includes(motif)) {
+    } else if (['shadow-step', 'rally', 'repel'].includes(motif)) {
       for (const dx of [-4, 4]) {
         ctx.moveTo(x + dx - 3, y + size * 0.5);
         ctx.lineTo(x + dx + 2, y);
@@ -1656,7 +1657,65 @@
     }
     ctx.restore();
   }
-  function statuses(ctx, screen, game, width, height) {
+  // One small procedural silhouette per crown state, shared by the Canvas
+  // and Pixi overlays. Tint in isolation so the terrain stays untouched.
+  const shadows = new Map();
+  function shadowStep(ctx, screen, game, shadow, reduced) {
+    const p = screen(shadow.point), age = game.s.time - shadow.started;
+    const left = shadow.until - game.s.time, crowned = !!game.s.throneClaimed;
+    let body = shadows.get(crowned);
+    if (!body && root.document?.createElement && root.PrototypeVisuals?.draw) {
+      body = root.document.createElement('canvas');
+      body.width = body.height = 112;
+      const brush = body.getContext('2d');
+      if (brush) {
+        root.PrototypeVisuals.draw(brush, { renderKind: 'hero', class: 'ranger', crowned },
+          { x: 56, y: 78 }, game.regionIndex());
+        brush.globalCompositeOperation = 'source-atop';
+        brush.fillStyle = 'rgba(42,39,78,.68)';
+        brush.fillRect(0, 0, 112, 112);
+        shadows.set(crowned, body);
+      } else body = null;
+    }
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    const fade = reduced ? 1 : Math.min(1, left / .26);
+    ctx.globalAlpha = .82 * fade;
+    ctx.beginPath();
+    ctx.ellipse(0, 13, 21, 7, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#292341';
+    ctx.fill();
+    ctx.strokeStyle = '#c9d4ff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (body) ctx.drawImage(body, -56, -78);
+    else root.PrototypeVisuals?.draw?.(ctx, { renderKind: 'hero', class: 'ranger', crowned },
+      { x: 0, y: 0 }, game.regionIndex());
+    // A shrinking silver arc shows how long the deception can last.
+    ctx.beginPath();
+    ctx.ellipse(0, 13, 25, 10, 0, -Math.PI / 2,
+      -Math.PI / 2 + 2 * Math.PI * left / (shadow.until - shadow.started));
+    ctx.stroke();
+    if (!reduced) for (let i = 0; i < 6; i++) {
+      const t = Math.min(1, age / .46 + i * .045, left / .32);
+      if (t >= 1) continue;
+      ctx.save();
+      ctx.globalAlpha = .82 * (1 - t);
+      ctx.translate((i % 2 ? 1 : -1) * (16 + t * 21), -6 - i * 5 - t * 16);
+      ctx.rotate((i % 2 ? 1 : -1) * (.4 + t));
+      ctx.fillStyle = i % 2 ? '#b0abdf' : '#e0e7ff';
+      ctx.beginPath();
+      ctx.moveTo(0, 5);
+      ctx.quadraticCurveTo(-6, -3, 1, -10);
+      ctx.quadraticCurveTo(4, -2, 0, 5);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function statuses(ctx, screen, game, width, height, reduced = false) {
+    const shadow = game.activeShadow?.();
+    if (shadow) shadowStep(ctx, screen, game, shadow, reduced);
     // An embedded shaft and its split shadow persist only for the actual root.
     if (game._shadowPins) for (const [enemy, pin] of game._shadowPins) {
       if (!game.shadowPinned(enemy)) continue;

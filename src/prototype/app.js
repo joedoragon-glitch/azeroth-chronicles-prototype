@@ -1580,7 +1580,9 @@
     'Heal yourself': 'Cúrate',
     'Party Heal: you + wounded living allies': 'Party Heal: tú y tus aliados vivos heridos',
     'Cannot revive fallen companions.': 'No revive compañeros caídos.',
-    'Move faster': 'Muévete más rápido',
+    'Move 30% faster and leave a decoy for enemies targeting you. Only your deliberate skill hits reveal you to each boss or captain you hit. Basic shots, automatic Hawk and allies are safe.':
+      'Te mueves un 30 % más rápido y dejas un señuelo para quienes te persiguen. Solo si aciertas con una habilidad manual te descubre el jefe o capitán alcanzado. Los ataques básicos, el halcón automático y los aliados no te delatan.',
+    'Decoy duration': 'Duración del señuelo',
     'Companion Rally: nearby companions move and attack faster':
       'Companion Rally: compañeros cercanos se mueven y atacan más rápido',
     'Nearby living allies only; no dash and no faster special skills.':
@@ -1737,8 +1739,9 @@
     "Shadow Pin": "Sombra clavada",
     "Self-Heal": "Curación Propia",
     "Personal / party healing": "Curación propia / del grupo",
-    "Movement Haste": "Celeridad de Movimiento",
-    "Personal speed / companion rally": "Velocidad propia / arenga a tus compañeros",
+    "Shadow Step / Rally": "Paso sombrío / Arenga",
+    "Shadow Step": "Paso sombrío",
+    "Decoy / companion rally": "Señuelo / arenga a tus compañeros",
     "Arrow Volley": "Descarga de Flechas",
     "Area arrows / slowing rain": "Flechas en área / lluvia que ralentiza",
     "Repelling Shot": "Disparo Repulsivo",
@@ -9725,7 +9728,7 @@
         1: 'Silver Thread / Hawk Interception',
         2: 'Shadow Pin',
         3: 'Self-Heal',
-        4: 'Movement Haste / Rally',
+        4: 'Shadow Step / Rally',
         5: 'Arrow Volley',
         6: 'Repelling Shot / Volley',
         7: 'Piercing Arrow',
@@ -11911,7 +11914,7 @@
           {
             paladin: { 2: 'SUN', 3: 'SHLD', 4: 'JUDGE' },
             mage: { 2: 'FROST', 3: 'STOP', 4: 'ARC' },
-            ranger: { 2: 'PIN', 3: 'HEAL', 4: 'HASTE' },
+            ranger: { 2: 'PIN', 3: 'HEAL', 4: language === 'es' ? 'PASO' : 'STEP' },
           }[h.class]?.[slot] || icons[i];
       b.querySelector('small').textContent = b.disabled
         ? 'OFF'

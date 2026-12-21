@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 4. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Companion Rally, the charged form of Ranger Skill 4. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
 
 ## Hawk Interception — approved on 20 December 2026
 
@@ -95,13 +95,23 @@ At Power 135, rank 8 gives 230.625 primary and 288.28125 including five lingerin
 
 When Joel settles healing, refresh #975 or its successor. Check rolling target HP, Weaken, Wither, criticals, Abduction, Hawk reactions, queued self priority, mixed healer sources, lingering overlap, empty casts and v4 recovery. Repeat the sustain test with the actual implementation. Include distinct primary and lingering feedback, sound and English/Spanish learning materials before acceptance.
 
-## Next discussion — Ranger Skill 4
+## Ranger Skill 4 tap — Shadow Step, 21 December 2026
 
-Start with Movement Haste on tap, then Companion Rally on hold. No changes approved. Tap grants the Ranger 25% movement for 4–5.75 s with 12 s base recovery. Hold needs a living active ally in sight within 350–420 units. It gives eligible companions 15–22% movement and 8–15% basic attack speed for 4–5.75 s with independent 16 s base recovery. Preserve Silver Thread's exclusion of temporary positive speed bonuses during dragging.
+Joel approved a first playtest with a stationary decoy and 30% movement speed. The Ranger remains visible, vulnerable and able to attack, heal or rally. Tap and hold still recover independently. Keep the Silver Thread drag limit based on permanent speed.
+
+- Tap has 12 s base recovery. Speed lasts 4–5.75 s. The decoy lasts 1.5–3.25 s. Each duration gains 0.25 s per rank. Critical haste can extend movement to 6 s without changing deception. The short first rank is intentional for this trial. Reassess in play.
+- Capture only enemies already engaged and targeting the Ranger at release. Keep the shadow at that location. Preserve other party targets, committed attacks, terrain, hostile support, scripted mechanics and real projectile and area collisions. The decoy has no attacks, collision body, threat contribution or party slot.
+- Ordinary enemies and Ringleaders stay deceived through damage. Only the captain or boss personally hit by a manual Ranger attack skill sees through it. A manual Hawk counts. The healer and retreat reactions, automatic bow combo, Resonant Shot, companion and pet hits do not. Resolve each actual contact separately. A miss, block or later automatic thread snap does not reveal the Ranger. Existing attack commitments are not undone.
+- The shadow is transient. Retain paid cooldowns on v4 reload. The overlay uses the procedural Ranger with a silver timer, dark translucent tint and optional feathers. A short breath and two tones distinguish the release from Rally. The English and Spanish references use Shadow Step / Paso sombrío.
+- Controlled checks in `tests/ranger-shadow-step.test.cjs` cover rank endpoints and intermediate values, aim, expiration, per-enemy reveal, blocking, manual and automatic Hawk routes, companion and pet attacks, Resonant Shot, save recovery, visual and sound events. Recheck elite contacts against the combined rolling-HP damage path. Device, in-motion and listening acceptance remain open.
+
+## Next discussion — Companion Rally
+
+Hold is unchanged. Preparation takes 0.65 s. It needs a living active ally in sight within 350–390 units. Only qualifying companions at release get 15–19% movement and 8–12% faster basic attacks for 4–5 s. These gains step at ranks 2, 4, 6 and 8. No faster specials or healing. Independent 16 s base recovery. With no qualifying companion the cast fails without spending cooldown. No redesign approved.
 
 ## Review order and acceptance
 
-1. Preserve Skills 1–2. Review Skills 4–8 one subject at a time. Return to Skill 3 once healing is settled. Check Haste and Companion Rally, Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
+1. Preserve Skills 1–2. Review Skills 4–8 one subject at a time. Return to Skill 3 once healing is settled. Check Companion Rally, Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
 2. Review Rogue from B1, including basic attacks and all eight pairs. Revisit the Skill 4 and 5 scaling exceptions, Charm and pity, overlapping songs, Weaken, Wither, criticals, preparation and companion interactions. Preserve the approved uncapped maximum-HP Wither budgets from Part Two. Sour Note deals 3–5% and Rotten Chorus 5–8% across ranks.
 3. For each class, prioritize usable skills, movement and distinct tactical choices. Leave fine damage tuning for playtesting unless Joel decides otherwise. Check automatic and assisted targeting only where applicable. Preserve explicit aim and avoid extra per-frame scans. Review the automatic attack and both forms of every skill in motion, then sound. Show implemented comparisons for acceptance. Reconcile the English and Spanish Journal, instructor lessons and rank previews, Archive, condition help and controls.
 
