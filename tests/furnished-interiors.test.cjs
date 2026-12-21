@@ -15,11 +15,12 @@ class NativeCache extends Ground {
 sprites.installManifest(require('../assets/sprites/manifest.json'));
 const game = new Campaign('normal', 'mage', () => 0.73);
 const designs = new Set();
-let moved = 0;
+const offsets = {};
 for (const id of [
   'archive',
   'crypt',
   'supply-vale',
+  'supply-march',
   'side-vale-cellars',
   'side-march-watchhouse',
   'side-highlands-signal',
@@ -57,7 +58,7 @@ for (const id of [
     assert(!sprites.definitionFor(v, game.regionIndex()), e.structure + ' raster override');
     assert.equal(renderer.groundPresentation(v).shadowOpacity, 0);
     if (e.x !== v.x || e.y !== v.y) {
-      moved++;
+      offsets[id] = (offsets[id] || 0) + 1;
       assert.equal(e.r, 0);
       assert(!game.blocked(v.x, v.y, id, 12), v.structure + ' clear anchor');
     }
@@ -89,10 +90,17 @@ for (const id of [
   }
   assert.equal(JSON.stringify(game.s), state, id + ' render mutation');
 }
-assert.equal(moved, 6);
-assert.equal(designs.size, 22);
+assert.deepEqual(offsets, {
+  crypt: 2,
+  'supply-vale': 2,
+  'supply-march': 5,
+  'side-vale-cellars': 1,
+  'side-march-watchhouse': 12,
+});
+assert.equal(designs.size, 29);
+assert(designs.has('boss-chest'));
 for (const id of ['mine', 'supply-crown', 'citadel', 'abyss'])
   assert(!PrototypeVisuals.hasInteriorFloor(id));
 console.log(
-  'PASS eight cached and direct floors, 22 procedural designs, six visual offsets, unchanged world state',
+  'PASS nine cached and direct floors, 29 procedural designs, 22 visual offsets, unchanged world state',
 );

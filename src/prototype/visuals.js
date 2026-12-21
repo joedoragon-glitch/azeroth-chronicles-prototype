@@ -3206,11 +3206,21 @@
     'side-march-watchhouse',
   ]);
   function hasInteriorFloor(id) {
-    return id === 'archive' || furnishedFloors.has(id);
+    return id === 'supply-march' || id === 'archive' || furnishedFloors.has(id);
   }
   // Shift only the six reviewed, nonblocking decorations on the renderer's
   // private copy. Both Canvas and Pixi depth-sort this copy.
   function furnishProp(visual, id) {
+    if (id === 'supply-march') {
+      if (visual.structure === 'bone-pile') return;
+      visual.furnishingZone = id;
+      visual.shoreItem = ['torch', 'fish-rack', 'fishing-net', 'drift-seat', 'boss-chest', 'mud-nest'].includes(visual.structure);
+      if (visual.structure === 'torch') {
+        const at = {250:[173,267],460:[492,112],675:[798,255],230:[243,585],620:[713,83]}[visual.x];
+        if (at) [visual.x,visual.y] = at;
+      }
+      return;
+    }
     if(id==='side-march-watchhouse'&&['reed-nest','shell-hoard','fish-rack','fishing-net','drift-seat','torch','pillar','mud-nest'].includes(visual.structure)){
       visual.furnishingZone=id;
       visual.shoreItem=!['reed-nest','shell-hoard'].includes(visual.structure);
@@ -3395,6 +3405,7 @@
           b(-29,-34,58,12,wood);l([-26,-30,25,-30],reed)
           poly([-27,-17,29,-17,21,-9,-36,-9],'#b08a5c');b(-36,-10,57,5,bark);
           for(let x of [-23,21])o(x,-28,1.5,1.5,iron);break;
+        case 'boss-chest': treasuryCoffer(c,1,true);break;
         case 'mud-nest':
           shade(33);o(0,-2,32,10,'#78593c');o(0,-6,28,8,'#554938');
           for(let i=0;i<12;i++){let a=i*.53,x=26*Math.sin(a),y=7*Math.cos(a)-5;l([x-7,y-2,x+6,y+2],i%2?reed:'#93815a',2)}
@@ -3843,7 +3854,46 @@
     function soot(x, y, w) {
       for (let i = 0; i < 8; i++) disk(x, y, w - (i * w) / 10, w - (i * w) / 10, '#110c1613');
     }
-    if (id === 'crypt') {
+    if(id==='supply-march'){
+      paving(0,0,size,size,74,47,'#52655b');
+      function trim(x,y,w,h){
+        edge(x,y,w,h,'#30493e',8);edge(x,y,w,h,'#9caa87',2);
+      }
+      function boards(x,y,w,h){
+        paving(x,y,w,h,124,19,'#786049',true);
+        edge(x,y,w,h,'#493929',8);edge(x,y,w,h,'#bc9f71',2);
+        for(let t=10;t<w;t+=36)for(let v of [6,h-6])disk(x+t,y+v,2,2,'#413628')
+      }
+      boards(162,36,405,207);boards(585,36,276,207);
+      boards(489,589,370,268);
+      paving(25,271,850,129,85,43,'#6b7c70');trim(25,271,850,129);
+      for(let [x,w] of [[285,145],[635,155]]){
+        paving(x,405,w,148,w,18.5,'#917454',true);
+        edge(x,405,w,148,'#513e2e',5);
+        for(let i of [8,w-8])for(let t=415;t<550;t+=18.5)disk(x+i,t,2,2,'#423725')
+      }
+      const pool=[[24,588],[91,562],[154,571],[185,586],[237,578],[256,589],[302,562],[363,565],[418,582],[429,604],[461,621],[450,675],[407,680],[386,709],[351,704],[323,731],[264,733],[230,792],[170,830],[107,829],[47,789],[23,733]];
+      function fill(a,k){c.beginPath();for(const v of a)c.lineTo(...v);c.closePath();c.fillStyle=k;c.fill()}
+      fill(pool,'#61583f');c.save();c.clip()
+      for(let j=0;j<4;j++)fill(pool.map(([x,y])=>[x+(238-x)*j*.014,y+(702-y)*j*.021]),['#635b45','#908163','#726446','#896948'][j])
+      for(let i=0;i<44;i++){
+        const x=300+150*rnd(),y=595+100*rnd();disk(x,y,3+rnd()*8,3+rnd()*6,'#604c385e')
+      }
+      for(let j=0;j<4;j++)fill(pool.map(([x,y])=>[x*(.84-j*.022)+12+j*3+5*Math.sin(y),y+(695-y)*(.105+.035*j)+j*2+7*Math.cos(x)]),['#9c9770','#709287','#416f71','#355d65'][j])
+      for(let j=0;j<35;j++){let x=64+275*rnd(),y=642+114*rnd();if(x>215&&y>694)continue;line([x,y,x+10,y-8,x+18,y-16],'#aed4c46b',2)}
+      c.restore()
+      for(let [x,y] of [[87,714],[123,734],[148,770],[207,644]])for(let i=0;i<3;i++){
+        let a=x+i*10,b=y+i*4;disk(a,b,10,10,'#2b4e47');disk(a-2,b-2,9,9,'#829461');line([a,b,a+7,b-5],'#506a48',2)
+      }
+      for(const [x,y] of [[55,610],[185,598],[396,605],[375,693],[116,813],[226,777],[272,595],[419,630]]){
+        for(let i=0;i<7;i++){
+          const u=x+18*rnd(),v=y+15*rnd(),a=9+24*rnd(),t=15*rnd()-7;
+          disk(u,v,5,4,'#2f3d324f');
+          fill([[u-3,v+1],[u-a+t,v-a-t],[u+2,v-2]],i%2?'#a2aa65':'#657b4d')
+        }
+      }
+      edge(15,15,870,870,'#293831',13);edge(15,15,870,870,'#859883',3);
+    } else if (id === 'crypt') {
       paving(0, 0, size, size, 96, 53, '#534a50');
       paving(170, 940, 514, 422, 76, 48, '#665557');
       trim(180, 950, 494, 401);
@@ -3961,6 +4011,20 @@
       }
     }
     c.restore();
+    if(id==='supply-march'){
+      c.save();c.translate(p.x,p.y)
+      const P=(x,y,h)=>[(x-y)*.76,(x+y)*.27-h]
+      function panel(a,k){c.beginPath();for(let q of a)c.lineTo(...q);c.closePath();c.fillStyle=k;c.fill();c.strokeStyle='#2e3934';c.lineWidth=1;c.stroke()}
+      for(let [a,b] of [[185,285],[430,635],[790,835]]){
+        for(let i=0;i<3;i++){
+          let h=i*7
+          panel([P(b,435,h),P(b,495,h),P(b,495,h+7),P(b,435,h+7)],'#566e62')
+          for(let x=a;x<b;){let X=Math.min(b,x+((x===a&&i%2)?16:34));panel([P(x,495,h),P(X,495,h),P(X,495,h+7),P(x,495,h+7)],'#79907d');x=X}
+        }
+        for(let x=a;x<b;x+=40){let X=Math.min(b,x+40);panel([P(x,435,21),P(X,435,21),P(X,495,21),P(x,495,21)],'#9ba891')}
+      }
+      c.restore()
+    }
       if(id==='side-march-watchhouse'){
       c.save(); c.translate(p.x,p.y);c.lineJoin='round';
       const pt=(u,v,h=0)=>[(u-v)*.76,(u+v)*.27-h];
@@ -4051,7 +4115,83 @@
     }
   }
 
+  function treasuryCoffer(c,region,large=false,right=false){
+    c.save();c.lineJoin='round';c.lineCap='round';
+    if(large)c.scale(1.44,1.44)
+    const [band,glint,wood,side,top]=[
+      ['#456045','#9fac71','#b17c46','#775032','#d4a662'],
+      ['#2f5956','#87aaa0','#ad7747','#75472f','#d1a56d'],
+      ['#455565','#afbbc2','#97664a','#634333','#bc9061'],
+      [],['#65436a','#d2a5ae','#975643','#633b35','#bf8159']
+    ][region],ink='#242822',brass='#edbf68';
+    const P=(x,y,h)=>[x-y-6,8-(x+y)*.355-h];
+    function path(a,f,w=1.1,s=ink){
+      c.beginPath();for(let v of a)c.lineTo(...P(...v))
+      if(f){c.closePath();c.fillStyle=f;c.fill()}
+      if(w){c.strokeStyle=s;c.lineWidth=w;c.stroke()}
+    }
+    function dot(x,y,h,r,k){c.fillStyle=k;c.beginPath();c.arc(...P(x,y,h),r,0,6.29);c.fill()}
+    c.fillStyle='#101b1a55';c.beginPath();c.ellipse(0,2,25,7,0,0,6.29);c.fill()
+    path([[0,0,0],[0,18,0],[0,18,18],[0,0,18]],side)
+    path([[0,0,0],[30,0,0],[30,0,18],[0,0,18]],wood)
+    for(let h of [5,10,15])path([[0,18,h],[0,0,h],[30,0,h]],null,.8,'#352317a0')
+    path([[0,0,15],[0,18,15],[0,18,19],[0,0,19]],side)
+    path([[0,0,15],[30,0,15],[30,0,19],[0,0,19]],wood)
+    const arc=large?[[0,19],[2,23],[5,25],[9,26],[13,25],[16,23],[18,19]]:[[0,19],[6,19],[12,19],[18,19]];
+    if(large)path(arc.map(([y,h])=>[0,y,h]),side)
+    for(let i=1;i<arc.length;i++){
+      const [u,a]=arc[i-1],[v,b]=arc[i];
+      path([[0,u,a],[30,u,a],[30,v,b],[0,v,b]],large?[0,wood,top,'#dfb87f',top,wood,side][i]:top,.75,'#473628')
+    }
+    path([[0,0,19],[30,0,19]],null,.85,'#f2c789')
+    for(let x of [2,24]){
+      const rail=t=>[[t,0,0],...arc.map(([y,h])=>[t,y,h])];
+      path([...rail(x),...rail(x+4).reverse()],band,.85)
+      path(rail(x+1),null,.65,glint)
+      for(let z of [2.6,16.8])dot(x+2,0,z,.8,region===2?glint:brass)
+    }
+    path([[0,2,2],[0,16,2],[0,16,5],[0,2,5]],band,.75)
+    path([[0,5,12],[0,5,9],[0,13,9],[0,13,12]],null,2.6,ink)
+    path([[0,5,12],[0,5,9],[0,13,9],[0,13,12]],null,1.1,glint)
+    path([[12,0,17],[18,0,17],[18,0,9],[15,0,7],[12,0,9]],band,.9)
+    if(large){
+      path([[11,0,15],[19,0,15],[19,0,8],[11,0,8]],brass)
+      dot(15,0,12.5,1.35,ink);path([[15,0,12],[15,0,10]],null,1.5)
+    }else{
+      dot(15,0,12,5.2,ink);dot(15,0,12,4.3,brass)
+      path([[15,0,15],[17,0,12],[15,0,9],[13,0,12]],"#804523",0)
+    }
+    if(!large){
+      const [linen,sun,fold]=[
+        ['#b4aa72','#e0d19a','#82774e'],
+        ['#9aa98b','#cadaae','#61786a'],
+        ['#b8ac91','#e3d6b6','#817567'],
+        [],['#ad8b91','#dcb7ae','#775768']
+      ][region]
+      c.translate(right?22:-21,8)
+      c.beginPath();c.ellipse(0,0,11,3.4,0,0,6.29);c.fillStyle='#141d1966';c.fill()
+      function cloth(d,k,w=0,s=ink){
+        c.beginPath();for(let a of d)if(a.length===4)c.quadraticCurveTo(...a);else c.lineTo(...a)
+        if(k){c.closePath();c.fillStyle=k;c.fill()}
+        if(w){c.lineWidth=w;c.strokeStyle=s;c.stroke()}
+      }
+      cloth([[-2,-15],[-5,-20],[-1,-19],[2,-21],[5,-20],[3,-15],[7,-12,8,-7],[11,-1,6,0],[1,2,-6,0],[-11,-1,-8,-8],[-7,-11,-2,-15]],linen,1.2)
+      cloth([[2,-14],[9,-9,8,-3],[7,2,-6,-.5],[4,-1,4,-6]],fold)
+      cloth([[-2,-13],[-8,-8,-6,-3],[-4,-2,-3,-4],[-4,-7,-2,-13]],sun)
+      cloth([[1,-12],[-1,-10,0,-7]],null,.8,fold)
+      cloth([[-1,-19],[0,-16],[2,-19]],null,.9,fold)
+      cloth([[-3,-15],[0,-14,4,-15]],null,3.1,ink)
+      cloth([[-3,-15],[0,-14,4,-15]],null,1.9,band)
+      cloth([[-3,-15],[0,-14,3,-15]],null,.7,glint)
+      cloth([[3,-15],[5,-13,5,-10]],null,1.2,band)
+    }
+    c.restore()
+  }
   function draw(ctx, e, p, region = 0, rescued = false, ambientLayer = null) {
+    // The separate currency recovery bundle keeps its existing artwork.
+    if(e.kind==='bundle'&&!e.treasuryRecovery&&/^bundle-\d+$/.test(e.id)){
+      ctx.save();ctx.translate(p.x,p.y+9);treasuryCoffer(ctx,region,false,(region===0||region===1)&&e.index===1);ctx.restore();return;
+    }
     if(e.watchExit)return;
     if(e.portArt)return art_splitart(ctx,e,p,region)
     if(e.bivouac){art_timber(ctx,p,region,e.bivouac);return}

@@ -1693,6 +1693,36 @@
       // Normal, dead and newly generated guardian records stay distinct.
       // The existing guardian scaling pass handles only fresh recruits once.
     }
+    placeTreasuryFurniture(z, room, layout) {
+      z.props = z.props.filter(
+        (p) =>
+          !/^room-(pillar|crate)-/.test(String(p.id || '')) &&
+          !/^treasury-/.test(String(p.id || '')),
+      );
+      for (const [j, [x, y, structure, radius, sceneRole]] of layout.entries()) {
+        const p = this.safe(x, y, z.id);
+        z.props.push({
+          id: 'treasury-' + j,
+          ...p,
+          r: radius || 0,
+          decorative: !radius,
+          structure,
+          treasuryBoss: room.boss,
+          ...(sceneRole ? { sceneRole } : {}),
+        });
+      }
+      if (room.id !== 'supply-march') return;
+      z.mirejawFloorVersion = 1;
+      // A saved occupant can be standing on the relocated bench or chest.
+      const obstacles = z.props.filter(p => ['drift-seat', 'boss-chest'].includes(p.structure));
+      const occupants = [...z.enemies, ...z.enemies.map(e => e.home),
+        ...(this.s.loot || []).filter(item => item.zone === z.id)];
+      if (this.s.zone === z.id) occupants.push(this.hero, ...this.s.party);
+      for (const unit of occupants) {
+        if (unit && obstacles.some(p => Math.hypot(unit.x - p.x, unit.y - p.y) < p.r + 15))
+          Object.assign(unit, this.safe(unit.x, unit.y, z.id));
+      }
+    }
     treasuryInterior(z) {
       const room = this.supplyRoom(z.id),
         layout = room && R.treasuryDecor?.[room.id],
@@ -1704,6 +1734,9 @@
         z.treasuryEntryVersion = 1;
       }
       if (z.treasuryVersion === targetVersion) {
+        // Keep v3 cache indices, guard state and rewards intact on a decor-only upgrade.
+        if (room.id === 'supply-march' && z.mirejawFloorVersion !== 1)
+          this.placeTreasuryFurniture(z, room, layout);
         // Append only new nonblocking character-life details to historical
         // saves. Never rebuild the Treasury or reset caches, guards or captain.
         for (const [j, [x, y, structure, radius, sceneRole]] of layout.entries()) {
@@ -1722,23 +1755,7 @@
       }
       z.room = true;
       z.treasury = room.boss;
-      z.props = z.props.filter(
-        (p) =>
-          !/^room-(pillar|crate)-/.test(String(p.id || '')) &&
-          !/^treasury-/.test(String(p.id || '')),
-      );
-      for (const [j, [x, y, structure, radius, sceneRole]] of layout.entries()) {
-        const p = this.safe(x, y, z.id);
-        z.props.push({
-          id: 'treasury-' + j,
-          ...p,
-          r: radius || 0,
-          decorative: !radius,
-          structure,
-          treasuryBoss: room.boss,
-          ...(sceneRole ? { sceneRole } : {}),
-        });
-      }
+      this.placeTreasuryFurniture(z, room, layout);
       const exit = z.npcs.find((n) => n.id === 'exit');
       if (exit) {
         exit.name = 'Leave ' + room.name;

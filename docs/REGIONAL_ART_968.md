@@ -93,7 +93,7 @@ Comparisons are native Canvas captures and isolated asset renders. Road comparis
 
 ## Approved interior and field pass · 19 December 2026
 
-The owner approved the 22 prop designs and seven floor previews for implementation in #968. Earlier review notes about pending decisions do not apply to those designs. The selection is room-specific. Preserve the worker bedding beyond the Forest Crypt guest wing and the unchanged versions of these props elsewhere.
+The owner initially approved 22 prop designs and seven floor previews for implementation in #968. Earlier review notes about pending decisions do not apply to those designs. The selection is room-specific. Preserve the worker bedding beyond the Forest Crypt guest wing and the unchanged versions of these props elsewhere.
 
 - Forest Crypt guest wing uses restored stone, inlaid borders and bedside textiles. The game table sits on the estate rug. Guest beds, lounge, hearth, game table and rug use the new drawings.
 - Scornfang’s Treasury uses storehouse boards, an earthen receiving area, an unfinished masonry bay, a ledger mat and the private carpet already specified by the room plan. Cradles, workbench, ledger and cot match the work and household areas.
@@ -101,15 +101,25 @@ The owner approved the 22 prop designs and seven floor previews for implementati
 - Signal Keep has a darkened beacon hearth, ore cart and household rug. The Shrine has ritual trim, barracks textiles, memoranda, a training dummy and a field kitchen. The Foundry uses heat-darkened brick pads, drain grates, press, cooling rack and grindstone.
 - Frontier kitchens and training dummies and Ironroot ore carts and remains share the approved field drawings.
 
-The renderer moves six zero-radius decorations on presentation copies only. The cache and direct painter use one world origin. No changes to collision, encounters, rewards, saved coordinates, or save validation. The existing Greenwood migration fixture now expects the two inactive tutorial records on historical saves. The Treasury ending fixture admits Thornfang before simulating victory.
+Presentation offsets apply only to zero-radius props. The cache and direct painter use one world origin. The Watchhouse and Mirejaw migrations account for changes to collision. The existing Greenwood migration fixture now expects the two inactive tutorial records on historical saves. The Treasury ending fixture admits Thornfang before simulating victory.
 
-Run node tests/furnished-interiors.test.cjs for live room selection, all 22 drawings, six clear offsets, cache reuse, direct rendering and unchanged simulation state. The Phase 3 native captures cover 14 interiors. Physical device acceptance and publication remain separate.
+Run node tests/furnished-interiors.test.cjs for live room selection, nine floors, 29 furnishing types, 22 clear offsets, cache reuse, direct rendering and unchanged simulation state. The Phase 3 native captures cover 14 interiors. Physical device acceptance and publication remain separate.
 
 ## Sunken Archive · approved second preview
 
-The Flooded Marches pass starts with the Archive only. The approved interior has shallow water spreading over the floor along the western stacks, clear shelving beside the partitions, separate work areas and restored study textiles. The props, lamps, ledger, Neri, normal Keeper and captive cage share procedural drawings. The TRUE form retains its existing artwork. The extra shelf, press and workbench live only in the presentation layer.
+The approved interior has shallow water spreading over the floor along the western stacks, clear shelving beside the partitions, separate work areas and restored study textiles. The props, lamps, ledger, Neri, normal Keeper and captive cage share procedural drawings. The TRUE form retains its existing artwork. The extra shelf, press and workbench live only in the presentation layer.
 
-Neri's last repair stop and return aisle keep her clear of the captive Keeper after the pact. No change to player collision, rescue conditions, rewards or the save format. The furnished-interiors check now covers eight floors. Archive restoration, Keeper and floor-seam tests cover the repair circuit, rescue, TRUE encounter, old saves and passage boundaries. Device review remains separate. Mirejaw’s Treasury remains under review with no implementation approval.
+Neri's last repair stop and return aisle keep her clear of the captive Keeper after the pact. No change to player collision, rescue conditions, rewards or the save format. Archive restoration, Keeper and floor-seam tests cover the repair circuit, rescue, TRUE encounter, old saves and passage boundaries. Device review remains separate.
+
+## Mirejaw’s Treasury and regional supply caches · approved 21 December 2026
+
+The approved targeted pass retains the existing fight and cache positions. Timber storage areas flank a flagstone aisle. Both crossings follow the divider openings. The mire pool and wallow now form a single shallow bank painted into the floor. It adds no terrain penalty. Remove the obsolete bedroll and keep the bench and curved chest aligned with their collision circles.
+
+Existing version 3 Mirejaw rooms refresh their furniture once without rebuilding quest NPCs, renumbering recovered supplies or resetting the guards. Move occupants clear if covered by the relocated bench or chest. The save format is unchanged.
+
+Scornfang, Mirejaw, Ridge Tyrant and Cindermaw use 2, 3, 3 and 3 sealed supply crates respectively. Each has a clear lid and a tied sack beside it in local colors. The pair remains one pickup. Preserve the diamond cue and the separate lost-currency recovery art. The Frontier has reconnaissance instead of a Treasury collection quest.
+
+Run `node tests/treasury-supplies.test.cjs` for guard gating, walking routes, duplicate prevention, out-of-order collection, save restoration after each pickup, quest completion and exits. The test simulates guard defeat. `node tests/local-sites.test.cjs` covers regional quest rewards and legacy migrations. The fixed-camera Canvas view matched the approved Mirejaw preview. The broader Treasury redesign remains deferred.
 
 ## Preparation verification
 
