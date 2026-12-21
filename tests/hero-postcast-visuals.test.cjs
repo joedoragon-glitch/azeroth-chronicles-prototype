@@ -138,10 +138,10 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   game.hero.y = 550;
   game.updateProjectiles(0.2);
   game.rangedSegment = () => false;
-  const beforeHp = enemy.hp;
+  const beforeHp = game.targetHp(enemy);
   game.updateProjectiles(0.05);
   assert(!game.s.projectiles.includes(p), 'terrain blocks the physical launched arrow');
-  assert.equal(enemy.hp, beforeHp, 'blocked arrow never creates phantom damage');
+  assert.equal(game.targetHp(enemy), beforeHp, 'blocked arrow never creates phantom damage');
 }
 
 // The two other heroes must not acquire the Ranger-only bow behavior.
@@ -171,10 +171,10 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
     assert(game.cast(slot, enemy.id, charged), 'Ranger volley must cast ' + slot);
     // First engagement can legally scale full HP at the release boundary.
     // Compare against the encounter-adjusted baseline, not pre-cast HP.
-    const hp = enemy.hp;
+    const hp = game.targetHp(enemy);
     const arrows = game.s.projectiles.filter(p => p.source === 'hero' && p.slot === slot);
     assert(arrows.length > 0, 'Volley must emit real arrows for slot ' + slot);
-    assert.equal(enemy.hp, enemy.maxHp, 'no phantom instant arrow damage for slot ' + slot);
+    assert.equal(game.targetHp(enemy), enemy.maxHp, 'no phantom instant arrow damage for slot ' + slot);
     assert(arrows.every(p => p.style === 'arrow' && p.area), 'use real arrow colliders');
     assert(game.effects.some(e =>
       e.slot === slot && e.projectileVolley && (e.type === 'chargedArea' || e.type === 'spell')),
@@ -186,7 +186,7 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
     for (let step = 0; step < 30 && game.s.projectiles.includes(first); step++) {
       game.updateProjectiles(dt);
     }
-    assert(enemy.hp < hp, 'physical arrow must eventually contact enemy for slot ' + slot);
+    assert(game.targetHp(enemy) < hp, 'physical arrow must eventually contact enemy for slot ' + slot);
     near(first.dx, dx, 'volley did not tether to displaced Ranger');
     near(first.dy, dy, 'volley did not turn into homing beam');
     verified++;
@@ -196,10 +196,10 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
 for (const slot of [2, 5]) {
   const { game, enemy } = arena();
   assert(game.cast(slot, enemy.id, slot === 2));
-  const hp = enemy.hp;
+  const hp = game.targetHp(enemy);
   game.rangedSegment = () => false;
   game.updateProjectiles(0.05);
-  assert.equal(enemy.hp, hp, 'terrain obstruction protects enemy for slot ' + slot);
+  assert.equal(game.targetHp(enemy), hp, 'terrain obstruction protects enemy for slot ' + slot);
   assert(!game.s.projectiles.some(p => p.slot === slot), 'the blocked arrow is removed');
 }
 
@@ -263,16 +263,16 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   game.s.party = [archer];
   assert(game.resolveCompanionSecondSkill(archer, enemy, [enemy]),
     'Archer charged Piercing Volley releases after its existing charge');
-  const hp = enemy.hp;
+  const hp = game.targetHp(enemy);
   const arrow = game.s.projectiles.find(p => p.companionSkill === 'piercing-volley');
   assert(arrow?.area, 'charged Archer uses one real area-compatible arrow');
-  assert.equal(enemy.hp, hp, 'no damage before the companion arrow hits');
+  assert.equal(game.targetHp(enemy), hp, 'no damage before the companion arrow hits');
   assert(game.effects.some(e => e.type === 'chargedArea' && e.projectileVolley),
     'companion presentation must avoid fake full-corridor shafts');
   for (let i = 0; i < 20 && game.s.projectiles.includes(arrow); i++) {
     game.updateProjectiles(0.05);
   }
-  assert(enemy.hp < enemy.maxHp, 'Archer charged arrow damages on physical contact');
+  assert(game.targetHp(enemy) < enemy.maxHp, 'Archer charged arrow damages on physical contact');
   assert(game.effects.some(e =>
     e.type === 'projectileImpact' && e.source === archer.id && e.landed === true),
     'the Archer skill requires an actual registered projectile impact');
@@ -281,9 +281,9 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   const { game, enemy } = arena();
   const soldier = game.unit('soldier', 705, 500);
   game.s.party = [soldier];
-  const hp = enemy.hp;
+  const hp = game.targetHp(enemy);
   assert(game.resolveCompanionSecondSkill(soldier, enemy, [enemy]), 'Soldier Holy Cleave');
-  assert(enemy.hp < hp, 'Soldier sword melee strike legitimately resolves at impact');
+  assert(game.targetHp(enemy) < hp, 'Soldier sword melee strike legitimately resolves at impact');
   assert(!game.s.projectiles.some(p => p.source === soldier.id),
     'Soldier has no invented sword or spell projectile');
 }
@@ -336,12 +336,12 @@ for (const cause of ['source-dead', 'target-gone']) {
   assert(game.cast(2, enemy.id, true), 'charged Ranger releases the native crowded corridor');
   const arrows = game.s.projectiles.filter(p => p.source === 'hero' && p.slot === 2);
   assert(arrows.length > 20, 'crowd emits physical arrows rather than replacing them with a beam');
-  assert(crowd.every(e => e.hp === e.maxHp), 'none of the crowded foes suffers pre-flight damage');
+  assert(crowd.every(e => game.targetHp(e) === e.maxHp), 'none of the crowded foes suffers pre-flight damage');
   for (let i = 0; i < 40 && arrows.some(p => game.s.projectiles.includes(p)); i++)
     game.updateProjectiles(1 / 30);
   assert(arrows.every(p => !game.s.projectiles.includes(p)),
     'crowd removes completed physical missiles within their authored lifetime');
-  assert(crowd.some(e => e.hp < e.maxHp), 'at least one physical crowded hit resolves');
+  assert(crowd.some(e => game.targetHp(e) < e.maxHp), 'at least one physical crowded hit resolves');
   const effects = require('../src/prototype/combat-visuals.js').queue(game.effects, game, []);
   assert(effects.length <= 40, 'many real arrow impacts obey the original transient VFX budget');
   assert(game.effects.filter(e => e.type === 'projectileImpact' && e.landed).length > 20,
@@ -366,7 +366,7 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
       enemy.slow = 0.5;
       enemy.slowStacks = priorStacks;
     }
-    const oldHp = enemy.hp;
+    const oldHp = game.targetHp(enemy);
     assert(game.cast(2, enemy.id, true), 'charged Pinning Volley enters real corridor');
     const arrow = game.s.projectiles.find(p => p.source === 'hero' && p.slot === 2);
     assert(arrow, 'charged Pinning Volley must create physical arrow');
@@ -381,7 +381,7 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
     for (let i = 0; i < 65 && game.s.projectiles.includes(arrow); i++)
       game.updateProjectiles(dt);
     assert(!game.s.projectiles.includes(arrow), 'charged arrow finishes real physical flight');
-    assert(enemy.hp < oldHp, 'physical impact dealt damage before its Slow');
+    assert(game.targetHp(enemy) < oldHp, 'physical impact dealt damage before its Slow');
     assert.equal(recorded.length, 1, 'exactly one Slow applied on real contact');
     assert.equal(recorded[0].unit, enemy);
     near(recorded[0].seconds, duration, 'same authored slow duration as baseline main');
@@ -393,7 +393,7 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
 // timestep sizes; an effect may not silently jump ahead of the arrow.
 for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   const { game, enemy } = arena();
-  const before = enemy.hp;
+  const before = game.targetHp(enemy);
   const originalSlow = game.applySlow;
   let slowingCalls = 0;
   game.applySlow = function (...args) {
@@ -403,7 +403,7 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   assert(game.cast(2, enemy.id, true));
   game.rangedSegment = () => false;
   for (let i = 0; i < 15; i++) game.updateProjectiles(dt);
-  assert.equal(enemy.hp, before, 'wall prevents Pinning Volley physical damage');
+  assert.equal(game.targetHp(enemy), before, 'wall prevents Pinning Volley physical damage');
   assert.equal(slowingCalls, 0, 'wall prevents Pinning Volley slow');
 }
 

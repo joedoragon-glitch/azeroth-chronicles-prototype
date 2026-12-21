@@ -44,17 +44,17 @@ function scene(type, distance, family) {
 for (const distance of [soldierRange - 5, soldierRange + 5]) {
   const { g, u, enemy } = scene('soldier', distance);
   assert.equal(g.companionCombatReach(u), soldierRange, 'Soldier reach');
-  const hp = enemy.hp;
+  const hp = g.targetHp(enemy);
   const attacked = g.companionCoverAttack(u, enemy, true);
   assert.equal(attacked, distance <= soldierRange, 'Soldier defensive basic at ' + distance);
-  assert.equal(enemy.hp < hp, distance <= soldierRange, 'Soldier contact damage at ' + distance);
+  assert.equal(g.targetHp(enemy) < hp, distance <= soldierRange, 'Soldier contact damage at ' + distance);
   const normal = scene('soldier', distance);
-  const before = normal.enemy.hp;
+  const before = normal.g.targetHp(normal.enemy);
   // Directly exercise the normal owner with the transient tactical map that
   // updateParty initializes before invoking companionFight in production.
   normal.g._tacticalPartyTargets = new Map();
   normal.g.companionFight(normal.u, normal.enemy, [normal.u], 0);
-  assert.equal(normal.enemy.hp < before, distance <= soldierRange,
+  assert.equal(normal.g.targetHp(normal.enemy) < before, distance <= soldierRange,
     'Soldier ordinary sword basic at ' + distance);
 }
 
@@ -68,14 +68,14 @@ for (const family of meleeFamilies) {
   for (const distance of [petRange - 5, petRange + 5]) {
     const { g, u, enemy } = scene('pet', distance, family);
     assert.equal(g.companionCombatReach(u), petRange, family + ' basic reach');
-    const hp = enemy.hp;
+    const hp = g.targetHp(enemy);
     const attacked = g.petDefensiveCounter(u, enemy);
     assert.equal(attacked, distance <= petRange, family + ' defensive basic at ' + distance);
-    assert.equal(enemy.hp < hp, distance <= petRange, family + ' contact damage at ' + distance);
+    assert.equal(g.targetHp(enemy) < hp, distance <= petRange, family + ' contact damage at ' + distance);
     const normal = scene('pet', distance, family);
-    const before = normal.enemy.hp;
+    const before = normal.g.targetHp(normal.enemy);
     normal.g.updatePetCombat(normal.u, normal.enemy, [normal.u], 0);
-    assert.equal(normal.enemy.hp < before, distance <= petRange,
+    assert.equal(normal.g.targetHp(normal.enemy) < before, distance <= petRange,
       family + ' ordinary basic at ' + distance);
   }
 }

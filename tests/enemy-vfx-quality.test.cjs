@@ -97,6 +97,8 @@ function fresh() {
     game.zone().enemies = [enemy];
     game.startAttack(enemy, game.hero, 3);
     game.resolveAttack(enemy);
+    assert(game.targetHp(game.hero) <= 0, 'lethal damage registered at impact');
+    game.rollHp(game.hero, 0.1);
     assert.equal(game.s.statistics.deaths, 1);
     assert.equal(game.s.hazards.length, 0, 'fatal area cannot leave orphan beds');
     return game;

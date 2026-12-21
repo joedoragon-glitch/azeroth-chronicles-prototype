@@ -184,6 +184,8 @@ for (const succession of [false, true]) {
     Object.assign(c.hero, { x: 1450, y: 1700, hp: 1 });
     c.startAttack(e, c.hero, 0);
     c.resolveAttack(e);
+    assert(c.targetHp(c.hero) <= 0, 'lethal damage registered at impact');
+    c.rollHp(c.hero, 0.1);
     assert.equal(c.s.statistics.deaths, 1);
     return c;
   };
@@ -209,6 +211,8 @@ for (const succession of [false, true]) {
     c.resolveAttack(e);
     e.telegraph = null;
     c.updateProjectiles(0.4);
+    assert(c.targetHp(c.hero) <= 0, 'lethal damage registered at impact');
+    c.rollHp(c.hero, 0.1);
     assert.equal(c.s.statistics.deaths, 1);
     return c;
   };
@@ -220,7 +224,7 @@ for (const succession of [false, true]) {
     'projectiles cannot emit an old hit at the revived hero',
   );
 }
-// Basic-hit callbacks after instant revival are also from the defeated encounter.
+// Basic-hit callbacks after revival are also from the defeated encounter.
 {
   const run = (enabled) => {
     const c = fresh(enabled);
@@ -238,6 +242,8 @@ for (const succession of [false, true]) {
     assert(c.damage(e, 1), 'hero admits the encounter with a deliberate hit');
     assert(e.aggro, 'wolf stays engaged for the lethal basic');
     c.updateEnemies(0.1);
+    assert(c.targetHp(c.hero) <= 0, 'lethal damage registered at impact');
+    c.rollHp(c.hero, 0.1);
     assert.equal(c.s.statistics.deaths, 1);
     return c;
   };

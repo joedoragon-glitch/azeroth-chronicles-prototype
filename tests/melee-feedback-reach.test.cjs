@@ -63,9 +63,9 @@ function checkCurve(f, screen = project) {
 }
 for (const [dx, dy] of [[120, 0], [-120, 0], [0, 120], [0, -120], [80, 80], [8, 0]]) {
   const { g, e } = scene(dx, dy);
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   assert(g.cast(1, e.id, false, null, true), 'lawful automatic sword release');
-  assert(e.hp < hp);
+  assert(g.targetHp(e) < hp);
   const fx = Fx.queue(g.effects, g, []);
   const cast = fx.find(f => f.type === 'heroSkill' && f.stage === 'cast');
   assert(cast?.directMelee);
@@ -105,10 +105,10 @@ for (const kind of ['soldier', 'pet']) {
   g.s.true.thorn = g.s.normal.thorn = true;
   const u = g.unit(kind, 1500, 1500, kind === 'pet' ? 'thorn' : null);
   g.s.party = [u];
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   if (kind === 'soldier') assert(g.companionCoverAttack(u, e, true));
   else assert(g.petDefensiveCounter(u, e));
-  assert(e.hp < hp, kind + ' real damage');
+  assert(g.targetHp(e) < hp, kind + ' real damage');
   const raw = g.effects.find(f => f.type === 'meleeReachCue');
   assert(raw, kind + ' actual release');
   assert.equal(raw.source, u.id);
@@ -180,17 +180,17 @@ console.log('PASS melee release/target geometry, real combat receipts, shared Ca
   const losses=[];
   for(let step=1;step<=3;step++){
     g.hero.basicCd=0;g.s.time+=1;g.effects=[];
-    const hp=e.hp,sideHp=side.hp;
+    const hp=g.targetHp(e),sideHp=g.targetHp(side);
     assert(g.cast(1,e.id,false,null,true),'legal repeated basic '+step);
-    losses.push(hp-e.hp);
+    losses.push(hp-g.targetHp(e));
     const cast=Fx.queue(g.effects,g,[]).find(f=>f.stage==='cast'&&f.directMelee);
     assert.equal(cast?.combo,step,'correct combo art identity');
     const finish=Fx.queue(g.effects,g,[]).find(f=>f.type==='basicComboFinisher');
-    if(step<3){assert(!finish);assert.equal(side.hp,sideHp);}
+    if(step<3){assert(!finish);assert.equal(g.targetHp(side),sideHp);}
     else {
-      assert(finish && side.hp<sideHp,'third hit deals real secondary damage');
+      assert(finish && g.targetHp(side)<sideHp,'third hit deals real secondary damage');
       assert.equal(finish.range,Campaign.rules.basicAttackCombo.finisher.paladin.range);
-      assert.equal(behind.hp,10000,'no damage outside finisher sector');
+      assert.equal(g.targetHp(behind),10000,'no damage outside finisher sector');
       const c=createCanvas(450,360),ctx=c.getContext('2d');
       assert(HeroArt.basicFinisher(ctx,project,finish));
       const tip=project({x:finish.fromX+Math.cos(finish.angle)*finish.range,y:finish.fromY+Math.sin(finish.angle)*finish.range});
@@ -230,22 +230,22 @@ for(const role of ['soldier','archer']){
   // Each independent landed fixture uses a real deterministic high block roll.
   // Power Strike consumes the first roll; its successor is a legitimate block.
   g.s.skillBlockRngState=0x12345678;
-  const hp=e.hp;
+  const hp=g.targetHp(e);
   assert(g.resolveCompanionSecondSkill(u,e),'actual '+role+' second skill resolution');
   const queued=Fx.queue(g.effects,g,[]);
   if(role==='soldier'){
     const cone=queued.find(f=>f.stage==='sword-sector');assert(cone,'Holy Cleave uses swept sector');
     HeroArt.draw(ctx,project,cone);
-    assert(e.hp<hp,'native Cleave still lands');
+    assert(g.targetHp(e)<hp,'native Cleave still lands');
     g.effects=[];u.skill2Cd=0;g.s.skillBlockRngState=1;
-    const blockedHp=e.hp;
+    const blockedHp=g.targetHp(e);
     assert(g.resolveCompanionSecondSkill(u,e),'blocked Cleave still commits its release');
-    assert.equal(e.hp,blockedHp,'genuine low RNG roll blocks damage');
+    assert.equal(g.targetHp(e),blockedHp,'genuine low RNG roll blocks damage');
     assert(g.effects.some(f=>f.type==='skillBlocked'),'actual block receipt');
     assert(!g.effects.some(f=>f.type==='melee'&&f.source===u.id),'no false landed melee contact');
     assert(Fx.queue(g.effects,g,[]).some(f=>f.stage==='sword-sector'),'blocked release remains visible');
   }else{
-    assert.equal(e.hp,hp,'Piercing Volley has not hit before physical flight');
+    assert.equal(g.targetHp(e),hp,'Piercing Volley has not hit before physical flight');
     assert(g.s.projectiles.some(p=>p.companionSkill==='piercing-volley'));
     assert(queued.some(f=>f.stage==='archer-release'));
     assert(!queued.some(f=>f.type==='chargedArea'),'no decorative full-distance fake arrows');

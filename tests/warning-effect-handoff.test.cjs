@@ -163,10 +163,10 @@ assert.equal(FX.pendingWarning({ timer: 0.01 }), true);
   // Use the actual Citadel damage engine rather than advancing the
   // presentation phase by hand: the warning must retire on the hit tick.
   Object.assign(c.hero, { x: e.x, y: e.y, immune: 0 });
-  const hpBefore = c.hero.hp;
+  const hpBefore = c.targetHp(c.hero);
   c.sentinelUpdateBoard(e, 0.31);
   assert.equal(e.board.phase, 'rest', 'Citadel must enter rest on impact');
-  assert(c.hero.hp < hpBefore, 'Citadel checkerboard must inflict native damage at release');
+  assert(c.targetHp(c.hero) < hpBefore, 'Citadel checkerboard must inflict native damage at release');
   const impact = paint(c, false);
   assert(!impact.strokes.includes('#ff9267') && !impact.fills.includes('#e84b3d88'),
     'old damaging square outline/fill persists after the board hit');

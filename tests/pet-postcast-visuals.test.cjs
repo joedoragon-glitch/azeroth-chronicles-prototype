@@ -50,7 +50,7 @@ for (const family of physicalFirst) {
     assert(game.usePetSkill(pet, enemy, 1), family + ' skill 1 releases');
     const p = game.s.projectiles.find((p) => p.petSkillSlot === 1 && p.source === pet.id);
     assert(p, family + ' has real moving projectile');
-    assert.equal(enemy.hp, enemy.maxHp, family + ' cannot hit before flight');
+    assert.equal(game.targetHp(enemy), enemy.maxHp, family + ' cannot hit before flight');
     approx(p.launchX, original.x, family + ' records physical release X');
     approx(p.launchY, original.y, family + ' records physical release Y');
     const direction = { x: p.dx, y: p.dy };
@@ -68,14 +68,14 @@ for (const family of physicalFirst) {
     pet.y += 135;
     game.s.time += dt;
     game.updateProjectiles(dt);
-    assert.equal(enemy.hp, enemy.maxHp, family + ' cannot hit at the first short step');
+    assert.equal(game.targetHp(enemy), enemy.maxHp, family + ' cannot hit at the first short step');
     approx(p.dx, direction.x, family + ' remains independently aimed after movement');
     approx(p.dy, direction.y, family + ' keeps its original heading');
     for (let i = 0; i < 100 && game.s.projectiles.includes(p); i++) {
       game.s.time += dt;
       game.updateProjectiles(dt);
     }
-    assert(enemy.hp < enemy.maxHp, family + ' eventually hits on physical contact');
+    assert(game.targetHp(enemy) < enemy.maxHp, family + ' eventually hits on physical contact');
     assert(!game.s.projectiles.includes(p), family + ' removes spent projectile');
     assert.equal(contactArgs.length, 1, family + ' contact handler runs once');
     assert.equal(contactArgs[0][4], receipt, family + ' fifth argument holds only receipt');
@@ -108,13 +108,13 @@ for (const family of families.filter((family) => !physicalFirst.includes(family)
 for (const family of families) {
   const { game, pet, enemy, events } = arena(family, 65);
   assert(game.companionUseSecondSkill(pet, enemy), family + ' begins charged hold');
-  const hp = enemy.hp;
+  const hp = game.targetHp(enemy);
   game.advancePartyChargeClock(0.3);
   game.resolveCompanionCharges();
-  assert.equal(enemy.hp, hp, family + ' cannot pre-hit during charge');
+  assert.equal(game.targetHp(enemy), hp, family + ' cannot pre-hit during charge');
   game.advancePartyChargeClock(0.35);
   game.resolveCompanionCharges();
-  assert(enemy.hp < hp, family + ' resolves its native hit after the hold');
+  assert(game.targetHp(enemy) < hp, family + ' resolves its native hit after the hold');
   const impact = events.find((e) =>
     e.type === 'petSkill' && e.stage === 'impact' && e.slot === 2);
   assert(impact && !impact.physicalProjectile, family + ' keeps nonprojectile second effect');
