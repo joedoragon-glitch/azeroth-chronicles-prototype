@@ -2,6 +2,8 @@
 
 ## dev.317 regional revisions · 21 December 2026 · PR #968 only
 
+Part A is ready for integration review in #975 at game commit `aaabcbef`. #978 shares earlier #968 history. Apply only its later Greenwood changes. The combined draft owns the version and publication record. The dev.316 live deployment was verified in the combined ledger. Older verification requests below are historical. Part B continues in #980 with Reed Beasts. The rejected Mirejaw character proposal is excluded. The approved targeted Treasury pass is included. Broader redesign #973 remains deferred.
+
 The [regional review](REGIONAL_ART_968.md) records the approved five-region layouts, 200-unit outdoor defense margin, Lantern Shore ferry access and 640-prop v4 limit. The branch remains unmerged and unpublished. Reconcile the snapshot number and rebuild offline fingerprints when preparing the combined candidate.
 
 ## dev.316 regional map and controls · 19 December 2026

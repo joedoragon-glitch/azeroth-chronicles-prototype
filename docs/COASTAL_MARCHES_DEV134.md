@@ -1,12 +1,16 @@
 # Coastal Marches and Lantern Shore — dev.134
 
-## Shoreline correction · 19 December 2026 · PR #968
+## Current regional handoff · #968 Part A
+
+Use [the regional review](REGIONAL_ART_968.md) for the accepted layout. The Drowned Watchhouse is now at the northern pond (1450,878). The eastern coordinates below describe earlier generation. Lantern Shore has full walls, a lit lighthouse, separate textile storage and a narrower pier. Keep its courtyard open and retain the four Wraiths’ night departure rule. The ferry has 20 extra units of interaction reach on this side. The targeted Treasury and Watchhouse interiors are included. The historical release instruction below grants no current publishing authority.
+
+## Historical shoreline correction · 19 December 2026 · PR #968
 
 The Flooded Marches now use continuous mud and grass margins along all 65 coastal segments. Both sides of each bend share the same offset join. Only the landward edges are softened. The tidal polygon remains the water and collision boundary. Dock, boardwalk, movement, saves and other regions are unchanged. The native coastal test checks both near and outer coverage at every interior bend.
 
 Owner scope, 21 October 2026: rework Flooded Marches as a coherent coastal swamp; use the southern edge and other underused edges, relocate major sites and their associated assets, avoid a straight coastline and copied regional layout. Lantern Shore is the ferry district. At night its Wraiths collectively block onward passage until cleared; waiting for daylight is the alternative. Preserve their existing combat strength and Archive-related lore. Implement/audit/publish with focused checks; broad GitHub testing remains deferred.
 
-## Authored arrangement
+## Historical dev.134 arrangement
 
 - A shared irregular coastal-water polygon creates southern bays, a western tidal creek by Reedport, and a deep eastern estuary. The same rounded outline owns collision and paint. Mud margins, varied mangrove stands, reeds and wetland hummocks replace a fringe of evenly spaced trees. Fisher Camp gains a freshwater lagoon.
 - Sunken Archive entrance moves from (2600,2350) to the western bank at (500,2350), including its book-drying/restoration scene. Flooding remains unexplained; this work invents no cause or solution.

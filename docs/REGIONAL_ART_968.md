@@ -1,6 +1,19 @@
 # Regional art review for PR 968
 
-## Current scope · 21 December 2026
+## Part A · combined release input · 21 December 2026
+
+The approved game changes stop at [aaabcbef](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/aaabcbef9bcf4c1d2e7ee00a4824a08388a7740c). This is a source for [combined draft #975](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/975), still awaiting integration at 48241373. Do not merge or publish. The review handoff for [Part B, issue #980](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/980) starts with Reed Beasts. Part B is separate from the broader deferred redesign in #973.
+
+The owner rejected the Mirejaw and Mireling character preview. Leave the existing boss, Mirelings, spitters, guards, Direjaw, equipment and cage position intact. The accepted Watchhouse and Treasury interiors and all 11 regional supply crates with bags stay in Part A. Earlier instructions excluding the targeted Treasury work are superseded. No new placement, dialogue, combat or art changes are authorized by this checkpoint.
+
+### Combined integration
+
+- #978 at 6a941a7f descends from 21b4e6f7 on #968. Take Part A once, then only the Greenwood changes since that common ancestor. Preserve Gardener Hamlet, both cellar destinations, garden and workshop access, courtyard clearance for the Treasury and the separate Mira rescue rules in #977. Preserve discovery, cooldowns, existing occupants and saved exits.
+- A local three-way comparison found one overlapping edit at the start of `draw` in `src/prototype/visuals.js`. Keep the Greenwood garden asset return, the numbered supply bundle return excluding currency recovery, and the Watchhouse exit return before the existing port artwork. Discarding either side drops approved work.
+- The combined branch owns the development version and publication ledger. Retain the dev.316 publication receipt. Do not copy the standalone dev.317 build markers into the combined draft. Rebuild generated metadata, offline fingerprints and sprite scope evidence from the final sources. Compare scope before accepting hash changes.
+- The six applicable workflows passed at aaabcbef. This covers Part A alone. After reconciliation check the changed routes, courtyard and rescue objectives, old saves, book access and regional pickups on the combined source. Leave wider checks to CI. Device and uninterrupted campaign acceptance are separate.
+
+## Approved regional scope
 
 The owner approved these revisions for PR #968. They supersede earlier preview requests and placement freezes below. Keep the branch unmerged and unpublished.
 
@@ -18,7 +31,7 @@ The follow-up keeps the legacy 2700-unit Greenwood fixture independent of the re
 
 The Warlord checkpoint credits the visible gate. Burned Hamlet also credits the doorway while retaining its separate recovery location. The concealed Ironroot signal reserve stays off the road. A local route audit reached all 36 survey and night-site references from their regional boards. The three relocated tribute sources paid out once after a mid-cargo save with combat isolated. These are targeted simulations.
 
-GitHub checks belong to each commit. Physical-device acceptance and a full campaign playthrough remain separate. Recheck shared files and regenerate the package when combining branches. Keep the separate interior work in #973 independent.
+GitHub checks belong to each commit. Physical-device acceptance and a full campaign playthrough remain separate. Recheck shared files and regenerate the package when combining branches. Only the broader redesign in #973 is deferred.
 
 ## Earlier review record
 
@@ -30,8 +43,8 @@ The owner accepted both the initial renderer review and the follow-up correction
 
 - The two freshwater ponds use wet margins without the old static spokes. The seasonal channel has a timber crossing and waterside roots and pilings. It stays walkable. Other local bend smoothing affects the drawing. Reedport’s actual board is at (245,1150) inside the town healing radius. The six wallow enemies retain their starts. The hamlet reuses Millhaven kitchen beds and furrows in regional colors.
 - The owner authorized a larger defensive enclosure and additional blocking walls. The west approach enters at (1980,1113). The eastern road now links the Treasury approach to the former Watchhouse bank outside the perimeter. Preserve the 190-unit Treasury frontage clearance. The eastern bend at (2620,760) gives 193.8 units and replaces the initial (2650,760) turn on existing review saves. Keep the netted nesting bank separate from the plain stockade. The existing garrison spikes guard the gate and the field trap still protects the cage. Preserve both trap owners, activation rules, defender positions and bonus polygons. No AI, rewards or new combat mechanics.
-- v4 retains existing IDs. Apply scenery by identity before shore filtering. If a new wall would overlap an occupant, retain the previous enclosure and retry on a later load. Never move the hero to fit scenery. Keep the nest’s original bonus anchor at (1940,1120) even though the seven wall IDs now follow a bank.
-- Lantern Shore follow-up is recorded above. Preserve Archive and Treasury interior work separately.
+- v4 retains existing IDs. Apply scenery by identity before shore filtering. If a new wall would overlap an occupant, retain the previous enclosure and retry on a later load. This outdoor deferral is distinct from moving an occupant clear of a relocated indoor obstacle. Keep the nest’s original bonus anchor at (1940,1120) even though the seven wall IDs now follow a bank.
+- Lantern Shore follow-up is recorded above. For the accepted interiors see the Watchhouse, Sunken Archive and Mirejaw sections below.
 
 ### Reedport and coast follow-up | accepted for inclusion
 
@@ -81,7 +94,7 @@ The five regions share well geometry with regional roof colors. Crown waterworks
 
 Native Canvas captures cover all crossings and both compounds. Run node tests/regional-fort-art.test.cjs for centerline clearance in both directions, wall endpoints, guardian access, a Cordon opening and save repair. A serialized save from 914254db restored the hero from the former Crown opening at (1355,875) to (1445,875) with 1234 gold intact. Build and generated-file verification passed. No device acceptance or release is implied.
 
-Separate baseline failures reproduced on 914254db include mini-dungeons, monster-forts, snapshot-stronghold-courtyards, snapshot-frontier-regrowth-geothermal, snapshot-crown-regime-composition and cindermaw-ministry. They remain unresolved.
+Separate baseline failures reproduced on 914254db include mini-dungeons, monster-forts, snapshot-stronghold-courtyards, snapshot-frontier-regrowth-geothermal, snapshot-crown-regime-composition and cindermaw-ministry. These are historical results on that commit. Verify against the candidate before treating them as current failures or claiming resolution.
 
 ## Second review
 
