@@ -8,11 +8,13 @@ The owner approved these revisions for PR #968. They supersede earlier preview r
 - Flooded Marches keeps full-height walls, a lit lighthouse and a separate small textile store with space between them. Lantern Wraiths trade fine fabrics privately. No outdoor library, bench or waterside cargo box. Keep the shore open for combat. Three crocodiles defend the northern clearing. Four Wraiths still guard night departures. The narrower dock connects to the boardwalk with 20 extra units of interaction reach on the Marches side.
 - Ironroot keeps the ferry clerk and desk clear of neighboring structures, coherent tiled roofs, the coastal beacon, relocated mine, secured tribute and an expanded mint. Preserve the distinction between a forge and a domestic hearth.
 - Frontier and Dark Crown retain regional walls, larger camps, fitted tents, taller towers and aligned gates. Keep the protected oasis clear of the orrery. Use the crowned profile on Dark Lord heraldry.
-- The 21 outdoor defenses use the shared 200-unit margin (previously 160). Keep the original bonus strength. Apply regional edits by prop identity and enemy pack and home, preserving progression and avoiding respawns. Keep the v4 scenery ceiling at 640 per zone, independent of other collection limits. A fresh Dark Crown reached 540 in the reference run.
+- The 21 outdoor defenses use the shared 200-unit margin (previously 160). Keep the original bonus strength. Apply regional edits by prop identity and enemy pack and home, preserving progression and avoiding respawns. Keep the v4 scenery ceiling at 640 per zone, independent of other collection limits. The initial Dark Crown layout reached 540. Replanting against the finished roads produced 534 in the final reference run.
 
 ### Verification
 
 Local checks covered fortifications, regional fort art, crossings, Ironroot, coastal travel and approved-regions. Native Canvas matched the approved Lantern Shore day and night frames. Travel worked both ways in daylight and uncleared Wraiths blocked night departures. All three relocated crocodiles initiated attacks. Fresh and prior-branch saves for each region reloaded and stabilized on repeat restore. The new regression accepts 640 props and rejects 641.
+
+The follow-up keeps the legacy 2700-unit Greenwood fixture independent of the redesigned map. Mira can slide along one axis on a blocked diagonal. The two assigned escorts assemble with Cindermaw when the zone first generates. The remote return lane stays clear. Road checks use the actual gate openings, centerlines and service setbacks. The sprite catalog keeps its original keys while live regional drawing takes precedence. Keep both Canvas and Pixi lava highlights moving above the cooled crust.
 
 GitHub checks belong to each commit. Physical-device acceptance and a full campaign playthrough remain separate. Recheck shared files and regenerate the package when combining branches. Keep the separate interior work in #973 independent.
 
@@ -35,7 +37,7 @@ The owner also approved the second review with the inland wagon, adjoining playe
 
 Use the guardroom and lookout for the partly flooded military watchhouse at (2600,1720). It is the Reed Beast side dungeon, distinct from the Lantern Shore lighthouse and the Archive. Separate the boardwalk planks, caps and stringers while keeping the pier and route. Mangrove roots fork into the mud beneath uneven crowns. Millhaven’s creekside civic well was flagged separately and remains unchanged.
 
-Capture after actual travel from Greenwood with the same camera settings below at (350,1260), (350,900), (350,1540), (2600,1720), (1800,2560), (1000,2360) and (1420,2300). Local diagnostics exercised both travel directions, the Archive, Watchhouse and Treasury doors, street clearance and v4 restore. Retain main’s dev.316 version for this work. A combined release needs its own authorization and version.
+Capture after actual travel from Greenwood with the same camera settings below at (350,1260), (350,900), (350,1540), (2600,1720), (1800,2560), (1000,2360) and (1420,2300). Local diagnostics exercised both travel directions, the Archive, Watchhouse and Treasury doors, street clearance and v4 restore. The integrated PR now uses dev.317. A combined release needs its own authorization and version.
 
 ### Evidence and limits
 
@@ -51,7 +53,7 @@ Millhaven has wider river bends, a reshaped feeder creek and millpond, bank vege
 
 Use the fuller orchard crowns with muted foliage, Greenwood procedural shrubs and saplings, and three reusable habitat-based wildflower profiles. Existing dandelions remain. Keep the registered sprites for recovery. No new textures or per-frame random choices are needed.
 
-The initial fixed-time Canvas comparisons matched both approved crossings and the Millhaven overview, yard, mill and Barracks views. Bank revision 2 moves the workshop from (1416, 589) to (1416, 604) to clear Thornfang’s first woodland guide. Retain the original patrol, captive and waypoint behavior. Normal and Nightmare saves from the previous PR head restored to the new layout and reloaded consistently. All 25 NPC and service anchors matched. The guided placement methods from #965 (01c54097) accepted the preferred plot and all five fallback plots with earlier choices occupied. This is a placement check, not a complete tutorial playthrough.
+The initial fixed-time Canvas comparisons matched both approved crossings and the Millhaven overview, yard, mill and Barracks views. Bank revision 2 moves the workshop from (1416, 589) to (1416, 604) to clear Thornfang’s first woodland guide. Keep all eight patrol indices. The final hidden woodland guide now stops north of the expanded palisade. Normal and Nightmare saves from the previous PR head restored to the new layout and reloaded consistently. All 25 NPC and service anchors matched. The guided placement methods from #965 (01c54097) accepted the preferred plot and all five fallback plots with earlier choices occupied. This is a placement check, not a complete tutorial playthrough.
 
 ## Goblin swordsmen
 

@@ -13,12 +13,8 @@
           ["enemy-16",{"y":2710,"home":{"x":325,"y":2710}},"goblin",{"x":325,"y":2725},"stronghold-goblin-road-fort-0","goblin-road-fort"],
           ["enemy-17",{"x":465,"y":2780,"home":{"x":465,"y":2780}},"goblin",{"x":430,"y":2755},"stronghold-goblin-road-fort-0","goblin-road-fort"]
         ],
-        add: [
-          
-        ],
-        remove: [
-          
-        ]
+        add: [],
+        remove: []
       },
       props: {
         edit: [
@@ -65,21 +61,15 @@
           {"id":"stronghold-goblin-road-fort-wall-repair-17","r":24,"structure":"stockade","x":595,"y":3011.25,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":595,"y":2978.3333333333335},"b":{"x":595,"y":3044.1666666666665},"material":"stockade"}},
           {"id":"stronghold-goblin-road-fort-wall-repair-18","r":24,"structure":"stockade","x":595,"y":3077.0833333333335,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":595,"y":3044.166666666667},"b":{"x":595,"y":3110},"material":"stockade"}}
         ],
-        remove: [
-          
-        ]
+        remove: []
       },
       npcs: {
         edit: [
           ["goblin-camp",{"x":151,"y":2840,"bivouac":2}],
           ["mini-field-thorn",{"x":595,"y":2840,"portArt":"gate"}]
         ],
-        add: [
-          
-        ],
-        remove: [
-          
-        ]
+        add: [],
+        remove: []
       },
       footpaths: [
         [1,[{"x":750,"y":2850},{"x":595,"y":2840},{"x":365,"y":2840}]]
@@ -98,12 +88,8 @@
           ["enemy-55",{"x":2250,"y":1830,"home":{"x":2250,"y":1830}},"mireling",{"x":2454.1920892679364,"y":2473.642160299893},"march-pack-6",null],
           ["enemy-56",{"x":2210,"y":1895,"home":{"x":2210,"y":1895}},"mireling",{"x":2485.507820653572,"y":2387.2412244252},"march-pack-6",null]
         ],
-        add: [
-          
-        ],
-        remove: [
-          
-        ]
+        add: [],
+        remove: []
       },
       props: {
         edit: [
@@ -190,12 +176,8 @@
           ["outbound",{"x":1888,"y":2928}],
           ["night-site",{"x":2130,"y":2450,"portArt":"beacon"}]
         ],
-        add: [
-          
-        ],
-        remove: [
-          
-        ]
+        add: [],
+        remove: []
       },
       roads: [
         [2,[{"x":560,"y":1250},{"x":710,"y":1475},{"x":910,"y":1655},{"x":1015,"y":1780}]]
@@ -217,12 +199,8 @@
           ["enemy-119",{"x":2750,"y":2540,"home":{"x":2750,"y":2540}},"wolf",{"x":2794.5251836948037,"y":2605.189869886345},"highlands-pack-10",null],
           ["enemy-120",{"x":2875,"y":2640,"home":{"x":2875,"y":2640}},"wolf",{"x":2886.145695090655,"y":2658.424260091748},"highlands-pack-10",null]
         ],
-        add: [
-          
-        ],
-        remove: [
-          
-        ]
+        add: [],
+        remove: []
       },
       props: {
         edit: [
@@ -454,19 +432,15 @@
           ["entrance",{"x":3025,"y":2900,"portArt":"mine"}],
           ["ogre-hearth",{"x":759,"y":2952,"portArt":"fire"}]
         ],
-        add: [
-          
-        ],
-        remove: [
-          
-        ]
+        add: [],
+        remove: []
       },
       roads: [
-        [2,[{"x":430,"y":2410},{"x":750,"y":2410},{"x":1085,"y":2410}]],
+        [2,[{"x":430,"y":2410},{"x":750,"y":2410},{"x":970,"y":2440},{"x":1085,"y":2440}]],
         [5,[{"x":1130,"y":830},{"x":900,"y":1080},{"x":690,"y":1160},{"x":565,"y":1255}]],
-        [6,[{"x":2020,"y":800},{"x":2030,"y":560},{"x":2050,"y":427},{"x":2170,"y":330}]],
+        [6,[{"x":2020,"y":800},{"x":2030,"y":560}]],
         [7,[{"x":2820,"y":650},{"x":3030,"y":705},{"x":3210,"y":774},{"x":3290,"y":930},{"x":3290,"y":1365}]],
-        [8,[{"x":3290,"y":1365},{"x":3290,"y":1600},{"x":3240,"y":1785},{"x":3145,"y":1945},{"x":3135,"y":2140},{"x":3050,"y":2330},{"x":2900,"y":2485},{"x":2820,"y":2700},{"x":2850,"y":2850}]],
+        [8,[{"x":3290,"y":1365},{"x":3290,"y":1600},{"x":3240,"y":1785},{"x":3145,"y":1945},{"x":3135,"y":2140},{"x":3050,"y":2330},{"x":2875,"y":2375},{"x":2820,"y":2700},{"x":2850,"y":2850}]],
         [9,[{"x":1160,"y":2180},{"x":1400,"y":2180},{"x":1510,"y":2300},{"x":1650,"y":2300},{"x":1680,"y":2300},{"x":2110,"y":2300},{"x":2420,"y":2410},{"x":2660,"y":2610},{"x":2750,"y":2730},{"x":2850,"y":2850}]],
         [10,[{"x":750,"y":2410},{"x":730,"y":2640},{"x":790,"y":2800},{"x":880,"y":2840}]],
         [11,[{"x":790,"y":2800},{"x":1000,"y":2770},{"x":1190,"y":2810},{"x":1310,"y":2940},{"x":1850,"y":3000},{"x":2350,"y":3000},{"x":2670,"y":3040},{"x":2850,"y":2850}]],
@@ -496,12 +470,8 @@
           ["enemy-90",{"x":2810,"y":1170,"home":{"x":2810,"y":1170}},"archer",{"x":2832,"y":1314},"frontier-pack-13",null],
           ["enemy-91",{"x":2870,"y":1245,"home":{"x":2870,"y":1245}},"archer",{"x":2876,"y":1364},"frontier-pack-13",null]
         ],
-        add: [
-          
-        ],
-        remove: [
-          
-        ]
+        add: [],
+        remove: []
       },
       props: {
         edit: [
@@ -655,32 +625,26 @@
           {"id":"mini-wall-field-warlord-repair-56","r":24,"structure":"stonewall","x":2850,"y":1845,"works":{"tower":true,"roof":true,"scale":0.8453846153846154},"belt":"mini-wall-field-warlord-"},
           {"id":"warlord-pavilion","structure":"command-tent","x":2655,"y":1455,"r":22,"bivouac":2}
         ],
-        remove: [
-          
-        ]
+        remove: []
       },
       npcs: {
         edit: [
           ["entrance",{"x":2930,"y":2775}],
           ["cage-warlord",{"x":2470,"y":1440}],
           ["overlook",{"x":1840,"bivouac":1}],
-          ["checkpoint",{"x":2470,"y":1460,"bivouac":2}],
+          ["checkpoint",{"x":2410,"y":1460,"bivouac":2}],
           ["orc-bivouac",{"x":2000,"y":245,"bivouac":1}],
           ["mini-field-warlord",{"x":2240,"y":1590,"works":{"gate":true,"flip":false,"piers":true,"half":72.5}}]
         ],
-        add: [
-          
-        ],
-        remove: [
-          
-        ]
+        add: [],
+        remove: []
       },
       roads: [
         [0,[{"x":2575,"y":725},{"x":2920,"y":725},{"x":3075,"y":635},{"x":3100,"y":500}]],
         [1,[{"x":2575,"y":1590},{"x":2225,"y":1590}]],
         [2,[{"x":2575,"y":1590},{"x":2975,"y":1590},{"x":2975,"y":2375}]],
         [3,[{"x":2975,"y":2375},{"x":2975,"y":2575}]],
-        [4,[{"x":2225,"y":1590},{"x":1800,"y":1625},{"x":1720,"y":1720},{"x":1660,"y":1870},{"x":1595,"y":2075},{"x":1580,"y":2160}]],
+        [4,[{"x":2225,"y":1590},{"x":1800,"y":1625},{"x":1720,"y":1720},{"x":1570,"y":1840},{"x":1595,"y":2075},{"x":1580,"y":2160}]],
         [5,[{"x":2975,"y":2475},{"x":3000,"y":2480}]],
         [6,[{"x":1125,"y":1625},{"x":1075,"y":1725}]],
         [7,[{"x":1075,"y":1725},{"x":475,"y":1725},{"x":475,"y":1925}]],
@@ -730,12 +694,8 @@
           ["enemy-98",{"x":3560,"y":340,"home":{"x":3560,"y":340}},"ashbeast",{"x":3385.507820653572,"y":717.2412244252002},"crown-pack-12",null],
           ["enemy-99",{"x":3450,"y":295,"home":{"x":3450,"y":295}},"ashbeast",{"x":3418.331648245966,"y":829.9968473280819},"crown-pack-12",null]
         ],
-        add: [
-          
-        ],
-        remove: [
-          
-        ]
+        add: [],
+        remove: []
       },
       props: {
         edit: [
@@ -797,9 +757,11 @@
           ["crown-industrial-freight-east-cooling",{"x":3220,"y":680}],
           ["crown-industrial-freight-south-receiving",{"x":2430,"y":2220}],
           ["crown-industrial-freight-crystal-dispatch",{"x":1130,"y":2820}],
+          ["forest-1-10",{"x":1780,"y":1440}],
+          ["forest-1-23",{"x":1780,"y":1350}],
+          ["aesthetic-nature-78",{"x":1820,"y":1445}],
           ["east-service-water-tower",{"x":2890,"y":2670}],
-          ["cool-west-bank-heat-exchanger",{"x":1095,"y":895}],
-          ["crown-habitat-southern-fold-6",{"x":1810,"y":3530}],
+          ["cool-west-bank-heat-exchanger",{"x":1060,"y":895}],
           ["owner-occupied-light-ashbeast-roost-hold",{"x":1850,"y":3425}],
           ["owner-occupied-light-crown-toll-redoubt",{"x":3310,"y":1900}],
           ["settlement-major-8",{"x":116.66666666666666,"y":125,"works":{"length":78.33333333333333,"h":17,"d":11,"flip":false},"belt":"settlement-major-8"}],
@@ -960,25 +922,19 @@
           {"id":"stronghold-ashbeast-roost-hold-wall-repair-133","r":24,"structure":"stonewall","x":2220,"y":3170,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-ashbeast-roost-hold-wall-"},
           {"id":"stronghold-ashbeast-roost-hold-wall-repair-134","r":24,"structure":"stonewall","x":2220,"y":3640,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-ashbeast-roost-hold-wall-"}
         ],
-        remove: [
-          
-        ]
+        remove: []
       },
       npcs: {
         edit: [
-          ["board",{"x":520,"y":669}],
+          ["board",{"x":485,"y":669}],
           ["fortress-gate",{"x":3050,"y":3080}],
           ["crown-barracks",{"x":3350,"y":1390}]
         ],
-        add: [
-          
-        ],
-        remove: [
-          
-        ]
+        add: [],
+        remove: []
       },
       roads: [
-        [0,[{"x":2175,"y":975},{"x":2775,"y":975},{"x":3090,"y":1025},{"x":3575,"y":1025}]],
+        [0,[{"x":2175,"y":975},{"x":2775,"y":975},{"x":2925,"y":1025},{"x":3090,"y":1025},{"x":3575,"y":1025}]],
         [1,[{"x":3575,"y":1025},{"x":3575,"y":1600},{"x":3575,"y":2475}]],
         [2,[{"x":3575,"y":2475},{"x":3225,"y":2475},{"x":3225,"y":2875}]],
         [3,[{"x":3225,"y":2875},{"x":3225,"y":2990},{"x":3180,"y":3050},{"x":3130,"y":3080}]],
@@ -1003,6 +959,7 @@
   };
   function finishOutdoor(z, game) {
     const plan = outdoorWorks[z.id];
+    if (z.id === 'vale' && game.constructor.rules.greenwoodLayout?.version !== 2) return z;
     if (!plan || z.regionalWorks || !Array.isArray(z.props)) return z;
     const copy = value => JSON.parse(JSON.stringify(value));
     const removed = new Set(plan.props.remove);
@@ -1049,11 +1006,18 @@
       }
     }
     if (z.id === 'crown') {
-      z.crownTownPlacements = {...(z.crownTownPlacements || game.constructor.rules.crownSceneLayout.npcs), board:[520,669]};
+      z.crownTownPlacements = {...(z.crownTownPlacements || game.constructor.rules.crownSceneLayout.npcs), board:[485,669]};
     }
     for (const node of z.nodes || []) {
       if (node.id === 'tribute-march-lantern-cache') Object.assign(node,{x:2025,y:2685});
       if (node.id === 'tribute-frontier-overlook-cache') Object.assign(node,{x:1886.2132034355964,y:1991.2132034355964});
+    }
+    if (z.id === 'crown' && game.crownHabitat) {
+      // Replant the habitat against the final roads and walls, including
+      // the new lane through the southern fold. Preserve player-owned props.
+      z.props = z.props.filter(p => !p.id?.startsWith('crown-habitat-'));
+      delete z.crownHabitatVersion;
+      game.crownHabitat(z);
     }
     z.regionalWorks = 1;
     return z;
@@ -5023,6 +4987,15 @@
         this.authoredPlaces(z);
         this.migrateThornPatrol(z);
         this.migrateCinderInspection(z);
+        // Assemble the two assigned escorts beside the minister on first
+        // generation. A new curtain wall separates their former spawn pack.
+        if (z.id === 'crown') {
+          const guards = z.enemies.filter(e => e.veraEscort);
+          guards.forEach((guard, index) => {
+            const point = this.safe(2200 + (index ? 105 : -105), 1690, z.id);
+            Object.assign(guard, { x: point.x, y: point.y });
+          });
+        }
         this.clearStreetCorridors(z);
         this.regionalTravelSafety(z);
         this.environmentCoherence(z);

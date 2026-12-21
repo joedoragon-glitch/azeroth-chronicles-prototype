@@ -1481,6 +1481,9 @@
         let moved = false;
         if (this.clearSegment(entity, { x: nx, y: entity.y })) {
           entity.x = nx;
+          // Finish the slide on this axis. Joining both legs in one
+          // captive step cuts the blocked corner at a bridge landing.
+          if (entity.presentation === 'mobile-captive') return true;
           moved = true;
         }
         if (this.clearSegment(entity, { x: entity.x, y: ny })) {

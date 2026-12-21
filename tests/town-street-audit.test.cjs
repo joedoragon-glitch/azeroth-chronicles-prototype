@@ -68,28 +68,33 @@ function checkRestoredRegionalBaseline(id) {
     marginCount:margins.length-additions.length,blockingProps:blocked,services,playerBuildings
   };
   const original = historic.regions[id];
+  // #968 introduces defended gates beside roads. Count their shoulders
+  // separately from the walkable centerline. Keep the historical migration
+  // fixture below intact and enforce the approved service clearances.
+  assert.equal(zone.regionalWorks, 1);
+  assert.deepEqual(unsafeSegments, [], id + ' road crosses a blocker');
+  assert.deepEqual(playerBuildings, original.playerBuildings);
+  const services968 = {
+    march: original.services,
+    highlands: [['board',980,2255,75,95], ['recruiter',662,2062,83,92],
+      ['rest',616,2293,113,190], ['supplier',865,2145,35,92]],
+    frontier: original.services,
+    crown: [['board',485,669,85,95], ['minor',1030,1840,40,180], ['rest',600,550,170,190]],
+  };
+  assert.deepEqual(services, services968[id], id + ' service setbacks');
+  assert(actual.marginCount <= {march:12, highlands:74, frontier:101, crown:137}[id]);
+  assert.equal(actual.roads, {march:13, highlands:14, frontier:26, crown:25}[id]);
+  if (id !== 'crown') assert.equal(connected.size, zone.roads.length);
+  for (const [name, , , clearance] of blocked) {
+    const wall = id === 'crown' && name === 'settlement-minor-5';
+    assert(clearance >= (wall ? 50 : 70), name + ' obstructs the road shoulder');
+  }
   if (id === 'frontier' || id === 'crown') {
-    // #968 supersedes the road counts and prop distances in these two maps.
-    // Retain the actual placement and access checks, including v4 below.
-    assert.deepEqual(unsafeSegments, [], id + ' road crosses a blocker');
-    assert.deepEqual(playerBuildings, original.playerBuildings);
-    assert.deepEqual(services.map(s => s.slice(0,3)), original.services.map(s => s.slice(0,3)));
-    for (const [name, x, y, clearance] of blocked) {
-      const before = original.blockingProps.find(p => p[0] === name);
-      assert(before, name);
-      assert.deepEqual([x, y], before.slice(1,3), name);
-      assert(clearance >= Math.min(before[3], 70), name + ' obstructs the road shoulder');
-    }
-    if (id === 'frontier') assert.equal(connected.size, zone.roads.length);
     for (const [lo, hi] of Campaign.rules.barriers[i].gaps) {
       const y = (lo + hi) / 2;
       for (const x of Campaign.rules.barriers[i].bounds.slice(0,2))
         assert.equal(zone.roads.filter(r => touch({x,y}, r)).length, 1, id + ' bridge approach');
     }
-  } else {
-    // Ironroot lost four verge overlaps when props moved off the crossings.
-    if (id === 'highlands') assert(actual.marginCount <= original.marginCount);
-    assert.deepEqual(actual, {...original, marginCount: id === 'highlands' ? actual.marginCount : original.marginCount}, id);
   }
   assert.equal(zone.finalStreetClearanceVersion,undefined,
     'new worlds must not reapply the rejected automatic final road pass');

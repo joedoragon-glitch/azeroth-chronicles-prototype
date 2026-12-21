@@ -26,7 +26,7 @@
   })();
   const art_insignia = (() => {
     const exports={}
-    const profile=(c,x,y,s)=>{c.save();c.translate(x,y);c.scale(c.getTransform().a<0?-s:s,s);drawDarkLordProfile(c,true);c.restore()}
+    const profile=(c,x,y,s)=>{c.save();c.translate(x,y);c.scale(c.getTransform?.()?.a<0?-s:s,s);drawDarkLordProfile(c,true);c.restore()}
     exports.profile=profile
     exports.shield=(c,f,h,s=1)=>{
      const v=(x,y)=>f(x*s,h+y*s)
@@ -26455,7 +26455,7 @@
       lines.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, color, width });
     };
     const strip = (kind, x1, x2, y1, y2, banks = null) => {
-      if (kind!=='water' || y2<=y1)return;
+      if ((kind !== 'water' && kind !== 'lava') || y2 <= y1) return;
       const water = kind === 'water';
       for (let y = y1 + 24; y < y2 - 8; y += water ? 62 : 48) {
         // Original bridge decks cover the channel in these authored gaps.
@@ -26796,7 +26796,20 @@ function havenBanks(ctx,screen,poly,line,visible){
         greenwoodShore = water && region === 0 && R.greenwoodLayout?.version === 2,
         width = x2 - x1,
         bank = water ? (region === 1 ? '#677561' : '#64725a') : lava ? '#54413e' : '#726c5d';
-      if(lava)return art_molten(poly,banks,x1,x2,y1,y2)
+      if (lava) {
+        art_molten(poly, banks, x1, x2, y1, y2);
+        // Use the same moving filaments as the live Pixi overlay.
+        if (!omitTerrainMotion) for (let y = y1 + 24; y < y2 - 8; y += 48) {
+          const [lo, hi] = banks ? banks(y) : [x1, x2];
+          if (!visible({ x: (lo + hi) / 2, y })) continue;
+          const seed = Math.abs(Math.floor(y * 13 + region * 47));
+          const mid = lo + (hi - lo) * (0.4 + (seed % 3) * 0.08);
+          const bend = { x: mid + 8, y: y + 11 + Math.sin(time * 1.3 + y * 0.035) * 3 };
+          line({ x: mid - 10, y }, bend, '#ffd076', 2);
+          line(bend, { x: mid - 4, y: y + 27 }, '#ed963f', 1.5);
+        }
+        return;
+      }
       const ribbon = (inset, color, material = null) => {
         if (!banks) return rect(x1 + inset, x2 - inset, y1, y2, color, material);
         const left = [],
