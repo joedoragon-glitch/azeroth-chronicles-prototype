@@ -31,8 +31,9 @@ for (const message of messages) {
   assert(dictionary[message].length > 0 && dictionary[message] !== message,
     'Recall text has an actual Spanish translation: ' + message);
 }
-const tutorial = 'Recalled!\\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\\nPress Recall again to cancel early; the button shows when it is active.\\n\\nNext: your first Barracks.';
-assert(menus.includes(tutorial), 'updated tutorial uses the timed-Recall text');
-assert(app.includes("'" + tutorial + "':"), 'Spanish dictionary owns the updated tutorial key');
+const tutorial = 'Use Recall to bring your companions back. They defend you for five seconds. Use Recall again to end the order early.';
+const engine = fs.readFileSync(path.join(root, 'src/prototype/engine.js'), 'utf8');
+assert(engine.includes(tutorial), 'current tutorial uses the five-second Recall instruction');
+assert(app.includes("'" + tutorial + "':"), 'Spanish dictionary owns the current tutorial key');
 assert(app.includes('¡Reagrupados!'), 'updated tutorial has Spanish authored text');
-console.log('PASS timed Recall feedback and tutorial have explicit Spanish translations');
+console.log('PASS timed Recall feedback and current tutorial have explicit Spanish translations');

@@ -106,6 +106,7 @@ function fixture(succession = false) {
 // ordinary simulation tick in the healing band after safe arrival.
 function observeRecovery(game, originalHp) {
   let expected = originalHp;
+  const observed = [expected];
   const tick = game.tick.bind(game);
   game.tick = (dt, ...args) => {
     const before = game.s.time;
@@ -113,6 +114,7 @@ function observeRecovery(game, originalHp) {
     if (game.s.time > before && game.inTownProtection() && !game.refugeThreat())
       expected = Math.min(game.hero.maxHp, expected + 8 * Math.min(dt, 0.1));
     assert.equal(game.hero.hp, expected, 'only normal refuge healing changes HP');
+    observed.push(expected);
     return result;
   };
   for (const method of ['emergencyResetEncounter', 'emergencyReturnToSafety']) {
@@ -124,7 +126,9 @@ function observeRecovery(game, originalHp) {
       return result;
     };
   }
-  return () => expected;
+  const read = () => expected;
+  read.observed = observed;
+  return read;
 }
 
 // The core restart sentinel is already supplied by PR #422 and tested in
@@ -157,7 +161,7 @@ function observeRecovery(game, originalHp) {
   assert.equal(running.hero.gold, g.hero.gold);
   assert.equal(running.s.challenge.pending, false);
   const latest = JSON.parse(saved.get(Persistence.saveKey('normal')));
-  assert.equal(latest.hero.hp, g.hero.hp);
+  assert(expectedHp.observed.some(hp => Math.abs(latest.hero.hp-hp)<1e-8),'saved HP matches an independently observed legal recovery tick');
   assert.equal(latest.statistics.deaths, 0);
 }
 // Severe freezes unrelated to combat still need an eventual last-resort

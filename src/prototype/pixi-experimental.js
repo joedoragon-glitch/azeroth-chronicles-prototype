@@ -114,6 +114,9 @@
     function add(entities, kind) {
       for (const entity of entities || []) {
         if (kind === 'enemy' && entity.hp <= 0) continue;
+        // Estate beds and paths are painted by the shared terrain pass.
+        // They have no independent actor pixels to bake or upload.
+        if (kind === 'prop' && ['bed', 'paths'].includes(entity.gardenAsset)) continue;
         // A ferry's reachable boarding point is not its displayed hull.
         // Use the canonical Canvas presentation for visual culling/grounding
         // but never change transport coordinates, interactions or save state.

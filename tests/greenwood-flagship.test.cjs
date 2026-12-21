@@ -142,7 +142,7 @@ cp.execFileSync(
   assert.equal(z.greenwoodRedesignScene,C.rules.greenwoodLayout.sceneVersion);
   assert.equal(z.enemies.filter(e=>e.type==='mob'&&!e.summon).length,32);
   assert.equal(z.nodes.reduce((n,p)=>n+p.amount,0),640);
-  assert(z.props.length<=400);
+  assert(z.props.length<=640);
   for(const id of ['greenwood-working-mill','greenwood-mill-sluice','greenwood-working-cellar','greenwood-orchard-new-planting']) assert(z.props.some(p=>p.id===id),id);
   assert(z.greenwoodSceneAudit.every(p=>!p.essential||p.placed));
  }

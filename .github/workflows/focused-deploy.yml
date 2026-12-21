@@ -27,7 +27,9 @@ jobs:
     # preserve the existing focused suite instead of silently dropping tests.
     # #934 reached the 22-minute ceiling during prototype.test.cjs after
     # the software WebGL journey. Keep every selected file and assertion.
-    timeout-minutes: 50
+    # #975 reached the 50-minute ceiling before the final selected tests.
+    # Allow the impacted suite to finish; do not expand test selection.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:

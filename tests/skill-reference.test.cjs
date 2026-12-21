@@ -346,15 +346,15 @@ for (const rank of [1, 4, 8])
         near(metric(charged, charged ? 'duration' : 'weakenDuration'), duration);
         near(metric(charged, 'cooldown'), (charged ? 7 : 3) * ratio);
         assert(g.skillReady(6, charged));
-        const before = e.hp;
+        const before = g.targetHp(e);
         assert(g.cast(6, e.id, charged));
         if (charged) {
-          near(before - e.hp, damage);
+          near(before - g.targetHp(e), g.enemyDamageAfterArmor(e, damage));
           near(metric(true, 'antiHeal'), 30 + 10 * (rank - 1));
           near(metric(true, 'dot'), 5 + 3 * (rank - 1) / 7);
           assert(g.rogueEnemyWithered(e));
         } else {
-          near(before - e.hp, damage);
+          near(before - g.targetHp(e), g.enemyDamageAfterArmor(e, damage));
           near(g.hero.haste, 2 + 0.2 * (rank - 1));
           near(g.weakenState(e).until - g.s.time, duration);
           near(g.hero.x, e.x - 50);

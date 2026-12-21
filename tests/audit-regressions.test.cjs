@@ -116,9 +116,10 @@ test('F37 all normal and TRUE boss families preserve warnings and authored area 
   for(const def of C.data.bosses)for(const form of ['normal','true']){
     const c=fresh();
     if(def.id==='cindermaw')c.enter('crown');
-    const e=c.bossEnemy(def,form,def.id==='cindermaw'?{x:1300,y:1000}:{x:1100,y:1250});
+    const e=c.bossEnemy(def,form,def.id==='cindermaw'?{x:2260,y:1750}:{x:1100,y:1250});
     c.zone().enemies=[e];c.s.party=[];c.line=()=>true;
-    Object.assign(c.hero,{x:e.x+160,y:e.y,maxHp:100000,hp:100000});
+    Object.assign(c.hero,{...c.safe(e.x+(def.id==='cindermaw'?70:160),e.y),maxHp:100000,hp:100000});
+    if(def.id==='cindermaw') assert(c.cinderGapPlan(e,c.hero),'native Cordon fixture has two legal exits');
     for(let i=0;i<R.attacks[def.id].length;i++){
       const plan=R.attacks[def.id][i];
       assert(c.startAttack(e,c.hero,i),def.id+' '+form+' explicit move can begin');

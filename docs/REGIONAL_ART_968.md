@@ -4,7 +4,7 @@ Combined integration: #975 contains the approved Part A checkpoint e053caa4 and 
 
 ## Part A · combined release input · 21 December 2026
 
-The approved game changes stop at [aaabcbef](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/aaabcbef9bcf4c1d2e7ee00a4824a08388a7740c). This is a source for [combined draft #975](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/975), still awaiting integration at 48241373. Do not merge or publish. The review handoff for [Part B, issue #980](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/980) starts with Reed Beasts. Part B is separate from the broader deferred redesign in #973.
+The approved game changes stop at [aaabcbef](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/aaabcbef9bcf4c1d2e7ee00a4824a08388a7740c). This is a source for [combined draft #975](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/975), integrated at dev.327 (the earlier 48241373 checkpoint was before integration). Do not merge or publish. The review handoff for [Part B, issue #980](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/980) starts with Reed Beasts. Part B is separate from the broader deferred redesign in #973.
 
 The owner rejected the Mirejaw and Mireling character preview. Leave the existing boss, Mirelings, spitters, guards, Direjaw, equipment and cage position intact. The accepted Watchhouse and Treasury interiors and all 11 regional supply crates with bags stay in Part A. Earlier instructions excluding the targeted Treasury work are superseded. No new placement, dialogue, combat or art changes are authorized by this checkpoint.
 

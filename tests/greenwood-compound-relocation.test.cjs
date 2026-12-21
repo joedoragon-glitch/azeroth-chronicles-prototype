@@ -19,7 +19,18 @@ for(const mode of ['normal','nightmare']){
  const a=path[j-1],b=path[j];assert(!g.blocked(a.x+(b.x-a.x)*i/10,a.y+(b.y-a.y)*i/10,'vale',30));
  }
  assert.equal(z.props.filter(p=>p.gardenAsset==='bed'&&p.formal).length,4);
- assert.equal(z.props.filter(p=>p.gardenAsset==='gate').length,2);
+ const gates=z.props.filter(p=>p.gardenAsset==='gate');
+ assert.equal(gates.length,2);
+ for(const gate of gates) assert(!g.blocked(gate.x,gate.y,'vale',15),'both garden gates are walkable');
+ for(const tree of z.props.filter(p=>p.id.startsWith('garden-formal-tree-'))) {
+   assert(tree.r>0&&!tree.decorative);
+   assert(g.blocked(tree.x,tree.y,'vale',15),'formal specimens remain physical obstacles');
+ }
+ const gardenRoute=g.route(gates[0],gates[1]);
+ assert(gardenRoute.length&&Math.hypot(gardenRoute.at(-1).x-gates[1].x,gardenRoute.at(-1).y-gates[1].y)<1);
+ const crypt=z.npcs.find(n=>n.family==='crypt');
+ const cryptRoute=g.route(gates[0],crypt);
+ assert(cryptRoute.length&&Math.hypot(cryptRoute.at(-1).x-crypt.x,cryptRoute.at(-1).y-crypt.y)<1,'garden route reaches Crypt');
  assert.equal(z.props.filter(p=>p.id.startsWith('stronghold-skeleton-watch-')).length,0);
  assert.equal(z.nodes.reduce((s,n)=>s+n.amount,0),640);
  assert.equal(g.questDefs().find(q=>q.id==='quest-0').clear,undefined);

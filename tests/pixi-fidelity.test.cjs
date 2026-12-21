@@ -378,6 +378,11 @@ game.props = [
     structure: 'lumber-pile',
   },
 ];
+// Ground-only estate records must not become blank procedural actor textures.
+game.props.push(
+  { id: 'garden-nursery', x: game.hero.x, y: game.hero.y, gardenAsset: 'bed', decorative: true },
+  { id: 'garden-paths', x: game.hero.x, y: game.hero.y, gardenAsset: 'paths', decorative: true },
+);
 const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
 (async () => {
   assert.equal(gpu.status().deviceGraphics, null, 'reading status before startup never probes GPU');

@@ -17,7 +17,12 @@ for (const row of manifest.rows.filter((r) => r.fixture)) {
   assert.equal(JSON.stringify(original), copy, 'original old-engine export remains unchanged');
   assert.equal(c.hero.class, original.hero.class);
   assert.equal(c.s.mode, original.mode);
-  assert.equal(c.hero.gold, original.hero.gold);
+  // #977 separates Mira's rescue from the Treasury yard: the historical
+  // fixtures already have the lawful rescue but had not earned quest-0.
+  assert(original.rescued.thorn && original.normal.thorn);
+  assert(!original.quests?.['quest-0']?.paid);
+  assert(c.s.quests['quest-0'].paid);
+  assert.equal(c.hero.gold, original.hero.gold + 45);
   assert.equal(c.hero.weapon, 4);
   assert.equal(c.hero.armorTier, 4);
   assert.deepEqual(c.hero.reforges, original.hero.reforges);

@@ -139,7 +139,7 @@ for (const language of ['en', 'es']) {
   assert.equal(h.queue().length, 16);
   assert(h.ui.get('status').textContent.includes('Queue full'), 'explicit capacity rejection');
   h.ui.get('menu-button').click();
-  assert.equal(h.queue().length, 0, 'opening a menu visibly cancels transient requests');
+  assert.equal(h.queue().length, 16, 'opening a menu pauses transient requests without losing the queue');
 }
 {
   const h = arena('en', 'paladin');

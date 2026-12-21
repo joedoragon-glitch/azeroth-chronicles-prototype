@@ -225,7 +225,7 @@ for (const [file, needles] of [
     'drawArenaBoundary();',
   ]],
   ['src/prototype/pixi-experimental.js', [
-    "if (game.s.mode !== 'arena') add(zone.props, 'prop')",
+    "if (game.s.mode !== 'arena') {\n      add(zone.props, 'prop')",
     "if (game.s.mode !== 'arena') add(zone.buildings, 'building')",
     "scene.setSolidBackground(0x000000",
   ]],

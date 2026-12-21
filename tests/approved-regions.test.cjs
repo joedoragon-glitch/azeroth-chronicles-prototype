@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine');
 const g = new Campaign('normal', 'mage', () => 0.73);
-const expected = { vale: 2, march: 4, highlands: 4, frontier: 4, crown: 7 };
+const expected = { vale: 3, march: 4, highlands: 4, frontier: 4, crown: 7 };
 for (const [id, count] of Object.entries(expected)) {
   g.enter(id);
   const z = g.zone();

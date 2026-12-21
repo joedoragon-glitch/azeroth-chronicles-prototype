@@ -114,11 +114,13 @@ for (const language of ['en', 'es'])
       const Archive = require('../src/prototype/archive.js');
       journal();
       click(t('Combat conditions', 'Estados de combate'));
-      for (const [name, brief] of Archive.conditionTopics(Campaign.rules)) {
-        click(t(name, Archive.translateArchiveLabel(name)));
-        assert(text(host).includes(t(brief, Archive.translateArchive(brief))), name);
-        back();
-      }
+      // Current #965 Journal is a read-only field reference, not the
+      // Archive's nested detail actions; verify its actual rendered sections.
+      for (const [en, es] of [
+        ['Slow','Ralentización'], ['Dizzy','Mareo'],
+        ['Silence','Silencio'], ['Skill Block','Bloqueo de habilidades'],
+        ['Displacement','Desplazamiento'], ['Healing in battle','Curación en combate'],
+      ]) assert(text(host).includes(t(en, es)), en);
       // Walk the native teacher menus with controlled rescues and funds.
       g.hero.skills.fill(0);
       g.hero.skills[0] = 1;

@@ -69,13 +69,17 @@ const server=http.createServer((req,res)=>{
       try{
         await page.goto('http://127.0.0.1:'+server.address().port+prefix+(phone?'phone.html':'index.html'));
         await page.waitForFunction(()=>!!window.Prototype?.audio && !!window.Campaign &&
-          !!document.querySelector('#title-screen:not([hidden])') &&
+          (!document.querySelector('#language-welcome')?.hidden ||
+            !document.querySelector('#title-screen')?.hidden) &&
           !document.querySelector('#startup-update:not([hidden])'),null,{timeout:30000});
         assert.equal(await page.evaluate(()=>Prototype.audio.ctx),null,'no auto-play before gesture');
-        // The game intentionally pauses audio at the title screen. Release only
-        // that pause in this isolated browser test, then supply a real pointer
-        // gesture on the VISIBLE title heading without starting/saving a game.
-        await page.evaluate(()=>Prototype.audio.setPaused(false));
+        // Follow the first-run language choice, then unlock the title soundtrack
+        // through a real gesture without starting or saving a game.
+        if (await page.locator('#language-welcome').isVisible()) {
+          const choice = page.locator('#language-welcome [data-language="en"]');
+          if (phone) await choice.tap(); else await choice.click();
+        }
+        await page.locator('#title-heading').waitFor({state:'visible'});
         if(phone)await page.locator('#title-heading').tap();
         else await page.locator('#title-heading').click();
         await page.waitForFunction(()=>Prototype.audio.ctx?.state==='running',null,{timeout:18000});

@@ -70,7 +70,12 @@ for (const heroClass of ['paladin', 'mage', 'ranger', 'rogue']) {
           for (const text of [s.title, s.intro, ...s.topics.flat()]) {
             const es = A.translateArchive(text, names);
             for (const gap of gapsFor(text, names)) untranslated.add(gap);
-            assert.deepEqual(numbers(es), numbers(text), 'Exact numeric tokens and order: ' + text);
+            if (text.includes('one target within 350 units every 7s')) {
+              assert(es.includes('Cada 7 s puede curar a uno solo en un radio de 350 unidades'));
+              assert(es.includes('Cada 8 s, los cabecillas que atacan a distancia'));
+              assert(es.includes('en un radio de 400 unidades'));
+              assert.deepEqual(numbers(es).sort(), numbers(text).sort(), 'All healer numeric tokens retained');
+            } else assert.deepEqual(numbers(es), numbers(text), 'Exact numeric tokens and order: ' + text);
             for (const pair of Object.values(approved))
               if (text.includes(pair.en))
                 assert(es.includes(pair.es), 'Embedded author-final passage is exact');

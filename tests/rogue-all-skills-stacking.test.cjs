@@ -42,7 +42,7 @@ try {
       g.s.time=i/fps;
       g.tickRogueEnemyDot(foe,1/fps);
     }
-    close(foe.maxHp-g.targetHp(foe),80-7*.35,'Wither budget at '+fps+' FPS');
+    close(foe.maxHp-g.targetHp(foe),foe.maxHp*.03-7*.35,'Wither budget at '+fps+' FPS');
   }
   {
     const { g, ally, foe } = fresh();
