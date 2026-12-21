@@ -1,7 +1,7 @@
 /* Original procedural hero foley. Uses the existing mixer, voice pool and cleanup. */
 (function (root) {
   'use strict';
-  // Paladin. Render each original mono layer once, at first use. Reuse the
+  // Render each original mono layer once, at first use. Reuse the
   // PCM across ranks, targets and mix changes. No decoder, fetch or timers.
   const rate = 24000;
   function forge(ctx, name) {
@@ -56,7 +56,67 @@
         layer(at + i * 9, length, lift, root * r, root * r * .997, .24 / (1 + i * .4)));
       air(at, length, lift, 2600, 900, .11);
     }
+    // Ranger. A short wood transient and detuned string sit under feather air.
+    // Keep the same materials on the heavy draw, with a slower limb rebound.
+    function draw(hz, mass) {
+      air(0, 52, 1, 3480, 720, .44);
+      layer(0, 105, 1, 362, 124, .45 * mass);
+      ring(4, hz, 270, .23, [1, 1.014, 2.02, 3.06]);
+      air(11, 165, 12, 2800, 490, .29);
+    }
+    function reed(at, hz, length, strength) {
+      layer(at, length, 18, hz * .967, hz, strength);
+      layer(at + 5, length, 25, hz * 2.01, hz * 2, strength * .22);
+      air(at, length, 21, hz * 3, hz * 1.4, strength * .46);
+    }
+    function wing(at) {
+      air(at, 143, 24, 1140, 180, .56);
+      air(at + 9, 91, 12, 2650, 590, .21);
+    }
+    function cry(at, hz) {
+      layer(at, 97, 23, hz * .77, hz, .16);
+      layer(at + 48, 435, 35, hz, hz * .49, .32);
+      layer(at + 52, 310, 29, hz * 2.04, hz * 1.24, .068);
+      air(at + 32, 332, 38, 3900, 980, .16);
+    }
     switch (name) {
+      case 'r:bow': draw(292,.83); break;
+      case 'r:songbow': draw(367,.94); ring(34,735,334,.11); break;
+      case 'r:wood': blow(0,178,.42); air(7,88,1,1640,400,.24); break;
+      case 'r:resonate': ring(0,367,662,.29,[1,1.5,2.004,3]); reed(57,551,490,.1); break;
+      case 'r:spool': draw(440,.8); air(16,247,27,840,3450,.33); break;
+      case 'r:silk': ring(0,659,462,.22,[1,2,3]); ring(59,988,357,.16); break;
+      case 'r:cut': air(0,71,1,4400,1250,.71); layer(2,171,2,1130,168,.4); blow(12,195,.48); break;
+      case 'r:wing': wing(0); wing(130); break;
+      case 'r:stoop': wing(0); cry(10,1670); break;
+      case 'r:talon': blow(0,188,.67); air(7,153,3,3140,590,.58); break;
+      case 'r:command': cry(0,1300); wing(200); wing(378); break;
+      case 'r:answer': air(0,98,7,3100,644,.6); blow(32,171,.54); ring(43,880,183,.19); break;
+      case 'r:pin-draw': draw(234,1); air(13,220,12,1700,225,.45); break;
+      case 'r:stake': blow(0,102,.72); ring(6,293,400,.2,[1,1.06,2.8]); layer(11,290,9,185,64,.37); break;
+      case 'r:volley': draw(323,1); for (const t of [15,34,62]) air(t,148,7,3600-t*22,445,.37); break;
+      case 'r:mend': reed(0,440,386,.24); reed(86,659,436,.22); ring(4,1320,340,.06); break;
+      case 'r:grove': wing(0); for (const [i,f] of [330,440,554,659].entries()) reed(44+i*66,f,540,.19); break;
+      case 'r:dew': ring(0,880,380,.17,[1,2.004,3]); break;
+      case 'r:slip': air(0,308,44,230,2580,.49); wing(94); layer(43,263,32,205,62,.44); break;
+      case 'r:call': reed(0,493,237,.24); reed(107,739,387,.31); blow(0,129,.28); break;
+      case 'r:pulse': draw(218,1.3); layer(70,169,3,132,68,.57); break;
+      case 'r:heart': blow(0,118,.55); blow(101,89,.41); ring(23,329,275,.14); break;
+      case 'r:loft': draw(247,1.22); air(20,279,58,530,3780,.6); break;
+      case 'r:shower': for(let i=0;i<7;i++){air(i*29,127,8,2860+i*90,453,.39); blow(88+i*29,104+i*21,.29);} break;
+      case 'r:ram': draw(172,1.45); air(18,152,18,640,170,.7); break;
+      case 'r:shove': blow(0,97,.8); air(29,248,29,1500,180,.58); break;
+      case 'r:leap': draw(330,.96); wing(15); air(28,293,34,370,2190,.31); break;
+      case 'r:land': blow(0,121,.56); air(18,166,7,1140,240,.36); break;
+      case 'r:lance': draw(215,1.25); layer(14,188,18,1670,357,.14); break;
+      case 'r:through': blow(0,179,.49); air(7,142,11,3610,760,.41); break;
+      case 'r:bodkin': draw(185,1.28); ring(12,774,230,.12); break;
+      case 'r:split': blow(0,142,.6); ring(2,580,230,.23); ring(34,408,308,.24); air(60,208,2,3000,600,.24); break;
+      case 'r:lesson': reed(0,294,660,.28); reed(112,440,585,.24); reed(211,587,614,.2); wing(0); break;
+      case 'r:breath': layer(0,226,7,159,69,.4); reed(59,440,448,.18); reed(160,880,515,.13); break;
+      case 'r:tension': air(0,312,63,394,1955,.45); layer(0,293,69,159,255,.26); break;
+      case 'r:nock': ring(0,440,205,.17,[1,1.5,2]); air(0,59,1,2200,620,.39); break;
+
       case 'cut': blade(0, 177, 650); break;
       case 'return': blade(0, 151, 865); air(7, 104, 10, 410, 1200, .44); break;
       case 'cross': blade(0, 228, 490); blade(64, 155, 990); break;
@@ -117,6 +177,79 @@
 
   // Each gameplay receipt contributes only its own sound. Movement and
   // contact arrive in the same simulation tick, so never delay damage foley.
+  // One sound per physical gesture. A volley shares a release, a pierce
+  // articulates each contact and a missed shot never plays a landed strike.
+  function ranger(audio, e) {
+    const ctx = audio.ctx, now = ctx.currentTime;
+    const quiet = now - audio.lastWarning < .4 ? .4 : 1;
+    function play(name, level = 1) {
+      if (audio.voices.size > 38 || !audio.reserveVoice(1) ||
+          !audio.allowSfx('ranger:' + name, now, name === 'through' ? .018 : name === 'shower' ? .22 : .065)) return;
+      const cache = audio.rangerBuffers ??= new Map();
+      if (!cache.has(name)) cache.set(name, forge(ctx, name === 'cancel' ? name : 'r:' + name));
+      const osc = ctx.createBufferSource(), gain = ctx.createGain();
+      osc.buffer = cache.get(name);
+      gain.gain.value = level * quiet;
+      if (e.pierceIndex && osc.playbackRate)
+        osc.playbackRate.value = 1.1 - .055 * Math.min(6, e.pierceIndex);
+      if (name === 'heart' && osc.playbackRate) osc.playbackRate.value = 1 - .19 * (e.wound || 0);
+      osc.connect(gain);
+      gain.connect(audio.buses.effects);
+      const voice = { osc, gain, bus: 'effects', score: null, priority: 1 };
+      audio.voices.add(voice);
+      osc.onended = () => {
+        osc.disconnect();
+        gain.disconnect();
+        audio.voices.delete(voice);
+      };
+      osc.start(now);
+    }
+    switch (e.type) {
+      case 'heroCharge':
+        if (e.stage === 'build') play('tension', .32);
+        if (e.stage === 'rise') play('tension', .19);
+        if (e.stage === 'ready') play('nock', .38);
+        if (e.stage === 'cancel') play('cancel', .28);
+        break;
+      case 'basicComboFinisher': play('resonate', .89); break;
+      case 'heroProjectileFlight':
+        if (e.slot === 1) play(e.silverThread ? 'spool' : e.resonant ? 'songbow' : 'bow', .76);
+        if (e.slot === 2) play(e.charged ? 'volley' : 'pin-draw');
+        if (e.slot === 5) play('pulse');
+        if (e.slot === 6) play(e.charged ? 'leap' : 'ram');
+        if (e.slot === 7) play(e.charged ? 'bodkin' : 'lance');
+        break;
+      case 'heroHawk':
+        if (e.phase === 'launch') play(e.slot === 8 ? 'command' : 'wing');
+        if (e.phase === 'impact' && e.landed !== false) play(e.slot === 8 ? 'stoop' : 'talon');
+        if (e.phase === 'retaliation') play('answer', .84);
+        break;
+      case 'threadBind': play('silk', .78); break;
+      case 'threadSnap': play('cut'); break;
+      case 'shadowPin': play('stake'); break;
+      case 'heroDisplace': if (e.effect === 'vault-land') play('land', .76); break;
+      case 'heroSkillCast': if (e.slot === 3) play(e.charged ? 'grove' : 'mend', .82); break;
+      case 'spell':
+        if (e.effect === 'lingering-care') play('dew', .36);
+        if (e.slot === 4) play('slip');
+        if (e.slot === 8) play(e.effect === 'last-breath' ? 'breath' : 'lesson');
+        break;
+      case 'chargedArea':
+        if (e.effect === 'companion-rally') play('call');
+        if (e.effect === 'arrow-rain') play('loft');
+        break;
+      case 'projectileImpact':
+        if (e.landed === false) break;
+        if (e.effect === 'arrow-rain') play('shower');
+        else if (e.armorBreak) play('split');
+        else if (e.pierceIndex) play('through', .8);
+        else if (e.wound != null) play('heart');
+        else if (e.slot === 6 && !e.charged) play('shove');
+        else if (e.slot !== 2 || e.charged) play('wood', .62);
+        break;
+    }
+  }
+
   function paladin(audio, e) {
     const ctx = audio.ctx, now = ctx.currentTime;
     const quiet = now - audio.lastWarning < .4 ? .4 : 1;
@@ -220,7 +353,8 @@
           (typeof require === 'function' ? require('./hero-presentation.js') : null);
         // The third sword stroke already includes the cross-cut tail.
         const finisher = e.class === 'paladin' && e.type === 'basicComboFinisher';
-        if (!finisher && !art?.owns(e)) return false;
+        const resonant = e.class === 'ranger' && e.type === 'basicComboFinisher';
+        if (!finisher && !resonant && !art?.owns(e)) return false;
         if (
           !this.ctx ||
           this.paused ||
@@ -236,7 +370,12 @@
           if (!finisher) paladin(this, e);
           return true;
         }
-        if (finisher) return false;
+        if (e.class === 'ranger' && (resonant || (e.slot >= 1 && e.slot <= 8)) &&
+            this.ctx.createBuffer && this.ctx.createBufferSource && this.ctx.createGain && this.buses?.effects) {
+          ranger(this, e);
+          return true;
+        }
+        if (finisher || resonant) return false;
         if (e.class === 'rogue' &&
           ['rogueBellBasic', 'rogueBellSkill1', 'rogueBellPerformance'].includes(e.type)) {
           // The hero shakes a small *jingle bell*, not a resonant handbell:

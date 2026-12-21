@@ -1184,7 +1184,7 @@
         return true;
       }
       countermandEvent(f, phase, to = f) {
-        this.event('heroHawk', { actor: 'hero', class: 'ranger', slot: 8, charged: true,
+        this.event('heroHawk', { wingTime: this.s.time, actor: 'hero', class: 'ranger', slot: 8, charged: true,
           phase, x: to.x, y: to.y, fromX: f.x, fromY: f.y, angle: f.angle,
           targetId: to.id ?? f.targetId });
       }
@@ -1743,7 +1743,7 @@
             const fraction = gap ? Math.min(1, step / gap) : 1;
             f.x += dx * fraction;
             f.y += dy * fraction;
-            this.event('heroHawk', {
+            this.event('heroHawk', { wingTime: this.s.time,
               actor: 'hero', class: 'ranger', slot: f.route === 'countermand' ? 8 : 1, charged: true, phase: 'flight', returning: true,
               x: f.x, y: f.y, fromX, fromY, angle: Math.atan2(dy, dx), targetId: f.targetId,
             });
@@ -1759,7 +1759,7 @@
             this.attackResetProtected(target) ||
             !this.tacticalDirectTargetable(target)
           ) {
-            this.event('heroHawk', {
+            this.event('heroHawk', { wingTime: this.s.time,
               actor: 'hero',
               class: 'ranger',
               slot: 1,
@@ -1776,7 +1776,7 @@
             available = Math.min((cfg.speed + (f.rank - 1) * cfg.speedStep) * dt, f.budget - f.traveled);
           f.elapsed += dt;
           if (gap > contact && available <= 0) {
-            this.event('heroHawk', {
+            this.event('heroHawk', { wingTime: this.s.time,
               actor: 'hero',
               class: 'ranger',
               slot: 1,
@@ -1800,7 +1800,7 @@
           f.x = next.x;
           f.y = next.y;
           f.traveled += travel;
-          this.event('heroHawk', {
+          this.event('heroHawk', { wingTime: this.s.time,
             actor: 'hero',
             class: 'ranger',
             slot: 1,
@@ -1830,7 +1830,7 @@
                     cfg.retreatLock + (f.rank - 1) * cfg.retreatStep,
                   )
                 : false;
-            this.event('heroHawk', {
+            this.event('heroHawk', { wingTime: this.s.time,
               actor: 'hero',
               class: 'ranger',
               slot: 1,
@@ -1846,7 +1846,7 @@
           }
           const alive = f.elapsed < cfg.lifetime && f.traveled < f.budget;
           if (!alive)
-            this.event('heroHawk', {
+            this.event('heroHawk', { wingTime: this.s.time,
               actor: 'hero',
               class: 'ranger',
               slot: 1,
@@ -3129,7 +3129,7 @@
               rank,
               budget: cfg.ranger.pathBudget + (rank - 1) * cfg.ranger.pathStep,
             });
-            this.event('heroHawk', {
+            this.event('heroHawk', { wingTime: this.s.time,
               actor: 'hero',
               class: 'ranger',
               slot: 1,
@@ -3341,7 +3341,8 @@
             for (const u of patients) {
               (u.supportEffects ||= []).push({ type: 'health', seconds: spec.seconds,
                 remaining: amount, ...(isCharged ? {} : { rangerTicks: spec.ticks, tickAmount: amount * .05 }) });
-              this.event('heal', { skillPresentation: true, x: u.x, y: u.y, resource: 'health',
+              this.event('heal', { skillPresentation: true, class: 'ranger', slot: 3, charged: isCharged,
+                x: u.x, y: u.y, resource: 'health',
                 fromX: this.hero.x, fromY: this.hero.y, target: u === this.hero ? 'hero' : u.id });
             }
             if (isCharged) this.event('chargedArea', {

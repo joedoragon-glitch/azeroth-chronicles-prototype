@@ -165,6 +165,7 @@
   ]);
   function owns(e) {
     return (
+      (e.type === 'heal' && e.skillPresentation && e.class === 'ranger' && e.slot === 3) ||
       [
         'heroSkillCast',
         'heroProjectileFlight',
@@ -217,10 +218,14 @@
             e.class === 'paladin' ? 0.36 : (e.travelSeconds || 0.625) + 0.08,
           );
       }
+      else if (e.type === 'heal' && e.class === 'ranger') emit('treatment', .82);
       else if (e.type === 'threadSnap') emit('thread-snap', .22);
       else if (e.type === 'threadBind' || e.type === 'shadowPin') continue;
-      else if (e.type === 'heroHawk' && (e.slot === 1 || e.slot === 8))
-        emit('skill1-hawk-' + e.phase, e.phase === 'flight' ? 0.13 : 0.28);
+      else if (e.type === 'heroHawk' && (e.slot === 1 || e.slot === 8)) {
+        // Keep the contact flash when the next frame replaces the bird.
+        if (e.phase === 'impact' && e.landed !== false) emit('talons', .32);
+        emit('skill1-hawk-' + e.phase, e.phase === 'flight' ? .13 : .28);
+      }
       else if (e.type === 'hawkRetreatInterrupted') {
         // Contact already shows the interruption marker; avoid duplicate flashes.
       } else if (e.type === 'skill1Tap') {
@@ -697,44 +702,64 @@
       ctx.quadraticCurveTo((q.x+p.x)/2, Math.min(p.y,q.y)-48, p.x,p.y);
       ctx.stroke();
     } else if (f.stage.startsWith('skill1-hawk-')) {
-      const p = screen(f),
-        a = f.angle || 0;
-      if (f.slot === 8) {
-        ctx.globalAlpha = fade * .3;
-        ctx.fillStyle = '#201922';
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y, 13, 5, a, 0, 2*Math.PI);
-        ctx.fill();
-      }
-      ctx.translate(p.x, p.y - (f.slot === 8 ? 28 : 12));
-      ctx.rotate(a);
-      ctx.globalAlpha = fade * (f.phase === 'expire' ? 0.25 : 0.9);
-      ctx.strokeStyle = f.phase === 'impact' ? '#f2ecb0' : '#d9e4ac';
-      ctx.fillStyle = '#b9d29f';
-      ctx.lineWidth = reduced ? 1.8 : 2.5;
-      if (f.phase === 'flight' && !reduced) {
-        const q = screen({ x: f.fromX ?? f.x, y: f.fromY ?? f.y });
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(q.x - p.x, q.y - p.y);
-        ctx.stroke();
-      }
-      // Original top-down angular raptor silhouette: head, swept wings,
-      // feathers and tapered tail, oriented in the actual chase direction.
+      const p = screen(f), a = f.angle || 0;
+      // Project heading as well as position. Banking is presentation only.
+      const ahead = screen({ x: f.x + Math.cos(a), y: f.y + Math.sin(a) });
+      const heading = Math.atan2(ahead.y - p.y, ahead.x - p.x);
+      const beat = reduced ? 0 : Math.sin((f.wingTime || 0) * 20);
+      const height = f.phase === 'impact' ? 12 : (f.slot === 8 ? 42 : 25) + beat * 2;
+      ctx.globalAlpha = fade * .32;
+      ctx.fillStyle = '#201922';
       ctx.beginPath();
-      ctx.moveTo(13, 0);
-      ctx.lineTo(5, -3);
-      ctx.quadraticCurveTo(-4, -17, -17, -18);
-      ctx.lineTo(-9, -6);
-      ctx.lineTo(-14, -2);
-      ctx.lineTo(-9, 0);
-      ctx.lineTo(-14, 2);
-      ctx.lineTo(-9, 6);
-      ctx.lineTo(-17, 18);
-      ctx.quadraticCurveTo(-4, 17, 5, 3);
+      ctx.ellipse(p.x, p.y, 9, 4, heading, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.translate(p.x, p.y - height);
+      ctx.rotate(heading);
+      ctx.globalAlpha = fade * (f.phase === 'expire' ? .25 : 1);
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = '#281f19';
+      for (const side of [-1,1]) {
+        ctx.save();
+        ctx.scale(1, side * (.88 + .23 * beat));
+        ctx.fillStyle = '#a86837';
+        ctx.beginPath();
+        ctx.moveTo(5, 0);
+        ctx.quadraticCurveTo(4, 10, -1, 14);
+        for (let k=0; k<4; k++) {
+          ctx.lineTo(-8-k*2.1+beat*3, 22-k*2.9);
+          ctx.lineTo(-5-k*1.7, 15-k*2.7);
+        }
+        ctx.lineTo(-6, 0);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#f5c778';
+        ctx.beginPath();
+        ctx.moveTo(4, 1);
+        ctx.quadraticCurveTo(3, 11, -6+beat*2, 16);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#744329';
+      ctx.beginPath();
+      ctx.moveTo(-3,0);
+      ctx.lineTo(-15,-5);
+      ctx.lineTo(-13,0);
+      ctx.lineTo(-15,5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = '#edce8b';
+      ctx.beginPath();
+      ctx.ellipse(0,0,9,3.3,0,0,Math.PI*2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff3cb';
+      ctx.beginPath();
+      ctx.arc(7,0,3,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#e6a640';
+      ctx.fillRect(9,-1,3,2);
       if (f.phase === 'impact') {
         ctx.strokeStyle = '#fff5bd';
         ctx.lineWidth = 2;
@@ -1047,6 +1072,42 @@
       ctx.restore();
       return;
     }
+    if (f.stage === 'talons' || f.stage === 'treatment') {
+      const q = screen(f), t = reduced ? .52 : 1 - f.life / f.max;
+      ctx.save();
+      ctx.translate(q.x,q.y);
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = Math.min(1, f.life * 4);
+      if (f.stage === 'talons') {
+        ctx.strokeStyle = '#ffe5a0';
+        ctx.lineWidth = 2.4 * (1 - .7*t);
+        for(let i=-1;i<=1;i++) {
+          ctx.beginPath();
+          ctx.moveTo(i*6+10-t*7, -32+t*9);
+          ctx.quadraticCurveTo(i*6+2,-10,i*6-5-t*9,-8+t*9);
+          ctx.stroke();
+        }
+      } else {
+        // A sprout opens at each admitted patient. No circle around unaffected allies.
+        ctx.fillStyle = '#8dffbf';
+        ctx.strokeStyle = '#e2ffb7';
+        ctx.lineWidth = 1.8;
+        for (const sign of [-1,1]) {
+          ctx.beginPath();
+          ctx.moveTo(0,3);
+          ctx.quadraticCurveTo(31*sign,0,sign*18,-31*t);
+          ctx.stroke();
+          for(let i=0;i<3;i++){
+            ctx.beginPath();
+            ctx.ellipse(sign*(17+4*Math.sin(5*t+i)), -t*33+i*7,5,2.2,sign*(t*2-i),0,2*Math.PI);
+            ctx.fill();
+          }
+        }
+        glyph(ctx,0,-34-9*t,'restore',7);
+      }
+      ctx.restore();
+      return;
+    }
     if (f.stage === 'thread-snap') {
       const q = screen(f), age = 1 - f.life / f.max;
       ctx.save();
@@ -1139,7 +1200,53 @@
       const physical = f.class === 'ranger';
       glyph(ctx, p.x, p.y - 15, physical ? 'repel' : f.motif, f.charged ? 8 : 5);
     } else if (f.stage === 'cast') {
-      if (f.projectileVolley && f.class === 'ranger') {
+      if (f.class === 'ranger' && (f.automaticBasic || (f.slot <= 2 && !(f.slot === 1 && f.charged)) ||
+          (f.slot >= 5 && f.slot <= 7)) && !f.projectileVolley) {
+        // A single flex and string rebound at the actual release point.
+        // Never draw a second arrow or an advance line to the target.
+        const up = f.slot === 5 && f.charged;
+        const q = screen({x:f.targetX ?? f.x, y:f.targetY ?? f.y});
+        const angle = up ? -1.57 : Math.atan2(q.y-p.y,q.x-p.x);
+        const tint = f.slot === 5 && !up ? '#ff97a2' : f.slot === 2 && !f.charged ?
+          '#ddadff' : f.slot === 1 && !f.automaticBasic ? '#e6f9ff' : '#ffe9a3';
+        ctx.save();
+        ctx.translate(p.x,p.y-15);
+        ctx.rotate(angle);
+        ctx.globalAlpha = .84 * (1-t);
+        ctx.strokeStyle = tint;
+        ctx.lineWidth = 1.6;
+        const x = 15 + 11*t;
+        ctx.beginPath();
+        ctx.moveTo(x-5,-18);
+        ctx.quadraticCurveTo(x+10,0,x-5,18);
+        ctx.stroke();
+        if (!reduced) {
+          const recoil = 10*Math.sin(t*10)*(1-t);
+          ctx.lineWidth = .9;
+          ctx.beginPath();
+          ctx.moveTo(x-5,-18);
+          ctx.lineTo(x-6+recoil,0);
+          ctx.lineTo(x-5,18);
+          ctx.stroke();
+          for(const sign of [-1,1]) {
+            ctx.beginPath();
+            ctx.moveTo(x+4,sign*3);
+            ctx.lineTo(x+13+t*12,sign*(5+t*8));
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      } else if (f.class === 'ranger' && f.slot === 4 && !f.charged) {
+        ctx.strokeStyle = '#ddb4ff';
+        for(const side of [-1,1]) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.quadraticCurveTo(p.x+side*42*t,p.y-6,p.x+side*18,p.y-45*t);
+          ctx.stroke();
+        }
+      } else if (f.class === 'ranger' && f.slot === 8 && f.charged) {
+        glyph(ctx,p.x,p.y-36,'hawk',10);
+      } else if (f.projectileVolley && f.class === 'ranger') {
         // A bow-release glint only. Real shafts are drawn by the projectile
         // renderer using the same coordinates as their collision segments.
         ctx.globalAlpha = fade * 0.55;
@@ -1185,6 +1292,28 @@
         ctx.globalAlpha *= 0.35;
         glyph(ctx, p.x, p.y - 12, 'shield', 6);
       } else {
+        if (f.class === 'ranger' && f.slot === 2 && f.charged) {
+          ctx.strokeStyle = '#ffdf8e';
+          for (let j=0;j<5;j++) {
+            const a = j * 2*Math.PI/5;
+            const r = 4+14*t;
+            line(ctx,{x:p.x+r*Math.cos(a),y:p.y-12+r*Math.sin(a)},
+              {x:p.x+(r+6)*Math.cos(a),y:p.y-12+(r+6)*Math.sin(a)});
+          }
+        }
+        if (f.class === 'ranger' && f.slot === 6 && !f.charged) {
+          const a = screen({x:f.x+f.directionX,y:f.y+f.directionY});
+          ctx.save();
+          ctx.translate(p.x,p.y-12);
+          ctx.rotate(Math.atan2(a.y-p.y,a.x-p.x));
+          ctx.strokeStyle = '#ffe4af';
+          for(let i=0;i<3;i++) {
+            ctx.beginPath();
+            ctx.arc(t*19-i*7,0,9+12*t,-1.22,1.22);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
         if (f.armorBreak) {
           ctx.save();
           ctx.translate(p.x, p.y - 14);
@@ -1258,6 +1387,23 @@
         ctx.beginPath();
         ctx.arc(p.x, y, 8 + (reduced ? 0 : 4 * t), 0, 2 * Math.PI);
         ctx.stroke();
+        ctx.restore();
+        return;
+      }
+      if (f.effect === 'party-heal' || f.effect === 'companion-rally') {
+        const rally = f.effect === 'companion-rally';
+        ctx.strokeStyle = rally ? '#ffe092' : '#b2ffce';
+        ctx.globalAlpha = fade * .8;
+        ctx.lineWidth = 2;
+        for (const sign of [-1,1]) {
+          ctx.beginPath();
+          ctx.ellipse(p.x,p.y,15+55*t,5+19*t,0,sign*1.57-1.35,sign*1.57+1.35);
+          ctx.stroke();
+          if (rally) for(let i=0;i<2;i++) {
+            const y=p.y-21-21*t-i*6;
+            line(ctx,{x:p.x+sign*9,y},{x:p.x,y:y-5});
+          }
+        }
         ctx.restore();
         return;
       }
@@ -1910,7 +2056,14 @@
       ctx.globalAlpha = .48;
       ctx.lineWidth = reduced ? 1 : 2;
       ctx.beginPath();
-      ctx.arc(center.x, center.y, field.radius, 0, Math.PI * 2);
+      // Sample the real world boundary in both the Canvas and Pixi overlay.
+      for(let k=0;k<=64;k++) {
+        const angle = k*Math.PI/32;
+        const q = screen({x:field.anchor.x+Math.cos(angle)*field.radius,
+          y:field.anchor.y+Math.sin(angle)*field.radius});
+        if (k) ctx.lineTo(q.x,q.y);
+        else ctx.moveTo(q.x,q.y);
+      }
       ctx.stroke();
       ctx.restore();
     }
@@ -1939,6 +2092,21 @@
         glyph(ctx, q.x + 15, q.y - 36, 'restore', 5);
       }
       ctx.restore();
+    }
+    if (game.hero.class === 'ranger') {
+      for(const u of [game.hero, ...game.s.party]) {
+        if (!(u.hp > 0) || u.active === false || !u.supportEffects?.length) continue;
+        const care = u.supportEffects.find(e => e.rangerTicks || e.lastBreath);
+        if (!care) continue;
+        const q = screen(u);
+        ctx.save();
+        ctx.strokeStyle = care.lastBreath ? '#ffe5a0' : '#aeffd4';
+        ctx.lineWidth = 1.6;
+        const beat = reduced ? .5 : (game.s.time * 1.3) % 1;
+        ctx.globalAlpha = care.lingering ? .48 : .85;
+        glyph(ctx, q.x+18, q.y-18-beat*7, 'restore', care.lingering ? 3 : 5);
+        ctx.restore();
+      }
     }
     if (game._armorBreaks) for (const enemy of game._armorBreaks.keys()) {
       const mark = game.activeArmorBreak(enemy);
