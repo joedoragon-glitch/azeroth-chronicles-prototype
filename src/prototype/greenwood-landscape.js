@@ -3969,22 +3969,50 @@ bed('unfinished-east',3060,2730,80,124,'unfinished');add('new-tree-east',3060,27
       const n=z.npcs.find(n=>n.id==='thorn-trailhead-'+i);
       if(n) Object.assign(n,{x,y,name:'Scout tracks · '+name});
     }
-    // Never put a newly built solid wall or planting over a saved occupant.
+    // Never put a solid over a player-owned construction, player, active
+    // combatant or captive. The pre-rebuild v4 layout can also place idle
+    // ordinary enemies against a new wall. Move only those blocked idle
+    // positions/homes to the nearest clear spot, preserving their identities.
     const prior=new Map(live.props.map(p=>[p.id,p]));
-    const occupants=[...live.buildings,...(game.zoneId==='vale'?[game.hero,...game.activeParty()]:[]),
-      ...z.enemies.filter(e=>e.hp>0),...z.npcs.filter(n=>n.presentation==='mobile-captive')];
-    for(const p of z.props) {
-      if(p.decorative||!p.r) continue;
-      const old=prior.get(p.id);
-      if(old&&JSON.stringify(old)===JSON.stringify(p)) continue;
-      if(occupants.some(a=>p.greenwoodWall
-        ? game.distanceToSegment(a,p.greenwoodWall.a,p.greenwoodWall.b)<(a.r||15)+5
-        : Math.hypot(a.x-p.x,a.y-p.y)<p.r+(a.r||15))) return live;
+    const solids=z.props.filter(p=>!p.decorative&&p.r);
+    const changed=solids.filter(p=>JSON.stringify(prior.get(p.id))!==JSON.stringify(p));
+    const overlaps=(a,p)=>p.greenwoodWall
+      ? game.distanceToSegment(a,p.greenwoodWall.a,p.greenwoodWall.b)<(a.r||15)+5
+      : Math.hypot(a.x-p.x,a.y-p.y)<p.r+(a.r||15);
+    const fixed=[...live.buildings,...(game.zoneId==='vale'?[game.hero,...game.activeParty()]:[]),
+      ...z.npcs.filter(n=>n.presentation==='mobile-captive')];
+    if(changed.some(p=>fixed.some(a=>overlaps(a,p)))) return live;
+    const clear=(a)=>a.x>55&&a.y>55&&a.x<3145&&a.y<3145&&
+      !solids.some(p=>overlaps(a,p))&&!fixed.some(p=>Math.hypot(a.x-p.x,a.y-p.y)<(a.r||15)+(p.r||15));
+    const nearby=(a)=>{
+      for(let r=20;r<=140;r+=20) for(let i=0;i<16;i++){
+        const angle=i*Math.PI/8,p={...a,x:a.x+r*Math.cos(angle),y:a.y+r*Math.sin(angle)};
+        if(clear(p))return {x:p.x,y:p.y};
+      }
+      return null;
+    };
+    for(const e of z.enemies.filter(e=>e.hp>0)){
+      const atBlocked=changed.some(p=>overlaps(e,p));
+      const homeBlocked=e.home&&changed.some(p=>overlaps({...e.home,r:e.r},p));
+      if(!atBlocked&&!homeBlocked)continue;
+      if(e.aggro||e.motion||e.telegraph||e.returning||e.type==='boss'||e.summon)return live;
+      if(atBlocked){const pos=nearby(e);if(!pos)return live;Object.assign(e,pos);}
+      if(homeBlocked){
+        const old=e.home,home=nearby({...old,r:e.r});if(!home)return live;e.home=home;
+        for(const p of Object.values(pending)) if(p.zone==='vale'&&p.base?.home&&
+          (p.base.id===e.id||Math.hypot(p.base.home.x-old.x,p.base.home.y-old.y)<1)){
+          p.base.home={...home};Object.assign(p.base,home);
+        }
+      }
+      for(const key of ['path','pathTarget','idleWanderTarget'])delete e[key];
     }
     if(z.props.length>640) return live;
     for (const k of ['props','npcs','enemies','nodes','roads','footpaths','greenwoodRoutes','greenwoodRoadKinds','minis','ownerDefensiveTraps','perimeters'])
       live[k]=z[k];
     game.s.pending=pending;
+    if(game.s.zone==='vale')for(const u of game.s.party.filter(u=>u.order?.id==='tribute-vale-woodland-cache')){
+      delete u.order.journey;game.clearGatheringIntent(u);
+    }
     live.greenwoodCompoundRevision=1;
     return live;
   }
