@@ -1,5 +1,11 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Immediate enemy ranged basics · 21 December 2026
+
+[Draft #979](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/979) implements the owner’s decision to remove mandatory aim. A ready hostile shooter with a legal target fires toward its current position in the same update. This includes hybrids in ranged stance, guards, summons and covering fire. A shot in flight keeps its direction. The owner deferred any new aimed skill. No prediction or homing was added.
+
+The implementation preserves the nominal interval by moving 0.35 s into post-shot recovery alongside the existing 1.15 s. Night and leader bonuses scale the full interval. Frenzy, captain and overtime modifiers still apply to their respective portions. Special preparations, projectile speeds, damage, healing priority and friendly attacks retain their existing rules. Check first-shot pressure in play. This entry supersedes prior basic-aim instructions.
+
 ## Leader Aura and armor · 20 December 2026
 
 [Draft #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) uses #965's native World probability of 20% and non-hero melee baseline of 0.75 seconds. Party starts at 10%. All four aura benefits coexist.
@@ -388,7 +394,7 @@ Joel adds area-of-effect enemy support healing to this same update, preserving t
 
 Joel revises the proposed small buff to +10% at night, rising with the same non-final normal/TRUE boss counter to +25%. The live rule is `1 + min(0.25, 0.10 + 0.0075 × nightPoints)`: zero / ten / twenty victories yield 1.10× / 1.175× / 1.25×. Apply to enemy combat walking (pursuit, retreat, mobile Rogue casting, support approach and regroup/escape travel) and melee/ranged basic attack cycles. Day and peace use 1×; Nightmare uses its existing nighttime condition.
 
-Keep aim/cast warnings and scripted charge/projectile speeds unchanged. Ranged recovery compensates for its unchanged aiming time so the complete basic shooting cycle receives the intended rate bonus. Healing's 10-second cooldown, Rogue reuse's 3-second cooldown, special/summon clocks, ordinary hero/companion speed, HP/damage multipliers, artwork and rendering remain unchanged. The numerical settings belong in `rules.balance.nightTempo`. No new save fields or new timer loop.
+Keep special cast warnings and scripted charge/projectile speeds unchanged. Under the December 21 amendment the entire ranged basic interval follows release and receives the intended rate bonus. Healing's 10-second cooldown, Rogue reuse's 3-second cooldown, special/summon clocks, ordinary hero/companion speed, HP/damage multipliers, artwork and rendering remain unchanged. The numerical settings belong in `rules.balance.nightTempo`. No new save fields or new timer loop.
 
 #### Friendly ranged evasion and rescued Neri · 20 October 2026
 
