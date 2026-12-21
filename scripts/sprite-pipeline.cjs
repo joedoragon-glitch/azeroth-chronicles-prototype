@@ -721,6 +721,22 @@ async function verifyExtra(extra, directory, sourceDirectory) {
   }
   return output;
 }
+// Historical raster records remain immutable and fully checked for provenance.
+// Their former canonical drawing is no longer the live representation.
+function retainedProceduralRevision(record, contract, retention, resolverHash) {
+  const entry = retention.revisions[record.key];
+  return Boolean(entry && retention.version === 1 &&
+    retention.resolverHash === resolverHash && contract &&
+    record.version === 2 && record.revision === entry.revision &&
+    record.canonHash === entry.canonHash &&
+    record.catalogHash === entry.catalogHash &&
+    record.catalogHash === contract.catalog.sourceHash &&
+    record.review?.reference === entry.reviewReference &&
+    JSON.stringify(record.runtime) === JSON.stringify(contract.runtime) &&
+    contract.currentDesign.selectedRepresentation === 'procedural' &&
+    contract.currentDesign.decision?.selectedRepresentation === 'procedural' &&
+    hash(Buffer.from(JSON.stringify(contract.currentDesign.decision))) === entry.decisionHash);
+}
 async function checkProduction(options = {}) {
   if (!options.transactionActive) Transactions.assertClean(root, 'sprites');
   const approved = json(path.join(root, 'tools/sprites/approved.json'));
@@ -733,12 +749,16 @@ async function checkProduction(options = {}) {
     unique = new Map(),
     prepared = contracts(),
     byKey = new Map(prepared.map((c) => [c.key, c]));
+  const retention = json(path.join(root, 'tools/sprites/retained-procedural-revisions.json'));
+  const resolverHash = hash(fs.readFileSync(path.join(root, 'src/prototype/sprites.js')));
+  const historical = (record, contract) => retainedProceduralRevision(record, contract, retention, resolverHash);
   // Report ALL obsolete approvals in a single read-only audit, not one at
   // a time. This does not approve new art, ignore provenance, or mutate bytes.
   const staleApprovals = Object.entries(approved.assets)
     .filter(([key, record]) => {
       if ((options.allowStaleKeys || []).includes(key)) return false;
       const contract = byKey.get(key);
+      if (historical(record, contract)) return false;
       return (
         !contract ||
         record.canonHash !==
@@ -753,7 +773,7 @@ async function checkProduction(options = {}) {
   );
   for (const [key, record] of Object.entries(approved.assets)) {
     const contract = byKey.get(key),
-      stale = (options.allowStaleKeys || []).includes(key);
+      stale = (options.allowStaleKeys || []).includes(key) || historical(record, contract);
     validateRecord(record, contract, true, stale);
     const report = await inspect(safeFile(path.join(root, 'assets/sprites'), record.output.file));
     const source = await inspect(
@@ -1631,6 +1651,7 @@ module.exports = {
   validateRaster,
   validateRecord,
   checkProduction,
+  retainedProceduralRevision,
   publish,
   rollback,
   recover,

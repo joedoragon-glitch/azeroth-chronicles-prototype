@@ -27,7 +27,7 @@
   ],
   "assets": {
     "transport:ferry": {
-      "traits": "Marches outbound only uses the procedural twin-hull ferry. Keep raster availability on the opposite shore. Owner-selected option 3: twin curved plank hulls, reed canopy, benches/open deck, blue-green trim, rope fenders, paired amber lamps and tan-hatted ferryman. Replace the old single-sail design; render at 216×108, exactly 50% larger than dev.136 in each dimension, with hull floating clear of timber.",
+      "traits": "Both live ferry directions use the procedural twin-hull ferry. Keep the historical raster available for gallery and rollback. Owner-selected option 3: twin curved plank hulls, reed canopy, benches/open deck, blue-green trim, rope fenders, paired amber lamps and tan-hatted ferryman. Replace the old single-sail design; render at 216×108, exactly 50% larger than dev.136 in each dimension, with hull floating clear of timber.",
       "decisionDocuments": [
         "docs/TIDAL_FERRY_DEV136.md",
         "docs/FERRY_SIZE_DEV137.md",

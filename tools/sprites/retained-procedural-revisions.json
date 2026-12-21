@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "reason": "Previously approved raster revisions retained for rollback after explicit procedural representation decisions; not new creative approvals.",
+  "resolverHash": "040d835695628824ca9235ed2ee69d88dbb7187d939c2ba65c855febf92f0a29",
+  "revisions": {
+    "ally:soldier": {
+      "revision": "7a16cd9557d539e981ae07400d061abd28762267c94fbb4f7734c20c82275999",
+      "canonHash": "d8c2a75fa477dba3246b32cc03763b6b449af5bf7306c5ec277e1facee5e9db0",
+      "catalogHash": "d6fc6aea04d1a2de02aae01b00b47c9f34cd2e77a855d81a469d0bb5d6d819d0",
+      "reviewReference": "https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/111",
+      "decisionHash": "d8df091a4ad847990c59ccaa750cecc9c94fe0b094daa37e10bf05a3f4b1c545"
+    },
+    "ally:archer": {
+      "revision": "adb076e275b5a572b1c86a7383b163f1237dae95d7fe3e258acd4a1a07cd3122",
+      "canonHash": "01765a711e27575ff3dfa9dceaa2d89a5546cd1f76e54eff0aa758915e511e0e",
+      "catalogHash": "4f00fbaff9ca24e2c4ee164c6c74ec7570465b7caaa132207d351427dd21cfaa",
+      "reviewReference": "https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/111",
+      "decisionHash": "c32dbedb24571f44cb4295bbeef7bac574119f5013be0a394e25d12a365275c4"
+    },
+    "prop:bush:vale": {
+      "revision": "596c1a99d3279db200c280e5300092b531ce24ae32a4e4ed675ea33050a3a1d2",
+      "canonHash": "02d63dc73cabb1c92eac92db93a72648c3e67b16e344933f886eb61ff1a81141",
+      "catalogHash": "3f58b47d332786e65b2f2e60a34b6c19cee2fe20af92309933dcd8d87a9a952b",
+      "reviewReference": "https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/160",
+      "decisionHash": "2604d98a16345886a77e5dd6af62e240690a1fbc3a79ff8fea8f7c890a0c2564"
+    },
+    "prop:wildflowers:vale": {
+      "revision": "c0af461f2f8e36aaeb8c6f52d1ef74115ceac8b4bebca897fbcae25080b85215",
+      "canonHash": "de37c144a21aebf5e8300cabcabccbe7f25136b2317efcd89e7d02847c3dc631",
+      "catalogHash": "c48954578fb68399057c6197eb21b1347506732aa7c117831fac56c0b988962e",
+      "reviewReference": "https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/160",
+      "decisionHash": "0f6d9c12f5b6ac11aff4c6e4d8bfc24190026f9376087ed99761c537b7d63a62"
+    },
+    "prop:sapling:vale": {
+      "revision": "bd136414543e34fef59d32d08b000a63dcfa295f6d7ed1df1b6530642a23d7b9",
+      "canonHash": "805121fce56544a064ff78ca3b542ad45bbe6df887e41265ad2711e93102ecca",
+      "catalogHash": "7d21702fb049025beb26507ebbcac5a681eed7957a37ae68b6b8c515b664269a",
+      "reviewReference": "https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/160",
+      "decisionHash": "38f248636dcee7528fcd4d3962db8398e5d653f626a6f33d6659d9720d8cd34b"
+    },
+    "prop:cattails:march": {
+      "revision": "e5386cbc94c6eb514108d7c80f1a161517761001f03c076665cbbde64794e916",
+      "canonHash": "83741aeef368f25fdb58c7c62810642c627bbe891a0b707979233c8f95a6595b",
+      "catalogHash": "0cf7508d5e0b04e32468218dc41414a60bba2d067008436b8fecadda94c2fb9d",
+      "reviewReference": "https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/160",
+      "decisionHash": "dfdad696e9aee976346d1ca94ad7a4b4802e3a4b148151fd053d595c083d7fbf"
+    },
+    "prop:driftwood:march": {
+      "revision": "ba48ece9997d384d6cf637f75d571338e807a3171654bbc1ef9f75cbd90e05a8",
+      "canonHash": "f34ebc2a1c950b500f08dfb2dcfed5513859458f6f21d04fc2b377799ad1de22",
+      "catalogHash": "1d1be69207657761c8b11a154096d74e9ec0bdc7c87c7faf14f6aa1d0c2909b1",
+      "reviewReference": "https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/160",
+      "decisionHash": "0f3aabe3c6a52c550005222969ae861315652e436fdb3f1d0cc38f24d661d334"
+    },
+    "prop:mangrove:march": {
+      "revision": "de4701ab1f1c9aae633b8c2290b82a26243f3bb81a5648124731ff7f63844c51",
+      "canonHash": "5f3e4b9a860cd76351f408f4b1d2c7409b6e0045345217f96dd34d9ddd38d8a8",
+      "catalogHash": "679761e9c9832573739d703fd32d6f788925654c743653f754a0e582bb0d430a",
+      "reviewReference": "https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/160",
+      "decisionHash": "ac9d107d814b02ed9d0fb3687add63ffa0c7e79643678b49314797502f02ee14"
+    },
+    "prop:marsh-bush:march": {
+      "revision": "103abdf77ef0ff90a35dec9e6c1aee1418099227f03547616dfefb22580a3f77",
+      "canonHash": "4a856d273901c109f696820c4d840cabaf620219917cedf7c673c962b44df17d",
+      "catalogHash": "e1fb219b4fae6e0de116f405c945a46638aeca0064a0f83422d9bb5efba7f108",
+      "reviewReference": "https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/160",
+      "decisionHash": "a3958dc460ff45e5c82c1eadda4637728b6ea4ffde46c0699e4a0f0c9fe23196"
+    },
+    "prop:mint-workbench:highlands": {
+      "revision": "12622ddd80a5b4ad6843b4c260ed0ea5b73e0a28a53346862dfeca3a3446c36d",
+      "canonHash": "735ba58e53a5c0aea887986b8a4c1b917f9b9883a28a3741ae4862a9258a2840",
+      "catalogHash": "c9efa7d447aad21a70136569d7c26ad56d89f78d614c273048a37ddc91432de9",
+      "reviewReference": "https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/125",
+      "decisionHash": "52d58e522385fbed7c2cb17c8b98c26866622fd6c9ef775070cadb9813e2f372"
+    },
+    "transport:ferry": {
+      "revision": "e426c0349b4ea4e25810e99def9942eeb6e216b888ad0cce0c3b8ac362d86df7",
+      "canonHash": "233161f746399a15dc19cb26716ca7c26b94727983910505ede6453e7c14738c",
+      "catalogHash": "f715b1810e9c6696869b51f3d23001f3f3a6d4d64774c0c506ecb9be4020b58d",
+      "reviewReference": "https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/373",
+      "decisionHash": "1940ec186faf84fbf183613aee7a71781d947bdaf5395354628e4c60fd55ea34"
+    }
+  }
+}

@@ -80,6 +80,11 @@ for (const mode of ['normal', 'nightmare'])
         }),
       );
       c.s.time += 0.05;
+      // This fixture deliberately disables the boss's attack clocks. Do not
+      // let that synthetic 12-second inactivity trigger legitimate encounter
+      // cancellation before the physical response travel budget expires.
+      // Owner disengagement is independently tested below.
+      e.noProgress = 0;
       c.updateEnemies(0.05);
       for (const id of admitted) {
         const u = c.zone().enemies.find((u) => u.id === id);

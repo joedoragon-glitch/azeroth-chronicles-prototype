@@ -1939,7 +1939,19 @@
               if (points.length > 64) points.splice(1, points.length - 64);
             }
           }
-          if (!this.rangedSegment(before, p)) {
+          // A fast targeted shot can cross the target and reach terrain behind
+          // it in one frame. Test obstruction only up to actual target contact,
+          // never beyond it. Misses still test the complete physical segment.
+          const meetsTarget = this.distanceToSegment(e, before, p) < flight.hitRadius;
+          let sweepEnd = p;
+          if (meetsTarget) {
+            const vx = p.x - before.x, vy = p.y - before.y;
+            const length2 = vx * vx + vy * vy;
+            const t = length2 > 0 ? Math.max(0, Math.min(1,
+              ((e.x - before.x) * vx + (e.y - before.y) * vy) / length2)) : 0;
+            sweepEnd = { x: before.x + t * vx, y: before.y + t * vy };
+          }
+          if (!this.rangedSegment(before, sweepEnd)) {
             if (p.source === 'hero')
               this.event('projectileImpact', {
                 actor: 'hero',
@@ -1957,7 +1969,7 @@
             this.s.projectiles.splice(this.s.projectiles.indexOf(p), 1);
             continue;
           }
-          if (this.distanceToSegment(e, before, p) < flight.hitRadius) {
+          if (meetsTarget) {
             // Royal Prerogative only redirects actual approaching projectiles
             // into an existing living Crown summon crossing the flight path.
             const guard =
@@ -1971,7 +1983,7 @@
                       unit.summon &&
                       unit.hp > 0 &&
                       dist(unit, e) < 165 &&
-                      this.distanceToSegment(unit, before, p) < 45 &&
+                      this.distanceToSegment(unit, before, sweepEnd) < 45 &&
                       this.line(unit, e),
                   )
                 : null;

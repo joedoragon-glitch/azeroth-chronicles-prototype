@@ -295,3 +295,5 @@ records that work's original baseline; draft PR #761 updates its night-bonus
 copy to recognize legally owned monsters without expanding Block to basic attacks.
 
 Owner-approved Rogue Skill 5 music fields now follow the Rogue instead of remaining at the casting point. Two independent active fields may overlap; line of sight, radius, pulse cadence and positional protection continue to apply. Their persistent gold/violet boundary is rendered by the shared Canvas overlay.
+
+Combined dev.330 projectile contact correction: targeted friendly projectiles sweep only to their actual contact point when crossing a target in one frame; terrain beyond it is not an obstruction, while terrain on the approach and complete missed-flight sweeps remain checked. The same contact segment limits Royal Prerogative interception. Existing flight speed, damage and control rules are unchanged.

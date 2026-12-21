@@ -6,6 +6,14 @@
 
 Ordinary ranged healers count pending recovery against destination HP. They check healing Ringleaders, bosses, captains, other Ringleaders, then regulars and guardians. Lowest HP fraction wins within a rank. In combat, the single requires below 60% for ordinary troops or below 70% for leaders. Idle ordinary troops may be topped off. Preserve the idle captain gate and combat-only boss treatment. The group trigger is inclusive at 90% for bosses, 70% for other leaders and 60% for ordinary troops. Cast it first, then reassess the single. No duplicate pulse of the same kind. Healing wins the next free action before a basic shot. Retain independent Hybrid Recovery, the existing captain and boss caster profiles and hostile-only line of sight. See [combat conditions](COMBAT_CONDITIONS_V09.md) for amounts.
 
+## Combined validation checkpoint · dev.330 · 21 December 2026
+
+Dev.329 exact head `f16a8e01`: nine applicable hosted workflows passed, including phone/desktop environmental audio, all four Pixi checks, PWA, menu, Sound Library and Greenwood; five skipped, focused run [50897317442](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50897317442) still underway at preparation. Those results are not final acceptance of this new revision.
+
+Fixed targeted friendly-projectile contact: terrain beyond the target in the same fast flight frame cannot negate an otherwise clear contact. Cindermaw ministry passes the eight actual contexts, transient cleanup, fatal boundaries and live-selector scenario locally. The native support fixture had disabled the boss's attacks for longer than its normal 12-second inactivity watchdog, which canceled the already joined responders and returned them home. Keep the genuine disengagement/cleanup tests and the original physical arrival, bounds, cap and home checks; isolate artificial inactivity in the travel-only fixture. Do not alter the production reset or movement rule. Ringleader Frenzy's fixture now isolates the leader from real new healing that restored it above the trigger threshold; no balance change. Guardian reinforcement cleanup at boss death uses the current dismissal behavior; the targeted dungeon cases pass.
+
+Eleven previously approved raster records now have an exact historical revision retention record because their current live representations are procedural. No new creative approval, image edit, or hash refresh. Preserve source/output provenance, registry correspondence, runtime contracts, rollback records and budgets; active raster canonical checks remain strict. The local artwork test confirms these eleven pass the retention identity check; the installed local Canvas/Sharp versions differ from the locked project versions, so the remaining strict canonical checks require GitHub's pinned environment. Both ferry directions use the live procedural hull; the historical raster remains registered. Full combined hosted validation is still required. No merge or publication authorized.
+
 ## Combined validation checkpoint · dev.329 · 21 December 2026
 
 Dev.328 exact head 9ee462da: eight applicable workflows completed successfully (including all four Pixi workflows, Greenwood real-scene review, PWA, menu and Sound Library); five skipped. Environmental audio [50894004847](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50894004847) passed desktop (21 actual campaign scenes) and failed phone initialization because the test queried game globals in the outer orientation wrapper. Use the actual phone game document, as the existing audio browser suite does. Focused [50894004664](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50894004664) was still running at this checkpoint; consult its exact result before new investigations.
@@ -430,8 +438,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.329 -->
-**Current code/build version:** `0.9.1+snapshot.dev.329` — combined draft, unpublished.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.330 -->
+**Current code/build version:** `0.9.1+snapshot.dev.330` — combined draft, unpublished.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -457,8 +465,8 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.329 draft** | Combined #975 with seven additional approved inputs; hosted validation pending. |
-| Build/cache version | **`0.9.1+snapshot.dev.329`** — unpublished | Keep the candidate separate from the live build. |
+| Source | **dev.330 draft** | Combined #975 with seven additional approved inputs; hosted validation pending. |
+| Build/cache version | **`0.9.1+snapshot.dev.330`** — unpublished | Keep the candidate separate from the live build. |
 | Focused automation | **Combined draft** | Use the checks for the current combined commit. |
 | GitHub Pages publication | **dev.316 deployment verified** | [Pages run](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50525011251) and public response checks. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
