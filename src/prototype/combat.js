@@ -739,7 +739,7 @@
       tacticalLocalSupport(e) {
         // Preserve every live eligibility test without allocating a roster.
         let count = 0;
-        for (const ally of this.zone().enemies)
+        for (const ally of this.liveZone().enemies)
           if (
             ally.hp > 0 &&
             !ally.neutral &&
@@ -1701,11 +1701,19 @@
               if (terrainFraction === Infinity) terrainFraction = 0;
             }
             const radius = p.hitRadius ?? (p.style === 'cargo' ? 34 : 22);
-            const victim = (hostileTargets ||= this.combatTargets()).find(
-              (u) =>
-                this.distanceToSegment(u, before, p) < radius &&
-                sweptCircleEntry(u, before, p, radius) < terrainFraction,
-            );
+            // Party roster order is not contact order. At high missile speeds
+            // one swept step can cross the front companion and the rear hero.
+            // Resolve the earliest legal circle intersection ahead of terrain;
+            // keep original roster priority only for exactly tied contacts.
+            let victim = null, firstContact = terrainFraction;
+            for (const u of (hostileTargets ||= this.combatTargets())) {
+              if (this.distanceToSegment(u, before, p) >= radius) continue;
+              const entry = sweptCircleEntry(u, before, p, radius);
+              if (entry < firstContact) {
+                firstContact = entry;
+                victim = u;
+              }
+            }
             if (terrainContact && !victim) {
               hostileTargets = null;
               this.enemyVfxProjectileImpact?.(p, { ...terrainContact, terrain: true });
@@ -1834,10 +1842,7 @@
               source: caster.id,
               style: 'arrow',
               special: 'triple-shot',
-              // The initial legacy three-shot sound has already scheduled
-              // the volley. A real later subrelease is an observable event,
-              // NOT a second full three-shot audio/performance cue.
-              presentationHandled: true,
+              // Each real departure owns one string release.
               projectileId: p.id,
               releasedCount: 1,
               x: caster.x,
@@ -2026,6 +2031,7 @@
               actor: p.source === 'hero' ? 'hero' : 'companion',
               class: p.source === 'hero' ? this.hero.class : undefined,
               role: p.source === 'hero' ? undefined : p.style === 'pet' ? 'pet' : 'archer',
+              ...(p.style === 'pet' ? { petFamily: p.petFamily, petSkillSlot: p.petSkillSlot } : {}),
               source: p.source,
               style: p.style || 'arrow',
               effect: p.effect,
@@ -2039,7 +2045,9 @@
               directionX: p.dx,
               directionY: p.dy,
             });
-            if (p.charged && (!p.rapid || p.chargedBurst))
+            // A blocked projectile still has a contact receipt, but cannot
+            // claim the successful hero-only charged burst in audio or VFX.
+            if (landed && p.source === 'hero' && p.charged && (!p.rapid || p.chargedBurst))
               this.event('chargedImpact', {
                 actor: 'hero',
                 source: 'hero',

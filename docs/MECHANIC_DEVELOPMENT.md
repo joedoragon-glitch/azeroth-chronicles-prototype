@@ -1,10 +1,10 @@
 # Developing and verifying a game change
 
-**So I Became the Dark Lord's Problem** · Maintained engineering workflow · Workflow coordination updated 16 December 2026
+**So I Became the Dark Lord's Problem** · Maintained engineering workflow · Updated 19 December 2026
 
 **What this page is for:** A practical workflow for changing mechanics, AI, companions, menus, navigation, saves, graphics, audio and other game systems **without repeating old work or creating unverified releases**. It guides implementation and evidence, but **is not permission to start a historical task**.
 
-**The whole process:** Confirm the owner's request → find the active code and decisions → define a small acceptance target → implement through the real game → run relevant original regressions → reconcile documentation → record the tested commit → merge/publish **only when authorized**.
+Confirm scope, inspect current code and decisions, define acceptance and implement the change. Reconcile documentation, assign each check once and record results against the tested revision. Merge and publish only with the applicable owner approval.
 
 ## 1. Know which source to trust
 
@@ -75,18 +75,25 @@ Apply only relevant rows; an audio listening-room change, for instance, needs br
 node .github/scripts/focused-ci.cjs --plan origin/main
 ```
 
-Use the actual PR base ref or commit. The preview compares the branch from its merge base, including staged, unstaged and nonignored untracked files. Exclude scratch files from the proposed change. With no arguments outside GitHub Actions the runner previews against CI_BASE_SHA or origin/main. Missing mappings for source and missing test files fail the preview. A plan executes no tests and supplies no passing evidence.
+Check the target SHA on GitHub first. Use a current local base ref or the actual base commit. The preview compares the branch from its merge base, including staged, unstaged and nonignored untracked files. Exclude scratch files from the proposed change. With no arguments outside GitHub Actions the runner previews against CI_BASE_SHA or origin/main. Missing mappings for source and missing test files fail the preview. A plan executes no tests and supplies no passing evidence.
 
 - Leave listed tests, both mandatory guards and the reproducible build to the focused PR job. Generate required outputs and check formatting locally. The selector cannot predict every separate workflow or a newer merged base. Check browser jobs individually before scheduling extra work.
 - Reproduce a specific failure or run a necessary uncovered check locally. If CI is unavailable, use individual test commands or `CI_BASE_SHA=<full-base-sha> node .github/scripts/focused-ci.cjs --run` for committed changes. Standalone runs retain selected guards. Keep manual suites under their existing approval rules.
 - Batch related fixes into one push. Read the final run's report and logs before retrying. Record actual results and any gaps against the tested revision. Avoid repeating unchanged successes locally.
 - For main-targeted PRs the PWA update, Greenwood road preview and Pixi #763 jobs prepare their own Pixi dependency. The shared focused job checks generated files and syntax. Standalone visual dispatches still verify their own build.
 
-**Reusing PR checks on main.** A normal two-parent merge can reuse a successful same-repository PR run of the focused workflow targeting main when the previous main commit, PR head and full Git tree all match the recorded checkout. The push reads the latest matching run and its job steps through the GitHub Actions API. Look for the linked PR run in the push summary when the impacted tests and their optional audio tools are skipped. A skipped test step on a push cannot itself supply evidence for another push.
+### Merge and release evidence
 
-Changed base or files, squash and rebase merges, direct commits, missing metadata, API errors and unsuccessful checks take the ordinary focused path. Every push still checks documentation and publication policy and builds the site with the new commit ID. The `[no-pages]` marker still prevents upload and deployment.
+[PR #966](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/966) assigns routine tests to GitHub. [PR #960](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/960) lets a main push reuse successful PR validation. These rules apply at different stages. A local pass cannot waive CI. A new PR head can trigger the full set selected from the entire PR diff, even when its last commit edits only documentation.
 
-The [normal workflow](../.github/workflows/focused-deploy.yml) selects focused checks and validates the build. The [full game/Chromium/WebKit workflow](../.github/workflows/pages.yml) is **manual and requires explicit owner authorization**; a documentation or small mechanic edit does not launch it automatically.
+1. Before pushing, check whether the current head already has a run. Batch related corrections. Put status-only updates in the owning PR rather than pushing a commit solely to record a green run. Include substantive documentation corrections with their change.
+2. Before merging, check the head and main against the tested revision. If another validated release is waiting, consider merge order. Merging an unrelated PR first changes the base even with `[no-pages]`. Never omit a required fix to preserve reuse.
+3. For an authorized two-parent merge into main, GitHub checks the latest focused PR run for the exact head. Only a same-repository PR targeting main can record the required evidence. Its latest attempt must have passed the impacted tests and build and recorded the identical base, head and full tree. Independent browser jobs keep their own evidence. A previously skipped push step cannot certify a later merge.
+4. After merging, verify the main run. A link to the matching PR run and a skipped impacted-test step confirm reuse. A skipped step alone proves nothing. Record the result and any remaining gaps in the existing PR. See the [verified #966 push](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50548754966).
+
+Changed parents or tree, squash or rebase merges, direct commits, missing evidence, API errors and unsuccessful checks take the ordinary focused path. Main still runs release guards and rebuilds the offline site for its own commit. With merge approval alone, include `[no-pages]` in the merge commit message and verify upload and deployment were skipped. For approved publication, verify the deployment and compare the hosted `build.txt`, build metadata and service-worker identity with the deployed commit. Installed-device acceptance remains separate.
+
+The [normal workflow](../.github/workflows/focused-deploy.yml) owns the build and the decision to reuse impacted tests. The [full game/Chromium/WebKit workflow](../.github/workflows/pages.yml) is **manual and requires explicit owner authorization**; a documentation or small mechanic edit does not launch it automatically.
 
 ### When a test fails
 
@@ -140,7 +147,7 @@ Per [AGENTS.md](../AGENTS.md#standing-documentation-ownership--part-of-every-cha
 - **Package a logical change coherently.** Format touched files with the locked tool. If runtime/versioned assets change, update `package.json`, lockfile, generated build info, service-worker cache and other build outputs **through the actual build process**; validate together. Documentation-only edits normally need no game-version bump.
 - **Save recoverable checkpoints.** A single coherent tree/commit is preferred for a complete update; labeled interim commits are fine when useful. With GitHub API multi-file edits, a tree + one commit + leased-ref update avoids partially published file sets. Avoid temporary CI workflows just for routine formatting.
 - **After an uncertain GitHub write or timeout, inspect the remote branch and its Actions run first.** The write may have completed. Don't blindly retry and create duplicate commits, PRs or tests.
-- **Reconcile overlapping work** before final validation, and rerun affected checks if source/base/dependencies changed. Don't force-overwrite another contributor's head or publish a knowingly inconsistent build.
+- **Reconcile overlapping work** before final validation. If source, base or dependencies changed, identify which evidence still applies and let the normal workflow cover the revised candidate. Check for gaps before launching local tests. Never overwrite another contributor's work.
 - **Leave a brief resume note** in the *existing* PR/issue: branch and SHA; implemented changes; exact passing/failing tests and run links; updated documentation; remaining acceptance and next action. No new mandatory report or approval ceremony for every minor step.
 
 ## 7. Be exact about status and permission

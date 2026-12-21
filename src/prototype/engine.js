@@ -278,6 +278,12 @@
     get zoneId() {
       return this.s.zone;
     }
+    // Read live combat data without replaying world migrations. Do not cache
+    // the zone across a transition, restore, or arena stage replacement.
+    liveZone() {
+      if (this.s.mode === 'arena') return this.arenaZone();
+      return this.s.zones[this.s.zone] || this.zone();
+    }
     get peace() {
       return this.s.phase === 'peace';
     }
@@ -600,7 +606,7 @@
           dist(e, u) <= cfg.range &&
           (e === u || this.line(e, u)),
         injured = allyReady
-          ? this.zone().enemies.filter(
+          ? this.liveZone().enemies.filter(
               (u) =>
                 this.enemyHealTeammate(e, u) &&
                 inReach(u) &&
@@ -803,7 +809,7 @@
       )
         return false;
       const leaderRecovery = enemyLeaderHealRecovery.get(e) || 0;
-      const ally = this.zone()
+      const ally = this.liveZone()
         .enemies.filter(
           (u) =>
             this.enemyHealTeammate(e, u) &&
@@ -5117,7 +5123,7 @@
       performanceMark?.('enemyEnd');
       if (
         h !== this.hero ||
-        z !== this.zone() ||
+        z !== this.liveZone() ||
         this.s.challenge.pending ||
         this.s.challenge.gameOver
       )
@@ -5130,7 +5136,7 @@
       if (this.s.mode === 'arena') this.arenaContainActors();
       if (
         h !== this.hero ||
-        z !== this.zone() ||
+        z !== this.liveZone() ||
         this.s.challenge.pending ||
         this.s.challenge.gameOver
       )
@@ -5149,7 +5155,7 @@
       this.updateTraps(dt);
       if (
         h !== this.hero ||
-        z !== this.zone() ||
+        z !== this.liveZone() ||
         this.s.challenge.pending ||
         this.s.challenge.gameOver
       )
@@ -5158,7 +5164,7 @@
       this.resolveCompanionCharges();
       if (
         h !== this.hero ||
-        z !== this.zone() ||
+        z !== this.liveZone() ||
         this.s.challenge.pending ||
         this.s.challenge.gameOver
       )
@@ -7766,9 +7772,11 @@
           }
         }
       }
-      this.syncTreasuryRecovery(this.zone());
-      const z = this.zone(),
-        deaths = this.s.statistics.deaths,
+      const z = this.zone();
+      this.syncTreasuryRecovery(z);
+      // Each enemy can trigger a transition. Compare the live zone object
+      // without re-running scene repairs per enemy. Arena also tracks stage.
+      const deaths = this.s.statistics.deaths,
         nightTempo = this.nightTempo(),
         hasWoundedAllies = z.enemies.some(
           (u) => u.hp > 0 && this.targetHp(u) < u.maxHp && !u.neutral && !u.returning,
@@ -7880,7 +7888,7 @@
           this.sentinelUpdateBoard(e, dt);
           if (
             this.s.statistics.deaths !== deaths ||
-            z !== this.zone() ||
+            z !== this.liveZone() ||
             this.s.challenge.pending ||
             this.s.challenge.gameOver
           )
@@ -8027,7 +8035,7 @@
           this.s.statistics.deaths !== deaths ||
           this.s.challenge.pending ||
           this.s.challenge.gameOver ||
-          z !== this.zone()
+          z !== this.liveZone()
         )
           return;
         // Mirejaw commits completely to its death roll; the victim cannot act.
@@ -9276,11 +9284,14 @@
     updateTraps(dt) {
       const hero = this.hero,
         zone = this.zoneId;
-      for (const t of this.traps())
+      const traps = this.traps();
+      if (!traps.length) return;
+      const layout = this.liveZone().dungeonVersion || 2;
+      for (const t of traps)
         if (t.phase >= t.warningTime && t.phase < t.warningTime + t.activeTime)
           for (const u of [this.hero, ...this.activeLivingParty()]) {
             u.trapHits = u.trapHits || {};
-            const key = this.s.zone + ':layout' + (this.zone().dungeonVersion || 2) + ':' + t.index;
+            const key = zone + ':layout' + layout + ':' + t.index;
             if (u.trapHits[key] !== t.cycle && this.trapContains(t, u)) {
               u.trapHits[key] = t.cycle;
               const landed = this.hitParty(u, u.maxHp * t.damageFraction);

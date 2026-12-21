@@ -8,6 +8,8 @@
   "preparedContracts": 75,
   "families": {
     "decoration": [
+      "wolf-den",
+      "rope-coil",
       "vale-working-mill",
       "mill-sluice",
       "fruit-cellar",
@@ -1188,12 +1190,12 @@
     }
   ],
   "sources": {
-    "src/prototype/visuals.js": "ee3eee616db6bd80c3fdde8cce443ef0f8e45000ade287c50036c6e22b265f4d",
-    "src/prototype/world.js": "a06625f135b2c84df68d8d12c5b8e7a349088e81017581288329a2e5d10254a5",
-    "src/prototype/rules.js": "cfbc6978fca9abf530c2d94de5243af0c4006c6f1d39ee1d3901c6509ae2b8ed",
+    "src/prototype/visuals.js": "3641e9cc0e790bb2f4a6552850ee824cf4fba601bd11592d6bcbad25fa84d9e2",
+    "src/prototype/world.js": "3f765a30385147903b3fc40309888ebc3d6a4f655c9b249de6549b67c41924f0",
+    "src/prototype/rules.js": "8c45e84fec7d7b8a2c6d1835dbca0e7f6a344ca8aef34028068440b946c0fcae",
     "src/prototype/data.js": "e21cbbd9fcb30f85bcdb8a70531394e50887f1281544feb03486b86b98ae274c",
     "src/prototype/sprites.js": "d0eb990465cefb8a32840e03206be5eb7b2174340c62b6614ec7edd0e8c5b7f1",
-    "src/prototype/renderer.js": "500e205a8395064695796f529d329f17d664c35aa0f8709fab22cd520ea49b42",
+    "src/prototype/renderer.js": "af910c30c2a50d93b6c2aafdf6963724395355df33e2f0983a0c8e828e036a1d",
     "src/prototype/greenwood-landscape.js": "a58cdf1f38e2cfec2d7fff903ae47dd52d336553bdf197613efcda7eb97f3b2f",
     "src/prototype/dark-crown-landscape.js": "8f4b1a6aca5daa3ac260703f6542c60fa074933b83603ba6f009d365533ad381"
   },

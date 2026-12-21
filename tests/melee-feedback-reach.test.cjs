@@ -7,7 +7,7 @@ const HeroArt = require('../src/prototype/hero-presentation.js');
 const Fx = require('../src/prototype/combat-visuals.js');
 const project = ({ x, y }) => ({
   x: 220 + (x - y) * 0.76,
-  y: 180 + (x + y - 1000) * 0.27,
+  y: 180 + (x + y - 3000) * 0.27,
 });
 function scene(dx = 90, dy = 0) {
   const g = new Campaign('normal', 'paladin', () => 0.9);
@@ -16,11 +16,12 @@ function scene(dx = 90, dy = 0) {
   g.s.mercyTime = 0;
   g.s.valeFieldAwakened = true;
   g.s.time = 30;
-  Object.assign(g.hero, { x: 500, y: 500 });
+  // Keep the projected combat fixture outside Millhaven sanctuary.
+  Object.assign(g.hero, { x: 1500, y: 1500 });
   const e = g.makeEnemy({
     species: 'goblin', name: 'Melee fixture', level: 1,
     hp: 10000, damage: 8, gold: 0, xp: 0,
-  }, { x: 500 + dx, y: 500 + dy });
+  }, { x: 1500 + dx, y: 1500 + dy });
   z.enemies = [e];
   g.s.party = [];
   g.line = () => true;
@@ -102,7 +103,7 @@ for (const [dx, dy] of [[120, 0], [-120, 0], [0, 120], [0, -120], [80, 80], [8, 
 for (const kind of ['soldier', 'pet']) {
   const { g, e } = scene(70, 0);
   g.s.true.thorn = g.s.normal.thorn = true;
-  const u = g.unit(kind, 500, 500, kind === 'pet' ? 'thorn' : null);
+  const u = g.unit(kind, 1500, 1500, kind === 'pet' ? 'thorn' : null);
   g.s.party = [u];
   const hp = e.hp;
   if (kind === 'soldier') assert(g.companionCoverAttack(u, e, true));
@@ -123,9 +124,9 @@ for (const kind of ['soldier', 'pet']) {
   assert(!g.effects.some(f => f.type === 'melee'));
 }
 {
-  const base = { x: 500, y: 500, targetX: 590, targetY: 500, life: 0.26, max: 0.26 };
+  const base = { x: 1500, y: 1500, targetX: 1590, targetY: 1500, life: 0.26, max: 0.26 };
   assert.equal(Fx.meleeSweepGeometry(project, { ...base, targetX: undefined }).length, 0);
-  assert.equal(Fx.meleeSweepGeometry(project, { ...base, targetX: 500 }).length, 1);
+  assert.equal(Fx.meleeSweepGeometry(project, { ...base, targetX: 1500 }).length, 1);
   assert.equal(Fx.meleeSweepGeometry(project, { ...base, combo: 3 }, true).length, 2);
   assert.equal(Fx.meleeSweepGeometry(project, { ...base, material: 'claw' }).length, 2);
 }
@@ -138,8 +139,8 @@ for (const kind of ['soldier', 'pet']) {
   ];
   for (const [species, def] of defs) {
     const canvas = createCanvas(450, 360), ctx = canvas.getContext('2d');
-    const f = { species, shape: def.shape, x: 570, y: 500,
-      fromX: 500, fromY: 500, releaseX: 510, releaseY: 500,
+    const f = { species, shape: def.shape, x: 1570, y: 1500,
+      fromX: 1500, fromY: 1500, releaseX: 1510, releaseY: 1500,
       angle: 0, range: def.range, radius: def.radius,
       halfAngle: def.halfAngle, halfWidth: def.halfWidth,
       life: 0.6, max: 0.6, hitCount: 0 };
@@ -172,7 +173,7 @@ console.log('PASS melee release/target geometry, real combat receipts, shared Ca
   const {g,e}=scene(85,0);
   function add(dx,dy) {
     const foe=g.makeEnemy({species:'goblin',name:'Combo fixture',hp:10000,level:1,damage:1,gold:0,xp:0},
-      {x:500+dx,y:500+dy});
+      {x:1500+dx,y:1500+dy});
     g.zone().enemies.push(foe);g.engage(foe);foe.hp=foe.maxHp=10000;return foe;
   }
   const side=add(100,25), behind=add(-90,0);
@@ -207,7 +208,7 @@ console.log('PASS melee release/target geometry, real combat receipts, shared Ca
 // Actual Soldier skill resolution, and physical Archer basic/Triple Shot/
 // Piercing Volley. No phantom arrow art for a still-pending projectile.
 for(const role of ['soldier','archer']){
-  const {g,e}=scene(role==='soldier'?70:180,0),u=g.unit(role,500,500);
+  const {g,e}=scene(role==='soldier'?70:180,0),u=g.unit(role,1500,1500);
   g.s.party=[u];g.hero.skills[1]=1;g.s.skillBlockRngState=0x12345678;
   g.effects=[];
   assert(g.companionUseFirstSkill(u,e),'real '+role+' first skill');

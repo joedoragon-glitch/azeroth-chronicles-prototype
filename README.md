@@ -56,11 +56,11 @@ On desktop, a prompt shows the current **Interact** key and the nearby NPC, obje
 | Interact / confirm | F | Interact / tap |
 | Skills 1–5 | J / K / L / U / I | Skill buttons |
 | Skills 6–8 | Space / O / N | Skill buttons |
-| Charged skill | Hold until ready, usually 0.65 seconds | Hold until ready. In dev.317 the bar appears after 0.35 seconds, with preparation already underway. |
+| Charged skill | Hold until ready, usually 0.65 seconds | Hold until ready. In the combined draft the bar appears after 0.35 seconds, with preparation already underway. |
 | Change target | E | Target button |
 | Recall companions | Backtick key (or Q with default bindings) | Recall button |
 | Squad doctrine | Tab (when available) | Contextual Squad button |
-| Companion Heal | H | Automatic in dev.317. The dev.316 Heal button was removed in the draft. |
+| Companion Heal | H | Automatic in the combined draft. The dev.316 Heal button was removed in the draft. |
 | Map / talents / skill reference | Z / C / X | Adventure menu |
 | Pause / help / back | P (or V) / G / Esc | Menu |
 
@@ -103,13 +103,15 @@ npm run dev
 
 Open **http://127.0.0.1:8080/** for desktop or **http://127.0.0.1:8080/phone.html** for phone presentation. No third-party packages are required at runtime; npm installs development tools.
 
-For a scoped change, run the **affected focused tests** and relevant build check rather than defaulting to a full browser matrix. For example:
+Before running local tests, preview the checks assigned to the [focused PR workflow](.github/workflows/focused-deploy.yml). Substitute the actual target branch or base commit for `origin/main`.
 
 ```sh
-node scripts/build.cjs --check --site
+node .github/scripts/focused-ci.cjs --plan origin/main
 ```
 
-Normal pull requests use [focused checks](.github/workflows/focused-deploy.yml); the [comprehensive browser/game workflow](.github/workflows/pages.yml) is **manual and requires explicit owner approval**. A successful push to `main` can trigger GitHub Pages publication. Work on a feature branch, preserve existing saves and assets, and do not merge or deploy without current authorization. Use the [engineering change workflow](docs/MECHANIC_DEVELOPMENT.md) for approved gameplay, audio, UI and other changes: source ownership, focused tests, lifecycle checks, documentation, recoverable handoffs and explicit release authorization.
+The preview runs no tests. Generate changed assets and check formatting locally. Let GitHub verify the build and run the selected tests. Check for separate browser jobs before scheduling extra work. Run local checks for diagnosis, uncovered behavior or unavailable CI. See the [engineering workflow](docs/MECHANIC_DEVELOPMENT.md#4-test-what-changed-and-protect-existing-behavior) for evidence reuse and handoffs.
+
+Work on a feature branch and preserve existing saves. The [comprehensive browser/game workflow](.github/workflows/pages.yml) is **manual and requires explicit owner approval**. Merging and publishing each require authorization. A successful main push can publish Pages unless its commit message includes `[no-pages]`.
 
 ## Project documentation
 

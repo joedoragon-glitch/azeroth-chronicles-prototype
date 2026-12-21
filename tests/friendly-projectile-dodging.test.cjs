@@ -1,9 +1,14 @@
 'use strict';
 const assert = require('node:assert/strict');
 const C = require('../src/prototype/engine');
+const { completeFieldOpening } = require('./helpers/field-opening.cjs');
+const hpAtImpact = (g, e) => g.targetHp ? g.targetHp(e) : e.hp;
 function arena(cls = 'ranger', distance = 250) {
   const g = new C('normal', cls, () => 0.9);
-  Object.assign(g.hero, { x: 1400, y: 1700, order: null });
+  completeFieldOpening(g);
+  g.rollSkillBlock = () => 0.99;
+  const x = C.rules.barriers[0].bounds[1] + 400;
+  Object.assign(g.hero, { x, y: 1700, order: null });
   g.hero.skills.fill(1);
   g.hero.cd.fill(0);
   g.s.party = [];
@@ -15,7 +20,7 @@ function arena(cls = 'ranger', distance = 250) {
   z.npcs = [];
   const e = g.makeEnemy(
     { species: 'goblin', name: 'Dodger', level: 5, hp: 100000, damage: 0, gold: 0, xp: 0 },
-    { x: 1400 + distance, y: 1700 },
+    { x: x + distance, y: 1700 },
   );
   z.enemies = [e];
   g.engage(e);
@@ -30,11 +35,10 @@ function fly(g, seconds = 3.5) {
 // Real cast paths: basics, pin/frost, focused shots, pierce and charged bolts/beams.
 for (const cls of ['mage', 'ranger'])
   for (const [slot, charged] of [
-    [1, false],
+    // Skill 1 has its own homing, beam and Hawk coverage.
+    ...(cls === 'ranger' ? [[1, false]] : []),
     [2, false],
-    [6, false],
-    [1, true],
-    [6, true],
+    ...(cls === 'mage' && C.prototype.arcaneCompressionAtRank ? [] : [[6, false], [6, true]]),
     ...(cls === 'ranger'
       ? [
           [7, false],
@@ -47,22 +51,21 @@ for (const cls of ['mage', 'ranger'])
       assert(g.cast(slot, e.id, charged), cls + ' ' + slot + ' admission');
       assert(g.s.projectiles.length, 'cast produces actual flight');
       const cooldown = g.hero.cd[slot - 1],
-        hp = e.hp;
-      const directions = g.s.projectiles.map((p) => [p.dx, p.dy]);
+        hp = hpAtImpact(g, e);
+      // A sidestep dodges the released arrow. Later shafts aim again at launch.
+      const delayed = g.s.projectiles.filter(p => p.rangerDelayedLaunch).length;
       if (dodge) e.y += 180;
-      g.updateProjectiles(0.05);
-      assert.deepEqual(
-        g.s.projectiles.map((p) => [p.dx, p.dy]),
-        directions,
-        'launch direction never tracks movement',
-      );
       fly(g);
       assert.equal(
-        e.hp < hp,
-        !dodge,
+        hpAtImpact(g, e) < hp,
+        !dodge || delayed > 0,
         cls + ' ' + slot + ' ' + charged + ' damage requires contact',
       );
-      if (dodge) {
+      if (dodge && delayed) {
+        const hits = g.effects.filter(f => f.type === 'projectileImpact' && f.landed);
+        assert.equal(hits.length, delayed, 'only arrows aimed after the sidestep land');
+      }
+      if (dodge && !delayed) {
         assert(!e.slow);
         assert(!g.effects.some((f) => f.type === 'chargedImpact'));
       }
@@ -73,7 +76,7 @@ for (const cls of ['mage', 'ranger'])
 for (const mode of ['triple', 'basic', 'recall'])
   for (const dodge of [false, true]) {
     const { g, e } = arena();
-    const u = g.unit('archer', 1400, 1700);
+    const u = g.unit('archer', g.hero.x, 1700);
     g.s.party = [u];
     if (mode === 'triple') assert(g.companionUseFirstSkill(u, e));
     else {
@@ -81,16 +84,16 @@ for (const mode of ['triple', 'basic', 'recall'])
       g.engage(e);
       g.s.heroTarget = e.id;
       if (mode === 'recall') {
-        e.x = 1550;
+        e.x = g.hero.x + 150;
         g.s.recallActive = true;
       }
       g.updateParty(0.01);
     }
     assert(g.s.projectiles.length, mode + ' really launches');
-    const hp = e.hp;
+    const hp = hpAtImpact(g, e);
     if (dodge) e.y += 180;
     fly(g);
-    assert.equal(e.hp < hp, !dodge, mode + ' can miss');
+    assert.equal(hpAtImpact(g, e) < hp, !dodge || mode === 'triple', mode + ' delayed targeting');
   }
 // Newly physical single-target skills spend on release and apply effects only on contact.
 for (const [cls, slot] of [
@@ -100,46 +103,40 @@ for (const [cls, slot] of [
 ])
   for (const dodge of [false, true]) {
     const { g, e } = arena(cls);
-    e.rangedAim = { timer: 2, total: 2 };
-    const aim = e.rangedAim,
-      hp = e.hp;
+    e.telegraph = { timer: 2, total: 2 };
+    const aim = e.telegraph,
+      hp = hpAtImpact(g, e);
     assert(g.cast(slot, e.id));
-    assert.equal(e.hp, hp, 'no instant target damage');
-    assert.equal(e.rangedAim, aim, 'no instant interrupt');
+    assert.equal(hpAtImpact(g, e), hp, 'no instant target damage');
+    assert.equal(e.telegraph, aim, 'no instant interrupt');
     assert(!e.fractureUntil && !e.tauntUntil, 'no instant condition');
     if (dodge) e.y += 180;
     fly(g);
     if (slot === 3) {
-      assert.equal(e.rangedAim === null, !dodge);
-      assert.equal(e.hp, hp, 'interrupt has no damage');
+      assert.equal(e.telegraph === null, !dodge);
+      assert.equal(hpAtImpact(g, e), hp, 'interrupt has no damage');
     } else {
-      assert.equal(e.hp < hp, !dodge);
+      assert.equal(hpAtImpact(g, e) < hp, !dodge);
       assert.equal(!!(cls === 'mage' ? e.fractureUntil : e.tauntUntil), !dodge);
     }
   }
 {
   const { g, e } = arena('mage');
-  e.rangedAim = { timer: 1 };
+  e.telegraph = { timer: 1 };
   assert(g.cast(3, e.id));
   const next = { timer: 2 };
-  e.rangedAim = next;
+  e.telegraph = next;
   fly(g);
-  assert.equal(e.rangedAim, next, 'late interrupt cannot cancel a later unrelated action');
-}
-{
-  const { g, e } = arena('mage', 100);
-  assert(g.cast(1, e.id, true));
-  const hp = e.hp;
-  g.updateProjectiles(0.4);
-  assert(e.hp < hp, 'swept collision catches fast beam across a large frame');
+  assert.equal(e.telegraph, next, 'late interrupt cannot cancel a later unrelated action');
 }
 {
   const { g, e } = arena();
   assert(g.cast(2, e.id));
-  const hp = e.hp;
-  g.clearSegment = () => false;
+  const hp = hpAtImpact(g, e);
+  g.zone().props.push({ id: 'blocking-rock', x: g.hero.x + 125, y: g.hero.y, r: 32 });
+  assert(!g.rangedSegment(g.hero, e));
   fly(g);
-  assert.equal(e.hp, hp);
+  assert.equal(hpAtImpact(g, e), hp);
   assert(!e.slow);
   assert.equal(g.s.projectiles.length, 0, 'terrain blocks friendly shots');
 }
@@ -153,8 +150,8 @@ for (const [cls, slot] of [
 {
   const { g, e } = arena('mage');
   assert(g.cast(4, e.id, true));
-  assert(e.hp < e.maxHp && e.fractureUntil, 'charged area skill retains immediate area geometry');
+  assert(hpAtImpact(g, e) < e.maxHp && e.fractureUntil, 'charged area skill retains immediate area geometry');
 }
 console.log(
-  'PASS fixed friendly flight, real hero/companion casts, dodge/hit/expiry, effects on contact, fast beams, terrain, cleanup and area preservation',
+  'PASS fixed friendly flight, real hero/companion casts, dodge/hit/expiry, effects on contact, terrain, cleanup and area preservation',
 );

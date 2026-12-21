@@ -1,5 +1,27 @@
 # Soundtrack and sound identity — living creative reference
 
+## Combat sound and visual timing · [draft #969](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/969) · dev.324
+
+### Second artistic pass
+
+Use the Paladin and Mage as references for timing, silhouettes and material detail. Keep auto attacks shorter than specials. Ground fractures and wakes follow the resolved shape. The Whelp’s rotating ash implies no displacement. Soldier Guard shows a brief activation cue, independent of the protection timer. No new warning, hit, projectile or damage event is created.
+
+Web Audio layers one cached mono gesture over the existing recording or fallback at hostile release. Basic melee keeps its own contact route. Pet timbres follow family, slot and delivery. Guard, string, shaft and steel sounds follow real companion actions. Throttle repeated accents, duck under warnings and yield under voice pressure. On limited audio contexts keep the existing procedural fallback. Shared timbres cover the roster without a separate recording per identity.
+
+### Timing
+
+The following applies to the encounter effects candidate. Keep the danger warning audible over the attack itself. A release can miss. Give ground effects their own sound and reserve victim contact for confirmed hits. Hidden preparations retain audio without revealing a location.
+
+| Combat event | Visual and sound treatment |
+| --- | --- |
+| Monster basic melee | The equipped weapon or claw owns the swing. The landed melee event owns contact. Never replay a boss opener on a basic swing. |
+| Enemy skill | Follow the actual target geometry. Thornfang rakes the cone, the Keeper leaves two wakes on a dual line, and the Lifebinder braces behind guard plates. Match the release to the action on both recorded and synthesized playback. Defense carries a rising interval and no damage warning. |
+| Companion Archer | Triple Shot plays one string release per actual departure. Canceled arrows stay silent. Piercing Volley fires simultaneous shafts with one draw weighted by arrow count. This supersedes the pre-scheduled Triple Shot described in the historical #464 handoff. |
+| Soldier and playable Ranger | Power Strike and Holy Cleave have distinct attack accents. Ranger pinning, repelling and piercing arrows use different shaft details and flight sounds. Projectile contact follows collision. |
+| Pets | Use family-specific flight for real bolts, including basic shots. Instant lines leave a brief wake at resolution. On a landed physical skill the spell event supplies the pet sound once. Keep the petSkill visual receipt silent. |
+
+The existing effect budget, warning priority, mute and pause behavior apply. The [development ledger](DEVELOPMENT_STATE.md) tracks integration and acceptance separately.
+
 ## Thornfang owner-approved revision (#953) · 17 December 2026
 
 Candidate B (Fuller) is the accepted revision of *Thorn Underfoot*. The original opening is retained in PCM before encoding; the continuation develops the flute motif over coherent Dorian harmonies. Gradually enrich ordinary accompaniment during beats 8–20 and taper during beats 56–64. The complementary response retains the TRUE mix before MP3 encoding. Preserve cue IDs, 116 BPM, 16 bars, loop endpoints and existing director gains. The two exact selected stems, not the premixed audition, are registered. [Source, hashes, reproduction and evidence](../tools/audio/thornfang-revisions.json). The earlier Phase 5 records are historical; no other boss, Greenwood recording, peace or runtime is changed. Owner approved the audition; live game playback and release checks are separate.

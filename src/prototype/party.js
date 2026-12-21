@@ -573,7 +573,9 @@
                       : a.kind === 'volley'
                         ? 0.22
                         : 1.1,
-                radius: a.kind === 'volley' ? R.bossCadence.specialRange : a.radius,
+                radius: a.kind === 'volley'
+                  ? R.volleyReach(a)
+                  : a.radius,
                 source: e,
               });
             } else if (a.kind === 'ring' && a.dreadMechanic === 'closure') {
@@ -1916,7 +1918,7 @@
           role: 'archer',
           source: u.id,
           style: this.charmedCompanionProfile(u)?.style || 'arrow',
-          count: 3, // Retain existing three-shot audio contract.
+          count: 3, // Planned shots. Only releasedCount owns sound.
           releasedCount: 1,
           pendingCount: 2,
           special: 'triple-shot',
@@ -2869,7 +2871,7 @@
         if (this.manaCombatActive() ||
             this.s.projectiles.some((p) => p.source === 'enemy')) return 1;
         const living = this.activeLivingParty();
-        if (this.zone().enemies.some((e) => e.hp > 0 && e.aggro &&
+        if (this.liveZone().enemies.some((e) => e.hp > 0 && e.aggro &&
             !e.neutral && !e.returning && living.some((u) => dist(e, u) < 700)))
           return 1;
         return R.rangerSupport.idleHealCooldownRecoveryMultiplier;

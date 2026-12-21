@@ -1,8 +1,31 @@
 # Development state
 
+## Combined development draft · dev.325 · 21 December 2026
+
+Use `release/combined-dev325-20261221` for the first group of passing inputs. The individual build numbers and release instructions below describe their original branches. Dev.316 remains live. This is preparation only. No merge to main, Pages deployment or PWA update is authorized.
+
+| Work | Input | Integration notes |
+| --- | --- | --- |
+| Rolling health, Paladin heals, Slow, Dizzy, criticals, tutorial, controls and melee | #965 `01c54097` | Includes #961, #964 and #901 once. |
+| Leader Aura, armor and Charmed training | #951 `35e552a4` | Already contains the full #965 commit. |
+| Projectile contact, charged feedback and boss geometry | #914 `f6eb8d65` | Includes the work from #910 and #911. |
+| Combat visuals and sound | #969 `73e24140` | Preserve real contact, blocked shots and release timing. |
+| Regional fixes and performance | #971 `7a04108e` | Preserve healer decisions, placement repair and route collision behavior. |
+| Validation guidance and publication history | #967 `c1cb9e95` and #963 `cbd5daad` | Retain dev.316 deployment evidence and avoid duplicate runs. |
+
+Later inputs for this release are Mage #957, Ranger and Rogue #970, targeted art #968, title and Millhaven music #972 and Captain dialogue #974. Recheck their actual revisions and decisions before adding them. #974 is based on #965. Older standalone drafts await separate owner review after preparation. Broader visual redesign #973 is deferred until after v0.9.2.
+
+Use GitHub checks on the combined revision. Prior results cover individual inputs only. Investigate interactions and failures without replaying passing suites locally. Preserve v4 saves. A complete campaign run, physical device acceptance and published verification remain separate.
+
+## Encounter effects · #969 input · dev.324
+
+Based on main 3b41e4f. The enemy inventory covers 264 identities. Ordinary melee keeps the equipment sweep with contact-only accents. Defenses, control, movement and damage use different cues. Ground art follows the existing warning shapes. Companion Archer (Ranger in the field) Triple Shot now sounds on each actual departure. Piercing Volley uses one draw weighted by its simultaneous shafts. Pet projectile flight and contact use family and skill metadata. A landed physical pet skill shares its spell cue, without another magic impact. The 40-effect cap and mixer priorities still apply.
+
+The second pass adds material animation, companion guard feedback and cached audio gestures. Joel accepted the second visual and sound pass for v0.9.2. Scripted encounters and offline audio comparisons sampled the roster. Physical phone mix and crowded play remain separate checks.
+
 ## Draft #951 · dev.318 · 20 December 2026
 
-Resume on [#951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951), branch `feature/enemy-leader-aura-20261217`. This draft uses the exact [#965 source](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/01c54097751dd286b799b967f0645e3e6571b40a). Compare against that revision for the feature delta. #965 remains a separate, unpublished candidate without Leader Aura. Keep both drafts separate from release approval. No merge, deployment or PWA update is authorized. Recheck ancestry, version and generated files if the combined candidate moves.
+The #951 input builds directly on #965 at `01c54097`. The following sections record the original branch boundaries. Use the combined draft above for integration.
 
 [Combat decisions](DECISIONS.md#leader-aura-and-armor--20-december-2026) supersede the old critical-only draft, the 400-unit Captain and the increasing boss crit values. Armor and aura are derived in combat. v4 stores no new stats. The approved [armor audit](https://docs.google.com/spreadsheets/d/1uyKLGvYlzqm26oP4nHvRy9Ji4fwPXEFGDaUugwuKWhA/edit#gid=9527) uses column F. Earlier calculations are historical.
 
@@ -10,7 +33,7 @@ Local evidence covers the armor lookup against 549 spreadsheet rows, live boss s
 
 ## Prior baseline · dev.317 combined candidate · unpublished
 
-[Draft #965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965) is the single release candidate for this work. It combines #961 at `5f877520`, #964 at `b40e7e5e` and #901 at `82502569` with dev.316 and the #966 validation changes on main (`3b41e4f8`). Do not merge them separately or repeat their version bumps. Dev.316 remains published. Dev.317 is a development build. The v0.9.2 milestone remains open.
+[Draft #965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965) is the shared source for rolling HP, onboarding and melee. It combines #961 at `5f877520`, #964 at `b40e7e5e` and #901 at `82502569` with dev.316 and the #966 validation changes on main (`3b41e4f8`). Do not merge them separately or repeat their version bumps. Dev.316 remains published. Dev.317 is a development build. The v0.9.2 milestone remains open.
 
 For #965 alone, use `release/dev317-rolling-hp-tutorial`. Check for changes since the [combat checkpoint](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/a2e1c13be62a2dfb5c4afc2f9c4a25314e9810bb) and use checks for the revision being evaluated. The PR tracks current results. Prior release authorizations ended with their respective builds. No merge, Pages or PWA release, or external testing is authorized here.
 
@@ -379,8 +402,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.318 -->
-**Current code/build version:** `0.9.1+snapshot.dev.318` — Leader Aura draft #951.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.325 -->
+**Current code/build version:** `0.9.1+snapshot.dev.325` — combined development draft, unpublished.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -406,9 +429,9 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.318 draft** | #951 on #965 at 01c54097. |
-| Build/cache version | **`0.9.1+snapshot.dev.318`** — unpublished | Review #951 separately. |
-| Focused automation | **dev.318 draft** | See #951 for hosted checks on this revision. |
+| Source | **dev.325 draft** | Seven inputs listed above, based on main `3b41e4f8`. |
+| Build/cache version | **`0.9.1+snapshot.dev.325`** — unpublished | Keep the candidate separate from the live build. |
+| Focused automation | **Combined draft** | Use the checks for the current combined commit. |
 | GitHub Pages publication | **dev.316 deployment verified** | [Pages run](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50525011251) and public response checks. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |

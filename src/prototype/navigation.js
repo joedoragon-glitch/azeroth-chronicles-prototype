@@ -106,11 +106,11 @@
     // This shortlist exists only during one synchronous line/segment query.
     // No cache survives the return, so subsequent in-place geometry edits are fresh.
     const propQueries = new WeakMap();
-    function collisionProps(game, z, x, y, radius) {
+    function collisionProps(game, z, x, y, radius, cells) {
       const query = propQueries.get(game),
         props = z?.props;
       if (
-        !query ||
+        (!query && !cells) ||
         !props ||
         props.length < 80 ||
         !Number.isFinite(radius) ||
@@ -119,6 +119,18 @@
         !Number.isFinite(y)
       )
         return props;
+      // Neighbouring Cindermaw probes share a conservative prop shortlist
+      // only until this synchronous advance yields. Keep exact collision tests.
+      if (cells && z.id === 'crown' && radius === 15) {
+        const left = Math.floor(x / 256) * 256, top = Math.floor(y / 256) * 256,
+          key = left + ':' + top;
+        if (!cells.has(key))
+          cells.set(key, propsInBounds(props, {
+            left, top, right: left + 256, bottom: top + 256, padding: radius,
+          }));
+        return cells.get(key);
+      }
+      if (!query) return props;
       if (query.props !== props || query.length !== props.length) {
         query.props = props;
         query.length = props.length;
@@ -127,31 +139,33 @@
       }
       // Early obstructions and short moves don't pay for a shortlist.
       if (++query.reads <= (z?.id === 'vale' && z.greenwoodRedesignScene ? 2 : 8)) return props;
-      if (!query.candidates)
-        query.candidates = props.filter((p) => {
-          const r =
-            Math.max(
-              0,
-              p.r || 0,
-              R.sceneryTraversal.radii[p.structure] || 0,
-              p.greenwoodWall
-                ? Math.hypot(
-                    p.greenwoodWall.a.x - p.greenwoodWall.b.x,
-                    p.greenwoodWall.a.y - p.greenwoodWall.b.y,
-                  ) /
-                    2 +
-                    5
-                : 0,
-            ) + query.padding;
-          return (
-            ![r, p.x, p.y, p.r].every(Number.isFinite) ||
-            (p.x + r >= query.left &&
-              p.x - r <= query.right &&
-              p.y + r >= query.top &&
-              p.y - r <= query.bottom)
-          );
-        });
+      if (!query.candidates) query.candidates = propsInBounds(props, query);
       return query.candidates;
+    }
+    function propsInBounds(props, query) {
+      return props.filter((p) => {
+        const r =
+          Math.max(
+            0,
+            p.r || 0,
+            R.sceneryTraversal.radii[p.structure] || 0,
+            p.greenwoodWall
+              ? Math.hypot(
+                  p.greenwoodWall.a.x - p.greenwoodWall.b.x,
+                  p.greenwoodWall.a.y - p.greenwoodWall.b.y,
+                ) /
+                  2 +
+                  5
+              : 0,
+          ) + query.padding;
+        return (
+          ![r, p.x, p.y, p.r].every(Number.isFinite) ||
+          (p.x + r >= query.left &&
+            p.x - r <= query.right &&
+            p.y + r >= query.top &&
+            p.y - r <= query.bottom)
+        );
+      });
     }
     const companionTrips = new WeakMap(),
       laborThreatFrames = new WeakMap(),
@@ -565,7 +579,8 @@
         // no stale geometry across actors, ticks, phase changes or save/load.
         // Every yielded request still consumes its ORIGINAL probe budget,
         // preserving per-tick search completion and AI scheduling exactly.
-        const checked = new Map();
+        const checked = new Map(),
+          cells = zone === 'crown' && pool.startsWith('cinder') ? new Map() : null;
         while (true) {
           if (!plan.request) {
             const next = plan.generator.next(plan.reply);
@@ -586,7 +601,9 @@
             const key = args.join(':');
             if (checked.has(key)) plan.reply = checked.get(key);
             else {
-              plan.reply = this.blocked(...args);
+              plan.reply = cells
+                ? this.blocked(...args, false, null, false, cells)
+                : this.blocked(...args);
               checked.set(key, plan.reply);
             }
           } else throw Error('Unknown route planning step');
@@ -1050,7 +1067,7 @@
           return p.decorative ? null : p.r;
         return r;
       }
-      blocked(x, y, zone = this.s.zone, radius = 15, terrainOnly = false, fort = null, rangedRay = false) {
+      blocked(x, y, zone = this.s.zone, radius = 15, terrainOnly = false, fort = null, rangedRay = false, cells = null) {
         if (this.s.mode === 'arena' && zone === 'arena') {
           const size = this.zoneSize(zone);
           return !Number.isFinite(x) || !Number.isFinite(y) ||
@@ -1197,7 +1214,7 @@
         const z = this.s.zones[zone];
         return (
           (!terrainOnly &&
-            collisionProps(this, z, x, y, radius)?.some((p) => {
+            collisionProps(this, z, x, y, radius, cells)?.some((p) => {
               if (fort?.props.has(p.id)) return false;
               if (z.id === 'vale' && p.greenwoodWall) {
                 const { a, b } = p.greenwoodWall,

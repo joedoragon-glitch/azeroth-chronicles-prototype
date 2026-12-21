@@ -26,7 +26,6 @@ function scene(mode = 'normal', cls = 'mage', form = 'normal', succession = fals
 function roar(c, e) {
   assert(c.tacticalRogueMove(e, c.hero, true));
   assert(e.telegraph.rogueSignature);
-  assert.equal(e.telegraph.radius, 1200);
   assert.equal(e.telegraph.total, 1.5);
   assert.equal(e.telegraph.anonymousCast, true);
   return e.telegraph;
@@ -181,10 +180,11 @@ for (const mode of ['normal', 'nightmare'])
   assert.equal(c.hero.hp, 1000, 'covered target takes no blast damage');
   assert.deepEqual({ x: c.hero.x, y: c.hero.y }, pos, 'cover prevents displacement too');
   c.zone().props = [];
-  c.hero.x = 3650;
+  Object.assign(c.hero, { x: e.x, y: e.y + a.radius + 10 });
+  assert(c.line(e, c.hero), 'outside-range control has clear sight');
   c.tacticalResolveRogueMove(e, a);
-  assert.equal(c.hero.hp, 1000, 'outside 1200 remains safe');
-  console.log('PASS true 1200-unit coverage, real solid cover and outside-radius safety');
+  assert.equal(c.hero.hp, 1000, 'outside the announced radius remains safe');
+  console.log('PASS distant coverage, real solid cover and outside-radius safety');
 }
 
 for (const boundary of ['disengage', 'death', 'travel', 'blocked']) {

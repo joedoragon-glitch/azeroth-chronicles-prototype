@@ -1,6 +1,14 @@
 # SIBDLP Sound Library — registered effects and stage-differentiation review (16 Nov 2026)
 
-## Current source and release uncertainty
+## Charged projectile feedback · 19 December 2026
+
+[Draft #914](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/914) supersedes the separate #910 branch. The engine still reports a blocked contact with `projectileImpact.landed === false`. It emits the extra `chargedImpact` audio and visual cue only for landed hero projectiles eligible for that burst. No recording or sound ID changed.
+
+The failed #910 test placed the target at (1650, 1700) inside the Greenwood river barrier. Cast admission queued an approach. No arrow had launched. The replacement uses a clear same-bank lane, completes the field opening and checks actual releases, native Skill Block, damage and emitted events. Delayed arrows aim on release. Mage Skill 6 on main fires a beam, while the separate #957 Arcane Compression form resolves directly. Neither cast admission nor visible HP animation proves contact.
+
+The November release notes below describe earlier checkpoints. #888 shipped through its own release. The sound design work under #877 is separate. Use #914 for current verification and release status.
+
+## November source and release uncertainty
 
 - PR #880 merged into main on 16 November 2026 at 07:02 UTC as commit 409f0ed671b0ff2563f788bf45ab665e01c05ca6. It replaced 30 production WAV bytes, updated the manifest, and staged the dev.289 service-worker/audio package. All 30 originals remain SHA-frozen in tools/audio/sfx-legacy/dev288.
 - PR #881 is a separate, explicitly NONSHIPPING, older research/A-B branch; its 30 experimental previews and ten extra sketches are NOT the current registered effects. Do not merge it to solve this report.
@@ -47,7 +55,7 @@ The five audited old pairs also have amplitude-envelope cosine similarity betwee
 
 **Independent post-task review:** physical manifest diff against current main confirms only 10 effect SHA changes and only the two expected event-gain updates (stone and holy release); catalog count remains 148, effect IDs remain 30, and event keys remain 95. The first two broader browser runs failed *legitimate* warm/cold gain checks rather than fixture defects; their narrowly targeted corrections now pass on both desktop and phone. Final independent listener assessment and installed-device verification remain **UNVERIFIED**, not silently marked passed. **Status: dev.290 source and browser technical quality passed; owner-device/artistic acceptance and publication remain open.**
 
-## 16 November integration review — owner-authorized merge, not publication
+## Historical 16 November pre-merge review of #888
 
 - Reconciled against the unchanged main `409f0ed671b0ff2563f788bf45ab665e01c05ca6`; PR #888 remains a source-only correction to ten WAVs, two registered release gains, and Sound Library listening controls. The separately scoped audio/title lifecycle check [#43832677065](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/43832677065) failed because its obsolete test clicked a hidden title heading **before the first-run language welcome was completed**. The actual app's current first-run flow was already covered by other game browser tests. Corrected only `tests/audio-phase9-lifecycle-browser.test.cjs` to choose language, wait for the visible title, then complete the actual Normal/Standard → Choose Hero → Paladin route. Audio gesture and uninterrupted music assertions remain intact. The corrected Chromium check [#43861840494](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/43861840494) **PASS** on `3152f4bc...`.
 - The existing `focused-deploy.yml` **automatically publishes a successful main push**, even following a PR merge. The owner authorized a conditional **merge** but did not authorize a separate player-facing Pages/PWA release. Added a narrowly scoped, auditable `[no-pages]` merge-commit marker that preserves the normal focused main validation but skips *both* artifact upload and the deploy job; normal main pushes without this marker retain the previous auto-publish behavior. `tests/pages-publication-guard.test.cjs` protects the two matching conditions. This is a merge safety measure, not an authorization to publish, a completed physical-device acceptance, or a global change to release cadence.
