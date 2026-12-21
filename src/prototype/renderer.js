@@ -777,6 +777,12 @@
             'bundle',
           ].includes(e.kind));
       if (!actor) return p;
+      // Shared Canvas and Pixi body projection. Ground marker, shadow and hitbox stay put.
+      if (e.renderKind === 'hero' && game._vault && !reducedMotion()) {
+        const v = game._vault, phase = v.elapsed / v.seconds;
+        const lift = 4 * phase * (1 - phase);
+        return { x: p.x + v.dx * lift * 3, y: p.y - 19 * lift };
+      }
       const t = (PrototypeSprites?.timeMs?.() ?? now()) / 1000,
         phase = visualPhase(e),
         busy =

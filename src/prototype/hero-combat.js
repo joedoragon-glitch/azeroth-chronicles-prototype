@@ -223,19 +223,64 @@
           angle: Math.atan2(this.hero.y - e.y, this.hero.x - e.x) });
         this.damage(e, t.damage, 'hero', { threadSnap: true, projectileWeakenFactor: t.weaken });
       }
+      vaultDistance(rank) {
+        const cfg = R.advancedCharges[6].ranger;
+        return cfg.leap + cfg.leapStep * this.heroControlSteps(rank);
+      }
+      startVault(target, rank) {
+        const h = this.hero, gap = dist(h, target);
+        const dx = gap ? (h.x - target.x) / gap : -1;
+        const dy = gap ? (h.y - target.y) / gap : 0;
+        h.order = null;
+        this._vault = { zone: this.zoneId, deaths: this.s.statistics.deaths,
+          dx, dy, distance: this.vaultDistance(rank), elapsed: 0, seconds: R.advancedCharges[6].ranger.seconds };
+      }
+      advanceVault(dt) {
+        const v = this._vault, h = this.hero;
+        if (!this.heroSkillEffectLive(v) || h.hpTarget === 0 || this.inMillhavenSanctuary()) {
+          delete this._vault;
+          return;
+        }
+        const step = v.distance * Math.min(dt, v.seconds - v.elapsed) / v.seconds;
+        v.elapsed += dt;
+        const at = d => ({ x: h.x + v.dx * d, y: h.y + v.dy * d });
+        // Clip against the same full-width terrain as walking, without axis sliding.
+        let length = step;
+        if (!this.clearSegment(h, at(step))) {
+          let hi = step;
+          length = 0;
+          while (hi - length > .1) {
+            const mid = (length + hi) / 2;
+            if (this.clearSegment(h, at(mid))) length = mid;
+            else hi = mid;
+          }
+        }
+        const end = at(length);
+        h.x = end.x;
+        h.y = end.y;
+        v.landing = length < step || v.elapsed + 1e-8 >= v.seconds;
+      }
+      finishVault() {
+        delete this._vault;
+        this.event('heroDisplace', { actor: 'hero', class: 'ranger', slot: 6, charged: true,
+          effect: 'vault-land', x: this.hero.x, y: this.hero.y });
+        if (this._threads)
+          for (const e of [...this._threads.keys()]) this.snapThread(e);
+      }
       // Only voluntary Ranger travel reels in a line. Movement by a victim can
-      // create slack but never changes its length. One speed cap for all lines.
-      pullThreads(start, dt) {
+      // create slack but never changes its length. Vaulting Shot alone overrides walking speed.
+      pullThreads(start, dt, vaulting = false) {
         const h = this.hero;
         if (this.peace || h.hp <= 0 || h.hpTarget === 0 || this.inTownProtection()) {
           delete this._threads;
           delete this._tired;
           return;
         }
-        const cap = (h.speed + this.heroTalentSpeedBonus() + this.heroPassiveSpeedBonus()) *
-            this.slowMovementFactor(h) * this.mireBogMovementFactor(h) * this.ashMovementFactor(h) * dt;
+        // The leap can pull only as far as the Ranger actually traveled.
         const travel = dist(h, start);
-        if (travel && [...this._threads].some(([e, t]) => this.threadEligible(e) &&
+        const cap = vaulting ? travel : (h.speed + this.heroTalentSpeedBonus() + this.heroPassiveSpeedBonus()) *
+            this.slowMovementFactor(h) * this.mireBogMovementFactor(h) * this.ashMovementFactor(h) * dt;
+        if (!vaulting && travel && [...this._threads].some(([e, t]) => this.threadEligible(e) &&
             !(e.type === 'boss' && e.family === 'mine') && dist(h, e) > Math.max(t.length, dist(start, e)) + 1e-6)) {
           if (travel > cap) {
             h.x = start.x + (h.x - start.x) * cap / travel;
@@ -249,13 +294,13 @@
           const over = d - t.length;
           if (over > 1e-6 && (delta > 0 || t.blocked > 0)) {
             if (e.type === 'boss' && e.family === 'mine') {
-              this.snapThread(e);
+              if (!vaulting) this.snapThread(e);
               continue;
             }
             const step = Math.min(over, cap, Math.max(0, delta) + (t.blocked ? cap : 0));
             this.move(e, h, step, 1);
             t.blocked = dist(e, h) > d - step + .01 ? t.blocked + dt : 0;
-            if (t.blocked >= .35 - 1e-8) { this.snapThread(e); continue; }
+            if (!vaulting && t.blocked >= .35 - 1e-8) { this.snapThread(e); continue; }
           } else if (over <= 1e-6) t.blocked = 0;
           t.x = e.x;
           t.y = e.y;
@@ -855,25 +900,11 @@
               targetY: target.y,
             });
           } else {
-            for (let j = 0; j < cfg.arrows; j++)
-              launch(target, (power * cfg.damage * scale) / cfg.arrows, 'arrow', {
-                delay: j * 0.08,
-                rapid: true,
-                chargedBurst: j === cfg.arrows - 1,
-                concussionRank: rank,
-                push: j === cfg.arrows - 1
-                  ? this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance')
-                  : 0,
-              });
-            this.event('charged', {
-              actor: 'hero',
-              class: 'ranger',
-              slot,
-              x: hero.x,
-              y: hero.y,
-              targetX: target.x,
-              targetY: target.y,
+            launch(target, this.criticalHeroValue(criticalReceipt, power * cfg.damage * scale, 'damage'), 'arrow', {
+              ...this.rangerArrowAim(target, R.projectileFlight.hero.rangerCharged),
+              effect: 'vault-shot', vaultOrigin: { x: hero.x, y: hero.y, hp: hero.hp },
             });
+            this.startVault(target, rank);
           }
           return true;
         }
@@ -1045,7 +1076,7 @@
         switch (this.hero.class) {
           case 'paladin': return slot === 1 || slot === 3 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
           case 'mage': return slot === 2 || slot === 3 || slot === 4 || slot === 6 || slot === 8;
-          case 'ranger': return slot === 1 || slot === 2 || slot === 4 || slot === 5 || slot === 7;
+          case 'ranger': return slot === 1 || slot === 2 || slot === 4 || slot === 5 || slot === 6 || slot === 7;
           case 'rogue': return slot === 3 || slot === 5 || slot === 8;
           default: return false;
         }
@@ -1695,6 +1726,7 @@
       }
       clearTransientHeroEffects() {
         delete this._shadowStep;
+        delete this._vault;
         rogueMusicStations.delete(this);
         delete this._hawkHealer;
         delete this._threads;
@@ -2455,6 +2487,7 @@
         const i = slot - 1,
           rank = this.hero.skills[i],
           isCharged = !!charged && slot >= 1 && slot <= 8,
+          vault = this.hero.class === 'ranger' && slot === 6 && isCharged,
           rain = this.hero.class === 'ranger' && slot === 5 && isCharged && this.arrowRainSpec(rank),
           heartseeker = this.hero.class === 'ranger' && slot === 5 && !isCharged,
           volley = this.hero.class === 'ranger' && slot === 2 && isCharged,
@@ -2524,7 +2557,7 @@
             (e) =>
               e.hp > 0 &&
               !e.neutral &&
-              (!(volley || heartseeker) || (!e.returning && e.hpTarget !== 0)) &&
+              (!(volley || heartseeker || vault) || (!e.returning && e.hpTarget !== 0)) &&
               (!thread || (!this.isAbducted(e) && !this.shadowPinned(e) && !e.returning && e.hpTarget !== 0)) &&
               (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e)) &&
               (!reactiveHawk || (e.id === targetId && e.hpTarget !== 0 && !e.returning &&
@@ -2532,7 +2565,7 @@
               !this.attackResetProtected(e) &&
               this.tacticalDirectTargetable(e) &&
               dist(e, this.hero) <= range &&
-              (hawk ? !e.returning && e.hpTarget !== 0 : volley || heartseeker || (!isCharged && slot === 1)
+              (hawk ? !e.returning && e.hpTarget !== 0 : volley || heartseeker || vault || (!isCharged && slot === 1)
                 ? this.rangedLine(this.hero, e) : this.line(this.hero, e)),
           ),
           preferredTargetId =
@@ -2592,7 +2625,7 @@
           const wanted = this.zone().enemies.find(
             (e) =>
               e.id === preferredTargetId &&
-              (!heartseeker || (!e.returning && e.hpTarget !== 0)) &&
+              (!(heartseeker || vault) || (!e.returning && e.hpTarget !== 0)) &&
               (!thread || (!this.isAbducted(e) && !this.shadowPinned(e))) &&
               e.hp > 0 &&
               !e.neutral &&

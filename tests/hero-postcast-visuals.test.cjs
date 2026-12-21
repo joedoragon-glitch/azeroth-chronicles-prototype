@@ -40,7 +40,6 @@ function arena(cls = 'ranger') {
 let verified = 0;
 for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   for (const { slot, charged, name } of [
-    { slot: 6, charged: true, name: 'Repelling Volley' },
     { slot: 8, charged: false, name: "Hunter's Salvo" },
     { slot: 8, charged: true, name: 'Grand Hunt' },
   ]) {

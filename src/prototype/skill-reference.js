@@ -150,9 +150,9 @@
       ],
       [
         'Repelling Shot',
-        'Single push / repelling volley',
+        'Push / backward leap',
         'Shoot one foe and push it back',
-        'Repelling Volley: 3 arrows + stronger push',
+        'Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.',
       ],
       [
         'Piercing Arrow',
@@ -592,11 +592,7 @@
       add(tap, 'damage', 'Base damage', (cls === 'mage'
         ? power * tactics.magicShot.damage + tactics.magicShot.flatDamage
         : power * 1.8 + 20) * scale);
-      damage(
-        charge,
-        advanced.damage / (cls === 'ranger' ? advanced.arrows : 1),
-        cls === 'ranger' ? 'Damage per arrow' : 'Base damage',
-      );
+      damage(charge, advanced.damage);
       if (cls === 'paladin') {
         radius(charge, advanced);
         add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
@@ -609,9 +605,9 @@
       if (cls === 'ranger') {
         add(tap, 'push', 'Push distance', 110 + game.heroControlSteps(rank) * 10);
         add(tap, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
-        add(charge, 'arrows', 'Arrows', advanced.arrows);
-        add(charge, 'push', 'Final arrow push', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
-        add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
+        add(charge, 'leap', 'Maximum leap distance', game.vaultDistance(rank));
+        add(charge, 'duration', 'Leap duration', advanced.seconds, 's');
+        add(charge, 'reach', 'Reach', game.heroSkillRange(6, true));
       }
     } else if (slot === 7) {
       if (cls === 'mage')

@@ -79,7 +79,7 @@
     ranger: [
       ['damage', 'damage'], ['damage', 'damage'],
       ['healAmount', 'healAmount'], ['hasteDuration', 'hasteDuration'],
-      ['damage', 'slowDuration'], ['pushDistance', 'pushDistance'],
+      ['damage', 'slowDuration'], ['pushDistance', 'damage'],
       ['damage', 'slowDuration'], ['damage', 'damage'],
     ],
   });

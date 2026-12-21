@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 6, starting with Repelling Shot. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 7, starting with Piercing Arrow. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
 
 ## Hawk Interception — approved on 20 December 2026
 
@@ -38,7 +38,7 @@ Replaces Rapid Arrows on tap. Keep automatic aiming unchanged. The one physical 
 
 Ranks 1–2, 3–4, 5–6 and 7–8 bind up to one, two, three and four enemies respectively. Choose additional eligible targets in clear sight within 180 of the impact, even beyond the primary range. Prefer healers, then leaders, then others, nearest in each category. No chaining. A valid recast snaps the prior group and excludes its members from the next group. An explicitly bound target cannot redirect the cast or spend its cooldown.
 
-Each line begins at cast distance for the intended primary or at binding distance for other victims. Only the Ranger closing in shortens it. Enemies may close and fight, creating slack, but cannot run beyond the tether. Moving away draws a taut line at base speed plus permanent talent and passive gains, retaining penalties. The cord can span obstacles. Bodies use normal collision. After 0.35 s of continuous obstruction only the affected line snaps. Only Stone Colossus resists dragging and snaps immediately on pull. No reverse pull. Preserve protected resets, death, town and travel cleanup without a damage payout.
+Each line begins at cast distance for the intended primary or at binding distance for other victims. Only the Ranger closing in shortens it. Enemies may close and fight, creating slack, but cannot run beyond the tether. Outside Vaulting Shot, moving away draws a taut line at base speed plus permanent talent and passive gains, retaining penalties. The cord can span obstacles. Bodies use normal collision. After 0.35 s of continuous obstruction only the affected line snaps. Only Stone Colossus resists dragging. Its line snaps on an ordinary pull or at the end of Vaulting Shot. No reverse pull. Preserve protected resets, death, town and travel cleanup without a damage payout.
 
 Abduction excludes new allied targeted and area heals. Self-healing, prior treatments, regeneration and life steal continue. Suppress both receiving and granting leader auras. The conditional integration hook was tested locally with #951 aura logic (35e552a4), including restoration for both roles within a cached frame. Recheck after integration. Keep #965 rolling HP protections when combining.
 
@@ -142,13 +142,23 @@ Each landed arrow deals 290% ranked Power and applies one Slow for 2.0–3.4 s o
 
 Eight local test files passed, including all ranks, boundaries, empty releases, blocks, motion, cover, delayed contacts, shared critical, audiovisual dispatch, bilingual lessons and correction of the obsolete Heartseeker area assertion in terrain-effects. A separate probe with #975 e2439aa7 Slow methods verified one stack, 10% outgoing damage penalty and both duration endpoints. In a controlled rank 8 simulation with eight surrounding goblins after 0.65 s, six took damage and two blocked when the Ranger held position. Moving west immediately after release led to five foes leaving their predicted points and three hits. Watch this tradeoff in playtesting. No in-motion, listening, phone or full combined acceptance claimed.
 
-## Next discussion — Ranger Skill 6
+## Ranger Skill 6 — Vaulting Shot approved 21 December 2026
 
-Repelling Shot and Repelling Volley both push a single enemy and can cause Concussion. Controlled open-space checks at ranks 1 and 8 produced 110/180 and 150/220 units respectively, with 1.5/2.9 s Concussion for both. Only the final charged arrow pushes. Terrain can shorten displacement and add impact damage. No Skill 6 redesign approved.
+Keep Repelling Shot on tap with 4 s base recovery, its existing push, wall impact and Concussion. Hold for 0.65 s to fire one predictive physical arrow from the release point for 420% ranked Power. No push or Concussion from this arrow. Independent 10 s base recovery (4 s at maximum reduction). The old charged push critical now enhances arrow damage. Preserve the original bow position when checking the arrow path and legal launch territory. An enemy already resetting at contact remains protected.
+
+Leap directly away from the enemy for 150–220 units (+10 per rank) over 0.35 s. The moving Ranger remains vulnerable. Movement uses straight, body-width collision checks, with an early landing at the first obstruction. Even a fully blocked vault fires. Capture, forced scatter or Concussion can cut the vault short. Zone changes, death and restore discard transient movement. No new save fields. The shared Canvas/Pixi body position rises above its moving ground shadow. Leaves mark the leap, with a bow accent and landing sound. Respect reduced motion.
+
+Only during the leap can taut Silver Threads pull at actual leap speed. Keep slack, terrain, Stone Colossus resistance and normal expiry. Snap every remaining active thread on landing, including slack lines and blocked leaps. Each uses the original snap damage (200% of ranked basic). No additional Tired stack or duration refresh. Preserve #975 rolling HP protections on integration.
+
+Controlled checks covered all ranks, 20/30/60 Hz travel and drag, slack, multiple victims, immovable Colossus, partial and full obstruction, targeting, independent clocks, criticals, projectile collision, incoming damage, v4 restore, English and Spanish lessons, Canvas cues and sound dispatch. Check live motion, sound and phone controls in the integrated build. Previous a8a7b985 Pixi repeated desktop startup failed at browser dependency installation (HTTP 403), before running gameplay.
+
+## Next discussion — Ranger Skill 7
+
+Both forms currently penetrate defenses on one target at 480 reach. Tap deals 1000% ranked Power with 12 s recovery. Hold for 0.85 s for 1200% plus Slow for 1.75–2.75 s with 18 s independent recovery. A second lined-up enemy took no damage in controlled rank 1 and 8 probes. Discuss the roles before changing anything.
 
 ## Review order and acceptance
 
-1. Preserve Skills 1, 2, 4 and 5. Review Skills 6–8 one subject at a time. Return to Skill 3 once healing is settled. Check Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
+1. Preserve Skills 1, 2, 4, 5 and 6. Review Skills 7–8 one subject at a time. Return to Skill 3 once healing is settled. Check Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
 2. Review Rogue from B1, including basic attacks and all eight pairs. Revisit the Skill 4 and 5 scaling exceptions, Charm and pity, overlapping songs, Weaken, Wither, criticals, preparation and companion interactions. Preserve the approved uncapped maximum-HP Wither budgets from Part Two. Sour Note deals 3–5% and Rotten Chorus 5–8% across ranks.
 3. For each class, prioritize usable skills, movement and distinct tactical choices. Leave fine damage tuning for playtesting unless Joel decides otherwise. Check automatic and assisted targeting only where applicable. Preserve explicit aim and avoid extra per-frame scans. Review the automatic attack and both forms of every skill in motion, then sound. Show implemented comparisons for acceptance. Reconcile the English and Spanish Journal, instructor lessons and rank previews, Archive, condition help and controls.
 

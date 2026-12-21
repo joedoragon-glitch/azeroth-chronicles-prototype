@@ -1598,8 +1598,11 @@
     'One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count.': 'Una flecha que inflige más daño cuanto menos PV le queden al enemigo. Alcanza su máximo con un 20 % de PV o menos. Cuentan el daño y las curas que reciba antes del impacto.',
     'Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.': 'Lluvia de flechas salva obstáculos y cae alrededor del punto de disparo. Cada enemigo cercano puede recibir un golpe y una acumulación de Lentitud. Puedes moverte tras disparar. Un giro brusco permite esquivar las flechas. Sin objetivos, no hay tiempo de recarga.',
     'Shoot one foe and push it back': 'Dispara a un enemigo y empújalo',
-    'Repelling Volley: 3 arrows + stronger push':
-      'Repelling Volley: tres flechas y empuje más fuerte',
+    'Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.': 'Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado.',
+    'Repelling Shot / Vaulting Shot': 'Disparo repulsivo / Disparo acrobático',
+    'Vaulting Shot': 'Disparo acrobático',
+    'Maximum leap distance': 'Distancia máxima del salto',
+    'Leap duration': 'Duración del salto',
     'A powerful arrow that pierces defense': 'Una flecha potente que atraviesa la defensa',
     'Stronger defense-piercing arrow and slow':
       'Flecha que atraviesa la defensa más fuerte y lentitud',
@@ -1752,7 +1755,7 @@
     "Decoy / companion rally": "Señuelo / arenga a tus compañeros",
     "Arrow Volley": "Descarga de Flechas",
     "Repelling Shot": "Disparo Repulsivo",
-    "Single push / repelling volley": "Empuje con una flecha / descarga",
+    "Push / backward leap": "Empujón / salto hacia atrás",
     "Piercing Arrow": "Flecha Perforante",
     "Pierce / slowing piercing burst": "Perforación / perforación con ralentización",
     "Hunter’s Salvo": "Salva del Cazador",
@@ -9738,7 +9741,7 @@
         3: 'Self-Heal',
         4: 'Shadow Step / Rally',
         5: 'Heartseeker / Arrow Rain',
-        6: 'Repelling Shot / Volley',
+        6: 'Repelling Shot / Vaulting Shot',
         7: 'Piercing Arrow',
         8: 'Hunters Salvo / Grand Hunt',
       },
@@ -11898,6 +11901,11 @@
               ' enemigos a tu alrededor. Puedes moverte tras disparar.'
             : ' · Arrow Rain clears obstacles and strikes up to ' + game.arrowRainSpec(rank).targets +
               ' enemies around you. Move freely after release.'
+          : '') +
+        (slot === 6 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Salta hasta ' + game.vaultDistance(rank) + ' hacia atrás. Al caer se rompen todos los hilos.'
+            : ' · Leap back up to ' + game.vaultDistance(rank) + '. All threads snap on landing.'
           : '') +
         (backlogLabel ? ' · ' + backlogLabel : '') +
         (language === 'es' ? ' · Abrir el menú o entrar al pueblo cancela la cola'

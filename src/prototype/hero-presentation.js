@@ -118,7 +118,7 @@
       ],
       [
         ['Repelling Shot', 'repel', 'arrow'],
-        ['Repelling Volley', 'repel', 'arrow'],
+        ['Vaulting Shot', 'vault-shot', 'arrow'],
       ],
       [
         ['Piercing Arrow', 'pierce', 'arrow'],
@@ -421,6 +421,12 @@
         ctx.moveTo(x - dx, y - dy);
         ctx.lineTo(x + dx, y + dy);
       }
+    } else if (motif === 'vault-shot') {
+      ctx.moveTo(x - size, y + size * .4);
+      ctx.quadraticCurveTo(x, y - size * 1.6, x + size, y + size * .4);
+      ctx.lineTo(x + size * .45, y + size * .25);
+      ctx.moveTo(x + size, y + size * .4);
+      ctx.lineTo(x + size * .95, y - size * .16);
     } else if (['shadow-step', 'rally', 'repel'].includes(motif)) {
       for (const dx of [-4, 4]) {
         ctx.moveTo(x + dx - 3, y + size * 0.5);
@@ -1085,6 +1091,12 @@
     } else if (f.stage === 'cancel') {
       ctx.globalAlpha = fade * 0.45;
       glyph(ctx, p.x, p.y - 19, f.motif, reduced ? 8 : 10 - t * 5);
+    } else if (f.stage === 'displace' && f.effect === 'vault-land') {
+      ctx.strokeStyle = '#d1e993';
+      ctx.globalAlpha *= fade * .7;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y + 10, 10 + 14 * t, 3 + 4 * t, 0, 0, Math.PI * 2);
+      ctx.stroke();
     } else if (f.stage === 'displace' && f.class === 'paladin') {
       const from = screen({ x: f.fromX, y: f.fromY });
       if (reduced) line(ctx, from, p);
@@ -1783,6 +1795,23 @@
     ctx.restore();
   }
   function statuses(ctx, screen, game, width, height, reduced = false) {
+    // A short leaf trail follows only the distance traveled, including clipped leaps.
+    if (game._vault && !reduced) {
+      const v = game._vault, phase = v.elapsed / v.seconds;
+      ctx.save();
+      for (let i = 1; i <= 7; i++) {
+        const back = 9 * i;
+        if (back > phase * v.distance) break;
+        const q = screen({ x: game.hero.x - back * v.dx, y: game.hero.y - back * v.dy });
+        ctx.globalAlpha = .94 - i * .105;
+        ctx.fillStyle = i % 2 ? '#e2d78c' : '#96c880';
+        ctx.beginPath();
+        ctx.ellipse(q.x + Math.sin(i * 7) * 6, q.y - 65 * phase * (1 - phase) + Math.cos(i * 4) * 9,
+          4, 1.7, phase * 5 + i, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     const shadow = game.activeShadow?.();
     if (shadow) shadowStep(ctx, screen, game, shadow, reduced);
     // An embedded shaft and its split shadow persist only for the actual root.

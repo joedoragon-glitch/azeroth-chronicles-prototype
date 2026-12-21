@@ -574,7 +574,7 @@
         3: 'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.',
         4: 'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Hold for Companion Rally. Nearby allies follow your target, move 15–27% faster and use basic attacks 8–20% faster for 4–5.4 s.',
         5: 'Tap Heartseeker. One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count. Hold for Arrow Rain. Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.',
-        6: 'Tap Repelling Shot: push one enemy with an arrow. Charge Repelling Volley: three arrows and a stronger final push; no haste.',
+        6: 'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.',
         7: 'Tap Piercing Arrow: one guard-piercing strike. Charge: stronger piercing strike plus slow.',
         8: 'Tap Hunter’s Salvo: arrows at up to 3 foes. Charge Grand Hunt: two arrows each at up to 5. Extra arrow against a lone foe; no piercing.',
       },
@@ -628,7 +628,7 @@
               3: 'Self-Heal / Party Heal',
               4: 'Shadow Step / Rally',
               5: 'Heartseeker / Arrow Rain',
-              6: 'Repelling Shot / Volley',
+              6: 'Repelling Shot / Vaulting Shot',
               7: 'Piercing Arrow',
               8: 'Hunter’s Salvo / Grand Hunt',
             },
@@ -1353,8 +1353,8 @@
       'Toca para usar Paso sombrío. Dejas un señuelo y te mueves un 30 % más rápido. Solo te descubre el jefe o capitán al que aciertes con una habilidad manual. Mantén pulsado para usar Arenga. Durante 4–5,4 s, los aliados cercanos siguen a tu objetivo, se mueven un 15–27 % más rápido y aceleran sus ataques básicos un 8–20 %.',
     'Tap Heartseeker. One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count. Hold for Arrow Rain. Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.':
       'Toca para disparar Buscacorazones. Una flecha que inflige más daño cuanto menos PV le queden al enemigo. Alcanza su máximo con un 20 % de PV o menos. Cuentan el daño y las curas que reciba antes del impacto. Mantén pulsado para usar Lluvia de flechas. Lluvia de flechas salva obstáculos y cae alrededor del punto de disparo. Cada enemigo cercano puede recibir un golpe y una acumulación de Lentitud. Puedes moverte tras disparar. Un giro brusco permite esquivar las flechas. Sin objetivos, no hay tiempo de recarga.',
-    'Tap Repelling Shot: push one enemy with an arrow. Charge Repelling Volley: three arrows and a stronger final push; no haste.':
-      'Toque: Disparo Repelente empuja a un enemigo con una flecha. Carga: Descarga Repelente lanza tres flechas y termina con un empujón más fuerte; no concede celeridad.',
+    'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.':
+      'Toca para empujar a un enemigo con Disparo repulsivo. Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado.',
     'Tap Piercing Arrow: one guard-piercing strike. Charge: stronger piercing strike plus slow.':
       'Toque: Flecha Perforante realiza un ataque que atraviesa la guardia. Carga: golpe perforante más fuerte que también ralentiza.',
     'Tap Hunter’s Salvo: arrows at up to 3 foes. Charge Grand Hunt: two arrows each at up to 5. Extra arrow against a lone foe; no piercing.':
@@ -2008,7 +2008,7 @@
     ['Arrow Volley', 'Descarga de flechas'],
     [' arrows · radius ', ' flechas · radio '],
     [' · reach ', ' · alcance '],
-    ['Repelling Shot / Volley', 'Disparo Repulsivo / Descarga'],
+    ['Repelling Shot / Vaulting Shot', 'Disparo repulsivo / Disparo acrobático'],
     ['Piercing Arrow', 'Flecha Perforante'],
     ['Hunter’s Salvo / Grand Hunt', 'Salva del Cazador / Gran Cacería'],
     ['Rapid Deployment: Wolves move +', 'Despliegue Rápido: los lobos se mueven un +'],

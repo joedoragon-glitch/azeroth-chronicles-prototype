@@ -6712,7 +6712,7 @@
     6: {
       paladin: { radius: 120, radiusStep: 4, damage: 3.4, push: 100, pushStep: 10 },
       mage: { damage: 5.0, recovery: 7, slow: 2.5, slowStep: 0.35 },
-      ranger: { arrows: 3, damage: 4.2, push: 150, pushStep: 10 },
+      ranger: { damage: 4.2, leap: 150, leapStep: 10, seconds: .35 },
     },
     7: {
       paladin: { radius: 500, radiusStep: 8, damage: 7.2, push: 150, pushStep: 10 },

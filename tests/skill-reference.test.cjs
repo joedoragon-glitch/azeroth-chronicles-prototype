@@ -229,7 +229,7 @@ console.log(
 {
   const expected = {
     paladin: [1, 3, 4, 5, 6, 7], mage: [2, 3, 4, 6, 8],
-    ranger: [1, 2, 4, 5, 7], rogue: [3, 5, 8],
+    ranger: [1, 2, 4, 5, 6, 7], rogue: [3, 5, 8],
   };
   C.enableRoguePlaytest();
   for (const [cls, slots] of Object.entries(expected)) {

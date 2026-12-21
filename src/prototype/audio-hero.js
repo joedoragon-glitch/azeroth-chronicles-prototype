@@ -365,7 +365,7 @@
           slot = e.slot || 1,
           flight = e.type === 'heroProjectileFlight',
           impact = e.type === 'projectileImpact' || e.type === 'melee',
-          area = e.type === 'spell' || e.type === 'chargedArea',
+          area = e.type === 'spell' || e.type === 'chargedArea' || e.effect === 'vault-land',
           cast = e.type === 'heroSkillCast',
           swing = e.type === 'swing',
           charge = e.type === 'heroCharge';
@@ -405,6 +405,17 @@
         try {
           if (flight && e.resonant)
             this.tone(74, now, 0.19, 0.021 * weight, 'triangle', 'effects', 0.003);
+          if (e.effect === 'vault-land') {
+            this.noiseBurst(now, .086, .025 * weight, 'bandpass', 580, .7);
+            this.tone(43, now, .075, .016 * weight, 'triangle', 'effects', .004);
+            return true;
+          }
+          if (flight && def.motif === 'vault-shot') {
+            this.bowRelease(now, true, weight);
+            this.sweep(66, 83, now, .14, .014 * weight, 'triangle');
+            this.noiseBurst(now, .18, .015 * weight, 'bandpass', 2400, .8);
+            return true;
+          }
           if (def.motif === 'rain' && area && e.drops) {
             this.bowRelease(now, true, weight);
             this.sweep(65, 90, now, .18, .016 * weight, 'triangle');

@@ -4920,12 +4920,17 @@
         u.immune = Math.max(0, (u.immune || 0) - dt);
       }
       this.syncCompanionLevelStats();
+      const vault = this._vault;
+      let vaultStep = false;
       if (h.deathRollHeld || h.keeperHeld) {
         h.order = null;
       } else if (this.tacticalAdvanceScatter(h, dt)) {
         h.order = null;
       } else if (this.concussionActive(h)) {
         // Retain target and order; no voluntary movement until recovery.
+      } else if (vault) {
+        this.advanceVault(dt);
+        vaultStep = vault === this._vault;
       } else if (input.x || input.y) {
         h.order = null;
         const n = Math.hypot(input.x, input.y),
@@ -5013,7 +5018,9 @@
         }
       }
       if (this._shadowPins) this.settleShadowPins();
-      if (this._threads) this.pullThreads(formationStart, dt);
+      // A capture, scatter or Concussion interrupts the leap. Never resume it later.
+      if (this._threads) this.pullThreads(formationStart, dt, vaultStep);
+      if (vault && vault === this._vault && (!vaultStep || vault.landing)) this.finishVault();
       const formationDx = h.x - formationStart.x,
         formationDy = h.y - formationStart.y,
         formationDistance = Math.hypot(formationDx, formationDy);

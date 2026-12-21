@@ -978,12 +978,15 @@
         // A valid tactical retreat moves the active encounter, not the permanent
         // spawn. Allow damage near the retreat corridor/anchor; otherwise a
         // regrouper beyond its original home leash would become invulnerable.
+        // Vaulting Shot leaves the bow before the leap. Recheck its path
+        // from that position so the leap itself cannot invalidate a legal hit.
+        const shotOrigin = source === 'hero' && options?.vaultOrigin || origin;
         const inCombatArea = (options?.threadSnap && !this.tacticalDefenderTerritory(e)) ||
-          this.tacticalRogueLeashAllows(e, origin, normalDamageTerritory);
+          this.tacticalRogueLeashAllows(e, shotOrigin, normalDamageTerritory);
         // The embedded thread also resolves at its victim, including behind an obstacle.
         const airborne = (options?.hawkImpact || options?.arrowRain || options?.threadSnap) && source === 'hero' && this.hero.class === 'ranger';
         if (!inCombatArea || (!airborne &&
-            !(options?.rangedImpact ? this.rangedLine(origin, e) : this.line(origin, e)))) return false;
+            !(options?.rangedImpact ? this.rangedLine(shotOrigin, e) : this.line(origin, e)))) return false;
         if (this.awaitsHeroAttack(e)) {
           if (source !== 'hero') {
             this.openingCompanionHit(e);
@@ -1725,6 +1728,7 @@
                     skillShape || p.criticalExecution
                       ? {
                           rangedImpact: true, knockbackReceipt,
+                          ...(p.vaultOrigin ? { vaultOrigin: p.vaultOrigin } : {}),
                           projectileWeakenFactor: p.weakenAtRelease,
                           ...(p.encountersAtStart
                             ? { encountersAtStart: p.encountersAtStart }
