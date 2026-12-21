@@ -405,6 +405,15 @@
         try {
           if (flight && e.resonant)
             this.tone(74, now, 0.19, 0.021 * weight, 'triangle', 'effects', 0.003);
+          if (def.motif === 'rain' && area && e.drops) {
+            this.bowRelease(now, true, weight);
+            this.sweep(65, 90, now, .18, .016 * weight, 'triangle');
+            this.noiseBurst(now + .21, .23, .018 * weight, 'bandpass', 2950, .8);
+            for (let i = 0; i < 4; i++)
+              this.noiseBurst(now + e.flight - .03 + i * .023, .055, .016 * weight,
+                'bandpass', 760 + i * 290, .9);
+            return true;
+          }
           if (def.motif === 'rally' && e.type === 'chargedArea') {
             // One rising call at release. Target changes stay silent.
             this.tone(62, now, .14, .023 * weight, 'triangle', 'effects', .012);

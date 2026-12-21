@@ -114,7 +114,7 @@
       ],
       [
         ['Heartseeker', 'heartseeker', 'arrow'],
-        ['Arrow Rain', 'volley', 'arrow'],
+        ['Arrow Rain', 'rain', 'arrow'],
       ],
       [
         ['Repelling Shot', 'repel', 'arrow'],
@@ -244,7 +244,8 @@
       else if (e.type === 'melee') emit('impact', 0.25);
       else if (e.chain) emit('chain', 0.38 + e.chain.length * 0.04);
       else if (e.type === 'chargedArea' || e.type === 'spell') {
-        if (e.effect === 'shield-lowered') emit('cancel', 0.18);
+        if (e.effect === 'arrow-rain' && e.drops) emit('area', e.flight + .14);
+        else if (e.effect === 'shield-lowered') emit('cancel', 0.18);
         else if (e.projectileVolley && e.class === 'ranger') {
           // Only the physical arrow objects may travel and announce contact.
           // Never display pre-hit or detached full-corridor decorative arrows.
@@ -974,6 +975,46 @@
     f,
     { reduced = false, optimized = false, facing = 1, width = 1280, height = 800 } = {},
   ) {
+    if (f.effect === 'arrow-rain' && f.stage === 'area' && f.drops) {
+      const age = f.max - f.life, center = screen(f);
+      ctx.save();
+      if (age < .17 && !reduced) {
+        const rise = age / .17;
+        ctx.globalAlpha *= 1 - rise ** 3;
+        for (let i = -2; i <= 2; i++)
+          rangerFlightArrow(ctx, { x: center.x + i * (2 + 7 * rise),
+            y: center.y - 20 - 115 * rise }, -Math.PI / 2 + i * .055, false, true);
+      }
+      // The brighter shafts use the simulation's fixed landing points.
+      // Deterministic scattered shafts are paint only, never extra hits.
+      const extras = reduced ? 0 : optimized ? 10 : 26;
+      for (let i = -extras; i < f.drops.length; i++) {
+        const decor = i < 0, angle = i * 2.39996;
+        const radius = decor ? f.radius * Math.sqrt(-i / extras) : 0;
+        const q = screen(decor ? { x: f.x + radius * Math.cos(angle),
+          y: f.y + radius * Math.sin(angle) } : f.drops[i]);
+        const remaining = f.flight + (decor ? (i % 6 + 2) * .014 : 0) - age;
+        if (remaining > .24 || remaining < -.10) continue;
+        const height = reduced ? 0 : Math.max(0, remaining) * 920;
+        ctx.save();
+        ctx.globalAlpha *= (decor ? .55 : 1) * Math.min(1, 1 + remaining * 10);
+        if (remaining > 0 && !reduced) {
+          const tip = { x: q.x + height * .15, y: q.y - height - 8 };
+          ctx.strokeStyle = decor ? '#dbc994' : '#f7ffda';
+          ctx.lineWidth = decor ? 1 : 2;
+          line(ctx, tip, { x: tip.x + 7, y: tip.y - 46 });
+          rangerFlightArrow(ctx, tip, Math.PI / 2 + .15, false, !decor);
+        } else {
+          ctx.strokeStyle = decor ? '#ddbc85' : '#f7ffda';
+          ctx.beginPath();
+          ctx.ellipse(q.x, q.y, 6, 3, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
     if (f.stage === 'thread-snap') {
       const q = screen(f), age = 1 - f.life / f.max;
       ctx.save();

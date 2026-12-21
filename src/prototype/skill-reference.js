@@ -146,7 +146,7 @@
         'Heartseeker',
         'Finishing shot / slowing rain',
         'One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count.',
-        'Arrow Rain fires slowing arrows at up to eight nearby enemies.',
+        'Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.',
       ],
       [
         'Repelling Shot',
@@ -568,9 +568,15 @@
         charge,
         'targets',
         'Max targets',
-        slot === 5 ? R.heroAreaTargetCaps[5].charged : R.heroAreaTargetCaps[7].paladinCharged,
+        cls === 'ranger' ? game.arrowRainSpec(rank).targets :
+          slot === 5 ? R.heroAreaTargetCaps[5].charged : R.heroAreaTargetCaps[7].paladinCharged,
       );
-      radius(charge, advanced);
+      if (cls === 'ranger') {
+        const rain = game.arrowRainSpec(rank);
+        add(charge, 'radius', 'Radius', rain.radius);
+        add(charge, 'flight', 'Time to impact', rain.flight, 's');
+        add(charge, 'slow', 'Slow duration', rain.slow, 's');
+      } else radius(charge, advanced);
       if (cls === 'paladin' && slot === 5) weaken(charge, 'wave');
       if (cls === 'paladin' && slot === 7) {
         add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
@@ -582,8 +588,6 @@
         add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
         add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       }
-      if (cls === 'ranger')
-        add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
     } else if (slot === 6) {
       add(tap, 'damage', 'Base damage', (cls === 'mage'
         ? power * tactics.magicShot.damage + tactics.magicShot.flatDamage

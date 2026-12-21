@@ -83,6 +83,55 @@
         }
         return direction(x, y);
       }
+      arrowRainSpec(rank) {
+        const cfg = R.advancedCharges[5].ranger;
+        return { radius: cfg.radius + cfg.radiusStep * (rank - 1),
+          targets: Math.min(R.heroAreaTargetCaps[5].charged, cfg.targets + Math.floor(rank / 2)),
+          slow: cfg.slow + cfg.slowStep * (rank - 1), flight: cfg.flight, damage: cfg.damage };
+      }
+      rainTargetAllowed(e, encountersAtStart) {
+        return e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
+          !this.attackResetProtected(e) && !this.inMillhavenSanctuary(e) &&
+          this.tacticalDirectTargetable(e) && !this.invalidChargedOpener(e, encountersAtStart) &&
+          this.tacticalRogueLeashAllows(e, this.hero, e.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500);
+      }
+      releaseArrowRain(targets, spec, power, criticalExecution, encountersAtStart) {
+        const { x, y } = this.hero;
+        const drops = targets.sort((a,b) => dist(a,this.hero) - dist(b,this.hero) || this.idOrder(a,b))
+          .slice(0, spec.targets).map(enemy => {
+            const sample = !this.shadowPinned(enemy) && this._threadMotion?.get(enemy);
+            const lead = sample?.dt > 0 && this.s.time - sample.time < .15 ? spec.flight / sample.dt : 0;
+            return { enemy, x: enemy.x + (lead ? (enemy.x - sample.x) * lead : 0),
+              y: enemy.y + (lead ? (enemy.y - sample.y) * lead : 0) };
+          });
+        (this._heroSkillEffects ||= []).push({
+          kind: 'arrow-rain', zone: this.zoneId, deaths: this.s.statistics.deaths,
+          due: this.s.time + spec.flight, drops, damage: power * spec.damage,
+          slow: this.criticalHeroValue(criticalExecution, spec.slow, 'slowDuration'),
+          weaken: this.weakenFactor(this.hero), criticalExecution, encountersAtStart,
+        });
+        // Cosmetic shafts have no simulation objects, targets or critical rolls.
+        this.event('chargedArea', { actor: 'hero', source: 'hero', class: 'ranger', slot: 5,
+          effect: 'arrow-rain', x, y, radius: spec.radius, flight: spec.flight,
+          drops: drops.map(({x,y}) => ({x,y})) });
+        return true;
+      }
+      resolveArrowRain(f) {
+        for (const drop of f.drops) {
+          if (!this.heroSkillEffectLive(f)) break;
+          const e = drop.enemy;
+          if (!this.zone().enemies.includes(e) || !this.rainTargetAllowed(e, f.encountersAtStart) ||
+              dist(drop,e) > R.balance.friendlyProjectiles.hitRadius) continue;
+          const landed = this.damage(e, f.damage, 'hero', {
+            arrowRain: true, area: true, skillShape: 'area', projectileWeakenFactor: f.weaken,
+            encountersAtStart: f.encountersAtStart, criticalExecution: f.criticalExecution,
+          });
+          if (landed && e.hp > 0 && e.hpTarget !== 0) this.applySlow(e, f.slow);
+          this.event('projectileImpact', { actor: 'hero', source: 'hero', class: 'ranger', slot: 5,
+            effect: 'arrow-rain', style: 'arrow', charged: true, landed: !!landed,
+            x: drop.x, y: drop.y, target: e.id });
+        }
+      }
       arrowVolleySpec(rank) {
         const cfg = R.heroTactics.ranger.volley;
         return { arrows: 3 + Math.floor((rank - 1) / 2),
@@ -769,13 +818,7 @@
         if (slot === 5) {
           let hits = 0;
           for (const enemy of foes) {
-            if (hero.class === 'ranger') {
-              launch(enemy, power * cfg.damage * scale, 'arrow', {
-                area: true,
-                slow: this.criticalHeroValue(criticalReceipt, cfg.slow + cfg.slowStep * steps, 'slowDuration'),
-              });
-              hits++;
-            } else if (deal(enemy, power * cfg.damage * scale, true)) {
+            if (deal(enemy, power * cfg.damage * scale, true)) {
               contacts?.push({ x: enemy.x, y: enemy.y, target: enemy.id });
               if (hero.class === 'paladin' && cfg.weaken) this.weakenEnemy(enemy, rank, criticalReceipt, 'wave');
               if (hero.class === 'mage' && enemy.hp > 0)
@@ -783,14 +826,7 @@
               hits++;
             }
           }
-          pulse(
-            hero.class === 'paladin'
-              ? 'consecrated-wave'
-              : hero.class === 'mage'
-                ? 'winter-ring'
-                : 'arrow-rain',
-            hits,
-          );
+          pulse(hero.class === 'paladin' ? 'consecrated-wave' : 'winter-ring', hits);
           return true;
         }
         if (slot === 6) {
@@ -1389,6 +1425,11 @@
         const cfg = R.chargedSkills.first.ranger;
         this._heroSkillEffects = this._heroSkillEffects.filter((f) => {
           if (this.inMillhavenSanctuary() || !this.heroSkillEffectLive(f)) return false;
+          if (f.kind === 'arrow-rain') {
+            if (this.s.time + 1e-9 < f.due) return true;
+            this.resolveArrowRain(f);
+            return false;
+          }
           if (f.kind === 'cross') {
             if (this.s.time < f.due) return true;
             this.resolveHeroCrossPulse(f, 1);
@@ -2414,6 +2455,7 @@
         const i = slot - 1,
           rank = this.hero.skills[i],
           isCharged = !!charged && slot >= 1 && slot <= 8,
+          rain = this.hero.class === 'ranger' && slot === 5 && isCharged && this.arrowRainSpec(rank),
           heartseeker = this.hero.class === 'ranger' && slot === 5 && !isCharged,
           volley = this.hero.class === 'ranger' && slot === 2 && isCharged,
           thread = this.hero.class === 'ranger' && slot === 1 && !isCharged && !automatic,
@@ -2476,7 +2518,9 @@
             ? this.heroBasicRange()
             : this.heroSkillRange(slot, isCharged),
           selected = this.selectedHeroTarget(),
-          targets = this.zone().enemies.filter(
+          targets = rain ? this.zone().enemies.filter(e =>
+            dist(e,this.hero) <= rain.radius && this.rainTargetAllowed(e, encountersAtStart)
+          ) : this.zone().enemies.filter(
             (e) =>
               e.hp > 0 &&
               !e.neutral &&
@@ -2523,6 +2567,7 @@
               ? null
               : targets.find((e) => slot === 1 && e.id === this.s.heroTarget) ||
                 targets.sort((a, b) => dist(a, this.hero) - dist(b, this.hero))[0]);
+        if (rain && (!targets.length || this.peace || this.townBlocksOffense(this.hero))) return false;
         if (thread && this._threads) {
           const explicit = targetId ?? selected?.id;
           if ([...this._threads.keys()].some(e => e.id === explicit) || !target && !explicit) return false;
@@ -2649,6 +2694,7 @@
           targetY: (interruptTarget || target)?.y,
           rank,
         });
+        if (rain) return this.releaseArrowRain(targets, rain, power * scale, criticalReceipt, encountersAtStart);
         if (heartseeker) {
           const speed = R.projectileFlight.hero.rangerCharged;
           this.engage(target);

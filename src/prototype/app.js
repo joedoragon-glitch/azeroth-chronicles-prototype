@@ -1588,12 +1588,15 @@
     'Switch targets to redirect them. Without a target they fight normally. Healing and survival still take priority.':
       'Cambia de objetivo para dirigirlos. Si no tienes uno, luchan como de costumbre. Curarse, sanar a otros y ponerse a salvo siguen siendo prioritarios.',
     'Hit nearby foes': 'Golpea enemigos cercanos',
+    'No enemies in Arrow Rain range.': 'No hay enemigos al alcance de Lluvia de flechas.',
+    'Heartseeker / Arrow Rain': 'Buscacorazones / Lluvia de flechas',
+    'Time to impact': 'Tiempo hasta el impacto',
     'Heartseeker': 'Buscacorazones',
     'Damage at full HP': 'Daño con todos los PV',
     'Damage at 20% HP or less': 'Daño con un 20 % de PV o menos',
     'Finishing shot / slowing rain': 'Remate / lluvia que ralentiza',
     'One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count.': 'Una flecha que inflige más daño cuanto menos PV le queden al enemigo. Alcanza su máximo con un 20 % de PV o menos. Cuentan el daño y las curas que reciba antes del impacto.',
-    'Arrow Rain fires slowing arrows at up to eight nearby enemies.': 'Lluvia de flechas ralentiza hasta a ocho enemigos cercanos.',
+    'Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.': 'Lluvia de flechas salva obstáculos y cae alrededor del punto de disparo. Cada enemigo cercano puede recibir un golpe y una acumulación de Lentitud. Puedes moverte tras disparar. Un giro brusco permite esquivar las flechas. Sin objetivos, no hay tiempo de recarga.',
     'Shoot one foe and push it back': 'Dispara a un enemigo y empújalo',
     'Repelling Volley: 3 arrows + stronger push':
       'Repelling Volley: tres flechas y empuje más fuerte',
@@ -9734,7 +9737,7 @@
         2: 'Shadow Pin',
         3: 'Self-Heal',
         4: 'Shadow Step / Rally',
-        5: 'Heartseeker',
+        5: 'Heartseeker / Arrow Rain',
         6: 'Repelling Shot / Volley',
         7: 'Piercing Arrow',
         8: 'Hunters Salvo / Grand Hunt',
@@ -10212,7 +10215,11 @@
       manaStatus('Need ' + cost + ' MP.');
       return;
     }
-    if (chargeNeedsTarget(slot)) {
+    if (slot === 5 && charged && game.hero.class === 'ranger') {
+      status('No enemies in Arrow Rain range.');
+      return;
+    }
+    if (chargeNeedsTarget(slot, charged)) {
       status('No target in range.');
       return;
     }
@@ -11885,6 +11892,13 @@
             : ' · Arrow Volley locks the target at charge start and distributes up to ' +
               game.arrowVolleySpec(rank).arrows + ' arrows at release. Three per enemy at most.'
           : slot === 2 ? ' · Charged target locks when charging begins' : '') +
+        (slot === 5 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Lluvia de flechas supera obstáculos y alcanza hasta a ' + game.arrowRainSpec(rank).targets +
+              ' enemigos a tu alrededor. Puedes moverte tras disparar.'
+            : ' · Arrow Rain clears obstacles and strikes up to ' + game.arrowRainSpec(rank).targets +
+              ' enemies around you. Move freely after release.'
+          : '') +
         (backlogLabel ? ' · ' + backlogLabel : '') +
         (language === 'es' ? ' · Abrir el menú o entrar al pueblo cancela la cola'
           : ' · Opening the menu or entering town clears the queue');

@@ -59,6 +59,10 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           near(g.hero.cd[slot - 1], charged && g.independentSkillForms(slot) ? 0 : info.tap.metrics.find((x) => x.key === 'cooldown').value);
         near(g.hero.chargedCd[slot - 1], charged ? m('cooldown') : 0);
         if (charged) near(m('preparation'), g.skillPreparationTime(slot));
+        if (cls === 'ranger' && slot === 5 && charged) {
+          g.s.time += .45;
+          g.advanceHeroSkillEffects(.45);
+        }
         // Hawk damage occurs on actual contact, never at launch.
         if (cls === 'ranger' && slot === 1 && charged) g.advanceHeroSkillEffects(0.2);
         // Charged Mage's beam is a traveling effect; sample actual arrival.

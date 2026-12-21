@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 5 hold, Arrow Rain. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 6, starting with Repelling Shot. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
 
 ## Hawk Interception — approved on 20 December 2026
 
@@ -134,13 +134,21 @@ Before mitigation and criticals, use Power × (1 + 0.15 × (rank − 1)) × (2.3
 
 Controlled local evidence covers all eight ranks at seven HP levels, healing in flight, single-target blocks, cooldown independence, predictive flight, criticals, terrain, Canvas and audio dispatch. A separate local probe used #975 e2439aa7 combat methods targetHp, healHp, commitEnemyHpDamage and rollHp with the #970 projectile. At 800 visible HP out of 1,000, a destination of 300 yielded 87.5% of the bonus. A 300 heal before impact reduced it to 50%. A lethal hit still drained 200 HP per second and a 40 HP rescue survived. Recheck after full integration. Device, listening and in-motion approval remain open.
 
-## Next discussion — Ranger Skill 5 hold
+## Arrow Rain — Ranger Skill 5 hold, approved 21 December 2026
 
-Keep Arrow Rain. The existing 0.65 s charge shoots one physical arrow at each of up to eight nearest enemies within 370–410 of the Ranger, 290% ranked Power with Slow and independent 15 s recovery. A controlled rank 8 probe with one and ten nearby enemies emitted one and eight arrows respectively. Discuss its role against moving enemies. No changes to Rain approved yet. Avoid persistent ground traps that rely on enemies chasing the Ranger.
+Keep Heartseeker independent. After 0.65 s of preparation, choose the nearest 4/5/5/6/6/7/7/8 eligible enemies around the Ranger at release within 370–440 (+10 per rank). An empty release spends no cooldown or critical roll. Otherwise start 15 s base recovery. Predict a fixed landing point per enemy using its last observed motion. At 0.45 s, hit only that original enemy within the normal 22-unit arrow tolerance. The Ranger can move. Changing course or starting to pursue can evade the rain. No ground hazard, retargeting or extra hits from decorative shafts.
+
+Each landed arrow deals 290% ranked Power and applies one Slow for 2.0–3.4 s on a fresh unresisted ordinary hit (+0.2 per rank including the shared 0.25 s once). One critical receipt enhances Slow duration. The airborne path bypasses terrain. Keep reset, sanctuary, encounter start, territory, living target, area block and Shadow Step rules. At combined integration preserve the arrowRain exception alongside Hawk and Thread, and use the shared Slow implementation from #975. Do not copy #970's older status rules over the combined ones.
+
+Eight local test files passed, including all ranks, boundaries, empty releases, blocks, motion, cover, delayed contacts, shared critical, audiovisual dispatch, bilingual lessons and correction of the obsolete Heartseeker area assertion in terrain-effects. A separate probe with #975 e2439aa7 Slow methods verified one stack, 10% outgoing damage penalty and both duration endpoints. In a controlled rank 8 simulation with eight surrounding goblins after 0.65 s, six took damage and two blocked when the Ranger held position. Moving west immediately after release led to five foes leaving their predicted points and three hits. Watch this tradeoff in playtesting. No in-motion, listening, phone or full combined acceptance claimed.
+
+## Next discussion — Ranger Skill 6
+
+Repelling Shot and Repelling Volley both push a single enemy and can cause Concussion. Controlled open-space checks at ranks 1 and 8 produced 110/180 and 150/220 units respectively, with 1.5/2.9 s Concussion for both. Only the final charged arrow pushes. Terrain can shorten displacement and add impact damage. No Skill 6 redesign approved.
 
 ## Review order and acceptance
 
-1. Preserve Skills 1, 2, 4 and Heartseeker. Review Arrow Rain and Skills 6–8 one subject at a time. Return to Skill 3 once healing is settled. Check Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
+1. Preserve Skills 1, 2, 4 and 5. Review Skills 6–8 one subject at a time. Return to Skill 3 once healing is settled. Check Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
 2. Review Rogue from B1, including basic attacks and all eight pairs. Revisit the Skill 4 and 5 scaling exceptions, Charm and pity, overlapping songs, Weaken, Wither, criticals, preparation and companion interactions. Preserve the approved uncapped maximum-HP Wither budgets from Part Two. Sour Note deals 3–5% and Rotten Chorus 5–8% across ranks.
 3. For each class, prioritize usable skills, movement and distinct tactical choices. Leave fine damage tuning for playtesting unless Joel decides otherwise. Check automatic and assisted targeting only where applicable. Preserve explicit aim and avoid extra per-frame scans. Review the automatic attack and both forms of every skill in motion, then sound. Show implemented comparisons for acceptance. Reconcile the English and Spanish Journal, instructor lessons and rank previews, Archive, condition help and controls.
 

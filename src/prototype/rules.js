@@ -6707,7 +6707,7 @@
     5: {
       paladin: { radius: 365, radiusStep: 8, damage: 3.2, weaken: true },
       mage: { radius: 370, radiusStep: 10, damage: 3.0, push: 130, pushStep: 10 },
-      ranger: { radius: 370, radiusStep: 10, damage: 2.9, slow: 1.25, slowStep: 0.2 },
+      ranger: { radius: 370, radiusStep: 10, damage: 2.9, slow: 1.75, slowStep: 0.2, flight: .45, targets: 4 },
     },
     6: {
       paladin: { radius: 120, radiusStep: 4, damage: 3.4, push: 100, pushStep: 10 },

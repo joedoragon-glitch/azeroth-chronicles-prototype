@@ -981,7 +981,7 @@
         const inCombatArea = (options?.threadSnap && !this.tacticalDefenderTerritory(e)) ||
           this.tacticalRogueLeashAllows(e, origin, normalDamageTerritory);
         // The embedded thread also resolves at its victim, including behind an obstacle.
-        const airborne = (options?.hawkImpact || options?.threadSnap) && source === 'hero' && this.hero.class === 'ranger';
+        const airborne = (options?.hawkImpact || options?.arrowRain || options?.threadSnap) && source === 'hero' && this.hero.class === 'ranger';
         if (!inCombatArea || (!airborne &&
             !(options?.rangedImpact ? this.rangedLine(origin, e) : this.line(origin, e)))) return false;
         if (this.awaitsHeroAttack(e)) {
