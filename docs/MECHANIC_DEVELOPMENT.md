@@ -6,6 +6,16 @@
 
 **The whole process:** Confirm the owner's request → find the active code and decisions → define a small acceptance target → implement through the real game → run relevant original regressions → reconcile documentation → record the tested commit → merge/publish **only when authorized**.
 
+## One bundle at a time
+
+Standing owner decision, 21 December 2026. Release related changes in small bundles, in the order Joel approves. Keep one active bundle. The queue orders work and grants no authority to merge or publish.
+
+1. **Establish the baseline.** Verify current main, its version and what is actually deployed. Record the exact commit of each incoming PR, including nested inputs. Preserve the original branches. Check ancestry and compare each input with its own base so consolidated work is counted once. Exclude rejected #975 as a base or source of decisions.
+2. **Check intent in both directions.** Starting from the game as it stands, identify every change the author intended and every existing behavior that must survive. Compare the result with both lists, including automatic merges, removed files, tests, saves, assets, audio and bilingual player guidance where affected. A newer branch, current code, passing test or dated handoff cannot settle a conflict. Follow explicit owner decisions within their scope.
+3. **Show contradictions before reconciliation.** Explain what the player experiences now, what the incoming work would change, the evidence for each intention, what each option would preserve or lose and the recommended resolution. Flag missing evidence and omitted approvals. Resolve contradictions with Joel before editing the disputed behavior. Record his decision and what it supersedes. Do not silently roll back either side.
+4. **Verify the actual result.** In the existing PR or handoff, connect each approved change to its implementation and evidence at the exact candidate revision. Distinguish source review, focused tests, campaign play, device checks and deployed verification. Reuse valid checks. Retire only demonstrably obsolete expectations, preserving meaningful coverage. Report gaps instead of claiming readiness from a green workflow.
+5. **Close one release before advancing.** Obtain applicable authorization for merge and publication. Check the live workflow before a main push. For a merge without publication verify the resulting head commit carries the required suppression marker. Verify the actual main revision, deployed version, update and save retention, and delivered features. Only then use that updated game as the next baseline. If main changes in between, inspect the intervening changes first.
+
 ## 1. Know which source to trust
 
 | Question | Consult |
