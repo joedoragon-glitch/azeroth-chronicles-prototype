@@ -24,6 +24,29 @@ for (const [id, count] of Object.entries(expected)) {
     assert(g.distanceToRoad(z, reserve) > 85 && !g.blocked(reserve.x, reserve.y));
   }
   if (id === 'march') {
+    const watch = z.npcs.find(n => n.id === 'watch');
+    assert.deepEqual([watch.x, watch.y], [1450, 878]);
+    const previous = g.snapshot();
+    const old = previous.zones.march;
+    delete old.watchhousePondVersion;
+    Object.assign(old.npcs.find(n => n.id === 'watch'), {x:2600, y:1720});
+    Object.assign(old.props.find(p => p.id === 'settlement-minor-5'), {x:1321, y:741});
+    const restored = Campaign.restore(previous);
+    const pond = restored.zone().npcs.find(n => n.id === 'watch');
+    assert.deepEqual([pond.x, pond.y], [1450, 878]);
+    assert.equal(restored.zone().props.find(p => p.id === 'settlement-minor-5').x, 1290);
+    const point = restored.route(restored.hero, pond).at(-1);
+    Object.assign(restored.hero, {x:point.x,y:point.y});
+    assert(restored.interact(pond));
+    assert.equal(restored.zone().id, 'side-march-watchhouse');
+    assert(restored.s.discovered['march:watch']);
+    const inside = Campaign.restore(restored.snapshot());
+    const exit = inside.zone().npcs.find(n => n.kind === 'exit');
+    Object.assign(inside.hero, {x:exit.x,y:exit.y});
+    assert(inside.interact(exit));
+    assert.equal(inside.zone().id, 'march');
+    assert(Math.hypot(inside.hero.x - pond.x, inside.hero.y - pond.y) < 115);
+    assert(!inside.blocked(inside.hero.x, inside.hero.y));
     const store = z.props.find(p => p.portArt === 'textile');
     const tower = z.npcs.find(n => n.portArt === 'beacon');
     assert(store && tower && Math.hypot(store.x - tower.x, store.y - tower.y) > 110);

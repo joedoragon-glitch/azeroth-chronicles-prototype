@@ -957,7 +957,27 @@
       ]
     }
   };
+  // Apply after seeded scenery, including saves with the previous regional works.
+  // Leave the shoreline wildlife and fishing props where they were generated.
+  const pondScenery = {
+    'aesthetic-nature-43': ['reeds', 1400, 983],
+    'settlement-minor-5': ['march-boardwalk', 1290, 964],
+    'regional-handoff-7': ['tool-rack', 1335, 880],
+    'lantern-coast-109': ['regrowth-willow', 1190, 586],
+    'lantern-coast-107': ['wet-grass', 1478, 795],
+  };
   function finishOutdoor(z, game) {
+    if (z.id === 'march' && !z.watchhousePondVersion) {
+      const watch = z.npcs.find(n => n.id === 'watch');
+      if (watch) {
+        Object.assign(watch, { x: 1450, y: 878 });
+        for (const p of z.props) {
+          const target = pondScenery[p.id];
+          if (target && target[0] === p.structure) [p.x, p.y] = [target[1], target[2]];
+        }
+        z.watchhousePondVersion = 1;
+      }
+    }
     const plan = outdoorWorks[z.id];
     if (z.id === 'vale' && game.constructor.rules.greenwoodLayout?.version !== 2) return z;
     if (!plan || z.regionalWorks || !Array.isArray(z.props)) return z;
