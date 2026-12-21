@@ -1446,8 +1446,8 @@
       const game = getGame(), tutorial = game.s.quests['quest-barracks'];
       if (tutorial && !tutorial.paid && !game.tutorialSkipped()) {
         const stage = game.tutorialStage();
-        if (stage === 'practice-normal') return 'TUTORIAL · Practice a normal attack outside town.';
-        if (stage === 'practice-charged') return 'TUTORIAL · Practice a charged attack outside town.';
+        if (stage === 'practice-normal') return 'TUTORIAL · Use a normal attack outside town.';
+        if (stage === 'practice-charged') return 'TUTORIAL · Use a charged attack outside town.';
         if (stage === 'return-captain' || stage === 'brief-barracks') return 'TUTORIAL · Return to the Captain.';
         if (stage === 'recall' && game.activeLivingParty().length)
           return 'COMPANIONS · Try Recall squad to bring your companions back to you.';
@@ -3054,9 +3054,10 @@
           : 'The Captain will cover the cost of recovering both companions.',
       );
     }
-    function companionBasics(back = closeMenu) {
-      getGame().briefCompanions();
+    function companionBasics(back = closeMenu, recalledNow = false) {
       const game = getGame();
+      const firstVisit = !game.s.quests['quest-barracks']?.captainBriefed;
+      game.briefCompanions();
       const practiced = !!game.s.quests['quest-barracks']?.recallPracticed;
       const rogue = game.hero.class === 'rogue';
       const active = game.activeLivingParty();
@@ -3070,47 +3071,64 @@
       const visit = game.tutorialTownVisit();
       const es = getLanguage() === 'es';
       const say = (en, spanish) => es ? spanish : en;
-      const recallExplanation = say(
-        'Your companions fight alongside you. Use Recall to call them back. They will stay close to you and defend themselves for five seconds. Use Recall again if you want to end the order sooner.',
-        'Tus compañeros combaten a tu lado. Usa Reagrupar para llamarlos de vuelta. Permanecerán cerca de ti y se defenderán durante cinco segundos. Si quieres cancelar la orden antes, pulsa Reagrupar de nuevo.',
+      const welcome = say(
+        'Welcome to Millhaven. You call yourself an adventurer? Keep quiet, you will get us in trouble. Why don’t you go out and warm up a little? It’ll give you a chance to see what we’re dealing with around here.',
+        (game.hero.class === 'mage' ? 'Bienvenida a Millhaven. ¿Dices que eres aventurera?'
+          : 'Bienvenido a Millhaven. ¿Dices que eres aventurero?') +
+          ' Habla bajo, nos vas a meter en problemas. ¿Por qué no sales a calentar un poco? Así podrás ver con qué nos las estamos viendo por aquí.',
+      );
+      const rogueWelcome = say(
+        'You came here alone? Well, if you can get some of these creatures to fight on your side, all the better. Just don’t bring me any more trouble than I already have.',
+        '¿Has venido sola? Bueno, si consigues que algunas de estas criaturas luchen de tu lado, mejor. No me traigas más problemas de los que ya tengo.',
+      );
+      const earlyReturn = say(
+        'Back already? Has reality cleared your mind now? There is plenty of work if you prefer to be here just for business.',
+        '¿Ya de vuelta? ¿Te ha hecho entrar en razón la realidad? Hay trabajo de sobra si prefieres estar aquí solo por negocios.',
+      );
+      const debrief = say(
+        'It feels nice when someone beats up one of these guys. Goblins, skeletons, a big dog. The Dark Lord wants to enjoy his winters here every year, kid. Half the region moved out, half the kingdom moved in.',
+        'Da gusto ver que alguien les da una paliza a estos tipos. Goblins, esqueletos, un perro enorme. El Señor Oscuro quiere pasar aquí el invierno todos los años, joven. La mitad de la región se fue y la mitad del reino vino a instalarse aquí.',
+      );
+      const coordination = say(
+        'Be mindful of your companions, particularly when fighting several monsters at once. You don’t want them chasing one enemy while you’re surrounded by others.',
+        'No pierdas de vista a tus compañeros, sobre todo cuando luches contra varios monstruos a la vez. No querrás que se pongan a perseguir a uno mientras los demás te rodean.',
+      );
+      const rogueRecovery = say(
+        'What happened to your companion? You can recover a fallen ally here, or find another one out there.',
+        '¿Qué le pasó a tu compañero? Aquí puedes recuperar a un aliado caído, o puedes buscarte otro ahí fuera.',
+      );
+      const acknowledgement = say(
+        'Good. Try to keep your company together out there.',
+        'Bien. Procura mantener unida a tu compañía ahí fuera.',
+      );
+      const recallFeedback = say(
+        'Orders cancelled. Companions stay close and defend without chasing for up to five seconds. Press Recall again to cancel early; the button shows when it is active.',
+        'Órdenes canceladas. Tus compañeros se mantienen cerca y se defienden sin perseguir durante un máximo de cinco segundos. Pulsa Reagrupar otra vez para cancelar antes; el botón muestra cuándo está activo.',
+      );
+      const tourExplanation = say(
+        'Before you venture any farther, you should get to know Millhaven. Pay a visit to the Quest Board, the Supplies and the Refuge. You’ll probably find yourself coming back to them quite often.',
+        'Antes de aventurarte más lejos, te conviene conocer Millhaven. Visita el tablón de misiones, el puesto de suministros y el refugio. Probablemente tengas que volver a ellos con bastante frecuencia.',
       );
       const step = game.captainPracticeStep();
       const fieldPractice = step === 'practice-normal' || step === 'practice-charged';
-      // Remember the briefing separately from actually performing Recall.
+      // The welcome is for an actual first visit. Debrief only after both
+      // native skill forms, never after an early Recall or a legacy skip.
       if (step === 'return-captain') game.s.discovered['npe:v1:recallBriefed'] = true;
-      const tourExplanation = say(
-        'Before leaving Millhaven, get to know the services available here. Visit the Quest Board, the Supplies and the Refuge.',
-        'Antes de salir de Millhaven, conoce los servicios del pueblo. Visita el tablón de misiones, los suministros y el refugio.',
-      );
-      const conventionalIntro = {
-        paladin: 'Your Paladin fights up close alongside the Soldier. Your Ranger companion attacks from range and can heal. Recall brings both companions back to you.',
-        mage: 'Your Mage casts from range while the Soldier fights up close. Your Ranger companion supports from range and can heal. Recall brings both companions back to you.',
-        ranger: 'Your Ranger fights from range. Your Soldier companion handles close combat, while your Ranger companion attacks and heals. Recall brings both companions back to you.',
-      };
-      const rogueIntro = charmReady
-        ? 'Your Rogue has a Charmed ally who can fight, gather and build. Practice Recall together before establishing your first Barracks.'
-        : charmOwned
-          ? 'Your Rogue has already Charmed a monster, but no Charmed companion is living and active. Recover a fallen ally at the Captain or Charm another eligible monster before practicing Recall.'
-          : 'As a Rogue, you have the ability to turn certain monsters into your companions.\n\nWhen your automatic bell attack hits an eligible primary target, you normally have a 12% chance to charm it before damage, even if the hit would kill it.\n\nIf you succeed, it will stop being your enemy and join you.';
+      const description = showPracticed
+        ? [recalledNow || !guided ? acknowledgement : '', recalledNow || !guided ? recallFeedback : '',
+            guided && visit ? tourExplanation : ''].filter(Boolean).join('\n\n') || acknowledgement
+        : rogue && !charmReady
+          ? charmOwned ? rogueRecovery : rogueWelcome
+          : fieldPractice
+            ? firstVisit ? welcome
+              : rogue && !game.s.discovered['npe:v1:tap'] && !game.s.discovered['npe:v1:charged'] && !game.s.discovered['npe:v1:combatIntro']
+                ? say('Why don’t you go out and warm up a little? It’ll give you a chance to see what we’re dealing with around here.',
+                    '¿Por qué no sales a calentar un poco? Así podrás ver con qué nos las estamos viendo por aquí.')
+                : earlyReturn
+            : step === 'return-captain' ? debrief + '\n\n' + coordination : coordination;
       openMenu(
         rogue && !charmOwned && !charmReady ? 'Charm' : 'Meet your company',
-        showPracticed
-          ? guided && visit ? tourExplanation
-            : 'Recalled!\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\nPress Recall again to cancel early; the button shows when it is active.\n\nNext: your first Barracks.'
-          : fieldPractice
-            ? step === 'practice-charged'
-              ? say('Hold your first skill until it charges. Release it against a monster, then come back.',
-                  'Mantén pulsada la primera habilidad hasta que se cargue. Suéltala contra un monstruo y vuelve a verme.')
-              : game.s.discovered['npe:v1:charged']
-                ? say('You already know how to charge your attack. Now try a quick tap instead, then come back.',
-                    'Ya sabes cargar el ataque. Ahora prueba a dar un toque rápido y vuelve a verme.')
-                : say('Go outside town and practice your first skill against a monster. Try a quick attack and a charged one, then come back.',
-                  'Sal del pueblo y practica tu primera habilidad con algún monstruo. Prueba el ataque normal y el cargado. Cuando termines, vuelve a verme.')
-          : guided && canPractice
-            ? (rogue ? say('You have found your first companion.\n\n', 'Ya tienes tu primer compañero.\n\n') :
-                say('Your Soldier fights up close. Your Ranger attacks from a distance and can heal you.\n\n',
-                  'Tu soldado combate de cerca. Tu Ranger ataca a distancia y puede curarte.\n\n')) + recallExplanation
-            : rogue ? rogueIntro : conventionalIntro[game.hero.class],
+        description,
         [
           ...(showPracticed
             ? [
@@ -3129,10 +3147,10 @@
           ...(game.captainRecoveryAssistanceAvailable()
             ? [captainAssistanceAction(back)]
             : fieldPractice
-            ? [action(say('Practice your skills', 'Practica tus habilidades'), closeMenu),
-               action('Practice Recall squad', () => practiceRecall(() => companionBasics(back)))]
+            ? [action(say('Warm up outside town', 'Calentar fuera del pueblo'), closeMenu),
+               action('Practice Recall squad', () => practiceRecall(() => companionBasics(back, true)))]
             : canPractice
-            ? [action('Practice Recall squad', () => practiceRecall(() => companionBasics(back)))]
+            ? [action('Practice Recall squad', () => practiceRecall(() => companionBasics(back, true)))]
             : [action(
                 rogue
                   ? charmOwned ? 'Recover or Charm a companion' : 'Find your first companion'
@@ -3152,8 +3170,8 @@
       const g = getGame(), es = getLanguage() === 'es',
         price = Campaign.rules.balance.barracks.buildCost,
         offer = es
-          ? `Me sobra equipo de campaña. Llévatelo y no gastarás ni una corona en tu primer cuartel. Puedes levantar más donde te hagan falta. Cada uno te costará ${price} coronas.`
-          : `I’ve got camp gear to spare. Take it and your first Barracks won’t cost you a crown. You can build more wherever you need them. Each one costs ${price} crowns.`;
+          ? `Necesitarás un lugar donde descansar y recuperarte cuando estés lejos del pueblo. Me sobra equipo de campaña. Llévatelo y no gastarás ni una corona en tu primer cuartel. Puedes levantar más donde te hagan falta. Cada uno te costará ${price} coronas.`
+          : `You’ll need somewhere to rest and recover when you’re far from town. I’ve got some camp gear to spare. Take it, and your first Barracks won’t cost you a crown. You can build more wherever you need them. Each one costs ${price} crowns.`;
       if (g.guidedBarracksSite()) {
         const site = g.questDestination('quest-barracks');
         return openMenu('Meet your company', offer + '\n\n' +

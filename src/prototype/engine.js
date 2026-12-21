@@ -1446,18 +1446,18 @@
         switch (captainStage ?? this.tutorialStage()) {
           case 'captain':
             return this.hero.class === 'rogue'
-              ? 'Meet the Captain: Rogues Charm monsters rather than hire Soldiers and Rangers.'
-              : 'Meet the town Captain to learn about your Soldier and Ranger.';
+              ? 'Meet the Captain: look for a companion among the local monsters.'
+              : 'Meet the town Captain to find out what is happening in Greenwood.';
           case 'charm':
             return this.s.party.some((u) => this.isCharmedCompanion(u))
               ? 'Recover a fallen Charmed companion or Charm another eligible monster before practicing Recall.'
               : 'Charm an eligible monster with Rogue automatic attacks; the Rogue begins without companions.';
           case 'practice-normal':
-            return 'The Captain wants you to practice outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.';
+            return 'Warm up outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.';
           case 'practice-charged':
-            return 'Practice the charged attack on a monster. Hold Skill 1 until it charges, then release it.';
+            return 'Use your charged attack on a monster. Hold Skill 1 until it charges, then release it.';
           case 'return-captain':
-            return 'You have used both attacks. Return to the Captain in Millhaven to learn Recall.';
+            return 'You have used both attacks. Return to the Captain in Millhaven.';
           case 'recall':
             if (this.s.discovered['npe:v1:recallBriefed'] && this.activeLivingParty().length)
               return 'Use Recall to bring your companions back. They defend you for five seconds. Use Recall again to end the order early.';
@@ -1465,7 +1465,7 @@
               ? 'Try Recall squad to bring your companions back to you.'
               : 'Recover a fallen companion or activate a resting ally before practicing Recall.';
           case 'brief-barracks':
-            return 'Return to the Captain in Millhaven to learn how to establish your first Barracks.';
+            return 'Return to the Captain in Millhaven for camp supplies.';
           case 'tour-board': return 'Visit the Quest Board in Millhaven.';
           case 'tour-supplies': return 'Visit Millhaven Supplies.';
           case 'tour-refuge': return 'Visit the Refuge in Millhaven.';
