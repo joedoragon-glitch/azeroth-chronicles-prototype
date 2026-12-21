@@ -295,7 +295,9 @@
     Campaign.prototype.highlandsTownServices = function (z) {
       if (z.id !== 'highlands' || !z.appalachianVersion) return;
       for (const n of z.npcs) {
-        const target = npcTargets[n.id];
+        const target = (z.regionalWorks && {
+          recruiter: [662, 2062], rest: [616, 2293], minor: [2515, 432],
+        }[n.id]) || npcTargets[n.id];
         if (
           target &&
           (n.id.startsWith('service-') ||

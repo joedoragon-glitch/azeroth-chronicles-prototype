@@ -1,6 +1,1063 @@
 /* Authored regions, settlements and interiors. Content work belongs here. */
 (function (root) {
   'use strict';
+  // Authored outdoor revisions. Match original prop identities. Actors are
+  // identified by pack and native home because IDs depend on discovery order.
+  const outdoorWorks = {
+    vale: {
+      enemies: {
+        edit: [
+          ["enemy-6",{"x":830,"y":2820,"home":{"x":830,"y":2820}},"skeleton",{"x":670,"y":2780},"field-thorn-guard-pair-0",null],
+          ["enemy-7",{"x":755,"y":2760,"home":{"x":755,"y":2760}},"skeleton",{"x":670,"y":2855},"field-thorn-guard-pair-0",null],
+          ["enemy-15",{"x":266,"y":2820,"home":{"x":266,"y":2820}},"goblin",{"x":255,"y":2800},"stronghold-goblin-road-fort-0","goblin-road-fort"],
+          ["enemy-16",{"y":2710,"home":{"x":325,"y":2710}},"goblin",{"x":325,"y":2725},"stronghold-goblin-road-fort-0","goblin-road-fort"],
+          ["enemy-17",{"x":465,"y":2780,"home":{"x":465,"y":2780}},"goblin",{"x":430,"y":2755},"stronghold-goblin-road-fort-0","goblin-road-fort"]
+        ],
+        add: [
+          
+        ],
+        remove: [
+          
+        ]
+      },
+      props: {
+        edit: [
+          ["greenwood-den-0",{"x":780,"y":3015,"portArt":"tent"}],
+          ["greenwood-den-3",{"x":2900,"y":1310,"portArt":"pups"}],
+          ["greenwood-den-4",{"x":680,"y":3040}],
+          ["stronghold-goblin-road-fort-prop-0",{"x":173,"y":2670,"bivouac":1}],
+          ["stronghold-goblin-road-fort-prop-1",{"x":462,"y":2670,"bivouac":1}],
+          ["stronghold-goblin-road-fort-prop-2",{"x":280,"y":2940}],
+          ["stronghold-goblin-road-fort-prop-3",{"x":496,"y":3020}],
+          ["stronghold-goblin-road-fort-prop-4",{"x":385,"y":3005}],
+          ["greenwood-nature-3",{"x":173,"y":2320}],
+          ["greenwood-nature-17",{"x":102,"y":2490}],
+          ["greenwood-nature-73",{"x":235,"y":2420}],
+          ["greenwood-nature-87",{"x":75,"y":2360}],
+          ["greenwood-refinement-den-thorn-bed",{"x":2820,"y":1145,"portArt":"nest"}],
+          ["stronghold-goblin-road-fort-wall-0",{"x":102.85714285714286,"y":2575,"greenwoodWall":{"a":{"x":65,"y":2575},"b":{"x":140.71428571428572,"y":2575},"material":"stockade"},"works":null,"belt":"stronghold-goblin-road-fort-wall-"}],
+          ["stronghold-goblin-road-fort-wall-1",{"x":178.57142857142856,"y":2575,"greenwoodWall":{"a":{"x":140.7142857142857,"y":2575},"b":{"x":216.42857142857142,"y":2575},"material":"stockade"},"works":null,"belt":"stronghold-goblin-road-fort-wall-"}],
+          ["stronghold-goblin-road-fort-wall-2",{"x":254.28571428571428,"y":2575,"greenwoodWall":{"a":{"x":216.42857142857142,"y":2575},"b":{"x":292.1428571428571,"y":2575},"material":"stockade"},"works":null,"belt":"stronghold-goblin-road-fort-wall-"}],
+          ["stronghold-goblin-road-fort-wall-3",{"x":330,"y":2575,"greenwoodWall":{"a":{"x":292.14285714285717,"y":2575},"b":{"x":367.85714285714283,"y":2575},"material":"stockade"},"works":null,"belt":"stronghold-goblin-road-fort-wall-"}],
+          ["stronghold-goblin-road-fort-wall-4",{"x":405.71428571428567,"y":2575,"greenwoodWall":{"a":{"x":367.85714285714283,"y":2575},"b":{"x":443.5714285714285,"y":2575},"material":"stockade"},"works":null,"belt":"stronghold-goblin-road-fort-wall-"}],
+          ["stronghold-goblin-road-fort-wall-5",{"x":481.4285714285714,"y":2575,"greenwoodWall":{"a":{"x":443.57142857142856,"y":2575},"b":{"x":519.2857142857142,"y":2575},"material":"stockade"},"works":null,"belt":"stronghold-goblin-road-fort-wall-"}],
+          ["stronghold-goblin-road-fort-wall-6",{"x":557.1428571428571,"y":2575,"greenwoodWall":{"a":{"x":519.2857142857142,"y":2575},"b":{"x":595,"y":2575},"material":"stockade"},"works":null,"belt":"stronghold-goblin-road-fort-wall-"}],
+          ["stronghold-goblin-road-fort-wall-7",{"x":102.85714285714286,"y":3110,"greenwoodWall":{"a":{"x":65,"y":3110},"b":{"x":140.71428571428572,"y":3110},"material":"stockade"},"works":null,"belt":"stronghold-goblin-road-fort-wall-"}]
+        ],
+        add: [
+          {"id":"stronghold-goblin-road-fort-wall-repair-0","r":24,"structure":"stockade","x":178.57142857142856,"y":3110,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":140.7142857142857,"y":3110},"b":{"x":216.42857142857142,"y":3110},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-1","r":24,"structure":"stockade","x":254.28571428571428,"y":3110,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":216.42857142857142,"y":3110},"b":{"x":292.1428571428571,"y":3110},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-2","r":24,"structure":"stockade","x":330,"y":3110,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":292.14285714285717,"y":3110},"b":{"x":367.85714285714283,"y":3110},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-3","r":24,"structure":"stockade","x":405.71428571428567,"y":3110,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":367.85714285714283,"y":3110},"b":{"x":443.5714285714285,"y":3110},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-4","r":24,"structure":"stockade","x":481.4285714285714,"y":3110,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":443.57142857142856,"y":3110},"b":{"x":519.2857142857142,"y":3110},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-5","r":24,"structure":"stockade","x":557.1428571428571,"y":3110,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":519.2857142857142,"y":3110},"b":{"x":595,"y":3110},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-6","r":24,"structure":"stockade","x":65,"y":2613.214285714286,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":65,"y":2575},"b":{"x":65,"y":2651.4285714285716},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-7","r":24,"structure":"stockade","x":65,"y":2689.6428571428573,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":65,"y":2651.4285714285716},"b":{"x":65,"y":2727.857142857143},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-8","r":24,"structure":"stockade","x":65,"y":2766.0714285714284,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":65,"y":2727.8571428571427},"b":{"x":65,"y":2804.285714285714},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-9","r":24,"structure":"stockade","x":65,"y":2842.5,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":65,"y":2804.285714285714},"b":{"x":65,"y":2880.714285714286},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-10","r":24,"structure":"stockade","x":65,"y":2918.9285714285716,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":65,"y":2880.714285714286},"b":{"x":65,"y":2957.1428571428573},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-11","r":24,"structure":"stockade","x":65,"y":2995.357142857143,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":65,"y":2957.1428571428573},"b":{"x":65,"y":3033.571428571429},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-12","r":24,"structure":"stockade","x":65,"y":3071.785714285714,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":65,"y":3033.5714285714284},"b":{"x":65,"y":3110},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-13","r":24,"structure":"stockade","x":595,"y":2607.0833333333335,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":595,"y":2575},"b":{"x":595,"y":2639.166666666667},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-14","r":24,"structure":"stockade","x":595,"y":2671.25,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":595,"y":2639.1666666666665},"b":{"x":595,"y":2703.3333333333335},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-15","r":24,"structure":"stockade","x":595,"y":2735.4166666666665,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":595,"y":2703.333333333333},"b":{"x":595,"y":2767.5},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-16","r":24,"structure":"stockade","x":595,"y":2945.4166666666665,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":595,"y":2912.5},"b":{"x":595,"y":2978.333333333333},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-17","r":24,"structure":"stockade","x":595,"y":3011.25,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":595,"y":2978.3333333333335},"b":{"x":595,"y":3044.1666666666665},"material":"stockade"}},
+          {"id":"stronghold-goblin-road-fort-wall-repair-18","r":24,"structure":"stockade","x":595,"y":3077.0833333333335,"works":null,"belt":"stronghold-goblin-road-fort-wall-","greenwoodWall":{"a":{"x":595,"y":3044.166666666667},"b":{"x":595,"y":3110},"material":"stockade"}}
+        ],
+        remove: [
+          
+        ]
+      },
+      npcs: {
+        edit: [
+          ["goblin-camp",{"x":151,"y":2840,"bivouac":2}],
+          ["mini-field-thorn",{"x":595,"y":2840,"portArt":"gate"}]
+        ],
+        add: [
+          
+        ],
+        remove: [
+          
+        ]
+      },
+      footpaths: [
+        [1,[{"x":750,"y":2850},{"x":595,"y":2840},{"x":365,"y":2840}]]
+      ],
+      greenwoodRoutes: [
+        [5,{"kind":"path","points":[{"x":750,"y":2850},{"x":595,"y":2840},{"x":365,"y":2840}]}]
+      ],
+      perimeters: [
+        {"id":"stronghold-goblin-road-fort-wall-","x":65,"y":2575,"X":595,"Y":3110}
+      ]
+    },
+    march: {
+      enemies: {
+        edit: [
+          ["enemy-54",{"x":2170,"y":1810,"home":{"x":2170,"y":1810}},"mireling",{"x":2515,"y":2450},"march-pack-6",null],
+          ["enemy-55",{"x":2250,"y":1830,"home":{"x":2250,"y":1830}},"mireling",{"x":2454.1920892679364,"y":2473.642160299893},"march-pack-6",null],
+          ["enemy-56",{"x":2210,"y":1895,"home":{"x":2210,"y":1895}},"mireling",{"x":2485.507820653572,"y":2387.2412244252},"march-pack-6",null]
+        ],
+        add: [
+          
+        ],
+        remove: [
+          
+        ]
+      },
+      props: {
+        edit: [
+          ["forest-2-0",{"x":1990,"y":2185}],
+          ["forest-2-4",{"x":1970,"y":2020}],
+          ["forest-2-6",{"x":2040,"y":2150}],
+          ["forest-2-8",{"x":2130,"y":2150}],
+          ["forest-2-10",{"x":2110,"y":2110}],
+          ["forest-2-20",{"x":1980,"y":2150}],
+          ["forest-2-22",{"x":1950,"y":2090}],
+          ["forest-2-24",{"x":2100,"y":2040}],
+          ["forest-2-25",{"x":2020,"y":2070}],
+          ["forest-2-26",{"x":2080,"y":1980}],
+          ["forest-2-27",{"x":1950,"y":2150}],
+          ["forest-2-29",{"x":2140,"y":2020}],
+          ["lantern-coast-30",{"x":2570,"y":2510}],
+          ["lantern-coast-31",{"x":2480,"y":2700}],
+          ["lantern-coast-49",{"x":2470,"y":2590}],
+          ["lantern-coast-142",{"x":2640,"y":2460}],
+          ["lantern-coast-143",{"x":2390,"y":2620}],
+          ["lantern-coast-144",{"x":2330,"y":2715}],
+          ["lantern-coast-145",{"x":2460,"y":2640}],
+          ["lantern-coast-146",{"x":2580,"y":2410}],
+          ["lantern-coast-147",{"x":2430,"y":2420}],
+          ["lantern-coast-148",{"x":2440,"y":2440}],
+          ["lantern-coast-149",{"x":2400,"y":2480}],
+          ["lantern-coast-150",{"x":2620,"y":2640}],
+          ["lantern-coast-155",{"x":2560,"y":2620}],
+          ["lantern-coast-171",{"x":2180,"y":2612,"portArt":"quaylight"}],
+          ["lantern-coast-173",{"x":1695,"y":2720,"portArt":"quaylight"}],
+          ["lantern-coast-176",{"x":1848,"y":2735}],
+          ["lantern-coast-177",{"x":1860,"y":2640}],
+          ["lantern-coast-178",{"x":1970,"y":2560}],
+          ["stronghold-lantern-wraith-hold-prop-2",{"x":2330,"y":2330,"portArt":"quaylight"}]
+        ],
+        add: [
+          {"id":"coquina-0","x":1938.75,"y":2290,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-1","x":1996.25,"y":2290,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-2","x":2053.75,"y":2290,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-3","x":2111.25,"y":2290,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-4","x":2168.75,"y":2290,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-5","x":2226.25,"y":2290,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-6","x":2283.75,"y":2290,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-7","x":2341.25,"y":2290,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-8","x":1938.75,"y":2650,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-9","x":1996.25,"y":2650,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-10","x":2053.75,"y":2650,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-11","x":2111.25,"y":2650,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-12","x":2168.75,"y":2650,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-13","x":2226.25,"y":2650,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-14","x":2283.75,"y":2650,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-15","x":2341.25,"y":2650,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":58.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-16","x":1910,"y":2313.8333333333335,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":48.666666666666664,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-17","x":1910,"y":2361.5,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":48.666666666666664,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-18","x":1910,"y":2409.1666666666665,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":48.666666666666664,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-19","x":1910,"y":2572.75,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":52.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-20","x":1910,"y":2624.25,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":52.5,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-21","x":1910,"y":2433,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.52}},
+          {"id":"coquina-22","x":1910,"y":2547,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.52}},
+          {"id":"coquina-23","x":2370,"y":2320,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":61,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-24","x":2370,"y":2380,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":61,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-25","x":2370,"y":2440,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":61,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-26","x":2370,"y":2500,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":61,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-27","x":2370,"y":2560,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":61,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-28","x":2370,"y":2620,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":61,"h":29,"d":10,"quay":false}},
+          {"id":"coquina-29","x":1910,"y":2290,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.62}},
+          {"id":"coquina-30","x":1910,"y":2650,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.62}},
+          {"id":"coquina-31","x":2370,"y":2290,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.62}},
+          {"id":"coquina-32","x":2370,"y":2650,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.62}},
+          {"id":"shore-silk-store","portArt":"textile","structure":"lean-to","x":2220,"y":2356,"r":53}
+        ],
+        remove: [
+          "lantern-coast-172",
+          "stronghold-lantern-wraith-hold-lived-3",
+          "stronghold-lantern-wraith-hold-wall-2",
+          "stronghold-lantern-wraith-hold-wall-3",
+          "stronghold-lantern-wraith-hold-wall-6",
+          "stronghold-lantern-wraith-hold-quay-0",
+          "stronghold-lantern-wraith-hold-quay-1"
+        ]
+      },
+      npcs: {
+        edit: [
+          ["outbound",{"x":1888,"y":2928}],
+          ["night-site",{"x":2130,"y":2450,"portArt":"beacon"}]
+        ],
+        add: [
+          
+        ],
+        remove: [
+          
+        ]
+      },
+      roads: [
+        [2,[{"x":560,"y":1250},{"x":710,"y":1475},{"x":910,"y":1655},{"x":1015,"y":1780}]]
+      ]
+    },
+    highlands: {
+      enemies: {
+        edit: [
+          ["enemy-93",{"x":870,"y":2700,"home":{"x":870,"y":2700}},"wolf",{"x":790,"y":2740},"highlands-pack-4",null],
+          ["enemy-94",{"x":635,"y":2800,"home":{"x":635,"y":2800}},"wolf",{"x":729.1920892679364,"y":2763.6421602998926},"highlands-pack-4",null],
+          ["enemy-95",{"x":688,"y":2725,"home":{"x":688,"y":2725}},"wolf",{"x":760.507820653572,"y":2677.2412244252},"highlands-pack-4",null],
+          ["enemy-96",{"x":918,"y":2700,"home":{"x":918,"y":2700}},"wolf",{"x":793.3316482459659,"y":2789.996847328082},"highlands-pack-4",null],
+          ["enemy-97",{"x":785,"y":3050,"home":{"x":785,"y":3050}},"ogre",{"x":845,"y":2990},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
+          ["enemy-98",{"x":912,"y":2985,"home":{"x":912,"y":2985}},"ogre",{"x":915,"y":2915},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
+          ["enemy-99",{"x":987,"y":3070,"home":{"x":987,"y":3070}},"ogre",{"x":1020,"y":2945},"stronghold-ogre-hearth-fort-0","ogre-hearth-fort"],
+          ["enemy-100",{"x":947,"y":3130,"home":{"x":947,"y":3130}},"ogre",{"x":1040,"y":3045},"stronghold-ogre-hearth-fort-1","ogre-hearth-fort"],
+          ["enemy-117",{"x":2815,"y":2410,"home":{"x":2815,"y":2410}},"wolf",{"x":2850,"y":2580},"highlands-pack-10",null],
+          ["enemy-118",{"x":2630,"y":2480,"home":{"x":2630,"y":2480}},"wolf",{"x":2733.8076988438497,"y":2567.1933942673036},"highlands-pack-10",null],
+          ["enemy-119",{"x":2750,"y":2540,"home":{"x":2750,"y":2540}},"wolf",{"x":2794.5251836948037,"y":2605.189869886345},"highlands-pack-10",null],
+          ["enemy-120",{"x":2875,"y":2640,"home":{"x":2875,"y":2640}},"wolf",{"x":2886.145695090655,"y":2658.424260091748},"highlands-pack-10",null]
+        ],
+        add: [
+          
+        ],
+        remove: [
+          
+        ]
+      },
+      props: {
+        edit: [
+          ["settlement-major-0",{"portArt":"house"}],
+          ["settlement-major-1",{"x":700,"y":1815,"portArt":"house"}],
+          ["settlement-major-2",{"x":1130,"y":2575}],
+          ["settlement-major-3",{"x":462,"y":2570,"portArt":"house"}],
+          ["settlement-major-4",{"x":310,"y":2480,"portArt":"light"}],
+          ["settlement-major-5",{"x":615,"y":2575,"portArt":"house"}],
+          ["settlement-major-7",{"x":887,"y":2540,"portArt":"house"}],
+          ["settlement-minor-0",{"portArt":"house"}],
+          ["settlement-minor-1",{"portArt":"house"}],
+          ["settlement-minor-2",{"x":2200,"y":455,"portArt":"house"}],
+          ["settlement-minor-4",{"portArt":"house"}],
+          ["side-entrance-side-highlands-signal-1",{"x":2930,"y":2110}],
+          ["side-entrance-side-highlands-signal-2",{"x":2855,"y":1930}],
+          ["treasury-approach-0",{"x":2030,"y":309}],
+          ["treasury-approach-2",{"x":1920,"y":355}],
+          ["aesthetic-town-0",{"x":842,"y":2320}],
+          ["aesthetic-town-1",{"x":1250,"y":2590}],
+          ["aesthetic-town-2",{"x":625,"y":2680}],
+          ["aesthetic-town-3",{"x":528,"y":2350}],
+          ["aesthetic-town-4",{"x":945,"y":2315}],
+          ["aesthetic-town-6",{"x":1310,"y":2060}],
+          ["aesthetic-town-7",{"x":370,"y":2030}],
+          ["aesthetic-hamlet-8",{"x":2080,"y":385}],
+          ["aesthetic-hamlet-9",{"x":2750,"y":519}],
+          ["aesthetic-hamlet-10",{"x":2360,"y":833}],
+          ["aesthetic-hamlet-11",{"x":2635,"y":525}],
+          ["aesthetic-hamlet-12",{"x":2500,"y":845}],
+          ["aesthetic-town-144",{"x":836,"y":1870}],
+          ["world-life-civilian-0",{"x":842,"y":1635}],
+          ["world-life-civilian-1",{"x":916,"y":1555}],
+          ["world-life-civilian-2",{"x":755,"y":1560}],
+          ["world-life-habitat-13",{"x":2675,"y":1440,"portArt":"tent"}],
+          ["world-life-habitat-14",{"x":2690,"y":1280}],
+          ["world-life-habitat-15",{"x":3040,"y":1005}],
+          ["world-life-habitat-17",{"x":2770,"y":1480}],
+          ["world-life-field-18",{"x":2760,"y":1025,"portArt":"forge"}],
+          ["world-life-field-19",{"x":2840,"y":1010}],
+          ["world-life-field-20",{"x":2655,"y":1200,"portArt":"seat"}],
+          ["world-life-field-22",{"x":2815,"y":1420}],
+          ["world-life-field-23",{"x":2865,"y":1480}],
+          ["stronghold-wolf-packhold-prop-5",{"x":620,"y":1100}],
+          ["stronghold-ogre-hearth-fort-prop-0",{"x":1045,"y":2975,"portArt":"tent"}],
+          ["stronghold-ogre-hearth-fort-prop-2",{"x":715,"y":3115,"portArt":"seat"}],
+          ["stronghold-ogre-hearth-fort-prop-3",{"x":1100,"y":3175}],
+          ["stronghold-ogre-hearth-fort-prop-4",{"x":805,"y":3160}],
+          ["stronghold-ogre-hearth-fort-prop-5",{"x":1215,"y":3010}],
+          ["stronghold-ogre-hearth-fort-prop-6",{"x":1090,"y":3060}],
+          ["ironroot-life-stonecross-0",{"x":504,"y":2085,"portArt":"pay"}],
+          ["ironroot-life-stonecross-1",{"x":1150,"y":2380,"portArt":"forge"}],
+          ["ironroot-life-stonecross-2",{"x":1325,"y":2400}],
+          ["ironroot-life-stonecross-3",{"x":1320,"y":2535}],
+          ["ironroot-life-stonecross-6",{"x":485,"y":2680}],
+          ["ironroot-life-stonecross-7",{"x":340,"y":2645}],
+          ["ironroot-life-caravan-0",{"x":3270,"y":499}],
+          ["ironroot-life-caravan-1",{"x":2960,"y":1015}],
+          ["ironroot-life-caravan-2",{"x":3280,"y":635}],
+          ["ironroot-life-roads-2",{"x":2900,"y":3025}],
+          ["ironroot-life-roads-3",{"x":3045,"y":2710}],
+          ["ironroot-life-ogre-home-0",{"x":1250,"y":3120}],
+          ["ironroot-life-ogre-home-1",{"x":935,"y":3190}],
+          ["regime-banner-highlands-2",{"x":3350,"y":560}],
+          ["regime-banner-highlands-3",{"x":371,"y":2120}],
+          ["public-lantern-highlands-1",{"x":2355,"y":755}],
+          ["highlands-tribute-scene-3-0",{"x":2940,"y":2200}],
+          ["highlands-tribute-scene-3-1",{"x":3260,"y":2150}],
+          ["world-life-habitat-16",{"x":2920,"y":1450}],
+          ["world-life-field-21",{"x":3192,"y":1180}],
+          ["world-life-field-24",{"x":3190,"y":1050}],
+          ["forest-3-29",{"x":1741.6511672487018,"y":2532.3930747864197}],
+          ["aesthetic-nature-19",{"x":1580,"y":2600}],
+          ["aesthetic-nature-26",{"x":1525,"y":2545}],
+          ["aesthetic-nature-28",{"x":1869.2678491137874,"y":2778.087856624827}],
+          ["aesthetic-nature-30",{"x":1762.4868387329195,"y":2758.1927849731997}],
+          ["aesthetic-nature-34",{"x":1845.5487305758159,"y":2691.186519615536}],
+          ["aesthetic-nature-61",{"x":3300,"y":2770}],
+          ["aesthetic-nature-70",{"x":3310,"y":2450}],
+          ["appalachian-woodland-185",{"x":1808.7526482171725,"y":2588.897652757833}],
+          ["appalachian-woodland-187",{"x":1756.1728874510543,"y":2662.157856487757}],
+          ["appalachian-woodland-190",{"x":1800,"y":2551.656637754815}],
+          ["appalachian-woodland-192",{"x":1800,"y":2643.9010658378406}],
+          ["appalachian-woodland-195",{"x":1670,"y":2695}],
+          ["appalachian-woodland-199",{"x":2870,"y":3270}],
+          ["appalachian-woodland-200",{"x":3325,"y":3065}],
+          ["appalachian-woodland-202",{"x":3320,"y":2940}],
+          ["appalachian-shore-load",{"x":610,"y":1810}],
+          ["appalachian-shore-lamp",{"x":645,"y":2070}],
+          ["owner-occupied-light-ogre-hearth-fort",{"x":873,"y":3060}],
+          ["mini-wall-field-ridge-0",{"x":2608,"y":930,"r":30,"span":[56,0]}],
+          ["mini-wall-field-ridge-1",{"x":2664,"y":930,"r":30,"span":[56,0]}],
+          ["mini-wall-field-ridge-2",{"x":2720,"y":930,"r":30,"span":[56,0]}],
+          ["mini-wall-field-ridge-3",{"x":2776,"y":930,"r":30,"span":[56,0]}],
+          ["mini-wall-field-ridge-4",{"x":2832,"y":930,"r":30,"span":[56,0]}],
+          ["mini-wall-field-ridge-6",{"x":2888,"y":930,"r":30,"span":[56,0]}],
+          ["mini-wall-field-ridge-7",{"x":2944,"y":930,"r":30,"span":[56,0]}],
+          ["mini-wall-field-ridge-8",{"x":3000,"y":930,"r":30,"span":[56,0]}],
+          ["mini-wall-field-ridge-9",{"x":3056,"y":930,"r":30,"span":[56,0]}],
+          ["mini-wall-field-ridge-10",{"x":3112,"y":930,"r":30,"span":[56,0]}],
+          ["mini-wall-field-ridge-12",{"x":3140,"y":959.5833333333334,"r":30,"span":[0,59.166666666666664]}],
+          ["mini-wall-field-ridge-13",{"x":3140,"y":1018.75,"r":30,"span":[0,59.166666666666664]}],
+          ["mini-wall-field-ridge-15",{"x":3140,"y":1077.9166666666667,"r":30,"span":[0,59.166666666666664]}],
+          ["mini-wall-field-ridge-16",{"x":3140,"y":1137.0833333333333,"r":30,"span":[0,59.166666666666664]}],
+          ["mini-wall-field-ridge-17",{"x":3140,"y":1196.25,"r":30,"span":[0,59.166666666666664]}]
+        ],
+        add: [
+          {"id":"ridge-wall-15","x":3140,"y":1255.4166666666665,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,59.166666666666664]},
+          {"id":"ridge-wall-16","x":3140,"y":1465.8333333333333,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,41.666666666666664]},
+          {"id":"ridge-wall-17","x":3140,"y":1507.5,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,41.666666666666664]},
+          {"id":"ridge-wall-18","x":3140,"y":1549.1666666666667,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,41.666666666666664]},
+          {"id":"ridge-wall-19","x":3112,"y":1570,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[-56,0]},
+          {"id":"ridge-wall-20","x":3056,"y":1570,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[-56,0]},
+          {"id":"ridge-wall-21","x":3000,"y":1570,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[-56,0]},
+          {"id":"ridge-wall-22","x":2944,"y":1570,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[-56,0]},
+          {"id":"ridge-wall-23","x":2888,"y":1570,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[-56,0]},
+          {"id":"ridge-wall-24","x":2832,"y":1570,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[-56,0]},
+          {"id":"ridge-wall-25","x":2776,"y":1570,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[-56,0]},
+          {"id":"ridge-wall-26","x":2720,"y":1570,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[-56,0]},
+          {"id":"ridge-wall-27","x":2664,"y":1570,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[-56,0]},
+          {"id":"ridge-wall-28","x":2608,"y":1570,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[-56,0]},
+          {"id":"ridge-wall-29","x":2580,"y":1540.909090909091,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,-58.18181818181818]},
+          {"id":"ridge-wall-30","x":2580,"y":1482.7272727272727,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,-58.18181818181818]},
+          {"id":"ridge-wall-31","x":2580,"y":1424.5454545454545,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,-58.18181818181818]},
+          {"id":"ridge-wall-32","x":2580,"y":1366.3636363636365,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,-58.18181818181818]},
+          {"id":"ridge-wall-33","x":2580,"y":1308.1818181818182,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,-58.18181818181818]},
+          {"id":"ridge-wall-34","x":2580,"y":1250,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,-58.18181818181818]},
+          {"id":"ridge-wall-35","x":2580,"y":1191.8181818181818,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,-58.18181818181818]},
+          {"id":"ridge-wall-36","x":2580,"y":1133.6363636363637,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,-58.18181818181818]},
+          {"id":"ridge-wall-37","x":2580,"y":1075.4545454545455,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,-58.18181818181818]},
+          {"id":"ridge-wall-38","x":2580,"y":1017.2727272727273,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,-58.18181818181818]},
+          {"id":"ridge-wall-39","x":2580,"y":959.090909090909,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","span":[0,-58.18181818181818]},
+          {"id":"ridge-bastion-42","x":2580,"y":930,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","tower":true},
+          {"id":"ridge-bastion-43","x":3140,"y":930,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","tower":true},
+          {"id":"ridge-bastion-44","x":3140,"y":1570,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","tower":true},
+          {"id":"ridge-bastion-45","x":2580,"y":1570,"r":30,"structure":"stonewall","mini":"field-ridge","icon":"🪨","tower":true},
+          {"id":"ridge-arch","x":3140,"y":1365,"structure":"stonewall","mini":"field-ridge","gate":true,"decorative":true,"r":0},
+          {"id":"mint-0","x":1061.7857142857142,"y":2310,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":32,"d":10,"quay":false}},
+          {"id":"mint-1","x":1115.357142857143,"y":2310,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":32,"d":10,"quay":false}},
+          {"id":"mint-2","x":1168.9285714285713,"y":2310,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":32,"d":10,"quay":false}},
+          {"id":"mint-3","x":1222.5,"y":2310,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":32,"d":10,"quay":false}},
+          {"id":"mint-4","x":1276.0714285714284,"y":2310,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":32,"d":10,"quay":false}},
+          {"id":"mint-5","x":1329.642857142857,"y":2310,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":32,"d":10,"quay":false}},
+          {"id":"mint-6","x":1383.2142857142858,"y":2310,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":32,"d":10,"quay":false}},
+          {"id":"mint-7","x":1061.7857142857142,"y":2665,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":14,"d":10,"quay":false}},
+          {"id":"mint-8","x":1115.357142857143,"y":2665,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":14,"d":10,"quay":false}},
+          {"id":"mint-9","x":1168.9285714285713,"y":2665,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":14,"d":10,"quay":false}},
+          {"id":"mint-10","x":1222.5,"y":2665,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":14,"d":10,"quay":false}},
+          {"id":"mint-11","x":1276.0714285714284,"y":2665,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":14,"d":10,"quay":false}},
+          {"id":"mint-12","x":1329.642857142857,"y":2665,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":14,"d":10,"quay":false}},
+          {"id":"mint-13","x":1383.2142857142858,"y":2665,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":54.57142857142857,"h":14,"d":10,"quay":false}},
+          {"id":"mint-14","x":1035,"y":2328.25,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":37.5,"h":32,"d":10,"quay":false}},
+          {"id":"mint-15","x":1035,"y":2364.75,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":37.5,"h":32,"d":10,"quay":false}},
+          {"id":"mint-16","x":1035,"y":2525,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":57,"h":32,"d":10,"quay":false}},
+          {"id":"mint-17","x":1035,"y":2581,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":57,"h":32,"d":10,"quay":false}},
+          {"id":"mint-18","x":1035,"y":2637,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":57,"h":32,"d":10,"quay":false}},
+          {"id":"mint-19","x":1035,"y":2383,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.52}},
+          {"id":"mint-20","x":1035,"y":2497,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.52}},
+          {"id":"mint-21","x":1410,"y":2339.5833333333335,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":60.166666666666664,"h":14,"d":10,"quay":false}},
+          {"id":"mint-22","x":1410,"y":2398.75,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":60.166666666666664,"h":14,"d":10,"quay":false}},
+          {"id":"mint-23","x":1410,"y":2457.9166666666665,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":60.166666666666664,"h":14,"d":10,"quay":false}},
+          {"id":"mint-24","x":1410,"y":2517.0833333333335,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":60.166666666666664,"h":14,"d":10,"quay":false}},
+          {"id":"mint-25","x":1410,"y":2576.25,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":60.166666666666664,"h":14,"d":10,"quay":false}},
+          {"id":"mint-26","x":1410,"y":2635.4166666666665,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":60.166666666666664,"h":14,"d":10,"quay":false}},
+          {"id":"mint-27","x":1035,"y":2310,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.51}},
+          {"id":"mint-28","x":1035,"y":2665,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.51}},
+          {"id":"mint-29","x":1410,"y":2310,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.51}},
+          {"id":"mint-30","x":1410,"y":2665,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.51}},
+          {"id":"hearth-0","x":652.375,"y":2880,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":49.75,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-1","x":701.125,"y":2880,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":49.75,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-2","x":749.875,"y":2880,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":49.75,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-3","x":798.625,"y":2880,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":49.75,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-4","x":967.375,"y":2880,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":61.75,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-5","x":1028.125,"y":2880,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":61.75,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-6","x":1088.875,"y":2880,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":61.75,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-7","x":1149.625,"y":2880,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":61.75,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-8","x":823,"y":2880,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.52}},
+          {"id":"hearth-9","x":937,"y":2880,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.52}},
+          {"id":"hearth-10","x":655.6,"y":3260,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":56.2,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-11","x":710.8,"y":3260,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":56.2,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-12","x":766,"y":3260,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":56.2,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-13","x":821.2,"y":3260,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":56.2,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-14","x":876.4,"y":3260,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":56.2,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-15","x":931.6,"y":3260,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":56.2,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-16","x":986.8,"y":3260,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":56.2,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-17","x":1042,"y":3260,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":56.2,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-18","x":1097.2,"y":3260,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":56.2,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-19","x":1152.4,"y":3260,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":false,"length":56.2,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-20","x":628,"y":2907.1428571428573,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-21","x":628,"y":2961.4285714285716,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-22","x":628,"y":3015.714285714286,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-23","x":628,"y":3070,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-24","x":628,"y":3124.285714285714,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-25","x":628,"y":3178.5714285714284,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-26","x":628,"y":3232.8571428571427,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":31,"d":10,"quay":false}},
+          {"id":"hearth-27","x":1180,"y":2907.1428571428573,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-28","x":1180,"y":2961.4285714285716,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-29","x":1180,"y":3015.714285714286,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-30","x":1180,"y":3070,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-31","x":1180,"y":3124.285714285714,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-32","x":1180,"y":3178.5714285714284,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-33","x":1180,"y":3232.8571428571427,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"flip":true,"length":55.285714285714285,"h":15,"d":10,"quay":false}},
+          {"id":"hearth-34","x":628,"y":2880,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.51}},
+          {"id":"hearth-35","x":628,"y":3260,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.51}},
+          {"id":"hearth-36","x":1180,"y":2880,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.51}},
+          {"id":"hearth-37","x":1180,"y":3260,"r":23,"portArt":"wall","structure":"stonewall","geometry":{"tower":true,"roof":true,"scale":0.51}}
+        ],
+        remove: [
+          "settlement-major-8",
+          "settlement-minor-5",
+          "mini-wall-field-ridge-18",
+          "mini-wall-field-ridge-19",
+          "stronghold-ogre-hearth-fort-wall-0",
+          "stronghold-ogre-hearth-fort-wall-2",
+          "stronghold-ogre-hearth-fort-wall-3",
+          "stronghold-ogre-hearth-fort-wall-4",
+          "stronghold-ogre-hearth-fort-wall-5",
+          "stronghold-ogre-hearth-fort-wall-6",
+          "stronghold-ogre-hearth-fort-wall-7",
+          "stronghold-ogre-hearth-fort-wall-8",
+          "stronghold-ogre-hearth-fort-wall-9"
+        ]
+      },
+      npcs: {
+        edit: [
+          ["recruiter",{"x":662,"y":2062}],
+          ["rest",{"x":616,"y":2293}],
+          ["minor",{"x":2515,"y":432}],
+          ["entrance",{"x":3025,"y":2900,"portArt":"mine"}],
+          ["ogre-hearth",{"x":759,"y":2952,"portArt":"fire"}]
+        ],
+        add: [
+          
+        ],
+        remove: [
+          
+        ]
+      },
+      roads: [
+        [2,[{"x":430,"y":2410},{"x":750,"y":2410},{"x":1085,"y":2410}]],
+        [5,[{"x":1130,"y":830},{"x":900,"y":1080},{"x":690,"y":1160},{"x":565,"y":1255}]],
+        [6,[{"x":2020,"y":800},{"x":2030,"y":560},{"x":2050,"y":427},{"x":2170,"y":330}]],
+        [7,[{"x":2820,"y":650},{"x":3030,"y":705},{"x":3210,"y":774},{"x":3290,"y":930},{"x":3290,"y":1365}]],
+        [8,[{"x":3290,"y":1365},{"x":3290,"y":1600},{"x":3240,"y":1785},{"x":3145,"y":1945},{"x":3135,"y":2140},{"x":3050,"y":2330},{"x":2900,"y":2485},{"x":2820,"y":2700},{"x":2850,"y":2850}]],
+        [9,[{"x":1160,"y":2180},{"x":1400,"y":2180},{"x":1510,"y":2300},{"x":1650,"y":2300},{"x":1680,"y":2300},{"x":2110,"y":2300},{"x":2420,"y":2410},{"x":2660,"y":2610},{"x":2750,"y":2730},{"x":2850,"y":2850}]],
+        [10,[{"x":750,"y":2410},{"x":730,"y":2640},{"x":790,"y":2800},{"x":880,"y":2840}]],
+        [11,[{"x":790,"y":2800},{"x":1000,"y":2770},{"x":1190,"y":2810},{"x":1310,"y":2940},{"x":1850,"y":3000},{"x":2350,"y":3000},{"x":2670,"y":3040},{"x":2850,"y":2850}]],
+        [12,[{"x":3290,"y":1365},{"x":2960,"y":1365}]],
+        [13,[{"x":2850,"y":2850},{"x":2940,"y":2880}]]
+      ]
+    },
+    frontier: {
+      enemies: {
+        edit: [
+          ["enemy-36",{"x":1770,"y":414,"home":{"x":1770,"y":414}},"orc",{"x":1745,"y":400},"stronghold-orc-road-fort-0","orc-road-fort"],
+          ["enemy-37",{"x":1800,"y":336,"home":{"x":1800,"y":336}},"orc",{"x":1815,"y":325},"stronghold-orc-road-fort-0","orc-road-fort"],
+          ["enemy-38",{"x":1930,"y":348,"home":{"x":1930,"y":348}},"orc",{"x":1920,"y":355},"stronghold-orc-road-fort-0","orc-road-fort"],
+          ["enemy-39",{"x":1910,"y":463,"home":{"x":1910,"y":463}},"orc",{"x":1940,"y":455},"stronghold-orc-road-fort-1","orc-road-fort"],
+          ["enemy-40",{"x":2290,"y":1520,"home":{"x":2290,"y":1520}},"archer",{"x":2350,"y":1550},"field-warlord-guard-pair-0",null],
+          ["enemy-41",{"x":2360,"y":1680,"home":{"x":2360,"y":1680}},"archer",{"x":2350,"y":1625},"field-warlord-guard-pair-0",null],
+          ["enemy-42",{"x":2575,"y":1510,"home":{"x":2575,"y":1510}},"archer",{"x":2670,"y":1650},"field-warlord-guard-pair-1",null],
+          ["enemy-43",{"x":2410,"y":1510,"home":{"x":2410,"y":1510}},"archer",{"x":2575,"y":1400},"field-warlord-guard-pair-1",null],
+          ["enemy-48",{"x":2800,"y":1700,"home":{"x":2800,"y":1700}},"archer",{"x":2750,"y":1790},"field-warlord-guard-pair-2",null],
+          ["enemy-49",{"x":2725,"y":1510,"home":{"x":2725,"y":1510}},"archer",{"x":2780,"y":1690},"field-warlord-guard-pair-2",null],
+          ["enemy-50",{"x":2560,"y":1940,"home":{"x":2560,"y":1940}},"archer",{"x":2630,"y":1860},"field-warlord-guard-pair-3",null],
+          ["enemy-51",{"x":2480,"y":1730,"home":{"x":2480,"y":1730}},"archer",{"x":2510,"y":1810},"field-warlord-guard-pair-3",null],
+          ["enemy-56",{"x":2510,"y":1665,"home":{"x":2510,"y":1665}},"archer",{"x":2700,"y":1640},"field-warlord-guard-pair-4",null],
+          ["enemy-57",{"x":2690,"y":1665,"home":{"x":2690,"y":1665}},"archer",{"x":2670,"y":1720},"field-warlord-guard-pair-4",null],
+          ["enemy-88",{"x":2660,"y":1160,"home":{"x":2660,"y":1160}},"archer",{"x":2744,"y":1314},"frontier-pack-13",null],
+          ["enemy-89",{"x":2735,"y":1210,"home":{"x":2735,"y":1210}},"archer",{"x":2788,"y":1364},"frontier-pack-13",null],
+          ["enemy-90",{"x":2810,"y":1170,"home":{"x":2810,"y":1170}},"archer",{"x":2832,"y":1314},"frontier-pack-13",null],
+          ["enemy-91",{"x":2870,"y":1245,"home":{"x":2870,"y":1245}},"archer",{"x":2876,"y":1364},"frontier-pack-13",null]
+        ],
+        add: [
+          
+        ],
+        remove: [
+          
+        ]
+      },
+      props: {
+        edit: [
+          ["forest-1-4",{"x":2040,"y":1750}],
+          ["forest-1-6",{"x":2280,"y":2100}],
+          ["forest-1-19",{"x":2300,"y":2250}],
+          ["forest-1-24",{"x":2265,"y":1980}],
+          ["forest-1-27",{"x":2270,"y":2360}],
+          ["forest-1-39",{"x":2075,"y":1770}],
+          ["forest-1-43",{"x":2090,"y":1860}],
+          ["aesthetic-hamlet-10",{"x":1251.8136229320294,"y":1097.6467601440859}],
+          ["aesthetic-nature-29",{"x":498}],
+          ["aesthetic-nature-30",{"x":353.3178189568194,"y":2414.1598752346035}],
+          ["aesthetic-nature-40",{"x":765.6715450296913,"y":2689.5032553500446}],
+          ["aesthetic-nature-69",{"x":1780,"y":2255}],
+          ["aesthetic-nature-86",{"x":2115,"y":1190}],
+          ["aesthetic-nature-88",{"x":2330,"y":2310}],
+          ["aesthetic-nature-89",{"x":2250,"y":2540}],
+          ["aesthetic-bank-109",{"x":1510,"y":1730}],
+          ["aesthetic-town-115",{"x":125.03118980717146,"y":569.5578456095409}],
+          ["world-life-field-18",{"x":2325,"y":1460}],
+          ["world-life-field-19",{"x":2330,"y":1720}],
+          ["world-life-field-20",{"x":2440,"y":1740}],
+          ["world-life-field-21",{"x":2600,"y":1740}],
+          ["world-life-field-22",{"x":2800,"y":1450}],
+          ["stronghold-orc-road-fort-prop-0",{"x":1680,"y":245,"bivouac":2}],
+          ["stronghold-orc-road-fort-prop-1",{"x":2025,"y":450}],
+          ["stronghold-orc-road-fort-prop-2",{"x":1760,"y":540}],
+          ["stronghold-orc-road-fort-prop-3",{"x":1660,"y":383}],
+          ["stronghold-orc-road-fort-prop-4",{"x":1840,"y":245}],
+          ["stronghold-orc-road-fort-prop-5",{"x":2000,"y":535}],
+          ["stronghold-orc-road-fort-prop-6",{"x":1650,"y":510}],
+          ["stronghold-stalker-cinder-hold-prop-0",{"x":1880,"y":2320}],
+          ["stronghold-stalker-cinder-hold-prop-1",{"x":1945,"y":2275}],
+          ["stronghold-stalker-cinder-hold-prop-2",{"x":2040,"y":2070}],
+          ["stronghold-stalker-cinder-hold-prop-4",{"x":1800,"y":1910}],
+          ["stronghold-stalker-cinder-hold-prop-5",{"x":1750,"y":2300}],
+          ["frontier-layout-roadworks-yard-23",{"x":1041.931383067184,"y":420.9083286462374}],
+          ["frontier-layout-inspection-yard-25",{"x":3150,"y":1440}],
+          ["frontier-layout-inspection-yard-26",{"x":3150,"y":1290}],
+          ["frontier-layout-inspection-yard-27",{"x":3260,"y":1340}],
+          ["frontier-layout-inspection-yard-28",{"x":3090,"y":1800}],
+          ["frontier-layout-bastion-cordon-41",{"x":3010,"y":3020}],
+          ["frontier-layout-bastion-cordon-44",{"x":3140,"y":3100}],
+          ["frontier-layout-bastion-cordon-45",{"x":3270,"y":2540}],
+          ["frontier-layout-bastion-cordon-46",{"x":3010,"y":2900}],
+          ["frontier-layout-route-north-ravine-works-51",{"x":1250.7882456551067,"y":820.3423815663507}],
+          ["frontier-layout-route-inspection-spur-55",{"x":2580,"y":950}],
+          ["frontier-layout-route-inspection-spur-57",{"x":2900,"y":1500}],
+          ["frontier-layout-route-bastion-cordon-66",{"x":3180,"y":3005}],
+          ["recovery-heat-frontier-17",{"x":1145,"y":1995}],
+          ["recovery-heat-frontier-42",{"x":3330}],
+          ["public-lantern-frontier-1",{"x":1271.9959268325752,"y":1156.6961184151353}],
+          ["public-lantern-frontier-3",{"x":2180,"y":1510}],
+          ["settlement-minor-1",{"x":1990}],
+          ["aesthetic-town-1",{"x":1238.5351095099056,"y":889.5311008018667}],
+          ["aesthetic-hamlet-9",{"x":1211.9506660662146,"y":1350.4491628007}],
+          ["frontier-layout-emberwatch-livelihood-2",{"x":851.504086115519,"y":1380.0282884409849}],
+          ["frontier-layout-emberwatch-livelihood-5",{"x":1249.267554754953,"y":1207.2655504009333}],
+          ["frontier-layout-roadworks-yard-18",{"x":1276.1192417161521,"y":674.1720922500741}],
+          ["frontier-layout-roadworks-yard-20",{"x":1239.8563529824257,"y":622.8753007735803}],
+          ["public-lantern-frontier-0",{"x":525}],
+          ["owner-occupied-light-stalker-cinder-hold",{"x":1840,"y":2260}],
+          ["stronghold-orc-road-fort-wall-0",{"x":1624.1666666666667,"y":145,"works":null,"belt":"stronghold-orc-road-fort-wall-","picket":true,"axis":1}],
+          ["stronghold-orc-road-fort-wall-1",{"x":1712.5,"y":145,"works":null,"belt":"stronghold-orc-road-fort-wall-","picket":true,"axis":1}],
+          ["stronghold-orc-road-fort-wall-2",{"x":1800.8333333333333,"y":145,"works":null,"belt":"stronghold-orc-road-fort-wall-","picket":true,"axis":1}],
+          ["stronghold-orc-road-fort-wall-3",{"x":1889.1666666666665,"y":145,"works":null,"belt":"stronghold-orc-road-fort-wall-","picket":true,"axis":1}],
+          ["stronghold-orc-road-fort-wall-4",{"x":1977.5,"y":145,"works":null,"belt":"stronghold-orc-road-fort-wall-","picket":true,"axis":1}],
+          ["stronghold-orc-road-fort-wall-5",{"x":2065.8333333333335,"y":145,"works":null,"belt":"stronghold-orc-road-fort-wall-","picket":true,"axis":1}],
+          ["stronghold-orc-road-fort-wall-7",{"x":1616.8333333333333,"y":620,"works":null,"belt":"stronghold-orc-road-fort-wall-","picket":true,"axis":1}],
+          ["stronghold-orc-road-fort-wall-9",{"x":1690.5,"y":620,"works":null,"belt":"stronghold-orc-road-fort-wall-","picket":true,"axis":1}],
+          ["stronghold-stalker-cinder-hold-wall-0",{"x":1686.4285714285713,"y":1950,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"}],
+          ["stronghold-stalker-cinder-hold-wall-1",{"x":1759.2857142857142,"y":1950,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"}],
+          ["stronghold-stalker-cinder-hold-wall-4",{"x":1832.142857142857,"y":1950,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"}],
+          ["stronghold-stalker-cinder-hold-wall-5",{"x":1905,"y":1950,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"}],
+          ["stronghold-stalker-cinder-hold-wall-6",{"x":1977.857142857143,"y":1950,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"}],
+          ["stronghold-stalker-cinder-hold-wall-7",{"x":2050.714285714286,"y":1950,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"}],
+          ["stronghold-stalker-cinder-hold-wall-8",{"x":2123.5714285714284,"y":1950,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"}],
+          ["stronghold-stalker-cinder-hold-wall-9",{"x":1686.4285714285713,"y":2430,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"}],
+          ["mini-wall-field-warlord-0",{"x":2278.125,"y":1340,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"}],
+          ["mini-wall-field-warlord-1",{"x":2354.375,"y":1340,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"}],
+          ["mini-wall-field-warlord-3",{"x":2430.625,"y":1340,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"}],
+          ["mini-wall-field-warlord-4",{"x":2506.875,"y":1340,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"}],
+          ["mini-wall-field-warlord-6",{"x":2583.125,"y":1340,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"}],
+          ["mini-wall-field-warlord-8",{"x":2659.375,"y":1340,"len":56,"linked":false,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"}],
+          ["mini-wall-field-warlord-9",{"x":2735.625,"y":1340,"len":56,"linked":true,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"}],
+          ["mini-wall-field-warlord-10",{"x":2811.875,"y":1340,"len":56,"linked":true,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"}],
+          ["mini-wall-field-warlord-11",{"x":2278.125,"y":1845,"len":56,"linked":true,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"}],
+          ["mini-wall-field-warlord-12",{"x":2354.375,"y":1845,"len":56,"linked":true,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"}],
+          ["mini-wall-field-warlord-13",{"x":2430.625,"y":1845,"len":56,"linked":false,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"}],
+          ["mini-wall-field-warlord-15",{"x":2506.875,"y":1845,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"}],
+          ["mini-wall-field-warlord-17",{"x":2583.125,"y":1845,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"}]
+        ],
+        add: [
+          {"id":"stronghold-orc-road-fort-wall-repair-0","r":24,"structure":"stockade","x":1764.1666666666667,"y":620,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":1},
+          {"id":"stronghold-orc-road-fort-wall-repair-1","r":24,"structure":"stockade","x":1989.25,"y":620,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":1},
+          {"id":"stronghold-orc-road-fort-wall-repair-2","r":24,"structure":"stockade","x":2069.75,"y":620,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":1},
+          {"id":"stronghold-orc-road-fort-wall-repair-3","r":24,"structure":"stockade","x":1580,"y":184.58333333333334,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":-1},
+          {"id":"stronghold-orc-road-fort-wall-repair-4","r":24,"structure":"stockade","x":1580,"y":263.75,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":-1},
+          {"id":"stronghold-orc-road-fort-wall-repair-5","r":24,"structure":"stockade","x":1580,"y":342.9166666666667,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":-1},
+          {"id":"stronghold-orc-road-fort-wall-repair-6","r":24,"structure":"stockade","x":1580,"y":422.08333333333337,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":-1},
+          {"id":"stronghold-orc-road-fort-wall-repair-7","r":24,"structure":"stockade","x":1580,"y":501.25,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":-1},
+          {"id":"stronghold-orc-road-fort-wall-repair-8","r":24,"structure":"stockade","x":1580,"y":580.4166666666667,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":-1},
+          {"id":"stronghold-orc-road-fort-wall-repair-9","r":24,"structure":"stockade","x":2110,"y":184.58333333333334,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":-1},
+          {"id":"stronghold-orc-road-fort-wall-repair-10","r":24,"structure":"stockade","x":2110,"y":263.75,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":-1},
+          {"id":"stronghold-orc-road-fort-wall-repair-11","r":24,"structure":"stockade","x":2110,"y":342.9166666666667,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":-1},
+          {"id":"stronghold-orc-road-fort-wall-repair-12","r":24,"structure":"stockade","x":2110,"y":422.08333333333337,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":-1},
+          {"id":"stronghold-orc-road-fort-wall-repair-13","r":24,"structure":"stockade","x":2110,"y":501.25,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":-1},
+          {"id":"stronghold-orc-road-fort-wall-repair-14","r":24,"structure":"stockade","x":2110,"y":580.4166666666667,"works":null,"belt":"stronghold-orc-road-fort-wall-","stronghold":"orc-road-fort","picket":true,"axis":-1},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-15","r":24,"structure":"stonewall","x":1759.2857142857142,"y":2430,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-16","r":24,"structure":"stonewall","x":1832.142857142857,"y":2430,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-17","r":24,"structure":"stonewall","x":1905,"y":2430,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-18","r":24,"structure":"stonewall","x":1977.857142857143,"y":2430,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-19","r":24,"structure":"stonewall","x":2050.714285714286,"y":2430,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-20","r":24,"structure":"stonewall","x":2123.5714285714284,"y":2430,"works":{"length":73.85714285714286,"h":28,"d":11,"flip":false},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-21","r":24,"structure":"stonewall","x":1650,"y":1987.5,"works":{"length":76,"h":28,"d":11,"flip":true},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-22","r":24,"structure":"stonewall","x":1650,"y":2062.5,"works":{"length":76,"h":28,"d":11,"flip":true},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-23","r":24,"structure":"stonewall","x":1650,"y":2255,"works":{"length":71,"h":28,"d":11,"flip":true},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-24","r":24,"structure":"stonewall","x":1650,"y":2325,"works":{"length":71,"h":28,"d":11,"flip":true},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-25","r":24,"structure":"stonewall","x":1650,"y":2395,"works":{"length":71,"h":28,"d":11,"flip":true},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-26","r":0,"structure":"stonewall","x":1650,"y":2160,"works":{"gate":true,"flip":false,"piers":true,"half":60},"belt":"stronghold-stalker-cinder-hold-wall-","decorative":true},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-27","r":24,"structure":"stonewall","x":2160,"y":1990,"works":{"length":81,"h":28,"d":11,"flip":true},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-28","r":24,"structure":"stonewall","x":2160,"y":2070,"works":{"length":81,"h":28,"d":11,"flip":true},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-29","r":24,"structure":"stonewall","x":2160,"y":2150,"works":{"length":81,"h":28,"d":11,"flip":true},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-30","r":24,"structure":"stonewall","x":2160,"y":2230,"works":{"length":81,"h":28,"d":11,"flip":true},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-31","r":24,"structure":"stonewall","x":2160,"y":2310,"works":{"length":81,"h":28,"d":11,"flip":true},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-32","r":24,"structure":"stonewall","x":2160,"y":2390,"works":{"length":81,"h":28,"d":11,"flip":true},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-33","r":24,"structure":"stonewall","x":1650,"y":1950,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-34","r":24,"structure":"stonewall","x":1650,"y":2430,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-35","r":24,"structure":"stonewall","x":2160,"y":1950,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"stronghold-stalker-cinder-hold-wall-repair-36","r":24,"structure":"stonewall","x":2160,"y":2430,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-stalker-cinder-hold-wall-"},
+          {"id":"mini-wall-field-warlord-repair-37","r":24,"structure":"stonewall","x":2659.375,"y":1845,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-38","r":24,"structure":"stonewall","x":2735.625,"y":1845,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-39","r":24,"structure":"stonewall","x":2811.875,"y":1845,"works":{"length":77.25,"h":40,"d":11,"flip":false},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-40","r":24,"structure":"stonewall","x":2240,"y":1369.5833333333333,"works":{"length":60.166666666666664,"h":40,"d":11,"flip":true},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-41","r":24,"structure":"stonewall","x":2240,"y":1428.75,"works":{"length":60.166666666666664,"h":40,"d":11,"flip":true},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-42","r":24,"structure":"stonewall","x":2240,"y":1487.9166666666667,"works":{"length":60.166666666666664,"h":40,"d":11,"flip":true},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-43","r":24,"structure":"stonewall","x":2240,"y":1692.9166666666667,"works":{"length":61.833333333333336,"h":40,"d":11,"flip":true},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-44","r":24,"structure":"stonewall","x":2240,"y":1753.75,"works":{"length":61.833333333333336,"h":40,"d":11,"flip":true},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-45","r":24,"structure":"stonewall","x":2240,"y":1814.5833333333333,"works":{"length":61.833333333333336,"h":40,"d":11,"flip":true},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-46","r":24,"structure":"stonewall","x":2850,"y":1369.5833333333333,"works":{"length":60.166666666666664,"h":40,"d":11,"flip":true},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-47","r":24,"structure":"stonewall","x":2850,"y":1428.75,"works":{"length":60.166666666666664,"h":40,"d":11,"flip":true},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-48","r":24,"structure":"stonewall","x":2850,"y":1487.9166666666667,"works":{"length":60.166666666666664,"h":40,"d":11,"flip":true},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-49","r":24,"structure":"stonewall","x":2850,"y":1692.9166666666667,"works":{"length":61.833333333333336,"h":40,"d":11,"flip":true},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-50","r":24,"structure":"stonewall","x":2850,"y":1753.75,"works":{"length":61.833333333333336,"h":40,"d":11,"flip":true},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-51","r":24,"structure":"stonewall","x":2850,"y":1814.5833333333333,"works":{"length":61.833333333333336,"h":40,"d":11,"flip":true},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-52","r":0,"structure":"stonewall","x":2850,"y":1590,"works":{"gate":true,"flip":false,"piers":true,"half":72.5},"belt":"mini-wall-field-warlord-","decorative":true},
+          {"id":"mini-wall-field-warlord-repair-53","r":24,"structure":"stonewall","x":2240,"y":1340,"works":{"tower":true,"roof":true,"scale":0.8453846153846154},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-54","r":24,"structure":"stonewall","x":2240,"y":1845,"works":{"tower":true,"roof":true,"scale":0.8453846153846154},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-55","r":24,"structure":"stonewall","x":2850,"y":1340,"works":{"tower":true,"roof":true,"scale":0.8453846153846154},"belt":"mini-wall-field-warlord-"},
+          {"id":"mini-wall-field-warlord-repair-56","r":24,"structure":"stonewall","x":2850,"y":1845,"works":{"tower":true,"roof":true,"scale":0.8453846153846154},"belt":"mini-wall-field-warlord-"},
+          {"id":"warlord-pavilion","structure":"command-tent","x":2655,"y":1455,"r":22,"bivouac":2}
+        ],
+        remove: [
+          
+        ]
+      },
+      npcs: {
+        edit: [
+          ["entrance",{"x":2930,"y":2775}],
+          ["cage-warlord",{"x":2470,"y":1440}],
+          ["overlook",{"x":1840,"bivouac":1}],
+          ["checkpoint",{"x":2470,"y":1460,"bivouac":2}],
+          ["orc-bivouac",{"x":2000,"y":245,"bivouac":1}],
+          ["mini-field-warlord",{"x":2240,"y":1590,"works":{"gate":true,"flip":false,"piers":true,"half":72.5}}]
+        ],
+        add: [
+          
+        ],
+        remove: [
+          
+        ]
+      },
+      roads: [
+        [0,[{"x":2575,"y":725},{"x":2920,"y":725},{"x":3075,"y":635},{"x":3100,"y":500}]],
+        [1,[{"x":2575,"y":1590},{"x":2225,"y":1590}]],
+        [2,[{"x":2575,"y":1590},{"x":2975,"y":1590},{"x":2975,"y":2375}]],
+        [3,[{"x":2975,"y":2375},{"x":2975,"y":2575}]],
+        [4,[{"x":2225,"y":1590},{"x":1800,"y":1625},{"x":1720,"y":1720},{"x":1660,"y":1870},{"x":1595,"y":2075},{"x":1580,"y":2160}]],
+        [5,[{"x":2975,"y":2475},{"x":3000,"y":2480}]],
+        [6,[{"x":1125,"y":1625},{"x":1075,"y":1725}]],
+        [7,[{"x":1075,"y":1725},{"x":475,"y":1725},{"x":475,"y":1925}]],
+        [8,[{"x":475,"y":1925},{"x":425,"y":1925},{"x":425,"y":2825}]],
+        [9,[{"x":425,"y":2825},{"x":325,"y":2825},{"x":325,"y":2575}]],
+        [10,[{"x":425,"y":2825},{"x":675,"y":2825},{"x":675,"y":2725},{"x":700,"y":2730}]],
+        [11,[{"x":425,"y":2825},{"x":425,"y":3025}]],
+        [16,[{"x":1170,"y":750},{"x":1875,"y":750},{"x":2575,"y":725},{"x":2575,"y":1180},{"x":2450,"y":1250},{"x":2230,"y":1250},{"x":2130,"y":1340},{"x":2130,"y":1590}]],
+        [17,[{"x":1875,"y":502},{"x":1875,"y":1250}]],
+        [20,[{"x":1125,"y":1625},{"x":1275,"y":1625},{"x":1275,"y":2160},{"x":1770,"y":2160}]],
+        [21,[{"x":2975,"y":1590},{"x":2975,"y":1350}]],
+        [22,[{"x":2975,"y":1590},{"x":3080,"y":1625}]],
+        [25,[{"x":2975,"y":2625},{"x":3050,"y":2660},{"x":3140,"y":2690},{"x":3260,"y":2830},{"x":3290,"y":3090},{"x":3250,"y":3195}]]
+      ],
+      perimeters: [
+        {"id":"stronghold-orc-road-fort-wall-","x":1580,"y":145,"X":2110,"Y":620},
+        {"id":"stronghold-stalker-cinder-hold-wall-","x":1650,"y":1950,"X":2160,"Y":2430},
+        {"id":"mini-wall-field-warlord-","x":2240,"y":1340,"X":2850,"Y":1845}
+      ]
+    },
+    crown: {
+      enemies: {
+        edit: [
+          ["enemy-56",{"x":3080,"y":385,"home":{"x":3080,"y":385}},"ashbeast",{"x":3085,"y":1180},"crown-pack-4",null],
+          ["enemy-57",{"x":3160,"y":290,"home":{"x":3160,"y":290}},"ashbeast",{"x":3060.1040764008567,"y":1240.1040764008565},"crown-pack-4",null],
+          ["enemy-58",{"x":3050,"y":510,"home":{"x":3050,"y":510}},"ashbeast",{"x":3000,"y":1300},"crown-pack-4",null],
+          ["enemy-59",{"x":3190,"y":410,"home":{"x":3190,"y":410}},"ashbeast",{"x":2896.0769515458674,"y":1120},"crown-pack-4",null],
+          ["enemy-60",{"x":3280,"y":335,"home":{"x":3280,"y":335}},"ashbeast",{"x":2865.766062413412,"y":1102.5},"crown-pack-4",null],
+          ["enemy-63",{"x":3190,"y":1285,"home":{"x":3190,"y":1285}},"crownguard",{"x":2883.7867965644036,"y":1138.7867965644036},"stronghold-crown-field-barracks-hold-0","crown-field-barracks-hold"],
+          ["enemy-64",{"x":3270,"y":1250,"home":{"x":3270,"y":1250}},"crownguard",{"x":2975,"y":1085},"stronghold-crown-field-barracks-hold-0","crown-field-barracks-hold"],
+          ["enemy-65",{"x":3380,"y":1235,"home":{"x":3380,"y":1235}},"crownguard",{"x":3080,"y":1115},"stronghold-crown-field-barracks-hold-0","crown-field-barracks-hold"],
+          ["enemy-66",{"x":1820,"y":3350,"home":{"x":1820,"y":3350}},"ashbeast",{"x":1485,"y":3240},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
+          ["enemy-67",{"x":2020,"y":3290,"home":{"x":2020,"y":3290}},"ashbeast",{"x":1555,"y":3165},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
+          ["enemy-68",{"x":2110,"y":3435,"home":{"x":2110,"y":3435}},"ashbeast",{"x":1660,"y":3195},"stronghold-ashbeast-roost-hold-0","ashbeast-roost-hold"],
+          ["enemy-69",{"x":1960,"y":3510,"home":{"x":1960,"y":3510}},"ashbeast",{"x":1680,"y":3295},"stronghold-ashbeast-roost-hold-1","ashbeast-roost-hold"],
+          ["enemy-71",{"x":3210,"y":1360,"home":{"x":3210,"y":1360}},"crownguard",{"x":3100,"y":1215},"stronghold-crown-field-barracks-hold-1","crown-field-barracks-hold"],
+          ["enemy-72",{"x":3332,"y":1815,"home":{"x":3332,"y":1815}},"crownguard",{"x":3275,"y":1800},"stronghold-crown-toll-redoubt-0","crown-toll-redoubt"],
+          ["enemy-73",{"x":3340,"y":1715,"home":{"x":3340,"y":1715}},"crownguard",{"x":3345,"y":1725},"stronghold-crown-toll-redoubt-0","crown-toll-redoubt"],
+          ["enemy-74",{"x":3410,"y":1850,"home":{"x":3410,"y":1850}},"crownguard",{"x":3450,"y":1755},"stronghold-crown-toll-redoubt-0","crown-toll-redoubt"],
+          ["enemy-91",{"x":2320,"y":3080,"home":{"x":2320,"y":3080}},"crownguard",{"x":2085,"y":3140},"crown-pack-11",null],
+          ["enemy-92",{"x":2290,"y":3160,"home":{"x":2290,"y":3160}},"crownguard",{"x":2024.1920892679361,"y":3163.642160299893},"crown-pack-11",null],
+          ["enemy-93",{"x":2390,"y":3040,"home":{"x":2390,"y":3040}},"crownguard",{"x":2055.507820653572,"y":3077.2412244252},"crown-pack-11",null],
+          ["enemy-94",{"x":2400,"y":3155,"home":{"x":2400,"y":3155}},"crownguard",{"x":2088.331648245966,"y":3189.996847328082},"crown-pack-11",null],
+          ["enemy-95",{"x":2320,"y":2975,"home":{"x":2320,"y":2975}},"crownguard",{"x":1960.3910728344792,"y":3124.149442525753},"crown-pack-11",null],
+          ["enemy-96",{"x":3600,"y":495,"home":{"x":3600,"y":495}},"ashbeast",{"x":3415,"y":780},"crown-pack-12",null],
+          ["enemy-97",{"x":3500,"y":430,"home":{"x":3500,"y":430}},"ashbeast",{"x":3354.1920892679364,"y":803.6421602998928},"crown-pack-12",null],
+          ["enemy-98",{"x":3560,"y":340,"home":{"x":3560,"y":340}},"ashbeast",{"x":3385.507820653572,"y":717.2412244252002},"crown-pack-12",null],
+          ["enemy-99",{"x":3450,"y":295,"home":{"x":3450,"y":295}},"ashbeast",{"x":3418.331648245966,"y":829.9968473280819},"crown-pack-12",null]
+        ],
+        add: [
+          
+        ],
+        remove: [
+          
+        ]
+      },
+      props: {
+        edit: [
+          ["forest-2-41",{"x":2140,"y":540}],
+          ["forest-2-44",{"x":2135,"y":609}],
+          ["aesthetic-nature-25",{"x":646,"y":2045}],
+          ["aesthetic-nature-43",{"x":984,"y":310}],
+          ["aesthetic-nature-90",{"x":2305,"y":3300}],
+          ["aesthetic-nature-94",{"x":2535,"y":473}],
+          ["world-life-habitat-7",{"x":2015,"y":3400}],
+          ["world-life-habitat-8",{"x":2060,"y":3580}],
+          ["world-life-habitat-20",{"x":2950,"y":3130}],
+          ["world-life-habitat-21",{"x":3200,"y":3170}],
+          ["stronghold-ashbeast-roost-hold-prop-0",{"x":1840,"y":3250}],
+          ["stronghold-ashbeast-roost-hold-prop-1",{"x":2120,"y":3550}],
+          ["stronghold-ashbeast-roost-hold-prop-4",{"x":1890,"y":3570}],
+          ["stronghold-ashbeast-roost-hold-prop-5",{"x":2140,"y":3250}],
+          ["stronghold-crown-field-barracks-hold-prop-0",{"x":3115,"y":1225,"bivouac":2}],
+          ["stronghold-crown-field-barracks-hold-prop-1",{"x":3380,"y":1305}],
+          ["stronghold-crown-field-barracks-hold-prop-2",{"x":3095,"y":1440}],
+          ["stronghold-crown-field-barracks-hold-prop-3",{"x":3100,"y":1340}],
+          ["stronghold-crown-field-barracks-hold-prop-4",{"x":3160,"y":1480}],
+          ["stronghold-crown-field-barracks-hold-prop-5",{"x":3415,"y":1510}],
+          ["stronghold-crown-field-barracks-hold-prop-6",{"x":3265,"y":1460}],
+          ["stronghold-crown-field-barracks-hold-prop-7",{"x":3330,"y":890}],
+          ["stronghold-crown-toll-redoubt-prop-0",{"x":3260,"y":1720,"bivouac":1}],
+          ["stronghold-crown-toll-redoubt-prop-1",{"x":3400,"y":1935}],
+          ["stronghold-crown-toll-redoubt-prop-2",{"x":3250,"y":1930}],
+          ["stronghold-crown-toll-redoubt-prop-3",{"x":3415,"y":1725}],
+          ["stronghold-crown-toll-redoubt-prop-4",{"x":3260,"y":1835}],
+          ["stronghold-crown-toll-redoubt-prop-5",{"x":3410,"y":2130}],
+          ["crown-layout-citadel-command-6",{"x":2350,"y":655}],
+          ["crown-layout-citadel-command-7",{"x":2575,"y":685}],
+          ["crown-layout-cindermaw-domain-8",{"x":2845,"y":1760}],
+          ["crown-layout-cindermaw-domain-9",{"x":2530,"y":1860}],
+          ["crown-layout-cindermaw-domain-10",{"x":2858,"y":1850}],
+          ["crown-layout-fortress-logistics-12",{"x":2880,"y":2800}],
+          ["crown-layout-fortress-logistics-13",{"x":3000,"y":2660}],
+          ["crown-layout-fortress-approach-15",{"x":3130,"y":2780,"works":{"gate":true,"flip":false,"piers":true,"half":67}}],
+          ["crown-layout-route-levy-road-19",{"x":239.6779093500949,"y":1517.7293660648124}],
+          ["crown-layout-route-military-gate-22",{"x":3510,"y":1140}],
+          ["crown-layout-route-military-gate-24",{"x":3480,"y":830}],
+          ["crown-layout-route-fortress-service-30",{"x":3500,"y":2710,"bivouac":2}],
+          ["regime-banner-crown-1",{"x":2310,"y":796}],
+          ["recovery-heat-crown-3",{"x":3050,"y":615}],
+          ["public-lantern-crown-2",{"x":2702.641332335869,"y":1081.7368459602924}],
+          ["public-lantern-crown-4",{"x":3340,"y":2930}],
+          ["settlement-minor-0",{"x":735,"y":1910}],
+          ["settlement-minor-3",{"x":1005,"y":3000}],
+          ["aesthetic-town-1",{"x":980.4966265108881,"y":1086.4381829059191}],
+          ["aesthetic-town-5",{"x":182.8294880667081,"y":849.8997994641621}],
+          ["aesthetic-hamlet-8",{"x":640,"y":1930}],
+          ["world-life-civilian-2",{"x":181.12806458663928,"y":1530.0212163307388}],
+          ["crown-layout-route-frontier-return-16",{"x":793.8542551654555,"y":119.72790018768288}],
+          ["public-lantern-crown-0",{"x":728,"y":680}],
+          ["public-lantern-crown-1",{"x":825.0834650167363,"y":1951.9373417848303}],
+          ["crown-civic-forecourt-1",{"x":728,"y":505}],
+          ["crown-industrial-freight-east-receiving",{"x":3140,"y":850}],
+          ["crown-industrial-freight-east-cooling",{"x":3220,"y":680}],
+          ["crown-industrial-freight-south-receiving",{"x":2430,"y":2220}],
+          ["crown-industrial-freight-crystal-dispatch",{"x":1130,"y":2820}],
+          ["east-service-water-tower",{"x":2890,"y":2670}],
+          ["cool-west-bank-heat-exchanger",{"x":1095,"y":895}],
+          ["crown-habitat-southern-fold-6",{"x":1810,"y":3530}],
+          ["owner-occupied-light-ashbeast-roost-hold",{"x":1850,"y":3425}],
+          ["owner-occupied-light-crown-toll-redoubt",{"x":3310,"y":1900}],
+          ["settlement-major-8",{"x":116.66666666666666,"y":125,"works":{"length":78.33333333333333,"h":17,"d":11,"flip":false},"belt":"settlement-major-8"}],
+          ["settlement-minor-5",{"x":609.625,"y":1850,"works":{"length":70.25,"h":17,"d":11,"flip":false},"belt":"settlement-minor-5"}],
+          ["crown-layout-citadel-command-5",{"x":2286.6666666666665,"y":545,"works":{"length":74.33333333333333,"h":31,"d":11,"flip":false},"belt":"crown-layout-citadel-command-5"}],
+          ["stronghold-crown-field-barracks-hold-wall-4",{"x":3055.25,"y":1125,"axis":-1,"len":62,"works":{"length":61.5,"h":33,"d":11,"flip":false},"belt":"stronghold-crown-field-barracks-hold-wall-"}],
+          ["stronghold-crown-field-barracks-hold-wall-5",{"x":3115.75,"y":1125,"axis":-1,"len":62,"works":{"length":61.5,"h":33,"d":11,"flip":false},"belt":"stronghold-crown-field-barracks-hold-wall-"}],
+          ["stronghold-crown-field-barracks-hold-wall-6",{"x":3306.6666666666665,"y":1125,"axis":1,"len":62,"works":{"length":66.33333333333333,"h":33,"d":11,"flip":false},"belt":"stronghold-crown-field-barracks-hold-wall-"}],
+          ["stronghold-crown-toll-redoubt-wall-0",{"x":3218.75,"y":1650,"axis":-1,"len":62,"works":{"length":78.5,"h":29,"d":11,"flip":false},"belt":"stronghold-crown-toll-redoubt-wall-"}],
+          ["stronghold-crown-toll-redoubt-wall-1",{"x":3296.25,"y":1650,"axis":1,"len":62,"works":{"length":78.5,"h":29,"d":11,"flip":false},"belt":"stronghold-crown-toll-redoubt-wall-"}],
+          ["stronghold-crown-toll-redoubt-wall-2",{"x":3373.75,"y":1650,"axis":1,"len":62,"works":{"length":78.5,"h":29,"d":11,"flip":false},"belt":"stronghold-crown-toll-redoubt-wall-"}],
+          ["stronghold-crown-toll-redoubt-wall-5",{"x":3451.25,"y":1650,"axis":-1,"len":62,"works":{"length":78.5,"h":29,"d":11,"flip":false},"belt":"stronghold-crown-toll-redoubt-wall-"}],
+          ["stronghold-crown-toll-redoubt-wall-6",{"x":3218.75,"y":2000,"axis":1,"len":62,"works":{"length":78.5,"h":29,"d":11,"flip":false},"belt":"stronghold-crown-toll-redoubt-wall-"}],
+          ["stronghold-crown-toll-redoubt-wall-7",{"x":3296.25,"y":2000,"axis":1,"len":62,"works":{"length":78.5,"h":29,"d":11,"flip":false},"belt":"stronghold-crown-toll-redoubt-wall-"}],
+          ["stronghold-crown-toll-redoubt-wall-8",{"x":3373.75,"y":2000,"axis":1,"len":62,"works":{"length":78.5,"h":29,"d":11,"flip":false},"belt":"stronghold-crown-toll-redoubt-wall-"}],
+          ["stronghold-crown-toll-redoubt-wall-9",{"x":3451.25,"y":2000,"axis":-1,"len":62,"works":{"length":78.5,"h":29,"d":11,"flip":false},"belt":"stronghold-crown-toll-redoubt-wall-"}],
+          ["crown-layout-fortress-approach-14",{"x":2850,"y":2580,"works":{"length":81,"h":34,"d":11,"flip":false},"belt":"crown-layout-fortress-approach-14"}],
+          ["stronghold-ashbeast-roost-hold-wall-1",{"x":1737.142857142857,"y":3170,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"}],
+          ["stronghold-ashbeast-roost-hold-wall-3",{"x":1811.4285714285716,"y":3170,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"}],
+          ["stronghold-ashbeast-roost-hold-wall-4",{"x":1885.7142857142858,"y":3170,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"}],
+          ["stronghold-ashbeast-roost-hold-wall-7",{"x":1960,"y":3170,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"}],
+          ["stronghold-ashbeast-roost-hold-wall-8",{"x":2034.2857142857142,"y":3170,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"}]
+        ],
+        add: [
+          {"id":"settlement-major-8repair-0","r":24,"structure":"stonewall","x":194,"y":125,"works":{"length":78.33333333333333,"h":17,"d":11,"flip":false},"belt":"settlement-major-8"},
+          {"id":"settlement-major-8repair-1","r":24,"structure":"stonewall","x":271.3333333333333,"y":125,"works":{"length":78.33333333333333,"h":17,"d":11,"flip":false},"belt":"settlement-major-8"},
+          {"id":"settlement-major-8repair-2","r":24,"structure":"stonewall","x":109.25,"y":314,"works":{"length":63.5,"h":17,"d":11,"flip":false},"belt":"settlement-major-8"},
+          {"id":"settlement-major-8repair-3","r":24,"structure":"stonewall","x":277.75,"y":314,"works":{"length":65.5,"h":17,"d":11,"flip":false},"belt":"settlement-major-8"},
+          {"id":"settlement-major-8repair-4","r":24,"structure":"stonewall","x":78,"y":156.5,"works":{"length":64,"h":17,"d":11,"flip":true},"belt":"settlement-major-8"},
+          {"id":"settlement-major-8repair-5","r":24,"structure":"stonewall","x":78,"y":219.5,"works":{"length":64,"h":17,"d":11,"flip":true},"belt":"settlement-major-8"},
+          {"id":"settlement-major-8repair-6","r":24,"structure":"stonewall","x":78,"y":282.5,"works":{"length":64,"h":17,"d":11,"flip":true},"belt":"settlement-major-8"},
+          {"id":"settlement-major-8repair-7","r":24,"structure":"stonewall","x":310,"y":156.5,"works":{"length":64,"h":17,"d":11,"flip":true},"belt":"settlement-major-8"},
+          {"id":"settlement-major-8repair-8","r":24,"structure":"stonewall","x":310,"y":219.5,"works":{"length":64,"h":17,"d":11,"flip":true},"belt":"settlement-major-8"},
+          {"id":"settlement-major-8repair-9","r":24,"structure":"stonewall","x":310,"y":282.5,"works":{"length":64,"h":17,"d":11,"flip":true},"belt":"settlement-major-8"},
+          {"id":"settlement-minor-5repair-10","r":24,"structure":"stonewall","x":678.875,"y":1850,"works":{"length":70.25,"h":17,"d":11,"flip":false},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-11","r":24,"structure":"stonewall","x":748.125,"y":1850,"works":{"length":70.25,"h":17,"d":11,"flip":false},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-12","r":24,"structure":"stonewall","x":817.375,"y":1850,"works":{"length":70.25,"h":17,"d":11,"flip":false},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-13","r":24,"structure":"stonewall","x":609.625,"y":2200,"works":{"length":70.25,"h":17,"d":11,"flip":false},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-14","r":24,"structure":"stonewall","x":678.875,"y":2200,"works":{"length":70.25,"h":17,"d":11,"flip":false},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-15","r":24,"structure":"stonewall","x":748.125,"y":2200,"works":{"length":70.25,"h":17,"d":11,"flip":false},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-16","r":24,"structure":"stonewall","x":817.375,"y":2200,"works":{"length":70.25,"h":17,"d":11,"flip":false},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-17","r":24,"structure":"stonewall","x":575,"y":1885,"works":{"length":71,"h":17,"d":11,"flip":true},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-18","r":24,"structure":"stonewall","x":575,"y":1955,"works":{"length":71,"h":17,"d":11,"flip":true},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-19","r":24,"structure":"stonewall","x":575,"y":2025,"works":{"length":71,"h":17,"d":11,"flip":true},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-20","r":24,"structure":"stonewall","x":575,"y":2095,"works":{"length":71,"h":17,"d":11,"flip":true},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-21","r":24,"structure":"stonewall","x":575,"y":2165,"works":{"length":71,"h":17,"d":11,"flip":true},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-22","r":24,"structure":"stonewall","x":852,"y":1880.625,"works":{"length":62.25,"h":17,"d":11,"flip":true},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-23","r":24,"structure":"stonewall","x":852,"y":1941.875,"works":{"length":62.25,"h":17,"d":11,"flip":true},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-24","r":24,"structure":"stonewall","x":852,"y":2115.625,"works":{"length":57.25,"h":17,"d":11,"flip":true},"belt":"settlement-minor-5"},
+          {"id":"settlement-minor-5repair-25","r":24,"structure":"stonewall","x":852,"y":2171.875,"works":{"length":57.25,"h":17,"d":11,"flip":true},"belt":"settlement-minor-5"},
+          {"id":"crown-layout-citadel-command-5repair-26","r":24,"structure":"stonewall","x":2360,"y":545,"works":{"length":74.33333333333333,"h":31,"d":11,"flip":false},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-27","r":24,"structure":"stonewall","x":2433.3333333333335,"y":545,"works":{"length":74.33333333333333,"h":31,"d":11,"flip":false},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-28","r":24,"structure":"stonewall","x":2506.6666666666665,"y":545,"works":{"length":74.33333333333333,"h":31,"d":11,"flip":false},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-29","r":24,"structure":"stonewall","x":2580,"y":545,"works":{"length":74.33333333333333,"h":31,"d":11,"flip":false},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-30","r":24,"structure":"stonewall","x":2653.3333333333335,"y":545,"works":{"length":74.33333333333333,"h":31,"d":11,"flip":false},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-31","r":24,"structure":"stonewall","x":2284.125,"y":890,"works":{"length":69.25,"h":31,"d":11,"flip":false},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-32","r":24,"structure":"stonewall","x":2352.375,"y":890,"works":{"length":69.25,"h":31,"d":11,"flip":false},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-33","r":24,"structure":"stonewall","x":2542.9166666666665,"y":890,"works":{"length":59.833333333333336,"h":31,"d":11,"flip":false},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-34","r":24,"structure":"stonewall","x":2601.75,"y":890,"works":{"length":59.833333333333336,"h":31,"d":11,"flip":false},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-35","r":24,"structure":"stonewall","x":2660.5833333333335,"y":890,"works":{"length":59.833333333333336,"h":31,"d":11,"flip":false},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-36","r":0,"structure":"stonewall","x":2450,"y":890,"works":{"gate":true,"flip":true,"piers":true,"half":63.5},"belt":"crown-layout-citadel-command-5","decorative":true},
+          {"id":"crown-layout-citadel-command-5repair-37","r":24,"structure":"stonewall","x":2250,"y":579.5,"works":{"length":70,"h":31,"d":11,"flip":true},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-38","r":24,"structure":"stonewall","x":2250,"y":648.5,"works":{"length":70,"h":31,"d":11,"flip":true},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-39","r":24,"structure":"stonewall","x":2250,"y":717.5,"works":{"length":70,"h":31,"d":11,"flip":true},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-40","r":24,"structure":"stonewall","x":2250,"y":786.5,"works":{"length":70,"h":31,"d":11,"flip":true},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-41","r":24,"structure":"stonewall","x":2250,"y":855.5,"works":{"length":70,"h":31,"d":11,"flip":true},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-42","r":24,"structure":"stonewall","x":2690,"y":579.5,"works":{"length":70,"h":31,"d":11,"flip":true},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-43","r":24,"structure":"stonewall","x":2690,"y":648.5,"works":{"length":70,"h":31,"d":11,"flip":true},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-44","r":24,"structure":"stonewall","x":2690,"y":717.5,"works":{"length":70,"h":31,"d":11,"flip":true},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-45","r":24,"structure":"stonewall","x":2690,"y":786.5,"works":{"length":70,"h":31,"d":11,"flip":true},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-46","r":24,"structure":"stonewall","x":2690,"y":855.5,"works":{"length":70,"h":31,"d":11,"flip":true},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-47","r":24,"structure":"stonewall","x":2250,"y":545,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-48","r":24,"structure":"stonewall","x":2250,"y":890,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-49","r":24,"structure":"stonewall","x":2690,"y":545,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"crown-layout-citadel-command-5"},
+          {"id":"crown-layout-citadel-command-5repair-50","r":24,"structure":"stonewall","x":2690,"y":890,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"crown-layout-citadel-command-5"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-51","r":24,"structure":"stonewall","x":3372,"y":1125,"works":{"length":66.33333333333333,"h":33,"d":11,"flip":false},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-52","r":24,"structure":"stonewall","x":3437.3333333333335,"y":1125,"works":{"length":66.33333333333333,"h":33,"d":11,"flip":false},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-53","r":0,"structure":"stonewall","x":3210,"y":1125,"works":{"gate":true,"flip":true,"piers":true,"half":64},"belt":"stronghold-crown-field-barracks-hold-wall-","decorative":true},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-54","r":24,"structure":"stonewall","x":3062.0833333333335,"y":1575,"works":{"length":75.16666666666667,"h":33,"d":11,"flip":false},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-55","r":24,"structure":"stonewall","x":3136.25,"y":1575,"works":{"length":75.16666666666667,"h":33,"d":11,"flip":false},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-56","r":24,"structure":"stonewall","x":3210.4166666666665,"y":1575,"works":{"length":75.16666666666667,"h":33,"d":11,"flip":false},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-57","r":24,"structure":"stonewall","x":3284.5833333333335,"y":1575,"works":{"length":75.16666666666667,"h":33,"d":11,"flip":false},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-58","r":24,"structure":"stonewall","x":3358.75,"y":1575,"works":{"length":75.16666666666667,"h":33,"d":11,"flip":false},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-59","r":24,"structure":"stonewall","x":3432.9166666666665,"y":1575,"works":{"length":75.16666666666667,"h":33,"d":11,"flip":false},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-60","r":24,"structure":"stonewall","x":3025,"y":1162.5,"works":{"length":76,"h":33,"d":11,"flip":true},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-61","r":24,"structure":"stonewall","x":3025,"y":1237.5,"works":{"length":76,"h":33,"d":11,"flip":true},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-62","r":24,"structure":"stonewall","x":3025,"y":1312.5,"works":{"length":76,"h":33,"d":11,"flip":true},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-63","r":24,"structure":"stonewall","x":3025,"y":1387.5,"works":{"length":76,"h":33,"d":11,"flip":true},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-64","r":24,"structure":"stonewall","x":3025,"y":1462.5,"works":{"length":76,"h":33,"d":11,"flip":true},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-65","r":24,"structure":"stonewall","x":3025,"y":1537.5,"works":{"length":76,"h":33,"d":11,"flip":true},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-66","r":24,"structure":"stonewall","x":3470,"y":1162.5,"works":{"length":76,"h":33,"d":11,"flip":true},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-67","r":24,"structure":"stonewall","x":3470,"y":1237.5,"works":{"length":76,"h":33,"d":11,"flip":true},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-68","r":24,"structure":"stonewall","x":3470,"y":1312.5,"works":{"length":76,"h":33,"d":11,"flip":true},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-69","r":24,"structure":"stonewall","x":3470,"y":1387.5,"works":{"length":76,"h":33,"d":11,"flip":true},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-70","r":24,"structure":"stonewall","x":3470,"y":1462.5,"works":{"length":76,"h":33,"d":11,"flip":true},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-71","r":24,"structure":"stonewall","x":3470,"y":1537.5,"works":{"length":76,"h":33,"d":11,"flip":true},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-72","r":24,"structure":"stonewall","x":3025,"y":1125,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-73","r":24,"structure":"stonewall","x":3025,"y":1575,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-74","r":24,"structure":"stonewall","x":3470,"y":1125,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-field-barracks-hold-wall-repair-75","r":24,"structure":"stonewall","x":3470,"y":1575,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-crown-field-barracks-hold-wall-"},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-76","r":24,"structure":"stonewall","x":3180,"y":1685,"works":{"length":71,"h":29,"d":11,"flip":true},"belt":"stronghold-crown-toll-redoubt-wall-"},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-77","r":24,"structure":"stonewall","x":3180,"y":1755,"works":{"length":71,"h":29,"d":11,"flip":true},"belt":"stronghold-crown-toll-redoubt-wall-"},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-78","r":24,"structure":"stonewall","x":3180,"y":1825,"works":{"length":71,"h":29,"d":11,"flip":true},"belt":"stronghold-crown-toll-redoubt-wall-"},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-79","r":24,"structure":"stonewall","x":3180,"y":1895,"works":{"length":71,"h":29,"d":11,"flip":true},"belt":"stronghold-crown-toll-redoubt-wall-"},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-80","r":24,"structure":"stonewall","x":3180,"y":1965,"works":{"length":71,"h":29,"d":11,"flip":true},"belt":"stronghold-crown-toll-redoubt-wall-"},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-81","r":24,"structure":"stonewall","x":3490,"y":1677.625,"works":{"length":56.25,"h":29,"d":11,"flip":true},"belt":"stronghold-crown-toll-redoubt-wall-"},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-82","r":24,"structure":"stonewall","x":3490,"y":1732.875,"works":{"length":56.25,"h":29,"d":11,"flip":true},"belt":"stronghold-crown-toll-redoubt-wall-"},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-83","r":24,"structure":"stonewall","x":3490,"y":1917.125,"works":{"length":56.25,"h":29,"d":11,"flip":true},"belt":"stronghold-crown-toll-redoubt-wall-"},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-84","r":24,"structure":"stonewall","x":3490,"y":1972.375,"works":{"length":56.25,"h":29,"d":11,"flip":true},"belt":"stronghold-crown-toll-redoubt-wall-"},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-85","r":0,"structure":"stonewall","x":3490,"y":1825,"works":{"gate":true,"flip":false,"piers":true,"half":64.5},"belt":"stronghold-crown-toll-redoubt-wall-","decorative":true},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-86","r":24,"structure":"stonewall","x":3180,"y":1650,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-crown-toll-redoubt-wall-"},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-87","r":24,"structure":"stonewall","x":3180,"y":2000,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-crown-toll-redoubt-wall-"},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-88","r":24,"structure":"stonewall","x":3490,"y":1650,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-crown-toll-redoubt-wall-"},
+          {"id":"stronghold-crown-toll-redoubt-wall-repair-89","r":24,"structure":"stonewall","x":3490,"y":2000,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-crown-toll-redoubt-wall-"},
+          {"id":"crown-layout-fortress-approach-14repair-90","r":24,"structure":"stonewall","x":2930,"y":2580,"works":{"length":81,"h":34,"d":11,"flip":false},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-91","r":24,"structure":"stonewall","x":3010,"y":2580,"works":{"length":81,"h":34,"d":11,"flip":false},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-92","r":24,"structure":"stonewall","x":3090,"y":2580,"works":{"length":81,"h":34,"d":11,"flip":false},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-93","r":24,"structure":"stonewall","x":2850,"y":2920,"works":{"length":81,"h":34,"d":11,"flip":false},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-94","r":24,"structure":"stonewall","x":2930,"y":2920,"works":{"length":81,"h":34,"d":11,"flip":false},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-95","r":24,"structure":"stonewall","x":3010,"y":2920,"works":{"length":81,"h":34,"d":11,"flip":false},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-96","r":24,"structure":"stonewall","x":3090,"y":2920,"works":{"length":81,"h":34,"d":11,"flip":false},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-97","r":24,"structure":"stonewall","x":2810,"y":2614,"works":{"length":69,"h":34,"d":11,"flip":true},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-98","r":24,"structure":"stonewall","x":2810,"y":2682,"works":{"length":69,"h":34,"d":11,"flip":true},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-99","r":24,"structure":"stonewall","x":2810,"y":2750,"works":{"length":69,"h":34,"d":11,"flip":true},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-100","r":24,"structure":"stonewall","x":2810,"y":2818,"works":{"length":69,"h":34,"d":11,"flip":true},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-101","r":24,"structure":"stonewall","x":2810,"y":2886,"works":{"length":69,"h":34,"d":11,"flip":true},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-102","r":24,"structure":"stonewall","x":3130,"y":2613.25,"works":{"length":67.5,"h":34,"d":11,"flip":true},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-103","r":24,"structure":"stonewall","x":3130,"y":2679.75,"works":{"length":67.5,"h":34,"d":11,"flip":true},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-104","r":24,"structure":"stonewall","x":3130,"y":2883.5,"works":{"length":74,"h":34,"d":11,"flip":true},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-105","r":24,"structure":"stonewall","x":2810,"y":2580,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-106","r":24,"structure":"stonewall","x":2810,"y":2920,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-107","r":24,"structure":"stonewall","x":3130,"y":2580,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"crown-layout-fortress-approach-14repair-108","r":24,"structure":"stonewall","x":3130,"y":2920,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"crown-layout-fortress-approach-14"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-109","r":24,"structure":"stonewall","x":2108.5714285714284,"y":3170,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-110","r":24,"structure":"stonewall","x":2182.857142857143,"y":3170,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-111","r":24,"structure":"stonewall","x":1737.142857142857,"y":3640,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-112","r":24,"structure":"stonewall","x":1811.4285714285716,"y":3640,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-113","r":24,"structure":"stonewall","x":1885.7142857142858,"y":3640,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-114","r":24,"structure":"stonewall","x":1960,"y":3640,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-115","r":24,"structure":"stonewall","x":2034.2857142857142,"y":3640,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-116","r":24,"structure":"stonewall","x":2108.5714285714284,"y":3640,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-117","r":24,"structure":"stonewall","x":2182.857142857143,"y":3640,"works":{"length":75.28571428571429,"h":25,"d":11,"flip":false},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-118","r":24,"structure":"stonewall","x":1700,"y":3196.8333333333335,"works":{"length":54.666666666666664,"h":25,"d":11,"flip":true},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-119","r":24,"structure":"stonewall","x":1700,"y":3250.5,"works":{"length":54.666666666666664,"h":25,"d":11,"flip":true},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-120","r":24,"structure":"stonewall","x":1700,"y":3304.1666666666665,"works":{"length":54.666666666666664,"h":25,"d":11,"flip":true},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-121","r":24,"structure":"stonewall","x":1700,"y":3480.8333333333335,"works":{"length":64.66666666666666,"h":25,"d":11,"flip":true},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-122","r":24,"structure":"stonewall","x":1700,"y":3544.5,"works":{"length":64.66666666666666,"h":25,"d":11,"flip":true},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-123","r":24,"structure":"stonewall","x":1700,"y":3608.1666666666665,"works":{"length":64.66666666666666,"h":25,"d":11,"flip":true},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-124","r":0,"structure":"stonewall","x":1700,"y":3390,"works":{"gate":true,"flip":false,"piers":true,"half":59},"belt":"stronghold-ashbeast-roost-hold-wall-","decorative":true},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-125","r":24,"structure":"stonewall","x":2220,"y":3209.1666666666665,"works":{"length":79.33333333333333,"h":25,"d":11,"flip":true},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-126","r":24,"structure":"stonewall","x":2220,"y":3287.5,"works":{"length":79.33333333333333,"h":25,"d":11,"flip":true},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-127","r":24,"structure":"stonewall","x":2220,"y":3365.8333333333335,"works":{"length":79.33333333333333,"h":25,"d":11,"flip":true},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-128","r":24,"structure":"stonewall","x":2220,"y":3444.1666666666665,"works":{"length":79.33333333333333,"h":25,"d":11,"flip":true},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-129","r":24,"structure":"stonewall","x":2220,"y":3522.5,"works":{"length":79.33333333333333,"h":25,"d":11,"flip":true},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-130","r":24,"structure":"stonewall","x":2220,"y":3600.8333333333335,"works":{"length":79.33333333333333,"h":25,"d":11,"flip":true},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-131","r":24,"structure":"stonewall","x":1700,"y":3170,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-132","r":24,"structure":"stonewall","x":1700,"y":3640,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-133","r":24,"structure":"stonewall","x":2220,"y":3170,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-ashbeast-roost-hold-wall-"},
+          {"id":"stronghold-ashbeast-roost-hold-wall-repair-134","r":24,"structure":"stonewall","x":2220,"y":3640,"works":{"tower":true,"roof":true,"scale":0.8},"belt":"stronghold-ashbeast-roost-hold-wall-"}
+        ],
+        remove: [
+          
+        ]
+      },
+      npcs: {
+        edit: [
+          ["board",{"x":520,"y":669}],
+          ["fortress-gate",{"x":3050,"y":3080}],
+          ["crown-barracks",{"x":3350,"y":1390}]
+        ],
+        add: [
+          
+        ],
+        remove: [
+          
+        ]
+      },
+      roads: [
+        [0,[{"x":2175,"y":975},{"x":2775,"y":975},{"x":3090,"y":1025},{"x":3575,"y":1025}]],
+        [1,[{"x":3575,"y":1025},{"x":3575,"y":1600},{"x":3575,"y":2475}]],
+        [2,[{"x":3575,"y":2475},{"x":3225,"y":2475},{"x":3225,"y":2875}]],
+        [3,[{"x":3225,"y":2875},{"x":3225,"y":2990},{"x":3180,"y":3050},{"x":3130,"y":3080}]],
+        [4,[{"x":1625,"y":2700},{"x":1705,"y":2700}]],
+        [6,[{"x":180,"y":780},{"x":840,"y":780},{"x":1040,"y":801},{"x":1130,"y":780}]],
+        [18,[{"x":2775,"y":975},{"x":2775,"y":2075},{"x":2775,"y":2075}]],
+        [19,[{"x":2544,"y":2094},{"x":2775,"y":2075},{"x":3175,"y":2075},{"x":3175,"y":2475},{"x":3225,"y":2475}]],
+        [20,[{"x":3225,"y":2780},{"x":3015,"y":2780}]],
+        [21,[{"x":3210,"y":1025},{"x":3210,"y":1210}]],
+        [22,[{"x":3575,"y":1825},{"x":3390,"y":1825}]],
+        [23,[{"x":2450,"y":975},{"x":2450,"y":820}]],
+        [24,[{"x":1625,"y":3390},{"x":1790,"y":3390}]]
+      ],
+      perimeters: [
+        {"id":"crown-layout-citadel-command-5","x":2250,"y":545,"X":2690,"Y":890},
+        {"id":"stronghold-crown-field-barracks-hold-wall-","x":3025,"y":1125,"X":3470,"Y":1575},
+        {"id":"stronghold-crown-toll-redoubt-wall-","x":3180,"y":1650,"X":3490,"Y":2000},
+        {"id":"crown-layout-fortress-approach-14","x":2810,"y":2580,"X":3130,"Y":2920},
+        {"id":"stronghold-ashbeast-roost-hold-wall-","x":1700,"y":3170,"X":2220,"Y":3640}
+      ]
+    }
+  };
+  function finishOutdoor(z, game) {
+    const plan = outdoorWorks[z.id];
+    if (!plan || z.regionalWorks || !Array.isArray(z.props)) return z;
+    const copy = value => JSON.parse(JSON.stringify(value));
+    const removed = new Set(plan.props.remove);
+    const edits = new Map(plan.props.edit);
+    const props = z.props.filter(p => !removed.has(p.id)).map(p => {
+      const change = edits.get(p.id);
+      return change ? {...p, ...copy(change)} : p;
+    });
+    const existing = new Set(props.map(p => p.id));
+    for (const p of plan.props.add) if (!existing.has(p.id)) props.push(copy(p));
+    const assignments = [];
+    const actors = new Set(z.enemies);
+    for (const [, change, species, home, pack, hold] of plan.enemies.edit) {
+      const actor = [...actors].find(e => e.species === species &&
+        (e.pack || null) === pack && (e.stronghold || null) === hold &&
+        e.home && home && Math.hypot(e.home.x-home.x,e.home.y-home.y)<1);
+      if (!actor) continue;
+      actors.delete(actor);
+      const idle = !actor.aggro && actor.hp > 0 && !actor.telegraph && !actor.motion &&
+        Math.hypot(actor.x-home.x,actor.y-home.y)<1;
+      assignments.push([actor, idle ? change : {home: change.home}]);
+    }
+    // Do not build a new obstacle over an existing player building or a
+    // returning party. Retry on a later visit when the space is clear.
+    const occupied = [...(z.buildings || [])];
+    if (game.hero && game.zoneId === z.id) occupied.push(game.hero);
+    const prior = new Map(z.props.map(p => [p.id,p]));
+    for (const p of props) {
+      if (p.decorative || !p.r || p === prior.get(p.id)) continue;
+      if (occupied.some(a => Math.hypot(p.x-a.x,p.y-a.y)<p.r+(a.r || 15))) return z;
+    }
+    z.props = props;
+    for (const [e, change] of assignments) Object.assign(e,copy(change));
+    for (const [id, change] of plan.npcs.edit) {
+      const n = z.npcs.find(n => n.id === id);
+      if (!n) continue;
+      Object.assign(n,copy(change));
+      if (z.id === 'highlands' && ['rest','minor'].includes(id)) n.servicePoint = {x:n.x,y:n.y};
+    }
+    if (plan.perimeters) z.perimeters = copy(plan.perimeters);
+    for (const key of ['roads','footpaths','greenwoodRoutes']) {
+      for (const [index, route] of plan[key] || []) {
+        if (z[key] && index <= z[key].length) z[key][index] = copy(route);
+      }
+    }
+    if (z.id === 'crown') {
+      z.crownTownPlacements = {...(z.crownTownPlacements || game.constructor.rules.crownSceneLayout.npcs), board:[520,669]};
+    }
+    for (const node of z.nodes || []) {
+      if (node.id === 'tribute-march-lantern-cache') Object.assign(node,{x:2025,y:2685});
+      if (node.id === 'tribute-frontier-overlook-cache') Object.assign(node,{x:1886.2132034355964,y:1991.2132034355964});
+    }
+    z.regionalWorks = 1;
+    return z;
+  }
   // Keep the original generation anchor so a transport move cannot
   // reroll houses, forest obstacles and coastal sites on fresh campaigns.
   const priorMarchStand = { x: 145, y: 1380 };
@@ -3504,7 +4561,7 @@
             this.greenwoodTributePlacement(z);
             this.greenwoodFreightDepot(z);
             this.ownerOccupiedEnvironment(z);
-            return z;
+            return finishOutdoor(z, this);
           }
           this.rollbackDev233GlobalStreets(z);
           this.greenwoodMigrate?.(z);
@@ -3554,7 +4611,7 @@
           this.marchSceneryLayout(z);
           this.marchRedoubtLayout(z);
           this.marchArrivalLayout(z);
-          return z;
+          return finishOutdoor(z, this);
         }
         const i = this.regionIndex(),
           r = D.regions[i],
@@ -4003,7 +5060,7 @@
         this.marchSceneryLayout(z);
         this.marchRedoubtLayout(z);
         this.marchArrivalLayout(z);
-        return z;
+        return finishOutdoor(z, this);
       }
       regionalDestinations(z) {
         const destinationVersion = z.id === 'crown' ? 5 : originalDepartureRegion(z.id) ? 4 : 3;

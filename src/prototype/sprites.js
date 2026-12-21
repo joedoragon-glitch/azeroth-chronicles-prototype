@@ -99,6 +99,9 @@
   function candidateKeys(e, region = 0, rescued = false) {
     if (
       !e ||
+      e.portArt || e.works || e.picket || e.bivouac ||
+      (e.structure === 'watchpost' && region >= 3) || e.icon === '⛵' ||
+      ['stonewall','sleep-roll','lean-to','crown-wall','highland-wall'].includes(e.structure) ||
       ['workstation', 'mobile-captive', 'mobile-forge', 'scout-tracks', 'critical-codex'].includes(
         e.presentation,
       ) ||

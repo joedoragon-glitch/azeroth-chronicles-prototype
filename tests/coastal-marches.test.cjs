@@ -28,7 +28,8 @@ for (const seed of [0.13, 0.43, 0.73, 0.93]) {
     const path = g.route(arrival, n);
     if (id === 'outbound') {
       assert(R.harborWaterBlocked(R.harbors.march.water, n.x, n.y, 0), 'ferry floats in water');
-      assert(path.length && dist(path.at(-1), n) <= 115, 'board from reachable dock');
+      const target = g.navigationTarget(n);
+      assert(target?.path.length && dist(target.point, n) + 20 < 135, 'board from reachable dock');
     } else assert(!g.blocked(n.x, n.y, 'march', 12), id + ' dry entrance');
     assert(path.length, id + ' reachable');
   }

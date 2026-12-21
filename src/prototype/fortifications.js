@@ -1,6 +1,31 @@
 /* Authored defended areas. Wall permissions apply only to hostile ranged fire. */
 (function (root) {
   'use strict';
+  const applyCourtyards = (z,areas,m)=>{
+ function add(id,walls,boundary){
+ if(!walls.length)return
+ const wallEdges=boundary.map((a,i)=>{let b=boundary[(i+1)%boundary.length],dx=b[0]-a[0],dy=b[1]-a[1];return {a,b,dx,dy,len2:dx*dx+dy*dy}})
+ const extent=j=>[Math.min(...boundary.map(v=>v[j]))-m,Math.max(...boundary.map(v=>v[j]))+m]
+ const [x,X]=extent(0),[y,Y]=extent(1)
+ let f={zone:z.id,id,wallBoundary:boundary,wallEdges,points:[[x,y],[X,y],[X,Y],[x,Y]],props:new Set(walls.filter(e=>!e.decorative).map(e=>e.id)),partitions:new Set()}
+ const at=areas.findIndex(a=>a.id===id);if(at<0)areas.push(f);else areas[at]=f
+ }
+ const rect=(x,y,X,Y)=>[[x,y],[X,y],[X,Y],[x,Y]]
+ for(let {id,x,y,X,Y} of z.perimeters||[]){
+ const key=id.startsWith('stronghold-')?id.slice(11,-6):id.startsWith('mini-')?'field-warlord':id.includes('citadel')?'citadel-command':'fortress-approach'
+ add(key,z.props.filter(p=>p.belt===id),rect(x,y,X,Y))}
+ for(let [id,prefix,...dims] of [
+ ['lantern-wraith-hold','coquina-',1910,2290,2370,2650],
+ ['stonecross-mint','mint-',1035,2310,1410,2665],
+ ['ogre-hearth-fort','hearth-',628,2880,1180,3260]])
+ add(id,z.props.filter(p=>p.id.startsWith(prefix)),rect(...dims))
+ for(const [id,b] of [
+ ['field-mire',[[1980,880],[2110,770],[2410,770],[2530,900],[2530,1210],[2410,1330],[2080,1330],[1980,1230]]],
+ ['field-ridge',rect(2580,930,3140,1570)],['field-cindermaw',rect(2000,1350,2650,2000)]]){
+ const walls=z.props.filter(p=>p.mini===id&&['stonewall','palisade'].includes(p.structure))
+ if(areas.some(f=>f.id===id))add(id,walls,b)
+ }
+};
   function install(Campaign, { R }) {
     const frames = new WeakMap();
     const rectangle = (x1, x2, y1, y2) => [
@@ -132,7 +157,7 @@
             ? { x: median(anchors.map((p) => p.x)), y: median(anchors.map((p) => p.y)) }
             : this.creatureStrongholdCenter(z, plan);
           if (!center) continue;
-          // Add a 160-unit radial apron to ruin/habitat vertices, following
+          // Add the configured radial apron to ruin/habitat vertices, following
           // any relocated wall anchor. Per-actor eligibility remains unchanged.
           const actualWallPoints = walls.some((p) => p.greenwoodWall)
             ? wallFootprint(walls, cfg.outdoorLeeway)
@@ -214,6 +239,7 @@
             );
           }
         }
+        if (z.regionalWorks) applyCourtyards(z, areas, cfg.outdoorLeeway);
         frames.set(z, { time: this.s.time, props: z.props, count: z.props.length, areas });
         return areas;
       }

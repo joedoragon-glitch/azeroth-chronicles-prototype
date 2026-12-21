@@ -233,7 +233,7 @@
     )
       return false;
     return (
-      /(?:^|[-_])(?:house|cottage|workshop|smithy|hut|lodge|hall|tower|watchhouse|watchpost|keep|fort|fortress|gatehouse|barracks|chapel|tent|tree|mangrove|wall|stonewall|stockade|palisade|rock|boulder|cliff|pillar|statue|shrine|roost|hatchery|forge|furnace|kiln|kennel|gate|arch|ruin|shelf|wardrobe|large|canopy|wagon|cart|stall|screen|supply-stack|weapon-rack)(?:[-_]|$)/i.test(
+      /(?:^|[-_])(?:mint-workbench|house|cottage|workshop|smithy|hut|lodge|hall|tower|watchhouse|watchpost|keep|fort|fortress|gatehouse|barracks|chapel|tent|tree|mangrove|wall|stonewall|stockade|palisade|rock|boulder|cliff|pillar|statue|shrine|roost|hatchery|forge|furnace|kiln|kennel|gate|arch|ruin|shelf|wardrobe|large|canopy|wagon|cart|stall|screen|supply-stack|weapon-rack)(?:[-_]|$)/i.test(
         structure,
       ) ||
       (Number(e.r) >= 16 && !/(?:^|[-_])(?:barrel|crate|post|log)(?:[-_]|$)/.test(structure)) ||
@@ -1141,7 +1141,7 @@
       if (littlePlant) { rx = 7; ry = 2; }
       // The farmyard painter now supplies small contact at actual posts and
       // timbers. Generic entity-sized bubbles would double those contacts.
-      const selfGrounded = e.id === 'archive-ledger' || e.archiveArt || e.furnishingZone || e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
+      const selfGrounded = e.picket || ["sleep-roll","lean-to","highland-wall","crown-wall"].includes(e.structure) || ["supply-entrance","lookout","entrance"].includes(e.id) || e.structure==="stonewall" || e.span || e.tower || e.structure==="highland-stone-house" || e.id === 'archive-ledger' || e.archiveArt || e.furnishingZone || e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
         (e.stronghold === 'raider-drill-redoubt' && e.structure === 'stockade');
       const treasuryServiceProp = /^stronghold-treasury-yard-prop-/.test(String(e.id || ''));
       if (treasuryServiceProp) { rx = 11; ry = 3; }
@@ -2716,7 +2716,7 @@
       add(game.activeLivingParty(), 'ally');
       add([game.hero], 'hero');
       if (z.escort) add([{ ...z.escort, icon: '🧑‍🌾', name: 'Supply escort' }], 'ally');
-      entities.sort((a, b) => a.x + a.y - b.x - b.y);
+      entities.sort((a, b) => a.x + a.y + (a.province?70:a.tower?48:0) - b.x - b.y - (b.province?70:b.tower?48:0));
       stats.entitiesDrawn = entities.length;
       return entities;
     }
@@ -3242,6 +3242,7 @@
             z.crownInheritedDecks || [],
             staticTerrainTimeSeconds,
             omitTerrainMotion,
+            z.props,
           );
         PrototypeVisuals.roads(
           ctx,

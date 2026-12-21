@@ -1,21 +1,39 @@
 # Regional art review for PR 968
 
-This revision supersedes the raised crossing previews and the repeated rib pattern on cooled lava. The owner approved the Greenwood pass and all eight remaining crossings. Physical device review remains open.
+## Current scope · 21 December 2026
+
+The owner approved these revisions for PR #968. They supersede earlier preview requests and placement freezes below. Keep the branch unmerged and unpublished.
+
+- Greenwood keeps the timber gate aligned with the stockade and the outdoor beds beside Thornfang’s homestead. Keep the puppy beds and adult bedding in the same local materials.
+- Flooded Marches keeps full-height walls, a lit lighthouse and a separate small textile store with space between them. Lantern Wraiths trade fine fabrics privately. No outdoor library, bench or waterside cargo box. Keep the shore open for combat. Three crocodiles defend the northern clearing. Four Wraiths still guard night departures. The narrower dock connects to the boardwalk with 20 extra units of interaction reach on the Marches side.
+- Ironroot keeps the ferry clerk and desk clear of neighboring structures, coherent tiled roofs, the coastal beacon, relocated mine, secured tribute and an expanded mint. Preserve the distinction between a forge and a domestic hearth.
+- Frontier and Dark Crown retain regional walls, larger camps, fitted tents, taller towers and aligned gates. Keep the protected oasis clear of the orrery. Use the crowned profile on Dark Lord heraldry.
+- The 21 outdoor defenses use the shared 200-unit margin (previously 160). Keep the original bonus strength. Apply regional edits by prop identity and enemy pack and home, preserving progression and avoiding respawns. Keep the v4 scenery ceiling at 640 per zone, independent of other collection limits. A fresh Dark Crown reached 540 in the reference run.
+
+### Verification
+
+Local checks covered fortifications, regional fort art, crossings, Ironroot, coastal travel and approved-regions. Native Canvas matched the approved Lantern Shore day and night frames. Travel worked both ways in daylight and uncleared Wraiths blocked night departures. All three relocated crocodiles initiated attacks. Fresh and prior-branch saves for each region reloaded and stabilized on repeat restore. The new regression accepts 640 props and rejects 641.
+
+GitHub checks belong to each commit. Physical-device acceptance and a full campaign playthrough remain separate. Recheck shared files and regenerate the package when combining branches. Keep the separate interior work in #973 independent.
+
+## Earlier review record
+
+The owner approved the Greenwood pass and all eight remaining crossings. The raised crossing previews and repeated rib pattern on cooled lava are superseded.
 
 ## Flooded Marches | accepted revision, 20 December 2026
 
-The owner accepted both the initial renderer review and the follow-up corrections for integration on draft #968. The initial preview-only handoff at 2417d024 is historical. No merge, Pages deployment or release authorized. Keep the existing palette, subdued water and vegetation, and original raster sources for rollback. The procedural ferry selection applies to the Marches departure only. Greenwood and the return shore retain their own selections.
+The owner accepted both the initial renderer review and the follow-up corrections for integration on PR #968. The initial preview-only handoff at 2417d024 is historical. No merge, Pages deployment or release authorized. Keep the existing palette, subdued water and vegetation, and original raster sources for rollback. The procedural ferry selection applies to the Marches departure only. Greenwood and the return shore retain their own selections.
 
 - The two freshwater ponds use wet margins without the old static spokes. The seasonal channel has a timber crossing and waterside roots and pilings. It stays walkable. Other local bend smoothing affects the drawing. Reedport’s actual board is at (245,1150) inside the town healing radius. The six wallow enemies retain their starts. The hamlet reuses Millhaven kitchen beds and furrows in regional colors.
 - The owner authorized a larger defensive enclosure and additional blocking walls. The west approach enters at (1980,1113). The eastern road now links the Treasury approach to the Watchhouse outside the perimeter. Preserve the 190-unit Treasury frontage clearance. The eastern bend at (2620,760) gives 193.8 units and replaces the initial (2650,760) turn on existing review saves. Keep the netted nesting bank separate from the plain stockade. The existing garrison spikes guard the gate and the field trap still protects the cage. Preserve both trap owners, activation rules, defender positions and bonus polygons. No AI, rewards or new combat mechanics.
 - v4 retains existing IDs. Apply scenery by identity before shore filtering. If a new wall would overlap an occupant, retain the previous enclosure and retry on a later load. Never move the hero to fit scenery. Keep the nest’s original bonus anchor at (1940,1120) even though the seven wall IDs now follow a bank.
-- Lantern Shore has broken masonry with visible upper and end faces, a recessed watch lamp and sheltered records. Keep night Wraith clearance and daylight sailing. Preserve the Archive and separate Treasury interior work in #973.
+- Lantern Shore follow-up is recorded above. Preserve Archive and Treasury interior work separately.
 
 ### Reedport and coast follow-up | accepted for inclusion
 
 The owner also approved the second review with the inland wagon, adjoining player arrival, dry market, residential well, Drowned Watchhouse, boardwalk and mangroves. The working stop at (285,1305) replaces the old edge position. The previous anchor exists only to reproduce initial generation before applying the final road and stand together. Greenwood and Crown arrivals use the same dismount offset into the town radius. Leave the Highlands ferry arrival alone. Keep existing v4 hero positions when loading. Apply revision 2 only to the affected town props on an already upgraded save.
 
-Use the guardroom and lookout for the partly flooded military watchhouse at (2600,1720). It is the Reed Beast side dungeon, distinct from the ruined Lantern Shore lamp and the Archive. Separate the boardwalk planks, caps and stringers while keeping the pier and route. Mangrove roots fork into the mud beneath uneven crowns. Millhaven’s creekside civic well was flagged separately and remains unchanged.
+Use the guardroom and lookout for the partly flooded military watchhouse at (2600,1720). It is the Reed Beast side dungeon, distinct from the Lantern Shore lighthouse and the Archive. Separate the boardwalk planks, caps and stringers while keeping the pier and route. Mangrove roots fork into the mud beneath uneven crowns. Millhaven’s creekside civic well was flagged separately and remains unchanged.
 
 Capture after actual travel from Greenwood with the same camera settings below at (350,1260), (350,900), (350,1540), (2600,1720), (1800,2560), (1000,2360) and (1420,2300). Local diagnostics exercised both travel directions, the Archive, Watchhouse and Treasury doors, street clearance and v4 restore. Retain main’s dev.316 version for this work. A combined release needs its own authorization and version.
 
@@ -67,7 +85,7 @@ Match towers and wall heights to the guards and the adjacent watchtowers. Some n
 
 The Frontier and Crown road pass replaces overlapping approaches, a cottage obstruction, zigzags and service road gaps. It does not run automatic map-wide clearance. Match known endpoints once per zone and skip replacements over player buildings. On four additional seeds (0x47564103, 11, 2026, 907), each region had zero obstructed centerline segments at radius 15. The street audit retains the historical fixture for unaffected placements and save checks. Superseded raw road and setback totals no longer define acceptance on the revised maps. The Ironroot verge count may decrease after bridge prop relocation. Retire the obsolete nine-crossing test with its fixed rectangular banks. The regional fort test now runs actual movement both ways on all ten current crossings and checks actor clearance near their edges.
 
-Comparisons are native Canvas captures and isolated asset renders. Road comparisons hold the other artwork constant. Review on hardware and owner acceptance remain pending.
+Comparisons are native Canvas captures and isolated asset renders. Road comparisons hold the other artwork constant. Review on hardware remains pending.
 
 ## Approved interior and field pass · 19 December 2026
 
@@ -114,4 +132,4 @@ At dc78df84, six seeded Normal Mage starts (seeds 1–6, 32-bit LCG with multipl
 - Mosquito swarms would appear only at night around still freshwater, drain HP, heal themselves and receive the shared monster night bonuses. Aim for a noticeable presence at multiple suitable banks without crowding routes or piling onto existing encounters. No spawn count, balance values or displacement of existing groups approved.
 - The current Marches night spawner assumes one species. Separate swarm spawning and dawn cleanup from the Wraith lifecycle. Keep Lantern Shore quest credit and ferry clearance specific to Wraiths. Verify reinforcements and save restoration independently.
 
-These ideas and any enemy redistribution require separate review. The defensive layout approval does not authorize those additional mechanics.
+These ideas and any further enemy redistribution require separate review. The defensive layout approval does not authorize those additional mechanics.

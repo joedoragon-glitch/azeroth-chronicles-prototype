@@ -1139,7 +1139,7 @@
     },
     march: {
       'night-site':
-        'Lantern Shore is the southern mangrove coast and ferry departure. The Lantern Wraiths study and sort records here between visits to the Keeper’s Archive. Their lamps mark the old shore watch. At night the ferryman waits until the Wraiths are cleared; daylight opens the crossing again.',
+        'Lantern Shore is the southern mangrove coast and ferry departure. At night the ferryman waits until the Wraiths are cleared; daylight opens the crossing again.',
       'bridge-lake':
         'Reedport fish and paper for the Keeper’s Archive travel along this Crown-maintained causeway. Lantern Wraiths help preserve records and take care with their lamps; the Archive’s flooding remains unexplained.',
     },
@@ -2928,7 +2928,7 @@
         y2: 1500,
         gaps: [[980, 1160]],
       },
-      { kind: 'orrery', x: 1850, y: 3150, r: 70 },
+      { kind: 'orrery', x: 1930, y: 2930, r: 70 },
     ],
   ];
   const landforms = [
@@ -3097,14 +3097,15 @@
         ].map(([x, y]) => ({ x, y })),
         bankCount: 33,
       },
-      dock: { x1: 1705, x2: 1840, y1: 2730, y2: 2920 },
+      dock: { x1: 1728, x2: 1818, y1: 2750, y2: 2878 },
       arrival: { x: 1770, y: 2770 },
       // Keep the vessel in the tidal water beside the dock's outer corner.
-      boat: { x: 1900, y: 2940 },
+      boat: { x: 1888, y: 2928 },
+      vessel: { x: 1985, y: 2935 },
       boardwalk: [
         { x: 1830, y: 2410 },
         { x: 1770, y: 2730 },
-        { x: 1770, y: 2860 },
+        { x: 1770, y: 2751 },
       ],
       shore: { x: 1770, y: 2800 },
       name: 'Lantern Shore Ferry',
@@ -7117,7 +7118,7 @@
       projectileSpeedMultiplier: 1.3,
       compoundHalfSize: 190,
       // Global outdoor garrison pursuit leeway, derived from position (no saved timer).
-      outdoorLeeway: 160,
+      outdoorLeeway: 200,
       interiorZones: ['abyss', 'citadel', 'side-highlands-signal', ...supplyRooms.map((r) => r.id)],
       outdoorAreas: [
         {
