@@ -6597,7 +6597,7 @@
     },
     ranger: {
       thread: { cooldown: 8, radius: 180 },
-      pin: { slow: 1.25, slowStep: 0.25 },
+      pin: { damage: 2.4, seconds: 2, step: .2, recovery: 8, leaderRecovery: 16 },
       volley: { slow: 1.5, slowStep: 0.25 },
       // Charged Skill 4: simple nearby-companion rally, not a dash or dodge.
       // Attack speed affects ordinary swings/shots only, not special cooldowns.

@@ -338,6 +338,16 @@
           }
           return true;
         }
+        if (e.type === 'shadowPin') {
+          const now = this.ctx.currentTime;
+          if (this.allowSfx(e.type, now, .1) && this.voices.size < 38) {
+            const level = now - this.lastWarning < .4 ? .4 : 1;
+            this.noiseBurst(now, .055, .03 * level, 'bandpass', 790, .9);
+            this.sweep(66, 42, now, .13, .026 * level, 'triangle');
+            this.tone(54, now + .025, .32, .014 * level, 'sine', 'effects', .005);
+          }
+          return true;
+        }
         if (e.type === 'threadBind' || e.type === 'threadSnap') {
           const now = this.ctx.currentTime, snap = e.type === 'threadSnap';
           if (!this.allowSfx(e.type, now, .09) || this.voices.size > 38) return true;

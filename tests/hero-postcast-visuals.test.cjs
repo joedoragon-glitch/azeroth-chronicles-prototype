@@ -40,7 +40,6 @@ function arena(cls = 'ranger') {
 let verified = 0;
 for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   for (const { slot, charged, name } of [
-    { slot: 2, charged: false, name: 'Pinning Shot' },
     { slot: 6, charged: true, name: 'Repelling Volley' },
     { slot: 8, charged: false, name: "Hunter's Salvo" },
     { slot: 8, charged: true, name: 'Grand Hunt' },
@@ -107,29 +106,12 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   }
 }
 
-// A target lost during the windup cannot cause an unexplained projectile
-// to launch at empty ground, or resurrect an invalid hit.
-{
-  const { game, enemy } = arena();
-  assert(game.cast(2, enemy.id, false));
-  const delayed = game.s.projectiles.find(p => p.rangerDelayedLaunch);
-  assert(delayed);
-  game.zone().enemies = [];
-  game.updateProjectiles(0.2);
-  assert(delayed.rangerDelayedLaunch);
-  game.updateProjectiles(0.05);
-  assert(!game.s.projectiles.includes(delayed), 'cancel abandoned unreleased shot');
-  assert(!game.effects.some(e => e.type === 'heroProjectileFlight' && e.slot === 2),
-    'never show a launch after target is lost');
-  assert(!game.effects.some(e => e.type === 'projectileLaunch' && e.projectileId === delayed.id),
-    'a canceled arrow must never claim an actual launch');
-}
-
 // Original collision rules remain authoritative after release.
 {
   const { game, enemy } = arena();
   assert(game.cast(2, enemy.id, false));
-  const p = game.s.projectiles.find(p => p.rangerDelayedLaunch);
+  const [p] = game.s.projectiles;
+  assert(p.shadowPin && !p.rangerDelayedLaunch);
   game.hero.y = 1250;
   game.updateProjectiles(0.2);
   game.rangedSegment = () => false;

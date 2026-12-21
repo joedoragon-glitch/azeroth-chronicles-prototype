@@ -1594,6 +1594,7 @@
             this.event('heroProjectileFlight', {
               actor: 'hero',
               class: hero.class,
+              ...(p.shadowPin ? { shadowPin: true } : {}),
               ...(p.thread ? { silverThread: true } : {}),
               ...(p.comboClass === 'ranger' && p.basicComboFinisher ? { resonant: true } : {}),
               slot: p.slot || 1,
@@ -1730,6 +1731,7 @@
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
             if (p.cancelledChargedOpener) continue;
+            if (landed && p.shadowPin) this.pinShadow(victim, p.shadowPin);
             if (landed && p.thread) this.bindSilverThread(p, victim, contactPoint);
             if (landed && p.basicComboFinisher)
               this.basicComboFinisher(

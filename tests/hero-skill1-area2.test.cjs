@@ -355,3 +355,25 @@ console.log('PASS Resonant Shot rendering, reduced motion and release/impact not
   }
 }
 console.log('PASS Silver Thread slack, snap, reduced motion and paired notes');
+
+{
+  const g = new C('normal','ranger',()=>.9), e=g.zone().enemies[0];
+  Object.assign(g.hero,{x:80,y:150});
+  Object.assign(e,{x:280,y:150,neutral:false,hp:100});
+  g.zone().enemies=[e];
+  g._shadowPins=new Map([[e,{x:e.x,y:e.y,until:g.s.time+2}]]);
+  const ctx=createCanvas(440,440).getContext('2d');
+  HeroArt.statuses(ctx,p=>p,g,440,440);
+  assert(ctx.getImageData(291,138,20,25).data.some((v,i)=>i%4===3 && v>0));
+  played.length=0;
+  sound.effect({type:'shadowPin',actor:'hero',class:'ranger',slot:2});
+  assert(played.some(([type,note])=>type==='tone' && note===54));
+  assert.equal(Archive.translateArchive('Shadow Pin'),'Sombra clavada');
+  for (let rank=1;rank<=8;rank++) {
+    const tap=Skills.describe(g,2,rank).tap;
+    near(tap.metrics.find(m=>m.key==='root').value,2+.2*(rank-1));
+    near(tap.metrics.find(m=>m.key==='leaderCooldown').value,15.84);
+    assert(!tap.metrics.some(m=>m.key==='slow'));
+  }
+}
+console.log('PASS Shadow Pin status art, impact sound, Spanish name and all ranked previews');

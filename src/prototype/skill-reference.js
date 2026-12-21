@@ -123,9 +123,9 @@
         'Hawk Interception: intercept retreats or strike healers automatically. Hold to aim. Manual and healer hits inflict Dizzy. Each use recovers separately. Wait for the hawk to return.',
       ],
       [
-        'Pinning Shot',
-        'Two slowing arrows / line',
-        'Two arrows slow one foe',
+        'Shadow Pin',
+        'Pin one enemy / slow a line',
+        'Pin one enemy in place. It can still attack, heal and cast, but Silver Thread cannot select it. Aiming at a captain or boss doubles recovery.',
         'Pinning Volley: line hit + slow',
       ],
       [
@@ -451,11 +451,7 @@
         add(charge, 'retreatLock', 'Retreat lockout', c.retreatLock + c.retreatStep * (rank - 1), 's');
       }
     } else if (slot === 2) {
-      damage(
-        tap,
-        cls === 'ranger' ? 1.2 : 2.2,
-        cls === 'ranger' ? 'Damage per arrow' : 'Base damage',
-      );
+      damage(tap, cls === 'ranger' ? tactics.pin.damage : 2.2);
       damage(charge, cls === 'ranger' ? 2.4 : 2.2);
       if (cls === 'paladin') {
         weaken(tap, 'tap');
@@ -464,8 +460,9 @@
         add(tap, 'slow', 'Slow duration', tactics.frostBolt.slow + steps * tactics.frostBolt.slowStep, 's');
         add(charge, 'slow', 'Slow duration', R.chargedSkills.second.mage.slow + steps * R.chargedSkills.second.mage.slowStep, 's');
       } else {
-        add(tap, 'arrows', 'Arrows', 2);
-        add(tap, 'slow', 'Slow duration', tactics.pin.slow + steps * tactics.pin.slowStep, 's');
+        add(tap, 'root', 'Root duration', game.shadowPinDuration(rank), 's');
+        add(tap, 'leaderCooldown', 'Cooldown against captains and bosses',
+          game.skillCooldown(2, false, { type: 'boss' }), 's');
         add(
           charge,
           'slow',

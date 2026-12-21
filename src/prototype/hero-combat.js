@@ -24,6 +24,34 @@
     // The fourth class intentionally remains blocked until its combat ships.
     const implementedHeroCombatClasses = new Set(['paladin', 'mage', 'ranger']);
     class HeroCombat {
+      shadowPinDuration(rank) {
+        const cfg = R.heroTactics.ranger.pin;
+        return cfg.seconds + cfg.step * (rank - 1);
+      }
+      shadowPinned(e) {
+        const pin = this._shadowPins?.get(e);
+        return !!pin && pin.until > this.s.time + 1e-8 && e.hp > 0 && e.hpTarget !== 0 &&
+          !e.neutral && !e.returning && !this.attackResetProtected(e);
+      }
+      pinShadow(e, seconds) {
+        if (!this.threadEligible(e) || this.inTownProtection() || this.peace || this.hero.hp <= 0) return;
+        // Keep the actor's AI, targeting, attacks and support clocks running.
+        this._shadowPins ||= new Map();
+        this._shadowPins.set(e, { x: e.x, y: e.y, until: this.s.time + seconds });
+        this.event('shadowPin', { actor: 'hero', class: 'ranger', slot: 2, x: e.x, y: e.y });
+      }
+      settleShadowPins() {
+        if (this.peace || this.hero.hp <= 0 || this.hero.hpTarget === 0 || this.inTownProtection()) {
+          delete this._shadowPins;
+          return;
+        }
+        // Scripted displacements can bypass move(). Never undo a protected reset.
+        for (const [e, pin] of this._shadowPins) {
+          if (!this.shadowPinned(e) || !this.zone().enemies.includes(e)) this._shadowPins.delete(e);
+          else { e.x = pin.x; e.y = pin.y; }
+        }
+        if (!this._shadowPins.size) delete this._shadowPins;
+      }
       silverThreadSpec(rank, tired = 0) {
         return { count: 1 + Math.floor((rank - 1) / 2),
           seconds: tired >= 2 ? 1 : tired === 1 ? 3 : 3 + .5 * (rank - 1) };
@@ -62,12 +90,12 @@
       bindSilverThread(p, primary, point) {
         if (this.inTownProtection() || this.peace || this.hero.hp <= 0) return;
         const { rank, excluded, length } = p.thread;
-        if (excluded.includes(primary.id)) return;
+        if (this.shadowPinned(primary) || excluded.includes(primary.id)) return;
         const tired = this.tiredStacks(), { count, seconds } = this.silverThreadSpec(rank, p.thread.tired);
         const priority = e => this.enemyHealProfile(e) ? 0 :
           this.enemyHealLeader(e) || e.form === 'ringleader' ? 1 : 2;
         const nearby = count === 1 ? [] : this.zone().enemies
-          .filter(e => e !== primary && !excluded.includes(e.id) && this.threadEligible(e) &&
+          .filter(e => e !== primary && !this.shadowPinned(e) && !excluded.includes(e.id) && this.threadEligible(e) &&
             this.automaticHeroTargetAllowed(e) && dist(point, e) <= R.heroTactics.ranger.thread.radius &&
             this.line(point, e))
           .sort((a, b) => priority(a) - priority(b) || dist(point, a) - dist(point, b) || this.idOrder(a, b))
@@ -886,7 +914,12 @@
         if (slot === 1) return 0;
         return Math.ceil(costs[slot] * (1 + R.manaBalance.rankCostGrowth * Math.max(0, rank - 1)));
       }
-      skillCooldown(slot, charged = false) {
+      skillCooldown(slot, charged = false, target = null) {
+        if (this.hero.class === 'ranger' && slot === 2 && !charged) {
+          const cfg = R.heroTactics.ranger.pin;
+          const leader = target && (target.type === 'boss' || target.captain || target.roomCaptain || target.fieldCaptain);
+          return (leader ? cfg.leaderRecovery : cfg.recovery) * (1 - this.heroCooldownReduction());
+        }
         if (this.hero.class === 'rogue') {
           const base = (charged ? R.rogueHeroFoundation.chargedCooldowns :
             R.rogueHeroFoundation.normalCooldowns)[slot];
@@ -1531,6 +1564,7 @@
         delete this._threads;
         delete this._tired;
         delete this._threadMotion;
+        delete this._shadowPins;
         this._heroSkillEffects = [];
       }
       // Read-only projection follows the performer.
@@ -2349,7 +2383,7 @@
             (e) =>
               e.hp > 0 &&
               !e.neutral &&
-              (!thread || (!this.isAbducted(e) && !e.returning && e.hpTarget !== 0)) &&
+              (!thread || (!this.isAbducted(e) && !this.shadowPinned(e) && !e.returning && e.hpTarget !== 0)) &&
               (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e)) &&
               (!reactiveHawk || (e.id === targetId && e.hpTarget !== 0 && !e.returning &&
                 (reactiveHawk === 'heal' || !!this.hawkRetreatKind(e)))) &&
@@ -2415,7 +2449,7 @@
           const wanted = this.zone().enemies.find(
             (e) =>
               e.id === preferredTargetId &&
-              (!thread || !this.isAbducted(e)) &&
+              (!thread || (!this.isAbducted(e) && !this.shadowPinned(e))) &&
               e.hp > 0 &&
               !e.neutral &&
               !this.attackResetProtected(e) &&
@@ -2478,7 +2512,7 @@
           // Distinct tactical forms recover independently; ordinary upgrades
           // retain the asymmetric shared lock.
           if (!isCharged || !this.independentSkillForms(slot))
-            this.hero.cd[i] = this.skillCooldown(slot, false);
+            this.hero.cd[i] = this.skillCooldown(slot, false, isCharged ? null : target);
           // Commit on takeoff. A later block, miss or map change never refunds it.
           if (reactiveHawk)
             this.hero[reactiveHawk === 'heal' ? 'hawkHealCd' : 'hawkRetreatCd'] = this.skillCooldown(1, true);
@@ -3317,75 +3351,61 @@
             });
           } else {
             this.engage(target);
-            const count = this.hero.class === 'ranger' && slot === 2 ? 2 : 1;
-            for (let j = 0; j < count; j++) {
-              const d = Math.max(1, dist(this.hero, target));
-              this.queueFriendlyProjectile(this.hero, {
-                id: 'projectile-' + this.s.nextId++,
-                x: this.hero.x,
-                y: this.hero.y,
-                dx: (target.x - this.hero.x) / d,
-                dy: (target.y - this.hero.y) / d,
-                target: target.id,
-                damage: count === 2 ? power * 1.2 * scale : dmg,
-                source: 'hero',
-                speed: this.hero.class === 'ranger' ? R.projectileFlight.hero.rangerBasic : 550,
-                ...(this.hero.class === 'ranger' ? {
-                  life: 550 * R.balance.friendlyProjectiles.lifeSeconds / R.projectileFlight.hero.rangerBasic,
-                } : {}),
-                delay: j * 0.12,
-                ...(this.hero.class === 'ranger' && j > 0
-                  ? { rangerDelayedLaunch: true }
-                  : {}),
-                style: this.hero.class === 'ranger' ? 'arrow' : 'magic',
-                slot,
-                ...(this.hero.class === 'ranger' && slot === 7 ? { piercing: true } : {}),
-                ...(this.hero.class === 'ranger' && slot === 6
-                  ? { push: this.criticalHeroValue(criticalReceipt, 110 + 10 * this.heroControlSteps(rank), 'pushDistance'), concussionRank: rank }
-                  : {}),
-                effect:
-                  this.hero.class === 'mage' && slot === 2
-                    ? 'frost'
-                    : this.hero.class === 'ranger' && slot === 7
-                      ? 'piercing-shot'
-                      : undefined,
-                combo,
-                ...(automatic ? { automaticBasic: true } : {}),
-                ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
-                slow:
-                  this.hero.class === 'mage' && [2, 6].includes(slot)
-                    ? slot === 2
-                      ? this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.frostBolt.slow + steps * R.heroTactics.mage.frostBolt.slowStep, 'slowDuration')
-                      : this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.magicShot.slow + steps * R.heroTactics.mage.magicShot.slowStep, 'slowDuration')
-                    : this.hero.class === 'ranger' && slot === 2
-                      ? this.criticalHeroValue(
-                          criticalReceipt,
-                          R.heroTactics.ranger.pin.slow + steps * R.heroTactics.ranger.pin.slowStep,
-                          'slowDuration',
-                        )
-                      : 0,
-                ...(slot === 1 && combo === 3
-                  ? {
-                      basicComboFinisher: true,
-                      finisherBaseDamage: criticalBasicDamage,
-                      finisherRange: this.basicFinisherRange(this.hero.class, rank),
-                      finisherFromX: this.hero.x,
-                      finisherFromY: this.hero.y,
-                      comboClass: this.hero.class,
-                    }
-                  : {}),
-              });
-            }
+            const pin = this.hero.class === 'ranger' && slot === 2;
+            const d = Math.max(1, dist(this.hero, target));
+            this.queueFriendlyProjectile(this.hero, {
+              id: 'projectile-' + this.s.nextId++,
+              x: this.hero.x,
+              y: this.hero.y,
+              dx: (target.x - this.hero.x) / d,
+              dy: (target.y - this.hero.y) / d,
+              target: target.id,
+              damage: pin ? this.criticalHeroValue(criticalReceipt, power * R.heroTactics.ranger.pin.damage * scale, 'damage') : dmg,
+              ...(pin ? { shadowPin: this.shadowPinDuration(rank) } : {}),
+              source: 'hero',
+              speed: this.hero.class === 'ranger' ? R.projectileFlight.hero.rangerBasic : 550,
+              ...(this.hero.class === 'ranger' ? {
+                life: 550 * R.balance.friendlyProjectiles.lifeSeconds / R.projectileFlight.hero.rangerBasic,
+              } : {}),
+              style: this.hero.class === 'ranger' ? 'arrow' : 'magic',
+              slot,
+              ...(this.hero.class === 'ranger' && slot === 7 ? { piercing: true } : {}),
+              ...(this.hero.class === 'ranger' && slot === 6
+                ? { push: this.criticalHeroValue(criticalReceipt, 110 + 10 * this.heroControlSteps(rank), 'pushDistance'), concussionRank: rank }
+                : {}),
+              effect:
+                this.hero.class === 'mage' && slot === 2
+                  ? 'frost'
+                  : this.hero.class === 'ranger' && slot === 7
+                    ? 'piercing-shot'
+                    : undefined,
+              combo,
+              ...(automatic ? { automaticBasic: true } : {}),
+              ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
+              slow:
+                this.hero.class === 'mage' && [2, 6].includes(slot)
+                  ? slot === 2
+                    ? this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.frostBolt.slow + steps * R.heroTactics.mage.frostBolt.slowStep, 'slowDuration')
+                    : this.criticalHeroValue(criticalReceipt, R.heroTactics.mage.magicShot.slow + steps * R.heroTactics.mage.magicShot.slowStep, 'slowDuration')
+                  : 0,
+              ...(slot === 1 && combo === 3
+                ? {
+                    basicComboFinisher: true,
+                    finisherBaseDamage: criticalBasicDamage,
+                    finisherRange: this.basicFinisherRange(this.hero.class, rank),
+                    finisherFromX: this.hero.x,
+                    finisherFromY: this.hero.y,
+                    comboClass: this.hero.class,
+                  }
+                : {}),
+            });
             this.event('projectileLaunch', {
               actor: 'hero',
               class: this.hero.class,
               source: 'hero',
               style: this.hero.class === 'ranger' ? 'arrow' : 'magic',
               slot,
-              count,
-              ...(this.hero.class === 'ranger' && count > 1
-                ? { releasedCount: 1, pendingCount: count - 1 }
-                : {}),
+              count: 1,
               combo,
               x: this.hero.x,
               y: this.hero.y,

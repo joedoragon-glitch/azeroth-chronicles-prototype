@@ -5012,6 +5012,7 @@
           h.order = null;
         }
       }
+      if (this._shadowPins) this.settleShadowPins();
       if (this._threads) this.pullThreads(formationStart, dt);
       const formationDx = h.x - formationStart.x,
         formationDy = h.y - formationStart.y,
@@ -5087,6 +5088,7 @@
       )
         return;
       // Otherwise include newly announced withdrawals before flight advances.
+      if (this._shadowPins) this.settleShadowPins();
       if (this._threads) this.settleThreads();
       if (hawkPending) this.castReactiveHawk(hawkCandidates);
       this.advanceHeroSkillEffects(dt);
@@ -5143,6 +5145,7 @@
         }
       this.resolveCompanionCareRequests();
       this.resolveRecruitmentRequest();
+      if (this._shadowPins) this.settleShadowPins();
       if (this.s.mode === 'arena') this.arenaContainActors();
     }
 
@@ -8496,7 +8499,7 @@
           );
         }
         const progress = dist(before, e) > Math.max(0.1, dt * 10);
-        if (opportunity || progress) e.noProgress = 0;
+        if (opportunity || progress || (this._shadowPins && this.shadowPinned(e))) e.noProgress = 0;
         else e.noProgress += dt;
         // A blocked pursuit after a genuine hit must not look like an inert
         // target dummy. Only sidestep when movement was needed and impossible;

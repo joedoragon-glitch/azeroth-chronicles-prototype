@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 2.
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with the charged Ranger Skill 2 replacement.
 
 ## Hawk Interception — approved on 20 December 2026
 
@@ -46,9 +46,17 @@ Use the Tired count at release. Rested binds last 3–6.5 s (+0.5 per rank), one
 
 Controlled checks covered moving and stationary aim, impact, secondary priority and exclusion, snap damage, recasts, Tired, dragging, obstruction, town cleanup, healing and Colossus. Canvas and audio-event checks cover the sagging line, snap, reduced motion and paired rising/falling notes. English and Spanish learning surfaces updated. In-motion visual and listening acceptance, physical devices and earned progression remain open.
 
-## Next discussion — Pinning Shot and Pinning Volley
+## Shadow Pin — Ranger Skill 2 tap, approved 20 December 2026
 
-No Skill 2 changes approved. On one unblocked enemy both forms delivered 240% Power before rank scaling. Tap fires twice 0.12 s apart for two Slow applications. Charge prepares for 0.65 s and launches a separate arrow per target in the line with one Slow each. Reconcile Slow with #965 before deciding on control effects.
+Replace Pinning Shot with one physical arrow, 480 reach, 850 speed and 240% ranked Power. Retain normal aim, misses, terrain and blocks. On a landed hit, anchor the shadow for 2 + 0.2 × (rank − 1) seconds (2–3.4). No Slow, Tired or immunity window. Immobilization applies equally to ordinary foes, captains and bosses. Keep attacks, casts, healing, aura participation and cooldowns running. Do not suspend the actor update. Protected returns and safety cleanup outrank the pin.
+
+Recovery uses the intended target at release, including misses. Ordinary foes and ring leaders cost 8 s, captains and bosses 16 s before the normal Ranger passive and training reductions. At 60% reduction these become 3.2 and 6.4 s. Repeat pinning of ordinary enemies at maximum investment is intentional. Keep root duration fixed on a critical. The implementation routes critical enhancement to damage. Pinned actors cannot be selected by Silver Thread either directly or in its secondary search. Preserve existing manual target locks. The shadow, embedded shaft and low impact note begin on successful contact. English and Spanish learning surfaces include Sombra clavada.
+
+Local checks include all ranks, endpoint timing, both recovery tiers, live healing and boss attacks while pinned, blocked shots, a critical, primary and secondary Thread exclusion, Canvas and audio receipts, v4 cooldown persistence and transient cleanup. The previous focused run exposed obsolete Ranger opening cooldown assumptions and rule-file fingerprint drift. The cooldown suite and sprite-scope audit passed locally with the reviewed combat-only rules changes. No sprite inventory change. Keep visual and listening review, device and campaign acceptance open.
+
+## Next discussion — replace Pinning Volley
+
+The existing charged version remains available pending a design decision. It prepares for 0.65 s, checks a corridor and launches one physical arrow per eligible enemy (240% Power before rank scaling and one Slow). It still shares the tap lock. Decide recovery independence with the replacement. Preserve the separate enemy Bone Archer ability. No replacement approved. Reconcile with #965 on integration.
 
 ## Review order and acceptance
 

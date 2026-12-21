@@ -100,7 +100,7 @@
         ['Hawk Interception', 'hawk', 'nature'],
       ],
       [
-        ['Pinning Shot', 'pin', 'arrow'],
+        ['Shadow Pin', 'pin', 'arrow'],
         ['Pinning Volley', 'pin', 'arrow'],
       ],
       [
@@ -170,6 +170,7 @@
         'heroCharge',
         'heroDisplace',
         'heroSkillArea',
+        'shadowPin',
         'threadSnap',
         'threadBind',
         'heroHawk',
@@ -216,7 +217,7 @@
           );
       }
       else if (e.type === 'threadSnap') emit('thread-snap', .22);
-      else if (e.type === 'threadBind') continue;
+      else if (e.type === 'threadBind' || e.type === 'shadowPin') continue;
       else if (e.type === 'heroHawk' && e.slot === 1)
         emit('skill1-hawk-' + e.phase, e.phase === 'flight' ? 0.13 : 0.28);
       else if (e.type === 'hawkRetreatInterrupted') {
@@ -1407,6 +1408,18 @@
     if (heroClass === 'ranger' && p.style === 'arrow') {
       // This is the actual renderer for ALL physical Ranger arrows; the
       // generic renderer fallback never sees these basic/Skill 1 projectiles.
+      if (p.shadowPin) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(-8, -2);
+        ctx.quadraticCurveTo(-20, -5, -37, 1);
+        ctx.quadraticCurveTo(-18, -1, -8, 2);
+        ctx.fillStyle = '#a787e9cc';
+        ctx.fill();
+        ctx.restore();
+      }
       if (p.thread) {
         ctx.save();
         ctx.translate(q.x, q.y);
@@ -1644,6 +1657,45 @@
     ctx.restore();
   }
   function statuses(ctx, screen, game, width, height) {
+    // An embedded shaft and its split shadow persist only for the actual root.
+    if (game._shadowPins) for (const [enemy, pin] of game._shadowPins) {
+      if (!game.shadowPinned(enemy)) continue;
+      const q = screen(pin);
+      ctx.save();
+      ctx.translate(q.x + 12, q.y + 9);
+      ctx.globalAlpha = Math.min(1, (pin.until - game.s.time) * 7);
+      ctx.fillStyle = '#221533bf';
+      ctx.beginPath();
+      ctx.ellipse(-10, 0, 22, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#be97fc';
+      ctx.beginPath();
+      ctx.moveTo(-22, -3);
+      ctx.quadraticCurveTo(-15, 2, 0, 0);
+      ctx.quadraticCurveTo(-5, 4, -15, 5);
+      ctx.stroke();
+      ctx.rotate(.38);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -26);
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#28183c';
+      ctx.stroke();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = '#f1deff';
+      ctx.stroke();
+      ctx.fillStyle = '#c799ff';
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(0, -17);
+        ctx.lineTo(side * 4, -21);
+        ctx.lineTo(side * 4, -27);
+        ctx.lineTo(0, -24);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     // Both rendering paths use this overlay. Slack is visible even in reduced motion.
     if (game._threads?.size) {
       const start = screen(game.hero);

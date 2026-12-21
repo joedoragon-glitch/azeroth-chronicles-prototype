@@ -570,7 +570,7 @@
       },
       ranger: {
         1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
-        2: 'Tap Pinning Shot: two slowing arrows. Charge Pinning Volley: slow enemies along a line.',
+        2: 'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Charge Pinning Volley to slow enemies in a line.',
         3: 'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.',
         4: 'Tap Movement Haste: move 25% faster. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.',
         5: 'Tap: hit up to 6 nearby enemies. Charge Arrow Rain: fire stronger slowing arrows at up to 8.',
@@ -624,7 +624,7 @@
             },
             ranger: {
               1: 'Silver Thread / Hawk Interception',
-              2: 'Pinning Shot',
+              2: 'Shadow Pin',
               3: 'Self-Heal / Party Heal',
               4: 'Movement Haste / Rally',
               5: 'Arrow Volley / Arrow Rain',
@@ -696,14 +696,10 @@
                   : 'radius ' + (shape.radius + (shape.radiusStep || 5) * milestones)) +
                 ' paces.' +
                 (game.hero.class === 'mage' || game.hero.class === 'ranger'
-                  ? ' Tap Slow: ' +
-                    slowDuration(
-                      R,
-                      game.hero.class === 'mage'
-                        ? R.heroTactics.mage.frostBolt.slow + milestones * R.heroTactics.mage.frostBolt.slowStep
-                        : R.heroTactics.ranger.pin.slow +
-                            milestones * R.heroTactics.ranger.pin.slowStep,
-                    ) +
+                  ? (game.hero.class === 'ranger'
+                      ? ' Root duration: ' + number(game.shadowPinDuration(rank))
+                      : ' Tap Slow: ' + slowDuration(R, R.heroTactics.mage.frostBolt.slow +
+                          milestones * R.heroTactics.mage.frostBolt.slowStep)) +
                     ' seconds; charged Slow: ' +
                     slowDuration(
                       R,
@@ -1353,8 +1349,8 @@
       'Toque: Cadena Arcana alcanza hasta 3 enemigos. Carga: Tormenta de Cadenas causa más daño a un máximo de 5. No ralentiza.',
     'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.':
       'Toque: Detonación Astral causa una explosión dirigida a hasta 5 enemigos. Carga: Cataclismo Arcano causa una explosión más fuerte a hasta 7 y una vulnerabilidad breve del 25–39 %. No concede inmunidad.',
-    'Tap Pinning Shot: two slowing arrows. Charge Pinning Volley: slow enemies along a line.':
-      'Toque: Disparo Fijador lanza dos flechas ralentizadoras. Carga: Descarga Fijadora ralentiza a los enemigos alineados.',
+    'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Charge Pinning Volley to slow enemies in a line.':
+      'Toca Sombra clavada para inmovilizar a un enemigo. Puede seguir luchando y curando. Hilo de plata lo excluye. Contra capitanes y jefes, la recuperación tarda el doble. Mantén pulsado para usar Descarga fijadora y ralentizar a los enemigos en línea.',
     'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.':
       'Toque: te curas. Carga: te curas y curas a compañeros vivos heridos. Ninguna versión resucita a los caídos.',
     'Tap Movement Haste: move 25% faster. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.':
@@ -1865,6 +1861,7 @@
     ],
     [': base recovery ', ': reutilización básica '],
     [' seconds. Charged total damage: ×', ' segundos. Daño cargado total: ×'],
+    [' Root duration: ', ' Duración de la inmovilización: '],
     [' Tap Slow: ', ' Ralentización al toque: '],
     [' seconds; charged Slow: ', ' segundos; ralentización cargada: '],
     [' seconds on a fresh hit.', ' segundos en un impacto sin ralentización previa.'],
@@ -2006,7 +2003,7 @@
     ['Arcane Chain / Chainstorm', 'Cadena Arcana / Tormenta de Cadenas'],
     ['Astral Detonation / Arcane Cataclysm', 'Detonación Astral / Cataclismo Arcano'],
     ['Bow Combo', 'Combo de Arco'],
-    ['Pinning Shot', 'Disparo Inmovilizador'],
+    ['Shadow Pin', 'Sombra clavada'],
     ['Self-Heal / Party Heal', 'Curación Propia / Curación de Grupo'],
     ['Movement Haste / Rally', 'Celeridad de Movimiento / Arenga'],
     ['Arrow Volley / Arrow Rain', 'Descarga de Flechas / Lluvia de Flechas'],

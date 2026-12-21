@@ -1467,6 +1467,7 @@
         return primary.length ? primary : search(starts, ends);
       }
       move(entity, target, speed, dt, stop = 0) {
+        if (this._shadowPins && this.shadowPinned(entity)) return false;
         const d = dist(entity, target);
         if (d <= stop) return true;
         const step = Math.min(d - stop, speed * dt),
@@ -1712,6 +1713,7 @@
         return true;
       }
       follow(entity, target, speed, dt, stop = 45, planningMode = null) {
+        if (this._shadowPins && this.shadowPinned(entity)) return false;
         if (this.s.party.includes(entity))
           return this.followCompanion(entity, target, speed, dt, stop);
         if (dist(entity, target) <= stop) return true;

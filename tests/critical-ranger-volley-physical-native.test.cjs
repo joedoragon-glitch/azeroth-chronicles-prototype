@@ -221,3 +221,124 @@ console.log('PASS Silver Thread priorities, release, Tired, snap, dragging, terr
   near(e.hp,hp);
 }
 console.log('PASS moving target, unchanged basic aim and safe cleanup');
+
+function shootPin(g,e) {
+  g.clearSegment=()=>true; // Isolate root expiry from the fixture terrain.
+  const hp = e.hp;
+  assert(g.cast(2,e.id));
+  const [p] = g.s.projectiles;
+  assert.equal(g.s.projectiles.length,1);
+  assert(!p.delay && p.shadowPin);
+  assert(!g.shadowPinned(e) && e.hp === hp);
+  for (let i=0;i<30 && g.s.projectiles.length;i++) {
+    g.s.time += .025;
+    g.updateProjectiles(.025);
+  }
+  return p;
+}
+for (let rank=1;rank<=8;rank++) {
+  const {g,e} = threadArena();
+  g.hero.skills[1] = rank;
+  g.hero.talents[1] = Math.min(rank-1,5);
+  const recovery = .99 - .04*g.hero.talents[1];
+  near(g.skillCooldown(1),8*recovery);
+  near(g.skillCooldown(1,true),5*recovery);
+  near(g.skillCooldown(2,true),6*recovery);
+  const hp=e.hp, p=shootPin(g,e);
+  near(g.hero.cd[1],8*recovery);
+  near(hp-e.hp,p.damage);
+  if (rank===1) near(p.damage,2.4*g.power());
+  assert(!e.slow && g.shadowPinned(e));
+  near(p.shadowPin,2+.2*(rank-1));
+  g.s.time+=p.shadowPin-.01;
+  const x=e.x;
+  g.move(e,g.hero,160,.1);
+  near(e.x,x);
+  g.s.time+=.01;
+  g.move(e,g.hero,160,.1);
+  assert(e.x<x);
+}
+for (const attrs of [{captain:true},{fieldCaptain:true},{roomCaptain:true},{type:'boss',family:'mine'}]) {
+  const {g,e} = threadArena();
+  Object.assign(e,attrs);
+  g.hero.level=40;
+  g.hero.talents[1]=5;
+  shootPin(g,e);
+  near(g.hero.cd[1],6.4);
+  assert(g.shadowPinned(e));
+  g.move(e,g.hero,160,.1);
+  near(e.x,780);
+}
+{
+  const {g,e,add,fire} = threadArena();
+  const ally = add('ally',80);
+  shootPin(g,e);
+  assert(!g.cast(1,e.id));
+  near(g.hero.cd[0],0);
+  fire(ally);
+  assert(g.isAbducted(ally) && !g.isAbducted(e) && g.shadowPinned(e));
+  assert.equal(g.tiredStacks(),1);
+}
+{
+  const {g,e}=threadArena();
+  g.skillBlocks=()=>true;
+  shootPin(g,e);
+  assert(!g.shadowPinned(e) && g.hero.cd[1]>0);
+}
+{
+  const {g,e}=threadArena(), samples=attach(g);
+  const p=shootPin(g,e);
+  assert.equal(samples(),1);
+  assert(p.criticalExecution.critical);
+  near(p.shadowPin,3.4);
+  assert(p.damage>98.4);
+  g.clearTransientHeroEffects();
+  assert(!g.shadowPinned(e));
+}
+console.log('PASS Shadow Pin ranks, root, costs, critical, block, Silver Thread exclusion and cleanup');
+{
+  const g = new Campaign('normal','ranger',()=>.9);
+  g.hero.cd[1]=15.84;
+  g._shadowPins=new Map([[g.zone().enemies[0],{x:1,y:1,until:g.s.time+2}]]);
+  const restored=Campaign.restore(g.snapshot());
+  near(restored.hero.cd[1],15.84);
+  assert(!restored._shadowPins && g._shadowPins.size===1);
+}
+console.log('PASS v4 retains paid recovery and discards transient pins');
+
+// Real roster ticks must continue hostile support and telegraphs during a root.
+for (const family of [null, 'mine', 'thorn']) {
+  const {g,e:ordinary,add}=threadArena();
+  const e=family ? g.bossEnemy(g.boss(family),'normal',{x:600,y:1200}) : ordinary;
+  e.x=600;
+  e.hp=e.maxHp=10000;
+  e.ranged=!family;
+  g.zone().enemies=[e];
+  g.engage(e,true);
+  g.hero.immune=30;
+  const patient=family ? null : add('patient',25,{ranged:false,hp:5000});
+  assert(g.cast(2,e.id));
+  for(let i=0;i<6;i++) {
+    g.s.time+=.025;
+    g.updateProjectiles(.025);
+  }
+  assert(g.shadowPinned(e));
+  if (family) {
+    e.cd=0;
+    assert(g.startAttack(e,g.hero,0));
+  } else {
+    assert(g.enemySupportHeal(e));
+    assert(patient.supportHeal);
+  }
+  const before=e.telegraph?.timer, {x,y}=e;
+  for(let i=0;i<65;i++) {
+    g.tick(.05,{x:0,y:0,suppressReactiveHawk:true});
+    near(e.x,x);
+    near(e.y,y);
+    assert(g.shadowPinned(e));
+  }
+  if (family) assert(!e.telegraph || e.telegraph.timer<before);
+  for(let i=0;i<5;i++) g.tick(.05);
+  assert(!g.shadowPinned(e));
+}
+console.log('PASS Shadow Pin live enemy support, boss attacks and release');
