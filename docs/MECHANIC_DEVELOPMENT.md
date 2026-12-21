@@ -1,6 +1,15 @@
 # Developing and verifying a game change
 
-**So I Became the Dark Lord's Problem** · Maintained engineering workflow · Updated 19 December 2026
+**So I Became the Dark Lord's Problem** · Maintained engineering workflow · Updated 21 December 2026
+
+## Preserving approved decisions
+
+1. Before editing, pin the combined head, each source PR and its full commit, including consolidated inputs. Keep the originals intact. Work on the candidate only. Recheck for concurrent changes before updating it.
+2. In the owning PR, map each overlapping behavior to the latest applicable owner decision, its evidence, scope, exceptions and superseded rule. Include shared systems, translations, saves, visuals and audio. Branch order, timestamps and green checks alone cannot establish intent. Distinguish approvals from implementation choices and proposals.
+3. Compare both changes against their common base and the resulting candidate. Inspect automatic combinations, deletions, follow-up fixes and changed tests as well as textual conflicts. Preserve each approved change outside the specific scope of a supersession.
+4. Show material contradictions before resolving them. State what the player would experience, the competing evidence and the proposed resolution. Flag missing evidence. Ask only about unresolved owner choices and leave those behaviors untouched until decided. Continue independent authorized work.
+5. For a failure, distinguish a defect from an obsolete expectation using independent approval evidence. Record what changed and why. Retire only obsolete assertions or verified duplicates. Preserve meaningful coverage and demonstrate the intended behavior, including boundaries. Never rewrite tests, approval records or handoffs to legitimize an unapproved change.
+6. Before readiness, compare the final behavior with the pinned decisions and record the evidence, unresolved risks and acceptance gaps. Reuse relevant results and run focused checks for changed interactions. Distinguish source review, automated validation, earned play, device acceptance and deployed verification. Integration alone conveys no authority to merge to main, publish or contact testers.
 
 **What this page is for:** A practical workflow for changing mechanics, AI, companions, menus, navigation, saves, graphics, audio and other game systems **without repeating old work or creating unverified releases**. It guides implementation and evidence, but **is not permission to start a historical task**.
 
