@@ -498,6 +498,10 @@
               this.bowRelease(now, true, weight * (slot === 7 ? 1.2 : 1));
               if (slot === 7) this.sweep(85, 64, now, 0.12, 0.018 * weight, 'triangle');
             } else if (impact) {
+              if (e.armorBreak && e.landed) {
+                this.tone(88, now, .063, .019 * weight, 'triangle', 'effects', .002);
+                this.tone(66, now + .034, .135, .024 * weight, 'triangle', 'effects', .002);
+              }
               if (e.pierceIndex && e.landed)
                 this.tone(81 - 3 * (e.pierceIndex - 1), now, .105,
                   .021 * weight / Math.sqrt(e.pierceIndex), 'triangle', 'effects', .002);

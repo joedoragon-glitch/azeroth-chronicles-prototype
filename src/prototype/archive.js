@@ -183,6 +183,11 @@
         'Judgment and Grand Judgment redirect new ordinary and eligible offensive special target choices while the Paladin is alive, reachable and visible. Boss taunt lasts 3 seconds for Judgment or 4 for Grand Judgment at every rank. Committed attacks, victim-specific mechanics and fixed patterns keep their native rules; area damage, phases, terrain and arena limits remain.',
       ],
       [
+        'Armorbreaker',
+        'Armorbreaker pierces one enemy and reduces its armor for the whole company, including pets. Repeated hits refresh the duration. The reduction never stacks.',
+        'The split shield marks reduced armor. Captains and bosses lose the same percentage. Call Companion Rally to focus attacks while the shield is split. Shots that already ignore armor gain no extra damage.',
+      ],
+      [
         'Shadow Step and Companion Rally',
         'Leave a decoy and move faster. Rally speeds up your companions and directs them to your current target.',
         'Shadow Step grants 30% movement for 4–5.75 s and leaves a stationary decoy for 1.5–3.25 s. Enemies targeting you attack it instead. Existing attacks and area damage remain dangerous. Only bosses and captains you hit with a manual attack skill see through it. Basic shots, Resonant Shot, automatic Hawk and allies preserve the deception. Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown. Rally reaches 350–490 units and grants 15–27% movement and 8–20% basic attack speed for 4–5.4 s. Allies follow your manual or automatic target as it changes. Without one they fight normally. Healing and survival take priority. It does not accelerate special preparation, special/healing cooldowns or grant a dash. Slow still reduces movement and recovery independently.',
@@ -575,7 +580,7 @@
         4: 'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Hold for Companion Rally. Nearby allies follow your target, move 15–27% faster and use basic attacks 8–20% faster for 4–5.4 s.',
         5: 'Tap Heartseeker. One arrow deals more damage as the enemy loses HP. Damage peaks at 20% HP or less. Damage and healing before impact count. Hold for Arrow Rain. Arrow Rain strikes over obstacles around your release point. Each nearby foe can take one hit and one Slow stack. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.',
         6: 'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.',
-        7: 'Tap Piercing Arrow. The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow. Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for one stronger piercing hit with Slow.',
+        7: 'Tap Piercing Arrow. The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow. Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for Armorbreaker. One piercing hit reduces armor by 30–65% for 4–5.4 s. The whole company benefits.',
         8: 'Tap Hunter’s Salvo: arrows at up to 3 foes. Charge Grand Hunt: two arrows each at up to 5. Extra arrow against a lone foe; no piercing.',
       },
       rogue: {
@@ -706,6 +711,10 @@
             (slot === 4 && game.hero.class === 'ranger'
               ? '\nShadow Step · +30% · ' + number(game.shadowStepSpec(rank).duration) +
                 ' s · Decoy duration · ' + number(game.shadowStepSpec(rank).decoy) + ' s'
+              : '') +
+            (slot === 7 && game.hero.class === 'ranger' && rank
+              ? '\nArmorbreaker · −' + game.armorbreakerSpec(rank).percent + '% · ' +
+                number(game.armorbreakerSpec(rank).duration) + ' s'
               : '') +
             (slot >= 2 && slot <= 8
               ? '\nCharged recovery: ' +
@@ -1234,6 +1243,9 @@
     'Interrupted charges': 'Cargas interrumpidas',
     'Weaken and Fracture': 'Debilitar y Fractura',
     Taunt: 'Provocación',
+    'Armorbreaker': 'Rompearmaduras',
+    'Armorbreaker pierces one enemy and reduces its armor for the whole company, including pets. Repeated hits refresh the duration. The reduction never stacks.': 'Rompearmaduras perfora las defensas de un enemigo y reduce su armadura para toda la compañía, incluidas las mascotas. Cada nuevo impacto renueva la duración sin acumular la reducción.',
+    'The split shield marks reduced armor. Captains and bosses lose the same percentage. Call Companion Rally to focus attacks while the shield is split. Shots that already ignore armor gain no extra damage.': 'El escudo partido indica que la armadura se ha reducido. Los capitanes y jefes pierden el mismo porcentaje. Usa Arenga para concentrar los ataques mientras dure el efecto. Los disparos que ya ignoran la armadura no infligen daño adicional.',
     'Shadow Step and Companion Rally': 'Paso sombrío y Arenga',
     'Shields, wards and immunity': 'Escudos, protecciones e inmunidad',
     'Dust and displacement': 'Polvo y desplazamiento',
@@ -1355,8 +1367,8 @@
       'Toca para disparar Buscacorazones. Una flecha que inflige más daño cuanto menos PV le queden al enemigo. Alcanza su máximo con un 20 % de PV o menos. Cuentan el daño y las curas que reciba antes del impacto. Mantén pulsado para usar Lluvia de flechas. Lluvia de flechas salva obstáculos y cae alrededor del punto de disparo. Cada enemigo cercano puede recibir un golpe y una acumulación de Lentitud. Puedes moverte tras disparar. Un giro brusco permite esquivar las flechas. Sin objetivos, no hay tiempo de recarga.',
     'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.':
       'Toca para empujar a un enemigo con Disparo repulsivo. Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado.',
-    'Tap Piercing Arrow. The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow. Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for one stronger piercing hit with Slow.':
-      'Toca para usar Flecha perforante. La flecha anticipa el movimiento del objetivo y atraviesa enemigos en línea recta. El primer impacto inflige todo el daño y cada impacto posterior inflige el 70 % del anterior. Todos perforan las defensas. Los obstáculos detienen la flecha. Apunta a un máximo de 480 unidades. La flecha recorre hasta 750 y puede alcanzar de 2 a 5 enemigos según el rango. Mantén pulsado para asestar un golpe perforante más fuerte que aplica Lentitud a un enemigo.',
+    'Tap Piercing Arrow. The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow. Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for Armorbreaker. One piercing hit reduces armor by 30–65% for 4–5.4 s. The whole company benefits.':
+      'Toca para usar Flecha perforante. La flecha anticipa el movimiento del objetivo y atraviesa enemigos en línea recta. El primer impacto inflige todo el daño y cada impacto posterior inflige el 70 % del anterior. Todos perforan las defensas. Los obstáculos detienen la flecha. Apunta a un máximo de 480 unidades. La flecha recorre hasta 750 y puede alcanzar de 2 a 5 enemigos según el rango. Mantén pulsado para usar Rompearmaduras. Un impacto perforante reduce la armadura entre un 30 y un 65 % durante 4–5,4 s. Toda la compañía se beneficia.',
     'Tap Hunter’s Salvo: arrows at up to 3 foes. Charge Grand Hunt: two arrows each at up to 5. Extra arrow against a lone foe; no piercing.':
       'Toque: Salva del Cazador alcanza hasta 3 enemigos. Carga: Gran Cacería dispara dos flechas por enemigo contra hasta 5. Añade una flecha si hay un solo objetivo; no perfora.',
   });
@@ -2009,6 +2021,7 @@
     [' arrows · radius ', ' flechas · radio '],
     [' · reach ', ' · alcance '],
     ['Repelling Shot / Vaulting Shot', 'Disparo repulsivo / Disparo acrobático'],
+    ['Armorbreaker', 'Rompearmaduras'],
     ['Piercing Arrow', 'Flecha Perforante'],
     ['Hunter’s Salvo / Grand Hunt', 'Salva del Cazador / Gran Cacería'],
     ['Rapid Deployment: Wolves move +', 'Despliegue Rápido: los lobos se mueven un +'],

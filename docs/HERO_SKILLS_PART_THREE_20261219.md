@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). **Paused 21 December 2026. Ranger Skill 7 hold, Armorbreaker, is pending author review.** Resume with the proposal below when Joel returns. No implementation authorized. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). **Next discussion — Ranger Skill 8, Hunter’s Salvo and Grand Hunt.** Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
 
 ## Hawk Interception — approved on 20 December 2026
 
@@ -160,15 +160,11 @@ Physical contact order decides damage, including multiple contacts in one update
 
 Controlled regression in tests/ranger-piercing-arrow.test.cjs covers all ranks at 20/30/60 Hz and a single long step, overlapping paths, moving aim, cover, range, defense, criticals, charged isolation, Canvas, sound dispatch and bilingual reference. A separate local probe used #975 e2439aa7 armor and rolling HP damage methods with the draft projectile. Rank 3 applied 260, 182 and 127.4 to units with 37, 37 and 32 armor. During integration retain the combined projectile terrain checks and rolling HP safeguards. Repeat on the complete candidate. Live visuals, sound and device acceptance remain open.
 
-## Ranger Skill 7 hold — Armorbreaker pending author review
+## Ranger Skill 7 hold — Armorbreaker approved and implemented
 
-**Confirmed by Joel.** Apply the same percentage reduction and duration to all eligible enemies, including captains and bosses. The company should benefit from the target's reduced armor. No boss exception.
+Hold for 0.85 s at 480 range. One physical hit penetrates defenses for 1200% ranked Power. Base recovery remains 18 s independent of tap. Slow is removed. The former Slow critical bonus now enhances the initial damage only. Snapshot rank at release. A successful hit reduces the victim’s live armor after aura adjustment. Reapplication refreshes one duration without stacking. No exception for Ringleaders, captains or bosses. Ranger, companion and pet hits that check armor benefit. Piercing hits already bypass armor. Keep other defenses intact.
 
-**Implemented at 17375d82.** Hold for 0.85 s at 480 reach. One penetrating hit deals 1200% ranked Power and applies Slow for 1.75–2.75 s. Independent 18 s recovery. It does not yet reduce armor.
-
-**Proposal awaiting approval.** Replace Slow with temporary armor reduction on a landed hit. Keep the initial damage, penetration, reach, charge and cooldown. Refresh on reapplication without stacking. All attacks that normally check armor benefit, including companion and pet hits. Piercing Arrow already bypasses armor.
-
-| Rank | Proposed armor reduction | Proposed duration |
+| Rank | Armor reduction | Duration |
 | --- | --- | --- |
 | 1 | 30% | 4.0 s |
 | 2 | 35% | 4.2 s |
@@ -179,13 +175,21 @@ Controlled regression in tests/ranger-piercing-arrow.test.cjs covers all ranks a
 | 7 | 60% | 5.2 s |
 | 8 | 65% | 5.4 s |
 
-Duration matches Companion Rally at equal ranks. With the 60% cooldown reduction cap the 18 s clock becomes 7.2 s. At rank 8, 5.4 s divided by 7.2 s gives a theoretical 75% uptime before preparation, misses and travel timing. This is a design estimate. No Armorbreaker balance test or implementation has been performed for this proposal.
+Duration matches Companion Rally at equal ranks. With the 60% cooldown reduction cap the 18 s clock becomes 7.2 s. At rank 8, 5.4 s divided by 7.2 s gives a theoretical 75% uptime before preparation, misses and travel timing. This is a design estimate.
 
-**Resume here.** Ask Joel to review the scaling and replacement of Slow before coding. Preserve the approved equal treatment of enemies. Check the combined armor resolver and aura interactions first if approved. Skill 8 follows Armorbreaker. Skill 3 remains paused under #976.
+The split shield and shrinking line follow the actual recipient. A gold trail and two metallic notes distinguish the shot and hit. Updated English and Spanish Journal, condition help, Archive, instructor metrics and HUD. The mark is transient and clears with other transient hero effects.
+
+**Integration.** This branch alone has no campaign enemy armor table. Do not invent a second armor formula. Combat installs before HeroCombat, which applies the percentage to the return value of enemyArmor. Preserve that order and the landed projectile hook when combining. If folding this directly into the armor resolver, remove the wrapper to avoid double application. Recheck auras, blocked hits, damage floors, rolling HP and status display in the complete candidate.
+
+**Evidence.** Eleven local test files passed including tests/ranger-armorbreaker.test.cjs and tests/ranger-piercing-arrow.test.cjs. Separate controlled probe with #975 at 5359b4db installed its armor, damage, rolling HP and leader methods after the ordinary #970 field opening, then the Ranger hook. Checked 32 shots across all ranks on ordinary Crown guards, Ringleaders, captains and Dark Lord fixtures. A nearby Ringleader added an aura after impact. Verified 24 follow-ups of 100 damage each from the hero, Soldier and pet against the reduced aura-adjusted armor and checked expiry. Full integration, live visual and listening review, earned play and phone testing remain open.
+
+## Next discussion — Ranger Skill 8
+
+No redesign approved. Hunter’s Salvo currently fires one 500% ranked Power arrow at up to three enemies, two arrows if isolated. Grand Hunt fires two 400% arrows at up to five, three arrows if isolated. Neither pierces. The selected enemy centers selection. Test casts at ranks 1 and 8 confirmed arrow counts with one, two and six eligible enemies. Discuss the role of tap first. Preserve Skill 3 under #976.
 
 ## Review order and acceptance
 
-1. Preserve Skills 1, 2, 4, 5, 6 and Piercing Arrow on tap. Review Skill 7 hold and Skill 8 one subject at a time. Return to Skill 3 once healing is settled. Check Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
+1. Preserve Skills 1, 2, 4, 5, 6 and 7. Review Skill 8 one subject at a time. Return to Skill 3 once healing is settled. Check Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
 2. Review Rogue from B1, including basic attacks and all eight pairs. Revisit the Skill 4 and 5 scaling exceptions, Charm and pity, overlapping songs, Weaken, Wither, criticals, preparation and companion interactions. Preserve the approved uncapped maximum-HP Wither budgets from Part Two. Sour Note deals 3–5% and Rotten Chorus 5–8% across ranks.
 3. For each class, prioritize usable skills, movement and distinct tactical choices. Leave fine damage tuning for playtesting unless Joel decides otherwise. Check automatic and assisted targeting only where applicable. Preserve explicit aim and avoid extra per-frame scans. Review the automatic attack and both forms of every skill in motion, then sound. Show implemented comparisons for acceptance. Reconcile the English and Spanish Journal, instructor lessons and rank previews, Archive, condition help and controls.
 
@@ -197,6 +201,6 @@ This draft starts on main at `3b41e4f85728caef5758113e762c24d5f3ea7006`. The dra
 
 - Paladin Part One #934 is complete through #959. Preserve the approved work.
 - Joel accepted Mage for this stage at [#957](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/957), dev.323, `a06f5019d414b9a0bf79d12e0eec392d793776b7`. Joel is coordinating its combined release separately. Preserve the shared six-second queue, assisted targeting including manual Hawk, independent automatic Hawk and Wither changes when integrated. Do not duplicate that branch here. The deeper Mage remake waits for class and enemy balancing.
-- At this checkpoint #975 e2439aa7 includes #965 via #951 (rolling HP, Slow, Dizzy, criticals, melee and touch controls), #951 armor and leader auras, and #969 physical arrows and sound. It does not yet include #970. Refresh the combined candidate before integration. Preserve its damage, targeting and presentation changes alongside the approved Ranger behavior.
+- At the earlier Piercing Arrow checkpoint #975 e2439aa7 includes #965 via #951 (rolling HP, Slow, Dizzy, criticals, melee and touch controls), #951 armor and leader auras, and #969 physical arrows and sound. It does not yet include #970. Refresh the combined candidate before integration. Preserve its damage, targeting and presentation changes alongside the approved Ranger behavior.
 - Gameplay checkpoint 17375d82 passed all seven applicable GitHub workflows. Four others were skipped. The earlier Pixi installation failure is historical. Controlled compatibility probes do not establish full combined gameplay, earned progression, audiovisual or device acceptance.
 - No merge, publication or player-facing update is authorized here. This draft does not own the combined release.

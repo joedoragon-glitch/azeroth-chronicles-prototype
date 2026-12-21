@@ -156,9 +156,9 @@
       ],
       [
         'Piercing Arrow',
-        'Line shot / single slowing shot',
+        'Line shot / Armorbreaker',
         'The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow.',
-        'Stronger defense-piercing arrow and slow',
+        'Armorbreaker pierces one enemy and reduces its armor for the whole company, including pets. Repeated hits refresh the duration. The reduction never stacks.',
       ],
       [
         'Hunter’s Salvo',
@@ -634,7 +634,10 @@
         add(tap, 'travel', 'Total flight distance', arrow.travel);
         add(tap, 'retained', 'Damage retained per hit', arrow.retained * 100, '%');
         damage(charge, advanced.damage);
-        add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
+        const spec = game.armorbreakerSpec(rank);
+        add(charge, 'armorReduction', 'Armor reduction', spec.percent, '%');
+        add(charge, 'duration', 'Armor reduction duration', spec.duration, 's');
+        add(charge, 'reach', 'Reach', game.heroSkillRange(7, true));
       }
     } else if (slot === 8) {
       for (const [f, cfg] of [

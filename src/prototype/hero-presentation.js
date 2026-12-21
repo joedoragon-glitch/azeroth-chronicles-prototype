@@ -122,7 +122,7 @@
       ],
       [
         ['Piercing Arrow', 'pierce', 'arrow'],
-        ['Charged Piercing Arrow', 'pierce', 'arrow'],
+        ['Armorbreaker', 'pierce', 'arrow'],
       ],
       [
         ["Hunter's Salvo", 'hunt', 'arrow'],
@@ -1159,6 +1159,12 @@
         ctx.globalAlpha *= 0.35;
         glyph(ctx, p.x, p.y - 12, 'shield', 6);
       } else {
+        if (f.armorBreak) {
+          ctx.save();
+          ctx.translate(p.x, p.y - 14);
+          splitShield(ctx, 3 + 9 * t);
+          ctx.restore();
+        }
         if (f.pierceIndex) {
           const a = screen({ x: f.x + f.directionX * 20, y: f.y + f.directionY * 20 });
           ctx.save();
@@ -1513,6 +1519,15 @@
         }
         ctx.restore();
       }
+      if (p.armorBreak) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#ffc672';
+        ctx.lineWidth = 2;
+        for (const side of [-1, 1]) line(ctx, {x:-23, y:side*5}, {x:5, y:0});
+        ctx.restore();
+      }
       if (p.shadowPin) {
         ctx.save();
         ctx.translate(q.x, q.y);
@@ -1817,7 +1832,36 @@
     }
     ctx.restore();
   }
+  function splitShield(ctx, gap) {
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      ctx.translate(gap, 0);
+      ctx.beginPath();
+      ctx.moveTo(0,-8); ctx.lineTo(7,-5); ctx.lineTo(6,3); ctx.lineTo(0,9);
+      ctx.lineTo(2,1); ctx.lineTo(-1,-1); ctx.closePath();
+      ctx.fillStyle = '#71371e';
+      ctx.fill();
+      ctx.strokeStyle = '#ffda85';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
   function statuses(ctx, screen, game, width, height, reduced = false) {
+    if (game._armorBreaks) for (const enemy of game._armorBreaks.keys()) {
+      const mark = game.activeArmorBreak(enemy);
+      if (!mark) continue;
+      const q = screen(enemy);
+      ctx.save();
+      ctx.translate(q.x + 19, q.y - 24);
+      splitShield(ctx, 2);
+      ctx.strokeStyle = '#ffda85';
+      ctx.lineWidth = 2;
+      const left = (mark.until - game.s.time) / mark.duration;
+      line(ctx, { x: -9, y: 12 }, { x: -9 + left * 18, y: 12 });
+      ctx.restore();
+    }
     // A short leaf trail follows only the distance traveled, including clipped leaps.
     if (game._vault && !reduced) {
       const v = game._vault, phase = v.elapsed / v.seconds;

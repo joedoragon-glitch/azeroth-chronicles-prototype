@@ -1608,8 +1608,10 @@
     'Aim range': 'Alcance al apuntar',
     'Total flight distance': 'Recorrido total',
     'Damage retained per hit': 'Daño que conserva tras cada impacto',
-    'Stronger defense-piercing arrow and slow':
-      'Flecha que atraviesa la defensa más fuerte y lentitud',
+    'Armorbreaker pierces one enemy and reduces its armor for the whole company, including pets. Repeated hits refresh the duration. The reduction never stacks.': 'Rompearmaduras perfora las defensas de un enemigo y reduce su armadura para toda la compañía, incluidas las mascotas. Cada nuevo impacto renueva la duración sin acumular la reducción.',
+    'Armorbreaker': 'Rompearmaduras',
+    'Armor reduction': 'Reducción de armadura',
+    'Armor reduction duration': 'Duración de la reducción de armadura',
     'Fire arrows at several foes': 'Dispara flechas a varios enemigos',
     'Grand Hunt: fire two arrows per foe': 'Grand Hunt: dispara dos flechas por enemigo',
     'When isolated, fire 2 normal or 3 charged arrows at one foe. No piercing.':
@@ -1761,7 +1763,7 @@
     "Repelling Shot": "Disparo Repulsivo",
     "Push / backward leap": "Empujón / salto hacia atrás",
     "Piercing Arrow": "Flecha Perforante",
-    "Line shot / single slowing shot": "Disparo en línea / ralentización de un objetivo",
+    "Line shot / Armorbreaker": "Disparo en línea / Rompearmaduras",
     "Hunter’s Salvo": "Salva del Cazador",
     "Multi-target / grand hunt": "Varios objetivos / Gran Cacería",
     "Bell burst / basic-damage refrain for Rogue and companions": "Campanada / mejora de los ataques básicos del grupo",
@@ -11914,9 +11916,11 @@
         (slot === 7 && h.class === 'ranger' && rank
           ? language === 'es'
             ? ' · Toca para atravesar hasta ' + game.piercingArrowTargets(rank) +
-              ' enemigos en línea. Cada impacto conserva el 70 % del daño anterior.'
+              ' enemigos en línea. Cada impacto conserva el 70 % del daño anterior. Mantén para usar Rompearmaduras. −' +
+              game.armorbreakerSpec(rank).percent + ' % durante ' + game.armorbreakerSpec(rank).duration + ' s.'
             : ' · Tap to pierce up to ' + game.piercingArrowTargets(rank) +
-              ' enemies in line. Each hit retains 70% of the previous damage.'
+              ' enemies in line. Each hit retains 70% of the previous damage. Hold for Armorbreaker. −' +
+              game.armorbreakerSpec(rank).percent + '% armor for ' + game.armorbreakerSpec(rank).duration + ' s.'
           : '') +
         (backlogLabel ? ' · ' + backlogLabel : '') +
         (language === 'es' ? ' · Abrir el menú o entrar al pueblo cancela la cola'

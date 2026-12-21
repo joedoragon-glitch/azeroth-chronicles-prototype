@@ -126,7 +126,7 @@ reset();
 const original=make('original',160),extra=make('extra',310);
 assert(g.cast(7,original.id,true));
 finish(.05);
-assert(original.slow && extra.hp===extra.maxHp);
+assert(!original.slow && g.activeArmorBreak(original) && extra.hp===extra.maxHp && !g.activeArmorBreak(extra));
 assert(g.skillReady(7,false));
 reset();
 let rolls=0;
@@ -164,5 +164,5 @@ for(const e of impacts())sound.effect(e);
 assert.deepEqual(played.filter(([op,note])=>op==='tone' && note>70).map(x=>x[1]),[81,78]);
 const description=Skills.describe(g,7,8).tap.effect;
 assert(Archive.translateArchive('Tap Piercing Arrow. '+description+
-  ' Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for one stronger piercing hit with Slow.').includes('70 %'));
+  ' Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for Armorbreaker. One piercing hit reduces armor by 30–65% for 4–5.4 s. The whole company benefits.').includes('70 %'));
 console.log('PASS 32 rank/frame combinations, physical order, lead, cover, protection, charge, critical, Canvas, sound and Spanish');

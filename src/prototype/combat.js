@@ -1428,6 +1428,7 @@
         return f.remaining > 1e-8;
       }
       updateProjectiles(dt) {
+        if (this._armorBreaks) this.expireArmorBreaks();
         const hero = this.hero,
           zone = this.zoneId,
           deaths = this.s.statistics.deaths;
@@ -1814,6 +1815,7 @@
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
             if (p.cancelledChargedOpener) continue;
+            if (landed && p.armorBreak) this.applyArmorBreak(victim, p.armorBreak);
             if (landed && p.shadowPin) this.pinShadow(victim, p.shadowPin);
             if (landed && p.thread) this.bindSilverThread(p, victim, contactPoint);
             if (landed && p.basicComboFinisher)
@@ -1858,6 +1860,7 @@
               effect: p.effect,
               slot: p.slot,
               ...(seeker && landed ? { wound } : {}),
+              ...(p.armorBreak && landed ? { armorBreak: true } : {}),
               x: contactPoint.x,
               y: contactPoint.y,
               target: victim.id,

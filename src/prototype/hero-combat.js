@@ -23,7 +23,39 @@
     // area geometry, critical keys or cooldowns before that class is authored.
     // The fourth class intentionally remains blocked until its combat ships.
     const implementedHeroCombatClasses = new Set(['paladin', 'mage', 'ranger']);
+    // Combat installs first. Apply the reduction after the campaign's live
+    // armor and aura calculation, without importing its tables into older builds.
+    const campaignArmor = Campaign.prototype.enemyArmor;
+    if (campaignArmor) Campaign.prototype.enemyArmor = function (enemy) {
+      const armor = campaignArmor.call(this, enemy);
+      return this._armorBreaks ? this.armorAfterBreak(enemy, armor) : armor;
+    };
     class HeroCombat {
+      armorbreakerSpec(rank) {
+        const cfg = R.heroTactics.ranger.armorbreaker;
+        return { percent: cfg.percent + cfg.percentStep * (rank - 1),
+          duration: cfg.duration + cfg.durationStep * (rank - 1) };
+      }
+      activeArmorBreak(enemy) {
+        const mark = this._armorBreaks?.get(enemy);
+        return mark && mark.zone === this.zoneId && mark.until > this.s.time + 1e-8 &&
+          enemy.hp > 0 && enemy.hpTarget !== 0 && !enemy.neutral &&
+          !this.attackResetProtected(enemy) ? mark : null;
+      }
+      armorAfterBreak(enemy, armor) {
+        const mark = this.activeArmorBreak(enemy);
+        return mark ? armor * (100 - mark.percent) / 100 : armor;
+      }
+      applyArmorBreak(enemy, spec) {
+        if (enemy.hp <= 0 || enemy.hpTarget === 0 || enemy.neutral || this.attackResetProtected(enemy)) return;
+        this._armorBreaks ||= new Map();
+        this._armorBreaks.set(enemy, { ...spec, zone: this.zoneId, until: this.s.time + spec.duration });
+      }
+      expireArmorBreaks() {
+        for (const enemy of this._armorBreaks.keys())
+          if (!this.activeArmorBreak(enemy)) this._armorBreaks.delete(enemy);
+        if (!this._armorBreaks.size) delete this._armorBreaks;
+      }
       shadowPinDuration(rank) {
         const cfg = R.heroTactics.ranger.pin;
         return cfg.seconds + cfg.step * (rank - 1);
@@ -920,9 +952,8 @@
           if (hero.class === 'mage')
             return this.castMageChain(target, scale, steps, power, true, encountersAtStart, criticalReceipt);
           if (hero.class === 'ranger') {
-            launch(target, power * cfg.damage * scale, 'arrow', {
-              piercing: true,
-              slow: this.criticalHeroValue(criticalReceipt, cfg.slow + cfg.slowStep * steps, 'slowDuration'),
+            launch(target, this.criticalHeroValue(criticalReceipt, power * cfg.damage * scale, 'damage'), 'arrow', {
+              piercing: true, armorBreak: this.armorbreakerSpec(rank),
             });
           } else {
             let hits = 0;
@@ -1740,6 +1771,7 @@
         delete this._threads;
         delete this._tired;
         delete this._threadMotion;
+        delete this._armorBreaks;
         delete this._shadowPins;
         this._heroSkillEffects = [];
       }

@@ -80,7 +80,7 @@
       ['damage', 'damage'], ['damage', 'damage'],
       ['healAmount', 'healAmount'], ['hasteDuration', 'hasteDuration'],
       ['damage', 'slowDuration'], ['pushDistance', 'damage'],
-      ['damage', 'slowDuration'], ['damage', 'damage'],
+      ['damage', 'damage'], ['damage', 'damage'],
     ],
   });
   for (const [cls, skills] of Object.entries(heroSkills)) {
