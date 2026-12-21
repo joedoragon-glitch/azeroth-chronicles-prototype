@@ -19,13 +19,13 @@
         action: {}, key, domain: 'world', released: true, bonuses: { worldModifier },
       });
     }
-    function release(game, key, source, auraChance) {
+    function release(game, key, source, auraChance, supportClock) {
       const def = Levels.ACTIONS[key];
       if (!def || def.group !== 'world')
         throw Error('Unknown native World critical action: ' + key);
       if (!game?.s || typeof source !== 'string' || !source)
         throw Error('World action needs real campaign and actor');
-      const sample = game.consumeControlRoll?.(source, key) ?? reserve(game, key, source, auraChance);
+      const sample = game.consumeControlRoll?.(source, key, supportClock) ?? reserve(game, key, source, auraChance);
       // The UI owns a bounded actor-following !, not any combat consequence.
       // Do not record cosmetic events in saved combat statistics.
       if (sample.critical && Array.isArray(game.effects))

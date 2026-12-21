@@ -1795,7 +1795,7 @@
             // Only real, not-ready enemy cooldowns receive finite debt. No
             // fabricated timers or globally delayed boss phase transitions.
             for (const key of ['cd', 'specialCd', 'summonCd',
-              'healCd', 'supportHealCd']) {
+              'healCd', 'supportHealCd', 'areaHealCd']) {
               if (Number.isFinite(e[key]) && e[key] > 0)
                 e[key] = Math.min(1e6, e[key] + effectForm.debt);
             }

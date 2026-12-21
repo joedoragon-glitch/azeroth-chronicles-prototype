@@ -84,7 +84,7 @@
   // No tactical search frontier is serialized or allowed to grant a regroup.
   const tacticalRogueRouteSearches = new WeakMap();
   const tacticalExtendedRouteSearches = new WeakMap();
-  // Per-caster leader-heal cadence is independent of buffed ordinary casts.
+  // Only captain casters retain an independent leader-treatment clock.
   // Runtime-only WeakMap: no additional fields on saved enemy actors.
   const enemyLeaderHealRecovery = new WeakMap();
   // The independent captain self-heal cooldown must survive this pilot.
@@ -557,23 +557,76 @@
     enemyHealLeader(u) {
       return !!(u && (u.type === 'boss' || u.captain || u.roomCaptain || u.fieldCaptain));
     }
+    // Re-evaluate after every release. Count only healing still due, so
+    // the next healer can spend its cast on someone else.
+    enemyProjectedHealth(u) {
+      return this.targetHp(u) + (u.areaHeal?.remaining || 0) +
+        (u.supportHeal?.remaining || 0) + (u.hybridSelfHeal?.remaining || 0);
+    }
+    enemyTriageRank(u) {
+      if (u.type === 'boss') return 1;
+      if (this.enemyHealLeader(u)) return 2;
+      if (u.form === 'ringleader') return this.enemyHealProfile(u) ? 0 : 3;
+      return 4;
+    }
+    enemyTriageThreshold(u) {
+      const t = R.enemySupportHealing.triage;
+      return this.enemyHealLeader(u) || u.form === 'ringleader' ? t.leader : t.ordinary;
+    }
     enemyNeedsSupportHeal(u, healer = null) {
       const cfg = R.enemySupportHealing;
-      // A wounded ordinary monster is an eligible patient for any ordinary
-      // ranged healer, including one from a different species or pack.
-      // Bosses/captains keep their original 75% / regroup 90% threshold.
-      if (
-        healer &&
-        !this.enemyHealLeader(u) &&
-        (!this.enemyHealLeader(healer) ||
-          (healer.type !== 'boss' && (healer.captain || healer.roomCaptain)))
-      )
+      if (healer && !this.enemyHealLeader(healer)) {
+        if (u.hp <= 0 || !(u.maxHp > 0) || (u.type === 'boss' && !u.aggro)) return false;
+        if (!healer.aggro && !u.aggro && this.enemyHealLeader(u))
+          return this.enemyProjectedHealth(u) <= cfg.captain.threshold * u.maxHp;
+        const limit = healer.aggro || u.aggro
+          ? this.enemyTriageThreshold(u) : 1;
+        return this.enemyProjectedHealth(u) < u.maxHp * limit;
+      }
+      if (healer && healer.type !== 'boss' && !this.enemyHealLeader(u))
         return u.hp > 0 && u.maxHp > 0 && this.targetHp(u) < u.maxHp;
       if (healer && healer.type !== 'boss' && u.type !== 'boss' && this.enemyHealLeader(u))
         return u.hp > 0 && this.targetHp(u) / u.maxHp <= cfg.captain.threshold;
       return (
         this.targetHp(u) / u.maxHp <= (this.tacticalRogueRegroup(u) ? cfg.regroupThreshold : cfg.threshold)
       );
+    }
+    enemyTriageOrder(a, b) {
+      return this.enemyTriageRank(a) - this.enemyTriageRank(b) ||
+        this.targetHp(a) / a.maxHp - this.targetHp(b) / b.maxHp || this.idOrder(a, b);
+    }
+    enemyRangedPatients(e, singleReady, areaReady) {
+      const cfg = R.enemySupportHealing, group = [];
+      let trigger = false, patient = null;
+      for (const u of this.liveZone().enemies) {
+        if (u.hp <= 0 || u.returning || this.targetHp(u) >= u.maxHp ||
+            (u.type === 'boss' && !u.aggro)) continue;
+        const gap = dist(e, u),
+          area = areaReady && !u.areaHeal && gap <= cfg.area.range,
+          single = singleReady && !u.supportHeal && gap <= cfg.range && this.enemyNeedsSupportHeal(u, e);
+        if (!(area || single) || (u !== e && (!this.enemyHealTeammate(e, u) || !this.line(e, u)))) continue;
+        if (area) {
+          group.push(u);
+          const limit = u.type === 'boss' ? cfg.area.bossThreshold : this.enemyTriageThreshold(u);
+          if (this.enemyProjectedHealth(u) <= limit * u.maxHp) trigger = true;
+        }
+        if (single && (!patient || this.enemyTriageOrder(u, patient) < 0)) patient = u;
+      }
+      // Never chase for an area pulse. Reassess single support next tick.
+      return { area: trigger, targets: trigger ? group : patient ? [patient] : [] };
+    }
+    enemyLeaderPatients(e, allyReady, selfReady, leaderRecovery) {
+      const cfg = R.enemySupportHealing;
+      const inReach = (u) => u.hp > 0 && this.targetHp(u) < u.maxHp && !u.supportHeal &&
+        dist(e, u) <= cfg.range && (e === u || this.line(e, u));
+      const targets = allyReady ? this.liveZone().enemies.filter((u) =>
+        this.enemyHealTeammate(e, u) && inReach(u) && this.enemyNeedsSupportHeal(u, e) &&
+        !(leaderRecovery > 0 && this.enemyHealLeader(u))) : [];
+      const dedicated = e.type === 'boss' &&
+        (R.bossRecovery[e.family] || R.vitalitySiphon.bossFamilies.includes(e.family) || e.family === 'mire');
+      if (selfReady && !dedicated && (e.type === 'boss' || e.captain || e.roomCaptain) &&
+          inReach(e) && this.targetHp(e) / e.maxHp <= cfg.threshold) targets.push(e);
+      return targets;
     }
     enemySupportHeal(e) {
       const cfg = R.enemySupportHealing,
@@ -582,9 +635,8 @@
         ordinaryHealer = !this.enemyHealLeader(e),
         allyReady = (e?.supportHealCd || 0) <= 0,
         selfReady = !captainHealer || (captainSelfHealRecovery.get(e) || 0) <= 0,
-        // Leader eligibility is a separate ten-second clock for every caster.
-        // The short ordinary-ally cast never refreshes another leader early.
-        leaderRecovery = ordinaryHealer || captainHealer ? enemyLeaderHealRecovery.get(e) || 0 : 0;
+        areaReady = ordinaryHealer && e?.form === 'ringleader' && !(e.areaHealCd > 0),
+        leaderRecovery = captainHealer ? enemyLeaderHealRecovery.get(e) || 0 : 0;
       if (
         !skill ||
         !this.enemyHealingActor(e) ||
@@ -595,43 +647,13 @@
         e.motion ||
         e.telegraph ||
         e.rangedAim ||
-        (!captainHealer && !allyReady) ||
+        (!captainHealer && !allyReady && !areaReady) ||
         (captainHealer && !allyReady && !selfReady)
       )
         return false;
-      const inReach = (u) =>
-          u.hp > 0 &&
-          this.targetHp(u) < u.maxHp &&
-          !u.supportHeal &&
-          dist(e, u) <= cfg.range &&
-          (e === u || this.line(e, u)),
-        injured = allyReady
-          ? this.liveZone().enemies.filter(
-              (u) =>
-                this.enemyHealTeammate(e, u) &&
-                inReach(u) &&
-                this.enemyNeedsSupportHeal(u, e) &&
-                !(
-                  (ordinaryHealer || captainHealer) &&
-                  this.enemyHealLeader(u) &&
-                  leaderRecovery > 0
-                ),
-            )
-          : [],
-        // Existing boss self-recovery, vitality siphon and mud recovery remain
-        // authoritative: support must never duplicate them.
-        establishedBossRecovery =
-          e.type === 'boss' &&
-          (Boolean(R.bossRecovery[e.family]) ||
-            R.vitalitySiphon.bossFamilies.includes(e.family) ||
-            e.family === 'mire'),
-        selfAllowed =
-          (e.type === 'boss' && !establishedBossRecovery) ||
-          e.captain ||
-          e.roomCaptain ||
-          (e.form === 'ringleader' && !e.hybrid),
-        self = selfReady && selfAllowed && inReach(e) && this.targetHp(e) / e.maxHp <= cfg.threshold ? e : null,
-        targets = self ? [...injured, self] : injured;
+      const { targets, area } = ordinaryHealer
+        ? this.enemyRangedPatients(e, allyReady, areaReady)
+        : { targets: this.enemyLeaderPatients(e, allyReady, selfReady, leaderRecovery), area: false };
       if (!targets.length) return false;
       const multiplier = this.enemyHealMultiplier(e);
       let healed = 0,
@@ -641,21 +663,19 @@
         leaderTreated = false;
       for (const target of targets) {
         const leader = this.enemyHealLeader(target),
-          // Captains are now as effective as ordinary ranged monsters when
-          // healing ordinary allies. Their own HP and other leaders retain
-          // the original 5%-over-five-seconds budget.
+          // Captain casters keep their faster ordinary-ally area recovery.
           // A captain patient receives half its missing HP from another
           // healer, never the boss's 5%-of-max budget or the ordinary full heal.
           // Self-recovery remains a separate 5%-of-max captain clock.
           captainRecipient =
             leader && target.type !== 'boss' && target !== e && (ordinaryHealer || captainHealer),
           buffed = !leader && (ordinaryHealer || captainHealer),
-          duration = buffed
-            ? cfg.ordinary.duration
+          duration = area ? cfg.area.duration : buffed
+            ? (captainHealer ? cfg.captainAllyDuration : cfg.ordinary.duration)
             : captainRecipient
               ? cfg.captain.duration
               : cfg.duration,
-          amount = buffed
+          amount = area ? target.maxHp * cfg.area.fraction : buffed
             ? target.maxHp - this.targetHp(target)
             : captainRecipient
               ? (target.maxHp - this.targetHp(target)) * cfg.captain.missingFraction
@@ -664,8 +684,9 @@
         // The first actual eligible treatment commits the whole cast.
         // A single immutable World decision is shared by every original
         // recipient; neither another recipient nor an HoT tick rerolls.
-        if (healed === 0) criticalReceipt = this.worldCriticalRelease(e, 'heal');
-        target.supportHeal = {
+        if (healed === 0)
+          criticalReceipt = this.worldCriticalRelease(e, 'heal', undefined, area ? 'areaHealCd' : 'supportHealCd');
+        target[area ? 'areaHeal' : 'supportHeal'] = {
           source: e.id,
           skill,
           remaining: amount,
@@ -674,14 +695,14 @@
           // wounded while idle, enter combat, or leave combat mid-treatment.
           // Captain-origin ordinary healing likewise finishes without aggro.
           allowIdle:
-            buffed ||
+            (area && target.type !== 'boss') || buffed ||
             (target.type !== 'boss' &&
               (captainHealer || !!(target.captain || target.roomCaptain || target.fieldCaptain))),
         };
         if (target === e) selfTreated = true;
         else {
           allyTreated = true;
-          if (leader && (ordinaryHealer || captainHealer)) leaderTreated = true;
+          if (leader && captainHealer) leaderTreated = true;
         }
         healed++;
         this.event('heal', {
@@ -706,18 +727,18 @@
       if (!healed) return false;
       // Treating allies never spends the captain's independent self clock.
       // Healing only self never spends its ordinary-ally support clock.
-      if (allyTreated) {
+      if (area) e.areaHealCd = cfg.area.cooldown;
+      else if (allyTreated) {
         e.supportHealCd = ordinaryHealer || captainHealer ? cfg.ordinary.cooldown : cfg.cooldown;
         if (leaderTreated) enemyLeaderHealRecovery.set(e, cfg.cooldown);
       }
-      if (selfTreated) {
+      if (!area && selfTreated) {
         if (captainHealer) captainSelfHealRecovery.set(e, cfg.cooldown);
         else if (!allyTreated)
           e.supportHealCd = ordinaryHealer ? cfg.ordinary.cooldown : cfg.cooldown;
       }
       e.noProgress = 0;
-      if (e.type === 'boss' || e.captain || e.roomCaptain || e.form === 'ringleader')
-        this.say(e.name + ' uses ' + skill + ' in an area.');
+      if (area || !ordinaryHealer) this.say(e.name + ' uses ' + skill + ' in an area.');
       return true;
     }
     // Hybrid self-recovery is independent of incoming ranged ally healing.
@@ -800,6 +821,8 @@
         !cfg ||
         !this.enemyHealProfile(e) ||
         !this.enemyHealingActor(e) ||
+        this.peace ||
+        this.rogueEnemySilenced(e) ||
         e.returning ||
         this.mageSilenceActive(e) ||
         e.motion ||
@@ -808,22 +831,23 @@
         (e.supportHealCd || 0) > 0
       )
         return false;
-      const leaderRecovery = enemyLeaderHealRecovery.get(e) || 0;
+      const rangedSupport = !this.enemyHealLeader(e), leaderRecovery = enemyLeaderHealRecovery.get(e) || 0;
       const ally = this.liveZone()
         .enemies.filter(
           (u) =>
             this.enemyHealTeammate(e, u) &&
             !u.supportHeal &&
             this.enemyNeedsSupportHeal(u, e) &&
-            !(this.enemyHealLeader(u) && !this.enemyHealLeader(e) && leaderRecovery > 0) &&
+            !(this.enemyHealLeader(u) && leaderRecovery > 0) &&
             (e.aggro ||
               !!this.tacticalRogueRegroup(u) ||
               (!this.enemyHealLeader(e) &&
                 (!this.enemyHealLeader(u) || u.captain || u.roomCaptain || u.fieldCaptain))) &&
-            dist(e, u) > cfg.range &&
-            dist(e, u) <= cfg.range + 210,
+            dist(e, u) <= cfg.range + 210 &&
+            (dist(e, u) > cfg.range || (rangedSupport && !this.line(e, u))),
         )
-        .sort((a, b) => this.targetHp(a) / a.maxHp - this.targetHp(b) / b.maxHp || this.idOrder(a, b))[0];
+        .sort((a, b) => rangedSupport ? this.enemyTriageOrder(a, b) :
+          this.targetHp(a) / a.maxHp - this.targetHp(b) / b.maxHp || this.idOrder(a, b))[0];
       // The previous full-route feasibility check duplicated follow()'s
       // route, causing the measured Treasury healer frame spike.
       // A pending bounded path is not a failed support attempt.
@@ -834,15 +858,15 @@
         ally,
         160 * this.slowMovementFactor(e) * this.mountedMovementFactor(e) * this.nightTempo(),
         dt,
-        cfg.range - 25,
+        dist(e, ally) <= cfg.range ? 12 : cfg.range - 25,
         'support-approach',
       );
       if (dist(before, e) <= 0.1) return advancing;
       e.noProgress = 0;
       return true;
     }
-    advanceEnemySupportHeal(e, dt) {
-      const h = e.supportHeal;
+    advanceEnemySupportHeal(e, dt, key = 'supportHeal') {
+      const h = e[key];
       if (!h) return;
       if (
         this.peace ||
@@ -856,7 +880,7 @@
         !Number.isFinite(e.hp) ||
         e.hp <= 0
       ) {
-        delete e.supportHeal;
+        delete e[key];
         return;
       }
       const step = Math.min(dt, h.seconds),
@@ -864,7 +888,7 @@
       if (amount > 0) this.healHp(e, amount * this.rogueEnemyHealingFactor(e));
       h.remaining = Math.max(0, h.remaining - Math.max(0, amount));
       h.seconds = Math.max(0, h.seconds - step);
-      if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e.supportHeal;
+      if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e[key];
     }
     event(type, data = {}) {
       if (type === 'companionSkill' && this.s.mode === 'developer')
@@ -6786,7 +6810,7 @@
         state.holdRemaining = 12;
         this.tacticalRecruitRegroupAllies(e, state, target);
         // Use the shelter actually reached while an ally's restorative pulses are running.
-        if (e.supportHeal && this.tacticalRogueWounded(e) && dist(target, e) > 180) {
+        if ((e.supportHeal || e.areaHeal) && this.tacticalRogueWounded(e) && dist(target, e) > 180) {
           e.noProgress = 0;
           return true;
         }
@@ -7898,6 +7922,8 @@
           // deterministic non-healer simulation: don't create idle cooldown
           // fields for every monster during each ordinary combat tick.
           if ((e.supportHealCd || 0) > 0) e.supportHealCd = this.controlTick(e, 'supportHealCd', e.supportHealCd, recovery, dt);
+          if (e.areaHealCd > 0)
+            e.areaHealCd = this.controlTick(e, 'areaHealCd', e.areaHealCd, recovery, dt);
           if ((e.hybridSelfHealCd || 0) > 0)
             e.hybridSelfHealCd = this.controlTick(e, 'hybridSelfHealCd', e.hybridSelfHealCd, recovery, dt, false);
           const leaderHealCd = enemyLeaderHealRecovery.get(e) || 0;
@@ -7914,9 +7940,11 @@
           }
           if (e.hp > 0) this.tickRogueEnemyDot(e, dt);
           if (e.hp > 0 && e.supportHeal) this.advanceEnemySupportHeal(e, dt);
+          if (e.hp > 0 && e.areaHeal) this.advanceEnemySupportHeal(e, dt, 'areaHeal');
           if (e.hybridSelfHeal) this.advanceHybridSelfHeal(e, dt);
         } else {
           if (e.supportHeal) delete e.supportHeal;
+          if (e.areaHeal) delete e.areaHeal;
           if (e.hybridSelfHeal) delete e.hybridSelfHeal;
         }
         if (e.hp <= 0) {
@@ -8731,6 +8759,8 @@
         e.maxHp = e.baseHp;
       }
       delete e.supportHeal;
+      delete e.areaHeal;
+      delete e.areaHealCd;
       delete e.hybridSelfHeal;
       e.hybridSelfHealCd = 0;
       e.supportHealCd = 0;
@@ -9021,7 +9051,7 @@
         !e.family &&
         !e.owner &&
         !(e.respawn > 0) &&
-        !e.supportHeal;
+        !e.supportHeal && !e.areaHeal;
       if (!z.enemies.some(disposable)) return 0;
       const commander = z.enemies.some(
         (e) =>
@@ -9047,6 +9077,7 @@
         if (u !== this.hero || u.order?.type === 'skill-approach') retain(u.order?.id);
         retain(u.targetId);
         retain(u.supportHeal?.source);
+        retain(u.areaHeal?.source);
         retain(u.telegraph?.targetId);
         retain(u.rangedAim?.targetId);
       }

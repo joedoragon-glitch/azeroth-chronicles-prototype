@@ -1,5 +1,11 @@
 # Development state
 
+## Enemy healing draft · dev.326 · 21 December 2026
+
+#976 builds on #975 at `5359b4db`, including immediate ranged fire. This is a separate unpublished integration input. Refresh generated outputs against the final combined tree. No deployment or device acceptance is implied.
+
+Ordinary ranged healers count pending recovery against destination HP. They check healing Ringleaders, bosses, captains, other Ringleaders, then regulars and guardians. Lowest HP fraction wins within a rank. In combat, the single requires below 60% for ordinary troops or below 70% for leaders. Idle ordinary troops may be topped off. Preserve the idle captain gate and combat-only boss treatment. The group trigger is inclusive at 90% for bosses, 70% for other leaders and 60% for ordinary troops. Cast it first, then reassess the single. No duplicate pulse of the same kind. Healing wins the next free action before a basic shot. Retain independent Hybrid Recovery, the existing captain and boss caster profiles and hostile-only line of sight. See [combat conditions](COMBAT_CONDITIONS_V09.md) for amounts.
+
 ## Combined development draft · dev.325 · 21 December 2026
 
 Use `release/combined-dev325-20261221` for the first group of passing inputs. The individual build numbers and release instructions below describe their original branches. Dev.316 remains live. This is preparation only. No merge to main, Pages deployment or PWA update is authorized.
@@ -405,8 +411,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.325 -->
-**Current code/build version:** `0.9.1+snapshot.dev.325` — combined development draft, unpublished.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.326 -->
+**Current code/build version:** `0.9.1+snapshot.dev.326` — enemy healing draft, unpublished.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -432,8 +438,8 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.325 draft** | Seven inputs listed above, based on main `3b41e4f8`. |
-| Build/cache version | **`0.9.1+snapshot.dev.325`** — unpublished | Keep the candidate separate from the live build. |
+| Source | **dev.326 draft** | #976 over #975 at `5359b4db`. |
+| Build/cache version | **`0.9.1+snapshot.dev.326`** — unpublished | Keep the candidate separate from the live build. |
 | Focused automation | **Combined draft** | Use the checks for the current combined commit. |
 | GitHub Pages publication | **dev.316 deployment verified** | [Pages run](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50525011251) and public response checks. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |

@@ -62,8 +62,9 @@ for (const mode of ['normal', 'nightmare']) {
   near(jaw.hp, jaw.maxHp * 0.22, mode + ': no hidden second recovery');
 
   // The existing wardens heal an engaged captain as well as an idle captain.
-  jaw.hp = jaw.maxHp * 0.82;
+  jaw.hp = jaw.maxHp * 0.62;
   g.engage(jaw, true, false);
+  jaw.telegraph = { kind: "circle", timer: 2, radius: 30, x: jaw.x, y: jaw.y }; // Isolate guard aid from self-healing.
   advance(g, 1);
   assert(healingEvents(g, jaw, new Set(ranged.map((u) => u.id))).length > 0,
     mode + ': active March guardian heals its engaged captain');
@@ -79,11 +80,11 @@ for (const mode of ['normal', 'nightmare']) {
   const nearGuard = ranged.find((u) =>
     distance(u, dread) <= support.range && g.line(u, dread));
   assert(nearGuard, mode + ': a native Dreadmaw warden can treat its captain');
-  // A busy ranged guard cannot interrupt a committed aim to heal.
+  // A busy ranged guard cannot interrupt a legacy committed aim to heal.
   dread.hp = dread.maxHp * 0.82;
   nearGuard.rangedAim = { timer: 1.4, total: 1.4,
     x: g.hero.x, y: g.hero.y, targetId: 'hero' };
-  assert(!g.enemySupportHeal(nearGuard), mode + ': committed aiming prevents instant heal');
+  assert(!g.enemySupportHeal(nearGuard), mode + ': legacy legacy aiming prevents instant heal');
   nearGuard.rangedAim = null;
   assert(g.enemySupportHeal(nearGuard), mode + ': guard casts after aim is cleared');
   assert(dread.supportHeal && dread.supportHeal.remaining > 0,
@@ -112,22 +113,22 @@ for (const mode of ['normal', 'nightmare']) {
   // Broodward: four live summons suppress normal incoming damage; removing
   // brood progressively restores vulnerability. Never rebalance that here.
   dread.hp = dread.maxHp;
-  const p0 = dread.hp;
+  const p0 = g.targetHp(dread);
   g.damage(dread, 160, 'hero');
-  near(dread.hp, p0, mode + ': full Broodward prevents ordinary attack damage');
+  near(g.targetHp(dread), p0, mode + ': full Broodward prevents ordinary attack damage');
   brood[0].hp = 0;
-  const p1 = dread.hp;
+  const p1 = g.targetHp(dread);
   g.damage(dread, 160, 'hero');
-  assert(dread.hp < p1, mode + ': defeating one brood breaks perfect immunity');
-  const threeBroodDamage = p1 - dread.hp;
+  assert(g.targetHp(dread) < p1, mode + ': defeating one brood breaks perfect immunity');
+  const threeBroodDamage = p1 - g.targetHp(dread);
   for (const u of brood) u.hp = 0;
-  const p2 = dread.hp;
+  const p2 = g.targetHp(dread);
   g.damage(dread, 160, 'hero');
-  assert(p2 - dread.hp > threeBroodDamage,
+  assert(p2 - g.targetHp(dread) > threeBroodDamage,
     mode + ': removing all brood increases normal vulnerability');
   console.log('SPECIALIST Dreadmaw/' + mode + ': opening 3 melee + 1 ranged, ' +
     'Broodward damage at 4/3/0=' +
-    [0, threeBroodDamage.toFixed(2), (p2 - dread.hp).toFixed(2)].join('/'));
+    [0, threeBroodDamage.toFixed(2), (p2 - g.targetHp(dread)).toFixed(2)].join('/'));
 }
 
 // Grafting: real four summoned broodlings recover all of their missing HP
@@ -166,7 +167,8 @@ for (const mode of ['normal', 'nightmare']) {
 const responseTimes = {};
 for (const state of ['ready', 'aiming', 'defeated']) {
   const { g, captain: dread, ranged } = nativeRoom('supply-crown', 'normal', true);
-  dread.hp = dread.maxHp * 0.82;
+  dread.hp = dread.maxHp * 0.62;
+  dread.telegraph = { kind: "circle", timer: 2, radius: 30, x: dread.x, y: dread.y };
   dread.idleWanderWait = 1000;
   const inner = ranged.find((u) =>
     distance(u, dread) < support.range && g.line(u, dread));
@@ -217,9 +219,9 @@ for (const id of ['supply-vale', 'supply-march', 'supply-highlands', 'supply-cro
   let incoming = 0;
   for (let frame = 0; frame < 80; frame++) {
     if (frame % 10 === 0 && captain.hp > 0) {
-      const prior = captain.hp;
+      const prior = g.targetHp(captain);
       g.damage(captain, 18, 'hero');
-      incoming += Math.max(0, prior - captain.hp);
+      incoming += Math.max(0, prior - g.targetHp(captain));
     }
     advance(g);
     if (g.s.challenge.pending || g.s.challenge.gameOver) break;

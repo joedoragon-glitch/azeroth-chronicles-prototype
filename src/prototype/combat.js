@@ -24,6 +24,7 @@
       'summonCd',
       'healCd',
       'supportHealCd',
+      'areaHealCd',
       'hybridSelfHealCd', // Existing independent hybrid self-heal timer.
       'anastylosisCd',
       'sabotageCd',
@@ -875,7 +876,7 @@
         (u.controlRolls ||= {})[key] = { critical, chance };
         return critical;
       }
-      consumeControlRoll(source, action) {
+      consumeControlRoll(source, action, supportClock = 'supportHealCd') {
         const world = action.startsWith('world/');
         const u = source === 'hero' ? this.hero :
           (world ? this.zone().enemies : this.s.party).find(x => x.id === source);
@@ -887,7 +888,7 @@
             (move.endsWith('-tap') ? 'tap' : 'hold') + (parseInt(move, 10) - 1);
         } else if (world) {
           key = action.includes('/basic/') ? 'cd' :
-            action.includes('/support/') ? 'supportHealCd' :
+            action.includes('/support/') ? supportClock :
             action.includes('/rogue/') ? 'rogue' :
             u.type === 'boss' ? 'cd' : 'specialCd';
         } else {

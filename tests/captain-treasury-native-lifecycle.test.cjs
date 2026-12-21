@@ -89,7 +89,7 @@ console.log('PASS native Treasury/legacy roster checks across eight mode/room co
 
 // Real, unmocked idle update ticks: a wounded captain above its independent
 // 75% self-heal gate must obtain ranged-guardian treatment below the 90%
-// provisional captain-recipient gate. No fake line() or zone() overrides.
+// idle captain-recipient gate. No fake line() or zone() overrides.
 for (const mode of ['normal', 'nightmare']) {
   for (const id of ['supply-vale', 'supply-march', 'supply-highlands', 'supply-crown']) {
     const { game, captain, ranged } = nativeRoom(id, mode);
@@ -162,7 +162,7 @@ for (const id of ['supply-vale', 'supply-march']) {
   assert(game.route(distant, captain).length > 0,
     id + ': outer ranged guardian has a collision-safe approach path');
   const start = { x: distant.x, y: distant.y };
-  tick(game, 1);
+  for (let i = 0; i < 30 && Math.hypot(distant.x - start.x, distant.y - start.y) <= 0.1; i++) tick(game, 1);
   assert(Math.hypot(distant.x - start.x, distant.y - start.y) > 0.1,
     id + ': idle ranged lookout begins to approach the wounded captain');
   assert(!distant.aggro, id + ': healing approach does not engage hero');
@@ -175,7 +175,7 @@ for (const id of ['supply-vale', 'supply-march']) {
 }
 
 // Two *native* command-side ranged guardians can sequentially support one
-// captain on separate leader-eligibility clocks, without stacking the effect.
+// captain on separate single-target clocks, without stacking the effect.
 {
   const { game, captain, ranged } = nativeRoom('supply-vale', 'normal');
   captain.hp = captain.maxHp * 0.5;
@@ -190,7 +190,7 @@ for (const id of ['supply-vale', 'supply-march']) {
   assert(!game.enemySupportHeal(second), 'second guard cannot stack over active pulse');
   game.advanceEnemySupportHeal(captain, 5);
   assert(!captain.supportHeal, 'first pulse finishes before second guard');
-  assert(game.enemySupportHeal(second), 'different native guard has independent leader clock');
+  assert(game.enemySupportHeal(second), 'different native guard has independent single-target clock');
   assert(captain.supportHeal.remaining > 0, 'second native guard creates its own pulse');
   assert(!game.enemySupportHeal(first), 'first native guard still recovering');
   game.advanceEnemySupportHeal(captain, 5);

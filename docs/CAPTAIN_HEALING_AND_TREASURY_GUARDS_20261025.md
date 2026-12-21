@@ -1,5 +1,7 @@
 # Captain healing and Treasury ranged support — decision and implementation record
 
+> Historical decision record. On the #976 draft, ordinary ranged guards and Ringleaders use one 7s single-target cooldown for all ranks. They treat an engaged captain below 70% and retain the idle captain gate at 90% or less. Captain recipients still recover half their missing HP. A Ringleader’s independent 400-unit group heal can also restore 10% max. The original captain caster and personal recovery rules below remain in effect.
+
 **Date:** 25 October 2026  
 **Working branch:** `feature/captain-healing-independent-idle-20261025`  
 **Baseline:** `main` after ordinary-enemy healing PR #448 (merge `1312082`)  

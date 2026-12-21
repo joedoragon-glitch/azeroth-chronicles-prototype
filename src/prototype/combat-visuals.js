@@ -1091,7 +1091,7 @@
     if (game.peace) return;
     let visible = 0;
     for (const u of game.zone().enemies) {
-      const support = u.supportHeal;
+      const support = u.supportHeal || u.areaHeal;
       if (
         !support ||
         !game.enemyHealingActor?.(u) ||

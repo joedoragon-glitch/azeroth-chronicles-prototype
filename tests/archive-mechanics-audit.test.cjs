@@ -538,7 +538,7 @@ for (const manual of [false, true]) {
   const healer = g.zone().enemies[0],
     patient = g.zone().enemies[1];
   healer.ranged = true;
-  patient.hp = patient.maxHp * cfg.threshold;
+  patient.hp = patient.maxHp * 0.4;
   assert(g.enemySupportHeal(healer));
   near(
     patient.supportHeal.remaining,
@@ -554,9 +554,11 @@ for (const manual of [false, true]) {
     cfg.ordinary.cooldown + 's',
     pc(cfg.fraction) + '%',
     cfg.duration + ' seconds',
-    cfg.cooldown + 's',
-    pc(cfg.threshold) + '%',
-    pc(cfg.regroupThreshold) + '%',
+    cfg.area.cooldown + 's',
+    pc(cfg.triage.ordinary) + '%',
+    pc(cfg.triage.leader) + '%',
+    pc(cfg.area.bossThreshold) + '%',
+    cfg.area.range + ' units',
   ])
     has(text, fragment);
   const inter = topic(g, 'Interrupted charges')[2];
