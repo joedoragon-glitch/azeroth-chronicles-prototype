@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 3.
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 4. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
 
 ## Hawk Interception — approved on 20 December 2026
 
@@ -64,13 +64,44 @@ Local controlled checks covered 56 rank/group combinations, opposite movement, c
 
 Do not remove or replace Skill 5 tap until that discussion. It temporarily shares the Arrow Volley name and retains its older Ranger-centered attack. Shadow Decoy is a candidate for a later skill, not approved for implementation.
 
-## Next discussion — Self-Heal and Party Heal
+## Ranger Skill 3 — healing paused on 21 December 2026
 
-Skill 3 remains unchanged. Tap heals the Ranger. Hold heals every injured active living party member and the Ranger, with no range check even though the presentation radius is 240. At 20 Power the rank 1 heal was 55 per recipient, including a soldier 1,000 units away. Tap starts 8 s base recovery. Hold starts both the 8 s and 14 s timers. Check #965 targetHp and healHp when combining. No redesign approved.
+Joel paused both forms until the healing rules under [issue #976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976) are decided. Continue the Ranger review without waiting. Do not implement these changes or mark Skill 3 complete. The pause concerns healing only. Preserve Skill 2 Shadow Pin and Arrow Volley.
+
+### Current gameplay on #970 at b2a3e2e3
+
+Self-Heal is an immediate manual self-heal with 8 s base recovery. Holding for 0.65 s immediately heals the wounded Ranger and all injured living active allies on release. Party Heal starts both 8 s and 14 s clocks. Its 240-unit graphic imposes no range or sight check. At 20 Power, ranks 1 and 8 restored 55 and 112.75 HP per recipient, including a Soldier 1,000 units away on hold. Companion Heal already delivers gradual aid and can assign two treatments when projected coverage is insufficient. The new Ranger design below is not in this build.
+
+### Agreed direction to preserve when work resumes
+
+Ranger is the specialist healer. A support player should be able to control enemy positioning and sustain the company while companions deal damage. A player taking risks personally should be able to reserve the next treatment without giving up an offensive target.
+
+- **Single target.** Use companion Archer automatic triage. A tap prioritizes the Ranger for the next eligible heal, including during cooldown. Repeated taps keep that priority without banking multiple casts. Wait out any primary already treating the Ranger. Defer manual ally selection and RTS controls. Do not restore the separate companion Heal button.
+- **Amount and timing.** Keep (45 + 0.5 × Power) × (1 + 0.15 × (rank − 1)) and 8 s base cooldown with passive and training reductions. Deliver that total over 5 s with no upfront heal. After completion, each lingering tick pays another 5% of the primary total once per second. Ranks 1–8 give 2/2/3/3/4/4/5/5 ticks. The earlier 10% experiment was rejected.
+- **One primary per patient across healers.** Apply to the Ranger, companion Archers, Charmed healers and healing pets participating in primary treatment. Another primary can begin during lingering healing without cancelling its remaining ticks. Other patients remain eligible. Do not implement this as a blanket ban on all HP restoration.
+- **Party Heal.** Manual only. Skip patients already receiving primary treatment, never revive fallen allies and spend nothing if no patient qualifies. Respect the same primary restriction regardless of source.
+
+### Not decided
+
+- Party Heal's final amount, delivery schedule, lingering effect if any, range, sight requirements, cooldown and relationship to single-target recovery. The existing values above describe the baseline only.
+- Exact boundaries for native effects such as Little Lifebinder's contact heal and separate hybrid recovery. Preserve approved independent Paladin treatments, Rogue Mending, drain and passive regeneration. Do not silently reclassify those effects.
+- Enemy balance changes, including whether ordinary archers should heal one patient and Ringleaders should retain area treatment. No recipient cap, strength change or cooldown change has been selected. Resolve the wider problem in #976.
+
+### Evidence and resumption
+
+The [audit and reproduction](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976) trace the transition from single target (#306) to area treatment (#330) and full ordinary recovery (#448). Four Frontier marksmen recovered from half HP twice before the first two healers recharged. This is controlled evidence of rotating support. Earned encounter balance remains unverified.
+
+At Power 135, rank 8 gives 230.625 primary and 288.28125 including five lingering ticks. With 60% cooldown reduction, the 3.2 s clock can serve another patient before the first 5 s treatment ends. The theoretical single-patient ceiling is about 57.66 HP/s. Earlier stress runs allowed primary overlap and do not validate the proposed rules.
+
+When Joel settles healing, refresh #975 or its successor. Check rolling target HP, Weaken, Wither, criticals, Abduction, Hawk reactions, queued self priority, mixed healer sources, lingering overlap, empty casts and v4 recovery. Repeat the sustain test with the actual implementation. Include distinct primary and lingering feedback, sound and English/Spanish learning materials before acceptance.
+
+## Next discussion — Ranger Skill 4
+
+Start with Movement Haste on tap, then Companion Rally on hold. No changes approved. Tap grants the Ranger 25% movement for 4–5.75 s with 12 s base recovery. Hold needs a living active ally in sight within 350–420 units. It gives eligible companions 15–22% movement and 8–15% basic attack speed for 4–5.75 s with independent 16 s base recovery. Preserve Silver Thread's exclusion of temporary positive speed bonuses during dragging.
 
 ## Review order and acceptance
 
-1. Finish Ranger Skills 1 through 8. Check Haste and Companion Rally, Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
+1. Preserve Skills 1–2. Review Skills 4–8 one subject at a time. Return to Skill 3 once healing is settled. Check Haste and Companion Rally, Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
 2. Review Rogue from B1, including basic attacks and all eight pairs. Revisit the Skill 4 and 5 scaling exceptions, Charm and pity, overlapping songs, Weaken, Wither, criticals, preparation and companion interactions. Preserve the approved uncapped maximum-HP Wither budgets from Part Two. Sour Note deals 3–5% and Rotten Chorus 5–8% across ranks.
 3. For each class, prioritize usable skills, movement and distinct tactical choices. Leave fine damage tuning for playtesting unless Joel decides otherwise. Check automatic and assisted targeting only where applicable. Preserve explicit aim and avoid extra per-frame scans. Review the automatic attack and both forms of every skill in motion, then sound. Show implemented comparisons for acceptance. Reconcile the English and Spanish Journal, instructor lessons and rank previews, Archive, condition help and controls.
 
