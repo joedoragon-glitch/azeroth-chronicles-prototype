@@ -5535,7 +5535,7 @@
     },
     hero: {
       rangerBasic: 850,
-      rangerRapid: 900,
+      silverThread: 900,
       rangerCharged: 920,
       rangerHunt: 920,
     },
@@ -6596,6 +6596,7 @@
       },
     },
     ranger: {
+      thread: { cooldown: 8, radius: 180 },
       pin: { slow: 1.25, slowStep: 0.25 },
       volley: { slow: 1.5, slowStep: 0.25 },
       // Charged Skill 4: simple nearby-companion rally, not a dash or dodge.

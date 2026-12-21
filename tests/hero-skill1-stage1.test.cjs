@@ -50,7 +50,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   g.hero.cd[0] = 0;
   const oldLock = g.hero.chargedCd[0];
   assert(g.cast(1, e.id, false), 'promoted Tap returns during longer charged cooldown');
-  close(g.hero.cd[0], (cls === 'paladin' ? 2 : 3) * (1 - reduction));
+  close(g.hero.cd[0], (cls === 'paladin' ? 2 : cls === 'ranger' ? 8 : 3) * (1 - reduction));
   close(g.hero.chargedCd[0], oldLock);
   // A separate automatic combo must never change either activated timer.
   g.hero.basicCd = 0;

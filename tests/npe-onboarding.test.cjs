@@ -220,7 +220,7 @@ for (const language of ['en', 'es']) {
     assert(!has(g, charged ? 'tap' : 'charged'), 'the other form is not required');
     if (charged && g.independentSkillForms(1)) {
       assert(g.hero.chargedCd[0] > 0);
-      assert.equal(g.hero.cd[0], 0, 'Hawk leaves Rapid Arrows ready');
+      assert.equal(g.hero.cd[0], 0, 'Hawk leaves Silver Thread ready');
       assert(!status.textContent.includes(language === 'es' ? 'encolar' : 'queue'));
       skill.onpointerdown(press);
       step(0.05);

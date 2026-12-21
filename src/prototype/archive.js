@@ -569,7 +569,7 @@
         8: 'Tap Astral Detonation: targeted blast, up to 5 foes. Charge Arcane Cataclysm: stronger blast, up to 7, with brief 25–39% vulnerability. No immunity.',
       },
       ranger: {
-        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Tap Rapid Arrows for three focused shots. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
+        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
         2: 'Tap Pinning Shot: two slowing arrows. Charge Pinning Volley: slow enemies along a line.',
         3: 'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.',
         4: 'Tap Movement Haste: move 25% faster. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.',
@@ -623,7 +623,7 @@
               8: 'Astral Detonation / Arcane Cataclysm',
             },
             ranger: {
-              1: 'Rapid Arrows / Hawk Interception',
+              1: 'Silver Thread / Hawk Interception',
               2: 'Pinning Shot',
               3: 'Self-Heal / Party Heal',
               4: 'Movement Haste / Rally',
@@ -1132,15 +1132,15 @@
     "Bad Bell Day / Last Laugh": "Bad Bell Day / Last Laugh",
     'Radiant Strike / Radiant Cross': 'Golpe radiante / Cruz radiante',
     'Arcane Beam / Wide Arcane Beam': 'Rayo arcano / Rayo arcano amplio',
-    'Rapid Arrows / Hawk Interception': 'Flechas rápidas / Intercepción del halcón',
+    'Silver Thread / Hawk Interception': 'Hilo de plata / Intercepción del halcón',
     'Automatic attacks build a same-target three-hit combo and finishing splash. Tap is an immediate focused attack. Charging uses the longer class technique, but Tap returns after its shorter cooldown; using Tap never extends Charged.':
       'Los ataques automáticos forman un combo de tres golpes al mismo objetivo y daño de área final. Tocar ejecuta una técnica inmediata. La versión cargada tiene una recuperación más larga, pero la normal vuelve antes y usarla no retrasa la cargada.',
     'You learned to handle your sword before these specialists were freed. Ordinary blows flow automatically; tap Radiant Strike for a focused holy shot that inflicts Concussion on eligible contact, or hold Radiant Cross for two cross-shaped pulses. The cross approaches the selected or nearest eligible enemy if needed, and releases in reach; manual movement cancels the approach. With no eligible enemy, it spends no cooldown. Both techniques improve with the same rank but recover independently.':
       'Aprendiste a manejar la espada antes de rescatar a estos especialistas. Los golpes básicos son automáticos; toca Golpe radiante para un disparo sagrado que inflige Conmoción al impactar a un enemigo elegible, o mantén Cruz radiante para dos pulsos en forma de cruz. La cruz se acerca al enemigo elegible seleccionado o más cercano si es necesario y se lanza al estar al alcance; el movimiento manual cancela el acercamiento. Sin un enemigo elegible, no consume su recarga. Ambas técnicas mejoran con el mismo rango, pero se recargan de forma independiente.',
     'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike every foe along a broad, obstacle-limited line.':
       'Veo que ya conoces los fundamentos del combate arcano. Los ataques automáticos forman una secuencia de tres golpes; toca Rayo arcano para concentrarte en un enemigo o mantén Rayo arcano amplio para alcanzar a todos los enemigos en una línea ancha limitada por obstáculos.',
-    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Tap Rapid Arrows for three focused shots. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.':
-      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Contra un mismo objetivo, la tercera flecha automática activa Disparo resonante al impactar e inflige un 55% del daño básico a otros enemigos alrededor del impacto. Toca Flechas rápidas para tres disparos. El halcón intercepta retiradas y ataca a quien lance una curación. Mantén para elegir un enemigo. Un impacto puede detener la retirada. Los ataques manuales y contra sanadores causan Mareo. Cada modo inicia su propia recarga base de 5 s al despegar, incluso si bloquean el ataque. El halcón sobrevuela obstáculos en ambos sentidos y debe regresar antes de salir de nuevo.',
+    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.':
+      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Contra un mismo objetivo, la tercera flecha automática activa Disparo resonante al impactar e inflige un 55% del daño básico a otros enemigos alrededor del impacto. Hilo de plata ata a enemigos cercanos. Prioriza a los sanadores, luego a los líderes y después a los más próximos. Solo tú puedes acortar el hilo al acercarte. Al tirar pierdes los aumentos temporales de velocidad. Tirar del Stone Colossus rompe su hilo al instante. Los demás hilos se rompen tras 0,35 s de arrastre obstruido. Cada uso exitoso añade un nivel de Cansancio. El siguiente vínculo dura 3 s con un nivel o 1 s con dos. Sal del combate o pasa 12 s sin atar a nadie para recuperarte. El halcón intercepta retiradas y ataca a quien lance una curación. Mantén para elegir un enemigo. Un impacto puede detener la retirada. Los ataques manuales y contra sanadores causan Mareo. Cada modo inicia su propia recarga base de 5 s al despegar, incluso si bloquean el ataque. El halcón sobrevuela obstáculos en ambos sentidos y debe regresar antes de salir de nuevo.',
     'Automatic basics: ': 'Ataques básicos automáticos: ',
     'Tap: ': 'Normal: ',
     'Charged: ': 'Cargada: ',
@@ -1159,6 +1159,11 @@
     "Your / companion basic-hit bonus": "Bonificación a los golpes básicos del personaje y los compañeros",
     "Your / companion boon duration": "Duración del refuerzo propio y de los compañeros",
     'Combo damage': 'Daño del combo',
+    'Arrow impact': 'Impacto de la flecha',
+    'Damage per snapped thread': 'Daño por hilo roto',
+    'Binding duration when rested': 'Duración sin cansancio',
+    'Maximum bound enemies': 'Máximo de enemigos atados',
+    'Secondary binding radius': 'Radio de vínculos secundarios',
     'Resonant Shot radius': 'Radio de Disparo resonante',
     'Third-hit splash': 'Daño de área del tercer golpe',
     'Third-hit splash reach': 'Alcance de área del tercer golpe',

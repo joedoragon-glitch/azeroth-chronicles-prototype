@@ -543,7 +543,7 @@
       // The Dark Lord's faction is mechanically allied across species, packs,
       // guard posts and commanders. Local range, LoS, health and hostile status
       // are checked by the support cast itself, not by formation membership.
-      return !!(this.enemyHealingActor(e) && this.enemyHealingActor(u) && u !== e && !u.returning);
+      return !!(this.enemyHealingActor(e) && this.enemyHealingActor(u) && u !== e && !u.returning && !this.isAbducted(u));
     }
     enemyHealLeader(u) {
       return !!(u && (u.type === 'boss' || u.captain || u.roomCaptain || u.fieldCaptain));
@@ -5012,6 +5012,7 @@
           h.order = null;
         }
       }
+      if (this._threads) this.pullThreads(formationStart, dt);
       const formationDx = h.x - formationStart.x,
         formationDy = h.y - formationStart.y,
         formationDistance = Math.hypot(formationDx, formationDy);
@@ -5086,6 +5087,7 @@
       )
         return;
       // Otherwise include newly announced withdrawals before flight advances.
+      if (this._threads) this.settleThreads();
       if (hawkPending) this.castReactiveHawk(hawkCandidates);
       this.advanceHeroSkillEffects(dt);
       this.updateProjectiles(dt);
@@ -5951,6 +5953,11 @@
         if (owner?.hp > 0 && owner.aggro && !owner.returning && !owner.neutral)
           return target?.hp > 0 && dist(target, owner) <= 700 && dist(e, owner) <= 900;
       }
+      // A bound field mob can move away from its post while fighting.
+      // Keep authored leader territories, response packs and protected resets.
+      if (this.isAbducted(e) && !this.tacticalDefenderTerritory(e) &&
+          !e.returning && !e.neutral && target?.hp > 0)
+        return dist(target, e) <= R.tacticalFoundation.awarenessRadius + 200;
       const home = this.thornPatroller(e)
         ? e.thornFightAnchor || e
         : this.cinderPatroller(e)
@@ -6579,9 +6586,9 @@
         );
         state.stalled = dist(before, e) > Math.max(0.1, dt * 10) ? 0 : state.stalled + dt;
         e.noProgress = 0;
-        // Only ordinary escape completion waits for this target's live Hawk.
+        // A live Hawk or thread delays ordinary escape completion.
         // No saved status, movement penalty or exception to protected resets.
-        if (dist(target, e) > 480 &&
+        if (dist(target, e) > 480 && !this.isAbducted(e) &&
             !this._heroSkillEffects?.some((f) => f.kind === 'hawk' && !f.returning && f.targetId === e.id)) {
           this.disengage(e, dt);
           return true;
@@ -7723,8 +7730,22 @@
       // for this tick so movement and new withdrawals count at decision time.
       const watchRetreats = beforeEscape && !this.hero.hawkRetreatCd && !this.hawkAway();
       const combatants = watchRetreats ? [] : null;
+      const observe = this.hero.class === 'ranger' && !this.peace && this.hero.hp > 0;
+      if (observe) this._threadMotion ||= new WeakMap();
+      let fighting = false;
       for (const e of [...z.enemies]) {
         const engaged = e.aggro;
+        if (observe && e.hp > 0 && !e.neutral && !e.returning) {
+          if (engaged) fighting = true;
+          if (Math.abs(e.x - this.hero.x) <= 540 && Math.abs(e.y - this.hero.y) <= 540) {
+            let sample = this._threadMotion.get(e);
+            if (!sample) this._threadMotion.set(e, sample = {});
+            sample.x = e.x;
+            sample.y = e.y;
+            sample.dt = dt;
+            sample.time = this.s.time;
+          }
+        }
         if (combatants && engaged) combatants.push(e);
         // Surrendered actors remain alive and visible but never tick hostile
         // casts, damage-over-time, healing, pursuit or regroup logic.
@@ -8103,6 +8124,7 @@
           if (e.veraEscort) this.updateVeraEscort(e, dt);
           continue;
         }
+        if (observe) fighting = true;
         if (combatants && !engaged) combatants.push(e);
         // A real recent damaging actor takes priority over a merely closer
         // bystander, provided they are visible and inside the ORIGINAL leash.
@@ -8512,6 +8534,7 @@
       }
       this.updateThornCaptive(dt);
       this.updateVeraFieldwork(dt);
+      if (this._tired && (!fighting || !this.tiredStacks() || this.inTownProtection())) delete this._tired;
       return combatants;
     }
     disengage(e, dt, resetPoint = null, shelteredTarget = false) {
@@ -9346,6 +9369,12 @@
   const BossCombat =
     typeof PrototypeBossCombat !== 'undefined' ? PrototypeBossCombat : require('./boss-combat.js');
   BossCombat.install(Campaign, { R });
+  // Leader Aura is optional until its separate branch lands. Its rank query
+  // admits both recipients and sources, even inside a cached roster frame.
+  const auraRank = Campaign.prototype.enemyLeaderAuraRank;
+  if (auraRank) Campaign.prototype.enemyLeaderAuraRank = function (unit) {
+    return this.isAbducted(unit) ? -1 : auraRank.call(this, unit);
+  };
   const CindermawCombat =
     typeof PrototypeCindermawCombat !== 'undefined'
       ? PrototypeCindermawCombat

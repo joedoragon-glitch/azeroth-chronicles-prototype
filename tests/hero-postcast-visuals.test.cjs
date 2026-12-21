@@ -1,6 +1,7 @@
 'use strict';
 // #463: arrows leave the moving Ranger's current bow, then remain independent.
 // The same physical coordinates drive native hits and both Canvas/Pixi-overlay art.
+require('./helpers/legacy-skill-evasion.cjs')(); // Geometry checks isolate Skill Block.
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine.js');
 const Audio = require('../src/prototype/audio.js');
@@ -21,14 +22,14 @@ function arena(cls = 'ranger') {
   game.zone().enemies = [];
   game.s.party = [];
   Object.assign(game.hero, {
-    x: 500, y: 500, hp: 1000, maxHp: 1000, mp: 10000,
+    x: 500, y: 1200, hp: 1000, maxHp: 1000, mp: 10000,
     skills: Array(8).fill(8),
     cd: Array(8).fill(0), chargedCd: Array(8).fill(0), order: null,
   });
   game.s.mercyTime = 0;
   const enemy = game.makeEnemy(
     { species: 'goblin', name: 'Flight target', level: 1, hp: 1000000, damage: 0, gold: 0, xp: 0 },
-    { x: 780, y: 500 },
+    { x: 780, y: 1200 },
   );
   enemy.hp = enemy.maxHp = 1000000;
   game.zone().enemies.push(enemy);
@@ -39,7 +40,6 @@ function arena(cls = 'ranger') {
 let verified = 0;
 for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   for (const { slot, charged, name } of [
-    { slot: 1, charged: false, name: 'Rapid Arrows' },
     { slot: 2, charged: false, name: 'Pinning Shot' },
     { slot: 6, charged: true, name: 'Repelling Volley' },
     { slot: 8, charged: false, name: "Hunter's Salvo" },
@@ -57,9 +57,9 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
     assert(!game.effects.some(e => e.type === 'projectileLaunch' && e.projectileId === p.id),
       name + ' must not create a launch receipt for a still-pending missile');
     game.hero.x = 500 + (slot * 3);
-    game.hero.y = 565;
+    game.hero.y = 1265;
     enemy.x = 770;
-    enemy.y = 530;
+    enemy.y = 1230;
     let ticks = 0;
     while (p.delay > 0 && ticks++ < 40) game.updateProjectiles(dt);
     assert(ticks < 40, name + ' delay eventually reaches launch');
@@ -130,9 +130,9 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   const { game, enemy } = arena();
   assert(game.cast(2, enemy.id, false));
   const p = game.s.projectiles.find(p => p.rangerDelayedLaunch);
-  game.hero.y = 550;
+  game.hero.y = 1250;
   game.updateProjectiles(0.2);
-  game.clearSegment = () => false;
+  game.rangedSegment = () => false;
   const beforeHp = enemy.hp;
   game.updateProjectiles(0.05);
   assert(!game.s.projectiles.includes(p), 'terrain blocks the physical launched arrow');
@@ -192,7 +192,7 @@ for (const slot of [2, 5]) {
   const { game, enemy } = arena();
   assert(game.cast(slot, enemy.id, slot === 2));
   const hp = enemy.hp;
-  game.clearSegment = () => false;
+  game.rangedSegment = () => false;
   game.updateProjectiles(0.05);
   assert.equal(enemy.hp, hp, 'terrain obstruction protects enemy for slot ' + slot);
   assert(!game.s.projectiles.some(p => p.slot === slot), 'the blocked arrow is removed');
@@ -202,7 +202,7 @@ for (const slot of [2, 5]) {
 // but checks its own living actor rather than incorrectly following the hero.
 for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   const { game, enemy } = arena();
-  const archer = game.unit('archer', 500, 510);
+  const archer = game.unit('archer', 500, 1210);
   game.s.party = [archer];
   assert(game.companionUseFirstSkill(archer, enemy), 'Archer Triple Shot activates');
   const pending = game.s.projectiles.filter(p => p.companionDelayedLaunch);
@@ -217,8 +217,8 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
   assert.equal(new Audio().soundKind(initial[0]), 'tripleShot',
     'the original single planned volley retains its three-shot sound');
   archer.x = 525;
-  archer.y = 570;
-  enemy.y = 540;
+  archer.y = 1270;
+  enemy.y = 1240;
   while (p.delay > 0) game.updateProjectiles(dt);
   assert(p.companionDelayedLaunch, 'the delayed shaft remains physically unreleased');
   assert(!game.effects.some(e => e.type === 'projectileLaunch' && e.projectileId === p.id),
@@ -260,7 +260,7 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
 }
 {
   const { game, enemy } = arena();
-  const archer = game.unit('archer', 500, 510);
+  const archer = game.unit('archer', 500, 1210);
   game.s.party = [archer];
   assert(game.resolveCompanionSecondSkill(archer, enemy, [enemy]),
     'Archer charged Piercing Volley releases after its existing charge');
@@ -280,7 +280,7 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
 }
 {
   const { game, enemy } = arena();
-  const soldier = game.unit('soldier', 705, 500);
+  const soldier = game.unit('soldier', 705, 1200);
   game.s.party = [soldier];
   const hp = enemy.hp;
   assert(game.resolveCompanionSecondSkill(soldier, enemy, [enemy]), 'Soldier Holy Cleave');
@@ -294,7 +294,7 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
 // receipts if the source dies or target becomes invalid before subrelease.
 for (const cause of ['source-dead', 'target-gone']) {
   const { game, enemy } = arena();
-  const archer = game.unit('archer', 500, 510);
+  const archer = game.unit('archer', 500, 1210);
   game.s.party = [archer];
   assert(game.companionUseFirstSkill(archer, enemy));
   const delayed = game.s.projectiles.find(p => p.companionDelayedLaunch);
@@ -328,7 +328,7 @@ for (const cause of ['source-dead', 'target-gone']) {
     const foe = game.makeEnemy(
       { species: 'goblin', name: 'Corridor foe ' + i, level: 1,
         hp: 1000000, damage: 0, gold: 0, xp: 0 },
-      { x: 585 + (i % 15) * 19, y: 500 + (Math.floor(i / 15) ? 18 : -18) },
+      { x: 585 + (i % 15) * 19, y: 1200 + (Math.floor(i / 15) ? 18 : -18) },
     );
     foe.hp = foe.maxHp = 1000000;
     crowd.push(foe);
@@ -402,7 +402,7 @@ for (const dt of [1 / 20, 1 / 30, 1 / 60]) {
     return originalSlow.apply(this, args);
   };
   assert(game.cast(2, enemy.id, true));
-  game.clearSegment = () => false;
+  game.rangedSegment = () => false;
   for (let i = 0; i < 15; i++) game.updateProjectiles(dt);
   assert.equal(enemy.hp, before, 'wall prevents Pinning Volley physical damage');
   assert.equal(slowingCalls, 0, 'wall prevents Pinning Volley slow');

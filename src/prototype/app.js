@@ -1466,6 +1466,11 @@
     Cooldown: 'Recuperación',
     'Base damage': 'Daño base',
     'Combo damage': 'Daño del combo',
+    'Arrow impact': 'Impacto de la flecha',
+    'Damage per snapped thread': 'Daño por hilo roto',
+    'Binding duration when rested': 'Duración sin cansancio',
+    'Maximum bound enemies': 'Máximo de enemigos atados',
+    'Secondary binding radius': 'Radio de vínculos secundarios',
     'Resonant Shot radius': 'Radio de Disparo resonante',
     'Third-hit splash': 'Daño de área del tercer golpe',
     'Damage per arrow': 'Daño por flecha',
@@ -1608,13 +1613,13 @@
     'Radiant Strike / Radiant Cross': 'Golpe radiante / Cruz radiante',
     'Arcane Beam / Wide Arcane Beam': 'Rayo arcano / Rayo arcano amplio',
     'Mobile music / Rogue and nearby allied protection': 'Música en movimiento / protección de la Pícara y sus aliados cercanos',
-    'Rapid Arrows / Hawk Interception': 'Flechas rápidas / Intercepción del halcón',
+    'Silver Thread / Hawk Interception': 'Hilo de plata / Intercepción del halcón',
     'Self-taught from Rank 1; rescued specialists refine it.':
       'Aprendido por tu cuenta desde el rango 1; los especialistas rescatados lo perfeccionan.',
     'Radiant Cross': 'Cruz radiante',
     'Arcane Beam': 'Rayo arcano',
     'Wide Arcane Beam': 'Rayo arcano amplio',
-    'Rapid Arrows': 'Flechas rápidas',
+    'Silver Thread': 'Hilo de plata',
     'Hawk Interception': 'Intercepción del halcón',
     'While moving or standing, fire three times at the same foe. If the third arrow hits, Resonant Shot damages other enemies around the impact. Tapping or holding Skill 1 keeps the combo.':
       'En movimiento o en reposo, dispara tres veces al mismo enemigo. Si acierta la tercera flecha, Disparo resonante daña a otros enemigos alrededor del impacto. Tocar o mantener pulsada la habilidad 1 conserva el combo.',
@@ -1623,15 +1628,15 @@
       'Combo de espada automático / proyectil sagrado / Cruz radiante',
     'Automatic magic combo / narrow beam / wide beam':
       'Combo mágico automático / rayo estrecho / rayo amplio',
-    'Automatic bow combo / rapid arrows / hunting hawk':
-      'Combo de arco automático / flechas rápidas / halcón cazador',
+    'Automatic bow combo / Silver Thread / hunting hawk':
+      'Combo de arco automático / Hilo de plata / halcón cazador',
     'Fire one focused holy projectile; inflict Concussion on eligible contact': 'Lanza un proyectil sagrado concentrado; inflige Conmoción al impactar a un enemigo elegible',
     'Radiant Cross: two holy pulses along four arms; approaches the selected or nearest eligible enemy if needed':
       'Cruz radiante: dos pulsos sagrados en cuatro brazos; se acerca al enemigo elegible seleccionado o más cercano si es necesario',
     'Fire one narrow Arcane Beam': 'Lanza un rayo arcano estrecho',
     'Wide Arcane Beam: hit every enemy along the broad line':
       'Rayo arcano amplio: golpea a todos los enemigos en la línea ancha',
-    'Fire three rapid arrows at one foe': 'Dispara tres flechas rápidas a un enemigo',
+    'Lead one foe with a silver arrow. Move away to drag bound enemies. Move closer to shorten their threads. Each thread snaps for double basic damage. Recasting releases the group and requires new targets.': 'Una flecha de plata anticipa el movimiento del objetivo. Aléjate para arrastrar a los enemigos o acércate para acortar los hilos. Cada hilo inflige el doble del daño básico al romperse. Repetir la técnica libera al grupo y exige objetivos nuevos.',
     'Hawk Interception: intercept retreats or strike healers automatically. Hold to aim. Manual and healer hits inflict Dizzy. Each use recovers separately. Wait for the hawk to return.':
       'Intercepción del halcón: intercepta retiradas o ataca a sanadores automáticamente. Mantén para apuntar. Los ataques manuales y contra sanadores causan Mareo. Cada uso se recarga por separado. Espera a que vuelva el halcón.',
     'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.':
@@ -3747,7 +3752,10 @@
         if (!npeDone('manual'))
           return {
             control: npeDone('manualInput') ? null : 'skill-1',
-            text: say(
+            text: game.hero.class === 'ranger' ? say(
+              'Basics are automatic. Tap Silver Thread and move away to pull. Hold for the charged Hawk.',
+              'Ataques automáticos. Toca Hilo de plata y aléjate para tirar. Mantén para la versión cargada del halcón.',
+            ) : say(
               'Basics are automatic. Use Skill 1' + key + ': tap normal, hold briefly and release for charged.',
               'Ataques básicos automáticos. Usa la habilidad 1' + key + ': pulsa normal o mantén brevemente y suelta para cargada.',
             ),
@@ -9711,7 +9719,7 @@
         8: 'Astral Detonation / Arcane Cataclysm',
       },
       ranger: {
-        1: 'Rapid Arrows / Hawk Interception',
+        1: 'Silver Thread / Hawk Interception',
         2: 'Pinning Shot',
         3: 'Self-Heal',
         4: 'Movement Haste / Rally',

@@ -77,25 +77,147 @@ for (const [slot, charged, lever] of [[2, true, 'slowDuration'], [5, false, 'dam
 }
 console.log('PASS Ranger physical critical volleys: no early hits, one receipt, normal collision');
 
-/* #934: actual Rapid Arrows release timing and individual snapshot isolation. */
-{
-  const { g, enemy } = arena();
-  assert(g.cast(1, enemy.id, false));
-  const shots = [...g.s.projectiles];
-  assert.equal(shots.length, 3);
-  assert.equal(shots[0].weakenAtRelease, 1);
-  assert.equal(shots[1].weakenAtRelease, undefined);
-  assert.equal(shots[2].weakenAtRelease, undefined);
-  g.applyWeaken(g.hero, 2, 10);
-  g.updateProjectiles(.09);
-  g.updateProjectiles(.01);
-  assert.equal(shots[1].weakenAtRelease, .8);
-  assert.equal(shots[2].weakenAtRelease, undefined);
-  g.clearWeaken(g.hero);
-  g.updateProjectiles(.1);
-  g.updateProjectiles(.01);
-  assert.equal(shots[2].weakenAtRelease, 1);
-  for (let i = 0; i < 50 && g.s.projectiles.length; i++) g.updateProjectiles(.05);
-  assert.equal(g.s.projectiles.length, 0);
+// Silver Thread replaces the former staggered Skill 1 arrows.
+const near = (a,b) => assert(Math.abs(a-b) < 1e-6, a + ' vs ' + b);
+function threadArena() {
+  const {g, enemy:e} = arena();
+  g.skillBlocks = () => false;
+  e.ranged = false;
+  g.hero.basicCd = 100;
+  const add = (id, dy, attrs = {}) => {
+    const u = { ...structuredClone(e), id, y: e.y - dy, ...attrs };
+    g.zone().enemies.push(u);
+    return u;
+  };
+  function fire(target = e) {
+    assert(g.cast(1, target.id));
+    assert.equal(g.s.projectiles.length, 1);
+    const p = g.s.projectiles[0];
+    assert(p.thread);
+    for (let i = 0; i < 25 && g.s.projectiles.length; i++) {
+      g.s.time += .025;
+      g.updateProjectiles(.025);
+    }
+    return p;
+  }
+  return {g,e,add,fire};
 }
-console.log('PASS #934 actual Rapid Arrows independent Weaken release receipts');
+{
+  const {g,e,add,fire} = threadArena();
+  const far = add('far',181,{ranged:true}), healer = add('healer',180,{ranged:true}),
+    leader = add('leader',90,{form:'ringleader'}), nearFoe = add('near',30),
+    other = add('other',45);
+  const hp = e.hp, shot = fire();
+  near(g.hero.cd[0],7.92);
+  assert.deepEqual([...g._threads.keys()].map(u => u.id), [e.id, healer.id, leader.id, nearFoe.id]);
+  assert(!g.isAbducted(far));
+  near(hp-e.hp,shot.damage);
+  near(hp-healer.hp,0);
+  assert.equal(g.tiredStacks(),1);
+  assert(!g.enemyHealTeammate(healer,leader));
+  assert(g.enemyHealTeammate(healer,other));
+  assert.equal(g._threads.get(leader).length,Math.hypot(280,90));
+  near(g._threads.get(e).until-g.s.time,6.5);
+  g.hero.cd[0] = 0;
+  assert(!g.cast(1,e.id));
+  assert.equal(g.hero.cd[0],0);
+  assert.equal(g._threads.size,4);
+  fire(other);
+  near(hp-e.hp,3*shot.damage);
+  near(hp-nearFoe.hp,2*shot.damage);
+  assert(!g.isAbducted(e) && !g.isAbducted(leader) && !g.isAbducted(healer));
+  assert(g.isAbducted(other));
+  near(g._threads.get(other).until-g.s.time,3);
+  assert.equal(g.tiredStacks(),2);
+  g.hero.cd[0] = 0;
+  fire(e);
+  near(g._threads.get(e).until-g.s.time,1);
+  assert.equal(g.tiredStacks(),2);
+  g.s.time += 1;
+  g.settleThreads();
+  assert(!g._threads);
+  g.s.time += 11;
+  assert.equal(g.tiredStacks(),0);
+}
+{
+  const {g,e,fire} = threadArena();
+  fire();
+  const line = g._threads.get(e);
+  e.x -= 100;
+  const walk = dx => {
+    const old = {x:g.hero.x,y:g.hero.y};
+    g.hero.x += dx;
+    g.pullThreads(old,.1);
+  };
+  walk(-60);
+  near(line.length,280);
+  near(e.x,680);
+  walk(30);
+  near(line.length,250);
+  near(e.x,680);
+  walk(-40);
+  g.hero.haste = 5;
+  walk(-40);
+  near(g.hero.x,397.7);
+  near(e.x,647.7);
+  e.x += 40;
+  g.settleThreads();
+  near(e.x,647.7);
+  g.clearSegment = () => false;
+  for (let i=0;i<3;i++) walk(-10);
+  assert(g.isAbducted(e));
+  const hp = e.hp;
+  g.pullThreads({x:g.hero.x,y:g.hero.y},.05);
+  assert(!g.isAbducted(e) && e.hp < hp);
+}
+{
+  const {g,e,fire} = threadArena();
+  Object.assign(e,{type:'boss',family:'mine',form:'normal'});
+  fire();
+  assert(g.isAbducted(e));
+  const hp = e.hp;
+  g.hero.x -= 12;
+  g.pullThreads({x:500,y:1200},.05);
+  assert(!g.isAbducted(e) && e.hp < hp);
+  near(e.x,780);
+}
+{
+  const {g,e,fire} = threadArena();
+  g.skillBlocks = () => true;
+  fire();
+  assert(!g._threads && !g.tiredStacks() && g.hero.cd[0] > 0);
+}
+{
+  const {g,e,fire} = threadArena();
+  const samples = attach(g);
+  const p = fire();
+  assert.equal(samples(),1);
+  assert(p.criticalExecution.critical);
+  const hp = e.hp;
+  g.snapThread(e);
+  near(hp-e.hp,2*p.damage);
+  assert.equal(samples(),1);
+}
+console.log('PASS Silver Thread priorities, release, Tired, snap, dragging, terrain, Colossus, block and critical');
+{
+  const {g,e} = threadArena();
+  g._threadMotion = new WeakMap([[e, {x:e.x,y:e.y+2.5,dt:.025,time:g.s.time}]]);
+  g.hero.basicCd = 0;
+  assert(g.cast(1,e.id,false,null,true));
+  near(g.s.projectiles.pop().dy,0);
+  assert(g.cast(1,e.id));
+  assert(g.s.projectiles[0].dy < 0);
+  for (let i=0;i<25 && g.s.projectiles.length;i++) {
+    e.y -= 2.5;
+    g.s.time += .025;
+    g.updateProjectiles(.025);
+  }
+  assert(g.isAbducted(e));
+  const hp = e.hp;
+  Object.assign(g.hero,{x:500,y:500});
+  assert(g.inTownProtection());
+  g.pullThreads(g.hero,.025);
+  assert(!g._threads && !g.tiredStacks());
+  near(e.hp,hp);
+}
+console.log('PASS moving target, unchanged basic aim and safe cleanup');

@@ -338,6 +338,15 @@
           }
           return true;
         }
+        if (e.type === 'threadBind' || e.type === 'threadSnap') {
+          const now = this.ctx.currentTime, snap = e.type === 'threadSnap';
+          if (!this.allowSfx(e.type, now, .09) || this.voices.size > 38) return true;
+          const volume = now - this.lastWarning < .4 ? .4 : 1;
+          this.tone(snap ? 81 : 74, now, snap ? .14 : .34, .024 * volume, 'triangle', 'effects', .003);
+          this.tone(snap ? 74 : 81, now + .034, .25, .016 * volume, 'sine', 'effects', .006);
+          if (snap) this.noiseBurst(now, .038, .02 * volume, 'highpass', 2200, .7);
+          return true;
+        }
         if (e.type === 'hawkRetreatInterrupted' || e.type === 'skill1Tap') return true;
         const event = { ...e, charged: e.charged || e.type === 'chargedArea' },
           def = art.profile(event);

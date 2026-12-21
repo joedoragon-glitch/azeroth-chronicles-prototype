@@ -27,7 +27,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     // Rank-independent base seconds are modified by earned class passives.
     // Keep the authored 3/5/7-second bases, but compare the actual cooldown.
     const reduction = g.heroCooldownReduction();
-    near(normal.value, (cls === 'paladin' ? 2 : 3) * (1 - reduction));
+    near(normal.value, (cls === 'paladin' ? 2 : cls === 'ranger' ? 8 : 3) * (1 - reduction));
     near(charged.value, { paladin: 5, mage: 7, ranger: 5 }[cls] * (1 - reduction));
     const mult = 1 + 0.15 * (rank - 1),
       base = (g.power() + 12) * mult;
@@ -44,7 +44,10 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
       near(info.charge.metrics.find((m) => m.key === 'reach').value, 440 + 20 * (rank - 1));
     } else {
       near(info.tap.metrics.find((m) => m.key === 'damage').value, base);
-      assert.equal(info.tap.metrics.find((m) => m.key === 'arrows').value, 3);
+      const thread = key => info.tap.metrics.find(m => m.key === key).value;
+      near(thread('bindings'), Math.ceil(rank / 2));
+      near(thread('duration'), 3 + (rank - 1) * .5);
+      near(thread('snapDamage'), base * 2);
       near(info.charge.metrics.find((m) => m.key === 'damage').value, 2.25 * base);
       const metric = (key) => info.charge.metrics.find((m) => m.key === key).value;
       near(metric('reach'), g.heroSkillRange(1, true));
@@ -175,8 +178,8 @@ assert.equal(
   'Rayo arcano / Rayo arcano amplio',
 );
 assert.equal(
-  Archive.translateArchive('Rapid Arrows / Hawk Interception'),
-  'Flechas rápidas / Intercepción del halcón',
+  Archive.translateArchive('Silver Thread / Hawk Interception'),
+  'Hilo de plata / Intercepción del halcón',
 );
 const shell = fs.readFileSync(path.join(__dirname, '../src/prototype/app.js'), 'utf8');
 const menu = fs.readFileSync(path.join(__dirname, '../src/prototype/menus.js'), 'utf8');
@@ -324,3 +327,31 @@ played.length = 0;
 sound.effect(pulse);
 assert.deepEqual(played.filter(([type]) => type === 'tone').map(row => row[1]), [81, 86]);
 console.log('PASS Resonant Shot rendering, reduced motion and release/impact notes');
+{
+  const g = new C('normal','ranger',() => .9);
+  const e = g.zone().enemies[0];
+  Object.assign(g.hero,{x:80,y:160});
+  Object.assign(e,{x:320,y:160});
+  g.zone().enemies = [e];
+  g._threads = new Map([[e,{length:300,blocked:0}]]);
+  g._tired = {stacks:2,until:g.s.time+12};
+  const ctx = createCanvas(440,440).getContext('2d');
+  HeroArt.statuses(ctx,p=>p,g,440,440);
+  assert(ctx.getImageData(180,165,40,18).data.some((v,i)=>i%4===3 && v>0));
+  for (const type of ['threadBind','threadSnap']) {
+    const event = {type,actor:'hero',class:'ranger',slot:1,x:e.x,y:e.y,angle:Math.PI};
+    played.length = 0;
+    sound.effect(event);
+    assert.deepEqual(played.filter(([op])=>op==='tone').map(row=>row[1]),
+      type==='threadBind' ? [74,81] : [81,74]);
+    if (type==='threadBind') continue;
+    const fx = Visuals.queue([event],g,[]).find(f=>f.stage==='thread-snap');
+    assert(fx);
+    for (const reduced of [true,false]) {
+      ctx.clearRect(0,0,440,440);
+      HeroArt.draw(ctx,p=>p,{...fx,life:.15},{reduced,width:440,height:440});
+      assert(ctx.getImageData(0,0,440,440).data.some((v,i)=>i%4===3 && v>0));
+    }
+  }
+}
+console.log('PASS Silver Thread slack, snap, reduced motion and paired notes');

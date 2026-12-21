@@ -96,7 +96,7 @@
     ],
     ranger: [
       [
-        ['Rapid Arrows', 'arrow', 'arrow'],
+        ['Silver Thread', 'arrow', 'arrow'],
         ['Hawk Interception', 'hawk', 'nature'],
       ],
       [
@@ -170,6 +170,8 @@
         'heroCharge',
         'heroDisplace',
         'heroSkillArea',
+        'threadSnap',
+        'threadBind',
         'heroHawk',
         'hawkRetreatInterrupted',
         'skill1Tap',
@@ -213,6 +215,8 @@
             e.class === 'paladin' ? 0.36 : (e.travelSeconds || 0.625) + 0.08,
           );
       }
+      else if (e.type === 'threadSnap') emit('thread-snap', .22);
+      else if (e.type === 'threadBind') continue;
       else if (e.type === 'heroHawk' && e.slot === 1)
         emit('skill1-hawk-' + e.phase, e.phase === 'flight' ? 0.13 : 0.28);
       else if (e.type === 'hawkRetreatInterrupted') {
@@ -968,6 +972,24 @@
     f,
     { reduced = false, optimized = false, facing = 1, width = 1280, height = 800 } = {},
   ) {
+    if (f.stage === 'thread-snap') {
+      const q = screen(f), age = 1 - f.life / f.max;
+      ctx.save();
+      ctx.translate(q.x, q.y - 9);
+      ctx.rotate(f.angle || 0);
+      ctx.globalAlpha = 1 - age;
+      ctx.strokeStyle = '#e0f6ff';
+      ctx.lineWidth = 1.4;
+      for (const side of [-1, 1]) {
+        const x = side * (reduced ? 4 : 3 + age * 13);
+        ctx.beginPath();
+        ctx.moveTo(x, -3);
+        ctx.quadraticCurveTo(x + side * 6, 6, x + side * 14, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
     if (f.stage === 'sword-sector') {
       C.swordSector(ctx, screen, f, { reduced });
       return;
@@ -1385,6 +1407,18 @@
     if (heroClass === 'ranger' && p.style === 'arrow') {
       // This is the actual renderer for ALL physical Ranger arrows; the
       // generic renderer fallback never sees these basic/Skill 1 projectiles.
+      if (p.thread) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#d8f4ffd9';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-12, -7, -23, 6, -39, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
       if (p.basicComboFinisher) {
         ctx.save();
         ctx.translate(q.x, q.y);
@@ -1610,6 +1644,30 @@
     ctx.restore();
   }
   function statuses(ctx, screen, game, width, height) {
+    // Both rendering paths use this overlay. Slack is visible even in reduced motion.
+    if (game._threads?.size) {
+      const start = screen(game.hero);
+      ctx.save();
+      for (const [unit, line] of game._threads) {
+        const end = screen(unit);
+        const slack = line.length - Math.hypot(unit.x - game.hero.x, unit.y - game.hero.y);
+        const sag = Math.max(0, Math.min(32, slack * .32));
+        ctx.beginPath();
+        ctx.moveTo(start.x, start.y - 8);
+        ctx.quadraticCurveTo((start.x + end.x) / 2, (start.y + end.y) / 2 - 8 + sag * 2,
+          end.x, end.y - 8);
+        ctx.strokeStyle = '#11243199';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.strokeStyle = line.blocked ? '#ffca83' : sag > 1 ? '#c2dfefb0' : '#eefcff';
+        ctx.lineWidth = 1.35;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(end.x, end.y - 8, 11, 4, -.2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     // Preserve the existing budgets: at most three markers per enemy and 24
     // enemies per draw. Reserve those slots for consequential active statuses
     // and the selected target / bosses rather than raw world-array order.
@@ -1710,6 +1768,30 @@
       const p = screen(ally);
       if (p.x < -35 || p.x > width + 35 || p.y < -70 || p.y > height + 35)
         continue;
+      const tired = ally === game.hero && game.tiredStacks?.();
+      if (tired) {
+        ctx.save();
+        ctx.translate(p.x, p.y - 49);
+        ctx.fillStyle = '#15202bf0';
+        ctx.beginPath();
+        ctx.roundRect(-14, -8, 28, 16, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#ffc679';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (const y of [-4, 1]) {
+          ctx.moveTo(-10, y);
+          ctx.lineTo(-6, y + 3);
+          ctx.lineTo(-2, y);
+        }
+        ctx.stroke();
+        ctx.font = 'bold 11px system-ui';
+        ctx.fillStyle = '#fff1cc';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(tired), 6, 0);
+        ctx.restore();
+      }
       if (game.concussionActive?.(ally)) {
         ctx.strokeStyle = '#17242b'; ctx.lineWidth = 3.2;
         glyph(ctx, p.x - 22, p.y - 34, 'concussion', 5);

@@ -978,9 +978,10 @@
         // A valid tactical retreat moves the active encounter, not the permanent
         // spawn. Allow damage near the retreat corridor/anchor; otherwise a
         // regrouper beyond its original home leash would become invulnerable.
-        const inCombatArea = this.tacticalRogueLeashAllows(e, origin, normalDamageTerritory);
-        // Only a Ranger Hawk already at its target can strike over terrain.
-        const airborne = options?.hawkImpact && source === 'hero' && this.hero.class === 'ranger';
+        const inCombatArea = (options?.threadSnap && !this.tacticalDefenderTerritory(e)) ||
+          this.tacticalRogueLeashAllows(e, origin, normalDamageTerritory);
+        // The embedded thread also resolves at its victim, including behind an obstacle.
+        const airborne = (options?.hawkImpact || options?.threadSnap) && source === 'hero' && this.hero.class === 'ranger';
         if (!inCombatArea || (!airborne &&
             !(options?.rangedImpact ? this.rangedLine(origin, e) : this.line(origin, e)))) return false;
         if (this.awaitsHeroAttack(e)) {
@@ -1015,7 +1016,7 @@
         // outside Choking Ash have a 35% miss chance, without extra damage.
         // Preserve the existing world-RNG ash check before the independent
         // skill-evasion stream so missed ash contacts do not consume Dodge.
-        if (this.ashMovementFactor(origin) < 1 && this.random() < 0.35) return false;
+        if (!options?.threadSnap && this.ashMovementFactor(origin) < 1 && this.random() < 0.35) return false;
         if (!options?.automaticBasic && this.skillBlocks(e, options?.skillShape, {
           source, criticalExecution: options?.criticalExecution,
         })) return false;
@@ -1593,6 +1594,7 @@
             this.event('heroProjectileFlight', {
               actor: 'hero',
               class: hero.class,
+              ...(p.thread ? { silverThread: true } : {}),
               ...(p.comboClass === 'ranger' && p.basicComboFinisher ? { resonant: true } : {}),
               slot: p.slot || 1,
               x: p.x,
@@ -1728,6 +1730,7 @@
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
             if (p.cancelledChargedOpener) continue;
+            if (landed && p.thread) this.bindSilverThread(p, victim, contactPoint);
             if (landed && p.basicComboFinisher)
               this.basicComboFinisher(
                 victim,

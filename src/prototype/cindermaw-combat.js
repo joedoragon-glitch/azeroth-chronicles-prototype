@@ -646,7 +646,7 @@
           const actual = Math.max(0, hp - target.hp);
           if (!actual) return;
           const recipient = this.cinderAllies(e, a.allyRange)
-            .filter((u) => u.hp < u.maxHp)
+            .filter((u) => u.hp < u.maxHp && (u === e || !this.isAbducted(u)))
             .sort(
               (u, v) => u.hp / u.maxHp - v.hp / v.maxHp || u.hp - v.hp || this.idOrder(u, v),
             )[0];

@@ -24,6 +24,138 @@
     // The fourth class intentionally remains blocked until its combat ships.
     const implementedHeroCombatClasses = new Set(['paladin', 'mage', 'ranger']);
     class HeroCombat {
+      silverThreadSpec(rank, tired = 0) {
+        return { count: 1 + Math.floor((rank - 1) / 2),
+          seconds: tired >= 2 ? 1 : tired === 1 ? 3 : 3 + .5 * (rank - 1) };
+      }
+      tiredStacks() {
+        return this._tired?.until > this.s.time ? this._tired.stacks : 0;
+      }
+      isAbducted(unit) {
+        return !!this._threads?.has(unit);
+      }
+      // Estimate one straight-line intercept from the last completed enemy step.
+      // Never steer a released projectile or transfer its aim to a different actor.
+      threadAim(target, speed) {
+        const h = this.hero, x = target.x - h.x, y = target.y - h.y;
+        const sample = this._threadMotion?.get(target);
+        const direction = (x, y) => {
+          const d = Math.max(1, Math.hypot(x, y));
+          return { dx: x / d, dy: y / d };
+        };
+        if (sample && sample.dt > 0 && this.s.time - sample.time < .15) {
+          const vx = (target.x - sample.x) / sample.dt, vy = (target.y - sample.y) / sample.dt;
+          const a = speed * speed - vx * vx - vy * vy;
+          if (a > speed * speed * .5) {
+            const b = x * vx + y * vy;
+            const t = (b + Math.sqrt(b * b + a * (x * x + y * y))) / a;
+            if (t < 1.2 && this.rangedLine(h, { x: target.x + vx * t, y: target.y + vy * t }))
+              return direction(x + vx * t, y + vy * t);
+          }
+        }
+        return direction(x, y);
+      }
+      threadEligible(e) {
+        return e && e.hp > 0 && e.hpTarget !== 0 && !e.neutral && !e.returning &&
+          !this.attackResetProtected(e) && this.tacticalDirectTargetable(e);
+      }
+      bindSilverThread(p, primary, point) {
+        if (this.inTownProtection() || this.peace || this.hero.hp <= 0) return;
+        const { rank, excluded, length } = p.thread;
+        if (excluded.includes(primary.id)) return;
+        const tired = this.tiredStacks(), { count, seconds } = this.silverThreadSpec(rank, p.thread.tired);
+        const priority = e => this.enemyHealProfile(e) ? 0 :
+          this.enemyHealLeader(e) || e.form === 'ringleader' ? 1 : 2;
+        const nearby = count === 1 ? [] : this.zone().enemies
+          .filter(e => e !== primary && !excluded.includes(e.id) && this.threadEligible(e) &&
+            this.automaticHeroTargetAllowed(e) && dist(point, e) <= R.heroTactics.ranger.thread.radius &&
+            this.line(point, e))
+          .sort((a, b) => priority(a) - priority(b) || dist(point, a) - dist(point, b) || this.idOrder(a, b))
+          .slice(0, count - 1);
+        const threads = new Map();
+        for (const e of [primary, ...nearby]) {
+          if (!this.threadEligible(e)) continue;
+          if (e !== primary) {
+            if (this.skillBlocks(e, 'area', { source: 'hero', criticalExecution: p.criticalExecution })) continue;
+            this.engage(e, true);
+          }
+          threads.set(e, {
+            length: e === primary && e.id === p.target ? length : dist(this.hero, e),
+            until: this.s.time + seconds, blocked: 0, damage: p.damage * 2,
+            weaken: p.weakenAtRelease, x: e.x, y: e.y,
+          });
+        }
+        if (!threads.size) return;
+        this._threads = threads;
+        this._tired = { stacks: Math.min(2, tired + 1), until: this.s.time + 12 };
+        this.event('threadBind', { actor: 'hero', class: 'ranger', slot: 1, x: point.x, y: point.y, count: threads.size });
+      }
+      snapThread(e) {
+        const t = this._threads?.get(e);
+        if (!t) return;
+        this._threads.delete(e);
+        if (!this._threads.size) delete this._threads;
+        if (!this.threadEligible(e) || this.inTownProtection() || this.peace ||
+            this.hero.hp <= 0 || this.hero.hpTarget === 0) return;
+        this.event('threadSnap', { actor: 'hero', class: 'ranger', slot: 1, x: e.x, y: e.y,
+          angle: Math.atan2(this.hero.y - e.y, this.hero.x - e.x) });
+        this.damage(e, t.damage, 'hero', { threadSnap: true, projectileWeakenFactor: t.weaken });
+      }
+      // Only voluntary Ranger travel reels in a line. Movement by a victim can
+      // create slack but never changes its length. One speed cap for all lines.
+      pullThreads(start, dt) {
+        const h = this.hero;
+        if (this.peace || h.hp <= 0 || h.hpTarget === 0 || this.inTownProtection()) {
+          delete this._threads;
+          delete this._tired;
+          return;
+        }
+        const cap = (h.speed + this.heroTalentSpeedBonus() + this.heroPassiveSpeedBonus()) *
+            this.slowMovementFactor(h) * this.mireBogMovementFactor(h) * this.ashMovementFactor(h) * dt;
+        const travel = dist(h, start);
+        if (travel && [...this._threads].some(([e, t]) => this.threadEligible(e) &&
+            !(e.type === 'boss' && e.family === 'mine') && dist(h, e) > Math.max(t.length, dist(start, e)) + 1e-6)) {
+          if (travel > cap) {
+            h.x = start.x + (h.x - start.x) * cap / travel;
+            h.y = start.y + (h.y - start.y) * cap / travel;
+          }
+        }
+        for (const [e, t] of this._threads) {
+          if (!this.threadEligible(e)) { this._threads.delete(e); continue; }
+          const d = dist(h, e), delta = d - dist(start, e);
+          t.length = Math.max(0, t.length + Math.min(0, delta));
+          const over = d - t.length;
+          if (over > 1e-6 && (delta > 0 || t.blocked > 0)) {
+            if (e.type === 'boss' && e.family === 'mine') {
+              this.snapThread(e);
+              continue;
+            }
+            const step = Math.min(over, cap, Math.max(0, delta) + (t.blocked ? cap : 0));
+            this.move(e, h, step, 1);
+            t.blocked = dist(e, h) > d - step + .01 ? t.blocked + dt : 0;
+            if (t.blocked >= .35 - 1e-8) { this.snapThread(e); continue; }
+          } else if (over <= 1e-6) t.blocked = 0;
+          t.x = e.x;
+          t.y = e.y;
+        }
+        if (!this._threads?.size) delete this._threads;
+      }
+      settleThreads() {
+        // Native movement, including authored movement outside move(), may
+        // consume slack. Roll back only the portion beyond the tether.
+        for (const [e, t] of this._threads) {
+          if (!this.threadEligible(e)) { this._threads.delete(e); continue; }
+          const h = this.hero, d = dist(e, h), limit = Math.max(t.length, dist(t, h));
+          if (d > limit + 1e-6) {
+            const q = { x: h.x + (e.x - h.x) * limit / d, y: h.y + (e.y - h.y) * limit / d };
+            const safe = this.clearSegment(t, q) ? q : t;
+            e.x = safe.x;
+            e.y = safe.y;
+          }
+          if (this.s.time + 1e-8 >= t.until) this.snapThread(e);
+        }
+        if (!this._threads?.size) delete this._threads;
+      }
       tacticMilestones(rank) {
         if (this.hero.class === 'paladin' || this.hero.class === 'mage')
           return Math.max(0, Math.min(8, rank || 1) - 1);
@@ -775,7 +907,8 @@
           slot === 1
             ? charged
               ? first.chargedSeconds[this.hero.class]
-              : this.hero.class === 'paladin' ? first.paladinNormalSeconds : first.normalSeconds
+              : this.hero.class === 'paladin' ? first.paladinNormalSeconds :
+                this.hero.class === 'ranger' ? R.heroTactics.ranger.thread.cooldown : first.normalSeconds
             : !R.resourceMode.manaEnabled && charged
               ? R.cooldownBalance.chargedSeconds[slot] || cooldowns[slot]
               : slot === 3 && this.hero.class === 'paladin' && !charged
@@ -1395,6 +1528,9 @@
       clearTransientHeroEffects() {
         rogueMusicStations.delete(this);
         delete this._hawkHealer;
+        delete this._threads;
+        delete this._tired;
+        delete this._threadMotion;
         this._heroSkillEffects = [];
       }
       // Read-only projection follows the performer.
@@ -2149,6 +2285,7 @@
         const i = slot - 1,
           rank = this.hero.skills[i],
           isCharged = !!charged && slot >= 1 && slot <= 8,
+          thread = this.hero.class === 'ranger' && slot === 1 && !isCharged && !automatic,
           hawk = this.hero.class === 'ranger' && slot === 1 && isCharged;
         if (hawk && (this.hero.hp <= 0 || this.hero.deathRollHeld || this.hero.keeperHeld ||
             this.tacticalScatterState(this.hero) || this.s.challenge.pending || this.s.challenge.gameOver ||
@@ -2212,6 +2349,7 @@
             (e) =>
               e.hp > 0 &&
               !e.neutral &&
+              (!thread || (!this.isAbducted(e) && !e.returning && e.hpTarget !== 0)) &&
               (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e)) &&
               (!reactiveHawk || (e.id === targetId && e.hpTarget !== 0 && !e.returning &&
                 (reactiveHawk === 'heal' || !!this.hawkRetreatKind(e)))) &&
@@ -2253,6 +2391,10 @@
               ? null
               : targets.find((e) => slot === 1 && e.id === this.s.heroTarget) ||
                 targets.sort((a, b) => dist(a, this.hero) - dist(b, this.hero))[0]);
+        if (thread && this._threads) {
+          const explicit = targetId ?? selected?.id;
+          if ([...this._threads.keys()].some(e => e.id === explicit) || !target && !explicit) return false;
+        }
         // Deliberate Cross commands share native approach-and-release. No
         // clock is spent until the actual terrain-clipped hit is possible.
         if (assistedCross && !this.radiantCrossCanHit(target)) {
@@ -2273,6 +2415,7 @@
           const wanted = this.zone().enemies.find(
             (e) =>
               e.id === preferredTargetId &&
+              (!thread || !this.isAbducted(e)) &&
               e.hp > 0 &&
               !e.neutral &&
               !this.attackResetProtected(e) &&
@@ -2319,6 +2462,11 @@
         }
         const cost = this.skillManaCost(slot, rank, isCharged);
         if (this.hero.mp < cost) return false;
+        // Only a committed recast releases the old group. Capture identities
+        // before snapping, since the arrow may arrive after a formation change.
+        const excluded = thread ? [...(this._threads?.keys() || [])].map(e => e.id) : null;
+        if (excluded?.length)
+          for (const e of [...this._threads.keys()]) this.snapThread(e);
         this.hero.mp -= cost;
         // Manual skills and automatic basics have no authority to toggle
         // the player's timed Recall command; each retains its own cooldown.
@@ -2385,7 +2533,7 @@
           );
         if (!isCharged && slot === 1 && !automatic) {
           const d = Math.max(1, dist(this.hero, target)),
-            tapDamage = (power + 12) * scale * R.chargedSkills.basicDamageMultiplier,
+            tapDamage = (power + 12) * scale * (thread ? 1 : R.chargedSkills.basicDamageMultiplier),
             damage = criticalReceipt?.critical
               ? this._criticalPartyNative.enhance(criticalReceipt, tapDamage, 'damage')
               : tapDamage,
@@ -2434,43 +2582,19 @@
               target: target.id,
             });
           } else if (this.hero.class === 'ranger') {
-            for (let j = 0; j < 3; j++)
-              this.queueFriendlyProjectile(this.hero, {
-                id: 'projectile-' + this.s.nextId++,
-                x: this.hero.x,
-                y: this.hero.y,
-                dx,
-                dy,
-                target: target.id,
-                damage: damage / 3,
-                source: 'hero',
-                speed: R.projectileFlight.hero.rangerRapid,
-                life: 620 * R.balance.friendlyProjectiles.lifeSeconds / R.projectileFlight.hero.rangerRapid,
-                delay: j * 0.08,
-                ...(j > 0 ? { rangerDelayedLaunch: true } : {}),
-                style: 'arrow',
-                slot,
-                charged: false,
-                skillShape: 'single',
-                ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
-              ...(encountersAtStart ? { encountersAtStart } : {}),
-                rapid: true,
-                chargedBurst: false,
-              });
+            const speed = R.projectileFlight.hero.silverThread;
+            this.queueFriendlyProjectile(this.hero, {
+              id: 'projectile-' + this.s.nextId++, source: 'hero', slot, style: 'arrow',
+              x: this.hero.x, y: this.hero.y, target: target.id, speed,
+              ...this.threadAim(target, speed), damage, skillShape: 'single',
+              life: 620 * R.balance.friendlyProjectiles.lifeSeconds / speed,
+              thread: { rank, tired: this.tiredStacks(), length: dist(this.hero, target), excluded },
+              ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
+            });
             this.event('projectileLaunch', {
-              actor: 'hero',
-              class: 'ranger',
-              source: 'hero',
-              style: 'arrow',
-              slot,
-              charged: false,
-              count: 3, // Legacy three-shot sound/presentation identity.
-              releasedCount: 1,
-              pendingCount: 2,
-              rapid: true,
-              x: this.hero.x,
-              y: this.hero.y,
-              target: target.id,
+              actor: 'hero', class: 'ranger', source: 'hero', style: 'arrow',
+              slot, charged: false, count: 1, releasedCount: 1,
+              x: this.hero.x, y: this.hero.y, target: target.id,
             });
           } else {
             this.queueFriendlyProjectile(this.hero, {

@@ -117,9 +117,9 @@
     ],
     ranger: [
       [
-        'Rapid Arrows',
-        'Automatic bow combo / rapid arrows / hunting hawk',
-        'Fire three rapid arrows at one foe',
+        'Silver Thread',
+        'Automatic bow combo / Silver Thread / hunting hawk',
+        'Lead one foe with a silver arrow. Move away to drag bound enemies. Move closer to shorten their threads. Each thread snaps for double basic damage. Recasting releases the group and requires new targets.',
         'Hawk Interception: intercept retreats or strike healers automatically. Hold to aim. Manual and healer hits inflict Dizzy. Each use recovers separately. Wait for the hawk to return.',
       ],
       [
@@ -417,8 +417,12 @@
         add(auto, 'finisherAngle', 'Third-hit cleave angle', game.basicFinisherHalfAngle(cls, rank) * 360 / Math.PI, '°');
       if (cls === 'ranger') {
         add(auto, 'finisherRadius', 'Resonant Shot radius', game.basicFinisherRange(cls, rank));
-        add(tap, 'damage', 'Damage per arrow', base);
-        add(tap, 'arrows', 'Arrows', 3);
+        const thread = game.silverThreadSpec(rank);
+        add(tap, 'damage', 'Arrow impact', base);
+        add(tap, 'snapDamage', 'Damage per snapped thread', base * 2);
+        add(tap, 'bindings', 'Maximum bound enemies', thread.count);
+        add(tap, 'duration', 'Binding duration when rested', thread.seconds, 's');
+        add(tap, 'threadRadius', 'Secondary binding radius', tactics.thread.radius);
       } else add(tap, 'damage', 'Base damage', base * R.chargedSkills.basicDamageMultiplier);
       add(tap, 'reach', 'Reach', game.heroSkillRange(1, false));
       if (cls === 'paladin') {

@@ -1,12 +1,12 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue Ranger Skill 1 with Rapid Arrows.
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 2.
 
 ## Hawk Interception — approved on 20 December 2026
 
-Skill 1 retains the automatic bow combo and three-shot Rapid Arrows. Hold to send the hawk at a chosen enemy. The same hawk automatically intercepts eligible retreats and retaliates once per successful enemy healing cast. An area cast counts once. Individual payments, passive regeneration and life siphons do not trigger it. Active self-heals count.
+Skill 1 pairs the automatic bow combo with Silver Thread on tap. Hold to send the hawk at a chosen enemy. The same hawk automatically intercepts eligible retreats and retaliates once per successful enemy healing cast. An area cast counts once. Individual payments, passive regeneration and life siphons do not trigger it. Active self-heals count.
 
-Manual, healer and retreat launches each start their own five-second base cooldown at takeoff. Apply the Ranger passive and training to each. Blocks, misses and lost targets spend that launch. Silence, Concussion and ordinary skill restrictions block takeoff. All three clocks receive cooldown penalties. Rapid Arrows and basic attacks remain independent. A legacy v4 save seeds both new timers from its paid charged cooldown. Flights and pending reactions are transient.
+Manual, healer and retreat launches each start their own five-second base cooldown at takeoff. Apply the Ranger passive and training to each. Blocks, misses and lost targets spend that launch. Silence, Concussion and ordinary skill restrictions block takeoff. All three clocks receive cooldown penalties. Silver Thread and basic attacks remain independent. A legacy v4 save seeds both new timers from its paid charged cooldown. Flights and pending reactions are transient.
 
 Only one hawk can fly. It crosses obstacles in both directions and must return to the moving Ranger before it can launch again. Keep targeting protections, sanctuary and reset immunity. Player input has priority. As a provisional scheduling choice, retain only the latest eligible heal for up to three seconds while the hawk is away, ahead of an eligible retreat. Do not bank casts during healer cooldown.
 
@@ -32,9 +32,23 @@ The Ranger keeps the automatic 100/110/120% same-target sequence. On a landed th
 
 Controlled tests covered long-range primary contact, exact radius, outside exclusion, blocked flight, Weaken at release, all preview ranks, Canvas with and without reduced motion, and sound events. Audiovisual acceptance in gameplay is still open. English and Spanish Journal, tooltip, Archive and shared upgrade metrics cover the change.
 
-## Next discussion — Rapid Arrows
+## Silver Thread — approved on 20 December 2026
 
-No changes approved. Three 900-unit/s arrows, nominally 80 ms apart, each aim at the current position of the same foe when launched. In a controlled 10 ms simulation, a stationary target at 450 took three hits. A target moving perpendicular at 100 units/s took none at 450 and three at 150. Stopping after 260 or 360 ms at the longer distance yielded two or one hits respectively. Discuss leading the target while keeping physical flight and allowing dodges.
+Replaces Rapid Arrows on tap. Keep automatic aiming unchanged. The one physical arrow leads a moving target on release and flies straight at 900 units/s. Range 450, base cooldown 8 s from release, subject to Ranger training and passive reductions. Only the struck victim takes 100% ranked basic damage. Each thread snaps for 200% ranked basic damage, including secondary threads. Preserve release damage and Weaken. A miss or block still spends recovery.
+
+Ranks 1–2, 3–4, 5–6 and 7–8 bind up to one, two, three and four enemies respectively. Choose additional eligible targets in clear sight within 180 of the impact, even beyond the primary range. Prefer healers, then leaders, then others, nearest in each category. No chaining. A valid recast snaps the prior group and excludes its members from the next group. An explicitly bound target cannot redirect the cast or spend its cooldown.
+
+Each line begins at cast distance for the intended primary or at binding distance for other victims. Only the Ranger closing in shortens it. Enemies may close and fight, creating slack, but cannot run beyond the tether. Moving away draws a taut line at base speed plus permanent talent and passive gains, retaining penalties. The cord can span obstacles. Bodies use normal collision. After 0.35 s of continuous obstruction only the affected line snaps. Only Stone Colossus resists dragging and snaps immediately on pull. No reverse pull. Preserve protected resets, death, town and travel cleanup without a damage payout.
+
+Abduction excludes new allied targeted and area heals. Self-healing, prior treatments, regeneration and life steal continue. Suppress both receiving and granting leader auras. The conditional integration hook was tested locally with #951 aura logic (35e552a4), including restoration for both roles within a cached frame. Recheck after integration. Keep #965 rolling HP protections when combining.
+
+Use the Tired count at release. Rested binds last 3–6.5 s (+0.5 per rank), one stack allows 3 s, two allow 1 s. The same duration covers dragging. Each successful group adds one stack, capped at two, even without dragging. Clear together on combat exit or after 12 s without a successful bind. Show the count above the Ranger. Consider Tired for other demonstrated repeat-cast problems after testing. No other skill uses it here.
+
+Controlled checks covered moving and stationary aim, impact, secondary priority and exclusion, snap damage, recasts, Tired, dragging, obstruction, town cleanup, healing and Colossus. Canvas and audio-event checks cover the sagging line, snap, reduced motion and paired rising/falling notes. English and Spanish learning surfaces updated. In-motion visual and listening acceptance, physical devices and earned progression remain open.
+
+## Next discussion — Pinning Shot and Pinning Volley
+
+No Skill 2 changes approved. On one unblocked enemy both forms delivered 240% Power before rank scaling. Tap fires twice 0.12 s apart for two Slow applications. Charge prepares for 0.65 s and launches a separate arrow per target in the line with one Slow each. Reconcile Slow with #965 before deciding on control effects.
 
 ## Review order and acceptance
 
