@@ -6598,6 +6598,7 @@
     ranger: {
       thread: { cooldown: 8, radius: 180 },
       pin: { damage: 2.4, seconds: 2, step: .2, recovery: 8, leaderRecovery: 16 },
+      piercingArrow: { damage: 10, travel: 750, retained: .7 },
       heartseeker: { base: 2.3, bonus: 6, missingCap: .8 },
       volley: { damage: 2.4, recovery: 8, radius: 180, radiusStep: 10, perTarget: 3 },
       // Companion Rally advances every rank, unlike the older paired milestones.

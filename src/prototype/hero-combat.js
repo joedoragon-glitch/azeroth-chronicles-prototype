@@ -83,6 +83,14 @@
         }
         return direction(x, y);
       }
+      piercingArrowDirection(target) {
+        const { dx, dy } = this.rangerArrowAim(target, R.projectileFlight.hero.rangerBasic);
+        const length = Math.hypot(dx, dy);
+        return length ? { dx: dx / length, dy: dy / length } : { dx: 1, dy: 0 };
+      }
+      piercingArrowTargets(rank) {
+        return 2 + Math.floor((rank - 1) / 2);
+      }
       arrowRainSpec(rank) {
         const cfg = R.advancedCharges[5].ranger;
         return { radius: cfg.radius + cfg.radiusStep * (rank - 1),
@@ -2487,6 +2495,7 @@
         const i = slot - 1,
           rank = this.hero.skills[i],
           isCharged = !!charged && slot >= 1 && slot <= 8,
+          pierce = this.hero.class === 'ranger' && slot === 7 && !isCharged,
           vault = this.hero.class === 'ranger' && slot === 6 && isCharged,
           rain = this.hero.class === 'ranger' && slot === 5 && isCharged && this.arrowRainSpec(rank),
           heartseeker = this.hero.class === 'ranger' && slot === 5 && !isCharged,
@@ -2557,7 +2566,7 @@
             (e) =>
               e.hp > 0 &&
               !e.neutral &&
-              (!(volley || heartseeker || vault) || (!e.returning && e.hpTarget !== 0)) &&
+              (!(volley || heartseeker || vault || pierce) || (!e.returning && e.hpTarget !== 0)) &&
               (!thread || (!this.isAbducted(e) && !this.shadowPinned(e) && !e.returning && e.hpTarget !== 0)) &&
               (!(automatic || reactiveHawk) || this.automaticHeroTargetAllowed(e)) &&
               (!reactiveHawk || (e.id === targetId && e.hpTarget !== 0 && !e.returning &&
@@ -2565,7 +2574,7 @@
               !this.attackResetProtected(e) &&
               this.tacticalDirectTargetable(e) &&
               dist(e, this.hero) <= range &&
-              (hawk ? !e.returning && e.hpTarget !== 0 : volley || heartseeker || vault || (!isCharged && slot === 1)
+              (hawk ? !e.returning && e.hpTarget !== 0 : volley || heartseeker || vault || pierce || (!isCharged && slot === 1)
                 ? this.rangedLine(this.hero, e) : this.line(this.hero, e)),
           ),
           preferredTargetId =
@@ -2625,7 +2634,7 @@
           const wanted = this.zone().enemies.find(
             (e) =>
               e.id === preferredTargetId &&
-              (!(heartseeker || vault) || (!e.returning && e.hpTarget !== 0)) &&
+              (!(heartseeker || vault || pierce) || (!e.returning && e.hpTarget !== 0)) &&
               (!thread || (!this.isAbducted(e) && !this.shadowPinned(e))) &&
               e.hp > 0 &&
               !e.neutral &&
@@ -3408,7 +3417,7 @@
                     ? this.hero.class === 'mage'
                       ? power * R.heroTactics.mage.magicShot.damage + R.heroTactics.mage.magicShot.flatDamage
                       : power * 1.8 + 20
-                    : power * 10) * scale,
+                    : power * (pierce ? R.heroTactics.ranger.piercingArrow.damage : 10)) * scale,
             comboState = slot === 1 ? this.nextBasicCombo(target.id) : null,
             combo = comboState?.step || 0,
             criticalBasicDamage =
@@ -3464,7 +3473,8 @@
               ...(dashFrom ? { dash: true, fromX: dashFrom.x, fromY: dashFrom.y } : {}),
             });
           } else {
-            this.engage(target);
+            // The aim target need not be struck. Only actual contacts initiate combat.
+            if (!pierce) this.engage(target);
             const pin = this.hero.class === 'ranger' && slot === 2;
             const d = Math.max(1, dist(this.hero, target));
             this.queueFriendlyProjectile(this.hero, {
@@ -3483,7 +3493,15 @@
               } : {}),
               style: this.hero.class === 'ranger' ? 'arrow' : 'magic',
               slot,
-              ...(this.hero.class === 'ranger' && slot === 7 ? { piercing: true } : {}),
+              ...(pierce ? {
+                ...this.piercingArrowDirection(target),
+                piercing: true,
+                pierceFlight: {
+                  origin: { x: this.hero.x, y: this.hero.y, hp: this.hero.hp },
+                  remaining: R.heroTactics.ranger.piercingArrow.travel,
+                  cap: this.piercingArrowTargets(rank), hits: 0, touched: [],
+                },
+              } : {}),
               ...(this.hero.class === 'ranger' && slot === 6
                 ? { push: this.criticalHeroValue(criticalReceipt, 110 + 10 * this.heroControlSteps(rank), 'pushDistance'), concussionRank: rank }
                 : {}),

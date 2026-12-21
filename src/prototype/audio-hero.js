@@ -498,6 +498,9 @@
               this.bowRelease(now, true, weight * (slot === 7 ? 1.2 : 1));
               if (slot === 7) this.sweep(85, 64, now, 0.12, 0.018 * weight, 'triangle');
             } else if (impact) {
+              if (e.pierceIndex && e.landed)
+                this.tone(81 - 3 * (e.pierceIndex - 1), now, .105,
+                  .021 * weight / Math.sqrt(e.pierceIndex), 'triangle', 'effects', .002);
               if (e.wound != null && e.landed && motif === 'heartseeker')
                 this.tone(60 + 12 * e.wound, now + .025, .18, (.012 + .018 * e.wound) * weight, 'sine', 'effects', .003);
               this.noiseBurst(

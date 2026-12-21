@@ -980,9 +980,15 @@
         // regrouper beyond its original home leash would become invulnerable.
         // Vaulting Shot leaves the bow before the leap. Recheck its path
         // from that position so the leap itself cannot invalidate a legal hit.
-        const shotOrigin = source === 'hero' && options?.vaultOrigin || origin;
+        const pierceOrigin = source === 'hero' && options?.pierceOrigin;
+        const shotOrigin = pierceOrigin || (source === 'hero' && options?.vaultOrigin) || origin;
+        // Allow a verified through-shot to reach ordinary units beyond targeting
+        // range. Keep encounter boundaries for bosses and defended posts.
+        const territory = pierceOrigin && e.type !== 'boss' && !this.tacticalDefenderTerritory(e)
+          ? Math.max(normalDamageTerritory, R.heroTactics.ranger.piercingArrow.travel)
+          : normalDamageTerritory;
         const inCombatArea = (options?.threadSnap && !this.tacticalDefenderTerritory(e)) ||
-          this.tacticalRogueLeashAllows(e, shotOrigin, normalDamageTerritory);
+          this.tacticalRogueLeashAllows(e, shotOrigin, territory);
         // The embedded thread also resolves at its victim, including behind an obstacle.
         const airborne = (options?.hawkImpact || options?.arrowRain || options?.threadSnap) && source === 'hero' && this.hero.class === 'ranger';
         if (!inCombatArea || (!airborne &&
@@ -1370,6 +1376,57 @@
           t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
         return dist(p, { x: a.x + t * dx, y: a.y + t * dy });
       }
+      // A single shaft owns its flight. The selected id only established aim.
+      // Sweep entry into each hit circle, including several contacts in one tick.
+      advancePiercingArrow(p, dt) {
+        const f = p.pierceFlight, hero = this.hero, zone = this.zoneId, deaths = this.s.statistics.deaths;
+        if (this.peace || hero.hp <= 0 || hero.class !== 'ranger') return false;
+        const radius = R.balance.friendlyProjectiles.hitRadius;
+        const step = Math.min(f.remaining, p.speed * dt);
+        const point = d => ({ x: p.x + p.dx * d, y: p.y + p.dy * d });
+        const contacts = [];
+        for (const e of this.zone().enemies) {
+          const x = e.x - p.x, y = e.y - p.y;
+          if (Math.abs(x) > step + radius || Math.abs(y) > step + radius) continue;
+          const along = x * p.dx + y * p.dy, side = x * p.dy - y * p.dx;
+          if (along < 0 || along > f.remaining + 1e-8 || Math.abs(side) > radius) continue;
+          const entry = Math.max(0, along - Math.sqrt(Math.max(0, radius * radius - side * side)));
+          if (entry > step + 1e-8 || f.touched.includes(e.id) || !this.threadEligible(e) ||
+              this.inMillhavenSanctuary(e) || (e.id !== p.target && !this.automaticHeroTargetAllowed(e))) continue;
+          contacts.push({ e, entry, along });
+        }
+        contacts.sort((a,b) => a.entry - b.entry || a.along - b.along || this.idOrder(a.e,b.e));
+        let from = p;
+        for (const {e,entry} of contacts) {
+          const contact = point(entry);
+          if (!this.rangedSegment(from, contact)) return false;
+          from = contact;
+          // A hit circle can protrude through cover. Require a clear last few units.
+          if (!this.rangedSegment(contact, e) || !this.threadEligible(e)) continue;
+          f.touched.push(e.id);
+          const amount = p.damage * R.heroTactics.ranger.piercingArrow.retained ** f.hits;
+          const landed = this.damage(e, amount, 'hero', {
+            piercing: true, pierceOrigin: f.origin, skillShape: 'single', rangedImpact: true,
+            projectileWeakenFactor: p.weakenAtRelease, criticalExecution: p.criticalExecution,
+          });
+          if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+              this.s.challenge.pending || this.s.challenge.gameOver) return false;
+          if (landed) f.hits++;
+          this.event('projectileImpact', {
+            actor: 'hero', source: 'hero', class: 'ranger', slot: 7, style: 'arrow',
+            effect: p.effect, piercing: true, charged: false, landed: !!landed, pierceIndex: f.hits,
+            target: e.id, x: e.x, y: e.y, directionX: p.dx, directionY: p.dy,
+          });
+          if (f.hits >= f.cap) return false;
+        }
+        const end = point(step);
+        if (!this.rangedSegment(from, end)) return false;
+        p.x = end.x;
+        p.y = end.y;
+        f.remaining -= step;
+        p.life -= step / p.speed;
+        return f.remaining > 1e-8;
+      }
       updateProjectiles(dt) {
         const hero = this.hero,
           zone = this.zoneId,
@@ -1524,14 +1581,14 @@
           }
           // Friendly projectile effects may alter living-party eligibility.
           hostileTargets = null;
-          const e = this.zone().enemies.find(
+          const e = p.pierceFlight ? null : this.zone().enemies.find(
             (e) =>
               e.id === p.target &&
               e.hp > 0 &&
               !e.neutral &&
               (p.area || this.tacticalDirectTargetable(e)),
           );
-          if (!e || this.peace || (e.returning && this.patrolResume(e)?.townReset)) {
+          if ((!e && !p.pierceFlight) || this.peace || (e?.returning && this.patrolResume(e)?.townReset)) {
             this.s.projectiles.splice(this.s.projectiles.indexOf(p), 1);
             continue;
           }
@@ -1615,6 +1672,16 @@
               piercing: !!p.piercing,
               effect: p.effect,
             });
+          }
+          if (p.pierceFlight) {
+            const moving = this.advancePiercingArrow(p, dt * flightScale);
+            if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                this.s.challenge.pending || this.s.challenge.gameOver) return;
+            if (!moving) {
+              const i = this.s.projectiles.indexOf(p);
+              if (i >= 0) this.s.projectiles.splice(i, 1);
+            }
+            continue;
           }
           // Ordinary Mage Skill 1 alone steers gently toward its ORIGINAL
           // target. Other projectiles and the charged wide corridor stay fixed.

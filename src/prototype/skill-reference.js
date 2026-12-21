@@ -156,8 +156,8 @@
       ],
       [
         'Piercing Arrow',
-        'Pierce / slowing piercing burst',
-        'A powerful arrow that pierces defense',
+        'Line shot / single slowing shot',
+        'The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow.',
         'Stronger defense-piercing arrow and slow',
       ],
       [
@@ -627,7 +627,12 @@
           radius(f, cfg);
         }
       else {
-        damage(tap, 10);
+        const arrow = tactics.piercingArrow;
+        damage(tap, arrow.damage, 'First hit damage');
+        add(tap, 'targets', 'Max targets', game.piercingArrowTargets(rank));
+        add(tap, 'reach', 'Aim range', game.heroSkillRange(7, false));
+        add(tap, 'travel', 'Total flight distance', arrow.travel);
+        add(tap, 'retained', 'Damage retained per hit', arrow.retained * 100, '%');
         damage(charge, advanced.damage);
         add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
       }

@@ -1159,7 +1159,18 @@
         ctx.globalAlpha *= 0.35;
         glyph(ctx, p.x, p.y - 12, 'shield', 6);
       } else {
-        if (f.effect === 'heartseeker') {
+        if (f.pierceIndex) {
+          const a = screen({ x: f.x + f.directionX * 20, y: f.y + f.directionY * 20 });
+          ctx.save();
+          ctx.translate(p.x, p.y - 12);
+          ctx.rotate(Math.atan2(a.y - p.y, a.x - p.x));
+          ctx.strokeStyle = '#ccffce';
+          ctx.lineWidth = 2;
+          const size = (16 - f.pierceIndex * 1.5) * (1 - t * .4);
+          for (const side of [-1,1])
+            line(ctx, { x: -size, y: side * size * .5 }, { x: size, y: 0 });
+          ctx.restore();
+        } else if (f.effect === 'heartseeker') {
           const size = (8 + 9 * f.wound) * (1 - .55 * t);
           ctx.save();
           ctx.translate(p.x, p.y - 12);
@@ -1476,6 +1487,18 @@
     if (heroClass === 'ranger' && p.style === 'arrow') {
       // This is the actual renderer for ALL physical Ranger arrows; the
       // generic renderer fallback never sees these basic/Skill 1 projectiles.
+      if (p.pierceFlight) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.globalAlpha *= .9 - p.pierceFlight.hits * .12;
+        ctx.strokeStyle = '#b4ffda';
+        ctx.lineWidth = 1.5;
+        const length = reduced ? 27 : 54 - 6 * p.pierceFlight.hits;
+        for (const side of [-1, 1])
+          line(ctx, { x: -length, y: side * 3 }, { x: 6, y: 0 });
+        ctx.restore();
+      }
       if (p.effect === 'heartseeker') {
         ctx.save();
         ctx.translate(q.x, q.y);

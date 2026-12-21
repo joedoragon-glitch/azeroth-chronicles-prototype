@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger and Rogue
 
-Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 7, starting with Piercing Arrow. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
+Joel moved the remaining classes to a separate workstream on 19 December 2026. This supersedes earlier sequencing in [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) and [Part Two](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a06f5019d414b9a0bf79d12e0eec392d793776b7/docs/HERO_SKILLS_PART_TWO_20261219.md). Continue with Ranger Skill 7 hold, Armorbreaker. Skill 3 is paused pending the healing decisions in [#976](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/976).
 
 ## Hawk Interception — approved on 20 December 2026
 
@@ -152,13 +152,21 @@ Only during the leap can taut Silver Threads pull at actual leap speed. Keep sla
 
 Controlled checks covered all ranks, 20/30/60 Hz travel and drag, slack, multiple victims, immovable Colossus, partial and full obstruction, targeting, independent clocks, criticals, projectile collision, incoming damage, v4 restore, English and Spanish lessons, Canvas cues and sound dispatch. Check live motion, sound and phone controls in the integrated build. Previous a8a7b985 Pixi repeated desktop startup failed at browser dependency installation (HTTP 403), before running gameplay.
 
-## Next discussion — Ranger Skill 7
+## Ranger Skill 7 tap — Piercing Arrow
 
-Both forms currently penetrate defenses on one target at 480 reach. Tap deals 1000% ranked Power with 12 s recovery. Hold for 0.85 s for 1200% plus Slow for 1.75–2.75 s with 18 s independent recovery. A second lined-up enemy took no damage in controlled rank 1 and 8 probes. Discuss the roles before changing anything.
+The old arrow stopped after one enemy even with a second directly behind it. Tap now leads a moving target within 480 units, then flies straight up to 750 units from the bow. Solid terrain stops the shaft. Keep 12 s recovery and 1000% ranked Power on the first damaging hit. Every hit penetrates defenses. Each subsequent hit retains 70% of the previous base damage, before individual target modifiers. Ranks 1–2 / 3–4 / 5–6 / 7–8 hit up to 2 / 3 / 4 / 5 different enemies.
+
+Physical contact order decides damage, including multiple contacts in one update. Selection only sets aim. No repeated hits, homing or dependence on the selected enemy staying alive. Blocked or missed hits spend no damage tier. Preserve protected encounters and defender boundaries. The streak and impact cues diminish along the line, with softer, lower hit sounds. Updated English and Spanish lessons and rank details.
+
+Controlled regression in tests/ranger-piercing-arrow.test.cjs covers all ranks at 20/30/60 Hz and a single long step, overlapping paths, moving aim, cover, range, defense, criticals, charged isolation, Canvas, sound dispatch and bilingual reference. A separate local probe used #975 e2439aa7 armor and rolling HP damage methods with the draft projectile. Rank 3 applied 260, 182 and 127.4 to units with 37, 37 and 32 armor. During integration retain the combined projectile terrain checks and rolling HP safeguards. Repeat on the complete candidate. Live visuals, sound and device acceptance remain open.
+
+## Next discussion — Ranger Skill 7 hold, Armorbreaker
+
+Undecided. Hold remains one penetrating hit at 480 reach for 1200% ranked Power plus Slow for 1.75–2.75 s after 0.85 s preparation, with independent 18 s recovery. Discuss its role with the armor from #951 before changing it.
 
 ## Review order and acceptance
 
-1. Preserve Skills 1, 2, 4, 5 and 6. Review Skills 7–8 one subject at a time. Return to Skill 3 once healing is settled. Check Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
+1. Preserve Skills 1, 2, 4, 5, 6 and Piercing Arrow on tap. Review Skill 7 hold and Skill 8 one subject at a time. Return to Skill 3 once healing is settled. Check Slow, repel, actual arrow contact, charge costs, preparation and useful rank gains. Distinguish the playable hero from companion changes.
 2. Review Rogue from B1, including basic attacks and all eight pairs. Revisit the Skill 4 and 5 scaling exceptions, Charm and pity, overlapping songs, Weaken, Wither, criticals, preparation and companion interactions. Preserve the approved uncapped maximum-HP Wither budgets from Part Two. Sour Note deals 3–5% and Rotten Chorus 5–8% across ranks.
 3. For each class, prioritize usable skills, movement and distinct tactical choices. Leave fine damage tuning for playtesting unless Joel decides otherwise. Check automatic and assisted targeting only where applicable. Preserve explicit aim and avoid extra per-frame scans. Review the automatic attack and both forms of every skill in motion, then sound. Show implemented comparisons for acceptance. Reconcile the English and Spanish Journal, instructor lessons and rank previews, Archive, condition help and controls.
 
