@@ -1,6 +1,6 @@
 # Adaptive Mobile HUD — Four-Phase Implementation Tracker
 
-## Skill feedback · 19 December 2026 · combined draft #965
+## Skill feedback · 19 December 2026 · merged #965
 
 A ready skill counts preparation from first contact. A critical that bypasses Dizzy uses the usual ready state. Keep normal input or an existing queue request. Never reveal the pending roll or start an unrequested cast. Show the hero bar, charge effects and skill charging state only after the existing 350 ms hold threshold. A 650 ms preparation therefore first appears about 54% complete. Keep normal taps below 300 ms and cancellation from 300 to under 350 ms. A queued normal action shows its queue status alone. A queued charged action shows preparation when it starts, without a second hold delay.
 

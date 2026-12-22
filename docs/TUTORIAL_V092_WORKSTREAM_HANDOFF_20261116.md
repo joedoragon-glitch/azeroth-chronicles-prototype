@@ -1,8 +1,8 @@
 # SIBDLP v0.9.2 — tutorial workstream handoff (16 November 2026)
 
-## Continue on combined draft #965
+## Continue from main after #965
 
-Use [the current onboarding rules](NPE_ONBOARDING_20261214.md), [HUD behavior](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) and [release handoff](DEVELOPMENT_STATE.md). #868, #927 and #944 shipped. #954 shipped through #959. #964 is incorporated in #965. Old approval requests, task lists and continuation commands below belong to those revisions. Keep #866 and #213 open for earned progression evidence. The current chapter descriptions below preserve the quest IDs.
+Use [the current onboarding rules](NPE_ONBOARDING_20261214.md), [HUD behavior](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) and [release handoff](DEVELOPMENT_STATE.md). #868, #927 and #944 shipped. #954 shipped through #959. #964 merged through #965. Follow the [prototype release policy](../AGENTS.md). Old approval requests, task lists and continuation commands below belong to those revisions. Keep #866 and #213 open for earned progression evidence. The current chapter descriptions below preserve the quest IDs.
 
 > **Released workstream · 16 November 2026.** [#868](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/868) merged and [published through Pages #43872839318](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/43872839318). The draft, pre-merge CI and approval instructions below are historical. Continue tutorial acceptance through [#866](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/866) and [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213), including earned four-class progression, beginner Cellars suitability and physical device checks. [Development state](DEVELOPMENT_STATE.md) tracks publication.
 
