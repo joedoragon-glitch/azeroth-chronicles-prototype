@@ -2325,8 +2325,7 @@
         if (def.siphon && u.hp > 0 && this.targetHp(u) < u.maxHp) {
           const recovered = Math.min(u.maxHp - this.targetHp(u),
             actualDamage * (def.siphon + tier * mastery.siphonFractionPerTier));
-          if (recovered > 0) {
-            this.healHp(u, recovered);
+          if (this.healHp(u, recovered) > 0) {
             this.event('heal', { actor: 'companion', resource: 'health',
               x: u.x, y: u.y, source: u.id, target: u.id });
           }
@@ -3632,12 +3631,11 @@
         const wounded = this.companionCareTargets('treatment', request);
         const healHero = this.companionCareHeroWounded('treatment', request);
         if (!this.spend(this.companionTreatmentCost())) return false;
-        if (healHero) {
-          this.restoreFullHp(this.hero);
+        if (healHero && this.healHp(this.hero, this.hero.maxHp) > 0) {
           this.event('heal', { x: this.hero.x, y: this.hero.y, resource: 'health', target: 'hero' });
         }
         for (const u of wounded) {
-          this.restoreFullHp(u);
+          if (!this.healHp(u, u.maxHp)) continue;
           this.event('heal', { x: u.x, y: u.y, resource: 'health', target: u.id });
         }
         this.say('Party wounds treated. Fallen companions still require recovery.');

@@ -5,7 +5,6 @@
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     // Enemy-only charged hush is transient; never saved or inherited.
     const rogueEnemySilences = new WeakMap();
-    const rogueEnemyWithers = new WeakMap();
     // Wither spends its full native HP budget each simulation update. Only its
     // damage *presentation* is sampled; no new saved timers or combat rolls.
     const rogueWitherVisualDue = new WeakMap();
@@ -74,7 +73,7 @@
       // Do not invoke the combat cleanse's Concussion grace or phase logic.
       clearRogueEnemyConditions(e) {
         rogueEnemySilences.delete(e);
-        rogueEnemyWithers.delete(e);
+        this.clearWither(e);
         rogueWitherVisualDue.delete(e);
       }
       rogueWeakenStacks(fraction) {
@@ -1466,31 +1465,21 @@
           }
         }
       }
-      // Read independently timed Wither without altering or persisting its WeakMap.
       rogueEnemyWithered(e) {
-        const state = rogueEnemyWithers.get(e);
-        return this.hero.class === 'rogue' && e?.hp > 0 &&
-          state?.zone === this.zoneId &&
-          state.effects.some(effect => effect.until > this.s.time);
+        return this.witherHealingFactor(e) < 1;
       }
       rogueEnemyHealingFactor(e) {
-        const state = rogueEnemyWithers.get(e);
-        if (this.hero.class !== 'rogue' || state?.zone !== this.zoneId || e?.hp <= 0)
-          return 1;
-        const suppression = state.effects.reduce((sum, effect) =>
-          sum + (effect.until > this.s.time ? effect.antiHeal : 0), 0);
-        return 1 - Math.min(1, suppression);
+        return this.witherHealingFactor(e);
       }
       tickRogueEnemyDot(e, dt) {
-        const state = rogueEnemyWithers.get(e);
-        if (this.hero.class !== 'rogue' || this.peace || e?.hp <= 0 ||
-            state?.zone !== this.zoneId) return false;
+        const effects = this.witherEffects(e);
+        if (!effects || this.hero.class !== 'rogue' || this.peace || e?.hp <= 0) return false;
         if (this.inMillhavenSanctuary() || this.attackResetProtected(e)) {
-          rogueEnemyWithers.delete(e);
+          this.clearWither(e);
           return false;
         }
         let landed = false;
-        for (const effect of state.effects) {
+        for (const effect of effects) {
           if (e.hp <= 0) break;
           if (effect.until <= this.s.time - dt || !(effect.remaining > 0)) continue;
           const live = Math.max(0.01, effect.until - (this.s.time - dt)),
@@ -1763,16 +1752,11 @@
             }
           }
           if (slot === 4) {
-            const prev = rogueEnemyWithers.get(e);
-            const effects = prev?.zone === this.zoneId
-              ? prev.effects.filter((v) => v.until > this.s.time) : [];
-            effects.push({
-              until: this.s.time + effectForm.seconds,
+            this.applyWither(e, effectForm.seconds, effectForm.antiHeal, {
               remaining: Math.min(effectForm.dotCap, Math.max(3, e.maxHp * effectForm.dotFraction)),
-              antiHeal: effectForm.antiHeal, criticalReceipt,
+              criticalReceipt,
               ...opening,
             });
-            rogueEnemyWithers.set(e, { zone: this.zoneId, effects });
           }
           if (slot === 3) {
             // Interrupt only an actual native warning/aim, never invent a cast.
@@ -2796,7 +2780,7 @@
                 (u) => u.hp > 0 && this.targetHp(u) < u.maxHp,
               );
               for (const u of targets) {
-                this.healHp(u, amount);
+                if (!this.healHp(u, amount)) continue;
                 this.event('heal', {
                   skillPresentation: true,
                   x: u.x,
@@ -2822,8 +2806,7 @@
                 hits: targets.length,
               });
             } else {
-              this.healHp(this.hero, amount);
-              this.event('heal', {
+              if (this.healHp(this.hero, amount) > 0) this.event('heal', {
                 skillPresentation: true,
                 x: this.hero.x,
                 y: this.hero.y,

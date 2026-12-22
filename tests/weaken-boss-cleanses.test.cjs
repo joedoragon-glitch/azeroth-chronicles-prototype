@@ -92,14 +92,14 @@ function witherArena() {
   const tick=()=>{
     f.s.time+=1;
     return new Map(zone.enemies.map(u=>{
-      const hp=u.hp,landed=f.tickRogueEnemyDot(u,1);
-      return [u,{landed,damage:hp-u.hp}];
+      const hp=f.targetHp(u),landed=f.tickRogueEnemyDot(u,1);
+      return [u,{landed,damage:hp-f.targetHp(u)}];
     }));
   };
   const heal=(target,kind='supportHeal')=>{
-    const hp=target.hp;target[kind]={seconds:1,remaining:100};
+    const hp=f.targetHp(target);target[kind]={seconds:1,remaining:100};
     f[kind==='supportHeal'?'advanceEnemySupportHeal':'advanceHybridSelfHeal'](target,1);
-    return target.hp-hp;
+    return f.targetHp(target)-hp;
   };
   return {f,boss,zone,make,cast,tick,heal};
 }
@@ -196,6 +196,7 @@ console.log('PASS native Wither application, tick, healing and one-time Dreadmaw
   e.returning=1;
   f.clearConcussion(e);
   f.s.time+=1;
+  f.rollHp(e,1,true); // Settle the recorded hit during the elapsed return second.
   f.finishDisengage(e);
   assert.equal(e.hp,2000);
   assert.equal(f.weakenState(e).count,0);

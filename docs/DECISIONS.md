@@ -9,11 +9,15 @@
 - Slow stacks without limit and reduces ordinary outgoing damage by 10 percentage points per stack down to zero. Dizzy affects movement and recovery, capped at four stacks on allies including the hero and six on enemies. Calls for help retain ordinary timing. Critical actions ignore Slow damage loss, Dizzy delay and Concussion unless interrupted. Silence still prevents skills. Save successful and failed rolls. Keep regular queue and preparation rules without automatic unrequested casts or advance critical hints.
 - Base critical chance is 10% for heroes and allies and 20% for enemies. Each of five Codices adds 2 percentage points, or 3 for the Rogue, whose level bonus remains 2 points per level. Shared Training still shares eligible bonuses. Default strength is level 3 for all groups. At all three levels, reuse the enemy skill’s roll for eligible secondary effects. Exact bonuses in [the candidate notes](DEVELOPMENT_STATE.md) await balance feedback.
 
-## 22 December 2026 — Wither and active enemy healing (#965)
+## 22 December 2026 — Wither and healing received (#965)
 
-Rogue Skill 4 (Sour Note / Rotten Chorus) reduces healing received from active enemy healing skills. Use the same calculation for support healing, Hybrid self-healing, Ash Reforge, Second Wind and Go-Around. At each delivery, cap the dose at missing target HP, apply the recipient’s live Wither reduction once and report only the HP restored. Existing stacking, cleansing and expiry apply. A fully suppressed heal cannot rescue a mortally wounded actor. Preserve Second Wind cancellation, the completed-flight requirement for Go-Around, and all existing cooldowns.
+Wither reduces healing received by any affected combatant, including the hero, hired and Charmed companions, pets and enemies. This covers direct heals, healing over time, passive regeneration, repair, life steal and transferred healing. Use `healHp(recipient, amount)` for healing. At delivery, cap each dose at missing target HP and apply the recipient’s live suppression once. Independent stacks expire separately and total suppression caps at 100%. Fully suppressed healing cannot rescue a mortally wounded recipient. Life steal and Equalisation still use actual damage inflicted. Suppression changes only what the recipient restores. Keep the original scheduled budgets, cooldowns, cancellation rules and completed-flight requirement for Go-Around.
 
-This correction leaves passive repair and regeneration, life steal, damage transfers and scripted phase restoration unchanged pending separate review. The independent recovery timing and critical execution questions remain in #982. Focused coverage lives in `tests/wither-active-recovery.test.cjs`.
+Rogue Skill 4 (Sour Note / Rotten Chorus) uses `applyWither(recipient, seconds, antiHeal)` with a separate damage budget. A future enemy skill can call the same method after a legal hit, using a fractional reduction (0.30 for 30%). The skill owns damage and hit rules. No hostile Wither skill is assigned in #965. Direct application in tests exercises allied recipients. Conditions are transient and clear on encounter cleanup, defeat or zone change. No save format change.
+
+Preserve revival, progression and encounter resets. Pending owner review, Direjaw’s one-time Elastic Rebound retains its phase grant at 55% visible HP or below. It adds half of maximum HP to target HP, capped at full, without increasing maximum HP. Dreadmaw’s Ash Carapace cleanses Wither without granting HP. Keep the independent timing and critical execution questions in #982 separate.
+
+Coverage includes `tests/wither-active-recovery.test.cjs`, `tests/wither-recipient.test.cjs` and `tests/weaken-boss-cleanses.test.cjs`.
 
 ## 19 December 2026 — Rolling HP and Paladin recovery
 

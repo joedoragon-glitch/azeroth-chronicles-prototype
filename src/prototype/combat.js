@@ -104,13 +104,40 @@
       targetHp(u) {
         return u.hpTarget == null ? u.hp : Math.min(u.hp, u.hpTarget);
       }
-      // Active enemy healing samples Wither on delivery. Keep the existing
-      // missing-HP cap before suppression and consume the full scheduled dose.
-      healEnemySkill(e, dose) {
-        const available = Math.min(dose, e.maxHp - this.targetHp(e));
-        return available > 0 ? this.healHp(e, available * this.rogueEnemyHealingFactor(e)) : 0;
+      // The skill owns hit checks and damage. Wither belongs to the recipient,
+      // regardless of faction or hero class, and never enters a v4 save.
+      applyWither(unit, seconds, antiHeal, damageEffect = null) {
+        if (!(unit?.hp > 0) || !Number.isFinite(seconds) || seconds <= 0 ||
+            !Number.isFinite(antiHeal) || antiHeal <= 0 || antiHeal > 1) return false;
+        const effects = this.witherEffects(unit)?.filter(v => v.until > this.s.time) || [];
+        effects.push({ ...damageEffect, until: this.s.time + seconds, antiHeal });
+        this._withers ??= new WeakMap();
+        this._withers.set(unit, { zone: this.zoneId, effects });
+        return true;
+      }
+      witherEffects(unit) {
+        const state = this._withers?.get(unit);
+        return state && state.zone === this.zoneId ? state.effects : null;
+      }
+      clearWither(unit) {
+        this._withers?.delete(unit);
+      }
+      witherHealingFactor(unit) {
+        const effects = this.witherEffects(unit);
+        if (!effects || unit.hp <= 0) return 1;
+        const suppression = effects.reduce((sum, effect) =>
+          sum + (effect.until > this.s.time ? effect.antiHeal : 0), 0);
+        return 1 - Math.min(1, suppression);
       }
       healHp(u, amount) {
+        if (!(u.hp > 0 && amount > 0)) return 0;
+        // Cap before suppression, including on each tick of scheduled healing.
+        const factor = this.witherHealingFactor(u);
+        if (factor < 1) amount = Math.min(amount, u.maxHp - this.targetHp(u)) * factor;
+        return this.applyHpGain(u, amount);
+      }
+      // Raw HP accounting is also used by Direjaw's separate phase transition.
+      applyHpGain(u, amount) {
         if (!(u.hp > 0 && amount > 0)) return 0;
         const before = this.targetHp(u);
         const next = Math.min(u.maxHp, before + amount);
@@ -173,6 +200,7 @@
           return;
         }
         delete u.oathHeals;
+        this.clearWither(u);
         if (enemy) {
           this.clearEnemyUnderFire(u);
           this.kill(u);
@@ -1545,12 +1573,12 @@
               this.worldSecondary(skillBlock?.criticalExecution,
                 lostHp * (cinder ? R.ashFeeding.healFraction : R.vitalitySiphon.healFraction), 'healAmount'),
             );
-            if (heal > 0) {
-              this.healHp(source, heal);
+            const restored = this.healHp(source, heal);
+            if (restored > 0) {
               this.event(cinder ? 'ashFeeding' : 'lifeSiphon', {
                 source: source.id,
                 target: u === this.hero ? 'hero' : u.id,
-                amount: heal,
+                amount: restored,
                 x: source.x,
                 y: source.y,
                 fromX: u.x,

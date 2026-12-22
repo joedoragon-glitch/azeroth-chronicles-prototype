@@ -783,7 +783,7 @@
       }
       const step = Math.min(dt, h.seconds),
         amount = Math.min(e.maxHp - this.targetHp(e), (h.remaining * step) / h.seconds);
-      this.healEnemySkill(e, amount);
+      this.healHp(e, amount);
       h.remaining = Math.max(0, h.remaining - Math.max(0, amount));
       h.seconds = Math.max(0, h.seconds - step);
       if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e.hybridSelfHeal;
@@ -855,7 +855,7 @@
       }
       const step = Math.min(dt, h.seconds),
         amount = Math.min(e.maxHp - this.targetHp(e), (h.remaining * step) / h.seconds);
-      this.healEnemySkill(e, amount);
+      this.healHp(e, amount);
       h.remaining = Math.max(0, h.remaining - Math.max(0, amount));
       h.seconds = Math.max(0, h.seconds - step);
       if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e.supportHeal;
@@ -2811,11 +2811,11 @@
         return false;
       this.clearTonic();
       this.hero.supportEffects = [];
-      this.restoreFullHp(this.hero);
+      this.healHp(this.hero, this.hero.maxHp);
       if (R.resourceMode.manaEnabled) this.hero.mp = this.hero.maxMp;
       for (const u of this.activeParty())
         if (u.hp > 0) {
-          this.restoreFullHp(u);
+          this.healHp(u, u.maxHp);
           u.supportEffects = [];
         }
       this.s.finalRestCompleted = true;
@@ -2847,11 +2847,11 @@
       }
       this.clearTonic();
       this.hero.supportEffects = [];
-      this.restoreFullHp(this.hero);
+      this.healHp(this.hero, this.hero.maxHp);
       if (R.resourceMode.manaEnabled) this.hero.mp = this.hero.maxMp;
       for (const u of this.activeParty())
         if (u.hp > 0) {
-          this.restoreFullHp(u);
+          this.healHp(u, u.maxHp);
           u.supportEffects = [];
         }
       this.s.restCooldown = 90;
@@ -3469,6 +3469,7 @@
       this._tacticalScatter?.clear();
       this._concussions = new WeakMap();
       this._weakens = new WeakMap();
+      this._withers = new WeakMap();
       this._wards = new WeakMap();
       this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
@@ -4240,6 +4241,7 @@
       this._tacticalScatter?.clear();
       this._concussions = new WeakMap();
       this._weakens = new WeakMap();
+      this._withers = new WeakMap();
       this._wards = new WeakMap();
       this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
@@ -5328,7 +5330,8 @@
         e.cd = Math.min(e.cd, 0.15);
         e.specialCd = 0;
       } else if (phase.kind === 'molt') {
-        this.healHp(e, e.maxHp * 0.5);
+        // Elastic Rebound retains its one-time phase grant pending owner review.
+        this.applyHpGain(e, e.maxHp * 0.5);
         e.captainPhaseMove = 1.2;
         e.specialCd = 0;
       } else if (phase.kind === 'howl') {

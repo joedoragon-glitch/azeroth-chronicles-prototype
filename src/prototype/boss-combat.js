@@ -338,15 +338,15 @@
             e.maxHp * cfg.repairFraction[e.form === 'true' ? 'true' : 'normal'],
           );
         if (amount <= 0) return;
-        this.healHp(e, amount);
+        const restored = this.healHp(e, amount);
         e.passiveRepairReadyAt = this.s.time + cfg.repairCooldown;
-        this.event('heal', {
+        if (restored > 0) this.event('heal', {
           x: e.x,
           y: e.y,
           source: e.id,
           target: e.id,
           resource: 'health',
-          amount,
+          amount: restored,
         });
       }
       snapshotPassiveRegen(dt) {
@@ -1784,7 +1784,7 @@
         return null;
       }
       resolveBossRecoveryHeal(e, fraction) {
-        const amount = this.healEnemySkill(e, e.maxHp * fraction);
+        const amount = this.healHp(e, e.maxHp * fraction);
         if (amount > 0) this.event('heal', {
           x: e.x, y: e.y, resource: 'health', source: e.id, target: e.id, amount,
         });

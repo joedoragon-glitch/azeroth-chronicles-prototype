@@ -299,9 +299,9 @@
           healMastery = 1 + tier * R.balance.companions.mastery.nativeDamagePerTier,
           wardMastery = Math.min(0.75, (def.ward || 0) + tier * 0.005);
         if (u.hp > 0 && def.heal) {
-          this.healHp(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount'),
+          const restored = this.healHp(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount'),
           );
-          this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' });
+          if (restored > 0) this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' });
         }
         if (def.allyHeal) {
           // Account for remaining shared Heal before choosing an instant
@@ -314,9 +314,9 @@
           if (ally) {
             // One ally per contact, based on the pet's HP rather than the
             // recipient's pool; large hero HP cannot inflate the heal.
-            this.healHp(ally, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.allyHeal * healMastery, 'healAmount'),
+            const restored = this.healHp(ally, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.allyHeal * healMastery, 'healAmount'),
             );
-            this.event('heal', {
+            if (restored > 0) this.event('heal', {
               x: ally.x,
               y: ally.y,
               fromX: u.x,
