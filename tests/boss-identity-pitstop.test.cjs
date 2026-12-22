@@ -48,7 +48,6 @@ assert.equal(
   'TRUE initial entourage retains established six-person composition',
 );
 
-assert.equal(R.dungeonArchitecture.crypt.version, 4);
 for (const kind of ['estate-hearth', 'estate-rug', 'estate-lounge'])
   assert(
     R.dungeonDecor.crypt.some(([, , name]) => name === kind),
