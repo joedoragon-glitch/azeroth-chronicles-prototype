@@ -144,7 +144,7 @@
           target.hp <= 0 ||
           target.neutral ||
           target.returning ||
-          !this.tacticalDirectTargetable(target) ||
+          !this.tacticalDirectTargetable(target, !!def.slow) ||
           dist(u, target) > def.range ||
           !this.line(u, target)
         )
@@ -154,8 +154,9 @@
           angle = Math.atan2(dy, dx);
         const end = { x: u.x + Math.cos(angle) * def.range, y: u.y + Math.sin(angle) * def.range };
         const candidates = this.zone().enemies.filter((e) => {
-          if (e.hp <= 0 || e.neutral || e.returning || !this.line(u, e)) return false;
-          if (def.shape === 'target') return e === target && this.tacticalDirectTargetable(e);
+          if (e.hp <= 0 || (e.hpTarget === 0 && !def.slow) ||
+              e.neutral || e.returning || !this.line(u, e)) return false;
+          if (def.shape === 'target') return e === target && this.tacticalDirectTargetable(e, !!def.slow);
           if (def.shape === 'circle') return dist(e, target) <= def.radius;
           if (def.shape === 'cone')
             return (
@@ -259,7 +260,7 @@
                   'damage',
                 ),
                 u.id,
-                { area: def.shape !== 'target',
+                { area: def.shape !== 'target', control: !!def.slow,
                   skillShape: def.shape === 'target' ? 'single' : 'area',
                   criticalExecution: criticalReceipt },
               )

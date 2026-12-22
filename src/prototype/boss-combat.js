@@ -421,7 +421,7 @@
           const victim =
             move.targetId === 'hero'
               ? this.hero
-              : this.combatTargets().find((u) => u.id === move.targetId);
+              : this.combatTargets(true).find((u) => u.id === move.targetId);
           if (!victim || victim.hp <= 0 || !this.line(e, victim)) return;
           if (!move.rogueSignature && dist(e, victim) > move.radius) return;
           // High Yo-Yo begins from the caster's new real position; Wingover
@@ -439,7 +439,7 @@
           const target =
             move.targetId === 'hero'
               ? this.hero
-              : this.combatTargets().find((u) => u.id === move.targetId);
+              : this.combatTargets(true).find((u) => u.id === move.targetId);
           if (!target || target.hp <= 0 || !this.line(e, target)) return;
           e.motion = {
             aerial: 'high-yo-yo',
@@ -657,7 +657,7 @@
           Object.assign(a, { x: e.x, y: e.y, fromX: e.x, fromY: e.y });
         }
         if (a?.tracking) {
-          const target = this.combatTargets().find(
+          const target = this.combatTargets(this.hostileControlPlan(e, a, a.index)).find(
             (u) => (u === this.hero ? 'hero' : u.id) === a.targetId && u.hp > 0,
           );
           if (!target) {
@@ -1308,6 +1308,7 @@
         return receipt;
       }
       enemyStartBasic(e, target, ranged) {
+        if (target.hpTarget === 0) return false;
         const nightTempo = this.nightTempo();
         const interval = ranged
           ? (e.type === 'boss' ? R.bossCadence.rangedBasicCooldown : 1.4)
@@ -1379,6 +1380,13 @@
             : R.combatGeometry.ringSpeed * shape.ringLife;
         return null;
       }
+      hostileControlPlan(e, plan, index) {
+        if (!plan) return false;
+        if (plan.slow || plan.slowOnly || plan.slowDuration || plan.push || plan.cargo || plan.sabotage) return true;
+        if (e.type !== 'boss') return false;
+        return (index === 0 && (e.family === 'mire' || e.family === 'archive')) ||
+          (e.family === 'ridge' && (index === 1 || index === 2));
+      }
       bossAttackWeights(e, target = this.hero, allowRepeat = false) {
         const plans = R.attacks[e.family] || [],
           behavior = R.bossBehavior[e.family] || {},
@@ -1387,6 +1395,7 @@
           alive = this.bossOwnedSummons(e).length,
           cap = this.bossSummonCap(e);
         return plans.map((plan, index) => {
+          if (target.hpTarget === 0 && !this.hostileControlPlan(e, plan, index)) return 0;
           if (this.magePlanSuppressed(e, plan)) return 0;
           if (e.family === 'citadel' && index === 3 && e.board) return 0;
           if (e.family === 'citadel' && index === 1 && !this.sentinelFormationOrders(e).length)
@@ -1424,7 +1433,7 @@
       chooseBossAttack(e, target = this.hero, withdrawal = false) {
         const plans = R.attacks[e.family] || [];
         if (
-          !withdrawal &&
+          !withdrawal && target.hpTarget !== 0 &&
           e.family === 'citadel' &&
           !e.board &&
           !this.magePlanSuppressed(e, plans[3]) &&
@@ -1829,6 +1838,8 @@
             : this.chooseBossAttack(e, target, withdrawal),
           actualTarget = selected < 0 ? null : this.bossAttackTarget(e, target, selected);
         if (selected < 0 || this.magePlanSuppressed(e, plans[selected])) return false;
+        if (actualTarget.hpTarget === 0 && !this.hostileControlPlan(e, plans[selected], selected))
+          return false;
         if (e.family === 'archive' && selected === 0 && e.hookedVictim) {
           const held =
             e.hookedVictim === 'hero'
@@ -2263,14 +2274,14 @@
             zone = this.zoneId,
             deaths = this.s.statistics.deaths;
           let hit = false;
-          for (const u of this.combatTargets())
+          for (const u of this.combatTargets(true))
             if (dist(u, e) < a.radius && this.line(e, u)) {
               const landed = this.hitParty(
                 u,
                 this.worldCriticalDamage(criticalReceipt, this.weakenedEnemyDamage(e) * a.coefficient),
                 a.manaDrain || 0,
                 e.id,
-                false, { shape: 'area', criticalExecution: criticalReceipt },
+                false, { shape: 'area', control: true, criticalExecution: criticalReceipt },
               );
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
@@ -2394,11 +2405,13 @@
         }
         if (a.sabotage && e.family === 'archive') {
           // The Scholar punishes a visibly marked healer or hero, without direct damage.
-          const victims = this.combatTargets().filter(
+          const victims = this.combatTargets(true).filter(
             (u) => u.hp > 0 && !u.keeperHeld && dist(u, a) < a.radius && this.line(e, u),
           );
           const victim =
-            victims.find((u) => u.type === 'archer') || victims.find((u) => u === this.hero);
+            victims.find(u => u.type === 'archer' && u.hpTarget !== 0) ||
+            victims.find(u => u === this.hero && u.hpTarget !== 0) ||
+            victims.find(u => u.type === 'archer') || victims.find(u => u === this.hero);
           if (victim) {
             let sabotageHit = false;
             if (victim.type === 'archer') {
@@ -2695,7 +2708,8 @@
         const hero = this.hero,
           zone = this.zoneId,
           deaths = this.s.statistics.deaths;
-        const party = this.combatTargets(),
+        const control = this.hostileControlPlan(e, a, a.index),
+          party = this.combatTargets(control),
           patches = this.attackPatches(a),
           groundAreaIgnoresLineOfSight =
             a.kind === 'circle' ||
@@ -2739,11 +2753,12 @@
           e.type === 'boss' && e.family === 'archive' && a.index === 0
             ? party
                 .filter((u) => u.hp > 0 && !u.keeperHeld && hits(u) && this.line(e, u))
-                .sort((u, v) => Number(v.type === 'archer') - Number(u.type === 'archer'))[0]
+                .sort((u, v) => Number(u.hpTarget === 0) - Number(v.hpTarget === 0) ||
+                  Number(v.type === 'archer') - Number(u.type === 'archer'))[0]
             : null;
         const jawVictim =
           e.type === 'boss' && e.family === 'mire' && a.index === 0 && !e.deathRoll
-            ? party.find(
+            ? party.slice().sort((u,v) => Number(u.hpTarget === 0) - Number(v.hpTarget === 0)).find(
                 (u) => u.hp > 0 && !(u.immune > 0) && !this.peace && hits(u) && this.line(e, u),
               )
             : null;
@@ -2770,7 +2785,7 @@
                         : this.weakenedEnemyDamage(e) * a.coefficient,
                     a.manaDrain || 0,
                     e.id,
-                    false, { shape: 'area', criticalExecution: a.criticalExecution },
+                    false, { shape: 'area', control, criticalExecution: a.criticalExecution },
                   );
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
@@ -2855,7 +2870,7 @@
                 this.worldCriticalSlowSeconds(a.criticalExecution, seconds),
               );
             }
-            if (party[0] !== this.hero || this.s.challenge.pending || this.s.challenge.gameOver)
+            if (hero !== this.hero || this.s.challenge.pending || this.s.challenge.gameOver)
               return;
           }
         if (a.persistent)
@@ -2889,8 +2904,9 @@
         const leg = a.flightPath?.length ? a.flightPath[0] : a.target;
         const moved = this.move(e, leg, a.speed || a.pounceSpeed || 450, dt);
         if (a.flightPath?.length && dist(e, leg) < 10) a.flightPath.shift();
+        const controlCharge = e.family === 'ridge' && a.index === 2;
         if (a.charge)
-          for (const u of this.combatTargets()) {
+          for (const u of this.combatTargets(controlCharge)) {
             const id = u === this.hero ? 'hero' : u.id;
             if (
               !a.hit.includes(id) &&
@@ -2909,7 +2925,7 @@
                     : this.weakenedEnemyDamage(e) * a.coefficient,
                 a.manaDrain || 0,
                 e.id,
-                false, { shape: 'area', criticalExecution: a.criticalExecution },
+                false, { shape: 'area', control: controlCharge, criticalExecution: a.criticalExecution },
               );
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
@@ -2963,14 +2979,14 @@
               victim =
                 move.targetId === 'hero'
                   ? this.hero
-                  : this.combatTargets().find((u) => u.id === move.targetId);
+                  : this.combatTargets(true).find((u) => u.id === move.targetId);
             if (victim?.hp > 0 && dist(victim, move) <= move.radius && this.line(e, victim)) {
               const hit = this.hitParty(
                 victim,
                 this.weakenedEnemyDamage(e) * move.coefficient,
                 0,
                 e.id,
-                false, { shape: 'single', criticalExecution: a.criticalExecution },
+                false, { shape: 'single', control: true, criticalExecution: a.criticalExecution },
               );
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;

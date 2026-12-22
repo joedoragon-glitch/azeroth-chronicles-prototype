@@ -176,10 +176,10 @@
           this.finishPartyDeath(u, cause);
         }
       }
-      combatTargets(rogueMove = false) {
+      combatTargets(includeMortal = false) {
         const z = this.s.zones[this.s.zone];
         const targets = [this.hero, ...this.activeLivingParty(), ...(z?.escort?.hp > 0 ? [z.escort] : [])];
-        return rogueMove ? targets : targets.filter(u => u.hpTarget !== 0);
+        return includeMortal ? targets : targets.filter(u => u.hpTarget !== 0);
       }
 
       // Passive basics assist active leader encounters but cannot start them.
@@ -600,8 +600,9 @@
         return candidates.includes(fallback) ? fallback : candidates[0] || null;
       }
 
-      tacticalDirectTargetable(e) {
-        return !!e && e.hpTarget !== 0 && (e.rogueDustCoverUntil || 0) <= (this.s.time || 0);
+      tacticalDirectTargetable(e, control = false) {
+        return !!e && (e.hpTarget !== 0 || (control && e.hp > 0 && !e.returning)) &&
+          (e.rogueDustCoverUntil || 0) <= (this.s.time || 0);
       }
 
       tacticalDropDustTarget(e, mortal = false) {
@@ -1173,8 +1174,8 @@
           !e ||
           e.hp <= 0 ||
           e.neutral ||
-          e.hpTarget === 0 ||
-          (!options?.area && !this.tacticalDirectTargetable(e)) ||
+          (e.hpTarget === 0 && (!options?.control || options.automaticBasic || e.returning || e.immune > 0)) ||
+          (!options?.area && !this.tacticalDirectTargetable(e, options?.control)) ||
           this.peace ||
           (options?.automaticBasic && !this.automaticHeroTargetAllowed(e)) ||
           this.attackResetProtected(e) ||
@@ -1228,6 +1229,8 @@
         if (!options?.automaticBasic && this.skillBlocks(e, options?.skillShape, {
           source, criticalExecution: options?.criticalExecution,
         })) return false;
+        // A control contact can land without another hit, damage proc or reward.
+        if (e.hpTarget === 0) return true;
         // Released projectiles retain their Weaken factor; other hits sample at
         // contact. Terrain impact commits final HP directly.
         amount = this.effectiveDamage(origin, amount, options?.projectileWeakenFactor);
@@ -1477,6 +1480,9 @@
         // Real two-second Endure window, class-only and never granted to pets.
         if (u === this.hero && u.class === 'rogue' && (u.rogueEndureUntil || 0) > this.s.time)
           return false;
+        // Preserve immunity and block above, but never overwrite a fatal hit,
+        // trigger lifesteal or interrupt a charge through additional damage.
+        if (u.hpTarget === 0) return !!skillBlock?.control;
         // Real source IDs also cover melee now. Passive bonuses never apply to
         // environment hazards, reflected damage, or unrelated named species.
         const attacker = rangedSourceId
@@ -1656,7 +1662,8 @@
               if (terrainFraction === Infinity) terrainFraction = 0;
             }
             const radius = p.hitRadius ?? (p.style === 'cargo' ? 34 : 22);
-            const victim = (hostileTargets ||= this.combatTargets()).find(
+            const control = !!p.slow || p.style === 'cargo';
+            const victim = (control ? this.combatTargets(true) : (hostileTargets ||= this.combatTargets())).find(
               (u) =>
                 this.distanceToSegment(u, before, p) < radius &&
                 sweptCircleEntry(u, before, p, radius) < terrainFraction,
@@ -1680,7 +1687,7 @@
             if (victim) {
               hostileTargets = null;
               const landed = this.hitParty(victim, p.damage, p.manaDrain || 0, p.sourceId,
-                false, { shape: p.skillShape, criticalExecution: p.criticalExecution });
+                false, { shape: p.skillShape, control, criticalExecution: p.criticalExecution });
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
               if (landed && p.slow) this.applyHostileControl(victim, this.worldCriticalSlowSeconds(p.criticalExecution, p.slow), p.sourceId);
@@ -1727,12 +1734,14 @@
           }
           // Friendly projectile effects may alter living-party eligibility.
           hostileTargets = null;
+          const control = !p.automaticBasic && !!(p.slow || p.push || p.rangerVolleySlow ||
+            p.tauntDuration || p.concussionSeconds || p.fractureFraction || p.effect === 'interrupt');
           const e = this.zone().enemies.find(
             (e) =>
               e.id === p.target &&
               e.hp > 0 &&
               !e.neutral &&
-              (p.area || this.tacticalDirectTargetable(e)),
+              (p.area || this.tacticalDirectTargetable(e, control)),
           );
           if (!e || this.peace || (e.returning && this.patrolResume(e)?.townReset)) {
             this.s.projectiles.splice(this.s.projectiles.indexOf(p), 1);
@@ -1918,10 +1927,10 @@
                     victim,
                     p.damage,
                     p.source,
-                    p.encountersAtStart || p.area || p.piercing || p.automaticBasic ||
+                    control || p.encountersAtStart || p.area || p.piercing || p.automaticBasic ||
                     skillShape || p.criticalExecution
                       ? {
-                          rangedImpact: true, knockbackReceipt,
+                          rangedImpact: true, knockbackReceipt, control,
                           projectileWeakenFactor: p.weakenAtRelease,
                           ...(p.encountersAtStart
                             ? { encountersAtStart: p.encountersAtStart }
@@ -2014,7 +2023,7 @@
         this.snapshotPassiveRegen(dt);
         for (const a of [...this.s.hazards]) {
           if (a.family === 'mire' && a.index === 2 && a.kind === 'circle') {
-            for (const u of this.combatTargets()) {
+            for (const u of this.combatTargets(true)) {
               if (u.hp <= 0 || dist(u, a) >= a.radius) continue;
               if ((u.mireBogLastAt || -100) < this.s.time - dt * 1.5) u.mireBogExposure = 0;
               if (u.mireBogLastAt !== this.s.time)
@@ -2028,7 +2037,7 @@
           a.age = a.slowOnly ? Math.min(a.waveLife, (a.age || 0) + dt) : (a.age || 0) + dt;
           if (a.kind === 'ring') {
             a.radius = a.age * (a.waveSpeed || R.combatGeometry.ringSpeed);
-            for (const u of this.combatTargets()) {
+            for (const u of this.combatTargets(!!(a.slowOnly || a.slowDuration))) {
               const id = u === this.hero ? 'hero' : u.id;
               if (
                 !a.hit.includes(id) &&
@@ -2048,9 +2057,8 @@
                 }
                 else {
                   const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
-                  false, a.skillShape
-                    ? { shape: a.skillShape, criticalExecution: a.criticalExecution }
-                    : null);
+                  false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
+                    criticalExecution: a.criticalExecution });
                   if (
                     this.hero !== hero ||
                     this.zoneId !== zone ||
@@ -2066,12 +2074,11 @@
             }
           } else if (a.tick <= 0) {
             a.tick = 1;
-            for (const u of this.combatTargets())
+            for (const u of this.combatTargets(!!a.slow))
               if (dist(u, a) < a.radius && this.line({ x: a.fromX ?? a.x, y: a.fromY ?? a.y }, u)) {
                 const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
-                  false, a.skillShape
-                    ? { shape: a.skillShape, criticalExecution: a.criticalExecution }
-                    : null);
+                  false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
+                    criticalExecution: a.criticalExecution });
                 if (
                   this.hero !== hero ||
                   this.zoneId !== zone ||

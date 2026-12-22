@@ -5488,6 +5488,7 @@
         eligible = plans
           .map((plan, index) => ({ plan, index }))
           .filter((x) => {
+            if (target.hpTarget === 0 && !this.hostileControlPlan(e, x.plan, x.index)) return false;
             if (helpOnly && x.plan.kind !== 'summon') return false;
             if (this.magePlanSuppressed(e, x.plan)) return false;
             if (withdrawal && !this.enemyWithdrawalPlan(e, x.plan, x.index)) return false;
@@ -5637,6 +5638,32 @@
           : { captain: e.captainProfile, index },
       );
       return true;
+    }
+    // A fallback cast never becomes a movement order, basic attack or new aggro.
+    tryMortalControl(e, candidates, party = this.combatTargets(true)) {
+      if (party.length === candidates.length) return false;
+      if (!e.aggro || e.returning || this.peace || this.mageSilenceActive(e) ||
+          e.motion || e.telegraph || e.rangedAim || this.tacticalRogueRegroup(e)) return false;
+      const captain = e.captain || e.roomCaptain;
+      const boss = e.type === 'boss';
+      if (!captain && !boss && !e.nightOnly) return false;
+      if ((boss ? e.cd : e.specialCd) > 0 || (e.nightOnly && this.rogueEnemySilenced(e))) return false;
+      const range = captain ? (this.captainProfile(e)?.specialRange || 420) :
+        boss ? R.bossCadence.specialRange : e.species === 'wraith'
+          ? R.nightEnemyCombat.wraith.radius : R.nightEnemyCombat.stalker.approachRange;
+      if (candidates.some(u => u.hp > 0 && dist(e,u) < range && this.line(e,u))) return false;
+      let target = null, distance = range;
+      for (const u of party) {
+        if (u.hpTarget !== 0 || u.hp <= 0) continue;
+        const gap = dist(e, u);
+        if (gap >= distance || !this.line(e,u)) continue;
+        target = u;
+        distance = gap;
+      }
+      if (!target) return false;
+      if (captain) return this.startCaptainAttack(e, target);
+      if (boss) return this.startAttack(e, target);
+      return this.startNightSkill(e, target);
     }
     startNightSkill(e, target) {
       const cfg = R.nightEnemyCombat[e.species];
@@ -7441,7 +7468,7 @@
               0,
               e.id,
               false,
-              { shape: 'area', criticalExecution: criticalReceipt },
+              { shape: 'area', control: true, criticalExecution: criticalReceipt },
             );
             if (
               this.hero !== hero ||
@@ -7490,7 +7517,7 @@
               e.id,
               false,
               {
-                shape: move.mobileRogueCast ? 'single' : 'area',
+                shape: move.mobileRogueCast ? 'single' : 'area', control: true,
                 criticalExecution: criticalReceipt,
               },
             )
@@ -7575,7 +7602,7 @@
             0,
             e.id,
             false,
-            { shape: 'area', criticalExecution: criticalReceipt, knockbackReceipt },
+            { shape: 'area', control: true, criticalExecution: criticalReceipt, knockbackReceipt },
           )
         )
           continue;
@@ -8063,7 +8090,8 @@
         if (this.s.statistics.deaths !== deaths) return;
         if (cinderAdvanced) continue;
         if (this.updateCinderResponse(e, dt)) continue;
-        const candidates = this.combatTargets();
+        const partyTargets = this.combatTargets(true),
+          candidates = partyTargets.filter(u => u.hpTarget !== 0);
         // Keeper focuses available archers, the healers, within normal combat reach.
         const ridgeOwner = e.summon
           ? z.enemies.find((u) => u.id === e.owner && u.type === 'boss' && u.family === 'ridge')
@@ -8135,7 +8163,8 @@
         if (!target || target.hpTarget === 0) target = candidates[0] || this.hero;
         if (!candidates.length && !e.telegraph && !e.rangedAim && !e.motion) {
           if (e.returning) this.disengage(e, dt);
-          else if (e.aggro && !this.mageSilenceActive(e)) this.tacticalAutoRogue(e, this.hero);
+          else if (!this.tryMortalControl(e, candidates, partyTargets) && e.aggro && !this.mageSilenceActive(e))
+            this.tacticalAutoRogue(e, this.hero);
           continue;
         }
         // Keep native reference for fixed and victim-specific boss mechanics.
@@ -8463,6 +8492,7 @@
           visible = this.line(e, target),
           firingLine = ranged ? this.enemyRangedLine(e, target) : visible;
         let opportunity = false;
+        if (partyTargets.length !== candidates.length && this.tryMortalControl(e, candidates, partyTargets)) continue;
         if (
           (e.captain || e.roomCaptain) &&
           !this.mageSilenceActive(e) &&
@@ -9276,7 +9306,9 @@
             const key = this.s.zone + ':layout' + (this.zone().dungeonVersion || 2) + ':' + t.index;
             if (u.trapHits[key] !== t.cycle && this.trapContains(t, u)) {
               u.trapHits[key] = t.cycle;
-              const landed = this.hitParty(u, u.maxHp * t.damageFraction);
+              const landed = this.hitParty(u, u.maxHp * t.damageFraction, 0, null, false, {
+                control: ['seal', 'spikes', 'jet'].includes(t.kind),
+              });
               if (
                 this.hero !== hero ||
                 this.zoneId !== zone ||
