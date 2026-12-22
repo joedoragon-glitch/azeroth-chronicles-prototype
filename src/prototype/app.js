@@ -14,11 +14,13 @@
   startupEvent('canvas-context-ready', { ready: !!ctx });
   const D = Campaign.data,
     manaEnabled = PrototypeRules.resourceMode.manaEnabled,
-    developerEnabled = /(?:^|[?&])developer=1(?:&|$)/.test(window.location?.search || ''),
+    preferDeveloper = /(?:^|[?&])developer=1(?:&|$)/.test(window.location?.search || ''),
     // Unlisted low-spec test route. A query link is not authentication.
     combatDiagnosticsEnabled = /(?:^|[?&])combatDiagnostics=1(?:&|$)/.test(
       window.location?.search || '',
     );
+  // An explicit menu choice opts this session in without changing campaign startup.
+  let developerEnabled = preferDeveloper;
   // Quiet fourth-class release. Register before profile/load/save validation,
   // New Game and Succession; v4 storage keys and original classes stay intact.
   Campaign.enableRoguePlaytest();
@@ -2561,7 +2563,7 @@
   startupEvent('save-load-start');
   let loaded = combatDiagnosticsEnabled
     ? load('arena')
-    : (developerEnabled && load('developer')) || load(profile.activeMode);
+    : (preferDeveloper && load('developer')) || load(profile.activeMode);
   if (!loaded) {
     game =
       combatDiagnosticsEnabled ||
@@ -5407,6 +5409,7 @@
     $('title-continue').hidden = !valid;
     $('title-continue').textContent = t('Continue', 'Continuar');
     $('title-new').textContent = t('New Game', 'Nueva partida');
+    $('title-developer').textContent = t('Developer Mode', 'Modo de desarrollo');
     $('title-saves').textContent = t('Saved Games', 'Partidas guardadas');
     $('title-saves').title = t('Saved Games & Backups', 'Partidas y copias de seguridad');
     $('title-settings').textContent = t('Settings', 'Ajustes');
@@ -5419,7 +5422,7 @@
       !writerGuard.canWrite() ||
       persistence.conflicted(game.s.mode) ||
       !!game.s.challenge?.gameOver;
-    for (const id of ['title-new', 'title-saves', 'title-settings', 'title-help'])
+    for (const id of ['title-new', 'title-developer', 'title-saves', 'title-settings', 'title-help'])
       $(id).disabled = startupUpdatePending || titleLoading;
     if (!titleLoading) {
       $('title-loading').hidden = true;
@@ -5666,19 +5669,39 @@
         if (unlocked) updateTitleSoundtrack();
       });
   }
+  function developerMenu() {
+    if (titleLoading || startupUpdatePending || started) return;
+    if (!writerGuard.canWrite()) return savedRunConflictMenu();
+    developerEnabled = true;
+    const candidate = persistence.load('developer');
+    if (!candidate && persistence.loadFailed('developer')) return savedRunRecoveryMenu('developer');
+    if (!candidate) return chooseClass('developer', false, showTitleScreen);
+    const es = language === 'es';
+    openMenu(
+      es ? 'Modo de desarrollo' : 'Developer Mode',
+      (candidate.hero.name || heroClassLabel(candidate.hero.class)) +
+        (es ? ' · Nivel ' : ' · Level ') + candidate.hero.level,
+      [
+        action(es ? 'Continuar' : 'Continue', () => {
+          if (selectSavedMode('developer')) enterPreparedScene();
+        }),
+        action(es ? 'Nueva partida de desarrollo' : 'New Developer Mode run',
+          () => chooseClass('developer', false, developerMenu)),
+      ],
+      showTitleScreen,
+    );
+  }
   function selectSavedMode(mode) {
     if (!writerGuard.canWrite()) return savedRunConflictMenu();
     const candidate = persistence.load(mode);
-    if (!candidate) {
-      profile.activeMode = mode;
-      return savedRunRecoveryMenu();
-    }
+    if (!candidate) return savedRunRecoveryMenu(mode);
     game = activateLiveCritical(candidate);
     loaded = true;
     titleImportNotice = false;
     if (!['developer', 'arena'].includes(mode)) profile.activeMode = mode;
     persistProfile();
     showTitleScreen();
+    return true;
   }
   function titleSaveMenu() {
     const modes = [
@@ -5729,10 +5752,7 @@
             wide(
               action(
                 (es ? 'Recuperar ' : 'Recover ') + mode,
-                () => {
-                  profile.activeMode = mode;
-                  savedRunRecoveryMenu();
-                },
+                () => savedRunRecoveryMenu(mode),
                 detail(
                   'Review recovery options before replacing anything.',
                   'Revisa las opciones antes de reemplazar una partida.',
@@ -5777,10 +5797,7 @@
         wide(
           action(
             'Try recovery',
-            () => {
-              if (loaded) profile.activeMode = game.s.mode;
-              savedRunRecoveryMenu();
-            },
+            () => savedRunRecoveryMenu(loaded ? game.s.mode : profile.activeMode),
             detail(
               'Restore a local checkpoint if a campaign cannot open.',
               'Recupera un punto local si una partida no se puede abrir.',
@@ -6085,28 +6102,30 @@
     nextStartupEntry = 'new-game';
     enterPreparedScene();
   }
-  function savedRunRecoveryMenu() {
+  function savedRunRecoveryMenu(mode) {
     openMenu(
       'Saved run could not be opened',
-      persistence.original(profile.activeMode)
+      persistence.original(mode)
         ? 'Your original save is protected. Import a backup or export the original before starting a new run.'
         : 'The main save is missing. Try a recovery checkpoint or import a backup.',
       [
-        action('Try recovery', savedRunRecoveryOptions),
+        action('Try recovery', () => savedRunRecoveryOptions(mode)),
         action(
           'Export original save',
           () =>
             exportSaveText(
-              persistence.original(profile.activeMode),
-              'Azeroth_Original_' + profile.activeMode + '.json',
+              persistence.original(mode),
+              'Azeroth_Original_' + mode + '.json',
             ),
           '',
-          !persistence.original(profile.activeMode),
+          !persistence.original(mode),
         ),
         { kind: 'file', label: 'Import save' },
-        action('Start a new Normal run', () => chooseClass('normal')),
+        mode === 'developer'
+          ? action('New Developer Mode run', () => chooseClass('developer', false, showTitleScreen))
+          : action('Start a new Normal run', () => chooseClass('normal')),
       ],
-      started ? savedRunRecoveryMenu : showTitleScreen,
+      started ? () => savedRunRecoveryMenu(mode) : showTitleScreen,
       { view: 'save-recovery' },
     );
   }
@@ -6118,10 +6137,10 @@
     const heroClass = heroClassLabel(option.heroClass);
     return tr('Level') + ' ' + option.level + ' · ' + heroClass + ' · ' + place;
   }
-  function savedRunRecoveryOptions() {
+  function savedRunRecoveryOptions(mode) {
     let options;
     try {
-      options = persistence.recoveryOptions(profile.activeMode);
+      options = persistence.recoveryOptions(mode);
     } catch (_) {
       status('Recovery failed. Your original save was kept. Export it before closing.');
       return;
@@ -6143,15 +6162,15 @@
           ) +
             ' ' +
             (index + 1),
-          () => reviewSavedRunRecovery(option),
+          () => reviewSavedRunRecovery(mode, option),
           recoverySummary(option),
         ),
       ),
-      savedRunRecoveryMenu,
+      () => savedRunRecoveryMenu(mode),
       { view: 'save-recovery-options' },
     );
   }
-  function reviewSavedRunRecovery(option) {
+  function reviewSavedRunRecovery(mode, option) {
     const date =
       option.savedAt === null
         ? tr('Date unavailable')
@@ -6170,7 +6189,7 @@
       [
         action('Recover this run', () => {
           try {
-            const candidate = persistence.recover(profile.activeMode, option.id);
+            const candidate = persistence.recover(mode, option.id);
             resumeSavedRun(candidate);
             status('Run recovered successfully.');
           } catch (_) {
@@ -6178,7 +6197,7 @@
           }
         }),
       ],
-      savedRunRecoveryOptions,
+      () => savedRunRecoveryOptions(mode),
       { view: 'save-recovery-review' },
     );
   }
@@ -6320,7 +6339,7 @@
     const count = Object.keys(Campaign.classes).length;
     return { 3: 'three', 4: 'four', 5: 'five' }[count] || String(count);
   }
-  function chooseClass(mode, succession) {
+  function chooseClass(mode, succession, specialBack = () => newGameMenu()) {
     if (mode === 'arena' && !combatDiagnosticsEnabled) return;
     if (mode === 'developer' && !developerEnabled) return;
     if (succession === undefined) {
@@ -6432,11 +6451,14 @@
         mode === 'arena'
           ? 'New Combat Diagnostics adventure'
           : mode === 'developer'
-            ? 'New Developer adventure'
+            ? say('New Developer adventure', 'Nueva partida de desarrollo')
             : say('Choose Hero', 'Elegir personaje'),
         mode === 'arena'
           ? 'Low-spec combat testing without the campaign. Begin with Basic Attack, learn other skills from hub instructors for free, and choose enemies with the Arena Guide.'
-          : '',
+          : mode === 'developer'
+            ? say('Test skills and summon enemies. This run has its own save.',
+                'Prueba habilidades e invoca enemigos. Esta partida se guarda por separado.')
+            : '',
         [
           ...cards,
           ...(!special
@@ -6476,7 +6498,7 @@
               ]
             : []),
         ],
-        special ? () => newGameMenu() : newAdventureBack,
+        special ? specialBack : newAdventureBack,
         { view: 'class-select' },
       );
       field = appendNameField(enteredName);
@@ -12732,6 +12754,7 @@
   document.body.append(languageWelcome);
   $('title-continue').onclick = enterPreparedScene;
   $('title-new').onclick = newGameMenu;
+  $('title-developer').onclick = developerMenu;
   $('title-saves').onclick = titleSaveMenu;
   $('title-settings').onclick = systemMenu;
   $('title-help').onclick = titleHelpMenu;
@@ -12765,7 +12788,7 @@
         profile = persistence.loadProfile(profile);
         let refreshed = combatDiagnosticsEnabled
           ? persistence.load('arena')
-          : (developerEnabled && persistence.load('developer')) ||
+          : ((preferDeveloper || game.s.mode === 'developer') && persistence.load('developer')) ||
             persistence.load(profile.activeMode);
         if (
           !refreshed &&
