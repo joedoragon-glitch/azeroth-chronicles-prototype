@@ -6230,7 +6230,7 @@
     // hinders enemy skills; both use the same temporary recovery mechanic.
     slowRecoveryMultiplier: 0.65,
     enemySlowRecoveryMultiplier: 0.85,
-    // Flat duration adjustment applies to every successful Slow application.
+    // Dizzy only. Keep the historical property name for existing integrations.
     slowDurationBonusSeconds: 0.25,
     // Protect hero, companion and pet skill recovery from continuous Rogue
     // pressure. Enemy Dizzy uses the weaker offensive coefficients.

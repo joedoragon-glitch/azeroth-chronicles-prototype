@@ -338,7 +338,7 @@
             e.maxHp * cfg.repairFraction[e.form === 'true' ? 'true' : 'normal'],
           );
         if (amount <= 0) return;
-        const restored = this.healHp(e, amount);
+        const restored = this.healHp(e, this.outgoingHeal(e, amount));
         e.passiveRepairReadyAt = this.s.time + cfg.repairCooldown;
         if (restored > 0) this.event('heal', {
           x: e.x,
@@ -384,13 +384,13 @@
                 ),
               );
             if (heal > 0) {
-              this.healHp(e, heal);
+              this.healHp(e, this.outgoingHeal(e, heal));
               e.passiveRegenTotal = (e.passiveRegenTotal || 0) + heal;
             }
           }
           for (const ally of allies.slice(0, cfg.allyCap))
             if (this.targetHp(ally) < ally.maxHp)
-              this.healHp(ally, ally.maxHp * cfg.allyRegen[form] * dt);
+              this.healHp(ally, this.outgoingHeal(e, ally.maxHp * cfg.allyRegen[form] * dt));
         }
       }
       abyssFlightLegs(e, target, sign = 1) {
@@ -617,7 +617,7 @@
             )
               wetSeconds = Math.max(wetSeconds, Math.min(dt, h.life));
           const rate = R.marchesPassives.groundwaterRecharge[e.form === 'true' ? 'true' : 'normal'];
-          this.healHp(e, e.maxHp * rate * wetSeconds);
+          this.healHp(e, this.outgoingHeal(e, e.maxHp * rate * wetSeconds));
         }
       }
 
@@ -1784,7 +1784,7 @@
         return null;
       }
       resolveBossRecoveryHeal(e, fraction) {
-        const amount = this.healHp(e, e.maxHp * fraction);
+        const amount = this.healHp(e, this.outgoingHeal(e, e.maxHp * fraction));
         if (amount > 0) this.event('heal', {
           x: e.x, y: e.y, resource: 'health', source: e.id, target: e.id, amount,
         });
@@ -2294,7 +2294,7 @@
             }
           // Legacy MP mode retains the Wraith's fixed heal; in cooldown mode
           // it siphons actual HP damage per victim instead of healing twice.
-          if (hit && R.resourceMode.manaEnabled) this.healHp(e, this.worldSecondary(criticalReceipt, e.maxHp * a.heal, 'healAmount'));
+          if (hit && R.resourceMode.manaEnabled) this.healHp(e, this.outgoingHeal(e, this.worldSecondary(criticalReceipt, e.maxHp * a.heal, 'healAmount')));
           return;
         }
         if (a.nightSkill === 'pounce') {

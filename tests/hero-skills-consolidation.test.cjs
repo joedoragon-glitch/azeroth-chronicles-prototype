@@ -189,7 +189,7 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
     const apply = (actor, seconds) => rogue
       ? g.applyRogueSlow(actor, seconds)
       : g.applySlow(actor, seconds);
-    const duration = 2.25 * (1 - (0.35 + (rank - 1) * 0.05));
+    const duration = 2 * (1 - (0.35 + (rank - 1) * 0.05));
     h.cd[1] = 6;
     assert(apply(h, 2));
     const before = [h.slow, h.slowStacks, h.rogueSlow, h.cd[1],
@@ -198,7 +198,7 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
     assert.deepEqual([h.slow, h.slowStacks, h.rogueSlow, h.cd[1],
       g.slowMovementFactor(h), g.cooldownRecoveryElapsed(h, 1)], before);
     assert(apply(h, 2));
-    near(h.slow, 2.25);
+    near(h.slow, 2);
     assert.equal(h.slowStacks, 2);
     near(h.cd[1], before[3]);
     h.slow = 0;
@@ -214,9 +214,9 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
     near(h.slow, duration);
     near(h.cd[1], protectedDebt);
     assert(apply(u, 2));
-    near(u.slow, 2.25);
+    near(u.slow, 2);
     assert(apply(h, 2));
-    near(h.slow, 2.25);
+    near(h.slow, 2);
   }
 }
 {

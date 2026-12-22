@@ -129,6 +129,11 @@
           sum + (effect.until > this.s.time ? effect.antiHeal : 0), 0);
         return 1 - Math.min(1, suppression);
       }
+      // Apply Weaken once at release. A scheduled treatment keeps that budget.
+      // Each payment still checks the recipient's current Wither in healHp.
+      outgoingHeal(caster, amount) {
+        return amount * this.weakenFactor(caster);
+      }
       healHp(u, amount) {
         if (!(u.hp > 0 && amount > 0)) return 0;
         // Cap before suppression, including on each tick of scheduled healing.
@@ -136,7 +141,7 @@
         if (factor < 1) amount = Math.min(amount, u.maxHp - this.targetHp(u)) * factor;
         return this.applyHpGain(u, amount);
       }
-      // Apply the adjusted gain against rolling HP, including pending overkill.
+      // Apply the adjusted gain against rolling HP, offsetting pending damage first.
       applyHpGain(u, amount) {
         if (!(u.hp > 0 && amount > 0)) return 0;
         const before = this.targetHp(u);
@@ -155,7 +160,7 @@
       }
       startOathHeal(u, amount, seconds) {
         if (!(u.hp > 0 && amount > 0)) return false;
-        (u.oathHeals ??= []).push({ remaining: amount, seconds });
+        (u.oathHeals ??= []).push({ remaining: this.outgoingHeal(this.hero, amount), seconds });
         this.event('heal', { skillPresentation: true, x: u.x, y: u.y,
           resource: 'health', target: u === this.hero ? 'hero' : u.id });
         return true;
@@ -804,7 +809,9 @@
           ? this.rogueStationProtection?.(unit) : null;
         const recovery = rawRecovery + (1 - rawRecovery) *
           (station?.resistance || 0);
-        const elapsed = dt - Math.min(dt, slow) * (1 - recovery);
+        // Both clocks stop together. Frozen time never becomes bypassable Dizzy debt.
+        const held = this.concussionOverlap(unit, dt);
+        const elapsed = dt - held - Math.max(0, Math.min(dt, slow) - held) * (1 - recovery);
         // One native elapsed-time owner: movement song helps all party clocks;
         // borrowed-time helps special clocks only; every live song contributes.
         const quick = enemy ? null : this.rogueSongBoon?.(unit, 'quickstep');
@@ -834,6 +841,7 @@
         debt[key] = (debt[key] || 0) + seconds;
       }
       controlTick(u, key, remaining, elapsed, ordinary, roll = true) {
+        if (remaining > 0 && !ordinary && this.concussionActive(u)) return remaining;
         const left = Math.max(0, (remaining || 0) - elapsed);
         if (!left) {
           if (u.dizzyDebt) {
@@ -922,6 +930,7 @@
       // An eligible call may take its ordinary turn without making an
       // impaired strike ready. A pause unrelated to Dizzy still blocks it.
       ordinaryReady(u, key) {
+        if (u[key] > 0 && this.concussionActive(u)) return false;
         return (u[key] || 0) <= (u.dizzyDebt?.[key] || 0) + 1e-9;
       }
       companionReady(u, key, global = false) {
@@ -970,7 +979,7 @@
           return false;
         // Preventive only: resolve the new application at contact. Raising
         // the shield never changes an existing Slow episode or cooldown debt.
-        const duration = (seconds + R.cooldownBalance.slowDurationBonusSeconds) *
+        const duration = (seconds + (dizzy ? R.cooldownBalance.slowDurationBonusSeconds : 0)) *
           this.ordinaryStatusResidual(unit);
         if (!dizzy) {
           unit.slowStacks = unit.slow > 0 ? (unit.slowStacks || 1) + 1 : 1;
@@ -1045,6 +1054,14 @@
       }
 
       // Transient actor/zone state; no new v4 fields or persisted grace.
+      concussionOverlap(unit, dt) {
+        const state = this._concussions?.get(unit);
+        if (!state || state.zone !== this.zoneId) return 0;
+        if (state.until <= this.s.time - dt) return 0;
+        if (state.started <= this.s.time - dt + 1e-9 && state.until >= this.s.time) return dt;
+        const start = Math.max(this.s.time - dt, state.started);
+        return Math.max(0, Math.min(dt, Math.min(this.s.time, state.until) - start));
+      }
       concussionActive(unit) {
         const state = this._concussions?.get(unit);
         return !!(unit && unit.hp > 0 && !unit.neutral && state && state.zone === this.zoneId &&
@@ -1075,7 +1092,7 @@
         if (prior && prior.zone === this.zoneId && prior.graceUntil > this.s.time) return false;
         if (!this._concussions) this._concussions = new WeakMap();
         const until = this.s.time + seconds;
-        this._concussions.set(unit, { zone: this.zoneId, until, graceUntil: until + 1.5 });
+        this._concussions.set(unit, { zone: this.zoneId, started: this.s.time, until, graceUntil: until + 1.5 });
         if (hostileTarget) {
           const warning = unit.telegraph || unit.rangedAim;
           if (warning) this.interruptEnemyAction(unit, warning, null, 0);
@@ -1573,7 +1590,7 @@
               this.worldSecondary(skillBlock?.criticalExecution,
                 lostHp * (cinder ? R.ashFeeding.healFraction : R.vitalitySiphon.healFraction), 'healAmount'),
             );
-            const restored = this.healHp(source, heal);
+            const restored = this.healHp(source, this.outgoingHeal(source, heal));
             if (restored > 0) {
               this.event(cinder ? 'ashFeeding' : 'lifeSiphon', {
                 source: source.id,

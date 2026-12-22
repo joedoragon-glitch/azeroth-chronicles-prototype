@@ -1441,7 +1441,7 @@
     'Third-hit splash': 'Daño de área del tercer golpe',
     'Damage per arrow': 'Daño por flecha',
     Arrows: 'Flechas',
-    'Enemy damage reduced': 'Daño enemigo reducido',
+    'Enemy damage and healing reduced': 'Reducción del daño y la curación del enemigo',
     'Weaken duration': 'Duración de Debilitar',
     'Weaken stacks': 'Acumulaciones de Debilitar',
     'Area hit / radial knockback': 'Daño en área / empuje radial',
@@ -1484,7 +1484,7 @@
     'Remaining Slow, Dizzy and Concussion reduced': 'Reducción de Ralentización, Mareo y Conmoción restantes',
     'Sword combo; third hit cleaves': 'Combo de espada; el tercer golpe corta en área',
     'Fire a holy projectile': 'Dispara un proyectil sagrado',
-    'Hit one foe; weaken its damage': 'Golpea a un enemigo y reduce su daño',
+    'Hit one foe to reduce its damage and outgoing healing': 'Golpea a un enemigo para reducir el daño que inflige y la curación que proporciona',
     'Holy Cleave: weaken a frontal group': 'Holy Cleave: debilita enemigos frente a ti',
     'Raise your shield to reduce incoming damage and shorten new Slow and Dizzy effects':
       'Alza el escudo para reducir el daño recibido y acortar los nuevos efectos de Ralentización y Mareo',

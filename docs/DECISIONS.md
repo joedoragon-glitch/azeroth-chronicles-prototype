@@ -1,12 +1,20 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 22 December 2026 — shared combat rules in #965
+
+Joel moved these rules forward from the Ranger work. Preserve them when integrating Mage, Ranger and enemy healing. Do not reapply the outgoing penalty or replace rolling HP with direct HP writes.
+
+- Only Dizzy gains 0.25 seconds before resistance. Slow uses the authored duration. The historical setting name is `slowDurationBonusSeconds`. Issue #983 defers reconsideration of the bonus itself.
+- Concussion pauses unfinished combat cooldowns on both sides. Frozen time cannot become Dizzy debt. A critical roll can admit a genuinely ready action during Concussion, but cannot advance a frozen timer, restore an interrupted action or bypass Silence. Preserve the existing reservation and input rules. Ongoing treatments continue.
+- Each Weaken stack reduces outgoing damage and healing by 10%, up to seven stacks. At release, commit each scheduled treatment once using the caster's current strength. Later changes to Weaken do not alter that budget. Apply the recipient's Wither to each payment. Instant healing uses both actors' current conditions. Preserve rolling target HP and existing recovery, reset and revival rules.
+
 ## 19 December 2026 — combined candidate #965
 
 [Development state](DEVELOPMENT_STATE.md) tracks release status. The following rules supersede earlier tutorial, Heal button, Slow, critical level and Codex instructions for this branch.
 
 - [First Company and the Board](NPE_ONBOARDING_20261214.md) retain existing v4 quest identities. Guide the briefed player to the creek bend. The Captain supplies the first camp. Skipping in the creator or with the Captain makes even the first unbuilt camp cost 20 crowns. Later camps cost 20. Teach the Board through The Cellar Codex, introduce primary quests after the lesson and leave automatic secondary quests outside it. Gathering remains a later first-use lesson.
 - [Phone HUD](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) keeps all eight skills in the lower grid. Remove the touch Heal row and retain automatic healing and keyboard support. The 350 ms charge cue adds no preparation time. Keep Interact range and the left-side commands.
-- Slow stacks without limit and reduces ordinary outgoing damage by 10 percentage points per stack down to zero. Dizzy affects movement and recovery, capped at four stacks on allies including the hero and six on enemies. Calls for help retain ordinary timing. Critical actions ignore Slow damage loss, Dizzy delay and Concussion unless interrupted. Silence still prevents skills. Save successful and failed rolls. Keep regular queue and preparation rules without automatic unrequested casts or advance critical hints.
+- Slow stacks without limit and reduces ordinary outgoing damage by 10 percentage points per stack down to zero. Dizzy affects movement and recovery, capped at four stacks on allies including the hero and six on enemies. Calls for help retain ordinary timing. Critical actions ignore Slow damage loss and Dizzy delay. The 22 December rule governs Concussion. Silence still prevents skills. Save successful and failed rolls. Keep regular queue and preparation rules without automatic unrequested casts or advance critical hints.
 - Base critical chance is 10% for heroes and allies and 20% for enemies. Each of five Codices adds 2 percentage points, or 3 for the Rogue, whose level bonus remains 2 points per level. Shared Training still shares eligible bonuses. Default strength is level 3 for all groups. At all three levels, reuse the enemy skill’s roll for eligible secondary effects. Exact bonuses in [the candidate notes](DEVELOPMENT_STATE.md) await balance feedback.
 
 ## 22 December 2026 — Wither and healing received (#965)

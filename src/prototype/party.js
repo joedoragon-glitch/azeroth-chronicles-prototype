@@ -1652,8 +1652,8 @@
           // critical levels cannot amplify its later delivery ticks again.
           // B1 Rank-8 charged Mending: 16%, or 24% with a level-3 critical.
           // The bound is per cast, not a limit on overlapping songs.
-          remainingHeal: Math.min(u.maxHp * (form.criticalMending === true ? 0.24 : 0.16),
-            u.maxHp * Math.max(0, form.healFraction || 0)),
+          remainingHeal: this.outgoingHeal(this.hero, Math.min(u.maxHp * (form.criticalMending === true ? 0.24 : 0.16),
+            u.maxHp * Math.max(0, form.healFraction || 0))),
           criticalChance: Math.max(0, form.criticalChance || 0),
           specialDamage: Math.max(0, form.specialDamage || 0),
         });
@@ -2324,7 +2324,7 @@
         // damage. No overheal or duplicate support-heal critical roll.
         if (def.siphon && u.hp > 0 && this.targetHp(u) < u.maxHp) {
           const recovered = Math.min(u.maxHp - this.targetHp(u),
-            actualDamage * (def.siphon + tier * mastery.siphonFractionPerTier));
+            this.outgoingHeal(u, actualDamage * (def.siphon + tier * mastery.siphonFractionPerTier)));
           if (this.healHp(u, recovered) > 0) {
             this.event('heal', { actor: 'companion', resource: 'health',
               x: u.x, y: u.y, source: u.id, target: u.id });
@@ -2966,7 +2966,7 @@
           // The shared Heal uses the same effect for every eligible caster.
           // Keep the pet's identity and its separate Stay Alive cooldown.
           criticalReceipt = this._criticalPartyNative?.release(this, 'troop/archer/heal', caster.id),
-          amount = this.troopCriticalSupportAmount(criticalReceipt, originalAmount);
+          amount = this.outgoingHeal(caster, this.troopCriticalSupportAmount(criticalReceipt, originalAmount));
         const cooldown = this.companionSpecialCooldown(R.rangerSupport.cooldown);
         caster[this.companionHealClock(caster)] = cooldown;
         this.addSupportEffect(target, 'health', amount);

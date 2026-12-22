@@ -792,7 +792,7 @@
       heroControlWait(slot, charged, ordinary) {
         const h = this.hero, i = slot - 1;
         const wait = (key, value) => Math.max(0, (value || 0) -
-          (ordinary ? h.dizzyDebt?.[key + i] || 0 : 0));
+          (ordinary && !this.concussionActive(h) ? h.dizzyDebt?.[key + i] || 0 : 0));
         const tap = wait('tap', h.cd[i]);
         if (!charged) return tap;
         const hold = wait('hold', h.chargedCd?.[i]);
@@ -2773,9 +2773,9 @@
               });
             }
           } else {
-            const amount = this.criticalHeroValue(
+            const amount = this.outgoingHeal(this.hero, this.criticalHeroValue(
               criticalReceipt, (45 + power * 0.5) * scale, 'healAmount',
-            );
+            ));
             if (isCharged) {
               const targets = [this.hero, ...this.activeLivingParty()].filter(
                 (u) => u.hp > 0 && this.targetHp(u) < u.maxHp,

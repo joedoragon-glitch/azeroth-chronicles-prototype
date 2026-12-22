@@ -649,11 +649,11 @@
             : captainRecipient
               ? cfg.captain.duration
               : cfg.duration,
-          amount = buffed
+          amount = this.outgoingHeal(e, buffed
             ? target.maxHp - this.targetHp(target)
             : captainRecipient
               ? (target.maxHp - this.targetHp(target)) * cfg.captain.missingFraction
-              : Math.min(target.maxHp - this.targetHp(target), target.maxHp * cfg.fraction * multiplier);
+              : Math.min(target.maxHp - this.targetHp(target), target.maxHp * cfg.fraction * multiplier));
         if (!(amount > 0) || !Number.isFinite(amount)) continue;
         // The first actual eligible treatment commits the whole cast.
         // A single immutable World decision is shared by every original
@@ -740,7 +740,7 @@
         this.targetHp(e) / e.maxHp > cfg.threshold
       )
         return false;
-      const amount = Math.min(e.maxHp - this.targetHp(e), e.maxHp * cfg.fraction);
+      const amount = this.outgoingHeal(e, Math.min(e.maxHp - this.targetHp(e), e.maxHp * cfg.fraction));
       if (!(amount > 0)) return false;
       e.hybridSelfHeal = {
         source: e.id,
@@ -4941,7 +4941,8 @@
         (h.silenceField.until <= this.s.time || h.silenceField.zone !== this.zoneId)
       )
         delete h.silenceField;
-      for (const f of ['immune', 'haste', 'potionCd']) h[f] = Math.max(0, h[f] - dt);
+      h.potionCd = Math.max(0, h.potionCd - (dt - this.concussionOverlap(h, dt)));
+      for (const f of ['immune', 'haste']) h[f] = Math.max(0, h[f] - dt);
       this.tickControl(h, dt);
       const idleHealRecovery = this.alliedHealCooldownRecoveryMultiplier();
       // Only active, lawful Heal casters receive the idle bonus. A Soldier's
@@ -5331,7 +5332,7 @@
         e.specialCd = 0;
       } else if (phase.kind === 'molt') {
         // Wither affects only the healing component of Elastic Rebound.
-        this.healHp(e, e.maxHp * 0.5);
+        this.healHp(e, this.outgoingHeal(e, e.maxHp * 0.5));
         e.captainPhaseMove = 1.2;
         e.specialCd = 0;
       } else if (phase.kind === 'howl') {
@@ -7815,6 +7816,7 @@
         if (e.telegraph?.valeMeleeCounter) e.telegraph = null;
         if (e.motion?.valeMeleeCounter) e.motion = null;
         const recovery = this.cooldownRecoveryElapsed(e, dt, true);
+        const ordinary = dt - this.concussionOverlap(e, dt);
         // Retreat belongs to the hero even when an outside ally has threat.
         if (e.hp > 0 && e.aggro && !e.returning && this.thornPatroller(e) &&
             this.inMillhavenSanctuary()) {
@@ -7831,7 +7833,9 @@
           if (Number.isFinite(nextRogue) && (e.dizzyDebt?.rogue || recovery < dt)) {
             const help = this.callsForHelp(e);
             const remaining = nextRogue - (this.s.time - dt) + (help ? e.dizzyDebt?.rogue || 0 : 0);
-            const left = this.controlTick(e, 'rogue', remaining, recovery, dt, !help);
+            const left = this.controlTick(e, 'rogue', remaining, recovery, ordinary, !help);
+            if (help && ordinary < dt && nextRogue > this.s.time - dt)
+              this._tacticalRogueNext.set(e.id, nextRogue + (dt - ordinary));
             if (!help && remaining > 0 && (left > 0 || nextRogue > this.s.time))
               this._tacticalRogueNext.set(e.id, this.s.time + left);
           }
@@ -7852,9 +7856,9 @@
           // Uninvolved actors must keep their original state shape and
           // deterministic non-healer simulation: don't create idle cooldown
           // fields for every monster during each ordinary combat tick.
-          if ((e.supportHealCd || 0) > 0) e.supportHealCd = this.controlTick(e, 'supportHealCd', e.supportHealCd, recovery, dt);
+          if ((e.supportHealCd || 0) > 0) e.supportHealCd = this.controlTick(e, 'supportHealCd', e.supportHealCd, recovery, ordinary);
           if ((e.hybridSelfHealCd || 0) > 0)
-            e.hybridSelfHealCd = this.controlTick(e, 'hybridSelfHealCd', e.hybridSelfHealCd, recovery, dt, false);
+            e.hybridSelfHealCd = this.controlTick(e, 'hybridSelfHealCd', e.hybridSelfHealCd, recovery, ordinary, false);
           const leaderHealCd = enemyLeaderHealRecovery.get(e) || 0;
           if (leaderHealCd > 0) {
             const left = Math.max(0, leaderHealCd - recovery);
@@ -7946,16 +7950,16 @@
           e.hp = e.maxHp * ratio;
           e.damage = e.baseDamage * m.damage;
         }
-        e.cd = this.controlTick(e, 'cd', e.cd, recovery, dt);
-        e.specialCd = this.controlTick(e, 'specialCd', e.specialCd, recovery, dt);
-        e.summonCd = Math.max(0, (e.summonCd || 0) - dt);
+        e.cd = this.controlTick(e, 'cd', e.cd, recovery, ordinary);
+        e.specialCd = this.controlTick(e, 'specialCd', e.specialCd, recovery, ordinary);
+        e.summonCd = Math.max(0, (e.summonCd || 0) - ordinary);
         if (e.family === 'crypt' && e.type === 'boss') {
           e.anastylosis = Math.max(0, (e.anastylosis || 0) - dt);
-          e.anastylosisCd = this.controlTick(e, 'anastylosisCd', e.anastylosisCd, recovery, dt, false);
+          e.anastylosisCd = this.controlTick(e, 'anastylosisCd', e.anastylosisCd, recovery, ordinary, false);
         }
         if (e.type === 'boss' && e.family === 'archive')
-          e.sabotageCd = this.controlTick(e, 'sabotageCd', e.sabotageCd, recovery, dt, false);
-        e.healCd = this.controlTick(e, 'healCd', e.healCd, recovery, dt);
+          e.sabotageCd = this.controlTick(e, 'sabotageCd', e.sabotageCd, recovery, ordinary, false);
+        e.healCd = this.controlTick(e, 'healCd', e.healCd, recovery, ordinary);
         e.pursuitBurst = Math.max(0, (e.pursuitBurst || 0) - dt);
         const openBefore = e.open || 0;
         e.open = Math.max(0, openBefore - dt);
@@ -8019,7 +8023,7 @@
         )
           for (const victim of this.combatTargets()) this.ashMovementFactor(victim);
         if (e.fieldCaptain && e.captainPhase && e.aggro && e.hp > 0) {
-          e.captainOvertimeCd = Math.max(0, (e.captainOvertimeCd ?? 12) - dt);
+          e.captainOvertimeCd = Math.max(0, (e.captainOvertimeCd ?? 12) - ordinary);
           if (e.captainOvertimeCd === 0) {
             this.captainOvertimeRecruit(e);
             e.captainOvertimeCd = 12;

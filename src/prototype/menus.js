@@ -913,7 +913,7 @@
         ['🌀', 'Dizzy', 'Mareo', 'Movement and recovery slow down. Up to four stacks on your party and six on enemies. Critical actions and calls for help keep their usual recovery.', 'Te mueves y te recuperas más despacio. Hasta cuatro acumulaciones en tu grupo y seis en los enemigos. Los críticos y las llamadas de auxilio conservan su recuperación habitual.'],
         ['∅', 'Silence', 'Silencio', 'No special skills inside the field. You can still move and use basic attacks.', 'Dentro del área solo puedes moverte y usar ataques básicos.'],
         ['ϟ', 'Interrupted charges', 'Carga interrumpida', 'Losing health can interrupt a charge. You can try again after a short delay.', 'Si pierdes vida mientras cargas una habilidad, la carga puede interrumpirse. Podrás intentarlo de nuevo en breve.'],
-        ['↓', 'Weaken', 'Debilitamiento', 'The enemy deals less damage.', 'El enemigo hace menos daño.'],
+        ['↓', 'Weaken', 'Debilitamiento', 'The enemy deals less damage and restores less health.', 'El enemigo hace menos daño y cura menos.'],
         ['⚡', 'Fracture', 'Fractura', 'The enemy takes more damage.', 'El enemigo recibe más daño.'],
         ['◈', 'Skill Block', 'Bloqueo de habilidades', 'A blocked hit deals no damage or effects. Critical hits bypass the block.', 'Un golpe bloqueado no hace daño ni aplica efectos. Los golpes críticos no se pueden bloquear.'],
         ['⚑', 'Taunt', 'Provocación', 'Judgment draws ordinary attacks to the Paladin. Boss specials can still target others.', 'Juicio atrae los ataques normales hacia el paladín. Los jefes aún pueden dirigir sus habilidades a otros.'],
@@ -923,7 +923,7 @@
         ['✦', 'Immunity', 'Inmunidad', 'Prevents hits while active.', 'Mientras dure, no te alcanzan los golpes.'],
         ['♜', 'Fortifications and covering fire', 'Fortificaciones y fuego de cobertura', 'Defenders take less damage inside a fort. Ranged defenders can shoot farther and over their walls.', 'Los defensores reciben menos daño dentro del fuerte. Los tiradores tienen más alcance y disparan por encima de los muros.'],
         ['≋', 'Goblin dust', 'Polvo de duende', 'Blocks direct targeting. Area attacks still work.', 'Impide seleccionar un objetivo directo. Los ataques de área siguen funcionando.'],
-        ['↠', 'Displacement', 'Desplazamiento', 'A shove can cause Concussion. Critical actions can still go through unless interrupted.', 'Un empujón puede causar Conmoción. Aún puedes ejecutar acciones críticas si no se han interrumpido.'],
+        ['↠', 'Displacement', 'Desplazamiento', 'A shove can cause Concussion. Cooldowns pause. You can still use a ready critical action unless interrupted.', 'Un empujón puede causar Conmoción. Los tiempos de reutilización se detienen. Puedes ejecutar una acción crítica ya disponible si no te interrumpen.'],
         ['✚', 'Healing in battle', 'Curación en combate', 'Heals living allies. Fallen companions need recovery. Some enemies heal each other too.', 'Solo cura a los aliados vivos. A los caídos tienes que recuperarlos. Algunos enemigos también se curan entre sí.'],
       ];
       openMenu('Combat conditions', {
@@ -979,7 +979,7 @@
           { title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
             text: (es ? 'Tres flechas al mismo objetivo, 100% cada una. ' : 'Three arrows at one target, 100% each. ') +
               rank + (es ? 'A menos de ' : 'Within ') + v.coveringRange +
-              (es ? ' unidades, la primera flecha ralentiza al acertar durante ' : ' units, the first arrow slows on hit for ') + (v.coveringSlow + Campaign.rules.cooldownBalance.slowDurationBonusSeconds) + ' s.' },
+              (es ? ' unidades, la primera flecha ralentiza al acertar durante ' : ' units, the first arrow slows on hit for ') + v.coveringSlow + ' s.' },
           { title: (es ? 'Soldado · Tajo sagrado' : 'Soldier · Holy Cleave') + time(second) + locked,
             text: power(second.soldier.multiplier) + (es ? ' a cada enemigo en un cono frontal.' : ' to each enemy in a forward cone.') },
           { title: (es ? 'Ranger · Descarga perforante' : 'Ranger · Piercing Volley') + time(second) + locked,
@@ -2184,7 +2184,7 @@
         (def.halfWidth ? ' · half-width ' + def.halfWidth : '') +
         (def.cap ? ' · at most ' + def.cap + ' targets' : '') +
         (def.slow ? ' · Slow ' +
-          (Math.min(2.5, def.slow + tier * mastery.slowSecondsPerTier) + R.cooldownBalance.slowDurationBonusSeconds).toFixed(2) + 's' : '') +
+          Math.min(2.5, def.slow + tier * mastery.slowSecondsPerTier).toFixed(2) + 's' : '') +
         (def.push ? ' · shove up to ' +
           Math.min(45, def.push + tier * mastery.pushUnitsPerTier) + ' units' : '') +
         (def.siphon ? ' · siphon ' +

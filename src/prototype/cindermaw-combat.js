@@ -651,7 +651,7 @@
               (u, v) => this.targetHp(u) / u.maxHp - this.targetHp(v) / v.maxHp || this.targetHp(u) - this.targetHp(v) || this.idOrder(u, v),
             )[0];
           if (recipient) {
-            const amount = this.healHp(recipient, actual);
+            const amount = this.healHp(recipient, this.outgoingHeal(e, actual));
             if (amount > 0) this.event('heal', {
               x: recipient.x,
               y: recipient.y,

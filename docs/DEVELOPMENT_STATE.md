@@ -10,6 +10,10 @@ Resume from the current head of `release/dev317-rolling-hp-tutorial`. Check for 
 - [Gameplay decisions](DECISIONS.md) cover rolling HP, independent Paladin healing and combat rules. #940 supplies design history only. The separate Mage work in #957 must reconcile with this status system when integrated. Do not import its spell changes or apply #965’s slot 6 description to that branch.
 - Keep valid older tests and v4 fixtures. Compare failures against the applicable base and current rules. Retire only demonstrably superseded assertions or proven duplicates and preserve coverage of the underlying behavior.
 
+### Shared combat corrections · 22 December 2026
+
+Use #965 once for the foundations. The 01c54097 validation predates the current corrections. Verify the current revision. Preserve the [22 December decisions](DECISIONS.md) through later integrations. Ranger no longer owns the first introduction of the Concussion pause or Weaken healing reduction. Keep its class changes separate. The shared timing test is `tests/shared-combat-rules.test.cjs`. Preserve the v4 format, rolling HP, shared Sanctuary Oath critical and recipient-side Wither.
+
 ### Melee integration · 19 December 2026
 
 Joel requested one draft candidate and a stop before merge. #901 supplies 0.75-second non-hero melee basics, including Soldier, melee pets and Charmed melee. Hero and ranged baselines remain separate. Keep #951 Leader Aura and species tuning out of this candidate. The pet audit now measures target HP for mitigation and delivered damage, with visible wounds settled before level changes. All 189 local cases passed on the combination. These controlled cases do not establish encounter balance.
@@ -28,7 +32,7 @@ This candidate supersedes the October Slow cap, book rewards, base critical prob
 - #965 Charmed ranged Heal uses its saved `charmSupportCd` for automatic and queued healing. Once ordinary recovery ends, one roll decides both Dizzy bypass and Heal strength. A failed roll waits out the delay without rerolling. Hired Archers retain `healCd`. Regression coverage lives in `tests/shared-companion-heal-command.test.cjs`.
 - **Owner confirmed on 21 December 2026.** Concussion intentionally rolls for each ready hero action before input. With all eight skills learned and ready, this can reserve 17 outcomes (one basic attack, eight taps and eight charged forms). Both successful and failed results persist after Concussion ends until the corresponding action is used.
 - **Further testing required, non-blocking for #965.** Verify that repeated input, Concussion ending or recurring, and v4 save and restore preserve each unused result. Confirm that using one form consumes its result exactly once and leaves the others intact. Proceed with the existing behavior while these checks remain open.
-- Each controlled action retains its result, including failed critical rolls, through retries and v4 saves. Critical actions bypass Slow damage penalties, Dizzy delays and Concussion unless interrupted. Silence still stops skills. Keep ordinary input and preparation, including queued actions. No special critical highlight or forced cast.
+- Each controlled action retains its result, including failed critical rolls, through retries and v4 saves. Critical actions bypass Slow damage penalties and Dizzy delays. During Concussion only ready critical actions can proceed. Remaining cooldowns pause and interrupted actions stay cancelled. Silence still stops skills. Keep ordinary input and preparation, including queued actions. No special critical highlight or forced cast.
 - Focused checks cover both critical outcomes across restore, native strikes, vapor and cone effects, rolling HP interruption, the bilingual Archive and a Chromium touch queue. Physical-device and full encounter balance acceptance remain open.
 
 ### Evidence and remaining acceptance

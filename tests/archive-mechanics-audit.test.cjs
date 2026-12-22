@@ -95,7 +95,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           const advertised = Number(
             card[2].match(charged ? /charged Slow: ([\d.]+)/ : /Tap Slow: ([\d.]+)/)[1],
           );
-          near(target.slow, advertised, 'Applied Slow including shared duration bonus');
+          near(target.slow, advertised, 'Applied Slow without Dizzy bonus');
         }
         if (slot === 5 || (slot === 7 && cls === 'paladin')) {
           const cap =

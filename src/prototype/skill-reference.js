@@ -13,7 +13,7 @@
       [
         'Sundering Strike',
         'Weaken / frontal cleave',
-        'Hit one foe; weaken its damage',
+        'Hit one foe to reduce its damage and outgoing healing',
         'Holy Cleave: weaken a frontal group',
       ],
       [
@@ -233,7 +233,6 @@
     const [field,label,unit] = spec;
     let value = Levels.enhanceExisting({critical:true,effect},x[field],effect.lever,
       field === 'ward' ? {max:0.28} : {});
-    if (field === 'slow') value += game.constructor.rules.cooldownBalance.slowDurationBonusSeconds;
     if (unit.startsWith('%')) value *= 100;
     return {key:'criticalEffect',label,value,unit};
   }
@@ -255,13 +254,13 @@
         if (charged) metrics.push({ key: 'preparation', label: 'Preparation time', value: game.skillPreparationTime(slot), unit: 's' });
         if (slot === 2) metrics.push(
           { key: 'slow', label: charged ? 'Enemy Dizzy' : 'Enemy Slow',
-            value: x.slow + R.cooldownBalance.slowDurationBonusSeconds, unit: 's' },
+            value: x.slow + (charged ? R.cooldownBalance.slowDurationBonusSeconds : 0), unit: 's' },
           { key: 'move', label: 'Your / companion movement', value: x.move * 100, unit: '%' },
           { key: 'recovery', label: 'Your / companion cooldown recovery',
             value: x.recovery * 100, unit: '%' },
         );
         if (slot === 5) metrics.push(
-          { key: 'slow', label: charged ? 'Dizzy per pulse' : 'Slow per pulse', value: x.slow + R.cooldownBalance.slowDurationBonusSeconds, unit: 's' },
+          { key: 'slow', label: charged ? 'Dizzy per pulse' : 'Slow per pulse', value: x.slow + (charged ? R.cooldownBalance.slowDurationBonusSeconds : 0), unit: 's' },
           { key: 'resistance', label: 'Inside Slow and Dizzy resistance', value: x.slowResistance * 100, unit: '%' },
           { key: 'ward', label: 'Inside received damage reduction', value: x.ward * 100, unit: '%' },
           { key: 'pulseDamage', label: 'Damage per field pulse', value: (game.power()+8)*x.pulseDamage, unit: ' HP before defenses' },
@@ -290,7 +289,7 @@
           { key: 'push', label: 'Enemy push', value: x.push, unit: '' },
           { key: 'concussion', label: 'Concussion duration', value: game.heroConcussionSeconds(rank), unit: 's' },
           { key: 'weaken', label: 'Enemy Weaken', value: x.weaken, unit: 's' },
-          { key: 'weakenStrength', label: 'Enemy damage reduced', value: game.rogueWeakenStacks(x.weakenFraction) * 10, unit: '%' },
+          { key: 'weakenStrength', label: 'Enemy damage and healing reduced', value: game.rogueWeakenStacks(x.weakenFraction) * 10, unit: '%' },
           { key: 'outgoing', label: 'Your / companion outgoing damage', value: x.outgoing * 100, unit: '%' },
         );
         if (slot === 6) metrics.push(
@@ -317,8 +316,8 @@
     const tap = { title: 'Tap', effect: c.tap, metrics: [] },
       charge = { title: 'Charged', effect: c.charge, metrics: [] };
     function add(form, key, label, value, unit = '') {
-      // Slow's shared application owner adds this duration to every landed effect.
-      if (key === 'slow') value += R.cooldownBalance.slowDurationBonusSeconds;
+      // In this class table only Mage slot 6 delivers Dizzy.
+      if (key === 'slow' && cls === 'mage' && slot === 6) value += R.cooldownBalance.slowDurationBonusSeconds;
       form.metrics.push({ key, label, value, unit });
     }
     const damage = (f, coefficient, label = 'Base damage', key = 'damage') =>
@@ -328,7 +327,7 @@
     function weaken(f, form) {
       const spec = game.paladinWeakenSpec(rank, form);
       add(f, 'weakenStacks', 'Weaken stacks', spec.stacks);
-      add(f, 'weaken', 'Enemy damage reduced', spec.stacks * 10, '%');
+      add(f, 'weaken', 'Enemy damage and healing reduced', spec.stacks * 10, '%');
       add(f, 'weakenDuration', 'Weaken duration', spec.duration, 's');
     }
     function fracture(f, cfg, ultimate = false) {

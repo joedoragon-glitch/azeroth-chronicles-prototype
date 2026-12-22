@@ -79,9 +79,9 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           // rangerVolleySlow applied only on actual contact. The ordinary
           // shot.slow field is correctly zero until that moment.
           const actual = shot?.rangerVolleySlow
-            ? shot.rangerVolleySlow + C.rules.cooldownBalance.slowDurationBonusSeconds
+            ? shot.rangerVolleySlow
             : shot?.slow
-              ? shot.slow + C.rules.cooldownBalance.slowDurationBonusSeconds
+              ? shot.slow + (cls === 'mage' && slot === 6 ? C.rules.cooldownBalance.slowDurationBonusSeconds : 0)
               : enemy.slow;
           assert(
             Math.abs(actual - m('slow')) < 1e-7,
@@ -161,7 +161,7 @@ const mage = new C('normal', 'mage');
 mage.hero.skills[1] = 2;
 assert.equal(
   Ref.describe(mage, 2).tap.metrics.find((m) => m.key === 'slow').value,
-  2.5,
+  2.25,
   'show exact current slow, not a rank range',
 );
 assert.equal(
