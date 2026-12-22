@@ -59,11 +59,14 @@ function settle(g) {
 }
 function inspect(a, b, lever, level, context) {
   const amount = Levels.LEVERS[lever].values[level - 1];
+  // Inspect damage at impact, before visible HP finishes rolling.
   if (lever === 'damage') {
-    assert(b.target.hp < a.target.hp, context + ' increases genuine hit damage');
+    assert(b.g.targetHp(b.target) < a.g.targetHp(a.target), context + ' increases genuine hit damage');
   } else if (lever === 'slowDuration') {
-    close(b.target.slow, a.target.slow + amount, context + ' improves existing Slow');
-    close(b.target.hp, a.target.hp, context + ' does not add damage');
+    // Pet skills use the slowDuration tuning values for Dizzy.
+    assert(a.target.dizzy > 0, context + ' applies Dizzy on ordinary contact');
+    close(b.target.dizzy, a.target.dizzy + amount, context + ' extends Dizzy');
+    close(b.g.targetHp(b.target), a.g.targetHp(a.target), context + ' does not add damage');
   } else if (lever === 'wardDuration') {
     close(b.g.activeWard(b.unit).until, a.g.activeWard(a.unit).until + amount, context + ' extends actual ward');
     close(b.g.activeWard(b.unit).reduction, a.g.activeWard(a.unit).reduction, context + ' keeps ward strength');
@@ -133,9 +136,9 @@ for (const family of families) {
         const def = b.g.petSkillDefinition(b.unit, Number(slot));
         if (def.shape !== 'target') {
           if (lever === 'damage')
-            assert(b.extra.hp < a.extra.hp, key + ' preserves multi-target shared critical');
+            assert(b.g.targetHp(b.extra) < a.g.targetHp(a.extra), key + ' preserves multi-target shared critical');
           if (lever === 'slowDuration')
-            assert(b.extra.slow > a.extra.slow, key + ' preserves group Slow sharing');
+            assert(b.extra.dizzy > a.extra.dizzy, key + ' preserves group Dizzy sharing');
         }
       }
       validated++;
@@ -195,10 +198,10 @@ for (const family of families) {
   assert.equal(counter.count(), 1, family + ' ordinary basic rolls at its own owner');
   settle(a.g);
   settle(b.g);
-  assert(b.target.hp < a.target.hp, family + ' ordinary basic gains native potency');
+  assert(b.g.targetHp(b.target) < a.g.targetHp(a.target), family + ' ordinary basic gains native potency');
   assert.equal(a.unit.cd, b.unit.cd, family + ' ordinary basic cooldown unchanged');
 }
 assert.equal(validated, 99);
 assert.equal(Campaign.prototype._criticalPartyNative, undefined,
   'critical session stays opt-in and is not installed by published Campaign');
-console.log('PASS 33 native pet actions x 3 levels: Recall basics, first skills, charged releases, delayed contact, healing, Slow, wards and no-roll guards');
+console.log('PASS 33 native pet actions x 3 levels: Recall basics, first skills, charged releases, delayed contact, healing, Dizzy, wards and no-roll guards');
