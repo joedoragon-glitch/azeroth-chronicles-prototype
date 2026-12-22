@@ -66,7 +66,8 @@
 
 
     class Party {
-      // Stage 2: only six Soldier/Archer combat moves; feature gate is absent in production.
+      // Troop actions only. Shared Heal belongs to castCompanionHeal, which
+      // validates ability ownership independently of troop or pet type.
       troopCriticalRelease(u, move) {
         if (!this._criticalPartyNative || !['soldier', 'archer'].includes(u?.type) ||
             (u.charmOrigin && !this.isCharmedCompanion(u))) return null;
@@ -2923,7 +2924,9 @@
         const originalAmount = this.rangerSupportAmount('health') *
             (1 + this.companionMasteryTier(caster) *
               R.balance.companions.mastery.nativeDamagePerTier),
-          criticalReceipt = this.troopCriticalRelease(caster, 'heal'),
+          // The shared Heal uses the same effect for every eligible caster.
+          // Keep the pet's identity and its separate Stay Alive cooldown.
+          criticalReceipt = this._criticalPartyNative?.release(this, 'troop/archer/heal', caster.id),
           amount = this.troopCriticalSupportAmount(criticalReceipt, originalAmount);
         const cooldown = this.companionSpecialCooldown(R.rangerSupport.cooldown);
         caster[this.companionHealClock(caster)] = cooldown;
