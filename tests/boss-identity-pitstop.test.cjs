@@ -155,7 +155,7 @@ function arena(id) {
   for (let i = 0; i < 3; i++) c.updateEnemies(0.5);
   assert.equal(e.deathRoll, null);
   assert.equal(victim.deathRollHeld, false);
-  assert(victim.slow > 0, 'release imposes a two-second slow');
+  assert(victim.dizzy > 0, 'Death Roll applies Dizzy on release');
 }
 {
   const { c, e } = arena('archive');
