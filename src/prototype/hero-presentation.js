@@ -406,6 +406,14 @@
       ctx.arc(x, y, size, 0.3, 2.8);
       ctx.moveTo(x - size, y - size);
       ctx.lineTo(x + size, y + size);
+    } else if (motif === 'dizzy') {
+      for (let i = 0; i <= 32; i++) {
+        const a = i * Math.PI / 9, r = size * (0.08 + i / 35);
+        ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a));
+      }
+      const sx = x + size * 0.9, sy = y - size * 0.9;
+      ctx.moveTo(sx - 2, sy); ctx.lineTo(sx + 2, sy);
+      ctx.moveTo(sx, sy - 2); ctx.lineTo(sx, sy + 2);
     } else if (motif === 'ice') {
       for (let j = 0; j < 3; j++) {
         const a = (j * Math.PI) / 3,
@@ -1591,7 +1599,8 @@
       if (game.concussionActive?.(e)) marks.push(['concussion', '#ffd17a']);
       if (game.mageSilenceActive(e) || game.rogueEnemySilenced(e))
         marks.push(['silence', palettes.arcane[0]]);
-      if (e.slow > 0) marks.push(['ice', palettes.frost[0], e.slowStacks || 1]);
+      if (e.dizzy > 0) marks.push(['dizzy', '#ffce61', e.dizzyStacks || 1, e.dizzy]);
+      if (e.slow > 0) marks.push(['ice', palettes.frost[0], e.slowStacks || 1, e.slow]);
       if ((e.tauntUntil || 0) > now) marks.push(['judgment', palettes.holy[0]]);
       if (game.rogueEnemyWithered(e)) marks.push(['wither', palettes.jingle[0]]);
       if ((e.fractureUntil || 0) > now)
@@ -1620,7 +1629,7 @@
     for (const { p, marks } of [...flags, ...chosen]) {
       const visible = marks.length > 3 ? 2 : marks.length;
       for (let i = 0; i < visible; i++) {
-        const [motif, color, stacks] = marks[i],
+        const [motif, color, stacks, seconds] = marks[i],
           x = p.x + 25,
           y = p.y - 17 + i * 13;
         ctx.strokeStyle = '#17242b';
@@ -1630,14 +1639,15 @@
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.5;
         glyph(ctx, x, y, motif, size);
-        if (((motif === 'ice' || motif === 'fracture') && stacks > 1) || (motif === 'sunder' && stacks > 0)) {
+        if (seconds || (motif === 'fracture' && stacks > 1) || (motif === 'sunder' && stacks > 0)) {
           ctx.fillStyle = '#17242be8';
-          ctx.fillRect(x + 6, y - 5, 21, 10);
+          ctx.fillRect(x + 6, y - 5, seconds ? 44 : 21, 10);
           ctx.fillStyle = '#e2fbff';
           ctx.font = 'bold 9px system-ui';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('×' + Math.min(9, Math.floor(stacks)) + (stacks > 9 ? '+' : ''), x + 16, y);
+          ctx.fillText('×' + stacks + (seconds ? ' ' + Math.ceil(seconds) + 's' : ''),
+            x + (seconds ? 28 : 16), y);
         }
       }
       if (marks.length > 3) {
@@ -1686,23 +1696,23 @@
         ctx.strokeStyle = palettes.arcane[0];
         glyph(ctx, p.x - 22, p.y - 20, 'silence', 5);
       }
-      if (ally.slow > 0) {
+      for (const effect of ['slow', 'dizzy']) {
+        if (!(ally[effect] > 0)) continue;
+        const dizzy = effect === 'dizzy', y = p.y - 7 + (dizzy && ally.slow > 0 ? 12 : 0);
+        const stacks = ally[effect + 'Stacks'] || 1;
         ctx.strokeStyle = '#17242b';
         ctx.lineWidth = 3.2;
-        glyph(ctx, p.x - 22, p.y - 7, 'ice', 5);
-        ctx.strokeStyle = palettes.frost[0];
+        glyph(ctx, p.x - 22, y, dizzy ? 'dizzy' : 'ice', 5);
+        ctx.strokeStyle = dizzy ? '#ffce61' : palettes.frost[0];
         ctx.lineWidth = 1.7;
-        glyph(ctx, p.x - 22, p.y - 7, 'ice', 5);
-        const stacks = ally.slowStacks || 1;
-        if (stacks > 1) {
-          ctx.fillStyle = '#17242be8';
-          ctx.fillRect(p.x - 13, p.y - 12, 18, 10);
-          ctx.fillStyle = '#e2fbff';
-          ctx.font = 'bold 9px system-ui';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('×' + Math.min(9, Math.floor(stacks)), p.x - 4, p.y - 7);
-        }
+        glyph(ctx, p.x - 22, y, dizzy ? 'dizzy' : 'ice', 5);
+        ctx.fillStyle = '#17242be8';
+        ctx.fillRect(p.x - 15, y - 5, 44, 10);
+        ctx.fillStyle = '#e2fbff';
+        ctx.font = 'bold 9px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('×' + stacks + ' ' + Math.ceil(ally[effect]) + 's', p.x + 7, y);
       }
     }
     ctx.restore();

@@ -7,7 +7,7 @@
 
   const GROUPS = Object.freeze(['hero', 'rogue', 'companion', 'world']);
   const MODES = Object.freeze(['normal', 'nightmare', 'developer']);
-  const DEFAULT_LEVELS = Object.freeze({ hero: 1, rogue: 2, companion: 1, world: 1 });
+  const DEFAULT_LEVELS = Object.freeze({ hero: 3, rogue: 3, companion: 3, world: 3 });
   // A lever changes only an existing action outcome; none changes hit geometry,
   // attack count, recovery, collision, AI, cooldown or immunity. These initial
   // authoring figures are candidates, NOT native gameplay balance evidence.

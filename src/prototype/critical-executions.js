@@ -1,10 +1,10 @@
-/* Stage 1 dormant critical-execution contract. No combat owner imports this yet. */
+/* Independent party and enemy critical probabilities. */
 (function (root) {
   'use strict';
 
   // Separate domains deliberately have separate immutable starting values.
   // Do not replace them with a shared mutable "all actors" setting.
-  const BASE_CHANCE = Object.freeze({ party: 0.10, world: 0.10 });
+  const BASE_CHANCE = Object.freeze({ party: 0.10, world: 0.20 });
 
   function boundedChance(chance) {
     if (!Number.isFinite(chance)) throw Error('Invalid critical chance');

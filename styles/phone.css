@@ -826,13 +826,6 @@ body[data-experience='phone'][data-hud-style='adaptive']:not(.menu-open)[data-hu
     inset 0 1px #dde6d51a,
     0 2px 5px #07120d70;
 }
-/* Proactive support remains legible; low-HP healing must never look inactive. */
-body[data-experience='phone'][data-hud-style='adaptive']:not(.menu-open)[data-hud-low-hp='true']
-  #health-potion:not([hidden]):not(:disabled) {
-  border-color: #e2d6a2;
-  background: linear-gradient(155deg, #466a64, #284c49);
-  box-shadow: 0 0 0 1px #d5c88870;
-}
 body[data-experience='phone'][data-hud-style='adaptive']:not(.menu-open)[data-hud-recall='quiet']
   #recall-button:not(.tutorial-highlight):not(.recall-active):not(:focus-visible),
 body[data-experience='phone'][data-hud-style='adaptive']:not(.menu-open)[data-hud-target='quiet']
@@ -876,7 +869,6 @@ body[data-experience='phone'][data-hud-style='adaptive'][data-hud-low-hp='true']
   #hero-stats
   .resource-line.health
   i {
-  background: linear-gradient(to right, #ec9c70 var(--fill), #493a38 var(--fill));
   border-color: #e3b0919e;
 }
 /* Phase 3: high-contrast notification rail for BOTH Classic and Adaptive.

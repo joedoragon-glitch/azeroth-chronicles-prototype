@@ -56,10 +56,10 @@ for (const dodge of [false, true]) {
   assert.equal(u.skill1Cd, 8, 'untrained first activates through actual autonomous pet decision');
   assert.equal(u.skill2Cd, 0);
   assert.equal(u.hp, u.maxHp * 0.5, 'self heal waits for contact');
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   if (dodge) e.y += 180;
   fly(g);
-  assert.equal(e.hp < hp, !dodge, 'ranged pet skill is dodgeable');
+  assert.equal(g.targetHp(e) < hp, !dodge, 'ranged pet skill is dodgeable');
   assert.equal(u.hp > u.maxHp * 0.5, !dodge, 'miss gives no self heal');
   if (!dodge)
     assert(
@@ -93,13 +93,13 @@ for (const block of ['range', 'line', 'cooldown', 'global', 'silence', 'rest', '
   assert(g.learn(2, 'thorn'), 'Mira teaches hero Skill 2');
   assert(g.companionSecondSkillUnlocked(), 'learning Skill 2 unlocks pets too');
   assert(g.companionUseSecondSkill(u, e));
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   g.advancePartyChargeClock(0.3);
   g.resolveCompanionCharges();
-  assert.equal(e.hp, hp);
+  assert.equal(g.targetHp(e), hp);
   g.advancePartyChargeClock(0.35);
   g.resolveCompanionCharges();
-  assert(e.hp < hp && e.slow > 0, 'Algor Mortis completes real charged damage and Slow');
+  assert(g.targetHp(e) < hp && e.dizzy > 0, 'Algor Mortis completes real charged damage and Dizzy');
   assert.equal(u.skill2Cd, 12);
 }
 console.log(

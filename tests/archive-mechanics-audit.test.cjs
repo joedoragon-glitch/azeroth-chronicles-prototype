@@ -95,7 +95,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           const advertised = Number(
             card[2].match(charged ? /charged Slow: ([\d.]+)/ : /Tap Slow: ([\d.]+)/)[1],
           );
-          near(target.slow, advertised, 'Applied Slow including shared duration bonus');
+          near(target.slow, advertised, 'Applied Slow without Dizzy bonus');
         }
         if (slot === 5 || (slot === 7 && cls === 'paladin')) {
           const cap =
@@ -167,6 +167,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         }
         if (cls === 'paladin' && slot === 8) {
           const cfg = R.classUltimates.paladin[charged ? 'charged' : 'normal'];
+          g.advanceOathHeals(g.hero, cfg.healSeconds);
           near((g.hero.hp - 1) / g.hero.maxHp, cfg.heal + cfg.healStep * (rank - 1), 'Sanctuary/Last Bastion healing');
           near(g.activeWard(g.hero).reduction, cfg.wardReduction + cfg.wardReductionStep * (rank - 1), 'Native ward');
           has(card[1], pc(cfg.heal) + '%');
@@ -183,11 +184,11 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         }
         casts++;
       }
-// Slow first/overlapping hits: check actual remaining timer and hit-time debt.
+// Dizzy first/overlapping hits: check actual remaining timer and hit-time debt.
 {
   const g = arena();
   g.hero.hp = g.hero.maxHp;
-  const text = topic(g, 'Slow')[2],
+  const text = topic(g, 'Dizzy')[2],
     cfg = R.cooldownBalance;
   has(text, pc(cfg.slowRecoveryMultiplier) + '%');
   has(text, pc(cfg.enemySlowRecoveryMultiplier) + '%');
@@ -197,8 +198,8 @@ for (const cls of ['paladin', 'mage', 'ranger'])
   ]) {
     if (enemy) u.specialCd = 10;
     else u.cd[0] = 10;
-    assert(g.applySlow(u, 2));
-    near(u.slow, 2 + (cfg.slowDurationBonusSeconds || 0), 'Adjusted Slow duration');
+    assert(g.applyDizzy(u, 2));
+    near(u.dizzy, 2 + (cfg.slowDurationBonusSeconds || 0), 'Adjusted Slow duration');
     near(
       g.cooldownRecoveryElapsed(u, 1, enemy),
       enemy ? cfg.enemySlowRecoveryMultiplier : cfg.slowRecoveryMultiplier,
@@ -209,7 +210,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         (2 + cfg.slowDurationBonusSeconds) *
         (enemy ? cfg.enemySlowDebtFraction : cfg.slowDebtFraction);
       near(enemy ? u.specialCd : u.cd[0], 10 + debt, 'Hit-time cooldown debt');
-      assert(g.applySlow(u, 2));
+      assert(g.applyDizzy(u, 2));
       near(
         g.cooldownRecoveryElapsed(u, 1, enemy),
         (enemy ? cfg.enemySlowRecoveryMultiplier : cfg.slowRecoveryMultiplier) /
@@ -219,7 +220,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
       has(text, String(cfg.slowDurationBonusSeconds));
       has(text, pc(cfg.slowDebtFraction) + '%');
       has(text, pc(cfg.enemySlowDebtFraction) + '%');
-      has(text, 'accumulated cooldown debt remains');
+      has(text, 'added time remains');
     }
   }
 }
@@ -313,16 +314,16 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         def = g.petSkillDefinition(u, slot),
         target = g.zone().enemies[0];
       g.s.party = [u];
-      target.slow = 0;
-      delete target.slowStacks;
+      target.dizzy = 0;
+      delete target.dizzyStacks;
       g.s.projectiles = [];
       g.damage = () => true;
       assert(g.usePetSkill(u, target, slot));
-      for (const p of g.s.projectiles) if (p.slow) g.applySlow(target, p.slow);
+      for (const p of g.s.projectiles) if (p.slow) g.applyDizzy(target, p.slow);
       const row = topic(g, g.petDefinition(b.id).name + ' · Active');
       has(row[2], def.range + ' reach');
       has(row[2], def.multiplier + '× companion attack');
-      if (def.slow) has(row[2], 'Slow ' + n(target.slow) + 's');
+      if (def.slow) has(row[2], 'Dizzy ' + n(target.dizzy) + 's');
       assert.equal(g.canGatherTribute(u), b.id === R.gatheringTravel.petWorkerFamily);
     }
   const advice = topic(g, 'TRUE boss pets')[1];
@@ -333,19 +334,19 @@ for (const cls of ['paladin', 'mage', 'ranger'])
 {
   const g = arena(),
     hero = g.hero;
-  hero.hp = hero.maxHp;
+  g.restoreFullHp(hero);
   const before = hero.hp,
     amount = 100;
   g.hitParty(hero, amount);
-  near(before - hero.hp, Math.max(3, amount - g.armor() * g.armorEffectivenessFor(hero)), 'Native armor formula');
+  near(before - g.targetHp(hero), Math.max(3, amount - g.armor() * g.armorEffectivenessFor(hero)), 'Native armor formula');
   has(topic(g, 'Steel, wounds and armor')[2], 'max(3, incoming damage − armor × 0.47)');
-  hero.hp = hero.maxHp;
+  g.restoreFullHp(hero);
   hero.shieldStance = 8;
   hero.shieldRank = 1;
   g.applyWard(hero, 'sanctuary', 0.2, g.s.time + 5);
   g.hitParty(hero, amount);
   near(
-    hero.maxHp - hero.hp,
+    hero.maxHp - g.targetHp(hero),
     Math.max(3, amount - g.armor() * g.armorEffectivenessFor(hero)) *
       0.8 * (1 - R.heroTactics.paladin.shield.reduction),
     'Ward then stance',
@@ -360,9 +361,9 @@ for (const cls of ['paladin', 'mage', 'ranger'])
   hero.shieldStance = 0;
   g.admitOpeningHeroAttack(e);
   g.engage(e, true);
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   g.damage(e, 100, 'hero');
-  near(hp - e.hp, 100 * R.balance.fortifications.incomingMultiplier, 'Fort incoming factor');
+  near(hp - g.targetHp(e), 100 * R.balance.fortifications.incomingMultiplier, 'Fort incoming factor');
   const text = topic(g, 'Fortified enemies and covering fire')[1];
   has(text, pc(1 - R.balance.fortifications.incomingMultiplier) + '% less damage');
   has(text, pc(R.balance.fortifications.rangeMultiplier - 1) + '% reach');
@@ -382,9 +383,9 @@ for (const cls of ['paladin', 'mage', 'ranger'])
     e.open = open;
     g.zone().enemies = [e];
     g.admitOpeningHeroAttack(e);
-    const hp = e.hp;
+    const hp = g.targetHp(e);
     g.damage(e, 100);
-    near(hp - e.hp, 100 * multiplier, 'Native shell/core multiplier');
+    near(hp - g.targetHp(e), 100 * multiplier, 'Native shell/core multiplier');
     has(topic(g, 'Openings and stubborn defenders')[1], pc(multiplier) + '%');
   }
 }
@@ -509,7 +510,7 @@ for (const manual of [false, true]) {
     e.aggro = true;
     e.hp = e.maxHp * 0.1;
     g.zone().enemies = [e];
-    const hp = e.hp;
+    const hp = g.targetHp(e);
     g.snapshotPassiveRegen(1);
     near(e.hp - hp, e.maxHp * p.cindermaw.soloRegen[form], 'Cindermaw solo rate');
     e.passiveRegenTotal = e.maxHp * p.cindermaw.bossHealCap[form];

@@ -20,8 +20,9 @@ for (const language of ['en', 'es']) {
     Object.assign(game.hero, { x: site.x, y: site.y });
     elements.get('touch-interact-button').click();
   };
-  const mainRows = () => buttons().filter((b) => b.children.some((child) => child.textContent.includes('still captive') ||
-    child.textContent.includes('cautiv'))).map((b) => b.textContent);
+  const mainRows = () => buttons().filter((b) => b.children.some((child) =>
+    Campaign.data.bosses.some(boss => boss.captive && child.textContent.includes(boss.captive.split(' the ')[0]))))
+    .map((b) => b.textContent);
   const flag = 'vale:quest-board-intro';
   assert(!game.s.discovered[flag]);
   for (const region of Campaign.data.regions) {
@@ -41,7 +42,7 @@ for (const language of ['en', 'es']) {
     scope.Prototype.closeMenu();
     interact(board);
     assert.notEqual(title.textContent, language === 'en' ? 'Quest journal' : 'Diario de misiones');
-    assert.equal(elements.get('modal-description').textContent, summary);
+    assert.equal(elements.get('modal-description').textContent, '', 'the Board keeps the briefing in the quest detail');
     assert.deepEqual(mainRows(), rowsFromJournal);
     assert.deepEqual(buttons().map((b) => b.textContent), fromJournal.slice(0, -1));
     assert(game.s.discovered[flag]);

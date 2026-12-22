@@ -43,3 +43,38 @@ const bad = g.snapshot();
 bad.criticalStreams.party = -1;
 assert.throws(()=>Campaign.validate(bad),/critical RNG/);
 console.log('PASS dormant independent critical RNG streams: OFF parity, release separation, v4 continuation and invalid state');
+
+// The reserved outcome is per form, not per tap. Test both outcomes using
+// the production generator, including restoration while debt is outstanding.
+for (const success of [true, false]) {
+  let seed = 0;
+  while ((Critical.seededStream(seed).next() < 0.1) !== success) seed++;
+  const game = new Campaign('normal', 'paladin', () => .9);
+  Party.attachCampaign(game, Critical, Levels, World, { enabled:true, partySeed:seed });
+  game.hero.cd[0] = .2;
+  game.hero.chargedCd[0] = 4;
+  game.applyDizzy(game.hero, 1);
+  game.tick(.1);
+  assert(!game.skillReady(1, false));
+  game.tick(.1);
+  assert.equal(game.skillReady(1, false), success);
+  assert.equal(game.skillReady(1, true), false);
+  const state = game.snapshot();
+  const resumed = Campaign.restore(state, () => .9);
+  const session = Party.attachCampaign(resumed, Critical, Levels, World, { enabled:true });
+  for (let i = 0; i < 15; i++) {
+    resumed.reserveHeroControl();
+    assert.equal(resumed.skillReady(1, false), success);
+  }
+  assert.equal(resumed.s.criticalStreams.party, state.criticalStreams.party);
+  if (!success) for (let i = 0; i < 12; i++) resumed.tick(.1);
+  assert(resumed.skillReady(1, false));
+  const result = session.party.release(resumed, 'hero/paladin/1-tap', 'hero');
+  assert.equal(result.critical, success);
+  assert.equal(resumed.s.criticalStreams.party, state.criticalStreams.party);
+  assert(!resumed.hero.controlRolls.tap0);
+  const badState = structuredClone(state);
+  badState.hero.controlRolls.tap0 = { critical: 'yes', chance: 1 };
+  assert.throws(() => Campaign.validate(badState), /pending critical/);
+}
+console.log('PASS saved successes and misses, no repeated opportunity or early charged unlock');

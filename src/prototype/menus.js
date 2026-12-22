@@ -386,7 +386,7 @@
               reason ||
                 (camp?.progress >= 4
                   ? 'Reuse this camp for recovery and companion services.'
-                  : (camp ? 'No extra cost' : cost ? cost + ' crowns' : 'First Barracks FREE') +
+                  : (camp ? 'No extra cost' : cost ? cost + ' crowns' : (getLanguage() === 'es' ? 'Primer cuartel' : 'First Barracks')) +
                     (game.hero.class === 'rogue'
                       ? ' · an idle active Charmed companion builds outside. Recovery switches when finished.'
                       : ' · one Soldier or Ranger builds outside. Recovery switches when finished.')),
@@ -909,10 +909,11 @@
       const es = getLanguage() === 'es';
       const entries = [
         ['☾', 'Monsters after dark', 'Monstruos de noche', 'Monsters have more health, move faster and hit harder. They attack faster and block more skills.', 'Los monstruos tienen más vida, se mueven y atacan más rápido, golpean más fuerte y bloquean más habilidades.'],
-        ['❄', 'Slow', 'Ralentización', 'Slows movement and delays skill recovery.', 'Te mueves más despacio y tus habilidades tardan más en volver a estar disponibles.'],
+        ['❄', 'Slow', 'Ralentización', 'Move more slowly and deal 10% less damage per stack. Critical hits ignore this penalty. Cooldowns are unaffected.', 'Te mueves más despacio e infliges un 10 % menos de daño por acumulación. Los críticos ignoran esta reducción. La recuperación no cambia.'],
+        ['🌀', 'Dizzy', 'Mareo', 'Movement and recovery slow down. Up to four stacks on your party and six on enemies. Critical actions and calls for help keep their usual recovery.', 'Te mueves y te recuperas más despacio. Hasta cuatro acumulaciones en tu grupo y seis en los enemigos. Los críticos y las llamadas de auxilio conservan su recuperación habitual.'],
         ['∅', 'Silence', 'Silencio', 'No special skills inside the field. You can still move and use basic attacks.', 'Dentro del área solo puedes moverte y usar ataques básicos.'],
         ['ϟ', 'Interrupted charges', 'Carga interrumpida', 'Losing health can interrupt a charge. You can try again after a short delay.', 'Si pierdes vida mientras cargas una habilidad, la carga puede interrumpirse. Podrás intentarlo de nuevo en breve.'],
-        ['↓', 'Weaken', 'Debilitamiento', 'The enemy deals less damage.', 'El enemigo hace menos daño.'],
+        ['↓', 'Weaken', 'Debilitamiento', 'The enemy deals less damage and restores less health.', 'El enemigo hace menos daño y cura menos.'],
         ['⚡', 'Fracture', 'Fractura', 'The enemy takes more damage.', 'El enemigo recibe más daño.'],
         ['◈', 'Skill Block', 'Bloqueo de habilidades', 'A blocked hit deals no damage or effects. Critical hits bypass the block.', 'Un golpe bloqueado no hace daño ni aplica efectos. Los golpes críticos no se pueden bloquear.'],
         ['⚑', 'Taunt', 'Provocación', 'Judgment draws ordinary attacks to the Paladin. Boss specials can still target others.', 'Juicio atrae los ataques normales hacia el paladín. Los jefes aún pueden dirigir sus habilidades a otros.'],
@@ -922,7 +923,7 @@
         ['✦', 'Immunity', 'Inmunidad', 'Prevents hits while active.', 'Mientras dure, no te alcanzan los golpes.'],
         ['♜', 'Fortifications and covering fire', 'Fortificaciones y fuego de cobertura', 'Defenders take less damage inside a fort. Ranged defenders can shoot farther and over their walls.', 'Los defensores reciben menos daño dentro del fuerte. Los tiradores tienen más alcance y disparan por encima de los muros.'],
         ['≋', 'Goblin dust', 'Polvo de duende', 'Blocks direct targeting. Area attacks still work.', 'Impide seleccionar un objetivo directo. Los ataques de área siguen funcionando.'],
-        ['↠', 'Displacement', 'Desplazamiento', 'A shove moves you without a lasting stun.', 'Un empujón te desplaza, pero no te deja aturdido.'],
+        ['↠', 'Displacement', 'Desplazamiento', 'A shove can cause Concussion. Cooldowns pause. You can still use a ready critical action unless interrupted.', 'Un empujón puede causar Conmoción. Los tiempos de reutilización se detienen. Puedes ejecutar una acción crítica ya disponible si no te interrumpen.'],
         ['✚', 'Healing in battle', 'Curación en combate', 'Heals living allies. Fallen companions need recovery. Some enemies heal each other too.', 'Solo cura a los aliados vivos. A los caídos tienes que recuperarlos. Algunos enemigos también se curan entre sí.'],
       ];
       openMenu('Combat conditions', {
@@ -952,7 +953,7 @@
           action(
             'Combat conditions',
             () => combatConditions(() => skillBook(back)),
-            'Slow, Silence, interruption and protection',
+            'Slow, Dizzy, Silence, interruption and protection',
           ),
           action('Companion combat skills', () => companionSkills(() => skillBook(back))),
         ],
@@ -2959,10 +2960,9 @@
         healers = g.healCompanionCasters(),
         rangers = g.activeLivingParty().filter((u) => u.type === 'archer' && !u.charmOrigin),
         support = healers.length
-          ? healers.length +
-            ' active healer(s) · Heal ' +
-            g.rangerSupportAmount('health') +
-            ' HP.\nUse the Heal button. During cooldown, tap to queue hero healing. Automatic healing stays active.' +
+          ? (getLanguage() === 'es'
+              ? `Sanadores activos: ${healers.length}. Curan automáticamente a los heridos del grupo. Cada curación restaura ${g.rangerSupportAmount('health')} HP.`
+              : `Active healers: ${healers.length}. They automatically treat injured party members. Each heal restores ${g.rangerSupportAmount('health')} HP.`) +
             (Campaign.rules.resourceMode.manaEnabled && rangers.length
               ? '\nMana Recovery ' + g.rangerSupportAmount('mana') + ' MP.'
               : '')
@@ -3088,7 +3088,7 @@
         ranger: 'Your Ranger fights from range. Your Soldier companion handles close combat, while your Ranger companion attacks and heals. Recall brings both companions back to you.',
       };
       const rogueIntro = charmReady
-        ? 'Your Rogue has a Charmed ally who can fight, gather and build. Practice Recall together before establishing your free Barracks.'
+        ? 'Your Rogue has a Charmed ally who can fight, gather and build. Practice Recall together before establishing your first Barracks.'
         : charmOwned
           ? 'Your Rogue has already Charmed a monster, but no Charmed companion is living and active. Recover a fallen ally at the Captain or Charm another eligible monster before practicing Recall.'
           : 'As a Rogue, you have the ability to turn certain monsters into your companions.\n\nWhen your automatic bell attack hits an eligible primary target, you normally have a 12% chance to charm it before damage, even if the hit would kill it.\n\nIf you succeed, it will stop being your enemy and join you.';
@@ -3096,7 +3096,7 @@
         rogue && !charmOwned && !charmReady ? 'Charm' : 'Meet your company',
         showPracticed
           ? guided && visit ? tourExplanation
-            : 'Recalled!\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\nPress Recall again to cancel early; the button shows when it is active.\n\nNext: build your first Barracks for FREE.'
+            : 'Recalled!\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\nPress Recall again to cancel early; the button shows when it is active.\n\nNext: your first Barracks.'
           : fieldPractice
             ? step === 'practice-charged'
               ? say('Hold your first skill until it charges. Release it against a monster, then come back.',
@@ -3149,11 +3149,25 @@
       );
     }
     function barracksBasics(back = closeMenu) {
+      const g = getGame(), es = getLanguage() === 'es',
+        price = Campaign.rules.balance.barracks.buildCost,
+        offer = es
+          ? `Me sobra equipo de campaña. Llévatelo y no gastarás ni una corona en tu primer cuartel. Puedes levantar más donde te hagan falta. Cada uno te costará ${price} coronas.`
+          : `I’ve got camp gear to spare. Take it and your first Barracks won’t cost you a crown. You can build more wherever you need them. Each one costs ${price} crowns.`;
+      if (g.guidedBarracksSite()) {
+        const site = g.questDestination('quest-barracks');
+        return openMenu('Meet your company', offer + '\n\n' +
+          (es ? 'Cruza el arroyo. Hay un claro en la curva, antes del puente de piedra.'
+              : 'Cross the creek. There’s a clearing at the bend before the stone bridge.'),
+          [action(es ? 'Ir a la curva' : 'Walk to the bend',
+            () => storyNavigate(site, es ? 'la curva' : 'the bend', null, 'first-company')),
+           action(es ? 'Ir por mi cuenta' : 'Go on my own', closeMenu)], back);
+      }
       openMenu(
         'Meet your company',
-        getGame().hero.class === 'rogue'
-          ? 'Leave town. Find clear, safe ground off the road.\nAn idle eligible Charmed companion builds the first Barracks for FREE.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.'
-          : 'Leave town. Find clear, safe ground off the road.\nOne idle Soldier or Ranger builds the first Barracks for FREE.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.',
+        offer + '\n\n' + (es
+          ? 'Sal del pueblo. Busca terreno despejado y seguro fuera del camino. Curar heridas cuesta 30 coronas.'
+          : 'Leave town. Find clear, safe ground off the road. Treat wounds costs 30 crowns.'),
         [action("Let's go", closeMenu)],
         back,
       );
@@ -3167,8 +3181,11 @@
           ['quest-barracks', 'quest-tutorial-board', 'quest-tutorial-gather'].some(id => !g.s.quests[id]?.paid)) {
         const label = es ? 'Omitir tutorial' : 'Skip tutorial';
         items.push(action(label, () => openMenu(label,
-          es ? '¿Omitir las lecciones pendientes en esta aventura? Conservarás tu progreso y tu primer cuartel seguirá siendo gratis.'
-             : 'Skip the remaining lessons for this adventure? You keep your progress and your first Barracks is still free.',
+          (es ? '¿Omitir el resto del tutorial? Conservarás tu progreso.'
+              : 'Skip the rest of the tutorial? You’ll keep your progress.') +
+          (g.hasAnyBarracks() ? '' : es
+            ? ` Tu primer cuartel costará ${Campaign.rules.balance.barracks.buildCost} coronas.`
+            : ` Your first Barracks will cost ${Campaign.rules.balance.barracks.buildCost} crowns.`),
           [action(es ? 'Seguir con el tutorial' : 'Keep tutorial', back), action(label, skipLessons)], back)));
       }
       return items;
@@ -3235,6 +3252,11 @@
     function partyMenu(back = closeMenu) {
       const g = getGame(),
         tutorial = g.s.quests['quest-barracks'];
+      // After the last town stop, go straight to the Captain's assignment.
+      if (g.guidedTownTourActive() && g.tutorialStage() === 'brief-barracks') {
+        g.briefBarracks();
+        return barracksBasics(back);
+      }
       if (tutorial && !tutorial.paid &&
           ((g.s.expeditionRank || 1) === 1 || g.guidedTownTourActive()) &&
           ['captain', 'charm', 'practice-normal', 'practice-charged', 'return-captain', 'recall', 'brief-barracks', 'tour-board', 'tour-supplies', 'tour-refuge'].includes(g.tutorialStage()))
@@ -3326,7 +3348,6 @@
       back = closeMenu,
       present = (summary, options) => openMenu('Story journal', summary, options, back),
       returnHere = () => storyJournal(back),
-      atBoard = false,
     ) {
       const game = getGame(),
         zone = game.zone(),
@@ -3413,7 +3434,6 @@
           return action(
             q.name,
             () => {
-              if (atBoard) getGame().recordBoardTutorialStep('storyViewed');
               const destination = getGame().questDestination(q.id);
               openMenu(
                 q.name,
@@ -3502,46 +3522,59 @@
         back,
       );
     }
-    function quests(atBoard, back = closeMenu, completed = false, sideQuests = false) {
+    function quests(atBoard, back = closeMenu, completed = false, sideQuests = false, browse = false) {
       const activeSuffix = getLanguage() === 'es' ? ' · ACTIVA' : ' · ACTIVE';
       if (!completed && !sideQuests) {
-        const returnHere = () => quests(atBoard, back);
+        const returnHere = () => quests(atBoard, back, false, false, browse);
         storyJournal(back, (summary, objectives) => {
           const g = getGame(),
-            tutorials = g.activeTutorialQuests();
+            tutorials = g.activeTutorialQuests(),
+            es = getLanguage() === 'es',
+            guided = !browse && g.s.discovered['npe:v1:guidedSequence'] && !g.tutorialSkipped() &&
+              g.zoneId === 'vale' && !g.peace && tutorials.some(q => ['barracks', 'tutorial-board'].includes(q.kind)),
+            cellar = guided && atBoard && tutorials.some(q => q.kind === 'tutorial-board');
           openMenu(
             atBoard ? 'Quest board' : 'Quest journal',
-            atBoard ? '' : summary,
+            guided || atBoard ? '' : summary,
             [
               ...tutorials.map((tutorial) =>
                 action(
                   tutorial.name + activeSuffix,
                   () => {
                     const destination = getGame().questDestination(tutorial.id);
-                    if (tutorial.kind === 'tutorial-board' && g.s.quests[tutorial.id].sideViewed)
-                      showMap(returnHere, tutorial.id);
-                    else if (destination) storyNavigate(destination, tutorial.name, tutorial.id);
+                    if (tutorial.kind === 'tutorial-board' && g.s.quests[tutorial.id].boardOpened) {
+                      const studied = g.s.criticalCodices?.['side-vale-cellars'];
+                      return openMenu(tutorial.name, studied ? g.questProgress(tutorial)
+                        : es ? 'En las Antiguas bodegas del huerto se conserva un libro llamado El arte del engaño. Busca el códice y estúdialo. Ten cuidado con los goblins y las trampas.'
+                             : 'A book called The Art of Misdirection lies in Old Orchard Cellars. Find the codex and study it. Watch out for goblins and traps.',
+                        [action(es ? 'Ver en el mapa' : 'Show on map', () => showMap(returnHere, tutorial.id))],
+                        returnHere, { view: 'quest-detail', layout: 'choices' });
+                    }
+                    if (destination) storyNavigate(destination, tutorial.name, tutorial.id);
                     else status(getGame().questProgress(tutorial));
                   },
-                  getGame().questProgress(tutorial),
+                  cellar && tutorial.kind === 'tutorial-board' && !g.s.quests[tutorial.id].mapOpened
+                    ? es ? 'Lee el encargo y localiza las bodegas en el mapa.'
+                         : 'Read the notice and find the Cellars on your map.'
+                    : g.questProgress(tutorial),
                 ),
               ),
-              ...objectives,
-              action(
-                'Side Quests',
-                () => {
-                  if (atBoard) getGame().recordBoardTutorialStep('sideViewed');
-                  quests(atBoard, returnHere, false, true);
-                },
-                'Optional tasks, exploration and extra rewards.',
-              ),
-              action('Completed quests', () => quests(atBoard, returnHere, true, true)),
-              ...(!atBoard ? [action('Announcements', () => announcements(returnHere))] : []),
+              ...(guided ? [action(es ? 'Ver todas las misiones' : 'Browse all quests',
+                () => quests(atBoard, returnHere, false, false, true))] : [
+                ...objectives,
+                action(
+                  'Side Quests',
+                  () => quests(atBoard, returnHere, false, true),
+                  'Optional tasks, exploration and extra rewards.',
+                ),
+                action('Completed quests', () => quests(atBoard, returnHere, true, true)),
+                ...(!atBoard ? [action('Announcements', () => announcements(returnHere))] : []),
+              ]),
             ],
             back,
             { view: atBoard ? 'quest-board' : 'quest-overview', layout: 'choices' },
           );
-        }, returnHere, atBoard);
+        }, returnHere);
         return;
       }
       const game = getGame(),

@@ -44,8 +44,7 @@ try {
     stream:{next(){rolls++;return 0;}},
   });
   powered.g._criticalPartyNative=session;
-  assert.equal(session.criticalLevels().rogue,2);
-  assert.equal(session.criticalLevels().hero,1);
+  session.setCriticalLevel('rogue', 2); // Exercise the intermediate tier explicitly.
   assert.equal(Levels.ACTIONS['hero/rogue/auto'].group,'rogue');
   assert.equal(Levels.ACTIONS['hero/rogue/1-tap'].lever,'rogueSongDuration');
   assert.equal(Levels.ACTIONS['hero/rogue/1-charged'].lever,'rogueSongDuration');

@@ -73,8 +73,8 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   h.basicCd = 0.4;
   const duration = 2 + C.rules.cooldownBalance.slowDurationBonusSeconds,
     debt = duration * C.rules.cooldownBalance.slowDebtFraction;
-  assert(g.applySlow(h, 2));
-  assert(g.applySlow(h, 2));
+  assert(g.applyDizzy(h, 2));
+  assert(g.applyDizzy(h, 2));
   near(h.cd[0], 3 + 2 * debt);
   near(h.chargedCd[0], 7 + 2 * debt);
   near(h.basicCd, 0.4 + 2 * debt);
@@ -92,7 +92,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   h.cd.fill(0);
   h.chargedCd.fill(0);
   h.basicCd = 0;
-  g.applySlow(h, 2);
+  g.applyDizzy(h, 2);
   assert(h.cd.every((v) => v === 0));
   assert(h.chargedCd.every((v) => v === 0));
   near(h.basicCd, 0);
@@ -123,9 +123,9 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const { g, e } = arena(cls);
   assert(g.cast(1, e.id, true));
   g.enter('march');
-  const before = e.hp;
+  const before = g.targetHp(e);
   g.advanceHeroSkillEffects(1);
-  near(e.hp, before);
+  near(g.targetHp(e), before);
   assert.equal(g._heroSkillEffects?.length || 0, 0, 'zone transfer cancels delayed effects');
 }
 // Every pet retains its own ordinary/first/second clocks and Skill 2 gate.
@@ -181,15 +181,15 @@ for (const dt of [1 / 60, 1 / 30, 0.1]) {
   const boss = g.bossEnemy(g.boss('thorn'), 'normal', { x: 584, y: 1202 });
   g.zone().enemies = [boss];
   assert(g.damage(boss, 1, 'hero'));
-  const before = boss.hp;
+  const before = g.targetHp(boss);
   assert(g.cast(1, boss.id, true));
   for (let t = 0; t < 1.4 && g._heroSkillEffects.length; t += dt) {
     g.s.time += dt;
     g.advanceHeroSkillEffects(dt);
   }
-  assert(boss.hp < before, 'oblique hawk contact lands at ' + dt);
+  assert(g.targetHp(boss) < before, 'oblique hawk contact lands at ' + dt);
   assert(g.effects.some((e) => e.type === 'heroHawk' && e.phase === 'impact'));
 }
 console.log(
-  `PASS ${cases} class/rank/training/slot dual-clock cases, Slow debt/recovery, v4 companion timers, crowd caps and effect lifecycle`,
+  `PASS ${cases} class/rank/training/slot dual-clock cases, Dizzy debt/recovery, v4 companion timers, crowd caps and effect lifecycle`,
 );

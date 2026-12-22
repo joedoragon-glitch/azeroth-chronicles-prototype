@@ -13,13 +13,13 @@
       [
         'Sundering Strike',
         'Weaken / frontal cleave',
-        'Hit one foe; weaken its damage',
+        'Hit one foe to reduce its damage and outgoing healing',
         'Holy Cleave: weaken a frontal group',
       ],
       [
         'Shield Stance',
         'Defense / shield knockback',
-        'Raise your shield to reduce incoming damage and shorten new Slow effects',
+        'Raise your shield to reduce incoming damage and shorten new Slow and Dizzy effects',
         'Shield Bash: strike and push a cone',
         'No Skill 1 while raised; other damage ×0.6. Tap to lower; cooldown starts on lowering.',
       ],
@@ -51,9 +51,9 @@
       [
         'Sanctuary Oath',
         'Party ward / Last Bastion',
-        'Holy area damage, party healing and protective ward',
-        'Last Bastion: bigger blast, party healing, ward and partial cleanse',
-        'Wards resist new Slow, knockback and Concussion. Last Bastion shortens existing Slow and Concussion without refunding debt. No immunity.',
+        'Holy area damage, party healing over 3s and immediate ward',
+        'Last Bastion: bigger blast, party healing over 5s, ward and partial cleanse',
+        'Wards resist new Slow, Dizzy, knockback and Concussion. Last Bastion shortens existing Slow, Dizzy and Concussion without refunding debt. No immunity.',
       ],
     ],
     mage: [
@@ -91,9 +91,9 @@
       ],
       [
         'Magic Shot',
-        'Slowing shot / focused beam',
-        'Magic projectile + brief slow',
-        'Focused Beam: stronger shot + slow',
+        'Dizzy shot / focused beam',
+        'Magic projectile + brief Dizzy',
+        'Focused Beam: stronger shot + Dizzy',
       ],
       [
         'Arcane Chain',
@@ -185,10 +185,10 @@
     const experimental = {
       2: ['Lead Feet', 'Slow / Quickstep',
         'Slow nearby enemies. The Rogue and nearby companions move faster and recover skills sooner.',
-        'Can\'t Dance: wider Slow and stronger movement/recovery for Rogue and nearby allies'],
+        'Can\'t Dance: wider Dizzy and stronger movement/recovery for Rogue and nearby allies'],
       5: ['Sticky Shuffle', 'Mobile music / Rogue and nearby allied protection',
-        'The golden field slows enemies. The Rogue and companions inside it resist Slow.',
-        'Briar Boogie slows and damages enemies. The Rogue and companions inside the wider violet field resist Slow and take less damage.'],
+        'The golden field slows enemies. The Rogue and companions inside it resist Slow and Dizzy.',
+        'Briar Boogie inflicts Dizzy and damages enemies. The Rogue and companions inside the wider violet field resist Slow and Dizzy and take less damage.'],
       8: ['Bad Bell Day', 'Enemy blast / Rogue and allied Finale',
         'Damage nearby enemies. The Rogue and nearby companions gain critical chance and deal more damage with special skills.',
         'Last Laugh deals more damage, silences ordinary enemies and strengthens the bonuses for the Rogue and nearby companions.'],
@@ -233,7 +233,6 @@
     const [field,label,unit] = spec;
     let value = Levels.enhanceExisting({critical:true,effect},x[field],effect.lever,
       field === 'ward' ? {max:0.28} : {});
-    if (field === 'slow') value += game.constructor.rules.cooldownBalance.slowDurationBonusSeconds;
     if (unit.startsWith('%')) value *= 100;
     return {key:'criticalEffect',label,value,unit};
   }
@@ -254,15 +253,15 @@
           ];
         if (charged) metrics.push({ key: 'preparation', label: 'Preparation time', value: game.skillPreparationTime(slot), unit: 's' });
         if (slot === 2) metrics.push(
-          { key: 'slow', label: 'Enemy Slow',
-            value: x.slow + R.cooldownBalance.slowDurationBonusSeconds, unit: 's' },
+          { key: 'slow', label: charged ? 'Enemy Dizzy' : 'Enemy Slow',
+            value: x.slow + (charged ? R.cooldownBalance.slowDurationBonusSeconds : 0), unit: 's' },
           { key: 'move', label: 'Your / companion movement', value: x.move * 100, unit: '%' },
           { key: 'recovery', label: 'Your / companion cooldown recovery',
             value: x.recovery * 100, unit: '%' },
         );
         if (slot === 5) metrics.push(
-          { key: 'slow', label: 'Slow per pulse', value: x.slow + R.cooldownBalance.slowDurationBonusSeconds, unit: 's' },
-          { key: 'resistance', label: 'Inside Slow penalty resistance', value: x.slowResistance * 100, unit: '%' },
+          { key: 'slow', label: charged ? 'Dizzy per pulse' : 'Slow per pulse', value: x.slow + (charged ? R.cooldownBalance.slowDurationBonusSeconds : 0), unit: 's' },
+          { key: 'resistance', label: 'Inside Slow and Dizzy resistance', value: x.slowResistance * 100, unit: '%' },
           { key: 'ward', label: 'Inside received damage reduction', value: x.ward * 100, unit: '%' },
           { key: 'pulseDamage', label: 'Damage per field pulse', value: (game.power()+8)*x.pulseDamage, unit: ' HP before defenses' },
           { key: 'stations', label: 'Maximum active fields', value: 2, unit: '' },
@@ -290,7 +289,7 @@
           { key: 'push', label: 'Enemy push', value: x.push, unit: '' },
           { key: 'concussion', label: 'Concussion duration', value: game.heroConcussionSeconds(rank), unit: 's' },
           { key: 'weaken', label: 'Enemy Weaken', value: x.weaken, unit: 's' },
-          { key: 'weakenStrength', label: 'Enemy damage reduced', value: game.rogueWeakenStacks(x.weakenFraction) * 10, unit: '%' },
+          { key: 'weakenStrength', label: 'Enemy damage and healing reduced', value: game.rogueWeakenStacks(x.weakenFraction) * 10, unit: '%' },
           { key: 'outgoing', label: 'Your / companion outgoing damage', value: x.outgoing * 100, unit: '%' },
         );
         if (slot === 6) metrics.push(
@@ -317,8 +316,8 @@
     const tap = { title: 'Tap', effect: c.tap, metrics: [] },
       charge = { title: 'Charged', effect: c.charge, metrics: [] };
     function add(form, key, label, value, unit = '') {
-      // Slow's shared application owner adds this duration to every landed effect.
-      if (key === 'slow') value += R.cooldownBalance.slowDurationBonusSeconds;
+      // In this class table only Mage slot 6 delivers Dizzy.
+      if (key === 'slow' && cls === 'mage' && slot === 6) value += R.cooldownBalance.slowDurationBonusSeconds;
       form.metrics.push({ key, label, value, unit });
     }
     const damage = (f, coefficient, label = 'Base damage', key = 'damage') =>
@@ -328,7 +327,7 @@
     function weaken(f, form) {
       const spec = game.paladinWeakenSpec(rank, form);
       add(f, 'weakenStacks', 'Weaken stacks', spec.stacks);
-      add(f, 'weaken', 'Enemy damage reduced', spec.stacks * 10, '%');
+      add(f, 'weaken', 'Enemy damage and healing reduced', spec.stacks * 10, '%');
       add(f, 'weakenDuration', 'Weaken duration', spec.duration, 's');
     }
     function fracture(f, cfg, ultimate = false) {
@@ -481,7 +480,7 @@
         add(
           tap,
           'slowResistance',
-          'New Slow duration and debt reduction',
+          'New Slow and Dizzy duration and Dizzy delay reduction',
           (tactics.shield.slowResistance + steps * tactics.shield.slowResistanceStep) * 100,
           '%',
         );
@@ -601,8 +600,8 @@
         add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       }
       if (cls === 'mage') {
-        add(tap, 'slow', 'Slow duration', tactics.magicShot.slow + steps * tactics.magicShot.slowStep, 's');
-        add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
+        add(tap, 'slow', 'Dizzy duration', tactics.magicShot.slow + steps * tactics.magicShot.slowStep, 's');
+        add(charge, 'slow', 'Dizzy duration', advanced.slow + advanced.slowStep * steps, 's');
       }
       if (cls === 'ranger') {
         add(tap, 'push', 'Push distance', 110 + game.heroControlSteps(rank) * 10);
@@ -651,7 +650,7 @@
           add(f, 'wardDuration', 'Ward duration', cfg.wardDuration + cfg.wardStep * steps, 's');
           add(f, 'allyHeal', 'Companion healing (% max HP)', (cfg.allyHeal + cfg.allyHealStep * steps) * 100, '%');
           add(f, 'statusResistance', 'New ordinary status resistance', (cfg.statusResistance + cfg.statusResistanceStep * steps) * 100, '%');
-          if (cfg.cleanse) add(f, 'cleanse', 'Remaining Slow and Concussion reduced', (cfg.statusResistance + cfg.statusResistanceStep * steps) * 100, '%');
+          if (cfg.cleanse) add(f, 'cleanse', 'Remaining Slow, Dizzy and Concussion reduced', (cfg.statusResistance + cfg.statusResistanceStep * steps) * 100, '%');
         } else {
           damage(f, cfg.primaryDamage, 'Primary damage');
           damage(f, cfg.splashDamage, 'Other targets', 'splashDamage');

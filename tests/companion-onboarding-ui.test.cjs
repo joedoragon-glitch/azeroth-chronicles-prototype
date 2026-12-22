@@ -90,7 +90,7 @@ for (const language of ['en', 'es']) {
   const acknowledgement = e.get('modal-description').textContent;
   assert(acknowledgement.includes(language === 'en' ? 'Orders cancelled.' : 'Órdenes canceladas.'));
   assert(acknowledgement.includes(language === 'en' ? 'without chasing' : 'sin perseguir'));
-  assert(acknowledgement.includes(language === 'en' ? 'FREE' : 'GRATIS'));
+  assert(!acknowledgement.includes(language === 'en' ? 'FREE' : 'GRATIS'));
   assert(acknowledgement.trim().split(/\s+/).length <= 40);
   assert(g.s.recallActive);
   assert(g.s.quests['quest-barracks'].recallPracticed);
@@ -98,7 +98,7 @@ for (const language of ['en', 'es']) {
   assert(
     e
       .get('objective')
-      .textContent.includes(language === 'en' ? 'Recall practiced' : 'Reagrupar practicado'),
+      .textContent.includes(language === 'en' ? 'Return to the Captain.' : 'Regresa a ver al capitán.'),
   );
   click(language === 'en' ? 'Continue' : 'Continuar');
   assert(!e.get('modal').hidden);
@@ -115,7 +115,8 @@ for (const language of ['en', 'es']) {
     'Captain teaches the location first, not an action before readiness');
   assert(directions.includes(language === 'en' ? 'Treat wounds' : 'Curar heridas'));
   assert(directions.includes('30'));
-  assert(directions.trim().split(/\s+/).length <= 52);
+  assert(directions.includes(language === 'en' ? '20 crowns' : '20 coronas'));
+  assert(directions.trim().split(/\s+/).length <= 55);
   assert(g.s.quests['quest-barracks'].barracksBriefed);
   assert(JSON.parse(storage.get('azeroth-v4-normal')).quests['quest-barracks'].barracksBriefed);
   assert(C.restore(g.snapshot()).s.quests['quest-barracks'].barracksBriefed);
@@ -232,7 +233,7 @@ for (const language of ['en', 'es']) {
     language === 'en' ? 'Quest board' : 'Tablón de misiones',
   );
   assert(!e.get('modal-actions').children.some((b) => b.textContent === 'Story guide'));
-  assert(e.get('modal-description').textContent.includes('Mira'));
+  assert(e.get('modal-actions').children[0].textContent.startsWith(language === 'en' ? 'Your First Company' : 'Tu primera compañía'));
   assert(e.get('modal-actions').children.some((b) =>
     b.textContent.startsWith(language === 'en' ? 'A Teacher Taken' : 'Una maestra cautiva')));
   assert(!e.get('modal-actions').children.some((b) => b.textContent.includes('Stolen Stores')));

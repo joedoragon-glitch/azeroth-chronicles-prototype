@@ -1,4 +1,5 @@
 'use strict';
+require('./helpers/legacy-skill-evasion.cjs')();
 // Ridge Tyrant: real original warned cone across Normal/TRUE and both modes.
 // Separate authored cargo, charge and summons now receive their own World keys.
 const assert=require('node:assert/strict');
@@ -10,6 +11,7 @@ const ctx=require('./helpers/specialist-night-context.cjs');
 function scene(context='normal',form='normal',index=0){
  const g=ctx.campaign(context,'paladin',()=>.99);
  g.enter('highlands');g.s.time=30;g.s.mercyTime=0;g.s.party=[];
+ Object.assign(g.hero,{x:500,y:1200});
  const e=g.bossEnemy(g.boss('ridge'),form,{x:g.hero.x-70,y:g.hero.y});
  assert.equal(e.type,'boss');assert.equal(e.family,'ridge');
  e.aggro=true;g.zone().enemies=[e];
@@ -34,7 +36,7 @@ for(const context of ['normal','nightmare-night']){
    const a=scene(context,form),b=scene(context,form),t=attach(b.g,level);
    assert.equal(b.e.telegraph.kind,'cone');
    assert.equal(t.count(),0,'warning cannot draw World RNG');
-   const old=a.g.hero.hp,hp=b.g.hero.hp,
+   const old=a.g.targetHp(a.g.hero),hp=b.g.targetHp(b.g.hero),
      timer=b.e.telegraph.timer,recovery=b.e.telegraph.recovery,
      radius=b.e.telegraph.radius,angle=b.e.telegraph.angle;
    a.g.resolveAttack(a.e);b.g.resolveAttack(b.e);
@@ -43,7 +45,7 @@ for(const context of ['normal','nightmare-night']){
    assert(receipt&&Object.isFrozen(receipt));
    assert.equal(receipt.key,'world/boss/ridge/0');
    assert.equal(receipt.intensity,level);
-   const base=old-a.g.hero.hp,enhanced=hp-b.g.hero.hp;
+   const base=old-a.g.targetHp(a.g.hero),enhanced=hp-b.g.targetHp(b.g.hero);
    assert(base>0,'native Ridge cone lawful hero hit');
    assert(enhanced>base,'same original hit enhanced at tier '+level);
    assert.equal(b.e.telegraph.timer,timer);
@@ -60,7 +62,7 @@ for(const context of ['normal','nightmare-night']){
 {
  const a=scene(),b=scene(),t=attach(b.g,3,.99);
  a.g.resolveAttack(a.e);b.g.resolveAttack(b.e);
- assert.equal(t.count(),1);near(a.g.hero.hp,b.g.hero.hp,'failed roll original damage parity');
+ assert.equal(t.count(),1);near(a.g.targetHp(a.g.hero),b.g.targetHp(b.g.hero),'failed roll original damage parity');
 }
 {
  const a=scene(),t=attach(a.g,2);
@@ -69,10 +71,10 @@ for(const context of ['normal','nightmare-night']){
 }
 {
  const a=scene(),t=attach(a.g,3);
- a.g.hero.immune=999;const hp=a.g.hero.hp;
+ a.g.hero.immune=999;const hp=a.g.targetHp(a.g.hero);
  a.g.resolveAttack(a.e);
  assert.equal(t.count(),1);
- assert.equal(a.g.hero.hp,hp,'native immunity absolute');
+ assert.equal(a.g.targetHp(a.g.hero),hp,'native immunity absolute');
 }
 {
  const a=scene('normal','normal',1),t=attach(a.g);

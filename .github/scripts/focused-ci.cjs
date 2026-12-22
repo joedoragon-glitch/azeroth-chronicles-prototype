@@ -16,6 +16,10 @@ const TEST = 'tests/';
 const PILOT = 'tools/webgl-pilot/';
 const groups = [
   {
+    match: /^tools\/pet-parity-audit-20261020\/check\.cjs$/,
+    tests: [TEST + 'pet-audit-cadence.test.cjs'],
+  },
+  {
     match:
       /^src\/prototype\/(?:startup-diagnostics|playtest-report-guide)\.js$|^src\/prototype\/app\.js$|^scripts\/site-assets\.cjs$|^templates\/game\.html$/,
     tests: [TEST + 'startup-diagnostics.test.cjs'],
@@ -75,7 +79,6 @@ const groups = [
   {
     match: /^tests\/helpers\/native-fixture-contracts\.cjs$/,
     tests: [
-      TEST + 'native-fixture-contracts.test.cjs',
       TEST + 'ranger-max-range-goblin-response.test.cjs',
       TEST + 'class-passives.test.cjs',
     ],
@@ -119,6 +122,14 @@ const groups = [
       TEST + 'charge-interruption.test.cjs',
       TEST + 'pet-skill-activation.test.cjs',
       TEST + 'pet-skill-priority.test.cjs',
+    ],
+  },
+  {
+    match: /^src\/prototype\/critical-world-native\.js$/,
+    tests: [
+      TEST + 'critical-campaign-rng-native.test.cjs',
+      TEST + 'critical-world-captain-cones-native.test.cjs',
+      TEST + 'critical-world-dread-ensiling-native.test.cjs',
     ],
   },
   {

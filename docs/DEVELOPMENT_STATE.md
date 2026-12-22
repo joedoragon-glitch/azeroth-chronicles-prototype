@@ -1,8 +1,59 @@
 # Development state
 
-## dev.316 regional map and controls · 19 December 2026 · publication pending
+## dev.317 combined candidate · unpublished
 
-The owner rejected the dev.309 Greenwood map during phone play. The same atlas serves all five regions. The candidate changes the presentation and discovery filtering, removes the leftover Confirm F button and separates town objectives from NPC labels. It retains the existing navigation, patrol witness, journey orders and v4 state. See [map behavior and reproduction](NPE_ONBOARDING_20261214.md). Owner visual acceptance and physical-device checks remain open. The same candidate addresses [missed floating joystick starts](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) on open ground near controls and during overlapping touches. Quick enemy taps now lock without approach. Ground travel and enemy approach require a 350 ms hold and release. The owner authorized merge and publication of [#962](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/962). Verify the Pages deployment before recording it as live. Recall and Interact can miss secondary touches during steering. Separate branches #957 and #961 are excluded.
+[Draft #965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965) is the single release candidate for this work. It combines #961 at `5f877520`, #964 at `b40e7e5e` and #901 at `82502569` with dev.316 and the #966 validation changes on main (`3b41e4f8`). Do not merge them separately or repeat their version bumps. Dev.316 remains published. Dev.317 is a development build. The v0.9.2 milestone remains open.
+
+Resume from the current head of `release/dev317-rolling-hp-tutorial`. Check for changes since the [combat checkpoint](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/a2e1c13be62a2dfb5c4afc2f9c4a25314e9810bb) and use checks for the revision being evaluated. The PR tracks current results. Prior release authorizations ended with their respective builds. No merge, Pages or PWA release, or external testing is authorized here.
+
+- [Tutorial](NPE_ONBOARDING_20261214.md) and [phone controls](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) cover the guided bend, skip pricing, Cellar Codex, movement and charge cues. Keep automatic Ranger triage based on target HP. The touch Heal row is retired. The keyboard command remains.
+- [Gameplay decisions](DECISIONS.md) cover rolling HP, independent Paladin healing and combat rules. #940 supplies design history only. The separate Mage work in #957 must reconcile with this status system when integrated. Do not import its spell changes or apply #965’s slot 6 description to that branch.
+- Keep valid older tests and v4 fixtures. Compare failures against the applicable base and current rules. Retire only demonstrably superseded assertions or proven duplicates and preserve coverage of the underlying behavior.
+
+### Shared combat corrections · 22 December 2026
+
+Use #965 once for the foundations. The 01c54097 validation predates the current corrections. Verify the current revision. Preserve the [22 December decisions](DECISIONS.md) through later integrations. Ranger no longer owns the first introduction of the Concussion pause or Weaken healing reduction. Keep its class changes separate. The shared timing test is `tests/shared-combat-rules.test.cjs`. Preserve the v4 format, rolling HP, shared Sanctuary Oath critical and recipient-side Wither.
+
+### Melee integration · 19 December 2026
+
+Joel requested one draft candidate and a stop before merge. #901 supplies 0.75-second non-hero melee basics, including Soldier, melee pets and Charmed melee. Hero and ranged baselines remain separate. Keep #951 Leader Aura and species tuning out of this candidate. The pet audit now measures target HP for mitigation and delivered damage, with visible wounds settled before level changes. All 189 local cases passed on the combination. These controlled cases do not establish encounter balance.
+
+The integrated cadence test observes target HP at impact. Ordinary and captain attacks retain their timing under Slow and a noncritical follow-up is delayed under Dizzy. Native tests covered 22 boss contacts and Charmed companion combat and restoration. The PWA test at 80e42cb6 passed after an earlier undefined progress read during navigation. Capture gold in the ready document and assert its exact value. See the current PR run for final results.
+
+### Combat rules in draft #965 · 19 December 2026
+
+This candidate supersedes the October Slow cap, book rewards, base critical probabilities and single-effect enemy critical design. #940 remains diagnostic. #957 is separate.
+
+- Slow affects movement and cuts ordinary outgoing damage by 10 percentage points per stack. Stacks are unlimited. Damage stops at zero, while legal contacts can still inflict conditions. Slow never delays cooldowns.
+- Dizzy affects movement and recovery. The party can receive four stacks and enemies six. Excess applications refresh duration without further debt. Calls for help, including summons and recruitment, use ordinary timing. Both conditions can coexist.
+- Ordinary monsters, Soldier, Archer, Ranger, Mage Frostbolt and Frostburst and Rogue tap forms 2 and 5 apply Slow where authored. Ringleaders, captains, bosses, pets and Rogue charged forms 2 and 5 apply Dizzy instead. The combined branch preserves Mage slot 6 cooldown impairment.
+- The party starts at 10% critical chance and enemies at 20%. Each of five collected Codices grants 2 percentage points, or 3 for the active Rogue, who also gains 2 per level. Shared Training still passes 20% per rank of eligible bonuses. Existing v4 claims are read directly.
+- Default critical strength is level 3 for all groups. The following secondary bonuses are implementation choices for playtesting. At levels 1/2/3 an existing Slow or Dizzy application can gain 0.2/0.5/1 second, knockback gains 8/18/30%, and eligible life drain gains 10/25/45% healing. Use the same release outcome and level for all eligible consequences. Do not add targets or new statuses. Preserve immunity, contact tests, terrain and native summon limits.
+- #965 Charmed ranged Heal uses its saved `charmSupportCd` for automatic and queued healing. Once ordinary recovery ends, one roll decides both Dizzy bypass and Heal strength. A failed roll waits out the delay without rerolling. Hired Archers retain `healCd`. Regression coverage lives in `tests/shared-companion-heal-command.test.cjs`.
+- **Owner confirmed on 21 December 2026.** Concussion intentionally rolls for each ready hero action before input. With all eight skills learned and ready, this can reserve 17 outcomes (one basic attack, eight taps and eight charged forms). Both successful and failed results persist after Concussion ends until the corresponding action is used.
+- **Further testing required, non-blocking for #965.** Verify that repeated input, Concussion ending or recurring, and v4 save and restore preserve each unused result. Confirm that using one form consumes its result exactly once and leaves the others intact. Proceed with the existing behavior while these checks remain open.
+- Each controlled action retains its result, including failed critical rolls, through retries and v4 saves. Critical actions bypass Slow damage penalties and Dizzy delays. During Concussion only ready critical actions can proceed. Remaining cooldowns pause and interrupted actions stay cancelled. Silence still stops skills. Keep ordinary input and preparation, including queued actions. No special critical highlight or forced cast.
+- Focused checks cover both critical outcomes across restore, native strikes, vapor and cone effects, rolling HP interruption, the bilingual Archive and a Chromium touch queue. Physical-device and full encounter balance acceptance remain open.
+
+### Evidence and remaining acceptance
+
+Local checks covered automatic Ranger rescue across v4 save/resume while visible HP was still full, Paladin recovery in both orders, shared healers, onboarding, quest flow, skill reference, Archive mechanics, generated files and release metadata. A controlled 912 × 420 Spanish Chromium run showed the rolling life bar and all eight skills without a manual Heal row. The existing ending matrix bypassed Thornfang’s level-two admission and failed peaceful save validation on dev.316 as well. Its setup now uses the native opening and XP threshold. Eight sampled combinations (0, 1, 2, 3, 228, 341, 682 and 1023) passed. The full 1,024-case ending matrix was not rerun. The earlier Archive translation failure reported on #961 no longer reproduces in the combined checks. The 7,136-field Archive translation check and the separate Skill Journal test both passed locally after correcting the journal’s obsolete Spanish menu selectors.
+
+**Validation follow-up on #965.** [The original run on a2e1c13b](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50540742713/job/155947790293) reported 28 failing files and missing test ownership for the world critical module. The combined branch now maps that module to native RNG, captain cone and Dreadmaw tests. CI scope and policy checks passed locally. The sprite inventory still matches. The two refreshed fingerprints cover rules and world recovery changes only.
+
+- Removed the old one-point reward and class-specific default tier assertions. Keep one-time collection, explicit intermediate tiers and mode isolation. Updated the Board objective and differentiated Slow and Dizzy in combat fixtures.
+- The 25 remaining cases passed on dev.316. Mixed tests retain their gameplay checks. Rolling damage changes target HP on impact and defeat resolves at visible zero. The previous instantaneous display assumption no longer applies. Old saves predate hpTarget.
+- Of the original 28, 26 passed locally after reconciliation. At Joel’s request the remaining local rolling-HP comparisons stopped before the updated Thornfang patrol and Vera inspection suites completed. Do not count them as passes or restart the old comparisons. Check the latest PR run for subsequent evidence. No gameplay changes or release authorization.
+
+- At `403ce3ac`, 104 of 105 focused suites passed. The only failure came from a fixed Ranger test lane blocked by a hickory on both dev.316 and the candidate. Joel retired that standalone test. Keep the tree, collision rules and the existing Ranger range checks. Use the latest PR run for the revised candidate.
+
+Open acceptance includes an earned beginner Cellars run, a continuous campaign, physical phone input, persisted saves through an actual update and balance under sustained enemy criticals. In particular, check reinforcement timing at six Dizzy stacks and mixed control on both sides. Controlled scenes and restored ending fixtures do not establish those results.
+
+The sections below record prior builds. Preserve their evidence and still-applicable mechanics. Their merge commands, publication grants and branch-specific task lists do not govern #965.
+
+## dev.316 regional map and controls · 19 December 2026 · published
+
+The owner rejected the dev.309 Greenwood map during phone play. The same atlas serves all five regions. The update changes the presentation and discovery filtering, removes the leftover Confirm F button and separates town objectives from NPC labels. It retains the existing navigation, patrol witness, journey orders and v4 state. See [map behavior and reproduction](NPE_ONBOARDING_20261214.md). Owner visual acceptance and physical-device checks remain open. The update also addresses [missed floating joystick starts](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) on open ground near controls and during overlapping touches. Quick enemy taps now lock without approach. Ground travel and enemy approach require a 350 ms hold and release. [#962](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/962) merged at `a25e46b08c8c5738e8ac9335c31e02dd75956d16`. Public build.txt, build metadata, service worker, phone entry, touch input and app verified. Physical iPhone playtest pending. The older Mage beam fixture still fails during setup on both sides of the hold change. Recall and Interact can miss secondary touches during steering. Separate branches #957 and #961 are excluded.
 
 ## dev.309 published · 19 December 2026
 
@@ -47,7 +98,7 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Audio default dev.302 (PR #928, merged and published):** Owner-approved fresh/missing music preference changes from 100% to 35%; Master remains 33%, other defaults unchanged, explicit saved values preserved. Comparative audit #49452696181 and final dev.302 focused/default/title/PWA checks (#49510616772, #49510616781, #49510616793) passed. Merged at `ece55b0b4a3dedb091068231fa0e50178e3bdf43`; [exact-main focused validation and Pages #49513807820](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49513807820) succeeded. [Audio acceptance](AUDIO_PLAYBACK.md) preserves residual phone Highlands balance and physical listening as nonblocking follow-ups; do not repeat the expansive matrix absent a new relevant defect. Includes earlier published NPE, sound menu, Hawk and Ranger releases and documentation-only #935. v0.9.2 remains a future milestone.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.309` — [GitHub Pages deployment](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50478524295/job/155763424065) succeeded at `14c07e848d3b2c8894789539084ad350f134e564`. Installed-device uptake remains separate.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.316` — [Pages run](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50525011251) succeeded at `a25e46b08c8c5738e8ac9335c31e02dd75956d16`. Installed-device uptake remains unverified.
 
 **Ranger procedural artwork dev.301 release (merged and published):** [PR #931](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/931) merged at `426cf216`; regular and crowned Ranger share the approved body, face, bow and equipment geometry. Native gallery, new-game menus, focused #49459073910, PWA #49459073861 and scene #49459073927 passed. Pixi #49459073831 passed 7/8; manual desktop Paladin switch timed out during software-WebGL regional preload, an unresolved acceptance gap with the same symptom previously documented in NPE. No new Ranger-specific functional or save blocker demonstrated; no renderer behavior, save format or combat changed. Owner authorized independent publication. Exact dev.301 main focused/build and Pages deployment passed in [exact-main focused validation and Pages #49509906317](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49509906317). The dedicated manual Pixi timing gap is not thereby certified fixed.
 
@@ -327,8 +378,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.316 -->
-**Current code/build version:** `0.9.1+snapshot.dev.316` — #962 development candidate, pending Pages verification.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.317 -->
+**Current code/build version:** `0.9.1+snapshot.dev.317` — draft combined candidate.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -354,10 +405,10 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.316 candidate** | #962 on main after #960. |
-| Build/cache version | **`0.9.1+snapshot.dev.316`** — candidate | Publication pending. |
-| Focused automation | **#962 focused checks** | Eleven local suites passed, along with Chromium joystick and camera checks. Mage beam fixture fails before firing on both the previous and revised touch handlers. See #962 for exact-head workflow status. |
-| GitHub Pages publication | **dev.309 deployment verified** | [Release job](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50478524295/job/155763424065) on `14c07e84`. |
+| Source | **dev.317 draft** | #961 and #964 on #962. |
+| Build/cache version | **`0.9.1+snapshot.dev.317`** — unpublished | Combined review only. |
+| Focused automation | **dev.317 pending** | Review combined candidate results. |
+| GitHub Pages publication | **dev.316 deployment verified** | [Pages run](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50525011251) and public response checks. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
 | Renderer defect / remaining acceptance | **#841 unresolved; campaign-wide 20 FPS unverified** | [Highlands Pixi procedural-art exception and Canvas fallback](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-6719846749) is confirmed on a different dev.276 SHA, not certified repaired by Report (39). Keep the Canvas backup and recovery safeguards. |
