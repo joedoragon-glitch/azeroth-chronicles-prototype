@@ -1783,6 +1783,12 @@
           }
         return null;
       }
+      resolveBossRecoveryHeal(e, fraction) {
+        const amount = this.healEnemySkill(e, e.maxHp * fraction);
+        if (amount > 0) this.event('heal', {
+          x: e.x, y: e.y, resource: 'health', source: e.id, target: e.id, amount,
+        });
+      }
       startBossRecovery(e) {
         const cfg =
           (e.family === 'darklord' || !R.resourceMode.manaEnabled) && R.bossRecovery[e.family];
@@ -2252,18 +2258,7 @@
         }
         if (a.bossHeal) {
           if (e.hp > 0 && (!a.secondWind || !e.secondWindCancelled)) {
-            const amount = Math.min(e.maxHp - this.targetHp(e), e.maxHp * a.healFraction);
-            if (amount > 0) {
-              this.healHp(e, amount);
-              this.event('heal', {
-                x: e.x,
-                y: e.y,
-                resource: 'health',
-                source: e.id,
-                target: e.id,
-                amount,
-              });
-            }
+            this.resolveBossRecoveryHeal(e, a.healFraction);
           }
           return;
         }
@@ -2997,18 +2992,7 @@
           } else if (a.aerial === 'go-around' && e.hp > 0 && completedFlight) {
             // Retreat must physically finish. A blocked/expired motion is not
             // a successful Go-Around, even when its windup was valid.
-            const amount = Math.min(e.maxHp - this.targetHp(e), e.maxHp * a.healFraction);
-            if (amount > 0) {
-              this.healHp(e, amount);
-              this.event('heal', {
-                x: e.x,
-                y: e.y,
-                resource: 'health',
-                source: e.id,
-                target: e.id,
-                amount,
-              });
-            }
+            this.resolveBossRecoveryHeal(e, a.healFraction);
           }
           if (a.captainSkill && e.captainProfile === 'supply-vale' && a.index === 0)
             e.captainPursuit = 2.5;

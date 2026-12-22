@@ -783,7 +783,7 @@
       }
       const step = Math.min(dt, h.seconds),
         amount = Math.min(e.maxHp - this.targetHp(e), (h.remaining * step) / h.seconds);
-      if (amount > 0) this.healHp(e, amount * this.rogueEnemyHealingFactor(e));
+      this.healEnemySkill(e, amount);
       h.remaining = Math.max(0, h.remaining - Math.max(0, amount));
       h.seconds = Math.max(0, h.seconds - step);
       if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e.hybridSelfHeal;
@@ -855,7 +855,7 @@
       }
       const step = Math.min(dt, h.seconds),
         amount = Math.min(e.maxHp - this.targetHp(e), (h.remaining * step) / h.seconds);
-      if (amount > 0) this.healHp(e, amount * this.rogueEnemyHealingFactor(e));
+      this.healEnemySkill(e, amount);
       h.remaining = Math.max(0, h.remaining - Math.max(0, amount));
       h.seconds = Math.max(0, h.seconds - step);
       if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e.supportHeal;

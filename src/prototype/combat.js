@@ -104,6 +104,12 @@
       targetHp(u) {
         return u.hpTarget == null ? u.hp : Math.min(u.hp, u.hpTarget);
       }
+      // Active enemy healing samples Wither on delivery. Keep the existing
+      // missing-HP cap before suppression and consume the full scheduled dose.
+      healEnemySkill(e, dose) {
+        const available = Math.min(dose, e.maxHp - this.targetHp(e));
+        return available > 0 ? this.healHp(e, available * this.rogueEnemyHealingFactor(e)) : 0;
+      }
       healHp(u, amount) {
         if (!(u.hp > 0 && amount > 0)) return 0;
         const before = this.targetHp(u);
