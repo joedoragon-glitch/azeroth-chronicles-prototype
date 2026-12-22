@@ -154,7 +154,7 @@ Per [AGENTS.md](../AGENTS.md#standing-documentation-ownership--part-of-every-cha
 | **Published / deployed** | The release/Pages job confirms it reached the live site. |
 | **Device-verified** | The actual target phone/Chromebook loaded the right version and its relevant behavior was observed. |
 
-The owner authorizes scope. Normal **relevant focused checks** are part of approved engineering work. **Comprehensive browser/game validation, merging and publication require separate explicit approval**. A main-branch update can automatically publish through Pages, so pushing to `main` can be a release action. Don't infer permission from previous merges, historical one-time waivers, an old "next phase" checklist or a passing PR check.
+The owner authorizes scope. Normal **relevant focused checks** are part of approved engineering work. Comprehensive game or browser certification requires separate approval. During the prototype, authorization to merge a specific PR includes publishing the resulting build unless the owner explicitly holds publication. Follow the [standing release instructions](../AGENTS.md) and verify each outcome. A main-branch update can automatically publish through Pages, so pushing to `main` can be a release action. Don't infer permission from previous merges, historical one-time waivers, an old "next phase" checklist or a passing PR check.
 
 **Definition of done for an implementation candidate:** the approved change works through its real game path, its relevant original regressions are tested or unresolved failures are disclosed, affected documentation agrees, and the PR/issue identifies exact evidence and remaining work. Merged, published and device-verified are **separate later milestones**, not implied by a finished draft.
 

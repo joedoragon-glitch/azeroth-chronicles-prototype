@@ -11,7 +11,7 @@ enables its save management for this session. On a regular launch the game
 still remembers the last Normal or Nightmare campaign. The optional
 `?developer=1` shortcut continues to prefer the Developer save on startup.
 
-This describes the proposed build. Merging and publishing are separate decisions.
+See the [release handoff](DEVELOPMENT_STATE.md) for publication evidence.
 
 - Fatal damage immediately refills hero HP without triggering death statistics,
   succession or penalties. Nonfatal damage and enemy AI remain real.
