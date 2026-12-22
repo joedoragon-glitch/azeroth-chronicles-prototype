@@ -2860,8 +2860,14 @@
               this.petSkillDefinition(u, 2)?.allyHeal);
         });
       }
+      companionHealClock(u) {
+        return u.charmOrigin ? 'charmSupportCd' : 'healCd';
+      }
+      companionHealReady(u) {
+        return this.companionReady(u, this.companionHealClock(u));
+      }
       companionHealCooldown(u) {
-        return u.charmOrigin ? u.charmSupportCd || 0 : u.healCd || 0;
+        return u[this.companionHealClock(u)] || 0;
       }
       alliedHealCooldownRecoveryMultiplier() {
         // Idle recovery belongs only to allied Heal. Keep every attack,
@@ -2909,7 +2915,7 @@
         if (
           !this.healCompanionCasters().includes(caster) ||
           this.companionHealCooldown(caster) > 0 ||
-          (this.mageSilenceActive(caster) || !this.companionReady(caster, 'healCd')) ||
+          (this.mageSilenceActive(caster) || !this.companionHealReady(caster)) ||
           !target || ![this.hero, ...this.activeLivingParty()].includes(target) ||
           !this.companionHealEligible(target, true) ||
           this.s.challenge.pending || this.s.challenge.gameOver
@@ -2920,8 +2926,7 @@
           criticalReceipt = this.troopCriticalRelease(caster, 'heal'),
           amount = this.troopCriticalSupportAmount(criticalReceipt, originalAmount);
         const cooldown = this.companionSpecialCooldown(R.rangerSupport.cooldown);
-        if (caster.charmOrigin) caster.charmSupportCd = cooldown;
-        else caster.healCd = cooldown;
+        caster[this.companionHealClock(caster)] = cooldown;
         this.addSupportEffect(target, 'health', amount);
         const name = caster.charmOrigin
           ? caster.customName || caster.charmOrigin.typeName
@@ -2975,7 +2980,7 @@
           cooldown: casters.length
             ? Math.max(0, Math.min(...casters.map((u) => this.companionHealCooldown(u))))
             : 0,
-          blocked: !casters.some((u) => this.companionHealCooldown(u) <= 0 && (!this.mageSilenceActive(u) && this.companionReady(u, 'healCd'))),
+          blocked: !casters.some((u) => this.companionHealCooldown(u) <= 0 && (!this.mageSilenceActive(u) && this.companionHealReady(u))),
         };
       }
       requestRangerHeal() {
@@ -2984,7 +2989,7 @@
           return true;
         }
         const active = this.healCompanionCasters(),
-          ready = this.availablePartyHealers().some((u) => (!this.mageSilenceActive(u) && this.companionReady(u, 'healCd')));
+          ready = this.availablePartyHealers().some((u) => (!this.mageSilenceActive(u) && this.companionHealReady(u)));
         if (
           !ready &&
           active.some((u) => this.companionHealCooldown(u) > 0) &&
@@ -3004,7 +3009,7 @@
       }
       resolveQueuedRangerHeal() {
         if (!this.queuedRangerHeal()) return false;
-        if (!this.availablePartyHealers().some((u) => (!this.mageSilenceActive(u) && this.companionReady(u, 'healCd')))) return false;
+        if (!this.availablePartyHealers().some((u) => (!this.mageSilenceActive(u) && this.companionHealReady(u)))) return false;
         // A stored hero request must never fall back to a wounded companion.
         // An adequately covered hero does not need a redundant second effect.
         if (!this.companionHealEligible(this.hero, true)) {
@@ -3025,7 +3030,7 @@
           return false;
         const readyRangers = type === 'health'
             ? this.availablePartyHealers() : this.availableRangers(type),
-          rangers = readyRangers.filter((u) => (!this.mageSilenceActive(u) && this.companionReady(u, 'healCd'))),
+          rangers = readyRangers.filter((u) => (!this.mageSilenceActive(u) && this.companionHealReady(u))),
           key = type === 'health' ? 'healCd' : 'manaCd';
         if (!rangers.length) {
           if (manual) {
@@ -4251,7 +4256,7 @@
           if (u.charmOrigin) {
             const factor = idleCharmHealers?.has(u) ? idleHealRecovery : 1;
             u.charmSupportCd = this.controlTick(u, 'charmSupportCd', u.charmSupportCd,
-              specialRecovery * factor, ordinary * factor, false);
+              specialRecovery * factor, ordinary * factor);
           }
           // Thornfang scatter overrides orders, doctrine and combat until
           // forced movement ends; then the unit resumes its normal assignment.

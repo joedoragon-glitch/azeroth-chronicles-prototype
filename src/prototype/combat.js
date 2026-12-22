@@ -847,11 +847,12 @@
             action.includes('/rogue/') ? 'rogue' :
             u.type === 'boss' ? 'cd' : 'specialCd';
         } else {
-          key = action.startsWith('charm/heritage/') ? 'skill3Cd' :
+          key = move === 'heal' ? this.companionHealClock(u) :
+            action.startsWith('charm/heritage/') ? 'skill3Cd' :
             action.startsWith('charm/night/') ? 'skillNightCd' :
             action.startsWith('charm/rogue/') ? (move === 'signature' ? 'skill2Cd' : 'skill1Cd') :
             ({ basic:'cd', first:'skill1Cd', second:'skill2Cd', 1:'skill1Cd',
-              2:'skill2Cd', guard:'survivalCd', mana:'manaCd', heal:'healCd' })[move];
+              2:'skill2Cd', guard:'survivalCd', mana:'manaCd' })[move];
         }
         // An actual release starts a fresh clock. A shared charged use
         // starts both, while a tap never resets a separate charged timer.

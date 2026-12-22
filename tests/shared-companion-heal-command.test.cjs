@@ -3,6 +3,9 @@
 // and pets with an authored ally heal can answer H and the same touch command.
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine.js');
+const Critical = require('../src/prototype/critical-executions.js');
+const Levels = require('../src/prototype/critical-levels.js');
+const Native = require('../src/prototype/critical-party-native.js');
 const R = Campaign.rules;
 const addedRogue = !Campaign.classes.rogue;
 if (addedRogue) {
@@ -24,6 +27,10 @@ function capture(g, species, ranged) {
     { species, name: species, level: 1, hp: 10000, damage: 0, gold: 0, xp: 0 },
     { x: 585, y: 1200 },
   );
+  if (species === 'wraith') {
+    enemy.nightOnly = true;
+    g.night = () => true;
+  }
   Object.assign(enemy, { ranged, aggro: true, returning: false });
   g.zone().enemies = [enemy];
   g.s.rogueCharmRng = 12345;
@@ -39,6 +46,42 @@ function capture(g, species, ranged) {
 const effects = (g) => g.effects.filter((e) =>
   e.type === 'heal' && e.resource === 'health' && e.target === 'hero');
 try {
+  function attach(g, roll = 0, level = 1) {
+    let count = 0;
+    const session = Native.createSession(Critical, Levels, {
+      enabled: true,
+      stream: { next() { count++; return roll; } },
+    });
+    session.setCriticalLevel('companion', level);
+    g._criticalPartyNative = session;
+    return { count: () => count };
+  }
+  // A Charmed Heal must spend the same roll for Dizzy readiness and strength.
+  for (const [species, forms] of Object.entries(R.balance.companions.charmed)) {
+    if (!forms.ranged) continue;
+    for (const manual of [false, true]) for (const critical of [false, true]) {
+      const g = scene(), healer = capture(g, species, true);
+      const tally = attach(g, critical ? 0 : 0.99);
+      g.hero.hp = g.hero.maxHp - 40;
+      healer.charmSupportCd = 0.15;
+      healer.dizzy = 2;
+      if (manual) assert.equal(g.requestRangerHeal(), true);
+      g.tick(0.05);
+      assert.equal(tally.count(), 0, 'ordinary cooldown still applies');
+      g.tick(0.05);
+      assert.equal(!!g.hero.supportEffects?.length, critical, species + ' bypasses only Dizzy debt on critical');
+      if (!critical) {
+        assert.equal(healer.controlRolls?.charmSupportCd?.critical, false);
+        for (let i = 0; i < 20 && !g.hero.supportEffects?.length; i++) g.tick(0.1);
+      }
+      assert.equal(g.hero.supportEffects[0].remaining, critical ? 66 : 60);
+      assert.equal(tally.count(), 1);
+      assert.equal(healer.controlRolls?.charmSupportCd, undefined);
+      assert.equal(healer.healCd || 0, 0);
+      assert.equal(g.queuedRangerHeal(), null);
+    }
+  }
+
   // Shared Training inherits the capped total, including Ranger's passive.
   for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
     const g = scene(cls);
