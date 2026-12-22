@@ -154,6 +154,42 @@ for (const role of ['soldier','archer','thorn','crypt']) {
   g.rollHp(h,0.01);
   assert(h.rogueEndureUsed && h.hp>0);
 }
+// Concussion outside Recall. Keep skills cooling down to isolate basic attacks.
+for (const role of ['soldier','archer','thorn','crypt','charmed melee','charmed ranged']) {
+  const g=scene('rogue');
+  let u;
+  if (role.startsWith('charmed')) {
+    const goblin=mob(g);
+    goblin.ranged=role==='charmed ranged';
+    goblin.aggro=true;
+    g.s.rogueCharmRng=12345;
+    assert(g.cast(1,goblin.id,false,null,true));
+    u=g.s.party.at(-1);
+    assert(g.isCharmedCompanion(u));
+    assert.equal(u.type,goblin.ranged?'archer':'soldier');
+    g.zone().enemies=[];
+  } else {
+    u=['thorn','crypt'].includes(role) ? g.unit('pet',520,1200,role) : g.unit(role,520,1200);
+  }
+  g.s.party=[u];
+  Object.assign(u,{x:520,y:1200,cd:0,skillGlobalCd:20,skill1Cd:20,skill2Cd:20,skill3Cd:20,skillNightCd:20});
+  const dying=mob(g);
+  dying.x=545;
+  dying.aggro=true;
+  assert(g.damage(dying,2000));
+  assert(g.applyConcussion(u,1));
+  u.controlRolls={cd:{critical:true,chance:0.1}};
+  g.updateParty(0.05);
+  assert.equal(u.cd,0,role+' waits without spending its attack');
+  assert.equal(g.s.projectiles.length,0);
+  const live=mob(g);
+  live.aggro=true;
+  g.updateParty(0.05);
+  for (let i=0;i<10;i++) g.updateProjectiles(0.02);
+  assert(g.concussionActive(u));
+  assert(u.cd>0 && g.targetHp(live)<live.maxHp,role+' releases a critical basic against the viable enemy');
+}
+
 {
   const g=scene(), h=g.hero;
   h.skills[7]=8;

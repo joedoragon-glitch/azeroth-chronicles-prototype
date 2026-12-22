@@ -4272,16 +4272,25 @@
           }
           if (this.concussionActive(u)) {
             // No steering or order changes during Concussion.
-            // During Recall this path can only release a basic counter.
-            const foe = z.enemies.find(e => e.hp > 0 && e.aggro && !e.neutral && !e.returning &&
-              (!this.s.recallActive || e.hpTarget !== 0) &&
-              dist(u, e) <= this.companionCombatReach(u) && this.line(u, e));
-            if (foe && !this.peace && !this.townBlocksOffense(u) && !u.order &&
+            // Keep the original skill target. Only basics need to skip
+            // mortal enemies, before reserving a roll or spending a cooldown.
+            if (!this.peace && !this.townBlocksOffense(u) && !u.order &&
                 !this._companionCharges?.has(u.id)) {
-              if (!this.s.recallActive && this.companionTrySkill(u, foe)) continue;
-              if (this.companionReady(u, 'cd')) {
-                if (u.type === 'pet') this.petDefensiveCounter(u, foe);
-                else this.companionCoverAttack(u, foe, true);
+              let triedSkill = this.s.recallActive;
+              const reach = this.companionCombatReach(u);
+              for (const foe of z.enemies) {
+                if (!(foe.hp > 0 && foe.aggro && !foe.neutral && !foe.returning &&
+                    dist(u, foe) <= reach && this.line(u, foe))) continue;
+                if (!triedSkill) {
+                  triedSkill = true;
+                  if (this.companionTrySkill(u, foe)) break;
+                }
+                if (foe.hpTarget === 0) continue;
+                if (this.companionReady(u, 'cd')) {
+                  if (u.type === 'pet') this.petDefensiveCounter(u, foe);
+                  else this.companionCoverAttack(u, foe, true);
+                }
+                break;
               }
             }
             continue;
