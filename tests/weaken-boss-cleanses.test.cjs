@@ -25,7 +25,9 @@ assert.equal(boss.cinderProtectionCd,10);
 boss.telegraph={cinderMechanic:'equalisation',targetId:'hero',x:10,y:0,radius:100,coefficient:1,allyRange:200,index:4};
 g.resolveAttack(boss);
 assert.equal(hero.hp,930);
-assert.equal(ally.hp,570);
+// Equalisation transfers actual damage. Three remaining stacks reduce the
+// 100 damage to 70, then independently reduce the outgoing heal to 49.
+assert.equal(ally.hp,500 + (1000 - hero.hp) * 0.7, 'Weaken applies to each leg once');
 const dread={roomCaptain:true,captainProfile:'supply-crown',id:'dread',hp:1000,aggro:true,damage:100,x:0,y:0};
 g.applyWeaken(dread,4,10);
 Object.assign(ally,{slow:5,slowStacks:3,rogueSlow:2,tauntUntil:108,fractureUntil:108,fractureFraction:.2,mageFractures:{}});
