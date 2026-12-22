@@ -60,6 +60,47 @@ function mob(g) {
   g.rollHp(e,1,true);
   assert.equal(g.s.statistics.kills,kills+1);
 }
+// Recall basics must not spend a cooldown on a mortal pursuer. Cover
+// both troop roles, both pet ranges and the separate Concussion path.
+for (const role of ['soldier','archer','thorn','crypt']) {
+  const g=scene(), dying=mob(g), live=mob(g);
+  const u=['thorn','crypt'].includes(role)
+    ? g.unit('pet',520,1200,role) : g.unit(role,520,1200);
+  g.s.party=[u];
+  u.cd=0;
+  dying.x=545;
+  dying.aggro=true;
+  assert(g.damage(dying,2000));
+  assert.equal(g.targetHp(dying),0);
+  assert(dying.hp>0);
+  assert(g.recallParty());
+  g.updateParty(0.05);
+  assert.equal(u.cd,0,role+' waits when only a mortal pursuer is attacking');
+  assert.equal(g.s.projectiles.length,0);
+  live.aggro=true;
+  g.updateParty(0.05);
+  g.updateProjectiles(0.1);
+  assert(g.targetHp(live)<live.maxHp,role+' counters the second pursuer');
+  assert(u.cd>0);
+  g.healHp(dying,50);
+  u.cd=0;
+  g.updateParty(0.05);
+  g.updateProjectiles(0.1);
+  assert(g.targetHp(dying)<50,role+' can counter a rescued pursuer');
+}
+{
+  const g=scene(), dying=mob(g), live=mob(g), pet=g.unit('pet',520,1200,'thorn');
+  g.s.party=[pet];
+  dying.x=545;
+  dying.aggro=live.aggro=true;
+  assert(g.damage(dying,2000));
+  assert(g.recallParty());
+  assert(g.applyConcussion(pet,1));
+  pet.cd=0;
+  pet.controlRolls={cd:{critical:true,chance:0.1}};
+  g.updateParty(0.05);
+  assert(g.targetHp(live)<live.maxHp,'critical Recall counter during Concussion');
+}
 {
   const g=scene(), h=g.hero, ally=g.unit('soldier',510,1200);
   g.s.party=[ally];

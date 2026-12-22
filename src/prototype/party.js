@@ -4272,7 +4272,9 @@
           }
           if (this.concussionActive(u)) {
             // No steering or order changes during Concussion.
+            // During Recall this path can only release a basic counter.
             const foe = z.enemies.find(e => e.hp > 0 && e.aggro && !e.neutral && !e.returning &&
+              (!this.s.recallActive || e.hpTarget !== 0) &&
               dist(u, e) <= this.companionCombatReach(u) && this.line(u, e));
             if (foe && !this.peace && !this.townBlocksOffense(u) && !u.order &&
                 !this._companionCharges?.has(u.id)) {
@@ -4490,7 +4492,7 @@
               const pursuer = z.enemies
                 .filter(
                   (e) =>
-                    e.hp > 0 &&
+                    e.hp > 0 && e.hpTarget !== 0 &&
                     e.aggro &&
                     !e.neutral &&
                     !e.returning &&
