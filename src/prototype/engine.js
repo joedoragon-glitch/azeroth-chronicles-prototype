@@ -5330,8 +5330,8 @@
         e.cd = Math.min(e.cd, 0.15);
         e.specialCd = 0;
       } else if (phase.kind === 'molt') {
-        // Elastic Rebound retains its one-time phase grant pending owner review.
-        this.applyHpGain(e, e.maxHp * 0.5);
+        // Wither affects only the healing component of Elastic Rebound.
+        this.healHp(e, e.maxHp * 0.5);
         e.captainPhaseMove = 1.2;
         e.specialCd = 0;
       } else if (phase.kind === 'howl') {

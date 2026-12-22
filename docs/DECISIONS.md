@@ -15,7 +15,7 @@ Wither reduces healing received by any affected combatant, including the hero, h
 
 Rogue Skill 4 (Sour Note / Rotten Chorus) uses `applyWither(recipient, seconds, antiHeal)` with a separate damage budget. A future enemy skill can call the same method after a legal hit, using a fractional reduction (0.30 for 30%). The skill owns damage and hit rules. No hostile Wither skill is assigned in #965. Direct application in tests exercises allied recipients. Conditions are transient and clear on encounter cleanup, defeat or zone change. No save format change.
 
-Preserve revival, progression and encounter resets. Pending owner review, Direjaw’s one-time Elastic Rebound retains its phase grant at 55% visible HP or below. It adds half of maximum HP to target HP, capped at full, without increasing maximum HP. Dreadmaw’s Ash Carapace cleanses Wither without granting HP. Keep the independent timing and critical execution questions in #982 separate.
+Preserve revival, progression and encounter resets. Direjaw’s one-time Elastic Rebound at 55% visible HP or below heals half of maximum HP subject to Wither and the normal rolling HP cap. Even full suppression leaves the molt, 20% movement bonus and immediate special readiness intact. The molt does not cleanse Wither or change maximum HP. Dreadmaw’s Ash Carapace cleanses Wither without granting HP. Keep the independent timing and critical execution questions in #982 separate.
 
 Coverage includes `tests/wither-active-recovery.test.cjs`, `tests/wither-recipient.test.cjs` and `tests/weaken-boss-cleanses.test.cjs`.
 

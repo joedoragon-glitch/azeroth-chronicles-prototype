@@ -136,7 +136,7 @@
         if (factor < 1) amount = Math.min(amount, u.maxHp - this.targetHp(u)) * factor;
         return this.applyHpGain(u, amount);
       }
-      // Raw HP accounting is also used by Direjaw's separate phase transition.
+      // Apply the adjusted gain against rolling HP, including pending overkill.
       applyHpGain(u, amount) {
         if (!(u.hp > 0 && amount > 0)) return 0;
         const before = this.targetHp(u);

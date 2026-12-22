@@ -49,13 +49,21 @@ const near = (a,b) => assert(Math.abs(a-b)<1e-7, a+' vs '+b);
   g.applyWither(h,10,0.5);
   g.enter('supply-march');
   assert.equal(g.witherHealingFactor(h),1);
+}
+for (const suppression of [0,0.5,1]) {
+  const g=scene();
+  g.enter('supply-march');
   const direjaw = g.zone().enemies.find(e => e.captainProfile === 'supply-march');
   const max = direjaw.maxHp;
   direjaw.hp = max*0.55;
   direjaw.hpTarget = max*0.3;
-  g.applyWither(direjaw,10,0.5);
+  direjaw.specialCd=3;
+  if (suppression) g.applyWither(direjaw,10,suppression);
   assert(g.triggerCaptainPhase(direjaw));
-  near(g.targetHp(direjaw),max*0.8);
+  near(g.targetHp(direjaw),max*(0.3+0.5*(1-suppression)));
+  near(direjaw.captainPhaseMove,1.2);
+  near(direjaw.specialCd,0);
+  near(g.witherHealingFactor(direjaw),1-suppression);
   assert.equal(direjaw.maxHp,max);
   assert(!g.triggerCaptainPhase(direjaw));
 }
