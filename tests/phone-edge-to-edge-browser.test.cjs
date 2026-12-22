@@ -20,7 +20,7 @@ const innerFixture = `<!doctype html><html><head>
 <div id="skills"><button>ATK</button><button>Heal</button></div>
 <button id="recall-button">Recall</button><button id="target-button">Target</button>
 <button id="squad-button">Squad</button><button id="touch-interact-button">Interact</button>
-<button id="order-button">Confirm</button><button id="update-button">Update</button>
+<button id="update-button">Update</button>
 <section id="title-screen"><div class="title-panel">
 <p id="title-tagline">He conquered the world. He wasn't expecting you.</p>
 <h1 id="title-heading">So I Became the Dark Lord's Problem</h1>
@@ -67,7 +67,7 @@ async function inspect(frame, expected, physicalSize) {
       movement: rect('#joystick'), skills: rect('#skills'), hud: rect('#hud'),
       menu: rect('#menu-button'), interact: rect('#touch-interact-button'),
       recall: rect('#recall-button'), target: rect('#target-button'),
-      confirm: rect('#order-button'), modal: rect('#modal'),
+      back: rect('#close-button'), modal: rect('#modal'),
     };
   });
   near(geometry.viewport.width, expected.viewportWidth, 'inner landscape width');
@@ -84,7 +84,7 @@ async function inspect(frame, expected, physicalSize) {
   assert(geometry.interact.x >= left - 1, 'interact stays clear');
   assert(geometry.skills.right <= right + 1, 'skill buttons stay within touch-safe edge');
   assert(geometry.menu.right <= right + 1, 'Menu stays within touch-safe edge');
-  assert(geometry.confirm.right <= right + 1, 'Confirm stays within touch-safe edge');
+  assert(geometry.back.right <= right + 1, 'Back stays within touch-safe edge');
   assert(geometry.modal.x >= left - 2 && geometry.modal.right <= right + 2,
     'dialog stays within safe edges');
   for (const button of geometry.nav) {

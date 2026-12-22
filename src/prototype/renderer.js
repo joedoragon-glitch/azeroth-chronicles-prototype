@@ -1337,12 +1337,19 @@
       }
       ctx.fillStyle = '#0c1a19dd';
       ctx.fillRect(left - 2, y - 2, w + 4, 8);
-      ctx.fillStyle = '#5a645b';
+      ctx.fillStyle = '#20302c';
       ctx.fillRect(left, y, w, 4);
-      ctx.fillStyle = renderKind === 'enemy' ? '#e87966' : '#91d59c';
-      ctx.fillRect(left, y, w * Math.max(0, Math.min(1, e.hp / e.maxHp)), 4);
+      const visibleWidth = w * Math.max(0, Math.min(1, e.hp / e.maxHp));
+      const safeWidth = e.hpTarget == null ? visibleWidth :
+        Math.min(visibleWidth, w * e.hpTarget / e.maxHp);
+      ctx.fillStyle = '#76bf92';
+      ctx.fillRect(left, y, safeWidth, 4);
+      if (visibleWidth > safeWidth) {
+        ctx.fillStyle = e.hpTarget === 0 ? '#e45b52' : '#efb447';
+        ctx.fillRect(left + safeWidth, y, visibleWidth - safeWidth, 4);
+      }
       ctx.fillStyle = '#ffffff77';
-      ctx.fillRect(left, y, w * Math.max(0, Math.min(1, e.hp / e.maxHp)), 1);
+      ctx.fillRect(left, y, visibleWidth, 1);
       if (e.veraEquipment) {
         ctx.fillStyle = '#3c3025dd';
         ctx.fillRect(left, y + 7, w, 3);
@@ -2793,7 +2800,7 @@
       }
       ctx.shadowBlur = 0;
     }
-    function drawPixiNameplates() {
+    function drawPixiNameplates(townCue) {
       const zone = game.zone(),
         records = [];
       const add = (list, kind) => {
@@ -2802,7 +2809,9 @@
           // for idle hostiles, including undiscovered bosses.
           if (entity.interactionOnly || (kind === 'enemy' && !enemyHudVisible(entity))) continue;
           const e = presentEntity(entity, kind);
-          if (e.presentation === 'scout-tracks' || !worldLabelVisible(e)) continue;
+          if (e.presentation === 'scout-tracks') continue;
+          if (kind === 'npc' && millhavenCue(e, townCue)) townCue.point = screen(e);
+          if (!worldLabelVisible(e)) continue;
           const p = screen(e);
           if (p.x < -40 || p.x > canvas.width + 40 || p.y < -100 || p.y > canvas.height + 100)
             continue;
@@ -2927,29 +2936,46 @@
           ctx.shadowBlur = 0;
         }
         if (kind === 'enemy' && !slot) drawCombatName(ctx, e, p, null);
-        if (kind === 'npc' && millhavenCue(e)) drawQuestCue(p);
       }
       ctx.restore();
     }
-    function millhavenCue(entity) {
-      if (game.zoneId !== 'vale') return false;
-      // The two existing ! cues serve the tutorial's real current chapter,
-      // not an arbitrary party-size rule or an unrelated discovery marker.
-      if (entity.kind === 'recruiter')
-        return game.tutorialStage() === 'captain' ||
-          game.tutorialStage() === 'brief-barracks';
-      if (entity.kind === 'quests' && entity.id === 'board') {
+    function millhavenCue(entity, townCue) {
+      // Guidance has its own reach. Neither NPC labels nor hostile health
+      // plates decide when a player can spot the next objective.
+      if (!townCue || Math.hypot(entity.x - game.hero.x, entity.y - game.hero.y) > 286)
+        return false;
+      const board = entity.kind === 'quests' && entity.id === 'board';
+      const supplies = entity.kind === 'supplier';
+      const refuge = entity.kind === 'rest' && entity.id === 'rest';
+      const captain = entity.kind === 'recruiter';
+      if ((!board && !supplies && !refuge && !captain) || game.s.discovered['npe:v1:skip']) return false;
+      if (townCue.visit === undefined) townCue.visit = game.tutorialTownVisit();
+      if (townCue.visit === 'board') return board;
+      if (townCue.visit === 'supplies') return supplies;
+      if (townCue.visit === 'refuge') return refuge;
+      if (captain) {
+        const stage = game.tutorialStage(townCue.visit);
+        return stage === 'captain' || stage === 'return-captain' || stage === 'brief-barracks';
+      }
+      if (board) {
         const chapter = game.s.quests['quest-tutorial-board'];
         return !!game.s.quests['quest-barracks']?.paid &&
           !!chapter && !chapter.paid &&
-          (!chapter.boardOpened || !chapter.storyViewed || !chapter.sideViewed);
+          !chapter.boardOpened;
       }
       return false;
     }
     function drawQuestCue(p) {
+      if (!p || p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) return;
+      // On a short viewport put the marker beside the NPC if its normal
+      // position above the roof would be behind the tutorial banner.
+      const beside = p.y - 80 < 74;
+      const x = beside ? p.x + (p.x < canvas.width / 2 ? 31 : -31) : p.x;
+      const y = beside ? Math.max(74, p.y - 26) : p.y - 80;
+      ctx.save();
       ctx.fillStyle = '#f9ce72';
       ctx.beginPath();
-      ctx.arc(p.x, p.y - 80, 16, 0, Math.PI * 2);
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#fff1b4';
       ctx.lineWidth = 2;
@@ -2957,7 +2983,8 @@
       ctx.fillStyle = '#19291e';
       ctx.font = 'bold 23px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText('!', p.x, p.y - 72);
+      ctx.fillText('!', x, y + 8);
+      ctx.restore();
     }
     function drawArenaBoundary() {
       if (game.s.mode !== 'arena') return;
@@ -3004,6 +3031,8 @@
       ctx.restore();
     }
     function render() {
+      // Shared only within this draw. Resolve lazily at the first eligible site.
+      const townCue = game.zoneId === 'vale' ? {} : null;
       // Bounded by this one permitted draw. Never cache mutable attack shapes
       // between simulation steps or change warning/damage geometry.
       const warningFrameShapes = new Map();
@@ -3059,7 +3088,7 @@
             healthPlate(e, p, renderKind);
         }
         if (overlayMark) overlayMark('healthPlates');
-        drawPixiNameplates();
+        drawPixiNameplates(townCue);
         if (overlayMark) overlayMark('nameplates');
         // Reuse the bounded alpha-mask painter: no GPU readback or new texture.
         const overlayVisible = collectVisibleEntities();
@@ -3087,6 +3116,7 @@
       drawBlockCues();
         targetGuidance();
         drawNavigationRoute();
+        drawQuestCue(townCue?.point);
         drawPausePresentation();
         if (overlayMark) {
           overlayMark('remainingCombatCues');
@@ -3426,7 +3456,7 @@
             if (slot) ctx.fillText(name, slot.x, slot.y, Math.min(slot.width, width || slot.width));
             ctx.shadowBlur = 0;
           }
-          if (millhavenCue(e)) drawQuestCue(p);
+          if (millhavenCue(e, townCue)) townCue.point = p;
         }
         if (sceneryPlaceName(e) && worldLabelVisible(e)) {
           const slot = labelSlots.get(e);
@@ -3561,6 +3591,7 @@
       drawBlockCues();
       targetGuidance();
       drawNavigationRoute();
+      drawQuestCue(townCue?.point);
       drawPausePresentation();
       finishPhase('effects');
     }

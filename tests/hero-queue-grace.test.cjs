@@ -135,6 +135,7 @@ for (const effect of ['keeperHeld', 'deathRollHeld', 'scatter', 'silence', 'conc
   assert.deepEqual(queue(), [[2, false]], effect);
   if (effect === 'keeperHeld' || effect === 'deathRollHeld') g.hero[effect] = null;
   step(0.44);
+  if (effect === "concussion") { assert.deepEqual(queue(), [[2, false]]); step(0.2); }
   assert.deepEqual(casts, [[2, false]], effect);
 }
 {

@@ -71,6 +71,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         const output = raw.length ? raw : g.s.projectiles.map((p) => p.damage);
         if (m('damage') !== undefined)
           near(output[0], Array.isArray(m('damage')) ? m('damage')[0] : m('damage'));
+        if (cls === 'paladin' && slot === 8) g.advanceOathHeals(g.hero, charged ? 5 : 3);
         if (m('healing') !== undefined) near(g.hero.hp - 1, m('healing'));
         if (m('slow') !== undefined) {
           const shot = g.s.projectiles[0];
@@ -78,9 +79,9 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           // rangerVolleySlow applied only on actual contact. The ordinary
           // shot.slow field is correctly zero until that moment.
           const actual = shot?.rangerVolleySlow
-            ? shot.rangerVolleySlow + C.rules.cooldownBalance.slowDurationBonusSeconds
+            ? shot.rangerVolleySlow
             : shot?.slow
-              ? shot.slow + C.rules.cooldownBalance.slowDurationBonusSeconds
+              ? shot.slow + (cls === 'mage' && slot === 6 ? C.rules.cooldownBalance.slowDurationBonusSeconds : 0)
               : enemy.slow;
           assert(
             Math.abs(actual - m('slow')) < 1e-7,
@@ -167,7 +168,7 @@ const mage = new C('normal', 'mage');
 mage.hero.skills[1] = 2;
 assert.equal(
   Ref.describe(mage, 2).tap.metrics.find((m) => m.key === 'slow').value,
-  2.5,
+  2.25,
   'show exact current slow, not a rank range',
 );
 assert.equal(
@@ -196,7 +197,7 @@ console.log(
   z.enemies = [e];
   const ally = g.unit('soldier', 520, 1200);
   g.s.party = [ally];
-  const hit = (source) => { const hp = e.hp; assert(g.damage(e, 100, source)); return hp - e.hp; };
+  const hit = (source) => { const hp = g.targetHp(e); assert(g.damage(e, 100, source)); return hp - g.targetHp(e); };
   const baseHero = hit('hero'), baseAlly = hit(ally.id);
   assert(g.cast(4, e.id, false), 'Fracture launches');
   assert.equal(g.fractureState(e).count, 0, 'no vulnerability before contact');
@@ -236,7 +237,7 @@ console.log(
 
 {
   const expected = {
-    paladin: [1, 3, 4, 5, 6, 7], mage: [2, 3, 4, 5, 6, 7, 8],
+    paladin: [1, 3, 4, 5, 6, 7, 8], mage: [2, 3, 4, 5, 6, 7, 8],
     ranger: [1, 4, 5, 7], rogue: [3, 5, 8],
   };
   C.enableRoguePlaytest();
@@ -345,15 +346,16 @@ for (const rank of [1, 4, 8])
         near(metric(charged, charged ? 'duration' : 'weakenDuration'), duration);
         near(metric(charged, 'cooldown'), (charged ? 7 : 3) * ratio);
         assert(g.skillReady(6, charged));
-        const before = e.hp;
+        const before = g.targetHp(e);
         assert(g.cast(6, e.id, charged));
+        assert(!e.dizzy && !e.dizzyStacks, "Redesigned Mage Skill 6 never inflicts Dizzy");
         if (charged) {
-          near(before - e.hp, damage);
+          near(before - g.targetHp(e), damage);
           near(metric(true, 'antiHeal'), 30 + 10 * (rank - 1));
           near(metric(true, 'dot'), 5 + 3 * (rank - 1) / 7);
           assert(g.rogueEnemyWithered(e));
         } else {
-          near(before - e.hp, damage);
+          near(before - g.targetHp(e), damage);
           near(g.hero.haste, 2 + 0.2 * (rank - 1));
           near(g.weakenState(e).until - g.s.time, duration);
           near(g.hero.x, e.x - 50);

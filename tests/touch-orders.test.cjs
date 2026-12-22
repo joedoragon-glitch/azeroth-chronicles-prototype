@@ -13,7 +13,7 @@ let time = 0;
 function step(n = 1) {
   while (n--) frame((time += 50));
 }
-function tap(actor) {
+function tap(actor, duration = 50, during = () => {}) {
   const pt = p.renderer.screen(actor);
   const ev = {
     pointerType: 'touch',
@@ -23,8 +23,9 @@ function tap(actor) {
     button: 0,
     preventDefault() {},
   };
-  w.onpointerdown(ev);
-  w.onpointerup(ev);
+  w.onpointerdown({ ...ev, timeStamp: time });
+  during();
+  w.onpointerup({ ...ev, timeStamp: time + duration });
 }
 function key(type, code) {
   events[type].forEach((fn) => fn({ code, preventDefault() {} }));
@@ -42,7 +43,10 @@ key('keydown', 'KeyA');
 assert.equal(g.hero.order, null);
 key('keyup', 'KeyA');
 tap(c);
-tap({ x: c.x - 200, y: c.y + 100 });
+const ground = { x: c.x - 200, y: c.y + 100 };
+tap(ground, 349);
+assert.equal(g.hero.order?.tapNPC, c.id, 'a missed tap leaves travel alone');
+tap(ground, 350);
 assert.equal(g.hero.order?.tapNPC, undefined);
 tap(c);
 step(14);
@@ -71,7 +75,20 @@ g.updateEnemies = () => {};
 step(5);
 tap(near);
 assert.equal(g.selectedHeroTarget(), near);
-tap(far);
+const initialX = g.hero.x;
+tap(far, 349);
+assert.equal(g.selectedHeroTarget(), far);
+assert.equal(g.hero.order, null);
+step(4);
+assert.equal(g.hero.x, initialX, 'locking a distant enemy does not close the gap');
+const other = enemy(far.x + 10);
+z.enemies.push(other);
+tap(far, 50, () => { other.x = far.x; far.x += 15; });
+assert.equal(g.selectedHeroTarget(), far, 'keep the original hit when enemies overlap');
+assert.equal(g.hero.order, null);
+z.enemies.pop();
+far.x -= 15;
+tap(far, 350);
 assert.equal(g.hero.order?.tapEnemy, far.id);
 assert.equal(g.snapshot().hero.order, null, 'temporary movement stays out of saves');
 assert(g.manualHeroTargetLocked);
@@ -80,12 +97,12 @@ key('keydown', 'KeyA');
 key('keyup', 'KeyA');
 assert.equal(g.hero.order, null);
 assert.equal(g.selectedHeroTarget(), far);
-tap(far);
+tap(far, 350);
 step(12);
 assert.equal(g.hero.order, null);
 assert(g.basicInReach(far));
 step(20);
-assert(far.hp < far.maxHp);
+assert(g.targetHp(far) < far.maxHp);
 const x = g.hero.x;
 far.x += 200;
 step(20);

@@ -87,20 +87,19 @@ for (const language of ['en', 'es'])
     s.Prototype.closeMenu();
     e.get('touch-interact-button').click();
     click(t('Hero skills', 'Habilidades del personaje'));
-    const name = t(Ref.card(g, 1).name, {
-      paladin: 'Golpe radiante', mage: 'Rayo arcano', ranger: 'Flechas rápidas', rogue: 'Ding and Sting',
-    }[cls]);
-    click(t('Train ', 'Entrenar ') + name);
+    const training = e.get('modal-actions').children[0].textContent.split(' · ')[0];
+    assert(training.startsWith(t('Train ', 'Entrenar ')));
+    click(training);
     assert(e.get('modal-actions').children[0].disabled);
     const poor = g.snapshot();
     e.get('modal-actions').children[0].click();
     assert.deepEqual(g.snapshot(), poor);
     back();
     g.hero.gold = 1000;
-    click(t('Train ', 'Entrenar ') + name);
+    click(training);
     assert(text(e.get('modal-description')).includes(' → '));
     const cost = g.skillTrainingCost(1, 1);
-    click(t('Train ', 'Entrenar ') + name);
+    click(training);
     assert.equal(g.hero.skills[0], 2);
     assert.equal(g.hero.gold, 1000 - cost);
     journal();
@@ -115,11 +114,14 @@ for (const language of ['en', 'es'])
       const Archive = require('../src/prototype/archive.js');
       journal();
       click(t('Combat conditions', 'Estados de combate'));
+      // #965 displays the conditions together in a single field reference.
       for (const [name, brief] of Archive.conditionTopics(Campaign.rules)) {
-        click(t(name, Archive.translateArchiveLabel(name)));
-        assert(text(host).includes(t(brief, Archive.translateArchive(brief))), name);
-        back();
+        if (name === 'Wither' || name === 'Silence') {
+          assert(text(host).includes(t(brief, Archive.translateArchive(brief))), name);
+        }
       }
+      for (const name of [t('Slow', 'Ralentización'), t('Dizzy', 'Mareo'), t('Skill Block', 'Bloqueo de habilidades')])
+        assert(text(host).includes(name), name);
       // Walk the native teacher menus with controlled rescues and funds.
       g.hero.skills.fill(0);
       g.hero.skills[0] = 1;

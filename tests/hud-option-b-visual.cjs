@@ -108,7 +108,7 @@ async function capture(page,label) {
           Prototype.updateHUD();
         },{left:!!config.left});
         for(let n=1;n<=8;n++) assert(await page.locator('#skill-'+n).isVisible(),config.name+' skill '+n+' must remain usable');
-        assert(await page.locator('#health-potion').isVisible(),config.name+' Ranger Heal command remains');
+        assert.equal(await page.locator('#health-potion, #quick-items').count(),0);
         // The balance must appear on the HP text row at every viewport, with no
         // additional dock height as the amount grows.
         const balance=page.locator('#hero-stats .hud-crowns');
@@ -160,7 +160,7 @@ async function capture(page,label) {
         assert(grownCrown.x>=grownDock.x&&grownCrown.x+grownCrown.width<=grownDock.x+grownDock.width+1,config.name+' six-digit balance fits the dock');
         await page.evaluate(()=>{Prototype.game.hero.gold=42424;Prototype.updateHUD();});
         const controls={};
-        for(const id of ['#hud','#menu-button','#skills','#joystick','#recall-button','#target-button','#touch-interact-button','#squad-button','#health-potion']) controls[id]=await box(page,id);
+        for(const id of ['#hud','#menu-button','#skills','#joystick','#recall-button','#target-button','#touch-interact-button','#squad-button']) controls[id]=await box(page,id);
         const m=controls['#menu-button'];assert(m,config.name+' Menu present');
         assert(m.x>=0&&m.y>=0&&m.x+m.width<=config.width+1&&m.y+m.height<=config.height+1,config.name+' Menu inside screen');
         if(config.phone){

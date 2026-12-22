@@ -47,7 +47,7 @@ for(const context of ['normal','nightmare-night']){
     const x=scene(context),y=scene(context),t=attach(y.g,level);
     const ax=x.e.telegraph,ay=y.e.telegraph;
     assert.equal(t.count(),0,'selection and warning do not consume World RNG');
-    const beforeY=y.g.hero.hp,beforeX=x.g.hero.hp;
+    const beforeY=y.g.targetHp(y.g.hero),beforeX=x.g.targetHp(x.g.hero);
     const warning=ay.timer,recovery=ay.recovery,cone=ay.angle,
       radius=ay.radius,amount=ay.coefficient;
     x.g.resolveAttack(x.e);
@@ -58,7 +58,7 @@ for(const context of ['normal','nightmare-night']){
     assert.equal(receipt.key,'world/captain/supply-crown/2');
     assert.equal(receipt.domain,'world');
     assert.equal(receipt.intensity,level);
-    const normalHit=beforeX-x.g.hero.hp,critHit=beforeY-y.g.hero.hp;
+    const normalHit=beforeX-x.g.targetHp(x.g.hero),critHit=beforeY-y.g.targetHp(y.g.hero);
     assert(normalHit>0,'original Ensiling cone physically hits in '+context);
     assert(critHit>normalHit,'critical amplifies only real initial cone');
     for(const [k,v] of [['timer',warning],['recovery',recovery],['angle',cone],
@@ -76,24 +76,25 @@ for(const context of ['normal','nightmare-night']){
     assert.equal(x.e.dreadVapors?.length,1,'baseline creates identical vapor');
     const vapor=x.e.dreadVapors[0],boosted=y.e.dreadVapors[0];
     for(const key of ['x','y','angle','radius','coefficient','tickInterval',
-      'slow','slowDuration','life','age','skill'])
+      'slow','life','age','skill'])
       assert.equal(boosted[key],vapor[key],'unchanged delegated vapor '+key);
+    near(boosted.slowDuration, vapor.slowDuration + Levels.LEVERS.slowDuration.values[level-1], 'Dizzy inherits release tier');
     assert(!boosted.criticalExecution,'vapor cannot inherit receipt');
     t.session.setCriticalLevel('world',3);
-    const hpA=x.g.hero.hp,hpB=y.g.hero.hp;
+    const hpA=x.g.targetHp(x.g.hero),hpB=y.g.targetHp(y.g.hero);
     vapor.tick=0;boosted.tick=0;
     x.g.updateCinderRegularState(x.e,0);
     y.g.updateCinderRegularState(y.e,0);
     assert.equal(t.count(),1,'vapor and contact never reroll');
-    near(hpA-x.g.hero.hp,hpB-y.g.hero.hp,'native vapor tick budget unchanged');
-    assert(x.g.hero.hp<hpA,'delegated vapor still ticks');
+    near(hpA-x.g.targetHp(x.g.hero),hpB-y.g.targetHp(y.g.hero),'native vapor tick budget unchanged');
+    assert(x.g.targetHp(x.g.hero)<hpA,'delegated vapor still ticks');
   }
 }
 {
   const x=scene(),y=scene(),t=attach(y.g,3,.99);
   x.g.resolveAttack(x.e);y.g.resolveAttack(y.e);
   assert.equal(t.count(),1);
-  near(x.g.hero.hp,y.g.hero.hp,'failed critical roll retains original hit');
+  near(x.g.targetHp(x.g.hero),y.g.targetHp(y.g.hero),'failed critical roll retains original hit');
   assert.equal(x.e.dreadVapors[0].coefficient,y.e.dreadVapors[0].coefficient);
 }
 {

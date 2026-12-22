@@ -138,10 +138,13 @@
           (id) => this.s.criticalCodices?.[id] === true,
         ).length;
       }
+      criticalCodexRate() {
+        const { perBook, rogueExtra } = R.criticalCodexBalance;
+        return perBook + (this.hero.class === 'rogue' ? rogueExtra : 0);
+      }
       criticalPartyBonus(source = 'hero') {
         const balance = R.criticalCodexBalance;
-        const earned = Math.min(balance.maxBookBonus,
-          this.criticalCodexCount() * balance.perBook);
+        const earned = Math.min(balance.volumes, this.criticalCodexCount()) * this.criticalCodexRate();
         if (source === 'hero') return earned +
           (this.hero.class === 'rogue' ? 0.02 * Math.max(1, this.hero.level || 1) : 0) +
           (this.rogueSongBoon?.(this.hero, 'finale')?.criticalChance || 0);
@@ -498,11 +501,13 @@
             (this.hero.class === 'paladin' ? R.balance.classPassives.paladin.hpPerLevel : 0);
           // Keep dormant MP capacity age-correct for a future reactivation.
           this.hero.maxMp += R.manaBalance.perLevel;
-          this.hero.hp = this.hero.maxHp;
+          this.restoreFullHp(this.hero);
           if (R.resourceMode.manaEnabled) this.hero.mp = this.hero.maxMp;
           this.syncCompanionLevelStats();
           delete this.hero.potionEffect;
           this.hero.talentPoints++;
+          if (this.s.mode !== 'arena' && this.hero.talents.some((r, i) => r < this.talentMaxRank(i)))
+            this.s.discovered['npe:v1:talentPending'] = true;
           this.event('level', { level: this.hero.level });
           // The existing level message names the innate growth; Character holds the numbers.
           const growthName = {
@@ -516,12 +521,12 @@
               this.hero.level +
               '! ' +
               growthName +
-              ' improved. Training point available — press C or use Discipline Training.',
+              ' improved. Training point available.',
           );
           this.notice(
             'LEVEL ' + this.hero.level + ' · Training point available',
             5.5,
-            this.hero.level === 2
+            this.hero.level === 2 && !this.tutorialSkipped()
               ? 'One point raises a discipline by one rank. Open your hero panel → Talents.'
               : '',
             'milestone',

@@ -97,7 +97,9 @@ async function assertDialogGeometry(frame, label, { noScroll = false } = {}) {
     label + ': ' + JSON.stringify(bounds),
   );
   assert(
-    back.top >= content.bottom - 2 && back.bottom <= modal.bottom + 1,
+    bounds.view === 'atlas'
+      ? back.top >= modal.top && back.bottom <= content.top + 2
+      : back.top >= content.bottom - 2 && back.bottom <= modal.bottom + 1,
     label + ': ' + JSON.stringify(bounds),
   );
   assert(back.width >= 44 && back.height >= 44, label + ': ' + JSON.stringify(bounds));
@@ -164,10 +166,36 @@ function contrast(item) {
           dispatchEvent(new Event('resize'));
         });
         const title = await measure(frame, '#title-screen nav button', { targets: true });
-        assert.equal(title.length, 5);
-        const ratios = title.map(contrast);
+        assert.equal(title.length, 4);
+        assert(await frame.locator('#title-continue').isHidden());
+        // The title buttons sit directly on the gradient. Sample the brightest
+        // pixel under each label with the lettering temporarily hidden.
+        const ratios = [];
+        for (const [i, button] of (await frame.locator('#title-screen nav button:visible').all()).entries()) {
+          const layer = await frame.addStyleTag({
+            content: '#title-screen nav button, #title-screen nav button::before, #title-screen nav button::after { opacity: 0 !important }',
+          });
+          const png = await button.screenshot();
+          await layer.evaluate(el => el.remove());
+          const background = await frame.evaluate(async (data) => {
+            const img = new Image();
+            img.src = 'data:image/png;base64,' + data;
+            await img.decode();
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            const pixels = ctx.getImageData(0, 0, img.width, img.height).data;
+            const max = [0, 0, 0];
+            for (let j = 0; j < pixels.length; j += 4)
+              for (let k = 0; k < 3; k++) max[k] = Math.max(max[k], pixels[j + k]);
+            return 'rgb(' + max.join(',') + ')';
+          }, png.toString('base64'));
+          ratios.push(contrast({ ...title[i], background }));
+        }
         assert(await frame.locator('#title-continue').isDisabled());
-        const titleBounds = await frame.locator('#title-screen nav button').evaluateAll((nodes) =>
+        const titleBounds = await frame.locator('#title-screen nav button:visible').evaluateAll((nodes) =>
           nodes.map((x) => {
             const r = x.getBoundingClientRect();
             return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
@@ -555,7 +583,9 @@ function contrast(item) {
             name: language === 'es' ? /Mapa|rutas/i : /Map and travel routes/,
           })
           .tap();
-        const mapFit = await assertDialogGeometry(frame, 'In-game map');
+        const mapFit = await assertDialogGeometry(frame, 'In-game map', { noScroll: true });
+        assert.equal(mapFit.view, 'atlas');
+        assert.deepEqual([mapFit.modal.right - mapFit.modal.left, mapFit.modal.height], mapFit.viewport);
         await frame.locator('#close-button').tap();
         // Isolated *presentation* probes for the additional real game menu
         // families; authoritative Barracks/NPC actions are exercised by the
@@ -933,7 +963,7 @@ function contrast(item) {
       const desktopDialog = await page.locator('#modal').boundingBox();
       assert(
         Math.abs(desktopDialog.x + desktopDialog.width / 2 - 720) <= 2,
-        'PC title-owned character selection must be centered, unlike in-game field menus',
+        'PC title-owned character selection must be centered',
       );
       assert(
         Math.abs(boxes[0].top - boxes[1].top) <= 4 && boxes[1].left > boxes[0].right,

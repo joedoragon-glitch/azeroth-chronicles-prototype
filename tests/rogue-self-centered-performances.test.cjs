@@ -123,8 +123,8 @@ try {
     assert.equal(projected[1].x, g.hero.x);
     assert.equal(projected[1].radius, evt.radius);
   }
-  assert(opposite.hp < opposite.maxHp, 'opposite-side enemy struck');
-  assert(outsideNormal.hp < outsideNormal.maxHp,
+  assert(g.targetHp(opposite) < opposite.maxHp, 'opposite-side enemy struck');
+  assert(g.targetHp(outsideNormal) < outsideNormal.maxHp,
     'third-hit wider circle reaches enemy at 230 units');
   assert.doesNotThrow(() => Campaign.validate(g.snapshot()));
   console.log('PASS Rogue 16 self-centered performances, station origin, full-circle auto and bounded VFX');

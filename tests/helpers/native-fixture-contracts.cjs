@@ -70,14 +70,14 @@ function nativeBasicProjectileHit(game, enemy, { expectedHeroLevel, dt = 0.05, t
   );
   const cast = game.cast(1, enemy.id, false, null, true);
   // Engagement may raise max HP at release; only post-release damage counts.
-  const hpAtLaunch = enemy.hp;
+  const hpAtLaunch = game.targetHp(enemy);
   let hit = false;
   for (let i = 0; i < ticks && cast && !hit; i++) {
     game.s.time += dt;
     game.updateProjectiles(dt);
-    hit = enemy.hp < hpAtLaunch;
+    hit = game.targetHp(enemy) < hpAtLaunch;
   }
-  return { cast: !!cast, hit, hpAtLaunch, hpAfter: enemy.hp };
+  return { cast: !!cast, hit, hpAtLaunch, hpAfter: game.targetHp(enemy) };
 }
 
 module.exports = { setLegalExpeditionMaxRanks, assertNativeClearLane, nativeBasicProjectileHit };

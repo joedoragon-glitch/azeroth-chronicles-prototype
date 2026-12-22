@@ -3,6 +3,10 @@
 Joel authorized a separate draft on 19 December 2026. This updates the earlier instruction to defer opening Part Two. The [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) and [#934](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/934) still govern Part One. The original Part Two comparison base was 011d022c. Part One has since landed. Preserve its approved behavior. No merge or publication authorization for #957.
 
 
+## 22 December 2026 — integration handoff
+
+Continue on draft #957. Base the review on #965 at `9ca49f58`. [Current decisions](DECISIONS.md) supersede the earlier projectile and Slow rules. Earth Surge and Arcane Compression never apply Dizzy. Preserve Waterball's per-hit Dizzy and the three uncapped Wither skills. Keep the shared rolling HP, healing, control, queue and v4 save behavior. Review #965 first. Check the actual main branch after #965 lands before retargeting #957. Do not merge into the foundation branch or publish.
+
 ## Mage Skill 3 decision · 19 December 2026
 
 The Mage and all companions in the field share a single 0.75-second Silence window from release. Leaving ends exposure. Reentry only uses the remaining window. A new arrival after recovery is unaffected. Enemies stay affected inside for the full field lifetime. While silenced, both sides defer unfinished special preparations and cannot start new specials or heals. A companion resumes the same charge with the remaining time and target, subject to ordinary interruption, survival, target and lifecycle checks. Basic attacks remain available to actors free to act. Preserve existing cooldown recovery, ongoing healing, launched projectiles and Spell Interrupt eligibility.
@@ -57,7 +61,7 @@ Waterball replaces Astral Detonation on tap. No enemy is needed. The Mage floats
 
 Both Skill 7 spells check the sphere at release. Their water jets preserve damage, jumps, target limits, preparation and independent cooldowns. Each landed water hit applies Dizzy to its actual recipient. The block itself contributes nothing. A second-position block with five reachable targets gives the blocker three applications. With two reachable targets it gives zero. Unused jumps never become hits. Outside Waterball the same skills remain lightning and add no Dizzy.
 
-Base Dizzy rises from 1.5 to 2.2 seconds in 0.1-second steps. The Journal includes the shared 0.25-second bonus before resistance. Six enemy stacks maximum, then refresh without more cooldown debt. Summons and calls for help are exempt from Dizzy recovery penalties. This branch extends the shared control resolver with applyDizzy and keeps Part One Slow intact. During overlap the stronger recovery penalty applies. At integration use #965's shared resolver and check its newer debt tracking, criticals and rolling HP together. Do not carry two implementations forward.
+Base Dizzy rises from 1.5 to 2.2 seconds in 0.1-second steps. The Journal includes the shared 0.25-second bonus before resistance. Six enemy stacks maximum, then refresh without more cooldown debt. Summons and calls for help are exempt from Dizzy recovery penalties. Use the shared #965 resolver. Slow reduces movement and ordinary outgoing damage. Only Dizzy impairs cooldown recovery and gains the extra 0.25s before resistance.
 
 Implementation choices for playtest. The working names are Razor Current and Abyssal Torrent. Waterball rank sets Dizzy duration. Critical Waterball extends duration through the ward rule. Damage and Concussion cannot break preparation inside the sphere. Concussion still restrains movement and release, Silence still pauses preparation and death ends protection. The sphere expires on zone change and is absent from saves.
 
@@ -101,7 +105,7 @@ If an attack needs a target, give the existing warning once and keep its place w
 
 The shell checks combat using the existing mana combat rule at 0.1-second intervals while requests exist, with a final check at expiry. A waiting request retries at most once every 0.125 seconds. No new background loop or save fields.
 
-Verified with production-shell tests in `tests/hero-queue-grace.test.cjs` and 64 Chromium cases in `tests/skill-queue-forms-browser.test.cjs`. Device comfort and integration with #965 remain open. See [queue rules](SKILL_QUEUE_FORMS_DEV139.md).
+Verified with production-shell tests in `tests/hero-queue-grace.test.cjs` and 64 Chromium cases in `tests/skill-queue-forms-browser.test.cjs`. Physical device comfort remains open. See [queue rules](SKILL_QUEUE_FORMS_DEV139.md).
 
 ## Mage visuals and sound · dev.322
 
@@ -134,6 +138,6 @@ Controlled production-shell verification in `tests/skill-journal-ui.test.cjs` ex
 
 ## Sequence and boundaries
 
-Resume with Ranger Skill 1, one gameplay decision at a time. Rogue follows Ranger. Revisit the two Rogue scaling exceptions for Skills 4 and 5 during that review. Preserve the musical field opener against passive Thornfang. Joel accepted Paladin visuals and sounds for v0.9.2. Keep the wider audiovisual audit out of scope.
+The Ranger work continued separately in #970. Leave Rogue review to Part Four. Revisit the two Rogue scaling exceptions for Skills 4 and 5 during that review. Preserve the musical field opener against passive Thornfang. Joel accepted Paladin visuals and sounds for v0.9.2. Keep the wider audiovisual audit out of scope.
 
 Use the live source, preserve concurrent changes, v4 saves, EN/ES journal and trainer accuracy, and focused evidence. The opening commit was documentation only. The companion change was dev.310. Implosion was dev.311. Uncapped Wither uses provisional dev.312. Earth Surge and independent Skill 5 recovery use provisional dev.314. Part One landed. Reconcile against actual main before retargeting. Never merge Part Two into #934. No release number is reserved here.

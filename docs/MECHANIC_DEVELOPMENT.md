@@ -69,18 +69,36 @@ Apply only relevant rows; an audio listening-room change, for instance, needs br
 - **Verify the lifecycle.** Test refusal, interrupted/invalid states, death, reset and persistence where applicable. Distinguish quick source tests from browser, visual, listening, long-session and real-device results.
 - **Test the final relevant candidate.** Use focused checks, the locked formatter and a reproducible build. Don't default to `npm run test:quick` (which is not mechanic-specific), a full-game matrix, or repeated runs of unchanged successful checks.
 
-Typical local commands (replace the placeholder with the actual affected test and file):
+**Assign each check once.** Preview before spending time on local suites.
 
 ```sh
-npm ci --ignore-scripts
-node tests/<relevant-test>.test.cjs
-npx prettier --check path/to/changed-file
-node scripts/build.cjs --check
+node .github/scripts/focused-ci.cjs --plan origin/main
 ```
+
+Use the actual PR base ref or commit. The preview compares the branch from its merge base, including staged, unstaged and nonignored untracked files. Exclude scratch files from the proposed change. With no arguments outside GitHub Actions the runner previews against CI_BASE_SHA or origin/main. Missing mappings for source and missing test files fail the preview. A plan executes no tests and supplies no passing evidence.
+
+- Leave listed tests, both mandatory guards and the reproducible build to the focused PR job. Generate required outputs and check formatting locally. The selector cannot predict every separate workflow or a newer merged base. Check browser jobs individually before scheduling extra work.
+- Reproduce a specific failure or run a necessary uncovered check locally. If CI is unavailable, use individual test commands or `CI_BASE_SHA=<full-base-sha> node .github/scripts/focused-ci.cjs --run` for committed changes. Standalone runs retain selected guards. Keep manual suites under their existing approval rules.
+- Batch related fixes into one push. Read the final run's report and logs before retrying. Record actual results and any gaps against the tested revision. Avoid repeating unchanged successes locally.
+- For main-targeted PRs the PWA update, Greenwood road preview and Pixi #763 jobs prepare their own Pixi dependency. The shared focused job checks generated files and syntax. Standalone visual dispatches still verify their own build.
+
+**Reusing PR checks on main.** A normal two-parent merge can reuse a successful same-repository PR run of the focused workflow targeting main when the previous main commit, PR head and full Git tree all match the recorded checkout. The push reads the latest matching run and its job steps through the GitHub Actions API. Look for the linked PR run in the push summary when the impacted tests and their optional audio tools are skipped. A skipped test step on a push cannot itself supply evidence for another push.
+
+Changed base or files, squash and rebase merges, direct commits, missing metadata, API errors and unsuccessful checks take the ordinary focused path. Every push still checks documentation and publication policy and builds the site with the new commit ID. The `[no-pages]` marker still prevents upload and deployment.
 
 The [normal workflow](../.github/workflows/focused-deploy.yml) selects focused checks and validates the build. The [full game/Chromium/WebKit workflow](../.github/workflows/pages.yml) is **manual and requires explicit owner authorization**; a documentation or small mechanic edit does not launch it automatically.
 
-**If a test fails:** retain the exact failed *original* case, message, comparison base, tested commit SHA and Actions run. Diagnose a real regression, wrong assertion, invalid setup or infrastructure problem; leave unclear causes **unexplained** until established. A passing newly added test does not cancel a failed existing suite. [Test reliability dispositions](TEST_RELIABILITY_STAGES_1_TO_3_20261027.md) provides deeper guidance. Never waive failures just to show green CI.
+### When a test fails
+
+Compare the failure with approved behavior and the smallest relevant source or gameplay example. Keep the original failure evidence in the existing run or PR. Use the following rules in every workstream.
+
+- **Superseded requirement.** Delete the obsolete test. For a mixed case, remove only the obsolete assertion. If a current requirement needs coverage, test it directly. For example, drop an outdated three-class count while keeping checks that every supported class can save and reload.
+- **Duplicate.** Verify another case covers the same behavior, conditions and failure modes before removing the duplicate. Update any affected selectors or test lists.
+- **Invalid setup.** Repair the fixture when the behavior still matters. Move a combat setup outside sanctuary if needed and keep the hit assertion.
+- **Real regression.** Fix the game and keep the check. Protect v4 saves, migration, recovery, progression and other supported behavior. Preserve specifically deferred assertions pending their agreed review.
+- **Uncertain cause.** Investigate briefly. Preserve unresolved checks and distinguish infrastructure failures from game defects. Flag material risks at the affected decision or release gate.
+
+Briefly identify the superseding decision or equivalent coverage in the same change. Run the smallest relevant remaining checks together. Continue independent design work during validation. A passing replacement cannot by itself explain an earlier failure. [Test reliability dispositions](TEST_RELIABILITY_STAGES_1_TO_3_20261027.md) provides deeper guidance. Never waive failures just to show green CI.
 
 **Reuse valid evidence:** disconnection or a new chat does not invalidate tests on unchanged relevant inputs. Changes to code, tests, dependencies or build inputs can invalidate those results. A focused green run still cannot certify the full game or a physical device.
 

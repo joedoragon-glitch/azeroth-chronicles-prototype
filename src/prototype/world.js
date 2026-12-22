@@ -3193,12 +3193,12 @@
       arenaRest() {
         if (this.s.mode !== 'arena') return false;
         this.clearTonic();
-        this.hero.hp = this.hero.maxHp;
+        this.restoreFullHp(this.hero);
         this.hero.mp = this.hero.maxMp;
-        this.hero.slow = 0;
+        this.clearControl(this.hero);
         this.hero.supportEffects = [];
         this.s.party.forEach((u) => {
-          u.hp = u.maxHp;
+          this.restoreFullHp(u);
           u.supportEffects = [];
           u.order = null;
         });
@@ -3287,6 +3287,7 @@
           this.highlandsLandscape(z);
           this.syncThornArrival(z);
           this.greenwoodFinish?.(z);
+          this.greenwoodTrailLabels?.(z);
           this.greenwoodTributePlacement(z);
           this.greenwoodFreightDepot(z);
           // Keep only region-specific late street repairs; do not auto-join all roads.
@@ -3731,6 +3732,7 @@
         this.highlandsLandscape(z);
         this.syncThornArrival(z);
         this.greenwoodFinish?.(z);
+        this.greenwoodTrailLabels?.(z);
         this.greenwoodTributePlacement(z);
         this.greenwoodFreightDepot(z);
         // Keep only region-specific late street repairs; do not auto-join all roads.

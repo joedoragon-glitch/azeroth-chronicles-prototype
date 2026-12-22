@@ -1,10 +1,81 @@
 # New player experience — 14 December 2026
 
-**Current status: implemented, owner-accepted, merged and published.** [PR #927](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/927) integrated at [main `97e7956a`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/97e7956a9a4383438eac5f39ac57af6380d6c0ad) as dev.298. [main focused checks and Pages #49455243736](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49455243736) completed successfully on 15 December 2026 UTC (14 December local time). Hosted publication is verified; installed-PWA uptake and physical-device acceptance remain separate. The owner closed the extended PR-specific investigation and approved integration/publication on available evidence. This record is the authoritative NPE contract and historical evidence, not an instruction to resume the merged PR. Existing tutorial #868 remains the foundation; broader earned progression and physical-device acceptance remain separate under open [#866](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/866) and [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213).
+[Combined draft #965](DEVELOPMENT_STATE.md) includes the #964 lessons below. Dev.316 already includes the map and field controls. Use the combined branch for further work. Preserve the three v4 quest IDs. The gathering lesson remains conditional on first eligible use, so it need not precede primary quest guidance.
 
-> **17 December interface follow-up, draft #944:** The owner-approved [definitive Adaptive HUD contract](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) requires contextual tutorial reconciliation for Floating default, skill-group introduction, town hiding, four-second joystick-command reveal and the existing Captain Recall exception. Preserve NPE native lesson facts, Rogue ordering, bilingual short guidance and ordinary save lifecycle. The published NPE implementation below remains historical evidence; #944 implements the new presentation on its draft branch. The additive combatIntro discovery records the start of the lesson separately from manualInput and a successful cast. See the tracker for current validation. Do not reopen #927 or treat #944 as published.
+## Skip tutorial · 19 December 2026 · #964 in draft #965
 
-## Superseding owner direction
+Normal and Nightmare character selection include an unchecked Skip tutorial checkbox beside Begin Adventure. Changing class or reviewing a challenge keeps the choice within that creator session. The first save records a skip before arrival. The Captain can still end the remaining lessons.
+
+Skipping from either location removes the first Barracks subsidy. The same rule applies to loaded adventures already marked skipped. The first new foundation costs the standard 20 crowns, including a qualifying dungeon entrance camp. Skipping itself takes no crowns, grants no rewards and never charges for a foundation already placed. Ordinary tutorial play retains the Captain’s supplies.
+
+## The Cellar Codex · 19 December 2026 · #964 in draft #965
+
+After the first Barracks, return to Millhaven’s Board for The Cellar Codex (El códice de las bodegas). The guided Board and journal lead with the tutorial and leave the full list available through Browse all quests. Reading a main objective or opening Side Quests is no longer a lesson. Regional objectives remain active and pay automatically.
+
+Open the notice, choose Show on map and use Navigate or Track quest for Old Orchard Cellars. Previewing a marker alone earns no navigation credit. Study The Art of Misdirection once for 2 percentage points of critical chance, or 3 for the Rogue. Read the saved claim directly. Never grant another bonus for finishing the quest. Continue from the critical lesson to an introduction to the main quests, with a warning about Thornfang and a choice to read the journal or keep exploring. No boss route starts automatically. The gathering lesson still appears separately on first use at Expedition Rank 2 after Mira’s training.
+
+Reuse quest-tutorial-board, including the existing map, route and book credit. Existing v4 storyViewed and sideViewed values are readable but no longer required. Skipping and independent play remain supported. Earlier controlled bilingual checks covered both routes. The tutorial chain now checks single book credit without requiring the obsolete one-point reward text. The focused chain passed locally. See [the validation handoff](DEVELOPMENT_STATE.md). Beginner combat readiness in the Cellars still needs earned play.
+
+## Touch movement · 19 December 2026 · #964 in draft #965
+
+The phone lesson distinguishes steering by dragging on the left, tapping a villager to approach and interact, and holding open ground for 350 ms before releasing to walk. A brief ground tap leaves movement alone. The Captain hint distinguishes remote taps from nearby Interact. With touch travel disabled, teach steering and nearby Interact only. The enemy tap and hold rules remain unchanged.
+
+## First Barracks at the Millhaven bend · 19 December 2026 · unpublished candidate
+
+In dev.316 the ordinary placement search could find a legal plot from the Captain's position. For the active guided assignment only, the hero must reach the bend across the creek before North Bridge (within 165 units of 1330,1000). The actual foundation must also fit a clearing beside the bend and pass normal road, terrain, obstacle and route checks. The ordinary search cannot substitute a town plot or a dungeon camp during this step.
+
+The Captain offers spare camp gear and explains that additional Barracks cost 20 crowns each, read from the balance rules. Show the route in town and offer an optional walk across the creek. Only highlight the hero panel and explain the build command when a valid plot and builder are available at the site. The first action carries no price label. Placing the first foundation still costs zero and subsequent orders show the ordinary price. Completion leads back to the Quest Board without crediting the later map lesson.
+
+Independent pre-briefing builds, skipped adventures, existing foundations, non-enrolled saves and later town construction keep ordinary placement rules. Reuse the v4 briefing and construction state. Recreate directions on load without starting movement.
+
+Reproduce with `node tests/tutorial-quest-chain-ui-v092.test.cjs` for all four classes and `node tests/companion-onboarding-ui.test.cjs` for both languages. Controlled positioning and a Spanish Chromium phone viewport verified the cue change and price labels. Physical-device acceptance and a full earned playthrough remain open.
+
+## Field controls and objective visibility · published in dev.316
+
+Remove the unused order-button from the page template. Keep direct taps, Interact, keyboard commands and explicit confirmations for consequential choices. The owner retained the existing 115-unit Interact threshold. The proposed increase was withdrawn.
+
+The gold exclamation mark for the current Millhaven tutorial destination has a separate 286-unit range in both render paths. Ordinary NPC names still appear within 220 units. Enemy names and health bars still depend on combat. The marker moves beside the destination when space above it is limited. Use the browser test below to check the Captain at 220, 221, 286 and 287 units in both the full Canvas pass and the overlay used by Pixi.
+
+## Regional map review · published in dev.316
+
+The dev.309 playtest exposed excessive marker size, displaced pins and confusing connector lines. The old legend omitted symbols and the map exposed undiscovered locations. The initial browser geometry checks did not establish visual acceptance.
+
+The map projects the field terrain, saved roads, paths, crossings and selected scenery from the current zone. A turquoise pointer marks the hero. Named settlements, dungeon entrances, gold story badges and mint quest badges share the same coordinates as the game. Ordinary undiscovered landmarks and side dungeons stay off the map until visited or identified by a main, tutorial, focused or tracked objective. The full site inventory still contributes to the counters. No new save fields, quest stages or travel permissions.
+
+The visible symbols sit within 44-pixel targets. When targets would intersect, a number opens a list at an existing destination. Pick a name to preview the exact endpoint. Only Navigate starts walking. Legend shows the current symbols and counts without relocating targets and closing it restores the preview. The map uses the current keyboard binding and direct touch. This supersedes the retired fixed canvas and permanent destination list described in the historical Stage 5 notes.
+
+Run `node tests/navigation-map-visual.test.cjs` with Playwright Chromium or set `CHROMIUM_EXECUTABLE`. It records the initial map, key, preview and simulated discovery states under `test-artifacts/regional-atlas/chromium`. English desktop and Spanish landscape phone checks enter the five regions directly and set discovery flags in a disposable session. These captures do not certify earned travel, physical iPhone use or an installed update.
+
+## Merged #954 baseline · 19 December
+
+These decisions describe the dev.309 baseline. The Captain sets the lesson. The board follows it and omits its old story recap and rescue counter. The separate journal keeps story context. Confirming Skip tutorial at the Millhaven Captain ends pending lessons, map prompts and guided restrictions for this adventure. It grants no rewards or earned unlocks. Existing v4 discovery flags hold the skip, first Normal sunset, talent reminder and most recent Thornfang report. No schema change. The Normal sunset notice excludes Nightmare and skipped lessons. Each usable level-up point lights Menu and Talents until Talents opens. Level two keeps the introductory explanation.
+
+All five regions share the full-screen desktop and landscape phone map. Use region rules and current zone roads, services, discoveries and quest targets as the source of geography. Art swaps need no new atlas. Change terrain definitions with playable terrain. Draw terrain on open and resize, lay out accessible buttons separately and compute a path only for a selected destination. Keep the town board and journal separate. The witness gives a fixed report, never a moving Thornfang pin. Patrols without a place stay in the journal. Arena keeps its own destination flow.
+
+Supplies links to inventory and retains gathering alongside Barracks. Skill instructors retain the journal. The Captain and journal open the same companion reference. Combat conditions are one scrollable bilingual reference. The Lifebinder residence belongs to a separate PR.
+
+Continue functional and regression testing. Only the benchmark work remains paused for live comparison. See [current results and gaps](DEVELOPMENT_STATE.md). Earlier testing limits, release permissions and layout instructions below describe their original checkpoints only. Draft #954 has no merge or publication approval.
+
+## Historical checkpoints
+
+**Published foundation (#927): implemented, owner-accepted, merged and published.** [PR #927](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/927) integrated at [main `97e7956a`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/97e7956a9a4383438eac5f39ac57af6380d6c0ad) as dev.298. [main focused checks and Pages #49455243736](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49455243736) completed successfully on 15 December 2026 UTC (14 December local time). Hosted publication is verified; installed-PWA uptake and physical-device acceptance remain separate. The owner closed the extended PR-specific investigation and approved integration/publication on available evidence. This record is the authoritative NPE contract and historical evidence, not an instruction to resume the merged PR. Existing tutorial #868 remains the foundation; broader earned progression and physical-device acceptance remain separate under open [#866](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/866) and [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213).
+
+> **17 December interface follow-up, merged #944:** The owner-approved [definitive Adaptive HUD contract](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) requires contextual tutorial reconciliation for Floating default, skill-group introduction, town hiding, four-second joystick-command reveal and the existing Captain Recall exception. Preserve NPE native lesson facts, Rogue ordering, bilingual short guidance and ordinary save lifecycle. The #944 presentation is integrated; #954 owns the subsequent tutorial changes. The additive combatIntro discovery records the start of the lesson separately from manualInput and a successful cast. See the tracker for current validation. Do not reopen #927 or #944.
+
+## 17 December 2026 — earlier sequence from #954 (merged through #959)
+
+This replaces the earlier recommendation that one manual form suffices for introductory practice in all four classes, and the earlier teaching order that introduced manual attacks before lawful Charm. It does not create a mandatory campaign gate or change combat mechanics. New adventures opt in using additive v4 discovery facts. Existing saves retain their earned progress and available controls.
+
+1. Arrival, movement, Captain.
+2. Rogue first Charm using automatic basic bell attacks only as the teaching focus. Manual controls concealed initially, explicit menu bypass available, native gameplay remains legal. No guaranteed capture or artificial recruit. A valid first Charm is remembered even if that companion later falls.
+3. In the field, introduce the first manual skill, observe real normal and charged executions separately, then prompt return to Captain. Do not confuse automatic damage with a manual cast. Other classes receive class-appropriate combat/company lessons.
+4. Captain return, real companion Recall and shared Millhaven tour (Quest Board, Supplies, Refuge; one meaningful visit at a time). Use native guidance, markers and navigation; introductory Board visit is separate from advanced Board/map/Cellars/Codex chapter.
+5. Guide first free Basic Barracks only after the tour in the recommended sequence. Keep independent legal construction, native quests/rewards, recovery and v4 compatibility intact.
+6. Advanced lessons (queue, target lock, talents, gathering) when relevant. Do not force completion of every teaching variation or strand a player who advances independently.
+
+**Earlier implementation and acceptance:** #954 includes field-first two-form practice for all four classes, shared guided Millhaven tour, Recall, first Barracks and contextual Rank 3 doctrine. The Rogue tap receipt and four-class EN/ES introductory receipt tests passed at `6e127d14` ([focused run #50146332011](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50146332011)); two renderer-related tests failed. The native tour-routing test covers the three conventional classes with controlled visit facts; earned four-class tours remain unverified. Progressive Barracks organization is now first-visit work; deeper visual review and owner play feedback are second-visit work. No merge or publication authorized.
+
+## Earlier owner direction (superseded where inconsistent)
 
 Assume familiarity with action RPGs. Gameplay first; minimum instructional copy and native control highlights; recognize real actions rather than require every variation. No forced combat, new training dungeon, quest/reward or progression gate. Preserve the three existing tutorial quests and the Rogue's lawful Charm route.
 
@@ -79,3 +150,78 @@ Main `1d2b4d61` includes owner-authorized code-only #929 compact sound settings,
 ### Final integrated candidate: release gates and strict NPE scope
 
 Owner explicitly authorizes merge and publication only after required acceptance is complete and directs us to focus on this PR's new-player purpose, not unrelated lighting or enemy work. Exact `4019ab56` with main `1d2b4d61`: [menu #49451289009](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49451289009) and [PWA #49451289021](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49451289021) passed. [Focused #49451289052](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49451289052) passed new onboarding (all four classes and both languages), menu, FIFO, original tutorial/save recovery; three browser checks failed: unrelated Wraith matched-source fixture (5 vs 1 living Wraith, then 4 vs 0), Pixi renderer and status renderer (manual preload at unchanged 240 s). [Pixi #49451289114](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49451289114) passed seven candidate scenarios, failed desktop manual migration; exact unchanged-base desktop control passed. This is adverse comparison evidence, not proof of a candidate-specific runtime cause. The Wraith fixture lacked the existing nightSpawned flag; engine updateNight adds exactly four Wraiths if no living nightOnly enemy and nightSpawned is false. Only the existing regression fixture now marks its controlled night population as already spawned; no lighting, enemy, art, balance or game runtime changes, no assertion relaxed. No separate lighting workstream. Temporary PR-only diagnostic compares original base and candidate desktop journeys sequentially on one runner, preserving each original observation timeout and recording independent outcomes. Scene RNG and order remain possible confounders; do not infer root cause from one pair. Remove temporary job before final integration. Revalidate exact head. Release requires a unique next dev version/cache identity and verified main Pages publication; preserve concurrent #929 and exclude unrelated #928. NO-GO while required gates remain unresolved.
+
+## 17 December — approved service redesign, first implementation slice
+
+Owner confirmed Rank 1 Captain assistance when both starting conventional companions have fallen and crowns cannot cover recovery. Preserve Rank 2 recruitment/resource gathering, Rank 3 manual doctrine, Rank 4 Full Barracks, TRUE pet prerequisites and ordinary paid services. This slice adds the explicit local Captain assistance action, reusing native companion restoration and removing matching queued recovery requests. Newly enrolled beginner Rank 1 Basic Barracks exposes treatment, recovery, active/reserve management and Expedition training, preserving the existing menu if earned specialist/pet/tonic or pending advanced services exist. Rank 1 Millhaven Supplies explains the Mira prerequisite and records a genuine visit for the upcoming shared tour. Legacy service menus remain intact in this slice. Writing Training 1.19 and START_HERE consulted. Prior exact head `3c7f344c` passed menu/PWA/Pixi; focused run #50133889800 failed native normal-skill receipt assertion. This is not yet resolved. Outstanding: guided town sequence, Recall handoff, typography, advanced contextual rank-unlock lessons, detailed submenu reconciliation, cross-class first combat ordering and all exact-head validation. No merge or publication.
+
+## 17 December — shared tour implementation slice
+
+The new shared town tour uses actual Board discovery, local Supplies interaction and Refuge acknowledgement before Barracks briefing. Injury can prioritize the Refuge. Existing quest destination and Canvas NPC cue use the current visit; prior visits remain credited. Captain's guided dialogue separates Recall from the tour. Exact-head checks, complete earned four-class tour, cross-class combat-before-Recall ordering, Pixi marker parity, detailed submenu, typography and later rank-unlock cues remain outstanding.
+
+## 17 December — combat ordering and typography slice
+
+Newly enrolled adventures of all four classes now direct the adventurer toward field skill practice before Recall. Both actual forms are observed; experienced adventurers may still choose Recall early without a gameplay gate. The existing rank 3 combat doctrine receives a contextual control cue and retires on genuine doctrine use. Rank 2 gathering remains the existing native tutorial on first eligible Barracks use. Safe-town explanatory status and first talent notices may overlap vitals; service menus and actionable talent notices use a coordinated phone type scale while retaining touch targets and class/Archive reading. Old focused failure is addressed provisionally through the known Continue frame path and explicit native receipt assertion; the cause is not established until new CI completes. Exact-head native/menu/PWA/Pixi checks, actual four-class tour and visual review remain outstanding. Additional service-submenu simplification and later rank unlock presentation are not fully certified. No publication authorized.
+
+
+## 17 December — progressive Barracks organization (current first visit)
+
+Guided adventures keep Rank 1 treatment, recovery, group and Expedition routes even when independently earning specialist, pet or tonic access; pending recruitment/construction and ending states retain established routes. Rank 2 introduces Company, Recovery, Training and Operations. Native recruitment (conventional classes only) and gathering remain Rank 2; detailed mastery appears at Rank 2 or earlier when earned progress/pet status warrants. Core rest/activate/name/recovery remains available. Hide unearned pet collection and its locked rows until respective TRUE victories, empty specialist navigation until specialist/Keeper access, and Basic-to-Full upgrade until Rank 4 except existing paid/in-progress upgrades. Preserve Full Barracks remote expeditions and their native prerequisites, Rank 3 doctrine, later group capacity and existing save compatibility. Non-guided existing saves retain established menu routes. Presentation only; no new mechanical unlocks. Controlled shell regression added; exact-head CI and visual/earned play remain outstanding.
+
+## 18 December — PR #954 focused verification
+
+The 17 December validation notes above describe earlier revisions. On the 1f07de71 runtime, local tests passed for EN/ES onboarding, native quest routing, and the expanded English production-shell tour. All four classes used Recall, opened the Board and Supplies, acknowledged the Refuge and restored the persisted v4 campaign after each stop. The test controls positioning, uses a native Rogue Charm in a prepared encounter, exercises Recovery and the Rogue policy, then sets Rank 4 and Full status to check the remote action. This does not establish earned upgrades or a continuous campaign playthrough.
+
+The cover fixture now defaults to no tour. Pixel tests check the current gold marker and exclude the other stops and minor Refuge in Canvas and the Pixi cue overlay. The only renderer diff from 58d0632b is four lines of visit selection. The sprite audit passed with the current renderer digest refreshed and historical receipts unchanged. These checks do not cover physical-device appearance or GPU loading. Review desktop migration separately from focused tests. Deeper visual review and owner playtesting remain second-visit work.
+
+## 18 December — shared phone menu typography (#954)
+
+Character selection is the owner's visual reference. Use the shared phone menu variables in styles/phone.css across EN/ES dialogs, including NPCs, shops, Barracks, inventory, settings, Playtest tools and save management. Use the same scale for single-column text and cards.
+
+- In Compact phone landscape (width ≥560, height ≤560 CSS px), including Automatic when it selects Compact, use the character screen's title (16–19 px), actions (13.5 px) and details (11.5–12.5 px). At 912 × 420 these resolve to 18.5 / 13.5 / 12.41 CSS px.
+- Elsewhere regular phone dialogs retain 17 / 13 / 12 px. Standard retains roomier spacing. Preserve 44 px minimum primary tap targets and 16 px native text entry for iPhone focus. Allow wrapping and scrolling.
+- Long reading uses dedicated prose sizes and HUD indicators preserve play space. See the desktop decision below for desktop dialogs. Document a functional reason for further exceptions.
+
+The owner's dev.308 iPhone screenshots show oversized Playtest tools content while the title, Back and character cards remain proportional. WebKit automatic text inflation is the likely explanation. Set text-size-adjust to 100% including the WebKit form at the root so the browser respects authored sizes across rotation. No change to viewport zoom, save data or preferences. This checkpoint covered source review only. Live iPhone comparison of both screens after rotation remains open.
+
+## 18 December — landscape Quest Board and submenus (#954)
+
+The Spanish Rogue screenshot showed one oversized card below a full-width introduction, mixed-language progress and overlapping touch controls. The journal alone retains the story summary and places it beside the objectives when the content area has at least 466 CSS px. Narrower panels stack. Rescue cards show the objective or resolved progress, including outstanding guardian requirements. Open the quest for the complete briefing, progress, Track quest and Navigate. Local and all-region side quests, completed lists and quest detail actions use wrapping grids. Back stays outside the single scrolling content area. No new quest state or changes to navigation, tutorial credit, rewards or persistence.
+
+Landscape phone menus at widths of 560 CSS px and up use the safe viewport. The later 18 December touch decision below removes the earlier reservation for joystick and Confirm. Preserve the existing tap areas and let content wrap rather than reducing the type scale. Spanish quest counters, active status and rescue progress use localized text.
+
+This checkpoint covered source review only. Device acceptance remains open for the Board and nested screens, including direct selection, scrolling, Back and the Spanish Rogue example. No merge or publication.
+
+## 18 December — desktop and Chromebook dialogs (#954)
+
+Owner decision supersedes the former left-side desktop action panel. Center all shared dialogs, including nested menus, in the usable window. The desktop experience is still selected by platform preference and input capabilities. Narrowing a desktop window reflows its contents without switching to phone controls.
+
+- Size dialogs by content. Short prompts stay compact. Catalogs, settings and long lists can fill two columns, with full rows for section headings, notes, file pickers, name fields and actions explicitly marked wide. Reading pages retain a comfortable line length.
+- On the Board, journal, map and character sheet, place information beside the actions when space permits. Narrow panels stack. Use the full-screen map. Preserve the existing menu scroll container, Back outside the scrolling content, and original action order. Keyboard traversal remains sequential in display order. No new key bindings or mouse handlers.
+- Match the desktop class picker hierarchy in each density. Standard uses 20 px titles, 15 px labels and 13 px details. Compact retains its responsive title, 13.5 px buttons and 12 px details. Keep native text entry at 16 px and primary controls at least 44 px high. Existing HUD placement and saved preferences are unchanged.
+
+Desktop layout rules live in styles/desktop.css. Shared density rules still load in styles/phone.css. Source review only under the existing owner testing decision. Desktop and Chromebook visual and input acceptance remains open, including shorter windows, nested dialogs and Spanish text. The prior desktop Pixi loading timeout is a separate outstanding live check.
+
+## 18 December — direct touch throughout phone menus (#954)
+
+The shared menu actions already accept taps. Remove the redundant fixed menu joystick, its selection loop, the separate Confirm control and the two reserved side margins. Hide gameplay movement and Interact while any modal is open. Opening a submenu keeps them hidden. Closing the last dialog returns control to the existing gameplay input system. Keep Back, native controls, map taps, outside-tap dismissal rules, keyboard navigation, and explicit confirmations such as save replacement.
+
+Character stats and actions share a row in landscape when space permits. Larger lists, choices and forms can use the freed width. Maintain safe insets, content scrolling and compact prompts. Existing regression expectations updated to reflect the revised controls. No runs at that checkpoint. Actual phone acceptance remains pending.
+
+NPC conversations and nested services use the same touch actions. Interact and approach-on-tap both reach the shared interaction handler. A nearby NPC can open a dialog on pointer release, so consume the trailing world click without dismissing that dialog. A separate outside press still dismisses eligible dialogs. Source review only. Verify both entry routes, service selection and Back on device.
+
+## 18 December — Crooked Crown title screen (#954)
+
+Owner selected concept 2. A single static WebP emblem sits above the desktop menu or beside the landscape phone menu. The native buttons remain localized, with a gold marker for the primary action, pointer hover or keyboard focus. Continue appears with a valid save. Saved Games (Partidas guardadas) remains available for import, backup and recovery even on first launch. Keep the existing loading, update, recovery and backup notices. No changes to saves or world rendering.
+
+That checkpoint covered source review only. Live desktop and landscape phone acceptance remains pending, including short screens, keyboard focus, Spanish and recovery notices.
+
+## 18 December — Supplies scope clarification (#954)
+
+Remove the obsolete Ranger healing information at Supplies, including the inactive row and the English and Spanish description references. Keep both gathering entry points and the existing Barracks gathering lesson. No change to the tutorial sequence after construction, service unlocks, recovery mechanics or cargo handling.
+
+## 18 December — Captain and journal agreement (#954)
+
+The Captain sets the lesson. The journal explains how to complete that lesson and the HUD gives a short reminder. Guided first-company practice uses the real normal and charged Skill 1 casts in either order. Automatic attacks cannot substitute. After both, the journal and marker lead back to the Captain. The additive discovery flag `npe:v1:recallBriefed` records the Recall explanation or explicit selection of early practice. Only a real Recall counts as practice. This keeps the reminder accurate after closing the conversation or resuming a saved lesson.
+
+Honor companion availability, Rogue Charm, the injured party's Refuge detour, the next unvisited service and independent construction. Later chapters and non-guided progression remain available. Source review only. Live acceptance pending.

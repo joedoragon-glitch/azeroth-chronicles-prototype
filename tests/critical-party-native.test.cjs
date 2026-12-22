@@ -29,7 +29,7 @@ function arena(cls, count = 1) {
   for (const e of enemies) assert(g.damage(e, 1, 'hero'));
   return { g, e: enemies[0], enemies };
 }
-function attach(g, roll = 0, tuning = Levels.createTuning()) {
+function attach(g, roll = 0, tuning = Levels.createTuning({hero:1})) {
   let rolls = 0;
   const session = Native.createSession(Critical, Levels, {
     enabled: true,
@@ -88,7 +88,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     assert.equal(f.criticalExecution.key, 'hero/paladin/1-charged');
     near(f.damage, a.g._heroSkillEffects[0].damage * 1.08);
     const receipt = f.criticalExecution;
-    const first = a.enemies[0].hp - b.enemies[0].hp;
+    const first = a.g.targetHp(a.e) - b.g.targetHp(b.e);
     const tuning = b.g._criticalPartyNative;
     tuning.setCriticalLevel('hero', 3);
     b.g.s.time += 0.36;

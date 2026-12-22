@@ -502,11 +502,13 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => {
       Prototype.game.hero.hp = 5;
       Prototype.game.hitParty(Prototype.game.hero, 999999, 0, null, true);
+      // This fixture disables tick. Advance the lethal roll through visible zero.
+      Prototype.game.rollHp(Prototype.game.hero, 0.05);
     });
     await step(0.02);
     assert.equal((await state()).queue.length, 0);
     cases++;
-    // Actual companion Heal button/key route queues one hero-directed request.
+    // Actual companion Heal keyboard shortcut queues one hero-directed request.
     await reset();
     await tap();
     await page.evaluate(() => {
@@ -516,12 +518,11 @@ const server = http.createServer((req, res) => {
       g.s.party.push(r);
       Prototype.updateHUD();
     });
-    assert(await page.locator('#health-potion').isEnabled());
-    await page.locator('#health-potion').click();
-    assert(await page.evaluate(() => !!Prototype.game.queuedRangerHeal()));
-    assert((await page.locator('#health-potion small').textContent()).includes('QUEUED'));
+    assert.equal(await page.locator('#health-potion').count(), 0);
     await page.keyboard.press('h');
-    await page.locator('#health-potion').click();
+    assert(await page.evaluate(() => !!Prototype.game.queuedRangerHeal()));
+    await page.keyboard.press('h');
+    await page.keyboard.press('h');
     await page.evaluate(() => {
       const g = Prototype.game;
       g.s.party.find((u) => u.type === 'archer').healCd = 0;
@@ -553,7 +554,7 @@ const server = http.createServer((req, res) => {
         g.s.party.push(r);
         Prototype.updateHUD();
       });
-      await page.locator('#health-potion').click();
+      await page.keyboard.press('h');
       if (cancel === 'recall') await page.keyboard.press('Backquote');
       else await page.evaluate(() => Prototype.openMenu('Heal cancel', '', []));
       assert.equal(await page.evaluate(() => Prototype.game.queuedRangerHeal()), null);
@@ -576,7 +577,7 @@ const server = http.createServer((req, res) => {
       g.s.party.push(r);
       Prototype.updateHUD();
     });
-    await page.locator('#health-potion').click();
+    await page.keyboard.press('h');
     await page.screenshot({
       path: path.join(out, 'phone-queued-en.jpg'),
       type: 'jpeg',
@@ -613,8 +614,7 @@ const server = http.createServer((req, res) => {
       g.s.party.push(r);
       Prototype.updateHUD();
     });
-    await page.locator('#health-potion').click();
-    assert((await page.locator('#health-potion small').textContent()).includes('COLA'));
+    await page.keyboard.press('h');
     assert((await state()).label.includes('NORMAL\nCOLA'));
     assert((await page.locator('#skill-4 small').textContent()).includes('CARGADA\nCOLA'));
     await page.screenshot({

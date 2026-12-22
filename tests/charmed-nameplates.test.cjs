@@ -96,7 +96,7 @@ const pixiHealthPass = between('        const enemies = z.enemies.filter',
   "        if (overlayMark) overlayMark('healthPlates');");
 assert.match(pixiHealthPass, /z\.enemies\.filter\(\(u\) => enemyHudVisible\(u\)\)/,
   'Pixi overlay must filter idle hostiles before HP projection and painting');
-const pixiLabels = between('    function drawPixiNameplates() {', '    function drawArenaBoundary() {');
+const pixiLabels = between('    function drawPixiNameplates(townCue) {', '    function drawArenaBoundary() {');
 assert.match(pixiLabels, /kind === 'enemy' && !enemyHudVisible\(entity\)/,
   'Pixi overlay must skip idle enemy label preparation');
 assert.equal(hostileHud.worldLabelVisible({ renderKind: 'ally', hp: 100 }), true,

@@ -46,7 +46,7 @@ for (let rank = 1; rank <= 8; rank++) {
   near(h.chargedCd[7], 0);
   assert(g.beginPartyCharge(h, 7));
   g.hitParty(h, 400, 0, null, true);
-  near(h.hp, 1000 - 400 * (0.60 - 0.03 * (rank - 1)));
+  near(g.targetHp(h), 1000 - 400 * (0.60 - 0.03 * (rank - 1)));
   assert(!g.partyChargeState(h).interrupted);
   g.applyConcussion(h, 0.4);
   assert(g.concussionActive(h));
@@ -76,7 +76,7 @@ for (const charged of [false, true]) {
       if (wet) assert.equal(cue.motif, 'jet');
       near(h.cd[6], charged ? 0 : 12);
       near(h.chargedCd[6], charged ? 18 : 0);
-      const hp = foes.map(e => e.hp);
+      const hp = foes.map(e => g.targetHp(e));
       if (wet) assert.deepEqual(hp, lightning);
       else lightning = hp;
       foes.forEach((e, i) => {
@@ -93,7 +93,7 @@ for (const charged of [false, true]) {
   assert(g.cast(8, null, false));
   g.rollSkillBlock = () => 0;
   assert(g.cast(7, e.id, true));
-  assert(!e.dizzy && e.hp === 100000);
+  assert(!e.dizzy && g.targetHp(e) === 100000);
   g.rollSkillBlock = () => 0.99;
   assert(g.cast(7, e.id, false));
   near(e.dizzy, 1.75);
@@ -118,6 +118,24 @@ for (const charged of [false, true]) {
   const { g } = arena();
   attach(g);
   assert(g.cast(8, null, false));
-  near(g.activeWaterball().until - g.s.time, 8.8);
+  near(g.activeWaterball().until - g.s.time, 9.9);
+}
+// The same treatment spans impact and expiry. Suppression is evaluated once per dose.
+for (const rank of [1, 8]) {
+  const { g, foes: [e] } = arena(rank, 1);
+  e.hp = 50000;
+  e.oathHeals = [{remaining: 300, seconds: 3}];
+  g.skillBlocks = () => false;
+  g.advanceOathHeals(e, 1);
+  near(g.targetHp(e), 50100);
+  assert(g.cast(6, e.id, true));
+  const before = g.targetHp(e);
+  g.advanceOathHeals(e, 1);
+  near(g.targetHp(e) - before, rank === 1 ? 70 : 0);
+  g.s.time += rank === 1 ? 3 : 6.5;
+  const after = g.targetHp(e);
+  g.advanceOathHeals(e, 1);
+  near(g.targetHp(e) - after, 100);
+  assert(!e.dizzy);
 }
 console.log('PASS Waterball ranks, charge protection, independent casts, water interception and Dizzy');

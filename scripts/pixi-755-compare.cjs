@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 
 const ACTOR_COUNTS = [1, 8, 24, 48];
-const BENCHMARK_VERSION = 'pixi-755-steady-v2';
+const BENCHMARK_VERSION = 'pixi-755-fenced-v3';
 
 function median(values) {
   const sorted = values.slice().sort((a, b) => a - b);
@@ -47,6 +47,8 @@ function validateRun(run, expectedEnvironment) {
     if (row.sampleCount !== run.perfSamples || row.warmupDraws !== run.perfWarmup ||
         !Number.isFinite(row.p50) || row.p50 <= 0 ||
         !Number.isFinite(row.p95) || row.p95 < row.p50 ||
+        !Number.isFinite(row.cycleP50) || row.cycleP50 < row.p50 ||
+        !Number.isFinite(row.cycleP95) || row.cycleP95 < Math.max(row.p95, row.cycleP50) ||
         !Number.isFinite(row.firstFixtureDrawMs) ||
         !Number.isFinite(row.firstFixtureBakes) || row.firstFixtureBakes < 0 ||
         row.bakesDelta !== 0 || row.active !== true ||
@@ -79,7 +81,7 @@ function inspect(baseline, candidate) {
   for (const count of ACTOR_COUNTS) {
     const rows = all.map(run => run.benchmarks.find(row => row.count === count));
     const measures = { count };
-    for (const key of ['p50', 'p95']) {
+    for (const key of ['p50', 'p95', 'cycleP50', 'cycleP95']) {
       const base = rows.slice(0, baseline.length).map(row => row[key]);
       const head = rows.slice(baseline.length).map(row => row[key]);
       const baselineMs = median(base), candidateMs = median(head);
@@ -110,7 +112,7 @@ function inspect(baseline, candidate) {
       else if (unreliable)
         problems.push(count + ' actors ' + key + ': baseline dispersion too large to certify');
       else if (repeatedRegression)
-        problems.push(count + ' actors ' + key + ': replicated material CPU draw regression');
+        problems.push(count + ' actors ' + key + ': replicated material timing regression');
       else if (singleRunSpike)
         warnings.push(count + ' actors ' + key + ': isolated slow candidate run; no repeated regression');
     }
@@ -119,7 +121,7 @@ function inspect(baseline, candidate) {
 
   return {
     decision: problems.length ? 'HOLD' : 'GO',
-    note: 'Relative repeated-run synchronous JS draw-call evidence only; WATCH means one nonreproduced spike, not proven fast or real-device FPS.',
+    note: 'Relative repeated-run draw submission and WebGL readback cycle evidence only; WATCH means one nonreproduced spike, not proven fast or real-device FPS.',
     referenceShas: [sourceSha], candidateShas: [headSha],
     engine: baseline[0].engine, runner: baseline[0].runner,
     viewport: baseline[0].viewport, deviceScaleFactor: baseline[0].deviceScaleFactor,

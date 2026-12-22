@@ -35,7 +35,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
     assert(!g.thornCaptive());
     assert(z.thornArrival);
     assert.equal(e.neutral, false, 'ordinary field monsters stay attackable');
-    const hp = e.hp,
+    const hp = g.targetHp(e),
       heroHp = g.hero.hp;
     assert.equal(g.engage(e, true), false, 'forced/pack alerts cannot bypass early protection');
     for (let i = 0; i < 10; i++) {
@@ -49,12 +49,12 @@ for (const cls of ['paladin', 'mage', 'ranger'])
     const companion = g.s.party[0];
     Object.assign(companion, { x: e.x - 25, y: e.y });
     assert(!g.damage(e, 50, companion.id));
-    assert.equal(e.hp, hp);
+    assert.equal(g.targetHp(e), hp);
     g.updateEnemies(1.1);
     assert(!e.aggro);
     Object.assign(g.hero, { x: e.x - 70, y: e.y });
     hit(g, e);
-    assert(e.hp < hp);
+    assert(g.targetHp(e) < hp);
     assert(e.aggro);
     assert(e.heroParticipated);
     assert(g.damage(e, 5, companion.id), 'companions help after actual hero contact');
