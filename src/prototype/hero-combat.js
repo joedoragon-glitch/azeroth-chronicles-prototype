@@ -410,7 +410,8 @@
               cfg.wardDuration + cfg.wardStep * steps, 'wardDuration');
             for (const ally of living) {
               if (ally !== hero && this.startOathHeal(ally,
-                  ally.maxHp * (cfg.allyHeal + cfg.allyHealStep * steps), seconds)) healed = true;
+                  this.criticalHeroValue(charged ? null : criticalReceipt,
+                    ally.maxHp * (cfg.allyHeal + cfg.allyHealStep * steps), 'healAmount'), seconds)) healed = true;
               if (cfg.cleanse) this.shortenOrdinaryStatus(ally, resistance);
               this.applyWard(ally, charged ? 'lastBastion' : 'sanctuary',
                 cfg.wardReduction + cfg.wardReductionStep * steps, until, resistance);

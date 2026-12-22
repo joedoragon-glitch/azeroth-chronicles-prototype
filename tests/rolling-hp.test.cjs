@@ -12,6 +12,25 @@ function scene(cls = 'paladin') {
   g.s.party = [];
   return g;
 }
+// Sanctuary Oath shares one critical across the party, retaining each recipient's base heal.
+{
+  const levels=require('../src/prototype/critical-levels.js');
+  const g=scene(), h=g.hero, ally=g.unit('soldier',510,1200);
+  g.s.party=[ally];
+  h.skills[7]=8;
+  h.hp=h.maxHp*0.1;
+  ally.hp=ally.maxHp*0.1;
+  g._criticalPartyNative={enhance:levels.enhanceExisting};
+  const critical={critical:true,effect:levels.createTuning().effectFor('hero/paladin/8-tap','hero')};
+  g.castHeroUltimate(null,1,7,1,false,null,critical);
+  near(h.oathHeals[0].remaining/h.maxHp,0.319);
+  near(ally.oathHeals[0].remaining/ally.maxHp,0.2175);
+  g.applyWither(ally,4,0.5);
+  g.advanceOathHeals(h,3);
+  g.advanceOathHeals(ally,3);
+  near(h.hp/h.maxHp,0.419);
+  near(ally.hp/ally.maxHp,0.20875);
+}
 function mob(g) {
   const e = g.makeEnemy({species:'goblin',name:'Patient',level:1,hp:100,damage:0,gold:0,xp:0},{x:570,y:1200});
   g.zone().enemies.push(e);

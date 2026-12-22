@@ -31,6 +31,8 @@ During Concussion, with or without Recall, skip mortally wounded enemies when se
 
 21 December — **Intentional exception for enemy Rogue maneuvers (#965).** Preserve threat priority even when the highest threat is mortally wounded and another viable target is in reach. Until visible HP reaches zero, an attacker can still pursue or kill a retreating monster. Enemy Rogue maneuvers can disrupt that attacker or cover an escape. Their control effects still apply on legal contact without additional HP damage at target zero. Ordinary basic attacks, other skills and the playable Rogue’s songs keep the rules above. See `tests/mortal-control.test.cjs` for the ordinary targeting and contact cases.
 
+On 22 December 2026 Joel confirmed that Sanctuary Oath uses one critical roll for the entire cast. Apply the healing multiplier to each recipient’s own base amount before Wither affects each tick. At rank 8 and critical level 3 the Paladin receives 31.9% of maximum HP and each eligible ally receives 21.75% of their own maximum HP before suppression or overhealing.
+
 Joel explicitly approved separate base cooldowns for Sanctuary Oath (14 seconds) and Last Bastion (20 seconds), superseding the shared Skill 8 lock. Preserve amounts and immediate wards. Capture living eligible allies at release with range and line of sight. Both healing amounts accrue independently over three and five seconds even after recipients move away. No change to other skill recovery.
 
 ## 17 December 2026 — Beginner Paladin Skill 1 and deliberate approach (#934)
