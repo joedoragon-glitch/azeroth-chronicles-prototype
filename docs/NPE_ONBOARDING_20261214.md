@@ -1,5 +1,11 @@
 # New player experience — 14 December 2026
 
+## 20 December 2026 — owner-approved Captain narrative reconciliation (#974)
+
+The adventurer arrives with existing basic abilities. The introductory outing is a warm-up and exposure to Greenwood’s dangers, not the Captain teaching class skills. The Captain is a cautious local authority under the occupation, not an open rebel or replacement for captured specialists. His welcome, Rogue-specific companion advice, early-return discouragement, earned debrief on the occupation, company coordination, Recall acknowledgment, town services and camp offer follow Joel’s approved dialogue. English retains his wording with minor grammar and punctuation corrections; Spanish follows the current Writing Training profile and character voice. Keep UI-specific controls and mechanical probabilities in contextual guidance and the Skill Journal, not attributed to the Captain.
+
+First visit and incomplete warm-up use the existing Captain briefing and native skill-form facts. Only both actual normal and charged receipts allow the completed-outing debrief; early Recall still counts and does not fabricate a combat debrief. Legacy Recall-first saves do not replay the new-game sequence. Rogue keeps lawful Charm and existing recovery/active-companion conditions. The Captain’s camp subsidy, future price, site, tour, skip options, controls, quest IDs, native receipts and v4 save schema are unchanged. Specialist rescue remains required for new abilities and advanced services. The journal guides the warm-up and return, rather than claiming the Captain teaches combat or Recall. Earlier descriptions of the Captain as setting combat lessons are historical.
+
 [Merged #965](DEVELOPMENT_STATE.md) includes the #964 lessons below. Dev.316 already includes the map and field controls. Use main for further work. Preserve the three v4 quest IDs. The gathering lesson remains conditional on first eligible use, so it need not precede primary quest guidance.
 
 ## Skip tutorial · 19 December 2026 · #964 in merged #965
@@ -20,7 +26,7 @@ Reuse quest-tutorial-board, including the existing map, route and book credit. E
 
 The phone lesson distinguishes steering by dragging on the left, tapping a villager to approach and interact, and holding open ground for 350 ms before releasing to walk. A brief ground tap leaves movement alone. The Captain hint distinguishes remote taps from nearby Interact. With touch travel disabled, teach steering and nearby Interact only. The enemy tap and hold rules remain unchanged.
 
-## First Barracks at the Millhaven bend · 19 December 2026 · unpublished candidate
+## First Barracks at the Millhaven bend · 19 December 2026 · shipped in #965
 
 In dev.316 the ordinary placement search could find a legal plot from the Captain's position. For the active guided assignment only, the hero must reach the bend across the creek before North Bridge (within 165 units of 1330,1000). The actual foundation must also fit a clearing beside the bend and pass normal road, terrain, obstacle and route checks. The ordinary search cannot substitute a town plot or a dungeon camp during this step.
 
