@@ -10,7 +10,7 @@ The immutable transient envelope contains `skillId` (equal to `identity.id`), st
 
 | Stage | Sound decision |
 | --- | --- |
-| windup | Dangerous casts share the critical two-pulse warning, duck and priority 3. Non-damage summon casts use quiet material preparation, without a damage warning. |
+| windup | Dangerous casts share one priority 3 air intake and duck with a two-second minimum gap. Cargo retains separate preparation. Non-damage summon casts use quiet material preparation, without a damage warning. |
 | release | Actual resolution always sounds, even on a miss. Material/action release with an important actor's short motif. |
 | travel / linger | Deliberately silent: reuse release and first contact; never emit per-frame sounds. |
 | impact | Material contact only for a real victim or projectile obstruction. Footprint-only visual payoff and summons are deliberately silent. |
@@ -23,7 +23,7 @@ The opening captain summon now correctly uses `captain/<profile>/phase`, rather 
 
 ## Sound production
 
-Thirty short original mono WAVs (24 shared material release/impact pairs, one critical warning, two hero steel cues and three companion specials) are registered in the existing manifest. These are deterministic authored synthesis recordings, not third-party field recordings or model-generated sounds. `tools/audio/sfx-book.json` and `render-sfx.py` retain their recipe lineage and reusable guides; `sfx-measurements.json` records peak/RMS/edge measurements. Materials cover steel, claw, bone, stone, wet, arrow, spectral, ash, holy, arcane, root and dust.
+Thirty short original mono WAVs (24 shared material release/impact pairs, one critical warning, two hero steel cues and three companion specials) are registered in the existing manifest. The warning uses the owner-selected generated air intake in #991. The other 29 use deterministic authored synthesis. `tools/audio/sfx-book.json` and `render-sfx.py` retain their recipe lineage and reusable guides; `sfx-measurements.json` records peak/RMS/edge measurements. Materials cover steel, claw, bone, stone, wet, arrow, spectral, ash, holy, arcane, root and dust.
 
 Recorded shared textures retain live creature/faction and signature accents. Boss grandeur comes from recognizable local motifs and action timing, rather than duration or added loudness. The earliest cold/missing/corrupt recording uses immediate procedural recovery and warms a later occurrence, without replaying stale attacks. New recorded SFX use the existing hashes, provenance, bounded fetching/decoding, source priorities and offline cache inventory.
 

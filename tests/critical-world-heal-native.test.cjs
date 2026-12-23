@@ -61,8 +61,8 @@ for(const level of [1,2,3]){
   assert.equal(counter.count(),1,'no per-tick RNG');
   a.g.advanceEnemySupportHeal(a.ally,5);
   b.g.advanceEnemySupportHeal(b.ally,5);
-  near(a.ally.hp,a.ally.maxHp,'original full ordinary recovery');
-  near(b.ally.hp,b.ally.maxHp,'critical cannot overheal');
+  near(a.ally.hp,850,'ordinary treatment restores 75% of the initial deficit');
+  near(b.ally.hp,850,'critical accelerates the same treatment');
   assert.equal(b.ally.supportHeal,undefined,'same completion cleanup');
 }
 {

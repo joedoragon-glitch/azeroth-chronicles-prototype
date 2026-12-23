@@ -1,5 +1,9 @@
 # Skill Block — player learning and presentation design contract
 
+> **23 December 2026 · #992 playtest.** The current [Skill Block rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992) supersede the historical full-negation wording, examples and draft status below. A block prevents 75% of damage and all linked effects. Existing block probabilities remain unchanged, including the night bonus for active pets and Charmed monsters. Keep Blocked! / ¡Bloqueado! in both renderers.
+
+## Historical November record
+
 **Game:** So I Became the Dark Lord's Problem (SIBDLP)  
 **Owner approval:** 3 November 2026 — game-design direction and phased implementation approach approved.  
 **Status:** Approved design, implementation complete on continuing draft PR #772, and **17/17 selected focused suites plus targeted desktop/phone-emulated browser checks passed** on source commit `ef75f708d34e782e8f7d5ccd70f2685d52556841` (3 November 2026). **Not merged, deployed, or physical-device verified**; owner approval required for those gates.  

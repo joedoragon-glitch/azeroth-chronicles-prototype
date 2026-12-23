@@ -51,7 +51,7 @@ for (const [healerAggro, targetAggro] of [[false, false], [false, true], [true, 
   assert(patient.supportHeal.allowIdle, 'ordinary-only effect survives idle state');
   near(healer.supportHealCd, 7, 'new support cooldown');
   for (let n = 0; n < 50; n++) step(0.1);
-  near(patient.hp, patient.maxHp, 'complete ordinary recovery in five seconds');
+  near(patient.hp, 850, '75% of the original wound in five seconds');
   assert(!patient.supportHeal, 'healing pulse retires after completing');
   if (!healerAggro && !targetAggro) assert(!healer.aggro, 'triage does not itself provoke the healer');
   cases++;
@@ -64,7 +64,7 @@ for (const [healerAggro, targetAggro] of [[false, false], [false, true], [true, 
   const ally = mob('skeleton', 330, { hp: 990 });
   step();
   assert(ally.supportHeal, 'ordinary cross-species triage does not require severe injury');
-  near(ally.supportHeal.remaining + ally.hp - 990, 10, 'cast budget accounts for first real healing pulse');
+  near(ally.supportHeal.remaining + ally.hp - 990, 7.5, 'cast budget accounts for first real healing pulse');
   cases++;
 }
 {
@@ -135,7 +135,7 @@ for (const kind of ['boss', 'captain']) {
   }
   cases++;
 }
-// The existing no-heal safeguards still win over the ordinary full recovery.
+// The existing no-heal safeguards still win over the ordinary recovery.
 for (const gate of ['cooldown', 'silence', 'line', 'neutral', 'returning', 'dead', 'already-healing']) {
   const { g, mob } = scene();
   const healer = mob('goblin', 300, { ranged: true });
@@ -167,4 +167,4 @@ for (const gate of ['cooldown', 'silence', 'line', 'neutral', 'returning', 'dead
   assert(save.zones[save.zone].enemies.every(u => !u.supportHeal && !u.supportHealCd));
   cases++;
 }
-console.log('PASS ' + cases + ' cross-species enemy healing cases: idle pulses, live approach, combat variants, complete recovery, leader budgets and safeguards');
+console.log('PASS ' + cases + ' cross-species enemy healing cases: idle pulses, live approach, combat variants, 75% recovery, leader budgets and safeguards');

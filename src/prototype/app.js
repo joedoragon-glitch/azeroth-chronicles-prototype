@@ -1547,7 +1547,7 @@
     'Jump range': 'Alcance de cada salto',
     'Jump to the nearest new foe visible from the previous target.':
       'Salta al enemigo más cercano aún sin alcanzar que sea visible desde el objetivo anterior.',
-    'A block negates that hit. The blocker takes the hits meant for other reachable enemies.': 'El bloqueo anula ese golpe. Quien bloquea recibe los golpes destinados a los demás enemigos al alcance.',
+    'A block reduces that hit’s damage by 75% and stops its effects. The blocker takes the hits meant for other reachable enemies.': 'El bloqueo reduce un 75 % el daño de ese golpe e impide sus efectos. Quien bloquea recibe los golpes destinados a los demás enemigos al alcance.',
     'Chainstorm: hit harder and jump farther. In Waterball, the two forms become Razor Current and Abyssal Torrent.':
       'Tormenta de Cadenas: golpea más fuerte y salta más lejos. En Bola de Agua, las dos formas se convierten en Corriente Cortante y Torrente Abisal.',
     'Move, attack and cast inside Waterball. Damage and Concussion cannot interrupt preparation. Both chains become water jets.':
@@ -2020,6 +2020,7 @@
     if (piece === 'Captive freed') return 'Rescate completado';
     if (piece.endsWith(' still captive'))
       return 'Pendiente de rescate: ' + piece.split(' still captive')[0].split(' the ')[0];
+    if (piece === 'clear courtyard guardians') return 'Derrota a los guardianes del patio.';
     if (piece === 'clear the field dungeon guardians') return 'Derrota a los guardianes de la mazmorra.';
     if (/^Specialists rescued · /.test(piece))
       return piece
@@ -2047,6 +2048,8 @@
       return 'BASE DE CAMPO · ' + tr(value.slice('FIELD BASE · '.length));
     if (value.startsWith('TUTORIAL · '))
       return 'TUTORIAL · ' + tr(value.slice('TUTORIAL · '.length));
+    if (value === "Recover 2 caches from Scornfang's Treasury; clear courtyard guardians") return 'Derrota a los guardianes del patio y recupera 2 escondites del tesoro de Scornfang.';
+    if (value === 'Clear the courtyard guardians to enter the Treasury.') return 'Derrota a los guardianes del patio para entrar al tesoro.';
     if (chronicleTranslations.has(value)) return chronicleTranslations.get(value);
     if (narrativeTranslations.has(value)) return narrativeTranslations.get(value);
     // Archive answers can append live, rule-derived figures to an approved

@@ -1352,14 +1352,12 @@
         // Preserve the existing world-RNG ash check before the independent
         // skill-evasion stream so missed ash contacts do not consume Dodge.
         if (this.ashMovementFactor(origin) < 1 && this.random() < 0.35) return false;
-        if (!options?.automaticBasic && !options?.chainIntercept && this.skillBlocks(e, options?.skillShape, {
-          source, criticalExecution: options?.criticalExecution,
-        })) {
-          if (options?.chainContact) options.chainContact.blocked = true;
-          return false;
-        }
+        // Return value admits linked effects. Blocked hits still pay reduced HP damage.
+        const blocked = !options?.automaticBasic && !options?.chainIntercept &&
+          this.skillBlocks(e, options?.skillShape, { source, criticalExecution: options?.criticalExecution });
+        if (blocked && options?.chainContact) options.chainContact.blocked = true;
         // A control contact can land without another hit, damage proc or reward.
-        if (e.hpTarget === 0) return true;
+        if (e.hpTarget === 0) return !blocked;
         // Released projectiles retain their Weaken factor; other hits sample at
         // contact. Terrain impact commits final HP directly.
         amount = this.effectiveDamage(origin, amount, options?.projectileWeakenFactor);
@@ -1417,7 +1415,7 @@
           // interrupts healing without negating that hit.
           const facing = e.secondWindFacing || 0,
             angle = Math.atan2(origin.y - e.y, origin.x - e.x);
-          if (Math.cos(angle - facing) < -0.5) e.secondWindCancelled = true;
+          if (!blocked && Math.cos(angle - facing) < -0.5) e.secondWindCancelled = true;
           if (!piercing) amount *= R.bossRecovery.darklord.damageMultiplier;
         }
         if (
@@ -1444,9 +1442,10 @@
         if (!piercing) amount = this.tacticalCompressDamage(e, amount);
         if (!options?.impactDamage) {
           const factor = this.slowDamageFactor(origin, options?.criticalExecution);
-          if (factor === 0 && amount > 0) return true; // legal contact still delivers control
+          if (factor === 0 && amount > 0) return !blocked; // legal contact still delivers control
           amount *= factor;
         }
+        if (blocked) amount *= 1 - R.skillBlock.damageReduction;
         // Existing Royal Tax shields absorb first. A hit wholly stopped by
         // that shield does NOT count as another qualifying taxation hit.
         // A newly earned shield starts protecting only AFTER its triggering hit.
@@ -1509,8 +1508,9 @@
         if (source === 'hero' && options?.automaticBasic && !options?.area &&
             options?.rogueCharmZone === this.zoneId && actualDamage > 0 &&
             this.rogueCharmAttempt(e, actualDamage, options.rogueCharmZone)) return true;
-        if (options?.knockbackReceipt) options.knockbackReceipt.damage = actualDamage;
-        return this.commitEnemyHpDamage(e, amount, source, origin, options);
+        if (!blocked && options?.knockbackReceipt) options.knockbackReceipt.damage = actualDamage;
+        const damaged = this.commitEnemyHpDamage(e, amount, source, origin, options);
+        return damaged && !blocked;
       }
       commitEnemyHpDamage(e, amount, source, origin, options = null) {
         const actualDamage = Math.max(0, Math.min(this.targetHp(e), amount));
@@ -1605,15 +1605,16 @@
         skillBlock = null, impactDamage = false) {
         if (skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = 0;
         if (this.peace || u.hp <= 0 || (u.immune || 0) > 0) return false;
-        if (skillBlock && this.skillBlocks(u, skillBlock.shape, {
+        // Jaw Snap decides its grab before entering this shared damage path.
+        const blocked = skillBlock?.alreadyBlocked || (skillBlock && this.skillBlocks(u, skillBlock.shape, {
           source: rangedSourceId, criticalExecution: skillBlock.criticalExecution,
-        })) return false;
+        }));
         // Real two-second Endure window, class-only and never granted to pets.
         if (u === this.hero && u.class === 'rogue' && (u.rogueEndureUntil || 0) > this.s.time)
           return false;
         // Preserve immunity and block above, but never overwrite a fatal hit,
         // trigger lifesteal or interrupt a charge through additional damage.
-        if (u.hpTarget === 0) return !!skillBlock?.control;
+        if (u.hpTarget === 0) return !blocked && !!skillBlock?.control;
         // Real source IDs also cover melee now. Passive bonuses never apply to
         // environment hazards, reflected damage, or unrelated named species.
         const attacker = rangedSourceId
@@ -1640,11 +1641,12 @@
         if (!(mitigated > 0)) return false;
         if (!impactDamage) {
           mitigated *= this.slowDamageFactor(attacker, skillBlock?.criticalExecution);
-          if (!mitigated) return true;
+          if (!mitigated) return !blocked;
         }
+        if (blocked) mitigated *= 1 - R.skillBlock.damageReduction;
         u.hpTarget = Math.max(0, oldHp - mitigated);
         const lostHp = Math.max(0, oldHp - u.hpTarget);
-        if (skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = lostHp;
+        if (!blocked && skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = lostHp;
         if (impactDamage && lostHp > 0) {
           this.effects.push({ type: 'hit', x: u.x, y: u.y, amount: lostHp });
           this.event('impactDamage', { x: u.x, y: u.y, target: u === this.hero ? 'hero' : u.id, amount: lostHp });
@@ -1656,6 +1658,10 @@
           this._fatalHits.set(u, { source: rangedSourceId, damage: mitigated, hpBefore: oldHp });
         }
         if (u === this.hero) this.recordDeveloperDamage('incoming', mitigated);
+        if (blocked) {
+          this.event('hurt', { x: u.x, y: u.y, target: u.id });
+          return false; // No attached status, displacement or life siphon.
+        }
         if (R.resourceMode.manaEnabled && u === this.hero && manaDrain > 0)
           this.drainMana(u, this.worldSecondary(skillBlock?.criticalExecution, manaDrain, 'damage'));
         // All life-steal uses actual HP lost after armor, immunity and overkill.

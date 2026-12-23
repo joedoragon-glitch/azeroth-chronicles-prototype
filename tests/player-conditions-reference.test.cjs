@@ -16,6 +16,8 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   assert.deepEqual(shelf.topics, topics, 'Archive and short reference use the same definitions');
   const block = topics.find((t) => t[0] === 'Skill Block');
   assert.equal(topics.filter((t) => t[0] === 'Skill Block').length, 1);
+  assert(block[1].includes('75%') && block[2].includes('75%'));
+  for (const entry of block.slice(1)) assert(Archive.translateArchive(entry).includes("75 %"));
   assert(block[1].includes('Each target in an area attack checks separately'));
   assert(block[1].includes('Critical skill hits cannot be blocked'));
   assert(!block[1].includes('20%'), 'short guide never forces advanced figures');
@@ -41,12 +43,11 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   assert(night[2].includes('Resting monsters keep boosted statistics'),
     'night reference distinguishes reserves from active block recipients');
   const slow = topics.find((t) => t[0] === 'Slow');
-  assert(slow[1].includes('skill cooldowns') &&
-    slow[1].includes('Repeated Slow hits') &&
-    slow[1].includes('lasting cooldown debt'));
-  assert(slow[2].includes('65%') && slow[2].includes('85%') && slow[2].includes('40%'));
+  assert(slow[1].includes('10% less damage') && slow[1].includes('cooldowns run normally'));
+  const dizzy = topics.find(t => t[0] === 'Dizzy');
+  for (const figure of ['65%', '85%', '35%', '15%']) assert(dizzy[2].includes(figure));
   const silence = topics.find((t) => t[0] === 'Silence');
-  assert(silence[1].includes('you and companions') && silence[1].includes('ordinary attacks'));
+  assert(silence[1].includes('Mage and companions') && silence[1].includes('ordinary attacks'));
   assert(silence[2].includes('warnings') || silence[2].includes('warned specials'));
   const interruption = topics.find((t) => t[0] === 'Interrupted charges');
   for (const number of ['0.65', '7%', '6 HP', '0.5']) assert(interruption[2].includes(number));
@@ -55,12 +56,12 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     topics.find((t) => t[0] === 'Shields, wards and immunity')[2].includes('No class’s Skill 8'),
   );
   const healing = topics.find((t) => t[0] === 'Healing in battle')[2];
-  assert(healing.includes('ordinary patient') &&
-    healing.includes('full heal measured from wounds') &&
-    healing.includes('per-healer leader interval'),
-    'current Keeper guide distinguishes full ordinary treatment from leader healing');
+  assert(healing.includes('75% of the HP') && healing.includes('half their missing HP') &&
+    healing.includes('5% of maximum HP') && healing.includes('10% of each recipient'));
   let opened;
+  let language = 'en';
   const menus = Menus.create({
+    getLanguage: () => language,
     getGame: () => g,
     Campaign: C,
     D: C.data,
@@ -76,18 +77,19 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   menus.skillBook();
   opened.actions.find((a) => a.label === 'Combat conditions').action();
   assert.equal(opened.title, 'Combat conditions');
-  assert(!opened.description.includes('65%'), 'figures are not forced into the quick list');
-  for (const [name, brief, figures] of topics) {
-    const item = opened.actions.find((a) => a.label === name);
-    assert(item);
-    item.action();
-    assert.equal(opened.description, brief, 'each selected quick topic stays concise');
-    assert.notEqual(opened.description, figures, 'detailed rules belong at the Keeper');
-    assert.equal(opened.actions.length, 0, 'quick topic is read-only');
+  for (const lang of ['en', 'es']) {
+    language = lang;
+    if (lang === 'es') opened.actions.find(a => a.label === 'Combat conditions').action();
+    const sections = opened.description.sections;
+    assert(sections.length > 1 && sections.every(s => s.title && s.text));
+    assert(!JSON.stringify(sections).includes('65%'));
+    const entry = sections.find(s => s.title.includes(lang === 'es' ? 'Bloqueo de habilidades' : 'Skill Block'));
+    assert(entry.text.includes(lang === 'es' ? '75 %' : '75%'));
+    assert.equal(opened.actions.length, 0);
     opened.back();
+    assert.equal(opened.title, 'Skill journal');
   }
-  opened.back();
-  assert.equal(opened.title, 'Skill journal', 'Back returns to the actual parent');
+  language = 'en';
   assert.deepEqual(g.snapshot(), before);
   assert.equal(JSON.stringify(g.effects), effects, 'learning never produces combat events');
   // The actual Keeper menu retains its original pact gate and two-step reading.
@@ -115,14 +117,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     g.keeperAvailable = oldAvailable;
   }
 }
-const alteredRules = {
-  ...C.rules,
-  cooldownBalance: {
-    ...C.rules.cooldownBalance,
-    slowRecoveryMultiplier: 0.5,
-    enemySlowRecoveryMultiplier: 0.75,
-  },
-};
+const alteredRules = { ...C.rules };
 alteredRules.skillBlock = {
   ...C.rules.skillBlock,
   enemySingle: 0.1775,
@@ -140,12 +135,9 @@ const retunedNight = Archive.conditionTopics(alteredRules)
   .find((topic) => topic[0] === 'Monsters after dark')[2];
 for (const figure of ['+7.5 percentage points', '30.5% and area skills at 41.5%'])
   assert(retunedNight.includes(figure), 'night help follows live Block tuning: ' + figure);
-const figures = Archive.conditionTopics(alteredRules).find((t) => t[0] === 'Slow')[2];
-assert(figures.includes('50%') && figures.includes('75%'), 'figures read live rules');
 const appHelp = fs.readFileSync(require.resolve('../src/prototype/app.js'), 'utf8');
 assert(appHelp.includes('red means an obstructed shot, not Skill Block'));
 assert(appHelp.includes('rojo indica un disparo obstruido, no bloqueo de habilidades'));
-assert(appHelp.includes("menu?.title === 'Skill Block'"), 'quick topic uses Archive localization');
 console.log(
   'PASS concise shared condition guide, optional Archive detail, live rules and read-only navigation',
 );

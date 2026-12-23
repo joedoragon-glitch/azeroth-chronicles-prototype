@@ -350,12 +350,12 @@ for (const rank of [1, 4, 8])
         assert(g.cast(6, e.id, charged));
         assert(!e.dizzy && !e.dizzyStacks, "Redesigned Mage Skill 6 never inflicts Dizzy");
         if (charged) {
-          near(before - g.targetHp(e), damage);
+          near(before - g.targetHp(e), g.enemyDamageAfterArmor(e, damage));
           near(metric(true, 'antiHeal'), 30 + 10 * (rank - 1));
           near(metric(true, 'dot'), 5 + 3 * (rank - 1) / 7);
           assert(g.rogueEnemyWithered(e));
         } else {
-          near(before - g.targetHp(e), damage);
+          near(before - g.targetHp(e), g.enemyDamageAfterArmor(e, damage));
           near(g.hero.haste, 2 + 0.2 * (rank - 1));
           near(g.weakenState(e).until - g.s.time, duration);
           near(g.hero.x, e.x - 50);

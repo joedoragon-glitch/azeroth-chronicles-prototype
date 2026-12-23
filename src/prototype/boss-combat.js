@@ -2858,6 +2858,11 @@
                   );
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
+            if (!landed && u === jawVictim) {
+              // No grab or roll ticks on block. Pay the reduced bite once.
+              this.hitParty(u, this.weakenedEnemyDamage(e) * a.coefficient, 0, e.id, false,
+                { alreadyBlocked: true, criticalExecution: a.criticalExecution });
+            }
             if (landed && u === jawVictim) {
               // Exactly one jaw victim, then three evenly spaced roll impacts.
               e.deathRoll = {

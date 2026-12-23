@@ -51,7 +51,7 @@ for (const charged of [false, true]) {
   assert(g.cast(7,foes[0].id,charged));
   const fx = g.effects.find(f=>f.slot===7 && f.chain);
   assert.deepEqual(fx.chain.map(p=>p.target),foes.slice(0,n).map(e=>e.id));
-  foes.forEach((e,i)=>near(100000-g.targetHp(e),values[i]*power));
+  foes.forEach((e,i)=>near(100000-g.targetHp(e),values[i] ? g.enemyDamageAfterArmor(e, values[i]*power) : 0));
 }
 {
   const {g,e}=arena();
@@ -104,10 +104,12 @@ for (const charged of [false, true]) {
     assert(g.effects.some(f => f.type === 'skillBlocked' && f.target === foes[stop].id));
     assert(foes.slice(0, stop).every(e => g.targetHp(e) < 100000));
     const coefficients = charged ? [9, 6, 4, 4, 4] : [6.5, 4.5, 3];
-    const remaining = coefficients.slice(stop + 1).map(n => n * g.power());
+    const remaining = coefficients.slice(stop).map((n, index) =>
+      g.enemyDamageAfterArmor(foes[stop], n * g.power()) * (index ? 1 : 0.25));
     near(100000 - g.targetHp(foes[stop]), remaining.reduce((a,b) => a + b, 0));
-    assert.deepEqual(g.effects.filter(f => f.type === 'hit' && f.x === foes[stop].x)
-      .map(f => f.amount), remaining);
+    const impacts = g.effects.filter(f => f.type === 'hit' && f.x === foes[stop].x);
+    assert.equal(impacts.length, remaining.length);
+    impacts.forEach((hit, i) => near(hit.amount, remaining[i]));
     assert(foes.slice(stop + 1).every(e => g.targetHp(e) === 100000 && !e.aggro));
     const visual = Visuals.queue(g.effects, g, []).find(f => f.stage === 'chain');
     assert.deepEqual(visual.chain, fx.chain);
@@ -130,10 +132,11 @@ for (const scenario of ['alone', 'pair', 'gap', 'protected', 'partial', 'lethal'
   assert(g.cast(7, foes[0].id, true, g.chargedEncounterSnapshot()));
   const last = g.effects.find(f => f.slot === 7 && f.chain).chain.at(-1);
   assert.equal(last.target, blocker.id);
-  assert.equal(last.intercepted, scenario === 'partial' ? 2 : scenario === 'lethal' ? 1 : 0);
+  assert.equal(last.intercepted, scenario === 'partial' ? 2 : 0);
   assert(foes.slice(2).every(e => g.targetHp(e) === 100000 && !e.aggro));
   if (scenario === 'lethal') assert.equal(g.targetHp(blocker), 0);
-  else near(100000 - g.targetHp(blocker), last.intercepted * 4 * g.power());
+  else near(100000 - g.targetHp(blocker), 0.25 * g.enemyDamageAfterArmor(blocker, (count === 1 ? 9 : 6) * g.power()) +
+    last.intercepted * g.enemyDamageAfterArmor(blocker, 4 * g.power()));
 }
 // A dash hits a moving target, never the lane behind the Mage.
 {
@@ -156,7 +159,7 @@ for (const scenario of ['alone', 'pair', 'gap', 'protected', 'partial', 'lethal'
   near(g.hero.x,1350);
   near(g.hero.haste,3.4);
   for(const foe of victims){
-    near(100000-g.targetHp(foe),damage);
+    near(100000-g.targetHp(foe),g.enemyDamageAfterArmor(foe, damage));
     assert(!foe.telegraph);
     near(g.weakenState(foe).fraction,0.1);
     near(g.weakenState(foe).until-g.s.time,6.5);
@@ -657,7 +660,7 @@ for (const slot of [2, 4, 5, 7]) {
   const area = g.effects.find(f => f.type === 'chargedArea' && f.slot === slot);
   assert(area && area.hits === 1);
   assert(g.effects.some(f => f.type === 'skillBlocked' && f.target === e.id));
-  assert.equal(e.hp, primaryHp);
+  assert(g.targetHp(e) < primaryHp, "blocked primary still takes partial damage");
   assert(g.targetHp(other) < initial);
   if (slot === 2) {
     assert(!g.effects.some(f => f.type === 'melee' && f.target === e.id));

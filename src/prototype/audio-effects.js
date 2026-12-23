@@ -692,9 +692,11 @@
         )
           return;
         if (type === 'warning') {
-          if (now - this.lastWarning < 0.35) return;
-          this.lastWarning = now;
-          this.duck();
+          if (!this.claimCastWarning(now)) return;
+          if (!this.playSoundEvent('effect.warning', e) &&
+              !this.playSoundEvent('effect.enemyWindup', { ...e, dangerous: true }))
+            this.castIntake(now);
+          return;
         }
         if (kind === 'skillBlocked') {
           if (!this.allowSfx(kind, now, 0.1)) return;
@@ -1001,7 +1003,7 @@
             n,
             now + i * 0.09,
             type === 'peace' ? 0.8 : 0.2,
-            type === 'warning' ? 0.08 : 0.035,
+            0.035,
             'sine',
             'effects',
           ),
