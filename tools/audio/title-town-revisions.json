@@ -1,0 +1,23 @@
+{
+  "millhaven-chamber": {
+    "previous": "11a6aeb67001e5d1deb2b4aa0c04af39f6a922d5ce104c0edf88990d73e3373d",
+    "sha256": "7dae406e989a4e563f096956d48aa1143d2744c1618b4154556b95e05df4e5c4",
+    "approvedFile": "Millhaven-Day.mp3",
+    "bars": 24,
+    "bpm": 92
+  },
+  "millhaven-night": {
+    "previous": null,
+    "sha256": "1b3c24556df9baa0e308f3b4b72745c235ce188e24a01220863b6e2b9f8677cf",
+    "approvedFile": "Millhaven-Night.mp3",
+    "bars": 16,
+    "bpm": 68
+  },
+  "title": {
+    "previous": "cd6dcd7070252960896e1b243d159bdb5c7ecbd70477a70216d0f78519865370",
+    "sha256": "1b204e958ea384ffe3188d92812e474bb757d329cebe76236aff5d1c7adf62f9",
+    "approvedFile": "The-Unfinished-Road.mp3",
+    "bars": 16,
+    "bpm": 80
+  }
+}

@@ -1,5 +1,9 @@
 # Soundtrack and sound identity — living creative reference
 
+## Title and Millhaven music · #972 · dev.329 draft
+
+The owner approved the [three exact recordings](../tools/audio/title-town-revisions.json) for integration. The title uses the approved 80 BPM piano arrangement of *The Unfinished Road*. Before liberation, calm outdoor Millhaven uses `millhaven-chamber` by day and `millhaven-night` at night. Both masters include the reviewed attenuation. Ordinary town crossings fade over 3.2 seconds. Combat, estate, liberation and the original synth fallback retain priority under their existing conditions. Candidate B and the original Phase 6 title are historical. Keep the reviewed MP3s when regenerating older scores. No publication or physical-device acceptance is implied.
+
 ## Combat sound and visual timing · [#969](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/969) · dev.328 candidate
 
 ### Second artistic pass
@@ -10,7 +14,7 @@ Web Audio layers one cached mono gesture over the existing recording or fallback
 
 ### Timing
 
-The following applies to the encounter effects candidate. Keep the danger warning audible over the attack itself. A release can miss. Give ground effects their own sound and reserve victim contact for confirmed hits. Hidden preparations retain audio without revealing a location.
+Keep the danger warning audible over the attack itself. A release can miss. Give ground effects their own sound and reserve victim contact for confirmed hits. Hidden preparations retain audio without revealing a location.
 
 | Combat event | Visual and sound treatment |
 | --- | --- |
@@ -28,11 +32,11 @@ Candidate B (Fuller) is the accepted revision of *Thorn Underfoot*. The original
 
 ## Greenwood outdoor score · 17 December 2026 · dev.306 published
 
-The owner approved the six-step revision following the Millhaven listening audit. Q01 A and Q11 still govern the story. Keep the warmth of the inhabited Vale, allow some tension near patrolled estates and reserve fragile relief for global peace. The approved town master remains byte-identical. The owner personally listened to and approved the four exact arrangements for v0.9.2 on 17 December 2026. Further artistic refinement is deferred. dev.306 was published; Thornfang feedback prompted the separate revision above. Device acceptance of the outdoor score is separate. The catalogue counts and production status in dated historical sections below refer to those earlier releases; the current candidate contains 148 recordings.
+The owner approved the six-step revision following the Millhaven listening audit. Q01 A and Q11 still govern the story. Keep the warmth of the inhabited Vale, allow some tension near patrolled estates and reserve fragile relief for global peace. The unchanged town master in dev.306 is superseded by the day and night arrangements in #972. The owner personally listened to and approved the four exact arrangements for v0.9.2 on 17 December 2026. Further artistic refinement is deferred. dev.306 was published; Thornfang feedback prompted the separate revision above. Device acceptance of the outdoor score is separate. The catalogue counts and production status in dated historical sections below refer to those earlier releases; the #972 candidate contains 149 recordings.
 
 | Where | Musical intent and current source |
 | --- | --- |
-| Peaceful Millhaven, either hour | [Candidate B](../tools/audio/MILLHAVEN_REMAKE_LISTENING_STUDIES.md) retains its 32-bar minor arpeggios. The original synthesizer is a fallback. |
+| Calm Millhaven before liberation | Day uses the 24-bar recording at 92 BPM. Night uses the 16-bar recording at 68 BPM. Both retain the original synthesizer as a fallback. |
 | Sunlit roads | Flute carries the C–D–E–G greeting over guitar, harp and quiet cello. Shared open fifths ease the move from town into the major theme. |
 | Roads at night | Piano recalls the same greeting. The flute answers later and a quiet pulse continues through the rests. |
 | Nearby encounter | Low guitar and changing drum accents follow the underlying harmony. Leave room for warning sounds and one clear upper melody. |
@@ -43,7 +47,7 @@ The [new score](../tools/audio/greenwood.py) owns the four changed performances.
 
 ### Superseded Greenwood routing decisions
 
-These dated decisions explain earlier builds. Candidate B and the table above govern this branch.
+These dated decisions explain earlier builds. Use the table above and the #972 revision ledger for this branch.
 
 
 **Historical placement correction (2 November 2026, #768):** The **classic original live-synthesized Greenwood theme** belongs only within the current expanded Millhaven civic/residential footprint. Existing recorded **`place-vale` — *Orchard Roads*** begins when the hero leaves that real town footprint for ordinary fields and rural roads. The already relocated recorded **`settlement-vale` — *Orchard Roads — hearths and neighbors*** remains restricted to the separate Forest Crypt/winter-retreat approach. The town's sound perimeter is calculated read-only from the current `settlement-major-*` civic homes and `greenwood-civic/homes/carpenter-*` parcels, not an obsolete radius from its tiny first version; Orchard Hamlet is excluded. Enter/exit margins around the live parcel hull prevent track flicker. Nearby combat, boss cues, title, global peace, other zones, master volume, and all saved campaigns keep their own precedence. The original synthesizer remains the game engine's existing source, not an exported or newly composed MP3. The game and listening room audio files are not rewritten. **CI/browser/real-phone checks and any merge or deployment must be recorded separately, never inferred from implementation.**
@@ -53,7 +57,7 @@ These dated decisions explain earlier builds. Candidate B and the table above go
 
 ## Published soundtrack and ongoing creative authority (31 October 2026)
 
-The 26-family musical design and 83 stable music IDs remain the creative authority. [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) integrated and [published](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774) **65 new performed/source-authored tracks** from Phases 3–6, without rewriting any of the **18 original Dark Crown recordings**. The **current dev.250** playable sound library, following separately merged environmental PR #744, contains **83 music + 34 ambience + 30 recorded effects = 147 assets**. The earlier dev.248 original soundtrack rollout had 131 assets; that number remains historical evidence only. All new music was structurally, codec, routing, real-browser and offline tested; [focused Chromium acceptance #41242212837](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242212837) passed. The solo owner **initially deferred** personal listening at the music release. On 31 October, the owner began listening around Millhaven and reported a perceived conflict between cheerful and ominous music, plus missing title playback; [draft audio patch #751](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/751) addresses the playback and dynamic mix, without rewriting the authored recordings. That first observation **does not grant a Keep/Revise verdict to any individual composition or verify a patched build on a real device**. Creative review remains independent of the completed soundtrack merge/release. The seven reserved Crown families are still a *future* focused creative extension, not part of the released replacements.
+The 26-family musical design remains the creative reference. The 83 music IDs below describe that release. [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) integrated and [published](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774) **65 new performed/source-authored tracks** from Phases 3–6, without rewriting any of the **18 original Dark Crown recordings**. The **current dev.250** playable sound library, following separately merged environmental PR #744, contains **83 music + 34 ambience + 30 recorded effects = 147 assets**. The earlier dev.248 original soundtrack rollout had 131 assets; that number remains historical evidence only. All new music was structurally, codec, routing, real-browser and offline tested; [focused Chromium acceptance #41242212837](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242212837) passed. The solo owner **initially deferred** personal listening at the music release. On 31 October, the owner began listening around Millhaven and reported a perceived conflict between cheerful and ominous music, plus missing title playback; [draft audio patch #751](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/751) addresses the playback and dynamic mix, without rewriting the authored recordings. That first observation **does not grant a Keep/Revise verdict to any individual composition or verify a patched build on a real device**. Creative review remains independent of the completed soundtrack merge/release. The seven reserved Crown families are still a *future* focused creative extension, not part of the released replacements.
 
 **Historical status notice:** Phase 2–7 checkpoint sections below preserve their own evidence, source defects, sequencing and provisional decisions. They must not be mistaken for live dev.248 status or new blocked-to-do items. For released integration and menu playback behavior read [Audio playback](AUDIO_PLAYBACK.md), [current development state](DEVELOPMENT_STATE.md) and [first-listening index](AUDIO_PHASE9_FIRST_LISTEN.md).
 
