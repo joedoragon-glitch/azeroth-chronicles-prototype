@@ -676,18 +676,20 @@
       'Tareas opcionales, exploración y recompensas adicionales.',
     'Meet the Captain, try Recall squad, then build your first Basic Barracks.':
       'Habla con el capitán, prueba Reagrupar y establece tu primer cuartel básico.',
-    'Meet the town Captain to learn about your Soldier and Ranger.':
-      'Habla con el capitán para conocer a tu Soldado y tu Ranger.',
-    'The Captain wants you to practice outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.':
-      'El capitán te pidió que practicaras fuera de Millhaven. Acércate a un monstruo y pulsa la primera habilidad. Los ataques automáticos no cuentan.',
-    'Practice the charged attack on a monster. Hold Skill 1 until it charges, then release it.':
-      'Prueba el ataque cargado con un monstruo. Mantén pulsada la primera habilidad hasta que se cargue y suéltala.',
-    'You have used both attacks. Return to the Captain in Millhaven to learn Recall.':
-      'Ya probaste ambos ataques. Vuelve a hablar con el capitán en Millhaven para aprender a reagrupar a tus compañeros.',
-    'Return to the Captain in Millhaven to learn how to establish your first Barracks.':
-      'Vuelve a hablar con el capitán en Millhaven para que te explique cómo construir tu primer cuartel.',
-    'Practice a normal attack outside town.': 'Practica el ataque normal fuera del pueblo.',
-    'Practice a charged attack outside town.': 'Practica el ataque cargado fuera del pueblo.',
+    'Meet the town Captain to find out what is happening in Greenwood.':
+      'Habla con el capitán para averiguar qué está pasando en Greenwood.',
+    'Warm up outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.':
+      'Calienta un poco fuera de Millhaven. Acércate a un monstruo y pulsa la primera habilidad. Los ataques automáticos no cuentan.',
+    'Use your charged attack on a monster. Hold Skill 1 until it charges, then release it.':
+      'Usa tu ataque cargado contra un monstruo. Mantén pulsada la primera habilidad hasta que se cargue y suéltala.',
+    'You have used both attacks. Return to the Captain in Millhaven.':
+      'Ya usaste ambos ataques. Vuelve a ver al capitán en Millhaven.',
+    'Return to the Captain in Millhaven for camp supplies.':
+      'Vuelve a ver al capitán en Millhaven para buscar el equipo de campaña.',
+    'Use a normal attack outside town.':
+      'Usa el ataque normal fuera del pueblo.',
+    'Use a charged attack outside town.':
+      'Usa el ataque cargado fuera del pueblo.',
     'Return to the Captain.': 'Regresa a ver al capitán.',
     'Use Recall to bring your companions back. They defend you for five seconds. Use Recall again to end the order early.':
       'Pulsa Reagrupar para llamar a tus compañeros. Te defenderán durante cinco segundos. Si quieres cancelar la orden antes, vuelve a pulsar Reagrupar.',
@@ -822,8 +824,8 @@
       'Cuartel → Operaciones → Recoger recursos: envía a tus compañeros disponibles.',
     'Escort your workers and recover their cargo as crowns at Town Supplies.':
       'Escolta a tus compañeros y recoge su carga como coronas en Suministros del pueblo.',
-    'Meet the Captain: Rogues Charm monsters rather than hire Soldiers and Rangers.':
-      'Habla con el capitán: las Pícaras encantan monstruos en vez de contratar Soldados y Rangers.',
+    'Meet the Captain: look for a companion among the local monsters.':
+      'Habla con el capitán: busca un compañero entre los monstruos de la región.',
     'Charm an eligible monster with Rogue automatic attacks; you begin alone.':
       'Encanta un monstruo elegible con los ataques automáticos de la Pícara; empiezas sin compañeros.',
     'Construction in progress · keep an eligible companion assigned until complete':
@@ -3490,8 +3492,8 @@
       es ? 'Tu aventura comienza' : 'Your adventure begins',
       9,
       es
-        ? 'El Señor Oscuro ha capturado a los especialistas que entrenan y equipan a los aventureros. Rescátalos para hacerte más fuerte. Habla con el capitán de Greenwood.'
-        : 'The Dark Lord has captured the specialists who train and equip adventurers. Free them to grow stronger. Speak with the Captain of Greenwood.',
+        ? 'El Señor Oscuro ha capturado a los especialistas que ayudan a los aventureros a desarrollar sus habilidades y mejorar su equipo. Rescátalos para hacerte más fuerte. Busca al capitán de Millhaven.'
+        : 'The Dark Lord has taken captive the specialists who help adventurers develop their skills and improve their equipment. Free them to grow stronger. Seek out the Captain of Millhaven.',
       undefined,
       { tutorialArrival: true },
     );
@@ -3674,8 +3676,8 @@
       const nearby = npeNearbyHostiles();
       if (nearby.length || game.hero.class === 'rogue') markNpe('combatIntro');
       if (!nearby.length) return {
-        text: say('Find another monster to practice your skills.',
-          'Busca otro monstruo para practicar tus habilidades.'),
+        text: say('Find another monster to test your attacks against.',
+          'Busca otro monstruo contra el que usar tus ataques.'),
       };
       return {
         control: 'skill-1',
@@ -3692,7 +3694,7 @@
     }
     if (guidedSkillPractice(practice) && town) return {
       sequenceLesson: true,
-      text: say('Leave town to practice your skills.', 'Sal del pueblo para practicar tus habilidades.'),
+      text: say('Leave town and warm up.', 'Sal del pueblo a calentar un poco.'),
     };
     if (practice === 'return-captain')
       return { sequenceLesson: true,

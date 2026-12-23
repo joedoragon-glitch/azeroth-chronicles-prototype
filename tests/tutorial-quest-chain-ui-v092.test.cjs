@@ -141,11 +141,9 @@ for (const language of ['en', 'es']) {
         ? language === 'es' ? 'Encantamiento' : 'Charm'
         : language === 'es' ? 'Conoce a tu compañía' : 'Meet your company');
     const text = elements.get('modal-description').textContent;
-    const expected = language === 'es'
-      ? { paladin: 'Tu paladín combate', mage: 'Tu maga lanza',
-          ranger: 'Tu Ranger combate', rogue: 'Como Pícara' }[cls]
-      : { paladin: 'Your Paladin fights', mage: 'Your Mage casts',
-          ranger: 'Your Ranger fights', rogue: 'As a Rogue' }[cls];
+    const expected = cls === 'rogue'
+      ? language === 'es' ? '¿Has venido sola?' : 'You came here alone?'
+      : language === 'es' ? 'No pierdas de vista a tus compañeros' : 'Be mindful of your companions';
     assert(text.includes(expected), cls + '/' + language + ': class-aware Captain dialogue');
     assert(!text.includes('You begin alone'), 'old class-insensitive wording absent');
     assert.equal(game.questDefs()[0].objective.includes('Charm an eligible monster'),
@@ -162,8 +160,8 @@ for (const language of ['en', 'es']) {
   e.get('touch-interact-button').click();
   assert.equal(e.get('modal-title').textContent, t('Charm', 'Encantamiento'));
   const charmBriefing = e.get('modal-description').textContent;
-  assert(charmBriefing.includes(t('As a Rogue', 'Como Pícara')));
-  assert(charmBriefing.includes(t('12% chance', '12 % de probabilidad')));
+  assert(charmBriefing.includes(t('You came here alone?', '¿Has venido sola?')));
+  assert(!charmBriefing.includes('12% chance'), 'mechanical probability belongs to the Skill Journal');
   assert(!/Barracks|cuartel|Recall|Reagrupar|gather|recolectar/.test(charmBriefing));
   assert(!e.get('modal-description').textContent.includes('Soldier: close combat'));
   const firstCharm = e.get('modal-actions').children.find((b) =>
@@ -203,13 +201,13 @@ for (const language of ['en', 'es']) {
   s.Prototype.closeMenu();
   e.get('touch-interact-button').click();
   assert(e.get('modal-description').textContent.includes(
-    t('Your Rogue has a Charmed ally', 'Tu pícara tiene un aliado encantado')));
+    t('Be mindful of your companions', 'No pierdas de vista a tus compañeros')));
   const charmed = g.s.party.find((u) => g.isCharmedCompanion(u));
   charmed.hp = 0;
   s.Prototype.closeMenu();
   e.get('touch-interact-button').click();
   assert(e.get('modal-description').textContent.includes(
-    t('has already Charmed a monster', 'ya encantó a un monstruo')));
+    t('What happened to your companion?', '¿Qué le pasó a tu compañero?')));
   assert(e.get('modal-actions').children.some((b) =>
     b.textContent.startsWith(t('Recover or Charm a companion',
       'Recuperar o encantar a un compañero'))));
@@ -418,3 +416,34 @@ for (const mode of ['normal','nightmare']) {
   assert.equal(g.notices.filter(n => n.text === 'Monsters grow stronger at night.').length, mode === 'normal' ? 1 : 0);
 }
 console.log('PASS confirmed Captain skip, v4 resume and first sunset');
+
+// Guided dialogue is distinct from legacy Recall-first saves, and the actual
+// native receipts control the debrief. These are controlled routing fixtures;
+// real casts and Recall remain covered by the existing onboarding suites.
+for (const language of ['en', 'es']) {
+  const t = (en, es) => language === 'es' ? es : en;
+  for (const cls of ['paladin', 'mage', 'ranger']) {
+    const { scope, elements: e } = shell(language, cls);
+    const g = scope.Prototype.game;
+    Object.assign(g.s.discovered, {'npe:v1:enabled': true, 'npe:v1:guidedSequence': true});
+    const captain = g.zone().npcs.find(n => n.kind === 'recruiter');
+    const speak = () => {
+      scope.Prototype.closeMenu();
+      Object.assign(g.hero, {x: captain.x, y: captain.y});
+      e.get('touch-interact-button').click();
+      return e.get('modal-description').textContent;
+    };
+    assert(speak().includes(t('Keep quiet, you will get us in trouble', 'Habla bajo, nos vas a meter en problemas')));
+    assert(speak().includes(t('Back already?', '¿Ya de vuelta?')));
+    g.s.discovered['npe:v1:tap'] = true;
+    assert(speak().includes(t('Back already?', '¿Ya de vuelta?')));
+    g.s.discovered['npe:v1:charged'] = true;
+    const debrief = speak();
+    assert(debrief.includes(t('Half the region moved out, half the kingdom moved in', 'La mitad de la región se fue y la mitad del reino vino a instalarse aquí')));
+    assert(debrief.includes(t('Be mindful of your companions', 'No pierdas de vista a tus compañeros')));
+    assert(speak().includes(t('Be mindful of your companions', 'No pierdas de vista a tus compañeros')));
+    assert(!e.get('modal-description').textContent.includes(t('Half the region', 'La mitad de la región')), 'debrief is not repeated after Recall briefing');
+    assert(!g.s.quests['quest-barracks'].recallPracticed, 'speaking never grants Recall');
+  }
+}
+console.log('PASS bilingual Captain welcome, early return, earned debrief and Recall dialogue routing');
