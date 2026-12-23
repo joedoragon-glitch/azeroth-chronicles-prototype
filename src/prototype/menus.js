@@ -751,6 +751,11 @@
     function professionSkillCard(slot) {
       return SkillReference.card(getGame(), slot);
     }
+    function rallyControls() {
+      return getLanguage() === 'es'
+        ? 'Pulsa Arenga para dar la orden. Mantén el botón 0,35 s para reagrupar, incluso si Arenga se está recargando. Durante los 5 s de Reagrupar, pulsa para cancelar.'
+        : 'Tap Rally to give the order. Hold for 0.35 s to Recall, even during Rally recovery. Tap during the five-second Recall to cancel.';
+    }
     function skillSections(info, preferred) {
       const forms = [info.auto, info.tap, info.charge].filter(Boolean);
       if (preferred && info[preferred]) forms.unshift(...forms.splice(forms.indexOf(info[preferred]), 1));
@@ -765,7 +770,9 @@
     function skillRecovery(g, slot) {
       return {
         title: 'Recovery rules',
-        text: g.independentSkillForms(slot)
+        text: g.hero.class === 'ranger' && slot === 4
+          ? (getLanguage() === 'es' ? 'Paso sombrío y Arenga se recargan por separado.' : 'Shadow Step and Rally recover independently.')
+          : g.independentSkillForms(slot)
           ? 'Tap and Charged recover independently.'
           : 'Charged starts both recovery timers and requires both to be ready.',
       };
@@ -787,7 +794,7 @@
                 : ' · This rank applies to both the normal and charged forms.') +
             (slot === 1 ? ' · Self-taught from Rank 1; rescued specialists refine it.' : ''),
           sections: [...skillSections(info, preferred), ...(info.tap ? [skillRecovery(g, slot)] : [])],
-          note: info.note,
+          note: g.hero.class === 'ranger' && slot === 4 ? rallyControls() + '\n' + info.note : info.note,
         },
         [
           ...(info.rank < 8
@@ -821,6 +828,9 @@
                 'Click a recovering skill to queue it. The buttons fill as skills recover. Some forms share recovery. A strong hit can interrupt preparation.',
             },
             ...(getGame().hero.class === 'ranger' ? [{
+              title: getLanguage() === 'es' ? 'Al aprender Arenga' : 'Once you learn Rally',
+              text: rallyControls(),
+            }, {
               title: 'Ranger',
               text: 'Use Skill 3 below to reserve your next treatment even during recovery. Use the upper button for Party Heal. The hawk must return before flying again.',
             }] : []),
@@ -887,7 +897,7 @@
                   ? 'Your Charmed companions also gain their elite traits.'
                   : 'Only Charmed companions trained as Ringleaders gain their elite traits.') +
                 (info.note ? ' · ' + info.note : '')
-              : info.note,
+              : g.hero.class === 'ranger' && slot === 4 ? rallyControls() + '\n' + info.note : info.note,
         },
         previewOnly
           ? []
@@ -1306,8 +1316,8 @@
           : `Piercing Arrow · Rank ${cfg.pierceRank[weapon]}. When ready, each basic shot has a 20% chance to fire an extra arrow through enemies, ignoring armor.`);
       }
       if (armor) lines.push(es
-        ? `Lluvia de flechas · Rango ${cfg.rainRank[armor]}. Cae a tu alrededor si te rodean tres enemigos o si llamas a tus compañeros en combate. Causa Lentitud.`
-        : `Arrow Rain · Rank ${cfg.rainRank[armor]}. Arrows rain down around you and inflict Slow when three enemies close in or you use Recall in combat.`);
+        ? `Lluvia de flechas · Rango ${cfg.rainRank[armor]}. Causa Lentitud. Se activa con tres enemigos en combate a 150 unidades o menos, o al reagrupar si hay un enemigo en combate a ${getGame().arrowRainSpec(cfg.rainRank[armor]).radius} unidades o menos.`
+        : `Arrow Rain · Rank ${cfg.rainRank[armor]}. Inflicts Slow. Triggers with three engaged enemies within 150 units, or on Recall with an engaged enemy within ${getGame().arrowRainSpec(cfg.rainRank[armor]).radius} units.`);
       return lines.join('\n');
     }
     function smith(n, back = closeMenu) {
@@ -1500,7 +1510,9 @@
         if (stage === 'practice-charged') return 'TUTORIAL · Use a charged attack outside town.';
         if (stage === 'return-captain' || stage === 'brief-barracks') return 'TUTORIAL · Return to the Captain.';
         if (stage === 'recall' && game.activeLivingParty().length)
-          return 'COMPANIONS · Try Recall squad to bring your companions back to you.';
+          return game.hero.class === 'ranger' && game.hero.skills[3]
+            ? (getLanguage() === 'es' ? 'COMPAÑEROS · Mantén pulsada Arenga para reagrupar.' : 'COMPANIONS · Hold Rally to recall your companions.')
+            : 'COMPANIONS · Try Recall squad to bring your companions back to you.';
         const prefix = stage === 'construction' || stage === 'barracks' ? 'FIELD BASE · ' : 'COMPANIONS · ';
         return prefix + game.questProgress(game.questDefs().find(q => q.id === 'quest-barracks'), stage);
       }

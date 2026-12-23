@@ -81,4 +81,64 @@ for (const [hp,extra] of [[10000,0],[6000,125],[2000,250],[1500,250]])
   const other=new Campaign('normal','mage',()=>.8);
   assert.ok(Object.keys(Campaign.rules.teachers).some(f=>other.teacherCatalog(f).learn.includes(5)));
 }
-console.log('Ranger equipment checks passed');
+// The proximity check counts enemies irrespective of direction. Keep all three east.
+{
+  const {g,h,foes}=scene(0,1,3,.9);
+  foes[2].x=h.x+151;
+  assert.equal(g.rangerGearRain(),false);
+  foes[2].x=h.x+150;
+  assert.ok(g.rangerGearRain());
+  const cooldown=h.chargedCd[4];
+  g.recallParty();
+  assert.equal(h.chargedCd[4],cooldown);
+  assert.equal(g._heroSkillEffects.length,1);
+  g.s.time+=.44;
+  g.advanceHeroSkillEffects(.44);
+  assert.equal(foes[0].hpTarget,5000);
+  g.s.time+=.02;
+  g.advanceHeroSkillEffects(.02);
+  assert.ok(foes[0].hpTarget<5000);
+  assert.equal(foes[0].slow,2);
+}
+for (const [i,radius] of [370,390,410,440].entries()) {
+  const {g,h,foes}=scene(0,i+1,1);
+  foes[0].x=h.x+radius+1;
+  g.recallParty();
+  assert.equal(h.chargedCd[4],0);
+  foes[0].x=h.x+radius;
+  g.recallParty(); // cancellation cannot trigger rain
+  assert.equal(h.chargedCd[4],0);
+  g.recallParty();
+  assert.ok(h.chargedCd[4]>0);
+  assert.equal(g._heroSkillEffects.length,1);
+}
+{
+  const {g,h,foes}=scene(0,2,3);
+  for (const e of foes) e.aggro=false;
+  g.recallParty();
+  assert.equal(h.chargedCd[4],0);
+  g.recallParty();
+  foes[0].aggro=true;
+  g.recallParty();
+  foes[1].aggro=foes[2].aggro=true;
+  assert.equal(g.rangerGearRain(),false);
+  assert.equal(g._heroSkillEffects.length,1);
+}
+{
+  const {g,h}=scene(0,1,1);
+  h.skills[3]=1;
+  for (const u of g.s.party) Object.assign(u,{x:h.x,y:h.y,active:true});
+  assert.ok(g.cast(4,undefined,true));
+  assert.ok(g.activeLivingParty().every(u=>g.rangerRallyActive(u)));
+  assert.equal(h.cd[3],0);
+  assert.equal(h.chargedCd[4],0);
+  const wait=h.chargedCd[3];
+  assert.ok(wait>0);
+  g.recallParty();
+  assert.ok(g.s.recallActive && h.chargedCd[4]>0);
+  assert.equal(h.chargedCd[3],wait);
+  assert.equal(g.recallSecondsRemaining(),5);
+  g.recallParty();
+  assert.ok(!g.s.recallActive);
+}
+console.log('Ranger equipment, Rally and Arrow Rain checks passed');

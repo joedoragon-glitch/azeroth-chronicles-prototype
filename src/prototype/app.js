@@ -3767,7 +3767,7 @@
       const recall = id === 'recall-button';
       const required = recall && practice;
       const held = (target && !!targetPress) || [...commandContacts.values()].includes(id);
-      const active = lesson?.control === id || (recall && recalling);
+      const active = lesson?.control === id || (recall && (recalling || (introduced && rallyLearned())));
       show(id, required || (!town && (reveal || held || active)), danger || required || held || active);
     }
   }
@@ -3857,7 +3857,8 @@
         text: say('Return to the Captain.', 'Regresa a ver al capitán.') };
     if (practice === 'recall')
       return { sequenceLesson: true, control: 'recall-button',
-        text: say('Use Recall to call your companions back.', 'Usa Reagrupar para llamar a tus compañeros.') };
+        text: rallyLearned() ? say('Hold Rally to recall your companions.', 'Mantén pulsada Arenga para reagrupar a tus compañeros.')
+          : say('Use Recall to call your companions back.', 'Usa Reagrupar para llamar a tus compañeros.') };
     // Early Recall can start the town tour before the player meets a hostile.
     // The tour may suppress text, but must never lock the field skill controls.
     if (game.guidedTownTourActive() && game.s.quests['quest-barracks']?.recallPracticed) {
@@ -3991,6 +3992,7 @@
     return null;
   }
   function renderNpeHint(lesson) {
+    const say = (en, es) => language === 'es' ? es : en;
     const host = $('status');
     const combatLesson = ['skill-1', 'charged-skill-1', 'target-button', 'squad-button'].includes(lesson?.control);
     const visit = activePlay() && game.tutorialTownVisit();
@@ -4012,7 +4014,9 @@
     const contextual = combatLesson || lesson?.charmLesson || lesson?.sequenceLesson ||
       tourHint || recallPractice ? null : contextualMenuHint();
     const hint = contextual ? { text: contextual } : recallPractice && activePlay()
-      ? { text: language === 'es' ? 'Pulsa Reagrupar para llamar a tus compañeros.' : 'Tap Recall squad to bring your companions back.' }
+      ? { text: rallyLearned()
+          ? say('Hold Rally to recall your companions.', 'Mantén pulsada Arenga para reagrupar a tus compañeros.')
+          : say('Tap Recall squad to bring your companions back.', 'Pulsa Reagrupar para llamar a tus compañeros.') }
       : lesson;
     $('menu-button').classList.toggle('tutorial-highlight', (activePlay() && !siteLesson && talentReminder()) || !!contextual &&
       !['critical', 'important'].includes(host.dataset.noticeTier));
@@ -4332,6 +4336,7 @@
     game?.cancelRangerHealRequest();
     if (charge && !charge.committed && !queuedCharges.contains(charge)) cancelCharge();
     cancelTargetPress();
+    cancelRallyPress();
     keys = {};
     resetCommands();
     releaseJoystick();
@@ -9827,12 +9832,86 @@
     audio.unlock();
     if (activePlay() && game.toggleSquadDoctrine()) updateHUD();
   };
-  $('recall-button').onclick = (e) => {
-    audio.unlock();
-    if (activePlay()) {
+  function updateRallyButton(button, recalling) {
+    const learned = rallyLearned();
+    button.classList.toggle('rally-command', learned);
+    if (!learned || recalling) return;
+    const es = language === 'es', wait = Math.ceil(game.skillFormWait(4, true));
+    const name = (es ? 'Arenga' : 'Rally') + (wait ? ' ' + wait + 's' : '');
+    button.firstChild.textContent = name + ' ';
+    const hint = es ? 'Mantén para reagrupar' : 'Hold to recall';
+    const small = button.querySelector('small');
+    if (small) small.textContent = (platform.mode === 'phone' ? '' : small.textContent + ' · ') + hint;
+    button.title = name + (es ? ' · Pulsa para dar la orden. ' : ' · Tap to rally. ') + hint + ' (350 ms).';
+    button.setAttribute('aria-label', button.title);
+  }
+  function rallyLearned() {
+    return game?.hero.class === 'ranger' && game.hero.skills[3] > 0;
+  }
+  // A single press owns one command, even if Recall expires before release.
+  let rallyPress = null, suppressRallyClickUntil = 0;
+  function cancelRallyPress() {
+    rallyPress = null;
+  }
+  function beginRallyPress(source, id) {
+    if (!activePlay() || rallyPress) return false;
+    rallyPress = { source, id, game, zone: game.zoneId, start: performance.now(),
+      recalling: !!game.s.recallActive, cooling: game.skillFormWait(4, true) > 0, fired: false };
+    return true;
+  }
+  function progressRallyPress() {
+    const p = rallyPress;
+    if (!p || p.fired) return;
+    if (!activePlay() || p.game !== game || p.zone !== game.zoneId || !rallyLearned() ||
+        !!game.s.recallActive !== p.recalling) return cancelRallyPress();
+    if (performance.now() - p.start < 350) return;
+    p.fired = true;
+    if (!p.recalling) {
       recallSquad();
       save();
     }
+  }
+  function tapRallyCommand() {
+    if (!activePlay()) return;
+    if (!rallyLearned() || game.s.recallActive) {
+      recallSquad();
+      save();
+      return;
+    }
+    // Unlike a skill-bar tap, a recovering Rally must never queue another cast.
+    if (game.skillFormWait(4, true) > 0 || (charge?.slot === 4 && charge.charged) ||
+        queuedCharges.forSlot(4).some(r => r.charged)) return;
+    if (!chargeRallyAvailable()) return chargeFailureStatus(4, true);
+    pressSkillBar(4, true);
+  }
+  function releaseRallyPress(source, id) {
+    const p = rallyPress;
+    if (!p || p.source !== source || p.id !== id) return;
+    progressRallyPress();
+    if (rallyPress !== p) return;
+    cancelRallyPress();
+    if (!p.fired && (p.recalling || !p.cooling)) tapRallyCommand();
+  }
+  const squadCommand = $('recall-button');
+  squadCommand.onpointerdown = e => {
+    if (e.button > 0 || !rallyLearned()) return;
+    e.preventDefault();
+    audio.unlock();
+    if (beginRallyPress('pointer', e.pointerId)) squadCommand.setPointerCapture?.(e.pointerId);
+  };
+  squadCommand.onpointerup = e => {
+    if (!rallyLearned()) return;
+    suppressRallyClickUntil = performance.now() + 400;
+    releaseRallyPress('pointer', e.pointerId);
+  };
+  squadCommand.onpointercancel = squadCommand.onlostpointercapture = e => {
+    if (rallyPress?.source === 'pointer' && rallyPress.id === e.pointerId) cancelRallyPress();
+  };
+  squadCommand.oncontextmenu = e => { if (rallyLearned()) e.preventDefault(); };
+  squadCommand.onclick = e => {
+    if (rallyLearned() && (e.detail > 0 || performance.now() < suppressRallyClickUntil)) return;
+    audio.unlock();
+    tapRallyCommand();
   };
   // Keep an accepted click alive across the grace deadline until pointerup.
   for (const id of ['recall-button', 'squad-button']) {
@@ -11428,8 +11507,8 @@
       updateHUD();
     } else if (actionId === 'confirm') interact();
     else if (actionId === 'recall') {
-      recallSquad();
-      save();
+      if (rallyLearned()) beginRallyPress('keyboard', code);
+      else tapRallyCommand();
     } else if (actionId === 'target') beginTargetPress('keyboard');
     else if (actionId === 'pause') {
       paused = !paused;
@@ -11444,6 +11523,7 @@
       const slot = Number(actionId.slice(5));
       if (game.hero.class === 'ranger') {
         if (slot === 5) return;
+        if (slot === 4) return pressSkillBar(4, false);
         if (slot === 7) return pressSkillBar(7, true);
       }
       if (canChargeSlot(slot)) beginCharge(slot, 'keyboard');
@@ -11453,8 +11533,9 @@
   addEventListener('keyup', (e) => {
     const actionId = input.actionFor(e.code);
     delete keys[actionId];
+    if (actionId === 'recall') releaseRallyPress('keyboard', e.code);
     if (actionId === 'target') releaseTargetPress('keyboard');
-    if (game?.hero.class === 'ranger' && ['skill5','skill7'].includes(actionId)) return;
+    if (game?.hero.class === 'ranger' && ['skill4','skill5','skill7'].includes(actionId)) return;
     if (actionId?.startsWith('skill')) releaseCharge(Number(actionId.slice(5)), 'keyboard');
   });
   const joystick = $('joystick');
@@ -12351,10 +12432,10 @@
       i = slot - 1,
       rank = h.skills[i],
       b = $(charged ? 'charged-skill-' + slot : 'skill-' + slot);
-    const columns = h.class === 'ranger' ? PrototypeRules.heroTactics.ranger.gear.slots : null;
-    const column = columns ? columns.indexOf(slot) + 1 : slot;
-    const passive = !column || (columns && slot === 7 && !charged);
-    if (passive) {
+    const gear = PrototypeRules.heroTactics.ranger.gear;
+    const column = h.class === 'ranger'
+      ? (charged ? gear.chargedSlots : gear.slots).indexOf(slot) + 1 : slot;
+    if (!column) {
       b.style.setProperty('display', 'none', 'important');
       b.disabled = true;
       return;
@@ -12667,7 +12748,8 @@
         : 'Squad spreads across nearby threats';
     const columns = Math.max(1, ...h.skills.map((rank, i) => rank ? i + 1 : 0));
     $('skills').style.setProperty?.('--skill-columns', h.class === 'ranger'
-      ? Math.max(1, ...PrototypeRules.heroTactics.ranger.gear.slots.map((s,i) => h.skills[s-1] ? i+1 : 0))
+      ? Math.max(1, ...PrototypeRules.heroTactics.ranger.gear.slots.map((s,i) =>
+          h.skills[s-1] || h.skills[PrototypeRules.heroTactics.ranger.gear.chargedSlots[i]-1] ? i+1 : 0))
       : columns);
     $('skills').classList.toggle('ranger-gear', h.class === 'ranger');
     for (let slot = 1; slot <= 8; slot++) {
@@ -12748,6 +12830,7 @@
         : (practicingRecall ? tr('Try it now') + ' · ' : '') +
           input.key('recall') +
           (input.actionFor('KeyQ') === 'recall' ? ' / Q' : '');
+    updateRallyButton(recallButton, recallActive);
     const selected = game.selectedHeroTarget(),
       targetButton = $('target-button');
     targetButton.classList.toggle('has-target', !!selected);
@@ -13040,7 +13123,10 @@
     // Keep the combat charge clock paused together with the simulation.
     syncPartyChargeClock();
     if (typeof PrototypeSprites !== 'undefined') PrototypeSprites.advance(dt * 1000, !simulating);
-    if (simulating) progressTargetPress();
+    if (simulating) {
+      progressTargetPress();
+      progressRallyPress();
+    }
     const stageTimes = !frozen
       ? {
           simulationMs: 0,

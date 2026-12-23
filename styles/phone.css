@@ -2169,4 +2169,14 @@ body[data-experience='phone'] #skills > button[data-letters='7'] > span {
   transform: scaleX(.70);
 }
 
-body[data-experience='phone'] #skills.ranger-gear { --bar-count: 7; }
+body[data-experience='phone'] #skills.ranger-gear { --bar-count: 6; }
+body[data-experience='phone'] #recall-button.rally-command {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+body[data-experience='phone'] #recall-button.rally-command small {
+  display: block;
+  font-size: 9px;
+  line-height: 1.1;
+}

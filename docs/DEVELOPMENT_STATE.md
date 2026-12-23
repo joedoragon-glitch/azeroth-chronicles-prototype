@@ -2,9 +2,9 @@
 
 ## 23 December 2026 — #999 Ranger experiment only
 
-This draft changes the eight-column layout below for the Ranger only. Six normal and seven charged actions remain in seven columns. Companion Rally stays manual pending a separate discussion. There is no decision on the fourth removal or a release.
+Ranger only. Six normal and six charged buttons occupy six columns. Armorbreaker sits above Shadow Step. Slot 4 still trains Shadow Step and Companion Rally together. After learning, tap the squad command for Rally or hold it for 350 ms to Recall. During Recall, tap to cancel. Before learning and for other classes, Recall remains a single press. The skill 4 key casts Shadow Step, skill 7 casts Armorbreaker. The Recall binding and Q alias follow the shared button. Draft only, no release.
 
-Bow I–IV gives basic shots up to 10/15/20/25% extra damage against wounded enemies. Bow II–IV adds a 20% chance while ready to fire Piercing Arrow at rank 1/4/8. Armor I–IV triggers Arrow Rain at rank 1/3/5/8 on Recall in combat or with three engaged enemies within 150 units. These numbers are experimental.
+Bow I–IV gives basic shots up to 10/15/20/25% extra damage against wounded enemies. Bow II–IV adds a 20% chance while ready to fire Piercing Arrow at rank 1/4/8. Armor I–IV triggers Arrow Rain at rank 1/3/5/8 on Recall in combat or with three engaged enemies within 150 units. Proximity counts eligible enemies in any direction. Recall needs one eligible engaged enemy in the current rain radius (370–440 units). Both triggers share a cooldown. These numbers are experimental.
 
 Keep v4 slot IDs. The old rank in slot 5 stays stored and dormant. Instructors skip that slot and still train Armorbreaker in slot 7. The two triggered attacks reuse their old cooldown fields. Before adoption, review existing training investments, instructor rewards, balance and phone layout.
 
