@@ -1,10 +1,6 @@
 name: P0 bounded procedural image acceptance (no deploy)
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'tests/pixi-procedural-bounds-browser.test.cjs'
-      - '.github/workflows/p0-procedural-optimization.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

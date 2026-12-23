@@ -91,10 +91,11 @@
     ],
     crypt: [
       attack('cone', 1, 1, { push: 45 }),
-      attack('volley', 1.2, 1.4, { normalShotInterval: 0.55, trueShotInterval: 0.28 }),
+      attack('volley', 1.2, 1.4, { normalShotInterval: 0.55, trueShotInterval: 0.28, volleyReach: 780 }),
       attack('summon', 1.6, 1.4, { species: 'crownguard', ranged: false, attendant: true }),
       attack('circle', 1.6, 1.4, {
         count: 4,
+        patchRadius: 86.4,
         paired: true,
         pairWarning: 0.85,
         persistent: true,
@@ -104,7 +105,7 @@
         slowOnly: true,
         coefficient: 0,
         waveSpeed: 360,
-        waveLife: 1.2,
+        waveLife: 1.44,
         slowDuration: 2,
       }),
       attack('circle', 0.8, 1.1, {
@@ -143,7 +144,7 @@
     ],
     warlord: [
       attack('cone', 1.2, 1.5, { combo: true }),
-      attack('circle', 1.8, 1.5, { count: 6 }),
+      attack('circle', 1.8, 1.5, { count: 6, patchRadius: 86.4 }),
       attack('summon', 1.8, 1.5, { species: 'orc', ranged: false }),
       attack('line', 1.6, 2.5, { charge: true, coefficient: 1.4 }),
     ],
@@ -154,7 +155,7 @@
       attack('summon', 2, 1.6, { species: 'ashbeast', ranged: false }),
     ],
     citadel: [
-      attack('canister', 1.6, 3, { coefficient: 1 }),
+      attack('canister', 1.6, 3, { coefficient: 1, radius: 432 }),
       attack('formation', 1.8, 1.6, { coefficient: 0 }),
       attack('pattern-charge', 1.8, 2.5, { charge: true, coefficient: 1 }),
       attack('checkerboard', 2, 1.5, { coefficient: 0 }),
@@ -164,8 +165,8 @@
       attack('ring', 1.4, 1.2, {
         cinderMechanic: 'cordon',
         coefficient: 0.6,
-        initialRadius: 250,
-        finalRadius: 155,
+        initialRadius: 300,
+        finalRadius: 186,
         width: 24,
         gapWidth: 1.15,
         cordonLife: 3.2,
@@ -197,8 +198,8 @@
       attack('circle', 1.2, 1.3, {
         cinderMechanic: 'seals',
         coefficient: 0.7,
-        radius: 54,
-        sealOrbit: 145,
+        radius: 64.8,
+        sealOrbit: 174,
         count: 7,
         sequential: true,
         stageWarning: 0.7,
@@ -206,7 +207,7 @@
       attack('circle', 1.2, 1.35, {
         cinderMechanic: 'equalisation',
         coefficient: 1.15,
-        radius: 68,
+        radius: 81.6,
         allyRange: 360,
       }),
       attack('circle', 1.25, 1.6, {
@@ -224,7 +225,7 @@
         delegationLife: 14,
         finisherWarning: 1.1,
         finisherCoefficient: 1.7,
-        finisherRadius: 55,
+        finisherRadius: 66,
       }),
       attack('summon', 1.8, 1.5, { species: 'ashbeast', ranged: false }),
     ],
@@ -5903,7 +5904,7 @@
     pursuit: 1.2,
     frenzyThreshold: 0.5,
     frenzyCooldown: 0.6,
-    frenzyAim: 0.75,
+    frenzyRecoveryExtension: 0.75,
   };
   // Explicit final Rogue reach. Attack radius and legal acquisition are different dimensions.
   const enemyRogueGeometry = Object.freeze({
@@ -6125,9 +6126,9 @@
           coefficient: 0.9,
           radius: 78,
           count: 2,
-          orbit: 70,
+          orbit: 84,
           fixedRadius: true,
-          minimumSeparation: 75,
+          minimumSeparation: 90,
         },
         {
           name: 'Transhumance',
@@ -6138,7 +6139,7 @@
           recovery: 1.1,
           coefficient: 0.85,
           radius: 66.24,
-          legLength: 170,
+          legLength: 204,
           speed: 340,
           charge: true,
           lengthFactors: [1, 0.8, 0.6],
@@ -6179,16 +6180,16 @@
           recovery: 1.1,
           coefficient: 0.23,
           radius: 204,
-          initialRadius: 170,
-          finalRadius: 110,
+          initialRadius: 204,
+          finalRadius: 132,
           width: 17,
           gapWidth: 1.15,
           duration: 3.2,
-          finalBlastRadius: 85,
+          finalBlastRadius: 102,
           finalCoefficient: 0.95,
           fixedRadius: true,
           centerSearchRadius: 60,
-          allowedRadii: [170, 145, 120, 100, 90],
+          allowedRadii: [204, 174, 144, 120, 108],
           finalRadiusFactor: 0.6,
           finalBlastFactor: 0.5,
           tickInterval: 0.4,
@@ -6217,13 +6218,13 @@
           coefficient: 0.7,
           radius: 66,
           count: 3,
-          orbit: 100,
+          orbit: 120,
           vaporLife: 2,
           vaporCoefficient: 0.12,
           fixedRadius: true,
           persistent: true,
           vaporTick: 0.55,
-          minimumSeparation: 75,
+          minimumSeparation: 90,
         },
       ],
     },
@@ -6286,7 +6287,7 @@
     // hinders enemy skills; both use the same temporary recovery mechanic.
     slowRecoveryMultiplier: 0.65,
     enemySlowRecoveryMultiplier: 0.85,
-    // Flat duration adjustment applies to every successful Slow application.
+    // Dizzy only. Keep the historical property name for existing integrations.
     slowDurationBonusSeconds: 0.25,
     // Protect hero, companion and pet skill recovery from continuous Rogue
     // pressure. Enemy Dizzy uses the weaker offensive coefficients.
@@ -6365,21 +6366,23 @@
     fraction: 0.05,
     cooldown: rangerSupport.cooldown,
     duration: rangerSupport.duration,
-    // Ordinary ranged healers treating ordinary monsters: more timely aid.
-    // Leader recipients and leader casters retain the original baseline.
-    ordinary: Object.freeze({ fullRecovery: true, cooldown: 7, duration: 3 }),
+    // Ordinary ranged support includes ranged Ringleaders. Captain casters
+    // retain their separate three-second recovery for ordinary allies.
+    ordinary: Object.freeze({ fullRecovery: true, cooldown: 7, duration: 5 }),
+    captainAllyDuration: 3,
+    triage: Object.freeze({
+      ordinary: rangerSupport.companionHealThreshold,
+      leader: rangerSupport.healThreshold,
+    }),
+    singleRange: 400,
+    area: Object.freeze({ range: 400, fraction: 0.1, duration: 5, cooldown: 8, bossThreshold: 0.9 }),
     // Hybrid ranged/melee combatants retain allied ranged triage while gaining
     // their own separate, non-stacking restoration over three seconds.
     hybridSelf: Object.freeze({ fraction: 0.1, duration: 3, cooldown: 7, threshold: 0.9 }),
     // Captains sit between ordinary monsters and bosses as support patients.
-    // Each eligible ranged ally may refill half the missing captain HP over
-    // five seconds, on its own ten-second captain-support eligibility.
+    // Captain casters retain their own eligibility and leader timer.
     captain: Object.freeze({ missingFraction: 0.5, duration: 5, threshold: 0.9 }),
-    // Ranged troops should assist substantially wounded allies before they
-    // collapse, rather than waiting until half their HP has disappeared.
-    // Ordinary-to-ordinary healing treats any missing HP. Leaders and leader
-    // casters keep their existing threshold and 90% regroup exception.
-    // One area cast treats every eligible recipient in the existing range.
+    // Legacy leader-caster thresholds. Ordinary casters use triage above.
     threshold: 0.75,
     regroupThreshold: 0.9,
     range: 350,
@@ -6495,7 +6498,6 @@
   const bossCadence = {
     specialRecoveryMultiplier: 0.25,
     basicCooldown: nonHeroMeleeSeconds,
-    rangedBasicCooldown: 0.75,
     skillsPerBasic: 4,
     // Effective existing reach (historically 600 × 1.2).
     specialRange: 720,
@@ -6517,7 +6519,7 @@
     captainDefaultOtherRadius: 117.3,
   });
   const rangedEnemyCombat = {
-    aimTime: 0.35,
+    recoveryExtension: 0.35, // Former wind-up, now spent after the shot.
     cooldown: 1.15,
     retreatFraction: 0.5,
     retreatSpeed: 165,
@@ -6628,8 +6630,11 @@
         recoveryStep: 0.2, projectileSpeed: 2000,
       },
       frostBolt: { slow: 2, slowStep: 0.25 },
-      magicShot: { damage: 3, flatDamage: 20, recovery: 3, slow: 2, slowStep: 0.25 },
-      forcePulse: { push: 90, pushStep: 10 },
+      earthSurge: {
+        damage: 3, flatDamage: 20, recovery: 3, landing: 50, radius: 120, halfAngle: Math.PI / 4,
+        haste: 2, hasteStep: 0.2, weaken: 3, weakenStep: 0.5,
+      },
+      implosion: { range: 480, pullFraction: 0.85, spacing: 24 },
       silence: { radius: 165, radiusStep: 10, duration: 2, durationStep: 0.3, casterDuration: 0.75 },
       fracture: {
         range: 480,
@@ -6715,7 +6720,10 @@
       },
     },
     mage: {
-      normal: { radius: 210, radiusStep: 5, maxTargets: 5, primaryDamage: 6, splashDamage: 3.5 },
+      normal: {
+        duration: 5, durationStep: 0.5, reduction: 0.4, reductionStep: 0.03,
+        dizzy: 1.5, dizzyStep: 0.1,
+      },
       charged: {
         radius: 260,
         radiusStep: 10,
@@ -6772,7 +6780,8 @@
     },
     6: {
       paladin: { radius: 120, radiusStep: 4, damage: 3.4, push: 100, pushStep: 10 },
-      mage: { damage: 5.0, recovery: 7, slow: 2.5, slowStep: 0.35 },
+      mage: { damage: 5.0, recovery: 7, range: 90, dotFraction: 0.05, dotGrowth: 0.03,
+        seconds: 3, secondsStep: 0.5, antiHeal: 0.30, antiHealStep: 0.10 },
       ranger: { arrows: 3, damage: 4.2, push: 150, pushStep: 10 },
     },
     7: {
@@ -6831,11 +6840,11 @@
     4: Object.freeze({
       tap: Object.freeze({
         range: 225, radius: 225, cap: 3, seconds: 8,
-        dotFraction: 0.03, dotCap: 80, antiHeal: 0.30, healFraction: 0.06, incomingHealing: 0.15,
+        dotFraction: 0.03, antiHeal: 0.30, healFraction: 0.06, incomingHealing: 0.15,
       }),
       charged: Object.freeze({
         range: 280, radius: 280, cap: 4, seconds: 12,
-        dotFraction: 0.05, dotCap: 120, antiHeal: 0.45, healFraction: 0.10, incomingHealing: 0.25,
+        dotFraction: 0.05, antiHeal: 0.45, healFraction: 0.10, incomingHealing: 0.25,
       }),
     }),
     3: Object.freeze({
@@ -7161,6 +7170,7 @@
   const balance = {
     hpLossPerSecond: 0.20,
     mountedMovementMultiplier: 1.3,
+    // Historical comparison only. Runtime attack dimensions are final.
     enemySpecialReachMultiplier: 1.2,
     // Approved hostile ranged BASIC reach is an absolute final distance, not
     // another 10% bonus on a legacy species-specific shotRange.
@@ -7998,48 +8008,14 @@
     }),
   });
 
-  // Expand enemy-owned offensive geometry once, before runtime consumers read it.
-  // Heroes, pets, healing, timers, angles and damage coefficients retain their own tables.
-  function expandedEnemyGeometry(value, preserveAuthoredRadius = false) {
-    const dimensions = new Set([
-      'radius',
-      'initialRadius',
-      'finalRadius',
-      'finalBlastRadius',
-      'finisherRadius',
-      'sealOrbit',
-      'approachRadius',
-      'legLength',
-      'orbit',
-      'minimumSeparation',
-    ]);
-    if (Array.isArray(value)) return value.map((entry) => expandedEnemyGeometry(entry, preserveAuthoredRadius));
-    if (!value || typeof value !== 'object') return value;
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [
-        key,
-        dimensions.has(key) && !(preserveAuthoredRadius && key === 'radius') && typeof item === 'number'
-          ? item * balance.enemySpecialReachMultiplier
-          : key === 'allowedRadii'
-            ? item.map((r) => r * balance.enemySpecialReachMultiplier)
-            : expandedEnemyGeometry(item, preserveAuthoredRadius),
-      ]),
-    );
+  // Specialized boss and Crown captain footprints are final authored world units.
+  // No hidden second enemy special reach expansion is applied here.
+  function volleyReach(plan) {
+    // Older active Crypt warnings in v4 saves may lack the explicit reach.
+    return plan.tracking ? plan.shotSpeed * plan.shotLife : plan.volleyReach ?? attacks.crypt[1].volleyReach;
   }
-  const expandedCaptains = Object.fromEntries(
-    Object.entries(roomCaptains).map(([id, profile]) => [
-      id,
-      {
-        ...profile,
-        specialRange: profile.specialRange,
-        attacks:
-          id === 'supply-crown'
-            ? expandedEnemyGeometry(profile.attacks, true)
-            : profile.attacks,
-      },
-    ]),
-  );
   const R = {
+    volleyReach,
     meleeReachTuning,
     meleeReach,
     resourceMode,
@@ -8122,7 +8098,7 @@
     enemyLeaderAura,
     enemyArmor,
     nightEnemyCombat,
-    roomCaptains: expandedCaptains,
+    roomCaptains,
     manaBalance,
     dungeonTrapTuning,
     dungeonReinforcement,
@@ -8289,21 +8265,7 @@
     dungeonTraps,
     forests,
     resourceDepositCounts,
-    attacks: {
-      ...attacks,
-      cindermaw: attacks.cindermaw.map((plan) =>
-        plan.cinderMechanic === 'protection'
-          ? plan
-          : plan.cinderMechanic === 'delegation'
-            ? { ...plan, finisherRadius: plan.finisherRadius * balance.enemySpecialReachMultiplier }
-            : expandedEnemyGeometry(plan),
-      ),
-      crypt: attacks.crypt.map((plan) =>
-        plan.slowOnly
-          ? { ...plan, waveLife: plan.waveLife * balance.enemySpecialReachMultiplier }
-          : plan,
-      ),
-    },
+    attacks,
     sites,
     quests,
     barriers,

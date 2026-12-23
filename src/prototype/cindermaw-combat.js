@@ -35,7 +35,7 @@
       cinderPatroller(e) {
         return isMinister(e) && this.zoneId === 'crown';
       }
-      veraCaptive(z = this.zone()) {
+      veraCaptive(z = this.liveZone()) {
         return z.npcs.find((n) => n.id === 'cage-cindermaw');
       }
       veraHeld() {
@@ -80,7 +80,7 @@
         if (!n || !this.veraHeld()) return true;
         if (dist(n, e) > cfg.waitForCaptive) return false;
         return (n.escortGuardIds || []).every((id) => {
-          const u = this.zone().enemies.find((a) => a.id === id);
+          const u = this.liveZone().enemies.find((a) => a.id === id);
           return !u || u.hp <= 0 || u.aggro || dist(u, e) <= cfg.waitForCaptive + 50;
         });
       }
@@ -171,7 +171,7 @@
           u.returning
         )
           return false;
-        const e = this.zone().enemies.find((a) => isMinister(a) && a.hp > 0 && !a.neutral);
+        const e = this.liveZone().enemies.find((a) => isMinister(a) && a.hp > 0 && !a.neutral);
         if (e && this.veraHeld()) {
           const captive = this.veraCaptive(),
             index = captive?.escortGuardIds?.indexOf(u.id) ?? 0,
@@ -196,7 +196,7 @@
       }
       updateVeraFieldwork(dt) {
         if (this.zoneId !== 'crown') return;
-        const z = this.zone(),
+        const z = this.liveZone(),
           n = this.veraCaptive(z),
           e = z.enemies.find((a) => isMinister(a) && a.hp > 0 && !a.neutral);
         if (
@@ -651,9 +651,8 @@
               (u, v) => this.targetHp(u) / u.maxHp - this.targetHp(v) / v.maxHp || this.targetHp(u) - this.targetHp(v) || this.idOrder(u, v),
             )[0];
           if (recipient) {
-            const amount = Math.min(actual, recipient.maxHp - this.targetHp(recipient));
-            this.healHp(recipient, amount);
-            this.event('heal', {
+            const amount = this.healHp(recipient, this.outgoingHeal(e, actual));
+            if (amount > 0) this.event('heal', {
               x: recipient.x,
               y: recipient.y,
               target: recipient.id,

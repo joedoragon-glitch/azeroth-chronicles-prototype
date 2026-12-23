@@ -188,7 +188,7 @@ for (const language of ['en', 'es']) {
   assert.equal(storage.get('azeroth-optimization-mode-v1'), 'auto');
   selectSetting('Optimization Mode', 'Modo de optimización', 'on');
   assert.equal(storage.get('azeroth-optimization-mode-v1'), 'on');
-  for (const resolution of ['native', 'auto', '100', '80', '60', '50']) {
+  for (const resolution of ['auto', '100', '80', '60', '50']) {
     selectSetting('Rendering resolution', 'Resolución de renderizado', resolution);
     assert.equal(s.Prototype.renderResolution.preference, resolution);
     assert.equal(storage.get(s.PrototypeRuntime.resolutionPreferenceKey), resolution);

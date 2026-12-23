@@ -412,7 +412,6 @@
           'projectileLaunch',
           'projectileImpact',
           'chargedArea',
-          'chargedImpact',
           'chargeInterrupted',
           'hit',
           'hurt',
@@ -757,6 +756,8 @@
       return phase;
     }
     function visualPosition(e, p) {
+      if (e.renderKind === 'hero' && game.activeWaterball?.())
+        return { x: p.x, y: p.y - heroArt.waterballLift(game.s.time, reducedMotion()) };
       const actor =
         e.renderKind === 'hero' ||
         e.renderKind === 'ally' ||
@@ -1394,6 +1395,7 @@
     }
     function drawProjectileBody(p, project) {
       if (heroArt?.projectile(ctx, project, p, game.hero.class, reducedMotion(), game.hero)) return;
+      if (p.style === 'pet' && PrototypeEnemyVfxArt?.petProjectile?.(ctx, project, p)) return;
       if (p.style !== 'cargo' && PrototypeEnemyVfxArt?.projectile(ctx, project, p, game)) return;
       const { q, ux, uy, px, py } = projectileVector(p, project),
         style = p.style || 'magic',
@@ -2268,26 +2270,6 @@
               ctx.stroke();
             }
           }
-        } else if (f.type === 'chargedImpact') {
-          const color =
-            f.class === 'mage' ? '#b9e6ff' : f.class === 'ranger' ? '#e8efb7' : '#ffe49a';
-          ctx.strokeStyle = color;
-          ctx.fillStyle = color;
-          ctx.lineWidth = 2.5;
-          for (let j = 0; j < 8; j++) {
-            const an = (j * Math.PI) / 4;
-            ctx.beginPath();
-            ctx.moveTo(p.x + Math.cos(an) * 5, p.y + Math.sin(an) * 5);
-            ctx.lineTo(
-              p.x + Math.cos(an) * (14 + grow * 12),
-              p.y + Math.sin(an) * (14 + grow * 12),
-            );
-            ctx.stroke();
-          }
-          ctx.globalAlpha = a * 0.35;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 10 + grow * 15, 0, Math.PI * 2);
-          ctx.fill();
         }
         ctx.restore();
         effectRecorder?.painted(f);
@@ -2343,6 +2325,8 @@
         ctx.stroke();
         ctx.restore();
       };
+      if (game.activeWaterball?.())
+        heroArt.waterball(ctx, p, game.activeWaterball(), game.s.time, reducedMotion(), skillEffectsOptimized());
       if (h.immune > 0) guard(p, 29, h.class);
       ward(h, p, 32);
       if (h.class === 'paladin' && (h.shieldStance || 0) > 0) {
@@ -3104,7 +3088,7 @@
         drawVisualFx();
         heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
         heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
-        heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
+        heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
         PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
         PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);
@@ -3579,7 +3563,7 @@
       drawVisualFx();
       heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
       heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
-      heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion());
+      heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
       PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
       PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);
@@ -3635,9 +3619,10 @@
       // Keep carried Wraith lanterns attached to the same idle/bob position
       // Canvas paints. Pixi needs the live presentation point, not just the
       // collision/foot anchor, and the result is in screen pixels.
-      touchActor(x, y) {
+      touchActor(x, y, assist = null) {
         game = getGame();
         let hit = null, best = Infinity;
+        const contacts = assist ? [] : null;
         const consider = (e, kind) => {
           if (e.id == null || (kind === 'enemy' && (e.hp <= 0 || e.neutral))) return;
           const scale = zoom(), foot = screen(e);
@@ -3648,6 +3633,7 @@
           const dx = Math.abs(x - p.x * scale), dy = y - p.y * scale;
           if (dx > Math.max(22, height * 0.38) || dy > 10 || dy < -Math.max(34, height)) return;
           const score = Math.hypot(dx, dy + height * 0.4);
+          if (contacts && kind === 'enemy') contacts.push({ e, score });
           if (score < best) {
             hit = { kind, id: e.id };
             best = score;
@@ -3655,6 +3641,24 @@
         };
         for (const n of game.visibleNPCs()) consider(n, 'npc');
         for (const e of game.zone().enemies) consider(e, 'enemy');
+        // Never expand the hit boxes, override an NPC, or move a direct
+        // center hit. Only a near tie in screen pixels merits a second look.
+        if (contacts?.length > 1 && hit?.kind === 'enemy' && best > 4) {
+          const close = contacts.filter(c => c.score <= best + 6);
+          if (close.length > 1) {
+            const legal = close.filter(({ e }) => !e.returning && !game.attackResetProtected(e) &&
+              game.tacticalDirectTargetable(e) &&
+              Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= Math.min(680, assist.range) &&
+              game.line(game.hero, e));
+            if (legal.length) {
+              const nearest = legal.reduce((a, b) => a.score <= b.score ? a : b);
+              const choices = [nearest.e];
+              for (const c of legal) if (c !== nearest) choices.push(c.e);
+              const target = game.chooseControlTarget(assist.kind, choices, true);
+              return { kind: 'enemy', id: target.id };
+            }
+          }
+        }
         return hit;
       },
       visualPositionFor: (visual) => {

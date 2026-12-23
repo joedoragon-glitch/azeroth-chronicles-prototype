@@ -1,5 +1,7 @@
 # Runtime architecture — current system map
 
+**Combat map access · 19 December 2026 candidate.** `zone()` initializes the scene and applies layout repairs. Call it on entry and at simulation setup. For repeated combat reads of an initialized scene, `liveZone()` resolves the current object each time, including arena stage changes. Enemy and tick interruption guards compare object identity because a restore may replace a zone without changing its ID. Do not cache an enemy list or a combat verdict across callbacks. See `tests/zone-combat-reads.test.cjs`.
+
 **So I Became the Dark Lord's Problem** · Source owners reconciled against [main@323bb2a7](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/323bb2a75ceec9bafa8dfe9d567be057309a0115), **29 October 2026**. [Development state](DEVELOPMENT_STATE.md) owns current build/publication evidence. **3 November 2026 scoped refresh:** renderer source ownership was rechecked against current published main; the original 29 October architecture review remains a dated baseline, not a claim of full-system recertification.
 
 **Purpose:** Help an owner, contributor or AI agent find the *actual owning code*, understand how systems interact, and make an approved change without creating a second game state, bypassing save compatibility or modifying gameplay from a rendering module. This document describes current source boundaries; it is **not** an authorization to implement or merge anything.
@@ -96,7 +98,7 @@ The table below is intentionally **current ownership reference**, rather than an
 | `audio-runtime.js` / `audio-effects.js` | Context lifecycle, mixer/source cleanup/bounds, diagnostics and contextual effect recipes |
 | `playtest-report-guide.js` | Export-time English reference for the existing single playtest JSON, including optional recordings and measurement limits. No gameplay or recorder policy. |
 | `startup-diagnostics.js` | Early, automatic bounded startup/foreground milestone history, local checkpoint key and report snapshot; no campaign ownership, network upload, profiler opt-in or recovery decisions. Loaded first in canonical HTML. |
-| `runtime.js` | Bounded stage/frame samples, two Auto/manual FPS policies, adaptive draw skips, critical emergency holds, resolution control and idle redraw scheduling |
+| `runtime.js` | Bounded stage/frame samples, two Auto/manual FPS policies, adaptive draw skips, critical emergency holds, resolution control and idle redraw scheduling. The app caps world density at 1× on phone and desktop. Canvas Auto can reduce density under load and recover to 1×. Pixi uses fixed 1× for Auto, with the existing 0.8× optimization cap. Both honor lower manual choices. Legacy Native displays as 100% without overwriting storage. The separate arena cap remains 0.5×. CSS layout, camera zoom and input coordinates are independent |
 | `skill-reference.js` | Read-only class skill descriptions, current effect figures and next-rank comparisons; native hero combat and rules remain authoritative |
 | `menus.js` | Specialist, barracks, party, inventory and training menu definitions/actions; current game and shell callbacks injected |
 | `app.js` | Shell lifecycle, global/settings menus, map presentation, keyboard/touch coordination, charge input, frame scheduling and app updates |

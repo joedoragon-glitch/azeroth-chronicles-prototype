@@ -230,7 +230,6 @@ for (const [file, needles] of [
     "scene.setSolidBackground(0x000000",
   ]],
   ['src/prototype/app.js', [
-    "Math.min(renderResolution.ratio, 0.5)",
     "action('Replay current encounter'",
   ]],
 ]) {

@@ -126,16 +126,10 @@
               ? {
                   x:
                     from.x +
-                    Math.cos(angle) *
-                      (a.tracking
-                        ? a.shotSpeed * a.shotLife
-                        : 650 * R.balance.enemySpecialReachMultiplier),
+                    Math.cos(angle) * R.volleyReach(a),
                   y:
                     from.y +
-                    Math.sin(angle) *
-                      (a.tracking
-                        ? a.shotSpeed * a.shotLife
-                        : 650 * R.balance.enemySpecialReachMultiplier),
+                    Math.sin(angle) * R.volleyReach(a),
                 }
               : { x: a.x + side.x * offset, y: a.y + side.y * offset },
           width =
@@ -1097,7 +1091,7 @@
     if (game.peace) return;
     let visible = 0;
     for (const u of game.zone().enemies) {
-      const support = u.supportHeal;
+      const support = u.supportHeal || u.areaHeal;
       if (
         !support ||
         !game.enemyHealingActor?.(u) ||
@@ -1222,7 +1216,9 @@
           0.55,
           4,
         );
-      } else if (e.type === 'spell' && [5, 7, 8].includes(e.slot) && Number.isFinite(e.radius))
+      } else if (e.type === 'spell' && e.kind === 'soldierGuard')
+        push(e, 'ability', .43, 4);
+      else if (e.type === 'spell' && [5, 7, 8].includes(e.slot) && Number.isFinite(e.radius))
         push(e, 'ability', e.slot === 8 ? 0.85 : 0.65, 5);
       else if (e.type === 'swing' || e.type === 'meleeReachCue')
         push(e, 'swing', e.combo === 3 ? 0.34 : 0.26, 2);
@@ -1262,7 +1258,6 @@
           push({ ...e, x: e.fromX, y: e.fromY, stage: 'archer-release' }, 'heroSkill', 0.16, 4);
         else push(e, e.type, e.projectileVolley ? 0.16 : 0.7, 5);
       }
-      else if (e.type === 'chargedImpact') push(e, e.type, 0.3, 3);
     }
     // Only an opted-in developer recorder scans candidates.
     observer?.candidates(next, current);
@@ -1358,7 +1353,8 @@
         bone: '#e5dec7', claw: '#e4b5a1', wet: '#b2d1c6',
         ash: '#e8ad91', spectral: '#b7d0e8',
       },
-      stroke = color || palette[f.material] || (organic ? palette.claw : palette.steel),
+      petColor = f.petFamily && R.petCompanions[f.petFamily]?.color,
+      stroke = color || petColor || (f.companionSkill === 'power-strike' ? '#ffe29c' : null) || palette[f.material] || (organic ? palette.claw : palette.steel),
       width = heavy ? 4.4 : organic ? 2.3 : 3.6,
       // Release is synchronous with actual contact. Begin at the cut, with
       // the approach visible as afterimage, then reveal the follow-through
@@ -1394,8 +1390,18 @@
         right.push({ x: p.x + dy / len * w * 0.42, y: p.y - dx / len * w * 0.42 });
         mid.push(p);
       }
+      // Keep a shaded bevel on the leading edge of equipment swings.
+      const equipment = f.actor === 'enemy' || f.actor === 'companion';
+      if (equipment && !reduced) {
+        ctx.strokeStyle = organic ? '#4d3028' : '#293540';
+        ctx.globalAlpha = fade * .68;
+        ctx.lineWidth = heavy ? 4.5 : 3;
+        ctx.beginPath();
+        left.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+        ctx.stroke();
+      }
       ctx.fillStyle = stroke;
-      ctx.globalAlpha = fade * (organic ? 0.43 : 0.49);
+      ctx.globalAlpha = fade * (equipment ? .79 : organic ? 0.43 : 0.49);
       ctx.beginPath();
       [...left, ...right.reverse()].forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
       ctx.closePath();
@@ -1406,6 +1412,13 @@
       ctx.beginPath();
       mid.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
       ctx.stroke();
+      if (equipment && !reduced) {
+        ctx.strokeStyle = organic ? '#ffe0b7' : '#fffce3';
+        ctx.lineWidth = heavy ? 2.3 : 1.45;
+        ctx.beginPath();
+        left.slice(6,15).forEach((p, i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+        ctx.stroke();
+      }
     }
     ctx.restore();
     return true;
@@ -1444,8 +1457,21 @@
       outer.push(point(outerR, an));
       inner.push(point(Math.max(0, outerR - thickness), an));
     }
+    if (f.companion && !reduced) {
+      ctx.strokeStyle = '#975421';
+      ctx.globalAlpha = fade * .75;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      outer.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+      ctx.stroke();
+      ctx.strokeStyle = '#fff3bd';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      inner.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+      ctx.stroke();
+    }
     ctx.fillStyle = color;
-    ctx.globalAlpha = fade * 0.49;
+    ctx.globalAlpha = fade * (f.companion ? .78 : .49);
     ctx.beginPath();
     [...outer, ...inner.reverse()].forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
     ctx.closePath(); ctx.fill();
@@ -1465,12 +1491,16 @@
       angle = Math.atan2(q.y - p.y, q.x - p.x), fade = Math.max(0, Math.min(1, f.life / f.max));
     ctx.save();
     ctx.translate(p.x, p.y - 13); ctx.rotate(angle);
-    ctx.strokeStyle = '#d8d7a1'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
-    ctx.globalAlpha = fade * 0.85;
-    ctx.beginPath(); ctx.moveTo(2, -8); ctx.quadraticCurveTo(13, 0, 2, 8); ctx.stroke();
+    ctx.globalAlpha = fade;
+    ctx.strokeStyle = '#56361f';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(1,-13); ctx.quadraticCurveTo(16,0,1,13); ctx.stroke();
+    ctx.strokeStyle = f.projectileVolley ? '#defaa7' : '#f3ce85';
+    ctx.lineWidth = 1.5; ctx.stroke();
     if (!reduced) {
-      ctx.globalAlpha = fade * 0.4;
-      ctx.beginPath(); ctx.moveTo(1, -6); ctx.lineTo(-1 + 5 * (1 - fade), 0); ctx.lineTo(1, 6); ctx.stroke();
+      const snap = 4 * Math.sin(14 * fade) * fade;
+      ctx.beginPath(); ctx.moveTo(1,-13); ctx.lineTo(snap,0); ctx.lineTo(1,13);
+      ctx.strokeStyle = '#fff7cf'; ctx.lineWidth = 1; ctx.stroke();
     }
     ctx.restore();
   }
@@ -1488,6 +1518,16 @@
       fade = Math.max(0, Math.min(1, f.life / f.max));
     ctx.save();
     ctx.strokeStyle = hue;
+    if (!reduced) {
+      const q = screen(from);
+      for (const side of [-1,1]) {
+        const x=q.x+side*(13+11*(1-fade));
+        ctx.fillStyle=hue; ctx.globalAlpha=fade*.85;
+        ctx.beginPath(); ctx.moveTo(x,q.y-9);
+        ctx.quadraticCurveTo(x+side*9,q.y-19,x-side*4,q.y-32);
+        ctx.lineTo(x,q.y-19); ctx.fill();
+      }
+    }
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = f.critical ? 3 : 2;
@@ -1571,6 +1611,31 @@
       c = colors[style] || colors.magic;
     ctx.save();
     ctx.globalAlpha = a;
+    if (style === 'arrow' && Number.isFinite(f.directionX) && Number.isFinite(f.directionY)) {
+      const tail = screen({ x: f.x - f.directionX * 15, y: f.y - f.directionY * 15 });
+      ctx.translate(p.x, p.y);
+      ctx.rotate(Math.atan2(p.y - tail.y, p.x - tail.x));
+      if (f.landed && f.actor === 'companion') {
+        ctx.fillStyle = '#fff0bc';
+        for (const side of [-1,1]) {
+          const d = 3 + grow * 15;
+          ctx.beginPath(); ctx.moveTo(1, side*d);
+          ctx.lineTo(8,side*(d+6)); ctx.lineTo(4,side*d); ctx.fill();
+        }
+      }
+      for (const side of [-1, 1]) {
+        const d = 4 + grow * 13;
+        ctx.beginPath();
+        ctx.moveTo(-d, side * d * 0.4);
+        ctx.lineTo(-d - 6, side * d * 0.9);
+        ctx.lineTo(-d + 2, side * d * 0.8);
+        ctx.closePath();
+        ctx.fillStyle = f.landed === false ? '#a7b6bd' : c;
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
     ctx.strokeStyle = c;
     ctx.fillStyle = c;
     ctx.lineWidth = 1.8;
@@ -1639,6 +1704,18 @@
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.lineWidth = 2;
+    if (f.kind === 'soldierGuard') {
+      for(const side of [-1,1]){
+        const x=p.x+side*(17+6*a*a);
+        ctx.beginPath();
+        ctx.moveTo(x-side*5,p.y-37); ctx.lineTo(x+side*8,p.y-32);
+        ctx.lineTo(x+side*6,p.y-16); ctx.lineTo(x-side*5,p.y-7);
+        ctx.closePath(); ctx.fillStyle='#466782'; ctx.strokeStyle='#ffe1a0';
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
     // The outer footprint is stable; animation expands inside the actual affected area.
     circlePath(ctx, screen, f, f.radius);
     ctx.globalAlpha = a * 0.28;

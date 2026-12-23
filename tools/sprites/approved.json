@@ -5,8 +5,8 @@
       "version": 2,
       "key": "hero:paladin",
       "catalogId": "001",
-      "canonHash": "6ec261255d7e7d22e07a360aa6729aa74da890578e9c11763e627e507c950d14",
-      "canonSnapshotHash": "1c5c328e1dd9bd65db2a60197dde29381e6b75dbd26e19d25c09a0cc6824ceb3",
+      "canonHash": "958d883fe6b8b035f120a8728892aefe029d2e66f441f3712bb346a59a76a75f",
+      "canonSnapshotHash": "5ecd94dad6b35247797980bad2eb1a7977e310f42c597ae2e4d7edd9da514651",
       "catalogHash": "e28cf4e5912363ba4659a674b95628665b603c03eb207a7f47c3c5ba2180a5a9",
       "source": {
         "file": "9c3684826868a0776a3fd0a2bbed440014d41f9117214ac22fe2900ab0bb62be.png",
@@ -357,7 +357,7 @@
           ]
         }
       ],
-      "revision": "03fc86af3057a0be401ccde9a39d73092dab91840cb4df21385425a4292db77c",
+      "revision": "2280eeb3ba517c6dceb1cf7620bca494b3deef44de586931579216a92dc279ce",
       "canonReconciliations": [
         {
           "date": "2026-10-16",
@@ -365,6 +365,13 @@
           "previousCanonHash": "4fab05495891ab0599302be747092bb603aa10f658f550d967dd07cfce5293f5",
           "evidence": "docs/PR313_SPRITE_CANON_RECONCILIATION_20261016.json",
           "decision": "Existing accepted illustration retained; current fallback contour changes reviewed without replacing art."
+        },
+        {
+          "date": "2026-12-19",
+          "pr": 971,
+          "previousCanonHash": "6ec261255d7e7d22e07a360aa6729aa74da890578e9c11763e627e507c950d14",
+          "evidence": "docs/PR971_REGIONAL_CHECKS.md",
+          "decision": "Retain existing raster for rollback. Reconcile the current procedural hero reference without changing artwork or runtime placement."
         }
       ]
     },
@@ -946,8 +953,8 @@
       "version": 2,
       "key": "hero:ranger",
       "catalogId": "003",
-      "canonHash": "81a93d547585b0d2970bb6fd32fc556e26ec11f5a7d711447978fee6ec60c758",
-      "canonSnapshotHash": "1c5c328e1dd9bd65db2a60197dde29381e6b75dbd26e19d25c09a0cc6824ceb3",
+      "canonHash": "a61234d712ee1a98a37a13e0548b5abbfecbae5d391149d6352b253127eb64a4",
+      "canonSnapshotHash": "5ecd94dad6b35247797980bad2eb1a7977e310f42c597ae2e4d7edd9da514651",
       "catalogHash": "0bb43bcb04438181aff2910a9886fbdbfdf431da719412e3c8d33342630fc4b5",
       "source": {
         "file": "6a9bb7dc2503878ddfdbc4e0a2d275f47a5d2ea2d4fde33a3024f09bf727c341.png",
@@ -1087,7 +1094,7 @@
           }
         ]
       },
-      "revision": "8617b618d360fff61693e7e0651da402e8cdcad91f4d0480d64f098e5bb9da78",
+      "revision": "2201c08a9faadfd02507b3339ec915f03dd1963dfa5a5ec3837e1290bb6459da",
       "canonReconciliations": [
         {
           "date": "2026-10-16",
@@ -1095,6 +1102,13 @@
           "previousCanonHash": "b89bc6fff5df3a1165a778f0ff1c0028b3b3424a01d7b92e07ae15f9d252c164",
           "evidence": "docs/PR313_SPRITE_CANON_RECONCILIATION_20261016.json",
           "decision": "Existing accepted illustration retained; current fallback contour changes reviewed without replacing art."
+        },
+        {
+          "date": "2026-12-19",
+          "pr": 971,
+          "previousCanonHash": "81a93d547585b0d2970bb6fd32fc556e26ec11f5a7d711447978fee6ec60c758",
+          "evidence": "docs/PR971_REGIONAL_CHECKS.md",
+          "decision": "Retain existing raster for rollback. Reconcile the current procedural hero reference without changing artwork or runtime placement."
         }
       ]
     },

@@ -77,16 +77,10 @@ node .github/scripts/focused-ci.cjs --plan origin/main
 
 Use the actual PR base ref or commit. The preview compares the branch from its merge base, including staged, unstaged and nonignored untracked files. Exclude scratch files from the proposed change. With no arguments outside GitHub Actions the runner previews against CI_BASE_SHA or origin/main. Missing mappings for source and missing test files fail the preview. A plan executes no tests and supplies no passing evidence.
 
-- Leave listed tests, both mandatory guards and the reproducible build to the focused PR job. Generate required outputs and check formatting locally. The selector cannot predict every separate workflow or a newer merged base. Check browser jobs individually before scheduling extra work.
-- Reproduce a specific failure or run a necessary uncovered check locally. If CI is unavailable, use individual test commands or `CI_BASE_SHA=<full-base-sha> node .github/scripts/focused-ci.cjs --run` for committed changes. Standalone runs retain selected guards. Keep manual suites under their existing approval rules.
-- Batch related fixes into one push. Read the final run's report and logs before retrying. Record actual results and any gaps against the tested revision. Avoid repeating unchanged successes locally.
-- For main-targeted PRs the PWA update, Greenwood road preview and Pixi #763 jobs prepare their own Pixi dependency. The shared focused job checks generated files and syntax. Standalone visual dispatches still verify their own build.
-
-**Reusing PR checks on main.** A normal two-parent merge can reuse a successful same-repository PR run of the focused workflow targeting main when the previous main commit, PR head and full Git tree all match the recorded checkout. The push reads the latest matching run and its job steps through the GitHub Actions API. Look for the linked PR run in the push summary when the impacted tests and their optional audio tools are skipped. A skipped test step on a push cannot itself supply evidence for another push.
-
-Changed base or files, squash and rebase merges, direct commits, missing metadata, API errors and unsuccessful checks take the ordinary focused path. Every push still checks documentation and publication policy and builds the site with the new commit ID. The `[no-pages]` marker still prevents upload and deployment.
-
-The [normal workflow](../.github/workflows/focused-deploy.yml) selects focused checks and validates the build. The [full game/Chromium/WebKit workflow](../.github/workflows/pages.yml) is **manual and requires explicit owner authorization**; a documentation or small mechanic edit does not launch it automatically.
+- Before approval, run the smallest relevant local checks against the final candidate. Record the revision, evidence and gaps. Include save and progression checks when affected. Use existing valid evidence once.
+- Routine PRs do not launch the focused suite. When a local check needs a hosted runner, use [manual focused checks](../.github/workflows/manual-focused.yml) on the intended branch. Supply the full comparison SHA for a multi-commit change. The default compares only the last commit to its first parent. This workflow never uploads a Pages package or publishes. Browser and visual acceptance jobs for ordinary game changes are manual too. Specialized asset production and historical branch jobs remain separate.
+- After explicit release approval, merge without CI skip markers. The [main workflow](../.github/workflows/focused-deploy.yml) checks publication guards, version and documentation consistency, then builds the offline-ready site. It does not rerun gameplay tests. Use `[no-pages]` in the merge commit for a publication hold. Check the live revision and startup separately from installed-device uptake.
+- The [comprehensive workflow](../.github/workflows/pages.yml) still requires explicit owner approval and `approve_full_suite=true`.
 
 ### When a test fails
 
@@ -154,7 +148,7 @@ Per [AGENTS.md](../AGENTS.md#standing-documentation-ownership--part-of-every-cha
 | **Published / deployed** | The release/Pages job confirms it reached the live site. |
 | **Device-verified** | The actual target phone/Chromebook loaded the right version and its relevant behavior was observed. |
 
-The owner authorizes scope. Normal **relevant focused checks** are part of approved engineering work. **Comprehensive browser/game validation, merging and publication require separate explicit approval**. A main-branch update can automatically publish through Pages, so pushing to `main` can be a release action. Don't infer permission from previous merges, historical one-time waivers, an old "next phase" checklist or a passing PR check.
+The owner authorizes scope. Normal **relevant focused checks** are part of approved engineering work. Comprehensive game or browser certification requires separate approval. During the prototype, authorization to merge a specific PR includes publishing the resulting build unless the owner explicitly holds publication. Follow the [standing release instructions](../AGENTS.md) and verify each outcome. A main-branch update can automatically publish through Pages, so pushing to `main` can be a release action. Don't infer permission from previous merges, historical one-time waivers, an old "next phase" checklist or a passing PR check.
 
 **Definition of done for an implementation candidate:** the approved change works through its real game path, its relevant original regressions are tested or unresolved failures are disclosed, affected documentation agrees, and the PR/issue identifies exact evidence and remaining work. Merged, published and device-verified are **separate later milestones**, not implied by a finished draft.
 

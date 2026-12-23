@@ -386,7 +386,7 @@ for (const slot of [5, 7]) {
   assert(g.cast(2, foe.id), 'Mage frost projectile launches');
   g.updateProjectiles(0.2);
   assert.equal(g.s.projectiles.length, 0);
-  assert.equal(foe.slow, 2.25, 'landed frost projectile includes the shared Slow duration bonus');
+  assert.equal(foe.slow, 2, 'landed frost projectile keeps its authored Slow duration');
 }
 {
   const { g, foe } = targetArena('mage');

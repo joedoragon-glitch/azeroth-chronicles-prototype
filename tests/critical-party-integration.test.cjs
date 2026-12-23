@@ -39,7 +39,8 @@ class Campaign {
   }
   availableRangers() { return this.available; }
   mageSilenceActive(u) { return Boolean(u.silenced); }
-  rangerSupport() { if (!this.available.length) return false; this.event('heal', {target:'hero'}); return true; }
+  rangerSupport() { return this.castCompanionHeal(this.available[0]); }
+  castCompanionHeal(caster) { if (!caster) return false; this.event('heal', {target:'hero'}); return true; }
   petDefensiveCounter(u) { if (u.invalid) return false; this.s.projectiles.push({ source: u.id }); u.cd = .5; return true; }
   companionFight(u) {
     if (u.invalid) return;

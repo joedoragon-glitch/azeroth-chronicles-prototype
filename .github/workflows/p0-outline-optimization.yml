@@ -1,10 +1,6 @@
 name: P0 bounded outline CPU and pixel acceptance (no deploy)
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'tests/outline-bounded-composite-browser.test.cjs'
-      - '.github/workflows/p0-outline-optimization.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

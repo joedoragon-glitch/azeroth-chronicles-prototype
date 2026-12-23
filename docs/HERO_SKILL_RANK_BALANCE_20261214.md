@@ -1,5 +1,7 @@
 # Hero skill rank progression balance — 14 December 2026
 
+> **22 December 2026** — Part One shipped through #959. Earlier review holds and sequencing below are historical. [Part Two](HERO_SKILLS_PART_TWO_20261219.md) governs Mage skills and shared targeting in #957. Its 0.75-second friendly Silence window and threat-based Spell Interrupt fallback supersede the caster-only and nearest-only rules below. Preserve explicit eligible selection. Ranger continued in #970. Rogue review belongs to Part Four.
+
 ## Rogue opening decision (18 December, #934)
 
 Joel approved Skill 5 musical fields as a deliberate way to open a fight, including against passive Thornfang. Preserve normal field timing and all other targeting and sanctuary protections. For charged Skills 4 and 8, test each boss and captain against the encounter at the start of preparation. Later engagement cannot authorize the hit. Deflect only that cast’s Wither damage or direct damage. Keep healing suppression, allied Mending, ordinary targets and legal casts intact. Covered in `tests/rogue-charged-openings.test.cjs`. No change to v4. Publication remains on hold during the audit.

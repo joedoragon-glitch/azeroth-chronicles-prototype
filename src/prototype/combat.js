@@ -24,6 +24,7 @@
       'summonCd',
       'healCd',
       'supportHealCd',
+      'areaHealCd',
       'hybridSelfHealCd', // Existing independent hybrid self-heal timer.
       'anastylosisCd',
       'sabotageCd',
@@ -104,7 +105,49 @@
       targetHp(u) {
         return u.hpTarget == null ? u.hp : Math.min(u.hp, u.hpTarget);
       }
+      // The skill supplies the raw damage budget. Wither belongs to the recipient,
+      // regardless of faction or hero class, and never enters a v4 save.
+      applyWither(unit, seconds, antiHeal, damageEffect = null) {
+        if (!(unit?.hp > 0) || !Number.isFinite(seconds) || seconds <= 0 ||
+            !Number.isFinite(antiHeal) || antiHeal <= 0 || antiHeal > 1) return false;
+        const effects = this.witherEffects(unit)?.filter(v => v.until > this.s.time) || [];
+        const effect = { ...damageEffect, until: this.s.time + seconds, antiHeal };
+        // Snapshot armor once per application. Suppression alone never deals damage.
+        if (effect.remaining > 0)
+          effect.remaining = this.enemyDamageAfterArmor(unit, effect.remaining);
+        effects.push(effect);
+        this._withers ??= new WeakMap();
+        this._withers.set(unit, { zone: this.zoneId, effects });
+        return true;
+      }
+      witherEffects(unit) {
+        const state = this._withers?.get(unit);
+        return state && state.zone === this.zoneId ? state.effects : null;
+      }
+      clearWither(unit) {
+        this._withers?.delete(unit);
+      }
+      witherHealingFactor(unit) {
+        const effects = this.witherEffects(unit);
+        if (!effects || unit.hp <= 0) return 1;
+        const suppression = effects.reduce((sum, effect) =>
+          sum + (effect.until > this.s.time ? effect.antiHeal : 0), 0);
+        return 1 - Math.min(1, suppression);
+      }
+      // Apply Weaken once at release. A scheduled treatment keeps that budget.
+      // Each payment still checks the recipient's current Wither in healHp.
+      outgoingHeal(caster, amount) {
+        return amount * this.weakenFactor(caster);
+      }
       healHp(u, amount) {
+        if (!(u.hp > 0 && amount > 0)) return 0;
+        // Cap before suppression, including on each tick of scheduled healing.
+        const factor = this.witherHealingFactor(u);
+        if (factor < 1) amount = Math.min(amount, u.maxHp - this.targetHp(u)) * factor;
+        return this.applyHpGain(u, amount);
+      }
+      // Apply the adjusted gain against rolling HP, offsetting pending damage first.
+      applyHpGain(u, amount) {
         if (!(u.hp > 0 && amount > 0)) return 0;
         const before = this.targetHp(u);
         const next = Math.min(u.maxHp, before + amount);
@@ -122,7 +165,7 @@
       }
       startOathHeal(u, amount, seconds) {
         if (!(u.hp > 0 && amount > 0)) return false;
-        (u.oathHeals ??= []).push({ remaining: amount, seconds });
+        (u.oathHeals ??= []).push({ remaining: this.outgoingHeal(this.hero, amount), seconds });
         this.event('heal', { skillPresentation: true, x: u.x, y: u.y,
           resource: 'health', target: u === this.hero ? 'hero' : u.id });
         return true;
@@ -167,6 +210,7 @@
           return;
         }
         delete u.oathHeals;
+        this.clearWither(u);
         if (enemy) {
           this.clearEnemyUnderFire(u);
           this.kill(u);
@@ -176,10 +220,10 @@
           this.finishPartyDeath(u, cause);
         }
       }
-      combatTargets(rogueMove = false) {
+      combatTargets(includeMortal = false) {
         const z = this.s.zones[this.s.zone];
         const targets = [this.hero, ...this.activeLivingParty(), ...(z?.escort?.hp > 0 ? [z.escort] : [])];
-        return rogueMove ? targets : targets.filter(u => u.hpTarget !== 0);
+        return includeMortal ? targets : targets.filter(u => u.hpTarget !== 0);
       }
 
       // Passive basics assist active leader encounters but cannot start them.
@@ -241,12 +285,32 @@
         if (!remaining) this._partyChargeRecovery?.delete(unit);
         return remaining;
       }
+      // The browser supplies an active-play clock independent of simulation time.
+      // Freeze the individual preparation without stopping cooldowns or other actors.
+      syncSilencedCompanionCharges() {
+        if (!this._companionCharges?.size) return;
+        for (const { unit } of this._companionCharges.values()) {
+          const cast = this.partyChargeState(unit);
+          if (!cast || cast.interrupted) continue;
+          if (this.mageSilenceActive(unit)) {
+            cast.pausedAt ??= this.partyChargeNow();
+          } else if (cast.pausedAt != null) {
+            const elapsed = this.partyChargeNow() - cast.pausedAt;
+            const field = this.hero.silenceField;
+            const overrun = Math.max(0, this.s.time - (field?.casterUntil ?? this.s.time));
+            const held = Math.max(0, elapsed - overrun);
+            cast.started += held;
+            cast.readyAt += held;
+            delete cast.pausedAt;
+          }
+        }
+      }
       partyChargeProgress(unit) {
         const cast = this.partyChargeState(unit);
         return cast
           ? Math.min(
               1,
-              Math.max(0, (this.partyChargeNow() - cast.started) / (cast.readyAt - cast.started)),
+              Math.max(0, ((cast.pausedAt ?? this.partyChargeNow()) - cast.started) / (cast.readyAt - cast.started)),
             )
           : 0;
       }
@@ -297,10 +361,11 @@
         // Completion wins an exact deadline tie for both actors. Damage after
         // readiness cannot break preparation; death still clears an unreleased
         // action before respawn/Developer immortality can revive the actor.
-        if (this.partyChargeNow() + 1e-9 >= cast.readyAt) {
+        if ((cast.pausedAt ?? this.partyChargeNow()) + 1e-9 >= cast.readyAt) {
           if (unit.hp <= 0) this.clearPartyCharge(unit);
           return false;
         }
+        if (unit === this.hero && this.activeWaterball()) return false;
         // Rogue and her companions share in-area charge protection; death still breaks it.
         if (unit.hp > 0 &&
             this.rogueSongBoon?.(unit, 'steadyBeat')?.protection) return false;
@@ -644,8 +709,9 @@
         return candidates.includes(fallback) ? fallback : candidates[0] || null;
       }
 
-      tacticalDirectTargetable(e) {
-        return !!e && e.hpTarget !== 0 && (e.rogueDustCoverUntil || 0) <= (this.s.time || 0);
+      tacticalDirectTargetable(e, control = false) {
+        return !!e && (e.hpTarget !== 0 || (control && e.hp > 0 && !e.returning)) &&
+          (e.rogueDustCoverUntil || 0) <= (this.s.time || 0);
       }
 
       tacticalDropDustTarget(e, mortal = false) {
@@ -739,7 +805,7 @@
       tacticalLocalSupport(e) {
         // Preserve every live eligibility test without allocating a roster.
         let count = 0;
-        for (const ally of this.zone().enemies)
+        for (const ally of this.liveZone().enemies)
           if (
             ally.hp > 0 &&
             !ally.neutral &&
@@ -813,7 +879,9 @@
           ? this.rogueStationProtection?.(unit) : null;
         const recovery = rawRecovery + (1 - rawRecovery) *
           (station?.resistance || 0);
-        const elapsed = dt - Math.min(dt, slow) * (1 - recovery);
+        // Both clocks stop together. Frozen time never becomes bypassable Dizzy debt.
+        const held = this.concussionOverlap(unit, dt);
+        const elapsed = dt - held - Math.max(0, Math.min(dt, slow) - held) * (1 - recovery);
         // One native elapsed-time owner: movement song helps all party clocks;
         // borrowed-time helps special clocks only; every live song contributes.
         const quick = enemy ? null : this.rogueSongBoon?.(unit, 'quickstep');
@@ -843,6 +911,7 @@
         debt[key] = (debt[key] || 0) + seconds;
       }
       controlTick(u, key, remaining, elapsed, ordinary, roll = true) {
+        if (remaining > 0 && !ordinary && this.concussionActive(u)) return remaining;
         const left = Math.max(0, (remaining || 0) - elapsed);
         if (!left) {
           if (u.dizzyDebt) {
@@ -875,7 +944,7 @@
         (u.controlRolls ||= {})[key] = { critical, chance };
         return critical;
       }
-      consumeControlRoll(source, action) {
+      consumeControlRoll(source, action, supportClock = 'supportHealCd') {
         const world = action.startsWith('world/');
         const u = source === 'hero' ? this.hero :
           (world ? this.zone().enemies : this.s.party).find(x => x.id === source);
@@ -887,15 +956,16 @@
             (move.endsWith('-tap') ? 'tap' : 'hold') + (parseInt(move, 10) - 1);
         } else if (world) {
           key = action.includes('/basic/') ? 'cd' :
-            action.includes('/support/') ? 'supportHealCd' :
+            action.includes('/support/') ? supportClock :
             action.includes('/rogue/') ? 'rogue' :
             u.type === 'boss' ? 'cd' : 'specialCd';
         } else {
-          key = action.startsWith('charm/heritage/') ? 'skill3Cd' :
+          key = move === 'heal' ? this.companionHealClock(u) :
+            action.startsWith('charm/heritage/') ? 'skill3Cd' :
             action.startsWith('charm/night/') ? 'skillNightCd' :
             action.startsWith('charm/rogue/') ? (move === 'signature' ? 'skill2Cd' : 'skill1Cd') :
             ({ basic:'cd', first:'skill1Cd', second:'skill2Cd', 1:'skill1Cd',
-              2:'skill2Cd', guard:'survivalCd', mana:'manaCd', heal:'healCd' })[move];
+              2:'skill2Cd', guard:'survivalCd', mana:'manaCd' })[move];
         }
         // An actual release starts a fresh clock. A shared charged use
         // starts both, while a tap never resets a separate charged timer.
@@ -930,6 +1000,7 @@
       // An eligible call may take its ordinary turn without making an
       // impaired strike ready. A pause unrelated to Dizzy still blocks it.
       ordinaryReady(u, key) {
+        if (u[key] > 0 && this.concussionActive(u)) return false;
         return (u[key] || 0) <= (u.dizzyDebt?.[key] || 0) + 1e-9;
       }
       companionReady(u, key, global = false) {
@@ -978,7 +1049,7 @@
           return false;
         // Preventive only: resolve the new application at contact. Raising
         // the shield never changes an existing Slow episode or cooldown debt.
-        const duration = (seconds + R.cooldownBalance.slowDurationBonusSeconds) *
+        const duration = (seconds + (dizzy ? R.cooldownBalance.slowDurationBonusSeconds : 0)) *
           this.ordinaryStatusResidual(unit);
         if (!dizzy) {
           unit.slowStacks = unit.slow > 0 ? (unit.slowStacks || 1) + 1 : 1;
@@ -1053,6 +1124,14 @@
       }
 
       // Transient actor/zone state; no new v4 fields or persisted grace.
+      concussionOverlap(unit, dt) {
+        const state = this._concussions?.get(unit);
+        if (!state || state.zone !== this.zoneId) return 0;
+        if (state.until <= this.s.time - dt) return 0;
+        if (state.started <= this.s.time - dt + 1e-9 && state.until >= this.s.time) return dt;
+        const start = Math.max(this.s.time - dt, state.started);
+        return Math.max(0, Math.min(dt, Math.min(this.s.time, state.until) - start));
+      }
       concussionActive(unit) {
         const state = this._concussions?.get(unit);
         return !!(unit && unit.hp > 0 && !unit.neutral && state && state.zone === this.zoneId &&
@@ -1083,14 +1162,14 @@
         if (prior && prior.zone === this.zoneId && prior.graceUntil > this.s.time) return false;
         if (!this._concussions) this._concussions = new WeakMap();
         const until = this.s.time + seconds;
-        this._concussions.set(unit, { zone: this.zoneId, until, graceUntil: until + 1.5 });
+        this._concussions.set(unit, { zone: this.zoneId, started: this.s.time, until, graceUntil: until + 1.5 });
         if (hostileTarget) {
           const warning = unit.telegraph || unit.rangedAim;
           if (warning) this.interruptEnemyAction(unit, warning, null, 0);
           unit.noProgress = 0;
         } else {
           const cast = this.partyChargeState(unit);
-          if (cast && !cast.interrupted && this.partyChargeNow() + 1e-9 < cast.readyAt) {
+          if (cast && !(unit === this.hero && this.activeWaterball()) && !cast.interrupted && (cast.pausedAt ?? this.partyChargeNow()) + 1e-9 < cast.readyAt) {
             cast.interrupted = true;
             this.recoverPartyCharge(unit);
             if (unit !== this.hero)
@@ -1121,10 +1200,13 @@
             target.deathRollHeld || target.keeperHeld || this.tacticalScatterState?.(target) ||
             (hostileTarget && this.attackResetProtected(target))) return false;
         const residual = this.ordinaryStatusResidual(target);
-        const intended = distance * residual, gap = dist(source, target);
+        // Implosion reverses travel only. The caster still owns terrain impact.
+        const origin = hit?.pullTo || source, direction = hit?.pullTo ? -1 : 1;
+        const intended = distance * residual, gap = dist(origin, target);
         if (gap < 1e-6) return false;
         const from = { x: target.x, y: target.y };
-        const dx = (target.x - source.x) / gap, dy = (target.y - source.y) / gap;
+        const dx = direction * (target.x - origin.x) / gap,
+          dy = direction * (target.y - origin.y) / gap;
         const pointAt = (length) => ({ x: from.x + dx * length, y: from.y + dy * length });
         const terrainClear = (length) => this.clearSegment(from, pointAt(length));
         let physical = intended;
@@ -1216,8 +1298,8 @@
           !e ||
           e.hp <= 0 ||
           e.neutral ||
-          e.hpTarget === 0 ||
-          (!options?.area && !this.tacticalDirectTargetable(e)) ||
+          (e.hpTarget === 0 && (!options?.control || options.automaticBasic || e.returning || e.immune > 0)) ||
+          (!options?.area && !this.tacticalDirectTargetable(e, options?.control)) ||
           this.peace ||
           (options?.automaticBasic && !this.automaticHeroTargetAllowed(e)) ||
           this.attackResetProtected(e) ||
@@ -1232,9 +1314,11 @@
         // A valid tactical retreat moves the active encounter, not the permanent
         // spawn. Allow damage near the retreat corridor/anchor; otherwise a
         // regrouper beyond its original home leash would become invulnerable.
-        const inCombatArea = this.tacticalRogueLeashAllows(e, origin, normalDamageTerritory);
-        if (!(options?.rangedImpact ? this.rangedLine(origin, e) : this.line(origin, e)) ||
-            !inCombatArea) return false;
+        // Only a Mage relay changes the contact point. Credit, safety, ash,
+        // offensive modifiers and boss encounter rules still use the caster.
+        const contact = options?.mageRelay ?? origin;
+        if (!(options?.rangedImpact ? this.rangedLine(contact, e) : this.line(contact, e)) ||
+            !this.tacticalRogueLeashAllows(e, contact, normalDamageTerritory)) return false;
         if (this.awaitsHeroAttack(e)) {
           if (source !== 'hero') {
             this.openingCompanionHit(e);
@@ -1268,9 +1352,14 @@
         // Preserve the existing world-RNG ash check before the independent
         // skill-evasion stream so missed ash contacts do not consume Dodge.
         if (this.ashMovementFactor(origin) < 1 && this.random() < 0.35) return false;
-        if (!options?.automaticBasic && this.skillBlocks(e, options?.skillShape, {
+        if (!options?.automaticBasic && !options?.chainIntercept && this.skillBlocks(e, options?.skillShape, {
           source, criticalExecution: options?.criticalExecution,
-        })) return false;
+        })) {
+          if (options?.chainContact) options.chainContact.blocked = true;
+          return false;
+        }
+        // A control contact can land without another hit, damage proc or reward.
+        if (e.hpTarget === 0) return true;
         // Released projectiles retain their Weaken factor; other hits sample at
         // contact. Terrain impact commits final HP directly.
         amount = this.effectiveDamage(origin, amount, options?.projectileWeakenFactor);
@@ -1522,6 +1611,9 @@
         // Real two-second Endure window, class-only and never granted to pets.
         if (u === this.hero && u.class === 'rogue' && (u.rogueEndureUntil || 0) > this.s.time)
           return false;
+        // Preserve immunity and block above, but never overwrite a fatal hit,
+        // trigger lifesteal or interrupt a charge through additional damage.
+        if (u.hpTarget === 0) return !!skillBlock?.control;
         // Real source IDs also cover melee now. Passive bonuses never apply to
         // environment hazards, reflected damage, or unrelated named species.
         const attacker = rangedSourceId
@@ -1539,6 +1631,11 @@
           ? Math.max(0, amount)
           : this.damageAfterArmor(u, amount, armor);
         if (!impactDamage) mitigated = this.defendedDamage(u, mitigated, true);
+        const water = u === this.hero && this.activeWaterball();
+        if (water) {
+          mitigated *= 1 - water.reduction;
+          if (mitigated > 0) water.rippleAt = this.s.time;
+        }
         if (oldHp <= 0) return !!this._resolvingRogueMove;
         if (!(mitigated > 0)) return false;
         if (!impactDamage) {
@@ -1578,12 +1675,12 @@
               this.worldSecondary(skillBlock?.criticalExecution,
                 lostHp * (cinder ? R.ashFeeding.healFraction : R.vitalitySiphon.healFraction), 'healAmount'),
             );
-            if (heal > 0) {
-              this.healHp(source, heal);
+            const restored = this.healHp(source, this.outgoingHeal(source, heal));
+            if (restored > 0) {
               this.event(cinder ? 'ashFeeding' : 'lifeSiphon', {
                 source: source.id,
                 target: u === this.hero ? 'hero' : u.id,
-                amount: heal,
+                amount: restored,
                 x: source.x,
                 y: source.y,
                 fromX: u.x,
@@ -1701,11 +1798,34 @@
               if (terrainFraction === Infinity) terrainFraction = 0;
             }
             const radius = p.hitRadius ?? (p.style === 'cargo' ? 34 : 22);
-            const victim = (hostileTargets ||= this.combatTargets()).find(
-              (u) =>
-                this.distanceToSegment(u, before, p) < radius &&
-                sweptCircleEntry(u, before, p, radius) < terrainFraction,
-            );
+            const control = !!p.slow || p.style === 'cargo';
+            let victim = null;
+            if (p.rangedArc) {
+              // Only sample occupants at touchdown. Never track the intended
+              // target or test units underneath the flight path.
+              if (p.life <= 0 && !terrainContact && !this.peace) {
+                let nearest = radius * radius;
+                for (const u of this.combatTargets(control)) {
+                  const distance = (u.x - p.x) ** 2 + (u.y - p.y) ** 2;
+                  if (distance < nearest) {
+                    nearest = distance;
+                    victim = u;
+                  }
+                }
+              }
+            } else {
+              // Earliest entry strictly before terrain. Exact ties keep roster order.
+              let firstContact = terrainFraction;
+              const targets = control ? this.combatTargets(true) : (hostileTargets ||= this.combatTargets());
+              for (const u of targets) {
+                if (this.distanceToSegment(u, before, p) >= radius) continue;
+                const entry = sweptCircleEntry(u, before, p, radius);
+                if (entry < firstContact) {
+                  firstContact = entry;
+                  victim = u;
+                }
+              }
+            }
             if (terrainContact && !victim) {
               hostileTargets = null;
               this.enemyVfxProjectileImpact?.(p, { ...terrainContact, terrain: true });
@@ -1725,7 +1845,7 @@
             if (victim) {
               hostileTargets = null;
               const landed = this.hitParty(victim, p.damage, p.manaDrain || 0, p.sourceId,
-                false, { shape: p.skillShape, criticalExecution: p.criticalExecution });
+                false, { shape: p.skillShape, control, criticalExecution: p.criticalExecution });
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
               if (landed && p.slow) this.applyHostileControl(victim, this.worldCriticalSlowSeconds(p.criticalExecution, p.slow), p.sourceId);
@@ -1772,12 +1892,14 @@
           }
           // Friendly projectile effects may alter living-party eligibility.
           hostileTargets = null;
+          const control = !p.automaticBasic && !!(p.slow || p.push || p.rangerVolleySlow ||
+            p.tauntDuration || p.concussionSeconds || p.fractureFraction || p.effect === 'interrupt');
           const e = this.zone().enemies.find(
             (e) =>
               e.id === p.target &&
               e.hp > 0 &&
               !e.neutral &&
-              (p.area || this.tacticalDirectTargetable(e)),
+              (p.area || this.tacticalDirectTargetable(e, control)),
           );
           if (!e || this.peace || (e.returning && this.patrolResume(e)?.townReset)) {
             this.s.projectiles.splice(this.s.projectiles.indexOf(p), 1);
@@ -1834,10 +1956,7 @@
               source: caster.id,
               style: 'arrow',
               special: 'triple-shot',
-              // The initial legacy three-shot sound has already scheduled
-              // the volley. A real later subrelease is an observable event,
-              // NOT a second full three-shot audio/performance cue.
-              presentationHandled: true,
+              // Each real departure owns one string release.
               projectileId: p.id,
               releasedCount: 1,
               x: caster.x,
@@ -1963,10 +2082,10 @@
                     victim,
                     p.damage,
                     p.source,
-                    p.encountersAtStart || p.area || p.piercing || p.automaticBasic ||
+                    control || p.encountersAtStart || p.area || p.piercing || p.automaticBasic ||
                     skillShape || p.criticalExecution
                       ? {
-                          rangedImpact: true, knockbackReceipt,
+                          rangedImpact: true, knockbackReceipt, control,
                           projectileWeakenFactor: p.weakenAtRelease,
                           ...(p.encountersAtStart
                             ? { encountersAtStart: p.encountersAtStart }
@@ -2013,7 +2132,7 @@
               victim.tauntUntil = Math.max(victim.tauntUntil || 0, this.s.time + duration);
             }
             if (landed && p.slow) {
-              if (p.petSkillSlot || (p.source === 'hero' && p.slot === 6 && this.hero.class === 'mage'))
+              if (p.petSkillSlot)
                 this.applyDizzy(victim, p.slow);
               else this.applySlow(victim, p.slow);
             }
@@ -2026,6 +2145,7 @@
               actor: p.source === 'hero' ? 'hero' : 'companion',
               class: p.source === 'hero' ? this.hero.class : undefined,
               role: p.source === 'hero' ? undefined : p.style === 'pet' ? 'pet' : 'archer',
+              ...(p.style === 'pet' ? { petFamily: p.petFamily, petSkillSlot: p.petSkillSlot } : {}),
               source: p.source,
               style: p.style || 'arrow',
               effect: p.effect,
@@ -2039,14 +2159,6 @@
               directionX: p.dx,
               directionY: p.dy,
             });
-            if (p.charged && (!p.rapid || p.chargedBurst))
-              this.event('chargedImpact', {
-                actor: 'hero',
-                source: 'hero',
-                x: e.x,
-                y: e.y,
-                class: this.hero.class,
-              });
             this.s.projectiles.splice(this.s.projectiles.indexOf(p), 1);
           } else if (
             p.life <= 0 ||
@@ -2059,7 +2171,7 @@
         this.snapshotPassiveRegen(dt);
         for (const a of [...this.s.hazards]) {
           if (a.family === 'mire' && a.index === 2 && a.kind === 'circle') {
-            for (const u of this.combatTargets()) {
+            for (const u of this.combatTargets(true)) {
               if (u.hp <= 0 || dist(u, a) >= a.radius) continue;
               if ((u.mireBogLastAt || -100) < this.s.time - dt * 1.5) u.mireBogExposure = 0;
               if (u.mireBogLastAt !== this.s.time)
@@ -2073,7 +2185,7 @@
           a.age = a.slowOnly ? Math.min(a.waveLife, (a.age || 0) + dt) : (a.age || 0) + dt;
           if (a.kind === 'ring') {
             a.radius = a.age * (a.waveSpeed || R.combatGeometry.ringSpeed);
-            for (const u of this.combatTargets()) {
+            for (const u of this.combatTargets(!!(a.slowOnly || a.slowDuration))) {
               const id = u === this.hero ? 'hero' : u.id;
               if (
                 !a.hit.includes(id) &&
@@ -2093,9 +2205,8 @@
                 }
                 else {
                   const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
-                  false, a.skillShape
-                    ? { shape: a.skillShape, criticalExecution: a.criticalExecution }
-                    : null);
+                  false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
+                    criticalExecution: a.criticalExecution });
                   if (
                     this.hero !== hero ||
                     this.zoneId !== zone ||
@@ -2111,12 +2222,11 @@
             }
           } else if (a.tick <= 0) {
             a.tick = 1;
-            for (const u of this.combatTargets())
+            for (const u of this.combatTargets(!!a.slow))
               if (dist(u, a) < a.radius && this.line({ x: a.fromX ?? a.x, y: a.fromY ?? a.y }, u)) {
                 const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
-                  false, a.skillShape
-                    ? { shape: a.skillShape, criticalExecution: a.criticalExecution }
-                    : null);
+                  false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
+                    criticalExecution: a.criticalExecution });
                 if (
                   this.hero !== hero ||
                   this.zoneId !== zone ||

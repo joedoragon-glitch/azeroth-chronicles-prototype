@@ -11,11 +11,51 @@
 | Boss | 600 | 17% | 17% | 10 | 15% |
 | TRUE or Awakened boss | 800 | 20% | 20% | 10 | 20% |
 
-Add one contribution per strictly higher rank in the current zone, including the radius boundary. Exclude neutral, surrendered, returning and dying actors and Arena. Summons keep their own ranks. No self, peer or recursive bonuses. Use one existing World roll at release or its earlier Dizzy reservation. Never reroll projectiles or paid reservations. Basic recovery uses the increased rate, preserving ranged warning duration. Healing amounts, special cooldowns, summon cadence and critical intensity are unchanged.
+Add one contribution per strictly higher rank in the current zone, including the radius boundary. Exclude neutral, surrendered, returning and dying actors and Arena. Summons keep their own ranks. No self, peer or recursive bonuses. Use one existing World roll at release or its earlier Dizzy reservation. Never reroll projectiles or paid reservations. A ranged basic fires immediately. Divide the full post-shot interval by the leadership rate, including the former aim time. Existing special warnings stay unchanged. Healing amounts, special cooldowns, summon cadence and critical intensity are unchanged.
 
 Use the [audit](https://docs.google.com/spreadsheets/d/1uyKLGvYlzqm26oP4nHvRy9Ji4fwPXEFGDaUugwuKWhA/edit#gid=9527) and `rules.enemyArmor` for combat profiles. Multiply base armor by the summed multiplier and round up once. Match boss family and phase, never displayed level. Awakened defense uses the agreed level 18 schedule even when rematch HP changes. Summons retain at least 75% of the matching defender rounded upward, preserving higher original values such as Veyra’s 62. The regular Crown shield backup retains 63 versus 62 on its caller.
 
-At the armor step use `max(3, incoming − armor × effectiveness)`. Enemy effectiveness is 0.35. Hero class and companion passives remain local. Resolve before existing encounter defenses, shields, Slow and rolling HP. Preserve piercing and direct terrain impact. Wither pays once on its finite budget. Death Roll also pays once for three beats. Never bake temporary aura into saves, attack stats or Charmed companions.
+At the armor step use `max(3, incoming − armor × effectiveness)`. Enemy effectiveness is 0.35. Hero class and companion passives remain local. Resolve before existing encounter defenses, shields, Slow and rolling HP. Preserve piercing and direct terrain impact. Joel confirmed on 23 December that Mage and Rogue use the same Wither status. Arcane Compression, Sour Note and Rotten Chorus supply their own uncapped damage budgets, durations and healing suppression. Wither applies armor once to each damage budget at application. Subsequent ticks never pay again. Suppression alone deals no damage. Death Roll also pays once for three beats. Never bake temporary aura into saves, attack stats or Charmed companions.
+
+## Enemy healing · 22 December 2026 (#976, #981)
+
+Joel confirmed 400 units for single-target treatment by ordinary hostile ranged healers and ranged Ringleaders, including their approach decisions. One eligible patient per cast, including self, with a 7s cooldown across all ranks. Ranged Ringleaders first check a separate 400-unit group treatment every 8s. Both treatments run over 5s and can coexist. Use the [combat reference](COMBAT_CONDITIONS_V09.md) for amounts. Preserve sight, pending recovery, rolling HP, Weaken at release and Wither per payment. Captain and boss casters keep their separate 350-unit rules. Hybrid Recovery and Charmed friendly healing remain independent.
+
+## Immediate enemy ranged basics · 21 December 2026
+
+[#985, recovering #979](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/985) implements the owner’s decision to remove mandatory aim. A ready hostile shooter with a legal target fires toward its current position in the same update. This includes hybrids in ranged stance, guards, summons and covering fire. A shot in flight keeps its direction. The owner deferred any new aimed skill. No prediction or homing was added.
+
+The implementation preserves the nominal interval by moving 0.35 s into post-shot recovery alongside the existing 1.15 s. Night tempo scales the full interval. In #951 leadership also scales the full interval. Frenzy, captain and overtime modifiers still apply to their respective portions. Special preparations, projectile speeds, damage, healing priority and friendly attacks retain their existing rules. Check first-shot pressure in play. This entry supersedes prior basic-aim instructions.
+
+## 22 December 2026 — combat accuracy (#914 including #910 and #911)
+
+Straight hostile shots hit the first eligible character strictly before terrain. Exact ties keep roster order. Immunity consumes the shot. Under #965, damage-only shots skip a mortally wounded character. Status shots, including those with damage, can still apply control until visible HP reaches zero. Preserve fatal drain, healing and existing exceptions.
+
+Aimed arcs ignore intervening characters. Check the fixed landing point once at touchdown with the existing contact radius and eligibility rules. Resolve one occupant, using the closest center and roster order for ties. Empty ground is a miss. Terrain and launch permissions still apply.
+
+Directional volleys stay straight for the entire warned distance. Review exceptions individually during monster balancing. None are approved here. Preserve Crypt at 780 and Scornfang at 1,008. Keep the distinct blocked and landed projectile feedback. Retire the additional charged burst, including the last rapid arrow.
+
+## 22 December 2026 — Mage integration (#957 against main after #965 and #984)
+
+Joel confirmed the redesigned Skill 6. Earth Surge interrupts eligible preparations, applies Weaken and grants the Mage Haste. Arcane Compression inflicts Wither. Neither inherits Dizzy from Magic Shot or Focused Beam. Frostbolt and Frostburst use Slow. Only Waterball-transformed Skill 7 chains add Dizzy per landed hit, including legal redirected hits. Use the shared cooldown, critical, resistance and save rules below.
+
+Wither is a shared status. Percentage damage has no absolute ceiling at any rank for any source, including future sources. The inherited Rogue ceilings on #965 are superseded. Keep the Rogue minimum of 3 HP. No new enemy ability is authorized.
+
+| Skill | Maximum HP damage | Healing suppression | Base duration |
+|---|---|---|---|
+| Sour Note | 3–5% | 30–45% | 8–10s |
+| Rotten Chorus | 5–8% | 45–65% | 12–14s |
+| Arcane Compression | 5–8% | 30–100% | 3–6.5s |
+
+Each application expires independently. Use #965's recipient check once per delivered dose, including a treatment in progress. Suppression adds up to 100%. Successful renewal can sustain it. Critical Arcane Compression extends the effect without increasing its periodic damage budget. Preserve legal encounter openings and phase effects.
+
+## 22 December 2026 — shared combat rules in #965
+
+Joel moved these rules forward from the Ranger work. Preserve them when integrating Ranger and enemy healing. Do not reapply the outgoing penalty or replace rolling HP with direct HP writes.
+
+- Only Dizzy gains 0.25 seconds before resistance. Slow uses the authored duration. The historical setting name is `slowDurationBonusSeconds`. Issue #983 defers reconsideration of the bonus itself.
+- Concussion pauses unfinished combat cooldowns on both sides. Frozen time cannot become Dizzy debt. A critical roll can admit a genuinely ready action during Concussion, but cannot advance a frozen timer, restore an interrupted action or bypass Silence. Preserve the existing reservation and input rules. Ongoing treatments continue.
+- Each Weaken stack reduces outgoing damage and healing by 10%, up to seven stacks. At release, commit each scheduled treatment once using the caster's current strength. Later changes to Weaken do not alter that budget. Apply the recipient's Wither to each payment. Instant healing uses both actors' current conditions. Preserve rolling target HP and existing recovery, reset and revival rules.
 
 ## 19 December 2026 — combined candidate #965
 
@@ -23,14 +63,79 @@ At the armor step use `max(3, incoming − armor × effectiveness)`. Enemy effec
 
 - [First Company and the Board](NPE_ONBOARDING_20261214.md) retain existing v4 quest identities. Guide the briefed player to the creek bend. The Captain supplies the first camp. Skipping in the creator or with the Captain makes even the first unbuilt camp cost 20 crowns. Later camps cost 20. Teach the Board through The Cellar Codex, introduce primary quests after the lesson and leave automatic secondary quests outside it. Gathering remains a later first-use lesson.
 - [Phone HUD](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) keeps all eight skills in the lower grid. Remove the touch Heal row and retain automatic healing and keyboard support. The 350 ms charge cue adds no preparation time. Keep Interact range and the left-side commands.
-- Slow stacks without limit and reduces ordinary outgoing damage by 10 percentage points per stack down to zero. Dizzy affects movement and recovery, capped at four stacks on allies including the hero and six on enemies. Calls for help retain ordinary timing. Critical actions ignore Slow damage loss, Dizzy delay and Concussion unless interrupted. Silence still prevents skills. Save successful and failed rolls. Keep regular queue and preparation rules without automatic unrequested casts or advance critical hints.
+- Slow stacks without limit and reduces ordinary outgoing damage by 10 percentage points per stack down to zero. Dizzy affects movement and recovery, capped at four stacks on allies including the hero and six on enemies. Calls for help retain ordinary timing. Critical actions ignore Slow damage loss and Dizzy delay. The 22 December rule governs Concussion. Silence still prevents skills. Save successful and failed rolls. Keep regular queue and preparation rules without automatic unrequested casts or advance critical hints.
 - Base critical chance is 10% for heroes and allies and 20% for enemies. Each of five Codices adds 2 percentage points, or 3 for the Rogue, whose level bonus remains 2 points per level. Shared Training still shares eligible bonuses. Default strength is level 3 for all groups. At all three levels, reuse the enemy skill’s roll for eligible secondary effects. Exact bonuses in [the candidate notes](DEVELOPMENT_STATE.md) await balance feedback.
+
+## 22 December 2026 — Wither and healing received (#965)
+
+Wither reduces healing received by any affected combatant, including the hero, hired and Charmed companions, pets and enemies. This covers direct heals, healing over time, passive regeneration, repair, life steal and transferred healing. Use `healHp(recipient, amount)` for healing. At delivery, cap each dose at missing target HP and apply the recipient’s live suppression once. Independent stacks expire separately and total suppression caps at 100%. Fully suppressed healing cannot rescue a mortally wounded recipient. Life steal and Equalisation still use actual damage inflicted. Suppression changes only what the recipient restores. Keep the original scheduled budgets, cooldowns, cancellation rules and completed-flight requirement for Go-Around.
+
+Rogue Skill 4 (Sour Note / Rotten Chorus) uses `applyWither(recipient, seconds, antiHeal)` with a separate damage budget. A future enemy skill can call the same method after a legal hit, using a fractional reduction (0.30 for 30%). The skill owns damage and hit rules. No hostile Wither skill is assigned in #965. Direct application in tests exercises allied recipients. Conditions are transient and clear on encounter cleanup, defeat or zone change. No save format change.
+
+Preserve revival, progression and encounter resets. Direjaw’s one-time Elastic Rebound at 55% visible HP or below heals half of maximum HP subject to Wither and the normal rolling HP cap. Even full suppression leaves the molt, 20% movement bonus and immediate special readiness intact. The molt does not cleanse Wither or change maximum HP. Dreadmaw’s Ash Carapace cleanses Wither without granting HP. Keep the independent timing and critical execution questions in #982 separate.
+
+Coverage includes `tests/wither-active-recovery.test.cjs`, `tests/wither-recipient.test.cjs` and `tests/weaken-boss-cleanses.test.cjs`.
 
 ## 19 December 2026 — Rolling HP and Paladin recovery
 
-Apply mitigated hits immediately to a target HP floor of zero. Discard overkill. Visible life drains smoothly at 20% of maximum per simulation second, including in safety. Healing retains its delivery speed and raises target HP first. AI healing uses target HP. Phases and offensive thresholds use visible life. Combatants can act until visible zero, when defeat and rewards resolve. At target zero, exclude ordinary direct targeting and further damage. Enemy Rogue maneuvers retain their targeting exception. A rescue restores ordinary targeting. Use layered bars without animation effects or skulls. Older v4 saves begin with no pending damage.
+Apply mitigated hits immediately to a target HP floor of zero. Discard overkill. Visible life drains smoothly at 20% of maximum per simulation second, including in safety. Healing retains its delivery speed and raises target HP first. AI healing uses target HP. Phases and offensive thresholds use visible life. Combatants can act until visible zero, when defeat and rewards resolve. At target zero, exclude basic attacks, damage-only skills and further damage. Enemy Rogue maneuvers retain their targeting exception. A rescue restores ordinary targeting. Use layered bars without animation effects or skulls. Older v4 saves begin with no pending damage.
+
+21 December clarification — Recall keeps companions following the hero without pursuit. Allow automatic healing and basic counters against already engaged enemies within attack reach and 350 units of the hero. Keep other active skills suppressed, including crowd control. The ordinary Recall counter retains its 350-unit check. Concussion prevents steering and uses its separate in-reach check.
+
+During Concussion, with or without Recall, skip mortally wounded enemies when selecting basic attacks. A rescued enemy becomes eligible again. Preserve critical execution.
+
+21 December — Heroes, companions and enemies can still inflict negative effects or crowd control until visible HP reaches zero. Prefer a legal target with positive target HP. Allow a control skill to use a mortally wounded target in reach when no viable alternative exists. Do not start pursuit for this fallback. Existing areas can affect both groups within their ordinary geometry and caps. A control contact deals no further damage to a mortally wounded target and cannot replace the fatal hit. Keep skill blocks, immunity, range, terrain, cooldowns and Recall restrictions. Healing can still rescue a combatant.
+
+21 December — **Intentional exception for enemy Rogue maneuvers (#965).** Preserve threat priority even when the highest threat is mortally wounded and another viable target is in reach. Until visible HP reaches zero, an attacker can still pursue or kill a retreating monster. Enemy Rogue maneuvers can disrupt that attacker or cover an escape. Their control effects still apply on legal contact without additional HP damage at target zero. Ordinary basic attacks, other skills and the playable Rogue’s songs keep the rules above. See `tests/mortal-control.test.cjs` for the ordinary targeting and contact cases.
+
+On 22 December 2026 Joel confirmed that Sanctuary Oath uses one critical roll for the entire cast. Apply the healing multiplier to each recipient’s own base amount before Wither affects each tick. At rank 8 and critical level 3 the Paladin receives 31.9% of maximum HP and each eligible ally receives 21.75% of their own maximum HP before suppression or overhealing.
 
 Joel explicitly approved separate base cooldowns for Sanctuary Oath (14 seconds) and Last Bastion (20 seconds), superseding the shared Skill 8 lock. Preserve amounts and immediate wards. Capture living eligible allies at release with range and line of sight. Both healing amounts accrue independently over three and five seconds even after recipients move away. No change to other skill recovery.
+
+
+## 19 December 2026 — Hero queue, dev.321 draft
+
+Hero requests survive brief retreats and Recall. Six consecutive seconds outside combat clear the queue. Re-engagement resets the count. The same window applies before first contact. Menus, pause and background time do not count. Entering protected town, changing zones, dying or reloading clears requests immediately.
+
+If an attack needs a target, give the existing warning once and keep its place within that slot. Other ready slots can fire. A missing target costs no cooldown. A charged request that loses its target must prepare again. Temporary incapacitation suspends dispatch. An actual interruption consumes only the interrupted preparation.
+
+## 19 December 2026 — Single-target control assistance, dev.320 draft
+
+Favor useful recipients on automatic skill targeting. During ambiguous touch selection, consult the next expected queued form. Respect clear touches and existing mid-preparation retargeting. Keep the extra work off the combat tick. See the [Part Two handoff](HERO_SKILLS_PART_TWO_20261219.md) for eligible forms, trial priorities and exclusions. Keep Arcane Cataclysm unchanged.
+
+## 19 December 2026 — Mage Skill 8, dev.319 draft
+
+Waterball replaces the tap detonation with mobile casting protection for 5–8.5 seconds and 40–61% mitigation. Keep the 18-second recovery and independent Arcane Cataclysm. Both water chains apply 1.5–2.2 seconds of base Dizzy per landed hit, including each intercepted follow-up. A blocked hit adds nothing. See the [Part Two handoff](HERO_SKILLS_PART_TWO_20261219.md) for playtest choices and the #965 integration boundary.
+
+## 19 December 2026 — Mage Skill 7, dev.318 draft
+
+Joel approved true jumps for both Arcane Chain and Chainstorm. Start from the chosen enemy within 480 units. Each contact selects the nearest eligible unvisited enemy visible from that contact, with stable ID ordering for ties. Keep 3/5 targets and the existing 300–335 / 380–450 distances per jump. Preserve damage progression, recovery and preparation. Each contact supplies the origin for the next sight and territory checks. The Mage retains damage credit, offensive modifiers and safety restrictions. Respect reset protection and charged encounter restrictions. A lethal hit can relay from its impact point.
+
+Joel chose interception for both spells, superseding dev.316. A block cancels the current hit and stops the visible chain. Trace the remaining legal jumps without engaging their targets. Each reachable victim supplies one separate hit against the blocker at its original position in the damage progression. Apply normal mitigation without another block roll. No unused contacts become damage. If the blocker dies, the spell ends and the protected enemies stay safe. Joel approved independent cooldowns. Arcane Chain starts only its own 12 seconds. Chainstorm keeps 0.9 seconds of preparation and starts only its own 18 seconds. Both retain normal cooldown reduction. Neither resets the other timer.
+
+## 19 December 2026 — Earth Surge trial in #957
+
+Stop 50 units short of the target, or stay in place if already closer. Use the existing immediate rush movement with a stone trail. Each landed hit deals the full ranked 300% Power + 20, interrupts a live eligible special preparation without suppression and applies one 10% Weaken stack for 3–6.5 seconds. The critical duration bonus now extends Weaken. The 90° cone extends 120 units beyond the primary. Any successful impact refreshes 25% movement Haste for 2–3.4 seconds. No required follow-up.
+
+## 19 December 2026 — Uncapped Wither (#957)
+
+Joel removed flat Wither damage caps from Sour Note, Rotten Chorus and Arcane Compression. Each successful application uses the victim's maximum HP. Across ranks 1–8 use 3–5% for Sour Note and 5–8% for Rotten Chorus and Arcane Compression, spread over each effect's lifetime. Retain the Rogue's minimum of 3, independent application timers, encounter protection, cleansing and existing damage modifiers. Healing suppression remains limited to 100%.
+
+## Mage Skill 5 · Implosion and Force Wave · 19 December 2026 (#957)
+
+Joel chose Implosion for the tap. Damage first, then pull surviving enemies hit toward the selected enemy's original position. Keep Concussion. Charged Force Wave still pushes away from the Mage. Both radii grow from 370 to 440 by 10 per upgrade.
+
+Trial tuning for review retains 480 casting range and caps of six and eight respectively. Pull 85% of the gap, stopping at least 24 units from the center. Critical distance can tighten the group. Honor normal blocks, terrain, leashes and control resistance. No extra enemy-on-enemy damage. Joel approved independent recovery. Implosion takes 9 seconds and Force Wave takes 15 seconds before reductions.
+
+## 19 December 2026 — Mage Skill 4 and later redesign (#957)
+
+Joel reaffirmed additive vulnerability as an intentional party reward. At rank 8, Arcane Fracture adds 25.5%, Arcane Rupture 30.5% and Arcane Cataclysm 39% to damage taken by the same affected enemy. Preserve the 95% overlap, independent durations and form cooldowns. The payoff must last long enough for follow-up attacks. Apply each effect after its own successful hit. No numerical change requested.
+
+Continue the present Mage pass for practical needs, then Ranger and Rogue. Reserve the deeper Mage redesign for after the other classes and enemy balance, informed by personal play beyond Greenwood. It will likely fall after v0.9.2 and is not a release gate. Her intended identity is ingenuity through spells that solve actual encounter problems. See [earlier playthrough decision](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/778) and [#303](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/303). No replacement spells or enemy changes authorized here.
+
+## 19 December 2026 — Mage Silence Field (#957)
+
+The Mage and all companions in the field share a single 0.75-second Silence window from release. Leaving ends exposure. Reentry only uses the remaining window. A new arrival after recovery is unaffected. Enemies stay affected inside for the full field lifetime. While silenced, both sides defer unfinished special preparations and cannot start new specials or heals. A companion resumes the same charge with the remaining time and target, subject to ordinary interruption, survival, target and lifecycle checks. Basic attacks remain available to actors free to act. Preserve existing cooldown recovery, ongoing healing, launched projectiles and Spell Interrupt eligibility. See the [Part Two handoff](HERO_SKILLS_PART_TWO_20261219.md).
 
 ## 17 December 2026 — Beginner Paladin Skill 1 and deliberate approach (#934)
 
@@ -81,7 +186,7 @@ Owner-approved town protections prioritize the public buildings used by the hero
 Historical approval, fulfilled by merged and published dev.303 ([exact-main Pages #49752164840](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49752164840)). Owner accepted the reviewed [PR #943](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/943) candidate and authorized its narrow merge/publication after documentation reconciliation and passing release checks. The intended visual balance is believable full weapon movement conveyed through restrained, style-aware strokes on the existing static sprites. Preserve native three-step Paladin combo and landed-only contact, wall-clipped Radiant Cross, swept Cross Cleave/Holy Cleave, distinct hostile/pet/Charmed materials and physical Archer/Ranger projectile flight; no placeholder outline wedges, detached beams or false hit markers. No skeletal animation redesign, class rebalance, new mechanics or save change is authorized. Controlled desktop/phone browser captures are not physical-device or sustained autonomous combat acceptance. Preserve existing evidence and regenerate temporary frames as needed; do not assign the owner screenshot management. #934 was paused at that checkpoint and has since resumed independently; it requires overlap reconciliation before its own integration. This specific approval is not general permission for other merges or publications.
 
 
-> **19 December 2026 — #934 Part One.** Merge and publication are on hold until Joel explicitly resumes them. Preserve implemented work across all four classes. Further collaborative Mage, Ranger and Rogue reviews belong to a later PR. Do not open it now. The [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) governs deferred gameplay evaluation, author acceptance and validation. Keep #638 parked and preserve the Greenwood companion deferral.
+> **19 December 2026 — #934 Part One.** Part One shipped through #959. Preserve all four classes. #957 covers Mage, shared targeting and the queue. Ranger continued in #970 and Rogue review belongs to Part Four. The [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) governs deferred gameplay evaluation, author acceptance and validation. Keep #638 parked and preserve the Greenwood companion deferral.
 
 > **14 December 2026 — Mage vulnerability amendment:** owner explicitly approves additive stacking of Arcane Fracture, Rupture and Cataclysm. Each technique refreshes/expires independently. Skill 4 forms recover independently so all three can overlap through ordinary play; the subsequent tactical-form amendment extends independent recovery to the explicitly classified pairs in the rank-balance workstream; other forms retain shared recovery. See [rank-balance workstream](HERO_SKILL_RANK_BALANCE_20261214.md). This supersedes earlier nonstacking Mage guidance only.
 
@@ -210,13 +315,17 @@ Roster size, rank gates, training, health, formations, normal and TRUE boss pets
 #### Charmed ranged monster healing (Rogue Bard, 29 October 2026)
 
 - A Charmed monster that retains a native ranged role (such as a Goblin Slinger or Skeleton Bow Guard) also retains automatic friendly healing. It heals the Rogue, another living active Charmed monster of any species, or any other active living companion; it does **not** require current combat, another enemy nearby, or matching species. Wounded recipients can be treated during idle travel and after a battle. Use the same target-HP triage as ordinary Rangers, detailed below. Active, authenticated Charmed healers use the normal Ranger's **60 HP over five seconds** at base rank and **150 HP over five seconds** after Neri's Ranger Heal upgrade, on a **ten-second cooldown**. They share the same two-effect limit and are prevented by Silence, death, reserve status, and active work orders.
-- This is friendly Ranger-style healing, **not** the hostile ordinary-enemy full-heal-in-three-seconds model or the former small 5%-of-max instant heal. All authenticated Charmed melee and ranged companions also receive Neri's repeatable +10% Companion Vitality max-HP training through existing shared companion progression. Charmed ranged monsters do not acquire Ranger mana recovery or Ranger offensive skills; conventional Ranger manual healing and training stay unchanged.
+- This is friendly Ranger-style healing, **not** the former hostile ordinary-enemy full-heal-in-three-seconds model or the former small 5%-of-max instant heal. All authenticated Charmed melee and ranged companions also receive Neri's repeatable +10% Companion Vitality max-HP training through existing shared companion progression. Charmed ranged monsters do not acquire Ranger mana recovery or Ranger offensive skills; conventional Ranger manual healing and training stay unchanged.
 
 #### Shared Heal command and automatic triage (reconciled for #965)
 
 - **H remains the default keyboard Heal command.** The touch button is retired. It accepts conventional Rangers, authenticated ranged Charmed creatures, and the Little Lifebinder boss pet whose authored Stay Alive skill heals an ally. Other pets, melee Charmed monsters, forged captures, fallen/reserve companions, silenced casters and Charmed workers are not newly enabled. Boss-pet ownership must be backed by the TRUE unlock.
 - Manual Heal and automatic ally triage share the existing five-second Ranger support effect, Neri-trained amount, ten-second base cooldown per caster and coverage checks. In combat the first automatic Heal requires target HP below 70% for the hero or 60% for a companion. Outside combat any missing target HP qualifies. Patients below 30% take priority, with the hero first within each urgency tier. A manual request prefers an eligible hero. A second effect requires both current target HP and projected HP after incoming support to stay below the applicable threshold. Two concurrent effects are the limit. Charmed healers consume their existing `charmSupportCd` instead of acquiring a separate cooldown; pet commands consume `healCd` and do not replace or reset the Lifebinder's authored on-impact combat skill. H can queue one transient, hero-directed request during eligible healers' cooldown, without writing queued requests into saves. Ranger Mana Recovery and class-specific combat skills remain separate.
 
+
+#### Shared Heal critical eligibility (#965)
+
+- #592 extended shared Heal eligibility to Little Lifebinder. The old troop-only critical gate excluded it. Every successful shared Heal now uses the existing `troop/archer/heal` effect with the actual caster ID and consumes one result for readiness and amount. Keep pet attacks and Stay Alive on their own keys. Other pets gain no Heal or troop skills.
 
 #### Charmed companions and native critical effects (29 October 2026)
 
@@ -382,13 +491,13 @@ Ringleaders now receive the current captain burst curve exactly: knee 0.145 and 
 
 Rogue reuse delay is three seconds instead of six when existing eligibility conditions apply. Replace the isolated-enemy once-per-encounter veto with the existing reuse gate, allowing repeat responses to persistent disadvantage. Preserve thinking time, cast warnings, movement/projectile speeds, recovery, threat/pressure requirements, fresh-wound exception, retreat/support logic, Slow's cooldown penalty and encounter cleanup. No general ordinary-monster HP or damage increase is authorized in this batch.
 
-Joel adds area-of-effect enemy support healing to this same update, preserving the current cooldown. Apply the existing per-recipient heal amount/duration/scaling to all eligible recipients inside the existing 350-unit caster-centered range, with one ten-second cooldown. Preserve line of sight, 75% health eligibility, faction restrictions, non-stacking effects and leader self-heal eligibility; authored boss recovery remains separate.
+**Historical rule, superseded for ordinary ranged healers and ranged Ringleaders by #976 above.** Joel adds area-of-effect enemy support healing to this same update, preserving the current cooldown. Apply the existing per-recipient heal amount/duration/scaling to all eligible recipients inside the existing 350-unit caster-centered range, with one ten-second cooldown. Preserve line of sight, 75% health eligibility, faction restrictions, non-stacking effects and leader self-heal eligibility; authored boss recovery remains separate.
 
 #### Night movement and basic attack tempo · 20 October 2026
 
 Joel revises the proposed small buff to +10% at night, rising with the same non-final normal/TRUE boss counter to +25%. The live rule is `1 + min(0.25, 0.10 + 0.0075 × nightPoints)`: zero / ten / twenty victories yield 1.10× / 1.175× / 1.25×. Apply to enemy combat walking (pursuit, retreat, mobile Rogue casting, support approach and regroup/escape travel) and melee/ranged basic attack cycles. Day and peace use 1×; Nightmare uses its existing nighttime condition.
 
-Keep aim/cast warnings and scripted charge/projectile speeds unchanged. Ranged recovery compensates for its unchanged aiming time so the complete basic shooting cycle receives the intended rate bonus. Healing's 10-second cooldown, Rogue reuse's 3-second cooldown, special/summon clocks, ordinary hero/companion speed, HP/damage multipliers, artwork and rendering remain unchanged. The numerical settings belong in `rules.balance.nightTempo`. No new save fields or new timer loop.
+Keep special cast warnings and scripted charge/projectile speeds unchanged. Under the December 21 amendment the entire ranged basic interval follows release and receives the intended rate bonus. Healing's 10-second cooldown, Rogue reuse's 3-second cooldown, special/summon clocks, ordinary hero/companion speed, HP/damage multipliers, artwork and rendering remain unchanged. The numerical settings belong in `rules.balance.nightTempo`. No new save fields or new timer loop.
 
 #### Friendly ranged evasion and rescued Neri · 20 October 2026
 
@@ -705,7 +814,7 @@ The owner requested a source audit before execution, then authorized corrections
 The solo developer defers artistic listening and authorizes technically checked integration and merge of 65 new musical recordings without implying any unheard cue was creatively approved. Browser autoplay requires a user gesture; play the main title theme when the user permits audio and on later returns to title. In-game menus and ordinary manual pause freeze simulation without suspending music or resetting its selection; Continue requests the current saved location score before play when available. Protect the 18 Dark Crown original recordings and existing environmental/effect assets. See `docs/AUDIO_PLAYBACK.md`.
 
 ### 15 December 2026: Mage Silence Field caster recovery (PR #934 draft)
-Owner requested that the caster not be suppressed for the entire field, permitting offensive use as well as the original retreat tactic. Implemented compromise (design judgment): only the first 0.75s after release silences the caster while within the field; enemies and companions remain affected for the full field duration while inside. Rank/critical scaling applies to the field duration, not the caster interval. Preserve the existing retreat, warning, attack, cooldown, and save contracts. This supersedes earlier full-duration caster-silence guidance. See [rank-balance workstream](HERO_SKILL_RANK_BALANCE_20261214.md). Draft pending validation.
+Historical #934 rule. The 19 December #957 decision above extends the caster’s 0.75-second recovery to all companions, including party pets. Only enemies inside remain silenced for the full field duration.
 
 ### 15 December 2026: Charged-skill gesture versus preparation (PR #934 draft)
 Owner requested shorter mandatory contact while preserving a deliberate hold and accessibility for less precise players. Ready and cooling skills use the same selection thresholds: normal on release below 0.30s; ambiguous 0.30–<0.35s cancels; deliberate hold at least 0.35s selects charged. Releasing after selection commits the remaining authored preparation (0.65s baseline; selected hero slots 7/8 use the later availability amendment's longer times, from initial ready contact or queued cooldown readiness), preserving the original target/encounter receipt, interruption, resource and recovery rules. A full hold still releases normally. Subsequent inputs queue while a committed preparation is running. Menus, focus loss and invalid lifecycle clear pending input. This supersedes previous mandatory full-hold and 0.20/0.25s selection instructions, not the actual combat preparation time. Candidate pending runtime acceptance.

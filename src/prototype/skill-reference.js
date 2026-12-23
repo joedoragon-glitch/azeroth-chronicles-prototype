@@ -13,7 +13,7 @@
       [
         'Sundering Strike',
         'Weaken / frontal cleave',
-        'Hit one foe; weaken its damage',
+        'Hit one foe to reduce its damage and outgoing healing',
         'Holy Cleave: weaken a frontal group',
       ],
       [
@@ -74,7 +74,7 @@
         'Interrupt / silence field',
         'Fast dodgeable bolt: interrupt a prepared special (not basic attacks or Rogue maneuvers) and temporarily suppress that boss or captain skill',
         'Silence Field: block nearby special skills',
-        'The caster recovers after 0.75s. Enemies and companions remain silenced inside the field; basic attacks still work.',
+        'The Mage and companions recover 0.75s after release. Enemies inside stay silenced. Unfinished specials pause and resume. Basic attacks still work.',
       ],
       [
         'Arcane Fracture',
@@ -84,29 +84,30 @@
         'Fracture, Rupture and Cataclysm add their vulnerability percentages while active. Each technique refreshes its own duration; Fracture and Rupture recover independently.',
       ],
       [
-        'Force Pulse',
-        'Push / wider force wave',
-        'Damage and push nearby foes',
-        'Force Wave: wider damage and stronger push',
+        'Implosion',
+        'Pull together / push away',
+        'Damage enemies around the target, then pull them together and inflict Concussion',
+        'Force Wave: damage and push enemies away from the Mage. Both forms can cause Concussion.',
       ],
       [
-        'Magic Shot',
-        'Dizzy shot / focused beam',
-        'Magic projectile + brief Dizzy',
-        'Focused Beam: stronger shot + Dizzy',
+        'Earth Surge',
+        'Earth Surge / Arcane Compression',
+        'Ride stone to the target. The target and foes in the cone behind it take full damage, interruption and Weaken. Gain Haste on the first hit.',
+        'Arcane Compression: strike one foe at close range. Wither deals a percentage of its maximum HP over time and reduces healing.',
       ],
       [
         'Arcane Chain',
         'Chain / wider chainstorm',
-        'Damage leaps between nearby foes',
-        'Chainstorm: stronger, wider chain',
+        'Jump to the nearest new foe visible from the previous target.',
+        'Chainstorm: hit harder and jump farther. In Waterball, the two forms become Razor Current and Abyssal Torrent.',
+        'A block negates that hit. The blocker takes the hits meant for other reachable enemies.',
       ],
       [
-        'Astral Detonation',
-        'Area burst / brief fracture',
-        'Blast around the target; primary hit strongest',
-        'Arcane Cataclysm: bigger blast and brief vulnerability',
-        'No healing or immunity. Cataclysm stacks additively with Fracture and Rupture.',
+        'Waterball',
+        'Mobile defense / area burst',
+        'Move, attack and cast inside Waterball. Damage and Concussion cannot interrupt preparation. Both chains become water jets.',
+        'Arcane Cataclysm: area damage and brief vulnerability',
+        'Water hits, including redirected hits, add Dizzy and delay recovery. After six stacks, hits only refresh Dizzy. Cataclysm stacks with Fracture and Rupture.',
       ],
     ],
     // Working prototype names until the owner revisits bell-staff lore.
@@ -233,7 +234,6 @@
     const [field,label,unit] = spec;
     let value = Levels.enhanceExisting({critical:true,effect},x[field],effect.lever,
       field === 'ward' ? {max:0.28} : {});
-    if (field === 'slow') value += game.constructor.rules.cooldownBalance.slowDurationBonusSeconds;
     if (unit.startsWith('%')) value *= 100;
     return {key:'criticalEffect',label,value,unit};
   }
@@ -255,13 +255,13 @@
         if (charged) metrics.push({ key: 'preparation', label: 'Preparation time', value: game.skillPreparationTime(slot), unit: 's' });
         if (slot === 2) metrics.push(
           { key: 'slow', label: charged ? 'Enemy Dizzy' : 'Enemy Slow',
-            value: x.slow + R.cooldownBalance.slowDurationBonusSeconds, unit: 's' },
+            value: x.slow + (charged ? R.cooldownBalance.slowDurationBonusSeconds : 0), unit: 's' },
           { key: 'move', label: 'Your / companion movement', value: x.move * 100, unit: '%' },
           { key: 'recovery', label: 'Your / companion cooldown recovery',
             value: x.recovery * 100, unit: '%' },
         );
         if (slot === 5) metrics.push(
-          { key: 'slow', label: charged ? 'Dizzy per pulse' : 'Slow per pulse', value: x.slow + R.cooldownBalance.slowDurationBonusSeconds, unit: 's' },
+          { key: 'slow', label: charged ? 'Dizzy per pulse' : 'Slow per pulse', value: x.slow + (charged ? R.cooldownBalance.slowDurationBonusSeconds : 0), unit: 's' },
           { key: 'resistance', label: 'Inside Slow and Dizzy resistance', value: x.slowResistance * 100, unit: '%' },
           { key: 'ward', label: 'Inside received damage reduction', value: x.ward * 100, unit: '%' },
           { key: 'pulseDamage', label: 'Damage per field pulse', value: (game.power()+8)*x.pulseDamage, unit: ' HP before defenses' },
@@ -275,8 +275,7 @@
           { key: 'silence', label: 'Silence against ordinary enemies', value: x.silence || 0, unit: 's' },
         );
         if (slot === 4) metrics.push(
-          { key: 'dot', label: 'Total Wither damage', value: x.dotFraction * 100, unit: '% HP, capped' },
-          { key: 'dotCap', label: 'Enemy Wither damage cap', value: x.dotCap, unit: ' HP' },
+          { key: 'dot', label: 'Total Wither damage', value: x.dotFraction * 100, unit: '% max HP' },
           { key: 'antiHeal', label: 'Enemy healing reduced', value: x.antiHeal * 100, unit: '%' },
           { key: 'heal', label: 'Total healing per recipient', value: x.healFraction * 100, unit: '% max HP' },
           { key: 'incomingHealing', label: 'Other incoming heals increased', value: x.incomingHealing * 100, unit: '%' },
@@ -290,7 +289,7 @@
           { key: 'push', label: 'Enemy push', value: x.push, unit: '' },
           { key: 'concussion', label: 'Concussion duration', value: game.heroConcussionSeconds(rank), unit: 's' },
           { key: 'weaken', label: 'Enemy Weaken', value: x.weaken, unit: 's' },
-          { key: 'weakenStrength', label: 'Enemy damage reduced', value: game.rogueWeakenStacks(x.weakenFraction) * 10, unit: '%' },
+          { key: 'weakenStrength', label: 'Enemy damage and healing reduced', value: game.rogueWeakenStacks(x.weakenFraction) * 10, unit: '%' },
           { key: 'outgoing', label: 'Your / companion outgoing damage', value: x.outgoing * 100, unit: '%' },
         );
         if (slot === 6) metrics.push(
@@ -317,8 +316,6 @@
     const tap = { title: 'Tap', effect: c.tap, metrics: [] },
       charge = { title: 'Charged', effect: c.charge, metrics: [] };
     function add(form, key, label, value, unit = '') {
-      // Slow's shared application owner adds this duration to every landed effect.
-      if (key === 'slow') value += R.cooldownBalance.slowDurationBonusSeconds;
       form.metrics.push({ key, label, value, unit });
     }
     const damage = (f, coefficient, label = 'Base damage', key = 'damage') =>
@@ -328,7 +325,7 @@
     function weaken(f, form) {
       const spec = game.paladinWeakenSpec(rank, form);
       add(f, 'weakenStacks', 'Weaken stacks', spec.stacks);
-      add(f, 'weaken', 'Enemy damage reduced', spec.stacks * 10, '%');
+      add(f, 'weaken', 'Enemy damage and healing reduced', spec.stacks * 10, '%');
       add(f, 'weakenDuration', 'Weaken duration', spec.duration, 's');
     }
     function fracture(f, cfg, ultimate = false) {
@@ -507,7 +504,7 @@
           tactics.silence.duration + steps * tactics.silence.durationStep,
           's',
         );
-        add(charge, 'casterSilence', 'Caster silence', tactics.silence.casterDuration, 's');
+        add(charge, 'casterSilence', 'Party silence', tactics.silence.casterDuration, 's');
       } else {
         for (const f of [tap, charge])
           add(
@@ -571,7 +568,8 @@
         'Max targets',
         slot === 5 ? R.heroAreaTargetCaps[5].charged : R.heroAreaTargetCaps[7].paladinCharged,
       );
-      add(tap, 'radius', 'Radius', slot === 5 ? 350 : 500);
+      if (cls === 'mage') radius(tap, advanced);
+      else add(tap, 'radius', 'Radius', slot === 5 ? 350 : 500);
       radius(charge, advanced);
       if (cls === 'paladin' && slot === 5) weaken(charge, 'wave');
       if (cls === 'paladin' && slot === 7) {
@@ -579,7 +577,7 @@
         add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       }
       if (cls === 'mage') {
-        add(tap, 'push', 'Push distance', tactics.forcePulse.push + steps * tactics.forcePulse.pushStep);
+        add(tap, 'range', 'Range', tactics.implosion.range);
         add(tap, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
         add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
         add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
@@ -588,7 +586,7 @@
         add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
     } else if (slot === 6) {
       add(tap, 'damage', 'Base damage', (cls === 'mage'
-        ? power * tactics.magicShot.damage + tactics.magicShot.flatDamage
+        ? power * tactics.earthSurge.damage + tactics.earthSurge.flatDamage
         : power * 1.8 + 20) * scale);
       damage(
         charge,
@@ -601,8 +599,20 @@
         add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       }
       if (cls === 'mage') {
-        add(tap, 'slow', 'Dizzy duration', tactics.magicShot.slow + steps * tactics.magicShot.slowStep, 's');
-        add(charge, 'slow', 'Dizzy duration', advanced.slow + advanced.slowStep * steps, 's');
+        const surge = tactics.earthSurge;
+        add(tap, 'reach', 'Dash reach', game.heroSkillRange(6, false));
+        add(tap, 'angle', 'Impact cone angle', surge.halfAngle * 360 / Math.PI, '°');
+        add(tap, 'weakenStacks', 'Weaken stacks', 1);
+        add(tap, 'weaken', 'Enemy damage reduced', 10, '%');
+        add(tap, 'weakenDuration', 'Weaken duration', surge.weaken + steps * surge.weakenStep, 's');
+        add(tap, 'movement', 'Movement speed', 25, '% bonus');
+        add(tap, 'duration', 'Haste duration', surge.haste + steps * surge.hasteStep, 's');
+        add(tap, 'radius', 'Impact cone reach', surge.radius);
+        const form = game.arcaneCompressionAtRank(rank);
+        add(charge, 'range', 'Range', advanced.range);
+        add(charge, 'dot', 'Total Wither damage', form.dotFraction * 100, '% max HP');
+        add(charge, 'duration', 'Wither duration', form.seconds, 's');
+        add(charge, 'antiHeal', 'Enemy healing reduced', form.antiHeal * 100, '%');
       }
       if (cls === 'ranger') {
         add(tap, 'push', 'Push distance', 110 + game.heroControlSteps(rank) * 10);
@@ -626,7 +636,8 @@
             ),
           );
           add(f, 'targets', 'Max targets', cfg.targets);
-          radius(f, cfg);
+          add(f, 'reach', 'Initial target range', game.heroSkillRange(7, f === charge));
+          add(f, 'radius', 'Jump range', cfg.radius + cfg.radiusStep * steps);
         }
       else {
         damage(tap, 10);
@@ -638,6 +649,13 @@
         [tap, R.classUltimates[cls].normal],
         [charge, R.classUltimates[cls].charged],
       ]) {
+        if (cls === 'mage' && f === tap) {
+          const water = game.waterballSpec(rank);
+          add(f, 'protection', 'Incoming damage reduced', water.reduction * 100, '%');
+          add(f, 'duration', 'Duration', water.duration, 's');
+          add(f, 'dizzy', 'Dizzy duration per hit', water.dizzy + R.cooldownBalance.slowDurationBonusSeconds, 's');
+          continue;
+        }
         radius(f, cfg);
         add(f, 'targets', 'Max targets', cfg.maxTargets || cfg.targets);
         if (cls === 'ranger') {

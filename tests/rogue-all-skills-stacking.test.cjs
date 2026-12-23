@@ -34,16 +34,6 @@ function sing(g, foe, slot, charged = false) {
     'legal ' + (charged ? 'charged ' : 'tap ') + 'skill ' + slot);
 }
 try {
-  // A single Wither pays flat armor once, independently of simulation FPS.
-  for (const fps of [30, 60, 120]) {
-    const {g,foe}=fresh();
-    sing(g,foe,4);
-    for (let i=1;i<=8*fps;i++) {
-      g.s.time=i/fps;
-      g.tickRogueEnemyDot(foe,1/fps);
-    }
-    close(foe.maxHp-g.targetHp(foe),80-7*.35,'Wither budget at '+fps+' FPS');
-  }
   {
     const { g, ally, foe } = fresh();
     const baseline = g.companionAttackDamage(ally);

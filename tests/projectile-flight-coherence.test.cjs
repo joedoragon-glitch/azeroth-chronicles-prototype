@@ -23,7 +23,8 @@ const ranged = (g, species, staleSpeed) => {
   e.aggro = true;
   e.ranged = true;
   if (staleSpeed !== undefined) e.shotSpeed = staleSpeed;
-  e.rangedAim = { x: g.hero.x, y: g.hero.y, timer: 0 };
+  e.cd = 0;
+  e.specialCd = 99;
   g.zone().enemies.push(e);
   g.updateEnemies(0.01);
   return { e, shot: g.s.projectiles.find((p) => p.sourceId === e.id) };
@@ -40,15 +41,40 @@ for (const species of [
   'orc', 'ashbeast', 'archer', 'crownguard', 'wraith',
 ]) {
   const g = room();
-  const { shot } = ranged(g, species, 17); // Old v4 persisted fields are not authoritative.
+  const { e, shot } = ranged(g, species, 17); // Old v4 persisted fields are not authoritative.
   assert(shot, species + ' has a genuine hostile physical shot');
+  assert(!e.rangedAim, species + ' launched without entering aim');
+  close(shot.dx, -1, species + ' fires toward the current position');
+  close(shot.dy, 0, species + ' has no lead');
+  close(e.cd, 1.5, species + ' pays the full interval after firing');
   const expected = R.rangedProfiles[species]?.shotSpeed ??
     (species === 'wraith'
       ? R.projectileFlight.ordinaryDefault.spectral
       : R.projectileFlight.ordinaryDefault.arrow);
   assert.equal(shot.speed, expected, species + ' ignores stale shotSpeed');
   close(shot.speed * shot.life, R.projectileFlight.ordinaryDistance[species], species + ' original reach');
+  g.hero.y += 50;
+  g.updateProjectiles(0.04);
+  close(shot.dy, 0, species + ' does not turn after release');
 }
+// A straight shot stays committed even when the target steps aside. Only
+// the next ready basic can use the new position.
+{
+  const g = room();
+  const { e, shot } = ranged(g, 'skeleton');
+  g.hero.y += 50;
+  const shots = () => g.s.projectiles.filter(p => p.sourceId === e.id);
+  for (let i = 0; i < 29; i++) {
+    g.s.time += 0.05;
+    g.updateEnemies(0.05);
+  }
+  assert.equal(shots().length, 1, 'no early repeat during recovery');
+  g.s.time += 0.05;
+  g.updateEnemies(0.05);
+  assert.equal(shots().length, 2, 'next shot at 1.50 seconds with no second windup');
+  assert(shots()[1].dy > 0 && Math.abs(shot.dy) < 1e-7, 'only the new shot changes direction');
+}
+
 assert.equal(R.rangedProfiles.goblin.shotSpeed, 816, 'approved fast Goblin stone remains effective');
 assert(R.rangedProfiles.skeleton.shotSpeed >= R.rangedProfiles.goblin.shotSpeed,
   'ordinary bow is not artificially slower than the corrected sling');
@@ -60,7 +86,8 @@ assert(R.rangedProfiles.skeleton.shotSpeed >= R.rangedProfiles.goblin.shotSpeed,
   const restored = C.restore(g.snapshot());
   const e2 = restored.zone().enemies.find((u) => u.id === e.id);
   assert(e2, 'saved ranged mob remains present');
-  e2.rangedAim = { x: restored.hero.x, y: restored.hero.y, timer: 0 };
+  assert(!e2.rangedAim, 'v4 restores without a pending aim');
+  e2.cd = 0;
   e2.aggro = true;
   restored.updateEnemies(0.01);
   const shot = restored.s.projectiles.find((p) => p.sourceId === e.id);
@@ -80,7 +107,7 @@ assert(R.rangedProfiles.skeleton.shotSpeed >= R.rangedProfiles.goblin.shotSpeed,
   assert.equal(shots.length, 3, 'bone volley is three actual physical missiles');
   for (const p of shots) {
     assert.equal(p.speed, R.projectileFlight.boss.cryptBoneVolley);
-    close(p.speed * p.life, 260 * 2.5 * R.balance.enemySpecialReachMultiplier,
+    close(p.speed * p.life, 780,
       'bone volley preserved maximum flight distance');
   }
   assert.equal(warning, 1.2, 'Lifebinder retains original early-game telegraph');

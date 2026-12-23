@@ -144,7 +144,7 @@
           target.hp <= 0 ||
           target.neutral ||
           target.returning ||
-          !this.tacticalDirectTargetable(target) ||
+          !this.tacticalDirectTargetable(target, !!def.slow) ||
           dist(u, target) > def.range ||
           !this.line(u, target)
         )
@@ -154,8 +154,9 @@
           angle = Math.atan2(dy, dx);
         const end = { x: u.x + Math.cos(angle) * def.range, y: u.y + Math.sin(angle) * def.range };
         const candidates = this.zone().enemies.filter((e) => {
-          if (e.hp <= 0 || e.neutral || e.returning || !this.line(u, e)) return false;
-          if (def.shape === 'target') return e === target && this.tacticalDirectTargetable(e);
+          if (e.hp <= 0 || (e.hpTarget === 0 && !def.slow) ||
+              e.neutral || e.returning || !this.line(u, e)) return false;
+          if (def.shape === 'target') return e === target && this.tacticalDirectTargetable(e, !!def.slow);
           if (def.shape === 'circle') return dist(e, target) <= def.radius;
           if (def.shape === 'cone')
             return (
@@ -237,8 +238,10 @@
           this.event('projectileLaunch', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             style: 'magic',
+            petSkillSlot: slot,
             x: u.x,
             y: u.y,
             target: target.id,
@@ -259,7 +262,7 @@
                   'damage',
                 ),
                 u.id,
-                { area: def.shape !== 'target',
+                { area: def.shape !== 'target', control: !!def.slow,
                   skillShape: def.shape === 'target' ? 'single' : 'area',
                   criticalExecution: criticalReceipt },
               )
@@ -298,9 +301,8 @@
           healMastery = 1 + tier * R.balance.companions.mastery.nativeDamagePerTier,
           wardMastery = Math.min(0.75, (def.ward || 0) + tier * 0.005);
         if (u.hp > 0 && def.heal) {
-          this.healHp(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount'),
-          );
-          this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' });
+          const restored = this.healHp(u, this.outgoingHeal(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount')));
+          if (restored > 0) this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' });
         }
         if (def.allyHeal) {
           // Account for remaining shared Heal before choosing an instant
@@ -313,9 +315,8 @@
           if (ally) {
             // One ally per contact, based on the pet's HP rather than the
             // recipient's pool; large hero HP cannot inflate the heal.
-            this.healHp(ally, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.allyHeal * healMastery, 'healAmount'),
-            );
-            this.event('heal', {
+            const restored = this.healHp(ally, this.outgoingHeal(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.allyHeal * healMastery, 'healAmount')));
+            if (restored > 0) this.event('heal', {
               x: ally.x,
               y: ally.y,
               fromX: u.x,
@@ -333,10 +334,12 @@
         this.event('spell', {
           actor: 'companion',
           role: 'pet',
+          petFamily: u.petFamily,
           source: u.id,
           x: u.x,
           y: u.y,
           special: 'pet-skill',
+          petSkillSlot: slot,
         });
         return true;
       }
@@ -407,6 +410,7 @@
           type: 'meleeReachCue',
           actor: 'companion',
           role: 'pet',
+          petFamily: u.petFamily,
           source: u.id,
           weapon: 'claw',
           material: 'claw',
@@ -460,6 +464,7 @@
           this.event('projectileLaunch', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             style: 'magic',
             x: u.x,
@@ -472,6 +477,7 @@
           this.event('melee', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             x: target.x,
             y: target.y,
@@ -576,6 +582,7 @@
           this.event('projectileLaunch', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             style: 'magic',
             x: u.x,
@@ -588,6 +595,7 @@
           this.event('melee', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             x: target.x,
             y: target.y,

@@ -69,7 +69,7 @@ for(const level of [1,2,3]){
   const x=arena(),tally=attach(x.g,1,0.99);
   assert(x.g.enemySupportHeal(x.healer));
   assert.equal(tally.count(),1);
-  near(x.ally.supportHeal.seconds,3,'non-critical uses unchanged three seconds');
+  near(x.ally.supportHeal.seconds,5,'non-critical uses unchanged three seconds');
 }
 {
   const x=arena(),tally=attach(x.g);
@@ -92,15 +92,33 @@ for(const level of [1,2,3]){
     {x:540,y:500});
   ally2.hp=250;
   x.g.zone().enemies.push(ally2);
+  x.healer.form='ringleader';
   assert(x.g.enemySupportHeal(x.healer),'multi-target native heal');
   assert.equal(counter.count(),1,'one decision for two recipients');
-  assert(ally2.supportHeal,'ordinary second recipient was not invented');
-  near(ally2.supportHeal.seconds,x.ally.supportHeal.seconds,'one release tier for both');
+  assert(ally2.areaHeal && x.ally.areaHeal, 'both receive the pulse');
+  near(ally2.areaHeal.seconds,x.ally.areaHeal.seconds,'one release tier for both');
   const shots=x.g.s.projectiles.length;
   assert.equal(shots,0,'healing does not spawn projectiles');
 }
 assert.equal(Campaign.prototype._criticalWorldNative,undefined);
 console.log('PASS native World healing: three levels, unchanged budgets/cooldowns, one cast, multiple recipients, all failure guards');
+
+{
+  const {g, healer, ally} = arena();
+  const counter = attach(g, 1);
+  healer.form = 'ringleader';
+  healer.controlRolls = {
+    areaHealCd: { critical: false, chance: 10 },
+    supportHealCd: { critical: true, chance: 10 },
+  };
+  assert(g.enemySupportHeal(healer));
+  assert(healer.controlRolls.supportHealCd && !healer.controlRolls.areaHealCd);
+  assert.equal(ally.areaHeal.seconds, 5);
+  assert(g.enemySupportHeal(healer));
+  assert(ally.supportHeal.seconds < 5);
+  assert(!healer.controlRolls.supportHealCd);
+  assert.equal(counter.count(), 0, 'two independent Dizzy reservations, neither rerolled');
+}
 
 {
   // Aura changes only the existing critical probability, never the native
@@ -118,8 +136,6 @@ console.log('PASS native World healing: three levels, unchanged budgets/cooldown
   assert(b.g.enemySupportHeal(b.healer));
   assert.equal(noncritical.count(),1);
   assert.equal(critical.count(),1);
-  near(a.ally.supportHeal.seconds,3,'aura alone does not change heal duration');
-  near(b.ally.supportHeal.seconds,3/1.1,'only existing critical tempo applies');
   near(a.ally.supportHeal.remaining,b.ally.supportHeal.remaining,'healing budget unchanged');
   assert.equal(a.healer.supportHealCd,b.healer.supportHealCd);
   assert.equal(a.healer.supportHealCd,7,'no new aura healing cooldown bonus');

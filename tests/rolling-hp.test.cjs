@@ -12,6 +12,25 @@ function scene(cls = 'paladin') {
   g.s.party = [];
   return g;
 }
+// Sanctuary Oath shares one critical across the party, retaining each recipient's base heal.
+{
+  const levels=require('../src/prototype/critical-levels.js');
+  const g=scene(), h=g.hero, ally=g.unit('soldier',510,1200);
+  g.s.party=[ally];
+  h.skills[7]=8;
+  h.hp=h.maxHp*0.1;
+  ally.hp=ally.maxHp*0.1;
+  g._criticalPartyNative={enhance:levels.enhanceExisting};
+  const critical={critical:true,effect:levels.createTuning().effectFor('hero/paladin/8-tap','hero')};
+  g.castHeroUltimate(null,1,7,1,false,null,critical);
+  near(h.oathHeals[0].remaining/h.maxHp,0.319);
+  near(ally.oathHeals[0].remaining/ally.maxHp,0.2175);
+  g.applyWither(ally,4,0.5);
+  g.advanceOathHeals(h,3);
+  g.advanceOathHeals(ally,3);
+  near(h.hp/h.maxHp,0.419);
+  near(ally.hp/ally.maxHp,0.20875);
+}
 function mob(g) {
   const e = g.makeEnemy({species:'goblin',name:'Patient',level:1,hp:100,damage:0,gold:0,xp:0},{x:570,y:1200});
   g.zone().enemies.push(e);
@@ -59,6 +78,47 @@ function mob(g) {
   assert.equal(g.s.statistics.kills,kills+1);
   g.rollHp(e,1,true);
   assert.equal(g.s.statistics.kills,kills+1);
+}
+// Recall basics must not spend a cooldown on a mortal pursuer. Cover
+// both troop roles, both pet ranges and the separate Concussion path.
+for (const role of ['soldier','archer','thorn','crypt']) {
+  const g=scene(), dying=mob(g), live=mob(g);
+  const u=['thorn','crypt'].includes(role)
+    ? g.unit('pet',520,1200,role) : g.unit(role,520,1200);
+  g.s.party=[u];
+  u.cd=0;
+  dying.x=545;
+  dying.aggro=true;
+  assert(g.damage(dying,2000));
+  assert.equal(g.targetHp(dying),0);
+  assert(dying.hp>0);
+  assert(g.recallParty());
+  g.updateParty(0.05);
+  assert.equal(u.cd,0,role+' waits when only a mortal pursuer is attacking');
+  assert.equal(g.s.projectiles.length,0);
+  live.aggro=true;
+  g.updateParty(0.05);
+  g.updateProjectiles(0.1);
+  assert(g.targetHp(live)<live.maxHp,role+' counters the second pursuer');
+  assert(u.cd>0);
+  g.healHp(dying,50);
+  u.cd=0;
+  g.updateParty(0.05);
+  g.updateProjectiles(0.1);
+  assert(g.targetHp(dying)<50,role+' can counter a rescued pursuer');
+}
+{
+  const g=scene(), dying=mob(g), live=mob(g), pet=g.unit('pet',520,1200,'thorn');
+  g.s.party=[pet];
+  dying.x=545;
+  dying.aggro=live.aggro=true;
+  assert(g.damage(dying,2000));
+  assert(g.recallParty());
+  assert(g.applyConcussion(pet,1));
+  pet.cd=0;
+  pet.controlRolls={cd:{critical:true,chance:0.1}};
+  g.updateParty(0.05);
+  assert(g.targetHp(live)<live.maxHp,'critical Recall counter during Concussion');
 }
 {
   const g=scene(), h=g.hero, ally=g.unit('soldier',510,1200);
@@ -113,6 +173,42 @@ function mob(g) {
   g.rollHp(h,0.01);
   assert(h.rogueEndureUsed && h.hp>0);
 }
+// Concussion outside Recall. Keep skills cooling down to isolate basic attacks.
+for (const role of ['soldier','archer','thorn','crypt','charmed melee','charmed ranged']) {
+  const g=scene('rogue');
+  let u;
+  if (role.startsWith('charmed')) {
+    const goblin=mob(g);
+    goblin.ranged=role==='charmed ranged';
+    goblin.aggro=true;
+    g.s.rogueCharmRng=12345;
+    assert(g.cast(1,goblin.id,false,null,true));
+    u=g.s.party.at(-1);
+    assert(g.isCharmedCompanion(u));
+    assert.equal(u.type,goblin.ranged?'archer':'soldier');
+    g.zone().enemies=[];
+  } else {
+    u=['thorn','crypt'].includes(role) ? g.unit('pet',520,1200,role) : g.unit(role,520,1200);
+  }
+  g.s.party=[u];
+  Object.assign(u,{x:520,y:1200,cd:0,skillGlobalCd:20,skill1Cd:20,skill2Cd:20,skill3Cd:20,skillNightCd:20});
+  const dying=mob(g);
+  dying.x=545;
+  dying.aggro=true;
+  assert(g.damage(dying,2000));
+  assert(g.applyConcussion(u,1));
+  u.controlRolls={cd:{critical:true,chance:0.1}};
+  g.updateParty(0.05);
+  assert.equal(u.cd,0,role+' waits without spending its attack');
+  assert.equal(g.s.projectiles.length,0);
+  const live=mob(g);
+  live.aggro=true;
+  g.updateParty(0.05);
+  for (let i=0;i<10;i++) g.updateProjectiles(0.02);
+  assert(g.concussionActive(u));
+  assert(u.cd>0 && g.targetHp(live)<live.maxHp,role+' releases a critical basic against the viable enemy');
+}
+
 {
   const g=scene(), h=g.hero;
   h.skills[7]=8;

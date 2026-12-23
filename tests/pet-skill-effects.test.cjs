@@ -48,6 +48,13 @@ for (const boss of C.data.bosses)
       }
   }
 for (const family of ['crypt', 'archive', 'abyss']) {
+  const basic = { x: 60, y: 60, dx: 1, dy: 0, style: 'pet', petFamily: family };
+  const shotContext = createCanvas(120, 120).getContext('2d');
+  assert.equal(
+    Art.petProjectile(shotContext, (p) => p, { ...basic, delay: 0.1 }),
+    false,
+  );
+  assert(Art.petProjectile(shotContext, (p) => p, basic));
   const canvas = createCanvas(120, 120),
     ctx = canvas.getContext('2d');
   assert(

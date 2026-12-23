@@ -53,14 +53,57 @@ function advanceWither(game, foe, seconds, dt) {
 }
 
 try {
+  // High HP exposes any flat cap. Isolate status damage from random blocks.
+  for (const [cls, slot, charged, low, high, seconds] of [
+    ['rogue', 4, false, 3, 5, 8],
+    ['rogue', 4, true, 5, 8, 12],
+    ['mage', 6, true, 5, 8, 3],
+  ]) for (const rank of [1, 8]) {
+    const g = new Campaign('normal', cls, () => 0.9);
+    require('./helpers/field-opening.cjs').completeFieldOpening(g);
+    Object.assign(g.hero, { x: 500, y: 1200, order: null });
+    g.s.mercyTime = 0;
+    g.hero.skills.fill(rank);
+    g.skillBlocks = () => false;
+    const e = g.makeEnemy({ species: 'goblin', name: 'Wither', level: 1,
+      hp: 10000, damage: 0, gold: 0, xp: 0 }, { x: 580, y: 1200 });
+    g.zone().enemies = [e];
+    assert(g.cast(slot, e.id, charged));
+    const before = g.targetHp(e);
+    if (cls === 'mage') {
+      assert(before < e.maxHp && !(e.slow > 0));
+      assert.equal(g.heroSkillRange(6, true), 90);
+      assert.equal(g.rogueEnemyHealingFactor(e), rank === 8 ? 0 : 0.7);
+      assert(g.skillReady(6, false));
+    }
+    advanceWither(g, e, seconds + (rank === 1 ? 0 : cls === 'mage' ? 3.5 : 2), 0.05);
+    const expected = e.maxHp * (rank === 1 ? low : high) / 100;
+    assert(Math.abs(before - g.targetHp(e) - expected) < 0.01, [cls, charged, rank, before - g.targetHp(e), expected].join(' '));
+    assert.equal(g.rogueEnemyHealingFactor(e), 1);
+  }
+  {
+    const g = new Campaign('normal', 'mage', () => 0.9);
+    require('./helpers/field-opening.cjs').completeFieldOpening(g);
+    g.s.mercyTime = 0;
+    Object.assign(g.hero, { x: 500, y: 1200, order: null });
+    g.hero.skills.fill(8);
+    const e = g.makeEnemy({ species: 'goblin', name: 'Blocked', level: 1,
+      hp: 10000, damage: 0, gold: 0, xp: 0 }, { x: 590, y: 1200 });
+    g.zone().enemies = [e];
+    g.skillBlocks = () => true;
+    assert(g.cast(6, e.id, true));
+    assert.equal(g.targetHp(e), e.maxHp);
+    assert(!g.rogueEnemyWithered(e));
+    assert.equal(g.rogueEnemyHealingFactor(e), 1);
+  }
   // Wither consumes a finite damage budget independent of simulation cadence;
   // it must not generate a one-frame visual flash for *every* small budget step.
   const samples = [1 / 20, 1 / 30, 1 / 60].map((dt) => {
     const { game, foe } = scene();
-    const before = foe.hp;
+    const before = game.targetHp(foe);
     game.effects.length = 0;
     advanceWither(game, foe, 2, dt);
-    const dealt = before - foe.hp;
+    const dealt = before - game.targetHp(foe);
     const rawHits = game.effects.filter((e) => e.type === 'hit');
     assert(dealt > 0, 'Wither deals native HP loss in the real damage resolver');
     assert(rawHits.length >= 2 && rawHits.length <= 6,
@@ -78,13 +121,13 @@ try {
   // Royal Taxation requires qualifying *attacks*, not dozens of tiny DoT
   // accounting updates from one performed song. Such damage still reduces HP.
   const { game, foe } = scene(true);
-  const before = foe.hp;
+  const before = game.targetHp(foe);
   foe.royalTaxation = {
     marked: ['hero'], expires: game.s.time + 10, sources: [], hits: 0,
   };
   game.effects.length = 0;
   advanceWither(game, foe, 1, 1 / 20);
-  assert(foe.hp < before, 'tax-marked boss still receives lawful Wither damage');
+  assert(game.targetHp(foe) < before, 'tax-marked boss still receives lawful Wither damage');
   assert.equal(foe.royalTaxation?.hits, 0,
     'periodic Wither updates are not repeated qualifying strike actions');
   assert.equal(foe.royalTaxShield || 0, 0,

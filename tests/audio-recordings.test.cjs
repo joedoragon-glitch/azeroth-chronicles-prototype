@@ -202,6 +202,26 @@ const assert = require('node:assert/strict'),
     'PASS synchronized stems, bar transitions, bounded repeated switching, intensity and independent menu/UI mix',
   );
 
+  // Equal tempos must not shorten a town crossing to the road beat grid.
+  for (const bpm of [92, 68]) {
+    const travel = audio();
+    travel.configureRecordings(f.manifest, { baseUrl, fetch });
+    const select = (valeClock, tempo) => travel.setRecordedScore({
+      valeClock, bpm: tempo, fade: 3.2, id: valeClock,
+      stems: [{ id: valeClock === 'town' ? 'diagnostic-a' : 'diagnostic-b', gain: 1 }],
+    });
+    assert(await select('roads', 92));
+    for (const [route, tempo] of [['town', bpm], ['roads', 92]]) {
+      const from = travel.recordedScore.voices[0];
+      travel.ctx.currentTime += 4;
+      assert(await select(route, tempo));
+      const next = travel.recordedScore;
+      assert.equal(next.phase, 0);
+      assert(Math.abs(from.osc.stopped - next.at - 3.21) < 1e-6);
+    }
+    travel.dispose();
+  }
+
   const wrongLoop = structuredClone(f.manifest);
   wrongLoop.assets['diagnostic-b'].loop.end = 1.5;
   a.configureRecordings(wrongLoop, { baseUrl, fetch });

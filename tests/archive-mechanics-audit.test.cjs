@@ -95,7 +95,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           const advertised = Number(
             card[2].match(charged ? /charged Slow: ([\d.]+)/ : /Tap Slow: ([\d.]+)/)[1],
           );
-          near(target.slow, advertised, 'Applied Slow including shared duration bonus');
+          near(target.slow, advertised, 'Applied Slow without Dizzy bonus');
         }
         if (slot === 5 || (slot === 7 && cls === 'paladin')) {
           const cap =
@@ -118,11 +118,13 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           assert.equal(raw.length, cfg.targets);
           has(card[1], String(cfg.targets));
         }
-        if (cls === 'mage' && slot === 8)
-          assert.equal(
-            raw.length,
-            R.classUltimates.mage[charged ? 'charged' : 'normal'].maxTargets,
-          );
+        if (cls === 'mage' && slot === 8) {
+          assert.equal(raw.length, charged ? R.classUltimates.mage.charged.maxTargets : 0);
+          if (!charged) {
+            near(g.activeWaterball().reduction, 0.40 + 0.03 * (rank - 1), 'Waterball reduction');
+            has(card[1], '40–61%');
+          }
+        }
         if (cls === 'mage' && slot === 3 && charged) {
           const text = A.conditionTopics(R).find((t) => t[0] === 'Silence')[2];
           near(
@@ -538,7 +540,7 @@ for (const manual of [false, true]) {
   const healer = g.zone().enemies[0],
     patient = g.zone().enemies[1];
   healer.ranged = true;
-  patient.hp = patient.maxHp * cfg.threshold;
+  patient.hp = patient.maxHp * 0.4;
   assert(g.enemySupportHeal(healer));
   near(
     patient.supportHeal.remaining,
@@ -554,9 +556,11 @@ for (const manual of [false, true]) {
     cfg.ordinary.cooldown + 's',
     pc(cfg.fraction) + '%',
     cfg.duration + ' seconds',
-    cfg.cooldown + 's',
-    pc(cfg.threshold) + '%',
-    pc(cfg.regroupThreshold) + '%',
+    cfg.area.cooldown + 's',
+    pc(cfg.triage.ordinary) + '%',
+    pc(cfg.triage.leader) + '%',
+    pc(cfg.area.bossThreshold) + '%',
+    cfg.area.range + ' units',
   ])
     has(text, fragment);
   const inter = topic(g, 'Interrupted charges')[2];

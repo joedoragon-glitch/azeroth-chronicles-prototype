@@ -84,7 +84,7 @@
   // No tactical search frontier is serialized or allowed to grant a regroup.
   const tacticalRogueRouteSearches = new WeakMap();
   const tacticalExtendedRouteSearches = new WeakMap();
-  // Per-caster leader-heal cadence is independent of buffed ordinary casts.
+  // Only captain casters retain an independent leader-treatment clock.
   // Runtime-only WeakMap: no additional fields on saved enemy actors.
   const enemyLeaderHealRecovery = new WeakMap();
   // The independent captain self-heal cooldown must survive this pilot.
@@ -277,6 +277,12 @@
     }
     get zoneId() {
       return this.s.zone;
+    }
+    // Read live combat data without replaying world migrations. Do not cache
+    // the zone across a transition, restore, or arena stage replacement.
+    liveZone() {
+      if (this.s.mode === 'arena') return this.arenaZone();
+      return this.s.zones[this.s.zone] || this.zone();
     }
     get peace() {
       return this.s.phase === 'peace';
@@ -551,23 +557,76 @@
     enemyHealLeader(u) {
       return !!(u && (u.type === 'boss' || u.captain || u.roomCaptain || u.fieldCaptain));
     }
+    // Re-evaluate after every release. Count only healing still due, so
+    // the next healer can spend its cast on someone else.
+    enemyProjectedHealth(u) {
+      return this.targetHp(u) + (u.areaHeal?.remaining || 0) +
+        (u.supportHeal?.remaining || 0) + (u.hybridSelfHeal?.remaining || 0);
+    }
+    enemyTriageRank(u) {
+      if (u.type === 'boss') return 1;
+      if (this.enemyHealLeader(u)) return 2;
+      if (u.form === 'ringleader') return this.enemyHealProfile(u) ? 0 : 3;
+      return 4;
+    }
+    enemyTriageThreshold(u) {
+      const t = R.enemySupportHealing.triage;
+      return this.enemyHealLeader(u) || u.form === 'ringleader' ? t.leader : t.ordinary;
+    }
     enemyNeedsSupportHeal(u, healer = null) {
       const cfg = R.enemySupportHealing;
-      // A wounded ordinary monster is an eligible patient for any ordinary
-      // ranged healer, including one from a different species or pack.
-      // Bosses/captains keep their original 75% / regroup 90% threshold.
-      if (
-        healer &&
-        !this.enemyHealLeader(u) &&
-        (!this.enemyHealLeader(healer) ||
-          (healer.type !== 'boss' && (healer.captain || healer.roomCaptain)))
-      )
+      if (healer && !this.enemyHealLeader(healer)) {
+        if (u.hp <= 0 || !(u.maxHp > 0) || (u.type === 'boss' && !u.aggro)) return false;
+        if (!healer.aggro && !u.aggro && this.enemyHealLeader(u))
+          return this.enemyProjectedHealth(u) <= cfg.captain.threshold * u.maxHp;
+        const limit = healer.aggro || u.aggro
+          ? this.enemyTriageThreshold(u) : 1;
+        return this.enemyProjectedHealth(u) < u.maxHp * limit;
+      }
+      if (healer && healer.type !== 'boss' && !this.enemyHealLeader(u))
         return u.hp > 0 && u.maxHp > 0 && this.targetHp(u) < u.maxHp;
       if (healer && healer.type !== 'boss' && u.type !== 'boss' && this.enemyHealLeader(u))
         return u.hp > 0 && this.targetHp(u) / u.maxHp <= cfg.captain.threshold;
       return (
         this.targetHp(u) / u.maxHp <= (this.tacticalRogueRegroup(u) ? cfg.regroupThreshold : cfg.threshold)
       );
+    }
+    enemyTriageOrder(a, b) {
+      return this.enemyTriageRank(a) - this.enemyTriageRank(b) ||
+        this.targetHp(a) / a.maxHp - this.targetHp(b) / b.maxHp || this.idOrder(a, b);
+    }
+    enemyRangedPatients(e, singleReady, areaReady) {
+      const cfg = R.enemySupportHealing, group = [];
+      let trigger = false, patient = null;
+      for (const u of this.liveZone().enemies) {
+        if (u.hp <= 0 || u.returning || this.targetHp(u) >= u.maxHp ||
+            (u.type === 'boss' && !u.aggro)) continue;
+        const gap = dist(e, u),
+          area = areaReady && !u.areaHeal && gap <= cfg.area.range,
+          single = singleReady && !u.supportHeal && gap <= cfg.singleRange && this.enemyNeedsSupportHeal(u, e);
+        if (!(area || single) || (u !== e && (!this.enemyHealTeammate(e, u) || !this.line(e, u)))) continue;
+        if (area) {
+          group.push(u);
+          const limit = u.type === 'boss' ? cfg.area.bossThreshold : this.enemyTriageThreshold(u);
+          if (this.enemyProjectedHealth(u) <= limit * u.maxHp) trigger = true;
+        }
+        if (single && (!patient || this.enemyTriageOrder(u, patient) < 0)) patient = u;
+      }
+      // Never chase for an area pulse. Reassess single support next tick.
+      return { area: trigger, targets: trigger ? group : patient ? [patient] : [] };
+    }
+    enemyLeaderPatients(e, allyReady, selfReady, leaderRecovery) {
+      const cfg = R.enemySupportHealing;
+      const inReach = (u) => u.hp > 0 && this.targetHp(u) < u.maxHp && !u.supportHeal &&
+        dist(e, u) <= cfg.range && (e === u || this.line(e, u));
+      const targets = allyReady ? this.liveZone().enemies.filter((u) =>
+        this.enemyHealTeammate(e, u) && inReach(u) && this.enemyNeedsSupportHeal(u, e) &&
+        !(leaderRecovery > 0 && this.enemyHealLeader(u))) : [];
+      const dedicated = e.type === 'boss' &&
+        (R.bossRecovery[e.family] || R.vitalitySiphon.bossFamilies.includes(e.family) || e.family === 'mire');
+      if (selfReady && !dedicated && (e.type === 'boss' || e.captain || e.roomCaptain) &&
+          inReach(e) && this.targetHp(e) / e.maxHp <= cfg.threshold) targets.push(e);
+      return targets;
     }
     enemySupportHeal(e) {
       const cfg = R.enemySupportHealing,
@@ -576,9 +635,8 @@
         ordinaryHealer = !this.enemyHealLeader(e),
         allyReady = (e?.supportHealCd || 0) <= 0,
         selfReady = !captainHealer || (captainSelfHealRecovery.get(e) || 0) <= 0,
-        // Leader eligibility is a separate ten-second clock for every caster.
-        // The short ordinary-ally cast never refreshes another leader early.
-        leaderRecovery = ordinaryHealer || captainHealer ? enemyLeaderHealRecovery.get(e) || 0 : 0;
+        areaReady = ordinaryHealer && e?.form === 'ringleader' && !(e.areaHealCd > 0),
+        leaderRecovery = captainHealer ? enemyLeaderHealRecovery.get(e) || 0 : 0;
       if (
         !skill ||
         !this.enemyHealingActor(e) ||
@@ -589,43 +647,13 @@
         e.motion ||
         e.telegraph ||
         e.rangedAim ||
-        (!captainHealer && !allyReady) ||
+        (!captainHealer && !allyReady && !areaReady) ||
         (captainHealer && !allyReady && !selfReady)
       )
         return false;
-      const inReach = (u) =>
-          u.hp > 0 &&
-          this.targetHp(u) < u.maxHp &&
-          !u.supportHeal &&
-          dist(e, u) <= cfg.range &&
-          (e === u || this.line(e, u)),
-        injured = allyReady
-          ? this.zone().enemies.filter(
-              (u) =>
-                this.enemyHealTeammate(e, u) &&
-                inReach(u) &&
-                this.enemyNeedsSupportHeal(u, e) &&
-                !(
-                  (ordinaryHealer || captainHealer) &&
-                  this.enemyHealLeader(u) &&
-                  leaderRecovery > 0
-                ),
-            )
-          : [],
-        // Existing boss self-recovery, vitality siphon and mud recovery remain
-        // authoritative: support must never duplicate them.
-        establishedBossRecovery =
-          e.type === 'boss' &&
-          (Boolean(R.bossRecovery[e.family]) ||
-            R.vitalitySiphon.bossFamilies.includes(e.family) ||
-            e.family === 'mire'),
-        selfAllowed =
-          (e.type === 'boss' && !establishedBossRecovery) ||
-          e.captain ||
-          e.roomCaptain ||
-          (e.form === 'ringleader' && !e.hybrid),
-        self = selfReady && selfAllowed && inReach(e) && this.targetHp(e) / e.maxHp <= cfg.threshold ? e : null,
-        targets = self ? [...injured, self] : injured;
+      const { targets, area } = ordinaryHealer
+        ? this.enemyRangedPatients(e, allyReady, areaReady)
+        : { targets: this.enemyLeaderPatients(e, allyReady, selfReady, leaderRecovery), area: false };
       if (!targets.length) return false;
       const multiplier = this.enemyHealMultiplier(e);
       let healed = 0,
@@ -635,31 +663,30 @@
         leaderTreated = false;
       for (const target of targets) {
         const leader = this.enemyHealLeader(target),
-          // Captains are now as effective as ordinary ranged monsters when
-          // healing ordinary allies. Their own HP and other leaders retain
-          // the original 5%-over-five-seconds budget.
+          // Captain casters keep their faster ordinary-ally area recovery.
           // A captain patient receives half its missing HP from another
           // healer, never the boss's 5%-of-max budget or the ordinary full heal.
           // Self-recovery remains a separate 5%-of-max captain clock.
           captainRecipient =
             leader && target.type !== 'boss' && target !== e && (ordinaryHealer || captainHealer),
           buffed = !leader && (ordinaryHealer || captainHealer),
-          duration = buffed
-            ? cfg.ordinary.duration
+          duration = area ? cfg.area.duration : buffed
+            ? (captainHealer ? cfg.captainAllyDuration : cfg.ordinary.duration)
             : captainRecipient
               ? cfg.captain.duration
               : cfg.duration,
-          amount = buffed
+          amount = this.outgoingHeal(e, area ? target.maxHp * cfg.area.fraction : buffed
             ? target.maxHp - this.targetHp(target)
             : captainRecipient
               ? (target.maxHp - this.targetHp(target)) * cfg.captain.missingFraction
-              : Math.min(target.maxHp - this.targetHp(target), target.maxHp * cfg.fraction * multiplier);
+              : Math.min(target.maxHp - this.targetHp(target), target.maxHp * cfg.fraction * multiplier));
         if (!(amount > 0) || !Number.isFinite(amount)) continue;
         // The first actual eligible treatment commits the whole cast.
         // A single immutable World decision is shared by every original
         // recipient; neither another recipient nor an HoT tick rerolls.
-        if (healed === 0) criticalReceipt = this.worldCriticalRelease(e, 'heal');
-        target.supportHeal = {
+        if (healed === 0)
+          criticalReceipt = this.worldCriticalRelease(e, 'heal', area ? 'areaHealCd' : 'supportHealCd');
+        target[area ? 'areaHeal' : 'supportHeal'] = {
           source: e.id,
           skill,
           remaining: amount,
@@ -668,14 +695,14 @@
           // wounded while idle, enter combat, or leave combat mid-treatment.
           // Captain-origin ordinary healing likewise finishes without aggro.
           allowIdle:
-            buffed ||
+            (area && target.type !== 'boss') || buffed ||
             (target.type !== 'boss' &&
               (captainHealer || !!(target.captain || target.roomCaptain || target.fieldCaptain))),
         };
         if (target === e) selfTreated = true;
         else {
           allyTreated = true;
-          if (leader && (ordinaryHealer || captainHealer)) leaderTreated = true;
+          if (leader && captainHealer) leaderTreated = true;
         }
         healed++;
         this.event('heal', {
@@ -700,18 +727,18 @@
       if (!healed) return false;
       // Treating allies never spends the captain's independent self clock.
       // Healing only self never spends its ordinary-ally support clock.
-      if (allyTreated) {
+      if (area) e.areaHealCd = cfg.area.cooldown;
+      else if (allyTreated) {
         e.supportHealCd = ordinaryHealer || captainHealer ? cfg.ordinary.cooldown : cfg.cooldown;
         if (leaderTreated) enemyLeaderHealRecovery.set(e, cfg.cooldown);
       }
-      if (selfTreated) {
+      if (!area && selfTreated) {
         if (captainHealer) captainSelfHealRecovery.set(e, cfg.cooldown);
         else if (!allyTreated)
           e.supportHealCd = ordinaryHealer ? cfg.ordinary.cooldown : cfg.cooldown;
       }
       e.noProgress = 0;
-      if (e.type === 'boss' || e.captain || e.roomCaptain || e.form === 'ringleader')
-        this.say(e.name + ' uses ' + skill + ' in an area.');
+      if (area || !ordinaryHealer) this.say(e.name + ' uses ' + skill + ' in an area.');
       return true;
     }
     // Hybrid self-recovery is independent of incoming ranged ally healing.
@@ -740,7 +767,7 @@
         this.targetHp(e) / e.maxHp > cfg.threshold
       )
         return false;
-      const amount = Math.min(e.maxHp - this.targetHp(e), e.maxHp * cfg.fraction);
+      const amount = this.outgoingHeal(e, Math.min(e.maxHp - this.targetHp(e), e.maxHp * cfg.fraction));
       if (!(amount > 0)) return false;
       e.hybridSelfHeal = {
         source: e.id,
@@ -783,7 +810,7 @@
       }
       const step = Math.min(dt, h.seconds),
         amount = Math.min(e.maxHp - this.targetHp(e), (h.remaining * step) / h.seconds);
-      if (amount > 0) this.healHp(e, amount * this.rogueEnemyHealingFactor(e));
+      this.healHp(e, amount);
       h.remaining = Math.max(0, h.remaining - Math.max(0, amount));
       h.seconds = Math.max(0, h.seconds - step);
       if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e.hybridSelfHeal;
@@ -794,6 +821,8 @@
         !cfg ||
         !this.enemyHealProfile(e) ||
         !this.enemyHealingActor(e) ||
+        this.peace ||
+        this.rogueEnemySilenced(e) ||
         e.returning ||
         this.mageSilenceActive(e) ||
         e.motion ||
@@ -802,22 +831,24 @@
         (e.supportHealCd || 0) > 0
       )
         return false;
-      const leaderRecovery = enemyLeaderHealRecovery.get(e) || 0;
-      const ally = this.zone()
+      const rangedSupport = !this.enemyHealLeader(e), leaderRecovery = enemyLeaderHealRecovery.get(e) || 0;
+      const range = rangedSupport ? cfg.singleRange : cfg.range;
+      const ally = this.liveZone()
         .enemies.filter(
           (u) =>
             this.enemyHealTeammate(e, u) &&
             !u.supportHeal &&
             this.enemyNeedsSupportHeal(u, e) &&
-            !(this.enemyHealLeader(u) && !this.enemyHealLeader(e) && leaderRecovery > 0) &&
+            !(this.enemyHealLeader(u) && leaderRecovery > 0) &&
             (e.aggro ||
               !!this.tacticalRogueRegroup(u) ||
               (!this.enemyHealLeader(e) &&
                 (!this.enemyHealLeader(u) || u.captain || u.roomCaptain || u.fieldCaptain))) &&
-            dist(e, u) > cfg.range &&
-            dist(e, u) <= cfg.range + 210,
+            dist(e, u) <= range + 210 &&
+            (dist(e, u) > range || (rangedSupport && !this.line(e, u))),
         )
-        .sort((a, b) => this.targetHp(a) / a.maxHp - this.targetHp(b) / b.maxHp || this.idOrder(a, b))[0];
+        .sort((a, b) => rangedSupport ? this.enemyTriageOrder(a, b) :
+          this.targetHp(a) / a.maxHp - this.targetHp(b) / b.maxHp || this.idOrder(a, b))[0];
       // The previous full-route feasibility check duplicated follow()'s
       // route, causing the measured Treasury healer frame spike.
       // A pending bounded path is not a failed support attempt.
@@ -828,15 +859,15 @@
         ally,
         160 * this.slowMovementFactor(e) * this.mountedMovementFactor(e) * this.nightTempo(),
         dt,
-        cfg.range - 25,
+        dist(e, ally) <= range ? 12 : range - 25,
         'support-approach',
       );
       if (dist(before, e) <= 0.1) return advancing;
       e.noProgress = 0;
       return true;
     }
-    advanceEnemySupportHeal(e, dt) {
-      const h = e.supportHeal;
+    advanceEnemySupportHeal(e, dt, key = 'supportHeal') {
+      const h = e[key];
       if (!h) return;
       if (
         this.peace ||
@@ -850,15 +881,15 @@
         !Number.isFinite(e.hp) ||
         e.hp <= 0
       ) {
-        delete e.supportHeal;
+        delete e[key];
         return;
       }
       const step = Math.min(dt, h.seconds),
         amount = Math.min(e.maxHp - this.targetHp(e), (h.remaining * step) / h.seconds);
-      if (amount > 0) this.healHp(e, amount * this.rogueEnemyHealingFactor(e));
+      this.healHp(e, amount);
       h.remaining = Math.max(0, h.remaining - Math.max(0, amount));
       h.seconds = Math.max(0, h.seconds - step);
-      if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e.supportHeal;
+      if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e[key];
     }
     event(type, data = {}) {
       if (type === 'companionSkill' && this.s.mode === 'developer')
@@ -2813,11 +2844,11 @@
         return false;
       this.clearTonic();
       this.hero.supportEffects = [];
-      this.restoreFullHp(this.hero);
+      this.healHp(this.hero, this.hero.maxHp);
       if (R.resourceMode.manaEnabled) this.hero.mp = this.hero.maxMp;
       for (const u of this.activeParty())
         if (u.hp > 0) {
-          this.restoreFullHp(u);
+          this.healHp(u, u.maxHp);
           u.supportEffects = [];
         }
       this.s.finalRestCompleted = true;
@@ -2849,11 +2880,11 @@
       }
       this.clearTonic();
       this.hero.supportEffects = [];
-      this.restoreFullHp(this.hero);
+      this.healHp(this.hero, this.hero.maxHp);
       if (R.resourceMode.manaEnabled) this.hero.mp = this.hero.maxMp;
       for (const u of this.activeParty())
         if (u.hp > 0) {
-          this.restoreFullHp(u);
+          this.healHp(u, u.maxHp);
           u.supportEffects = [];
         }
       this.s.restCooldown = 90;
@@ -3464,6 +3495,7 @@
                   R.dungeonSpace?.[zone]?.exit || { x: 160, y: 240 }
                 : { x: D.towns[i][0], y: D.towns[i][1] });
       this.clearPartyCharges();
+      this._waterball = null;
       this.s.gatheringTarget = null;
       this.tacticalClearThreat(); // Transient observations never survive zone travel.
       this.tacticalClearBurst();
@@ -3471,6 +3503,7 @@
       this._tacticalScatter?.clear();
       this._concussions = new WeakMap();
       this._weakens = new WeakMap();
+      this._withers = new WeakMap();
       this._wards = new WeakMap();
       this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
@@ -4234,6 +4267,7 @@
       }
       this.clearPatrolResumes();
       this.clearPartyCharges();
+      this._waterball = null;
       for (const z of Object.values(this.s.zones)) this.clearVeraRepairs(z);
       for (const z of Object.values(this.s.zones))
         z.props = z.props.filter((p) => !p.garunTemporary && !p.garunPreview);
@@ -4242,6 +4276,7 @@
       this._tacticalScatter?.clear();
       this._concussions = new WeakMap();
       this._weakens = new WeakMap();
+      this._withers = new WeakMap();
       this._wards = new WeakMap();
       this.clearTransientHeroEffects();
       this._tacticalScatterLeash?.clear();
@@ -4871,6 +4906,8 @@
       }
       const escort = this.zone().escort;
       if (escort?.hpTarget != null) this.rollHp(escort, dt);
+      if (this._waterball && !this.activeWaterball()) this._waterball = null;
+      if (this.hero.silenceField) this.syncSilencedCompanionCharges();
       if (this.s.recallActive) {
         if (!Number.isFinite(this.s.recallExpiresAt))
           this.s.recallExpiresAt = this.s.time + R.companionRecall.durationSeconds;
@@ -4941,7 +4978,8 @@
         (h.silenceField.until <= this.s.time || h.silenceField.zone !== this.zoneId)
       )
         delete h.silenceField;
-      for (const f of ['immune', 'haste', 'potionCd']) h[f] = Math.max(0, h[f] - dt);
+      h.potionCd = Math.max(0, h.potionCd - (dt - this.concussionOverlap(h, dt)));
+      for (const f of ['immune', 'haste']) h[f] = Math.max(0, h[f] - dt);
       this.tickControl(h, dt);
       const idleHealRecovery = this.alliedHealCooldownRecoveryMultiplier();
       // Only active, lawful Heal casters receive the idle bonus. A Soldier's
@@ -4999,7 +5037,8 @@
             const range = this.heroSkillRange(pendingSkill.slot, pendingSkill.charged);
             // Sight can clear a corner before a full-width Paladin rush fits.
             const gap = dist(h, target);
-            const clear = this.line(h, target) &&
+            const projectile = pendingSkill.slot === 1 && !pendingSkill.charged && h.class !== 'rogue';
+            const clear = (projectile ? this.rangedLine(h, target) : this.line(h, target)) &&
               (pendingSkill.slot !== 6 || h.class !== 'paladin' || gap <= 120 ||
                 this.clearSegment(h, this.rushDestination(target))) &&
               (h.class !== 'paladin' || pendingSkill.slot !== 1 || !pendingSkill.charged ||
@@ -5117,7 +5156,7 @@
       performanceMark?.('enemyEnd');
       if (
         h !== this.hero ||
-        z !== this.zone() ||
+        z !== this.liveZone() ||
         this.s.challenge.pending ||
         this.s.challenge.gameOver
       )
@@ -5130,7 +5169,7 @@
       if (this.s.mode === 'arena') this.arenaContainActors();
       if (
         h !== this.hero ||
-        z !== this.zone() ||
+        z !== this.liveZone() ||
         this.s.challenge.pending ||
         this.s.challenge.gameOver
       )
@@ -5149,7 +5188,7 @@
       this.updateTraps(dt);
       if (
         h !== this.hero ||
-        z !== this.zone() ||
+        z !== this.liveZone() ||
         this.s.challenge.pending ||
         this.s.challenge.gameOver
       )
@@ -5158,7 +5197,7 @@
       this.resolveCompanionCharges();
       if (
         h !== this.hero ||
-        z !== this.zone() ||
+        z !== this.liveZone() ||
         this.s.challenge.pending ||
         this.s.challenge.gameOver
       )
@@ -5330,7 +5369,8 @@
         e.cd = Math.min(e.cd, 0.15);
         e.specialCd = 0;
       } else if (phase.kind === 'molt') {
-        this.healHp(e, e.maxHp * 0.5);
+        // Wither affects only the healing component of Elastic Rebound.
+        this.healHp(e, this.outgoingHeal(e, e.maxHp * 0.5));
         e.captainPhaseMove = 1.2;
         e.specialCd = 0;
       } else if (phase.kind === 'howl') {
@@ -5490,6 +5530,7 @@
         eligible = plans
           .map((plan, index) => ({ plan, index }))
           .filter((x) => {
+            if (target.hpTarget === 0 && !this.hostileControlPlan(e, x.plan, x.index)) return false;
             if (helpOnly && x.plan.kind !== 'summon') return false;
             if (this.magePlanSuppressed(e, x.plan)) return false;
             if (withdrawal && !this.enemyWithdrawalPlan(e, x.plan, x.index)) return false;
@@ -5639,6 +5680,32 @@
           : { captain: e.captainProfile, index },
       );
       return true;
+    }
+    // A fallback cast never becomes a movement order, basic attack or new aggro.
+    tryMortalControl(e, candidates, party = this.combatTargets(true)) {
+      if (party.length === candidates.length) return false;
+      if (!e.aggro || e.returning || this.peace || this.mageSilenceActive(e) ||
+          e.motion || e.telegraph || e.rangedAim || this.tacticalRogueRegroup(e)) return false;
+      const captain = e.captain || e.roomCaptain;
+      const boss = e.type === 'boss';
+      if (!captain && !boss && !e.nightOnly) return false;
+      if ((boss ? e.cd : e.specialCd) > 0 || (e.nightOnly && this.rogueEnemySilenced(e))) return false;
+      const range = captain ? (this.captainProfile(e)?.specialRange || 420) :
+        boss ? R.bossCadence.specialRange : e.species === 'wraith'
+          ? R.nightEnemyCombat.wraith.radius : R.nightEnemyCombat.stalker.approachRange;
+      if (candidates.some(u => u.hp > 0 && dist(e,u) < range && this.line(e,u))) return false;
+      let target = null, distance = range;
+      for (const u of party) {
+        if (u.hpTarget !== 0 || u.hp <= 0) continue;
+        const gap = dist(e, u);
+        if (gap >= distance || !this.line(e,u)) continue;
+        target = u;
+        distance = gap;
+      }
+      if (!target) return false;
+      if (captain) return this.startCaptainAttack(e, target);
+      if (boss) return this.startAttack(e, target);
+      return this.startNightSkill(e, target);
     }
     startNightSkill(e, target) {
       const cfg = R.nightEnemyCombat[e.species];
@@ -6780,7 +6847,7 @@
         state.holdRemaining = 12;
         this.tacticalRecruitRegroupAllies(e, state, target);
         // Use the shelter actually reached while an ally's restorative pulses are running.
-        if (e.supportHeal && this.tacticalRogueWounded(e) && dist(target, e) > 180) {
+        if ((e.supportHeal || e.areaHeal) && this.tacticalRogueWounded(e) && dist(target, e) > 180) {
           e.noProgress = 0;
           return true;
         }
@@ -7443,7 +7510,7 @@
               0,
               e.id,
               false,
-              { shape: 'area', criticalExecution: criticalReceipt },
+              { shape: 'area', control: true, criticalExecution: criticalReceipt },
             );
             if (
               this.hero !== hero ||
@@ -7492,7 +7559,7 @@
               e.id,
               false,
               {
-                shape: move.mobileRogueCast ? 'single' : 'area',
+                shape: move.mobileRogueCast ? 'single' : 'area', control: true,
                 criticalExecution: criticalReceipt,
               },
             )
@@ -7577,7 +7644,7 @@
             0,
             e.id,
             false,
-            { shape: 'area', criticalExecution: criticalReceipt, knockbackReceipt },
+            { shape: 'area', control: true, criticalExecution: criticalReceipt, knockbackReceipt },
           )
         )
           continue;
@@ -7734,7 +7801,7 @@
       return Math.max(baseline, e?.meleeBasicRange || 0);
     }
 
-    // Hybrid actors retain both disciplines: native ranged healing/aim and
+    // Hybrid actors retain both disciplines: native ranged healing/fire and
     // standoff spacing beyond this close-range threshold, ordinary melee
     // attack/pursuit inside it. These decisions use the same shared boundary
     // as the withdrawal covering attack path.
@@ -7748,6 +7815,68 @@
       // A hybrid's ranged posture has a small defensible buffer outside its
       // melee switch, avoiding immediate melee/ranged oscillation.
       return e.hybrid ? Math.max(band, this.enemyHybridMeleeRange(e) + 40) : band;
+    }
+
+    releaseEnemyRangedBasic(e, target, nightTempo, elapsed = 0) {
+      const angle = Math.atan2(target.y - e.y, target.x - e.x),
+        pace = R.rangedEnemyCombat,
+        aura = this.enemyLeaderAuraBonuses(e);
+      if (this.enemyRangedLine(e, target)) {
+        const criticalReceipt = this.worldCriticalRelease(e, 'ranged', undefined, aura.criticalChancePoints);
+        const style = e.projectileStyle || 'arrow';
+        // Re-read the authored launcher, rather than trusting a legacy
+        // v4 enemy.shotSpeed persisted before the velocity redesign.
+        const nativeSpeed = e.forcedRole === 'ranged'
+          ? (style === 'spectral'
+              ? R.projectileFlight.ordinaryDefault.spectral
+              : R.projectileFlight.ordinaryDefault.arrow)
+          : (R.rangedProfiles[e.species]?.shotSpeed ??
+              (style === 'spectral'
+                ? R.projectileFlight.ordinaryDefault.spectral
+                : R.projectileFlight.ordinaryDefault.arrow));
+        const flightDistance = e.forcedRole === 'ranged'
+          ? 650 : (R.projectileFlight.ordinaryDistance[e.species] ?? 650);
+        const shot = {
+          id: 'projectile-' + this.s.nextId++,
+          x: e.x,
+          y: e.y,
+          dx: Math.cos(angle),
+          dy: Math.sin(angle),
+          speed: nativeSpeed,
+          // Independent missed-shot travel budget (also for old v4 saves).
+          life: flightDistance / nativeSpeed,
+          damage: this.worldCriticalDamage(
+            criticalReceipt,
+            this.weakenedEnemyDamage(e, aura) * (e.hybrid ? 0.85 : 1),
+          ),
+          ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
+          style,
+          slow: e.projectileSlow || 0,
+          manaDrain: R.manaBalance.rangedDrain[e.species] || 0,
+          source: 'enemy',
+          sourceId: e.id,
+          species: e.species,
+        };
+        this.prepareFortProjectile(shot, e, target);
+        this.s.projectiles.push(shot);
+        this.event('projectileLaunch', {
+          actor: 'enemy',
+          source: e.id,
+          species: e.species,
+          family: e.family,
+          style,
+          x: e.x,
+          y: e.y,
+        });
+      }
+      // Keep the old shot-to-shot interval, with all time paid after launch.
+      const recovery = pace.cooldown * (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1);
+      const extra = pace.recoveryExtension *
+        (e.frenzy ? R.ringleaderScaling.frenzyRecoveryExtension : 1) *
+        (e.captainAttackRate || 1) * (e.quotaOvertime > 0 ? 0.8 : 1);
+      const tempo = nightTempo * (1 + aura.basicFrequencyPercent);
+      e.cd = Math.max(0, (recovery + (elapsed || extra)) / tempo - elapsed);
+      e.noProgress = 0;
     }
 
     updateEnemies(dt) {
@@ -7766,9 +7895,11 @@
           }
         }
       }
-      this.syncTreasuryRecovery(this.zone());
-      const z = this.zone(),
-        deaths = this.s.statistics.deaths,
+      const z = this.zone();
+      this.syncTreasuryRecovery(z);
+      // Each enemy can trigger a transition. Compare the live zone object
+      // without re-running scene repairs per enemy. Arena also tracks stage.
+      const deaths = this.s.statistics.deaths,
         nightTempo = this.nightTempo(),
         hasWoundedAllies = z.enemies.some(
           (u) => u.hp > 0 && this.targetHp(u) < u.maxHp && !u.neutral && !u.returning,
@@ -7790,6 +7921,7 @@
         if (e.telegraph?.valeMeleeCounter) e.telegraph = null;
         if (e.motion?.valeMeleeCounter) e.motion = null;
         const recovery = this.cooldownRecoveryElapsed(e, dt, true);
+        const ordinary = dt - this.concussionOverlap(e, dt);
         // Retreat belongs to the hero even when an outside ally has threat.
         if (e.hp > 0 && e.aggro && !e.returning && this.thornPatroller(e) &&
             this.inMillhavenSanctuary()) {
@@ -7806,7 +7938,9 @@
           if (Number.isFinite(nextRogue) && (e.dizzyDebt?.rogue || recovery < dt)) {
             const help = this.callsForHelp(e);
             const remaining = nextRogue - (this.s.time - dt) + (help ? e.dizzyDebt?.rogue || 0 : 0);
-            const left = this.controlTick(e, 'rogue', remaining, recovery, dt, !help);
+            const left = this.controlTick(e, 'rogue', remaining, recovery, ordinary, !help);
+            if (help && ordinary < dt && nextRogue > this.s.time - dt)
+              this._tacticalRogueNext.set(e.id, nextRogue + (dt - ordinary));
             if (!help && remaining > 0 && (left > 0 || nextRogue > this.s.time))
               this._tacticalRogueNext.set(e.id, this.s.time + left);
           }
@@ -7827,9 +7961,11 @@
           // Uninvolved actors must keep their original state shape and
           // deterministic non-healer simulation: don't create idle cooldown
           // fields for every monster during each ordinary combat tick.
-          if ((e.supportHealCd || 0) > 0) e.supportHealCd = this.controlTick(e, 'supportHealCd', e.supportHealCd, recovery, dt);
+          if ((e.supportHealCd || 0) > 0) e.supportHealCd = this.controlTick(e, 'supportHealCd', e.supportHealCd, recovery, ordinary);
+          if (e.areaHealCd > 0)
+            e.areaHealCd = this.controlTick(e, 'areaHealCd', e.areaHealCd, recovery, ordinary);
           if ((e.hybridSelfHealCd || 0) > 0)
-            e.hybridSelfHealCd = this.controlTick(e, 'hybridSelfHealCd', e.hybridSelfHealCd, recovery, dt, false);
+            e.hybridSelfHealCd = this.controlTick(e, 'hybridSelfHealCd', e.hybridSelfHealCd, recovery, ordinary, false);
           const leaderHealCd = enemyLeaderHealRecovery.get(e) || 0;
           if (leaderHealCd > 0) {
             const left = Math.max(0, leaderHealCd - recovery);
@@ -7844,9 +7980,11 @@
           }
           if (e.hp > 0) this.tickRogueEnemyDot(e, dt);
           if (e.hp > 0 && e.supportHeal) this.advanceEnemySupportHeal(e, dt);
+          if (e.hp > 0 && e.areaHeal) this.advanceEnemySupportHeal(e, dt, 'areaHeal');
           if (e.hybridSelfHeal) this.advanceHybridSelfHeal(e, dt);
         } else {
           if (e.supportHeal) delete e.supportHeal;
+          if (e.areaHeal) delete e.areaHeal;
           if (e.hybridSelfHeal) delete e.hybridSelfHeal;
         }
         if (e.hp <= 0) {
@@ -7880,7 +8018,7 @@
           this.sentinelUpdateBoard(e, dt);
           if (
             this.s.statistics.deaths !== deaths ||
-            z !== this.zone() ||
+            z !== this.liveZone() ||
             this.s.challenge.pending ||
             this.s.challenge.gameOver
           )
@@ -7921,16 +8059,16 @@
           e.hp = e.maxHp * ratio;
           e.damage = e.baseDamage * m.damage;
         }
-        e.cd = this.controlTick(e, 'cd', e.cd, recovery, dt);
-        e.specialCd = this.controlTick(e, 'specialCd', e.specialCd, recovery, dt);
-        e.summonCd = Math.max(0, (e.summonCd || 0) - dt);
+        e.cd = this.controlTick(e, 'cd', e.cd, recovery, ordinary);
+        e.specialCd = this.controlTick(e, 'specialCd', e.specialCd, recovery, ordinary);
+        e.summonCd = Math.max(0, (e.summonCd || 0) - ordinary);
         if (e.family === 'crypt' && e.type === 'boss') {
           e.anastylosis = Math.max(0, (e.anastylosis || 0) - dt);
-          e.anastylosisCd = this.controlTick(e, 'anastylosisCd', e.anastylosisCd, recovery, dt, false);
+          e.anastylosisCd = this.controlTick(e, 'anastylosisCd', e.anastylosisCd, recovery, ordinary, false);
         }
         if (e.type === 'boss' && e.family === 'archive')
-          e.sabotageCd = this.controlTick(e, 'sabotageCd', e.sabotageCd, recovery, dt, false);
-        e.healCd = this.controlTick(e, 'healCd', e.healCd, recovery, dt);
+          e.sabotageCd = this.controlTick(e, 'sabotageCd', e.sabotageCd, recovery, ordinary, false);
+        e.healCd = this.controlTick(e, 'healCd', e.healCd, recovery, ordinary);
         e.pursuitBurst = Math.max(0, (e.pursuitBurst || 0) - dt);
         const openBefore = e.open || 0;
         e.open = Math.max(0, openBefore - dt);
@@ -7994,7 +8132,7 @@
         )
           for (const victim of this.combatTargets()) this.ashMovementFactor(victim);
         if (e.fieldCaptain && e.captainPhase && e.aggro && e.hp > 0) {
-          e.captainOvertimeCd = Math.max(0, (e.captainOvertimeCd ?? 12) - dt);
+          e.captainOvertimeCd = Math.max(0, (e.captainOvertimeCd ?? 12) - ordinary);
           if (e.captainOvertimeCd === 0) {
             this.captainOvertimeRecruit(e);
             e.captainOvertimeCd = 12;
@@ -8009,7 +8147,7 @@
           e.frenzy = true;
           e.cd = Math.min(e.cd, 0.2);
           e.specialCd *= 0.65;
-          if (e.rangedAim) e.rangedAim.timer *= R.ringleaderScaling.frenzyAim;
+          if (e.rangedAim) e.rangedAim.timer *= R.ringleaderScaling.frenzyRecoveryExtension;
           this.event('eliteFrenzy', { species: e.species });
         }
         if (
@@ -8027,7 +8165,7 @@
           this.s.statistics.deaths !== deaths ||
           this.s.challenge.pending ||
           this.s.challenge.gameOver ||
-          z !== this.zone()
+          z !== this.liveZone()
         )
           return;
         // Mirejaw commits completely to its death roll; the victim cannot act.
@@ -8068,7 +8206,8 @@
         if (this.s.statistics.deaths !== deaths) return;
         if (cinderAdvanced) continue;
         if (this.updateCinderResponse(e, dt)) continue;
-        const candidates = this.combatTargets();
+        const partyTargets = this.combatTargets(true),
+          candidates = partyTargets.filter(u => u.hpTarget !== 0);
         // Keeper focuses available archers, the healers, within normal combat reach.
         const ridgeOwner = e.summon
           ? z.enemies.find((u) => u.id === e.owner && u.type === 'boss' && u.family === 'ridge')
@@ -8140,7 +8279,8 @@
         if (!target || target.hpTarget === 0) target = candidates[0] || this.hero;
         if (!candidates.length && !e.telegraph && !e.rangedAim && !e.motion) {
           if (e.returning) this.disengage(e, dt);
-          else if (e.aggro && !this.mageSilenceActive(e)) this.tacticalAutoRogue(e, this.hero);
+          else if (!this.tryMortalControl(e, candidates, partyTargets) && e.aggro && !this.mageSilenceActive(e))
+            this.tacticalAutoRogue(e, this.hero);
           continue;
         }
         // Keep native reference for fixed and victim-specific boss mechanics.
@@ -8386,70 +8526,11 @@
             this.enemyBackpedal(e, target, dt, territory);
           e.rangedAim.timer -= dt;
           if (e.rangedAim.timer <= 0) {
-            const a = e.rangedAim,
-              angle = Math.atan2(a.y - e.y, a.x - e.x),
-              pace = R.rangedEnemyCombat,
-              aura = this.enemyLeaderAuraBonuses(e);
-            if (this.enemyRangedLine(e, a)) {
-              // Aim is not a release. Sample once here, only when the real
-              // ranged shot launches; collision, dodges and armor stay native.
-              const criticalReceipt = this.worldCriticalRelease(e, 'ranged', aura.criticalChancePoints);
-              const style = e.projectileStyle || 'arrow';
-              // Re-read the authored launcher, rather than trusting a legacy
-              // v4 enemy.shotSpeed persisted before the velocity redesign.
-              const nativeSpeed = e.forcedRole === 'ranged'
-                ? (style === 'spectral'
-                    ? R.projectileFlight.ordinaryDefault.spectral
-                    : R.projectileFlight.ordinaryDefault.arrow)
-                : (R.rangedProfiles[e.species]?.shotSpeed ??
-                    (style === 'spectral'
-                      ? R.projectileFlight.ordinaryDefault.spectral
-                      : R.projectileFlight.ordinaryDefault.arrow));
-              const flightDistance = e.forcedRole === 'ranged'
-                ? 650 : (R.projectileFlight.ordinaryDistance[e.species] ?? 650);
-              const shot = {
-                id: 'projectile-' + this.s.nextId++,
-                x: e.x,
-                y: e.y,
-                dx: Math.cos(angle),
-                dy: Math.sin(angle),
-                speed: nativeSpeed,
-                // Independent missed-shot travel budget (also for old v4 saves).
-                life: flightDistance / nativeSpeed,
-                damage: this.worldCriticalDamage(
-                  criticalReceipt,
-                  this.weakenedEnemyDamage(e, aura) * (e.hybrid ? 0.85 : 1),
-                ),
-                ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
-                style,
-                slow: e.projectileSlow || 0,
-                manaDrain: R.manaBalance.rangedDrain[e.species] || 0,
-                source: 'enemy',
-                sourceId: e.id,
-                species: e.species,
-              };
-              this.prepareFortProjectile(shot, e, a);
-              this.s.projectiles.push(shot);
-              this.event('projectileLaunch', {
-                actor: 'enemy',
-                source: e.id,
-                species: e.species,
-                family: e.family,
-                style,
-                x: e.x,
-                y: e.y,
-              });
-            }
+            // Only previously committed legacy shots can reach this path.
+            const pending = e.rangedAim;
             e.rangedAim = null;
-            const cooldown = pace.cooldown * (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1),
-              aimTime = a.total ?? pace.aimTime;
-            // Keep the visible aiming warning intact. Apply Night and current
-            // leadership to the complete aim-and-shot cycle, not to its warning.
-            const basicTempo = nightTempo * (1 + aura.basicFrequencyPercent);
-            e.cd =
-              basicTempo === 1
-                ? cooldown
-                : Math.max(0, (cooldown + aimTime) / basicTempo - aimTime);
+            this.releaseEnemyRangedBasic(e, pending, nightTempo,
+              pending.total ?? R.rangedEnemyCombat.recoveryExtension);
           }
           e.noProgress = 0;
           continue;
@@ -8470,6 +8551,7 @@
           visible = this.line(e, target),
           firingLine = ranged ? this.enemyRangedLine(e, target) : visible;
         let opportunity = false;
+        if (partyTargets.length !== candidates.length && this.tryMortalControl(e, candidates, partyTargets)) continue;
         if (
           (e.captain || e.roomCaptain) &&
           !this.mageSilenceActive(e) &&
@@ -8720,6 +8802,8 @@
         e.maxHp = e.baseHp;
       }
       delete e.supportHeal;
+      delete e.areaHeal;
+      delete e.areaHealCd;
       delete e.hybridSelfHeal;
       e.hybridSelfHealCd = 0;
       e.supportHealCd = 0;
@@ -9010,7 +9094,7 @@
         !e.family &&
         !e.owner &&
         !(e.respawn > 0) &&
-        !e.supportHeal;
+        !e.supportHeal && !e.areaHeal;
       if (!z.enemies.some(disposable)) return 0;
       const commander = z.enemies.some(
         (e) =>
@@ -9036,6 +9120,7 @@
         if (u !== this.hero || u.order?.type === 'skill-approach') retain(u.order?.id);
         retain(u.targetId);
         retain(u.supportHeal?.source);
+        retain(u.areaHeal?.source);
         retain(u.telegraph?.targetId);
         retain(u.rangedAim?.targetId);
       }
@@ -9276,14 +9361,19 @@
     updateTraps(dt) {
       const hero = this.hero,
         zone = this.zoneId;
-      for (const t of this.traps())
+      const traps = this.traps();
+      if (!traps.length) return;
+      const layout = this.liveZone().dungeonVersion || 2;
+      for (const t of traps)
         if (t.phase >= t.warningTime && t.phase < t.warningTime + t.activeTime)
           for (const u of [this.hero, ...this.activeLivingParty()]) {
             u.trapHits = u.trapHits || {};
-            const key = this.s.zone + ':layout' + (this.zone().dungeonVersion || 2) + ':' + t.index;
+            const key = zone + ':layout' + layout + ':' + t.index;
             if (u.trapHits[key] !== t.cycle && this.trapContains(t, u)) {
               u.trapHits[key] = t.cycle;
-              const landed = this.hitParty(u, u.maxHp * t.damageFraction);
+              const landed = this.hitParty(u, u.maxHp * t.damageFraction, 0, null, false, {
+                control: ['seal', 'spikes', 'jet'].includes(t.kind),
+              });
               if (
                 this.hero !== hero ||
                 this.zoneId !== zone ||

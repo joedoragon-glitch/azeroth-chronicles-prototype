@@ -7,40 +7,27 @@ const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const auto = read('.github/workflows/focused-deploy.yml');
 const manual = read('.github/workflows/pages.yml');
+const focused = read('.github/workflows/manual-focused.yml');
 const policy = read('AGENTS.md');
 const runner = read('.github/scripts/focused-ci.cjs');
 
-assert.match(
-  auto,
-  /^on:\n  push:\n    branches: \[main\]\n  pull_request:\n    # [^\n]+\n    branches: \[main, 'archive\/\*\*', 'narrative\/\*\*'\]/m,
-  'ordinary updates use the focused workflow',
-);
-assert.match(
-  auto,
-  /node \.github\/scripts\/focused-ci\.cjs/,
-  'automatic CI must use selective local tests',
-);
 assert.match(
   auto,
   /node scripts\/build\.cjs --check --site/,
   'releases still verify the deployable package',
 );
 const guards = ['tests/pages-publication-guard.test.cjs', 'tests/docs-release-consistency.test.cjs'];
-const guardedStep = auto.indexOf('node .github/scripts/focused-ci.cjs --after-guards');
+const guardedStep = focused.indexOf('node .github/scripts/focused-ci.cjs --after-guards');
 for (const guard of guards) {
-  const step = auto.indexOf('node ' + guard);
+  const step = focused.indexOf('node ' + guard);
   assert(step >= 0 && step < guardedStep, guard + ' must run before deduplication');
 }
 const standalone = selectTests([...guards, 'tests/ci-focus-policy.test.cjs']);
 assert(guards.every((file) => standalone.tests.includes(file)));
 assert.deepEqual(afterGuards(standalone).tests, standalone.tests.filter((f) => !guards.includes(f)));
-assert.match(auto, /else\s+node scripts\/build\.cjs --check\s+fi/);
 for (const job of ['pixi-763-acceptance', 'greenwood-road-bridge-preview', 'pwa-browser-update']) {
   const workflow = read('.github/workflows/' + job + '.yml');
   assert.match(workflow, /node scripts\/vendor-pixi\.cjs --ensure/);
-  if (workflow.includes('workflow_dispatch:')) {
-    assert.match(workflow, /if: github.event_name == 'workflow_dispatch'\s+run: node scripts\/build\.cjs --check/);
-  } else assert(!workflow.includes('node scripts/build.cjs --check'));
 }
 
 // A preview must see the entire proposed PR without launching test files.
@@ -71,10 +58,13 @@ try {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 assert.match(auto, /needs: focused/, 'the publisher must depend on focused verification');
-assert.match(auto, /name: Preserve focused-test diagnostics[\s\S]*?if: always\(\)[\s\S]*?actions\/upload-artifact@v4/,
+assert.match(focused, /name: Preserve focused-test diagnostics[\s\S]*?if: always\(\)[\s\S]*?actions\/upload-artifact@v4/,
   'failed or successful focused checks must retain evidence without rerunning suites');
-assert.match(auto, /name: focused-ci-evidence[\s\S]*?azeroth-focused-ci-report\.json/,
-  'structured focused evidence is independently reviewable after CI');
+assert.match(focused, /name: focused-ci-evidence[\s\S]*?azeroth-focused-ci-report\.json/,
+  'structured focused evidence is independently reviewable after manual CI');
+assert.doesNotMatch(auto, /pull_request:|focused-ci\.cjs|reuse-focused|ffmpeg|upload-artifact@/);
+assert.doesNotMatch(focused, /deploy-pages@|upload-pages-artifact@|^  (push|pull_request):/m);
+assert.match(focused, /^  workflow_dispatch:/m);
 assert.doesNotMatch(
   auto,
   /npm test|\.github\/actions\/check-game|playwright install|full browser matrix/i,
@@ -260,4 +250,4 @@ assert(environmentalImport.tests.includes('tests/audio-catalog.test.cjs'),
   'imported master credits/ownership/manifest validation must execute');
 assert(environmentalImport.tests.includes('tests/environment-audio-inventory.test.cjs'),
   'all nineteen scene routes and fourteen retained original recordings must execute');
-console.log('PASS owner-approved full CI and focused-only automatic policy');
+console.log('PASS manual gameplay checks and guarded automatic publication');

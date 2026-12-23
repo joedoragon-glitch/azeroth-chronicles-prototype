@@ -1,8 +1,10 @@
-# v0.9.2 area-of-effect geometry — first normalization slice (16 Nov 2026) 
+# v0.9.2 area-of-effect geometry
 
 > **Combined-release integration note (PR #908, 16 November 2026, subsequently merged and published):** Reconciled with projectile speed PR #899. Scornfang's already-authored 600-unit/s tracking volley retains its pre-normalization actual **1.68-second** life (PR #899 authored 1.4 seconds, formerly scaled ×1.2 at runtime). The earlier pre-#899 source used 400-speed shots and an effective 2.52-second life. Do not restore that obsolete lifetime when combining these PRs; verify the effective flight budget and warning semantics in exact integrated CI. This note is integration evidence, not a change to #902's standalone historical checkpoint.
 
-**Workstream:** [#896](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/896). **Candidate branch:** `audit/aoe-effective-geometry-v092-20261116`, based on `main@37ef6b0f86d91e2cc9af92c3660c757855200d33` (dev.290). **Status:** first source implementation only, pending exact-head focused checks, browser/renderer validation and independent review. **No balance retuning, merge or Pages/PWA release approved.**
+**19 December 2026 · [combined draft #914](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/914).** The owner resumed the specialized boss work and combined it with #910 and #911 on main `3b41e4f8`. Stages 1–2 shipped through #908. Their implementation notes and earlier test runs below are history. The previous hold on this specific implementation in #941 and #896 is superseded. The broader audit stays under [#896](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/896). No class redesign, global balance change, merge or publication is authorized.
+
+**22 December 2026 · #914.** The current base is published dev.323 at ac571d98, including #965 and #957. Directional volleys stay straight even from forts. Preserve warning reach as speed changes. Any future exception needs individual monster review. Keep aimed arcs separate and check occupants only at landing. #975 is canceled.
 
 ## Owner-approved outcome
 
@@ -46,19 +48,19 @@ The `radius` field of a multi-pad captain move can control **spacing** while ind
 - `boss-combat.js:buildBossAttack` commits a single attack geometry. `attackPatches` owns conventional multi-pad damage areas. `combat-visuals.js:warningShapes` consumes those same committed patches, with the ring warning reading the identical authored travel lifetime as the runtime hazard.
 - `engine.js:startCaptainAttack` consumes the final profile radius for both cone eligibility and actual cast marks. Changes to the radius should not require matching edits to a hidden global scale.
 - Boss/captain cooldowns, warning durations, damage coefficients, summon behavior, offensive eligibility, ring speeds, cap/phase identities, character positions, real terrain checks and PT-007 target-centered ground-AoE behavior stay unchanged. No `R.bossCadence.areaRangeMultiplier` reference remains in those conventional runtime owners.
-- Other shapes still have independent legitimate geometry: `balance.enemySpecialReachMultiplier` remains in **specialized** enemies, night/Rogue roles and bespoke offsets; exact shape-specific values and possible nested scaling require the next audited slice. Hero classes, Soldiers, Archers, pets, Charmed tactics, traps and Ranger physical projectiles are **not normalized in this commit**, even though their authored value inventory belongs to #896.
+- Stage 3 removes the last specialized runtime expansion. The historical 1.2 field remains for comparison only. No new multiplier applies to hero, companion, trap or enemy attacks.
 - The old generic `tests/audit-regressions.test.cjs` had contradicted the merged #335 tuning and PT-007 ground-area decision. Expectations now check 720-unit activation, final boss radii, actual expanding ring lifetime and terrain-blocked directed attacks while allowing warned ordinary circles through unrelated line-of-sight obstructions.
 - Floating-point baking can change the last insignificant binary precision bits of a radius (for example `75 × 1.38` versus literal `103.5`); that is **not an intended game-balance change**. Boundary geometry regression should use sensible tolerances.
 
-## Next gate and evidence limits
+## Wider audit boundaries and historical stage 1 evidence
 
 This is **not yet the completed project-wide AoE audit.** Check focused suites for normal/TRUE bosses, five captains, special attacks, warning VFX, friendlies and saved-game behavior. Confirm current `main` changes and later branch conflicts before merge. Validate real damage at inside/outside edges, warning polygons, moving/locked targets, line-of-sight PT-007 differences, Cindermaw and Dreadmaw exceptions, screen scaling and Canvas/Pixi parity. No full campaign playthrough, physical device check or published build verification is implied.
 
 If relevant original tests fail, retain failing receipts and distinguish an old bad expectation from a real regression. Follow-up candidates should change *one authored source at a time* and demonstrate equal effective values before any balance decisions.
 
-## Stage 2 — authored night/Rogue effective radii (unmerged candidate)
+## Stage 2 — authored night and Rogue effective radii, published through #908
 
-The next narrow commit series removes the global 1.2 expansion of `nightEnemyCombat`, the 24 melee/ranged `rogueRingleaderSignatures`, and the 16 captain/boss `rogueSignatures`. There are **42 explicitly audited numeric `radius` properties** (two nighttime and forty elite signatures). Each final radius equals its historical authored radius multiplied by 1.2, with no changes to damage, warnings, cast durations, effect identities, rank scaling or target limits. Exact final radii are asserted independently in `tests/enemy-reach-regroup.test.cjs`.
+Stage 2 removed the global 1.2 expansion of `nightEnemyCombat`, the 24 melee/ranged `rogueRingleaderSignatures`, and the 16 captain/boss `rogueSignatures`. There are **42 explicitly audited numeric `radius` properties** (two nighttime and forty elite signatures). Each final radius equals its historical authored radius multiplied by 1.2, with no changes to damage, warnings, cast durations, effect identities, rank scaling or target limits. Exact final radii are asserted independently in `tests/enemy-reach-regroup.test.cjs`.
 
 - Night Wraith siphon radius **252**; Night Stalker impact radius **93.6**. Its different **432** special-approach distance is now named separately as `nightEnemyCombat.stalker.approachRange`.
 - All 24 Ringleader signatures retain their exact separate melee/ranged radii. These are not replacements for ordinary mob attacks or the additional Skeleton skill/lore work in concurrent draft PR #900.
@@ -66,8 +68,42 @@ The next narrow commit series removes the global 1.2 expansion of `nightEnemyCom
 - `R.enemyRogueGeometry` now owns the existing Rogue acquisition distances (boss **600**, captain **528**, other **408**), fallback strike radii (boss **126**, captain **114**, other **96**), mounted rider dash radius **198**, and slab *warning* offsets **72/120**. Acquisition and impact sizes are deliberately not interchangeable. Native threat-selection and tactical windup consume this same named table, avoiding another formula duplication.
 - **Remaining deliberate exception:** `tacticalResolveRogueMove` recalculates mobile slab endpoints with **60/100** offsets at release while its earlier warning uses **72/120**. This was already true before the normalization and is not silently changed as a no-balance migration. The mobile cast-bar presentation suppresses ground polygons for elites; examine actual range/hitboxes and intended mobile-cast rules before making any corrective behavior or VFX changes. Also check Cindermaw's intentionally unusually large **1440**-unit signature for legal cast behavior and player counterplay. These exceptions remain unverified pending targeted tests.
 
-### Stage gates and CI disposition
+### Historical stage gates and CI disposition
 
 First stage focused run [#43868222598](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/43868222598) finished **failure**. Of 39 selected suites, three reported failures: `tests/audit-regressions.test.cjs` (multiple cases, including historically stale initial boss fixtures and non-AoE assertions), `tests/enemy-vfx-events.test.cjs` (release assertion previously lacked a boss ID), and `tests/sprite-scope.test.cjs` (expected source SHA256 fingerprint drift from `rules.js` content changes). Numerous related focused checks passed (native per-family warnings, ring projection, Canvas draw purity, companion/Soldier/Archer skills, Rogue repertoire, v4 restore), but this run **is not an acceptance PASS**. The new stage commits include better fixture diagnostics and a real native boss for F02, without waiving other original failures. Once all source edits are complete, review the *final* source fingerprint against the same sprite scope, update the **current** evidence only (preserving history), run relevant suites and inspect all failures on the exact PR head.
 
-Concurrent open PR #900 also edits `rules.js`, `engine.js`, `boss-combat.js`, `combat.js` and sprite evidence. Its added Skeleton skill identities/lore are outside this AoE workstream; **reconcile both branches before any integration**, do not force one over the other. The latest verified `main` advanced since PR #902 began. Stage 3 will audit specialized Cindermaw/Citadel/Dreadmaw and remaining dynamic/off-target spatial rules, then validate the four hero classes, two troop roles, eleven pets and legitimate Charmed inheritance without changing approved player skills.
+The separate #900 Skeleton work is outside this change. Recheck overlapping files only when combining those branches.
+
+## Stage 3 — specialized boss and Dreadmaw geometry in draft #914
+
+The candidate preserves effective attack dimensions, projectile speeds, defenses, warning and recovery times. Companion evasion now uses the actual flight distance for each volley. The other two fixes concern [projectile contact and feedback](COMBAT_CONDITIONS_V09.md).
+
+The final vestiges of `enemySpecialReachMultiplier: 1.2` in the boss runtime are represented directly by the following already-effective geometry (world units unless time noted):
+
+| Attack/owner | Final authored area/geometry | Previous effective calculation |
+| --- | --- | --- |
+| Cindermaw cordon | initial radius **300**, final radius **186** | 250×1.2, 155×1.2 |
+| Cindermaw seven seals | blast radius **64.8**, orbit **174** | 54×1.2, 145×1.2 |
+| Cindermaw Equalisation | radius **81.6** | 68×1.2 |
+| Cindermaw delegation finisher | radius **66** | 55×1.2 |
+| Cindermaw Protection / Delegation defense | radii **320 / 360** | Explicit exceptions: **not** scaled |
+| Dreadmaw fracture | orbit **84**, separation **90** | 70×1.2, 75×1.2 |
+| Dreadmaw rush | leg length **204** | 170×1.2 |
+| Dreadmaw closure | initial radius **204**, final radius **132**, final blast **102** | 170×1.2, 110×1.2, 85×1.2 |
+| Dreadmaw selectable closure radii | **204, 174, 144, 120, 108** | Each previously multiplied ×1.2 |
+| Dreadmaw steam | orbit **120**, separation **90** | 100×1.2, 75×1.2 |
+| Crypt slow-only wave | lifetime **1.44 seconds** at existing 360-unit/s speed | 1.2×1.2 |
+| Crypt Groundwork / Warlord barrage | pad radius **86.4** each | 72×1.2 |
+| Warlord six-pad centers | X offsets **−264, 0, 264**; Y rows **−120, 150** | Earlier offsets scaled individually ×1.2 |
+| Citadel nine-fragment canister | warned reach **432** | 360×1.2 |
+| Crypt three-arrow volley | physical travel **780**, shared with warning | 260×2.5×1.2, equivalently 650×1.2 |
+
+The Crypt volley’s physical **speed** remains owned by the approved #899 projectile-flight tuning; the shot *lifetime* is calculated as final travel `780 / authored speed`. No projectile should travel farther than its warned corridor from this normalization. The six Warlord pad centers and Crypt four-pad sizes flow through `attackPatches`, shared by damage and `warningShapes`. The pad metadata now applies only to the authored boss or captain family, guarding against a transferred radius leaking to unrelated attacks.
+
+`expandedEnemyGeometry` and `expandedCaptains` are no longer needed by the game rule export after these final explicit values. The historic `balance.enemySpecialReachMultiplier` field may remain for old explanatory/tests provenance, but **gameplay is no longer intended to multiply by it at release or warning time**.
+
+**Companion danger prediction.** The old shared 720-unit estimate was the boss activation distance. The Crypt volley now supplies 780 units and Scornfang’s tracking plan supplies 600 × 1.68 = 1,008 units. The shared `volleyReach` reader drives missile lifetime, warning length and the companion danger cone. A legacy Crypt warning without the new field falls back to the Crypt plan. The cone remains an avoidance estimate. Physical hits still require intersection with an individual missile before terrain.
+
+New acceptance assertions extend the original `tests/v092-aoe-geometry-integration.test.cjs` (exact specialized values, native six-pad centers, multi-circle isolation, physical volley reach and warnings, Citadel nine lanes). Preserve the other dedicated Cindermaw/Dreadmaw/TRUE and Pixi/Canvas suites and review any failure instead of rewriting behavior to satisfy an invalid fixture. Passing source-level CI cannot replace physical-device or earned player progression acceptance.
+
+**Known still-unverified AoE topics:** Mobile elite Rogue actor-bar versus damage footprint, release-relative slab marks (prior 72/120 warning offsets vs 60/100 impact offsets), very wide Cindermaw Broodscreen Roar, dynamic hazards and ticks, all four hero classes’ legal rank/cap and projectile shapes, Soldier/Archer, 11 pets and Charmed inheritance. These remain categorized under #896, not silently accepted by this structural change.

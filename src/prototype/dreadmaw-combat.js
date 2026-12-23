@@ -212,6 +212,7 @@
           .filter(
             (x) =>
               (!helpOnly || x.p.kind === 'summon') &&
+              (target.hpTarget !== 0 || this.hostileControlPlan(e, x.p, x.i)) &&
               !this.magePlanSuppressed(e, x.p) &&
               this.dreadEligible(e, target, x.i) &&
               (!withdrawal || this.enemyWithdrawalPlan(e, x.p, x.i)),
@@ -518,14 +519,14 @@
           v.tick -= dt;
           if (v.life <= 0 || v.tick > 0) continue;
           v.tick = v.tickInterval;
-          for (const u of this.combatTargets()) {
+          for (const u of this.combatTargets(!!v.slow)) {
             const inside =
               d(u, v) <= v.radius &&
               (v.kind !== 'cone' ||
                 Math.cos(Math.atan2(u.y - v.y, u.x - v.x) - v.angle) >=
                   Math.cos((v.angleDegrees * Math.PI) / 360));
             if (u.hp <= 0 || !inside || !this.line(v, u)) continue;
-            const hit = this.hitParty(u, this.weakenedEnemyDamage(e) * v.coefficient, 0, e.id);
+            const hit = this.hitParty(u, this.weakenedEnemyDamage(e) * v.coefficient, 0, e.id, false, { control: !!v.slow });
             if (interrupted(this, hero, zone, deaths)) return true;
             if (hit) this.enemyVfxResolvedContact?.(e, v, u);
             if (hit && v.slow) this.applyDizzy(u, v.slowDuration);

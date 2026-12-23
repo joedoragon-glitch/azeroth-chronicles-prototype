@@ -1,5 +1,5 @@
 'use strict';
-// Owner policy: ordinary PRs/pushes execute only tests relevant to touched paths.
+// Owner policy: select relevant checks locally or on manual dispatch.
 // Full-game, all-browser and performance matrices are manual-only workflows.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -84,7 +84,7 @@ const groups = [
       TEST + 'greenwood-scornfang-title.test.cjs',
     ],
   },
-  { match: /^\.github\//, tests: [TEST + 'focused-ci-report.test.cjs', TEST + 'reuse-focused.test.cjs'] },
+  { match: /^\.github\//, tests: [TEST + 'focused-ci-report.test.cjs'] },
   {
     match: /^tests\/helpers\/notice-browser\.cjs$/,
     tests: [TEST + 'notice-presentation.test.cjs'],
