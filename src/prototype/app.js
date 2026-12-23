@@ -11256,7 +11256,6 @@
     const quick = manaEnabled ? $('quick-items') : null;
     const append = (el) =>
       quick && host.contains?.(quick) ? host.insertBefore(el, quick) : host.append(el);
-    const phoneColumns = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
     for (let i = 0; i < 8; i++) {
       const slot = i + 1,
         b = document.createElement('button');
@@ -11270,7 +11269,7 @@
           button.innerHTML = '<span>' + icons[i] + '</span><small></small>';
         }
         button.dataset.skillForm = charged ? 'charged' : 'normal';
-        button.style.gridColumn = platform.mode === 'phone' ? 'var(--skill-' + phoneColumns[i] + ')' : slot;
+        button.style.gridColumn = slot;
         button.style.gridRow = charged ? 1 : 2;
         bindSkillBar(button, slot, charged);
         if (charged) append(button);
@@ -12426,7 +12425,7 @@
               ? short('SELF', 'PARA MÍ')
               : platform.mode === 'desktop'
                 ? charged ? '' : input.key('skill' + slot)
-                : charged ? short('CHG', 'CARG.') : '';
+                : '';
   }
   function updateHUD() {
     if (navigationGuide && navigationGuide.campaign !== game) navigationGuide = null;

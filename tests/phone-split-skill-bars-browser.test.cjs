@@ -480,15 +480,16 @@ const server = http.createServer((req, res) => {
           });
         });
         const landscape = size.width > size.height;
-        const left = layout === 'left-hand';
         const anchor = await page.locator('#skills').boundingBox();
-        for (let i = 0; i < (landscape ? 4 : 2); i++) {
-          const center = bounds[i].x + bounds[i].w / 2;
-          const oldWidth = landscape ? 340 : 184;
-          const oldPitch = landscape ? 86.5 : 95;
-          const oldStart = left ? anchor.x : anchor.x + anchor.width - oldWidth;
-          assert(Math.abs(center - (oldStart + (i + .5) * oldPitch - 3)) <= 0.5, JSON.stringify({center, oldStart, i, layout, size}));
+        if (landscape) assert.equal(anchor.width, 444);
+        for (const [i,b] of bounds.entries()) {
+          assert.equal(b.h, 46);
+          assert.equal(b.ch, 46);
+          assert.equal(b.w, b.cw);
+          if (landscape) assert.equal(b.w, 52);
+          assert(Math.abs(b.x - anchor.x - i * (b.w + (landscape ? 4 : 2))) < 0.5);
         }
+        assert.deepEqual(await page.locator('#skills [data-skill-form="charged"] small').allTextContents(), Array(8).fill(''));
         assert.equal(new Set(bounds.map(b => b.x)).size, 8);
         for (const b of bounds) {
           assert(b.cy + b.ch <= b.y + 1 && Math.abs(b.cx - b.x) < 1, JSON.stringify(b));
