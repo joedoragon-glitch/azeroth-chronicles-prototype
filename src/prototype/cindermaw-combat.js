@@ -78,6 +78,19 @@
       cinderInspectionStops() {
         return R.cinderInspection.stops.map((p) => ({ ...p, ...this.safe(p.x, p.y, 'crown') }));
       }
+      alertCinderEntourage(source) {
+        // Only the assigned guards travel with the field minister. Use the
+        // normal engagement path once per member, without chaining pack calls.
+        const zone = this.liveZone(), ids = this.veraCaptive(zone)?.escortGuardIds;
+        if (!ids || source.developerSummon || (source.veraEscort && !ids.includes(source.id)))
+          return;
+        for (const ally of zone.enemies) {
+          if (ally === source || ally.aggro || ally.developerSummon || !alive(ally) ||
+              ally.hpTarget === 0) continue;
+          if (isMinister(ally) || (ally.veraEscort && ids.includes(ally.id)))
+            this.engage(ally, true, false);
+        }
+      }
       cinderEntourageTogether(e) {
         const n = this.veraCaptive(),
           cfg = R.cinderInspection;
@@ -1056,6 +1069,9 @@
         )
           return true;
         if (e.veraEscort && this.zoneId === 'crown' && this.veraHeld()) {
+          // A first hit can resolve before engage() sets the fight anchor.
+          // The old pack's spawn point is no longer the guard's territory.
+          if (!e.aggro && alive(e) && target?.hp > 0) return dist(target, e) <= territory;
           const minister = this.zone().enemies.find((u) => isMinister(u) && alive(u) && u.aggro);
           if (
             minister &&

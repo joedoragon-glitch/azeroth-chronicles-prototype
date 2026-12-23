@@ -4272,7 +4272,10 @@
         this.summonBossAdds(e, this.trueSummonPlan(e), this.bossSummonCap(e));
         if (first) this.say(e.name + ' calls a TRUE warband.');
       }
-      if (spreadPack && !(e.veraEscort && this.veraHeld()))
+      if (spreadPack && this.zoneId === 'crown' && (e.veraEscort || this.cinderPatroller(e)) &&
+          this.veraHeld()) {
+        this.alertCinderEntourage(e);
+      } else if (spreadPack)
         for (const ally of this.zone().enemies)
           if (ally.pack && ally.pack === e.pack && ally.hp > 0 && !ally.aggro &&
               !(ally.veraEscort && this.zoneId === 'crown' && this.veraHeld()))
