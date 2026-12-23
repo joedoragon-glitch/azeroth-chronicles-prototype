@@ -210,8 +210,14 @@ for (const language of ['en', 'es']) {
   h.press(3);
   h.g.hero.hp = h.g.hero.maxHp;
   h.step(0.4);
-  assert.equal(h.queue().length, 0, 'no-heal request fails once and leaves no stuck head');
-  assert.equal(h.casts.filter((c) => c.slot !== 1).length, 0);
+  assert.equal(h.queue().length, 0, "self-treatment reservation leaves the input queue");
+  assert.equal(h.casts.filter((c) => c.slot === 3 && !c.charged).length, 1);
+  assert(h.g._reserveRangerHeal, "full HP reserves the next treatment");
+  assert.equal(h.g.hero.cd[2], 0, "reservation alone spends no cooldown");
+  h.g.hero.hp = 350;
+  h.step(.1);
+  assert(!h.g._reserveRangerHeal && h.g.hero.cd[2] > 0);
+  assert(h.g.hero.supportEffects.some(e => e.rangerTicks > 0));
 }
 {
   const h = arena();
@@ -375,3 +381,18 @@ console.log('PASS assisted Radiant Cross production-shell gesture and empty-fiel
   assert(h.g.hero.chargedCd[0] > 0, 'charged release occurs after the approach');
 }
 console.log('PASS production-shell Paladin Cross approach');
+
+for (const language of ['en','es']) {
+  const {ui} = arena(language,'ranger');
+  const names = language === 'es'
+    ? ['Intercepción del halcón','Descarga de flechas','Curación de grupo','Arenga',
+       'Lluvia de flechas','Disparo acrobático','Rompearmaduras','Contraorden']
+    : ['Hawk Interception','Arrow Volley','Party Heal','Companion Rally',
+       'Arrow Rain','Vaulting Shot','Armorbreaker','Countermand'];
+  names.forEach((name,i)=>{
+    const b = ui.get('skill-'+(i+1));
+    assert(b.title.includes(name),b.title);
+    assert(b.getAttribute('aria-label').includes(name));
+    if (language==='es') assert(!/Rank |charged cooldown|Undiscovered/.test(b.title),b.title);
+  });
+}

@@ -93,7 +93,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Night Ringleader Rogue 20261020](NIGHT_RINGLEADER_ROGUE_20261020.md) — *Dated record.* Describes night ringleader rogue decisions, constraints or engineering observations from its original development checkpoint.
 - [Release Candidate Healing Rogue 20261025](RELEASE_CANDIDATE_HEALING_ROGUE_20261025.md) — *Dated record.* Documents historical release planning, gates and evidence for healing rogue.
 - **[Rogue AI Phase2](ROGUE_AI_PHASE2.md)** — **Reference.** Describes a particular development stage of rogue AI and its recorded work status.
-- **[Rogue Bard Canonical Owner Handoff 20261027](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md)** — **Design reference.** Preserves rogue bard canonical owner context, known work and next-stage questions from a dated handoff.
+- **[Rogue Bard Canonical Owner Handoff 20261027](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md)** — [Part Four](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md#part-four) starts from B1 after the Ranger review.
 - [Rogue Bard Class Independence Audit 20261027](ROGUE_BARD_CLASS_INDEPENDENCE_AUDIT_20261027.md) — *Dated record.* Examines rogue bard class independence for source or design inconsistencies, recording dated findings and limits.
 - [Rogue Bard Discussion Record 20261026](ROGUE_BARD_DISCUSSION_RECORD_20261026.md) — *Dated record.* Preserves owner discussion and evolving decisions about rogue bard discussion, subject to later rulings.
 - [Rogue Bard Dual Sided Performances Critical Tiers 20261027](ROGUE_BARD_DUAL_SIDED_PERFORMANCES_CRITICAL_TIERS_20261027.md) — *Dated record.* Discusses rogue bard dual sided performances critical tiers measurements, bottlenecks or optimization trade-offs.
@@ -167,7 +167,9 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Hero Skill1 Area4 Final Review 20261024](HERO_SKILL1_AREA4_FINAL_REVIEW_20261024.md) — *Dated record.* Examines hero skill1 area4 final for source or design inconsistencies, recording dated findings and limits.
 - [Hero Skill1 AV And In Game Guidance Scope 20261024](HERO_SKILL1_AV_AND_IN_GAME_GUIDANCE_SCOPE_20261024.md) — *Dated record.* Specifies intended hero skill1 av and in game guidance scope behavior or boundaries, subject to later decisions.
 - [Hero Skill1 Companion Dependencies 20261024](HERO_SKILL1_COMPANION_DEPENDENCIES_20261024.md) — *Dated record.* Describes hero skill1 companion dependencies decisions, constraints or engineering observations from its original development checkpoint.
-- [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) — **Draft #934.** Current class decisions, recovery by slot, validation, deferrals and release authority take precedence over dated skill proposals.
+- [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) — *Merged #934.* Records the first round of hero balance decisions and checks.
+- [Combat conditions](COMBAT_CONDITIONS_V09.md) — Keep the #992 block and healing rules alongside Ranger Part Three.
+- **[Part Three handoff](HERO_SKILLS_PART_THREE_20261219.md)** — Standalone #970 covers Ranger, bilingual lessons and interactions with current combat rules.
 - [Hero Skill1 Final Balance Spec 20261024](HERO_SKILL1_FINAL_BALANCE_SPEC_20261024.md) — *Dated record.* Describes hero skill1 final balance spec decisions, constraints or engineering observations from its original development checkpoint.
 - [Hero Skill1 Self Taught Combat Design 20261024](HERO_SKILL1_SELF_TAUGHT_COMBAT_DESIGN_20261024.md) — *Dated record.* Specifies intended hero skill1 self taught combat design behavior or boundaries, subject to later decisions.
 - [Hero Skills Consolidation 20261015](HERO_SKILLS_CONSOLIDATION_20261015.md) — *Dated record.* Describes hero skills consolidation decisions, constraints or engineering observations from its original development checkpoint.
@@ -204,8 +206,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 ### Other combat and survival investigations
 
 - **[Combat Arena Low Spec](COMBAT_ARENA_LOW_SPEC.md)** — **Reference.** Combat-space readability and technical constraints for lower-performance devices.
-- [Combat Conditions V09](COMBAT_CONDITIONS_V09.md) — *Dated record.* Meaning and presentation of status conditions in combat.
-- [Skill Block Player Learning Design 20261103](SKILL_BLOCK_PLAYER_LEARNING_DESIGN_20261103.md) — *Approved design and cross-chat engineering handoff.* Existing player learning paths, bilingual text, live-rule figures, quiet feedback and phased acceptance for Skill Block.
+- [Skill Block Player Learning Design 20261103](SKILL_BLOCK_PLAYER_LEARNING_DESIGN_20261103.md) — *Dated record.* Records the bilingual Skill Block guidance and checks for merged PR #772.
 - [Combat Flow And Menus DEV126](COMBAT_FLOW_AND_MENUS_DEV126.md) — *Dated record.* Explains combat flow and menus player interaction or interface readability choices.
 - [Combat Four Domain Workload Audit 20261029](COMBAT_FOUR_DOMAIN_WORKLOAD_AUDIT_20261029.md) — *Dated record.* Native dev.224 combat-workload measurements, later merged micro-optimizations and unresolved follow-up investigations.
 - **[Combat Party Housekeeping](COMBAT_PARTY_HOUSEKEEPING.md)** — **Reference.** Describes combat party housekeeping decisions, constraints or engineering observations from its original development checkpoint.
@@ -639,4 +640,4 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 The previous [long-form index and SHA inventory at commit 0327422](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/0327422af4bb1fd82bdfa7deffa793ad70659515/docs/DOCUMENTATION_INDEX.md) remains intact in Git history. Removing the repeated dense historical tables from this **current navigation page** does not delete any historical source or change its provenance.
 
-The [existing machine-readable coverage register](DOCUMENTATION_COVERAGE_REGISTER_20261025.json) tracks all Markdown filenames, source hashes and provisional authority labels. Its [methodology notes](DOCUMENTATION_COVERAGE_NOTES_20261025.md) explain the limits of historical classification. Source files and checked commits, not this index, determine what really exists.
+The [machine-readable coverage register](DOCUMENTATION_COVERAGE_REGISTER_20261025.json) preserves the filenames, hashes and index links from its dated census. Retired files can appear there. Use the directory above for current links and the [methodology notes](DOCUMENTATION_COVERAGE_NOTES_20261025.md) for the census scope.

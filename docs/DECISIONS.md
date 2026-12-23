@@ -1,5 +1,9 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Ranger Part Three · #970 under review
+
+Use the [Ranger handoff](HERO_SKILLS_PART_THREE_20261219.md) for the eight pairs, treatment rules and shared combat dependencies. Keep #975 archived. Do not use its branch as a release base or assume its rehearsals verify main. Rogue remains separate.
+
 ## Leader Aura and armor · 20 December 2026
 
 [Draft #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) uses #965's native World probability of 20% and non-hero melee baseline of 0.75 seconds. Party starts at 10%. All four aura benefits coexist.

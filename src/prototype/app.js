@@ -1399,7 +1399,7 @@
     'Basic attack / holy burst': 'Ataque básico / explosión sagrada',
     'Weaken / frontal cleave': 'Debilitar / corte frontal',
     'Arrow combo / rapid triple': 'Combo de flechas / triple rápido',
-    'Two slowing arrows / line': 'Dos flechas ralentizadoras / línea',
+    'Pin one enemy / volley around a target': 'Inmoviliza a un enemigo / descarga alrededor del objetivo',
     'Companions inherit discipline bonuses and innate stat growth from the current and fallen hero classes, scaled by current hero level and Shared Training rank.':
       'Los compañeros heredan las bonificaciones de disciplina y el crecimiento innato de las clases actual y caídas, según el nivel del personaje actual y el rango de Entrenamiento compartido.',
   });
@@ -1443,6 +1443,14 @@
     Cooldown: 'Recuperación',
     'Base damage': 'Daño base',
     'Combo damage': 'Daño del combo',
+    'Arrow impact': 'Impacto de la flecha',
+    'Damage per snapped thread': 'Daño por hilo roto',
+    'Root duration': 'Duración de la inmovilización',
+    'Cooldown against captains and bosses': 'Recuperación contra capitanes y jefes',
+    'Binding duration when rested': 'Duración sin cansancio',
+    'Maximum bound enemies': 'Máximo de enemigos atados',
+    'Secondary binding radius': 'Radio de vínculos secundarios',
+    'Resonant Shot radius': 'Radio de Disparo resonante',
     'Third-hit splash': 'Daño de área del tercer golpe',
     'Damage per arrow': 'Daño por flecha',
     Arrows: 'Flechas',
@@ -1452,7 +1460,7 @@
     'Area hit / radial knockback': 'Daño en área / empuje radial',
     'Enemy damage taken': 'Daño que recibe el enemigo',
     'Vulnerability duration': 'Duración de vulnerabilidad',
-    'Slow duration': 'Duración de Lentitud',
+    'Slow duration': 'Duración de Ralentización',
     Reach: 'Alcance',
     Range: 'Alcance',
     'Dash reach': 'Alcance de la embestida',
@@ -1476,8 +1484,8 @@
     'Impact cone reach': 'Alcance del cono de impacto',
     'Haste duration': 'Duración de Celeridad',
     'Movement speed': 'Velocidad de movimiento',
-    'Companion movement': 'Movimiento de compañeros',
-    'Companion basic attack speed': 'Ataques básicos de compañeros',
+    'Companion movement': 'Velocidad de movimiento de los compañeros',
+    'Companion basic attack speed': 'Velocidad de ataque básico de los compañeros',
     'Primary damage': 'Daño al objetivo principal',
     'Other targets': 'Daño a otros objetivos',
     'Taunt duration': 'Duración de provocación',
@@ -1485,8 +1493,9 @@
     'Max targets': 'Máximo de objetivos',
     'Final arrow push': 'Empuje de la última flecha',
     'Damage: first / second / later': 'Daño: primero / segundo / siguientes',
-    'Arrows per target': 'Flechas por objetivo',
-    'Arrows if one foe': 'Flechas contra un solo enemigo',
+    'Maximum arrows per enemy': 'Máximo de flechas por enemigo',
+    'Arrival damage': 'Daño al llegar',
+    'Retaliation damage': 'Daño por represalia',
     'Self-heal': 'Autocuración',
     'Party damage reduced': 'Daño al grupo reducido',
     'Ward duration': 'Duración de protección',
@@ -1560,28 +1569,66 @@
     'Waterball / Arcane Cataclysm': 'Bola de Agua / Cataclismo Arcano',
     'Arrow combo; third hit fans out': 'Combo de flechas; el tercer golpe se abre en abanico',
     'Rapid Triple Shot: fire three arrows': 'Rapid Triple Shot: dispara tres flechas',
-    'Two arrows slow one foe': 'Dos flechas ralentizan a un enemigo',
-    'Pinning Volley: line hit + slow': 'Pinning Volley: daño en línea y lentitud',
-    'Heal yourself': 'Cúrate',
-    'Party Heal: you + wounded living allies': 'Party Heal: tú y tus aliados vivos heridos',
+    'Pin one enemy in place. It can still attack, heal and cast, but Silver Thread cannot select it. Aiming at a captain or boss doubles recovery.': 'Clava la sombra de un enemigo al suelo. Aún puede atacar, curar y usar habilidades. Hilo de plata no puede seleccionarlo. Apuntar a un capitán o jefe duplica el tiempo de recuperación.',
+    'Arrow Volley: lead each foe separately. Spread arrows evenly around your target, starting with it, then the nearest foes. Up to three arrows per enemy. Recovers independently.': 'Descarga de flechas: anticipa el movimiento de cada enemigo. Reparte las flechas por igual, primero al objetivo y luego a los enemigos más cercanos a él. Máximo de tres por enemigo. Recuperación independiente.',
+    'Field Treatment': 'Cura de campaña',
+    'Automatic care / Party Heal': 'Cura automática / Curación de grupo',
+    'The Last Lesson': 'La última lección',
+    'Company command / Countermand': 'Mando de la compañía / Contraorden',
+    'Primary healing': 'Curación principal',
+    'Treatment duration': 'Duración del tratamiento',
+    'Lingering ticks': 'Pulsos posteriores',
+    'Healing per tick': 'Curación por pulso',
+    'Follow-up attackers': 'Atacantes de apoyo',
+    'Echoes of Life': 'Ecos de vida',
+    'Last Breath': 'Último aliento',
+    'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second.':
+      'Tratas automáticamente a un herido durante 5 s. Toca incluso durante la recarga para reservarte la próxima cura. Queda en espera hasta que la necesites. Después del tratamiento, el paciente recibe un pulso por segundo, cada uno del 5 % de la cura original.',
+    'Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready.':
+      'Mantén pulsado para curarte y tratar a tus aliados heridos durante 5 s, incluso tras obstáculos. Se excluye a quienes ya reciben tratamiento principal. No deja pulsos posteriores. Si nadie necesita la cura o puede recibirla, la habilidad sigue disponible.',
+    'One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.':
+      'Cada paciente admite un solo tratamiento principal a la vez, sin importar quién lo cure. Puede recibir otro durante los pulsos posteriores sin perderlos. Ninguna de las dos habilidades revive a los caídos.',
+    'Each automatic arrow that hits calls nearby allies to take turns attacking the same foe. Echoes of Life shares part of the HP actually restored by Field Treatment, including lingering ticks, with other wounded allies free of primary treatment. Party Heal does not echo.':
+      'Cada flecha automática que acierta hace que los aliados cercanos se turnen para atacar al mismo enemigo. Ecos de vida comparte parte de los PV que realmente restaura Cura de campaña, incluidos sus pulsos, con otros heridos sin tratamiento principal. Curación de grupo no genera ecos.',
+    'Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery.': 'Contraorden reserva tu halcón. Golpea una vez, sigue al objetivo e invierte las bonificaciones de liderazgo cercanas. Golpea a cada enemigo que inicie una habilidad, aunque se interrumpa. Los ataques básicos no provocan represalias. Si el objetivo muere, da prioridad a tu selección, luego a líderes, sanadores y enemigos cercanos. La intercepción se reanuda al volver. Recarga independiente.',
+    'Last Breath saves you and each nearby ally once at 1 HP, even when fighting alone. It restores a share of maximum HP over 3 s after any current treatment. You can still take damage.':
+      'Último aliento te salva una vez con 1 PV, incluso en solitario. También salva una vez a cada aliado cercano. Restaura parte de los PV máximos durante 3 s al terminar cualquier tratamiento en curso. Sigues expuesto al daño.',
     'Cannot revive fallen companions.': 'No revive compañeros caídos.',
-    'Move faster': 'Muévete más rápido',
-    'Companion Rally: nearby companions move and attack faster':
-      'Companion Rally: compañeros cercanos se mueven y atacan más rápido',
-    'Nearby living allies only; no dash and no faster special skills.':
-      'Solo aliados vivos cercanos; sin avance rápido ni especiales más veloces.',
+    'Move 30% faster and leave a decoy for enemies targeting you. Only your deliberate skill hits reveal you to each boss or captain you hit. Basic shots, automatic Hawk and allies are safe.':
+      'Te mueves un 30 % más rápido y dejas un señuelo para quienes te persiguen. Solo si aciertas con una habilidad manual te descubre el jefe o capitán alcanzado. Los ataques básicos, el halcón automático y los aliados no te delatan.',
+    'Decoy duration': 'Duración del señuelo',
+    'Companion Rally: nearby allies follow your current target, move faster and speed up basic attacks.':
+      'Arenga: los aliados cercanos siguen a tu objetivo actual, se mueven más rápido y aceleran sus ataques básicos.',
+    'Switch targets to redirect them. Without a target they fight normally. Healing and survival still take priority.':
+      'Cambia de objetivo para dirigirlos. Si no tienes uno, luchan como de costumbre. Curarse, sanar a otros y ponerse a salvo siguen siendo prioritarios.',
     'Hit nearby foes': 'Golpea enemigos cercanos',
-    'Arrow Rain: wider hits and slow': 'Arrow Rain: más área de daño y lentitud',
-    'Shoot one foe and push it back': 'Dispara a un enemigo y empújalo',
-    'Repelling Volley: 3 arrows + stronger push':
-      'Repelling Volley: tres flechas y empuje más fuerte',
-    'A powerful arrow that pierces defense': 'Una flecha potente que atraviesa la defensa',
-    'Stronger defense-piercing arrow and slow':
-      'Flecha que atraviesa la defensa más fuerte y lentitud',
-    'Fire arrows at several foes': 'Dispara flechas a varios enemigos',
-    'Grand Hunt: fire two arrows per foe': 'Grand Hunt: dispara dos flechas por enemigo',
-    'When isolated, fire 2 normal or 3 charged arrows at one foe. No piercing.':
-      'Contra un solo enemigo, dispara dos flechas normales o tres cargadas. No atraviesan defensa.',
+    'No enemies in Arrow Rain range.': 'No hay enemigos al alcance de Lluvia de flechas.',
+    'Heartseeker / Arrow Rain': 'Buscacorazones / Lluvia de flechas',
+    'Time to impact': 'Tiempo hasta el impacto',
+    'Heartseeker': 'Buscacorazones',
+    'Damage at full HP': 'Daño con todos los PV',
+    'Damage at 20% HP or less': 'Daño con un 20 % de PV o menos',
+    'Finishing shot / rain around you':
+      'Remate / lluvia a tu alrededor',
+    'The less HP the enemy has on impact, the harder the arrow hits. Damage peaks at 20% HP or less. Damage and healing already applied count even while the HP bar is moving.':
+      'Cuantos menos PV tenga el enemigo al impactar la flecha, más daño recibe. El daño es máximo con un 20 % de PV o menos. Cuentan el daño y las curas ya aplicados, aunque la barra de vida siga moviéndose.',
+    'Arrow Rain strikes over obstacles around your release point. Arrows hit whoever stands where they land. Each enemy can take one hit and one Slow stack per cast. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.': 'Lluvia de flechas salva obstáculos y cae alrededor del punto de disparo. Las flechas alcanzan a quien esté donde caen. Cada enemigo puede recibir un golpe y una acumulación de Ralentización por lanzamiento. Puedes moverte tras disparar. Un giro brusco permite esquivar las flechas. Sin objetivos, no hay tiempo de recarga.',
+    'Push one enemy back on impact and inflict Concussion. You stay in place.':
+      'Al impactar, empujas al enemigo y le causas Conmoción. Tú permaneces en tu sitio.',
+    'Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.': 'Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado.',
+    'Repelling Shot / Vaulting Shot': 'Disparo repulsivo / Disparo acrobático',
+    'Vaulting Shot': 'Disparo acrobático',
+    'Maximum leap distance': 'Distancia máxima del salto',
+    'Leap duration': 'Duración del salto',
+    'The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow.': 'La flecha anticipa el movimiento del objetivo y atraviesa enemigos en línea recta. El primer impacto inflige todo el daño y cada impacto posterior inflige el 70 % del anterior. Todos perforan las defensas. Los obstáculos detienen la flecha.',
+    'First hit damage': 'Daño del primer impacto',
+    'Aim range': 'Alcance al apuntar',
+    'Total flight distance': 'Recorrido total',
+    'Damage retained per hit': 'Daño que conserva tras cada impacto',
+    'Armorbreaker pierces one enemy and reduces its armor for the whole company, including pets. Repeated hits refresh the duration. The reduction never stacks.': 'Rompearmaduras perfora las defensas de un enemigo y reduce su armadura para toda la compañía, incluidas las mascotas. Cada nuevo impacto renueva la duración sin acumular la reducción.',
+    'Armorbreaker': 'Rompearmaduras',
+    'Armor reduction': 'Reducción de armadura',
+    'Armor reduction duration': 'Duración de la reducción de armadura',
   });
   Object.assign(spanishText, {
     'Rest here to heal you and living companions.':
@@ -1601,30 +1648,33 @@
     'Radiant Strike / Radiant Cross': 'Golpe radiante / Cruz radiante',
     'Arcane Beam / Wide Arcane Beam': 'Rayo arcano / Rayo arcano amplio',
     'Mobile music / Rogue and nearby allied protection': 'Música en movimiento / protección de la Pícara y sus aliados cercanos',
-    'Rapid Arrows / Hawk Interception': 'Flechas rápidas / Intercepción del halcón',
+    'Silver Thread / Hawk Interception': 'Hilo de plata / Intercepción del halcón',
     'Self-taught from Rank 1; rescued specialists refine it.':
       'Aprendido por tu cuenta desde el rango 1; los especialistas rescatados lo perfeccionan.',
     'Radiant Cross': 'Cruz radiante',
     'Arcane Beam': 'Rayo arcano',
     'Wide Arcane Beam': 'Rayo arcano amplio',
-    'Rapid Arrows': 'Flechas rápidas',
+    'Silver Thread': 'Hilo de plata',
     'Hawk Interception': 'Intercepción del halcón',
+    'While moving or standing, fire three times at the same foe. If the third arrow hits, Resonant Shot damages other enemies around the impact. Tapping or holding Skill 1 keeps the combo.':
+      'En movimiento o en reposo, dispara tres veces al mismo enemigo. Si acierta la tercera flecha, Disparo resonante daña a otros enemigos alrededor del impacto. Tocar o mantener pulsada la habilidad 1 conserva el combo.',
     'Automatic basics': 'Ataques básicos automáticos',
     'Automatic sword combo / holy projectile / Radiant Cross':
       'Combo de espada automático / proyectil sagrado / Cruz radiante',
     'Automatic magic combo / narrow beam / wide beam':
       'Combo mágico automático / rayo estrecho / rayo amplio',
-    'Automatic bow combo / rapid arrows / hunting hawk':
-      'Combo de arco automático / flechas rápidas / halcón cazador',
+    'Automatic bow combo / Silver Thread / hunting hawk':
+      'Combo de arco automático / Hilo de plata / halcón cazador',
     'Fire one focused holy projectile; inflict Concussion on eligible contact': 'Lanza un proyectil sagrado concentrado; inflige Conmoción al impactar a un enemigo elegible',
     'Radiant Cross: two holy pulses along four arms; approaches the selected or nearest eligible enemy if needed':
       'Cruz radiante: dos pulsos sagrados en cuatro brazos; se acerca al enemigo elegible seleccionado o más cercano si es necesario',
     'Fire one narrow Arcane Beam': 'Lanza un rayo arcano estrecho',
     'Wide Arcane Beam: hit every enemy along the broad line':
       'Rayo arcano amplio: golpea a todos los enemigos en la línea ancha',
-    'Fire three rapid arrows at one foe': 'Dispara tres flechas rápidas a un enemigo',
-    'Hawk Interception: automatically intercept an eligible retreat when ready; hold to launch manually':
-      'Intercepción del halcón: intercepta automáticamente una retirada válida cuando está lista; mantén para lanzarla manualmente',
+    'Fire one arrow. Nearby threads favor healers, then leaders, then the nearest foes. Move away to pull or approach to shorten the threads. Only the first foe takes the arrow hit. Each thread snaps for twice that damage. Recasting releases the group and requires new targets.':
+      'Dispara una flecha. Los hilos adicionales dan prioridad a sanadores, luego a líderes y después a los enemigos más cercanos. Aléjate para arrastrarlos o acércate para acortar los hilos. Solo el primer enemigo recibe el flechazo. Cada hilo inflige el doble de ese daño al romperse. Si repites la habilidad, sueltas al grupo y debes elegir otros objetivos.',
+    'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy. The hawk must return before flying again.':
+      'Mantén pulsado para enviar al halcón por encima de los obstáculos. También intercepta retiradas y ataca a quien lance una cura. Cada una de las tres órdenes se recarga por separado. Solo los ataques manuales y los que responden a una cura causan Mareo. Espera a que regrese para volver a enviarlo.',
     'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.':
       'Ataca independientemente en movimiento o en reposo. Tres golpes al mismo enemigo culminan en daño de área; las formas normal y cargada no reinician el combo.',
     'Automatic Skill 1 basics attack independently. Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.':
@@ -1644,7 +1694,10 @@
     'Damage per enemy': 'Daño por enemigo',
     'Initial target range': 'Alcance inicial del objetivo',
     'Maximum flight path': 'Recorrido máximo del halcón',
+    'Flight speed (units/s)': 'Velocidad de vuelo (unidades/s)',
     'Flight lifetime': 'Duración del vuelo',
+    'Dizzy stacks': 'Acumulaciones de Mareo',
+    'Dizzy duration': 'Duración del Mareo',
     'Retreat lockout': 'Bloqueo de retirada',
     'Tap ready': 'Normal lista',
     'Charged ready': 'Cargada lista',
@@ -1715,19 +1768,18 @@
     "Chain / wider chainstorm": "Cadena / tormenta de mayor alcance",
     "Waterball": "Bola de Agua",
     "Mobile defense / area burst": "Defensa móvil / explosión en área",
-    "Pinning Shot": "Disparo Inmovilizador",
+    "Shadow Pin": "Sombra clavada",
     "Self-Heal": "Curación Propia",
     "Personal / party healing": "Curación propia / del grupo",
-    "Movement Haste": "Celeridad de Movimiento",
-    "Personal speed / companion rally": "Velocidad propia / arenga a tus compañeros",
+    "Shadow Step / Rally": "Paso sombrío / Arenga",
+    "Shadow Step": "Paso sombrío",
+    "Decoy / companion rally": "Señuelo / arenga a tus compañeros",
     "Arrow Volley": "Descarga de Flechas",
-    "Area arrows / slowing rain": "Flechas en área / lluvia que ralentiza",
-    "Repelling Shot": "Disparo Repulsivo",
-    "Single push / repelling volley": "Empuje con una flecha / descarga",
-    "Piercing Arrow": "Flecha Perforante",
-    "Pierce / slowing piercing burst": "Perforación / perforación con ralentización",
-    "Hunter’s Salvo": "Salva del Cazador",
-    "Multi-target / grand hunt": "Varios objetivos / Gran Cacería",
+    "Repelling Shot": "Disparo repulsivo",
+    "Push / backward leap": "Empujón / salto hacia atrás",
+    "Piercing Arrow": "Flecha perforante",
+    "Line shot / Armorbreaker": "Disparo en línea / Rompearmaduras",
+
     "Bell burst / basic-damage refrain for Rogue and companions": "Campanada / mejora de los ataques básicos del grupo",
     "Primary combo damage": "Daño al objetivo principal por golpe",
     "Secondary combo damage": "Daño a cada objetivo secundario por golpe",
@@ -1803,6 +1855,27 @@
     "Shut the Band Up reaches farther, silences ordinary enemies and protects the Rogue and nearby companions longer.": "Shut the Band Up llega más lejos, silencia a los enemigos comunes y prolonga la protección del grupo.",
     "Field duration": "Duración de la zona musical",
     "The damage and healing shown are spread over the whole song. You cannot revive a fallen companion. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.": "El daño y la curación se reparten a lo largo de la canción. Las cifras corresponden al total. No puedes revivir a un compañero caído. Contra un jefe o capitán, empieza a cargar cuando ya estés en combate. Si lo haces antes, el enemigo desviará el daño de la forma cargada."
+  });
+  Object.assign(spanishText, {
+    'Abduction cuts off leader auras and new healing from allies. Self-healing and ongoing care continue. Each successful cast adds one Tired stack. With one stack your next bind lasts 3 s, with two it lasts 1 s. Leave combat or go 12 s without binding to clear both.': 'Secuestro anula las auras de liderazgo y bloquea nuevas curas de aliados. Las curas propias y las que ya están en curso continúan. Cada uso exitoso acumula Cansancio. Con un nivel, el próximo vínculo dura 3 s. Con dos, dura 1 s. Ambos desaparecen al salir del combate o tras 12 s sin atar enemigos.',
+    'Armorbreaker works equally against captains and bosses. It helps attacks that check armor. Piercing Arrow already ignores armor.': 'Rompearmaduras reduce el mismo porcentaje de armadura a capitanes y jefes. Beneficia a los ataques que tienen en cuenta la armadura. Flecha perforante ya la ignora.',
+    'Shadow Pin / Arrow Volley': 'Sombra clavada / Descarga de flechas',
+    'Field Treatment / Party Heal': 'Cura de campaña / Curación de grupo',
+    'Party Heal': 'Curación de grupo',
+    'Shadow Step / Companion Rally': 'Paso sombrío / Arenga',
+    'Companion Rally': 'Arenga',
+    'Arrow Rain': 'Lluvia de flechas',
+    'Piercing Arrow / Armorbreaker': 'Flecha perforante / Rompearmaduras',
+    'The Last Lesson / Countermand': 'La última lección / Contraorden',
+    'Countermand': 'Contraorden',
+    'Tap and charged skills recover independently. Tap Skill 3 to reserve your next treatment for yourself, even during recovery. Hold it for Party Heal. The hawk must return before it can fly again.':
+      'Las formas normales y cargadas se recargan por separado. Toca la habilidad 3 para reservarte la próxima cura, incluso durante la recarga. Mantenla pulsada para usar Curación de grupo. El halcón debe regresar antes de volver a salir.',
+    'Recovery times include your Ranger passive and training. Raising a skill rank does not shorten them.':
+      'Los tiempos de recarga ya incluyen la pasiva del explorador y el entrenamiento. Subir el rango de una habilidad no acorta su recarga.',
+    'Binding with one Tired stack': 'Vínculo con un nivel de Cansancio',
+    'Binding with two Tired stacks': 'Vínculo con dos niveles de Cansancio',
+    'Total including lingering healing': 'Curación total con los pulsos posteriores',
+    'Emergency treatment duration': 'Duración de la cura de emergencia',
   });
   function translateSegment(piece) {
     // Rank previews join two formatted values. Translate both sets of units.
@@ -3737,7 +3810,10 @@
         if (!npeDone('manual'))
           return {
             control: npeDone('manualInput') ? null : 'skill-1',
-            text: say(
+            text: game.hero.class === 'ranger' ? say(
+              'Your bow fires automatically. Tap Silver Thread and move away to pull. Hold and release to send your hawk.',
+              'El arco dispara solo. Toca Hilo de plata y aléjate para arrastrar al enemigo. Mantén pulsado y suelta para enviar al halcón.',
+            ) : say(
               'Basics are automatic. Use Skill 1' + key + ': tap normal, hold briefly and release for charged.',
               'Ataques básicos automáticos. Usa la habilidad 1' + key + ': pulsa normal o mantén brevemente y suelta para cargada.',
             ),
@@ -6333,9 +6409,9 @@
       en: 'Ranger',
       es: 'Explorador',
       detail:
-        'He reads the battlefield from behind his bow, moving before enemies can close in. The Ranger sends his hawk to disrupt retreats, then heals and rallies his companions.',
+        'He reads the battlefield from behind his bow, moving before enemies can close in. The Ranger sends his hawk to intercept retreats and disrupt healers, then heals and rallies his companions.',
       detailEs:
-        'El explorador se mueve antes de que el enemigo acorte distancias. Su arco y su halcón frenan retiradas, mientras sus curaciones y arengas mantienen en pie a la compañía.',
+        'El explorador se mueve antes de que el enemigo acorte distancias. Su arco y su halcón frenan retiradas y hostigan a los sanadores, mientras sus curaciones y arengas mantienen en pie a la compañía.',
     },
     rogue: {
       en: 'Rogue',
@@ -9772,9 +9848,9 @@
   const canChargeSlot = (slot) => chargeableSlots.has(slot);
   // Ranger Skill 4 charges a companion rally: no enemy aim/lock required.
   const chargeNeedsTarget = (slot, charged = true) =>
-    (slot === 5 && game.hero.class === 'mage' && !charged) ||
+    (slot === 5 && ['mage','ranger'].includes(game.hero.class) && !charged) ||
     game.hero.class === 'rogue' || [1, 2, 6, 7].includes(slot) ||
-    (slot === 8 && game.hero.class !== 'paladin' && (charged || game.hero.class !== 'mage')) ||
+    (slot === 8 && game.hero.class !== 'paladin' && (charged || !['mage','ranger'].includes(game.hero.class))) ||
     (slot === 4 && game.hero.class !== 'ranger');
   const skillLabel = (slot) => {
     const labels = {
@@ -9799,14 +9875,14 @@
         8: 'Waterball / Arcane Cataclysm',
       },
       ranger: {
-        1: 'Rapid Arrows / Hawk Interception',
-        2: 'Pinning Shot',
-        3: 'Self-Heal',
-        4: 'Movement Haste / Rally',
-        5: 'Arrow Volley',
-        6: 'Repelling Shot / Volley',
-        7: 'Piercing Arrow',
-        8: 'Hunters Salvo / Grand Hunt',
+        1: 'Silver Thread / Hawk Interception',
+        2: 'Shadow Pin / Arrow Volley',
+        3: 'Field Treatment / Party Heal',
+        4: 'Shadow Step / Companion Rally',
+        5: 'Heartseeker / Arrow Rain',
+        6: 'Repelling Shot / Vaulting Shot',
+        7: 'Piercing Arrow / Armorbreaker',
+        8: 'The Last Lesson / Countermand',
       },
       rogue: {
         1: 'Ding and Sting / Raise a Racket',
@@ -9948,6 +10024,11 @@
       if (charge === request) cancelCharge(false);
       else queuedCharges.remove(request);
       status(language === 'es' ? 'Entrada cancelada.' : 'Input cancelled.');
+    } else if (!request.charged && slot === 3 && game.hero.class === 'ranger') {
+      // Reserve immediately. A delayed generic queue item can lose to automatic triage.
+      if (charge === request) cancelCharge(false);
+      else queuedCharges.remove(request);
+      game.cast(3);
     } else if (
       !request.charged &&
       slot === 3 &&
@@ -10021,10 +10102,13 @@
           !game.attackResetProtected(e) &&
           // Respect the targeting system's own acquisition rules; a
           // charged release must not impose a second arbitrary distance cap.
-          game.tacticalDirectTargetable(e),
+          game.tacticalDirectTargetable(e, game.isShadowPin(slot, charged)),
       ),
       inRange = valid.filter(
-        (e) => Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range && game.line(game.hero, e),
+        (e) => Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range &&
+          ((charged ? slot === 2 : slot === 5 || slot === 7) && game.hero.class === 'ranger'
+            ? !e.returning && e.hpTarget !== 0 && game.rangedLine(game.hero, e)
+            : (charged && (slot === 1 || slot === 8) && game.hero.class === 'ranger') || game.line(game.hero, e)),
       );
     // A chosen target remains charged even outside attack range. The hero
     // approaches only after release; charge preparation never moves him.
@@ -10081,13 +10165,12 @@
     );
   }
   function chargeHealNeeded() {
-    return [game.hero, ...game.activeLivingParty()].some((u) => u.hp > 0 && game.targetHp(u) < u.maxHp);
+    return game.partyHealTargets().length > 0;
   }
   function chargeRallyAvailable() {
     if (game.hero.class !== 'ranger') return false;
     const rank = game.hero.skills[3] || 1,
-      rally = PrototypeRules.heroTactics.ranger.rally,
-      radius = rally.radius + Math.floor(rank / 2) * rally.radiusStep;
+      radius = game.companionRallySpec(rank).radius;
     return game
       .activeLivingParty()
       .some(
@@ -10192,6 +10275,9 @@
     if (charge.autoRelease) return charge.charged ? state : null;
     return state.elapsed + 1e-9 >= queueInputRule().holdSeconds ? state : null;
   }
+  function waitingForCountermandHawk(slot) {
+    return slot === 8 && game.hero.class === 'ranger' && game.hawkAway();
+  }
   function chargePresentation() {
     if (!charge) return null;
     syncChargeReady();
@@ -10239,7 +10325,7 @@
       };
     const elapsed = Math.max(0, game.partyChargeNow() - charge.started),
       progress = Math.min(1, (elapsed + 1e-9) / chargeSeconds());
-    if (progress < 1)
+    if (progress < 1 || waitingForCountermandHawk(charge.slot))
       return {
         slot: charge.slot,
         state: 'charging',
@@ -10402,6 +10488,10 @@
       manaStatus('Need ' + cost + ' MP.');
       return;
     }
+    if (slot === 5 && charged && game.hero.class === 'ranger') {
+      status('No enemies in Arrow Rain range.');
+      return;
+    }
     if (chargeNeedsTarget(slot, charged)) {
       status('No target in range.');
       return;
@@ -10500,7 +10590,7 @@
       wasQueued = charge.queued,
       targetId = charge.targetId,
       encountersAtStart = charge.encountersAtStart;
-    if (!game.skillReady(slot, true) && game.concussionActive(game.hero) && !interrupted && held + 1e-9 >= chargeSeconds()) {
+    if ((!game.skillReady(slot, true) && game.concussionActive(game.hero) || waitingForCountermandHawk(slot)) && !interrupted && held + 1e-9 >= chargeSeconds()) {
       if (!automatic) { charge.committed = true; charge.source = 'committed'; charge.pointerId = null; updateHUD(); }
       return !automatic;
     }
@@ -10633,7 +10723,8 @@
     const range = game.heroSkillRange(request.slot, request.charged);
     if (cross ? game.radiantCrossCanHit(target) :
         Math.hypot(target.x - game.hero.x, target.y - game.hero.y) <= range &&
-        game.line(game.hero, target)) return true;
+        ((request.charged && (request.slot === 1 || request.slot === 8) && game.hero.class === 'ranger') ||
+          game.line(game.hero, target))) return true;
     // A later movement command overrides a stored approach, including a
     // retreat that ended while this request was still cooling down.
     return request.travelRevision === travelRevision &&
@@ -12003,7 +12094,10 @@
               : language === 'es'
                 ? 'lista'
                 : 'ready') +
-            (language === 'es'
+            (slot === 3 && h.class === 'ranger'
+              ? (language === 'es' ? ' · Toca para reservar tu cura o mantén para curar al grupo'
+                : ' · Tap to reserve care for yourself or hold to heal the party')
+              : language === 'es'
               ? ' · Toca para poner normal en cola; mantén brevemente para cargada'
               : ' · During cooldown: tap queues normal; briefly hold queues charged') +
             (manaEnabled
@@ -12011,19 +12105,64 @@
               : (language === 'es' ? ' · Recuperación de la cargada ' : ' · charged cooldown ') + game.skillCooldown(slot, true).toFixed(1) + 's')
           : '';
       b.title =
-        (revealed ? skillLabel(slot) : 'Undiscovered skill') +
-        (b.disabled ? ' · Disabled in Developer Mode' : '') +
+        (revealed ? skillLabel(slot) : language === 'es' ? 'Habilidad sin descubrir' : 'Undiscovered skill') +
+        (b.disabled ? (language === 'es' ? ' · Desactivada en modo desarrollador' : ' · Disabled in Developer Mode') : '') +
         (rank ? (language === 'es' ? ' · Rango ' : ' · Rank ') + rank : language === 'es' ? ' · Sin aprender' : ' · Not learned') +
         chargeTip +
         (slot === 1
-          ? language === 'es' ? ' · Combo contra el mismo objetivo: 100% → 110% → 120% · el tercer golpe añade un 55% de daño frontal en área' : ' · Same-target combo: 100% → 110% → 120% · third hit adds 55% frontal splash'
+          ? h.class === 'ranger'
+            ? language === 'es'
+              ? ' · Mismo objetivo: 100% → 110% → 120% · Disparo resonante: 55% a otros enemigos alrededor del impacto'
+              : ' · Same target: 100% → 110% → 120% · Resonant Shot: 55% to other enemies around the impact'
+            : ' · Same-target combo: 100% → 110% → 120% · third hit adds 55% frontal splash'
           : '') +
         (i === 0 && PrototypeRules.movementBasicClasses[h.class]
           ? language === 'es'
             ? ' · Los ataques automáticos continúan durante la carga si el combate lo permite'
             : ' · Automatic basics continue during charge when combat allows'
           : '') +
-        (slot === 2 ? language === 'es' ? ' · El objetivo se fija al comenzar la carga' : ' · Charged target locks when charging begins' : '') +
+        (slot === 2 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Descarga de flechas: fija el objetivo al iniciar la carga y reparte hasta ' +
+              game.arrowVolleySpec(rank).arrows + ' flechas al soltar. Máximo de tres por enemigo.'
+            : ' · Arrow Volley locks the target at charge start and distributes up to ' +
+              game.arrowVolleySpec(rank).arrows + ' arrows at release. Three per enemy at most.'
+          : slot === 2 ? ' · Charged target locks when charging begins' : '') +
+        (slot === 4 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Deja un señuelo o mantén pulsado para que tus compañeros sigan a tu objetivo actual.'
+            : ' · Leave a decoy or hold to direct companions to your current target.'
+          : '') +
+        (slot === 5 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Lluvia de flechas supera obstáculos y alcanza hasta a ' + game.arrowRainSpec(rank).targets +
+              ' enemigos a tu alrededor. Puedes moverte tras disparar.'
+            : ' · Arrow Rain clears obstacles and strikes up to ' + game.arrowRainSpec(rank).targets +
+              ' enemies around you. Move freely after release.'
+          : '') +
+        (slot === 6 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Salta hasta ' + game.vaultDistance(rank) + ' hacia atrás. Al caer se rompen todos los hilos.'
+            : ' · Leap back up to ' + game.vaultDistance(rank) + '. All threads snap on landing.'
+          : '') +
+        (slot === 7 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Toca para atravesar hasta ' + game.piercingArrowTargets(rank) +
+              ' enemigos en línea. Cada impacto conserva el 70 % del daño anterior. Mantén para usar Rompearmaduras. −' +
+              game.armorbreakerSpec(rank).percent + ' % durante ' + game.armorbreakerSpec(rank).duration + ' s.'
+            : ' · Tap to pierce up to ' + game.piercingArrowTargets(rank) +
+              ' enemies in line. Each hit retains 70% of the previous damage. Hold for Armorbreaker. −' +
+              game.armorbreakerSpec(rank).percent + '% armor for ' + game.armorbreakerSpec(rank).duration + ' s.'
+          : '') +
+        (slot === 3 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? (game._reserveRangerHeal ? ' · Próxima cura reservada' : ' · Toca para reservarte la próxima cura')
+            : (game._reserveRangerHeal ? ' · Next treatment reserved for you' : ' · Tap to reserve your next treatment')
+          : '') +
+        (slot === 8 && h.class === 'ranger' && rank
+          ? language === 'es' ? ' · Mando y rescate en un radio de 600. Mantén para Contraorden.'
+            : ' · Command and rescue within 600. Hold for Countermand.'
+          : '') +
         (backlogLabel ? ' · ' + backlogLabel : '') +
         (language === 'es' ? ' · La cola espera al objetivo. Se borra al entrar al pueblo o tras 6 s fuera de combate.'
           : ' · The queue waits for targets. Town entry or 6s out of combat clears it.');
@@ -12032,7 +12171,7 @@
         (language === 'es' ? 'Habilidad ' : 'Skill ') +
           slot +
           ' ' +
-          (revealed ? skillLabel(slot) : 'Undiscovered') +
+          (revealed ? skillLabel(slot) : language === 'es' ? 'Sin descubrir' : 'Undiscovered') +
           (canChargeSlot(slot)
             ? (language === 'es'
                 ? ' · Toca para normal; mantén brevemente y suelta para cargada'
@@ -12057,10 +12196,12 @@
           {
             paladin: { 2: 'SUN', 3: 'SHLD', 4: 'JUDGE' },
             mage: { 2: 'FROST', 3: 'STOP', 4: 'ARC' },
-            ranger: { 2: 'PIN', 3: 'HEAL', 4: 'HASTE' },
+            ranger: language === 'es'
+              ? { 1: 'HILO', 2: 'FIJA', 3: 'CURA', 4: 'PASO', 5: 'TIRO', 6: 'ALEJA', 7: 'PERF', 8: 'FINAL' }
+              : { 1: 'BIND', 2: 'PIN', 3: 'HEAL', 4: 'STEP', 5: 'SHOT', 6: 'PUSH', 7: 'PIERCE', 8: 'FINAL' },
           }[h.class]?.[slot] || icons[i];
       b.querySelector('small').textContent = b.disabled
-        ? 'OFF'
+        ? (language === 'es' ? 'DES.' : 'OFF')
         : charging
           ? cast.state === 'waiting'
             ? queuedSkillLabel(queuedRequest).replace(' ', '\n') +
@@ -12068,20 +12209,20 @@
               cooldownText(cast.cooldown) +
               's'
             : cast.state === 'interrupted'
-              ? 'BROKEN'
+              ? (language === 'es' ? 'INTERR.' : 'BROKEN')
               : cast.state === 'charging'
                 ? (queuedRequest ? (language === 'es' ? 'CARGADA\n' : 'CHARGED\n') : '') +
                   Math.min(99, Math.round(cast.progress * 100)) +
                   '%'
                 : cast.state === 'need-mp'
-                  ? 'NEED MP'
+                  ? (language === 'es' ? 'FALTA PM' : 'NEED MP')
                   : cast.state === 'no-target'
-                    ? 'NO TARGET'
+                    ? (language === 'es' ? 'SIN OBJ.' : 'NO TARGET')
                     : cast.state === 'no-heal'
-                      ? 'NO HEAL'
+                      ? (language === 'es' ? 'SIN CURA' : 'NO HEAL')
                       : cast.state === 'no-allies'
-                        ? 'NO ALLIES'
-                        : 'CHARGED'
+                        ? (language === 'es' ? 'SIN ALIADOS' : 'NO ALLIES')
+                        : (language === 'es' ? 'CARGADA' : 'CHARGED')
           : queuedCharges.has(slot)
             ? queuedSkillLabel(queuedRequest).replace(' ', '\n') +
               ' ' +
@@ -12090,9 +12231,9 @@
             : slot === 3 && h.class === 'paladin' && h.shieldStance > 0
               ? 'SHIELD ' + cooldownText(h.shieldStance)
               : !rank
-                ? 'Locked'
-                : normalWait > 0
-                  ? cooldownText(normalWait) + (game.independentSkillForms(slot) && chargedWait <= 0 ? ' C✓' : '')
+                ? (language === 'es' ? 'Bloq.' : 'Locked')
+                : h.cd[i] > 0
+                  ? cooldownText(h.cd[i]) + (game.independentSkillForms(slot) && chargedWait <= 0 ? ' C✓' : '')
                   : chargedWait > 0
                     ? skillKeys()[i] + ' C' + cooldownText(chargedWait)
                     : skillKeys()[i];

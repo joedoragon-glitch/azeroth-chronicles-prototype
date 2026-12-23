@@ -5535,7 +5535,7 @@
     },
     hero: {
       rangerBasic: 850,
-      rangerRapid: 900,
+      silverThread: 900,
       rangerCharged: 920,
       rangerHunt: 920,
     },
@@ -6346,7 +6346,7 @@
     healThreshold: 0.7,
     companionHealThreshold: 0.6,
     criticalHealThreshold: 0.3,
-    maxConcurrentHeals: 2,
+    maxConcurrentHeals: 1,
     manaThreshold: 0.35,
     cooldown: 10,
     // Allied Heal cooldowns recover twice as fast only while the party is safe.
@@ -6554,7 +6554,7 @@
       basicSeconds: 0.85,
       normalSeconds: 3,
       paladinNormalSeconds: 2,
-      chargedSeconds: { paladin: 5, mage: 7, ranger: 8 },
+      chargedSeconds: { paladin: 5, mage: 7, ranger: 5 },
       paladin: {
         reach: 190,
         reachStep: 12,
@@ -6568,14 +6568,18 @@
       mage: { reach: 440, reachStep: 20, halfWidth: 48, halfWidthStep: 4, damage: 2.4 },
       ranger: {
         launchRange: 450,
-        speed: 650,
-        pathBudget: 560,
-        pathStep: 15,
+        launchStep: 5,
+        speed: 800,
+        speedStep: 40,
+        dizzySeconds: 2,
+        dizzyStep: 0.2,
+        pathBudget: 680,
+        pathStep: 10,
         lifetime: 1.25,
         hitRadius: 22,
         damage: 2.25,
         retreatLock: 5,
-        retreatStep: 0.5, // Per paid rank (1–8), not the flight-distance milestones.
+        retreatStep: 0.5, // All Hawk steps apply per paid rank.
       },
     },
     manaFractions: { 1: 0.2, 2: 0.3, 3: 0.35 },
@@ -6583,7 +6587,7 @@
     second: {
       paladin: { shape: 'cone', range: 185, halfAngle: 0.8, effect: 'holy-cleave' },
       mage: { shape: 'circle', radius: 160, radiusStep: 8, effect: 'frost-burst', slow: 3.2, slowStep: 0.3 },
-      ranger: { shape: 'line', range: 480, halfWidth: 55, effect: 'piercing-volley' },
+      ranger: { shape: 'circle', range: 480, effect: 'arrow-volley' },
     },
   };
   // Paladin and Mage secondary effects grow every paid rank; Ranger
@@ -6656,19 +6660,18 @@
       },
     },
     ranger: {
-      pin: { slow: 1.25, slowStep: 0.25 },
-      volley: { slow: 1.5, slowStep: 0.25 },
-      // Charged Skill 4: simple nearby-companion rally, not a dash or dodge.
-      // Attack speed affects ordinary swings/shots only, not special cooldowns.
+      thread: { cooldown: 8, radius: 180 },
+      pin: { damage: 2.4, seconds: 2, step: .2, recovery: 8, leaderRecovery: 16 },
+      piercingArrow: { damage: 10, travel: 750, retained: .7 },
+      armorbreaker: { percent: 30, percentStep: 5, duration: 4, durationStep: .2 },
+      heartseeker: { base: 2.3, bonus: 6, missingCap: .8 },
+      volley: { damage: 2.4, recovery: 8, radius: 180, radiusStep: 10, perTarget: 3 },
+      // Companion Rally advances every rank, unlike the older paired milestones.
       rally: {
-        radius: 350,
-        radiusStep: 10,
-        duration: 4,
-        durationStep: 0.25,
-        movementBonus: 0.15,
-        movementStep: 0.01,
-        attackSpeedBonus: 0.08,
-        attackSpeedStep: 0.01,
+        radius: 350, radiusStep: 20,
+        duration: 4, durationStep: 0.2,
+        movementPercent: [15, 17, 19, 21, 23, 25, 26, 27],
+        attackPercent: [8, 10, 12, 14, 16, 18, 19, 20],
       },
     },
   });
@@ -6754,14 +6757,11 @@
       },
     },
     ranger: {
-      normal: { radius: 260, targets: 3, damagePerArrow: 5, isolatedArrows: 2 },
+      normal: { radius: 600, recovery: 40, seconds: 6, step: .4,
+        rescue: 15, rescueStep: 3, treatment: 3, echoes: [15,17,19,21,23,25,27,30] },
       charged: {
-        radius: 320,
-        radiusStep: 10,
-        targets: 5,
-        arrowsPerTarget: 2,
-        isolatedArrows: 3,
-        damagePerArrow: 4,
+        radius: 300, radiusStep: 20, seconds: 5, step: .4,
+        arrival: 5, retaliation: 2.5, recovery: 45,
       },
     },
   });
@@ -6775,18 +6775,18 @@
     5: {
       paladin: { radius: 365, radiusStep: 8, damage: 3.2, weaken: true },
       mage: { radius: 370, radiusStep: 10, damage: 3.0, push: 130, pushStep: 10 },
-      ranger: { radius: 370, radiusStep: 10, damage: 2.9, slow: 1.25, slowStep: 0.2 },
+      ranger: { radius: 370, radiusStep: 10, damage: 2.9, slow: 2, slowStep: 0.2, flight: .45, targets: 4 },
     },
     6: {
       paladin: { radius: 120, radiusStep: 4, damage: 3.4, push: 100, pushStep: 10 },
       mage: { damage: 5.0, recovery: 7, range: 90, dotFraction: 0.05, dotGrowth: 0.03,
         seconds: 3, secondsStep: 0.5, antiHeal: 0.30, antiHealStep: 0.10 },
-      ranger: { arrows: 3, damage: 4.2, push: 150, pushStep: 10 },
+      ranger: { damage: 4.2, leap: 150, leapStep: 10, seconds: .35 },
     },
     7: {
       paladin: { radius: 500, radiusStep: 8, damage: 7.2, push: 150, pushStep: 10 },
       mage: { radius: 380, radiusStep: 10, damage: 9, chain: true },
-      ranger: { damage: 12, slow: 1.5, slowStep: 0.25 },
+      ranger: { damage: 12 },
     },
     8: {
       paladin: { ...classUltimates.paladin.charged },
@@ -6904,7 +6904,7 @@
       secondaryMultiplier: 0.55,
       paladin: { range: 150, rangeStep: 5, halfAngle: 0.65, halfAngleStep: (Math.PI / 3 - 0.65) / 7, effect: 'cross-cleave' },
       mage: { range: 400, rangeStep: 10, halfAngle: 0.6, effect: 'arcane-wave' },
-      ranger: { range: 260, halfAngle: 0.5, effect: 'arrow-fan' },
+      ranger: { range: 120, rangeStep: 10, effect: 'resonant-shot' },
     },
   };
   // Ally-sized interpretations; never call enemy boss AI or summon controllers.

@@ -515,8 +515,10 @@
           return;
         }
         if (heroClass === 'ranger') {
-          this.rapidBow(now, true, 3, 1.15);
-          this.noiseBurst(now + 0.12, 0.07, 0.035, 'bandpass', 1050, 0.8);
+          // Answer the D bow pluck with its fifth and octave on actual contact.
+          const volume = now - this.lastWarning < 0.4 ? 0.4 : 1;
+          this.tone(81, now, 0.36, 0.026 * volume, 'sine', 'effects', 0.005);
+          this.tone(86, now + 0.025, 0.29, 0.014 * volume, 'sine', 'effects', 0.009);
           return;
         }
         this.sweep(55, 86, now, 0.2, 0.06, 'sine');

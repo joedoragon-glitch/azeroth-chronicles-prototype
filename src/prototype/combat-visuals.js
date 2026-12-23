@@ -1164,7 +1164,15 @@
     const heroArt =
       root.PrototypeHeroPresentation ||
       (typeof require === 'function' ? require('./hero-presentation.js') : null);
-    heroArt?.queue(events, push);
+    // A flight sample replaces the previous silhouette, including samples
+    // left from the outbound leg or an earlier launch in this same frame.
+    heroArt?.queue(events, (e, type, duration, priority) => {
+      if (e.type === 'heroHawk' && e.phase !== 'retaliation') {
+        for (let i = next.length - 1; i >= 0; i--)
+          if (next[i].stage?.startsWith('skill1-hawk-') && next[i].phase !== 'retaliation') next.splice(i, 1);
+      }
+      push(e, type, duration, priority);
+    });
     for (const e of events) {
       if (heroArt?.owns(e)) continue;
       if (e.type === 'hit' && Number.isFinite(e.x) && !contacts.has(e.x + ':' + e.y))

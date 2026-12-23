@@ -663,7 +663,7 @@
           Object.assign(a, { x: e.x, y: e.y, fromX: e.x, fromY: e.y });
         }
         if (a?.tracking) {
-          const target = this.combatTargets(this.hostileControlPlan(e, a, a.index)).find(
+          const target = a.targetId === 'shadow-step' ? a : this.combatTargets(this.hostileControlPlan(e, a, a.index)).find(
             (u) => (u === this.hero ? 'hero' : u.id) === a.targetId && u.hp > 0,
           );
           if (!target) {
@@ -1417,7 +1417,7 @@
             targetX: target.x,
             targetY: target.y,
           });
-          if (this.hitParty(
+          if (!target.shadowStep && this.hitParty(
             target,
             this.worldCriticalDamage(criticalReceipt, this.weakenedEnemyDamage(e, aura)),
             0,
@@ -1536,6 +1536,7 @@
           ['cone', 'sector', 'line', 'circle', 'volley', 'canister'].includes(plan.kind);
       }
       bossAttackTarget(e, fallback, index, allowTaunt = true) {
+        if (fallback?.shadowStep) return fallback;
         const behavior = R.bossBehavior[e.family] || {},
           plan = R.attacks[e.family]?.[index];
         if (!plan || this.hero.hpTarget === 0 || this.hero.hp <= 0 || !this.line(e, this.hero)) return fallback;
@@ -1600,7 +1601,7 @@
         }
         if (e.family === 'crypt' && index === 3) {
           // Snapshot all Groundwork pads on cast. No chasing a dodging player.
-          const heroMark =
+          const heroMark = target.shadowStep ? { x: target.x, y: target.y } :
             dist(e, this.hero) <= R.bossCadence.specialRange && this.line(e, this.hero)
               ? { x: this.hero.x, y: this.hero.y }
               : { x: a.x, y: a.y };
@@ -1856,6 +1857,7 @@
       }
       resolveBossRecoveryHeal(e, fraction) {
         const amount = this.healHp(e, this.outgoingHeal(e, e.maxHp * fraction));
+        if (amount > 0) this.noticeHawkHeal(e);
         if (amount > 0) this.event('heal', {
           x: e.x, y: e.y, resource: 'health', source: e.id, target: e.id, amount,
         });
@@ -2627,7 +2629,7 @@
         }
         if (a.tracking && a.captainSkill && e.captainProfile === 'supply-vale' && a.index === 3) {
           if (
-            !this.combatTargets().some(
+            a.targetId !== 'shadow-step' && !this.combatTargets().some(
               (u) => (u === this.hero ? 'hero' : u.id) === a.targetId && u.hp > 0,
             )
           ) {

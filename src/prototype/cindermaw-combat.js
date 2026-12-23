@@ -646,12 +646,13 @@
           const actual = Math.max(0, hp - this.targetHp(target));
           if (!actual) return;
           const recipient = this.cinderAllies(e, a.allyRange)
-            .filter((u) => this.targetHp(u) < u.maxHp)
+            .filter((u) => this.targetHp(u) < u.maxHp && (u === e || !this.isAbducted(u)))
             .sort(
               (u, v) => this.targetHp(u) / u.maxHp - this.targetHp(v) / v.maxHp || this.targetHp(u) - this.targetHp(v) || this.idOrder(u, v),
             )[0];
           if (recipient) {
             const amount = this.healHp(recipient, this.outgoingHeal(e, actual));
+            if (amount > 0) this.noticeHawkHeal(e);
             if (amount > 0) this.event('heal', {
               x: recipient.x,
               y: recipient.y,

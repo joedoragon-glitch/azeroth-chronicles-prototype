@@ -425,19 +425,19 @@
           { automaticBasic: true, criticalExecution: criticalReceipt },
         );
       }
-      petDefensiveCounter(u, target) {
+      petDefensiveCounter(u, target, followUp = false) {
         if (this.townBlocksOffense(u)) return false;
         if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 0))
           return false;
         const def = this.petDefinition(u);
-        if (!def || !target || target.hp <= 0 || u.hp <= 0 || u.active === false || (u.cd || 0) > 0)
+        if (!def || !target || target.hp <= 0 || u.hp <= 0 || u.active === false || (!followUp && (u.cd || 0) > 0))
           return false;
         const ranged = def.role === 'ranged';
         const distance = dist(u, target);
         if (distance > (ranged ? R.balance.companions.petBasicRange : R.balance.companions.petMeleeBasicRange) || !(ranged ? this.rangedLine(u, target) : this.line(u, target)))
           return false;
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
-        u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
+        if (!followUp) u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
         if (ranged) {
           this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,

@@ -2,6 +2,7 @@
    No casts, purchases, temporary hero mutation or saved presentation state. */
 (function (root) {
   'use strict';
+  const rangerChargedNames = ["", "Hawk Interception", "Arrow Volley", "Party Heal", "Companion Rally", "Arrow Rain", "Vaulting Shot", "Armorbreaker", "Countermand"];
   const skillCards = {
     paladin: [
       [
@@ -118,55 +119,57 @@
     ],
     ranger: [
       [
-        'Rapid Arrows',
-        'Automatic bow combo / rapid arrows / hunting hawk',
-        'Fire three rapid arrows at one foe',
-        'Hawk Interception: automatically intercept an eligible retreat when ready; hold to launch manually',
+        'Silver Thread',
+        'Automatic bow combo / Silver Thread / hunting hawk',
+        'Fire one arrow. Nearby threads favor healers, then leaders, then the nearest foes. Move away to pull or approach to shorten the threads. Only the first foe takes the arrow hit. Each thread snaps for twice that damage. Recasting releases the group and requires new targets.',
+        'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy. The hawk must return before flying again.',
+        'Abduction cuts off leader auras and new healing from allies. Self-healing and ongoing care continue. Each successful cast adds one Tired stack. With one stack your next bind lasts 3 s, with two it lasts 1 s. Leave combat or go 12 s without binding to clear both.',
       ],
       [
-        'Pinning Shot',
-        'Two slowing arrows / line',
-        'Two arrows slow one foe',
-        'Pinning Volley: line hit + slow',
+        'Shadow Pin',
+        'Pin one enemy / volley around a target',
+        'Pin one enemy in place. It can still attack, heal and cast, but Silver Thread cannot select it. Aiming at a captain or boss doubles recovery.',
+        'Arrow Volley: lead each foe separately. Spread arrows evenly around your target, starting with it, then the nearest foes. Up to three arrows per enemy. Recovers independently.',
       ],
       [
-        'Self-Heal',
-        'Personal / party healing',
-        'Heal yourself',
-        'Party Heal: you + wounded living allies',
-        'Cannot revive fallen companions.',
+        'Field Treatment',
+        'Automatic care / Party Heal',
+        'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second.',
+        'Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready.',
+        'One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.',
       ],
       [
-        'Movement Haste',
-        'Personal speed / companion rally',
-        'Move faster',
-        'Companion Rally: nearby companions move and attack faster',
-        'Nearby living allies only; no dash and no faster special skills.',
+        'Shadow Step',
+        'Decoy / companion rally',
+        'Move 30% faster and leave a decoy for enemies targeting you. Only your deliberate skill hits reveal you to each boss or captain you hit. Basic shots, automatic Hawk and allies are safe.',
+        'Companion Rally: nearby allies follow your current target, move faster and speed up basic attacks.',
+        'Switch targets to redirect them. Without a target they fight normally. Healing and survival still take priority.',
       ],
       [
-        'Arrow Volley',
-        'Area arrows / slowing rain',
-        'Hit nearby foes',
-        'Arrow Rain: wider hits and slow',
+        'Heartseeker',
+        'Finishing shot / rain around you',
+        'The less HP the enemy has on impact, the harder the arrow hits. Damage peaks at 20% HP or less. Damage and healing already applied count even while the HP bar is moving.',
+        'Arrow Rain strikes over obstacles around your release point. Arrows hit whoever stands where they land. Each enemy can take one hit and one Slow stack per cast. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.',
       ],
       [
         'Repelling Shot',
-        'Single push / repelling volley',
-        'Shoot one foe and push it back',
-        'Repelling Volley: 3 arrows + stronger push',
+        'Push / backward leap',
+        'Push one enemy back on impact and inflict Concussion. You stay in place.',
+        'Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.',
       ],
       [
         'Piercing Arrow',
-        'Pierce / slowing piercing burst',
-        'A powerful arrow that pierces defense',
-        'Stronger defense-piercing arrow and slow',
+        'Line shot / Armorbreaker',
+        'The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow.',
+        'Armorbreaker pierces one enemy and reduces its armor for the whole company, including pets. Repeated hits refresh the duration. The reduction never stacks.',
+        'Armorbreaker works equally against captains and bosses. It helps attacks that check armor. Piercing Arrow already ignores armor.',
       ],
       [
-        'Hunter’s Salvo',
-        'Multi-target / grand hunt',
-        'Fire arrows at several foes',
-        'Grand Hunt: fire two arrows per foe',
-        'When isolated, fire 2 normal or 3 charged arrows at one foe. No piercing.',
+        'The Last Lesson',
+        'Company command / Countermand',
+        'Each automatic arrow that hits calls nearby allies to take turns attacking the same foe. Echoes of Life shares part of the HP actually restored by Field Treatment, including lingering ticks, with other wounded allies free of primary treatment. Party Heal does not echo.',
+        'Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery.',
+        'Last Breath saves you and each nearby ally once at 1 HP, even when fighting alone. It restores a share of maximum HP over 3 s after any current treatment. You can still take damage.',
       ],
     ],
   };
@@ -315,6 +318,10 @@
     if (cls === 'rogue' && slot !== 1) return null;
     const tap = { title: 'Tap', effect: c.tap, metrics: [] },
       charge = { title: 'Charged', effect: c.charge, metrics: [] };
+    if (cls === 'ranger') {
+      tap.title += ' · ' + c.name;
+      charge.title += ' · ' + rangerChargedNames[slot];
+    }
     function add(form, key, label, value, unit = '') {
       form.metrics.push({ key, label, value, unit });
     }
@@ -389,8 +396,9 @@
         first = R.chargedSkills.first;
       auto = {
         title: 'Automatic basics',
-        effect:
-          'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.',
+        effect: cls === 'ranger'
+          ? 'While moving or standing, fire three times at the same foe. If the third arrow hits, Resonant Shot damages other enemies around the impact. Tapping or holding Skill 1 keeps the combo.'
+          : 'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.',
         metrics: [],
       };
       add(auto, 'basicInterval', 'Basic attack interval', game.basicSkillCooldown(), 's');
@@ -412,8 +420,15 @@
       if (cls === 'paladin')
         add(auto, 'finisherAngle', 'Third-hit cleave angle', game.basicFinisherHalfAngle(cls, rank) * 360 / Math.PI, '°');
       if (cls === 'ranger') {
-        add(tap, 'damage', 'Damage per arrow', base);
-        add(tap, 'arrows', 'Arrows', 3);
+        add(auto, 'finisherRadius', 'Resonant Shot radius', game.basicFinisherRange(cls, rank));
+        const thread = game.silverThreadSpec(rank);
+        add(tap, 'oneTired', 'Binding with one Tired stack', game.silverThreadSpec(rank, 1).seconds, 's');
+        add(tap, 'twoTired', 'Binding with two Tired stacks', game.silverThreadSpec(rank, 2).seconds, 's');
+        add(tap, 'damage', 'Arrow impact', base);
+        add(tap, 'snapDamage', 'Damage per snapped thread', base * 2);
+        add(tap, 'bindings', 'Maximum bound enemies', thread.count);
+        add(tap, 'duration', 'Binding duration when rested', thread.seconds, 's');
+        add(tap, 'threadRadius', 'Secondary binding radius', tactics.thread.radius);
       } else add(tap, 'damage', 'Base damage', base * R.chargedSkills.basicDamageMultiplier);
       add(tap, 'reach', 'Reach', game.heroSkillRange(1, false));
       if (cls === 'paladin') {
@@ -432,18 +447,19 @@
       } else {
         const c = first.ranger;
         add(charge, 'damage', 'Base damage', base * c.damage);
-        add(charge, 'reach', 'Initial target range', c.launchRange);
-        add(charge, 'flight', 'Maximum flight path', c.pathBudget + c.pathStep * steps);
+        add(charge, 'reach', 'Initial target range', c.launchRange + c.launchStep * (rank - 1));
+        add(charge, 'flightSpeed', 'Flight speed (units/s)', c.speed + c.speedStep * (rank - 1));
+        add(charge, 'flight', 'Maximum flight path', c.pathBudget + c.pathStep * (rank - 1));
         add(charge, 'flightLife', 'Flight lifetime', c.lifetime, 's');
+        const dizzy = game.hawkDizzy(rank);
+        add(charge, 'dizzyStacks', 'Dizzy stacks', dizzy.stacks);
+        add(charge, 'dizzyDuration', 'Dizzy duration', dizzy.seconds, 's');
         add(charge, 'retreatLock', 'Retreat lockout', c.retreatLock + c.retreatStep * (rank - 1), 's');
       }
     } else if (slot === 2) {
-      damage(
-        tap,
-        cls === 'ranger' ? 1.2 : 2.2,
-        cls === 'ranger' ? 'Damage per arrow' : 'Base damage',
-      );
-      damage(charge, cls === 'ranger' ? 2.4 : 2.2);
+      damage(tap, cls === 'ranger' ? tactics.pin.damage : 2.2);
+      if (cls === 'ranger') damage(charge, tactics.volley.damage, 'Damage per arrow');
+      else damage(charge, 2.2);
       if (cls === 'paladin') {
         weaken(tap, 'tap');
         weaken(charge, 'charged');
@@ -451,18 +467,17 @@
         add(tap, 'slow', 'Slow duration', tactics.frostBolt.slow + steps * tactics.frostBolt.slowStep, 's');
         add(charge, 'slow', 'Slow duration', R.chargedSkills.second.mage.slow + steps * R.chargedSkills.second.mage.slowStep, 's');
       } else {
-        add(tap, 'arrows', 'Arrows', 2);
-        add(tap, 'slow', 'Slow duration', tactics.pin.slow + steps * tactics.pin.slowStep, 's');
-        add(
-          charge,
-          'slow',
-          'Slow duration',
-          tactics.volley.slow + steps * tactics.volley.slowStep,
-          's',
-        );
+        add(tap, 'reach', 'Reach', game.heroSkillRange(2, false));
+        add(tap, 'root', 'Root duration', game.shadowPinDuration(rank), 's');
+        add(tap, 'leaderCooldown', 'Cooldown against captains and bosses',
+          game.skillCooldown(2, false, { type: 'boss' }), 's');
+        const spec = game.arrowVolleySpec(rank);
+        add(charge, 'arrows', 'Arrows', spec.arrows);
+        add(charge, 'perTarget', 'Maximum arrows per enemy', spec.perTarget);
+        add(charge, 'radius', 'Radius', spec.radius);
       }
       const cfg = R.chargedSkills.second[cls];
-      if (cfg.range) add(charge, 'reach', 'Reach', cfg.range + steps * 5);
+      if (cfg.range) add(charge, 'reach', 'Reach', cfg.range + (cls === 'ranger' ? 0 : steps * 5));
       if (cfg.radius) add(charge, 'radius', 'Radius', cfg.radius + steps * (cfg.radiusStep || 5));
       if (cfg.halfWidth) add(charge, 'width', 'Width', (cfg.halfWidth + steps * 2) * 2);
     } else if (slot === 3) {
@@ -510,32 +525,28 @@
           add(
             f,
             'healing',
-            f === tap ? 'Self-healing' : 'Healing per ally',
-            (45 + power * 0.5) * scale,
+            f === tap ? 'Primary healing' : 'Healing per ally',
+            game.rangerHealSpec(rank).amount,
             ' HP',
           );
+        const care = game.rangerHealSpec(rank);
+        for (const f of [tap, charge]) add(f, 'treatment', 'Treatment duration', care.seconds, 's');
+        add(tap, 'ticks', 'Lingering ticks', care.ticks);
+        add(tap, 'tickAmount', 'Healing per tick', care.amount * .05, ' HP');
+        add(tap, 'totalCare', 'Total including lingering healing', care.amount * (1 + care.ticks * .05), ' HP');
+        add(charge, 'radius', 'Radius', care.radius);
       }
     } else if (slot === 4) {
       if (cls === 'ranger') {
-        add(tap, 'movement', 'Movement speed', 25, '% bonus');
-        add(tap, 'duration', 'Duration', Math.min(6, 4 + 0.25 * (rank - 1)), 's');
-        const cfg = tactics.rally;
-        add(
-          charge,
-          'movement',
-          'Companion movement',
-          (cfg.movementBonus + cfg.movementStep * steps) * 100,
-          '% bonus',
-        );
-        add(
-          charge,
-          'attackSpeed',
-          'Companion basic attack speed',
-          (cfg.attackSpeedBonus + cfg.attackSpeedStep * steps) * 100,
-          '% bonus',
-        );
-        add(charge, 'duration', 'Duration', cfg.duration + cfg.durationStep * steps, 's');
-        radius(charge, cfg);
+        const step = game.shadowStepSpec(rank);
+        add(tap, 'movement', 'Movement speed', step.movement, '% bonus');
+        add(tap, 'duration', 'Duration', step.duration, 's');
+        add(tap, 'decoy', 'Decoy duration', step.decoy, 's');
+        const rally = game.companionRallySpec(rank);
+        add(charge, 'movement', 'Companion movement', rally.movement, '% bonus');
+        add(charge, 'attackSpeed', 'Companion basic attack speed', rally.attack, '% bonus');
+        add(charge, 'duration', 'Duration', rally.duration, 's');
+        add(charge, 'radius', 'Radius', rally.radius);
       } else {
         const a = cls === 'paladin' ? tactics.judgment : tactics.fracture,
           b = cls === 'paladin' ? tactics.grandJudgment : tactics.rupture;
@@ -554,23 +565,33 @@
         }
       }
     } else if (slot === 5 || (slot === 7 && cls === 'paladin')) {
-      damage(tap, slot === 7 ? 6 : 2.3);
+      if (cls === 'ranger') {
+        const { base, bonus } = tactics.heartseeker;
+        damage(tap, base, 'Damage at full HP');
+        damage(tap, base + bonus, 'Damage at 20% HP or less', 'maximumDamage');
+        add(tap, 'reach', 'Reach', game.heroSkillRange(slot, false));
+      } else {
+        damage(tap, slot === 7 ? 6 : 2.3);
+        add(tap, 'targets', 'Max targets',
+          slot === 5 ? R.heroAreaTargetCaps[5].normal : R.heroAreaTargetCaps[7].paladinNormal);
+        add(tap, 'radius', 'Radius', slot === 5 ? 350 : 500);
+      }
       damage(charge, advanced.damage);
-      add(
-        tap,
-        'targets',
-        'Max targets',
-        slot === 5 ? R.heroAreaTargetCaps[5].normal : R.heroAreaTargetCaps[7].paladinNormal,
-      );
       add(
         charge,
         'targets',
         'Max targets',
-        slot === 5 ? R.heroAreaTargetCaps[5].charged : R.heroAreaTargetCaps[7].paladinCharged,
+        cls === 'ranger' ? game.arrowRainSpec(rank).targets :
+          slot === 5 ? R.heroAreaTargetCaps[5].charged : R.heroAreaTargetCaps[7].paladinCharged,
       );
       if (cls === 'mage') radius(tap, advanced);
-      else add(tap, 'radius', 'Radius', slot === 5 ? 350 : 500);
-      radius(charge, advanced);
+      else if (cls !== 'ranger') add(tap, 'radius', 'Radius', slot === 5 ? 350 : 500);
+      if (cls === 'ranger') {
+        const rain = game.arrowRainSpec(rank);
+        add(charge, 'radius', 'Radius', rain.radius);
+        add(charge, 'flight', 'Time to impact', rain.flight, 's');
+        add(charge, 'slow', 'Slow duration', rain.slow, 's');
+      } else radius(charge, advanced);
       if (cls === 'paladin' && slot === 5) weaken(charge, 'wave');
       if (cls === 'paladin' && slot === 7) {
         add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
@@ -582,17 +603,11 @@
         add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
         add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
       }
-      if (cls === 'ranger')
-        add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
     } else if (slot === 6) {
       add(tap, 'damage', 'Base damage', (cls === 'mage'
         ? power * tactics.earthSurge.damage + tactics.earthSurge.flatDamage
         : power * 1.8 + 20) * scale);
-      damage(
-        charge,
-        advanced.damage / (cls === 'ranger' ? advanced.arrows : 1),
-        cls === 'ranger' ? 'Damage per arrow' : 'Base damage',
-      );
+      damage(charge, advanced.damage);
       if (cls === 'paladin') {
         radius(charge, advanced);
         add(charge, 'push', 'Push distance', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
@@ -615,11 +630,12 @@
         add(charge, 'antiHeal', 'Enemy healing reduced', form.antiHeal * 100, '%');
       }
       if (cls === 'ranger') {
+        add(tap, 'reach', 'Reach', game.heroSkillRange(6, false));
         add(tap, 'push', 'Push distance', 110 + game.heroControlSteps(rank) * 10);
         add(tap, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
-        add(charge, 'arrows', 'Arrows', advanced.arrows);
-        add(charge, 'push', 'Final arrow push', advanced.push + advanced.pushStep * game.heroControlSteps(rank));
-        add(charge, 'concussion', 'Concussion duration', game.heroConcussionSeconds(rank), 's');
+        add(charge, 'leap', 'Maximum leap distance', game.vaultDistance(rank));
+        add(charge, 'duration', 'Leap duration', advanced.seconds, 's');
+        add(charge, 'reach', 'Reach', game.heroSkillRange(6, true));
       }
     } else if (slot === 7) {
       if (cls === 'mage')
@@ -640,9 +656,17 @@
           add(f, 'radius', 'Jump range', cfg.radius + cfg.radiusStep * steps);
         }
       else {
-        damage(tap, 10);
+        const arrow = tactics.piercingArrow;
+        damage(tap, arrow.damage, 'First hit damage');
+        add(tap, 'targets', 'Max targets', game.piercingArrowTargets(rank));
+        add(tap, 'reach', 'Aim range', game.heroSkillRange(7, false));
+        add(tap, 'travel', 'Total flight distance', arrow.travel);
+        add(tap, 'retained', 'Damage retained per hit', arrow.retained * 100, '%');
         damage(charge, advanced.damage);
-        add(charge, 'slow', 'Slow duration', advanced.slow + advanced.slowStep * steps, 's');
+        const spec = game.armorbreakerSpec(rank);
+        add(charge, 'armorReduction', 'Armor reduction', spec.percent, '%');
+        add(charge, 'duration', 'Armor reduction duration', spec.duration, 's');
+        add(charge, 'reach', 'Reach', game.heroSkillRange(7, true));
       }
     } else if (slot === 8) {
       for (const [f, cfg] of [
@@ -656,13 +680,28 @@
           add(f, 'dizzy', 'Dizzy duration per hit', water.dizzy + R.cooldownBalance.slowDurationBonusSeconds, 's');
           continue;
         }
+        if (cls === 'ranger' && f === tap) {
+          const lesson = game.lastLessonSpec(rank);
+          add(f, 'radius', 'Radius', lesson.radius);
+          add(f, 'duration', 'Duration', lesson.duration, 's');
+          add(f, 'followUps', 'Follow-up attackers', lesson.attackers);
+          add(f, 'echo', 'Echoes of Life', lesson.echo, '%');
+          add(f, 'lastBreath', 'Last Breath', lesson.rescue, '% max HP');
+          add(f, 'rescueSeconds', 'Emergency treatment duration', lesson.treatment, 's');
+          continue;
+        }
+        if (cls === 'ranger') {
+          const field = game.countermandSpec(rank);
+          damage(f, cfg.arrival, 'Arrival damage', 'arrival');
+          damage(f, cfg.retaliation, 'Retaliation damage', 'retaliation');
+          add(f, 'radius', 'Radius', field.radius);
+          add(f, 'duration', 'Duration', field.duration, 's');
+          add(f, 'reach', 'Reach', game.heroSkillRange(8, true));
+          continue;
+        }
         radius(f, cfg);
         add(f, 'targets', 'Max targets', cfg.maxTargets || cfg.targets);
-        if (cls === 'ranger') {
-          damage(f, cfg.damagePerArrow, 'Damage per arrow');
-          add(f, 'arrows', 'Arrows per target', cfg.arrowsPerTarget || 1);
-          add(f, 'isolated', 'Arrows if one foe', cfg.isolatedArrows);
-        } else if (cls === 'paladin') {
+        if (cls === 'paladin') {
           damage(f, cfg.damage);
           add(f, 'healing', 'Self-heal', game.hero.maxHp * (cfg.heal + cfg.healStep * steps), ' HP');
           add(f, 'ward', 'Party damage reduced', (cfg.wardReduction + cfg.wardReductionStep * steps) * 100, '%');

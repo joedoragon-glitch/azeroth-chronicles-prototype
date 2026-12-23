@@ -1236,7 +1236,7 @@
           { automaticBasic: true, criticalExecution: criticalReceipt },
         );
       }
-      companionCoverAttack(u, e, basicOnly = false) {
+      companionCoverAttack(u, e, basicOnly = false, followUp = false) {
         if (this.townBlocksOffense(u)) return false;
         if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, e, 0)) return false;
         if (!basicOnly && this.companionCoveringShot(u, e)) return true;
@@ -1245,14 +1245,14 @@
           e.hp <= 0 ||
           e.neutral ||
           e.returning ||
-          u.cd > 0 ||
+          (!followUp && u.cd > 0) ||
           dist(u, e) > this.companionCombatReach(u) ||
           !this.line(u, e) ||
           !this.tacticalDirectTargetable(e)
         )
           return false;
-        if (u.type === 'pet') return this.petDefensiveCounter(u, e);
-        u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
+        if (u.type === 'pet') return this.petDefensiveCounter(u, e, followUp);
+        if (!followUp) u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
         const criticalReceipt = this.troopCriticalRelease(u, 'basic');
         if (u.type === 'archer') {
           const d = Math.max(1, dist(u, e));
@@ -1683,7 +1683,7 @@
       }
       companionRallyMoveSpeed(u, base) {
         const rally = this.rangerRallyActive(u)
-          ? Math.min(0.25, u.rangerRallyMovement || 0) : 0;
+          ? Math.min(0.27, u.rangerRallyMovement || 0) : 0;
         const quickstep = this.rogueSongBoon(u, 'quickstep')?.move || 0;
         const profile = this.charmedCompanionProfile(u);
         const speed = this.companionMoveSpeed(base) * (profile?.speed || 1);
@@ -2924,26 +2924,30 @@
       availablePartyHealers() {
         return this.healCompanionCasters().filter((u) => this.companionHealCooldown(u) <= 0);
       }
+      careHp(u) {
+        return this.targetHp ? this.targetHp(u) : u.hp;
+      }
+      primaryTreatment(u) {
+        return u.supportEffects?.some(e => e.type === 'health' && !e.lingering &&
+          e.seconds > 0 && e.remaining > 0);
+      }
       companionHealPatient(u) {
         const health = (u.supportEffects || []).filter((e) =>
-          e.type === 'health' && e.seconds > 0 &&
+          e.type === 'health' && !e.lingering && e.seconds > 0 &&
           Number.isFinite(e.remaining) && e.remaining > 0);
         const incoming = health.reduce((sum, e) => sum + e.remaining, 0),
           hero = u === this.hero,
-          ratio = this.targetHp(u) / u.maxHp,
+          ratio = this.careHp(u) / u.maxHp,
           threshold = hero ? R.rangerSupport.healThreshold : R.rangerSupport.companionHealThreshold,
-          projected = Math.min(1, (this.targetHp(u) + incoming) / u.maxHp);
+          projected = Math.min(1, (this.careHp(u) + incoming) / u.maxHp);
         return { u, count: health.length, incoming, ratio, threshold, projected,
           priority: ratio < R.rangerSupport.criticalHealThreshold ? (hero ? 0 : 1) : (hero ? 2 : 3) };
       }
       companionHealEligible(u, manual = false, engaged = true) {
-        if (!u || u.hp <= 0 || this.targetHp(u) >= u.maxHp) return false;
+        if (!u || u.hp <= 0 || this.careHp(u) <= 0 || this.careHp(u) >= u.maxHp ||
+            u.supportEffects?.length >= 20) return false;
         const patient = this.companionHealPatient(u);
         if (patient.count >= R.rangerSupport.maxConcurrentHeals) return false;
-        // Even outside combat or under manual command, the second Heal is
-        // reserved for genuine under-coverage, not merely missing a few HP.
-        if (patient.count)
-          return patient.ratio < patient.threshold && patient.projected < patient.threshold;
         return manual || !engaged || patient.ratio < patient.threshold;
       }
       selectCompanionHealTarget(living, manual = false, engaged = true) {
@@ -2979,7 +2983,7 @@
         this.say(
           name + ' casts Heal on ' +
           (target === this.hero ? 'the hero' : this.companionDisplayName(target)) +
-          ' · restoring ' + amount + ' HP over ' + R.rangerSupport.duration + ' seconds.',
+          ' · restoring ' + Number(amount.toFixed(2)) + ' HP over ' + R.rangerSupport.duration + ' seconds.',
         );
         this.event('heal', {
           x: target.x, y: target.y, fromX: caster.x, fromY: caster.y,
@@ -3141,28 +3145,77 @@
       potion(type) {
         return this.rangerSupport(type, true);
       }
+      payRangerCare(u, amount) {
+        if (!(amount > 0) || u.hp <= 0) return 0;
+        if (this.healHp) return this.healHp(u, amount);
+        const before = u.hp;
+        u.hp = Math.min(u.maxHp, before + amount);
+        return u.hp - before;
+      }
       updateRangerSupport(dt) {
-        for (const u of [this.hero, ...this.s.party]) {
-          if (!Array.isArray(u.supportEffects)) u.supportEffects = [];
+        const field = this.activeLastLesson();
+        if (!field) delete this._lastLesson;
+        const roster = [this.hero, ...this.s.party];
+        // Snapshot eligibility so party ordering cannot change a simultaneous echo.
+        const echoPatients = field && roster.some(u => u.supportEffects?.some(e => e.rangerTicks))
+          ? roster.filter(u => u.active !== false && u.hp > 0 && this.careHp(u) > 0 &&
+            this.careHp(u) < u.maxHp && dist(u, this.hero) <= field.radius && !this.primaryTreatment(u))
+          : null;
+        for (const u of roster) {
+          if (!u.supportEffects?.length) continue;
           const next = [];
+          let occupied = 0;
           for (const e of u.supportEffects) {
             if (e.type === 'mana' && !R.resourceMode.manaEnabled) {
-              next.push(e); // Dormant legacy state remains available for restoration.
+              next.push(e);
               continue;
             }
             if (u.hp <= 0 || e.seconds <= 0 || e.remaining <= 0) continue;
-            const field = e.type === 'health' ? 'hp' : 'mp',
-              max = e.type === 'health' ? 'maxHp' : 'maxMp';
-            if (field === 'mp' && u !== this.hero) continue;
-            if ((field === 'hp' ? this.targetHp(u) : u[field]) >= u[max]) continue;
-            const step = Math.min(dt, e.seconds),
-              amount = (e.remaining * step) / e.seconds;
-            if (field === 'hp')
-              this.healHp(u, amount * (1 + (this.rogueSongBoon(u, 'mending')?.incomingHealing || 0)));
-            else u.mp = Math.min(u.maxMp, u.mp + amount);
-            e.remaining = Math.max(0, e.remaining - amount);
-            e.seconds = Math.max(0, e.seconds - step);
-            if (e.seconds > 0 && e.remaining > 0 && (field === 'hp' ? this.targetHp(u) : u[field]) < u[max]) next.push(e);
+            if (e.type === 'mana') {
+              if (u !== this.hero || u.mp >= u.maxMp) continue;
+              const step = Math.min(dt, e.seconds), paid = e.remaining * step / e.seconds;
+              u.mp = Math.min(u.maxMp, u.mp + paid);
+              e.remaining -= paid;
+              e.seconds -= step;
+              if (e.seconds > 0 && e.remaining > 0 && u.mp < u.maxMp) next.push(e);
+              continue;
+            }
+            let elapsed = dt;
+            if (!e.lingering) {
+              // Last Breath is appended behind existing treatment. Spend only
+              // the unused part of this frame when the primary expires.
+              if (e.lastBreath) elapsed = Math.max(0, dt - occupied);
+              else occupied = Math.max(occupied, e.seconds);
+              const step = Math.min(elapsed, e.seconds), amount = e.remaining * step / e.seconds;
+              const paid = this.payRangerCare(u, amount *
+                (1 + (this.rogueSongBoon(u, 'mending')?.incomingHealing || 0)));
+              if (e.rangerTicks && paid > 0 && echoPatients)
+                for (const ally of echoPatients) if (ally !== u) this.payRangerCare(ally, paid * field.echo / 100);
+              e.remaining = Math.max(0, e.remaining - amount);
+              e.seconds -= step;
+              elapsed -= step;
+              if (e.seconds > 1e-8 && e.remaining > 1e-8) {
+                if (e.rangerTicks || e.lastBreath || this.careHp(u) < u.maxHp) next.push(e);
+                continue;
+              }
+              if (!e.rangerTicks) continue;
+              e.lingering = true;
+              e.seconds = 1;
+              e.remaining = e.tickAmount;
+            }
+            e.seconds -= elapsed;
+            while (e.seconds <= 1e-8 && e.rangerTicks > 0) {
+              const paid = this.payRangerCare(u, e.tickAmount);
+              if (paid > 0 && u.active !== false) this.event('spell', {
+                actor: 'hero', source: 'hero', class: 'ranger', slot: 3, effect: 'lingering-care',
+                x: u.x, y: u.y, radius: 16, target: u === this.hero ? 'hero' : u.id,
+              });
+              if (paid > 0 && echoPatients)
+                for (const ally of echoPatients) if (ally !== u) this.payRangerCare(ally, paid * field.echo / 100);
+              e.rangerTicks--;
+              e.seconds++;
+            }
+            if (e.rangerTicks > 0) next.push(e);
           }
           u.supportEffects = next;
         }
@@ -3173,6 +3226,11 @@
         this.resolveQueuedRangerHeal();
         const h = this.hero;
         if (h.hp <= 0 || this.s.challenge.pending || this.s.challenge.gameOver) return;
+        if (h.class === 'ranger' && h.skills[2] && !this.peace && h.cd[2] <= 0 &&
+            (this.careHp(h) < h.maxHp || (!this._reserveRangerHeal &&
+              this.s.party.some(u => u.active !== false && u.hp > 0 && this.careHp(u) < u.maxHp))) &&
+            !this.partyChargeState(h) && !this.mageSilenceActive(h) && !this.concussionActive(h))
+          this.cast(3, null, false, null, true);
         const engaged = this.alliedHealCooldownRecoveryMultiplier() === 1,
           manaThreshold = this.manaCombatActive() ? R.rangerSupport.manaThreshold : 1;
         for (const ranger of this.availablePartyHealers().slice()) {
@@ -4133,8 +4191,9 @@
         if (u.type === 'archer') {
           const d = dist(u, e),
             visible = this.rangedLine(u, e),
-            anchor = this.partyFollowPoint(u, living);
-          if (d < (monster?.retreat ?? 150)) {
+            anchor = this.partyFollowPoint(u, living),
+            retreat = monster?.retreat ?? 150;
+          if (d < retreat) {
             // A Charmed ranged creature can release its close-range native or
             // heritage skill while still retreating THIS frame. Otherwise short
             // cone and circle heritage options could never become reachable.
@@ -4174,6 +4233,9 @@
           if (
             dist(u, anchor) > 70 &&
             dist(anchor, e) <= this.companionCombatReach(u) &&
+            // Already in firing position. Do not step back into retreat range
+            // just to regain formation, even if the far endpoint is safe.
+            (monster || this.distanceToSegment(e, u, anchor) >= retreat) &&
             this.rangedLine(anchor, e)
           ) {
             if (!monster) this.archerBasic(u, e, d);
@@ -4237,6 +4299,14 @@
           // idle Heal clock; only authenticated active ranged healers qualify.
           idleCharmHealers = idleHealRecovery > 1
             ? new Set(this.healCompanionCasters().filter((u) => !!u.charmOrigin)) : null;
+        // Both manual selection and automatic bow releases update heroTarget.
+        // Resolve once per squad update, only among existing legal threats.
+        // Do not change doctrine, pull idle enemies or redirect committed casts.
+        const rallyTarget = this.hero.class === 'ranger' && this.s.heroTarget &&
+          living.some(u => this.rangerRallyActive(u))
+          ? context.threats.find(e => e.id === this.s.heroTarget && e.hpTarget !== 0 &&
+              !this.attackResetProtected(e))
+          : null;
         const returningLabor = this._gatherRecallResume;
         if (returningLabor && (!this.s.recallActive || returningLabor.zone !== this.zoneId))
           this._gatherRecallResume = null;
@@ -4591,8 +4661,8 @@
             }
             continue;
           }
-          let e = null;
-          if (context.engaged) {
+          let e = rallyTarget && this.rangerRallyActive(u) ? rallyTarget : null;
+          if (!e && context.engaged) {
             if (context.boss) {
               if (this.s.squadDoctrine === 'focus') e = context.bossEnemy;
               else {
