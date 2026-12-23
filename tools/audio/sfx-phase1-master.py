@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SIBDLP phase-one original 30-ID SFX masters. No new skills or event identities.
 
-Original authored hybrid transient/resonator synthesis, no third-party samples.
+Original hybrid synthesis and project-generated air intake.
 Stable cue-specific seeds, short mono master, staged player-event distinction.
 Default: render unregistered previews. --integrate archives exact previous assets
 and swaps ONLY the 30 existing effect IDs, with complete/partial rollback receipt.
@@ -170,11 +170,15 @@ def material(kind,stage):
 
 def special(name):
     if name=="critical-warning":
-        # two midrange danger pulses are never used as routine contact
-        return (clang([(1317,.076),(1983,.028)],decay=.067)
-                +clang([(1109,.090),(1674,.027)],at=.119,decay=.083)
-                +burst(2300,6300,.026,decay=.016)
-                +burst(2300,6300,.026,at=.119,decay=.016))
+        # Owner-selected audition A. Use the original stereo air intake cut.
+        with wave.open(str(ROOT/"tools/audio/warning-intake.wav")) as w:
+            assert (w.getnchannels(),w.getframerate(),w.getsampwidth())==(2,RATE,2)
+            cut=np.frombuffer(w.readframes(w.getnframes()),dtype='<i2').reshape(-1,2)
+        v=signal.sosfilt(signal.butter(2,[135,5600],fs=RATE,btype="bandpass",output="sos"),
+                         cut.mean(axis=1)/32768)
+        v[:192]*=np.linspace(0,1,192)
+        v[-768:]*=np.linspace(1,0,768)
+        return v
     if name=="hero-steel-swing":
         return swoop(700,7700,.096,.046,.058)+swoop(2100,10000,.151,.022,.016)
     if name=="hero-steel-impact":
@@ -211,7 +215,7 @@ CREATIVE={
     "dust":("Fine dry airborne particles","fine airy powder movement","compressed grit burst on contact"),
 }
 SPECIAL_INTENT={
-    "critical-warning":"Two clearly separated midrange dangerous windup pulses; protected high-priority cue.",
+    "critical-warning":"A single short intake of air for a dangerous windup. No pitched chime.",
     "hero-steel-swing":"Paladin basic sword air movement only; distinct from contact.",
     "hero-steel-impact":"Paladin basic sword contact only; tempered bright steel edge.",
     "power-strike":"Companion Soldier Power Strike, heavier steel body with short attack.",
@@ -224,7 +228,7 @@ def generate(key):
     RNG=np.random.default_rng((88312026+int.from_bytes(hashlib.sha256(key.encode()).digest()[:8],"little"))%(1<<64))
     raw=key[4:]
     if raw in SPECIALS:
-        v=special(raw);duration={"critical-warning":.32,"hero-steel-swing":.25,
+        v=special(raw);duration={"critical-warning":.372,"hero-steel-swing":.25,
         "hero-steel-impact":.29,"power-strike":.32,"holy-cleave":.37,"piercing-volley":.36}[raw]
         guide=SPECIAL_INTENT[raw]
     else:
@@ -246,7 +250,7 @@ def generate(key):
     original=json.loads((ROOT/"tools/audio/sfx-measurements.json").read_text())
     baseline=float(original[key]["rms"])
     assert .005<baseline<.2,("Missing original authored reference level",key)
-    relative={"critical-warning":1.04,"hero-steel-swing":1.10,
+    relative={"critical-warning":.84,"hero-steel-swing":1.10,
               "hero-steel-impact":1.12,"power-strike":1.10,
               "holy-cleave":1.10,"piercing-volley":1.10}.get(
                 raw,1.05 if raw.endswith("-release") else 1.10)

@@ -2050,6 +2050,10 @@
       return 'TUTORIAL · ' + tr(value.slice('TUTORIAL · '.length));
     if (value === 'Use your charged attack on a monster. Hold Skill 1 until it charges, then release it.' && platform.mode === 'phone')
       value = 'Use your charged attack on a monster. Tap Skill 1 on the upper bar.';
+    if (value === 'Your bow fires automatically. Tap Silver Thread and move away to pull. Hold and release to send your hawk.' && platform.mode === 'phone')
+      return language === 'es'
+        ? 'El arco dispara solo. Toca Hilo de plata en la barra inferior y aléjate para arrastrar al enemigo. Toca la habilidad 1 en la barra superior para enviar al halcón.'
+        : 'Your bow fires automatically. Tap Silver Thread on the lower bar and move away to pull. Tap Skill 1 on the upper bar to send your hawk.';
     if (value === 'Hawk Interception: automatically intercept an eligible retreat when ready; hold to launch manually' && platform.mode === 'phone')
       value = 'Hawk Interception: automatically intercept an eligible retreat when ready; tap the upper bar to launch manually';
     if (language !== 'es' || typeof value !== 'string') return value;
@@ -10434,6 +10438,14 @@
       updateHUD();
       return cast;
     }
+    // #970 Field Treatment reserves the next automatic treatment immediately,
+    // even while cooling. Do not enqueue it behind generic manual requests.
+    if (!charged && slot === 3 && game.hero.class === 'ranger' &&
+        typeof game.rangerHealSpec === 'function') {
+      const reserved = game.cast(slot, undefined, false);
+      updateHUD();
+      return reserved;
+    }
     const pending =
       queuedCharges.has(slot) || !!(charge && (!charge.autoRelease || charge.started !== null));
     const waiting =
@@ -10827,39 +10839,157 @@
     for (const contact of phoneSkillContacts.values()) cancelPhoneSkillContact(contact);
     dismissPhoneSkillDescription();
   }
-  function phoneSkillSummary(card, slot, charged) {
-    const text = charged ? card.charge : card.tap;
-    // Reuse the journal's currently implemented descriptions, not a second
-    // rank/balance catalog. These wording-only adaptations name otherwise
-    // implicit conditions and clarify the active Waterball variant.
-    const practical = {
-      'Hit one foe to reduce its damage and outgoing healing': [
-        'Hit one enemy and inflict Weaken, reducing its damage and outgoing healing.',
-        'Golpea a un enemigo y causa Debilitamiento: reduce el daño que inflige y la curación que proporciona.',
-      ],
-      'Dodgeable holy shot: hit + draw attention': [
-        'Fire a dodgeable holy shot and inflict Taunt to draw the enemy’s attention.',
-        'Dispara un proyectil sagrado esquivable y causa Provocación para atraer la atención del enemigo.',
-      ],
-      'Silence Field: block nearby special skills': [
-        'Inflict Silence on nearby enemies. They can still use basic attacks.',
-        'Causa Silencio a los enemigos cercanos. Aún pueden usar ataques básicos.',
-      ],
-      'Move faster': ['Gain Haste and move faster.', 'Gana Celeridad para moverte más rápido.'],
-      'Enemies lose health over time and receive less healing. The Rogue and nearby companions regain health and receive more healing.': [
-        'Inflict Wither on enemies. You and nearby companions regain health and receive more healing.',
-        'Causa Marchitamiento a los enemigos. Tú y tus compañeros cercanos recuperan vida y reciben más curación.',
-      ],
-    }[text];
+  // Wording-only condensations keyed by the exact native journal text. A changed
+  // card falls back to its own localized description rather than showing stale
+  // mechanics from a separate slot/rank catalog. Include #970's intended Ranger
+  // forms only when those revised cards actually exist in the running build.
+  const phoneSkillPractical = {
+    'Hit one foe to reduce its damage and outgoing healing': [
+      'Hit one enemy and inflict Weaken, reducing its damage and outgoing healing.',
+      'Golpea a un enemigo y causa Debilitamiento: reduce el daño que inflige y la curación que proporciona.',
+    ],
+    'Holy Cleave: weaken a frontal group': [
+      'Strike enemies in front of you and inflict Weaken.',
+      'Golpea a los enemigos frente a ti y causa Debilitamiento.',
+    ],
+    'Raise your shield to reduce incoming damage and shorten new Slow and Dizzy effects': [
+      'Raise your shield to reduce damage and shorten new Slow and Dizzy effects. Skill 1 is unavailable; tap again to lower the shield and start recovery.',
+      'Alza tu escudo para reducir el daño recibido y acortar los nuevos efectos de Lentitud y Mareo. No puedes usar la habilidad 1; toca de nuevo para bajarlo e iniciar la recarga.',
+    ],
+    'Dodgeable holy shot: hit + draw attention': [
+      'Fire a dodgeable holy shot and inflict Taunt to draw the enemy’s attention.',
+      'Dispara un proyectil sagrado esquivable y causa Provocación para atraer la atención del enemigo.',
+    ],
+    'Grand Judgment: splash + group taunt': [
+      'Damage enemies around your target and inflict Taunt.',
+      'Daña a los enemigos alrededor del objetivo y causa Provocación.',
+    ],
+    'Consecrated Wave: wider damage and weaken': [
+      'Damage enemies over a wider area and inflict Weaken.',
+      'Daña a los enemigos en un área mayor y causa Debilitamiento.',
+    ],
+    'Holy area damage, party healing over 3s and immediate ward': [
+      'Damage nearby enemies, heal allies over 3 s and grant a Ward against new Slow, Dizzy, knockback and Concussion.',
+      'Daña a enemigos cercanos, cura a tus aliados durante 3 s y otorga una Barrera contra nuevos efectos de Lentitud, Mareo, empujones y Conmoción.',
+    ],
+    'Last Bastion: bigger blast, party healing over 5s, ward and partial cleanse': [
+      'Damage enemies, heal allies over 5 s and grant a Ward. Shorten existing Slow, Dizzy and Concussion.',
+      'Daña a los enemigos, cura a tus aliados durante 5 s y otorga una Barrera. Acorta los efectos de Lentitud, Mareo y Conmoción activos.',
+    ],
+    'Silence Field: block nearby special skills': [
+      'Inflict Silence on nearby enemies. They can still use basic attacks.',
+      'Causa Silencio a los enemigos cercanos. Aún pueden usar ataques básicos.',
+    ],
+    'Dodgeable bolt: damage and vulnerability': [
+      'Fire a dodgeable bolt that damages and increases damage taken by the enemy. Vulnerability adds to Rupture and Cataclysm.',
+      'Dispara un proyectil esquivable que daña al enemigo y aumenta el daño que recibe. La Vulnerabilidad se suma a la de Ruptura y Cataclismo.',
+    ],
+    'Arcane Rupture: area damage and vulnerability': [
+      'Damage enemies in an area and increase the damage they take. Vulnerability adds to Fracture and Cataclysm.',
+      'Daña a los enemigos en un área y aumenta el daño que reciben. La Vulnerabilidad se suma a la de Fractura y Cataclismo.',
+    ],
+    'Move, attack and cast inside Waterball. Damage and Concussion cannot interrupt preparation. Both chains become water jets.': [
+      'Move, attack and cast inside Waterball with reduced incoming damage. Damage and Concussion cannot interrupt preparation. Your chains become water jets that inflict Dizzy.',
+      'Muévete, ataca y usa habilidades dentro de la Esfera de agua, que reduce el daño recibido. El daño y la Conmoción no interrumpen la preparación. Tus cadenas se convierten en chorros que causan Mareo.',
+    ],
+    'Arcane Cataclysm: area damage and brief vulnerability': [
+      'Damage enemies in an area. Briefly increase the damage they take; this Vulnerability adds to Fracture and Rupture.',
+      'Daña a los enemigos en un área. Aumenta por un breve tiempo el daño que reciben; esta Vulnerabilidad se suma a la de Fractura y Ruptura.',
+    ],
+    'Hawk Interception: automatically intercept an eligible retreat when ready; hold to launch manually': [
+      'Send your hawk manually or let it automatically intercept a retreat when ready.',
+      'Envía tu halcón o deja que intercepte automáticamente una huida cuando esté disponible.',
+    ],
+    'Move faster': ['Gain Haste and move faster.', 'Gana Celeridad para moverte más rápido.'],
+    'Enemies lose health over time and receive less healing. The Rogue and nearby companions regain health and receive more healing.': [
+      'Inflict Wither on enemies, draining their health and reducing healing. You and nearby companions regain health and receive more healing.',
+      'Causa Marchitamiento a los enemigos: pierden vida y reciben menos curación. Tú y tus compañeros cercanos recuperan vida y reciben más curación.',
+    ],
+    'Shut the Band Up reaches farther, silences ordinary enemies and protects the Rogue and nearby companions longer.': [
+      'Interrupt enemies preparing a skill and inflict Silence on ordinary enemies. Protect your party’s preparation for longer.',
+      'Interrumpe a los enemigos que preparan una habilidad y causa Silencio a los enemigos normales. Protege durante más tiempo la preparación de tu grupo.',
+    ],
+    'Radiant Cross: approaches the selected or nearest eligible enemy if needed. Each of two pulses has four arms. A block stops only that arm for that pulse.': [
+      'Approach if needed, then release two holy pulses along four arms. A block stops only that arm for that pulse.',
+      'Acércate si es necesario y lanza dos pulsos sagrados por cuatro brazos. Un bloqueo detiene solo ese brazo durante ese pulso.',
+    ],
+    'Fire one arrow. Nearby threads favor healers, then leaders, then the nearest foes. Move away to pull or approach to shorten the threads. Only the first foe takes the arrow hit. Each thread snaps for twice that damage. Recasting releases the group and requires new targets.': [
+      'Bind enemies with threads; move away to pull them. Abducted foes lose leadership auras and new ally healing. Threads deal damage when they snap. Tired shortens later binds.',
+      'Ata enemigos con hilos; aléjate para arrastrarlos. Los secuestrados pierden auras de liderazgo y nuevas curas de aliados. Los hilos hacen daño al romperse. El Cansancio acorta los vínculos posteriores.',
+    ],
+    'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy. The hawk must return before flying again.': [
+      'Send your hawk over obstacles. It also intercepts retreats and enemy healing. Manual and anti-healer hits inflict Dizzy. Three independent cooldowns; wait for the hawk to return.',
+      'Envía tu halcón por encima de obstáculos. También intercepta huidas y curas enemigas. Los ataques manuales y contra sanadores causan Mareo. Tres recargas independientes; espera su regreso.',
+    ],
+    'Pin one enemy in place. It can still attack, heal and cast, but Silver Thread cannot select it. Aiming at a captain or boss doubles recovery.': [
+      'Pin an enemy in place. It can still attack, heal and cast, but Silver Thread cannot bind it. Recovery doubles against captains and bosses.',
+      'Clava a un enemigo al suelo. Aún puede atacar, curar y usar habilidades, pero Hilo de plata no puede atarlo. La recarga se duplica contra capitanes y jefes.',
+    ],
+    'Arrow Volley: lead each foe separately. Spread arrows evenly around your target, starting with it, then the nearest foes. Up to three arrows per enemy. Recovers independently.': [
+      'Fire arrows ahead of moving enemies near your target. Spread them evenly, up to three arrows per enemy.',
+      'Dispara anticipando el movimiento de los enemigos cercanos al objetivo. Reparte las flechas por igual, hasta tres por enemigo.',
+    ],
+    'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second.': [
+      'Automatically treat one wounded ally or yourself over 5 s, with lingering healing. Tap even during cooldown to reserve the next treatment for yourself.',
+      'Cura automáticamente a un aliado herido o a ti mismo durante 5 s, con curación posterior. Toca incluso durante la recarga para reservarte la próxima cura.',
+    ],
+    'Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready.': [
+      'Treat yourself and wounded allies over 5 s, even through obstacles. Skip patients already in primary care; no lingering healing. No eligible patient, no cooldown.',
+      'Cúrate y trata a tus aliados heridos durante 5 s, incluso tras obstáculos. Excluye a quienes ya reciben tratamiento principal; sin curación posterior. Si nadie puede recibirla, no hay recarga.',
+    ],
+    'Move 30% faster and leave a decoy for enemies targeting you. Only your deliberate skill hits reveal you to each boss or captain you hit. Basic shots, automatic Hawk and allies are safe.': [
+      'Move 30% faster and leave a decoy for enemies targeting you. Deliberate skill hits reveal you to the captain or boss you hit; basic shots and automatic attacks are safe.',
+      'Muévete un 30 % más rápido y deja un señuelo para quienes te tienen como objetivo. Si golpeas con una habilidad a un capitán o jefe, te revelas ante él; los ataques básicos y automáticos no.',
+    ],
+    'Companion Rally: nearby allies follow your current target, move faster and speed up basic attacks.': [
+      'Direct nearby allies to your current target. They move and perform basic attacks faster; healing and survival take priority.',
+      'Dirige a los aliados cercanos hacia tu objetivo actual. Se mueven y atacan más rápido; la curación y la supervivencia tienen prioridad.',
+    ],
+    'The less HP the enemy has on impact, the harder the arrow hits. Damage peaks at 20% HP or less. Damage and healing already applied count even while the HP bar is moving.': [
+      'The lower the enemy’s actual HP when the arrow hits, the more damage it deals. Maximum damage at 20% HP or less.',
+      'Cuanta menos vida real tenga el enemigo al recibir la flecha, mayor será el daño. Daño máximo con un 20 % de vida o menos.',
+    ],
+    'Arrow Rain strikes over obstacles around your release point. Arrows hit whoever stands where they land. Each enemy can take one hit and one Slow stack per cast. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.': [
+      'Rain arrows around your release point, over obstacles. Each enemy can take one hit and one Slow stack. Move freely after release; no targets, no cooldown.',
+      'Lanza una lluvia de flechas a tu alrededor, incluso tras obstáculos. Cada enemigo puede recibir un impacto y un nivel de Lentitud. Muévete al disparar; sin objetivos no hay recarga.',
+    ],
+    'Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.': [
+      'Fire an arrow and leap back, pulling on taut Silver Threads. All threads snap on landing, even if blocked. You can still take damage.',
+      'Dispara una flecha y salta hacia atrás, tirando de los Hilos de plata tensos. Todos se rompen al caer, incluso si te bloquean. Aún puedes recibir daño.',
+    ],
+    'The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. The arrow ignores armor. Obstacles and successful blocks stop it. A blocker takes 25% of the damage for that hit.': [
+      'Fire through enemies, ignoring armor. Each later hit deals 70% of the previous one. Obstacles and blocks stop the arrow; the blocker takes 25% of its hit.',
+      'Dispara a través de los enemigos, ignorando su armadura. Cada impacto posterior inflige el 70 % del anterior. Obstáculos y bloqueos detienen la flecha; el defensor recibe el 25 % del impacto.',
+    ],
+    'Armorbreaker pierces one enemy and reduces its armor for the whole company, including pets. Repeated hits refresh the duration. The reduction never stacks.': [
+      'Reduce one enemy’s armor for everyone, including pets. Works on captains and bosses. Repeated hits refresh the effect without stacking.',
+      'Reduce la armadura de un enemigo para todos, incluidas las mascotas. Funciona contra capitanes y jefes. Los impactos sucesivos renuevan el efecto sin acumularse.',
+    ],
+    'Each automatic arrow that hits calls nearby allies to take turns attacking the same foe. Echoes of Life shares part of the HP actually restored by Field Treatment, including lingering ticks, with other wounded allies free of primary treatment. Party Heal does not echo.': [
+      'For a time, your basic shots call allies to attack. Field Treatment shares healing with other wounded allies. Last Breath saves you and each nearby ally once at 1 HP, then restores health.',
+      'Durante un tiempo, tus disparos básicos llaman a tus aliados al ataque. Cura de campaña comparte curación con otros heridos. Último aliento te salva a ti y a cada aliado cercano una vez con 1 PV y luego restaura vida.',
+    ],
+    'Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery.': [
+      'Send the hawk to reverse nearby leadership bonuses and hit enemies who start a special skill. It follows its target and chooses another if that target dies. Basic attacks are safe.',
+      'Envía el halcón para invertir las bonificaciones de liderazgo cercanas y golpear a los enemigos que inicien una habilidad. Sigue al objetivo y elige otro si muere. Los ataques básicos no provocan represalias.',
+    ],
+  };
+  function phoneSkillSummary(card, slot, charged, profile = null) {
+    const source = charged ? card.charge : card.tap;
     if (game.hero.class === 'mage' && slot === 7 && game.activeWaterball?.())
       return language === 'es'
-        ? 'Los chorros de agua saltan entre enemigos y causan Mareo cuando alcanzan a uno.'
-        : 'Water jets jump between enemies and inflict Dizzy on contact.';
+        ? 'Los chorros de agua saltan entre enemigos y causan Mareo. Un bloqueo desvía los impactos restantes al defensor.'
+        : 'Water jets jump between enemies and inflict Dizzy. A block redirects remaining hits to the blocker.';
+    const practical = phoneSkillPractical[source];
     if (practical) return practical[language === 'es' ? 1 : 0];
-    const localized = tr(text);
-    // Charged cards often repeat the form's name as a colon prefix.
-    const summary = charged && text.includes(':') && localized.includes(':')
-      ? localized.slice(localized.indexOf(':') + 1).trim() : localized;
+    const localized = tr(source);
+    // Strip only an actual repeated skill title, never an important qualifier
+    // such as "Fast dodgeable bolt:".
+    const prefix = profile?.name && profile.name + ':';
+    const translatedPrefix = profile?.name && tr(profile.name) + ':';
+    const summary = charged && prefix && source.startsWith(prefix) &&
+      translatedPrefix && localized.startsWith(translatedPrefix)
+        ? localized.slice(translatedPrefix.length).trim() : localized;
     return summary.charAt(0).toUpperCase() + summary.slice(1);
   }
   // Inline icons are the exact combat-overlay motifs, rasterized only while
@@ -10875,6 +11005,7 @@
     ['taunt', /\b(?:taunt(?:s|ed|ing)?|provocaci[oó]n)\b/giu],
     ['haste', /\b(?:haste|celeridad)\b/giu],
     ['ward', /\b(?:wards?|barreras?)\b/giu],
+    ['tired', /\b(?:tired|cansancio)\b/giu],
   ];
   function writePhoneSkillDescription(body, description) {
     body.replaceChildren();
@@ -10911,7 +11042,7 @@
     phoneSkillInspection = contact;
     phoneSkillPanel.root.dataset.skillForm = charged ? 'charged' : 'normal';
     phoneSkillPanel.title.textContent = tr(profile?.name || card.name);
-    writePhoneSkillDescription(phoneSkillPanel.body, phoneSkillSummary(card, slot, charged));
+    writePhoneSkillDescription(phoneSkillPanel.body, phoneSkillSummary(card, slot, charged, profile));
     phoneSkillPanel.root.hidden = false;
     button.classList.add('skill-inspected');
   }
@@ -12119,7 +12250,6 @@
       {
         paladin: { 2: 'SUN', 3: 'SHLD', 4: 'JUDGE' },
         mage: { 2: 'FROST', 3: 'STOP', 4: 'ARC' },
-        ranger: { 2: 'PIN', 3: 'HEAL', 4: 'HASTE' },
       }[h.class]?.[slot] || icons[i];
     const profile = PrototypeHeroPresentation.profile({
       class: h.class,
@@ -12150,6 +12280,10 @@
         'Arcane Cataclysm': 'CATAC.',
         'Hawk Interception': 'HAWK',
         'Pinning Volley': 'VOLLEY',
+        'Arrow Volley': 'VOLLEY',
+        'Vaulting Shot': 'VAULT',
+        'Armorbreaker': 'ARMOR',
+        'Countermand': 'COUNTER',
         'Party Heal': 'PARTY',
         'Companion Rally': 'RALLY',
         'Arrow Rain': 'RAIN',
@@ -12167,7 +12301,16 @@
       }[profile?.name] ||
       profile?.name?.split(' ').at(-1).slice(0, 6).toUpperCase() ||
       label;
-    b.firstChild.textContent = charged ? chargedLabel : label;
+    const rangerLabel = {
+      'Rapid Arrows': 'ARROWS', 'Silver Thread': 'THREAD',
+      'Pinning Shot': 'PIN', 'Shadow Pin': 'PIN',
+      'Self-Heal': 'HEAL', 'Field Treatment': 'HEAL',
+      'Movement Haste': 'HASTE', 'Shadow Step': 'DECOY',
+      'Arrow Volley': 'VOLLEY', 'Heartseeker': 'HEART',
+      'Repelling Shot': 'REPEL', 'Piercing Arrow': 'PIERCE',
+      'Hunter’s Salvo': 'SALVO', 'The Last Lesson': 'LESSON',
+    }[profile?.name] || label;
+    b.firstChild.textContent = charged ? chargedLabel : h.class === 'ranger' ? rangerLabel : label;
     const card = game.skillRevealed(slot) ? PrototypeSkillReference.card(game, slot) : null;
     const title =
       (language === 'es' ? 'Habilidad ' : 'Skill ') +
@@ -12175,7 +12318,7 @@
       ' · ' +
       form +
       (card
-        ? ' · ' + tr(profile?.name || card.name) + ' · ' + tr(charged ? card.charge : card.tap)
+        ? ' · ' + tr(profile?.name || card.name) + ' · ' + phoneSkillSummary(card, slot, charged, profile)
         : '') +
       (charged
         ? ' · ' +

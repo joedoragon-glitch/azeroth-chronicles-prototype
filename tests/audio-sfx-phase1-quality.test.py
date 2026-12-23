@@ -31,7 +31,7 @@ for key in all_ids:
         else:
             assert current==original,(key,'unrelated event contract changed')
 assert set(k for k,v in manifest['assets'].items() if v['kind']=='effect')==all_ids
-assert len([v for v in manifest['assets'].values() if v['kind']=='music'])==84
+assert len([v for v in manifest['assets'].values() if v['kind']=='music'])==85
 assert len([v for v in manifest['assets'].values() if v['kind']=='ambience'])==34
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()

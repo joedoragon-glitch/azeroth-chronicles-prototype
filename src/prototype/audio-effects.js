@@ -28,6 +28,91 @@
       end = Math.max(end, first + length);
     }
     switch (name) {
+      case 'bone':
+        // Dry joint, then a lighter pair of loose fragments.
+        for (const t of [0, 0.034, 0.109]) {
+          layer(t, 0.058, 3700, 1150, 0.087, 1.6);
+          layer(t, 0.083, 900 - t * 2600, 660 - t * 1800, 0.036);
+          layer(t, 0.105, 432 - t * 900, 254, 0.023);
+        }
+        break;
+      case 'drain':
+        layer(0, 0.6, 580, 107, 0.043, 0, 0.042);
+        layer(0.028, 0.54, 877, 160, 0.023, 0, 0.065);
+        layer(0.02, 0.5, 2700, 720, 0.084, 1.7, 0.09);
+        layer(0.26, 0.28, 160, 72, 0.039);
+        break;
+      case 'hoarfrost':
+        layer(0, 0.57, 1100, 6200, 0.117, 1.6, 0.075);
+        for (let j = 0; j < 7; j++) {
+          const t = j * 0.059,
+            f = [1490, 2230, 1780, 2940, 2420, 3190, 3580][j];
+          layer(t, 0.24, f * 1.04, f, 0.019);
+          layer(t, 0.067, 5300, 1370, 0.065, 1.5);
+        }
+        break;
+      case 'call':
+        for (const hz of [174, 261, 348]) layer(0, 0.56, hz * 0.65, hz, 0.026, 0, 0.064);
+        layer(0.12, 0.46, 2250, 600, 0.058, 1.5, 0.05);
+        break;
+      case 'command':
+        for (const t of [0, 0.117]) {
+          layer(t, 0.25, 245, 95, 0.068);
+          layer(t, 0.099, 3800, 820, 0.085, 1.6);
+          layer(t, 0.24, 738, 709, 0.013);
+        }
+        break;
+      case 'shove':
+        layer(0, 0.139, 700, 3600, 0.069, 2, 0.042);
+        layer(0.063, 0.2, 209, 75, 0.064);
+        layer(0.068, 0.11, 2700, 740, 0.084, 1.5);
+        break;
+      case 'bog':
+        layer(0, 0.38, 2300, 340, 0.085, 1.7, 0.018);
+        for (const t of [0, 0.066, 0.16, 0.264]) {
+          layer(t, 0.109, 95 + t * 160, 343 + t * 620, 0.043, 0, 0.01);
+          layer(t, 0.07, 2800, 670, 0.052, 1.4);
+        }
+        break;
+      case 'snap':
+        // Wet compression, paired tooth clicks and a short hollow thump.
+        layer(0, 0.125, 1650, 440, 0.074, 1.6);
+        layer(0.004, 0.156, 264, 83, 0.075);
+        for (const t of [0.008, 0.029]) {
+          layer(t, 0.052, 4240, 1630, 0.093, 1.8);
+          layer(t, 0.06, 810, 390, 0.032);
+        }
+        layer(0.049, 0.13, 470, 1340, 0.055, 1.4);
+        break;
+      case 'maul':
+        layer(0, 0.265, 193, 58, 0.097);
+        layer(0.007, 0.18, 338, 131, 0.044);
+        layer(0, 0.12, 3250, 540, 0.092, 1.8);
+        layer(0.043, 0.15, 520, 242, 0.026);
+        layer(0.072, 0.13, 970, 310, 0.047, 1.9);
+        break;
+      case 'chop':
+        layer(0, 0.18, 4200, 740, 0.11, 1.6);
+        layer(0.004, 0.22, 238, 78, 0.075);
+        for (const hz of [627, 1033, 1708]) layer(0.012, 0.34, hz * 1.06, hz, 0.016);
+        break;
+      case 'chain':
+        layer(0, 0.44, 3100, 410, 0.085, 1.7, 0.036);
+        layer(0.018, 0.28, 162, 72, 0.068);
+        for (const t of [0, 0.042, 0.106, 0.193]) {
+          layer(t, 0.12, 4200, 1080, 0.061, 1.6);
+          layer(t, 0.174, 1240 - t * 620, 1180 - t * 620, 0.017);
+          layer(t, 0.115, 2300, 2190, 0.011);
+        }
+        break;
+      case 'coins':
+        for (let j = 0; j < 5; j++) {
+          const hz = [1870, 2480, 1690, 2900, 2110][j],
+            t = j * j * 0.012;
+          layer(t, 0.21, hz * 1.015, hz, 0.019);
+          layer(t, 0.055, 5350, 2260, 0.044, 1.6);
+        }
+        break;
       case 'stone':
         layer(0, 0.38, 164, 64, 0.075);
         layer(0.007, 0.21, 265, 132, 0.031);
@@ -112,7 +197,7 @@
   const timbres = {
     wet: 'water',
     ash: 'ember',
-    bone: 'wood',
+    bone: 'bone',
     arrow: 'bow',
     root: 'roots',
     dust: 'wood',
@@ -368,12 +453,12 @@
         }[e.petFamily] || [54, 1100];
         const pair = {
           thorn: ['claw', 'roots'],
-          crypt: ['spirit', 'ice'],
-          mire: ['water', 'water'],
-          archive: ['water', 'water'],
+          crypt: ['bone', 'ice'],
+          mire: ['water', 'bog'],
+          archive: ['water', 'vortex'],
           ridge: ['steel', 'stone'],
-          mine: ['stone', 'stone'],
-          warlord: ['steel', 'ember'],
+          mine: ['shove', 'stone'],
+          warlord: ['steel', 'flight'],
           abyss: ['flight', 'vortex'],
           citadel: ['steel', 'ember'],
           cindermaw: ['ember', 'stone'],
@@ -382,7 +467,7 @@
         if (
           pair &&
           this.encounterGesture(
-            launch ? 'flight' : pair[slot === 2 ? 1 : 0],
+            launch ? 'flight' : !slot && e.petFamily === 'mire' ? 'snap' : pair[slot === 2 ? 1 : 0],
             launch ? 0.46 : skill ? 0.89 : 0.52,
             (0.93 + pitch / 260) * (launch ? 1.24 : slot === 2 ? 0.91 : skill ? 1.05 : 1.38),
           )
@@ -607,9 +692,11 @@
         )
           return;
         if (type === 'warning') {
-          if (now - this.lastWarning < 0.35) return;
-          this.lastWarning = now;
-          this.duck();
+          if (!this.claimCastWarning(now)) return;
+          if (!this.playSoundEvent('effect.warning', e) &&
+              !this.playSoundEvent('effect.enemyWindup', { ...e, dangerous: true }))
+            this.castIntake(now);
+          return;
         }
         if (kind === 'skillBlocked') {
           if (!this.allowSfx(kind, now, 0.1)) return;
@@ -637,12 +724,21 @@
           this.petFoley(now, e)
         )
           return;
-        if (e.actor === 'enemy' && type === 'melee')
+        if (e.actor === 'enemy' && type === 'melee') {
+          const voice =
+            e.weapon === 'jaws'
+              ? 'snap'
+              : e.species === 'ogre' && e.weapon === 'club'
+                ? 'maul'
+                : e.species === 'orc' && e.weapon === 'sword'
+                  ? 'chop'
+                  : null;
           this.encounterGesture(
-            timbres[e.material] || 'claw',
-            e.boss ? 0.76 : 0.48,
-            e.boss ? 0.86 : 1.28,
+            voice || timbres[e.material] || 'claw',
+            e.boss ? 0.76 : voice ? 0.62 : 0.48,
+            e.boss ? 0.86 : voice ? 1 : 1.28,
           );
+        }
         if (e.kind === 'soldierGuard') this.encounterGesture('ward', 0.72, 0.87);
         if (e.kind === 'charmHeritage') {
           const name = {
@@ -653,7 +749,7 @@
             goblin: 'wood',
             ogre: 'stone',
             orc: 'steel',
-            skeleton: 'wood',
+            skeleton: 'bone',
             crownguard: 'steel',
             ashbeast: 'ember',
           }[e.species];
@@ -907,7 +1003,7 @@
             n,
             now + i * 0.09,
             type === 'peace' ? 0.8 : 0.2,
-            type === 'warning' ? 0.08 : 0.035,
+            0.035,
             'sine',
             'effects',
           ),

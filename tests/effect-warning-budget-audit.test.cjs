@@ -89,13 +89,14 @@ assert(results.every((r) => Number.isFinite(r.fillMs + r.cueMs)));
 const g = new Campaign('developer', 'paladin', () => 0.9);
 const z = g.zone();
 z.props = []; z.buildings = []; z.npcs = []; z.nodes = [];
-Object.assign(g.hero, { x: 600, y: 900, hp: 50, maxHp: 1000,
+// Keep the cast outside Millhaven sanctuary, aligned with the crowded warning fixture.
+Object.assign(g.hero, { x: 1480, y: 1700, hp: 50, maxHp: 1000,
   skills: Array(8).fill(4), cd: Array(8).fill(0), order: null });
 g.s.mercyTime = 0;
 const target = g.makeEnemy({ species: 'goblin', name: 'Real spell target',
-  level: 1, hp: 100000, damage: 0, gold: 0, xp: 0 }, { x: 670, y: 900 });
+  level: 1, hp: 100000, damage: 0, gold: 0, xp: 0 }, { x: 1550, y: 1700 });
 z.enemies = [target];
-g.s.party = [g.unit('soldier', 580, 930)];
+g.s.party = [g.unit('soldier', 1460, 1730)];
 g.effects = [];
 assert(g.cast(1, target.id, false));
 const events = g.effects.splice(0);
@@ -103,8 +104,8 @@ const cue = Warnings.queue(events, g, []).find((e) =>
   e.type === 'heroSkill' && e.stage === 'cast');
 assert(cue, 'natural hero cast produced no queued identity');
 const art = createCanvas(WIDTH, HEIGHT);
-const ps = ({ x, y }) => ({ x: 450 + (x - 600) * 0.68 - (y - 900) * 0.3,
-  y: 315 + (x - 600) * 0.17 + (y - 900) * 0.3 });
+const ps = ({ x, y }) => ({ x: 450 + (x - 1480) * 0.68 - (y - 1700) * 0.3,
+  y: 315 + (x - 1480) * 0.17 + (y - 1700) * 0.3 });
 const original = JSON.stringify(g.snapshot());
 // Stage 5.2 Phase A: observe the SAME naturally released hero cue with the
 // existing presentation detail switch and reduced-motion preference. No new

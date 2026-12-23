@@ -67,13 +67,33 @@
   // A skill can use a different material from its caster's usual attacks.
   function releaseTimbre(d, g) {
     if (g.selfDefense || d.action === 'cover') return 'ward';
-    if (g.slowOnly) return 'ice';
-    if (g.sabotage || d.action === 'bind') return 'roots';
-    if (d.summon || ['howl', 'rally', 'frenzy', 'command'].includes(d.action)) return 'spirit';
+    if (d.skillId === 'boss/archive/0') return 'chain';
+    if (d.skillId === 'boss/mire/0') return 'snap';
+    if (d.skillId === 'boss/abyss/2') return 'flight';
+    if (d.skillId === 'captain/supply-highlands/1') return 'coins';
+    if (g.slowOnly || d.skillId === 'boss/crypt/4') return 'hoarfrost';
+    if (d.skillId === 'boss/crypt/1') return 'bone';
+    if (d.skillId === 'boss/crypt/3' || d.skillId === 'night/wraith/drain') return 'drain';
+    if (d.skillId === 'boss/mire/2' || d.skillId === 'captain/supply-march/2') return 'bog';
+    if (d.action === 'shove') return 'shove';
+    if (d.action === 'snare' || d.action === 'bind') {
+      if (d.material === 'wet') return 'bog';
+      if (d.material === 'bone') return 'bone';
+      if (d.material === 'ash') return 'ember';
+      return 'roots';
+    }
+    if (d.action === 'scatter') return 'call';
+    if (
+      d.action === 'rally' ||
+      d.action === 'command' ||
+      (d.summon && ['warlord', 'citadel', 'darklord'].includes(d.family))
+    )
+      return 'command';
+    if (g.sabotage) return 'roots';
+    if (d.summon || ['howl', 'frenzy'].includes(d.action)) return 'call';
     if (g.charge || ['dash', 'pivot', 'withdraw'].includes(d.action)) return 'flight';
     if (d.family === 'archive' && ['line', 'cone', 'circle'].includes(d.action)) return 'water';
     if (d.family === 'abyss' && g.index === 1) return 'vortex';
-    if (d.family === 'abyss' && g.index === 2) return 'stone';
     if (d.family === 'warlord' && g.index === 1) return 'ember';
     if (d.family === 'citadel' && g.index === 0) return 'steel';
     return (
@@ -81,7 +101,7 @@
         claw: 'claw',
         wet: 'water',
         ash: 'ember',
-        bone: 'wood',
+        bone: 'bone',
         arrow: 'bow',
         steel: 'steel',
         wood: 'wood',
@@ -96,6 +116,17 @@
     class Owner {
       enemySoundDecision(e) {
         return P.route(e);
+      }
+      claimCastWarning(now) {
+        // One sound across all simultaneous and staggered enemy casts.
+        if (now - this.lastWarning < 2) return false;
+        this.lastWarning = now;
+        this.lastEnemyDuck = now;
+        this.duck();
+        return true;
+      }
+      castIntake(now) {
+        this.noiseBurst(now, 0.36, 0.075, 'bandpass', 1550, 0.72, 'effects', 'fall');
       }
       enemyExpression(e) {
         if (
@@ -118,13 +149,7 @@
           important = ['boss', 'captain'].includes(e.tier) || d.signature,
           gap = e.stage === 'windup' ? 0.035 : e.stage === 'spawn' ? 0.09 : 0.045;
         if (!this.allowSfx('enemy:' + d.key + ':' + d.material, now, gap)) return;
-        if (warning) {
-          // Keep the critical warning priority/duck/throttle shared with legacy warnings.
-          if (now - this.lastWarning < 0.35) return;
-          this.lastWarning = now;
-          this.lastEnemyDuck = now;
-          this.duck();
-        }
+        if (warning && !d.cargo && !this.claimCastWarning(now)) return;
         if (
           important &&
           e.dangerous &&
@@ -182,13 +207,8 @@
           this.noiseBurst(now, movement ? 0.12 : 0.075, 0.025, 'bandpass', hz, 0.7);
           if (movement) this.sweep(high + 5, low, now, 0.14, 0.024, 'triangle');
         } else if (stage === 'windup') {
-          // Two short pitched pulses remain readable on phone speakers. Non-damage
-          // summon casting uses a rising material rustle without the danger motif.
-          if (warning) {
-            this.tone(76, now, 0.11, 0.062, 'sine', 'effects', 0.004);
-            this.tone(71, now + 0.095, 0.12, 0.05, 'sine', 'effects', 0.004);
-          }
-          this.noiseBurst(now, 0.09, warning ? 0.018 : 0.025, 'bandpass', hz, 0.8);
+          if (warning) this.castIntake(now);
+          else this.noiseBurst(now, 0.09, 0.025, 'bandpass', hz, 0.8);
         } else {
           this.noiseBurst(
             now,
@@ -274,6 +294,35 @@
       }
       enemyAccent(now, d, stage, variant = 'normal') {
         if (stage === 'release' && this.enemyGesture(now, d, variant)) return;
+        // Phase changes have no release. Keep the existing phase foundation
+        // and captain motif, with one local gesture for the transition.
+        if (stage === 'phase') {
+          const voice =
+            {
+              scramble: 'flight',
+              molt: 'bog',
+              howl: 'call',
+              carapace: 'ward',
+              overtime: 'command',
+            }[d.action] ||
+            {
+              arrow: 'command',
+              ash: 'ember',
+              steel: 'command',
+              dust: 'wood',
+              wet: 'bog',
+              stone: 'stone',
+              bone: 'bone',
+              claw: 'call',
+              spectral: 'spirit',
+            }[d.material];
+          if (voice)
+            this.encounterGesture?.(
+              voice,
+              d.accent ? 0.78 : 0.59,
+              0.76 + (personalities[d.personality] || 44) / 205,
+            );
+        }
         const release = stage === 'release',
           phase = stage === 'phase',
           impact = stage === 'impact',
