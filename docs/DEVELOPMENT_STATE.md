@@ -10,6 +10,8 @@ The owner retired automatic map walking. Navigate, the Captain’s route and wit
 
 ## 23 December 2026 — #999 Ranger playtest · dev.344 published
 
+The next round of changes will follow Ranger playtest feedback. Record the build and whether the run used a new or existing save when relevant. The Paladin, Mage and Rogue remain on hold until the Ranger review is complete.
+
 The Ranger has five normal and five charged buttons plus Companion Rally. Each ability has its own Journal entry, price and level. Columns control placement only. Silver Thread and Hawk Interception start learned. In rescue order, the following instructors offer individual lessons and raise the training ceiling for learned skills.
 
 | Instructor | New abilities | Ceiling | Equipment partner |
