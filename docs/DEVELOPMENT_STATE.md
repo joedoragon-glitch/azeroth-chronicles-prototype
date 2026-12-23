@@ -2,7 +2,7 @@
 
 ## 23 December 2026 — Phone skill sizing · dev.342 candidate
 
-Use the approved two-bar phone preview as the sizing reference. Both rows have eight fixed slots in skill order. Each button is 52 × 46 CSS pixels when space permits. Narrow screens compress columns without reflowing on unlock. Ready charged buttons retain gold and the accessible form name without a redundant subtitle. Timers and preparation feedback remain. Desktop controls and bilingual tactical names are unchanged. This supersedes the interleaved layout in #996.
+Use the approved two-bar phone preview as the sizing reference. Both rows have eight fixed slots in skill order. Each button is 52 × 46 CSS pixels when space permits. Narrow screens compress columns without reflowing on unlock. Ready charged buttons retain gold and the accessible form name without a redundant subtitle. Timers and preparation feedback remain. Desktop layout, controls and English labels are unchanged. Both layouts use the approved Spanish labels, including MERMA, ANULA, PEGAJ. and the Mage’s CHORRO / RIADA while Waterball is active. This supersedes the interleaved layout in #996.
 
 ## 23 December 2026 — Fixed phone skill positions · dev.341 published (#996)
 

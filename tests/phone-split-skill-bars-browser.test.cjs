@@ -516,7 +516,31 @@ const server = http.createServer((req, res) => {
     await page.getByRole('button', { name: /^Language/ }).click();
     await page.getByRole('button', { name: /^Español/ }).click();
     await page.evaluate(() => Prototype.closeMenu());
+    // Check the visible rows in slot order, including the temporary Waterball swap.
+    const spanishRows = {
+      paladin: ['GOLPE MERMA ESCUDO RETA SACRO CARGA ASALTO AMPARO', 'CRUZ CORTE EMPUJA PROVOCA ONDA IMPACTO VOTO BASTIÓN'],
+      mage: ['RAYO HIELO CORTA GRIETA ATRAE CARGA CADENA AGUA', 'ANCHO RÁFAGA CALLA RUPTURA EMPUJA DRENA RAYOS CATA'],
+      ranger: ['HILO CLAVA CURA SEÑUELO REMATE REPELE PERFORA MANDO', 'HALCÓN SALVA GRUPO ARENGA LLUVIA SALTO QUIEBRA ANULA'],
+      rogue: ['TILÍN FRENA CORTA DRENA PEGAJ. ROBA EMPUJA FINAL', 'JALEO MAREO CALLA CORO ZARZA RETRASA PÁNICO RISA'],
+    };
+    const readRows = () => page.evaluate(() => ['skill-', 'charged-skill-'].map(prefix =>
+      Array.from({ length: 8 }, (_, i) => document.getElementById(prefix + (i + 1)).firstChild.textContent).join(' ')));
+    for (const [cls, expected] of Object.entries(spanishRows)) {
+      await reset(cls, 0);
+      assert.deepEqual(await readRows(), expected);
+    }
     await reset('mage', 0);
+    await page.evaluate(() => {
+      const g = Prototype.game;
+      g._waterball = { hero: g.hero, zone: g.zoneId, until: g.s.time + 5 };
+      Prototype.updateHUD();
+    });
+    assert.deepEqual((await readRows()).map(row => row.split(' ')[6]), ['CHORRO', 'RIADA']);
+    await page.evaluate(() => {
+      Prototype.game._waterball = null;
+      Prototype.updateHUD();
+    });
+    assert.deepEqual(await readRows(), spanishRows.mage);
     assert((await page.locator('#charged-skill-2').getAttribute('aria-label')).includes('Cargada'));
     assert((await page.locator('#skill-2').getAttribute('aria-label')).includes('Normal'));
     const spanish = await page.locator('#charged-skill-2').boundingBox();
