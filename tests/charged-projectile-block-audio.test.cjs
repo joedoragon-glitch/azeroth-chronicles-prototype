@@ -4,7 +4,7 @@ const Campaign = require('../src/prototype/engine.js');
 const { completeFieldOpening } = require('./helpers/field-opening.cjs');
 
 // Read the resolved hit even on builds that animate the displayed HP separately.
-const hp = (g, unit) => g.targetHp ? g.targetHp(unit) : unit.hp;
+const hp = (g, unit) => g.targetHp(unit);
 function shot(cls, blocked) {
   const g = new Campaign('normal', cls, () => 0.9);
   completeFieldOpening(g);
@@ -18,7 +18,7 @@ function shot(cls, blocked) {
   zone.props = [];
   zone.enemies = [];
   // Part Two replaces the travelling beam with point-blank Arcane Compression.
-  const compression = cls === 'mage' && typeof g.arcaneCompressionAtRank === 'function';
+  const compression = cls === 'mage';
   const enemy = g.makeEnemy(
     { species: 'goblin', name: 'Charge contact', level: 5,
       hp: 100000, damage: 0, gold: 0, xp: 0 },
@@ -38,7 +38,7 @@ function shot(cls, blocked) {
     assert(!g.effects.slice(start).some(e => e.type === 'chargedImpact'));
     return;
   }
-  assert.equal(shots.length, cls === 'ranger' ? 3 : 1, cls + ' charged releases');
+  assert.equal(shots.length, 3, cls + ' charged releases');
   for (let t = 0; t < 3.5 && g.s.projectiles.length; t += 0.05) {
     g.s.time += 0.05;
     g.updateProjectiles(0.05);
@@ -50,8 +50,19 @@ function shot(cls, blocked) {
   assert.equal(events.filter(e => e.type === 'skillBlocked').length, blocked ? shots.length : 0);
   if (blocked) assert.equal(hp(g, enemy), before);
   else assert(hp(g, enemy) < before);
-  assert.equal(events.filter(e => e.type === 'chargedImpact').length, blocked ? 0 : 1,
-    cls + ' emits one success burst only on a landed finisher');
+  assert(!events.some(e => e.type === 'chargedImpact'));
+  const contact = contacts[0];
+  const visuals = require('../src/prototype/combat-visuals').queue([contact], g);
+  assert.equal(visuals.length, 1);
+  assert.equal(visuals[0].life, blocked ? 0.12 : 0.36);
+  class Audio {}
+  require('../src/prototype/audio-hero').install(Audio);
+  const audio = new Audio(), sounds = [];
+  Object.assign(audio, { ctx: { state: 'running', currentTime: 2 }, settings: {},
+    mixLevel: () => 1, voices: new Set(), allowSfx: () => true, playSoundEvent: () => false });
+  for (const key of ['tone', 'sweep', 'noiseBurst']) audio[key] = () => sounds.push(key);
+  audio.heroSkillEffect(contact);
+  assert.deepEqual(sounds, blocked ? ['noiseBurst'] : ['noiseBurst', 'tone']);
 }
 for (const cls of ['ranger', 'mage']) for (const blocked of [true, false]) shot(cls, blocked);
 console.log('PASS charged Ranger and Mage impacts, native Skill Block and success cues');

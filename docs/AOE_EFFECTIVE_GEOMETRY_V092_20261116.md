@@ -4,7 +4,7 @@
 
 **19 December 2026 · [combined draft #914](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/914).** The owner resumed the specialized boss work and combined it with #910 and #911 on main `3b41e4f8`. Stages 1–2 shipped through #908. Their implementation notes and earlier test runs below are history. The previous hold on this specific implementation in #941 and #896 is superseded. The broader audit stays under [#896](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/896). No class redesign, global balance change, merge or publication is authorized.
 
-**Integration.** Keep #965’s damage-at-impact semantics and #957’s current Mage forms if those branches are integrated. Neither branch is included here. Preserve current source changes and regenerate worker and sprite evidence from the resulting tree. Use #914 for current checks. Historical runs cannot certify a new integrated build.
+**22 December 2026 · #914.** The current base is published dev.323 at ac571d98, including #965 and #957. Directional volleys stay straight even from forts. Preserve warning reach as speed changes. Any future exception needs individual monster review. Keep aimed arcs separate and check occupants only at landing. #975 is canceled.
 
 ## Owner-approved outcome
 

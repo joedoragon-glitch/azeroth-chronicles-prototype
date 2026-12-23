@@ -1256,7 +1256,6 @@
           push({ ...e, x: e.fromX, y: e.fromY, stage: 'archer-release' }, 'heroSkill', 0.16, 4);
         else push(e, e.type, e.projectileVolley ? 0.16 : 0.7, 5);
       }
-      else if (e.type === 'chargedImpact') push(e, e.type, 0.3, 3);
     }
     // Only an opted-in developer recorder scans candidates.
     observer?.candidates(next, current);

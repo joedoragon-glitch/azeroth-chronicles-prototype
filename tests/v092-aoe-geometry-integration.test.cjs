@@ -250,6 +250,12 @@ for (const [key, oldRange] of Object.entries({
   for (const p of game.s.projectiles)
     close(p.speed * p.life, R.attacks.crypt[1].volleyReach,
       'real arrow travel equals the range projected by its warning');
+  for (const projectile of game.s.projectiles) {
+    const shot = { ...projectile };
+    game.prepareFortProjectile.call({ enemyFort: () => ({ id: 'fort' }) }, shot, e);
+    assert.equal(shot.rangedArc, false);
+    close(shot.speed * shot.life, 780, 'fort speed preserves straight warning reach');
+  }
   const lanes = FX.warningShapes(a, []);
   assert.equal(lanes.length, 3, 'all three lanes are warned');
   for (const lane of lanes)
@@ -271,6 +277,9 @@ for (const [key, oldRange] of Object.entries({
   supply.resolveAttack(captain);
   const [shot] = supply.s.projectiles;
   close(shot.speed * shot.life, 1008, 'tracking flight preserves the authored range');
+  supply.prepareFortProjectile.call({ enemyFort: () => ({ id: 'fort' }) }, shot, captain);
+  assert.equal(shot.rangedArc, false);
+  close(shot.speed * shot.life, 1008, 'fortified tracking shot stays within its warning');
 
   e = enemy('citadel');
   a = game.buildBossAttack(e, 0, game.hero, true).first;

@@ -31,11 +31,11 @@ function flight({ step, heroX = 325, wall = true, radius = 22, style = 'arrow' }
       style,
     },
   ];
-  const before = g.hero.hp;
+  const before = g.targetHp(g.hero);
   for (let elapsed = 0; elapsed < 1 && g.s.projectiles.length; elapsed += step)
     g.updateProjectiles(step);
   assert.equal(g.s.projectiles.length, 0);
-  return before - g.hero.hp;
+  return before - g.targetHp(g.hero);
 }
 for (const style of ['arrow', 'cargo', 'stone'])
   for (const radius of [6, 22, 34]) {
@@ -54,7 +54,7 @@ for (const style of ['arrow', 'cargo', 'stone'])
 // When a fast hostile shaft sweeps over two living actors in a single
 // simulation update, the nearer real contact must win. The hero is listed
 // first by combatTargets(), but that list is not physical shot ordering.
-function twoTargets(step, heroX, soldierX, protectedSoldier = false) {
+function twoTargets(step, heroX, soldierX, protectedSoldier = false, mortalShot = null, arc = null) {
   const g = new C('normal', 'mage', () => 0.73);
   const z = g.zone();
   g.s.mercyTime = 0;
@@ -79,15 +79,41 @@ function twoTargets(step, heroX, soldierX, protectedSoldier = false) {
     x: 300, y: 1500, dx: 1, dy: 0,
     speed: 1000, life: 1, damage: 80, hitRadius: 12, style: 'arrow',
   }];
-  // Compatible with the rolling HP candidate, which settles display HP later.
-  const hp = (unit) => g.targetHp ? g.targetHp(unit) : unit.hp;
+  if (arc) {
+    g.enemyFort = () => ({ id: 'launch' });
+    const shot = g.s.projectiles[0];
+    g.prepareFortProjectile(shot, enemy, g.hero);
+    assert(shot.rangedArc);
+    g.updateProjectiles(0.01);
+    if (arc === 'replace' || arc === 'dodge') g.hero.y += 90;
+    if (arc === 'replace') soldier.x = heroX;
+    if (arc === 'wall') z.props = [{ id: 'rock', x: 355, y: 1500, r: 10 }];
+  }
+  const hp = (unit) => g.targetHp(unit);
+  if (mortalShot) {
+    soldier.hpTarget = 0;
+    if (mortalShot === 'slow') g.s.projectiles[0].slow = 2;
+  }
   const heroHp = hp(g.hero), soldierHp = hp(soldier);
   for (let i = 0; i < 8 && g.s.projectiles.length; i++)
     g.updateProjectiles(step);
   assert.equal(g.s.projectiles.length, 0, 'single real contact consumes the shot');
-  return { heroLoss: heroHp - hp(g.hero), soldierLoss: soldierHp - hp(soldier) };
+  return { intercepted: g.effects.some(e => e.type === 'projectileImpact' && e.target === soldier.id), slowed: soldier.slow > 0 || soldier.dizzy > 0, heroLoss: heroHp - hp(g.hero), soldierLoss: soldierHp - hp(soldier) };
 }
 for (const dt of [0.04, 0.1]) {
+  const over = twoTargets(dt, 388, 342, false, null, 'over');
+  assert(over.heroLoss > 0 && !over.soldierLoss, 'arc passes above a front soldier');
+  const empty = twoTargets(dt, 388, 342, false, null, 'dodge');
+  assert(!empty.heroLoss && !empty.soldierLoss, 'empty landing misses');
+  const replacement = twoTargets(dt, 388, 342, false, null, 'replace');
+  assert(!replacement.heroLoss && replacement.soldierLoss > 0, 'current occupant takes the shot');
+  assert(twoTargets(dt, 388, 342, false, 'slow', 'replace').slowed);
+  assert(!twoTargets(dt, 388, 342, false, 'ordinary', 'replace').intercepted);
+  assert(!twoTargets(dt, 388, 342, false, null, 'wall').heroLoss, 'solid terrain blocks arcs');
+  const ordinary = twoTargets(dt, 388, 342, false, 'ordinary');
+  assert(ordinary.heroLoss > 0, 'ordinary shot skips mortally wounded front actor');
+  const control = twoTargets(dt, 388, 342, false, 'slow');
+  assert(control.slowed && control.heroLoss === 0, 'control lands on the mortally wounded front actor');
   const frontSoldier = twoTargets(dt, 388, 342);
   assert.equal(frontSoldier.heroLoss, 0,
     'rear hero cannot be hit through an unprotected front companion at ' + dt);

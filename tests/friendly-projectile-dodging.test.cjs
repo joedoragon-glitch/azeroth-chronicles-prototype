@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const C = require('../src/prototype/engine');
 const { completeFieldOpening } = require('./helpers/field-opening.cjs');
-const hpAtImpact = (g, e) => g.targetHp ? g.targetHp(e) : e.hp;
+const hpAtImpact = (g, e) => g.targetHp(e);
 function arena(cls = 'ranger', distance = 250) {
   const g = new C('normal', cls, () => 0.9);
   completeFieldOpening(g);
@@ -32,13 +32,13 @@ function fly(g, seconds = 3.5) {
     g.updateProjectiles(0.05);
   }
 }
-// Real cast paths: basics, pin/frost, focused shots, pierce and charged bolts/beams.
+// Real cast paths: basics, pin/frost, focused shots, pierce and charged arrows.
 for (const cls of ['mage', 'ranger'])
   for (const [slot, charged] of [
     // Skill 1 has its own homing, beam and Hawk coverage.
     ...(cls === 'ranger' ? [[1, false]] : []),
     [2, false],
-    ...(cls === 'mage' && C.prototype.arcaneCompressionAtRank ? [] : [[6, false], [6, true]]),
+    ...(cls === 'mage' ? [] : [[6, false], [6, true]]),
     ...(cls === 'ranger'
       ? [
           [7, false],

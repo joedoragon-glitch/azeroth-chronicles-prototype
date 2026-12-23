@@ -319,9 +319,10 @@
         // Speed up the same flight, preserving special-shot footprints and
         // warning reach rather than extending their range a second time.
         p.life = span / p.speed;
-        const end = target || { x: p.x + (p.dx || 0) * span, y: p.y + (p.dy || 0) * span };
-        p.rangedArc = !!fort || !this.rangedLine(p, end);
-        p.fortDistance = Math.max(1, target ? Math.hypot(target.x - p.x, target.y - p.y) : span);
+        // Directional lanes have no aimed landing point. Keep their entire
+        // warned path straight, including shots launched inside a fort.
+        p.rangedArc = !!target && (!!fort || !this.rangedLine(p, target));
+        p.fortDistance = Math.max(1, target ? Math.min(span, Math.hypot(target.x - p.x, target.y - p.y)) : span);
         // An arc has one fixed landing point. A dodged shot ends there rather
         // than skating along the floor for the remainder of its range budget.
         if (p.rangedArc) p.life = Math.min(p.life, p.fortDistance / p.speed);

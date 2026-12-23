@@ -1,10 +1,10 @@
 # SIBDLP Sound Library — registered effects and stage-differentiation review (16 Nov 2026)
 
-## Charged projectile feedback · 19 December 2026
+## Charged projectile feedback · 22 December 2026
 
-[Draft #914](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/914) supersedes the separate #910 branch. The engine still reports a blocked contact with `projectileImpact.landed === false`. It emits the extra `chargedImpact` audio and visual cue only for landed hero projectiles eligible for that burst. No recording or sound ID changed.
+In #914 each physical contact retains its existing projectileImpact feedback. Skill Block sets landed to false. Successful hits keep their normal impact. Joel retired the separate chargedImpact event on both outcomes, including the last Ranger arrow. This supersedes #910. Recorded assets are unchanged.
 
-The failed #910 test placed the target at (1650, 1700) inside the Greenwood river barrier. Cast admission queued an approach. No arrow had launched. The replacement uses a clear same-bank lane, completes the field opening and checks actual releases, native Skill Block, damage and emitted events. Delayed arrows aim on release. Mage Skill 6 on main fires a beam, while the separate #957 Arcane Compression form resolves directly. Neither cast admission nor visible HP animation proves contact.
+The failed #910 test placed the target at (1650, 1700) inside the Greenwood river barrier. Cast admission queued an approach. No arrow had launched. The replacement uses a clear same-bank lane, completes the field opening and checks actual releases, native Skill Block, damage and emitted events. Delayed arrows aim on release. Published #957 replaced the charged Mage Skill 6 beam with direct Arcane Compression. Check its damage and block without expecting a projectile. Neither cast admission nor visible HP animation proves contact.
 
 The November release notes below describe earlier checkpoints. #888 shipped through its own release. The sound design work under #877 is separate. Use #914 for current verification and release status.
 

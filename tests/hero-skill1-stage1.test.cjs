@@ -169,14 +169,14 @@ for (const rank of [1, 8]) {
   close(normal, 2);
   close(charge, 5);
   close(g.skillPreparationTime(1), 0.65);
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   assert(g.cast(1, e.id, false));
   const projectile = g.s.projectiles.find(p => p.source === 'hero' && p.slot === 1);
   assert(projectile);
   close(projectile.concussionSeconds, 1.5 + 0.2 * (rank - 1));
   assert(!g.concussionActive(e), 'no debuff at launch');
-  for (let i = 0; i < 20 && e.hp >= hp; i++) g.updateProjectiles(0.025);
-  assert(e.hp < hp, 'actual holy projectile contact');
+  for (let i = 0; i < 20 && g.targetHp(e) >= hp; i++) g.updateProjectiles(0.025);
+  assert(g.targetHp(e) < hp, 'actual holy projectile contact');
   assert(g.concussionActive(e), 'eligible contact inflicts Concussion');
   close(g._concussions.get(e).until - g.s.time, projectile.concussionSeconds);
   assert(!g.applyConcussion(e, 10, true), 'native grace prevents immediate reapplication');

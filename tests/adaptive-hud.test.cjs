@@ -57,8 +57,9 @@ assert.equal(scope.document.body.dataset.hudPressure, 'quiet');
 assert.equal(scope.document.body.dataset.hudLowHp, 'true');
 assert((elements.get('hero-stats').innerHTML || '').includes('LOW HP'), 'visible textual low-HP label');
 assert.equal(elements.get('skill-1').disabled, false, 'idle ATK is never disabled');
-for (const id of ['target-button','recall-button','skill-1','quick-items'])
+for (const id of ['target-button','recall-button','skill-1'])
   assert(elements.get(id).classList.contains('hud-concealed'), id + ' hidden in town');
+assert(!elements.has('quick-items') && !elements.has('health-potion'));
 assert.equal(elements.get('menu-button').hidden, false, 'Menu remains one tap away');
 g.hero.hp = 80;
 scope.Prototype.updateHUD();
@@ -124,6 +125,7 @@ hero.cd[0]=4;
 skill.onpointerdown(contact);
 skill.onpointerup(contact);
 assert.equal(api.queuedChargePresentation().length,1);
+assert(!run.elements.get('skill-1').classList.contains('charging'), 'queued normal has no charge cue');
 town();
 api.updateHUD();
 assert.equal(api.queuedChargePresentation().length,0);
@@ -135,6 +137,21 @@ assert(hidden('skill-1'));
 field();
 hero.order=null;
 hero.cd[0]=0;
+api.updateHUD();
+const downAt = now;
+skill.onpointerdown(contact);
+for (const ms of [0, 165, 299, 325, 349]) {
+  refresh(downAt + ms);
+  assert(!run.elements.get('skill-1').classList.contains('charging'), 'no charge cue at ' + ms + ' ms');
+}
+refresh(downAt + 350);
+assert(run.elements.get('skill-1').classList.contains('charging'), 'charge cue begins at hold selection');
+assert(Math.abs(api.chargePresentation().elapsed - 0.35) < 1e-8, 'preparation counts initial contact');
+skill.onpointerup(contact);
+assert(run.elements.get('skill-1').classList.contains('charging'), 'committed preparation remains visible');
+town();
+api.updateHUD();
+field();
 api.updateHUD();
 let casts=0;
 const cast=game.cast.bind(game);

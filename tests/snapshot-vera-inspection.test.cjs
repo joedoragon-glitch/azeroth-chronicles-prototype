@@ -82,9 +82,9 @@ for (const cls of ['paladin', 'mage', 'ranger'])
     assert(d(e, e.home) > 900);
     Object.assign(c.hero, c.safe(e.x + 50, e.y));
     c.s.mercyTime = 0;
-    const hp = e.hp;
+    const hp = c.targetHp(e);
     assert(c.damage(e, 10));
-    assert(e.hp < hp);
+    assert(c.targetHp(e) < hp);
     assert.deepEqual(e.cinderFightAnchor, { x: e.x, y: e.y });
     assert(c.tacticalRogueLeashAllows(e, c.hero, 700));
     const before = JSON.stringify(c.s),
@@ -127,6 +127,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
     // Original independent key, rewards/services, one same-ID captive.
     Object.assign(c.hero, c.safe(e.x + 40, e.y));
     assert(c.damage(e, 1e6));
+    c.rollHp(e, 5, true);
     assert(c.s.keys.cindermaw);
     const wait = { x: n.x, y: n.y };
     // Guard combat remains real; keep this rescue-position pilot alive.
@@ -175,24 +176,24 @@ for (const mode of ['normal', 'nightmare'])
       fortFactor = c.enemyFort(g) ? C.rules.balance.fortifications.incomingMultiplier : 1,
       mitigatedHit = 30 * fortFactor,
       shieldLoss = mitigatedHit * C.rules.cinderInspection.repairs.absorption;
-    const hp = g.hp;
+    const hp = c.targetHp(g);
     assert(c.damage(g, 30));
     console.log('VERA_FORTIFICATION_EQUIPMENT '+JSON.stringify({
       mode,form,fortified:!!c.enemyFort(g),species:g.species,type:g.type,
-      hpLost:hp-g.hp,equipmentLost:max-equipment.remaining,
+      hpLost:hp-c.targetHp(g),equipmentLost:max-equipment.remaining,
       expectedHpLost:mitigatedHit-shieldLoss,expectedEquipmentLoss:shieldLoss,
     }));
-    assert(Math.abs(hp - g.hp - (mitigatedHit - shieldLoss)) < 1e-7,
+    assert(Math.abs(hp - c.targetHp(g) - (mitigatedHit - shieldLoss)) < 1e-7,
       'real fortified/ordinary HP damage is mitigated before Vera equipment');
     assert(Math.abs(equipment.remaining - (max - shieldLoss)) < 1e-7,
       'Vera absorbs the correct share of the real post-fortification hit');
-    const wounded = g.hp,
+    const wounded = c.targetHp(g),
       depleted = equipment.remaining;
     c.s.time += 4;
     c.updateVeraFieldwork(4);
     assert(equipment.remaining > depleted, 'Vera must actually restore spent equipment');
     assert(equipment.remaining <= max);
-    assert.equal(g.hp, wounded);
+    assert.equal(c.targetHp(g), wounded);
     equipment.remaining = 0;
     const raw = JSON.stringify(c.s);
     const snap = c.snapshot();
@@ -203,9 +204,9 @@ for (const mode of ['normal', 'nightmare'])
     c.s.keys.cindermaw = true;
     assert(c.rescue('cindermaw'));
     assert(!g.veraEquipment);
-    const before = g.hp;
+    const before = c.targetHp(g);
     assert(c.damage(g, 20));
-    assert(Math.abs(before - g.hp - 20 * fortFactor) < 1e-7,
+    assert(Math.abs(before - c.targetHp(g) - 20 * fortFactor) < 1e-7,
       'liberation ends Vera equipment absorption but preserves native fortification defense');
   }
 console.log(
@@ -278,6 +279,7 @@ for (const mode of ['normal', 'nightmare'])
       c.hero.hp = 1;
       c.hero.immune = 0;
       c.hitParty(c.hero, 1e6, 0, e.id);
+      c.rollHp(c.hero, 0.1);
       assert.equal(c.s.statistics.deaths, 1);
       assert(!c.s.zones.crown.enemies.some((u) => u.veraEquipment));
       assert.equal(n.veraRepairUntil, undefined);

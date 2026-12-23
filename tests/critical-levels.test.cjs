@@ -7,16 +7,16 @@ const Levels = require('../src/prototype/critical-levels.js');
 const tuning = Levels.createTuning();
 assert.deepEqual(tuning.criticalLevels, undefined);
 assert.deepEqual(tuning.snapshot(), {
-  hero: 1, rogue: 2, companion: 1, world: 1,
+  hero: 3, rogue: 3, companion: 3, world: 3,
   modes: { nightmare: {}, developer: {} },
 });
 assert(Object.isFrozen(Levels.DEFAULT_LEVELS));
 assert(Object.isFrozen(Levels.ACTIONS));
 assert.equal(Crit.chanceFor('party'), 0.1);
-assert.equal(Crit.chanceFor('world'), 0.1);
+assert.equal(Crit.chanceFor('world'), 0.2);
 for (const group of Levels.GROUPS) {
   for (const mode of Levels.MODES)
-    assert.equal(tuning.getLevel(group, mode), group === 'rogue' ? 2 : 1);
+    assert.equal(tuning.getLevel(group, mode), 3);
   assert.equal(tuning.setLevel(group, 3), 3);
   assert.equal(tuning.getLevel(group), 3);
   assert.equal(tuning.setLevel(group, 1), 1);
@@ -114,12 +114,12 @@ assert.equal(Levels.ACTIONS['hero/rogue/auto'].group, 'rogue');
 assert.equal(Levels.ACTIONS['hero/rogue/4-charged'].lever, 'rogueHealAmount');
 assert.equal(Levels.ACTIONS['hero/rogue/5-charged'].lever, 'rogueWardStrength');
 assert.equal(Levels.ACTIONS['hero/rogue/8-charged'].lever, 'rogueHushDuration');
-assert.equal(Levels.createTuning().getLevel('rogue','normal'), 2);
-assert.equal(Levels.createTuning().getLevel('rogue','nightmare'), 2);
-assert.equal(Levels.createTuning().getLevel('rogue','developer'), 2);
-assert.equal(Levels.createTuning().getLevel('hero'), 1);
-assert.equal(Levels.createTuning().getLevel('companion'), 1);
-assert.equal(Levels.createTuning().getLevel('world'), 1);
+assert.equal(Levels.createTuning().getLevel('rogue','normal'), 3);
+assert.equal(Levels.createTuning().getLevel('rogue','nightmare'), 3);
+assert.equal(Levels.createTuning().getLevel('rogue','developer'), 3);
+assert.equal(Levels.createTuning().getLevel('hero'), 3);
+assert.equal(Levels.createTuning().getLevel('companion'), 3);
+assert.equal(Levels.createTuning().getLevel('world'), 3);
 assert.equal(tuning.setLevel('rogue', 3, 'nightmare'), 3);
 assert.equal(tuning.getLevel('hero','nightmare'), 2);
 assert.equal(tuning.getLevel('rogue','nightmare'), 3);

@@ -1,4 +1,5 @@
 'use strict';
+require('./helpers/legacy-skill-evasion.cjs')();
 // Native captain area ownership; only four authored single-release cones.
 // No changed warnings, footprint, recovery, AI target, guards or add spawns.
 const assert=require('node:assert/strict');
@@ -15,10 +16,10 @@ function arena(profile,index,extra={}){
  const g=new C('normal','paladin',()=>.99);completeFieldOpening(g);
  const z=g.zone();for(const k of ['props','buildings','npcs','enemies'])z[k]=[];
  g.s.time=30;g.s.mercyTime=0;g.s.party=[];
- Object.assign(g.hero,{x:1470,y:1700,hp:10000,maxHp:10000,immune:0});
+ Object.assign(g.hero,{x:570,y:1200,hp:10000,maxHp:10000,immune:0});
  const e=g.makeEnemy(
   {species:'orc',name:'Critical captain',level:4,hp:10000,damage:300,xp:0,gold:0},
-  {x:1400,y:1700});
+  {x:500,y:1200});
  Object.assign(e,{aggro:true,captain:true,roomCaptain:true,captainProfile:profile,
   specialCd:0,lastCaptainAttack:-1,...extra});
  z.enemies=[e];g.zone=()=>z;
@@ -55,16 +56,17 @@ for(const [profile,index] of plans){
   assert.equal(receipt.intensity,level);
   assert.equal(prior.timer,warning,'native warning untouched');
   assert.equal(prior.recovery,recovery,'native recovery untouched');
-  const before=10000-a.g.hero.hp,after=10000-b.g.hero.hp;
+  const before=10000-a.g.targetHp(a.g.hero),after=10000-b.g.targetHp(b.g.hero);
   assert(before>0,profile+' cone really contacted');
   assert(after>before,profile+' tier '+level+' enhances existing cone');
+  if(prior.slow)close(b.g.hero.dizzy-a.g.hero.dizzy,Levels.LEVERS.slowDuration.values[level-1],'critical cone extends Dizzy');
   assert.equal(a.g.s.projectiles.length,b.g.s.projectiles.length,'no extra projectiles');
   assert.equal(a.g.s.hazards.length,b.g.s.hazards.length,'no extra hazards');
  }
  const a=arena(profile,index),b=arena(profile,index),t=attach(b.g,3,.99);
  a.g.resolveAttack(a.e);b.g.resolveAttack(b.e);
  assert.equal(t.count(),1);
- close(a.g.hero.hp,b.g.hero.hp,'noncritical parity');
+ close(a.g.targetHp(a.g.hero),b.g.targetHp(b.g.hero),'noncritical parity');
  const c=arena(profile,index),cT=attach(c.g);
  c.e.telegraph=null;c.g.resolveAttack(c.e);
  assert.equal(cT.count(),0,'cancelled cone does not roll');
@@ -74,7 +76,7 @@ for(const [profile,index] of plans){
  a.g.hero.immune=2;b.g.hero.immune=2;
  a.g.resolveAttack(a.e);b.g.resolveAttack(b.e);
  assert.equal(t.count(),1,'released cone rolls even if damage immune');
- close(a.g.hero.hp,b.g.hero.hp,'immunity absolute');
+ close(a.g.targetHp(a.g.hero),b.g.targetHp(b.g.hero),'immunity absolute');
 }
 {
  const x=arena('supply-vale',2),t=attach(x.g);

@@ -33,13 +33,13 @@ function arena(family = null, form = 'normal') {
   return { g, e };
 }
 function impact(g, e) {
-  const before = e.hp;
+  const before = g.targetHp(e);
   assert(g.cast(1, e.id, true));
   for (let i = 0; i < 8 && g._heroSkillEffects.length; i++) {
     g.s.time += 0.025;
     g.advanceHeroSkillEffects(0.025);
   }
-  assert(e.hp < before, `legal hawk contact deals damage: ${e.family || e.species} ${JSON.stringify(g.effects.slice(-3))}`);
+  assert(g.targetHp(e) < before, `legal hawk contact deals damage: ${e.family || e.species} ${JSON.stringify(g.effects.slice(-3))}`);
 }
 for (const family of [null, 'thorn', 'abyss']) {
   const { g, e } = arena(family);
@@ -141,7 +141,7 @@ function reactiveRetreat(g, e) {
   g.hero.cd[0] = 2;
   g.hero.basicCd = .4;
   const oldTarget = g.s.heroTarget, order = g.hero.order, mp = g.hero.mp;
-  const before = e.hp;
+  const before = g.targetHp(e);
   assert(g.castReactiveHawk(), 'Hawk reacts despite tap/basic recovery');
   assert.equal(g.hero.cd[0], 2);
   assert.equal(g.hero.basicCd, .4);
@@ -155,7 +155,7 @@ function reactiveRetreat(g, e) {
     e.x += 2;
     g.advanceHeroSkillEffects(.025);
   }
-  assert(e.hp < before, 'moving retreat receives native Hawk contact');
+  assert(g.targetHp(e) < before, 'moving retreat receives native Hawk contact');
   assert(g.hawkRetreatLocked(e, 'regroup'));
   g.s.time += 8.49;
   assert(g.hawkRetreatLocked(e, 'regroup'), 'published rank-8 duration');
@@ -211,13 +211,13 @@ console.log('PASS reactive Hawk eligibility, native tick, input priority, indepe
   e.y = g.hero.y + g.heroSkillRange(1, true) - 1;
   assert(!g.blocked(e.x, e.y) && g.line(g.hero, e), 'legal near-range retreat fixture');
   assert(g.castReactiveHawk());
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   for (let i = 0; i < 60; i++) {
     g.s.time += 0.025;
     e.y += 16;
     g.advanceHeroSkillEffects(0.025);
   }
   assert.equal(g._heroSkillEffects.length, 0, 'finite path and lifetime');
-  assert.equal(e.hp, hp);
+  assert.equal(g.targetHp(e), hp);
   assert(!g.hawkRetreatLocked(e, 'regroup'), 'no contact, no suppression');
 }

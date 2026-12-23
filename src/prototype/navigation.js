@@ -1654,7 +1654,7 @@
         const guided = guide.length && e.thornGuideStep >= 0 && e.thornGuideStep < guide.length;
         const [x, y] = guided ? guide[e.thornGuideStep] : cfg.route[i];
         const before = { x: e.x, y: e.y };
-        this.follow(e, { x, y }, cfg.speed * (e.slow > 0 ? 0.5 : 1), dt, cfg.arrival, 'thorn-patrol');
+        this.follow(e, { x, y }, cfg.speed * (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1), dt, cfg.arrival, 'thorn-patrol');
         if (dist(before, e) > 0) this.recordThornTracks(e, before);
         if (dist(e, { x, y }) <= cfg.arrival + 1e-7) {
           if (guided) {

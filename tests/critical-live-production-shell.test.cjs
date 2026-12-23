@@ -10,16 +10,17 @@ for (const lang of ['en','es']) {
   assert(g._criticalPartyNative?.enabled, 'Party session active in saved PWA game');
   assert(g._criticalWorldNative?.enabled, 'World session active in saved PWA game');
   assert.deepEqual(Object.keys(g.s.criticalStreams).sort(), ['party','world']);
-  assert.equal(g._criticalPartyNative.criticalLevels().hero, 1);
-  assert.equal(g._criticalPartyNative.criticalLevels().companion, 1);
-  assert.equal(g._criticalWorldNative.criticalLevels().world, 1);
+  assert.equal(g._criticalPartyNative.criticalLevels().hero, 3);
+  assert.equal(g._criticalPartyNative.criticalLevels().companion, 3);
+  assert.equal(g._criticalWorldNative.criticalLevels().world, 3);
   const start={...g.s.criticalStreams};
   const hero=g._criticalPartyNative.release(g,'hero/paladin/auto','hero');
-  assert.equal(hero.intensity,1); assert.equal(hero.chance,.1);
+  assert.equal(hero.intensity,3); assert.equal(hero.chance,.1);
   assert.notEqual(g.s.criticalStreams.party,start.party);
   assert.equal(g.s.criticalStreams.world,start.world);
   const enemy=g._criticalWorldNative.release(g,'world/basic/melee','enemy-a');
-  assert.equal(enemy.intensity,1);
+  assert.equal(enemy.intensity,3);
+  assert.equal(enemy.chance,.2);
   assert.notEqual(g.s.criticalStreams.world,start.world);
   const snap=g.snapshot();
   assert.equal(snap.version,4);
@@ -40,4 +41,4 @@ assert(fresh._criticalPartyNative?.enabled&&fresh._criticalWorldNative?.enabled,
   'new player run has active criticals');
 assert.equal(Campaign.prototype._criticalPartyNative,undefined,
   'live shell must not patch isolated Campaign tests globally');
-console.log('PASS live production Party/World critical sessions, Level 1, v4 RNG resume and fresh starts');
+console.log('PASS live production Party/World critical sessions, Level 3, v4 RNG resume and fresh starts');

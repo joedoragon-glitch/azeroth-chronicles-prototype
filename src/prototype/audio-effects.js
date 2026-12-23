@@ -113,7 +113,7 @@
           ].includes(type)
         )
           return null;
-        if (type === 'charged' || type === 'chargedArea' || type === 'chargedImpact')
+        if (type === 'charged' || type === 'chargedArea')
           return e.class === 'paladin'
             ? 'holyBurst'
             : e.class === 'ranger'
