@@ -2272,10 +2272,10 @@
             Math.abs(Math.atan2(Math.sin(heading - facing),
               Math.cos(heading - facing))) <= def.halfAngle;
         };
-        const victims = this.zone().enemies
-          .filter(within)
-          .sort((a, b) => (a === target ? -1 : 0) - (b === target ? -1 : 0) ||
-            dist(a, u) - dist(b, u) || this.idOrder(a, b))
+        const candidates = this.zone().enemies.filter(within),
+          lineContact = def.shape === 'line' ? {} : null,
+          victims = (lineContact ? this.lineOrder(candidates, from, end) : candidates.sort((a, b) => (a === target ? -1 : 0) - (b === target ? -1 : 0) ||
+            dist(a, u) - dist(b, u) || this.idOrder(a, b)))
           .slice(0, def.cap);
         if (!victims.length || !this.companionReady(u, native ? 'skillNightCd' : 'skill3Cd', true)) return false;
         const key = native
@@ -2304,8 +2304,10 @@
           const hp = this.targetHp(e), knockbackReceipt = {};
           if (!this.damage(e, damage, u.id, { area: def.shape !== 'single', control: !!(def.slow || def.push),
             skillShape: def.shape === 'single' ? 'single' : 'area',
-            criticalExecution: receipt, knockbackReceipt }))
+            criticalExecution: receipt, knockbackReceipt, lineContact })) {
+            if (lineContact?.blocked) break;
             continue;
+          }
           landed++;
           actualDamage += Math.max(0, hp - this.targetHp(e));
           if (e.hp <= 0) continue;

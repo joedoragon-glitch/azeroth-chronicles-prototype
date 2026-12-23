@@ -176,7 +176,8 @@
             this.distanceToSegment(e, u, end) <= def.halfWidth
           );
         });
-        // Aim target first; deterministic cap prevents arena-wide boss damage.
+        if (def.shape === 'line') return this.lineOrder(candidates, u, end).slice(0, def.cap || 1);
+        // Other shapes aim target first; deterministic cap prevents arena-wide boss damage.
         return candidates
           .sort((a, b) => (a === target ? -1 : b === target ? 1 : this.idOrder(a, b)))
           .slice(0, def.cap || 1);
@@ -248,7 +249,8 @@
           });
         } else {
           const previousDirect = this.developerCompanionBeginDirect(u, def.name);
-          for (const e of targets) {
+          const lineContact = def.shape === 'line' ? {} : null;
+          for (const e of lineContact ? this.lineOrder(targets, u, target) : targets) {
             if (u.hp <= 0) break;
             const woundedBonus =
               def.woundedBonus && e.hp / e.maxHp <= def.woundedThreshold ? 1 + def.woundedBonus : 1;
@@ -262,12 +264,14 @@
                   'damage',
                 ),
                 u.id,
-                { area: def.shape !== 'target', control: !!def.slow,
+                { lineContact, area: def.shape !== 'target', control: !!def.slow,
                   skillShape: def.shape === 'target' ? 'single' : 'area',
                   criticalExecution: criticalReceipt },
               )
-            )
+            ) {
+              if (lineContact?.blocked) break;
               continue;
+            }
             hits++;
             if (def.slow)
               this.applyDizzy(

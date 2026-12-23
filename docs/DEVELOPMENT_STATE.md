@@ -2,6 +2,8 @@
 
 ## 23 December 2026 — Ranger #970 · dev.337 candidate
 
+**#970 candidate · 23 December 2026.** A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. See the [shared combat rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992).
+
 [Part Three](HERO_SKILLS_PART_THREE_20261219.md) integrates #992 on main. #975 remains canceled. Keep Rogue separate. No merge or publication authorized. Joel approved landing occupants for Rain, Shadow Pin during fatal drain and the three assisted targeting priorities. A successful block stops Piercing Arrow and the blocker takes 25% of that hit. Keep #967 deferred until after the rollout.
 
 ## 23 December 2026 — Enemy healing and Skill Block playtest · dev.336 published at f48f1422

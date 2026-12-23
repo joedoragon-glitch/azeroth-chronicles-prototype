@@ -1669,8 +1669,8 @@
     'Radiant Cross: two holy pulses along four arms; approaches the selected or nearest eligible enemy if needed':
       'Cruz radiante: dos pulsos sagrados en cuatro brazos; se acerca al enemigo elegible seleccionado o más cercano si es necesario',
     'Fire one narrow Arcane Beam': 'Lanza un rayo arcano estrecho',
-    'Wide Arcane Beam: hit every enemy along the broad line':
-      'Rayo arcano amplio: golpea a todos los enemigos en la línea ancha',
+    'Wide Arcane Beam: hit foes along a broad line until blocked':
+      'Rayo arcano amplio: golpea en una línea ancha hasta que alguien lo bloquee',
     'Fire one arrow. Nearby threads favor healers, then leaders, then the nearest foes. Move away to pull or approach to shorten the threads. Only the first foe takes the arrow hit. Each thread snaps for twice that damage. Recasting releases the group and requires new targets.':
       'Dispara una flecha. Los hilos adicionales dan prioridad a sanadores, luego a líderes y después a los enemigos más cercanos. Aléjate para arrastrarlos o acércate para acortar los hilos. Solo el primer enemigo recibe el flechazo. Cada hilo inflige el doble de ese daño al romperse. Si repites la habilidad, sueltas al grupo y debes elegir otros objetivos.',
     'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy. The hawk must return before flying again.':

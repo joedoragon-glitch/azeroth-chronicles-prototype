@@ -7567,7 +7567,8 @@
             hero = this.hero,
             zone = this.zoneId,
             deaths = this.s.statistics.deaths;
-          for (const unit of this.combatTargets(true)) {
+          const lineContact = {};
+          for (const unit of this.lineOrder(this.combatTargets(true), start, move)) {
             if (
               unit.hp <= 0 ||
               this.distanceToSegment(unit, start, move) > R.combatGeometry.lineHalfWidth ||
@@ -7584,7 +7585,7 @@
               0,
               e.id,
               false,
-              { shape: 'area', control: true, criticalExecution: criticalReceipt },
+              { lineContact, shape: 'area', control: true, criticalExecution: criticalReceipt },
             );
             if (
               this.hero !== hero ||
@@ -7594,6 +7595,7 @@
               this.s.challenge.gameOver
             )
               return;
+            if (lineContact.blocked) break;
             if (landed && unit.hp > 0 && this.clearSegment(unit, destination, 12))
               this.move(unit, destination, push(280), 0.42);
           }

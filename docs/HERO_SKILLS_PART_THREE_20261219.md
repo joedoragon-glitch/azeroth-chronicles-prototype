@@ -229,6 +229,8 @@ Run the Ranger integration check with rolling HP enabled. Inspect the final Jour
 
 ### Piercing Arrow and Skill Block · approved 23 December
 
+**#970 candidate · 23 December 2026.** A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. See the [shared combat rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992).
+
 A successful block prevents 75% of the damage at the current position in the line. The blocker takes 25% and protects everyone behind them. For a 1,000-point shot, a first-position block pays 250. A second-position block pays 175 after the first enemy takes 1,000. Never roll a second block or transfer the remainder. Critical hits retain their existing bypass. Armorbreaker is separate.
 
 ### Local integration evidence

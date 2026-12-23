@@ -62,7 +62,7 @@
         'Arcane Beam',
         'Automatic magic combo / narrow beam / wide beam',
         'Fire one narrow Arcane Beam',
-        'Wide Arcane Beam: hit every enemy along the broad line',
+        'Wide Arcane Beam: hit foes along a broad line until blocked',
       ],
       [
         'Frost Bolt',

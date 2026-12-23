@@ -1,5 +1,7 @@
 # Skill Block — player learning and presentation design contract
 
+**#970 candidate · 23 December 2026.** A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. See the [shared combat rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992).
+
 > **23 December 2026 · #992 playtest.** The current [Skill Block rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992) supersede the historical full-negation wording, examples and draft status below. A block prevents 75% of damage and all linked effects. Existing block probabilities remain unchanged, including the night bonus for active pets and Charmed monsters. Keep Blocked! / ¡Bloqueado! in both renderers.
 
 ## Historical November record

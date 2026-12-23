@@ -2,6 +2,8 @@
 
 ## Ranger Part Three · #970 under review
 
+**#970 candidate · 23 December 2026.** A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. See the [shared combat rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992).
+
 Use the [Ranger handoff](HERO_SKILLS_PART_THREE_20261219.md) for the eight pairs, treatment rules and shared combat dependencies. Keep #975 archived. Do not use its branch as a release base or assume its rehearsals verify main. Rogue remains separate.
 
 ## Leader Aura and armor · 20 December 2026

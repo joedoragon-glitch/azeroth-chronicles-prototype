@@ -79,8 +79,7 @@ game.resolveArea(boss, area);
 assert.equal(samples, 2, 'same boss AoE samples once per eligible companion');
 assert(game.targetHp(soldier) < sHp && !soldier.slow && !soldier.dizzy);
 assert(game.targetHp(archer) < aHp, 'second target independently took its blast hit');
-// Real Mage area owner: the charged Mage beam must keep its authored
-// footprint, but resolve a separate Block roll at every enemy contact.
+// Keep the real charged cast. The first blocker ends this beam.
 {
   const { completeFieldOpening } = require('./helpers/field-opening.cjs');
   const mage = new Campaign('normal', 'mage', () => 0.9);
@@ -112,11 +111,9 @@ assert(game.targetHp(archer) < aHp, 'second target independently took its blast 
     mage.s.time += 0.1;
     mage.advanceHeroSkillEffects(0.1);
   }
-  assert.equal(values.length, 0, 'all three legitimate AoE contacts rolled');
-  const losses = foes.map((foe, i) => before[i] - mage.targetHp(foe));
-  assert(losses[1] > 0);
-  near(losses[0], losses[1] * 0.25);
-  near(losses[2], losses[1] * 0.25);
+  assert.equal(values.length, 2);
+  assert(mage.targetHp(foes[0]) < before[0]);
+  assert.deepEqual(foes.slice(1).map(e => mage.targetHp(e)), before.slice(1));
 }
 
 // Block only the direct hit. Include wards, existing wounds and a lethal result.

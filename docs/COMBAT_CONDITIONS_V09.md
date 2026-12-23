@@ -260,6 +260,8 @@ Before claiming **v0.9 certified**, run the exact-head format/build/check/test g
 
 ## Skill Block — 23 December 2026 playtest in #992
 
+**#970 candidate · 23 December 2026.** Resolve each straight attack from the source outward. The first successful Skill Block leaves the blocker taking 25% of their own hit and ends that lane, including its linked effects. A charging attacker stops at contact. Each subsequent pass, parallel lane or separate projectile resolves independently. A miss or immunity alone does not count as a block. Cones, circles and Arrow Rain resolve per victim. Preserve critical bypass, existing eligibility and the separate Mage chain redirection rule.
+
 The merged Skill Block system does **not** change ordinary basic
 attacks, autoattack combo finishers, physical projectile collision, ground
 warning geometry, line-of-sight eligibility, immunity or Reversal. A legal

@@ -1928,6 +1928,7 @@
             f.endX = end.x;
             f.endY = end.y;
             f.visibleLength = visibleLength;
+            const contacts = [], lineContact = {};
             for (const e of this.zone().enemies) {
               if (
                 f.hitIds.includes(e.id) ||
@@ -1946,16 +1947,25 @@
                 !this.line(from, e)
               )
                 continue;
+              contacts.push(e);
+            }
+            for (const e of this.lineOrder(contacts, from, end)) {
               f.hitIds.push(e.id);
               if (
                 this.damage(e, f.damage * R.chargedSkills.first.mage.damage, 'hero', {
-                  area: true, skillShape: 'area', criticalExecution: f.criticalExecution,
+                  lineContact, area: true, skillShape: 'area', criticalExecution: f.criticalExecution,
                   encountersAtStart: f.encountersAtStart,
                 })
               )
                 f.hits++;
+              if (lineContact.blocked) {
+                const stop = Math.min(visibleLength, this.lineProgress(e, from, end));
+                end.x = from.x + ux * stop;
+                end.y = from.y + uy * stop;
+                break;
+              }
             }
-            if (f.traveled + 0.001 < range && f.elapsed < 1.5) return true;
+            if (!lineContact.blocked && f.traveled + 0.001 < range && f.elapsed < 1.5) return true;
             this.event('heroSkillArea', {
               actor: 'hero',
               class: 'mage',

@@ -935,7 +935,8 @@
                 m.targetId === 'hero' ? u === this.hero : u.id === m.targetId,
               )
             : this.combatTargets();
-        for (const unit of candidates) {
+        const lineContact = {};
+        for (const unit of this.lineOrder(candidates, before, e, 55)) {
           const key = unit === this.hero ? 'hero' : unit.id;
           if (
             unit.hp <= 0 ||
@@ -948,10 +949,15 @@
           if (m.cinderMotion === 'distraint') this.cinderStripTemporaryDefense(unit);
           this.hitParty(
             unit, this.worldBossEffect(m, this.weakenedEnemyDamage(e) * m.coefficient, 'damage'), 0, e.id,
+            false, m.cinderMotion === 'distraint' ? null : { lineContact, shape: 'area', criticalExecution: m.criticalExecution },
           );
           if (interrupted(this, hero, zone, deaths)) return;
+          if (lineContact.blocked) {
+            this.stopLineCharge(e, before, unit, 55);
+            break;
+          }
         }
-        if (dist(e, m.target) <= 8 || m.life <= 0) {
+        if (lineContact.blocked || dist(e, m.target) <= 8 || m.life <= 0) {
           e.motion = null;
           e.cd = m.recovery;
           if (m.cinderMotion === 'finisher') this.stopCinderDelegation(e);

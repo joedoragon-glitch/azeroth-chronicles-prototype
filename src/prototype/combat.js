@@ -1379,7 +1379,7 @@
         const blocked = !options?.automaticBasic && !options?.chainIntercept &&
           this.skillBlocks(e, options?.skillShape, { source, criticalExecution: options?.criticalExecution });
         if (blocked && options?.chainContact) options.chainContact.blocked = true;
-        if (blocked && options?.pierceContact) options.pierceContact.blocked = true;
+        if (blocked && options?.lineContact) options.lineContact.blocked = true;
         // A control contact can land without another hit, damage proc or reward.
         if (e.hpTarget === 0) return !blocked;
         // Released projectiles retain their Weaken factor; other hits sample at
@@ -1631,6 +1631,26 @@
         }
         return amount;
       }
+      // A lane resolves by progress along its axis, independent of roster or aim priority.
+      // For moving bodies use first contact with the swept circle, even on a long frame.
+      lineProgress(u, from, to, radius = 0) {
+        const dx = to.x - from.x, dy = to.y - from.y,
+          length = Math.hypot(dx, dy) || 1,
+          x = u.x - from.x, y = u.y - from.y,
+          along = (x * dx + y * dy) / length,
+          side = (x * dy - y * dx) / length;
+        return along - Math.sqrt(Math.max(0, radius * radius - side * side));
+      }
+      lineOrder(units, from, to, radius = 0) {
+        return units.slice().sort((a, b) =>
+          this.lineProgress(a, from, to, radius) - this.lineProgress(b, from, to, radius));
+      }
+      stopLineCharge(e, before, blocker, radius) {
+        const length = Math.hypot(e.x - before.x, e.y - before.y) || 1,
+          fraction = Math.max(0, Math.min(1, this.lineProgress(blocker, before, e, radius) / length));
+        e.x = before.x + (e.x - before.x) * fraction;
+        e.y = before.y + (e.y - before.y) * fraction;
+      }
       hitParty(u, amount, manaDrain = 0, rangedSourceId = null, alreadyMitigated = false,
         skillBlock = null, impactDamage = false) {
         if (skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = 0;
@@ -1639,6 +1659,7 @@
         const blocked = skillBlock?.alreadyBlocked || (skillBlock && this.skillBlocks(u, skillBlock.shape, {
           source: rangedSourceId, criticalExecution: skillBlock.criticalExecution,
         }));
+        if (blocked && skillBlock?.lineContact) skillBlock.lineContact.blocked = true;
         // Real two-second Endure window, class-only and never granted to pets.
         if (u === this.hero && u.class === 'rogue' && (u.rogueEndureUntil || 0) > this.s.time)
           return false;
@@ -1784,9 +1805,9 @@
           f.touched.push(e.id);
           const amount = p.damage * R.heroTactics.ranger.piercingArrow.retained ** f.hits;
           // A miss can continue. Only a successful Skill Block stops the shaft.
-          const pierceContact = { blocked: false };
+          const lineContact = { blocked: false };
           const landed = this.damage(e, amount, 'hero', {
-            piercing: true, pierceContact, pierceOrigin: f.origin, skillShape: 'single', rangedImpact: true,
+            piercing: true, lineContact, pierceOrigin: f.origin, skillShape: 'single', rangedImpact: true,
             projectileWeakenFactor: p.weakenAtRelease, criticalExecution: p.criticalExecution,
           });
           if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
@@ -1795,10 +1816,10 @@
           this.event('projectileImpact', {
             actor: 'hero', source: 'hero', class: 'ranger', slot: 7, style: 'arrow',
             effect: p.effect, piercing: true, charged: false, landed: !!landed, pierceIndex: f.hits,
-            blocked: pierceContact.blocked,
+            blocked: lineContact.blocked,
             target: e.id, x: e.x, y: e.y, directionX: p.dx, directionY: p.dy,
           });
-          if (pierceContact.blocked || f.hits >= f.cap) return false;
+          if (lineContact.blocked || f.hits >= f.cap) return false;
         }
         const end = point(step);
         if (!this.rangedSegment(from, end)) return false;
