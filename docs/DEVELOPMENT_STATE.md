@@ -4,7 +4,7 @@
 
 [Issue #615](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/615#issuecomment-7999246704) covers three reproduced simulation stalls. In [PR #1000](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1000), Cindermaw and Vera’s two assigned guards alert each other while she is held. The guards ignore their original pack and use bounded combat routing. Vera retains her equipment repairs. Broodscreen Roar prepares routes during its warning. Cindermaw reuses validated attack placements within a decision. See [Architecture](ARCHITECTURE.md) and `tests/crown-combat-routing.test.cjs`. These checks use scripted simulation. Owner device acceptance remains open. Approved for integration with #1001 in a single Pages release.
 
-## 23 December 2026 — #999 Ranger playtest · dev.344
+## 23 December 2026 — #999 Ranger playtest · dev.344 published
 
 The Ranger has five normal and five charged buttons plus Companion Rally. Each ability has its own Journal entry, price and level. Columns control placement only. Silver Thread and Hawk Interception start learned. In rescue order, the following instructors offer individual lessons and raise the training ceiling for learned skills.
 
@@ -543,7 +543,7 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 | Source | **dev.345 candidate** | #1000 with #999. |
 | Build/cache version | **`0.9.1+snapshot.dev.345`** | Dark Crown combat routing. |
 | Focused automation | **Per revision** | See #1000 and #1001 for simulation and input checks. Physical playtesting remains open. |
-| GitHub Pages publication | **dev.344** | Pages workflow 51447580057 succeeded at `5b153c43` (#999). |
+| GitHub Pages publication | **dev.344** | Live build.txt matched `5b153c43` after regenerating the offline fingerprints for #999. Installed device uptake is unverified. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
 | Renderer defect / remaining acceptance | **#841 unresolved; campaign-wide 20 FPS unverified** | [Highlands Pixi procedural-art exception and Canvas fallback](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-6719846749) is confirmed on a different dev.276 SHA, not certified repaired by Report (39). Keep the Canvas backup and recovery safeguards. |
