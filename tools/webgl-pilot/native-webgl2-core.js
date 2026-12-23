@@ -71,9 +71,9 @@
         rgb: [255, 221, 150], alpha: 0.12,
       }));
     if (hero) cmds.push({
-      kind: 'screenGlow', x: hero.x, y: hero.y, radius: 145,
+      kind: 'screenGlow', x: hero.x, y: hero.y, radius: region === 0 ? 122 : 145,
       rgb: region === 4 ? [215, 191, 231] : [235, 221, 184],
-      alpha: 0.18 * clamp(darkness, 0, 1)
+      alpha: (region === 0 ? 0.12 : 0.18) * clamp(darkness, 0, 1)
     });
     for (const lamp of lights.slice(0, 36)) {
       const carried = lamp.kind === 'carried-lantern',
@@ -85,11 +85,12 @@
       const y = carried || lamp.fixture === 'glass' ? lamp.y : lamp.y -
         (window ? 32 : fire ? 13 : 28);
       cmds.push({
-        kind: 'screenGlow', x: lamp.x, y, radius,
-        rgb: region === 1 ? [245, 208, 150] :
+        kind: 'screenGlow', x: lamp.x, y, radius: region === 0 ? radius * 1.28 : radius,
+        rgb: region === 0 ? [255, 177, 81] : region === 1 ? [245, 208, 150] :
           region === 4 ? [247, 194, 147] : [255, 207, 132],
         alpha: (window ? 0.27 : fire ? 0.30 :
-          lamp.fixture === 'glass' ? (lamp.alpha || 0.25) : 0.25) * clamp(darkness, 0, 1)
+          lamp.fixture === 'glass' ? (lamp.alpha || 0.25) * (region === 0 ? 1.65 : 1) :
+          region === 0 ? 0.39 : 0.25) * clamp(darkness, 0, 1)
       });
       if (carried) {
         cmds.push({
