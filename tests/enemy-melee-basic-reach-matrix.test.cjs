@@ -65,28 +65,28 @@ for (const role of categories) {
     const label = role.name + ' at ' + gap;
     const { g, e } = arena(role.attrs, gap);
     assert.equal(g.enemyMeleeBasicRange(e), reach, label + ' uses tuned melee floor');
-    const before = g.hero.hp;
+    const before = g.targetHp(g.hero);
     // Native combat frame: any allowed movement cannot itself cause a hit,
     // since the melee attack decision is made using pre-movement distance.
     g.updateEnemies(0.01);
-    assert.equal(g.hero.hp < before, gap <= reach, label + ' native melee contact');
+    assert.equal(g.targetHp(g.hero) < before, gap <= reach, label + ' native melee contact');
     cases++;
 
     // Independent withdrawal covering attack must preserve the same boundary.
     const withdraw = arena(role.attrs, gap);
     const w = withdraw.g, enemy = withdraw.e;
-    const hp = w.hero.hp;
+    const hp = w.targetHp(w.hero);
     const used = w.enemyWithdrawalAction(enemy, w.hero);
     if (gap <= reach) {
       assert(used, label + ' withdrawal melee admitted');
-      assert(w.hero.hp < hp, label + ' withdrawal melee actually damaged hero');
+      assert(w.targetHp(w.hero) < hp, label + ' withdrawal melee actually damaged hero');
     } else {
-      assert.equal(w.hero.hp, hp, label + ' withdrawal cannot melee past basic reach');
+      assert.equal(w.targetHp(w.hero), hp, label + ' withdrawal cannot melee past basic reach');
       if (!role.attrs.hybrid) assert.equal(used, false, label + ' withdrawal refused');
       else if (role.attrs.form === 'ringleader')
         assert.equal(used, false, label + ' hybrid melee stance cannot hit outside basic reach');
       else
-        assert(enemy.rangedAim, label + ' ordinary hybrid uses ranged aim beyond melee stance');
+        assert(!enemy.rangedAim && w.s.projectiles.some(p => p.sourceId === enemy.id), label + ' ordinary hybrid fires beyond melee stance');
     }
     cases++;
   }
@@ -97,9 +97,9 @@ const authoredReach = tuning.elite + 30;
 for (const gap of [authoredReach - 5, authoredReach + 5]) {
   const { g, e } = arena({ type: 'boss', family: 'crypt', meleeBasicRange: authoredReach }, gap);
   assert.equal(g.enemyMeleeBasicRange(e), authoredReach, 'longer authored boss basic preserved');
-  const before = g.hero.hp;
+  const before = g.targetHp(g.hero);
   g.updateEnemies(0.01);
-  assert.equal(g.hero.hp < before, gap <= authoredReach,
+  assert.equal(g.targetHp(g.hero) < before, gap <= authoredReach,
     'authored longer reach boss melee at ' + gap);
   cases++;
 }

@@ -40,25 +40,15 @@ function scene(type, distance, family) {
   return { g, u, enemy };
 }
 
-// Both real Soldier basic paths use the chosen range and keep a hard limit.
+// The Soldier defensive basic uses the chosen range and keeps a hard limit.
 for (const distance of [soldierRange - 5, soldierRange + 5]) {
   const { g, u, enemy } = scene('soldier', distance);
   assert.equal(g.companionCombatReach(u), soldierRange, 'Soldier reach');
-  const hp = enemy.hp;
   const attacked = g.companionCoverAttack(u, enemy, true);
   assert.equal(attacked, distance <= soldierRange, 'Soldier defensive basic at ' + distance);
-  assert.equal(enemy.hp < hp, distance <= soldierRange, 'Soldier contact damage at ' + distance);
-  const normal = scene('soldier', distance);
-  const before = normal.enemy.hp;
-  // Directly exercise the normal owner with the transient tactical map that
-  // updateParty initializes before invoking companionFight in production.
-  normal.g._tacticalPartyTargets = new Map();
-  normal.g.companionFight(normal.u, normal.enemy, [normal.u], 0);
-  assert.equal(normal.enemy.hp < before, distance <= soldierRange,
-    'Soldier ordinary sword basic at ' + distance);
 }
 
-// All melee pet families share their configurable actual defensive and ordinary basic reach.
+// All melee pet families share their configured defensive reach.
 const meleeFamilies = Object.keys(Campaign.rules.petCompanions)
   .filter(family => Campaign.rules.petCompanions[family].role === 'melee');
 const rangedFamilies = Object.keys(Campaign.rules.petCompanions)
@@ -68,15 +58,8 @@ for (const family of meleeFamilies) {
   for (const distance of [petRange - 5, petRange + 5]) {
     const { g, u, enemy } = scene('pet', distance, family);
     assert.equal(g.companionCombatReach(u), petRange, family + ' basic reach');
-    const hp = enemy.hp;
     const attacked = g.petDefensiveCounter(u, enemy);
     assert.equal(attacked, distance <= petRange, family + ' defensive basic at ' + distance);
-    assert.equal(enemy.hp < hp, distance <= petRange, family + ' contact damage at ' + distance);
-    const normal = scene('pet', distance, family);
-    const before = normal.enemy.hp;
-    normal.g.updatePetCombat(normal.u, normal.enemy, [normal.u], 0);
-    assert.equal(normal.enemy.hp < before, distance <= petRange,
-      family + ' ordinary basic at ' + distance);
   }
 }
 

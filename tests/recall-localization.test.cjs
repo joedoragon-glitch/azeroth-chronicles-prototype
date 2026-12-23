@@ -31,7 +31,7 @@ for (const message of messages) {
   assert(dictionary[message].length > 0 && dictionary[message] !== message,
     'Recall text has an actual Spanish translation: ' + message);
 }
-const tutorial = 'Recalled!\\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\\nPress Recall again to cancel early; the button shows when it is active.\\n\\nNext: build your first Barracks for FREE.';
+const tutorial = 'Recalled!\\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\\nPress Recall again to cancel early; the button shows when it is active.\\n\\nNext: your first Barracks.';
 assert(menus.includes(tutorial), 'updated tutorial uses the timed-Recall text');
 assert(app.includes("'" + tutorial + "':"), 'Spanish dictionary owns the updated tutorial key');
 assert(app.includes('¡Reagrupados!'), 'updated tutorial has Spanish authored text');

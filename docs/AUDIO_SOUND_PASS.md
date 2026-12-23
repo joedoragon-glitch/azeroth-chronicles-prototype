@@ -1,6 +1,6 @@
 # Soundtrack and sound identity — living creative reference
 
-## Combat sound and visual timing · [draft #969](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/969) · dev.324
+## Combat sound and visual timing · [#969](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/969) · dev.328 candidate
 
 ### Second artistic pass
 

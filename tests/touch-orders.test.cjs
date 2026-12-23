@@ -102,7 +102,7 @@ step(12);
 assert.equal(g.hero.order, null);
 assert(g.basicInReach(far));
 step(20);
-assert(far.hp < far.maxHp);
+assert(g.targetHp(far) < far.maxHp);
 const x = g.hero.x;
 far.x += 200;
 step(20);

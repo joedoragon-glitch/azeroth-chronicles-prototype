@@ -65,7 +65,7 @@ try {
       'Rogue receives same movement stacking');
     close(g.rogueSongBoon(ally,'quickstep').recovery, 0.16,
       'Skill 2 normal and charged recovery add');
-    assert(foe.slowStacks >= 2, 'two legal hostile Slow hits increase stack count');
+    assert(foe.slowStacks === 1 && foe.dizzyStacks === 1, 'the two forms apply distinct conditions');
     // Native Ranger Rally should not erase the song's contribution either.
     ally.rangerRallyZone = g.zoneId;
     ally.rangerRallyUntil = g.s.time + 5;
@@ -122,7 +122,7 @@ try {
     g.advanceRogueMending(0.5);
     assert(ally.hp > beforeHP, 'independent Mending ticks heal without duplicating grants');
     assert(g.tickRogueEnemyDot(foe,0.5), 'both hostile DoT budgets tick');
-    assert(foe.hp < foeHP, 'hostile DoT from both casts actually harms');
+    assert(g.targetHp(foe) < foeHP, 'hostile DoT from both casts actually harms');
     g.s.time = 8.1;
     close(g.rogueEnemyHealingFactor(foe), 0.55,
       'tap anti-heal expires while charged still suppresses');
@@ -163,7 +163,7 @@ try {
     ally.hp = 1000;
     ally.maxHp = 1000;
     assert(g.hitParty(ally,100,0,null,true), 'native strike contacts the warded ally');
-    close(ally.hp, 929.6,
+    close(g.targetHp(ally), 929.6,
       'native 20% ward and charged station 12% ward both mitigate one hit');
     g.s.time += 8.1;
     close(g.rogueStationProtection(ally).resistance, 0.50,

@@ -106,7 +106,8 @@ async function enterPlayableGame(page, hero = 'Paladin', developer = false) {
           };
         }),
       );
-      assert.equal(titleGeometry.length, (await page.locator('#title-continue').isVisible()) ? 5 : 4);
+      assert.equal(titleGeometry.length, (await page.locator('#title-continue').isVisible()) ? 6 : 5);
+      assert(await page.locator('#title-developer').isVisible());
       for (const item of titleGeometry) {
         assert(item.height >= 44 && item.font >= 15, JSON.stringify(item));
         assert(

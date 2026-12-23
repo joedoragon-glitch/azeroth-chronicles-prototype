@@ -173,7 +173,7 @@ assert.deepEqual(deferredBrowser.manualBrowser, ['tests/audio-browser.test.cjs']
 assert(!deferredBrowser.tests.includes('tests/audio-browser.test.cjs'),
   'a browser matrix is never triggered automatically');
 const helperCoverage = selectTests(['tests/helpers/native-fixture-contracts.cjs'], exists);
-for (const expected of ['native-fixture-contracts', 'ranger-max-range-goblin-response', 'class-passives'])
+for (const expected of ['ranger-max-range-goblin-response', 'class-passives'])
   assert(helperCoverage.tests.includes('tests/' + expected + '.test.cjs'));
 const classCoverage = selectTests(['src/prototype/hero-combat.js'], exists);
 for (const expected of ['class-passives', 'cooldown-only', 'hero-skill1-stage1'])

@@ -35,7 +35,7 @@
       cinderPatroller(e) {
         return isMinister(e) && this.zoneId === 'crown';
       }
-      veraCaptive(z = this.zone()) {
+      veraCaptive(z = this.liveZone()) {
         return z.npcs.find((n) => n.id === 'cage-cindermaw');
       }
       veraHeld() {
@@ -80,7 +80,7 @@
         if (!n || !this.veraHeld()) return true;
         if (dist(n, e) > cfg.waitForCaptive) return false;
         return (n.escortGuardIds || []).every((id) => {
-          const u = this.zone().enemies.find((a) => a.id === id);
+          const u = this.liveZone().enemies.find((a) => a.id === id);
           return !u || u.hp <= 0 || u.aggro || dist(u, e) <= cfg.waitForCaptive + 50;
         });
       }
@@ -171,7 +171,7 @@
           u.returning
         )
           return false;
-        const e = this.zone().enemies.find((a) => isMinister(a) && a.hp > 0 && !a.neutral);
+        const e = this.liveZone().enemies.find((a) => isMinister(a) && a.hp > 0 && !a.neutral);
         if (e && this.veraHeld()) {
           const captive = this.veraCaptive(),
             index = captive?.escortGuardIds?.indexOf(u.id) ?? 0,
@@ -196,7 +196,7 @@
       }
       updateVeraFieldwork(dt) {
         if (this.zoneId !== 'crown') return;
-        const z = this.zone(),
+        const z = this.liveZone(),
           n = this.veraCaptive(z),
           e = z.enemies.find((a) => isMinister(a) && a.hp > 0 && !a.neutral);
         if (
@@ -386,7 +386,7 @@
         if (!isMinister(e)) return previous.bossAttackWeights.call(this, e, target, allowRepeat);
         const plans = R.attacks.cindermaw,
           d = dist(e, target),
-          wounded = this.cinderAllies(e, 360).some((u) => u.hp < u.maxHp),
+          wounded = this.cinderAllies(e, 360).some((u) => this.targetHp(u) < u.maxHp),
           cap = this.bossSummonCap(e);
         return plans.map((p, i) => {
           if (this.magePlanSuppressed(e, p)) return 0;
@@ -484,7 +484,7 @@
       }
       damage(unit, amount, source = 'hero', options = null) {
         const protectedState = this.cinderProtection(unit),
-          before = unit?.hp,
+          before = unit && this.targetHp(unit),
           hero = this.hero,
           zone = this.zoneId,
           deaths = this.s.statistics.deaths,
@@ -495,7 +495,7 @@
             source,
             options,
           );
-        const lost = Math.max(0, (before || 0) - (unit?.hp || 0));
+        const lost = Math.max(0, (before || 0) - (unit ? this.targetHp(unit) : 0));
         if (!protectedState || !result || !lost || interrupted(this, hero, zone, deaths))
           return result;
         const { owner } = protectedState,
@@ -638,22 +638,21 @@
           if (!target || target.hp <= 0 || dist(target, a) > a.radius || !this.line(e, target))
             return;
           this.cinderCriticalAction(e, a);
-          const hp = target.hp;
+          const hp = this.targetHp(target);
           this.hitParty(
             target, this.worldBossEffect(a, this.weakenedEnemyDamage(e) * a.coefficient, 'damage'), 0, e.id,
           );
           if (interrupted(this, hero, zone, deaths) || !alive(e) || !e.aggro) return;
-          const actual = Math.max(0, hp - target.hp);
+          const actual = Math.max(0, hp - this.targetHp(target));
           if (!actual) return;
           const recipient = this.cinderAllies(e, a.allyRange)
-            .filter((u) => u.hp < u.maxHp)
+            .filter((u) => this.targetHp(u) < u.maxHp)
             .sort(
-              (u, v) => u.hp / u.maxHp - v.hp / v.maxHp || u.hp - v.hp || this.idOrder(u, v),
+              (u, v) => this.targetHp(u) / u.maxHp - this.targetHp(v) / v.maxHp || this.targetHp(u) - this.targetHp(v) || this.idOrder(u, v),
             )[0];
           if (recipient) {
-            const amount = Math.min(actual, recipient.maxHp - recipient.hp);
-            recipient.hp += amount;
-            this.event('heal', {
+            const amount = this.healHp(recipient, this.outgoingHeal(e, actual));
+            if (amount > 0) this.event('heal', {
               x: recipient.x,
               y: recipient.y,
               target: recipient.id,

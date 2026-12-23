@@ -66,7 +66,8 @@ module.exports = function canisterBoundaries() {
             hit,
             'actual warning agrees with expected contact',
           );
-          Object.assign(g.hero, point, { hp: 1e6, immune: 0 });
+          g.restoreFullHp(g.hero);
+          Object.assign(g.hero, point, { immune: 0 });
           e.telegraph = a;
           g.resolveAttack(e);
           const shots = [...g.s.projectiles];
@@ -75,7 +76,7 @@ module.exports = function canisterBoundaries() {
           for (let frame = 0; frame < 100 && g.s.projectiles.length; frame++)
             g.updateProjectiles(step);
           assert.equal(
-            g.hero.hp < 1e6,
+            g.targetHp(g.hero) < 1e6,
             hit,
             context + '/' + form + '/' + degrees + ' actual contact',
           );

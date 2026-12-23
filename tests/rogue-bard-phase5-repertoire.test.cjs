@@ -134,7 +134,7 @@ try {
   // receives the capped boost. No friend/enemy status enters a campaign save.
   g.hero.cd[3] = 0;
   unit.hp = Math.max(1, unit.hp - 25);
-  const beforeMend = unit.hp, beforeWither = foe.hp;
+  const beforeMend = unit.hp, beforeWither = g.targetHp(foe);
   assert.equal(g.cast(4,foe.id),true);
   assert(g.rogueSongBoon(unit,'mending')?.remainingHeal > 0);
   assert(g.rogueSongBoon(g.hero,'mending')?.remainingHeal > 0);
@@ -142,7 +142,7 @@ try {
   const heroBeforeMend = g.hero.hp;
   assert(g.rogueEnemyHealingFactor(foe) < 1);
   assert.equal(g.tickRogueEnemyDot(foe,0.5),true);
-  assert(foe.hp < beforeWither);
+  assert(g.targetHp(foe) < beforeWither);
   g.advanceRogueMending(0.5);
   assert(unit.hp > beforeMend);
   assert(g.hero.hp > heroBeforeMend, 'the original Mending heal also reaches Rogue');
@@ -151,9 +151,9 @@ try {
   // applies to the native critical chance source without changing the Rogue's.
   g.hero.cd[7] = 0;
   const chanceBefore = g.criticalPartyChance(unit.id), heroChance = g.criticalPartyChance('hero');
-  const hitBefore = foe.hp;
+  const hitBefore = g.targetHp(foe);
   assert.equal(g.cast(8,foe.id),true);
-  assert(foe.hp < hitBefore);
+  assert(g.targetHp(foe) < hitBefore);
   assert(Math.abs(g.criticalPartyChance(unit.id)-chanceBefore-0.08) < 1e-8);
   assert(Math.abs(g.criticalPartyChance('hero')-heroChance-0.08) < 1e-8,
     'Finale grants Rogue the same temporary critical chance as companions');
@@ -473,9 +473,9 @@ try {
     assert(campaign.cast(1,sample.foe.id));
     campaign.rogueCharmAttempt=()=>false;
     hero.basicCd=0;
-    const previous=sample.foe.hp;
+    const previous=sample.g.targetHp(sample.foe);
     assert(campaign.castRogueBasic(sample.foe.id));
-    const actual=previous-sample.foe.hp;
+    const actual=previous-sample.g.targetHp(sample.foe);
     const expected=(campaign.power()+12)*R.rogueHeroFoundation.basic.primaryMultiplier*1.15;
     assert(Math.abs(actual-expected)<1e-6,
       'Skill 1 heroine refrain actually increases her automatic basic hit');
@@ -530,13 +530,13 @@ try {
     const sample=fresh(), campaign=sample.g, hero=campaign.hero;
     hero.skills[6]=1;
     assert(campaign.cast(7,sample.foe.id));
-    const first=sample.foe.hp;
+    const first=sample.g.targetHp(sample.foe);
     assert(campaign.damage(sample.foe,100,'hero'));
-    const buffed=first-sample.foe.hp;
+    const buffed=first-sample.g.targetHp(sample.foe);
     campaign.s.time+=R.roguePerformances[7].tap.seconds+.1;
-    const second=sample.foe.hp;
+    const second=sample.g.targetHp(sample.foe);
     assert(campaign.damage(sample.foe,100,'hero'));
-    const unbuffed=second-sample.foe.hp;
+    const unbuffed=second-sample.g.targetHp(sample.foe);
     assert(Math.abs(buffed/unbuffed-1.15)<1e-6,
       'Skill 7 heroine damage multiplier applies in the shared damage resolver');
   }
@@ -546,12 +546,12 @@ try {
     const beforeChance=campaign.criticalPartyChance('hero');
     assert(campaign.cast(8,sample.foe.id));
     assert(Math.abs(campaign.criticalPartyChance('hero')-beforeChance-.08)<1e-8);
-    const first=sample.foe.hp;
+    const first=sample.g.targetHp(sample.foe);
     assert(campaign.damage(sample.foe,100,'hero'));
-    const special=first-sample.foe.hp;
-    const second=sample.foe.hp;
+    const special=first-sample.g.targetHp(sample.foe);
+    const second=sample.g.targetHp(sample.foe);
     assert(campaign.damage(sample.foe,100,'hero',{automaticBasic:true}));
-    const basic=second-sample.foe.hp;
+    const basic=second-sample.g.targetHp(sample.foe);
     assert(Math.abs(special/basic-1.12)<1e-6,
       'Skill 8 heroine bonus affects special hits but not automatic basics');
   }

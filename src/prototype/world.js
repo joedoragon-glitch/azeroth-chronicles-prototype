@@ -742,6 +742,17 @@
             );
             if (q) Object.assign(p, q);
           }
+          // The handoff plot predates these streets. Apply its original road
+          // clearance to the finished layout, once during scene composition.
+          for (const p of moving) {
+            if (p.regionalDistrict !== 'burned-hamlet-home' ||
+                this.distanceToRoad(walking, p) >= 60) continue;
+            const q = choose(p, p, (point) =>
+              this.distanceToRoad(walking, point) >= 60 && shoreClear(point, p) &&
+              !this.blocked(point.x, point.y, z.id, 24) &&
+              !z.props.some((other) => other !== p && dist(point, other) < 45));
+            if (q) Object.assign(p, q);
+          }
           for (const [j, row] of cfg.poppies.entries()) {
             const [x, y, form] = row,
               p = {
@@ -1123,6 +1134,12 @@
         }
       }
       crownAshCourtyard(z) {
+        // zone() also runs during enemy updates. Existing props need no placement
+        // checks. Read live IDs so incomplete saves still take the repair path.
+        if (
+          z.props.some((p) => p.id === 'crown-ash-courtyard-paving') &&
+          z.props.some((p) => p.id === 'crown-ash-courtyard-garden')
+        ) return;
         const homes = ['settlement-minor-0', 'settlement-minor-1'];
         if (!homes.every((id) => z.props.some((prop) => prop.id === id))) return;
         const lanes = { roads: [...z.roads, ...(z.footpaths || [])] };
@@ -3193,12 +3210,12 @@
       arenaRest() {
         if (this.s.mode !== 'arena') return false;
         this.clearTonic();
-        this.hero.hp = this.hero.maxHp;
+        this.restoreFullHp(this.hero);
         this.hero.mp = this.hero.maxMp;
-        this.hero.slow = 0;
+        this.clearControl(this.hero);
         this.hero.supportEffects = [];
         this.s.party.forEach((u) => {
-          u.hp = u.maxHp;
+          this.restoreFullHp(u);
           u.supportEffects = [];
           u.order = null;
         });

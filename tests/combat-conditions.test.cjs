@@ -35,33 +35,33 @@ for (const mode of ['normal', 'nightmare']) {
     slow: true,
     persistent: true,
   };
-  const before = hero.hp;
+  const before = game.targetHp(hero);
   game.resolveArea(boss, area);
-  assert.equal(hero.hp, before, 'immunity blocks boss area damage in ' + mode);
-  assert.equal(hero.slow, 0, 'immunity blocks boss area Slow in ' + mode);
+  assert.equal(game.targetHp(hero), before, 'immunity blocks boss area damage in ' + mode);
+  assert.equal((hero.dizzy || 0), 0, 'immunity blocks boss area Dizzy in ' + mode);
   assert.equal(game.s.hazards.length, 1, 'persistent patch still exists');
 
   const patch = game.s.hazards[0];
   patch.tick = 0;
   game.updateProjectiles(0.1);
-  assert.equal(hero.slow, 0, 'immunity blocks persistent hazard Slow');
-  assert.equal(hero.hp, before, 'immunity blocks persistent hazard damage');
+  assert.equal((hero.dizzy || 0), 0, 'immunity blocks persistent hazard Dizzy');
+  assert.equal(game.targetHp(hero), before, 'immunity blocks persistent hazard damage');
 
   hero.immune = 0;
-  hero.slow = 6;
+  hero.dizzy = 6;
   patch.tick = 0;
   game.updateProjectiles(0.1);
-  assert(hero.hp < before, 'a vulnerable actor takes normal hazard damage');
-  assert.equal(hero.slow, 6, 'a three-second hazard cannot shorten a six-second Slow');
+  assert(game.targetHp(hero) < before, 'a vulnerable actor takes normal hazard damage');
+  assert.equal((hero.dizzy || 0), 6, 'a three-second hazard cannot shorten a six-second Dizzy');
 
-  hero.slow = 0;
+  hero.dizzy = 0;
   patch.tick = 0;
   game.updateProjectiles(0.1);
-  assert.equal(hero.slow, 3.25, 'the authored hazard gains the universal quarter-second Slow bonus');
+  assert.equal((hero.dizzy || 0), 3.25, 'the authored hazard gains the universal quarter-second Dizzy bonus');
 
   assert(game.applySlow(hero, 7));
   assert(game.applySlow(hero, 2));
-  assert.equal(hero.slow, 7.25, 'Slow refresh retains the longest duration plus its hit bonus');
+  assert.equal(hero.slow, 7, 'Slow refresh retains the longest duration');
   assert.equal(game.applySlow(hero, -2), false, 'negative durations are rejected');
   assert.equal(game.applySlow(hero, NaN), false, 'non-finite durations are rejected');
 
@@ -70,8 +70,9 @@ for (const mode of ['normal', 'nightmare']) {
   fallen.slow = 0;
   game.s.party = [fallen];
   game.resolveArea(boss, { ...area, persistent: false });
+  game.rollHp(fallen, 0.1);
   assert.equal(fallen.hp, 0, 'lethal area damage still resolves');
-  assert.equal(fallen.slow, 0, 'a fallen companion does not retain a new Slow');
+  assert.equal(fallen.dizzy || 0, 0, 'a fallen companion does not retain Dizzy');
 }
 
 {
@@ -102,8 +103,8 @@ for (const mode of ['normal', 'nightmare']) {
   seal.cycle = 3;
   hero.slow = 0;
   game.updateTraps(0.1);
-  assert.equal(hero.slow, seal.slowSeconds + Campaign.rules.cooldownBalance.slowDurationBonusSeconds,
-    'unprotected trap seal also receives the shared Slow duration bonus');
+  assert.equal(hero.slow, seal.slowSeconds,
+    'unprotected trap seal applies its authored Slow duration');
 }
 
 {
@@ -119,9 +120,9 @@ for (const mode of ['normal', 'nightmare']) {
   boss.rogueDustCoverUntil = game.s.time + 1.65;
   assert.equal(game.tacticalDirectTargetable(boss), false, 'dust blocks direct targeting');
   assert.equal(game.damage(boss, 25), false, 'direct attacks respect dust cover');
-  const hp = boss.hp;
+  const hp = game.targetHp(boss);
   assert(game.damage(boss, 25, 'hero', { area: true }), 'area attacks still hit through dust');
-  assert(boss.hp < hp, 'dust cover is not invulnerability');
+  assert(game.targetHp(boss) < hp, 'dust cover is not invulnerability');
 }
 
 {
