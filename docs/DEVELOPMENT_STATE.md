@@ -1,8 +1,35 @@
 # Development state
 
-## 23 December 2026 — Dark Crown combat routing · dev.344 draft
+## 23 December 2026 — Dark Crown combat routing · dev.345
 
-[Issue #615](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/615#issuecomment-7999246704) covers three reproduced simulation stalls. In [PR #1000](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1000), Cindermaw and Vera’s two assigned guards alert each other while she is held. The guards ignore their original pack and use bounded combat routing. Vera retains her equipment repairs. Broodscreen Roar prepares routes during its warning. Cindermaw reuses validated attack placements within a decision. See [Architecture](ARCHITECTURE.md) and `tests/crown-combat-routing.test.cjs`. These checks use scripted simulation. Owner device acceptance remains open. Merge and publication are on hold.
+[Issue #615](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/615#issuecomment-7999246704) covers three reproduced simulation stalls. In [PR #1000](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1000), Cindermaw and Vera’s two assigned guards alert each other while she is held. The guards ignore their original pack and use bounded combat routing. Vera retains her equipment repairs. Broodscreen Roar prepares routes during its warning. Cindermaw reuses validated attack placements within a decision. See [Architecture](ARCHITECTURE.md) and `tests/crown-combat-routing.test.cjs`. These checks use scripted simulation. Owner device acceptance remains open. Approved for integration with #1001 in a single Pages release.
+
+## 23 December 2026 — #999 Ranger playtest · dev.344
+
+The Ranger has five normal and five charged buttons plus Companion Rally. Each ability has its own Journal entry, price and level. Columns control placement only. Silver Thread and Hawk Interception start learned. In rescue order, the following instructors offer individual lessons and raise the training ceiling for learned skills.
+
+| Instructor | New abilities | Ceiling | Equipment partner |
+| --- | --- | --- | --- |
+| Mira | Shadow Pin, Arrow Volley | 2 | Borin |
+| Sela | Field Treatment, Party Heal, Companion Rally | 3 | — |
+| Orin | Shadow Step, Vaulting Shot | 4 | Dara |
+| Lyss | Repelling Shot, Armorbreaker | 5 | Eren |
+| Tovan | The Last Lesson, Countermand | 6 | Vera |
+
+Field Treatment and Arrow Volley remain independently trained through level 6. Both are automatic and stay off the bars. Field Treatment uses existing triage without manual reservation. Arrow Volley fires on the next eligible basic shot, with its own eight-second base cooldown and three-arrow cap per target. It leaves Shadow Step intact. The Shadow Pin and Party Heal buttons share column two and retain independent shortcuts and cooldowns.
+
+Learning grants level 1. Players can catch up to their current ceiling. Former partners split the previous full cost, including 667 and 668 crowns for the two healing abilities. Rally costs 80 to learn and 920 through level 6. Tap for Rally, hold 350 ms for Recall and tap during Recall to cancel. Until Rally is learned, a tap recalls.
+
+Keep native combat IDs and cooldowns. Use skillLesson for navigation, skillLevel for displayed levels and skillFormRank for combat scaling across the original endpoints. Store independent levels in rangerLevels. Convert earlier v4 ranks upward to the next equivalent level, respecting priorRangerRanks on earlier drafts. Preserve previously acquired draft techniques.
+
+Bow and armor purchases grant stats immediately. Each associated technique has its own optional prepaid lesson at the matching instructor once both specialists are rescued. Claiming catches up to that region's purchased tier. Until then, keep the last claimed effect. Track Heartseeker, Piercing Arrow and Arrow Rain independently in rangerGearTraining.
+
+After training, bow I–IV gives basic shots up to 10/15/20/25% extra damage against wounded enemies. Bow II–IV adds a 20% chance while ready to fire Piercing Arrow at rank 1/4/8. Armor I–IV triggers Arrow Rain at rank 1/3/5/8 on Recall in combat or with three engaged enemies within 150 units. Proximity counts eligible enemies in any direction. Recall needs one eligible engaged enemy in the current rain radius (370–440 units). Both triggers share a cooldown. These numbers are experimental.
+
+Keep v4 slot IDs. The old rank in slot 5 stays stored and dormant. Instructors skip the retired lesson. The two triggered attacks reuse their old cooldown fields. On restore, refund the retired lesson once per Ranger save. Both abilities shared one purchase. The historical price is 400 crowns plus 80 times each prior rank, up to 2,640 crowns. The save retains the old rank and stores the unpaid balance in rangerRefundDue. Zero means paid. If gold would exceed the v4 limit, settle the rest as spending creates room. Refunds do not count as earned gold.
+
+Arena training was free. Direct v2 imports never paid for the v4 lesson. For older v4 saves already converted from v2, rank 1 was granted and there is no purchase history, so only ranks above 1 are valued as upgrades. Review balance and physical phone layout before adoption.
+
 
 ## 23 December 2026 — Regional atmosphere and terrain · dev.343 published
 
@@ -206,7 +233,7 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Audio default dev.302 (PR #928, merged and published):** Owner-approved fresh/missing music preference changes from 100% to 35%; Master remains 33%, other defaults unchanged, explicit saved values preserved. Comparative audit #49452696181 and final dev.302 focused/default/title/PWA checks (#49510616772, #49510616781, #49510616793) passed. Merged at `ece55b0b4a3dedb091068231fa0e50178e3bdf43`; [exact-main focused validation and Pages #49513807820](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49513807820) succeeded. [Audio acceptance](AUDIO_PLAYBACK.md) preserves residual phone Highlands balance and physical listening as nonblocking follow-ups; do not repeat the expansive matrix absent a new relevant defect. Includes earlier published NPE, sound menu, Hawk and Ranger releases and documentation-only #935. v0.9.2 remains a future milestone.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.343` — #997 at `5e54006d` via [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51368101788).
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.344` — #999 with regenerated fingerprints at `5b153c43` via [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51447580057).
 
 **Ranger procedural artwork dev.301 release (merged and published):** [PR #931](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/931) merged at `426cf216`; regular and crowned Ranger share the approved body, face, bow and equipment geometry. Native gallery, new-game menus, focused #49459073910, PWA #49459073861 and scene #49459073927 passed. Pixi #49459073831 passed 7/8; manual desktop Paladin switch timed out during software-WebGL regional preload, an unresolved acceptance gap with the same symptom previously documented in NPE. No new Ranger-specific functional or save blocker demonstrated; no renderer behavior, save format or combat changed. Owner authorized independent publication. Exact dev.301 main focused/build and Pages deployment passed in [exact-main focused validation and Pages #49509906317](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49509906317). The dedicated manual Pixi timing gap is not thereby certified fixed.
 
@@ -486,8 +513,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.344 -->
-**Current code/build version:** `0.9.1+snapshot.dev.344` — Dark Crown combat routing draft.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.345 -->
+**Current code/build version:** `0.9.1+snapshot.dev.345` — Dark Crown combat routing.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -513,10 +540,10 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.344 draft** | Dark Crown routing on 5e54006d (#997). |
-| Build/cache version | **`0.9.1+snapshot.dev.344`** | Dark Crown combat routing. |
-| Focused automation | **Per revision** | See the #615 follow-up PR for simulation checks. Gameplay CI is manual. |
-| GitHub Pages publication | **dev.343** | Pages workflow 51368101788 succeeded at `5e54006d` (#997). |
+| Source | **dev.345 candidate** | #1000 with #999. |
+| Build/cache version | **`0.9.1+snapshot.dev.345`** | Dark Crown combat routing. |
+| Focused automation | **Per revision** | See #1000 and #1001 for simulation and input checks. Physical playtesting remains open. |
+| GitHub Pages publication | **dev.344** | Pages workflow 51447580057 succeeded at `5b153c43` (#999). |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
 | Renderer defect / remaining acceptance | **#841 unresolved; campaign-wide 20 FPS unverified** | [Highlands Pixi procedural-art exception and Canvas fallback](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-6719846749) is confirmed on a different dev.276 SHA, not certified repaired by Report (39). Keep the Canvas backup and recovery safeguards. |

@@ -226,7 +226,8 @@
         skills: [1, 0, 0, 0, 0, 0, 0, 0],
         cd: Array(8).fill(0),
         chargedCd: Array(8).fill(0),
-        ...(heroClass === 'ranger' ? { hawkHealCd: 0, hawkRetreatCd: 0 } : {}),
+        ...(heroClass === 'ranger' ? { hawkHealCd: 0, hawkRetreatCd: 0, rangerGearTraining: { heart: 0, pierce: 0, rain: 0 },
+          rangerLevels: Object.fromEntries(R.rangerTraining.lessons.map(l => [l.id, l.teacher === 'start' ? 1 : 0])) } : {}),
         basicCd: 0,
         immune: 0,
         haste: 0,
@@ -2949,7 +2950,8 @@
         keep = new Set();
       for (const id of rescuedTeachers) {
         const catalog = this.teacherCatalog(id);
-        if (id === highestTeacher || catalog.learn.some((slot) => !this.hero.skills[slot - 1]))
+        if (id === highestTeacher || catalog.learn.some((slot) => !this.skillLevel(slot)) ||
+            this.prepaidLessons(id).length)
           keep.add(id);
       }
       const smithOrder = ['crypt', 'mine', 'abyss', 'cindermaw'],
@@ -5003,6 +5005,10 @@
       h.chargedCd = h.chargedCd.map((c, i) =>
         this.controlTick(h, 'hold' + i, c, heroSpecialRecovery, normal, false));
       if (h.class === 'ranger') {
+        if (h.rangerGearTraining.rain && !h.chargedCd[4] && !(this._rainScan > this.s.time)) {
+          this._rainScan = this.s.time + .2;
+          this.rangerGearRain();
+        }
         for (const key of ['hawkHealCd', 'hawkRetreatCd'])
           h[key] = this.controlTick(h, key, h[key] || 0, heroSpecialRecovery, normal, false);
       }
@@ -8185,8 +8191,8 @@
       const combatants = watchRetreats ? [] : null;
       const observe = this.hero.class === 'ranger' && !this.peace && this.hero.hp > 0;
       // At maximum rank a secondary can stand beyond the primary's 480 reach.
-      const leadRange = observe && this.hero.skills[1]
-        ? R.chargedSkills.second.ranger.range + this.arrowVolleySpec(this.hero.skills[1]).radius : 540;
+      const leadRange = observe && this.skillFormRank(2, true)
+        ? R.chargedSkills.second.ranger.range + this.arrowVolleySpec(this.skillFormRank(2, true)).radius : 540;
       if (observe) this._threadMotion ||= new WeakMap();
       let fighting = false;
       for (const e of [...z.enemies]) {

@@ -317,10 +317,29 @@
         this.event('expeditionRank', { rank: this.s.expeditionRank, family });
         return true;
       }
+      skillLesson(slot, charged = false) {
+        return this.hero.class === 'ranger' ? R.rangerTraining.forms[Number(!!charged)][slot] : slot;
+      }
+      skillLevel(id) {
+        return this.hero.class === 'ranger' ? this.hero.rangerLevels[id] || 0 : this.hero.skills[id - 1];
+      }
+      // Map six independent levels onto the original combat curve, including both endpoints.
+      rangerPowerRank(level) {
+        return level ? 1 + (level - 1) * 7 / 5 : 0;
+      }
+      skillFormRank(slot, charged = false) {
+        if (this.hero.class !== 'ranger') return this.hero.skills[slot - 1];
+        return this.rangerPowerRank(this.skillLevel(this.skillLesson(slot, charged)));
+      }
       teacherCatalog(family) {
-        return R.teachers[family] || null;
+        return (this.hero.class === 'ranger' ? R.rangerTraining.catalogs : R.teachers)[family] || null;
       }
       skillRevealed(slot) {
+        if (this.hero.class === 'ranger') {
+          const l = R.rangerTraining.byId[slot];
+          return !!l && (l.teacher === 'start' || !!this.skillLevel(slot) ||
+            !!this.s.rescued[l.teacher] || !!this.s.zones[this.boss(l.teacher).region]);
+        }
         const def = D.skills.find((s) => s[0] === slot);
         return (
           !!def &&
@@ -330,7 +349,20 @@
             !!this.s.zones[this.boss(def[4]).region])
         );
       }
+      trainRangerLesson(id, family, learning) {
+        const catalog = this.teacherCatalog(family), level = this.skillLevel(id);
+        if (this.hero.class !== 'ranger' || !this.s.rescued[family] ||
+            !catalog?.[learning ? 'learn' : 'train']?.includes(id) ||
+            learning !== (level === 0) || level >= catalog.maxRank ||
+            !this.spend(this.skillTrainingCost(id, level))) return false;
+        this.hero.rangerLevels[id] = level + 1;
+        const { slot, charged } = R.rangerTraining.byId[id];
+        if (slot === 2) this.s.companionCombatTraining = 2;
+        this.event(learning ? 'learning' : 'upgrade', { slot, charged, rank: level + 1 });
+        return true;
+      }
       learn(slot, family) {
+        if (this.hero.class === 'ranger') return this.trainRangerLesson(slot, family, true);
         const def = D.skills.find((s) => s[0] === slot),
           index = slot - 1;
         if (
@@ -360,6 +392,7 @@
         return true;
       }
       upgrade(slot, family) {
+        if (this.hero.class === 'ranger') return this.trainRangerLesson(slot, family, false);
         const def = D.skills.find((s) => s[0] === slot),
           rank = this.hero.skills[slot - 1],
           next = rank + 1;
@@ -686,6 +719,23 @@
           this.hero.legacyEquipped = true;
         } else this.hero.legacyEquipped = false;
         return this.hero.legacyEquipped ? 'legacy' : 'tier';
+      }
+      prepaidLessons(teacher) {
+        if (this.hero.class !== 'ranger' || !this.s.rescued[teacher]) return [];
+        const smith = Object.keys(R.rangerTraining.smithPartners)
+          .find(key => R.rangerTraining.smithPartners[key] === teacher);
+        if (!smith || !this.s.rescued[smith]) return [];
+        const tier = R.balance.equipment.tiers[smith], h = this.hero;
+        return ['heart', 'pierce', 'rain'].filter(key =>
+          (key !== 'pierce' || tier >= 2) &&
+          (key === 'rain' ? h.armorTier : h.weapon) >= tier &&
+          h.rangerGearTraining[key] < tier).map(key => ({ key, tier, smith }));
+      }
+      claimGearLesson(teacher, key) {
+        const lesson = this.prepaidLessons(teacher).find(l => l.key === key);
+        if (!lesson) return false;
+        this.hero.rangerGearTraining[key] = lesson.tier;
+        return true;
       }
       gear(family, slot, reforge = false) {
         const tier = R.balance.equipment.tiers[family];
