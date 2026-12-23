@@ -4999,6 +4999,10 @@
       h.chargedCd = h.chargedCd.map((c, i) =>
         this.controlTick(h, 'hold' + i, c, heroSpecialRecovery, normal, false));
       if (h.class === 'ranger') {
+        if (h.armorTier && !h.chargedCd[4] && !(this._rainScan > this.s.time)) {
+          this._rainScan = this.s.time + .2;
+          this.rangerGearRain();
+        }
         for (const key of ['hawkHealCd', 'hawkRetreatCd'])
           h[key] = this.controlTick(h, key, h[key] || 0, heroSpecialRecovery, normal, false);
       }

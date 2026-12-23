@@ -294,6 +294,7 @@
       // Existing Recall logic continues the protected withdrawal after
       // normal simulation safely resumes.
       this.s.recallActive = true;
+      if (this.hero.class === 'ranger') this.rangerGearRain(true);
       // Exceptional critical-freeze withdrawal is independent of the Recall
       // button, but must not inherit a stale prior manual Recall deadline.
       this.s.recallExpiresAt = this.s.time + R.companionRecall.durationSeconds;
@@ -3983,6 +3984,7 @@
           ? { zone: this.zoneId, ids: gathering.map((u) => u.id) }
           : null;
         this.s.recallActive = true;
+        if (this.hero.class === 'ranger') this.rangerGearRain(true);
         this.s.recallExpiresAt = this.s.time + R.companionRecall.durationSeconds;
         // Do not erase hero skill-approach or navigation. Recall belongs to
         // companion control; deliberate hero actions remain player-owned.

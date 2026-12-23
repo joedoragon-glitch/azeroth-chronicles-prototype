@@ -318,9 +318,13 @@
         return true;
       }
       teacherCatalog(family) {
-        return R.teachers[family] || null;
+        const catalog = R.teachers[family];
+        if (!catalog || this.hero.class !== 'ranger') return catalog || null;
+        const active = slot => slot !== 5;
+        return { ...catalog, learn: catalog.learn.filter(active), train: catalog.train.filter(active) };
       }
       skillRevealed(slot) {
+        if (this.hero.class === 'ranger' && slot === 5) return false;
         const def = D.skills.find((s) => s[0] === slot);
         return (
           !!def &&

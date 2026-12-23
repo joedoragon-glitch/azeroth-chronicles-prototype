@@ -780,13 +780,13 @@
           summary:
             'Rank ' +
             info.rank +
-            (info.rank === 8
+            (!info.tap ? '' : info.rank === 8
               ? ' · Maximum rank'
               : slot === 1
                 ? ' · Automatic basics, Tap and Charged use this rank.'
                 : ' · This rank applies to both the normal and charged forms.') +
             (slot === 1 ? ' · Self-taught from Rank 1; rescued specialists refine it.' : ''),
-          sections: [...skillSections(info, preferred), skillRecovery(g, slot)],
+          sections: [...skillSections(info, preferred), ...(info.tap ? [skillRecovery(g, slot)] : [])],
           note: info.note,
         },
         [
@@ -871,13 +871,13 @@
               : 'No further instructor available.'
             : rank
               ? 'Current rank → next rank' + (g.hero.class === 'ranger' ? ' · ' + info.role : '')
-              : 'Learn both forms at Rank 1.',
+              : info.tap ? 'Learn both forms at Rank 1.' : 'Armorbreaker · Rank 1',
           sections: rank
             ? SkillReference.changes(g, slot).map((block) => ({
                 ...block,
                 text: block.rows.length ? '' : 'No change at this rank.',
               }))
-            : [...skillSections(info), skillRecovery(g, slot)],
+            : [...skillSections(info), ...(info.tap ? [skillRecovery(g, slot)] : [])],
           note: rank
             ? 'Only the values that change are shown. Your cooldowns stay the same.' +
               (g.hero.class === 'ranger' && info.note ? '\n' + info.note : '')
@@ -964,7 +964,7 @@
     function skillBook(back = closeMenu) {
       const game = getGame(),
         choices = D.skills
-          .filter((s) => game.hero.skills[s[0] - 1] > 0)
+          .filter((s) => game.hero.skills[s[0] - 1] > 0 && !(game.hero.class === 'ranger' && s[0] === 5))
           .map((s) => {
             const slot = s[0],
               card = professionSkillCard(slot),
@@ -977,7 +977,8 @@
           });
       openMenu(
         'Skill journal',
-        'Choose a skill to see what it does, how long it takes to recover and what improves at the next rank.',
+        'Choose a skill to see what it does, how long it takes to recover and what improves at the next rank.' +
+          (game.hero.class === 'ranger' ? '\n' + rangerGearText(game.hero.legacyEquipped ? 0 : game.hero.weapon, game.hero.armorTier) : ''),
         [
           ...choices,
           action(
@@ -1292,6 +1293,23 @@
         { view: 'npc-service-catalog' },
       );
     }
+    function rangerGearText(weapon, armor) {
+      const es = getLanguage() === 'es', cfg = Campaign.rules.heroTactics.ranger.gear;
+      const lines = [];
+      if (weapon) {
+        const bonus = Math.round(100 * cfg.heartBonus[weapon]);
+        lines.push(es
+          ? `Buscacorazones · Tus ataques básicos hacen hasta un ${bonus} % más de daño si al enemigo le queda un 20 % de vida o menos.`
+          : `Heartseeker · Your basic shots hit harder as the enemy loses HP, up to ${bonus}% extra at 20% HP or less.`);
+        if (cfg.pierceRank[weapon]) lines.push(es
+          ? `Flecha perforante · Rango ${cfg.pierceRank[weapon]}. Si está lista, cada disparo básico tiene un 20 % de probabilidad de lanzar otra flecha que atraviesa enemigos e ignora su armadura.`
+          : `Piercing Arrow · Rank ${cfg.pierceRank[weapon]}. When ready, each basic shot has a 20% chance to fire an extra arrow through enemies, ignoring armor.`);
+      }
+      if (armor) lines.push(es
+        ? `Lluvia de flechas · Rango ${cfg.rainRank[armor]}. Cae a tu alrededor si te rodean tres enemigos o si llamas a tus compañeros en combate. Causa Lentitud.`
+        : `Arrow Rain · Rank ${cfg.rainRank[armor]}. Arrows rain down around you and inflict Slow when three enemies close in or you use Recall in combat.`);
+      return lines.join('\n');
+    }
     function smith(n, back = closeMenu) {
       const tier = Campaign.rules.balance.equipment.tiers[n.family],
         weapon = getGame().equipmentCost('weapon', tier),
@@ -1344,7 +1362,8 @@
               ' · +' +
               weaponBonus +
               ' power' +
-              (weaponOwned ? ' · one-time purchase already satisfied' : ''),
+              (weaponOwned ? ' · one-time purchase already satisfied' : '') +
+              (getGame().hero.class === 'ranger' ? '\n' + rangerGearText(tier, 0) : ''),
             weaponOwned || getGame().hero.gold < weapon,
           ),
           action(
@@ -1361,7 +1380,8 @@
               ' · +' +
               armorBonus +
               ' armor' +
-              (armorOwned ? ' · one-time purchase already satisfied' : ''),
+              (armorOwned ? ' · one-time purchase already satisfied' : '') +
+              (getGame().hero.class === 'ranger' ? '\n' + rangerGearText(0, tier) : ''),
             armorOwned || getGame().hero.gold < armor,
           ),
           { kind: 'section', label: 'Reforging' },

@@ -185,6 +185,11 @@
     8: "Last Laugh keeps ordinary enemies from using special skills. Bosses and captains are immune to this silence. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.",
   };
   function card(game, slot) {
+    if (game.hero.class === 'ranger') {
+      if (slot === 5) return null;
+      if (slot === 7) return { name: 'Armorbreaker', role: 'Armorbreaker',
+        tap: '', charge: skillCards.ranger[6][3], note: skillCards.ranger[6][4] };
+    }
     // Repertoire labels are working descriptions, not owner-final names.
     const experimental = {
       2: ['Lead Feet', 'Slow / Quickstep',
@@ -716,7 +721,7 @@
         }
       }
     }
-    return { ...c, rank, auto, tap, charge };
+    return { ...c, rank, auto, tap: cls === 'ranger' && slot === 7 ? null : tap, charge };
   }
   function number(value) {
     return String(Math.round((value + Number.EPSILON) * 100) / 100);
@@ -731,7 +736,7 @@
     if (rank < 1 || rank >= 8) return [];
     const before = describe(game, slot, rank),
       after = describe(game, slot, rank + 1);
-    return (slot === 1 ? ['auto', 'tap', 'charge'] : ['tap', 'charge']).map((form) => ({
+    return (slot === 1 ? ['auto', 'tap', 'charge'] : ['tap', 'charge']).filter(form => before[form]).map((form) => ({
       title: before[form].title,
       rows: after[form].metrics.flatMap((m) => {
         const old = before[form].metrics.find((p) => p.key === m.key);

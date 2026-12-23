@@ -9972,7 +9972,7 @@
         4: 'Shadow Step / Companion Rally',
         5: 'Heartseeker / Arrow Rain',
         6: 'Repelling Shot / Vaulting Shot',
-        7: 'Piercing Arrow / Armorbreaker',
+        7: 'Armorbreaker',
         8: 'The Last Lesson / Countermand',
       },
       rogue: {
@@ -11442,6 +11442,10 @@
     else if (actionId === 'help') help();
     else if (actionId.startsWith('skill')) {
       const slot = Number(actionId.slice(5));
+      if (game.hero.class === 'ranger') {
+        if (slot === 5) return;
+        if (slot === 7) return pressSkillBar(7, true);
+      }
       if (canChargeSlot(slot)) beginCharge(slot, 'keyboard');
       else game.cast(slot);
     }
@@ -11450,6 +11454,7 @@
     const actionId = input.actionFor(e.code);
     delete keys[actionId];
     if (actionId === 'target') releaseTargetPress('keyboard');
+    if (game?.hero.class === 'ranger' && ['skill5','skill7'].includes(actionId)) return;
     if (actionId?.startsWith('skill')) releaseCharge(Number(actionId.slice(5)), 'keyboard');
   });
   const joystick = $('joystick');
@@ -12346,6 +12351,16 @@
       i = slot - 1,
       rank = h.skills[i],
       b = $(charged ? 'charged-skill-' + slot : 'skill-' + slot);
+    const columns = h.class === 'ranger' ? PrototypeRules.heroTactics.ranger.gear.slots : null;
+    const column = columns ? columns.indexOf(slot) + 1 : slot;
+    const passive = !column || (columns && slot === 7 && !charged);
+    if (passive) {
+      b.style.setProperty('display', 'none', 'important');
+      b.disabled = true;
+      return;
+    }
+    if (b.disabled) b.style.removeProperty('display');
+    b.style.gridColumn = column;
     const forms = queuedCharges.forSlot(slot);
     for (const r of forms) syncQueuedInput(r);
     const backlog = forms.filter((r) => r.charged === charged),
@@ -12424,7 +12439,7 @@
             : !charged && h.class === 'ranger' && slot === 3 && game._reserveRangerHeal
               ? short('SELF', 'PARA MÍ')
               : platform.mode === 'desktop'
-                ? charged ? '' : input.key('skill' + slot)
+                ? charged && !(h.class === 'ranger' && slot === 7) ? '' : input.key('skill' + slot)
                 : '';
   }
   function updateHUD() {
@@ -12651,7 +12666,10 @@
         ? 'Squad concentrates on the hero’s current target'
         : 'Squad spreads across nearby threats';
     const columns = Math.max(1, ...h.skills.map((rank, i) => rank ? i + 1 : 0));
-    $('skills').style.setProperty?.('--skill-columns', columns);
+    $('skills').style.setProperty?.('--skill-columns', h.class === 'ranger'
+      ? Math.max(1, ...PrototypeRules.heroTactics.ranger.gear.slots.map((s,i) => h.skills[s-1] ? i+1 : 0))
+      : columns);
+    $('skills').classList.toggle('ranger-gear', h.class === 'ranger');
     for (let slot = 1; slot <= 8; slot++) {
       updateSkillBar(slot, false);
       updateSkillBar(slot, true);
