@@ -1400,8 +1400,8 @@
     'Weaken / frontal cleave': 'Debilitar / corte frontal',
     'Arrow combo / rapid triple': 'Combo de flechas / triple rápido',
     'Pin one enemy / volley around a target': 'Inmoviliza a un enemigo / descarga alrededor del objetivo',
-    'Companions inherit discipline bonuses and innate stat growth from the current and fallen hero classes, scaled by current hero level and Shared Training rank.':
-      'Los compañeros heredan las bonificaciones de disciplina y el crecimiento innato de las clases actual y caídas, según el nivel del personaje actual y el rango de Entrenamiento compartido.',
+    'Companions inherit discipline bonuses and innate stat growth from the current and fallen hero classes, scaled by current hero level and Shared Training rank. Only melee companions inherit Paladin basic block, including its base chance.':
+      'Los compañeros heredan las bonificaciones de disciplina y el crecimiento innato de las clases actual y caídas, según el nivel del personaje actual y el rango de Entrenamiento compartido. Solo los compañeros cuerpo a cuerpo heredan el bloqueo de ataques básicos del paladín, incluida su probabilidad inicial.',
   });
   Object.assign(spanishText, {
     'Choose a skill to preview its training.': 'Elige una habilidad para ver su entrenamiento.',
@@ -6348,12 +6348,16 @@
             p.paladin.hpPerLevel +
             ' PV y +' +
             p.paladin.armorEffectivenessPerLevel.toFixed(2).replace('.', ',') +
-            ' bloqueo/armadura por nivel'
+            ' eficacia de armadura/nivel. Bloqueo de básicos: ' +
+            Math.round(p.paladin.basicBlockBase * 100) + ' % (+' +
+            Math.round(p.paladin.basicBlockPerLevelGained * 100) + ' punto por nivel ganado)'
         : 'Fortitude · +' +
             p.paladin.hpPerLevel +
             ' HP; +' +
             p.paladin.armorEffectivenessPerLevel.toFixed(2) +
-            ' block/Armor per level';
+            ' armor effectiveness/level. Basic block: ' +
+            Math.round(p.paladin.basicBlockBase * 100) + '% (+' +
+            Math.round(p.paladin.basicBlockPerLevelGained * 100) + ' point per level gained)';
     if (heroClass === 'ranger')
       return es
         ? 'Agilidad · +' +
@@ -6701,7 +6705,11 @@
         sections: [
           {
             title: es ? 'Crecimiento de clase' : 'Class growth',
-            text: classGrowthLine(h.class),
+            text: classGrowthLine(h.class) + (h.class === 'paladin'
+              ? (es ? '\nBloqueo actual de básicos cuerpo a cuerpo y a distancia: ' :
+                '\nCurrent melee and ranged basic block: ') +
+                Math.round(game.basicBlockChance(h) * 100) + (es ? ' %' : '%')
+              : ''),
           },
           { title: es ? 'Atributos actuales' : 'Current stats', rows: stats },
         ],

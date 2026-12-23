@@ -189,6 +189,29 @@ assert.equal(
   a.effect(e);
   assert(calls.some((x) => x[0] === 'noise'));
 
+  // A staggered second cast and legacy marker cannot restore the old chime.
+  for (const loaded of [false, true]) {
+    const probe = listener();
+    const warning = { ...e, stage: 'windup' };
+    const heard = [];
+    probe.a.playSoundEvent = (key) => {
+      if (key !== 'effect.enemyWindup') return false;
+      heard.push(probe.a.ctx.currentTime);
+      return loaded;
+    };
+    probe.a.ctx.currentTime = 10;
+    probe.a.effect(warning);
+    probe.a.ctx.currentTime = 10.5;
+    probe.a.effect('warning');
+    probe.a.ctx.currentTime = 11.9;
+    probe.a.effect({ ...warning, actorId: 'second' });
+    probe.a.ctx.currentTime = 12;
+    probe.a.effect('warning');
+    assert.deepEqual(heard, [10, 12]);
+    assert.equal(probe.calls.filter(([key]) => key === 'duck').length, 2);
+    assert.equal(probe.calls.filter(([key]) => key === 'noise').length, loaded ? 0 : 2);
+    assert(!probe.calls.some(([key]) => key === 'tone'));
+  }
   const warm = listener();
   warm.a.playSoundEvent = () => true;
   warm.a.effect({ ...e });

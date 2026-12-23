@@ -122,12 +122,19 @@ try {
       def.cooldown, species + ' v4 cooldown persisted');
     // Personal mastery is saved, while every legitimate effect gets a small,
     // bounded potency gain without changing radius, target count or timers.
-    const tierDamage = [];
+    const tierDamage = [], rawDamage = [];
     for (const points of [0, 4, 10, 18]) {
       const tierGame = fresh(), tierAlly = ally(tierGame, species);
       const tierEnemy = foe(tierGame);
       tierGame.hero.skills[1] = 1;
       tierAlly.masteryPoints = points;
+      // Flat armor magnifies percentage differences on the remaining HP loss.
+      // Measure mastery at the damage call and still check real HP loss below.
+      const apply = tierGame.damage.bind(tierGame);
+      tierGame.damage = (victim, amount, source, ...args) => {
+        if (victim === tierEnemy && source === tierAlly.id) rawDamage.push(amount);
+        return apply(victim, amount, source, ...args);
+      };
       const before = tierGame.targetHp(tierEnemy);
       assert(tierGame.charmedSpeciesSpecial(tierAlly, tierEnemy, def),
         species + ' tier ' + points + ' legal hit');
@@ -140,7 +147,9 @@ try {
     }
     assert(tierDamage.every((n, i) => i === 0 || n >= tierDamage[i - 1]),
       species + ' mastery never weakens on-hit damage');
-    assert(tierDamage[3] <= tierDamage[0] * 1.13 + 0.01,
+    assert.equal(rawDamage.length, 4, species + ' one strike per mastery case');
+    assert(tierDamage[0] > 0, species + ' attack penetrates armor');
+    assert(rawDamage[3] <= rawDamage[0] * 1.13 + 0.01,
       species + ' mastery cannot inflate heritage damage excessively');
     if (def.slow) assert(e.slow > 0, species + ' real Slow on contact');
   }
@@ -167,16 +176,17 @@ try {
   assert(cone.targetHp(near) < near.maxHp);
   assert.equal(cone.targetHp(far), far.maxHp, 'cone excludes enemies behind caster');
   assert.equal(cone.targetHp(side), side.maxHp, 'cone excludes outside angle');
-  // A legal block still commits the cast and cooldown without a hit.
+  // Skill Block leaves a quarter of the same strike, with one damage cue and no linked effects.
   const blocked = fresh(), thrower = ally(blocked, 'goblin'), guarded = foe(blocked);
   blocked.s.skillBlockRngState = 1;
   const dust = R.balance.companions.charmHeritage.goblin;
   assert(blocked.charmedSpeciesSpecial(thrower, guarded, dust));
-  assert.equal(blocked.targetHp(guarded), guarded.maxHp);
+  assert.equal(guarded.maxHp - blocked.targetHp(guarded), (near.maxHp - cone.targetHp(near)) / 4);
   assert.equal(thrower.skill3Cd, dust.cooldown);
   assert(blocked.effects.some(e => e.type === 'skillBlocked'));
   assert(blocked.effects.some(e => e.type === 'charmHeritage'));
-  assert(!blocked.effects.some(e => e.type === 'hit'));
+  assert.equal(blocked.effects.filter(e => e.type === 'hit').length, 1);
+  assert.equal(blocked.effects.find(e => e.type === 'charmHeritage').hitCount, 0);
 
   const crowd = fresh(), wolf = ally(crowd, 'wolf'), victims = [
     foe(crowd, 1045, 1000), foe(crowd, 1045, 1020),
@@ -237,7 +247,7 @@ try {
     assert.equal(u.skill3Cd, 0, species + ' innate cannot consume heritage');
     assert(game.effects.some(x => x.type === 'charmHeritage' &&
       x.kind === 'native' && x.species === species));
-    if (species === 'wraith') assert(u.hp > u.maxHp - 20,
+    if (species === 'wraith') assert(game.targetHp(u) > u.maxHp - 20,
       'Soul Drain recovers real dealt damage');
     if (species === 'stalker') assert(u.x > 1000,
       'Shadow Pounce physically moves its Charmed owner');

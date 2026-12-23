@@ -1,0 +1,401 @@
+Video,Start,Group,Identity,Actor,Action,Observed events,Visual route,Audio route
+Roster,00:00.00,Melee,boss/thorn/basic,Thornfang,Basic melee,release impact,contact if landed,retained
+Roster,00:01.07,Melee,boss/crypt/basic,Lifebinder,Basic melee,release impact,contact if landed,bone
+Roster,00:02.13,Melee,boss/mire/basic,Mirejaw,Basic melee,release impact,contact if landed,retained
+Roster,00:03.19,Melee,boss/archive/basic,Drowned Keeper,Basic melee,release impact,contact if landed,retained
+Roster,00:04.25,Melee,boss/ridge/basic,Ridge Tyrant,Basic melee,release impact,contact if landed,retained
+Roster,00:05.32,Melee,boss/mine/basic,Stone Colossus,Basic melee,release impact,contact if landed,retained
+Roster,00:06.38,Melee,boss/warlord/basic,Ashen Warlord,Basic melee,release impact,contact if landed,retained
+Roster,00:07.44,Melee,boss/abyss/basic,Abyss Dragon,Basic melee,release impact,contact if landed,retained
+Roster,00:08.50,Melee,boss/citadel/basic,"Veyra, Ash Sentinel",Basic melee,release impact,contact if landed,retained
+Roster,00:09.57,Melee,boss/cindermaw/basic,Cindermaw,Basic melee,release impact,contact if landed,retained
+Roster,00:10.63,Melee,boss/darklord/basic,Dark Lord,Basic melee,release impact,contact if landed,retained
+Roster,00:11.69,Melee,captain/supply-vale/basic,Scornfang,Basic melee,release impact,contact if landed,retained
+Roster,00:12.75,Melee,captain/supply-march/basic,Direjaw,Basic melee,release impact,contact if landed,retained
+Roster,00:13.82,Melee,captain/supply-highlands/basic,Crag Tyrant,Basic melee,release impact,contact if landed,retained
+Roster,00:14.88,Melee,captain/supply-crown/basic,Dreadmaw,Basic melee,release impact,contact if landed,retained
+Roster,00:15.94,Melee,captain/frontier-overseer/basic,Cinder Warlord,Basic melee,release impact,contact if landed,retained
+Roster,00:17.00,Melee,enemy/archer/melee,Archer,Basic melee,release impact,contact if landed,retained
+Roster,00:18.07,Melee,enemy/ashbeast/melee,Ashbeast,Basic melee,release impact,contact if landed,retained
+Roster,00:19.13,Melee,enemy/crownguard/melee,Crownguard,Basic melee,release impact,contact if landed,retained
+Roster,00:20.19,Melee,enemy/goblin/melee,Goblin,Basic melee,release impact,contact if landed,retained
+Roster,00:21.25,Melee,enemy/mireling/melee,Mireling,Basic melee,release impact,contact if landed,retained
+Roster,00:22.32,Melee,enemy/ogre/melee,Ogre,Basic melee,release impact,contact if landed,retained
+Roster,00:23.38,Melee,enemy/orc/melee,Orc,Basic melee,release impact,contact if landed,retained
+Roster,00:24.44,Melee,enemy/reedbeast/melee,Reedbeast,Basic melee,release impact,contact if landed,retained
+Roster,00:25.50,Melee,enemy/skeleton/melee,Skeleton,Basic melee,release impact,contact if landed,retained
+Roster,00:26.57,Melee,enemy/stalker/melee,Stalker,Basic melee,release impact,contact if landed,retained
+Roster,00:27.63,Melee,enemy/wolf/melee,Wolf,Basic melee,release impact,contact if landed,retained
+Roster,00:28.69,Melee,enemy/wraith/melee,Wraith,Basic melee,release impact,contact if landed,retained
+Roster,00:29.75,Ranged,projectile/goblin/stone,Goblin,Stone  /  Basic attack,release impact,contact if landed,retained
+Roster,00:31.75,Ranged,projectile/skeleton/arrow,Skeleton,Arrow  /  Basic attack,release impact,contact if landed,retained
+Roster,00:33.75,Ranged,projectile/reedbeast/spit,Reedbeast,Spit  /  Basic attack,release impact,contact if landed,retained
+Roster,00:35.75,Ranged,projectile/mireling/spit,Mireling,Spit  /  Basic attack,release impact,contact if landed,retained
+Roster,00:37.75,Ranged,projectile/ogre/stone,Ogre,Stone  /  Basic attack,release impact,contact if landed,retained
+Roster,00:39.75,Ranged,projectile/orc/axe,Orc,Axe  /  Basic attack,release impact,contact if landed,retained
+Roster,00:41.75,Ranged,projectile/ashbeast/cinder,Ashbeast,Cinder  /  Basic attack,release impact,contact if landed,retained
+Roster,00:43.75,Ranged,projectile/archer/arrow,Archer,Arrow  /  Basic attack,release impact,contact if landed,retained
+Roster,00:45.75,Ranged,projectile/ashbeast/arrow,Ashbeast,Arrow  /  Basic attack,release impact,contact if landed,retained
+Roster,00:47.75,Ranged,projectile/crownguard/arrow,Crownguard,Arrow  /  Basic attack,release impact,contact if landed,retained
+Roster,00:49.75,Ranged,projectile/goblin/arrow,Goblin,Arrow  /  Basic attack,release impact,contact if landed,retained
+Roster,00:51.75,Ranged,projectile/mireling/arrow,Mireling,Arrow  /  Basic attack,release impact,contact if landed,retained
+Roster,00:53.75,Ranged,projectile/ogre/arrow,Ogre,Arrow  /  Basic attack,release impact,contact if landed,retained
+Roster,00:55.75,Ranged,projectile/orc/arrow,Orc,Arrow  /  Basic attack,release impact,contact if landed,retained
+Roster,00:57.75,Ranged,projectile/reedbeast/arrow,Reedbeast,Arrow  /  Basic attack,release impact,contact if landed,retained
+Roster,00:59.75,Ranged,projectile/stalker/arrow,Stalker,Arrow  /  Basic attack,release impact,contact if landed,retained
+Roster,01:01.75,Ranged,projectile/wolf/arrow,Wolf,Arrow  /  Basic attack,release impact,contact if landed,retained
+Roster,01:03.75,Ranged,projectile/wraith/spectral,Wraith,Spectral  /  Basic attack,release impact,contact if landed,retained
+Roster,01:05.75,Night,night/wraith/drain,Wraith,Soul Drain,windup release impact,cast accents,drain
+Roster,01:07.82,Night,night/stalker/pounce,Stalker,Shadow Pounce,release travel impact,cast accents,retained
+Roster,01:09.69,Frenzy,enemy/archer/frenzy,Archer,Frenzy,phase,phase accents,phase material
+Roster,01:11.69,Frenzy,enemy/ashbeast/frenzy,Ashbeast,Frenzy,phase,phase accents,phase material
+Roster,01:13.69,Frenzy,enemy/crownguard/frenzy,Crownguard,Frenzy,phase,phase accents,phase material
+Roster,01:15.69,Frenzy,enemy/goblin/frenzy,Goblin,Frenzy,phase,phase accents,phase material
+Roster,01:17.69,Frenzy,enemy/mireling/frenzy,Mireling,Frenzy,phase,phase accents,phase material
+Roster,01:19.69,Frenzy,enemy/ogre/frenzy,Ogre,Frenzy,phase,phase accents,phase material
+Roster,01:21.69,Frenzy,enemy/orc/frenzy,Orc,Frenzy,phase,phase accents,phase material
+Roster,01:23.69,Frenzy,enemy/reedbeast/frenzy,Reedbeast,Frenzy,phase,phase accents,phase material
+Roster,01:25.69,Frenzy,enemy/skeleton/frenzy,Skeleton,Frenzy,phase,phase accents,bone
+Roster,01:27.69,Frenzy,enemy/stalker/frenzy,Stalker,Frenzy,phase,phase accents,phase material
+Roster,01:29.69,Frenzy,enemy/wolf/frenzy,Wolf,Frenzy,phase,phase accents,phase material
+Roster,01:31.69,Frenzy,enemy/wraith/frenzy,Wraith,Frenzy,phase,phase accents,phase material
+Roster,01:33.69,Captains,captain/supply-vale/0,Scornfang,Selective Deconstruction,windup release travel impact,cast accents,retained
+Roster,01:35.82,Captains,captain/supply-vale/1,Scornfang,Encapsulation,windup release impact,cast accents,retained
+Roster,01:38.94,Captains,captain/supply-vale/2,Scornfang,Dust Entrainment,windup release impact,cast accents,retained
+Roster,01:40.88,Captains,captain/supply-vale/3,Scornfang,Cradle-to-Grave Tracking,windup release impact,cast accents,retained
+Roster,01:44.44,Captains,captain/supply-vale/4,Scornfang,Hot Zone,windup release impact,cast accents,retained
+Roster,01:48.00,Captains,captain/supply-vale/phase,Scornfang,Corrective Action,phase,phase accents,phase material
+Roster,01:50.00,Captains,captain/supply-march/0,Direjaw,Flow Sliding,windup release travel impact,cast accents,retained
+Roster,01:52.13,Captains,captain/supply-march/1,Direjaw,Sand Boil,windup release impact,cast accents,retained
+Roster,01:54.38,Captains,captain/supply-march/2,Direjaw,Mud Pumping,windup release impact,basin,skill gesture
+Roster,01:57.50,Captains,captain/supply-march/phase,Direjaw,Elastic Rebound,phase,phase accents,phase material
+Roster,01:59.50,Captains,captain/supply-highlands/0,Crag Tyrant,Hostile Takeover,windup release travel impact,cast accents,retained
+Roster,02:01.63,Captains,captain/supply-highlands/1,Crag Tyrant,Margin Call,windup release impact,cast accents,retained
+Roster,02:03.75,Captains,captain/supply-highlands/2,Crag Tyrant,Bad Deal,windup release impact,cast accents,retained
+Roster,02:05.88,Captains,captain/supply-highlands/phase,Crag Tyrant,Hostile Liquidation,phase,phase accents,phase material
+Roster,02:07.88,Captains,captain/supply-crown/0,Dreadmaw,Subsoiling,windup release impact,cast accents,retained
+Roster,02:11.00,Captains,captain/supply-crown/1,Dreadmaw,Transhumance,windup release travel impact,cast accents,retained
+Roster,02:14.13,Captains,captain/supply-crown/2,Dreadmaw,Ensiling,windup release impact,cast accents,retained
+Roster,02:17.07,Captains,captain/supply-crown/3,Dreadmaw,Nucleus Herd,windup release spawn,cast accents,action gesture
+Roster,02:19.44,Captains,captain/supply-crown/4,Dreadmaw,Purse-Seine Closure,windup release,cast accents,retained
+Roster,02:23.19,Captains,captain/supply-crown/5,Dreadmaw,Creep Feeding,windup release,cast accents,retained
+Roster,02:25.32,Captains,captain/supply-crown/6,Dreadmaw,Evapotranspiration,windup release impact,cast accents,retained
+Roster,02:29.94,Captains,captain/supply-crown/phase,Dreadmaw,Ash Carapace,spawn phase,phase accents,phase material
+Roster,02:31.94,Captains,captain/frontier-overseer/0,Cinder Warlord,Inspection Cleave,windup release impact,cast accents,retained
+Roster,02:34.00,Captains,captain/frontier-overseer/1,Cinder Warlord,Violation Marker,windup release impact,cast accents,retained
+Roster,02:37.19,Captains,captain/frontier-overseer/2,Cinder Warlord,Compliance Charge,windup release travel impact,cast accents,retained
+Roster,02:39.44,Captains,captain/frontier-overseer/phase,Cinder Warlord,Mandatory Overtime,phase,phase accents,phase material
+Roster,02:41.44,Bosses,boss/thorn/0,Thornfang,Use-of-Force Escalation,windup release impact,cast accents,retained
+Roster,02:43.44,Bosses,boss/thorn/1,Thornfang,Dynamic Entry,windup release travel impact,cast accents,retained
+Roster,02:45.94,Bosses,boss/thorn/2,Thornfang,Tripwire,windup release impact,cast accents,retained
+Roster,02:48.38,Bosses,boss/thorn/3,Thornfang,Quick Reaction Force,windup release spawn,cast accents,action gesture
+Roster,02:50.50,Bosses,boss/crypt/0,Lifebinder,Excarnation,windup release impact,cast accents,bone
+Roster,02:52.75,Bosses,boss/crypt/1,Lifebinder,Stay Alive,windup release impact,bone trail,skill gesture
+Roster,02:55.19,Bosses,boss/crypt/2,Lifebinder,Clerk of Works,windup release spawn,cast accents,action gesture
+Roster,02:58.00,Bosses,boss/crypt/3,Lifebinder,Differential Settlement,windup release impact,basin,skill gesture
+Roster,03:02.38,Bosses,boss/crypt/4,Lifebinder,Algor Mortis,windup release,wave,skill gesture
+Roster,03:06.13,Bosses,boss/crypt/5,Lifebinder,Anastylosis,windup release,ward retained,ward retained
+Roster,03:08.13,Bosses,boss/mire/0,Mirejaw,Fluvial Incision,windup release impact,cast accents,retained
+Roster,03:10.25,Bosses,boss/mire/1,Mirejaw,Hydraulic Jump,windup release travel impact,cast accents,retained
+Roster,03:12.88,Bosses,boss/mire/2,Mirejaw,Inundation,windup release impact,basin,skill gesture
+Roster,03:16.32,Bosses,boss/mire/3,Mirejaw,Flood-Pulse Recruitment,windup release spawn,cast accents,action gesture
+Roster,03:19.13,Bosses,boss/archive/0,Drowned Keeper,Anchor swing,windup release impact,cast accents,retained
+Roster,03:21.44,Bosses,boss/archive/1,Drowned Keeper,Water jets,windup release impact,cast accents,retained
+Roster,03:24.19,Bosses,boss/archive/2,Drowned Keeper,Undertow,windup release impact,basin,retained
+Roster,03:27.63,Bosses,boss/archive/3,Drowned Keeper,Echo call,windup release spawn,cast accents,action gesture
+Roster,03:30.57,Bosses,boss/archive/4,Drowned Keeper,Cooldown Sabotage,windup release,cast accents,retained
+Roster,03:33.32,Bosses,boss/ridge/0,Ridge Tyrant,Coinage Blow,windup release impact,cast accents,retained
+Roster,03:35.57,Bosses,boss/ridge/1,Ridge Tyrant,Rolling Cargo,windup release travel impact,cast accents,cargo retained
+Roster,03:38.32,Bosses,boss/ridge/2,Ridge Tyrant,Toll Collection,windup release travel impact,cast accents,retained
+Roster,03:41.07,Bosses,boss/ridge/3,Ridge Tyrant,Payroll Order,windup release spawn,cast accents,action gesture
+Roster,03:44.07,Bosses,boss/mine/0,Stone Colossus,Punching Shear,windup release impact,cast accents,retained
+Roster,03:46.88,Bosses,boss/mine/1,Stone Colossus,Progressive Collapse,windup release impact,cast accents,retained
+Roster,03:53.19,Bosses,boss/mine/2,Stone Colossus,Dynamic Compaction,windup release impact,wave,retained
+Roster,03:58.13,Bosses,boss/mine/3,Stone Colossus,Pile Driving,windup release travel impact,cast accents,retained
+Roster,04:01.07,Bosses,boss/mine/4,Stone Colossus,Mass Underpinning,windup release spawn,cast accents,action gesture
+Roster,04:04.07,Bosses,boss/warlord/0,Ashen Warlord,Cleaving combo,windup release impact,cast accents,retained
+Roster,04:07.32,Bosses,boss/warlord/1,Ashen Warlord,Banner Bombardment,windup release impact,cast accents,retained
+Roster,04:10.32,Bosses,boss/warlord/2,Ashen Warlord,Guard command,windup release spawn,cast accents,action gesture
+Roster,04:13.32,Bosses,boss/warlord/3,Ashen Warlord,Pursuit charge,windup release travel impact,cast accents,retained
+Roster,04:16.13,Bosses,boss/abyss/0,Abyss Dragon,Compressor Surge,windup release impact,cast accents,retained
+Roster,04:18.88,Bosses,boss/abyss/1,Abyss Dragon,Wake Vortex,windup release impact,wave,retained
+Roster,04:23.25,Bosses,boss/abyss/2,Abyss Dragon,Lazy Eight,windup release travel impact,cast accents,retained
+Roster,04:28.07,Bosses,boss/abyss/3,Abyss Dragon,Scramble Order,windup release spawn,cast accents,action gesture
+Roster,04:31.32,Bosses,boss/citadel/0,"Veyra, Ash Sentinel",Microdermabrasion,windup release impact,cast accents,retained
+Roster,04:34.13,Bosses,boss/citadel/1,"Veyra, Ash Sentinel",Dress Ranks,windup release,cast accents,retained
+Roster,04:38.19,Bosses,boss/citadel/2,"Veyra, Ash Sentinel",Deep-Tissue Contouring,windup release travel impact,cast accents,retained
+Roster,04:41.19,Bosses,boss/citadel/3,"Veyra, Ash Sentinel",Fractional Resurfacing,windup release impact,cast accents,retained
+Roster,04:47.57,Bosses,boss/citadel/4,"Veyra, Ash Sentinel",Volumize,windup release spawn,cast accents,action gesture
+Roster,04:50.69,Bosses,boss/cindermaw/0,Cindermaw,Cordon Sanitaire,windup release,cast accents,retained
+Roster,04:54.75,Bosses,boss/cindermaw/1,Cindermaw,Administrative Distraint,windup release travel impact,cast accents,retained
+Roster,04:57.13,Bosses,boss/cindermaw/2,Cindermaw,Parens Patriae,windup release,ward retained,ward retained
+Roster,04:59.25,Bosses,boss/cindermaw/3,Cindermaw,Index of Multiple Deprivation,windup release impact,cast accents,retained
+Roster,05:05.88,Bosses,boss/cindermaw/4,Cindermaw,Horizontal Fiscal Equalisation,windup release impact,cast accents,retained
+Roster,05:08.32,Bosses,boss/cindermaw/5,Cindermaw,Devolution of Authority,windup release,cast accents,retained
+Roster,05:10.82,Bosses,boss/cindermaw/6,Cindermaw,Mutual Aid Agreement,windup release spawn,cast accents,action gesture
+Roster,05:13.82,Bosses,boss/darklord/0,Dark Lord,Veteran’s Repertoire,windup release impact travel,cast accents,retained
+Roster,05:17.44,Bosses,boss/darklord/1,Dark Lord,Pathfinder’s Gambit,windup release travel impact,cast accents,retained
+Roster,05:21.57,Bosses,boss/darklord/2,Dark Lord,Royal Muster,windup release spawn,cast accents,action gesture
+Roster,05:24.82,Bosses,boss/darklord/3,Dark Lord,Freedom Has a Price,windup release impact,cast accents,retained
+Roster,05:27.44,Bosses,boss/darklord/4,Dark Lord,No More Heroes,windup release impact,cast accents,retained
+Roster,05:30.19,Bosses,boss/darklord/5,Dark Lord,Royal Taxation,windup release,cast accents,retained
+Roster,05:32.69,Pets and companions,ally/pet/0/thorn,Thornpup,Basic attack,meleeReachCue hit melee petSkill,retained,retained
+Roster,05:33.75,Pets and companions,ally/pet/1/thorn,Thornpup,Dynamic Entry,hit petSkill spell,pet cast accents,retained
+Roster,05:35.38,Pets and companions,ally/pet/2/thorn,Thornpup,Tripwire,companionChargeStart hit petSkill spell,pet cast accents,retained
+Roster,05:37.75,Pets and companions,ally/pet/0/crypt,Little Lifebinder,Basic attack,projectileLaunch hit projectileImpact,retained,pet material
+Roster,05:38.82,Pets and companions,ally/pet/1/crypt,Little Lifebinder,Stay Alive,projectileLaunch petSkill hit spell projectileImpact,pet cast accents,pet material
+Roster,05:40.44,Pets and companions,ally/pet/2/crypt,Little Lifebinder,Algor Mortis,companionChargeStart hit petSkill spell,pet cast accents,retained
+Roster,05:42.82,Pets and companions,ally/pet/0/mire,Mireling,Basic attack,meleeReachCue hit melee petSkill,retained,retained
+Roster,05:43.88,Pets and companions,ally/pet/1/mire,Mireling,Hydraulic Hop,hit petSkill spell,pet cast accents,retained
+Roster,05:45.50,Pets and companions,ally/pet/2/mire,Mireling,Little Inundation,companionChargeStart hit petSkill spell,pet cast accents,pet material
+Roster,05:47.88,Pets and companions,ally/pet/0/archive,Pocket Keeper,Basic attack,projectileLaunch hit projectileImpact,retained,retained
+Roster,05:48.94,Pets and companions,ally/pet/1/archive,Pocket Keeper,Water Jet,projectileLaunch petSkill hit spell projectileImpact,pet cast accents,retained
+Roster,05:50.57,Pets and companions,ally/pet/2/archive,Pocket Keeper,Undertow,companionChargeStart hit petSkill spell,pet cast accents,pet material
+Roster,05:52.94,Pets and companions,ally/pet/0/ridge,Little Treasurer,Basic attack,meleeReachCue hit melee petSkill,retained,retained
+Roster,05:54.00,Pets and companions,ally/pet/1/ridge,Little Treasurer,Coinage Bonk,hit petSkill spell,pet cast accents,retained
+Roster,05:55.63,Pets and companions,ally/pet/2/ridge,Little Treasurer,Rolling Cargo,companionChargeStart hit petSkill spell,pet cast accents,retained
+Roster,05:58.00,Pets and companions,ally/pet/0/mine,Pebble Colossus,Basic attack,meleeReachCue hit melee petSkill,retained,pet material
+Roster,05:59.07,Pets and companions,ally/pet/1/mine,Pebble Colossus,Punching Shear,hit petSkill spell,pet cast accents,pet material
+Roster,06:00.69,Pets and companions,ally/pet/2/mine,Pebble Colossus,Tiny Compaction,companionChargeStart hit petSkill spell,pet cast accents,retained
+Roster,06:03.07,Pets and companions,ally/pet/0/warlord,Ash Cadet,Basic attack,meleeReachCue hit melee petSkill,retained,retained
+Roster,06:04.13,Pets and companions,ally/pet/1/warlord,Ash Cadet,Cleaving Combo,hit petSkill spell,pet cast accents,retained
+Roster,06:05.75,Pets and companions,ally/pet/2/warlord,Ash Cadet,Pursuit Sweep,companionChargeStart hit petSkill spell,pet cast accents,pet material
+Roster,06:08.13,Pets and companions,ally/pet/0/abyss,Veyrith Whelp,Basic attack,projectileLaunch hit projectileImpact,retained,retained
+Roster,06:09.19,Pets and companions,ally/pet/1/abyss,Veyrith Whelp,Compressor Puff,projectileLaunch petSkill hit spell projectileImpact,pet cast accents,retained
+Roster,06:10.82,Pets and companions,ally/pet/2/abyss,Veyrith Whelp,Wake Vortex,companionChargeStart hit petSkill spell,pet cast accents,retained
+Roster,06:13.19,Pets and companions,ally/pet/0/citadel,Little Marshal,Basic attack,projectileLaunch hit projectileImpact,retained,retained
+Roster,06:14.25,Pets and companions,ally/pet/1/citadel,Little Marshal,Precise Contouring,hit petSkill spell,pet cast accents,retained
+Roster,06:15.88,Pets and companions,ally/pet/2/citadel,Little Marshal,Fractional Resurfacing,companionChargeStart hit petSkill spell,pet cast accents,retained
+Roster,06:18.25,Pets and companions,ally/pet/0/cindermaw,Cinder Cub,Basic attack,meleeReachCue hit melee petSkill,retained,retained
+Roster,06:19.32,Pets and companions,ally/pet/1/cindermaw,Cinder Cub,Little Cordon,hit petSkill spell,pet cast accents,retained
+Roster,06:20.94,Pets and companions,ally/pet/2/cindermaw,Cinder Cub,Parens Patriae,companionChargeStart hit petSkill spell,pet cast accents,retained
+Roster,06:23.32,Pets and companions,ally/pet/0/darklord,Pocket Sovereign,Basic attack,meleeReachCue hit melee petSkill,retained,retained
+Roster,06:24.38,Pets and companions,ally/pet/1/darklord,Pocket Sovereign,Veteran’s Repertoire,hit petSkill spell,pet cast accents,retained
+Roster,06:26.00,Pets and companions,ally/pet/2/darklord,Pocket Sovereign,Pathfinder’s Gambit,companionChargeStart hit petSkill spell,pet cast accents,retained
+Roster,06:28.38,Pets and companions,ally/soldier/0/thorn,Companion Soldier,Basic attack,meleeReachCue hit melee,retained,retained
+Roster,06:29.44,Pets and companions,ally/soldier/1/thorn,Companion Soldier,Power Strike,criticalExecutionRelease hit melee swing companionSkill,retained,retained
+Roster,06:31.07,Pets and companions,ally/soldier/2/thorn,Companion Soldier,Holy Cleave,companionChargeStart hit melee chargedArea companionSkill,retained,retained
+Roster,06:33.44,Pets and companions,ally/archer/0/thorn,Companion Archer,Basic attack,criticalExecutionRelease projectileLaunch hit projectileImpact,retained,retained
+Roster,06:34.50,Pets and companions,ally/archer/1/thorn,Companion Archer,Triple Shot,projectileLaunch companionSkill hit projectileImpact,retained,retained
+Roster,06:36.13,Pets and companions,ally/archer/2/thorn,Companion Archer,Piercing Volley,companionChargeStart spell chargedArea companionSkill hit projectileImpact,retained,retained
+Roster,06:38.50,Support + summons,guard,Companion Soldier,Guard,spell,retained,retained
+Roster,06:40.13,Support + summons,heal,Companion Archer,Heal,heal,retained,retained
+Roster,06:41.75,Support + summons,petheal,Little Lifebinder,Shared Heal,heal,retained,retained
+Roster,06:43.38,Support + summons,summoned,Thornfang,Summon and repeated wolf attacks,warning boss/thorn/3 windup boss/thorn/3 release boss/thorn/3 spawn swing hurt melee,scenario,scenario
+Roster,06:47.13,Charmed,charm/goblin/0,Charmed goblin,Basic attack,meleeReachCue hit melee,retained,retained
+Roster,06:48.19,Charmed,charm/goblin/1,Charmed goblin,Dust Entrainment,charmHeritage spell companionSkill,retained,retained
+Roster,06:49.82,Charmed,charm/skeleton/0,Charmed skeleton,Basic attack,meleeReachCue hit melee,retained,retained
+Roster,06:50.88,Charmed,charm/skeleton/1,Charmed skeleton,Disarticulation,charmHeritage spell companionSkill,retained,bone
+Roster,06:52.50,Charmed,charm/mireling/0,Charmed mireling,Basic attack,meleeReachCue hit melee,retained,retained
+Roster,06:53.57,Charmed,charm/mireling/1,Charmed mireling,Hydraulic Jump,charmHeritage spell companionSkill,retained,retained
+Roster,06:55.19,Charmed,charm/reedbeast/0,Charmed reedbeast,Basic attack,meleeReachCue hit melee,retained,retained
+Roster,06:56.25,Charmed,charm/reedbeast/1,Charmed reedbeast,Mud Pumping,charmHeritage spell companionSkill,retained,retained
+Roster,06:57.88,Charmed,charm/wolf/0,Charmed wolf,Basic attack,meleeReachCue hit melee,retained,retained
+Roster,06:58.94,Charmed,charm/wolf/1,Charmed wolf,Crowd Dispersal,charmHeritage spell companionSkill,retained,retained
+Roster,07:00.57,Charmed,charm/ogre/0,Charmed ogre,Basic attack,meleeReachCue hit melee,retained,retained
+Roster,07:01.63,Charmed,charm/ogre/1,Charmed ogre,Lateral Load Transfer,charmHeritage spell companionSkill,retained,retained
+Roster,07:03.25,Charmed,charm/orc/0,Charmed orc,Basic attack,meleeReachCue hit melee,retained,retained
+Roster,07:04.32,Charmed,charm/orc/1,Charmed orc,Flank Command,charmHeritage spell companionSkill,retained,retained
+Roster,07:05.94,Charmed,charm/archer/0,Charmed archer,Basic attack,projectileLaunch hit projectileImpact,retained,retained
+Roster,07:07.00,Charmed,charm/archer/1,Charmed archer,Bad Deal,hit charmHeritage spell companionSkill,retained,retained
+Roster,07:08.63,Charmed,charm/ashbeast/0,Charmed ashbeast,Basic attack,meleeReachCue hit melee,retained,retained
+Roster,07:09.69,Charmed,charm/ashbeast/1,Charmed ashbeast,Broodscreen Roar,charmHeritage spell companionSkill,retained,retained
+Roster,07:11.32,Charmed,charm/crownguard/0,Charmed crownguard,Basic attack,meleeReachCue hit melee,retained,retained
+Roster,07:12.38,Charmed,charm/crownguard/1,Charmed crownguard,Reversal,criticalExecutionRelease charmHeritage spell companionSkill,retained,retained
+Roster,07:14.00,Charmed,charm/wraith/0,Charmed wraith,Basic attack,projectileLaunch hit projectileImpact,retained,retained
+Roster,07:15.07,Charmed,charm/wraith/1,Charmed wraith,Pressure Grouting,criticalExecutionRelease charmHeritage spell companionSkill,retained,retained
+Roster,07:16.69,Charmed,charm/stalker/0,Charmed stalker,Basic attack,meleeReachCue hit melee,retained,retained
+Roster,07:17.75,Charmed,charm/stalker/1,Charmed stalker,Flank Command,charmHeritage spell companionSkill,retained,retained
+Roster,07:19.38,Outcomes + overlap,miss,Thornfang,Hero leaves the cone,warning boss/thorn/0 windup boss/thorn/0 release boss/thorn/0 impact,scenario,scenario
+Roster,07:21.38,Outcomes + overlap,block,Little Lifebinder,Blocked projectile,projectileLaunch petSkill skillBlocked projectileImpact,scenario,scenario
+Roster,07:23.00,Outcomes + overlap,interrupt,Lifebinder,Interrupted cast,warning boss/crypt/4 windup,scenario,scenario
+Roster,07:26.75,Outcomes + overlap,crowd,Crypt   /   Group encounter,Overlapping casts + music,projectileLaunch projectile/goblin/stone release warning boss/crypt/4 windup hurt projectile/goblin/stone impact projectileImpact companionSkill projectile/skeleton/arrow release hit projectile/skeleton/arrow impact petSkill heal spell boss/crypt/4 release boss/crypt/3 windup boss/crypt/3 release criticalExecutionRelease boss/crypt/3 impact lifeSiphon,scenario,scenario
+Tactics,00:00.00,ordinary / basic,rogue/ordinary/melee/archer/basic,Archer (melee ordinary),Disengaging Shot,windup release impact,tactical accents,action gesture
+Tactics,00:02.00,ordinary / basic,rogue/ordinary/ranged/archer/basic,Archer (ranged ordinary),Disengaging Shot,windup release impact travel,tactical accents,retained
+Tactics,00:04.00,ordinary / basic,rogue/ordinary/melee/ashbeast/basic,Ashbeast (melee ordinary),Cinder Feint,windup release impact,tactical accents,retained
+Tactics,00:06.00,ordinary / basic,rogue/ordinary/ranged/ashbeast/basic,Ashbeast (ranged ordinary),Cinder Spit Screen,windup release impact,tactical accents,action gesture
+Tactics,00:08.00,ordinary / basic,rogue/ordinary/melee/crownguard/basic,Crownguard (melee ordinary),Shield Reposition,windup release impact,tactical accents,action gesture
+Tactics,00:10.00,ordinary / basic,rogue/ordinary/ranged/crownguard/basic,Crownguard (ranged ordinary),Shielded Backstep,windup release impact travel,tactical accents,retained
+Tactics,00:12.00,ordinary / basic,rogue/ordinary/melee/goblin/basic,Goblin (melee ordinary),Blinding Dust,windup release impact,tactical accents,action gesture
+Tactics,00:14.00,ordinary / basic,rogue/ordinary/ranged/goblin/basic,Goblin (ranged ordinary),Blinding Dust,windup release impact,tactical accents,action gesture
+Tactics,00:16.00,ordinary / basic,rogue/ordinary/melee/mireling/basic,Mireling (melee ordinary),Bog Tangle,windup release impact,tactical accents,action gesture
+Tactics,00:18.00,ordinary / basic,rogue/ordinary/ranged/mireling/basic,Mireling (ranged ordinary),Retreating Bog Spit,windup release impact,tactical accents,action gesture
+Tactics,00:20.00,ordinary / basic,rogue/ordinary/melee/ogre/basic,Ogre (melee ordinary),Rockside Slam,windup release impact,tactical accents,action gesture
+Tactics,00:22.00,ordinary / basic,rogue/ordinary/ranged/ogre/basic,Ogre (ranged ordinary),Covering Stone,windup release impact travel,tactical accents,retained
+Tactics,00:24.00,ordinary / basic,rogue/ordinary/melee/orc/basic,Orc (melee ordinary),Battle Shove,windup release impact,tactical accents,action gesture
+Tactics,00:26.00,ordinary / basic,rogue/ordinary/ranged/orc/basic,Orc (ranged ordinary),Retreating Axe,windup release impact travel,tactical accents,retained
+Tactics,00:28.00,ordinary / basic,rogue/ordinary/melee/reedbeast/basic,Reedbeast (melee ordinary),Desperate Feint,windup release impact,tactical accents,action gesture
+Tactics,00:30.00,ordinary / basic,rogue/ordinary/ranged/reedbeast/basic,Reedbeast (ranged ordinary),Reed Spit Screen,windup release impact,tactical accents,action gesture
+Tactics,00:32.00,ordinary / basic,rogue/ordinary/melee/skeleton/basic,Skeleton (melee ordinary),Bone Hook,windup release impact,tactical accents,action gesture
+Tactics,00:34.00,ordinary / basic,rogue/ordinary/ranged/skeleton/basic,Skeleton (ranged ordinary),Bowguard Withdrawal,windup release impact travel,tactical accents,retained
+Tactics,00:36.00,ordinary / basic,rogue/ordinary/melee/stalker/basic,Stalker (melee ordinary),Shadow Sidestep,windup release impact,tactical accents,retained
+Tactics,00:38.00,ordinary / basic,rogue/ordinary/melee/wolf/basic,Wolf (melee ordinary),Flanking Snap,windup release impact,tactical accents,retained
+Tactics,00:40.00,ordinary / basic,rogue/ordinary/melee/wraith/basic,Wraith (melee ordinary),Fading Grasp,windup release impact,tactical accents,action gesture
+Tactics,00:42.00,ordinary / basic,rogue/ordinary/ranged/wraith/basic,Wraith (ranged ordinary),Spectral Backstep,windup release impact travel,tactical accents,retained
+Tactics,00:44.00,guardian / basic,rogue/guardian/melee/archer/basic,Archer (melee guardian),Disengaging Shot,windup release impact,tactical accents,action gesture
+Tactics,00:46.00,guardian / basic,rogue/guardian/ranged/archer/basic,Archer (ranged guardian),Guardian Covering Withdrawal,windup release impact travel,tactical accents,retained
+Tactics,00:48.25,guardian / basic,rogue/guardian/melee/ashbeast/basic,Ashbeast (melee guardian),Cinder Feint,windup release impact,tactical accents,retained
+Tactics,00:50.25,guardian / basic,rogue/guardian/ranged/ashbeast/basic,Ashbeast (ranged guardian),Guardian Covering Withdrawal,windup release impact travel,tactical accents,retained
+Tactics,00:52.50,guardian / basic,rogue/guardian/melee/crownguard/basic,Crownguard (melee guardian),Shield Reposition,windup release impact,tactical accents,action gesture
+Tactics,00:54.50,guardian / basic,rogue/guardian/ranged/crownguard/basic,Crownguard (ranged guardian),Guardian Covering Withdrawal,windup release impact travel,tactical accents,retained
+Tactics,00:56.75,guardian / basic,rogue/guardian/melee/goblin/basic,Goblin (melee guardian),Blinding Dust,windup release impact,tactical accents,action gesture
+Tactics,00:58.75,guardian / basic,rogue/guardian/ranged/goblin/basic,Goblin (ranged guardian),Guardian Covering Withdrawal,windup release impact travel,tactical accents,retained
+Tactics,01:01.00,guardian / basic,rogue/guardian/melee/mireling/basic,Mireling (melee guardian),Bog Tangle,windup release impact,tactical accents,action gesture
+Tactics,01:03.00,guardian / basic,rogue/guardian/ranged/mireling/basic,Mireling (ranged guardian),Guardian Covering Withdrawal,windup release impact travel,tactical accents,retained
+Tactics,01:05.25,guardian / basic,rogue/guardian/melee/ogre/basic,Ogre (melee guardian),Rockside Slam,windup release impact,tactical accents,action gesture
+Tactics,01:07.25,guardian / basic,rogue/guardian/ranged/ogre/basic,Ogre (ranged guardian),Guardian Covering Withdrawal,windup release impact travel,tactical accents,retained
+Tactics,01:09.50,guardian / basic,rogue/guardian/melee/orc/basic,Orc (melee guardian),Battle Shove,windup release impact,tactical accents,action gesture
+Tactics,01:11.50,guardian / basic,rogue/guardian/ranged/orc/basic,Orc (ranged guardian),Guardian Covering Withdrawal,windup release impact travel,tactical accents,retained
+Tactics,01:13.75,guardian / basic,rogue/guardian/melee/reedbeast/basic,Reedbeast (melee guardian),Territorial Shove,windup release impact,tactical accents,action gesture
+Tactics,01:15.75,guardian / basic,rogue/guardian/ranged/reedbeast/basic,Reedbeast (ranged guardian),Guardian Covering Withdrawal,windup release impact travel,tactical accents,retained
+Tactics,01:18.00,guardian / basic,rogue/guardian/melee/skeleton/basic,Skeleton (melee guardian),Bone Hook,windup release impact,tactical accents,action gesture
+Tactics,01:20.00,guardian / basic,rogue/guardian/ranged/skeleton/basic,Skeleton (ranged guardian),Guardian Covering Withdrawal,windup release impact travel,tactical accents,retained
+Tactics,01:22.25,guardian / basic,rogue/guardian/melee/stalker/basic,Stalker (melee guardian),Shadow Sidestep,windup release impact,tactical accents,retained
+Tactics,01:24.25,guardian / basic,rogue/guardian/melee/wolf/basic,Wolf (melee guardian),Flanking Snap,windup release impact,tactical accents,retained
+Tactics,01:26.25,guardian / basic,rogue/guardian/melee/wraith/basic,Wraith (melee guardian),Fading Grasp,windup release impact,tactical accents,action gesture
+Tactics,01:28.25,guardian / basic,rogue/guardian/ranged/wraith/basic,Wraith (ranged guardian),Guardian Covering Withdrawal,windup release impact travel,tactical accents,retained
+Tactics,01:30.50,ringleader / basic,rogue/ringleader/melee/archer/basic,Archer (melee ringleader),Disengaging Shot,windup release impact,tactical accents,action gesture
+Tactics,01:32.50,ringleader / basic,rogue/ringleader/ranged/archer/basic,Archer (ranged ringleader),Disengaging Shot,windup release impact travel,tactical accents,retained
+Tactics,01:34.50,ringleader / basic,rogue/ringleader/melee/ashbeast/basic,Ashbeast (melee ringleader),Cinder Feint,windup release impact,tactical accents,retained
+Tactics,01:36.50,ringleader / basic,rogue/ringleader/ranged/ashbeast/basic,Ashbeast (ranged ringleader),Cinder Spit Screen,windup release impact,tactical accents,action gesture
+Tactics,01:38.50,ringleader / basic,rogue/ringleader/melee/crownguard/basic,Crownguard (melee ringleader),Shield Reposition,windup release impact,tactical accents,action gesture
+Tactics,01:40.50,ringleader / basic,rogue/ringleader/ranged/crownguard/basic,Crownguard (ranged ringleader),Shielded Backstep,windup release impact travel,tactical accents,retained
+Tactics,01:42.50,ringleader / basic,rogue/ringleader/melee/goblin/basic,Goblin (melee ringleader),Blinding Dust,windup release impact,tactical accents,action gesture
+Tactics,01:44.50,ringleader / basic,rogue/ringleader/ranged/goblin/basic,Goblin (ranged ringleader),Blinding Dust,windup release impact,tactical accents,action gesture
+Tactics,01:46.50,ringleader / basic,rogue/ringleader/melee/mireling/basic,Mireling (melee ringleader),Bog Tangle,windup release impact,tactical accents,action gesture
+Tactics,01:48.50,ringleader / basic,rogue/ringleader/ranged/mireling/basic,Mireling (ranged ringleader),Retreating Bog Spit,windup release impact,tactical accents,action gesture
+Tactics,01:50.50,ringleader / basic,rogue/ringleader/melee/ogre/basic,Ogre (melee ringleader),Rockside Slam,windup release impact,tactical accents,action gesture
+Tactics,01:52.50,ringleader / basic,rogue/ringleader/ranged/ogre/basic,Ogre (ranged ringleader),Covering Stone,windup release impact travel,tactical accents,retained
+Tactics,01:54.50,ringleader / basic,rogue/ringleader/melee/orc/basic,Orc (melee ringleader),Battle Shove,windup release impact,tactical accents,action gesture
+Tactics,01:56.50,ringleader / basic,rogue/ringleader/ranged/orc/basic,Orc (ranged ringleader),Retreating Axe,windup release impact travel,tactical accents,retained
+Tactics,01:58.50,ringleader / basic,rogue/ringleader/melee/reedbeast/basic,Reedbeast (melee ringleader),Desperate Feint,windup release impact,tactical accents,action gesture
+Tactics,02:00.50,ringleader / basic,rogue/ringleader/ranged/reedbeast/basic,Reedbeast (ranged ringleader),Reed Spit Screen,windup release impact,tactical accents,action gesture
+Tactics,02:02.50,ringleader / basic,rogue/ringleader/melee/skeleton/basic,Skeleton (melee ringleader),Bone Hook,windup release impact,tactical accents,action gesture
+Tactics,02:04.50,ringleader / basic,rogue/ringleader/ranged/skeleton/basic,Skeleton (ranged ringleader),Bowguard Withdrawal,windup release impact travel,tactical accents,retained
+Tactics,02:06.50,ringleader / basic,rogue/ringleader/melee/stalker/basic,Stalker (melee ringleader),Shadow Sidestep,windup release impact,tactical accents,retained
+Tactics,02:08.50,ringleader / basic,rogue/ringleader/ranged/stalker/basic,Stalker (ranged ringleader),Shadow Screen,windup release impact travel,tactical accents,retained
+Tactics,02:10.50,ringleader / basic,rogue/ringleader/melee/wolf/basic,Wolf (melee ringleader),Flanking Snap,windup release impact,tactical accents,retained
+Tactics,02:12.50,ringleader / basic,rogue/ringleader/ranged/wolf/basic,Wolf (ranged ringleader),Covering Howl,windup release impact travel,tactical accents,retained
+Tactics,02:14.50,ringleader / basic,rogue/ringleader/melee/wraith/basic,Wraith (melee ringleader),Fading Grasp,windup release impact,tactical accents,action gesture
+Tactics,02:16.50,ringleader / basic,rogue/ringleader/ranged/wraith/basic,Wraith (ranged ringleader),Spectral Backstep,windup release impact travel,tactical accents,retained
+Tactics,02:18.50,ringleader / signature,rogue/ringleader/melee/wolf/signature,Wolf (melee ringleader),Alpha Crossbite,windup release impact,tactical accents,action gesture
+Tactics,02:20.88,ringleader / signature,rogue/ringleader/melee/goblin/signature,Goblin (melee ringleader),Gang Boss Smoke Trick,windup release impact travel,tactical accents,retained
+Tactics,02:23.19,ringleader / signature,rogue/ringleader/melee/skeleton/signature,Skeleton (melee ringleader),Ossuary Rattle,windup release impact,tactical accents,bone
+Tactics,02:25.69,ringleader / signature,rogue/ringleader/melee/wraith/signature,Wraith (melee ringleader),Graveveil Retreat,windup release impact travel,tactical accents,retained
+Tactics,02:28.19,ringleader / signature,rogue/ringleader/melee/stalker/signature,Stalker (melee ringleader),Nightclaw Reversal,windup release impact,tactical accents,action gesture
+Tactics,02:30.50,ringleader / signature,rogue/ringleader/melee/mireling/signature,Mireling (melee ringleader),Broodbank Coil,windup release impact,tactical accents,action gesture
+Tactics,02:33.00,ringleader / signature,rogue/ringleader/melee/reedbeast/signature,Reedbeast (melee ringleader),Reedquake Kick,windup release impact,tactical accents,retained
+Tactics,02:35.50,ringleader / signature,rogue/ringleader/melee/archer/signature,Archer (melee ringleader),Bow Captain Shoulder Break,windup release impact,tactical accents,action gesture
+Tactics,02:37.82,ringleader / signature,rogue/ringleader/melee/crownguard/signature,Crownguard (melee ringleader),Shieldwall Counterturn,windup release impact,tactical accents,retained
+Tactics,02:40.38,ringleader / signature,rogue/ringleader/melee/ashbeast/signature,Ashbeast (melee ringleader),Ashmane Backlash,windup release impact,tactical accents,action gesture
+Tactics,02:42.88,ringleader / signature,rogue/ringleader/melee/orc/signature,Orc (melee ringleader),Warband Shoulder Drive,windup release impact,tactical accents,retained
+Tactics,02:45.38,ringleader / signature,rogue/ringleader/melee/ogre/signature,Ogre (melee ringleader),Boulderhand Sweep,windup release impact,tactical accents,retained
+Tactics,02:48.07,ringleader / signature,rogue/ringleader/ranged/wolf/signature,Wolf (ranged ringleader),Alpha Covering Howl,windup release impact travel,tactical accents,retained
+Tactics,02:50.50,ringleader / signature,rogue/ringleader/ranged/goblin/signature,Goblin (ranged ringleader),Slingmaster Split Screen,windup release impact,tactical accents,action gesture
+Tactics,02:52.94,ringleader / signature,rogue/ringleader/ranged/skeleton/signature,Skeleton (ranged ringleader),Bone Archer Pinning Volley,windup release impact,tactical accents,action gesture
+Tactics,02:55.50,ringleader / signature,rogue/ringleader/ranged/wraith/signature,Wraith (ranged ringleader),Spectral Withdrawal,windup release impact travel,tactical accents,retained
+Tactics,02:58.07,ringleader / signature,rogue/ringleader/ranged/stalker/signature,Stalker (ranged ringleader),Dusktrail Screen,windup release impact travel,tactical accents,retained
+Tactics,03:00.50,ringleader / signature,rogue/ringleader/ranged/mireling/signature,Mireling (ranged ringleader),Broodspit Barrage,windup release impact,tactical accents,action gesture
+Tactics,03:03.00,ringleader / signature,rogue/ringleader/ranged/reedbeast/signature,Reedbeast (ranged ringleader),Reedbank Mudscreen,windup release impact,tactical accents,action gesture
+Tactics,03:05.50,ringleader / signature,rogue/ringleader/ranged/archer/signature,Archer (ranged ringleader),Veteran Archer Denial Shot,windup release impact travel,tactical accents,retained
+Tactics,03:08.00,ringleader / signature,rogue/ringleader/ranged/crownguard/signature,Crownguard (ranged ringleader),Crown Volley Screen,windup release impact,tactical accents,action gesture
+Tactics,03:10.63,ringleader / signature,rogue/ringleader/ranged/ashbeast/signature,Ashbeast (ranged ringleader),Cinder Spitter Smokecloud,windup release impact travel,tactical accents,retained
+Tactics,03:13.19,ringleader / signature,rogue/ringleader/ranged/orc/signature,Orc (ranged ringleader),Axe Thrower Crossfire,windup release impact,tactical accents,action gesture
+Tactics,03:15.69,ringleader / signature,rogue/ringleader/ranged/ogre/signature,Ogre (ranged ringleader),Stone Thrower Denial,windup release impact,tactical accents,action gesture
+Tactics,03:18.32,captain / basic,rogue/captain/supply-vale/basic,Scornfang,Impoundment,windup release impact,tactical accents,action gesture
+Tactics,03:20.50,captain / basic,rogue/captain/supply-march/basic,Direjaw,Pullout Resistance,windup release impact,tactical accents,action gesture
+Tactics,03:22.69,captain / basic,rogue/captain/supply-highlands/basic,Crag Tyrant,Crag Tyrant’s Shoulder Feint,windup release impact,tactical accents,action gesture
+Tactics,03:24.88,captain / basic,rogue/captain/supply-crown/basic,Dreadmaw,Dreadmaw’s Ash Snare,windup release impact,tactical accents,action gesture
+Tactics,03:27.07,captain / basic,rogue/captain/frontier-overseer/basic,Cinder Warlord,Cinder Warlord’s Flank Order,windup release impact,tactical accents,retained
+Tactics,03:29.25,captain / signature,rogue/captain/supply-vale/signature,Scornfang,Emergency Egress,windup release impact travel,tactical accents,retained
+Tactics,03:31.63,captain / signature,rogue/captain/supply-march/signature,Direjaw,Grout Curtain,windup release impact travel,tactical accents,action gesture
+Tactics,03:34.19,captain / signature,rogue/captain/supply-highlands/signature,Crag Tyrant,Crag Tyrant’s Paid Screen,windup release impact,tactical accents,action gesture
+Tactics,03:36.75,captain / signature,rogue/captain/supply-crown/signature,Dreadmaw,Dreadmaw’s Idol Defiance,windup release impact,tactical accents,action gesture
+Tactics,03:39.50,captain / signature,rogue/captain/frontier-overseer/signature,Cinder Warlord,Cinder Warlord’s Rearguard Order,windup release impact,tactical accents,action gesture
+Tactics,03:42.13,boss / basic,rogue/boss/thorn/basic,Thornfang,Break Contact,windup release impact,tactical accents,retained
+Tactics,03:44.38,boss / basic,rogue/boss/crypt/basic,Lifebinder,Disarticulation,windup release impact,tactical accents,action gesture
+Tactics,03:46.63,boss / basic,rogue/boss/mire/basic,Mirejaw,Matric Suction,windup release impact,tactical accents,action gesture
+Tactics,03:48.88,boss / basic,rogue/boss/archive/basic,Drowned Keeper,Drowned Keeper’s Undertow,windup release impact,tactical accents,action gesture
+Tactics,03:51.13,boss / basic,rogue/boss/ridge/basic,Ridge Tyrant,Ridge Tyrant’s Stone Feint,windup release impact,tactical accents,action gesture
+Tactics,03:53.38,boss / basic,rogue/boss/mine/basic,Stone Colossus,Garun’s Lateral Load Transfer,windup release impact,tactical accents,retained
+Tactics,03:55.88,boss / basic,rogue/boss/warlord/basic,Ashen Warlord,Ashen Warlord’s Flank Command,windup release impact,tactical accents,retained
+Tactics,03:58.13,boss / basic,rogue/boss/abyss/basic,Abyss Dragon,Abyss Dragon’s High Yo-Yo,windup release impact travel,tactical accents,retained
+Tactics,04:00.38,boss / basic,rogue/boss/citadel/basic,"Veyra, Ash Sentinel",Ash Sentinel’s Reversal,windup release impact,tactical accents,action gesture
+Tactics,04:02.63,boss / basic,rogue/boss/cindermaw/basic,Cindermaw,Cindermaw’s Ember Hook,windup release impact,tactical accents,action gesture
+Tactics,04:04.88,boss / basic,rogue/boss/darklord/basic,Dark Lord,Writ of Restraint,windup release impact,tactical accents,action gesture
+Tactics,04:07.13,boss / signature,rogue/boss/thorn/signature,Thornfang,Crowd Dispersal,windup release impact,tactical accents,action gesture
+Tactics,04:09.63,boss / signature,rogue/boss/crypt/signature,Lifebinder,Pressure Grouting,windup release impact,tactical accents,action gesture
+Tactics,04:12.25,boss / signature,rogue/boss/mire/signature,Mirejaw,Rotational Slump,windup release impact travel,tactical accents,action gesture
+Tactics,04:14.94,boss / signature,rogue/boss/archive/signature,Drowned Keeper,Drowned Keeper’s Floodgate Turn,windup release impact travel,tactical accents,retained
+Tactics,04:17.69,boss / signature,rogue/boss/ridge/signature,Ridge Tyrant,Ridge Tyrant’s Payroll Screen,windup release impact,tactical accents,action gesture
+Tactics,04:20.44,boss / signature,rogue/boss/mine/signature,Stone Colossus,Garun’s Passive Earth Pressure,windup release impact,tactical accents,retained
+Tactics,04:23.32,boss / signature,rogue/boss/warlord/signature,Ashen Warlord,Ashen Warlord’s Shielded Withdrawal,windup release impact,tactical accents,action gesture
+Tactics,04:26.07,boss / signature,rogue/boss/abyss/signature,Abyss Dragon,Abyss Dragon’s Wingover,windup release impact travel,tactical accents,action gesture
+Tactics,04:29.00,boss / signature,rogue/boss/citadel/signature,"Veyra, Ash Sentinel",Ash Sentinel’s Guard Pivot,windup release impact travel,tactical accents,retained
+Tactics,04:31.82,boss / signature,rogue/boss/cindermaw/signature,Cindermaw,Cindermaw’s Broodscreen Roar,windup release impact,tactical accents,action gesture
+Tactics,04:34.57,boss / signature,rogue/boss/darklord/signature,Dark Lord,Dark Lord’s Crown Decree,windup release impact,tactical accents,action gesture
+TRUE,00:00.00,TRUE / 16 fps capture,boss/thorn/0,Thornfang,Use-of-Force Escalation,windup release impact,cast accents,retained
+TRUE,00:02.00,TRUE / 16 fps capture,boss/thorn/1,Thornfang,Dynamic Entry,windup release travel impact,cast accents,retained
+TRUE,00:04.50,TRUE / 16 fps capture,boss/thorn/2,Thornfang,Tripwire,windup release impact,cast accents,retained
+TRUE,00:06.94,TRUE / 16 fps capture,boss/thorn/3,Thornfang,Quick Reaction Force,windup release spawn,cast accents,action gesture
+TRUE,00:09.07,TRUE / 16 fps capture,boss/crypt/0,Lifebinder,Excarnation,windup release impact,cast accents,bone
+TRUE,00:11.32,TRUE / 16 fps capture,boss/crypt/1,Lifebinder,Stay Alive,windup release impact,bone trail,skill gesture
+TRUE,00:13.75,TRUE / 16 fps capture,boss/crypt/2,Lifebinder,Clerk of Works,spawn windup release,cast accents,action gesture
+TRUE,00:16.57,TRUE / 16 fps capture,boss/crypt/3,Lifebinder,Differential Settlement,windup release impact,basin,skill gesture
+TRUE,00:20.94,TRUE / 16 fps capture,boss/crypt/4,Lifebinder,Algor Mortis,windup release,wave,skill gesture
+TRUE,00:24.69,TRUE / 16 fps capture,boss/crypt/5,Lifebinder,Anastylosis,windup release,ward retained,ward retained
+TRUE,00:26.69,TRUE / 16 fps capture,boss/mire/0,Mirejaw,Fluvial Incision,windup release impact,cast accents,retained
+TRUE,00:28.82,TRUE / 16 fps capture,boss/mire/1,Mirejaw,Hydraulic Jump,windup release travel impact,cast accents,retained
+TRUE,00:31.44,TRUE / 16 fps capture,boss/mire/2,Mirejaw,Inundation,windup release impact,basin,skill gesture
+TRUE,00:34.88,TRUE / 16 fps capture,boss/mire/3,Mirejaw,Flood-Pulse Recruitment,spawn windup release,cast accents,action gesture
+TRUE,00:37.69,TRUE / 16 fps capture,boss/archive/0,Drowned Keeper,Anchor swing,windup release impact,cast accents,retained
+TRUE,00:40.00,TRUE / 16 fps capture,boss/archive/1,Drowned Keeper,Water jets,windup release impact,cast accents,retained
+TRUE,00:44.25,TRUE / 16 fps capture,boss/archive/2,Drowned Keeper,Undertow,windup release impact,basin,retained
+TRUE,00:47.69,TRUE / 16 fps capture,boss/archive/3,Drowned Keeper,Echo call,spawn windup release,cast accents,action gesture
+TRUE,00:50.63,TRUE / 16 fps capture,boss/archive/4,Drowned Keeper,Cooldown Sabotage,windup release,cast accents,retained
+TRUE,00:53.38,TRUE / 16 fps capture,boss/ridge/0,Ridge Tyrant,Coinage Blow,windup release impact,cast accents,retained
+TRUE,00:55.63,TRUE / 16 fps capture,boss/ridge/1,Ridge Tyrant,Rolling Cargo,windup release travel impact,cast accents,cargo retained
+TRUE,00:58.38,TRUE / 16 fps capture,boss/ridge/2,Ridge Tyrant,Toll Collection,windup release travel impact,cast accents,retained
+TRUE,01:01.13,TRUE / 16 fps capture,boss/ridge/3,Ridge Tyrant,Payroll Order,spawn windup release,cast accents,action gesture
+TRUE,01:04.13,TRUE / 16 fps capture,boss/mine/0,Stone Colossus,Punching Shear,windup release impact,cast accents,retained
+TRUE,01:06.94,TRUE / 16 fps capture,boss/mine/1,Stone Colossus,Progressive Collapse,windup release impact,cast accents,retained
+TRUE,01:13.25,TRUE / 16 fps capture,boss/mine/2,Stone Colossus,Dynamic Compaction,windup release impact,wave,retained
+TRUE,01:18.19,TRUE / 16 fps capture,boss/mine/3,Stone Colossus,Pile Driving,windup release travel impact,cast accents,retained
+TRUE,01:21.13,TRUE / 16 fps capture,boss/mine/4,Stone Colossus,Mass Underpinning,spawn windup release,cast accents,action gesture
+TRUE,01:24.13,TRUE / 16 fps capture,boss/warlord/0,Ashen Warlord,Cleaving combo,windup release impact,cast accents,retained
+TRUE,01:27.38,TRUE / 16 fps capture,boss/warlord/1,Ashen Warlord,Banner Bombardment,windup release impact,cast accents,retained
+TRUE,01:30.38,TRUE / 16 fps capture,boss/warlord/2,Ashen Warlord,Guard command,spawn windup release,cast accents,action gesture
+TRUE,01:33.38,TRUE / 16 fps capture,boss/warlord/3,Ashen Warlord,Pursuit charge,windup release travel impact,cast accents,retained
+TRUE,01:36.19,TRUE / 16 fps capture,boss/abyss/0,Abyss Dragon,Compressor Surge,windup release impact,cast accents,retained
+TRUE,01:40.44,TRUE / 16 fps capture,boss/abyss/1,Abyss Dragon,Wake Vortex,windup release impact,wave,retained
+TRUE,01:44.82,TRUE / 16 fps capture,boss/abyss/2,Abyss Dragon,Lazy Eight,windup release travel impact,cast accents,retained
+TRUE,01:49.63,TRUE / 16 fps capture,boss/abyss/3,Abyss Dragon,Scramble Order,spawn windup release,cast accents,action gesture
+TRUE,01:52.88,TRUE / 16 fps capture,boss/citadel/0,"Veyra, Ash Sentinel",Microdermabrasion,windup release impact,cast accents,retained
+TRUE,01:55.69,TRUE / 16 fps capture,boss/citadel/1,"Veyra, Ash Sentinel",Dress Ranks,windup release,cast accents,retained
+TRUE,01:59.75,TRUE / 16 fps capture,boss/citadel/2,"Veyra, Ash Sentinel",Deep-Tissue Contouring,windup release travel impact,cast accents,retained
+TRUE,02:02.75,TRUE / 16 fps capture,boss/citadel/3,"Veyra, Ash Sentinel",Fractional Resurfacing,windup release impact,cast accents,retained
+TRUE,02:09.13,TRUE / 16 fps capture,boss/citadel/4,"Veyra, Ash Sentinel",Volumize,spawn windup release,cast accents,action gesture
+TRUE,02:12.25,TRUE / 16 fps capture,boss/cindermaw/0,Cindermaw,Cordon Sanitaire,windup release,cast accents,retained
+TRUE,02:16.32,TRUE / 16 fps capture,boss/cindermaw/1,Cindermaw,Administrative Distraint,windup release travel impact,cast accents,retained
+TRUE,02:18.69,TRUE / 16 fps capture,boss/cindermaw/2,Cindermaw,Parens Patriae,windup release,ward retained,ward retained
+TRUE,02:20.82,TRUE / 16 fps capture,boss/cindermaw/3,Cindermaw,Index of Multiple Deprivation,windup release impact,cast accents,retained
+TRUE,02:27.44,TRUE / 16 fps capture,boss/cindermaw/4,Cindermaw,Horizontal Fiscal Equalisation,windup release impact,cast accents,retained
+TRUE,02:29.88,TRUE / 16 fps capture,boss/cindermaw/5,Cindermaw,Devolution of Authority,windup release,cast accents,retained
+TRUE,02:32.38,TRUE / 16 fps capture,boss/cindermaw/6,Cindermaw,Mutual Aid Agreement,spawn windup release,cast accents,action gesture
+TRUE,02:35.38,TRUE / 16 fps capture,boss/darklord/0,Dark Lord,Veteran’s Repertoire,windup release impact travel,cast accents,retained
+TRUE,02:39.00,TRUE / 16 fps capture,boss/darklord/1,Dark Lord,Pathfinder’s Gambit,windup release travel impact,cast accents,retained
+TRUE,02:43.13,TRUE / 16 fps capture,boss/darklord/2,Dark Lord,Royal Muster,spawn windup release,cast accents,action gesture
+TRUE,02:46.38,TRUE / 16 fps capture,boss/darklord/3,Dark Lord,Freedom Has a Price,windup release impact,cast accents,retained
+TRUE,02:49.00,TRUE / 16 fps capture,boss/darklord/4,Dark Lord,No More Heroes,windup release impact,cast accents,retained
+TRUE,02:51.75,TRUE / 16 fps capture,boss/darklord/5,Dark Lord,Royal Taxation,windup release,cast accents,retained
+TRUE,02:54.25,TRUE / 16 fps capture,boss/thorn/basic,Thornfang,Basic melee,release impact,contact if landed,retained
+TRUE,02:55.32,TRUE / 16 fps capture,boss/crypt/basic,Lifebinder,Basic melee,release impact,contact if landed,bone
+TRUE,02:56.38,TRUE / 16 fps capture,boss/mire/basic,Mirejaw,Basic melee,release impact,contact if landed,retained
+TRUE,02:57.44,TRUE / 16 fps capture,boss/archive/basic,Drowned Keeper,Basic melee,release impact,contact if landed,retained
+TRUE,02:58.50,TRUE / 16 fps capture,boss/ridge/basic,Ridge Tyrant,Basic melee,release impact,contact if landed,retained
+TRUE,02:59.57,TRUE / 16 fps capture,boss/mine/basic,Stone Colossus,Basic melee,release impact,contact if landed,retained
+TRUE,03:00.63,TRUE / 16 fps capture,boss/warlord/basic,Ashen Warlord,Basic melee,release impact,contact if landed,retained
+TRUE,03:01.69,TRUE / 16 fps capture,boss/abyss/basic,Abyss Dragon,Basic melee,release impact,contact if landed,retained
+TRUE,03:02.75,TRUE / 16 fps capture,boss/citadel/basic,"Veyra, Ash Sentinel",Basic melee,release impact,contact if landed,retained
+TRUE,03:03.82,TRUE / 16 fps capture,boss/cindermaw/basic,Cindermaw,Basic melee,release impact,contact if landed,retained
+TRUE,03:04.88,TRUE / 16 fps capture,boss/darklord/basic,Dark Lord,Basic melee,release impact,contact if landed,retained

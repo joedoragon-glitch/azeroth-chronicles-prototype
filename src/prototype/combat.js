@@ -71,6 +71,28 @@
         this.s.skillBlockRngState = state >>> 0 || 0xa341316c;
         return this.s.skillBlockRngState / 0x100000000;
       }
+      basicBlockChance(defender) {
+        const cfg = R.balance.classPassives.paladin,
+          growth = Math.max(0, this.hero.level - 1) * cfg.basicBlockPerLevelGained;
+        const chance = Math.min(1, cfg.basicBlockBase + growth);
+        if (defender === this.hero) return defender.class === 'paladin' ? chance : 0;
+        if (!this.s.party.includes(defender) || defender.active === false ||
+            !this.companionKnowsClass('paladin') ||
+            (defender.charmOrigin && !this.isCharmedCompanion(defender))) return 0;
+        const melee = defender.type === 'soldier' ||
+          (defender.type === 'pet' && this.petDefinition(defender)?.role === 'melee');
+        return melee ? chance * this.expeditionSupportFraction('sharedTraining') : 0;
+      }
+      basicBlocks(defender, source, criticalExecution) {
+        if (criticalExecution?.critical || defender.hpTarget === 0) return false;
+        const chance = this.basicBlockChance(defender);
+        if (!(chance > 0) || this.rollSkillBlock() >= chance) return false;
+        this.event('skillBlocked', {
+          target: defender === this.hero ? 'hero' : defender.id, source, basicAttack: true,
+          x: defender.x, y: defender.y, zone: this.zoneId, deaths: this.s.statistics.deaths,
+        });
+        return true;
+      }
       skillBlocks(defender, shape, { source = null, criticalExecution = null } = {}) {
         if (!['single', 'area'].includes(shape) || !defender || defender.hp <= 0 ||
             criticalExecution?.critical === true || defender === this.hero) return false;
@@ -1656,9 +1678,12 @@
         if (skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = 0;
         if (this.peace || u.hp <= 0 || (u.immune || 0) > 0) return false;
         // Jaw Snap decides its grab before entering this shared damage path.
-        const blocked = skillBlock?.alreadyBlocked || (skillBlock && this.skillBlocks(u, skillBlock.shape, {
-          source: rangedSourceId, criticalExecution: skillBlock.criticalExecution,
-        }));
+        // Only explicit enemy basics qualify. Unshaped hazards and reflected hits do not.
+        const blocked = skillBlock?.basicAttack
+          ? this.basicBlocks(u, rangedSourceId, skillBlock.criticalExecution)
+          : skillBlock?.alreadyBlocked || (skillBlock && this.skillBlocks(u, skillBlock.shape, {
+              source: rangedSourceId, criticalExecution: skillBlock.criticalExecution,
+            }));
         if (blocked && skillBlock?.lineContact) skillBlock.lineContact.blocked = true;
         // Real two-second Endure window, class-only and never granted to pets.
         if (u === this.hero && u.class === 'rogue' && (u.rogueEndureUntil || 0) > this.s.time)
@@ -1711,7 +1736,7 @@
         }
         if (u === this.hero) this.recordDeveloperDamage('incoming', mitigated);
         if (blocked) {
-          this.event('hurt', { x: u.x, y: u.y, target: u.id });
+          this.event('hurt', { x: u.x, y: u.y, target: u === this.hero ? 'hero' : u.id });
           return false; // No attached status, displacement or life siphon.
         }
         if (R.resourceMode.manaEnabled && u === this.hero && manaDrain > 0)
@@ -1958,7 +1983,7 @@
             if (victim) {
               hostileTargets = null;
               const landed = this.hitParty(victim, p.damage, p.manaDrain || 0, p.sourceId,
-                false, { shape: p.skillShape, control, criticalExecution: p.criticalExecution });
+                false, { basicAttack: p.basicAttack, shape: p.skillShape, control, criticalExecution: p.criticalExecution });
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
               if (landed && p.slow) this.applyHostileControl(victim, this.worldCriticalSlowSeconds(p.criticalExecution, p.slow), p.sourceId);

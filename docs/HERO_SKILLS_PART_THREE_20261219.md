@@ -1,6 +1,6 @@
 # Hero balance, Part Three — Ranger
 
-**23 December 2026 · Standalone draft #970 against main after #992.** Joel accepted the Ranger review corrections and bilingual teaching pass. Candidate dev.337 integrates main through #992. No merge or publication authorization. #975 is canceled. Its dated probes below describe historical evidence only. No prior validation transfers to the new head. Earned progression and device acceptance remain open.
+**23 December 2026 · Standalone draft #970 against main after #991.** Joel accepted the Ranger review corrections and bilingual teaching pass. Candidate dev.338 integrates main through #991. No merge or publication authorization. #975 is canceled. Its dated probes below describe historical evidence only. No prior validation transfers to the new head. Earned progression and device acceptance remain open.
 
 [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) shipped through #959 and [Part Two](HERO_SKILLS_PART_TWO_20261219.md) through #957. Keep the shared queue, touch controls and Mage changes. [Rogue](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md#part-four) remains a separate review. Do not reopen accepted Ranger art or merge unrelated effects work.
 
@@ -230,6 +230,8 @@ Run the Ranger integration check with rolling HP enabled. Inspect the final Jour
 ### Piercing Arrow and Skill Block · approved 23 December
 
 **#970 candidate · 23 December 2026.** A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. See the [shared combat rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992). Radiant Cross resolves each of four arms independently on each pulse.
+
+**Paladin basic block · #970.** Basic block is an independent additional effect of Fortitude. Existing HP and armor growth and their inheritance remain unchanged. Basic block starts at 20% at level 1 and increases by one percentage point per level gained. Only noncritical enemy melee and ranged basics qualify. A successful block prevents 75% of remaining damage and linked effects. Keep armor effectiveness and Skill Block separate. Shared Training passes 20% per rank of the full chance, including the base, only to Soldiers, melee pets and lawful Charmed melee allies. Current and fallen Paladin knowledge uses the current hero level. This grants no block to a successor hero. Skill Block chances stay unchanged.
 
 A successful block prevents 75% of the damage at the current position in the line. The blocker takes 25% and protects everyone behind them. For a 1,000-point shot, a first-position block pays 250. A second-position block pays 175 after the first enemy takes 1,000. Never roll a second block or transfer the remainder. Critical hits retain their existing bypass. Armorbreaker is separate.
 

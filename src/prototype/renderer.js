@@ -1288,6 +1288,7 @@
       } else if (renderKind === 'ally') {
         const preparing = game._companionCharges?.get(e.id);
         if (preparing) {
+          const fraction = Math.max(0, Math.min(1, game.partyChargeProgress(preparing.unit)));
           if (e.type === 'pet') {
             const target = game.zone().enemies.find((u) => u.id === preparing.targetId),
               def = game.petSkillDefinition(e, 2);
@@ -1306,11 +1307,12 @@
                   y: target.y,
                   fromX: e.x,
                   fromY: e.y,
-                  life: 1 - game.partyChargeProgress(e),
+                  life: 1 - fraction,
                   max: 1,
                 },
                 { reduced: reducedMotion(), optimized: skillEffectsOptimized() },
               );
+              ctx.globalAlpha *= PrototypeCombatVisuals.warningOpacity(1 - fraction, 1);
               drawPetSkillGeometry({
                 ...def,
                 x: target.x,
@@ -1323,7 +1325,6 @@
               ctx.restore();
             }
           }
-          const fraction = Math.max(0, Math.min(1, game.partyChargeProgress(preparing.unit)));
           const cy = y - 9;
           ctx.fillStyle = '#07100ddd';
           ctx.fillRect(left - 2, cy - 2, w + 4, 7);
@@ -2053,8 +2054,11 @@
         } else if (f.type === 'charmHeritage') {
           PrototypeCombatVisuals.charmHeritage(ctx, screen, f, { reduced: reducedMotion() });
         } else if (f.type === 'petSkill') {
-          if (f.stage !== 'release' && !f.physicalProjectile) drawPetSkillGeometry(f);
-          PrototypeEnemyVfxArt?.petSkill?.(ctx, screen, f, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
+          const outline = f.stage !== 'release' && !f.physicalProjectile;
+          if (outline && f.slot !== 2) drawPetSkillGeometry(f);
+          const painted = PrototypeEnemyVfxArt?.petSkill?.(ctx, screen, f, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
+          // A charged outline must not flash back to full strength on impact.
+          if (outline && f.slot === 2 && !painted) drawPetSkillGeometry(f);
         } else if (f.type === 'ability') {
           PrototypeCombatVisuals.ability(ctx, screen, f);
         } else if (f.type === 'contact') {

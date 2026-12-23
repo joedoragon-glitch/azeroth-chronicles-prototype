@@ -1421,7 +1421,7 @@
             target,
             this.worldCriticalDamage(criticalReceipt, this.weakenedEnemyDamage(e, aura)),
             0,
-            e.id, false, { criticalExecution: criticalReceipt },
+            e.id, false, { basicAttack: true, criticalExecution: criticalReceipt },
           ))
             this.event('melee', {
               actor: 'enemy',

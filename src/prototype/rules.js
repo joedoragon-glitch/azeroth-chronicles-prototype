@@ -5590,7 +5590,7 @@
       trainers: { thorn: 1, mire: 2, ridge: 3, warlord: 4, citadel: 5 },
       maxRank: 5,
       costs: [0, 140, 140, 140, 140, 140],
-      detail: 'Companions inherit discipline bonuses and innate stat growth from the current and fallen hero classes, scaled by current hero level and Shared Training rank.',
+      detail: 'Companions inherit discipline bonuses and innate stat growth from the current and fallen hero classes, scaled by current hero level and Shared Training rank. Only melee companions inherit Paladin basic block, including its base chance.',
     },
     sharedStrength: {
       name: 'Shared Strength',
@@ -7268,7 +7268,10 @@
     // Innate class identity is automatic from level 1. Existing class bases and talents stay intact.
     classPassives: {
       defaultArmorEffectiveness: 0.35,
-      paladin: { hpPerLevel: 5, armorEffectivenessPerLevel: 0.01 },
+      paladin: {
+        hpPerLevel: 5, armorEffectivenessPerLevel: 0.01,
+        basicBlockBase: 0.20, basicBlockPerLevelGained: 0.01,
+      },
       mage: { powerPerLevel: 2 },
       ranger: { speedPerLevel: 3, cooldownReductionPerLevel: 0.01 },
       // Avoid zero/negative recovery from high-level Ranger plus cooldown training.

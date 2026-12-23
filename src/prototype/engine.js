@@ -8035,6 +8035,7 @@
           ),
           ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
           style,
+          basicAttack: true,
           slow: e.projectileSlow || 0,
           manaDrain: R.manaBalance.rangedDrain[e.species] || 0,
           source: 'enemy',
