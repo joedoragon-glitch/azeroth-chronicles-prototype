@@ -117,6 +117,32 @@ const server = http.createServer((req, res) => {
         if(!g.skillLevel(id)) g.learn(id,teacher);
       Prototype.updateHUD();
     });
+    async function checkGrid(width, height) {
+      await page.setViewportSize({width, height});
+      await page.evaluate(() => new Promise(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+      const rects = await page.locator('#skills [data-skill-form]:visible').evaluateAll(nodes =>
+        nodes.map(node => {
+          const {x,y,width,height} = node.getBoundingClientRect();
+          return {id:node.id,x,y,width,height,hit:node.contains(document.elementFromPoint(x+width/2,y+height/2))};
+        }));
+      assert.equal(rects.length, 12);
+      for (const b of rects) {
+        assert.ok(b.x >= 0 && b.y >= 0 && b.x+b.width <= width+1 && b.y+b.height <= height+1 &&
+          b.width >= 40 && b.height >= (width === 1280 ? 34 : 46) && b.hit, JSON.stringify({width,height,b}));
+      }
+      const row = charged => rects.filter(b => b.id.startsWith('charged-') === charged).sort((a,b)=>a.x-b.x);
+      const upper = row(true), lower = row(false);
+      assert.equal(upper.length,6);
+      for (let i=0;i<6;i++) {
+        assert.equal(upper[i].x,lower[i].x);
+        assert.ok(upper[i].y+upper[i].height <= lower[i].y);
+        if (i) assert.ok(lower[i-1].x+lower[i-1].width <= lower[i].x);
+      }
+      console.log('Ranger grid passed', width, height);
+    }
+    await checkGrid(390,844);
+    await checkGrid(844,390);
     for(const form of ['normal','charged'])
       assert.equal(await page.locator('#skills [data-skill-form='+form+']:visible').count(),6);
     for (const [normal,charged] of [[4,6],[6,7]]) {
@@ -132,6 +158,20 @@ const server = http.createServer((req, res) => {
     assert.match(await button.innerText(),/\d+s/);
     await button.tap();
     assert.ok(!await recalling());
+    const touch=await page.context().newCDPSession(page);
+    const skill = await page.locator('#charged-skill-6').boundingBox();
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
+      {x:skill.x+skill.width/2,y:skill.y+skill.height/2}]});
+    const panel = page.locator('#phone-skill-description');
+    await panel.waitFor({state:'visible'});
+    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    assert.match(await panel.innerText(),/Vaulting Shot/i);
+    await panel.tap();
+    assert.match(await page.locator('#modal-title').innerText(), /Vaulting Shot/i);
+    await page.getByRole('button',{name:/Preview next level/i}).tap();
+    assert.match(await page.locator('#modal-title').innerText(),/Vaulting Shot.*1 → 2/i);
+    await page.evaluate(()=>Prototype.closeMenu());
+    assert.equal(await page.evaluate(()=>Prototype.game.hero.chargedCd[5]),0);
     // Only one engaged enemy. The hold, not the proximity check, must launch Rain.
     await page.evaluate(()=>{
       const g=Prototype.game, e=window.testFoe;
@@ -140,7 +180,6 @@ const server = http.createServer((req, res) => {
       g.zone().enemies=[e];
     });
     const box=await button.boundingBox();
-    const touch=await page.context().newCDPSession(page);
     await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
       {x:box.x+box.width/2,y:box.y+box.height/2}]});
     await page.waitForFunction(()=>Prototype.game.s.recallActive);
@@ -161,6 +200,7 @@ const server = http.createServer((req, res) => {
       Prototype.game.hero.chargedCd[3]=0;
       Prototype.updateHUD();
     });
+    await checkGrid(1280,720);
     await button.click();
     await page.waitForFunction(()=>Prototype.game.hero.chargedCd[3]>0);
     await button.hover();
