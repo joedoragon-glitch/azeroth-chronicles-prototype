@@ -62,6 +62,14 @@
   function pendingWarning(a) {
     return !!a && Number.isFinite(a.timer) && a.timer > 0;
   }
+  // Ease out on the simulation clock. A queued strike starts a fresh
+  // countdown, even if its predecessor is still animating underneath it.
+  function warningOpacity(remaining, total) {
+    if (!Number.isFinite(remaining) || !Number.isFinite(total) || total <= 0) return 1;
+    if (remaining <= 0) return 0;
+    const t = Math.min(1, remaining / total);
+    return 0.08 + 0.92 * t * t * (3 - 2 * t);
+  }
   function visibleWarning(e) {
     return (
       pendingWarning(e.telegraph) &&
@@ -459,6 +467,7 @@
   }
   function ground(ctx, screen, game, pass = 'fill', time = 0, frameWarningShapes = null) {
     const cue = pass === 'cue' || pass === 'underlay-cue';
+    const baseAlpha = ctx.globalAlpha ?? 1;
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -483,6 +492,7 @@
             )
           : circlePoints(t, t.radius);
       polygon(ctx, screen, points);
+      if (warning) ctx.globalAlpha = baseAlpha * warningOpacity(t.warningTime - t.phase, t.warningTime);
       ctx.lineWidth = active ? 2.7 : 1.7;
       ctx.strokeStyle = active ? '#ffb27c' : warning ? '#f5cc79' : '#979d8666';
       ctx.fillStyle = active ? '#e64c414d' : warning ? '#e8bd5f26' : '#777b6519';
@@ -528,6 +538,7 @@
             ctx.stroke();
           }
       }
+      if (warning) ctx.globalAlpha = baseAlpha;
     }
     // Garun's projected works are passable plans; completed supports block travel.
     // These cues follow the actual props, not an invented damage footprint.
@@ -535,6 +546,13 @@
       (p) => p.garunPreview || p.garunTemporary,
     )) {
       const solid = !!prop.garunTemporary;
+      // Planned supports become solid only after the final Collapse beat.
+      if (!solid) {
+        const owner = game.zone().enemies.find((e) =>
+          e.family === 'mine' && e.telegraph?.index === 1 &&
+          !e.sequence?.some((next) => next.index === 1));
+        if (owner) ctx.globalAlpha = baseAlpha * warningOpacity(owner.telegraph.timer, owner.telegraph.total);
+      }
       circlePath(ctx, screen, prop, solid ? Math.max(24, prop.r || 0) : 28);
       ctx.strokeStyle = solid ? '#e8b77b' : '#8bd9e4';
       ctx.lineWidth = solid ? 3 : 1.8;
@@ -545,6 +563,7 @@
       }
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.globalAlpha = baseAlpha;
       if (cue) {
         const p = screen(prop);
         ctx.font = 'bold 10px system-ui';
@@ -591,11 +610,14 @@
         // Rest begins exactly when the selected cells inflict their hit.
         // Remove the old red footprint immediately; an impact spark, not
         // another danger tile, communicates the already-resolved strike.
+        // Each Sentinel beat starts its own 1.45 s warning in sentinelUpdateBoard.
+        if (warning) ctx.globalAlpha = baseAlpha * warningOpacity(boss.board.timer, 1.45);
         ctx.lineWidth = warning ? 2.2 : 1.1;
         ctx.strokeStyle = warning ? '#fff1a7' : '#8794a766';
         ctx.fillStyle = warning ? '#df795655' : '#536b8917';
         if (!cue) ctx.fill();
         ctx.stroke();
+        if (warning) ctx.globalAlpha = baseAlpha;
         if (impact && !cue) {
           const center = screen(cell);
           ctx.strokeStyle = '#ffb078';
@@ -630,6 +652,7 @@
       const p = screen(e),
         q = screen(e.rangedAim);
       if (cue) {
+        ctx.globalAlpha = baseAlpha * warningOpacity(e.rangedAim.timer, e.rangedAim.total);
         ctx.strokeStyle = '#f0d092cc';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
@@ -641,6 +664,7 @@
         ctx.beginPath();
         ctx.arc(q.x, q.y, 5, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.globalAlpha = baseAlpha;
       }
     }
     // One fine-grained presentation pass paints both the restrained interior
@@ -666,6 +690,7 @@
       // cool outlines for basic disruption, brighter double-width for signature.
       // Muted, coherent palette: a thin clear contour and low-alpha interior.
       // No dashed-path stipple, glow, or second geometry traversal.
+      ctx.globalAlpha = baseAlpha * warningOpacity(a.timer, a.total);
       ctx.strokeStyle = a.bossHeal
         ? '#add9b7'
         : a.rogueSignature
@@ -686,6 +711,7 @@
         if (a.kind !== 'ring') ctx.fill();
         ctx.stroke();
       }
+      ctx.globalAlpha = baseAlpha;
       if (a.royalTerritory && a.kind === 'sector') {
         // Opposite geometry is safe from this sector strike, not from
         // all surrounding Crown soldiers or other attacks.
@@ -737,6 +763,7 @@
             ? e.telegraph
             : null);
         if (closure) {
+          if (!e.dreadClosure) ctx.globalAlpha = baseAlpha * warningOpacity(closure.timer, closure.total);
           for (const points of dreadClosureShapes(closure)) {
             polygon(ctx, screen, points);
             ctx.fillStyle = '#dd7e4650';
@@ -750,6 +777,7 @@
             ctx.strokeStyle = '#efb678';
             ctx.stroke();
             ctx.setLineDash([]);
+            ctx.globalAlpha = baseAlpha;
             for (const angle of closure.gaps) {
               const end = {
                 x: closure.x + Math.cos(angle) * (closure.initialRadius + closure.width + 15),
@@ -758,6 +786,7 @@
               strokeWorld(ctx, screen, closure, end, '#aef1d5', 2);
             }
           }
+          ctx.globalAlpha = baseAlpha;
         }
         for (const vapor of e.dreadVapors || []) {
           polygon(
@@ -843,7 +872,8 @@
           ctx.fillText('PROTECTED', p.x, p.y + 18);
         }
       }
-      if (cue && pendingWarning(e.telegraph) && e.telegraph.cinderMechanic === 'delegation')
+      if (cue && pendingWarning(e.telegraph) && e.telegraph.cinderMechanic === 'delegation') {
+        ctx.globalAlpha = baseAlpha * warningOpacity(e.telegraph.timer, e.telegraph.total);
         for (const delegate of e.telegraph.delegates || []) {
           circlePath(ctx, screen, delegate.point, 18);
           ctx.strokeStyle = '#a5d5ed';
@@ -852,6 +882,8 @@
           ctx.stroke();
           ctx.setLineDash([]);
         }
+        ctx.globalAlpha = baseAlpha;
+      }
       if (cue && e.hp > 0 && !e.returning) {
         const keeper =
             e.type === 'boss' &&
@@ -1911,6 +1943,7 @@
     sectorPoints,
     warningShapes,
     pendingWarning,
+    warningOpacity,
     visibleWarning,
     royalTaxStatus,
     trapCueNearHero,

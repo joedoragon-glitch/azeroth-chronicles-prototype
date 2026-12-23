@@ -25,6 +25,16 @@ The indexed films below preserve the earlier pass. Their shoulder marks, rising 
 
 **Partial after-only review.** Combat-Identity.mp4 covers 43 selected scenes including the five dust variants, eight control entries, both Lifebinder forms, melee, allies, summons and crowd overlap. Ranged-Releases.mp4 forces 18 registered projectile combinations in both directions, including fallback roles with no visible bow. Vertical alignment and every scaled sprite remain unverified. Cast-Preparation.mp4 covers five tactical casts including Floodgate Turn and Shadow Screen. The new captures use staged Chromium combat at 24 fps on dev.333, cropped and labeled, with game effects rendered offline and music mixed separately in the crowd scene. They sample affected routes, with selected frames and listening checks. They do not establish full-roster acceptance, continuous live mixing, physical phone or published-build results. No new mechanical changes or approval.
 
+### Timed warning shapes · #991 follow-up
+
+The previous painter retired telegraphs on release but kept full contrast until the final frame. Joel requested a gradual transition for all timed attack shapes. Each cast uses its remaining simulation time to ease from original opacity through 54% at halfway to about 8% immediately before release. Every queued beat starts fresh. Preserve geometry, warning duration, damage and audio. Both rendering paths share the overlay. Includes ground contours and fills, trajectories, selected board cells, traps, planned supports on the final collapse, delegated markers, the closing ring preview and charged pet outlines. Do not flash the pet outline back over a painted charged impact.
+
+Keep live damage fields, status auras, safe exits, protected-side instructions, cast bars, shot counts and manual player targeting readable. Their visibility is independent of the warning fade. Anonymous and mobile casts retain their existing spatial concealment.
+
+**Warning-Fades.mp4** supersedes the earlier warning appearance. Twelve staged 24 fps Chromium scenes cover the TRUE Warlord example, ordinary Blinding Dust, trajectories, charged pets, encounter-specific shapes and a crowd. External labels, cropped view, offline effect audio and separate crowd music as above. This is partial visual evidence. No audio revision, physical-device check or owner acceptance.
+
+The warning handoff tests cover independent clocks on both cue passes, pause, release, trap activation and boss sequences. Moved the warning budget audit's Paladin cast out of Millhaven sanctuary. Two additional gameplay suites fail identically before and after the visual patch. The trap source test checks immediate HP while the target HP has already dropped and visible HP is rolling. The Dreadmaw snapshot expects 2.45 rather than the current 2.7 for the Goblin Ringleader Slow. Leave those mechanics and their separate reconciliation outside this change.
+
 ### Initial recordings and findings · historical
 
 #### Why the previous assessment missed problems

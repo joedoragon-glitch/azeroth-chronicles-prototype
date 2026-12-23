@@ -2,7 +2,7 @@
 
 ## 23 December 2026 — Combat visuals and sound · dev.333 draft
 
-Reassess #969 under #990 on main at 83dedb9d. See the [visual and sound review](AUDIO_SOUND_PASS.md) and [scene index](evidence/COMBAT_REVIEW_20261223.csv). The index covers the first recordings. The #991 follow-up revises casts, ranged launches, bites, heavy weapons, ground effects, bones and Blinding Dust. The repeated two-note warning is under discussion and unchanged. Changes are confined to presentation. Visual and sound acceptance are both pending. No merge or publication approval.
+Reassess #969 under #990 on main at 83dedb9d. See the [visual and sound review](AUDIO_SOUND_PASS.md) and [scene index](evidence/COMBAT_REVIEW_20261223.csv). The index covers the first recordings. The #991 follow-up revises casts, ranged launches, bites, heavy weapons, ground effects, bones and Blinding Dust. Timed warning shapes now fade individually before release. See the same review for capture scope and baseline test failures. The repeated two-note warning is under discussion and unchanged. Changes are confined to presentation. Visual and sound acceptance are both pending. No merge or publication approval.
 
 ## 23 December 2026 — Millhaven Captain · dev.332 merged
 
