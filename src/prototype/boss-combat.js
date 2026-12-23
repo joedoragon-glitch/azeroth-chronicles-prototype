@@ -663,7 +663,7 @@
           Object.assign(a, { x: e.x, y: e.y, fromX: e.x, fromY: e.y });
         }
         if (a?.tracking) {
-          const target = this.combatTargets(this.hostileControlPlan(e, a, a.index)).find(
+          const target = a.targetId === 'shadow-step' ? a : this.combatTargets(this.hostileControlPlan(e, a, a.index)).find(
             (u) => (u === this.hero ? 'hero' : u.id) === a.targetId && u.hp > 0,
           );
           if (!target) {
@@ -1417,11 +1417,11 @@
             targetX: target.x,
             targetY: target.y,
           });
-          if (this.hitParty(
+          if (!target.shadowStep && this.hitParty(
             target,
             this.worldCriticalDamage(criticalReceipt, this.weakenedEnemyDamage(e, aura)),
             0,
-            e.id, false, { criticalExecution: criticalReceipt },
+            e.id, false, { basicAttack: true, criticalExecution: criticalReceipt },
           ))
             this.event('melee', {
               actor: 'enemy',
@@ -1536,6 +1536,7 @@
           ['cone', 'sector', 'line', 'circle', 'volley', 'canister'].includes(plan.kind);
       }
       bossAttackTarget(e, fallback, index, allowTaunt = true) {
+        if (fallback?.shadowStep) return fallback;
         const behavior = R.bossBehavior[e.family] || {},
           plan = R.attacks[e.family]?.[index];
         if (!plan || this.hero.hpTarget === 0 || this.hero.hp <= 0 || !this.line(e, this.hero)) return fallback;
@@ -1600,7 +1601,7 @@
         }
         if (e.family === 'crypt' && index === 3) {
           // Snapshot all Groundwork pads on cast. No chasing a dodging player.
-          const heroMark =
+          const heroMark = target.shadowStep ? { x: target.x, y: target.y } :
             dist(e, this.hero) <= R.bossCadence.specialRange && this.line(e, this.hero)
               ? { x: this.hero.x, y: this.hero.y }
               : { x: a.x, y: a.y };
@@ -1856,6 +1857,7 @@
       }
       resolveBossRecoveryHeal(e, fraction) {
         const amount = this.healHp(e, this.outgoingHeal(e, e.maxHp * fraction));
+        if (amount > 0) this.noticeHawkHeal(e);
         if (amount > 0) this.event('heal', {
           x: e.x, y: e.y, resource: 'health', source: e.id, target: e.id, amount,
         });
@@ -2627,7 +2629,7 @@
         }
         if (a.tracking && a.captainSkill && e.captainProfile === 'supply-vale' && a.index === 3) {
           if (
-            !this.combatTargets().some(
+            a.targetId !== 'shadow-step' && !this.combatTargets().some(
               (u) => (u === this.hero ? 'hero' : u.id) === a.targetId && u.hp > 0,
             )
           ) {
@@ -2783,32 +2785,24 @@
           groundAreaIgnoresLineOfSight =
             a.kind === 'circle' ||
             (a.kind === 'line' && !!a.arenaLines && !a.charge && !a.cargo),
-          hits = (u) =>
-            a.arenaLines
-              ? a.arenaLines.some(
-                  (line) =>
-                    this.distanceToSegment(u, { x: line.fromX, y: line.fromY }, line) <
-                    line.halfWidth,
-                )
-              : a.kind === 'line'
-                ? a.count === 2
-                  ? [-85, 85].some(
-                      (o) =>
-                        this.distanceToSegment(
-                          u,
-                          {
-                            x: a.fromX + Math.cos(a.angle + Math.PI / 2) * o,
-                            y: a.fromY + Math.sin(a.angle + Math.PI / 2) * o,
-                          },
-                          {
-                            x: a.x + Math.cos(a.angle + Math.PI / 2) * o,
-                            y: a.y + Math.sin(a.angle + Math.PI / 2) * o,
-                          },
-                        ) < R.combatGeometry.dualLineHalfWidth,
-                    )
-                  : this.distanceToSegment(u, { x: a.fromX, y: a.fromY }, a) <
-                    R.combatGeometry.lineHalfWidth
-                : ['cone', 'sector'].includes(a.kind)
+          lanes = a.kind !== 'line' ? null : a.arenaLines || (a.count === 2
+            ? [-85, 85].map((offset) => {
+                const dx = Math.cos(a.angle + Math.PI / 2) * offset,
+                  dy = Math.sin(a.angle + Math.PI / 2) * offset;
+                return { fromX: a.fromX + dx, fromY: a.fromY + dy,
+                  x: a.x + dx, y: a.y + dy, halfWidth: R.combatGeometry.dualLineHalfWidth };
+              })
+            : [{ ...a, halfWidth: R.combatGeometry.lineHalfWidth }]),
+          contacts = new Map();
+        if (lanes) {
+          for (const lane of lanes) {
+            const from = { x: lane.fromX, y: lane.fromY }, lineContact = {};
+            for (const u of this.lineOrder(party, from, lane))
+              if (!contacts.has(u) && this.distanceToSegment(u, from, lane) < lane.halfWidth)
+                contacts.set(u, lineContact);
+          }
+        }
+        const hits = (u) => lanes ? contacts.has(u) : ['cone', 'sector'].includes(a.kind)
                   ? dist(u, a) < a.radius &&
                     (a.angleDegrees === 360 ||
                       Math.cos(Math.atan2(u.y - a.y, u.x - a.x) - a.angle) >
@@ -2831,8 +2825,8 @@
                 (u) => u.hp > 0 && !(u.immune > 0) && !this.peace && hits(u) && this.line(e, u),
               )
             : null;
-        for (const u of party)
-          if (hits(u) && (groundAreaIgnoresLineOfSight || this.line(e, u))) {
+        for (const u of lanes ? contacts.keys() : party)
+          if (!contacts.get(u)?.blocked && hits(u) && (groundAreaIgnoresLineOfSight || this.line(e, u))) {
             // The grabbed victim's Jaw Snap damage is distributed into roll
             // ticks instead of being applied once now and a second time later.
             const landed =
@@ -2854,7 +2848,7 @@
                         : this.weakenedEnemyDamage(e) * a.coefficient,
                     a.manaDrain || 0,
                     e.id,
-                    false, { shape: 'area', control, criticalExecution: a.criticalExecution },
+                    false, { lineContact: contacts.get(u), shape: 'area', control, criticalExecution: a.criticalExecution },
                   );
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
@@ -2976,8 +2970,9 @@
         const moved = this.move(e, leg, a.speed || a.pounceSpeed || 450, dt);
         if (a.flightPath?.length && dist(e, leg) < 10) a.flightPath.shift();
         const controlCharge = e.family === 'ridge' && a.index === 2;
+        const lineContact = {};
         if (a.charge)
-          for (const u of this.combatTargets(controlCharge)) {
+          for (const u of this.lineOrder(this.combatTargets(controlCharge), before, e, R.combatGeometry.chargeHalfWidth)) {
             const id = u === this.hero ? 'hero' : u.id;
             if (
               !a.hit.includes(id) &&
@@ -2996,10 +2991,14 @@
                     : this.weakenedEnemyDamage(e) * a.coefficient,
                 a.manaDrain || 0,
                 e.id,
-                false, { shape: 'area', control: controlCharge, criticalExecution: a.criticalExecution },
+                false, { lineContact, shape: 'area', control: controlCharge, criticalExecution: a.criticalExecution },
               );
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
+              if (lineContact.blocked) {
+                this.stopLineCharge(e, before, u, R.combatGeometry.chargeHalfWidth);
+                break;
+              }
               if (landed && e.family === 'ridge' && a.index === 2 && u.hp > 0) {
                 const d = Math.max(1, dist(u, e));
                 const dest = this.safe(u.x + ((u.x - e.x) * this.worldBossEffect(a, 85, 'pushDistance')) / d, u.y + ((u.y - e.y) * this.worldBossEffect(a, 85, 'pushDistance')) / d);
@@ -3019,7 +3018,7 @@
                 return;
             }
           }
-        if (a.kind === 'pattern-charge' && dist(e, a.target) < 10 && a.leg + 1 < a.path.length) {
+        if (a.kind === 'pattern-charge' && (lineContact.blocked || dist(e, a.target) < 10) && a.leg + 1 < a.path.length) {
           a.leg++;
           a.target = { ...a.path[a.leg] };
           a.hit = [];
@@ -3028,12 +3027,13 @@
         // Axis fallback can report success for a zero-length clear segment.
         // A charge blocked by real geometry must end when it makes no progress.
         if (
+          lineContact.blocked ||
           (!a.flightPath?.length && dist(e, a.target) < (a.flightPath ? 10 : 1)) ||
           !moved ||
           dist(before, e) < 0.000001 ||
           a.life <= 0
         ) {
-          const completedFlight = !a.flightPath?.length && dist(e, a.target) < 10;
+          const completedFlight = !lineContact.blocked && !a.flightPath?.length && dist(e, a.target) < 10;
           // Aerial Superiority rewards a completed offensive flight, never Go-Around
           // healing or a collision-aborted route.
           if (

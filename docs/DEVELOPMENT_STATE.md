@@ -1,16 +1,26 @@
 # Development state
 
+## 23 December 2026 — Ranger #970 · dev.338 candidate
+
+**#970 candidate · 23 December 2026.** A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. See the [shared combat rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992). Radiant Cross resolves each of four arms independently on each pulse.
+
+**Tactical withdrawal · #970.** Escape and movement toward nearby or distant allies use ordinary movement speed with the same burst and recovery as pursuit. A fresh burst grants 1.5× speed for 1.2 seconds. Changing routes or switching between pursuit and withdrawal never grants a second burst. Slow or Dizzy halves speed once, including during a burst. Preserve mounted and nighttime bonuses, the separate withdrawal damage protection and the call-for-help exception.
+
+**Paladin basic block · #970.** Basic block is an independent additional effect of Fortitude. Existing HP and armor growth and their inheritance remain unchanged. Basic block starts at 20% at level 1 and increases by one percentage point per level gained. Only noncritical enemy melee and ranged basics qualify. A successful block prevents 75% of remaining damage and linked effects. Keep armor effectiveness and Skill Block separate. Shared Training passes 20% per rank of the full chance, including the base, only to Soldiers, melee pets and lawful Charmed melee allies. Current and fallen Paladin knowledge uses the current hero level. This grants no block to a successor hero. Skill Block chances stay unchanged.
+
+[Part Three](HERO_SKILLS_PART_THREE_20261219.md) integrates #991 at 232a72c0 on main. #975 remains canceled. Keep Rogue separate. No merge or publication authorized. Joel approved landing occupants for Rain, Shadow Pin during fatal drain and the three assisted targeting priorities. A successful block stops Piercing Arrow and the blocker takes 25% of that hit. Keep #967 deferred until after the rollout.
+
 ## 23 December 2026 — Combat feedback · dev.337
 
 Joel accepted the visual and sound revisions in #991 for playtesting and authorized merge and publication after focused quality checks. The [review and limitations](AUDIO_SOUND_PASS.md) distinguish the initial recordings from subsequent fixes. The shared cast warning now uses sample A with a two-second gap. Keep #970’s projected hawk on integration. This build preserves the #992 healing and blocking rules. Confirm deployment and physical-device uptake separately.
 
-## 23 December 2026 — Enemy healing and Skill Block playtest · dev.336 published
+## 23 December 2026 — Enemy healing and Skill Block playtest · dev.336 published at f48f1422
 
 In #992 a successful Skill Block prevents 75% of damage and all linked effects. Chances stay unchanged. See [combat conditions](COMBAT_CONDITIONS_V09.md).
 
 For #976, ordinary ranged healers and ranged Ringleaders restore 75% of the initial missing HP to ordinary monsters and Ringleaders. Captains receive 50% as before. Preserve area healing and separate captain and boss abilities. Owner playtesting pending.
 
-## 23 December 2026 — Greenwood relocations · dev.335 merged
+## 23 December 2026 — Greenwood relocations · dev.335 published at 6a14779f
 
 Joel approved #978 after #968 subject to a clean integration. See [Greenwood](GREENWOOD_COMPOUND_RELOCATION_20261221.md). Keep Mira independent of the courtyard. #975 remains canceled.
 
@@ -44,7 +54,7 @@ Local Chromium covered title playback, New Game, Adventure, Settings, return to 
 
 ### Combat effects and sound · dev.328 published through #969 at `20293357`
 
-#969 builds on published #986. Keep the approved second pass at 73e24140 and the [combat sound reference](AUDIO_SOUND_PASS.md). Artistic review closed on 19 December. The integrated source preserves #957 Mage cues, #914 collision rules, #985 immediate enemy shots and #986 healing. Keep warning geometry, mute, crowd limits, fallback audio, v4 and the separate #970 Ranger redesign intact. Preserve combat timing and balance. Joel deferred the double bow sound on charged Pinning Volley and regular Arrow Volley to the #970 integration. Recheck actual releases after the redesign. Device listening and crowded play remain open. Joel selected the existing AoE treatment after comparison. No additional character masks or fades were approved.
+#969 builds on published #986. Keep the approved second pass at 73e24140 and the [combat sound reference](AUDIO_SOUND_PASS.md). Artistic review closed on 19 December. The integrated source preserves #957 Mage cues, #914 collision rules, #985 immediate enemy shots and #986 healing. Keep warning geometry, mute, crowd limits, fallback audio, v4 and the separate #970 Ranger redesign intact. Preserve combat timing and balance. The #970 integration probe found one Ranger release cue per tested shot, including Arrow Volley.
 
 ### Enemy healing · dev.327 published through #986 at 544ba78d
 
@@ -448,8 +458,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.337 -->
-**Current code/build version:** `0.9.1+snapshot.dev.337` — combat visuals and sound for playtesting.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.338 -->
+**Current code/build version:** `0.9.1+snapshot.dev.338` — Ranger Part Three candidate.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -475,10 +485,10 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.337** | #991 on #992. |
-| Build/cache version | **`0.9.1+snapshot.dev.337`** | Combat feedback and warning audio. |
-| Focused automation | **Per revision** | See #991 for local evidence. Gameplay CI is manual. |
-| GitHub Pages publication | **dev.336** | #992 at `f48f1422` published on Pages. |
+| Source | **dev.338 candidate** | #970 on #991. |
+| Build/cache version | **`0.9.1+snapshot.dev.338`** — unpublished | Ranger Part Three. |
+| Focused automation | **Per revision** | See #970 for local evidence. Gameplay CI is manual. |
+| GitHub Pages publication | **dev.336** | #992 at `f48f1422` published via [run 51276376607](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51276376607). |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
 | Renderer defect / remaining acceptance | **#841 unresolved; campaign-wide 20 FPS unverified** | [Highlands Pixi procedural-art exception and Canvas fallback](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-6719846749) is confirmed on a different dev.276 SHA, not certified repaired by Report (39). Keep the Canvas backup and recovery safeguards. |

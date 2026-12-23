@@ -929,7 +929,7 @@
         }
         if (npc && this.interactionDistance(target) < 115) return;
         const before = { x: h.x, y: h.y };
-        const speed = this.heroMoveSpeed() * (h.haste > 0 ? 1.25 : 1) *
+        const speed = this.heroMoveSpeed() * this.hasteMovementFactor() *
           this.slowMovementFactor(h) * this.mireBogMovementFactor(h) * this.ashMovementFactor(h);
         this.follow(h, npc ? order : target, speed, dt, 10);
         order.stalled = dist(h, before) < 0.1 ? order.stalled + dt : 0;
@@ -1485,6 +1485,7 @@
         return primary.length ? primary : search(starts, ends);
       }
       move(entity, target, speed, dt, stop = 0) {
+        if (this._shadowPins && this.shadowPinned(entity)) return false;
         const d = dist(entity, target);
         if (d <= stop) return true;
         const step = Math.min(d - stop, speed * dt),
@@ -1733,6 +1734,7 @@
         return true;
       }
       follow(entity, target, speed, dt, stop = 45, planningMode = null) {
+        if (this._shadowPins && this.shadowPinned(entity)) return false;
         if (this.s.party.includes(entity))
           return this.followCompanion(entity, target, speed, dt, stop);
         if (dist(entity, target) <= stop) return true;

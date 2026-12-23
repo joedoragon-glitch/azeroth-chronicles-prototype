@@ -54,7 +54,7 @@ test('F06 class skills retain frost, arrows, dedicated haste and class-specific 
   const c=fresh(cls),e=c.makeEnemy({name:'fixture',species:'goblin',level:1,hp:10000,damage:1,gold:0,xp:0},{x:550,y:1200});
   completeFieldOpening(c); Object.assign(c.hero,{x:500,y:1200});
   c.zone().enemies=[e];c.zone().props=[];c.hero.skills=Array(8).fill(1);c.hero.maxMp=c.hero.mp=1000;
-  assert(c.cast(2,e.id));assert.equal(c.s.projectiles.length,cls==='ranger'?2:cls==='mage'?1:0);
+  assert(c.cast(2,e.id));assert.equal(c.s.projectiles.length,cls==='paladin'?0:1);
   for(let i=0;i<10;i++)c.updateProjectiles(.1);
   if(cls==='mage')assert.equal(e.slow,2+C.rules.cooldownBalance.slowDurationBonusSeconds);
   assert(c.cast(6,e.id));if(cls==='ranger'){assert.equal(c.hero.haste||0,0);assert(c.cast(4));assert(c.hero.haste>0);}

@@ -61,7 +61,67 @@
       [1, 1.009, 1.502, 2.01].forEach((m, i) =>
         layer(ms + i * 23, 637 - 47 * i, 35, root * m, root * (m + .008), weight / (1 + .43 * i)));
     }
+    // Ranger. A short wood transient and detuned string sit under feather air.
+    // Keep the same materials on the heavy draw, with a slower limb rebound.
+    function draw(hz, mass) {
+      air(0, 52, 1, 3480, 720, .44);
+      layer(0, 105, 1, 362, 124, .45 * mass);
+      ring(4, hz, 270, .23, [1, 1.014, 2.02, 3.06]);
+      air(11, 165, 12, 2800, 490, .29);
+    }
+    function reed(at, hz, length, strength) {
+      layer(at, length, 18, hz * .967, hz, strength);
+      layer(at + 5, length, 25, hz * 2.01, hz * 2, strength * .22);
+      air(at, length, 21, hz * 3, hz * 1.4, strength * .46);
+    }
+    function wing(at) {
+      air(at, 143, 24, 1140, 180, .56);
+      air(at + 9, 91, 12, 2650, 590, .21);
+    }
+    function cry(at, hz) {
+      layer(at, 97, 23, hz * .77, hz, .16);
+      layer(at + 48, 435, 35, hz, hz * .49, .32);
+      layer(at + 52, 310, 29, hz * 2.04, hz * 1.24, .068);
+      air(at + 32, 332, 38, 3900, 980, .16);
+    }
     switch (name) {
+      case 'r:bow': draw(292,.83); break;
+      case 'r:songbow': draw(367,.94); ring(34,735,334,.11); break;
+      case 'r:wood': blow(0,178,.42); air(7,88,1,1640,400,.24); break;
+      case 'r:resonate': ring(0,367,662,.29,[1,1.5,2.004,3]); reed(57,551,490,.1); break;
+      case 'r:spool': draw(440,.8); air(16,247,27,840,3450,.33); break;
+      case 'r:silk': ring(0,659,462,.22,[1,2,3]); ring(59,988,357,.16); break;
+      case 'r:cut': air(0,71,1,4400,1250,.71); layer(2,171,2,1130,168,.4); blow(12,195,.48); break;
+      case 'r:wing': wing(0); wing(130); break;
+      case 'r:stoop': wing(0); cry(10,1670); break;
+      case 'r:talon': blow(0,188,.67); air(7,153,3,3140,590,.58); break;
+      case 'r:command': cry(0,1300); wing(200); wing(378); break;
+      case 'r:answer': air(0,98,7,3100,644,.6); blow(32,171,.54); ring(43,880,183,.19); break;
+      case 'r:pin-draw': draw(234,1); air(13,220,12,1700,225,.45); break;
+      case 'r:stake': blow(0,102,.72); ring(6,293,400,.2,[1,1.06,2.8]); layer(11,290,9,185,64,.37); break;
+      case 'r:volley': draw(323,1); for (const t of [15,34,62]) air(t,148,7,3600-t*22,445,.37); break;
+      case 'r:mend': reed(0,440,386,.24); reed(86,659,436,.22); ring(4,1320,340,.06); break;
+      case 'r:grove': wing(0); for (const [i,f] of [330,440,554,659].entries()) reed(44+i*66,f,540,.19); break;
+      case 'r:dew': ring(0,880,380,.17,[1,2.004,3]); break;
+      case 'r:slip': air(0,308,44,230,2580,.49); wing(94); layer(43,263,32,205,62,.44); break;
+      case 'r:call': reed(0,493,237,.24); reed(107,739,387,.31); blow(0,129,.28); break;
+      case 'r:pulse': draw(218,1.3); layer(70,169,3,132,68,.57); break;
+      case 'r:heart': blow(0,118,.55); blow(101,89,.41); ring(23,329,275,.14); break;
+      case 'r:loft': draw(247,1.22); air(20,279,58,530,3780,.6); break;
+      case 'r:shower': for(let i=0;i<7;i++){air(i*29,127,8,2860+i*90,453,.39); blow(88+i*29,104+i*21,.29);} break;
+      case 'r:ram': draw(172,1.45); air(18,152,18,640,170,.7); break;
+      case 'r:shove': blow(0,97,.8); air(29,248,29,1500,180,.58); break;
+      case 'r:leap': draw(330,.96); wing(15); air(28,293,34,370,2190,.31); break;
+      case 'r:land': blow(0,121,.56); air(18,166,7,1140,240,.36); break;
+      case 'r:lance': draw(215,1.25); layer(14,188,18,1670,357,.14); break;
+      case 'r:through': blow(0,179,.49); air(7,142,11,3610,760,.41); break;
+      case 'r:bodkin': draw(185,1.28); ring(12,774,230,.12); break;
+      case 'r:split': blow(0,142,.6); ring(2,580,230,.23); ring(34,408,308,.24); air(60,208,2,3000,600,.24); break;
+      case 'r:lesson': reed(0,294,660,.28); reed(112,440,585,.24); reed(211,587,614,.2); wing(0); break;
+      case 'r:breath': layer(0,226,7,159,69,.4); reed(59,440,448,.18); reed(160,880,515,.13); break;
+      case 'r:tension': air(0,312,63,394,1955,.45); layer(0,293,69,159,255,.26); break;
+      case 'r:nock': ring(0,440,205,.17,[1,1.5,2]); air(0,59,1,2200,620,.39); break;
+
       case 'cut': blade(0, 177, 650); break;
       case 'return': blade(0, 151, 865); air(7, 104, 10, 410, 1200, .44); break;
       case 'cross': blade(0, 228, 490); blade(64, 155, 990); break;
@@ -251,6 +311,79 @@
 
   // Each gameplay receipt contributes only its own sound. Movement and
   // contact arrive in the same simulation tick, so never delay damage foley.
+  // One sound per physical gesture. A volley shares a release, a pierce
+  // articulates each contact and a missed shot never plays a landed strike.
+  function ranger(audio, e) {
+    const ctx = audio.ctx, now = ctx.currentTime;
+    const quiet = now - audio.lastWarning < .4 ? .4 : 1;
+    function play(name, level = 1) {
+      if (audio.voices.size > 38 || !audio.reserveVoice(1) ||
+          !audio.allowSfx('ranger:' + name, now, name === 'through' ? .018 : name === 'shower' ? .22 : .065)) return;
+      const cache = audio.rangerBuffers ??= new Map();
+      if (!cache.has(name)) cache.set(name, forge(ctx, name === 'cancel' ? name : 'r:' + name));
+      const osc = ctx.createBufferSource(), gain = ctx.createGain();
+      osc.buffer = cache.get(name);
+      gain.gain.value = level * quiet;
+      if (e.pierceIndex && osc.playbackRate)
+        osc.playbackRate.value = 1.1 - .055 * Math.min(6, e.pierceIndex);
+      if (name === 'heart' && osc.playbackRate) osc.playbackRate.value = 1 - .19 * (e.wound || 0);
+      osc.connect(gain);
+      gain.connect(audio.buses.effects);
+      const voice = { osc, gain, bus: 'effects', score: null, priority: 1 };
+      audio.voices.add(voice);
+      osc.onended = () => {
+        osc.disconnect();
+        gain.disconnect();
+        audio.voices.delete(voice);
+      };
+      osc.start(now);
+    }
+    switch (e.type) {
+      case 'heroCharge':
+        if (e.stage === 'build') play('tension', .32);
+        if (e.stage === 'rise') play('tension', .19);
+        if (e.stage === 'ready') play('nock', .38);
+        if (e.stage === 'cancel') play('cancel', .28);
+        break;
+      case 'basicComboFinisher': play('resonate', .89); break;
+      case 'heroProjectileFlight':
+        if (e.slot === 1) play(e.silverThread ? 'spool' : e.resonant ? 'songbow' : 'bow', .76);
+        if (e.slot === 2) play(e.charged ? 'volley' : 'pin-draw');
+        if (e.slot === 5) play('pulse');
+        if (e.slot === 6) play(e.charged ? 'leap' : 'ram');
+        if (e.slot === 7) play(e.charged ? 'bodkin' : 'lance');
+        break;
+      case 'heroHawk':
+        if (e.phase === 'launch') play(e.slot === 8 ? 'command' : 'wing');
+        if (e.phase === 'impact' && e.landed !== false) play(e.slot === 8 ? 'stoop' : 'talon');
+        if (e.phase === 'retaliation') play('answer', .84);
+        break;
+      case 'threadBind': play('silk', .78); break;
+      case 'threadSnap': play('cut'); break;
+      case 'shadowPin': play('stake'); break;
+      case 'heroDisplace': if (e.effect === 'vault-land') play('land', .76); break;
+      case 'heroSkillCast': if (e.slot === 3) play(e.charged ? 'grove' : 'mend', .82); break;
+      case 'spell':
+        if (e.effect === 'lingering-care') play('dew', .36);
+        if (e.slot === 4) play('slip');
+        if (e.slot === 8) play(e.effect === 'last-breath' ? 'breath' : 'lesson');
+        break;
+      case 'chargedArea':
+        if (e.effect === 'companion-rally') play('call');
+        if (e.effect === 'arrow-rain') play('loft');
+        break;
+      case 'projectileImpact':
+        if (e.landed === false) break;
+        if (e.effect === 'arrow-rain') play('shower');
+        else if (e.armorBreak) play('split');
+        else if (e.pierceIndex) play('through', .8);
+        else if (e.wound != null) play('heart');
+        else if (e.slot === 6 && !e.charged) play('shove');
+        else if (e.slot !== 2 || e.charged) play('wood', .62);
+        break;
+    }
+  }
+
   function player(audio, owner) {
     const ctx = audio.ctx, now = ctx.currentTime;
     const quiet = now - audio.lastWarning < .4 ? .4 : 1;
@@ -400,7 +533,8 @@
         const mageFinish = e.class === 'mage' && e.type === 'basicComboFinisher';
         const pcm = e.class === 'mage' && this.ctx?.createBuffer &&
           this.ctx.createBufferSource && this.ctx.createGain;
-        if (!finisher && !(mageFinish && pcm) && !art?.owns(e)) return false;
+        const resonant = e.class === 'ranger' && e.type === 'basicComboFinisher';
+        if (!finisher && !resonant && !(mageFinish && pcm) && !art?.owns(e)) return false;
         if (
           !this.ctx ||
           this.paused ||
@@ -420,7 +554,12 @@
           if (!finisher) paladin(this, e);
           return true;
         }
-        if (finisher) return false;
+        if (e.class === 'ranger' && (resonant || (e.slot >= 1 && e.slot <= 8)) &&
+            this.ctx.createBuffer && this.ctx.createBufferSource && this.ctx.createGain && this.buses?.effects) {
+          ranger(this, e);
+          return true;
+        }
+        if (finisher || resonant) return false;
         if (e.class === 'rogue' &&
           ['rogueBellBasic', 'rogueBellSkill1', 'rogueBellPerformance'].includes(e.type)) {
           // The hero shakes a small *jingle bell*, not a resonant handbell:
@@ -451,6 +590,20 @@
           } finally {
             this.sourcePriority = prior;
           }
+          return true;
+        }
+        if (e.class === 'ranger' && e.slot === 8 && e.charged &&
+            (e.type === 'heroHawk' || e.type === 'heroSkillCast')) {
+          if (e.type === 'heroSkillCast' || e.phase === 'flight') return true;
+          const now = this.ctx.currentTime;
+          if (this.voices.size > 38 || !this.allowSfx('countermand:' + e.phase, now, .07)) return true;
+          const level = now - this.lastWarning < .4 ? .4 : 1;
+          if (e.phase === 'impact') {
+            this.sweep(93, 74, now, .34, .024 * level, 'sine');
+            this.sweep(88, 70, now + .07, .27, .009 * level, 'triangle');
+          } else if (e.phase === 'retaliation') {
+            this.sweep(84, 62, now, .105, .015 * level, 'triangle');
+          } else this.sweep(66, 85, now, .18, .016 * level, 'sine');
           return true;
         }
         // New Skill 1 gameplay receipts sound only at their actual mechanical
@@ -522,6 +675,25 @@
           }
           return true;
         }
+        if (e.type === 'shadowPin') {
+          const now = this.ctx.currentTime;
+          if (this.allowSfx(e.type, now, .1) && this.voices.size < 38) {
+            const level = now - this.lastWarning < .4 ? .4 : 1;
+            this.noiseBurst(now, .055, .03 * level, 'bandpass', 790, .9);
+            this.sweep(66, 42, now, .13, .026 * level, 'triangle');
+            this.tone(54, now + .025, .32, .014 * level, 'sine', 'effects', .005);
+          }
+          return true;
+        }
+        if (e.type === 'threadBind' || e.type === 'threadSnap') {
+          const now = this.ctx.currentTime, snap = e.type === 'threadSnap';
+          if (!this.allowSfx(e.type, now, .09) || this.voices.size > 38) return true;
+          const volume = now - this.lastWarning < .4 ? .4 : 1;
+          this.tone(snap ? 81 : 74, now, snap ? .14 : .34, .024 * volume, 'triangle', 'effects', .003);
+          this.tone(snap ? 74 : 81, now + .034, .25, .016 * volume, 'sine', 'effects', .006);
+          if (snap) this.noiseBurst(now, .038, .02 * volume, 'highpass', 2200, .7);
+          return true;
+        }
         if (e.type === 'hawkRetreatInterrupted' || e.type === 'skill1Tap') return true;
         const event = { ...e, charged: e.charged || e.type === 'chargedArea' },
           def = art.profile(event);
@@ -530,7 +702,7 @@
           slot = e.slot || 1,
           flight = e.type === 'heroProjectileFlight',
           impact = e.type === 'projectileImpact' || e.type === 'melee',
-          area = e.type === 'spell' || e.type === 'chargedArea',
+          area = e.type === 'spell' || e.type === 'chargedArea' || e.effect === 'vault-land',
           cast = e.type === 'heroSkillCast',
           swing = e.type === 'swing',
           charge = e.type === 'heroCharge';
@@ -581,6 +753,52 @@
               this.sweep(75, 44, now, length, 0.032 * weight, 'triangle');
               this.noiseBurst(now + 0.06, length, 0.035 * weight, 'lowpass', 830, 0.9);
             }
+            return true;
+          }
+          if (flight && e.resonant)
+            this.tone(74, now, 0.19, 0.021 * weight, 'triangle', 'effects', 0.003);
+          if (e.effect === 'vault-land') {
+            this.noiseBurst(now, .086, .025 * weight, 'bandpass', 580, .7);
+            this.tone(43, now, .075, .016 * weight, 'triangle', 'effects', .004);
+            return true;
+          }
+          if (flight && def.motif === 'vault-shot') {
+            this.bowRelease(now, true, weight);
+            this.sweep(66, 83, now, .14, .014 * weight, 'triangle');
+            this.noiseBurst(now, .18, .015 * weight, 'bandpass', 2400, .8);
+            return true;
+          }
+          if (def.motif === 'rain' && area && e.drops) {
+            this.bowRelease(now, true, weight);
+            this.sweep(65, 90, now, .18, .016 * weight, 'triangle');
+            this.noiseBurst(now + .21, .23, .018 * weight, 'bandpass', 2950, .8);
+            for (let i = 0; i < 4; i++)
+              this.noiseBurst(now + e.flight - .03 + i * .023, .055, .016 * weight,
+                'bandpass', 760 + i * 290, .9);
+            return true;
+          }
+          if (e.effect === 'lingering-care') {
+            this.tone(81, now, .125, .012 * weight, 'sine', 'effects', .012);
+            return true;
+          }
+          if (def.motif === 'lesson' && e.type === 'spell') {
+            const notes = e.effect === 'last-breath' ? [76, 83] : [55, 62, 71];
+            notes.forEach((note, i) => this.tone(note, now + i * .075, .29,
+              .026 * weight, i ? 'sine' : 'triangle', 'effects', .01));
+            return true;
+          }
+          if (def.motif === 'rally' && e.type === 'chargedArea') {
+            // One rising call at release. Target changes stay silent.
+            this.tone(62, now, .14, .023 * weight, 'triangle', 'effects', .012);
+            this.tone(69, now + .082, .24, .026 * weight, 'triangle', 'effects', .012);
+            this.tone(74, now + .105, .24, .013 * weight, 'sine', 'effects', .015);
+            return true;
+          }
+          if (def.motif === 'shadow-step' && e.type === 'spell') {
+            // Air at the bow, followed by a quieter, falling echo.
+            this.noiseBurst(now, .16, .023 * weight, 'bandpass', 2050, .85);
+            this.sweep(74, 86, now, .105, .016 * weight, 'sine');
+            this.tone(69, now + .075, .24, .014 * weight, 'triangle', 'effects', .014);
             return true;
           }
           // Optional future recorded replacement; cold/missing recordings retain synthesis.
@@ -638,11 +856,21 @@
           const motif = def.motif;
           if (e.class === 'ranger' && [1, 2, 5, 6, 7, 8].includes(slot)) {
             if (flight) {
+              if (motif === 'heartseeker') this.sweep(72, 87, now, .11, .013 * weight, 'triangle');
               this.bowRelease(now, true, weight * (slot === 7 ? 1.2 : 1));
               if (slot === 7) this.sweep(85, 64, now, 0.12, 0.018 * weight, 'triangle');
               if (slot === 2) this.sweep(76, 83, now, 0.065, 0.018 * weight, 'sine');
               if (slot === 6) this.noiseBurst(now, 0.105, 0.03 * weight, 'bandpass', 580, 0.9);
             } else if (impact) {
+              if (e.armorBreak && e.landed) {
+                this.tone(88, now, .063, .019 * weight, 'triangle', 'effects', .002);
+                this.tone(66, now + .034, .135, .024 * weight, 'triangle', 'effects', .002);
+              }
+              if (e.pierceIndex && e.landed)
+                this.tone(81 - 3 * (e.pierceIndex - 1), now, .105,
+                  .021 * weight / Math.sqrt(e.pierceIndex), 'triangle', 'effects', .002);
+              if (e.wound != null && e.landed && motif === 'heartseeker')
+                this.tone(60 + 12 * e.wound, now + .025, .18, (.012 + .018 * e.wound) * weight, 'sine', 'effects', .003);
               this.noiseBurst(
                 now,
                 slot === 7 ? 0.09 : 0.055,
@@ -660,10 +888,10 @@
                 'effects',
                 0.002,
               );
-            } else if (area && slot === 2) {
-              this.bowRelease(now, true, 1.15 * weight);
-            } else if (area && slot === 5 && !event.charged) {
-              this.bowRelease(now, true, 1.1 * weight);
+            } else if (area && slot === 2 && e.projectileVolley) {
+              // One string release. Layer a brief rush under the actual bow sound.
+              this.noiseBurst(now, .14, .012 * weight, 'bandpass', 2100, .7);
+              this.sweep(81, 68, now, .16, .011 * weight, 'triangle');
             }
             return true;
           }

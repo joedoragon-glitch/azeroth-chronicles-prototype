@@ -70,20 +70,23 @@ for (const mode of ['normal', 'nightmare'])
         (s) => s.title === 'The orders among the shelves',
       ),
     );
-    // Skill 1 has a dedicated normal/charged cooldown; the ordinary
-    // cooldown table now controls Skill 2 onward. Test its actual live owner.
-    const original = C.rules.balance.skills.cooldowns[2];
-    try {
-      C.rules.balance.skills.cooldowns[2] = 9.125;
-      sections = Archive.sections(c, { D: C.data, R: C.rules });
-      const actual = Math.round(c.skillCooldown(2) * 100) / 100;
-      assert(
-        sections.find((s) => s.title === 'Your skills').topics[1][2]
-          .includes('base recovery ' + actual + ' seconds'),
-        'Archive reflects the native Skill 2 cooldown, including class reductions',
-      );
-    } finally {
-      C.rules.balance.skills.cooldowns[2] = original;
+    // Ranger uses the bilingual metric tables verified in ranger-learning.test.cjs.
+    if (heroClass !== 'ranger') {
+      // Skill 1 has a dedicated normal/charged cooldown; the ordinary
+      // cooldown table now controls Skill 2 onward. Test its actual live owner.
+      const original = C.rules.balance.skills.cooldowns[2];
+      try {
+        C.rules.balance.skills.cooldowns[2] = 9.125;
+        sections = Archive.sections(c, { D: C.data, R: C.rules });
+        const actual = Math.round(c.skillCooldown(2) * 100) / 100;
+        assert(
+          sections.find((s) => s.title === 'Your skills').topics[1][2]
+            .includes('base recovery ' + actual + ' seconds'),
+          'Archive reflects the native Skill 2 cooldown, including class reductions',
+        );
+      } finally {
+        C.rules.balance.skills.cooldowns[2] = original;
+      }
     }
     // Future/restored mode reads the shared guard and effective cooldown method.
     const oldMode = C.rules.resourceMode;
@@ -92,11 +95,13 @@ for (const mode of ['normal', 'nightmare'])
       c.skillCooldown = (slot, charged) => (charged ? 11 : 4);
       sections = Archive.sections(c, { D: C.data, R: C.rules });
       const skills = sections.find((s) => s.title === 'Your skills').topics;
-      // Skill 1 has its own charge contract; Archive only appends the older
-      // "Charged recovery" label for Skill 2–8. Probe both real owners.
-      assert(skills[0][2].includes('base recovery 4 seconds'));
-      assert(!skills[0][2].includes('Charged recovery:'), 'Skill 1 is a distinct charged basic');
-      assert(skills[1][2].includes('Charged recovery: 11 seconds'));
+      if (heroClass !== 'ranger') {
+        // Skill 1 has its own charge contract; Archive only appends the older
+        // "Charged recovery" label for Skill 2–8. Probe both real owners.
+        assert(skills[0][2].includes('base recovery 4 seconds'));
+        assert(!skills[0][2].includes('Charged recovery:'), 'Skill 1 is a distinct charged basic');
+        assert(skills[1][2].includes('Charged recovery: 11 seconds'));
+      }
       assert(!skills[0][2].includes('MP'));
       assert(
         !sections

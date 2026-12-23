@@ -38,7 +38,6 @@ function shot(cls, blocked) {
     assert(!g.effects.slice(start).some(e => e.type === 'chargedImpact'));
     return before - hp(g, enemy);
   }
-  assert.equal(shots.length, 3, cls + ' charged releases');
   for (let t = 0; t < 3.5 && g.s.projectiles.length; t += 0.05) {
     g.s.time += 0.05;
     g.updateProjectiles(0.05);

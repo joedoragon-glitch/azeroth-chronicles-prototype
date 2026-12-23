@@ -454,7 +454,8 @@
         }
         Object.assign(e, next);
         m.life -= dt;
-        for (const u of this.combatTargets()) {
+        const lineContact = {};
+        for (const u of this.lineOrder(this.combatTargets(), before, e, m.radius)) {
           const key = u === this.hero ? 'hero' : u.id;
           if (
             u.hp <= 0 ||
@@ -468,13 +469,18 @@
             u,
             this.worldCriticalDamage(m.criticalExecution, this.weakenedEnemyDamage(e) * m.coefficient),
             0, e.id,
+            false, { lineContact, shape: 'area', criticalExecution: m.criticalExecution },
           );
           if (interrupted(this, hero, zone, deaths)) return;
+          if (lineContact.blocked) {
+            this.stopLineCharge(e, before, u, m.radius);
+            break;
+          }
         }
-        if (distance <= step + 1e-7 || m.life <= 0) {
+        if (lineContact.blocked || distance <= step + 1e-7 || m.life <= 0) {
           e.motion = null;
           e.cd = m.recovery * (e.captainAttackRate || 1);
-          if (distance <= step + 1e-7) {
+          if (lineContact.blocked || distance <= step + 1e-7) {
             e.telegraph = this.advanceQueuedAttack(e);
             if (e.telegraph)
               this.event('warning', { captain: e.captainProfile, index: e.telegraph.index });

@@ -52,13 +52,17 @@ for (const cls of classes) {
     ]) {
       const { g, foe } = targetArena(cls);
       g.hero.talents[1] = talentRank;
-      const baseNormal = slot === 1 ? (cls === 'paladin' ? 2 : 3) :
+      const baseNormal = cls === 'ranger' && slot === 8 ? 40 :
+        cls === 'ranger' && slot <= 2 ? 8 :
+        slot === 1 ? (cls === 'paladin' ? 2 : 3) :
         cls === 'paladin' && slot === 3 ? 6 :
         cls === 'paladin' && slot === 4 ? 6 :
         cls === 'paladin' && slot === 8 ? 14 :
         cls === 'mage' && slot === 6 ? 3 : R.balance.skills.cooldowns[slot];
       const nominal = !charged ? baseNormal :
-        slot === 1 ? { paladin: 5, mage: 7, ranger: 8 }[cls] :
+        cls === 'ranger' && slot === 8 ? 45 :
+        cls === 'ranger' && slot === 2 ? 8 :
+        slot === 1 ? { paladin: 5, mage: 7, ranger: 5 }[cls] :
         cls === 'paladin' && slot === 4 ? 10 :
         cls === 'paladin' && slot === 8 ? 20 :
         cls === 'mage' && slot === 6 ? 7 : R.cooldownBalance.chargedSeconds[slot];
@@ -87,7 +91,10 @@ for (const cls of classes) {
         Math.abs(g.hero.chargedCd[slot - 1] - (charged ? expected : 0)) < 1e-9,
         'independent charged lock',
       );
-      assert(!g.cast(slot, foe.id, charged), 'cooldown rejects immediate repeat');
+      if (cls === 'ranger' && slot === 3 && !charged) {
+        assert(g.cast(slot, foe.id, false) && g._reserveRangerHeal);
+        assert.equal(g.hero.supportEffects.length, 1, 'reservation never adds a second treatment');
+      } else assert(!g.cast(slot, foe.id, charged), 'cooldown rejects immediate repeat');
     }
   }
 }
@@ -117,7 +124,7 @@ for (const cls of classes) {
   );
   assert.equal(next.hero.mp, mpBefore, 'level-up does not refill dormant MP');
   const expectedReduction = 0.2 + (cls === 'ranger' ? 0.02 : 0);
-  assert(Math.abs(next.skillCooldown(8) - (cls === 'paladin' ? 14 : 18) * (1 - expectedReduction)) < 1e-9);
+  assert(Math.abs(next.skillCooldown(8) - (cls === 'paladin' ? 14 : cls === 'ranger' ? 40 : 18) * (1 - expectedReduction)) < 1e-9);
   next.hero.gold = 500;
   next.s.rescued.archive = true;
   const gold = next.hero.gold;
