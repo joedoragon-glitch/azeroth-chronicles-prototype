@@ -114,6 +114,15 @@ for (const language of ['en', 'es']) {
     assert(!has(restored, 'tap') && !has(restored, 'charged'));
     api.closeMenu();
 
+    if (cls !== 'rogue') {
+      Object.assign(g.hero, { x: 1100, y: 600 });
+      g.zone().enemies = [];
+      api.updateHUD();
+      assert(!app.elements.get('skill-1').classList.contains('hud-concealed'), 'quiet field inspection');
+      assert(!has(g,'combatIntro') && !has(g,'manual') && !has(g,'skillJournal'));
+      assert(app.elements.get('status').textContent.includes(language === 'es' ? 'Diario de habilidades' : 'Skill journal'), app.elements.get('status').textContent);
+    }
+
     // This existing pursuit/queue regression also exercises backward
     // compatibility for an enrolled pre-redesign Rogue save. The new
     // sequence has its own native Charm and two-form regression below.
@@ -193,7 +202,8 @@ for (const language of ['en', 'es']) {
     // Each class exercises a normal first input in English and a charged
     // first input in Spanish. Neither run must demonstrate both forms.
     const charged = language === 'es';
-    const skill = app.elements.get('skills').children[0];
+    const skill = app.elements.get('skill-1');
+    const firstSkill = charged ? app.elements.get('charged-skill-1') : skill;
     const press = { pointerId: 23, pointerType: 'touch', button: 0, preventDefault() {} };
     g.hero.cd[0] = g.hero.chargedCd[0] = 0;
     g.hero.basicCd = 100;
@@ -221,11 +231,13 @@ for (const language of ['en', 'es']) {
     assert(status.textContent.length <= 120, 'short contextual cue');
     assert(status.textContent.includes(language === 'es' ? 'automáticos' : 'automatic'));
     assert(status.textContent.includes(language === 'es' ? 'cargada' : 'charge'));
-    skill.onpointerdown(press);
-    assert(has(g, 'manualInput'), 'actual first contact remembered');
-    assert(!skill.classList.contains('npe-highlight'), 'first contact removes the highlight');
-    step(charged ? 1 : 0.05);
-    skill.onpointerup(press);
+    firstSkill.onpointerdown(press);
+    firstSkill.onpointerup(press);
+    assert(has(g, 'manualInput'), 'actual first tap remembered');
+    assert(!skill.classList.contains('npe-highlight'), 'first tap removes the highlight');
+    if (charged) {
+      for (let i = 0; i < 40 && !g.hero.order; i++) step();
+    }
     assert.equal(g.hero.order?.type, 'skill-approach', cls + ' first input approaches without a prior target lock');
     assert.equal(g.hero.order.id, a.id, 'nearest eligible visible foe selected');
     assert.equal(g.hero.order.charged, charged);
@@ -241,8 +253,8 @@ for (const language of ['en', 'es']) {
       assert.equal(g.hero.cd[0], 0, 'Hawk leaves Silver Thread ready');
       assert(!status.textContent.includes(language === 'es' ? 'encolar' : 'queue'));
       skill.onpointerdown(press);
-      step(0.05);
       skill.onpointerup(press);
+      step(0.05);
       for (let i = 0; i < 100 && !g.hero.cd[0]; i++) step();
     }
     assert(g.hero.cd[0] > 0, 'normal cooldown starts on real cast');
@@ -270,8 +282,8 @@ for (const language of ['en', 'es']) {
       return emit(type, data);
     };
     skill.onpointerdown(press);
-    step(0.05);
     skill.onpointerup(press);
+    step(0.05);
     assert(has(g, 'queued'), 'accepted queue input demonstrates the lesson');
     assert(api.queuedChargePresentation().some((request) => request.slot === 1));
     assert(!skill.classList.contains('npe-highlight'), 'queue highlight retires on real accepted input');

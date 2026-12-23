@@ -253,6 +253,8 @@
   function create({
     getGame,
     getLanguage = () => 'en',
+    translate = text => text,
+    isPhone = () => false,
     onSpecialistIntroduction = () => {},
     Campaign,
     D,
@@ -501,7 +503,7 @@
       const cap = getGame().teacherCatalog(family).maxRank;
       return (
         Object.keys(Campaign.rules.teachers).find(
-          (id) => Campaign.rules.teachers[id].maxRank > cap,
+          (id) => getGame().teacherCatalog(id).maxRank > cap,
         ) || null
       );
     }
@@ -519,6 +521,16 @@
             () => teacherSkills(n, returnHere),
             'Learn or improve your class skills.',
           ),
+          ...getGame().prepaidLessons(n.family).map(({key, tier, smith}) => {
+            const es = getLanguage() === 'es', g = getGame();
+            const name = g.boss(smith).captive.split(' ')[0];
+            const [label, hint] = gearLessonText(key, tier).split(' · ');
+            return action(label + (es ? ' · Ya pagado' : ' · Prepaid'), () => {
+              if (g !== getGame()) return closeMenu();
+              if (g.claimGearLesson(n.family, key)) status(label + (es ? ' · Aprendido' : ' · Learned'));
+              returnHere();
+            }, (es ? 'Incluido en la compra a ' : 'Included in your purchase from ') + name + '. ' + hint);
+          }),
           ...(getGame().expeditionInstructorCap(n.family)
             ? [
                 action(
@@ -635,7 +647,64 @@
         back,
       );
     }
+    function rangerPrice(cost) {
+      if (getGame().s.mode === 'arena') return getLanguage() === 'es' ? 'GRATIS' : 'FREE';
+      return cost + (getLanguage() === 'es' ? ' coronas' : ' crowns');
+    }
+    function rangerTeacher(n, back) {
+      const g = getGame(), es = getLanguage() === 'es', catalog = g.teacherCatalog(n.family);
+      const actions = catalog.train.filter(id => g.skillLevel(id) || catalog.learn.includes(id)).map(id => {
+        const level = g.skillLevel(id), name = translate(professionSkillCard(id).name);
+        const capped = level >= catalog.maxRank;
+        const cost = g.skillTrainingCost(id);
+        const verb = level ? (es ? 'Mejorar ' : 'Train ') : (es ? 'Aprender ' : 'Learn ');
+        const hint = capped ? (level === 6 ? (es ? 'Nivel máximo' : 'Maximum level') :
+          (es ? 'Para seguir, busca a ' : 'Continue with ') +
+            g.boss(Object.keys(Campaign.rules.rangerTraining.caps).find(f => g.teacherCatalog(f).maxRank > level)).captive)
+          : (es ? 'Nivel ' : 'Level ') + (level ? level + ' → ' + (level + 1) : '1') +
+            (es ? ' · Ver detalles' : ' · Preview');
+        return action(capped ? name + (es ? ' · Nivel ' : ' · Level ') + level :
+          verb + name + ' · ' + rangerPrice(cost),
+          () => rangerPreview(id, () => teacherSkills(n, back), n), hint, capped);
+      });
+      openMenu(n.name, (es ? 'Puedes entrenar hasta el nivel ' : 'Train up to level ') + catalog.maxRank +
+        (es ? '. Elige una habilidad para ver qué mejora.' : '. Choose one skill to see what improves.') +
+        (g.s.mode === 'arena' ? '' : (es ? '\nCoronas ' : '\nCrowns ') + Math.floor(g.hero.gold)), actions, back);
+    }
+    function rangerPreview(id, back, instructor) {
+      const g = getGame(), level = g.skillLevel(id), next = level + 1, es = getLanguage() === 'es';
+      const info = SkillReference.describe(g, id, next);
+      if (!info) return back();
+      const family = instructor?.family || Object.keys(Campaign.rules.rangerTraining.caps).find(f => {
+        const catalog = g.teacherCatalog(f);
+        return catalog.maxRank >= next && (level ? catalog.train : catalog.learn).includes(id);
+      });
+      if (!family) return back();
+      const cost = g.skillTrainingCost(id), price = rangerPrice(cost);
+      const verb = level ? (es ? 'Mejorar ' : 'Train ') : (es ? 'Aprender ' : 'Learn ');
+      const name = translate(info.name);
+      const affordable = g.s.mode === 'arena' || g.hero.gold >= cost;
+      const sections = level ? SkillReference.changes(g, id).filter(block => block.rows.length) : skillSections(info);
+      const notes = [];
+      if (id === 4) notes.push(rallyControls());
+      if ((id === 2 || id === 10) && !g.companionSecondSkillUnlocked())
+        notes.push(es ? 'Tus compañeros también desbloquean su segunda habilidad.' :
+          'Your companions also unlock their second skill.');
+      openMenu(name + (es ? ' · Nivel ' : ' · Level ') + (level ? level + ' → ' + next : '1'), {
+        summary: instructor ? (level ? translate((info.tap || info.charge).effect) : name) :
+          g.boss(family).captive + ' · ' + price,
+        sections, note: notes.join('\n'),
+      }, instructor ? [action(verb + name + ' · ' + price, () => {
+        if (getGame() !== g) return closeMenu();
+        if (g.skillLevel(id) !== level || g.skillTrainingCost(id) !== cost)
+          return rangerPreview(id, back, instructor);
+        if (level ? g.upgrade(id, family) : g.learn(id, family)) back();
+        else rangerPreview(id, back, instructor);
+      }, affordable ? '' : (es ? 'Faltan coronas.' : 'Need more crowns.'),
+      !affordable || !g.s.rescued[family] || next > g.teacherCatalog(family).maxRank)] : [], back);
+    }
     function teacherSkills(n, back) {
+      if (getGame().hero.class === 'ranger') return rangerTeacher(n, back);
       const g = getGame(),
         catalog = g.teacherCatalog(n.family),
         cap = catalog.maxRank,
@@ -663,9 +732,7 @@
               ? card.name + ' · Rank ' + rank + ' · Finished here'
               : (rank ? 'Train ' : 'Learn ') + card.name + ' · ' + (arenaFree ? 'FREE' : cost + ' crowns'),
             () => skillUpgrade(s[0], () => teacherSkills(n, back), n),
-            'Skill ' +
-              s[0] +
-              ' · ' +
+            'Skill ' + s[0] + ' · ' +
               card.role +
               ' · ' +
               (capped
@@ -750,8 +817,15 @@
     function professionSkillCard(slot) {
       return SkillReference.card(getGame(), slot);
     }
-    function skillSections(info) {
-      return (info.auto ? [info.auto, info.tap, info.charge] : [info.tap, info.charge]).map(
+    function rallyControls() {
+      return getLanguage() === 'es'
+        ? 'Pulsa Arenga para dar la orden. Mantén el botón 0,35 s para reagrupar, incluso si Arenga se está recargando. Durante los 5 s de Reagrupar, pulsa para cancelar.'
+        : 'Tap Rally to give the order. Hold for 0.35 s to Recall, even during Rally recovery. Tap during the five-second Recall to cancel.';
+    }
+    function skillSections(info, preferred) {
+      const forms = [info.auto, info.tap, info.charge].filter(Boolean);
+      if (preferred && info[preferred]) forms.unshift(...forms.splice(forms.indexOf(info[preferred]), 1));
+      return forms.map(
         (form) => ({
           title: form.title,
           text: form.effect,
@@ -767,23 +841,36 @@
           : 'Charged starts both recovery timers and requires both to be ready.',
       };
     }
-    function skillDetail(slot, back) {
+    function skillDetail(slot, back, preferred) {
+      if (getGame().hero.class === 'ranger') {
+        const g = getGame(), info = SkillReference.describe(g, slot), es = getLanguage() === 'es';
+        if (!info) return;
+        const reopen = () => skillDetail(slot, back, preferred);
+        return openMenu(info.name, {
+          summary: (es ? 'Nivel ' : 'Level ') + info.rank + '/6',
+          sections: skillSections(info, preferred),
+          note: slot === 4 ? rallyControls() + '\n' + translate(info.note) : info.note,
+        }, [
+          ...(info.rank < 6 ? [action(es ? 'Ver el próximo nivel' : 'Preview next level',
+            () => rangerPreview(slot, reopen))] : []),
+          action('Using skills', () => skillControls(reopen)),
+        ], back);
+      }
       const g = getGame(),
         info = SkillReference.describe(g, slot);
       if (!info) return;
       openMenu(
         'Skill ' + slot + ' · ' + info.name,
         {
-          summary:
-            'Rank ' +
+          summary: 'Rank ' +
             info.rank +
-            (info.rank === 8
+            (!info.tap ? '' : info.rank === 8
               ? ' · Maximum rank'
               : slot === 1
                 ? ' · Automatic basics, Tap and Charged use this rank.'
                 : ' · This rank applies to both the normal and charged forms.') +
             (slot === 1 ? ' · Self-taught from Rank 1; rescued specialists refine it.' : ''),
-          sections: [...skillSections(info), skillRecovery(g, slot)],
+          sections: [...skillSections(info, preferred), ...(info.tap && info.charge ? [skillRecovery(g, slot)] : [])],
           note: info.note,
         },
         [
@@ -791,14 +878,14 @@
             ? [
                 action(
                   'Next rank · Preview',
-                  () => skillUpgrade(slot, () => skillDetail(slot, back)),
+                  () => skillUpgrade(slot, () => skillDetail(slot, back, preferred)),
                   'Compare changes and find an instructor.',
                 ),
               ]
             : []),
           action(
             'Using skills',
-            () => skillControls(() => skillDetail(slot, back)),
+            () => skillControls(() => skillDetail(slot, back, preferred)),
             'Tap, charge, cooldowns and damage figures.',
           ),
         ],
@@ -809,15 +896,21 @@
       openMenu(
         'Using skills',
         {
-          summary:
-            'Automatic Skill 1 basics attack independently. Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.',
+          summary: isPhone() ? 'Basic attacks are automatic. Tap the lower bar for normal skills and the upper bar for charged skills. Preparation finishes automatically.' :
+            'Click below for normal skills or above for charged skills. Hover for details. Click the description to open the Skill journal. You can also tap a skill key for normal or hold and release it for charged.',
           sections: [
             {
               title: 'Controls',
-              text: getGame().hero.class === 'ranger'
-                ? 'Tap and charged skills recover independently. Tap Skill 3 to reserve your next treatment for yourself, even during recovery. Hold it for Party Heal. The hawk must return before it can fly again.'
-                : 'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.',
+              text: isPhone() ? 'The buttons fill as your skills recover. Tap a recovering skill to queue it. Hold a skill for one second to inspect it. Tap the description to open the Skill journal. Some forms share recovery. A strong hit can interrupt preparation.' :
+                'Click a recovering skill to queue it. The buttons fill as skills recover. Some forms share recovery. A strong hit can interrupt preparation.',
             },
+            ...(getGame().hero.class === 'ranger' ? [{
+              title: getLanguage() === 'es' ? 'Al aprender Arenga' : 'Once you learn Rally',
+              text: rallyControls(),
+            }, {
+              title: 'Ranger',
+              text: 'Field Treatment and Arrow Volley work automatically. You decide when to use Party Heal. The hawk must return before flying again.',
+            }] : []),
             {
               title: 'Queued skills',
               text: 'An attack without a target waits while other skills can fire. Recall keeps the queue. Menus and pauses stop the timer. Six seconds out of combat, town entry, travel to another zone, death or reload clear the queue.',
@@ -864,17 +957,16 @@
               ? 'Next instructor: ' + g.boss(trainer).captive + ' · ' + costLabel
               : 'No further instructor available.'
             : rank
-              ? 'Current rank → next rank' + (g.hero.class === 'ranger' ? ' · ' + info.role : '')
+              ? 'Current rank → next rank'
               : 'Learn both forms at Rank 1.',
           sections: rank
             ? SkillReference.changes(g, slot).map((block) => ({
                 ...block,
                 text: block.rows.length ? '' : 'No change at this rank.',
               }))
-            : [...skillSections(info), skillRecovery(g, slot)],
+            : [...skillSections(info), ...(info.tap ? [skillRecovery(g, slot)] : [])],
           note: rank
-            ? 'Only the values that change are shown. Your cooldowns stay the same.' +
-              (g.hero.class === 'ranger' && info.note ? '\n' + info.note : '')
+            ? 'Only the values that change are shown. Your cooldowns stay the same.'
             : slot === 2 && !g.companionSecondSkillUnlocked()
               ? 'Soldiers learn Holy Cleave, Archers learn Piercing Volley and pets gain their charged skill. · ' +
                 (g.hero.class === 'rogue'
@@ -946,7 +1038,7 @@
         ['⌁', 'Abduction', 'Secuestro', 'Bound enemies can fight but lose leader auras and cannot grant them. Allies cannot start healing them, even in an area. Self-healing, ongoing treatments, regeneration and life steal continue.', 'Los enemigos atados pueden luchar, pero no reciben ni otorgan auras de liderazgo. Sus aliados no pueden iniciar curaciones sobre ellos, ni siquiera en área. Se conservan la autocuración, los tratamientos en curso, la regeneración y el robo de vida.'],
         ['Ⅱ', 'Tired', 'Cansancio', 'Each successful Silver Thread cast adds one stack, up to two. Your next binding lasts 3 s at one stack or 1 s at two. Damage stays the same. Both clear together when combat ends or after 12 s without a new binding.', 'Cada uso exitoso de Hilo de plata suma un nivel, hasta dos. El siguiente vínculo dura 3 s con un nivel o 1 s con dos. El daño se mantiene. Ambos niveles desaparecen al salir del combate o tras 12 s sin atar a otro enemigo.'],
         ['↠', 'Displacement', 'Desplazamiento', 'A shove moves you without a lasting stun.', 'Un empujón te desplaza, pero no te deja aturdido.'],
-        ['✧', 'Field Treatment', 'Cura de campaña', 'One primary treatment at a time. A small green pulse marks a lingering tick. Tap Skill 3 to reserve the next treatment for yourself, even during cooldown.', 'Un solo tratamiento principal a la vez. Un destello verde señala cada pulso posterior. Toca la habilidad 3 para reservarte la próxima cura, incluso durante la recarga.'],
+        ['✧', 'Field Treatment', 'Cura de campaña', 'One primary treatment at a time. A small green pulse marks a lingering tick. Field Treatment chooses the patient automatically.', 'Un solo tratamiento principal a la vez. Un destello verde señala cada pulso posterior. Cura de campaña elige al paciente automáticamente.'],
         ['✚', 'The Last Lesson', 'La última lección', 'A mint cross means Last Breath is ready. Within 600 units each ally can survive one lethal hit. Healing continues outside the radius. Echoes share single-target healing with other wounded allies who are free of primary treatment.', 'La cruz verde indica que Último aliento está disponible. En un radio de 600, cada aliado puede sobrevivir a un golpe letal. La cura continúa fuera del radio. Los ecos comparten la cura individual con los demás aliados heridos que no reciban tratamiento principal.'],
         ['✚', 'Healing in battle', 'Curación en combate', 'Heals living allies. Fallen companions need recovery. Some enemies heal each other too.', 'Solo cura a los aliados vivos. A los caídos tienes que recuperarlos. Algunos enemigos también se curan entre sí.'],
       ];
@@ -957,21 +1049,31 @@
     }
     function skillBook(back = closeMenu) {
       const game = getGame(),
-        choices = D.skills
-          .filter((s) => game.hero.skills[s[0] - 1] > 0)
+        choices = game.hero.class === 'ranger' ? Campaign.rules.rangerTraining.lessons
+          .filter(({id}) => game.skillLevel(id))
+          .map(({id}) => {
+            const card = professionSkillCard(id);
+            return action(translate(card.name) + (getLanguage() === 'es' ? ' · Nivel ' : ' · Level ') +
+              game.skillLevel(id), () => skillDetail(id, () => skillBook(back)), card.role);
+          }) : D.skills
+          .filter(([slot]) => game.hero.skills[slot - 1] > 0)
           .map((s) => {
             const slot = s[0],
               card = professionSkillCard(slot),
               rank = game.hero.skills[slot - 1] || 0;
             return action(
-              'Skill ' + slot + ' · ' + card.name + ' · ' + (rank ? 'Rank ' + rank : 'Unlearned'),
+              'Skill ' + slot + ' · ' + card.name + ' · Rank ' + rank,
               () => skillDetail(slot, () => skillBook(back)),
-              card.role,
+              rank ? card.role : card.name,
             );
           });
       openMenu(
         'Skill journal',
-        'Choose a skill to see what it does, how long it takes to recover and what improves at the next rank.',
+        game.hero.class === 'ranger' ?
+          (getLanguage() === 'es' ? 'Cada habilidad se entrena por separado hasta el nivel 6.' :
+            'Train each skill separately up to level 6.') + '\n' +
+            rangerGearJournal(game)
+          : 'Choose a skill to see what it does, how long it takes to recover and what improves at the next rank.',
         [
           ...choices,
           action(
@@ -1286,6 +1388,41 @@
         { view: 'npc-service-catalog' },
       );
     }
+    function gearLessonText(key, tier) {
+      const es = getLanguage() === 'es', cfg = Campaign.rules.heroTactics.ranger.gear;
+      if (key === 'heart') {
+        const bonus = Math.round(100 * cfg.heartBonus[tier]);
+        return es
+          ? `Buscacorazones · Nivel ${tier}. Tus disparos básicos hacen más daño a medida que el enemigo pierde vida. Con un 20 % de vida o menos, recibe un ${bonus} % más.`
+          : `Heartseeker · Level ${tier}. Your basic shots hit harder as the enemy loses HP, up to ${bonus}% extra at 20% HP or less.`;
+      }
+      if (key === 'pierce') {
+        const targets = getGame().piercingArrowTargets(cfg.pierceRank[tier]);
+        return es
+          ? `Flecha perforante · Nivel ${tier-1}. Si está lista, cada disparo básico tiene un 20 % de probabilidad de lanzar otra flecha que atraviesa hasta ${targets} enemigos e ignora su armadura.`
+          : `Piercing Arrow · Level ${tier-1}. When ready, each basic shot has a 20% chance to fire an extra arrow through up to ${targets} enemies, ignoring armor.`;
+      }
+      const radius = getGame().arrowRainSpec(cfg.rainRank[tier]).radius;
+      return es
+        ? `Lluvia de flechas · Nivel ${tier}. Causa Lentitud. Se activa con tres enemigos en combate a 150 unidades o menos, o al reagrupar si hay un enemigo en combate a ${radius} unidades o menos.`
+        : `Arrow Rain · Level ${tier}. Inflicts Slow. Triggers with three engaged enemies within 150 units, or on Recall with an engaged enemy within ${radius} units.`;
+    }
+    function rangerGearJournal(g) {
+      const es = getLanguage() === 'es', learned = g.hero.rangerGearTraining;
+      const lines = [];
+      for (const key of ['heart','pierce','rain']) {
+        if (learned[key]) lines.push(gearLessonText(key, learned[key]));
+        const tier = key === 'rain' ? g.hero.armorTier : g.hero.weapon;
+        if (tier <= learned[key] || (key === 'pierce' && tier < 2)) continue;
+        const smith = Object.keys(Campaign.rules.balance.equipment.tiers)
+          .find(id => Campaign.rules.balance.equipment.tiers[id] === tier);
+        const teacher = Campaign.rules.rangerTraining.smithPartners[smith];
+        const name = g.boss(teacher).captive.split(' ')[0];
+        lines.push(gearLessonText(key, tier).split(' · ')[0] + (es ? ' · Ya pagado. ' : ' · Prepaid. ') +
+          (g.s.rescued[teacher] ? (es ? 'Habla con ' : 'Visit ') : (es ? 'Rescata a ' : 'Rescue ')) + name + '.');
+      }
+      return lines.join('\n');
+    }
     function smith(n, back = closeMenu) {
       const tier = Campaign.rules.balance.equipment.tiers[n.family],
         weapon = getGame().equipmentCost('weapon', tier),
@@ -1311,10 +1448,20 @@
             ' · armor tier ' +
             currentArmor +
             '. ';
+      const g = getGame(), es = getLanguage() === 'es';
+      const teacher = g.hero.class === 'ranger' && Campaign.rules.rangerTraining.smithPartners[n.family];
+      const name = teacher && g.boss(teacher).captive.split(' ')[0];
+      const invite = teacher && (g.s.rescued[teacher] ? (es ? 'Habla con ' : 'Visit ') : (es ? 'Rescata a ' : 'Rescue ')) + name;
+      const intro = firstSpecialistConversation(n);
+      const offer = es
+        ? `Puedes usar el equipo en cuanto lo compres. Cobrarte dos veces sería mal negocio. ${invite} para aprender las técnicas sin pagar más.`
+        : `You can use the gear right away. Charging you twice would be bad for business. ${invite} for the lessons. They’re included in the price.`;
+      const lessonHint = (keys) => '\n' + invite + (es ? ' · Entrenamiento incluido' : ' · Training included') +
+        '\n' + keys.map(key => gearLessonText(key, tier)).join('\n');
       openMenu(
         n.name,
-        firstSpecialistConversation(n) ||
-          (equipmentStatus + 'Equipment replaces the earlier tier in its slot. Tier purchases are one-time; bonuses do not stack.' +
+        teacher && (!weaponOwned || !armorOwned) ? [intro, offer].filter(Boolean).join('\n\n') :
+          intro || (equipmentStatus + 'Equipment replaces the earlier tier in its slot. Tier purchases are one-time; bonuses do not stack.' +
           (supportActions.length ? ' This specialist also teaches companion equipment inheritance.' : '')),
         [
           { kind: 'section', label: 'Equipment upgrades' },
@@ -1338,7 +1485,8 @@
               ' · +' +
               weaponBonus +
               ' power' +
-              (weaponOwned ? ' · one-time purchase already satisfied' : ''),
+              (weaponOwned ? ' · one-time purchase already satisfied' : '') +
+              (teacher && !weaponOwned ? lessonHint(tier >= 2 ? ['heart','pierce'] : ['heart']) : ''),
             weaponOwned || getGame().hero.gold < weapon,
           ),
           action(
@@ -1355,7 +1503,8 @@
               ' · +' +
               armorBonus +
               ' armor' +
-              (armorOwned ? ' · one-time purchase already satisfied' : ''),
+              (armorOwned ? ' · one-time purchase already satisfied' : '') +
+              (teacher && !armorOwned ? lessonHint(['rain']) : ''),
             armorOwned || getGame().hero.gold < armor,
           ),
           { kind: 'section', label: 'Reforging' },
@@ -1474,7 +1623,9 @@
         if (stage === 'practice-charged') return 'TUTORIAL · Use a charged attack outside town.';
         if (stage === 'return-captain' || stage === 'brief-barracks') return 'TUTORIAL · Return to the Captain.';
         if (stage === 'recall' && game.activeLivingParty().length)
-          return 'COMPANIONS · Try Recall squad to bring your companions back to you.';
+          return game.hero.class === 'ranger' && game.skillLevel(4)
+            ? (getLanguage() === 'es' ? 'COMPAÑEROS · Mantén pulsada Arenga para reagrupar.' : 'COMPANIONS · Hold Rally to recall your companions.')
+            : 'COMPANIONS · Try Recall squad to bring your companions back to you.';
         const prefix = stage === 'construction' || stage === 'barracks' ? 'FIELD BASE · ' : 'COMPANIONS · ';
         return prefix + game.questProgress(game.questDefs().find(q => q.id === 'quest-barracks'), stage);
       }
@@ -3201,7 +3352,7 @@
         return openMenu('Meet your company', offer + '\n\n' +
           (es ? 'Cruza el arroyo. Hay un claro en la curva, antes del puente de piedra.'
               : 'Cross the creek. There’s a clearing at the bend before the stone bridge.'),
-          [action(es ? 'Ir a la curva' : 'Walk to the bend',
+          [action(es ? 'Ver ruta a la curva' : 'Show route to the bend',
             () => storyNavigate(site, es ? 'la curva' : 'the bend', null, 'first-company')),
            action(es ? 'Ir por mi cuenta' : 'Go on my own', closeMenu)], back);
       }
@@ -3682,6 +3833,7 @@
       transport,
       teacher,
       skillBook,
+      skillDetail,
       combatConditions,
       supplier,
       smith,

@@ -2,7 +2,9 @@
 
 The owner requested [PR #306](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/306) be included alongside #307 and the iPhone playtest fixes in #308. Source head `c8d0ee2e7cb9a9986c60166a454efc0b44b1add8` is retained as a merge parent/ancestor; the previous consolidated head is `8ce2ab193106638a7f3773fe5c7f06ab92e9c267`. #308 is the single acceptance/release target; do not merge the source PR separately. Runtime/cache version: dev.62.
 
-## Imported behavior
+## Imported behavior at dev.62
+
+Historical only. For current healing amounts and eligibility use the live rules and engine. The [#989 treatment design](RANGER_SUPPORT_FEEDBACK_20261020.md) supersedes the old link, particle and progress instructions below.
 
 Eligible ranged ordinary/hybrid/guard/summoned/Ringleader enemies use a species-specific restorative skill. It restores 5% of the living recipient's maximum HP over five seconds, multiplied once by the applicable regional/night/progression/species/Ringleader/TRUE layers, on the Archer's ten-second cooldown. Allies at or below 50% HP take priority before an eligible leader heals itself. Restoration cannot stack or resurrect; range, allegiance, encounter and line-of-sight gates remain authoritative.
 
@@ -12,7 +14,7 @@ Owners: `rules.js:enemySupportHealing`; existing Campaign support selection/scal
 
 ## Reconciliation and procedural presentation
 
-`combat-visuals.js` retains species/material-specific recovery particles, a brief healer-to-recipient link and ongoing recipient progress. `renderer.js` retains #308's separate actor captions, floor warning pass, Lantern Wraith lighting and ambient/track rendering. The conflicting old cue-after-actors call is superseded by #308's authorized ground-underlay/actor-caption split; healing does not restore the old obscuring warning layer. The existing optional helper calls remain safe for reduced rendering fixtures.
+At #308 the renderer used material particles, a brief link and a progress cue. Keep the separate actor captions, floor warnings, Lantern Wraith lighting and ambient rendering. Healing must preserve the ground-underlay and actor-caption split.
 
 Procedural design owner and future adaptation record: `tools/sprites/design-handoffs/enemy-support-healing.json`. This integration preserves the authored effect; no raster generation, accepted new aesthetic or physical-device review is claimed. Stable creature IDs, source/recipient anchors, short lifetime, bounded ongoing indicators and no damage geometry must survive a later sprite/animation adaptation.
 

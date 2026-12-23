@@ -169,7 +169,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Hero Skill1 Companion Dependencies 20261024](HERO_SKILL1_COMPANION_DEPENDENCIES_20261024.md) — *Dated record.* Describes hero skill1 companion dependencies decisions, constraints or engineering observations from its original development checkpoint.
 - [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) — *Merged #934.* Records the first round of hero balance decisions and checks.
 - [Combat conditions](COMBAT_CONDITIONS_V09.md) — Keep the #992 block and healing rules alongside Ranger Part Three.
-- **[Part Three handoff](HERO_SKILLS_PART_THREE_20261219.md)** — Standalone #970 covers Ranger, bilingual lessons and interactions with current combat rules.
+- **[Part Three handoff](HERO_SKILLS_PART_THREE_20261219.md)** — Published #970 Ranger design and bilingual lessons. See [#999](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/999) for subsequent changes to controls, automation and training.
 - [Hero Skill1 Final Balance Spec 20261024](HERO_SKILL1_FINAL_BALANCE_SPEC_20261024.md) — *Dated record.* Describes hero skill1 final balance spec decisions, constraints or engineering observations from its original development checkpoint.
 - [Hero Skill1 Self Taught Combat Design 20261024](HERO_SKILL1_SELF_TAUGHT_COMBAT_DESIGN_20261024.md) — *Dated record.* Specifies intended hero skill1 self taught combat design behavior or boundaries, subject to later decisions.
 - [Hero Skills Consolidation 20261015](HERO_SKILLS_CONSOLIDATION_20261015.md) — *Dated record.* Describes hero skills consolidation decisions, constraints or engineering observations from its original development checkpoint.
@@ -264,7 +264,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Dark Crown landscape workstream](DARK_CROWN_NATURAL_LANDSCAPE_WORKSTREAM_20261104.md) — Dated landscape design and implementation evidence.
 - [Dark Crown regional baseline](DARK_CROWN_REGIONAL_IMPLEMENTATION_BASELINE_20261103.md) — Dated pre-overhaul implementation inventory and design context.
 - [Greenwood botany, farms and livestock](GREENWOOD_BOTANY_FARMS_LIVESTOCK_GAME_DESIGN_20261105.md) — Dated regional design record for planted areas and livestock.
-- [Greenwood day and night](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) — Dated regional visual design handoff.
+- [Regional atmosphere and terrain motion](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) — PR #997. Five landscape references, Greenwood C, daylight transitions, motes, shores, rivers, ponds and lava.
 - [Greenwood landscape engineering](GREENWOOD_LANDSCAPE_COMPOSITION_INTEGRATED_ENGINEERING_HANDOFF_20261105.md) — Dated planning and integration evidence for landscape composition.
 - [Greenwood mill riverbank](GREENWOOD_MILL_RIVERBANK_VISUAL_DESIGN_HANDOFF_20261105.md) — Dated visual design handoff for the mill riverbank.
 - [Greenwood owner environment playtest](GREENWOOD_OWNER_PLAYTEST_ENVIRONMENT_RECONCILIATION_20261105.md) — Dated environmental observations and engineering reconciliation.

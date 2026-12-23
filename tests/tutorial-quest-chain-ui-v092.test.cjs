@@ -57,7 +57,8 @@ for (const language of ['en', 'es']) {
   const row = e.get('modal-description').querySelectorAll('button').find(x =>
     x.title === tr(cellar.name, 'Antiguas bodegas del huerto'));
   assert(row && !row.disabled, cellar.name);
-  row.click();
+  // Show on map may already select the cellar. A second click closes its route.
+  if (row.getAttribute('aria-pressed') !== 'true') row.click();
   const choice = buttons().find(b => b.className === 'atlas-choice' && b.textContent.includes(row.title));
   if (choice) choice.click();
   assert(!g.s.quests['quest-tutorial-board'].navigationUsed, 'preview alone never counts');

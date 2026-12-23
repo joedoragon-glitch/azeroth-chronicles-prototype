@@ -1559,7 +1559,7 @@
         // have no offensive skill shape. Passive damage cannot reveal the Ranger.
         if (!blocked && this._shadowStep && source === 'hero' && actualDamage > 0 &&
             this.enemyHealLeader(e) && options?.skillShape &&
-            !options.automaticBasic && !options.automaticHawk)
+            !options.automaticBasic && !options.automaticHawk && !options.automaticVolley)
           this._shadowStep.fooled.delete(e);
         const damaged = this.commitEnemyHpDamage(e, amount, source, origin, options);
         return damaged && !blocked;
@@ -1584,7 +1584,13 @@
           this.recordDeveloperCompanionDamage(source, actualDamage);
         // Status damage still passes through every live HP/defense rule. Its
         // bounded visible impact cues are emitted by the originating DoT owner.
-        if (!options?.periodicDamage) this.effects.push({ type: 'hit', x: e.x, y: e.y, amount });
+        if (!options?.periodicDamage) {
+          // Mark the actual landed basic. The separate reach cue also fires on a miss.
+          const hit = { type: 'hit', x: e.x, y: e.y, amount };
+          if (options?.automaticBasic && !options.rangedImpact && origin !== this.hero &&
+              origin.type === 'soldier' && !origin.charmOrigin) hit.soldierSword = true;
+          this.effects.push(hit);
+        }
         if (options?.impactDamage && actualDamage > 0)
           this.event('impactDamage', { x: e.x, y: e.y, target: e.id, amount: actualDamage });
         if (reflected > 0 && origin.hp > 0) this.hitParty(origin, reflected, 0, null, true);
@@ -2218,7 +2224,7 @@
                 ? (p.area ? 'area' : 'single') : null);
             // Read the actual recipient after interception, before this hit.
             // Use destination HP on rolling-health builds and live HP otherwise.
-            const seeker = p.effect === 'heartseeker' && R.heroTactics.ranger.heartseeker;
+            const seeker = (p.heartBonus || p.effect === 'heartseeker') && R.heroTactics.ranger.heartseeker;
             const wound = seeker && victim.maxHp > 0
               ? Math.min(1, Math.max(0, (1 - (this.targetHp?.(victim) ?? victim.hp) / victim.maxHp) / seeker.missingCap))
               : 0;
@@ -2237,7 +2243,7 @@
                     p.interruptRecovery, p.interruptSuppression))
                 : this.damage(
                     victim,
-                    seeker ? p.damage * (1 + wound * seeker.bonus / seeker.base) : p.damage,
+                    seeker ? p.damage * (1 + wound * (p.heartBonus || seeker.bonus / seeker.base)) : p.damage,
                     p.source,
                     control || p.encountersAtStart || p.area || p.piercing || p.automaticBasic ||
                     skillShape || p.criticalExecution
@@ -2251,6 +2257,7 @@
                           ...(p.area ? { area: true } : {}),
                           ...(p.piercing ? { piercing: true } : {}),
                           ...(p.automaticBasic ? { automaticBasic: true } : {}),
+                          ...(p.automaticVolley ? { automaticVolley: true } : {}),
                           ...(skillShape ? { skillShape } : {}),
                           ...(p.criticalExecution
                             ? { criticalExecution: p.criticalExecution } : {}),

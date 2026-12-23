@@ -58,7 +58,7 @@
   // Positions correspond to the game's existing PrototypeVisuals.atmosphere
   // light source calculation; these are GPU geometry commands rather than
   // re-painted screenshots. The gameplay supplies projected light coordinates.
-  function lampGlowCommands(lights, region, { darkness = 1, hero = null } = {}) {
+  function lampGlowCommands(lights, region, { darkness = 1, hero = null, indoor = false, peaceBlend = 0 } = {}) {
     const cmds = [];
     // Canvas keeps the tiny carried-glass glow visible by daylight, even
     // though its broad night light pools disappear. Do not add daytime
@@ -70,9 +70,13 @@
         kind: 'screenGlow', x: lamp.x, y: lamp.y, radius: 22,
         rgb: [255, 221, 150], alpha: 0.12,
       }));
+    if (!indoor) {
+      const visuals = root.PrototypeVisuals || require('../../src/prototype/visuals.js');
+      return visuals.outdoorGlows(lights, hero, clamp(darkness, 0, 1), peaceBlend, region);
+    }
     if (hero) cmds.push({
       kind: 'screenGlow', x: hero.x, y: hero.y, radius: 145,
-      rgb: region === 4 ? [215, 191, 231] : [235, 221, 184],
+      rgb: region === 4 && indoor ? [215, 191, 231] : [235, 221, 184],
       alpha: 0.18 * clamp(darkness, 0, 1)
     });
     for (const lamp of lights.slice(0, 36)) {

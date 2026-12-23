@@ -1893,24 +1893,15 @@
         const pos = screen(actor);
         if (pos.x < -28 || pos.x > canvas.width + 28 || pos.y < -80 || pos.y > canvas.height + 80)
           continue;
-        const x = Math.max(16, Math.min(canvas.width - 16, pos.x)),
-          y = Math.max(30, Math.min(canvas.height - 30, pos.y - spriteHeight(actor) - 33));
-        ctx.globalAlpha = Math.min(1, cue.life / 0.25);
-        ctx.fillStyle = '#172b2a';
-        ctx.strokeStyle = '#fff2b1';
-        ctx.lineWidth = 0.85;
-        ctx.beginPath();
-        ctx.moveTo(x - 5, y - 6.5);
-        ctx.lineTo(x + 5, y - 6.5);
-        ctx.lineTo(x + 5, y + 4);
-        ctx.lineTo(x, y + 8);
-        ctx.lineTo(x - 5, y + 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#fff4bb';
-        ctx.font = 'bold 10.5px system-ui';
-        ctx.fillText('!', x, y + 3.5);
+        // A critical healer can also be announcing a skill above its head.
+        const announcing = visualFx.some(f => f.authored && f.source === cue.source && f.life > 0);
+        const height = combatActorHeight(actor) + (announcing ? 19 : 0);
+        const center = {
+          x: Math.max(18, Math.min(canvas.width - 18, pos.x)),
+          y: Math.max(30, Math.min(canvas.height - 30, pos.y - height - 33)),
+        };
+        PrototypeCombatVisuals.combatFeedback(ctx, 'critical', center, cue.life / .7,
+          reducedMotion());
         cue.drawn = true;
       }
       ctx.restore();
@@ -1967,7 +1958,14 @@
         ctx.stroke();
       }
     }
+    // Both render paths pass raw simulation actors to combat painters.
+    // Resolve the same sprite family and dimensions as the visible body.
+    function combatActorHeight(actor) {
+      const kind = actor === game.hero ? 'hero' : game.s.party.includes(actor) ? 'ally' : 'enemy';
+      return spriteHeight(presentEntity(actor, kind));
+    }
     function drawVisualFx() {
+      let announced;
       for (const f of visualFx) {
         const a = Math.max(0, f.life / f.max),
           p = screen(f),
@@ -2024,33 +2022,25 @@
           // A restrained ground-level break/settle, not a teleport spell.
           // Both renderers use this same overlay; no simulation or reset clock
           // depends on whether the effect is drawn (including frame skipping).
-          const dust = (q, arrival) => {
-            ctx.globalAlpha = a * (arrival ? 0.82 : 0.58);
-            ctx.strokeStyle = arrival ? '#d4c5a4' : '#aeb4a0';
-            ctx.lineWidth = arrival ? 1.8 : 1.3;
+          const arrival = f.type === 'resetArrival';
+          if (arrival) PrototypeCombatVisuals.recoveryFeedback(ctx, p, true, grow, a, reducedMotion());
+          // Retain the original departure trace at the former position.
+          const q = arrival ? screen({ x: f.fromX, y: f.fromY }) : p;
+          ctx.globalAlpha = a * 0.58;
+          ctx.strokeStyle = '#aeb4a0';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.ellipse(q.x, q.y + 9, 14 + grow * 8, 5 + grow * 3, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#ded1b4';
+          ctx.lineWidth = 1;
+          for (const side of [-1, 1]) {
+            const drift = reducedMotion() ? 0 : grow * 7;
             ctx.beginPath();
-            ctx.ellipse(
-              q.x,
-              q.y + 9,
-              14 + grow * (arrival ? 13 : 8),
-              5 + grow * 3,
-              0,
-              0,
-              Math.PI * 2,
-            );
+            ctx.moveTo(q.x + side * (7 + drift), q.y - 2 - drift);
+            ctx.lineTo(q.x + side * (11 + drift), q.y - 6 - drift);
             ctx.stroke();
-            ctx.strokeStyle = '#ded1b4';
-            ctx.lineWidth = 1;
-            for (const side of [-1, 1]) {
-              const drift = reducedMotion() ? 0 : grow * 7;
-              ctx.beginPath();
-              ctx.moveTo(q.x + side * (7 + drift), q.y - 2 - drift);
-              ctx.lineTo(q.x + side * (11 + drift), q.y - 6 - drift);
-              ctx.stroke();
-            }
-          };
-          dust(p, f.type === 'resetArrival');
-          if (f.type === 'resetArrival') dust(screen({ x: f.fromX, y: f.fromY }), false);
+          }
         } else if (f.type === 'charmHeritage') {
           PrototypeCombatVisuals.charmHeritage(ctx, screen, f, { reduced: reducedMotion() });
         } else if (f.type === 'petSkill') {
@@ -2062,7 +2052,9 @@
         } else if (f.type === 'ability') {
           PrototypeCombatVisuals.ability(ctx, screen, f);
         } else if (f.type === 'contact') {
-          PrototypeCombatVisuals.contact(ctx, screen, f);
+          PrototypeCombatVisuals.contact(ctx, screen, f, reducedMotion());
+        } else if (f.type === 'impact' && f.soldierSword) {
+          PrototypeCombatVisuals.combatFeedback(ctx, 'sword', p, a, reducedMotion());
         } else if (f.type === 'impact') {
           const flash = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 15);
           flash.addColorStop(0, 'rgba(255,247,205,.75)');
@@ -2091,27 +2083,34 @@
           ctx.lineTo(p.x + 9 + grow * 4, p.y + 6);
           ctx.stroke();
         } else if (f.type === 'chargeInterrupted') {
-          PrototypeCombatVisuals.chargeInterrupted?.(ctx, screen, f);
+          const actor = f.target === 'hero' ? game.hero : game.s.party.find(u => u.id === f.target);
+          if (actor && actor.hp > 0 && actor.active !== false)
+            PrototypeCombatVisuals.chargeInterrupted?.(ctx, screen, f, actor,
+              combatActorHeight(actor), reducedMotion());
         } else if (f.type === 'heal') {
-          if (f.actor === 'enemy' && f.resource !== 'mana') {
-            const recipient = game
-              .zone()
-              .enemies.find((u) => u.id === f.target && game.enemyHealingActor?.(u));
-            if (recipient) {
-              const caster = game.zone().enemies.find((u) => u.id === f.source);
-              PrototypeCombatVisuals.enemySupportHeal?.(ctx, screen, {
-                ...f,
-                x: recipient.x,
-                y: recipient.y,
-                fromX: caster?.x ?? f.fromX,
-                fromY: caster?.y ?? f.fromY,
-              });
+          if ((f.actor === 'enemy' || f.authored) && f.resource !== 'mana') {
+            const hostile = f.actor === 'enemy';
+            const roster = hostile ? game.zone().enemies : game.s.party;
+            const recipient = !hostile && f.target === 'hero' ? game.hero :
+              roster.find(u => u.id === f.target);
+            const caster = roster.find(u => u.id === f.source);
+            if (recipient?.hp > 0 && caster?.hp > 0 &&
+                (hostile ? game.enemyHealingActor?.(recipient) && game.enemyHealingActor?.(caster)
+                  : caster.active !== false && caster.charmOrigin?.species === f.charmSpecies)) {
+              // A group cast emits one event per patient. Announce it only once.
+              announced ||= new Set();
+              if (!announced.has(caster)) {
+                announced.add(caster);
+                PrototypeCombatVisuals.enemySupportHeal?.(ctx, screen, {
+                  ...f, x: recipient.x, y: recipient.y, fromX: caster.x, fromY: caster.y,
+                }, caster, combatActorHeight);
+              }
             }
+          } else if (f.resource !== 'mana') {
+            PrototypeCombatVisuals.recoveryFeedback(ctx, p, false, grow, a, reducedMotion());
           } else {
-            const mana = f.resource === 'mana',
-              c = mana ? '#9fcfff' : '#a9e7b0';
-            ctx.strokeStyle = c;
-            ctx.fillStyle = c;
+            ctx.strokeStyle = '#9fcfff';
+            ctx.fillStyle = '#9fcfff';
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.ellipse(p.x, p.y + 7, 20 + grow * 13, 8 + grow * 4, 0, 0, Math.PI * 2);
@@ -2126,17 +2125,8 @@
                 y = p.y - 8 - grow * (12 + j * 3) + Math.sin(angle) * 3;
               ctx.globalAlpha = a * 0.75;
               ctx.beginPath();
-              ctx.arc(x, y, mana ? 1.8 : 2.1, 0, Math.PI * 2);
+              ctx.arc(x, y, 1.8, 0, Math.PI * 2);
               ctx.fill();
-              if (!mana && j < 3) {
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(x - 3, y);
-                ctx.lineTo(x + 3, y);
-                ctx.moveTo(x, y - 3);
-                ctx.lineTo(x, y + 3);
-                ctx.stroke();
-              }
             }
           }
         } else if (f.type === 'swing') {
@@ -3118,7 +3108,7 @@
         drawHeroStatuses();
         heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
-        PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
+        PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game, reducedMotion(), combatActorHeight);
         PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);
         drawCriticalCues();
       drawBlockCues();
@@ -3580,6 +3570,7 @@
         )
         .slice(0, 8);
       PrototypeVisuals.atmosphere(ctx, canvas, i, {
+        screen,
         night: nightNow,
         daylight,
         peace: game.peace,
@@ -3611,7 +3602,7 @@
       drawHeroStatuses();
       heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
-      PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
+      PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game, reducedMotion(), combatActorHeight);
       PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);
       drawCriticalCues();
       drawBlockCues();

@@ -57,9 +57,12 @@ function arena(language = 'en', cls = 'mage') {
       preventDefault() {},
     });
   const press = (slot = 2, hold = 0.05, id = 10) => {
-    pointer(slot, 'onpointerdown', id);
-    step(hold);
-    pointer(slot, 'onpointerup', id);
+    // Tap/hold thresholds still belong to the eight remappable keyboard keys.
+    const code = ['KeyJ','KeyK','KeyL','KeyU','KeyI','Space','KeyO','KeyN'][slot - 1];
+    for (const type of ['keydown','keyup']) {
+      events[type].forEach(fn => fn({code,repeat:false,preventDefault(){}}));
+      if (type === 'keydown') step(hold);
+    }
   };
   const queue = () =>
     Array.from(api.queuedChargePresentation(), (r) => `${r.slot}:${r.charged ? 'C' : 'N'}`);
@@ -78,7 +81,8 @@ for (const language of ['en', 'es']) {
   const label = ui.get('skill-2').getAttribute('aria-label');
   assert(label.includes(language === 'es' ? '1. CARGADA' : '1. CHARGED'));
   assert(label.includes('2. NORMAL'));
-  assert.equal(ui.get('skill-2').dataset.queue, 'charged,normal');
+  assert.equal(ui.get('skill-2').dataset.queue, 'normal');
+  assert.equal(ui.get('charged-skill-2').dataset.queue, 'charged');
   const ids = Array.from(h.api.queuedChargePresentation(), (r) => r.id);
   assert.equal(new Set(ids).size, 2, 'stable separate request identities');
   step(3.1);
@@ -246,12 +250,12 @@ console.log(
 {
   const h = arena('en', 'ranger');
   h.press(4, 0.05);
-  assert(h.g.hero.cd[3] > 0, 'personal Haste starts normal timer');
+  assert(h.g.hero.cd[3] > 0, 'Shadow Step starts normal timer');
   h.g.s.party = [h.g.unit('soldier', h.g.hero.x + 20, h.g.hero.y)];
   h.press(4, 0.8);
   h.step(1);
   assert.equal(h.casts.filter(x => x.slot === 4 && x.charged).length, 1,
-    'companion Rally releases during personal Haste recovery');
+    'companion Rally releases during Shadow Step recovery');
 }
 
 {
@@ -390,9 +394,9 @@ for (const language of ['en','es']) {
     : ['Hawk Interception','Arrow Volley','Party Heal','Companion Rally',
        'Arrow Rain','Vaulting Shot','Armorbreaker','Countermand'];
   names.forEach((name,i)=>{
-    const b = ui.get('skill-'+(i+1));
-    assert(b.title.includes(name),b.title);
-    assert(b.getAttribute('aria-label').includes(name));
-    if (language==='es') assert(!/Rank |charged cooldown|Undiscovered/.test(b.title),b.title);
+    const b = ui.get('charged-skill-'+(i+1));
+    assert.equal(b.getAttribute('title'),null);
+    assert(b.getAttribute('aria-label').includes(name),name+' '+b.getAttribute('aria-label'));
+    if (language==='es') assert(!/Rank |charged cooldown|Undiscovered/.test(b.getAttribute('aria-label')),b.getAttribute('aria-label'));
   });
 }

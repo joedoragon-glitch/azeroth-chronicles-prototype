@@ -114,6 +114,9 @@
     function add(entities, kind) {
       for (const entity of entities || []) {
         if (kind === 'enemy' && entity.hp <= 0) continue;
+        // drawEstateGround paints these once. They intentionally have no actor bitmap.
+        if (kind === 'prop' && (entity.gardenAsset === 'bed' || entity.gardenAsset === 'paths'))
+          continue;
         // A ferry's reachable boarding point is not its displayed hull.
         // Use the canonical Canvas presentation for visual culling/grounding
         // but never change transport coordinates, interactions or save state.
@@ -1863,13 +1866,19 @@
         scene.syncLiquidMotion([]);
         return;
       }
+      const zoom = platform.cameraZoom || 1;
       const lines = root.PrototypeVisuals.terrainMotionLines(
         current.regionIndex(),
-        (point) => canvasRenderer.screen(point),
-        viewport,
+        (point) => {
+          // Public screen coordinates already include camera zoom. Generate
+          // in Canvas logical space and scale once in the bridge.
+          const p = canvasRenderer.screen(point);
+          return { x:p.x / zoom, y:p.y / zoom };
+        },
+        {width:viewport.width/zoom,height:viewport.height/zoom},
         measureNow() / 1000,
       );
-      scene.syncLiquidMotion(lines, platform.cameraZoom || 1);
+      scene.syncLiquidMotion(lines, zoom);
     }
     function syncAtmosphere() {
       const current = game(),
@@ -1946,20 +1955,25 @@
         .slice(0, 36)
         .map((p) => ({ ...p, x: p.x / zoom, y: p.y / zoom }));
       const hero = project(current.hero);
-      const lamps = root.AzerothNativeWebGLCore.lampGlowCommands(local, region, {
-        darkness,
+      const indoor = !!(current.isDungeon() || current.supplyRoom());
+      const peaceBlend = current.peace ? (phase.phase === 'victory-sunrise' ? phase.progress || 0 : 1) : 0;
+      const heat = region === 4 && !indoor && darkness > 0
+        ? root.PrototypeVisuals.lavaGlows((point) => {
+            const p = canvasRenderer.screen(point);
+            return { x: p.x / zoom, y: p.y / zoom };
+          }, { width: viewport.width / zoom, height: viewport.height / zoom }, darkness)
+        : [];
+      const lamps = heat.concat(root.AzerothNativeWebGLCore.lampGlowCommands(local, region, {
+        darkness, indoor, peaceBlend,
         hero: { x: hero.x / zoom, y: hero.y / zoom },
-      }).map((p) => ({ ...p, x: p.x * zoom, y: p.y * zoom, radius: p.radius * zoom }));
+      })).map((p) => ({
+        ...p, x: p.x * zoom, y: p.y * zoom, radius: p.radius * zoom,
+        radiusY: (p.radiusY ?? p.radius) * zoom,
+      }));
       scene.syncLamps(lamps);
       scene.syncLightFixtures?.(local, zoom, darkness);
       scene.setAtmosphere({
-        region,
-        darkness,
-        peaceBlend: current.peace
-          ? phase.phase === 'victory-sunrise'
-            ? phase.progress || 0
-            : 1
-          : 0,
+        region, indoor, darkness, peaceBlend,
         optimized: !!options.getOptimizationMode(),
         warmth: phase.warmth || 0,
         phase: phase.phase || 'day',
@@ -1983,7 +1997,7 @@
               time: (typeof performance !== 'undefined' ? performance.now() : 0) / 1000,
             });
       scene.syncMotes(motes, zoom);
-      scene.setVignette({ darkness, optimized: !!options.getOptimizationMode() });
+      scene.setVignette({ region, indoor, darkness, optimized: !!options.getOptimizationMode() });
     }
     function readDeviceGraphics(gl) {
       if (typeof gl?.getParameter !== 'function') return null;

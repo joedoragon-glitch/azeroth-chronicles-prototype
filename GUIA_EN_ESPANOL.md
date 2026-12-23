@@ -52,11 +52,13 @@ Algunas opciones pueden conservar el nombre inglés en tu versión. Las explicac
 
 Greenwood tiene un molino y estanque de trabajo, huertos en distintas etapas, una bodega decorativa independiente y rutas por el bosque. **Scornfang's Treasury** es un lugar distinto de **Old Orchard Cellars**, que sigue siendo un interior ocupado.
 
-En **Mapa y rutas de viaje**, elige un marcador para ver el camino. Con **Ir** caminas automáticamente. Con **Seguir misión** vas por tu cuenta. Consulta la leyenda para ver los lugares visitados y los especialistas rescatados. Si buscas a Thornfang, pregunta al testigo del camino dónde lo vieron. El tablón de misiones sigue aparte.
+Con el ratón, haz clic en un enemigo para fijarlo. Como en el teléfono, mantén pulsado el botón izquierdo 0,35 segundos y suelta para acercarte al enemigo o caminar hacia el punto elegido. También puedes hacer clic derecho en terreno libre para caminar de inmediato. Si desactivas **Movimiento con el ratón**, el clic izquierdo da la orden de curar.
+
+En **Mapa y rutas de viaje**, elige un marcador para ver el camino. Tanto **Ir** como **Seguir misión** te muestran la ruta. Tú mueves al héroe. Consulta la leyenda para ver los lugares visitados y los especialistas rescatados. Si buscas a Thornfang, pregunta al testigo del camino dónde lo vieron. El tablón de misiones sigue aparte.
 
 El capitán de Millhaven te permite omitir el resto del tutorial. Sigues teniendo que rescatar a los especialistas y cumplir los requisitos para entrenar y construir. En Suministros puedes consultar tu inventario. El instructor te da acceso al diario de habilidades y el capitán a las habilidades de tus compañeros y, desde el nivel dos, a los talentos. Al abrir Talentos se apaga el aviso hasta que ganes otro punto que puedas asignar.
 
-**Experiencia inicial:** Nueva partida abre directamente la elección de personaje. Sucesión y Pesadilla desbloqueada son opcionales y requieren confirmar su activación. Las indicaciones breves de Greenwood señalan la habilidad 1, la cola y Objetivo. El capitán de Millhaven te propone salir del pueblo a calentar un poco. Acércate a un monstruo y pulsa la primera habilidad. Después mantén pulsada la misma habilidad hasta que se cargue y suéltala. Si ya usaste Reagrupar, no tienes que repetirlo. Para aprender nuevas habilidades sigue siendo necesario rescatar a los especialistas.
+**Experiencia inicial:** Nueva partida abre directamente la elección de personaje. Sucesión y Pesadilla desbloqueada son opcionales y requieren confirmar su activación. Las indicaciones breves de Greenwood señalan la habilidad 1, la cola y Objetivo. El capitán de Millhaven te propone salir del pueblo a calentar un poco. Acércate a un monstruo y pulsa la primera habilidad. Después usa el ataque cargado: en el teléfono, pulsa la primera habilidad de la barra superior; en la computadora, mantén pulsada la misma tecla y suéltala. Si ya usaste Reagrupar, no tienes que repetirlo. Para aprender nuevas habilidades sigue siendo necesario rescatar a los especialistas.
 
 **Tutorial ampliado:** [La actualización publicada](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/868) amplía la misión de la primera compañía y enseña a usar el tablón, el diario y el mapa. La Pícara usa su habilidad de encantamiento para conseguir su primer compañero. La ruta del tutorial lleva a Old Orchard Cellars para consultar el códice **El arte del engaño**. Al desbloquear Expedición 2, una lección independiente enseña a recoger y depositar tributo desde **Cuartel → Operaciones → Recoger recursos**. Los ataques básicos automáticos no inician combates contra jefes o capitanes que aún no estén en combate. Una habilidad deliberada puede hacerlo cuando se cumplen las reglas del encuentro. La validación de una partida completa y las pruebas en dispositivos físicos siguen pendientes.
 
@@ -72,17 +74,20 @@ En computadora, al acercarte a un personaje, objeto o recurso, aparece un aviso 
 | --- | --- | --- |
 | Moverte | **W / A / S / D** | Palanca izquierda o mantener pulsado un destino accesible durante 0,35 segundos y soltar |
 | Hablar, usar algo o confirmar | **F** | Botón **Interactuar** |
-| Habilidades 1 a 5 | **J / K / L / U / I** | Botones de habilidades |
-| Habilidades 6 a 8 | **Espacio / O / N** | Botones de habilidades |
-| Cargar una habilidad | Mantener pulsada unos **0,65 segundos** | Mantener el botón |
+| Habilidades 1 a 5 | **J / K / L / U / I** | Barra inferior |
+| Habilidades 6 a 8 | **Espacio / O / N** | Barra inferior |
+| Usar una habilidad cargada | Mantener pulsada la tecla al menos **0,35 segundos** y soltar | Pulsar el botón de la barra superior |
+| Consultar una habilidad | Pasa el cursor y haz clic en la descripción para abrir el Diario (X) | Mantén pulsado un segundo y toca la descripción para abrir el Diario |
 | Cambiar de enemigo seleccionado | **E** | **Objetivo** (*Target*) |
 | Reagrupar a tus compañeros | Tecla de acento grave o **Q** con los ajustes predeterminados | **Reagrupar** (*Recall*) |
 | Consultar el mapa | **Z** (también **M**) | Menú **Aventura** |
 | Talentos / lista de habilidades | **C / X** | Menú **Aventura** |
 | Pausar / ver controles / volver | **P / G / Esc** | Menú |
-| Ordenar la curación del Ranger | **H** | Botón de curación |
+| Pedir una cura a un compañero | **H** | Automática |
 
-**Combate:** tu personaje puede realizar ataques básicos automáticos. Una pulsación corta de habilidad ejecuta su forma normal; algunas habilidades ofrecen una forma cargada al mantener el botón. Cada acción tiene un tiempo de espera antes de reutilizarse. Si mantienes **Objetivo** unos **0,55 segundos**, puedes fijar un enemigo; pulsarlo brevemente cambia de objetivo.
+**Explorador.** Tienes cinco botones por fila. Cuando Sela te enseñe Arenga, pulsa el botón para usarla o mantenlo pulsado 0,35 segundos para reagrupar a tus compañeros, incluso durante la recarga de Arenga. Pulsa otra vez para cancelar Reagrupar. La tecla de Reagrupar funciona igual. Cura de campaña y Descarga de flechas se activan automáticamente una vez aprendidas. Puedes entrenar cada habilidad por separado hasta el nivel 6. Al mejorar el arco o la armadura, visita al instructor de la región para recibir las lecciones incluidas en el precio.
+
+**Combate:** tu personaje puede realizar ataques básicos automáticos. En el teléfono y en la computadora, pulsa la barra inferior para usar una habilidad normal y la superior para usar una cargada. Si usas el teclado, pulsa brevemente la tecla para la normal o mantenla al menos 0,35 segundos y suéltala para la cargada. La preparación termina automáticamente. Cada acción tiene un tiempo de espera antes de reutilizarse. En ambas barras, el botón se llena de abajo hacia arriba y conserva la cuenta atrás. Mantén pulsado un botón un segundo para leer una descripción breve con los iconos de los efectos, sin usar la habilidad. También puedes pasar el cursor por encima. Pulsa la descripción para abrir el Diario de habilidades y consultar las cifras y el siguiente rango. Si mantienes **Objetivo** unos **0,55 segundos**, puedes fijar un enemigo; pulsarlo brevemente cambia de objetivo.
 
 **Reagrupar (Recall):** pulsa una vez para ordenar a tus compañeros que regresen y permanezcan a la defensiva durante **cinco segundos de juego**. El botón indica que está activo y muestra la cuenta atrás. Pulsa otra vez para cancelar antes; de lo contrario, termina solo al cumplirse los cinco segundos. Tus ataques automáticos o habilidades manuales no lo cancelan. El tiempo no avanza mientras el juego está en pausa, y no puedes asignar nuevas tareas a compañeros durante esos cinco segundos.
 

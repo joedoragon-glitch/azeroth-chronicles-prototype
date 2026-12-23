@@ -181,8 +181,11 @@ for (const mode of nightContext.contexts)
     }
     // Delegation moves existing units from separate directions; no extra population.
     {
-      const { c, e } = scene(mode, form),
-        troops = allies(c, e, 4);
+      const { c, e } = scene(mode, form);
+      // The old northern approach now overlaps solid terrain.
+      Object.assign(e, { x: 2130, y: 1610 });
+      Object.assign(c.hero, { x: 2200, y: 1610 });
+      const troops = allies(c, e, 4);
       const ids = c.zone().enemies.map((u) => u.id),
         homes = troops.map((u) => JSON.stringify(u.home));
       const a = cast(c, e, 5);

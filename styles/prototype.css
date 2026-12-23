@@ -2338,3 +2338,105 @@ body[data-experience] #modal[data-view='atlas'] #modal-description .atlas-pin:no
   background: linear-gradient(to right, #76bf92 var(--safe), var(--pending) var(--safe),
     var(--pending) var(--fill), #20302c var(--fill));
 }
+
+/* Native recovery fills each skill button from its bottom edge. Preparation
+   keeps its existing distinctive outline and percentage, rather than using
+   the cooldown fill as a second preparation meter. */
+body:is([data-experience='phone'], [data-experience='desktop']) #skills > button[data-skill-form] {
+  --skill-fill-color: #4b7968;
+  --skill-empty-color: #1c302b;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+body:is([data-experience='phone'], [data-experience='desktop']) #skills > button[data-skill-form='charged'] {
+  --skill-fill-color: #92733a;
+  --skill-empty-color: #30291e;
+}
+body:is([data-experience='phone'], [data-experience='desktop']) #skills > button[data-skill-form]:not(.charging),
+body:is([data-experience='phone'], [data-experience='desktop'])[data-hud-style='adaptive']:not(.menu-open)[data-hud-pressure='quiet']
+  #skills > button[data-skill-form]:not(.charging) {
+  background: linear-gradient(
+    to top,
+    var(--skill-fill-color) 0 var(--skill-refill, 100%),
+    var(--skill-empty-color) var(--skill-refill, 100%) 100%
+  );
+  text-shadow: 0 1px 2px #0c1813;
+}
+body:is([data-experience='phone'], [data-experience='desktop']) #skills > button[data-skill-form]:not(.skill-ready) small {
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+body:is([data-experience='phone'], [data-experience='desktop']) #skills > button[data-skill-form].skill-inspected {
+  opacity: 1 !important;
+  outline: 1px solid #fff0c6;
+  outline-offset: -2px;
+}
+body:is([data-experience='phone'], [data-experience='desktop']) #phone-skill-description {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 7px);
+  right: 0;
+  box-sizing: border-box;
+  width: min(
+    304px,
+    calc(
+      100vw - max(8px, var(--phone-safe-left, env(safe-area-inset-left))) -
+        max(8px, var(--phone-safe-right, env(safe-area-inset-right)))
+    )
+  );
+  padding: 8px 10px;
+  background: #20291f;
+  border: 1px solid #91b4a0;
+  border-radius: 6px;
+  box-shadow: 0 3px 12px #07120ca8;
+  color: #eceddb;
+  font-size: 12px;
+  line-height: 1.35;
+  pointer-events: none;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+body:is([data-experience='phone'], [data-experience='desktop']) #phone-skill-description[data-skill-form='charged'] {
+  border-color: #d8b76d;
+}
+body:is([data-experience='phone'], [data-experience='desktop']) #phone-skill-description > strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 13px;
+  color: #c3e3d1;
+}
+body:is([data-experience='phone'], [data-experience='desktop']) #phone-skill-description[data-skill-form='charged'] > strong {
+  color: #ffe3a0;
+}
+body:is([data-experience='phone'], [data-experience='desktop']) .phone-skill-condition {
+  white-space: nowrap;
+}
+body:is([data-experience='phone'], [data-experience='desktop']) .phone-skill-condition > canvas {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 0.18em;
+  vertical-align: -0.2em;
+  pointer-events: none;
+}
+body:is([data-experience='phone'], [data-experience='desktop']) #phone-skill-description {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#phone-skill-description .skill-journal-link {
+  display: block;
+  margin-top: 4px;
+  color: #ffe3a0;
+  font-weight: 600;
+}
+#phone-skill-description:focus-visible { outline: 2px solid #ffe3a0; }
+#skills > button[data-skill-form] > span {
+  display: block;
+  white-space: nowrap;
+  text-align: center;
+}
