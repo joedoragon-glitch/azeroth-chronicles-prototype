@@ -10,7 +10,7 @@
   };
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const hex = (rgb) => (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
-  // Default palettes. Outdoor Greenwood uses the separate moonlight grade.
+  // Default palettes. Outdoor scenes use the separate moonlight grade.
   const NIGHT = [
     [39, 47, 67, 0.64],
     [12, 32, 44, 0.48],
@@ -59,12 +59,13 @@
     const tint = indoor && i === 4 ? [166,146,196,.05] : indoor && i === 3 ? [215,157,120,.05] : DAY[i];
     const layers = [];
     if (night > 0) {
-      const greenwood = i === 0 && !indoor;
-      if (greenwood) {
+      const sky = indoor ? null :
+        (root.PrototypeVisuals || require('../../src/prototype/visuals.js')).outdoorNight(i, peace);
+      if (sky) {
         layers.push({
           type: 'moonlight',
           style: 'solid',
-          rgb: [166, 176, 220],
+          rgb: sky.moon,
           opacity: night,
           blendMode: 'multiply',
         });
@@ -73,16 +74,16 @@
         type: 'night',
         style: 'linear',
         colorStops: [
-          { offset: 0, color: greenwood ? rgba([39, 52, 98], .49 * night) : rgba(top, top[3] * night) },
+          { offset: 0, color: sky ? rgba(sky.top, sky.opacity * night) : rgba(top, top[3] * night) },
           {
             offset: 1,
             color: rgba(
-              (greenwood
-                ? [19 - 9 * peace, 28 - 9 * peace, 62 - 11 * peace]
+              (sky
+                ? sky.bottom
                 : i === 0
                 ? [31 - 9 * peace, 40 - 9 * peace, 60 - 11 * peace]
                 : [9 + 13 * peace, 17 + 14 * peace, 30 + 19 * peace]),
-              (i === 0 ? (greenwood ? .49 : .64) - .34 * peace : 0.58 - 0.28 * peace) * night,
+              (sky ? sky.bottomAlpha : i === 0 ? .64 - .34 * peace : 0.58 - 0.28 * peace) * night,
             ),
           },
         ],
@@ -156,8 +157,8 @@
   }
   // The Canvas artist's final vignette, represented directly as a GPU gradient.
   function vignetteDescription({ region, indoor, darkness = 0, optimized = false } = {}, width, height) {
-    const greenwood = region === 0 && !indoor;
-    if (optimized || (greenwood && darkness >= 1)) return null;
+    const outdoor = Number.isInteger(region) && !indoor;
+    if (optimized || (outdoor && darkness >= 1)) return null;
     assert(
       Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0,
       'Positive viewport needed for original vignette',
@@ -173,7 +174,7 @@
       outerRadius: Math.max(width, height) * 0.72,
       colorStops: [
         { offset: 0, color: 'rgba(0,0,0,0)' },
-        { offset: 1, color: rgba([5 * day, 15 * day, 10 * day], (0.12 + 0.03 * night) * (greenwood ? day : 1)) },
+        { offset: 1, color: rgba([5 * day, 15 * day, 10 * day], (0.12 + 0.03 * night) * (outdoor ? day : 1)) },
       ],
     };
   }

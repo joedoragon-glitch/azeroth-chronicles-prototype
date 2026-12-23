@@ -4,7 +4,7 @@
 
 # Canvas–Pixi visual parity contract
 
-**Draft #997 · 23 December 2026.** Follow the [regional atmosphere and terrain handoff](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). Match C in Greenwood, both directional transitions, regional tints and shared water, lava and mote geometry. Public screen coordinates already include zoom. Convert to logical space before generating surface commands. Exclude live highlights from cached ground. Preserve fixture mounts from #821. Historical timings do not certify this revision.
+**PR #997 · 23 December 2026.** Follow the [regional atmosphere and terrain handoff](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). Match C in Greenwood, both directional transitions, regional tints and shared water, lava and mote geometry. Public screen coordinates already include zoom. Convert to logical space before generating surface commands. Exclude live highlights from cached ground. Preserve fixture mounts from #821. Historical timings do not certify this revision.
 
 **So I Became the Dark Lord's Problem** · [Issue #748](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/748) · [implementation PR #749](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/749)
 

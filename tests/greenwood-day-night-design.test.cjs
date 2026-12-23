@@ -43,7 +43,7 @@ function canvasGrade({ region, darkness, phase = 'night', peace = false, warmth 
 
 for (let region = 0; region < 5; region++) {
   for (const darkness of [0.0001, 0.25, 0.5, 0.75, 0.9999, 1]) {
-    const native = canvasGrade({ region, darkness })[region === 0 ? 1 : 0];
+    const native = canvasGrade({ region, darkness })[1];
     const pixi = Bridge.atmosphereLayers({ region, darkness }).find((l) => l.type === 'night');
     assert.equal(pixi.type, 'night');
     assert.equal(native.fill.stops.length, 2);
@@ -59,12 +59,14 @@ for (let region = 0; region < 5; region++) {
 }
 // Regional skies retain local differences over a common world.
 for (const [region, top, bottom] of [
-  [1, [12, 32, 44, 0.48], [9, 17, 30, 0.58]],
-  [2, [19, 29, 42, 0.5], [9, 17, 30, 0.58]],
-  [3, [27, 31, 40, 0.52], [9, 17, 30, 0.58]],
-  [4, [23, 29, 45, 0.52], [9, 17, 30, 0.58]],
+  [1, [27, 56, 89, .49], [18, 34, 62, .49]],
+  [2, [32, 57, 100, .49], [16, 30, 60, .49]],
+  [3, [26, 65, 129, .42], [12, 46, 97, .42]],
+  [4, [35, 56, 82, .49], [20, 35, 53, .49]],
 ]) {
-  const night = Bridge.atmosphereLayers({ region, darkness: 1 })[0];
+  const [moon, night] = Bridge.atmosphereLayers({ region, darkness: 1 });
+  assert.equal(moon.blendMode, 'multiply');
+  assert.equal(canvasGrade({ region, darkness: 1 })[0].fill, 'rgb(' + moon.rgb + ')');
   assert.deepEqual(parseRgba(night.colorStops[0].color), top);
   assert.deepEqual(parseRgba(night.colorStops[1].color), bottom);
 }
@@ -75,7 +77,7 @@ assert.deepEqual(parseRgba(atNight[1].colorStops[1].color), [19, 28, 62, 0.49]);
 // The familiar olive-green meadow should no longer dominate the cool moonlit grade.
 // This is a bounded compositing diagnostic, not a substitute for artistic screenshots.
 const mix = (under, over) => under.map((n, i) => n * (1 - over[3]) + over[i] * over[3]);
-assert.equal(canvasGrade({ region: 0, darkness: 1 })[0].fill, '#a6b0dc');
+assert.equal(canvasGrade({ region: 0, darkness: 1 })[0].fill, 'rgb(166,176,220)');
 assert.equal(atNight[0].blendMode, 'multiply');
 assert.deepEqual(atNight[0].rgb, [166, 176, 220]);
 const moonlit = (base) => mix(base.map((v, i) => v * atNight[0].rgb[i] / 255),

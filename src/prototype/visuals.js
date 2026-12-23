@@ -26689,11 +26689,17 @@
     const point = ({ lo, hi, y }, side, d) => ({ x: side < 0 ? lo + d : hi - d, y });
     const ribbon = (l, r, color, material = null) => poly(l.concat(r.slice().reverse()), color, material);
     const base = (side) => rows.map((p) => point(p, side, 0));
-    ribbon(base(-1), base(1), river ? '#285d70' : '#29252a', river ? null : 'terrain:rock:cliff-ravine');
+    ribbon(base(-1), base(1), river ? '#285d70' : '#234e61', null);
     if (river) {
       const core = (side) =>
         rows.map((p) => point(p, side, 14 + 5 * Math.cos(p.y / 57 + side) + 2 * Math.sin(p.y / 19)));
       ribbon(core(-1), core(1), '#346f7c');
+    }
+    if(!river){
+      const strip=(f,amp)=>rows.map(({lo,hi,y})=>({x:lo+(hi-lo)*(f+amp*Math.sin(y/67)+.032*Math.cos(y/32)+.01*Math.sin(y/13)),y}))
+      ribbon(strip(.21,.046),strip(.84,.034),'#327a84')
+      ribbon(strip(.35,.066),strip(.73,.052),'#2f7183')
+      ribbon(strip(.73,.052),strip(.87,.037),'#488782')
     }
     for (const side of [-1, 1]) {
       const layer = (offset) =>
@@ -26707,8 +26713,8 @@
       const edge = base(side);
       const land = layer((n) => -14 - 7 * n),
         lip = layer((n) => -6 - 3 * n);
-      ribbon(land, edge, river ? '#646c50' : '#75634f');
-      ribbon(lip, edge, river ? '#969477' : '#a38d70');
+      ribbon(land, edge, river ? '#646c50' : '#606c43');
+      ribbon(lip, edge, river ? '#969477' : '#9a895e');
       if (river) {
         ribbon(
           edge,
@@ -26785,6 +26791,228 @@
   const riverBands = [[0, 14, 1.04, '#7eb8bd'], [7, 12, 1.4, '#c1e7d9']];
   const riverWithWake = [...riverBands, [1, 7, .84, '#85bbb9', -6, 3.2]];
 
+  function frontierBanks(ctx, screen, bounds) {
+    const gaps = R.barriers[3].gaps;
+    const vis = (p) => p.x > -115 && p.x < bounds.width + 115 && p.y > -85 && p.y < bounds.height + 85;
+    const pos = (y, f) => {
+      const [a, b] = R.channelBanks(3, y);
+      return screen({ x: a + (b - a) * f, y });
+    };
+    const clear = (y, n) => gaps.every(([a, b]) => y + n < a - 12 || y > b + 12);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    function ink(p, c, w, a) {
+      ctx.globalAlpha = a;
+      ctx.beginPath();
+      ctx.strokeStyle = c;
+      ctx.lineWidth = w;
+      for (let q of p) ctx.lineTo(q.x, q.y);
+      ctx.stroke();
+    }
+    function dot(x, y, w, h, c, a = 1, angle = 0) {
+      ctx.globalAlpha = a;
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.ellipse(x, y, w, h, angle, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Islets of growth on the surviving river terraces.
+    for (let s of [-1, 1])
+      for (let i = 0; i < 109; i++) {
+        let seed = Math.imul(i + 5 + s * 211, 134775813) >>> 0;
+        const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+        const y = i * 31 + 20 * rnd(),
+          k = s < 0 ? 0 : 1,
+          p = pos(y, k + s * 0.085);
+        if (!vis(p) || !clear(y - 25, 55) || rnd() < 0.41) continue;
+        const count = 2 + Math.floor(7 * rnd());
+        for (let j = 0; j < count; j++) {
+          let x = p.x + (rnd() - 0.5) * 33,
+            v = p.y + (rnd() - 0.5) * 10;
+          dot(x, v, 5 + rnd() * 8, 2 + rnd() * 2, '#364b30', 0.43);
+          for (let h = 0; h < 6; h++) {
+            let a = rnd() * 1.65 - 0.82,
+              b = 3 + 7 * rnd();
+            dot(
+              x + Math.sin(a) * b * 0.5,
+              v - Math.cos(a) * b * 0.42,
+              1 + rnd() * 0.6,
+              b * 0.52,
+              ['#405c39', '#628143', '#81914f', '#9d9e59'][h % 4],
+              1,
+              a,
+            );
+          }
+          if (rnd() < 0.19) {
+            ink(
+              [
+                { x, y: v },
+                { x: x + 1, y: v - 11 },
+              ],
+              '#465c33',
+              1,
+              1,
+            );
+            dot(x + 1, v - 11, 2.6, 2, '#8c3430');
+            dot(x + 0.6, v - 11.7, 2.3, 1.5, '#e76746');
+            dot(x + 0.7, v - 11, 0.8, 0.65, '#552e2b');
+          }
+        }
+      }
+    ctx.restore();
+  }
+
+  // Accumulate channel area once so the Ironroot current accelerates in narrows.
+  let highlandArea;
+  function riverMotion(region, screen, visible, time, result) {
+    const b = R.barriers[region],
+      limit = b.bounds[3];
+    const point = (y, f) => {
+      const [a, c] = R.channelBanks(region, y);
+      return screen({ x: a + (c - a) * f, y });
+    };
+    const stroke = (points, bands, alpha, glint = false) => {
+      if (alpha > 0) result.push({ kind: 'current', points, bands, alpha, glint });
+    };
+    const path = (fn) => Array.from({ length: 14 }, (_, i) => fn(i / 13));
+    const clearance = (y, len) =>
+      Math.min(
+        1,
+        (limit - y - len) / 28,
+        y / 24,
+        ...b.gaps.map(([a, c]) => Math.max(a - y - len - 12, y - c - 12) / 32),
+      );
+    if (region === 1) {
+      // Narrow feeder and wide, sheltered basin have different flow rates.
+      for (let j = 0; j < 32; j++) {
+        const x = (j * 35 + time * 19) % 1120;
+        if (x > 1093 || !visible(screen({ x, y: R.drainageBanks(x).y }))) continue;
+        const pts = path((u) => {
+          const z = x + 26 * u,
+            d = R.drainageBanks(z);
+          return screen({
+            x: z,
+            y: d.y + d.width * (0.45 * Math.sin(j * 8.19) + 0.07 * Math.sin(z * 0.072 + j)),
+          });
+        });
+        stroke(
+          pts,
+          [
+            [0, 14, 1.3, '#a0cdb9'],
+            [4, 9, 1, '#cbdaba'],
+          ],
+          (0.23 + 0.14 * Math.sin(j * 7 + time * 1.16)) * Math.min(1, x / 50, (1094 - x) / 50),
+        );
+      }
+      for (let j = 0; j < 60; j++) {
+        const y = 1480 + ((j * 9.2 + time * 5) % 550);
+        const fade = Math.min(clearance(y, 16), (y - 1480) / 35, (2030 - y) / 35);
+        const p = point(y, 0.14 + 0.72 * ((j * 0.61803) % 1));
+        if (fade <= 0 || !visible(p)) continue;
+        stroke(
+          path((u) => ({
+            x: p.x + (u - 0.5) * (16 + (j % 4) * 5),
+            y: p.y + 0.65 * Math.sin(u * 9 + j + time),
+          })),
+          [[0, 14, 1.3, j % 4 ? '#b8d7b4' : '#264e5d']],
+          (0.18 + 0.11 * Math.sin(j + time * 0.96)) * fade,
+        );
+      }
+      return;
+    }
+    const hills = region === 2;
+    if (hills && !highlandArea) {
+      const bins = [0];
+      for (let y = 0; y < limit; y += 5) {
+        const [a, c] = R.channelBanks(2, y);
+        bins.push(bins.at(-1) + (c - a) * 5);
+      }
+      highlandArea = bins;
+    }
+    const count = hills ? 179 : 115;
+    for (let j = 0; j < count; j++) {
+      let y, f, len;
+      if (hills) {
+        f = 0.5 + 0.34 * Math.sin(3.78 * j + 0.74 * Math.sin(j * 7.1));
+        const total = highlandArea.at(-1),
+          v =
+            (((j + 0.32 * Math.sin(j * 32.65)) * total) / count +
+              time * 8900 * (1 - 0.76 * Math.abs(f - 0.5))) %
+            total;
+        let low = 0,
+          hi = highlandArea.length - 1;
+        while (hi - low > 1) {
+          const mid = (low + hi) >> 1;
+          if (highlandArea[mid] <= v) low = mid;
+          else hi = mid;
+        }
+        y = (low + (v - highlandArea[low]) / (highlandArea[hi] - highlandArea[low])) * 5;
+        len = 33 + 14 * Math.cos(j * 7.23);
+      } else {
+        y = (j * 29.55 + Math.sin(j * 8.15) * 10 + time * (30 + 7 * Math.cos(j * 5))) % limit;
+        f = 0.52 + 0.205 * Math.sin(j * 7.9);
+        len = 30 + 11 * Math.sin(j * 5.19);
+      }
+      const fade = clearance(y, len);
+      if (fade <= 0 || !visible(point(y, f))) continue;
+      const pts = path((u) => {
+        const z = y + u * len;
+        return point(
+          z,
+          f +
+            (hills
+              ? 0.044 * Math.sin(z * 0.036 + f * 4) +
+                0.011 * Math.sin(z * 0.176 + j * 0.7 + time * 1.9) +
+                0.009 * Math.cos(u * 8 + j)
+              : 0.024 * Math.sin(z * 0.08 + j) + 0.009 * Math.sin(u * 7.84 + time + j)),
+        );
+      });
+      const alpha =
+        fade *
+        (hills
+          ? 0.18 + 0.64 * (0.52 + 0.48 * Math.cos(j * 1.78 + time * 2.78)) ** 1.6
+          : 0.57 + 0.38 * Math.sin(j * 7 + time * 1.82));
+      if (j % 4 === 0) {
+        stroke(pts, [[0, 14, 2.1, '#184e62']], 0.47 * alpha);
+        continue;
+      }
+      const bands = [
+        [0, 14, 1.08, hills ? '#77bcb8' : '#70a9a6'],
+        [5, 11, hills ? 1.32 : 1.55, hills ? '#d3f2e4' : '#d6eee2'],
+      ];
+      if (hills ? j % 3 : j % 3 === 0) bands.push([3, 8, 0.94, '#86c1bc', -4, 2.8]);
+      stroke(pts, bands, alpha, hills && j % 5 === 1);
+    }
+    // Short standing ripples along the bank. Leave every bridge approach clear.
+    for (let j = 0; j < (hills ? 51 : 46); j++) {
+      const y = 36 + (limit * j) / (hills ? 51 : 46) + 17 * Math.cos(j * 7.92),
+        side = j % 2 ? 1 : -1;
+      const f = hills ? (side === 1 ? 0.09 : 0.91) : side === 1 ? 0.305 : 0.766;
+      if (clearance(y, 40) <= 0 || !visible(point(y, f))) continue;
+      const phase = time * (hills ? 4.2 : 2.3) + j * 9;
+      for (let m = 0; m < (hills ? 2 : 3); m++) {
+        const v = y + m * 7 + 2 * Math.cos(phase + m);
+        const pts = path((u) =>
+          point(
+            v + u * (hills ? 28 : 15 - m * 2),
+            f + side * (0.015 * m + (hills ? 0.05 : 0.023) * Math.sin(u * 3.4)),
+          ),
+        );
+        stroke(
+          pts,
+          hills
+            ? [
+                [0, 14, 1.8, '#88ccc4'],
+                [2, 8, 1.26, '#e8faf1'],
+              ]
+            : [[0, 14, 0.95, '#a6d8c2']],
+          ((hills ? 0.48 : 0.3) + 0.16 * Math.sin(phase - m)) * (1 - 0.23 * m),
+        );
+      }
+    }
+  }
+
   function surfaceMotion(region, screen, bounds, time) {
     const result = [];
     const visible = p => p.x > -50 && p.x < bounds.width + 50 && p.y > -32 && p.y < bounds.height + 32;
@@ -26831,14 +27059,6 @@
     if (region === 1) {
       for (const lake of R.terrain[region])
         if (lake.kind === 'water' && lake.r) breeze(lake, lake.x / 180);
-      for (let j = 0; j < 14; j++) {
-        const x = (j * 80 + time * 14) % 1120;
-        const p = screen({x, y:R.drainageBanks(x).y});
-        if (!visible(p)) continue;
-        const q = screen({x:x+10, y:R.drainageBanks(x+10).y});
-        reflection(p.x, p.y, Math.atan2(q.y-p.y,q.x-p.x), 14, 3,
-          .17 * Math.min(1, x / 55, (1120-x) / 55), j % 4 === 0);
-      }
     }
     if (region === 0) {
       breeze(R.greenwoodLayout.waters[0]);
@@ -26867,12 +27087,14 @@
     if (region === 1 || region === 3)
       for (const feature of R.terrain[region])
         for (const pool of feature.pools || []) breeze(pool, pool.phase || 0);
-    if (region === 3) return result;
-    const river = region !== 4;
-    const speed = region === 1 ? 12 : region === 2 ? 35 : 11;
+    if (region !== 4) {
+      riverMotion(region, screen, visible, time, result);
+      return result;
+    }
+    const speed = 11;
     function channel(lo, hi, banks) {
       const length = hi - lo;
-      const count = Math.floor(length / (river ? 31 : 43));
+      const count = Math.floor(length / 43);
       const point = (y, fraction) => {
         const [left, right] = banks(y);
         return screen({ x: left + (right - left) * fraction, y });
@@ -26882,16 +27104,9 @@
         // Leave both the leading filament and the reflection tails off bridge decks.
         const fade = Math.min(1, (y - lo - 32) / 48, (hi - y - 46) / 48);
         if (fade <= 0) continue;
-        const fraction = .3 + .38 * ((j * .618) % 1);
-        const p = point(y, river ? fraction : moltenCore(y));
+        const p = point(y, moltenCore(y));
         if (!visible(p)) continue;
-        if (river) {
-          const q = point(y + 12, fraction);
-          const angle = Math.atan2(p.y - q.y, p.x - q.x);
-          reflection(p.x, p.y, angle, (region === 2 ? 15 : 22) + 7 * Math.cos(j * 2), (region === 2 ? 3 : 5) + j % 3,
-            (.24 - (region === 1 ? .07 : 0)) * fade * (.73 + .27 * Math.sin(time * 1.9 + j)), j % 4 === 0);
-          if (region !== 1 && j % 3 === 0) reflection(p.x + 7, p.y + 6, angle, 13, 3, .16 * fade, false);
-        } else {
+        {
           const span = 24 + 12 * Math.sin(j * 3.71);
           const points = Array.from({ length: 14 }, (_, k) => {
             const z = y + k * span / 13;
@@ -26911,7 +27126,7 @@
     }
     const b = R.barriers[region];
     segments(b.bounds[2], b.bounds[3], b.gaps, y => R.channelBanks(region, y));
-    if (region === 4) for (const p of R.terrain[region])
+    for (const p of R.terrain[region])
       if (p.kind === 'lava') segments(p.y1, p.y2, p.gaps, () => [p.x1, p.x2]);
     return result;
   }
@@ -27993,6 +28208,7 @@ function havenBanks(ctx,screen,poly,line,visible){
         segment(at, p.y2);
       }
     }
+    if (region === 3) frontierBanks(ctx, screen, bounds);
     if (!omitTerrainMotion) paintSurface(ctx, surfaceMotion(region, screen, bounds, time));
     for (const d of inheritedDecks) {
       rect(d.x1, d.x2, d.y1, d.y2, '#413d47');
@@ -28961,7 +29177,7 @@ function havenBanks(ctx,screen,poly,line,visible){
   } = {}) {
     if (optimized || (region === 4 && !dungeon && !room)) return [];
     const dayMotes = ['#eadf9e', '#b8d8ca', '#dedcc7', dungeon || room ? '#b98569' : '#beb599', '#aa8ec0'],
-      nightMotes = [dungeon || room ? '#c5cbda' : '#ddd8bb', '#b7e2d5', '#dbe4df', dungeon || room ? '#e6a170' : '#bcbab0', '#c7a4df'],
+      nightMotes = [dungeon || room ? '#c5cbda' : '#ddd8bb', '#ceeec3', '#ebede0', dungeon || room ? '#e6a170' : '#f2df9b', '#c7a4df'],
       count = dungeon || room ? 8 : region === 3 || region === 4 ? 18 : 14,
       fade = Math.max(0, Math.min(1, darkness)),
       day = dayMotes[region] || dayMotes[0],
@@ -28972,18 +29188,18 @@ function havenBanks(ctx,screen,poly,line,visible){
             parseInt(night.slice(i, i + 2), 16) * fade,
         ),
       ),
-      alpha = 0.18 + (region === 0 && !dungeon && !room ? 0.12 : 0.06) * fade;
+      alpha = 0.18 + (dungeon || room ? .06 : [.12,.148,.13,.128,0][region]) * fade;
     return Array.from({ length: count }, (_, j) => {
       const seed = (j + 1) * 91 + region * 137;
       const t = time + j * 3.1, outside = !dungeon && !room;
       const dx = outside ? Math.sin(.74*t)*6 + Math.sin(.27*t)*10 : 0;
       const dy = outside ? Math.cos(.63*t)*4 + Math.cos(j*1.8 + time*.32)*8 : 0;
       return {
-        haloRgb: [[255,211,107],[184,216,202],[222,220,199],[192,189,167]][region],
+        haloRgb: [[255,211,107],[184,216,202],[222,220,199],[243,202,98]][region],
         halo: outside ? (.46 + .31*Math.sin(1.4*t)) * (.85 + .15*Math.cos(j)) * .52 : 0,
         x: dx + ((seed * 37 + time * (region === 3 && outside ? 4 : region >= 3 ? 10 : 5)) % (width + 80)) - 40,
         y:
-          dy + ((seed * 53 + Math.sin(time * 0.7 + j) * 22 + time * (region === 3 ? 5 : 1.5)) %
+          dy + ((seed * 53 + Math.sin(time * 0.7 + j) * 22 + time * (region === 3 && outside ? .9 : region === 3 ? 5 : 1.5)) %
             (height + 70)) -
           35,
         r: region >= 3 ? (j % 3 === 0 ? 1.8 : 1) : region === 1 ? (j % 4 === 0 ? 2.5 : 1.2) : 1.15,
@@ -29057,6 +29273,100 @@ function havenBanks(ctx,screen,poly,line,visible){
     softLight(ctx, light.x, light.y, light.radius, light.radiusY, light.rgb, light.alpha);
   }
 
+  // Multiply first, then apply the sky gradient. Canvas and Pixi share these stops.
+  const outdoorNights = [
+    { moon: [166, 176, 220], top: [39, 52, 98], base: [19, 28, 62], opacity: 0.49 },
+    { moon: [167, 186, 215], top: [27, 56, 89], base: [18, 34, 62], opacity: 0.49 },
+    { moon: [169, 188, 224], top: [32, 57, 100], base: [16, 30, 60], opacity: 0.49 },
+    { moon: [163, 193, 238], top: [26, 65, 129], base: [12, 46, 97], opacity: 0.42 },
+    { moon: [177, 192, 212], top: [35, 56, 82], base: [20, 35, 53], opacity: 0.49 },
+  ];
+  function outdoorNight(region, peace) {
+    const { moon, top, base, opacity } = outdoorNights[region];
+    return {
+      moon,
+      top,
+      opacity,
+      bottom: region === 0 ? [19 - 9 * peace, 28 - 9 * peace, 62 - 11 * peace] : base,
+      bottomAlpha: opacity - (region === 0 ? 0.34 : 0.28) * peace,
+    };
+  }
+  // The sky darkens the ground, but molten rock remains a local light source.
+  // Keep this separate from the 36 fixture slots and off the bridge decks.
+  function lavaGlows(screen, bounds, darkness) {
+    const result = [];
+    if (!screen || !darkness) return result;
+    for (const channel of [R.barriers[4], ...R.terrain[4].filter(p => p.kind === 'lava')]) {
+      const { x1, x2, y1, y2, gaps } = channel;
+      const [, , start, end] = channel.bounds || [x1, x2, y1, y2];
+      for (let y = start + 18; y < end - 10; y += 36) {
+        if (gaps.some(([lo, hi]) => y > lo - 28 && y < hi + 28)) continue;
+        const [a, b] = channel.bounds ? R.channelBanks(4, y) : [x1, x2];
+        const { x, y: sy } = screen({ x: a + (b - a) * moltenCore(y), y });
+        if (x < -52 || x > bounds.width + 52 || sy < -23 || sy > bounds.height + 23) continue;
+        result.push({
+          kind: 'screenGlow', profile: 'greenwood', x, y: sy, radius: 52, radiusY: 23,
+          rgb: [255, 121, 32], alpha: .37 * darkness,
+        });
+      }
+    }
+    return result;
+  }
+
+  function outdoorGlows(lights, hero, darkness, peaceBlend, region) {
+    if (!region) return greenwoodGlows(lights, hero, darkness, peaceBlend);
+    const [tint, spread, power] = [
+      null,
+      [[255, 193, 112], 1.26, 1.2],
+      [[255, 183, 86], 1.03, 1.42],
+      [[255, 179, 73], 1.24, 1.59],
+      [[255, 193, 117], 1.13, 1.31],
+    ][region];
+    const commands = [];
+    function add(x, y, radius, radiusY, rgb, a) {
+      commands.push({
+        kind: 'screenGlow',
+        x,
+        y,
+        radius,
+        radiusY,
+        rgb,
+        alpha: a * darkness,
+        profile: 'greenwood',
+      });
+    }
+    if (hero) add(hero.x, hero.y, 120, 119, [235, 221, 184], 0.115 + 0.04 * peaceBlend);
+    for (const p of lights.slice(0, 36)) {
+      if (p.lit === false) continue;
+      const glass = p.fixture === 'glass',
+        carried = p.kind === 'carried-lantern',
+        fire = p.kind === 'fire' || p.kind === 'work-fire';
+      const x = p.x,
+        y = glass || carried ? p.y : p.y - (fire ? 13 : p.kind === 'window' ? 32 : 28);
+      const heat = fire ? [255, 138, 49] : tint;
+      const r = fire ? (p.kind === 'work-fire' ? 102 : 84) : (p.radius || 76) * spread;
+      add(
+        x,
+        y,
+        r,
+        r * 0.93,
+        heat,
+        Math.min(0.39, (p.alpha || 0.25) * power) * (region === 3 ? 0.98 : 0.8),
+      );
+      if (glass || carried) {
+        add(x, y, 18, 19, [255, 167, 63], 0.39);
+        add(x, y, 6, 7, [255, 222, 142], 0.84);
+        add(x, y, 2.3, 3.7, [255, 240, 187], 0.76);
+        const h = !carried && { street: 48, refuge: 21, stall: 27, 'public-bath': 25 }[p.role];
+        if (h) add(x, y + h, h === 48 ? 61 : 42, h === 48 ? 18 : 12, tint, h === 48 ? 0.33 : 0.19);
+      } else if (fire) {
+        add(x, y, 26, 22, [255, 151, 58], 0.34);
+        add(x, y + 19, 64, 19, heat, 0.32);
+      }
+    }
+    return commands;
+  }
+
   function atmosphere(ctx, canvas, region = 0, opts = {}) {
     const night = !!opts.night,
       peace = !!opts.peace,
@@ -29077,9 +29387,9 @@ function havenBanks(ctx,screen,poly,line,visible){
       dungeon || room ? 'rgba(215,157,120,.05)' : 'rgba(192,185,155,.05)',
       dungeon || room ? 'rgba(166,146,196,.05)' : 'rgba(219,197,166,.05)',
     ];
-    const greenwood = region === 0 && !dungeon && !room;
+    const sky = dungeon || room ? null : outdoorNight(region, peaceBlend);
     const nightTints = [
-      greenwood ? 'rgba(39,52,98,1)' : 'rgba(39,47,67,.64)',
+      'rgba(39,47,67,.64)',
       'rgba(12,32,44,.48)', // Marches: wet blue reflections
       'rgba(19,29,42,.50)', // Ironroot: cool altitude, warm occupied windows
       dungeon || room ? 'rgba(32,20,35,.52)' : 'rgba(27,31,40,.52)', // Frontier: cool air over recovering ground
@@ -29096,20 +29406,20 @@ function havenBanks(ctx,screen,poly,line,visible){
     };
     if (darkness > 0) {
       ctx.globalAlpha = darkness;
-      if (greenwood) {
+      if (sky) {
         ctx.globalCompositeOperation = 'multiply';
-        ctx.fillStyle = '#a6b0dc';
+        ctx.fillStyle = 'rgb(' + sky.moon + ')';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.globalCompositeOperation = 'source-over';
       }
       // Match the approved Canvas composite, including its rounding at twilight.
-      if (greenwood) ctx.globalAlpha = darkness * .49;
+      if (sky) ctx.globalAlpha = darkness * sky.opacity;
       const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      g.addColorStop(0, nightTints[region] || nightTints[0]);
+      g.addColorStop(0, sky ? 'rgba(' + sky.top + ',1)' : nightTints[region]);
       g.addColorStop(
         1,
-        greenwood
-          ? `rgba(${19 - 9 * peaceBlend},${28 - 9 * peaceBlend},${62 - 11 * peaceBlend},${1 - (0.34 / 0.49) * peaceBlend})`
+        sky
+          ? 'rgba(' + sky.bottom + ',' + sky.bottomAlpha / sky.opacity + ')'
           : region === 0
           ? `rgba(${31 - 9 * peaceBlend},${40 - 9 * peaceBlend},${60 - 11 * peaceBlend},${0.64 - 0.34 * peaceBlend})`
           : `rgba(${9 + 13 * peaceBlend},${17 + 14 * peaceBlend},${30 + 19 * peaceBlend},${0.58 - 0.28 * peaceBlend})`,
@@ -29119,8 +29429,10 @@ function havenBanks(ctx,screen,poly,line,visible){
       // Warm pools around the hero and inhabited field structures make night readable without flattening the whole scene.
       ctx.globalCompositeOperation = 'screen';
       const renderedLights = lights.slice(0, 36);
-      if (greenwood) {
-        for (const light of greenwoodGlows(renderedLights, hero, darkness, peaceBlend))
+      if (sky) {
+        if (region === 4)
+          for (const light of lavaGlows(opts.screen, canvas, darkness)) paintGreenwoodGlow(ctx, light);
+        for (const light of outdoorGlows(renderedLights, hero, darkness, peaceBlend, region))
           paintGreenwoodGlow(ctx, light);
       } else {
         glow(hero, 145, 0.18 + 0.04 * peaceBlend, region === 4 && (dungeon || room) ? '215,191,231' : '235,221,184');
@@ -29245,7 +29557,7 @@ function havenBanks(ctx,screen,poly,line,visible){
       }
     }
     ctx.globalAlpha = 1;
-    if (greenwood) ctx.globalAlpha = 1 - darkness;
+    if (sky) ctx.globalAlpha = 1 - darkness;
     // Soft vignette gives the miniature scene depth and focuses attention toward play space.
     const v = ctx.createRadialGradient(
       canvas.width * 0.5,
@@ -29344,6 +29656,9 @@ function havenBanks(ctx,screen,poly,line,visible){
     lightingFixtures,
     atmosphereMotes,
     greenwoodGlows,
+    outdoorGlows,
+    lavaGlows,
+    outdoorNight,
     allyBodyKind,
     enemyBodyKind,
     barracksVisualState,

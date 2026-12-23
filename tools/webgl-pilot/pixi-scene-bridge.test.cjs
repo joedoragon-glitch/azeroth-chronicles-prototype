@@ -384,8 +384,9 @@ test('Pixi atmosphere uses Greenwood moonlight and a slate sky over Dark Crown',
   assert.equal(layers[1].start.y, 0);
   assert.equal(layers[1].end.y, 1);
   const peaceful = Bridge.atmosphereLayers({ region: 4, darkness: 1, peaceBlend: 1 });
-  assert.equal(peaceful[0].colorStops[0].color, 'rgba(23,29,45,0.52)');
-  assert.equal(peaceful[0].colorStops[1].color, 'rgba(22,31,49,0.3)');
+  assert.deepEqual(peaceful[0].rgb, [177,192,212]);
+  assert.equal(peaceful[1].colorStops[0].color, 'rgba(35,56,82,0.49)');
+  assert.equal(peaceful[1].colorStops[1].color, 'rgba(20,35,53,0.21)');
 });
 test('daytime region tint and diagonal sun gradient preserve original palette', () => {
   const layer = Bridge.atmosphereLayers({ region: 1, darkness: 0, optimized: false });
@@ -483,8 +484,8 @@ test('day-night and night-day transition gradients remain Pixi-compatible across
         for (const layer of Bridge.atmosphereLayers(spec))
           for (const stop of layer.colorStops || []) assertPixiRgba(stop.color);
         const vignette = Bridge.vignetteDescription(spec, 912, 420);
-        if (region === 0 && darkness === 1) {
-          assert.equal(vignette, null, 'no edge darkening in full Greenwood moonlight');
+        if (darkness === 1) {
+          assert.equal(vignette, null, 'no edge darkening in full outdoor moonlight');
           continue;
         }
         for (const stop of vignette.colorStops)

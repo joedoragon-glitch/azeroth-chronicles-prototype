@@ -1957,10 +1957,16 @@
       const hero = project(current.hero);
       const indoor = !!(current.isDungeon() || current.supplyRoom());
       const peaceBlend = current.peace ? (phase.phase === 'victory-sunrise' ? phase.progress || 0 : 1) : 0;
-      const lamps = root.AzerothNativeWebGLCore.lampGlowCommands(local, region, {
+      const heat = region === 4 && !indoor && darkness > 0
+        ? root.PrototypeVisuals.lavaGlows((point) => {
+            const p = canvasRenderer.screen(point);
+            return { x: p.x / zoom, y: p.y / zoom };
+          }, { width: viewport.width / zoom, height: viewport.height / zoom }, darkness)
+        : [];
+      const lamps = heat.concat(root.AzerothNativeWebGLCore.lampGlowCommands(local, region, {
         darkness, indoor, peaceBlend,
         hero: { x: hero.x / zoom, y: hero.y / zoom },
-      }).map((p) => ({
+      })).map((p) => ({
         ...p, x: p.x * zoom, y: p.y * zoom, radius: p.radius * zoom,
         radiusY: (p.radiusY ?? p.radius) * zoom,
       }));

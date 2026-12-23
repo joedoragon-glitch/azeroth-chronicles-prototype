@@ -70,9 +70,9 @@
         kind: 'screenGlow', x: lamp.x, y: lamp.y, radius: 22,
         rgb: [255, 221, 150], alpha: 0.12,
       }));
-    if (region === 0 && !indoor) {
+    if (!indoor) {
       const visuals = root.PrototypeVisuals || require('../../src/prototype/visuals.js');
-      return visuals.greenwoodGlows(lights, hero, clamp(darkness, 0, 1), peaceBlend);
+      return visuals.outdoorGlows(lights, hero, clamp(darkness, 0, 1), peaceBlend, region);
     }
     if (hero) cmds.push({
       kind: 'screenGlow', x: hero.x, y: hero.y, radius: 145,

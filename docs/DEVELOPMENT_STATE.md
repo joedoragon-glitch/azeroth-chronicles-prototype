@@ -2,11 +2,11 @@
 
 ## 23 December 2026 — Regional atmosphere and terrain · dev.343 candidate
 
-[Draft #997](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/997) implements [Greenwood C and the five regional treatments](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) in Canvas and Pixi. Combat feedback #989 stays separate. Reconcile version and offline files against main before release. No merge or publication authorized.
+[PR #997](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/997) implements [Greenwood C and the five regional treatments](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) in Canvas and Pixi. Combat feedback #989 stays separate. Joel authorized merge and publication after the second artistic pass. Check the merge SHA and its Pages run before reporting deployment. Physical device feedback follows publication.
 
-Greenwood river correction · Restore the original proposed moving crests in both renderers. Keep the quieter mill pond unchanged. The earlier five-region video for Greenwood predates this correction.
+The earlier dry-channel assumption is superseded. The long Frontier ravine carries a river. Its collision geometry and two crossings stay unchanged. Preserve the Greenwood river crests and quiet mill pond, Marches daytime palette, highland current and local Crown lava light. The regional handoff supersedes earlier previews.
 
-The offline build and generated-file check passed. Before the river correction, local renderer and regional checks yielded 40 passes and one pre-existing failure. On both c9679fe1 and the expanded draft, `snapshot-frontier-regrowth-geothermal` finds `recovery-heat-frontier-33` about 45 units from the road against a 56-unit expectation. Placement remains unchanged. Earlier exact C image matches predate the new water and motes. The 16-frame comparison now isolates unchanged Greenwood daytime grading from changing terrain. See #997 for browser sampling. Owner review, physical-device readability, hardware performance and deployment remain unverified.
+Local checks include 39 passes, 16 aligned Greenwood frames, five regions sampled in Chromium Canvas and Pixi WebGL2, and the offline build. A separate existing scenery test, `snapshot-frontier-regrowth-geothermal`, flags the pioneer grasses at `recovery-heat-frontier-33` at 45 units from the road against its 56-unit threshold. The map and placement logic are unchanged. Device readability, hardware performance and installed PWA uptake remain unverified.
 
 ## 23 December 2026 — Phone skill sizing · dev.342 published (#998)
 
