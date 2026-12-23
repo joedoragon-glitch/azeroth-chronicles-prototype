@@ -1,6 +1,10 @@
 # Development state
 
-## 23 December 2026 — Fixed phone skill positions · dev.341 candidate
+## 23 December 2026 — Phone skill sizing · dev.342 candidate
+
+Use the approved two-bar phone preview as the sizing reference. Both rows have eight fixed slots in skill order. Each button is 52 × 46 CSS pixels when space permits. Narrow screens compress columns without reflowing on unlock. Ready charged buttons retain gold and the accessible form name without a redundant subtitle. Timers and preparation feedback remain. Desktop layout, controls and English labels are unchanged. Both layouts use the approved Spanish labels, including MERMA, ANULA, PEGAJ. and the Mage’s CHORRO / RIADA while Waterball is active. This supersedes the interleaved layout in #996.
+
+## 23 December 2026 — Fixed phone skill positions · dev.341 published (#996)
 
 The phone reserves eight invisible column positions regardless of learned ranks. Restore the horizontal centres of the original first four landscape buttons and first two portrait buttons. Later skills fill gaps without shifting the two rows. Both handed layouts keep normal below charged. Desktop continues to size by learned slots. Run `tests/phone-split-skill-bars-browser.test.cjs` for sequential and sparse unlocks. Device acceptance and publication are separate.
 
@@ -470,8 +474,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.341 -->
-**Current code/build version:** `0.9.1+snapshot.dev.341` — Fixed phone skill positions.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.342 -->
+**Current code/build version:** `0.9.1+snapshot.dev.342` — Restore 52 × 46 phone controls with stable slots.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -497,8 +501,8 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.341 candidate** | Fixed phone skill positions on c636c024, retaining Winter Estate rendering. |
-| Build/cache version | **`0.9.1+snapshot.dev.341`** | Stable phone slots across skill unlocks. |
+| Source | **dev.342 candidate** | Phone bar sizing on fcde580d (#996). |
+| Build/cache version | **`0.9.1+snapshot.dev.342`** | Stable phone slots across skill unlocks. |
 | Focused automation | **Per revision** | See the Winter Estate PR for local evidence. Gameplay CI is manual. |
 | GitHub Pages publication | **dev.338** | #970 at `53a6d8a0` published on Pages. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |

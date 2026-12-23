@@ -11256,7 +11256,6 @@
     const quick = manaEnabled ? $('quick-items') : null;
     const append = (el) =>
       quick && host.contains?.(quick) ? host.insertBefore(el, quick) : host.append(el);
-    const phoneColumns = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
     for (let i = 0; i < 8; i++) {
       const slot = i + 1,
         b = document.createElement('button');
@@ -11270,7 +11269,7 @@
           button.innerHTML = '<span>' + icons[i] + '</span><small></small>';
         }
         button.dataset.skillForm = charged ? 'charged' : 'normal';
-        button.style.gridColumn = platform.mode === 'phone' ? 'var(--skill-' + phoneColumns[i] + ')' : slot;
+        button.style.gridColumn = slot;
         button.style.gridRow = charged ? 1 : 2;
         bindSkillBar(button, slot, charged);
         if (charged) append(button);
@@ -12312,26 +12311,26 @@
     paladin: [
       'STRIKE SUNDER SHIELD TAUNT HOLY RUSH ASSAULT WARD',
       'CROSS CLEAVE BASH PROVOKE WAVE IMPACT OATH BASTION',
-      'GOLPE ROMPER ESCUDO RETAR SACRO CARGA ASALTO AMPARO',
-      'CRUZ CORTE CHOQUE PROVOCA ONDA IMPACTO VOTO BASTIÓN',
+      'GOLPE MERMA ESCUDO RETA SACRO CARGA ASALTO AMPARO',
+      'CRUZ CORTE EMPUJA PROVOCA ONDA IMPACTO VOTO BASTIÓN',
     ],
     mage: [
       'BEAM FROST BREAK CRACK PULL SURGE CHAIN WATER',
       'WIDE BURST SILENCE RUPTURE PUSH WITHER STORM CATA',
-      'RAYO HIELO CORTAR GRIETA ATRAER TIERRA CADENA AGUA',
-      'ANCHO RÁFAGA SILENC. ROTURA EMPUJA MARCH. TORM. CATA',
+      'RAYO HIELO CORTA GRIETA ATRAE CARGA CADENA AGUA',
+      'ANCHO RÁFAGA CALLA RUPTURA EMPUJA DRENA RAYOS CATA',
     ],
     ranger: [
       'THREAD PIN HEAL DECOY FINISH REPEL PIERCE LEAD',
       'HAWK VOLLEY MASS RALLY RAIN VAULT SHRED COUNTER',
-      'HILO FIJAR CURAR CEBO REMATE ALEJAR PASAR MANDO',
-      'HALCÓN SALVA GRUPO ARENGA LLUVIA SALTO ROMPER CONTRA',
+      'HILO CLAVA CURA SEÑUELO REMATE REPELE PERFORA MANDO',
+      'HALCÓN SALVA GRUPO ARENGA LLUVIA SALTO QUIEBRA ANULA',
     ],
     rogue: [
       'DING SLOW BREAK WITHER STICKY STEAL SHOVE FINALE',
       'RACKET DIZZY HUSH CHORUS BRIAR DELAY PANIC LAUGH',
-      'DING LENTO CORTAR MARCH. PEGA ROBO EMPUJA FINAL',
-      'RUIDO MAREO CALLAR CORO ZARZA DEMORA PÁNICO RISA',
+      'TILÍN FRENA CORTA DRENA PEGAJ. ROBA EMPUJA FINAL',
+      'JALEO MAREO CALLA CORO ZARZA RETRASA PÁNICO RISA',
     ],
   };
   for (const [cls, rows] of Object.entries(tacticalLabels))
@@ -12339,7 +12338,7 @@
   function tacticalLabel(slot, charged) {
     const es = language === 'es';
     if (game.hero.class === 'mage' && slot === 7 && game.activeWaterball?.())
-      return charged ? (es ? 'TORREN.' : 'TORRENT') : (es ? 'CHORRO' : 'JET');
+      return charged ? (es ? 'RIADA' : 'TORRENT') : (es ? 'CHORRO' : 'JET');
     return tacticalLabels[game.hero.class]?.[(es ? 2 : 0) + Number(charged)]?.[slot - 1] || icons[slot - 1];
   }
   function updateSkillBar(slot, charged) {
@@ -12426,7 +12425,7 @@
               ? short('SELF', 'PARA MÍ')
               : platform.mode === 'desktop'
                 ? charged ? '' : input.key('skill' + slot)
-                : charged ? short('CHG', 'CARG.') : '';
+                : '';
   }
   function updateHUD() {
     if (navigationGuide && navigationGuide.campaign !== game) navigationGuide = null;
