@@ -1,8 +1,12 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Enemy healing · 22 December 2026 (#976, #981)
+
+Joel confirmed 400 units for single-target treatment by ordinary hostile ranged healers and ranged Ringleaders, including their approach decisions. One eligible patient per cast, including self, with a 7s cooldown across all ranks. Ranged Ringleaders first check a separate 400-unit group treatment every 8s. Both treatments run over 5s and can coexist. Use the [combat reference](COMBAT_CONDITIONS_V09.md) for amounts. Preserve sight, pending recovery, rolling HP, Weaken at release and Wither per payment. Captain and boss casters keep their separate 350-unit rules. Hybrid Recovery and Charmed friendly healing remain independent.
+
 ## Immediate enemy ranged basics · 21 December 2026
 
-[Recovered #979](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/979) implements the owner’s decision to remove mandatory aim. A ready hostile shooter with a legal target fires toward its current position in the same update. This includes hybrids in ranged stance, guards, summons and covering fire. A shot in flight keeps its direction. The owner deferred any new aimed skill. No prediction or homing was added.
+[#985, recovering #979](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/985) implements the owner’s decision to remove mandatory aim. A ready hostile shooter with a legal target fires toward its current position in the same update. This includes hybrids in ranged stance, guards, summons and covering fire. A shot in flight keeps its direction. The owner deferred any new aimed skill. No prediction or homing was added.
 
 The implementation preserves the nominal interval by moving 0.35 s into post-shot recovery alongside the existing 1.15 s. Night tempo scales the full interval. Apply #951 leadership bonuses only during that separate integration. Frenzy, captain and overtime modifiers still apply to their respective portions. Special preparations, projectile speeds, damage, healing priority and friendly attacks retain their existing rules. Check first-shot pressure in play. This entry supersedes prior basic-aim instructions.
 
@@ -294,7 +298,7 @@ Roster size, rank gates, training, health, formations, normal and TRUE boss pets
 #### Charmed ranged monster healing (Rogue Bard, 29 October 2026)
 
 - A Charmed monster that retains a native ranged role (such as a Goblin Slinger or Skeleton Bow Guard) also retains automatic friendly healing. It heals the Rogue, another living active Charmed monster of any species, or any other active living companion; it does **not** require current combat, another enemy nearby, or matching species. Wounded recipients can be treated during idle travel and after a battle. Use the same target-HP triage as ordinary Rangers, detailed below. Active, authenticated Charmed healers use the normal Ranger's **60 HP over five seconds** at base rank and **150 HP over five seconds** after Neri's Ranger Heal upgrade, on a **ten-second cooldown**. They share the same two-effect limit and are prevented by Silence, death, reserve status, and active work orders.
-- This is friendly Ranger-style healing, **not** the hostile ordinary-enemy full-heal-in-three-seconds model or the former small 5%-of-max instant heal. All authenticated Charmed melee and ranged companions also receive Neri's repeatable +10% Companion Vitality max-HP training through existing shared companion progression. Charmed ranged monsters do not acquire Ranger mana recovery or Ranger offensive skills; conventional Ranger manual healing and training stay unchanged.
+- This is friendly Ranger-style healing, **not** the former hostile ordinary-enemy full-heal-in-three-seconds model or the former small 5%-of-max instant heal. All authenticated Charmed melee and ranged companions also receive Neri's repeatable +10% Companion Vitality max-HP training through existing shared companion progression. Charmed ranged monsters do not acquire Ranger mana recovery or Ranger offensive skills; conventional Ranger manual healing and training stay unchanged.
 
 #### Shared Heal command and automatic triage (reconciled for #965)
 
@@ -470,7 +474,7 @@ Ringleaders now receive the current captain burst curve exactly: knee 0.145 and 
 
 Rogue reuse delay is three seconds instead of six when existing eligibility conditions apply. Replace the isolated-enemy once-per-encounter veto with the existing reuse gate, allowing repeat responses to persistent disadvantage. Preserve thinking time, cast warnings, movement/projectile speeds, recovery, threat/pressure requirements, fresh-wound exception, retreat/support logic, Slow's cooldown penalty and encounter cleanup. No general ordinary-monster HP or damage increase is authorized in this batch.
 
-Joel adds area-of-effect enemy support healing to this same update, preserving the current cooldown. Apply the existing per-recipient heal amount/duration/scaling to all eligible recipients inside the existing 350-unit caster-centered range, with one ten-second cooldown. Preserve line of sight, 75% health eligibility, faction restrictions, non-stacking effects and leader self-heal eligibility; authored boss recovery remains separate.
+**Historical rule, superseded for ordinary ranged healers and ranged Ringleaders by #976 above.** Joel adds area-of-effect enemy support healing to this same update, preserving the current cooldown. Apply the existing per-recipient heal amount/duration/scaling to all eligible recipients inside the existing 350-unit caster-centered range, with one ten-second cooldown. Preserve line of sight, 75% health eligibility, faction restrictions, non-stacking effects and leader self-heal eligibility; authored boss recovery remains separate.
 
 #### Night movement and basic attack tempo · 20 October 2026
 

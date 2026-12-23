@@ -6310,21 +6310,23 @@
     fraction: 0.05,
     cooldown: rangerSupport.cooldown,
     duration: rangerSupport.duration,
-    // Ordinary ranged healers treating ordinary monsters: more timely aid.
-    // Leader recipients and leader casters retain the original baseline.
-    ordinary: Object.freeze({ fullRecovery: true, cooldown: 7, duration: 3 }),
+    // Ordinary ranged support includes ranged Ringleaders. Captain casters
+    // retain their separate three-second recovery for ordinary allies.
+    ordinary: Object.freeze({ fullRecovery: true, cooldown: 7, duration: 5 }),
+    captainAllyDuration: 3,
+    triage: Object.freeze({
+      ordinary: rangerSupport.companionHealThreshold,
+      leader: rangerSupport.healThreshold,
+    }),
+    singleRange: 400,
+    area: Object.freeze({ range: 400, fraction: 0.1, duration: 5, cooldown: 8, bossThreshold: 0.9 }),
     // Hybrid ranged/melee combatants retain allied ranged triage while gaining
     // their own separate, non-stacking restoration over three seconds.
     hybridSelf: Object.freeze({ fraction: 0.1, duration: 3, cooldown: 7, threshold: 0.9 }),
     // Captains sit between ordinary monsters and bosses as support patients.
-    // Each eligible ranged ally may refill half the missing captain HP over
-    // five seconds, on its own ten-second captain-support eligibility.
+    // Captain casters retain their own eligibility and leader timer.
     captain: Object.freeze({ missingFraction: 0.5, duration: 5, threshold: 0.9 }),
-    // Ranged troops should assist substantially wounded allies before they
-    // collapse, rather than waiting until half their HP has disappeared.
-    // Ordinary-to-ordinary healing treats any missing HP. Leaders and leader
-    // casters keep their existing threshold and 90% regroup exception.
-    // One area cast treats every eligible recipient in the existing range.
+    // Legacy leader-caster thresholds. Ordinary casters use triage above.
     threshold: 0.75,
     regroupThreshold: 0.9,
     range: 350,

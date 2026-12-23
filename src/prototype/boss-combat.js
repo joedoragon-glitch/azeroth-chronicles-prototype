@@ -99,7 +99,7 @@
             !e.telegraph &&
             !e.motion &&
             !e.rangedAim &&
-            !e.supportHeal &&
+            !e.supportHeal && !e.areaHeal &&
             !e.sequence?.length &&
             !(e.slow > 0 || e.dizzy > 0);
         state.confined = confined ? state.confined + elapsed : 0;
@@ -503,6 +503,8 @@
         // restoration across leash resets, defeat, travel or save snapshots.
         delete e.supportHeal;
         delete e.supportHealCd;
+        delete e.areaHeal;
+        delete e.areaHealCd;
         for (const key of [
           'board',
           'dressUntil',
@@ -565,8 +567,10 @@
       cancelEncounter(e) {
         this.clearCinderResponses(e);
         this.clearEncounterState(e);
-        for (const u of this.zone().enemies)
+        for (const u of this.zone().enemies) {
           if (u.supportHeal?.source === e.id) delete u.supportHeal;
+          if (u.areaHeal?.source === e.id) delete u.areaHeal;
+        }
         if (e.family === 'citadel')
           for (const u of this.zone().enemies) if (u.dressPost?.owner === e.id) delete u.dressPost;
         this.s.projectiles = this.s.projectiles.filter((p) => p.sourceId !== e.id);
@@ -1251,14 +1255,14 @@
       }
       // Stage 3 opt-in: World has its own chance resolver and intensity dial.
       // This source does not auto-install it in any production Campaign.
-      worldCriticalAction(e, key) {
+      worldCriticalAction(e, key, supportClock) {
         const session = this._criticalWorldNative;
         if (!session?.enabled || !e?.id) return null;
-        return session.release(this, key, e.id);
+        return session.release(this, key, e.id, supportClock);
       }
-      worldCriticalRelease(e, move) {
+      worldCriticalRelease(e, move, supportClock) {
         return this.worldCriticalAction(e,
-          move === 'heal' ? 'world/support/heal' : 'world/basic/' + move);
+          move === 'heal' ? 'world/support/heal' : 'world/basic/' + move, supportClock);
       }
       worldCriticalDamage(receipt, value) {
         return receipt?.critical

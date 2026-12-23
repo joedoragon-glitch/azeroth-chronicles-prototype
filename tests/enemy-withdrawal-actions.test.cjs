@@ -181,6 +181,7 @@ test('support healing wins before firing, skills or Rogue; full cooldown and pul
   step();
   assert(ally.supportHeal);
   assert.equal(e.supportHealCd, C.rules.enemySupportHealing.ordinary.cooldown);
+  assert(!c.s.projectiles.some(p => p.sourceId === e.id), "heal wins even over an immediate shot");
   assert(!e.rangedAim && !e.telegraph);
   assert.equal(e.x, 1400);
   const hp = ally.hp;

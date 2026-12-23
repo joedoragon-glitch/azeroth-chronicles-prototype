@@ -24,47 +24,61 @@ const dead = add('goblin', 340, 0);
 const returning = add('goblin', 340, 400, { returning: 1 });
 g.line = (_, target) => target !== covered;
 assert(g.enemySupportHeal(healer));
-assert(first.supportHeal && second.supportHeal, 'One cast heals multiple injured hostile species');
-assert(!healer.supportHeal, 'Ordinary healer retains its existing no-self-heal restriction');
-for (const e of [outside, covered, healthy, dead, returning])
-  assert(!e.supportHeal, e.name + ' retains range/cover/health/alive/returning eligibility');
-assert.equal(healer.supportHealCd, 7, 'Ordinary area cast spends seven seconds');
-assert.equal(first.supportHeal.seconds, 3);
-assert.equal(
-  first.supportHeal.remaining,
-  600,
-  'Each target receives all HP missing at cast time',
-);
-assert.equal(second.supportHeal.remaining, 500);
-assert.equal(
-  g.effects.filter((e) => e.type === 'heal').length,
-  2,
-  'Each real recipient has its existing recovery cue',
-);
-assert(!g.enemySupportHeal(healer));
-healer.supportHealCd = 0;
-assert(!g.enemySupportHeal(healer), 'Existing active healing is not stacked or restarted');
-assert.equal(healer.supportHealCd, 0, 'No eligible recipients means no spent cooldown');
-for (const e of [first, second]) {
-  const hp = e.hp;
-  g.advanceEnemySupportHeal(e, 1);
-  assert(Math.abs(e.hp - hp - (e.maxHp - hp) / 3) < 1e-8, 'Both receive proportional full-heal pulses');
-  g.advanceEnemySupportHeal(e, 2);
-  assert.equal(e.hp, e.maxHp);
-  assert(!e.supportHeal);
-}
-// A leader's area includes its eligible self without creating new self-healing roles.
-// Earlier full treatments ended, so these ordinary recipients must be wounded again.
-first.hp = 400;
-second.hp = 500;
-Object.assign(healer, { form: 'ringleader', ringleaderHealthVersion: 3, hp: 400 });
-assert(g.enemySupportHeal(healer));
-assert(healer.supportHeal && first.supportHeal && second.supportHeal);
+assert(first.supportHeal && !second.supportHeal, 'one cast treats one patient');
 assert.equal(healer.supportHealCd, 7);
-assert.equal(healer.supportHeal.remaining, 600, 'Ringleader receives full missing-health treatment');
+assert.equal(first.supportHeal.seconds, 5);
+assert.equal(first.supportHeal.remaining, 600);
+g.advanceEnemySupportHeal(first, 1);
+assert.equal(first.hp, 520);
+g.advanceEnemySupportHeal(first, 4);
+assert.equal(first.hp, 1000);
+Object.assign(healer, { form: 'ringleader', hp: 400, supportHealCd: 0 });
+outside.x = 701;
+const edge = add('wolf', 700, 980);
+const captain = add('orc', 360, 700, { roomCaptain: true });
+const boss = g.bossEnemy(g.boss('crypt'), 'true', { x: 390, y: 300 });
+boss.aggro = true;
+boss.hp = boss.maxHp * 0.9;
+z.enemies.push(boss);
+assert(g.enemySupportHeal(healer));
+for (const u of [edge, second, healer, captain, boss]) {
+  assert.equal(u.areaHeal.remaining, u.maxHp * 0.1);
+  assert.equal(u.areaHeal.seconds, 5);
+  assert(!u.supportHeal);
+}
+for (const u of [outside, covered, healthy, dead, returning, first]) assert(!u.areaHeal);
+assert.equal(healer.areaHealCd, 8);
+assert.equal(healer.supportHealCd, 0);
+assert(g.enemySupportHeal(healer), 'single remains ready');
+assert.equal(healer.supportHeal.remaining, 600, 'wounded healer competes for the single');
+assert.equal(healer.supportHealCd, 7);
+const other = add('archer', 300, 1000, { ranged: true, form: 'ringleader', supportHealCd: 7 });
+assert(!g.enemySupportHeal(other), 'no area stacking');
+g.advanceEnemySupportHeal(healer, 1);
+g.advanceEnemySupportHeal(healer, 1, 'areaHeal');
+assert.equal(healer.hp, 540);
 const saved = g.snapshot();
-assert(saved.zones[saved.zone].enemies.every((e) => !e.supportHeal && !e.supportHealCd));
-assert(C.restore(saved), 'Area healing keeps the existing v4 transient-state policy');
-console.log(
-  'PASS enemy area healing: multiple recipients, same amount/duration/cooldown, cover/range/threshold, no stacking, self roles and save compatibility',
-);
+for (const u of saved.zones[saved.zone].enemies)
+  for (const key of ['areaHeal', 'areaHealCd', 'supportHeal', 'supportHealCd']) assert(!(key in u));
+assert(C.restore(saved));
+assert(healer.areaHeal && healer.supportHeal);
+g.cancelEncounter(healer);
+assert(!healer.areaHeal && !healer.areaHealCd && !boss.areaHeal);
+console.log('PASS Ringleader area range, overlap, cooldowns, self, TRUE boss, v4 and reset');
+
+// Boss can trigger a group heal at exactly 90% with no other wounded units.
+z.enemies = [healer, boss, captain];
+healer.hp = healer.maxHp;
+captain.hp = captain.maxHp;
+boss.hp = boss.maxHp * 0.91;
+assert(!g.enemySupportHeal(healer));
+boss.hp = boss.maxHp * 0.9;
+assert(g.enemySupportHeal(healer) && boss.areaHeal);
+assert.equal(healer.supportHealCd || 0, 0);
+g.cancelEncounter(healer);
+boss.hp = boss.maxHp;
+captain.hp = captain.maxHp * 0.71;
+assert(!g.enemySupportHeal(healer));
+captain.hp = captain.maxHp * 0.70;
+assert(g.enemySupportHeal(healer) && captain.areaHeal);
+assert(!g.enemySupportHeal(healer), 'incoming treatment covers the wound');
