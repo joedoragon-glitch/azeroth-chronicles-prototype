@@ -114,13 +114,17 @@
     function add(entities, kind) {
       for (const entity of entities || []) {
         if (kind === 'enemy' && entity.hp <= 0) continue;
+        // drawEstateGround paints these once. They intentionally have no actor bitmap.
+        if (kind === 'prop' && (entity.gardenAsset === 'bed' || entity.gardenAsset === 'paths'))
+          continue;
         // A ferry's reachable boarding point is not its displayed hull.
         // Use the canonical Canvas presentation for visual culling/grounding
         // but never change transport coordinates, interactions or save state.
         const harborVessel =
           kind === 'npc' && entity.kind === 'transport' && entity.harbor;
-        const harborVisual = harborVessel ? presentEntity(entity, kind) : null;
-        const point = project(harborVisual || entity);
+        const positionedVisual =
+          harborVessel || (game.zoneId === 'archive' && kind === 'prop') ? presentEntity(entity, kind) : null;
+        const point = project(positionedVisual || entity);
         // Canvas grants full-size harbor artwork an enlarged logical fringe.
         // Convert that to the CSS-pixel projection used by this GPU stage.
         const edge = harborVessel
@@ -152,11 +156,14 @@
         const stem = kind + ':' + identity;
         const count = used.get(stem) || 0;
         used.set(stem, count + 1);
-        const visual = harborVisual || presentEntity(entity, kind);
+        const visual = positionedVisual || presentEntity(entity, kind);
         result.push({ entity, visual, kind, point, key: count ? stem + '#' + count : stem });
       }
     }
-    if (game.s.mode !== 'arena') add(zone.props, 'prop');
+    if (game.s.mode !== 'arena') {
+      add(zone.props, 'prop');
+      if (game.zoneId === 'archive') add(root.PrototypeVisuals?.archiveArt?.extras, 'prop');
+    }
     // Same permanent civic features included by the Canvas depth sorter.
     if (
       game.s.mode !== 'arena' &&
@@ -747,6 +754,7 @@
         !!visual.rangedAim +
         ':' +
         !!visual.frenzy +
+        (visual.bookRestoring ? ':restoring' : '') +
         (barracksStage ? ':' + barracksStage : '')
       );
     }

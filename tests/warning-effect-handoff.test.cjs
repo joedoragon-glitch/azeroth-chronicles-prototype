@@ -67,6 +67,67 @@ function paint(c, effectArt = true) {
   };
 }
 
+// Overlaps must use independent simulation clocks on both overlay paths.
+// Reuse a frame geometry cache to ensure it never caches the opacity.
+assert.equal(FX.warningOpacity(1, 1), 1);
+assert.equal(FX.warningOpacity(0, 1), 0);
+assert.equal(FX.warningOpacity(0.1, undefined), 1);
+assert.equal(FX.warningOpacity(0.5, 1), 0.54);
+for (const pass of ['cue', 'underlay-cue']) {
+  const { c, e } = arena('warlord', 'true');
+  const first = { x: e.x, y: e.y, radius: 75, kind: 'circle', timer: 1, total: 1 };
+  const second = {
+    kind: 'line', fromX: e.x, fromY: e.y, x: c.hero.x, y: c.hero.y,
+    angle: 0, halfWidth: 15, timer: 0.6, total: 0.6,
+  };
+  e.telegraph = first;
+  c.zone().enemies.push({ ...e, id: 'second', telegraph: second });
+  const ctx = createCanvas(700, 520).getContext('2d');
+  ctx.globalAlpha = 0.8;
+  const baseline = ctx.globalAlpha;
+  const cache = new Map();
+  const draws = [];
+  ctx.stroke = () => draws.push(ctx.globalAlpha);
+  ctx.fill = () => draws.push(ctx.globalAlpha);
+  const sample = () => {
+    draws.length = 0;
+    FX.ground(ctx, screen, c, pass, 0, cache);
+    assert.equal(ctx.globalAlpha, baseline);
+    return draws.slice();
+  };
+  const open = sample();
+  assert(open.length >= 4 && open.every(a => a === baseline));
+  first.timer = 0.5;
+  const middle = sample();
+  first.timer = 0.01;
+  const end = sample();
+  for (const i of [0, 1]) {
+    assert(open[i] > middle[i] && middle[i] > end[i] && end[i] < 0.1);
+  }
+  assert.deepEqual(end.slice(2), open.slice(2), 'later attack stays bright');
+  assert.deepEqual(sample(), end, 'paused clock preserves warning');
+  first.timer = 0;
+  assert.deepEqual(sample(), open.slice(2), 'only the released shape retires');
+}
+
+// A triggered trap still hurts. Its active art must immediately regain full opacity.
+for (const kind of ['jet', 'spikes', 'seal']) {
+  const { c } = arena();
+  const trap = { kind, x: c.hero.x, y: c.hero.y, radius: 40, halfWidth: 15,
+    length: 90, phase: 0, warningTime: 2, activeTime: 1 };
+  c.traps = () => [trap];
+  const ctx = createCanvas(700, 520).getContext('2d');
+  const strokes = [];
+  ctx.stroke = () => strokes.push(ctx.globalAlpha);
+  for (const phase of [0, 1.98, 2]) {
+    trap.phase = phase;
+    FX.ground(ctx, screen, c, 'cue');
+  }
+  assert.equal(strokes[0], 1);
+  assert(strokes[1] < 0.1);
+  assert.equal(strokes[2], 1);
+}
+
 // The shared rule applies to named cones/circles, anonymous/elite Rogue casts,
 // ordinary ranged aim, boss recovery and every released attack family.
 for (const timer of [0, -0.02, -1]) assert.equal(FX.pendingWarning({ timer }), false);

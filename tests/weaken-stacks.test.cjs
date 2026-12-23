@@ -135,7 +135,7 @@ near(releasedDamage(7, 0), 30);
 }
 {
   const { f, enemy } = projectileFixture();
-  const second = { id: 'secondary', type: 'mob', x: 40, y: 0, hp: 1000, maxHp: 1000 };
+  const second = { id: 'secondary', type: 'mob', x: enemy.x + 60, y: 0, hp: 1000, maxHp: 1000 };
   f.zone().enemies.push(second);
   f.idOrder = () => 0;
   f.applyWeaken(f.hero, 3, 10);

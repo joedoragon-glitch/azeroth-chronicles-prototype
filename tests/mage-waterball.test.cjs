@@ -93,7 +93,8 @@ for (const charged of [false, true]) {
   assert(g.cast(8, null, false));
   g.rollSkillBlock = () => 0;
   assert(g.cast(7, e.id, true));
-  assert(!e.dizzy && g.targetHp(e) === 100000);
+  assert(!e.dizzy);
+  near(100000 - g.targetHp(e), 0.25 * g.enemyDamageAfterArmor(e, 9 * g.power()));
   g.rollSkillBlock = () => 0.99;
   assert(g.cast(7, e.id, false));
   near(e.dizzy, 1.75);

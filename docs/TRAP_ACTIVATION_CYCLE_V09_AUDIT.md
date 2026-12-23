@@ -11,8 +11,8 @@ Following the historical-contract audit below, the author explicitly directed
 effects and exact regional parity for side dungeons**. This branch implements
 that later instruction while **retaining the one-contact-per-activation limit**.
 The historical timing table and risk calculations below are preserved as the
-**pre-change baseline**, not current configuration. See
-`COMBAT_CONDITIONS_V09.md` for the live branch effect semantics.
+**pre-change baseline**, not current configuration. Check trap contact in [engine.js](../src/prototype/engine.js) and the resulting
+conditions in [combat.js](../src/prototype/combat.js) on the branch under review.
 
 | Region (same profile in main dungeon, side dungeon, outdoor mini) | Cycle | Warning | Active | Nominal hit damage |
 | --- | ---: | ---: | ---: | ---: |

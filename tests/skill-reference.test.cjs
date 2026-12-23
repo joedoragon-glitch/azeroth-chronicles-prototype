@@ -5,7 +5,7 @@ const assert = require('node:assert/strict'),
 const near = (a, b) => assert(Math.abs(a - b) < 1e-7, `${a} != ${b}`);
 let casts = 0;
 for (const cls of ['paladin', 'mage', 'ranger'])
-  for (const rank of cls !== 'ranger' ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 8])
+  for (const rank of [1, 2, 3, 4, 5, 6, 7, 8])
     for (let slot = 1; slot <= 8; slot++)
       for (const charged of [false, true]) {
         const g = new C('normal', cls, () => 0.9);
@@ -59,6 +59,17 @@ for (const cls of ['paladin', 'mage', 'ranger'])
           near(g.hero.cd[slot - 1], charged && g.independentSkillForms(slot) ? 0 : info.tap.metrics.find((x) => x.key === 'cooldown').value);
         near(g.hero.chargedCd[slot - 1], charged ? m('cooldown') : 0);
         if (charged) near(m('preparation'), g.skillPreparationTime(slot));
+        if (cls === 'ranger' && slot === 5 && charged) {
+          g.s.time += .45;
+          g.advanceHeroSkillEffects(.45);
+        }
+        if (cls === 'ranger' && slot === 8 && charged) {
+          g.advanceHeroSkillEffects(.2);
+          near(raw[0], m('arrival'));
+          near(g._countermand.retaliation, m('retaliation'));
+          near(g._countermand.left, m('duration'));
+          near(g._countermand.radius, m('radius'));
+        }
         // Hawk damage occurs on actual contact, never at launch.
         if (cls === 'ranger' && slot === 1 && charged) g.advanceHeroSkillEffects(0.2);
         // Charged Mage's beam is a traveling effect; sample actual arrival.
@@ -72,15 +83,16 @@ for (const cls of ['paladin', 'mage', 'ranger'])
         if (m('damage') !== undefined)
           near(output[0], Array.isArray(m('damage')) ? m('damage')[0] : m('damage'));
         if (cls === 'paladin' && slot === 8) g.advanceOathHeals(g.hero, charged ? 5 : 3);
-        if (m('healing') !== undefined) near(g.hero.hp - 1, m('healing'));
+        if (m('healing') !== undefined) {
+          if (cls === 'ranger' && slot === 3) {
+            near(g.hero.hp, 1);
+            g.updateRangerSupport(5);
+          }
+          near(g.hero.hp - 1, m('healing'));
+        }
         if (m('slow') !== undefined) {
           const shot = g.s.projectiles[0];
-          // Ranger's charged Pinning Volley launches physical arrows with
-          // rangerVolleySlow applied only on actual contact. The ordinary
-          // shot.slow field is correctly zero until that moment.
-          const actual = shot?.rangerVolleySlow
-            ? shot.rangerVolleySlow
-            : shot?.slow
+          const actual = shot?.slow
               ? shot.slow + (cls === 'mage' && slot === 6 ? C.rules.cooldownBalance.slowDurationBonusSeconds : 0)
               : enemy.slow;
           assert(
@@ -238,7 +250,7 @@ console.log(
 {
   const expected = {
     paladin: [1, 3, 4, 5, 6, 7, 8], mage: [2, 3, 4, 5, 6, 7, 8],
-    ranger: [1, 4, 5, 7], rogue: [3, 5, 8],
+    ranger: [1, 2, 3, 4, 5, 6, 7, 8], rogue: [3, 5, 8],
   };
   C.enableRoguePlaytest();
   for (const [cls, slots] of Object.entries(expected)) {
@@ -350,12 +362,12 @@ for (const rank of [1, 4, 8])
         assert(g.cast(6, e.id, charged));
         assert(!e.dizzy && !e.dizzyStacks, "Redesigned Mage Skill 6 never inflicts Dizzy");
         if (charged) {
-          near(before - g.targetHp(e), damage);
+          near(before - g.targetHp(e), g.enemyDamageAfterArmor(e, damage));
           near(metric(true, 'antiHeal'), 30 + 10 * (rank - 1));
           near(metric(true, 'dot'), 5 + 3 * (rank - 1) / 7);
           assert(g.rogueEnemyWithered(e));
         } else {
-          near(before - g.targetHp(e), damage);
+          near(before - g.targetHp(e), g.enemyDamageAfterArmor(e, damage));
           near(g.hero.haste, 2 + 0.2 * (rank - 1));
           near(g.weakenState(e).until - g.s.time, duration);
           near(g.hero.x, e.x - 50);
@@ -400,7 +412,6 @@ for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
       'in-flight release range cannot silently grow after a rank upgrade');
   }
   near(g.basicFinisherRange('paladin', rank), 150 + 5 * (rank - 1));
-  near(g.basicFinisherRange('ranger', rank), 260);
 }
 console.log('PASS ranked Mage Arcane Wave reach, unchanged splash damage, cone/LOS/eligibility and visual receipt');
 
@@ -439,7 +450,5 @@ for (let rank = 1; rank <= 8; rank++) {
   near(receipt.halfAngle, halfAngle);
   near(g.basicFinisherRange('mage', rank), 400 + 10 * (rank - 1));
   near(g.basicFinisherHalfAngle('mage', rank), 0.6);
-  near(g.basicFinisherRange('ranger', rank), 260);
-  near(g.basicFinisherHalfAngle('ranger', rank), 0.5);
 }
 console.log('PASS Paladin ranked Cross Cleave geometry, eligibility, unchanged secondary damage and Journal parity');

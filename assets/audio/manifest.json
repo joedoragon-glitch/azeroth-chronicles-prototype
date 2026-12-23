@@ -2342,16 +2342,16 @@
     "sfx-critical-warning": {
       "kind": "effect",
       "src": "./assets/audio/effects/sfx-critical-warning.wav",
-      "duration": 0.32,
-      "sha256": "b1a26cb7fd93bd135ca108ed28be94b9fa9a2152160332a436def185f537f616",
+      "duration": 0.372,
+      "sha256": "6f803907ceaf062ed47f80dda7eb23106631e09ac29a8d6024501c43c3cce0ae",
       "credits": {
-        "author": "Original SIBDLP handcrafted hybrid SFX sound design",
-        "license": "Original project-owned audio; no third-party samples"
+        "author": "SIBDLP original sound design with OpenAI-generated audio",
+        "license": "Original project-owned audio using a generated source"
       },
       "managedBy": "sfx-phase1-original-hybrid",
-      "creationMethod": "original-material-specific-hybrid-synthesis",
+      "creationMethod": "project-generated air intake, trimmed and filtered",
       "title": "Critical Warning",
-      "generationGuide": "Two clearly separated midrange dangerous windup pulses; protected high-priority cue.",
+      "generationGuide": "A single short intake of air for a dangerous windup. No pitched chime.",
       "recipe": {
         "source": "tools/audio/sfx-phase1-master.py",
         "id": "sfx-critical-warning",

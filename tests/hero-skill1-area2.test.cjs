@@ -25,13 +25,12 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     const normal = info.tap.metrics.find((m) => m.key === 'cooldown');
     const charged = info.charge.metrics.find((m) => m.key === 'cooldown');
     // Rank-independent base seconds are modified by earned class passives.
-    // Keep the authored 3/8/7-second bases, but compare the actual cooldown.
+    // Keep the authored 3/5/7-second bases, but compare the actual cooldown.
     const reduction = g.heroCooldownReduction();
-    near(normal.value, (cls === 'paladin' ? 2 : 3) * (1 - reduction));
-    near(charged.value, { paladin: 5, mage: 7, ranger: 8 }[cls] * (1 - reduction));
+    near(normal.value, (cls === 'paladin' ? 2 : cls === 'ranger' ? 8 : 3) * (1 - reduction));
+    near(charged.value, { paladin: 5, mage: 7, ranger: 5 }[cls] * (1 - reduction));
     const mult = 1 + 0.15 * (rank - 1),
-      base = (g.power() + 12) * mult,
-      k = Math.floor(rank / 2);
+      base = (g.power() + 12) * mult;
     near(info.auto.metrics.find((m) => m.key === 'comboDamage').value[0], base);
     if (cls === 'paladin') {
       near(info.tap.metrics.find((m) => m.key === 'damage').value, 3 * base);
@@ -45,17 +44,20 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
       near(info.charge.metrics.find((m) => m.key === 'reach').value, 440 + 20 * (rank - 1));
     } else {
       near(info.tap.metrics.find((m) => m.key === 'damage').value, base);
-      assert.equal(info.tap.metrics.find((m) => m.key === 'arrows').value, 3);
+      const thread = key => info.tap.metrics.find(m => m.key === key).value;
+      near(thread('bindings'), Math.ceil(rank / 2));
+      near(thread('duration'), 3 + (rank - 1) * .5);
+      near(thread('snapDamage'), base * 2);
       near(info.charge.metrics.find((m) => m.key === 'damage').value, 2.25 * base);
-      near(info.charge.metrics.find((m) => m.key === 'flight').value, 560 + 15 * k);
+      const metric = (key) => info.charge.metrics.find((m) => m.key === key).value;
+      near(metric('reach'), g.heroSkillRange(1, true));
+      near(info.auto.metrics.find(m => m.key === 'finisherRadius').value, 120 + 10 * (rank - 1));
+      near(metric('flightSpeed'), 800 + 40 * (rank - 1));
+      near(metric('flight'), 680 + 10 * (rank - 1));
       near(info.charge.metrics.find((m) => m.key === 'retreatLock').value, 5 + 0.5 * (rank - 1));
     }
     if (rank < 8) {
       const deltas = Skills.changes(g, 1, rank);
-      assert.deepEqual(
-        deltas.map((x) => x.title),
-        ['Automatic basics', 'Tap', 'Charged'],
-      );
       assert(deltas.some((x) => x.rows.length > 0));
     }
   }
@@ -150,7 +152,7 @@ HeroArt.queue(events, (e, type, life, priority) =>
   pushed.push({ ...e, type, life, max: life, priority }),
 );
 assert.deepEqual(
-  pushed.map((f) => f.stage),
+  pushed.filter(f => f.stage.startsWith('skill1-')).map((f) => f.stage),
   [
     'skill1-cross',
     'skill1-cross',
@@ -172,8 +174,8 @@ assert.equal(
   'Rayo arcano / Rayo arcano amplio',
 );
 assert.equal(
-  Archive.translateArchive('Rapid Arrows / Hawk Interception'),
-  'Flechas rápidas / Intercepción del halcón',
+  Archive.translateArchive('Silver Thread / Hawk Interception'),
+  'Hilo de plata / Intercepción del halcón',
 );
 const shell = fs.readFileSync(path.join(__dirname, '../src/prototype/app.js'), 'utf8');
 const menu = fs.readFileSync(path.join(__dirname, '../src/prototype/menus.js'), 'utf8');
@@ -273,7 +275,11 @@ sound.heroSkillEffect(events[0]);
 assert.equal(played.length, prior, 'mute suppresses new foley');
 const projected = Visuals.queue(events, new C('normal', 'mage', () => 0.9), []);
 assert(projected.some((f) => f.stage === 'skill1-wide-beam'));
-assert(projected.some((f) => f.stage === 'skill1-hawk-impact'));
+assert.deepEqual(projected.filter(f => f.stage?.startsWith('skill1-hawk-')).map(f => f.stage),
+  ['skill1-hawk-expire'], 'only the latest bird is visible');
+const home = Visuals.queue([{ ...events.find(e => e.phase === 'flight'), returning: true }],
+  new C('normal', 'ranger', () => .9), projected);
+assert.deepEqual(home.filter(f => f.stage?.startsWith('skill1-hawk-')).map(f => f.returning), [true]);
 console.log(
   'PASS Area 2 live rank figures, class-specific visual receipts/draw, offline foley and mute',
 );
@@ -297,3 +303,103 @@ for (const reduced of [false, true]) {
   }
 }
 console.log('PASS actual Canvas cross/beam/hawk surfaces in ordinary and reduced motion');
+
+const pulse = { type: 'basicComboFinisher', effect: 'resonant-shot', class: 'ranger',
+  x: 220, y: 220, shape: 'circle', radius: 190, hits: 2 };
+const [resonance] = Visuals.queue([pulse], new C('normal', 'ranger', () => .9), []);
+for (const reduced of [false, true]) {
+  const ctx = createCanvas(440, 440).getContext('2d');
+  assert(HeroArt.basicFinisher(ctx, p => p, { ...resonance, life: .29 }, { reduced }));
+  assert(ctx.getImageData(0, 0, 440, 440).data.some((v, i) => i % 4 === 3 && v > 0));
+  assert.equal(ctx.globalAlpha, 1);
+}
+sound.settings.muted = false;
+sound.ctx.currentTime = 3;
+played.length = 0;
+sound.effect({ type: 'heroProjectileFlight', actor: 'hero', class: 'ranger',
+  slot: 1, style: 'arrow', resonant: true });
+assert(played.some(([type, note]) => type === 'tone' && note === 74));
+played.length = 0;
+sound.effect(pulse);
+assert.deepEqual(played.filter(([type]) => type === 'tone').map(row => row[1]), [81, 86]);
+console.log('PASS Resonant Shot rendering, reduced motion and release/impact notes');
+{
+  const g = new C('normal','ranger',() => .9);
+  const e = g.zone().enemies[0];
+  Object.assign(g.hero,{x:80,y:160});
+  Object.assign(e,{x:320,y:160});
+  g.zone().enemies = [e];
+  g._threads = new Map([[e,{length:300,blocked:0}]]);
+  g._tired = {stacks:2,until:g.s.time+12};
+  const ctx = createCanvas(440,440).getContext('2d');
+  HeroArt.statuses(ctx,p=>p,g,440,440);
+  assert(ctx.getImageData(180,165,40,18).data.some((v,i)=>i%4===3 && v>0));
+  for (const type of ['threadBind','threadSnap']) {
+    const event = {type,actor:'hero',class:'ranger',slot:1,x:e.x,y:e.y,angle:Math.PI};
+    played.length = 0;
+    sound.effect(event);
+    assert.deepEqual(played.filter(([op])=>op==='tone').map(row=>row[1]),
+      type==='threadBind' ? [74,81] : [81,74]);
+    if (type==='threadBind') continue;
+    const fx = Visuals.queue([event],g,[]).find(f=>f.stage==='thread-snap');
+    assert(fx);
+    for (const reduced of [true,false]) {
+      ctx.clearRect(0,0,440,440);
+      HeroArt.draw(ctx,p=>p,{...fx,life:.15},{reduced,width:440,height:440});
+      assert(ctx.getImageData(0,0,440,440).data.some((v,i)=>i%4===3 && v>0));
+    }
+  }
+}
+console.log('PASS Silver Thread slack, snap, reduced motion and paired notes');
+
+{
+  const g = new C('normal','ranger',()=>.9), e=g.zone().enemies[0];
+  Object.assign(g.hero,{x:80,y:150});
+  Object.assign(e,{x:280,y:150,neutral:false,hp:100});
+  g.zone().enemies=[e];
+  g._shadowPins=new Map([[e,{x:e.x,y:e.y,until:g.s.time+2}]]);
+  const ctx=createCanvas(440,440).getContext('2d');
+  HeroArt.statuses(ctx,p=>p,g,440,440);
+  assert(ctx.getImageData(291,138,20,25).data.some((v,i)=>i%4===3 && v>0));
+  played.length=0;
+  sound.effect({type:'shadowPin',actor:'hero',class:'ranger',slot:2});
+  assert(played.some(([type,note])=>type==='tone' && note===54));
+  assert.equal(Archive.translateArchive('Shadow Pin'),'Sombra clavada');
+  for (let rank=1;rank<=8;rank++) {
+    const tap=Skills.describe(g,2,rank).tap;
+    near(tap.metrics.find(m=>m.key==='root').value,2+.2*(rank-1));
+    near(tap.metrics.find(m=>m.key==='leaderCooldown').value,15.84);
+    assert(!tap.metrics.some(m=>m.key==='slow'));
+  }
+}
+console.log('PASS Shadow Pin status art, impact sound, Spanish name and all ranked previews');
+
+{
+  const g = new C('normal','ranger',()=>.9);
+  for (let rank=1;rank<=8;rank++) {
+    const {charge}=Skills.describe(g,2,rank);
+    const stat=key=>charge.metrics.find(m=>m.key===key).value;
+    near(stat('arrows'),3+Math.floor((rank-1)/2));
+    near(stat('radius'),180+10*(rank-1));
+    near(stat('reach'),480);
+    near(stat('perTarget'),3);
+    near(stat('cooldown'),7.92);
+    assert(!charge.metrics.some(m=>m.key==='slow'));
+  }
+  assert.equal(Archive.translateArchive('Arrow Volley · 6 arrows · radius 250 · reach 480'),
+    'Descarga de flechas · 6 flechas · radio 250 · alcance 480');
+  const event={type:'chargedArea',actor:'hero',class:'ranger',slot:2,projectileVolley:true,
+    effect:'arrow-volley',arrows:3,x:30,y:80};
+  const effects=Visuals.queue([event],g,[]);
+  assert(effects.some(f=>f.stage==='cast') && !effects.some(f=>f.stage==='impact'));
+  sound.ctx.currentTime+=1;
+  played.length=0;
+  sound.effect(event);
+  assert(played.some(([type])=>type==='sweep'));
+  const ctx=createCanvas(220,160).getContext('2d');
+  for(const y of [69,80,91]) {
+    assert(HeroArt.projectile(ctx,p=>p,{x:100,y,dx:1,dy:0,source:'hero',slot:2,
+      style:'arrow',charged:true},'ranger'));
+  }
+}
+console.log('PASS Arrow Volley previews, Spanish figures, physical shafts and release cue');

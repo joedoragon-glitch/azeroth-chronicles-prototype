@@ -63,7 +63,7 @@ The existing visual bridge is observation-only. The canonical telegraph, hitbox,
 | Actual danger indicators/trap shapes | `src/prototype/combat-visuals.js` |
 | Procedural VFX recipe, material and action vocabulary | `src/prototype/enemy-vfx-art.js` |
 | Stable IDs, observer stages, legacy VFX roster | `src/prototype/enemy-vfx.js`, `src/prototype/enemy-vfx-events.js`, `scripts/enemy-vfx-inventory.cjs` |
-| Evidence and prior regression methods | `docs/ENEMY_SKILL_VFX_AUDIT.md`, `docs/ENEMY_SKILL_VFX_QUALITY_AUDIT.md`, `docs/ROGUE_PR146_INTEGRATION_AUDIT.md`, `docs/COMBAT_CONDITIONS_V09.md` |
+| Evidence and prior regression methods | `docs/ENEMY_SKILL_VFX_AUDIT.md`, `docs/ENEMY_SKILL_VFX_QUALITY_AUDIT.md`, `docs/ROGUE_PR146_INTEGRATION_AUDIT.md` |
 
 ## What must be accounted for
 

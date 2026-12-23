@@ -1,6 +1,66 @@
 # Development state
 
-## 22 December 2026 — 1× world rendering · dev.330 release candidate
+## 23 December 2026 — Allied recovery and enemy return · #989 · dev.342 candidate
+
+Based on published #996 at fcde580. Ordinary allied health recovery uses three rising crosses and a segmented ring. A visible enemy reset keeps its departure trace and settles into dust at home. Both use the existing Canvas and Pixi combat overlay, event lifetimes and reduced-motion setting. Enemy support, Ranger treatment, dormant mana and gameplay rules are unchanged.
+
+The five earlier [combat feedback studies](../tools/combat-feedback/README.md) in this draft remain preview-only. Keep blocks text-only. Critical impact variants, the damage overlay decision and changes to status icons are outside this implementation. Atmosphere and terrain are separate review work. No publication or physical-device acceptance yet.
+
+## 23 December 2026 — Fixed phone skill positions · dev.341 candidate
+
+The phone reserves eight invisible column positions regardless of learned ranks. Restore the horizontal centres of the original first four landscape buttons and first two portrait buttons. Later skills fill gaps without shifting the two rows. Both handed layouts keep normal below charged. Desktop continues to size by learned slots. Run `tests/phone-split-skill-bars-browser.test.cjs` for sequential and sparse unlocks. Device acceptance and publication are separate.
+
+## 23 December 2026 — Winter Estate Pixi fallback · dev.340
+
+Greenwood garden beds and paths belong to the ground pass. Keep their prop data available to drawEstateGround and exclude only those two garden types from Pixi actor collection during preparation and play. Other actors still use the normal missing-art guard. See [#841](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-7988615109) and run `node tests/pixi-estate-ground.test.cjs`. Physical phone acceptance remains open.
+
+## 23 December 2026 — Skill bars on desktop and phone · #993 · dev.339
+
+Joel approved two rows on both layouts, tactical labels in English and Spanish, numerical recovery with bottom-up fill and short descriptions with inline condition icons. Click or tap the lower row for Normal and the upper row for Charged. Hold for one second or hover with a mouse to inspect. Select the text to open the matching [Skill Journal entry](SKILL_QUEUE_FORMS_DEV139.md). Preserve the eight remappable keyboard gestures, #970 combat rules and v4 saves. Merge and publication authorized after checks. Physical-device acceptance remains open.
+
+## 23 December 2026 — Ranger #970 · dev.338 published
+
+**#970 · 23 December 2026.** A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. See the [shared combat rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992). Radiant Cross resolves each of four arms independently on each pulse.
+
+**Tactical withdrawal · #970.** Escape and movement toward nearby or distant allies use ordinary movement speed with the same burst and recovery as pursuit. A fresh burst grants 1.5× speed for 1.2 seconds. Changing routes or switching between pursuit and withdrawal never grants a second burst. Slow or Dizzy halves speed once, including during a burst. Preserve mounted and nighttime bonuses, the separate withdrawal damage protection and the call-for-help exception.
+
+**Paladin basic block · #970.** Basic block is an independent additional effect of Fortitude. Existing HP and armor growth and their inheritance remain unchanged. Basic block starts at 20% at level 1 and increases by one percentage point per level gained. Only noncritical enemy melee and ranged basics qualify. A successful block prevents 75% of remaining damage and linked effects. Keep armor effectiveness and Skill Block separate. Shared Training passes 20% per rank of the full chance, including the base, only to Soldiers, melee pets and lawful Charmed melee allies. Current and fallen Paladin knowledge uses the current hero level. This grants no block to a successor hero. Skill Block chances stay unchanged.
+
+[Part Three](HERO_SKILLS_PART_THREE_20261219.md) integrates #991 at 232a72c0 on main. #975 remains canceled. Keep Rogue separate. #970 published at 53a6d8a0. Joel approved landing occupants for Rain, Shadow Pin during fatal drain and the three assisted targeting priorities. A successful block stops Piercing Arrow and the blocker takes 25% of that hit. Keep #967 deferred until after the rollout.
+
+## 23 December 2026 — Combat feedback · dev.337
+
+Joel accepted the visual and sound revisions in #991 for playtesting and authorized merge and publication after focused quality checks. The [review and limitations](AUDIO_SOUND_PASS.md) distinguish the initial recordings from subsequent fixes. The shared cast warning now uses sample A with a two-second gap. Keep #970’s projected hawk on integration. This build preserves the #992 healing and blocking rules. Confirm deployment and physical-device uptake separately.
+
+## 23 December 2026 — Enemy healing and Skill Block playtest · dev.336 published at f48f1422
+
+In #992 a successful Skill Block prevents 75% of damage and all linked effects. Chances stay unchanged. See [combat conditions](COMBAT_CONDITIONS_V09.md).
+
+For #976, ordinary ranged healers and ranged Ringleaders restore 75% of the initial missing HP to ordinary monsters and Ringleaders. Captains receive 50% as before. Preserve area healing and separate captain and boss abilities. Owner playtesting pending.
+
+## 23 December 2026 — Greenwood relocations · dev.335 published at 6a14779f
+
+Joel approved #978 after #968 subject to a clean integration. See [Greenwood](GREENWOOD_COMPOUND_RELOCATION_20261221.md). Keep Mira independent of the courtyard. #975 remains canceled.
+
+## 23 December 2026 — Regional art Part A · dev.334 published
+
+#968 delivered the [regional changes](REGIONAL_ART_968.md) at `9e8e8ab6`. Pages verified. Installed-device uptake unverified.
+
+## 23 December 2026 — Mira rescue · dev.333 published
+
+#977 on #974 removes the [Greenwood compound requirement](FIELD_DUNGEONS_V074.md) from A Teacher Taken. Defeat Thornfang and free Mira for 45 crowns and 50 XP once. Active unpaid v4 rescues reconcile on load. Peace closures remain closed. The other four field rescues still require compound clearance. #978 preserves this rule. Pages verified at feed354c. Installed-device uptake unverified.
+
+## 23 December 2026 — Millhaven Captain · dev.332 published
+
+#974 carries the approved bilingual [Captain dialogue](NPE_ONBOARDING_20261214.md) from 5e7f3c21 onto main after #990. Preserve early Recall, Rogue Charm, legacy v4 progress and the town tour. The occupation debrief follows both manual attacks on the guided route. The Captain suggests a warm-up. Captive specialists provide further training. Pages verified at 83dedb9d. Installed-device uptake unverified.
+
+## 23 December 2026 — Leader Aura and armor · dev.331 published
+
+#951 integrates the [leadership and armor decisions](DECISIONS.md#leader-aura-and-armor--20-december-2026) from `35e552a4` on #987 at `bf6235f6`. Preserve 1× rendering and the #988 release workflow. Ranged basics still fire immediately. Leadership shortens the full recovery interval. Healing keeps independent single-target and area cooldowns. Mage and Rogue apply one shared Wither status. Each cast pays armor once against its uncapped damage budget. Skills retain their own application, duration and healing suppression.
+
+The earlier audit covered 549 spreadsheet rows. Local checks cover native leadership, armor, healer critical reservations, Charmed training, v4, Succession and Wither at 30, 60 and 120 FPS. Keep sustained survival and natural pacing open under #895. Joel confirmed dev.331 on an installed device. #990 updated instructions only.
+
+### 1× world rendering · dev.330 published through #987 at `bf6235f6`
 
 #987 caps full-quality world rendering at 1× on phone and desktop for Canvas and Pixi, including the combat overlay. Preserve lower preferences, Canvas adaptation, Pixi optimization and Arena limits. Joel accepted the orchard comparisons. Revisit if a major graphics overhaul or device evidence warrants it. Physical-device performance remains unverified.
 
@@ -12,7 +72,7 @@ Local Chromium covered title playback, New Game, Adventure, Settings, return to 
 
 ### Combat effects and sound · dev.328 published through #969 at `20293357`
 
-#969 builds on published #986. Keep the approved second pass at 73e24140 and the [combat sound reference](AUDIO_SOUND_PASS.md). Artistic review closed on 19 December. The integrated source preserves #957 Mage cues, #914 collision rules, #985 immediate enemy shots and #986 healing. Keep warning geometry, mute, crowd limits, fallback audio, v4 and the separate #970 Ranger redesign intact. Preserve combat timing and balance. Joel deferred the double bow sound on charged Pinning Volley and regular Arrow Volley to the #970 integration. Recheck actual releases after the redesign. Device listening and crowded play remain open. Joel selected the existing AoE treatment after comparison. No additional character masks or fades were approved.
+#969 builds on published #986. Keep the approved second pass at 73e24140 and the [combat sound reference](AUDIO_SOUND_PASS.md). Artistic review closed on 19 December. The integrated source preserves #957 Mage cues, #914 collision rules, #985 immediate enemy shots and #986 healing. Keep warning geometry, mute, crowd limits, fallback audio, v4 and the separate #970 Ranger redesign intact. Preserve combat timing and balance. The #970 integration probe found one Ranger release cue per tested shot, including Arrow Volley.
 
 ### Enemy healing · dev.327 published through #986 at 544ba78d
 
@@ -24,7 +84,7 @@ Only the #981 delta from 5359b4db to a7b35f07 was recovered on published #985. #
 
 Keep current [combat decisions](DECISIONS.md), including #914 straight and landing contacts. A ready ranged enemy fires at the current position with no aiming delay. The former 0.35 seconds moves into recovery, preserving the 1.50 second base interval. Keep special warnings, healer priority, rolling HP and the current damage rules. No prediction, homing or new aimed skill. Playtest first-shot pressure separately.
 
-Keep #951 aura and armor changes for their own release and apply leadership speed to the complete recovered interval then.
+In #951 leadership scales the full post-shot recovery.
 
 ### Regional foundation · #971 merged at 71551b2a
 
@@ -54,7 +114,7 @@ Use the foundations on main. Preserve the [22 December decisions](DECISIONS.md) 
 
 ### Melee integration · 19 December 2026
 
-The original review hold ended with #965. #901 supplies 0.75-second non-hero melee basics, including Soldier, melee pets and Charmed melee. Hero and ranged baselines remain separate. Keep #951 Leader Aura and species tuning out of this candidate. The pet audit now measures target HP for mitigation and delivered damage, with visible wounds settled before level changes. All 189 local cases passed on the combination. These controlled cases do not establish encounter balance.
+The original review hold ended with #965. #901 supplies 0.75-second non-hero melee basics, including Soldier, melee pets and Charmed melee. Hero and ranged baselines remain separate. The #965 baseline excluded #951 and later species tuning. The pet audit now measures target HP for mitigation and delivered damage, with visible wounds settled before level changes. All 189 local cases passed on the combination. These controlled cases do not establish encounter balance.
 
 The integrated cadence test observes target HP at impact. Ordinary and captain attacks retain their timing under Slow and a noncritical follow-up is delayed under Dizzy. Native tests covered 22 boss contacts and Charmed companion combat and restoration. The PWA test at 80e42cb6 passed after an earlier undefined progress read during navigation. Capture gold in the ready document and assert its exact value. See the current PR run for final results.
 
@@ -136,7 +196,7 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Audio default dev.302 (PR #928, merged and published):** Owner-approved fresh/missing music preference changes from 100% to 35%; Master remains 33%, other defaults unchanged, explicit saved values preserved. Comparative audit #49452696181 and final dev.302 focused/default/title/PWA checks (#49510616772, #49510616781, #49510616793) passed. Merged at `ece55b0b4a3dedb091068231fa0e50178e3bdf43`; [exact-main focused validation and Pages #49513807820](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49513807820) succeeded. [Audio acceptance](AUDIO_PLAYBACK.md) preserves residual phone Highlands balance and physical listening as nonblocking follow-ups; do not repeat the expansive matrix absent a new relevant defect. Includes earlier published NPE, sound menu, Hawk and Ranger releases and documentation-only #935. v0.9.2 remains a future milestone.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.328` — #969 at `20293357` via [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51242158309). Public build.txt and the welcome screen were verified. Installed-device uptake remains unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.338` — #970 at `53a6d8a0` via [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51299551351).
 
 **Ranger procedural artwork dev.301 release (merged and published):** [PR #931](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/931) merged at `426cf216`; regular and crowned Ranger share the approved body, face, bow and equipment geometry. Native gallery, new-game menus, focused #49459073910, PWA #49459073861 and scene #49459073927 passed. Pixi #49459073831 passed 7/8; manual desktop Paladin switch timed out during software-WebGL regional preload, an unresolved acceptance gap with the same symptom previously documented in NPE. No new Ranger-specific functional or save blocker demonstrated; no renderer behavior, save format or combat changed. Owner authorized independent publication. Exact dev.301 main focused/build and Pages deployment passed in [exact-main focused validation and Pages #49509906317](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49509906317). The dedicated manual Pixi timing gap is not thereby certified fixed.
 
@@ -416,8 +476,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.330 -->
-**Current code/build version:** `0.9.1+snapshot.dev.330` — 1× world rendering.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.342 -->
+**Current code/build version:** `0.9.1+snapshot.dev.342` — Allied recovery and enemy return.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -443,10 +503,10 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.330 candidate** | #987 on #972. |
-| Build/cache version | **`0.9.1+snapshot.dev.330`** — pending publication | 1× world rendering. |
-| Focused automation | **Per revision** | See #987 and the main release workflow. |
-| GitHub Pages publication | **dev.329** | #972 at `789416b2` verified on Pages. |
+| Source | **dev.342 candidate** | #989 on fcde580. Only recovery and return are integrated. |
+| Build/cache version | **`0.9.1+snapshot.dev.342`** | Shared recovery and return artwork. |
+| Focused automation | **Per revision** | See #989 for renderer comparisons and inherited failures. Gameplay CI is manual. |
+| GitHub Pages publication | **dev.341** | Live build.txt matched #996 at `fcde580` before this change. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
 | Renderer defect / remaining acceptance | **#841 unresolved; campaign-wide 20 FPS unverified** | [Highlands Pixi procedural-art exception and Canvas fallback](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-6719846749) is confirmed on a different dev.276 SHA, not certified repaired by Report (39). Keep the Canvas backup and recovery safeguards. |

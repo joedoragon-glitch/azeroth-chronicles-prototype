@@ -233,7 +233,7 @@
     )
       return false;
     return (
-      /(?:^|[-_])(?:house|cottage|workshop|smithy|hut|lodge|hall|tower|watchhouse|watchpost|keep|fort|fortress|gatehouse|barracks|chapel|tent|tree|mangrove|wall|stonewall|stockade|palisade|rock|boulder|cliff|pillar|statue|shrine|roost|hatchery|forge|furnace|kiln|kennel|gate|arch|ruin|shelf|wardrobe|large|canopy|wagon|cart|stall|screen|supply-stack|weapon-rack)(?:[-_]|$)/i.test(
+      /(?:^|[-_])(?:mint-workbench|house|cottage|workshop|smithy|hut|lodge|hall|tower|watchhouse|watchpost|keep|fort|fortress|gatehouse|barracks|chapel|tent|tree|mangrove|wall|stonewall|stockade|palisade|rock|boulder|cliff|pillar|statue|shrine|roost|hatchery|forge|furnace|kiln|kennel|gate|arch|ruin|shelf|wardrobe|large|canopy|wagon|cart|stall|screen|supply-stack|weapon-rack)(?:[-_]|$)/i.test(
         structure,
       ) ||
       (Number(e.r) >= 16 && !/(?:^|[-_])(?:barrel|crate|post|log)(?:[-_]|$)/.test(structure)) ||
@@ -778,6 +778,12 @@
             'bundle',
           ].includes(e.kind));
       if (!actor) return p;
+      // Shared Canvas and Pixi body projection. Ground marker, shadow and hitbox stay put.
+      if (e.renderKind === 'hero' && game._vault && !reducedMotion()) {
+        const v = game._vault, phase = v.elapsed / v.seconds;
+        const lift = 4 * phase * (1 - phase);
+        return { x: p.x + v.dx * lift * 3, y: p.y - 19 * lift };
+      }
       const t = (PrototypeSprites?.timeMs?.() ?? now()) / 1000,
         phase = visualPhase(e),
         busy =
@@ -793,6 +799,15 @@
     // Attack intent outranks footsteps, so Mirelings never fire through their
     // tails. Idle social/wilderness actors retain their last visible heading.
     const actorFacingMemory = new WeakMap();
+    function rangerBodyPosition() {
+      const h = game.hero;
+      return visualPosition({ renderKind: 'hero', spriteIdentity: h, id: h.id, name: h.name }, screen(h));
+    }
+    function drawHeroStatuses() {
+      heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height, reducedMotion(),
+        actorFacingMemory.get(game.hero)?.side || 1, game._threads?.size ? rangerBodyPosition() : null);
+    }
+    let bowRelease = null;
     function paintedFacing(e) {
       // Neri turns toward actual bookcases while restoring pages; the other
       // NPCs keep their existing neutral presentation and combat AI is untouched.
@@ -827,7 +842,11 @@
       if (!target && e.motion?.target) target = e.motion.target;
       if (!target && e.path?.length) target = e.path[0];
       if (!target && moved) target = { x: e.x + (e.x - old.x) * 4, y: e.y + (e.y - old.y) * 4 };
-      const side = bodyFacingSide(e, target, old.side);
+      // An automatic shot can have no manual lock. Hold its committed
+      // heading through string recoil, even while stepping backwards.
+      const side = e.renderKind === 'hero' && bowRelease
+        ? bodyFacingSide(bowRelease, { x: bowRelease.targetX, y: bowRelease.targetY }, old.side)
+        : bodyFacingSide(e, target, old.side);
       actorFacingMemory.set(owner, { x: e.x, y: e.y, side });
       return side;
     }
@@ -888,7 +907,9 @@
     }
     function spriteHeight(e) {
       const fallback =
-          e.kind === 'keeper' ? 140 : e.kind === 'archive-record' ? 45 : PrototypeVisuals.height(e),
+          e.kind === 'keeper' ? 140 : e.kind === 'archive-record' ? 74 :
+          ['cage-archive', 'archive-restorer'].includes(e.id) ? 93 :
+          e.type === 'boss' && e.family === 'archive' ? 102 : PrototypeVisuals.height(e),
         rescued = !!game.s.rescued[e.family];
       return PrototypeSprites
         ? PrototypeSprites.height(e, game.regionIndex(), rescued, fallback)
@@ -1140,7 +1161,8 @@
       if (littlePlant) { rx = 7; ry = 2; }
       // The farmyard painter now supplies small contact at actual posts and
       // timbers. Generic entity-sized bubbles would double those contacts.
-      const selfGrounded = String(e.greenwoodFacility || '').startsWith('thorn-');
+      const selfGrounded = e.picket || ["sleep-roll","lean-to","highland-wall","crown-wall"].includes(e.structure) || ["supply-entrance","lookout","entrance"].includes(e.id) || e.structure==="stonewall" || e.span || e.tower || e.structure==="highland-stone-house" || e.id === 'archive-ledger' || e.archiveArt || e.furnishingZone || e.roostWall || String(e.greenwoodFacility || '').startsWith('thorn-') ||
+        (e.stronghold === 'raider-drill-redoubt' && e.structure === 'stockade');
       const treasuryServiceProp = /^stronghold-treasury-yard-prop-/.test(String(e.id || ''));
       if (treasuryServiceProp) { rx = 11; ry = 3; }
       rx *= scale;
@@ -1149,7 +1171,7 @@
       // cannot remain at full daylight strength beneath moonlight/lanterns.
       // Reading the existing daylight phase adds no saved state or new clock.
       const darkness = !game.isDungeon?.() ? game.daylightPhase?.().darkness || 0 : 0;
-      const shadowOpacity = Math.round(16 * (e.greenwoodWall || flatGround || selfGrounded ? 0 :
+      const shadowOpacity = Math.round(16 * (e.greenwoodWall || e.marchSpan || e.marchRail || flatGround || selfGrounded ? 0 :
         treasuryServiceProp ? 0.42 : littlePlant ? 0.30 : 1) *
         (1 - 0.72 * darkness)) / 16;
       const type = e.renderKind,
@@ -1177,6 +1199,7 @@
       return { rx, ry, marker, shadowOpacity };
     }
     function entityShadow(e, p) {
+      if(e.watchExit)return;
       const { rx, ry, shadowOpacity } = groundPresentation(e);
       if (shadowOpacity <= 0) return;
       ctx.save();
@@ -1265,6 +1288,7 @@
       } else if (renderKind === 'ally') {
         const preparing = game._companionCharges?.get(e.id);
         if (preparing) {
+          const fraction = Math.max(0, Math.min(1, game.partyChargeProgress(preparing.unit)));
           if (e.type === 'pet') {
             const target = game.zone().enemies.find((u) => u.id === preparing.targetId),
               def = game.petSkillDefinition(e, 2);
@@ -1283,11 +1307,12 @@
                   y: target.y,
                   fromX: e.x,
                   fromY: e.y,
-                  life: 1 - game.partyChargeProgress(e),
+                  life: 1 - fraction,
                   max: 1,
                 },
                 { reduced: reducedMotion(), optimized: skillEffectsOptimized() },
               );
+              ctx.globalAlpha *= PrototypeCombatVisuals.warningOpacity(1 - fraction, 1);
               drawPetSkillGeometry({
                 ...def,
                 x: target.x,
@@ -1300,7 +1325,6 @@
               ctx.restore();
             }
           }
-          const fraction = Math.max(0, Math.min(1, game.partyChargeProgress(preparing.unit)));
           const cy = y - 9;
           ctx.fillStyle = '#07100ddd';
           ctx.fillRect(left - 2, cy - 2, w + 4, 7);
@@ -1720,6 +1744,7 @@
       ) {
         effectRecorder?.sceneReset(visualFx);
         visualFx = [];
+        bowRelease = null;
         criticalCues = [];
         blockCues = [];
         visualScene = { game, zone: game.zoneId, deaths: game.s.statistics.deaths };
@@ -1728,6 +1753,8 @@
       effectRecorder?.receipts(events);
       const previous = visualFx;
       visualFx = PrototypeCombatVisuals.queue(events, game, visualFx, effectRecorder);
+      if (game.hero.class === 'ranger' && events.length)
+        bowRelease = visualFx.findLast((f) => f.bowRelease) || null;
       effectRecorder?.filtered(previous, visualFx);
       for (const event of events) {
         if (event.type === 'skillBlocked' && event.target &&
@@ -1797,6 +1824,7 @@
         if (effectRecorder && f.life <= 0) effectRecorder.expiry(f);
       }
       visualFx = visualFx.filter((f) => f.life > 0);
+      if (bowRelease?.life <= 0) bowRelease = null;
       // A cue remains pending until it has actually been painted once.
       // This does not force rendering or add a recurring simulation timer.
       for (const cue of criticalCues) if (cue.drawn) cue.life -= Math.max(0, dt);
@@ -1976,7 +2004,9 @@
             };
           }
           heroArt?.draw(ctx, screen, presented, {
-            facing: f.class === 'paladin' ? actorFacingMemory.get(game.hero)?.side || 1 : 1,
+            facing: f.class === 'paladin' || f.class === 'ranger'
+              ? actorFacingMemory.get(game.hero)?.side || 1 : 1,
+            rangerBody: f.bowRelease ? rangerBodyPosition() : null,
             reduced: reducedMotion(),
             optimized: skillEffectsOptimized(),
             width: canvas.width,
@@ -1994,38 +2024,33 @@
           // A restrained ground-level break/settle, not a teleport spell.
           // Both renderers use this same overlay; no simulation or reset clock
           // depends on whether the effect is drawn (including frame skipping).
-          const dust = (q, arrival) => {
-            ctx.globalAlpha = a * (arrival ? 0.82 : 0.58);
-            ctx.strokeStyle = arrival ? '#d4c5a4' : '#aeb4a0';
-            ctx.lineWidth = arrival ? 1.8 : 1.3;
+          const arrival = f.type === 'resetArrival';
+          if (arrival) PrototypeCombatVisuals.recoveryFeedback(ctx, p, true, grow, a, reducedMotion());
+          // Retain the original departure trace at the former position.
+          const q = arrival ? screen({ x: f.fromX, y: f.fromY }) : p;
+          ctx.globalAlpha = a * 0.58;
+          ctx.strokeStyle = '#aeb4a0';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.ellipse(q.x, q.y + 9, 14 + grow * 8, 5 + grow * 3, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#ded1b4';
+          ctx.lineWidth = 1;
+          for (const side of [-1, 1]) {
+            const drift = reducedMotion() ? 0 : grow * 7;
             ctx.beginPath();
-            ctx.ellipse(
-              q.x,
-              q.y + 9,
-              14 + grow * (arrival ? 13 : 8),
-              5 + grow * 3,
-              0,
-              0,
-              Math.PI * 2,
-            );
+            ctx.moveTo(q.x + side * (7 + drift), q.y - 2 - drift);
+            ctx.lineTo(q.x + side * (11 + drift), q.y - 6 - drift);
             ctx.stroke();
-            ctx.strokeStyle = '#ded1b4';
-            ctx.lineWidth = 1;
-            for (const side of [-1, 1]) {
-              const drift = reducedMotion() ? 0 : grow * 7;
-              ctx.beginPath();
-              ctx.moveTo(q.x + side * (7 + drift), q.y - 2 - drift);
-              ctx.lineTo(q.x + side * (11 + drift), q.y - 6 - drift);
-              ctx.stroke();
-            }
-          };
-          dust(p, f.type === 'resetArrival');
-          if (f.type === 'resetArrival') dust(screen({ x: f.fromX, y: f.fromY }), false);
+          }
         } else if (f.type === 'charmHeritage') {
           PrototypeCombatVisuals.charmHeritage(ctx, screen, f, { reduced: reducedMotion() });
         } else if (f.type === 'petSkill') {
-          if (f.stage !== 'release' && !f.physicalProjectile) drawPetSkillGeometry(f);
-          PrototypeEnemyVfxArt?.petSkill?.(ctx, screen, f, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
+          const outline = f.stage !== 'release' && !f.physicalProjectile;
+          if (outline && f.slot !== 2) drawPetSkillGeometry(f);
+          const painted = PrototypeEnemyVfxArt?.petSkill?.(ctx, screen, f, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
+          // A charged outline must not flash back to full strength on impact.
+          if (outline && f.slot === 2 && !painted) drawPetSkillGeometry(f);
         } else if (f.type === 'ability') {
           PrototypeCombatVisuals.ability(ctx, screen, f);
         } else if (f.type === 'contact') {
@@ -2074,11 +2099,11 @@
                 fromY: caster?.y ?? f.fromY,
               });
             }
+          } else if (f.resource !== 'mana') {
+            PrototypeCombatVisuals.recoveryFeedback(ctx, p, false, grow, a, reducedMotion());
           } else {
-            const mana = f.resource === 'mana',
-              c = mana ? '#9fcfff' : '#a9e7b0';
-            ctx.strokeStyle = c;
-            ctx.fillStyle = c;
+            ctx.strokeStyle = '#9fcfff';
+            ctx.fillStyle = '#9fcfff';
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.ellipse(p.x, p.y + 7, 20 + grow * 13, 8 + grow * 4, 0, 0, Math.PI * 2);
@@ -2093,17 +2118,8 @@
                 y = p.y - 8 - grow * (12 + j * 3) + Math.sin(angle) * 3;
               ctx.globalAlpha = a * 0.75;
               ctx.beginPath();
-              ctx.arc(x, y, mana ? 1.8 : 2.1, 0, Math.PI * 2);
+              ctx.arc(x, y, 1.8, 0, Math.PI * 2);
               ctx.fill();
-              if (!mana && j < 3) {
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(x - 3, y);
-                ctx.lineTo(x + 3, y);
-                ctx.moveTo(x, y - 3);
-                ctx.lineTo(x, y + 3);
-                ctx.stroke();
-              }
             }
           }
         } else if (f.type === 'swing') {
@@ -2558,6 +2574,8 @@
           ? { ambientTime: (PrototypeSprites?.timeMs?.() ?? now()) / 1000 }
           : {}),
       };
+      if (renderKind === 'prop') PrototypeVisuals.furnishProp?.(visual, game.zoneId);
+      if (game.zoneId === 'archive' && renderKind === 'prop') PrototypeVisuals.archiveArt.place(visual);
       const registered = PrototypeSprites?.definitionFor?.(
         visual,
         game.regionIndex(),
@@ -2590,16 +2608,7 @@
     }
     function drawKeeperCage(ctx, e, p) {
       if (e.renderKind === 'npc' && e.kind === 'keeper') {
-        // A roomy iron cage, drawn around the visible captive, not a tiny icon.
-        ctx.strokeStyle = '#d4bea0';
-        ctx.lineWidth = 2.5;
-        ctx.strokeRect(p.x - 55, p.y - 112, 110, 144);
-        for (let x = -44; x <= 44; x += 22) {
-          ctx.beginPath();
-          ctx.moveTo(p.x + x, p.y - 112);
-          ctx.lineTo(p.x + x, p.y + 32);
-          ctx.stroke();
-        }
+        PrototypeVisuals.archiveArt.cage(ctx,p);
       }
     }
     function drawPursuitCue(ctx, e, p) {
@@ -2650,7 +2659,8 @@
               renderKind === 'npc' && e.harbor && e.kind === 'transport'
                 ? Campaign.rules?.harbors?.[game.zoneId]?.vessel
                 : null,
-            p = screen(vessel ? { ...e, ...vessel } : e),
+            archiveVisual = renderKind === 'prop' && game.zoneId === 'archive' ? presentEntity(e, renderKind) : null,
+            p = screen(archiveVisual || (vessel ? { ...e, ...vessel } : e)),
             margin = e.harbor ? Math.max(180, 240 * zoom()) : 180;
           if (
             p.x < -margin ||
@@ -2668,10 +2678,11 @@
             (p.x < -20 || p.x > canvas.width + 20 || p.y < -40 || p.y > canvas.height + 30)
           )
             continue;
-          entities.push(presentEntity(e, renderKind));
+          entities.push(archiveVisual || presentEntity(e, renderKind));
         }
       }
       add(z.props, 'prop');
+      if (game.zoneId === 'archive') add(PrototypeVisuals.archiveArt.extras, 'prop');
       // Authored civic terrain has one fixed, depth-sorted body; no saved duplicate prop.
       if (
         game.s.mode !== 'arena' &&
@@ -2709,7 +2720,7 @@
       add(game.activeLivingParty(), 'ally');
       add([game.hero], 'hero');
       if (z.escort) add([{ ...z.escort, icon: '🧑‍🌾', name: 'Supply escort' }], 'ally');
-      entities.sort((a, b) => a.x + a.y - b.x - b.y);
+      entities.sort((a, b) => a.x + a.y + (a.province?70:a.tower?48:0) - b.x - b.y - (b.province?70:b.tower?48:0));
       stats.entitiesDrawn = entities.length;
       return entities;
     }
@@ -3087,7 +3098,7 @@
         for (const projectile of game.s.projectiles) drawProjectile(projectile);
         drawVisualFx();
         heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
-        heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
+        drawHeroStatuses();
         heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
         PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
@@ -3161,7 +3172,24 @@
             }
         };
         let reused = false;
-        if (cacheGround && !dungeon && !room && groundCache) {
+        const interior = PrototypeVisuals.hasInteriorFloor?.(game.zoneId);
+        if (interior) {
+          // Keep the authored clip on the destination. The cached surface and
+          // direct fallback share world coordinates and exclude actors and walls.
+          const paint = (target, anchor) => {
+            PrototypeVisuals.drawInteriorFloor(target, anchor, game.zoneId, size);
+            stats.floorTilesPainted++;
+          };
+          const cached = cacheGround && groundCache?.draw(ctx, {
+            width: canvas.width,
+            height: canvas.height,
+            origin,
+            scene: z,
+            revision: 'furnished-' + game.zoneId,
+            paint,
+          });
+          if (!cached) paint(ctx, origin);
+        } else if (cacheGround && !dungeon && !room && groundCache) {
           const key = 'terrain:ground:' + ['vale', 'march', 'highlands', 'frontier', 'crown'][i];
           reused = groundCache.draw(ctx, {
             width: canvas.width,
@@ -3176,7 +3204,7 @@
             paint: paintFloor,
           });
         } else groundCache?.clear();
-        for (let x = bounds.x1; x <= bounds.x2; x += 80)
+        if (!interior) for (let x = bounds.x1; x <= bounds.x2; x += 80)
           for (let y = bounds.y1; y <= bounds.y2; y += 80) {
             stats.tileCandidates++;
             const p = screen({ x, y });
@@ -3218,6 +3246,7 @@
             z.crownInheritedDecks || [],
             staticTerrainTimeSeconds,
             omitTerrainMotion,
+            z.props,
           );
         PrototypeVisuals.roads(
           ctx,
@@ -3311,7 +3340,7 @@
           continue;
         const w = worldLabelWidth(name, e);
         const h = namedCompanion(e) ? 20 : 17;
-        const baseY = e.renderKind === 'node' ? anchor.y - 25 : anchor.y - labelHeight(e) - 5;
+        const baseY = e.renderKind === 'node' ? anchor.y - 25 : anchor.y - (e.watchExit?98:labelHeight(e)) - 5;
         let slot = null;
         if (charmedCompanion(e)) {
           // A Charmed nickname stays above the actor, even in a crowd.
@@ -3562,7 +3591,7 @@
       for (const p of game.s.projectiles) drawProjectile(p);
       drawVisualFx();
       heroArt?.musicFields(ctx, screen, game, { reduced: reducedMotion(), optimized: skillEffectsOptimized() });
-      heroArt?.statuses(ctx, screen, game, canvas.width, canvas.height);
+      drawHeroStatuses();
       heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
       PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);

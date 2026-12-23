@@ -36,7 +36,7 @@
       "Cinder Warlord inspects the Frontier on the Ashen Warlord's behalf. He visits roads, work details and occupied settlements, enforcing orders while markets and repair crews continue their work. His Mandatory Overtime can press up to seven nearby workers into a fight. Without workers present, there is no one for him to order forward.",
   };
   const keeperProvinces = {
-    vale: 'My Greenwood records begin with Millhaven, Orchard Hamlet and the working mill, among farms and woodland roads. At the Forest Crypt, the Lifebinder—one of my old companions—oversees the Dark Lord’s unfinished winter residence. He works with skeletons who endure and remain aware, although they are not alive again. Every skeleton retains an identity; some still use their former names and loyalties.',
+    vale: 'My Greenwood records begin with Millhaven, Gardener Hamlet and the working mill, among farms and woodland roads. At the Forest Crypt, the Lifebinder—one of my old companions—oversees the Dark Lord’s unfinished winter residence. He works with skeletons who endure and remain aware, although they are not alive again. Every skeleton retains an identity; some still use their former names and loyalties.',
     highlands:
       "The Dark Lord seized Ironroot's silver-bearing and copper-bearing mountains long ago. Quarry Outpost retains its old name, though its workings now sort the ore sent to Stonecross. Silver and copper move separately under guard; the mint strikes crowns with the Dark Lord's portrait, and the Master of Coin records the wages and shipments. I compare incoming ore with the mint's output. Some residents welcome the reliable work. Others resent Crown ownership. Away from the roads, wolves hunt while Ogre households cook, work stone and gather at their hearths.",
     frontier:
@@ -53,14 +53,14 @@
     return game.petSkillSummary(family, slot, true);
   }
   const enemyHealingText =
-    'Wound a ranged healer and it may spend its next heal on itself. It can treat one target within 400 units every 7s. In combat, it looks for ordinary monsters below 60% HP and leaders below 70%. It checks healing Ringleaders first, then bosses, captains, other Ringleaders and ordinary troops. Over 5 seconds, ordinary monsters and Ringleaders recover all missing HP from the start of treatment. Captains recover half their missing HP. Bosses recover 5% of maximum HP, adjusted for the healer’s strength. Ranged Ringleaders also heal wounded allies and themselves within 400 units for 10% of each recipient’s maximum HP over 5 seconds, every 8s. A boss at 90% HP can already trigger this group heal. Hybrids keep their own recovery. Captains and bosses have separate abilities.';
+    'Wound a ranged healer and it may spend its next heal on itself. It can treat one target within 400 units every 7s. In combat, it looks for ordinary monsters below 60% HP and leaders below 70%. It checks healing Ringleaders first, then bosses, captains, other Ringleaders and ordinary troops. Over 5 seconds, ordinary monsters and Ringleaders recover 75% of the HP they were missing when treatment began. Captains recover half their missing HP. Bosses recover 5% of maximum HP, adjusted for the healer’s strength. Ranged Ringleaders also heal wounded allies and themselves within 400 units for 10% of each recipient’s maximum HP over 5 seconds, every 8s. A boss at 90% HP can already trigger this group heal. Hybrids keep their own recovery. Captains and bosses have separate abilities.';
   function conditionTopics(R) {
     const percent = (value) => Math.round(value * 10000) / 100,
       charge = R.chargedSkills;
     return [
       [
         'Skill Block',
-        'A skill can reach its target and still be blocked. A blocked hit deals no damage and applies no effects caused by that hit. Each target in an area attack checks separately. Critical skill hits cannot be blocked.',
+        'A skill can reach its target and still be blocked. Blocking reduces damage by 75% and prevents effects from that hit. A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. Critical skill hits cannot be blocked.',
         'Hostile enemies block ordinary eligible skills: ' +
           percent(R.skillBlock.enemySingle) + '% against one target, or ' +
           percent(R.skillBlock.enemyArea) + '% per target in an area attack.\n' +
@@ -82,7 +82,7 @@
           percent(R.skillBlock.companionSingle) + '% single-target and ' +
           percent(R.skillBlock.companionArea) +
           '% area per defender, including enemy Rogue maneuvers. The hero has no general Skill Block.\n' +
-          'Basic automatic attacks and combo finishers cannot be blocked; actual critical skill impacts bypass Skill Block. Each legal area target checks separately; a block cancels only that impact’s damage and linked effects. Blocking Arcane Chain or Chainstorm redirects the remaining reachable hits to the blocker without another block roll. Casting still spends its cooldown even if all targets block.\n' +
+          'Skill Block excludes basics, combo finishers and critical hits. The Paladin separately blocks noncritical melee and ranged basic attacks at 20% at level 1, gaining 1 percentage point per level. A block prevents 75% of damage and linked effects. A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. A block reduces that impact’s damage by 75% and prevents its linked effects. Blocking Arcane Chain or Chainstorm redirects the remaining reachable hits to the blocker without another block roll. Casting still spends its cooldown even if all targets block.\n' +
           'Obstructed aim, misses, physical dodges, armor, wards and immunity are different from Skill Block.',
       ],
       [
@@ -170,9 +170,14 @@
         'Judgment and Grand Judgment redirect new ordinary and eligible offensive special target choices while the Paladin is alive, reachable and visible. Boss taunt lasts 3 seconds for Judgment or 4 for Grand Judgment at every rank. Committed attacks, victim-specific mechanics and fixed patterns keep their native rules; area damage, phases, terrain and arena limits remain.',
       ],
       [
-        'Haste and Companion Rally',
-        'Haste speeds your movement; Rally speeds nearby companions’ movement and ordinary attacks, not their specials.',
-        'Earth Surge gives the Mage 25% movement haste on a hit. Ranger Skill 4 tap gives 25% hero movement haste. Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown. Rally raises companion movement 15–19% and ordinary attack speed 8–12% by rank. It does not accelerate special preparation, special/healing cooldowns or grant a dash. Dizzy still slows movement and recovery.',
+        'Armorbreaker',
+        'Armorbreaker pierces one enemy and reduces its armor for the whole company, including pets. Repeated hits refresh the duration. The reduction never stacks.',
+        'The split shield marks reduced armor. Captains and bosses lose the same percentage. Call Companion Rally to focus attacks while the shield is split. Shots that already ignore armor gain no extra damage.',
+      ],
+      [
+        'Shadow Step and Companion Rally',
+        'Leave a decoy and move faster. Rally speeds up your companions and directs them to your current target.',
+        'Shadow Step grants 30% movement for 4–5.75 s and leaves a stationary decoy for 1.5–3.25 s. Enemies targeting you attack it instead. Existing attacks and area damage remain dangerous. Only bosses and captains you hit with a manual attack skill see through it. Basic shots, Resonant Shot, automatic Hawk and allies preserve the deception. Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown. Rally reaches 350–490 units and grants 15–27% movement and 8–20% basic attack speed for 4–5.4 s. Allies follow your manual or automatic target as it changes. Without one they fight normally. Healing and survival take priority. It does not accelerate special preparation, special/healing cooldowns or grant a dash. Slow still reduces movement and recovery independently.',
       ],
       [
         'Shields, wards and immunity',
@@ -451,7 +456,7 @@
             ' living summoned ally, with the next summoning not yet ready. Thornfang, Ashen Warlord, Dark Lord and Dreadmaw can also act cunningly under that same summon condition.\n\n' +
             'A retreat seeks reachable allies within ' +
             tactics.awarenessRadius +
-            ' paces; one ally is enough. Continued pursuit can lead to another local retreat and more allies. The foe takes half damage while preparing to withdraw, withdrawing or making a tactical escape; that protection ends when it settles or abandons the retreat.\n\n' +
+            ' paces; one ally is enough. Continued pursuit can lead to another local retreat and more allies. Fleeing enemies can use their 1.2-second pursuit burst. Slow or Dizzy halves their speed even during the burst. The foe takes half damage while preparing to withdraw, withdrawing or making a tactical escape; that protection ends when it settles or abandons the retreat.\n\n' +
             'Ringleaders, captains and bosses have distinct basic maneuvers and stronger situational tricks. Watch the cast progress while they move: these are choices, not an automatic pair of attacks. Some commanders rally living troops or refill nearby defeated guard posts; their usual summoned creatures remain separate.',
         ],
       ],
@@ -513,7 +518,7 @@
     // The Adventure → Hero Skills menu is the primary quick reference.
     const skills = {
       paladin: {
-        1: 'You learned to handle your sword before these specialists were freed. Ordinary blows flow automatically; tap Radiant Strike for a focused holy shot that inflicts Concussion on eligible contact, or hold Radiant Cross for two cross-shaped pulses. The cross approaches the selected or nearest eligible enemy if needed, and releases in reach; manual movement cancels the approach. With no eligible enemy, it spends no cooldown. Both techniques improve with the same rank but recover independently.',
+        1: 'You learned to handle your sword before these specialists were freed. Ordinary blows flow automatically; tap Radiant Strike for a focused holy shot that inflicts Concussion on eligible contact, or hold Radiant Cross for two cross-shaped pulses. A block stops only that arm for that pulse. The cross approaches the selected or nearest eligible enemy if needed, and releases in reach; manual movement cancels the approach. With no eligible enemy, it spends no cooldown. Both techniques improve with the same rank but recover independently.',
         2: 'Tap Sundering Strike: hit and weaken one enemy. Charge Holy Cleave: weaken a frontal group.',
         3: 'Tap Shield Stance: guard for 8s; basic attacks stop and other damage drops. Shorten new Slow and Dizzy effects and the delay from Dizzy by 35%–70%; existing effects stay. Tap again to lower. Charge Shield Bash: push nearby enemies.',
         4: 'Tap Judgment: a dodgeable holy shot taunts one foe for 4–7.5s (6s recovery). Charge Grand Judgment: group taunt for 6–13s (10s recovery). Boss taunts are fixed at 3s and 4s respectively. Independent recovery; new eligible boss specials can aim at the Paladin, while committed and fixed mechanics retain their rules.',
@@ -523,7 +528,7 @@
         8: 'Tap Sanctuary Oath: heal self 15%–22% and nearby companions 8%–15% over 3s; ward 20%–30.5%, status resistance 20%–41% for 5–8.5s. Charge Last Bastion: heal self 20%–30.5% and companions 12%–22.5% over 5s; ward 30%–44%, status resistance 30%–58% for 7–12.25s; shorten existing Slow, Dizzy and Concussion once. Separate cooldowns (14s/20s). Both heals continue together even after leaving range. No immunity or cooldown-debt refund.',
       },
       mage: {
-        1: 'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike every foe along a broad, obstacle-limited line.',
+        1: 'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike foes in a broad line until an obstacle or a block stops it.',
         2:
           'Tap Frost Bolt: damage and slow one foe for ' +
           slowDuration(R.heroTactics.mage.frostBolt.slow) +
@@ -538,18 +543,18 @@
         4: 'Tap Arcane Fracture: a dodgeable bolt damages and increases incoming damage to one foe. Charge Arcane Rupture: group vulnerability. Both recover independently and stack with Cataclysm.',
         5: 'Tap Implosion: damage up to 6 enemies around the target, then pull them together. Charge Force Wave: push up to 8 enemies away from the Mage. Both can cause Concussion and recover independently.',
         6: 'Tap Earth Surge: dash to the foe and gain 25% Haste on hit. The target and foes in a 90° cone extending 120 units behind it take full damage, interruption and Weaken. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.',
-        7: 'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Inside Waterball, Razor Current and Abyssal Torrent inflict Dizzy. Each stack slows recovery and adds time to recovering attacks. At six stacks, further hits only refresh the duration. The two spells recover independently. Each jump seeks the nearest new enemy in clear sight of the previous one. A block negates that hit. The blocker takes the hits meant for other reachable enemies.',
+        7: 'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Inside Waterball, Razor Current and Abyssal Torrent inflict Dizzy. Each stack slows recovery and adds time to recovering attacks. At six stacks, further hits only refresh the duration. The two spells recover independently. Each jump seeks the nearest new enemy in clear sight of the previous one. A block reduces that hit’s damage by 75% and stops its effects. The blocker takes the hits meant for other reachable enemies.',
         8: 'Tap Waterball: take 40–61% less damage for 5–8.5s while moving and attacking. Damage and Concussion cannot interrupt preparation. Water jets apply Dizzy per hit, including intercepted hits. Charge Arcane Cataclysm: hit up to 7 foes with brief 25–39% vulnerability.',
       },
       ranger: {
-        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. Hawk Interception reacts automatically to eligible tactical retreats when ready, or hold to launch manually. A successful catch can stop an active retreat; protected returns remain exempt.',
-        2: 'Tap Pinning Shot: two slowing arrows. Charge Pinning Volley: slow enemies along a line.',
-        3: 'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.',
-        4: 'Tap Movement Haste: move 25% faster. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.',
-        5: 'Tap: hit up to 6 nearby enemies. Charge Arrow Rain: fire stronger slowing arrows at up to 8.',
-        6: 'Tap Repelling Shot: push one enemy with an arrow. Charge Repelling Volley: three arrows and a stronger final push; no haste.',
-        7: 'Tap Piercing Arrow: one guard-piercing strike. Charge: stronger piercing strike plus slow.',
-        8: 'Tap Hunter’s Salvo: arrows at up to 3 foes. Charge Grand Hunt: two arrows each at up to 5. Extra arrow against a lone foe; no piercing.',
+        1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Abduction blocks new healing from allies and stops the enemy from receiving or granting leader auras. Recasting requires new targets. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
+        2: 'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Hold for Arrow Volley. It leads each foe and shares arrows evenly, starting with your target and then the nearest enemies. Up to three arrows each. Independent cooldown.',
+        3: 'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second. Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready. One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.',
+        4: 'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Hold for Companion Rally. Nearby allies follow your target, move 15–27% faster and use basic attacks 8–20% faster for 4–5.4 s.',
+        5: 'Tap Heartseeker. Damage peaks at 20% HP or less. Damage and healing already applied count even while the HP bar is moving. Hold for Arrow Rain. It strikes over obstacles around your release point. Arrows hit whoever stands where they land. Each enemy can take one hit and one Slow stack per cast. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.',
+        6: 'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently. Repelling Shot also causes Concussion.',
+        7: 'Tap Piercing Arrow. The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. The arrow ignores armor. Obstacles and successful blocks stop it. A blocker takes 25% of the damage for that hit. Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for Armorbreaker. One piercing hit reduces armor by 30–65% for 4–5.4 s. The whole company benefits.',
+        8: 'Each automatic arrow that hits calls nearby allies to take turns attacking the same foe. Echoes of Life shares part of the HP actually restored by Field Treatment, including lingering ticks, with other wounded allies free of primary treatment. Party Heal does not echo. Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery. Last Breath saves you and each nearby ally once at 1 HP, even when fighting alone. It restores a share of maximum HP over 3 s after any current treatment. You can still take damage.',
       },
       rogue: {
         1: "The Rogue's automatic bell strikes can Charm eligible monsters before damage. Tap Ding and Sting to harm nearby foes and strengthen allied basics; charge Raise a Racket for a wider performance.",
@@ -596,14 +601,14 @@
               8: 'Waterball / Arcane Cataclysm',
             },
             ranger: {
-              1: 'Rapid Arrows / Hawk Interception',
-              2: 'Pinning Shot',
-              3: 'Self-Heal / Party Heal',
-              4: 'Movement Haste / Rally',
-              5: 'Arrow Volley / Arrow Rain',
-              6: 'Repelling Shot / Volley',
-              7: 'Piercing Arrow',
-              8: 'Hunter’s Salvo / Grand Hunt',
+              1: 'Silver Thread / Hawk Interception',
+              2: 'Shadow Pin / Arrow Volley',
+              3: 'Field Treatment / Party Heal',
+              4: 'Shadow Step / Companion Rally',
+              5: 'Heartseeker / Arrow Rain',
+              6: 'Repelling Shot / Vaulting Shot',
+              7: 'Piercing Arrow / Armorbreaker',
+              8: 'The Last Lesson / Countermand',
             },
             rogue: {
               1: "Ding and Sting / Raise a Racket",
@@ -625,6 +630,22 @@
               : '',
             ...skills[game.hero.class],
           };
+        if (game.hero.class === 'ranger') {
+          const ref = typeof PrototypeSkillReference !== 'undefined'
+            ? PrototypeSkillReference : require('./skill-reference.js');
+          const info = ref.describe(game, slot, rank);
+          const figures = (form) => form.metrics.map(metric =>
+            metric.label + ': ' + ref.value(metric)).join(' · ');
+          return [
+            'Skill ' + slot + ' · ' + labels.ranger[slot],
+            effects[slot],
+            'Your ranger · Rank ' + rank + (game.hero.skills[slot - 1] ? '' : ' (not learned)') +
+              (info.auto ? '\nAutomatic basics: ' + figures(info.auto) : '') +
+              '\nTap: ' + figures(info.tap) + '\nCharged: ' + figures(info.charge) +
+              (info.auto ? '\nCombo resets after ' + R.basicAttackCombo.resetSeconds +
+                ' seconds without a compatible target.' : ''),
+          ];
+        }
         return [
           'Skill ' + slot + ' · ' + (labels[game.hero.class]?.[slot] || title),
           effects[slot],
@@ -734,7 +755,7 @@
           ]),
         [
           'Shared lessons and equipment',
-          'Shared Training passes discipline bonuses and innate stat growth to companions: Paladin health and armor effectiveness, Mage damage, Ranger speed and special cooldown reduction, and Rogue critical chance. In Succession, fallen classes contribute at the current hero’s level, to companions only. Shared Strength passes other health and damage bonuses, plus armor and reforges. Each lesson passes more as its rank rises.',
+          'Shared Training passes discipline bonuses and innate stat growth to companions: Paladin health and armor effectiveness, Paladin basic block for melee companions only (base chance plus growth), Mage damage, Ranger speed and special cooldown reduction, and Rogue critical chance. In Succession, fallen classes contribute at the current hero’s level, to companions only. Shared Strength passes other health and damage bonuses, plus armor and reforges. Each lesson passes more as its rank rises.',
           Object.entries(R.expeditionSupportSkills)
             .map(
               ([id, def]) =>
@@ -754,7 +775,7 @@
         ],
         [
           'A Ranger’s care',
-          'Healers prioritize critical injuries below 30% HP, with the hero first within each urgency tier. A second Heal is allowed only when existing restoration cannot reach the patient’s combat threshold; never more than two. Manual Heal favors the hero. Recall brings companions back to your side; Barracks recovery brings back the fallen.' +
+          'Healers prioritize critical injuries below 30% HP, with the hero first within each urgency tier. One primary treatment at a time per patient. Lingering ticks allow a new treatment. Fallen allies cannot be revived. Recall brings companions back to your side; Barracks recovery brings back the fallen.' +
             (mana ? ' Rangers can also restore your mana.' : ''),
           'Automatic combat healing: hero below 70% HP, companions below 60%. Heal Rank ' +
             game.rangerSupportRank('health') +
@@ -1081,8 +1102,8 @@
     'Monsters after dark': 'Monstruos después del anochecer',
     'At night, wild monsters have more health, strike harder and fight faster. Legally Charmed monsters and unlocked boss pets keep that natural strength after recruitment, even while resting. The bonuses fade at dawn; ordinary Soldiers, Archers and heroes do not inherit them.':
       'De noche, los monstruos salvajes tienen más salud, causan más daño y combaten más rápido. Los monstruos encantados legítimamente y las mascotas de jefes conservan esa fuerza natural tras unirse a tu compañía, incluso en reserva. Las bonificaciones desaparecen al amanecer; los soldados, arqueros y héroes no las heredan.',
-    'A skill can reach its target and still be blocked. A blocked hit deals no damage and applies no effects caused by that hit. Each target in an area attack checks separately. Critical skill hits cannot be blocked.':
-      'Una habilidad puede alcanzar a su objetivo y aun así ser bloqueada. Un impacto bloqueado no causa daño ni aplica efectos ligados a ese impacto. Cada objetivo de un ataque de área puede bloquearlo por separado. Los impactos críticos de habilidades no se pueden bloquear.',
+    'A skill can reach its target and still be blocked. Blocking reduces damage by 75% and prevents effects from that hit. A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. Critical skill hits cannot be blocked.':
+      'Una habilidad puede alcanzar a su objetivo y aun así ser bloqueada. El bloqueo reduce el daño un 75 % e impide los efectos de ese impacto. Un bloqueo detiene un ataque en línea recta o una embestida. En un cono o círculo, solo protege a quien bloquea. Los impactos críticos de habilidades no se pueden bloquear.',
     'A wounded or outmatched foe may use rogue tactics: withdraw toward allies, slow a pursuer, shove attackers away or rally defenders. Chase blindly and you may gather a larger fight. Ordinary foes still show their marked Rogue warning. Guardians, ringleaders, captains and bosses instead show a moving cast bar: use real cover, or break pursuit if they draw in more enemies. Goblin dust breaks direct targeting, but area attacks can still reach the goblin.':
       'Un enemigo herido o superado puede recurrir a tácticas de retirada: buscar aliados, ralentizar a quien lo persigue, empujar a sus atacantes o reunir defensores. Perseguirlo sin cuidado puede atraer a más enemigos. Los adversarios comunes conservan su aviso marcado de táctica rebelde; guardianes, cabecillas, capitanes y jefes muestran una barra de preparación mientras se mueven. Busca cobertura real o rompe la persecución si llaman refuerzos. El polvo goblin impide fijar un objetivo directamente, pero los ataques de área pueden alcanzarlo.',
     'The Lifebinder and I were recruited from the Barracks too. Our disciplines belonged to different companion classes from the Soldiers and Rangers who enlist there today. You have not yet studied those disciplines.':
@@ -1111,15 +1132,15 @@
     "Bad Bell Day / Last Laugh": "Bad Bell Day / Last Laugh",
     'Radiant Strike / Radiant Cross': 'Golpe radiante / Cruz radiante',
     'Arcane Beam / Wide Arcane Beam': 'Rayo arcano / Rayo arcano amplio',
-    'Rapid Arrows / Hawk Interception': 'Flechas rápidas / Intercepción del halcón',
+    'Silver Thread / Hawk Interception': 'Hilo de plata / Intercepción del halcón',
     'Automatic attacks build a same-target three-hit combo and finishing splash. Tap is an immediate focused attack. Charging uses the longer class technique, but Tap returns after its shorter cooldown; using Tap never extends Charged.':
       'Los ataques automáticos forman un combo de tres golpes al mismo objetivo y daño de área final. Tocar ejecuta una técnica inmediata. La versión cargada tiene una recuperación más larga, pero la normal vuelve antes y usarla no retrasa la cargada.',
-    'You learned to handle your sword before these specialists were freed. Ordinary blows flow automatically; tap Radiant Strike for a focused holy shot that inflicts Concussion on eligible contact, or hold Radiant Cross for two cross-shaped pulses. The cross approaches the selected or nearest eligible enemy if needed, and releases in reach; manual movement cancels the approach. With no eligible enemy, it spends no cooldown. Both techniques improve with the same rank but recover independently.':
-      'Aprendiste a manejar la espada antes de rescatar a estos especialistas. Los golpes básicos son automáticos; toca Golpe radiante para un disparo sagrado que inflige Conmoción al impactar a un enemigo elegible, o mantén Cruz radiante para dos pulsos en forma de cruz. La cruz se acerca al enemigo elegible seleccionado o más cercano si es necesario y se lanza al estar al alcance; el movimiento manual cancela el acercamiento. Sin un enemigo elegible, no consume su recarga. Ambas técnicas mejoran con el mismo rango, pero se recargan de forma independiente.',
-    'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike every foe along a broad, obstacle-limited line.':
-      'Veo que ya conoces los fundamentos del combate arcano. Los ataques automáticos forman una secuencia de tres golpes; toca Rayo arcano para concentrarte en un enemigo o mantén Rayo arcano amplio para alcanzar a todos los enemigos en una línea ancha limitada por obstáculos.',
-    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. Tap Rapid Arrows for three focused shots. Hawk Interception reacts automatically to eligible tactical retreats when ready, or hold to launch manually. A successful catch can stop an active retreat; protected returns remain exempt.':
-      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Toca Flechas rápidas para tres disparos. Intercepción del halcón reacciona automáticamente a retiradas tácticas válidas cuando está lista, o mantén para lanzarla manualmente. Un contacto exitoso puede interrumpir una retirada activa; los retornos protegidos quedan excluidos.',
+    'You learned to handle your sword before these specialists were freed. Ordinary blows flow automatically; tap Radiant Strike for a focused holy shot that inflicts Concussion on eligible contact, or hold Radiant Cross for two cross-shaped pulses. A block stops only that arm for that pulse. The cross approaches the selected or nearest eligible enemy if needed, and releases in reach; manual movement cancels the approach. With no eligible enemy, it spends no cooldown. Both techniques improve with the same rank but recover independently.':
+      'Aprendiste a manejar la espada antes de rescatar a estos especialistas. Los golpes básicos son automáticos; toca Golpe radiante para un disparo sagrado que inflige Conmoción al impactar a un enemigo elegible, o mantén Cruz radiante para dos pulsos en forma de cruz. Un bloqueo solo detiene ese brazo durante ese pulso. La cruz se acerca al enemigo elegible seleccionado o más cercano si es necesario y se lanza al estar al alcance; el movimiento manual cancela el acercamiento. Sin un enemigo elegible, no consume su recarga. Ambas técnicas mejoran con el mismo rango, pero se recargan de forma independiente.',
+    'I see you already know the fundamentals of arcane combat. Your automatic attacks form a three-beat sequence; tap Arcane Beam to focus on one enemy, or hold Wide Arcane Beam to strike foes in a broad line until an obstacle or a block stops it.':
+      'Veo que ya conoces los fundamentos del combate arcano. Los ataques automáticos forman una secuencia de tres golpes; toca Rayo arcano para concentrarte en un enemigo o mantén Rayo arcano amplio para alcanzar a los enemigos en una línea ancha hasta que un obstáculo o un bloqueo detenga el rayo.',
+    'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Abduction blocks new healing from allies and stops the enemy from receiving or granting leader auras. Recasting requires new targets. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.':
+      'Un explorador no necesita un instructor rescatado para la primera lección: sus flechas atacan automáticamente en combate. Contra un mismo objetivo, la tercera flecha automática activa Disparo resonante al impactar e inflige un 55% del daño básico a otros enemigos alrededor del impacto. Hilo de plata ata a enemigos cercanos. Secuestro bloquea nuevas curas de aliados e impide recibir u otorgar auras de liderazgo. Para repetir la habilidad necesitas otros objetivos. Prioriza a los sanadores, luego a los líderes y después a los más próximos. Solo tú puedes acortar el hilo al acercarte. Al tirar pierdes los aumentos temporales de velocidad. Tirar del Stone Colossus rompe su hilo al instante. Los demás hilos se rompen tras 0,35 s de arrastre obstruido. Cada uso exitoso añade un nivel de Cansancio. El siguiente vínculo dura 3 s con un nivel o 1 s con dos. Sal del combate o pasa 12 s sin atar a nadie para recuperarte. El halcón intercepta retiradas y ataca a quien lance una curación. Mantén para elegir un enemigo. Un impacto puede detener la retirada. Los ataques manuales y contra sanadores causan Mareo. Cada modo inicia su propia recarga base de 5 s al despegar, incluso si bloquean el ataque. El halcón sobrevuela obstáculos en ambos sentidos y debe regresar antes de salir de nuevo.',
     'Automatic basics: ': 'Ataques básicos automáticos: ',
     'Tap: ': 'Normal: ',
     'Charged: ': 'Cargada: ',
@@ -1138,6 +1159,12 @@
     "Your / companion basic-hit bonus": "Bonificación a los golpes básicos del personaje y los compañeros",
     "Your / companion boon duration": "Duración del refuerzo propio y de los compañeros",
     'Combo damage': 'Daño del combo',
+    'Arrow impact': 'Impacto de la flecha',
+    'Damage per snapped thread': 'Daño por hilo roto',
+    'Binding duration when rested': 'Duración sin cansancio',
+    'Maximum bound enemies': 'Máximo de enemigos atados',
+    'Secondary binding radius': 'Radio de vínculos secundarios',
+    'Resonant Shot radius': 'Radio de Disparo resonante',
     'Third-hit splash': 'Daño de área del tercer golpe',
     'Third-hit splash reach': 'Alcance de área del tercer golpe',
     'Third-hit cleave angle': 'Ángulo de barrido del tercer golpe',
@@ -1145,8 +1172,16 @@
     'Damage per pulse': 'Daño por pulso',
     'Damage per enemy': 'Daño por enemigo',
     'Initial target range': 'Alcance inicial',
+    'Shadow Pin / Arrow Volley': 'Sombra clavada / Descarga de flechas',
+    'Shadow Step / Companion Rally': 'Paso sombrío / Arenga',
+    'Piercing Arrow / Armorbreaker': 'Flecha perforante / Rompearmaduras',
+    'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.':
+      'Toca para empujar a un enemigo con Disparo repulsivo. Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado.',
     'Maximum flight path': 'Distancia máxima del halcón',
+    'Flight speed (units/s)': 'Velocidad de vuelo (unidades/s)',
     'Flight lifetime': 'Duración del vuelo',
+    'Dizzy stacks': 'Acumulaciones de Mareo',
+    'Dizzy duration': 'Duración del Mareo',
     'Retreat lockout': 'Bloqueo de retirada',
     Pulses: 'Pulsos',
     Width: 'Anchura',
@@ -1215,11 +1250,14 @@
     Wither: 'Marchitamiento',
     Concussion: 'Conmoción',
     Taunt: 'Provocación',
-    'Haste and Companion Rally': 'Celeridad y arenga de compañeros',
+    'Armorbreaker': 'Rompearmaduras',
+    'Armorbreaker pierces one enemy and reduces its armor for the whole company, including pets. Repeated hits refresh the duration. The reduction never stacks.': 'Rompearmaduras perfora las defensas de un enemigo y reduce su armadura para toda la compañía, incluidas las mascotas. Cada nuevo impacto renueva la duración sin acumular la reducción.',
+    'The split shield marks reduced armor. Captains and bosses lose the same percentage. Call Companion Rally to focus attacks while the shield is split. Shots that already ignore armor gain no extra damage.': 'El escudo partido indica que la armadura se ha reducido. Los capitanes y jefes pierden el mismo porcentaje. Usa Arenga para concentrar los ataques mientras dure el efecto. Los disparos que ya ignoran la armadura no infligen daño adicional.',
+    'Shadow Step and Companion Rally': 'Paso sombrío y Arenga',
     'Shields, wards and immunity': 'Escudos, protecciones e inmunidad',
     'Dust and displacement': 'Polvo y desplazamiento',
     [enemyHealingText]:
-      'Si hieres a un sanador que ataca a distancia, puede que use la próxima curación en sí mismo. Cada 7 s puede curar a uno solo en un radio de 400 unidades. En combate busca monstruos comunes con menos del 60 % de sus PV y líderes con menos del 70 %. Da prioridad a los cabecillas que curan, seguidos de los jefes, los capitanes, los demás cabecillas y las tropas comunes. En 5 segundos, los monstruos comunes y los cabecillas recuperan todos los PV que les faltaban al inicio de la curación. Los capitanes recuperan la mitad de los PV perdidos y los jefes un 5 % de sus PV máximos, ajustado según la fuerza del sanador. Cada 8 s, los cabecillas que atacan a distancia también pueden curarse a sí mismos y a sus aliados heridos en un radio de 400 unidades. Cada uno recupera el 10 % de sus PV máximos en 5 segundos. Basta con que un jefe baje al 90 % de sus PV para que se active esa curación de grupo. Los híbridos conservan su propia recuperación. Los capitanes y los jefes tienen habilidades propias.',
+      'Si hieres a un sanador que ataca a distancia, puede que use la próxima curación en sí mismo. Cada 7 s puede curar a uno solo en un radio de 400 unidades. En combate busca monstruos comunes con menos del 60 % de sus PV y líderes con menos del 70 %. Da prioridad a los cabecillas que curan, seguidos de los jefes, los capitanes, los demás cabecillas y las tropas comunes. En 5 segundos, los monstruos comunes y los cabecillas recuperan el 75 % de los PV que les faltaban al inicio de la curación. Los capitanes recuperan la mitad de los PV perdidos y los jefes un 5 % de sus PV máximos, ajustado según la fuerza del sanador. Cada 8 s, los cabecillas que atacan a distancia también pueden curarse a sí mismos y a sus aliados heridos en un radio de 400 unidades. Cada uno recupera el 10 % de sus PV máximos en 5 segundos. Basta con que un jefe baje al 90 % de sus PV para que se active esa curación de grupo. Los híbridos conservan su propia recuperación. Los capitanes y los jefes tienen habilidades propias.',
     'Healing in battle': 'Curación en combate',
     'Steel, wounds and armor': 'Acero, heridas y armadura',
     'Why a great volley loses force': 'Por qué una gran descarga pierde fuerza',
@@ -1285,8 +1323,8 @@
       'Debilitar reduce el daño que infliges y la curación que proporcionas; Fractura aumenta el daño recibido.',
     'Judgment draws ordinary attacks and newly selected offensive specials toward the Paladin when eligible.':
       'Juicio atrae hacia el paladín los ataques ordinarios y los nuevos especiales ofensivos cuando son elegibles.',
-    'Haste speeds your movement; Rally speeds nearby companions’ movement and ordinary attacks, not their specials.':
-      'Celeridad acelera tu movimiento; Arenga acelera el movimiento y los ataques normales de los compañeros cercanos, no sus habilidades especiales.',
+    'Leave a decoy and move faster. Rally speeds up your companions and directs them to your current target.':
+      'Deja un señuelo y muévete más rápido. Arenga acelera a tus compañeros y los dirige hacia tu objetivo actual.',
     'Shields and wards reduce damage; immunity blocks hits. Paladin protection is not invulnerability.':
       'Los escudos y las protecciones reducen el daño; la inmunidad bloquea los impactos. La protección del paladín no es invulnerabilidad.',
     'Goblin dust blocks direct targeting; area attacks still work. Knockback can cause Concussion and terrain impact damage.':
@@ -1297,10 +1335,10 @@
       'En el rango 4 de Expedición, las tropas mejoran sus técnicas: los soldados se protegen tras un Golpe de Poder acertado y los exploradores cubren una retirada cercana con Disparo Triple.',
     'Each TRUE boss victory permanently unlocks a miniature companion in Barracks → Company → Boss pet collection. Each pet replaces a normal companion slot; no pet summons or performs labor.':
       'Cada victoria contra un jefe TRUE desbloquea permanentemente un compañero en miniatura en Cuartel → Compañía → Colección de mascotas de jefes. Cada mascota ocupa una plaza normal y no invoca criaturas ni trabaja.',
-    'Shared Training passes discipline bonuses and innate stat growth to companions: Paladin health and armor effectiveness, Mage damage, Ranger speed and special cooldown reduction, and Rogue critical chance. In Succession, fallen classes contribute at the current hero’s level, to companions only. Shared Strength passes other health and damage bonuses, plus armor and reforges. Each lesson passes more as its rank rises.':
-      'Entrenamiento compartido transmite a los compañeros las bonificaciones de disciplina y el crecimiento innato: salud y eficacia de armadura del paladín, daño del mago, velocidad y reducción de recarga del explorador, y probabilidad crítica de la pícara. En Sucesión, las clases caídas contribuyen según el nivel del personaje actual, solo a los compañeros. Fuerza compartida transmite otras bonificaciones de salud y daño, además de armadura y reforjas. Cada mejora aumenta la proporción transmitida.',
-    'Healers prioritize critical injuries below 30% HP, with the hero first within each urgency tier. A second Heal is allowed only when existing restoration cannot reach the patient’s combat threshold; never more than two. Manual Heal favors the hero. Recall brings companions back to your side; Barracks recovery brings back the fallen.':
-      'Los sanadores priorizan heridas críticas por debajo del 30% de salud, con el personaje primero dentro de cada nivel de urgencia. Se permite una segunda Curación solo si la restauración en curso no alcanza el umbral de combate del paciente; nunca más de dos. La curación manual favorece al personaje. Reagrupar acerca a los compañeros; la recuperación del cuartel devuelve a los caídos.',
+    'Shared Training passes discipline bonuses and innate stat growth to companions: Paladin health and armor effectiveness, Paladin basic block for melee companions only (base chance plus growth), Mage damage, Ranger speed and special cooldown reduction, and Rogue critical chance. In Succession, fallen classes contribute at the current hero’s level, to companions only. Shared Strength passes other health and damage bonuses, plus armor and reforges. Each lesson passes more as its rank rises.':
+      'Entrenamiento compartido transmite a los compañeros las bonificaciones de disciplina y el crecimiento innato: salud y eficacia de armadura del paladín, bloqueo de ataques básicos del paladín solo para compañeros cuerpo a cuerpo (probabilidad inicial y aumento por nivel), daño del mago, velocidad y reducción de recarga del explorador, y probabilidad crítica de la pícara. En Sucesión, las clases caídas contribuyen según el nivel del personaje actual, solo a los compañeros. Fuerza compartida transmite otras bonificaciones de salud y daño, además de armadura y reforjas. Cada mejora aumenta la proporción transmitida.',
+    'Healers prioritize critical injuries below 30% HP, with the hero first within each urgency tier. One primary treatment at a time per patient. Lingering ticks allow a new treatment. Fallen allies cannot be revived. Recall brings companions back to your side; Barracks recovery brings back the fallen.':
+      'Los sanadores priorizan heridas críticas por debajo del 30% de salud, con el personaje primero dentro de cada nivel de urgencia. Cada paciente admite un solo tratamiento principal a la vez. Los pulsos posteriores permiten otro tratamiento. No revive a los caídos. Reagrupar acerca a los compañeros; la recuperación del cuartel devuelve a los caídos.',
     ' Rangers can also restore your mana.': ' Los exploradores también pueden restaurar tu maná.',
   });
   // Fixed skill descriptions are technical help rather than author-final lore.
@@ -1332,24 +1370,24 @@
       'Toque: Implosión daña hasta a 6 enemigos alrededor del objetivo y luego los atrae hacia él. Carga: Ola de Fuerza aleja hasta a 8 enemigos de la maga. Ambas pueden causar Conmoción y se recuperan por separado.',
     'Tap Earth Surge: dash to the foe and gain 25% Haste on hit. The target and foes in a 90° cone extending 120 units behind it take full damage, interruption and Weaken. Charge Arcane Compression: strike at close range, inflict Wither and reduce healing.':
       'Toque: Embestida de Tierra te acerca al enemigo y otorga un 25 % de Celeridad al acertar. El objetivo y los enemigos en un cono de 90° de 120 unidades detrás de él reciben daño completo, interrupción y Debilitar. Carga Compresión Arcana: golpea de cerca, causa marchitamiento y reduce la curación.',
-    'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Inside Waterball, Razor Current and Abyssal Torrent inflict Dizzy. Each stack slows recovery and adds time to recovering attacks. At six stacks, further hits only refresh the duration. The two spells recover independently. Each jump seeks the nearest new enemy in clear sight of the previous one. A block negates that hit. The blocker takes the hits meant for other reachable enemies.':
-      'Cadena Arcana alcanza hasta 3 enemigos. Carga Tormenta de Cadenas para alcanzar hasta 5. Dentro de Bola de Agua, Corriente Cortante y Torrente Abisal causan Mareo. Cada acumulación ralentiza la recuperación y añade tiempo a los ataques en recuperación. Tras seis acumulaciones, los golpes solo renuevan la duración. Los dos hechizos se recuperan por separado. Cada salto busca al enemigo nuevo más cercano con línea de visión desde el anterior. El bloqueo anula ese golpe. Quien bloquea recibe los golpes destinados a los demás enemigos al alcance.',
+    'Arcane Chain reaches up to 3 foes. Charge Chainstorm for up to 5. Inside Waterball, Razor Current and Abyssal Torrent inflict Dizzy. Each stack slows recovery and adds time to recovering attacks. At six stacks, further hits only refresh the duration. The two spells recover independently. Each jump seeks the nearest new enemy in clear sight of the previous one. A block reduces that hit’s damage by 75% and stops its effects. The blocker takes the hits meant for other reachable enemies.':
+      'Cadena Arcana alcanza hasta 3 enemigos. Carga Tormenta de Cadenas para alcanzar hasta 5. Dentro de Bola de Agua, Corriente Cortante y Torrente Abisal causan Mareo. Cada acumulación ralentiza la recuperación y añade tiempo a los ataques en recuperación. Tras seis acumulaciones, los golpes solo renuevan la duración. Los dos hechizos se recuperan por separado. Cada salto busca al enemigo nuevo más cercano con línea de visión desde el anterior. El bloqueo reduce un 75 % el daño de ese golpe e impide sus efectos. Quien bloquea recibe los golpes destinados a los demás enemigos al alcance.',
     'Tap Waterball: take 40–61% less damage for 5–8.5s while moving and attacking. Damage and Concussion cannot interrupt preparation. Water jets apply Dizzy per hit, including intercepted hits. Charge Arcane Cataclysm: hit up to 7 foes with brief 25–39% vulnerability.':
       'Toque: Bola de Agua reduce el daño recibido un 40–61 % durante 5–8,5 s mientras te mueves y atacas. El daño y la Conmoción no interrumpen la preparación. Los chorros causan Mareo por impacto, incluidos los interceptados. Carga: Cataclismo Arcano golpea hasta a 7 enemigos y causa vulnerabilidad breve del 25–39 %.',
-    'Tap Pinning Shot: two slowing arrows. Charge Pinning Volley: slow enemies along a line.':
-      'Toque: Disparo Fijador lanza dos flechas ralentizadoras. Carga: Descarga Fijadora ralentiza a los enemigos alineados.',
-    'Tap: heal yourself. Charge: heal you and wounded living companions. Neither revives the fallen.':
-      'Toque: te curas. Carga: te curas y curas a compañeros vivos heridos. Ninguna versión resucita a los caídos.',
-    'Tap Movement Haste: move 25% faster. Charge Companion Rally: nearby allies move 15–19% faster and use basic attacks 8–12% faster briefly.':
-      'Toque: Celeridad de Movimiento aumenta tu velocidad un 25 %. Carga: Arenga de Compañeros acelera brevemente el movimiento de aliados cercanos un 15–19 % y sus ataques básicos un 8–12 %.',
-    'Tap: hit up to 6 nearby enemies. Charge Arrow Rain: fire stronger slowing arrows at up to 8.':
-      'Toque: golpea hasta 6 enemigos cercanos. Carga: Lluvia de Flechas dispara proyectiles ralentizadores más fuertes contra hasta 8 enemigos.',
-    'Tap Repelling Shot: push one enemy with an arrow. Charge Repelling Volley: three arrows and a stronger final push; no haste.':
-      'Toque: Disparo Repelente empuja a un enemigo con una flecha. Carga: Descarga Repelente lanza tres flechas y termina con un empujón más fuerte; no concede celeridad.',
-    'Tap Piercing Arrow: one guard-piercing strike. Charge: stronger piercing strike plus slow.':
-      'Toque: Flecha Perforante realiza un ataque que atraviesa la guardia. Carga: golpe perforante más fuerte que también ralentiza.',
-    'Tap Hunter’s Salvo: arrows at up to 3 foes. Charge Grand Hunt: two arrows each at up to 5. Extra arrow against a lone foe; no piercing.':
-      'Toque: Salva del Cazador alcanza hasta 3 enemigos. Carga: Gran Cacería dispara dos flechas por enemigo contra hasta 5. Añade una flecha si hay un solo objetivo; no perfora.',
+    'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Hold for Arrow Volley. It leads each foe and shares arrows evenly, starting with your target and then the nearest enemies. Up to three arrows each. Independent cooldown.':
+      'Toca Sombra clavada para inmovilizar a un enemigo. Puede seguir luchando y curando. Hilo de plata lo excluye. Contra capitanes y jefes, la recuperación tarda el doble. Mantén pulsado para usar Descarga de flechas. Anticipa el movimiento de cada enemigo y reparte las flechas por igual, primero al objetivo y luego a los más cercanos a él. Máximo de tres por enemigo. Recuperación independiente.',
+    'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second. Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready. One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.':
+      'Tratas automáticamente a un herido durante 5 s. Toca incluso durante la recarga para reservarte la próxima cura. Queda en espera hasta que la necesites. Después del tratamiento, el paciente recibe un pulso por segundo, cada uno del 5 % de la cura original. Mantén pulsado para curarte y tratar a tus aliados heridos durante 5 s, incluso tras obstáculos. Se excluye a quienes ya reciben tratamiento principal. No deja pulsos posteriores. Si nadie necesita la cura o puede recibirla, la habilidad sigue disponible. Cada paciente admite un solo tratamiento principal a la vez, sin importar quién lo cure. Puede recibir otro durante los pulsos posteriores sin perderlos. Ninguna de las dos habilidades revive a los caídos.',
+    'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Hold for Companion Rally. Nearby allies follow your target, move 15–27% faster and use basic attacks 8–20% faster for 4–5.4 s.':
+      'Toca para usar Paso sombrío. Dejas un señuelo y te mueves un 30 % más rápido. Solo te descubre el jefe o capitán al que aciertes con una habilidad manual. Mantén pulsado para usar Arenga. Durante 4–5,4 s, los aliados cercanos siguen a tu objetivo, se mueven un 15–27 % más rápido y aceleran sus ataques básicos un 8–20 %.',
+    'Tap Heartseeker. Damage peaks at 20% HP or less. Damage and healing already applied count even while the HP bar is moving. Hold for Arrow Rain. It strikes over obstacles around your release point. Arrows hit whoever stands where they land. Each enemy can take one hit and one Slow stack per cast. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.':
+      'Toca para disparar Buscacorazones. El daño es máximo con un 20 % de PV o menos. Cuentan el daño y las curas ya aplicados, aunque la barra de vida siga moviéndose. Mantén pulsado para usar Lluvia de flechas. Salva obstáculos y cae alrededor del punto de disparo. Las flechas alcanzan a quien esté donde caen. Cada enemigo puede recibir un golpe y una acumulación de Ralentización por lanzamiento. Puedes moverte tras disparar. Un giro brusco permite esquivar las flechas. Sin objetivos, no hay tiempo de recarga.',
+    'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently. Repelling Shot also causes Concussion.':
+      'Toca para empujar a un enemigo con Disparo repulsivo. Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado. Disparo repulsivo también causa Conmoción.',
+    'Tap Piercing Arrow. The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. The arrow ignores armor. Obstacles and successful blocks stop it. A blocker takes 25% of the damage for that hit. Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for Armorbreaker. One piercing hit reduces armor by 30–65% for 4–5.4 s. The whole company benefits.':
+      'Toca para usar Flecha perforante. La flecha anticipa el movimiento del objetivo y atraviesa enemigos en línea recta. El primer impacto inflige todo el daño y cada impacto posterior inflige el 70 % del anterior. La flecha ignora la armadura. Los obstáculos y los bloqueos la detienen. Quien la bloquea recibe el 25 % del daño de ese impacto. Apunta a un máximo de 480 unidades. La flecha recorre hasta 750 y puede alcanzar de 2 a 5 enemigos según el rango. Mantén pulsado para usar Rompearmaduras. Un impacto perforante reduce la armadura entre un 30 y un 65 % durante 4–5,4 s. Toda la compañía se beneficia.',
+    'Each automatic arrow that hits calls nearby allies to take turns attacking the same foe. Echoes of Life shares part of the HP actually restored by Field Treatment, including lingering ticks, with other wounded allies free of primary treatment. Party Heal does not echo. Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery. Last Breath saves you and each nearby ally once at 1 HP, even when fighting alone. It restores a share of maximum HP over 3 s after any current treatment. You can still take damage.':
+      'Cada flecha automática que acierta hace que los aliados cercanos se turnen para atacar al mismo enemigo. Ecos de vida comparte parte de los PV que realmente restaura Cura de campaña, incluidos sus pulsos, con otros heridos sin tratamiento principal. Curación de grupo no genera ecos. Contraorden reserva tu halcón. Golpea una vez, sigue al objetivo e invierte las bonificaciones de liderazgo cercanas. Golpea a cada enemigo que inicie una habilidad, aunque se interrumpa. Los ataques básicos no provocan represalias. Si el objetivo muere, da prioridad a tu selección, luego a líderes, sanadores y enemigos cercanos. La intercepción se reanuda al volver. Recarga independiente. Último aliento te salva una vez con 1 PV, incluso en solitario. También salva una vez a cada aliado cercano. Restaura parte de los PV máximos durante 3 s al terminar cualquier tratamiento en curso. Sigues expuesto al daño.',
   });
   // Technical lines are generated from current rules. Preserve every numeric
   // token and formula while translating recurring labels and explanations.
@@ -1385,7 +1423,7 @@
     ['Active lawful Soldiers, Archers, pets and Charmed companions block eligible hostile skills at ', 'Los soldados, arqueros, mascotas y compañeros encantados legítimos que estén activos bloquean habilidades enemigas válidas con una probabilidad del '],
     ['% single-target and ', '% contra un solo objetivo y del '],
     ['% area per defender, including enemy Rogue maneuvers. The hero has no general Skill Block.\n', '% por defensor en ataques de área, incluidas las maniobras rebeldes enemigas. Tu personaje no tiene bloqueo general de habilidades.\n'],
-    ['Basic automatic attacks and combo finishers cannot be blocked; actual critical skill impacts bypass Skill Block. Each legal area target checks separately; a block cancels only that impact’s damage and linked effects. Blocking Arcane Chain or Chainstorm redirects the remaining reachable hits to the blocker without another block roll. Casting still spends its cooldown even if all targets block.\n', 'Los ataques básicos automáticos y remates de combos no se pueden bloquear; los impactos críticos reales de habilidades eluden el bloqueo. Cada objetivo válido de un ataque de área realiza su propia comprobación; un bloqueo anula solo el daño y los efectos ligados a ese impacto. Quien bloquea Cadena Arcana o Tormenta de Cadenas recibe los golpes restantes que alcanzarían a otros enemigos, sin poder volver a bloquearlos. La habilidad consume su recuperación habitual aunque todos los objetivos la bloqueen.\n'],
+    ['Skill Block excludes basics, combo finishers and critical hits. The Paladin separately blocks noncritical melee and ranged basic attacks at 20% at level 1, gaining 1 percentage point per level. A block prevents 75% of damage and linked effects. A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. A block reduces that impact’s damage by 75% and prevents its linked effects. Blocking Arcane Chain or Chainstorm redirects the remaining reachable hits to the blocker without another block roll. Casting still spends its cooldown even if all targets block.\n', 'El bloqueo de habilidades excluye los ataques básicos, los remates de combo y los críticos. El paladín tiene un 20 % de probabilidad de bloquear ataques básicos no críticos cuerpo a cuerpo y a distancia en el nivel 1. Gana 1 punto porcentual por nivel. El bloqueo evita el 75 % del daño e impide los efectos asociados. Un bloqueo detiene un ataque en línea recta o una embestida. En un cono o círculo, solo protege a quien bloquea. Un bloqueo reduce un 75 % el daño de ese impacto e impide sus efectos. Quien bloquea Cadena Arcana o Tormenta de Cadenas recibe los golpes restantes que alcanzarían a otros enemigos, sin poder volver a bloquearlos. La habilidad consume su recuperación habitual aunque todos los objetivos la bloqueen.\n'],
     ['Obstructed aim, misses, physical dodges, armor, wards and immunity are different from Skill Block.', 'La puntería obstruida, los fallos, las esquivas físicas, la armadura, las protecciones y la inmunidad son distintos del bloqueo de habilidades.'],
 
     [
@@ -1528,20 +1566,16 @@
       'Los ataques ya iniciados, las mecánicas con víctimas específicas y los patrones fijos conservan sus reglas; se mantienen el daño de área, las fases y los límites del terreno y la arena.',
     ],
     [
-      'Earth Surge gives the Mage 25% movement haste on a hit.',
-      'Embestida de Tierra concede a la maga un 25 % de celeridad de movimiento al impactar.',
-    ],
-    [
-      'Ranger Skill 4 tap gives 25% hero movement haste.',
-      'El toque de la habilidad 4 del explorador concede un 25 % de celeridad al movimiento del personaje.',
+      'Shadow Step grants 30% movement for 4–5.75 s and leaves a stationary decoy for 1.5–3.25 s. Enemies targeting you attack it instead. Existing attacks and area damage remain dangerous. Only bosses and captains you hit with a manual attack skill see through it. Basic shots, Resonant Shot, automatic Hawk and allies preserve the deception.',
+      'Paso sombrío aumenta tu velocidad un 30 % durante 4–5,75 s y deja un señuelo inmóvil durante 1,5–3,25 s. Quienes te tenían en la mira lo atacan. Los ataques ya iniciados y el daño de área siguen siendo peligrosos. Solo te descubren los jefes y capitanes a los que aciertes con una habilidad ofensiva manual. Los disparos básicos, el disparo resonante, el halcón automático y tus aliados no te delatan.',
     ],
     [
       'Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown.',
       'La Arenga cargada necesita aliados vivos cercanos con línea de visión; sin ellos no consume reutilización.',
     ],
     [
-      'Rally raises companion movement 15–19% and ordinary attack speed 8–12% by rank.',
-      'Arenga aumenta el movimiento de los compañeros un 15–19 % y la velocidad de ataques ordinarios un 8–12 %, según el rango.',
+      'Rally reaches 350–490 units and grants 15–27% movement and 8–20% basic attack speed for 4–5.4 s. Allies follow your manual or automatic target as it changes. Without one they fight normally. Healing and survival take priority.',
+      'Arenga alcanza 350–490 unidades. Durante 4–5,4 s, aumenta la velocidad de movimiento un 15–27 % y la de los ataques básicos un 8–20 %. Los aliados te siguen al cambiar de objetivo, tanto manual como automático. Sin objetivo luchan como de costumbre. Curar y ponerse a salvo tienen prioridad.',
     ],
     [
       'It does not accelerate special preparation, special/healing cooldowns or grant a dash.',
@@ -1678,8 +1712,8 @@
     ],
     ['A retreat seeks reachable allies within ', 'Una retirada busca aliados alcanzables en '],
     [
-      'Continued pursuit can lead to another local retreat and more allies.',
-      'Perseguirlos puede provocar otra retirada local y atraer más aliados.',
+      'Continued pursuit can lead to another local retreat and more allies. Fleeing enemies can use their 1.2-second pursuit burst. Slow or Dizzy halves their speed even during the burst.',
+      'Perseguirlos puede provocar otra retirada local y atraer más aliados. Al huir, pueden acelerar durante 1,2 segundos como al perseguirte. La lentitud o el mareo reducen su velocidad a la mitad incluso al acelerar.',
     ],
     [
       'The foe takes half damage while preparing to withdraw, withdrawing or making a tactical escape;',
@@ -1780,6 +1814,49 @@
     ['at your level', 'a tu nivel'],
   ];
   const archiveTechnicalCopy = [
+    // Whole metric labels precede shorter Archive terms.
+    ["Basic attack interval: ", "Intervalo de ataque básico: "],
+    ["Binding with one Tired stack: ", "Vínculo con un nivel de Cansancio: "],
+    ["Binding with two Tired stacks: ", "Vínculo con dos niveles de Cansancio: "],
+    ["Preparation time: ", "Tiempo de preparación: "],
+    ["Initial target range: ", "Alcance inicial del objetivo: "],
+    ["Maximum flight path: ", "Recorrido máximo del halcón: "],
+    ["Root duration: ", "Duración de la inmovilización: "],
+    ["Cooldown against captains and bosses: ", "Recuperación contra capitanes y jefes: "],
+    ["Damage per arrow: ", "Daño por flecha: "],
+    ["Maximum arrows per enemy: ", "Máximo de flechas por enemigo: "],
+    ["Radius: ", "Radio: "],
+    ["Primary healing: ", "Curación principal: "],
+    ["Treatment duration: ", "Duración del tratamiento: "],
+    ["Lingering ticks: ", "Pulsos posteriores: "],
+    ["Healing per tick: ", "Curación por pulso: "],
+    ["Total including lingering healing: ", "Curación total con los pulsos posteriores: "],
+    ["Healing per ally: ", "Curación por aliado: "],
+    ["Movement speed: ", "Velocidad de movimiento: "],
+    ["Duration: ", "Duración: "],
+    ["Companion movement: ", "Velocidad de movimiento de los compañeros: "],
+    ["Companion basic attack speed: ", "Velocidad de ataque básico de los compañeros: "],
+    ["Damage at full HP: ", "Daño con todos los PV: "],
+    ["Damage at 20% HP or less: ", "Daño con un 20 % de PV o menos: "],
+    ["Time to impact: ", "Tiempo hasta el impacto: "],
+    [" · Slow duration: ", " · Duración de Ralentización: "],
+    ["Push distance: ", "Distancia de empuje: "],
+    ["Concussion duration: ", "Duración de Conmoción: "],
+    ["Maximum leap distance: ", "Distancia máxima del salto: "],
+    ["Leap duration: ", "Duración del salto: "],
+    ["First hit damage: ", "Daño del primer impacto: "],
+    ["Aim range: ", "Alcance al apuntar: "],
+    ["Total flight distance: ", "Recorrido total: "],
+    ["Damage retained per hit: ", "Daño que conserva tras cada impacto: "],
+    ["Armor reduction: ", "Reducción de armadura: "],
+    ["Armor reduction duration: ", "Duración de la reducción de armadura: "],
+    ["Follow-up attackers: ", "Atacantes de apoyo: "],
+    ["Emergency treatment duration: ", "Duración de la cura de emergencia: "],
+    ["Arrival damage: ", "Daño al llegar: "],
+    ["Retaliation damage: ", "Daño por represalia: "],
+    ["% bonus", "% adicional"],
+    ["% max HP", "% de los PV máximos"],
+
     ['Exact calculation', 'Cálculo exacto'],
     ['Automatic combat healing: hero below 70% HP, companions below 60%. Heal Rank ', 'Curación automática en combate: personaje por debajo del 70% de salud, compañeros por debajo del 60%. Rango de Curación '],
     [
@@ -1847,6 +1924,7 @@
     ],
     [': base recovery ', ': reutilización básica '],
     [' seconds. Charged total damage: ×', ' segundos. Daño cargado total: ×'],
+    [' Root duration: ', ' Duración de la inmovilización: '],
     [' Tap Slow: ', ' Ralentización al toque: '],
     [' seconds; charged Slow: ', ' segundos; ralentización cargada: '],
     [' seconds on a fresh hit.', ' segundos en un impacto sin ralentización previa.'],
@@ -1988,13 +2066,21 @@
     ['Arcane Chain / Chainstorm', 'Cadena Arcana / Tormenta de Cadenas'],
     ['Waterball / Arcane Cataclysm', 'Bola de Agua / Cataclismo Arcano'],
     ['Bow Combo', 'Combo de Arco'],
-    ['Pinning Shot', 'Disparo Inmovilizador'],
-    ['Self-Heal / Party Heal', 'Curación Propia / Curación de Grupo'],
-    ['Movement Haste / Rally', 'Celeridad de Movimiento / Arenga'],
-    ['Arrow Volley / Arrow Rain', 'Descarga de Flechas / Lluvia de Flechas'],
-    ['Repelling Shot / Volley', 'Disparo Repulsivo / Descarga'],
-    ['Piercing Arrow', 'Flecha Perforante'],
-    ['Hunter’s Salvo / Grand Hunt', 'Salva del Cazador / Gran Cacería'],
+    ['Shadow Pin', 'Sombra clavada'],
+    ['Field Treatment / Party Heal', 'Cura de campaña / Curación de grupo'],
+    ['Shadow Step', 'Paso sombrío'],
+    ['Decoy duration', 'Duración del señuelo'],
+    ['Shadow Step / Rally', 'Paso sombrío / Arenga'],
+    ['Heartseeker / Arrow Rain', 'Buscacorazones / Lluvia de flechas'],
+    ['Arrow Volley', 'Descarga de flechas'],
+    [' arrows · radius ', ' flechas · radio '],
+    [' · reach ', ' · alcance '],
+    ['Repelling Shot / Vaulting Shot', 'Disparo repulsivo / Disparo acrobático'],
+    ['Echoes of Life', 'Ecos de vida'],
+    ['Last Breath', 'Último aliento'],
+    ['Armorbreaker', 'Rompearmaduras'],
+    ['Piercing Arrow', 'Flecha perforante'],
+    ['The Last Lesson / Countermand', 'La última lección / Contraorden'],
     ['Rapid Deployment: Wolves move +', 'Despliegue Rápido: los lobos se mueven un +'],
     ['Structural Consolidation: reduction ', 'Consolidación Estructural: reducción del '],
     ['Groundwater Recharge: heals ', 'Recarga Subterránea: cura un '],

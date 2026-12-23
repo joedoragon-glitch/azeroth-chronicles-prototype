@@ -135,6 +135,7 @@ function shell(language, heroClass = 'paladin', options = {}) {
   };
   for (const [name, file] of Object.entries({
     PrototypeHeroPresentation: 'hero-presentation',
+    PrototypeSkillReference: 'skill-reference',
     PrototypeMenus: 'menus',
     PrototypeBuild: 'build-info',
     PrototypePlaytestReportGuide: 'playtest-report-guide',

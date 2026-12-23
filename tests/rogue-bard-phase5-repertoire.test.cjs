@@ -1,14 +1,11 @@
 'use strict';
-// Phase 5 first executable musical families. The fourth class remains
-// test-only/unregistered, and these tests must never open public selection.
+// Exercise the playable Rogue through the campaign's registration path.
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine.js');
 const Reference = require('../src/prototype/skill-reference.js');
 const R = Campaign.rules;
-assert.deepEqual(Object.keys(Campaign.classes), ['paladin', 'mage', 'ranger']);
-Campaign.classes.rogue = { ...R.rogueHeroFoundation.stats, icon: '🔔' };
-Campaign.talentProfiles.rogue = { ...R.rogueHeroFoundation.talents };
-try {
+Campaign.enableRoguePlaytest();
+{
   function fresh() {
     const g = new Campaign('normal', 'rogue', () => 0.9);
     g.s.party = [];
@@ -476,7 +473,7 @@ try {
     const previous=sample.g.targetHp(sample.foe);
     assert(campaign.castRogueBasic(sample.foe.id));
     const actual=previous-sample.g.targetHp(sample.foe);
-    const expected=(campaign.power()+12)*R.rogueHeroFoundation.basic.primaryMultiplier*1.15;
+    const expected=campaign.enemyDamageAfterArmor(sample.foe,(campaign.power()+12)*R.rogueHeroFoundation.basic.primaryMultiplier*1.15);
     assert(Math.abs(actual-expected)<1e-6,
       'Skill 1 heroine refrain actually increases her automatic basic hit');
   }
@@ -564,7 +561,4 @@ try {
     assert.equal(normal.cooldownRecoveryElapsed(native,1,false,true),1);
   }
   console.log('PASS Phase 5 Quickstep/Borrowed Time: legal dual-sided AoE, cap, cooldown, save isolation');
-} finally {
-  delete Campaign.classes.rogue;
-  delete Campaign.talentProfiles.rogue;
 }

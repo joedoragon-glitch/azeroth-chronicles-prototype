@@ -75,7 +75,7 @@ for (const mode of ['normal', 'nightmare']) {
   }
 }
 assert(source.includes("add(z.enemies, 'enemy')") &&
-  source.includes('entities.push(presentEntity(e, renderKind))') &&
+  source.includes('entities.push(archiveVisual || presentEntity(e, renderKind))') &&
   source.includes('const facing = paintedFacing(e)') &&
   source.includes('PrototypeVisuals.draw(target, e, q, game.regionIndex(), rescued)'),
   'native mounted enemies pass through the shared combat-facing sprite transform');

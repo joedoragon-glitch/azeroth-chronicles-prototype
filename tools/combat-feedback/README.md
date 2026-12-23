@@ -1,5 +1,7 @@
 # Combat feedback · accepted artwork
 
+This directory covers only the five preview studies below. #989 also implements two separately approved effects in the shared renderer, ordinary allied health recovery and enemy return. The runtime does not import this directory.
+
 Joel accepted these five previews for visual direction. Pass 2 is the accepted treatment. Pass 1 remains available for comparison. The game does not load these tools. Integration, release and device acceptance remain pending.
 
 The left column shows dev.330 at bf6235f6476898f72f8dc9f4b5f6d2bdb6d6f7d7. The right column shows pass 2. These crops come from the original review footage at 30 samples per second.

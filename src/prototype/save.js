@@ -484,6 +484,25 @@
           }
         };
         checkRolling(s.hero);
+        const checkTreatment = (e, unit) => {
+          if (e.lastBreath !== undefined || e.rangerTicks !== undefined ||
+              e.lingering !== undefined || e.tickAmount !== undefined) {
+            if (e.type !== 'health' || s.hero.class !== 'ranger') throw Error('Invalid Ranger treatment');
+            if (e.lastBreath === true) {
+              if (e.rangerTicks !== undefined || e.lingering !== undefined || e.tickAmount !== undefined)
+                throw Error('Invalid emergency treatment');
+              finite(e.remaining, 0, Math.max(1000, unit.maxHp * .36));
+              finite(e.seconds, 0, 3);
+              return;
+            }
+            if (e.lastBreath !== undefined || !Number.isInteger(e.rangerTicks) ||
+                e.rangerTicks < 1 || e.rangerTicks > 5 ||
+                (e.lingering !== undefined && e.lingering !== true)) throw Error('Invalid lingering treatment');
+            finite(e.tickAmount, 0, 1000);
+          }
+          finite(e.remaining, 0, 1000);
+          finite(e.seconds, 0, 5);
+        };
         if (s.treasuryRecovery === undefined) s.treasuryRecovery = {};
         if (
           !s.treasuryRecovery ||
@@ -618,6 +637,13 @@
           s.hero.chargedCd.some((v) => !Number.isFinite(v) || v < 0 || v > 1e9)
         )
           throw Error('Invalid charged cooldowns');
+        if (s.hero.class === 'ranger') {
+          // A pre-split save paid for all routes on its single Hawk clock.
+          for (const key of ['hawkRetreatCd', 'hawkHealCd']) {
+            if (s.hero[key] === undefined) s.hero[key] = s.hero.chargedCd[0];
+            finite(s.hero[key], 0, 1e9);
+          }
+        }
         if (s.hero.basicCd === undefined) s.hero.basicCd = legacyBasicRemaining;
         finite(s.hero.basicCd, 0, 1e9);
         // Strip transient fields from historical or interrupted exports.
@@ -916,8 +942,7 @@
         for (const e of s.hero.supportEffects) {
           if (!e || !['health', 'mana'].includes(e.type))
             throw Error('Invalid hero recovery effect');
-          finite(e.remaining, 0, 1000);
-          finite(e.seconds, 0, 5);
+          checkTreatment(e, s.hero);
         }
 
         // A standalone imported charmOrigin is never an entitlement. The
@@ -1117,8 +1142,7 @@
             throw Error('Invalid companion health');
           for (const e of u.supportEffects) {
             if (!e || e.type !== 'health') throw Error('Invalid companion recovery effect');
-            finite(e.remaining, 0, 1000);
-            finite(e.seconds, 0, 5);
+            checkTreatment(e, u);
           }
         }
         if (Object.keys(captures).some((id) => !capturedIds.has(id)))
@@ -1179,8 +1203,9 @@
                 family = D.bosses.find((b) => b.region === id && b.kind === 'field')?.id;
               if (
                 regionIndex < 0 ||
-                !['field', 'resource'].includes(m.type) ||
-                m.id !== (m.type === 'field' ? 'field-' + family : 'resource-' + id) ||
+                !(m.type === 'treasury' && id === 'vale' && m.id === 'field-thorn') &&
+                  (!['field', 'resource'].includes(m.type) ||
+                  m.id !== (m.type === 'field' ? 'field-' + family : 'resource-' + id)) ||
                 typeof m.cleared !== 'boolean' ||
                 !Array.isArray(m.trapPosts) ||
                 m.trapPosts.length > 2
@@ -1196,7 +1221,9 @@
               }
             }
           }
-          if (!Array.isArray(z.props) || z.props.length > 512) throw Error('Invalid zone assets');
+          // Dark Crown's expanded defenses use 540 props. Keep a bounded
+          // per-region allowance independent of resources and player buildings.
+          if (!Array.isArray(z.props) || z.props.length > 640) throw Error('Invalid zone assets');
           for (const f of ['nodes', 'buildings'])
             if (!Array.isArray(z[f]) || z[f].length > 300) throw Error('Invalid zone assets');
           if (!z.packTimers || typeof z.packTimers !== 'object') throw Error('Invalid pack timers');
@@ -1600,6 +1627,12 @@
             c.roadNetwork(z);
             c.marchCoastalLayout(z);
             c.lanternShoreLayout(z);
+            c.marchSceneryLayout(z);
+            // Early #968 review saves used a tighter turn beside the Treasury.
+            if (z.marchFortVersion === 1) {
+              const approach = z.roads.find((r) => r[0]?.x === 2520 && r[0].y === 520);
+              if (approach?.[1]?.x === 2650 && approach[1].y === 760) approach[1].x = 2620;
+            }
           }
           z.props = z.props.filter(
             (p) =>

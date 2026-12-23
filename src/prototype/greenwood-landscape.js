@@ -32,7 +32,9 @@
   const river = [
     [0, 1730, 68],
     [450, 1790, 78],
+    [720, 1742, 98],
     [1000, 1670, 67],
+    [1300, 1580, 98],
     [1550, 1500, 88],
     [2280, 1740, 64],
     [2730, 1610, 81],
@@ -97,8 +99,8 @@
       const a = path[Math.max(0, j - 1)],
         b = path[Math.min(path.length - 1, j + 1)],
         d = distance(a, b) || 1;
-      const dx = (-(b.y - a.y) / d) * width,
-        dy = ((b.x - a.x) / d) * width;
+      const w=subdivisions===4 ? width*(1+.17*Math.sin(j*.53)+.07*Math.sin(j*.89)+(width===18?3.5*Math.max(0,j/path.length-.62):0)):width;
+      const dx = (-(b.y - a.y) / d) * w, dy = ((b.x - a.x) / d) * w;
       left.push({ x: path[j].x + dx, y: path[j].y + dy });
       right.push({ x: path[j].x - dx, y: path[j].y - dy });
     }
@@ -121,12 +123,24 @@
         });
       }
     }
+    // Flare the last five samples of both banks into the millpond inlet.
+    if (subdivisions === 4 && width === 18) {
+      [[20,892,1091],[21,880,1106],[22,865,1113],[23,845,1116],[24,842,1160]].forEach(([i,x,y])=>left[i]={x,y});
+      [[20,935,1110],[21,936,1125],[22,943,1139],[23,957,1149],[24,966,1180]].forEach(([i,x,y])=>right[i]={x,y});
+    }
     const polygon = [...left, ...right.reverse(), ...cap];
     const xs = polygon.map((p) => p.x),
       ys = polygon.map((p) => p.y),
       x = (Math.min(...xs) + Math.max(...xs)) / 2,
       y = (Math.min(...ys) + Math.max(...ys)) / 2;
     return { x, y, rx: Math.max(...xs) - x, ry: Math.max(...ys) - y, points: polygon };
+  }
+  function basin(x,y){
+    const points=Array.from({length:64},(_,j)=>{
+      const t=j*Math.PI/32, r=1+.095*Math.sin(3*t+.65)+.06*Math.sin(5*t-.8)+.035*Math.cos(7*t);
+      return {x:x+151*Math.cos(t)*r+14*Math.sin(t),y:y+130*Math.sin(t)*r};
+    });
+    return {x,y,rx:185,ry:160,points};
   }
   function configure(D, R, size = 3200) {
     if (R.greenwoodLayout || D.regions[0].size !== 2700)
@@ -241,7 +255,7 @@
       [a.north.y - 50, a.north.y + 50],
       [a.south.y - 40, a.south.y + 40],
     ];
-    const pond = ellipse(a.pond.x, a.pond.y, 140, 120),
+    const pond = basin(a.pond.x, a.pond.y),
       headrace = [
         [1005, 1340],
         [1040, 1390],
@@ -260,18 +274,16 @@
       ].map(q),
       stream = [
         [900, 880],
-        [875, 980],
-        [930, 1090],
-        [950, 1160],
+        [884, 920], [890, 963], [939, 1009], [947, 1052], [915, 1102], [895, 1180],
       ].map(q),
       // An upstream, walkable shallow tributary connects to the real millpond.
       upperCreek = [
-        [1220, 0], [1240, 180], [1280, 350], [1265, 515],
-        [1190, 680], [1090, 780], [940, 875], [900, 880],
+        [1220, 0], [1240, 180], [1280, 350], [1220, 432], [1228, 505], [1220, 587],
+        [1178, 682], [1107, 765], [1040, 816], [964, 821], [921, 850], [900, 880], [896, 892],
       ].map(q),
-      shallowCreek = { ...ribbon(upperCreek, 17, { subdivisions: 2 }), shallow: true },
+      shallowCreek = { ...ribbon(upperCreek, 20, { subdivisions: 4 }), shallow: true },
       waters = [
-        pond, ribbon(stream, 16, { subdivisions: 2 }),
+        pond, ribbon(stream, 18, { subdivisions: 4 }),
         ribbon(headrace, 12), ribbon(tailrace, 20, { subdivisions: 3 }), shallowCreek,
       ],
       millBridge = {
@@ -298,7 +310,7 @@
       // 84-unit-wide timber deck and then bends to the actual mill door.
       millDoorFootpath = [
         [1200, 1660], [1210, 1575], [1250, 1495],
-        [1400, 1490], [1290, 1490], [1210, 1485],
+        [1210, 1485],
       ].map(q);
     R.terrain[0] = [
       { kind: 'rain-pools', wetland: true, pools: waters,
@@ -328,7 +340,7 @@
       'Goblin perimeter',
       'Northern freight crossing, west bank',
       'Northern freight crossing, east bank',
-      'Skeleton watch perimeter',
+      'Winter estate perimeter',
       'Forest Crypt perimeter',
       'Southern crossing, east bank',
       'Southern crossing, west bank',
@@ -342,15 +354,15 @@
       [310, 1000],
       [255, 1450],
       [155, 1900],
-      [150, 2590],
+      [240, 2310],
     ].map(([x, y]) => [x * scale, y * scale]);
     R.thornPatrol.route = [
       a.den,
       q([350, 2450]),
       q([1460, 1000]),
       q([1880, 1000]),
-      a.watch,
-      q([2730, 2630]),
+      q([2240, 2280]),
+      q([2520, 2590]),
       q([1940, 2280]),
       q([1530, 2280]),
     ].map((p) => [p.x, p.y]);
@@ -368,7 +380,7 @@
       waters,
       headrace,
       tailrace,
-      upperCreek,
+      upperCreek, stream,
       millBridge,
       creekCulvert,
       woodlandCulvert,
@@ -387,6 +399,7 @@
   }
   function install(C, { D, R }) {
     class Landscape {
+      greenwoodCompoundFinish(z) { return relocateGardenerHamlet(this, relocateCompounds(this,z)); }
       // A one-time exterior-only correction for fresh Vale and saved scene-5
       // campaigns. Repositions the existing dungeon entrance and construction
       // props without regenerating terrain, bosses, player camps or paid state.
@@ -447,6 +460,47 @@
         if (z.bridgeApproaches?.[1] &&
             z.bridgeApproaches[1].width !== 80)
           z.bridgeApproaches[1].width = 80;
+        // Apply the bank correction once to saved scene-5 layouts without
+        // regenerating scenery or replacing customized or player-owned objects.
+        if ((z.greenwoodBankRevision || 0) < 2) {
+          const point = ([x, y]) => ({ x: x * cfg.scale, y: y * cfg.scale });
+          const former = [
+            [1200, 1660], [1210, 1575], [1250, 1495],
+            [1400, 1490], [1290, 1490], [1210, 1485],
+          ].map(point);
+          const shorten = (path) => {
+            if (path?.length === former.length &&
+                path.every((p, i) => distance(p, former[i]) < 0.01))
+              path.splice(0, path.length, ...cfg.millDoorFootpath.map((p) => ({ ...p })));
+          };
+          z.footpaths.forEach(shorten);
+          for (const route of z.greenwoodRoutes || [])
+            if (route.kind === 'path') shorten(route.points);
+          for (const [id, kind, from, to] of [
+            ['settlement-major-5', 'vale-cottage', [970, 360], [905, 420]],
+            // Both the original and first bank revision must clear Thornfang's
+            // woodland guide at (1410, 550) while keeping the tutorial plot free.
+            ['settlement-major-6', 'vale-workshop', [1390, 600], [1416, 604]],
+            ['settlement-major-6', 'vale-workshop', [1416, 589], [1416, 604]],
+            ['greenwood-carpenter-0', 'woodpile', [1160, 450], [1130, 444]],
+            ['greenwood-carpenter-1', 'tool-rack', [1050, 450], [1032, 434]],
+            ['greenwood-carpenter-2', 'cart', [1250, 480], [985, 555]],
+            ['greenwood-homes-3', 'barrel', [1020, 1080], [1100, 1292]],
+            ['greenwood-homes-5', 'woodpile', [1030, 235], [1145, 300]],
+            ['greenwood-mill-1', 'supply-stack', [1410, 1380], [1320, 1330]],
+            ['greenwood-mill-2', 'barrel', [1390, 1410], [1296, 1350]],
+            ['greenwood-composition-flowers-26', 'wildflowers', [850, 920], [831, 937]],
+          ]) {
+            if (z.greenwoodBankRevision === 1 && id !== 'settlement-major-6') continue;
+            const prop = z.props.find((p) => p.id === id);
+            if (!prop || prop.structure !== kind || prop.owned || prop.playerOwned ||
+                prop.custom || distance(prop, point(from)) > 0.01) continue;
+            const next = point(to);
+            if (z.buildings.some((b) => distance(b, next) < 190)) continue;
+            Object.assign(prop, next);
+          }
+          z.greenwoodBankRevision = 2;
+        }
         if (z.greenwoodWatermillVersion === 2) return;
         const lane = cfg.millServiceLane, footpath = cfg.millDoorFootpath,
           previousLane = [[1200,1660],[1290,1600],[1350,1530],[1400,1490]]
@@ -475,8 +529,8 @@
           z.greenwoodRoutes.push({kind:'path',points:footpath.map((p)=>({...p}))});
         const targets = [
           ['greenwood-mill-0',1450,1410],
-          ['greenwood-mill-1',1410,1380],
-          ['greenwood-mill-2',1390,1410],
+          ['greenwood-mill-1',1320,1330],
+          ['greenwood-mill-2',1296,1350],
         ];
         // Move only replaceable legacy work scenery, never owner objects,
         // actors, residents, saved orders, tribute or physical infrastructure.
@@ -1021,7 +1075,7 @@
           ['flowers', 2900, 1700],
           ['flowers', 2060, 2020],
           ['flowers', 2560, 2880],
-          ['flowers', 850, 920],
+          ['flowers', 831, 937],
           ['flowers', 1140, 800],
           ['flowers', 340, 740],
           ['flowers', 2320, 2120],
@@ -1515,8 +1569,8 @@
             ['settlement-major-2', 'vale-workshop', [1100, 360]],
             ['settlement-major-3', 'vale-cottage', [250, 940]],
             ['settlement-major-4', 'vale-cottage', [380, 1180]],
-            ['settlement-major-5', 'vale-cottage', [970, 360]],
-            ['settlement-major-6', 'vale-workshop', [1390, 600]],
+            ['settlement-major-5', 'vale-cottage', [905, 420]],
+            ['settlement-major-6', 'vale-workshop', [1416, 604]],
             ['settlement-major-7', 'vale-cottage', [850, 260]],
             ['settlement-minor-0', 'vale-cottage', [370, 1560]],
             ['settlement-minor-1', 'vale-cottage', [170, 1840]],
@@ -1534,17 +1588,17 @@
               ['roadside-lantern', 650, 500],
             ],
             carpenter: [
-              ['woodpile', 1160, 450],
-              ['tool-rack', 1050, 450],
-              ['cart', 1250, 480],
+              ['woodpile', 1130, 444],
+              ['tool-rack', 1032, 434],
+              ['cart', 985, 555],
             ],
             homes: [
               ['laundry', 130, 900],
               ['garden', 190, 1070],
               ['garden', 490, 1080],
-              ['barrel', 1020, 1080],
+              ['barrel', 1100, 1292],
               ['garden', 160, 330],
-              ['woodpile', 1030, 235],
+              ['woodpile', 1145, 300],
               ['furrow-plot', 230, 1300],
               ['furrow-plot', 340, 1300],
               ['farm-tool-rack', 400, 1370],
@@ -1715,22 +1769,6 @@
               }),
             );
           }
-          const stands = [
-            [250, 160, 300, 150],
-            [1260, 280, 270, 200],
-            [280, 1210, 250, 260],
-            [180, 2460, 170, 290],
-            [1230, 2920, 270, 210],
-            [2300, 240, 300, 180],
-            [2940, 1900, 210, 360],
-            [2220, 2980, 280, 180],
-            [2040, 1780, 260, 240],
-            [2100, 680, 200, 240],
-            [2940, 2490, 180, 230],
-            [1390, 1910, 190, 250],
-            [1200, 2200, 190, 190],
-            [2870, 120, 220, 100],
-          ];
           let trees = 0,
             low = 0;
           for (let j = 0; j < 260; j++) {
@@ -2208,6 +2246,16 @@
         2,
       );
     };
+    function straw(x, y, radius) {
+      oval(x, y + 1, radius, 6, '#86633c');
+      oval(x, y - 1, radius - 1, 5.5, '#c49b59');
+      for (let i = 0; i < 34; i++) {
+        const angle = i * 2.4, r = Math.sqrt(i / 34);
+        const u = x + (radius - 4) * Math.cos(angle) * r, v = y - 2 + 5 * Math.sin(angle) * r;
+        stroke([[u - 3, v + Math.sin(i)], [u + 3, v - Math.cos(i)]],
+          ['#f1d08a', '#ad7c43', '#e2bc6b'][i % 3], 1);
+      }
+    }
     if (kind === 'thorn-lodge') {
       // Appropriated agricultural store: the loading opening is retained at
       // wolf scale while the surrounding monumental roof is reauthored.
@@ -2289,18 +2337,11 @@
         ],
         '#27372e',
       );
-      poly([[-32, -18], [-15, -24], [14, -17], [14, 9], [-32, 0]], '#465044');
-      stroke([[-25, -20], [-25, -5], [-15, -3]], '#6c6048', 2);
-      oval(-8, 4, 24, 7, '#b29a72');
-      for (let j = 0; j < 6; j++)
-        stroke(
-          [
-            [-28 + j * 8, 2],
-            [-23 + j * 8, 6],
-          ],
-          '#d8bf8d',
-          1,
-        );
+      // Recessed doorway, return jamb and dry straw carried across the sill.
+      poly([[-34, -49], [-27, -47], [-27, -5], [-34, 1]], '#604832');
+      poly([[-34, 1], [-10, -12], [17, -7], [17, 11]], '#746045');
+      stroke([[-29, -43], [-29, -5]], '#99714c', 1.5);
+      straw(-8, 3, 23);
       stroke(
         [
           [-38, 1],
@@ -2323,35 +2364,32 @@
           '#302d28',
           2,
         );
-      // Clean two-plane pitched roof: matching depth vectors and one
-      // front gable, with restrained weathering rather than overlapping
-      // diagonal shingles along the visible left eave.
+      // The left slope faces away. Only its front rake is visible above the gable.
       const roofFrontLeft = [-64, -67],
         roofFrontRidge = [-14, -98],
         roofFrontRight = [36, -50],
-        roofRearLeft = [-16, -83],
         roofRearRidge = [34, -114],
         roofRearRight = [84, -66];
-      poly(
-        [roofFrontLeft, roofFrontRidge, roofRearRidge, roofRearLeft],
-        '#94734f',
-      );
       poly(
         [roofFrontRidge, roofFrontRight, roofRearRight, roofRearRidge],
         '#624c38',
       );
+      poly([roofFrontLeft, roofFrontRidge, [-14, -94], [-60, -59]], '#523e2e');
+      stroke([[-59, -62], [31, -45]], beam, 4);
+      stroke([[-14, -93], [-14, -54]], beam, 4);
+      stroke([[-40, -59], [-14, -80], [12, -49]], '#705036', 3);
+      stroke([[-57, -61], [29, -44]], '#d1a875', 1.2);
       // Close the overhanging right eave onto the real side wall. Without
       // this narrow fascia, the backdrop shows through as a green wedge.
       poly([roofFrontRight, roofRearRight, [84, -63], [31, -45]], '#4b3b2d');
       poly([roofFrontRidge, roofFrontRight, [31, -45], [-14, -95]], '#574332');
       stroke([roofFrontLeft, roofFrontRidge, roofFrontRight], edge, 2.5);
       stroke([roofFrontRidge, roofRearRidge], '#b6956a', 2);
-      stroke([roofFrontLeft, roofRearLeft], '#a98c64', 1.6);
+
       stroke([roofFrontRight, roofRearRight], '#a98c64', 1.6);
       drawRoofCourses(stroke, roofFrontRidge, roofFrontRight, roofRearRidge, roofRearRight,
         '#493a30', '#a68058');
-      drawRoofCourses(stroke, roofFrontRidge, roofFrontLeft, roofRearRidge, roofRearLeft,
-        '#705238', '#b39266');
+
       stroke(
         [
           [-61, -61],
@@ -2368,6 +2406,12 @@
         beam,
         4,
       );
+      stroke([[31, -44], [31, 13]], beam, 4);
+      stroke([[33, -44], [33, 10]], '#a78559', 1);
+      stroke([[46, -23], [63, -12], [80, -38]], '#493727', 4);
+      stroke([[46, -24], [63, -13], [80, -39]], '#ac8758', 1.5);
+      for (const [x, y] of [[-38, -52], [21, -42], [-14, -55], [31, -45]])
+        oval(x, y, 1.35, 1.35, '#c5b58e');
       lantern(40, -25);
     } else if (kind === 'thorn-rest-bay') {
       // Lower former livestock lean-to, now a wolf rest bay: one continuous
@@ -2419,17 +2463,10 @@
         ],
         '#4e4638',
       );
-      oval(0, -3, 30, 8, '#b5a074');
-      oval(-2, -5, 25, 5, '#d1bc8b');
-      for (let j = 0; j < 5; j++)
-        stroke(
-          [
-            [-25 + j * 11, -4],
-            [-19 + j * 11, 1],
-          ],
-          '#ddc998',
-          1.5,
-        );
+      for (let j = 0; j < 4; j++)
+        stroke([[-39, -13 - j * 8], [4, -31 - j * 8]], '#4e392c', 1.3);
+      stroke([[-40, -10], [3, -57]], '#99754c', 3);
+      straw(0, -3, 30);
       for (const [x, y, topY] of [
         [-43, -2, -60],
         [7, 12, -32],
@@ -2446,6 +2483,10 @@
         [60, -62],
         [8, -38],
       ];
+      stroke([[-43, -58], [7, -34], [54, -57]], beam, 6);
+      stroke([[54, -38], [39, -50]], '#906940', 4);
+      stroke([[6, -16], [-11, -42]], '#957149', 4);
+      poly([restRoof[0], restRoof[3], [8, -32], [-48, -56]], '#573c28');
       poly(restRoof, '#896645');
       poly(
         [
@@ -2457,19 +2498,13 @@
         '#4a3b2d',
       );
       stroke(restRoof.concat([restRoof[0]]), '#c5a477', 3);
-      for (let j = 1; j < 4; j++) {
-        const t = j / 4;
-        stroke(
-          [
-            [-48 + 52 * t, -62 - 24 * t],
-            [8 + 52 * t, -38 - 24 * t],
-          ],
-          '#ad875b',
-          1.2,
-        );
+      drawRoofCourses(stroke, restRoof[0], restRoof[3], restRoof[1], restRoof[2],
+        '#5b402c', '#c59c69');
+      for (const [x, y, top] of [[-43, -2, -55], [7, 12, -32], [54, -7, -53]]) {
+        stroke([[x - 1, top], [x - 1, y]], '#b28b5e', 1.4);
+        stroke([[x - 3, y - 2], [x + 3, y - 2]], '#544b3a', 4);
+        oval(x, top + 3, 1.3, 1.3, '#ccaf79');
       }
-      stroke([[43, -28], [53, -33]], '#b39a6f', 2);
-      oval(44, -26, 3, 4, '#c7a572');
     } else if (kind === 'thorn-gear') {
       // A low open gear rack on the former threshing edge, not another roof.
       poly(
@@ -2603,7 +2638,7 @@
       // looked like multiple unrelated houses sharing a wheel.
       ctx.fillStyle = '#17291e66';
       ctx.beginPath();
-      ctx.ellipse(2, 16, 86, 20, -0.08, 0, Math.PI * 2);
+      ctx.ellipse(10, 12, 74, 13, -0.12, 0, Math.PI * 2);
       ctx.fill();
       // Two masonry foundation faces meet at the same front corner.
       poly(
@@ -2657,6 +2692,21 @@
         ],
         '#927651',
       );
+      // The underside of the overhang closes the gap above both wall plates.
+      for(const side of [-1,1]){
+        poly([[0,-84],[side*73,-107],[side*67,-94],[0,-71]],'#493c2c');
+        line([0,-73],[side*66,-95],'#725439',3);
+        for(let i=1;i<5;i++){
+          const x=side*i*13, y=-75-i*4.3;
+          line([x,y],[x-side*2,y-6],'#886444',3);
+        }
+        for(let row=0;row<3;row++){
+          for(let u=side>0?9:56;u<68;u+=15){
+            const x=u+(row%2)*6,y=-6-u/3+row*8;
+            if(x<66)line([side*x,y],[side*x,y+7],'#515b52',.85);
+          }
+        }
+      }
       // Vertical planking follows each wall plane, not world-aligned decals.
       for (let j = 1; j < 9; j++) {
         const f = j / 9,
@@ -2717,6 +2767,11 @@
         line(a, b, '#664e34', 4);
       line([-62, -96], [-1, -75], '#e0c797', 1.5);
       line([2, -76], [65, -97], '#b5986a', 1.2);
+      // Braced lower bays, locked to the projected floor and sill beams.
+      for(const [start,end] of [[4,31],[64,37]]){
+        const a=[start,-13-start/3],b=[end,-37-end/3];
+        line(a,b,'#5f452f',4);line(a,b,'#98734b',2);
+      }
       // The live facility painter owns the entrance (Visuals.draw dispatches
       // here before the legacy decoration). Cut it down through the plinth
       // to the dry loading apron, not a closed panel above the foundation.
@@ -2767,6 +2822,15 @@
         line([x + 7, y - 2], [x + 7, y + 15], '#b59c71', 1.3);
         line([x, y + 17], [x + 14, y + 12], '#634f39', 2);
       }
+      for (const [x,y,w,rise,h] of [[-57,-82,13,4,14],[18,-77,14,-5,18],[47,-86,14,-5,18]]) {
+        for (const u of [0,1]) {
+          const top=y+rise*u;
+          line([x+w*u,top],[x+w*u,top+h],'#674931',2);
+        }
+        line([x,y+h*.5],[x+w,y+rise+h*.5],'#bd9868',1.3);
+        line([x-2,y+h],[x+w+2,y+rise+h],'#5a422c',3.2);
+        line([x-2,y+h-1],[x+w+2,y+rise+h-1],'#ba9463',1);
+      }
       // A coherent hipped roof closes onto both walls. The previous trial
       // left a visible gap between eaves and timber facade; now every eave
       // follows the two actual wall planes and one connected front corner.
@@ -2787,17 +2851,19 @@
         ],
         '#76573d',
       );
-      for (let row = 1; row < 5; row++) {
-        const t = row / 5;
-        // Roof courses radiate down each slope, meeting continuously at the
-        // front hip seam rather than crossing onto an unrelated roof surface.
-        line(
-          [-73 * t, -150 + 43 * t],
-          [0, -150 + 66 * t],
-          row % 2 ? '#c4a16d99' : '#664b35aa',
-          1.3,
-        );
-        line([0, -150 + 66 * t], [74 * t, -150 + 43 * t], row % 2 ? '#93704d99' : '#4a3a30aa', 1.2);
+      // Course ends converge at the hip. Split the shakes on each face separately.
+      for(const side of [-1,1]){
+        const tile=(t,u)=>[side*(side<0?73:74)*u,-150+66*t-23*u];
+        for(let j=1;j<=7;j++){
+          const t=j/7,prev=(j-1)/7;
+          line(tile(t,0),tile(t,t),side<0?'#6c4b32':'#4b3829',1.3);
+          line(tile(t-.02,0),tile(t-.02,t-.02),side<0?'#c59e6c':'#96704e',.75);
+          for(let k=0;k<j-1;k++){
+            const u=(k+(j%2?.72:.28))/7;
+            line(tile(t,u),tile(prev,u),'#56392099',.75);
+          }
+        }
+        line(tile(0,0),tile(1,1),'#523d2d',2.5);
       }
       // Connected timber fascia physically sits beneath both roof planes.
       poly(
@@ -2854,6 +2920,7 @@
       ctx.beginPath();
       ctx.arc(wx, wy, 2.5, 0, Math.PI * 2);
       ctx.fill();
+      line([-15,-59],[-15,-51],'#704c30',3);
       // Understated functional lantern on the dry-side door post, not the roof.
       line([-15, -58], [-8, -63], '#544b3b', 2.8);
       line([-8, -63], [-8, -58], '#544b3b', 2);
@@ -2879,7 +2946,9 @@
       // Short sill and worn loading boards lead toward the real dry landing
       // at millEntrance; they do not expand the solid building footprint.
       poly([[-51, 4], [-18, 15], [-25, 21], [-58, 10]], '#aaa087');
-      poly([[-57, 11], [-25, 22], [-42, 31], [-73, 21]], '#987d57');
+      poly([[-58,10],[-25,21],[-42,33],[-74,22]],'#584430');
+      poly([[-58,10],[-25,21],[-42,30],[-74,20]],'#b49161');
+      line([-74,20],[-42,30],'#d2b383',1.3);
       for (let j = 0; j < 3; j++)
         line([-60 + j * 10, 13 + j * 3.4], [-71 + j * 10, 20 + j * 3.4], '#604b36', 1.1);
     } else if (e.greenwoodFacility === 'weir') {
@@ -2912,10 +2981,16 @@
       }
       for (let j = 0; j < 6; j++) {
         const x = -19 + j * 9;
-        line([x, -13 - j * 2.1], [x, 2 - j * 2.1], '#aa8b5e', 6);
+        line([x, -13 - j * 2.25], [x, 2 - j * 2.25], '#64472e', 9);
+        line([x, -12 - j * 2.25], [x, 1 - j * 2.25], '#ac895d', 7.8);
       }
-      line([-29, -32], [35, -48], '#765839', 4);
-      line([-2, -40], [-2, -26], '#4c5048', 2.5);
+      line([-29, -32], [35, -48], '#503a27', 6);
+      line([-29, -33], [35, -49], '#99744b', 3);
+      line([-22,0],[26,-12],'#654932',3);
+      line([-22,-12],[26,-24],'#624932',4);
+      line([-22,-12],[26,-24],'#bf9862',1);
+      line([-2, -40], [-2, -17], '#4c5048', 3);
+      line([-4,-39],[-4,-18],'#ae936e',1);
       line([-8, -39], [4, -42], '#adab91', 2);
     } else if (e.greenwoodFacility === 'new-planting') {
       for (const [x, y] of [
@@ -3082,11 +3157,11 @@
       // standalone module and must not depend on a Campaign rules object.
       const southScale = path[0]?.x / 1560;
       const southCrossing =
-        path.length === 6 &&
+        path.length >= 6 &&
         southScale > 0 &&
         distance(path[0], { x: 1560 * southScale, y: 2280 * southScale }) < 1 &&
-        distance(path[1], { x: 1740 * southScale, y: 2280 * southScale }) < 1 &&
-        distance(path[2], { x: 1950 * southScale, y: 2280 * southScale }) < 1;
+        path.some((p) => distance(p, { x: 1740 * southScale, y: 2280 * southScale }) < 1) &&
+        path.some((p) => distance(p, { x: 1950 * southScale, y: 2280 * southScale }) < 1);
       if (southCrossing) {
         wide.push({ kind: 'farm', points: smoothRoad(path, 'farm') });
         continue;
@@ -3329,6 +3404,100 @@
     }
     ctx.restore();
   }
+  const stands = [
+    [250, 160, 300, 150],
+    [1260, 280, 270, 200],
+    [280, 1210, 250, 260],
+    [180, 2460, 170, 290],
+    [1230, 2920, 270, 210],
+    [2300, 240, 300, 180],
+    [2940, 1900, 210, 360],
+    [2220, 2980, 280, 180],
+    [2040, 1780, 260, 240],
+    [2100, 680, 200, 240],
+    [2940, 2490, 180, 230],
+    [1390, 1910, 190, 250],
+    [1200, 2200, 190, 190],
+    [2870, 120, 220, 100],
+  ];
+  // Greenwood uses one fixed profile per species at every existing flower anchor.
+  const brook = [[1220,0],[1240,195],[1280,350],[1241,433],[1270,518],[1190,680],
+    [1107,765],[964,821],[900,880],[890,963],[947,1052],[933,1190]];
+  const race = [[1005,1340],[1040,1390],[1110,1415],[1180,1510],[1320,1570],[1436,1550]];
+  function nearStream(x,y,path) {
+    for(let i=1;i<path.length;i++){
+      const [a,b]=path[i-1], dx=path[i][0]-a, dy=path[i][1]-b;
+      if(y<b-106 || y>path[i][1]+106) continue;
+      const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));
+      if((x-a-t*dx)**2+(y-b-t*dy)**2 < 106**2) return true;
+    }
+    return false;
+  }
+  function habitat(x,y){
+    if (x>1250 && x<2110) {
+      const [l,r]=riverBanks(y);
+      if(x>=l-105 && x<=r+105) return 1;
+    }
+    if(x<1500 && (nearStream(x,y,brook)||nearStream(x,y,race)||
+       ((x-900)/248)**2+((y-1260)/220)**2<1)) return 1;
+    for(const [cx,cy,rx,ry] of stands)
+      if(((x-cx)/(rx+100))**2+((y-cy)/(ry+100))**2<1) return 2;
+    return 0;
+  }
+  // Closed ray silhouettes, computed once. The mistflower has a flat cluster.
+  function rays(n,inner,outer) {
+    const points=[];
+    for(let i=0;i<2*n;i++){
+      const a=i*Math.PI/n, r=i%2?inner:outer;
+      points.push(Math.cos(a)*r,Math.sin(a)*r*.87);
+    }
+    return points;
+  }
+  const flowers=[
+    {petal:'#dec17b',disk:'#63452e',radius:1.72,shape:rays(9,2.65,4.7)},
+    {petal:'#a8abc7',disk:'#c6c6da',radius:0,shape:
+      [-4,1,-4.8,-1,-3.8,-.8,-4,-2.6,-2.7,-2,-2.2,-3.6,-1.3,-2.8,-.4,-4,0,-3,1.4,-3.8,1.7,-2.5,3,-3,3,-1.9,4.7,-2,4,-.5,5,0,3,1.6,0,2.4,-2,2]},
+    {petal:'#e1dbc5',disk:'#c29253',radius:1.23,shape:rays(8,1.73,4.55)}
+  ];
+  function head(ctx,x,y,f){
+    const v=f.shape;
+    ctx.moveTo(x+v[0],y+v[1]);
+    for(let i=2;i<v.length;i+=2)ctx.lineTo(x+v[i],y+v[i+1]);
+    ctx.closePath();
+  }
+  function center(ctx,x,y,f){
+    if(f.radius){
+      ctx.moveTo(x+f.radius,y);ctx.arc(x,y,f.radius,0,Math.PI*2);
+    }else{
+      for(let i=-1;i<=1;i++){
+        const v=y-1.65+Math.abs(i);
+        ctx.moveTo(x+i*2-.6,v);ctx.lineTo(x+i*2,v-1.6);
+        ctx.lineTo(x+i*2+.85,v+.6);ctx.closePath();
+      }
+    }
+  }
+  const cluster=[[-18,-4],[-5,-13],[9,-7],[21,0]];
+  const flecks=[[-10,-2.5],[5,5],[15,0]];
+  function drawFlowers(ctx,x,y,fallback=false){
+    const f=flowers[habitat(x,y)],points=fallback?flecks:cluster;
+    ctx.save();
+    if(!fallback && ((x*31+y*17)%13)<6)ctx.scale(-1,1);
+    if(fallback)ctx.scale(.4,.4);
+    else {
+    ctx.beginPath();
+    for(const [u,v] of cluster){
+      ctx.moveTo(u-3,12);ctx.lineTo(u,v);
+      ctx.moveTo(u-2,7);ctx.lineTo(u-5,4);
+    }
+    ctx.strokeStyle='#758c62';ctx.lineWidth=1;ctx.stroke();
+    }
+    ctx.beginPath();
+    for(const [u,v] of points)head(ctx,u,v,f);
+    ctx.fillStyle=f.petal;ctx.fill();
+    ctx.beginPath();
+    for(const [u,v] of points)center(ctx,u,v,f);
+    ctx.fillStyle=f.disk;ctx.fill();ctx.restore();
+  }
   // Stable unscaled meadow geometry is created once, outside the frame loop.
   // No save fields, runtime noise or per-frame RNG state are involved.
   const meadowSamples = [
@@ -3362,9 +3531,14 @@
       const a = j * 2.3999632297 + (h % 23) * 0.017;
       const r = Math.sqrt(((h >>> 8) % 997) / 997);
       const dandelion = j % 7 === 0;
+      let fx=cx+Math.cos(a)*rx*r,fy=cy+Math.sin(a)*ry*r;
+      if(Math.abs(fx-915)<1&&Math.abs(fy-864)<1){fx=946;fy=883}
+      if(Math.abs(fx-885)<1&&Math.abs(fy-967)<1){fx=855;fy=974}
+      if(fy>1330&&fy<1370&&fx>880&&fx<982)fy+=66;
       return {
-        x: cx + Math.cos(a) * rx * r,
-        y: cy + Math.sin(a) * ry * r,
+        x: fx,
+        y: fy,
+        species: dandelion ? -1 : habitat(fx,fy),
         h,
         dandelion,
         stem: dandelion ? 13 + (h % 4) : 8 + (h % 5),
@@ -3387,6 +3561,7 @@
         tone: (h >>> 26) % 3,
         leaf: i % 5 === 0,
         bloom: i === 0 && (seed >>> 16) % 3 === 0 ? h : 0,
+        species: i===0 && (seed>>>16)%3===0 ? habitat(x+(h%135)-67,y+((h>>>8)%135)-67) : -1,
       };
     }) };
   });
@@ -3491,7 +3666,7 @@
           continue;
         visibleTufts[tuft.tone].push({ ...p, height: tuft.height, leaf: tuft.leaf });
         if (tuft.bloom)
-          meadowVisible.push({ ...p, h: tuft.bloom, stem: 8 + tuft.height / 3, lean: 2 });
+          meadowVisible.push({ ...p, species: tuft.species, h: tuft.bloom, stem: 8 + tuft.height / 3, lean: 2 });
 
       }
     }
@@ -3564,46 +3739,475 @@
             ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
           }
       ctx.stroke();
-      const petalColors = ['#d4be9b', '#c8b0b4', '#b7bdd0', '#e1cc94'];
-      for (let color = 0; color < petalColors.length; color++) {
-        ctx.fillStyle = petalColors[color];
+      for(let i=0;i<flowers.length;i++){
+        const f=flowers[i];
         ctx.beginPath();
-        for (const f of meadowVisible) {
-          if (f.dandelion || (f.h >>> 3) % petalColors.length !== color) continue;
-          const x = f.x + f.lean,
-            y = f.y - f.stem;
-          // One small scalloped silhouette avoids overlapping antialiased petals.
-          ctx.moveTo(x - 3, y - 1);
-          ctx.lineTo(x - 1, y - 2);
-          ctx.lineTo(x, y - 4);
-          ctx.lineTo(x + 2, y - 2);
-          ctx.lineTo(x + 4, y);
-          ctx.lineTo(x + 2, y + 3);
-          ctx.lineTo(x, y + 2);
-          ctx.lineTo(x - 2, y + 3);
-          ctx.closePath();
-        }
-        ctx.fill();
+        for(const b of meadowVisible)
+          if(b.species===i)head(ctx,b.x+b.lean,b.y-b.stem,f);
+        ctx.fillStyle=f.petal;ctx.fill();
+        ctx.beginPath();
+        for(const b of meadowVisible)
+          if(b.species===i)center(ctx,b.x+b.lean,b.y-b.stem,f);
+        ctx.fillStyle=f.disk;ctx.fill();
       }
-      ctx.fillStyle = '#9f9866';
-      ctx.beginPath();
-      for (const f of meadowVisible)
-        if (!f.dandelion) {
-          const x = f.x + f.lean,
-            y = f.y - f.stem;
-          ctx.moveTo(x + 1.05, y);
-          ctx.arc(x, y, 1.05, 0, Math.PI * 2);
-        }
-      ctx.fill();
     }
     ctx.restore();
   }
+  // Owner-approved December 21 compound exchange and garden layout. Only called
+  // after regional works have completed. Build in isolation, then commit once.
+  const estateRetry = new WeakMap();
+  function relocateCompounds(game, live) {
+    if (live.id !== 'vale' || live.greenwoodCompoundRevision === 1 ||
+        !live.regionalWorks || live.greenwoodRedesignScene !== game.constructor.rules.greenwoodLayout?.sceneVersion) return live;
+    if ((estateRetry.get(live) ?? -Infinity) > game.s.time) return live;
+    estateRetry.set(live, game.s.time+1);
+    const copy = v => JSON.parse(JSON.stringify(v));
+    const owned = p => p.owned || p.playerOwned || p.custom;
+    const z = {...live};
+    for (const k of ['props','npcs','enemies','nodes','roads','footpaths','greenwoodRoutes','greenwoodRoadKinds','minis','ownerDefensiveTraps','perimeters'])
+      z[k] = copy(live[k] || []);
+    const pending = copy(game.s.pending);
+    const move = (items,id,x,y) => {
+      const p = items.find(p=>p.id===id);
+      if (p && !owned(p)) Object.assign(p,{x,y});
+    };
+    // Stable pack and home order, not discovery-dependent enemy IDs. Keep
+    // health, death flags, roles, and pending ringleader identities intact.
+    function station(pack, points) {
+      const actors = z.enemies.filter(e=>e.pack===pack && !e.summon)
+        .sort((a,b)=>game.idOrder(a,b));
+      const bases = Object.values(pending).filter(p=>p.zone==='vale'&&p.kind==='mob'&&p.base?.pack===pack);
+      for (let i=0;i<actors.length;i++) {
+        const e=actors[i], target=points[Math.min(i,points.length-1)];
+        const old=e.home, home={x:target[0],y:target[1]};
+        if (!e.aggro && !e.motion && !e.telegraph && e.hp>0 && !e.returning) Object.assign(e,home);
+        e.home=home;
+        for(const key of ['path','pathTarget','idleWanderTarget']) delete e[key];
+        for (const p of bases) if (p.base.id===e.id || Math.hypot(p.base.home.x-old.x,p.base.home.y-old.y)<1) {
+          p.base.home={...home}; Object.assign(p.base,home);
+        }
+      }
+    }
+const pos={
+ 'stronghold-treasury-yard-prop-0':[275,2690],
+ 'stronghold-treasury-yard-prop-1':[380,2730],
+ 'stronghold-treasury-yard-prop-2':[295,2980],
+ 'stronghold-treasury-yard-prop-3':[245,2990],
+ 'stronghold-goblin-road-fort-prop-0':[2018,1180],
+ 'stronghold-goblin-road-fort-prop-1':[2260,1185],
+ 'stronghold-goblin-road-fort-prop-2':[2080,1335],
+ 'stronghold-goblin-road-fort-prop-3':[2295,1350],
+ 'stronghold-goblin-road-fort-prop-4':[2015,1440],
+ 'greenwood-composition-flowers-20':[2140,1115],
+ 'greenwood-composition-bush-35':[2280,1300]
+};
+for(const [id,[x,y]] of Object.entries(pos))move(z.props,id,x,y);
+move(z.npcs,'supply-entrance',205,2840);
+move(z.npcs,'goblin-camp',2260,1480);
+station('stronghold-goblin-road-fort-1', [[2160,1480]]);
+station('stronghold-goblin-road-fort-0', [[2010,1340],[2180,1220],[2220,1370]]);
+// Gate and outside camping gear stay as part of the existing site, along with unrelated field encounter.
+move(z.nodes,"tribute-vale-woodland-cache",2110,1455);
+// Expand old treasury yard south/east: keep west gate and north alignment.
+const wallPrefix='stronghold-treasury-yard-wall-';
+const prototype=z.props.find(p=>p.id===wallPrefix+'0');
+z.props=z.props.filter(p=>!p.id.startsWith(wallPrefix)||owned(p));
+for(const p of z.props.filter(p=>p.id.startsWith('stronghold-goblin-road-fort-wall-')&&!owned(p))) { delete p.stronghold; delete p.belt; p.mini='field-thorn'; }
+let eastWallIndex=0;function eastWall(x,y,X,Y){const len=Math.hypot(X-x,Y-y),n=Math.ceil(len/80);for(let i=0;i<n;i++){const a={x:x+(X-x)*i/n,y:y+(Y-y)*i/n},b={x:x+(X-x)*(i+1)/n,y:y+(Y-y)*(i+1)/n};z.props.push({...prototype,id:wallPrefix+(eastWallIndex++),stronghold:'goblin-road-fort',belt:'stronghold-goblin-road-fort-wall-',x:(a.x+b.x)/2,y:(a.y+b.y)/2,greenwoodWall:{a,b,material:'stockade'}});}}
+eastWall(1920,1090,2380,1090);eastWall(2380,1090,2380,1580);eastWall(2380,1580,1920,1580);eastWall(1920,1580,1920,1320);eastWall(1920,1180,1920,1090);
+// Reuse the original gate artwork, not the mini-dungeon interaction.
+z.props.push({id:'greenwood-relocated-goblin-camp-gate',x:1920,y:1250,portArt:'gate',r:0,decorative:true,greenwoodAuthored:true});
+
+const west=[{x:750,y:2850},{x:595,y:2840},{x:425,y:2840},{x:345,y:2900},{x:205,y:2900}];
+const east=[{x:1870,y:1000},{x:1870,y:1250},{x:1920,y:1250},{x:2070,y:1250}];
+z.footpaths[1]=west;z.footpaths[4]=east;z.greenwoodRoutes[5].points=west;z.greenwoodRoutes[8].points=east;
+const left=2300,right=3130,top=2110,bottom=3130;
+z.props=z.props.filter(p=>!p.id.startsWith('stronghold-skeleton-watch-') || owned(p));
+// Remove only undergrowth originally within construction parcel; keep several mature hardwoods as estate canopy.
+const kept=new Set(['greenwood-nature-77','greenwood-nature-105','greenwood-nature-38','greenwood-nature-90']);
+z.props=z.props.filter(p=>!(p.greenwoodNature&&p.x>left-15&&p.x<right+20&&p.y>top-15&&p.y<bottom+15&&!kept.has(p.id)&&!owned(p)));
+move(z.props,'greenwood-nature-77',2380,3030);move(z.props,'greenwood-nature-105',2490,3010);move(z.props,'greenwood-nature-38',3090,2625);move(z.props,'greenwood-nature-90',3075,2210);
+// Layout comes from the drive and its turning radii, not existing planting positions.
+const add=(id,x,y,asset,extra={})=>z.props.push({id:'garden-'+id,x,y,r:0,decorative:true,greenwoodAuthored:true,gardenAsset:asset,greenwoodKitchen:true,...extra});
+const pts=p=>p.map(([x,y])=>({x,y}));
+const P=(x,y)=>({x,y});
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function smooth(raw,r=70){let a=pts(raw),out=[a[0]];for(let i=1;i<a.length-1;i++){let A=a[i-1],B=a[i],C=a[i+1],l=dist(A,B),m=dist(B,C),d=Math.min(r,l*.44,m*.44);if(!l||!m)continue;let S=P(B.x+(A.x-B.x)*d/l,B.y+(A.y-B.y)*d/l),E=P(B.x+(C.x-B.x)*d/m,B.y+(C.y-B.y)*d/m);out.push(S);for(let j=1;j<=8;j++){let t=j/8,u=1-t;out.push(P(u*u*S.x+2*u*t*B.x+t*t*E.x,u*u*S.y+2*u*t*B.y+t*t*E.y))}}out.push(a.at(-1));return out}
+function bez(a,b,c,d,n=20){return Array.from({length:n+1},(_,i)=>{let t=i/n,u=1-t;return P(u**3*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t**3*d.x,u**3*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t**3*d.y)})}
+const footX=left,footY=2280,footW=80,gateX=2760,gateY=top,gateW=126;
+let wi=0;function wall(x,y,X,Y){const n=Math.ceil(Math.hypot(X-x,Y-y)/90);for(let i=0;i<n;i++){const a={x:x+(X-x)*i/n,y:y+(Y-y)*i/n},b={x:x+(X-x)*(i+1)/n,y:y+(Y-y)*(i+1)/n};add('wall-'+wi++,(a.x+b.x)/2,(a.y+b.y)/2,'wall',{r:28,decorative:false,stronghold:'skeleton-watch',belt:'stronghold-skeleton-watch-wall-',structure:'stonewall',greenwoodWall:{a,b,material:'stonewall'}})}}
+wall(left,top,gateX-gateW/2,top);wall(gateX+gateW/2,top,right,top);wall(right,top,right,bottom);wall(right,bottom,left,bottom);wall(left,bottom,left,footY+footW/2);wall(left,footY-footW/2,left,top);
+for(const [i,x,y] of [[0,left,top],[1,right,top],[2,right,bottom],[3,left,bottom]])add('pier-'+i,x,y,'pier');
+for(const [i,x,y] of [[0,2530,top],[1,2990,top],[2,right,2365],[3,right,2620],[4,right,2875],[5,2850,bottom],[6,2580,bottom],[7,left,2875],[8,left,2600]])add('intermediate-pier-'+i,x,y,'pier');
+add('walk-gate',footX,footY,'gate',{gateWidth:footW,axis:'y'});add('cart-gate',gateX,gateY,'gate',{gateWidth:gateW,axis:'x',carriage:true});
+// Native estate drive: a long, rounded approach and a genuine continuous circulation loop.
+const main=smooth([[2320,900],[2480,1080],[2500,1350],[2520,1580],[2585,1750],[2700,1890],[2760,2010],[2760,2110],[2760,2280],[2760,2380],[2785,2515],[2830,2575]],90);
+const cx=2830,cy=2900,rx=193,ry=168;
+const ellipse=t=>P(cx+rx*Math.cos(t),cy+ry*Math.sin(t));
+const thetaL=-2.30,thetaR=-.84;
+// Keep the long arc only: the two smooth approaches complete one loop, with no duplicate triangular shortcut.
+const loopAngles=Array.from({length:49},(_,i)=>thetaR+i*(thetaL+Math.PI*2-thetaR)/48);
+const loop=loopAngles.map(ellipse);
+const a=ellipse(thetaL),b=ellipse(thetaR),fork=P(2830,2575);
+// Splitting drive uses tangent-matched curves into each side of loop.
+const leftBranch=bez(fork,P(2810,2635),P(a.x+45,a.y-44),a);
+const rightBranch=bez(fork,P(2850,2635),P(b.x-45,b.y-44),b);
+z.roads[3]=main;z.greenwoodRoutes[3].points=main;
+// Join the existing wagon-side trail at the revised drive instead of leaving a duplicate spur.
+const wagonTrail=z.footpaths[6].slice(0,-2);wagonTrail.push(P(2520,1580));z.footpaths[6]=wagonTrail;z.greenwoodRoutes[10].points=wagonTrail;
+for(const path of [leftBranch,rightBranch,loop]){z.roads.push(path);z.greenwoodRoadKinds.push('farm');z.greenwoodRoutes.push({kind:'farm',points:path});}
+// Reference-led garden: formal parterre rooms (Reynolda/Villandry)
+// and a continuous planted border around a winding walk (Monticello).
+// Keep estate arrival as one clear axis; do not make the garden a road network.
+const walkOutside=smooth([[1560,2280],[1740,2280],[1950,2280],[2100,2305],[2220,2280],[2284,2280]],65);
+const walkInside=pts([[2284,2280],[2760,2280]]);
+const walk=[...walkOutside,...walkInside.slice(1)];
+z.footpaths[3]=walkOutside;z.greenwoodRoutes[7].points=walk;
+const service=bez(P(2785,2515),P(2680,2515),P(2595,2580),P(2520,2590),28);
+z.footpaths[2]=[];z.greenwoodRoutes[6].points=service;
+// Formal garden rooms: one orthogonal cross and restrained perimeter
+// walking strips. Every bed shares edges with its actual promenade.
+const formalCross=pts([[2525,2134],[2525,2485]]);
+const formalFrame=pts([[2345,2280],[2345,2485],[2705,2485],[2705,2134],[2345,2134],[2345,2280]]);
+// Winding woodland walk: both borders derived from the exact same path.
+const eastStroll=bez(P(2760,2280),P(2870,2280),P(3035,2265),P(3010,2395),36)
+ .concat(bez(P(3010,2395),P(2992,2490),P(2890,2515),P(2785,2515),36).slice(1));
+const westStroll=bez(P(2525,2485),P(2510,2570),P(2400,2700),P(2435,2830),36)
+ .concat(bez(P(2435,2830),P(2470,2900),P(2575,2915),P(2637,2900),30).slice(1));
+const doorway=pts([[2860,2970],[2935,3045]]);
+const gardenPaths=[{points:walkInside,w:25},{points:formalCross,w:18},{points:formalFrame,w:13,turf:true},{points:service,w:32},{points:westStroll,w:15},{points:eastStroll,w:17},{points:doorway,w:19}];
+for(const p of gardenPaths)z.greenwoodRoutes.push({kind:'garden-walk',points:p.points,width:p.w});
+// Shift supply depot to a distinct service court beyond the ornamental parterre.
+move(z.props,'greenwood-nature-118',2890,1940);move(z.props,'greenwood-nature-230',2850,1850);
+move(z.props,'greenwood-nature-38',3055,2635);move(z.props,'greenwood-nature-90',3055,2175);
+move(z.props,'greenwood-nature-77',2380,3030);move(z.props,'greenwood-nature-105',2480,3025);
+for(const [id,x,y] of [['greenwood-cache-0',2500,2650],['greenwood-cache-1',2560,2635],['greenwood-cache-2',2475,2570],['greenwood-cache-3',2585,2670],['greenwood-estate-0',2920,2830],['greenwood-estate-1',2550,2715],['greenwood-estate-2',2605,2710],['greenwood-estate-3',2490,2710]])move(z.props,id,x,y);
+move(z.npcs,'cache',2520,2605);
+// The same six Skeletons keep their identities, stationed in passages rather than beds.
+station('stronghold-skeleton-watch-0', [[2370,2280],[2525,2280],[2695,2280]]);
+station('vale-pack-7', [[2550,2485],[2910,2495],[2420,2860]]);
+add('walks',2700,2600,'paths',{gardenPaths});
+const plant=(id,type,x,y,scale=1)=>add(id,x,y,type,{scale,r:['dogwood','redbud','holly'].includes(type)?18:0,decorative:!['dogwood','redbud','holly'].includes(type)});
+const bed=(id,x,y,w,h,status='planted',extra={})=>add(id,x,y,'bed',{w,h,status,...extra});
+// Four integrated rooms. Bed geometry is bounded by the paths, not
+// scattered islands of rectangles. Repeated native shrub masses frame
+// taller specimens without hiding the promenade.
+const formalBeds=[
+ ['nw',2435,2207,151,120,'planted','dogwood'],
+ ['ne',2615,2207,151,120,'planted','redbud'],
+ ['sw',2435,2381,151,174,'planted','redbud'],
+ ['se',2615,2381,151,174,'planted','dogwood']
+];
+for(const [id,x,y,w,h,status,tree] of formalBeds){
+ bed('parterre-'+id,x,y,w,h,status,{formal:true});
+ plant('formal-tree-'+id,tree,x,y-4,1.15);
+ // Low, deliberately repeated border of native shrubs; open center for the specimen.
+ for(const [j,dx,dy,type,sc] of [[0,-45,-36,'rhododendron',.85],[1,45,-36,'rhododendron',.85],[2,-44,35,'sweetspire',.84],[3,44,35,'sweetspire',.84],[4,0,h/2-20,'beautyberry',.75],[5,0,-h/2+18,'fern',.85]]){
+  plant('formal-'+id+'-'+j,type,x+dx,y+dy,sc);
+ }
+ if(h>150)for(const [j,dx] of [[0,-39],[1,39]])plant('formal-outer-'+id+'-'+j,'rhododendron',x+dx,y+h/2-25,.85);
+}
+// A natural border follows both sides of the eastern winding walk.
+// Generate the two continuous mulch contours directly from the walk's normals.
+function offsetAt(path,i,d){let a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)],v=dist(a,b)||1;return P(path[i].x-(b.y-a.y)*d/v,path[i].y+(b.x-a.x)*d/v)}
+for(const side of [-1,1]){
+ const start=9,end=eastStroll.length-10,inner=[],outer=[];
+ for(let i=start;i<=end;i++){
+  let u=(i-start)/(end-start),width=38+24*Math.sin(Math.PI*u);
+  inner.push(offsetAt(eastStroll,i,side*15));outer.push(offsetAt(eastStroll,i,side*(15+width)));
+ }
+ const contour=inner.concat(outer.reverse());const x=contour.reduce((s,p)=>s+p.x,0)/contour.length,y=contour.reduce((s,p)=>s+p.y,0)/contour.length;
+ bed('woodland-border-'+side,x,y,0,0,'woodland',{contour});
+ for(const [j,i] of [13,21,30,39,48,57].entries()){
+  let p=offsetAt(eastStroll,i,side*(j%3===1?43:34));
+  const type=j===1?'redbud':j===4?'dogwood':j%2?'sweetspire':'rhododendron';
+  plant('woodland-'+side+'-'+j,type,p.x,p.y,['dogwood','redbud'].includes(type)?1.03:.9);
+  let q=offsetAt(eastStroll,i,side*23);plant('woodland-fern-'+side+'-'+j,'fern',q.x,q.y,.65);
+ }
+}
+// Existing mature hardwood backdrop with holly, rhododendron and native
+// shrubs; unfinished planting rooms and supplies are genuinely separate.
+bed('work-yard',2520,2650,185,174,'service');
+bed('nursery',2360,2690,75,168,'unfinished');
+for(const [i,x,y] of [[0,2360,2640],[1,2360,2720]])add('new-tree-'+i,x,y,'sapling');
+add('nursery-pots',2360,2680,'nursery');add('work-stakes',2360,2750,'stakes');
+bed('south-border',2510,2805,130,120,'planted');
+for(const [j,type,x,y,sc] of [[0,'dogwood',2515,2790,1.08],[1,'rhododendron',2475,2820,.85],[2,'sweetspire',2555,2815,.85],[3,'fern',2510,2840,.8]])plant('south-'+j,type,x,y,sc);
+bed('woodland-end',2470,3010,215,110,'planted',{formal:false});
+for(const [j,type,x,y,sc] of [[0,'holly',2495,2990,1],[1,'rhododendron',2445,2995,.95],[2,'beautyberry',2505,3040,.9],[3,'sweetspire',2540,3015,.9]])plant('end-'+j,type,x,y,sc);
+bed('unfinished-east',3060,2730,80,124,'unfinished');add('new-tree-east',3060,2710,'sapling');add('work-stakes-east',3060,2760,'stakes');
+
+    // The physical west gate remains, now describing the Treasury courtyard.
+    const mini=z.minis.find(m=>m.id==='field-thorn');
+    if (mini) {
+      Object.assign(mini,{type:'treasury',name:"Scornfang's Treasury",x:330,y:2840,site:'supply-entrance',trapPosts:[]});
+      if (game.s.quests['quest-2']?.paid || game.s.discovered['vale:bundle-0'] || game.s.discovered['vale:bundle-1'] ||
+          game.s.treasuryRecovery?.vale?.captainVictories>0) mini.cleared=true;
+      station('field-thorn-guard-pair-0',[[170,2760],[460,2690]]);
+      station('field-thorn-guard-pair-1',[[465,2980],[170,3020]]);
+      for (const e of z.enemies.filter(e=>e.mini===mini.id)) {
+        if(mini.cleared) {e.hp=0;e.deathPaid=true;}
+      }
+      if(mini.cleared) for(const [key,p] of Object.entries(pending))
+        if(p.zone==='vale'&&p.base?.mini===mini.id) delete pending[key];
+      const gate=z.npcs.find(n=>n.id==='mini-field-thorn');
+      if(gate) gate.name=mini.name;
+      const door=z.npcs.find(n=>n.id==='supply-entrance');
+      if(door) door.mini=mini.id;
+    }
+    // Defensive permissions and trap geometry follow the compounds, not the
+    // historic names of their walls. The estate retains the old watch bonus.
+    z.perimeters=z.perimeters.filter(p=>p.id!=='stronghold-goblin-road-fort-wall-');
+    z.perimeters.push({id:'stronghold-goblin-road-fort-wall-',x:1920,y:1090,X:2380,Y:1580}, {id:'stronghold-skeleton-watch-wall-',x:2300,y:2110,X:3130,Y:3130});
+    for(const t of z.ownerDefensiveTraps) {
+      if(t.owner==='goblin-road-fort') Object.assign(t,{x:1900,y:t.index===3100?1115:1390});
+      if(t.owner==='skeleton-watch') Object.assign(t,{x:t.index===3202?2635:2890,y:2070});
+    }
+    // Keep the eight existing patrol indices. Walk to a clear perimeter
+    // waypoint through the pedestrian gate instead of the old watch walls.
+    for(const [i,x,y,name] of [[4,2240,2280,'Winter estate perimeter'],[5,2520,2590,'Forest Crypt perimeter']]) {
+      const n=z.npcs.find(n=>n.id==='thorn-trailhead-'+i);
+      if(n) Object.assign(n,{x,y,name:'Scout tracks · '+name});
+    }
+    // Never put a solid over a player-owned construction, player, active
+    // combatant or captive. The pre-rebuild v4 layout can also place idle
+    // ordinary enemies against a new wall. Move only those blocked idle
+    // positions/homes to the nearest clear spot, preserving their identities.
+    const prior=new Map(live.props.map(p=>[p.id,p]));
+    const solids=z.props.filter(p=>!p.decorative&&p.r);
+    const changed=solids.filter(p=>JSON.stringify(prior.get(p.id))!==JSON.stringify(p));
+    const overlaps=(a,p)=>p.greenwoodWall
+      ? game.distanceToSegment(a,p.greenwoodWall.a,p.greenwoodWall.b)<(a.r||15)+5
+      : Math.hypot(a.x-p.x,a.y-p.y)<p.r+(a.r||15);
+    const fixed=[...live.buildings,...(game.zoneId==='vale'?[game.hero,...game.activeParty()]:[]),
+      ...z.npcs.filter(n=>n.presentation==='mobile-captive')];
+    if(changed.some(p=>fixed.some(a=>overlaps(a,p)))) return live;
+    const clear=(a)=>a.x>55&&a.y>55&&a.x<3145&&a.y<3145&&
+      !solids.some(p=>overlaps(a,p))&&!fixed.some(p=>Math.hypot(a.x-p.x,a.y-p.y)<(a.r||15)+(p.r||15));
+    const nearby=(a)=>{
+      for(let r=20;r<=140;r+=20) for(let i=0;i<16;i++){
+        const angle=i*Math.PI/8,p={...a,x:a.x+r*Math.cos(angle),y:a.y+r*Math.sin(angle)};
+        if(clear(p))return {x:p.x,y:p.y};
+      }
+      return null;
+    };
+    for(const e of z.enemies.filter(e=>e.hp>0)){
+      const atBlocked=changed.some(p=>overlaps(e,p));
+      const homeBlocked=e.home&&changed.some(p=>overlaps({...e.home,r:e.r},p));
+      if(!atBlocked&&!homeBlocked)continue;
+      if(e.aggro||e.motion||e.telegraph||e.returning||e.type==='boss'||e.summon)return live;
+      if(atBlocked){const pos=nearby(e);if(!pos)return live;Object.assign(e,pos);}
+      if(homeBlocked){
+        const old=e.home,home=nearby({...old,r:e.r});if(!home)return live;e.home=home;
+        for(const p of Object.values(pending)) if(p.zone==='vale'&&p.base?.home&&
+          (p.base.id===e.id||Math.hypot(p.base.home.x-old.x,p.base.home.y-old.y)<1)){
+          p.base.home={...home};Object.assign(p.base,home);
+        }
+      }
+      for(const key of ['path','pathTarget','idleWanderTarget'])delete e[key];
+    }
+    if(z.props.length>640) return live;
+    for (const k of ['props','npcs','enemies','nodes','roads','footpaths','greenwoodRoutes','greenwoodRoadKinds','minis','ownerDefensiveTraps','perimeters'])
+      live[k]=z[k];
+    game.s.pending=pending;
+    if(game.s.zone==='vale')for(const u of game.s.party.filter(u=>u.order?.id==='tribute-vale-woodland-cache')){
+      delete u.order.journey;game.clearGatheringIntent(u);
+    }
+    live.greenwoodCompoundRevision=1;
+    return live;
+  }
+  // Owner-approved follow-up to the compound exchange. Different revision so
+  // existing #978 preview saves and historical v4 campaigns receive it once.
+  const hamletRetry = new WeakMap();
+  function relocateGardenerHamlet(game, z) {
+    if (z.id !== 'vale' || z.greenwoodCompoundRevision !== 1) return z;
+    const refuge = z.npcs.find(n => n.id === 'minor' && n.kind === 'rest');
+    if (!refuge) return z;
+    refuge.name = 'Gardener Hamlet';
+    if (z.greenwoodGardenerHamletRevision === 1) return z;
+    if ((hamletRetry.get(z) ?? -Infinity) > game.s.time) return z;
+    hamletRetry.set(z, game.s.time + 1);
+    const locations = [
+      ['settlement-minor-0', 2055, 2160],
+      ['greenwood-working-cellar', 370, 1560],
+      ['settlement-minor-3', 1080, 1810],
+    ];
+    const owned = p => p.owned || p.playerOwned || p.custom;
+    const moving = locations.map(([id,x,y]) => {
+      const p = z.props.find(p => p.id === id && !owned(p));
+      return p && { ...p, x, y };
+    });
+    const cellars = z.npcs.find(n => n.id === 'den-ruins' && n.sideDungeon);
+    const lantern = z.props.find(p => p.id === 'greenwood-owner-public-light-hamlet');
+    if (moving.some(p => !p) || !cellars || !lantern || z.props.length >= 640) return z;
+    const pack = z.enemies.filter(e => e.pack === 'vale-pack-8' && !e.summon)
+      .sort((a,b) => game.idOrder(a,b));
+    if (pack.some(e => e.hp > 0 && (e.aggro || e.motion || e.telegraph || e.returning))) return z;
+    const targets = [{x:1240,y:2140},{x:1300,y:2060},{x:1175,y:1950}];
+    const servicePoint = {x:2090,y:2260};
+    const fixed = [...z.buildings, ...z.props.filter(p => !p.decorative && p.r &&
+      !locations.some(([id]) => id === p.id)), ...z.enemies.filter(e => e.hp > 0 && !pack.includes(e)),
+      ...z.npcs.filter(n => n.presentation === 'mobile-captive'),
+      ...(game.zoneId === 'vale' ? [game.hero,...game.activeParty()] : [])];
+    const overlaps = (a,b) => b.greenwoodWall
+      ? game.distanceToSegment(a,b.greenwoodWall.a,b.greenwoodWall.b)<(a.r||15)+5
+      : Math.hypot(a.x-b.x,a.y-b.y)<(a.r||15)+(b.r||15);
+    if (moving.some(p => fixed.some(a => overlaps(p,a))) ||
+        [servicePoint,{x:1120,y:2040},...targets].some(p => fixed.some(a => overlaps(p,a))))
+      return z;
+    // No new monsters, rewards, site IDs or interior instances. Existing
+    // pending ringleaders follow their original member's new home.
+    for (const [i,e] of pack.entries()) {
+      const old = e.home, home = targets[Math.min(i, targets.length-1)];
+      for (const pending of Object.values(game.s.pending))
+        if (pending.zone === 'vale' && pending.base?.pack === e.pack && pending.base.home &&
+            (pending.base.id === e.id || Math.hypot(pending.base.home.x-old.x,pending.base.home.y-old.y)<1)) {
+          pending.base.home = {...home}; Object.assign(pending.base,home);
+        }
+      Object.assign(e,home,{home:{...home}});
+      for (const key of ['path','pathTarget','idleWanderTarget']) delete e[key];
+    }
+    z.props = z.props.map(p => moving.find(m => m.id === p.id) || p);
+    z.props.push({...lantern,id:'greenwood-gardener-refuge-light',x:2035,y:2350});
+    Object.assign(refuge,{x:2055,y:2160,servicePoint});
+    Object.assign(cellars,{x:1120,y:2040});
+    if (game.s.refugeSite?.zone === 'vale' && game.s.refugeSite.id === 'minor')
+      Object.assign(game.s.refugeSite,servicePoint);
+    const smoothApproach = raw => {
+      const points = raw.map(([x,y]) => ({x,y})), out = [points[0]];
+      const d = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+      for (let i=1;i<points.length-1;i++) {
+        const [a,b,c] = points.slice(i-1,i+2),
+          r = Math.min(45,d(a,b)*.35,d(b,c)*.35),
+          s = {x:b.x+(a.x-b.x)*r/d(a,b),y:b.y+(a.y-b.y)*r/d(a,b)},
+          e = {x:b.x+(c.x-b.x)*r/d(b,c),y:b.y+(c.y-b.y)*r/d(b,c)};
+        out.push(s);
+        for (let j=1;j<=8;j++) {
+          const t=j/8,u=1-t;
+          out.push({x:u*u*s.x+2*u*t*b.x+t*t*e.x,y:u*u*s.y+2*u*t*b.y+t*t*e.y});
+        }
+      }
+      out.push(points.at(-1));
+      return out;
+    };
+    for (const raw of [
+      [[1020,2183],[1080,2150],[1120,2090]],
+      [[1095,1660],[1120,1715],[1115,1770],[1115,1810]],
+      [[2080,2304],[2090,2260],[2090,2240]],
+    ]) {
+      const points = smoothApproach(raw);
+      z.footpaths.push(points);
+      z.greenwoodRoutes.push({kind:'path',points});
+    }
+    z.greenwoodGardenerHamletRevision = 1;
+    return z;
+  }
+  const estateArt=(()=>{
+const poly=(c,points,fill,stroke=null,w=1)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}};
+const line=(c,x,y,X,Y,color,w)=>{c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.stroke()};
+const oval=(c,x,y,rx,ry,fill,stroke)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=1;c.strokeStyle=stroke;c.stroke()}};
+function drawEstateGround(ctx,screen,props){
+ const gardenPaths=props.find(p=>p.gardenAsset==='paths')?.gardenPaths; if(!gardenPaths)return;
+ const corners=[[2300,2110],[3130,2110],[2300,3130],[3130,3130]].map(([x,y])=>screen({x,y}));
+ const w=ctx.canvas?.width||Infinity,h=ctx.canvas?.height||Infinity;
+ if (corners.every(p=>p.x < -200)||corners.every(p=>p.y < -200)||corners.every(p=>p.x > w+200)||corners.every(p=>p.y > h+200)) return;
+ const P=(x,y)=>({x,y}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ for(const e of props.filter(p=>p.gardenAsset==='bed')){
+  const {x,y,w,h,status}=e,corner=Math.min(w,h)*.15;
+  const shape=(e.contour?e.contour.map(p=>[p.x,p.y]):[[x-w/2+corner,y-h/2],[x+w/2-corner,y-h/2],[x+w/2,y-h/2+corner],[x+w/2,y+h/2-corner],[x+w/2-corner,y+h/2],[x-w/2+corner,y+h/2],[x-w/2,y+h/2-corner],[x-w/2,y-h/2+corner]]).map(([x,y])=>{let q=screen({x,y});return[q.x,q.y]});
+  poly(ctx,shape,status==='unfinished'?'#89745a':status==='service'?'#80765a':status==='woodland'?'#5d6047':'#625e48',e.formal?'#89936a':status==='woodland'?'#7c8460':'#a6a184',e.formal?3.5:2);
+  if(e.formal)poly(ctx,shape.map(([x,y])=>[x,y+1]),null,'#4d6947',1.6);
+  if(status==='unfinished'){for(let k=-1;k<=1;k++){let a=screen({x:x-w*.34,y:y+k*h*.22}),b=screen({x:x+w*.34,y:y+k*h*.22});line(ctx,a.x,a.y,b.x,b.y,'#6f5945',2.4);}}
+ }
+ // Restrained, weathered crushed-stone walks — no full-sized road rendering.
+ const origin=screen(P(0,0)),px=screen(P(1,0)),py=screen(P(0,1));
+ ctx.save();ctx.transform(px.x-origin.x,px.y-origin.y,py.x-origin.x,py.y-origin.y,origin.x,origin.y);
+ ctx.lineJoin=ctx.lineCap='round';
+ for(const {points,w,turf} of gardenPaths){
+  const trace=()=>{ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));};
+  trace();ctx.strokeStyle=turf?'#53664488':'#575d4788';ctx.lineWidth=w+4;ctx.stroke();
+  trace();ctx.strokeStyle=turf?'#829568':'#8f896e';ctx.lineWidth=w;ctx.stroke();
+  trace();ctx.strokeStyle=turf?'#8c9c71':'#a8a086';ctx.lineWidth=w-4;ctx.stroke();
+  if(turf)continue;
+  // modest embedded gravel texture, deterministic and much lighter than cart tracks
+  let chain=0;
+  for(let i=1;i<points.length;i++){let A=points[i-1],B=points[i],d=dist(A,B);
+   if(!d)continue;for(let t=(13-chain%13)%13;t<d;t+=13){let f=t/d,off=Math.sin((chain+t)*.13)*w*.24,x=A.x+(B.x-A.x)*f-(B.y-A.y)/d*off,y=A.y+(B.y-A.y)*f+(B.x-A.x)/d*off;
+     ctx.fillStyle='#968d7555';ctx.beginPath();ctx.ellipse(x,y,1.5,1,0,0,Math.PI*2);ctx.fill();}
+   chain+=d;
+  }
+ }
+ ctx.restore();
+
+};
+function bloom(c,x,y,col,center,sz=2.4){for(let k=0;k<4;k++){let a=k*Math.PI/2;oval(c,x+Math.cos(a)*sz*.7,y+Math.sin(a)*sz*.60,sz*.72,sz*.62,col)}oval(c,x,y,sz*.43,sz*.43,center)}
+function drawEstateAsset(c,e,p,profile){const a=e.gardenAsset;if(a==='bed'||a==='paths')return;
+ c.save();c.translate(p.x,p.y);let seed=0;for(const ch of e.id)seed=(seed*31+ch.charCodeAt(0))>>>0;const rand=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
+ const s=e.scale||1;c.scale(s,s);
+ if(a==='wall'){
+   const w=e.greenwoodWall,dx=(w.b.x-w.a.x-w.b.y+w.a.y)*.76/2,dy=(w.b.x-w.a.x+w.b.y-w.a.y)*.27/2;
+   const A=[-dx,-dy],B=[dx,dy];line(c,A[0],A[1]+4,B[0],B[1]+4,'#20382c66',15);
+   poly(c,[[A[0],A[1]],[B[0],B[1]],[B[0],B[1]-44],[A[0],A[1]-44]],'#8b927d','#4d5c4e',1.4);
+   for(let h=8;h<44;h+=10){line(c,A[0],A[1]-h,B[0],B[1]-h,'#626e60',1);line(c,A[0],A[1]-h-1,B[0],B[1]-h-1,'#a5aa90',1);}
+   const n=Math.ceil(Math.hypot(dx*2,dy*2)/18);for(let row=0;row<4;row++)for(let j=0;j<n;j++){let t=(j+.5*(row%2))/n,x=A[0]+(B[0]-A[0])*t,y=A[1]+(B[1]-A[1])*t-row*10;line(c,x,y-8,x,y,'#626e60',.9)}
+   poly(c,[[A[0]-4,A[1]-44],[B[0]-4,B[1]-44],[B[0]+4,B[1]-49],[A[0]+4,A[1]-49]],'#b7b99b','#6e7967',1);c.restore();return;
+ }
+ if(a==='pier'||a==='gate'){const pier=(x,y,h)=>{poly(c,[[x-9,y],[x,y+4],[x+9,y],[x+9,y-h],[x,y-h-4],[x-9,y-h]],'#818a76','#4e5e50');poly(c,[[x,y+4],[x+9,y],[x+9,y-h],[x,y-h+4]],'#687561');for(let j=10;j<h;j+=11)line(c,x-9,y-j,x,y-j+4,'#566650',1);poly(c,[[x-13,y-h],[x,y-h-7],[x+13,y-h],[x,y-h+6]],'#b8bc9f','#697662');};
+ if(a==='pier')pier(0,0,57);
+ else{
+   const w=e.gateWidth/2,ux=.76,uy=e.axis==='x'?.27:-.27;
+   const dx=w*ux,dy=w*uy,h=e.carriage?75:55,arch=e.carriage?21:14;
+   const ends=[[-dx,-dy],[dx,dy]];
+   for(const [x,y] of ends){pier(x,y,h);poly(c,[[x-15,y-h-3],[x,y-h-10],[x+15,y-h-3],[x,y-h+4]],'#c3c2a0','#657262');oval(c,x,y-h-11,3.8,4.8,'#b4ac83','#6d7862');if(e.carriage){const Lx=x+5,Ly=y-h+25;poly(c,[[Lx-5,Ly-6],[Lx+5,Ly-6],[Lx+4,Ly+5],[Lx-4,Ly+5]],'#d4b77f','#4a5142',1.3);poly(c,[[Lx-7,Ly-6],[Lx,Ly-11],[Lx+7,Ly-6]],'#4b5547','#404b3f');line(c,Lx,Ly-6,Lx,Ly+5,'#555943',1);}}
+   const curve=(off)=>Array.from({length:25},(_,i)=>{let t=i/12-1;return [t*dx,t*dy-h-arch*Math.sqrt(Math.max(0,1-t*t))+off]});
+   const outer=curve(-5),inner=curve(5);
+   poly(c,[...outer,...inner.reverse()],'#9ea58b','#566552',1.4);
+   for(let i=0;i<outer.length;i+=3){let o=outer[i],v=curve(5)[i];line(c,o[0],o[1],v[0],v[1],'#707c69',1.1)}
+   poly(c,[[-6,-h-arch-6],[6,-h-arch-6],[4,-h-arch+8],[-4,-h-arch+8]],'#c6c4a3','#657461');
+   // Both leaves swing inward; horizontal projection follows the wall normal.
+   const L=e.gateWidth*.43,inx=e.axis==='x'?-.76:.76,iny=.27;
+   for(const [x,y] of ends){const X=x+inx*L,Y=y+iny*L,H=e.carriage?46:38;
+     const iron='#3b453d',trim='#a29d77';
+     poly(c,[[x,y-2],[X,Y-2],[X,Y-H],[x,y-H]],'#52604b22',iron,1.7);
+     for(let i=0;i<=6;i++){let t=i/6,xx=x+(X-x)*t,yy=y+(Y-y)*t;line(c,xx,yy-1,xx,yy-H+3,iron,2);poly(c,[[xx-2.4,yy-H+4],[xx,yy-H-2],[xx+2.4,yy-H+4]],trim,iron,.55)}
+     line(c,x,y-11,X,Y-11,iron,2.4);line(c,x,y-H+8,X,Y-H+8,iron,2);
+     for(let t of [.25,.72]){let xx=x+(X-x)*t,yy=y+(Y-y)*t-H*.56;oval(c,xx,yy,3.2,5.5,'#8d8f6c',iron)}
+     oval(c,X-2,Y-H*.42,2.2,2.4,'#cebb82',iron);
+   }
+   if(e.carriage){poly(c,[[-12,-h-arch-5],[12,-h-arch-5],[11,-h-arch+12],[0,-h-arch+19],[-11,-h-arch+12]],'#665b80','#c0af80',1.6);c.save();c.translate(0,-h-arch+6);c.scale(.9,.9);profile(c,true);c.restore()}
+   else oval(c,0,-h-arch,4,3.6,'#b8b18b','#687461');
+ }c.restore();return;}
+ if(['dogwood','redbud','holly'].includes(a)){
+  oval(c,0,1,20,6,'#273e3044');const holly=a==='holly',red=a==='redbud';
+  line(c,0,0,0,-43,'#776b53',5);line(c,-1,-17,-18,-42,'#766b53',3);line(c,0,-24,20,-50,'#766b53',3);line(c,0,-37,-6,-65,'#84745d',3);
+  let lobes=holly?[[0,-62,15,30],[-12,-43,13,24],[12,-43,13,23],[0,-34,19,20]]:[[-20,-43,21,15],[17,-46,22,17],[-5,-62,22,18],[6,-40,24,16],[-25,-59,15,12],[21,-65,15,12]];
+  for(const [x,y,rx,ry] of lobes){oval(c,x,y,rx,ry,holly?'#385d46':'#526e4c','#40583f');oval(c,x-3,y-3,rx*.82,ry*.82,holly?'#4b7350':'#6d8958');oval(c,x-rx*.22,y-ry*.44,rx*.51,ry*.44,holly?'#608354':'#80965f');
+   for(let i=0;i<(holly?8:9);i++){let t=rand()*6.28,r=Math.sqrt(rand())*.85,xx=x+Math.cos(t)*rx*r,yy=y+Math.sin(t)*ry*r;if(holly){oval(c,xx,yy,3.2,1.6,'#78915e')} else if(red){oval(c,xx,yy,3.8,2.6,rand()>.5?'#b981a1':'#c99ab4');oval(c,xx+1,yy-1,1.7,1.2,'#dbb0bd')}else bloom(c,xx,yy,rand()>.4?'#e4ddbb':'#d0d5aa','#9b9c67',2.6);}
+  }c.restore();return;
+ }
+ if(['rhododendron','beautyberry','sweetspire'].includes(a)){
+  oval(c,0,2,26,8,'#243b2b38');for(let k=0;k<6;k++){let x=(k-2.5)*8,y=-8-rand()*13;line(c,0,0,x,y,'#827353',2);oval(c,x,y,13,11,k%2?'#506c48':'#5f7d50','#435f46');for(let j=0;j<8;j++){let xx=x+(rand()-.5)*20,yy=y+(rand()-.5)*13;oval(c,xx,yy,4,2,'#7e9661');if(a==='rhododendron'&&j%2===0)bloom(c,xx,yy-3,'#c9a0ab','#936f83',2.8);if(a==='sweetspire'&&j%3===0){for(let n=0;n<4;n++)oval(c,xx+n*2,yy-n*1.8,1.7,1.2,'#dddab6')}}}
+  c.restore();return;
+ }
+ if(a==='fern'){for(let k=0;k<8;k++){const ang=k*Math.PI/4,X=Math.cos(ang)*15,Y=Math.sin(ang)*8-7;line(c,0,0,X,Y,'#80945f',1.4);for(let j=1;j<6;j++){let f=j/6;line(c,X*f,Y*f,X*f+Math.cos(ang+1.1)*4*(1-f),Y*f+Math.sin(ang+1.1)*5*(1-f),'#668d54',2.2);line(c,X*f,Y*f,X*f+Math.cos(ang-1.1)*4*(1-f),Y*f+Math.sin(ang-1.1)*5*(1-f),'#668d54',2.2)}}c.restore();return}
+ if(a==='sapling'){oval(c,0,2,12,4,'#605140');line(c,-7,2,-7,-27,'#b39a6c',2);line(c,4,2,4,-27,'#b39a6c',2);line(c,0,0,0,-30,'#786d4c',2.5);for(let j=0;j<6;j++)oval(c,(rand()-.5)*15,-18-rand()*15,5,4,'#789659','#526d4f');line(c,-7,-17,4,-17,'#b6a17d',1);}
+ if(a==='stakes'){for(const x of [-12,12])line(c,x,0,x,-15,'#a78b60',2);line(c,-12,-12,12,-12,'#ceb78a',1)}
+ if(a==='nursery'){for(let j=0;j<4;j++){const x=(j-1.5)*11;poly(c,[[x-5,-2],[x+5,-2],[x+3,6],[x-3,6]],'#99775c','#705e4b');oval(c,x,-6,6,4,'#657f4f');}}
+ c.restore();
+}
+
+return {drawEstateGround,drawEstateAsset};
+})();
+
   const api = {
+    relocateCompounds,
+    ...estateArt,
     configure,
     install,
     riverBanks,
     hash,
     plan,
+    drawFlowers,
     drawNature,
     drawFacility,
     drawRoofCourses,

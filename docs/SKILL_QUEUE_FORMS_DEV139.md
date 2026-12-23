@@ -4,7 +4,7 @@ The queue handles cooldowns so players can focus on positioning and timing. Thes
 
 ## Player behavior
 
-- Tap a cooling skill for less than 0.30 seconds for normal. Hold for at least 0.35 seconds for charged. Releasing between those thresholds cancels the gesture. Charged requests still require full preparation after recovery.
+- Keyboard: tap a cooling skill key for less than 0.30 seconds for normal. Hold for at least 0.35 seconds for charged. Releasing between those thresholds cancels the gesture. Mouse and touch: click or tap the lower Normal or upper Charged button for that slot; holding for one second reveals a description without queuing or casting. On both, charged requests still require full preparation after recovery.
 - Store up to 16 requests. Resolve the oldest eligible request first and preserve order within each slot. A manual move overrides automatic approach.
 - Hero requests survive brief retreats and Recall. Six consecutive seconds outside combat clear the queue. Re-engagement resets the count. The same window applies before first contact. Menus, pause and background time do not count. Entering protected town, changing zones, dying or reloading clears requests immediately.
 - If an attack needs a target, give the existing warning once and keep its place within that slot. Other ready slots can fire. A missing target costs no cooldown. A charged request that loses its target must prepare again. Temporary incapacitation suspends dispatch. An actual interruption consumes only the interrupted preparation.
@@ -13,6 +13,14 @@ The queue handles cooldowns so players can focus on positioning and timing. Thes
 The shell checks combat using the existing mana combat rule at 0.1-second intervals while requests exist, with a final check at expiry. A waiting request retries at most once every 0.125 seconds. No new background loop or save fields.
 
 Verified with production-shell tests in `tests/hero-queue-grace.test.cjs` and 64 Chromium cases in `tests/skill-queue-forms-browser.test.cjs`. Device comfort and integration with #965 remain open.
+
+## Desktop and phone skill bars — 23 December 2026
+
+#993 supersedes single-button pointer gestures. Normal and Charged occupy the lower and upper rows. Clicking or tapping activates the selected form on release. Keyboard tap/hold behavior and remapping remain intact. Full native preparation starts on confirmation without a second hold threshold. The HUD reads the native cooldowns and shared locks. The Ranger can immediately reserve Field Treatment during recovery. The Mage’s chain labels and descriptions follow Waterball.
+
+Hold for one second or hover on desktop for 450 ms to read a bilingual combat reminder. Release after inspection never casts or queues. Select the panel to open the learned slot’s Journal detail with the inspected form first. Back returns to the Journal. The Keeper’s Archive remains available. Cancel unfinished input on drag, focus loss, menu, town, death, zone or platform transition. Retain adaptive visibility, both phone layouts and Rogue Charm concealment.
+
+Focused evidence belongs to #993 and tests/phone-split-skill-bars-browser.test.cjs, tests/skill-queue-forms-browser.test.cjs and tests/hero-skill1-area3-input.test.cjs. Physical devices and the broad browser matrix remain unverified. Historical single-button pointer assertions do not describe this design.
 
 ## Ranger companion Heal
 

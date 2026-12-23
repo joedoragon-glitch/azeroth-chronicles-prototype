@@ -62,6 +62,14 @@
   function pendingWarning(a) {
     return !!a && Number.isFinite(a.timer) && a.timer > 0;
   }
+  // Ease out on the simulation clock. A queued strike starts a fresh
+  // countdown, even if its predecessor is still animating underneath it.
+  function warningOpacity(remaining, total) {
+    if (!Number.isFinite(remaining) || !Number.isFinite(total) || total <= 0) return 1;
+    if (remaining <= 0) return 0;
+    const t = Math.min(1, remaining / total);
+    return 0.08 + 0.92 * t * t * (3 - 2 * t);
+  }
   function visibleWarning(e) {
     return (
       pendingWarning(e.telegraph) &&
@@ -459,6 +467,7 @@
   }
   function ground(ctx, screen, game, pass = 'fill', time = 0, frameWarningShapes = null) {
     const cue = pass === 'cue' || pass === 'underlay-cue';
+    const baseAlpha = ctx.globalAlpha ?? 1;
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -483,6 +492,7 @@
             )
           : circlePoints(t, t.radius);
       polygon(ctx, screen, points);
+      if (warning) ctx.globalAlpha = baseAlpha * warningOpacity(t.warningTime - t.phase, t.warningTime);
       ctx.lineWidth = active ? 2.7 : 1.7;
       ctx.strokeStyle = active ? '#ffb27c' : warning ? '#f5cc79' : '#979d8666';
       ctx.fillStyle = active ? '#e64c414d' : warning ? '#e8bd5f26' : '#777b6519';
@@ -528,6 +538,7 @@
             ctx.stroke();
           }
       }
+      if (warning) ctx.globalAlpha = baseAlpha;
     }
     // Garun's projected works are passable plans; completed supports block travel.
     // These cues follow the actual props, not an invented damage footprint.
@@ -535,6 +546,13 @@
       (p) => p.garunPreview || p.garunTemporary,
     )) {
       const solid = !!prop.garunTemporary;
+      // Planned supports become solid only after the final Collapse beat.
+      if (!solid) {
+        const owner = game.zone().enemies.find((e) =>
+          e.family === 'mine' && e.telegraph?.index === 1 &&
+          !e.sequence?.some((next) => next.index === 1));
+        if (owner) ctx.globalAlpha = baseAlpha * warningOpacity(owner.telegraph.timer, owner.telegraph.total);
+      }
       circlePath(ctx, screen, prop, solid ? Math.max(24, prop.r || 0) : 28);
       ctx.strokeStyle = solid ? '#e8b77b' : '#8bd9e4';
       ctx.lineWidth = solid ? 3 : 1.8;
@@ -545,6 +563,7 @@
       }
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.globalAlpha = baseAlpha;
       if (cue) {
         const p = screen(prop);
         ctx.font = 'bold 10px system-ui';
@@ -591,11 +610,14 @@
         // Rest begins exactly when the selected cells inflict their hit.
         // Remove the old red footprint immediately; an impact spark, not
         // another danger tile, communicates the already-resolved strike.
+        // Each Sentinel beat starts its own 1.45 s warning in sentinelUpdateBoard.
+        if (warning) ctx.globalAlpha = baseAlpha * warningOpacity(boss.board.timer, 1.45);
         ctx.lineWidth = warning ? 2.2 : 1.1;
         ctx.strokeStyle = warning ? '#fff1a7' : '#8794a766';
         ctx.fillStyle = warning ? '#df795655' : '#536b8917';
         if (!cue) ctx.fill();
         ctx.stroke();
+        if (warning) ctx.globalAlpha = baseAlpha;
         if (impact && !cue) {
           const center = screen(cell);
           ctx.strokeStyle = '#ffb078';
@@ -630,6 +652,7 @@
       const p = screen(e),
         q = screen(e.rangedAim);
       if (cue) {
+        ctx.globalAlpha = baseAlpha * warningOpacity(e.rangedAim.timer, e.rangedAim.total);
         ctx.strokeStyle = '#f0d092cc';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
@@ -641,6 +664,7 @@
         ctx.beginPath();
         ctx.arc(q.x, q.y, 5, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.globalAlpha = baseAlpha;
       }
     }
     // One fine-grained presentation pass paints both the restrained interior
@@ -666,6 +690,7 @@
       // cool outlines for basic disruption, brighter double-width for signature.
       // Muted, coherent palette: a thin clear contour and low-alpha interior.
       // No dashed-path stipple, glow, or second geometry traversal.
+      ctx.globalAlpha = baseAlpha * warningOpacity(a.timer, a.total);
       ctx.strokeStyle = a.bossHeal
         ? '#add9b7'
         : a.rogueSignature
@@ -686,6 +711,7 @@
         if (a.kind !== 'ring') ctx.fill();
         ctx.stroke();
       }
+      ctx.globalAlpha = baseAlpha;
       if (a.royalTerritory && a.kind === 'sector') {
         // Opposite geometry is safe from this sector strike, not from
         // all surrounding Crown soldiers or other attacks.
@@ -737,6 +763,7 @@
             ? e.telegraph
             : null);
         if (closure) {
+          if (!e.dreadClosure) ctx.globalAlpha = baseAlpha * warningOpacity(closure.timer, closure.total);
           for (const points of dreadClosureShapes(closure)) {
             polygon(ctx, screen, points);
             ctx.fillStyle = '#dd7e4650';
@@ -750,6 +777,7 @@
             ctx.strokeStyle = '#efb678';
             ctx.stroke();
             ctx.setLineDash([]);
+            ctx.globalAlpha = baseAlpha;
             for (const angle of closure.gaps) {
               const end = {
                 x: closure.x + Math.cos(angle) * (closure.initialRadius + closure.width + 15),
@@ -758,6 +786,7 @@
               strokeWorld(ctx, screen, closure, end, '#aef1d5', 2);
             }
           }
+          ctx.globalAlpha = baseAlpha;
         }
         for (const vapor of e.dreadVapors || []) {
           polygon(
@@ -843,7 +872,8 @@
           ctx.fillText('PROTECTED', p.x, p.y + 18);
         }
       }
-      if (cue && pendingWarning(e.telegraph) && e.telegraph.cinderMechanic === 'delegation')
+      if (cue && pendingWarning(e.telegraph) && e.telegraph.cinderMechanic === 'delegation') {
+        ctx.globalAlpha = baseAlpha * warningOpacity(e.telegraph.timer, e.telegraph.total);
         for (const delegate of e.telegraph.delegates || []) {
           circlePath(ctx, screen, delegate.point, 18);
           ctx.strokeStyle = '#a5d5ed';
@@ -852,6 +882,8 @@
           ctx.stroke();
           ctx.setLineDash([]);
         }
+        ctx.globalAlpha = baseAlpha;
+      }
       if (cue && e.hp > 0 && !e.returning) {
         const keeper =
             e.type === 'boss' &&
@@ -1120,6 +1152,90 @@
       ctx.restore();
     }
   }
+  // Animation progress stays fixed under reduced motion. Opacity still follows lifetime.
+  function recoveryFeedback(c, point, arrival, t, opacity, reduced) {
+    c.save();
+    c.translate(point.x, point.y);
+    const fade = Math.min(1, opacity * 2),
+      out = 1 - (1 - t) ** 3,
+      turn = Math.PI * 2;
+    function oval(x, y, w, h, col) {
+      c.fillStyle = col;
+      c.beginPath();
+      c.ellipse(x, y, w, h, 0, 0, turn);
+      c.fill();
+    }
+    function glow(x, y, r, col) {
+      const g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, col + 'aa');
+      g.addColorStop(1, col + '00');
+      oval(x, y, r, r, g);
+    }
+    if (!arrival) {
+      c.save();
+      c.translate(0, 6);
+      c.scale(1, .35);
+      c.globalAlpha = fade;
+      glow(0, 0, 32, '#56ce8b');
+      for (let k = 0; k < 3; k++) {
+        c.rotate(turn / 3);
+        const a = .08 + out * .55;
+        for (const [w, color] of [[4, '#194638'], [2.5, '#56ce8b'], [1, '#e7ffd3']]) {
+          c.lineCap = 'round';
+          c.strokeStyle = color;
+          c.lineWidth = w;
+          c.beginPath();
+          c.arc(0, 0, 15 + 9 * out, a, a + 1.77);
+          c.stroke();
+        }
+      }
+      c.restore();
+      for (let j = 0; j < 3; j++) {
+        const u = Math.min(1, Math.max(0, (t - j * .09) * 1.26)),
+          x = [-21, 21, -10][j] * (1 - .18 * u),
+          y = 4 - (1 - (1 - u) ** 1.5) * [38, 32, 21][j];
+        c.save();
+        c.translate(x, y);
+        c.globalAlpha = Math.sin(u * Math.PI) ** .52 * (reduced ? fade : 1);
+        glow(0, 0, 11, '#75ff99');
+        const s = (j === 2 ? .75 : 1) * (.82 + .2 * Math.sin(u * Math.PI));
+        c.scale(s, s);
+        for (const [w, h, col] of [[2.4, 5.6, '#133f33'], [1.55, 4.75, '#7cec99'], [.85, 3.9, '#f7ffda']]) {
+          c.fillStyle = col;
+          c.fillRect(-w, -h, 2 * w, 2 * h);
+          c.fillRect(-h, -w, 2 * h, 2 * w);
+        }
+        c.restore();
+      }
+    } else {
+      for (let j = 0; j < 12; j++) {
+        const a = j * 2.4,
+          r = 8 + out * (13 + j % 5 * 3.6),
+          x = Math.cos(a) * r,
+          y = 7 + Math.sin(a) * r * .27 - Math.sin(Math.PI * t) * (2 + j % 4),
+          size = (4 + j % 4) * (.6 + .51 * out);
+        c.save();
+        c.translate(x, y);
+        c.scale(1.28, .68);
+        c.globalAlpha = fade * .56;
+        glow(0, 0, size + 3, '#966644');
+        glow(0, -2, size + 1, '#f1d49a');
+        c.restore();
+        if (j % 2 === 0) {
+          const h = 4 * Math.sin(Math.PI * t) * (j % 3 + 1);
+          c.save();
+          c.globalAlpha = fade;
+          c.translate(x * 1.12, y - h);
+          c.rotate(a + t * 4);
+          oval(0, 0, 1.85, 1.2, '#79533e');
+          oval(.3, -.3, 1.55, .75, '#edd49e');
+          c.restore();
+        }
+      }
+    }
+    c.restore();
+  }
+
   function chargeInterrupted(ctx, screen, f) {
     const p = screen(f),
       fade = Math.max(0, f.life / f.max);
@@ -1164,7 +1280,15 @@
     const heroArt =
       root.PrototypeHeroPresentation ||
       (typeof require === 'function' ? require('./hero-presentation.js') : null);
-    heroArt?.queue(events, push);
+    // A flight sample replaces the previous silhouette, including samples
+    // left from the outbound leg or an earlier launch in this same frame.
+    heroArt?.queue(events, (e, type, duration, priority) => {
+      if (e.type === 'heroHawk' && e.phase !== 'retaliation') {
+        for (let i = next.length - 1; i >= 0; i--)
+          if (next[i].stage?.startsWith('skill1-hawk-') && next[i].phase !== 'retaliation') next.splice(i, 1);
+      }
+      push(e, type, duration, priority);
+    });
     for (const e of events) {
       if (heroArt?.owns(e)) continue;
       if (e.type === 'hit' && Number.isFinite(e.x) && !contacts.has(e.x + ':' + e.y))
@@ -1220,8 +1344,15 @@
         push(e, 'ability', .43, 4);
       else if (e.type === 'spell' && [5, 7, 8].includes(e.slot) && Number.isFinite(e.radius))
         push(e, 'ability', e.slot === 8 ? 0.85 : 0.65, 5);
-      else if (e.type === 'swing' || e.type === 'meleeReachCue')
-        push(e, 'swing', e.combo === 3 ? 0.34 : 0.26, 2);
+      else if (e.type === 'swing' || e.type === 'meleeReachCue') {
+        const species = e.type === 'meleeReachCue' && e.weapon === 'claw' && !e.petFamily
+          ? game.s.party?.find((u) => u.id === e.source)?.charmOrigin?.species : null;
+        const kit = species && ['mireling', 'wolf', 'orc', 'ogre'].includes(species)
+          ? { species, ...R.enemyMeleeEquipment({ species }) } : null;
+        const swing = kit ? { ...e, ...kit } : e;
+        push(swing, 'swing', e.combo === 3 || swing.weapon === 'club' ||
+          (swing.species === 'orc' && swing.weapon === 'sword') ? 0.34 : 0.26, 2);
+      }
       else if (e.type === 'basicComboFinisher') push(e, e.type, 0.45, 4);
       else if (e.type === 'petSkill') {
         // Ranged roles do not turn their instant line skills into traveling
@@ -1340,12 +1471,60 @@
       followEnd: point(distance * 0.45, -span * side * 0.78),
     }));
   }
+  // Local +X points from the attacker to the committed target. The hinge
+  // stays at the rear while the two free tips close around the target.
+  function snapJaws(ctx, screen, f, age, fade, reduced) {
+    const from = screen(f), to = screen({ x: f.targetX, y: f.targetY });
+    const dx = to.x - from.x, dy = to.y - from.y, reach = Math.hypot(dx, dy);
+    if (reach < 0.001) return false;
+    const canine = f.weapon === 'fangs' || f.petFamily === 'thorn';
+    const scale = Math.min(f.boss ? 1.28 : f.petFamily ? .78 : 1, reach / 23);
+    const t = reduced ? .18 : age;
+    const length = Math.min((canine ? 33 : 48) * scale, reach * .85);
+    const gap = scale * (2 + 11 * (1 - Math.min(1, t * 2.6)) ** 2);
+    ctx.save();
+    ctx.translate(to.x, to.y - 13);
+    ctx.rotate(Math.atan2(dy, dx));
+    ctx.translate(-length * .26 * t, 0);
+    ctx.globalAlpha *= fade;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(1, side);
+      ctx.beginPath();
+      ctx.moveTo(-length, 0);
+      ctx.quadraticCurveTo(-length * .55, -gap * .65 - 8 * scale, 0, -gap - 3 * scale);
+      ctx.quadraticCurveTo(5 * scale, -gap, 0, -gap + scale);
+      ctx.lineTo(-length, 0);
+      ctx.fillStyle = canine ? '#49352d' : '#344534';
+      ctx.fill();
+      ctx.strokeStyle = canine ? '#e2bb8c' : side < 0 ? '#bbca83' : '#93ab65';
+      ctx.lineWidth = 2 * scale;
+      ctx.stroke();
+      const count = canine ? 3 : 5;
+      for (let j = 0; j < count; j++) {
+        const u = (j + (side > 0 ? .35 : .72)) / (count + 1);
+        const x = -length * u, y = (-gap + scale) * (1 - u);
+        const depth = canine && j === 0 ? 9 : j % 2 ? 3 : 5;
+        ctx.beginPath();
+        ctx.moveTo(x - length * .065, y - scale);
+        ctx.lineTo(x + length * .05, y - scale);
+        ctx.lineTo(x + length * .033, y + Math.min(depth * scale, -y + scale));
+        ctx.fillStyle = '#fff1c6';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+    return true;
+  }
   function meleeSweep(ctx, screen, f, { reduced = false, color } = {}) {
     const curves = meleeSweepGeometry(screen, f, reduced);
     if (!curves.length) return false;
     const age = Math.max(0, Math.min(1, 1 - f.life / f.max)),
       fade = Math.max(0, Math.min(1, f.life / Math.min(f.max, 0.15))),
-      heavy = f.boss || f.combo === 3,
+      club = f.species === 'ogre' && f.weapon === 'club',
+      cleaver = f.species === 'orc' && f.weapon === 'sword',
+      heavy = f.boss || f.combo === 3 || club || cleaver,
       organic = ['claw', 'wet', 'ash', 'spectral'].includes(f.material) ||
         f.role === 'pet' || f.weapon === 'claw',
       palette = {
@@ -1355,7 +1534,7 @@
       },
       petColor = f.petFamily && R.petCompanions[f.petFamily]?.color,
       stroke = color || petColor || (f.companionSkill === 'power-strike' ? '#ffe29c' : null) || palette[f.material] || (organic ? palette.claw : palette.steel),
-      width = heavy ? 4.4 : organic ? 2.3 : 3.6,
+      width = club ? 9 : cleaver ? 7 : heavy ? 4.4 : organic ? 2.3 : 3.6,
       // Release is synchronous with actual contact. Begin at the cut, with
       // the approach visible as afterimage, then reveal the follow-through
       // and retire the trailing edge. Never delay or predict a hit marker.
@@ -1370,10 +1549,22 @@
         return { x: u*u*a.x + 2*u*v*b.x + v*v*c.x,
           y: u*u*a.y + 2*u*v*b.y + v*v*c.y };
       };
+    if ((f.weapon === 'jaws' || f.weapon === 'fangs' || f.petFamily === 'mire' ||
+        f.petFamily === 'thorn' || f.species === 'mireling') &&
+        snapJaws(ctx, screen, f, age, fade, reduced)) return true;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (const curve of curves) {
+      if (club) {
+        // Drop the weight vertically and rebound on the near side of contact.
+        curve.control = { x: (curve.start.x + curve.end.x) / 2, y: curve.end.y - 46 };
+        curve.followControl = { x: curve.end.x, y: curve.end.y + 7 };
+        curve.followEnd.y = curve.end.y - 6;
+      } else if (cleaver) {
+        curve.control.y -= 19;
+        curve.followControl.y += 9;
+      }
       // Bounded tapered ribbon rather than a uniformly bright connecting
       // line. Darker materials retain their own color and organic double rake.
       const left = [], right = [], mid = [], n = 16;
@@ -1848,6 +2039,7 @@
     sectorPoints,
     warningShapes,
     pendingWarning,
+    warningOpacity,
     visibleWarning,
     royalTaxStatus,
     trapCueNearHero,
@@ -1855,6 +2047,7 @@
     actorCues,
     enemySupportHeal,
     enemySupportStatus,
+    recoveryFeedback,
     chargeInterrupted,
     queue,
     meleeSweepGeometry,

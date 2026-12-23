@@ -4,7 +4,7 @@
 
   // Millhaven outgrew its first small circular footprint. Use the live,
   // regenerated major-town houses and civic / home / carpenter parcels,
-  // excluding the independently authored Orchard Hamlet and rural fields.
+  // excluding the independently authored Gardener Hamlet and rural fields.
   // This is audio-only geometry: it never mutates terrain or saved buildings.
   function withinMillhaven(hero, props, wasInside = false) {
     if (!hero || !Array.isArray(props)) return false;

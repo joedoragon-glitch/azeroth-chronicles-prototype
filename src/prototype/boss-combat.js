@@ -7,7 +7,9 @@
     const mobility = new WeakMap(),
       returns = new WeakMap(),
       // Hybrid ranged defense never changes saved actor fields or Rogue cadence.
-      hybridSpacing = new WeakMap();
+      hybridSpacing = new WeakMap(),
+      leaderAuraFrames = new WeakMap();
+    const noLeaderAura = Object.freeze({ criticalChancePoints: 0, basicFrequencyPercent: 0, powerPercent: 0 });
     class BossCombat {
       fieldBossOpenDirections(point) {
         const cfg = R.fieldBossMobility;
@@ -661,7 +663,7 @@
           Object.assign(a, { x: e.x, y: e.y, fromX: e.x, fromY: e.y });
         }
         if (a?.tracking) {
-          const target = this.combatTargets(this.hostileControlPlan(e, a, a.index)).find(
+          const target = a.targetId === 'shadow-step' ? a : this.combatTargets(this.hostileControlPlan(e, a, a.index)).find(
             (u) => (u === this.hero ? 'hero' : u.id) === a.targetId && u.hp > 0,
           );
           if (!target) {
@@ -756,6 +758,8 @@
       }
       summonBossAdds(e, plan, cap) {
         if (!e || !plan || cap < 1) return 0;
+        // TRUE composition may remove and replace actors at the same roster length.
+        this.invalidateEnemyLeaderAuraFrame();
         const z = this.zone(),
           sc = R.summonScaling[this.regionIndex()],
           // Displayed rematch levels must not quietly inflate summoned
@@ -1253,16 +1257,89 @@
         this.enemyStartBasic(e, target, ranged);
         return true;
       }
+      // Cache only structural membership, never position, health or eligibility.
+      // Scoped to one native enemy update, built lazily on its first action.
+      withEnemyLeaderAuraFrame(run) {
+        const prior = leaderAuraFrames.get(this);
+        leaderAuraFrames.set(this, { index: null });
+        try {
+          return run();
+        } finally {
+          if (prior) leaderAuraFrames.set(this, prior);
+          else leaderAuraFrames.delete(this);
+        }
+      }
+      invalidateEnemyLeaderAuraFrame() {
+        const frame = leaderAuraFrames.get(this);
+        if (frame) frame.index = null;
+      }
+      // TRUE summoned captains use the native Ringleader form, not Captain flags.
+      enemyLeaderAuraTier(unit) {
+        if (!unit || (unit.type !== 'mob' && unit.type !== 'boss')) return -1;
+        if (unit.type === 'boss') return unit.form === 'true' ? 4 : 3;
+        if (unit.captain || unit.roomCaptain || unit.fieldCaptain) return 2;
+        return unit.form === 'ringleader' ? 1 : 0;
+      }
+      enemyLeaderAuraRank(unit) {
+        if (!unit || !(unit.hp > 0) || unit.hpTarget === 0 || unit.neutral || unit.surrendered ||
+            unit.returning || unit.thornReturn || unit.cinderReturn) return -1;
+        return this.enemyLeaderAuraTier(unit);
+      }
+      enemyLeaderAuraIndex() {
+        const roster = this.zone().enemies,
+          frame = leaderAuraFrames.get(this);
+        if (frame?.index?.roster === roster && frame.index.length === roster.length)
+          return frame.index;
+        const members = new Set(), leaders = [];
+        for (const unit of roster) {
+          members.add(unit);
+          // Dead, neutral and returning leaders may become eligible again.
+          if (this.enemyLeaderAuraTier(unit) > 0) leaders.push(unit);
+        }
+        const index = { roster, length: roster.length, members, leaders };
+        if (frame) frame.index = index;
+        return index;
+      }
+      enemyLeaderAuraBonuses(unit) {
+        const rank = this.enemyLeaderAuraRank(unit);
+        if (this.s.mode === 'arena' || this.peace || rank < 0 || rank >= R.enemyLeaderAura.length) return noLeaderAura;
+        const index = this.enemyLeaderAuraIndex();
+        if (!index.members.has(unit)) return noLeaderAura;
+        let seen = 0, chance = 0, frequency = 0, powerPercent = 0;
+        const superiorMask = ((1 << (R.enemyLeaderAura.length + 1)) - 1) &
+          ~((1 << (rank + 1)) - 1);
+        for (const leader of index.leaders) {
+          const superior = this.enemyLeaderAuraRank(leader);
+          if (superior <= rank || (seen & (1 << superior))) continue;
+          const aura = R.enemyLeaderAura[superior - 1],
+            dx = leader.x - unit.x,
+            dy = leader.y - unit.y;
+          if (dx * dx + dy * dy <= aura.radius * aura.radius) {
+            seen |= 1 << superior;
+            powerPercent += aura.powerPercent;
+            chance += aura.criticalChancePoints;
+            frequency += aura.basicFrequencyPercent;
+            if (seen === superiorMask) break;
+          }
+        }
+        return seen ? { powerPercent, criticalChancePoints: chance / 100, basicFrequencyPercent: frequency / 100 } : noLeaderAura;
+      }
+      enemyLeaderAuraBonus(unit, effect = 'criticalChancePoints') {
+        return this.enemyLeaderAuraBonuses(unit)[effect];
+      }
+      enemyLeaderBasicFrequency(unit) {
+        return 1 + this.enemyLeaderAuraBonus(unit, 'basicFrequencyPercent');
+      }
       // Stage 3 opt-in: World has its own chance resolver and intensity dial.
-      // This source does not auto-install it in any production Campaign.
-      worldCriticalAction(e, key, supportClock) {
+      // The browser shell attaches the live sessions explicitly.
+      worldCriticalAction(e, key, supportClock, auraChance) {
         const session = this._criticalWorldNative;
         if (!session?.enabled || !e?.id) return null;
-        return session.release(this, key, e.id, supportClock);
+        return session.release(this, key, e.id, supportClock, auraChance ?? this.enemyLeaderAuraBonus(e));
       }
-      worldCriticalRelease(e, move, supportClock) {
+      worldCriticalRelease(e, move, supportClock, auraChance) {
         return this.worldCriticalAction(e,
-          move === 'heal' ? 'world/support/heal' : 'world/basic/' + move, supportClock);
+          move === 'heal' ? 'world/support/heal' : 'world/basic/' + move, supportClock, auraChance);
       }
       worldCriticalDamage(receipt, value) {
         return receipt?.critical
@@ -1322,7 +1399,11 @@
               (e.captainAttackRate || 1) *
               (e.quotaOvertime > 0 ? 0.75 : 1)) /
             nightTempo;
-          const criticalReceipt = this.worldCriticalRelease(e, 'melee');
+          // Only a basic recovery is shortened; authored special timers
+          // are not multiplied. The next release samples current leadership.
+          const aura = this.enemyLeaderAuraBonuses(e);
+          e.cd /= 1 + aura.basicFrequencyPercent;
+          const criticalReceipt = this.worldCriticalRelease(e, 'melee', undefined, aura.criticalChancePoints);
           const equipment = R.enemyMeleeEquipment(e);
           this.event('swing', {
             actor: 'enemy',
@@ -1336,11 +1417,11 @@
             targetX: target.x,
             targetY: target.y,
           });
-          if (this.hitParty(
+          if (!target.shadowStep && this.hitParty(
             target,
-            this.worldCriticalDamage(criticalReceipt, this.weakenedEnemyDamage(e)),
+            this.worldCriticalDamage(criticalReceipt, this.weakenedEnemyDamage(e, aura)),
             0,
-            e.id, false, { criticalExecution: criticalReceipt },
+            e.id, false, { basicAttack: true, criticalExecution: criticalReceipt },
           ))
             this.event('melee', {
               actor: 'enemy',
@@ -1455,6 +1536,7 @@
           ['cone', 'sector', 'line', 'circle', 'volley', 'canister'].includes(plan.kind);
       }
       bossAttackTarget(e, fallback, index, allowTaunt = true) {
+        if (fallback?.shadowStep) return fallback;
         const behavior = R.bossBehavior[e.family] || {},
           plan = R.attacks[e.family]?.[index];
         if (!plan || this.hero.hpTarget === 0 || this.hero.hp <= 0 || !this.line(e, this.hero)) return fallback;
@@ -1519,7 +1601,7 @@
         }
         if (e.family === 'crypt' && index === 3) {
           // Snapshot all Groundwork pads on cast. No chasing a dodging player.
-          const heroMark =
+          const heroMark = target.shadowStep ? { x: target.x, y: target.y } :
             dist(e, this.hero) <= R.bossCadence.specialRange && this.line(e, this.hero)
               ? { x: this.hero.x, y: this.hero.y }
               : { x: a.x, y: a.y };
@@ -1775,6 +1857,7 @@
       }
       resolveBossRecoveryHeal(e, fraction) {
         const amount = this.healHp(e, this.outgoingHeal(e, e.maxHp * fraction));
+        if (amount > 0) this.noticeHawkHeal(e);
         if (amount > 0) this.event('heal', {
           x: e.x, y: e.y, resource: 'health', source: e.id, target: e.id, amount,
         });
@@ -2546,7 +2629,7 @@
         }
         if (a.tracking && a.captainSkill && e.captainProfile === 'supply-vale' && a.index === 3) {
           if (
-            !this.combatTargets().some(
+            a.targetId !== 'shadow-step' && !this.combatTargets().some(
               (u) => (u === this.hero ? 'hero' : u.id) === a.targetId && u.hp > 0,
             )
           ) {
@@ -2702,32 +2785,24 @@
           groundAreaIgnoresLineOfSight =
             a.kind === 'circle' ||
             (a.kind === 'line' && !!a.arenaLines && !a.charge && !a.cargo),
-          hits = (u) =>
-            a.arenaLines
-              ? a.arenaLines.some(
-                  (line) =>
-                    this.distanceToSegment(u, { x: line.fromX, y: line.fromY }, line) <
-                    line.halfWidth,
-                )
-              : a.kind === 'line'
-                ? a.count === 2
-                  ? [-85, 85].some(
-                      (o) =>
-                        this.distanceToSegment(
-                          u,
-                          {
-                            x: a.fromX + Math.cos(a.angle + Math.PI / 2) * o,
-                            y: a.fromY + Math.sin(a.angle + Math.PI / 2) * o,
-                          },
-                          {
-                            x: a.x + Math.cos(a.angle + Math.PI / 2) * o,
-                            y: a.y + Math.sin(a.angle + Math.PI / 2) * o,
-                          },
-                        ) < R.combatGeometry.dualLineHalfWidth,
-                    )
-                  : this.distanceToSegment(u, { x: a.fromX, y: a.fromY }, a) <
-                    R.combatGeometry.lineHalfWidth
-                : ['cone', 'sector'].includes(a.kind)
+          lanes = a.kind !== 'line' ? null : a.arenaLines || (a.count === 2
+            ? [-85, 85].map((offset) => {
+                const dx = Math.cos(a.angle + Math.PI / 2) * offset,
+                  dy = Math.sin(a.angle + Math.PI / 2) * offset;
+                return { fromX: a.fromX + dx, fromY: a.fromY + dy,
+                  x: a.x + dx, y: a.y + dy, halfWidth: R.combatGeometry.dualLineHalfWidth };
+              })
+            : [{ ...a, halfWidth: R.combatGeometry.lineHalfWidth }]),
+          contacts = new Map();
+        if (lanes) {
+          for (const lane of lanes) {
+            const from = { x: lane.fromX, y: lane.fromY }, lineContact = {};
+            for (const u of this.lineOrder(party, from, lane))
+              if (!contacts.has(u) && this.distanceToSegment(u, from, lane) < lane.halfWidth)
+                contacts.set(u, lineContact);
+          }
+        }
+        const hits = (u) => lanes ? contacts.has(u) : ['cone', 'sector'].includes(a.kind)
                   ? dist(u, a) < a.radius &&
                     (a.angleDegrees === 360 ||
                       Math.cos(Math.atan2(u.y - a.y, u.x - a.x) - a.angle) >
@@ -2750,8 +2825,8 @@
                 (u) => u.hp > 0 && !(u.immune > 0) && !this.peace && hits(u) && this.line(e, u),
               )
             : null;
-        for (const u of party)
-          if (hits(u) && (groundAreaIgnoresLineOfSight || this.line(e, u))) {
+        for (const u of lanes ? contacts.keys() : party)
+          if (!contacts.get(u)?.blocked && hits(u) && (groundAreaIgnoresLineOfSight || this.line(e, u))) {
             // The grabbed victim's Jaw Snap damage is distributed into roll
             // ticks instead of being applied once now and a second time later.
             const landed =
@@ -2773,10 +2848,15 @@
                         : this.weakenedEnemyDamage(e) * a.coefficient,
                     a.manaDrain || 0,
                     e.id,
-                    false, { shape: 'area', control, criticalExecution: a.criticalExecution },
+                    false, { lineContact: contacts.get(u), shape: 'area', control, criticalExecution: a.criticalExecution },
                   );
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
+            if (!landed && u === jawVictim) {
+              // No grab or roll ticks on block. Pay the reduced bite once.
+              this.hitParty(u, this.weakenedEnemyDamage(e) * a.coefficient, 0, e.id, false,
+                { alreadyBlocked: true, criticalExecution: a.criticalExecution });
+            }
             if (landed && u === jawVictim) {
               // Exactly one jaw victim, then three evenly spaced roll impacts.
               e.deathRoll = {
@@ -2784,15 +2864,12 @@
                 dizzySeconds: this.worldCriticalSlowSeconds(a.criticalExecution, 2),
                 // Calculate the original single-hit loss once. Each of the
                 // three roll ticks is already mitigated; armor must not apply thrice.
-                totalDamage: this.worldBossEffect(a, Math.max(
-                  3,
-                  this.weakenedEnemyDamage(e) * a.coefficient -
-                    (u === this.hero
-                      ? this.armor()
-                      : ['soldier', 'archer', 'pet'].includes(u.type)
-                        ? this.companionArmor(u.type)
-                        : 5 + this.hero.level * 0.5) *
-                      this.armorEffectivenessFor(u),
+                totalDamage: this.worldBossEffect(a, this.damageAfterArmor(
+                  u, this.weakenedEnemyDamage(e) * a.coefficient,
+                  u === this.hero ? this.armor() :
+                    ['soldier', 'archer', 'pet'].includes(u.type)
+                      ? this.companionArmor(u)
+                      : 5 + this.hero.level * 0.5,
                 ), 'damage'),
                 life: 1.5,
                 elapsed: 0,
@@ -2893,8 +2970,9 @@
         const moved = this.move(e, leg, a.speed || a.pounceSpeed || 450, dt);
         if (a.flightPath?.length && dist(e, leg) < 10) a.flightPath.shift();
         const controlCharge = e.family === 'ridge' && a.index === 2;
+        const lineContact = {};
         if (a.charge)
-          for (const u of this.combatTargets(controlCharge)) {
+          for (const u of this.lineOrder(this.combatTargets(controlCharge), before, e, R.combatGeometry.chargeHalfWidth)) {
             const id = u === this.hero ? 'hero' : u.id;
             if (
               !a.hit.includes(id) &&
@@ -2913,10 +2991,14 @@
                     : this.weakenedEnemyDamage(e) * a.coefficient,
                 a.manaDrain || 0,
                 e.id,
-                false, { shape: 'area', control: controlCharge, criticalExecution: a.criticalExecution },
+                false, { lineContact, shape: 'area', control: controlCharge, criticalExecution: a.criticalExecution },
               );
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
+              if (lineContact.blocked) {
+                this.stopLineCharge(e, before, u, R.combatGeometry.chargeHalfWidth);
+                break;
+              }
               if (landed && e.family === 'ridge' && a.index === 2 && u.hp > 0) {
                 const d = Math.max(1, dist(u, e));
                 const dest = this.safe(u.x + ((u.x - e.x) * this.worldBossEffect(a, 85, 'pushDistance')) / d, u.y + ((u.y - e.y) * this.worldBossEffect(a, 85, 'pushDistance')) / d);
@@ -2936,7 +3018,7 @@
                 return;
             }
           }
-        if (a.kind === 'pattern-charge' && dist(e, a.target) < 10 && a.leg + 1 < a.path.length) {
+        if (a.kind === 'pattern-charge' && (lineContact.blocked || dist(e, a.target) < 10) && a.leg + 1 < a.path.length) {
           a.leg++;
           a.target = { ...a.path[a.leg] };
           a.hit = [];
@@ -2945,12 +3027,13 @@
         // Axis fallback can report success for a zero-length clear segment.
         // A charge blocked by real geometry must end when it makes no progress.
         if (
+          lineContact.blocked ||
           (!a.flightPath?.length && dist(e, a.target) < (a.flightPath ? 10 : 1)) ||
           !moved ||
           dist(before, e) < 0.000001 ||
           a.life <= 0
         ) {
-          const completedFlight = !a.flightPath?.length && dist(e, a.target) < 10;
+          const completedFlight = !lineContact.blocked && !a.flightPath?.length && dist(e, a.target) < 10;
           // Aerial Superiority rewards a completed offensive flight, never Go-Around
           // healing or a collision-aborted route.
           if (

@@ -1,5 +1,36 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 23 December 2026 — Skill bars on desktop and phone · #993 · dev.339
+
+Joel approved two rows on both layouts, tactical labels in English and Spanish, numerical recovery with bottom-up fill and short descriptions with inline condition icons. Click or tap the lower row for Normal and the upper row for Charged. Hold for one second or hover with a mouse to inspect. Select the text to open the matching [Skill Journal entry](SKILL_QUEUE_FORMS_DEV139.md). Preserve the eight remappable keyboard gestures, #970 combat rules and v4 saves. Merge and publication authorized after checks. Physical-device acceptance remains open.
+
+## Ranger Part Three · #970 merged
+
+**#970 · 23 December 2026.** A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. See the [shared combat rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992). Radiant Cross resolves each of four arms independently on each pulse.
+
+**Tactical withdrawal · #970.** Escape and movement toward nearby or distant allies use ordinary movement speed with the same burst and recovery as pursuit. A fresh burst grants 1.5× speed for 1.2 seconds. Changing routes or switching between pursuit and withdrawal never grants a second burst. Slow or Dizzy halves speed once, including during a burst. Preserve mounted and nighttime bonuses, the separate withdrawal damage protection and the call-for-help exception.
+
+**Paladin basic block · #970.** Basic block is an independent additional effect of Fortitude. Existing HP and armor growth and their inheritance remain unchanged. Basic block starts at 20% at level 1 and increases by one percentage point per level gained. Only noncritical enemy melee and ranged basics qualify. A successful block prevents 75% of remaining damage and linked effects. Keep armor effectiveness and Skill Block separate. Shared Training passes 20% per rank of the full chance, including the base, only to Soldiers, melee pets and lawful Charmed melee allies. Current and fallen Paladin knowledge uses the current hero level. This grants no block to a successor hero. Skill Block chances stay unchanged.
+
+Use the [Ranger handoff](HERO_SKILLS_PART_THREE_20261219.md) for the eight pairs, treatment rules and shared combat dependencies. Keep #975 archived. Do not use its branch as a release base or assume its rehearsals verify main. Rogue remains separate.
+
+## Leader Aura and armor · 20 December 2026
+
+[Draft #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) uses #965's native World probability of 20% and non-hero melee baseline of 0.75 seconds. Party starts at 10%. All four aura benefits coexist.
+
+| Living superior | Radius | Attack | Armor | World crit points | Basic frequency |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ringleader | 400 | 8% | 8% | 10 | 10% |
+| Captain | 600 | 13% | 13% | 10 | 10% |
+| Boss | 600 | 17% | 17% | 10 | 15% |
+| TRUE or Awakened boss | 800 | 20% | 20% | 10 | 20% |
+
+Add one contribution per strictly higher rank in the current zone, including the radius boundary. Exclude neutral, surrendered, returning and dying actors and Arena. Summons keep their own ranks. No self, peer or recursive bonuses. Use one existing World roll at release or its earlier Dizzy reservation. Never reroll projectiles or paid reservations. A ranged basic fires immediately. Divide the full post-shot interval by the leadership rate, including the former aim time. Existing special warnings stay unchanged. Healing amounts, special cooldowns, summon cadence and critical intensity are unchanged.
+
+Use the [audit](https://docs.google.com/spreadsheets/d/1uyKLGvYlzqm26oP4nHvRy9Ji4fwPXEFGDaUugwuKWhA/edit#gid=9527) and `rules.enemyArmor` for combat profiles. Multiply base armor by the summed multiplier and round up once. Match boss family and phase, never displayed level. Awakened defense uses the agreed level 18 schedule even when rematch HP changes. Summons retain at least 75% of the matching defender rounded upward, preserving higher original values such as Veyra’s 62. The regular Crown shield backup retains 63 versus 62 on its caller.
+
+At the armor step use `max(3, incoming − armor × effectiveness)`. Enemy effectiveness is 0.35. Hero class and companion passives remain local. Resolve before existing encounter defenses, shields, Slow and rolling HP. Preserve piercing and direct terrain impact. Joel confirmed on 23 December that Mage and Rogue use the same Wither status. Arcane Compression, Sour Note and Rotten Chorus supply their own uncapped damage budgets, durations and healing suppression. Wither applies armor once to each damage budget at application. Subsequent ticks never pay again. Suppression alone deals no damage. Death Roll also pays once for three beats. Never bake temporary aura into saves, attack stats or Charmed companions.
+
 ## Enemy healing · 22 December 2026 (#976, #981)
 
 Joel confirmed 400 units for single-target treatment by ordinary hostile ranged healers and ranged Ringleaders, including their approach decisions. One eligible patient per cast, including self, with a 7s cooldown across all ranks. Ranged Ringleaders first check a separate 400-unit group treatment every 8s. Both treatments run over 5s and can coexist. Use the [combat reference](COMBAT_CONDITIONS_V09.md) for amounts. Preserve sight, pending recovery, rolling HP, Weaken at release and Wither per payment. Captain and boss casters keep their separate 350-unit rules. Hybrid Recovery and Charmed friendly healing remain independent.
@@ -8,7 +39,7 @@ Joel confirmed 400 units for single-target treatment by ordinary hostile ranged 
 
 [#985, recovering #979](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/985) implements the owner’s decision to remove mandatory aim. A ready hostile shooter with a legal target fires toward its current position in the same update. This includes hybrids in ranged stance, guards, summons and covering fire. A shot in flight keeps its direction. The owner deferred any new aimed skill. No prediction or homing was added.
 
-The implementation preserves the nominal interval by moving 0.35 s into post-shot recovery alongside the existing 1.15 s. Night tempo scales the full interval. Apply #951 leadership bonuses only during that separate integration. Frenzy, captain and overtime modifiers still apply to their respective portions. Special preparations, projectile speeds, damage, healing priority and friendly attacks retain their existing rules. Check first-shot pressure in play. This entry supersedes prior basic-aim instructions.
+The implementation preserves the nominal interval by moving 0.35 s into post-shot recovery alongside the existing 1.15 s. Night tempo scales the full interval. In #951 leadership also scales the full interval. Frenzy, captain and overtime modifiers still apply to their respective portions. Special preparations, projectile speeds, damage, healing priority and friendly attacks retain their existing rules. Check first-shot pressure in play. This entry supersedes prior basic-aim instructions.
 
 ## 22 December 2026 — combat accuracy (#914 including #910 and #911)
 
@@ -423,7 +454,7 @@ Joel set [#901](https://github.com/joedoragon-glitch/azeroth-chronicles-prototyp
 
 Use the same base for ordinary attacks and defensive counters during Recall. Keep the movement floor separate from basic recovery. Ranged pets and hired Archers retain 0.85 seconds. The Paladin’s 100/110/120% sequence averages 110% on a single target over a complete cycle. The selected rate is approximate compensation. It grants no combo or finisher to other actors.
 
-[Leader Aura #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) is a separate proposal. Its frequency bonus is excluded from this combined release. [The combined combat candidate #965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965) combines #901 with rolling HP, Slow, Dizzy and criticals. Evaluate sustained fight pressure during playtesting. [Issue #895](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/895) tracks natural encounter timing and playtest evidence.
+[Leader Aura #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) is implemented in its own draft. The #965 baseline alone excludes those bonuses. [The combined combat candidate #965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965) combines #901 with rolling HP, Slow, Dizzy and criticals. Evaluate sustained fight pressure during playtesting. [Issue #895](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/895) tracks natural encounter timing and playtest evidence.
 
 ### Dated decisions and later revisions
 
