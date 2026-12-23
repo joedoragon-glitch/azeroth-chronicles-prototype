@@ -1,5 +1,9 @@
 # Development state
 
+## 23 December 2026 — Enemy healing playtest · dev.336 draft
+
+For #976, ordinary ranged healers and ranged Ringleaders restore 75% of the initial missing HP to ordinary monsters and Ringleaders. Captains receive 50% as before. Preserve area healing and separate captain and boss abilities. Owner playtesting pending.
+
 ## 23 December 2026 — Greenwood relocations · dev.335 candidate
 
 Joel approved #978 after #968 subject to a clean integration. See [Greenwood](GREENWOOD_COMPOUND_RELOCATION_20261221.md). Keep Mira independent of the courtyard. #975 remains canceled.
@@ -438,8 +442,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.335 -->
-**Current code/build version:** `0.9.1+snapshot.dev.335` — Greenwood relocations candidate.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.336 -->
+**Current code/build version:** `0.9.1+snapshot.dev.336` — enemy healing playtest draft.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -465,8 +469,8 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.335 candidate** | #978 on #968. |
-| Build/cache version | **`0.9.1+snapshot.dev.335`** — unpublished | Greenwood relocations. |
+| Source | **dev.336 draft** | #976 on #978. |
+| Build/cache version | **`0.9.1+snapshot.dev.336`** — unpublished | Enemy healing playtest. |
 | Focused automation | **Per revision** | See #978 for local evidence. Gameplay CI is manual. |
 | GitHub Pages publication | **dev.334** | #968 at `9e8e8ab6` published on Pages. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |

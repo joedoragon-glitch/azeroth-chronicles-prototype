@@ -81,10 +81,10 @@ for (const first of ['self', 'ranged']) {
     g.advanceHybridSelfHeal(patient, 1);
     assert(afterRanged > before && patient.hp > afterRanged,
       'ranged and self sources both contribute HP in same second');
-    near(patient.hp, 300 + 700 / 5 + 100 / 3, 'independent additive pulse amounts');
+    near(patient.hp, 300 + 525 / 5 + 100 / 3, 'independent additive pulse amounts');
     g.advanceEnemySupportHeal(patient, 4);
     g.advanceHybridSelfHeal(patient, 2);
-    near(patient.hp, 1000, 'concurrent healing clamps at maximum HP');
+    near(patient.hp, 925, '75% of 700 plus independent 100 HP recovery');
     assert(!patient.supportHeal && !patient.hybridSelfHeal,
       'completed concurrent channels retire without lingering suppression');
   }

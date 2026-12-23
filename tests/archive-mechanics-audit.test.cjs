@@ -544,14 +544,14 @@ for (const manual of [false, true]) {
   assert(g.enemySupportHeal(healer));
   near(
     patient.supportHeal.remaining,
-    patient.maxHp - patient.hp,
+    (patient.maxHp - patient.hp) * cfg.ordinary.missingFraction,
     'Native support amount',
   );
   near(patient.supportHeal.seconds, cfg.ordinary.duration, 'Support duration');
   near(healer.supportHealCd, cfg.ordinary.cooldown, 'Support cooldown');
   const text = topic(g, 'Healing in battle')[2];
   for (const fragment of [
-    'all missing HP',
+    pc(cfg.ordinary.missingFraction) + '% of the HP',
     cfg.ordinary.duration + ' seconds',
     cfg.ordinary.cooldown + 's',
     pc(cfg.fraction) + '%',

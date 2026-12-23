@@ -6367,7 +6367,7 @@
     duration: rangerSupport.duration,
     // Ordinary ranged support includes ranged Ringleaders. Captain casters
     // retain their separate three-second recovery for ordinary allies.
-    ordinary: Object.freeze({ fullRecovery: true, cooldown: 7, duration: 5 }),
+    ordinary: Object.freeze({ missingFraction: 0.75, cooldown: 7, duration: 5 }),
     captainAllyDuration: 3,
     triage: Object.freeze({
       ordinary: rangerSupport.companionHealThreshold,
