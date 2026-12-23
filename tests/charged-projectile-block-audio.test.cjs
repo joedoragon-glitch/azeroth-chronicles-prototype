@@ -34,9 +34,9 @@ function shot(cls, blocked) {
   const shots = g.s.projectiles.filter(p => p.source === 'hero' && p.charged);
   if (compression) {
     assert.equal(shots.length, 0);
-    assert.equal(hp(g, enemy) < before, !blocked);
+    assert(hp(g, enemy) < before);
     assert(!g.effects.slice(start).some(e => e.type === 'chargedImpact'));
-    return;
+    return before - hp(g, enemy);
   }
   assert.equal(shots.length, 3, cls + ' charged releases');
   for (let t = 0; t < 3.5 && g.s.projectiles.length; t += 0.05) {
@@ -48,8 +48,7 @@ function shot(cls, blocked) {
   assert.equal(contacts.length, shots.length);
   assert(contacts.every(e => e.landed === !blocked));
   assert.equal(events.filter(e => e.type === 'skillBlocked').length, blocked ? shots.length : 0);
-  if (blocked) assert.equal(hp(g, enemy), before);
-  else assert(hp(g, enemy) < before);
+  assert(hp(g, enemy) < before);
   assert(!events.some(e => e.type === 'chargedImpact'));
   const contact = contacts[0];
   const visuals = require('../src/prototype/combat-visuals').queue([contact], g);
@@ -63,6 +62,10 @@ function shot(cls, blocked) {
   for (const key of ['tone', 'sweep', 'noiseBurst']) audio[key] = () => sounds.push(key);
   audio.heroSkillEffect(contact);
   assert.deepEqual(sounds, blocked ? ['noiseBurst'] : ['noiseBurst', 'tone']);
+  return before - hp(g, enemy);
 }
-for (const cls of ['ranger', 'mage']) for (const blocked of [true, false]) shot(cls, blocked);
+for (const cls of ['ranger', 'mage']) {
+  const normal = shot(cls, false), blocked = shot(cls, true);
+  assert(Math.abs(blocked - normal * 0.25) < 1e-7, cls + ' blocked damage');
+}
 console.log('PASS charged Ranger and Mage impacts, native Skill Block and success cues');

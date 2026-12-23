@@ -1547,7 +1547,7 @@
     'Jump range': 'Alcance de cada salto',
     'Jump to the nearest new foe visible from the previous target.':
       'Salta al enemigo más cercano aún sin alcanzar que sea visible desde el objetivo anterior.',
-    'A block negates that hit. The blocker takes the hits meant for other reachable enemies.': 'El bloqueo anula ese golpe. Quien bloquea recibe los golpes destinados a los demás enemigos al alcance.',
+    'A block reduces that hit’s damage by 75% and stops its effects. The blocker takes the hits meant for other reachable enemies.': 'El bloqueo reduce un 75 % el daño de ese golpe e impide sus efectos. Quien bloquea recibe los golpes destinados a los demás enemigos al alcance.',
     'Chainstorm: hit harder and jump farther. In Waterball, the two forms become Razor Current and Abyssal Torrent.':
       'Tormenta de Cadenas: golpea más fuerte y salta más lejos. En Bola de Agua, las dos formas se convierten en Corriente Cortante y Torrente Abisal.',
     'Move, attack and cast inside Waterball. Damage and Concussion cannot interrupt preparation. Both chains become water jets.':

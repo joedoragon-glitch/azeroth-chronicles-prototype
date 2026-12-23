@@ -525,6 +525,7 @@
               blocker = enemy;
               interceptFrom = from;
               chain[chain.length - 1].intercepted = 0;
+              if (blocker.hpTarget === 0) break;
             }
           }
           from = point;

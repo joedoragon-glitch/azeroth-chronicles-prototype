@@ -79,9 +79,9 @@ for (const species of [
   assert(g.enemySupportHeal(healer), species + ' heals a wounded companion');
   // The live zone may normalize ally max HP as its ordinary population
   // migrates; assert against the recipient's actual post-normalization values.
-  const budget = ally.maxHp - ally.hp;
+  const budget = (ally.maxHp - ally.hp) * 0.75;
   const before = ally.hp;
-  near(ally.supportHeal.remaining, budget, species + ' full missing ordinary HP');
+  near(ally.supportHeal.remaining, budget, species + ' 75% of missing ordinary HP');
   near(ally.supportHeal.seconds, 5, species + ' five-second treatment');
   near(healer.supportHealCd, 7, species + ' seven-second ordinary cooldown');
   assert(!g.enemySupportHeal(healer), species + ' cannot duplicate the cast');
@@ -130,14 +130,15 @@ for (const species of [
     // The live campaign may normalize maxHp after the healer joins the
     // encounter. Compare against the actual recipient cap, not its stale
     // pre-support snapshot.
-    near(hybrid.hp, hybrid.maxHp, kind + ' combined effects reach but never exceed current max HP');
+    near(hybrid.hp, Math.min(hybrid.maxHp, selfStart + (hybrid.maxHp - selfStart) * 0.75 + max * 0.1),
+      kind + ' independent treatments respect the current HP cap');
     assert(!hybrid.hybridSelfHeal && !hybrid.supportHeal, kind + ' both completed effects cleanly expire');
     assert(hybrid.hybridSelfHealCd > 0, kind + ' self-heal reuse remains enforced');
   }
 }
 console.log('PASS hybrid ordinary/guardian/ringleader 10% self healing at 7s and independent incoming ranged healing');
 
-console.log('PASS twelve ranged species independently restore missing ordinary HP in five seconds');
+console.log('PASS twelve ranged species independently restore 75% of missing ordinary HP in five seconds');
 
 // Enemy support must ignore injured player actors even when they are closer
 // and much more wounded than the intended hostile recipient.

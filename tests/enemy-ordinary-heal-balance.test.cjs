@@ -28,7 +28,7 @@ function scene() {
   }
   return { g, z, mob };
 }
-assert.equal(R.ordinary.fullRecovery, true);
+assert.equal(R.ordinary.missingFraction, 0.75);
 assert.equal(R.ordinary.duration, 5);
 assert.equal(R.ordinary.cooldown, 7);
 assert.equal(R.fraction, 0.05);
@@ -39,14 +39,14 @@ for (const species of Object.keys(R.species)) {
   const healer = mob(species, 300, { ranged: true, hp: 1000 });
   const friend = mob('wolf', 330, { hp: 400, pack: 'other-pack' });
   assert(g.enemySupportHeal(healer), species + ' treats other hostile species');
-  near(friend.supportHeal.remaining, friend.maxHp - friend.hp, species + ' all missing HP queued');
+  near(friend.supportHeal.remaining, (friend.maxHp - friend.hp) * 0.75, species + ' 75% of missing HP queued');
   near(friend.supportHeal.seconds, 5, species + ' rapid pulses');
   near(healer.supportHealCd, 7, species + ' faster cast cadence');
   const before = friend.hp;
   g.advanceEnemySupportHeal(friend, 1);
-  near(friend.hp - before, (friend.maxHp - before) / 5, 'one fifth of missing HP in first second');
+  near(friend.hp - before, (friend.maxHp - before) * 0.75 / 5, 'one fifth of treatment in first second');
   g.advanceEnemySupportHeal(friend, 4);
-  near(friend.hp, friend.maxHp, '100% HP after five seconds');
+  near(friend.hp, 850, '40% to 85% HP after five seconds');
   cases++;
 }
 // A clock belongs to the caster and is shared by all single-target recipients.
@@ -101,7 +101,7 @@ for (const kind of ['captain', 'boss']) {
   assert(snapshot.zones[snapshot.zone].enemies.every(u => !('supportHeal' in u) && !('supportHealCd' in u) && !('leaderSupportHealCd' in u)));
   cases++;
 }
-console.log('PASS ' + cases + ' full ordinary healing: 12 species, cross-species support, leader priority, five-second recovery and save shape');
+console.log('PASS ' + cases + ' ordinary healing: 12 species, cross-species support, leader priority, five-second recovery and save shape');
 
 // #976. No manual casts. The first wave spends every available single.
 // Use the normal enemy update with fixed positions and no party attacks.
@@ -121,7 +121,7 @@ for (const count of [1, 2, 4]) {
   assert.equal(group.filter(u => u.supportHeal).length, count);
   assert.equal(group.filter(u => u.supportHealCd > 0).length, count);
   advance(101);
-  assert.equal(group.filter(u => u.hp >= u.maxHp - 1e-6).length, count);
+  assert.equal(group.filter(u => Math.abs(u.hp - 875) < 1e-6).length, count);
   for (const u of group) u.hp = 500;
   advance(23);
   assert(group.every(u => !u.supportHeal && u.hp === 500), 'no reserve pair at 6.25s');
@@ -137,7 +137,7 @@ for (const count of [1, 2, 4]) {
   assert(!g.enemySupportHeal(caster));
   u.hpTarget = 599;
   assert(g.enemySupportHeal(caster));
-  assert.equal(u.supportHeal.remaining, 401);
+  assert.equal(u.supportHeal.remaining, 300.75);
 }
 console.log('PASS two waves with one, two and four casters, plus rolling HP triage');
 {

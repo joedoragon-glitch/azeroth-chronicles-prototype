@@ -928,7 +928,7 @@
         ['ϟ', 'Interrupted charges', 'Carga interrumpida', 'Losing health can interrupt a charge. You can try again after a short delay.', 'Si pierdes vida mientras cargas una habilidad, la carga puede interrumpirse. Podrás intentarlo de nuevo en breve.'],
         ['↓', 'Weaken', 'Debilitamiento', 'The enemy deals less damage and restores less health.', 'El enemigo hace menos daño y cura menos.'],
         ['⚡', 'Fracture', 'Fractura', 'The enemy takes more damage.', 'El enemigo recibe más daño.'],
-        ['◈', 'Skill Block', 'Bloqueo de habilidades', 'A blocked hit deals no damage or effects. Critical hits bypass the block.', 'Un golpe bloqueado no hace daño ni aplica efectos. Los golpes críticos no se pueden bloquear.'],
+        ['◈', 'Skill Block', 'Bloqueo de habilidades', 'Blocking reduces damage by 75% and stops linked effects. Critical hits bypass the block.', 'Bloquear reduce el daño un 75 % e impide los efectos del golpe. Los golpes críticos no se pueden bloquear.'],
         ['⚑', 'Taunt', 'Provocación', 'Judgment draws ordinary attacks to the Paladin. Boss specials can still target others.', 'Juicio atrae los ataques normales hacia el paladín. Los jefes aún pueden dirigir sus habilidades a otros.'],
         ['»', 'Haste', 'Celeridad', 'Increases movement speed.', 'Te mueves más rápido.'],
         ['♟', 'Companion Rally', 'Arenga', 'Nearby companions move and use basic attacks faster.', 'Los compañeros cercanos se mueven y usan sus ataques básicos más rápido.'],

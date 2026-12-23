@@ -676,7 +676,7 @@
               ? cfg.captain.duration
               : cfg.duration,
           amount = this.outgoingHeal(e, area ? target.maxHp * cfg.area.fraction : buffed
-            ? target.maxHp - this.targetHp(target)
+            ? (target.maxHp - this.targetHp(target)) * (ordinaryHealer ? cfg.ordinary.missingFraction : 1)
             : captainRecipient
               ? (target.maxHp - this.targetHp(target)) * cfg.captain.missingFraction
               : Math.min(target.maxHp - this.targetHp(target), target.maxHp * cfg.fraction * multiplier));

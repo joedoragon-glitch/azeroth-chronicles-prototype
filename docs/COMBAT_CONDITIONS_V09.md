@@ -110,7 +110,7 @@ and observed healer profiles are reconciled without long compulsory NPC lectures
 | **HP siphon** (damage-dependent recovery) | Cinder Spitters, eligible supernatural boss attacks and Wraiths regain **15% of HP actually removed**, after mitigation, immunity and overkill. Each successfully hit living party member contributes; healing cannot exceed attacker max HP. This is not a persistent status on the victim. | `hitParty` in `combat.js`; `ashFeeding` and `vitalitySiphon` rules |
 | **Independent self-recovery** (warned heal action) | Abyss Dragon's Ember Renewal heals 8% max HP; Ash Sentinel's Ash Reforge heals 10%, when below 60% HP, on their 24s/28s independent cooldowns. They are not damage or siphon effects. | `bossRecovery` and `boss-combat.js` |
 | **Ranger Heal / recovery over time** (support effect) | Ranger healing can restore the hero or wounded **living** active companions over its duration; it cannot revive fallen units. Ranger hero Skill 3 heals hero only on tap or the living active party when charged; Paladin/Mage Skill 3 are shield/interrupt instead. | `party.js`, `hero-combat.js` |
-| **Enemy support healing** (#976) | Ordinary ranged healers choose one patient, including themselves, within 400. A single 7s cooldown covers every rank. Over 5s they restore the initial deficit to regulars and Ringleaders, half the deficit to captains, or a scaled 5% of max to bosses. Ranged Ringleaders also pulse 10% max over 5s within 400 on an independent 8s clock. Silence blocks casting. Dizzy affects readiness. Hybrid Recovery and authored captain/boss casts stay independent. | `enemySupportHeal`, `advanceEnemySupportHeal`, `enemySupportHealing` |
+| **Enemy support healing** (#976) | Ordinary ranged healers choose one patient, including themselves, within 400. A single 7s cooldown covers every rank. Over 5s they restore 75% of the initial deficit to regulars and Ringleaders, half the deficit to captains, or a scaled 5% of max to bosses. Ranged Ringleaders also pulse 10% max over 5s within 400 on an independent 8s clock. Silence blocks casting. Dizzy affects readiness. Hybrid Recovery and authored captain/boss casts stay independent. | `enemySupportHeal`, `advanceEnemySupportHeal`, `enemySupportHealing` |
 | **Patches, traps, rings and other hazards** (world effect) | Warned geometry can deal direct or periodic damage; certain patches add on-hit Slow. A hazard has its own timer, geometry and hit/tick accounting: it is **not itself** a status condition. | `boss-combat.js`, `combat.js`, `engine.js` |
 | **Rally, summon, phase guard, frenzy, threat and burst compression** (AI/encounter modifiers) | Tactical rally changes engaged defenders' pursuit; summons add actors; captain/boss guards and frenzy adjust combat parameters; threat and burst compression affect AI and damage. These are **not** debuffs on the hero. | `engine.js`, `boss-combat.js`, `combat.js`, `rules.js` |
 
@@ -258,7 +258,7 @@ Before claiming **v0.9 certified**, run the exact-head format/build/check/test g
 
 **Not currently authored as generalized conditions:** mind control, hard root, fear or universal stealth. Concussion is the explicitly authored short hard-control exception. Silence and Paladin enemy taunt are now explicitly authored above; ordinary slowing seals still do not silence or hard-root. Do not promise testers these effects solely because an attack name implies them. New conditions should first define target types, application eligibility, timer/stack rules, immunity interaction, UI/audio notice, save lifecycle and regression coverage.
 
-## Skill Block — merged and published source (PR #760; device verification pending)
+## Skill Block — 23 December 2026 playtest in #992
 
 The merged Skill Block system does **not** change ordinary basic
 attacks, autoattack combo finishers, physical projectile collision, ground
@@ -268,15 +268,8 @@ chance; a legal area skill grants **each** affected enemy its own independent
 30% check. Ranger hero skills use 15%/25%, and Rogue Bard performances bypass
 the Skill Block check. No existing playable hero gains Skill Block; future Strategist Dodge remains separate.
 
-Hostile monsters gain **five percentage points** during game night. The draft
-[monster-night passive PR #761](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/761)
-extends that **same source value** to legally Charmed monsters and unlocked boss pets
-while they defend against eligible enemy skills (25% single-target / 35% area at current
-tuning). Ordinary Soldiers and Archers retain their 20%/30% companion defenses, including
-against eligible enemy Rogue maneuvers, without the night bonus. Critical execution
-receipts bypass Skill Block before sampling it. This companion-night extension is
-**implemented and tested in the draft PR, not yet merged or published**.
-A successful Skill Block fully negates damage and linked on-hit statuses, displaying
+Hostile monsters, active boss pets and Charmed monsters gain five percentage points at night. Ordinary Soldiers and Archers keep their daytime chances. Critical skills bypass the check.
+A successful Skill Block reduces the damage of that impact by **75%** after armor and wards. The remaining 25% can be lethal and enters rolling HP. Block still prevents linked statuses and on-hit benefits, including Stay Alive. A status-only skill has no damage to pass through. The Mage chain redirects subsequent reachable hits at normal damage without another block roll while the blocker survives. The game displays
 a brief local **Blocked!** over the defender. Probability values reside in
 `R.skillBlock`; the extra RNG stream is separate and save-v4 compatible.
 The detailed acceptance boundaries are in
