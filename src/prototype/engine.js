@@ -95,7 +95,7 @@
     { x: 480, y: 650 },
     { x: 530, y: 850 },
     { x: 700, y: 1180 },
-    { x: 1030, y: 945 },
+    { x: 891, y: 930 },
   ];
   class Campaign {
     constructor(mode = 'normal', heroClass = 'paladin', random = Math.random, options = {}) {
@@ -1078,7 +1078,11 @@
       }
       trip.retry = Math.max(0, trip.retry - dt);
       if (!trip.path.length && trip.retry <= 0) {
-        trip.path = this.route(n, target);
+        // Return through the open aisle clear of the captive Keeper.
+        const via = { x: 925, y: 750 };
+        trip.path = trip.index === 0 && n.y > 850
+          ? [...this.route(n, via), ...this.route(via, target)]
+          : this.route(n, target);
         trip.retry = 2;
       }
       while (trip.path.length && dist(n, trip.path[0]) < 2) trip.path.shift();
@@ -1733,6 +1737,36 @@
       // Normal, dead and newly generated guardian records stay distinct.
       // The existing guardian scaling pass handles only fresh recruits once.
     }
+    placeTreasuryFurniture(z, room, layout) {
+      z.props = z.props.filter(
+        (p) =>
+          !/^room-(pillar|crate)-/.test(String(p.id || '')) &&
+          !/^treasury-/.test(String(p.id || '')),
+      );
+      for (const [j, [x, y, structure, radius, sceneRole]] of layout.entries()) {
+        const p = this.safe(x, y, z.id);
+        z.props.push({
+          id: 'treasury-' + j,
+          ...p,
+          r: radius || 0,
+          decorative: !radius,
+          structure,
+          treasuryBoss: room.boss,
+          ...(sceneRole ? { sceneRole } : {}),
+        });
+      }
+      if (room.id !== 'supply-march') return;
+      z.mirejawFloorVersion = 1;
+      // A saved occupant can be standing on the relocated bench or chest.
+      const obstacles = z.props.filter(p => ['drift-seat', 'boss-chest'].includes(p.structure));
+      const occupants = [...z.enemies, ...z.enemies.map(e => e.home),
+        ...(this.s.loot || []).filter(item => item.zone === z.id)];
+      if (this.s.zone === z.id) occupants.push(this.hero, ...this.s.party);
+      for (const unit of occupants) {
+        if (unit && obstacles.some(p => Math.hypot(unit.x - p.x, unit.y - p.y) < p.r + 15))
+          Object.assign(unit, this.safe(unit.x, unit.y, z.id));
+      }
+    }
     treasuryInterior(z) {
       const room = this.supplyRoom(z.id),
         layout = room && R.treasuryDecor?.[room.id],
@@ -1744,6 +1778,9 @@
         z.treasuryEntryVersion = 1;
       }
       if (z.treasuryVersion === targetVersion) {
+        // Keep v3 cache indices, guard state and rewards intact on a decor-only upgrade.
+        if (room.id === 'supply-march' && z.mirejawFloorVersion !== 1)
+          this.placeTreasuryFurniture(z, room, layout);
         // Append only new nonblocking character-life details to historical
         // saves. Never rebuild the Treasury or reset caches, guards or captain.
         for (const [j, [x, y, structure, radius, sceneRole]] of layout.entries()) {
@@ -1762,23 +1799,7 @@
       }
       z.room = true;
       z.treasury = room.boss;
-      z.props = z.props.filter(
-        (p) =>
-          !/^room-(pillar|crate)-/.test(String(p.id || '')) &&
-          !/^treasury-/.test(String(p.id || '')),
-      );
-      for (const [j, [x, y, structure, radius, sceneRole]] of layout.entries()) {
-        const p = this.safe(x, y, z.id);
-        z.props.push({
-          id: 'treasury-' + j,
-          ...p,
-          r: radius || 0,
-          decorative: !radius,
-          structure,
-          treasuryBoss: room.boss,
-          ...(sceneRole ? { sceneRole } : {}),
-        });
-      }
+      this.placeTreasuryFurniture(z, room, layout);
       const exit = z.npcs.find((n) => n.id === 'exit');
       if (exit) {
         exit.name = 'Leave ' + room.name;
@@ -5133,6 +5154,12 @@
         const [px, py] = D.ports[this.regionIndex()];
         if (dist(h, { x: px, y: py }) < 140) this.discover('port');
         const minor = this.minorRefugePoint();
+        // Burned Hamlet's visible doorway and its recovery point are distinct.
+        // Reaching the building counts for exploration without moving the refuge.
+        if (z.id === 'frontier' && !this.s.discovered['frontier:minor']) {
+          const door = z.npcs.find(n => n.id === 'minor' && n.kind === 'rest');
+          if (door && dist(h, door) < 120) this.discover('minor');
+        }
         if (dist(h, minor) < 180) {
           this.discover('minor');
           this.setRefuge(this.s.zone, 'minor');

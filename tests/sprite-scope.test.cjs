@@ -122,6 +122,16 @@ assert.throws(
   /Terrain palette lacks current source evidence/,
 );
 const Sprites = require('../src/prototype/sprites.js');
+const goblinManifest = JSON.parse(read('assets/sprites/manifest.json'));
+Sprites.installManifest(goblinManifest);
+const swordsman = { renderKind: 'enemy', species: 'goblin', type: 'mob' };
+assert(goblinManifest.sprites['enemy:goblin'], 'keep the experimental sprite for rollback');
+assert.deepEqual(Sprites.candidateKeys(swordsman), ['enemy:goblin']);
+assert.equal(Sprites.definitionFor(swordsman), null, 'ordinary swordsmen use the procedural body');
+const slinger = { ...swordsman, ranged: true };
+assert.deepEqual(Sprites.candidateKeys(slinger), ['enemy:goblin:ranged']);
+assert.equal(Sprites.definitionFor(slinger), null, 'retain the procedural sling and satchel');
+assert.deepEqual(Sprites.candidateKeys({ ...swordsman, guard: true }), ['enemy:goblin:guard']);
 const pureRangedMirelingGuard = {
   renderKind: 'enemy',
   type: 'mob',

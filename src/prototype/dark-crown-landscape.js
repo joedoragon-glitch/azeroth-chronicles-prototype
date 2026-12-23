@@ -3,7 +3,7 @@
   'use strict';
 
   const VERSION = 2;
-  const PAINT_REVISION = 4;
+  const PAINT_REVISION = 5;
   const WORLD_SIZE = 3800;
   const clamp = (n) => Math.max(0, Math.min(1, n));
   const smooth = (t) => t * t * (3 - 2 * t);
@@ -197,6 +197,115 @@
     gradient.addColorStop(1, rgb(horizontal ? right : bottom));
     return gradient;
   }
+  // Lay down overlapping tongues of solid rock in the direction of each
+  // authored flow. Neighbouring diamonds see the same shapes through a clip.
+  let crust;
+  function buildCrust() {
+    const tiles = new Map();
+    for (const [i, f] of flows.entries()) {
+      const ca = Math.cos(f.angle),
+        sa = Math.sin(f.angle);
+      for (let j = 0; j < Math.ceil((f.rx * f.ry) / 5150); j++) {
+        const rnd = (k) => hash2(i, j, 3170 + k);
+        const angle = rnd(0) * Math.PI * 2,
+          rad = Math.sqrt(rnd(1)) * 0.94;
+        const a = f.rx * Math.cos(angle) * rad,
+          b = f.ry * Math.sin(angle) * rad;
+        const x = f.x + ca * a - sa * b,
+          y = f.y + sa * a + ca * b;
+        const direction = f.angle + (b / f.ry) * 0.42 + (rnd(2) - 0.5) * 0.65;
+        const len = 50 + rnd(3) * 96,
+          width = 36 + rnd(4) * 51;
+        const c = Math.cos(direction),
+          s = Math.sin(direction);
+        const shape = { x, y, len, width, c, s, shade: rnd(5), split: rnd(6), bend: rnd(7) - 0.5 };
+        const dx = Math.abs(c) * len + Math.abs(s) * width,
+          dy = Math.abs(s) * len + Math.abs(c) * width;
+        for (let u = Math.floor((x - dx) / 80); u <= Math.floor((x + dx) / 80); u++)
+          for (let v = Math.floor((y - dy) / 80); v <= Math.floor((y + dy) / 80); v++) {
+            const key = u * 64 + v;
+            if (!tiles.has(key)) tiles.set(key, []);
+            tiles.get(key).push(shape);
+          }
+      }
+    }
+    return tiles;
+  }
+  function paintCrust(ctx, p, x, y) {
+    crust ||= buildCrust();
+    const shapes = crust.get((x / 80) * 64 + y / 80);
+    if (!shapes?.length) return;
+    ctx.save();
+    ctx.clip();
+    for (const { x: cx, y: cy, len, width, c, s, shade, split, bend } of shapes) {
+      const point = (a, b) => {
+        const u = cx - x + c * len * a - s * width * b,
+          v = cy - y + s * len * a + c * width * b;
+        return [p.x + (u - v) * 0.76, p.y + (u + v) * 0.27];
+      };
+      const start = point(-0.98, -0.11),
+        end = point(0.93, bend * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(...start);
+      ctx.bezierCurveTo(...point(-0.42, -0.28), ...point(-0.16, -0.94), ...point(0.24, -0.66));
+      ctx.bezierCurveTo(...point(0.56, -0.55), ...point(0.83, -0.86), ...end);
+      ctx.bezierCurveTo(...point(0.99, 0.61), ...point(0.47, 0.38), ...point(0.24, 0.65));
+      ctx.bezierCurveTo(...point(-0.1, 0.91), ...point(-0.61, 0.02), ...start);
+      const [mx, my] = point(0, 0),
+        vertical = 0.27 * (Math.abs(s + c) * len * 0.7 + Math.abs(c - s) * width * 0.62);
+      const grad = ctx.createLinearGradient(mx, my - vertical, mx, my + vertical);
+      grad.addColorStop(0, '#1c1b3055');
+      grad.addColorStop(0.24, shade < 0.5 ? '#8177883d' : '#685c7542');
+      grad.addColorStop(0.75, '#3533405c');
+      grad.addColorStop(1, '#19192370');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(...point(-0.46, -0.26));
+      ctx.bezierCurveTo(...point(-0.11, -0.74), ...point(0.09, -0.62), ...point(0.35, -0.51));
+      ctx.quadraticCurveTo(...point(0.02, -0.52), ...point(-0.46, -0.26));
+      ctx.fillStyle = '#b2a1a538';
+      ctx.fill();
+      if (split > 0.24) {
+        const plate = point(0.18 + bend * 0.33, 0.08);
+        ctx.beginPath();
+        ctx.moveTo(...point(-0.55, 0.12));
+        ctx.lineTo(...point(-0.07, 0.26));
+        ctx.lineTo(...plate);
+        ctx.lineTo(...point(0.13, -0.44));
+        ctx.lineTo(...point(-0.22, -0.34 - bend * 0.2));
+        ctx.lineTo(...point(-0.31, -0.08));
+        ctx.closePath();
+        ctx.fillStyle = shade > 0.48 ? '#97859631' : '#1f1c2b45';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(...point(0.21 + bend * 0.33, 0.06));
+        ctx.lineTo(...point(0.42, 0.15));
+        ctx.lineTo(...point(0.76, -0.09));
+        ctx.lineTo(...point(0.48, -0.36));
+        ctx.lineTo(...point(0.13, -0.44));
+        ctx.closePath();
+        ctx.fillStyle = '#71677940';
+        ctx.fill();
+        const joint = point(0.18 + bend * 0.33, 0.08);
+        ctx.beginPath();
+        ctx.moveTo(...point(-0.55, 0.12));
+        ctx.lineTo(...point(-0.07, 0.26));
+        ctx.lineTo(...joint);
+        ctx.lineTo(...point(0.13, -0.44));
+        ctx.lineTo(...point(0.21 + bend * 0.33, 0.06));
+        ctx.lineTo(...point(0.42, 0.15));
+        ctx.lineTo(...point(0.76, -0.09));
+        ctx.lineTo(...point(0.43, 0.21));
+        ctx.lineTo(...point(0.18 + bend * 0.33, 0.15));
+        ctx.lineTo(...point(-0.06, 0.29));
+        ctx.closePath();
+        ctx.fillStyle = '#1b1927bb';
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
   function paintTile(ctx, p, x, y) {
     // The renderer owns the 80-unit world diamond. Anchoring the grain to
     // this lattice keeps Canvas windows and overlapping Pixi tiles consistent.
@@ -212,14 +321,15 @@
     ctx.strokeStyle = ctx.fillStyle;
     ctx.lineWidth = 1;
     ctx.stroke();
+    paintCrust(ctx, p, x, y);
     const tileX = x / 80,
       tileY = y / 80;
     // Select marks by substrate so a lava lobe, a broken flow edge and a
     // cinder bed read differently at gameplay zoom. All share the tile cache.
-    const rope = field.material === 'young-basalt' && field.fracture < 0.58 && field.cinder < 0.66;
-    const clinker = !rope && field.fracture > 0.58 && field.cinder < 0.66;
-    const grainCount = Math.round(5 + 8 * field.cinder);
-    const mineralGlint = field.scoria > 0.35 ? '#c384655c' : '#c7b0a94a';
+    const smoothFlow = field.material === 'young-basalt' && field.fracture < 0.58 && field.cinder < 0.66;
+    const clinker = !smoothFlow && field.fracture > 0.58 && field.cinder < 0.66;
+    const grainCount = Math.round(3 + 5 * field.cinder);
+    const mineralGlint = field.scoria > 0.35 ? '#c384653d' : '#c7b0a92c';
     for (let n = 0; n < grainCount; n++) {
       const u = 10 + hash2(tileX, tileY, 401 + n * 23) * 60;
       const v = 10 + hash2(tileX, tileY, 719 + n * 31) * 60;
@@ -227,27 +337,17 @@
         py = p.y + (u + v) * 0.27;
       const variation = hash2(tileX, tileY, 907 + n * 47);
       ctx.beginPath();
-      if (rope && n < 2) {
-        const span = 7 + variation * 13;
-        const tilt = (hash2(tileX, tileY, 831) - 0.5) * 11;
-        ctx.strokeStyle = '#827b9138';
-        ctx.lineWidth = 1.3;
-        for (let rib = 0; rib < 2 + Number(variation > 0.6); rib++) {
-          const y = py + rib * 2.8;
-          ctx.moveTo(px - span, y + 3 - tilt);
-          ctx.quadraticCurveTo(px - span * 0.22, y - 6, px + span, y + 1 + tilt);
-        }
-      } else if (clinker && n < 4) {
+      if (clinker && n === 0 && variation > 0.45) {
         const span = 3 + variation * 8;
-        const bend = n % 2 ? 1 : -1;
-        ctx.strokeStyle = n % 2 ? '#91839240' : '#191a2678';
+        const bend = variation > 0.72 ? 1 : -1;
+        ctx.strokeStyle = bend > 0 ? '#91839228' : '#191a2645';
         ctx.lineWidth = 1.2;
         ctx.moveTo(px - span, py + bend * 2);
         ctx.lineTo(px - span * 0.25, py - bend * 3);
         ctx.lineTo(px + span * 0.25, py + bend * 2);
         ctx.lineTo(px + span, py - bend);
       } else {
-        ctx.strokeStyle = n % 3 === 0 ? mineralGlint : '#20202d62';
+        ctx.strokeStyle = n % 3 === 0 ? mineralGlint : '#20202d42';
         ctx.lineWidth = 0.8 + variation * 0.6;
         ctx.moveTo(px, py);
         ctx.lineTo(px + 0.6 + variation * 2.4, py - variation);

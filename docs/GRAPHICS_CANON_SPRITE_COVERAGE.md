@@ -128,6 +128,7 @@ Many broad procedural systems are classified here rather than receiving pointles
 | `grave-marker` | GENERATE 201 |
 | `pup-nest` | GENERATE 158 |
 | `fishing-net` | GENERATE 202 |
+| `rope-coil` | PROCEDURAL — coiled mooring rope at the Ironroot landing |
 | `mud-nest` | GENERATE 159 |
 | `wallow` | GENERATE 160 |
 | `ore-cart` | GENERATE 156 |

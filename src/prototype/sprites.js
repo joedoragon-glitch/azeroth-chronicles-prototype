@@ -11,7 +11,12 @@
   // Keep registered originals intact; only these regional bodies use fallback.
   const proceduralProps = new Set([
     'prop:wildflowers:vale',
+    'prop:bush:vale',
+    'prop:sapling:vale',
     'prop:cattails:march',
+    'prop:driftwood:march',
+    'prop:mangrove:march',
+    'prop:marsh-bush:march',
     'prop:alpine-scrub:highlands',
     'prop:heather:highlands',
     'prop:mint-workbench:highlands',
@@ -223,6 +228,10 @@
   }
   function definitionFor(e, region = 0, rescued = false) {
     if (
+      !e ||
+      e.shoreItem || e.watchExit || e.portArt || e.works || e.picket || e.bivouac ||
+      (e.structure === 'watchpost' && region >= 3) || e.icon === '⛵' ||
+      ['stonewall','sleep-roll','lean-to','crown-wall','highland-wall'].includes(e.structure) ||
       e?.highlandsNature ||
       e?.greenwoodNature ||
       e?.greenwoodFacility ||
@@ -235,10 +244,10 @@
       return null;
     // Owner-selected procedural hero artwork and every soldier tier supersede
     // retained raster bodies. Keep stable keys, registrations and clips for recovery;
-    // the companion Archer remains raster.
+    // the friendly goblin Archer now uses the same procedural selection policy.
     if (
       (e?.renderKind === 'hero' && ['paladin', 'mage', 'ranger'].includes(e.class)) ||
-      (e?.renderKind === 'ally' && !e.charmOrigin && (e.class || e.type) === 'soldier')
+      (e?.renderKind === 'ally' && !e.charmOrigin && (e.type === 'archer' || (e.class || e.type) === 'soldier'))
     )
       return null;
     // Owner-selected Greenwood cottage uses the current procedural design.
@@ -248,6 +257,10 @@
     if (e?.form === 'ringleader' && ['orc', 'archer', 'crownguard'].includes(e.species))
       return null;
     for (const key of candidateKeys(e, region, rescued)) {
+      // Keep the registered master for the gallery. Only the ordinary hostile
+      // swordsman uses the original goblinBody and sword in live encounters.
+      if (e.renderKind === 'enemy' && key === 'enemy:goblin') return null;
+      if (region === 1 && key === 'transport:ferry' && e.id === 'outbound') return null;
       if (proceduralProps.has(key)) return null;
       const entry = manifest.sprites[key];
       if (entry?.src) return { key, entry };

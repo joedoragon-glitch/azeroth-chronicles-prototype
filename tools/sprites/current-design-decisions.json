@@ -27,15 +27,16 @@
   ],
   "assets": {
     "transport:ferry": {
-      "traits": "Owner-selected option 3: twin curved plank hulls, reed canopy, benches/open deck, blue-green trim, rope fenders, paired amber lamps and tan-hatted ferryman. Replace the old single-sail design; render at 216×108, exactly 50% larger than dev.136 in each dimension, with hull floating clear of timber.",
+      "traits": "Marches outbound only uses the procedural twin-hull ferry. Keep raster availability on the opposite shore. Owner-selected option 3: twin curved plank hulls, reed canopy, benches/open deck, blue-green trim, rope fenders, paired amber lamps and tan-hatted ferryman. Replace the old single-sail design; render at 216×108, exactly 50% larger than dev.136 in each dimension, with hull floating clear of timber.",
       "decisionDocuments": [
         "docs/TIDAL_FERRY_DEV136.md",
-        "docs/FERRY_SIZE_DEV137.md"
+        "docs/FERRY_SIZE_DEV137.md",
+        "docs/REGIONAL_ART_968.md"
       ],
       "handoffs": [
         "tools/sprites/design-handoffs/tidal-twin-hull-ferry.json"
       ],
-      "selectedRepresentation": "raster"
+      "selectedRepresentation": "procedural"
     },
     "hero:mage": {
       "traits": "Silver twin front braids (option C), violet bows, original hat and crowned headgear/scarf; shaped lips where visible; Moon setting staff (A). Preserve original arms, hands, grips and shaft axis; no extended limbs. Side ponytail and broad pink mouth stripe are superseded.",
@@ -141,18 +142,19 @@
       }
     },
     "ally:archer": {
-      "traits": "Owner explicitly retained this raster identity. Review against current procedural canon before proposing any replacement; no new procedural switch approved.",
+      "traits": "Owner restored the procedural goblin companion on 19 December 2026. Use the feathered cap, pointed ears, bow and quiver. Retain the previous raster only for historical comparison.",
       "decisionDocuments": [
         "docs/PROCEDURAL_CHARACTER_QUICKFIX_20261020.md"
       ],
       "handoffs": [
         "tools/sprites/design-handoffs/approved-art-raster-ally-archer.json"
       ],
-      "selectedRepresentation": "raster"
+      "selectedRepresentation": "procedural"
     },
     "enemy:goblin": {
-      "traits": "Retain accepted melee Goblin playful asymmetrical half-smile, small tooth and organic ears. Hostile ranged Slingers (including Ringleaders/Crown variants) retain the sly/plotting expression and use a compact two-cord leather hand sling with a small dark stone cradle plus a muted hip satchel of spare stones. Avoid oversized diagonal sticks, face-like bright stones and large square bags; never bows or quivers. Friendly companion Archer keeps bow/quiver; melee Goblins keep swords. Do not share the slinger equipment with those other roles.",
+      "traits": "Use the original procedural body and sword for the ordinary hostile Goblin. Keep the raster for comparison and recovery. Retain the melee Goblin playful asymmetrical half-smile, small tooth and organic ears. Hostile ranged Slingers (including Ringleaders/Crown variants) retain the sly/plotting expression and use a compact two-cord leather hand sling with a small dark stone cradle plus a muted hip satchel of spare stones. Avoid oversized diagonal sticks, face-like bright stones and large square bags; never bows or quivers. Friendly companion Archer keeps bow/quiver; melee Goblins keep swords. Do not share the slinger equipment with those other roles.",
       "decisionDocuments": [
+        "docs/REGIONAL_ART_968.md",
         "docs/PROCEDURAL_CHARACTER_QUICKFIX_20261020.md",
         "docs/GOBLIN_SLINGER_ARROW_GEOMETRY_DEV194.md"
       ],
@@ -160,7 +162,7 @@
         "tools/sprites/design-handoffs/approved-art-raster-enemy-goblin.json",
         "tools/sprites/design-handoffs/approved-art-enemy-goblin.json"
       ],
-      "selectedRepresentation": "raster"
+      "selectedRepresentation": "procedural"
     },
     "prop:vale-cottage:vale": {
       "traits": "Use current procedural cottage design and proportions, selected over the retained raster. Retained raster is comparison/rollback source, not the visual target.",
@@ -173,9 +175,26 @@
       ],
       "selectedRepresentation": "procedural"
     },
-    "prop:wildflowers:vale": {
-      "traits": "Owner selected current procedural gallery #09, including its silhouette, composition and proportions. Retained raster is comparison/rollback source; do not use it to undo that choice.",
+    "prop:bush:vale": {
+      "traits": "Muted, low Piedmont shrub clusters. Owner approved the procedural Greenwood pass. Keep the registered image available for rollback.",
       "decisionDocuments": [
+        "docs/REGIONAL_ART_968.md"
+      ],
+      "handoffs": [],
+      "selectedRepresentation": "procedural"
+    },
+    "prop:sapling:vale": {
+      "traits": "Young trees with the Greenwood foliage palette. Owner approved the procedural Greenwood pass. Keep the registered image available for rollback.",
+      "decisionDocuments": [
+        "docs/REGIONAL_ART_968.md"
+      ],
+      "handoffs": [],
+      "selectedRepresentation": "procedural"
+    },
+    "prop:wildflowers:vale": {
+      "traits": "Greenwood uses procedural black-eyed Susans, blue mistflower and white wood asters with habitat-based placement. Preserve the original dandelion accents and retain the registered image for rollback.",
+      "decisionDocuments": [
+        "docs/REGIONAL_ART_968.md",
         "docs/PROCEDURAL_SELECTIONS_20261020.md"
       ],
       "handoffs": [
@@ -185,9 +204,10 @@
       "selectedRepresentation": "procedural"
     },
     "prop:cattails:march": {
-      "traits": "Owner selected current procedural gallery #14, including its silhouette, composition and proportions. Retained raster is comparison/rollback source; do not use it to undo that choice.",
+      "traits": "Olive blades, weathered brown heads and narrow straw highlights.",
       "decisionDocuments": [
-        "docs/PROCEDURAL_SELECTIONS_20261020.md"
+        "docs/PROCEDURAL_SELECTIONS_20261020.md",
+        "docs/REGIONAL_ART_968.md"
       ],
       "handoffs": [
         "tools/sprites/design-handoffs/approved-art-raster-prop-cattails-march.json",
@@ -363,6 +383,30 @@
           }
         ]
       }
+    },
+    "prop:driftwood:march": {
+      "traits": "Muted split branches on the bank.",
+      "decisionDocuments": [
+        "docs/REGIONAL_ART_968.md"
+      ],
+      "handoffs": [],
+      "selectedRepresentation": "procedural"
+    },
+    "prop:mangrove:march": {
+      "traits": "Low tidal canopy and open prop roots.",
+      "decisionDocuments": [
+        "docs/REGIONAL_ART_968.md"
+      ],
+      "handoffs": [],
+      "selectedRepresentation": "procedural"
+    },
+    "prop:marsh-bush:march": {
+      "traits": "Fan palmetto on firm margins.",
+      "decisionDocuments": [
+        "docs/REGIONAL_ART_968.md"
+      ],
+      "handoffs": [],
+      "selectedRepresentation": "procedural"
     }
   },
   "regionDesigns": {

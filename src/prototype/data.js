@@ -38,7 +38,7 @@ const PrototypeData = {
       transport: 'Ferryman',
       fare: 60,
       route:
-        "The wagon stops behind Reedport near the western map edge at (145, 1380). Raised roads connect Fisher Camp at (1050, 500), Mirejaw's marsh territory near (2180, 1120), the Sunken Archive on the western bank at (500, 2350), and Lantern Shore’s southern ferry at (1770, 2860).",
+        "The wagon stops at Reedport’s inland road junction at (285, 1305). Raised roads connect Fisher Camp at (1050, 500), Mirejaw's marsh territory near (2180, 1120), the Sunken Archive on the western bank at (500, 2350), and Lantern Shore’s southern ferry at (1770, 2860).",
       obstacle:
         'A lake occupies the central basin. Two raised crossings and a bridge provide useful choices around it. Reeds are decorative or collision marked; open water is consistently impassable.',
       exploration:

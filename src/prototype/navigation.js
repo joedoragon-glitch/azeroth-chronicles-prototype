@@ -936,7 +936,8 @@
         if (order.stalled >= 2 || (!npc && this.basicInReach(target))) h.order = null;
       }
       interactionDistance(place) {
-        return Math.min(dist(place, this.hero), dist(place.servicePoint || place, this.hero));
+        const d=Math.min(dist(place, this.hero), dist(place.servicePoint || place, this.hero));
+        return this.zoneId==='march' && place.harbor && place.id==='outbound' && place.kind==='transport' ? Math.max(0,d-20):d;
       }
       mapDestinations() {
         const zone = this.zone(),
@@ -982,8 +983,8 @@
           harbor = place.kind === 'transport' && place.harbor ? R.harbors?.[this.zoneId] : null;
         // The authored ferry vessel floats offshore. Its ordinary offsets can
         // all land in water even when the adjacent *existing dock* is walkable.
-        // This point is navigation-only: do not move the ferry, widen boarding
-        // interaction range or mutate any saved NPC/service coordinates.
+        // Use the same boarding allowance as interactionDistance. Only the
+        // smaller Lantern Shore landing has 20 extra units of reach.
         if (harbor?.dock && dist(place, harbor.boat) < 1) {
           const dock = harbor.dock,
             clearance = 16, // A radius-15 actor stays strictly inside the dock.
@@ -992,13 +993,13 @@
               y: Math.max(dock.y1 + clearance, Math.min(place.y, dock.y2 - clearance)),
             };
           // The move order stops within 20 units: its final position must still
-          // be within the transport's unchanged 115-unit interact radius.
+          // be within reach of the departure point.
           if (
             point.x >= 0 &&
             point.y >= 0 &&
             point.x <= size &&
             point.y <= size &&
-            dist(point, place) + 20 < 115 &&
+            dist(point, place) + 20 < (this.zoneId==='march' && place.id==='outbound'?135:115) &&
             !this.blocked(point.x, point.y)
           ) {
             const path = this.route(this.hero, point);
@@ -1497,6 +1498,9 @@
         let moved = false;
         if (this.clearSegment(entity, { x: nx, y: entity.y })) {
           entity.x = nx;
+          // Finish the slide on this axis. Joining both legs in one
+          // captive step cuts the blocked corner at a bridge landing.
+          if (entity.presentation === 'mobile-captive') return true;
           moved = true;
         }
         if (this.clearSegment(entity, { x: entity.x, y: ny })) {
