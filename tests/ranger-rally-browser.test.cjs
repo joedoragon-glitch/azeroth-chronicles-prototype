@@ -62,13 +62,39 @@ const server = http.createServer((req, res) => {
       Object.assign(g.hero,{x:925,y:1400,order:null,gold:5000});
       Object.assign(g.s.rescued,{thorn:true,crypt:true});
       g.gear('crypt','armor');
-      g.claimGearLesson('thorn','rain');
+      g.refreshNPCs();
       g.s.party = [g.unit('soldier',940,1400)];
       window.testFoe=g.zone().enemies[6];
       g.zone().enemies=[];
       g.s.mercyTime=0;
       Prototype.updateHUD();
     });
+    const before = await page.evaluate(() => {
+      const g = Prototype.game, mira = g.visibleNPCs().find(n => n.id === 'service-thorn');
+      Object.assign(g.hero, {x:mira.x, y:mira.y, order:null});
+      Prototype.updateHUD();
+      return g.hero.gold;
+    });
+    const choose = name => page.locator('#modal-actions button').filter({hasText:name}).tap();
+    await page.locator('#touch-interact-button').tap();
+    await choose(/Arrow Rain · Prepaid/);
+    assert.equal(await page.evaluate(()=>Prototype.game.hero.gold),before);
+    assert.equal(await page.evaluate(()=>Prototype.game.hero.rangerGearTraining.rain),1);
+    assert.equal(await page.getByText(/Arrow Rain · Prepaid/).count(),0);
+    await choose(/Hero skills/);
+    await choose(/Learn Arrow Volley/);
+    assert.equal(await page.evaluate(()=>Prototype.game.skillLevel(10)),0);
+    await choose(/Learn Arrow Volley/);
+    assert.deepEqual(await page.evaluate(()=>{
+      const g=Prototype.game;
+      return [g.skillLevel(10),g.skillLevel(2),g.hero.gold];
+    }),[1,0,before-20]);
+    await page.evaluate(()=>{
+      Prototype.closeMenu();
+      Object.assign(Prototype.game.hero,{x:925,y:1400,order:null});
+      Prototype.updateHUD();
+    });
+    console.log('PASS prepaid Rain and independent Arrow Volley at Mira');
     const button=page.locator('#recall-button');
     const recalling=()=>page.evaluate(()=>!!Prototype.game.s.recallActive);
     await button.tap();
