@@ -566,6 +566,9 @@
     'heroHawk',
     'skill1Tap',
     'hawkRetreatInterrupted',
+    'shadowPin',
+    'threadBind',
+    'threadSnap',
     'skillBlocked',
     // State changes and secondary notices do not emit another cast.
     'charmRingleaderTraining',
