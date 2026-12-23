@@ -10,6 +10,18 @@ a.ctx.createBuffer = (channels, length, rate) => {
   return { getChannelData: () => data };
 };
 const names = [
+  'bone',
+  'drain',
+  'hoarfrost',
+  'call',
+  'command',
+  'shove',
+  'bog',
+  'snap',
+  'maul',
+  'chop',
+  'chain',
+  'coins',
   'stone',
   'wood',
   'steel',
@@ -55,6 +67,21 @@ for (const name of names) {
 }
 assert.equal(rendered.size, names.length);
 assert.equal(a.voices.size, 0);
+// The phase path has no release. A gesture tested only through enemyGesture
+// would miss every Ringleader frenzy.
+const phases = audio(),
+  heard = [];
+phases.encounterGesture = (name) => heard.push(name);
+for (const material of ['bone', 'wet', 'steel', 'spectral'])
+  phases.enemyAccent(0, { action: 'frenzy', material }, 'phase');
+assert.deepEqual(heard, ['bone', 'bog', 'command', 'spirit']);
+for (const slot of [1, 3, 4])
+  phases.enemyGesture(
+    0,
+    { skillId: 'boss/crypt/' + slot, material: 'bone', geometry: {} },
+    'normal',
+  );
+assert.deepEqual(heard.slice(-3), ['bone', 'drain', 'hoarfrost']);
 const guard = { type: 'spell', kind: 'soldierGuard', x: 91, y: 47 };
 const fx = require('../src/prototype/combat-visuals.js');
 const cues = fx.queue([guard], {}, []);

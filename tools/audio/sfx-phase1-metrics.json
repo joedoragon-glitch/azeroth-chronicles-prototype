@@ -221,13 +221,13 @@
       "duration": 0.27
     },
     "sfx-critical-warning": {
-      "sha256": "b1a26cb7fd93bd135ca108ed28be94b9fa9a2152160332a436def185f537f616",
-      "guide": "Two clearly separated midrange dangerous windup pulses; protected high-priority cue.",
-      "peak": 0.15127,
-      "rms": 0.03115,
+      "sha256": "6f803907ceaf062ed47f80dda7eb23106631e09ac29a8d6024501c43c3cce0ae",
+      "guide": "A single short intake of air for a dangerous windup. No pitched chime.",
+      "peak": 0.16343,
+      "rms": 0.02516,
       "referenceRms": 0.029952,
-      "rmsRatio": 1.04,
-      "duration": 0.32
+      "rmsRatio": 0.84,
+      "duration": 0.372
     },
     "sfx-hero-steel-swing": {
       "sha256": "ddb1089ec94c520c73013916947a1a03750224a4a99923364b350e145857cb1c",

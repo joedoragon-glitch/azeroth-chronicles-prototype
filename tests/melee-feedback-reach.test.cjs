@@ -126,6 +126,38 @@ for (const kind of ['soldier', 'pet']) {
   assert.equal(Fx.meleeSweepGeometry(project, { ...base, combo: 3 }, true).length, 2);
   assert.equal(Fx.meleeSweepGeometry(project, { ...base, material: 'claw' }).length, 2);
 }
+// A reversed bite still reaches the target. Check the silhouette in the
+// projected attack frame, including directions where world and screen X disagree.
+for (const kit of [
+  { weapon: 'jaws' }, { weapon: 'fangs' }, { weapon: 'jaws', boss: true },
+  { petFamily: 'mire' }, { petFamily: 'thorn' }, { species: 'mireling' },
+]) {
+  const ctx = createCanvas(450, 360).getContext('2d');
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    const f = { ...kit, x: 1500, y: 1500, targetX: 1500 + 90 * Math.cos(a),
+      targetY: 1500 + 90 * Math.sin(a), life: .26, max: .26 };
+    const p = project(f), q = project({ x: f.targetX, y: f.targetY });
+    const angle = Math.atan2(q.y - p.y, q.x - p.x), c = Math.cos(angle), s = Math.sin(angle);
+    ctx.clearRect(0, 0, 450, 360);
+    Fx.meleeSweep(ctx, project, f);
+    const x0 = Math.floor(q.x) - 72, y0 = Math.floor(q.y) - 85;
+    const pixels = ctx.getImageData(x0, y0, 144, 144).data;
+    const ink = [];
+    for (let k = 0; k < pixels.length; k += 4) {
+      if (pixels[k + 3] < 60) continue;
+      const x = x0 + (k / 4 % 144) + .5 - q.x, y = y0 + Math.floor(k / 576) + .5 - q.y + 13;
+      ink.push([x * c + y * s, Math.abs(y * c - x * s)]);
+    }
+    const rear = Math.min(...ink.map(([x]) => x));
+    const width = (front) => Math.max(...ink.filter(([x]) =>
+      front ? x > rear * .2 : x < rear * .8).map(([, y]) => y));
+    assert(rear < -15 && width(true) > width(false) + 3, JSON.stringify(kit) + ' heading ' + i);
+    ctx.clearRect(0, 0, 450, 360);
+    Fx.meleeSweep(ctx, project, { ...f, life: .15 });
+    assert(inkAt(ctx, q.x, q.y - 13), 'teeth close on the committed target');
+  }
+}
 // Render all 12 heritage and both night-native identities with their
 // authored shape and verify projection/target reach without a false hit dot.
 {
@@ -145,7 +177,11 @@ for (const kind of ['soldier', 'pet']) {
     assert(data.some((value, i) => i % 4 === 3 && value > 0), species + ' visible release');
     const t = project(f);
     if (def.shape === 'single') {
-      assert(inkAt(ctx, t.x, t.y - 13), species + ' sweep reaches intended target');
+      if (species === 'mireling') {
+        const closing = createCanvas(450, 360).getContext('2d');
+        Fx.charmHeritage(closing, project, { ...f, life: 0.35 });
+        assert(inkAt(closing, t.x, t.y - 13), 'heritage bite closes on target');
+      } else assert(inkAt(ctx, t.x, t.y - 13), species + ' sweep reaches intended target');
       // A genuine follow-through can cross the foot pixel; it is not a
       // contact flash. The release painter must be identical for a hit or miss.
       const releasePixels = Buffer.from(ctx.getImageData(0, 0, 450, 360).data);

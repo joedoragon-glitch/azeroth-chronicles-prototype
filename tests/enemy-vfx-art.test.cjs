@@ -57,6 +57,25 @@ for (const b of C.data.bosses)
       e.telegraph = null;
       if (e.motion) for (let j = 0; j < 25 && e.motion; j++) c.advanceMotion(e, 0.05);
       let effects = FX.queue(c.effects, c);
+      if (b.id === 'crypt' && index === 4) {
+        // Exercise the boss hazard after release. The pet preview and the
+        // generic combat outlines cannot satisfy this check.
+        c.updateProjectiles(0.35);
+        const ring = c.s.hazards.find((h) => h.slowOnly && h.kind === 'ring');
+        assert(ring?.radius > 0);
+        const paint = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          Art.ground(ctx, screen, c, []);
+          return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        };
+        const frost = paint();
+        assert(frost.some((value, i) => i % 4 === 3 && value > 0));
+        Art.rollback('boss/crypt/4', 'travel');
+        assert(paint().every((value) => value === 0));
+        Art.rollback('boss/crypt/4', 'travel', false);
+        c.updateProjectiles(0.15);
+        assert.notDeepEqual(paint(), frost);
+      }
       assert(effects.length <= 40);
       for (let j = 0; j < 8; j++) {
         for (const f of effects) f.life = Math.max(0.01, f.max - j * 0.04);
@@ -99,6 +118,119 @@ c.effects = [];
 c.startAttack(e, c.hero, 0);
 c.resolveAttack(e);
 const fresh = c.effects.filter((f) => f.type === 'enemyVfx');
+// Launch accents stay on the firing side and expire before contact decoration.
+{
+  const previousCast = e.telegraph;
+  e.telegraph = null;
+  const shotCtx = createCanvas(120, 120).getContext('2d');
+  const project = (p) => ({ x: p.x - e.x + 60, y: p.y - e.y + 60 });
+  const painted = () => shotCtx.getImageData(0, 0, 120, 120).data.some(Boolean);
+  const renderRelease = (id, geometry = {}) => {
+    const cue = {
+      ...fresh.find((f) => f.stage === 'release'),
+      x: e.x,
+      y: e.y,
+      identity: { id, variant: 'normal' },
+      geometry: { x: e.x, y: e.y, ...geometry },
+      life: 0.8,
+      max: 1,
+    };
+    shotCtx.clearRect(0, 0, 120, 120);
+    Art.actors(shotCtx, project, c, [cue]);
+  };
+  for (const id of [
+    'boss/crypt/3',
+    'boss/archive/4',
+    'boss/citadel/3',
+    'boss/cindermaw/3',
+    'boss/cindermaw/4',
+    'boss/darklord/5',
+    'captain/supply-vale/4',
+    'captain/supply-crown/4',
+  ]) {
+    renderRelease(id);
+    assert(!painted(), id + ' does not display protection plates');
+  }
+  renderRelease('boss/crypt/5');
+  assert(painted(), 'Anastylosis keeps its protection');
+  renderRelease('rogue/ordinary/ranged/goblin/basic', {
+    style: 'snare',
+    rogueMove: true,
+    radius: 64,
+  });
+  assert(
+    shotCtx.getImageData(0, 0, 120, 40).data.some(Boolean),
+    'Blinding Dust rises clear of the floor',
+  );
+  for (const row of rows.filter((r) => r.id.startsWith('projectile/'))) {
+    const [, species, style] = row.id.split('/');
+    const shot = { x: e.x, y: e.y, species, style, source: 'enemy', dx: 1, dy: 0, life: 1 };
+    const identity = V.projectile({ species }, shot);
+    const cue = {
+      ...fresh.find((f) => f.stage === 'release'),
+      identity,
+      geometry: shot,
+      x: e.x,
+      y: e.y,
+      life: 1,
+      max: 1,
+    };
+    shotCtx.clearRect(0, 0, 120, 120);
+    Art.actors(shotCtx, project, c, [cue]);
+    assert(!painted(), row.id + ' does not guess a direction');
+    for (const side of [-1, 1]) {
+      const release = { ...cue, geometry: { ...shot, angle: side === 1 ? 0 : Math.PI } };
+      Art.actors(shotCtx, project, c, [release]);
+      assert(painted(), row.id + ' has a launch cue');
+      assert(
+        !shotCtx.getImageData(side === 1 ? 0 : 60, 0, 60, 120).data.some(Boolean),
+        row.id + ' no mirrored marks',
+      );
+      shotCtx.clearRect(0, 0, 120, 120);
+      Art.actors(shotCtx, project, c, [{ ...release, life: 0.8 }]);
+      assert(!painted(), row.id + ' dissipates');
+    }
+    assert(Art.projectile(shotCtx, project, shot, c) && painted(), row.id + ' travels');
+    shotCtx.clearRect(0, 0, 120, 120);
+    Art.actors(shotCtx, project, c, [{ ...cue, stage: 'impact', target: 'hero' }]);
+    assert(painted(), row.id + ' keeps contact');
+    // A world heading can project onto the opposite screen half.
+    const iso = (p) => ({
+      x: 60 + 0.76 * (p.x - e.x - (p.y - e.y)),
+      y: 60 + 0.27 * (p.x - e.x + p.y - e.y),
+    });
+    const turns = [];
+    const rotate = shotCtx.rotate;
+    shotCtx.rotate = function (angle) {
+      turns.push(angle);
+      return rotate.call(this, angle);
+    };
+    try {
+      for (let i = 0; i < 8; i++) {
+        const angle = (i * Math.PI) / 4,
+          dx = Math.cos(angle),
+          dy = Math.sin(angle);
+        const heading = Math.atan2(0.27 * (dx + dy), 0.76 * (dx - dy));
+        turns.length = 0;
+        Art.projectile(shotCtx, iso, { ...shot, dx, dy }, c);
+        assert(Math.cos(turns[0] - heading) > 0.999, row.id + ' projected flight ' + i);
+        if (style === 'spit') {
+          turns.length = 0;
+          Art.actors(shotCtx, iso, c, [
+            { ...cue, stage: 'impact', target: 'hero', geometry: { ...shot, angle, dx, dy } },
+          ]);
+          assert(
+            turns.filter((v) => Math.cos(v - heading) > 0.999).length >= 3,
+            row.id + ' impact follows flight ' + i,
+          );
+        }
+      }
+    } finally {
+      shotCtx.rotate = rotate;
+    }
+  }
+  e.telegraph = previousCast;
+}
 const many = Array.from({ length: 1000 }, (_, j) => ({
   ...fresh.find((f) => f.stage === 'release'),
   eventId: 1000 + j,
