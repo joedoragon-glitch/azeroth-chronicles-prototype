@@ -12,7 +12,7 @@
   const hex = (rgb) => (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
   // Original PrototypeVisuals.atmosphere palettes, unmodified.
   const NIGHT = [
-    [39, 47, 67, 0.64],
+    [22, 31, 68, 0.43],
     [12, 32, 44, 0.48],
     [19, 29, 42, 0.5],
     [32, 20, 35, 0.52],
@@ -53,6 +53,15 @@
       peace = clamp(peaceBlend, 0, 1);
     const layers = [];
     if (night > 0) {
+      if (i === 0) {
+        layers.push({
+          type: 'moonlight',
+          style: 'solid',
+          rgb: [137, 150, 200],
+          opacity: night,
+          blendMode: 'multiply',
+        });
+      }
       layers.push({
         type: 'night',
         style: 'linear',
@@ -62,9 +71,9 @@
             offset: 1,
             color: rgba(
               (i === 0
-                ? [31 - 9 * peace, 40 - 9 * peace, 60 - 11 * peace]
+                ? [18 - 9 * peace, 25 - 9 * peace, 54 - 11 * peace]
                 : [9 + 13 * peace, 17 + 14 * peace, 30 + 19 * peace]),
-              (i === 0 ? 0.64 - 0.34 * peace : 0.58 - 0.28 * peace) * night,
+              (i === 0 ? 0.43 - 0.34 * peace : 0.58 - 0.28 * peace) * night,
             ),
           },
         ],
@@ -912,6 +921,7 @@
       grade = new PIXI.Container();
       for (const layer of description) {
         const shape = new PIXI.Graphics().rect(0, 0, width, height);
+        if (layer.blendMode) shape.blendMode = layer.blendMode;
         if (layer.style === 'solid') shape.fill({ color: hex(layer.rgb), alpha: layer.opacity });
         else {
           const fill = new PIXI.FillGradient({
