@@ -6572,8 +6572,11 @@
         recoveryStep: 0.2, projectileSpeed: 2000,
       },
       frostBolt: { slow: 2, slowStep: 0.25 },
-      magicShot: { damage: 3, flatDamage: 20, recovery: 3, slow: 2, slowStep: 0.25 },
-      forcePulse: { push: 90, pushStep: 10 },
+      earthSurge: {
+        damage: 3, flatDamage: 20, recovery: 3, landing: 50, radius: 120, halfAngle: Math.PI / 4,
+        haste: 2, hasteStep: 0.2, weaken: 3, weakenStep: 0.5,
+      },
+      implosion: { range: 480, pullFraction: 0.85, spacing: 24 },
       silence: { radius: 165, radiusStep: 10, duration: 2, durationStep: 0.3, casterDuration: 0.75 },
       fracture: {
         range: 480,
@@ -6659,7 +6662,10 @@
       },
     },
     mage: {
-      normal: { radius: 210, radiusStep: 5, maxTargets: 5, primaryDamage: 6, splashDamage: 3.5 },
+      normal: {
+        duration: 5, durationStep: 0.5, reduction: 0.4, reductionStep: 0.03,
+        dizzy: 1.5, dizzyStep: 0.1,
+      },
       charged: {
         radius: 260,
         radiusStep: 10,
@@ -6716,7 +6722,8 @@
     },
     6: {
       paladin: { radius: 120, radiusStep: 4, damage: 3.4, push: 100, pushStep: 10 },
-      mage: { damage: 5.0, recovery: 7, slow: 2.5, slowStep: 0.35 },
+      mage: { damage: 5.0, recovery: 7, range: 90, dotFraction: 0.05, dotGrowth: 0.03,
+        seconds: 3, secondsStep: 0.5, antiHeal: 0.30, antiHealStep: 0.10 },
       ranger: { arrows: 3, damage: 4.2, push: 150, pushStep: 10 },
     },
     7: {
@@ -6775,11 +6782,11 @@
     4: Object.freeze({
       tap: Object.freeze({
         range: 225, radius: 225, cap: 3, seconds: 8,
-        dotFraction: 0.03, dotCap: 80, antiHeal: 0.30, healFraction: 0.06, incomingHealing: 0.15,
+        dotFraction: 0.03, antiHeal: 0.30, healFraction: 0.06, incomingHealing: 0.15,
       }),
       charged: Object.freeze({
         range: 280, radius: 280, cap: 4, seconds: 12,
-        dotFraction: 0.05, dotCap: 120, antiHeal: 0.45, healFraction: 0.10, incomingHealing: 0.25,
+        dotFraction: 0.05, antiHeal: 0.45, healFraction: 0.10, incomingHealing: 0.25,
       }),
     }),
     3: Object.freeze({

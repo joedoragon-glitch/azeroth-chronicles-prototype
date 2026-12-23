@@ -101,13 +101,14 @@ const server = http.createServer((req, res) => {
         Prototype.closeMenu();
         g.clearPartyCharges();
         g.enter('vale');
+        Prototype.updateHUD(); // Entering town clears the previous case. Menus preserve the queue.
         g.s.mercyTime = 0;
         g.s.recallActive = false;
         Prototype.frameSkip.suspend(); // Reset frame history after synchronous fixture transitions.
         Object.assign(g.hero, {
           class: cls,
           x: 600,
-          y: 900,
+          y: 1400,
           hp: 50,
           maxHp: 1000,
           mp: 1000,
@@ -125,7 +126,8 @@ const server = http.createServer((req, res) => {
         g.hero.cd = Array(8).fill(0);
         g.hero.chargedCd = Array(8).fill(0);
         g.hero.cd[slot - 1] = cd;
-        g.s.party = [g.unit('soldier', 620, 900)];
+        g.hero.chargedCd[slot - 1] = cd; // Independent forms must both be cooling in this fixture.
+        g.s.party = [g.unit('soldier', 620, 1400)];
         g.zone().props = [];
         g.zone().npcs = [];
         g.zone().nodes = [];
@@ -140,7 +142,7 @@ const server = http.createServer((req, res) => {
             gold: 0,
             xp: 0,
           },
-          { x: 680, y: 900 },
+          { x: 680, y: 1400 },
         );
         g.zone().enemies = [e];
         g.engage(e);
@@ -347,7 +349,8 @@ const server = http.createServer((req, res) => {
     assert((await state()).charge.progress >= before);
     assert((await state()).queue[0].charged);
     await step(0.36);
-    assert.equal((await state()).casts.length, 1);
+    await step(0.02);
+    assert.deepEqual((await state()).casts.map(c => c.charged), [true, false]);
     cases++;
     // Ready manual skills preserve pending requests.
     await reset();
@@ -381,14 +384,15 @@ const server = http.createServer((req, res) => {
       await reset();
       if (charged) await hold();
       else await tap();
-      await page.locator('#recall-button').click();
+      await page.keyboard.press('Backquote');
       assert.equal((await state()).queue.length, 1, 'Recall preserves hero requests');
       await reset();
       if (charged) await hold();
       else await tap();
-      await page.evaluate(() => Prototype.openMenu('Cancel', '', []));
-      assert.equal((await state()).queue.length, 0);
+      await page.evaluate(() => Prototype.openMenu('Inspect', '', []));
+      assert.equal((await state()).queue.length, 1);
       await page.evaluate(() => Prototype.closeMenu());
+      assert.equal((await state()).queue.length, 1);
       await reset();
       if (charged) await hold();
       else await tap();
@@ -498,6 +502,8 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => {
       Prototype.game.hero.hp = 5;
       Prototype.game.hitParty(Prototype.game.hero, 999999, 0, null, true);
+      // This fixture disables tick. Advance the lethal roll through visible zero.
+      Prototype.game.rollHp(Prototype.game.hero, 0.05);
     });
     await step(0.02);
     assert.equal((await state()).queue.length, 0);
@@ -507,7 +513,7 @@ const server = http.createServer((req, res) => {
     await tap();
     await page.evaluate(() => {
       const g = Prototype.game,
-        r = g.unit('archer', 630, 900);
+        r = g.unit('archer', 630, 1400);
       r.healCd = 1;
       g.s.party.push(r);
       Prototype.updateHUD();
@@ -543,13 +549,13 @@ const server = http.createServer((req, res) => {
       await reset();
       await page.evaluate(() => {
         const g = Prototype.game,
-          r = g.unit('archer', 630, 900);
+          r = g.unit('archer', 630, 1400);
         r.healCd = 1;
         g.s.party.push(r);
         Prototype.updateHUD();
       });
       await page.keyboard.press('h');
-      if (cancel === 'recall') await page.locator('#recall-button').click();
+      if (cancel === 'recall') await page.keyboard.press('Backquote');
       else await page.evaluate(() => Prototype.openMenu('Heal cancel', '', []));
       assert.equal(await page.evaluate(() => Prototype.game.queuedRangerHeal()), null);
       if (cancel === 'menu') await page.evaluate(() => Prototype.closeMenu());
@@ -566,7 +572,7 @@ const server = http.createServer((req, res) => {
     await up(4);
     await page.evaluate(() => {
       const g = Prototype.game,
-        r = g.unit('archer', 630, 900);
+        r = g.unit('archer', 630, 1400);
       r.healCd = 2.8;
       g.s.party.push(r);
       Prototype.updateHUD();
@@ -603,7 +609,7 @@ const server = http.createServer((req, res) => {
     await up(4);
     await page.evaluate(() => {
       const g = Prototype.game,
-        r = g.unit('archer', 630, 900);
+        r = g.unit('archer', 630, 1400);
       r.healCd = 2.8;
       g.s.party.push(r);
       Prototype.updateHUD();

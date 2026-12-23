@@ -3462,6 +3462,7 @@
                   R.dungeonSpace?.[zone]?.exit || { x: 160, y: 240 }
                 : { x: D.towns[i][0], y: D.towns[i][1] });
       this.clearPartyCharges();
+      this._waterball = null;
       this.s.gatheringTarget = null;
       this.tacticalClearThreat(); // Transient observations never survive zone travel.
       this.tacticalClearBurst();
@@ -4233,6 +4234,7 @@
       }
       this.clearPatrolResumes();
       this.clearPartyCharges();
+      this._waterball = null;
       for (const z of Object.values(this.s.zones)) this.clearVeraRepairs(z);
       for (const z of Object.values(this.s.zones))
         z.props = z.props.filter((p) => !p.garunTemporary && !p.garunPreview);
@@ -4871,6 +4873,8 @@
       }
       const escort = this.zone().escort;
       if (escort?.hpTarget != null) this.rollHp(escort, dt);
+      if (this._waterball && !this.activeWaterball()) this._waterball = null;
+      if (this.hero.silenceField) this.syncSilencedCompanionCharges();
       if (this.s.recallActive) {
         if (!Number.isFinite(this.s.recallExpiresAt))
           this.s.recallExpiresAt = this.s.time + R.companionRecall.durationSeconds;
@@ -5000,7 +5004,8 @@
             const range = this.heroSkillRange(pendingSkill.slot, pendingSkill.charged);
             // Sight can clear a corner before a full-width Paladin rush fits.
             const gap = dist(h, target);
-            const clear = this.line(h, target) &&
+            const projectile = pendingSkill.slot === 1 && !pendingSkill.charged && h.class !== 'rogue';
+            const clear = (projectile ? this.rangedLine(h, target) : this.line(h, target)) &&
               (pendingSkill.slot !== 6 || h.class !== 'paladin' || gap <= 120 ||
                 this.clearSegment(h, this.rushDestination(target))) &&
               (h.class !== 'paladin' || pendingSkill.slot !== 1 || !pendingSkill.charged ||

@@ -1190,10 +1190,10 @@
   "sources": {
     "src/prototype/visuals.js": "ee3eee616db6bd80c3fdde8cce443ef0f8e45000ade287c50036c6e22b265f4d",
     "src/prototype/world.js": "a06625f135b2c84df68d8d12c5b8e7a349088e81017581288329a2e5d10254a5",
-    "src/prototype/rules.js": "d80018312c790b8f1534b9e33afd5c46508b3e3be186cbd3bdd2f99e6e748f34",
+    "src/prototype/rules.js": "7c1b66a98c25e8d357e395c39c619a6df5f2c975ec869159d252ee78eceb3600",
     "src/prototype/data.js": "e21cbbd9fcb30f85bcdb8a70531394e50887f1281544feb03486b86b98ae274c",
     "src/prototype/sprites.js": "d0eb990465cefb8a32840e03206be5eb7b2174340c62b6614ec7edd0e8c5b7f1",
-    "src/prototype/renderer.js": "500e205a8395064695796f529d329f17d664c35aa0f8709fab22cd520ea49b42",
+    "src/prototype/renderer.js": "8f80991b2e95cf04c3d80033f356e655a7afe6163563f06ea470fbe627a8bde6",
     "src/prototype/greenwood-landscape.js": "a58cdf1f38e2cfec2d7fff903ae47dd52d336553bdf197613efcda7eb97f3b2f",
     "src/prototype/dark-crown-landscape.js": "8f4b1a6aca5daa3ac260703f6542c60fa074933b83603ba6f009d365533ad381"
   },

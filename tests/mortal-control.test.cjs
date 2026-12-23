@@ -147,4 +147,18 @@ for(const charged of [false,true]) {
   assert(g.usePetSkill(pet,live,2));
   assert(e.dizzy>0 && live.dizzy>0 && e.hpTarget===0,'Tripwire overlaps both enemies');
 }
+for (const [slot, charged] of [[6, false], [6, true], [7, false], [7, true]]) {
+  const g = scene('mage'), e = mortal(g);
+  g.hero.skills.fill(1);
+  g.skillBlocks = () => false;
+  if (slot === 7) assert(g.cast(8, null, false));
+  assert(g.cast(slot, e.id, charged));
+  assert.equal(g.targetHp(e), 0);
+  if (slot === 7) assert.equal(e.dizzyStacks, 1);
+  else {
+    assert(!e.dizzy);
+    if (charged) assert.equal(g.witherHealingFactor(e), 0.7);
+    else assert(g.weakenState(e));
+  }
+}
 console.log('PASS mortal control targeting, status contact and damage exclusion');
