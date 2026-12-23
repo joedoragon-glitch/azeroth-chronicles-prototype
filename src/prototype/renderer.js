@@ -3563,6 +3563,7 @@
         )
         .slice(0, 8);
       PrototypeVisuals.atmosphere(ctx, canvas, i, {
+        screen,
         night: nightNow,
         daylight,
         peace: game.peace,

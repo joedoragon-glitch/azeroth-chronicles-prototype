@@ -289,6 +289,38 @@ test('issue #708 live liquid strokes stay between cached background and depth-so
   assert.equal(liquid.strokes.length, 0);
   scene.destroy();
 });
+test('Greenwood current keeps its crest, wake and glint at camera zoom', () => {
+  const {PIXI, app} = pixiFixture();
+  const scene = Bridge.create({PIXI, app, width:600, height:350});
+  const liquid = app.stage.children[0].children[0];
+  require('../../src/prototype/engine.js'); // Install the campaign rules and Greenwood layout.
+  const visuals = require('../../src/prototype/visuals.js');
+  const motion = visuals.terrainMotionLines(0,p=>p,{width:3200,height:3200},4);
+  const wave = motion.find(s=>s.glint && s.bands.length===3);
+  scene.syncLiquidMotion([wave],1.75);
+  assert.deepEqual(liquid.strokes.map(s=>s.color),[0x7eb8bd,0xc1e7d9,0x85bbb9]);
+  assert.equal(liquid.strokes[1].width,1.4*1.75);
+  assert.equal(liquid.circles.length,1);
+  scene.destroy();
+});
+test('surface reflections scale once, reuse gradients and disappear on exit', () => {
+  const {PIXI, app} = pixiFixture();
+  const scene = Bridge.create({PIXI, app, width:600, height:350});
+  const root = app.stage.children[0];
+  const water = [{kind:'reflection', x:64, y:35, angle:.2, rx:17, ry:3, alpha:.18}];
+  scene.syncLiquidMotion(water,1.5);
+  const pool = root.children[0];
+  const glow = pool.children[0];
+  assert.equal(glow.position.x,96);
+  assert.equal(glow.scale.x,25.5);
+  scene.syncLiquidMotion(water,1);
+  assert.equal(pool.children.length,2);
+  assert.equal(pool.children[0],glow);
+  assert.equal(glow.position.x,64);
+  scene.syncLiquidMotion([]);
+  assert(pool.children.every(g=>!g.visible));
+  scene.destroy();
+});
 test('frame swaps use bounded reusable Pixi atlas frames', () => {
   const { PIXI, app, calls } = pixiFixture();
   const stage = Bridge.create({ PIXI, app, width: 600, height: 350 });
@@ -342,17 +374,19 @@ test('scene orders real actors by original isometric depth and retains default G
   scene.destroy();
 });
 
-test('Pixi atmosphere uses Greenwood moonlight without changing other regional grades', () => {
+test('Pixi atmosphere uses Greenwood moonlight and a slate sky over Dark Crown', () => {
   const layers = Bridge.atmosphereLayers({ region: 0, darkness: 1, peaceBlend: 0 });
-  assert.equal(layers.length, 1);
-  assert.equal(layers[0].style, 'linear');
-  assert.equal(layers[0].colorStops[0].color, 'rgba(39,47,67,0.64)');
-  assert.equal(layers[0].colorStops[1].color, 'rgba(31,40,60,0.64)');
-  assert.equal(layers[0].start.y, 0);
-  assert.equal(layers[0].end.y, 1);
+  assert.equal(layers.length, 2);
+  assert.equal(layers[0].blendMode, 'multiply');
+  assert.equal(layers[1].style, 'linear');
+  assert.equal(layers[1].colorStops[0].color, 'rgba(39,52,98,0.49)');
+  assert.equal(layers[1].colorStops[1].color, 'rgba(19,28,62,0.49)');
+  assert.equal(layers[1].start.y, 0);
+  assert.equal(layers[1].end.y, 1);
   const peaceful = Bridge.atmosphereLayers({ region: 4, darkness: 1, peaceBlend: 1 });
-  assert.equal(peaceful[0].colorStops[0].color, 'rgba(27,19,43,0.54)');
-  assert.equal(peaceful[0].colorStops[1].color, 'rgba(22,31,49,0.3)');
+  assert.deepEqual(peaceful[0].rgb, [177,192,212]);
+  assert.equal(peaceful[1].colorStops[0].color, 'rgba(35,56,82,0.49)');
+  assert.equal(peaceful[1].colorStops[1].color, 'rgba(20,35,53,0.21)');
 });
 test('daytime region tint and diagonal sun gradient preserve original palette', () => {
   const layer = Bridge.atmosphereLayers({ region: 1, darkness: 0, optimized: false });
@@ -387,6 +421,26 @@ test('original Canvas radial vignette uses its two real centers and physical rad
   const day = Bridge.vignetteDescription({ darkness: 0 }, 1600, 900);
   assert.equal(day.colorStops[1].color, 'rgba(5,15,10,0.12)');
   assert.equal(Bridge.vignetteDescription({ darkness: 1, optimized: true }, 1600, 900), null);
+});
+test('Greenwood C keeps mounted light and ground spill distinct and preserves indoor shading', () => {
+  const visuals = require('../../src/prototype/visuals.js');
+  const { PIXI, app } = pixiFixture();
+  const scene = Bridge.create({ PIXI, app, width: 880, height: 520 });
+  const post = { x: 110, y: 75, fixture: 'glass', role: 'street', radius: 80 };
+  const lights = visuals.greenwoodGlows([post], null, 1);
+  scene.syncLamps(lights);
+  const effects = app.stage.children[0].children[2];
+  assert.equal(effects.children.length, 4);
+  const ground = effects.children[3];
+  assert.deepEqual(ground.ellipses.at(-1), [0, 0, 57, 19]);
+  assert.equal(ground.position.y, 124);
+  assert.deepEqual(ground.fillStyle.options.colorStops.map(s => s.offset), [0, .32, .68, 1]);
+  scene.syncLamps([]);
+  assert.equal(scene.metrics().lights, 0);
+  const indoor = { region: 0, darkness: 1, indoor: true };
+  assert.equal(Bridge.atmosphereLayers(indoor)[0].colorStops[0].color, 'rgba(39,47,67,0.64)');
+  assert(Bridge.vignetteDescription(indoor, 880, 520));
+  scene.destroy();
 });
 test('native vignette remains last after lamp updates and caches unchanged fill', () => {
   const { PIXI, app, calls } = pixiFixture();
@@ -429,7 +483,12 @@ test('day-night and night-day transition gradients remain Pixi-compatible across
         const spec = { region, darkness, peaceBlend, warmth: 0.4, phase: 'sunset' };
         for (const layer of Bridge.atmosphereLayers(spec))
           for (const stop of layer.colorStops || []) assertPixiRgba(stop.color);
-        for (const stop of Bridge.vignetteDescription(spec, 912, 420).colorStops)
+        const vignette = Bridge.vignetteDescription(spec, 912, 420);
+        if (darkness === 1) {
+          assert.equal(vignette, null, 'no edge darkening in full outdoor moonlight');
+          continue;
+        }
+        for (const stop of vignette.colorStops)
           assertPixiRgba(stop.color);
       }
 });
@@ -601,8 +660,8 @@ test('Pixi atmosphere restores the same bounded daylight motes as Canvas, before
     1.5,
   );
   assert.equal(effects.children.at(-2), moteGraphic, 'motes reuse one GPU node during motion');
-  assert.equal(moteGraphic.fillStyle.color, 0xc5cbda, 'Greenwood night silver motes');
-  assert.equal(moteGraphic.fillStyle.alpha, 0.24, 'Canvas night alpha preserved');
+  assert.equal(moteGraphic.fillStyle.color, 0xddd8bb, 'Greenwood night ivory motes');
+  assert.equal(moteGraphic.fillStyle.alpha, 0.30, 'Canvas night alpha preserved');
   scene.syncMotes([], 1.5);
   assert.equal(moteGraphic.visible, false, 'active Optimization Mode suppresses GPU motes');
   assert.equal(scene.metrics().atmosphereMotes, 0);
@@ -629,8 +688,8 @@ test('Canvas atmosphere mote contract preserves regional counts, deterministic m
   assert.deepEqual(march[0].rgb, [184, 216, 202]);
   assert.deepEqual(
     Visuals.atmosphereMotes({ ...options, region: 0, darkness: 1 })[0].rgb,
-    [197, 203, 218],
-    'Greenwood night motes use the cool-silver palette',
+    [221, 216, 187],
+    'Greenwood night motes use the warm-ivory palette',
   );
 });
 

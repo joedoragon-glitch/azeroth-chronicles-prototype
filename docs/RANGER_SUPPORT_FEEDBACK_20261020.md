@@ -1,4 +1,10 @@
-# Ranger Heal feedback — dev.119
+# Shared health recovery · draft #989
+
+Allied health events in the ordinary combat overlay use a segmented green ring and three rising crosses for 0.55 seconds. Reduced motion fixes the geometry and keeps the fade. The Ranger hero’s dedicated Field Treatment art and mana recovery remain separate. The existing shared Heal limit is one active treatment per patient.
+
+Enemy support retains its [authored healing particles, link and progress](../tools/sprites/design-handoffs/enemy-support-healing.json). The visual review is separate from gameplay. Preserve the [moving recipient and faction safeguards](PR313_ENEMY_HEALING_20261016.md). See [combat feedback studies](../tools/combat-feedback/README.md) for the five preview-only effects.
+
+## Historical Ranger Heal feedback — dev.119
 
 Fixes the minor message defect from the [support recipient audit](SUPPORT_RECIPIENT_AUDIT_20261020.md). If otherwise-ready Rangers are inside Mage Silence, manual Heal now says **“Ranger cannot use Heal while silenced.”** It no longer claims a zero-second cooldown. The same reason handling applies to the retained legacy Mana Recovery label when that resource mode is enabled.
 
