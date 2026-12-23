@@ -819,7 +819,7 @@ body[data-experience='phone'][data-hud-style='adaptive'] .hud-concealed * {
 }
 body[data-experience='phone'][data-hud-style='adaptive']:not(.menu-open)[data-hud-pressure='quiet']
   #skills
-  > button:not(.charging):not(.skill-queued):not(.tutorial-highlight):not(:focus-visible) {
+  > button:not([data-skill-form]):not(.charging):not(.skill-queued):not(.tutorial-highlight):not(:focus-visible) {
   background: linear-gradient(155deg, #314b55ae, #1c303bb5);
   border-color: #8ca4a48c;
   box-shadow:
@@ -2064,4 +2064,110 @@ body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-vi
     min-width: 0;
     overflow-wrap: anywhere;
   }
+}
+
+/* Explicit mobile forms: matching slots share a column, not a button.
+   Gold top row is the charged form; normal is the lower green row. */
+body[data-experience='phone'] #skills {
+  --skill-gap: 4px;
+  width: min(
+    calc(var(--skill-columns, 1) * 52px + (var(--skill-columns, 1) - 1) * var(--skill-gap)),
+    calc(
+      100vw - max(8px, var(--phone-safe-left, env(safe-area-inset-left))) -
+        max(8px, var(--phone-safe-right, env(safe-area-inset-right))) - 180px
+    )
+  );
+  grid-template-columns: repeat(var(--skill-columns, 1), minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(46px, auto));
+  gap: var(--skill-gap);
+  pointer-events: none;
+}
+body[data-experience='phone'] #skills > button[data-skill-form] {
+  min-height: 46px;
+  font-size: 10px;
+  padding: 3px 1px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+body[data-experience='phone'] #skills > button[data-skill-form] small {
+  font-size: 9px;
+  line-height: 1.1;
+  white-space: normal;
+}
+body[data-experience='phone'] #skills > button[data-skill-form='charged'] {
+  border-color: #d8b76d;
+  background: linear-gradient(155deg, #63523a, #393126);
+  color: #fff0c6;
+}
+body[data-experience='phone'] #skills > button[data-skill-form='charged'].skill-ready small {
+  display: block;
+  color: #f6d77a;
+}
+body[data-experience='phone'] #skills > button[data-skill-form='normal'].skill-queued small {
+  color: #9dc6dd;
+}
+body[data-experience='phone'] #skills > button[data-skill-form='charged'].skill-queued small {
+  color: #f6d77a;
+}
+body[data-experience='phone'] #skills > button[data-skill-form='charged'].charging {
+  border-color: #ffe192;
+  box-shadow:
+    0 0 0 2px #d0a64f66,
+    0 0 16px #d8aa4555;
+}
+body[data-experience='phone'] #skills #quick-items {
+  grid-row: 3;
+}
+/* In portrait the two bars may use the whole width. Reserve their height
+   beneath the standing controls rather than shrinking sixteen targets. */
+@media (orientation: portrait) {
+  body[data-experience='phone'] #skills,
+  body[data-experience='phone'][data-phone-layout='left-hand'] #skills {
+    width: min(
+      calc(var(--skill-columns, 1) * 52px + (var(--skill-columns, 1) - 1) * var(--skill-gap)),
+      calc(
+        100vw - max(8px, var(--phone-safe-left, env(safe-area-inset-left))) -
+          max(8px, var(--phone-safe-right, env(safe-area-inset-right)))
+      )
+    );
+    bottom: max(8px, var(--phone-safe-bottom, env(safe-area-inset-bottom)));
+    --skill-gap: 2px;
+  }
+  body[data-experience='phone'] #movement,
+  body[data-experience='phone'] #touch-interact-button {
+    bottom: calc(112px + var(--phone-safe-bottom, env(safe-area-inset-bottom)));
+  }
+  body[data-experience='phone'] #recall-button,
+  body[data-experience='phone'] #target-button {
+    bottom: calc(224px + var(--phone-safe-bottom, env(safe-area-inset-bottom)));
+  }
+  body[data-experience='phone'] #squad-button {
+    bottom: calc(276px + var(--phone-safe-bottom, env(safe-area-inset-bottom)));
+  }
+  body[data-experience='phone'][data-phone-layout='left-hand'] #recall-button,
+  body[data-experience='phone'][data-phone-layout='left-hand'] #target-button {
+    bottom: calc(112px + var(--phone-safe-bottom, env(safe-area-inset-bottom)));
+  }
+  body[data-experience='phone'][data-phone-layout='left-hand'] #squad-button {
+    bottom: calc(164px + var(--phone-safe-bottom, env(safe-area-inset-bottom)));
+  }
+}
+
+body[data-experience='phone'][data-phone-layout='left-hand'] #phone-skill-description {
+  right: auto;
+  left: 0;
+}
+/* Keep long tactical labels on one line without shrinking the touch area. */
+body[data-experience='phone'] #skills > button[data-skill-form] { container-type: inline-size; }
+body[data-experience='phone'] #skills > button[data-letters='6'] > span,
+body[data-experience='phone'] #skills > button[data-letters='7'] > span {
+  font-size: clamp(9px, 23cqw, 10px);
+  width: 125%;
+  margin-left: -12.5%;
+  transform: scaleX(.8);
+}
+body[data-experience='phone'] #skills > button[data-letters='7'] > span {
+  width: 142%;
+  margin-left: -21%;
+  transform: scaleX(.70);
 }

@@ -2999,6 +2999,54 @@
     }
     ctx.restore();
   }
+  // The mobile skill reference reuses the existing combat glyphs and
+  // palette at text size without adding a new asset or affecting world marks.
+  function conditionIcon(ctx, condition) {
+    // #970's Tired badge uses two amber downward chevrons. Use the same
+    // motif here without the live stack count.
+    if (ctx && condition === 'tired') {
+      ctx.save();
+      ctx.translate(16, 16);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#ffc679';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (const y of [-6, 3]) {
+        ctx.moveTo(-7, y);
+        ctx.lineTo(0, y + 5);
+        ctx.lineTo(7, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    const mark = {
+      slow: ['ice', palettes.frost[0]],
+      dizzy: ['dizzy', '#ffce61'],
+      concussion: ['concussion', '#ffd17a'],
+      silence: ['silence', palettes.arcane[0]],
+      wither: ['wither', palettes.jingle[0]],
+      weaken: ['sunder', palettes.holy[0]],
+      fracture: ['fracture', palettes.arcane[0]],
+      taunt: ['judgment', palettes.holy[0]],
+      haste: ['haste', palettes.nature[0]],
+      ward: ['shield', palettes.holy[0]],
+    }[condition];
+    if (!ctx || !mark) return;
+    ctx.save();
+    ctx.translate(16, 16);
+    ctx.scale(2, 2);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#17242b';
+    ctx.lineWidth = 3;
+    glyph(ctx, 0, 0, mark[0], 4.5);
+    ctx.strokeStyle = mark[1];
+    ctx.lineWidth = 1.5;
+    glyph(ctx, 0, 0, mark[0], 4.5);
+    ctx.restore();
+  }
   const api = {
     waterball, waterballLift,
     kiteShield,
@@ -3013,6 +3061,7 @@
     queued,
     musicFields,
     statuses,
+    conditionIcon,
   };
   if (typeof module !== 'undefined') module.exports = api;
   else root.PrototypeHeroPresentation = api;

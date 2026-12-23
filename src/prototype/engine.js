@@ -1494,9 +1494,9 @@
               ? 'Recover a fallen Charmed companion or Charm another eligible monster before practicing Recall.'
               : 'Charm an eligible monster with Rogue automatic attacks; the Rogue begins without companions.';
           case 'practice-normal':
-            return 'Warm up outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.';
+            return 'Use the first skill on the lower bar against a monster.';
           case 'practice-charged':
-            return 'Use your charged attack on a monster. Hold Skill 1 until it charges, then release it.';
+            return 'Use the first skill on the upper bar against a monster.';
           case 'return-captain':
             return 'You have used both attacks. Return to the Captain in Millhaven.';
           case 'recall':

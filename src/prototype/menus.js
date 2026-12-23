@@ -253,6 +253,7 @@
   function create({
     getGame,
     getLanguage = () => 'en',
+    isPhone = () => false,
     onSpecialistIntroduction = () => {},
     Campaign,
     D,
@@ -750,8 +751,10 @@
     function professionSkillCard(slot) {
       return SkillReference.card(getGame(), slot);
     }
-    function skillSections(info) {
-      return (info.auto ? [info.auto, info.tap, info.charge] : [info.tap, info.charge]).map(
+    function skillSections(info, preferred) {
+      const forms = [info.auto, info.tap, info.charge].filter(Boolean);
+      if (preferred && info[preferred]) forms.unshift(...forms.splice(forms.indexOf(info[preferred]), 1));
+      return forms.map(
         (form) => ({
           title: form.title,
           text: form.effect,
@@ -767,7 +770,7 @@
           : 'Charged starts both recovery timers and requires both to be ready.',
       };
     }
-    function skillDetail(slot, back) {
+    function skillDetail(slot, back, preferred) {
       const g = getGame(),
         info = SkillReference.describe(g, slot);
       if (!info) return;
@@ -783,7 +786,7 @@
                 ? ' · Automatic basics, Tap and Charged use this rank.'
                 : ' · This rank applies to both the normal and charged forms.') +
             (slot === 1 ? ' · Self-taught from Rank 1; rescued specialists refine it.' : ''),
-          sections: [...skillSections(info), skillRecovery(g, slot)],
+          sections: [...skillSections(info, preferred), skillRecovery(g, slot)],
           note: info.note,
         },
         [
@@ -791,14 +794,14 @@
             ? [
                 action(
                   'Next rank · Preview',
-                  () => skillUpgrade(slot, () => skillDetail(slot, back)),
+                  () => skillUpgrade(slot, () => skillDetail(slot, back, preferred)),
                   'Compare changes and find an instructor.',
                 ),
               ]
             : []),
           action(
             'Using skills',
-            () => skillControls(() => skillDetail(slot, back)),
+            () => skillControls(() => skillDetail(slot, back, preferred)),
             'Tap, charge, cooldowns and damage figures.',
           ),
         ],
@@ -809,15 +812,18 @@
       openMenu(
         'Using skills',
         {
-          summary:
-            'Automatic Skill 1 basics attack independently. Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.',
+          summary: isPhone() ? 'Basic attacks are automatic. Tap the lower bar for normal skills and the upper bar for charged skills. Preparation finishes automatically.' :
+            'Click below for normal skills or above for charged skills. Hover for details. Click the description to open the Skill journal. You can also tap a skill key for normal or hold and release it for charged.',
           sections: [
             {
               title: 'Controls',
-              text: getGame().hero.class === 'ranger'
-                ? 'Tap and charged skills recover independently. Tap Skill 3 to reserve your next treatment for yourself, even during recovery. Hold it for Party Heal. The hawk must return before it can fly again.'
-                : 'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.',
+              text: isPhone() ? 'The buttons fill as your skills recover. Tap a recovering skill to queue it. Hold a skill for one second to inspect it. Tap the description to open the Skill journal. Some forms share recovery. A strong hit can interrupt preparation.' :
+                'Click a recovering skill to queue it. The buttons fill as skills recover. Some forms share recovery. A strong hit can interrupt preparation.',
             },
+            ...(getGame().hero.class === 'ranger' ? [{
+              title: 'Ranger',
+              text: 'Use Skill 3 below to reserve your next treatment even during recovery. Use the upper button for Party Heal. The hawk must return before flying again.',
+            }] : []),
             {
               title: 'Queued skills',
               text: 'An attack without a target waits while other skills can fire. Recall keeps the queue. Menus and pauses stop the timer. Six seconds out of combat, town entry, travel to another zone, death or reload clear the queue.',
@@ -3682,6 +3688,7 @@
       transport,
       teacher,
       skillBook,
+      skillDetail,
       combatConditions,
       supplier,
       smith,
