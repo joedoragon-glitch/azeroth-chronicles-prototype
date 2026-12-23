@@ -847,7 +847,7 @@
       manaCombatActive() {
         return (
           !this.peace &&
-          this.zone().enemies.some(
+          this.liveZone().enemies.some(
             (e) => e.hp > 0 && !e.neutral && e.aggro && !e.returning && dist(e, this.hero) < 700,
           )
         );

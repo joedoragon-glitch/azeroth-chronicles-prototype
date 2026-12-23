@@ -756,7 +756,7 @@
       tacticalLocalSupport(e) {
         // Preserve every live eligibility test without allocating a roster.
         let count = 0;
-        for (const ally of this.zone().enemies)
+        for (const ally of this.liveZone().enemies)
           if (
             ally.hp > 0 &&
             !ally.neutral &&

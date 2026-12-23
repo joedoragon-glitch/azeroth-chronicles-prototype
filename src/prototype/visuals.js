@@ -10621,8 +10621,8 @@
           );
       return true;
     }
-    function craftedLandmark() {
-      switch (e.id) {
+    function craftedLandmark(id = e.id) {
+      switch (id) {
         case 'orchard':
           for (const [x, sc] of [
             [-22, 0.65],
@@ -13270,6 +13270,25 @@
     }
     function craftedDecoration(kind) {
       switch (kind) {
+        case 'wolf-den':
+          // The Packhold scenery has its own instance ID, unlike the landmark.
+          return craftedLandmark(kind);
+        case 'rope-coil':
+          // Stacked hemp loops with a loose end trailing along the shore.
+          for (const [color, width] of [['#493b2a', 4], ['#bf975e', 2.4]]) {
+            line([[7, 3], [14, 6], [20, 4], [24, 5]], color, width);
+          }
+          for (const y of [2, 0, -2]) {
+            for (const [color, width] of [['#59432e', 4], ['#c29b64', 2.6], ['#e1c48c', 0.8]]) {
+              ctx.beginPath();
+              ctx.ellipse(0, y, 11, 5, 0, 0, Math.PI * 2);
+              ctx.strokeStyle = color;
+              ctx.lineWidth = width;
+              ctx.stroke();
+            }
+          }
+          for (const x of [-5, -3]) line([[x, 2], [x + 1, 8]], '#785335', 1.5);
+          break;
         case 'vale-working-mill': {
           // A two-storey timber mill reuses the Vale workshop's approved
           // materials and joinery. Its bank-side wheel does not paint water.
