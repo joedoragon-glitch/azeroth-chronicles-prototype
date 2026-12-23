@@ -40,6 +40,12 @@ A new location produces a list of visible requirements, not one flattened backgr
 
 When lore introduces a named NPC, object, faction uniform or creature, create its handoff alongside that lore decision if it needs an on-screen design. If its appearance is still unspecified, leave it at idea/procedural-design status rather than manufacture a sprite prompt. A shared species/class design can reference one accepted base plus explicit loadout, guard, officer, TRUE or regional variants. Do not assume that one base image covers every visible state.
 
+### Winter Estate garden rendering (dev.340)
+
+Greenwood stores the garden beds and walks in the prop list so `drawEstateGround` can paint their contours and paths. Leave those records in place. Pixi skips `gardenAsset` values `bed` and `paths` when collecting actors for preparation and live play. Their actor painter deliberately produces no pixels. Treating that empty image as missing artwork triggered a switch to Canvas.
+
+Keep trees, shrubs and other raised details in the actor pass. Preserve the missing-art guard for actual actors. After a garden edit, run `node tests/pixi-estate-ground.test.cjs` to check actor selection and ground visibility. See [PR #994](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/994).
+
 ## Changes and animation
 
 Keep design identity and numbered catalog IDs stable. Version 0.8.92 hashes each asset's isolated procedural reference, exact binding/runtime geometry and catalog section. Global hashes remain snapshots; unrelated maps, code and catalog additions do not invalidate accepted art. A real change to that asset's reference or contract requires comparison and renewed evidence, rather than automatic regeneration.
