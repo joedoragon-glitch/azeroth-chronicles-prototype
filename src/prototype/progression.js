@@ -317,6 +317,19 @@
         this.event('expeditionRank', { rank: this.s.expeditionRank, family });
         return true;
       }
+      // Combat IDs and timers remain independent of the lesson that trains a form.
+      skillLesson(slot, charged) {
+        if (this.hero.class !== 'ranger' || charged) return slot;
+        return slot === 4 ? 6 : slot === 6 ? 7 : slot;
+      }
+      skillFormRank(slot, charged) {
+        const h = this.hero;
+        if (h.class !== 'ranger') return h.skills[slot - 1];
+        if (slot === 5 || (slot === 7 && !charged)) return 0;
+        const rank = h.skills[this.skillLesson(slot, charged) - 1];
+        if (charged || (slot !== 4 && slot !== 6)) return rank;
+        return Math.max(rank, h.priorRangerRanks?.[slot === 4 ? 0 : 1] || 0);
+      }
       teacherCatalog(family) {
         const catalog = R.teachers[family];
         if (!catalog || this.hero.class !== 'ranger') return catalog || null;

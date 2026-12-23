@@ -6666,9 +6666,9 @@
       armorbreaker: { percent: 30, percentStep: 5, duration: 4, durationStep: .2 },
       // Six-pair Ranger draft. Indices are purchased tiers, never reforge counts.
       gear: {
-        // Keep paired forms aligned. Armorbreaker occupies the old Rally column.
+        // Align each instructor pair while preserving native cast and cooldown IDs.
         slots: [1, 2, 3, 4, 6, 8],
-        chargedSlots: [1, 2, 3, 7, 6, 8],
+        chargedSlots: [1, 2, 3, 6, 7, 8],
         heartBonus: [0, .10, .15, .20, .25],
         pierceRank: [0, 0, 1, 4, 8],
         pierceChance: .20,

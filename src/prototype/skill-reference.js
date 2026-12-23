@@ -187,9 +187,18 @@
   function card(game, slot) {
     if (game.hero.class === 'ranger') {
       if (slot === 5) return null;
-      if (slot === 7) return { name: 'Armorbreaker', role: 'Armorbreaker',
-        tap: '', charge: skillCards.ranger[6][3], note: skillCards.ranger[6][4] };
+      const rows = skillCards.ranger;
+      if (slot === 4) return { name: 'Companion Rally', role: 'Companion command',
+        tap: '', charge: rows[3][3], note: rows[3][4] };
+      if (slot === 6 || slot === 7) {
+        const normal = rows[slot === 6 ? 3 : 5], charged = rows[slot - 1];
+        return { name: normal[0], role: normal[0] + ' / ' + rangerChargedNames[slot],
+          tap: normal[2], charge: charged[3], note: charged[4] || '' };
+      }
     }
+    return nativeCard(game, slot);
+  }
+  function nativeCard(game, slot) {
     // Repertoire labels are working descriptions, not owner-final names.
     const experimental = {
       2: ['Lead Feet', 'Slow / Quickstep',
@@ -246,7 +255,22 @@
     return {key:'criticalEffect',label,value,unit};
   }
   function describe(game, slot, rank = game.hero.skills[slot - 1]) {
+    if (game.hero.class !== 'ranger' || ![4,5,6,7].includes(slot))
+      return nativeDescription(game, slot, rank);
+    if (slot === 5) return null;
     const c = card(game, slot);
+    const charged = nativeDescription(game, slot, rank)?.charge;
+    if (slot === 4) return charged ? { ...c, rank, auto: null, tap: null,
+      charge: { ...charged, title: 'Companion Rally' } } : null;
+    const normalSlot = slot === 6 ? 4 : 6;
+    const normalRank = Math.max(rank, game.hero.priorRangerRanks?.[slot - 6] || 0);
+    const tap = nativeDescription(game, normalSlot, normalRank)?.tap;
+    if (!tap) return null;
+    if (normalRank > rank) tap.title += ' · Rank ' + normalRank;
+    return { ...c, rank, auto: null, tap, charge: charged || null };
+  }
+  function nativeDescription(game, slot, rank) {
+    const c = nativeCard(game, slot);
     if (game.hero.class === 'rogue' && slot !== 1) {
       if (!c || !Number.isInteger(rank) || rank < 1 || rank > 8) return null;
       const R = game.constructor.rules;
@@ -721,7 +745,7 @@
         }
       }
     }
-    return { ...c, rank, auto, tap: cls === 'ranger' && slot === 7 ? null : tap, charge };
+    return { ...c, rank, auto, tap, charge };
   }
   function number(value) {
     return String(Math.round((value + Number.EPSILON) * 100) / 100);

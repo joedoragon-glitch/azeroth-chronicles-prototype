@@ -560,6 +560,16 @@
           s.hero.skills[0] < 1
         )
           throw Error('Invalid hero');
+        if (s.hero.class === 'ranger') {
+          // Pre-redistribution saves shared Shadow Step with Rally and Repelling Shot
+          // with Vaulting Shot. Preserve those normal ranks without granting a new pair.
+          if (s.hero.priorRangerRanks === undefined)
+            s.hero.priorRangerRanks = [s.hero.skills[3], s.hero.skills[5]];
+          const prior = s.hero.priorRangerRanks;
+          if (!Array.isArray(prior) || prior.length !== 2 ||
+              prior.some(r => !Number.isInteger(r) || r < 0 || r > 8))
+            throw Error('Invalid prior Ranger ranks');
+        }
         if (s.hero.rogueEndureUsed !== undefined && typeof s.hero.rogueEndureUsed !== 'boolean')
           throw Error('Invalid Rogue Endure state');
         if (s.hero.rogueEndureUntil !== undefined) throw Error('Invalid Rogue Endure timer');
@@ -1778,6 +1788,7 @@
           if (Number.isFinite(p[b]) && p[b] >= 0) h[a] = p[b];
         h.xp = clamp(p.xp || 0, 0, 120 * h.level - 1);
         h.skills = Array.from({ length: 8 }, (_, i) => clamp(p.spellLevels?.[i + 1] || 1, 1, 8));
+        if (h.class === 'ranger') h.priorRangerRanks = [h.skills[3], h.skills[5]];
         h.talents = (old.talents || [0, 0, 0, 0]).map((v, i) => clamp(v, 0, talentMaxRanks[i]));
         h.talentPoints = p.talentPoints || 0;
         {

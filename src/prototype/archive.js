@@ -177,7 +177,7 @@
       [
         'Shadow Step and Companion Rally',
         'Leave a decoy and move faster. Rally speeds up your companions and directs them to your current target.',
-        'Shadow Step grants 30% movement for 4–5.75 s and leaves a stationary decoy for 1.5–3.25 s. Enemies targeting you attack it instead. Existing attacks and area damage remain dangerous. Only bosses and captains you hit with a manual attack skill see through it. Basic shots, Resonant Shot, automatic Hawk and allies preserve the deception. Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown. Rally reaches 350–490 units and grants 15–27% movement and 8–20% basic attack speed for 4–5.4 s. Allies follow your manual or automatic target as it changes. Without one they fight normally. Healing and survival take priority. It does not accelerate special preparation, special/healing cooldowns or grant a dash. Slow still reduces movement and recovery independently.',
+        'Shadow Step grants 30% movement for 4–5.75 s and leaves a stationary decoy for 1.5–3.25 s. Enemies targeting you attack it instead. Existing attacks and area damage remain dangerous. Only bosses and captains you hit with a manual attack skill see through it. Basic shots, Resonant Shot, automatic Hawk and allies preserve the deception. Sela teaches Companion Rally separately. It needs living nearby allies with line of sight; with none it spends no cooldown. Rally reaches 350–490 units and grants 15–27% movement and 8–20% basic attack speed for 4–5.4 s. Allies follow your manual or automatic target as it changes. Without one they fight normally. Healing and survival take priority. It does not accelerate special preparation, special/healing cooldowns or grant a dash. Slow still reduces movement and recovery independently.',
       ],
       [
         'Shields, wards and immunity',
@@ -550,10 +550,9 @@
         1: 'A Ranger does not need a rescued instructor for the first lesson: arrows fly automatically in combat. On the same target, the third automatic arrow triggers Resonant Shot on contact, dealing 55% of basic damage to other enemies around the impact. Silver Thread binds nearby foes, favoring healers, then leaders, then the closest. Abduction blocks new healing from allies and stops the enemy from receiving or granting leader auras. Recasting requires new targets. Only your approach shortens a thread. Pulling costs your speed boosts. Pulling the Stone Colossus breaks its thread immediately. Other threads snap after 0.35 s of obstructed pulling. Each successful cast adds one Tired stack. Your next binding lasts 3 s with one stack or 1 s with two. Leave combat or go 12 s without binding to recover. The hawk intercepts retreats and strikes enemies who cast a heal. Hold to send it at a chosen foe. A hit can stop a retreat. Manual and anti-healer hits cause Dizzy. Each launch mode starts its own 5s base cooldown even if blocked. The hawk flies over obstacles both ways and must return before another launch.',
         2: 'Tap Shadow Pin to hold one enemy in place. It can still fight and heal. Silver Thread skips it. Captains and bosses double recovery. Hold for Arrow Volley. It leads each foe and shares arrows evenly, starting with your target and then the nearest enemies. Up to three arrows each. Independent cooldown.',
         3: 'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second. Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready. One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.',
-        4: 'Tap Shadow Step to leave a decoy and move 30% faster. Manual skill hits break the trick for the boss or captain hit. Hold for Companion Rally. Nearby allies follow your target, move 15–27% faster and use basic attacks 8–20% faster for 4–5.4 s.',
-        5: 'Tap Heartseeker. Damage peaks at 20% HP or less. Damage and healing already applied count even while the HP bar is moving. Hold for Arrow Rain. It strikes over obstacles around your release point. Arrows hit whoever stands where they land. Each enemy can take one hit and one Slow stack per cast. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.',
-        6: 'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently. Repelling Shot also causes Concussion.',
-        7: 'Tap Piercing Arrow. The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. The arrow ignores armor. Obstacles and successful blocks stop it. A blocker takes 25% of the damage for that hit. Aim within 480. The arrow travels up to 750 and can hit 2 to 5 enemies by rank. Hold for Armorbreaker. One piercing hit reduces armor by 30–65% for 4–5.4 s. The whole company benefits.',
+        4: 'Sela teaches Companion Rally separately. Tap Rally to focus nearby companions on your target and speed up movement and basic attacks. Hold for 0.35 s to Recall.',
+        6: 'Orin teaches Shadow Step and Vaulting Shot. Leave a decoy and move faster, or shoot and leap backward.',
+        7: 'Lyss teaches Repelling Shot and Armorbreaker. Push and concuss an enemy or reduce its armor for the whole party.',
         8: 'Each automatic arrow that hits calls nearby allies to take turns attacking the same foe. Echoes of Life shares part of the HP actually restored by Field Treatment, including lingering ticks, with other wounded allies free of primary treatment. Party Heal does not echo. Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery. Last Breath saves you and each nearby ally once at 1 HP, even when fighting alone. It restores a share of maximum HP over 3 s after any current treatment. You can still take damage.',
       },
       rogue: {
@@ -571,7 +570,7 @@
       title: 'Your skills',
       intro:
         'Quick effects here; select a skill, then ask for figures. Hero Skills is also in the Adventure menu.',
-      topics: D.skills.map(([slot, title]) => {
+      topics: D.skills.filter(([slot]) => game.hero.class !== 'ranger' || slot !== 5).map(([slot, title]) => {
         const rank = game.hero.skills[slot - 1] || 1,
           cooldown = (charged) =>
             game.skillCooldown
@@ -604,10 +603,9 @@
               1: 'Silver Thread / Hawk Interception',
               2: 'Shadow Pin / Arrow Volley',
               3: 'Field Treatment / Party Heal',
-              4: 'Shadow Step / Companion Rally',
-              5: 'Heartseeker / Arrow Rain',
-              6: 'Repelling Shot / Vaulting Shot',
-              7: 'Piercing Arrow / Armorbreaker',
+              4: 'Companion Rally',
+              6: 'Shadow Step / Vaulting Shot',
+              7: 'Repelling Shot / Armorbreaker',
               8: 'The Last Lesson / Countermand',
             },
             rogue: {
@@ -637,11 +635,12 @@
           const figures = (form) => form.metrics.map(metric =>
             metric.label + ': ' + ref.value(metric)).join(' · ');
           return [
-            'Skill ' + slot + ' · ' + labels.ranger[slot],
+            (slot === 4 ? '' : 'Skill ' + slot + ' · ') + labels.ranger[slot],
             effects[slot],
             'Your ranger · Rank ' + rank + (game.hero.skills[slot - 1] ? '' : ' (not learned)') +
               (info.auto ? '\nAutomatic basics: ' + figures(info.auto) : '') +
-              '\nTap: ' + figures(info.tap) + '\nCharged: ' + figures(info.charge) +
+              (info.tap ? '\nTap: ' + figures(info.tap) : '') +
+              (slot === 4 ? '\n' : '\nCharged: ') + figures(info.charge) +
               (info.auto ? '\nCombo resets after ' + R.basicAttackCombo.resetSeconds +
                 ' seconds without a compatible target.' : ''),
           ];
@@ -1173,7 +1172,12 @@
     'Damage per enemy': 'Daño por enemigo',
     'Initial target range': 'Alcance inicial',
     'Shadow Pin / Arrow Volley': 'Sombra clavada / Descarga de flechas',
-    'Shadow Step / Companion Rally': 'Paso sombrío / Arenga',
+    'Sela teaches Companion Rally separately. Tap Rally to focus nearby companions on your target and speed up movement and basic attacks. Hold for 0.35 s to Recall.': 'Sela enseña Arenga por separado. Pulsa Arenga para que los compañeros cercanos se concentren en tu objetivo y se muevan y ataquen más rápido. Mantén pulsado 0,35 s para reagrupar.',
+    'Orin teaches Shadow Step and Vaulting Shot. Leave a decoy and move faster, or shoot and leap backward.': 'Orin enseña Paso sombrío y Disparo acrobático. Deja un señuelo y muévete más rápido o dispara y salta hacia atrás.',
+    'Lyss teaches Repelling Shot and Armorbreaker. Push and concuss an enemy or reduce its armor for the whole party.': 'Lyss enseña Disparo repulsivo y Rompearmaduras. Empuja y causa Conmoción a un enemigo o reduce su armadura para todo el grupo.',
+    'Companion Rally': 'Arenga',
+    'Shadow Step / Vaulting Shot': 'Paso sombrío / Disparo acrobático',
+    'Repelling Shot / Armorbreaker': 'Disparo repulsivo / Rompearmaduras',
     'Piercing Arrow / Armorbreaker': 'Flecha perforante / Rompearmaduras',
     'Tap Repelling Shot: push one enemy with an arrow. Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.':
       'Toca para empujar a un enemigo con Disparo repulsivo. Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado.',
@@ -1570,8 +1574,8 @@
       'Paso sombrío aumenta tu velocidad un 30 % durante 4–5,75 s y deja un señuelo inmóvil durante 1,5–3,25 s. Quienes te tenían en la mira lo atacan. Los ataques ya iniciados y el daño de área siguen siendo peligrosos. Solo te descubren los jefes y capitanes a los que aciertes con una habilidad ofensiva manual. Los disparos básicos, el disparo resonante, el halcón automático y tus aliados no te delatan.',
     ],
     [
-      'Its charged Companion Rally needs living nearby allies with line of sight; with none it spends no cooldown.',
-      'La Arenga cargada necesita aliados vivos cercanos con línea de visión; sin ellos no consume reutilización.',
+      'Sela teaches Companion Rally separately. It needs living nearby allies with line of sight; with none it spends no cooldown.',
+      'Sela enseña Arenga por separado. Necesita aliados vivos cercanos con línea de visión; sin ellos no consume reutilización.',
     ],
     [
       'Rally reaches 350–490 units and grants 15–27% movement and 8–20% basic attack speed for 4–5.4 s. Allies follow your manual or automatic target as it changes. Without one they fight normally. Healing and survival take priority.',

@@ -1426,9 +1426,8 @@
         if (!h.dizzyDebt && !stunned) return;
         if (stunned && !(h.basicCd > 0)) this.reserveControlRoll(h, 'basicCd');
         for (let i = 0; i < h.skills.length; i++) {
-          if (!h.skills[i] || (h.class === 'ranger' && i === 4)) continue;
           for (const charged of [false, true]) {
-            if (h.class === 'ranger' && i === 6 && !charged) continue;
+            if (!this.skillFormRank(i + 1, charged)) continue;
             if ((stunned || this.heroControlWait(i + 1, charged, false) > 0) &&
                 this.heroControlWait(i + 1, charged, true) <= 1e-9)
               this.reserveControlRoll(h, (charged ? 'hold' : 'tap') + i);
@@ -2175,7 +2174,7 @@
       hasteMovementFactor() {
         const h = this.hero;
         if (!(h.haste > 0)) return 1;
-        return h.class === 'ranger' ? 1 + this.shadowStepSpec(h.skills[3]).movement / 100 : 1.25;
+        return h.class === 'ranger' ? 1 + this.shadowStepSpec(this.skillFormRank(4, false)).movement / 100 : 1.25;
       }
       startShadowStep(rank, receipt) {
         const h = this.hero, z = this.zone(), spec = this.shadowStepSpec(rank);
@@ -2974,7 +2973,7 @@
         if (!implementedHeroCombatClasses.has(this.hero.class)) return false;
         if (this.s.mode === 'developer' && slot === 1 && automatic) return false;
         const i = slot - 1,
-          rank = this.hero.skills[i],
+          rank = this.skillFormRank(slot, charged),
           isCharged = !!charged && slot >= 1 && slot <= 8,
           lesson = this.hero.class === 'ranger' && slot === 8 && !isCharged,
           rangerCare = this.hero.class === 'ranger' && slot === 3,

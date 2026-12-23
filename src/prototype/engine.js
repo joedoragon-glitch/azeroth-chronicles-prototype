@@ -226,7 +226,7 @@
         skills: [1, 0, 0, 0, 0, 0, 0, 0],
         cd: Array(8).fill(0),
         chargedCd: Array(8).fill(0),
-        ...(heroClass === 'ranger' ? { hawkHealCd: 0, hawkRetreatCd: 0 } : {}),
+        ...(heroClass === 'ranger' ? { hawkHealCd: 0, hawkRetreatCd: 0, priorRangerRanks: [0, 0] } : {}),
         basicCd: 0,
         immune: 0,
         haste: 0,

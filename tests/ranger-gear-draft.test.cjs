@@ -55,7 +55,7 @@ assert.equal(scene(2,0).g.rangerGearRain(),false);
   for (const [slot,charged] of [[5,false],[5,true],[7,false]])
     assert.equal(g.cast(slot,foes[0].id,charged),false);
   assert.equal(Campaign.restore(g.snapshot()).hero.skills[4],1);
-  assert.equal(journal.describe(g,7,1).tap,null);
+  assert.match(journal.describe(g,7,1).tap.title,/Repelling Shot/);
   assert.match(journal.describe(g,7,1).charge.title,/Armorbreaker/);
 }
 function hit(tier,hp) {
@@ -77,7 +77,7 @@ for (const [hp,extra] of [[10000,0],[6000,125],[2000,250],[1500,250]])
   }
   h.skills.fill(1);
   assert.match(journal.describe(g,4,1).charge.title,/Companion Rally/);
-  assert.equal(journal.changes(g,7).length,1);
+  assert.equal(journal.changes(g,7).length,2);
   const other=new Campaign('normal','mage',()=>.8);
   assert.ok(Object.keys(Campaign.rules.teachers).some(f=>other.teacherCatalog(f).learn.includes(5)));
 }
@@ -141,4 +141,92 @@ for (const [i,radius] of [370,390,410,440].entries()) {
   g.recallParty();
   assert.ok(!g.s.recallActive);
 }
-console.log('Ranger equipment, Rally and Arrow Rain checks passed');
+// Use the same menus and payment callbacks as a rescued instructor.
+{
+  const g=new Campaign('normal','ranger',()=>.8), h=g.hero;
+  h.gold=50000;
+  let screen;
+  const ui=require('../src/prototype/menus.js').create({
+    getGame:()=>g, Campaign, D:Campaign.data, closeMenu:()=>{},
+    action:(label,run,hint,disabled)=>({label,run,hint,disabled}),
+    openMenu:(title,body,actions)=>{screen={title,body,actions};}
+  });
+  function select(prefix) {
+    const entry=screen.actions.find(a=>a.label.startsWith(prefix));
+    assert.ok(entry && !entry.disabled, prefix);
+    entry.run();
+  }
+  function visit(family,lessons) {
+    g.s.rescued[family]=true;
+    ui.teacher({family,name:g.boss(family).captive});
+    select('Hero skills');
+    assert.deepEqual(screen.actions.filter(a=>a.label.startsWith('Learn '))
+      .map(a=>a.label.slice(6).split(' · ')[0]), lessons);
+  }
+  function buy(name) {
+    select(name+' ·');
+    select(name+' ·');
+  }
+  assert.equal(g.learn(4,'mire'),false);
+  visit('thorn',['Shadow Pin']);
+  buy('Learn Shadow Pin');
+  visit('mire',['Field Treatment','Companion Rally']);
+  const starting=h.gold;
+  buy('Learn Companion Rally');
+  buy('Train Companion Rally');
+  assert.equal(starting-h.gold,220);
+  assert.equal(h.skills[2],0);
+  assert.equal(g.skillFormRank(4,true),2);
+  assert.equal(g.skillFormRank(4,false),0);
+  assert.equal(g.cast(4,undefined,false),false);
+  buy('Learn Field Treatment');
+  assert.equal(h.skills[2],1);
+  assert.equal(g.skillFormRank(4,true),2);
+  ui.skillBook();
+  select('Companion Rally · Rank 2');
+  assert.equal(screen.body.sections.length,1);
+  assert.equal(screen.body.sections[0].title,'Companion Rally');
+  assert.ok(screen.body.sections[0].rows.some(row=>row.label==='Companion movement'));
+  select('Next rank');
+  assert.equal(screen.body.sections.length,1);
+  visit('ridge',['Shadow Step']);
+  buy('Learn Shadow Step');
+  assert.equal(g.skillFormRank(4,false),1);
+  assert.equal(g.skillFormRank(6,true),1);
+  assert.equal(g.skillFormRank(6,false),0);
+  assert.equal(g.skillFormRank(7,true),0);
+  visit('warlord',['Repelling Shot']);
+  buy('Learn Repelling Shot');
+  buy('Train Repelling Shot');
+  assert.equal(g.skillFormRank(6,false),2);
+  assert.equal(g.skillFormRank(7,true),2);
+  assert.equal(g.skillFormRank(6,true),1);
+  visit('citadel',['The Last Lesson']);
+  buy('Learn The Last Lesson');
+  while(h.skills[3]<8) buy('Train Companion Rally');
+  assert.equal(h.skills[2],1);
+  assert.equal(g.skillFormRank(4,false),1);
+  const restored=Campaign.restore(g.snapshot());
+  assert.deepEqual(restored.hero.skills,h.skills);
+  assert.equal(restored.skillFormRank(4,false),1);
+  assert.equal(restored.skillFormRank(4,true),8);
+  const sections=require('../src/prototype/archive.js').sections(g,{D:Campaign.data,R:Campaign.rules});
+  assert.ok(sections.find(s=>s.title==='Your skills').topics.some(row=>row[0]==='Companion Rally'));
+}
+// Simulate an older v4 save. Earlier training keeps its effect without
+// teaching a locked charged form or continuing to level both old forms.
+{
+  const old=scene(0,0).g.snapshot();
+  delete old.hero.priorRangerRanks;
+  old.hero.skills=[1,1,1,3,2,1,0,0];
+  const g=Campaign.restore(old);
+  assert.equal(g.skillFormRank(4,false),3);
+  assert.equal(g.skillFormRank(6,false),1);
+  assert.equal(g.skillFormRank(7,true),0);
+  assert.equal(journal.describe(g,7).charge,null);
+  g.hero.skills[3]=6;
+  const again=Campaign.restore(g.snapshot());
+  assert.equal(again.skillFormRank(4,false),3);
+  assert.equal(again.hero.skills[4],2);
+}
+console.log('Ranger gear, instructor, Journal, save and combat checks passed');

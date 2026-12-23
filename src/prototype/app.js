@@ -1905,6 +1905,10 @@
     'Party Heal': 'Curación de grupo',
     'Shadow Step / Companion Rally': 'Paso sombrío / Arenga',
     'Companion Rally': 'Arenga',
+    'Companion command': 'Orden a los compañeros',
+    'Shadow Step / Vaulting Shot': 'Paso sombrío / Disparo acrobático',
+    'Repelling Shot / Armorbreaker': 'Disparo repulsivo / Rompearmaduras',
+    'Learn Companion Rally at Rank 1.': 'Aprende Arenga de rango 1.',
     'Arrow Rain': 'Lluvia de flechas',
     'Piercing Arrow / Armorbreaker': 'Flecha perforante / Rompearmaduras',
     'The Last Lesson / Countermand': 'La última lección / Contraorden',
@@ -10048,8 +10052,8 @@
         1: 'Silver Thread / Hawk Interception',
         2: 'Shadow Pin / Arrow Volley',
         3: 'Field Treatment / Party Heal',
-        4: 'Shadow Step / Companion Rally',
-        5: 'Heartseeker / Arrow Rain',
+        4: 'Shadow Step',
+        5: '',
         6: 'Repelling Shot / Vaulting Shot',
         7: 'Armorbreaker',
         8: 'The Last Lesson / Countermand',
@@ -10651,7 +10655,7 @@
   // The confirmed tap has no added preparation threshold or parallel combat clock.
   function pressSkillBar(slot, charged) {
     syncTownEntry();
-    if (!activePlay() || !game.hero.skills[slot - 1] || game.peace) return false;
+    if (!activePlay() || !game.skillFormRank(slot, charged) || game.peace) return false;
     syncPartyChargeClock();
     if (slot === 1 && npeFirstTarget(slot)) markNpe('manualInput');
     if (!charged && slot === 3 && game.hero.class === 'paladin' && game.hero.shieldStance > 0) {
@@ -10724,7 +10728,7 @@
     return true;
   }
   function chargeFailureStatus(slot, charged) {
-    const rank = game.hero.skills[slot - 1],
+    const rank = game.skillFormRank(slot, charged),
       cost = game.skillManaCost(slot, rank, charged);
     if (!game.skillReady(slot, charged)) {
       status('Skill ' + slot + ' · ' + cooldownText(game.skillFormWait(slot, charged)) + 's.');
@@ -10934,7 +10938,7 @@
         request.deaths !== game.s.statistics.deaths ||
         game.hero.hp <= 0 ||
         game.peace ||
-        !game.hero.skills[request.slot - 1]
+        !game.skillFormRank(request.slot, request.charged)
       ) {
         queuedCharges.remove(request);
         invalidated = true;
@@ -11044,7 +11048,7 @@
     return activePlay() &&
       game === owner && game.hero === unit && game.zoneId === zone &&
       game.noticeVisit === visit && game.s.statistics.deaths === deaths &&
-      game.hero.hp > 0 && !!game.hero.skills[slot - 1] &&
+      game.hero.hp > 0 && !!game.skillFormRank(slot, contact.charged) &&
       button.isConnected !== false &&
       !button.classList.contains('hud-concealed') &&
       !button.classList.contains('npe-charm-concealed');
@@ -11180,7 +11184,7 @@
   function showSkillBarDescription(contact) {
     if (!skillBarPanel || !skillBarContactValid(contact)) return;
     const { slot, charged, button } = contact;
-    const card = PrototypeSkillReference.card(game, slot);
+    const card = PrototypeSkillReference.card(game, game.skillLesson(slot, charged));
     if (!card) return;
     const profile = PrototypeHeroPresentation.profile({
       class: game.hero.class, slot, charged,
@@ -11321,7 +11325,7 @@
         if (!contact || root.hidden || !skillBarContactValid(contact)) return;
         clearSkillBarContacts();
         if (npeEnabled()) markNpe('skillJournal');
-        skillDetail(contact.slot, () => skillBook(), contact.charged ? 'charge' : 'tap');
+        skillDetail(game.skillLesson(contact.slot, contact.charged), () => skillBook(), contact.charged ? 'charge' : 'tap');
       };
       root.onkeydown = root.onkeyup = (e) => {
         if (e.code !== 'Enter' && e.code !== 'Space') return;
@@ -11525,6 +11529,8 @@
         if (slot === 5) return;
         if (slot === 4) return pressSkillBar(4, false);
         if (slot === 7) return pressSkillBar(7, true);
+        if (slot === 6 && !game.skillFormRank(6, false)) return pressSkillBar(6, true);
+        if (slot === 6 && !game.skillFormRank(6, true)) return pressSkillBar(6, false);
       }
       if (canChargeSlot(slot)) beginCharge(slot, 'keyboard');
       else game.cast(slot);
@@ -12430,7 +12436,7 @@
   function updateSkillBar(slot, charged) {
     const h = game.hero,
       i = slot - 1,
-      rank = h.skills[i],
+      rank = game.skillFormRank(slot, charged),
       b = $(charged ? 'charged-skill-' + slot : 'skill-' + slot);
     const gear = PrototypeRules.heroTactics.ranger.gear;
     const column = h.class === 'ranger'
@@ -12470,10 +12476,11 @@
       b.firstChild.textContent = label;
       b.dataset.letters = label.length;
     }
-    const card = game.skillRevealed(slot) ? PrototypeSkillReference.card(game, slot) : null;
+    const lesson = game.skillLesson(slot, charged);
+    const card = rank || game.skillRevealed(lesson) ? PrototypeSkillReference.card(game, lesson) : null;
     const title =
       (language === 'es' ? 'Habilidad ' : 'Skill ') +
-      slot +
+      lesson +
       ' · ' +
       form +
       (card
@@ -12749,7 +12756,7 @@
     const columns = Math.max(1, ...h.skills.map((rank, i) => rank ? i + 1 : 0));
     $('skills').style.setProperty?.('--skill-columns', h.class === 'ranger'
       ? Math.max(1, ...PrototypeRules.heroTactics.ranger.gear.slots.map((s,i) =>
-          h.skills[s-1] || h.skills[PrototypeRules.heroTactics.ranger.gear.chargedSlots[i]-1] ? i+1 : 0))
+          game.skillFormRank(s, false) || game.skillFormRank(PrototypeRules.heroTactics.ranger.gear.chargedSlots[i], true) ? i+1 : 0))
       : columns);
     $('skills').classList.toggle('ranger-gear', h.class === 'ranger');
     for (let slot = 1; slot <= 8; slot++) {

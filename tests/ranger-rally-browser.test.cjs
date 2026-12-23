@@ -76,11 +76,43 @@ const server = http.createServer((req, res) => {
       Prototype.input.select('hudStyle','adaptive');
       document.body.dataset.hudStyle='adaptive';
       Prototype.game.s.discovered['npe:v1:combatIntro']=true;
-      Prototype.game.hero.skills.fill(1);
+      const g=Prototype.game;
+      g.hero.gold=5000;
+      g.s.rescued.mire=true;
+      g.learn(3,'mire');
+      Prototype.updateHUD();
+    });
+    assert.doesNotMatch(await button.innerText(),/Rally/i);
+    await page.evaluate(()=>{
+      Prototype.game.learn(4,'mire');
+      Prototype.updateHUD();
+    });
+    assert.match(await button.innerText(),/Rally/i);
+    assert.ok(await page.locator('#skill-4').isHidden());
+    await page.evaluate(()=>{
+      const g=Prototype.game;
+      g.s.rescued.ridge=true;
+      g.learn(6,'ridge');
+      Prototype.updateHUD();
+    });
+    assert.ok(await page.locator('#skill-4').isVisible());
+    assert.ok(await page.locator('#charged-skill-6').isVisible());
+    assert.ok(await page.locator('#skill-6').isHidden());
+    assert.ok(await page.locator('#charged-skill-7').isHidden());
+    await page.evaluate(()=>{
+      const g=Prototype.game;
+      g.s.rescued.warlord=true;
+      g.learn(7,'warlord');
+      g.hero.skills[1]=g.hero.skills[7]=1;
       Prototype.updateHUD();
     });
     for(const form of ['normal','charged'])
       assert.equal(await page.locator('#skills [data-skill-form='+form+']:visible').count(),6);
+    for (const [normal,charged] of [[4,6],[6,7]]) {
+      const a=await page.locator('#skill-'+normal).boundingBox();
+      const b=await page.locator('#charged-skill-'+charged).boundingBox();
+      assert.equal(a.x,b.x);
+    }
     assert.ok(await page.locator('#charged-skill-4').isHidden());
     assert.match(await button.innerText(),/Rally/i);
     await button.tap();
@@ -131,6 +163,7 @@ const server = http.createServer((req, res) => {
     await page.waitForFunction(()=>Prototype.game.hero.cd[3]>0);
     await page.evaluate(()=> {
       Prototype.game.hero.class='mage';
+      Prototype.game.hero.skills.fill(1);
       Prototype.updateHUD();
     });
     assert.equal(await page.locator('#skills [data-skill-form]:visible').count(),16);

@@ -664,9 +664,7 @@
               ? card.name + ' · Rank ' + rank + ' · Finished here'
               : (rank ? 'Train ' : 'Learn ') + card.name + ' · ' + (arenaFree ? 'FREE' : cost + ' crowns'),
             () => skillUpgrade(s[0], () => teacherSkills(n, back), n),
-            'Skill ' +
-              s[0] +
-              ' · ' +
+            (g.hero.class === 'ranger' && s[0] === 4 ? '' : 'Skill ' + s[0] + ' · ') +
               card.role +
               ' · ' +
               (capped
@@ -782,9 +780,9 @@
         info = SkillReference.describe(g, slot);
       if (!info) return;
       openMenu(
-        'Skill ' + slot + ' · ' + info.name,
+        g.hero.class === 'ranger' && slot === 4 ? info.name : 'Skill ' + slot + ' · ' + info.name,
         {
-          summary:
+          summary: !info.rank ? (getLanguage() === 'es' ? 'Conservas el rango anterior de esta habilidad.' : 'You keep your previous rank for this skill.') :
             'Rank ' +
             info.rank +
             (!info.tap ? '' : info.rank === 8
@@ -793,7 +791,7 @@
                 ? ' · Automatic basics, Tap and Charged use this rank.'
                 : ' · This rank applies to both the normal and charged forms.') +
             (slot === 1 ? ' · Self-taught from Rank 1; rescued specialists refine it.' : ''),
-          sections: [...skillSections(info, preferred), ...(info.tap ? [skillRecovery(g, slot)] : [])],
+          sections: [...skillSections(info, preferred), ...(info.tap && info.charge ? [skillRecovery(g, slot)] : [])],
           note: g.hero.class === 'ranger' && slot === 4 ? rallyControls() + '\n' + info.note : info.note,
         },
         [
@@ -881,7 +879,10 @@
               : 'No further instructor available.'
             : rank
               ? 'Current rank → next rank' + (g.hero.class === 'ranger' ? ' · ' + info.role : '')
-              : info.tap ? 'Learn both forms at Rank 1.' : 'Armorbreaker · Rank 1',
+              : !info.tap ? 'Learn Companion Rally at Rank 1.'
+                : g.hero.class === 'ranger' && g.hero.priorRangerRanks?.[slot - 6]
+                  ? (getLanguage() === 'es' ? 'Aprende la forma cargada y conserva tu rango anterior.' : 'Learn the charged form and keep your previous rank.')
+                  : 'Learn both forms at Rank 1.',
           sections: rank
             ? SkillReference.changes(g, slot).map((block) => ({
                 ...block,
@@ -974,15 +975,18 @@
     function skillBook(back = closeMenu) {
       const game = getGame(),
         choices = D.skills
-          .filter((s) => game.hero.skills[s[0] - 1] > 0 && !(game.hero.class === 'ranger' && s[0] === 5))
+          .filter(([slot]) => game.hero.class === 'ranger'
+            ? slot !== 5 && (game.hero.skills[slot - 1] || game.hero.priorRangerRanks?.[slot - 6])
+            : game.hero.skills[slot - 1] > 0)
           .map((s) => {
             const slot = s[0],
               card = professionSkillCard(slot),
               rank = game.hero.skills[slot - 1] || 0;
             return action(
-              'Skill ' + slot + ' · ' + card.name + ' · ' + (rank ? 'Rank ' + rank : 'Unlearned'),
+              (game.hero.class === 'ranger' && slot === 4 ? '' : 'Skill ' + slot + ' · ') +
+                card.name + ' · Rank ' + (rank || game.hero.priorRangerRanks[slot - 6]),
               () => skillDetail(slot, () => skillBook(back)),
-              card.role,
+              rank ? card.role : card.name,
             );
           });
       openMenu(
