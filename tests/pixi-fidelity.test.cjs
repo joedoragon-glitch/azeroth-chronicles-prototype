@@ -88,6 +88,7 @@ const facingOptions = [];
 let prepareRegistrations = 0,
   holdGpuUpload = false,
   resolveGpuUpload = null;
+let syntheticClock = null, loadYields = 0;
 let holdWarmFrames = false,
   deferredWarmFrame = null;
 let currentActorTextures = new Set(),
@@ -219,6 +220,7 @@ const runtime = {
   PIXI: {
     Application,
     PrepareSystem: class PrepareSystem {},
+    PrepareBase: { uploadsPerFrame: 4 },
     extensions: {
       add() {
         prepareRegistrations++;
@@ -340,7 +342,9 @@ vm.runInNewContext(
   {
     window: runtime,
     document: mockDocument,
+    performance: { now: () => syntheticClock == null ? Date.now() : (syntheticClock += 0.2) },
     requestAnimationFrame: (done) => {
+      if (syntheticClock != null) loadYields++;
       if (holdWarmFrames) deferredWarmFrame = done;
       else done();
     },
@@ -1314,7 +1318,41 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
     'zone switching must preserve bounded art while reusing recent scenes',
   );
   tinyGpu.release();
-  // If iOS backgrounds the PWA during the short two-per-frame warmup,
+  // Controlled loading clock. Keep a real upload promise pending across
+  // slices to check both overlap and the final barrier before returning control.
+  const pipelineGpu = runtime.PrototypePixiExperimental.create(gpuOptions);
+  game.zoneId = 'vale';
+  game.props = [];
+  assert(await pipelineGpu.prepare());
+  pipelineGpu.activate();
+  const previousBakes = pipelineGpu.status().preparationBakes;
+  const firstBatch = gpuUploadBatches.length;
+  game.props = Array.from({length: 48}, (_,i) => ({
+    id: 'pipeline-' + i, structure:'lumber-pile', x:game.hero.x + 610 + i, y:game.hero.y,
+  }));
+  syntheticClock = 0;
+  holdGpuUpload = true;
+  let revealed = false;
+  const waiting = pipelineGpu.warmArrival().then(ok => { revealed = true; return ok; });
+  for (let j=0; j<80 && !resolveGpuUpload; j++) await Promise.resolve();
+  assert.equal(runtime.PIXI.PrepareBase.uploadsPerFrame, 8);
+  assert(gpuUploadBatches[firstBatch].length > 2 && gpuUploadBatches[firstBatch].length < 48);
+  for (let j=0; j<80; j++) await Promise.resolve();
+  assert.equal(pipelineGpu.status().preparationBakes - previousBakes, 48);
+  assert(loadYields > 0 && loadYields < 24);
+  assert.equal(revealed, false);
+  holdGpuUpload = false;
+  resolveGpuUpload();
+  resolveGpuUpload = null;
+  assert(await waiting);
+  assert.equal(runtime.PIXI.PrepareBase.uploadsPerFrame, 4);
+  const submitted = gpuUploadBatches.slice(firstBatch).flat();
+  assert.equal(submitted.length, 48);
+  assert.equal(new Set(submitted).size, 48);
+  assert(await pipelineGpu.warmArrival());
+  assert.equal(gpuUploadBatches.slice(firstBatch).flat().length, 48, 'warm return skips submitted textures');
+  pipelineGpu.release();
+  // If iOS backgrounds the PWA during a loading slice,
   // the removed GPU scene may never be rebuilt by a stale async callback.
   resources.clear();
   currentActorTextures.clear();
@@ -1323,6 +1361,8 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
     { id: 'fringe-a', x: game.hero.x - 580, y: game.hero.y, structure: 'lumber-pile' },
     { id: 'fringe-b', x: game.hero.x - 600, y: game.hero.y, structure: 'lumber-pile' },
   ];
+  // Force a yield on the small cancellation fixture.
+  game.props = Array.from({ length: 32 }, (_, i) => ({ ...game.props[0], id: 'cancel-' + i }));
   holdWarmFrames = true;
   const interruptedGpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   const pendingWarm = interruptedGpu.prepare();
@@ -1330,9 +1370,11 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   assert.equal(
     typeof deferredWarmFrame,
     'function',
-    'two nearby procedural bakes yield before a trial can be revealed',
+    'the time budget yields before a trial can be revealed',
   );
   interruptedGpu.release();
+  assert.equal(runtime.PIXI.PrepareBase.uploadsPerFrame, 4);
+  syntheticClock = null;
   const resumeFrame = deferredWarmFrame;
   holdWarmFrames = false;
   deferredWarmFrame = null;

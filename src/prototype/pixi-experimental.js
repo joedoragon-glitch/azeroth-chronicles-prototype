@@ -514,8 +514,8 @@
       proceduralGpuPrepared = 0,
       gpuPreparationMs = 0,
       gpuPreparationBatches = 0;
-    let cancelGpuPreparation = null,
-      deviceGraphics = null;
+    const gpuCancellations = new Set();
+    let deviceGraphics = null;
     // One portrait-stamped Crown coin texture, reused for every visible drop.
     const crownLootTextureId = 'pixi-world-crown-loot';
     let crownLootTexture = null,
@@ -564,7 +564,7 @@
       const cancelled = new Promise((resolve) => {
         cancel = () => resolve(false);
       });
-      cancelGpuPreparation = cancel;
+      gpuCancellations.add(cancel);
       try {
         const upload = app.renderer.prepare.upload(textures);
         const completed = await Promise.race([Promise.resolve(upload).then(() => true), cancelled]);
@@ -576,7 +576,7 @@
         else proceduralGpuPrepared += textures.length;
         return true;
       } finally {
-        if (cancelGpuPreparation === cancel) cancelGpuPreparation = null;
+        gpuCancellations.delete(cancel);
       }
     }
     function noteFailure(type, stage, error) {
@@ -816,6 +816,20 @@
       const found = terrainAtlas.zones.get(current.zoneId);
       return found?.signature === terrainSignature(current) ? found : null;
     }
+    // Only covered scenes use this clock. Give the paused game most of a
+    // 60 Hz frame, backing off when the previous paint took too long.
+    function loadingSlice() {
+      let start = measureNow(), budget = 12;
+      return {
+        due: () => typeof requestAnimationFrame === 'function' && measureNow() - start >= budget,
+        async yieldFrame() {
+          await new Promise((done) => requestAnimationFrame(done));
+          const now = measureNow();
+          budget = now - start > 28 ? Math.max(6, budget - 2) : Math.min(12, budget + 1);
+          start = now;
+        },
+      };
+    }
     async function prepareTerrainTiles(epoch, progress) {
       const current = game();
       if (current.s.mode === 'arena' || !current.zoneSize?.()) {
@@ -870,6 +884,7 @@
       });
       painter.setGroundReuse?.(false);
       painter.setOptimizationMode(!!options.getOptimizationMode());
+      const slice = loadingSlice();
       for (let y = 0; y < rows; y++)
         for (let x = 0; x < columns; x++) {
           if (
@@ -897,8 +912,7 @@
               prepared: finished,
               total: rows * columns,
             });
-          if ((x + columns * y) % 2 === 1 && typeof requestAnimationFrame === 'function')
-            await new Promise((done) => requestAnimationFrame(done));
+          if (slice.due()) await slice.yieldFrame();
         }
       if (epoch !== contextEpoch || current.zoneId !== zoneId || current !== game()) return false;
       terrainAtlas.zones.set(zoneId, {
@@ -1338,7 +1352,7 @@
         }
       }
     }
-    async function warmNeighborhood(epoch, arrival = false, heading = null, progress) {
+    async function warmNeighborhood(epoch, arrival = false, heading = null, progress, pipeline) {
       const started = typeof performance !== 'undefined' ? performance.now() : Date.now();
       const current = game(),
         zoom = platform.cameraZoom || 1;
@@ -1406,6 +1420,7 @@
           }
           return distance(a.point) - distance(b.point);
         });
+      const slice = arrival && loadingSlice();
       let prepared = 0, examined = 0, limited = false,
         steps = 0;
       for (const { entity, visual, point, key } of warmCandidates(fringe, current, arrival)) {
@@ -1444,8 +1459,11 @@
         if (!cached) continue;
         prepared++;
         if (prepared % 8 === 0) progress?.('started', { examined, completed: prepared });
-        if (++steps % 2 === 0 && typeof requestAnimationFrame === 'function') {
-          await new Promise((resolve) => requestAnimationFrame(resolve));
+        if (arrival ? slice.due() : ++steps % 2 === 0 && typeof requestAnimationFrame === 'function') {
+          if (arrival) {
+            pipeline.submit();
+            await slice.yieldFrame();
+          } else await new Promise((resolve) => requestAnimationFrame(resolve));
           if (epoch !== contextEpoch || game() !== current || current.zoneId !== originZone)
             return false;
           if (!arrival && predictiveFightActive(current)) {
@@ -1546,25 +1564,67 @@
         },
       };
     }
+    // Pixi 8.22 uses a shared PrepareBase setting. Hold the higher limit only
+    // while the screen is covered. Disposal must restore it even if RAF stops.
+    async function prepareRegion(epoch, log, activation) {
+      const current = game(), zone = current.zoneId, zoom = platform.cameraZoom,
+        valid = () => epoch === contextEpoch && current === game() && current.zoneId === zone &&
+          platform.cameraZoom === zoom && !root.document?.hidden && (activation || active);
+      if (!(await prepareTerrainTiles(epoch, log.start('region-terrain-preparation'))) || !valid())
+        return false;
+      const base = root.PIXI.PrepareBase;
+      const previous = base?.uploadsPerFrame;
+      const restore = () => {
+        if (gpuCancellations.delete(restore) && base) base.uploadsPerFrame = previous;
+      };
+      // Activation includes the first painted scene. Travel retains the parent
+      // cache, so only queue newly created textures (including ambient parts).
+      const seen = new Set(activation ? [] : baked.keys());
+      let pending = null, failure = null, total = 0;
+      const pipeline = {
+        submit() {
+          if (pending || failure || !valid() || seen.size === baked.size) return;
+          const batch = [];
+          for (const [key, body] of baked) {
+            if (seen.has(key)) continue;
+            seen.add(key);
+            batch.push(body.texture);
+          }
+          total += batch.length;
+          // One in-flight upload at a time. While the ticker drains it the
+          // next CPU slice can paint more artwork. Join both before reveal.
+          pending = prepareGpuTextures(epoch, batch, 'procedural')
+            .then((ok) => { if (!ok) failure = Error('Region upload cancelled'); })
+            .catch((error) => { failure = error; })
+            .finally(() => { pending = null; });
+        },
+      };
+      try {
+        if (base && Number.isFinite(previous)) {
+          gpuCancellations.add(restore);
+          base.uploadsPerFrame = Math.max(previous, 8);
+        }
+        pipeline.submit();
+        if (!(await warmNeighborhood(epoch, true, null, log.start('region-art-preparation'), pipeline)) ||
+            !valid()) return false;
+        // This stage is the remaining wait only, not the overlapping upload time.
+        log.start('gpu-procedural-upload');
+        if (pending) await pending;
+        pipeline.submit();
+        if (pending) await pending;
+        if (!valid()) return false;
+        if (failure) throw failure;
+        log.end('ready', { total, completed: total });
+        return true;
+      } finally {
+        restore();
+      }
+    }
     async function warmArrival() {
       if (!active || !scene || !app || root.document?.hidden) return false;
-      const epoch = contextEpoch,
-        current = game();
-      const before = new Set(baked.keys());
       const log = preparationLog('arrival');
       try {
-        if (!(await prepareTerrainTiles(epoch, log.start('region-terrain-preparation')))) return false;
-        if (!(await warmNeighborhood(epoch, true, null, log.start('region-art-preparation')))) return false;
-        if (epoch !== contextEpoch || current !== game() || !active) return false;
-        // CPU procedural bakes alone do not make near-enemy WebGL frames ready.
-        // Upload only the fresh textures; existing GPU sources remain reusable.
-        const fresh = [...baked]
-          .filter(([key]) => !before.has(key))
-          .map(([, body]) => body.texture);
-        log.start('gpu-procedural-upload', { total: fresh.length });
-        const ready = await prepareGpuTextures(epoch, fresh, 'procedural');
-        if (ready) log.end('ready', { completed: fresh.length });
-        return ready;
+        return await prepareRegion(contextEpoch, log, false);
       } catch (error) {
         log.end('failed');
         noteFailure('arrival-preparation-failed', 'nearby-enemies', error);
@@ -2184,24 +2244,8 @@
         // preload the complete currently admitted region while the renderer
         // guard still presents its preparation panel. warmArrival() reuses
         // these same tiles rather than painting a second copy on Continue.
-        stage = 'region-terrain-preparation';
-        if (!(await prepareTerrainTiles(thisEpoch, log.start(stage)))) return false;
-        stage = 'region-art-preparation';
-        if (!(await warmNeighborhood(thisEpoch, true, null, log.start(stage)))) return false;
-        stage = 'gpu-procedural-upload';
-        const batchSize = baked.size;
-        log.start(stage, { total: batchSize });
-        if (
-          !(await prepareGpuTextures(
-            thisEpoch,
-            [...baked.values()].map((body) => body.texture),
-            'procedural',
-          ))
-        )
-          return false;
-        if (thisEpoch !== contextEpoch) return false;
-        log.end('ready', { completed: batchSize });
-        return true;
+        stage = 'region-preparation';
+        return await prepareRegion(thisEpoch, log, true);
       } catch (error) {
         log.end('failed', { reason: stage });
         noteFailure(
@@ -2329,8 +2373,8 @@
       predictiveIdle = null;
       predictionAnchor = null;
       ++contextEpoch; // Cancel any asynchronous neighborhood preparation.
-      cancelGpuPreparation?.();
-      cancelGpuPreparation = null;
+      for (const cancel of gpuCancellations) cancel();
+      gpuCancellations.clear();
       deactivate();
       releaseCrownLootTexture();
       scene?.destroy?.();
