@@ -9,7 +9,8 @@ assert.equal(controls.preferences.phoneLayout, 'two-thumb');
 assert.equal(controls.preferences.joystickMode, 'floating', 'gameplay defaults to floating');
 assert.equal(controls.preferences.hudStyle, 'adaptive', 'Adaptive HUD is the default');
 assert.equal(controls.preferences.touchMove, true);
-assert.equal(controls.preferences.mouseMove, false);
+assert.equal(controls.preferences.mouseMove, true);
+assert.equal(Input.create({getItem: () => JSON.stringify({mouseMove:false})}).preferences.mouseMove, false, 'preserve companion Heal controls');
 assert.equal(controls.preferences.preset,'right','new devices default to two-handed WASD + right-hand skills');
 for(const [i,code] of ['KeyJ','KeyK','KeyL','KeyU','KeyI','Space','KeyO','KeyN'].entries())
   assert.equal(controls.actionFor(code),'skill'+(i+1),'new skill '+(i+1)+' default');

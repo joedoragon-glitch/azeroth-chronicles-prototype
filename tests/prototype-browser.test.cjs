@@ -333,7 +333,7 @@ await check('Target button and E cycle actual hero combat without unintended fal
 await check('Mouse and touch menus work alongside keyboard; mouse world movement stays optional '+tag,async()=>{
  const saved=await page.evaluate(()=>Prototype.game.snapshot());
  await page.evaluate(()=>{Prototype.closeMenu();const c=Prototype.game;c.enter('vale');Object.assign(c.hero,{x:600,y:900,order:null});c.s.party.forEach(u=>u.order=null);});
- if(!v.touch){const before=await page.evaluate(()=>[Prototype.game.hero.x,Prototype.game.hero.y]);await page.mouse.click(v.width*.75,v.height*.7);await page.waitForTimeout(80);assert.deepEqual(await page.evaluate(()=>[Prototype.game.hero.x,Prototype.game.hero.y]),before,'mouse movement is off by default');}
+ if(!v.touch){const before=await page.evaluate(()=>[Prototype.game.hero.x,Prototype.game.hero.y]);await page.mouse.click(v.width*.75,v.height*.7);await page.waitForTimeout(80);assert.deepEqual(await page.evaluate(()=>[Prototype.game.hero.x,Prototype.game.hero.y]),before,'a brief left click does not issue a ground move');}
  await page.evaluate(()=>Prototype.openMenu('Mixed input menu','All input methods work.',[{label:'First',action:()=>globalThis.menuInputProbe='first'},{label:'Second',action:()=>globalThis.menuInputProbe='second'}]));
  const second=page.locator('#modal-actions button').nth(1);
  if(v.touch)await second.tap();else await second.click();
@@ -423,7 +423,7 @@ await check('Reachable pointer destinations, cancellation and legacy phone layou
  await page.waitForTimeout(350);
  const point=await page.evaluate(()=>{const p=Prototype.game.safe(660,1040);const screen=Prototype.renderer.screen(p);if(document.elementFromPoint(screen.x,screen.y)!==document.querySelector('#world'))throw Error('Destination must be visible terrain: '+JSON.stringify(screen));return {x:screen.x,y:screen.y};});
  if(!v.touch)await page.evaluate(()=>Prototype.input.select('mouseMove',true));
- if(v.touch)await require('./helpers/camera-browser.cjs').holdGround(page,point);else await page.mouse.click(point.x,point.y);
+ if(v.touch)await require('./helpers/camera-browser.cjs').holdGround(page,point);else { await page.mouse.click(point.x,point.y); assert.equal(await page.evaluate(()=>Prototype.game.hero.order),null); await page.mouse.click(point.x,point.y,{delay:400}); }
  await page.waitForTimeout(80);assert(await page.evaluate(()=>!!Prototype.game.hero.order),'pointer creates reachable movement destination');
  await page.keyboard.down('a');await page.waitForTimeout(60);await page.keyboard.up('a');assert.equal(await page.evaluate(()=>Prototype.game.hero.order),null,'manual movement cancels tap destination');
  await page.evaluate(()=>Prototype.input.select('mouseMove',false));

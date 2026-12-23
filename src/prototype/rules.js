@@ -5584,6 +5584,30 @@
     warlord: { learn: [7], train: [1, 2, 3, 4, 5, 6, 7], maxRank: 6 },
     citadel: { learn: [8], train: [1, 2, 3, 4, 5, 6, 7, 8], maxRank: 8 },
   };
+  // Lesson IDs are persistent. A cast still uses its original slot, form and timers.
+  const rangerTraining = {
+    caps: { thorn: 2, mire: 3, ridge: 4, warlord: 5, citadel: 6 },
+    smithPartners: { crypt: 'thorn', mine: 'ridge', abyss: 'warlord', cindermaw: 'citadel' },
+    lessons: [
+      // ID, native slot, charged, first teacher, learning price, total through level 6
+      [1, 1, false, 'start', 0, 280], [9, 1, true, 'start', 0, 280],
+      [2, 2, false, 'thorn', 20, 510], [10, 2, true, 'thorn', 20, 510],
+      [3, 3, false, 'mire', 37, 667], [11, 3, true, 'mire', 38, 668],
+      [4, 4, true, 'mire', 80, 920],
+      [6, 4, false, 'ridge', 110, 810], [14, 6, true, 'ridge', 110, 810],
+      [7, 6, false, 'warlord', 500, 2460], [15, 7, true, 'warlord', 500, 2460],
+      [8, 8, false, 'citadel', 800, 3320], [16, 8, true, 'citadel', 800, 3320],
+    ].map(([id, slot, charged, teacher, price, total]) => ({ id, slot, charged, teacher, price, total })),
+  };
+  rangerTraining.byId = Object.fromEntries(rangerTraining.lessons.map(l => [l.id, l]));
+  rangerTraining.forms = [[], []];
+  for (const l of rangerTraining.lessons) rangerTraining.forms[Number(l.charged)][l.slot] = l.id;
+  rangerTraining.catalogs = Object.fromEntries(Object.entries(rangerTraining.caps).map(([family, maxRank]) => [
+    family, { maxRank,
+      learn: rangerTraining.lessons.filter(l => l.teacher === family).map(l => l.id),
+      train: rangerTraining.lessons.filter(l => l.teacher === 'start' ||
+        rangerTraining.caps[l.teacher] <= maxRank).map(l => l.id) },
+  ]));
   const expeditionSupportSkills = {
     sharedTraining: {
       name: 'Shared Training',
@@ -6664,6 +6688,17 @@
       pin: { damage: 2.4, seconds: 2, step: .2, recovery: 8, leaderRecovery: 16 },
       piercingArrow: { damage: 10, travel: 750, retained: .7 },
       armorbreaker: { percent: 30, percentStep: 5, duration: 4, durationStep: .2 },
+      // Ranger equipment and manual buttons. Indices are purchased tiers, never reforge counts.
+      gear: {
+        // Align the two rows while preserving native cast and cooldown IDs.
+        slots: [1, 2, 4, 6, 8],
+        chargedSlots: [1, 3, 6, 7, 8],
+        heartBonus: [0, .10, .15, .20, .25],
+        pierceRank: [0, 0, 1, 4, 8],
+        pierceChance: .20,
+        rainRank: [0, 1, 3, 5, 8],
+        surroundCount: 3, surroundRadius: 150,
+      },
       heartseeker: { base: 2.3, bonus: 6, missingCap: .8 },
       volley: { damage: 2.4, recovery: 8, radius: 180, radiusStep: 10, perTarget: 3 },
       // Companion Rally advances every rank, unlike the older paired milestones.
@@ -8260,6 +8295,7 @@
     crownWaterworks,
     crownDistricts,
     teachers,
+    rangerTraining,
     expeditionSupportSkills,
     rangedProfiles,
     guardPosts,

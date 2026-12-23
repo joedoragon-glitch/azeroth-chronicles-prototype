@@ -226,7 +226,8 @@
         skills: [1, 0, 0, 0, 0, 0, 0, 0],
         cd: Array(8).fill(0),
         chargedCd: Array(8).fill(0),
-        ...(heroClass === 'ranger' ? { hawkHealCd: 0, hawkRetreatCd: 0 } : {}),
+        ...(heroClass === 'ranger' ? { hawkHealCd: 0, hawkRetreatCd: 0, rangerGearTraining: { heart: 0, pierce: 0, rain: 0 },
+          rangerLevels: Object.fromEntries(R.rangerTraining.lessons.map(l => [l.id, l.teacher === 'start' ? 1 : 0])) } : {}),
         basicCd: 0,
         immune: 0,
         haste: 0,
@@ -1476,7 +1477,7 @@
       if (q.kind === 'tutorial-board') {
         if (!p?.boardOpened) return 'Find The Cellar Codex on the Quest Board in Millhaven.';
         if (!p.mapOpened) return 'Open The Cellar Codex and choose Show on map.';
-        if (!p.navigationUsed) return 'Navigate walks you to the Cellars. Track quest shows the route so you can walk there yourself.';
+        if (!p.navigationUsed) return 'Choose Navigate or Track quest to see the route to the Cellars. Follow it on foot.';
         return 'Explore Old Orchard Cellars and study The Art of Misdirection.';
       }
       if (q.kind === 'tutorial-gather') {
@@ -2949,7 +2950,8 @@
         keep = new Set();
       for (const id of rescuedTeachers) {
         const catalog = this.teacherCatalog(id);
-        if (id === highestTeacher || catalog.learn.some((slot) => !this.hero.skills[slot - 1]))
+        if (id === highestTeacher || catalog.learn.some((slot) => !this.skillLevel(slot)) ||
+            this.prepaidLessons(id).length)
           keep.add(id);
       }
       const smithOrder = ['crypt', 'mine', 'abyss', 'cindermaw'],
@@ -4272,9 +4274,13 @@
         this.summonBossAdds(e, this.trueSummonPlan(e), this.bossSummonCap(e));
         if (first) this.say(e.name + ' calls a TRUE warband.');
       }
-      if (spreadPack && !(e.veraEscort && this.veraHeld()))
+      if (spreadPack && this.zoneId === 'crown' && (e.veraEscort || this.cinderPatroller(e)) &&
+          this.veraHeld()) {
+        this.alertCinderEntourage(e);
+      } else if (spreadPack)
         for (const ally of this.zone().enemies)
-          if (ally.pack && ally.pack === e.pack && ally.hp > 0 && !ally.aggro)
+          if (ally.pack && ally.pack === e.pack && ally.hp > 0 && !ally.aggro &&
+              !(ally.veraEscort && this.zoneId === 'crown' && this.veraHeld()))
             this.engage(ally, false);
       // Treasury guards' pack IDs describe formation posts, not independent
       // allegiances. Assaulting a live guard alerts its captain across posts.
@@ -4999,6 +5005,10 @@
       h.chargedCd = h.chargedCd.map((c, i) =>
         this.controlTick(h, 'hold' + i, c, heroSpecialRecovery, normal, false));
       if (h.class === 'ranger') {
+        if (h.rangerGearTraining.rain && !h.chargedCd[4] && !(this._rainScan > this.s.time)) {
+          this._rainScan = this.s.time + .2;
+          this.rangerGearRain();
+        }
         for (const key of ['hawkHealCd', 'hawkRetreatCd'])
           h[key] = this.controlTick(h, key, h[key] || 0, heroSpecialRecovery, normal, false);
       }
@@ -5115,27 +5125,7 @@
         } else if (h.order.tapNPC != null || h.order.tapEnemy != null) {
           this.advanceTapOrder(h.order, dt);
         } else if (h.order.type === 'move') {
-          // Current map navigation only. Legacy hero 'attack' never enters
-          // the active manual Skill 1 or passive-basic combat pathways.
-          // The Captain's explicit walk follows the road over the creek.
-          // A manual takeover drops the entire transient order as usual.
-          if (h.order.creekTurn && dist(h, h.order.creekTurn) <= 25) delete h.order.creekTurn;
-          const target = h.order.creekTurn || h.order;
-          if (Number.isFinite(target.x) && Number.isFinite(target.y) && !target.neutral) {
-            if (dist(h, target) > 25)
-              this.follow(
-                h,
-                target,
-                this.heroMoveSpeed() *
-                  this.hasteMovementFactor() *
-                  this.slowMovementFactor(h) *
-                  this.mireBogMovementFactor(h) *
-                  this.ashMovementFactor(h),
-                dt,
-                20,
-              );
-            else h.order = null;
-          } else h.order = null;
+          this.advanceGroundMove(h.order, dt);
         } else {
           // Unknown or historical hero orders are inert; archive retained in
           // tools/legacy/hero-attack-order.cjs, not in the runtime import graph.
@@ -7146,6 +7136,7 @@
     // instead rallies GUARD spawn records via tacticalRogueCommanderSupport.
     // Never manufacture new field enemies or count a boss's summoned warband.
     clearCinderResponses(e = null) {
+      if (!e || this._cinderRecruitment?.owner === e) delete this._cinderRecruitment;
       if (!this._tacticalCinderResponses) return;
       const canceled = [];
       for (const [id, state] of this._tacticalCinderResponses) {
@@ -7162,8 +7153,7 @@
       // can then clear an individual unit without recursively canceling peers.
       for (const unit of canceled) this.disengage(unit, 0);
     }
-    cinderNativeResponse(e, move) {
-      if (this.peace || e.hp <= 0 || !e.aggro || e.returning || e.neutral) return true;
+    cinderCandidates(e, move) {
       const z = this.zone(),
         cfg = R.bossSummoning.cinderResponse,
         native = (u) =>
@@ -7194,10 +7184,6 @@
         ),
         party = this.combatTargets(true);
       if (!this._tacticalCinderResponses) this._tacticalCinderResponses = new Map();
-      const admitted = () =>
-        [...this._tacticalCinderResponses.values()].filter(
-          (p) => p.owner === e.id && p.zone === this.zoneId,
-        ).length;
       const candidates = [...living];
       if (living.length <= move.reinforceBelow)
         candidates.push(
@@ -7214,11 +7200,72 @@
         (a, b) =>
           dist(a.hp > 0 ? a : a.home, e) - dist(b.hp > 0 ? b : b.home, e) || this.idOrder(a, b),
       );
-      let recruited = 0;
+      return candidates;
+    }
+    // Speculate during the warning. Only release can enroll or revive a unit.
+    // Preserve release order if an obstructed route needs further updates.
+    planCinderResponses(e, move, release = false) {
+      const z = this.liveZone(), cfg = R.bossSummoning.cinderResponse;
+      let job = this._cinderRecruitment;
+      if (!job || job.owner !== e || job.zone !== z || job.move !== move) {
+        job = this._cinderRecruitment = { owner: e, zone: z, move, plans: new Map() };
+      }
+      const live = this.cinderCandidates(e, move);
+      if (release && !job.order) {
+        job.order = live.slice();
+        job.dead = new Set(live.filter((u) => u.hp <= 0));
+        job.expires = this.s.time + cfg.travelSeconds;
+      }
+      if (release && this.s.time >= job.expires) {
+        delete this._cinderRecruitment;
+        return;
+      }
+      const candidates = job.order || live;
+      const admitted = () =>
+        [...this._tacticalCinderResponses.values()].filter(
+          (p) => p.owner === e.id && p.zone === this.zoneId,
+        ).length;
+      let recruited = 0, prepared = 0, waiting = false;
       for (const u of candidates) {
-        if (this._tacticalCinderResponses.has(u.id) || admitted() >= move.reinforceCap) continue;
-        const origin = u.hp > 0 ? u : u.home,
-          path = this.route(origin, e);
+        if (admitted() + prepared >= move.reinforceCap) break;
+        if (this._tacticalCinderResponses.has(u.id) || !live.includes(u) ||
+            (release && job.dead.has(u) !== (u.hp <= 0))) continue;
+        const origin = u.hp > 0 ? u : u.home;
+        let plan = job.plans.get(u);
+        if (!plan || plan.dead !== (u.hp <= 0)) {
+          plan = { dead: u.hp <= 0 };
+          job.plans.set(u, plan);
+        }
+        // Nearby members of one formation can share a verified tail.
+        // Check the new connecting leg against current Crown collision.
+        const tail = job.tail;
+        if (!plan.path && !plan.pending && tail && dist(origin, tail.origin) < 150 &&
+            dist(e, tail.path.at(-1)) <= 80 && this.clearSegment(origin, tail.path[0]))
+          plan.path = tail.path;
+        if (!plan.path) {
+          const result = this.advanceBudgetedRoute(plan.pending?.origin || origin,
+            plan.pending?.target || e, 'cinder-response', plan.pending);
+          plan.pending = result.state;
+          if (result.pending) {
+            waiting = true;
+            break;
+          }
+          plan.path = result.path;
+        }
+        let path = plan.path;
+        // The minister can move during the warning. Extend a still-valid
+        // approach once instead of discarding the entire frontier at 80 units.
+        if (path.length && !plan.extended && dist(e, path.at(-1)) > 80 &&
+            dist(e, path.at(-1)) <= cfg.joinRadius && this.clearSegment(path.at(-1), e)) {
+          path = plan.path = [...path, { x: e.x, y: e.y }];
+          plan.extended = true;
+        }
+        if (path.length && (dist(e, path.at(-1)) > 80 ||
+            (release && !this.clearSegment(origin, path[0])))) {
+          job.plans.delete(u);
+          waiting = true;
+          break;
+        }
         if (
           !path.length ||
           (!this.isDungeon() &&
@@ -7229,6 +7276,11 @@
             ))
         )
           continue;
+        job.tail = { origin: { x: origin.x, y: origin.y }, path };
+        if (!release) {
+          prepared++;
+          continue;
+        }
         if (u.hp <= 0) {
           Object.assign(u, u.home);
           u.hp = u.maxHp = u.baseHp;
@@ -7249,12 +7301,17 @@
           rallySeconds: move.rallySeconds,
           stalled: 0,
         });
-        u.path = [];
-        u.routeAge = 0;
+        this.adoptBudgetedRoute(u, path.at(-1), 'cinder-response', path);
         recruited++;
       }
+      if (release && !waiting) delete this._cinderRecruitment;
       if (recruited)
         this.event('rogueSupport', { actor: e.id, allies: recruited, existingSpawns: true });
+    }
+    cinderNativeResponse(e, move) {
+      if (this.peace || e.hp <= 0 || !e.aggro || e.returning || e.neutral) return true;
+      const z = this.zone(), cfg = R.bossSummoning.cinderResponse;
+      this.planCinderResponses(e, move, true);
       // Arrival does not replace the retained Broodscreen rally. A later
       // roar refreshes the original readiness burst for the same joined six,
       // without redirecting a busy unit or interrupting its current warning.
@@ -7313,7 +7370,8 @@
       }
       state.remaining -= dt;
       const before = { x: u.x, y: u.y };
-      this.follow(u, owner, cfg.speed, dt, cfg.joinRadius - 20);
+      this.follow(u, owner, cfg.speed, dt, cfg.joinRadius - 20, 'cinder-response');
+      if (this.cinderSearchPending(u) && state.remaining > 0) return true;
       state.stalled = dist(before, u) > Math.max(0.1, dt * 10) ? 0 : state.stalled + dt;
       u.noProgress = 0;
       if (state.remaining <= 0 || state.stalled >= cfg.stallSeconds) {
@@ -8113,8 +8171,8 @@
       const combatants = watchRetreats ? [] : null;
       const observe = this.hero.class === 'ranger' && !this.peace && this.hero.hp > 0;
       // At maximum rank a secondary can stand beyond the primary's 480 reach.
-      const leadRange = observe && this.hero.skills[1]
-        ? R.chargedSkills.second.ranger.range + this.arrowVolleySpec(this.hero.skills[1]).radius : 540;
+      const leadRange = observe && this.skillFormRank(2, true)
+        ? R.chargedSkills.second.ranger.range + this.arrowVolleySpec(this.skillFormRank(2, true)).radius : 540;
       if (observe) this._threadMotion ||= new WeakMap();
       let fighting = false;
       for (const e of [...z.enemies]) {
@@ -8427,6 +8485,15 @@
             }
             continue;
           }
+        }
+        if (e.family === 'cindermaw' && e.type === 'boss') {
+          const job = this._cinderRecruitment;
+          if (this.peace || !e.aggro || e.returning || e.neutral || job && job.zone !== z)
+            delete this._cinderRecruitment;
+          else if (job?.owner === e && job.order) this.planCinderResponses(e, job.move, true);
+          else if (e.telegraph?.rogueSignature && e.telegraph.reinforceSpecies)
+            this.planCinderResponses(e, e.telegraph);
+          else if (job?.owner === e) delete this._cinderRecruitment;
         }
         const cinderAdvanced = this.updateCinderRegularState(e, dt, recovery);
         if (this.s.statistics.deaths !== deaths) return;

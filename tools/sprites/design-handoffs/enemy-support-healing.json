@@ -3,7 +3,7 @@
   "status": "procedural-design",
   "designId": "enemy-support-healing",
   "name": "Species-authored enemy restorative support",
-  "nextAction": "Keep #989 in draft for playtesting. No merge or publication.",
+  "nextAction": "Check healer and patient readability on physical devices during playtesting.",
   "context": {
     "decisionDate": "2026-12-23",
     "originConversation": null,

@@ -1,8 +1,8 @@
-# Combat feedback · implemented in draft #989
+# Combat feedback · implemented in #989
 
 The five effects below share the existing combat overlay with [ordinary allied and creature recovery](../../docs/RANGER_SUPPORT_FEEDBACK_20261020.md) and enemy return. The runtime does not import this directory.
 
-The approved second pass now runs in `src/prototype/combat-visuals.js` and `renderer.js`. Pass 1 and the original pass 2 remain comparison references. Neither is a runtime dependency. Publication and device testing remain pending.
+The approved second pass now runs in `src/prototype/combat-visuals.js` and `renderer.js`. Pass 1 and the original pass 2 remain comparison references. Neither is a runtime dependency. Physical-device acceptance remains open.
 
 The left column shows dev.330 at bf6235f6476898f72f8dc9f4b5f6d2bdb6d6f7d7. The right column shows pass 2. These crops come from the original review footage at 30 samples per second.
 

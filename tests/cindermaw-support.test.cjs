@@ -31,6 +31,32 @@ function roar(c, e) {
   return e.telegraph;
 }
 
+function distantOnly(c, e) {
+  // Some current spawns are already in support range. Exercise distant travel here.
+  c.zone().enemies = c.zone().enemies.filter(
+    (u) => u.species !== 'ashbeast' || u.summon || u === e || distance(u, e) > 195,
+  );
+}
+
+// Direct resolution bypasses the normal update loop. Advance the same
+// planning clock without advancing responders before the movement assertions.
+function release(c, e) {
+  const warning = e.telegraph;
+  for (let n = 0; n < 29; n++) {
+    c.s.time += 0.05;
+    c.planCinderResponses(e, warning);
+    assert.equal(c._tacticalCinderResponses.size, 0);
+  }
+  c.s.time += 0.05;
+  c.resolveAttack(e);
+  e.telegraph = null;
+  for (let n = 0; c._cinderRecruitment && n < 60; n++) {
+    c.s.time += 0.05;
+    c.planCinderResponses(e, warning, true);
+  }
+  assert(!c._cinderRecruitment);
+}
+
 for (const mode of ['normal', 'nightmare'])
   for (const form of ['normal', 'true']) {
     const { c, e } = scene(mode, 'mage', form);
@@ -48,11 +74,11 @@ for (const mode of ['normal', 'nightmare'])
       form === 'true' ? 8 : 6,
       'repeat calls respect the same cap',
     );
+    distantOnly(c, e);
     const a = roar(c, e),
       ids = c.zone().enemies.map((u) => u.id),
       homes = new Map(c.zone().enemies.map((u) => [u.id, { ...u.home }]));
-    c.resolveAttack(e);
-    e.telegraph = null;
+    release(c, e);
     assert.equal(
       c._tacticalCinderResponses.size,
       6,
@@ -83,6 +109,9 @@ for (const mode of ['normal', 'nightmare'])
           return [id, { x: u.x, y: u.y }];
         }),
       );
+      // This fixture disables the boss's attacks. Keep the fight active
+      // through the full 16s response window despite the 12s idle reset.
+      e.noProgress = 0;
       c.s.time += 0.05;
       c.updateEnemies(0.05);
       for (const id of admitted) {
@@ -185,9 +214,9 @@ for (const mode of ['normal', 'nightmare'])
 
 for (const boundary of ['disengage', 'death', 'travel', 'blocked']) {
   const { c, e } = scene();
-  const a = roar(c, e);
-  c.resolveAttack(e);
-  e.telegraph = null;
+  if (boundary === 'blocked') distantOnly(c, e);
+  roar(c, e);
+  release(c, e);
   assert.equal(c._tacticalCinderResponses.size, 6);
   if (boundary === 'disengage') c.disengage(e, 0);
   if (boundary === 'death') {

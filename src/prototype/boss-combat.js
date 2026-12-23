@@ -2497,7 +2497,7 @@
             } else {
               const choices = victim.cd
                 .map((time, i) => ({ time, i }))
-                .filter((x) => this.hero.skills[x.i] > 0)
+                .filter((x) => this.skillFormRank(x.i + 1, false) > 0)
                 .sort((x, y) => y.time - x.time);
               if (choices.length) {
                 this.worldBossRelease(e, a);
