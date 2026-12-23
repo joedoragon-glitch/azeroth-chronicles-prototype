@@ -13,8 +13,8 @@ c.effects=[];c.hero.immune=10;c.hitParty(c.hero,10);assert(!c.effects.some(e=>e.
 console.log('PASS landed hero, companion and enemy melee attacks retain actor/weapon identity');
 
 for(const species of ['goblin','skeleton','reedbeast','mireling','ogre','orc','ashbeast','archer','crownguard','wraith']){
- const a=arena(),foe=a.makeEnemy({species,name:'Shooter',level:1,hp:1000,damage:10,gold:1,xp:1},{x:700,y:500});a.configureEnemy(foe,5);foe.aggro=true;foe.cd=0;foe.specialCd=99;a.zone().enemies.push(foe);a.updateEnemies(.1);
- const p=a.s.projectiles.find(p=>p.source==='enemy');assert(p,species);assert(!foe.rangedAim,species+' fires in the first update');
+ const a=arena(),foe=a.makeEnemy({species,name:'Shooter',level:1,hp:1000,damage:10,gold:1,xp:1},{x:700,y:500});a.configureEnemy(foe,5);foe.aggro=true;foe.rangedAim={x:500,y:500,timer:0};a.zone().enemies.push(foe);a.updateEnemies(.1);
+ const p=a.s.projectiles.find(p=>p.source==='enemy');assert(p,species);assert(Math.abs(p.speed-(foe.shotSpeed||260)*C.rules.rangedEnemyCombat.projectileMultiplier)<1e-8);assert(Math.abs(p.speed*p.life-(foe.shotSpeed||260)*2.5)<1e-8,'projectile range stays fixed');
  const launch=a.effects.find(e=>e.type==='projectileLaunch');assert(launch,species+' launch event');assert.equal(launch.actor,'enemy');assert.equal(launch.species,species);
  const base=foe.shotSpeed,saved=C.restore(a.snapshot());assert.equal(saved.zone().enemies[0].shotSpeed,base);
 }
