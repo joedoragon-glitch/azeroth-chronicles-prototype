@@ -59,10 +59,7 @@ for(const level of [1,2,3]) {
   const base=arena(true), crit=arena(true), tally2=attach(crit.g,level);
   base.g.enemyStartBasic(base.e,base.g.hero,true);
   crit.g.enemyStartBasic(crit.e,crit.g.hero,true);
-  assert.equal(tally2.count(),0,'aim must not roll');
-  assert(base.e.rangedAim && crit.e.rangedAim,'real aim pending');
-  base.g.updateEnemies(1);
-  crit.g.updateEnemies(1);
+  assert(!base.e.rangedAim && !crit.e.rangedAim);
   assert.equal(tally2.count(),1,'ranged releases only on real shot');
   assert.equal(base.g.s.projectiles.length,1);
   assert.equal(crit.g.s.projectiles.length,1,'no added enemy missiles');
@@ -87,13 +84,12 @@ for(const level of [1,2,3]) {
 }
 {
   const a=arena(true), tally=attach(a.g);
-  a.g.enemyStartBasic(a.e,a.g.hero,true);
-  assert.equal(tally.count(),0);
-  // Withheld legal line at actual release: no shot, cooldown change only.
   a.g.enemyRangedLine=()=>false;
-  a.g.updateEnemies(1);
-  assert.equal(tally.count(),0,'blocked ranged aim is not a committed shot');
+  a.g.enemyStartBasic(a.e,a.g.hero,true);
+  assert.equal(tally.count(),0,'blocked ranged attempt is not a committed shot');
   assert.equal(a.g.s.projectiles.length,0);
+  assert(!a.e.rangedAim,'blocked shot resolves instead of remaining queued');
+  assert(a.e.aggro && !a.e.returning,'blocked-shot negative control remains in combat');
 }
 {
   const a=arena(), tally=attach(a.g,2,0.99);

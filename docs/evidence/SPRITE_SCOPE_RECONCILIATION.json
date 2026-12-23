@@ -1192,7 +1192,7 @@
   "sources": {
     "src/prototype/visuals.js": "3641e9cc0e790bb2f4a6552850ee824cf4fba601bd11592d6bcbad25fa84d9e2",
     "src/prototype/world.js": "3f765a30385147903b3fc40309888ebc3d6a4f655c9b249de6549b67c41924f0",
-    "src/prototype/rules.js": "f2f04e5fc2c0ddaa9a69e79ffef38d7b2a5aee8cda6fd29f31c5f3969933c0ab",
+    "src/prototype/rules.js": "819e193a3857e743c4b060f98e77d2c30e2f8cc6e3c1a67ab19e30b63bce5669",
     "src/prototype/data.js": "e21cbbd9fcb30f85bcdb8a70531394e50887f1281544feb03486b86b98ae274c",
     "src/prototype/sprites.js": "d0eb990465cefb8a32840e03206be5eb7b2174340c62b6614ec7edd0e8c5b7f1",
     "src/prototype/renderer.js": "cf9305afafda062818becd68485b73ad6356f304a93e3f16a5a7b506769c98c1",

@@ -332,9 +332,7 @@ for (const id of [
   assert(g.enemyRangedLine(e, g.hero));
   assert(!g.clearSegment(e, g.hero), 'movement still blocked');
   g.updateEnemies(0.01);
-  assert(e.rangedAim, 'actual AI aims through own walls at extended range');
-  e.rangedAim.timer = 0;
-  g.updateEnemies(0.01);
+  assert(!e.rangedAim);
   const p = g.s.projectiles.find((p) => p.sourceId === e.id);
   assert(p?.fortId);
   assert(g.fortProjectileLift(p) > 0);
@@ -351,8 +349,7 @@ for (const id of [
   const { g, e } = fixture();
   Object.assign(g.hero, { x: 3340, y: 950 });
   g.updateEnemies(0.01);
-  e.rangedAim.timer = 0;
-  g.updateEnemies(0.01);
+  assert(!e.rangedAim);
   const p = g.s.projectiles[0];
   g.hero.y += 90;
   const hp = g.targetHp(g.hero);
@@ -546,9 +543,7 @@ console.log(
     projectileStyle: 'stone',
   });
   g.updateEnemies(0.01);
-  assert(e.rangedAim, 'fortified Goblin prepares an authentic ranged basic');
-  e.rangedAim.timer = 0;
-  g.updateEnemies(0.01);
+  assert(!e.rangedAim);
   const p = g.s.projectiles.find((shot) => shot.sourceId === e.id);
   assert(p, 'fortified Goblin released a real stone');
   const baseline = C.rules.rangedProfiles.goblin.shotSpeed;
