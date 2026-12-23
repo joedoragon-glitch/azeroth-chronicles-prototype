@@ -1949,20 +1949,19 @@
         .slice(0, 36)
         .map((p) => ({ ...p, x: p.x / zoom, y: p.y / zoom }));
       const hero = project(current.hero);
+      const indoor = !!(current.isDungeon() || current.supplyRoom());
+      const peaceBlend = current.peace ? (phase.phase === 'victory-sunrise' ? phase.progress || 0 : 1) : 0;
       const lamps = root.AzerothNativeWebGLCore.lampGlowCommands(local, region, {
-        darkness,
+        darkness, indoor, peaceBlend,
         hero: { x: hero.x / zoom, y: hero.y / zoom },
-      }).map((p) => ({ ...p, x: p.x * zoom, y: p.y * zoom, radius: p.radius * zoom }));
+      }).map((p) => ({
+        ...p, x: p.x * zoom, y: p.y * zoom, radius: p.radius * zoom,
+        radiusY: (p.radiusY ?? p.radius) * zoom,
+      }));
       scene.syncLamps(lamps);
       scene.syncLightFixtures?.(local, zoom, darkness);
       scene.setAtmosphere({
-        region,
-        darkness,
-        peaceBlend: current.peace
-          ? phase.phase === 'victory-sunrise'
-            ? phase.progress || 0
-            : 1
-          : 0,
+        region, indoor, darkness, peaceBlend,
         optimized: !!options.getOptimizationMode(),
         warmth: phase.warmth || 0,
         phase: phase.phase || 'day',
@@ -1986,7 +1985,7 @@
               time: (typeof performance !== 'undefined' ? performance.now() : 0) / 1000,
             });
       scene.syncMotes(motes, zoom);
-      scene.setVignette({ darkness, optimized: !!options.getOptimizationMode() });
+      scene.setVignette({ region, indoor, darkness, optimized: !!options.getOptimizationMode() });
     }
     function readDeviceGraphics(gl) {
       if (typeof gl?.getParameter !== 'function') return null;

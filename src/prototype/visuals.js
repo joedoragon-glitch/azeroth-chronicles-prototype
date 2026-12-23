@@ -28941,7 +28941,7 @@ function havenBanks(ctx,screen,poly,line,visible){
   } = {}) {
     if (optimized || (region === 4 && !dungeon && !room)) return [];
     const dayMotes = ['#eadf9e', '#b8d8ca', '#dedcc7', '#b98569', '#aa8ec0'],
-      nightMotes = ['#c5cbda', '#b7e2d5', '#dbe4df', '#e6a170', '#c7a4df'],
+      nightMotes = [dungeon || room ? '#c5cbda' : '#ddd8bb', '#b7e2d5', '#dbe4df', '#e6a170', '#c7a4df'],
       count = dungeon || room ? 8 : region === 3 || region === 4 ? 18 : 14,
       fade = Math.max(0, Math.min(1, darkness)),
       day = dayMotes[region] || dayMotes[0],
@@ -28952,7 +28952,7 @@ function havenBanks(ctx,screen,poly,line,visible){
             parseInt(night.slice(i, i + 2), 16) * fade,
         ),
       ),
-      alpha = 0.18 + 0.06 * fade;
+      alpha = 0.18 + (region === 0 && !dungeon && !room ? 0.12 : 0.06) * fade;
     return Array.from({ length: count }, (_, j) => {
       const seed = (j + 1) * 91 + region * 137;
       return {
@@ -29003,6 +29003,44 @@ function havenBanks(ctx,screen,poly,line,visible){
       ctx.restore();
     }
   }
+  // Shared logical coordinates for Canvas and the Pixi compositor. Each pool
+  // belongs to a real source. Only street glass casts a separate ground ellipse.
+  function greenwoodGlows(lights, hero, darkness, peaceBlend = 0) {
+    const commands = [];
+    const add = (x, y, radius, rgb, alpha, radiusY = radius) => {
+      commands.push({ kind: 'screenGlow', x, y, radius, radiusY, rgb,
+        alpha: Math.min(1, alpha * darkness), profile: 'greenwood' });
+    };
+    if (hero) add(hero.x, hero.y, 122, [235, 221, 184], .13 + .04 * peaceBlend);
+    for (const p of lights.slice(0, 36)) {
+      if (p.lit === false) continue;
+      const glass = p.fixture === 'glass';
+      const y = glass || p.kind === 'carried-lantern' ? p.y : p.y - (p.kind === 'window' ? 32 : 20);
+      add(p.x, y, (p.radius || 76) * 1.18, [255, 177, 81], (p.alpha || .25) * 1.45);
+      if (glass) {
+        add(p.x, y, 16, [255, 171, 57], .38);
+        add(p.x, y, 6, [255, 208, 111], .7, 7);
+        if (p.role === 'street') add(p.x, y + 49, 57, [255, 175, 64], .30, 19);
+      } else if (p.kind === 'carried-lantern') {
+        add(p.x, y, 10, [255, 221, 150], .5);
+      }
+    }
+    return commands;
+  }
+
+  function paintGreenwoodGlow(ctx, light) {
+    ctx.save();
+    ctx.translate(light.x, light.y);
+    ctx.scale(light.radius, light.radiusY);
+    ctx.globalAlpha = light.alpha;
+    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    for (const [offset, alpha] of [[0, 1], [.32, .61], [.68, .16], [1, 0]])
+      gradient.addColorStop(offset, 'rgba(' + light.rgb.join(',') + ',' + alpha + ')');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  }
+
   function atmosphere(ctx, canvas, region = 0, opts = {}) {
     const night = !!opts.night,
       peace = !!opts.peace,
@@ -29023,8 +29061,9 @@ function havenBanks(ctx,screen,poly,line,visible){
       'rgba(215,157,120,.05)',
       'rgba(166,146,196,.05)',
     ];
+    const greenwood = region === 0 && !dungeon && !room;
     const nightTints = [
-      'rgba(22,31,68,.43)', // Greenwood: moonlit slate-blue neutralizes olive grass
+      greenwood ? 'rgba(39,52,98,1)' : 'rgba(39,47,67,.64)',
       'rgba(12,32,44,.48)', // Marches: wet blue reflections
       'rgba(19,29,42,.50)', // Ironroot: cool altitude, warm occupied windows
       'rgba(32,20,35,.52)', // Frontier: ash dusk with working checkpoints
@@ -29041,71 +29080,66 @@ function havenBanks(ctx,screen,poly,line,visible){
     };
     if (darkness > 0) {
       ctx.globalAlpha = darkness;
-      if (region === 0) {
-        // Filter the olive terrain before adding moonlight. Keep lamps above both passes.
+      if (greenwood) {
         ctx.globalCompositeOperation = 'multiply';
-        ctx.fillStyle = '#8996c8';
+        ctx.fillStyle = '#a6b0dc';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.globalCompositeOperation = 'source-over';
       }
+      // Match the approved Canvas composite, including its rounding at twilight.
+      if (greenwood) ctx.globalAlpha = darkness * .49;
       const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
       g.addColorStop(0, nightTints[region] || nightTints[0]);
       g.addColorStop(
         1,
-        region === 0
-          ? `rgba(${18 - 9 * peaceBlend},${25 - 9 * peaceBlend},${54 - 11 * peaceBlend},${0.43 - 0.34 * peaceBlend})`
+        greenwood
+          ? `rgba(${19 - 9 * peaceBlend},${28 - 9 * peaceBlend},${62 - 11 * peaceBlend},${1 - (0.34 / 0.49) * peaceBlend})`
+          : region === 0
+          ? `rgba(${31 - 9 * peaceBlend},${40 - 9 * peaceBlend},${60 - 11 * peaceBlend},${0.64 - 0.34 * peaceBlend})`
           : `rgba(${9 + 13 * peaceBlend},${17 + 14 * peaceBlend},${30 + 19 * peaceBlend},${0.58 - 0.28 * peaceBlend})`,
       );
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       // Warm pools around the hero and inhabited field structures make night readable without flattening the whole scene.
       ctx.globalCompositeOperation = 'screen';
-      glow(
-        hero,
-        region === 0 ? 122 : 145,
-        (region === 0 ? 0.12 : 0.18) + 0.04 * peaceBlend,
-        region === 4 ? '215,191,231' : '235,221,184',
-      );
-      // Night sources are the current map's actual windows, services and fires.
-      // Keep the soft lit ground distinct from the lamp itself. Only a small
-      // radius for each source, with a larger effect at working kitchens/forges.
       const renderedLights = lights.slice(0, 36);
-      for (const p of renderedLights) {
-        const carried = p.kind === 'carried-lantern',
-          window = p.kind === 'window',
-          fire = p.kind === 'fire' || p.kind === 'work-fire',
-          radius = carried
-            ? 64
-            : window
-              ? 70
-              : p.kind === 'work-fire'
-                ? 105
-                : fire
-                  ? 90
-                  : p.fixture === 'glass'
-                    ? p.radius || 80
-                    : 85,
-          y = carried || p.fixture === 'glass' ? p.y : p.y - (window ? 32 : fire ? 13 : 28),
-          source = { x: p.x, y },
-          tint =
-            region === 0
-              ? '255,177,81'
-              : region === 1
-                ? '245,208,150'
-                : region === 4
-                  ? '247,194,147'
-                  : '255,207,132',
-          pool = p.fixture === 'glass' ? p.alpha || 0.25 : 0.25,
-          intensity = region === 0 ? (p.fixture === 'glass' ? pool * 1.65 : 0.39) : pool;
-        glow(
-          source,
-          region === 0 ? radius * 1.28 : radius,
-          window ? 0.27 : fire ? 0.3 : intensity,
-          tint,
-        );
-        if (carried) glow(source, 10, 0.5, '255,221,150');
+      if (greenwood) {
+        for (const light of greenwoodGlows(renderedLights, hero, darkness, peaceBlend))
+          paintGreenwoodGlow(ctx, light);
+      } else {
+        glow(hero, 145, 0.18 + 0.04 * peaceBlend, region === 4 ? '215,191,231' : '235,221,184');
+        // Night sources are the current map's actual windows, services and fires.
+        // Keep the soft lit ground distinct from the lamp itself. Only a small
+        // radius for each source, with a larger effect at working kitchens/forges.
+        for (const p of renderedLights) {
+          const carried = p.kind === 'carried-lantern',
+            window = p.kind === 'window',
+            fire = p.kind === 'fire' || p.kind === 'work-fire',
+            radius = carried
+              ? 64
+              : window
+                ? 70
+                : p.kind === 'work-fire'
+                  ? 105
+                  : fire
+                    ? 90
+                    : p.fixture === 'glass'
+                      ? p.radius || 80
+                      : 85,
+            y = carried || p.fixture === 'glass' ? p.y : p.y - (window ? 32 : fire ? 13 : 28),
+            source = { x: p.x, y },
+            tint = region === 1 ? '245,208,150' : region === 4 ? '247,194,147' : '255,207,132';
+          glow(
+            source,
+            radius,
+            window ? 0.27 : fire ? 0.3 : p.fixture === 'glass' ? p.alpha || 0.25 : 0.25,
+            tint,
+          );
+          if (carried) glow(source, 10, 0.5, '255,221,150');
+        }
       }
       ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = darkness;
       // Luminous windows and sheltered lantern glass are localized light
       // sources, not new scenery obstacles. Fires already have drawn flames.
       drawLightFixtures(ctx, renderedLights);
@@ -29184,6 +29218,7 @@ function havenBanks(ctx,screen,poly,line,visible){
       }
     }
     ctx.globalAlpha = 1;
+    if (greenwood) ctx.globalAlpha = 1 - darkness;
     // Soft vignette gives the miniature scene depth and focuses attention toward play space.
     const v = ctx.createRadialGradient(
       canvas.width * 0.5,
@@ -29281,6 +29316,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     drawLightFixtures,
     lightingFixtures,
     atmosphereMotes,
+    greenwoodGlows,
     allyBodyKind,
     enemyBodyKind,
     barracksVisualState,

@@ -10,9 +10,9 @@
   };
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const hex = (rgb) => (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
-  // Original PrototypeVisuals.atmosphere palettes, unmodified.
+  // Default palettes. Outdoor Greenwood uses the separate moonlight grade.
   const NIGHT = [
-    [22, 31, 68, 0.43],
+    [39, 47, 67, 0.64],
     [12, 32, 44, 0.48],
     [19, 29, 42, 0.5],
     [32, 20, 35, 0.52],
@@ -41,6 +41,7 @@
   const MAX_CACHED_LAMP_GRADIENTS = 96;
   function atmosphereLayers({
     region = 0,
+    indoor = false,
     darkness = 0,
     peaceBlend = 0,
     optimized = false,
@@ -53,11 +54,12 @@
       peace = clamp(peaceBlend, 0, 1);
     const layers = [];
     if (night > 0) {
-      if (i === 0) {
+      const greenwood = i === 0 && !indoor;
+      if (greenwood) {
         layers.push({
           type: 'moonlight',
           style: 'solid',
-          rgb: [137, 150, 200],
+          rgb: [166, 176, 220],
           opacity: night,
           blendMode: 'multiply',
         });
@@ -66,14 +68,16 @@
         type: 'night',
         style: 'linear',
         colorStops: [
-          { offset: 0, color: rgba(NIGHT[i], NIGHT[i][3] * night) },
+          { offset: 0, color: greenwood ? rgba([39, 52, 98], .49 * night) : rgba(NIGHT[i], NIGHT[i][3] * night) },
           {
             offset: 1,
             color: rgba(
-              (i === 0
-                ? [18 - 9 * peace, 25 - 9 * peace, 54 - 11 * peace]
+              (greenwood
+                ? [19 - 9 * peace, 28 - 9 * peace, 62 - 11 * peace]
+                : i === 0
+                ? [31 - 9 * peace, 40 - 9 * peace, 60 - 11 * peace]
                 : [9 + 13 * peace, 17 + 14 * peace, 30 + 19 * peace]),
-              (i === 0 ? 0.43 - 0.34 * peace : 0.58 - 0.28 * peace) * night,
+              (i === 0 ? (greenwood ? .49 : .64) - .34 * peace : 0.58 - 0.28 * peace) * night,
             ),
           },
         ],
@@ -137,8 +141,9 @@
     return layers;
   }
   // The Canvas artist's final vignette, represented directly as a GPU gradient.
-  function vignetteDescription({ darkness = 0, optimized = false } = {}, width, height) {
-    if (optimized) return null;
+  function vignetteDescription({ region, indoor, darkness = 0, optimized = false } = {}, width, height) {
+    const greenwood = region === 0 && !indoor;
+    if (optimized || (greenwood && darkness >= 1)) return null;
     assert(
       Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0,
       'Positive viewport needed for original vignette',
@@ -154,7 +159,7 @@
       outerRadius: Math.max(width, height) * 0.72,
       colorStops: [
         { offset: 0, color: 'rgba(0,0,0,0)' },
-        { offset: 1, color: rgba([5 * day, 15 * day, 10 * day], 0.12 + 0.03 * night) },
+        { offset: 1, color: rgba([5 * day, 15 * day, 10 * day], (0.12 + 0.03 * night) * (greenwood ? day : 1)) },
       ],
     };
   }
@@ -816,7 +821,10 @@
             outerRadius: 0.5,
             colorStops: [
               { offset: 0, color: rgba(lamp.rgb, opacity) },
-              { offset: 0.35, color: rgba(lamp.rgb, opacity * 0.48) },
+              ...(lamp.profile === 'greenwood' ? [
+                { offset: .32, color: rgba(lamp.rgb, opacity * .61) },
+                { offset: .68, color: rgba(lamp.rgb, opacity * .16) },
+              ] : [{ offset: .35, color: rgba(lamp.rgb, opacity * .48) }]),
               { offset: 1, color: rgba(lamp.rgb, 0) },
             ],
           }),
@@ -845,8 +853,8 @@
         // Daylight-adjacent near-zero glows must not generate GPU gradients.
         if (opacity === 0) continue;
         const id = String(i),
-          key = lamp.rgb.join(',') + ':' + opacity,
-          signature = key + ':' + lamp.radius;
+          key = (lamp.profile || 'default') + ':' + lamp.rgb.join(',') + ':' + opacity,
+          signature = key + ':' + lamp.radius + ':' + (lamp.radiusY ?? lamp.radius);
         ids.add(id);
         let state = glowObjects.get(id);
         if (!state) {
@@ -857,7 +865,10 @@
         }
         if (state.signature !== signature) {
           state.graphic.clear();
-          state.graphic.circle(0, 0, lamp.radius).fill(glowGradient(lamp, opacity, key));
+          const shape = lamp.radiusY && lamp.radiusY !== lamp.radius
+            ? state.graphic.ellipse(0, 0, lamp.radius, lamp.radiusY)
+            : state.graphic.circle(0, 0, lamp.radius);
+          shape.fill(glowGradient(lamp, opacity, key));
           state.signature = signature;
           state.gradientKey = key;
         }

@@ -1,5 +1,5 @@
 'use strict';
-// PR #809: the game-design handoff's bounded Greenwood lighting contract.
+// PR #997: outdoor Greenwood lighting, version C.
 // Test the real Canvas painter and Pixi's GPU command description together.
 const assert = require('node:assert/strict');
 const Visuals = require('../src/prototype/visuals.js');
@@ -69,15 +69,15 @@ for (const [region, top, bottom] of [
   assert.deepEqual(parseRgba(night.colorStops[1].color), bottom);
 }
 const atNight = Bridge.atmosphereLayers({ region: 0, darkness: 1 });
-assert.deepEqual(parseRgba(atNight[1].colorStops[0].color), [22, 31, 68, 0.43]);
-assert.deepEqual(parseRgba(atNight[1].colorStops[1].color), [18, 25, 54, 0.43]);
+assert.deepEqual(parseRgba(atNight[1].colorStops[0].color), [39, 52, 98, 0.49]);
+assert.deepEqual(parseRgba(atNight[1].colorStops[1].color), [19, 28, 62, 0.49]);
 
 // The familiar olive-green meadow should no longer dominate the cool moonlit grade.
 // This is a bounded compositing diagnostic, not a substitute for artistic screenshots.
 const mix = (under, over) => under.map((n, i) => n * (1 - over[3]) + over[i] * over[3]);
-assert.equal(canvasGrade({ region: 0, darkness: 1 })[0].fill, '#8996c8');
+assert.equal(canvasGrade({ region: 0, darkness: 1 })[0].fill, '#a6b0dc');
 assert.equal(atNight[0].blendMode, 'multiply');
-assert.deepEqual(atNight[0].rgb, [137, 150, 200]);
+assert.deepEqual(atNight[0].rgb, [166, 176, 220]);
 const moonlit = (base) => mix(base.map((v, i) => v * atNight[0].rgb[i] / 255),
   parseRgba(atNight[1].colorStops[0].color));
 const newGrass = moonlit([80, 114, 72]);
@@ -105,7 +105,7 @@ const motes = Visuals.atmosphereMotes({
   width: 960, height: 540, region: 0, darkness: 1, time: 7,
 });
 assert.equal(motes.length, 14);
-assert.deepEqual(motes[0].rgb, [197, 203, 218], 'night pollen is subtle cool silver');
+assert.deepEqual(motes[0].rgb, [221, 216, 187], 'night pollen is subtle warm ivory');
 assert.equal(Visuals.atmosphereMotes({
   width: 960, height: 540, region: 0, darkness: 1, time: 7, optimized: true,
 }).length, 0);
@@ -209,9 +209,9 @@ if (process.env.CI_BASE_SHA) {
   assert(frames.every((f) => f.phase === 'day' || !f.identical),
     'sunset/night/sunrise must render a visible grading change');
   fs.writeFileSync(path.join(output, 'review-index.json'),
-    JSON.stringify({ contract: 'PR #809; source-native Canvas screenshots at 150%',
+    JSON.stringify({ contract: 'PR #997 version C, source-native Canvas screenshots at 150%',
       base: process.env.CI_BASE_SHA, generatedFrom: process.env.GITHUB_SHA || 'local',
       optimizedForDeterminism: true,
-      artApproval: false, pixiDeviceVerification: false, frames }, null, 2) + '\n');
+      approvedDirection: 'C', pixiDeviceVerification: false, frames }, null, 2) + '\n');
   console.log('PASS 16 native aligned before/candidate Greenwood screenshots; review in CI artifact');
 }
