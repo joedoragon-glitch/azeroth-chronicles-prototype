@@ -43,8 +43,8 @@ function canvasGrade({ region, darkness, phase = 'night', peace = false, warmth 
 
 for (let region = 0; region < 5; region++) {
   for (const darkness of [0.0001, 0.25, 0.5, 0.75, 0.9999, 1]) {
-    const native = canvasGrade({ region, darkness })[0];
-    const pixi = Bridge.atmosphereLayers({ region, darkness })[0];
+    const native = canvasGrade({ region, darkness })[region === 0 ? 1 : 0];
+    const pixi = Bridge.atmosphereLayers({ region, darkness }).find((l) => l.type === 'night');
     assert.equal(pixi.type, 'night');
     assert.equal(native.fill.stops.length, 2);
     for (let index = 0; index < 2; index++) {
@@ -69,17 +69,20 @@ for (const [region, top, bottom] of [
   assert.deepEqual(parseRgba(night.colorStops[1].color), bottom);
 }
 const atNight = Bridge.atmosphereLayers({ region: 0, darkness: 1 });
-assert.deepEqual(parseRgba(atNight[0].colorStops[0].color), [39, 47, 67, 0.64]);
-assert.deepEqual(parseRgba(atNight[0].colorStops[1].color), [31, 40, 60, 0.64]);
+assert.deepEqual(parseRgba(atNight[1].colorStops[0].color), [22, 31, 68, 0.43]);
+assert.deepEqual(parseRgba(atNight[1].colorStops[1].color), [18, 25, 54, 0.43]);
 
 // The familiar olive-green meadow should no longer dominate the cool moonlit grade.
 // This is a bounded compositing diagnostic, not a substitute for artistic screenshots.
 const mix = (under, over) => under.map((n, i) => n * (1 - over[3]) + over[i] * over[3]);
-const oldGrass = mix([80, 114, 72], [11, 25, 42, 0.48]);
-const newGrass = mix([80, 114, 72], [39, 47, 67, 0.64]);
-assert(Math.abs(newGrass[1] - newGrass[2]) < Math.abs(oldGrass[1] - oldGrass[2]),
-  'night grass must lose the prior green dominance');
-const newRoad = mix([155, 133, 92], [39, 47, 67, 0.64]);
+assert.equal(canvasGrade({ region: 0, darkness: 1 })[0].fill, '#8996c8');
+assert.equal(atNight[0].blendMode, 'multiply');
+assert.deepEqual(atNight[0].rgb, [137, 150, 200]);
+const moonlit = (base) => mix(base.map((v, i) => v * atNight[0].rgb[i] / 255),
+  parseRgba(atNight[1].colorStops[0].color));
+const newGrass = moonlit([80, 114, 72]);
+assert(newGrass[2] > newGrass[1], 'full night meadow must read blue over green');
+const newRoad = moonlit([155, 133, 92]);
 const luma = ([red, green, blue]) => red * 0.2126 + green * 0.7152 + blue * 0.0722;
 assert(luma(newRoad) - luma(newGrass) > 7, 'path must remain readable from grass');
 
