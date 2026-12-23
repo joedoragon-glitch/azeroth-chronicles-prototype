@@ -98,7 +98,7 @@
       hudRevision: 1,
       hudStyle: 'adaptive',
       touchMove: true,
-      mouseMove: false,
+      mouseMove: true,
     };
     try {
       const saved = JSON.parse(storage.getItem(preferenceKey) || 'null');
@@ -143,7 +143,7 @@
         if (saved.hudRevision === 1 && saved.hudStyle === 'classic')
           preferences.hudStyle = 'classic';
         preferences.touchMove = saved.touchMove !== false;
-        preferences.mouseMove = saved.mouseMove === true;
+        preferences.mouseMove = saved.mouseMove !== false;
         if (saved.hudRevision !== 1 || saved.joystickMode !== 'floating' ||
             saved.hudStyle !== preferences.hudStyle)
           storage.setItem(preferenceKey, JSON.stringify({
@@ -226,11 +226,10 @@
       game.blocked(target.x, target.y)
     )
       return false;
-    const path = game.route(game.hero, target);
-    if (!path.length) return false;
-    game.hero.order = { type: 'move', x: target.x, y: target.y };
-    game.hero.path = path;
-    game.hero.routeAge = 1.3;
+    // Dispatch only. The simulation owns the bounded search and its lifetime.
+    game.hero.order = { type: 'move', x: target.x, y: target.y, zone: game.zoneId };
+    game.hero.path = [];
+    game.hero.routeAge = 0;
     return true;
   }
 
@@ -337,3 +336,4 @@
   if (typeof module !== 'undefined') module.exports = api;
   else root.PrototypeInput = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+

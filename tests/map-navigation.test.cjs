@@ -60,10 +60,11 @@ for (const region of C.data.regions) {
         p.y < dock.y2 - 15,
       region.id + ' boarding approach stays inside its existing physical dock',
     );
-    assert(
-      Math.hypot(p.x - ferry.x, p.y - ferry.y) + 20 < 115,
-      region.id + ' boarding stays within unchanged NPC interaction distance after arrival',
-    );
+    // Check the live boarding rule, including the Marches outbound pier allowance.
+    const origin = { x: g.hero.x, y: g.hero.y };
+    Object.assign(g.hero, p);
+    assert(g.interactionDistance(ferry) + 20 < 115, region.id + ' boarding is in reach');
+    Object.assign(g.hero, origin);
     assert.equal(g.blocked(p.x, p.y, g.zoneId, 15), false);
     assert.deepEqual(choice.path.at(-1), p, 'routing ends at the tested dock frontage');
     assert(Math.hypot(g.hero.x - p.x, g.hero.y - p.y) > 50, 'the route is not a teleport');

@@ -845,8 +845,8 @@
       'Busca El códice de las bodegas en el tablón de misiones de Millhaven.',
     'Monsters grow stronger at night.': 'De noche, los monstruos son más fuertes.',
     'Open The Cellar Codex and choose Show on map.': 'Abre El códice de las bodegas y elige Ver en el mapa.',
-    'Navigate walks you to the Cellars. Track quest shows the route so you can walk there yourself.':
-      'Pulsa Ir para caminar automáticamente hasta las bodegas o Seguir misión para ver la ruta e ir por tu cuenta.',
+    'Choose Navigate or Track quest to see the route to the Cellars. Follow it on foot.':
+      'Pulsa Ir o Seguir misión para ver la ruta a las bodegas. Síguela a pie.',
     'Open your map and find Old Orchard Cellars.':
       'Abre el mapa y busca las Antiguas bodegas del huerto.',
     'Select a destination on the map and choose Navigate.':
@@ -1386,7 +1386,9 @@
     'Restore default keys': 'Restaurar teclas predeterminadas',
     'Phone layout': 'Disposición táctil',
     'Hold to move': 'Mantener pulsado para moverse',
-    'Mouse click-to-move': 'Clic para moverse',
+    'Mouse movement': 'Movimiento con el ratón',
+    'Click an enemy to lock on. Hold left for 0.35 seconds and release to approach or walk. Right-click open ground to move. When off, left click commands companion Heal.':
+      'Haz clic en un enemigo para fijarlo. Mantén pulsado el botón izquierdo 0,35 segundos y suelta para acercarte o caminar. Haz clic derecho en terreno libre para moverte. Si desactivas la opción, el clic izquierdo ordena curar.',
     'Two thumbs': 'Dos pulgares',
     'Left hand': 'Mano izquierda',
     'HUD style': 'Estilo de interfaz',
@@ -2802,14 +2804,8 @@
   };
   document.body.append(cancelNavigationButton);
   const viewport = { width: innerWidth, height: innerHeight };
-  // Arrival is complete only after the navigation-owned move has stopped
-  // (or the player manually reaches the same destination). A 55-unit visual
-  // cutoff previously hid Cancel while the engine was still walking to 25.
   function navigationArrived(guide) {
-    return (
-      Math.hypot(game.hero.x - guide.point.x, game.hero.y - guide.point.y) <= 25 &&
-      (!guide.autopilot || game.hero.order !== guide.order)
-    );
+    return Math.hypot(game.hero.x - guide.point.x, game.hero.y - guide.point.y) <= 25;
   }
   // A route exists only while a valid chosen navigation session is visible.
   // Quest and gathering guides do not create the contextual navigation HUD button.
@@ -2825,13 +2821,7 @@
       navigationArrived(guide)
     )
       return null;
-    if (guide.autopilot && game.hero.order === guide.order && guide.order.creekTurn)
-      return [guide.order.creekTurn, guide.point];
-    const points =
-      guide.autopilot && game.hero.order === guide.order && game.hero.path?.length
-        ? game.hero.path
-        : guide.route;
-    return points?.length ? points : null;
+    return guide.route?.length ? guide.route : null;
   }
   function mapKeyHint() {
     const key = input.key('map');
@@ -3447,7 +3437,7 @@
     cancelNavigation: clearWaypoint,
     get navigationState() {
       return visibleNavigationRoute()
-        ? { active: true, autopilot: navigationGuide.autopilot, zone: navigationGuide.zone }
+        ? { active: true, autopilot: false, zone: navigationGuide.zone }
         : { active: false, autopilot: false, zone: null };
     },
     get trackedQuest() {
@@ -3681,7 +3671,6 @@
       !npeEnabled() ||
       (npeDone('manual') && !guidedSkillPractice()) ||
       game.definition().id !== 'vale' ||
-      game.hero.order?.navigation ||
       game.hero.order?.tapNPC != null
     )
       return null;
@@ -4275,12 +4264,12 @@
         ),
         menuControls.section('Mouse controls'),
         menuControls.toggle(
-          'Mouse click-to-move',
+          'Mouse movement',
           p.mouseMove,
           (enabled) => select('mouseMove', enabled),
           manaEnabled
             ? 'When off, left click in the world commands companion Heal. Right click commands Ranger Mana Recovery.'
-            : 'When off, left click in the world commands companion Heal.',
+            : 'Click an enemy to lock on. Hold left for 0.35 seconds and release to approach or walk. Right-click open ground to move. When off, left click commands companion Heal.',
         ),
       ],
       () => help(back),
@@ -4293,10 +4282,6 @@
       worldPointer.selectionOnly = true;
     else worldPointer = null;
     if (game) {
-      if (navigationGuide?.autopilot && game.hero.order === navigationGuide.order) {
-        navigationGuide.autopilot = false;
-        navigationGuide.next = 0;
-      }
       game.hero.order = null;
       game.hero.path = [];
     }
@@ -4318,7 +4303,7 @@
     control.tabIndex = invisible ? -1 : 0;
     control.setAttribute('aria-hidden', invisible ? 'true' : 'false');
   }
-  function clearInput(preserveNavigation = true) {
+  function clearInput() {
     clearSkillBarContacts();
     syncPartyChargeClock();
     if (typeof Sprint !== 'undefined') Sprint.release();
@@ -4335,14 +4320,7 @@
     keys = {};
     resetCommands();
     releaseJoystick();
-    // Modal input cleanup must not cancel a still-owned walking order.
-    if (
-      preserveNavigation &&
-      navigationGuide?.autopilot &&
-      game?.hero.order === navigationGuide.order
-    )
-      worldPointer = null;
-    else cancelTravel();
+    cancelTravel();
     $('desktop-interaction').hidden = true;
   }
   // Shared presentation controls. Gameplay menus still use action() unchanged.
@@ -4469,7 +4447,7 @@
     menu?.dispose?.();
     const restored = menuPosition(title, back);
     bindingCapture = null;
-    clearInput(true);
+    clearInput();
     gateDismissed = false;
     menu = { title, description, actions, back, view: options.view || 'default' };
     syncPartyChargeClock();
@@ -4975,7 +4953,7 @@
     menuKeys = [];
     $('modal').hidden = true;
     document.body.classList.remove('menu-open');
-    clearInput(true);
+    clearInput();
     syncJoystickPresentation();
     if (menuReturnFocus?.focus) menuReturnFocus.focus({ preventScroll: true });
     menuReturnFocus = null;
@@ -8797,10 +8775,6 @@
     }
   }
   function clearWaypoint() {
-    if (navigationGuide?.autopilot && game.hero.order === navigationGuide.order) {
-      game.hero.order = null;
-      game.hero.path = [];
-    }
     navigationGuide = null;
     // Explicit Cancel/Clear dismisses all visible guides. The companion's
     // saved gathering order continues, but we don't automatically re-track it.
@@ -8811,7 +8785,6 @@
     cancelNavigationButton.hidden = true;
   }
   function startNavigation(destination, label, choice, purpose = null) {
-    if (game.hero.order?.type !== 'move') return;
     if (purpose === 'map' && destination.family === 'side-vale-cellars')
       game.recordBoardTutorialStep('navigationUsed');
     if (purpose === 'map-report') purpose = 'thorn-witness';
@@ -8820,13 +8793,9 @@
       const turn = game.zone().roads?.[0]?.[2];
       if (turn && game.hero.x < turn.x && game.clearSegment(game.hero, turn) &&
           game.clearSegment(turn, choice.point)) {
-        game.hero.order.creekTurn = { x: turn.x, y: turn.y };
-        game.hero.path = [];
+        choice = { ...choice, path: [turn, choice.point] };
       }
     }
-    // Only this explicitly selected map journey has automatic-travel priority.
-    // A targeted but out-of-range skill must not replace it with a chase order.
-    game.hero.order.navigation = true;
     // Map navigation temporarily takes visual priority over a gathering guide.
     // Restore the earlier guide only on natural arrival (not explicit Cancel).
     const gathering = game.s.gatheringTarget;
@@ -8861,10 +8830,8 @@
                 (enemy) => enemy.family === 'thorn' && enemy.type === 'boss' && !enemy.neutral,
               ) || null
           : null,
-      // Own a stable guidance copy; movement consumes/mutates hero.path.
+      // Keep the visible route independent of subsequent ground orders.
       route: choice.path.map((point) => ({ x: point.x, y: point.y })),
-      order: game.hero.order,
-      autopilot: true,
       origin: { x: game.hero.x, y: game.hero.y },
       // The initial path was just computed; do not repeat it on the next frame.
       next: game.s.time + 2,
@@ -8872,7 +8839,7 @@
     cancelNavigationButton.hidden = !visibleNavigationRoute();
   }
   // Only optional visual map reroutes use this dedicated, low-priority
-  // incremental planner. Initial explicit Navigate orders, quest guidance,
+  // incremental planner. Initial map previews, quest guidance,
   // combat AI and companion path budgets keep their existing behavior.
   // The A* solver uses native collision probes but need not reproduce BFS turns.
   const guideSliceLimits = { probes: 256, nodes: 40, milliseconds: 4 };
@@ -9001,12 +8968,6 @@
             thorn.aggro ||
             Math.hypot(thorn.x - game.hero.x, thorn.y - game.hero.y) <= 220))
       ) {
-        // Cancel ONLY the outstanding route owned by this witness waypoint.
-        // Skill orders, quest/gathering progress and the squad are unaffected.
-        if (guide.autopilot && game.hero.order === guide.order) {
-          game.hero.order = null;
-          game.hero.path = [];
-        }
         navigationGuide = null;
         cancelNavigationButton.hidden = true;
         waypointPathDiagnostics.thornAutoCleared++;
@@ -9037,8 +8998,6 @@
       }
       return;
     }
-    if (guide.autopilot && game.hero.order !== guide.order) guide.autopilot = false;
-    if (guide.autopilot) return; // Follow the live hero route without new plans.
     if (guide.pending) {
       advanceOptionalMapGuide(guide);
       return;
@@ -9193,16 +9152,14 @@
       status('Destination unavailable.');
       return;
     }
-    const choice = game.navigationTarget(destination)?.point;
+    const choice = game.navigationTarget(destination);
     if (!choice) {
       status('No walkable path. Move closer and try again.');
       return;
     }
     closeMenu();
-    if (PrototypeInput.requestMove(game, choice)) {
-      startNavigation(destination, label, { point: choice, path: game.hero.path }, purpose);
-      if (purpose !== 'first-company') status('Following path to ' + label + '.');
-    } else status('Route unavailable. Try again nearby.');
+    startNavigation(destination, label, choice, purpose);
+    if (purpose !== 'first-company') status(language === 'es' ? 'Sigue la ruta.' : 'Follow the route.');
   }
 
   // Draw the authored geography only when a map opens or changes size.
@@ -9595,14 +9552,11 @@
       else if (notes[p.kind]) add(card, 'p', '', notes[p.kind]);
       if (route)
         button(card, 'atlas-go', local('Navigate', 'Ir'), () => {
-          const latest = game.navigationTarget(p);
-          if (!latest) return status(local('No walkable route.', 'No hay camino disponible.'));
+          const preview = route;
           closeMenu();
-          if (PrototypeInput.requestMove(game, latest.point)) {
-            startNavigation(p, label(p), latest, p.kind === 'report' ? 'map-report' : 'map');
-            status(local('Walking to ', 'En camino a ') + label(p) + '.');
-            save();
-          }
+          startNavigation(p, label(p), preview, p.kind === 'report' ? 'map-report' : 'map');
+          status(local('Follow the route.', 'Sigue la ruta.'));
+          save();
         });
       else add(card, 'p', '', local('No walkable route.', 'No hay camino disponible.'));
       for (const q of pins.get(p) || []) {
@@ -10896,7 +10850,7 @@
     // retreat that ended while this request was still cooling down.
     return request.travelRevision === travelRevision &&
       !keys.up && !keys.down && !keys.left && !keys.right && !joy.x && !joy.y &&
-      !game.hero.order?.navigation && game.hero.order?.tapNPC == null &&
+      game.hero.order?.tapNPC == null &&
       (target.id === request.targetId || target.id === game.selectedHeroTarget()?.id);
   }
   function releaseCommittedCharge() {
@@ -11465,7 +11419,7 @@
         { x: e.clientX, y: e.clientY },
         r.width * 0.4,
       );
-      // Merely placing a stationary thumb does not cancel a guided journey.
+      // A stationary thumb alone does not cancel a ground order.
       if (wasStill && (joy.x || joy.y)) {
         joystickStart.tap = null;
         cancelTravel(true);
@@ -11580,11 +11534,18 @@
       true,
     );
   canvas.onpointerdown = (e) => {
-    if (!activePlay() || e.button > 0) {
-      if (manaEnabled && activePlay() && e.pointerType === 'mouse' && e.button === 2) {
-        e.preventDefault();
-        useRangerSupport('mana');
-      }
+    if (!activePlay()) return;
+    const mouse = e.pointerType === 'mouse';
+    const right = mouse && e.button === 2;
+    if (right && manaEnabled) {
+      e.preventDefault();
+      useRangerSupport('mana');
+      return;
+    }
+    if (e.button > 0 && !right) return;
+    if (mouse && !input.preferences.mouseMove) {
+      e.preventDefault();
+      if (!right) useRangerSupport('health');
       return;
     }
     const touch = e.pointerType === 'touch';
@@ -11599,7 +11560,10 @@
     const viewport = { width: window.innerWidth, height: window.innerHeight };
     const canSteer = floating && pointer === null;
     const inZone = canSteer && PrototypeInput.floatingJoystickZone(start, viewport);
-    const actor = touch && input.preferences.touchMove ? renderer.touchActor(start.x, start.y, nextTouchAssist()) : null;
+    const actor = mouse || (touch && input.preferences.touchMove)
+      ? renderer.touchActor(start.x, start.y, nextTouchAssist()) : null;
+    // Secondary click is ground-only. Never send a move through an actor.
+    if (right && actor) return;
     if (inZone) {
       // Only a stationary release can commit a world command. A drag wins
       // even when the thumb paused for the entire hold interval first.
@@ -11610,11 +11574,6 @@
       return beginFloatingJoystick(e, start);
     }
     audio.unlock();
-    if (e.pointerType === 'mouse' && !input.preferences.mouseMove) {
-      e.preventDefault();
-      useRangerSupport('health');
-      return;
-    }
     if (e.pointerType !== 'mouse' && !input.preferences.touchMove) return;
     if (worldPointer || e.pointerId === pointer) return;
     // Only intentional enemy selection can coexist with a movement contact.
@@ -11627,6 +11586,7 @@
       y: e.clientY,
       target: world(e.clientX, e.clientY),
       downAt: e.timeStamp,
+      right,
       touch,
       actor,
       selectionOnly: pointer !== null,
@@ -11665,9 +11625,9 @@
     )
       return;
     // Classify the original hit once. A missed tap must neither start a
-    // route nor interrupt travel. Preserve desktop click and NPC behavior.
+    // route nor interrupt travel. Touch and primary mouse share one threshold.
     const held = e.timeStamp - tap.downAt >= touchMoveHoldMs;
-    if (tap.touch && !tap.actor && !held) return;
+    if (!tap.right && !tap.actor && !held) return;
     const selectionOnly = tap.selectionOnly || pointer !== null;
     if (selectionOnly && tap.actor?.kind !== 'enemy') return;
     // A simultaneous selection cannot cancel joystick movement or leave a

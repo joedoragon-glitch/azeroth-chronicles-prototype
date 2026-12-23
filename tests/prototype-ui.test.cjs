@@ -3,9 +3,9 @@
 const fs=require('fs'),vm=require('vm'),C=require('../src/prototype/engine.js'),A=require('../src/prototype/audio.js'),R=require('../src/prototype/rules.js');
 const elements=new Map(),events={},frames=[],storage=new Map();
 const ctx=new Proxy({}, {get:(o,k)=>o[k]||(()=>{})});
-function el(tag){const classes=new Set(),small={textContent:''};return {tag,clientWidth:1200,clientHeight:720,remove(){},querySelectorAll(s){return this.children.filter(x=>x.tag===s)},firstChild:{textContent:''},hidden:false,dataset:{},children:[],style:{},width:1280,height:800,set textContent(value){this.value=value;this.children=[]},get textContent(){return this.value||''},classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle:(x,v)=>v?classes.add(x):classes.delete(x)},getContext(){ctx.canvas=this;return ctx},prepend(...x){this.children.unshift(...x)},focus(){},append(...x){this.children.push(...x)},replaceChildren(...nodes){this.children=[...nodes]},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelector(s){return s==='button'?this.querySelectorAll(s)[0]:small},scrollIntoView(){},click(){if(!this.disabled)this.onclick?.()},getBoundingClientRect:()=>({left:12,top:670,width:110,height:110}),setPointerCapture(){},addEventListener(){}};}
+function el(tag){const classes=new Set(),small={textContent:''};return {tag,clientWidth:1200,clientHeight:720,remove(){},querySelectorAll(s){return this.children.filter(x=>x.tag===s)},firstChild:{textContent:''},hidden:false,dataset:{},children:[],style:{},width:1280,height:800,set textContent(value){this.value=value;this.children=[]},get textContent(){return this.value||''},classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle:(x,v)=>v?classes.add(x):classes.delete(x)},getContext(){ctx.canvas=this;return ctx},prepend(...x){this.children.unshift(...x)},focus(){},append(...x){this.children.push(...x)},replaceChildren(...nodes){this.children=[...nodes]},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelector(s){return s==='button'?this.querySelectorAll(s)[0]:small},scrollIntoView(){},click(){if(!this.disabled)this.onclick?.({preventDefault(){},stopPropagation(){}})},getBoundingClientRect:()=>({left:12,top:670,width:110,height:110}),setPointerCapture(){},addEventListener(){}};}
 const initial=new C();storage.set('azeroth-v4-normal',JSON.stringify(initial.snapshot()));
-const scope={PrototypeCriticalExecutions:require('../src/prototype/critical-executions'),PrototypeCriticalLevels:require('../src/prototype/critical-levels'),PrototypeCriticalPartyNative:require('../src/prototype/critical-party-native'),PrototypeCriticalWorldNative:require('../src/prototype/critical-world-native'),PrototypeHeroPresentation:require('../src/prototype/hero-presentation'),PrototypeMenus:require('../src/prototype/menus'),PrototypeBuild:require('../src/prototype/build-info'),PrototypeInput:require('../src/prototype/input'),PrototypePersistence:require('../src/prototype/persistence'),PrototypePlatform:require('../src/prototype/platform'),PrototypeRuntime:require('../src/prototype/runtime'),PrototypeRenderer:require('../src/prototype/renderer'),PrototypeCombatVisuals:require('../src/prototype/combat-visuals'),Campaign:C,PrototypeAudio:A,PrototypeRules:R,PrototypeVisuals:{draw(){},roads(){},terrain(){},footpaths(){},bridges(){},height:()=>40},Sprint:{enabled:false,press(){},release(){},tick:()=>1},console,performance:{now:()=>0},innerWidth:1280,innerHeight:800,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},location:{protocol:'file:',hostname:''},navigator:{},document:{documentElement:{},hidden:false,body:el(),getElementById:id=>{if(!elements.has(id))elements.set(id,el());return elements.get(id)},createElement:el,addEventListener(){}},addEventListener:(name,fn)=>(events[name]??=[]).push(fn),requestAnimationFrame:fn=>frames.push(fn),setTimeout(){},setInterval(){},Blob,URL:{createObjectURL:()=>'',revokeObjectURL(){}},confirm:()=>true};scope.ResizeObserver=class {observe(){} disconnect(){}};scope.window=scope;vm.createContext(scope);vm.runInContext(fs.readFileSync(__dirname+'/../src/prototype/app.js','utf8'),scope);
+const scope={PrototypeSkillReference:require('../src/prototype/skill-reference'),PrototypeCriticalExecutions:require('../src/prototype/critical-executions'),PrototypeCriticalLevels:require('../src/prototype/critical-levels'),PrototypeCriticalPartyNative:require('../src/prototype/critical-party-native'),PrototypeCriticalWorldNative:require('../src/prototype/critical-world-native'),PrototypeHeroPresentation:require('../src/prototype/hero-presentation'),PrototypeMenus:require('../src/prototype/menus'),PrototypeBuild:require('../src/prototype/build-info'),PrototypeInput:require('../src/prototype/input'),PrototypePersistence:require('../src/prototype/persistence'),PrototypePlatform:require('../src/prototype/platform'),PrototypeRuntime:require('../src/prototype/runtime'),PrototypeRenderer:require('../src/prototype/renderer'),PrototypeCombatVisuals:require('../src/prototype/combat-visuals'),Campaign:C,PrototypeAudio:A,PrototypeRules:R,PrototypeVisuals:{draw(){},roads(){},terrain(){},footpaths(){},bridges(){},height:()=>40},Sprint:{enabled:false,press(){},release(){},tick:()=>1},console,performance:{now:()=>0},innerWidth:1280,innerHeight:800,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},location:{protocol:'file:',hostname:''},navigator:{},document:{documentElement:{},hidden:false,body:el(),getElementById:id=>{if(!elements.has(id))elements.set(id,el());return elements.get(id)},createElement:el,addEventListener(){}},addEventListener:(name,fn)=>(events[name]??=[]).push(fn),requestAnimationFrame:fn=>frames.push(fn),clearTimeout(){},setTimeout(){},setInterval(){},Blob,URL:{createObjectURL:()=>'',revokeObjectURL(){}},confirm:()=>true};scope.ResizeObserver=class {observe(){} disconnect(){}};scope.window=scope;vm.createContext(scope);vm.runInContext(fs.readFileSync(__dirname+'/../src/prototype/app.js','utf8'),scope);
 // Current production intentionally starts on the title screen. Exercise its
 // actual Continue action and first-draw callback before presentation checks.
 scope.Prototype.renderer.draw = () => {};
@@ -21,6 +21,74 @@ const openJournal=()=>{scope.Prototype.closeMenu();elements.get('menu-button').c
 const keyboardBack=()=>{for(let n=0;n<12&&!elements.get('close-button').classList.contains('selected');n++)key('KeyS');assert(elements.get('close-button').classList.contains('selected'),'Back remains keyboard selectable after restoring a menu selection');key('KeyF');};
 
 const assert=require('node:assert/strict');
+if (process.argv.includes('--movement-only')) {
+  const c = scope.Prototype.game, canvas = elements.get('world');
+  scope.Prototype.closeMenu();
+  const hit = (pointerType, button, duration, drag = 0) => {
+    const event = { pointerType, button, pointerId: 77, clientX: 660, clientY: 500,
+      timeStamp: 100, isPrimary: true, preventDefault() {} };
+    canvas.onpointerdown(event);
+    if (drag) canvas.onpointermove({ ...event, clientX: event.clientX + drag });
+    canvas.onpointerup({ ...event, type: 'pointerup', timeStamp: 100 + duration });
+  };
+  let actor = null;
+  scope.Prototype.renderer.touchActor = () => actor;
+  for (const type of ['mouse', 'touch']) {
+    c.hero.order = null;
+    hit(type, 0, 349);
+    assert.equal(c.hero.order, null);
+    hit(type, 0, 350);
+    assert.equal(c.hero.order?.type, 'move');
+    c.hero.order = null;
+    hit(type, 0, 400, 24);
+    assert.equal(c.hero.order, null);
+  }
+  hit('mouse', 2, 18);
+  assert.equal(c.hero.order?.type, 'move');
+  c.hero.order = null;
+  actor = { kind: 'enemy', id: c.zone().enemies[0].id };
+  hit('mouse', 2, 18);
+  assert.equal(c.hero.order, null);
+  let lock;
+  c.lockTappedEnemy = (_, opts) => { lock = opts; return false; };
+  hit('mouse', 0, 20);
+  assert.equal(lock.approach, false);
+  hit('mouse', 0, 390);
+  assert.equal(lock.approach, true);
+  console.log('PASS mouse and touch ground holds, drag cancellation, selection and right click');
+  checkMap(c);
+  return;
+}
+function checkMap(c) {
+  scope.Prototype.closeMenu();
+  c.enter('vale');
+  const navigationTown = c.visibleNPCs().find((n) => n.kind === 'rest' && n.id === 'rest');
+  assert(navigationTown, 'the map has a current regional town');
+  Object.assign(c.hero, c.safe(navigationTown.x + 150, navigationTown.y + 120));
+  key('KeyZ');
+  const navigationOptions = elements.get('modal-description').querySelectorAll('button');
+  assert.equal(elements.get('modal-actions').children.length,0,'navigation requires a chosen destination');
+  assert(!elements.get('modal-description').textContent.includes('Transport:'), 'map omits obsolete regional text');
+  assert(!navigationOptions.some((b) => /^\d+, \d+/.test(b.title)), 'map omits raw coordinates');
+  const townOption = navigationOptions.find(b => b.title === c.definition().town);
+  assert(townOption, 'current live town appears on the map');
+  townOption.click();
+  elements.get('modal-actions').children.find(b => b.className === 'atlas-choice' &&
+    b.textContent.includes(c.definition().town))?.click();
+  assert(!elements.get('modal').hidden, 'selecting a map marker keeps the map open');
+  const navigate = elements.get('modal-actions').children.find(b=>b.textContent==='Navigate');assert(navigate&&!navigate.disabled);
+  const preview = c.navigationTarget;
+  c.navigationTarget = () => assert.fail('Navigate should reuse the displayed route');
+  navigate.click();
+  c.navigationTarget = preview;
+  assert(elements.get('modal').hidden, 'explicit navigation closes the map');
+  assert.equal(c.hero.order, null, 'Navigate leaves the player stationary');
+  assert(scope.Prototype.trackedWaypoint?.points.length > 0, 'Navigate displays the preview route');
+  scope.Prototype.closeMenu();
+  assert.equal(scope.Prototype.navigationState.autopilot, false);
+  scope.Prototype.cancelNavigation();
+  console.log('PASS map preview and passive navigation');
+}
 const announcementClock=scope.performance.now;
 let announcementNow=0;
 scope.performance.now=()=>announcementNow;
@@ -193,27 +261,7 @@ assert.equal(scope.Prototype.input.rebind('training','KeyB'),null,'tooltip fixtu
 assert(elements.get('talent-button').title.includes('press B'),'training tooltip follows the binding');
 c.hero.talentPoints=1;scope.Prototype.updateHUD();assert(elements.get('talent-button').title.includes('press B'),'unspent training tooltip follows the binding');
 console.log('PASS immediate keyboard/neutral-joystick takeover and rebound training tooltip');
-
-scope.Prototype.closeMenu();
-c.enter('vale');
-const navigationTown = c.visibleNPCs().find((n) => n.kind === 'rest' && n.id === 'rest');
-assert(navigationTown, 'the map has a current regional town');
-Object.assign(c.hero, c.safe(navigationTown.x + 150, navigationTown.y + 120));
-key('KeyZ');
-const navigationOptions = elements.get('modal-description').querySelectorAll('button');
-assert.equal(elements.get('modal-actions').children.length,0,'navigation requires a chosen destination');
-assert(!elements.get('modal-description').textContent.includes('Transport:'), 'map omits obsolete regional text');
-assert(!navigationOptions.some((b) => /^\d+, \d+/.test(b.title)), 'map omits raw coordinates');
-const townOption = navigationOptions.find(b => b.title === c.definition().town);
-assert(townOption, 'current live town appears on the map');
-townOption.click();
-assert(!elements.get('modal').hidden, 'selecting a map marker keeps the map open');
-const navigate = elements.get('modal-actions').children.find(b=>b.textContent==='Navigate');assert(navigate&&!navigate.disabled);
-navigate.click();
-assert(elements.get('modal').hidden, 'explicit navigation closes the map');
-assert.equal(c.hero.order?.type, 'move', 'navigation survives dialog input cleanup');
-assert(c.hero.path.length > 0, 'navigation has a real route after closing the map');
-scope.Prototype.closeMenu();
+checkMap(c);
 
 scope.Prototype.closeMenu();elements.get('menu-button').click();elements.get('modal-actions').children.find(b=>b.textContent==='Settings').click();assert(!elements.get('modal-actions').children.some(b=>/Pause play|Resume play/.test(b.textContent)),'the settings menu does not duplicate pause');scope.Prototype.closeMenu();
 
