@@ -1,5 +1,10 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 23 December 2026 — phone skill bars and feedback (#993 draft)
+
+Owner approved separate lower Normal and upper Charged skills, bottom-up recovery fills and a fixed short description panel above both rows. Use existing condition icons before their names at text scale. Tap release activates or queues the selected form; holding for one second inspects without activation. Keep full native preparation, shared/independent cooldowns, interruption/queue/target rules, adaptive visibility, desktop inputs and v4 saves. Scoped implementation and device acceptance are tracked in [#993](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/993); no merge or publication authorization.
+
+
 ## Leader Aura and armor · 20 December 2026
 
 [Draft #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) uses #965's native World probability of 20% and non-hero melee baseline of 0.75 seconds. Party starts at 10%. All four aura benefits coexist.

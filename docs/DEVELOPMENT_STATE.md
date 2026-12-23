@@ -2,7 +2,7 @@
 
 ## 23 December 2026 — Phone split skill bars · dev.337 draft
 
-Owner authorized separate upper Charged and lower Normal buttons in phone mode only. Preserve desktop tap/hold, native cooldown and preparation rules, progression, and saves. See [skill queue](SKILL_QUEUE_FORMS_DEV139.md) and [onboarding](NPE_ONBOARDING_20261214.md). Based on merged #992 at `f48f1422`. Draft [#993](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/993). Local focused Chromium, native onboarding, adaptive HUD, queue-grace and charge-interruption checks passed. WebKit, broad matrix and physical-device acceptance remain unverified. Not merged or published.
+Owner authorized separate upper Charged and lower Normal buttons in phone mode only, plus bottom-to-top recovery fill and a fixed one-second hold description panel with inline combat-condition glyphs. A short tap commits on release, with no added preparation delay; inspection never casts or queues the skill. Preserve desktop tap/hold, native cooldown and preparation rules, progression, and saves. See [skill queue](SKILL_QUEUE_FORMS_DEV139.md) and [onboarding](NPE_ONBOARDING_20261214.md). Based on merged #992 at `f48f1422`. Draft [#993](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/993). Local focused Chromium, native onboarding, adaptive HUD, queue-grace and charge-interruption checks passed. WebKit, broad matrix and physical-device acceptance remain unverified. Not merged or published.
 
 ## 23 December 2026 — Enemy healing and Skill Block playtest · dev.336 merged
 
@@ -449,7 +449,7 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.337 -->
-**Current code/build version:** `0.9.1+snapshot.dev.337` — phone split skill bars draft.
+**Current code/build version:** `0.9.1+snapshot.dev.337` — phone split skill bars and recovery/inspection feedback draft.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -476,7 +476,7 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
 | Source | **dev.337 draft** | Phone-only skill buttons on merged #992. |
-| Build/cache version | **`0.9.1+snapshot.dev.337`** — unpublished | Phone split skill bars. |
+| Build/cache version | **`0.9.1+snapshot.dev.337`** — unpublished | Phone split skill bars and recovery/inspection feedback. |
 | Focused automation | **Per revision** | See #993 for focused local evidence; gameplay CI is manual. |
 | GitHub Pages publication | **dev.334** | #968 at `9e8e8ab6` published on Pages. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |

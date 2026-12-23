@@ -819,7 +819,7 @@ body[data-experience='phone'][data-hud-style='adaptive'] .hud-concealed * {
 }
 body[data-experience='phone'][data-hud-style='adaptive']:not(.menu-open)[data-hud-pressure='quiet']
   #skills
-  > button:not(.charging):not(.skill-queued):not(.tutorial-highlight):not(:focus-visible) {
+  > button:not([data-skill-form]):not(.charging):not(.skill-queued):not(.tutorial-highlight):not(:focus-visible) {
   background: linear-gradient(155deg, #314b55ae, #1c303bb5);
   border-color: #8ca4a48c;
   box-shadow:
@@ -2115,14 +2115,6 @@ body[data-experience='phone'] #skills > button[data-skill-form='charged'].chargi
     0 0 0 2px #d0a64f66,
     0 0 16px #d8aa4555;
 }
-body[data-experience='phone'][data-hud-style='adaptive']:not(.menu-open)[data-hud-pressure='quiet']
-  #skills
-  > button[data-skill-form='charged']:not(.charging):not(.skill-queued):not(
-    .tutorial-highlight
-  ):not(:focus-visible) {
-  background: linear-gradient(155deg, #63523aae, #393126b5);
-  border-color: #d8b76d8c;
-}
 body[data-experience='phone'] #skills #quick-items {
   grid-row: 3;
 }
@@ -2159,4 +2151,91 @@ body[data-experience='phone'] #skills #quick-items {
   body[data-experience='phone'][data-phone-layout='left-hand'] #squad-button {
     bottom: calc(164px + var(--phone-safe-bottom, env(safe-area-inset-bottom)));
   }
+}
+
+/* Native recovery fills each phone rectangle from its bottom edge. Preparation
+   keeps its existing distinctive outline and percentage, rather than using
+   the cooldown fill as a second preparation meter. */
+body[data-experience='phone'] #skills > button[data-skill-form] {
+  --skill-fill-color: #4b7968;
+  --skill-empty-color: #1c302b;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+body[data-experience='phone'] #skills > button[data-skill-form='charged'] {
+  --skill-fill-color: #92733a;
+  --skill-empty-color: #30291e;
+}
+body[data-experience='phone'] #skills > button[data-skill-form]:not(.charging),
+body[data-experience='phone'][data-hud-style='adaptive']:not(.menu-open)[data-hud-pressure='quiet']
+  #skills > button[data-skill-form]:not(.charging) {
+  background: linear-gradient(
+    to top,
+    var(--skill-fill-color) 0 var(--skill-refill, 100%),
+    var(--skill-empty-color) var(--skill-refill, 100%) 100%
+  );
+  text-shadow: 0 1px 2px #0c1813;
+}
+body[data-experience='phone'] #skills > button[data-skill-form]:not(.skill-ready) small {
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+body[data-experience='phone'] #skills > button[data-skill-form].skill-inspected {
+  opacity: 1 !important;
+  outline: 1px solid #fff0c6;
+  outline-offset: -2px;
+}
+body[data-experience='phone'] #phone-skill-description {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 7px);
+  right: 0;
+  box-sizing: border-box;
+  width: min(
+    304px,
+    calc(
+      100vw - max(8px, var(--phone-safe-left, env(safe-area-inset-left))) -
+        max(8px, var(--phone-safe-right, env(safe-area-inset-right)))
+    )
+  );
+  padding: 8px 10px;
+  background: #20291f;
+  border: 1px solid #91b4a0;
+  border-radius: 6px;
+  box-shadow: 0 3px 12px #07120ca8;
+  color: #eceddb;
+  font-size: 12px;
+  line-height: 1.35;
+  pointer-events: none;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+body[data-experience='phone'] #phone-skill-description[data-skill-form='charged'] {
+  border-color: #d8b76d;
+}
+body[data-experience='phone'] #phone-skill-description > strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 13px;
+  color: #c3e3d1;
+}
+body[data-experience='phone'] #phone-skill-description[data-skill-form='charged'] > strong {
+  color: #ffe3a0;
+}
+body[data-experience='phone'][data-phone-layout='left-hand'] #phone-skill-description {
+  right: auto;
+  left: 0;
+}
+body[data-experience='phone'] .phone-skill-condition {
+  white-space: nowrap;
+}
+body[data-experience='phone'] .phone-skill-condition > canvas {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 0.18em;
+  vertical-align: -0.2em;
+  pointer-events: none;
 }

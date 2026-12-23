@@ -66,6 +66,13 @@ const server = http.createServer((req, res) => {
     await page.touchscreen.tap(pos.x, pos.y);
     await page.waitForFunction((id) => Prototype.game.hero.order?.tapNPC === id, pos.id, {
       timeout: 4000,
+    }).catch(async (error) => {
+      console.error('NPC contact diagnostic', pos, errors, await page.evaluate(() => ({
+        order: Prototype.game.hero.order, hero: [Prototype.game.hero.x, Prototype.game.hero.y],
+        modal: document.querySelector('#modal').hidden, emergency: Prototype.frameSkip.emergency,
+        paused: Prototype.paused, started: Prototype.started,
+      })));
+      throw error;
     });
     await page.waitForFunction(() => !document.querySelector('#modal').hidden, null, {
       timeout: 8000,
@@ -233,7 +240,7 @@ const server = http.createServer((req, res) => {
       [true, false],
     );
 
-    // A sustained touch to the normal button never upgrades it to Charged.
+    // A subsecond touch remains uncommitted until release, and never upgrades to Charged.
     await reset('mage', 1);
     const box = await page.locator('#skill-2').boundingBox();
     const cdp = await page.context().newCDPSession(page);
@@ -242,6 +249,7 @@ const server = http.createServer((req, res) => {
       touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 7 }],
     });
     await step(0.7);
+    assert.equal((await state()).queue.length, 0, 'down alone is not activation');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     assert.deepEqual(
       (await state()).queue.map((q) => q.charged),
@@ -253,6 +261,98 @@ const server = http.createServer((req, res) => {
       [false],
     );
     await cdp.detach();
+
+    // Recovery fill follows the native clock for each form. The actual cast
+    // starts at zero, half recovery at 50%, and readiness at the full rectangle.
+    await reset('mage', 0);
+    await tap(2);
+    const fill = (charged = false, slot = 2) =>
+      page.locator('#' + (charged ? 'charged-skill-' : 'skill-') + slot).getAttribute('data-cooldown-fill');
+    assert.equal(await fill(), '0.0%');
+    assert.equal(await fill(true), '100.0%');
+    const full = await page.evaluate(() => Prototype.game.skillCooldown(2));
+    await step(full / 2);
+    assert.equal(await fill(), '50.0%');
+    assert.equal(await fill(true), '100.0%');
+    await step(full / 2);
+    assert.equal(await fill(), '100.0%');
+
+    const inspectSession = await page.context().newCDPSession(page);
+    const contact = async (slot, charged = false) => {
+      const loc = page.locator('#' + (charged ? 'charged-skill-' : 'skill-') + slot);
+      const b = await loc.boundingBox();
+      const point = { x: b.x + b.width / 2, y: b.y + b.height / 2, id: 11 };
+      await inspectSession.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+      return point;
+    };
+    const endContact = (type = 'touchEnd') =>
+      inspectSession.send('Input.dispatchTouchEvent', { type, touchPoints: [] });
+    const panel = page.locator('#phone-skill-description');
+    const inspect = async (slot, charged, expected, conditions) => {
+      const prior = await state();
+      await contact(slot, charged);
+      await panel.waitFor({ state: 'visible', timeout: 3000 });
+      assert.match(await panel.locator('strong').textContent(), expected);
+      for (const condition of conditions) {
+        const icon = panel.locator('canvas[data-condition="' + condition + '"]').first();
+        assert(await icon.isVisible(), condition);
+        assert(await icon.evaluate(el => {
+          const style = getComputedStyle(el), parent = el.parentElement;
+          const font = parseFloat(getComputedStyle(parent).fontSize);
+          const data = el.getContext('2d').getImageData(0,0,32,32).data;
+          return el.nextSibling.nodeType === Node.TEXT_NODE &&
+            parseFloat(style.width) >= font && parseFloat(style.width) <= font*1.3 &&
+            data.some((v,i) => i % 4 === 3 && v > 0);
+        }), 'existing combat glyph precedes status text at font scale');
+      }
+      const layout = await page.evaluate(() => {
+        const panel = document.querySelector('#phone-skill-description').getBoundingClientRect();
+        const row = document.querySelector('#charged-skill-1').getBoundingClientRect();
+        return { panel: panel.toJSON(), row: row.toJSON() };
+      });
+      assert(layout.panel.bottom <= layout.row.top && layout.panel.left >= 0 &&
+        layout.panel.right <= (await page.viewportSize()).width, JSON.stringify(layout));
+      await endContact();
+      const after = await state();
+      assert.deepEqual(after.casts, prior.casts);
+      assert.deepEqual(after.queue, prior.queue);
+      assert.deepEqual(after.charge, prior.charge);
+      assert(await panel.isVisible(), 'briefly remains after release');
+      return layout.panel;
+    };
+    await reset('mage', 0);
+    const normalPanel = await inspect(2, false, /Frost Bolt/, ['slow']);
+    // A cooling skill can be inspected too, without a queued request.
+    await reset('mage', 2);
+    const chargedPanel = await inspect(2, true, /Frost Burst/, ['slow']);
+    assert.equal(chargedPanel.x, normalPanel.x);
+    assert.equal(chargedPanel.bottom, normalPanel.bottom);
+    await page.screenshot({ path: path.join(root, 'test-artifacts', 'phone-skill-feedback.png') });
+    await reset('mage', 0);
+    await inspect(3, true, /Silence Field/, ['silence']);
+    await reset('paladin', 0);
+    await inspect(2, false, /Sundering Strike/, ['weaken']);
+    await reset('rogue', 0);
+    await inspect(2, true, /Can.t Dance/, ['dizzy']);
+
+    // Drag/cancel and menu transitions never complete an orphaned tap.
+    await reset('mage', 0);
+    const dragged = await contact(2, true);
+    await inspectSession.send('Input.dispatchTouchEvent', {
+      type: 'touchMove', touchPoints: [{ ...dragged, x: dragged.x + 40 }],
+    });
+    await endContact();
+    assert.equal((await state()).charge, null);
+    await contact(2);
+    await endContact('touchCancel');
+    assert.equal((await state()).casts.length, 0);
+    await contact(2, true);
+    await page.evaluate(() => { Prototype.openMenu('Inspection cancellation', '', []); Prototype.closeMenu(); });
+    await endContact();
+    assert.equal((await state()).charge, null);
+    assert.equal((await state()).queue.length, 0);
+    assert(await panel.isHidden());
+    await inspectSession.detach();
 
     // Even a hit before the old selection threshold can interrupt phone preparation.
     await reset('mage', 0);
@@ -381,8 +481,17 @@ const server = http.createServer((req, res) => {
     await reset('mage', 0);
     assert((await page.locator('#charged-skill-2').getAttribute('aria-label')).includes('Cargada'));
     assert((await page.locator('#skill-2').getAttribute('aria-label')).includes('Normal'));
+    const spanish = await page.locator('#charged-skill-2').boundingBox();
+    await page.mouse.move(spanish.x + spanish.width / 2, spanish.y + spanish.height / 2);
+    await page.mouse.down();
+    await panel.waitFor({ state: 'visible', timeout: 3000 });
+    assert.match(await panel.textContent(), /Escarcha|Ralent|lentitud/i);
+    assert(await panel.locator('canvas[data-condition="slow"]').isVisible());
+    await page.mouse.up();
+    assert.equal((await state()).casts.length, 0);
     await page.evaluate(() => Prototype.platform.select('desktop'));
     assert.equal(await page.locator('#charged-skill-1').count(), 0);
+    assert.equal(await panel.count(), 0);
     await reset('mage', 0);
     await page.keyboard.down('k');
     await step(0.36);
@@ -396,7 +505,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('#charged-skill-1').count(), 1);
     assert.deepEqual(errors, []);
     console.log(
-      'PASS explicit phone forms: immediate input, full charge preparation, mixed order, interruption, four classes, portrait/landscape and desktop gesture.',
+      'PASS explicit phone forms: tap release, native cooldown fill, long-press inspection, bilingual glyphs, cancellation, full preparation, mixed queue, four classes, layouts and desktop gesture.',
     );
   } finally {
     if (browser) await browser.close();

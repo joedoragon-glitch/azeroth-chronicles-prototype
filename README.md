@@ -59,6 +59,7 @@ On desktop, a prompt shows the current **Interact** key and the nearby NPC, obje
 | Skills 1–5 | J / K / L / U / I | Lower skill bar |
 | Skills 6–8 | Space / O / N | Lower skill bar |
 | Charged skill | Hold at least 0.35 seconds and release | Tap the matching upper button; preparation finishes automatically |
+| Quick skill description | Skill Journal (X) | Hold either skill button for one second; no cast |
 | Change target | E | Target button |
 | Recall companions | Backtick key (or Q with default bindings) | Recall button |
 | Squad doctrine | Tab (when available) | Contextual Squad button |
@@ -66,7 +67,7 @@ On desktop, a prompt shows the current **Interact** key and the nearby NPC, obje
 | Map / talents / skill reference | Z / C / X | Adventure menu |
 | Pause / help / back | P (or V) / G / Esc | Menu |
 
-**Adaptive phone controls in dev.317.** Tap the hero panel to open Adventure. Learned skills appear at the first combat lesson, fade during quiet exploration and hide in town. Entering town cancels prepared and queued hero skills. Use the floating joystick on the left in the field to reveal Recall, Target and eligible Squad controls while held and for four seconds after release. The Captain’s practice keeps Recall accessible. The eight skills use the lower grid. Automatic healing and Interact work independently of the joystick. In menus, tap an option directly or swipe to scroll. Tap Back to return. Existing controls migrate to Adaptive and Floating. Classic HUD remains selectable.
+**Adaptive phone controls in dev.317.** Tap the hero panel to open Adventure. Learned skills appear at the first combat lesson, fade during quiet exploration and hide in town. Entering town cancels prepared and queued hero skills. Use the floating joystick on the left in the field to reveal Recall, Target and eligible Squad controls while held and for four seconds after release. The Captain’s practice keeps Recall accessible. The lower row contains normal skills and the upper row contains charged skills in the phone skill-bar draft. Each button refills from bottom to top during its own recovery; the numerical countdown remains. Hold a button for one second for a short description with familiar combat-condition icons. Release a quick tap to cast or queue the selected form. Automatic healing and Interact work independently of the joystick. In menus, tap an option directly or swipe to scroll. Tap Back to return. Existing controls migrate to Adaptive and Floating. Classic HUD remains selectable.
 
 Tap **Target** to cycle eligible enemies; hold it for roughly **0.55 seconds** to lock the current target for the encounter. **Recall** is a five-second defensive regroup: the button shows ON and remaining seconds; press it again to cancel. Both automatic and manually activated hero attacks leave Recall alone. The five seconds count active game time, so pausing does not consume them. Companion labor cannot be newly assigned during the brief Recall hold. Menu selection follows the movement keys; F, Enter or Space confirms. Skills can be queued while cooling down. The Classic number-key preset and a mirrored left-hand preset are available in Controls.
 

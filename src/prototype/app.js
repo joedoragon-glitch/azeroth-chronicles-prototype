@@ -1633,8 +1633,8 @@
       'Intercepción del halcón: intercepta automáticamente una retirada válida cuando está lista. Pulsa la barra superior para lanzarla manualmente.',
     'Basic attacks are automatic. Tap the lower bar for normal skills and the upper bar for charged skills. Preparation finishes automatically.':
       'Los ataques básicos son automáticos. Pulsa la barra inferior para habilidades normales y la superior para las cargadas. La preparación termina automáticamente.',
-    'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. Tap either skill during recovery to queue it. A strong hit can interrupt preparation.':
-      'Las formas mejoradas comparten recuperación: la cargada inicia ambos tiempos. Las formas tácticas distintas se recuperan por separado. Consulta el diario y la descripción del botón. Pulsa cualquiera de las dos habilidades durante la recuperación para ponerla en cola. Un golpe fuerte puede interrumpir la preparación.',
+    'The buttons fill as your skills recover. Tap a recovering skill to queue it. Hold any skill for one second to read its description without casting. Some forms share recovery. A strong hit can interrupt preparation.':
+      'Los botones se llenan a medida que se recuperan tus habilidades. Pulsa una habilidad en recuperación para ponerla en cola. Mantén pulsada cualquier habilidad durante un segundo para leer su descripción sin usarla. Algunas formas comparten recuperación. Un golpe fuerte puede interrumpir la preparación.',
     'Automatic Skill 1 basics attack independently. Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.':
       'Los ataques básicos automáticos de la habilidad 1 funcionan aparte. Toca para normal. Mantén al menos 0,35 s y suelta para cargada; la preparación termina automáticamente.',
     'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.':
@@ -2148,6 +2148,10 @@
     paused = false,
     charge = null,
     queuedCharges = PrototypeInput.createSkillQueue(),
+    phoneSkillContacts = new Map(),
+    phoneSkillPanel = null,
+    phoneSkillInspection = null,
+    phoneSkillDismissTimer = null,
     queueIdleSince = null,
     nextCombatCheck = 0,
     chargeClockGame = null,
@@ -3597,6 +3601,7 @@
     townOwner = game;
     insideTown = town;
     if (entering) {
+      clearPhoneSkillContacts();
       clearHeroQueue();
       if (game.hero.order?.type === 'skill-approach') {
         game.hero.order = null;
@@ -3952,8 +3957,8 @@
           'Using skills',
           explain(
             'Using skills',
-            (platform.mode === 'phone' ? 'Tap the lower bar for normal skills and the upper bar for charged skills. ' : 'Tap for normal; hold at least 0.35s and release for charged. ') + 'Preparation finishes automatically; powerful skills take longer. Upgraded forms share recovery; distinct tactical forms recover separately. Automatic Skill 1 basics continue separately. See the Skill journal.',
-            (platform.mode === 'phone' ? 'Pulsa la barra inferior para habilidades normales y la superior para las cargadas. ' : 'Toca para normal; mantén al menos 0,35 s y suelta para cargada. ') + 'La preparación termina automáticamente; las habilidades poderosas tardan más. Las formas mejoradas comparten recuperación; las formas tácticas distintas se recuperan por separado. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
+            (platform.mode === 'phone' ? 'Tap the lower bar for normal skills and the upper bar for charged skills. The buttons refill as they recover. Hold a button for one second to read what the skill does, without casting it. ' : 'Tap for normal; hold at least 0.35s and release for charged. ') + 'Preparation finishes automatically; powerful skills take longer. Upgraded forms share recovery; distinct tactical forms recover separately. Automatic Skill 1 basics continue separately. See the Skill journal.',
+            (platform.mode === 'phone' ? 'Pulsa la barra inferior para habilidades normales y la superior para las cargadas. Los botones se llenan a medida que se recuperan. Mantén pulsado un botón un segundo para consultar la habilidad sin usarla. ' : 'Toca para normal; mantén al menos 0,35 s y suelta para cargada. ') + 'La preparación termina automáticamente; las habilidades poderosas tardan más. Las formas mejoradas comparten recuperación; las formas tácticas distintas se recuperan por separado. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
           ),
         ),
         action(
@@ -4186,6 +4191,7 @@
     control.setAttribute('aria-hidden', invisible ? 'true' : 'false');
   }
   function clearInput(preserveNavigation = true) {
+    clearPhoneSkillContacts();
     syncPartyChargeClock();
     if (typeof Sprint !== 'undefined') Sprint.release();
     // Releasing physical buttons is distinct from discarding accepted commands.
@@ -10417,7 +10423,7 @@
     return true;
   }
   // Phone buttons select the form explicitly; desktop continues using beginCharge/releaseCharge.
-  // There is no extra hold threshold or preparation clock for an explicit request.
+  // The confirmed tap has no added preparation threshold or parallel combat clock.
   function pressPhoneSkill(slot, charged) {
     syncTownEntry();
     if (!activePlay() || !game.hero.skills[slot - 1] || game.peace) return false;
@@ -10791,37 +10797,220 @@
     charge = null;
     if (started) updateHUD();
   }
+  // A phone contact is an uncommitted gesture until release. The wall clock
+  // only distinguishes inspection from tap; native preparation and queues
+  // still run on the existing active-play clock after a confirmed tap.
+  const phoneSkillInspectMs = 1000;
+  function phoneSkillContactValid(contact) {
+    const { button, slot, owner, unit, zone, deaths, visit } = contact;
+    return platform.mode === 'phone' && activePlay() &&
+      game === owner && game.hero === unit && game.zoneId === zone &&
+      game.noticeVisit === visit && game.s.statistics.deaths === deaths &&
+      game.hero.hp > 0 && !!game.hero.skills[slot - 1] &&
+      button.isConnected !== false &&
+      !button.classList.contains('hud-concealed') &&
+      !button.classList.contains('npe-charm-concealed');
+  }
+  function dismissPhoneSkillDescription() {
+    clearTimeout(phoneSkillDismissTimer);
+    phoneSkillDismissTimer = null;
+    phoneSkillInspection?.button.classList.remove('skill-inspected');
+    phoneSkillInspection = null;
+    if (phoneSkillPanel) phoneSkillPanel.root.hidden = true;
+  }
+  function cancelPhoneSkillContact(contact) {
+    clearTimeout(contact.timer);
+    phoneSkillContacts.delete(contact.pointerId);
+    if (phoneSkillInspection === contact) dismissPhoneSkillDescription();
+  }
+  function clearPhoneSkillContacts() {
+    for (const contact of phoneSkillContacts.values()) cancelPhoneSkillContact(contact);
+    dismissPhoneSkillDescription();
+  }
+  function phoneSkillSummary(card, slot, charged) {
+    const text = charged ? card.charge : card.tap;
+    // Reuse the journal's currently implemented descriptions, not a second
+    // rank/balance catalog. These wording-only adaptations name otherwise
+    // implicit conditions and clarify the active Waterball variant.
+    const practical = {
+      'Hit one foe to reduce its damage and outgoing healing': [
+        'Hit one enemy and inflict Weaken, reducing its damage and outgoing healing.',
+        'Golpea a un enemigo y causa Debilitamiento: reduce el daño que inflige y la curación que proporciona.',
+      ],
+      'Dodgeable holy shot: hit + draw attention': [
+        'Fire a dodgeable holy shot and inflict Taunt to draw the enemy’s attention.',
+        'Dispara un proyectil sagrado esquivable y causa Provocación para atraer la atención del enemigo.',
+      ],
+      'Silence Field: block nearby special skills': [
+        'Inflict Silence on nearby enemies. They can still use basic attacks.',
+        'Causa Silencio a los enemigos cercanos. Aún pueden usar ataques básicos.',
+      ],
+      'Move faster': ['Gain Haste and move faster.', 'Gana Celeridad para moverte más rápido.'],
+      'Enemies lose health over time and receive less healing. The Rogue and nearby companions regain health and receive more healing.': [
+        'Inflict Wither on enemies. You and nearby companions regain health and receive more healing.',
+        'Causa Marchitamiento a los enemigos. Tú y tus compañeros cercanos recuperan vida y reciben más curación.',
+      ],
+    }[text];
+    if (game.hero.class === 'mage' && slot === 7 && game.activeWaterball?.())
+      return language === 'es'
+        ? 'Los chorros de agua saltan entre enemigos y causan Mareo cuando alcanzan a uno.'
+        : 'Water jets jump between enemies and inflict Dizzy on contact.';
+    if (practical) return practical[language === 'es' ? 1 : 0];
+    const localized = tr(text);
+    // Charged cards often repeat the form's name as a colon prefix.
+    const summary = charged && text.includes(':') && localized.includes(':')
+      ? localized.slice(localized.indexOf(':') + 1).trim() : localized;
+    return summary.charAt(0).toUpperCase() + summary.slice(1);
+  }
+  // Inline icons are the exact combat-overlay motifs, rasterized only while
+  // opening a description. No new game assets or per-frame canvas rendering.
+  const phoneConditionWords = [
+    ['slow', /\b(?:slow(?:s|ed|ing)?|ralentizaci[oó]n|ralentiza(?:n|r|dos?)?|lentitud)\b/giu],
+    ['dizzy', /\b(?:dizzy|mareo)\b/giu],
+    ['concussion', /\b(?:concussion|conmoci[oó]n(?:es)?)\b/giu],
+    ['silence', /\b(?:silenc(?:e[sd]?|ing|io|ia(?:dos?|das?|r|n)?))\b/giu],
+    ['wither', /\b(?:wither(?:ed|s|ing)?|marchitamiento)\b/giu],
+    ['weaken', /\b(?:weaken(?:s|ed|ing)?|debilitamiento|debilita(?:r|n|dos?)?)\b/giu],
+    ['fracture', /\b(?:vulnerability|vulnerabilidad|fracture|fractura)\b/giu],
+    ['taunt', /\b(?:taunt(?:s|ed|ing)?|provocaci[oó]n)\b/giu],
+    ['haste', /\b(?:haste|celeridad)\b/giu],
+    ['ward', /\b(?:wards?|barreras?)\b/giu],
+  ];
+  function writePhoneSkillDescription(body, description) {
+    body.replaceChildren();
+    const matches = phoneConditionWords.flatMap(([condition, pattern]) =>
+      [...description.matchAll(pattern)].map((m) => ({ condition, index: m.index, text: m[0] })),
+    ).sort((a, b) => a.index - b.index);
+    let cursor = 0;
+    for (const match of matches) {
+      if (match.index < cursor) continue;
+      body.append(description.slice(cursor, match.index));
+      const term = document.createElement('span');
+      term.className = 'phone-skill-condition';
+      const icon = document.createElement('canvas');
+      icon.width = icon.height = 32;
+      icon.dataset.condition = match.condition;
+      icon.setAttribute('aria-hidden', 'true');
+      PrototypeHeroPresentation.conditionIcon(icon.getContext('2d'), match.condition);
+      term.append(icon, match.text);
+      body.append(term);
+      cursor = match.index + match.text.length;
+    }
+    body.append(description.slice(cursor));
+  }
+  function showPhoneSkillDescription(contact) {
+    if (!phoneSkillPanel || !phoneSkillContactValid(contact)) return;
+    const { slot, charged, button } = contact;
+    const card = PrototypeSkillReference.card(game, slot);
+    if (!card) return;
+    const profile = PrototypeHeroPresentation.profile({
+      class: game.hero.class, slot, charged,
+      water: game.hero.class === 'mage' && slot === 7 && !!game.activeWaterball?.(),
+    });
+    dismissPhoneSkillDescription();
+    phoneSkillInspection = contact;
+    phoneSkillPanel.root.dataset.skillForm = charged ? 'charged' : 'normal';
+    phoneSkillPanel.title.textContent = tr(profile?.name || card.name);
+    writePhoneSkillDescription(phoneSkillPanel.body, phoneSkillSummary(card, slot, charged));
+    phoneSkillPanel.root.hidden = false;
+    button.classList.add('skill-inspected');
+  }
+  function inspectPhoneSkillContact(contact) {
+    if (phoneSkillContacts.get(contact.pointerId) !== contact) return;
+    if (!phoneSkillContactValid(contact)) return cancelPhoneSkillContact(contact);
+    contact.inspected = true;
+    showPhoneSkillDescription(contact);
+  }
+  function updatePhoneSkillInspection() {
+    for (const contact of phoneSkillContacts.values()) {
+      if (!phoneSkillContactValid(contact)) cancelPhoneSkillContact(contact);
+    }
+    if (phoneSkillInspection && !phoneSkillContactValid(phoneSkillInspection))
+      dismissPhoneSkillDescription();
+  }
   function bindPhoneSkill(button, slot, charged) {
     let pointerActivation = false;
     button.onpointerdown = (e) => {
       if (e.button > 0) return;
       e.preventDefault();
       pointerActivation = true;
+      syncTownEntry();
       audio.unlock();
+      const contact = {
+        button, slot, charged, pointerId: e.pointerId ?? null,
+        owner: game, unit: game.hero, zone: game.zoneId,
+        deaths: game.s.statistics.deaths, visit: game.noticeVisit,
+        started: performance.now(), x: e.clientX, y: e.clientY,
+        inspected: false, timer: null,
+      };
+      if (!phoneSkillContactValid(contact) || phoneSkillContacts.has(contact.pointerId)) return;
+      dismissPhoneSkillDescription();
+      phoneSkillContacts.set(contact.pointerId, contact);
+      if (e.pointerId != null) button.setPointerCapture?.(e.pointerId);
+      contact.timer = setTimeout(() => inspectPhoneSkillContact(contact), phoneSkillInspectMs);
+    };
+    const matching = (e) => {
+      const contact = phoneSkillContacts.get(e.pointerId ?? null);
+      return contact?.button === button ? contact : null;
+    };
+    button.onpointermove = (e) => {
+      const contact = matching(e);
+      if (contact && Math.hypot(e.clientX - contact.x, e.clientY - contact.y) > 18)
+        cancelPhoneSkillContact(contact);
+    };
+    button.onpointerup = (e) => {
+      syncTownEntry();
+      const contact = matching(e);
+      if (!contact) return;
+      if (!phoneSkillContactValid(contact)) return cancelPhoneSkillContact(contact);
+      if (Math.hypot(e.clientX - contact.x, e.clientY - contact.y) > 18)
+        return cancelPhoneSkillContact(contact);
+      // A delayed timer must never turn a long press into a cast.
+      if (performance.now() - contact.started >= phoneSkillInspectMs && !contact.inspected)
+        inspectPhoneSkillContact(contact);
+      clearTimeout(contact.timer);
+      phoneSkillContacts.delete(contact.pointerId);
+      if (contact.inspected) {
+        if (phoneSkillInspection === contact)
+          phoneSkillDismissTimer = setTimeout(dismissPhoneSkillDescription, 3000);
+        return;
+      }
+      dismissPhoneSkillDescription();
       pressPhoneSkill(slot, charged);
     };
-    // Keyboard/accessibility activation has no pointer contact; avoid double
-    // activation from the click synthesized after a physical touch.
-    button.onpointercancel = () => {
-      pointerActivation = false;
+    button.onpointercancel = button.onlostpointercapture = (e) => {
+      const contact = matching(e);
+      if (contact) cancelPhoneSkillContact(contact);
     };
-    button.onkeydown = () => {
-      pointerActivation = false;
-    };
+    button.oncontextmenu = (e) => e.preventDefault();
+    button.onkeydown = () => { pointerActivation = false; };
     button.onclick = (e) => {
-      const physical =
-        pointerActivation ||
-        e.detail !== 0 ||
-        !!e.pointerType ||
+      const physical = pointerActivation || e.detail > 0 || !!e.pointerType ||
         !!e.sourceCapabilities?.firesTouchEvents;
       pointerActivation = false;
       if (physical) return;
+      dismissPhoneSkillDescription();
       audio.unlock();
       pressPhoneSkill(slot, charged);
     };
   }
+  document.addEventListener('pointerdown', (e) => {
+    if (phoneSkillInspection && !e.target?.closest?.('#skills > button[data-skill-form]'))
+      dismissPhoneSkillDescription();
+  }, true);
   function buildSkillButtons() {
     const host = $('skills');
+    if (platform.mode === 'phone' && !phoneSkillPanel) {
+      const root = document.createElement('section');
+      root.id = 'phone-skill-description';
+      root.hidden = true;
+      root.setAttribute('role', 'status');
+      root.setAttribute('aria-live', 'polite');
+      const title = document.createElement('strong'), body = document.createElement('div');
+      root.append(title, body);
+      host.append(root);
+      phoneSkillPanel = { root, title, body };
+    }
     const quick = manaEnabled ? $('quick-items') : null;
     const append = (el) =>
       quick && host.contains?.(quick) ? host.insertBefore(el, quick) : host.append(el);
@@ -11876,6 +12065,34 @@
       hudMarkup.set(id, html);
     }
   }
+  function updatePhoneCooldownFill(button, slot, charged, wait, recovery) {
+    const remaining = Math.max(wait, recovery), h = game.hero, i = slot - 1;
+    let source = charged ? 'hold' : 'tap';
+    if (charged && !game.independentSkillForms(slot)) {
+      const critical = h.controlRolls?.['hold' + i]?.critical;
+      const hold = Math.max(0, (h.chargedCd?.[i] || 0) -
+        (critical && !game.concussionActive(h) ? h.dizzyDebt?.['hold' + i] || 0 : 0));
+      if (wait > hold) source = 'tap';
+    }
+    if (recovery > wait) source = 'interruption';
+    const base = source === 'interruption'
+      ? Campaign.rules.chargedSkills.interrupt.recoverySeconds
+      : game.skillCooldown(slot, source === 'hold');
+    const previous = button.phoneCooldownFill;
+    const continuing = remaining > 0 && previous?.owner === game && previous.unit === h &&
+      previous.source === source && remaining <= previous.remaining;
+    // Keep any already-observed longer recovery (e.g. Dizzy debt) as the
+    // denominator as it drains. No independent countdown or saved state.
+    const span = Math.max(remaining, Number.isFinite(base) ? base : 0,
+      continuing ? previous.span : 0);
+    button.phoneCooldownFill = { owner: game, unit: h, source, span, remaining };
+    const fill = remaining > 0 && span > 0 ? Math.max(0, 1 - remaining / span) : 1;
+    const value = (fill * 100).toFixed(1) + '%';
+    if (button.dataset.cooldownFill !== value) {
+      button.dataset.cooldownFill = value;
+      button.style.setProperty?.('--skill-refill', value);
+    }
+  }
   function updatePhoneSkill(slot, charged) {
     const h = game.hero,
       i = slot - 1,
@@ -11891,6 +12108,7 @@
       isReady = !!rank && game.skillReady(slot, charged) && recovery <= 0 && !cast && !backlog.length,
       form = language === 'es' ? (charged ? 'Cargada' : 'Normal') : charged ? 'Charged' : 'Normal';
     b.disabled = false;
+    updatePhoneCooldownFill(b, slot, charged, wait, recovery);
     b.classList.toggle('locked', !rank);
     b.classList.toggle('charging', !!cast);
     b.classList.toggle('skill-ready', isReady);
@@ -11967,7 +12185,7 @@
         : '') +
       (remaining > 0 ? ' · ' + cooldownText(remaining) + 's' : '') +
       (backlog.length ? ' · ' + backlog.length + (language === 'es' ? ' en cola' : ' queued') : '');
-    b.title = title;
+    b.removeAttribute('title');
     b.setAttribute('aria-label', title);
     const short = (en, es) => (language === 'es' ? es : en);
     b.querySelector('small').textContent = cast
@@ -12527,6 +12745,7 @@
     } else adaptiveHudState = null;
     cancelNavigationButton.textContent = tr('Cancel navigation');
     cancelNavigationButton.setAttribute('aria-label', tr('Cancel navigation'));
+    if (platform.mode === 'phone') updatePhoneSkillInspection();
     updateCriticalNotice();
     renderNpeHint(lesson);
   }
@@ -13130,6 +13349,8 @@
   }
   platform.onChange(() => {
     clearInput();
+    phoneSkillPanel?.root.remove();
+    phoneSkillPanel = null;
     for (let slot = 1; slot <= 8; slot++) {
       $('skill-' + slot)?.remove();
       $('charged-skill-' + slot)?.remove();

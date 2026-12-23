@@ -223,8 +223,9 @@ for (const language of ['en', 'es']) {
     assert(status.textContent.includes(language === 'es' ? 'automáticos' : 'automatic'));
     assert(status.textContent.includes(language === 'es' ? 'cargada' : 'charge'));
     firstSkill.onpointerdown(press);
-    assert(has(g, 'manualInput'), 'actual first contact remembered');
-    assert(!skill.classList.contains('npe-highlight'), 'first contact removes the highlight');
+    firstSkill.onpointerup(press);
+    assert(has(g, 'manualInput'), 'actual first tap remembered');
+    assert(!skill.classList.contains('npe-highlight'), 'first tap removes the highlight');
     if (charged) {
       for (let i = 0; i < 40 && !g.hero.order; i++) step();
     }
@@ -243,6 +244,7 @@ for (const language of ['en', 'es']) {
       assert.equal(g.hero.cd[0], 0, 'Hawk leaves Rapid Arrows ready');
       assert(!status.textContent.includes(language === 'es' ? 'encolar' : 'queue'));
       skill.onpointerdown(press);
+      skill.onpointerup(press);
       step(0.05);
       for (let i = 0; i < 100 && !g.hero.cd[0]; i++) step();
     }
@@ -271,6 +273,7 @@ for (const language of ['en', 'es']) {
       return emit(type, data);
     };
     skill.onpointerdown(press);
+    skill.onpointerup(press);
     step(0.05);
     assert(has(g, 'queued'), 'accepted queue input demonstrates the lesson');
     assert(api.queuedChargePresentation().some((request) => request.slot === 1));
