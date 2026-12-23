@@ -6404,7 +6404,7 @@
       this.follow(
         e,
         state.destination,
-        (e.type === 'boss' ? 145 : 175) * 1.5 * this.mountedMovementFactor(e) * this.nightTempo(),
+        this.tacticalWithdrawalSpeed(e),
         dt,
         55,
       );
@@ -6754,7 +6754,7 @@
         this.move(
           e,
           away,
-          (e.type === 'boss' ? 145 : 175) * 1.5 * this.mountedMovementFactor(e) * this.nightTempo(),
+          this.tacticalWithdrawalSpeed(e),
           dt,
           0,
         );
@@ -6818,10 +6818,7 @@
           this.follow(
             e,
             state.destination,
-            (e.type === 'boss' ? 145 : 175) *
-              1.5 *
-              this.mountedMovementFactor(e) *
-              this.nightTempo(),
+            this.tacticalWithdrawalSpeed(e),
             dt,
             55,
           );
@@ -7838,6 +7835,27 @@
       e.noProgress = 0;
       return true;
     }
+    // Pursuit and tactical withdrawal spend the same burst. Changing direction,
+    // choosing another ally or switching to a longer route cannot refresh it.
+    tryEnemyMovementBurst(e, canStart) {
+      const melee = this.meleePursuitBurstEligible(e),
+        interval = melee ? pursuitBurstSeconds + R.balance.pursuit.meleeRecoverySeconds
+          : e.type === 'boss' ? 5.5 : 7;
+      // Preserve the existing migration of long melee deadlines in v4 saves.
+      if (melee && e.pursuitBurstReadyAt > this.s.time + interval)
+        e.pursuitBurstReadyAt = this.s.time + interval;
+      if (!canStart || e.pursuitBurst > 0 || this.s.time < (e.pursuitBurstReadyAt || 0)) return;
+      e.pursuitBurst = pursuitBurstSeconds;
+      e.pursuitBurstUsed = true;
+      e.pursuitBurstReadyAt = this.s.time + interval;
+    }
+    tacticalWithdrawalSpeed(e) {
+      this.tryEnemyMovementBurst(e, !this.shadowPinned(e));
+      return (e.type === 'boss' ? 145 : R.balance.enemyOrdinaryMeleePursuitSpeed) *
+        this.mountedMovementFactor(e) * this.nightTempo() *
+        (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
+        (e.pursuitBurst > 0 ? pursuitBurstMultiplier : 1);
+    }
     // Only ordinary, nonsummoned melee and melee Ringleaders receive the
     // validated short native recovery. Captain Overtime already grants
     // workers its own four-second burst and is deliberately excluded.
@@ -8801,35 +8819,8 @@
           opportunity = true;
         }
         if (!opportunity && (d > range || !firingLine)) {
-          // Saved long readiness migrates through the existing deadline.
-          // Neither the active burst nor the targeting/collision rules change.
-          const enhancedMeleePursuit = target === this.hero && this.meleePursuitBurstEligible(e);
-          if (
-            enhancedMeleePursuit &&
-            e.pursuitBurstReadyAt >
-              this.s.time + pursuitBurstSeconds + R.balance.pursuit.meleeRecoverySeconds
-          )
-            e.pursuitBurstReadyAt =
-              this.s.time + pursuitBurstSeconds + R.balance.pursuit.meleeRecoverySeconds;
-          if (
-            target === this.hero &&
-            visible &&
-            d > range &&
-            this.s.time >= (e.pursuitBurstReadyAt || 0) &&
-            !(e.pursuitBurst > 0)
-          ) {
-            // Native speed/duration, follow collision and leash are shared.
-            // Bosses/captains, their summons and pure ranged keep old cadence.
-            e.pursuitBurst = pursuitBurstSeconds;
-            e.pursuitBurstUsed = true;
-            e.pursuitBurstReadyAt =
-              this.s.time +
-              (enhancedMeleePursuit
-                ? pursuitBurstSeconds + R.balance.pursuit.meleeRecoverySeconds
-                : e.type === 'boss'
-                  ? 5.5
-                  : 7);
-          }
+          if (target === this.hero)
+            this.tryEnemyMovementBurst(e, visible && d > range);
           this.follow(
             e,
             target,

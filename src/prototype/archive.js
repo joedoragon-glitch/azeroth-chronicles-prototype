@@ -456,7 +456,7 @@
             ' living summoned ally, with the next summoning not yet ready. Thornfang, Ashen Warlord, Dark Lord and Dreadmaw can also act cunningly under that same summon condition.\n\n' +
             'A retreat seeks reachable allies within ' +
             tactics.awarenessRadius +
-            ' paces; one ally is enough. Continued pursuit can lead to another local retreat and more allies. The foe takes half damage while preparing to withdraw, withdrawing or making a tactical escape; that protection ends when it settles or abandons the retreat.\n\n' +
+            ' paces; one ally is enough. Continued pursuit can lead to another local retreat and more allies. Fleeing enemies can use their 1.2-second pursuit burst. Slow or Dizzy halves their speed even during the burst. The foe takes half damage while preparing to withdraw, withdrawing or making a tactical escape; that protection ends when it settles or abandons the retreat.\n\n' +
             'Ringleaders, captains and bosses have distinct basic maneuvers and stronger situational tricks. Watch the cast progress while they move: these are choices, not an automatic pair of attacks. Some commanders rally living troops or refill nearby defeated guard posts; their usual summoned creatures remain separate.',
         ],
       ],
@@ -1712,8 +1712,8 @@
     ],
     ['A retreat seeks reachable allies within ', 'Una retirada busca aliados alcanzables en '],
     [
-      'Continued pursuit can lead to another local retreat and more allies.',
-      'Perseguirlos puede provocar otra retirada local y atraer más aliados.',
+      'Continued pursuit can lead to another local retreat and more allies. Fleeing enemies can use their 1.2-second pursuit burst. Slow or Dizzy halves their speed even during the burst.',
+      'Perseguirlos puede provocar otra retirada local y atraer más aliados. Al huir, pueden acelerar durante 1,2 segundos como al perseguirte. La lentitud o el mareo reducen su velocidad a la mitad incluso al acelerar.',
     ],
     [
       'The foe takes half damage while preparing to withdraw, withdrawing or making a tactical escape;',

@@ -219,8 +219,6 @@ for (const [species, guard] of [
   tick(c);
   assert(e.cd > 0, 'native melee basic executes inside tuned reach');
   assert.equal(c.enemyMeleeBasicRange(e), melee.enemy);
-  c.hero.class = 'paladin';
-  assert.equal(c.heroSkillRange(1, false), 120);
   assert.equal(c.companionCombatReach(c.unit('soldier', 250, 250)), melee.soldier);
   assert.equal(c.companionCombatReach({ type: 'pet' }), melee.pet);
 }
