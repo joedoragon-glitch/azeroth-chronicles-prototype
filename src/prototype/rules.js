@@ -6688,11 +6688,11 @@
       pin: { damage: 2.4, seconds: 2, step: .2, recovery: 8, leaderRecovery: 16 },
       piercingArrow: { damage: 10, travel: 750, retained: .7 },
       armorbreaker: { percent: 30, percentStep: 5, duration: 4, durationStep: .2 },
-      // Six-pair Ranger draft. Indices are purchased tiers, never reforge counts.
+      // Ranger equipment and manual buttons. Indices are purchased tiers, never reforge counts.
       gear: {
-        // Align each instructor pair while preserving native cast and cooldown IDs.
-        slots: [1, 2, 3, 4, 6, 8],
-        chargedSlots: [1, 2, 3, 6, 7, 8],
+        // Align the two rows while preserving native cast and cooldown IDs.
+        slots: [1, 2, 4, 6, 8],
+        chargedSlots: [1, 3, 6, 7, 8],
         heartBonus: [0, .10, .15, .20, .25],
         pierceRank: [0, 0, 1, 4, 8],
         pierceChance: .20,

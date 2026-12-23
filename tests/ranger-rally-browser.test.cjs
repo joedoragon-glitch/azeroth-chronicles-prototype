@@ -152,26 +152,28 @@ const server = http.createServer((req, res) => {
           const {x,y,width,height} = node.getBoundingClientRect();
           return {id:node.id,x,y,width,height,hit:node.contains(document.elementFromPoint(x+width/2,y+height/2))};
         }));
-      assert.equal(rects.length, 12);
+      assert.equal(rects.length, 10);
       for (const b of rects) {
         assert.ok(b.x >= 0 && b.y >= 0 && b.x+b.width <= width+1 && b.y+b.height <= height+1 &&
           b.width >= 40 && b.height >= (width === 1280 ? 34 : 46) && b.hit, JSON.stringify({width,height,b}));
       }
       const row = charged => rects.filter(b => b.id.startsWith('charged-') === charged).sort((a,b)=>a.x-b.x);
       const upper = row(true), lower = row(false);
-      assert.equal(upper.length,6);
-      for (let i=0;i<6;i++) {
+      assert.equal(upper.length,5);
+      for (let i=0;i<5;i++) {
         assert.equal(upper[i].x,lower[i].x);
         assert.ok(upper[i].y+upper[i].height <= lower[i].y);
         if (i) assert.ok(lower[i-1].x+lower[i-1].width <= lower[i].x);
       }
       console.log('Ranger grid passed', width, height);
     }
+    assert.ok(await page.locator('#charged-skill-2').isHidden());
+    assert.ok(await page.locator('#skill-3').isHidden());
     await checkGrid(390,844);
     await checkGrid(844,390);
     for(const form of ['normal','charged'])
-      assert.equal(await page.locator('#skills [data-skill-form='+form+']:visible').count(),6);
-    for (const [normal,charged] of [[4,6],[6,7]]) {
+      assert.equal(await page.locator('#skills [data-skill-form='+form+']:visible').count(),5);
+    for (const [normal,charged] of [[1,1],[2,3],[4,6],[6,7],[8,8]]) {
       const a=await page.locator('#skill-'+normal).boundingBox();
       const b=await page.locator('#charged-skill-'+charged).boundingBox();
       assert.equal(a.x,b.x);

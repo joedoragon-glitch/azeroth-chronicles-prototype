@@ -129,12 +129,12 @@
         'Shadow Pin',
         'Pin one enemy / volley around a target',
         'Pin one enemy in place. It can still attack, heal and cast, but Silver Thread cannot select it. Aiming at a captain or boss doubles recovery.',
-        'Arrow Volley: lead each foe separately. Spread arrows evenly around your target, starting with it, then the nearest foes. Up to three arrows per enemy. Recovers independently.',
+        'When Arrow Volley is ready, your next basic shot fires extra arrows at the same enemy and nearby foes. Up to three arrows can hit each enemy.',
       ],
       [
         'Field Treatment',
         'Automatic care / Party Heal',
-        'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second.',
+        'Automatically treat one wounded patient over 5 s. Anyone below 30% health takes priority. If you and an ally are both below 30%, you heal first. Each lingering tick restores 5% of the original treatment once per second.',
         'Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready.',
         'One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.',
       ],
@@ -190,7 +190,7 @@
     if (!lesson) return null;
     const row = skillCards.ranger[lesson.slot - 1], charged = lesson.charged;
     const name = charged ? rangerChargedNames[lesson.slot] : row[0];
-    return { name, role: slot === 4 ? 'Companion command' : charged ? 'Charged' : 'Normal',
+    return { name, role: slot === 3 || slot === 10 ? 'Automatic' : slot === 4 ? 'Companion command' : charged ? 'Charged' : 'Normal',
       tap: charged ? '' : row[2], charge: charged ? row[3] : '',
       note: [1,3,4,11,15,8].includes(slot) ? row[4] || '' : '' };
   }
@@ -379,7 +379,8 @@
       [charge, true],
     ])
       add(f, 'cooldown', 'Cooldown', game.skillCooldown(slot, charged), 's');
-    add(charge, 'preparation', 'Preparation time', game.skillPreparationTime(slot), 's');
+    if (cls !== 'ranger' || slot !== 2)
+      add(charge, 'preparation', 'Preparation time', game.skillPreparationTime(slot), 's');
     let auto = null;
     if (slot === 1 && cls === 'rogue') {
       const cfg = R.rogueHeroFoundation.basic,
@@ -498,7 +499,7 @@
         add(charge, 'radius', 'Radius', spec.radius);
       }
       const cfg = R.chargedSkills.second[cls];
-      if (cfg.range) add(charge, 'reach', 'Reach', cfg.range + (cls === 'ranger' ? 0 : steps * 5));
+      if (cfg.range) add(charge, 'reach', 'Reach', cls === 'ranger' ? Math.min(game.heroBasicRange(), cfg.range) : cfg.range + steps * 5);
       if (cfg.radius) add(charge, 'radius', 'Radius', cfg.radius + steps * (cfg.radiusStep || 5));
       if (cfg.halfWidth) add(charge, 'width', 'Width', (cfg.halfWidth + steps * 2) * 2);
     } else if (slot === 3) {

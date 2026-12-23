@@ -1603,7 +1603,7 @@
     'Arrow combo; third hit fans out': 'Combo de flechas; el tercer golpe se abre en abanico',
     'Rapid Triple Shot: fire three arrows': 'Rapid Triple Shot: dispara tres flechas',
     'Pin one enemy in place. It can still attack, heal and cast, but Silver Thread cannot select it. Aiming at a captain or boss doubles recovery.': 'Clava la sombra de un enemigo al suelo. Aún puede atacar, curar y usar habilidades. Hilo de plata no puede seleccionarlo. Apuntar a un capitán o jefe duplica el tiempo de recuperación.',
-    'Arrow Volley: lead each foe separately. Spread arrows evenly around your target, starting with it, then the nearest foes. Up to three arrows per enemy. Recovers independently.': 'Descarga de flechas: anticipa el movimiento de cada enemigo. Reparte las flechas por igual, primero al objetivo y luego a los enemigos más cercanos a él. Máximo de tres por enemigo. Recuperación independiente.',
+    'When Arrow Volley is ready, your next basic shot fires extra arrows at the same enemy and nearby foes. Up to three arrows can hit each enemy.': 'Cuando la Descarga de flechas esté lista, tu próximo disparo básico lanzará flechas adicionales contra el mismo enemigo y los que estén cerca de él. Cada uno puede recibir hasta tres flechas.',
     'Field Treatment': 'Cura de campaña',
     'Automatic care / Party Heal': 'Cura automática / Curación de grupo',
     'The Last Lesson': 'La última lección',
@@ -1615,8 +1615,8 @@
     'Follow-up attackers': 'Atacantes de apoyo',
     'Echoes of Life': 'Ecos de vida',
     'Last Breath': 'Último aliento',
-    'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second.':
-      'Tratas automáticamente a un herido durante 5 s. Toca incluso durante la recarga para reservarte la próxima cura. Queda en espera hasta que la necesites. Después del tratamiento, el paciente recibe un pulso por segundo, cada uno del 5 % de la cura original.',
+    'Automatically treat one wounded patient over 5 s. Anyone below 30% health takes priority. If you and an ally are both below 30%, you heal first. Each lingering tick restores 5% of the original treatment once per second.':
+      'Tratas automáticamente a un herido durante 5 s. Tienen prioridad los heridos con menos del 30 % de salud. Si tú y un aliado están por debajo del 30 %, te curas primero. Después del tratamiento, el paciente recibe un pulso por segundo, cada uno del 5 % de la cura original.',
     'Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready.':
       'Mantén pulsado para curarte y tratar a tus aliados heridos durante 5 s, incluso tras obstáculos. Se excluye a quienes ya reciben tratamiento principal. No deja pulsos posteriores. Si nadie necesita la cura o puede recibirla, la habilidad sigue disponible.',
     'One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.':
@@ -1917,10 +1917,9 @@
       'Haz clic abajo para usar habilidades normales o arriba para las cargadas. Pasa el cursor para ver los detalles. Haz clic en la descripción para abrir el Diario de habilidades. También puedes pulsar la tecla para la normal o mantenerla pulsada y soltarla para la cargada.',
     'Click a recovering skill to queue it. The buttons fill as skills recover. Some forms share recovery. A strong hit can interrupt preparation.':
       'Haz clic en una habilidad en recarga para encolarla. Los botones se llenan al recargarse. Algunas formas comparten recarga. Un golpe fuerte puede interrumpir la preparación.',
-    'Use Skill 3 below to reserve your next treatment even during recovery. Use the upper button for Party Heal. The hawk must return before flying again.':
-      'Usa la habilidad 3 de abajo para reservarte la próxima cura incluso durante la recarga. Usa la de arriba para Curación de grupo. El halcón debe volver antes de salir de nuevo.',
-    'Tap and charged skills recover independently. Tap Skill 3 to reserve your next treatment for yourself, even during recovery. Hold it for Party Heal. The hawk must return before it can fly again.':
-      'Las formas normales y cargadas se recargan por separado. Toca la habilidad 3 para reservarte la próxima cura, incluso durante la recarga. Mantenla pulsada para usar Curación de grupo. El halcón debe regresar antes de volver a salir.',
+    'Automatic': 'Automática',
+    'Field Treatment and Arrow Volley work automatically. You decide when to use Party Heal. The hawk must return before flying again.':
+      'Cura de campaña y Descarga de flechas se activan automáticamente. Tú decides cuándo usar Curación de grupo. El halcón debe regresar antes de volver a salir.',
     'Recovery times include your Ranger passive and training. Raising a skill rank does not shorten them.':
       'Los tiempos de recarga ya incluyen la pasiva del explorador y el entrenamiento. Subir el rango de una habilidad no acorta su recarga.',
     'Binding with one Tired stack': 'Vínculo con un nivel de Cansancio',
@@ -10051,8 +10050,8 @@
       },
       ranger: {
         1: 'Silver Thread / Hawk Interception',
-        2: 'Shadow Pin / Arrow Volley',
-        3: 'Field Treatment / Party Heal',
+        2: 'Shadow Pin',
+        3: 'Party Heal',
         4: 'Shadow Step',
         5: '',
         6: 'Repelling Shot / Vaulting Shot',
@@ -10199,11 +10198,6 @@
       if (charge === request) cancelCharge(false);
       else queuedCharges.remove(request);
       status(language === 'es' ? 'Entrada cancelada.' : 'Input cancelled.');
-    } else if (!request.charged && slot === 3 && game.hero.class === 'ranger') {
-      // Reserve immediately. A delayed generic queue item can lose to automatic triage.
-      if (charge === request) cancelCharge(false);
-      else queuedCharges.remove(request);
-      game.cast(3);
     } else if (
       !request.charged &&
       slot === 3 &&
@@ -10664,14 +10658,6 @@
       updateHUD();
       return cast;
     }
-    // #970 Field Treatment reserves the next automatic treatment immediately,
-    // even while cooling. Do not enqueue it behind generic manual requests.
-    if (!charged && slot === 3 && game.hero.class === 'ranger' &&
-        typeof game.rangerHealSpec === 'function') {
-      const reserved = game.cast(slot, undefined, false);
-      updateHUD();
-      return reserved;
-    }
     const pending =
       queuedCharges.has(slot) || !!(charge && (!charge.autoRelease || charge.started !== null));
     const waiting =
@@ -11111,8 +11097,6 @@
     "Silver Thread": ["Bind enemies and move away to pull them. They lose leader auras and new heals from allies. The threads hurt when they snap. Tired shortens later binds.", "Ata a tus enemigos y aléjate para arrastrarlos. Pierden las auras de liderazgo y no reciben nuevas curas de aliados. El hilo hace daño al romperse. El Cansancio acorta los próximos vínculos."],
     "Hawk Interception": ["Send your hawk over obstacles to inflict Dizzy. It also stops fleeing enemies and strikes healers after they heal. Wait for it to return.", "Envía al halcón por encima de obstáculos para causar Mareo. También frena a quienes huyen y ataca a los sanadores después de que curen. Espera a que vuelva."],
     "Shadow Pin": ["Pin an enemy in place. It can still fight and heal. Silver Thread can’t bind it. Recovery doubles against captains and bosses.", "Inmoviliza a un enemigo. Aún puede luchar y curar. No puedes atarlo con Hilo de plata. La recarga se duplica contra capitanes y jefes."],
-    "Arrow Volley": ["Split your arrows between the target and nearby enemies. Up to three arrows can hit the same enemy.", "Reparte las flechas entre el objetivo y los enemigos cercanos. Hasta tres pueden darle al mismo enemigo."],
-    "Field Treatment": ["You automatically heal one wounded ally or yourself over 5 s, then a little more each second. Use this button to reserve the next heal for yourself, even during recovery.", "Curas automáticamente a un herido durante 5 s y luego un poco más cada segundo. Pulsa aquí para reservarte la próxima cura, incluso durante la recarga."],
     "Party Heal": ["Heal yourself and nearby wounded allies over 5 s, even through walls. Anyone already receiving treatment skips this heal. No lingering healing.", "Cúrate y cura a tus aliados cercanos durante 5 s, incluso a través de paredes. Quien ya esté en tratamiento no recibe esta cura. No deja curación posterior."],
     "Shadow Step": ["Leave a decoy and move 30% faster. A boss or captain you hit with a manual skill will see you. Automatic shots are safe.", "Deja un señuelo y muévete un 30 % más rápido. Si golpeas a un jefe o capitán con una habilidad manual, te verá. Los disparos automáticos no te delatan."],
     "Companion Rally": ["Send nearby allies after your target. They move and attack faster. Change targets to redirect them.", "Envía a tus aliados cercanos tras tu objetivo. Se mueven y atacan más rápido. Cambia de objetivo para dirigirlos a otro enemigo."],
@@ -11528,8 +11512,8 @@
       const slot = Number(actionId.slice(5));
       if (game.hero.class === 'ranger') {
         if (slot === 5) return;
-        if (slot === 4) return pressSkillBar(4, false);
-        if (slot === 7) return pressSkillBar(7, true);
+        if (slot === 2 || slot === 4) return pressSkillBar(slot, false);
+        if (slot === 3 || slot === 7) return pressSkillBar(slot, true);
         // A single learned form is available immediately on its usual binding.
         if (!game.skillFormRank(slot, false)) return pressSkillBar(slot, true);
         if (!game.skillFormRank(slot, true)) return pressSkillBar(slot, false);
@@ -11543,7 +11527,7 @@
     delete keys[actionId];
     if (actionId === 'recall') releaseRallyPress('keyboard', e.code);
     if (actionId === 'target') releaseTargetPress('keyboard');
-    if (game?.hero.class === 'ranger' && ['skill4','skill5','skill7'].includes(actionId)) return;
+    if (game?.hero.class === 'ranger' && ['skill2','skill3','skill4','skill5','skill7'].includes(actionId)) return;
     if (actionId?.startsWith('skill')) releaseCharge(Number(actionId.slice(5)), 'keyboard');
   });
   const joystick = $('joystick');
@@ -12526,10 +12510,8 @@
           ? cooldownText(h.shieldStance) + 's'
           : remaining > 0
             ? cooldownText(remaining) + 's'
-            : !charged && h.class === 'ranger' && slot === 3 && game._reserveRangerHeal
-              ? short('SELF', 'PARA MÍ')
-              : platform.mode === 'desktop'
-                ? charged && !(h.class === 'ranger' && slot === 7) ? '' : input.key('skill' + slot)
+            : platform.mode === 'desktop'
+                ? charged && !(h.class === 'ranger' && (slot === 3 || slot === 7)) ? '' : input.key('skill' + slot)
                 : '';
   }
   function updateHUD() {

@@ -1559,7 +1559,7 @@
         // have no offensive skill shape. Passive damage cannot reveal the Ranger.
         if (!blocked && this._shadowStep && source === 'hero' && actualDamage > 0 &&
             this.enemyHealLeader(e) && options?.skillShape &&
-            !options.automaticBasic && !options.automaticHawk)
+            !options.automaticBasic && !options.automaticHawk && !options.automaticVolley)
           this._shadowStep.fooled.delete(e);
         const damaged = this.commitEnemyHpDamage(e, amount, source, origin, options);
         return damaged && !blocked;
@@ -2251,6 +2251,7 @@
                           ...(p.area ? { area: true } : {}),
                           ...(p.piercing ? { piercing: true } : {}),
                           ...(p.automaticBasic ? { automaticBasic: true } : {}),
+                          ...(p.automaticVolley ? { automaticVolley: true } : {}),
                           ...(skillShape ? { skillShape } : {}),
                           ...(p.criticalExecution
                             ? { criticalExecution: p.criticalExecution } : {}),

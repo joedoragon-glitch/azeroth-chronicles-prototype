@@ -2121,7 +2121,7 @@ body[data-experience='phone'] #skills #quick-items {
   body[data-experience='phone'] #skills,
   body[data-experience='phone'][data-phone-layout='left-hand'] #skills {
     width: min(
-      calc(8 * 52px + 7 * var(--skill-gap)),
+      calc(var(--bar-count, 8) * 52px + (var(--bar-count, 8) - 1) * var(--skill-gap)),
       calc(
         100vw - max(8px, var(--phone-safe-left, env(safe-area-inset-left))) -
           max(8px, var(--phone-safe-right, env(safe-area-inset-right)))
@@ -2169,7 +2169,7 @@ body[data-experience='phone'] #skills > button[data-letters='7'] > span {
   transform: scaleX(.70);
 }
 
-body[data-experience='phone'] #skills.ranger-gear { --bar-count: 6; }
+body[data-experience='phone'] #skills.ranger-gear { --bar-count: 5; }
 body[data-experience='phone'] #recall-button.rally-command {
   touch-action: none;
   -webkit-touch-callout: none;

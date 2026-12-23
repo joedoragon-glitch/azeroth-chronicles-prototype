@@ -267,6 +267,10 @@ for (const [i,radius] of [370,390,410,440].entries()) {
       assert.equal(g.skillLevel(id),level);
       assert.equal(g.skillFormRank(slot,charged),1+(level-1)*7/5);
       const ref=journal.describe(g,id);
+      if(id===3 || id===10) {
+        assert.equal(ref.role,'Automatic');
+        assert.ok(!(ref.tap || ref.charge).metrics.some(m=>m.key==='preparation'));
+      }
       assert.equal(!!ref.charge,charged);
       assert.equal(!!ref.tap,!charged);
       for(const metric of [ref.auto,ref.tap,ref.charge].filter(Boolean).flatMap(x=>x.metrics))
@@ -284,15 +288,55 @@ for (const [i,radius] of [370,390,410,440].entries()) {
   assert.deepEqual(Campaign.restore(g.snapshot()).hero.rangerLevels,h.rangerLevels);
 }
 {
-  const {g,h,foes}=scene(0,0);
+  const {g,h,foes}=scene(0,0,1);
   g.s.rescued.thorn=true;
   h.gold=100;
   assert.ok(g.learn(10,'thorn'));
   assert.equal(g.cast(2,foes[0].id,false),false);
-  assert.ok(g.cast(2,foes[0].id,true));
+  assert.equal(g.cast(2,foes[0].id,true),false);
+  fire({g,h,foes});
+  const shots=()=>g.s.projectiles.filter(p=>p.automaticVolley);
+  assert.equal(shots().length,3);
+  assert.ok(shots().every(p=>p.target===foes[0].id));
+  assert.equal(h.chargedCd[1],8*(1-g.heroCooldownReduction()));
+  fire({g,h,foes});
+  assert.equal(shots().length,3);
+  assert.equal(Campaign.restore(g.snapshot()).hero.chargedCd[1],8*(1-g.heroCooldownReduction()));
   assert.equal(h.cd[1],0);
   assert.ok(h.chargedCd[1]>0);
   assert.equal(g.skillLevel(2),0);
+}
+{
+  const s=scene(0,0,3), {g,h,foes}=s;
+  fire(s);
+  assert.equal(h.chargedCd[1],0);
+  h.rangerLevels[10]=6;
+  // Leave separate lanes so the first enemy cannot intercept the other shots.
+  foes[1].y-=60; foes[2].y+=60;
+  h.cd[1]=4;
+  fire(s);
+  const shots=g.s.projectiles.filter(p=>p.automaticVolley);
+  assert.equal(shots.length,6);
+  for(const foe of foes) assert.equal(shots.filter(p=>p.target===foe.id).length,2);
+  assert.equal(h.cd[1],4);
+  assert.equal(h.chargedCd[1],8*(1-g.heroCooldownReduction()));
+  for(let i=0;i<15;i++)g.updateProjectiles(.03);
+  assert.ok(foes.every(e=>e.hpTarget<5000));
+}
+for(const [heroHp,allyHp,patient] of [[.2,.1,'hero'],[.45,.2,'ally'],[.65,.45,'hero'],[.8,.5,'ally'],[.75,.65,null]]) {
+  const {g,h}=scene(0,0,1);
+  const ally=g.unit('soldier',940,1400);
+  g.s.party=[ally];
+  h.rangerLevels[3]=1;
+  h.hp=h.hpTarget=h.maxHp*heroHp;
+  ally.hp=ally.hpTarget=ally.maxHp*allyHp;
+  g.alliedHealCooldownRecoveryMultiplier=()=>1;
+  assert.equal(g.cast(3),false);
+  g.autoRangerSupport();
+  assert.equal(!!g.primaryTreatment(h),patient==='hero');
+  assert.equal(!!g.primaryTreatment(ally),patient==='ally');
+  assert.equal(h.cd[2]>0,!!patient);
+  assert.equal(h.chargedCd[2],0);
 }
 // A smith can sell before the partner is rescued. Each lesson is optional,
 // prepaid, independent of the other lessons and never resets a recovery timer.

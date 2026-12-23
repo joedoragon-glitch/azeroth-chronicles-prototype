@@ -2,7 +2,7 @@
 
 ## 23 December 2026 — #999 Ranger experiment only
 
-Draft only. The Ranger has six normal and six charged buttons plus Companion Rally. Each ability has its own Journal entry, price and level. Columns control placement only. Silver Thread and Hawk Interception start learned. In rescue order, the following instructors offer individual lessons and raise the training ceiling for learned skills.
+Draft only. The Ranger has five normal and five charged buttons plus Companion Rally. Each ability has its own Journal entry, price and level. Columns control placement only. Silver Thread and Hawk Interception start learned. In rescue order, the following instructors offer individual lessons and raise the training ceiling for learned skills.
 
 | Instructor | New abilities | Ceiling | Equipment partner |
 | --- | --- | --- | --- |
@@ -11,6 +11,8 @@ Draft only. The Ranger has six normal and six charged buttons plus Companion Ral
 | Orin | Shadow Step, Vaulting Shot | 4 | Dara |
 | Lyss | Repelling Shot, Armorbreaker | 5 | Eren |
 | Tovan | The Last Lesson, Countermand | 6 | Vera |
+
+Field Treatment and Arrow Volley remain independently trained through level 6. Both are automatic and stay off the bars. Field Treatment uses existing triage without manual reservation. Arrow Volley fires on the next eligible basic shot, with its own eight-second base cooldown and three-arrow cap per target. It leaves Shadow Step intact. The Shadow Pin and Party Heal buttons share column two and retain independent shortcuts and cooldowns.
 
 Learning grants level 1. Players can catch up to their current ceiling. Former partners split the previous full cost, including 667 and 668 crowns for the two healing abilities. Rally costs 80 to learn and 920 through level 6. Tap for Rally, hold 350 ms for Recall and tap during Recall to cancel. Until Rally is learned, a tap recalls.
 
