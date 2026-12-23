@@ -98,6 +98,9 @@ async function main() {
         window.clock = 0;
         PrototypeSprites.timeMs = () => window.clock;
         window.originalCampaign = g;
+        window.paritySwordsman = g.zone().enemies.find(
+          (e) => e.species === 'goblin' && !e.ranged && !e.guard && !e.captain,
+        );
         const canvas = document.querySelector('#world');
         canvas.width = Math.round(innerWidth * config.backingRatio);
         canvas.height = Math.round(innerHeight * config.backingRatio);
@@ -124,8 +127,12 @@ async function main() {
         window.painter = PrototypeRenderer.create(opts);
         painter.setOptimizationMode(optimized);
         await PrototypeSprites.preload();
+        const manifest = await (await fetch('/assets/sprites/manifest.json')).json();
+        // Exercise registered body overlays without making any live enemy use raster art.
+        manifest.sprites['enemy:parity-fixture'] = manifest.sprites['enemy:goblin'];
+        if (!PrototypeSprites.installManifest(manifest)) throw Error('Invalid parity manifest');
         await PrototypeSprites.warm(
-          Object.keys((await (await fetch('/assets/sprites/manifest.json')).json()).sprites),
+          Object.keys(manifest.sprites),
           { variants: true, clips: true },
         );
       },
@@ -179,10 +186,10 @@ async function main() {
           g.enter('vale');
           Object.assign(g.hero, { x: 1000, y: 1000, path: [], order: null });
           const v = g.zone();
-          const e = v.enemies.find((e) =>
-            PrototypeSprites.definitionFor({ ...e, renderKind: 'enemy' }, 0, false),
-          );
-          if (!e) throw Error('No native registered enemy');
+          const swordsman = window.paritySwordsman;
+          if (!swordsman || PrototypeSprites.definitionFor({ ...swordsman, renderKind: 'enemy' }, 0, false))
+            throw Error('Expected a procedural Greenwood swordsman');
+          const e = { ...swordsman, species: 'parity-fixture' };
           v.enemies = [e];
           v.props = [];
           v.buildings = [];

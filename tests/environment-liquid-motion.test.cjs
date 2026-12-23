@@ -7,9 +7,9 @@ const Campaign=require('../src/prototype/engine.js');
 const Visuals=require('../src/prototype/visuals.js');
 const Rules=Campaign.rules;
 assert.equal(typeof Visuals.terrainMotionLines,'function');
-for(const region of [1,4]) {
+for(const region of [1,2,4]) {
   const b=Rules.barriers[region];
-  assert.equal(b.kind,region===1?'water':'lava');
+  assert.equal(b.kind,region===4?'lava':'water');
   const y=(b.bounds[2]+b.bounds[3])/2,
     banks=Rules.channelBanks(region,y),
     mid={x:(banks[0]+banks[1])/2,y},
@@ -47,3 +47,18 @@ Visuals.terrainMotionLines(1,p=>({x:p.x,y:p.y}),{width:500,height:400},1);
 assert.equal(JSON.stringify(game.s),saved,'Liquid presentation must never change game saves');
 assert.deepEqual(Visuals.terrainMotionLines(-1,p=>p,{width:10,height:10},0),[]);
 console.log('PASS issue #708 no simulation or save mutation from liquid motion');
+
+// Check every Ironroot bend in world coordinates, including bridge approaches.
+const highlands = Rules.barriers[2];
+for (const time of [0, 1.5, 3]) {
+  const strokes = Visuals.terrainMotionLines(2, p => p, {width: 4000, height: 4000}, time);
+  assert(strokes.length > 30);
+  for (const {x1, x2, y1, y2} of strokes) {
+    assert(y2 > y1);
+    for (const [x, y] of [[x1, y1], [x2, y2]]) {
+      const [left, right] = Rules.channelBanks(2, y);
+      assert(x > left && x < right);
+      assert(!highlands.gaps.some(([lo, hi]) => y >= lo && y <= hi));
+    }
+  }
+}

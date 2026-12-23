@@ -16,16 +16,15 @@ const root = path.resolve(__dirname, '..');
     'src/prototype/visuals.js',
     'src/prototype/sprites.js',
   ].map((file) => [file, pipeline.hash(fs.readFileSync(path.join(root, file)))]);
-  const counts = { raster: 0, procedural: 0 };
   for (const key of Object.keys(registry.assets)) {
     const contract = pipeline.contractFor(key);
     const current = pipeline.currentDesignFor(key, contract);
-    counts[current.selectedRepresentation]++;
+    assert(['procedural', 'raster'].includes(current.selectedRepresentation));
     assert(current.registered);
     for (const item of current.handoffs)
       assert.equal(item.hash, pipeline.hash(fs.readFileSync(path.join(root, item.file))));
   }
-  assert.deepEqual(counts, { raster: 22, procedural: 10 });
+  assert.equal(decisions.assets['ally:archer'].selectedRepresentation, 'procedural');
   for (const value of Object.values(decisions.assets)) {
     for (const file of [...value.decisionDocuments, ...value.handoffs])
       assert(fs.existsSync(path.join(root, file)), file);

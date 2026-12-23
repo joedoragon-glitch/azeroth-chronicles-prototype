@@ -416,6 +416,23 @@
         lineTo(x, y) {
           path.push(['lineTo', point(x, y)]);
         },
+        // The Archive Keeper uses the same rounded brass fittings as Canvas.
+        // Replay the corners on the current path so both fill and stroke survive.
+        roundRect(x, y, w, h, radius) {
+          const r = Math.min(radius, w / 2, h / 2);
+          const k = r * 0.5522847498307936;
+          const right = x + w, bottom = y + h;
+          this.moveTo(x + r, y);
+          this.lineTo(right - r, y);
+          this.bezierCurveTo(right - r + k, y, right, y + r - k, right, y + r);
+          this.lineTo(right, bottom - r);
+          this.bezierCurveTo(right, bottom - r + k, right - r + k, bottom, right - r, bottom);
+          this.lineTo(x + r, bottom);
+          this.bezierCurveTo(x + r - k, bottom, x, bottom - r + k, x, bottom - r);
+          this.lineTo(x, y + r);
+          this.bezierCurveTo(x, y + r - k, x + r - k, y, x + r, y);
+          this.closePath();
+        },
         bezierCurveTo(a, b, c, d, x, y) {
           path.push(['bezierCurveTo', [...point(a, b), ...point(c, d), ...point(x, y)]]);
         },

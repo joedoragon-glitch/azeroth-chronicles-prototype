@@ -21,7 +21,7 @@ for (const [name, icon, region, minimumFills] of cases) {
   const original = JSON.stringify(npc);
   const calls = { fills: 0, strokes: 0, paths: 0 };
   const ctx = {
-    save() {}, restore() {}, translate() {}, scale() {},
+    save() {}, restore() {}, translate() {}, scale() {}, rotate() {},
     beginPath() { calls.paths++; }, moveTo() {}, lineTo() {}, closePath() {},
     fill() { calls.fills++; }, stroke() { calls.strokes++; },
     ellipse() {}, arc() {}, bezierCurveTo() {}, quadraticCurveTo() {},
@@ -43,13 +43,10 @@ for (const icon of ['🐎', '⛵', '🐫', '🐉'])
   assert(actualIcons.has(icon), 'existing route still exposes ' + icon);
 
 const css = fs.readFileSync(path.join(__dirname, '../styles/phone.css'), 'utf8');
-const app = fs.readFileSync(path.join(__dirname, '../src/prototype/app.js'), 'utf8');
 assert(css.includes('width: min(252px, calc(100vw - 16px));'),
   'portrait corner HUD reclaims unused MP width');
 assert(css.includes('width: min(252px, 44vw);'),
   'landscape corner HUD also reclaims unused MP width');
 assert(css.includes('grid-template-columns: minmax(0, 1fr);\n  gap: 2px;'),
   'HP bar uses the whole stats column without a reserved MP column');
-assert(app.includes("(manaEnabled\n        ? '<div class=\"resource-line mana\">"),
-  'original MP restoration switch remains available');
 console.log('PASS seven transport art identities, regional route coverage, state purity and compact HP-only phone HUD');

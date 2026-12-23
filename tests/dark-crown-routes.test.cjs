@@ -289,9 +289,9 @@ for (const mode of ['normal', 'nightmare']) {
     ['west-levy-water-inlet-service', 315, 1710, 45],
     ['crownwatch-water-tower', 1150, 545, 48],
     ['ash-refuge-water-tower', 355, 2135, 45],
-    ['east-service-water-tower', 2980, 2700, 48],
+    ['east-service-water-tower', 2890, 2670, 48],
     ['public-geothermal-bathhouse', 950, 635, 72],
-    ['cool-west-bank-heat-exchanger', 1155, 850, 25],
+    ['cool-west-bank-heat-exchanger', 1060, 895, 25],
     ['southwest-covered-wastewater-service', 450, 3225, 53],
   ];
   for (const [id, x, y, r] of utilitySites) {
