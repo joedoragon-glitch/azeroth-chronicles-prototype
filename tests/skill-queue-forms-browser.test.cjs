@@ -159,6 +159,9 @@ const server = http.createServer((req, res) => {
       await page.evaluate((a) => queueReset(...a), [cls, cd, slot]);
       await page.waitForFunction(() => !Prototype.frameSkip.emergency);
     };
+    // The old single-button gesture remains the desktop contract. Touch-world
+    // setup above is still exercised on phone; explicit phone forms are tested below.
+    await page.evaluate(() => Prototype.platform.select('desktop'));
     const down = (slot = 2, id = 91) =>
       page.locator('#skill-' + slot).evaluate((el, id) => {
         el.setPointerCapture = () => {};
@@ -561,7 +564,7 @@ const server = http.createServer((req, res) => {
       if (cancel === 'menu') await page.evaluate(() => Prototype.closeMenu());
       cases++;
     }
-    // Capture English and Spanish feedback at phone dimensions.
+    // Preserve legacy gesture label coverage, then check real phone form controls.
     const out = path.join(root, 'test-artifacts/skill-queue-forms');
     fs.mkdirSync(out, { recursive: true });
     await reset('ranger', 3);
@@ -623,7 +626,6 @@ const server = http.createServer((req, res) => {
       quality: 85,
     });
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.evaluate(() => (document.body.dataset.experience = 'desktop'));
     await page.screenshot({
       path: path.join(out, 'desktop-queued-es.jpg'),
       type: 'jpeg',

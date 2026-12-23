@@ -253,6 +253,7 @@
   function create({
     getGame,
     getLanguage = () => 'en',
+    isPhone = () => false,
     onSpecialistIntroduction = () => {},
     Campaign,
     D,
@@ -809,12 +810,12 @@
       openMenu(
         'Using skills',
         {
-          summary:
+          summary: isPhone() ? 'Basic attacks are automatic. Tap the lower bar for normal skills and the upper bar for charged skills. Preparation finishes automatically.' :
             'Automatic Skill 1 basics attack independently. Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.',
           sections: [
             {
               title: 'Controls',
-              text: 'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.',
+              text: isPhone() ? 'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. Tap either skill during recovery to queue it. A strong hit can interrupt preparation.' : 'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.',
             },
             {
               title: 'Queued skills',

@@ -1627,6 +1627,14 @@
       'Intercepción del halcón: intercepta automáticamente una retirada válida cuando está lista; mantén para lanzarla manualmente',
     'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.':
       'Ataca independientemente en movimiento o en reposo. Tres golpes al mismo enemigo culminan en daño de área; las formas normal y cargada no reinician el combo.',
+    'Use your charged attack on a monster. Tap Skill 1 on the upper bar.':
+      'Usa tu ataque cargado contra un monstruo. Pulsa la primera habilidad en la barra superior.',
+    'Hawk Interception: automatically intercept an eligible retreat when ready; tap the upper bar to launch manually':
+      'Intercepción del halcón: intercepta automáticamente una retirada válida cuando está lista. Pulsa la barra superior para lanzarla manualmente.',
+    'Basic attacks are automatic. Tap the lower bar for normal skills and the upper bar for charged skills. Preparation finishes automatically.':
+      'Los ataques básicos son automáticos. Pulsa la barra inferior para habilidades normales y la superior para las cargadas. La preparación termina automáticamente.',
+    'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. Tap either skill during recovery to queue it. A strong hit can interrupt preparation.':
+      'Las formas mejoradas comparten recuperación: la cargada inicia ambos tiempos. Las formas tácticas distintas se recuperan por separado. Consulta el diario y la descripción del botón. Pulsa cualquiera de las dos habilidades durante la recuperación para ponerla en cola. Un golpe fuerte puede interrumpir la preparación.',
     'Automatic Skill 1 basics attack independently. Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.':
       'Los ataques básicos automáticos de la habilidad 1 funcionan aparte. Toca para normal. Mantén al menos 0,35 s y suelta para cargada; la preparación termina automáticamente.',
     'Upgraded forms share recovery: Charged starts both timers. Distinct tactical forms recover independently; see the skill journal and button tooltip. On cooldown, tap to queue normal or briefly hold to queue charged. A strong hit can interrupt preparation.':
@@ -2038,6 +2046,12 @@
     return piece;
   }
   function tr(value) {
+    if (typeof value === 'string' && value.startsWith('TUTORIAL · ') && platform.mode === 'phone')
+      return 'TUTORIAL · ' + tr(value.slice('TUTORIAL · '.length));
+    if (value === 'Use your charged attack on a monster. Hold Skill 1 until it charges, then release it.' && platform.mode === 'phone')
+      value = 'Use your charged attack on a monster. Tap Skill 1 on the upper bar.';
+    if (value === 'Hawk Interception: automatically intercept an eligible retreat when ready; hold to launch manually' && platform.mode === 'phone')
+      value = 'Hawk Interception: automatically intercept an eligible retreat when ready; tap the upper bar to launch manually';
     if (language !== 'es' || typeof value !== 'string') return value;
     if (Object.prototype.hasOwnProperty.call(spanishText, value)) return spanishText[value];
     // Tutorial HUD composes stage text at runtime; translate the stage as a
@@ -3235,6 +3249,7 @@
   } = PrototypeMenus.create({
     getGame: () => game,
     getLanguage: () => language,
+    isPhone: () => platform.mode === 'phone',
     onSpecialistIntroduction: () => save(),
     Campaign,
     D,
@@ -3621,9 +3636,11 @@
       el.classList.toggle('hud-muted', visible && !prominent);
     };
     const danger = adaptiveHudState.pressure;
-    for (let slot = 1; slot <= 8; slot++)
-      show('skill-' + slot, !town && introduced && !guidedRogueCharmPending(),
-        danger || lesson?.control === 'skill-1');
+    for (let slot = 1; slot <= 8; slot++) {
+      for (const id of ['skill-' + slot, 'charged-skill-' + slot])
+        show(id, !town && introduced && !guidedRogueCharmPending(),
+          danger || ['skill-1', 'charged-skill-1'].includes(lesson?.control));
+    }
     if (manaEnabled) show('quick-items', !town, danger || game.hero.mp < game.hero.maxMp);
     for (const id of ['target-button', 'recall-button', 'squad-button']) {
       const target = id === 'target-button';
@@ -3683,13 +3700,16 @@
           'Busca otro monstruo contra el que usar tus ataques.'),
       };
       return {
-        control: 'skill-1',
+        control: phone && !normal ? 'charged-skill-1' : 'skill-1',
         text: normal
           ? say(
               'Your basic attacks continue automatically. Tap ' + key + ' to use a normal skill.',
               'Tus ataques básicos siguen siendo automáticos. Pulsa ' + key + ' para usar una habilidad normal.',
             )
-          : say(
+          : phone ? say(
+              'Tap the highlighted skill on the upper bar to use your charged attack.',
+              'Pulsa la habilidad resaltada en la barra superior para usar tu ataque cargado.',
+            ) : say(
               'Hold ' + key + ' until the skill is charged, then release it.',
               'Mantén pulsado ' + key + ' hasta que se cargue la habilidad y luego suéltalo.',
             ),
@@ -3737,7 +3757,11 @@
         if (!npeDone('manual'))
           return {
             control: npeDone('manualInput') ? null : 'skill-1',
-            text: say(
+            bothForms: phone && !npeDone('manualInput'),
+            text: phone ? say(
+              'Basic attacks are automatic. Tap the lower bar for normal skills and the upper bar for charged skills.',
+              'Los ataques básicos son automáticos. Pulsa la barra inferior para habilidades normales y la superior para las cargadas.',
+            ) : say(
               'Basics are automatic. Use Skill 1' + key + ': tap normal, hold briefly and release for charged.',
               'Ataques básicos automáticos. Usa la habilidad 1' + key + ': pulsa normal o mantén brevemente y suelta para cargada.',
             ),
@@ -3745,7 +3769,11 @@
         if (!npeDone('queued') && game.hero.cd[0] > 0)
           return {
             control: 'skill-1',
-            text: say(
+            bothForms: phone,
+            text: phone ? say(
+              'Tap either skill bar to queue a skill. It will be used when ready.',
+              'Pulsa una habilidad de cualquiera de las dos barras para encolarla. Se usará cuando esté lista.',
+            ) : say(
               'Tap to queue normal; hold briefly for charged. Casts when ready.',
               'Pulsa para encolar normal; mantén brevemente para cargada. Se usa al estar lista.',
             ),
@@ -3831,7 +3859,7 @@
   }
   function renderNpeHint(lesson) {
     const host = $('status');
-    const combatLesson = ['skill-1', 'target-button', 'squad-button'].includes(lesson?.control);
+    const combatLesson = ['skill-1', 'charged-skill-1', 'target-button', 'squad-button'].includes(lesson?.control);
     const visit = activePlay() && game.tutorialTownVisit();
     const tourHint = visit && !combatLesson && !game.refugeThreat()
       ? { text: language === 'es'
@@ -3874,12 +3902,9 @@
       host.style.top = Math.ceil($('update-button').getBoundingClientRect().bottom + 8) + 'px';
     }
     // Highlight the native controls, never a new interaction target.
-    for (const control of ['skill-1', 'target-button', 'squad-button', 'joystick', 'touch-interact-button']) {
-      const button =
-        control === 'skill-1'
-          ? $('skills').children[0]
-          : $(control);
-      button?.classList.toggle('npe-highlight', !!hint && hint.control === control && visible);
+    for (const control of ['skill-1', 'charged-skill-1', 'target-button', 'squad-button', 'joystick', 'touch-interact-button']) {
+      const button = $(control);
+      button?.classList.toggle('npe-highlight', !!hint && visible && (hint.control === control || (hint.bothForms && control === 'charged-skill-1')));
     }
     if (!visible) return;
     if (hint) {
@@ -3927,16 +3952,16 @@
           'Using skills',
           explain(
             'Using skills',
-            'Tap for normal; hold at least 0.35s and release for charged. Preparation finishes automatically; powerful skills take longer. Upgraded forms share recovery; distinct tactical forms recover separately. Automatic Skill 1 basics continue separately. See the Skill journal.',
-            'Toca para normal; mantén al menos 0,35 s y suelta para cargada. La preparación termina automáticamente; las habilidades poderosas tardan más. Las formas mejoradas comparten recuperación; las formas tácticas distintas se recuperan por separado. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
+            (platform.mode === 'phone' ? 'Tap the lower bar for normal skills and the upper bar for charged skills. ' : 'Tap for normal; hold at least 0.35s and release for charged. ') + 'Preparation finishes automatically; powerful skills take longer. Upgraded forms share recovery; distinct tactical forms recover separately. Automatic Skill 1 basics continue separately. See the Skill journal.',
+            (platform.mode === 'phone' ? 'Pulsa la barra inferior para habilidades normales y la superior para las cargadas. ' : 'Toca para normal; mantén al menos 0,35 s y suelta para cargada. ') + 'La preparación termina automáticamente; las habilidades poderosas tardan más. Las formas mejoradas comparten recuperación; las formas tácticas distintas se recuperan por separado. Los ataques básicos de la habilidad 1 siguen aparte. Consulta el Diario.',
           ),
         ),
         action(
           'Queued skills',
           explain(
             'Queued skills',
-            'During recovery, tap to queue normal or briefly hold to queue Charged until its required timers are ready. Independent tactical forms need only their own timer. Blue numbers mean normal; gold means charged.\n\nAn attack without a target waits while other skills can fire. Recall keeps the queue. Menus and pauses stop the timer. Six seconds out of combat, town entry, travel to another zone, death or reload clear the queue.',
-            'Durante la recuperación, toca para poner normal en cola o mantén brevemente para cargada hasta que sus recuperaciones necesarias terminen. Las formas tácticas independientes solo necesitan su propia recuperación. Azul: normal; dorado: cargada.\n\nUn ataque sin objetivo espera mientras se ejecutan otras habilidades. Reagrupar conserva la cola. Los menús y las pausas detienen el contador. La cola se borra tras seis segundos fuera de combate, al entrar al pueblo, cambiar de zona, morir o recargar la partida.',
+            (platform.mode === 'phone' ? 'During recovery, tap the desired skill to queue it until ready. ' : 'During recovery, tap to queue normal or briefly hold to queue Charged until its required timers are ready. ') + 'Independent tactical forms need only their own timer. Blue numbers mean normal; gold means charged.\n\nAn attack without a target waits while other skills can fire. Recall keeps the queue. Menus and pauses stop the timer. Six seconds out of combat, town entry, travel to another zone, death or reload clear the queue.',
+            (platform.mode === 'phone' ? 'Durante la recuperación, pulsa la habilidad que quieras poner en cola hasta que esté lista. ' : 'Durante la recuperación, toca para poner normal en cola o mantén brevemente para cargada hasta que sus recuperaciones necesarias terminen. ') + 'Las formas tácticas independientes solo necesitan su propia recuperación. Azul: normal; dorado: cargada.\n\nUn ataque sin objetivo espera mientras se ejecutan otras habilidades. Reagrupar conserva la cola. Los menús y las pausas detienen el contador. La cola se borra tras seis segundos fuera de combate, al entrar al pueblo, cambiar de zona, morir o recargar la partida.',
           ),
         ),
         action(
@@ -10189,7 +10214,7 @@
   function visibleChargePresentation() {
     const state = chargePresentation();
     if (!state || state.waiting) return null;
-    if (charge.autoRelease) return charge.charged ? state : null;
+    if (charge.autoRelease || charge.explicitForm) return charge.charged ? state : null;
     return state.elapsed + 1e-9 >= queueInputRule().holdSeconds ? state : null;
   }
   function chargePresentation() {
@@ -10391,6 +10416,55 @@
     updateHUD();
     return true;
   }
+  // Phone buttons select the form explicitly; desktop continues using beginCharge/releaseCharge.
+  // There is no extra hold threshold or preparation clock for an explicit request.
+  function pressPhoneSkill(slot, charged) {
+    syncTownEntry();
+    if (!activePlay() || !game.hero.skills[slot - 1] || game.peace) return false;
+    syncPartyChargeClock();
+    if (slot === 1 && npeFirstTarget(slot)) markNpe('manualInput');
+    if (!charged && slot === 3 && game.hero.class === 'paladin' && game.hero.shieldStance > 0) {
+      const cast = game.cast(slot, undefined, false);
+      updateHUD();
+      return cast;
+    }
+    const pending = queuedCharges.has(slot) || !!(charge && (!charge.autoRelease || charge.started !== null));
+    const waiting = !game.skillReady(slot, charged) ||
+      (charged && game.partyChargeRecovery(game.hero) > 0) || heroCannotAct({slot, charged});
+    const queued = pending || waiting;
+    const request = {
+      slot, charged, source: 'phone', pointerId: null, input: null, explicitForm: true,
+      queued, autoRelease: queued, started: null, targetId: null,
+      campaign: game, unit: game.hero, zone: game.zoneId,
+      deaths: game.s.statistics.deaths, pressedAt: game.partyChargeNow(),
+      travelRevision, incidentalAim: !game.selectedHeroTarget(),
+    };
+    if (queued) {
+      request.waitedNormal = !charged && (pending || waiting);
+      request.waitedCharged = charged && (pending || waiting);
+      request.targetId = chargeTarget(slot, null, charged)?.id ?? null;
+      request.source = 'queued';
+      if (!appendHeroRequest(request)) {
+        status(language === 'es' ? 'Cola llena (16). Entrada rechazada.' : 'Queue full (16). Input rejected.');
+        return false;
+      }
+      creditQueuedLesson(request);
+      if (!charge) charge = request;
+    } else if (charged) {
+      // A previously waiting queue head remains in the queue while this ready
+      // action prepares, just as on desktop.
+      if (charge?.autoRelease) cancelCharge(false, true);
+      charge = request;
+      charge.committed = true;
+      startChargeClock();
+    } else {
+      const cast = manualTap(request);
+      updateHUD();
+      return cast;
+    }
+    updateHUD();
+    return true;
+  }
   function chargeFailureStatus(slot, charged) {
     const rank = game.hero.skills[slot - 1],
       cost = game.skillManaCost(slot, rank, charged);
@@ -10449,7 +10523,7 @@
     const state = visibleChargePresentation();
     if (!state || !charge || state.state === 'interrupted') return;
     // Quiet taps do not trigger charging sounds. The input thresholds stay authoritative.
-    if (!charge.avBuildup && state.elapsed >= chargeTapSeconds()) {
+    if (!charge.avBuildup && (charge.explicitForm || state.elapsed >= chargeTapSeconds())) {
       charge.avBuildup = true;
       chargeFeedback('build');
     }
@@ -10698,13 +10772,51 @@
     charge = null;
     if (started) updateHUD();
   }
-  for (let i = 0; i < 8; i++) {
+  function bindPhoneSkill(button, slot, charged) {
+    let pointerActivation = false;
+    button.onpointerdown = (e) => {
+      if (e.button > 0) return;
+      e.preventDefault();
+      pointerActivation = true;
+      audio.unlock();
+      pressPhoneSkill(slot, charged);
+    };
+    // Keyboard/accessibility activation has no pointer contact; avoid double
+    // activation from the click synthesized after a physical touch.
+    button.onpointercancel = () => { pointerActivation = false; };
+    button.onkeydown = () => { pointerActivation = false; };
+    button.onclick = (e) => {
+      const physical = pointerActivation || e.detail !== 0 || !!e.pointerType ||
+        !!e.sourceCapabilities?.firesTouchEvents;
+      pointerActivation = false;
+      if (physical) return;
+      audio.unlock();
+      pressPhoneSkill(slot, charged);
+    };
+  }
+  function buildSkillButtons() {
+    const host = $('skills');
+    const append = el => $('quick-items') && host.contains?.($('quick-items')) ? host.insertBefore(el, $('quick-items')) : host.append(el);
+    for (let i = 0; i < 8; i++) {
     const slot = i + 1,
       b = document.createElement('button');
     b.id = 'skill-' + slot;
     b.setAttribute('aria-label', 'Skill ' + slot + ' ' + skillLabel(slot));
     b.innerHTML = icons[i] + '<small>' + skillKeys()[i] + '</small>';
-    if (chargeableSlots.has(slot)) {
+    if (platform.mode === 'phone') {
+      b.dataset.skillForm = 'normal';
+      b.style.gridColumn = slot;
+      b.style.gridRow = 2;
+      bindPhoneSkill(b, slot, false);
+      const charged = document.createElement('button');
+      charged.id = 'charged-skill-' + slot;
+      charged.dataset.skillForm = 'charged';
+      charged.style.gridColumn = slot;
+      charged.style.gridRow = 1;
+      charged.innerHTML = icons[i] + '<small></small>';
+      bindPhoneSkill(charged, slot, true);
+      append(charged);
+    } else if (chargeableSlots.has(slot)) {
       b.onclick = (e) => {
         e?.preventDefault?.();
         if (activePlay() && (!canChargeSlot(slot) || (e?.isTrusted && e.detail === 0)))
@@ -10733,8 +10845,10 @@
         audio.unlock();
         if (activePlay()) game.cast(slot);
       };
-    $('skills').append(b);
+    append(b);
   }
+  }
+  buildSkillButtons();
   function useRangerSupport(type) {
     if (!activePlay()) return;
     audio.unlock();
@@ -11734,6 +11848,71 @@
       hudMarkup.set(id, html);
     }
   }
+  function updatePhoneSkill(slot, charged) {
+    const h = game.hero, i = slot - 1, rank = h.skills[i],
+      b = $(charged ? 'charged-skill-' + slot : 'skill-' + slot);
+    const forms = queuedCharges.forSlot(slot);
+    for (const r of forms) syncQueuedInput(r);
+    const backlog = forms.filter(r => r.charged === charged),
+      cast = charged && charge?.slot === slot ? visibleChargePresentation() : null,
+      wait = game.skillFormWait(slot, charged),
+      recovery = charged ? game.partyChargeRecovery(h) : 0,
+      remaining = Math.max(wait, recovery),
+      isReady = !!rank && game.skillReady(slot, charged) && recovery <= 0 && !cast && !backlog.length,
+      form = language === 'es' ? (charged ? 'Cargada' : 'Normal') : (charged ? 'Charged' : 'Normal');
+    b.classList.toggle('locked', !rank);
+    b.classList.toggle('charging', !!cast);
+    b.classList.toggle('skill-ready', isReady);
+    b.classList.toggle('skill-queued', backlog.length > 0);
+    b.dataset.queuedForm = backlog.length ? (charged ? 'charged' : 'normal') : '';
+    b.dataset.queue = backlog.map(r => r.charged ? 'charged' : 'normal').join(',');
+    const label = {
+      paladin: { 2: 'SUN', 3: 'SHLD', 4: 'JUDGE' },
+      mage: { 2: 'FROST', 3: 'STOP', 4: 'ARC' },
+      ranger: { 2: 'PIN', 3: 'HEAL', 4: 'HASTE' },
+    }[h.class]?.[slot] || icons[i];
+    const profile = PrototypeHeroPresentation.profile({ class: h.class, slot, charged,
+      water: h.class === 'mage' && slot === 7 && !!game.activeWaterball?.() });
+    // Names come from the existing presentation catalog; avoid a competing
+    // set of skill names when a class is rebalanced.
+    const chargedLabel = {
+      'Radiant Cross': 'CROSS', 'Holy Cleave': 'CLEAVE', 'Shield Bash': 'BASH',
+      'Grand Judgment': 'GRAND', 'Consecrated Wave': 'WAVE', 'Vanguard Impact': 'IMPACT',
+      'Oath Strike': 'OATH', 'Last Bastion': 'BASTION', 'Wide Arcane Beam': 'WIDE',
+      'Frost Burst': 'BURST', 'Silence Field': 'SILENCE', 'Arcane Rupture': 'RUPTURE',
+      'Force Wave': 'WAVE', 'Arcane Compression': 'COMP.', 'Arcane Chainstorm': 'STORM',
+      'Abyssal Torrent': 'TORRENT', 'Arcane Cataclysm': 'CATAC.',
+      'Hawk Interception': 'HAWK', 'Pinning Volley': 'VOLLEY', 'Party Heal': 'PARTY',
+      'Companion Rally': 'RALLY', 'Arrow Rain': 'RAIN', 'Repelling Volley': 'REPEL',
+      'Charged Piercing Arrow': 'PIERCE', 'Grand Hunt': 'HUNT',
+      'Raise a Racket': 'RACKET', "Can't Dance": 'DANCE', 'Shut the Band Up': 'HUSH',
+      'Rotten Chorus': 'CHORUS', 'Briar Boogie': 'BRIAR', 'Time Out': 'TIME',
+      'Panic Party': 'PANIC', 'Last Laugh': 'LAUGH',
+    }[profile?.name] || profile?.name?.split(' ').at(-1).slice(0, 6).toUpperCase() || label;
+    b.firstChild.textContent = charged ? chargedLabel : label;
+    const card = game.skillRevealed(slot) ? PrototypeSkillReference.card(game, slot) : null;
+    const title = (language === 'es' ? 'Habilidad ' : 'Skill ') + slot + ' · ' + form +
+      (card ? ' · ' + tr(profile?.name || card.name) + ' · ' + tr(charged ? card.charge : card.tap) : '') +
+      (charged ? ' · ' + (language === 'es' ? 'Preparación ' : 'Preparation ') + game.skillPreparationTime(slot).toFixed(2) + 's' : '') +
+      (remaining > 0 ? ' · ' + cooldownText(remaining) + 's' : '') +
+      (backlog.length ? ' · ' + backlog.length + (language === 'es' ? ' en cola' : ' queued') : '');
+    b.title = title;
+    b.setAttribute('aria-label', title);
+    const short = (en, es) => language === 'es' ? es : en;
+    b.querySelector('small').textContent = cast
+      ? cast.state === 'charging' ? Math.min(99, Math.round(cast.progress * 100)) + '%'
+        : cast.state === 'interrupted' ? short('BROKEN', 'INTERR.')
+        : cast.state === 'no-target' ? short('TARGET', 'OBJ.')
+        : cast.state === 'no-allies' ? short('ALLIES', 'ALIADOS')
+        : cast.state === 'no-heal' ? short('NO HEAL', 'SIN CURA')
+        : cast.state === 'need-mp' ? short('NEED MP', 'SIN PM')
+        : '100%'
+      : backlog.length ? 'Q' + backlog.length + (backlog[0].waitingForTarget ? ' ' + short('TARGET', 'OBJ.') :
+        remaining > 0 ? ' ' + cooldownText(remaining) + 's' : '')
+      : !charged && slot === 3 && h.class === 'paladin' && h.shieldStance > 0
+        ? cooldownText(h.shieldStance) + 's'
+        : remaining > 0 ? cooldownText(remaining) + 's' : charged ? short('CHG', 'CARG.') : '';
+  }
   function updateHUD() {
     if (navigationGuide && navigationGuide.campaign !== game) navigationGuide = null;
     const devActive = started && game.s.mode === 'developer';
@@ -11957,9 +12136,18 @@
       : doctrine.mode === 'focus'
         ? 'Squad concentrates on the hero’s current target'
         : 'Squad spreads across nearby threats';
+    if (platform.mode === 'phone') {
+      const columns = Math.max(1, ...h.skills.map((rank, i) => rank ? i + 1 : 0));
+      $('skills').style.setProperty?.('--skill-columns', columns);
+    }
     for (let i = 0; i < 8; i++) {
-      const slot = i + 1,
-        b = $('skill-' + slot),
+      const slot = i + 1;
+      if (platform.mode === 'phone') {
+        updatePhoneSkill(slot, false);
+        updatePhoneSkill(slot, true);
+        continue;
+      }
+      const b = $('skill-' + slot),
         rank = h.skills[i],
         backlog = queuedCharges.forSlot(slot),
         queuedRequest = backlog[0],
@@ -12198,7 +12386,8 @@
     const lesson = npeHint();
     const concealForCharm = guidedRogueCharmPending();
     for (let slot = 1; slot <= 8; slot++)
-      $('skill-' + slot)?.classList.toggle('npe-charm-concealed', concealForCharm);
+      for (const prefix of ['skill-', 'charged-skill-'])
+        $(prefix + slot)?.classList.toggle('npe-charm-concealed', concealForCharm);
     if (adaptive) {
       // One bounded snapshot during the existing 150ms HUD update, never per render.
       const nearby = (entity, distance) =>
@@ -12221,7 +12410,7 @@
         {
           hp: h.hp,
           maxHp: h.maxHp,
-          threat: threat || lesson?.control === 'skill-1' || lesson?.control === 'target-button',
+          threat: threat || ['skill-1', 'charged-skill-1', 'target-button'].includes(lesson?.control),
           projectile,
           hazard,
           target: !!selected,
@@ -12611,7 +12800,7 @@
         charge &&
         charge.started !== null &&
         game.partyChargeState(game.hero)?.interrupted &&
-        game.partyChargeNow() - charge.started >= chargeTapSeconds()
+        (charge.explicitForm || game.partyChargeNow() - charge.started >= chargeTapSeconds())
       ) {
         cancelCharge();
         status('Charged skill interrupted by damage.');
@@ -12854,6 +13043,12 @@
   }
   platform.onChange(() => {
     clearInput();
+    for (let slot = 1; slot <= 8; slot++) {
+      $('skill-' + slot)?.remove();
+      $('charged-skill-' + slot)?.remove();
+    }
+    buildSkillButtons();
+    if (started) updateHUD();
     resize();
     runtime.reset();
     frameProfile.reset();

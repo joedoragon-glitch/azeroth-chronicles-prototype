@@ -12,7 +12,7 @@ Millhaven’s Captain can skip the remaining tutorial for this adventure. Ordina
 
 **Published new player experience ([PR #927](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/927)):** The hosted update is verified; an installed PWA may still use an older cached build until its update is applied. The direct hero picker uses Normal/standard recovery by default; optional Succession and unlocked Nightmare require activation confirmation. In Greenwood, brief contextual cues highlight Skill 1, queued skills and Target. In that published foundation, one real manual execution of either form completes the manual-skill lesson. The merged #954 update introduced guided practice of both forms before recommended Recall and the introductory town tour. Existing campaign tutorials and backup/import remain available. See [implementation and acceptance record](docs/NPE_ONBOARDING_20261214.md).
 
-**Tutorial in [#965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965)** — The Captain suggests a warm-up outside Millhaven. Tap Skill 1 against a monster, then hold it until it charges and release it. If you use Recall early, it still counts. Rescue the specialists to learn new skills. In **Your First Company**, the Captain supplies your first camp and directs you across the creek. Later Barracks cost 20 crowns. Skip the tutorial at character creation or with the Captain and the first unbuilt camp also costs 20. **The Cellar Codex** teaches the Quest Board and map. Main quest guidance follows it. Side quests progress automatically. A later lesson covers gathering. [Development state](docs/DEVELOPMENT_STATE.md) tracks deployment.
+**Tutorial in [#965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965)** — The Captain suggests a warm-up outside Millhaven. Use both forms of Skill 1 against a monster: on phone, tap the lower normal and upper charged buttons; on desktop, tap and hold/release the same key. If you use Recall early, it still counts. Rescue the specialists to learn new skills. In **Your First Company**, the Captain supplies your first camp and directs you across the creek. Later Barracks cost 20 crowns. Skip the tutorial at character creation or with the Captain and the first unbuilt camp also costs 20. **The Cellar Codex** teaches the Quest Board and map. Main quest guidance follows it. Side quests progress automatically. A later lesson covers gathering. [Development state](docs/DEVELOPMENT_STATE.md) tracks deployment.
 
 **Developer Mode** opens from the main menu. Start or continue a test run in its own save slot. Normal and Nightmare saves stay separate.
 
@@ -56,9 +56,9 @@ On desktop, a prompt shows the current **Interact** key and the nearby NPC, obje
 | --- | --- | --- |
 | Move | W / A / S / D | Drag on the left, or hold a destination for 0.35 seconds and release |
 | Interact / confirm | F | Interact / tap |
-| Skills 1–5 | J / K / L / U / I | Skill buttons |
-| Skills 6–8 | Space / O / N | Skill buttons |
-| Charged skill | Hold until ready, usually 0.65 seconds | Hold until ready. In dev.317 the bar appears after 0.35 seconds, with preparation already underway. |
+| Skills 1–5 | J / K / L / U / I | Lower skill bar |
+| Skills 6–8 | Space / O / N | Lower skill bar |
+| Charged skill | Hold at least 0.35 seconds and release | Tap the matching upper button; preparation finishes automatically |
 | Change target | E | Target button |
 | Recall companions | Backtick key (or Q with default bindings) | Recall button |
 | Squad doctrine | Tab (when available) | Contextual Squad button |

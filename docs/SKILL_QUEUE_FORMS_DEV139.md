@@ -4,7 +4,7 @@ The queue handles cooldowns so players can focus on positioning and timing. Thes
 
 ## Player behavior
 
-- Tap a cooling skill for less than 0.30 seconds for normal. Hold for at least 0.35 seconds for charged. Releasing between those thresholds cancels the gesture. Charged requests still require full preparation after recovery.
+- Desktop: tap a cooling skill for less than 0.30 seconds for normal. Hold for at least 0.35 seconds for charged. Releasing between those thresholds cancels the gesture. Phone: tap the lower Normal or upper Charged button for that slot; holding does not select another form. On both, charged requests still require full preparation after recovery.
 - Store up to 16 requests. Resolve the oldest eligible request first and preserve order within each slot. A manual move overrides automatic approach.
 - Hero requests survive brief retreats and Recall. Six consecutive seconds outside combat clear the queue. Re-engagement resets the count. The same window applies before first contact. Menus, pause and background time do not count. Entering protected town, changing zones, dying or reloading clears requests immediately.
 - If an attack needs a target, give the existing warning once and keep its place within that slot. Other ready slots can fire. A missing target costs no cooldown. A charged request that loses its target must prepare again. Temporary incapacitation suspends dispatch. An actual interruption consumes only the interrupted preparation.
@@ -13,6 +13,10 @@ The queue handles cooldowns so players can focus on positioning and timing. Thes
 The shell checks combat using the existing mana combat rule at 0.1-second intervals while requests exist, with a final check at expiry. A waiting request retries at most once every 0.125 seconds. No new background loop or save fields.
 
 Verified with production-shell tests in `tests/hero-queue-grace.test.cjs` and 64 Chromium cases in `tests/skill-queue-forms-browser.test.cjs`. Device comfort and integration with #965 remain open.
+
+## Phone-only split skill bars — 23 December 2026
+
+Owner approved one-tap Normal (lower) and Charged (upper) buttons. Preserve individual and shared cooldown relationships, queue capacity and ordering, native interruptible preparation (normally 0.65s; advanced skills retain their longer times), target and protected-encounter rules. There is no extra 0.35s added to preparation. Normal/charged feedback belongs to the corresponding button. Learned ranks, save format, desktop hotkeys and tap/hold input are unchanged. Reuse the existing phone presentation mode, both phone layouts, adaptive visibility and Rogue Charm concealment. Draft implementation; physical-device comfort is not established.
 
 ## Ranger companion Heal
 
