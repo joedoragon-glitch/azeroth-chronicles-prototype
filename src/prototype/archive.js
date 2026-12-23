@@ -52,10 +52,11 @@
   function petReference(game, family, slot, R) {
     return game.petSkillSummary(family, slot, true);
   }
+  const enemyHealingText =
+    'Wound a ranged healer and it may spend its next heal on itself. It can treat one target within 400 units every 7s. In combat, it looks for ordinary monsters below 60% HP and leaders below 70%. It checks healing Ringleaders first, then bosses, captains, other Ringleaders and ordinary troops. Over 5 seconds, ordinary monsters and Ringleaders recover all missing HP from the start of treatment. Captains recover half their missing HP. Bosses recover 5% of maximum HP, adjusted for the healer’s strength. Ranged Ringleaders also heal wounded allies and themselves within 400 units for 10% of each recipient’s maximum HP over 5 seconds, every 8s. A boss at 90% HP can already trigger this group heal. Hybrids keep their own recovery. Captains and bosses have separate abilities.';
   function conditionTopics(R) {
     const percent = (value) => Math.round(value * 10000) / 100,
-      charge = R.chargedSkills,
-      heal = R.enemySupportHealing;
+      charge = R.chargedSkills;
     return [
       [
         'Skill Block',
@@ -186,21 +187,7 @@
       [
         'Healing in battle',
         'Healing restores living actors; it does not revive fallen companions. Some enemies can heal their allies too.',
-        'Hero skill healing is separate from Ranger support over time. Ordinary ranged enemies restore all missing HP of an eligible ordinary monster over ' +
-          heal.ordinary.duration +
-          ' seconds on a ' +
-          heal.ordinary.cooldown +
-          's cooldown, whenever the ordinary patient is wounded. This is a full heal measured from wounds present when treatment begins; fresh damage requires further treatment. They can still heal captains and bosses, but those leaders receive the original ' +
-          percent(heal.fraction) +
-          '% over ' +
-          heal.duration +
-          ' seconds, with a ' +
-          heal.cooldown +
-          's per-healer leader interval. Captains and bosses retain their own original healing strength and cooldowns. Encounter scaling still applies to leader healing. Treatment begins at ' +
-          percent(heal.threshold) +
-          '% HP or less for leaders and leader-sourced treatment. Allies arriving to regroup can receive care at ' +
-          percent(heal.regroupThreshold) +
-          '% HP or less, even before the healer joins combat. Dizzy delays the next skill, not ongoing healing pulses. Siphon instead heals from HP actually taken; each leader’s own recovery techniques work separately.',
+        enemyHealingText,
       ],
     ];
   }
@@ -1231,6 +1218,8 @@
     'Haste and Companion Rally': 'Celeridad y arenga de compañeros',
     'Shields, wards and immunity': 'Escudos, protecciones e inmunidad',
     'Dust and displacement': 'Polvo y desplazamiento',
+    [enemyHealingText]:
+      'Si hieres a un sanador que ataca a distancia, puede que use la próxima curación en sí mismo. Cada 7 s puede curar a uno solo en un radio de 400 unidades. En combate busca monstruos comunes con menos del 60 % de sus PV y líderes con menos del 70 %. Da prioridad a los cabecillas que curan, seguidos de los jefes, los capitanes, los demás cabecillas y las tropas comunes. En 5 segundos, los monstruos comunes y los cabecillas recuperan todos los PV que les faltaban al inicio de la curación. Los capitanes recuperan la mitad de los PV perdidos y los jefes un 5 % de sus PV máximos, ajustado según la fuerza del sanador. Cada 8 s, los cabecillas que atacan a distancia también pueden curarse a sí mismos y a sus aliados heridos en un radio de 400 unidades. Cada uno recupera el 10 % de sus PV máximos en 5 segundos. Basta con que un jefe baje al 90 % de sus PV para que se active esa curación de grupo. Los híbridos conservan su propia recuperación. Los capitanes y los jefes tienen habilidades propias.',
     'Healing in battle': 'Curación en combate',
     'Steel, wounds and armor': 'Acero, heridas y armadura',
     'Why a great volley loses force': 'Por qué una gran descarga pierde fuerza',
@@ -1369,14 +1358,9 @@
   const technicalClauses = [
     ['Damage per arrow: ', 'Daño por flecha: '],
     ['blockable shot; effects require contact', 'disparo bloqueable; los efectos requieren contacto'],
-    // Repair inherited missing translations for the current healing formula.
-    [' Ordinary ranged enemies restore all missing HP of an eligible ordinary monster over ', ' Los enemigos ordinarios a distancia restauran todos los PV que le faltan a un monstruo ordinario que cumpla las condiciones durante '],
     [' seconds on a ', ' segundos, con una recuperación de '],
-    ['s cooldown, whenever the ordinary patient is wounded. This is a full heal measured from wounds present when treatment begins; fresh damage requires further treatment. They can still heal captains and bosses, but those leaders receive the original ', ' s, siempre que el paciente ordinario esté herido. La curación completa se calcula según las heridas presentes al empezar; el daño posterior requiere otro tratamiento. También pueden curar a capitanes y jefes, pero estos líderes reciben la curación original del '],
     ['% over ', '% durante '],
     [' seconds, with a ', ' segundos, con un intervalo de '],
-    ['s per-healer leader interval. Captains and bosses retain their own original healing strength and cooldowns. Encounter scaling still applies to leader healing. Treatment begins at ', ' s por sanador y líder. Los capitanes y jefes conservan su propia potencia de curación y sus recuperaciones originales. El ajuste por encuentro sigue aplicándose a la curación de líderes. El tratamiento comienza al '],
-    ['% HP or less for leaders and leader-sourced treatment. Allies arriving to regroup can receive care at ', '% de PV o menos para los líderes y las curaciones realizadas por líderes. Los aliados que acuden a reagruparse pueden recibir atención al '],
     ['Nighttime monster health and attack damage grow with qualifying boss victories.\n', 'La salud y el daño de los monstruos nocturnos aumentan con las victorias válidas contra jefes.\n'],
     ['Combat movement and ordinary attack speed begin at +', 'El movimiento en combate y la velocidad de los ataques normales comienzan con un +'],
     ['%, rise by ', ' %, aumentan '],

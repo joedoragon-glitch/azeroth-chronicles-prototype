@@ -194,6 +194,8 @@
             e.rangedAim = null;
             delete e.supportHeal;
             delete e.supportHealCd;
+            delete e.areaHeal;
+            delete e.areaHealCd;
             e.aggro = false;
             e.frenzy = false;
             delete e.path;
@@ -839,6 +841,8 @@
             delete e.rogueDustCoverUntil;
             delete e.supportHeal;
             delete e.supportHealCd;
+            delete e.areaHeal;
+            delete e.areaHealCd;
             if (seen.has(e.id) || (e.family && !ids.has(e.family))) throw Error('Invalid enemy');
             seen.add(e.id);
             for (const f of ['x', 'y', 'hp', 'maxHp', 'baseHp', 'baseDamage', 'gold', 'xp'])
@@ -1317,7 +1321,7 @@
         if (s.hero.slow !== undefined) finite(s.hero.slow, 0, 60);
         // Optional v4 fields. Keep legacy cooldowns as saved and validate
         // pending decisions without advancing either critical stream.
-        const validClock = /^(?:(?:tap|hold)[0-7]|basicCd|cd|specialCd|skill[123]Cd|skillNightCd|skillGlobalCd|healCd|manaCd|survivalCd|charmSupportCd|supportHealCd|hybridSelfHealCd|anastylosisCd|sabotageCd|rogue)$/;
+        const validClock = /^(?:(?:tap|hold)[0-7]|basicCd|cd|specialCd|skill[123]Cd|skillNightCd|skillGlobalCd|healCd|manaCd|survivalCd|charmSupportCd|supportHealCd|areaHealCd|hybridSelfHealCd|anastylosisCd|sabotageCd|rogue)$/;
         const checkControl = (unit, cap) => {
           if (unit.dizzy !== undefined) finite(unit.dizzy, 0, 60);
           if (unit.dizzyStacks !== undefined &&

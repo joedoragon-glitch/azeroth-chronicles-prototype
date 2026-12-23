@@ -81,8 +81,8 @@ for (const first of ['self', 'ranged']) {
     g.advanceHybridSelfHeal(patient, 1);
     assert(afterRanged > before && patient.hp > afterRanged,
       'ranged and self sources both contribute HP in same second');
-    near(patient.hp, 300 + 700 / 3 + 100 / 3, 'independent additive pulse amounts');
-    g.advanceEnemySupportHeal(patient, 2);
+    near(patient.hp, 300 + 700 / 5 + 100 / 3, 'independent additive pulse amounts');
+    g.advanceEnemySupportHeal(patient, 4);
     g.advanceHybridSelfHeal(patient, 2);
     near(patient.hp, 1000, 'concurrent healing clamps at maximum HP');
     assert(!patient.supportHeal && !patient.hybridSelfHeal,
@@ -93,12 +93,12 @@ for (const first of ['self', 'ranged']) {
 {
   // A self-healing hybrid still has its full outgoing ranged triage repertoire.
   const { g, mob } = scene();
-  const hybrid = mob('orc', 300, { form: 'ringleader' });
+  const hybrid = mob('orc', 300, { form: "ringleader", hp: 800, aggro: true, areaHealCd: 2 });
   const patient = mob('wolf', 330, { ranged: false, hybrid: false, hp: 500 });
   assert(g.enemyHybridSelfHeal(hybrid));
   assert(g.enemySupportHeal(hybrid), 'self-healing hybrid can independently treat an ally');
   assert(patient.supportHeal && hybrid.hybridSelfHeal);
-  assert(!hybrid.supportHeal, 'old ringleader self-treatment does not double-dip');
+  assert(!hybrid.supportHeal, 'healthy Ringleader spends its single on the wounded ally');
   assert.equal(hybrid.supportHealCd, 7, 'outgoing triage keeps independent cooldown');
 }
 

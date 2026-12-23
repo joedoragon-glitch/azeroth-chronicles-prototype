@@ -150,12 +150,12 @@ for (const distance of [280, 290]) {
   g.updateEnemies(0.01);
   assert(!e.rangedAim && g.s.projectiles.some(p => p.sourceId === e.id), 'ranged ordinary troop fires immediately at 300, above old 280');
 }
-// Healer does not need to be aggroed. A regrouping ally at 80% is now triaged.
+// Healer does not need to be aggroed. A regrouping ally below 60% is triaged.
 for (const block of [null, 'cooldown', 'silence', 'wall', 'returning']) {
   const { g, add } = scene();
   Object.assign(g.hero, { x: 900, y: 800 });
   const healer = add(300, { ranged: true, aggro: false });
-  const wounded = add(350, { aggro: true, hp: 800 });
+  const wounded = add(350, { aggro: true, hp: 500 });
   g._tacticalRegroups = new Map([
     [wounded.id, { phase: 'anchored', anchor: { x: 350, y: 300 }, holdRemaining: 12 }],
   ]);
