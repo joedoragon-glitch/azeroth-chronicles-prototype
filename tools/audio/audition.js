@@ -330,7 +330,7 @@
     if (entry.kind === 'ambience') return 'environment';
     if (entry.kind === 'effect') return 'effects';
     if (entry.creationMethod === 'authored-recorded-source-score') return 'new-score';
-    if (entry.creationMethod === 'original-theme-source-derived-synthesized-recording')
+    if (entry.creationMethod === 'approved-chamber-arrangement')
       return 'approved-derived';
     return 'dark-crown';
   }
@@ -631,6 +631,8 @@
       );
     $('guide-recipe').textContent = key
       ? 'Exact event implementation: src/prototype/audio-effects.js, audio-production.js and audio-catalog.js.'
+      : entry?.managedBy === 'approved-masters'
+        ? 'Owner-approved master. Recording details and hashes: ' + entry.sourceScore
       : entry?.creationMethod === 'authored-recorded-source-score'
         ? 'Exact recorded-instrument score: ' + entry.sourceScore + '. The historic score-book is not this master.'
         : entry?.managedBy === 'score-book'

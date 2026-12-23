@@ -73,8 +73,8 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   h.basicCd = 0.4;
   const duration = 2 + C.rules.cooldownBalance.slowDurationBonusSeconds,
     debt = duration * C.rules.cooldownBalance.slowDebtFraction;
-  assert(g.applySlow(h, 2));
-  assert(g.applySlow(h, 2));
+  assert(g.applyDizzy(h, 2));
+  assert(g.applyDizzy(h, 2));
   near(h.cd[0], 3 + 2 * debt);
   near(h.chargedCd[0], 7 + 2 * debt);
   near(h.basicCd, 0.4 + 2 * debt);
@@ -92,7 +92,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   h.cd.fill(0);
   h.chargedCd.fill(0);
   h.basicCd = 0;
-  g.applySlow(h, 2);
+  g.applyDizzy(h, 2);
   assert(h.cd.every((v) => v === 0));
   assert(h.chargedCd.every((v) => v === 0));
   near(h.basicCd, 0);
@@ -123,9 +123,9 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const { g, e } = arena(cls);
   assert(g.cast(1, e.id, true));
   g.enter('march');
-  const before = e.hp;
+  const before = g.targetHp(e);
   g.advanceHeroSkillEffects(1);
-  near(e.hp, before);
+  near(g.targetHp(e), before);
   assert.equal(g._heroSkillEffects?.length || 0, 0, 'zone transfer cancels delayed effects');
 }
 // Every pet retains its own ordinary/first/second clocks and Skill 2 gate.
@@ -181,15 +181,54 @@ for (const dt of [1 / 60, 1 / 30, 0.1]) {
   const boss = g.bossEnemy(g.boss('thorn'), 'normal', { x: 584, y: 1202 });
   g.zone().enemies = [boss];
   assert(g.damage(boss, 1, 'hero'));
-  const before = boss.hp;
+  const before = g.targetHp(boss);
   assert(g.cast(1, boss.id, true));
   for (let t = 0; t < 1.4 && g._heroSkillEffects.length; t += dt) {
     g.s.time += dt;
     g.advanceHeroSkillEffects(dt);
   }
-  assert(boss.hp < before, 'oblique hawk contact lands at ' + dt);
+  assert(g.targetHp(boss) < before, 'oblique hawk contact lands at ' + dt);
   assert(g.effects.some((e) => e.type === 'heroHawk' && e.phase === 'impact'));
 }
 console.log(
-  `PASS ${cases} class/rank/training/slot dual-clock cases, Slow debt/recovery, v4 companion timers, crowd caps and effect lifecycle`,
+  `PASS ${cases} class/rank/training/slot dual-clock cases, Dizzy debt/recovery, v4 companion timers, crowd caps and effect lifecycle`,
 );
+
+// Far target, a foe exactly at the impact radius, another one unit beyond,
+// and an enemy inside the old frontal fan but far from actual contact.
+for (const rank of [1, 8]) {
+  const { g, e, enemies } = arena('ranger', rank, 0, 4);
+  const radius = 120 + 10 * (rank - 1);
+  for (const [i, dx, dy] of [[0, 0, 450], [1, radius, 450], [2, 0, 451 + radius], [3, 0, 150]])
+    Object.assign(enemies[i], { x: g.hero.x + dx, y: g.hero.y + dy });
+  const hp = enemies.map((u) => u.hp);
+  for (let shot = 1; shot <= 3; shot++) {
+    g.hero.basicCd = 0;
+    assert(g.cast(1, e.id, false, null, true));
+    if (shot === 3) g.hero.skills[0] = rank === 1 ? 8 : 1;
+    assert.equal(enemies[1].hp, hp[1]);
+    for (let i = 0; i < 35; i++) {
+      g.s.time += .025;
+      g.updateProjectiles(.025);
+    }
+  }
+  const base = (g.power() + 12) * (1 + .15 * (rank - 1));
+  near(hp[0] - e.hp, base * 3.3);
+  near(hp[1] - enemies[1].hp, base * .55);
+  near(hp[2] - enemies[2].hp, 0);
+  near(hp[3] - enemies[3].hp, 0);
+  const pulses = g.effects.filter((f) => f.effect === 'resonant-shot');
+  assert.equal(pulses.length, 1);
+  assert.deepEqual([pulses[0].x, pulses[0].y, pulses[0].radius], [e.x, e.y, radius]);
+  assert.equal(g.effects.filter((f) => f.resonant).length, 1);
+}
+{
+  const { g, e } = arena('ranger');
+  g.nextBasicCombo(e.id);
+  g.nextBasicCombo(e.id);
+  assert(g.cast(1, e.id, false, null, true));
+  g.rangedSegment = () => false;
+  g.updateProjectiles(.025);
+  assert(!g.effects.some((f) => f.type === 'basicComboFinisher'));
+}
+console.log('PASS Resonant Shot contact, release rank, primary exclusion and radial boundaries');

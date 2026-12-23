@@ -33,13 +33,13 @@ function arena(family = null, form = 'normal') {
   return { g, e };
 }
 function impact(g, e) {
-  const before = e.hp;
+  const before = g.targetHp(e);
   assert(g.cast(1, e.id, true));
-  for (let i = 0; i < 8 && g._heroSkillEffects.length; i++) {
+  for (let i = 0; i < 8 && g._heroSkillEffects.some(f => !f.returning); i++) {
     g.s.time += 0.025;
     g.advanceHeroSkillEffects(0.025);
   }
-  assert(e.hp < before, `legal hawk contact deals damage: ${e.family || e.species} ${JSON.stringify(g.effects.slice(-3))}`);
+  assert(g.targetHp(e) < before, `legal hawk contact deals damage: ${e.family || e.species} ${JSON.stringify(g.effects.slice(-3))}`);
 }
 for (const family of [null, 'thorn', 'abyss']) {
   const { g, e } = arena(family);
@@ -141,21 +141,21 @@ function reactiveRetreat(g, e) {
   g.hero.cd[0] = 2;
   g.hero.basicCd = .4;
   const oldTarget = g.s.heroTarget, order = g.hero.order, mp = g.hero.mp;
-  const before = e.hp;
+  const before = g.targetHp(e);
   assert(g.castReactiveHawk(), 'Hawk reacts despite tap/basic recovery');
   assert.equal(g.hero.cd[0], 2);
   assert.equal(g.hero.basicCd, .4);
   assert.equal(g.s.heroTarget, oldTarget);
   assert.equal(g.hero.order, order);
   assert.equal(g.hero.mp, mp - g.skillManaCost(1, 8, true));
-  assert(g.hero.chargedCd[0] > 0);
-  assert(!g.castReactiveHawk(), 'charged cooldown prevents duplicate launch');
-  for (let i = 0; i < 40 && g._heroSkillEffects.length; i++) {
+  assert(g.hero.hawkRetreatCd > 0);
+  assert(!g.castReactiveHawk(), 'active Hawk prevents duplicate launch');
+  for (let i = 0; i < 40 && g._heroSkillEffects.some(f => !f.returning); i++) {
     g.s.time += .025;
     e.x += 2;
     g.advanceHeroSkillEffects(.025);
   }
-  assert(e.hp < before, 'moving retreat receives native Hawk contact');
+  assert(g.targetHp(e) < before, 'moving retreat receives native Hawk contact');
   assert(g.hawkRetreatLocked(e, 'regroup'));
   g.s.time += 8.49;
   assert(g.hawkRetreatLocked(e, 'regroup'), 'published rank-8 duration');
@@ -172,7 +172,7 @@ for (const kind of ['ordinary', 'neutral', 'returning', 'outside', 'unengaged', 
   if (kind === 'manual') assert(g.beginPartyCharge(g.hero, 1));
   const mp = g.hero.mp;
   assert(!g.castReactiveHawk(), kind + ' must not trigger Hawk');
-  assert.equal(g.hero.chargedCd[0], 0);
+  assert.equal(g.hero.hawkRetreatCd, 0);
   assert.equal(g.hero.mp, mp);
 }
 {
@@ -184,9 +184,9 @@ for (const kind of ['ordinary', 'neutral', 'returning', 'outside', 'unengaged', 
   // the retreat itself before the reaction is evaluated.
   g.updateEnemies = () => {};
   g.tick(.025, { x: 0, y: 0, suppressReactiveHawk: true });
-  assert.equal(g.hero.chargedCd[0], 0, 'pending manual input has priority');
+  assert.equal(g.hero.hawkRetreatCd, 0, 'pending manual input has priority');
   g.tick(.025);
-  assert(g.hero.chargedCd[0] > 0, 'native simulation reacts');
+  assert(g.hero.hawkRetreatCd > 0, 'native simulation reacts');
 }
 console.log('PASS reactive Hawk eligibility, native tick, input priority, independent recovery and approved rank lockout');
 {
@@ -196,11 +196,11 @@ console.log('PASS reactive Hawk eligibility, native tick, input priority, indepe
   assert(!g.castReactiveHawk(), 'a retreat cannot bypass Concussion');
   g.s.time += 1.5;
   assert(g.castReactiveHawk());
-  const paid = g.hero.chargedCd[0];
+  const paid = g.hero.hawkRetreatCd;
   assert(paid > 0);
   g.enter('march');
   assert.equal(g._heroSkillEffects.length, 0, 'no in-flight Hawk after travel');
-  assert.equal(g.hero.chargedCd[0], paid);
+  assert.equal(g.hero.hawkRetreatCd, paid);
 }
 {
   const { g, e } = arena();
@@ -211,13 +211,118 @@ console.log('PASS reactive Hawk eligibility, native tick, input priority, indepe
   e.y = g.hero.y + g.heroSkillRange(1, true) - 1;
   assert(!g.blocked(e.x, e.y) && g.line(g.hero, e), 'legal near-range retreat fixture');
   assert(g.castReactiveHawk());
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   for (let i = 0; i < 60; i++) {
     g.s.time += 0.025;
     e.y += 16;
     g.advanceHeroSkillEffects(0.025);
   }
-  assert.equal(g._heroSkillEffects.length, 0, 'finite path and lifetime');
-  assert.equal(e.hp, hp);
+  assert.equal(g.targetHp(e), hp);
   assert(!g.hawkRetreatLocked(e, 'regroup'), 'no contact, no suppression');
 }
+
+// Use the real enemy update before flight. A direct cast alone misses the
+// one-step race between a retreat, acquisition and the 480-unit escape check.
+function escapingAtRange(rank, night = false) {
+  const { g, e } = arena();
+  g.hero.skills[0] = rank;
+  g.hero.basicCd = 100;
+  const range = 450 + 5 * (rank - 1);
+  assert.equal(g.heroSkillRange(1, true), range);
+  e.x = g.hero.x;
+  e.y = g.hero.y + range;
+  e.home = { x: e.x, y: e.y };
+  reactiveRetreat(g, e);
+  Object.assign(g.tacticalRogueRegroup(e), { seekDelay: 1, stalled: 0 });
+  if (night) {
+    g.night = () => true;
+    g.nightPoints = () => 100;
+  }
+  return { g, e };
+}
+for (const rank of [1, 2, 3, 4, 5, 6, 7, 8]) {
+  const { g, e } = escapingAtRange(rank);
+  const start = e.y;
+  g.tick(.025);
+  const flight = g._heroSkillEffects.find((f) => f.kind === 'hawk');
+  assert.equal(flight.targetId, e.id);
+  assert.equal(flight.budget, 680 + 10 * (rank - 1));
+  assert.equal(flight.traveled, (800 + 40 * (rank - 1)) * .025);
+  assert(e.y > start && !g.hawkRetreatLocked(e, 'regroup'));
+  for (let i = 0; i < 42 && g._heroSkillEffects.length; i++) g.tick(.025);
+  assert(g.hawkRetreatLocked(e, 'regroup'), 'stationary Ranger rank ' + rank);
+  assert.equal(g.hero.y, 1200);
+}
+for (const mode of ['queued', 'cooldown', 'obstructed', 'manual', 'night']) {
+  const { g, e } = escapingAtRange(1, mode === 'night');
+  if (mode === 'manual') assert(g.cast(1, e.id, true));
+  if (mode === 'cooldown') g.hero.hawkRetreatCd = 5;
+  for (let i = 0; i < 45 && !e.returning; i++) {
+    if (mode === 'obstructed' && i === 5) g.clearSegment = () => false;
+    g.tick(.025, { x: 0, y: 0, suppressReactiveHawk: mode === 'queued' });
+    if (g.hawkRetreatLocked(e, 'regroup')) break;
+  }
+  assert.equal(g.hawkRetreatLocked(e, 'regroup'), mode === 'manual' || mode === 'obstructed', mode);
+  if (mode !== 'manual' && mode !== 'obstructed') assert(e.returning, mode);
+  if (mode === 'queued') assert.equal(g.hero.hawkRetreatCd, 0);
+  if (mode === 'night')
+    assert(g.effects.some((f) => f.type === 'heroHawk' && f.phase === 'expire'));
+}
+console.log('PASS ranked Hawk pursuit, input priority, escape and missed flights');
+{
+  const { g, e } = escapingAtRange(1);
+  const other = { ...structuredClone(e), id: 'other-escape', y: e.y - 10 };
+  g.zone().enemies.push(other);
+  g._tacticalRegroups.set(other.id, structuredClone(g.tacticalRogueRegroup(e)));
+  for (let i = 0; i < 8; i++) g.tick(.025);
+  assert(e.returning, 'an untargeted enemy escapes normally');
+  assert(!other.returning && other.y > 1680, 'only the pursued enemy keeps running');
+  assert.equal(g._heroSkillEffects.find((f) => f.kind === 'hawk').targetId, other.id);
+}
+
+// The normal tick reuses combatants from the enemy pass, including a mob
+// that starts fighting during this turn. No extra idle roster traversal.
+{
+  const { g, e } = arena();
+  delete e.hpTarget; // Full-health acquisition fixture. A pending wound triggers hybrid self-care first.
+  const idle = Array.from({ length: 32 }, (_, i) => ({
+    ...e, id: 'idle-' + i, aggro: false, hp: 0, neutral: true, surrendered: true,
+  }));
+  g.zone().enemies.push(...idle);
+  g.hero.basicCd = 100;
+  e.aggro = false;
+  e.mercyProvoked = true;
+  g.enemyRangedLine = () => true;
+  const react = g.castReactiveHawk.bind(g);
+  let calls = 0;
+  g.castReactiveHawk = candidates => {
+    calls++;
+    assert.deepEqual(candidates?.map(u => u.id), [e.id]);
+    return react(candidates);
+  };
+  g.tick(.025);
+  assert.equal(calls, 1);
+}
+{
+  const { g, e } = arena();
+  const second = { ...e, id: 'nearer', x: e.x - 35 };
+  g.zone().enemies.push(second);
+  reactiveRetreat(g, e);
+  g._tacticalRegroups.set(second.id, { ...g.tacticalRogueRegroup(e) });
+  g.hero.basicCd = 100;
+  g.tick(.025);
+  assert.equal(g._heroSkillEffects.find(f => f.kind === 'hawk').targetId, second.id,
+    'urgent escape still considers a nearer enemy later in the update');
+}
+for (let rank = 1; rank <= 8; rank++) {
+  const { g, e } = arena();
+  g.hero.skills[0] = rank;
+  reactiveRetreat(g, e);
+  const range = g.heroSkillRange(1, true);
+  e.x = g.hero.x + range;
+  e.y = g.hero.y + 1;
+  assert(!g.castReactiveHawk([e]), 'outside the circle at rank ' + rank);
+  e.y = g.hero.y;
+  assert(g.castReactiveHawk([e]), 'exact range at rank ' + rank);
+}
+console.log('PASS Hawk shortlist, urgent nearest target and all eight circular range boundaries');

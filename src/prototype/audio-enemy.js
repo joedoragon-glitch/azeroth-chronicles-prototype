@@ -64,10 +64,69 @@
     goblin: 65,
     stone: 30,
   });
+  // A skill can use a different material from its caster's usual attacks.
+  function releaseTimbre(d, g) {
+    if (g.selfDefense || d.action === 'cover') return 'ward';
+    if (d.skillId === 'boss/archive/0') return 'chain';
+    if (d.skillId === 'boss/mire/0') return 'snap';
+    if (d.skillId === 'boss/abyss/2') return 'flight';
+    if (d.skillId === 'captain/supply-highlands/1') return 'coins';
+    if (g.slowOnly || d.skillId === 'boss/crypt/4') return 'hoarfrost';
+    if (d.skillId === 'boss/crypt/1') return 'bone';
+    if (d.skillId === 'boss/crypt/3' || d.skillId === 'night/wraith/drain') return 'drain';
+    if (d.skillId === 'boss/mire/2' || d.skillId === 'captain/supply-march/2') return 'bog';
+    if (d.action === 'shove') return 'shove';
+    if (d.action === 'snare' || d.action === 'bind') {
+      if (d.material === 'wet') return 'bog';
+      if (d.material === 'bone') return 'bone';
+      if (d.material === 'ash') return 'ember';
+      return 'roots';
+    }
+    if (d.action === 'scatter') return 'call';
+    if (
+      d.action === 'rally' ||
+      d.action === 'command' ||
+      (d.summon && ['warlord', 'citadel', 'darklord'].includes(d.family))
+    )
+      return 'command';
+    if (g.sabotage) return 'roots';
+    if (d.summon || ['howl', 'frenzy'].includes(d.action)) return 'call';
+    if (g.charge || ['dash', 'pivot', 'withdraw'].includes(d.action)) return 'flight';
+    if (d.family === 'archive' && ['line', 'cone', 'circle'].includes(d.action)) return 'water';
+    if (d.family === 'abyss' && g.index === 1) return 'vortex';
+    if (d.family === 'warlord' && g.index === 1) return 'ember';
+    if (d.family === 'citadel' && g.index === 0) return 'steel';
+    return (
+      {
+        claw: 'claw',
+        wet: 'water',
+        ash: 'ember',
+        bone: 'bone',
+        arrow: 'bow',
+        steel: 'steel',
+        wood: 'wood',
+        stone: 'stone',
+        root: 'roots',
+        dust: 'wood',
+        holy: 'ward',
+      }[d.material] || 'spirit'
+    );
+  }
   function install(Audio) {
     class Owner {
       enemySoundDecision(e) {
         return P.route(e);
+      }
+      claimCastWarning(now) {
+        // One sound across all simultaneous and staggered enemy casts.
+        if (now - this.lastWarning < 2) return false;
+        this.lastWarning = now;
+        this.lastEnemyDuck = now;
+        this.duck();
+        return true;
+      }
+      castIntake(now) {
+        this.noiseBurst(now, 0.36, 0.075, 'bandpass', 1550, 0.72, 'effects', 'fall');
       }
       enemyExpression(e) {
         if (
@@ -90,13 +149,7 @@
           important = ['boss', 'captain'].includes(e.tier) || d.signature,
           gap = e.stage === 'windup' ? 0.035 : e.stage === 'spawn' ? 0.09 : 0.045;
         if (!this.allowSfx('enemy:' + d.key + ':' + d.material, now, gap)) return;
-        if (warning) {
-          // Keep the critical warning priority/duck/throttle shared with legacy warnings.
-          if (now - this.lastWarning < 0.35) return;
-          this.lastWarning = now;
-          this.lastEnemyDuck = now;
-          this.duck();
-        }
+        if (warning && !d.cargo && !this.claimCastWarning(now)) return;
         if (
           important &&
           e.dangerous &&
@@ -133,10 +186,10 @@
             return;
           }
           if (this.playSoundEvent('effect.' + d.key, details)) {
-            this.enemyAccent(now, d, e.stage, e.variant);
+            this.enemyAccent(now, details, e.stage, e.variant);
             return;
           }
-          this.enemyMaterial(now, { ...d, contact: e.contact }, e.stage, warning, e.variant);
+          this.enemyMaterial(now, details, e.stage, warning, e.variant);
         } finally {
           this.sourcePriority = previous;
         }
@@ -154,13 +207,8 @@
           this.noiseBurst(now, movement ? 0.12 : 0.075, 0.025, 'bandpass', hz, 0.7);
           if (movement) this.sweep(high + 5, low, now, 0.14, 0.024, 'triangle');
         } else if (stage === 'windup') {
-          // Two short pitched pulses remain readable on phone speakers. Non-damage
-          // summon casting uses a rising material rustle without the danger motif.
-          if (warning) {
-            this.tone(76, now, 0.11, 0.062, 'sine', 'effects', 0.004);
-            this.tone(71, now + 0.095, 0.12, 0.05, 'sine', 'effects', 0.004);
-          }
-          this.noiseBurst(now, 0.09, warning ? 0.018 : 0.025, 'bandpass', hz, 0.8);
+          if (warning) this.castIntake(now);
+          else this.noiseBurst(now, 0.09, 0.025, 'bandpass', hz, 0.8);
         } else {
           this.noiseBurst(
             now,
@@ -184,7 +232,97 @@
         }
         this.enemyAccent(now, d, stage, variant);
       }
+      // Shape the tail of both recorded and synthesised releases. Two voices
+      // replace the old uniform note pair, with no added per-victim layers.
+      enemyGesture(now, d, variant) {
+        const [hz, high, low] = textures[d.material] || textures.claw;
+        const notes = motifs[d.accent] || motifs[d.personality] || [low, low + 7];
+        const pitch = notes[0] + (variant === 'true' ? -3 : 0);
+        const g = d.geometry || {};
+        // The warning and recorded foundation keep their original scheduling.
+        // Only a release receives the long material tail, never each victim.
+        const voice = releaseTimbre(d, g);
+        if (
+          this.encounterGesture?.(
+            voice,
+            d.accent ? 1 : 0.59,
+            (variant === 'true' ? 0.86 : 1) * (0.79 + pitch / 230),
+          )
+        )
+          return true;
+        const air = (delay, length, freq, level = 0.054, texture = 'fall') =>
+          this.noiseBurst(now + delay, length, level, 'bandpass', freq, 1.15, 'effects', texture);
+        const bend = (a, b, length, delay = 0, wave = 'triangle') =>
+          this.sweep(a, b, now + delay, length, 0.033, wave);
+        if (g.selfDefense || d.action === 'cover') {
+          this.tone(pitch + 7, now, 0.54, 0.042, 'sine', 'effects', 0.032);
+          this.tone(pitch + 14, now + 0.065, 0.62, 0.029, 'sine', 'effects', 0.042);
+        } else if (g.sabotage || ['snare', 'bind'].includes(d.action)) {
+          bend(high + 9, high - 5, 0.115);
+          air(0.09, 0.052, 2200);
+        } else if (d.summon || ['rally', 'howl', 'frenzy'].includes(d.action)) {
+          bend(pitch - 3, notes[1], 0.23, 0, 'sine');
+          bend(pitch + 9, notes[1] + 12, 0.19, 0.055);
+        } else if (
+          g.charge ||
+          ['dash', 'pivot', 'withdraw', 'pattern-charge', 'shove'].includes(d.action)
+        ) {
+          air(0, 0.15, 620);
+          air(0.053, 0.105, 1950, 0.025);
+        } else if (d.action === 'line') {
+          air(0, 0.29, hz, 0.069, 'rise');
+          air(0.044, 0.245, 1800, 0.057);
+        } else if (d.action === 'ring' || g.slowOnly) {
+          bend(pitch + 19, pitch + 7, 0.25, 0, 'sine');
+          bend(pitch + 26, pitch + 14, 0.19, 0.055, 'sine');
+        } else if (['volley', 'canister', 'scatter', 'projectile'].includes(d.action)) {
+          air(0, 0.045, hz * 1.4);
+          bend(high + 7, high - 12, 0.085);
+        } else if (['cone', 'sector', 'sweep'].includes(d.action)) {
+          if (d.material === 'claw') {
+            air(0, 0.225, 2800, 0.082, 'rake');
+            air(0.013, 0.19, 900, 0.068);
+          } else {
+            air(0, 0.19, hz * 1.25);
+            bend(high + 4, low, 0.16, 0.017);
+          }
+        } else if (['circle', 'slab', 'checkerboard', 'formation'].includes(d.action)) {
+          bend(pitch + 17, pitch - 7, 0.2);
+          air(0.034, 0.28, hz * 1.2, 0.078, 'rake');
+        } else return false;
+        return true;
+      }
       enemyAccent(now, d, stage, variant = 'normal') {
+        if (stage === 'release' && this.enemyGesture(now, d, variant)) return;
+        // Phase changes have no release. Keep the existing phase foundation
+        // and captain motif, with one local gesture for the transition.
+        if (stage === 'phase') {
+          const voice =
+            {
+              scramble: 'flight',
+              molt: 'bog',
+              howl: 'call',
+              carapace: 'ward',
+              overtime: 'command',
+            }[d.action] ||
+            {
+              arrow: 'command',
+              ash: 'ember',
+              steel: 'command',
+              dust: 'wood',
+              wet: 'bog',
+              stone: 'stone',
+              bone: 'bone',
+              claw: 'call',
+              spectral: 'spirit',
+            }[d.material];
+          if (voice)
+            this.encounterGesture?.(
+              voice,
+              d.accent ? 0.78 : 0.59,
+              0.76 + (personalities[d.personality] || 44) / 205,
+            );
+        }
         const release = stage === 'release',
           phase = stage === 'phase',
           impact = stage === 'impact',

@@ -24,6 +24,7 @@
       'summonCd',
       'healCd',
       'supportHealCd',
+      'areaHealCd',
       'hybridSelfHealCd', // Existing independent hybrid self-heal timer.
       'anastylosisCd',
       'sabotageCd',
@@ -70,6 +71,28 @@
         this.s.skillBlockRngState = state >>> 0 || 0xa341316c;
         return this.s.skillBlockRngState / 0x100000000;
       }
+      basicBlockChance(defender) {
+        const cfg = R.balance.classPassives.paladin,
+          growth = Math.max(0, this.hero.level - 1) * cfg.basicBlockPerLevelGained;
+        const chance = Math.min(1, cfg.basicBlockBase + growth);
+        if (defender === this.hero) return defender.class === 'paladin' ? chance : 0;
+        if (!this.s.party.includes(defender) || defender.active === false ||
+            !this.companionKnowsClass('paladin') ||
+            (defender.charmOrigin && !this.isCharmedCompanion(defender))) return 0;
+        const melee = defender.type === 'soldier' ||
+          (defender.type === 'pet' && this.petDefinition(defender)?.role === 'melee');
+        return melee ? chance * this.expeditionSupportFraction('sharedTraining') : 0;
+      }
+      basicBlocks(defender, source, criticalExecution) {
+        if (criticalExecution?.critical || defender.hpTarget === 0) return false;
+        const chance = this.basicBlockChance(defender);
+        if (!(chance > 0) || this.rollSkillBlock() >= chance) return false;
+        this.event('skillBlocked', {
+          target: defender === this.hero ? 'hero' : defender.id, source, basicAttack: true,
+          x: defender.x, y: defender.y, zone: this.zoneId, deaths: this.s.statistics.deaths,
+        });
+        return true;
+      }
       skillBlocks(defender, shape, { source = null, criticalExecution = null } = {}) {
         if (!['single', 'area'].includes(shape) || !defender || defender.hp <= 0 ||
             criticalExecution?.critical === true || defender === this.hero) return false;
@@ -99,9 +122,130 @@
         });
         return true;
       }
-      combatTargets() {
+      // hp is the visible, living value. Only an unsettled loss needs a
+      // second value in v4. A hit changes the destination exactly once.
+      targetHp(u) {
+        return u.hpTarget == null ? u.hp : Math.min(u.hp, u.hpTarget);
+      }
+      // The skill supplies the raw damage budget. Wither belongs to the recipient,
+      // regardless of faction or hero class, and never enters a v4 save.
+      applyWither(unit, seconds, antiHeal, damageEffect = null) {
+        if (!(unit?.hp > 0) || !Number.isFinite(seconds) || seconds <= 0 ||
+            !Number.isFinite(antiHeal) || antiHeal <= 0 || antiHeal > 1) return false;
+        const effects = this.witherEffects(unit)?.filter(v => v.until > this.s.time) || [];
+        const effect = { ...damageEffect, until: this.s.time + seconds, antiHeal };
+        // Snapshot armor once per application. Suppression alone never deals damage.
+        if (effect.remaining > 0)
+          effect.remaining = this.enemyDamageAfterArmor(unit, effect.remaining);
+        effects.push(effect);
+        this._withers ??= new WeakMap();
+        this._withers.set(unit, { zone: this.zoneId, effects });
+        return true;
+      }
+      witherEffects(unit) {
+        const state = this._withers?.get(unit);
+        return state && state.zone === this.zoneId ? state.effects : null;
+      }
+      clearWither(unit) {
+        this._withers?.delete(unit);
+      }
+      witherHealingFactor(unit) {
+        const effects = this.witherEffects(unit);
+        if (!effects || unit.hp <= 0) return 1;
+        const suppression = effects.reduce((sum, effect) =>
+          sum + (effect.until > this.s.time ? effect.antiHeal : 0), 0);
+        return 1 - Math.min(1, suppression);
+      }
+      // Apply Weaken once at release. A scheduled treatment keeps that budget.
+      // Each payment still checks the recipient's current Wither in healHp.
+      outgoingHeal(caster, amount) {
+        return amount * this.weakenFactor(caster);
+      }
+      healHp(u, amount) {
+        if (!(u.hp > 0 && amount > 0)) return 0;
+        // Cap before suppression, including on each tick of scheduled healing.
+        const factor = this.witherHealingFactor(u);
+        if (factor < 1) amount = Math.min(amount, u.maxHp - this.targetHp(u)) * factor;
+        return this.applyHpGain(u, amount);
+      }
+      // Apply the adjusted gain against rolling HP, offsetting pending damage first.
+      applyHpGain(u, amount) {
+        if (!(u.hp > 0 && amount > 0)) return 0;
+        const before = this.targetHp(u);
+        const next = Math.min(u.maxHp, before + amount);
+        if (next >= u.hp) {
+          u.hp = next;
+          delete u.hpTarget;
+        } else u.hpTarget = next;
+        if (next > 0) this._fatalHits?.delete(u);
+        return next - before;
+      }
+      restoreFullHp(u) {
+        delete u.hpTarget;
+        this._fatalHits?.delete(u);
+        u.hp = u.maxHp;
+      }
+      startOathHeal(u, amount, seconds) {
+        if (!(u.hp > 0 && amount > 0)) return false;
+        (u.oathHeals ??= []).push({ remaining: this.outgoingHeal(this.hero, amount), seconds });
+        this.event('heal', { skillPresentation: true, x: u.x, y: u.y,
+          resource: 'health', target: u === this.hero ? 'hero' : u.id });
+        return true;
+      }
+      advanceOathHeals(u, dt) {
+        const effects = u.oathHeals;
+        if (!effects) return;
+        for (let i = effects.length - 1; i >= 0; --i) {
+          const h = effects[i];
+          const paid = h.remaining * Math.min(1, dt / h.seconds);
+          this.healHp(u, paid);
+          h.seconds -= dt;
+          h.remaining -= paid;
+          if (h.seconds <= 1e-9 || h.remaining <= 0) effects.splice(i, 1);
+        }
+        if (!effects.length) delete u.oathHeals;
+      }
+      // Use simulation seconds, including when resting or travelling. A
+      // second hit never adds time. Reaching zero owns all death side effects.
+      rollHp(u, dt, enemy = false) {
+        if (u.hpTarget == null) return;
+        if (u.hp <= 0) {
+          delete u.hpTarget;
+          delete u.oathHeals;
+          return;
+        }
+        const next = u.hp - u.maxHp * R.balance.hpLossPerSecond * dt;
+        if (next > u.hpTarget + 1e-9) {
+          u.hp = next;
+          return;
+        }
+        u.hp = Math.min(u.hp, u.hpTarget);
+        delete u.hpTarget;
+        if (u.hp > 0) return;
+        if (u === this.hero && u.class === 'rogue' && !u.rogueEndureUsed) {
+          const endure = R.rogueHeroFoundation.endure;
+          u.hp = endure.floorHp;
+          u.rogueEndureUsed = true;
+          u.rogueEndureUntil = this.s.time + endure.duration;
+          this._fatalHits?.delete(u);
+          this.event('rogueEndure', { actor: 'hero', class: 'rogue', duration: endure.duration, hp: u.hp });
+          return;
+        }
+        delete u.oathHeals;
+        this.clearWither(u);
+        if (enemy) {
+          this.clearEnemyUnderFire(u);
+          this.kill(u);
+        } else {
+          const cause = this._fatalHits?.get(u);
+          this._fatalHits?.delete(u);
+          this.finishPartyDeath(u, cause);
+        }
+      }
+      combatTargets(includeMortal = false) {
         const z = this.s.zones[this.s.zone];
-        return [this.hero, ...this.activeLivingParty(), ...(z?.escort?.hp > 0 ? [z.escort] : [])];
+        const targets = [this.hero, ...this.activeLivingParty(), ...(z?.escort?.hp > 0 ? [z.escort] : [])];
+        return includeMortal ? targets : targets.filter(u => u.hpTarget !== 0);
       }
 
       // Passive basics assist active leader encounters but cannot start them.
@@ -163,17 +307,39 @@
         if (!remaining) this._partyChargeRecovery?.delete(unit);
         return remaining;
       }
+      // The browser supplies an active-play clock independent of simulation time.
+      // Freeze the individual preparation without stopping cooldowns or other actors.
+      syncSilencedCompanionCharges() {
+        if (!this._companionCharges?.size) return;
+        for (const { unit } of this._companionCharges.values()) {
+          const cast = this.partyChargeState(unit);
+          if (!cast || cast.interrupted) continue;
+          if (this.mageSilenceActive(unit)) {
+            cast.pausedAt ??= this.partyChargeNow();
+          } else if (cast.pausedAt != null) {
+            const elapsed = this.partyChargeNow() - cast.pausedAt;
+            const field = this.hero.silenceField;
+            const overrun = Math.max(0, this.s.time - (field?.casterUntil ?? this.s.time));
+            const held = Math.max(0, elapsed - overrun);
+            cast.started += held;
+            cast.readyAt += held;
+            delete cast.pausedAt;
+          }
+        }
+      }
       partyChargeProgress(unit) {
         const cast = this.partyChargeState(unit);
         return cast
           ? Math.min(
               1,
-              Math.max(0, (this.partyChargeNow() - cast.started) / (cast.readyAt - cast.started)),
+              Math.max(0, ((cast.pausedAt ?? this.partyChargeNow()) - cast.started) / (cast.readyAt - cast.started)),
             )
           : 0;
       }
       beginPartyCharge(unit, slot) {
-        if (!unit || unit.hp <= 0 || this.concussionActive(unit) || this.partyChargeRecovery(unit) > 0) return false;
+        if (!unit || unit.hp <= 0 || (this.concussionActive(unit) && !(unit === this.hero
+            ? this.skillReady(slot, true) : this.reserveControlRoll(unit, 'skill2Cd'))) ||
+            this.partyChargeRecovery(unit) > 0) return false;
         if (!this._pendingPartyCharges) this._pendingPartyCharges = new Map();
         const started = this.partyChargeNow(),
           duration = unit === this.hero
@@ -217,10 +383,11 @@
         // Completion wins an exact deadline tie for both actors. Damage after
         // readiness cannot break preparation; death still clears an unreleased
         // action before respawn/Developer immortality can revive the actor.
-        if (this.partyChargeNow() + 1e-9 >= cast.readyAt) {
+        if ((cast.pausedAt ?? this.partyChargeNow()) + 1e-9 >= cast.readyAt) {
           if (unit.hp <= 0) this.clearPartyCharge(unit);
           return false;
         }
+        if (unit === this.hero && this.activeWaterball()) return false;
         // Rogue and her companions share in-area charge protection; death still breaks it.
         if (unit.hp > 0 &&
             this.rogueSongBoon?.(unit, 'steadyBeat')?.protection) return false;
@@ -463,6 +630,14 @@
         else this._weakens.delete(unit);
         return removed;
       }
+      // Freeze outgoing potency when the heal is committed. Wither belongs
+      // to the patient and is evaluated on each actual payment instead.
+      outgoingHeal(caster, amount) {
+        return amount * this.weakenFactor(caster);
+      }
+      enemyInstantHeal(caster, patient, amount) {
+        return this.outgoingHeal(caster, amount) * this.rogueEnemyHealingFactor(patient);
+      }
       clearWeaken(unit) {
         this._weakens?.delete(unit);
       }
@@ -482,8 +657,52 @@
           this.snapshotProjectileWeaken(projectile, owner);
         this.s.projectiles.push(projectile);
       }
-      weakenedEnemyDamage(e) {
-        return this.effectiveDamage(e, e.damage);
+      weakenedEnemyDamage(e, aura = this.enemyLeaderAuraBonuses(e)) {
+        return this.effectiveDamage(e, e.damage * (100 + aura.powerPercent) / 100);
+      }
+      enemyBaseArmor(e) {
+        if (!e || this.s.mode === 'arena' || e.neutral) return 0;
+        const a = R.enemyArmor, ranged = e.ranged ? 1 : 0,
+          ring = e.form === 'ringleader', slot = ranged + (ring ? 2 : 0);
+        if (e.type === 'boss') {
+          if (e.form === 'true' && this.s.phase === 'awakening' && a.awakened[e.family])
+            return a.awakened[e.family].boss;
+          return a.boss[e.family]?.[e.form === 'true' ? 1 : 0] ?? 0;
+        }
+        if (e.type !== 'mob') return 0;
+        if (e.captain || e.roomCaptain || e.fieldCaptain)
+          return a.captain[e.captainProfile] ?? a.captain[this.zoneId] ?? 0;
+        if (e.treasurySummon) return a.broodling[ranged];
+        if (e.summon) {
+          const owner = this.zone().enemies.find(u => u.id === e.owner);
+          if (e.rogueEmergencyReinforcement) {
+            if (owner?.awakenedGuard) return a.awakened[this.zoneId]?.guards[ranged] ?? 0;
+            if (owner?.guard) return a.guardian[e.species]?.[ranged] ?? 0;
+            const row = a.backup[e.species];
+            return (ranged && !owner?.ranged ? row?.[2] : undefined) ?? row?.[ranged] ?? 0;
+          }
+          if (owner?.type === 'boss') {
+            const awakened = this.s.phase === 'awakening' && owner.form === 'true' &&
+              a.awakened[owner.family];
+            if (awakened) return awakened.summons[ring ? 1 : 0];
+            return a.boss[owner.family]?.[ring ? 4 : e.trueSummon ? 3 : 2] ?? 0;
+          }
+        }
+        if (e.awakenedGuard) return a.awakened[this.zoneId]?.guards[slot] ?? 0;
+        return (e.guard ? a.guardian : a.regular)[e.species]?.[slot] ?? 0;
+      }
+      enemyArmor(e) {
+        const base = this.enemyBaseArmor(e);
+        if (!base) return 0;
+        // Integer percentages avoid rounding exact products up by a point.
+        return Math.ceil(base * (100 + this.enemyLeaderAuraBonuses(e).powerPercent) / 100);
+      }
+      enemyDamageAfterArmor(e, amount) {
+        const armor = this.enemyArmor(e);
+        return armor ? this.damageAfterArmor(e, amount, armor) : amount;
+      }
+      damageAfterArmor(target, amount, armor) {
+        return Math.max(3, amount - armor * this.armorEffectivenessFor(target));
       }
       tacticalHighestThreatTarget(e, fallback = this.hero) {
         const ledger = this.tacticalThreatSnapshot(e),
@@ -504,7 +723,7 @@
             : e.captain || e.roomCaptain
               ? R.enemyRogueGeometry.acquisition.captain
               : R.enemyRogueGeometry.acquisition.other,
-          candidates = this.combatTargets().filter(
+          candidates = this.combatTargets(true).filter(
             (u) =>
               u.hp > 0 &&
               dist(e, u) <=
@@ -520,11 +739,12 @@
         return candidates.includes(fallback) ? fallback : candidates[0] || null;
       }
 
-      tacticalDirectTargetable(e) {
-        return !!e && (e.rogueDustCoverUntil || 0) <= (this.s.time || 0);
+      tacticalDirectTargetable(e, control = false) {
+        return !!e && (e.hpTarget !== 0 || (control && e.hp > 0 && !e.returning)) &&
+          (e.rogueDustCoverUntil || 0) <= (this.s.time || 0);
       }
 
-      tacticalDropDustTarget(e) {
+      tacticalDropDustTarget(e, mortal = false) {
         if (!e?.id) return;
         // Direct target selection is invalid immediately, not merely at the
         // moment damage would land. Other foes remain auto-targetable.
@@ -534,7 +754,8 @@
           this.manualHeroTargetLocked = false;
           this.manualHeroTargetZone = null;
         }
-        if (this.hero.order?.type === 'attack' && this.hero.order.id === e.id)
+        if (this.hero.order?.tapEnemy === e.id ||
+            (this.hero.order?.type === 'attack' && this.hero.order.id === e.id))
           this.hero.order = null;
         if (this.basicComboTargetId === e.id) this.resetBasicCombo();
         for (const u of this.s.party) {
@@ -543,6 +764,12 @@
         if (this._tacticalPartyTargets)
           for (const [id, targetId] of this._tacticalPartyTargets)
             if (targetId === e.id) this._tacticalPartyTargets.delete(id);
+        if (mortal) {
+          if (this.hero.order?.type === 'skill-approach' && this.hero.order.id === e.id &&
+              !this.isShadowPin(this.hero.order.slot, this.hero.order.charged))
+            this.hero.order = null;
+          return;
+        }
         // Already launched single-target shots are abandoned. Area effects
         // retain their own hit geometry and remain able to damage the goblin.
         this.s.projectiles = this.s.projectiles.filter(
@@ -609,7 +836,7 @@
       tacticalLocalSupport(e) {
         // Preserve every live eligibility test without allocating a roster.
         let count = 0;
-        for (const ally of this.zone().enemies)
+        for (const ally of this.liveZone().enemies)
           if (
             ally.hp > 0 &&
             !ally.neutral &&
@@ -659,31 +886,33 @@
         return depleted && (pressured || cunning);
       }
 
-      // Slow stack strength is one scalar per actor. Each extra hit suppresses
+      // Dizzy stack strength is one scalar per actor. Each extra hit suppresses
       // recovery with diminishing returns, without timers or work per stack.
-      // Split the final frame at Slow expiry to keep recovery frame-rate stable.
-      cooldownRecoveryElapsed(unit, dt, enemy = false, special = false) {
+      // Split the final frame at Dizzy expiry to keep recovery frame-rate stable.
+      cooldownRecoveryElapsed(unit, dt, enemy = false, special = false, ordinary = false) {
         if (!Number.isFinite(dt) || dt <= 0) return 0;
-        const slow = Number.isFinite(unit?.slow) ? Math.max(0, unit.slow) : 0;
+        const slow = !ordinary && Number.isFinite(unit?.dizzy) ? Math.max(0, unit.dizzy) : 0;
         const base = enemy
           ? R.cooldownBalance.enemySlowRecoveryMultiplier
           : R.cooldownBalance.slowRecoveryMultiplier;
         const perStack = enemy
           ? R.cooldownBalance.enemySlowStackPenalty
           : R.cooldownBalance.slowStackPenalty;
-        const recordedStacks = Number.isFinite(unit?.slowStacks)
-          ? Math.max(1, Math.floor(unit.slowStacks))
+        const recordedStacks = Number.isFinite(unit?.dizzyStacks)
+          ? Math.max(1, Math.floor(unit.dizzyStacks))
           : 1;
         const stacks = enemy
-          ? recordedStacks
-          : Math.min(R.cooldownBalance.partySlowMaxStacks, recordedStacks);
+          ? Math.min(R.cooldownBalance.enemyDizzyMaxStacks, recordedStacks)
+          : Math.min(R.cooldownBalance.partyDizzyMaxStacks, recordedStacks);
         const rawRecovery = base / (1 + (stacks - 1) * perStack);
-        // The station softens Slow only while Rogue or a companion is inside.
+        // The station softens Dizzy only while Rogue or a companion is inside.
         const station = !enemy && slow > 0
           ? this.rogueStationProtection?.(unit) : null;
         const recovery = rawRecovery + (1 - rawRecovery) *
           (station?.resistance || 0);
-        const elapsed = dt - Math.min(dt, slow) * (1 - recovery);
+        // Both clocks stop together. Frozen time never becomes bypassable Dizzy debt.
+        const held = this.concussionOverlap(unit, dt);
+        const elapsed = dt - held - Math.max(0, Math.min(dt, slow) - held) * (1 - recovery);
         // One native elapsed-time owner: movement song helps all party clocks;
         // borrowed-time helps special clocks only; every live song contributes.
         const quick = enemy ? null : this.rogueSongBoon?.(unit, 'quickstep');
@@ -705,11 +934,141 @@
         return this.s.time + Math.max(0, remaining - this.cooldownRecoveryElapsed(unit, dt, enemy));
       }
 
-      // The shared Slow contract: valid hits refresh one duration window, while
-      // stacking strength and *lasting* debt reward repeated, coordinated hits.
-      // No timer or array is allocated per stack. For heroes, companions and pets,
-      // cooldown debt stops at the party cap. Enemy Slow remains unchanged.
+      // Store only the difference between clocks. Unrelated cooldown edits
+      // (including Stolen Beat) therefore still affect ordinary readiness.
+      addDizzyDebt(unit, key, seconds) {
+        if (!(seconds > 0)) return;
+        const debt = unit.dizzyDebt ||= {};
+        debt[key] = (debt[key] || 0) + seconds;
+      }
+      controlTick(u, key, remaining, elapsed, ordinary, roll = true) {
+        if (remaining > 0 && !ordinary && this.concussionActive(u)) return remaining;
+        const left = Math.max(0, (remaining || 0) - elapsed);
+        if (!left) {
+          if (u.dizzyDebt) {
+            if (remaining > 0 && (u.dizzyDebt[key] > 0 || ordinary > elapsed) &&
+                (roll || u === this.hero && key.startsWith('tap')))
+              this.reserveControlRoll(u, key);
+            delete u.dizzyDebt[key];
+          }
+          return 0;
+        }
+        this.addDizzyDebt(u, key, Math.min(left, ordinary - elapsed));
+        if (u.dizzyDebt?.[key] >= left - 1e-9) {
+          u.dizzyDebt[key] = left;
+          if (roll && this.reserveControlRoll(u, key)) {
+            delete u.dizzyDebt[key];
+            return 0;
+          }
+        }
+        return left;
+      }
+      // A reservation has no VFX, resource cost or target. Both success and
+      // failure survive retries, target changes and v4 serialization.
+      reserveControlRoll(u, key) {
+        if (u.controlRolls?.[key]) return u.controlRolls[key].critical;
+        const party = u === this.hero || this.s.party.includes(u);
+        const session = party ? this._criticalPartyNative : this._criticalWorldNative;
+        if (!session?.reserve) return false;
+        const source = u === this.hero ? 'hero' : u.id;
+        const { critical, chance } = session.reserve(this, key, source);
+        (u.controlRolls ||= {})[key] = { critical, chance };
+        return critical;
+      }
+      consumeControlRoll(source, action, supportClock = 'supportHealCd') {
+        const world = action.startsWith('world/');
+        const u = source === 'hero' ? this.hero :
+          (world ? this.zone().enemies : this.s.party).find(x => x.id === source);
+        if (!u?.dizzyDebt && !u?.controlRolls) return null;
+        const move = action.split('/').pop();
+        let key;
+        if (u === this.hero) {
+          key = move === 'auto' ? 'basicCd' :
+            (move.endsWith('-tap') ? 'tap' : 'hold') + (parseInt(move, 10) - 1);
+        } else if (world) {
+          key = action.includes('/basic/') ? 'cd' :
+            action.includes('/support/') ? supportClock :
+            action.includes('/rogue/') ? 'rogue' :
+            u.type === 'boss' ? 'cd' : 'specialCd';
+        } else {
+          key = move === 'heal' ? this.companionHealClock(u) :
+            action.startsWith('charm/heritage/') ? 'skill3Cd' :
+            action.startsWith('charm/night/') ? 'skillNightCd' :
+            action.startsWith('charm/rogue/') ? (move === 'signature' ? 'skill2Cd' : 'skill1Cd') :
+            ({ basic:'cd', first:'skill1Cd', second:'skill2Cd', 1:'skill1Cd',
+              2:'skill2Cd', guard:'survivalCd', mana:'manaCd' })[move];
+        }
+        // An actual release starts a fresh clock. A shared charged use
+        // starts both, while a tap never resets a separate charged timer.
+        if (u.dizzyDebt) {
+          delete u.dizzyDebt[key];
+          if (key.startsWith('skill')) delete u.dizzyDebt.skillGlobalCd;
+          if (u === this.hero && key.startsWith('hold') && !this.independentSkillForms(parseInt(move, 10)))
+            delete u.dizzyDebt['tap' + (parseInt(move, 10) - 1)];
+        }
+        const sample = u.controlRolls?.[key];
+        if (!sample) return null;
+        delete u.controlRolls[key];
+        return { ...sample, key: action, domain: world ? 'world' : 'party' };
+      }
+      clearControl(u) {
+        delete u.dizzy;
+        delete u.dizzyStacks;
+        delete u.rogueSlow;
+        delete u.slowStacks;
+        u.slow = 0;
+      }
+      tickControl(u, dt) {
+        for (const effect of ['slow', 'dizzy']) {
+          if (u[effect] > 0) u[effect] = Math.max(0, u[effect] - dt);
+          if (!u[effect]) delete u[effect + 'Stacks'];
+        }
+        if (u.rogueSlow > 0) {
+          u.rogueSlow = Math.max(0, u.rogueSlow - dt);
+          if (!u.rogueSlow) delete u.rogueSlow;
+        }
+      }
+      // An eligible call may take its ordinary turn without making an
+      // impaired strike ready. A pause unrelated to Dizzy still blocks it.
+      ordinaryReady(u, key) {
+        if (u[key] > 0 && this.concussionActive(u)) return false;
+        return (u[key] || 0) <= (u.dizzyDebt?.[key] || 0) + 1e-9;
+      }
+      companionReady(u, key, global = false) {
+        if (!this.ordinaryReady(u, key) || (global && !this.ordinaryReady(u, 'skillGlobalCd')))
+          return false;
+        if (!(u[key] > 0 || (global && u.skillGlobalCd > 0) || this.concussionActive(u))) return true;
+        return this.reserveControlRoll(u, key);
+      }
+      callsForHelp(e) {
+        return e.form === 'ringleader' || !!this.commanderCall(e);
+      }
+      commanderCall(e) {
+        const profiles = R.tacticalFoundation.rogueSignatures;
+        return (e.type === 'boss' ? profiles.bosses[e.family] :
+          profiles.captains[e.captainProfile])?.reinforceSpecies;
+      }
+      appliesDizzy(e) {
+        return !!e && (e.type === 'boss' || e.captain || e.roomCaptain ||
+          e.fieldCaptain || e.form === 'ringleader');
+      }
+      applyHostileControl(unit, seconds, source, diagnostic = null) {
+        const e = typeof source === 'object' ? source :
+          this.zone().enemies.find(enemy => enemy.id === source);
+        return this.appliesDizzy(e) ? this.applyDizzy(unit, seconds, diagnostic)
+          : this.applySlow(unit, seconds, diagnostic);
+      }
+      slowDamageFactor(unit, receipt) {
+        return unit?.slow > 0 && !receipt?.critical
+          ? Math.max(0, 1 - R.cooldownBalance.slowDamagePenalty * (unit.slowStacks || 1)) : 1;
+      }
       applySlow(unit, seconds, diagnostic = null) {
+        return this.applyControl(unit, seconds, false, diagnostic);
+      }
+      applyDizzy(unit, seconds, diagnostic = null) {
+        return this.applyControl(unit, seconds, true, diagnostic);
+      }
+      applyControl(unit, seconds, dizzy, diagnostic) {
         if (
           !unit ||
           unit.hp <= 0 ||
@@ -721,37 +1080,58 @@
           return false;
         // Preventive only: resolve the new application at contact. Raising
         // the shield never changes an existing Slow episode or cooldown debt.
-        const duration = (seconds + R.cooldownBalance.slowDurationBonusSeconds) *
+        const duration = (seconds + (dizzy ? R.cooldownBalance.slowDurationBonusSeconds : 0)) *
           this.ordinaryStatusResidual(unit);
-        const alreadySlowed = Number.isFinite(unit.slow) && unit.slow > 0;
-        const priorStacks = Number.isFinite(unit.slowStacks)
-          ? Math.max(1, Math.floor(unit.slowStacks))
+        if (!dizzy) {
+          unit.slowStacks = unit.slow > 0 ? (unit.slowStacks || 1) + 1 : 1;
+          unit.slow = Math.max(unit.slow || 0, duration);
+          if (diagnostic) Object.assign(diagnostic, { appliedDuration: duration, appliedDebt: 0 });
+          return true;
+        }
+        const alreadySlowed = Number.isFinite(unit.dizzy) && unit.dizzy > 0;
+        const priorStacks = Number.isFinite(unit.dizzyStacks)
+          ? Math.max(1, Math.floor(unit.dizzyStacks))
           : 1;
         const isHero = unit === this.hero;
         const isCompanion = !isHero && this.s.party.includes(unit);
         const isEnemy = !isHero && !isCompanion;
-        const maxStacks = isEnemy ? Infinity : R.cooldownBalance.partySlowMaxStacks;
-        // An uninterrupted party Slow episode has finite stack/debt pressure.
-        // Enemy Slow stacking retains the existing offensive control behavior.
+        const maxStacks = isEnemy ? R.cooldownBalance.enemyDizzyMaxStacks : R.cooldownBalance.partyDizzyMaxStacks;
+        // An uninterrupted Dizzy episode has finite stack/debt pressure.
+        // Additional hits refresh duration without further debt.
         const earnsDebt = !alreadySlowed || priorStacks < maxStacks;
-        unit.slowStacks = alreadySlowed ? Math.min(maxStacks, priorStacks + 1) : 1;
-        unit.slow = Math.max(alreadySlowed ? unit.slow : 0, duration);
+        unit.dizzyStacks = alreadySlowed ? Math.min(maxStacks, priorStacks + 1) : 1;
+        unit.dizzy = Math.max(alreadySlowed ? unit.dizzy : 0, duration);
         const debt = earnsDebt
           ? duration *
             (isEnemy ? R.cooldownBalance.enemySlowDebtFraction : R.cooldownBalance.slowDebtFraction)
           : 0;
-        if (isHero) {
+        if (debt && isHero) {
+          if (unit.class === 'ranger') {
+            if (unit.hawkRetreatCd > 0) unit.hawkRetreatCd += debt;
+            if (unit.hawkHealCd > 0) unit.hawkHealCd += debt;
+          }
           for (const timers of [unit.cd, unit.chargedCd || []])
-            for (let i = 0; i < timers.length; i++) if (timers[i] > 0) timers[i] += debt;
-          if (unit.basicCd > 0) unit.basicCd += debt;
-        } else {
+            for (let i = 0; i < timers.length; i++) if (timers[i] > 0) {
+              this.addDizzyDebt(unit, (timers === unit.cd ? 'tap' : 'hold') + i, debt);
+              timers[i] += debt;
+            }
+          if (unit.basicCd > 0) {
+            this.addDizzyDebt(unit, 'basicCd', debt);
+            unit.basicCd += debt;
+          }
+        } else if (debt) {
           for (const key of isEnemy ? SLOW_ENEMY_COOLDOWNS : SLOW_COMPANION_COOLDOWNS)
-            if (Number.isFinite(unit[key]) && unit[key] > 0) unit[key] += debt;
+            if (Number.isFinite(unit[key]) && unit[key] > 0 && key !== 'summonCd') {
+              this.addDizzyDebt(unit, key, debt);
+              unit[key] += debt;
+            }
         }
-        if (isEnemy) {
+        if (isEnemy && debt) {
           const rogueReady = this._tacticalRogueNext?.get(unit.id);
-          if (Number.isFinite(rogueReady) && rogueReady > this.s.time)
-            this._tacticalRogueNext.set(unit.id, rogueReady + debt);
+          if (Number.isFinite(rogueReady) && rogueReady > this.s.time) {
+            this.addDizzyDebt(unit, 'rogue', debt);
+            if (!this.callsForHelp(unit)) this._tacticalRogueNext.set(unit.id, rogueReady + debt);
+          }
           for (const key of SLOW_ENEMY_DEADLINES)
             if (Number.isFinite(unit[key]) && unit[key] > this.s.time) unit[key] += debt;
         }
@@ -768,7 +1148,7 @@
       applyRogueSlow(unit, seconds, sourceId = null, moveName = null) {
         // Wait until rogueSlow is updated so the reported post-hit state is exact.
         const diagnostic = { deferPartyDiagnostic: true };
-        if (!this.applySlow(unit, seconds, diagnostic)) return false;
+        if (!this.applyHostileControl(unit, seconds, sourceId, diagnostic)) return false;
         const duration = diagnostic.appliedDuration;
         unit.rogueSlow = Math.max(unit.rogueSlow || 0, duration);
         this.partyDiagnosticsRecordSlow?.(
@@ -779,6 +1159,14 @@
       }
 
       // Transient actor/zone state; no new v4 fields or persisted grace.
+      concussionOverlap(unit, dt) {
+        const state = this._concussions?.get(unit);
+        if (!state || state.zone !== this.zoneId) return 0;
+        if (state.until <= this.s.time - dt) return 0;
+        if (state.started <= this.s.time - dt + 1e-9 && state.until >= this.s.time) return dt;
+        const start = Math.max(this.s.time - dt, state.started);
+        return Math.max(0, Math.min(dt, Math.min(this.s.time, state.until) - start));
+      }
       concussionActive(unit) {
         const state = this._concussions?.get(unit);
         return !!(unit && unit.hp > 0 && !unit.neutral && state && state.zone === this.zoneId &&
@@ -809,14 +1197,14 @@
         if (prior && prior.zone === this.zoneId && prior.graceUntil > this.s.time) return false;
         if (!this._concussions) this._concussions = new WeakMap();
         const until = this.s.time + seconds;
-        this._concussions.set(unit, { zone: this.zoneId, until, graceUntil: until + 1.5 });
+        this._concussions.set(unit, { zone: this.zoneId, started: this.s.time, until, graceUntil: until + 1.5 });
         if (hostileTarget) {
           const warning = unit.telegraph || unit.rangedAim;
           if (warning) this.interruptEnemyAction(unit, warning, null, 0);
           unit.noProgress = 0;
         } else {
           const cast = this.partyChargeState(unit);
-          if (cast && !cast.interrupted && this.partyChargeNow() + 1e-9 < cast.readyAt) {
+          if (cast && !(unit === this.hero && this.activeWaterball()) && !cast.interrupted && (cast.pausedAt ?? this.partyChargeNow()) + 1e-9 < cast.readyAt) {
             cast.interrupted = true;
             this.recoverPartyCharge(unit);
             if (unit !== this.hero)
@@ -847,10 +1235,13 @@
             target.deathRollHeld || target.keeperHeld || this.tacticalScatterState?.(target) ||
             (hostileTarget && this.attackResetProtected(target))) return false;
         const residual = this.ordinaryStatusResidual(target);
-        const intended = distance * residual, gap = dist(source, target);
+        // Implosion reverses travel only. The caster still owns terrain impact.
+        const origin = hit?.pullTo || source, direction = hit?.pullTo ? -1 : 1;
+        const intended = distance * residual, gap = dist(origin, target);
         if (gap < 1e-6) return false;
         const from = { x: target.x, y: target.y };
-        const dx = (target.x - source.x) / gap, dy = (target.y - source.y) / gap;
+        const dx = direction * (target.x - origin.x) / gap,
+          dy = direction * (target.y - origin.y) / gap;
         const pointAt = (length) => ({ x: from.x + dx * length, y: from.y + dy * length });
         const terrainClear = (length) => this.clearSegment(from, pointAt(length));
         let physical = intended;
@@ -896,7 +1287,7 @@
         return moved || (collided && !!hit);
       }
       slowMovementFactor(unit) {
-        if (!(unit?.slow > 0)) return 1;
+        if (!(unit?.slow > 0 || unit?.dizzy > 0)) return 1;
         const base = unit.rogueSlow > 0 ? R.tacticalFoundation.rogueSlowMovementFactor : 0.65,
           resisted = this.rogueStationProtection?.(unit)?.resistance || 0;
         return base + (1 - base) * resisted;
@@ -942,7 +1333,8 @@
           !e ||
           e.hp <= 0 ||
           e.neutral ||
-          (!options?.area && !this.tacticalDirectTargetable(e)) ||
+          (e.hpTarget === 0 && (!options?.control || options.automaticBasic || e.returning || e.immune > 0)) ||
+          (!options?.area && !this.tacticalDirectTargetable(e, options?.control)) ||
           this.peace ||
           (options?.automaticBasic && !this.automaticHeroTargetAllowed(e)) ||
           this.attackResetProtected(e) ||
@@ -957,9 +1349,21 @@
         // A valid tactical retreat moves the active encounter, not the permanent
         // spawn. Allow damage near the retreat corridor/anchor; otherwise a
         // regrouper beyond its original home leash would become invulnerable.
-        const inCombatArea = this.tacticalRogueLeashAllows(e, origin, normalDamageTerritory);
-        if (!(options?.rangedImpact ? this.rangedLine(origin, e) : this.line(origin, e)) ||
-            !inCombatArea) return false;
+        // Vaulting Shot leaves the bow before the leap. Recheck its path
+        // from that position so the leap itself cannot invalidate a legal hit.
+        const pierceOrigin = source === 'hero' && options?.pierceOrigin;
+        const shotOrigin = pierceOrigin || (source === 'hero' && options?.countermandOrigin) || (source === 'hero' && options?.vaultOrigin) || options?.mageRelay || origin;
+        // Allow a verified through-shot to reach ordinary units beyond targeting
+        // range. Keep encounter boundaries for bosses and defended posts.
+        const territory = pierceOrigin && e.type !== 'boss' && !this.tacticalDefenderTerritory(e)
+          ? Math.max(normalDamageTerritory, R.heroTactics.ranger.piercingArrow.travel)
+          : normalDamageTerritory;
+        const inCombatArea = (options?.threadSnap && !this.tacticalDefenderTerritory(e)) ||
+          this.tacticalRogueLeashAllows(e, shotOrigin, territory);
+        // The embedded thread also resolves at its victim, including behind an obstacle.
+        const airborne = (options?.hawkImpact || options?.arrowRain || options?.threadSnap) && source === 'hero' && this.hero.class === 'ranger';
+        if (!inCombatArea || (!airborne &&
+            !(options?.rangedImpact ? this.rangedLine(shotOrigin, e) : this.line(shotOrigin, e)))) return false;
         if (this.awaitsHeroAttack(e)) {
           if (source !== 'hero') {
             this.openingCompanionHit(e);
@@ -992,15 +1396,21 @@
         // outside Choking Ash have a 35% miss chance, without extra damage.
         // Preserve the existing world-RNG ash check before the independent
         // skill-evasion stream so missed ash contacts do not consume Dodge.
-        if (this.ashMovementFactor(origin) < 1 && this.random() < 0.35) return false;
-        if (!options?.automaticBasic && this.skillBlocks(e, options?.skillShape, {
-          source, criticalExecution: options?.criticalExecution,
-        })) return false;
+        if (!options?.threadSnap && this.ashMovementFactor(origin) < 1 && this.random() < 0.35) return false;
+        // Return value admits linked effects. Blocked hits still pay reduced HP damage.
+        const blocked = !options?.automaticBasic && !options?.chainIntercept &&
+          this.skillBlocks(e, options?.skillShape, { source, criticalExecution: options?.criticalExecution });
+        if (blocked && options?.chainContact) options.chainContact.blocked = true;
+        if (blocked && options?.lineContact) options.lineContact.blocked = true;
+        // A control contact can land without another hit, damage proc or reward.
+        if (e.hpTarget === 0) return !blocked;
         // Released projectiles retain their Weaken factor; other hits sample at
         // contact. Terrain impact commits final HP directly.
         amount = this.effectiveDamage(origin, amount, options?.projectileWeakenFactor);
         // Piercing bypasses defensive mitigation, not terrain, range or Ash misses.
         const piercing = source === 'hero' && options?.piercing === true;
+        // Wither already paid armor once on its full damage budget.
+        if (!piercing && !options?.periodicDamage) amount = this.enemyDamageAfterArmor(e, amount);
         if (!piercing && this.enemyFort(e)) amount *= R.balance.fortifications.incomingMultiplier;
         if (!piercing && e.roomCaptain && e.captainGuard > 0) amount *= 0.7;
         if (!piercing && e.roomCaptain) {
@@ -1051,7 +1461,7 @@
           // interrupts healing without negating that hit.
           const facing = e.secondWindFacing || 0,
             angle = Math.atan2(origin.y - e.y, origin.x - e.x);
-          if (Math.cos(angle - facing) < -0.5) e.secondWindCancelled = true;
+          if (!blocked && Math.cos(angle - facing) < -0.5) e.secondWindCancelled = true;
           if (!piercing) amount *= R.bossRecovery.darklord.damageMultiplier;
         }
         if (
@@ -1076,6 +1486,12 @@
             amount *= ROGUE_REGROUP_INCOMING_DAMAGE_MULTIPLIER;
         }
         if (!piercing) amount = this.tacticalCompressDamage(e, amount);
+        if (!options?.impactDamage) {
+          const factor = this.slowDamageFactor(origin, options?.criticalExecution);
+          if (factor === 0 && amount > 0) return !blocked; // legal contact still delivers control
+          amount *= factor;
+        }
+        if (blocked) amount *= 1 - R.skillBlock.damageReduction;
         // Existing Royal Tax shields absorb first. A hit wholly stopped by
         // that shield does NOT count as another qualifying taxation hit.
         // A newly earned shield starts protecting only AFTER its triggering hit.
@@ -1132,20 +1548,29 @@
         if (source === 'hero' && this.hero.class === 'rogue' && !options?.automaticBasic)
           amount *= 1 + (this.rogueSongBoon(this.hero, 'finale')?.specialDamage || 0);
         if ((e.fractureUntil || 0) > this.s.time) amount *= 1 + this.fractureState(e).fraction;
-        const actualDamage = Math.max(0, Math.min(e.hp, amount));
+        const actualDamage = Math.max(0, Math.min(this.targetHp(e), amount));
         // Resolve the Rogue's primary Charm after native hit/mitigation
         // gates but before HP loss, damage accounting and kill rewards.
         if (source === 'hero' && options?.automaticBasic && !options?.area &&
             options?.rogueCharmZone === this.zoneId && actualDamage > 0 &&
             this.rogueCharmAttempt(e, actualDamage, options.rogueCharmZone)) return true;
-        if (options?.knockbackReceipt) options.knockbackReceipt.damage = actualDamage;
-        return this.commitEnemyHpDamage(e, amount, source, origin, options);
+        if (!blocked && options?.knockbackReceipt) options.knockbackReceipt.damage = actualDamage;
+        // Resolve at actual contact, per victim. Basic arrows and Resonant Shot
+        // have no offensive skill shape. Passive damage cannot reveal the Ranger.
+        if (!blocked && this._shadowStep && source === 'hero' && actualDamage > 0 &&
+            this.enemyHealLeader(e) && options?.skillShape &&
+            !options.automaticBasic && !options.automaticHawk)
+          this._shadowStep.fooled.delete(e);
+        const damaged = this.commitEnemyHpDamage(e, amount, source, origin, options);
+        return damaged && !blocked;
       }
       commitEnemyHpDamage(e, amount, source, origin, options = null) {
-        const actualDamage = Math.max(0, Math.min(e.hp, amount));
+        const actualDamage = Math.max(0, Math.min(this.targetHp(e), amount));
         const reflected =
           !options?.impactDamage && e.captainProfile === 'supply-crown' && e.captainReflect > 0 ? actualDamage * 0.3 : 0;
-        e.hp = Math.max(0, e.hp - amount);
+        if (!(actualDamage > 0)) return false;
+        e.hpTarget = Math.max(0, this.targetHp(e) - amount);
+        if (!e.hpTarget) this.tacticalDropDustTarget(e, true);
         this.recordMarchesDamage(e, actualDamage);
         // Per-attack defensive patterns (Veteran's Instinct / Violation)
         // must not count dozens of HP-budget slices as distinct attacks.
@@ -1162,10 +1587,6 @@
         if (!options?.periodicDamage) this.effects.push({ type: 'hit', x: e.x, y: e.y, amount });
         if (options?.impactDamage && actualDamage > 0)
           this.event('impactDamage', { x: e.x, y: e.y, target: e.id, amount: actualDamage });
-        if (e.hp === 0) {
-          this.clearEnemyUnderFire(e);
-          this.kill(e);
-        }
         if (reflected > 0 && origin.hp > 0) this.hitParty(origin, reflected, 0, null, true);
         return true;
       }
@@ -1207,6 +1628,7 @@
       shortenOrdinaryStatus(unit, resistance) {
         const residual = 1 - resistance;
         if (unit.slow > 0) unit.slow *= residual;
+        if (unit.dizzy > 0) unit.dizzy *= residual;
         if (unit.rogueSlow > 0) unit.rogueSlow *= residual;
         const concussion = this._concussions?.get(unit);
         if (concussion?.zone === this.zoneId && concussion.until > this.s.time) {
@@ -1231,16 +1653,44 @@
         }
         return amount;
       }
+      // A lane resolves by progress along its axis, independent of roster or aim priority.
+      // For moving bodies use first contact with the swept circle, even on a long frame.
+      lineProgress(u, from, to, radius = 0) {
+        const dx = to.x - from.x, dy = to.y - from.y,
+          length = Math.hypot(dx, dy) || 1,
+          x = u.x - from.x, y = u.y - from.y,
+          along = (x * dx + y * dy) / length,
+          side = (x * dy - y * dx) / length;
+        return along - Math.sqrt(Math.max(0, radius * radius - side * side));
+      }
+      lineOrder(units, from, to, radius = 0) {
+        return units.slice().sort((a, b) =>
+          this.lineProgress(a, from, to, radius) - this.lineProgress(b, from, to, radius));
+      }
+      stopLineCharge(e, before, blocker, radius) {
+        const length = Math.hypot(e.x - before.x, e.y - before.y) || 1,
+          fraction = Math.max(0, Math.min(1, this.lineProgress(blocker, before, e, radius) / length));
+        e.x = before.x + (e.x - before.x) * fraction;
+        e.y = before.y + (e.y - before.y) * fraction;
+      }
       hitParty(u, amount, manaDrain = 0, rangedSourceId = null, alreadyMitigated = false,
         skillBlock = null, impactDamage = false) {
         if (skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = 0;
         if (this.peace || u.hp <= 0 || (u.immune || 0) > 0) return false;
-        if (skillBlock && this.skillBlocks(u, skillBlock.shape, {
-          source: rangedSourceId, criticalExecution: skillBlock.criticalExecution,
-        })) return false;
+        // Jaw Snap decides its grab before entering this shared damage path.
+        // Only explicit enemy basics qualify. Unshaped hazards and reflected hits do not.
+        const blocked = skillBlock?.basicAttack
+          ? this.basicBlocks(u, rangedSourceId, skillBlock.criticalExecution)
+          : skillBlock?.alreadyBlocked || (skillBlock && this.skillBlocks(u, skillBlock.shape, {
+              source: rangedSourceId, criticalExecution: skillBlock.criticalExecution,
+            }));
+        if (blocked && skillBlock?.lineContact) skillBlock.lineContact.blocked = true;
         // Real two-second Endure window, class-only and never granted to pets.
         if (u === this.hero && u.class === 'rogue' && (u.rogueEndureUntil || 0) > this.s.time)
           return false;
+        // Preserve immunity and block above, but never overwrite a fatal hit,
+        // trigger lifesteal or interrupt a charge through additional damage.
+        if (u.hpTarget === 0) return !blocked && !!skillBlock?.control;
         // Real source IDs also cover melee now. Passive bonuses never apply to
         // environment hazards, reflected damage, or unrelated named species.
         const attacker = rangedSourceId
@@ -1253,34 +1703,44 @@
             : ['soldier', 'archer', 'pet'].includes(u.type)
               ? this.companionArmor(u)
               : 5 + this.hero.level * 0.5;
-        const oldHp = u.hp;
+        const oldHp = this.targetHp(u);
         let mitigated = alreadyMitigated
           ? Math.max(0, amount)
-          : Math.max(3, amount - armor * this.armorEffectivenessFor(u));
+          : this.damageAfterArmor(u, amount, armor);
         if (!impactDamage) mitigated = this.defendedDamage(u, mitigated, true);
-        u.hp = Math.max(0, u.hp - mitigated);
-        if (
-          u === this.hero && u.class === 'rogue' && u.hp === 0 &&
-          u.rogueEndureUsed !== true && oldHp > 0
-        ) {
-          // Once per life is the conservative Phase-2 recovery policy; no
-          // unapproved 90s retrigger or automatic death is invented.
-          u.hp = R.rogueHeroFoundation.endure.floorHp;
-          u.rogueEndureUsed = true;
-          u.rogueEndureUntil = this.s.time + R.rogueHeroFoundation.endure.duration;
-          this.event('rogueEndure', { actor: 'hero', class: 'rogue', duration: 2, hp: u.hp });
+        const water = u === this.hero && this.activeWaterball();
+        if (water) {
+          mitigated *= 1 - water.reduction;
+          if (mitigated > 0) water.rippleAt = this.s.time;
         }
-        const lostHp = Math.max(0, oldHp - u.hp);
-        if (skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = lostHp;
+        if (oldHp <= 0) return !!this._resolvingRogueMove;
+        if (!(mitigated > 0)) return false;
+        if (!impactDamage) {
+          mitigated *= this.slowDamageFactor(attacker, skillBlock?.criticalExecution);
+          if (!mitigated) return !blocked;
+        }
+        if (blocked) mitigated *= 1 - R.skillBlock.damageReduction;
+        if (this._lastLesson && mitigated >= oldHp && this.lastBreath(u)) mitigated = oldHp - 1;
+        u.hpTarget = Math.max(0, oldHp - mitigated);
+        const lostHp = Math.max(0, oldHp - u.hpTarget);
+        if (!blocked && skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = lostHp;
         if (impactDamage && lostHp > 0) {
           this.effects.push({ type: 'hit', x: u.x, y: u.y, amount: lostHp });
           this.event('impactDamage', { x: u.x, y: u.y, target: u === this.hero ? 'hero' : u.id, amount: lostHp });
         }
-        if (oldHp > u.hp && attacker) this.noteGatheringAttack(u, attacker);
-        this.recordPartyChargeDamage(u, oldHp - u.hp);
+        if (lostHp > 0 && attacker) this.noteGatheringAttack(u, attacker);
+        this.recordPartyChargeDamage(u, lostHp);
+        if (u === this.hero && u.hpTarget === 0) {
+          this._fatalHits ??= new WeakMap();
+          this._fatalHits.set(u, { source: rangedSourceId, damage: mitigated, hpBefore: oldHp });
+        }
         if (u === this.hero) this.recordDeveloperDamage('incoming', mitigated);
+        if (blocked) {
+          this.event('hurt', { x: u.x, y: u.y, target: u === this.hero ? 'hero' : u.id });
+          return false; // No attached status, displacement or life siphon.
+        }
         if (R.resourceMode.manaEnabled && u === this.hero && manaDrain > 0)
-          this.drainMana(u, manaDrain);
+          this.drainMana(u, this.worldSecondary(skillBlock?.criticalExecution, manaDrain, 'damage'));
         // All life-steal uses actual HP lost after armor, immunity and overkill.
         // It never adds a second damage tick, heals other enemies, or uses a
         // percentage of the attacker's max HP as an artificial healing cap.
@@ -1292,17 +1752,18 @@
             manaDrain > 0 &&
             (source?.species === 'wraith' ||
               (source?.type === 'boss' && R.vitalitySiphon.bossFamilies.includes(source.family)));
-          if (source && source.hp > 0 && source.hp < source.maxHp && (cinder || spectral)) {
+          if (source && source.hp > 0 && this.targetHp(source) < source.maxHp && (cinder || spectral)) {
             const heal = Math.min(
-              source.maxHp - source.hp,
-              (oldHp - u.hp) * (cinder ? R.ashFeeding.healFraction : R.vitalitySiphon.healFraction),
+              source.maxHp - this.targetHp(source),
+              this.worldSecondary(skillBlock?.criticalExecution,
+                lostHp * (cinder ? R.ashFeeding.healFraction : R.vitalitySiphon.healFraction), 'healAmount'),
             );
-            if (heal > 0) {
-              source.hp += heal;
+            const restored = this.healHp(source, this.outgoingHeal(source, heal));
+            if (restored > 0) {
               this.event(cinder ? 'ashFeeding' : 'lifeSiphon', {
                 source: source.id,
                 target: u === this.hero ? 'hero' : u.id,
-                amount: heal,
+                amount: restored,
                 x: source.x,
                 y: source.y,
                 fromX: u.x,
@@ -1312,13 +1773,15 @@
           }
         }
         this.event('hurt', { x: u.x, y: u.y, target: u === this.hero ? 'hero' : u.id });
+        return true;
+      }
+      finishPartyDeath(u, cause) {
         if (u === this.hero && this.s.mode === 'developer' && u.hp === 0) {
           u.hp = u.maxHp;
           this.event('heal', { x: u.x, y: u.y, target: 'hero', amount: u.maxHp });
         }
         if (u.hp === 0) {
-          u.slow = 0;
-          delete u.slowStacks;
+          this.clearControl(u);
           this.clearConcussion(u);
           this.clearWeaken(u);
           this._wards?.delete(u);
@@ -1326,7 +1789,7 @@
           // A fallen Rogue Charm frees its field slot, not its ownership.
           if (u !== this.hero) this.reserveFallenRogueCharm(u);
           if (u === this.hero)
-            this.die({ source: rangedSourceId, damage: mitigated, hpBefore: oldHp });
+            this.die(cause);
         }
         return true;
       }
@@ -1337,7 +1800,62 @@
           t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
         return dist(p, { x: a.x + t * dx, y: a.y + t * dy });
       }
+      // A single shaft owns its flight. The selected id only established aim.
+      // Sweep entry into each hit circle, including several contacts in one tick.
+      advancePiercingArrow(p, dt) {
+        const f = p.pierceFlight, hero = this.hero, zone = this.zoneId, deaths = this.s.statistics.deaths;
+        if (this.peace || hero.hp <= 0 || hero.class !== 'ranger') return false;
+        const radius = R.balance.friendlyProjectiles.hitRadius;
+        const step = Math.min(f.remaining, p.speed * dt);
+        const point = d => ({ x: p.x + p.dx * d, y: p.y + p.dy * d });
+        const contacts = [];
+        for (const e of this.zone().enemies) {
+          const x = e.x - p.x, y = e.y - p.y;
+          if (Math.abs(x) > step + radius || Math.abs(y) > step + radius) continue;
+          const along = x * p.dx + y * p.dy, side = x * p.dy - y * p.dx;
+          if (along < 0 || along > f.remaining + 1e-8 || Math.abs(side) > radius) continue;
+          const entry = Math.max(0, along - Math.sqrt(Math.max(0, radius * radius - side * side)));
+          if (entry > step + 1e-8 || f.touched.includes(e.id) || !this.threadEligible(e) ||
+              this.inMillhavenSanctuary(e) || (e.id !== p.target && !this.automaticHeroTargetAllowed(e))) continue;
+          contacts.push({ e, entry, along });
+        }
+        contacts.sort((a,b) => a.entry - b.entry || a.along - b.along || this.idOrder(a.e,b.e));
+        let from = p;
+        for (const {e,entry} of contacts) {
+          const contact = point(entry);
+          if (!this.rangedSegment(from, contact)) return false;
+          from = contact;
+          // A hit circle can protrude through cover. Require a clear last few units.
+          if (!this.rangedSegment(contact, e) || !this.threadEligible(e)) continue;
+          f.touched.push(e.id);
+          const amount = p.damage * R.heroTactics.ranger.piercingArrow.retained ** f.hits;
+          // A miss can continue. Only a successful Skill Block stops the shaft.
+          const lineContact = { blocked: false };
+          const landed = this.damage(e, amount, 'hero', {
+            piercing: true, lineContact, pierceOrigin: f.origin, skillShape: 'single', rangedImpact: true,
+            projectileWeakenFactor: p.weakenAtRelease, criticalExecution: p.criticalExecution,
+          });
+          if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+              this.s.challenge.pending || this.s.challenge.gameOver) return false;
+          if (landed) f.hits++;
+          this.event('projectileImpact', {
+            actor: 'hero', source: 'hero', class: 'ranger', slot: 7, style: 'arrow',
+            effect: p.effect, piercing: true, charged: false, landed: !!landed, pierceIndex: f.hits,
+            blocked: lineContact.blocked,
+            target: e.id, x: e.x, y: e.y, directionX: p.dx, directionY: p.dy,
+          });
+          if (lineContact.blocked || f.hits >= f.cap) return false;
+        }
+        const end = point(step);
+        if (!this.rangedSegment(from, end)) return false;
+        p.x = end.x;
+        p.y = end.y;
+        f.remaining -= step;
+        p.life -= step / p.speed;
+        return f.remaining > 1e-8;
+      }
       updateProjectiles(dt) {
+        if (this._armorBreaks) this.expireArmorBreaks();
         const hero = this.hero,
           zone = this.zoneId,
           deaths = this.s.statistics.deaths;
@@ -1418,11 +1936,34 @@
               if (terrainFraction === Infinity) terrainFraction = 0;
             }
             const radius = p.hitRadius ?? (p.style === 'cargo' ? 34 : 22);
-            const victim = (hostileTargets ||= this.combatTargets()).find(
-              (u) =>
-                this.distanceToSegment(u, before, p) < radius &&
-                sweptCircleEntry(u, before, p, radius) < terrainFraction,
-            );
+            const control = !!p.slow || p.style === 'cargo';
+            let victim = null;
+            if (p.rangedArc) {
+              // Only sample occupants at touchdown. Never track the intended
+              // target or test units underneath the flight path.
+              if (p.life <= 0 && !terrainContact && !this.peace) {
+                let nearest = radius * radius;
+                for (const u of this.combatTargets(control)) {
+                  const distance = (u.x - p.x) ** 2 + (u.y - p.y) ** 2;
+                  if (distance < nearest) {
+                    nearest = distance;
+                    victim = u;
+                  }
+                }
+              }
+            } else {
+              // Earliest entry strictly before terrain. Exact ties keep roster order.
+              let firstContact = terrainFraction;
+              const targets = control ? this.combatTargets(true) : (hostileTargets ||= this.combatTargets());
+              for (const u of targets) {
+                if (this.distanceToSegment(u, before, p) >= radius) continue;
+                const entry = sweptCircleEntry(u, before, p, radius);
+                if (entry < firstContact) {
+                  firstContact = entry;
+                  victim = u;
+                }
+              }
+            }
             if (terrainContact && !victim) {
               hostileTargets = null;
               this.enemyVfxProjectileImpact?.(p, { ...terrainContact, terrain: true });
@@ -1442,12 +1983,10 @@
             if (victim) {
               hostileTargets = null;
               const landed = this.hitParty(victim, p.damage, p.manaDrain || 0, p.sourceId,
-                false, p.skillShape
-                  ? { shape: p.skillShape, criticalExecution: p.criticalExecution }
-                  : null);
+                false, { basicAttack: p.basicAttack, shape: p.skillShape, control, criticalExecution: p.criticalExecution });
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
-              if (landed && p.slow) this.applySlow(victim, p.slow);
+              if (landed && p.slow) this.applyHostileControl(victim, this.worldCriticalSlowSeconds(p.criticalExecution, p.slow), p.sourceId);
               if (landed && victim.hp > 0 && p.style === 'cargo') {
                 const away = this.safe(victim.x + p.dx * 75, victim.y + p.dy * 75);
                 if (this.clearSegment(victim, away)) {
@@ -1491,14 +2030,16 @@
           }
           // Friendly projectile effects may alter living-party eligibility.
           hostileTargets = null;
-          const e = this.zone().enemies.find(
+          const control = !p.automaticBasic && !!(p.shadowPin || p.slow || p.push || p.rangerVolleySlow ||
+            p.tauntDuration || p.concussionSeconds || p.fractureFraction || p.effect === 'interrupt');
+          const e = p.pierceFlight ? null : this.zone().enemies.find(
             (e) =>
               e.id === p.target &&
               e.hp > 0 &&
               !e.neutral &&
-              (p.area || this.tacticalDirectTargetable(e)),
+              (p.area || this.tacticalDirectTargetable(e, control)),
           );
-          if (!e || this.peace || (e.returning && this.patrolResume(e)?.townReset)) {
+          if ((!e && !p.pierceFlight) || this.peace || (e?.returning && this.patrolResume(e)?.townReset)) {
             this.s.projectiles.splice(this.s.projectiles.indexOf(p), 1);
             continue;
           }
@@ -1553,10 +2094,7 @@
               source: caster.id,
               style: 'arrow',
               special: 'triple-shot',
-              // The initial legacy three-shot sound has already scheduled
-              // the volley. A real later subrelease is an observable event,
-              // NOT a second full three-shot audio/performance cue.
-              presentationHandled: true,
+              // Each real departure owns one string release.
               projectileId: p.id,
               releasedCount: 1,
               x: caster.x,
@@ -1570,6 +2108,9 @@
             this.event('heroProjectileFlight', {
               actor: 'hero',
               class: hero.class,
+              ...(p.shadowPin ? { shadowPin: true } : {}),
+              ...(p.thread ? { silverThread: true } : {}),
+              ...(p.comboClass === 'ranger' && p.basicComboFinisher ? { resonant: true } : {}),
               slot: p.slot || 1,
               x: p.x,
               y: p.y,
@@ -1579,6 +2120,16 @@
               piercing: !!p.piercing,
               effect: p.effect,
             });
+          }
+          if (p.pierceFlight) {
+            const moving = this.advancePiercingArrow(p, dt * flightScale);
+            if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                this.s.challenge.pending || this.s.challenge.gameOver) return;
+            if (!moving) {
+              const i = this.s.projectiles.indexOf(p);
+              if (i >= 0) this.s.projectiles.splice(i, 1);
+            }
+            continue;
           }
           // Ordinary Mage Skill 1 alone steers gently toward its ORIGINAL
           // target. Other projectiles and the charged wide corridor stay fixed.
@@ -1665,6 +2216,12 @@
                 ((p.source === 'hero' && (p.slot > 1 || (p.slot === 1 && p.charged))) ||
                   p.companionSkill || p.petSkillSlot)
                 ? (p.area ? 'area' : 'single') : null);
+            // Read the actual recipient after interception, before this hit.
+            // Use destination HP on rolling-health builds and live HP otherwise.
+            const seeker = p.effect === 'heartseeker' && R.heroTactics.ranger.heartseeker;
+            const wound = seeker && victim.maxHp > 0
+              ? Math.min(1, Math.max(0, (1 - (this.targetHp?.(victim) ?? victim.hp) / victim.maxHp) / seeker.missingCap))
+              : 0;
             const knockbackReceipt = p.push ? {} : null;
             const landed =
               p.effect === 'interrupt'
@@ -1680,12 +2237,13 @@
                     p.interruptRecovery, p.interruptSuppression))
                 : this.damage(
                     victim,
-                    p.damage,
+                    seeker ? p.damage * (1 + wound * seeker.bonus / seeker.base) : p.damage,
                     p.source,
-                    p.encountersAtStart || p.area || p.piercing || p.automaticBasic ||
+                    control || p.encountersAtStart || p.area || p.piercing || p.automaticBasic ||
                     skillShape || p.criticalExecution
                       ? {
-                          rangedImpact: true, knockbackReceipt,
+                          rangedImpact: true, knockbackReceipt, control,
+                          ...(p.vaultOrigin ? { vaultOrigin: p.vaultOrigin } : {}),
                           projectileWeakenFactor: p.weakenAtRelease,
                           ...(p.encountersAtStart
                             ? { encountersAtStart: p.encountersAtStart }
@@ -1704,6 +2262,9 @@
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
             if (p.cancelledChargedOpener) continue;
+            if (landed && p.armorBreak) this.applyArmorBreak(victim, p.armorBreak);
+            if (landed && p.shadowPin) this.pinShadow(victim, p.shadowPin);
+            if (landed && p.thread) this.bindSilverThread(p, victim, contactPoint);
             if (landed && p.basicComboFinisher)
               this.basicComboFinisher(
                 victim,
@@ -1713,8 +2274,11 @@
                 p.comboClass || this.hero.class,
                 !!p.automaticBasic,
                 p.weakenAtRelease,
-                p.finisherRange,
+                p.finisherRange, p.criticalExecution,
+                contactPoint,
               );
+            if (landed && p.source === 'hero' && p.automaticBasic && this._lastLesson)
+              this.lessonFollowUp(victim);
             if (landed && p.petSkillSlot) {
               const pet = this.s.party.find((unit) => unit.id === p.source && unit.type === 'pet');
               if (pet)
@@ -1731,7 +2295,11 @@
                 victim.type === 'boss' ? Math.min(R.heroTactics.paladin.judgment.bossTaunt, p.tauntDuration) : p.tauntDuration;
               victim.tauntUntil = Math.max(victim.tauntUntil || 0, this.s.time + duration);
             }
-            if (landed && p.slow) this.applySlow(victim, p.slow);
+            if (landed && p.slow) {
+              if (p.petSkillSlot)
+                this.applyDizzy(victim, p.slow);
+              else this.applySlow(victim, p.slow);
+            }
             if (landed && p.rangerVolleySlow) this.applySlow(victim, p.rangerVolleySlow);
             if (landed && p.concussionSeconds > 0 && p.source === 'hero' && victim.hp > 0)
               this.applyConcussion(victim, p.concussionSeconds * this.ordinaryStatusResidual(victim), true);
@@ -1741,10 +2309,13 @@
               actor: p.source === 'hero' ? 'hero' : 'companion',
               class: p.source === 'hero' ? this.hero.class : undefined,
               role: p.source === 'hero' ? undefined : p.style === 'pet' ? 'pet' : 'archer',
+              ...(p.style === 'pet' ? { petFamily: p.petFamily, petSkillSlot: p.petSkillSlot } : {}),
               source: p.source,
               style: p.style || 'arrow',
               effect: p.effect,
               slot: p.slot,
+              ...(seeker && landed ? { wound } : {}),
+              ...(p.armorBreak && landed ? { armorBreak: true } : {}),
               x: contactPoint.x,
               y: contactPoint.y,
               target: victim.id,
@@ -1754,14 +2325,6 @@
               directionX: p.dx,
               directionY: p.dy,
             });
-            if (p.charged && (!p.rapid || p.chargedBurst))
-              this.event('chargedImpact', {
-                actor: 'hero',
-                source: 'hero',
-                x: e.x,
-                y: e.y,
-                class: this.hero.class,
-              });
             this.s.projectiles.splice(this.s.projectiles.indexOf(p), 1);
           } else if (
             p.life <= 0 ||
@@ -1774,7 +2337,7 @@
         this.snapshotPassiveRegen(dt);
         for (const a of [...this.s.hazards]) {
           if (a.family === 'mire' && a.index === 2 && a.kind === 'circle') {
-            for (const u of this.combatTargets()) {
+            for (const u of this.combatTargets(true)) {
               if (u.hp <= 0 || dist(u, a) >= a.radius) continue;
               if ((u.mireBogLastAt || -100) < this.s.time - dt * 1.5) u.mireBogExposure = 0;
               if (u.mireBogLastAt !== this.s.time)
@@ -1788,7 +2351,7 @@
           a.age = a.slowOnly ? Math.min(a.waveLife, (a.age || 0) + dt) : (a.age || 0) + dt;
           if (a.kind === 'ring') {
             a.radius = a.age * (a.waveSpeed || R.combatGeometry.ringSpeed);
-            for (const u of this.combatTargets()) {
+            for (const u of this.combatTargets(!!(a.slowOnly || a.slowDuration))) {
               const id = u === this.hero ? 'hero' : u.id;
               if (
                 !a.hit.includes(id) &&
@@ -1804,13 +2367,12 @@
                   // boss area hit; ordinary field/environmental Slows are separate.
                   if (!this.skillBlocks(u, 'area', {
                     source: a.sourceId, criticalExecution: a.criticalExecution,
-                  })) this.applySlow(u, a.slowDuration);
+                  })) this.applyHostileControl(u, a.slowDuration, a.sourceId);
                 }
                 else {
                   const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
-                  false, a.skillShape
-                    ? { shape: a.skillShape, criticalExecution: a.criticalExecution }
-                    : null);
+                  false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
+                    criticalExecution: a.criticalExecution });
                   if (
                     this.hero !== hero ||
                     this.zoneId !== zone ||
@@ -1819,19 +2381,18 @@
                     return;
                   if (landed) {
                     this.enemyVfxHazardImpact?.(a, u);
-                    if (a.slowDuration && u.hp > 0) this.applySlow(u, a.slowDuration);
+                    if (a.slowDuration && u.hp > 0) this.applyHostileControl(u, a.slowDuration, a.sourceId);
                   }
                 }
               }
             }
           } else if (a.tick <= 0) {
             a.tick = 1;
-            for (const u of this.combatTargets())
+            for (const u of this.combatTargets(!!a.slow))
               if (dist(u, a) < a.radius && this.line({ x: a.fromX ?? a.x, y: a.fromY ?? a.y }, u)) {
                 const landed = this.hitParty(u, a.damage, a.manaDrain || 0, a.sourceId || null,
-                  false, a.skillShape
-                    ? { shape: a.skillShape, criticalExecution: a.criticalExecution }
-                    : null);
+                  false, { shape: a.skillShape, control: !!(a.slowDuration || a.slow),
+                    criticalExecution: a.criticalExecution });
                 if (
                   this.hero !== hero ||
                   this.zoneId !== zone ||
@@ -1841,13 +2402,13 @@
                 if (landed) {
                   this.enemyVfxHazardImpact?.(a, u);
                   if (a.slow)
-                    this.applySlow(
+                    this.applyHostileControl(
                       u,
                       this.regularSlowDuration(
                         this.zone().enemies.find((e) => e.id === a.sourceId),
                         a,
                         a.slowSeconds || 3,
-                      ),
+                      ) + (a.slowBonus || 0), a.sourceId,
                     );
                 }
               }

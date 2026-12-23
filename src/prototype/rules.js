@@ -91,10 +91,11 @@
     ],
     crypt: [
       attack('cone', 1, 1, { push: 45 }),
-      attack('volley', 1.2, 1.4, { normalShotInterval: 0.55, trueShotInterval: 0.28 }),
+      attack('volley', 1.2, 1.4, { normalShotInterval: 0.55, trueShotInterval: 0.28, volleyReach: 780 }),
       attack('summon', 1.6, 1.4, { species: 'crownguard', ranged: false, attendant: true }),
       attack('circle', 1.6, 1.4, {
         count: 4,
+        patchRadius: 86.4,
         paired: true,
         pairWarning: 0.85,
         persistent: true,
@@ -104,7 +105,7 @@
         slowOnly: true,
         coefficient: 0,
         waveSpeed: 360,
-        waveLife: 1.2,
+        waveLife: 1.44,
         slowDuration: 2,
       }),
       attack('circle', 0.8, 1.1, {
@@ -143,7 +144,7 @@
     ],
     warlord: [
       attack('cone', 1.2, 1.5, { combo: true }),
-      attack('circle', 1.8, 1.5, { count: 6 }),
+      attack('circle', 1.8, 1.5, { count: 6, patchRadius: 86.4 }),
       attack('summon', 1.8, 1.5, { species: 'orc', ranged: false }),
       attack('line', 1.6, 2.5, { charge: true, coefficient: 1.4 }),
     ],
@@ -154,7 +155,7 @@
       attack('summon', 2, 1.6, { species: 'ashbeast', ranged: false }),
     ],
     citadel: [
-      attack('canister', 1.6, 3, { coefficient: 1 }),
+      attack('canister', 1.6, 3, { coefficient: 1, radius: 432 }),
       attack('formation', 1.8, 1.6, { coefficient: 0 }),
       attack('pattern-charge', 1.8, 2.5, { charge: true, coefficient: 1 }),
       attack('checkerboard', 2, 1.5, { coefficient: 0 }),
@@ -164,8 +165,8 @@
       attack('ring', 1.4, 1.2, {
         cinderMechanic: 'cordon',
         coefficient: 0.6,
-        initialRadius: 250,
-        finalRadius: 155,
+        initialRadius: 300,
+        finalRadius: 186,
         width: 24,
         gapWidth: 1.15,
         cordonLife: 3.2,
@@ -197,8 +198,8 @@
       attack('circle', 1.2, 1.3, {
         cinderMechanic: 'seals',
         coefficient: 0.7,
-        radius: 54,
-        sealOrbit: 145,
+        radius: 64.8,
+        sealOrbit: 174,
         count: 7,
         sequential: true,
         stageWarning: 0.7,
@@ -206,7 +207,7 @@
       attack('circle', 1.2, 1.35, {
         cinderMechanic: 'equalisation',
         coefficient: 1.15,
-        radius: 68,
+        radius: 81.6,
         allyRange: 360,
       }),
       attack('circle', 1.25, 1.6, {
@@ -224,7 +225,7 @@
         delegationLife: 14,
         finisherWarning: 1.1,
         finisherCoefficient: 1.7,
-        finisherRadius: 55,
+        finisherRadius: 66,
       }),
       attack('summon', 1.8, 1.5, { species: 'ashbeast', ranged: false }),
     ],
@@ -1139,7 +1140,7 @@
     },
     march: {
       'night-site':
-        'Lantern Shore is the southern mangrove coast and ferry departure. The Lantern Wraiths study and sort records here between visits to the Keeper’s Archive. Their lamps mark the old shore watch. At night the ferryman waits until the Wraiths are cleared; daylight opens the crossing again.',
+        'Lantern Shore is the southern mangrove coast and ferry departure. At night the ferryman waits until the Wraiths are cleared; daylight opens the crossing again.',
       'bridge-lake':
         'Reedport fish and paper for the Keeper’s Archive travel along this Crown-maintained causeway. Lantern Wraiths help preserve records and take care with their lamps; the Archive’s flooding remains unexplained.',
     },
@@ -1504,9 +1505,9 @@
     ['west-levy-water-inlet-service', 315, 1710, 45, 'crown-water-inlet'],
     ['crownwatch-water-tower', 1150, 545, 48, 'crown-water-tower'],
     ['ash-refuge-water-tower', 332, 2158, 45, 'crown-water-tower'],
-    ['east-service-water-tower', 2980, 2700, 48, 'crown-water-tower'],
+    ['east-service-water-tower', 2890, 2670, 48, 'crown-water-tower'],
     ['public-geothermal-bathhouse', 1039, 672, 72, 'crown-bathhouse'],
-    ['cool-west-bank-heat-exchanger', 1155, 818, 25, 'crown-bath-exchanger'],
+    ['cool-west-bank-heat-exchanger', 1060, 895, 25, 'crown-bath-exchanger'],
     ['southwest-covered-wastewater-service', 450, 3257, 53, 'crown-wastewater-house'],
   ];
   const crownDistricts = [
@@ -2072,17 +2073,14 @@
       [480, 305, 'supply-stack', 0, 'scornfang-relocation-inventory'],
     ],
     'supply-march': [
-      [165, 690, 'mire-pool', 0],
       [275, 205, 'fish-rack', 18],
       [690, 205, 'reed-nest', 26],
       [665, 500, 'shell-hoard', 22],
-      [175, 445, 'drift-seat', 18],
-      [785, 760, 'boss-chest', 20],
-      [360, 700, 'mud-nest', 0],
+      [105, 495, 'drift-seat', 18],
+      [680, 810, 'boss-chest', 20],
+      [315, 785, 'mud-nest', 0],
       [470, 205, 'fishing-net', 0],
-      [560, 690, 'wallow', 0],
-      [745, 405, 'bone-pile', 0],
-      [330, 460, 'sleep-roll', 0],
+      [562, 116, 'bone-pile', 0],
     ],
     'supply-highlands': [
       [160, 350, 'ridge-hearth', 18, 'household-hearth'],
@@ -2394,7 +2392,7 @@
       x: 680, y: 650, description: "An armorer's manual beside the foundry repair benches.", descriptionEs: "Un manual de armería junto a los bancos de reparación de la fundición." }),
   });
   // Provisional tuning, dormant until player-critical sessions are enabled.
-  const criticalCodexBalance = Object.freeze({ perBook: 0.01, maxBookBonus: 0.05 });
+  const criticalCodexBalance = Object.freeze({ perBook: 0.02, rogueExtra: 0.01, volumes: 5 });
   const sideDungeons = [
     {
       id: 'side-vale-cellars',
@@ -2734,13 +2732,14 @@
     quest('sites', null, ['fortress-gate']),
   ];
   for (const [index, family] of [
-    [0, 'thorn'],
+    // Mira's rescue is independent of the unrelated Skeleton guardians.
     [6, 'mire'],
     [12, 'ridge'],
     [18, 'warlord'],
     [26, 'cindermaw'],
   ])
     quests[index].clear = 'field-' + family;
+  quests[2].clear = 'field-thorn'; // Treasury courtyard, independent of Mira.
   quests[29].requiresRescues = ['cindermaw', 'citadel'];
   // The renderer and collision engine share these exact boundaries and crossing gaps.
   const barriers = [
@@ -2752,35 +2751,35 @@
         [1660, 1840],
       ],
     },
-    { kind: 'water', bounds: [1120, 1690, 1450, 2070], gaps: [[1710, 1850]] },
+    { kind: 'water', bounds: [1120, 1690, 1450, 2070], gaps: [[1738, 1822]] },
     {
       kind: 'water',
       bounds: [1500, 2230, 0, 3400],
       gaps: [
-        [840, 1060],
-        [2180, 2420],
-        [2870, 3090],
+        [908, 992],
+        [2258, 2342],
+        [2958, 3042],
       ],
     },
     {
       kind: 'ravine',
       bounds: [1400, 1510, 0, 3400],
       gaps: [
-        [630, 870],
-        [2070, 2250],
+        [708, 792],
+        [2118, 2202],
       ],
     },
     {
       kind: 'lava',
       bounds: [1300, 1410, 0, 3800],
       gaps: [
-        [850, 1150],
-        [2260, 2510],
+        [958, 1042],
+        [2358, 2442],
       ],
     },
   ];
   // Shared bank geometry: collision and painting read this exact function.
-  // Bridge throats retain their established position and full deck width.
+  // The flat decks cover the road and a narrow binding along each edge.
   const channelProfiles = [
     { bend: 25, width: 0.12 },
     { bend: 68, width: 0.16, endCap: 150 },
@@ -2928,7 +2927,7 @@
         y2: 1500,
         gaps: [[980, 1160]],
       },
-      { kind: 'orrery', x: 1850, y: 3150, r: 70 },
+      { kind: 'orrery', x: 1930, y: 2930, r: 70 },
     ],
   ];
   const landforms = [
@@ -3097,14 +3096,15 @@
         ].map(([x, y]) => ({ x, y })),
         bankCount: 33,
       },
-      dock: { x1: 1705, x2: 1840, y1: 2730, y2: 2920 },
+      dock: { x1: 1728, x2: 1818, y1: 2750, y2: 2878 },
       arrival: { x: 1770, y: 2770 },
       // Keep the vessel in the tidal water beside the dock's outer corner.
-      boat: { x: 1900, y: 2940 },
+      boat: { x: 1888, y: 2928 },
+      vessel: { x: 1985, y: 2935 },
       boardwalk: [
         { x: 1830, y: 2410 },
         { x: 1770, y: 2730 },
-        { x: 1770, y: 2860 },
+        { x: 1770, y: 2751 },
       ],
       shore: { x: 1770, y: 2800 },
       name: 'Lantern Shore Ferry',
@@ -3153,11 +3153,11 @@
   }
   // Ferries use harbors; inbound overland arrivals use rear town stands, not outbound departures.
   const travelArrivalStands = {
-    march: { x: 145, y: 1380 },
+    march: { x: 285, y: 1305 },
     frontier: { x: 155, y: 615 },
   };
   const travelArrivals = {
-    'vale>march': { transportId: 'return', dx: 95, dy: 30 },
+    'vale>march': { transportId: 'return', dx: 104, dy: -104 },
     'march>vale': { transportId: 'outbound', dx: 95, dy: 25 },
     'march>highlands': { x: 425, y: 1900 },
     'highlands>march': { x: 1770, y: 2770 },
@@ -3166,7 +3166,7 @@
     'frontier>crown': { transportId: 'crown-travel-frontier-return', dx: 95, dy: 50 },
     'crown>frontier': { transportId: 'outbound', dx: 95, dy: 25 },
     'crown>highlands': { transportId: 'outbound', dx: 95, dy: 25 },
-    'crown>march': { transportId: 'return', dx: 95, dy: 30 },
+    'crown>march': { transportId: 'return', dx: 104, dy: -104 },
     'crown>vale': { transportId: 'outbound', dx: 95, dy: 25 },
   };
   const dungeonWorkstations = {
@@ -3201,7 +3201,7 @@
       [2000, 2180, 'woodpile', 'estate-approach'],
       [2120, 2240, 'tool-rack', 'estate-approach'],
       [2240, 2180, 'supply-stack', 'estate-approach', 'construction'],
-      // A tiny working grove south of Orchard Hamlet; the named abandoned orchard stays wild.
+      // A tiny working grove south of Gardener Hamlet; the named abandoned orchard stays wild.
       [840, 1040, 'fruit-tree', 'hamlet-orchard'],
       [910, 1040, 'fruit-tree', 'hamlet-orchard'],
       [840, 1110, 'fruit-tree', 'hamlet-orchard'],
@@ -5535,7 +5535,7 @@
     },
     hero: {
       rangerBasic: 850,
-      rangerRapid: 900,
+      silverThread: 900,
       rangerCharged: 920,
       rangerHunt: 920,
     },
@@ -5590,7 +5590,7 @@
       trainers: { thorn: 1, mire: 2, ridge: 3, warlord: 4, citadel: 5 },
       maxRank: 5,
       costs: [0, 140, 140, 140, 140, 140],
-      detail: 'Companions inherit discipline bonuses and innate stat growth from the current and fallen hero classes, scaled by current hero level and Shared Training rank.',
+      detail: 'Companions inherit discipline bonuses and innate stat growth from the current and fallen hero classes, scaled by current hero level and Shared Training rank. Only melee companions inherit Paladin basic block, including its base chance.',
     },
     sharedStrength: {
       name: 'Shared Strength',
@@ -5841,13 +5841,69 @@
       darklord: { species: 'crownguard', ranged: true },
     },
   };
+  // Superior ranks contribute once each. Attack and armor share a percentage.
+  const enemyLeaderAura = Object.freeze([
+    Object.freeze({ radius: 400, powerPercent: 8, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
+    Object.freeze({ radius: 600, powerPercent: 13, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
+    Object.freeze({ radius: 600, powerPercent: 17, criticalChancePoints: 10, basicFrequencyPercent: 15 }),
+    Object.freeze({ radius: 800, powerPercent: 20, criticalChancePoints: 10, basicFrequencyPercent: 20 }),
+  ]);
+  // #951 armor audit. Entries are keyed by combat identity, never localized
+  // names, mutable HP, displayed levels, ancestry, or the order of a spawn.
+  const enemyArmor = {
+    // Melee and ranged pairs, ordinary first and then Ringleader.
+    regular: {
+      goblin: [7, 5, 12, 11], skeleton: [10, 8, 13, 12],
+      mireling: [11, 7, 16, 14], reedbeast: [12, 7, 18, 15],
+      wolf: [12, 12, 14, 14], ogre: [21, 15, 33, 31],
+      orc: [30, 17, 44, 38], archer: [11, 11, 23, 23],
+      ashbeast: [43, 26, 60, 51], crownguard: [37, 32, 62, 62],
+      wraith: [15, 15, 31, 31], stalker: [31, 31, 45, 45],
+    },
+    guardian: {
+      goblin: [8, 6, 13, 12], skeleton: [11, 9, 14, 13],
+      mireling: [14, 10, 26, 19], reedbeast: [11, 11, 22, 22],
+      wolf: [15, 15, 29, 29], ogre: [26, 24, 51, 46],
+      orc: [36, 27, 69, 36], archer: [19, 19, 36, 36],
+      ashbeast: [53, 44, 102, 85], crownguard: [63, 54, 121, 104],
+    },
+    // Called by an ordinary Ringleader. Third value is a ranged backup
+    // from a melee caller when its stats differ from a ranged caller.
+    backup: {
+      goblin: [8, 6], skeleton: [11, 9], mireling: [12, 8], reedbeast: [13, 8, 9],
+      wolf: [13, 14], ogre: [22, 16, 19], orc: [31, 18, 23], archer: [12, 12],
+      ashbeast: [44, 27, 36], crownguard: [38, 33, 63], wraith: [16, 16], stalker: [32, 32],
+    },
+    captain: {
+      'supply-vale': 16, 'supply-march': 20, 'supply-highlands': 37,
+      'frontier-overseer': 58, 'supply-crown': 76,
+    },
+    // Normal boss, TRUE boss, normal summon, TRUE summon, TRUE summoned Ringleader.
+    boss: {
+      thorn: [18, 20, 7, 9, 11], crypt: [17, 20, 10, 13, 16],
+      mire: [26, 33, 8, 13, 18], archive: [34, 42, 6, 10, 13],
+      ridge: [47, 57, 6, 9, 13], mine: [58, 72, 14, 21, 30],
+      warlord: [72, 86, 16, 24, 34], abyss: [88, 109, 17, 26, 36],
+      citadel: [115, 142, 23, 35, 49], cindermaw: [101, 126, 22, 33, 46],
+      darklord: [138, 170, 24, 36, 51],
+    },
+    // Level 18 benchmark. The armor schedule is independent of rematch HP scaling.
+    awakened: {
+      crypt:   { boss: 150, guards: [74, 64, 143, 122], summons: [56, 108] },
+      archive: { boss: 158, guards: [78, 67, 151, 129], summons: [51, 97] },
+      mine:    { boss: 166, guards: [82, 71, 158, 135], summons: [62, 119] },
+      abyss:   { boss: 174, guards: [86, 74, 166, 142], summons: [65, 125] },
+      citadel: { boss: 182, guards: [89, 77, 173, 148], summons: [62, 111] },
+    },
+    broodling: [22, 18],
+  };
   const ringleaderScaling = {
     hp: 2.5,
     damage: 1.5,
     pursuit: 1.2,
     frenzyThreshold: 0.5,
     frenzyCooldown: 0.6,
-    frenzyAim: 0.75,
+    frenzyRecoveryExtension: 0.75,
   };
   // Explicit final Rogue reach. Attack radius and legal acquisition are different dimensions.
   const enemyRogueGeometry = Object.freeze({
@@ -6069,9 +6125,9 @@
           coefficient: 0.9,
           radius: 78,
           count: 2,
-          orbit: 70,
+          orbit: 84,
           fixedRadius: true,
-          minimumSeparation: 75,
+          minimumSeparation: 90,
         },
         {
           name: 'Transhumance',
@@ -6082,7 +6138,7 @@
           recovery: 1.1,
           coefficient: 0.85,
           radius: 66.24,
-          legLength: 170,
+          legLength: 204,
           speed: 340,
           charge: true,
           lengthFactors: [1, 0.8, 0.6],
@@ -6123,16 +6179,16 @@
           recovery: 1.1,
           coefficient: 0.23,
           radius: 204,
-          initialRadius: 170,
-          finalRadius: 110,
+          initialRadius: 204,
+          finalRadius: 132,
           width: 17,
           gapWidth: 1.15,
           duration: 3.2,
-          finalBlastRadius: 85,
+          finalBlastRadius: 102,
           finalCoefficient: 0.95,
           fixedRadius: true,
           centerSearchRadius: 60,
-          allowedRadii: [170, 145, 120, 100, 90],
+          allowedRadii: [204, 174, 144, 120, 108],
           finalRadiusFactor: 0.6,
           finalBlastFactor: 0.5,
           tickInterval: 0.4,
@@ -6161,13 +6217,13 @@
           coefficient: 0.7,
           radius: 66,
           count: 3,
-          orbit: 100,
+          orbit: 120,
           vaporLife: 2,
           vaporCoefficient: 0.12,
           fixedRadius: true,
           persistent: true,
           vaporTick: 0.55,
-          minimumSeparation: 75,
+          minimumSeparation: 90,
         },
       ],
     },
@@ -6226,15 +6282,17 @@
   const resourceMode = Object.freeze({ manaEnabled: false });
   const cooldownBalance = Object.freeze({
     reductionPerTalentRank: 0.04,
-    // Hostile slows hinder hero/companion casting more than sustained Mage frost
+    // Hostile Dizzy hits hinder hero/companion casting more than sustained Mage frost
     // hinders enemy skills; both use the same temporary recovery mechanic.
     slowRecoveryMultiplier: 0.65,
     enemySlowRecoveryMultiplier: 0.85,
-    // Flat duration adjustment applies to every successful Slow application.
+    // Dizzy only. Keep the historical property name for existing integrations.
     slowDurationBonusSeconds: 0.25,
     // Protect hero, companion and pet skill recovery from continuous Rogue
-    // pressure. Enemy Slow behavior is preserved for offensive Mage tactics.
-    partySlowMaxStacks: 4,
+    // pressure. Enemy Dizzy uses the weaker offensive coefficients.
+    partyDizzyMaxStacks: 4,
+    enemyDizzyMaxStacks: 6,
+    slowDamagePenalty: 0.10,
     // Diminishing returns on each overlapping hit, with a party-only cap.
     slowStackPenalty: 0.35,
     enemySlowStackPenalty: 0.15,
@@ -6288,7 +6346,7 @@
     healThreshold: 0.7,
     companionHealThreshold: 0.6,
     criticalHealThreshold: 0.3,
-    maxConcurrentHeals: 2,
+    maxConcurrentHeals: 1,
     manaThreshold: 0.35,
     cooldown: 10,
     // Allied Heal cooldowns recover twice as fast only while the party is safe.
@@ -6307,21 +6365,23 @@
     fraction: 0.05,
     cooldown: rangerSupport.cooldown,
     duration: rangerSupport.duration,
-    // Ordinary ranged healers treating ordinary monsters: more timely aid.
-    // Leader recipients and leader casters retain the original baseline.
-    ordinary: Object.freeze({ fullRecovery: true, cooldown: 7, duration: 3 }),
+    // Ordinary ranged support includes ranged Ringleaders. Captain casters
+    // retain their separate three-second recovery for ordinary allies.
+    ordinary: Object.freeze({ missingFraction: 0.75, cooldown: 7, duration: 5 }),
+    captainAllyDuration: 3,
+    triage: Object.freeze({
+      ordinary: rangerSupport.companionHealThreshold,
+      leader: rangerSupport.healThreshold,
+    }),
+    singleRange: 400,
+    area: Object.freeze({ range: 400, fraction: 0.1, duration: 5, cooldown: 8, bossThreshold: 0.9 }),
     // Hybrid ranged/melee combatants retain allied ranged triage while gaining
     // their own separate, non-stacking restoration over three seconds.
     hybridSelf: Object.freeze({ fraction: 0.1, duration: 3, cooldown: 7, threshold: 0.9 }),
     // Captains sit between ordinary monsters and bosses as support patients.
-    // Each eligible ranged ally may refill half the missing captain HP over
-    // five seconds, on its own ten-second captain-support eligibility.
+    // Captain casters retain their own eligibility and leader timer.
     captain: Object.freeze({ missingFraction: 0.5, duration: 5, threshold: 0.9 }),
-    // Ranged troops should assist substantially wounded allies before they
-    // collapse, rather than waiting until half their HP has disappeared.
-    // Ordinary-to-ordinary healing treats any missing HP. Leaders and leader
-    // casters keep their existing threshold and 90% regroup exception.
-    // One area cast treats every eligible recipient in the existing range.
+    // Legacy leader-caster thresholds. Ordinary casters use triage above.
     threshold: 0.75,
     regroupThreshold: 0.9,
     range: 350,
@@ -6433,9 +6493,10 @@
     serviceClearance: 180,
     landingClearance: 75,
   };
+  const nonHeroMeleeSeconds = 0.75;
   const bossCadence = {
     specialRecoveryMultiplier: 0.25,
-    basicCooldown: 0.75,
+    basicCooldown: nonHeroMeleeSeconds,
     skillsPerBasic: 4,
     // Effective existing reach (historically 600 × 1.2).
     specialRange: 720,
@@ -6457,7 +6518,7 @@
     captainDefaultOtherRadius: 117.3,
   });
   const rangedEnemyCombat = {
-    aimTime: 0.35,
+    recoveryExtension: 0.35, // Former wind-up, now spent after the shot.
     cooldown: 1.15,
     retreatFraction: 0.5,
     retreatSpeed: 165,
@@ -6493,7 +6554,7 @@
       basicSeconds: 0.85,
       normalSeconds: 3,
       paladinNormalSeconds: 2,
-      chargedSeconds: { paladin: 5, mage: 7, ranger: 8 },
+      chargedSeconds: { paladin: 5, mage: 7, ranger: 5 },
       paladin: {
         reach: 190,
         reachStep: 12,
@@ -6507,14 +6568,18 @@
       mage: { reach: 440, reachStep: 20, halfWidth: 48, halfWidthStep: 4, damage: 2.4 },
       ranger: {
         launchRange: 450,
-        speed: 650,
-        pathBudget: 560,
-        pathStep: 15,
+        launchStep: 5,
+        speed: 800,
+        speedStep: 40,
+        dizzySeconds: 2,
+        dizzyStep: 0.2,
+        pathBudget: 680,
+        pathStep: 10,
         lifetime: 1.25,
         hitRadius: 22,
         damage: 2.25,
         retreatLock: 5,
-        retreatStep: 0.5, // Per paid rank (1–8), not the flight-distance milestones.
+        retreatStep: 0.5, // All Hawk steps apply per paid rank.
       },
     },
     manaFractions: { 1: 0.2, 2: 0.3, 3: 0.35 },
@@ -6522,7 +6587,7 @@
     second: {
       paladin: { shape: 'cone', range: 185, halfAngle: 0.8, effect: 'holy-cleave' },
       mage: { shape: 'circle', radius: 160, radiusStep: 8, effect: 'frost-burst', slow: 3.2, slowStep: 0.3 },
-      ranger: { shape: 'line', range: 480, halfWidth: 55, effect: 'piercing-volley' },
+      ranger: { shape: 'circle', range: 480, effect: 'arrow-volley' },
     },
   };
   // Paladin and Mage secondary effects grow every paid rank; Ranger
@@ -6568,8 +6633,11 @@
         recoveryStep: 0.2, projectileSpeed: 2000,
       },
       frostBolt: { slow: 2, slowStep: 0.25 },
-      magicShot: { damage: 3, flatDamage: 20, recovery: 3, slow: 2, slowStep: 0.25 },
-      forcePulse: { push: 90, pushStep: 10 },
+      earthSurge: {
+        damage: 3, flatDamage: 20, recovery: 3, landing: 50, radius: 120, halfAngle: Math.PI / 4,
+        haste: 2, hasteStep: 0.2, weaken: 3, weakenStep: 0.5,
+      },
+      implosion: { range: 480, pullFraction: 0.85, spacing: 24 },
       silence: { radius: 165, radiusStep: 10, duration: 2, durationStep: 0.3, casterDuration: 0.75 },
       fracture: {
         range: 480,
@@ -6592,19 +6660,18 @@
       },
     },
     ranger: {
-      pin: { slow: 1.25, slowStep: 0.25 },
-      volley: { slow: 1.5, slowStep: 0.25 },
-      // Charged Skill 4: simple nearby-companion rally, not a dash or dodge.
-      // Attack speed affects ordinary swings/shots only, not special cooldowns.
+      thread: { cooldown: 8, radius: 180 },
+      pin: { damage: 2.4, seconds: 2, step: .2, recovery: 8, leaderRecovery: 16 },
+      piercingArrow: { damage: 10, travel: 750, retained: .7 },
+      armorbreaker: { percent: 30, percentStep: 5, duration: 4, durationStep: .2 },
+      heartseeker: { base: 2.3, bonus: 6, missingCap: .8 },
+      volley: { damage: 2.4, recovery: 8, radius: 180, radiusStep: 10, perTarget: 3 },
+      // Companion Rally advances every rank, unlike the older paired milestones.
       rally: {
-        radius: 350,
-        radiusStep: 10,
-        duration: 4,
-        durationStep: 0.25,
-        movementBonus: 0.15,
-        movementStep: 0.01,
-        attackSpeedBonus: 0.08,
-        attackSpeedStep: 0.01,
+        radius: 350, radiusStep: 20,
+        duration: 4, durationStep: 0.2,
+        movementPercent: [15, 17, 19, 21, 23, 25, 26, 27],
+        attackPercent: [8, 10, 12, 14, 16, 18, 19, 20],
       },
     },
   });
@@ -6622,6 +6689,7 @@
         maxTargets: 8,
         damage: 3,
         heal: 0.15,
+        healSeconds: 3,
         healStep: 0.01,
         wardReduction: 0.2,
         wardReductionStep: 0.015,
@@ -6639,6 +6707,7 @@
         maxTargets: 10,
         damage: 5.5,
         heal: 0.2,
+        healSeconds: 5,
         healStep: 0.015,
         wardReduction: 0.3,
         wardReductionStep: 0.02,
@@ -6653,7 +6722,10 @@
       },
     },
     mage: {
-      normal: { radius: 210, radiusStep: 5, maxTargets: 5, primaryDamage: 6, splashDamage: 3.5 },
+      normal: {
+        duration: 5, durationStep: 0.5, reduction: 0.4, reductionStep: 0.03,
+        dizzy: 1.5, dizzyStep: 0.1,
+      },
       charged: {
         radius: 260,
         radiusStep: 10,
@@ -6685,14 +6757,11 @@
       },
     },
     ranger: {
-      normal: { radius: 260, targets: 3, damagePerArrow: 5, isolatedArrows: 2 },
+      normal: { radius: 600, recovery: 40, seconds: 6, step: .4,
+        rescue: 15, rescueStep: 3, treatment: 3, echoes: [15,17,19,21,23,25,27,30] },
       charged: {
-        radius: 320,
-        radiusStep: 10,
-        targets: 5,
-        arrowsPerTarget: 2,
-        isolatedArrows: 3,
-        damagePerArrow: 4,
+        radius: 300, radiusStep: 20, seconds: 5, step: .4,
+        arrival: 5, retaliation: 2.5, recovery: 45,
       },
     },
   });
@@ -6706,17 +6775,18 @@
     5: {
       paladin: { radius: 365, radiusStep: 8, damage: 3.2, weaken: true },
       mage: { radius: 370, radiusStep: 10, damage: 3.0, push: 130, pushStep: 10 },
-      ranger: { radius: 370, radiusStep: 10, damage: 2.9, slow: 1.25, slowStep: 0.2 },
+      ranger: { radius: 370, radiusStep: 10, damage: 2.9, slow: 2, slowStep: 0.2, flight: .45, targets: 4 },
     },
     6: {
       paladin: { radius: 120, radiusStep: 4, damage: 3.4, push: 100, pushStep: 10 },
-      mage: { damage: 5.0, recovery: 7, slow: 2.5, slowStep: 0.35 },
-      ranger: { arrows: 3, damage: 4.2, push: 150, pushStep: 10 },
+      mage: { damage: 5.0, recovery: 7, range: 90, dotFraction: 0.05, dotGrowth: 0.03,
+        seconds: 3, secondsStep: 0.5, antiHeal: 0.30, antiHealStep: 0.10 },
+      ranger: { damage: 4.2, leap: 150, leapStep: 10, seconds: .35 },
     },
     7: {
       paladin: { radius: 500, radiusStep: 8, damage: 7.2, push: 150, pushStep: 10 },
       mage: { radius: 380, radiusStep: 10, damage: 9, chain: true },
-      ranger: { damage: 12, slow: 1.5, slowStep: 0.25 },
+      ranger: { damage: 12 },
     },
     8: {
       paladin: { ...classUltimates.paladin.charged },
@@ -6769,11 +6839,11 @@
     4: Object.freeze({
       tap: Object.freeze({
         range: 225, radius: 225, cap: 3, seconds: 8,
-        dotFraction: 0.03, dotCap: 80, antiHeal: 0.30, healFraction: 0.06, incomingHealing: 0.15,
+        dotFraction: 0.03, antiHeal: 0.30, healFraction: 0.06, incomingHealing: 0.15,
       }),
       charged: Object.freeze({
         range: 280, radius: 280, cap: 4, seconds: 12,
-        dotFraction: 0.05, dotCap: 120, antiHeal: 0.45, healFraction: 0.10, incomingHealing: 0.25,
+        dotFraction: 0.05, antiHeal: 0.45, healFraction: 0.10, incomingHealing: 0.25,
       }),
     }),
     3: Object.freeze({
@@ -6834,7 +6904,7 @@
       secondaryMultiplier: 0.55,
       paladin: { range: 150, rangeStep: 5, halfAngle: 0.65, halfAngleStep: (Math.PI / 3 - 0.65) / 7, effect: 'cross-cleave' },
       mage: { range: 400, rangeStep: 10, halfAngle: 0.6, effect: 'arcane-wave' },
-      ranger: { range: 260, halfAngle: 0.5, effect: 'arrow-fan' },
+      ranger: { range: 120, rangeStep: 10, effect: 'resonant-shot' },
     },
   };
   // Ally-sized interpretations; never call enemy boss AI or summon controllers.
@@ -7097,13 +7167,14 @@
   // Live balance ownership. Arrays retain their original slot/tier indices and fallbacks.
   // Historical migration mappings and procedural coordinates intentionally remain separate.
   const balance = {
+    hpLossPerSecond: 0.20,
     mountedMovementMultiplier: 1.3,
+    // Historical comparison only. Runtime attack dimensions are final.
     enemySpecialReachMultiplier: 1.2,
     // Approved hostile ranged BASIC reach is an absolute final distance, not
     // another 10% bonus on a legacy species-specific shotRange.
     enemyRangedBasicRange: 320,
-    // Hostile ground baseline also bounds Charmed melee cadence/pursuit parity.
-    enemyOrdinaryMeleeBasicInterval: 1.4,
+    enemyMeleeBasicInterval: nonHeroMeleeSeconds,
     enemyOrdinaryMeleePursuitSpeed: 175,
     // Melee/ordinary enemy awareness keeps its separate historical tuning.
     enemyAcquisitionRangeMultiplier: 1.1,
@@ -7117,7 +7188,7 @@
       projectileSpeedMultiplier: 1.3,
       compoundHalfSize: 190,
       // Global outdoor garrison pursuit leeway, derived from position (no saved timer).
-      outdoorLeeway: 160,
+      outdoorLeeway: 200,
       interiorZones: ['abyss', 'citadel', 'side-highlands-signal', ...supplyRooms.map((r) => r.id)],
       outdoorAreas: [
         {
@@ -7197,7 +7268,10 @@
     // Innate class identity is automatic from level 1. Existing class bases and talents stay intact.
     classPassives: {
       defaultArmorEffectiveness: 0.35,
-      paladin: { hpPerLevel: 5, armorEffectivenessPerLevel: 0.01 },
+      paladin: {
+        hpPerLevel: 5, armorEffectivenessPerLevel: 0.01,
+        basicBlockBase: 0.20, basicBlockPerLevelGained: 0.01,
+      },
       mage: { powerPerLevel: 2 },
       ranger: { speedPerLevel: 3, cooldownReductionPerLevel: 0.01 },
       // Avoid zero/negative recovery from high-level Ranger plus cooldown training.
@@ -7311,55 +7385,56 @@
       }),
       // Native friendly creature baselines, keyed by actual authored subtype.
       // These values do not inherit hostile region/night/elite scaling.
+      // Melee shares enemyMeleeBasicInterval. Ranged profiles own their shot timings.
       charmed: {
         goblin: {
           // The starting Rogue has no inherited company bonuses in Greenwood.
           // Modest native HP/power improves early boss contribution.
-          melee: { hp: 112, damage: 12, armor: 3, speed: 1.14, interval: 0.78, reach: 65 },
-          ranged: { hp: 100, damage: 13, armor: 2, speed: 1.1, interval: 1.03, reach: 240, retreat: 120, style: 'stone', shotSpeed: 816 },
+          melee: { hp: 112, damage: 12, armor: 4, trainedArmor: 7, speed: 1.14, reach: 65 },
+          ranged: { hp: 100, damage: 13, armor: 3, trainedArmor: 7, speed: 1.1, interval: 1.03, reach: 240, retreat: 120, style: 'stone', shotSpeed: 816 },
         },
         skeleton: {
-          melee: { hp: 126, damage: 14, armor: 5, speed: 0.98, interval: 0.88, reach: 70 },
-          ranged: { hp: 114, damage: 14, armor: 4, speed: 1, interval: 1, reach: 290, retreat: 155, style: 'arrow', shotSpeed: 850 },
+          melee: { hp: 126, damage: 14, armor: 5, trainedArmor: 7, speed: 0.98, reach: 70 },
+          ranged: { hp: 114, damage: 14, armor: 4, trainedArmor: 6, speed: 1, interval: 1, reach: 290, retreat: 155, style: 'arrow', shotSpeed: 850 },
         },
         mireling: {
-          melee: { hp: 122, damage: 12, armor: 6, speed: 0.95, interval: 0.96, reach: 72 },
-          ranged: { hp: 110, damage: 12, armor: 4, speed: 0.97, interval: 1.08, reach: 230, retreat: 105, style: 'spit', shotSpeed: 660 },
+          melee: { hp: 122, damage: 12, armor: 6, trainedArmor: 9, speed: 0.95, reach: 72 },
+          ranged: { hp: 110, damage: 12, armor: 4, trainedArmor: 8, speed: 0.97, interval: 1.08, reach: 230, retreat: 105, style: 'spit', shotSpeed: 660 },
         },
         reedbeast: {
-          melee: { hp: 138, damage: 13, armor: 7, speed: 0.93, interval: 1.04, reach: 74 },
-          ranged: { hp: 118, damage: 13, armor: 5, speed: 0.96, interval: 1.1, reach: 250, retreat: 125, style: 'spit', shotSpeed: 650 },
+          melee: { hp: 138, damage: 13, armor: 7, trainedArmor: 11, speed: 0.93, reach: 74 },
+          ranged: { hp: 118, damage: 13, armor: 5, trainedArmor: 11, speed: 0.96, interval: 1.1, reach: 250, retreat: 125, style: 'spit', shotSpeed: 650 },
         },
         wolf: {
-          melee: { hp: 112, damage: 15, armor: 4, speed: 1.2, interval: 0.73, reach: 68 },
+          melee: { hp: 112, damage: 15, armor: 4, trainedArmor: 5, speed: 1.2, reach: 68 },
         },
         ogre: {
-          melee: { hp: 176, damage: 19, armor: 10, speed: 0.8, interval: 1.26, reach: 86 },
-          ranged: { hp: 152, damage: 17, armor: 8, speed: 0.83, interval: 1.23, reach: 260, retreat: 115, style: 'stone', shotSpeed: 600 },
+          melee: { hp: 176, damage: 19, armor: 10, trainedArmor: 16, speed: 0.8, reach: 86 },
+          ranged: { hp: 152, damage: 17, armor: 8, trainedArmor: 17, speed: 0.83, interval: 1.23, reach: 260, retreat: 115, style: 'stone', shotSpeed: 600 },
         },
         orc: {
-          melee: { hp: 138, damage: 15, armor: 7, speed: 1.02, interval: 0.91, reach: 78 },
-          ranged: { hp: 122, damage: 15, armor: 5, speed: 1.04, interval: 1.06, reach: 260, retreat: 125, style: 'axe', shotSpeed: 630 },
+          melee: { hp: 138, damage: 15, armor: 7, trainedArmor: 11, speed: 1.02, reach: 78 },
+          ranged: { hp: 122, damage: 15, armor: 5, trainedArmor: 12, speed: 1.04, interval: 1.06, reach: 260, retreat: 125, style: 'axe', shotSpeed: 630 },
         },
         archer: {
-          melee: { hp: 110, damage: 12, armor: 4, speed: 1.06, interval: 0.9, reach: 72 },
-          ranged: { hp: 104, damage: 14, armor: 3, speed: 1.08, interval: 0.94, reach: 280, retreat: 150, style: 'arrow', shotSpeed: 850 },
+          melee: { hp: 110, damage: 12, armor: 4, speed: 1.06, reach: 72 },
+          ranged: { hp: 104, damage: 14, armor: 3, trainedArmor: 7, speed: 1.08, interval: 0.94, reach: 280, retreat: 150, style: 'arrow', shotSpeed: 850 },
         },
         ashbeast: {
-          melee: { hp: 154, damage: 17, armor: 8, speed: 1.08, interval: 0.94, reach: 78 },
-          ranged: { hp: 134, damage: 16, armor: 6, speed: 1.04, interval: 1.16, reach: 270, retreat: 130, style: 'cinder', shotSpeed: 680 },
+          melee: { hp: 154, damage: 17, armor: 8, trainedArmor: 12, speed: 1.08, reach: 78 },
+          ranged: { hp: 134, damage: 16, armor: 6, trainedArmor: 12, speed: 1.04, interval: 1.16, reach: 270, retreat: 130, style: 'cinder', shotSpeed: 680 },
         },
         crownguard: {
-          melee: { hp: 148, damage: 16, armor: 9, speed: 0.99, interval: 0.88, reach: 78 },
-          ranged: { hp: 130, damage: 15, armor: 7, speed: 1, interval: 0.98, reach: 280, retreat: 150, style: 'arrow', shotSpeed: 850 },
+          melee: { hp: 148, damage: 16, armor: 9, trainedArmor: 16, speed: 0.99, reach: 78 },
+          ranged: { hp: 130, damage: 15, armor: 7, trainedArmor: 14, speed: 1, interval: 0.98, reach: 280, retreat: 150, style: 'arrow', shotSpeed: 850 },
         },
         // Night species join the friendly roster only through exact Rogue
         // Charm authorization; they are not added to the outdoor spawn pool.
         wraith: {
-          ranged: { hp: 108, damage: 13, armor: 4, speed: 1.05, interval: 1.1, reach: 225, retreat: 120, style: 'spectral', shotSpeed: 700 },
+          ranged: { hp: 108, damage: 13, armor: 4, trainedArmor: 9, speed: 1.05, interval: 1.1, reach: 225, retreat: 120, style: 'spectral', shotSpeed: 700 },
         },
         stalker: {
-          melee: { hp: 125, damage: 16, armor: 5, speed: 1.14, interval: 0.84, reach: 74 },
+          melee: { hp: 125, damage: 16, armor: 5, trainedArmor: 8, speed: 1.14, reach: 74 },
         },
       },
       hp: { soldier: 120, archer: 105, pet: 112 },
@@ -7367,7 +7442,7 @@
       petDamage: 13,
       petFirstCooldown: 8,
       petSecondCooldown: 12,
-      petBasicInterval: 0.85,
+      petRangedBasicInterval: 0.85,
       // Basic attacks only; melee pets and Soldier can be overridden separately.
       soldierMeleeBasicRange: meleeReach.soldier,
       petMeleeBasicRange: meleeReach.pet,
@@ -7935,48 +8010,14 @@
     }),
   });
 
-  // Expand enemy-owned offensive geometry once, before runtime consumers read it.
-  // Heroes, pets, healing, timers, angles and damage coefficients retain their own tables.
-  function expandedEnemyGeometry(value, preserveAuthoredRadius = false) {
-    const dimensions = new Set([
-      'radius',
-      'initialRadius',
-      'finalRadius',
-      'finalBlastRadius',
-      'finisherRadius',
-      'sealOrbit',
-      'approachRadius',
-      'legLength',
-      'orbit',
-      'minimumSeparation',
-    ]);
-    if (Array.isArray(value)) return value.map((entry) => expandedEnemyGeometry(entry, preserveAuthoredRadius));
-    if (!value || typeof value !== 'object') return value;
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [
-        key,
-        dimensions.has(key) && !(preserveAuthoredRadius && key === 'radius') && typeof item === 'number'
-          ? item * balance.enemySpecialReachMultiplier
-          : key === 'allowedRadii'
-            ? item.map((r) => r * balance.enemySpecialReachMultiplier)
-            : expandedEnemyGeometry(item, preserveAuthoredRadius),
-      ]),
-    );
+  // Specialized boss and Crown captain footprints are final authored world units.
+  // No hidden second enemy special reach expansion is applied here.
+  function volleyReach(plan) {
+    // Older active Crypt warnings in v4 saves may lack the explicit reach.
+    return plan.tracking ? plan.shotSpeed * plan.shotLife : plan.volleyReach ?? attacks.crypt[1].volleyReach;
   }
-  const expandedCaptains = Object.fromEntries(
-    Object.entries(roomCaptains).map(([id, profile]) => [
-      id,
-      {
-        ...profile,
-        specialRange: profile.specialRange,
-        attacks:
-          id === 'supply-crown'
-            ? expandedEnemyGeometry(profile.attacks, true)
-            : profile.attacks,
-      },
-    ]),
-  );
   const R = {
+    volleyReach,
     meleeReachTuning,
     meleeReach,
     resourceMode,
@@ -8056,8 +8097,10 @@
     summonScaling,
     trueBossSummons,
     ringleaderScaling,
+    enemyLeaderAura,
+    enemyArmor,
     nightEnemyCombat,
-    roomCaptains: expandedCaptains,
+    roomCaptains,
     manaBalance,
     dungeonTrapTuning,
     dungeonReinforcement,
@@ -8224,21 +8267,7 @@
     dungeonTraps,
     forests,
     resourceDepositCounts,
-    attacks: {
-      ...attacks,
-      cindermaw: attacks.cindermaw.map((plan) =>
-        plan.cinderMechanic === 'protection'
-          ? plan
-          : plan.cinderMechanic === 'delegation'
-            ? { ...plan, finisherRadius: plan.finisherRadius * balance.enemySpecialReachMultiplier }
-            : expandedEnemyGeometry(plan),
-      ),
-      crypt: attacks.crypt.map((plan) =>
-        plan.slowOnly
-          ? { ...plan, waveLife: plan.waveLife * balance.enemySpecialReachMultiplier }
-          : plan,
-      ),
-    },
+    attacks,
     sites,
     quests,
     barriers,
@@ -8258,6 +8287,7 @@
     // Skill block is balance data, not movement AI or basic-attack accuracy.
     // Percentage points; every area recipient makes its own independent check.
     skillBlock: Object.freeze({
+      damageReduction: 0.75,
       enemySingle: 0.20,
       enemyArea: 0.30,
       rangerSingle: 0.15,

@@ -70,20 +70,23 @@ for (const mode of ['normal', 'nightmare'])
         (s) => s.title === 'The orders among the shelves',
       ),
     );
-    // Skill 1 has a dedicated normal/charged cooldown; the ordinary
-    // cooldown table now controls Skill 2 onward. Test its actual live owner.
-    const original = C.rules.balance.skills.cooldowns[2];
-    try {
-      C.rules.balance.skills.cooldowns[2] = 9.125;
-      sections = Archive.sections(c, { D: C.data, R: C.rules });
-      const actual = Math.round(c.skillCooldown(2) * 100) / 100;
-      assert(
-        sections.find((s) => s.title === 'Your skills').topics[1][2]
-          .includes('base recovery ' + actual + ' seconds'),
-        'Archive reflects the native Skill 2 cooldown, including class reductions',
-      );
-    } finally {
-      C.rules.balance.skills.cooldowns[2] = original;
+    // Ranger uses the bilingual metric tables verified in ranger-learning.test.cjs.
+    if (heroClass !== 'ranger') {
+      // Skill 1 has a dedicated normal/charged cooldown; the ordinary
+      // cooldown table now controls Skill 2 onward. Test its actual live owner.
+      const original = C.rules.balance.skills.cooldowns[2];
+      try {
+        C.rules.balance.skills.cooldowns[2] = 9.125;
+        sections = Archive.sections(c, { D: C.data, R: C.rules });
+        const actual = Math.round(c.skillCooldown(2) * 100) / 100;
+        assert(
+          sections.find((s) => s.title === 'Your skills').topics[1][2]
+            .includes('base recovery ' + actual + ' seconds'),
+          'Archive reflects the native Skill 2 cooldown, including class reductions',
+        );
+      } finally {
+        C.rules.balance.skills.cooldowns[2] = original;
+      }
     }
     // Future/restored mode reads the shared guard and effective cooldown method.
     const oldMode = C.rules.resourceMode;
@@ -92,11 +95,13 @@ for (const mode of ['normal', 'nightmare'])
       c.skillCooldown = (slot, charged) => (charged ? 11 : 4);
       sections = Archive.sections(c, { D: C.data, R: C.rules });
       const skills = sections.find((s) => s.title === 'Your skills').topics;
-      // Skill 1 has its own charge contract; Archive only appends the older
-      // "Charged recovery" label for Skill 2–8. Probe both real owners.
-      assert(skills[0][2].includes('base recovery 4 seconds'));
-      assert(!skills[0][2].includes('Charged recovery:'), 'Skill 1 is a distinct charged basic');
-      assert(skills[1][2].includes('Charged recovery: 11 seconds'));
+      if (heroClass !== 'ranger') {
+        // Skill 1 has its own charge contract; Archive only appends the older
+        // "Charged recovery" label for Skill 2–8. Probe both real owners.
+        assert(skills[0][2].includes('base recovery 4 seconds'));
+        assert(!skills[0][2].includes('Charged recovery:'), 'Skill 1 is a distinct charged basic');
+        assert(skills[1][2].includes('Charged recovery: 11 seconds'));
+      }
       assert(!skills[0][2].includes('MP'));
       assert(
         !sections
@@ -112,19 +117,19 @@ for (const mode of ['normal', 'nightmare'])
 // The stated party-armor formula matches the actual resolver and immunity.
 const c = new C(),
   incoming = 50,
-  hp = c.hero.hp,
+  hp = c.targetHp(c.hero),
   armor = c.armor();
 c.hitParty(c.hero, incoming);
 // Armor effectiveness is a live class/campaign modifier; avoid stale 0.35.
 assert(
-  Math.abs(hp - c.hero.hp -
+  Math.abs(hp - c.targetHp(c.hero) -
     Math.max(3, incoming - armor * c.armorEffectivenessFor(c.hero))) < 1e-8,
   'Archive armor description agrees with current hitParty mitigation',
 );
 c.hero.immune = 1;
-const immuneHp = c.hero.hp;
+const immuneHp = c.targetHp(c.hero);
 c.hitParty(c.hero, 1000);
-assert.equal(c.hero.hp, immuneHp);
+assert.equal(c.targetHp(c.hero), immuneHp);
 c.hero.gold = 0;
 assert(!c.spend(50));
 assert(

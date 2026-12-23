@@ -149,6 +149,7 @@
         frequency = 1200,
         q = 0.7,
         bus = 'effects',
+        texture = null,
       ) {
         if (this.optimizationMode && bus === 'ambience') return;
         const priority = this.sourcePriority ?? 1;
@@ -156,7 +157,20 @@
         const length = Math.max(8, Math.floor(this.ctx.sampleRate * duration)),
           buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate),
           data = buffer.getChannelData(0);
-        for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+        // Shape one existing noise voice instead of scheduling separate
+        // sources for each scrape or splash. Keep the shared default intact.
+        if (texture) {
+          let seed = 43;
+          for (let i = 0; i < length; i++) {
+            const t = i / length;
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            const grain = texture === 'rake' ? (t * 3) % 1 : t;
+            const crest = Math.min(1, grain * 12) * (1 - grain);
+            data[i] = (seed / 2147483648 - 1) * crest;
+          }
+        } else {
+          for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+        }
         const source = this.ctx.createBufferSource(),
           filter = this.ctx.createBiquadFilter(),
           gain = this.ctx.createGain();
@@ -165,6 +179,12 @@
         filter.frequency.setValueAtTime(frequency, at);
         if (filter.Q) filter.Q.value = q;
         gain.gain.setValueAtTime(Math.max(0.0001, volume), at);
+        if (texture) {
+          filter.frequency.exponentialRampToValueAtTime(
+            frequency * (texture === 'rise' ? 2.4 : 0.38), at + duration,
+          );
+          gain.gain.linearRampToValueAtTime(volume * 0.62, at + duration * 0.68);
+        }
         gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
         source.connect(filter);
         filter.connect(gain);

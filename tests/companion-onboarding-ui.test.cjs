@@ -30,18 +30,9 @@ for (const language of ['en', 'es']) {
       .children.some((b) => /Open recruitment|Abrir reclutamiento/.test(b.textContent)),
   );
   const briefing = e.get('modal-description').textContent;
-  assert(
-    briefing.includes(language === 'en' ? 'Your Paladin fights up close alongside the Soldier.' : 'Tu paladín combate de cerca junto al soldado.'),
-  );
-  assert(
-    briefing.includes(
-      language === 'en'
-        ? 'Your Ranger companion attacks from range and can heal.'
-        : 'El Ranger de tu compañía ataca a distancia y puede curar.',
-    ),
-  );
-  assert(briefing.includes(language === 'en' ? 'Recall brings both companions back to you.' : 'Reagrupar hace que ambos vuelvan contigo.'));
-  assert(briefing.trim().split(/\s+/).length <= 40);
+  assert(briefing.includes(language === 'en' ? 'Be mindful of your companions' : 'No pierdas de vista a tus compañeros'));
+  assert(briefing.includes(language === 'en' ? 'while you’re surrounded by others' : 'mientras los demás te rodean'));
+  assert(!briefing.includes('Your Paladin fights'), 'Captain addresses the adventurer, not the player');
   assert(!briefing.includes('Expedition Rank 2'));
 
   click(language === 'en' ? 'Practice Recall squad' : 'Probar Reagrupar');
@@ -90,15 +81,15 @@ for (const language of ['en', 'es']) {
   const acknowledgement = e.get('modal-description').textContent;
   assert(acknowledgement.includes(language === 'en' ? 'Orders cancelled.' : 'Órdenes canceladas.'));
   assert(acknowledgement.includes(language === 'en' ? 'without chasing' : 'sin perseguir'));
-  assert(acknowledgement.includes(language === 'en' ? 'FREE' : 'GRATIS'));
-  assert(acknowledgement.trim().split(/\s+/).length <= 40);
+  assert(!acknowledgement.includes(language === 'en' ? 'FREE' : 'GRATIS'));
+  assert(acknowledgement.includes(language === 'en' ? 'Good. Try to keep' : 'Bien. Procura mantener'));
   assert(g.s.recallActive);
   assert(g.s.quests['quest-barracks'].recallPracticed);
   assert(JSON.parse(storage.get('azeroth-v4-normal')).quests['quest-barracks'].recallPracticed);
   assert(
     e
       .get('objective')
-      .textContent.includes(language === 'en' ? 'Recall practiced' : 'Reagrupar practicado'),
+      .textContent.includes(language === 'en' ? 'Return to the Captain.' : 'Regresa a ver al capitán.'),
   );
   click(language === 'en' ? 'Continue' : 'Continuar');
   assert(!e.get('modal').hidden);
@@ -115,7 +106,8 @@ for (const language of ['en', 'es']) {
     'Captain teaches the location first, not an action before readiness');
   assert(directions.includes(language === 'en' ? 'Treat wounds' : 'Curar heridas'));
   assert(directions.includes('30'));
-  assert(directions.trim().split(/\s+/).length <= 52);
+  assert(directions.includes(language === 'en' ? '20 crowns' : '20 coronas'));
+  assert(directions.includes(language === 'en' ? 'somewhere to rest and recover' : 'un lugar donde descansar y recuperarte'));
   assert(g.s.quests['quest-barracks'].barracksBriefed);
   assert(JSON.parse(storage.get('azeroth-v4-normal')).quests['quest-barracks'].barracksBriefed);
   assert(C.restore(g.snapshot()).s.quests['quest-barracks'].barracksBriefed);
@@ -232,7 +224,7 @@ for (const language of ['en', 'es']) {
     language === 'en' ? 'Quest board' : 'Tablón de misiones',
   );
   assert(!e.get('modal-actions').children.some((b) => b.textContent === 'Story guide'));
-  assert(e.get('modal-description').textContent.includes('Mira'));
+  assert(e.get('modal-actions').children[0].textContent.startsWith(language === 'en' ? 'Your First Company' : 'Tu primera compañía'));
   assert(e.get('modal-actions').children.some((b) =>
     b.textContent.startsWith(language === 'en' ? 'A Teacher Taken' : 'Una maestra cautiva')));
   assert(!e.get('modal-actions').children.some((b) => b.textContent.includes('Stolen Stores')));

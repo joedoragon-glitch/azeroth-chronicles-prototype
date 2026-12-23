@@ -106,11 +106,11 @@
     // This shortlist exists only during one synchronous line/segment query.
     // No cache survives the return, so subsequent in-place geometry edits are fresh.
     const propQueries = new WeakMap();
-    function collisionProps(game, z, x, y, radius) {
+    function collisionProps(game, z, x, y, radius, cells) {
       const query = propQueries.get(game),
         props = z?.props;
       if (
-        !query ||
+        (!query && !cells) ||
         !props ||
         props.length < 80 ||
         !Number.isFinite(radius) ||
@@ -119,6 +119,18 @@
         !Number.isFinite(y)
       )
         return props;
+      // Neighbouring Cindermaw probes share a conservative prop shortlist
+      // only until this synchronous advance yields. Keep exact collision tests.
+      if (cells && z.id === 'crown' && radius === 15) {
+        const left = Math.floor(x / 256) * 256, top = Math.floor(y / 256) * 256,
+          key = left + ':' + top;
+        if (!cells.has(key))
+          cells.set(key, propsInBounds(props, {
+            left, top, right: left + 256, bottom: top + 256, padding: radius,
+          }));
+        return cells.get(key);
+      }
+      if (!query) return props;
       if (query.props !== props || query.length !== props.length) {
         query.props = props;
         query.length = props.length;
@@ -127,31 +139,33 @@
       }
       // Early obstructions and short moves don't pay for a shortlist.
       if (++query.reads <= (z?.id === 'vale' && z.greenwoodRedesignScene ? 2 : 8)) return props;
-      if (!query.candidates)
-        query.candidates = props.filter((p) => {
-          const r =
-            Math.max(
-              0,
-              p.r || 0,
-              R.sceneryTraversal.radii[p.structure] || 0,
-              p.greenwoodWall
-                ? Math.hypot(
-                    p.greenwoodWall.a.x - p.greenwoodWall.b.x,
-                    p.greenwoodWall.a.y - p.greenwoodWall.b.y,
-                  ) /
-                    2 +
-                    5
-                : 0,
-            ) + query.padding;
-          return (
-            ![r, p.x, p.y, p.r].every(Number.isFinite) ||
-            (p.x + r >= query.left &&
-              p.x - r <= query.right &&
-              p.y + r >= query.top &&
-              p.y - r <= query.bottom)
-          );
-        });
+      if (!query.candidates) query.candidates = propsInBounds(props, query);
       return query.candidates;
+    }
+    function propsInBounds(props, query) {
+      return props.filter((p) => {
+        const r =
+          Math.max(
+            0,
+            p.r || 0,
+            R.sceneryTraversal.radii[p.structure] || 0,
+            p.greenwoodWall
+              ? Math.hypot(
+                  p.greenwoodWall.a.x - p.greenwoodWall.b.x,
+                  p.greenwoodWall.a.y - p.greenwoodWall.b.y,
+                ) /
+                  2 +
+                  5
+              : 0,
+          ) + query.padding;
+        return (
+          ![r, p.x, p.y, p.r].every(Number.isFinite) ||
+          (p.x + r >= query.left &&
+            p.x - r <= query.right &&
+            p.y + r >= query.top &&
+            p.y - r <= query.bottom)
+        );
+      });
     }
     const companionTrips = new WeakMap(),
       laborThreatFrames = new WeakMap(),
@@ -565,7 +579,8 @@
         // no stale geometry across actors, ticks, phase changes or save/load.
         // Every yielded request still consumes its ORIGINAL probe budget,
         // preserving per-tick search completion and AI scheduling exactly.
-        const checked = new Map();
+        const checked = new Map(),
+          cells = zone === 'crown' && pool.startsWith('cinder') ? new Map() : null;
         while (true) {
           if (!plan.request) {
             const next = plan.generator.next(plan.reply);
@@ -586,7 +601,9 @@
             const key = args.join(':');
             if (checked.has(key)) plan.reply = checked.get(key);
             else {
-              plan.reply = this.blocked(...args);
+              plan.reply = cells
+                ? this.blocked(...args, false, null, false, cells)
+                : this.blocked(...args);
               checked.set(key, plan.reply);
             }
           } else throw Error('Unknown route planning step');
@@ -912,14 +929,15 @@
         }
         if (npc && this.interactionDistance(target) < 115) return;
         const before = { x: h.x, y: h.y };
-        const speed = this.heroMoveSpeed() * (h.haste > 0 ? 1.25 : 1) *
+        const speed = this.heroMoveSpeed() * this.hasteMovementFactor() *
           this.slowMovementFactor(h) * this.mireBogMovementFactor(h) * this.ashMovementFactor(h);
         this.follow(h, npc ? order : target, speed, dt, 10);
         order.stalled = dist(h, before) < 0.1 ? order.stalled + dt : 0;
         if (order.stalled >= 2 || (!npc && this.basicInReach(target))) h.order = null;
       }
       interactionDistance(place) {
-        return Math.min(dist(place, this.hero), dist(place.servicePoint || place, this.hero));
+        const d=Math.min(dist(place, this.hero), dist(place.servicePoint || place, this.hero));
+        return this.zoneId==='march' && place.harbor && place.id==='outbound' && place.kind==='transport' ? Math.max(0,d-20):d;
       }
       mapDestinations() {
         const zone = this.zone(),
@@ -965,8 +983,8 @@
           harbor = place.kind === 'transport' && place.harbor ? R.harbors?.[this.zoneId] : null;
         // The authored ferry vessel floats offshore. Its ordinary offsets can
         // all land in water even when the adjacent *existing dock* is walkable.
-        // This point is navigation-only: do not move the ferry, widen boarding
-        // interaction range or mutate any saved NPC/service coordinates.
+        // Use the same boarding allowance as interactionDistance. Only the
+        // smaller Lantern Shore landing has 20 extra units of reach.
         if (harbor?.dock && dist(place, harbor.boat) < 1) {
           const dock = harbor.dock,
             clearance = 16, // A radius-15 actor stays strictly inside the dock.
@@ -975,13 +993,13 @@
               y: Math.max(dock.y1 + clearance, Math.min(place.y, dock.y2 - clearance)),
             };
           // The move order stops within 20 units: its final position must still
-          // be within the transport's unchanged 115-unit interact radius.
+          // be within reach of the departure point.
           if (
             point.x >= 0 &&
             point.y >= 0 &&
             point.x <= size &&
             point.y <= size &&
-            dist(point, place) + 20 < 115 &&
+            dist(point, place) + 20 < (this.zoneId==='march' && place.id==='outbound'?135:115) &&
             !this.blocked(point.x, point.y)
           ) {
             const path = this.route(this.hero, point);
@@ -1050,7 +1068,7 @@
           return p.decorative ? null : p.r;
         return r;
       }
-      blocked(x, y, zone = this.s.zone, radius = 15, terrainOnly = false, fort = null, rangedRay = false) {
+      blocked(x, y, zone = this.s.zone, radius = 15, terrainOnly = false, fort = null, rangedRay = false, cells = null) {
         if (this.s.mode === 'arena' && zone === 'arena') {
           const size = this.zoneSize(zone);
           return !Number.isFinite(x) || !Number.isFinite(y) ||
@@ -1197,7 +1215,7 @@
         const z = this.s.zones[zone];
         return (
           (!terrainOnly &&
-            collisionProps(this, z, x, y, radius)?.some((p) => {
+            collisionProps(this, z, x, y, radius, cells)?.some((p) => {
               if (fort?.props.has(p.id)) return false;
               if (z.id === 'vale' && p.greenwoodWall) {
                 const { a, b } = p.greenwoodWall,
@@ -1467,6 +1485,7 @@
         return primary.length ? primary : search(starts, ends);
       }
       move(entity, target, speed, dt, stop = 0) {
+        if (this._shadowPins && this.shadowPinned(entity)) return false;
         const d = dist(entity, target);
         if (d <= stop) return true;
         const step = Math.min(d - stop, speed * dt),
@@ -1480,6 +1499,9 @@
         let moved = false;
         if (this.clearSegment(entity, { x: nx, y: entity.y })) {
           entity.x = nx;
+          // Finish the slide on this axis. Joining both legs in one
+          // captive step cuts the blocked corner at a bridge landing.
+          if (entity.presentation === 'mobile-captive') return true;
           moved = true;
         }
         if (this.clearSegment(entity, { x: entity.x, y: ny })) {
@@ -1654,7 +1676,7 @@
         const guided = guide.length && e.thornGuideStep >= 0 && e.thornGuideStep < guide.length;
         const [x, y] = guided ? guide[e.thornGuideStep] : cfg.route[i];
         const before = { x: e.x, y: e.y };
-        this.follow(e, { x, y }, cfg.speed * (e.slow > 0 ? 0.5 : 1), dt, cfg.arrival, 'thorn-patrol');
+        this.follow(e, { x, y }, cfg.speed * (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1), dt, cfg.arrival, 'thorn-patrol');
         if (dist(before, e) > 0) this.recordThornTracks(e, before);
         if (dist(e, { x, y }) <= cfg.arrival + 1e-7) {
           if (guided) {
@@ -1712,6 +1734,7 @@
         return true;
       }
       follow(entity, target, speed, dt, stop = 45, planningMode = null) {
+        if (this._shadowPins && this.shadowPinned(entity)) return false;
         if (this.s.party.includes(entity))
           return this.followCompanion(entity, target, speed, dt, stop);
         if (dist(entity, target) <= stop) return true;

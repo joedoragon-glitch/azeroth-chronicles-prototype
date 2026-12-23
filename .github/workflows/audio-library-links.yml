@@ -3,21 +3,12 @@ name: Game Sound Library shareable links (one browser, no deploy)
 # Focused one-engine playback regression for URL handoff and its phone viewport.
 # This is not the expensive full-game/Chromium/WebKit certification matrix.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'tools/audio/audition.js'
-      - 'tools/audio/index.html'
-      - 'tools/audio/audition.css'
-      - 'tests/audio-audition-browser.test.cjs'
-      - 'tests/audition.test.cjs'
-      - '.github/workflows/audio-library-links.yml'
-
+  workflow_dispatch:
 permissions:
   contents: read
 
 concurrency:
-  group: library-links-${{ github.event.pull_request.number }}
+  group: library-links-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

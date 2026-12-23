@@ -405,6 +405,7 @@ async function run() {
     for (const phone of deviceCases) {
       const context = await browser.newContext({
         viewport: phone ? {width: 393, height: 852} : {width: 1280, height: 800},
+        deviceScaleFactor: phone ? 3 : 1.6,
         isMobile: phone, hasTouch: phone, acceptDownloads: true,
       });
       await context.addInitScript(startCanvasManualTrial);
@@ -453,6 +454,8 @@ async function run() {
               Math.max(1, document.getElementById('world').getBoundingClientRect().width),
           };
         });
+        assert.equal(outcome.pixelRatio, 1, 'High-DPI Pixi starts at 1×');
+        assert(Math.abs(gpuSurface.backingRatio - 1) < .02, 'World backing matches CSS pixels');
         assert(gpuSurface.visible && gpuSurface.canvasVisible,
           'PixiJS scene and transparent Canvas cues must coexist');
         assert(gpuSurface.loadedTextures > 0, 'Approved original sprite art must load');

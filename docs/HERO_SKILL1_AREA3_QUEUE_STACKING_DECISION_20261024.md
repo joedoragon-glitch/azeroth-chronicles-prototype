@@ -1,5 +1,7 @@
 **Implementation status:** The approved contract below is implemented and covered by focused shell/native tests. Historical references to unimplemented single-request storage describe the pre-Area-3 source; see [Area 3 implementation](HERO_SKILL1_AREA3_IMPLEMENTATION_20261024.md) and [current review](HERO_SKILL1_AREA4_FINAL_REVIEW_20261024.md).
 
+For current gesture timing, target waits and expiration see [hero queue rules](SKILL_QUEUE_FORMS_DEV139.md). Earlier timings and cleanup rules below are historical. Same-slot stacking remains in force.
+
 # PR #439 — Owner Decision: Stacked Normal and Charged Skill Requests (Area 3)
 
 **24 October 2026 · owner-approved behavior clarification · authoritative Area 3 queue contract.**
@@ -48,9 +50,9 @@ This explicitly **supersedes** the earlier assistant-proposed "fresh normal Tap 
 
 ## Implementation pointer and staged work
 
-**Current code mismatch needing Area 3 changes:** `src/prototype/app.js` uses `queuedCharges = new Map()`, with `queuedCharges.set(slot, request)` and `queuedCharges.has(slot)`; the Area 1 path includes a branch in `startCharge` that **cancels or deletes the queued Charged request when a new normal press arrives while charged-only recovery remains**. A single `Map<slot,request>` cannot represent `[Charged 2, Normal 2]`. Replace the single-request-per-slot data path with an ordered multi-request model and update `syncQueuedInput`, `queuedChargePresentation`, `finishQueuedInput`, `cancelQueuedInput`, `selectQueuedCharge`, HUD labels, input handlers, lifecycle cleanup and focused tests together. Preserve the existing separate-cooldown state in `hero-combat.js`.
+**Historical mismatch before Area 3:** `src/prototype/app.js` uses `queuedCharges = new Map()`, with `queuedCharges.set(slot, request)` and `queuedCharges.has(slot)`; the Area 1 path includes a branch in `startCharge` that **cancels or deletes the queued Charged request when a new normal press arrives while charged-only recovery remains**. A single `Map<slot,request>` cannot represent `[Charged 2, Normal 2]`. Replace the single-request-per-slot data path with an ordered multi-request model and update `syncQueuedInput`, `queuedChargePresentation`, `finishQueuedInput`, `cancelQueuedInput`, `selectQueuedCharge`, HUD labels, input handlers, lifecycle cleanup and focused tests together. Preserve the existing separate-cooldown state in `hero-combat.js`.
 
-**Not yet implemented:** The current PR runtime may still cancel/overwrite queued forms. Do not mark this decision as a passing feature until code, tests, and English/Spanish UI match the contract.
+**Historical warning before implementation:** The current PR runtime may still cancel/overwrite queued forms. Do not mark this decision as a passing feature until code, tests, and English/Spanish UI match the contract.
 
 **Remaining Area 3 task alongside this decision:** Analyze Ranger Hawk versus genuine *optional* boss/captain retreat actions, while preserving scripted/TRUE safety returns, authored telegraphs and protected encounter states. This is a separate mechanical audit, not something settled by the queue clarification.
 

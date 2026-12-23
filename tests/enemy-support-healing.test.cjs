@@ -79,15 +79,15 @@ for (const species of [
   assert(g.enemySupportHeal(healer), species + ' heals a wounded companion');
   // The live zone may normalize ally max HP as its ordinary population
   // migrates; assert against the recipient's actual post-normalization values.
-  const budget = ally.maxHp - ally.hp;
+  const budget = (ally.maxHp - ally.hp) * 0.75;
   const before = ally.hp;
-  near(ally.supportHeal.remaining, budget, species + ' full missing ordinary HP');
-  near(ally.supportHeal.seconds, 3, species + ' three-second treatment');
+  near(ally.supportHeal.remaining, budget, species + ' 75% of missing ordinary HP');
+  near(ally.supportHeal.seconds, 5, species + ' five-second treatment');
   near(healer.supportHealCd, 7, species + ' seven-second ordinary cooldown');
   assert(!g.enemySupportHeal(healer), species + ' cannot duplicate the cast');
   g.advanceEnemySupportHeal(ally, 1);
-  near(ally.hp, before + budget / 3, species + ' partial three-second heal');
-  g.advanceEnemySupportHeal(ally, 2);
+  near(ally.hp, before + budget / 5, species + ' partial five-second heal');
+  g.advanceEnemySupportHeal(ally, 4);
   near(ally.hp, before + budget, species + ' full heal');
   assert(!ally.supportHeal, species + ' effect completes');
 }
@@ -107,7 +107,7 @@ for (const species of [
       hybrid: true,
       guard: kind === 'guardian',
       form: kind === 'ringleader' ? 'ringleader' : 'normal',
-      hp: 500,
+      hp: 400,
     });
     const max = hybrid.maxHp;
     assert(g.enemyHybridSelfHeal(hybrid), kind + ' can initiate its own heal');
@@ -126,18 +126,19 @@ for (const species of [
     g.advanceEnemySupportHeal(hybrid, 1);
     assert(hybrid.hp > selfStart, kind + ' simultaneous effects restore health');
     g.advanceHybridSelfHeal(hybrid, 2);
-    g.advanceEnemySupportHeal(hybrid, 2);
+    g.advanceEnemySupportHeal(hybrid, 4);
     // The live campaign may normalize maxHp after the healer joins the
     // encounter. Compare against the actual recipient cap, not its stale
     // pre-support snapshot.
-    near(hybrid.hp, hybrid.maxHp, kind + ' combined effects reach but never exceed current max HP');
+    near(hybrid.hp, Math.min(hybrid.maxHp, selfStart + (hybrid.maxHp - selfStart) * 0.75 + max * 0.1),
+      kind + ' independent treatments respect the current HP cap');
     assert(!hybrid.hybridSelfHeal && !hybrid.supportHeal, kind + ' both completed effects cleanly expire');
     assert(hybrid.hybridSelfHealCd > 0, kind + ' self-heal reuse remains enforced');
   }
 }
 console.log('PASS hybrid ordinary/guardian/ringleader 10% self healing at 7s and independent incoming ranged healing');
 
-console.log('PASS twelve ranged species independently restore missing ordinary HP in three seconds');
+console.log('PASS twelve ranged species independently restore 75% of missing ordinary HP in five seconds');
 
 // Enemy support must ignore injured player actors even when they are closer
 // and much more wounded than the intended hostile recipient.
@@ -222,8 +223,8 @@ console.log('PASS hostile healing excludes wounded hero, both troop types and al
   const { g, mob } = fixture();
   const healer = mob('goblin', { ranged: true });
   const scratched = mob('goblin', { hp: 900 });
-  assert(g.enemySupportHeal(healer), 'ordinary support can heal a lightly injured ordinary ally');
-  assert.equal(scratched.supportHeal.remaining, scratched.maxHp - scratched.hp);
+  assert(!g.enemySupportHeal(healer), 'save combat treatment for a serious wound');
+  assert(!scratched.supportHeal);
 }
 {
   const { g, mob } = fixture();
@@ -576,7 +577,7 @@ console.log('PASS boss skill independence, support priority, and old v4 save com
         const { g, mob } = fixture('vale');
         const hybrid = mob('skeleton', { ranged: true, hybrid: true, form, guard });
         const healer = mob('skeleton', { ranged: true });
-        hybrid.hp = hybrid.maxHp * 0.55;
+        hybrid.hp = hybrid.maxHp * 0.4;
         const hpBefore = hybrid.hp;
         const self = () => {
           assert(g.enemyHybridSelfHeal(hybrid), 'hybrid self heal starts while wounded');
@@ -594,7 +595,7 @@ console.log('PASS boss skill independence, support priority, and old v4 save com
           'self and ally effects coexist without overwriting one another');
         assert.equal(healer.hybridSelfHealCd || 0, 0,
           'treating an ally must not spend a separate self recovery cooldown');
-        for (let i = 0; i < 40; i++) {
+        for (let i = 0; i < 51; i++) {
           g.advanceHybridSelfHeal(hybrid, 0.1);
           g.advanceEnemySupportHeal(hybrid, 0.1);
         }

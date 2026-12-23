@@ -4,7 +4,7 @@
   const active = new WeakMap();
   const METHODS = [
     'event', 'cast', 'companionUseFirstSkill', 'resolveCompanionSecondSkill',
-    'usePetSkill', 'rangerSupport', 'petDefensiveCounter', 'companionFight', 'updateParty',
+    'usePetSkill', 'castCompanionHeal', 'rangerSupport', 'petDefensiveCounter', 'companionFight', 'updateParty',
   ];
   function install(Campaign, Critical, options = {}) {
     // With the feature disabled there are no prototype writes or RNG reads.
@@ -114,12 +114,19 @@
         return releaseAfter(this, unit.id, 'pet/' + unit.petFamily + '/' + slot, before, result);
       return result;
     };
+    // Observe the actual caster, including automatic and queued Heal.
+    wrappers.castCompanionHeal = function (caster, ...args) {
+      const before = this.s.projectiles.length;
+      const result = originals.castCompanionHeal.call(this, caster, ...args);
+      return result ? releaseAfter(this, caster.id, 'troop/archer/heal', before, result) : result;
+    };
     wrappers.rangerSupport = function (type, ...args) {
+      if (type === 'health') return originals.rangerSupport.call(this, type, ...args);
       // The native rangerSupport cast selects the first eligible, unsilenced ranger.
       const ranger = this.availableRangers?.(type)?.find((u) => !this.mageSilenceActive(u));
       const before = this.s.projectiles.length;
       const result = originals.rangerSupport.call(this, type, ...args);
-      if (ranger) return releaseAfter(this, ranger.id, 'troop/archer/' + (type === 'health' ? 'heal' : 'mana'), before, result);
+      if (ranger) return releaseAfter(this, ranger.id, 'troop/archer/mana', before, result);
       return result;
     };
     wrappers.petDefensiveCounter = function (unit, ...args) {

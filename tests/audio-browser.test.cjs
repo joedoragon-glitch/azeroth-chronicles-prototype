@@ -297,8 +297,8 @@ const root = path.resolve(__dirname, '..'),
             warm,
             peak,
             rms: Math.sqrt(square / pcm.length),
-            firstPulse: windowRms(0.005, 0.08),
-            secondPulse: windowRms(0.11, 0.185),
+            intake: windowRms(0.005, 0.24),
+            afterIntake: windowRms(0.4, 0.6),
           };
           a.dispose();
           return value;
@@ -321,12 +321,11 @@ const root = path.resolve(__dirname, '..'),
             if (Math.abs(deltaDb) > 4)
               levelMismatches.push({ material, stage, deltaDb: +deltaDb.toFixed(2),
                 coldRms: +cold.rms.toFixed(7), warmRms: +warm.rms.toFixed(7) });
-            if (
-              stage === 'windup' &&
-              (warm.secondPulse / warm.firstPulse < 0.35 ||
-                cold.secondPulse / cold.firstPulse < 0.2)
-            )
-              throw Error('Warning lost its second pulse');
+            if (stage === 'windup') {
+              for (const cue of [cold, warm])
+                if (cue.intake < 0.00005 || cue.afterIntake > cue.intake * 0.01)
+                  throw Error('Warning intake missing or lingering ' + JSON.stringify(cue));
+            }
             comparisons.push({
               material,
               stage,

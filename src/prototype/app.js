@@ -14,11 +14,13 @@
   startupEvent('canvas-context-ready', { ready: !!ctx });
   const D = Campaign.data,
     manaEnabled = PrototypeRules.resourceMode.manaEnabled,
-    developerEnabled = /(?:^|[?&])developer=1(?:&|$)/.test(window.location?.search || ''),
+    preferDeveloper = /(?:^|[?&])developer=1(?:&|$)/.test(window.location?.search || ''),
     // Unlisted low-spec test route. A query link is not authentication.
     combatDiagnosticsEnabled = /(?:^|[?&])combatDiagnostics=1(?:&|$)/.test(
       window.location?.search || '',
     );
+  // An explicit menu choice opts this session in without changing campaign startup.
+  let developerEnabled = preferDeveloper;
   // Quiet fourth-class release. Register before profile/load/save validation,
   // New Game and Succession; v4 storage keys and original classes stay intact.
   Campaign.enableRoguePlaytest();
@@ -395,7 +397,6 @@
     'Charged skill interrupted.': 'Habilidad cargada interrumpida.',
     'Ranger Heal queued for the hero.': 'Curación del Ranger en cola para tu personaje.',
     'Heal queued for the hero.': 'Curación en cola para tu personaje.',
-    'Command Heal': 'Ordenar Curar',
     'No active companion can use Heal.': 'Ningún compañero activo puede usar Curar.',
     'Healer cannot use Heal while silenced.':
       'El sanador no puede usar Curar mientras esté silenciado.',
@@ -446,12 +447,8 @@
     'Complete · reward delivered': 'Completada · recompensa entregada',
     'Construction in progress · keep one companion assigned until complete':
       'Construcción en curso · deja un compañero asignado hasta terminar',
-    'Open Adventure menu while in the field → Establish Basic Barracks · first one FREE':
-      'Abre el menú de aventura en el campo → Establecer cuartel básico · el primero es GRATIS',
     'shore observed': 'costa observada',
     'observe Lantern Shore after dark': 'observa Lantern Shore de noche',
-    'FIELD BASE · Build your first Barracks — FREE · Open Menu/Esc while in the field → Establish Basic Barracks. It gives companions a nearby recovery base.':
-      'BASE DE CAMPO · Construye tu primer cuartel GRATIS · Abre Menú/Esc en el campo → Establecer cuartel básico. Tus compañeros podrán recuperarse allí.',
     'Establish Basic Barracks': 'Establecer cuartel básico',
     'TRUE defeated': 'TRUE derrotado',
     'TRUE awakened — return and challenge it': 'TRUE despertó: regresa para enfrentarlo',
@@ -662,8 +659,6 @@
     spanishText[englishObjective] = spanishObjective;
   }
   spanishText['A Place to Recover'] = 'Un lugar para recuperarse';
-  spanishText['In the field, choose Establish Basic Barracks from Adventure (free).'] =
-    'En el campo, abre Aventura y elige Establecer cuartel básico (gratis).';
   Object.assign(spanishText, {
     'Your First Company': 'Tu primera compañía',
     'Quest board': 'Tablón de misiones',
@@ -679,29 +674,27 @@
       'Elige un objetivo para seguirlo. Las tareas opcionales del tablón están en Misiones secundarias.',
     'Optional tasks, exploration and extra rewards.':
       'Tareas opcionales, exploración y recompensas adicionales.',
-    'Meet the Captain, try Recall squad, then build your first Basic Barracks (free).':
-      'Habla con el capitán, prueba Reagrupar y establece tu primer cuartel básico (gratis).',
-    'Meet the town Captain to learn about your Soldier and Ranger.':
-      'Habla con el capitán para conocer a tu Soldado y tu Ranger.',
-    'The Captain wants you to practice outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.':
-      'El capitán te pidió que practicaras fuera de Millhaven. Acércate a un monstruo y pulsa la primera habilidad. Los ataques automáticos no cuentan.',
-    'Practice the charged attack on a monster. Hold Skill 1 until it charges, then release it.':
-      'Prueba el ataque cargado con un monstruo. Mantén pulsada la primera habilidad hasta que se cargue y suéltala.',
-    'You have used both attacks. Return to the Captain in Millhaven to learn Recall.':
-      'Ya probaste ambos ataques. Vuelve a hablar con el capitán en Millhaven para aprender a reagrupar a tus compañeros.',
-    'Return to the Captain in Millhaven to learn how to establish your first Barracks.':
-      'Vuelve a hablar con el capitán en Millhaven para que te explique cómo construir tu primer cuartel.',
-    'Practice a normal attack outside town.': 'Practica el ataque normal fuera del pueblo.',
-    'Practice a charged attack outside town.': 'Practica el ataque cargado fuera del pueblo.',
+    'Meet the Captain, try Recall squad, then build your first Basic Barracks.':
+      'Habla con el capitán, prueba Reagrupar y establece tu primer cuartel básico.',
+    'Meet the town Captain to find out what is happening in Greenwood.':
+      'Habla con el capitán para averiguar qué está pasando en Greenwood.',
+    'Warm up outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.':
+      'Calienta un poco fuera de Millhaven. Acércate a un monstruo y pulsa la primera habilidad. Los ataques automáticos no cuentan.',
+    'Use your charged attack on a monster. Hold Skill 1 until it charges, then release it.':
+      'Usa tu ataque cargado contra un monstruo. Mantén pulsada la primera habilidad hasta que se cargue y suéltala.',
+    'You have used both attacks. Return to the Captain in Millhaven.':
+      'Ya usaste ambos ataques. Vuelve a ver al capitán en Millhaven.',
+    'Return to the Captain in Millhaven for camp supplies.':
+      'Vuelve a ver al capitán en Millhaven para buscar el equipo de campaña.',
+    'Use a normal attack outside town.':
+      'Usa el ataque normal fuera del pueblo.',
+    'Use a charged attack outside town.':
+      'Usa el ataque cargado fuera del pueblo.',
     'Return to the Captain.': 'Regresa a ver al capitán.',
     'Use Recall to bring your companions back. They defend you for five seconds. Use Recall again to end the order early.':
       'Pulsa Reagrupar para llamar a tus compañeros. Te defenderán durante cinco segundos. Si quieres cancelar la orden antes, vuelve a pulsar Reagrupar.',
     'Try Recall squad to bring your companions back to you.':
       'Prueba Reagrupar para que tus compañeros regresen contigo.',
-    'COMPANIONS · Meet the town Captain to learn about your Soldier and Ranger. Your first Barracks is FREE: Open Menu/Esc in the field → Establish Basic Barracks.':
-      'COMPAÑEROS · Habla con el capitán para conocer a tu Soldado y tu Ranger. El primer cuartel es GRATIS: abre Menú/Esc en el campo → Establecer cuartel básico.',
-    'COMPANIONS · Try Recall squad to bring your companions back, then build your first Barracks — FREE. Open Menu/Esc in the field → Establish Basic Barracks.':
-      'COMPAÑEROS · Prueba Reagrupar y construye tu primer cuartel GRATIS. Abre Menú/Esc en el campo → Establecer cuartel básico.',
     'Meet your company': 'Conoce a tu compañía',
     'Companion basics': 'Lo básico de tus compañeros',
     'Practice Recall squad': 'Probar Reagrupar',
@@ -732,8 +725,8 @@
       'Ranger en cola de reclutamiento. Toca la misma opción para cancelar.',
     'Soldier: close combat.\nRanger: ranged attacks + healing.\nThey follow and fight automatically.\n\nRecall brings them back to you.':
       'Soldado: combate cercano.\nRanger: ataques a distancia + curación.\nTe siguen y luchan automáticamente.\n\nReagrupar los trae de vuelta.',
-    'Recalled!\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\nPress Recall again to cancel early; the button shows when it is active.\n\nNext: build your first Barracks for FREE.':
-      '¡Reagrupados!\nÓrdenes canceladas. Tus compañeros se mantienen cerca y se defienden sin perseguir durante un máximo de cinco segundos.\nPulsa Reagrupar otra vez para cancelar antes; el botón muestra cuándo está activo.\n\nDespués: construye tu primer cuartel GRATIS.',
+    'Recalled!\nOrders cancelled. Companions stay close and defend without chasing for up to five seconds.\nPress Recall again to cancel early; the button shows when it is active.\n\nNext: your first Barracks.':
+      '¡Reagrupados!\nÓrdenes canceladas. Tus compañeros se mantienen cerca y se defienden sin perseguir durante un máximo de cinco segundos.\nPulsa Reagrupar otra vez para cancelar antes; el botón muestra cuándo está activo.\n\nDespués: tu primer cuartel.',
     'Recruit companions or restore your company.\nShort on crowns? Tap an available service to queue it.':
       'Recluta compañeros o recupera tu compañía.\n¿Te faltan coronas? Toca un servicio disponible para dejarlo en cola.',
     'Recruit companions, treat party wounds for 30 crowns, or recover the fallen.\nShort on crowns? Tap an available service to queue it.':
@@ -786,33 +779,26 @@
     'Safe conditions required.': 'Requiere condiciones seguras.',
     'Joins your group; full groups send recruits to reserve.':
       'Se une al grupo; si está lleno, queda en reserva.',
-    'Leave town. Find open ground off the road.\nOpen Menu → Establish Basic Barracks (FREE).\nOne idle Soldier or Ranger builds it.':
-      'Sal del pueblo. Busca terreno abierto fuera del camino.\nAbre Menú → Establecer cuartel básico (GRATIS).\nUn Soldado o Ranger libre lo construye.',
-    'Leave town. Find open ground off the road.\nOpen Menu → Establish Basic Barracks (FREE).\nOne idle Soldier or Ranger builds it.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.':
-      'Sal del pueblo. Busca terreno abierto fuera del camino.\nAbre Menú → Establecer cuartel básico (GRATIS).\nUn Soldado o Ranger libre lo construye.\nAl terminar: Curar heridas restaura la salud de tu grupo por 30 coronas cuando estés a salvo.',
     "Let's go": 'Vamos',
     "COMPANIONS · Recall practiced. Continue the Captain's briefing.":
       'COMPAÑEROS · Reagrupar practicado. Continúa la explicación del capitán.',
     "Continue the Captain's briefing for the next step.":
       'Continúa la explicación del capitán para el siguiente paso.',
-    'Leave town → open ground off the road → Menu → Establish Basic Barracks (FREE).':
-      'Sal del pueblo → terreno abierto fuera del camino → Menú → Establecer cuartel básico (GRATIS).',
-    'FIELD BASE · Leave town → open ground off the road → Menu → Establish Basic Barracks (FREE).':
-      'BASE DE CAMPO · Sal del pueblo → terreno abierto fuera del camino → Menú → Establecer cuartel básico (GRATIS).',
     'FIELD BASE · Construction in progress. Keep your builder assigned.':
       'BASE DE CAMPO · Construcción en curso. Mantén al constructor asignado.',
     'Open ground off the road. One companion builds it.':
       'Terreno abierto fuera del camino. Un compañero lo construye.',
     'Open ground off the road. One companion builds it. Once built: Treat wounds heals the party for 30 crowns.':
       'Terreno abierto fuera del camino. Un compañero lo construye. Al terminar, Curar heridas restaura la salud del grupo por 30 coronas.',
-    'Leave town. Find clear, safe ground off the road.\nOne idle Soldier or Ranger builds the first Barracks for FREE.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.':
-      'Sal del pueblo. Busca terreno despejado y seguro fuera del camino.\nUn Soldado o Ranger libre construye el primer cuartel GRATIS.\nAl terminar: Curar heridas restaura la salud de tu grupo por 30 coronas cuando estés a salvo.',
-    'Leave town. Find clear, safe ground off the road.\nAn idle eligible Charmed companion builds the first Barracks for FREE.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.':
-      'Sal del pueblo. Busca terreno despejado y seguro fuera del camino.\nUn compañero encantado disponible construye el primer cuartel GRATIS.\nAl terminar: Curar heridas restaura toda la salud del grupo por 30 coronas cuando estés a salvo.',
-    'Find clear, safe ground off the road for your first Basic Barracks (FREE).':
-      'Busca terreno despejado y seguro fuera del camino para tu primer cuartel básico (GRATIS).',
-    'Safe plot available. Open your hero panel → Establish Basic Barracks (FREE).':
-      'Hay terreno seguro. Abre el panel de tu personaje → Establecer cuartel básico (GRATIS).',
+    'Find clear, safe ground off the road for your first Basic Barracks.':
+      'Busca terreno despejado y seguro fuera del camino para tu primer cuartel básico.',
+    'Millhaven road bend': 'Curva del camino de Millhaven',
+    'Cross the creek and stop at the bend before the stone bridge.':
+      'Cruza el arroyo y detente en la curva, antes del puente de piedra.',
+    'Return to Millhaven in Greenwood Vale.': 'Vuelve a Millhaven, en Greenwood Vale.',
+    'Use the Captain’s camp gear for your first Barracks.': 'Usa el equipo del capitán para tu primer cuartel.',
+    'Open your hero panel and choose Establish Basic Barracks.':
+      'Abre el panel de tu personaje y elige Establecer cuartel básico.',
     'One point raises a discipline by one rank. Open your hero panel → Talents.':
       'Un punto sube una disciplina un rango. Abre el panel de tu personaje → Talentos.',
     'Try Recall now': 'Prueba Reagrupar ahora',
@@ -820,29 +806,26 @@
   });
   // v0.9.2 owner-authorized tutorial chain: authored bilingual UI.
   Object.assign(spanishText, {
-    'The Quest Board': 'El tablón de misiones',
+    'The Cellar Codex': 'El códice de las bodegas',
     'Recover Dark Lord Tribute': 'Recuperar el tributo del Señor Oscuro',
-    'Visit the Greenwood Quest Board to learn about adventures.':
-      'Visita el tablón de misiones de Greenwood para conocer las aventuras.',
-    'Open a Main Story objective at the Quest Board.':
-      'Abre un objetivo de la Historia principal en el tablón de misiones.',
-    'Inspect Side Quests at the Quest Board.': 'Examina las Misiones secundarias del tablón.',
+    'Find The Cellar Codex on the Quest Board in Millhaven.':
+      'Busca El códice de las bodegas en el tablón de misiones de Millhaven.',
     'Monsters grow stronger at night.': 'De noche, los monstruos son más fuertes.',
-    'Open Menu → Map and travel routes. Find Old Orchard Cellars.': 'Abre Menú → Mapa y rutas de viaje. Busca las Antiguas bodegas del huerto.',
-    'Select a map marker. Navigate walks you there. Track quest shows the route so you can walk it yourself.':
-      'Toca un marcador. Con Ir caminarás automáticamente. Seguir misión te muestra el camino para que vayas por tu cuenta.',
+    'Open The Cellar Codex and choose Show on map.': 'Abre El códice de las bodegas y elige Ver en el mapa.',
+    'Navigate walks you to the Cellars. Track quest shows the route so you can walk there yourself.':
+      'Pulsa Ir para caminar automáticamente hasta las bodegas o Seguir misión para ver la ruta e ir por tu cuenta.',
     'Open your map and find Old Orchard Cellars.':
       'Abre el mapa y busca las Antiguas bodegas del huerto.',
     'Select a destination on the map and choose Navigate.':
       'Elige un destino en el mapa y pulsa Ir.',
-    'Explore Old Orchard Cellars and study The Art of Misdirection (+1 critical chance point).':
-      'Explora las Antiguas bodegas del huerto y estudia El arte del engaño (+1 punto de probabilidad crítica).',
+    'Explore Old Orchard Cellars and study The Art of Misdirection.':
+      'Explora las Antiguas bodegas del huerto y estudia El arte del engaño.',
     'Barracks → Operations → Gather resources: dispatch idle companions.':
       'Cuartel → Operaciones → Recoger recursos: envía a tus compañeros disponibles.',
     'Escort your workers and recover their cargo as crowns at Town Supplies.':
       'Escolta a tus compañeros y recoge su carga como coronas en Suministros del pueblo.',
-    'Meet the Captain: Rogues Charm monsters rather than hire Soldiers and Rangers.':
-      'Habla con el capitán: las Pícaras encantan monstruos en vez de contratar Soldados y Rangers.',
+    'Meet the Captain: look for a companion among the local monsters.':
+      'Habla con el capitán: busca un compañero entre los monstruos de la región.',
     'Charm an eligible monster with Rogue automatic attacks; you begin alone.':
       'Encanta un monstruo elegible con los ataques automáticos de la Pícara; empiezas sin compañeros.',
     'Construction in progress · keep an eligible companion assigned until complete':
@@ -862,8 +845,6 @@
     'Charm an eligible monster with your automatic bell strikes before damage.':
       'Encanta un monstruo elegible con los golpes automáticos de tu cascabel antes de infligir daño.',
     'Recall needs a living active companion.': 'Reagrupar necesita un compañero vivo y activo.',
-    'Leave town. Find open ground off the road.\nOpen Menu → Establish Basic Barracks (FREE).\nAn idle eligible Charmed companion builds it.\nOnce built: Treat wounds fully heals your party for 30 crowns when safe.':
-      'Sal del pueblo. Busca terreno abierto fuera del camino.\nAbre Menú → Establecer cuartel básico (GRATIS).\nLo construye un compañero encantado disponible.\nAl terminar: Curar heridas restaura toda la salud del grupo por 30 coronas cuando sea seguro.',
     'An idle active Charmed companion is needed':
       'Hace falta un compañero encantado activo y disponible',
     'Gathering basics': 'Lo básico de la recolección',
@@ -880,13 +861,13 @@
   });
   Object.assign(spanishText, {
     'Complete · lesson learned': 'Completa · lección aprendida',
-    'Learn Main Story, Side Quests and map navigation; study The Art of Misdirection in Old Orchard Cellars.':
-      'Aprende a distinguir la Historia principal de las Misiones secundarias y a orientarte con el mapa; estudia El arte del engaño en las Antiguas bodegas del huerto.',
+    'Use the map to reach Old Orchard Cellars and study The Art of Misdirection.':
+      'Usa el mapa para llegar a las Antiguas bodegas del huerto y estudia El arte del engaño.',
     'Dispatch companions to gather tribute and recover crowns from their cargo.':
       'Envía compañeros a recoger tributo y recupera las coronas de la carga que transporten.',
     'Critical executions': 'Ejecuciones críticas',
-    'A critical execution strengthens a real attack or supported effect; it does not make a missed attack hit. The Art of Misdirection permanently increases your hero critical chance by one percentage point. The Keeper Archive explains detailed critical rules.':
-      'Una ejecución crítica refuerza un ataque real o un efecto compatible, pero no convierte un fallo en un acierto. El arte del engaño aumenta permanentemente la probabilidad crítica de tu personaje en un punto porcentual. El Archivo del Guardián explica las reglas detalladas.',
+    'A critical execution strengthens a real attack or supported effect; it does not make a missed attack hit. The Art of Misdirection permanently increases your hero critical chance by 2 percentage points, or 3 for the Rogue. The Keeper Archive explains detailed critical rules.':
+      'Una ejecución crítica refuerza un ataque real o un efecto compatible, pero no convierte un fallo en un acierto. El arte del engaño aumenta permanentemente la probabilidad crítica de tu personaje en 2 puntos porcentuales, o 3 para la Pícara. El Archivo del Guardián explica las reglas detalladas.',
   });
   Object.assign(spanishText, {
     'Uses one idle active Charmed companion':
@@ -900,14 +881,14 @@
       'Tu maga lanza hechizos a distancia mientras el soldado combate de cerca. El Ranger de tu compañía apoya a distancia y puede curar. Reagrupar hace que ambos vuelvan contigo.',
     'Your Ranger fights from range. Your Soldier companion handles close combat, while your Ranger companion attacks and heals. Recall brings both companions back to you.':
       'Tu Ranger combate a distancia. El soldado se encarga del cuerpo a cuerpo y el Ranger aliado ataca y cura. Reagrupar hace que ambos vuelvan contigo.',
-    'Your Rogue has a Charmed ally who can fight, gather and build. Practice Recall together before establishing your free Barracks.':
-      'Tu pícara tiene un aliado encantado que puede luchar, recolectar y construir. Practica Reagrupar con él antes de establecer el primer cuartel gratis.',
+    'Your Rogue has a Charmed ally who can fight, gather and build. Practice Recall together before establishing your first Barracks.':
+      'Tu pícara tiene un aliado encantado que puede luchar, recolectar y construir. Practica Reagrupar con él antes de establecer el primer cuartel.',
     'Your Rogue has already Charmed a monster, but no Charmed companion is living and active. Recover a fallen ally at the Captain or Charm another eligible monster before practicing Recall.':
       'Tu pícara ya encantó a un monstruo, pero ahora no tiene ningún compañero encantado vivo y activo. Recupera a un aliado caído con el capitán o encanta a otro monstruo apto antes de practicar Reagrupar.',
     'Your Rogue begins without companions. Automatic bell strikes can Charm eligible monsters before damage. A Charmed ally can fight, gather and build your first Barracks. Return to practice Recall after your first Charm.':
       'Tu pícara comienza sin compañía. Sus golpes automáticos de cascabel pueden encantar monstruos aptos antes de infligir daño. Un aliado encantado puede luchar, recolectar y construir el primer cuartel. Vuelve a practicar Reagrupar después de tu primer encantamiento.',
-    'Meet the Captain, Charm an eligible monster, practice Recall with your companion, then build your first Basic Barracks (free).':
-      'Habla con el capitán, encanta a un monstruo apto, practica Reagrupar con tu compañero y construye el primer cuartel básico (gratis).',
+    'Meet the Captain, Charm an eligible monster, practice Recall with your companion, then build your first Basic Barracks.':
+      'Habla con el capitán, encanta a un monstruo apto, practica Reagrupar con tu compañero y construye el primer cuartel básico.',
     'Recover a fallen Charmed companion or Charm another eligible monster before practicing Recall.':
       'Recupera a un compañero encantado caído o encanta a otro monstruo apto antes de practicar Reagrupar.',
     'Charm an eligible monster with Rogue automatic attacks; the Rogue begins without companions.':
@@ -1111,6 +1092,7 @@
     'Companion commands': 'Órdenes de compañeros',
     'Using skills': 'Usar habilidades',
     'Queued skills': 'Habilidades en cola',
+    'Choose an effect for a short explanation.': 'Elige un efecto para ver una breve explicación.',
     'Targeting and dodging': 'Apuntar y esquivar',
     'Combat conditions': 'Estados de combate',
     'Companion combat skills': 'Habilidades de combate de compañeros',
@@ -1130,7 +1112,7 @@
       'Elige una acción y pulsa su nueva tecla. Esc cancela. Cada tecla corresponde a una acción.',
     'Choose your layout and movement controls.':
       'Elige la disposición y los controles de movimiento.',
-    'Hold reachable ground for 0.35 seconds and release to walk. Tap an enemy to lock on. Hold and release to approach.': 'Mantén pulsado un punto accesible durante 0,35 segundos y suelta para caminar. Toca a un enemigo para fijarlo. Mantén pulsado y suelta para acercarte.',
+    'Tap a villager to approach and talk. Hold open ground for 0.35 seconds and release to walk. Tap an enemy to lock on or hold and release to approach.': 'Toca a un aldeano para acercarte y hablar. En terreno libre, mantén pulsado 0,35 segundos y suelta para caminar. Toca a un enemigo para fijarlo o mantén pulsado y suelta para acercarte.',
     'Optimization Mode': 'Modo de optimización',
     'Atmospheric particles': 'Partículas ambientales',
     'Active draw target': 'Objetivo de dibujo activo',
@@ -1333,16 +1315,11 @@
     'New game in Nightmare Mode': 'Nueva partida Pesadilla',
     'Unlocked by the peaceful ending': 'Se desbloquea con el final pacífico',
     'Weapons, armor and reforges.': 'Armas, armadura y reforjas.',
-    'Automatic healing and your Heal command.': 'Curación automática y tu orden de Curar.',
     'Temporary maximum HP boost.': 'Aumento temporal de salud máxima.',
     'Recruit a Ranger to unlock field Heal.':
       'Recluta un Ranger para desbloquear la curación de campo.',
     'Field Heal requires an active Ranger, Charmed ranged monster or ally-healing pet.':
       'Curar en el campo requiere un Ranger activo, un monstruo encantado a distancia o una mascota que cure aliados.',
-    'Use the Ranger Heal button. During cooldown, tap to queue hero healing. Automatic healing stays active.':
-      'Usa el botón Curar del Ranger. Durante la recuperación, toca para poner tu curación en cola. La curación automática sigue activa.',
-    'Use the Heal button. During cooldown, tap to queue hero healing. Automatic healing stays active.':
-      'Usa el botón Curar. Durante la recuperación, toca para poner tu curación en cola. La curación automática sigue activa.',
     ACTIVE: 'ACTIVO',
     '+10% maximum HP until rest or defeat.': ' +10% de salud máxima hasta descansar o caer.',
     '+10% maximum HP until rest or defeat. Use at a completed Barracks.':
@@ -1422,9 +1399,9 @@
     'Basic attack / holy burst': 'Ataque básico / explosión sagrada',
     'Weaken / frontal cleave': 'Debilitar / corte frontal',
     'Arrow combo / rapid triple': 'Combo de flechas / triple rápido',
-    'Two slowing arrows / line': 'Dos flechas ralentizadoras / línea',
-    'Companions inherit discipline bonuses and innate stat growth from the current and fallen hero classes, scaled by current hero level and Shared Training rank.':
-      'Los compañeros heredan las bonificaciones de disciplina y el crecimiento innato de las clases actual y caídas, según el nivel del personaje actual y el rango de Entrenamiento compartido.',
+    'Pin one enemy / volley around a target': 'Inmoviliza a un enemigo / descarga alrededor del objetivo',
+    'Companions inherit discipline bonuses and innate stat growth from the current and fallen hero classes, scaled by current hero level and Shared Training rank. Only melee companions inherit Paladin basic block, including its base chance.':
+      'Los compañeros heredan las bonificaciones de disciplina y el crecimiento innato de las clases actual y caídas, según el nivel del personaje actual y el rango de Entrenamiento compartido. Solo los compañeros cuerpo a cuerpo heredan el bloqueo de ataques básicos del paladín, incluida su probabilidad inicial.',
   });
   Object.assign(spanishText, {
     'Choose a skill to preview its training.': 'Elige una habilidad para ver su entrenamiento.',
@@ -1466,17 +1443,29 @@
     Cooldown: 'Recuperación',
     'Base damage': 'Daño base',
     'Combo damage': 'Daño del combo',
+    'Arrow impact': 'Impacto de la flecha',
+    'Damage per snapped thread': 'Daño por hilo roto',
+    'Root duration': 'Duración de la inmovilización',
+    'Cooldown against captains and bosses': 'Recuperación contra capitanes y jefes',
+    'Binding duration when rested': 'Duración sin cansancio',
+    'Maximum bound enemies': 'Máximo de enemigos atados',
+    'Secondary binding radius': 'Radio de vínculos secundarios',
+    'Resonant Shot radius': 'Radio de Disparo resonante',
     'Third-hit splash': 'Daño de área del tercer golpe',
     'Damage per arrow': 'Daño por flecha',
     Arrows: 'Flechas',
-    'Enemy damage reduced': 'Daño enemigo reducido',
+    'Enemy damage and healing reduced': 'Reducción del daño y la curación del enemigo',
     'Weaken duration': 'Duración de Debilitar',
     'Weaken stacks': 'Acumulaciones de Debilitar',
     'Area hit / radial knockback': 'Daño en área / empuje radial',
     'Enemy damage taken': 'Daño que recibe el enemigo',
     'Vulnerability duration': 'Duración de vulnerabilidad',
-    'Slow duration': 'Duración de Lentitud',
+    'Slow duration': 'Duración de Ralentización',
     Reach: 'Alcance',
+    Range: 'Alcance',
+    'Dash reach': 'Alcance de la embestida',
+    'Impact cone angle': 'Ángulo del cono de impacto',
+    'Arcane Chain / Chainstorm': 'Cadena Arcana / Tormenta de Cadenas',
     Radius: 'Radio',
     Width: 'Anchura',
     'Incoming damage reduced': 'Daño recibido reducido',
@@ -1489,12 +1478,14 @@
     'Tap and Charged recover independently.': 'Normal y cargada se recuperan por separado.',
     'Charged starts both recovery timers and requires both to be ready.':
       'La cargada inicia ambas recuperaciones y requiere que ambas estén listas.',
-    'Caster silence': 'Silencio de la maga',
+    'Party silence': 'Silencio del grupo',
     'Healing per ally': 'Curación por aliado',
     'Self-healing': 'Autocuración',
+    'Impact cone reach': 'Alcance del cono de impacto',
+    'Haste duration': 'Duración de Celeridad',
     'Movement speed': 'Velocidad de movimiento',
-    'Companion movement': 'Movimiento de compañeros',
-    'Companion basic attack speed': 'Ataques básicos de compañeros',
+    'Companion movement': 'Velocidad de movimiento de los compañeros',
+    'Companion basic attack speed': 'Velocidad de ataque básico de los compañeros',
     'Primary damage': 'Daño al objetivo principal',
     'Other targets': 'Daño a otros objetivos',
     'Taunt duration': 'Duración de provocación',
@@ -1502,22 +1493,23 @@
     'Max targets': 'Máximo de objetivos',
     'Final arrow push': 'Empuje de la última flecha',
     'Damage: first / second / later': 'Daño: primero / segundo / siguientes',
-    'Arrows per target': 'Flechas por objetivo',
-    'Arrows if one foe': 'Flechas contra un solo enemigo',
+    'Maximum arrows per enemy': 'Máximo de flechas por enemigo',
+    'Arrival damage': 'Daño al llegar',
+    'Retaliation damage': 'Daño por represalia',
     'Self-heal': 'Autocuración',
     'Party damage reduced': 'Daño al grupo reducido',
     'Ward duration': 'Duración de protección',
     'Companion healing (% max HP)': 'Curación de compañeros (% PV máximos)',
     'New ordinary status resistance': 'Resistencia a nuevos efectos ordinarios',
-    'Remaining Slow and Concussion reduced': 'Reducción de ralentización y conmoción restantes',
+    'Remaining Slow, Dizzy and Concussion reduced': 'Reducción de Ralentización, Mareo y Conmoción restantes',
     'Sword combo; third hit cleaves': 'Combo de espada; el tercer golpe corta en área',
     'Fire a holy projectile': 'Dispara un proyectil sagrado',
-    'Hit one foe; weaken its damage': 'Golpea a un enemigo y reduce su daño',
+    'Hit one foe to reduce its damage and outgoing healing': 'Golpea a un enemigo para reducir el daño que inflige y la curación que proporciona',
     'Holy Cleave: weaken a frontal group': 'Holy Cleave: debilita enemigos frente a ti',
-    'Raise your shield to reduce incoming damage and shorten new Slow effects':
-      'Alza el escudo para reducir el daño recibido y acortar las nuevas ralentizaciones',
+    'Raise your shield to reduce incoming damage and shorten new Slow and Dizzy effects':
+      'Alza el escudo para reducir el daño recibido y acortar los nuevos efectos de Ralentización y Mareo',
     'Concussion duration': 'Duración de Conmoción',
-    'New Slow duration and debt reduction': 'Reducción de duración y deuda de nuevas ralentizaciones',
+    'New Slow and Dizzy duration and Dizzy delay reduction': 'Reducción de duración de Ralentización y Mareo y de la demora por Mareo',
     'Shield Bash: strike and push a cone': 'Shield Bash: golpea y empuja en cono',
     'No Skill 1 while raised; other damage ×0.6. Tap to lower; cooldown starts on lowering.':
       'Sin Habilidad 1 mientras está alzado; el resto del daño ×0,6. Toca para bajarlo; ahí empieza la recuperación.',
@@ -1530,64 +1522,113 @@
     'Rush to a foe and strike': 'Acércate rápidamente a un enemigo y golpea',
     'Vanguard Impact: rush + short push wave': 'Vanguard Impact: avance y onda de empuje corta',
     'Oath Strike: wider damage and radial knockback': 'Oath Strike: más área de daño y empuje radial',
-    'Holy area damage, party healing and protective ward':
-      'Daño sagrado en área, curación del grupo y barrera protectora',
-    'Last Bastion: bigger blast, party healing, ward and partial cleanse':
-      'Último Bastión: más área, curación del grupo, barrera y purificación parcial',
-    'Wards resist new Slow, knockback and Concussion. Last Bastion shortens existing Slow and Concussion without refunding debt. No immunity.':
-      'Las barreras resisten nuevas ralentizaciones, empujes y conmociones. Último Bastión acorta las ralentizaciones y conmociones activas sin devolver deuda de reutilización. Sin inmunidad.',
+    'Holy area damage, party healing over 3s and immediate ward':
+      'Daño sagrado en área, curación del grupo durante 3 s y barrera inmediata',
+    'Last Bastion: bigger blast, party healing over 5s, ward and partial cleanse':
+      'Último Bastión: más área, curación del grupo durante 5 s, barrera y purificación parcial',
+    'Wards resist new Slow, Dizzy, knockback and Concussion. Last Bastion shortens existing Slow, Dizzy and Concussion without refunding debt. No immunity.':
+      'Las barreras resisten nuevos efectos de Ralentización, Mareo, empujes y conmociones. Último Bastión acorta la Ralentización, el Mareo y la Conmoción sin devolver deuda de reutilización. Sin inmunidad.',
     'Magic combo; third hit splashes': 'Combo mágico; el tercer golpe daña en área',
     'Arcane Beam: fire a powerful beam': 'Arcane Beam: dispara un rayo potente',
     'Hit and slow one foe': 'Golpea y ralentiza a un enemigo',
     'Frost Burst: damage and slow around the target':
-      'Frost Burst: daño y lentitud alrededor del objetivo',
+      'Explosión de Escarcha: daño y lentitud alrededor del objetivo',
     'Fast dodgeable bolt: interrupt a prepared special (not basic attacks or Rogue maneuvers) and temporarily suppress that boss or captain skill':
       'Proyectil rápido y esquivable: interrumpe una habilidad especial en preparación (no ataques básicos ni maniobras de pícaro) y bloquea temporalmente esa habilidad del jefe o capitán',
     'Silence Field: block nearby special skills':
-      'Silence Field: bloquea habilidades especiales cercanas',
-    'The caster recovers after 0.75s. Enemies and companions remain silenced inside the field; basic attacks still work.':
-      'La maga se recupera tras 0,75 s. Enemigos y compañeros siguen silenciados dentro del campo; los ataques básicos siguen funcionando.',
+      'Campo de Silencio: bloquea habilidades especiales cercanas',
+    'The Mage and companions recover 0.75s after release. Enemies inside stay silenced. Unfinished specials pause and resume. Basic attacks still work.':
+      'La maga y sus compañeros se recuperan 0,75 s después del lanzamiento. Los enemigos dentro del campo siguen silenciados. Las preparaciones se pausan y luego se reanudan. Los ataques básicos siguen disponibles.',
     'Dodgeable bolt: damage and vulnerability': 'Proyectil esquivable: daño y vulnerabilidad',
     'Arcane Rupture: area damage and vulnerability':
-      'Arcane Rupture: daño en área y vulnerabilidad',
+      'Ruptura Arcana: daño en área y vulnerabilidad',
     'Fracture, Rupture and Cataclysm add their vulnerability percentages while active. Each technique refreshes its own duration; Fracture and Rupture recover independently.':
       'Fractura, Ruptura y Cataclismo suman sus porcentajes de vulnerabilidad mientras estén activos. Cada técnica renueva su propia duración; Fractura y Ruptura se recuperan de forma independiente.',
-    'Damage and push nearby foes': 'Daña y empuja a enemigos cercanos',
-    'Force Wave: wider damage and stronger push': 'Force Wave: más área y empuje más fuerte',
-    'Magic projectile + brief slow': 'Proyectil mágico y lentitud breve',
-    'Focused Beam: stronger shot + slow': 'Focused Beam: disparo más fuerte y lentitud',
-    'Damage leaps between nearby foes': 'El daño salta entre enemigos cercanos',
-    'Chainstorm: stronger, wider chain': 'Chainstorm: cadena más fuerte y amplia',
-    'Blast around the target; primary hit strongest':
-      'Explosión alrededor del objetivo; más daño al principal',
-    'Arcane Cataclysm: bigger blast and brief vulnerability':
-      'Arcane Cataclysm: explosión mayor y vulnerabilidad breve',
-    'No healing or immunity. Cataclysm stacks additively with Fracture and Rupture.':
-      'Sin curación ni inmunidad. Cataclismo se acumula de forma aditiva con Fractura y Ruptura.',
+    'Damage enemies around the target, then pull them together and inflict Concussion': 'Daña a los enemigos alrededor del objetivo, los atrae hacia él y causa Conmoción',
+    'Force Wave: damage and push enemies away from the Mage. Both forms can cause Concussion.':
+      'Ola de Fuerza: daña y aleja a los enemigos de la maga. Ambas formas pueden causar Conmoción.',
+    'Ride stone to the target. The target and foes in the cone behind it take full damage, interruption and Weaken. Gain Haste on the first hit.':
+      'Avanza sobre una roca hasta el objetivo. Tanto él como los enemigos en el cono a su espalda reciben todo el daño, Interrupción y Debilitar. Ganas Celeridad con el primer impacto.',
+    'Arcane Compression: strike one foe at close range. Wither deals a percentage of its maximum HP over time and reduces healing.':
+      'Compresión Arcana: golpea de cerca a un enemigo. El marchitamiento le quita un porcentaje de sus PV máximos con el tiempo y reduce la curación que recibe.',
+    'An attack without a target waits while other skills can fire. Recall keeps the queue. Menus and pauses stop the timer. Six seconds out of combat, town entry, travel to another zone, death or reload clear the queue.':
+      'Un ataque sin objetivo espera mientras se ejecutan otras habilidades. Reagrupar conserva la cola. Los menús y las pausas detienen el contador. La cola se borra tras seis segundos fuera de combate, al entrar al pueblo, cambiar de zona, morir o recargar la partida.',
+    'Jump range': 'Alcance de cada salto',
+    'Jump to the nearest new foe visible from the previous target.':
+      'Salta al enemigo más cercano aún sin alcanzar que sea visible desde el objetivo anterior.',
+    'A block reduces that hit’s damage by 75% and stops its effects. The blocker takes the hits meant for other reachable enemies.': 'El bloqueo reduce un 75 % el daño de ese golpe e impide sus efectos. Quien bloquea recibe los golpes destinados a los demás enemigos al alcance.',
+    'Chainstorm: hit harder and jump farther. In Waterball, the two forms become Razor Current and Abyssal Torrent.':
+      'Tormenta de Cadenas: golpea más fuerte y salta más lejos. En Bola de Agua, las dos formas se convierten en Corriente Cortante y Torrente Abisal.',
+    'Move, attack and cast inside Waterball. Damage and Concussion cannot interrupt preparation. Both chains become water jets.':
+      'Puedes moverte, atacar y lanzar hechizos dentro de Bola de Agua. Ni el daño ni la Conmoción interrumpen la preparación. Ambas cadenas se convierten en chorros de agua.',
+    'Water hits, including redirected hits, add Dizzy and delay recovery. After six stacks, hits only refresh Dizzy. Cataclysm stacks with Fracture and Rupture.':
+      'Los impactos de agua, incluidos los redirigidos, acumulan Mareo y retrasan la recuperación. Tras seis acumulaciones solo renuevan el Mareo. Cataclismo se suma a Fractura y Ruptura.',
+    'Dizzy duration per hit': 'Duración de Mareo por impacto',
+    'Arcane Cataclysm: area damage and brief vulnerability': 'Cataclismo Arcano: daño en área y vulnerabilidad breve',
+    'Razor Current / Abyssal Torrent': 'Corriente Cortante / Torrente Abisal',
+    'Waterball / Arcane Cataclysm': 'Bola de Agua / Cataclismo Arcano',
     'Arrow combo; third hit fans out': 'Combo de flechas; el tercer golpe se abre en abanico',
     'Rapid Triple Shot: fire three arrows': 'Rapid Triple Shot: dispara tres flechas',
-    'Two arrows slow one foe': 'Dos flechas ralentizan a un enemigo',
-    'Pinning Volley: line hit + slow': 'Pinning Volley: daño en línea y lentitud',
-    'Heal yourself': 'Cúrate',
-    'Party Heal: you + wounded living allies': 'Party Heal: tú y tus aliados vivos heridos',
+    'Pin one enemy in place. It can still attack, heal and cast, but Silver Thread cannot select it. Aiming at a captain or boss doubles recovery.': 'Clava la sombra de un enemigo al suelo. Aún puede atacar, curar y usar habilidades. Hilo de plata no puede seleccionarlo. Apuntar a un capitán o jefe duplica el tiempo de recuperación.',
+    'Arrow Volley: lead each foe separately. Spread arrows evenly around your target, starting with it, then the nearest foes. Up to three arrows per enemy. Recovers independently.': 'Descarga de flechas: anticipa el movimiento de cada enemigo. Reparte las flechas por igual, primero al objetivo y luego a los enemigos más cercanos a él. Máximo de tres por enemigo. Recuperación independiente.',
+    'Field Treatment': 'Cura de campaña',
+    'Automatic care / Party Heal': 'Cura automática / Curación de grupo',
+    'The Last Lesson': 'La última lección',
+    'Company command / Countermand': 'Mando de la compañía / Contraorden',
+    'Primary healing': 'Curación principal',
+    'Treatment duration': 'Duración del tratamiento',
+    'Lingering ticks': 'Pulsos posteriores',
+    'Healing per tick': 'Curación por pulso',
+    'Follow-up attackers': 'Atacantes de apoyo',
+    'Echoes of Life': 'Ecos de vida',
+    'Last Breath': 'Último aliento',
+    'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second.':
+      'Tratas automáticamente a un herido durante 5 s. Toca incluso durante la recarga para reservarte la próxima cura. Queda en espera hasta que la necesites. Después del tratamiento, el paciente recibe un pulso por segundo, cada uno del 5 % de la cura original.',
+    'Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready.':
+      'Mantén pulsado para curarte y tratar a tus aliados heridos durante 5 s, incluso tras obstáculos. Se excluye a quienes ya reciben tratamiento principal. No deja pulsos posteriores. Si nadie necesita la cura o puede recibirla, la habilidad sigue disponible.',
+    'One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.':
+      'Cada paciente admite un solo tratamiento principal a la vez, sin importar quién lo cure. Puede recibir otro durante los pulsos posteriores sin perderlos. Ninguna de las dos habilidades revive a los caídos.',
+    'Each automatic arrow that hits calls nearby allies to take turns attacking the same foe. Echoes of Life shares part of the HP actually restored by Field Treatment, including lingering ticks, with other wounded allies free of primary treatment. Party Heal does not echo.':
+      'Cada flecha automática que acierta hace que los aliados cercanos se turnen para atacar al mismo enemigo. Ecos de vida comparte parte de los PV que realmente restaura Cura de campaña, incluidos sus pulsos, con otros heridos sin tratamiento principal. Curación de grupo no genera ecos.',
+    'Countermand reserves your hawk. It strikes once, follows the target and reverses leadership bonuses nearby. Each enemy starting a skill takes a hit, even if interrupted. Basic attacks are safe. If the target dies, the hawk favors your selection, then leaders, healers and nearby foes. Interception resumes on return. Independent recovery.': 'Contraorden reserva tu halcón. Golpea una vez, sigue al objetivo e invierte las bonificaciones de liderazgo cercanas. Golpea a cada enemigo que inicie una habilidad, aunque se interrumpa. Los ataques básicos no provocan represalias. Si el objetivo muere, da prioridad a tu selección, luego a líderes, sanadores y enemigos cercanos. La intercepción se reanuda al volver. Recarga independiente.',
+    'Last Breath saves you and each nearby ally once at 1 HP, even when fighting alone. It restores a share of maximum HP over 3 s after any current treatment. You can still take damage.':
+      'Último aliento te salva una vez con 1 PV, incluso en solitario. También salva una vez a cada aliado cercano. Restaura parte de los PV máximos durante 3 s al terminar cualquier tratamiento en curso. Sigues expuesto al daño.',
     'Cannot revive fallen companions.': 'No revive compañeros caídos.',
-    'Move faster': 'Muévete más rápido',
-    'Companion Rally: nearby companions move and attack faster':
-      'Companion Rally: compañeros cercanos se mueven y atacan más rápido',
-    'Nearby living allies only; no dash and no faster special skills.':
-      'Solo aliados vivos cercanos; sin avance rápido ni especiales más veloces.',
+    'Move 30% faster and leave a decoy for enemies targeting you. Only your deliberate skill hits reveal you to each boss or captain you hit. Basic shots, automatic Hawk and allies are safe.':
+      'Te mueves un 30 % más rápido y dejas un señuelo para quienes te persiguen. Solo si aciertas con una habilidad manual te descubre el jefe o capitán alcanzado. Los ataques básicos, el halcón automático y los aliados no te delatan.',
+    'Decoy duration': 'Duración del señuelo',
+    'Companion Rally: nearby allies follow your current target, move faster and speed up basic attacks.':
+      'Arenga: los aliados cercanos siguen a tu objetivo actual, se mueven más rápido y aceleran sus ataques básicos.',
+    'Switch targets to redirect them. Without a target they fight normally. Healing and survival still take priority.':
+      'Cambia de objetivo para dirigirlos. Si no tienes uno, luchan como de costumbre. Curarse, sanar a otros y ponerse a salvo siguen siendo prioritarios.',
     'Hit nearby foes': 'Golpea enemigos cercanos',
-    'Arrow Rain: wider hits and slow': 'Arrow Rain: más área de daño y lentitud',
-    'Shoot one foe and push it back': 'Dispara a un enemigo y empújalo',
-    'Repelling Volley: 3 arrows + stronger push':
-      'Repelling Volley: tres flechas y empuje más fuerte',
-    'A powerful arrow that pierces defense': 'Una flecha potente que atraviesa la defensa',
-    'Stronger defense-piercing arrow and slow':
-      'Flecha que atraviesa la defensa más fuerte y lentitud',
-    'Fire arrows at several foes': 'Dispara flechas a varios enemigos',
-    'Grand Hunt: fire two arrows per foe': 'Grand Hunt: dispara dos flechas por enemigo',
-    'When isolated, fire 2 normal or 3 charged arrows at one foe. No piercing.':
-      'Contra un solo enemigo, dispara dos flechas normales o tres cargadas. No atraviesan defensa.',
+    'No enemies in Arrow Rain range.': 'No hay enemigos al alcance de Lluvia de flechas.',
+    'Heartseeker / Arrow Rain': 'Buscacorazones / Lluvia de flechas',
+    'Time to impact': 'Tiempo hasta el impacto',
+    'Heartseeker': 'Buscacorazones',
+    'Damage at full HP': 'Daño con todos los PV',
+    'Damage at 20% HP or less': 'Daño con un 20 % de PV o menos',
+    'Finishing shot / rain around you':
+      'Remate / lluvia a tu alrededor',
+    'The less HP the enemy has on impact, the harder the arrow hits. Damage peaks at 20% HP or less. Damage and healing already applied count even while the HP bar is moving.':
+      'Cuantos menos PV tenga el enemigo al impactar la flecha, más daño recibe. El daño es máximo con un 20 % de PV o menos. Cuentan el daño y las curas ya aplicados, aunque la barra de vida siga moviéndose.',
+    'Arrow Rain strikes over obstacles around your release point. Arrows hit whoever stands where they land. Each enemy can take one hit and one Slow stack per cast. Move freely after release. A sudden turn can dodge the arrows. No targets, no cooldown.': 'Lluvia de flechas salva obstáculos y cae alrededor del punto de disparo. Las flechas alcanzan a quien esté donde caen. Cada enemigo puede recibir un golpe y una acumulación de Ralentización por lanzamiento. Puedes moverte tras disparar. Un giro brusco permite esquivar las flechas. Sin objetivos, no hay tiempo de recarga.',
+    'Push one enemy back on impact and inflict Concussion. You stay in place.':
+      'Al impactar, empujas al enemigo y le causas Conmoción. Tú permaneces en tu sitio.',
+    'Vaulting Shot fires one arrow and leaps back. You can still take damage. Taut Silver Threads pull at leap speed. All threads snap on landing, even if blocked. Recovers independently.': 'Disparo acrobático lanza una flecha y te hace saltar hacia atrás. Sigues expuesto al daño. Los hilos tensos arrastran al enemigo a la velocidad del salto. Todos se rompen al caer, incluso si algo te impide saltar. Se recarga por separado.',
+    'Repelling Shot / Vaulting Shot': 'Disparo repulsivo / Disparo acrobático',
+    'Vaulting Shot': 'Disparo acrobático',
+    'Maximum leap distance': 'Distancia máxima del salto',
+    'Leap duration': 'Duración del salto',
+    'The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. The arrow ignores armor. Obstacles and successful blocks stop it. A blocker takes 25% of the damage for that hit.': 'La flecha anticipa el movimiento del objetivo y atraviesa enemigos en línea recta. El primer impacto inflige todo el daño y cada impacto posterior inflige el 70 % del anterior. La flecha ignora la armadura. Los obstáculos y los bloqueos la detienen. Quien la bloquea recibe el 25 % del daño de ese impacto.',
+    'First hit damage': 'Daño del primer impacto',
+    'Aim range': 'Alcance al apuntar',
+    'Total flight distance': 'Recorrido total',
+    'Damage retained per hit': 'Daño que conserva tras cada impacto',
+    'Armorbreaker pierces one enemy and reduces its armor for the whole company, including pets. Repeated hits refresh the duration. The reduction never stacks.': 'Rompearmaduras perfora las defensas de un enemigo y reduce su armadura para toda la compañía, incluidas las mascotas. Cada nuevo impacto renueva la duración sin acumular la reducción.',
+    'Armorbreaker': 'Rompearmaduras',
+    'Armor reduction': 'Reducción de armadura',
+    'Armor reduction duration': 'Duración de la reducción de armadura',
   });
   Object.assign(spanishText, {
     'Rest here to heal you and living companions.':
@@ -1607,30 +1648,33 @@
     'Radiant Strike / Radiant Cross': 'Golpe radiante / Cruz radiante',
     'Arcane Beam / Wide Arcane Beam': 'Rayo arcano / Rayo arcano amplio',
     'Mobile music / Rogue and nearby allied protection': 'Música en movimiento / protección de la Pícara y sus aliados cercanos',
-    'Rapid Arrows / Hawk Interception': 'Flechas rápidas / Intercepción del halcón',
+    'Silver Thread / Hawk Interception': 'Hilo de plata / Intercepción del halcón',
     'Self-taught from Rank 1; rescued specialists refine it.':
       'Aprendido por tu cuenta desde el rango 1; los especialistas rescatados lo perfeccionan.',
     'Radiant Cross': 'Cruz radiante',
     'Arcane Beam': 'Rayo arcano',
     'Wide Arcane Beam': 'Rayo arcano amplio',
-    'Rapid Arrows': 'Flechas rápidas',
+    'Silver Thread': 'Hilo de plata',
     'Hawk Interception': 'Intercepción del halcón',
+    'While moving or standing, fire three times at the same foe. If the third arrow hits, Resonant Shot damages other enemies around the impact. Tapping or holding Skill 1 keeps the combo.':
+      'En movimiento o en reposo, dispara tres veces al mismo enemigo. Si acierta la tercera flecha, Disparo resonante daña a otros enemigos alrededor del impacto. Tocar o mantener pulsada la habilidad 1 conserva el combo.',
     'Automatic basics': 'Ataques básicos automáticos',
     'Automatic sword combo / holy projectile / Radiant Cross':
       'Combo de espada automático / proyectil sagrado / Cruz radiante',
     'Automatic magic combo / narrow beam / wide beam':
       'Combo mágico automático / rayo estrecho / rayo amplio',
-    'Automatic bow combo / rapid arrows / hunting hawk':
-      'Combo de arco automático / flechas rápidas / halcón cazador',
+    'Automatic bow combo / Silver Thread / hunting hawk':
+      'Combo de arco automático / Hilo de plata / halcón cazador',
     'Fire one focused holy projectile; inflict Concussion on eligible contact': 'Lanza un proyectil sagrado concentrado; inflige Conmoción al impactar a un enemigo elegible',
-    'Radiant Cross: two holy pulses along four arms; approaches the selected or nearest eligible enemy if needed':
-      'Cruz radiante: dos pulsos sagrados en cuatro brazos; se acerca al enemigo elegible seleccionado o más cercano si es necesario',
+    'Radiant Cross: approaches the selected or nearest eligible enemy if needed. Each of two pulses has four arms. A block stops only that arm for that pulse.':
+      'Cruz radiante: se acerca al enemigo elegible seleccionado o más cercano si es necesario. Cada uno de los dos pulsos tiene cuatro brazos. Un bloqueo solo detiene ese brazo durante ese pulso.',
     'Fire one narrow Arcane Beam': 'Lanza un rayo arcano estrecho',
-    'Wide Arcane Beam: hit every enemy along the broad line':
-      'Rayo arcano amplio: golpea a todos los enemigos en la línea ancha',
-    'Fire three rapid arrows at one foe': 'Dispara tres flechas rápidas a un enemigo',
-    'Hawk Interception: automatically intercept an eligible retreat when ready; hold to launch manually':
-      'Intercepción del halcón: intercepta automáticamente una retirada válida cuando está lista; mantén para lanzarla manualmente',
+    'Wide Arcane Beam: hit foes along a broad line until blocked':
+      'Rayo arcano amplio: golpea en una línea ancha hasta que alguien lo bloquee',
+    'Fire one arrow. Nearby threads favor healers, then leaders, then the nearest foes. Move away to pull or approach to shorten the threads. Only the first foe takes the arrow hit. Each thread snaps for twice that damage. Recasting releases the group and requires new targets.':
+      'Dispara una flecha. Los hilos adicionales dan prioridad a sanadores, luego a líderes y después a los enemigos más cercanos. Aléjate para arrastrarlos o acércate para acortar los hilos. Solo el primer enemigo recibe el flechazo. Cada hilo inflige el doble de ese daño al romperse. Si repites la habilidad, sueltas al grupo y debes elegir otros objetivos.',
+    'Hold to send the hawk over obstacles. It also intercepts retreats and attacks enemies who cast a heal. Each of the three orders recovers separately. Only manual and anti-healer hits cause Dizzy. The hawk must return before flying again.':
+      'Mantén pulsado para enviar al halcón por encima de los obstáculos. También intercepta retiradas y ataca a quien lance una cura. Cada una de las tres órdenes se recarga por separado. Solo los ataques manuales y los que responden a una cura causan Mareo. Espera a que regrese para volver a enviarlo.',
     'Attacks independently while moving or standing. Three same-target hits build a finishing splash; Skill 1 Tap and Charged do not reset the combo.':
       'Ataca independientemente en movimiento o en reposo. Tres golpes al mismo enemigo culminan en daño de área; las formas normal y cargada no reinician el combo.',
     'Automatic Skill 1 basics attack independently. Tap for Normal. Hold at least 0.35s and release for Charged; preparation finishes automatically.':
@@ -1650,7 +1694,10 @@
     'Damage per enemy': 'Daño por enemigo',
     'Initial target range': 'Alcance inicial del objetivo',
     'Maximum flight path': 'Recorrido máximo del halcón',
+    'Flight speed (units/s)': 'Velocidad de vuelo (unidades/s)',
     'Flight lifetime': 'Duración del vuelo',
+    'Dizzy stacks': 'Acumulaciones de Mareo',
+    'Dizzy duration': 'Duración del Mareo',
     'Retreat lockout': 'Bloqueo de retirada',
     'Tap ready': 'Normal lista',
     'Charged ready': 'Cargada lista',
@@ -1675,7 +1722,7 @@
   });
   // The Journal, rank preview and instructors use the same skill cards.
   Object.assign(spanishText, {
-    "Slow, Silence, interruption and protection": "Ralentización, silencio, interrupción y protección",
+    "Slow, Dizzy, Silence, interruption and protection": "Ralentización, mareo, silencio, interrupción y protección",
     "Teacher ranks · companion skills": "Rangos de los instructores · habilidades de tus compañeros",
     "Maximum rank": "Rango máximo",
     "Mira the Village Instructor": "Mira, instructora de la aldea",
@@ -1712,27 +1759,27 @@
     "Other interrupt recovery": "Tiempo de recuperación de los demás enemigos",
     "Arcane Fracture": "Fractura Arcana",
     "Vulnerability / group rupture": "Vulnerabilidad individual / en grupo",
-    "Force Pulse": "Pulso de Fuerza",
-    "Push / wider force wave": "Empuje / onda de mayor alcance",
-    "Magic Shot": "Disparo Mágico",
-    "Slowing shot / focused beam": "Disparo que ralentiza / rayo concentrado",
+    "Implosion": "Implosión",
+    "Implosion / Force Wave": "Implosión / Ola de Fuerza",
+    "Pull together / push away": "Atracción / empuje",
+    "Earth Surge": "Embestida de Tierra",
+    "Earth Surge / Arcane Compression": "Embestida de Tierra / Compresión Arcana",
     "Arcane Chain": "Cadena Arcana",
     "Chain / wider chainstorm": "Cadena / tormenta de mayor alcance",
-    "Astral Detonation": "Detonación Astral",
-    "Area burst / brief fracture": "Explosión en área / vulnerabilidad breve",
-    "Pinning Shot": "Disparo Inmovilizador",
+    "Waterball": "Bola de Agua",
+    "Mobile defense / area burst": "Defensa móvil / explosión en área",
+    "Shadow Pin": "Sombra clavada",
     "Self-Heal": "Curación Propia",
     "Personal / party healing": "Curación propia / del grupo",
-    "Movement Haste": "Celeridad de Movimiento",
-    "Personal speed / companion rally": "Velocidad propia / arenga a tus compañeros",
+    "Shadow Step / Rally": "Paso sombrío / Arenga",
+    "Shadow Step": "Paso sombrío",
+    "Decoy / companion rally": "Señuelo / arenga a tus compañeros",
     "Arrow Volley": "Descarga de Flechas",
-    "Area arrows / slowing rain": "Flechas en área / lluvia que ralentiza",
-    "Repelling Shot": "Disparo Repulsivo",
-    "Single push / repelling volley": "Empuje con una flecha / descarga",
-    "Piercing Arrow": "Flecha Perforante",
-    "Pierce / slowing piercing burst": "Perforación / perforación con ralentización",
-    "Hunter’s Salvo": "Salva del Cazador",
-    "Multi-target / grand hunt": "Varios objetivos / Gran Cacería",
+    "Repelling Shot": "Disparo repulsivo",
+    "Push / backward leap": "Empujón / salto hacia atrás",
+    "Piercing Arrow": "Flecha perforante",
+    "Line shot / Armorbreaker": "Disparo en línea / Rompearmaduras",
+
     "Bell burst / basic-damage refrain for Rogue and companions": "Campanada / mejora de los ataques básicos del grupo",
     "Primary combo damage": "Daño al objetivo principal por golpe",
     "Secondary combo damage": "Daño a cada objetivo secundario por golpe",
@@ -1750,11 +1797,15 @@
     "Slow / Quickstep": "Ralentización / paso ligero",
     "Maximum hostile targets": "Máximo de enemigos",
     "Your / companion boon": "Duración del beneficio para el grupo",
+    "Dizzy": "Mareo",
+    "Dizzy duration": "Duración del Mareo",
+    "Enemy Dizzy": "Mareo del enemigo",
+    "Dizzy per pulse": "Mareo por pulso",
     "Enemy Slow": "Duración de la ralentización",
     "Your / companion movement": "Velocidad de movimiento del grupo",
     "Your / companion cooldown recovery": "Velocidad de recuperación de habilidades del grupo",
     "Critical enemy Slow": "Ralentización con un crítico",
-    "Can't Dance: wider Slow and stronger movement/recovery for Rogue and nearby allies": "Can't Dance abarca más terreno y aumenta aún más la velocidad de movimiento y de recuperación de habilidades del grupo.",
+    "Can't Dance: wider Dizzy and stronger movement/recovery for Rogue and nearby allies": "Can't Dance causa Mareo, abarca más terreno y aumenta aún más la velocidad de movimiento y de recuperación de habilidades del grupo.",
     "Interrupt / preparation protection": "Interrupción / protección durante la preparación",
     "Interrupt foes and protect Rogue's and nearby allies' charged preparations": "Interrumpes los ataques que se están preparando y proteges la preparación de tus habilidades cargadas y las de tus compañeros cercanos.",
     "Interrupted enemy cooldown": "Recuperación mínima tras la interrupción",
@@ -1763,20 +1814,20 @@
     "Critical interrupt cooldown": "Recuperación mínima tras una interrupción crítica",
     "Critical enemy Hush": "Silencio con un crítico",
     "Enemy wither / Rogue and allied Mending": "Daño y curación a lo largo del tiempo",
-    "Total Wither damage": "Daño total por enemigo",
-    "Enemy Wither damage cap": "Límite de daño por enemigo",
+    "Total Wither damage": "Daño total de marchitamiento",
+    "Wither duration": "Duración del marchitamiento",
     "Enemy healing reduced": "Reducción de la curación enemiga",
     "Total healing per recipient": "Curación total por persona",
     "Other incoming heals increased": "Aumento de la curación recibida de otras fuentes",
     "Total healing on a critical": "Curación total con un crítico",
     "Rotten Chorus: stronger wither and healing benefits for Rogue and nearby allies": "Rotten Chorus aumenta el daño a los enemigos y la curación que reciben tú y tus compañeros cercanos.",
-    "The golden field slows enemies. The Rogue and companions inside it resist Slow.": "La zona dorada ralentiza a los enemigos. Dentro de ella, la ralentización te afecta menos a ti y a tus compañeros.",
+    "The golden field slows enemies. The Rogue and companions inside it resist Slow and Dizzy.": "La zona dorada ralentiza a los enemigos. Dentro de ella, la Ralentización y el Mareo les afectan menos a ti y a tus compañeros.",
     "Slow per pulse": "Ralentización por pulso",
-    "Inside Slow penalty resistance": "Resistencia a la ralentización dentro de la zona",
+    "Inside Slow and Dizzy resistance": "Resistencia a Ralentización y Mareo dentro de la zona",
     "Inside received damage reduction": "Reducción del daño recibido dentro de la zona",
     "Damage per field pulse": "Daño por pulso",
     "Maximum active fields": "Máximo de zonas activas",
-    "Briar Boogie slows and damages enemies. The Rogue and companions inside the wider violet field resist Slow and take less damage.": "Briar Boogie crea una zona violeta más amplia que daña y ralentiza a los enemigos. Dentro de ella, tú y tus compañeros reciben menos daño y la ralentización les afecta menos.",
+    "Briar Boogie inflicts Dizzy and damages enemies. The Rogue and companions inside the wider violet field resist Slow and Dizzy and take less damage.": "Briar Boogie crea una zona violeta más amplia que daña y causa Mareo a los enemigos. Dentro de ella, tú y tus compañeros reciben menos daño y la Ralentización y el Mareo les afectan menos.",
     "Critical damage reduction": "Reducción del daño con un crítico",
     "Cooldown debt / Borrowed Time": "Retraso de habilidades enemigas / recuperación del grupo",
     "Enemy cooldown debt": "Tiempo añadido a la recuperación del enemigo",
@@ -1805,11 +1856,31 @@
     "Field duration": "Duración de la zona musical",
     "The damage and healing shown are spread over the whole song. You cannot revive a fallen companion. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.": "El daño y la curación se reparten a lo largo de la canción. Las cifras corresponden al total. No puedes revivir a un compañero caído. Contra un jefe o capitán, empieza a cargar cuando ya estés en combate. Si lo haces antes, el enemigo desviará el daño de la forma cargada."
   });
+  Object.assign(spanishText, {
+    'Abduction cuts off leader auras and new healing from allies. Self-healing and ongoing care continue. Each successful cast adds one Tired stack. With one stack your next bind lasts 3 s, with two it lasts 1 s. Leave combat or go 12 s without binding to clear both.': 'Secuestro anula las auras de liderazgo y bloquea nuevas curas de aliados. Las curas propias y las que ya están en curso continúan. Cada uso exitoso acumula Cansancio. Con un nivel, el próximo vínculo dura 3 s. Con dos, dura 1 s. Ambos desaparecen al salir del combate o tras 12 s sin atar enemigos.',
+    'Armorbreaker works equally against captains and bosses. It helps attacks that check armor. Piercing Arrow already ignores armor.': 'Rompearmaduras reduce el mismo porcentaje de armadura a capitanes y jefes. Beneficia a los ataques que tienen en cuenta la armadura. Flecha perforante ya la ignora.',
+    'Shadow Pin / Arrow Volley': 'Sombra clavada / Descarga de flechas',
+    'Field Treatment / Party Heal': 'Cura de campaña / Curación de grupo',
+    'Party Heal': 'Curación de grupo',
+    'Shadow Step / Companion Rally': 'Paso sombrío / Arenga',
+    'Companion Rally': 'Arenga',
+    'Arrow Rain': 'Lluvia de flechas',
+    'Piercing Arrow / Armorbreaker': 'Flecha perforante / Rompearmaduras',
+    'The Last Lesson / Countermand': 'La última lección / Contraorden',
+    'Countermand': 'Contraorden',
+    'Tap and charged skills recover independently. Tap Skill 3 to reserve your next treatment for yourself, even during recovery. Hold it for Party Heal. The hawk must return before it can fly again.':
+      'Las formas normales y cargadas se recargan por separado. Toca la habilidad 3 para reservarte la próxima cura, incluso durante la recarga. Mantenla pulsada para usar Curación de grupo. El halcón debe regresar antes de volver a salir.',
+    'Recovery times include your Ranger passive and training. Raising a skill rank does not shorten them.':
+      'Los tiempos de recarga ya incluyen la pasiva del explorador y el entrenamiento. Subir el rango de una habilidad no acorta su recarga.',
+    'Binding with one Tired stack': 'Vínculo con un nivel de Cansancio',
+    'Binding with two Tired stacks': 'Vínculo con dos niveles de Cansancio',
+    'Total including lingering healing': 'Curación total con los pulsos posteriores',
+    'Emergency treatment duration': 'Duración de la cura de emergencia',
+  });
   function translateSegment(piece) {
     // Rank previews join two formatted values. Translate both sets of units.
-    if (/^\d+(?:\.\d+)?(?: HP|% HP, capped|% bonus|% max HP)/.test(piece))
+    if (/^\d+(?:\.\d+)?(?: HP|% bonus|% max HP)/.test(piece))
       return piece.replaceAll(' HP before defenses', ' PV antes de las defensas')
-        .replaceAll('% HP, capped', '% de los PV máximos, con límite')
         .replaceAll('% max HP', '% de los PV máximos')
         .replaceAll('% bonus', '% adicional').replaceAll(' HP', ' PV');
     if (chronicleTranslations.has(piece)) return chronicleTranslations.get(piece);
@@ -2022,6 +2093,7 @@
     if (piece === 'Captive freed') return 'Rescate completado';
     if (piece.endsWith(' still captive'))
       return 'Pendiente de rescate: ' + piece.split(' still captive')[0].split(' the ')[0];
+    if (piece === 'clear courtyard guardians') return 'Derrota a los guardianes del patio.';
     if (piece === 'clear the field dungeon guardians') return 'Derrota a los guardianes de la mazmorra.';
     if (/^Specialists rescued · /.test(piece))
       return piece
@@ -2049,6 +2121,8 @@
       return 'BASE DE CAMPO · ' + tr(value.slice('FIELD BASE · '.length));
     if (value.startsWith('TUTORIAL · '))
       return 'TUTORIAL · ' + tr(value.slice('TUTORIAL · '.length));
+    if (value === "Recover 2 caches from Scornfang's Treasury; clear courtyard guardians") return 'Derrota a los guardianes del patio y recupera 2 escondites del tesoro de Scornfang.';
+    if (value === 'Clear the courtyard guardians to enter the Treasury.') return 'Derrota a los guardianes del patio para entrar al tesoro.';
     if (chronicleTranslations.has(value)) return chronicleTranslations.get(value);
     if (narrativeTranslations.has(value)) return narrativeTranslations.get(value);
     // Archive answers can append live, rule-derived figures to an approved
@@ -2133,6 +2207,8 @@
     paused = false,
     charge = null,
     queuedCharges = PrototypeInput.createSkillQueue(),
+    queueIdleSince = null,
+    nextCombatCheck = 0,
     chargeClockGame = null,
     gateDismissed = false,
     criticalNotices = {
@@ -2585,7 +2661,7 @@
   startupEvent('save-load-start');
   let loaded = combatDiagnosticsEnabled
     ? load('arena')
-    : (developerEnabled && load('developer')) || load(profile.activeMode);
+    : (preferDeveloper && load('developer')) || load(profile.activeMode);
   if (!loaded) {
     game =
       combatDiagnosticsEnabled ||
@@ -2644,6 +2720,7 @@
   // Navigation is runtime-only and survives manual takeover as a visible guide.
   let navigationGuide = null,
     questGuide = null,
+    companyTrailReceipt = null,
     gatheringGuideRequest = null,
     suspendedGatheringGuide = null,
     recallPractice = null;
@@ -2689,6 +2766,8 @@
       navigationArrived(guide)
     )
       return null;
+    if (guide.autopilot && game.hero.order === guide.order && guide.order.creekTurn)
+      return [guide.order.creekTurn, guide.point];
     const points =
       guide.autopilot && game.hero.order === guide.order && game.hero.path?.length
         ? game.hero.path
@@ -2704,7 +2783,7 @@
     getPixiPreset: () => pixiQuality.preset,
     getGame: () => game,
     platform,
-    chargePresentation,
+    chargePresentation: visibleChargePresentation,
     queuedChargePresentation,
     isPaused: () => paused || !focused || document.hidden,
     getGuideRoute: () =>
@@ -2743,9 +2822,12 @@
     if (typeof saved?.preset === 'boolean') pixiQuality.preset = saved.preset;
     if (typeof saved?.particles === 'boolean') pixiQuality.particles = saved.particles;
   } catch (_) {}
+  // Both world surfaces use one backing pixel per CSS pixel at full detail.
+  // Camera zoom and the browser's UI density are independent.
+  const worldDensityLimit = 1;
   const pixiMinimumScale = 0.8;
   function pixiScale() {
-    const custom = pixiResolution.selectedRatio(pixiResolutionMaximum);
+    const custom = pixiResolution.selectedRatio(worldDensityLimit);
     return pixiQuality.preset ? Math.min(custom, pixiMinimumScale) : custom;
   }
   function applyPixiQuality() {
@@ -2762,14 +2844,13 @@
   }
   const autoOptimization = PrototypeRuntime.createAutoOptimization();
   let canvasQualityBeforePixi = null;
-  let pixiResolutionMaximum = 1;
   function resolutionStatus() {
     const state = renderResolution.status();
     if (!canvasQualityBeforePixi) return state;
     return {
       ...pixiResolution.status(),
       ratio: canvas.width / Math.max(1, viewport.width),
-      maximum: pixiResolutionMaximum,
+      maximum: worldDensityLimit,
       changes: 0,
     };
   }
@@ -3377,19 +3458,8 @@
         ? Math.max(0.8, Math.min(1, innerWidth / referenceWidth, innerHeight / referenceHeight))
         : 1;
     document.body.style.setProperty?.('--phone-ui-fit', phoneUiFit.toFixed(3));
-    const maximumRatio = optimizationMode
-      ? 1
-      : Math.max(
-          1,
-          Math.min(
-            window.devicePixelRatio || 1,
-            platform.mode === 'phone' ? 1.5 : 2,
-            Math.sqrt(3000000 / (innerWidth * innerHeight)),
-          ),
-        );
-    // Pixi uses the chosen density without consuming Canvas adaptation history.
-    if (canvasQualityBeforePixi) pixiResolutionMaximum = maximumRatio;
-    else renderResolution.configure(maximumRatio);
+    // Preserve Canvas adaptation history while Pixi owns the world.
+    if (!canvasQualityBeforePixi) renderResolution.configure(worldDensityLimit);
     const chosenRatio = canvasQualityBeforePixi ? pixiScale() : renderResolution.ratio;
     // Arena only: hard-cap world pixels without saving a preference.
     const ratio = game?.s?.mode === 'arena' ? Math.min(chosenRatio, 0.5) : chosenRatio;
@@ -3498,8 +3568,8 @@
       es ? 'Tu aventura comienza' : 'Your adventure begins',
       9,
       es
-        ? 'El Señor Oscuro ha capturado a los especialistas que entrenan y equipan a los aventureros. Rescátalos para hacerte más fuerte. Habla con el capitán de Greenwood.'
-        : 'The Dark Lord has captured the specialists who train and equip adventurers. Free them to grow stronger. Speak with the Captain of Greenwood.',
+        ? 'El Señor Oscuro ha capturado a los especialistas que ayudan a los aventureros a desarrollar sus habilidades y mejorar su equipo. Rescátalos para hacerte más fuerte. Busca al capitán de Millhaven.'
+        : 'The Dark Lord has taken captive the specialists who help adventurers develop their skills and improve their equipment. Free them to grow stronger. Seek out the Captain of Millhaven.',
       undefined,
       { tutorialArrival: true },
     );
@@ -3585,7 +3655,7 @@
     townOwner = game;
     insideTown = town;
     if (entering) {
-      queuedCharges.clear();
+      clearHeroQueue();
       if (game.hero.order?.type === 'skill-approach') {
         game.hero.order = null;
         game.hero.path = [];
@@ -3624,11 +3694,10 @@
       el.classList.toggle('hud-muted', visible && !prominent);
     };
     const danger = adaptiveHudState.pressure;
-    // Heal shares the grid but has its own availability and emphasis.
     for (let slot = 1; slot <= 8; slot++)
       show('skill-' + slot, !town && introduced && !guidedRogueCharmPending(),
         danger || lesson?.control === 'skill-1');
-    show('quick-items', !town, danger || game.hero.hp < game.hero.maxHp || !!game.queuedRangerHeal());
+    if (manaEnabled) show('quick-items', !town, danger || game.hero.mp < game.hero.maxMp);
     for (const id of ['target-button', 'recall-button', 'squad-button']) {
       const target = id === 'target-button';
       const recall = id === 'recall-button';
@@ -3683,8 +3752,8 @@
       const nearby = npeNearbyHostiles();
       if (nearby.length || game.hero.class === 'rogue') markNpe('combatIntro');
       if (!nearby.length) return {
-        text: say('Find another monster to practice your skills.',
-          'Busca otro monstruo para practicar tus habilidades.'),
+        text: say('Find another monster to test your attacks against.',
+          'Busca otro monstruo contra el que usar tus ataques.'),
       };
       return {
         control: 'skill-1',
@@ -3701,7 +3770,7 @@
     }
     if (guidedSkillPractice(practice) && town) return {
       sequenceLesson: true,
-      text: say('Leave town to practice your skills.', 'Sal del pueblo para practicar tus habilidades.'),
+      text: say('Leave town and warm up.', 'Sal del pueblo a calentar un poco.'),
     };
     if (practice === 'return-captain')
       return { sequenceLesson: true,
@@ -3741,7 +3810,10 @@
         if (!npeDone('manual'))
           return {
             control: npeDone('manualInput') ? null : 'skill-1',
-            text: say(
+            text: game.hero.class === 'ranger' ? say(
+              'Your bow fires automatically. Tap Silver Thread and move away to pull. Hold and release to send your hawk.',
+              'El arco dispara solo. Toca Hilo de plata y aléjate para arrastrar al enemigo. Mantén pulsado y suelta para enviar al halcón.',
+            ) : say(
               'Basics are automatic. Use Skill 1' + key + ': tap normal, hold briefly and release for charged.',
               'Ataques básicos automáticos. Usa la habilidad 1' + key + ': pulsa normal o mantén brevemente y suelta para cargada.',
             ),
@@ -3777,8 +3849,8 @@
           ? say('Movement', 'Movimiento') + '\n' +
             (input.preferences.touchMove
               ? say(
-                  'Drag on the left to move. Or hold your destination for 0.35 seconds and lift your finger.',
-                  'Para moverte, arrastra el dedo en el lado izquierdo de la pantalla. O mantén pulsado el lugar adonde quieras ir durante 0,35 segundos y suelta.',
+                  'Drag on the left to steer. Tap a villager to walk over and talk.\nOn open ground, hold for 0.35 seconds, then release. A quick tap won’t move you.',
+                  'Arrastra el dedo en la zona izquierda para moverte. Toca a un aldeano para acercarte y hablar.\nEn terreno libre, mantén pulsado 0,35 segundos y suelta. Un toque breve no te mueve.',
                 )
               : say(
                   'Move your character by holding your finger on the bottom-left area of the screen and dragging in the desired direction.',
@@ -3792,7 +3864,10 @@
       return {
         control: phone ? 'touch-interact-button' : null,
         text: phone
-          ? say('Tap the Captain or use Interact.', 'Toca al capitán o pulsa Interactuar.')
+          ? input.preferences.touchMove
+            ? say('Tap the Captain to walk over and talk. Up close, you can also use Interact.',
+                'Toca al capitán para acercarte y hablar con él. De cerca también puedes pulsar Interactuar.')
+            : say('Walk up to the Captain and press Interact.', 'Acércate al capitán y pulsa Interactuar.')
           : say('Speak to the Captain: ', 'Habla con el capitán: ') + input.key('confirm'),
       };
     return null;
@@ -3824,10 +3899,10 @@
     if (!activePlay() || sceneTransition || game.hero.hp <= 0 || game.peace ||
         game.s.mode === 'arena' || performance.now() < criticalNotices.quietAfter ||
         criticalNotices.active.some((notice) => notice.kind === 'warning')) return null;
-    if (talentReminder() && game.hero.level === 2 && !game.tutorialSkipped() && !game.refugeThreat())
+    if (!game.guidedBarracksSite() && talentReminder() && game.hero.level === 2 && !game.tutorialSkipped() && !game.refugeThreat())
       return tr('One point raises a discipline by one rank. Open your hero panel → Talents.');
     if (barracksReadyForGuide())
-      return tr('Safe plot available. Open your hero panel → Establish Basic Barracks (FREE).');
+      return tr('Open your hero panel and choose Establish Basic Barracks.');
     return null;
   }
   function renderNpeHint(lesson) {
@@ -3839,7 +3914,14 @@
           ? ({ board: 'Visita el tablón de misiones de Millhaven.', supplies: 'Visita el puesto de suministros de Millhaven.', refuge: 'Acércate al refugio. Allí podrás descansar y recuperarte.' })[visit]
           : ({ board: 'Visit the Quest Board in Millhaven.', supplies: 'Visit Millhaven Supplies.', refuge: 'Visit the Refuge. You can rest and recover there.' })[visit] }
       : null;
-    if (tourHint) lesson = tourHint;
+    const siteLesson = activePlay() && game.guidedBarracksSite();
+    const board = game.s.quests['quest-tutorial-board'];
+    if (siteLesson && !game.atBarracksBend() && !combatLesson && !lesson?.charmLesson)
+      lesson = { sequenceLesson: true, text: tr(game.barracksDirections()) };
+    else if (!lesson && activePlay() && game.zoneId === 'vale' && npeDone('guidedSequence') &&
+        board?.active && !board.paid && !board.boardOpened && !game.tutorialSkipped())
+      lesson = { sequenceLesson: true, text: tr('Visit the Quest Board in Millhaven.') };
+    else if (tourHint) lesson = tourHint;
     else if (activePlay() && game.guidedTownTourActive() && game.tutorialStage(visit) === 'brief-barracks')
       lesson = { sequenceLesson: true, text: language === 'es' ? 'Regresa a ver al capitán.' : 'Return to the Captain.' };
     const contextual = combatLesson || lesson?.charmLesson || lesson?.sequenceLesson ||
@@ -3847,7 +3929,7 @@
     const hint = contextual ? { text: contextual } : recallPractice && activePlay()
       ? { text: language === 'es' ? 'Pulsa Reagrupar para llamar a tus compañeros.' : 'Tap Recall squad to bring your companions back.' }
       : lesson;
-    $('menu-button').classList.toggle('tutorial-highlight', (activePlay() && talentReminder()) || !!contextual &&
+    $('menu-button').classList.toggle('tutorial-highlight', (activePlay() && !siteLesson && talentReminder()) || !!contextual &&
       !['critical', 'important'].includes(host.dataset.noticeTier));
     const visible = !statusUntil && (!host.textContent || host.dataset.noticeTier === 'tutorial');
     const movementLesson = visible && hint?.movementLesson === true;
@@ -3929,8 +4011,8 @@
           'Queued skills',
           explain(
             'Queued skills',
-            'During recovery, tap to queue normal or briefly hold to queue Charged until its required timers are ready. Independent tactical forms need only their own timer. Blue numbers mean normal; gold means charged.',
-            'Durante la recuperación, toca para poner normal en cola o mantén brevemente para cargada hasta que sus recuperaciones necesarias terminen. Las formas tácticas independientes solo necesitan su propia recuperación. Azul: normal; dorado: cargada.',
+            'During recovery, tap to queue normal or briefly hold to queue Charged until its required timers are ready. Independent tactical forms need only their own timer. Blue numbers mean normal; gold means charged.\n\nAn attack without a target waits while other skills can fire. Recall keeps the queue. Menus and pauses stop the timer. Six seconds out of combat, town entry, travel to another zone, death or reload clear the queue.',
+            'Durante la recuperación, toca para poner normal en cola o mantén brevemente para cargada hasta que sus recuperaciones necesarias terminen. Las formas tácticas independientes solo necesitan su propia recuperación. Azul: normal; dorado: cargada.\n\nUn ataque sin objetivo espera mientras se ejecutan otras habilidades. Reagrupar conserva la cola. Los menús y las pausas detienen el contador. La cola se borra tras seis segundos fuera de combate, al entrar al pueblo, cambiar de zona, morir o recargar la partida.',
           ),
         ),
         action(
@@ -3940,11 +4022,11 @@
             (adaptivePhone() ? 'Touch the lower left in the field to show commands until four seconds after release. ' : '') +
             'Target: ' +
               input.key('target') +
-              '. Tap to cycle; hold to lock.\nAim: gold is clear, amber is too far, red means an obstructed shot, not Skill Block. Only a legal skill impact can show Blocked! Dodge marked attacks.',
+              '. Tap to cycle; hold to lock.\nAim: gold is clear, amber is too far, red means an obstructed shot, not Skill Block. Only a legal skill impact can show Blocked! Dodge marked attacks. When enemies overlap, a tap favors a useful target for the next queued skill. A clear tap takes priority.',
             (adaptivePhone() ? 'En el campo, toca abajo a la izquierda para ver las órdenes hasta cuatro segundos después de soltar. ' : '') +
             'Objetivo: ' +
               input.key('target') +
-              '. Toca para cambiar; mantén para fijar.\nPuntería: dorado, despejada; ámbar, lejos; rojo indica un disparo obstruido, no bloqueo de habilidades. ¡Bloqueado! solo aparece tras el impacto válido de una habilidad. Esquiva ataques marcados.',
+              '. Toca para cambiar; mantén para fijar.\nPuntería: dorado, despejada; ámbar, lejos; rojo indica un disparo obstruido, no bloqueo de habilidades. ¡Bloqueado! solo aparece tras el impacto válido de una habilidad. Esquiva ataques marcados. Si se superponen varios enemigos, el toque favorece a un objetivo útil para la siguiente habilidad en cola. Un toque preciso tiene prioridad.',
           ),
         ),
         action('Combat conditions', () => combatConditions(returnHere)),
@@ -4107,7 +4189,7 @@
           'Hold to move',
           p.touchMove,
           (enabled) => select('touchMove', enabled),
-          'Hold reachable ground for 0.35 seconds and release to walk. Tap an enemy to lock on. Hold and release to approach.',
+          'Tap a villager to approach and talk. Hold open ground for 0.35 seconds and release to walk. Tap an enemy to lock on or hold and release to approach.',
         ),
         menuControls.section('Mouse controls'),
         menuControls.toggle(
@@ -4157,11 +4239,15 @@
   function clearInput(preserveNavigation = true) {
     syncPartyChargeClock();
     if (typeof Sprint !== 'undefined') Sprint.release();
-    if (queuedCharges.size)
-      status(language === 'es' ? 'Cola de habilidades cancelada.' : 'Skill queue cancelled.');
-    queuedCharges.clear();
+    // Releasing physical buttons is distinct from discarding accepted commands.
+    for (const r of queuedCharges.values()) {
+      if (!r.input) continue;
+      syncQueuedInput(r);
+      if (!r.charged) queuedCharges.remove(r);
+      r.input = null;
+    }
     game?.cancelRangerHealRequest();
-    cancelCharge();
+    if (charge && !charge.committed && !queuedCharges.contains(charge)) cancelCharge();
     cancelTargetPress();
     keys = {};
     resetCommands();
@@ -4291,15 +4377,6 @@
         PrototypeArchive.translationNames(game, { D, R: Campaign.rules }),
       );
     }
-    if (
-      language === 'es' &&
-      typeof PrototypeArchive !== 'undefined' &&
-      (menu?.title === 'Skill Block' || value === 'Skill Block')
-    ) {
-      // The ungated quick guide shares Archive's exact technical copy.
-      const label = PrototypeArchive.translateArchiveLabel(value);
-      return label !== value ? label : PrototypeArchive.translateArchive(value);
-    }
     return tr(value);
   }
   function openMenu(title, description = '', actions = [], back = closeMenu, options = {}) {
@@ -4312,6 +4389,7 @@
     clearInput(true);
     gateDismissed = false;
     menu = { title, description, actions, back, view: options.view || 'default' };
+    syncPartyChargeClock();
     $('modal').setAttribute(
       'data-view',
       options.view ||
@@ -4648,6 +4726,7 @@
         b.setAttribute('aria-label', tr(a.label));
         const heading = document.createElement('span');
         heading.textContent = translateMenu(a.label);
+        details(heading, a);
         fileRow.append(b, heading);
         b.onclick = () => highlight();
         b.onchange = () => commit(a, b.checked);
@@ -5284,6 +5363,8 @@
     }
     rendererEvent('arrival-revealed', ticket.destination);
     cancelSceneTransition();
+    clearHeroQueue();
+    cancelCharge(false);
     clearInput();
     last = performance.now();
     frameSkip.suspend();
@@ -5309,6 +5390,8 @@
     $('scene-loading').hidden = false;
     $('scene-loading-retry').hidden = true;
     transitionLoadingText(label || destination, 'warm');
+    clearHeroQueue();
+    cancelCharge(false);
     clearInput();
     audio.setPaused(true);
     const proceed = () => {
@@ -5418,6 +5501,7 @@
     $('title-continue').hidden = !valid;
     $('title-continue').textContent = t('Continue', 'Continuar');
     $('title-new').textContent = t('New Game', 'Nueva partida');
+    $('title-developer').textContent = t('Developer Mode', 'Modo de desarrollo');
     $('title-saves').textContent = t('Saved Games', 'Partidas guardadas');
     $('title-saves').title = t('Saved Games & Backups', 'Partidas y copias de seguridad');
     $('title-settings').textContent = t('Settings', 'Ajustes');
@@ -5430,7 +5514,7 @@
       !writerGuard.canWrite() ||
       persistence.conflicted(game.s.mode) ||
       !!game.s.challenge?.gameOver;
-    for (const id of ['title-new', 'title-saves', 'title-settings', 'title-help'])
+    for (const id of ['title-new', 'title-developer', 'title-saves', 'title-settings', 'title-help'])
       $(id).disabled = startupUpdatePending || titleLoading;
     if (!titleLoading) {
       $('title-loading').hidden = true;
@@ -5447,6 +5531,8 @@
     started = false;
     updateGpuTrial(graphicsController.status());
     paused = false;
+    clearHeroQueue();
+    cancelCharge(false);
     clearInput();
     // Title stops gameplay simulation, not its own theme's audio clock.
     audio.setPaused(!focused || document.hidden);
@@ -5499,6 +5585,8 @@
     $('title-loading').textContent =
       language === 'es' ? 'Cargando…' : 'Loading…';
     refreshTitleScreen();
+    clearHeroQueue();
+    cancelCharge(false);
     clearInput();
     let campaign = game;
     let entryAudioAttempted = false;
@@ -5677,19 +5765,39 @@
         if (unlocked) updateTitleSoundtrack();
       });
   }
+  function developerMenu() {
+    if (titleLoading || startupUpdatePending || started) return;
+    if (!writerGuard.canWrite()) return savedRunConflictMenu();
+    developerEnabled = true;
+    const candidate = persistence.load('developer');
+    if (!candidate && persistence.loadFailed('developer')) return savedRunRecoveryMenu('developer');
+    if (!candidate) return chooseClass('developer', false, showTitleScreen);
+    const es = language === 'es';
+    openMenu(
+      es ? 'Modo de desarrollo' : 'Developer Mode',
+      (candidate.hero.name || heroClassLabel(candidate.hero.class)) +
+        (es ? ' · Nivel ' : ' · Level ') + candidate.hero.level,
+      [
+        action(es ? 'Continuar' : 'Continue', () => {
+          if (selectSavedMode('developer')) enterPreparedScene();
+        }),
+        action(es ? 'Nueva partida de desarrollo' : 'New Developer Mode run',
+          () => chooseClass('developer', false, developerMenu)),
+      ],
+      showTitleScreen,
+    );
+  }
   function selectSavedMode(mode) {
     if (!writerGuard.canWrite()) return savedRunConflictMenu();
     const candidate = persistence.load(mode);
-    if (!candidate) {
-      profile.activeMode = mode;
-      return savedRunRecoveryMenu();
-    }
+    if (!candidate) return savedRunRecoveryMenu(mode);
     game = activateLiveCritical(candidate);
     loaded = true;
     titleImportNotice = false;
     if (!['developer', 'arena'].includes(mode)) profile.activeMode = mode;
     persistProfile();
     showTitleScreen();
+    return true;
   }
   function titleSaveMenu() {
     const modes = [
@@ -5740,10 +5848,7 @@
             wide(
               action(
                 (es ? 'Recuperar ' : 'Recover ') + mode,
-                () => {
-                  profile.activeMode = mode;
-                  savedRunRecoveryMenu();
-                },
+                () => savedRunRecoveryMenu(mode),
                 detail(
                   'Review recovery options before replacing anything.',
                   'Revisa las opciones antes de reemplazar una partida.',
@@ -5788,10 +5893,7 @@
         wide(
           action(
             'Try recovery',
-            () => {
-              if (loaded) profile.activeMode = game.s.mode;
-              savedRunRecoveryMenu();
-            },
+            () => savedRunRecoveryMenu(loaded ? game.s.mode : profile.activeMode),
             detail(
               'Restore a local checkpoint if a campaign cannot open.',
               'Recupera un punto local si una partida no se puede abrir.',
@@ -6061,7 +6163,7 @@
       { view: 'title-help' },
     );
   }
-  function start(mode, heroClass, succession, heroName = null) {
+  function start(mode, heroClass, succession, heroName = null, skipTutorial = false) {
     if (mode === 'arena' && !combatDiagnosticsEnabled) return;
     if (mode === 'developer' && !developerEnabled) return;
     if (mode === 'nightmare' && !profile.nightmareUnlocked) return;
@@ -6072,6 +6174,7 @@
     if (mode === 'normal' || mode === 'nightmare') {
       candidate.s.discovered[npePrefix + 'enabled'] = true;
       candidate.s.discovered[npePrefix + 'guidedSequence'] = true;
+      if (skipTutorial) candidate.skipTutorial();
     }
     try {
       persistence.writeCandidate(candidate);
@@ -6095,28 +6198,30 @@
     nextStartupEntry = 'new-game';
     enterPreparedScene();
   }
-  function savedRunRecoveryMenu() {
+  function savedRunRecoveryMenu(mode) {
     openMenu(
       'Saved run could not be opened',
-      persistence.original(profile.activeMode)
+      persistence.original(mode)
         ? 'Your original save is protected. Import a backup or export the original before starting a new run.'
         : 'The main save is missing. Try a recovery checkpoint or import a backup.',
       [
-        action('Try recovery', savedRunRecoveryOptions),
+        action('Try recovery', () => savedRunRecoveryOptions(mode)),
         action(
           'Export original save',
           () =>
             exportSaveText(
-              persistence.original(profile.activeMode),
-              'Azeroth_Original_' + profile.activeMode + '.json',
+              persistence.original(mode),
+              'Azeroth_Original_' + mode + '.json',
             ),
           '',
-          !persistence.original(profile.activeMode),
+          !persistence.original(mode),
         ),
         { kind: 'file', label: 'Import save' },
-        action('Start a new Normal run', () => chooseClass('normal')),
+        mode === 'developer'
+          ? action('New Developer Mode run', () => chooseClass('developer', false, showTitleScreen))
+          : action('Start a new Normal run', () => chooseClass('normal')),
       ],
-      started ? savedRunRecoveryMenu : showTitleScreen,
+      started ? () => savedRunRecoveryMenu(mode) : showTitleScreen,
       { view: 'save-recovery' },
     );
   }
@@ -6128,10 +6233,10 @@
     const heroClass = heroClassLabel(option.heroClass);
     return tr('Level') + ' ' + option.level + ' · ' + heroClass + ' · ' + place;
   }
-  function savedRunRecoveryOptions() {
+  function savedRunRecoveryOptions(mode) {
     let options;
     try {
-      options = persistence.recoveryOptions(profile.activeMode);
+      options = persistence.recoveryOptions(mode);
     } catch (_) {
       status('Recovery failed. Your original save was kept. Export it before closing.');
       return;
@@ -6153,15 +6258,15 @@
           ) +
             ' ' +
             (index + 1),
-          () => reviewSavedRunRecovery(option),
+          () => reviewSavedRunRecovery(mode, option),
           recoverySummary(option),
         ),
       ),
-      savedRunRecoveryMenu,
+      () => savedRunRecoveryMenu(mode),
       { view: 'save-recovery-options' },
     );
   }
-  function reviewSavedRunRecovery(option) {
+  function reviewSavedRunRecovery(mode, option) {
     const date =
       option.savedAt === null
         ? tr('Date unavailable')
@@ -6180,7 +6285,7 @@
       [
         action('Recover this run', () => {
           try {
-            const candidate = persistence.recover(profile.activeMode, option.id);
+            const candidate = persistence.recover(mode, option.id);
             resumeSavedRun(candidate);
             status('Run recovered successfully.');
           } catch (_) {
@@ -6188,7 +6293,7 @@
           }
         }),
       ],
-      savedRunRecoveryOptions,
+      () => savedRunRecoveryOptions(mode),
       { view: 'save-recovery-review' },
     );
   }
@@ -6243,12 +6348,16 @@
             p.paladin.hpPerLevel +
             ' PV y +' +
             p.paladin.armorEffectivenessPerLevel.toFixed(2).replace('.', ',') +
-            ' bloqueo/armadura por nivel'
+            ' eficacia de armadura/nivel. Bloqueo de básicos: ' +
+            Math.round(p.paladin.basicBlockBase * 100) + ' % (+' +
+            Math.round(p.paladin.basicBlockPerLevelGained * 100) + ' punto por nivel ganado)'
         : 'Fortitude · +' +
             p.paladin.hpPerLevel +
             ' HP; +' +
             p.paladin.armorEffectivenessPerLevel.toFixed(2) +
-            ' block/Armor per level';
+            ' armor effectiveness/level. Basic block: ' +
+            Math.round(p.paladin.basicBlockBase * 100) + '% (+' +
+            Math.round(p.paladin.basicBlockPerLevelGained * 100) + ' point per level gained)';
     if (heroClass === 'ranger')
       return es
         ? 'Agilidad · +' +
@@ -6304,9 +6413,9 @@
       en: 'Ranger',
       es: 'Explorador',
       detail:
-        'He reads the battlefield from behind his bow, moving before enemies can close in. The Ranger sends his hawk to disrupt retreats, then heals and rallies his companions.',
+        'He reads the battlefield from behind his bow, moving before enemies can close in. The Ranger sends his hawk to intercept retreats and disrupt healers, then heals and rallies his companions.',
       detailEs:
-        'El explorador se mueve antes de que el enemigo acorte distancias. Su arco y su halcón frenan retiradas, mientras sus curaciones y arengas mantienen en pie a la compañía.',
+        'El explorador se mueve antes de que el enemigo acorte distancias. Su arco y su halcón frenan retiradas y hostigan a los sanadores, mientras sus curaciones y arengas mantienen en pie a la compañía.',
     },
     rogue: {
       en: 'Rogue',
@@ -6330,7 +6439,7 @@
     const count = Object.keys(Campaign.classes).length;
     return { 3: 'three', 4: 'four', 5: 'five' }[count] || String(count);
   }
-  function chooseClass(mode, succession) {
+  function chooseClass(mode, succession, specialBack = () => newGameMenu()) {
     if (mode === 'arena' && !combatDiagnosticsEnabled) return;
     if (mode === 'developer' && !developerEnabled) return;
     if (succession === undefined) {
@@ -6342,6 +6451,7 @@
     const say = (en, spanish) => (es ? spanish : en);
     let chosenMode = mode === 'nightmare' && !profile.nightmareUnlocked ? 'normal' : mode;
     let chosenSuccession = !special && !!succession;
+    let skipTutorial = false;
     let chosenClass = null;
     let enteredName = '';
     let field = null;
@@ -6367,7 +6477,7 @@
         )
       )
         return;
-      start(chosenMode, id, chosenSuccession, heroName);
+      start(chosenMode, id, chosenSuccession, heroName, skipTutorial);
     }
     const chosen = (entry, active) => {
       entry.uiChosen = active;
@@ -6429,26 +6539,26 @@
         );
         return special ? entry : chosen(entry, chosenClass === id);
       });
-      const begin = wide(
-        action(
-          say('Begin Adventure', 'Comenzar aventura'),
-          () => {
-            if (chosenClass) commitHero(chosenClass);
-          },
-          '',
-          !chosenClass,
-        ),
+      const begin = action(
+        say('Begin Adventure', 'Comenzar aventura'),
+        () => { if (chosenClass) commitHero(chosenClass); },
+        '',
+        !chosenClass,
       );
+      const price = Campaign.rules.balance.barracks.buildCost;
       begin.uiPrimary = true;
       openMenu(
         mode === 'arena'
           ? 'New Combat Diagnostics adventure'
           : mode === 'developer'
-            ? 'New Developer adventure'
+            ? say('New Developer adventure', 'Nueva partida de desarrollo')
             : say('Choose Hero', 'Elegir personaje'),
         mode === 'arena'
           ? 'Low-spec combat testing without the campaign. Begin with Basic Attack, learn other skills from hub instructors for free, and choose enemies with the Arena Guide.'
-          : '',
+          : mode === 'developer'
+            ? say('Test skills and summon enemies. This run has its own save.',
+                'Prueba habilidades e invoca enemigos. Esta partida se guarda por separado.')
+            : '',
         [
           ...cards,
           ...(!special
@@ -6472,6 +6582,12 @@
                   ),
                   chosenMode === 'nightmare',
                 ),
+                {
+                  ...menuControls.checkbox(say('Skip tutorial', 'Omitir tutorial'), skipTutorial,
+                    value => { skipTutorial = value; }, false),
+                  detail: say(`If skipped, your first Barracks costs ${price} crowns.`,
+                    `Si lo omites, tu primer cuartel costará ${price} coronas.`),
+                },
                 begin,
                 ...(combatDiagnosticsEnabled
                   ? [wide(action('New Combat Diagnostics run', () => chooseClass('arena', false)))]
@@ -6482,7 +6598,7 @@
               ]
             : []),
         ],
-        special ? () => newGameMenu() : newAdventureBack,
+        special ? specialBack : newAdventureBack,
         { view: 'class-select' },
       );
       field = appendNameField(enteredName);
@@ -6589,7 +6705,11 @@
         sections: [
           {
             title: es ? 'Crecimiento de clase' : 'Class growth',
-            text: classGrowthLine(h.class),
+            text: classGrowthLine(h.class) + (h.class === 'paladin'
+              ? (es ? '\nBloqueo actual de básicos cuerpo a cuerpo y a distancia: ' :
+                '\nCurrent melee and ranged basic block: ') +
+                Math.round(game.basicBlockChance(h) * 100) + (es ? ' %' : '%')
+              : ''),
           },
           { title: es ? 'Atributos actuales' : 'Current stats', rows: stats },
         ],
@@ -7422,9 +7542,11 @@
     const note = rendererFallbackMessage(graphics);
     const density = resolutionStatus().ratio.toFixed(2) + '×';
     const choices = (values) => values.map(([value, label]) => ({ value, label }));
+    // Old Native choices and Pixi Auto now have the same effect as fixed 100%.
+    // Keep the saved choice intact, including lower manual densities.
+    const requested = (pixiSettings ? pixiResolution : renderResolution).preference;
     const resolutions = [
-      ['auto', pixiSettings ? 'Device sharpness' : 'Automatic sharpness'],
-      ...(!pixiSettings ? [['native', 'Maximum sharpness']] : []),
+      ...(!pixiSettings ? [['auto', 'Automatic sharpness']] : []),
       ['100', '100% · Standard'],
       ['80', '80% · Balanced'],
       ...(!pixiSettings || pixiResolution.preference === '60' ? [['60', '60% · Performance']] : []),
@@ -7578,9 +7700,7 @@
           ]),
       performanceSelect(
         'Rendering resolution',
-        pixiSettings && pixiResolution.preference === 'native'
-          ? 'auto'
-          : (pixiSettings ? pixiResolution : renderResolution).preference,
+        requested === 'native' || (pixiSettings && requested === 'auto') ? '100' : requested,
         choices(resolutions),
         (value) => {
           if (pixiSettings) {
@@ -7955,12 +8075,15 @@
       );
       return;
     }
-    const canBuild = !game.isDungeon() && game.availableLabor().length > 0,
+    const siteLesson = game.guidedBarracksSite(),
+      awayFromSite = siteLesson && !game.atBarracksBend(),
+      ready = game.tutorialBarracksReady(),
+      canBuild = !game.isDungeon() && game.availableLabor().length > 0,
       cost = game.barracksBuildCost(),
-      costLabel = cost ? cost + ' crowns' : 'FREE';
+      costLabel = cost ? ' · ' + cost + ' crowns' : '';
     openMenu('Adventure menu', '', [
       action(
-        'Establish Basic Barracks · ' + costLabel,
+        'Establish Basic Barracks' + costLabel,
         () => {
           barracksGuideProbe = null;
           if (game.build()) closeMenu();
@@ -7971,15 +8094,19 @@
             $('modal-actions').children[0]?.classList.remove('tutorial-highlight');
           }
         },
-        !canBuild
+        awayFromSite ? game.barracksDirections() : !canBuild
           ? game.isDungeon()
             ? 'Build in the field, outside dungeons'
             : game.hero.class === 'rogue'
               ? 'An idle active Charmed companion is needed'
               : 'An idle active Soldier or Ranger is needed'
-          : 'Open ground off the road. One companion builds it. Once built: Treat wounds heals the party for 30 crowns.',
-        !canBuild || game.hero.gold < cost,
-        game.tutorialBarracksReady(),
+          : siteLesson
+            ? language === 'es'
+              ? 'Un compañero levantará el cuartel con el equipo del capitán.'
+              : 'A companion will set up the Barracks with the Captain’s gear.'
+            : 'Open ground off the road. One companion builds it. Once built: Treat wounds heals the party for 30 crowns.',
+        !canBuild || game.hero.gold < cost || (siteLesson && !ready),
+        ready,
       ),
       ...(appUpdateReady ? [action('Install available game update', updateApp)] : []),
       ...(guidedRogueCharmPending()
@@ -8292,6 +8419,16 @@
       () => appointmentMenu(n),
     );
   }
+  function afterCellarLesson() {
+    if (!game.s.quests['quest-tutorial-board']?.paid || game.tutorialSkipped() || game.peace ||
+        game.s.rescued.thorn || game.s.keys.thorn) return closeMenu();
+    const es = language === 'es';
+    openMenu('Main Story',
+      es ? 'En el diario de misiones encontrarás las misiones principales. Mira, la instructora de Millhaven, está en manos de Thornfang. Es un jefe. Explora la región y prepara a tu grupo antes de enfrentarte a él.'
+         : 'Your quest journal lists your main quests. Thornfang holds Mira, Millhaven’s instructor, captive. He’s a boss. Explore the region and prepare your party before you take him on.',
+      [action('Quest journal', () => quests(false)), action(es ? 'Seguir explorando' : 'Keep exploring', closeMenu)],
+      closeMenu);
+  }
   function finishNPCApproach() {
     const order = game.hero.order;
     if (order?.tapNPC == null || order.zone !== game.zoneId || !activePlay()) return;
@@ -8424,8 +8561,8 @@
       if (success && codexLesson)
         openMenu(
           'Critical executions',
-          'A critical execution strengthens a real attack or supported effect; it does not make a missed attack hit. The Art of Misdirection permanently increases your hero critical chance by one percentage point. The Keeper Archive explains detailed critical rules.',
-          [action('Continue', closeMenu)],
+          'A critical execution strengthens a real attack or supported effect; it does not make a missed attack hit. The Art of Misdirection permanently increases your hero critical chance by 2 percentage points, or 3 for the Rogue. The Keeper Archive explains detailed critical rules.',
+          [action('Continue', afterCellarLesson)],
           closeMenu,
         );
       return;
@@ -8452,8 +8589,12 @@
       supplier(n);
       save();
       updateHUD();
-    } else if (n.kind === 'recruiter') partyMenu();
-    else if (n.kind === 'quests') {
+    } else if (n.kind === 'recruiter') {
+      const lesson = game.s.quests['quest-barracks'];
+      const briefed = lesson?.barracksBriefed;
+      partyMenu();
+      if (!briefed && lesson?.barracksBriefed) save();
+    } else if (n.kind === 'quests') {
       if (
         game.zoneId === 'vale' &&
         n.id === 'board' &&
@@ -8588,8 +8729,18 @@
   }
   function startNavigation(destination, label, choice, purpose = null) {
     if (game.hero.order?.type !== 'move') return;
-    if (purpose === 'map' || purpose === 'map-report') game.recordBoardTutorialStep('navigationUsed');
+    if (purpose === 'map' && destination.family === 'side-vale-cellars')
+      game.recordBoardTutorialStep('navigationUsed');
     if (purpose === 'map-report') purpose = 'thorn-witness';
+    if (destination.id === 'first-company-bend' && game.zoneId === 'vale') {
+      companyTrailReceipt = { id: 'quest-barracks', campaign: game, deaths: game.s.statistics.deaths };
+      const turn = game.zone().roads?.[0]?.[2];
+      if (turn && game.hero.x < turn.x && game.clearSegment(game.hero, turn) &&
+          game.clearSegment(turn, choice.point)) {
+        game.hero.order.creekTurn = { x: turn.x, y: turn.y };
+        game.hero.path = [];
+      }
+    }
     // Only this explicitly selected map journey has automatic-travel priority.
     // A targeted but out-of-range skill must not replace it with a chase order.
     game.hero.order.navigation = true;
@@ -8847,6 +8998,23 @@
       gatheringGuideRequest = null;
       if (questGuide?.kind === 'gathering') questGuide = null;
     }
+    // Resume a walking guide, never an automatic order. Do not displace a
+    // manually chosen route or credit the later map lesson for this journey.
+    if (questGuide?.companyTrail && (game.zoneId !== 'vale' || game.tutorialSkipped() ||
+        (questGuide.id === 'quest-barracks' ? !game.guidedBarracksSite() :
+          game.s.quests['quest-tutorial-board']?.boardOpened))) questGuide = null;
+    if (!navigationGuide && !questGuide && game.zoneId === 'vale' && npeDone('guidedSequence') &&
+        !game.tutorialSkipped() && game.hero.hp > 0) {
+      const next = game.s.quests['quest-tutorial-board'];
+      const id = game.guidedBarracksSite() ? 'quest-barracks' :
+        next?.active && !next.paid && !next.boardOpened ? 'quest-tutorial-board' : null;
+      if (id && !game.s.gatheringTarget && (companyTrailReceipt?.campaign !== game ||
+          companyTrailReceipt.id !== id || companyTrailReceipt.deaths !== game.s.statistics.deaths)) {
+        companyTrailReceipt = { id, campaign: game, deaths: game.s.statistics.deaths };
+        questGuide = { ...companyTrailReceipt, companyTrail: true, hero: game.hero,
+          zone: null, route: [], next: 0 };
+      }
+    }
     if (!questGuide) return;
     if (
       questGuide.campaign !== game ||
@@ -8902,6 +9070,13 @@
     )
       return;
     const choice = measuredWaypointPath('quest', target);
+    if (choice && questGuide.companyTrail && game.zoneId === 'vale') {
+      const turn = game.zone().roads?.[0]?.[2];
+      const outbound = target.id === 'first-company-bend';
+      if (turn && (outbound ? game.hero.x < turn.x : game.hero.x > turn.x + 50) &&
+          game.clearSegment(game.hero, turn) && game.clearSegment(turn, choice.point))
+        choice.path = [{ x: turn.x, y: turn.y }, choice.point];
+    }
     questGuide.zone = game.zoneId;
     questGuide.target = { id: target.id, x: target.x, y: target.y };
     questGuide.origin = { x: game.hero.x, y: game.hero.y };
@@ -8943,7 +9118,7 @@
     closeMenu();
     if (PrototypeInput.requestMove(game, choice)) {
       startNavigation(destination, label, { point: choice, path: game.hero.path }, purpose);
-      status('Following path to ' + label + '.');
+      if (purpose !== 'first-company') status('Following path to ' + label + '.');
     } else status('Route unavailable. Try again nearby.');
   }
 
@@ -9350,9 +9525,11 @@
       for (const q of pins.get(p) || []) {
         add(card, 'h4', '', tr(q.name));
         add(card, 'p', '', tr(game.questProgress(q)));
-        button(card, '', local('Track quest', 'Seguir misión'), () =>
-          storyNavigate(p, q.name, q.id),
-        );
+        button(card, '', local('Track quest', 'Seguir misión'), () => {
+          storyNavigate(p, q.name, q.id);
+          if (route && q.kind === 'tutorial-board' && p.family === 'side-vale-cellars' &&
+              game.recordBoardTutorialStep('navigationUsed')) save();
+        });
       }
       paint();
       finishCard(markers.get(p));
@@ -9596,7 +9773,7 @@
     if (target && (!locked || game.manualHeroTargetLocked))
       markNpe(locked ? 'targetLock' : 'targetCycle');
     // Explicit selection while charging deliberately switches its aim.
-    if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = target?.id ?? null;
+    focusQueuedTargets(target?.id ?? null);
     status(target ? (locked ? 'Locked · ' : 'Target · ') + target.name : 'No target nearby.');
     updateHUD();
   }
@@ -9678,9 +9855,10 @@
     chargeableSlots = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
   const canChargeSlot = (slot) => chargeableSlots.has(slot);
   // Ranger Skill 4 charges a companion rally: no enemy aim/lock required.
-  const chargeNeedsTarget = (slot) =>
+  const chargeNeedsTarget = (slot, charged = true) =>
+    (slot === 5 && ['mage','ranger'].includes(game.hero.class) && !charged) ||
     game.hero.class === 'rogue' || [1, 2, 6, 7].includes(slot) ||
-    (slot === 8 && game.hero.class !== 'paladin') ||
+    (slot === 8 && game.hero.class !== 'paladin' && (charged || !['mage','ranger'].includes(game.hero.class))) ||
     (slot === 4 && game.hero.class !== 'ranger');
   const skillLabel = (slot) => {
     const labels = {
@@ -9699,20 +9877,20 @@
         2: 'Frost Bolt',
         3: 'Spell Interrupt',
         4: 'Arcane Fracture',
-        5: 'Force Pulse / Force Wave',
-        6: 'Magic Shot',
-        7: 'Arcane Chain / Chainstorm',
-        8: 'Astral Detonation / Arcane Cataclysm',
+        5: 'Implosion / Force Wave',
+        6: 'Earth Surge',
+        7: game.activeWaterball?.() ? 'Razor Current / Abyssal Torrent' : 'Arcane Chain / Chainstorm',
+        8: 'Waterball / Arcane Cataclysm',
       },
       ranger: {
-        1: 'Rapid Arrows / Hawk Interception',
-        2: 'Pinning Shot',
-        3: 'Self-Heal',
-        4: 'Movement Haste / Rally',
-        5: 'Arrow Volley',
-        6: 'Repelling Shot / Volley',
-        7: 'Piercing Arrow',
-        8: 'Hunters Salvo / Grand Hunt',
+        1: 'Silver Thread / Hawk Interception',
+        2: 'Shadow Pin / Arrow Volley',
+        3: 'Field Treatment / Party Heal',
+        4: 'Shadow Step / Companion Rally',
+        5: 'Heartseeker / Arrow Rain',
+        6: 'Repelling Shot / Vaulting Shot',
+        7: 'Piercing Arrow / Armorbreaker',
+        8: 'The Last Lesson / Countermand',
       },
       rogue: {
         1: 'Ding and Sting / Raise a Racket',
@@ -9735,6 +9913,78 @@
   }
   function chargeTapSeconds() {
     return PrototypeRules.chargedSkills?.tapSeconds || 0.2;
+  }
+  // Queue lifetime belongs to this session and advances only during simulation.
+  function clearHeroQueue() {
+    queuedCharges.clear();
+    if (charge?.autoRelease) cancelCharge(false);
+    queueIdleSince = null;
+    nextCombatCheck = 0;
+  }
+  function appendHeroRequest(request) {
+    if (!queuedCharges.size) {
+      queueIdleSince = null;
+      nextCombatCheck = 0;
+    }
+    return queuedCharges.append(request);
+  }
+  function queueExpired() {
+    const now = game.s.time;
+    if (now < nextCombatCheck && (queueIdleSince === null || now - queueIdleSince < 6)) return false;
+    nextCombatCheck = now + 0.1;
+    if (game.manaCombatActive()) queueIdleSince = null;
+    else queueIdleSince ??= now;
+    return queueIdleSince !== null && now - queueIdleSince >= 6 - 1e-9;
+  }
+  function heroCannotAct(request = null) {
+    const h = game.hero;
+    return h.deathRollHeld || h.keeperHeld || game.tacticalScatterState(h) ||
+      game.mageSilenceActive(h) || (request && game.concussionActive(h) && !game.skillReady(request.slot, request.charged));
+  }
+  function needsWarning(request) {
+    return request.slot === 3 && !request.charged && game.hero.class === 'mage';
+  }
+  // Keep the same id and queue position. A failed acquisition never stores
+  // prepared damage or a boss encounter receipt for a subsequent fight.
+  function waitForTarget(request) {
+    const notify = !request.waitingForTarget;
+    if (request === charge) {
+      game.clearPartyCharge(game.hero);
+      charge = null;
+    }
+    if (!request.queued) {
+      request.queued = request.autoRelease = true;
+      request.travelRevision = travelRevision;
+      request.incidentalAim = !game.selectedHeroTarget();
+      if (!appendHeroRequest(request)) {
+        status(language === 'es' ? 'Cola llena (16). Entrada rechazada.' : 'Queue full (16). Input rejected.');
+        return false;
+      }
+    }
+    request.source = 'queued';
+    request.input = request.pointerId = request.started = null;
+    request.committed = request.avBuildup = request.avRise = request.avReady = false;
+    request.waitingForTarget = true;
+    request.retryAt = game.s.time + 0.125;
+    delete request.encountersAtStart;
+    if (notify) chargeFailureStatus(request.slot, request.charged);
+    return true;
+  }
+  function manualTap(request) {
+    if (!activePlay()) return false;
+    const slot = request.slot;
+    if (npeManualCast(slot)) return true;
+    request.charged = false;
+    request.targetId = game.selectedHeroTarget()?.id ?? null;
+    if (!game.inTownProtection() && !heroCannotAct() && game.skillReady(slot, false) &&
+        (needsWarning(request) || (chargeNeedsTarget(slot, false) &&
+          !chargeTarget(slot, request.targetId, false))))
+      return waitForTarget(request);
+    chargeFailureStatus(slot, false);
+    return false;
+  }
+  function waitingForRetry(request) {
+    return request.retryAt > game.s.time + 1e-9;
   }
   function queueInputRule() {
     return PrototypeRules.chargedSkills.queueInput;
@@ -9782,6 +10032,11 @@
       if (charge === request) cancelCharge(false);
       else queuedCharges.remove(request);
       status(language === 'es' ? 'Entrada cancelada.' : 'Input cancelled.');
+    } else if (!request.charged && slot === 3 && game.hero.class === 'ranger') {
+      // Reserve immediately. A delayed generic queue item can lose to automatic triage.
+      if (charge === request) cancelCharge(false);
+      else queuedCharges.remove(request);
+      game.cast(3);
     } else if (
       !request.charged &&
       slot === 3 &&
@@ -9813,8 +10068,36 @@
   function cooldownText(seconds) {
     return (Math.ceil(Math.max(0, seconds) * 10) / 10).toFixed(1);
   }
-  function chargeTarget(slot, targetId = null, charged = true) {
-    if (!chargeNeedsTarget(slot)) return null;
+  // A fresh selection overrides stored queue aims. Do not restart a
+  // running preparation or alter its existing retargeting semantics.
+  function focusQueuedTargets(id) {
+    if (charge && chargeNeedsTarget(charge.slot, charge.charged)) {
+      charge.targetId = id;
+      charge.autoAim = false;
+    }
+    for (const request of queuedCharges.values()) {
+      if (request.started === null && chargeNeedsTarget(request.slot, request.charged)) {
+        request.targetId = id;
+        request.incidentalAim = false;
+      }
+    }
+  }
+  function nextTouchAssist() {
+    if (!queuedCharges.size || charge?.started != null) return null;
+    let next = null, soonest = Infinity;
+    // Match selectQueuedCharge: only the first request per slot competes.
+    for (const r of queuedCharges.heads()) {
+      if (r.input && !r.charged) continue;
+      const wait = Math.max(game.skillFormWait(r.slot, r.charged),
+        r.charged ? game.partyChargeRecovery(game.hero) : 0);
+      if (wait < soonest) { next = r; soonest = wait; }
+    }
+    if (!next) return null;
+    const kind = game.controlAim(next.slot, next.charged);
+    return kind ? { kind, range: game.heroSkillRange(next.slot, next.charged) } : null;
+  }
+  function chargeTarget(slot, targetId = null, charged = true, acquire = false) {
+    if (!chargeNeedsTarget(slot, charged)) return null;
     // Cross prioritizes a deliberate selection, otherwise acquires a nearby
     // visible foe. The engine can approach before spending the charged clock.
     if (charged && slot === 1 && game.hero.class === 'paladin')
@@ -9827,10 +10110,13 @@
           !game.attackResetProtected(e) &&
           // Respect the targeting system's own acquisition rules; a
           // charged release must not impose a second arbitrary distance cap.
-          game.tacticalDirectTargetable(e),
+          game.tacticalDirectTargetable(e, game.isShadowPin(slot, charged)),
       ),
       inRange = valid.filter(
-        (e) => Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range && game.line(game.hero, e),
+        (e) => Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= range &&
+          ((charged ? slot === 2 : slot === 5 || slot === 7) && game.hero.class === 'ranger'
+            ? !e.returning && e.hpTarget !== 0 && game.rangedLine(game.hero, e)
+            : (charged && (slot === 1 || slot === 8) && game.hero.class === 'ranger') || game.line(game.hero, e)),
       );
     // A chosen target remains charged even outside attack range. The hero
     // approaches only after release; charge preparation never moves him.
@@ -9845,6 +10131,11 @@
     // Respect deliberate boss locks: a live locked boss that is out of
     // reach must not redirect the attack into a nearby summon.
     if (selected && game.manualHeroTargetLocked) return null;
+    // HUD readiness checks must never score targets.
+    if (acquire) {
+      const assisted = game.chooseControlTarget(game.controlAim(slot, charged), inRange);
+      if (assisted) return assisted;
+    }
     const preferred = inRange.find((e) => e.id === game.s.heroTarget);
     return (
       preferred ||
@@ -9882,13 +10173,12 @@
     );
   }
   function chargeHealNeeded() {
-    return [game.hero, ...game.activeLivingParty()].some((u) => u.hp > 0 && u.hp < u.maxHp);
+    return game.partyHealTargets().length > 0;
   }
   function chargeRallyAvailable() {
     if (game.hero.class !== 'ranger') return false;
     const rank = game.hero.skills[3] || 1,
-      rally = PrototypeRules.heroTactics.ranger.rally,
-      radius = rally.radius + Math.floor(rank / 2) * rally.radiusStep;
+      radius = game.companionRallySpec(rank).radius;
     return game
       .activeLivingParty()
       .some(
@@ -9927,11 +10217,16 @@
     charge.started = game.partyChargeState(game.hero).started;
     // Record which protected encounters were active at the instant charging began.
     charge.encountersAtStart = game.chargedEncounterSnapshot();
-    if (chargeNeedsTarget(charge.slot))
-      charge.targetId =
-        (charge.queued
-          ? chargeTarget(charge.slot, charge.targetId)
-          : npeFirstTarget(charge.slot) || chargedPreviewTarget())?.id ?? null;
+    if (chargeNeedsTarget(charge.slot)) {
+      const lesson = !charge.queued && npeFirstTarget(charge.slot);
+      // A short tap also starts this clock. Do not score its charged
+      // alternative until a charged release is actually requested.
+      charge.autoAim = !!game.controlAim(charge.slot, true) && !lesson &&
+        (charge.targetId == null || charge.incidentalAim) && !game.selectedHeroTarget();
+      charge.targetId = (charge.queued
+        ? chargeTarget(charge.slot, charge.targetId)
+        : lesson || chargedPreviewTarget())?.id ?? null;
+    }
     return true;
   }
   function syncChargeReady() {
@@ -9942,17 +10237,20 @@
       charge.zone !== game.zoneId ||
       charge.deaths !== game.s.statistics.deaths ||
       game.hero.hp <= 0 ||
-      game.hero.deathRollHeld ||
-      game.hero.keeperHeld ||
-      game._tacticalScatter?.has('hero') ||
       (charge.started !== null && !game.partyChargeState(game.hero))
     ) {
       cancelCharge();
       return false;
     }
     if (charge.started !== null || !activePlay()) return false;
+    if (charge.autoRelease && (heroCannotAct(charge) || waitingForRetry(charge))) return false;
     if (charge.autoRelease && game.hero.order?.type === 'skill-approach') return false;
     if (charge.autoRelease && (!queuedInputReady(charge) || !charge.charged)) return false;
+    if (charge.autoRelease && game.skillReady(charge.slot, true) &&
+        chargeNeedsTarget(charge.slot, true) && !queuedTargetAllowed(charge, chargeTarget(charge.slot, charge.targetId))) {
+      waitForTarget(charge);
+      return false;
+    }
     if (
       game.skillReady(charge.slot, true) &&
       game.partyChargeRecovery(game.hero) <= 0
@@ -9976,6 +10274,17 @@
         color: request.charged ? '#f6d77a' : '#9dc6dd',
       };
     });
+  }
+  // Preparation starts on contact. Only show it once the player selects Charged.
+  // Queued holds already met the threshold before their preparation began.
+  function visibleChargePresentation() {
+    const state = chargePresentation();
+    if (!state || state.waiting) return null;
+    if (charge.autoRelease) return charge.charged ? state : null;
+    return state.elapsed + 1e-9 >= queueInputRule().holdSeconds ? state : null;
+  }
+  function waitingForCountermandHawk(slot) {
+    return slot === 8 && game.hero.class === 'ranger' && game.hawkAway();
   }
   function chargePresentation() {
     if (!charge) return null;
@@ -10024,7 +10333,7 @@
       };
     const elapsed = Math.max(0, game.partyChargeNow() - charge.started),
       progress = Math.min(1, (elapsed + 1e-9) / chargeSeconds());
-    if (progress < 1)
+    if (progress < 1 || waitingForCountermandHawk(charge.slot))
       return {
         slot: charge.slot,
         state: 'charging',
@@ -10126,8 +10435,8 @@
       queuedCharges.has(slot) ||
       charge?.slot === slot ||
       charge?.committed ||
-      game.hero.cd[slot - 1] > 0 ||
-      (game.hero.chargedCd?.[slot - 1] || 0) > 0 ||
+      !game.skillReady(slot, false) ||
+      !game.skillReady(slot, true) ||
       game.partyChargeRecovery(game.hero) > 0;
     if (queued && queuedCharges.size >= queuedCharges.capacity) {
       status(
@@ -10161,11 +10470,13 @@
       request.waitedCharged = pending || !game.skillReady(slot, true) ||
         game.partyChargeRecovery(game.hero) > 0;
       request.travelRevision = travelRevision;
+      const manual = game.selectedHeroTarget();
       request.targetId = chargeTarget(slot, null, false)?.id ?? null;
+      request.incidentalAim = !manual;
       request.source = 'queued';
       request.pointerId = null;
       beginQueuedInput(request, source, pointerId);
-      queuedCharges.append(request);
+      appendHeroRequest(request);
       if (!charge) charge = request;
     } else {
       charge = request;
@@ -10185,7 +10496,11 @@
       manaStatus('Need ' + cost + ' MP.');
       return;
     }
-    if (chargeNeedsTarget(slot)) {
+    if (slot === 5 && charged && game.hero.class === 'ranger') {
+      status('No enemies in Arrow Rain range.');
+      return;
+    }
+    if (chargeNeedsTarget(slot, charged)) {
       status('No target in range.');
       return;
     }
@@ -10229,7 +10544,7 @@
   }
   function observeChargeFeedback() {
     if (!charge || charge.started === null) return;
-    const state = chargePresentation();
+    const state = visibleChargePresentation();
     if (!state || !charge || state.state === 'interrupted') return;
     // Quiet taps do not trigger charging sounds. The input thresholds stay authoritative.
     if (!charge.avBuildup && state.elapsed >= chargeTapSeconds()) {
@@ -10267,10 +10582,10 @@
           game.skillFormWait(slot, true),
           game.partyChargeRecovery(game.hero),
         );
+      const request = charge;
       cancelCharge();
       if (quickTap) {
-        const cast = activePlay() && npeManualCast(slot);
-        if (!cast && activePlay()) chargeFailureStatus(slot, false);
+        const cast = manualTap(request);
         updateHUD();
         return cast;
       }
@@ -10283,7 +10598,7 @@
       wasQueued = charge.queued,
       targetId = charge.targetId,
       encountersAtStart = charge.encountersAtStart;
-    if (game.concussionActive(game.hero) && !interrupted && held + 1e-9 >= chargeSeconds()) {
+    if ((!game.skillReady(slot, true) && game.concussionActive(game.hero) || waitingForCountermandHawk(slot)) && !interrupted && held + 1e-9 >= chargeSeconds()) {
       if (!automatic) { charge.committed = true; charge.source = 'committed'; charge.pointerId = null; updateHUD(); }
       return !automatic;
     }
@@ -10305,17 +10620,22 @@
         return true;
       }
       const quickTap = !wasQueued && held + 1e-9 < chargeTapSeconds();
+      const request = charge;
       cancelCharge();
       if (!quickTap) {
         updateHUD();
         return false;
       }
-      const cast = activePlay() && npeManualCast(slot);
-      if (!cast && activePlay()) chargeFailureStatus(slot, false);
+      const cast = manualTap(request);
       updateHUD();
       return cast;
     }
     const state = chargePresentation();
+    if (!interrupted && state?.state === 'no-target' && !game.inTownProtection()) {
+      const kept = waitForTarget(charge);
+      updateHUD();
+      return kept;
+    }
     if (interrupted || !state?.ready) {
       cancelCharge();
       if (interrupted) status('Charged skill interrupted by damage.');
@@ -10324,7 +10644,18 @@
       return false;
     }
     // Resolve the aim after full preparation for both manual and queued releases.
-    const releaseTarget = chargeNeedsTarget(slot) ? chargeTarget(slot, targetId) : null;
+    const releaseTarget = chargeNeedsTarget(slot)
+      ? (charge.autoAim ? chargeTarget(slot, null, true, true) : null) || chargeTarget(slot, targetId)
+      : null;
+    if (wasQueued) {
+      // Check the actual release choice, not the earlier preview. Never
+      // authorize an automatic pursuit over a newer movement command.
+      if (!queuedTargetAllowed(charge, releaseTarget)) {
+        waitForTarget(charge);
+        return;
+      }
+      creditQueuedLesson(charge);
+    }
     const failedRelease = {
       type: 'heroCharge',
       actor: 'hero',
@@ -10355,6 +10686,7 @@
     return cast;
   }
   function selectQueuedCharge() {
+    if (!queuedCharges.size) return;
     let invalidated = false;
     for (const request of queuedCharges.values())
       if (
@@ -10364,10 +10696,7 @@
         request.deaths !== game.s.statistics.deaths ||
         game.hero.hp <= 0 ||
         game.peace ||
-        !game.hero.skills[request.slot - 1] ||
-        game.hero.deathRollHeld ||
-        game.hero.keeperHeld ||
-        game._tacticalScatter?.has('hero')
+        !game.hero.skills[request.slot - 1]
       ) {
         queuedCharges.remove(request);
         invalidated = true;
@@ -10375,6 +10704,12 @@
     if (invalidated)
       status(language === 'es' ? 'Cola de habilidades cancelada.' : 'Skill queue cancelled.');
     if (charge?.autoRelease && !queuedCharges.contains(charge)) cancelCharge(false);
+    if (!queuedCharges.size) return;
+    if (queueExpired()) {
+      clearHeroQueue();
+      return;
+    }
+    if (heroCannotAct()) return;
     // A manual cast or a running charge keeps its normal preparation. Other
     // skills retain independent requests and wait for their own cooldown.
     if (charge && (!charge.autoRelease || charge.started !== null)) return;
@@ -10382,7 +10717,7 @@
       .heads()
       .find(
         (request) =>
-          queuedInputReady(request) &&
+          !waitingForRetry(request) && queuedInputReady(request) &&
           game.skillReady(request.slot, request.charged) &&
           (!request.charged || game.partyChargeRecovery(game.hero) <= 0),
       );
@@ -10390,13 +10725,14 @@
     else if (!charge) charge = queuedCharges.values().next().value || null;
   }
   function queuedTargetAllowed(request, target) {
-    if (!chargeNeedsTarget(request.slot)) return true;
+    if (!chargeNeedsTarget(request.slot, request.charged)) return true;
     if (!target || target.returning) return false;
     const cross = request.charged && request.slot === 1 && game.hero.class === 'paladin';
     const range = game.heroSkillRange(request.slot, request.charged);
     if (cross ? game.radiantCrossCanHit(target) :
         Math.hypot(target.x - game.hero.x, target.y - game.hero.y) <= range &&
-        game.line(game.hero, target)) return true;
+        ((request.charged && (request.slot === 1 || request.slot === 8) && game.hero.class === 'ranger') ||
+          game.line(game.hero, target))) return true;
     // A later movement command overrides a stored approach, including a
     // retreat that ended while this request was still cooling down.
     return request.travelRevision === travelRevision &&
@@ -10405,34 +10741,38 @@
       (target.id === request.targetId || target.id === game.selectedHeroTarget()?.id);
   }
   function releaseCommittedCharge() {
-    if (!charge?.committed || !activePlay() || game.concussionActive(game.hero)) return;
+    if (!charge?.committed || !activePlay() || heroCannotAct(charge)) return;
     const state = chargePresentation();
     if (!charge || !state || state.state === 'waiting' || state.state === 'charging') return;
     releaseCharge(charge.slot, charge.source, true);
   }
   function releaseQueuedCharge() {
-    if (!charge?.autoRelease || !activePlay() || game.concussionActive(game.hero) || game.hero.order?.type === 'skill-approach') return;
+    if (!charge?.autoRelease || !activePlay() || waitingForRetry(charge) ||
+        heroCannotAct(charge) || game.hero.order?.type === 'skill-approach') return;
     syncQueuedInput(charge);
     if (!charge.charged) {
-      if (!queuedInputReady(charge) || game.hero.cd[charge.slot - 1] > 0) return;
+      if (!queuedInputReady(charge) || !game.skillReady(charge.slot, false)) return;
       creditQueuedLesson(charge);
-      const slot = charge.slot, target = chargeTarget(slot, charge.targetId, false);
-      const allowed = queuedTargetAllowed(charge, target);
+      const slot = charge.slot;
+      const autoAim = charge.incidentalAim && game.controlAim(slot, false);
+      const target = chargeTarget(slot, autoAim ? null : charge.targetId, false, true);
+      if (!queuedTargetAllowed(charge, target)) {
+        waitForTarget(charge);
+        return;
+      }
+      const cast = game.cast(slot, target?.id, false, null, false, true);
+      if (!cast && needsWarning(charge)) {
+        waitForTarget(charge);
+        return;
+      }
       cancelCharge(false);
-      if (!allowed) status('Target lost. Move closer.');
-      else if (!game.cast(slot, target?.id, false, null, false, true)) chargeFailureStatus(slot, false);
+      if (!cast) chargeFailureStatus(slot, false);
       updateHUD();
       return;
     }
     if (!game.skillReady(charge.slot, true)) return;
     const state = chargePresentation();
     if (!charge || !state || state.state === 'waiting' || state.state === 'charging') return;
-    if (state.ready && !queuedTargetAllowed(charge, chargeTarget(charge.slot, charge.targetId))) {
-      cancelCharge();
-      status('Target lost. Move closer.');
-      return;
-    }
-    if (state.ready) creditQueuedLesson(charge);
     releaseCharge(charge.slot, charge.source, true);
   }
   function cancelCharge(feedback = true, preserveQueued = false) {
@@ -10451,7 +10791,6 @@
       if (preserveQueued) {
         charge.started = null;
         charge.avBuildup = charge.avRise = charge.avReady = false;
-        charge.targetId = null;
         delete charge.encountersAtStart;
       } else queuedCharges.remove(charge);
     }
@@ -10503,24 +10842,18 @@
       save();
     }
   }
-  const quickItems = document.createElement('div');
-  quickItems.id = 'quick-items';
-  for (const [type, label, key] of manaEnabled
-    ? [
-        ['health', 'Heal', 'H'],
-        ['mana', 'Mana Regen', 'M'],
-      ]
-    : [['health', 'Heal', 'H']]) {
+  // No empty support row. The last learned skill row rests on the safe edge.
+  if (manaEnabled) {
+    const quickItems = document.createElement('div');
+    quickItems.id = 'quick-items';
     const b = document.createElement('button');
-    b.id = type + '-potion';
+    b.id = 'mana-potion';
     b.className = 'potion-button';
-    b.setAttribute('aria-label', (type === 'health' ? 'Command ' : 'Command Ranger ') + label);
-    b.onclick = (e) => {
-      useRangerSupport(type);
-    };
+    b.setAttribute('aria-label', tr('Command Ranger Mana Regen'));
+    b.onclick = () => useRangerSupport('mana');
     quickItems.append(b);
+    $('skills').append(quickItems);
   }
-  $('skills').append(quickItems);
   addEventListener('keydown', (e) => {
     if (
       e.ctrlKey ||
@@ -10822,7 +11155,7 @@
     const viewport = { width: window.innerWidth, height: window.innerHeight };
     const canSteer = floating && pointer === null;
     const inZone = canSteer && PrototypeInput.floatingJoystickZone(start, viewport);
-    const actor = touch && input.preferences.touchMove ? renderer.touchActor(start.x, start.y) : null;
+    const actor = touch && input.preferences.touchMove ? renderer.touchActor(start.x, start.y, nextTouchAssist()) : null;
     if (inZone) {
       // Only a stationary release can commit a world command. A drag wins
       // even when the thumb paused for the entire hold interval first.
@@ -10910,7 +11243,7 @@
       const enemy = game.zone().enemies.find(e => e.id === tap.actor.id);
       if (game.lockTappedEnemy(enemy, { approach: held && !selectionOnly })) {
         markNpe('targetLock');
-        if (charge && chargeNeedsTarget(charge.slot)) charge.targetId = enemy.id;
+        focusQueuedTargets(enemy.id);
         status('Locked · ' + enemy.name);
         updateHUD();
       } else status('No target nearby.');
@@ -11588,8 +11921,8 @@
       '">' +
       Math.floor(h.gold).toLocaleString(language === 'es' ? 'es-ES' : 'en-US') +
       '</span></span><i style="--fill:' +
-      hp +
-      '%"></i>' +
+      hp + '%;--safe:' + (100 * game.targetHp(h) / h.maxHp) +
+      '%;--pending:' + (h.hpTarget === 0 ? '#e45b52' : '#efb447') + '"></i>' +
       (lowHP
         ? '<small class="hud-low-health" aria-label="' +
           (language === 'es' ? 'Salud baja' : 'Low health') +
@@ -11633,8 +11966,12 @@
         '">❄ ' +
         (language === 'es' ? 'LENTO' : 'SLOW') +
         ' · ' +
-        h.slow.toFixed(1) +
+        '×' + (h.slowStacks || 1) + ' · ' + h.slow.toFixed(1) +
         's</span>';
+    if (h.dizzy > 0)
+      heroMarkup += '<span class="hero-ailment hero-dizzy" role="status">🌀 ' +
+        (language === 'es' ? 'MAREO' : 'DIZZY') + ' ×' + (h.dizzyStacks || 1) +
+        ' · ' + h.dizzy.toFixed(1) + 's</span>';
     setMarkup('hero-stats', heroMarkup);
     if (
       statusUntil &&
@@ -11647,84 +11984,23 @@
       $('status').textContent = '';
       statusUntil = 0;
     }
-    const rangers = game.activeLivingParty().filter((u) => u.type === 'archer' && !u.charmOrigin);
-    const healers = game.healCompanionCasters();
-    $('quick-items').classList.toggle('has-rangers', healers.length > 0 || rangers.length > 0);
-    for (const [type, label, key, cdKey, threshold] of manaEnabled
-      ? [
-          ['health', 'Heal', input.key('heal'), 'healCd', 50],
-          ['mana', 'Mana Regen', input.key('mana'), 'manaCd', 35],
-        ]
-      : [['health', 'Heal', input.key('heal'), 'healCd', 50]]) {
-      const b = $(type + '-potion'),
-        queuedHeal = type === 'health' ? game.queuedRangerHeal() : null,
-        casters = type === 'health' ? healers : rangers,
-        ready = (
-          type === 'health' ? game.availablePartyHealers() : game.availableRangers(type)
-        ).filter((u) => !game.mageSilenceActive(u)).length,
-        full =
-          type === 'health'
-            ? [h, ...game.activeLivingParty()].every((u) => u.hp >= u.maxHp)
-            : h.mp >= h.maxMp,
-        next = casters.length
-          ? Math.min(
-              ...casters.map((u) =>
-                type === 'health' ? game.companionHealCooldown(u) : u[cdKey] || 0,
-              ),
-            )
-          : 0;
-      const recovering = type === 'mana' && game.hasSupportEffect(h, 'mana');
-      const canQueueHeal =
-        type === 'health' && casters.some((u) => game.companionHealCooldown(u) > 0);
-      b.disabled =
-        !casters.length ||
-        (!ready && !canQueueHeal && !queuedHeal) ||
-        (full && !canQueueHeal && !queuedHeal) ||
-        recovering;
-      b.classList.toggle('support-queued', !!queuedHeal);
-      b.setAttribute(
-        'aria-label',
-        tr((type === 'health' ? 'Command ' : 'Command Ranger ') + label) +
-          (queuedHeal
-            ? language === 'es'
-              ? ' · Curación del personaje en cola'
-              : ' · Hero heal queued'
-            : ''),
-      );
-      b.hidden = platform.mode === 'phone' && !casters.length;
-      setMarkup(
-        type + '-potion',
-        tr(label) +
-          '<small><span class="key-hint">' +
-          key +
-          ' · </span>' +
-          (queuedHeal
-            ? (language === 'es' ? 'COLA ' : 'QUEUED ') +
-              (queuedHeal.cooldown > 0
-                ? cooldownText(queuedHeal.cooldown) + 's'
-                : language === 'es'
-                  ? 'esperando'
-                  : 'waiting')
-            : recovering
-              ? 'Restoring'
-              : ready
-                ? ready + (language === 'es' ? (ready === 1 ? ' listo' : ' listos') : ' ready')
-                : casters.length
-                  ? next.toFixed(1) + 's'
-                  : type === 'health'
-                    ? 'Need healer'
-                    : 'Need Ranger') +
-          '</small>',
-      );
-      b.title =
-        (type === 'health' ? 'Companion ' : 'Ranger ') +
-        label +
-        ' · ' +
-        (type === 'health'
-          ? (language === 'es'
-            ? 'restaura ' + game.rangerSupportAmount(type) + ' HP en 5s · urgencia primero · personaje <70%, compañeros <60% · máximo 2 curaciones si falta cobertura · recarga individual · toca durante recarga para poner en cola una Curación del personaje'
-            : 'restores ' + game.rangerSupportAmount(type) + ' HP over 5s · critical injuries first · hero <70%, companions <60% · up to 2 Heals if under-covered · individual cooldown · tap during cooldown to queue hero Heal')
-          : 'restores ' + game.rangerSupportAmount(type) + ' MP to the hero over five seconds · auto at ' + threshold + '% or less');
+    if (manaEnabled) {
+      const rangers = game.activeLivingParty().filter((u) => u.type === 'archer' && !u.charmOrigin),
+        ready = game.availableRangers('mana').filter((u) => !game.mageSilenceActive(u)).length,
+        recovering = game.hasSupportEffect(h, 'mana'),
+        b = $('mana-potion');
+      $('quick-items').classList.toggle('has-rangers', rangers.length > 0);
+      b.hidden = platform.mode === 'phone' && !rangers.length;
+      b.disabled = !ready || h.mp >= h.maxMp || recovering;
+      b.setAttribute('aria-label', tr('Command Ranger Mana Regen'));
+      const availability = recovering ? 'Restoring'
+        : ready ? ready + (language === 'es' ? (ready === 1 ? ' listo' : ' listos') : ' ready')
+        : rangers.length ? Math.min(...rangers.map(u => u.manaCd || 0)).toFixed(1) + 's'
+        : 'Need Ranger';
+      setMarkup('mana-potion', tr('Mana Regen') + '<small><span class="key-hint">' +
+        input.key('mana') + ' · </span>' + availability + '</small>');
+      b.title = 'Ranger Mana Regen · restores ' + game.rangerSupportAmount('mana') +
+        ' MP to the hero over five seconds · auto at 35% or less';
     }
     const remaining = Campaign.dungeonIds.filter((id) => !game.s.true[id]),
       liveFieldTrue = game
@@ -11786,7 +12062,7 @@
         rank = h.skills[i],
         backlog = queuedCharges.forSlot(slot),
         queuedRequest = backlog[0],
-        cast = charge?.slot === slot ? chargePresentation() : null,
+        cast = charge?.slot === slot ? visibleChargePresentation() : null,
         charging = !!cast;
       for (const request of backlog) syncQueuedInput(request);
       const backlogLabel = backlog
@@ -11795,11 +12071,11 @@
       b.disabled = false;
       b.classList.toggle('locked', !rank || b.disabled);
       b.classList.toggle('charging', charging);
-      b.classList.toggle('skill-ready', !!rank && h.cd[i] <= 0 && !charging && !queuedRequest);
+      b.classList.toggle('skill-ready', !!rank && game.skillReady(slot, false) && !charging && !queuedRequest);
       b.classList.toggle('skill-queued', !!queuedRequest);
       b.dataset.queuedForm = queuedRequest ? (queuedRequest.charged ? 'charged' : 'normal') : '';
       const revealed = game.skillRevealed(slot),
-        normalWait = h.cd[i] || 0,
+        normalWait = game.skillFormWait(slot, false),
         chargedWait = game.skillFormWait(slot, true),
         chargeTip = canChargeSlot(slot)
           ? (language === 'es' ? ' · Pulsa menos de ' : ' · Tap under ') +
@@ -11826,36 +12102,84 @@
               : language === 'es'
                 ? 'lista'
                 : 'ready') +
-            (language === 'es'
+            (slot === 3 && h.class === 'ranger'
+              ? (language === 'es' ? ' · Toca para reservar tu cura o mantén para curar al grupo'
+                : ' · Tap to reserve care for yourself or hold to heal the party')
+              : language === 'es'
               ? ' · Toca para poner normal en cola; mantén brevemente para cargada'
               : ' · During cooldown: tap queues normal; briefly hold queues charged') +
             (manaEnabled
-              ? ' · Charged cost ' + chargedManaPercent(slot) + '% max MP'
-              : ' · charged cooldown ' + game.skillCooldown(slot, true).toFixed(1) + 's')
+              ? (language === 'es' ? ' · Coste de la cargada ' : ' · Charged cost ') + chargedManaPercent(slot) + (language === 'es' ? '% de PM máximos' : '% max MP')
+              : (language === 'es' ? ' · Recuperación de la cargada ' : ' · charged cooldown ') + game.skillCooldown(slot, true).toFixed(1) + 's')
           : '';
       b.title =
-        (revealed ? skillLabel(slot) : 'Undiscovered skill') +
-        (b.disabled ? ' · Disabled in Developer Mode' : '') +
-        (rank ? ' · Rank ' + rank : ' · Not learned') +
+        (revealed ? skillLabel(slot) : language === 'es' ? 'Habilidad sin descubrir' : 'Undiscovered skill') +
+        (b.disabled ? (language === 'es' ? ' · Desactivada en modo desarrollador' : ' · Disabled in Developer Mode') : '') +
+        (rank ? (language === 'es' ? ' · Rango ' : ' · Rank ') + rank : language === 'es' ? ' · Sin aprender' : ' · Not learned') +
         chargeTip +
         (slot === 1
-          ? ' · Same-target combo: 100% → 110% → 120% · third hit adds 55% frontal splash'
+          ? h.class === 'ranger'
+            ? language === 'es'
+              ? ' · Mismo objetivo: 100% → 110% → 120% · Disparo resonante: 55% a otros enemigos alrededor del impacto'
+              : ' · Same target: 100% → 110% → 120% · Resonant Shot: 55% to other enemies around the impact'
+            : ' · Same-target combo: 100% → 110% → 120% · third hit adds 55% frontal splash'
           : '') +
         (i === 0 && PrototypeRules.movementBasicClasses[h.class]
           ? language === 'es'
             ? ' · Los ataques automáticos continúan durante la carga si el combate lo permite'
             : ' · Automatic basics continue during charge when combat allows'
           : '') +
-        (slot === 2 ? ' · Charged target locks when charging begins' : '') +
+        (slot === 2 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Descarga de flechas: fija el objetivo al iniciar la carga y reparte hasta ' +
+              game.arrowVolleySpec(rank).arrows + ' flechas al soltar. Máximo de tres por enemigo.'
+            : ' · Arrow Volley locks the target at charge start and distributes up to ' +
+              game.arrowVolleySpec(rank).arrows + ' arrows at release. Three per enemy at most.'
+          : slot === 2 ? ' · Charged target locks when charging begins' : '') +
+        (slot === 4 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Deja un señuelo o mantén pulsado para que tus compañeros sigan a tu objetivo actual.'
+            : ' · Leave a decoy or hold to direct companions to your current target.'
+          : '') +
+        (slot === 5 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Lluvia de flechas supera obstáculos y alcanza hasta a ' + game.arrowRainSpec(rank).targets +
+              ' enemigos a tu alrededor. Puedes moverte tras disparar.'
+            : ' · Arrow Rain clears obstacles and strikes up to ' + game.arrowRainSpec(rank).targets +
+              ' enemies around you. Move freely after release.'
+          : '') +
+        (slot === 6 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Salta hasta ' + game.vaultDistance(rank) + ' hacia atrás. Al caer se rompen todos los hilos.'
+            : ' · Leap back up to ' + game.vaultDistance(rank) + '. All threads snap on landing.'
+          : '') +
+        (slot === 7 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? ' · Toca para atravesar hasta ' + game.piercingArrowTargets(rank) +
+              ' enemigos en línea. Cada impacto posterior conserva el 70 % del daño anterior. Un bloqueo detiene la flecha y deja pasar el 25 % del daño de ese impacto. Mantén para usar Rompearmaduras. −' +
+              game.armorbreakerSpec(rank).percent + ' % durante ' + game.armorbreakerSpec(rank).duration + ' s.'
+            : ' · Tap to pierce up to ' + game.piercingArrowTargets(rank) +
+              ' enemies in line. Each later hit retains 70% damage. A block stops the arrow and lets 25% of that hit through. Hold for Armorbreaker. −' +
+              game.armorbreakerSpec(rank).percent + '% armor for ' + game.armorbreakerSpec(rank).duration + ' s.'
+          : '') +
+        (slot === 3 && h.class === 'ranger' && rank
+          ? language === 'es'
+            ? (game._reserveRangerHeal ? ' · Próxima cura reservada' : ' · Toca para reservarte la próxima cura')
+            : (game._reserveRangerHeal ? ' · Next treatment reserved for you' : ' · Tap to reserve your next treatment')
+          : '') +
+        (slot === 8 && h.class === 'ranger' && rank
+          ? language === 'es' ? ' · Mando y rescate en un radio de 600. Mantén para Contraorden.'
+            : ' · Command and rescue within 600. Hold for Countermand.'
+          : '') +
         (backlogLabel ? ' · ' + backlogLabel : '') +
-        (language === 'es' ? ' · Abrir el menú o entrar al pueblo cancela la cola'
-          : ' · Opening the menu or entering town clears the queue');
+        (language === 'es' ? ' · La cola espera al objetivo. Se borra al entrar al pueblo o tras 6 s fuera de combate.'
+          : ' · The queue waits for targets. Town entry or 6s out of combat clears it.');
       b.setAttribute(
         'aria-label',
         (language === 'es' ? 'Habilidad ' : 'Skill ') +
           slot +
           ' ' +
-          (revealed ? skillLabel(slot) : 'Undiscovered') +
+          (revealed ? skillLabel(slot) : language === 'es' ? 'Sin descubrir' : 'Undiscovered') +
           (canChargeSlot(slot)
             ? (language === 'es'
                 ? ' · Toca para normal; mantén brevemente y suelta para cargada'
@@ -11880,10 +12204,12 @@
           {
             paladin: { 2: 'SUN', 3: 'SHLD', 4: 'JUDGE' },
             mage: { 2: 'FROST', 3: 'STOP', 4: 'ARC' },
-            ranger: { 2: 'PIN', 3: 'HEAL', 4: 'HASTE' },
+            ranger: language === 'es'
+              ? { 1: 'HILO', 2: 'FIJA', 3: 'CURA', 4: 'PASO', 5: 'TIRO', 6: 'ALEJA', 7: 'PERF', 8: 'FINAL' }
+              : { 1: 'BIND', 2: 'PIN', 3: 'HEAL', 4: 'STEP', 5: 'SHOT', 6: 'PUSH', 7: 'PIERCE', 8: 'FINAL' },
           }[h.class]?.[slot] || icons[i];
       b.querySelector('small').textContent = b.disabled
-        ? 'OFF'
+        ? (language === 'es' ? 'DES.' : 'OFF')
         : charging
           ? cast.state === 'waiting'
             ? queuedSkillLabel(queuedRequest).replace(' ', '\n') +
@@ -11891,20 +12217,20 @@
               cooldownText(cast.cooldown) +
               's'
             : cast.state === 'interrupted'
-              ? 'BROKEN'
+              ? (language === 'es' ? 'INTERR.' : 'BROKEN')
               : cast.state === 'charging'
                 ? (queuedRequest ? (language === 'es' ? 'CARGADA\n' : 'CHARGED\n') : '') +
                   Math.min(99, Math.round(cast.progress * 100)) +
                   '%'
                 : cast.state === 'need-mp'
-                  ? 'NEED MP'
+                  ? (language === 'es' ? 'FALTA PM' : 'NEED MP')
                   : cast.state === 'no-target'
-                    ? 'NO TARGET'
+                    ? (language === 'es' ? 'SIN OBJ.' : 'NO TARGET')
                     : cast.state === 'no-heal'
-                      ? 'NO HEAL'
+                      ? (language === 'es' ? 'SIN CURA' : 'NO HEAL')
                       : cast.state === 'no-allies'
-                        ? 'NO ALLIES'
-                        : 'CHARGED'
+                        ? (language === 'es' ? 'SIN ALIADOS' : 'NO ALLIES')
+                        : (language === 'es' ? 'CARGADA' : 'CHARGED')
           : queuedCharges.has(slot)
             ? queuedSkillLabel(queuedRequest).replace(' ', '\n') +
               ' ' +
@@ -11913,7 +12239,7 @@
             : slot === 3 && h.class === 'paladin' && h.shieldStance > 0
               ? 'SHIELD ' + cooldownText(h.shieldStance)
               : !rank
-                ? 'Locked'
+                ? (language === 'es' ? 'Bloq.' : 'Locked')
                 : h.cd[i] > 0
                   ? cooldownText(h.cd[i]) + (game.independentSkillForms(slot) && chargedWait <= 0 ? ' C✓' : '')
                   : chargedWait > 0
@@ -12734,6 +13060,7 @@
   document.body.append(languageWelcome);
   $('title-continue').onclick = enterPreparedScene;
   $('title-new').onclick = newGameMenu;
+  $('title-developer').onclick = developerMenu;
   $('title-saves').onclick = titleSaveMenu;
   $('title-settings').onclick = systemMenu;
   $('title-help').onclick = titleHelpMenu;
@@ -12767,7 +13094,7 @@
         profile = persistence.loadProfile(profile);
         let refreshed = combatDiagnosticsEnabled
           ? persistence.load('arena')
-          : (developerEnabled && persistence.load('developer')) ||
+          : ((preferDeveloper || game.s.mode === 'developer') && persistence.load('developer')) ||
             persistence.load(profile.activeMode);
         if (
           !refreshed &&

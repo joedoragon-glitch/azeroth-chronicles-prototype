@@ -2,9 +2,253 @@
 (function (root) {
   'use strict';
   const R = typeof module !== 'undefined' ? require('./rules.js') : root.PrototypeRules;
+  // One mono voice per gesture, including its short room reflections. Cache
+  // by timbre only. Pitch, size and warning duck are applied at playback.
+  function renderGesture(ctx, name) {
+    const rate = 24000,
+      samples = new Float32Array(rate * 0.72);
+    let seed = 317,
+      end = 0;
+    function layer(start, duration, hz, to, gain, air = 0, rise = 0.002) {
+      const first = Math.round(rate * start),
+        length = Math.round(rate * duration);
+      let phase = 0,
+        low = 0,
+        slow = 0;
+      for (let i = 0; i < length; i++) {
+        const t = i / length,
+          f = to + (hz - to) * (1 - t) ** 3;
+        phase += (2 * Math.PI * f) / rate;
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        low += Math.min(0.97, (5 * f) / rate) * (seed / 2147483648 - 1 - low);
+        slow += 0.09 * (low - slow);
+        const signal = air ? (low - slow) * air : Math.sin(phase) + 0.17 * Math.sin(2.013 * phase);
+        samples[first + i] += gain * signal * Math.min(1, i / (rate * rise)) * (1 - t) ** 2;
+      }
+      end = Math.max(end, first + length);
+    }
+    switch (name) {
+      case 'bone':
+        // Dry joint, then a lighter pair of loose fragments.
+        for (const t of [0, 0.034, 0.109]) {
+          layer(t, 0.058, 3700, 1150, 0.087, 1.6);
+          layer(t, 0.083, 900 - t * 2600, 660 - t * 1800, 0.036);
+          layer(t, 0.105, 432 - t * 900, 254, 0.023);
+        }
+        break;
+      case 'drain':
+        layer(0, 0.6, 580, 107, 0.043, 0, 0.042);
+        layer(0.028, 0.54, 877, 160, 0.023, 0, 0.065);
+        layer(0.02, 0.5, 2700, 720, 0.084, 1.7, 0.09);
+        layer(0.26, 0.28, 160, 72, 0.039);
+        break;
+      case 'hoarfrost':
+        layer(0, 0.57, 1100, 6200, 0.117, 1.6, 0.075);
+        for (let j = 0; j < 7; j++) {
+          const t = j * 0.059,
+            f = [1490, 2230, 1780, 2940, 2420, 3190, 3580][j];
+          layer(t, 0.24, f * 1.04, f, 0.019);
+          layer(t, 0.067, 5300, 1370, 0.065, 1.5);
+        }
+        break;
+      case 'call':
+        for (const hz of [174, 261, 348]) layer(0, 0.56, hz * 0.65, hz, 0.026, 0, 0.064);
+        layer(0.12, 0.46, 2250, 600, 0.058, 1.5, 0.05);
+        break;
+      case 'command':
+        for (const t of [0, 0.117]) {
+          layer(t, 0.25, 245, 95, 0.068);
+          layer(t, 0.099, 3800, 820, 0.085, 1.6);
+          layer(t, 0.24, 738, 709, 0.013);
+        }
+        break;
+      case 'shove':
+        layer(0, 0.139, 700, 3600, 0.069, 2, 0.042);
+        layer(0.063, 0.2, 209, 75, 0.064);
+        layer(0.068, 0.11, 2700, 740, 0.084, 1.5);
+        break;
+      case 'bog':
+        layer(0, 0.38, 2300, 340, 0.085, 1.7, 0.018);
+        for (const t of [0, 0.066, 0.16, 0.264]) {
+          layer(t, 0.109, 95 + t * 160, 343 + t * 620, 0.043, 0, 0.01);
+          layer(t, 0.07, 2800, 670, 0.052, 1.4);
+        }
+        break;
+      case 'snap':
+        // Wet compression, paired tooth clicks and a short hollow thump.
+        layer(0, 0.125, 1650, 440, 0.074, 1.6);
+        layer(0.004, 0.156, 264, 83, 0.075);
+        for (const t of [0.008, 0.029]) {
+          layer(t, 0.052, 4240, 1630, 0.093, 1.8);
+          layer(t, 0.06, 810, 390, 0.032);
+        }
+        layer(0.049, 0.13, 470, 1340, 0.055, 1.4);
+        break;
+      case 'maul':
+        layer(0, 0.265, 193, 58, 0.097);
+        layer(0.007, 0.18, 338, 131, 0.044);
+        layer(0, 0.12, 3250, 540, 0.092, 1.8);
+        layer(0.043, 0.15, 520, 242, 0.026);
+        layer(0.072, 0.13, 970, 310, 0.047, 1.9);
+        break;
+      case 'chop':
+        layer(0, 0.18, 4200, 740, 0.11, 1.6);
+        layer(0.004, 0.22, 238, 78, 0.075);
+        for (const hz of [627, 1033, 1708]) layer(0.012, 0.34, hz * 1.06, hz, 0.016);
+        break;
+      case 'chain':
+        layer(0, 0.44, 3100, 410, 0.085, 1.7, 0.036);
+        layer(0.018, 0.28, 162, 72, 0.068);
+        for (const t of [0, 0.042, 0.106, 0.193]) {
+          layer(t, 0.12, 4200, 1080, 0.061, 1.6);
+          layer(t, 0.174, 1240 - t * 620, 1180 - t * 620, 0.017);
+          layer(t, 0.115, 2300, 2190, 0.011);
+        }
+        break;
+      case 'coins':
+        for (let j = 0; j < 5; j++) {
+          const hz = [1870, 2480, 1690, 2900, 2110][j],
+            t = j * j * 0.012;
+          layer(t, 0.21, hz * 1.015, hz, 0.019);
+          layer(t, 0.055, 5350, 2260, 0.044, 1.6);
+        }
+        break;
+      case 'stone':
+        layer(0, 0.38, 164, 64, 0.075);
+        layer(0.007, 0.21, 265, 132, 0.031);
+        layer(0, 0.22, 3900, 550, 0.097, 2);
+        for (let j = 0; j < 6; j++) {
+          const t = 0.038 + j * j * 0.012;
+          layer(t, 0.092, 2700 - j * 210, 800, 0.044 - j * 0.004, 2);
+          layer(t, 0.105, 360 + j * 49, 190 + j * 42, 0.019 - j * 0.002);
+        }
+        break;
+      case 'claw':
+        for (const t of [0, 0.044, 0.093]) {
+          layer(t, 0.143, 5100, 810, 0.067, 1.7, 0.012);
+          layer(t, 0.126, 460, 140, 0.019);
+        }
+        layer(0.02, 0.24, 155, 78, 0.037);
+        break;
+      case 'wood':
+        layer(0, 0.14, 320, 166, 0.057);
+        layer(0.004, 0.13, 640, 470, 0.026);
+        layer(0, 0.097, 3450, 550, 0.087, 2);
+        break;
+      case 'bow':
+        layer(0, 0.08, 4300, 1200, 0.072, 2);
+        for (const ratio of [1, 2.04, 3.09])
+          layer(0.005, 0.235, 430 * ratio, 298 * ratio, 0.037 / ratio);
+        layer(0.018, 0.154, 2600, 810, 0.04, 1.7, 0.025);
+        break;
+      case 'steel':
+        layer(0, 0.185, 4300, 830, 0.093, 1.6);
+        layer(0.006, 0.17, 210, 89, 0.038);
+        for (const hz of [865, 1431, 2276]) layer(0.009, 0.43, hz * 1.03, hz, 0.014);
+        break;
+      case 'ice':
+        for (let j = 0; j < 5; j++) {
+          const hz = [1180, 1760, 2330, 1570, 3520][j];
+          layer(j * 0.035, 0.33, hz * 1.07, hz, 0.019);
+          layer(j * 0.035, 0.069, 4500, 1800, 0.056, 1.7);
+        }
+        break;
+      case 'water':
+        layer(0, 0.41, 880, 3400, 0.078, 2, 0.045);
+        for (let j = 0; j < 6; j++)
+          layer(0.023 + j * 0.041, 0.086, 310 + j * 61, 520 + j * 99, 0.013);
+        break;
+      case 'ember':
+        layer(0, 0.42, 960, 410, 0.11, 3, 0.05);
+        layer(0.012, 0.33, 184, 74, 0.042);
+        for (const t of [0.049, 0.118, 0.147, 0.29]) layer(t, 0.047, 5400, 1180, 0.057, 2);
+        break;
+      case 'vortex':
+        for (let j = 0; j < 3; j++) {
+          layer(0.1 * j, 0.395, 850 + 430 * j, 310, 0.09, 3, 0.076);
+          layer(0.07 * j, 0.44, 380 + j * 4, 152 + j * 4, 0.021, 0, 0.06);
+        }
+        break;
+      case 'ward':
+        for (const hz of [392, 588, 785])
+          layer((hz - 392) / 3600, 0.53, hz * 0.98, hz, 0.021, 0, 0.027);
+        layer(0.01, 0.31, 2700, 980, 0.043, 2, 0.06);
+        break;
+      case 'roots':
+        for (const t of [0, 0.034, 0.14, 0.19]) {
+          layer(t, 0.074, 2550, 430, 0.073, 2);
+          layer(t, 0.113, 218 + t * 560, 125, 0.029);
+        }
+        break;
+      case 'flight':
+        layer(0, 0.172, 850, 4300, 0.054, 2, 0.048);
+        layer(0, 0.133, 390, 680, 0.02, 0, 0.024);
+        break;
+      default:
+        layer(0, 0.38, 1450, 440, 0.066, 2, 0.023);
+        for (const hz of [331, 335, 497]) layer(0.018, 0.51, hz * 1.42, hz, 0.019, 0, 0.042);
+    }
+    const buffer = ctx.createBuffer(1, end + 907, rate),
+      out = buffer.getChannelData(0);
+    for (let i = 0; i < out.length; i++)
+      out[i] = samples[i] + 0.17 * (samples[i - 389] || 0) - 0.094 * (samples[i - 907] || 0);
+    return buffer;
+  }
+  const timbres = {
+    wet: 'water',
+    ash: 'ember',
+    bone: 'bone',
+    arrow: 'bow',
+    root: 'roots',
+    dust: 'wood',
+    holy: 'ward',
+    spectral: 'spirit',
+    arcane: 'spirit',
+    wood: 'wood',
+    steel: 'steel',
+    stone: 'stone',
+    claw: 'claw',
+  };
   function install(Audio, catalog) {
     const { eventNotes, contextualEffectTypes } = catalog;
     class Owner {
+      encounterGesture(name, level = 1, pitch = 1) {
+        const ctx = this.ctx;
+        if (
+          !ctx.createBuffer ||
+          !ctx.createBufferSource ||
+          !ctx.createGain ||
+          !this.buses?.effects ||
+          !this.voices
+        )
+          return false;
+        const priority = this.sourcePriority || 1,
+          now = ctx.currentTime;
+        if (
+          this.voices.size > 38 ||
+          !this.allowSfx('gesture:' + name, now, 0.032) ||
+          !this.reserveVoice(priority)
+        )
+          return true;
+        const cache = (this.encounterBuffers ??= new Map());
+        if (!cache.has(name)) cache.set(name, renderGesture(ctx, name));
+        const osc = ctx.createBufferSource(),
+          gain = ctx.createGain();
+        osc.buffer = cache.get(name);
+        if (osc.playbackRate) osc.playbackRate.value = pitch;
+        gain.gain.value = level * (now - this.lastWarning < 0.4 ? 0.43 : 1);
+        osc.connect(gain);
+        gain.connect(this.buses.effects);
+        const voice = { osc, gain, bus: 'effects', score: null, priority };
+        this.voices.add(voice);
+        osc.onended = () => {
+          osc.disconnect();
+          gain.disconnect();
+          this.voices.delete(voice);
+        };
+        osc.start(now);
+        return true;
+      }
       soundKind(input) {
         const e = typeof input === 'string' ? { type: input } : input || {},
           type = e.type;
@@ -72,12 +316,13 @@
             : 'projectileImpact';
         }
         if (type === 'spell') {
-          // Authored Charmed ability foley uses one existing recorded/synth
-          // action per real cast; avoid 12 new overlapping audio voices.
+          // One base action per real heritage cast. The shared timbre layer follows species.
           if (e.kind === 'charmHeritage')
-            return ['wraith', 'stalker'].includes(e.species) ? 'magicCast'
+            return ['wraith', 'stalker'].includes(e.species)
+              ? 'magicCast'
               : ['skeleton', 'ogre', 'orc', 'crownguard'].includes(e.species)
-                ? 'powerStrike' : 'creatureImpact';
+                ? 'powerStrike'
+                : 'creatureImpact';
           if (e.special === 'piercing-volley') return null;
           if (e.kind === 'soldierGuard') return 'guardCast';
           return e.class === 'paladin'
@@ -113,7 +358,7 @@
           ].includes(type)
         )
           return null;
-        if (type === 'charged' || type === 'chargedArea' || type === 'chargedImpact')
+        if (type === 'charged' || type === 'chargedArea')
           return e.class === 'paladin'
             ? 'holyBurst'
             : e.class === 'ranger'
@@ -126,7 +371,9 @@
         return (
           type === 'enemyVfx' ||
           ['heroSkillCast', 'heroProjectileFlight', 'heroCharge', 'heroDisplace'].includes(type) ||
-          ['cargoTravel', 'cargoMiss', 'cargoWindup', 'impactDamage', 'concussion'].includes(type) ||
+          ['cargoTravel', 'cargoMiss', 'cargoWindup', 'impactDamage', 'concussion'].includes(
+            type,
+          ) ||
           contextualEffectTypes.has(type) ||
           Object.prototype.hasOwnProperty.call(eventNotes, type)
         );
@@ -181,6 +428,85 @@
       creatureImpact(now) {
         this.noiseBurst(now, 0.09, 0.07, 'lowpass', 720, 0.5);
         this.tone(36, now, 0.1, 0.055, 'triangle', 'effects', 0.002);
+      }
+      petFoley(now, e) {
+        const pet = R.petCompanions[e.petFamily];
+        if (!pet) return false;
+        const slot = e.petSkillSlot;
+        const skill = slot === 2 ? pet.second : slot === 1 ? pet.first : null;
+        const launch = e.type === 'projectileLaunch';
+        // The landed spell owns physical skill contact. No second magic burst.
+        if (e.type === 'projectileImpact' && slot && e.landed) return true;
+        if (!this.allowSfx('pet:' + e.type, now, 0.052)) return true;
+        const [pitch, hz] = {
+          thorn: [48, 1360],
+          crypt: [73, 2350],
+          mire: [46, 680],
+          archive: [65, 1640],
+          ridge: [42, 2860],
+          mine: [35, 460],
+          warlord: [51, 2100],
+          abyss: [54, 790],
+          citadel: [64, 3200],
+          cindermaw: [39, 1190],
+          darklord: [57, 930],
+        }[e.petFamily] || [54, 1100];
+        const pair = {
+          thorn: ['claw', 'roots'],
+          crypt: ['bone', 'ice'],
+          mire: ['water', 'bog'],
+          archive: ['water', 'vortex'],
+          ridge: ['steel', 'stone'],
+          mine: ['shove', 'stone'],
+          warlord: ['steel', 'flight'],
+          abyss: ['flight', 'vortex'],
+          citadel: ['steel', 'ember'],
+          cindermaw: ['ember', 'stone'],
+          darklord: ['spirit', 'vortex'],
+        }[e.petFamily];
+        if (
+          pair &&
+          this.encounterGesture(
+            launch ? 'flight' : !slot && e.petFamily === 'mire' ? 'snap' : pair[slot === 2 ? 1 : 0],
+            launch ? 0.46 : skill ? 0.89 : 0.52,
+            (0.93 + pitch / 260) * (launch ? 1.24 : slot === 2 ? 0.91 : skill ? 1.05 : 1.38),
+          )
+        )
+          return true;
+        const arc = skill?.shape === 'circle',
+          line = skill?.shape === 'line';
+        const length = launch ? 0.105 : arc ? 0.23 : line ? 0.175 : skill ? 0.145 : 0.083;
+        const rising = launch || line || skill?.heal;
+        const start = pitch + (rising ? -3 : skill ? 14 : 8);
+        this.noiseBurst(
+          now,
+          length,
+          launch ? 0.027 : 0.049,
+          'bandpass',
+          hz,
+          1.1,
+          'effects',
+          rising ? 'rise' : 'fall',
+        );
+        this.sweep(
+          start,
+          pitch + (rising ? 12 : -5),
+          now,
+          length,
+          0.036,
+          pet.role === 'ranged' ? 'sine' : 'triangle',
+        );
+        if (skill && !launch)
+          this.tone(
+            pitch + (skill.ward ? 19 : arc ? 12 : 7),
+            now + 0.035,
+            length,
+            0.021,
+            'sine',
+            'effects',
+            0.004,
+          );
+        return true;
       }
       bowRelease(now, hero = false, weight = 1) {
         const boost = Math.max(0.8, Math.min(1.5, weight));
@@ -274,8 +600,10 @@
           return;
         }
         if (heroClass === 'ranger') {
-          this.rapidBow(now, true, 3, 1.15);
-          this.noiseBurst(now + 0.12, 0.07, 0.035, 'bandpass', 1050, 0.8);
+          // Answer the D bow pluck with its fifth and octave on actual contact.
+          const volume = now - this.lastWarning < 0.4 ? 0.4 : 1;
+          this.tone(81, now, 0.36, 0.026 * volume, 'sine', 'effects', 0.005);
+          this.tone(86, now + 0.025, 0.29, 0.014 * volume, 'sine', 'effects', 0.009);
           return;
         }
         this.sweep(55, 86, now, 0.2, 0.06, 'sine');
@@ -366,12 +694,20 @@
         )
           return;
         if (type === 'warning') {
-          if (now - this.lastWarning < 0.35) return;
-          this.lastWarning = now;
-          this.duck();
+          if (!this.claimCastWarning(now)) return;
+          if (!this.playSoundEvent('effect.warning', e) &&
+              !this.playSoundEvent('effect.enemyWindup', { ...e, dangerous: true }))
+            this.castIntake(now);
+          return;
+        }
+        if (kind === 'skillBlocked') {
+          if (!this.allowSfx(kind, now, 0.1)) return;
+          this.noiseBurst(now, 0.064, 0.035, 'bandpass', 2650, 1.8);
+          this.tone(83, now, 0.12, 0.024, 'sine', 'effects', 0.002);
+          return;
         }
         if (kind === 'impactDamage') {
-          if (!this.allowSfx('impactDamage', now, 0.10)) return;
+          if (!this.allowSfx('impactDamage', now, 0.1)) return;
           this.sweep(112, 43, now, 0.14, 0.038, 'triangle');
           this.noiseBurst(now, 0.075, 0.018, 'lowpass', 850, 0.7);
           return;
@@ -383,6 +719,72 @@
           return;
         }
         if (kind === 'footstep' && !this.allowSfx('footstep', now, 0.16)) return;
+        if (
+          e.role === 'pet' &&
+          e.petFamily &&
+          ['melee', 'projectileLaunch', 'projectileImpact', 'spell'].includes(type) &&
+          this.petFoley(now, e)
+        )
+          return;
+        if (e.actor === 'enemy' && type === 'melee') {
+          const voice =
+            e.weapon === 'jaws'
+              ? 'snap'
+              : e.species === 'ogre' && e.weapon === 'club'
+                ? 'maul'
+                : e.species === 'orc' && e.weapon === 'sword'
+                  ? 'chop'
+                  : null;
+          this.encounterGesture(
+            voice || timbres[e.material] || 'claw',
+            e.boss ? 0.76 : voice ? 0.62 : 0.48,
+            e.boss ? 0.86 : voice ? 1 : 1.28,
+          );
+        }
+        if (e.kind === 'soldierGuard') this.encounterGesture('ward', 0.72, 0.87);
+        if (e.kind === 'charmHeritage') {
+          const name = {
+            wolf: 'claw',
+            reedbeast: 'water',
+            mireling: 'water',
+            archer: 'bow',
+            goblin: 'wood',
+            ogre: 'stone',
+            orc: 'steel',
+            skeleton: 'bone',
+            crownguard: 'steel',
+            ashbeast: 'ember',
+          }[e.species];
+          this.encounterGesture(name || 'spirit', 0.65, 1.14);
+        } else if (
+          kind === 'soldierSteelImpact' ||
+          kind === 'powerStrike' ||
+          kind === 'companionHolyCleave'
+        )
+          this.encounterGesture(
+            'steel',
+            kind === 'soldierSteelImpact' ? 0.52 : 0.89,
+            kind === 'powerStrike' ? 0.82 : kind === 'companionHolyCleave' ? 1.18 : 1,
+          );
+        if (kind === 'piercingVolley' && e.arrows > 0) this.encounterGesture('bow', 0.94, 0.81);
+        if (e.role === 'archer' && e.actor === 'companion') {
+          if (kind === 'bow' || kind === 'tripleShot')
+            this.encounterGesture('bow', 0.67, kind === 'tripleShot' ? 1.18 : 1);
+          if (type === 'projectileImpact' && e.landed) this.encounterGesture('wood', 0.47, 1.27);
+        }
+        if (kind === 'tripleShot' && e.releasedCount === 1) {
+          if (this.allowSfx('archer-string', now, 0.027)) this.bowRelease(now, false, 1.08);
+          return;
+        }
+        if (kind === 'piercingVolley' && e.arrows > 0) {
+          // Simultaneous shafts share a single draw. Weight follows real count.
+          this.bowRelease(now, false, 1.12 + Math.min(3, e.arrows) * 0.12);
+          this.sweep(89, 60, now, 0.145, 0.03, 'sine');
+          return;
+        }
+        if (kind === 'powerStrike' || kind === 'companionHolyCleave') {
+          this.sweep(kind === 'powerStrike' ? 61 : 74, 39, now, 0.13, 0.033, 'triangle');
+        }
         if (this.playSoundEvent('effect.' + kind, e)) return;
         if (kind === 'heroSteelImpact') {
           this.steelImpact(now, true, comboWeight);
@@ -446,6 +848,18 @@
           return;
         }
         if (kind === 'enemySteelSwing' || kind === 'enemyBodySwing') {
+          const pitch =
+            { steel: 81, bone: 74, wood: 56, stone: 47, wet: 51, claw: 62, ash: 53, spectral: 78 }[
+              e.material
+            ] || 59;
+          this.sweep(
+            pitch,
+            e.boss ? pitch - 24 : pitch - 15,
+            now,
+            e.boss ? 0.14 : 0.085,
+            0.021,
+            'sine',
+          );
           this.noiseBurst(
             now,
             0.07,
@@ -591,7 +1005,7 @@
             n,
             now + i * 0.09,
             type === 'peace' ? 0.8 : 0.2,
-            type === 'warning' ? 0.08 : 0.035,
+            0.035,
             'sine',
             'effects',
           ),

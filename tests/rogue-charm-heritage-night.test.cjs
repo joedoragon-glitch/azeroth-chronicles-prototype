@@ -101,10 +101,10 @@ try {
     const rolls = attachCritical(game, 0);
     game.hero.skills[1] = 1;
     assert.equal(game.charmedEliteTrained(u), true, species);
-    const hp = e.hp, originalSkill1 = u.skill1Cd, originalSkill2 = u.skill2Cd;
+    const hp = game.targetHp(e), originalSkill1 = u.skill1Cd, originalSkill2 = u.skill2Cd;
     assert.equal(game.charmedSpeciesSpecial(u, e, def), true,
       species + ' selected heritage must land');
-    assert(e.hp < hp, species + ' actual damage: before=' + hp + ' after=' + e.hp + ' value=' + game.companionAttackDamage(u) + ' landed=' + (game.effects.find(x=>x.type === 'charmHeritage')?.hitCount));
+    assert(game.targetHp(e) < hp, species + ' actual damage: before=' + hp + ' after=' + game.targetHp(e) + ' value=' + game.companionAttackDamage(u) + ' landed=' + (game.effects.find(x=>x.type === 'charmHeritage')?.hitCount));
     assert.equal(u.skill3Cd, def.cooldown, species + ' own third cooldown');
     assert.equal(u.skill1Cd, originalSkill1, species + ' Skill 1 untouched');
     assert.equal(u.skill2Cd, originalSkill2, species + ' Skill 2 untouched');
@@ -122,16 +122,23 @@ try {
       def.cooldown, species + ' v4 cooldown persisted');
     // Personal mastery is saved, while every legitimate effect gets a small,
     // bounded potency gain without changing radius, target count or timers.
-    const tierDamage = [];
+    const tierDamage = [], rawDamage = [];
     for (const points of [0, 4, 10, 18]) {
       const tierGame = fresh(), tierAlly = ally(tierGame, species);
       const tierEnemy = foe(tierGame);
       tierGame.hero.skills[1] = 1;
       tierAlly.masteryPoints = points;
-      const before = tierEnemy.hp;
+      // Flat armor magnifies percentage differences on the remaining HP loss.
+      // Measure mastery at the damage call and still check real HP loss below.
+      const apply = tierGame.damage.bind(tierGame);
+      tierGame.damage = (victim, amount, source, ...args) => {
+        if (victim === tierEnemy && source === tierAlly.id) rawDamage.push(amount);
+        return apply(victim, amount, source, ...args);
+      };
+      const before = tierGame.targetHp(tierEnemy);
       assert(tierGame.charmedSpeciesSpecial(tierAlly, tierEnemy, def),
         species + ' tier ' + points + ' legal hit');
-      tierDamage.push(before - tierEnemy.hp);
+      tierDamage.push(before - tierGame.targetHp(tierEnemy));
       assert.equal(Campaign.validate(tierGame.snapshot()).party[0].masteryPoints,
         points, 'mastery points persisted at ' + points);
       assert.equal(tierGame.companionMasteryTier(tierAlly),
@@ -140,7 +147,9 @@ try {
     }
     assert(tierDamage.every((n, i) => i === 0 || n >= tierDamage[i - 1]),
       species + ' mastery never weakens on-hit damage');
-    assert(tierDamage[3] <= tierDamage[0] * 1.13 + 0.01,
+    assert.equal(rawDamage.length, 4, species + ' one strike per mastery case');
+    assert(tierDamage[0] > 0, species + ' attack penetrates armor');
+    assert(rawDamage[3] <= rawDamage[0] * 1.13 + 0.01,
       species + ' mastery cannot inflate heritage damage excessively');
     if (def.slow) assert(e.slow > 0, species + ' real Slow on contact');
   }
@@ -152,11 +161,11 @@ try {
   raider.skill1Cd = 100;
   raider.skill2Cd = 100;
   retreat._tacticalPartyTargets = new Map();
-  const oldHp = close.hp;
+  const oldHp = retreat.targetHp(close);
   retreat.companionFight(raider, close, [raider], 1 / 60);
   assert.equal(raider.skill3Cd, R.balance.companions.charmHeritage.archer.cooldown,
     'ranged Bad Deal fires at close quarters while retreating');
-  assert(close.hp < oldHp, 'defensive heritage actually hits');
+  assert(retreat.targetHp(close) < oldHp, 'defensive heritage actually hits');
 
   // Real AoE geometry and a strict two-target budget, not a radius shortcut.
   const cone = fresh(), caster = ally(cone, 'goblin'), near = foe(cone);
@@ -164,19 +173,20 @@ try {
   const side = foe(cone, 1070, 1070);
   assert(cone.charmedSpeciesSpecial(caster, near,
     R.balance.companions.charmHeritage.goblin));
-  assert(near.hp < near.maxHp);
-  assert.equal(far.hp, far.maxHp, 'cone excludes enemies behind caster');
-  assert.equal(side.hp, side.maxHp, 'cone excludes outside angle');
-  // A legal block still commits the cast and cooldown without a hit.
+  assert(cone.targetHp(near) < near.maxHp);
+  assert.equal(cone.targetHp(far), far.maxHp, 'cone excludes enemies behind caster');
+  assert.equal(cone.targetHp(side), side.maxHp, 'cone excludes outside angle');
+  // Skill Block leaves a quarter of the same strike, with one damage cue and no linked effects.
   const blocked = fresh(), thrower = ally(blocked, 'goblin'), guarded = foe(blocked);
   blocked.s.skillBlockRngState = 1;
   const dust = R.balance.companions.charmHeritage.goblin;
   assert(blocked.charmedSpeciesSpecial(thrower, guarded, dust));
-  assert.equal(guarded.hp, guarded.maxHp);
+  assert.equal(guarded.maxHp - blocked.targetHp(guarded), (near.maxHp - cone.targetHp(near)) / 4);
   assert.equal(thrower.skill3Cd, dust.cooldown);
   assert(blocked.effects.some(e => e.type === 'skillBlocked'));
   assert(blocked.effects.some(e => e.type === 'charmHeritage'));
-  assert(!blocked.effects.some(e => e.type === 'hit'));
+  assert.equal(blocked.effects.filter(e => e.type === 'hit').length, 1);
+  assert.equal(blocked.effects.find(e => e.type === 'charmHeritage').hitCount, 0);
 
   const crowd = fresh(), wolf = ally(crowd, 'wolf'), victims = [
     foe(crowd, 1045, 1000), foe(crowd, 1045, 1020),
@@ -184,7 +194,7 @@ try {
   ];
   assert(crowd.charmedSpeciesSpecial(wolf, victims[0],
     R.balance.companions.charmHeritage.wolf));
-  assert.equal(victims.filter(e => e.hp < e.maxHp).length, 2,
+  assert.equal(victims.filter(e => crowd.targetHp(e) < e.maxHp).length, 2,
     'crowd skill never damages a third target');
 
   // Capturing night enemies is an exception ONLY for exact ordinary species
@@ -237,7 +247,7 @@ try {
     assert.equal(u.skill3Cd, 0, species + ' innate cannot consume heritage');
     assert(game.effects.some(x => x.type === 'charmHeritage' &&
       x.kind === 'native' && x.species === species));
-    if (species === 'wraith') assert(u.hp > u.maxHp - 20,
+    if (species === 'wraith') assert(game.targetHp(u) > u.maxHp - 20,
       'Soul Drain recovers real dealt damage');
     if (species === 'stalker') assert(u.x > 1000,
       'Shadow Pounce physically moves its Charmed owner');

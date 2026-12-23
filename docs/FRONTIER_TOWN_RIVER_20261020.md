@@ -29,3 +29,7 @@ The frozen dev.107 fixture contains 391 props; dev.108 retains every original ID
 ## Publication
 
 PR #342 merged as `33d002de795e7b1439808c00b786a6d9f1aacfe0`; package-only run 39426391907 succeeded. All 19 exact live files match. Normal workflow restored; receipt: `docs/evidence/FRONTIER_DEV108_PUBLICATION_20261020.json`.
+
+## PR #968 visual revision, 19 December 2026
+
+The Ashen Frontier channel remains a ravine. Layered rock faces replace the transverse marks and repeated triangles. Stone spans follow the same openings as before. The cart and lookout use the revised timber drawings shared with Ironroot. The return caravan uses Ironroot’s outbound pack animal. This candidate has no publication authorization.

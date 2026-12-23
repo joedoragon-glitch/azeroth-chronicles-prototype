@@ -166,6 +166,9 @@ for (const [preference, skipping] of [
   api.frameSkip.select(skipping);
   app.scope.devicePixelRatio = 1.5;
   for (const resize of app.events.resize) resize();
+  assert.equal(api.renderResolution.ratio, 1, 'High-DPI startup uses a 1× world');
+  assert.equal(app.elements.get('world').width, app.scope.innerWidth);
+  assert.equal(app.elements.get('world').height, app.scope.innerHeight);
   api.renderer.draw = () => {
     clock += renderCost;
   };
@@ -194,8 +197,8 @@ for (const [preference, skipping] of [
     app.frame(now);
   }
   assert.equal(api.fps.target, 20, 'Manual 20 stays manual through recovery');
-  assert.equal(api.renderResolution.ratio, 1.5, 'Live sharpness recovers at 20 FPS');
-  assert.equal(app.elements.get('world').width, Math.round(app.scope.innerWidth * 1.5));
+  assert.equal(api.renderResolution.ratio, 1, 'Live sharpness recovers to 1× at 20 FPS');
+  assert.equal(app.elements.get('world').width, app.scope.innerWidth);
 }
 console.log(
   'PASS adaptive density: 20/30/60 FPS, live resize/recovery, Auto FPS and skip coupling, cadence, fixed preferences and existing guards',

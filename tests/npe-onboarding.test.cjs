@@ -11,6 +11,22 @@ const classes = ['paladin', 'mage', 'ranger', 'rogue'];
 const has = (g, lesson) => g.s.discovered[prefix + lesson] === true;
 
 for (const language of ['en', 'es']) {
+  const creator = shell(language, 'paladin', {stayOnTitle: true, seedSave: false});
+  creator.elements.get('title-new').click();
+  const rows = () => creator.elements.get('modal-actions').children;
+  const checkbox = () => rows().flatMap(row => row.children).find(el => el.type === 'checkbox');
+  assert.equal(checkbox().checked, false);
+  assert.equal(checkbox().getAttribute('aria-label'), language === 'es' ? 'Omitir tutorial' : 'Skip tutorial');
+  checkbox().checked = true;
+  checkbox().onchange();
+  rows().find(b => b.classList.contains('class-character-choice')).click();
+  assert(checkbox().checked, 'class selection retains the choice');
+  rows().find(b => b.classList.contains('menu-primary')).click();
+  const skipped = Campaign.restore(JSON.parse(creator.storage.get('azeroth-v4-normal')));
+  assert(skipped.tutorialSkipped());
+  assert.equal(skipped.barracksBuildCost(), 20);
+  assert.equal(skipped.activeTutorialQuests().length, 0);
+  assert(!creator.scope.Prototype.game.noticeHistory.some(n => n.tutorialArrival));
   const old = shell(language);
   assert(!has(old.scope.Prototype.game, 'enabled'), 'legacy save is not enrolled');
   assert(
@@ -32,6 +48,8 @@ for (const language of ['en', 'es']) {
     begin.click();
     const newGame = first.scope.Prototype.game;
     assert.equal(newGame.hero.class, cls);
+    assert(!newGame.tutorialSkipped());
+    assert.equal(newGame.barracksBuildCost(), 0);
     assert(has(newGame, 'enabled'), 'only a deliberately created run is enrolled');
     assert(has(newGame, 'guidedSequence'), 'new run opts into reordered lessons');
     assert(has(Campaign.restore(JSON.parse(first.storage.get('azeroth-v4-normal'))), 'enabled'));
@@ -56,8 +74,8 @@ for (const language of ['en', 'es']) {
     const movementHost = first.elements.get('status');
     assert(movementHost.classList.contains('movement-lesson'), 'movement has its own reading layout');
     assert.equal(movementHost.textContent, language === 'es'
-      ? 'Movimiento\nPara moverte, arrastra el dedo en el lado izquierdo de la pantalla. O mantén pulsado el lugar adonde quieras ir durante 0,35 segundos y suelta.'
-      : 'Movement\nDrag on the left to move. Or hold your destination for 0.35 seconds and lift your finger.');
+      ? 'Movimiento\nArrastra el dedo en la zona izquierda para moverte. Toca a un aldeano para acercarte y hablar.\nEn terreno libre, mantén pulsado 0,35 segundos y suelta. Un toque breve no te mueve.'
+      : 'Movement\nDrag on the left to steer. Tap a villager to walk over and talk.\nOn open ground, hold for 0.35 seconds, then release. A quick tap won’t move you.');
 
     assert(newGame.noticeHistory.some((n) => n.tutorialArrival), 'arrival premise is queued');
     assert(first.scope.Prototype.save(), 'ordinary save remains available');
@@ -220,7 +238,7 @@ for (const language of ['en', 'es']) {
     assert(!has(g, charged ? 'tap' : 'charged'), 'the other form is not required');
     if (charged && g.independentSkillForms(1)) {
       assert(g.hero.chargedCd[0] > 0);
-      assert.equal(g.hero.cd[0], 0, 'Hawk leaves Rapid Arrows ready');
+      assert.equal(g.hero.cd[0], 0, 'Hawk leaves Silver Thread ready');
       assert(!status.textContent.includes(language === 'es' ? 'encolar' : 'queue'));
       skill.onpointerdown(press);
       step(0.05);

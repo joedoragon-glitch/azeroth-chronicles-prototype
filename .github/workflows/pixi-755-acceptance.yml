@@ -2,17 +2,6 @@ name: 'Pixi #755 paired performance acceptance (focused)'
 # Only this issue's acceptance changes start the extra software-WebGL checks.
 # No Pages job, full-game suite, or physical-device claims.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/pixi-755-acceptance.yml'
-      - 'tests/pixi-parity-browser.test.cjs'
-      - 'tests/pixi-755-acceptance.test.cjs'
-      - 'scripts/pixi-755-compare.cjs'
-      - 'src/prototype/pixi-experimental.js'
-      - 'src/prototype/renderer.js'
-      - 'tools/webgl-pilot/pixi-scene-bridge.js'
-      - 'tools/webgl-pilot/native-sprite-adapter.js'
   workflow_dispatch:
     inputs:
       baseline_sha:
@@ -23,7 +12,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pixi-755-${{ github.event.pull_request.number || github.ref }}
+  group: pixi-755-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -49,7 +38,7 @@ jobs:
           node tests/auto-fps-adaptive-coupling.test.cjs
       - name: Prepare exact unchanged baseline with identical measurement harness
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.baseline_sha }}
+          BASE_SHA: ${{ inputs.baseline_sha }}
         run: |
           set -euo pipefail
           test -n "$BASE_SHA"

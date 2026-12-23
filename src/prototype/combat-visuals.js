@@ -62,6 +62,14 @@
   function pendingWarning(a) {
     return !!a && Number.isFinite(a.timer) && a.timer > 0;
   }
+  // Ease out on the simulation clock. A queued strike starts a fresh
+  // countdown, even if its predecessor is still animating underneath it.
+  function warningOpacity(remaining, total) {
+    if (!Number.isFinite(remaining) || !Number.isFinite(total) || total <= 0) return 1;
+    if (remaining <= 0) return 0;
+    const t = Math.min(1, remaining / total);
+    return 0.08 + 0.92 * t * t * (3 - 2 * t);
+  }
   function visibleWarning(e) {
     return (
       pendingWarning(e.telegraph) &&
@@ -126,16 +134,10 @@
               ? {
                   x:
                     from.x +
-                    Math.cos(angle) *
-                      (a.tracking
-                        ? a.shotSpeed * a.shotLife
-                        : 650 * R.balance.enemySpecialReachMultiplier),
+                    Math.cos(angle) * R.volleyReach(a),
                   y:
                     from.y +
-                    Math.sin(angle) *
-                      (a.tracking
-                        ? a.shotSpeed * a.shotLife
-                        : 650 * R.balance.enemySpecialReachMultiplier),
+                    Math.sin(angle) * R.volleyReach(a),
                 }
               : { x: a.x + side.x * offset, y: a.y + side.y * offset },
           width =
@@ -465,6 +467,7 @@
   }
   function ground(ctx, screen, game, pass = 'fill', time = 0, frameWarningShapes = null) {
     const cue = pass === 'cue' || pass === 'underlay-cue';
+    const baseAlpha = ctx.globalAlpha ?? 1;
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -489,6 +492,7 @@
             )
           : circlePoints(t, t.radius);
       polygon(ctx, screen, points);
+      if (warning) ctx.globalAlpha = baseAlpha * warningOpacity(t.warningTime - t.phase, t.warningTime);
       ctx.lineWidth = active ? 2.7 : 1.7;
       ctx.strokeStyle = active ? '#ffb27c' : warning ? '#f5cc79' : '#979d8666';
       ctx.fillStyle = active ? '#e64c414d' : warning ? '#e8bd5f26' : '#777b6519';
@@ -534,6 +538,7 @@
             ctx.stroke();
           }
       }
+      if (warning) ctx.globalAlpha = baseAlpha;
     }
     // Garun's projected works are passable plans; completed supports block travel.
     // These cues follow the actual props, not an invented damage footprint.
@@ -541,6 +546,13 @@
       (p) => p.garunPreview || p.garunTemporary,
     )) {
       const solid = !!prop.garunTemporary;
+      // Planned supports become solid only after the final Collapse beat.
+      if (!solid) {
+        const owner = game.zone().enemies.find((e) =>
+          e.family === 'mine' && e.telegraph?.index === 1 &&
+          !e.sequence?.some((next) => next.index === 1));
+        if (owner) ctx.globalAlpha = baseAlpha * warningOpacity(owner.telegraph.timer, owner.telegraph.total);
+      }
       circlePath(ctx, screen, prop, solid ? Math.max(24, prop.r || 0) : 28);
       ctx.strokeStyle = solid ? '#e8b77b' : '#8bd9e4';
       ctx.lineWidth = solid ? 3 : 1.8;
@@ -551,6 +563,7 @@
       }
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.globalAlpha = baseAlpha;
       if (cue) {
         const p = screen(prop);
         ctx.font = 'bold 10px system-ui';
@@ -597,11 +610,14 @@
         // Rest begins exactly when the selected cells inflict their hit.
         // Remove the old red footprint immediately; an impact spark, not
         // another danger tile, communicates the already-resolved strike.
+        // Each Sentinel beat starts its own 1.45 s warning in sentinelUpdateBoard.
+        if (warning) ctx.globalAlpha = baseAlpha * warningOpacity(boss.board.timer, 1.45);
         ctx.lineWidth = warning ? 2.2 : 1.1;
         ctx.strokeStyle = warning ? '#fff1a7' : '#8794a766';
         ctx.fillStyle = warning ? '#df795655' : '#536b8917';
         if (!cue) ctx.fill();
         ctx.stroke();
+        if (warning) ctx.globalAlpha = baseAlpha;
         if (impact && !cue) {
           const center = screen(cell);
           ctx.strokeStyle = '#ffb078';
@@ -636,6 +652,7 @@
       const p = screen(e),
         q = screen(e.rangedAim);
       if (cue) {
+        ctx.globalAlpha = baseAlpha * warningOpacity(e.rangedAim.timer, e.rangedAim.total);
         ctx.strokeStyle = '#f0d092cc';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
@@ -647,6 +664,7 @@
         ctx.beginPath();
         ctx.arc(q.x, q.y, 5, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.globalAlpha = baseAlpha;
       }
     }
     // One fine-grained presentation pass paints both the restrained interior
@@ -672,6 +690,7 @@
       // cool outlines for basic disruption, brighter double-width for signature.
       // Muted, coherent palette: a thin clear contour and low-alpha interior.
       // No dashed-path stipple, glow, or second geometry traversal.
+      ctx.globalAlpha = baseAlpha * warningOpacity(a.timer, a.total);
       ctx.strokeStyle = a.bossHeal
         ? '#add9b7'
         : a.rogueSignature
@@ -692,6 +711,7 @@
         if (a.kind !== 'ring') ctx.fill();
         ctx.stroke();
       }
+      ctx.globalAlpha = baseAlpha;
       if (a.royalTerritory && a.kind === 'sector') {
         // Opposite geometry is safe from this sector strike, not from
         // all surrounding Crown soldiers or other attacks.
@@ -743,6 +763,7 @@
             ? e.telegraph
             : null);
         if (closure) {
+          if (!e.dreadClosure) ctx.globalAlpha = baseAlpha * warningOpacity(closure.timer, closure.total);
           for (const points of dreadClosureShapes(closure)) {
             polygon(ctx, screen, points);
             ctx.fillStyle = '#dd7e4650';
@@ -756,6 +777,7 @@
             ctx.strokeStyle = '#efb678';
             ctx.stroke();
             ctx.setLineDash([]);
+            ctx.globalAlpha = baseAlpha;
             for (const angle of closure.gaps) {
               const end = {
                 x: closure.x + Math.cos(angle) * (closure.initialRadius + closure.width + 15),
@@ -764,6 +786,7 @@
               strokeWorld(ctx, screen, closure, end, '#aef1d5', 2);
             }
           }
+          ctx.globalAlpha = baseAlpha;
         }
         for (const vapor of e.dreadVapors || []) {
           polygon(
@@ -849,7 +872,8 @@
           ctx.fillText('PROTECTED', p.x, p.y + 18);
         }
       }
-      if (cue && pendingWarning(e.telegraph) && e.telegraph.cinderMechanic === 'delegation')
+      if (cue && pendingWarning(e.telegraph) && e.telegraph.cinderMechanic === 'delegation') {
+        ctx.globalAlpha = baseAlpha * warningOpacity(e.telegraph.timer, e.telegraph.total);
         for (const delegate of e.telegraph.delegates || []) {
           circlePath(ctx, screen, delegate.point, 18);
           ctx.strokeStyle = '#a5d5ed';
@@ -858,6 +882,8 @@
           ctx.stroke();
           ctx.setLineDash([]);
         }
+        ctx.globalAlpha = baseAlpha;
+      }
       if (cue && e.hp > 0 && !e.returning) {
         const keeper =
             e.type === 'boss' &&
@@ -1097,7 +1123,7 @@
     if (game.peace) return;
     let visible = 0;
     for (const u of game.zone().enemies) {
-      const support = u.supportHeal;
+      const support = u.supportHeal || u.areaHeal;
       if (
         !support ||
         !game.enemyHealingActor?.(u) ||
@@ -1170,7 +1196,15 @@
     const heroArt =
       root.PrototypeHeroPresentation ||
       (typeof require === 'function' ? require('./hero-presentation.js') : null);
-    heroArt?.queue(events, push);
+    // A flight sample replaces the previous silhouette, including samples
+    // left from the outbound leg or an earlier launch in this same frame.
+    heroArt?.queue(events, (e, type, duration, priority) => {
+      if (e.type === 'heroHawk' && e.phase !== 'retaliation') {
+        for (let i = next.length - 1; i >= 0; i--)
+          if (next[i].stage?.startsWith('skill1-hawk-') && next[i].phase !== 'retaliation') next.splice(i, 1);
+      }
+      push(e, type, duration, priority);
+    });
     for (const e of events) {
       if (heroArt?.owns(e)) continue;
       if (e.type === 'hit' && Number.isFinite(e.x) && !contacts.has(e.x + ':' + e.y))
@@ -1222,10 +1256,19 @@
           0.55,
           4,
         );
-      } else if (e.type === 'spell' && [5, 7, 8].includes(e.slot) && Number.isFinite(e.radius))
+      } else if (e.type === 'spell' && e.kind === 'soldierGuard')
+        push(e, 'ability', .43, 4);
+      else if (e.type === 'spell' && [5, 7, 8].includes(e.slot) && Number.isFinite(e.radius))
         push(e, 'ability', e.slot === 8 ? 0.85 : 0.65, 5);
-      else if (e.type === 'swing' || e.type === 'meleeReachCue')
-        push(e, 'swing', e.combo === 3 ? 0.34 : 0.26, 2);
+      else if (e.type === 'swing' || e.type === 'meleeReachCue') {
+        const species = e.type === 'meleeReachCue' && e.weapon === 'claw' && !e.petFamily
+          ? game.s.party?.find((u) => u.id === e.source)?.charmOrigin?.species : null;
+        const kit = species && ['mireling', 'wolf', 'orc', 'ogre'].includes(species)
+          ? { species, ...R.enemyMeleeEquipment({ species }) } : null;
+        const swing = kit ? { ...e, ...kit } : e;
+        push(swing, 'swing', e.combo === 3 || swing.weapon === 'club' ||
+          (swing.species === 'orc' && swing.weapon === 'sword') ? 0.34 : 0.26, 2);
+      }
       else if (e.type === 'basicComboFinisher') push(e, e.type, 0.45, 4);
       else if (e.type === 'petSkill') {
         // Ranged roles do not turn their instant line skills into traveling
@@ -1262,7 +1305,6 @@
           push({ ...e, x: e.fromX, y: e.fromY, stage: 'archer-release' }, 'heroSkill', 0.16, 4);
         else push(e, e.type, e.projectileVolley ? 0.16 : 0.7, 5);
       }
-      else if (e.type === 'chargedImpact') push(e, e.type, 0.3, 3);
     }
     // Only an opted-in developer recorder scans candidates.
     observer?.candidates(next, current);
@@ -1345,12 +1387,60 @@
       followEnd: point(distance * 0.45, -span * side * 0.78),
     }));
   }
+  // Local +X points from the attacker to the committed target. The hinge
+  // stays at the rear while the two free tips close around the target.
+  function snapJaws(ctx, screen, f, age, fade, reduced) {
+    const from = screen(f), to = screen({ x: f.targetX, y: f.targetY });
+    const dx = to.x - from.x, dy = to.y - from.y, reach = Math.hypot(dx, dy);
+    if (reach < 0.001) return false;
+    const canine = f.weapon === 'fangs' || f.petFamily === 'thorn';
+    const scale = Math.min(f.boss ? 1.28 : f.petFamily ? .78 : 1, reach / 23);
+    const t = reduced ? .18 : age;
+    const length = Math.min((canine ? 33 : 48) * scale, reach * .85);
+    const gap = scale * (2 + 11 * (1 - Math.min(1, t * 2.6)) ** 2);
+    ctx.save();
+    ctx.translate(to.x, to.y - 13);
+    ctx.rotate(Math.atan2(dy, dx));
+    ctx.translate(-length * .26 * t, 0);
+    ctx.globalAlpha *= fade;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(1, side);
+      ctx.beginPath();
+      ctx.moveTo(-length, 0);
+      ctx.quadraticCurveTo(-length * .55, -gap * .65 - 8 * scale, 0, -gap - 3 * scale);
+      ctx.quadraticCurveTo(5 * scale, -gap, 0, -gap + scale);
+      ctx.lineTo(-length, 0);
+      ctx.fillStyle = canine ? '#49352d' : '#344534';
+      ctx.fill();
+      ctx.strokeStyle = canine ? '#e2bb8c' : side < 0 ? '#bbca83' : '#93ab65';
+      ctx.lineWidth = 2 * scale;
+      ctx.stroke();
+      const count = canine ? 3 : 5;
+      for (let j = 0; j < count; j++) {
+        const u = (j + (side > 0 ? .35 : .72)) / (count + 1);
+        const x = -length * u, y = (-gap + scale) * (1 - u);
+        const depth = canine && j === 0 ? 9 : j % 2 ? 3 : 5;
+        ctx.beginPath();
+        ctx.moveTo(x - length * .065, y - scale);
+        ctx.lineTo(x + length * .05, y - scale);
+        ctx.lineTo(x + length * .033, y + Math.min(depth * scale, -y + scale));
+        ctx.fillStyle = '#fff1c6';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+    return true;
+  }
   function meleeSweep(ctx, screen, f, { reduced = false, color } = {}) {
     const curves = meleeSweepGeometry(screen, f, reduced);
     if (!curves.length) return false;
     const age = Math.max(0, Math.min(1, 1 - f.life / f.max)),
       fade = Math.max(0, Math.min(1, f.life / Math.min(f.max, 0.15))),
-      heavy = f.boss || f.combo === 3,
+      club = f.species === 'ogre' && f.weapon === 'club',
+      cleaver = f.species === 'orc' && f.weapon === 'sword',
+      heavy = f.boss || f.combo === 3 || club || cleaver,
       organic = ['claw', 'wet', 'ash', 'spectral'].includes(f.material) ||
         f.role === 'pet' || f.weapon === 'claw',
       palette = {
@@ -1358,8 +1448,9 @@
         bone: '#e5dec7', claw: '#e4b5a1', wet: '#b2d1c6',
         ash: '#e8ad91', spectral: '#b7d0e8',
       },
-      stroke = color || palette[f.material] || (organic ? palette.claw : palette.steel),
-      width = heavy ? 4.4 : organic ? 2.3 : 3.6,
+      petColor = f.petFamily && R.petCompanions[f.petFamily]?.color,
+      stroke = color || petColor || (f.companionSkill === 'power-strike' ? '#ffe29c' : null) || palette[f.material] || (organic ? palette.claw : palette.steel),
+      width = club ? 9 : cleaver ? 7 : heavy ? 4.4 : organic ? 2.3 : 3.6,
       // Release is synchronous with actual contact. Begin at the cut, with
       // the approach visible as afterimage, then reveal the follow-through
       // and retire the trailing edge. Never delay or predict a hit marker.
@@ -1374,10 +1465,22 @@
         return { x: u*u*a.x + 2*u*v*b.x + v*v*c.x,
           y: u*u*a.y + 2*u*v*b.y + v*v*c.y };
       };
+    if ((f.weapon === 'jaws' || f.weapon === 'fangs' || f.petFamily === 'mire' ||
+        f.petFamily === 'thorn' || f.species === 'mireling') &&
+        snapJaws(ctx, screen, f, age, fade, reduced)) return true;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (const curve of curves) {
+      if (club) {
+        // Drop the weight vertically and rebound on the near side of contact.
+        curve.control = { x: (curve.start.x + curve.end.x) / 2, y: curve.end.y - 46 };
+        curve.followControl = { x: curve.end.x, y: curve.end.y + 7 };
+        curve.followEnd.y = curve.end.y - 6;
+      } else if (cleaver) {
+        curve.control.y -= 19;
+        curve.followControl.y += 9;
+      }
       // Bounded tapered ribbon rather than a uniformly bright connecting
       // line. Darker materials retain their own color and organic double rake.
       const left = [], right = [], mid = [], n = 16;
@@ -1394,8 +1497,18 @@
         right.push({ x: p.x + dy / len * w * 0.42, y: p.y - dx / len * w * 0.42 });
         mid.push(p);
       }
+      // Keep a shaded bevel on the leading edge of equipment swings.
+      const equipment = f.actor === 'enemy' || f.actor === 'companion';
+      if (equipment && !reduced) {
+        ctx.strokeStyle = organic ? '#4d3028' : '#293540';
+        ctx.globalAlpha = fade * .68;
+        ctx.lineWidth = heavy ? 4.5 : 3;
+        ctx.beginPath();
+        left.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+        ctx.stroke();
+      }
       ctx.fillStyle = stroke;
-      ctx.globalAlpha = fade * (organic ? 0.43 : 0.49);
+      ctx.globalAlpha = fade * (equipment ? .79 : organic ? 0.43 : 0.49);
       ctx.beginPath();
       [...left, ...right.reverse()].forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
       ctx.closePath();
@@ -1406,6 +1519,13 @@
       ctx.beginPath();
       mid.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
       ctx.stroke();
+      if (equipment && !reduced) {
+        ctx.strokeStyle = organic ? '#ffe0b7' : '#fffce3';
+        ctx.lineWidth = heavy ? 2.3 : 1.45;
+        ctx.beginPath();
+        left.slice(6,15).forEach((p, i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+        ctx.stroke();
+      }
     }
     ctx.restore();
     return true;
@@ -1444,8 +1564,21 @@
       outer.push(point(outerR, an));
       inner.push(point(Math.max(0, outerR - thickness), an));
     }
+    if (f.companion && !reduced) {
+      ctx.strokeStyle = '#975421';
+      ctx.globalAlpha = fade * .75;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      outer.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+      ctx.stroke();
+      ctx.strokeStyle = '#fff3bd';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      inner.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+      ctx.stroke();
+    }
     ctx.fillStyle = color;
-    ctx.globalAlpha = fade * 0.49;
+    ctx.globalAlpha = fade * (f.companion ? .78 : .49);
     ctx.beginPath();
     [...outer, ...inner.reverse()].forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
     ctx.closePath(); ctx.fill();
@@ -1465,12 +1598,16 @@
       angle = Math.atan2(q.y - p.y, q.x - p.x), fade = Math.max(0, Math.min(1, f.life / f.max));
     ctx.save();
     ctx.translate(p.x, p.y - 13); ctx.rotate(angle);
-    ctx.strokeStyle = '#d8d7a1'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
-    ctx.globalAlpha = fade * 0.85;
-    ctx.beginPath(); ctx.moveTo(2, -8); ctx.quadraticCurveTo(13, 0, 2, 8); ctx.stroke();
+    ctx.globalAlpha = fade;
+    ctx.strokeStyle = '#56361f';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(1,-13); ctx.quadraticCurveTo(16,0,1,13); ctx.stroke();
+    ctx.strokeStyle = f.projectileVolley ? '#defaa7' : '#f3ce85';
+    ctx.lineWidth = 1.5; ctx.stroke();
     if (!reduced) {
-      ctx.globalAlpha = fade * 0.4;
-      ctx.beginPath(); ctx.moveTo(1, -6); ctx.lineTo(-1 + 5 * (1 - fade), 0); ctx.lineTo(1, 6); ctx.stroke();
+      const snap = 4 * Math.sin(14 * fade) * fade;
+      ctx.beginPath(); ctx.moveTo(1,-13); ctx.lineTo(snap,0); ctx.lineTo(1,13);
+      ctx.strokeStyle = '#fff7cf'; ctx.lineWidth = 1; ctx.stroke();
     }
     ctx.restore();
   }
@@ -1488,6 +1625,16 @@
       fade = Math.max(0, Math.min(1, f.life / f.max));
     ctx.save();
     ctx.strokeStyle = hue;
+    if (!reduced) {
+      const q = screen(from);
+      for (const side of [-1,1]) {
+        const x=q.x+side*(13+11*(1-fade));
+        ctx.fillStyle=hue; ctx.globalAlpha=fade*.85;
+        ctx.beginPath(); ctx.moveTo(x,q.y-9);
+        ctx.quadraticCurveTo(x+side*9,q.y-19,x-side*4,q.y-32);
+        ctx.lineTo(x,q.y-19); ctx.fill();
+      }
+    }
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = f.critical ? 3 : 2;
@@ -1571,6 +1718,31 @@
       c = colors[style] || colors.magic;
     ctx.save();
     ctx.globalAlpha = a;
+    if (style === 'arrow' && Number.isFinite(f.directionX) && Number.isFinite(f.directionY)) {
+      const tail = screen({ x: f.x - f.directionX * 15, y: f.y - f.directionY * 15 });
+      ctx.translate(p.x, p.y);
+      ctx.rotate(Math.atan2(p.y - tail.y, p.x - tail.x));
+      if (f.landed && f.actor === 'companion') {
+        ctx.fillStyle = '#fff0bc';
+        for (const side of [-1,1]) {
+          const d = 3 + grow * 15;
+          ctx.beginPath(); ctx.moveTo(1, side*d);
+          ctx.lineTo(8,side*(d+6)); ctx.lineTo(4,side*d); ctx.fill();
+        }
+      }
+      for (const side of [-1, 1]) {
+        const d = 4 + grow * 13;
+        ctx.beginPath();
+        ctx.moveTo(-d, side * d * 0.4);
+        ctx.lineTo(-d - 6, side * d * 0.9);
+        ctx.lineTo(-d + 2, side * d * 0.8);
+        ctx.closePath();
+        ctx.fillStyle = f.landed === false ? '#a7b6bd' : c;
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
     ctx.strokeStyle = c;
     ctx.fillStyle = c;
     ctx.lineWidth = 1.8;
@@ -1639,6 +1811,18 @@
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.lineWidth = 2;
+    if (f.kind === 'soldierGuard') {
+      for(const side of [-1,1]){
+        const x=p.x+side*(17+6*a*a);
+        ctx.beginPath();
+        ctx.moveTo(x-side*5,p.y-37); ctx.lineTo(x+side*8,p.y-32);
+        ctx.lineTo(x+side*6,p.y-16); ctx.lineTo(x-side*5,p.y-7);
+        ctx.closePath(); ctx.fillStyle='#466782'; ctx.strokeStyle='#ffe1a0';
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
     // The outer footprint is stable; animation expands inside the actual affected area.
     circlePath(ctx, screen, f, f.radius);
     ctx.globalAlpha = a * 0.28;
@@ -1771,6 +1955,7 @@
     sectorPoints,
     warningShapes,
     pendingWarning,
+    warningOpacity,
     visibleWarning,
     royalTaxStatus,
     trapCueNearHero,

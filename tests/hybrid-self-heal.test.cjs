@@ -60,6 +60,7 @@ for (const [region, species, extra] of [
   const { g, e, step } = scene(region, species, extra);
   const start = e.hp;
   e.supportHealCd = 5; // Self-healing cannot depend on allied triage readiness.
+  if (e.form === "ringleader") e.areaHealCd = 5;
   assert(g.enemyHealProfile(e), species + ' retains ranged ally-healing profile');
   assert(g.enemyHybridSelfHeal(e), species + ' begins a separate self-heal');
   assert.equal(e.hybridSelfHeal.skill, 'Hybrid Recovery');
@@ -166,8 +167,7 @@ for (const change of [
 }
 {
   const { g, e, step } = scene('frontier', 'orc', { form: 'ringleader' });
-  assert(!g.enemySupportHeal(e),
-    'hybrid ringleader cannot stack the old five-percent self-heal with the new recovery');
+  assert(g.enemySupportHeal(e) && e.areaHeal, 'area support remains independent of Hybrid Recovery');
   assert(g.enemyHybridSelfHeal(e));
   e.returning = 1;
   step(0.1);

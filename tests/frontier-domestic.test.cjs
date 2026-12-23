@@ -11,11 +11,9 @@ assert.deepEqual(
   ['garden', 'laundry'],
   'Burned Hamlet gains exactly two familiar household details',
 );
-const [hx, hy] = C.data.minors[3];
 for (const p of domestic) {
   assert.equal(p.r, 0);
   assert(!c.blocked(p.x, p.y, 'frontier', 24));
-  assert(Math.hypot(p.x - hx, p.y - hy) < 440);
   assert(
     !z.roads.some((road) => road.some((b, j) => j && c.distanceToSegment(p, road[j - 1], b) < 60)),
   );

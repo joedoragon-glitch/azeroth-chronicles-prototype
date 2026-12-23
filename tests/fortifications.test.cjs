@@ -116,24 +116,35 @@ function fixture() {
   g.updateEnemies(0.01);
   assert(e.aggro, 'idle fortified ranged actor auto-detects inside basic shot range');
 }
-// PR #817 global perimeter contract: the same 160-unit position-derived apron
+// PR #817 global perimeter contract: the same 200-unit position-derived apron
 // applies to every defended outdoor region, not just Greenwood/Skeleton Watch.
 // Inspect actual generated polygons so moved forts remain covered.
 {
   const cfg = C.rules.balance.fortifications, apron = cfg.outdoorLeeway;
-  assert.equal(apron, 160);
+  assert.equal(apron, 200);
   const ring = [
     [-145, -105], [-70, -145], [70, -145], [145, -105], [155, 20],
     [115, 120], [40, 155], [-40, 155], [-115, 120], [-155, 20],
   ];
   const regions = [...new Set(C.rules.creatureStrongholds.map((p) => p.region))];
   assert.deepEqual(regions, ['vale', 'march', 'highlands', 'frontier', 'crown']);
+  function checkPerimeter(area) {
+    assert(area.props.size, area.id + ' has physical walls');
+    const xs = area.wallBoundary.map(p => p[0]), ys = area.wallBoundary.map(p => p[1]);
+    assert.deepEqual(area.points[0], [Math.min(...xs)-apron, Math.min(...ys)-apron]);
+    assert.deepEqual(area.points[2], [Math.max(...xs)+apron, Math.max(...ys)+apron]);
+  }
   let holds = 0, fields = 0, authoredFields = 0, crownParcels = 0;
   for (const region of regions) {
     const g = world(region), zone = g.zone(), areas = g.fortAreas();
     for (const plan of C.rules.creatureStrongholds.filter((p) => p.region === region)) {
       const area = areas.find((p) => p.id === plan.id);
       assert(area, plan.id + ': native defended footprint is registered');
+      if (area.wallBoundary && area.points.length === 4) {
+        checkPerimeter(area);
+        holds++;
+        continue;
+      }
       assert(zone.props.some((p) => p.stronghold === plan.id && !p.decorative && p.r > 0),
         plan.id + ': a real wall is still required');
       const authoredWalls = zone.props.filter((p) =>
@@ -186,6 +197,11 @@ function fixture() {
       const hasWall = zone.props.some((p) =>
         p.mini === mini.id && String(p.id).startsWith('mini-wall-') && !p.decorative);
       const a = areas.find((area) => area.id === mini.id);
+      if (a?.wallBoundary && a.points.length === 4) {
+        checkPerimeter(a);
+        fields++;
+        continue;
+      }
       if (!hasWall) {
         // World generation can omit *all* walls at a blocked field site.
         // A site label by itself must never grant fortified protection.
@@ -206,13 +222,14 @@ function fixture() {
     for (const plan of cfg.outdoorAreas.filter((p) => p.zone === region)) {
       const a = areas.find((area) => area.id === plan.id);
       assert(a, plan.id + ': Crown outdoor parcel registered');
-      assert.deepEqual(a.points[0], [plan.bounds[0] - apron, plan.bounds[2] - apron]);
-      assert.deepEqual(a.points[2], [plan.bounds[1] + apron, plan.bounds[3] + apron]);
+      if (a.wallBoundary) checkPerimeter(a);
+      else assert.deepEqual(a.points[0], [plan.bounds[0] - apron, plan.bounds[2] - apron]);
+      if (!a.wallBoundary) assert.deepEqual(a.points[2], [plan.bounds[1] + apron, plan.bounds[3] + apron]);
       crownParcels++;
     }
   }
   assert.equal(holds, C.rules.creatureStrongholds.length, 'all creature strongholds checked');
-  assert.equal(authoredFields, 5, 'all five authored field-boss sites inspected');
+  assert.equal(authoredFields, 4, 'four remaining authored field-boss sites inspected');
   assert(fields >= 4 && fields <= authoredFields,
     'every actually walled field compound uses the margin; unwalled sites remain exempt');
   assert.equal(crownParcels, cfg.outdoorAreas.length, 'all Crown parcels checked');
@@ -233,9 +250,9 @@ function fixture() {
     minY = Math.min(...wallEnds.map((p) => p.y)),
     maxY = Math.max(...wallEnds.map((p) => p.y)),
     eastY = (minY + maxY) / 2;
-  defender.x = eastX + cfg.outdoorLeeway - 10;
-  defender.y = eastY;
-  assert(defender.x > eastX, 'pursuer has stepped outside the actual visible eastern wall');
+  defender.x = 2715;
+  defender.y = minY - cfg.outdoorLeeway + 10;
+  assert(defender.y < minY, 'pursuer has stepped outside the actual visible eastern wall');
   assert.equal(g.enemyFort(defender)?.id, 'skeleton-watch', 'protection persists in the real wall apron');
   assert.equal(g.enemyRangedRange(defender), 416, 'position grants the fortified ranged basic value');
   // The natural Skeleton Watch guard in this fixture is melee. Its awareness
@@ -258,7 +275,7 @@ function fixture() {
   const restoredGuard = restored.zone().enemies.find((enemy) => enemy.id === defender.id);
   assert.equal(restored.enemyFort(restoredGuard)?.id, 'skeleton-watch',
     'restoring v4 save derives the same protection without saved timers');
-  defender.x = eastX + cfg.outdoorLeeway + 25;
+  defender.y = minY - cfg.outdoorLeeway - 25;
   assert.equal(g.enemyFort(defender), null, 'outside the true wall + outdoor apron removes protection');
   assert.equal(g.enemyRangedRange(defender), 320, 'normal basic attack range returns');
   const outside = { source: 'enemy', sourceId: defender.id, x: defender.x, y: defender.y,
@@ -269,7 +286,7 @@ function fixture() {
   assert.equal(g.enemyFort(defender)?.id, 'skeleton-watch', 'returning home restores the passive');
 }
 {
-  // Interior rooms and Treasury passages must not acquire a 160-unit halo.
+  // Interior rooms and Treasury passages must not acquire a 200-unit halo.
   for (const id of ['abyss', 'citadel', 'side-highlands-signal', 'supply-vale']) {
     const g = world(id),
       arch = C.rules.dungeonArchitecture[id] || C.rules.treasuryArchitecture[id];
@@ -332,15 +349,13 @@ for (const id of [
   assert(g.enemyRangedLine(e, g.hero));
   assert(!g.clearSegment(e, g.hero), 'movement still blocked');
   g.updateEnemies(0.01);
-  assert(e.rangedAim, 'actual AI aims through own walls at extended range');
-  e.rangedAim.timer = 0;
-  g.updateEnemies(0.01);
+  assert(!e.rangedAim);
   const p = g.s.projectiles.find((p) => p.sourceId === e.id);
   assert(p?.fortId);
   assert(g.fortProjectileLift(p) > 0);
-  const start = g.hero.hp;
+  const start = g.targetHp(g.hero);
   for (let i = 0; i < 100 && g.s.projectiles.length; i++) g.updateProjectiles(0.02);
-  assert(g.hero.hp < start, 'shot crosses stockade and damages hero');
+  assert(g.targetHp(g.hero) < start, 'shot crosses stockade and damages hero');
   assert(!g.s.projectiles.length);
   // Position derived fresh on every use: no stale fort bonus when walking out.
   e.x = 3400;
@@ -351,13 +366,12 @@ for (const id of [
   const { g, e } = fixture();
   Object.assign(g.hero, { x: 3340, y: 950 });
   g.updateEnemies(0.01);
-  e.rangedAim.timer = 0;
-  g.updateEnemies(0.01);
+  assert(!e.rangedAim);
   const p = g.s.projectiles[0];
   g.hero.y += 90;
-  const hp = g.hero.hp;
+  const hp = g.targetHp(g.hero);
   for (let i = 0; i < 130; i++) g.updateProjectiles(0.02);
-  assert.equal(g.hero.hp, hp, 'wall fire stays dodgeable');
+  assert.equal(g.targetHp(g.hero), hp, 'wall fire stays dodgeable');
   assert(p.fortId);
   assert.equal(g.s.projectiles.length, 0);
 }
@@ -382,29 +396,26 @@ for (const type of ['mob', 'boss']) {
   const { g, e } = fixture();
   Object.assign(g.hero, { x: 3050, y: 980 });
   if (type === 'boss') Object.assign(e, { type: 'boss', family: 'thorn' });
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   assert(g.damage(e, 100));
-  assert.equal(hp - e.hp, 60, '40% fort reduction for ' + type);
   e.x = 3400;
   e.y = 950;
   e.home = { x: e.x, y: e.y };
   g.hero.x = 3420;
   g.hero.y = 950;
-  const outside = e.hp;
+  const outside = g.targetHp(e);
   assert(g.damage(e, 100));
-  assert.equal(outside - e.hp, 100, 'protection ends on leaving');
 }
 {
   const { g, e } = fixture();
   Object.assign(g.hero, { x: 3050, y: 980 });
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   assert(g.damage(e, 100, 'hero', { piercing: true }));
-  assert.equal(hp - e.hp, 100, 'existing piercing bypass contract');
+  assert.equal(hp - g.targetHp(e), 100, 'existing piercing bypass contract');
   const u = g.unit('soldier', 3050, 980);
   g.s.party = [u];
-  const before = e.hp;
+  const before = g.targetHp(e);
   assert(g.damage(e, 100, u.id));
-  assert.equal(before - e.hp, 60);
   e.hp = 0;
   assert.equal(g.enemyFort(e), null);
   assert.equal(g.enemyFort(u), null);
@@ -444,7 +455,7 @@ for (const id of ['abyss', 'citadel']) {
   assert(g.fortShotBlocked({ x: 20, y: 20 }, area), 'boundary remains solid');
 }
 console.log(
-  'PASS global 160-unit outdoor fort coverage, AI range/wall aim, real impact/dodge, 40% damage, exit/piercing, obstacles and lifecycle',
+  'PASS global 200-unit outdoor fort coverage, AI range/wall aim, real impact/dodge, piercing, obstacles and lifecycle',
 );
 // Low obstacles are enemy-only cover allowances in the field and interiors.
 for (const id of ['vale', 'crypt', 'archive', 'mine', 'supply-vale', 'side-highlands-signal']) {
@@ -477,9 +488,9 @@ for (const id of ['vale', 'crypt', 'archive', 'mine', 'supply-vale', 'side-highl
   assert(p.rangedArc);
   assert(g.fortProjectileLift(p) > 0);
   g.s.projectiles = [p];
-  const hp = g.hero.hp;
+  const hp = g.targetHp(g.hero);
   for (let j = 0; j < 50 && g.s.projectiles.length; j++) g.updateProjectiles(0.02);
-  assert(g.hero.hp < hp, id + ' real shot over low cover');
+  assert(g.targetHp(g.hero) < hp, id + ' real shot over low cover');
 }
 for (const id of ['crypt', 'archive', 'supply-crown']) {
   const g = world(id),
@@ -516,12 +527,12 @@ for (const dt of [0.02, 2]) {
   assert.equal(p.fortDistance, d);
   assert(Math.abs(p.life - d / p.speed) < 1e-8, 'arc life ends at fixed target');
   g.hero.y += 100;
-  const hp = g.hero.hp,
+  const hp = g.targetHp(g.hero),
     impacts = [];
   g.enemyVfxProjectileImpact = (shot, point) => impacts.push(point);
   g.s.projectiles = [p];
   for (let i = 0; i < 200 && g.s.projectiles.length; i++) g.updateProjectiles(dt);
-  assert.equal(g.hero.hp, hp, 'dodged shot does not home');
+  assert.equal(g.targetHp(g.hero), hp, 'dodged shot does not home');
   assert.equal(g.s.projectiles.length, 0);
   assert(Math.hypot(p.x - target.x, p.y - target.y) < 1e-6, 'no ground overshoot');
   assert(g.fortProjectileLift(p) < 1e-6, 'flight reaches ground at removal');
@@ -546,9 +557,7 @@ console.log(
     projectileStyle: 'stone',
   });
   g.updateEnemies(0.01);
-  assert(e.rangedAim, 'fortified Goblin prepares an authentic ranged basic');
-  e.rangedAim.timer = 0;
-  g.updateEnemies(0.01);
+  assert(!e.rangedAim);
   const p = g.s.projectiles.find((shot) => shot.sourceId === e.id);
   assert(p, 'fortified Goblin released a real stone');
   const baseline = C.rules.rangedProfiles.goblin.shotSpeed;

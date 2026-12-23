@@ -3,20 +3,12 @@ name: Browser PWA update acceptance
 # One targeted Chromium service-worker integration test for update-path changes.
 # Not a full-game test suite or cross-browser matrix.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'templates/service-worker.js'
-      - 'sw.js'
-      - 'scripts/build.cjs'
-      - 'tests/update-notice-browser.test.cjs'
-      - 'tests/service-worker.test.cjs'
-
+  workflow_dispatch:
 permissions:
   contents: read
 
 concurrency:
-  group: pwa-browser-${{ github.event.pull_request.number }}
+  group: pwa-browser-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -34,7 +26,6 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Install focused Chromium runtime
         run: npx playwright install chromium --with-deps
-      # Focused validation checks this same PR checkout. Each browser still needs Pixi.
       - name: Prepare browser dependency
         run: node scripts/vendor-pixi.cjs --ensure
       - name: Exercise startup, in-game updates, offline mode and incremental transfers

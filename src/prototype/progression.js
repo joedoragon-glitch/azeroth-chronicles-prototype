@@ -138,10 +138,13 @@
           (id) => this.s.criticalCodices?.[id] === true,
         ).length;
       }
+      criticalCodexRate() {
+        const { perBook, rogueExtra } = R.criticalCodexBalance;
+        return perBook + (this.hero.class === 'rogue' ? rogueExtra : 0);
+      }
       criticalPartyBonus(source = 'hero') {
         const balance = R.criticalCodexBalance;
-        const earned = Math.min(balance.maxBookBonus,
-          this.criticalCodexCount() * balance.perBook);
+        const earned = Math.min(balance.volumes, this.criticalCodexCount()) * this.criticalCodexRate();
         if (source === 'hero') return earned +
           (this.hero.class === 'rogue' ? 0.02 * Math.max(1, this.hero.level || 1) : 0) +
           (this.rogueSongBoon?.(this.hero, 'finale')?.criticalChance || 0);
@@ -248,6 +251,7 @@
       companionArmor(type) {
         const profile = typeof type === 'object' ? this.charmedCompanionProfile(type) : null;
         const base =
+          (type?.charmRingleaderTrained ? profile?.trainedArmor : undefined) ??
           profile?.armor ?? R.balance.companions.armor[typeof type === 'object' ? type.type : type];
         if (base === undefined) throw Error('Unknown companion type');
         return base + this.companionInheritedArmorBonus();
@@ -498,7 +502,7 @@
             (this.hero.class === 'paladin' ? R.balance.classPassives.paladin.hpPerLevel : 0);
           // Keep dormant MP capacity age-correct for a future reactivation.
           this.hero.maxMp += R.manaBalance.perLevel;
-          this.hero.hp = this.hero.maxHp;
+          this.restoreFullHp(this.hero);
           if (R.resourceMode.manaEnabled) this.hero.mp = this.hero.maxMp;
           this.syncCompanionLevelStats();
           delete this.hero.potionEffect;
@@ -844,7 +848,7 @@
       manaCombatActive() {
         return (
           !this.peace &&
-          this.zone().enemies.some(
+          this.liveZone().enemies.some(
             (e) => e.hp > 0 && !e.neutral && e.aggro && !e.returning && dist(e, this.hero) < 700,
           )
         );

@@ -15,7 +15,7 @@ The game remains a **multi-file GitHub Pages/PWA**, with the current runtime as 
 - Current operating policy: [AGENTS.md](../AGENTS.md); focused suite ownership: [`.github/scripts/focused-ci.cjs`](../.github/scripts/focused-ci.cjs) and [`tests/ci-focus-policy.test.cjs`](../tests/ci-focus-policy.test.cjs).
 - Existing change workflow: [`docs/MECHANIC_DEVELOPMENT.md`](MECHANIC_DEVELOPMENT.md). Earlier diagnosis: [`AUDIT_INTEGRATION_REPAIRS_DEV175.md`](AUDIT_INTEGRATION_REPAIRS_DEV175.md).
 - Predecessor documentation plan, *not independent current authorization*: [`DOCUMENTATION_GOVERNANCE_DEEP_AUDIT_20261025.md`](DOCUMENTATION_GOVERNANCE_DEEP_AUDIT_20261025.md), Track B T0–T5. This PR implements a bounded portion instead of recreating its registry.
-- Ordinary PRs execute relevant focused checks and the non-deploying reproducible build gate. Full suite and broad browser matrices remain explicitly opt-in.
+- Current guidance is in [the testing policy](MECHANIC_DEVELOPMENT.md#4-test-what-changed-and-protect-existing-behavior). Routine focused testing is local. GitHub focused checks are manual.
 
 ## Evidence ledger (historical, keep exact refs)
 
@@ -85,9 +85,9 @@ Record results as **passed / failed / not run / needs further verification** wit
 
 **Stage 5 — Lean pre-CI development procedure (proposed, not approved for implementation).** Before candidate publication: verify changed contracts, native preconditions, original affected suites, expected-value review and exact build on current base; avoid duplicate checking of unchanged results. Measure repeat failures and diagnostic overhead. Reassess scope and necessity after Stage 1–3.
 
-## Historical handoff · stages 1–3
+## Historical handoff for stages 1–3
 
-The original instruction to resume the implementation PR applied to that audit only. The Stage 5 proposal above is not a mandatory local preflight. For current work, use the [validation policy](MECHANIC_DEVELOPMENT.md#4-test-what-changed-and-protect-existing-behavior) and the active feature PR. Inspect existing results before scheduling checks. Preserve the original audit evidence below.
+The original instruction to resume the implementation PR applied only to this audit. The Stage 5 proposal is historical. Follow the [current failure workflow](MECHANIC_DEVELOPMENT.md#when-a-test-fails) in the owning change. This record grants no permission for further work, certification or deployment.
 
 ## Stage 1–3 implementation and independent post-implementation audit
 
@@ -107,7 +107,7 @@ The original instruction to resume the implementation PR applied to that audit o
 - New `tests/helpers/native-fixture-contracts.cjs` enforces legal Expedition support maxima, finite/unblocked native LOS geometry and active-actor membership/level before basic projectile testing. Its arrow helper compares enemy HP **after engagement at projectile release**, preventing pre-engagement HP scaling from posing as damage.
 - The original `class-passives.test.cjs` uses legal current Expedition maxima rather than inventing rank 5.
 - The original `ranger-max-range-goblin-response.test.cjs` exercises native level-4 arrows, legal Vale 350/400/440/449/450-unit lanes, and the real first-kill field admission helper. Its anchored-hit scenario was revised only after checking the newly merged design in [PR #521](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/521): **fresh damage while already anchored** opens tactical thinking with the existing cooldown and does not force an immediate chase. Pre-arrival damage, unhit holds, summons, captains and ringleaders remain protected, including the original and newly authored negative controls.
-- `tests/native-fixture-contracts.test.cjs` proves explicit failures on illegal Expedition names, invalid coordinates, fake targets and incorrect Ranger level, plus a real 450-unit arrow hit.
+- #965 retired the standalone helper test by owner request. Its fixed 450-unit shot crosses a Greenwood hickory. The shared prerequisites still apply to the Ranger and class-passive suites. The standalone invalid-input examples retired with that file. Solid cover is checked in `liquid-ranged-combat.test.cjs`.
 
 **Limitation:** the selected fixture work is representative and contract-based, not a claim that every historical game-state fixture in this large repository is now native.
 

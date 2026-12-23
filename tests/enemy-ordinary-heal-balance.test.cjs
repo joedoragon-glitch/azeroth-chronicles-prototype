@@ -28,8 +28,8 @@ function scene() {
   }
   return { g, z, mob };
 }
-assert.equal(R.ordinary.fullRecovery, true);
-assert.equal(R.ordinary.duration, 3);
+assert.equal(R.ordinary.missingFraction, 0.75);
+assert.equal(R.ordinary.duration, 5);
 assert.equal(R.ordinary.cooldown, 7);
 assert.equal(R.fraction, 0.05);
 assert.equal(R.duration, 5);
@@ -39,126 +39,35 @@ for (const species of Object.keys(R.species)) {
   const healer = mob(species, 300, { ranged: true, hp: 1000 });
   const friend = mob('wolf', 330, { hp: 400, pack: 'other-pack' });
   assert(g.enemySupportHeal(healer), species + ' treats other hostile species');
-  near(friend.supportHeal.remaining, friend.maxHp - friend.hp, species + ' all missing HP queued');
-  near(friend.supportHeal.seconds, 3, species + ' rapid pulses');
+  near(friend.supportHeal.remaining, (friend.maxHp - friend.hp) * 0.75, species + ' 75% of missing HP queued');
+  near(friend.supportHeal.seconds, 5, species + ' rapid pulses');
   near(healer.supportHealCd, 7, species + ' faster cast cadence');
   const before = friend.hp;
   g.advanceEnemySupportHeal(friend, 1);
-  near(friend.hp - before, (friend.maxHp - before) / 3, 'one third of missing HP in first second');
-  g.advanceEnemySupportHeal(friend, 2);
-  near(friend.hp, friend.maxHp, '100% HP after three seconds');
+  near(friend.hp - before, (friend.maxHp - before) * 0.75 / 5, 'one fifth of treatment in first second');
+  g.advanceEnemySupportHeal(friend, 4);
+  near(friend.hp, 850, '40% to 85% HP after five seconds');
   cases++;
 }
-// Mixed-species area cast preserves separate base leader and buffed ordinary effects.
+// A clock belongs to the caster and is shared by all single-target recipients.
 for (const kind of ['captain', 'boss', 'field-captain']) {
-  const { g, mob, z } = scene();
-  const healer = mob('goblin', 300, { ranged: true });
-  const ordinary = mob('wolf', 320, { hp: 400, pack: 'other-pack' });
-  let leader;
-  if (kind === 'boss') {
-    leader = g.bossEnemy(g.boss('crypt'), 'normal', { x: 340, y: 300 });
-    z.enemies.push(leader);
-    leader.aggro = true;
-    leader.hp = leader.maxHp * 0.4;
-  } else {
-    leader = mob('orc', 340, { hp: 400, captain: true, roomCaptain: kind === 'captain', fieldCaptain: kind === 'field-captain', captainProfile: 'supply-vale' });
-  }
-  assert(g.enemySupportHeal(healer), kind + ' remains eligible for ordinary healer');
-  near(ordinary.supportHeal.remaining, ordinary.maxHp - ordinary.hp, 'ordinary full recovery still applies');
-  near(ordinary.supportHeal.seconds, 3, 'ordinary rapid duration');
-  near(
-    leader.supportHeal.remaining,
-    kind === 'boss'
-      ? leader.maxHp * 0.05 * g.enemyHealMultiplier(healer)
-      : (leader.maxHp - leader.hp) * R.captain.missingFraction,
-    kind + ' recipient class recovery',
-  );
-  near(leader.supportHeal.seconds, 5, kind + ' original five-second duration');
-  near(healer.supportHealCd, 7, 'ordinary healer remains on 7 second cycle');
-  g.advanceEnemySupportHeal(ordinary, 3);
+  const { g, z, mob } = scene();
+  const healer = mob('archer', 300, { ranged: true });
+  const ordinary = mob('wolf', 320, { hp: 100 });
+  const leader = kind === 'boss' ? g.bossEnemy(g.boss('crypt'), 'normal', { x: 340, y: 300 })
+    : mob('orc', 340, kind === 'captain' ? { roomCaptain: true } : { fieldCaptain: true });
+  if (kind === 'boss') z.enemies.push(leader);
+  leader.aggro = true;
+  leader.hp = leader.maxHp * 0.3;
+  assert(g.enemySupportHeal(healer));
+  assert(!ordinary.supportHeal);
+  near(leader.supportHeal.remaining, leader.maxHp * (kind === 'boss' ? 0.05 : 0.35), kind);
+  near(leader.supportHeal.seconds, 5, kind);
   g.advanceEnemySupportHeal(leader, 5);
-  // When another ordinary ally is eligible, the short cast can still help it,
-  // but cannot use that same opportunity to refresh the boss/captain.
+  assert(!g.enemySupportHeal(healer));
   healer.supportHealCd = 0;
-  ordinary.hp = ordinary.maxHp * 0.4;
-  assert(g.enemySupportHeal(healer), 'ordinary recipient remains treatable');
-  assert(ordinary.supportHeal, 'ordinary recipient got second cast');
-  assert(!leader.supportHeal, kind + ' guarded from premature leader refresh');
-  cases++;
-}
-// A leader remains eligible at the old ten-second interval even when a source
-// has a shorter ordinary cast clock (no synthetic change to recipient stats).
-{
-  const { g, mob } = scene();
-  const source = mob('skeleton', 300, { ranged: true, aggro: false });
-  const leader = mob('orc', 320, { hp: 400, captain: true, roomCaptain: true, captainProfile: 'fixture-no-healing-profile', aggro: false });
-  assert(g.enemySupportHeal(source));
-  // The original pulse is transient; this case tests the separate leader
-  // eligibility interval, not the previously audited idle-recipient defect.
-  delete leader.supportHeal;
-  g.updateEnemies(7);
-  near(source.supportHealCd, 0, 'ordinary clock recovered in seven seconds');
-  assert(!leader.supportHeal, 'leader must not receive seven-second recast: ' + JSON.stringify({ sourceCd: source.supportHealCd, sourceAggro: source.aggro, leaderAggro: leader.aggro, heal: leader.supportHeal, time: g.s.time }));
-  // Prove the leader's own interval still blocks a direct cast at seven
-  // seconds, with the ordinary caster ready and all geometry/action gates open.
-  source.returning = 0;
-  source.motion = null;
-  source.telegraph = null;
-  source.rangedAim = null;
-  source.x = 300;
-  source.y = 300;
-  leader.x = 320;
-  leader.y = 300;
-  leader.returning = 0;
-  leader.hp = leader.maxHp * 0.4;
-  assert(g.enemyHealTeammate(source, leader) && g.enemyNeedsSupportHeal(leader, source) && g.line(source, leader), 'leader is otherwise eligible at seven seconds');
-  assert(!g.enemySupportHeal(source), 'separate ten-second leader interval blocks an otherwise legal cast at seven seconds');
-  assert(!leader.supportHeal, 'no premature leader treatment is queued');
-  // Isolate the per-source leader clock from the live AI: a freely available
-  // ordinary cast can automatically heal this leader at the ten-second tick,
-  // consuming the very opportunity the manual assertion intends to test.
-  source.supportHealCd = 4;
-  g.updateEnemies(3);
-  // Only test the per-source leader clock here. A long world update can put an
-  // actor into ordinary return/aim/motion, which blocks the *action* even
-  // after the clock has expired; those behavior gates are tested separately.
-  source.returning = 0;
-  source.motion = null;
-  source.telegraph = null;
-  source.rangedAim = null;
-  source.supportHealCd = 0;
-  // World-level aggression can move the caster far from this stationary
-  // captain during a long simulated tick. Restore cast geometry so this
-  // assertion measures the ten-second leader clock rather than range.
-  source.x = 300;
-  source.y = 300;
-  leader.x = 320;
-  leader.y = 300;
-  leader.returning = 0;
-  leader.hp = leader.maxHp * 0.4;
-  delete leader.supportHeal;
-  assert(
-    g.enemySupportHeal(source),
-    'leader interval expires after ten recovered seconds: ' +
-      JSON.stringify({
-        sourceHp: source.hp,
-        leaderHp: leader.hp,
-        inRoster: g.zone().enemies.includes(source) && g.zone().enemies.includes(leader),
-        sourceAggro: source.aggro,
-        sourceNeutral: source.neutral,
-        sourceSkill: g.enemyHealProfile(source),
-        silenced: g.mageSilenceActive(source),
-        gap: Math.hypot(source.x - leader.x, source.y - leader.y),
-        visible: g.line(source, leader),
-        recovery: source.supportHealCd,
-        slow: source.slow,
-        returning: source.returning,
-        leaderReturning: leader.returning,
-        zone: g.zoneId,
-      }),
-  );
-  assert(leader.supportHeal, 'leader receives its next legal ten-second treatment');
-  near(leader.supportHeal.remaining, (leader.maxHp - leader.hp) * R.captain.missingFraction, 'captain receives half its missing HP');
+  assert(g.enemySupportHeal(healer));
+  assert(leader.supportHeal && !ordinary.supportHeal, 'no extra ten-second gate');
   cases++;
 }
 // Boss casters retain 5% / 5s / 10s; captain casters upgrade ordinary
@@ -192,4 +101,58 @@ for (const kind of ['captain', 'boss']) {
   assert(snapshot.zones[snapshot.zone].enemies.every(u => !('supportHeal' in u) && !('supportHealCd' in u) && !('leaderSupportHealCd' in u)));
   cases++;
 }
-console.log('PASS ' + cases + ' full ordinary healing: 12 species, cross-species support, leader isolation, three-second recovery and save shape');
+console.log('PASS ' + cases + ' ordinary healing: 12 species, cross-species support, leader priority, five-second recovery and save shape');
+
+// #976. No manual casts. The first wave spends every available single.
+// Use the normal enemy update with fixed positions and no party attacks.
+for (const count of [1, 2, 4]) {
+  const { g, mob } = scene();
+  g.s.party = [];
+  Object.assign(g.hero, { x: 520, y: 300, hp: 100000, maxHp: 100000 });
+  const group = Array.from({ length: 4 }, (_, i) =>
+    mob(i < count ? 'archer' : 'wolf', 300 + 12 * i, { hp: 500, ranged: i < count }));
+  const advance = (n) => {
+    for (let i = 0; i < n; ++i) {
+      g.s.time += 0.05;
+      g.updateEnemies(0.05);
+    }
+  };
+  advance(1);
+  assert.equal(group.filter(u => u.supportHeal).length, count);
+  assert.equal(group.filter(u => u.supportHealCd > 0).length, count);
+  advance(101);
+  assert.equal(group.filter(u => Math.abs(u.hp - 875) < 1e-6).length, count);
+  for (const u of group) u.hp = 500;
+  advance(23);
+  assert(group.every(u => !u.supportHeal && u.hp === 500), 'no reserve pair at 6.25s');
+  advance(17);
+  assert.equal(group.filter(u => u.supportHeal).length, count);
+}
+{
+  const { g, mob } = scene();
+  const caster = mob('archer', 300, { ranged: true });
+  const u = mob('wolf', 330, { hp: 999 });
+  assert(!g.enemySupportHeal(caster));
+  u.hpTarget = 600;
+  assert(!g.enemySupportHeal(caster));
+  u.hpTarget = 599;
+  assert(g.enemySupportHeal(caster));
+  assert.equal(u.supportHeal.remaining, 300.75);
+}
+console.log('PASS two waves with one, two and four casters, plus rolling HP triage');
+{
+  const { g, z, mob } = scene();
+  const healer = mob('archer', 300, { ranged: true });
+  const ordinary = mob('wolf', 320, { hp: 30 });
+  const melee = mob('orc', 350, { form: 'ringleader', ranged: false, hp: 100 });
+  const captain = mob('orc', 330, { roomCaptain: true, hp: 250 });
+  const boss = g.bossEnemy(g.boss('crypt'), 'normal', { x: 340, y: 300 });
+  Object.assign(boss, { aggro: true, hp: boss.maxHp * 0.45 });
+  z.enemies.push(boss);
+  const ranged = mob('archer', 310, { ranged: true, form: 'ringleader', hp: 550 });
+  for (const patient of [ranged, boss, captain, melee, ordinary]) {
+    healer.supportHealCd = 0;
+    assert(g.enemySupportHeal(healer));
+    assert.equal(patient.supportHeal?.source, healer.id);
+  }
+}

@@ -1431,7 +1431,9 @@
       "reviewDepth": "frozen_census_membership",
       "reconciliationRole": "historical record",
       "reconciliationRoleConfidence": "provisional",
-      "reconciliationReview": "unresolved",
+      "reconciliationReview": "historical only",
+      "reconciliationReviewEvidence": "Retired on 20 December 2026 in draft #970. The path, prior refresh lists, hashes and November index flag record the original census only. The file has been removed from the branch and the maintained index. Do not restore it or use it to determine combat behavior.",
+      "retired": true,
       "previousGreenwoodCloseoutGitBlobSha": "73abacc227dd1e72bd2b9adb54fca713118fefb0",
       "previousNov3ReconciliationGitBlobSha": "af25e9a03a7c9b4e7e0b95bf65818e47dba41cbd"
     },

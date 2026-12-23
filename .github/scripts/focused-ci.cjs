@@ -1,5 +1,5 @@
 'use strict';
-// Owner policy: ordinary PRs/pushes execute only tests relevant to touched paths.
+// Owner policy: select relevant checks locally or on manual dispatch.
 // Full-game, all-browser and performance matrices are manual-only workflows.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,6 +16,23 @@ const TEST = 'tests/';
 const PILOT = 'tools/webgl-pilot/';
 const groups = [
   {
+    match: /^src\/prototype\/(?:rules|combat|boss-combat|progression|engine)\.js$/,
+    tests: [TEST + 'boss-mechanics-armor.test.cjs'],
+  },
+  {
+    // World critical chance and Leader Aura share the actual release owners.
+    match: /^src\/prototype\/(?:critical-world-native|critical-executions|critical-levels|boss-combat|engine|rules)\.js$/,
+    tests: [
+      TEST + 'critical-executions.test.cjs',
+      TEST + 'critical-world-basic-native.test.cjs',
+      TEST + 'critical-world-heal-native.test.cjs',
+    ],
+  },
+  {
+    match: /^tools\/pet-parity-audit-20261020\/check\.cjs$/,
+    tests: [TEST + 'pet-audit-cadence.test.cjs'],
+  },
+  {
     match:
       /^src\/prototype\/(?:startup-diagnostics|playtest-report-guide)\.js$|^src\/prototype\/app\.js$|^scripts\/site-assets\.cjs$|^templates\/game\.html$/,
     tests: [TEST + 'startup-diagnostics.test.cjs'],
@@ -30,6 +47,7 @@ const groups = [
     tests: [
       TEST + 'greenwood-flagship.test.cjs',
       TEST + 'greenwood-679-candidate.test.cjs',
+      TEST + 'greenwood-compound-relocation.test.cjs',
       TEST + 'town-street-audit.test.cjs',
     ],
   },
@@ -67,7 +85,7 @@ const groups = [
       TEST + 'greenwood-scornfang-title.test.cjs',
     ],
   },
-  { match: /^\.github\//, tests: [TEST + 'focused-ci-report.test.cjs', TEST + 'reuse-focused.test.cjs'] },
+  { match: /^\.github\//, tests: [TEST + 'focused-ci-report.test.cjs'] },
   {
     match: /^tests\/helpers\/notice-browser\.cjs$/,
     tests: [TEST + 'notice-presentation.test.cjs'],
@@ -75,7 +93,6 @@ const groups = [
   {
     match: /^tests\/helpers\/native-fixture-contracts\.cjs$/,
     tests: [
-      TEST + 'native-fixture-contracts.test.cjs',
       TEST + 'ranger-max-range-goblin-response.test.cjs',
       TEST + 'class-passives.test.cjs',
     ],
@@ -119,6 +136,14 @@ const groups = [
       TEST + 'charge-interruption.test.cjs',
       TEST + 'pet-skill-activation.test.cjs',
       TEST + 'pet-skill-priority.test.cjs',
+    ],
+  },
+  {
+    match: /^src\/prototype\/critical-world-native\.js$/,
+    tests: [
+      TEST + 'critical-campaign-rng-native.test.cjs',
+      TEST + 'critical-world-captain-cones-native.test.cjs',
+      TEST + 'critical-world-dread-ensiling-native.test.cjs',
     ],
   },
   {

@@ -104,6 +104,11 @@
     class Save {
       snapshot() {
         const out = clone(this.s);
+        // Scripted removals may have happened since the last combat step.
+        for (const u of [out.hero, ...out.party]) {
+          if (u.hp <= 0) { delete u.hpTarget; delete u.oathHeals; }
+          else if (u.hpTarget >= u.hp) delete u.hpTarget;
+        }
         out.recallActive = !!this.s.recallActive;
         if (out.recallActive)
           out.recallExpiresAt = Number.isFinite(this.s.recallExpiresAt)
@@ -180,6 +185,7 @@
                   timer: e.board.timer,
                 }
               : null;
+            if (e.hp <= 0 || e.hpTarget >= e.hp) delete e.hpTarget;
             this.clearEncounterState(e, [out.hero, ...out.party]);
             if (board && out.phase !== 'peace') e.board = board;
             e.telegraph = null;
@@ -188,6 +194,8 @@
             e.rangedAim = null;
             delete e.supportHeal;
             delete e.supportHealCd;
+            delete e.areaHeal;
+            delete e.areaHealCd;
             e.aggro = false;
             e.frenzy = false;
             delete e.path;
@@ -200,8 +208,12 @@
                 !((['thorn', 'cindermaw'].includes(e.family) && e.type === 'boss') || e.veraEscort)
               )
                 Object.assign(e, e.home);
-              e.hp = e.maxHp;
-              e.heroParticipated = false;
+              // Preserve the countdown through a save. Ordinary settled
+              // enemies keep the established encounter reset contract.
+              if (e.hpTarget == null) {
+                e.hp = e.maxHp;
+                e.heroParticipated = false;
+              }
               e.mercyProvoked = false;
             }
           }
@@ -461,6 +473,36 @@
         const finite = (v, min, max) => {
           if (!Number.isFinite(v) || v < min || v > max) throw Error('Invalid save number');
         };
+        const checkRolling = (u) => {
+          if (u.hpTarget !== undefined) finite(u.hpTarget, 0, u.hp);
+          if (u.oathHeals === undefined) return;
+          if (!Array.isArray(u.oathHeals) || u.oathHeals.length > 2)
+            throw Error('Invalid oath healing');
+          for (const h of u.oathHeals) {
+            finite(h?.remaining, 0, 1e9);
+            finite(h?.seconds, Number.MIN_VALUE, 5);
+          }
+        };
+        checkRolling(s.hero);
+        const checkTreatment = (e, unit) => {
+          if (e.lastBreath !== undefined || e.rangerTicks !== undefined ||
+              e.lingering !== undefined || e.tickAmount !== undefined) {
+            if (e.type !== 'health' || s.hero.class !== 'ranger') throw Error('Invalid Ranger treatment');
+            if (e.lastBreath === true) {
+              if (e.rangerTicks !== undefined || e.lingering !== undefined || e.tickAmount !== undefined)
+                throw Error('Invalid emergency treatment');
+              finite(e.remaining, 0, Math.max(1000, unit.maxHp * .36));
+              finite(e.seconds, 0, 3);
+              return;
+            }
+            if (e.lastBreath !== undefined || !Number.isInteger(e.rangerTicks) ||
+                e.rangerTicks < 1 || e.rangerTicks > 5 ||
+                (e.lingering !== undefined && e.lingering !== true)) throw Error('Invalid lingering treatment');
+            finite(e.tickAmount, 0, 1000);
+          }
+          finite(e.remaining, 0, 1000);
+          finite(e.seconds, 0, 5);
+        };
         if (s.treasuryRecovery === undefined) s.treasuryRecovery = {};
         if (
           !s.treasuryRecovery ||
@@ -595,6 +637,13 @@
           s.hero.chargedCd.some((v) => !Number.isFinite(v) || v < 0 || v > 1e9)
         )
           throw Error('Invalid charged cooldowns');
+        if (s.hero.class === 'ranger') {
+          // A pre-split save paid for all routes on its single Hawk clock.
+          for (const key of ['hawkRetreatCd', 'hawkHealCd']) {
+            if (s.hero[key] === undefined) s.hero[key] = s.hero.chargedCd[0];
+            finite(s.hero[key], 0, 1e9);
+          }
+        }
         if (s.hero.basicCd === undefined) s.hero.basicCd = legacyBasicRemaining;
         finite(s.hero.basicCd, 0, 1e9);
         // Strip transient fields from historical or interrupted exports.
@@ -818,6 +867,8 @@
             delete e.rogueDustCoverUntil;
             delete e.supportHeal;
             delete e.supportHealCd;
+            delete e.areaHeal;
+            delete e.areaHealCd;
             if (seen.has(e.id) || (e.family && !ids.has(e.family))) throw Error('Invalid enemy');
             seen.add(e.id);
             for (const f of ['x', 'y', 'hp', 'maxHp', 'baseHp', 'baseDamage', 'gold', 'xp'])
@@ -825,6 +876,8 @@
             if (e.rematchTier !== undefined &&
                 (!Number.isInteger(e.rematchTier) || e.rematchTier < 0 || e.rematchTier > 2))
               throw Error('Invalid rematch tier');
+            checkRolling(e);
+            if (e.hpRollLeftAt !== undefined) finite(e.hpRollLeftAt, 0, s.time);
             if (e.hp > e.maxHp || !e.home) throw Error('Invalid enemy health');
             if (e.surrendered !== undefined &&
                 (e.surrendered !== true || !e.neutral || e.hp <= 0 || !e.deathPaid ||
@@ -889,8 +942,7 @@
         for (const e of s.hero.supportEffects) {
           if (!e || !['health', 'mana'].includes(e.type))
             throw Error('Invalid hero recovery effect');
-          finite(e.remaining, 0, 1000);
-          finite(e.seconds, 0, 5);
+          checkTreatment(e, s.hero);
         }
 
         // A standalone imported charmOrigin is never an entitlement. The
@@ -1085,12 +1137,12 @@
             'carry',
           ])
             finite(u[f], 0, 1e9);
+          checkRolling(u);
           if (u.hp > u.maxHp || !Array.isArray(u.supportEffects) || u.supportEffects.length > 20)
             throw Error('Invalid companion health');
           for (const e of u.supportEffects) {
             if (!e || e.type !== 'health') throw Error('Invalid companion recovery effect');
-            finite(e.remaining, 0, 1000);
-            finite(e.seconds, 0, 5);
+            checkTreatment(e, u);
           }
         }
         if (Object.keys(captures).some((id) => !capturedIds.has(id)))
@@ -1151,8 +1203,9 @@
                 family = D.bosses.find((b) => b.region === id && b.kind === 'field')?.id;
               if (
                 regionIndex < 0 ||
-                !['field', 'resource'].includes(m.type) ||
-                m.id !== (m.type === 'field' ? 'field-' + family : 'resource-' + id) ||
+                !(m.type === 'treasury' && id === 'vale' && m.id === 'field-thorn') &&
+                  (!['field', 'resource'].includes(m.type) ||
+                  m.id !== (m.type === 'field' ? 'field-' + family : 'resource-' + id)) ||
                 typeof m.cleared !== 'boolean' ||
                 !Array.isArray(m.trapPosts) ||
                 m.trapPosts.length > 2
@@ -1168,7 +1221,9 @@
               }
             }
           }
-          if (!Array.isArray(z.props) || z.props.length > 512) throw Error('Invalid zone assets');
+          // Dark Crown's expanded defenses use 540 props. Keep a bounded
+          // per-region allowance independent of resources and player buildings.
+          if (!Array.isArray(z.props) || z.props.length > 640) throw Error('Invalid zone assets');
           for (const f of ['nodes', 'buildings'])
             if (!Array.isArray(z[f]) || z[f].length > 300) throw Error('Invalid zone assets');
           if (!z.packTimers || typeof z.packTimers !== 'object') throw Error('Invalid pack timers');
@@ -1291,11 +1346,39 @@
           if (z.awakenedGuardWave !== undefined && z.awakenedGuardWave !== s.awakeningLevel)
             throw Error('Invalid guardian return level');
         if (s.hero.slow !== undefined) finite(s.hero.slow, 0, 60);
+        // Optional v4 fields. Keep legacy cooldowns as saved and validate
+        // pending decisions without advancing either critical stream.
+        const validClock = /^(?:(?:tap|hold)[0-7]|basicCd|cd|specialCd|skill[123]Cd|skillNightCd|skillGlobalCd|healCd|manaCd|survivalCd|charmSupportCd|supportHealCd|areaHealCd|hybridSelfHealCd|anastylosisCd|sabotageCd|rogue)$/;
+        const checkControl = (unit, cap) => {
+          if (unit.dizzy !== undefined) finite(unit.dizzy, 0, 60);
+          if (unit.dizzyStacks !== undefined &&
+              (!Number.isSafeInteger(unit.dizzyStacks) || unit.dizzyStacks < 0 || unit.dizzyStacks > cap))
+            throw Error('Invalid Dizzy stacks');
+          if (unit.slowStacks !== undefined &&
+              (!Number.isSafeInteger(unit.slowStacks) || unit.slowStacks < 0))
+            throw Error('Invalid Slow stacks');
+          for (const field of ['controlRolls', 'dizzyDebt']) {
+            const data = unit[field];
+            if (data === undefined) continue;
+            if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid control state');
+            for (const [key, value] of Object.entries(data)) {
+              if (!validClock.test(key)) throw Error('Invalid control timer');
+              if (field === 'dizzyDebt') finite(value, 0, Number.MAX_SAFE_INTEGER);
+              else {
+                if (!value || typeof value.critical !== 'boolean') throw Error('Invalid pending critical');
+                finite(value.chance, 0, 1);
+              }
+            }
+          }
+        };
+        for (const unit of [s.hero, ...s.party]) checkControl(unit, Campaign.rules.cooldownBalance.partyDizzyMaxStacks);
+        for (const z of Object.values(s.zones))
+          for (const unit of z.enemies || []) checkControl(unit, Campaign.rules.cooldownBalance.enemyDizzyMaxStacks);
         // Optional v4 condition detail; older saves simply use ordinary Slow.
         for (const unit of [s.hero, ...s.party])
           if (unit.rogueSlow !== undefined) {
             finite(unit.rogueSlow, 0, 60);
-            unit.rogueSlow = Math.min(unit.rogueSlow, unit.slow || 0);
+            unit.rogueSlow = Math.min(unit.rogueSlow, Math.max(unit.slow || 0, unit.dizzy || 0));
           }
         if (s.refugeSite) {
           if (
@@ -1544,6 +1627,12 @@
             c.roadNetwork(z);
             c.marchCoastalLayout(z);
             c.lanternShoreLayout(z);
+            c.marchSceneryLayout(z);
+            // Early #968 review saves used a tighter turn beside the Treasury.
+            if (z.marchFortVersion === 1) {
+              const approach = z.roads.find((r) => r[0]?.x === 2520 && r[0].y === 520);
+              if (approach?.[1]?.x === 2650 && approach[1].y === 760) approach[1].x = 2620;
+            }
           }
           z.props = z.props.filter(
             (p) =>

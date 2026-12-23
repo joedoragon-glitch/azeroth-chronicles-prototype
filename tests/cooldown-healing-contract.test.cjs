@@ -21,7 +21,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   assert(g.skillManaCost(2) > 0);
   assert(g.skillManaCost(1, 1, true) > 0);
   g.hero.talents[1] = 5;
-  assert.equal(g.skillCooldown(1, true), ({paladin: 5, mage: 7, ranger: 8})[cls] * (cls === 'ranger' ? 0.99 : 1));
+  assert.equal(g.skillCooldown(1, true), ({paladin: 5, mage: 7, ranger: 5})[cls] * (cls === 'ranger' ? 0.99 : 1));
   g.hero.mp = 0;
   g.zone().enemies = [];
   g.s.party = [];

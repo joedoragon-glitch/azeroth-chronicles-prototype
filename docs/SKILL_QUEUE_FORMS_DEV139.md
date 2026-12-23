@@ -1,17 +1,18 @@
-# Cooldown queue forms — dev.139
+# Hero skill queue — Part Two draft dev.321
 
-Owner requested practical tap versus charged selection, forgiving hold recognition and clear stored-form feedback. Later steering preserves the original small colored numbers and simplifies to tap/hold only, to avoid ambiguous extra gestures. This supersedes dev.126's all-charged cooldown input; it extends the existing queue, not a second scheduler.
+The queue handles cooldowns so players can focus on positioning and timing. These rules supersede the original dev.139 lifecycle and gesture timings.
 
 ## Player behavior
 
-- Tap a cooling skill to store one **normal** cast.
-- Hold a cooling skill for at least 0.25 active seconds to select **charged**. Releasing at any later time, including the familiar full 0.65-second hold, retains the charged request. No exact release time is required. Each deliberate tap stores a separate request up to the queue limit.
-- Normal casts fire after cooldown/retry recovery and contact release, without charge preparation or an extra second-tap recognition delay. A contact still held at cooldown expiry waits until its form is known: release before 0.2s means normal, release from 0.2s to under 0.25s cancels; crossing 0.25s means charged. The form is visibly updated at recognition.
-- Charged casts still prepare for 0.65 seconds **after** cooldown/retry recovery and then release once automatically. The brief input selects the form; it does not preload or skip preparation/interruption. Ready skills keep their existing under-0.2-second normal tap / full-0.65-second manual charge-and-release behavior.
-- Every skill retains its independent request. Eligible requests proceed in insertion order among those ready; a longer unrelated cooldown does not block others. Actual preparation is sequential. A ready manual skill can temporarily take over without deleting other requests.
-- Button labels explicitly show NORMAL / CHARGED and QUEUED plus cooldown, or charged preparation percentage. Spanish uses NORMAL / CARGADA and COLA. The original number-only markers keep their size and spacing: light blue (#9dc6dd) means normal and gold (#f6d77a) means charged; ready fill and preparation cues remain. No N/C suffixes. Button wording also identifies the form without depending on color perception. Tooltips, accessible button labels and Controls explain the forms. No new rendering surfaces.
-- In dev.292 a queued targeted skill can approach its intended enemy once after recovery and any charge preparation. Manual movement overrides that approach. Losing the target or an unreachable route ends the order. Basic attacks never start pursuit. Normal/charged effects and cooldowns remain authoritative in hero combat. Normal support skills retain their existing recipient/refusal rules.
-- Recall preserves hero requests. Menus, pause/focus clearing, hero/zone/campaign lifecycle and genuine contact cancellation clear requests. Natural pointer-up/capture loss preserves the completed request. Different pointer identities cannot release someone else's hold. Requests and gesture timestamps remain transient, with no saved campaign changes.
+- Tap a cooling skill for less than 0.30 seconds for normal. Hold for at least 0.35 seconds for charged. Releasing between those thresholds cancels the gesture. Charged requests still require full preparation after recovery.
+- Store up to 16 requests. Resolve the oldest eligible request first and preserve order within each slot. A manual move overrides automatic approach.
+- Hero requests survive brief retreats and Recall. Six consecutive seconds outside combat clear the queue. Re-engagement resets the count. The same window applies before first contact. Menus, pause and background time do not count. Entering protected town, changing zones, dying or reloading clears requests immediately.
+- If an attack needs a target, give the existing warning once and keep its place within that slot. Other ready slots can fire. A missing target costs no cooldown. A charged request that loses its target must prepare again. Temporary incapacitation suspends dispatch. An actual interruption consumes only the interrupted preparation.
+- Confirmed hero requests survive the map, Skill Journal and focus changes. Unfinished contacts can be cancelled. Silence, Concussion, forced Scatter, death-roll capture and Keeper holds suspend the queue. The separate companion Heal retains its own rules.
+
+The shell checks combat using the existing mana combat rule at 0.1-second intervals while requests exist, with a final check at expiry. A waiting request retries at most once every 0.125 seconds. No new background loop or save fields.
+
+Verified with production-shell tests in `tests/hero-queue-grace.test.cjs` and 64 Chromium cases in `tests/skill-queue-forms-browser.test.cjs`. Device comfort and integration with #965 remain open.
 
 ## Ranger companion Heal
 
@@ -21,13 +22,13 @@ The first eligible Ranger resolves it before automatic ally triage, using the ex
 
 `party.js` owns the transient WeakMap and resolution at the start of existing automatic support, after real cooldown recovery; no new timer loop, saved fields or parallel healing system. `app.js` owns existing control routing and queued feedback. `tests/ranger-heal-queue.test.cjs` covers real-tick expiry across all three hero classes, explicit hero priority, duplicates, ready casts, absence/fallen/reserve casters, Silence, multiple Rangers, healthy/covered hero, Recall/death/zone/challenge and snapshot/reload. The original Ranger support-feedback suite also passes. Actual Heal button/key routing, preservation of independent hero requests, cancellation and bilingual queue feedback are included in the 63-case browser evidence.
 
-## Ownership and verification
+## Historical dev.139 verification
 
 `app.js` owns gesture classification and existing queue dispatch; thresholds are in `rules.chargedSkills.queueInput`. `hero-presentation.js` retains number-only markers with form colors and the shared CSS fits feedback in the existing buttons. No engine, encounter, enemy AI, world, saved progression, damage, authored art or underlying skill timing changes.
 
 Focused real-shell coverage: `tests/skill-queue-forms-browser.test.cjs`, evidence/captures in `tools/visual-review/skill-queue-dev139/`. Covers all eight slots and both forms, all three classes' tap/brief-hold/full-hold, near-expiry recognition, threshold boundaries, repeated-tap non-upgrade, long-frame hold recognition, genuine touch, mouse and keyboard events, independent mixed requests, repeated input, wrong/cancelled contact, Recall/menu/retreat, nonlethal charge interruption, real same-hero defeat/recovery, death/zone/reload, English/Spanish phone feedback and desktop sublabel fit. All 63 focused cases pass with no page errors. Existing charge-interruption, 54 charged-opener scenarios and cooldown-only behavior suites are reused/passed separately. No broad CI, repeated full-game/device suites or actual-device FPS claims.
 
-## Delivery state
+## Historical dev.139 delivery
 
 Published in PR #375 as `ef7b0b849859f8bc355e3c40710d1cd3fa128a38`. Package-only publisher run [39661237073](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/39661237073) succeeded. Candidate `7a55016d054505dce8a12c4d814309a70b5ba0d3` has exact local/remote tree `42a6c45b66ca401f6c019d7249866e8134657b0e`. The exact public build and ten checked runtime resources match the prepared source; [publication receipt](evidence/SKILL_QUEUE_DEV139_PUBLICATION_20261021.json).
 

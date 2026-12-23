@@ -45,12 +45,12 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const reduction = checkLevelOneReduction(g, cls);
   assert(g.cast(1, e.id, true), cls + ' charged Skill 1');
   close(g.hero.cd[0], cls === 'mage' ? 3 * (1 - reduction) : 0);
-  close(g.hero.chargedCd[0], { paladin: 5, mage: 7, ranger: 8 }[cls] * (1 - reduction));
+  close(g.hero.chargedCd[0], { paladin: 5, mage: 7, ranger: 5 }[cls] * (1 - reduction));
   assert(!g.cast(1, e.id, true), 'cannot charge again while either timer is busy');
   g.hero.cd[0] = 0;
   const oldLock = g.hero.chargedCd[0];
   assert(g.cast(1, e.id, false), 'promoted Tap returns during longer charged cooldown');
-  close(g.hero.cd[0], (cls === 'paladin' ? 2 : 3) * (1 - reduction));
+  close(g.hero.cd[0], (cls === 'paladin' ? 2 : cls === 'ranger' ? 8 : 3) * (1 - reduction));
   close(g.hero.chargedCd[0], oldLock);
   // A separate automatic combo must never change either activated timer.
   g.hero.basicCd = 0;
@@ -113,7 +113,9 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   assert(g.hawkRetreatLocked(e, 'regroup'));
   assert(!g.tacticalAutoRogue(e, g.hero),
     'Rogue may not immediately restart from new wound');
-  assert.equal(g._heroSkillEffects.length, 0, 'hawk ends after impact');
+  assert(g.hawkAway() && g._heroSkillEffects[0].returning);
+  g.advanceHeroSkillEffects(.1);
+  assert(!g.hawkAway(), 'Hawk returns to the Ranger');
 }
 
 {
@@ -169,14 +171,14 @@ for (const rank of [1, 8]) {
   close(normal, 2);
   close(charge, 5);
   close(g.skillPreparationTime(1), 0.65);
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   assert(g.cast(1, e.id, false));
   const projectile = g.s.projectiles.find(p => p.source === 'hero' && p.slot === 1);
   assert(projectile);
   close(projectile.concussionSeconds, 1.5 + 0.2 * (rank - 1));
   assert(!g.concussionActive(e), 'no debuff at launch');
-  for (let i = 0; i < 20 && e.hp >= hp; i++) g.updateProjectiles(0.025);
-  assert(e.hp < hp, 'actual holy projectile contact');
+  for (let i = 0; i < 20 && g.targetHp(e) >= hp; i++) g.updateProjectiles(0.025);
+  assert(g.targetHp(e) < hp, 'actual holy projectile contact');
   assert(g.concussionActive(e), 'eligible contact inflicts Concussion');
   close(g._concussions.get(e).until - g.s.time, projectile.concussionSeconds);
   assert(!g.applyConcussion(e, 10, true), 'native grace prevents immediate reapplication');

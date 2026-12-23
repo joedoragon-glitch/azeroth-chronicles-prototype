@@ -168,13 +168,25 @@ function capture(g,label,ticks,subject,{sourceStacks=false}={}){
   const stats=capture(g,'highlands-phased-obstructed',120,e,{sourceStacks:true});
   assert(stats.peak.domain.updateEnemies>0,'must exercise the real Highland enemy update');
   assert(stats.plans.breakdown['elite-pursuit']?.calls>0,'same phased elite planner used');
-  assert(stats.plans.breakdown['support-approach']?.calls>0,
-    'measured Treasury healer now uses independent bounded support planning');
   assert(!stats.routes.top.some(v=>v.stack.some(s=>s.includes('enemySupportApproach'))),
     'Treasury healer must not perform its former unbounded preliminary route');
   assert(stats.peak.probes<3500,'Treasury phase must not retain an 8,830-probe whole-tick burst');
   console.log('ISSUE615_HIGHLANDS_SETUP '+JSON.stringify({origin:xy(lane.a),hero:xy(lane.b),
     exactWaypoints:lane.waypoints}));
+}
+// Nearby healers can treat the captain before the distant healer acts.
+// Keep the complete encounter above and isolate the obstructed approach here.
+{
+  const {g,e}=highlands(),range=Campaign.rules.enemySupportHealing.range;
+  const healer=g.zone().enemies.find(u=>g.enemyHealProfile(u)&&dist(u,e)>range&&
+    dist(u,e)<=range+210&&!g.clearSegment(u,e));
+  assert(healer&&g.enemyNeedsSupportHeal(e,healer));
+  g.zone().enemies=[e,healer];
+  const stats=capture(g,'highlands-isolated-support',120,[e,healer]);
+  assert(stats.plans.breakdown['support-approach']?.calls>0,
+    'Treasury healer uses independent bounded support planning');
+  assert(!stats.routes.top.some(v=>v.stack.some(s=>s.includes('enemySupportApproach'))));
+  assert(stats.peak.probes<3500);
 }
 // Cindermaw and Vera: retain native source actors, original civilian NPC and
 // authored Crown geometry. Only the unrelated enemy population is excluded,

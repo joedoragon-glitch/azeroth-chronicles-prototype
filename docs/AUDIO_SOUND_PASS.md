@@ -1,16 +1,110 @@
 # Soundtrack and sound identity — living creative reference
 
+## Title and Millhaven music · #972 · dev.329 published
+
+The owner approved the [three exact recordings](../tools/audio/title-town-revisions.json) for integration. The title uses the approved 80 BPM piano arrangement of *The Unfinished Road*. Before liberation, calm outdoor Millhaven uses `millhaven-chamber` by day and `millhaven-night` at night. Both masters include the reviewed attenuation. Ordinary town crossings fade over 3.2 seconds. Combat, estate, liberation and the original synth fallback retain priority under their existing conditions. Candidate B and the original Phase 6 title are historical. Keep the reviewed MP3s when regenerating older scores. No publication or physical-device acceptance is implied.
+
+## Combat review after #969 · dev.337 · #991
+
+[Scene index](evidence/COMBAT_REVIEW_20261223.csv) for the three long videos delivered privately to Joel. Start times are minutes and seconds. The 88-second selection is a subset. Review visuals and sound independently. Joel accepted the revised visuals and audio for continued playtesting. The original dev.333 recordings predate the corrections below.
+
+### Review revisions following the first recording · #991
+
+The indexed films below preserve the earlier pass. Their shoulder marks, rising strokes, projectile tails and generic fractures are superseded. The owner rejected those cues after seeing repeated actions across actors. Testing each effect in isolation missed how often shared shapes and sounds appeared together.
+
+| Report | Cause and visual revision | Audio decision |
+| --- | --- | --- |
+| Marks mistaken for extra arrows and spinning sprinkles | Separate shared shoulder flourishes, three orbiting preparation strokes and premature motion lines made different casts look alike. Remove those defaults. Floodgate Turn gathers water at the hem. Shadow Screen gathers the cloak. Other movement casts can rely on their existing bar. Keep concealed information hidden. | Use the air intake described below. |
+| Lifebinder | Control and protection used the same paired plates. Remove plates from the eight control entries and preserve defensive wards. Keep Differential Settlement fields. Stay Alive throws bones. Replace the fin-like trails with rotating, round-ended bones. | Keep bone and drain releases. |
+| Ranged basics | The interim projectile-only direction was superseded. Show a short directional release at the firing side using sprite offsets for the bow, hand or mouth. No decorative arrows. | Retain shots and contact. |
+| Blinding Dust | Flat opaque patches read as mud. Lift translucent powder into the air and add a concentrated puff on confirmed contact for all five profiles. | Retain dust audio. |
+| Heavy hits and bites | Jaws shared claw swipes. The ogre club and orc sword lacked weight. Show closing teeth, a descending club with rebound and a heavier sword cut. | Add snap, maul and chop to matching melee cues. Keep separate Charmed contact routing. |
+| Repeated floor breakage | Material alone triggered rocks. Reserve fractures for actual mine and ice actions. Distinguish falling slabs, wing pressure, coins, hot coals and the Keeper's chain and wake. | Chain, jaw snap, flight and coin accents follow Anchor Swing, Fluvial Incision, Lazy Eight and Margin Call respectively. |
+
+**Shared cast warning.** Shadow Screen, Blinding Dust and Anchor Swing all reproduced the same two clangs, 119 ms apart. The common dangerous-windup flag, 350 ms throttle and priority duck made them recur above the mix. The cold synthesizer also played two notes. Earlier single-skill reviews missed cumulative fatigue.
+
+Joel chose sample A. The 372 ms generated intake uses the audition cut filtered at 135–5600 Hz. The [master script](../tools/audio/sfx-phase1-master.py) renders the included stereo source into the existing mono slot. Cold playback uses one filtered air sound. A two-second shared gap limits staggered alerts and repeated ducking. This is an implementation choice for playtesting. Keep existing eligible casts, individual release and hit sounds, visual warnings and distinct cargo preparation. No new skill whitelist. Rechecked staged casts and a crowded Crypt with recorded cues. Physical phone listening remains open.
+
+**Partial after-only review.** Combat-Identity.mp4 covers 43 selected scenes including the five dust variants, eight control entries, both Lifebinder forms, melee, allies, summons and crowd overlap. Ranged-Releases.mp4 forces 18 registered projectile combinations in both directions, including fallback roles with no visible bow. Vertical alignment and every scaled sprite remain unverified. Cast-Preparation.mp4 covers five tactical casts including Floodgate Turn and Shadow Screen. The new captures use staged Chromium combat at 24 fps on dev.333, cropped and labeled, with game effects rendered offline and music mixed separately in the crowd scene. They sample affected routes, with selected frames and listening checks. They do not establish full-roster acceptance, continuous live mixing, physical phone or published-build results. No gameplay changes.
+
+### Timed warning shapes · #991 follow-up
+
+The previous painter retired telegraphs on release but kept full contrast until the final frame. Joel requested a gradual transition for all timed attack shapes. Each cast uses its remaining simulation time to ease from original opacity through 54% at halfway to about 8% immediately before release. Every queued beat starts fresh. Preserve geometry, warning duration, damage and audio. Both rendering paths share the overlay. Includes ground contours and fills, trajectories, selected board cells, traps, planned supports on the final collapse, delegated markers, the closing ring preview and charged pet outlines. Do not flash the pet outline back over a painted charged impact.
+
+Keep live damage fields, status auras, safe exits, protected-side instructions, cast bars, shot counts and manual player targeting readable. Their visibility is independent of the warning fade. Anonymous and mobile casts retain their existing spatial concealment.
+
+**Warning-Fades.mp4** supersedes the earlier warning appearance. Twelve staged 24 fps Chromium scenes cover the TRUE Warlord example, ordinary Blinding Dust, trajectories, charged pets, encounter-specific shapes and a crowd. External labels, cropped view, offline effect audio and separate crowd music as above. This is partial visual evidence. This clip predates the warning sound revision and owner acceptance.
+
+The warning handoff tests cover independent clocks on both cue passes, pause, release, trap activation and boss sequences. Moved the warning budget audit's Paladin cast out of Millhaven sanctuary. Two additional gameplay suites fail identically before and after the visual patch. The trap source test checks immediate HP while the target HP has already dropped and visible HP is rolling. The Dreadmaw snapshot expects 2.45 rather than the current 2.7 for the Goblin Ringleader Slow. Leave those mechanics and their separate reconciliation outside this change.
+
+### Attack direction review · #991
+
+The old bite reached the target, but put the hinge there and opened back at the attacker. Mirejaw’s Fluvial Incision had the same fault in its separate cone painter. Keep the hinge on the caster side, close the free ends at the target for basic attacks and construct the cone rows inside the committed world sector before projection. Wolves use shorter jaws and longer canines. The claw and spit contact strokes previously used a fixed screen diagonal. They now use the projected attack heading. No hit timing, targeting, damage or audio changed.
+
+Bite-Direction.mp4 shows 21 staged Chromium clips at 24 fps and normal speed. It samples both sides and oblique attacks, Direjaw, Mirejaw, Thornfang, pets, Charmed units, Ashbeast and Mireling spit. The melee feedback test checks rendered width at both ends and closure in eight directions. The enemy art test checks all 18 inventory projectile entries in eight directions, including spit impact rotations. The broader source review covered enemy, hero and ally directional painters, including swings, lanes and charges. This is partial visual evidence, without a full campaign or physical phone pass. The older Ranger hawk here uses a world angle on screen. Keep #970’s projected hawk when reconciling branches and retest after integration. The Charmed Mireling test measured mastery growth after flat armor subtraction, inflating the apparent percentage. Measure growth at the damage call and verify actual HP loss separately. The block fixture now checks #992’s residual quarter damage.
+
+The direction recording predates the new warning sound.
+
+### Initial recordings and findings · historical
+
+#### Why the previous assessment missed problems
+
+The strongest demonstrations overrepresented finished skills. A successful recipe lookup or an audible signal in automated coverage did not establish what players saw or heard. The boss, pet and ground hazard can have separate painters even when their skills share a name. The previous approval covers the examples shown then. It cannot be extended to every actor or to this revision.
+
+| Case | Visual finding and response | Audio finding and response |
+| --- | --- | --- |
+| Lifebinder | The pet had frost fractures while the actual wave added small arcs to the warning outlines. Raised ice follows the living front. Differential Settlement now pulls light into violet cracks inside each patch. Stay Alive keeps the gold lanes and adds a split trail to the bone in flight. | Generic bone attacks used wood, the volley used a bow and the pet and boss could share a short ice sound. Use dry rattles, a descending drain and rolling frost for the boss. The pet retains shorter ice. |
+| Other persistent fields | The shared surface became almost static. Mine slabs, the Abyss wake and bubbling bogs now move with the hazard. Preserve Cindermaw and Dreadmaw safe openings and the original protection plates. | Give bogs a wet popping sound. Retain the existing stone attack, vortex, cargo, warning and shield foundations. |
+| Basic attacks and tactical actions | A few small chips or curls were hard to read. Confirmed contacts add material fragments or scratches. Resolved circular moves use dust, barbs or directional strokes. Keep concealed preparations, misses and the existing weapon reach. | Separate shoves, calls, commands and binding materials. Repeated bow shots and short retreats still sound similar across species. They share weapons and movement sounds. These are weaker for identifying the source by ear alone. |
+| Phase changes | Keep the phase silhouettes and add brief shoulder strokes. Some are still hard to see underneath stacked labels. | Listening across all twelve Frenzies exposed similar low pulses. Phase events bypass release gestures. Apply one material accent at phase time, including all five captain transitions. |
+| Allies | Shared cast strokes reach pet releases. Keep existing pet shapes, Soldier and Archer skills, Charmed heritage, Guard and Heal. | Separate the pet bone, bog, pull, shove and pursuit cues. Keep companion weapons and support cues. Charmed skeleton heritage shares the new bone sound. |
+
+### Evidence and limits
+
+- **Combat-Roster.mp4** has 211 scenes. It includes all 28 melee and 18 ranged entries, both night moves, 12 Frenzies, 21 captain attacks, five captain transitions and 54 normal boss skills. It also includes 33 pet and six companion actions, Guard, two shared heals, a summoned wolf, 24 Charmed cases and four outcome or overlap checks.
+- **Combat-Tactics.mp4** covers 124 tactical entries, including ordinary monsters, guardians, Ringleaders, captains and bosses. The named basic turn and signature conditions were selected explicitly. Early captures that fell back to basic moves were replaced.
+- **Combat-TRUE.mp4** covers all 54 boss skills and 11 basics in TRUE form. Opening summons can overlap the action. Tactical IDs shared with normal bosses have no separate TRUE tactical reel.
+- **Combat-Selection.mp4** includes typical basics, quieter retained work, the reported Crypt cases, larger attacks and the crowded ending. Joel requested after-only video. The initial diagnostic renders were used internally.
+
+The index gives the primary shared code route per scene. Retained means no intended redesign of that layer. A route can be conditional on a landed hit, visibility or the audio budget. Events are observations, not a claim that every stage played or that every scene passed artistic review. All scenes are pending owner assessment. The visual review used sampled frames across groups and closer inspection of selected sequences. Listening included short release excerpts across groups, selected full actions and a reconstructed music overlap. Continuous normal-speed evaluation of every stage and every combination is incomplete.
+
+The clips use Chromium, real game actors and effects at 16 frames per second, with a cropped world view and external labels. Capture used the effects branch on fea45d9 before the separate #974 tutorial merge. Seven selected scenarios were rerun after updating the base. Scripted positions, fixed targets, forced eligibility, clear sight lines, staged health and isolated action clocks allow comparisons. Some takes clear scenery and NPCs that hid the action. Several enemies share the Greenwood staging area. The camera can crop large attacks. Long hazards, recovery, follow-up AI, phases and summon lifetimes are excerpted. The wolf was repositioned for repeat contact.
+
+Audio comes from the game effect dispatcher and loaded recordings rendered offline in mono with common gain. The crowd take mixes in the Crypt combat track separately. Live device mixing, speaker balance, dense sustained battles, every summon and Charmed equipment combination, every terrain and both renderer paths on hardware remain unverified. The companion Archer appears as Ranger in game. Playable Ranger changes belong to #970. Standalone proposals from #989 remain separate.
+
+## Combat sound and visual timing · [#969](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/969) · dev.328 published
+
+### Second artistic pass
+
+Use the Paladin and Mage as references for timing, silhouettes and material detail. Keep auto attacks shorter than specials. Ground fractures and wakes follow the resolved shape. The Whelp’s rotating ash implies no displacement. Soldier Guard shows a brief activation cue, independent of the protection timer. No new warning, hit, projectile or damage event is created.
+
+Web Audio layers one cached mono gesture over the existing recording or fallback at hostile release. Basic melee keeps its own contact route. Pet timbres follow family, slot and delivery. Guard, string, shaft and steel sounds follow real companion actions. Throttle repeated accents, duck under warnings and yield under voice pressure. On limited audio contexts keep the existing procedural fallback. Shared timbres cover the roster without a separate recording per identity.
+
+### Timing
+
+Keep the danger warning audible over the attack itself. A release can miss. Give ground effects their own sound and reserve victim contact for confirmed hits. Hidden preparations retain audio without revealing a location.
+
+| Combat event | Visual and sound treatment |
+| --- | --- |
+| Monster basic melee | The equipped weapon or claw owns the swing. The landed melee event owns contact. Never replay a boss opener on a basic swing. |
+| Enemy skill | Follow the actual target geometry. Thornfang rakes the cone, the Keeper leaves two wakes on a dual line, and the Lifebinder braces behind guard plates. Match the release to the action on both recorded and synthesized playback. Defense carries a rising interval and no damage warning. |
+| Companion Archer | Triple Shot plays one string release per actual departure. Canceled arrows stay silent. Piercing Volley fires simultaneous shafts with one draw weighted by arrow count. This supersedes the pre-scheduled Triple Shot described in the historical #464 handoff. |
+| Soldier and playable Ranger | Power Strike and Holy Cleave have distinct attack accents. Ranger pinning, repelling and piercing arrows use different shaft details and flight sounds. Projectile contact follows collision. |
+| Pets | Use family-specific flight for real bolts, including basic shots. Instant lines leave a brief wake at resolution. On a landed physical skill the spell event supplies the pet sound once. Keep the petSkill visual receipt silent. |
+
+The existing effect budget, warning priority, mute and pause behavior apply. The [development ledger](DEVELOPMENT_STATE.md) tracks integration and acceptance separately.
+
 ## Thornfang owner-approved revision (#953) · 17 December 2026
 
 Candidate B (Fuller) is the accepted revision of *Thorn Underfoot*. The original opening is retained in PCM before encoding; the continuation develops the flute motif over coherent Dorian harmonies. Gradually enrich ordinary accompaniment during beats 8–20 and taper during beats 56–64. The complementary response retains the TRUE mix before MP3 encoding. Preserve cue IDs, 116 BPM, 16 bars, loop endpoints and existing director gains. The two exact selected stems, not the premixed audition, are registered. [Source, hashes, reproduction and evidence](../tools/audio/thornfang-revisions.json). The earlier Phase 5 records are historical; no other boss, Greenwood recording, peace or runtime is changed. Owner approved the audition; live game playback and release checks are separate.
 
 ## Greenwood outdoor score · 17 December 2026 · dev.306 published
 
-The owner approved the six-step revision following the Millhaven listening audit. Q01 A and Q11 still govern the story. Keep the warmth of the inhabited Vale, allow some tension near patrolled estates and reserve fragile relief for global peace. The approved town master remains byte-identical. The owner personally listened to and approved the four exact arrangements for v0.9.2 on 17 December 2026. Further artistic refinement is deferred. dev.306 was published; Thornfang feedback prompted the separate revision above. Device acceptance of the outdoor score is separate. The catalogue counts and production status in dated historical sections below refer to those earlier releases; the current candidate contains 148 recordings.
+The owner approved the six-step revision following the Millhaven listening audit. Q01 A and Q11 still govern the story. Keep the warmth of the inhabited Vale, allow some tension near patrolled estates and reserve fragile relief for global peace. The unchanged town master in dev.306 is superseded by the day and night arrangements in #972. The owner personally listened to and approved the four exact arrangements for v0.9.2 on 17 December 2026. Further artistic refinement is deferred. dev.306 was published; Thornfang feedback prompted the separate revision above. Device acceptance of the outdoor score is separate. The catalogue counts and production status in dated historical sections below refer to those earlier releases; the #972 candidate contains 149 recordings.
 
 | Where | Musical intent and current source |
 | --- | --- |
-| Peaceful Millhaven, either hour | [Candidate B](../tools/audio/MILLHAVEN_REMAKE_LISTENING_STUDIES.md) retains its 32-bar minor arpeggios. The original synthesizer is a fallback. |
+| Calm Millhaven before liberation | Day uses the 24-bar recording at 92 BPM. Night uses the 16-bar recording at 68 BPM. Both retain the original synthesizer as a fallback. |
 | Sunlit roads | Flute carries the C–D–E–G greeting over guitar, harp and quiet cello. Shared open fifths ease the move from town into the major theme. |
 | Roads at night | Piano recalls the same greeting. The flute answers later and a quiet pulse continues through the rests. |
 | Nearby encounter | Low guitar and changing drum accents follow the underlying harmony. Leave room for warning sounds and one clear upper melody. |
@@ -21,7 +115,7 @@ The [new score](../tools/audio/greenwood.py) owns the four changed performances.
 
 ### Superseded Greenwood routing decisions
 
-These dated decisions explain earlier builds. Candidate B and the table above govern this branch.
+These dated decisions explain earlier builds. Use the table above and the #972 revision ledger for this branch.
 
 
 **Historical placement correction (2 November 2026, #768):** The **classic original live-synthesized Greenwood theme** belongs only within the current expanded Millhaven civic/residential footprint. Existing recorded **`place-vale` — *Orchard Roads*** begins when the hero leaves that real town footprint for ordinary fields and rural roads. The already relocated recorded **`settlement-vale` — *Orchard Roads — hearths and neighbors*** remains restricted to the separate Forest Crypt/winter-retreat approach. The town's sound perimeter is calculated read-only from the current `settlement-major-*` civic homes and `greenwood-civic/homes/carpenter-*` parcels, not an obsolete radius from its tiny first version; Orchard Hamlet is excluded. Enter/exit margins around the live parcel hull prevent track flicker. Nearby combat, boss cues, title, global peace, other zones, master volume, and all saved campaigns keep their own precedence. The original synthesizer remains the game engine's existing source, not an exported or newly composed MP3. The game and listening room audio files are not rewritten. **CI/browser/real-phone checks and any merge or deployment must be recorded separately, never inferred from implementation.**
@@ -31,7 +125,7 @@ These dated decisions explain earlier builds. Candidate B and the table above go
 
 ## Published soundtrack and ongoing creative authority (31 October 2026)
 
-The 26-family musical design and 83 stable music IDs remain the creative authority. [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) integrated and [published](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774) **65 new performed/source-authored tracks** from Phases 3–6, without rewriting any of the **18 original Dark Crown recordings**. The **current dev.250** playable sound library, following separately merged environmental PR #744, contains **83 music + 34 ambience + 30 recorded effects = 147 assets**. The earlier dev.248 original soundtrack rollout had 131 assets; that number remains historical evidence only. All new music was structurally, codec, routing, real-browser and offline tested; [focused Chromium acceptance #41242212837](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242212837) passed. The solo owner **initially deferred** personal listening at the music release. On 31 October, the owner began listening around Millhaven and reported a perceived conflict between cheerful and ominous music, plus missing title playback; [draft audio patch #751](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/751) addresses the playback and dynamic mix, without rewriting the authored recordings. That first observation **does not grant a Keep/Revise verdict to any individual composition or verify a patched build on a real device**. Creative review remains independent of the completed soundtrack merge/release. The seven reserved Crown families are still a *future* focused creative extension, not part of the released replacements.
+The 26-family musical design remains the creative reference. The 83 music IDs below describe that release. [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) integrated and [published](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774) **65 new performed/source-authored tracks** from Phases 3–6, without rewriting any of the **18 original Dark Crown recordings**. The **current dev.250** playable sound library, following separately merged environmental PR #744, contains **83 music + 34 ambience + 30 recorded effects = 147 assets**. The earlier dev.248 original soundtrack rollout had 131 assets; that number remains historical evidence only. All new music was structurally, codec, routing, real-browser and offline tested; [focused Chromium acceptance #41242212837](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242212837) passed. The solo owner **initially deferred** personal listening at the music release. On 31 October, the owner began listening around Millhaven and reported a perceived conflict between cheerful and ominous music, plus missing title playback; [draft audio patch #751](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/751) addresses the playback and dynamic mix, without rewriting the authored recordings. That first observation **does not grant a Keep/Revise verdict to any individual composition or verify a patched build on a real device**. Creative review remains independent of the completed soundtrack merge/release. The seven reserved Crown families are still a *future* focused creative extension, not part of the released replacements.
 
 **Historical status notice:** Phase 2–7 checkpoint sections below preserve their own evidence, source defects, sequencing and provisional decisions. They must not be mistaken for live dev.248 status or new blocked-to-do items. For released integration and menu playback behavior read [Audio playback](AUDIO_PLAYBACK.md), [current development state](DEVELOPMENT_STATE.md) and [first-listening index](AUDIO_PHASE9_FIRST_LISTEN.md).
 

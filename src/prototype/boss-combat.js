@@ -7,7 +7,9 @@
     const mobility = new WeakMap(),
       returns = new WeakMap(),
       // Hybrid ranged defense never changes saved actor fields or Rogue cadence.
-      hybridSpacing = new WeakMap();
+      hybridSpacing = new WeakMap(),
+      leaderAuraFrames = new WeakMap();
+    const noLeaderAura = Object.freeze({ criticalChancePoints: 0, basicFrequencyPercent: 0, powerPercent: 0 });
     class BossCombat {
       fieldBossOpenDirections(point) {
         const cfg = R.fieldBossMobility;
@@ -99,9 +101,9 @@
             !e.telegraph &&
             !e.motion &&
             !e.rangedAim &&
-            !e.supportHeal &&
+            !e.supportHeal && !e.areaHeal &&
             !e.sequence?.length &&
-            !(e.slow > 0);
+            !(e.slow > 0 || e.dizzy > 0);
         state.confined = confined ? state.confined + elapsed : 0;
         state.stalled = pursuing && travel < cfg.minimumProgress ? state.stalled + elapsed : 0;
         state.x = e.x;
@@ -334,19 +336,19 @@
           return;
         const cfg = R.snapshotPassives.mine,
           amount = Math.min(
-            e.maxHp - e.hp,
+            e.maxHp - this.targetHp(e),
             e.maxHp * cfg.repairFraction[e.form === 'true' ? 'true' : 'normal'],
           );
         if (amount <= 0) return;
-        e.hp += amount;
+        const restored = this.healHp(e, this.outgoingHeal(e, amount));
         e.passiveRepairReadyAt = this.s.time + cfg.repairCooldown;
-        this.event('heal', {
+        if (restored > 0) this.event('heal', {
           x: e.x,
           y: e.y,
           source: e.id,
           target: e.id,
           resource: 'health',
-          amount,
+          amount: restored,
         });
       }
       snapshotPassiveRegen(dt) {
@@ -371,26 +373,26 @@
                 u.species === 'ashbeast' &&
                 dist(u, e) <= cfg.radius,
             )
-            .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
+            .sort((a, b) => this.targetHp(a) / a.maxHp - this.targetHp(b) / b.maxHp);
           const form = e.form === 'true' ? 'true' : 'normal';
-          if (e.hp < e.maxHp * cfg.threshold) {
+          if (this.targetHp(e) < e.maxHp * cfg.threshold) {
             const budget = e.maxHp * cfg.bossHealCap[form] - (e.passiveRegenTotal || 0),
               heal = Math.max(
                 0,
                 Math.min(
-                  e.maxHp - e.hp,
+                  e.maxHp - this.targetHp(e),
                   e.maxHp * (allies.length ? cfg.bossRegen[form] : cfg.soloRegen[form]) * dt,
                   budget,
                 ),
               );
             if (heal > 0) {
-              e.hp += heal;
+              this.healHp(e, this.outgoingHeal(e, heal));
               e.passiveRegenTotal = (e.passiveRegenTotal || 0) + heal;
             }
           }
           for (const ally of allies.slice(0, cfg.allyCap))
-            if (ally.hp < ally.maxHp)
-              ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * cfg.allyRegen[form] * dt);
+            if (this.targetHp(ally) < ally.maxHp)
+              this.healHp(ally, this.outgoingHeal(e, ally.maxHp * cfg.allyRegen[form] * dt));
         }
       }
       abyssFlightLegs(e, target, sign = 1) {
@@ -421,7 +423,7 @@
           const victim =
             move.targetId === 'hero'
               ? this.hero
-              : this.combatTargets().find((u) => u.id === move.targetId);
+              : this.combatTargets(true).find((u) => u.id === move.targetId);
           if (!victim || victim.hp <= 0 || !this.line(e, victim)) return;
           if (!move.rogueSignature && dist(e, victim) > move.radius) return;
           // High Yo-Yo begins from the caster's new real position; Wingover
@@ -439,7 +441,7 @@
           const target =
             move.targetId === 'hero'
               ? this.hero
-              : this.combatTargets().find((u) => u.id === move.targetId);
+              : this.combatTargets(true).find((u) => u.id === move.targetId);
           if (!target || target.hp <= 0 || !this.line(e, target)) return;
           e.motion = {
             aerial: 'high-yo-yo',
@@ -503,6 +505,8 @@
         // restoration across leash resets, defeat, travel or save snapshots.
         delete e.supportHeal;
         delete e.supportHealCd;
+        delete e.areaHeal;
+        delete e.areaHealCd;
         for (const key of [
           'board',
           'dressUntil',
@@ -565,8 +569,10 @@
       cancelEncounter(e) {
         this.clearCinderResponses(e);
         this.clearEncounterState(e);
-        for (const u of this.zone().enemies)
+        for (const u of this.zone().enemies) {
           if (u.supportHeal?.source === e.id) delete u.supportHeal;
+          if (u.areaHeal?.source === e.id) delete u.areaHeal;
+        }
         if (e.family === 'citadel')
           for (const u of this.zone().enemies) if (u.dressPost?.owner === e.id) delete u.dressPost;
         this.s.projectiles = this.s.projectiles.filter((p) => p.sourceId !== e.id);
@@ -617,7 +623,7 @@
             )
               wetSeconds = Math.max(wetSeconds, Math.min(dt, h.life));
           const rate = R.marchesPassives.groundwaterRecharge[e.form === 'true' ? 'true' : 'normal'];
-          e.hp = Math.min(e.maxHp, e.hp + e.maxHp * rate * wetSeconds);
+          this.healHp(e, this.outgoingHeal(e, e.maxHp * rate * wetSeconds));
         }
       }
 
@@ -638,7 +644,7 @@
           e.type === 'boss' &&
           e.family === 'archive' &&
           !e.emergencyStabilizationUsed &&
-          e.hp <= e.maxHp * R.marchesPassives.emergencyStabilization.threshold
+          this.targetHp(e) <= e.maxHp * R.marchesPassives.emergencyStabilization.threshold
         ) {
           const p = R.marchesPassives.emergencyStabilization[e.form === 'true' ? 'true' : 'normal'];
           e.emergencyStabilizationUsed = true;
@@ -657,7 +663,7 @@
           Object.assign(a, { x: e.x, y: e.y, fromX: e.x, fromY: e.y });
         }
         if (a?.tracking) {
-          const target = this.combatTargets().find(
+          const target = a.targetId === 'shadow-step' ? a : this.combatTargets(this.hostileControlPlan(e, a, a.index)).find(
             (u) => (u === this.hero ? 'hero' : u.id) === a.targetId && u.hp > 0,
           );
           if (!target) {
@@ -752,6 +758,8 @@
       }
       summonBossAdds(e, plan, cap) {
         if (!e || !plan || cap < 1) return 0;
+        // TRUE composition may remove and replace actors at the same roster length.
+        this.invalidateEnemyLeaderAuraFrame();
         const z = this.zone(),
           sc = R.summonScaling[this.regionIndex()],
           // Displayed rematch levels must not quietly inflate summoned
@@ -1119,7 +1127,7 @@
           R.rangedEnemyCombat.retreatSpeed *
             this.mountedMovementFactor(e) *
             (e.form === 'ringleader' ? R.rangedEnemyCombat.ringleaderRetreatMultiplier : 1) *
-            (e.slow > 0 ? 0.5 : 1) *
+            (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
             this.nightTempo(),
           dt,
         );
@@ -1176,7 +1184,7 @@
               this.mountedMovementFactor(e) *
               (e.form === 'ringleader'
                 ? R.rangedEnemyCombat.ringleaderRetreatMultiplier : 1) *
-              (e.slow > 0 ? 0.5 : 1) *
+              (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
               this.nightTempo(),
             dt,
           );
@@ -1209,22 +1217,22 @@
         // withdrawal cast. Neither Silence stops the normal covering basic
         // selected below this block.
         if (!this.mageSilenceActive(e) && !this.rogueEnemySilenced(e) &&
-            visible && e.cd <= 0) {
+            visible && this.ordinaryReady(e, 'cd')) {
           if (
             (e.captain || e.roomCaptain) &&
-            e.specialCd <= 0 &&
+            this.ordinaryReady(e, 'specialCd') &&
             gap < (this.captainProfile(e)?.specialRange || 420)
           )
-            skill = this.startCaptainAttack(e, target, true);
+            skill = this.startCaptainAttack(e, target, true, e.cd > 0 || e.specialCd > 0);
           else if (
             e.type === 'boss' &&
             gap < R.bossCadence.specialRange &&
             (!e.basicDue || gap > 200)
           )
-            skill = this.startAttack(e, bossTarget, null, true);
+            skill = this.startAttack(e, bossTarget, null, true, e.cd > 0);
           else if (
             e.nightOnly &&
-            e.species === 'wraith' &&
+            e.species === 'wraith' && e.cd <= 0 &&
             e.specialCd <= 0 &&
             gap < R.nightEnemyCombat.wraith.radius
           )
@@ -1247,19 +1255,91 @@
         )
           return false;
         this.enemyStartBasic(e, target, ranged);
-        if (e.rangedAim) e.rangedAim.withdrawal = true;
         return true;
       }
+      // Cache only structural membership, never position, health or eligibility.
+      // Scoped to one native enemy update, built lazily on its first action.
+      withEnemyLeaderAuraFrame(run) {
+        const prior = leaderAuraFrames.get(this);
+        leaderAuraFrames.set(this, { index: null });
+        try {
+          return run();
+        } finally {
+          if (prior) leaderAuraFrames.set(this, prior);
+          else leaderAuraFrames.delete(this);
+        }
+      }
+      invalidateEnemyLeaderAuraFrame() {
+        const frame = leaderAuraFrames.get(this);
+        if (frame) frame.index = null;
+      }
+      // TRUE summoned captains use the native Ringleader form, not Captain flags.
+      enemyLeaderAuraTier(unit) {
+        if (!unit || (unit.type !== 'mob' && unit.type !== 'boss')) return -1;
+        if (unit.type === 'boss') return unit.form === 'true' ? 4 : 3;
+        if (unit.captain || unit.roomCaptain || unit.fieldCaptain) return 2;
+        return unit.form === 'ringleader' ? 1 : 0;
+      }
+      enemyLeaderAuraRank(unit) {
+        if (!unit || !(unit.hp > 0) || unit.hpTarget === 0 || unit.neutral || unit.surrendered ||
+            unit.returning || unit.thornReturn || unit.cinderReturn) return -1;
+        return this.enemyLeaderAuraTier(unit);
+      }
+      enemyLeaderAuraIndex() {
+        const roster = this.zone().enemies,
+          frame = leaderAuraFrames.get(this);
+        if (frame?.index?.roster === roster && frame.index.length === roster.length)
+          return frame.index;
+        const members = new Set(), leaders = [];
+        for (const unit of roster) {
+          members.add(unit);
+          // Dead, neutral and returning leaders may become eligible again.
+          if (this.enemyLeaderAuraTier(unit) > 0) leaders.push(unit);
+        }
+        const index = { roster, length: roster.length, members, leaders };
+        if (frame) frame.index = index;
+        return index;
+      }
+      enemyLeaderAuraBonuses(unit) {
+        const rank = this.enemyLeaderAuraRank(unit);
+        if (this.s.mode === 'arena' || this.peace || rank < 0 || rank >= R.enemyLeaderAura.length) return noLeaderAura;
+        const index = this.enemyLeaderAuraIndex();
+        if (!index.members.has(unit)) return noLeaderAura;
+        let seen = 0, chance = 0, frequency = 0, powerPercent = 0;
+        const superiorMask = ((1 << (R.enemyLeaderAura.length + 1)) - 1) &
+          ~((1 << (rank + 1)) - 1);
+        for (const leader of index.leaders) {
+          const superior = this.enemyLeaderAuraRank(leader);
+          if (superior <= rank || (seen & (1 << superior))) continue;
+          const aura = R.enemyLeaderAura[superior - 1],
+            dx = leader.x - unit.x,
+            dy = leader.y - unit.y;
+          if (dx * dx + dy * dy <= aura.radius * aura.radius) {
+            seen |= 1 << superior;
+            powerPercent += aura.powerPercent;
+            chance += aura.criticalChancePoints;
+            frequency += aura.basicFrequencyPercent;
+            if (seen === superiorMask) break;
+          }
+        }
+        return seen ? { powerPercent, criticalChancePoints: chance / 100, basicFrequencyPercent: frequency / 100 } : noLeaderAura;
+      }
+      enemyLeaderAuraBonus(unit, effect = 'criticalChancePoints') {
+        return this.enemyLeaderAuraBonuses(unit)[effect];
+      }
+      enemyLeaderBasicFrequency(unit) {
+        return 1 + this.enemyLeaderAuraBonus(unit, 'basicFrequencyPercent');
+      }
       // Stage 3 opt-in: World has its own chance resolver and intensity dial.
-      // This source does not auto-install it in any production Campaign.
-      worldCriticalAction(e, key) {
+      // The browser shell attaches the live sessions explicitly.
+      worldCriticalAction(e, key, supportClock, auraChance) {
         const session = this._criticalWorldNative;
         if (!session?.enabled || !e?.id) return null;
-        return session.release(this, key, e.id);
+        return session.release(this, key, e.id, supportClock, auraChance ?? this.enemyLeaderAuraBonus(e));
       }
-      worldCriticalRelease(e, move) {
+      worldCriticalRelease(e, move, supportClock, auraChance) {
         return this.worldCriticalAction(e,
-          move === 'heal' ? 'world/support/heal' : 'world/basic/' + move);
+          move === 'heal' ? 'world/support/heal' : 'world/basic/' + move, supportClock, auraChance);
       }
       worldCriticalDamage(receipt, value) {
         return receipt?.critical
@@ -1271,13 +1351,16 @@
           ? this._criticalWorldNative.enhance(receipt, seconds, 'healTempo')
           : seconds;
       }
+      worldSecondary(receipt, current, lever) {
+        return this._criticalWorldNative?.secondary?.(receipt, current, lever) ?? current;
+      }
       worldCriticalSlowSeconds(receipt, seconds) {
-        return receipt?.critical
-          ? this._criticalWorldNative.enhance(receipt, seconds, 'slowDuration')
-          : seconds;
+        return this.worldSecondary(receipt, seconds, 'slowDuration');
       }
       worldBossEffect(a, current, lever, bounds) {
         const receipt = a?.criticalExecution;
+        if (lever === 'slowDuration' || lever === 'pushDistance')
+          return this.worldSecondary(receipt, current, lever);
         return receipt?.critical && receipt.effect?.lever === lever
           ? this._criticalWorldNative.enhance(receipt, current, lever, bounds)
           : current;
@@ -1305,28 +1388,22 @@
         return receipt;
       }
       enemyStartBasic(e, target, ranged) {
+        if (target.hpTarget === 0) return false;
         const nightTempo = this.nightTempo();
-        e.cd =
-          ((e.type === 'boss' ? R.bossCadence.basicCooldown :
-            ranged ? 1.4 : R.balance.enemyOrdinaryMeleeBasicInterval) *
-            (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1) *
-            (e.captainAttackRate || 1) *
-            (e.quotaOvertime > 0 ? 0.75 : 1)) /
-          nightTempo;
         if (ranged) {
-          const aimTime =
-            R.rangedEnemyCombat.aimTime *
-            (e.frenzy ? R.ringleaderScaling.frenzyAim : 1) *
-            (e.captainAttackRate || 1) *
-            (e.quotaOvertime > 0 ? 0.8 : 1);
-          e.rangedAim = {
-            x: target.x,
-            y: target.y,
-            timer: aimTime,
-            total: aimTime,
-          };
+          this.releaseEnemyRangedBasic(e, target, nightTempo);
         } else {
-          const criticalReceipt = this.worldCriticalRelease(e, 'melee');
+          e.cd =
+            (R.balance.enemyMeleeBasicInterval *
+              (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1) *
+              (e.captainAttackRate || 1) *
+              (e.quotaOvertime > 0 ? 0.75 : 1)) /
+            nightTempo;
+          // Only a basic recovery is shortened; authored special timers
+          // are not multiplied. The next release samples current leadership.
+          const aura = this.enemyLeaderAuraBonuses(e);
+          e.cd /= 1 + aura.basicFrequencyPercent;
+          const criticalReceipt = this.worldCriticalRelease(e, 'melee', undefined, aura.criticalChancePoints);
           const equipment = R.enemyMeleeEquipment(e);
           this.event('swing', {
             actor: 'enemy',
@@ -1340,11 +1417,11 @@
             targetX: target.x,
             targetY: target.y,
           });
-          if (this.hitParty(
+          if (!target.shadowStep && this.hitParty(
             target,
-            this.worldCriticalDamage(criticalReceipt, this.weakenedEnemyDamage(e)),
+            this.worldCriticalDamage(criticalReceipt, this.weakenedEnemyDamage(e, aura)),
             0,
-            e.id,
+            e.id, false, { basicAttack: true, criticalExecution: criticalReceipt },
           ))
             this.event('melee', {
               actor: 'enemy',
@@ -1374,6 +1451,13 @@
             : R.combatGeometry.ringSpeed * shape.ringLife;
         return null;
       }
+      hostileControlPlan(e, plan, index) {
+        if (!plan) return false;
+        if (plan.slow || plan.slowOnly || plan.slowDuration || plan.push || plan.cargo || plan.sabotage) return true;
+        if (e.type !== 'boss') return false;
+        return (index === 0 && (e.family === 'mire' || e.family === 'archive')) ||
+          (e.family === 'ridge' && (index === 1 || index === 2));
+      }
       bossAttackWeights(e, target = this.hero, allowRepeat = false) {
         const plans = R.attacks[e.family] || [],
           behavior = R.bossBehavior[e.family] || {},
@@ -1382,6 +1466,7 @@
           alive = this.bossOwnedSummons(e).length,
           cap = this.bossSummonCap(e);
         return plans.map((plan, index) => {
+          if (target.hpTarget === 0 && !this.hostileControlPlan(e, plan, index)) return 0;
           if (this.magePlanSuppressed(e, plan)) return 0;
           if (e.family === 'citadel' && index === 3 && e.board) return 0;
           if (e.family === 'citadel' && index === 1 && !this.sentinelFormationOrders(e).length)
@@ -1419,7 +1504,7 @@
       chooseBossAttack(e, target = this.hero, withdrawal = false) {
         const plans = R.attacks[e.family] || [];
         if (
-          !withdrawal &&
+          !withdrawal && target.hpTarget !== 0 &&
           e.family === 'citadel' &&
           !e.board &&
           !this.magePlanSuppressed(e, plans[3]) &&
@@ -1451,9 +1536,10 @@
           ['cone', 'sector', 'line', 'circle', 'volley', 'canister'].includes(plan.kind);
       }
       bossAttackTarget(e, fallback, index, allowTaunt = true) {
+        if (fallback?.shadowStep) return fallback;
         const behavior = R.bossBehavior[e.family] || {},
           plan = R.attacks[e.family]?.[index];
-        if (!plan || this.hero.hp <= 0 || !this.line(e, this.hero)) return fallback;
+        if (!plan || this.hero.hpTarget === 0 || this.hero.hp <= 0 || !this.line(e, this.hero)) return fallback;
         const heroDistance = dist(e, this.hero),
           fallbackDistance = dist(e, fallback),
           reach = this.bossCenteredReach(e, plan);
@@ -1515,7 +1601,7 @@
         }
         if (e.family === 'crypt' && index === 3) {
           // Snapshot all Groundwork pads on cast. No chasing a dodging player.
-          const heroMark =
+          const heroMark = target.shadowStep ? { x: target.x, y: target.y } :
             dist(e, this.hero) <= R.bossCadence.specialRange && this.line(e, this.hero)
               ? { x: this.hero.x, y: this.hero.y }
               : { x: a.x, y: a.y };
@@ -1678,7 +1764,7 @@
         if (e.family === 'citadel') {
           if (index === 0) {
             a.kind = 'canister';
-            a.radius = 360 * R.balance.enemySpecialReachMultiplier;
+            a.radius = plan.radius;
             a.opening = 0;
           }
           if (index === 1) {
@@ -1769,6 +1855,13 @@
           }
         return null;
       }
+      resolveBossRecoveryHeal(e, fraction) {
+        const amount = this.healHp(e, this.outgoingHeal(e, e.maxHp * fraction));
+        if (amount > 0) this.noticeHawkHeal(e);
+        if (amount > 0) this.event('heal', {
+          x: e.x, y: e.y, resource: 'health', source: e.id, target: e.id, amount,
+        });
+      }
       startBossRecovery(e) {
         const cfg =
           (e.family === 'darklord' || !R.resourceMode.manaEnabled) && R.bossRecovery[e.family];
@@ -1776,7 +1869,7 @@
           !cfg ||
           e.type !== 'boss' ||
           e.hp <= 0 ||
-          e.hp >= e.maxHp * (cfg.threshold || R.bossRecovery.threshold) ||
+          this.targetHp(e) >= e.maxHp * (cfg.threshold || R.bossRecovery.threshold) ||
           (e.family === 'darklord' && e.secondWindUsed) ||
           (e.healCd || 0) > 0 ||
           e.telegraph ||
@@ -1811,14 +1904,21 @@
         this.event('warning', { family: e.family, bossHeal: true });
         return true;
       }
-      startAttack(e, target, indexOverride = null, withdrawal = false) {
+      startAttack(e, target, indexOverride = null, withdrawal = false, helpOnly = false) {
         const plans = R.attacks[e.family] || [];
         if (!plans.length) return false;
+        if (helpOnly) {
+          const eligible = this.bossAttackWeights(e, target, true);
+          indexOverride = plans.findIndex((plan, i) => plan.kind === 'summon' && eligible[i] > 0);
+          if (indexOverride < 0) return false;
+        }
         const selected = Number.isInteger(indexOverride)
             ? Math.max(0, Math.min(plans.length - 1, indexOverride))
             : this.chooseBossAttack(e, target, withdrawal),
           actualTarget = selected < 0 ? null : this.bossAttackTarget(e, target, selected);
         if (selected < 0 || this.magePlanSuppressed(e, plans[selected])) return false;
+        if (actualTarget.hpTarget === 0 && !this.hostileControlPlan(e, plans[selected], selected))
+          return false;
         if (e.family === 'archive' && selected === 0 && e.hookedVictim) {
           const held =
             e.hookedVictim === 'hero'
@@ -1833,7 +1933,8 @@
         // Keep the native fallback for fixed/victim-specific follow-up plans.
         // Every queued beat is still built at the initial commitment.
         const nativeTarget = this.bossAttackTarget(e, target, selected, false);
-        const sequence = [...built.sequence, ...this.bossComboSequence(e, selected, nativeTarget)];
+        const sequence = helpOnly ? built.sequence :
+          [...built.sequence, ...this.bossComboSequence(e, selected, nativeTarget)];
         if (
           withdrawal &&
           [built.first, ...sequence].some((a) => !this.enemyWithdrawalPlan(e, a, a.index))
@@ -1853,6 +1954,7 @@
           }
         }
         if (!this.prepareAttackSequence(e, built.first, sequence)) return false;
+        if (helpOnly && e.dizzyDebt) delete e.dizzyDebt.cd;
         e.attackIndex = (e.attackIndex || 0) + 1;
         e.lastAttackIndex = selected;
         e.sequence = sequence;
@@ -1887,7 +1989,7 @@
             ...a,
             x: mark.x,
             y: mark.y,
-            radius: 72 * R.balance.enemySpecialReachMultiplier,
+            radius: a.patchRadius || R.attacks.crypt[3].patchRadius,
           }));
         }
         if (
@@ -1898,19 +2000,20 @@
           !a.captainSkill
         ) {
           // Spread Warlord artillery around the target with dodgeable lanes.
+          // Final pad-center offsets after the historical 1.2× expansion.
           const offsets = [
-            [-220, -100],
-            [0, -100],
-            [220, -100],
-            [-220, 125],
-            [0, 125],
-            [220, 125],
+            [-264, -120],
+            [0, -120],
+            [264, -120],
+            [-264, 150],
+            [0, 150],
+            [264, 150],
           ];
           return offsets.map(([dx, dy]) => ({
             ...a,
-            x: a.x + dx * R.balance.enemySpecialReachMultiplier,
-            y: a.y + dy * R.balance.enemySpecialReachMultiplier,
-            radius: 72 * R.balance.enemySpecialReachMultiplier,
+            x: a.x + dx,
+            y: a.y + dy,
+            radius: a.patchRadius || R.attacks.warlord[1].patchRadius,
           }));
         }
         if (a.captainSpread) {
@@ -1942,7 +2045,7 @@
           ...a,
           x: a.x + (i - ((a.count || 1) - 1) / 2) * 190,
           y: a.y + (i % 2) * 100,
-          radius: a.patchRadius ||
+          radius: (a.captainSkill && a.patchRadius) ||
             (a.count > 1 ? R.bossAreaGeometry.multiCircleRadius : a.radius),
         }));
       }
@@ -2229,18 +2332,7 @@
         }
         if (a.bossHeal) {
           if (e.hp > 0 && (!a.secondWind || !e.secondWindCancelled)) {
-            const amount = Math.min(e.maxHp - e.hp, e.maxHp * a.healFraction);
-            if (amount > 0) {
-              e.hp += amount;
-              this.event('heal', {
-                x: e.x,
-                y: e.y,
-                resource: 'health',
-                source: e.id,
-                target: e.id,
-                amount,
-              });
-            }
+            this.resolveBossRecoveryHeal(e, a.healFraction);
           }
           return;
         }
@@ -2251,19 +2343,19 @@
             zone = this.zoneId,
             deaths = this.s.statistics.deaths;
           let hit = false;
-          for (const u of this.combatTargets())
+          for (const u of this.combatTargets(true))
             if (dist(u, e) < a.radius && this.line(e, u)) {
               const landed = this.hitParty(
                 u,
                 this.worldCriticalDamage(criticalReceipt, this.weakenedEnemyDamage(e) * a.coefficient),
                 a.manaDrain || 0,
                 e.id,
-                false, { shape: 'area', criticalExecution: criticalReceipt },
+                false, { shape: 'area', control: true, criticalExecution: criticalReceipt },
               );
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
               if (landed) {
-                this.applySlow(u, a.slowDuration || 0);
+                this.applyHostileControl(u, this.worldCriticalSlowSeconds(criticalReceipt, a.slowDuration || 0), e);
                 hit = true;
               }
               if (
@@ -2276,7 +2368,7 @@
             }
           // Legacy MP mode retains the Wraith's fixed heal; in cooldown mode
           // it siphons actual HP damage per victim instead of healing twice.
-          if (hit && R.resourceMode.manaEnabled) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * a.heal);
+          if (hit && R.resourceMode.manaEnabled) this.healHp(e, this.outgoingHeal(e, this.worldSecondary(criticalReceipt, e.maxHp * a.heal, 'healAmount')));
           return;
         }
         if (a.nightSkill === 'pounce') {
@@ -2382,11 +2474,13 @@
         }
         if (a.sabotage && e.family === 'archive') {
           // The Scholar punishes a visibly marked healer or hero, without direct damage.
-          const victims = this.combatTargets().filter(
+          const victims = this.combatTargets(true).filter(
             (u) => u.hp > 0 && !u.keeperHeld && dist(u, a) < a.radius && this.line(e, u),
           );
           const victim =
-            victims.find((u) => u.type === 'archer') || victims.find((u) => u === this.hero);
+            victims.find(u => u.type === 'archer' && u.hpTarget !== 0) ||
+            victims.find(u => u === this.hero && u.hpTarget !== 0) ||
+            victims.find(u => u.type === 'archer') || victims.find(u => u === this.hero);
           if (victim) {
             let sabotageHit = false;
             if (victim.type === 'archer') {
@@ -2535,7 +2629,7 @@
         }
         if (a.tracking && a.captainSkill && e.captainProfile === 'supply-vale' && a.index === 3) {
           if (
-            !this.combatTargets().some(
+            a.targetId !== 'shadow-step' && !this.combatTargets().some(
               (u) => (u === this.hero ? 'hero' : u.id) === a.targetId && u.hp > 0,
             )
           ) {
@@ -2563,7 +2657,8 @@
             dx: Math.cos(a.angle),
             dy: Math.sin(a.angle),
             speed: R.projectileFlight.boss.valeTrackingVolley,
-            life: (a.shotSpeed * a.shotLife) / R.projectileFlight.boss.valeTrackingVolley,
+            preserveFootprint: true,
+            life: R.volleyReach(a) / R.projectileFlight.boss.valeTrackingVolley,
             damage: this.worldCriticalDamage(
               a.criticalExecution, this.weakenedEnemyDamage(e) * a.coefficient,
             ),
@@ -2597,7 +2692,8 @@
               dx: Math.cos(a.angle + delta),
               dy: Math.sin(a.angle + delta),
               speed: volleySpeed,
-              life: (260 * 2.5 * R.balance.enemySpecialReachMultiplier) / volleySpeed,
+              preserveFootprint: true,
+              life: R.volleyReach(a) / volleySpeed,
               damage: this.worldBossEffect(a, this.weakenedEnemyDamage(e), 'damage'),
               ...(a.criticalExecution ? { criticalExecution: a.criticalExecution } : {}),
               manaDrain: a.manaDrain || 0,
@@ -2683,37 +2779,30 @@
         const hero = this.hero,
           zone = this.zoneId,
           deaths = this.s.statistics.deaths;
-        const party = this.combatTargets(),
+        const control = this.hostileControlPlan(e, a, a.index),
+          party = this.combatTargets(control),
           patches = this.attackPatches(a),
           groundAreaIgnoresLineOfSight =
             a.kind === 'circle' ||
             (a.kind === 'line' && !!a.arenaLines && !a.charge && !a.cargo),
-          hits = (u) =>
-            a.arenaLines
-              ? a.arenaLines.some(
-                  (line) =>
-                    this.distanceToSegment(u, { x: line.fromX, y: line.fromY }, line) <
-                    line.halfWidth,
-                )
-              : a.kind === 'line'
-                ? a.count === 2
-                  ? [-85, 85].some(
-                      (o) =>
-                        this.distanceToSegment(
-                          u,
-                          {
-                            x: a.fromX + Math.cos(a.angle + Math.PI / 2) * o,
-                            y: a.fromY + Math.sin(a.angle + Math.PI / 2) * o,
-                          },
-                          {
-                            x: a.x + Math.cos(a.angle + Math.PI / 2) * o,
-                            y: a.y + Math.sin(a.angle + Math.PI / 2) * o,
-                          },
-                        ) < R.combatGeometry.dualLineHalfWidth,
-                    )
-                  : this.distanceToSegment(u, { x: a.fromX, y: a.fromY }, a) <
-                    R.combatGeometry.lineHalfWidth
-                : ['cone', 'sector'].includes(a.kind)
+          lanes = a.kind !== 'line' ? null : a.arenaLines || (a.count === 2
+            ? [-85, 85].map((offset) => {
+                const dx = Math.cos(a.angle + Math.PI / 2) * offset,
+                  dy = Math.sin(a.angle + Math.PI / 2) * offset;
+                return { fromX: a.fromX + dx, fromY: a.fromY + dy,
+                  x: a.x + dx, y: a.y + dy, halfWidth: R.combatGeometry.dualLineHalfWidth };
+              })
+            : [{ ...a, halfWidth: R.combatGeometry.lineHalfWidth }]),
+          contacts = new Map();
+        if (lanes) {
+          for (const lane of lanes) {
+            const from = { x: lane.fromX, y: lane.fromY }, lineContact = {};
+            for (const u of this.lineOrder(party, from, lane))
+              if (!contacts.has(u) && this.distanceToSegment(u, from, lane) < lane.halfWidth)
+                contacts.set(u, lineContact);
+          }
+        }
+        const hits = (u) => lanes ? contacts.has(u) : ['cone', 'sector'].includes(a.kind)
                   ? dist(u, a) < a.radius &&
                     (a.angleDegrees === 360 ||
                       Math.cos(Math.atan2(u.y - a.y, u.x - a.x) - a.angle) >
@@ -2727,16 +2816,17 @@
           e.type === 'boss' && e.family === 'archive' && a.index === 0
             ? party
                 .filter((u) => u.hp > 0 && !u.keeperHeld && hits(u) && this.line(e, u))
-                .sort((u, v) => Number(v.type === 'archer') - Number(u.type === 'archer'))[0]
+                .sort((u, v) => Number(u.hpTarget === 0) - Number(v.hpTarget === 0) ||
+                  Number(v.type === 'archer') - Number(u.type === 'archer'))[0]
             : null;
         const jawVictim =
           e.type === 'boss' && e.family === 'mire' && a.index === 0 && !e.deathRoll
-            ? party.find(
+            ? party.slice().sort((u,v) => Number(u.hpTarget === 0) - Number(v.hpTarget === 0)).find(
                 (u) => u.hp > 0 && !(u.immune > 0) && !this.peace && hits(u) && this.line(e, u),
               )
             : null;
-        for (const u of party)
-          if (hits(u) && (groundAreaIgnoresLineOfSight || this.line(e, u))) {
+        for (const u of lanes ? contacts.keys() : party)
+          if (!contacts.get(u)?.blocked && hits(u) && (groundAreaIgnoresLineOfSight || this.line(e, u))) {
             // The grabbed victim's Jaw Snap damage is distributed into roll
             // ticks instead of being applied once now and a second time later.
             const landed =
@@ -2758,25 +2848,28 @@
                         : this.weakenedEnemyDamage(e) * a.coefficient,
                     a.manaDrain || 0,
                     e.id,
-                    false, { shape: 'area', criticalExecution: a.criticalExecution },
+                    false, { lineContact: contacts.get(u), shape: 'area', control, criticalExecution: a.criticalExecution },
                   );
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
+            if (!landed && u === jawVictim) {
+              // No grab or roll ticks on block. Pay the reduced bite once.
+              this.hitParty(u, this.weakenedEnemyDamage(e) * a.coefficient, 0, e.id, false,
+                { alreadyBlocked: true, criticalExecution: a.criticalExecution });
+            }
             if (landed && u === jawVictim) {
               // Exactly one jaw victim, then three evenly spaced roll impacts.
               e.deathRoll = {
                 victim: u === this.hero ? 'hero' : u.id,
+                dizzySeconds: this.worldCriticalSlowSeconds(a.criticalExecution, 2),
                 // Calculate the original single-hit loss once. Each of the
                 // three roll ticks is already mitigated; armor must not apply thrice.
-                totalDamage: this.worldBossEffect(a, Math.max(
-                  3,
-                  this.weakenedEnemyDamage(e) * a.coefficient -
-                    (u === this.hero
-                      ? this.armor()
-                      : ['soldier', 'archer', 'pet'].includes(u.type)
-                        ? this.companionArmor(u.type)
-                        : 5 + this.hero.level * 0.5) *
-                      this.armorEffectivenessFor(u),
+                totalDamage: this.worldBossEffect(a, this.damageAfterArmor(
+                  u, this.weakenedEnemyDamage(e) * a.coefficient,
+                  u === this.hero ? this.armor() :
+                    ['soldier', 'archer', 'pet'].includes(u.type)
+                      ? this.companionArmor(u)
+                      : 5 + this.hero.level * 0.5,
                 ), 'damage'),
                 life: 1.5,
                 elapsed: 0,
@@ -2807,7 +2900,7 @@
             }
             if (landed && e.family === 'ridge' && e.type === 'boss' && a.index === 1 && u.hp > 0) {
               const d = Math.max(1, dist(u, a));
-              const dest = this.safe(u.x + ((u.x - a.x) * 75) / d, u.y + ((u.y - a.y) * 75) / d);
+              const dest = this.safe(u.x + ((u.x - a.x) * this.worldBossEffect(a, 75, 'pushDistance')) / d, u.y + ((u.y - a.y) * this.worldBossEffect(a, 75, 'pushDistance')) / d);
               if (this.clearSegment(u, dest)) {
                 u.x = dest.x;
                 u.y = dest.y;
@@ -2837,24 +2930,24 @@
               });
             if (landed && (a.slow || a.slowDuration)) {
               const seconds = this.regularSlowDuration(e, a, a.slowDuration || 4);
-              this.applySlow(
+              this.applyDizzy(
                 u,
-                a.criticalExecution?.key?.startsWith('world/boss/')
-                  ? this.worldBossEffect(a, seconds, 'slowDuration')
-                  : seconds,
+                this.worldCriticalSlowSeconds(a.criticalExecution, seconds),
               );
             }
-            if (party[0] !== this.hero || this.s.challenge.pending || this.s.challenge.gameOver)
+            if (hero !== this.hero || this.s.challenge.pending || this.s.challenge.gameOver)
               return;
           }
         if (a.persistent)
           for (const p of patches) {
             // This is a separate native over-time hazard, not a second
             // critical strike. Do not persist its parent's release receipt.
-            if (p.criticalExecution) delete p.criticalExecution;
+            const { criticalExecution, ...patch } = p;
+            const bonus = this.worldCriticalSlowSeconds(a.criticalExecution, 3) - 3;
             this.s.hazards.push({
-            skillShape: 'area',
-              ...p,
+              skillShape: 'area',
+              ...patch,
+              ...(p.slow && bonus ? { slowBonus: bonus } : {}),
               family: e.family,
               species: e.species,
               sourceId: e.id,
@@ -2876,8 +2969,10 @@
         const leg = a.flightPath?.length ? a.flightPath[0] : a.target;
         const moved = this.move(e, leg, a.speed || a.pounceSpeed || 450, dt);
         if (a.flightPath?.length && dist(e, leg) < 10) a.flightPath.shift();
+        const controlCharge = e.family === 'ridge' && a.index === 2;
+        const lineContact = {};
         if (a.charge)
-          for (const u of this.combatTargets()) {
+          for (const u of this.lineOrder(this.combatTargets(controlCharge), before, e, R.combatGeometry.chargeHalfWidth)) {
             const id = u === this.hero ? 'hero' : u.id;
             if (
               !a.hit.includes(id) &&
@@ -2896,18 +2991,22 @@
                     : this.weakenedEnemyDamage(e) * a.coefficient,
                 a.manaDrain || 0,
                 e.id,
-                false, { shape: 'area', criticalExecution: a.criticalExecution },
+                false, { lineContact, shape: 'area', control: controlCharge, criticalExecution: a.criticalExecution },
               );
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
+              if (lineContact.blocked) {
+                this.stopLineCharge(e, before, u, R.combatGeometry.chargeHalfWidth);
+                break;
+              }
               if (landed && e.family === 'ridge' && a.index === 2 && u.hp > 0) {
                 const d = Math.max(1, dist(u, e));
-                const dest = this.safe(u.x + ((u.x - e.x) * 85) / d, u.y + ((u.y - e.y) * 85) / d);
+                const dest = this.safe(u.x + ((u.x - e.x) * this.worldBossEffect(a, 85, 'pushDistance')) / d, u.y + ((u.y - e.y) * this.worldBossEffect(a, 85, 'pushDistance')) / d);
                 if (this.clearSegment(u, dest)) {
                   u.x = dest.x;
                   u.y = dest.y;
                 }
-                this.applySlow(u, 2);
+                this.applyDizzy(u, this.worldCriticalSlowSeconds(a.criticalExecution, 2));
               }
               if (
                 this.hero !== hero ||
@@ -2919,7 +3018,7 @@
                 return;
             }
           }
-        if (a.kind === 'pattern-charge' && dist(e, a.target) < 10 && a.leg + 1 < a.path.length) {
+        if (a.kind === 'pattern-charge' && (lineContact.blocked || dist(e, a.target) < 10) && a.leg + 1 < a.path.length) {
           a.leg++;
           a.target = { ...a.path[a.leg] };
           a.hit = [];
@@ -2928,12 +3027,13 @@
         // Axis fallback can report success for a zero-length clear segment.
         // A charge blocked by real geometry must end when it makes no progress.
         if (
+          lineContact.blocked ||
           (!a.flightPath?.length && dist(e, a.target) < (a.flightPath ? 10 : 1)) ||
           !moved ||
           dist(before, e) < 0.000001 ||
           a.life <= 0
         ) {
-          const completedFlight = !a.flightPath?.length && dist(e, a.target) < 10;
+          const completedFlight = !lineContact.blocked && !a.flightPath?.length && dist(e, a.target) < 10;
           // Aerial Superiority rewards a completed offensive flight, never Go-Around
           // healing or a collision-aborted route.
           if (
@@ -2950,36 +3050,25 @@
               victim =
                 move.targetId === 'hero'
                   ? this.hero
-                  : this.combatTargets().find((u) => u.id === move.targetId);
+                  : this.combatTargets(true).find((u) => u.id === move.targetId);
             if (victim?.hp > 0 && dist(victim, move) <= move.radius && this.line(e, victim)) {
               const hit = this.hitParty(
                 victim,
                 this.weakenedEnemyDamage(e) * move.coefficient,
                 0,
                 e.id,
-                false, { shape: 'single', criticalExecution: a.criticalExecution },
+                false, { shape: 'single', control: true, criticalExecution: a.criticalExecution },
               );
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
-              if (hit && victim.hp > 0) this.applySlow(victim, move.slowSeconds || 2);
+              if (hit && victim.hp > 0) this.applyDizzy(victim, this.worldCriticalSlowSeconds(a.criticalExecution, move.slowSeconds || 2));
             }
           } else if (a.aerial === 'wingover' && completedFlight) {
             originalRogueMove.call(this, e, a.rogueAttack);
           } else if (a.aerial === 'go-around' && e.hp > 0 && completedFlight) {
             // Retreat must physically finish. A blocked/expired motion is not
             // a successful Go-Around, even when its windup was valid.
-            const amount = Math.min(e.maxHp - e.hp, e.maxHp * a.healFraction);
-            if (amount > 0) {
-              e.hp += amount;
-              this.event('heal', {
-                x: e.x,
-                y: e.y,
-                resource: 'health',
-                source: e.id,
-                target: e.id,
-                amount,
-              });
-            }
+            this.resolveBossRecoveryHeal(e, a.healFraction);
           }
           if (a.captainSkill && e.captainProfile === 'supply-vale' && a.index === 0)
             e.captainPursuit = 2.5;

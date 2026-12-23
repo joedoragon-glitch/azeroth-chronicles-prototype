@@ -116,7 +116,7 @@
             ? R.balance.companions.petFirstCooldown
             : R.balance.companions.petSecondCooldown).toFixed(2)) +
           's recovery' +
-          (def.slow ? ' · Slow ' + def.slow + 's' : '') +
+          (def.slow ? ' · Dizzy ' + (def.slow + R.cooldownBalance.slowDurationBonusSeconds) + 's' : '') +
           (def.heal ? ' · self-heal ' + Math.round(def.heal * 100) + '% HP' : '') +
           (def.allyHeal
             ? ' · heals one wounded ally within ' +
@@ -144,7 +144,7 @@
           target.hp <= 0 ||
           target.neutral ||
           target.returning ||
-          !this.tacticalDirectTargetable(target) ||
+          !this.tacticalDirectTargetable(target, !!def.slow) ||
           dist(u, target) > def.range ||
           !this.line(u, target)
         )
@@ -154,8 +154,9 @@
           angle = Math.atan2(dy, dx);
         const end = { x: u.x + Math.cos(angle) * def.range, y: u.y + Math.sin(angle) * def.range };
         const candidates = this.zone().enemies.filter((e) => {
-          if (e.hp <= 0 || e.neutral || e.returning || !this.line(u, e)) return false;
-          if (def.shape === 'target') return e === target && this.tacticalDirectTargetable(e);
+          if (e.hp <= 0 || (e.hpTarget === 0 && !def.slow) ||
+              e.neutral || e.returning || !this.line(u, e)) return false;
+          if (def.shape === 'target') return e === target && this.tacticalDirectTargetable(e, !!def.slow);
           if (def.shape === 'circle') return dist(e, target) <= def.radius;
           if (def.shape === 'cone')
             return (
@@ -175,7 +176,8 @@
             this.distanceToSegment(e, u, end) <= def.halfWidth
           );
         });
-        // Aim target first; deterministic cap prevents arena-wide boss damage.
+        if (def.shape === 'line') return this.lineOrder(candidates, u, end).slice(0, def.cap || 1);
+        // Other shapes aim target first; deterministic cap prevents arena-wide boss damage.
         return candidates
           .sort((a, b) => (a === target ? -1 : b === target ? 1 : this.idOrder(a, b)))
           .slice(0, def.cap || 1);
@@ -193,7 +195,7 @@
           u.hp <= 0 ||
           u.active === false ||
           this.mageSilenceActive(u) ||
-          (u[key] || 0) > 0 ||
+          !this.companionReady(u, key, true) ||
           !targets.length
         )
           return false;
@@ -237,15 +239,18 @@
           this.event('projectileLaunch', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             style: 'magic',
+            petSkillSlot: slot,
             x: u.x,
             y: u.y,
             target: target.id,
           });
         } else {
           const previousDirect = this.developerCompanionBeginDirect(u, def.name);
-          for (const e of targets) {
+          const lineContact = def.shape === 'line' ? {} : null;
+          for (const e of lineContact ? this.lineOrder(targets, u, target) : targets) {
             if (u.hp <= 0) break;
             const woundedBonus =
               def.woundedBonus && e.hp / e.maxHp <= def.woundedThreshold ? 1 + def.woundedBonus : 1;
@@ -259,15 +264,17 @@
                   'damage',
                 ),
                 u.id,
-                { area: def.shape !== 'target',
+                { lineContact, area: def.shape !== 'target', control: !!def.slow,
                   skillShape: def.shape === 'target' ? 'single' : 'area',
                   criticalExecution: criticalReceipt },
               )
-            )
+            ) {
+              if (lineContact?.blocked) break;
               continue;
+            }
             hits++;
             if (def.slow)
-              this.applySlow(
+              this.applyDizzy(
                 e,
                 this.petCriticalConsequence(criticalReceipt,
                   Math.min(2.5, def.slow + slowMastery), 'slowDuration'),
@@ -298,11 +305,8 @@
           healMastery = 1 + tier * R.balance.companions.mastery.nativeDamagePerTier,
           wardMastery = Math.min(0.75, (def.ward || 0) + tier * 0.005);
         if (u.hp > 0 && def.heal) {
-          u.hp = Math.min(
-            u.maxHp,
-            u.hp + this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount'),
-          );
-          this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' });
+          const restored = this.healHp(u, this.outgoingHeal(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount')));
+          if (restored > 0) this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' });
         }
         if (def.allyHeal) {
           // Account for remaining shared Heal before choosing an instant
@@ -315,12 +319,8 @@
           if (ally) {
             // One ally per contact, based on the pet's HP rather than the
             // recipient's pool; large hero HP cannot inflate the heal.
-            ally.hp = Math.min(
-              ally.maxHp,
-              ally.hp +
-                this.petCriticalConsequence(criticalReceipt, u.maxHp * def.allyHeal * healMastery, 'healAmount'),
-            );
-            this.event('heal', {
+            const restored = this.healHp(ally, this.outgoingHeal(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.allyHeal * healMastery, 'healAmount')));
+            if (restored > 0) this.event('heal', {
               x: ally.x,
               y: ally.y,
               fromX: u.x,
@@ -338,10 +338,12 @@
         this.event('spell', {
           actor: 'companion',
           role: 'pet',
+          petFamily: u.petFamily,
           source: u.id,
           x: u.x,
           y: u.y,
           special: 'pet-skill',
+          petSkillSlot: slot,
         });
         return true;
       }
@@ -412,6 +414,7 @@
           type: 'meleeReachCue',
           actor: 'companion',
           role: 'pet',
+          petFamily: u.petFamily,
           source: u.id,
           weapon: 'claw',
           material: 'claw',
@@ -423,21 +426,22 @@
         return this.developerCompanionDamage(
           u, 'Basic attack', target,
           this.petCriticalConsequence(criticalReceipt, this.companionAttackDamage(u), 'damage'),
+          { automaticBasic: true, criticalExecution: criticalReceipt },
         );
       }
-      petDefensiveCounter(u, target) {
+      petDefensiveCounter(u, target, followUp = false) {
         if (this.townBlocksOffense(u)) return false;
         if (this.companionSurvivalMode(u) && !this.companionSafeContribution(u, target, 0))
           return false;
         const def = this.petDefinition(u);
-        if (!def || !target || target.hp <= 0 || u.hp <= 0 || u.active === false || (u.cd || 0) > 0)
+        if (!def || !target || target.hp <= 0 || u.hp <= 0 || u.active === false || (!followUp && (u.cd || 0) > 0))
           return false;
         const ranged = def.role === 'ranged';
         const distance = dist(u, target);
         if (distance > (ranged ? R.balance.companions.petBasicRange : R.balance.companions.petMeleeBasicRange) || !(ranged ? this.rangedLine(u, target) : this.line(u, target)))
           return false;
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
-        u.cd = R.balance.companions.petBasicInterval / this.companionRallyAttackSpeed(u);
+        if (!followUp) u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
         if (ranged) {
           this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
@@ -464,6 +468,7 @@
           this.event('projectileLaunch', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             style: 'magic',
             x: u.x,
@@ -476,6 +481,7 @@
           this.event('melee', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             x: target.x,
             y: target.y,
@@ -553,7 +559,7 @@
         if (this.companionTrySkill(u, target)) return;
         if (u.cd > 0) return;
         const criticalReceipt = this.petCriticalRelease(u, 'basic');
-        u.cd = R.balance.companions.petBasicInterval / this.companionRallyAttackSpeed(u);
+        u.cd = this.companionBasicInterval(u) / this.companionRallyAttackSpeed(u);
         if (ranged) {
           this.queueFriendlyProjectile(u, {
             id: 'projectile-' + this.s.nextId++,
@@ -580,6 +586,7 @@
           this.event('projectileLaunch', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             style: 'magic',
             x: u.x,
@@ -592,6 +599,7 @@
           this.event('melee', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             x: target.x,
             y: target.y,

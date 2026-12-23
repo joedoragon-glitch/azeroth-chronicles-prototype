@@ -7,16 +7,16 @@ const PrototypeData = {
       levels: '1 to 4',
       size: 2700,
       town: 'Millhaven',
-      minor: 'Orchard Hamlet',
+      minor: 'Gardener Hamlet',
       biome: 'Woodland and farmland',
       transport: 'Merchant wagon',
       fare: 25,
       route:
-        'Millhaven’s working street leads through Orchard Hamlet and its expanding groves to the western mill pond. Maintained cart roads cross the north–south river at Mill bridge and a narrower southern footbridge. Woodland tracks connect Thornfang’s den, the occupied Old Orchard Cellars, Scornfang’s Treasury and the Forest Crypt’s unfinished estate approach; the merchant wagon leaves from the northeast.',
+        'Millhaven’s working street leads past the orchards to the western mill pond. Gardener Hamlet’s refuge stands by the southern footbridge, outside the winter estate. Maintained cart roads cross the north–south river at Mill bridge and a narrower southern footbridge. Woodland tracks connect Thornfang’s den, the occupied Old Orchard Cellars, Scornfang’s Treasury and the Forest Crypt’s unfinished estate approach; the merchant wagon leaves from the northeast.',
       obstacle:
         'Dense thickets close direct shortcuts, but broad woodland paths remain walkable. The river, lake shore and mill pond are impassable water. Houses and fences shape streets without blocking exits.',
       exploration:
-        "Millhaven, Orchard Hamlet and the working mill remain rural woodland country. The Forest Crypt is becoming the Dark Lord's unfinished winter estate, under the care of the Lifebinder, his former adventuring companion. The Lifebinder binds the fallen into an enduring existence rather than restoring life; some Greenwood skeletons retain their own names and allegiances.",
+        "Millhaven, Gardener Hamlet and the working mill remain rural woodland country. The Forest Crypt is becoming the Dark Lord's unfinished winter estate, under the care of the Lifebinder, his former adventuring companion. The Lifebinder binds the fallen into an enduring existence rather than restoring life; some Greenwood skeletons retain their own names and allegiances.",
       resource: 640,
       questgold: 160,
       questxp: 600,
@@ -38,7 +38,7 @@ const PrototypeData = {
       transport: 'Ferryman',
       fare: 60,
       route:
-        "The wagon stops behind Reedport near the western map edge at (145, 1380). Raised roads connect Fisher Camp at (1050, 500), Mirejaw's marsh territory near (2180, 1120), the Sunken Archive on the western bank at (500, 2350), and Lantern Shore’s southern ferry at (1770, 2860).",
+        "The wagon stops at Reedport’s inland road junction at (285, 1305). Raised roads connect Fisher Camp at (1050, 500), Mirejaw's marsh territory near (2180, 1120), the Sunken Archive on the western bank at (500, 2350), and Lantern Shore’s southern ferry at (1770, 2860).",
       obstacle:
         'A lake occupies the central basin. Two raised crossings and a bridge provide useful choices around it. Reeds are decorative or collision marked; open water is consistently impassable.',
       exploration:

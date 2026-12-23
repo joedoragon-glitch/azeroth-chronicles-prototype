@@ -103,10 +103,8 @@ versus Mage Spell Interrupt, Weaken/Fracture, taunt, Haste/Rally, protection,
 dust/displacement and healing. Existing boss/captain/observed ranged-healer
 records show applicable support-heal names; passive dossiers remain intact.
 Correct the old armor-only formula label to identify it as the pre-shield/ward
-stage. Update `COMBAT_CONDITIONS_V09.md` to remove obsolete current claims about
-hero immunity, Ranger Skill 6 haste and nonexistent Silence, retaining dated
-historical findings separately. No new combat mechanic is implied by these copy
-changes. Menu, Archive read-only/figures and shared-definition cases are added but
+stage. The October review also flagged outdated descriptions of hero immunity,
+Ranger Skill 6 and Silence. These were corrections to player guidance. Menu, Archive read-only/figures and shared-definition cases are added but
 not executed; phone wrapping and actual player comprehension remain in the joint
 gate.
 

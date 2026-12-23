@@ -4,12 +4,15 @@
   const C =
     typeof module !== 'undefined' ? require('./combat-visuals.js') : root.PrototypeCombatVisuals;
   const palettes = {
+    water: ['#6adff8', '#e3ffff'],
+    earth: ['#c59360', '#f7d99f'],
     steel: ['#d4e3eb', '#7798b1'],
     holy: ['#f4d690', '#fff0be'],
     frost: ['#a7e2ed', '#e2fbff'],
     arcane: ['#ba9ee9', '#e3ceff'],
     force: ['#86d5db', '#ccf3f0'],
     arrow: ['#d5c29a', '#f0e4c8'],
+    shadow: ['#928db9', '#e0e7ff'],
     nature: ['#a9ce96', '#daebbd'],
     jingle: ['#d5a15d', '#fff0bd'],
     song: ['#a987c7', '#e7caee'],
@@ -68,19 +71,19 @@
         ['Arcane Rupture', 'fracture', 'arcane'],
       ],
       [
-        ['Force Pulse', 'force', 'force'],
+        ['Implosion', 'force', 'force'],
         ['Force Wave', 'force', 'force'],
       ],
       [
-        ['Magic Shot', 'bolt', 'arcane'],
-        ['Focused Arcane Beam', 'beam', 'arcane'],
+        ['Earth Surge', 'earth', 'earth'],
+        ['Arcane Compression', 'fracture', 'arcane'],
       ],
       [
         ['Arcane Chain', 'chain', 'arcane'],
         ['Arcane Chainstorm', 'chain', 'arcane'],
       ],
       [
-        ['Astral Detonation', 'astral', 'arcane'],
+        ['Waterball', 'waterball', 'water'],
         ['Arcane Cataclysm', 'cataclysm', 'arcane'],
       ],
     ],
@@ -96,40 +99,43 @@
     ],
     ranger: [
       [
-        ['Rapid Arrows', 'arrow', 'arrow'],
+        ['Silver Thread', 'arrow', 'arrow'],
         ['Hawk Interception', 'hawk', 'nature'],
       ],
       [
-        ['Pinning Shot', 'pin', 'arrow'],
-        ['Pinning Volley', 'pin', 'arrow'],
+        ['Shadow Pin', 'pin', 'arrow'],
+        ['Arrow Volley', 'volley', 'arrow'],
       ],
       [
-        ['Self-Heal', 'restore', 'nature'],
+        ['Field Treatment', 'restore', 'nature'],
         ['Party Heal', 'restore', 'nature'],
       ],
       [
-        ['Movement Haste', 'haste', 'nature'],
+        ['Shadow Step', 'shadow-step', 'shadow'],
         ['Companion Rally', 'rally', 'nature'],
       ],
       [
-        ['Arrow Volley', 'volley', 'arrow'],
-        ['Arrow Rain', 'volley', 'arrow'],
+        ['Heartseeker', 'heartseeker', 'arrow'],
+        ['Arrow Rain', 'rain', 'arrow'],
       ],
       [
         ['Repelling Shot', 'repel', 'arrow'],
-        ['Repelling Volley', 'repel', 'arrow'],
+        ['Vaulting Shot', 'vault-shot', 'arrow'],
       ],
       [
         ['Piercing Arrow', 'pierce', 'arrow'],
-        ['Charged Piercing Arrow', 'pierce', 'arrow'],
+        ['Armorbreaker', 'pierce', 'arrow'],
       ],
       [
-        ["Hunter's Salvo", 'hunt', 'arrow'],
-        ['Grand Hunt', 'hunt', 'arrow'],
+        ['The Last Lesson', 'lesson', 'nature'],
+        ['Countermand', 'countermand', 'nature'],
       ],
     ],
   };
   function profile(e) {
+    if (e.class === 'mage' && e.slot === 7 && e.water)
+      return { name: e.charged ? 'Abyssal Torrent' : 'Razor Current',
+        motif: 'jet', material: 'water', colors: palettes.water };
     // Automatic combo receipts are their own basic attack, not the promoted
     // normal Tap skill. Keep original sword/orb/bow silhouettes and foley.
     if ((e.slot || 1) === 1 && (e.automaticBasic || e.combo) && !e.charged) {
@@ -160,16 +166,19 @@
     'projectileImpact',
     'charged',
     'chargedArea',
-    'chargedImpact',
   ]);
   function owns(e) {
     return (
+      (e.type === 'heal' && e.skillPresentation && e.class === 'ranger' && e.slot === 3) ||
       [
         'heroSkillCast',
         'heroProjectileFlight',
         'heroCharge',
         'heroDisplace',
         'heroSkillArea',
+        'shadowPin',
+        'threadSnap',
+        'threadBind',
         'heroHawk',
         'hawkRetreatInterrupted',
         'skill1Tap',
@@ -195,6 +204,8 @@
       if (!p) continue;
       const emit = (stage, life, extra = {}) =>
         push({ ...e, ...extra, stage, ...p }, 'heroSkill', life, 4);
+      // Frost Burst also emits a legacy spell receipt at the same instant.
+      if (e.class === 'mage' && e.type === 'spell' && e.slot === 2 && e.charged) continue;
       if (e.class === 'rogue' && e.type === 'rogueBellBasic') {
         // A landed basic releases one self-centered visible pulse, not a
         // distant target impact or one separate VFX per splash victim.
@@ -213,8 +224,14 @@
             e.class === 'paladin' ? 0.36 : (e.travelSeconds || 0.625) + 0.08,
           );
       }
-      else if (e.type === 'heroHawk' && e.slot === 1)
-        emit('skill1-hawk-' + e.phase, e.phase === 'flight' ? 0.13 : 0.28);
+      else if (e.type === 'heal' && e.class === 'ranger') emit('treatment', .82);
+      else if (e.type === 'threadSnap') emit('thread-snap', .22);
+      else if (e.type === 'threadBind' || e.type === 'shadowPin') continue;
+      else if (e.type === 'heroHawk' && (e.slot === 1 || e.slot === 8)) {
+        // Keep the contact flash when the next frame replaces the bird.
+        if (e.phase === 'impact' && e.landed !== false) emit('talons', .32);
+        emit('skill1-hawk-' + e.phase, e.phase === 'flight' ? .13 : .28);
+      }
       else if (e.type === 'hawkRetreatInterrupted') {
         // Contact already shows the interruption marker; avoid duplicate flashes.
       } else if (e.type === 'skill1Tap') {
@@ -227,8 +244,11 @@
         const swing = directMelee && events.find((f) =>
           f.type === 'swing' && f.actor === 'hero' && f.slot === e.slot &&
           f.x === e.x && f.y === e.y && f.targetX === e.targetX && f.targetY === e.targetY);
+        const bowRelease = e.class === 'ranger' &&
+          (e.automaticBasic || (e.slot === 1 && !e.charged) || e.slot === 2 ||
+            (e.slot >= 5 && e.slot <= 7));
         emit('cast', directMelee ? 0.32 : e.charged ? 0.3 : 0.22,
-          directMelee ? { directMelee: true, combo: swing?.combo || 0 } : {});
+          directMelee ? { directMelee: true, combo: swing?.combo || 0 } : bowRelease ? { bowRelease } : {});
       }
       else if (e.type === 'heroCharge' && e.stage === 'cancel') emit('cancel', 0.18);
       else if (e.type === 'heroDisplace') emit('displace', 0.22);
@@ -238,7 +258,8 @@
       else if (e.type === 'melee') emit('impact', 0.25);
       else if (e.chain) emit('chain', 0.38 + e.chain.length * 0.04);
       else if (e.type === 'chargedArea' || e.type === 'spell') {
-        if (e.effect === 'shield-lowered') emit('cancel', 0.18);
+        if (e.effect === 'arrow-rain' && e.drops) emit('area', e.flight + .14);
+        else if (e.effect === 'shield-lowered') emit('cancel', 0.18);
         else if (e.projectileVolley && e.class === 'ranger') {
           // Only the physical arrow objects may travel and announce contact.
           // Never display pre-hit or detached full-corridor decorative arrows.
@@ -389,6 +410,11 @@
       ctx.quadraticCurveTo(x + size, y - size * 0.6, x, y + size);
       ctx.moveTo(x - size * 0.6, y + size);
       ctx.lineTo(x + size * 0.6, y - size);
+    } else if (motif === 'dizzy') {
+      for (let j = 0; j <= 28; j++) {
+        const a = j * 0.46, r = size * j / 28;
+        ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+      }
     } else if (motif === 'concussion') {
       ctx.moveTo(x - size * 0.8, y + size);
       ctx.lineTo(x - size * 0.8, y + size * 0.2);
@@ -406,6 +432,14 @@
       ctx.arc(x, y, size, 0.3, 2.8);
       ctx.moveTo(x - size, y - size);
       ctx.lineTo(x + size, y + size);
+    } else if (motif === 'dizzy') {
+      for (let i = 0; i <= 32; i++) {
+        const a = i * Math.PI / 9, r = size * (0.08 + i / 35);
+        ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a));
+      }
+      const sx = x + size * 0.9, sy = y - size * 0.9;
+      ctx.moveTo(sx - 2, sy); ctx.lineTo(sx + 2, sy);
+      ctx.moveTo(sx, sy - 2); ctx.lineTo(sx, sy + 2);
     } else if (motif === 'ice') {
       for (let j = 0; j < 3; j++) {
         const a = (j * Math.PI) / 3,
@@ -414,7 +448,23 @@
         ctx.moveTo(x - dx, y - dy);
         ctx.lineTo(x + dx, y + dy);
       }
-    } else if (['haste', 'rally', 'repel'].includes(motif)) {
+    } else if (motif === 'vault-shot') {
+      ctx.moveTo(x - size, y + size * .4);
+      ctx.quadraticCurveTo(x, y - size * 1.6, x + size, y + size * .4);
+      ctx.lineTo(x + size * .45, y + size * .25);
+      ctx.moveTo(x + size, y + size * .4);
+      ctx.lineTo(x + size * .95, y - size * .16);
+    } else if (motif === 'lesson') {
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + size * .7);
+        ctx.lineTo(x + side * size, y + size * .25);
+        ctx.lineTo(x + side * size, y - size * .75);
+        ctx.lineTo(x, y - size * .3);
+        ctx.closePath();
+        ctx.stroke();
+      }
+    } else if (['shadow-step', 'rally', 'repel'].includes(motif)) {
       for (const dx of [-4, 4]) {
         ctx.moveTo(x + dx - 3, y + size * 0.5);
         ctx.lineTo(x + dx + 2, y);
@@ -646,6 +696,7 @@
         { x: from.x - nx, y: from.y - ny },
       ]);
       ctx.fill();
+      ctx.translate(0, -16);
       const visibleHalfWidth = Math.hypot(
         screen(shift).x - start.x, screen(shift).y - start.y,
       );
@@ -664,38 +715,142 @@
         ctx, [start, end], visibleHalfWidth, age * 8,
         reduced, optimized, true,
       );
-    } else if (f.stage.startsWith('skill1-hawk-')) {
-      const p = screen(f),
-        a = f.angle || 0;
-      ctx.translate(p.x, p.y - 12);
-      ctx.rotate(a);
-      ctx.globalAlpha = fade * (f.phase === 'expire' ? 0.25 : 0.9);
-      ctx.strokeStyle = f.phase === 'impact' ? '#f2ecb0' : '#d9e4ac';
-      ctx.fillStyle = '#b9d29f';
-      ctx.lineWidth = reduced ? 1.8 : 2.5;
-      if (f.phase === 'flight' && !reduced) {
-        const q = screen({ x: f.fromX ?? f.x, y: f.fromY ?? f.y });
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(q.x - p.x, q.y - p.y);
-        ctx.stroke();
-      }
-      // Original top-down angular raptor silhouette: head, swept wings,
-      // feathers and tapered tail, oriented in the actual chase direction.
+    } else if (f.stage === 'skill1-hawk-retaliation') {
+      const p = screen(f), q = screen({ x: f.fromX, y: f.fromY });
+      ctx.globalAlpha = fade;
+      ctx.strokeStyle = '#ffdf82';
+      ctx.lineWidth = reduced ? 1.5 : 3;
       ctx.beginPath();
-      ctx.moveTo(13, 0);
-      ctx.lineTo(5, -3);
-      ctx.quadraticCurveTo(-4, -17, -17, -18);
-      ctx.lineTo(-9, -6);
-      ctx.lineTo(-14, -2);
-      ctx.lineTo(-9, 0);
-      ctx.lineTo(-14, 2);
-      ctx.lineTo(-9, 6);
-      ctx.lineTo(-17, 18);
-      ctx.quadraticCurveTo(-4, 17, 5, 3);
+      ctx.moveTo(q.x, q.y - 28);
+      ctx.quadraticCurveTo((q.x+p.x)/2, Math.min(p.y,q.y)-48, p.x,p.y);
+      ctx.stroke();
+    } else if (f.stage.startsWith('skill1-hawk-')) {
+      const p = screen(f), a = f.angle || 0;
+      // Project heading as well as position. Banking is presentation only.
+      const ahead = screen({ x: f.x + Math.cos(a), y: f.y + Math.sin(a) });
+      const heading = Math.atan2(ahead.y - p.y, ahead.x - p.x);
+      const beat = reduced ? 0 : Math.sin((f.wingTime || 0) * 20);
+      const height = f.phase === 'impact' ? 12 : (f.slot === 8 ? 42 : 25) + beat * 2;
+      ctx.globalAlpha = fade * .32;
+      ctx.fillStyle = '#201922';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, 9, 4, heading, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.translate(p.x, p.y - height);
+      ctx.rotate(heading);
+      ctx.globalAlpha = fade * (f.phase === 'expire' ? .25 : 1);
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = '#281f19';
+      // Feather groups stay readable at field scale. The wrists bend into
+      // the beat while the barred tail and head hold the flight heading.
+      const ink = '#302022';
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#ae5932';
+      ctx.beginPath();
+      ctx.moveTo(-4,0);
+      ctx.lineTo(-16,-5);
+      ctx.quadraticCurveTo(-19,0,-16,5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      ctx.strokeStyle = '#48282a';
+      ctx.lineWidth = 2;
+      line(ctx, {x:-14.6,y:-3.7}, {x:-14.6,y:3.7});
+      ctx.lineWidth = .7;
+      ctx.strokeStyle = '#efaf64';
+      line(ctx, {x:-16.3,y:-3}, {x:-16.3,y:3});
+      for (const side of [-1,1]) {
+        ctx.save();
+        ctx.scale(1, side * (.88 + .23 * beat));
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#513033';
+        ctx.beginPath();
+        ctx.moveTo(4, 1);
+        ctx.bezierCurveTo(6,7,3,13,beat*3,17);
+        // Rounded, splayed primary tips with increasingly swept inner feathers.
+        for (let k=0; k<5; k++) {
+          const x = beat*3-3-k*(3.9-.34*k), y = 22-k*(1.3+.48*k);
+          ctx.quadraticCurveTo(x+1,y+.8,x,y);
+          ctx.quadraticCurveTo(x-1,y-.8,x+2.4,y-5);
+        }
+        ctx.quadraticCurveTo(-9,4,-6,1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#a75630';
+        ctx.beginPath();
+        ctx.moveTo(4,0);
+        ctx.quadraticCurveTo(6,9,-2+beat*2,17);
+        ctx.lineTo(-2+beat,13);
+        ctx.quadraticCurveTo(-9,18,-5,11);
+        ctx.quadraticCurveTo(-11,14,-7,8);
+        ctx.quadraticCurveTo(-11,9,-5,0);
+        ctx.fill();
+        ctx.fillStyle = '#d59347';
+        ctx.beginPath();
+        ctx.moveTo(4,1);
+        ctx.quadraticCurveTo(6,7,-1+beat*2,15);
+        ctx.lineTo(-1,10);
+        ctx.lineTo(-4,11);
+        ctx.lineTo(-3,7);
+        ctx.lineTo(-6,7);
+        ctx.lineTo(-2,1);
+        ctx.fill();
+        ctx.strokeStyle = '#ffe2a0';
+        ctx.beginPath();
+        ctx.moveTo(3,2);
+        ctx.quadraticCurveTo(5,8,-1+beat*2,15);
+        ctx.stroke();
+        ctx.strokeStyle = '#ca9a6c';
+        ctx.lineWidth = .8;
+        for (let k=1;k<4;k++) {
+          const x = beat*3-3-k*(3.9-.34*k), y = 22-k*(1.3+.48*k);
+          line(ctx, {x:x+1,y:y-1.8}, {x:x+2.5,y:y-4});
+        }
+        ctx.restore();
+      }
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#7f4129';
+      ctx.beginPath();
+      ctx.moveTo(-10,0);
+      ctx.bezierCurveTo(-1,-6,5,-5,8,0);
+      ctx.bezierCurveTo(5,5,-1,6,-10,0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ca7c39';
+      ctx.beginPath();
+      ctx.moveTo(-7,0);
+      ctx.quadraticCurveTo(-1,-4,5,-2);
+      ctx.lineTo(3,1);
+      ctx.fill();
+      ctx.fillStyle = '#ffe4aa';
+      ctx.beginPath();
+      ctx.moveTo(1,-3);
+      ctx.bezierCurveTo(13,-6,13,6,1,3);
+      ctx.lineTo(3,1);
+      ctx.lineTo(0,0);
+      ctx.lineTo(3,-1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f9ab34';
+      ctx.beginPath();
+      ctx.moveTo(9,-1.6);
+      ctx.quadraticCurveTo(14,-1,12.5,1.8);
+      ctx.lineTo(9,1.3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.lineWidth = 1.8;
+      for (const side of [-1,1]) {
+        line(ctx, {x:4,y:side*2.8}, {x:8,y:side*1.6});
+        ctx.fillStyle = '#ffbf49';
+        ctx.fillRect(7,side*1.9-.45,1,.9);
+      }
       if (f.phase === 'impact') {
         ctx.strokeStyle = '#fff5bd';
         ctx.lineWidth = 2;
@@ -962,12 +1117,508 @@
     }
   }
 
+  // A projection only. Both renderer paths use the same clock and body lift.
+  function waterballLift(time, reduced) {
+    return 11 + (reduced ? 0 : 1.8 * Math.sin(time * 3.3));
+  }
+  function waterball(ctx, p, water, time, reduced, optimized) {
+    if (!water) return;
+    const t = reduced ? 0 : time, r = 40, lift = waterballLift(time, reduced);
+    ctx.save();
+    ctx.translate(p.x, p.y + 13);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 26, 6, 0, 0, 2 * Math.PI);
+    ctx.fillStyle = '#031b2b58';
+    ctx.fill();
+    ctx.translate(0, -30 - lift);
+    ctx.lineCap = 'round';
+    const skin = ctx.createRadialGradient(-6, -8, 7, 0, 0, r);
+    skin.addColorStop(0, '#bcffff09');
+    skin.addColorStop(0.65, '#38aee524');
+    skin.addColorStop(0.88, '#087bb16a');
+    skin.addColorStop(1, '#8af1ffab');
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = skin;
+    ctx.fill();
+    ctx.strokeStyle = '#aff8ffde';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.clip();
+    // Refracted arcs and streams of entrained bubbles hug the outer surface.
+    for (let i = 0; i < (optimized ? 2 : 4); i++) {
+      const a = t * (0.76 + i * 0.13) + i * 1.76;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r - 2, r - 6, a, 0.15, 1.65);
+      ctx.strokeStyle = i % 2 ? '#117cafab' : '#c9ffffa0';
+      ctx.lineWidth = 1 + (i % 2);
+      ctx.stroke();
+      if (optimized) continue;
+      for (let j = 0; j < 4; j++) {
+        const angle = a + j * 0.16, d = r - 5 - (j * 7 + i) % 10;
+        ctx.beginPath();
+        ctx.arc(Math.cos(angle) * d, Math.sin(angle) * d, j === 0 ? 1.65 : 0.85, 0, Math.PI * 2);
+        ctx.fillStyle = '#d4fbffcb';
+        ctx.fill();
+      }
+    }
+    ctx.beginPath();
+    ctx.ellipse(-21, -26, 10, 3.2, -0.62, 0, Math.PI * 2);
+    ctx.fillStyle = '#edffffdc';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 3, 0.41, 1.26);
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = '#ecffffbc';
+    ctx.stroke();
+    const age = time - water.rippleAt;
+    if (!reduced && age >= 0 && age < 0.29) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r - 1, 5 + age * 112, -0.26, 0, Math.PI * 2);
+      ctx.strokeStyle = '#edffff';
+      ctx.globalAlpha = 1 - age / 0.29;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // Mage signatures use the simulation's centers and paths. Only fragments
+  // leave the ground plane. No extra particles persist between frames.
+  function ink(ctx, color, width) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+  function spark(ctx, x, y, r, tint, turn = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    ctx.beginPath();
+    ctx.moveTo(-r, 0);
+    ctx.quadraticCurveTo(-1, -1, 0, -r * 0.72);
+    ctx.quadraticCurveTo(1, -1, r, 0);
+    ctx.quadraticCurveTo(1, 1, 0, r * 0.72);
+    ctx.quadraticCurveTo(-1, 1, -r, 0);
+    ctx.fillStyle = tint;
+    ctx.fill();
+    ctx.restore();
+  }
+  function splinter(ctx, x, y, angle, size, stone = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(size, size);
+    const tip = stone ? 0.73 : 1;
+    ctx.beginPath();
+    ctx.moveTo(-0.32, 0);
+    ctx.lineTo(-0.26, -0.61);
+    ctx.lineTo(0.13, -1);
+    ctx.lineTo(0.33, -tip * 0.65);
+    ctx.lineTo(0.25, -0.08);
+    ctx.closePath();
+    ctx.fillStyle = stone ? '#714337' : '#2865a4';
+    ctx.fill();
+    ink(ctx, stone ? '#482e27' : '#bcfbff', 1.1 / size);
+    ctx.beginPath();
+    ctx.moveTo(-0.32, 0);
+    ctx.lineTo(-0.26, -0.61);
+    ctx.lineTo(0.13, -1);
+    ctx.lineTo(0, -0.38);
+    ctx.fillStyle = stone ? '#ca8351' : '#62dfff';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-0.26, -0.61);
+    ctx.lineTo(0.13, -1);
+    ctx.lineTo(0.33, -tip * 0.65);
+    ctx.lineTo(0, -0.38);
+    ctx.fillStyle = stone ? '#ffe09a' : '#edffff';
+    ctx.fill();
+    ctx.restore();
+  }
+  function mageMissile(ctx, p, reduced) {
+    const frost = p.slot === 2, cut = p.slot === 3, crack = p.slot === 4;
+    const tint = frost ? '#5aeaff' : cut ? '#ffe393' : crack ? '#f384ea' : '#bd90ff';
+    const r = p.combo === 3 ? 10 : p.combo === 2 ? 8 : 7;
+    if (!reduced) {
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-13, side * r, -r * 4, side * 2);
+        ctx.quadraticCurveTo(-14, side * 2, 0, 0);
+        ctx.fillStyle = tint + 'bd';
+        ctx.fill();
+      }
+      spark(ctx, -21, -4, 3, '#fff6ff');
+    }
+    if (frost) splinter(ctx, -13, 0, Math.PI / 2, 25);
+    else if (cut || crack) {
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(-12, side * 8);
+        ctx.lineTo(cut ? 4 : -4, side * 3);
+        ctx.lineTo(10, 0);
+        ink(ctx, tint, 5);
+        ink(ctx, '#fffbe8', 1.6);
+      }
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#7247c6';
+      ctx.fill();
+      ink(ctx, tint, 2);
+      spark(ctx, 0, 0, r + 2, '#fff6ff', 0.25);
+    }
+  }
+  function discharge(ctx, a, b, age, charged, reduced, optimized) {
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    if (len < 1) return;
+    ctx.save();
+    ctx.translate(a.x, a.y - 16);
+    ctx.rotate(Math.atan2(dy, dx));
+    const phase = reduced ? 0 : Math.floor(age * 11) + Math.floor(len) % 7;
+    const n = optimized || reduced ? 7 : 13;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let i = 1; i < n; i++) {
+      const u = i / n, x = len * u;
+      const y = Math.sin(phase * 3 + i * 14.37) * Math.min(len * 0.09, charged ? 12 : 8)
+        * (i % 2 ? 1 : -0.65);
+      ctx.lineTo(x, y);
+      if (charged && !reduced && !optimized && (i === 3 || i === 9)) {
+        ctx.lineTo(x + 9, y * 1.6);
+        ctx.lineTo(x + 7, y * 2);
+        ctx.lineTo(x + 19, y * 2.4);
+        ctx.moveTo(x, y);
+      }
+    }
+    ctx.lineTo(len, 0);
+    if (!optimized) ink(ctx, '#7750ef57', charged ? 15 : 9);
+    ink(ctx, charged ? '#997aff' : '#709aff', charged ? 6 : 4);
+    ink(ctx, '#f7fcff', charged ? 2.6 : 1.6);
+    ctx.restore();
+  }
+  function mageArt(ctx, screen, f, p, t, reduced, optimized) {
+    const tau = Math.PI * 2, n = reduced ? 4 : optimized ? 7 : 12;
+    const bloom = 1 - (1 - t) ** 3, r = f.radius || 0;
+    const at = (a, d) => screen({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d });
+    if (f.stage === 'displace') {
+      const a = screen({ x: f.fromX, y: f.fromY });
+      if (!reduced) {
+        ctx.beginPath();
+        ctx.moveTo(a.x + (p.x - a.x) * t, a.y + (p.y - a.y) * t - 9);
+        ctx.quadraticCurveTo((a.x + p.x) / 2, (a.y + p.y) / 2 - 21, p.x, p.y - 9);
+        ink(ctx, '#75ebec75', 8);
+        ink(ctx, '#dcffff', 1.7);
+      }
+      return true;
+    }
+    if (f.stage === 'cast' && f.slot === 6 && !f.charged) {
+      const a = screen({ x: f.fromX, y: f.fromY });
+      const dx = p.x - a.x, dy = p.y - a.y;
+      if (!reduced && Math.hypot(dx, dy) > 8) {
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(a.x + dx * 0.6, a.y + dy * 0.6 + 10, p.x, p.y);
+        ink(ctx, '#743f28a1', 16);
+        ink(ctx, '#ffcc82', 3);
+        for (let i = 1; i < n; i++) {
+          const u = i / n;
+          splinter(ctx, a.x + dx * u, a.y + dy * u + (i % 3) * 3,
+            Math.atan2(dy, dx) + 0.72, 5 + u * 13, true);
+        }
+      }
+      for (let i = -1; i <= 1; i++)
+        splinter(ctx, p.x + i * 13, p.y + 11, 1.25 + i * 0.24, 17, true);
+      return true;
+    }
+    if (f.stage === 'cast' && f.motif === 'waterball') {
+      if (!reduced) for (let i = 0; i < n; i++) {
+        const a = i * tau / n, x = p.x + Math.cos(a) * 39;
+        ctx.beginPath();
+        ctx.moveTo(x, p.y + Math.sin(a) * 8);
+        ctx.quadraticCurveTo(x * 2 - p.x, p.y - 43 * bloom, p.x + 21 * Math.cos(a), p.y - 58 * bloom);
+        ink(ctx, '#93efffa8', 2);
+      }
+      return true;
+    }
+    if (f.stage === 'impact' && f.landed !== false) {
+      const crush = f.effect === 'compression', frost = f.slot === 2;
+      const x = p.x, y = p.y - 16;
+      if (crush) {
+        const size = 8 + 27 * (1 - Math.min(t * 2.4, 1));
+        for (let i = 0; i < 3; i++) {
+          const a = i * tau / 3 + t * 3;
+          ctx.beginPath();
+          ctx.arc(x, y, size, a, a + 1.54);
+          ink(ctx, '#52278fd9', 9);
+          ink(ctx, '#ef9aff', 4);
+          ink(ctx, '#fff4ff', 1.3);
+        }
+        spark(ctx, x, y, 14 + 27 * Math.sin(t * Math.PI), '#fff5ff', -0.29);
+      } else if (f.slot === 3) {
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(x + side * (7 + t * 13), y - 17);
+          ctx.lineTo(x - side * 4, y);
+          ctx.lineTo(x + side * 12, y + 12);
+          ink(ctx, '#6836aa', 6);
+          ink(ctx, '#ffedac', 2.5);
+        }
+      } else if (f.slot === 4) {
+        for (let i = 0; i < 5; i++) {
+          const a = tau * i / 5;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + Math.cos(a + 0.5) * 11, y + Math.sin(a + 0.5) * 11);
+          ctx.lineTo(x + Math.cos(a) * 31 * bloom, y + Math.sin(a) * 31 * bloom);
+          ink(ctx, '#621b82', 5);
+          ink(ctx, '#ffbbfb', 2);
+        }
+      } else {
+        spark(ctx, x, y, (f.style === 'beam' ? 28 : 17) * (1 - t * 0.5), '#fffaff', 0.4);
+      }
+      if (!reduced) for (let i = 0; i < n; i++) {
+        const a = tau * i / n, d = (i % 2 ? 30 : 19) * bloom;
+        const u = x + d * Math.cos(a), v = y + d * Math.sin(a) + 14 * t * t;
+        if (frost) splinter(ctx, u, v, a + 1.57, 6 + i % 5);
+        else spark(ctx, u, v, 3.5, f.slot === 3 ? '#ffeca5' : '#f4bfff', a);
+      }
+      return true;
+    }
+    if (f.stage !== 'area' || !r) return false;
+    if (f.effect === 'earthSurge') {
+      const fan = optimized || reduced ? 5 : 9;
+      for (let i = 0; i < fan; i++) {
+        const a = f.angle + f.halfAngle * (2 * i / (fan - 1) - 1) * 0.94;
+        const q = at(a, r * bloom * (i % 2 ? 0.58 : 0.91));
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+        ink(ctx, '#643f2eaa', 7);
+        ink(ctx, '#ffd180', 2);
+        splinter(ctx, q.x, q.y, Math.atan2(q.y - p.y, q.x - p.x) + 0.93,
+          (i % 2 ? 17 : 27) * (1 - t * 0.48), true);
+      }
+      return true;
+    }
+    if (![2, 3, 4, 5, 8].includes(f.slot)) return false;
+    const frost = f.slot === 2, force = f.slot === 5, seal = f.slot === 3;
+    const star = f.slot === 8, inward = f.effect === 'implosion';
+    const tint = frost ? '#87ecff' : force ? '#65f6eb' : seal ? '#ceb8ff' : star ? '#ffce8e' : '#fa96fb';
+    C.circlePath(ctx, screen, f, r);
+    ctx.fillStyle = tint + '14';
+    ctx.fill();
+    ink(ctx, tint + '94', 1.4);
+    if (force || seal) {
+      const u = seal ? 0.92 : inward ? (1 - t) ** 2 : 1 - (1 - t) ** 2;
+      for (let i = 0; i < n; i++) {
+        const a = tau * i / n + (inward ? -t : t);
+        const q = at(a, r * u), b = at(a + 2.7 / n, r * u);
+        const c = at(a + 4.9 / n, r * u);
+        ctx.beginPath();
+        ctx.moveTo(q.x, q.y);
+        ctx.quadraticCurveTo(b.x, b.y - 10, c.x, c.y);
+        ink(ctx, seal ? '#7653c3ad' : '#2781a99c', 9);
+        ink(ctx, tint, 3);
+        if (seal) {
+          ctx.beginPath();
+          ctx.moveTo(q.x, q.y);
+          ctx.lineTo(q.x, q.y - 31 * (1 - t));
+          ink(ctx, '#e4cbff', 1.6);
+          spark(ctx, q.x, q.y - 31 * (1 - t), 6, '#fff3ff');
+        } else if (!reduced) {
+          const v = at(a + 0.19, r * (inward ? Math.min(1, u + 0.32) : Math.max(0, u - 0.32)));
+          ctx.beginPath();
+          ctx.moveTo(v.x, v.y);
+          ctx.quadraticCurveTo(b.x, b.y, q.x, q.y);
+          ink(ctx, '#abfffe9e', 2.5);
+        }
+      }
+      if (inward) spark(ctx, p.x, p.y - 14, 31 * bloom, '#b0ffff', -0.2);
+    } else {
+      for (let i = 0; i < n; i++) {
+        const a = tau * i / n + 0.36, d = r * (i % 2 ? 0.92 : 0.57) * bloom;
+        const q = at(a, d), mid = at(a + 0.19, d * 0.55);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(mid.x, mid.y);
+        ctx.lineTo(q.x, q.y);
+        ink(ctx, frost ? '#317ccf80' : '#501487a6', 6);
+        ink(ctx, tint, 1.9);
+        if (frost) splinter(ctx, q.x, q.y, Math.cos(a + 0.79) * 0.6,
+          (16 + i % 4 * 7) * Math.sin(Math.PI * t) + 5);
+        else {
+          const end = at(a - 0.2, d * 0.79);
+          ctx.beginPath();
+          ctx.moveTo(mid.x, mid.y);
+          ctx.lineTo(end.x, end.y);
+          ink(ctx, tint, 1.3);
+          spark(ctx, q.x, q.y - 16 * t, 6, '#fff3ff', a);
+        }
+      }
+      if (star) {
+        ctx.beginPath();
+        ctx.moveTo(p.x - 48, p.y - 210);
+        ctx.quadraticCurveTo(p.x - 14, p.y - 112, p.x, p.y);
+        ink(ctx, '#7620af57', 45 * (1 - t));
+        ink(ctx, '#f88dffa6', 23 * (1 - t));
+        ink(ctx, '#fff6cf', 9 * (1 - t));
+        spark(ctx, p.x, p.y - 9, 58 * (1 - t), '#fffbe9', -0.13);
+      }
+    }
+    return true;
+  }
+  function waterJet(ctx, a, b, charged, age, reduced, optimized, first) {
+    const x = b.x - a.x, y = b.y - a.y + (first ? 12 : 0);
+    const d = Math.hypot(x, y);
+    if (!d) return;
+    const start = first ? Math.min(37, d * 0.65) : 0, length = d - start;
+    const width = charged ? 9 : 5.5;
+    ctx.save();
+    ctx.translate(a.x, a.y - (first ? 28 : 16));
+    ctx.rotate(Math.atan2(y, x));
+    const wave = reduced ? 0 : Math.sin(age * 23) * Math.min(4, length * 0.03);
+    ctx.beginPath();
+    ctx.moveTo(start, 0);
+    ctx.bezierCurveTo(start + length * 0.26, wave, d - length * 0.34, -wave, d, 0);
+    ctx.strokeStyle = '#065a95';
+    ctx.lineWidth = width + 2;
+    ctx.stroke();
+    ctx.strokeStyle = '#39cbed';
+    ctx.lineWidth = width;
+    ctx.stroke();
+    ctx.strokeStyle = '#ebffff';
+    ctx.lineWidth = width * 0.38;
+    ctx.stroke();
+    if (charged && !reduced) {
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(start, 0);
+        ctx.bezierCurveTo(start + length * 0.2, side * 17 + wave,
+          d - length * 0.3, -side * 17 - wave, d, 0);
+        ink(ctx, '#a5faff', 2);
+      }
+    }
+    if (!optimized && !reduced) {
+      ctx.fillStyle = '#b7faff';
+      for (let j = 0; j < 8; j++) {
+        const u = (age * 3.2 + j * 0.137) % 1;
+        ctx.beginPath();
+        ctx.ellipse(start + length * u, (j % 2 ? 1 : -1) * (width + u * 3), 3.2, 0.92, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
   function draw(
     ctx,
     screen,
     f,
-    { reduced = false, optimized = false, facing = 1, width = 1280, height = 800 } = {},
+    { reduced = false, optimized = false, facing = 1, rangerBody = null, width = 1280, height = 800 } = {},
   ) {
+    if (f.effect === 'arrow-rain' && f.stage === 'area' && f.drops) {
+      const age = f.max - f.life, center = screen(f);
+      ctx.save();
+      if (age < .17 && !reduced) {
+        const rise = age / .17;
+        ctx.globalAlpha *= 1 - rise ** 3;
+        for (let i = -2; i <= 2; i++)
+          rangerFlightArrow(ctx, { x: center.x + facing * 21 + i * (2 + 7 * rise),
+            y: center.y - 15 - 115 * rise }, -Math.PI / 2 + i * .055, false, true);
+      }
+      // The brighter shafts use the simulation's fixed landing points.
+      // Deterministic scattered shafts are paint only, never extra hits.
+      const extras = reduced ? 0 : optimized ? 10 : 26;
+      for (let i = -extras; i < f.drops.length; i++) {
+        const decor = i < 0, angle = i * 2.39996;
+        const radius = decor ? f.radius * Math.sqrt(-i / extras) : 0;
+        const q = screen(decor ? { x: f.x + radius * Math.cos(angle),
+          y: f.y + radius * Math.sin(angle) } : f.drops[i]);
+        const remaining = f.flight + (decor ? (i % 6 + 2) * .014 : 0) - age;
+        if (remaining > .24 || remaining < -.10) continue;
+        const height = reduced ? 0 : Math.max(0, remaining) * 920;
+        ctx.save();
+        ctx.globalAlpha *= (decor ? .55 : 1) * Math.min(1, 1 + remaining * 10);
+        if (remaining > 0 && !reduced) {
+          const tip = { x: q.x + height * .15, y: q.y - height - 8 };
+          ctx.strokeStyle = decor ? '#dbc994' : '#f7ffda';
+          ctx.lineWidth = decor ? 1 : 2;
+          line(ctx, tip, { x: tip.x + 7, y: tip.y - 46 });
+          rangerFlightArrow(ctx, tip, Math.PI / 2 + .15, false, !decor);
+        } else {
+          ctx.strokeStyle = decor ? '#ddbc85' : '#f7ffda';
+          ctx.beginPath();
+          ctx.ellipse(q.x, q.y, 6, 3, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
+    if (f.stage === 'talons' || f.stage === 'treatment') {
+      const q = screen(f), t = reduced ? .52 : 1 - f.life / f.max;
+      ctx.save();
+      ctx.translate(q.x,q.y);
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = Math.min(1, f.life * 4);
+      if (f.stage === 'talons') {
+        ctx.strokeStyle = '#ffe5a0';
+        ctx.lineWidth = 2.4 * (1 - .7*t);
+        for(let i=-1;i<=1;i++) {
+          ctx.beginPath();
+          ctx.moveTo(i*6+10-t*7, -32+t*9);
+          ctx.quadraticCurveTo(i*6+2,-10,i*6-5-t*9,-8+t*9);
+          ctx.stroke();
+        }
+      } else {
+        // A sprout opens at each admitted patient. No circle around unaffected allies.
+        ctx.fillStyle = '#8dffbf';
+        ctx.strokeStyle = '#e2ffb7';
+        ctx.lineWidth = 1.8;
+        for (const sign of [-1,1]) {
+          ctx.beginPath();
+          ctx.moveTo(0,3);
+          ctx.quadraticCurveTo(31*sign,0,sign*18,-31*t);
+          ctx.stroke();
+          for(let i=0;i<3;i++){
+            ctx.beginPath();
+            ctx.ellipse(sign*(17+4*Math.sin(5*t+i)), -t*33+i*7,5,2.2,sign*(t*2-i),0,2*Math.PI);
+            ctx.fill();
+          }
+        }
+        glyph(ctx,0,-34-9*t,'restore',7);
+      }
+      ctx.restore();
+      return;
+    }
+    if (f.stage === 'thread-snap') {
+      const q = screen(f), age = 1 - f.life / f.max;
+      ctx.save();
+      const a = f.angle || 0;
+      const toward = screen({ x: f.x + Math.cos(a), y: f.y + Math.sin(a) });
+      ctx.translate(q.x, q.y - 10);
+      ctx.rotate(Math.atan2(toward.y - q.y, toward.x - q.x));
+      ctx.globalAlpha = 1 - age;
+      ctx.strokeStyle = '#e0f6ff';
+      ctx.lineWidth = 1.4;
+      for (const side of [-1, 1]) {
+        const x = side * (reduced ? 4 : 3 + age * 13);
+        if (!reduced) {
+          ctx.fillStyle = '#d6faff';
+          for (let i = 0; i < 3; i++) {
+            const reach = 3 + age * (7 + 5*i);
+            ctx.fillRect(side*reach, (i-1)*reach*.85, 1.7, 1.7);
+          }
+        }
+        ctx.beginPath();
+        ctx.moveTo(x, -3);
+        ctx.quadraticCurveTo(x + side * 6, 6, x + side * 14, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
     if (f.stage === 'sword-sector') {
       C.swordSector(ctx, screen, f, { reduced });
       return;
@@ -995,6 +1646,10 @@
     ctx.lineWidth = f.charged ? 2.3 : 1.7;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    if (f.class === 'mage' && mageArt(ctx, screen, f, p, t, reduced, optimized)) {
+      ctx.restore();
+      return;
+    }
     if (f.stage === 'chain') {
       const points = [{ x: f.fromX, y: f.fromY }, ...f.chain];
       for (let i = 1; i < points.length; i++) {
@@ -1002,24 +1657,43 @@
         const a = screen(points[i - 1]),
           b = screen(points[i]);
         ctx.globalAlpha = fade * (i === points.length - 1 ? 0.85 : 0.65);
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y - 16);
-        const dx = b.x - a.x,
-          dy = b.y - a.y;
-        for (let j = 1; j < 5; j++) {
-          const offset = reduced ? 0 : j % 2 ? 4 : -4;
-          ctx.lineTo(
-            a.x + (dx * j) / 5 - (dy / Math.max(1, Math.hypot(dx, dy))) * offset,
-            a.y - 16 + (dy * j) / 5 + (dx / Math.max(1, Math.hypot(dx, dy))) * offset,
-          );
+        if (f.water) {
+          waterJet(ctx, a, b, f.charged, age, reduced, optimized, i === 1);
+        } else {
+          discharge(ctx, a, b, age, f.charged, reduced, optimized);
         }
-        ctx.lineTo(b.x, b.y - 16);
-        ctx.stroke();
-        glyph(ctx, b.x, b.y - 16, 'orb', f.charged ? 8 : 5);
+        if (!points[i].blocked) {
+          spark(ctx, b.x, b.y - 16, f.charged ? 15 : 10, '#f5ffff', -0.4);
+          if (f.water && !reduced) {
+            for (const side of [-1, 1]) {
+              ctx.beginPath();
+              ctx.moveTo(b.x, b.y - 16);
+              ctx.quadraticCurveTo(b.x + side * 12, b.y - 44, b.x + side * 19, b.y - 18);
+              ink(ctx, '#a8faff', 2);
+            }
+          }
+        }
+        else if (points[i].intercepted) {
+          // Keep the arc at the blocker. Stagger only the impact accents.
+          const elapsed = age - (i - 1) * 0.045;
+          if (reduced) glyph(ctx, b.x, b.y - 16, 'orb', 6);
+          else for (let k = 1; k <= points[i].intercepted; k++) {
+            const phase = (elapsed - k * 0.075) / 0.12;
+            if (phase < 0 || phase >= 1) continue;
+            ctx.globalAlpha = fade * (1 - phase);
+            glyph(ctx, b.x, b.y - 16, 'orb', 5 + 10 * phase);
+          }
+        }
       }
     } else if (f.stage === 'cancel') {
       ctx.globalAlpha = fade * 0.45;
       glyph(ctx, p.x, p.y - 19, f.motif, reduced ? 8 : 10 - t * 5);
+    } else if (f.stage === 'displace' && f.effect === 'vault-land') {
+      ctx.strokeStyle = '#d1e993';
+      ctx.globalAlpha *= fade * .7;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y + 10, 10 + 14 * t, 3 + 4 * t, 0, 0, Math.PI * 2);
+      ctx.stroke();
     } else if (f.stage === 'displace' && f.class === 'paladin') {
       const from = screen({ x: f.fromX, y: f.fromY });
       if (reduced) line(ctx, from, p);
@@ -1028,19 +1702,66 @@
       const from = screen({ x: f.fromX, y: f.fromY });
       ctx.globalAlpha = fade * 0.5;
       line(ctx, from, p);
-      glyph(ctx, p.x, p.y - 10, 'repel', 7);
+      glyph(ctx, p.x, p.y - 10, f.effect === 'implosion' ? 'force' : 'repel', 7);
     } else if (f.stage === 'launch' && f.class === 'paladin') {
       // A brief spark at origin. The moving projectile owns the weapon.
       glyph(ctx, p.x, p.y - 15, 'consecrate', 4);
     } else if (f.stage === 'launch') {
-      const physical = f.class === 'ranger';
-      glyph(ctx, p.x, p.y - 15, physical ? 'repel' : f.motif, f.charged ? 8 : 5);
+      if (f.class !== 'ranger') glyph(ctx, p.x, p.y - 15, f.motif, f.charged ? 8 : 5);
     } else if (f.stage === 'cast') {
-      if (f.projectileVolley && f.class === 'ranger') {
-        // A bow-release glint only. Real shafts are drawn by the projectile
-        // renderer using the same coordinates as their collision segments.
-        ctx.globalAlpha = fade * 0.55;
-        glyph(ctx, p.x, p.y - 16, 'arrow', 8);
+      if (f.water || f.motif === 'waterball') {
+        // The attached sphere and the resolved jet own this presentation.
+        ctx.restore();
+        return;
+      }
+      if (f.bowRelease) {
+        // Trace the painted bow in body space. Only the small sparks follow aim.
+        const up = f.slot === 5 && f.charged;
+        const q = screen({x:f.targetX ?? f.x, y:f.targetY ?? f.y});
+        const angle = up ? -1.57 : Math.atan2(q.y-p.y,q.x-p.x);
+        const tint = f.slot === 5 && !up ? '#ff97a2' : f.slot === 2 && !f.charged ?
+          '#ddadff' : f.slot === 1 && !f.automaticBasic ? '#e6f9ff' : '#ffe9a3';
+        ctx.save();
+        const body = rangerBody || p;
+        ctx.translate(body.x + facing * 21, body.y - 15);
+        ctx.scale(facing, 1);
+        ctx.globalAlpha = .84 * (1-t);
+        ctx.strokeStyle = tint;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-5,-17);
+        ctx.quadraticCurveTo(5,0,-5,17);
+        ctx.stroke();
+        if (!reduced) {
+          const recoil = 5*Math.sin(t*10)*(1-t);
+          ctx.lineWidth = .9;
+          ctx.beginPath();
+          ctx.moveTo(-5,-17);
+          ctx.lineTo(-6+recoil,0);
+          ctx.lineTo(-5,17);
+          ctx.stroke();
+          ctx.scale(facing, 1);
+          ctx.rotate(angle);
+          for (const sign of [-1,1]) {
+            ctx.beginPath();
+            ctx.moveTo(2,sign*2);
+            ctx.lineTo(10+t*9,sign*(4+t*5));
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      } else if (f.class === 'ranger' && f.slot === 4 && !f.charged) {
+        ctx.strokeStyle = '#ddb4ff';
+        for(const side of [-1,1]) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.quadraticCurveTo(p.x+side*42*t,p.y-6,p.x+side*18,p.y-45*t);
+          ctx.stroke();
+        }
+      } else if (f.class === 'ranger' && f.slot === 8 && f.charged) {
+        glyph(ctx,p.x,p.y-36,'hawk',10);
+      } else if (f.projectileVolley && f.class === 'ranger') {
+        // The cast already owns the single bow flash for the entire volley.
       } else if (f.class === 'rogue') {
         glyph(ctx, p.x, p.y - 24, 'jingle', 9);
         ctx.globalAlpha = fade * 0.55;
@@ -1082,7 +1803,60 @@
         ctx.globalAlpha *= 0.35;
         glyph(ctx, p.x, p.y - 12, 'shield', 6);
       } else {
-        if (f.class === 'paladin' && f.slot === 2) {
+        if (f.class === 'ranger' && f.slot === 2 && f.charged) {
+          ctx.strokeStyle = '#ffdf8e';
+          for (let j=0;j<5;j++) {
+            const a = j * 2*Math.PI/5;
+            const r = 4+14*t;
+            line(ctx,{x:p.x+r*Math.cos(a),y:p.y-12+r*Math.sin(a)},
+              {x:p.x+(r+6)*Math.cos(a),y:p.y-12+(r+6)*Math.sin(a)});
+          }
+        }
+        if (f.class === 'ranger' && f.slot === 6 && !f.charged) {
+          const a = screen({x:f.x+f.directionX,y:f.y+f.directionY});
+          ctx.save();
+          ctx.translate(p.x,p.y-12);
+          ctx.rotate(Math.atan2(a.y-p.y,a.x-p.x));
+          ctx.strokeStyle = '#ffe4af';
+          for(let i=0;i<3;i++) {
+            ctx.beginPath();
+            ctx.arc(t*19-i*7,0,9+12*t,-1.22,1.22);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        if (f.armorBreak) {
+          ctx.save();
+          ctx.translate(p.x, p.y - 14);
+          splitShield(ctx, 3 + 9 * t);
+          ctx.restore();
+        }
+        if (f.pierceIndex) {
+          const a = screen({ x: f.x + f.directionX * 20, y: f.y + f.directionY * 20 });
+          ctx.save();
+          ctx.translate(p.x, p.y - 12);
+          ctx.rotate(Math.atan2(a.y - p.y, a.x - p.x));
+          ctx.strokeStyle = '#ccffce';
+          ctx.lineWidth = 2;
+          const size = (16 - f.pierceIndex * 1.5) * (1 - t * .4);
+          for (const side of [-1,1])
+            line(ctx, { x: -size, y: side * size * .5 }, { x: size, y: 0 });
+          ctx.restore();
+        } else if (f.effect === 'heartseeker') {
+          const size = (8 + 9 * f.wound) * (1 - .55 * t);
+          ctx.save();
+          ctx.translate(p.x, p.y - 12);
+          ctx.strokeStyle = '#ff586c';
+          ctx.lineWidth = 1.5 + f.wound;
+          for (const sign of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(sign * size, -size * .6);
+            ctx.lineTo(sign * size * .35, 0);
+            ctx.lineTo(sign * size, size * .6);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (f.class === 'paladin' && f.slot === 2) {
           // A split edge on confirmed contact. The persistent bars and stack
           // count above it are owned by the actual Weaken state.
           for (const side of [-1, 1]) {
@@ -1115,6 +1889,50 @@
       const radius = Math.max(0, f.radius || f.range || 0),
         origin = { x: f.fromX ?? f.x, y: f.fromY ?? f.y };
       ctx.globalAlpha = fade * 0.3;
+      if (f.effect === 'lingering-care') {
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = '#9bffc8';
+        ctx.lineWidth = 1.6;
+        const y = p.y - 14 - (reduced ? 0 : 11 * t);
+        glyph(ctx, p.x, y, 'restore', 6);
+        ctx.beginPath();
+        ctx.arc(p.x, y, 8 + (reduced ? 0 : 4 * t), 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+      if (f.effect === 'party-heal' || f.effect === 'companion-rally') {
+        const rally = f.effect === 'companion-rally';
+        ctx.strokeStyle = rally ? '#ffe092' : '#b2ffce';
+        ctx.globalAlpha = fade * .8;
+        ctx.lineWidth = 2;
+        for (const sign of [-1,1]) {
+          ctx.beginPath();
+          ctx.ellipse(p.x,p.y,15+55*t,5+19*t,0,sign*1.57-1.35,sign*1.57+1.35);
+          ctx.stroke();
+          if (rally) for(let i=0;i<2;i++) {
+            const y=p.y-21-21*t-i*6;
+            line(ctx,{x:p.x+sign*9,y},{x:p.x,y:y-5});
+          }
+        }
+        ctx.restore();
+        return;
+      }
+      if (f.motif === 'lesson') {
+        const rescue = f.effect === 'last-breath';
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = rescue ? '#ffda7b' : '#c4ffd1';
+        ctx.lineWidth = 2;
+        glyph(ctx, p.x, p.y - 24, rescue ? 'restore' : 'lesson', 13);
+        for (const side of [-1,1]) {
+          ctx.beginPath();
+          const angle = side * Math.PI / 2;
+          ctx.arc(p.x, p.y - 24, 18 + (reduced ? 0 : t * 22), angle - 1, angle + 1);
+          ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
       if (f.class === 'paladin' && f.slot >= 3) {
         paladinArea(ctx, screen, f, t, fade, reduced, optimized, facing);
         ctx.restore();
@@ -1159,7 +1977,9 @@
         // Open rings, never opaque arena-sized fills or white screen flashes.
         ring(ctx, screen, f, radius);
         ctx.globalAlpha = fade * 0.62;
-        const expansion = f.motif === 'silence' ? 1 : 0.22 + Math.min(1, t * 2) * 0.78;
+        const expansion = f.effect === 'implosion'
+          ? (reduced ? 0.35 : 1 - Math.min(1, t * 1.3) * 0.93)
+          : f.motif === 'silence' ? 1 : 0.22 + Math.min(1, t * 2) * 0.78;
         ring(ctx, screen, f, radius * expansion);
         if (f.charged && ['force', 'cataclysm', 'consecrate'].includes(f.motif)) {
           ctx.globalAlpha = fade * 0.28;
@@ -1215,6 +2035,44 @@
   // The combo's contact cone uses the same arcane material as its flying orbs.
   // Paint within the actual hit sector; this never owns hit tests or damage.
   function basicFinisher(ctx, screen, f, { reduced = false, optimized = false } = {}) {
+    if (f.class === 'ranger' && f.effect === 'resonant-shot') {
+      // Sample in world space so the ripples follow the ground projection.
+      const age = Math.max(0, Math.min(1, 1 - f.life / f.max)),
+        center = screen(f),
+        front = reduced ? 1 : 1 - 0.78 * (1 - age) ** 4,
+        fade = (1 - age) ** 1.4;
+      ctx.save();
+      ctx.lineCap = 'round';
+      const glow = ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, 26);
+      glow.addColorStop(0, '#fff6cc');
+      glow.addColorStop(0.32, '#bfeeb478');
+      glow.addColorStop(1, '#90d9b900');
+      ctx.globalAlpha = fade * (reduced ? 0.35 : 0.8);
+      ctx.fillStyle = glow;
+      ctx.fillRect(center.x - 26, center.y - 26, 52, 52);
+      // Paired strands separate and meet like vibrating bowstrings.
+      const strands = reduced || optimized ? 1 : 3;
+      for (let j = 0; j < strands; j++) {
+        ctx.globalAlpha = fade * (j ? 0.46 : 0.72);
+        ctx.strokeStyle = j === 1 ? '#ffdf91' : '#bcf6d3';
+        ctx.lineWidth = j ? 1 : 1.6;
+        for (let side = 0; side < 4; side++) {
+          ctx.beginPath();
+          for (let i = 0; i <= 18; i++) {
+            const t = i / 18,
+              a = side * Math.PI / 2 + 0.1 + t * 1.36,
+              bend = j ? Math.sin(t * Math.PI) * (0.09 + 0.055 * Math.sin(4 * a + age * 14)) : 0,
+              r = f.radius * front * (1 - j * bend),
+              q = screen({ x: f.x + Math.cos(a) * r, y: f.y + Math.sin(a) * r });
+            if (i) ctx.lineTo(q.x, q.y);
+            else ctx.moveTo(q.x, q.y);
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      return true;
+    }
     if (f.class === 'paladin') return C.swordSector(ctx, screen, f, { reduced });
     if (f.class !== 'mage') return false;
     const origin = { x: f.fromX, y: f.fromY },
@@ -1275,7 +2133,7 @@
   }
   // Physical Ranger arrows are rigid world-locked objects, not ribbons.
   // Auto-attack combos and each delayed normal Skill 1 shaft share this art.
-  function rangerFlightArrow(ctx, q, angle, piercing = false, charged = false) {
+  function rangerFlightArrow(ctx, q, angle, piercing = false, charged = false, shot = {}) {
     ctx.save();
     ctx.translate(q.x, q.y);
     ctx.rotate(angle);
@@ -1301,7 +2159,21 @@
     ctx.lineTo(0, 3.3);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#b4b8a4';
+    // Identify the physical shaft by head and fletching, never by a beam.
+    if (piercing || shot.push || shot.shadowPin || shot.slow || shot.rangerVolleySlow) {
+      ctx.strokeStyle = piercing ? '#faffdc' : shot.push ? '#ffd595' : '#c6eff0';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (const side of [-1, 1]) {
+        ctx.moveTo(-6, side * (shot.push ? 4 : 1));
+        ctx.lineTo(1, side * (shot.push ? 4 : 3));
+        ctx.lineTo(piercing ? 10 : 3, 0);
+      }
+      ctx.stroke();
+    }
+    ctx.fillStyle = shot.companionSkill === 'triple-shot' ? '#f1c780'
+      : piercing ? '#c9ee92' : shot.push ? '#e9ad73'
+      : shot.shadowPin || shot.slow || shot.rangerVolleySlow ? '#a7e4e2' : '#b4b8a4';
     for (const side of [-1, 1]) {
       ctx.beginPath();
       ctx.moveTo(-20, 0);
@@ -1329,7 +2201,7 @@
       if (p.delay > 0 || p.companionDelayedLaunch) return true;
       const q = screen(p), tail = screen({ x: p.x - p.dx * 28, y: p.y - p.dy * 28 });
       rangerFlightArrow(ctx, q, Math.atan2(q.y - tail.y, q.x - tail.x),
-        !!p.piercing || p.companionSkill === 'piercing-volley', p.companionSkill === 'piercing-volley');
+        !!p.piercing || p.companionSkill === 'piercing-volley', p.companionSkill === 'piercing-volley', p);
       return true;
     }
     // Crossing the delay threshold does not release a staggered arrow until
@@ -1344,10 +2216,93 @@
     ctx.strokeStyle = def.colors[0];
     ctx.fillStyle = def.colors[1];
     ctx.lineWidth = p.charged ? 2.2 : 1.5;
+    if (heroClass === 'mage' && p.style !== 'beam') {
+      ctx.translate(q.x, q.y - 16);
+      ctx.rotate(angle);
+      mageMissile(ctx, p, reduced);
+      ctx.restore();
+      return true;
+    }
     if (heroClass === 'ranger' && p.style === 'arrow') {
+      // Project the shaft at grip height above its ground collision segment.
+      ctx.translate(0, -15);
       // This is the actual renderer for ALL physical Ranger arrows; the
       // generic renderer fallback never sees these basic/Skill 1 projectiles.
-      rangerFlightArrow(ctx, q, angle, !!p.piercing, !!p.charged);
+      if (p.pierceFlight) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.globalAlpha *= .9 - p.pierceFlight.hits * .12;
+        ctx.strokeStyle = '#b4ffda';
+        ctx.lineWidth = 1.5;
+        const length = reduced ? 27 : 54 - 6 * p.pierceFlight.hits;
+        for (const side of [-1, 1])
+          line(ctx, { x: -length, y: side * 3 }, { x: 6, y: 0 });
+        ctx.restore();
+      }
+      if (p.effect === 'heartseeker') {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#ff6478';
+        ctx.lineWidth = 1.6;
+        for (const sign of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(2, 0);
+          ctx.quadraticCurveTo(-14, sign * 7, -34, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (p.armorBreak) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#ffc672';
+        ctx.lineWidth = 2;
+        for (const side of [-1, 1]) line(ctx, {x:-23, y:side*5}, {x:5, y:0});
+        ctx.restore();
+      }
+      if (p.shadowPin) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(-8, -2);
+        ctx.quadraticCurveTo(-20, -5, -37, 1);
+        ctx.quadraticCurveTo(-18, -1, -8, 2);
+        ctx.fillStyle = '#a787e9cc';
+        ctx.fill();
+        ctx.restore();
+      }
+      if (p.thread) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#d8f4ffd9';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-12, -7, -23, 6, -39, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (p.basicComboFinisher) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#c4f9cc';
+        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = 0.8;
+        for (const sign of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(1, 0);
+          ctx.quadraticCurveTo(-12, sign * (reduced ? 4 : 8), -28, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      rangerFlightArrow(ctx, q, angle, !!p.piercing, !!p.charged, p);
     } else if (heroClass === 'ranger') {
       arrow(ctx, tail, q, p.piercing ? 2.4 : 1.7);
     } else if (p.style === 'beam') {
@@ -1363,6 +2318,7 @@
       // its luminous tail is visually tethered to the moving caster.
       // Old flight breadcrumbs bend proportionally toward the live origin;
       // the distant head stays fixed, so it never teleports with the hero.
+      if (p.mageSkill1Homing) ctx.translate(0, -16);
       const beamPoints = [screen(origin)],
         stride = Math.max(1, Math.ceil(path.length / 18));
       for (let i = 1; i < path.length; i += stride) {
@@ -1444,9 +2400,9 @@
     ctx.restore();
     return true;
   }
-  function charge(ctx, screen, hero, cast, reduced = false) {
+  function charge(ctx, screen, hero, cast, reduced = false, water = false) {
     if (!cast || cast.waiting) return;
-    const def = profile({ class: hero.class, slot: cast.slot, charged: true }),
+    const def = profile({ class: hero.class, slot: cast.slot, charged: true, water }),
       p = screen(hero);
     if (!def) return;
     // Distinguish the two shield actions and the two sword actions at
@@ -1556,7 +2512,299 @@
     }
     ctx.restore();
   }
-  function statuses(ctx, screen, game, width, height) {
+  // One small procedural silhouette per crown state, shared by the Canvas
+  // and Pixi overlays. Tint in isolation so the terrain stays untouched.
+  const shadows = new Map();
+  function shadowStep(ctx, screen, game, shadow, reduced) {
+    const p = screen(shadow.point), age = game.s.time - shadow.started;
+    const left = shadow.until - game.s.time, crowned = !!game.s.throneClaimed;
+    let body = shadows.get(crowned);
+    if (!body && root.document?.createElement && root.PrototypeVisuals?.draw) {
+      body = root.document.createElement('canvas');
+      body.width = body.height = 112;
+      const brush = body.getContext('2d');
+      if (brush) {
+        root.PrototypeVisuals.draw(brush, { renderKind: 'hero', class: 'ranger', crowned },
+          { x: 56, y: 78 }, game.regionIndex());
+        brush.globalCompositeOperation = 'source-atop';
+        brush.fillStyle = 'rgba(42,39,78,.68)';
+        brush.fillRect(0, 0, 112, 112);
+        shadows.set(crowned, body);
+      } else body = null;
+    }
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    const fade = reduced ? 1 : Math.min(1, left / .26);
+    ctx.globalAlpha = .82 * fade;
+    ctx.beginPath();
+    ctx.ellipse(0, 13, 21, 7, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#292341';
+    ctx.fill();
+    ctx.strokeStyle = '#c9d4ff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (body) ctx.drawImage(body, -56, -78);
+    else root.PrototypeVisuals?.draw?.(ctx, { renderKind: 'hero', class: 'ranger', crowned },
+      { x: 0, y: 0 }, game.regionIndex());
+    // A shrinking silver arc shows how long the deception can last.
+    ctx.beginPath();
+    ctx.ellipse(0, 13, 25, 10, 0, -Math.PI / 2,
+      -Math.PI / 2 + 2 * Math.PI * left / (shadow.until - shadow.started));
+    ctx.stroke();
+    if (!reduced) for (let i = 0; i < 6; i++) {
+      const t = Math.min(1, age / .46 + i * .045, left / .32);
+      if (t >= 1) continue;
+      ctx.save();
+      ctx.globalAlpha = .82 * (1 - t);
+      ctx.translate((i % 2 ? 1 : -1) * (16 + t * 21), -6 - i * 5 - t * 16);
+      ctx.rotate((i % 2 ? 1 : -1) * (.4 + t));
+      ctx.fillStyle = i % 2 ? '#b0abdf' : '#e0e7ff';
+      ctx.beginPath();
+      ctx.moveTo(0, 5);
+      ctx.quadraticCurveTo(-6, -3, 1, -10);
+      ctx.quadraticCurveTo(4, -2, 0, 5);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function splitShield(ctx, gap) {
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      ctx.translate(gap, 0);
+      ctx.beginPath();
+      ctx.moveTo(0,-8); ctx.lineTo(7,-5); ctx.lineTo(6,3); ctx.lineTo(0,9);
+      ctx.lineTo(2,1); ctx.lineTo(-1,-1); ctx.closePath();
+      ctx.fillStyle = '#71371e';
+      ctx.fill();
+      ctx.strokeStyle = '#ffda85';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  // A silver cord with a moving reflection, cinched at the waist. Real slack
+  // adds droop to the slight natural curve. A snag turns the cord amber.
+  function silverThreads(ctx, screen, game, reduced, facing, body) {
+    const hero = game.hero, p = body || screen(hero);
+    const x = p.x + facing * 21, y = p.y - 15;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    let index = 0;
+    for (const [unit, bind] of game._threads) {
+      const end = screen(unit), side = end.x < x ? -1 : 1;
+      const width = unit.type === 'boss' ? 17 : 12;
+      const ex = end.x - side * width * .6, ey = end.y - 10;
+      const slack = Math.max(0, bind.length - Math.hypot(unit.x-hero.x, unit.y-hero.y));
+      const span = Math.hypot(ex-x,ey-y);
+      const sag = Math.min(span * .16, Math.min(5,span * .024) + slack * .32);
+      const light = bind.blocked ? '#ffc46c' : '#c7f4ff';
+      const dark = bind.blocked ? '#622e19' : '#203653';
+      const u = reduced ? .55 : .09 + .82 * ((game.s.time * .72 + index * .27) % 1);
+      index++;
+      ctx.save();
+      ctx.globalAlpha *= slack > 3 ? .55 : .82;
+      const silk = ctx.createLinearGradient(x,y,ex,ey);
+      silk.addColorStop(0,light);
+      silk.addColorStop(u-.085,bind.blocked ? '#de8145' : '#94bfd6ab');
+      silk.addColorStop(u,'#fffdf3');
+      silk.addColorStop(u+.085,bind.blocked ? light : '#aacfe6aa');
+      silk.addColorStop(1,bind.blocked ? '#db894a' : '#88bdd9');
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.quadraticCurveTo((x+ex)/2,(y+ey)/2+sag*2,ex,ey);
+      ctx.strokeStyle = dark + '66';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.strokeStyle = bind.blocked ? '#f59d4726' : '#b3eaff24';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.strokeStyle = silk;
+      ctx.lineWidth = 1.05;
+      ctx.stroke();
+      if (!reduced && span > 64) {
+        ctx.translate(x+(ex-x)*u, y+(ey-y)*u+4*sag*u*(1-u));
+        ctx.rotate(Math.atan2(ey-y+4*sag*(1-2*u),ex-x));
+        ctx.fillStyle = '#fffef2';
+        ctx.beginPath();
+        ctx.moveTo(-6,0);
+        ctx.lineTo(-1,-.7);
+        ctx.lineTo(0,-2.7);
+        ctx.lineTo(.9,-.6);
+        ctx.lineTo(6,0);
+        ctx.lineTo(.8,.6);
+        ctx.lineTo(0,2.7);
+        ctx.lineTo(-.8,.6);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.translate(end.x,ey);
+      ctx.scale(side,1);
+      ctx.beginPath();
+      ctx.moveTo(-width,-3);
+      ctx.bezierCurveTo(-width+1,1, width-3,6, width,2);
+      ctx.moveTo(-width,2);
+      ctx.bezierCurveTo(-width+2,6, width-1,0, width,-4);
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+      ctx.strokeStyle = light;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+      ctx.translate(-width*.6,0);
+      ctx.scale(.82,.82);
+      ctx.beginPath();
+      ctx.moveTo(-3.5,0);
+      ctx.lineTo(0,-4.5);
+      ctx.lineTo(3.5,0);
+      ctx.lineTo(0,4.5);
+      ctx.closePath();
+      ctx.fillStyle = dark;
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#fffbed';
+      ctx.fillRect(-1,-1.5,2,3);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function statuses(ctx, screen, game, width, height, reduced = false, facing = 1, body = null) {
+    const field = game._countermand;
+    if (field) {
+      const center = screen(field.anchor);
+      ctx.save();
+      ctx.strokeStyle = '#ffdf82';
+      ctx.globalAlpha = .48;
+      ctx.lineWidth = reduced ? 1 : 2;
+      ctx.beginPath();
+      // Sample the real world boundary in both the Canvas and Pixi overlay.
+      for(let k=0;k<=64;k++) {
+        const angle = k*Math.PI/32;
+        const q = screen({x:field.anchor.x+Math.cos(angle)*field.radius,
+          y:field.anchor.y+Math.sin(angle)*field.radius});
+        if (k) ctx.lineTo(q.x,q.y);
+        else ctx.moveTo(q.x,q.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    const lesson = game.activeLastLesson?.();
+    if (lesson || game._reserveRangerHeal) {
+      const q = screen(game.hero);
+      ctx.save();
+      ctx.lineWidth = 2;
+      if (lesson) {
+        const left = (lesson.until - game.s.time) / lesson.duration;
+        ctx.strokeStyle = '#ffe19b';
+        ctx.beginPath();
+        ctx.arc(q.x, q.y - 28, 12, -Math.PI / 2, Math.PI * (2 * left - .5));
+        ctx.stroke();
+        glyph(ctx, q.x, q.y - 28, 'lesson', 7);
+        for (const u of [game.hero, ...game.activeLivingParty()]) {
+          if (lesson.rescued.has(u) || u.hpTarget === 0 ||
+              Math.hypot(u.x - game.hero.x, u.y - game.hero.y) > lesson.radius) continue;
+          const a = screen(u);
+          ctx.strokeStyle = '#afffdc';
+          glyph(ctx, a.x - 17, a.y - 20, 'restore', 4);
+        }
+      }
+      if (game._reserveRangerHeal) {
+        ctx.strokeStyle = '#fff2b0';
+        glyph(ctx, q.x + 15, q.y - 36, 'restore', 5);
+      }
+      ctx.restore();
+    }
+    if (game.hero.class === 'ranger') {
+      for(const u of [game.hero, ...game.s.party]) {
+        if (!(u.hp > 0) || u.active === false || !u.supportEffects?.length) continue;
+        const care = u.supportEffects.find(e => e.rangerTicks || e.lastBreath);
+        if (!care) continue;
+        const q = screen(u);
+        ctx.save();
+        ctx.strokeStyle = care.lastBreath ? '#ffe5a0' : '#aeffd4';
+        ctx.lineWidth = 1.6;
+        const beat = reduced ? .5 : (game.s.time * 1.3) % 1;
+        ctx.globalAlpha = care.lingering ? .48 : .85;
+        glyph(ctx, q.x+18, q.y-18-beat*7, 'restore', care.lingering ? 3 : 5);
+        ctx.restore();
+      }
+    }
+    if (game._armorBreaks) for (const enemy of game._armorBreaks.keys()) {
+      const mark = game.activeArmorBreak(enemy);
+      if (!mark) continue;
+      const q = screen(enemy);
+      ctx.save();
+      ctx.translate(q.x + 19, q.y - 24);
+      splitShield(ctx, 2);
+      ctx.strokeStyle = '#ffda85';
+      ctx.lineWidth = 2;
+      const left = (mark.until - game.s.time) / mark.duration;
+      line(ctx, { x: -9, y: 12 }, { x: -9 + left * 18, y: 12 });
+      ctx.restore();
+    }
+    // A short leaf trail follows only the distance traveled, including clipped leaps.
+    if (game._vault && !reduced) {
+      const v = game._vault, phase = v.elapsed / v.seconds;
+      ctx.save();
+      for (let i = 1; i <= 7; i++) {
+        const back = 9 * i;
+        if (back > phase * v.distance) break;
+        const q = screen({ x: game.hero.x - back * v.dx, y: game.hero.y - back * v.dy });
+        ctx.globalAlpha = .94 - i * .105;
+        ctx.fillStyle = i % 2 ? '#e2d78c' : '#96c880';
+        ctx.beginPath();
+        ctx.ellipse(q.x + Math.sin(i * 7) * 6, q.y - 65 * phase * (1 - phase) + Math.cos(i * 4) * 9,
+          4, 1.7, phase * 5 + i, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    const shadow = game.activeShadow?.();
+    if (shadow) shadowStep(ctx, screen, game, shadow, reduced);
+    // An embedded shaft and its split shadow persist only for the actual root.
+    if (game._shadowPins) for (const [enemy, pin] of game._shadowPins) {
+      if (!game.shadowPinned(enemy)) continue;
+      const q = screen(pin);
+      ctx.save();
+      ctx.translate(q.x + 12, q.y + 9);
+      ctx.globalAlpha = Math.min(1, (pin.until - game.s.time) * 7);
+      ctx.fillStyle = '#221533bf';
+      ctx.beginPath();
+      ctx.ellipse(-10, 0, 22, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#be97fc';
+      ctx.beginPath();
+      ctx.moveTo(-22, -3);
+      ctx.quadraticCurveTo(-15, 2, 0, 0);
+      ctx.quadraticCurveTo(-5, 4, -15, 5);
+      ctx.stroke();
+      ctx.rotate(.38);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -26);
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#28183c';
+      ctx.stroke();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = '#f1deff';
+      ctx.stroke();
+      ctx.fillStyle = '#c799ff';
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(0, -17);
+        ctx.lineTo(side * 4, -21);
+        ctx.lineTo(side * 4, -27);
+        ctx.lineTo(0, -24);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (game._threads?.size) silverThreads(ctx, screen, game, reduced, facing, body);
     // Preserve the existing budgets: at most three markers per enemy and 24
     // enemies per draw. Reserve those slots for consequential active statuses
     // and the selected target / bosses rather than raw world-array order.
@@ -1568,6 +2816,12 @@
       (game.manualHeroTargetZone === game.zoneId && game.manualHeroTargetId) ||
       game.s.heroTarget ||
       (game.hero.order?.type === 'skill-approach' ? game.hero.order.id : null);
+    // Match the companion chevrons only when at least one rallied ally is
+    // actually following this target. Reuse the current tactical intent map.
+    const rallyId = game.hero.class === 'ranger' && game.s.heroTarget &&
+      game.activeLivingParty().some(u => game.rangerRallyActive?.(u) &&
+        game._tacticalPartyTargets?.get(u.id) === game.s.heroTarget)
+      ? game.s.heroTarget : null;
     const chosen = [];
     const flags = [];
     const limit = 24;
@@ -1586,12 +2840,25 @@
       if (chosen.length >= limit && !priority) continue;
       const p = screen(e);
       if (p.x < -35 || p.x > width + 35 || p.y < -70 || p.y > height + 35) continue;
+      if (rallyId && e.id === rallyId && !e.neutral && e.hpTarget !== 0) {
+        ctx.save();
+        ctx.translate(p.x, p.y + 18);
+        ctx.rotate(-Math.PI / 2);
+        ctx.strokeStyle = '#152a27';
+        ctx.lineWidth = 4;
+        glyph(ctx, 0, 0, 'rally', 7);
+        ctx.strokeStyle = palettes.nature[1];
+        ctx.lineWidth = 2;
+        glyph(ctx, 0, 0, 'rally', 7);
+        ctx.restore();
+      }
       const marks = [];
       // Concussion is the immediate action-blocking priority; preserve the other bounded status marks.
       if (game.concussionActive?.(e)) marks.push(['concussion', '#ffd17a']);
       if (game.mageSilenceActive(e) || game.rogueEnemySilenced(e))
         marks.push(['silence', palettes.arcane[0]]);
-      if (e.slow > 0) marks.push(['ice', palettes.frost[0], e.slowStacks || 1]);
+      if (e.dizzy > 0) marks.push(['dizzy', '#ffce61', e.dizzyStacks || 1, e.dizzy]);
+      if (e.slow > 0) marks.push(['ice', palettes.frost[0], e.slowStacks || 1, e.slow]);
       if ((e.tauntUntil || 0) > now) marks.push(['judgment', palettes.holy[0]]);
       if (game.rogueEnemyWithered(e)) marks.push(['wither', palettes.jingle[0]]);
       if ((e.fractureUntil || 0) > now)
@@ -1620,7 +2887,7 @@
     for (const { p, marks } of [...flags, ...chosen]) {
       const visible = marks.length > 3 ? 2 : marks.length;
       for (let i = 0; i < visible; i++) {
-        const [motif, color, stacks] = marks[i],
+        const [motif, color, stacks, seconds] = marks[i],
           x = p.x + 25,
           y = p.y - 17 + i * 13;
         ctx.strokeStyle = '#17242b';
@@ -1630,14 +2897,15 @@
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.5;
         glyph(ctx, x, y, motif, size);
-        if (((motif === 'ice' || motif === 'fracture') && stacks > 1) || (motif === 'sunder' && stacks > 0)) {
+        if (seconds || (motif === 'fracture' && stacks > 1) || (motif === 'sunder' && stacks > 0)) {
           ctx.fillStyle = '#17242be8';
-          ctx.fillRect(x + 6, y - 5, 21, 10);
+          ctx.fillRect(x + 6, y - 5, seconds ? 44 : 21, 10);
           ctx.fillStyle = '#e2fbff';
           ctx.font = 'bold 9px system-ui';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('×' + Math.min(9, Math.floor(stacks)) + (stacks > 9 ? '+' : ''), x + 16, y);
+          ctx.fillText('×' + stacks + (seconds ? ' ' + Math.ceil(seconds) + 's' : ''),
+            x + (seconds ? 28 : 16), y);
         }
       }
       if (marks.length > 3) {
@@ -1657,6 +2925,30 @@
       const p = screen(ally);
       if (p.x < -35 || p.x > width + 35 || p.y < -70 || p.y > height + 35)
         continue;
+      const tired = ally === game.hero && game.tiredStacks?.();
+      if (tired) {
+        ctx.save();
+        ctx.translate(p.x - 43, p.y - 52);
+        ctx.fillStyle = '#15202bf0';
+        ctx.beginPath();
+        ctx.roundRect(-14, -8, 28, 16, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#ffc679';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (const y of [-4, 1]) {
+          ctx.moveTo(-10, y);
+          ctx.lineTo(-6, y + 3);
+          ctx.lineTo(-2, y);
+        }
+        ctx.stroke();
+        ctx.font = 'bold 11px system-ui';
+        ctx.fillStyle = '#fff1cc';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(tired), 6, 0);
+        ctx.restore();
+      }
       if (game.concussionActive?.(ally)) {
         ctx.strokeStyle = '#17242b'; ctx.lineWidth = 3.2;
         glyph(ctx, p.x - 22, p.y - 34, 'concussion', 5);
@@ -1686,28 +2978,29 @@
         ctx.strokeStyle = palettes.arcane[0];
         glyph(ctx, p.x - 22, p.y - 20, 'silence', 5);
       }
-      if (ally.slow > 0) {
+      for (const effect of ['slow', 'dizzy']) {
+        if (!(ally[effect] > 0)) continue;
+        const dizzy = effect === 'dizzy', y = p.y - 7 + (dizzy && ally.slow > 0 ? 12 : 0);
+        const stacks = ally[effect + 'Stacks'] || 1;
         ctx.strokeStyle = '#17242b';
         ctx.lineWidth = 3.2;
-        glyph(ctx, p.x - 22, p.y - 7, 'ice', 5);
-        ctx.strokeStyle = palettes.frost[0];
+        glyph(ctx, p.x - 22, y, dizzy ? 'dizzy' : 'ice', 5);
+        ctx.strokeStyle = dizzy ? '#ffce61' : palettes.frost[0];
         ctx.lineWidth = 1.7;
-        glyph(ctx, p.x - 22, p.y - 7, 'ice', 5);
-        const stacks = ally.slowStacks || 1;
-        if (stacks > 1) {
-          ctx.fillStyle = '#17242be8';
-          ctx.fillRect(p.x - 13, p.y - 12, 18, 10);
-          ctx.fillStyle = '#e2fbff';
-          ctx.font = 'bold 9px system-ui';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('×' + Math.min(9, Math.floor(stacks)), p.x - 4, p.y - 7);
-        }
+        glyph(ctx, p.x - 22, y, dizzy ? 'dizzy' : 'ice', 5);
+        ctx.fillStyle = '#17242be8';
+        ctx.fillRect(p.x - 15, y - 5, 44, 10);
+        ctx.fillStyle = '#e2fbff';
+        ctx.font = 'bold 9px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('×' + stacks + ' ' + Math.ceil(ally[effect]) + 's', p.x + 7, y);
       }
     }
     ctx.restore();
   }
   const api = {
+    waterball, waterballLift,
     kiteShield,
     catalog,
     profile,

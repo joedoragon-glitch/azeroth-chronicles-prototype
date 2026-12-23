@@ -139,7 +139,7 @@ for (const language of ['en', 'es']) {
   assert.equal(h.queue().length, 16);
   assert(h.ui.get('status').textContent.includes('Queue full'), 'explicit capacity rejection');
   h.ui.get('menu-button').click();
-  assert.equal(h.queue().length, 0, 'opening a menu visibly cancels transient requests');
+  assert.deepEqual(h.queue(), Array(16).fill('2:N'), 'menus preserve all accepted requests');
 }
 {
   const h = arena('en', 'paladin');
@@ -164,7 +164,7 @@ for (const language of ['en', 'es']) {
   key('keyup');
   assert.deepEqual(h.queue(), ['2:C', '2:N'], 'keyboard uses the same FIFO');
   h.events.blur.forEach((fn) => fn());
-  assert.equal(h.queue().length, 0, 'focus loss clears input');
+  assert.deepEqual(h.queue(), ['2:C', '2:N'], 'focus loss preserves confirmed order');
 }
 {
   const q = Input.createSkillQueue(),
@@ -183,7 +183,10 @@ for (const language of ['en', 'es']) {
   h.press();
   h.g.zone().enemies = [];
   h.step(0.4);
-  assert.equal(h.queue().length, 0, 'impossible target is consumed instead of blocking forever');
+  assert.deepEqual(h.queue(), ['2:N'], 'a missing target waits without spending recovery');
+  assert.equal(h.g.hero.cd[1], 0);
+  h.step(6.1);
+  assert.deepEqual(h.queue(), [], 'six seconds outside combat clears the waiting request');
   assert.equal(h.casts.filter((c) => c.slot !== 1).length, 0);
 }
 {
@@ -207,8 +210,14 @@ for (const language of ['en', 'es']) {
   h.press(3);
   h.g.hero.hp = h.g.hero.maxHp;
   h.step(0.4);
-  assert.equal(h.queue().length, 0, 'no-heal request fails once and leaves no stuck head');
-  assert.equal(h.casts.filter((c) => c.slot !== 1).length, 0);
+  assert.equal(h.queue().length, 0, "self-treatment reservation leaves the input queue");
+  assert.equal(h.casts.filter((c) => c.slot === 3 && !c.charged).length, 1);
+  assert(h.g._reserveRangerHeal, "full HP reserves the next treatment");
+  assert.equal(h.g.hero.cd[2], 0, "reservation alone spends no cooldown");
+  h.g.hero.hp = 350;
+  h.step(.1);
+  assert(!h.g._reserveRangerHeal && h.g.hero.cd[2] > 0);
+  assert(h.g.hero.supportEffects.some(e => e.rangerTicks > 0));
 }
 {
   const h = arena();
@@ -284,7 +293,10 @@ console.log(
   h.press(2, 0.35);
   h.events.blur.forEach(fn => fn());
   h.step(1);
-  assert.equal(h.casts.filter(c => c.slot === 2).length, 0, 'focus loss cancels committed charge');
+  assert.equal(h.casts.filter(c => c.slot === 2).length, 0, 'a committed charge cannot fire in the background');
+  h.events.focus.forEach(fn => fn());
+  h.step(0.4);
+  assert.equal(h.casts.filter(c => c.slot === 2 && c.charged).length, 1, 'confirmed charge resumes once');
 }
 
 {
@@ -369,3 +381,18 @@ console.log('PASS assisted Radiant Cross production-shell gesture and empty-fiel
   assert(h.g.hero.chargedCd[0] > 0, 'charged release occurs after the approach');
 }
 console.log('PASS production-shell Paladin Cross approach');
+
+for (const language of ['en','es']) {
+  const {ui} = arena(language,'ranger');
+  const names = language === 'es'
+    ? ['Intercepción del halcón','Descarga de flechas','Curación de grupo','Arenga',
+       'Lluvia de flechas','Disparo acrobático','Rompearmaduras','Contraorden']
+    : ['Hawk Interception','Arrow Volley','Party Heal','Companion Rally',
+       'Arrow Rain','Vaulting Shot','Armorbreaker','Countermand'];
+  names.forEach((name,i)=>{
+    const b = ui.get('skill-'+(i+1));
+    assert(b.title.includes(name),b.title);
+    assert(b.getAttribute('aria-label').includes(name));
+    if (language==='es') assert(!/Rank |charged cooldown|Undiscovered/.test(b.title),b.title);
+  });
+}

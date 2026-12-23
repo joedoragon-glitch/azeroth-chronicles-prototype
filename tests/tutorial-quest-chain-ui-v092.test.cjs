@@ -36,6 +36,7 @@ for (const language of ['en', 'es']) {
     s.Prototype.closeMenu();
     e.get('touch-interact-button').click();
   };
+  g.s.discovered['npe:v1:guidedSequence'] = true;
   const base = finishBarracks(g);
   assert(g.s.quests['quest-tutorial-board'].active);
   assert(!g.s.quests['quest-tutorial-board'].boardOpened);
@@ -44,15 +45,12 @@ for (const language of ['en', 'es']) {
   interactAt(board);
   assert.equal(e.get('modal-title').textContent, tr('Quest board', 'Tablón de misiones'));
   assert(g.s.quests['quest-tutorial-board'].boardOpened);
-  assert(buttons().some((b) => b.textContent.startsWith(tr('The Quest Board', 'El tablón de misiones'))));
-  click(tr('A Teacher Taken', 'Una maestra cautiva'));
-  assert(g.s.quests['quest-tutorial-board'].storyViewed);
-  interactAt(board);
-  click(tr('Side Quests', 'Misiones secundarias'));
-  assert(g.s.quests['quest-tutorial-board'].sideViewed);
-  s.Prototype.closeMenu();
-  e.get('menu-button').click();
-  click(tr('Map and travel routes', 'Mapa y rutas de viaje'));
+  const name = tr('The Cellar Codex', 'El códice de las bodegas');
+  assert(!buttons().some(b => /Thornfang|A Teacher Taken|Una maestra cautiva|Side Quests|Misiones secundarias/.test(b.textContent)));
+  click(name);
+  assert.equal(e.get('modal-title').textContent, name);
+  assert(e.get('modal-description').textContent.includes(tr('goblins and traps', 'goblins y las trampas')));
+  click(tr('Show on map', 'Ver en el mapa'));
   assert(g.s.quests['quest-tutorial-board'].mapOpened);
   const cellar = g.mapDestinations().find((place) => place.family === 'side-vale-cellars');
   assert(cellar, 'real cellar entrance is a native map destination');
@@ -65,9 +63,15 @@ for (const language of ['en', 'es']) {
   assert(!g.s.quests['quest-tutorial-board'].navigationUsed, 'preview alone never counts');
   const go = buttons().find(b => b.className === 'atlas-go');
   assert(go && !go.disabled, 'cellar route is available');
-  go.click();
-  assert(g.s.quests['quest-tutorial-board'].navigationUsed, 'only real map route counts');
-  assert(g.hero.order?.navigation, 'native map movement remains intact');
+  if (language === 'es') {
+    click('Seguir misión');
+    assert.equal(s.Prototype.trackedQuest, 'quest-tutorial-board');
+    assert(!g.hero.order?.navigation, 'tracking leaves movement to the player');
+  } else {
+    go.click();
+    assert(g.hero.order?.navigation, 'native map movement remains intact');
+  }
+  assert(g.s.quests['quest-tutorial-board'].navigationUsed, 'both map routes count');
   assert(!g.s.quests['quest-tutorial-board'].paid, 'actual Codex still required');
   const midway = Campaign.restore(g.snapshot());
   assert(midway.s.quests['quest-tutorial-board'].navigationUsed);
@@ -78,8 +82,7 @@ for (const language of ['en', 'es']) {
   assert(g.s.quests['quest-tutorial-board'].paid);
   assert.equal(e.get('modal-title').textContent,
     tr('Critical executions', 'Ejecuciones críticas'));
-  assert(e.get('modal-description').textContent.includes(
-    tr('one percentage point', 'un punto porcentual')));
+  assert.equal(g.criticalCodexCount(), 1, 'the lesson credits the collected book once');
   if (language === 'es') {
     const lesson = e.get('modal-description').textContent;
     assert(lesson.includes('probabilidad crítica de tu personaje'),
@@ -87,6 +90,12 @@ for (const language of ['en', 'es']) {
     assert(!lesson.includes('probabilidad crítica de tu héroe'));
   }
   assert(Campaign.restore(g.snapshot()).s.quests['quest-tutorial-board'].paid);
+  click(tr('Continue', 'Continuar'));
+  assert.equal(e.get('modal-title').textContent, tr('Main Story', 'Historia principal'));
+  assert(e.get('modal-description').textContent.includes(tr('boss', 'jefe')));
+  assert(!g.hero.order?.navigation);
+  click(tr('Quest journal', 'Diario de misiones'));
+  assert(buttons().some(b => b.textContent.startsWith(tr('A Teacher Taken', 'Una maestra cautiva'))));
   // A previous Board visit must not be erased merely to restart its cue.
   assert(g.s.discovered['vale:quest-board-intro']);
 
@@ -132,11 +141,9 @@ for (const language of ['en', 'es']) {
         ? language === 'es' ? 'Encantamiento' : 'Charm'
         : language === 'es' ? 'Conoce a tu compañía' : 'Meet your company');
     const text = elements.get('modal-description').textContent;
-    const expected = language === 'es'
-      ? { paladin: 'Tu paladín combate', mage: 'Tu maga lanza',
-          ranger: 'Tu Ranger combate', rogue: 'Como Pícara' }[cls]
-      : { paladin: 'Your Paladin fights', mage: 'Your Mage casts',
-          ranger: 'Your Ranger fights', rogue: 'As a Rogue' }[cls];
+    const expected = cls === 'rogue'
+      ? language === 'es' ? '¿Has venido sola?' : 'You came here alone?'
+      : language === 'es' ? 'No pierdas de vista a tus compañeros' : 'Be mindful of your companions';
     assert(text.includes(expected), cls + '/' + language + ': class-aware Captain dialogue');
     assert(!text.includes('You begin alone'), 'old class-insensitive wording absent');
     assert.equal(game.questDefs()[0].objective.includes('Charm an eligible monster'),
@@ -153,8 +160,8 @@ for (const language of ['en', 'es']) {
   e.get('touch-interact-button').click();
   assert.equal(e.get('modal-title').textContent, t('Charm', 'Encantamiento'));
   const charmBriefing = e.get('modal-description').textContent;
-  assert(charmBriefing.includes(t('As a Rogue', 'Como Pícara')));
-  assert(charmBriefing.includes(t('12% chance', '12 % de probabilidad')));
+  assert(charmBriefing.includes(t('You came here alone?', '¿Has venido sola?')));
+  assert(!charmBriefing.includes('12% chance'), 'mechanical probability belongs to the Skill Journal');
   assert(!/Barracks|cuartel|Recall|Reagrupar|gather|recolectar/.test(charmBriefing));
   assert(!e.get('modal-description').textContent.includes('Soldier: close combat'));
   const firstCharm = e.get('modal-actions').children.find((b) =>
@@ -194,13 +201,13 @@ for (const language of ['en', 'es']) {
   s.Prototype.closeMenu();
   e.get('touch-interact-button').click();
   assert(e.get('modal-description').textContent.includes(
-    t('Your Rogue has a Charmed ally', 'Tu pícara tiene un aliado encantado')));
+    t('Be mindful of your companions', 'No pierdas de vista a tus compañeros')));
   const charmed = g.s.party.find((u) => g.isCharmedCompanion(u));
   charmed.hp = 0;
   s.Prototype.closeMenu();
   e.get('touch-interact-button').click();
   assert(e.get('modal-description').textContent.includes(
-    t('has already Charmed a monster', 'ya encantó a un monstruo')));
+    t('What happened to your companion?', '¿Qué le pasó a tu compañero?')));
   assert(e.get('modal-actions').children.some((b) =>
     b.textContent.startsWith(t('Recover or Charm a companion',
       'Recuperar o encantar a un compañero'))));
@@ -304,10 +311,56 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
     assert.equal(restored.tutorialStage(), g.tutorialStage(), cls + ' resume after ' + stop);
   }
   assert.equal(g.tutorialStage(), 'brief-barracks');
-  s.Prototype.closeMenu();
-  g.briefBarracks();
+  visit(g.questDestination('quest-barracks'));
+  const briefing = e.get('modal-description').textContent;
+  assert(briefing.includes('stone bridge') && briefing.includes('camp gear'));
+  assert(briefing.includes('build more') && briefing.includes(Campaign.rules.balance.barracks.buildCost + ' crowns'));
+  assert(!briefing.includes('FREE'));
   g.s.recallActive = false;
-  const base = finishBarracks(g);
+  assert(g.guidedBarracksSite());
+  assert(!g.build(), 'the Captain’s location cannot start the guided build');
+  assert(!g.tutorialBarracksReady());
+  assert(!e.get('menu-button').classList.contains('tutorial-highlight'));
+  const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v4-normal')));
+  restored.s.recallActive = false;
+  assert(!restored.build(), 'the site survives a v4 reload');
+  assert.equal(restored.questDestination('quest-barracks').id, 'first-company-bend');
+  restored.skipTutorial();
+  restored.hero.gold = 19;
+  assert(!restored.build() && !restored.hasAnyBarracks());
+  restored.hero.gold = 20;
+  assert(restored.build(), 'skipping restores ordinary placement in town');
+  assert.equal(restored.hero.gold, 0);
+  press('Walk to the bend');
+  assert(g.hero.order?.navigation);
+  assert(!g.s.quests['quest-tutorial-board'].navigationUsed);
+  let crossed = false;
+  for (let i = 0; i < 240 && g.hero.order; i++) {
+    g.tick(0.05);
+    if (Math.hypot(g.hero.x - 1107, g.hero.y - 765) < 40) crossed = true;
+  }
+  assert(crossed, 'route follows the creek crossing');
+  assert(g.atBarracksBend() && !g.hero.order);
+  assert(g.tutorialBarracksReady(), cls + ' ready at the bend');
+  const balance = g.hero.gold;
+  e.get('menu-button').click();
+  assert.equal(buttons()[0].textContent, 'Establish Basic Barracks');
+  press('Establish Basic Barracks');
+  assert.equal(g.hero.gold, balance);
+  const base = g.zone().buildings.find(b => b.kind === 'barracks');
+  assert(!g.inMillhavenSanctuary(base));
+  assert(g.distanceToRoad(g.zone(), base) >= 175);
+  assert(!g.guidedBarracksSite(), 'only the first construction is bound to this site');
+  for (let i = 0; i < 320 && base.progress < 4; i++) g.tick(0.05);
+  assert(base.progress >= 4, cls + ' builder can reach the plot and finish');
+  assert(g.s.quests['quest-tutorial-board'].active);
+  assert.equal(g.questDestination('quest-tutorial-board').id, 'board');
+  e.get('menu-button').click();
+  assert.equal(buttons()[0].textContent, 'Establish Basic Barracks · 20 crowns');
+  const ordinary = Campaign.restore(g.snapshot());
+  Object.assign(ordinary.hero, { x: 810, y: 730, gold: 20 });
+  assert(ordinary.build(), 'a second Barracks can still be ordered in town');
+  assert.equal(ordinary.hero.gold, 0);
   visit(base);
   press('Recovery');
   if (cls === 'rogue') {
@@ -345,7 +398,7 @@ for (const language of ['en', 'es']) {
   assert(restored.tutorialSkipped());
   assert.equal(restored.activeTutorialQuests().length, 0);
   assert.equal(restored.tutorialTownVisit(), null);
-  assert.equal(restored.barracksBuildCost(), 0);
+  assert.equal(restored.barracksBuildCost(), 20);
   assert.equal(restored.hero.gold, gold);
   assert.equal(restored.hero.level, 1);
   assert(!restored.s.rescued.thorn && !restored.s.quests['quest-barracks'].paid);
@@ -363,3 +416,34 @@ for (const mode of ['normal','nightmare']) {
   assert.equal(g.notices.filter(n => n.text === 'Monsters grow stronger at night.').length, mode === 'normal' ? 1 : 0);
 }
 console.log('PASS confirmed Captain skip, v4 resume and first sunset');
+
+// Guided dialogue is distinct from legacy Recall-first saves, and the actual
+// native receipts control the debrief. These are controlled routing fixtures;
+// real casts and Recall remain covered by the existing onboarding suites.
+for (const language of ['en', 'es']) {
+  const t = (en, es) => language === 'es' ? es : en;
+  for (const cls of ['paladin', 'mage', 'ranger']) {
+    const { scope, elements: e } = shell(language, cls);
+    const g = scope.Prototype.game;
+    Object.assign(g.s.discovered, {'npe:v1:enabled': true, 'npe:v1:guidedSequence': true});
+    const captain = g.zone().npcs.find(n => n.kind === 'recruiter');
+    const speak = () => {
+      scope.Prototype.closeMenu();
+      Object.assign(g.hero, {x: captain.x, y: captain.y});
+      e.get('touch-interact-button').click();
+      return e.get('modal-description').textContent;
+    };
+    assert(speak().includes(t('Keep quiet, you will get us in trouble', 'Habla bajo, nos vas a meter en problemas')));
+    assert(speak().includes(t('Back already?', '¿Ya de vuelta?')));
+    g.s.discovered['npe:v1:tap'] = true;
+    assert(speak().includes(t('Back already?', '¿Ya de vuelta?')));
+    g.s.discovered['npe:v1:charged'] = true;
+    const debrief = speak();
+    assert(debrief.includes(t('Half the region moved out, half the kingdom moved in', 'La mitad de la región se fue y la mitad del reino vino a instalarse aquí')));
+    assert(debrief.includes(t('Be mindful of your companions', 'No pierdas de vista a tus compañeros')));
+    assert(speak().includes(t('Be mindful of your companions', 'No pierdas de vista a tus compañeros')));
+    assert(!e.get('modal-description').textContent.includes(t('Half the region', 'La mitad de la región')), 'debrief is not repeated after Recall briefing');
+    assert(!g.s.quests['quest-barracks'].recallPracticed, 'speaking never grants Recall');
+  }
+}
+console.log('PASS bilingual Captain welcome, early return, earned debrief and Recall dialogue routing');

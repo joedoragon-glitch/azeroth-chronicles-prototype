@@ -28,6 +28,19 @@ try {
   assert.equal(g.s.party.length,1,'valid individual capture');
   const u = g.s.party[0];
   assert(g.isCharmedCompanion(u),'capture provenance remains authentic');
+  assert.equal(g.companionArmor(u),4 + g.companionInheritedArmorBonus());
+  const armorByRole = {
+    goblin:[7,7], skeleton:[7,6], mireling:[9,8], reedbeast:[11,11], wraith:[null,9],
+    wolf:[5], ogre:[16,17], orc:[11,12], archer:[null,7], stalker:[8],
+    ashbeast:[12,12], crownguard:[16,14],
+  };
+  for (const [species, values] of Object.entries(armorByRole))
+    values.forEach((armor,index)=>{
+      if (!armor) return;
+      const role=index?'archer':'soldier';
+      const trained={type:role,charmOrigin:{species,role},charmRingleaderTrained:true};
+      assert.equal(g.companionArmor(trained),armor+g.companionInheritedArmorBonus(),species+role);
+    });
   const initialHp = g.companionMaxHp(u), initialAttack = g.companionAttackDamage(u);
   assert.equal(g.trainCharmedRingleader(u.id),false,'unrescued teacher cannot train');
   assert.equal(g.hero.gold,500);
@@ -46,6 +59,7 @@ try {
   assert(g.trainCharmedRingleader(u.id),'Orin promotes selected Charmed monster');
   assert.equal(g.hero.gold,80,'exactly 100 crowns spent');
   assert.equal(u.charmRingleaderTrained,true);
+  assert.equal(g.companionArmor(u),7 + g.companionInheritedArmorBonus());
   assert.equal(u.masteryPoints,10,'no free mastery from paid training');
   assert.equal(g.companionMasteryTier(u),2);
   assert.equal(u.maxHp,Math.round(initialHp * R.ringleaderScaling.hp));
@@ -62,7 +76,7 @@ try {
   const healthyHp = u.hp;
   u.hp = u.maxHp * 0.4;
   assert.equal(g.companionBasicInterval(u),
-    R.balance.companions.charmed.goblin.melee.interval *
+    R.balance.enemyMeleeBasicInterval *
       R.ringleaderScaling.frenzyCooldown,
     'Orin also grants wounded frenzy while keeping elite skill separately gated');
   u.hp = healthyHp;
@@ -91,6 +105,7 @@ try {
   assert(g.successor('paladin'),'lawful successor keeps the company');
   assert.equal(g.hero.class,'paladin');
   assert.equal(u.charmRingleaderTrained,true,'individual promotion survives successor');
+  assert.equal(g.companionArmor(u),7+g.companionInheritedArmorBonus());
   assert(g.charmedEliteTrained(u),'paid Ringleader retains elite benefits with non-Rogue successor');
   assert.equal(g.companionAttackDamage(u),
     (R.balance.companions.charmed.goblin.melee.damage+

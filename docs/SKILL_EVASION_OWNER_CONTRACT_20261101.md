@@ -1,5 +1,9 @@
 # Skill Block — owner design and implementation contract (1 November 2026)
 
+> **23 December 2026 · #992 playtest.** The current [Skill Block rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992) supersede the historical full-negation wording, examples and draft status below. A block prevents 75% of damage and all linked effects. Existing block probabilities remain unchanged, including the night bonus for active pets and Charmed monsters. Keep Blocked! / ¡Bloqueado! in both renderers.
+
+## Historical November record
+
 **Status:** Draft, unmerged, not deployed or device verified. This design follows the new owner direction and supersedes the Strategist project's earlier statement that ordinary enemies cannot Dodge. The Strategist's personal Dodge and Reversal remain **separate, unimplemented fifth-class mechanics**. Do not edit PR #697/#696 to implement this global system.
 
 ## Intent

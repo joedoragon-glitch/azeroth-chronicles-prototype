@@ -1,20 +1,17 @@
-# Developer Mode · testing-only combat laboratory
+# Developer Mode
 
-> **Current-use boundary — 19 October 2026:** Apply this contract with [current development state](DEVELOPMENT_STATE.md). Dated verification/rollout sections retain their historical scope; they do not authorize work during the break.
+Choose **Developer Mode** (**Modo de desarrollo**) on the main menu of the
+public development game. Anyone can use it. On first use, choose a class.
+On later visits, continue the saved run or choose a new one. Replacing an
+existing Developer run requires confirmation.
 
-Open the development URL with `?developer=1`, for example,
-`/index.html?developer=1` or `/phone.html?developer=1`.
+Developer Mode uses the separate `azeroth-v4-developer` save and its own recovery
+checkpoints. Normal and Nightmare retain their own saves. Opening Developer Mode
+enables its save management for this session. On a regular launch the game
+still remembers the last Normal or Nightmare campaign. The optional
+`?developer=1` shortcut continues to prefer the Developer save on startup.
 
-Without this opt-in query, community players cannot select Developer Mode in the
-new-game menus, and developer save imports are rejected. This is **not an
-authentication mechanism**: anyone who knows the URL parameter can opt in.
-For an access-controlled public distribution, omit developer support from the
-deployed assets entirely.
-
-A fresh opt-in session offers the Developer class selector. Later select
-**New Developer Mode run** under Adventure or Save management. Developer saves
-use the separate `azeroth-v4-developer` slot; the profile still remembers the last
-Normal/Nightmare campaign. v4 save compatibility is retained.
+See the [release handoff](DEVELOPMENT_STATE.md) for publication evidence.
 
 - Fatal damage immediately refills hero HP without triggering death statistics,
   succession or penalties. Nonfatal damage and enemy AI remain real.

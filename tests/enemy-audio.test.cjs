@@ -30,11 +30,20 @@ const listener = () => {
 for (const b of C.data.bosses)
   for (const form of ['normal', 'true'])
     for (let i = 0; i < C.rules.attacks[b.id].length; i++) {
-      const c = fresh(),
-        e = c.bossEnemy(c.boss(b.id), form, { x: 1400, y: 1700 });
+      const c = fresh();
+      // The ministry's seals require native navigable space in the Crown.
+      const seals = b.id === 'cindermaw' && i === 3;
+      if (seals) c.enter('crown');
+      const e = c.bossEnemy(
+        c.boss(b.id),
+        form,
+        seals ? { x: 2200, y: 1750 } : { x: 1400, y: 1700 },
+      );
+      e.aggro = true;
       c.zone().enemies = [e];
       c.hero.x = 2400;
-      c.startAttack(e, { x: 1480, y: 1700 }, i);
+      if (seals) Object.assign(c.hero, c.safe(e.x + 70, e.y));
+      c.startAttack(e, seals ? c.hero : { x: 1480, y: 1700 }, i);
       c.resolveAttack(e);
       const events = c.effects.filter((x) => x.type === 'enemyVfx');
       for (const f of events) {
@@ -179,12 +188,35 @@ assert.equal(
   const { a, calls } = listener();
   a.effect(e);
   assert(calls.some((x) => x[0] === 'noise'));
-  assert(calls.some((x) => x[0] === 'tone'));
+
+  // A staggered second cast and legacy marker cannot restore the old chime.
+  for (const loaded of [false, true]) {
+    const probe = listener();
+    const warning = { ...e, stage: 'windup' };
+    const heard = [];
+    probe.a.playSoundEvent = (key) => {
+      if (key !== 'effect.enemyWindup') return false;
+      heard.push(probe.a.ctx.currentTime);
+      return loaded;
+    };
+    probe.a.ctx.currentTime = 10;
+    probe.a.effect(warning);
+    probe.a.ctx.currentTime = 10.5;
+    probe.a.effect('warning');
+    probe.a.ctx.currentTime = 11.9;
+    probe.a.effect({ ...warning, actorId: 'second' });
+    probe.a.ctx.currentTime = 12;
+    probe.a.effect('warning');
+    assert.deepEqual(heard, [10, 12]);
+    assert.equal(probe.calls.filter(([key]) => key === 'duck').length, 2);
+    assert.equal(probe.calls.filter(([key]) => key === 'noise').length, loaded ? 0 : 2);
+    assert(!probe.calls.some(([key]) => key === 'tone'));
+  }
   const warm = listener();
   warm.a.playSoundEvent = () => true;
   warm.a.effect({ ...e });
-  assert(!warm.calls.some((x) => x[0] === 'noise'));
-  assert(warm.calls.some((x) => x[0] === 'tone'));
+
+  assert(warm.calls.length > 0, 'warm recording retains action detail');
   for (const field of ['paused', 'muted', 'menu']) {
     const quiet = listener();
     if (field === 'paused') quiet.a.paused = true;
@@ -610,9 +642,9 @@ for (const action of ['melee', 'circle']) {
       );
     }
     assert(events.some((f) => f.stage === 'release' && P.route(f).key === 'enemyRelease'));
-    assert(
-      events.some((f) => f.stage === 'impact' && f.contact && P.route(f).key === 'enemyImpact'),
-    );
+    // A released maneuver may miss. Only real contacts use the victim sound.
+    for (const event of events.filter((f) => f.stage === 'impact'))
+      assert.equal(P.route(event).key === 'enemyImpact', event.contact);
     assert(events.every((f) => f.skillId === id));
     const { a, calls } = listener();
     for (const f of c.effects) a.effect(f);
@@ -657,6 +689,11 @@ for (const actor of [
   Object.assign(e, { aggro: true });
   Object.assign(troop, { hp: 0, deathPaid: true, pack: 'native', guard: !!actor.guard });
   c.zone().props = [];
+  // Isolate the revival receipt from Greenwood river geometry.
+  if (actor.guard || actor.captainProfile) {
+    c.blocked = () => false;
+    c.clearSegment = () => true;
+  }
   c.zone().enemies = [e, troop];
   c.hero.level = e.level + 1;
   c.s.time = 30;
