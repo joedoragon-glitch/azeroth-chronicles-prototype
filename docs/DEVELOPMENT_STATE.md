@@ -2,7 +2,7 @@
 
 ## 23 December 2026 — Phone split skill bars · dev.337 draft
 
-Owner authorized separate upper Charged and lower Normal buttons in phone mode only. Preserve desktop tap/hold, native cooldown and preparation rules, progression, and saves. See [skill queue](SKILL_QUEUE_FORMS_DEV139.md) and [onboarding](NPE_ONBOARDING_20261214.md). Based on merged #992 at `f48f1422`. Draft, not published or accepted on a physical device.
+Owner authorized separate upper Charged and lower Normal buttons in phone mode only. Preserve desktop tap/hold, native cooldown and preparation rules, progression, and saves. See [skill queue](SKILL_QUEUE_FORMS_DEV139.md) and [onboarding](NPE_ONBOARDING_20261214.md). Based on merged #992 at `f48f1422`. Draft [#993](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/993). Local focused Chromium, native onboarding, adaptive HUD, queue-grace and charge-interruption checks passed. WebKit, broad matrix and physical-device acceptance remain unverified. Not merged or published.
 
 ## 23 December 2026 — Enemy healing and Skill Block playtest · dev.336 merged
 
@@ -477,7 +477,7 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 | --- | --- | --- |
 | Source | **dev.337 draft** | Phone-only skill buttons on merged #992. |
 | Build/cache version | **`0.9.1+snapshot.dev.337`** — unpublished | Phone split skill bars. |
-| Focused automation | **Per revision** | Phone split skill bars focused validation pending; gameplay CI is manual. |
+| Focused automation | **Per revision** | See #993 for focused local evidence; gameplay CI is manual. |
 | GitHub Pages publication | **dev.334** | #968 at `9e8e8ab6` published on Pages. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |

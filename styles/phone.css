@@ -2070,7 +2070,13 @@ body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-vi
    Gold top row is the charged form; normal is the lower green row. */
 body[data-experience='phone'] #skills {
   --skill-gap: 4px;
-  width: min(calc(var(--skill-columns, 1) * 52px + (var(--skill-columns, 1) - 1) * var(--skill-gap)), calc(100vw - max(8px, var(--phone-safe-left, env(safe-area-inset-left))) - max(8px, var(--phone-safe-right, env(safe-area-inset-right))) - 180px));
+  width: min(
+    calc(var(--skill-columns, 1) * 52px + (var(--skill-columns, 1) - 1) * var(--skill-gap)),
+    calc(
+      100vw - max(8px, var(--phone-safe-left, env(safe-area-inset-left))) -
+        max(8px, var(--phone-safe-right, env(safe-area-inset-right))) - 180px
+    )
+  );
   grid-template-columns: repeat(var(--skill-columns, 1), minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(46px, auto));
   gap: var(--skill-gap);
@@ -2105,10 +2111,15 @@ body[data-experience='phone'] #skills > button[data-skill-form='charged'].skill-
 }
 body[data-experience='phone'] #skills > button[data-skill-form='charged'].charging {
   border-color: #ffe192;
-  box-shadow: 0 0 0 2px #d0a64f66, 0 0 16px #d8aa4555;
+  box-shadow:
+    0 0 0 2px #d0a64f66,
+    0 0 16px #d8aa4555;
 }
 body[data-experience='phone'][data-hud-style='adaptive']:not(.menu-open)[data-hud-pressure='quiet']
-  #skills > button[data-skill-form='charged']:not(.charging):not(.skill-queued):not(.tutorial-highlight):not(:focus-visible) {
+  #skills
+  > button[data-skill-form='charged']:not(.charging):not(.skill-queued):not(
+    .tutorial-highlight
+  ):not(:focus-visible) {
   background: linear-gradient(155deg, #63523aae, #393126b5);
   border-color: #d8b76d8c;
 }
@@ -2120,7 +2131,13 @@ body[data-experience='phone'] #skills #quick-items {
 @media (orientation: portrait) {
   body[data-experience='phone'] #skills,
   body[data-experience='phone'][data-phone-layout='left-hand'] #skills {
-    width: min(calc(var(--skill-columns, 1) * 52px + (var(--skill-columns, 1) - 1) * var(--skill-gap)), calc(100vw - max(8px, var(--phone-safe-left, env(safe-area-inset-left))) - max(8px, var(--phone-safe-right, env(safe-area-inset-right)))));
+    width: min(
+      calc(var(--skill-columns, 1) * 52px + (var(--skill-columns, 1) - 1) * var(--skill-gap)),
+      calc(
+        100vw - max(8px, var(--phone-safe-left, env(safe-area-inset-left))) -
+          max(8px, var(--phone-safe-right, env(safe-area-inset-right)))
+      )
+    );
     bottom: max(8px, var(--phone-safe-bottom, env(safe-area-inset-bottom)));
     --skill-gap: 2px;
   }

@@ -582,7 +582,7 @@ const server = http.createServer((req, res) => {
     });
     await page.keyboard.press('h');
     await page.screenshot({
-      path: path.join(out, 'phone-queued-en.jpg'),
+      path: path.join(out, 'desktop-compact-queued-en.jpg'),
       type: 'jpeg',
       quality: 85,
     });
@@ -621,7 +621,7 @@ const server = http.createServer((req, res) => {
     assert((await state()).label.includes('NORMAL\nCOLA'));
     assert((await page.locator('#skill-4 small').textContent()).includes('CARGADA\nCOLA'));
     await page.screenshot({
-      path: path.join(out, 'phone-queued-es.jpg'),
+      path: path.join(out, 'desktop-compact-queued-es.jpg'),
       type: 'jpeg',
       quality: 85,
     });
@@ -646,7 +646,7 @@ const server = http.createServer((req, res) => {
     await page.waitForFunction(() => Prototype?.game);
     assert.equal((await page.evaluate(() => Prototype.queuedChargePresentation())).length, 0);
     cases++;
-    // End on a real phone startup; all exceptions are failures.
+    // All browser exceptions are failures.
     assert.deepEqual(errors, []);
     fs.writeFileSync(
       path.join(out, 'checks.json'),
@@ -657,7 +657,7 @@ const server = http.createServer((req, res) => {
           errors,
           bounds,
           scope:
-            'Focused Chromium phone shell; deterministic active clock, actual dispatch and selected physical inputs. No broad CI or device/FPS certification.',
+            'Focused Chromium phone targeting setup and desktop gesture shell; deterministic active clock, actual dispatch and selected physical inputs. Explicit phone forms have their own focused browser test.',
         },
         null,
         2,

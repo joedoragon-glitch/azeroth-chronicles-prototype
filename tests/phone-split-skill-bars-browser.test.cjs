@@ -160,38 +160,49 @@ const server = http.createServer((req, res) => {
       await page.waitForFunction(() => !Prototype.frameSkip.emergency);
     };
 
-    const state = () => page.evaluate(() => ({
-      queue: Prototype.queuedChargePresentation(),
-      charge: Prototype.chargePresentation(),
-      casts: queueCasts,
-      normal: document.querySelector('#skill-2 small').textContent,
-      charged: document.querySelector('#charged-skill-2 small')?.textContent,
-      normalForm: document.querySelector('#skill-2').dataset.queuedForm,
-      chargedForm: document.querySelector('#charged-skill-2')?.dataset.queuedForm,
-    }));
+    const state = () =>
+      page.evaluate(() => ({
+        queue: Prototype.queuedChargePresentation(),
+        charge: Prototype.chargePresentation(),
+        casts: queueCasts,
+        normal: document.querySelector('#skill-2 small').textContent,
+        charged: document.querySelector('#charged-skill-2 small')?.textContent,
+        normalForm: document.querySelector('#skill-2').dataset.queuedForm,
+        chargedForm: document.querySelector('#charged-skill-2')?.dataset.queuedForm,
+      }));
     const tap = async (slot = 2, charged = false) => {
       await page.locator('#' + (charged ? 'charged-skill-' : 'skill-') + slot).tap();
     };
-    const step = (dt) => page.evaluate(async dt => {
-      queueClock += dt;
-      const h = Prototype.game.hero;
-      h.cd = h.cd.map(x => Math.max(0, x - dt));
-      h.chargedCd = h.chargedCd.map(x => Math.max(0, x - dt));
-      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      Prototype.updateHUD();
-    }, dt);
-    fs.mkdirSync(path.join(root,'test-artifacts'),{recursive:true});
+    const step = (dt) =>
+      page.evaluate(async (dt) => {
+        queueClock += dt;
+        const h = Prototype.game.hero;
+        h.cd = h.cd.map((x) => Math.max(0, x - dt));
+        h.chargedCd = h.chargedCd.map((x) => Math.max(0, x - dt));
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        Prototype.updateHUD();
+      }, dt);
+    fs.mkdirSync(path.join(root, 'test-artifacts'), { recursive: true });
     // Normal is immediate even during independent Charged recovery.
     await reset('mage', 0);
-    await page.evaluate(() => { Prototype.game.hero.chargedCd[1] = 3; Prototype.updateHUD(); });
+    await page.evaluate(() => {
+      Prototype.game.hero.chargedCd[1] = 3;
+      Prototype.updateHUD();
+    });
     assert.equal((await state()).charged, '3.0s');
     await tap();
-    assert.deepEqual((await state()).casts.map(c=>c.charged), [false]);
+    assert.deepEqual(
+      (await state()).casts.map((c) => c.charged),
+      [false],
+    );
     assert.equal((await state()).charged, '3.0s');
 
     // Charged can begin immediately despite Normal recovery. No gesture delay.
     await reset('mage', 0);
-    await page.evaluate(() => { Prototype.game.hero.cd[1] = 3; Prototype.updateHUD(); });
+    await page.evaluate(() => {
+      Prototype.game.hero.cd[1] = 3;
+      Prototype.updateHUD();
+    });
     await tap(2, true);
     assert.equal((await state()).charge.state, 'charging');
     assert.equal((await state()).charged, '0%');
@@ -199,35 +210,53 @@ const server = http.createServer((req, res) => {
     await step(0.64);
     assert.equal((await state()).casts.length, 0);
     await step(0.02);
-    assert.deepEqual((await state()).casts.map(c=>c.charged), [true]);
+    assert.deepEqual(
+      (await state()).casts.map((c) => c.charged),
+      [true],
+    );
 
     // Opposite forms are explicit, independently displayed and ordered per slot.
     await reset('mage', 1);
     await tap(2, true);
     await tap(2);
-    assert.deepEqual((await state()).queue.map(q=>q.charged), [true,false]);
+    assert.deepEqual(
+      (await state()).queue.map((q) => q.charged),
+      [true, false],
+    );
     assert.equal((await state()).normalForm, 'normal');
     assert.equal((await state()).chargedForm, 'charged');
     await step(1);
     await step(0.66);
     await step(0.02);
-    assert.deepEqual((await state()).casts.map(c=>c.charged), [true,false]);
+    assert.deepEqual(
+      (await state()).casts.map((c) => c.charged),
+      [true, false],
+    );
 
     // A sustained touch to the normal button never upgrades it to Charged.
     await reset('mage', 1);
     const box = await page.locator('#skill-2').boundingBox();
     const cdp = await page.context().newCDPSession(page);
-    await cdp.send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2,id:7}]});
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 7 }],
+    });
     await step(0.7);
-    await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
-    assert.deepEqual((await state()).queue.map(q=>q.charged), [false]);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    assert.deepEqual(
+      (await state()).queue.map((q) => q.charged),
+      [false],
+    );
     await step(0.31);
-    assert.deepEqual((await state()).casts.map(c=>c.charged), [false]);
+    assert.deepEqual(
+      (await state()).casts.map((c) => c.charged),
+      [false],
+    );
     await cdp.detach();
 
     // Even a hit before the old selection threshold can interrupt phone preparation.
     await reset('mage', 0);
-    await tap(2,true);
+    await tap(2, true);
     await step(0.1);
     await page.evaluate(() => {
       const g = Prototype.game;
@@ -239,49 +268,141 @@ const server = http.createServer((req, res) => {
     await step(1);
     assert.equal((await state()).casts.length, 0);
 
+    // Every learned slot is independently addressable on the two rows.
+    for (let slot = 1; slot <= 8; slot++) {
+      for (const charged of [false, true]) {
+        await reset('ranger', 1, slot);
+        await tap(slot, charged);
+        assert.deepEqual(
+          (await state()).queue.map((q) => [q.slot, q.charged]),
+          [[slot, charged]],
+        );
+        await step(1);
+        if (charged) {
+          const time = await page.evaluate(
+            (slot) => Prototype.game.skillPreparationTime(slot),
+            slot,
+          );
+          await step(time + 0.02);
+        }
+        assert.deepEqual(
+          (await state()).casts.map((c) => [c.slot, c.charged]),
+          [[slot, charged]],
+        );
+      }
+    }
+
+    // Shared recovery is not converted into independent recovery by the UI.
+    await reset('paladin', 0, 2);
+    await tap(2, true);
+    await step(0.66);
+    assert(
+      await page.evaluate(
+        () =>
+          Prototype.game.skillFormWait(2, false) > 0 && Prototype.game.skillFormWait(2, true) > 0,
+      ),
+    );
+
+    // Both forms are concealed by rank and remain at their corresponding slot.
+    await reset('mage', 0);
+    await page.evaluate(() => {
+      Prototype.game.hero.skills = [1, 0, 0, 0, 0, 0, 0, 0];
+      Prototype.updateHUD();
+    });
+    assert(await page.locator('#skill-2').isHidden());
+    assert(await page.locator('#charged-skill-2').isHidden());
+
     // Shared cooldown relationships, advanced skill timing, and row geometry.
-    for (const cls of ['paladin','mage','ranger','rogue']) {
-      await reset(cls,0,8);
+    for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
+      await reset(cls, 0, 8);
       const timing = await page.evaluate(() => Prototype.game.skillPreparationTime(8));
-      await tap(8,true);
+      await tap(8, true);
       await step(timing - 0.01);
       assert.equal((await state()).casts.length, 0, cls);
       await step(0.02);
-      assert.deepEqual((await state()).casts.map(c=>c.charged), [true], cls);
+      assert.deepEqual(
+        (await state()).casts.map((c) => c.charged),
+        [true],
+        cls,
+      );
     }
-    await reset('mage',0);
-    for (const size of [{width:844,height:390},{width:375,height:800}]) {
+    await reset('mage', 0);
+    for (const size of [
+      { width: 844, height: 390 },
+      { width: 375, height: 800 },
+    ]) {
       await page.setViewportSize(size);
-      for (const layout of ['right-hand','left-hand']) {
-        await page.evaluate(layout => { document.body.dataset.phoneLayout = layout; Prototype.updateHUD(); }, layout);
+      for (const layout of ['right-hand', 'left-hand']) {
+        await page.evaluate((layout) => {
+          document.body.dataset.phoneLayout = layout;
+          Prototype.updateHUD();
+        }, layout);
         const bounds = await page.evaluate(() => {
-          return Array.from({length:8},(_,i)=>{
-            const a=document.getElementById('skill-'+(i+1)).getBoundingClientRect();
-            const b=document.getElementById('charged-skill-'+(i+1)).getBoundingClientRect();
-            return {x:a.x,y:a.y,w:a.width,h:a.height,cx:b.x,cy:b.y,cw:b.width,ch:b.height};
+          return Array.from({ length: 8 }, (_, i) => {
+            const a = document.getElementById('skill-' + (i + 1)).getBoundingClientRect();
+            const b = document.getElementById('charged-skill-' + (i + 1)).getBoundingClientRect();
+            return {
+              x: a.x,
+              y: a.y,
+              w: a.width,
+              h: a.height,
+              cx: b.x,
+              cy: b.y,
+              cw: b.width,
+              ch: b.height,
+            };
           });
         });
         for (const b of bounds) {
-          assert(b.cy+b.ch <= b.y+1 && Math.abs(b.cx-b.x)<1, JSON.stringify(b));
-          assert(b.x>=0 && b.x+b.w<=size.width && b.y+b.h<=size.height && b.w>=39 && b.h>=40, JSON.stringify(b));
+          assert(b.cy + b.ch <= b.y + 1 && Math.abs(b.cx - b.x) < 1, JSON.stringify(b));
+          assert(
+            b.x >= 0 &&
+              b.x + b.w <= size.width &&
+              b.y + b.h <= size.height &&
+              b.w >= 39 &&
+              b.h >= 40,
+            JSON.stringify(b),
+          );
         }
-        await page.screenshot({path:path.join(root,'test-artifacts','phone-skill-'+size.width+'-'+layout+'.png')});
+        await page.screenshot({
+          path: path.join(
+            root,
+            'test-artifacts',
+            'phone-skill-' + size.width + '-' + layout + '.png',
+          ),
+        });
       }
     }
+    await page.locator('#menu-button').click();
+    await page.getByRole('button', { name: /^Settings/ }).click();
+    await page.getByRole('button', { name: /^Language/ }).click();
+    await page.getByRole('button', { name: /^Español/ }).click();
+    await page.evaluate(() => Prototype.closeMenu());
+    await reset('mage', 0);
+    assert((await page.locator('#charged-skill-2').getAttribute('aria-label')).includes('Cargada'));
+    assert((await page.locator('#skill-2').getAttribute('aria-label')).includes('Normal'));
     await page.evaluate(() => Prototype.platform.select('desktop'));
     assert.equal(await page.locator('#charged-skill-1').count(), 0);
-    await reset('mage',0);
+    await reset('mage', 0);
     await page.keyboard.down('k');
     await step(0.36);
     await page.keyboard.up('k');
-    await step(0.30);
-    assert.deepEqual((await state()).casts.map(c=>c.charged), [true]);
+    await step(0.3);
+    assert.deepEqual(
+      (await state()).casts.map((c) => c.charged),
+      [true],
+    );
     await page.evaluate(() => Prototype.platform.select('phone'));
     assert.equal(await page.locator('#charged-skill-1').count(), 1);
     assert.deepEqual(errors, []);
-    console.log('PASS explicit phone forms: immediate input, full charge preparation, mixed order, interruption, four classes, portrait/landscape and desktop gesture.');
+    console.log(
+      'PASS explicit phone forms: immediate input, full charge preparation, mixed order, interruption, four classes, portrait/landscape and desktop gesture.',
+    );
   } finally {
     if (browser) await browser.close();
     server.close();
   }
-})().catch(e=>{console.error(e);process.exitCode=1;});
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

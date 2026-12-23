@@ -225,7 +225,9 @@ for (const language of ['en', 'es']) {
     firstSkill.onpointerdown(press);
     assert(has(g, 'manualInput'), 'actual first contact remembered');
     assert(!skill.classList.contains('npe-highlight'), 'first contact removes the highlight');
-    step(charged ? 1 : 0.05);
+    if (charged) {
+      for (let i = 0; i < 40 && !g.hero.order; i++) step();
+    }
     assert.equal(g.hero.order?.type, 'skill-approach', cls + ' first input approaches without a prior target lock');
     assert.equal(g.hero.order.id, a.id, 'nearest eligible visible foe selected');
     assert.equal(g.hero.order.charged, charged);

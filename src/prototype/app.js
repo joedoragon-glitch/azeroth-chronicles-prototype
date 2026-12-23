@@ -10428,16 +10428,31 @@
       updateHUD();
       return cast;
     }
-    const pending = queuedCharges.has(slot) || !!(charge && (!charge.autoRelease || charge.started !== null));
-    const waiting = !game.skillReady(slot, charged) ||
-      (charged && game.partyChargeRecovery(game.hero) > 0) || heroCannotAct({slot, charged});
+    const pending =
+      queuedCharges.has(slot) || !!(charge && (!charge.autoRelease || charge.started !== null));
+    const waiting =
+      !game.skillReady(slot, charged) ||
+      (charged && game.partyChargeRecovery(game.hero) > 0) ||
+      heroCannotAct({ slot, charged });
     const queued = pending || waiting;
     const request = {
-      slot, charged, source: 'phone', pointerId: null, input: null, explicitForm: true,
-      queued, autoRelease: queued, started: null, targetId: null,
-      campaign: game, unit: game.hero, zone: game.zoneId,
-      deaths: game.s.statistics.deaths, pressedAt: game.partyChargeNow(),
-      travelRevision, incidentalAim: !game.selectedHeroTarget(),
+      slot,
+      charged,
+      source: 'phone',
+      pointerId: null,
+      input: null,
+      explicitForm: true,
+      queued,
+      autoRelease: queued,
+      started: null,
+      targetId: null,
+      campaign: game,
+      unit: game.hero,
+      zone: game.zoneId,
+      deaths: game.s.statistics.deaths,
+      pressedAt: game.partyChargeNow(),
+      travelRevision,
+      incidentalAim: !game.selectedHeroTarget(),
     };
     if (queued) {
       request.waitedNormal = !charged && (pending || waiting);
@@ -10445,7 +10460,11 @@
       request.targetId = chargeTarget(slot, null, charged)?.id ?? null;
       request.source = 'queued';
       if (!appendHeroRequest(request)) {
-        status(language === 'es' ? 'Cola llena (16). Entrada rechazada.' : 'Queue full (16). Input rejected.');
+        status(
+          language === 'es'
+            ? 'Cola llena (16). Entrada rechazada.'
+            : 'Queue full (16). Input rejected.',
+        );
         return false;
       }
       creditQueuedLesson(request);
@@ -10783,10 +10802,17 @@
     };
     // Keyboard/accessibility activation has no pointer contact; avoid double
     // activation from the click synthesized after a physical touch.
-    button.onpointercancel = () => { pointerActivation = false; };
-    button.onkeydown = () => { pointerActivation = false; };
+    button.onpointercancel = () => {
+      pointerActivation = false;
+    };
+    button.onkeydown = () => {
+      pointerActivation = false;
+    };
     button.onclick = (e) => {
-      const physical = pointerActivation || e.detail !== 0 || !!e.pointerType ||
+      const physical =
+        pointerActivation ||
+        e.detail !== 0 ||
+        !!e.pointerType ||
         !!e.sourceCapabilities?.firesTouchEvents;
       pointerActivation = false;
       if (physical) return;
@@ -10796,57 +10822,59 @@
   }
   function buildSkillButtons() {
     const host = $('skills');
-    const append = el => $('quick-items') && host.contains?.($('quick-items')) ? host.insertBefore(el, $('quick-items')) : host.append(el);
+    const quick = manaEnabled ? $('quick-items') : null;
+    const append = (el) =>
+      quick && host.contains?.(quick) ? host.insertBefore(el, quick) : host.append(el);
     for (let i = 0; i < 8; i++) {
-    const slot = i + 1,
-      b = document.createElement('button');
-    b.id = 'skill-' + slot;
-    b.setAttribute('aria-label', 'Skill ' + slot + ' ' + skillLabel(slot));
-    b.innerHTML = icons[i] + '<small>' + skillKeys()[i] + '</small>';
-    if (platform.mode === 'phone') {
-      b.dataset.skillForm = 'normal';
-      b.style.gridColumn = slot;
-      b.style.gridRow = 2;
-      bindPhoneSkill(b, slot, false);
-      const charged = document.createElement('button');
-      charged.id = 'charged-skill-' + slot;
-      charged.dataset.skillForm = 'charged';
-      charged.style.gridColumn = slot;
-      charged.style.gridRow = 1;
-      charged.innerHTML = icons[i] + '<small></small>';
-      bindPhoneSkill(charged, slot, true);
-      append(charged);
-    } else if (chargeableSlots.has(slot)) {
-      b.onclick = (e) => {
-        e?.preventDefault?.();
-        if (activePlay() && (!canChargeSlot(slot) || (e?.isTrusted && e.detail === 0)))
-          npeManualCast(slot);
-      };
-      b.onpointerdown = (e) => {
-        if (e?.button > 0) return;
-        e?.preventDefault?.();
-        audio.unlock();
-        if (beginCharge(slot, 'pointer', e?.pointerId ?? null)) b.setPointerCapture?.(e.pointerId);
-      };
-      b.onpointerup = (e) => {
-        if (e?.button > 0) return;
-        releaseCharge(slot, 'pointer', false, e?.pointerId ?? null);
-      };
-      b.onpointercancel = b.onlostpointercapture = (e) => {
-        cancelQueuedInput(slot, 'pointer', e?.pointerId ?? null);
-        if (
-          charge?.source === 'pointer' &&
-          (charge.pointerId === null || charge.pointerId === e?.pointerId)
-        )
-          cancelCharge();
-      };
-    } else
-      b.onclick = (e) => {
-        audio.unlock();
-        if (activePlay()) game.cast(slot);
-      };
-    append(b);
-  }
+      const slot = i + 1,
+        b = document.createElement('button');
+      b.id = 'skill-' + slot;
+      b.setAttribute('aria-label', 'Skill ' + slot + ' ' + skillLabel(slot));
+      b.innerHTML = icons[i] + '<small>' + skillKeys()[i] + '</small>';
+      if (platform.mode === 'phone') {
+        b.dataset.skillForm = 'normal';
+        b.style.gridColumn = slot;
+        b.style.gridRow = 2;
+        bindPhoneSkill(b, slot, false);
+        const charged = document.createElement('button');
+        charged.id = 'charged-skill-' + slot;
+        charged.dataset.skillForm = 'charged';
+        charged.style.gridColumn = slot;
+        charged.style.gridRow = 1;
+        charged.innerHTML = icons[i] + '<small></small>';
+        bindPhoneSkill(charged, slot, true);
+        append(charged);
+      } else if (chargeableSlots.has(slot)) {
+        b.onclick = (e) => {
+          e?.preventDefault?.();
+          if (activePlay() && (!canChargeSlot(slot) || (e?.isTrusted && e.detail === 0)))
+            npeManualCast(slot);
+        };
+        b.onpointerdown = (e) => {
+          if (e?.button > 0) return;
+          e?.preventDefault?.();
+          audio.unlock();
+          if (beginCharge(slot, 'pointer', e?.pointerId ?? null)) b.setPointerCapture?.(e.pointerId);
+        };
+        b.onpointerup = (e) => {
+          if (e?.button > 0) return;
+          releaseCharge(slot, 'pointer', false, e?.pointerId ?? null);
+        };
+        b.onpointercancel = b.onlostpointercapture = (e) => {
+          cancelQueuedInput(slot, 'pointer', e?.pointerId ?? null);
+          if (
+            charge?.source === 'pointer' &&
+            (charge.pointerId === null || charge.pointerId === e?.pointerId)
+          )
+            cancelCharge();
+        };
+      } else
+        b.onclick = (e) => {
+          audio.unlock();
+          if (activePlay()) game.cast(slot);
+        };
+      append(b);
+    }
   }
   buildSkillButtons();
   function useRangerSupport(type) {
@@ -11849,69 +11877,128 @@
     }
   }
   function updatePhoneSkill(slot, charged) {
-    const h = game.hero, i = slot - 1, rank = h.skills[i],
+    const h = game.hero,
+      i = slot - 1,
+      rank = h.skills[i],
       b = $(charged ? 'charged-skill-' + slot : 'skill-' + slot);
     const forms = queuedCharges.forSlot(slot);
     for (const r of forms) syncQueuedInput(r);
-    const backlog = forms.filter(r => r.charged === charged),
+    const backlog = forms.filter((r) => r.charged === charged),
       cast = charged && charge?.slot === slot ? visibleChargePresentation() : null,
       wait = game.skillFormWait(slot, charged),
       recovery = charged ? game.partyChargeRecovery(h) : 0,
       remaining = Math.max(wait, recovery),
       isReady = !!rank && game.skillReady(slot, charged) && recovery <= 0 && !cast && !backlog.length,
-      form = language === 'es' ? (charged ? 'Cargada' : 'Normal') : (charged ? 'Charged' : 'Normal');
+      form = language === 'es' ? (charged ? 'Cargada' : 'Normal') : charged ? 'Charged' : 'Normal';
+    b.disabled = false;
     b.classList.toggle('locked', !rank);
     b.classList.toggle('charging', !!cast);
     b.classList.toggle('skill-ready', isReady);
     b.classList.toggle('skill-queued', backlog.length > 0);
     b.dataset.queuedForm = backlog.length ? (charged ? 'charged' : 'normal') : '';
-    b.dataset.queue = backlog.map(r => r.charged ? 'charged' : 'normal').join(',');
-    const label = {
-      paladin: { 2: 'SUN', 3: 'SHLD', 4: 'JUDGE' },
-      mage: { 2: 'FROST', 3: 'STOP', 4: 'ARC' },
-      ranger: { 2: 'PIN', 3: 'HEAL', 4: 'HASTE' },
-    }[h.class]?.[slot] || icons[i];
-    const profile = PrototypeHeroPresentation.profile({ class: h.class, slot, charged,
-      water: h.class === 'mage' && slot === 7 && !!game.activeWaterball?.() });
+    b.dataset.queue = backlog.map((r) => (r.charged ? 'charged' : 'normal')).join(',');
+    const label =
+      {
+        paladin: { 2: 'SUN', 3: 'SHLD', 4: 'JUDGE' },
+        mage: { 2: 'FROST', 3: 'STOP', 4: 'ARC' },
+        ranger: { 2: 'PIN', 3: 'HEAL', 4: 'HASTE' },
+      }[h.class]?.[slot] || icons[i];
+    const profile = PrototypeHeroPresentation.profile({
+      class: h.class,
+      slot,
+      charged,
+      water: h.class === 'mage' && slot === 7 && !!game.activeWaterball?.(),
+    });
     // Names come from the existing presentation catalog; avoid a competing
     // set of skill names when a class is rebalanced.
-    const chargedLabel = {
-      'Radiant Cross': 'CROSS', 'Holy Cleave': 'CLEAVE', 'Shield Bash': 'BASH',
-      'Grand Judgment': 'GRAND', 'Consecrated Wave': 'WAVE', 'Vanguard Impact': 'IMPACT',
-      'Oath Strike': 'OATH', 'Last Bastion': 'BASTION', 'Wide Arcane Beam': 'WIDE',
-      'Frost Burst': 'BURST', 'Silence Field': 'SILENCE', 'Arcane Rupture': 'RUPTURE',
-      'Force Wave': 'WAVE', 'Arcane Compression': 'COMP.', 'Arcane Chainstorm': 'STORM',
-      'Abyssal Torrent': 'TORRENT', 'Arcane Cataclysm': 'CATAC.',
-      'Hawk Interception': 'HAWK', 'Pinning Volley': 'VOLLEY', 'Party Heal': 'PARTY',
-      'Companion Rally': 'RALLY', 'Arrow Rain': 'RAIN', 'Repelling Volley': 'REPEL',
-      'Charged Piercing Arrow': 'PIERCE', 'Grand Hunt': 'HUNT',
-      'Raise a Racket': 'RACKET', "Can't Dance": 'DANCE', 'Shut the Band Up': 'HUSH',
-      'Rotten Chorus': 'CHORUS', 'Briar Boogie': 'BRIAR', 'Time Out': 'TIME',
-      'Panic Party': 'PANIC', 'Last Laugh': 'LAUGH',
-    }[profile?.name] || profile?.name?.split(' ').at(-1).slice(0, 6).toUpperCase() || label;
+    const chargedLabel =
+      {
+        'Radiant Cross': 'CROSS',
+        'Holy Cleave': 'CLEAVE',
+        'Shield Bash': 'BASH',
+        'Grand Judgment': 'GRAND',
+        'Consecrated Wave': 'WAVE',
+        'Vanguard Impact': 'IMPACT',
+        'Oath Strike': 'OATH',
+        'Last Bastion': 'BASTION',
+        'Wide Arcane Beam': 'WIDE',
+        'Frost Burst': 'BURST',
+        'Silence Field': 'SILENCE',
+        'Arcane Rupture': 'RUPTURE',
+        'Force Wave': 'WAVE',
+        'Arcane Compression': 'COMP.',
+        'Arcane Chainstorm': 'STORM',
+        'Abyssal Torrent': 'TORRENT',
+        'Arcane Cataclysm': 'CATAC.',
+        'Hawk Interception': 'HAWK',
+        'Pinning Volley': 'VOLLEY',
+        'Party Heal': 'PARTY',
+        'Companion Rally': 'RALLY',
+        'Arrow Rain': 'RAIN',
+        'Repelling Volley': 'REPEL',
+        'Charged Piercing Arrow': 'PIERCE',
+        'Grand Hunt': 'HUNT',
+        'Raise a Racket': 'RACKET',
+        "Can't Dance": 'DANCE',
+        'Shut the Band Up': 'HUSH',
+        'Rotten Chorus': 'CHORUS',
+        'Briar Boogie': 'BRIAR',
+        'Time Out': 'TIME',
+        'Panic Party': 'PANIC',
+        'Last Laugh': 'LAUGH',
+      }[profile?.name] ||
+      profile?.name?.split(' ').at(-1).slice(0, 6).toUpperCase() ||
+      label;
     b.firstChild.textContent = charged ? chargedLabel : label;
     const card = game.skillRevealed(slot) ? PrototypeSkillReference.card(game, slot) : null;
-    const title = (language === 'es' ? 'Habilidad ' : 'Skill ') + slot + ' · ' + form +
-      (card ? ' · ' + tr(profile?.name || card.name) + ' · ' + tr(charged ? card.charge : card.tap) : '') +
-      (charged ? ' · ' + (language === 'es' ? 'Preparación ' : 'Preparation ') + game.skillPreparationTime(slot).toFixed(2) + 's' : '') +
+    const title =
+      (language === 'es' ? 'Habilidad ' : 'Skill ') +
+      slot +
+      ' · ' +
+      form +
+      (card
+        ? ' · ' + tr(profile?.name || card.name) + ' · ' + tr(charged ? card.charge : card.tap)
+        : '') +
+      (charged
+        ? ' · ' +
+          (language === 'es' ? 'Preparación ' : 'Preparation ') +
+          game.skillPreparationTime(slot).toFixed(2) +
+          's'
+        : '') +
       (remaining > 0 ? ' · ' + cooldownText(remaining) + 's' : '') +
       (backlog.length ? ' · ' + backlog.length + (language === 'es' ? ' en cola' : ' queued') : '');
     b.title = title;
     b.setAttribute('aria-label', title);
-    const short = (en, es) => language === 'es' ? es : en;
+    const short = (en, es) => (language === 'es' ? es : en);
     b.querySelector('small').textContent = cast
-      ? cast.state === 'charging' ? Math.min(99, Math.round(cast.progress * 100)) + '%'
-        : cast.state === 'interrupted' ? short('BROKEN', 'INTERR.')
-        : cast.state === 'no-target' ? short('TARGET', 'OBJ.')
-        : cast.state === 'no-allies' ? short('ALLIES', 'ALIADOS')
-        : cast.state === 'no-heal' ? short('NO HEAL', 'SIN CURA')
-        : cast.state === 'need-mp' ? short('NEED MP', 'SIN PM')
-        : '100%'
-      : backlog.length ? 'Q' + backlog.length + (backlog[0].waitingForTarget ? ' ' + short('TARGET', 'OBJ.') :
-        remaining > 0 ? ' ' + cooldownText(remaining) + 's' : '')
-      : !charged && slot === 3 && h.class === 'paladin' && h.shieldStance > 0
-        ? cooldownText(h.shieldStance) + 's'
-        : remaining > 0 ? cooldownText(remaining) + 's' : charged ? short('CHG', 'CARG.') : '';
+      ? cast.state === 'charging'
+        ? Math.min(99, Math.round(cast.progress * 100)) + '%'
+        : cast.state === 'interrupted'
+          ? short('BROKEN', 'INTERR.')
+          : cast.state === 'no-target'
+            ? short('TARGET', 'OBJ.')
+            : cast.state === 'no-allies'
+              ? short('ALLIES', 'ALIADOS')
+              : cast.state === 'no-heal'
+                ? short('NO HEAL', 'SIN CURA')
+                : cast.state === 'need-mp'
+                  ? short('NEED MP', 'SIN PM')
+                  : '100%'
+      : backlog.length
+        ? 'Q' +
+          backlog.length +
+          (backlog[0].waitingForTarget
+            ? ' ' + short('TARGET', 'OBJ.')
+            : remaining > 0
+              ? ' ' + cooldownText(remaining) + 's'
+              : '')
+        : !charged && slot === 3 && h.class === 'paladin' && h.shieldStance > 0
+          ? cooldownText(h.shieldStance) + 's'
+          : remaining > 0
+            ? cooldownText(remaining) + 's'
+            : charged
+              ? short('CHG', 'CARG.')
+              : '';
   }
   function updateHUD() {
     if (navigationGuide && navigationGuide.campaign !== game) navigationGuide = null;
