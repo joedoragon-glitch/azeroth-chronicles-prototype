@@ -484,7 +484,7 @@ console.log('PASS capped party Dizzy, six-stack enemy Dizzy, legacy readiness, e
   const crit = { criticalExecution: { critical: true } };
   assert(g.damage(e, 20, 'hero', crit));
   assert(g.hitParty(h, 20, 0, e.id, true, crit));
-  close(g.targetHp(e), before - 20, 'critical hero damage');
+  close(g.targetHp(e), before - (20 - 7 * 0.35), 'critical bypasses Slow and retains Goblin armor');
   close(g.targetHp(h), health - 20, 'critical monster damage');
   for (const source of [{ type: 'boss' }, { captain: true }, { roomCaptain: true }, { form: 'ringleader' }])
     assert(g.applyHostileControl(h, 1, source));

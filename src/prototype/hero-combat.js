@@ -1705,7 +1705,7 @@
         for (const effect of effects) {
           if (e.hp <= 0) break;
           if (effect.until <= this.s.time - dt || !(effect.remaining > 0)) continue;
-          const live = Math.max(0.01, effect.until - (this.s.time - dt)),
+          const live = effect.until - (this.s.time - dt),
             amount = Math.min(effect.remaining,
               effect.remaining * Math.min(dt, live) / live);
           if (!(amount > 0)) continue;

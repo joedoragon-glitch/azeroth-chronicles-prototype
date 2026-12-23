@@ -5842,6 +5842,62 @@
       darklord: { species: 'crownguard', ranged: true },
     },
   };
+  // Superior ranks contribute once each. Attack and armor share a percentage.
+  const enemyLeaderAura = Object.freeze([
+    Object.freeze({ radius: 400, powerPercent: 8, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
+    Object.freeze({ radius: 600, powerPercent: 13, criticalChancePoints: 10, basicFrequencyPercent: 10 }),
+    Object.freeze({ radius: 600, powerPercent: 17, criticalChancePoints: 10, basicFrequencyPercent: 15 }),
+    Object.freeze({ radius: 800, powerPercent: 20, criticalChancePoints: 10, basicFrequencyPercent: 20 }),
+  ]);
+  // #951 armor audit. Entries are keyed by combat identity, never localized
+  // names, mutable HP, displayed levels, ancestry, or the order of a spawn.
+  const enemyArmor = {
+    // Melee and ranged pairs, ordinary first and then Ringleader.
+    regular: {
+      goblin: [7, 5, 12, 11], skeleton: [10, 8, 13, 12],
+      mireling: [11, 7, 16, 14], reedbeast: [12, 7, 18, 15],
+      wolf: [12, 12, 14, 14], ogre: [21, 15, 33, 31],
+      orc: [30, 17, 44, 38], archer: [11, 11, 23, 23],
+      ashbeast: [43, 26, 60, 51], crownguard: [37, 32, 62, 62],
+      wraith: [15, 15, 31, 31], stalker: [31, 31, 45, 45],
+    },
+    guardian: {
+      goblin: [8, 6, 13, 12], skeleton: [11, 9, 14, 13],
+      mireling: [14, 10, 26, 19], reedbeast: [11, 11, 22, 22],
+      wolf: [15, 15, 29, 29], ogre: [26, 24, 51, 46],
+      orc: [36, 27, 69, 36], archer: [19, 19, 36, 36],
+      ashbeast: [53, 44, 102, 85], crownguard: [63, 54, 121, 104],
+    },
+    // Called by an ordinary Ringleader. Third value is a ranged backup
+    // from a melee caller when its stats differ from a ranged caller.
+    backup: {
+      goblin: [8, 6], skeleton: [11, 9], mireling: [12, 8], reedbeast: [13, 8, 9],
+      wolf: [13, 14], ogre: [22, 16, 19], orc: [31, 18, 23], archer: [12, 12],
+      ashbeast: [44, 27, 36], crownguard: [38, 33, 63], wraith: [16, 16], stalker: [32, 32],
+    },
+    captain: {
+      'supply-vale': 16, 'supply-march': 20, 'supply-highlands': 37,
+      'frontier-overseer': 58, 'supply-crown': 76,
+    },
+    // Normal boss, TRUE boss, normal summon, TRUE summon, TRUE summoned Ringleader.
+    boss: {
+      thorn: [18, 20, 7, 9, 11], crypt: [17, 20, 10, 13, 16],
+      mire: [26, 33, 8, 13, 18], archive: [34, 42, 6, 10, 13],
+      ridge: [47, 57, 6, 9, 13], mine: [58, 72, 14, 21, 30],
+      warlord: [72, 86, 16, 24, 34], abyss: [88, 109, 17, 26, 36],
+      citadel: [115, 142, 23, 35, 49], cindermaw: [101, 126, 22, 33, 46],
+      darklord: [138, 170, 24, 36, 51],
+    },
+    // Level 18 benchmark. The armor schedule is independent of rematch HP scaling.
+    awakened: {
+      crypt:   { boss: 150, guards: [74, 64, 143, 122], summons: [56, 108] },
+      archive: { boss: 158, guards: [78, 67, 151, 129], summons: [51, 97] },
+      mine:    { boss: 166, guards: [82, 71, 158, 135], summons: [62, 119] },
+      abyss:   { boss: 174, guards: [86, 74, 166, 142], summons: [65, 125] },
+      citadel: { boss: 182, guards: [89, 77, 173, 148], summons: [62, 111] },
+    },
+    broodling: [22, 18],
+  };
   const ringleaderScaling = {
     hp: 2.5,
     damage: 1.5,
@@ -7332,51 +7388,51 @@
         goblin: {
           // The starting Rogue has no inherited company bonuses in Greenwood.
           // Modest native HP/power improves early boss contribution.
-          melee: { hp: 112, damage: 12, armor: 3, speed: 1.14, reach: 65 },
-          ranged: { hp: 100, damage: 13, armor: 2, speed: 1.1, interval: 1.03, reach: 240, retreat: 120, style: 'stone', shotSpeed: 816 },
+          melee: { hp: 112, damage: 12, armor: 4, trainedArmor: 7, speed: 1.14, reach: 65 },
+          ranged: { hp: 100, damage: 13, armor: 3, trainedArmor: 7, speed: 1.1, interval: 1.03, reach: 240, retreat: 120, style: 'stone', shotSpeed: 816 },
         },
         skeleton: {
-          melee: { hp: 126, damage: 14, armor: 5, speed: 0.98, reach: 70 },
-          ranged: { hp: 114, damage: 14, armor: 4, speed: 1, interval: 1, reach: 290, retreat: 155, style: 'arrow', shotSpeed: 850 },
+          melee: { hp: 126, damage: 14, armor: 5, trainedArmor: 7, speed: 0.98, reach: 70 },
+          ranged: { hp: 114, damage: 14, armor: 4, trainedArmor: 6, speed: 1, interval: 1, reach: 290, retreat: 155, style: 'arrow', shotSpeed: 850 },
         },
         mireling: {
-          melee: { hp: 122, damage: 12, armor: 6, speed: 0.95, reach: 72 },
-          ranged: { hp: 110, damage: 12, armor: 4, speed: 0.97, interval: 1.08, reach: 230, retreat: 105, style: 'spit', shotSpeed: 660 },
+          melee: { hp: 122, damage: 12, armor: 6, trainedArmor: 9, speed: 0.95, reach: 72 },
+          ranged: { hp: 110, damage: 12, armor: 4, trainedArmor: 8, speed: 0.97, interval: 1.08, reach: 230, retreat: 105, style: 'spit', shotSpeed: 660 },
         },
         reedbeast: {
-          melee: { hp: 138, damage: 13, armor: 7, speed: 0.93, reach: 74 },
-          ranged: { hp: 118, damage: 13, armor: 5, speed: 0.96, interval: 1.1, reach: 250, retreat: 125, style: 'spit', shotSpeed: 650 },
+          melee: { hp: 138, damage: 13, armor: 7, trainedArmor: 11, speed: 0.93, reach: 74 },
+          ranged: { hp: 118, damage: 13, armor: 5, trainedArmor: 11, speed: 0.96, interval: 1.1, reach: 250, retreat: 125, style: 'spit', shotSpeed: 650 },
         },
         wolf: {
-          melee: { hp: 112, damage: 15, armor: 4, speed: 1.2, reach: 68 },
+          melee: { hp: 112, damage: 15, armor: 4, trainedArmor: 5, speed: 1.2, reach: 68 },
         },
         ogre: {
-          melee: { hp: 176, damage: 19, armor: 10, speed: 0.8, reach: 86 },
-          ranged: { hp: 152, damage: 17, armor: 8, speed: 0.83, interval: 1.23, reach: 260, retreat: 115, style: 'stone', shotSpeed: 600 },
+          melee: { hp: 176, damage: 19, armor: 10, trainedArmor: 16, speed: 0.8, reach: 86 },
+          ranged: { hp: 152, damage: 17, armor: 8, trainedArmor: 17, speed: 0.83, interval: 1.23, reach: 260, retreat: 115, style: 'stone', shotSpeed: 600 },
         },
         orc: {
-          melee: { hp: 138, damage: 15, armor: 7, speed: 1.02, reach: 78 },
-          ranged: { hp: 122, damage: 15, armor: 5, speed: 1.04, interval: 1.06, reach: 260, retreat: 125, style: 'axe', shotSpeed: 630 },
+          melee: { hp: 138, damage: 15, armor: 7, trainedArmor: 11, speed: 1.02, reach: 78 },
+          ranged: { hp: 122, damage: 15, armor: 5, trainedArmor: 12, speed: 1.04, interval: 1.06, reach: 260, retreat: 125, style: 'axe', shotSpeed: 630 },
         },
         archer: {
           melee: { hp: 110, damage: 12, armor: 4, speed: 1.06, reach: 72 },
-          ranged: { hp: 104, damage: 14, armor: 3, speed: 1.08, interval: 0.94, reach: 280, retreat: 150, style: 'arrow', shotSpeed: 850 },
+          ranged: { hp: 104, damage: 14, armor: 3, trainedArmor: 7, speed: 1.08, interval: 0.94, reach: 280, retreat: 150, style: 'arrow', shotSpeed: 850 },
         },
         ashbeast: {
-          melee: { hp: 154, damage: 17, armor: 8, speed: 1.08, reach: 78 },
-          ranged: { hp: 134, damage: 16, armor: 6, speed: 1.04, interval: 1.16, reach: 270, retreat: 130, style: 'cinder', shotSpeed: 680 },
+          melee: { hp: 154, damage: 17, armor: 8, trainedArmor: 12, speed: 1.08, reach: 78 },
+          ranged: { hp: 134, damage: 16, armor: 6, trainedArmor: 12, speed: 1.04, interval: 1.16, reach: 270, retreat: 130, style: 'cinder', shotSpeed: 680 },
         },
         crownguard: {
-          melee: { hp: 148, damage: 16, armor: 9, speed: 0.99, reach: 78 },
-          ranged: { hp: 130, damage: 15, armor: 7, speed: 1, interval: 0.98, reach: 280, retreat: 150, style: 'arrow', shotSpeed: 850 },
+          melee: { hp: 148, damage: 16, armor: 9, trainedArmor: 16, speed: 0.99, reach: 78 },
+          ranged: { hp: 130, damage: 15, armor: 7, trainedArmor: 14, speed: 1, interval: 0.98, reach: 280, retreat: 150, style: 'arrow', shotSpeed: 850 },
         },
         // Night species join the friendly roster only through exact Rogue
         // Charm authorization; they are not added to the outdoor spawn pool.
         wraith: {
-          ranged: { hp: 108, damage: 13, armor: 4, speed: 1.05, interval: 1.1, reach: 225, retreat: 120, style: 'spectral', shotSpeed: 700 },
+          ranged: { hp: 108, damage: 13, armor: 4, trainedArmor: 9, speed: 1.05, interval: 1.1, reach: 225, retreat: 120, style: 'spectral', shotSpeed: 700 },
         },
         stalker: {
-          melee: { hp: 125, damage: 16, armor: 5, speed: 1.14, reach: 74 },
+          melee: { hp: 125, damage: 16, armor: 5, trainedArmor: 8, speed: 1.14, reach: 74 },
         },
       },
       hp: { soldier: 120, archer: 105, pet: 112 },
@@ -8039,6 +8095,8 @@
     summonScaling,
     trueBossSummons,
     ringleaderScaling,
+    enemyLeaderAura,
+    enemyArmor,
     nightEnemyCombat,
     roomCaptains,
     manaBalance,

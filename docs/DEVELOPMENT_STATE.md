@@ -1,6 +1,12 @@
 # Development state
 
-## 22 December 2026 — 1× world rendering · dev.330 release candidate
+## 23 December 2026 — Leader Aura and armor · dev.331 draft
+
+#951 integrates the [leadership and armor decisions](DECISIONS.md#leader-aura-and-armor--20-december-2026) from `35e552a4` on #987 at `bf6235f6`. Preserve 1× rendering and the #988 release workflow. Ranged basics still fire immediately. Leadership shortens the full recovery interval. Healing keeps independent single-target and area cooldowns. Mage and Rogue apply one shared Wither status. Each cast pays armor once against its uncapped damage budget. Skills retain their own application, duration and healing suppression.
+
+The earlier audit covered 549 spreadsheet rows. Local checks cover native leadership, armor, healer critical reservations, Charmed training, v4, Succession and Wither at 30, 60 and 120 FPS. Keep sustained survival and natural pacing open under #895. No merge or publication approval for #951.
+
+### 1× world rendering · dev.330 published through #987 at `bf6235f6`
 
 #987 caps full-quality world rendering at 1× on phone and desktop for Canvas and Pixi, including the combat overlay. Preserve lower preferences, Canvas adaptation, Pixi optimization and Arena limits. Joel accepted the orchard comparisons. Revisit if a major graphics overhaul or device evidence warrants it. Physical-device performance remains unverified.
 
@@ -24,7 +30,7 @@ Only the #981 delta from 5359b4db to a7b35f07 was recovered on published #985. #
 
 Keep current [combat decisions](DECISIONS.md), including #914 straight and landing contacts. A ready ranged enemy fires at the current position with no aiming delay. The former 0.35 seconds moves into recovery, preserving the 1.50 second base interval. Keep special warnings, healer priority, rolling HP and the current damage rules. No prediction, homing or new aimed skill. Playtest first-shot pressure separately.
 
-Keep #951 aura and armor changes for their own release and apply leadership speed to the complete recovered interval then.
+In #951 leadership scales the full post-shot recovery.
 
 ### Regional foundation · #971 merged at 71551b2a
 
@@ -54,7 +60,7 @@ Use the foundations on main. Preserve the [22 December decisions](DECISIONS.md) 
 
 ### Melee integration · 19 December 2026
 
-The original review hold ended with #965. #901 supplies 0.75-second non-hero melee basics, including Soldier, melee pets and Charmed melee. Hero and ranged baselines remain separate. Keep #951 Leader Aura and species tuning out of this candidate. The pet audit now measures target HP for mitigation and delivered damage, with visible wounds settled before level changes. All 189 local cases passed on the combination. These controlled cases do not establish encounter balance.
+The original review hold ended with #965. #901 supplies 0.75-second non-hero melee basics, including Soldier, melee pets and Charmed melee. Hero and ranged baselines remain separate. The #965 baseline excluded #951 and later species tuning. The pet audit now measures target HP for mitigation and delivered damage, with visible wounds settled before level changes. All 189 local cases passed on the combination. These controlled cases do not establish encounter balance.
 
 The integrated cadence test observes target HP at impact. Ordinary and captain attacks retain their timing under Slow and a noncritical follow-up is delayed under Dizzy. Native tests covered 22 boss contacts and Charmed companion combat and restoration. The PWA test at 80e42cb6 passed after an earlier undefined progress read during navigation. Capture gold in the ready document and assert its exact value. See the current PR run for final results.
 
@@ -136,7 +142,7 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Audio default dev.302 (PR #928, merged and published):** Owner-approved fresh/missing music preference changes from 100% to 35%; Master remains 33%, other defaults unchanged, explicit saved values preserved. Comparative audit #49452696181 and final dev.302 focused/default/title/PWA checks (#49510616772, #49510616781, #49510616793) passed. Merged at `ece55b0b4a3dedb091068231fa0e50178e3bdf43`; [exact-main focused validation and Pages #49513807820](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49513807820) succeeded. [Audio acceptance](AUDIO_PLAYBACK.md) preserves residual phone Highlands balance and physical listening as nonblocking follow-ups; do not repeat the expansive matrix absent a new relevant defect. Includes earlier published NPE, sound menu, Hawk and Ranger releases and documentation-only #935. v0.9.2 remains a future milestone.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.328` — #969 at `20293357` via [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51242158309). Public build.txt and the welcome screen were verified. Installed-device uptake remains unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.330` — #987 at `bf6235f6` via [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51247644431). Deployment succeeded. Installed-device uptake remains unverified.
 
 **Ranger procedural artwork dev.301 release (merged and published):** [PR #931](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/931) merged at `426cf216`; regular and crowned Ranger share the approved body, face, bow and equipment geometry. Native gallery, new-game menus, focused #49459073910, PWA #49459073861 and scene #49459073927 passed. Pixi #49459073831 passed 7/8; manual desktop Paladin switch timed out during software-WebGL regional preload, an unresolved acceptance gap with the same symptom previously documented in NPE. No new Ranger-specific functional or save blocker demonstrated; no renderer behavior, save format or combat changed. Owner authorized independent publication. Exact dev.301 main focused/build and Pages deployment passed in [exact-main focused validation and Pages #49509906317](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49509906317). The dedicated manual Pixi timing gap is not thereby certified fixed.
 
@@ -416,8 +422,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.330 -->
-**Current code/build version:** `0.9.1+snapshot.dev.330` — 1× world rendering.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.331 -->
+**Current code/build version:** `0.9.1+snapshot.dev.331` — Leader Aura and armor draft.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -443,10 +449,10 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.330 candidate** | #987 on #972. |
-| Build/cache version | **`0.9.1+snapshot.dev.330`** — pending publication | 1× world rendering. |
-| Focused automation | **Per revision** | See #987 and the main release workflow. |
-| GitHub Pages publication | **dev.329** | #972 at `789416b2` verified on Pages. |
+| Source | **dev.331 draft** | #951 on #987. |
+| Build/cache version | **`0.9.1+snapshot.dev.331`** — unpublished | Leader Aura and armor. |
+| Focused automation | **Per revision** | See #951 for local evidence. Gameplay CI is manual. |
+| GitHub Pages publication | **dev.330** | #987 at `bf6235f6` published on Pages. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
 | Renderer defect / remaining acceptance | **#841 unresolved; campaign-wide 20 FPS unverified** | [Highlands Pixi procedural-art exception and Canvas fallback](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-6719846749) is confirmed on a different dev.276 SHA, not certified repaired by Report (39). Keep the Canvas backup and recovery safeguards. |

@@ -1927,6 +1927,7 @@
       let captain = z.enemies.find((e) => e.roomCaptain);
       if (!captain) captain = z.enemies.find((e) => e.roomGuard && / captain$/i.test(e.name));
       if (!captain) return;
+      if (!captain.captain && !captain.roomCaptain) this.invalidateEnemyLeaderAuraFrame();
       captain.captain = true;
       captain.roomCaptain = true;
       captain.captainProfile = z.id;
@@ -1977,6 +1978,7 @@
         captain.pack = 'frontier-overseer';
         z.enemies.push(captain);
       }
+      if (!captain.captain && !captain.fieldCaptain) this.invalidateEnemyLeaderAuraFrame();
       captain.captain = true;
       captain.fieldCaptain = true;
       captain.meleeBalanceVersion = 1;
@@ -7817,9 +7819,10 @@
 
     releaseEnemyRangedBasic(e, target, nightTempo, elapsed = 0) {
       const angle = Math.atan2(target.y - e.y, target.x - e.x),
-        pace = R.rangedEnemyCombat;
+        pace = R.rangedEnemyCombat,
+        aura = this.enemyLeaderAuraBonuses(e);
       if (this.enemyRangedLine(e, target)) {
-        const criticalReceipt = this.worldCriticalRelease(e, 'ranged');
+        const criticalReceipt = this.worldCriticalRelease(e, 'ranged', undefined, aura.criticalChancePoints);
         const style = e.projectileStyle || 'arrow';
         // Re-read the authored launcher, rather than trusting a legacy
         // v4 enemy.shotSpeed persisted before the velocity redesign.
@@ -7844,7 +7847,7 @@
           life: flightDistance / nativeSpeed,
           damage: this.worldCriticalDamage(
             criticalReceipt,
-            this.weakenedEnemyDamage(e) * (e.hybrid ? 0.85 : 1),
+            this.weakenedEnemyDamage(e, aura) * (e.hybrid ? 0.85 : 1),
           ),
           ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
           style,
@@ -7871,12 +7874,15 @@
       const extra = pace.recoveryExtension *
         (e.frenzy ? R.ringleaderScaling.frenzyRecoveryExtension : 1) *
         (e.captainAttackRate || 1) * (e.quotaOvertime > 0 ? 0.8 : 1);
-      const tempo = nightTempo;
+      const tempo = nightTempo * (1 + aura.basicFrequencyPercent);
       e.cd = Math.max(0, (recovery + (elapsed || extra)) / tempo - elapsed);
       e.noProgress = 0;
     }
 
     updateEnemies(dt) {
+      return this.withEnemyLeaderAuraFrame(() => this.updateEnemyFrame(dt));
+    }
+    updateEnemyFrame(dt) {
       // Called guards are not persistent dungeon slots. Reap dead bodies
       // after combat (not inside kill), without a per-frame roster scan.
       if (this._tacticalEmergencyCleanupPending) {

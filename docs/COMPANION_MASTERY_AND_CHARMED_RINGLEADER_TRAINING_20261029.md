@@ -2,6 +2,10 @@
 
 > **Owner design contract dated 29 October 2026; subsequently implemented and merged in [PR #608](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/608) at [main@b4836bc](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/b4836bc27345fae1815b8c2bf8fd0424c09faf4a).** The original design/checklist sections are preserved as the decision history, not an open implementation queue. The current post-merge status and genuinely deferred work are recorded at the bottom. [PR #609](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/609) was closed unmerged after being consolidated into #608.
 
+## Armor in draft #951
+
+Charmed Goblins start at 4 melee and 3 ranged. Orin’s paid promotion selects the trained armor on the individual combat profile, then applies Shared Strength once. The trained value uses the rounded-up product of friendly armor and the hostile Ringleader-to-regular ratio. Ranged Ogres and Orcs intentionally finish one point above melee. The purchase preview and combat read the same helper. Existing trained v4 companions receive this benefit automatically. Hero Skill 2 alone does not grant armor or a hostile aura. Historical examples below defer to this schedule for armor.
+
 ## Ranged Charm projectile-speed parity — 31 October 2026 implementation candidate
 
 The owner's latest correction requires **every eligible Charmed ranged monster** to launch projectiles at the same effective velocity as its unfortified hostile archetype. This applies to Goblin Slinger, Skeleton Bow Guard, Mireling Spitter, Reedbeast Spitter, Ogre Stone Thrower, Orc Axe Thrower, raider Archer, Ashbeast Cinder Spitter, Crown marksman and Lantern Wraith. The ordinary hired Archer remains unchanged.

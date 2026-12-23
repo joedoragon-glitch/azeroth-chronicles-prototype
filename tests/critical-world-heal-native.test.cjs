@@ -119,3 +119,25 @@ console.log('PASS native World healing: three levels, unchanged budgets/cooldown
   assert(!healer.controlRolls.supportHealCd);
   assert.equal(counter.count(), 0, 'two independent Dizzy reservations, neither rerolled');
 }
+
+{
+  // Aura changes only the existing critical probability, never the native
+  // treatment budget, cooldown or base duration by itself.
+  const a=arena(), b=arena();
+  for (const x of [a,b]) {
+    const leader=x.g.makeEnemy({
+      species:'goblin',name:'Aura Ringleader',form:'ringleader',
+      level:1,hp:1000,damage:10,xp:0,gold:0,
+    },{x:500,y:600});
+    x.g.zone().enemies.push(leader);
+  }
+  const noncritical=attach(a.g,1,.35), critical=attach(b.g,1,.25);
+  assert(a.g.enemySupportHeal(a.healer));
+  assert(b.g.enemySupportHeal(b.healer));
+  assert.equal(noncritical.count(),1);
+  assert.equal(critical.count(),1);
+  near(a.ally.supportHeal.remaining,b.ally.supportHeal.remaining,'healing budget unchanged');
+  assert.equal(a.healer.supportHealCd,b.healer.supportHealCd);
+  assert.equal(a.healer.supportHealCd,7,'no new aura healing cooldown bonus');
+}
+console.log('PASS Leader Aura preserves healing budget and cooldown; only existing critical tempo changes');

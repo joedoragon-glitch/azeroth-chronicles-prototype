@@ -105,13 +105,17 @@
       targetHp(u) {
         return u.hpTarget == null ? u.hp : Math.min(u.hp, u.hpTarget);
       }
-      // The skill owns hit checks and damage. Wither belongs to the recipient,
+      // The skill supplies the raw damage budget. Wither belongs to the recipient,
       // regardless of faction or hero class, and never enters a v4 save.
       applyWither(unit, seconds, antiHeal, damageEffect = null) {
         if (!(unit?.hp > 0) || !Number.isFinite(seconds) || seconds <= 0 ||
             !Number.isFinite(antiHeal) || antiHeal <= 0 || antiHeal > 1) return false;
         const effects = this.witherEffects(unit)?.filter(v => v.until > this.s.time) || [];
-        effects.push({ ...damageEffect, until: this.s.time + seconds, antiHeal });
+        const effect = { ...damageEffect, until: this.s.time + seconds, antiHeal };
+        // Snapshot armor once per application. Suppression alone never deals damage.
+        if (effect.remaining > 0)
+          effect.remaining = this.enemyDamageAfterArmor(unit, effect.remaining);
+        effects.push(effect);
         this._withers ??= new WeakMap();
         this._withers.set(unit, { zone: this.zoneId, effects });
         return true;
@@ -623,8 +627,52 @@
           this.snapshotProjectileWeaken(projectile, owner);
         this.s.projectiles.push(projectile);
       }
-      weakenedEnemyDamage(e) {
-        return this.effectiveDamage(e, e.damage);
+      weakenedEnemyDamage(e, aura = this.enemyLeaderAuraBonuses(e)) {
+        return this.effectiveDamage(e, e.damage * (100 + aura.powerPercent) / 100);
+      }
+      enemyBaseArmor(e) {
+        if (!e || this.s.mode === 'arena' || e.neutral) return 0;
+        const a = R.enemyArmor, ranged = e.ranged ? 1 : 0,
+          ring = e.form === 'ringleader', slot = ranged + (ring ? 2 : 0);
+        if (e.type === 'boss') {
+          if (e.form === 'true' && this.s.phase === 'awakening' && a.awakened[e.family])
+            return a.awakened[e.family].boss;
+          return a.boss[e.family]?.[e.form === 'true' ? 1 : 0] ?? 0;
+        }
+        if (e.type !== 'mob') return 0;
+        if (e.captain || e.roomCaptain || e.fieldCaptain)
+          return a.captain[e.captainProfile] ?? a.captain[this.zoneId] ?? 0;
+        if (e.treasurySummon) return a.broodling[ranged];
+        if (e.summon) {
+          const owner = this.zone().enemies.find(u => u.id === e.owner);
+          if (e.rogueEmergencyReinforcement) {
+            if (owner?.awakenedGuard) return a.awakened[this.zoneId]?.guards[ranged] ?? 0;
+            if (owner?.guard) return a.guardian[e.species]?.[ranged] ?? 0;
+            const row = a.backup[e.species];
+            return (ranged && !owner?.ranged ? row?.[2] : undefined) ?? row?.[ranged] ?? 0;
+          }
+          if (owner?.type === 'boss') {
+            const awakened = this.s.phase === 'awakening' && owner.form === 'true' &&
+              a.awakened[owner.family];
+            if (awakened) return awakened.summons[ring ? 1 : 0];
+            return a.boss[owner.family]?.[ring ? 4 : e.trueSummon ? 3 : 2] ?? 0;
+          }
+        }
+        if (e.awakenedGuard) return a.awakened[this.zoneId]?.guards[slot] ?? 0;
+        return (e.guard ? a.guardian : a.regular)[e.species]?.[slot] ?? 0;
+      }
+      enemyArmor(e) {
+        const base = this.enemyBaseArmor(e);
+        if (!base) return 0;
+        // Integer percentages avoid rounding exact products up by a point.
+        return Math.ceil(base * (100 + this.enemyLeaderAuraBonuses(e).powerPercent) / 100);
+      }
+      enemyDamageAfterArmor(e, amount) {
+        const armor = this.enemyArmor(e);
+        return armor ? this.damageAfterArmor(e, amount, armor) : amount;
+      }
+      damageAfterArmor(target, amount, armor) {
+        return Math.max(3, amount - armor * this.armorEffectivenessFor(target));
       }
       tacticalHighestThreatTarget(e, fallback = this.hero) {
         const ledger = this.tacticalThreatSnapshot(e),
@@ -1317,6 +1365,8 @@
         amount = this.effectiveDamage(origin, amount, options?.projectileWeakenFactor);
         // Piercing bypasses defensive mitigation, not terrain, range or Ash misses.
         const piercing = source === 'hero' && options?.piercing === true;
+        // Wither already paid armor once on its full damage budget.
+        if (!piercing && !options?.periodicDamage) amount = this.enemyDamageAfterArmor(e, amount);
         if (!piercing && this.enemyFort(e)) amount *= R.balance.fortifications.incomingMultiplier;
         if (!piercing && e.roomCaptain && e.captainGuard > 0) amount *= 0.7;
         if (!piercing && e.roomCaptain) {
@@ -1579,7 +1629,7 @@
         const oldHp = this.targetHp(u);
         let mitigated = alreadyMitigated
           ? Math.max(0, amount)
-          : Math.max(3, amount - armor * this.armorEffectivenessFor(u));
+          : this.damageAfterArmor(u, amount, armor);
         if (!impactDamage) mitigated = this.defendedDamage(u, mitigated, true);
         const water = u === this.hero && this.activeWaterball();
         if (water) {

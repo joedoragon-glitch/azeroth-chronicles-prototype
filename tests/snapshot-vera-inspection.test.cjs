@@ -174,7 +174,7 @@ for (const mode of ['normal', 'nightmare'])
       // existing fortification factor (0.6); fixed 25.5/4.5 assumptions
       // silently ignored that real placement-dependent combat rule.
       fortFactor = c.enemyFort(g) ? C.rules.balance.fortifications.incomingMultiplier : 1,
-      mitigatedHit = 30 * fortFactor,
+      mitigatedHit = c.enemyDamageAfterArmor(g, 30) * fortFactor,
       shieldLoss = mitigatedHit * C.rules.cinderInspection.repairs.absorption;
     const hp = c.targetHp(g);
     assert(c.damage(g, 30));
@@ -206,7 +206,7 @@ for (const mode of ['normal', 'nightmare'])
     assert(!g.veraEquipment);
     const before = c.targetHp(g);
     assert(c.damage(g, 20));
-    assert(Math.abs(before - c.targetHp(g) - 20 * fortFactor) < 1e-7,
+    assert(Math.abs(before - c.targetHp(g) - c.enemyDamageAfterArmor(g, 20) * fortFactor) < 1e-7,
       'liberation ends Vera equipment absorption but preserves native fortification defense');
   }
 console.log(
