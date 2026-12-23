@@ -1729,19 +1729,19 @@
           });
         return arms;
       }
-      radiantCrossContains(f, arms, e) {
-        return arms.some((arm) => {
-            const dx = e.x - f.from.x,
-              dy = e.y - f.from.y,
-              ca = Math.cos(arm.angle),
-              sa = Math.sin(arm.angle),
-              along = dx * ca + dy * sa,
-              cross = Math.abs(dy * ca - dx * sa),
-              radius = this.actorRadius(e);
-            return (
-              along >= -radius && along <= arm.length + radius && cross <= f.halfWidth + radius
-            );
-          });
+      radiantCrossContact(f, arms, e) {
+        // Near the center a body may overlap several arms. Use the closest
+        // axis facing it, with aim order breaking ties, for one hit per pulse.
+        const dx = e.x - f.from.x, dy = e.y - f.from.y, radius = this.actorRadius(e);
+        let contact = null;
+        for (const arm of arms) {
+          const ca = Math.cos(arm.angle), sa = Math.sin(arm.angle),
+            along = dx * ca + dy * sa, cross = Math.abs(dy * ca - dx * sa);
+          if (along < -radius || along > arm.length + radius || cross > f.halfWidth + radius)
+            continue;
+          if (!contact || along > contact.along + 1e-8) contact = { arm, along, e };
+        }
+        return contact;
       }
       radiantCrossCanHit(target) {
         if (!target || target.hp <= 0 || target.neutral || target.returning ||
@@ -1756,7 +1756,7 @@
               target.type === 'boss' ? (this.isDungeon() ? 1800 : 700) : 500)) return false;
         const f = { from, reach, halfWidth,
           angle: Math.atan2(target.y - from.y, target.x - from.x) };
-        return this.radiantCrossContains(f, this.radiantCrossArms(f), target);
+        return !!this.radiantCrossContact(f, this.radiantCrossArms(f), target);
       }
       radiantCrossAim(targetId = null) {
         // Deliberate selection has priority even beyond the cross footprint.
@@ -1778,34 +1778,41 @@
         if (!this.heroSkillEffectLive(f)) return;
         const cfg = R.chargedSkills.first.paladin,
           arms = this.radiantCrossArms(f);
-        const candidates = this.zone().enemies.filter(
-          (e) =>
-            e.hp > 0 && e.hpTarget !== 0 &&
-            !e.neutral &&
-            !e.returning &&
-            !this.attackResetProtected(e) &&
-            this.radiantCrossContains(f, arms, e) &&
-            this.line(f.from, e),
-        );
+        const candidates = [];
+        for (const e of this.zone().enemies) {
+          if (e.hp <= 0 || e.hpTarget === 0 || e.neutral || e.returning || this.attackResetProtected(e))
+            continue;
+          const contact = this.radiantCrossContact(f, arms, e);
+          if (contact && this.line(f.from, e)) candidates.push(contact);
+        }
+        // Admission is shared across pulses. Selection cannot reorder impacts.
         candidates.sort(
-          (a, b) =>
+          ({ e: a }, { e: b }) =>
             (a.id === f.targetId ? -1 : b.id === f.targetId ? 1 : 0) ||
             dist(f.from, a) - dist(f.from, b) ||
             this.idOrder(a, b),
         );
+        const contacts = candidates.filter(({ e }) => {
+          if (f.admitted.includes(e.id)) return true;
+          if (f.admitted.length >= cfg.maxTargets) return false;
+          f.admitted.push(e.id);
+          return true;
+        });
         let hits = 0;
-        for (const e of candidates) {
-          if (!f.admitted.includes(e.id)) {
-            if (f.admitted.length >= cfg.maxTargets) continue;
-            f.admitted.push(e.id);
-          }
+        for (const { arm, along, e } of contacts.sort((a, b) => a.along - b.along)) {
+          if (arm.blocked) continue;
           if (
             this.damage(e, f.damage * cfg.damagePerPulse, 'hero', {
-              area: true, skillShape: 'area', criticalExecution: f.criticalExecution,
+              lineContact: arm, area: true, skillShape: 'area', criticalExecution: f.criticalExecution,
               encountersAtStart: f.encountersAtStart,
             })
           )
             hits++;
+          if (arm.blocked) {
+            const stop = Math.max(0, Math.min(arm.length, along));
+            arm.x = f.from.x + Math.cos(arm.angle) * stop;
+            arm.y = f.from.y + Math.sin(arm.angle) * stop;
+          }
         }
         this.event('heroSkillArea', {
           actor: 'hero',

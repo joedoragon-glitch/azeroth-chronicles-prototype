@@ -260,7 +260,7 @@ Before claiming **v0.9 certified**, run the exact-head format/build/check/test g
 
 ## Skill Block — 23 December 2026 playtest in #992
 
-**#970 candidate · 23 December 2026.** Resolve each straight attack from the source outward. The first successful Skill Block leaves the blocker taking 25% of their own hit and ends that lane, including its linked effects. A charging attacker stops at contact. Each subsequent pass, parallel lane or separate projectile resolves independently. A miss or immunity alone does not count as a block. Cones, circles and Arrow Rain resolve per victim. Preserve critical bypass, existing eligibility and the separate Mage chain redirection rule.
+**#970 candidate · 23 December 2026.** Resolve each straight attack from the source outward. The first successful Skill Block leaves the blocker taking 25% of their own hit and ends that lane, including its linked effects. A charging attacker stops at contact. Each subsequent pass, parallel lane or separate projectile resolves independently. A miss or immunity alone does not count as a block. Cones, circles and Arrow Rain resolve per victim. Preserve critical bypass, existing eligibility and the separate Mage chain redirection rule. Radiant Cross resolves each of four arms independently on each pulse. Keep the eight distinct targets per cast, selected first then nearest. Resolve admitted contacts from the center outward. Overlapping enemies count once per pulse on the best-aligned arm, with aim order breaking ties. Clip the visible arm at the blocker and check all arms afresh on pulse two.
 
 The merged Skill Block system does **not** change ordinary basic
 attacks, autoattack combo finishers, physical projectile collision, ground

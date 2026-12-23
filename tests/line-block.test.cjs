@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const C = require('../src/prototype/engine.js');
 const { completeFieldOpening } = require('./helpers/field-opening.cjs');
 
-function setup(type = 'soldier') {
-  const g = new C('normal','mage',()=>.9);
+function setup(type = 'soldier', heroClass = 'mage') {
+  const g = new C('normal',heroClass,()=>.9);
   completeFieldOpening(g);
   for (const k of ['props','buildings','npcs','enemies']) g.zone()[k] = [];
   g.s.mercyTime = 0;
@@ -73,4 +73,46 @@ for (const dt of [.02,.6]) {
   assert.ok(g.usePetSkill(pet,marked,2));
   assert.ok(g.targetHp(foe) < foe.hp);
   assert.equal(g.targetHp(marked),marked.hp);
+}
+
+// Aim behind a blocker. Each arm and each pulse has its own block outcome.
+{
+  const {g,foe,enemy} = setup('soldier','paladin');
+  foe.x = 870;
+  const rear = enemy('selected',960), west = enemy('west',660),
+    north = enemy('north',800), south = enemy('south',800);
+  north.y -= 120;
+  south.y += 120;
+  g.hero.skills.fill(1);
+  g.hero.chargedCd.fill(0);
+  let rolls = 0;
+  g.rollSkillBlock = () => rolls++ === 0 ? 0 : .99;
+  assert.ok(g.cast(1,rear.id,true));
+  assert.equal(rolls,4);
+  assert.equal(g.targetHp(rear),rear.hp);
+  for (const e of [west,north,south,foe]) assert.ok(g.targetHp(e) < e.hp);
+  const pulses = () => g.effects.filter(e => e.effect === 'radiant-cross');
+  assert.equal(pulses()[0].arms[0].x,foe.x);
+  g.s.time += .36;
+  g.advanceHeroSkillEffects(.36);
+  assert.equal(rolls,9);
+  assert.ok(g.targetHp(rear) < rear.hp);
+  assert.ok(pulses()[1].arms[0].x > rear.x);
+}
+{
+  const {g,foe,enemy} = setup('soldier','paladin');
+  foe.x = 805; // Inside all four arms.
+  const others = Array.from({length:8},(_,i)=>enemy('east'+i,830+18*i));
+  const f = {from:{x:800,y:1200},zone:g.zoneId,deaths:g.s.statistics.deaths,damage:40,
+    angle:0,reach:190,halfWidth:35,targetId:others[7].id,admitted:[]};
+  let rolls = 0;
+  g.rollSkillBlock = () => { rolls++; return .99; };
+  g.resolveHeroCrossPulse(f,0);
+  assert.equal(f.admitted.length,8);
+  assert.equal(f.admitted[0],others[7].id);
+  assert.equal(rolls,8);
+  foe.x = 1100;
+  g.resolveHeroCrossPulse(f,1);
+  assert.equal(rolls,15);
+  assert.equal(g.targetHp(others[6]),others[6].hp);
 }

@@ -1666,8 +1666,8 @@
     'Automatic bow combo / Silver Thread / hunting hawk':
       'Combo de arco automático / Hilo de plata / halcón cazador',
     'Fire one focused holy projectile; inflict Concussion on eligible contact': 'Lanza un proyectil sagrado concentrado; inflige Conmoción al impactar a un enemigo elegible',
-    'Radiant Cross: two holy pulses along four arms; approaches the selected or nearest eligible enemy if needed':
-      'Cruz radiante: dos pulsos sagrados en cuatro brazos; se acerca al enemigo elegible seleccionado o más cercano si es necesario',
+    'Radiant Cross: approaches the selected or nearest eligible enemy if needed. Each of two pulses has four arms. A block stops only that arm for that pulse.':
+      'Cruz radiante: se acerca al enemigo elegible seleccionado o más cercano si es necesario. Cada uno de los dos pulsos tiene cuatro brazos. Un bloqueo solo detiene ese brazo durante ese pulso.',
     'Fire one narrow Arcane Beam': 'Lanza un rayo arcano estrecho',
     'Wide Arcane Beam: hit foes along a broad line until blocked':
       'Rayo arcano amplio: golpea en una línea ancha hasta que alguien lo bloquee',
