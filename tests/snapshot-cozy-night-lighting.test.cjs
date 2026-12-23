@@ -96,7 +96,7 @@ assert.equal(day.innerFlames, 0, 'all glass remains unlit during daylight');
 const night = probe(true, true, sources);
 assert.equal(night.radial, sources.length + 1, 'nightlights and hero each emit a glow');
 assert.equal(night.innerFlames, 2 * (sources.length - 1), 'only glass has small inner flames');
-assert.equal(night.fills - day.fills, sources.length + 1, 'light pools have bounded fill count');
+assert.equal(night.fills - day.fills, sources.length + 2, 'one Greenwood multiply pass plus bounded light pools');
 assert(
   !night.drawnRects.some(([, , w, h]) => w === 10 && h === 9 || w === 12 && h === 12),
   'no square lamp panes are stamped onto roofs or streetlamps',
@@ -117,6 +117,9 @@ for (const structure of ['cookfire', 'warm-brazier', 'ember-pit', 'forge', 'fiel
   assert(['fire', 'work-fire'].includes(Renderer.nightLightKind(structure)),
     'authored working ' + structure + ' still illuminates');
 const gpuLights = Core.lampGlowCommands(roadPost, 0, { darkness: 1, hero: null });
+assert.equal(gpuLights[0].radius, (roadPost[0].radius || 80) * 1.28);
+assert.deepEqual(gpuLights[0].rgb, [255, 177, 81]);
+assert.equal(gpuLights[0].alpha, (roadPost[0].alpha || 0.25) * 1.65);
 assert.equal(gpuLights.length, 1, 'GPU renders one real post glow, not another lamp');
 assert.equal(gpuLights[0].y, roadPost[0].y, 'Pixi glow aligns with glass center');
 assert.deepEqual(
