@@ -118,6 +118,36 @@ c.effects = [];
 c.startAttack(e, c.hero, 0);
 c.resolveAttack(e);
 const fresh = c.effects.filter((f) => f.type === 'enemyVfx');
+// A basic shot paints the travelling object and contact, never extra arrows at the shooter.
+{
+  const previousCast = e.telegraph;
+  e.telegraph = null;
+  const shotCtx = createCanvas(120, 120).getContext('2d');
+  const project = (p) => ({ x: p.x - e.x + 60, y: p.y - e.y + 60 });
+  const painted = () => shotCtx.getImageData(0, 0, 120, 120).data.some(Boolean);
+  for (const row of rows.filter((r) => r.id.startsWith('projectile/'))) {
+    const [, species, style] = row.id.split('/');
+    const shot = { x: e.x, y: e.y, species, style, source: 'enemy', dx: 1, dy: 0, life: 1 };
+    const identity = V.projectile({ species }, shot);
+    const cue = {
+      ...fresh.find((f) => f.stage === 'release'),
+      identity,
+      geometry: shot,
+      x: e.x,
+      y: e.y,
+      life: 1,
+      max: 1,
+    };
+    shotCtx.clearRect(0, 0, 120, 120);
+    Art.actors(shotCtx, project, c, [cue]);
+    assert(!painted(), row.id + ' has no shooter decoration');
+    assert(Art.projectile(shotCtx, project, shot, c) && painted(), row.id + ' travels');
+    shotCtx.clearRect(0, 0, 120, 120);
+    Art.actors(shotCtx, project, c, [{ ...cue, stage: 'impact', target: 'hero' }]);
+    assert(painted(), row.id + ' keeps contact');
+  }
+  e.telegraph = previousCast;
+}
 const many = Array.from({ length: 1000 }, (_, j) => ({
   ...fresh.find((f) => f.stage === 'release'),
   eventId: 1000 + j,

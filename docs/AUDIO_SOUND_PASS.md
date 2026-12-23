@@ -8,6 +8,10 @@ The owner approved the [three exact recordings](../tools/audio/title-town-revisi
 
 [Scene index](evidence/COMBAT_REVIEW_20261223.csv) for the three long videos delivered privately to Joel. Start times are minutes and seconds. The 88-second selection is a subset. Review visuals and sound independently. Owner acceptance, merge and publication remain open.
 
+### Ranged basics after the recording
+
+Joel identified the shoulder strokes as apparent extra arrows. Remove the shared flourish and launch chips on all 18 enemy ranged basic entries. The projectile alone shows release. Keep travel, confirmed contact, sound and actual multi-shot skills intact. The earlier videos show the superseded decoration. Joel waived replacement footage for this correction.
+
 ### Why the previous assessment missed problems
 
 The strongest demonstrations overrepresented finished skills. A successful recipe lookup or an audible signal in automated coverage did not establish what players saw or heard. The boss, pet and ground hazard can have separate painters even when their skills share a name. The previous approval covers the examples shown then. It cannot be extended to every actor or to this revision.

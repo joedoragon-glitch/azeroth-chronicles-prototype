@@ -1104,6 +1104,8 @@
       }
   }
   function local(ctx, screen, f, rec, progress, stage) {
+    // A ranged basic is visible through the shot itself. Keep its impact separate.
+    if (rec.action === 'projectile' && stage === 'release') return;
     const [light, dark] = rec.colors,
       p = { x: f.x, y: f.y },
       actorStage = stage === 'phase' || stage === 'windup' || stage === 'release';
@@ -1259,10 +1261,6 @@
           guard ? '#487d78' : dark,
         );
       }
-    } else if (rec.action === 'projectile' && stage === 'release') {
-      // The physical projectile already owns the flight.
-      for (const side of [-1, 1])
-        chip(ctx, screen, offset(p, 8, side * 1.7), 2, rec.colors, 14 + progress * 8);
     } else if (stage === 'spawn') {
       surface(ctx, screen, p, 24, { ...rec, action: 'fall' }, progress, 3);
       ellipse(ctx, screen, p, 12 + progress * 5, 4, light, 1.3);
