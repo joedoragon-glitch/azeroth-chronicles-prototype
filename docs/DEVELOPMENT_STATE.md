@@ -1,5 +1,9 @@
 # Development state
 
+## 23 December 2026 — Dark Crown combat routing · dev.345
+
+[Issue #615](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/615#issuecomment-7999246704) covers three reproduced simulation stalls. In [PR #1000](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1000), Cindermaw and Vera’s two assigned guards alert each other while she is held. The guards ignore their original pack and use bounded combat routing. Vera retains her equipment repairs. Broodscreen Roar prepares routes during its warning. Cindermaw reuses validated attack placements within a decision. See [Architecture](ARCHITECTURE.md) and `tests/crown-combat-routing.test.cjs`. These checks use scripted simulation. Owner device acceptance remains open. Approved for integration with #1001 in a single Pages release.
+
 ## 23 December 2026 — #999 Ranger playtest · dev.344 published
 
 The Ranger has five normal and five charged buttons plus Companion Rally. Each ability has its own Journal entry, price and level. Columns control placement only. Silver Thread and Hawk Interception start learned. In rescue order, the following instructors offer individual lessons and raise the training ceiling for learned skills.
@@ -27,9 +31,9 @@ Keep v4 slot IDs. The old rank in slot 5 stays stored and dormant. Instructors s
 Arena training was free. Direct v2 imports never paid for the v4 lesson. For older v4 saves already converted from v2, rank 1 was granted and there is no purchase history, so only ranks above 1 are valued as upgrades. Review balance and physical phone layout before adoption.
 
 
-## 23 December 2026 — Regional atmosphere and terrain · dev.343 candidate
+## 23 December 2026 — Regional atmosphere and terrain · dev.343 published
 
-[PR #997](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/997) implements [Greenwood C and the five regional treatments](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) in Canvas and Pixi. Combat feedback #989 stays separate. Joel authorized merge and publication after the second artistic pass. Check the merge SHA and its Pages run before reporting deployment. Physical device feedback follows publication.
+[PR #997](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/997) implements [Greenwood C and the five regional treatments](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) in Canvas and Pixi. Combat feedback #989 stays separate. Joel authorized merge and publication after the second artistic pass. The Pages workflow succeeded for `5e54006d`. Physical device feedback follows publication.
 
 The earlier dry-channel assumption is superseded. The long Frontier ravine carries a river. Its collision geometry and two crossings stay unchanged. Preserve the Greenwood river crests and quiet mill pond, Marches daytime palette, highland current and local Crown lava light. The regional handoff supersedes earlier previews.
 
@@ -229,7 +233,7 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Audio default dev.302 (PR #928, merged and published):** Owner-approved fresh/missing music preference changes from 100% to 35%; Master remains 33%, other defaults unchanged, explicit saved values preserved. Comparative audit #49452696181 and final dev.302 focused/default/title/PWA checks (#49510616772, #49510616781, #49510616793) passed. Merged at `ece55b0b4a3dedb091068231fa0e50178e3bdf43`; [exact-main focused validation and Pages #49513807820](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49513807820) succeeded. [Audio acceptance](AUDIO_PLAYBACK.md) preserves residual phone Highlands balance and physical listening as nonblocking follow-ups; do not repeat the expansive matrix absent a new relevant defect. Includes earlier published NPE, sound menu, Hawk and Ranger releases and documentation-only #935. v0.9.2 remains a future milestone.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.344` — #999 at `5b153c43` via [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51447580057).
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.344` — #999 with regenerated fingerprints at `5b153c43` via [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51447580057).
 
 **Ranger procedural artwork dev.301 release (merged and published):** [PR #931](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/931) merged at `426cf216`; regular and crowned Ranger share the approved body, face, bow and equipment geometry. Native gallery, new-game menus, focused #49459073910, PWA #49459073861 and scene #49459073927 passed. Pixi #49459073831 passed 7/8; manual desktop Paladin switch timed out during software-WebGL regional preload, an unresolved acceptance gap with the same symptom previously documented in NPE. No new Ranger-specific functional or save blocker demonstrated; no renderer behavior, save format or combat changed. Owner authorized independent publication. Exact dev.301 main focused/build and Pages deployment passed in [exact-main focused validation and Pages #49509906317](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49509906317). The dedicated manual Pixi timing gap is not thereby certified fixed.
 
@@ -509,8 +513,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.344 -->
-**Current code/build version:** `0.9.1+snapshot.dev.344` — Ranger training, automatic skills and five buttons per row.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.345 -->
+**Current code/build version:** `0.9.1+snapshot.dev.345` — Dark Crown combat routing.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -536,9 +540,9 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.344 merged** | #999 at `9af7296e`. |
-| Build/cache version | **`0.9.1+snapshot.dev.344`** merged and published | Ranger training, automatic skills and five buttons per row. |
-| Focused automation | **dev.344** | Focused Ranger Node tests and [Chrome checks](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51437698537) passed. Physical phone testing remains open. |
+| Source | **dev.345 candidate** | #1000 with #999. |
+| Build/cache version | **`0.9.1+snapshot.dev.345`** | Dark Crown combat routing. |
+| Focused automation | **Per revision** | See #1000 and #1001 for simulation and input checks. Physical playtesting remains open. |
 | GitHub Pages publication | **dev.344** | Live build.txt matched `5b153c43` after regenerating the offline fingerprints for #999. Installed device uptake is unverified. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
