@@ -8,7 +8,7 @@ The owner rejected the Mirejaw and Mireling character preview. Leave the existin
 
 ### Release order
 
-- #978 at 6a941a7f descends from 21b4e6f7 on #968. Take Part A once, then only the Greenwood changes since that common ancestor. Preserve Gardener Hamlet, both cellar destinations, garden and workshop access, courtyard clearance for the Treasury and the separate Mira rescue rules in #977. Preserve discovery, cooldowns, existing occupants and saved exits.
+- The original #978 at 6a941a7f descended from 21b4e6f7 on #968. Take Part A once, then only the Greenwood changes since that common ancestor. Preserve Gardener Hamlet, both cellar destinations, garden and workshop access, courtyard clearance for the Treasury and the separate Mira rescue rules in #977. Preserve discovery, cooldowns, existing occupants and saved exits.
 - A local three-way comparison found one overlapping edit at the start of `draw` in `src/prototype/visuals.js`. Keep the Greenwood garden asset return, the numbered supply bundle return excluding currency recovery, and the Watchhouse exit return before the existing port artwork. Discarding either side drops approved work.
 - #975 was canceled. Preserve the current main release history and rebuild metadata for each individual release.
 - The six applicable workflows passed at aaabcbef. This covers Part A alone. After reconciliation check the changed routes, courtyard and rescue objectives, old saves, book access and regional pickups on the integrated branches. Gameplay CI is manual. Device and uninterrupted campaign acceptance are separate.
@@ -21,7 +21,7 @@ The owner approved these revisions for PR #968. They supersede earlier preview r
 - Flooded Marches keeps full-height walls, a lit lighthouse and a separate small textile store with space between them. Lantern Wraiths trade fine fabrics privately. No outdoor library, bench or waterside cargo box. Keep the shore open for combat. Three crocodiles defend the northern clearing. Four Wraiths still guard night departures. The narrower dock connects to the boardwalk with 20 extra units of interaction reach on the Marches side.
 - Ironroot keeps the ferry clerk and desk clear of neighboring structures, coherent tiled roofs, the coastal beacon, relocated mine, secured tribute and an expanded mint. Preserve the distinction between a forge and a domestic hearth.
 - Frontier and Dark Crown retain regional walls, larger camps, fitted tents, taller towers and aligned gates. Keep the protected oasis clear of the orrery. Use the crowned profile on Dark Lord heraldry.
-- The 21 outdoor defenses use the shared 200-unit margin (previously 160). Keep the original bonus strength. Apply regional edits by prop identity and enemy pack and home, preserving progression and avoiding respawns. Keep the v4 scenery ceiling at 640 per zone, independent of other collection limits. The initial Dark Crown layout reached 540. Replanting against the finished roads produced 534 in the final reference run.
+- Part A had 21 outdoor defenses. With #978 the Treasury courtyard adds a third Greenwood perimeter for 22 total. All use the shared 200-unit margin (previously 160). Keep the original bonus strength. Apply regional edits by prop identity and enemy pack and home, preserving progression and avoiding respawns. Keep the v4 scenery ceiling at 640 per zone, independent of other collection limits. The initial Dark Crown layout reached 540. Replanting against the finished roads produced 534 in the final reference run.
 
 ### Verification
 

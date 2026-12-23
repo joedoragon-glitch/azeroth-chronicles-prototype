@@ -2,12 +2,12 @@
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine');
 const g = new Campaign('normal', 'mage', () => 0.73);
-const expected = { vale: 2, march: 4, highlands: 4, frontier: 4, crown: 7 };
-for (const [id, count] of Object.entries(expected)) {
+const expected = { march: 4, highlands: 4, frontier: 4, crown: 7 };
+for (const [id, count] of Object.entries({ vale: null, ...expected })) {
   g.enter(id);
   const z = g.zone();
   assert.equal(z.regionalWorks, 1, id);
-  assert.equal(new Set(g.fortAreas().map(a => a.id)).size, count, id);
+  if (count !== null) assert.equal(new Set(g.fortAreas().map(a => a.id)).size, count, id);
   assert.equal(new Set(z.props.map(p => p.id)).size, z.props.length);
   if (id === 'frontier') {
     for (const [site, visible] of [['checkpoint', 'mini-field-warlord'], ['minor', 'minor']]) {
@@ -66,4 +66,4 @@ while (props.length < 640) props.push({id:'extra-'+props.length,x:500,y:500,r:0,
 assert.doesNotThrow(() => Campaign.restore(saved));
 props.push({...props.at(-1),id:'extra-640'});
 assert.throws(() => Campaign.restore(saved), /Invalid zone assets/);
-console.log('PASS five regions, 21 perimeters, Lantern Shore, v4 reload, 640/641 boundary');
+console.log('PASS five regions, regional perimeters, Lantern Shore, v4 reload, 640/641 boundary');

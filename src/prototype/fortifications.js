@@ -194,6 +194,12 @@
           }
         }
         for (const mini of z.minis || []) {
+          if (mini.type === 'treasury') {
+            const walls=z.props.filter(p=>p.mini===mini.id&&p.greenwoodWall&&!p.decorative);
+            const points=wallFootprint(walls,cfg.outdoorLeeway);
+            if(points) add(mini.id,points,walls);
+            continue;
+          }
           const walls = z.props.filter(
             (p) => p.mini === mini.id && String(p.id).startsWith('mini-wall-') && !p.decorative,
           );

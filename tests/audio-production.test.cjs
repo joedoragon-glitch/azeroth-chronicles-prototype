@@ -216,7 +216,7 @@ assert.equal(observeTown(easternHouse.x, easternHouse.y, false).cue, 'title',
 assert.equal(observeTown(easternHouse.x + 215, easternHouse.y).cue, 'place-vale',
   'title navigation resets the town hysteresis state');
 assert.equal(observeTown(550, 1850).cue, 'place-vale',
-  'Orchard Hamlet remains outside the Millhaven civic music footprint');
+  'Gardener Hamlet remains outside the Millhaven civic music footprint');
 Object.assign(liveVale.hero, newGamePosition);
 const forestCrypt = liveVale.zone().npcs.find((n) =>
   n.kind === 'dungeon' && n.family === 'crypt' && !n.sideDungeon);
