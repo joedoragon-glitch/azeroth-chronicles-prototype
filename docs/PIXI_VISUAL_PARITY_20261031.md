@@ -4,9 +4,7 @@
 
 # Canvas–Pixi visual parity contract
 
-**Greenwood PR #809 release note, 5 November 2026:** Region 0's neutral moonlit grading, softer dusk and cool nighttime particles are merged in [main `a174291`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/a17429102390c1b08dc2a4eb14e318a9df58210c) and [published as dev.260](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/42019754434). Canvas/Pixi grade parity and source-only regressions passed focused CI. No new GPU pass; confirmed performance GO is on earlier #41996085675; the later PR benchmark canceled after merge and does not prove an on-device FPS value. Other regions retain their own authored grades; owner verifies the published look live.
-
-**5 November 2026 — Greenwood moonlight correction (PR [#809](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/809)):** Region-0 slate-blue moonlit grading and softer sunset/cooler night motes have been integrated with published PR #821's physically mounted lanterns, not reverted to old facade geometry. Both Canvas/Pixi gradient values agree; other regions retain their palettes. Earlier [Pixi paired benchmark #41996085675](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41996085675) and focused/PWA checks passed on the earlier exact head; subsequent integrated-head checks are separate. The owner accepts the look only in the released game. For future regions, reuse the art/engineering validation approach, not the literal Greenwood palette or fixture positions.
+**PR #997 · 23 December 2026.** Follow the [regional atmosphere and terrain handoff](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). Match C in Greenwood, both directional transitions, regional tints and shared water, lava and mote geometry. Public screen coordinates already include zoom. Convert to logical space before generating surface commands. Exclude live highlights from cached ground. Preserve fixture mounts from #821. Historical timings do not certify this revision.
 
 **So I Became the Dark Lord's Problem** · [Issue #748](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/748) · [implementation PR #749](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/749)
 
@@ -104,7 +102,7 @@ The following is the **historical pre-merge audit**. The independent correction 
 
 **Engineering disposition:** GO for independent PR review of the scoped renderer cleanup; **HOLD merge and deployment** until the owner explicitly authorizes them. SwiftShader/Chromium screenshots and Node fixtures are not real GPU profiling, physical iPhone/Chromebook verification, or an FPS promise. Long-session device-level frame-time and resource measurements remain future acceptance evidence, not claims about this draft.
 
-## 5 November 2026 — facade and street-lantern corrective pass (unmerged draft)
+## 5 November 2026 — facade and street-lantern corrective pass (historical proposal, subsequently released)
 
 Owner screenshots from nighttime Millhaven and the original Greenwood settlement identified an artistic defect beyond the earlier VP-14 Canvas/Pixi parity scope: atmospheric painting stamped two bright window rectangles onto cottage/workshop roofs and a rectangular patch over the streetlamp's real glass. Refuge service lanterns likewise received disconnected, night-only hardware instead of illumination at their actual fixture. This is a source/presentation defect, **not** a decision to keep windows lit all night or redesign the settlements.
 

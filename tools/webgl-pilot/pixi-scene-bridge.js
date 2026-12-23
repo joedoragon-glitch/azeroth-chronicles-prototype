@@ -10,20 +10,20 @@
   };
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const hex = (rgb) => (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
-  // Original PrototypeVisuals.atmosphere palettes, unmodified.
+  // Default palettes. Outdoor scenes use the separate moonlight grade.
   const NIGHT = [
     [39, 47, 67, 0.64],
     [12, 32, 44, 0.48],
     [19, 29, 42, 0.5],
-    [32, 20, 35, 0.52],
-    [27, 19, 43, 0.54],
+    [27, 31, 40, 0.52],
+    [23, 29, 45, 0.52],
   ];
   const DAY = [
     [213, 229, 163, 0.045],
     [150, 206, 205, 0.05],
     [221, 219, 184, 0.045],
-    [215, 157, 120, 0.05],
-    [166, 146, 196, 0.05],
+    [192, 185, 155, 0.05],
+    [219, 197, 166, 0.05],
   ];
   // PixiJS FillGradient requires decimal CSS rgba(), including for minuscule alphas.
   // Centralize formatting so no light/grade/vignette can emit exponent notation.
@@ -39,8 +39,12 @@
   // Round subpixel light intensities to stable, reusable visual states.
   const lampOpacity = (a) => Math.round(clamp(a, 0, 1) * 1024) / 1024;
   const MAX_CACHED_LAMP_GRADIENTS = 96;
+  const softStops = (rgb, strength) => [[0,1],[.32,.61],[.68,.16],[1,0]].map(
+    ([offset, opacity]) => ({ offset, color:rgba(rgb, opacity * strength) }),
+  );
   function atmosphereLayers({
     region = 0,
+    indoor = false,
     darkness = 0,
     peaceBlend = 0,
     optimized = false,
@@ -51,20 +55,35 @@
     const night = clamp(darkness, 0, 1),
       day = 1 - night,
       peace = clamp(peaceBlend, 0, 1);
+    const top = indoor && i === 4 ? [27,19,43,.54] : indoor && i === 3 ? [32,20,35,.52] : NIGHT[i];
+    const tint = indoor && i === 4 ? [166,146,196,.05] : indoor && i === 3 ? [215,157,120,.05] : DAY[i];
     const layers = [];
     if (night > 0) {
+      const sky = indoor ? null :
+        (root.PrototypeVisuals || require('../../src/prototype/visuals.js')).outdoorNight(i, peace);
+      if (sky) {
+        layers.push({
+          type: 'moonlight',
+          style: 'solid',
+          rgb: sky.moon,
+          opacity: night,
+          blendMode: 'multiply',
+        });
+      }
       layers.push({
         type: 'night',
         style: 'linear',
         colorStops: [
-          { offset: 0, color: rgba(NIGHT[i], NIGHT[i][3] * night) },
+          { offset: 0, color: sky ? rgba(sky.top, sky.opacity * night) : rgba(top, top[3] * night) },
           {
             offset: 1,
             color: rgba(
-              (i === 0
+              (sky
+                ? sky.bottom
+                : i === 0
                 ? [31 - 9 * peace, 40 - 9 * peace, 60 - 11 * peace]
                 : [9 + 13 * peace, 17 + 14 * peace, 30 + 19 * peace]),
-              (i === 0 ? 0.64 - 0.34 * peace : 0.58 - 0.28 * peace) * night,
+              (sky ? sky.bottomAlpha : i === 0 ? .64 - .34 * peace : 0.58 - 0.28 * peace) * night,
             ),
           },
         ],
@@ -76,8 +95,8 @@
       layers.push({
         type: 'day-tint',
         style: 'solid',
-        rgb: DAY[i].slice(0, 3),
-        opacity: DAY[i][3] * day,
+        rgb: tint.slice(0, 3),
+        opacity: tint[3] * day,
       });
       if (!optimized)
         layers.push({
@@ -95,7 +114,16 @@
           ],
         });
     }
-    if (warmth > 0) {
+    if (warmth > 0 && !indoor) {
+      const dusk = phase === 'sunset';
+      const strength = clamp(warmth, 0, 1) * .29 * (phase === 'victory-sunrise' ? 1.25 : 1);
+      const center = { x: (dusk ? 120 : 780)/880, y: (dusk ? 180 : 50)/520 };
+      layers.push({
+        type: 'warmth', style: 'radial', center, outerCenter:center, outerRadius:700/880,
+        blendMode: 'screen',
+        colorStops: softStops(dusk ? [255,149,63] : [255,170,167], strength),
+      });
+    } else if (warmth > 0) {
       const sunset = phase === 'sunset',
         strength =
           clamp(warmth, 0, 1) *
@@ -128,8 +156,9 @@
     return layers;
   }
   // The Canvas artist's final vignette, represented directly as a GPU gradient.
-  function vignetteDescription({ darkness = 0, optimized = false } = {}, width, height) {
-    if (optimized) return null;
+  function vignetteDescription({ region, indoor, darkness = 0, optimized = false } = {}, width, height) {
+    const outdoor = Number.isInteger(region) && !indoor;
+    if (optimized || (outdoor && darkness >= 1)) return null;
     assert(
       Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0,
       'Positive viewport needed for original vignette',
@@ -145,7 +174,7 @@
       outerRadius: Math.max(width, height) * 0.72,
       colorStops: [
         { offset: 0, color: 'rgba(0,0,0,0)' },
-        { offset: 1, color: rgba([5 * day, 15 * day, 10 * day], 0.12 + 0.03 * night) },
+        { offset: 1, color: rgba([5 * day, 15 * day, 10 * day], (0.12 + 0.03 * night) * (outdoor ? day : 1)) },
       ],
     };
   }
@@ -807,7 +836,10 @@
             outerRadius: 0.5,
             colorStops: [
               { offset: 0, color: rgba(lamp.rgb, opacity) },
-              { offset: 0.35, color: rgba(lamp.rgb, opacity * 0.48) },
+              ...(lamp.profile === 'greenwood' ? [
+                { offset: .32, color: rgba(lamp.rgb, opacity * .61) },
+                { offset: .68, color: rgba(lamp.rgb, opacity * .16) },
+              ] : [{ offset: .35, color: rgba(lamp.rgb, opacity * .48) }]),
               { offset: 1, color: rgba(lamp.rgb, 0) },
             ],
           }),
@@ -836,8 +868,8 @@
         // Daylight-adjacent near-zero glows must not generate GPU gradients.
         if (opacity === 0) continue;
         const id = String(i),
-          key = lamp.rgb.join(',') + ':' + opacity,
-          signature = key + ':' + lamp.radius;
+          key = (lamp.profile || 'default') + ':' + lamp.rgb.join(',') + ':' + opacity,
+          signature = key + ':' + lamp.radius + ':' + (lamp.radiusY ?? lamp.radius);
         ids.add(id);
         let state = glowObjects.get(id);
         if (!state) {
@@ -848,7 +880,10 @@
         }
         if (state.signature !== signature) {
           state.graphic.clear();
-          state.graphic.circle(0, 0, lamp.radius).fill(glowGradient(lamp, opacity, key));
+          const shape = lamp.radiusY && lamp.radiusY !== lamp.radius
+            ? state.graphic.ellipse(0, 0, lamp.radius, lamp.radiusY)
+            : state.graphic.circle(0, 0, lamp.radius);
+          shape.fill(glowGradient(lamp, opacity, key));
           state.signature = signature;
           state.gradientKey = key;
         }
@@ -873,13 +908,88 @@
       // Original order: atmosphere grade, lights, motes, vignette.
       if (vignette) effectsStage.addChild(vignette);
     }
+    // Keep a bounded high-water mark per tint. Gradients never depend on
+    // time, changing daylight RGB, viewport size or camera position.
+    const fills = new Map();
+    function softPool(stage, before) {
+      const groups = new Map();
+      let layer;
+      return {
+        reset() {
+          for (const group of groups.values()) {
+            for (let i = 0; i < group.used; i++) group.nodes[i].visible = false;
+            group.used = 0;
+          }
+        },
+        show(visible) { if (layer) layer.visible = visible; },
+        destroy() { layer?.destroy({children:true}); groups.clear(); },
+        draw(rgb, x, y, rx, ry, angle, alpha, zoom) {
+          if (!layer) {
+            layer = new PIXI.Container();
+            stage.addChildAt(layer, stage.children.indexOf(before()));
+          }
+          const key = rgb.join(',');
+          if (!groups.has(key)) groups.set(key, {used:0, nodes:[]});
+          const group = groups.get(key);
+          if (group.used === group.nodes.length) {
+            const center = {x:.5,y:.5};
+            if (!fills.has(key)) fills.set(key, new PIXI.FillGradient({
+              type:'radial', textureSpace:'local', center, outerCenter:center,
+              innerRadius:0, outerRadius:.5, colorStops:softStops(rgb,1),
+            }));
+            const node = new PIXI.Graphics().rect(-1,-1,2,2).fill(fills.get(key));
+            layer.addChild(node);
+            group.nodes.push(node);
+          }
+          const node = group.nodes[group.used++];
+          node.visible = true;
+          node.alpha = alpha;
+          node.position.set(x*zoom,y*zoom);
+          node.scale.set(rx*zoom,ry*zoom);
+          node.rotation = angle;
+        },
+      };
+    }
+    const surfaces = softPool(rootStage, () => liquidGraphic);
+    const halos = softPool(effectsStage, () => moteGraphic);
     function syncLiquidMotion(lines, zoom = 1) {
       assert(
         Array.isArray(lines) && lines.length <= 320 && Number.isFinite(zoom) && zoom > 0,
         'Bounded authored liquid-highlight geometry required',
       );
       liquidGraphic.clear();
+      surfaces.reset();
       for (const line of lines) {
+        if (line?.kind === 'reflection') {
+          const {x,y,angle,rx,ry,alpha,shade} = line;
+          assert([x,y,angle,rx,ry,alpha].every(Number.isFinite) && rx>0 && ry>0, 'Invalid reflection');
+          surfaces.draw(shade ? [24,72,81] : [180,218,197], x,y,rx,ry,angle,alpha,zoom);
+          surfaces.draw(shade ? [19,59,79] : [191,223,200],
+            x + rx*.18*Math.cos(angle)-Math.sin(angle), y + rx*.18*Math.sin(angle)+Math.cos(angle),
+            rx*.59,ry*.55,angle,alpha*.72,zoom);
+          continue;
+        }
+        if (line?.kind === 'filament' || line?.kind === 'current') {
+          const lava = line.kind === 'filament';
+          const {points,age,fade,alpha,bands} = line;
+          assert(points?.length===14 && points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))
+            && Number.isFinite(alpha) && (!lava || [age,fade].every(Number.isFinite)), 'Invalid surface stroke');
+          const tip = points[10];
+          if (lava) surfaces.draw([255,147,41],tip.x,tip.y,29,14,0,.52*alpha,zoom);
+          for (const [start,end,width,color,dx=0,dy=0] of bands) {
+            liquidGraphic.moveTo((points[start].x+dx)*zoom,(points[start].y+dy)*zoom);
+            for (let i=start+1;i<end;i++) liquidGraphic.lineTo((points[i].x+dx)*zoom,(points[i].y+dy)*zoom);
+            liquidGraphic.stroke({color:parseInt(color.slice(1),16),alpha,width:width*zoom,cap:'round'});
+          }
+          if (!lava) {
+            if (line.glint) liquidGraphic.circle((tip.x-5)*zoom,(tip.y+2)*zoom,.9*zoom)
+              .fill({color:0xe2fced,alpha});
+            continue;
+          }
+          liquidGraphic.ellipse((tip.x+5*age)*zoom,(tip.y-age*14)*zoom,1.1*zoom,1.7*zoom)
+            .fill({color:0xffcc60,alpha:.9*Math.sin(Math.PI*age)*fade});
+          continue;
+        }
         assert(
           line &&
             [line.x1, line.y1, line.x2, line.y2, line.width].every(Number.isFinite) &&
@@ -892,8 +1002,8 @@
         const color = Number.parseInt(line.color.slice(1, 7), 16),
           alpha = line.color.length === 9 ? Number.parseInt(line.color.slice(7, 9), 16) / 255 : 1;
         liquidGraphic
-          .moveTo(line.x1, line.y1)
-          .lineTo(line.x2, line.y2)
+          .moveTo(line.x1*zoom, line.y1*zoom)
+          .lineTo(line.x2*zoom, line.y2*zoom)
           .stroke({ color, alpha, width: line.width * zoom, cap: 'round' });
       }
       liquidCount = lines.length;
@@ -912,10 +1022,13 @@
       grade = new PIXI.Container();
       for (const layer of description) {
         const shape = new PIXI.Graphics().rect(0, 0, width, height);
+        if (layer.blendMode) shape.blendMode = layer.blendMode;
         if (layer.style === 'solid') shape.fill({ color: hex(layer.rgb), alpha: layer.opacity });
         else {
           const fill = new PIXI.FillGradient({
-            type: 'linear',
+            type: layer.style,
+            ...(layer.style === 'radial' ? {center:layer.center, outerCenter:layer.center,
+              innerRadius:0, outerRadius:layer.outerRadius} : {}),
             textureSpace: 'local',
             start: layer.start,
             end: layer.end,
@@ -970,6 +1083,7 @@
             mote.rgb.every((c) => Number.isFinite(c) && c >= 0 && c <= 255),
           'Invalid original atmosphere mote',
         );
+      halos.reset();
       if (!list.length) {
         moteCount = 0;
         if (moteGraphic) moteGraphic.visible = false;
@@ -979,6 +1093,8 @@
         moteGraphic = new PIXI.Graphics();
         effectsStage.addChild(moteGraphic);
       }
+      for (const m of list)
+        if (m.halo) halos.draw(m.haloRgb,m.x,m.y,6,6,0,m.halo,zoom);
       moteGraphic.visible = true;
       moteGraphic.clear();
       for (const mote of list) moteGraphic.circle(mote.x * zoom, mote.y * zoom, mote.r * zoom);
@@ -1029,6 +1145,7 @@
         l = liquidGraphic.visible;
       actorsStage.visible = false;
       effectsStage.visible = false;
+      surfaces.show(false);
       liquidGraphic.visible = false;
       try {
         const raw = await app.renderer.extract.pixels({
@@ -1039,6 +1156,7 @@
       } finally {
         actorsStage.visible = a;
         effectsStage.visible = e;
+        surfaces.show(l);
         liquidGraphic.visible = l;
         app.render();
       }
@@ -1083,6 +1201,9 @@
       }
       if (vignetteGradient) vignetteGradient.destroy?.();
       fieldGraphic.destroy();
+      surfaces.destroy();
+      halos.destroy();
+      for (const fill of fills.values()) fill.destroy?.();
       liquidGraphic.destroy();
       if (background) background.destroy();
       for (const texture of frameTextures.values()) texture.destroy?.(false);
