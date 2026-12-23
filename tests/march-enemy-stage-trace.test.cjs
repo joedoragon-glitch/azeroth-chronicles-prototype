@@ -57,7 +57,7 @@ test('native campaign enemy markers bracket the same source tick with state pari
 });
 
 test('renderer opt-in and exception cleanup are explicit and bounded', () => {
-  assert.match(app, /enemyDetail: rendererDiagnosticActive \? \{ phase: null, phases: Object\.create\(null\) \} : null/);
+  assert.match(app, /enemyDetail: rendererDiagnosticActive\s+\? \{ phase: null, phases: Object\.create\(null\) \}\s+: null/);
   assert.match(app, /performanceEnemyMark: stageTimes\.enemyDetail/);
   assert.match(app, /finally \{[\s\S]*?if \(stageTimes\.enemyDetail\) game\.setEnemyRouteTrace\(null\)/);
   assert.match(app, /enemyDetail: stages\.enemyDetail/);
