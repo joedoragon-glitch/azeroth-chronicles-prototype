@@ -1,14 +1,14 @@
-# Combat feedback · accepted artwork
+# Combat feedback · implemented in draft #989
 
-This directory covers only the five studies below. Draft #989 implements [ordinary allied and creature recovery](../../docs/RANGER_SUPPORT_FEEDBACK_20261020.md) and enemy return in the shared renderer. The runtime does not import this directory.
+The five effects below share the existing combat overlay with [ordinary allied and creature recovery](../../docs/RANGER_SUPPORT_FEEDBACK_20261020.md) and enemy return. The runtime does not import this directory.
 
-Joel accepted these five previews for visual direction. Pass 2 is the accepted treatment. Pass 1 remains available for comparison. The game does not load these tools. Integration, release and device acceptance remain pending.
+The approved second pass now runs in `src/prototype/combat-visuals.js` and `renderer.js`. Pass 1 and the original pass 2 remain comparison references. Neither is a runtime dependency. Publication and device testing remain pending.
 
 The left column shows dev.330 at bf6235f6476898f72f8dc9f4b5f6d2bdb6d6f7d7. The right column shows pass 2. These crops come from the original review footage at 30 samples per second.
 
 ![Original and accepted frames, in the order below](reference.png)
 
-| Row and preview ID | Treatment | Preview duration |
+| Row and preview ID | Treatment | Duration |
 |---|---|---|
 | 1 | Exclamation mark above the attacker at critical release | 700 ms |
 | 2 | Interrupted charge with the warning above the health bar | 450 ms |
@@ -27,6 +27,9 @@ The capture stages events in an isolated Chromium context with service workers b
 - Keep blocks text only. Critical impact variants are deferred. The accepted attacker badge is separate. Keep existing status icons.
 - The Ranger panel in the original review belongs to #970. The earlier #969 work shipped in dev.328.
 - The staging harness isolates one event at a time. Never copy its queue filtering into gameplay. Preserve simultaneous effects and avoid adding generic damage feedback over a skill's own hit.
-- The interruption preview uses an English sample. Reuse live localized strings in any future implementation. Verify real event routing, accessibility settings, Canvas and Pixi separately before shipping.
+- Critical release keeps the existing source, expiry, refresh and crowd rules. An interruption follows the affected hero or companion and uses the current English or Spanish display language. Reduced motion fixes the geometry while opacity decays.
+- A landed Soldier basic carries its own contact flag on the existing hit. Keep the reach swing and leave Power Strike and Charmed claws alone. Arrow splinters follow the projected incoming vector. Preserve Ranger skill art and projectile misses.
+- The Pocket Keeper splash belongs to landed basic water shots. Water Jet keeps its physical skill impact and Undertow retains its line animation.
+- Run `node tests/approved-combat-art.test.cjs` to compare normal-motion geometry with the approved reference across 24 samples per effect. The current checkout panel now includes the integrated artwork.
 
 Verification on dev.330 covered staged Canvas playback and both passes. All 240 isolated comparisons against the original painters matched at identical inputs (five cases, two passes, 24 time samples). This checks preservation of the art only.

@@ -1584,7 +1584,13 @@
           this.recordDeveloperCompanionDamage(source, actualDamage);
         // Status damage still passes through every live HP/defense rule. Its
         // bounded visible impact cues are emitted by the originating DoT owner.
-        if (!options?.periodicDamage) this.effects.push({ type: 'hit', x: e.x, y: e.y, amount });
+        if (!options?.periodicDamage) {
+          // Mark the actual landed basic. The separate reach cue also fires on a miss.
+          const hit = { type: 'hit', x: e.x, y: e.y, amount };
+          if (options?.automaticBasic && !options.rangedImpact && origin !== this.hero &&
+              origin.type === 'soldier' && !origin.charmOrigin) hit.soldierSword = true;
+          this.effects.push(hit);
+        }
         if (options?.impactDamage && actualDamage > 0)
           this.event('impactDamage', { x: e.x, y: e.y, target: e.id, amount: actualDamage });
         if (reflected > 0 && origin.hp > 0) this.hitParty(origin, reflected, 0, null, true);

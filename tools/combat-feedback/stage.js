@@ -66,6 +66,7 @@ if (renderLayer === 'full') {
       material: 'steel'
     }, {
       type: 'hit',
+      soldierSword: true,
       ...point
     }], [{
       type: 'projectileImpact',

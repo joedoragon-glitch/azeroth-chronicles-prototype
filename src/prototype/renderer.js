@@ -1893,24 +1893,15 @@
         const pos = screen(actor);
         if (pos.x < -28 || pos.x > canvas.width + 28 || pos.y < -80 || pos.y > canvas.height + 80)
           continue;
-        const x = Math.max(16, Math.min(canvas.width - 16, pos.x)),
-          y = Math.max(30, Math.min(canvas.height - 30, pos.y - spriteHeight(actor) - 33));
-        ctx.globalAlpha = Math.min(1, cue.life / 0.25);
-        ctx.fillStyle = '#172b2a';
-        ctx.strokeStyle = '#fff2b1';
-        ctx.lineWidth = 0.85;
-        ctx.beginPath();
-        ctx.moveTo(x - 5, y - 6.5);
-        ctx.lineTo(x + 5, y - 6.5);
-        ctx.lineTo(x + 5, y + 4);
-        ctx.lineTo(x, y + 8);
-        ctx.lineTo(x - 5, y + 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#fff4bb';
-        ctx.font = 'bold 10.5px system-ui';
-        ctx.fillText('!', x, y + 3.5);
+        // A critical healer can also be announcing a skill above its head.
+        const announcing = visualFx.some(f => f.authored && f.source === cue.source && f.life > 0);
+        const height = combatActorHeight(actor) + (announcing ? 19 : 0);
+        const center = {
+          x: Math.max(18, Math.min(canvas.width - 18, pos.x)),
+          y: Math.max(30, Math.min(canvas.height - 30, pos.y - height - 33)),
+        };
+        PrototypeCombatVisuals.combatFeedback(ctx, 'critical', center, cue.life / .7,
+          reducedMotion());
         cue.drawn = true;
       }
       ctx.restore();
@@ -1967,9 +1958,9 @@
         ctx.stroke();
       }
     }
-    // Both render paths pass raw simulation actors to the treatment painter.
+    // Both render paths pass raw simulation actors to combat painters.
     // Resolve the same sprite family and dimensions as the visible body.
-    function treatmentHeight(actor) {
+    function combatActorHeight(actor) {
       const kind = actor === game.hero ? 'hero' : game.s.party.includes(actor) ? 'ally' : 'enemy';
       return spriteHeight(presentEntity(actor, kind));
     }
@@ -2061,7 +2052,9 @@
         } else if (f.type === 'ability') {
           PrototypeCombatVisuals.ability(ctx, screen, f);
         } else if (f.type === 'contact') {
-          PrototypeCombatVisuals.contact(ctx, screen, f);
+          PrototypeCombatVisuals.contact(ctx, screen, f, reducedMotion());
+        } else if (f.type === 'impact' && f.soldierSword) {
+          PrototypeCombatVisuals.combatFeedback(ctx, 'sword', p, a, reducedMotion());
         } else if (f.type === 'impact') {
           const flash = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 15);
           flash.addColorStop(0, 'rgba(255,247,205,.75)');
@@ -2090,7 +2083,10 @@
           ctx.lineTo(p.x + 9 + grow * 4, p.y + 6);
           ctx.stroke();
         } else if (f.type === 'chargeInterrupted') {
-          PrototypeCombatVisuals.chargeInterrupted?.(ctx, screen, f);
+          const actor = f.target === 'hero' ? game.hero : game.s.party.find(u => u.id === f.target);
+          if (actor && actor.hp > 0 && actor.active !== false)
+            PrototypeCombatVisuals.chargeInterrupted?.(ctx, screen, f, actor,
+              combatActorHeight(actor), reducedMotion());
         } else if (f.type === 'heal') {
           if ((f.actor === 'enemy' || f.authored) && f.resource !== 'mana') {
             const hostile = f.actor === 'enemy';
@@ -2107,7 +2103,7 @@
                 announced.add(caster);
                 PrototypeCombatVisuals.enemySupportHeal?.(ctx, screen, {
                   ...f, x: recipient.x, y: recipient.y, fromX: caster.x, fromY: caster.y,
-                }, caster, treatmentHeight);
+                }, caster, combatActorHeight);
               }
             }
           } else if (f.resource !== 'mana') {
@@ -3112,7 +3108,7 @@
         drawHeroStatuses();
         heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
-        PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game, reducedMotion(), treatmentHeight);
+        PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game, reducedMotion(), combatActorHeight);
         PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);
         drawCriticalCues();
       drawBlockCues();
@@ -3606,7 +3602,7 @@
       drawHeroStatuses();
       heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
-      PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game, reducedMotion(), treatmentHeight);
+      PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game, reducedMotion(), combatActorHeight);
       PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);
       drawCriticalCues();
       drawBlockCues();

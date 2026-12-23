@@ -1720,30 +1720,182 @@
     c.restore();
   }
 
-  function chargeInterrupted(ctx, screen, f) {
-    const p = screen(f),
-      fade = Math.max(0, f.life / f.max);
-    ctx.save();
-    ctx.globalAlpha = fade * 0.85;
-    ctx.strokeStyle = '#efba91';
-    ctx.lineWidth = 2;
-    // Two broken arcs and a tiny crossed spark, never a covering rectangle.
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.arc(
-        p.x + side * (1 - fade) * 9,
-        p.y - 20,
-        10,
-        side < 0 ? 1.9 : -1.2,
-        side < 0 ? 4.3 : 1.2,
-      );
-      ctx.stroke();
+  // Only the existing cue owner calls this painter. No second impact queue.
+  function combatFeedback(c, kind, p, remaining, reduced, height = 0, angle = 0) {
+    if (!(remaining > 0)) return;
+    const fade = Math.min(1, remaining),
+      t = reduced ? .35 : 1 - fade,
+      v = 1 - (1 - t) ** 3,
+      ink = '#202631',
+      gold = '#f7c56c',
+      white = '#fff8d6',
+      pi = Math.PI;
+    c.save();
+    c.translate(p.x, p.y);
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    function poly(col, a, edge, w = 1) {
+      c.beginPath();
+      for (let i = 0; i < a.length; i += 2) c.lineTo(a[i], a[i + 1]);
+      c.closePath();
+      c.fillStyle = col;
+      c.fill();
+      if (edge) {
+        c.lineWidth = w;
+        c.strokeStyle = edge;
+        c.stroke();
+      }
     }
-    ctx.font = 'bold 10px system-ui';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffe1c4';
-    ctx.fillText('Interrupted', p.x, p.y - 37 - (1 - fade) * 5);
-    ctx.restore();
+    function ray(x, y, a, len, w, col) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(a);
+      poly(col, [0, 0, len * .34, w, len, 0, len * .34, -w]);
+      c.restore();
+    }
+    function halo(col, r) {
+      let g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+      g.addColorStop(0, col);
+      g.addColorStop(1, col.slice(0, 7) + '00');
+      c.fillStyle = g;
+      c.fillRect(-r, -r, 2 * r, 2 * r);
+    }
+    function line(a, col, w) {
+      c.beginPath();
+      for (let i = 0; i < a.length; i += 2) c.lineTo(a[i], a[i + 1]);
+      c.lineWidth = w;
+      c.strokeStyle = col;
+      c.stroke();
+    }
+    if (kind === 'critical') {
+      // The renderer anchors the badge above the actor and clamps it to the viewport.
+      c.globalAlpha = Math.min(1, fade * 3.5);
+      const k = 1 + .16 * Math.sin(Math.min(t * 5, 1) * pi);
+      c.scale(k, k);
+      for (const s of [-1, 1]) {
+        c.save();
+        c.scale(s, 1);
+        let x = 5 + v * 2;
+        poly('#a85830', [x, -2, x + 8, -5, x + 5, 0, x + 1, 2], ink, 1.5);
+        poly('#ffdc83', [x, -2, x + 8, -5, x + 3, -1, x, 0]);
+        c.restore();
+      }
+      poly(ink, [0, -12, 8, 0, 0, 12, -8, 0], '#222821', 2);
+      poly('#943a25', [0, -10, 6.3, 0, 0, 10, -6.3, 0], gold, 1.6);
+      poly('#ea6e36', [0, -9, 0, 1, -5.6, 0]);
+      poly('#c3542c', [0, 1, 5.6, 0, 0, 9]);
+      poly(white, [-1.6, -5, 1.6, -5, .85, 1, -.85, 1]);
+      poly(white, [0, 2, 1.55, 3.6, 0, 5.4, -1.55, 3.6]);
+      if (!reduced && t < .38) {
+        c.globalAlpha = 1 - t / .38;
+        line([-4, -4, 0, -10, 4, -4], white, 1.35);
+      }
+    } else if (kind === 'interrupted') {
+      const y = -height - 21 - v * 3;
+      c.globalAlpha = Math.min(1, fade * 3.2);
+      c.textAlign = 'center';
+      c.font = 'bold 11px system-ui';
+      c.strokeStyle = ink;
+      c.lineWidth = 3.2;
+      const label = root.document?.documentElement?.lang?.startsWith('es') ? 'Interrumpida' : 'Interrupted';
+      c.strokeText(label, 0, y);
+      c.fillStyle = '#ffdda9';
+      c.fillText(label, 0, y);
+      c.translate(0, -24);
+      for (let s of [-1, 1]) {
+        c.save();
+        c.scale(s, s);
+        c.translate(12 + v * 11, 0);
+        c.rotate(.14 + v * .31);
+        c.fillStyle = '#cf5d39';
+        c.strokeStyle = '#562e2a';
+        c.lineWidth = 1.25;
+        c.beginPath();
+        c.moveTo(-2, -16);
+        c.quadraticCurveTo(10, -9, 10, -2);
+        c.lineTo(6, 1);
+        c.lineTo(8, 4);
+        c.quadraticCurveTo(5, 11, -2, 15);
+        c.quadraticCurveTo(10, 0, -2, -16);
+        c.closePath();
+        c.stroke();
+        c.fill();
+        c.beginPath();
+        c.moveTo(-2, -16);
+        c.quadraticCurveTo(10, -9, 10, -2);
+        c.strokeStyle = '#ffdf97';
+        c.lineWidth = 1.65;
+        c.stroke();
+        ray(5, -11 - v * 7, -1, 6 * (1 - t), 1.5, '#ffc47a');
+        ray(12 + v * 2, -3, .2, 5, 1.3, '#ff9354');
+        c.restore();
+      }
+    } else if (kind === 'sword') {
+      c.translate(0, -13);
+      c.globalAlpha = fade ** .65;
+      halo('#ffc463bc', 18);
+      for (const [a, l, w] of [[-.92, 32, 2.4], [2.2, 22, 1.6], [-.24, 17, 1.3], [.63, 22, 1.5], [3.9, 18, 1.2]]) {
+        const d = l * .72 * v;
+        c.save();
+        c.rotate(a);
+        c.translate(d, 0);
+        ray(0, 0, 0, l * (1 - v * .68), w, '#eb923c');
+        ray(0, 0, 0, l * (1 - v * .66), w * .56, white);
+        c.restore();
+      }
+      c.rotate(-.92);
+      poly(white, [-18 * (1 - t), 0, -3, -2, 0, -6, 2, -2, 20 * (1 - t), 0, 3, 2, 0, 6, -2, 2]);
+    } else if (kind === 'arrow') {
+      c.rotate(angle);
+      c.globalAlpha = Math.min(1, fade * 1.75);
+      halo('#ffd97491', 13 * (1 - t));
+      for (const [a, r, len] of [[-2.36, 25, 10], [2.65, 22, 8], [-2.93, 18, 6], [2.06, 14, 5]]) {
+        c.save();
+        c.rotate(a);
+        c.translate(r * v, 0);
+        c.rotate((t - .1) * .9);
+        const l = len * (1 - .62 * t);
+        poly('#dca35a', [-l, 0, 1, -1.8, 3, 0, 0, 1.4], '#673c20', .65);
+        poly('#ffe9af', [-l, 0, 1, -1.8, 3, 0]);
+        c.restore();
+      }
+      if (t < .6) {
+        c.globalAlpha = (1 - t / .6) * (reduced ? fade : 1);
+        poly('#ffefb7', [-19, 0, -1, -1.5, 0, -8, 2, -1, 9, 0, 2, 1, 0, 8, -1, 1.5]);
+      }
+    } else if (kind === 'water') {
+      c.globalAlpha = fade ** .68;
+      halo('#61efe3d0', 20);
+      for (let j = 0; j < 3; j++) {
+        c.save();
+        c.rotate(j * 2 * pi / 3 + v * .95);
+        let r = 5 + v * 17;
+        c.beginPath();
+        c.moveTo(r, -3);
+        c.quadraticCurveTo(r, 9, r * .2, r);
+        c.quadraticCurveTo(r + 4, 10, r + 2, 1);
+        c.closePath();
+        c.fillStyle = '#8de0df';
+        c.fill();
+        c.beginPath();
+        c.arc(0, 0, r, .05, 1.03);
+        c.strokeStyle = '#dbfff3';
+        c.lineWidth = 1.45;
+        c.stroke();
+        c.beginPath();
+        c.ellipse(r + 4, -5, 1.75, 3.4, .43, 0, 2 * pi);
+        c.fillStyle = '#b6f5ec';
+        c.fill();
+        c.restore();
+      }
+      c.rotate(-.22);
+      c.scale(1 - t, 1 - t);
+      poly('#effff1', [0, -11, 2, -2, 9, 0, 2, 2, 0, 11, -2, 2, -9, 0, -2, -2]);
+    }
+    c.restore();
+  }
+  function chargeInterrupted(ctx, screen, f, actor = f, height = 54, reduced = false) {
+    combatFeedback(ctx, 'interrupted', screen(actor), f.life / f.max, reduced, height);
   }
   function queue(events, game, current = [], observer = null) {
     const art =
@@ -1775,11 +1927,16 @@
     });
     for (const e of events) {
       if (heroArt?.owns(e)) continue;
-      if (e.type === 'hit' && Number.isFinite(e.x) && !contacts.has(e.x + ':' + e.y))
+      if (e.type === 'hit' && Number.isFinite(e.x) &&
+          (e.soldierSword || !contacts.has(e.x + ':' + e.y)))
         push(e, 'impact', 0.2, 1);
       else if (
         e.type === 'projectileImpact' &&
         Number.isFinite(e.x) &&
+        // Water Jet has a physical petSkill impact. Only its basic uses the splash.
+        !(e.actor === 'companion' && e.petFamily === 'archive' && e.petSkillSlot &&
+          events.some(other => other.type === 'petSkill' && other.stage === 'impact' &&
+            other.source === e.source && other.slot === e.petSkillSlot && other.physicalProjectile)) &&
         !events.some(
           (f) =>
             f.type === 'enemyVfx' &&
@@ -2277,7 +2434,7 @@
     }
     ctx.restore();
   }
-  function contact(ctx, screen, f) {
+  function contact(ctx, screen, f, reduced = false) {
     const p = screen(f),
       a = Math.max(0, f.life / f.max),
       grow = 1 - a,
@@ -2295,20 +2452,22 @@
         frost: '#b9edf1',
       },
       c = colors[style] || colors.magic;
+    if (f.actor === 'companion' && f.landed) {
+      if (style === 'pet' && f.petFamily === 'archive' && !f.petSkillSlot)
+        return combatFeedback(ctx, 'water', p, a, reduced);
+      if (style === 'arrow' && Number.isFinite(f.directionX) && Number.isFinite(f.directionY) &&
+          (f.directionX || f.directionY)) {
+        const tail = screen({ x: f.x - f.directionX * 12, y: f.y - f.directionY * 12 });
+        return combatFeedback(ctx, 'arrow', p, a, reduced, 0,
+          Math.atan2(p.y - tail.y, p.x - tail.x));
+      }
+    }
     ctx.save();
     ctx.globalAlpha = a;
     if (style === 'arrow' && Number.isFinite(f.directionX) && Number.isFinite(f.directionY)) {
       const tail = screen({ x: f.x - f.directionX * 15, y: f.y - f.directionY * 15 });
       ctx.translate(p.x, p.y);
       ctx.rotate(Math.atan2(p.y - tail.y, p.x - tail.x));
-      if (f.landed && f.actor === 'companion') {
-        ctx.fillStyle = '#fff0bc';
-        for (const side of [-1,1]) {
-          const d = 3 + grow * 15;
-          ctx.beginPath(); ctx.moveTo(1, side*d);
-          ctx.lineTo(8,side*(d+6)); ctx.lineTo(4,side*d); ctx.fill();
-        }
-      }
       for (const side of [-1, 1]) {
         const d = 4 + grow * 13;
         ctx.beginPath();
@@ -2543,6 +2702,7 @@
     enemySupportHeal,
     enemySupportStatus,
     recoveryFeedback,
+    combatFeedback,
     chargeInterrupted,
     queue,
     meleeSweepGeometry,

@@ -2,9 +2,9 @@
 
 ## 23 December 2026 — Combat feedback · draft #989 · dev.344
 
-Based on published dev.343 at 5e54006d. Ordinary allied health recovery uses a segmented ring and three rising crosses. Enemy reset arrivals settle into dust. Both share the Canvas and Pixi combat overlay and preserve timing and reduced motion.
+Draft based on dev.343 at 5e54006d. The Ranger release #999 already uses dev.344. Before release, reconcile this branch with current main, keep both the Ranger changes and Charmed healing metadata, assign a fresh development version and regenerate the offline fingerprints. Ordinary allied health recovery uses a segmented ring and three rising crosses. Enemy reset arrivals settle into dust. Both share the Canvas and Pixi combat overlay and preserve timing and reduced motion.
 
-[Creature healing in #989](RANGER_SUPPORT_FEEDBACK_20261020.md) now uses the approved skill animation on the patient for the active treatment. A brief glow and one localized skill name identify the caster. Charmed ranged healers use their original species artwork with the existing allied rules. This supersedes the connecting line and the proposed creature crosses and badges. Preserve Ranger treatment, mana, text-only blocks and existing status icons. The [five other studies](../tools/combat-feedback/README.md) remain previews. Critical impacts stay deferred. No merge or publication authorized.
+[Creature healing in #989](RANGER_SUPPORT_FEEDBACK_20261020.md) now uses the approved skill animation on the patient for the active treatment. A brief glow and one localized skill name identify the caster. Charmed ranged healers use their original species artwork with the existing allied rules. This supersedes the connecting line and the proposed creature crosses and badges. Preserve Ranger treatment, mana, text-only blocks and existing status icons. The [five approved combat effects](../tools/combat-feedback/README.md) now use the existing cue and contact paths. Critical release stays on the attacker. Charge interruption follows the interrupted actor. Soldier basic sword contact, Archer arrow splinters and Pocket Keeper water contact replace ordinary flashes. Preserve Water Jet and Ranger skill impacts. Critical impacts stay deferred. No merge or publication authorized.
 
 The shared Heal fixture now checks one active treatment per patient and the Soldier audio fixture isolates a basic attack. The audio catalog lists the existing Shadow Pin and Silver Thread cues. No changes to healing rules, sounds, targeting or saves.
 
@@ -491,7 +491,7 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.344 -->
-**Current code/build version:** `0.9.1+snapshot.dev.344` — Allied health recovery and enemy return.
+**Current code/build version:** `0.9.1+snapshot.dev.344` — Draft combat feedback, creature and allied recovery, and enemy return. The version is already in use by #999.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -517,10 +517,10 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.344 candidate** | #989 on 5e54006d (#997). |
-| Build/cache version | **`0.9.1+snapshot.dev.344`** | Allied health recovery and enemy return. |
+| Source | **#989 draft** | #989 on 5e54006d (#997). |
+| Build/cache version | **`0.9.1+snapshot.dev.344`** | Draft combat feedback, creature and allied recovery, and enemy return. The version is already in use by #999. |
 | Focused automation | **Per revision** | See #989 for local renderer and build checks. Gameplay CI is manual. |
-| GitHub Pages publication | **dev.343** | Live build.txt matched #997 at `5e54006d` before this change. |
+| GitHub Pages publication | **dev.344 recorded on main** | #999 Ranger playtest. This draft has not been published. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
 | Renderer defect / remaining acceptance | **#841 unresolved; campaign-wide 20 FPS unverified** | [Highlands Pixi procedural-art exception and Canvas fallback](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-6719846749) is confirmed on a different dev.276 SHA, not certified repaired by Report (39). Keep the Canvas backup and recovery safeguards. |

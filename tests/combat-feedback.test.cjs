@@ -10,6 +10,9 @@ c.effects=[];e.cd=10;c.s.party=[c.unit('soldier',530,500)];
 c.s.party[0].skill1Cd=c.s.party[0].skill2Cd=10;
 c.updateParty(.1);
 const soldierMelee=c.effects.find(e=>e.type==='melee');assert(soldierMelee);assert.equal(soldierMelee.actor,'companion');assert.equal(soldierMelee.role,'soldier');assert.equal(soldierMelee.weapon,'sword');
+const basicFx = require("../src/prototype/combat-visuals").queue(c.effects, c);
+assert.equal(basicFx.filter(f => f.type === "impact" && f.soldierSword).length, 1);
+assert.equal(basicFx.filter(f => f.type === "swing").length, 1);
 c.effects=[];c.hero.immune=10;c.hitParty(c.hero,10);assert(!c.effects.some(e=>e.type==='melee'));
 console.log('PASS landed companion and enemy melee attacks retain actor/weapon identity');
 

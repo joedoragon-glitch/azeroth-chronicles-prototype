@@ -10,7 +10,7 @@ The shared Canvas and Pixi overlay reads the active support, area and hybrid clo
 
 Use the named skill from the rules for the twelve species, three captains and five bosses. A Ringleader repeats its species artwork on each group recipient. Hybrid Recovery has its own design. Dedicated boss mechanics remain separate. A lawful Charmed companion supplies the original species and caster ID for shared Heal. Its treatment remains allied. The visual association is transient and adds no required field to a v4 save. A resumed in-progress allied effect without that association finishes without replaying the cast.
 
-Preserve the [faction and movement safeguards](PR313_ENEMY_HEALING_20261016.md). The [design handoff](../tools/sprites/design-handoffs/enemy-support-healing.json) tracks the current direction. The [five unrelated studies](../tools/combat-feedback/README.md) remain previews.
+Preserve the [faction and movement safeguards](PR313_ENEMY_HEALING_20261016.md). The [design handoff](../tools/sprites/design-handoffs/enemy-support-healing.json) tracks the current direction. The [five additional combat cues](../tools/combat-feedback/README.md) are implemented in the same draft.
 
 ## Historical Ranger Heal feedback — dev.119
 
