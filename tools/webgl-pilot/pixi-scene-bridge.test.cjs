@@ -344,12 +344,13 @@ test('scene orders real actors by original isometric depth and retains default G
 
 test('Pixi atmosphere uses Greenwood moonlight without changing other regional grades', () => {
   const layers = Bridge.atmosphereLayers({ region: 0, darkness: 1, peaceBlend: 0 });
-  assert.equal(layers.length, 1);
-  assert.equal(layers[0].style, 'linear');
-  assert.equal(layers[0].colorStops[0].color, 'rgba(39,47,67,0.64)');
-  assert.equal(layers[0].colorStops[1].color, 'rgba(31,40,60,0.64)');
-  assert.equal(layers[0].start.y, 0);
-  assert.equal(layers[0].end.y, 1);
+  assert.equal(layers.length, 2);
+  assert.equal(layers[0].blendMode, 'multiply');
+  assert.equal(layers[1].style, 'linear');
+  assert.equal(layers[1].colorStops[0].color, 'rgba(22,31,68,0.43)');
+  assert.equal(layers[1].colorStops[1].color, 'rgba(18,25,54,0.43)');
+  assert.equal(layers[1].start.y, 0);
+  assert.equal(layers[1].end.y, 1);
   const peaceful = Bridge.atmosphereLayers({ region: 4, darkness: 1, peaceBlend: 1 });
   assert.equal(peaceful[0].colorStops[0].color, 'rgba(27,19,43,0.54)');
   assert.equal(peaceful[0].colorStops[1].color, 'rgba(22,31,49,0.3)');
