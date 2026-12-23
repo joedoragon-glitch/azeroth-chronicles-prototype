@@ -4,7 +4,7 @@
 
 # Canvas–Pixi visual parity contract
 
-**Greenwood · draft #997, 23 December 2026.** Follow the [approved C lighting contract](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). The outdoor multiply layer, gradient, light profiles, mote palette and vignette must agree in Canvas and Pixi. Preserve physical mounting from #821. The earlier #809 grade shipped in dev.260 and is superseded here. Historical timing evidence does not certify this revision.
+**Draft #997 · 23 December 2026.** Follow the [regional atmosphere and terrain handoff](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). Match C in Greenwood, both directional transitions, regional tints and shared water, lava and mote geometry. Public screen coordinates already include zoom. Convert to logical space before generating surface commands. Exclude live highlights from cached ground. Preserve fixture mounts from #821. Historical timings do not certify this revision.
 
 **So I Became the Dark Lord's Problem** · [Issue #748](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/748) · [implementation PR #749](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/749)
 

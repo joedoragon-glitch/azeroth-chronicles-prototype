@@ -264,7 +264,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Dark Crown landscape workstream](DARK_CROWN_NATURAL_LANDSCAPE_WORKSTREAM_20261104.md) — Dated landscape design and implementation evidence.
 - [Dark Crown regional baseline](DARK_CROWN_REGIONAL_IMPLEMENTATION_BASELINE_20261103.md) — Dated pre-overhaul implementation inventory and design context.
 - [Greenwood botany, farms and livestock](GREENWOOD_BOTANY_FARMS_LIVESTOCK_GAME_DESIGN_20261105.md) — Dated regional design record for planted areas and livestock.
-- [Greenwood day and night](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) — Dated regional visual design handoff.
+- [Regional atmosphere and terrain motion](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) — Draft #997. Five landscape references, Greenwood C, daylight transitions, motes, shores, rivers, ponds and lava.
 - [Greenwood landscape engineering](GREENWOOD_LANDSCAPE_COMPOSITION_INTEGRATED_ENGINEERING_HANDOFF_20261105.md) — Dated planning and integration evidence for landscape composition.
 - [Greenwood mill riverbank](GREENWOOD_MILL_RIVERBANK_VISUAL_DESIGN_HANDOFF_20261105.md) — Dated visual design handoff for the mill riverbank.
 - [Greenwood owner environment playtest](GREENWOOD_OWNER_PLAYTEST_ENVIRONMENT_RECONCILIATION_20261105.md) — Dated environmental observations and engineering reconciliation.

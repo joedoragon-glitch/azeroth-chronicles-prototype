@@ -289,6 +289,24 @@ test('issue #708 live liquid strokes stay between cached background and depth-so
   assert.equal(liquid.strokes.length, 0);
   scene.destroy();
 });
+test('surface reflections scale once, reuse gradients and disappear on exit', () => {
+  const {PIXI, app} = pixiFixture();
+  const scene = Bridge.create({PIXI, app, width:600, height:350});
+  const root = app.stage.children[0];
+  const water = [{kind:'reflection', x:64, y:35, angle:.2, rx:17, ry:3, alpha:.18}];
+  scene.syncLiquidMotion(water,1.5);
+  const pool = root.children[0];
+  const glow = pool.children[0];
+  assert.equal(glow.position.x,96);
+  assert.equal(glow.scale.x,25.5);
+  scene.syncLiquidMotion(water,1);
+  assert.equal(pool.children.length,2);
+  assert.equal(pool.children[0],glow);
+  assert.equal(glow.position.x,64);
+  scene.syncLiquidMotion([]);
+  assert(pool.children.every(g=>!g.visible));
+  scene.destroy();
+});
 test('frame swaps use bounded reusable Pixi atlas frames', () => {
   const { PIXI, app, calls } = pixiFixture();
   const stage = Bridge.create({ PIXI, app, width: 600, height: 350 });
@@ -342,7 +360,7 @@ test('scene orders real actors by original isometric depth and retains default G
   scene.destroy();
 });
 
-test('Pixi atmosphere uses Greenwood moonlight without changing other regional grades', () => {
+test('Pixi atmosphere uses Greenwood moonlight and a slate sky over Dark Crown', () => {
   const layers = Bridge.atmosphereLayers({ region: 0, darkness: 1, peaceBlend: 0 });
   assert.equal(layers.length, 2);
   assert.equal(layers[0].blendMode, 'multiply');
@@ -352,7 +370,7 @@ test('Pixi atmosphere uses Greenwood moonlight without changing other regional g
   assert.equal(layers[1].start.y, 0);
   assert.equal(layers[1].end.y, 1);
   const peaceful = Bridge.atmosphereLayers({ region: 4, darkness: 1, peaceBlend: 1 });
-  assert.equal(peaceful[0].colorStops[0].color, 'rgba(27,19,43,0.54)');
+  assert.equal(peaceful[0].colorStops[0].color, 'rgba(23,29,45,0.52)');
   assert.equal(peaceful[0].colorStops[1].color, 'rgba(22,31,49,0.3)');
 });
 test('daytime region tint and diagonal sun gradient preserve original palette', () => {

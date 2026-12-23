@@ -79,8 +79,9 @@ fs.writeFileSync(reviewDir + '/native-daylight.png', canvas.toBuffer('image/png'
 const motion = V.terrainMotionLines(0, screen, bounds, 12);
 assert(motion.length > 0 && motion.length <= 320, 'bounded motion overlay');
 for (const stroke of motion) {
-  assert([stroke.x1, stroke.y1, stroke.x2, stroke.y2, stroke.width].every(Number.isFinite));
-  assert(/^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i.test(stroke.color));
+  assert.equal(stroke.kind, 'reflection');
+  assert([stroke.x, stroke.y, stroke.angle, stroke.rx, stroke.ry, stroke.alpha].every(Number.isFinite));
+  assert(stroke.rx > stroke.ry && stroke.alpha <= .24);
 }
 const fixtures = V.lightingFixtures(
   { id: 'greenwood-working-mill', structure: 'vale-working-mill', greenwoodFacility: 'mill' },
@@ -109,5 +110,5 @@ console.log('Greenwood artwork provenance SHA256:', nativeSourceSha);
 assert.equal(nativeSourceSha, documentedSourceSha, 'reviewed visual source SHA256 must match native Node digest');
 assert.match(source, /if \(greenwoodShore\) \{/);
 assert.match(source, /ribbon\(-22, '#465a49'\)/);
-assert.match(source, /else \{\s*for \(let y = y1; y < y2; y \+= 58\)/);
+assert.match(source, /else if \(region !== 1\) \{\s*for \(let y = y1; y < y2; y \+= 58\)/);
 console.log('PASS Greenwood mill/sluice, connected wetland, shared banks, deterministic native artwork and night lamp');

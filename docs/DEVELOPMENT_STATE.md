@@ -1,10 +1,10 @@
 # Development state
 
-## 23 December 2026 — Greenwood lighting C · dev.343 candidate
+## 23 December 2026 — Regional atmosphere and terrain · dev.343 candidate
 
-[Approved lighting direction](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) implemented in draft #997 for outdoor Greenwood. Combat feedback #989 remains independent. Reconcile version and offline files against main before release. No merge or publication authorized.
+[Draft #997](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/997) implements [Greenwood C and the five regional treatments](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) in Canvas and Pixi. Combat feedback #989 stays separate. Reconcile version and offline files against main before release. No merge or publication authorized.
 
-Local evidence includes the offline build and generated-file check, 33 focused checks and a 16-frame day/night sequence. Frozen nighttime Canvas comparisons matched the C painter in Millhaven and the orchard. Chromium WebGL2 stayed active through transitions at desktop and emulated phone sizes. Physical device readability, hardware GPU performance and deployment remain unverified.
+The offline build and generated-file check passed. Local renderer and regional checks yielded 40 passes and one pre-existing failure. On both c9679fe1 and the expanded draft, `snapshot-frontier-regrowth-geothermal` finds `recovery-heat-frontier-33` about 45 units from the road against a 56-unit expectation. Placement remains unchanged. Earlier exact C image matches predate the new water and motes. The 16-frame comparison now isolates unchanged Greenwood daytime grading from changing terrain. See #997 for browser sampling. Owner review, physical-device readability, hardware performance and deployment remain unverified.
 
 ## 23 December 2026 — Phone skill sizing · dev.342 published (#998)
 
@@ -481,7 +481,7 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.343 -->
-**Current code/build version:** `0.9.1+snapshot.dev.343` — Greenwood outdoor lighting C.
+**Current code/build version:** `0.9.1+snapshot.dev.343` — Regional atmosphere, Greenwood C and terrain motion.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -508,7 +508,7 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
 | Source | **dev.343 candidate** | #997 on 817d430a (#998). |
-| Build/cache version | **`0.9.1+snapshot.dev.343`** | Greenwood outdoor lighting C. |
+| Build/cache version | **`0.9.1+snapshot.dev.343`** | Regional atmosphere, Greenwood C and terrain motion. |
 | Focused automation | **Per revision** | See #997 for local renderer and build checks. Gameplay CI is manual. |
 | GitHub Pages publication | **dev.342** | Live build.txt matched #998 at `817d430a` before this change. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |

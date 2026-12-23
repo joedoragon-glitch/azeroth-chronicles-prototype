@@ -1,5 +1,8 @@
 # So I Became the Dark Lord's Problem — Greenwood Mill, River and Riverbank Visual Design Contract
 
+> **23 December 2026 · draft #997.** For surface motion, follow the [regional atmosphere and terrain handoff](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). Soft moving reflections and intermittent pond breeze supersede the streak and disturbance proposals below. Retain the bank and mill geometry.
+
+
 **Date:** 5 November 2026  
 **Discipline:** GAME DESIGN / ENVIRONMENTAL ART DIRECTION ONLY  
 **Region:** Greenwood Vale, the first/opening region. This document is the first-region reference standard for future distinct regional design, not an order to recolor or copy Greenwood elsewhere.  

@@ -1,6 +1,6 @@
 # Daylight transitions and Nightmare framing — dev.121
 
-> **Greenwood · 23 December 2026.** The clock and Nightmare framing remain unchanged. #809 shipped the November palette in dev.260. The [approved C lighting contract](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) in draft #997 supersedes those outdoor colors and lamp settings.
+> **23 December 2026 · draft #997.** The clock and Nightmare framing remain unchanged. The [regional atmosphere handoff](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) governs outdoor sunrise and sunset, replacing the old diagonal wash. Greenwood uses C at night.
 
 Owner approved the contained implementation after the review-only feasibility audit. Based on published dev.120, main `34b84b3c408aee6569e1cc27579d98a63c31f519`. Published via PR #356 / `2a27bce46d53efb239214626acb916f82cda35c9`, package-only run 39535618569.
 

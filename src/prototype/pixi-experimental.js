@@ -1866,13 +1866,19 @@
         scene.syncLiquidMotion([]);
         return;
       }
+      const zoom = platform.cameraZoom || 1;
       const lines = root.PrototypeVisuals.terrainMotionLines(
         current.regionIndex(),
-        (point) => canvasRenderer.screen(point),
-        viewport,
+        (point) => {
+          // Public screen coordinates already include camera zoom. Generate
+          // in Canvas logical space and scale once in the bridge.
+          const p = canvasRenderer.screen(point);
+          return { x:p.x / zoom, y:p.y / zoom };
+        },
+        {width:viewport.width/zoom,height:viewport.height/zoom},
         measureNow() / 1000,
       );
-      scene.syncLiquidMotion(lines, platform.cameraZoom || 1);
+      scene.syncLiquidMotion(lines, zoom);
     }
     function syncAtmosphere() {
       const current = game(),

@@ -34,6 +34,17 @@ for(const region of [1,2,4]) {
   assert.deepEqual(lines0,stable,'Same phase and camera must produce deterministic strokes');
   assert.notDeepEqual(lines0,lines3,'Living strokes must change without camera movement');
   for(const line of lines0) {
+    if (line.kind === 'reflection') {
+      assert([line.x,line.y,line.angle,line.rx,line.ry,line.alpha].every(Number.isFinite));
+      assert(line.rx > line.ry && line.alpha >= 0 && line.alpha <= .24);
+      continue;
+    }
+    if (line.kind === 'filament') {
+      assert.equal(line.points.length,14);
+      assert(line.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
+      assert(line.age>=0 && line.age<1);
+      continue;
+    }
     assert([line.x1,line.y1,line.x2,line.y2,line.width].every(Number.isFinite));
     assert(line.width>0&&/^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i.test(line.color));
     assert(Math.min(line.x1,line.x2)<=width+30&&Math.max(line.x1,line.x2)>=-30);
@@ -48,17 +59,45 @@ assert.equal(JSON.stringify(game.s),saved,'Liquid presentation must never change
 assert.deepEqual(Visuals.terrainMotionLines(-1,p=>p,{width:10,height:10},0),[]);
 console.log('PASS issue #708 no simulation or save mutation from liquid motion');
 
-// Check every Ironroot bend in world coordinates, including bridge approaches.
-const highlands = Rules.barriers[2];
-for (const time of [0, 1.5, 3]) {
-  const strokes = Visuals.terrainMotionLines(2, p => p, {width: 4000, height: 4000}, time);
-  assert(strokes.length > 30);
-  for (const {x1, x2, y1, y2} of strokes) {
-    assert(y2 > y1);
-    for (const [x, y] of [[x1, y1], [x2, y2]]) {
-      const [left, right] = Rules.channelBanks(2, y);
-      assert(x > left && x < right);
-      assert(!highlands.gaps.some(([lo, hi]) => y >= lo && y <= hi));
+const frame = (region,t) => Visuals.terrainMotionLines(region,p=>p,{width:4000,height:4000},t);
+for (const time of [0, 1.5, 3, 7.9, 52]) {
+  for (const region of [0,1,2]) {
+    const water = frame(region,time);
+    assert(water.length > 10 && water.length <= 320);
+    const harbor = Rules.harbors[region === 1 ? 'march' : 'highlands'];
+    let coast = 0, river = 0;
+    for (const {kind,x,y} of water) {
+      assert.equal(kind,'reflection');
+      if (region && Rules.harborWaterBlocked(harbor.water,x,y)) {
+        assert(Math.hypot(harbor.boat.x-x,harbor.boat.y-y) >= 115);
+        coast++;
+        continue;
+      }
+      if (region === 0 && x < 1200) continue;
+      if (region === 1 && Rules.terrain[1].some(p=>p.r && Math.hypot(x-p.x,y-p.y)<p.r)) continue;
+      if (region === 1 && (x <= 1120 || y < 1450 || y > 2070)) continue;
+      const [left,right] = Rules.channelBanks(region,y);
+      assert(x>left && x<right, JSON.stringify({region,x,y}));
+      assert(!Rules.barriers[region].gaps.some(([lo,hi])=>y>=lo && y<=hi));
+      river++;
     }
+    if (region) assert(coast>5);
+    assert(river>2);
   }
+  assert(frame(3,time).every(p=>p.kind==='reflection' && p.x>2600),'dry ravine');
+  const lava=frame(4,time).filter(p=>p.kind==='filament');
+  assert(lava.length>20);
+  for (const {points} of lava) for (const {x,y} of points) {
+    const channel=Rules.terrain[4].find(p=>p.kind==='lava'&&x>p.x1&&x<p.x2);
+    const [l,r]=channel?[channel.x1,channel.x2]:Rules.channelBanks(4,y);
+    assert(x>l && x<r);
+    assert(!(channel||Rules.barriers[4]).gaps.some(([lo,hi])=>y>=lo&&y<=hi));
+  }
+}
+const pond = t => frame(0,t).filter(p=>p.x<1200);
+assert.equal(pond(0).length,0);
+assert(pond(4).length>0);
+assert.equal(pond(7).length,0);
+for(const lake of Rules.terrain[1].filter(p=>p.kind==='water')) {
+  assert(frame(1,12-lake.x/180).some(p=>Math.hypot(p.x-lake.x,p.y-lake.y)<lake.r));
 }

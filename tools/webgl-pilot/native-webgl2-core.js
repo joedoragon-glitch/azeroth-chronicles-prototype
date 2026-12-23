@@ -76,7 +76,7 @@
     }
     if (hero) cmds.push({
       kind: 'screenGlow', x: hero.x, y: hero.y, radius: 145,
-      rgb: region === 4 ? [215, 191, 231] : [235, 221, 184],
+      rgb: region === 4 && indoor ? [215, 191, 231] : [235, 221, 184],
       alpha: 0.18 * clamp(darkness, 0, 1)
     });
     for (const lamp of lights.slice(0, 36)) {
