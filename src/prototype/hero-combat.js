@@ -816,7 +816,6 @@
               launch(target, (power * cfg.damage * scale) / cfg.arrows, 'arrow', {
                 delay: j * 0.08,
                 rapid: true,
-                chargedBurst: j === cfg.arrows - 1,
                 concussionRank: rank,
                 push: j === cfg.arrows - 1
                   ? this.criticalHeroValue(criticalReceipt, cfg.push + cfg.pushStep * this.heroControlSteps(rank), 'pushDistance')
@@ -2646,7 +2645,6 @@
                 ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
               ...(encountersAtStart ? { encountersAtStart } : {}),
                 rapid: true,
-                chargedBurst: false,
               });
             this.event('projectileLaunch', {
               actor: 'hero',

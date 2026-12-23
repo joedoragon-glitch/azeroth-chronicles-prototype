@@ -412,7 +412,6 @@
           'projectileLaunch',
           'projectileImpact',
           'chargedArea',
-          'chargedImpact',
           'chargeInterrupted',
           'hit',
           'hurt',
@@ -2270,26 +2269,6 @@
               ctx.stroke();
             }
           }
-        } else if (f.type === 'chargedImpact') {
-          const color =
-            f.class === 'mage' ? '#b9e6ff' : f.class === 'ranger' ? '#e8efb7' : '#ffe49a';
-          ctx.strokeStyle = color;
-          ctx.fillStyle = color;
-          ctx.lineWidth = 2.5;
-          for (let j = 0; j < 8; j++) {
-            const an = (j * Math.PI) / 4;
-            ctx.beginPath();
-            ctx.moveTo(p.x + Math.cos(an) * 5, p.y + Math.sin(an) * 5);
-            ctx.lineTo(
-              p.x + Math.cos(an) * (14 + grow * 12),
-              p.y + Math.sin(an) * (14 + grow * 12),
-            );
-            ctx.stroke();
-          }
-          ctx.globalAlpha = a * 0.35;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 10 + grow * 15, 0, Math.PI * 2);
-          ctx.fill();
         }
         ctx.restore();
         effectRecorder?.painted(f);

@@ -1748,11 +1748,33 @@
             }
             const radius = p.hitRadius ?? (p.style === 'cargo' ? 34 : 22);
             const control = !!p.slow || p.style === 'cargo';
-            const victim = (control ? this.combatTargets(true) : (hostileTargets ||= this.combatTargets())).find(
-              (u) =>
-                this.distanceToSegment(u, before, p) < radius &&
-                sweptCircleEntry(u, before, p, radius) < terrainFraction,
-            );
+            let victim = null;
+            if (p.rangedArc) {
+              // Only sample occupants at touchdown. Never track the intended
+              // target or test units underneath the flight path.
+              if (p.life <= 0 && !terrainContact && !this.peace) {
+                let nearest = radius * radius;
+                for (const u of this.combatTargets(control)) {
+                  const distance = (u.x - p.x) ** 2 + (u.y - p.y) ** 2;
+                  if (distance < nearest) {
+                    nearest = distance;
+                    victim = u;
+                  }
+                }
+              }
+            } else {
+              // Earliest entry strictly before terrain. Exact ties keep roster order.
+              let firstContact = terrainFraction;
+              const targets = control ? this.combatTargets(true) : (hostileTargets ||= this.combatTargets());
+              for (const u of targets) {
+                if (this.distanceToSegment(u, before, p) >= radius) continue;
+                const entry = sweptCircleEntry(u, before, p, radius);
+                if (entry < firstContact) {
+                  firstContact = entry;
+                  victim = u;
+                }
+              }
+            }
             if (terrainContact && !victim) {
               hostileTargets = null;
               this.enemyVfxProjectileImpact?.(p, { ...terrainContact, terrain: true });
@@ -2088,14 +2110,6 @@
               directionX: p.dx,
               directionY: p.dy,
             });
-            if (p.charged && (!p.rapid || p.chargedBurst))
-              this.event('chargedImpact', {
-                actor: 'hero',
-                source: 'hero',
-                x: e.x,
-                y: e.y,
-                class: this.hero.class,
-              });
             this.s.projectiles.splice(this.s.projectiles.indexOf(p), 1);
           } else if (
             p.life <= 0 ||

@@ -2,7 +2,16 @@
 
 > **22 December 2026 · #965** — The [shared combat decisions](DECISIONS.md) supersede older descriptions of Slow as a cooldown penalty, continued cooldown recovery during Concussion and damage-only Weaken. Earlier dated candidate notes below record their original scope.
 
-> **15 December 2026 — draft PR #934 candidate overlay (not published):** Consult the [current workstream index](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) for verified implementation status, binding decisions and outstanding validation. Dreadmaw and Cindermaw have specifically approved cleanse interactions; the [encounter decision record](HERO_SKILL_RANK_BALANCE_20261214.md#universal-weaken-reconciliation-inventory--15-december-2026-binding-decisions-and-historical-source-review) owns those mechanics. Historical entries describe their dated baseline, not independent authorization or current candidate task instructions.
+> **15 December 2026 — historical #934 overlay, Part One subsequently integrated through #959:** Consult the [current workstream index](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) for verified implementation status, binding decisions and outstanding validation. Dreadmaw and Cindermaw have specifically approved cleanse interactions; the [encounter decision record](HERO_SKILL_RANK_BALANCE_20261214.md#universal-weaken-reconciliation-inventory--15-december-2026-binding-decisions-and-historical-source-review) owns those mechanics. Historical entries describe their dated baseline, not independent authorization or current candidate task instructions.
+
+## Projectile contact in #914 · 22 December 2026
+
+See the [combat decisions](DECISIONS.md), [volley geometry](AOE_EFFECTIVE_GEOMETRY_V092_20261116.md) and [charged feedback](AUDIO_SFX_STAGE_CONTRAST_AUDIT_20261116.md). Apply #965 eligibility at contact. #911 orders straight contacts before terrain. Arcs test only the landing spot. Directional volleys remain straight. #910's extra success burst is retired.
+
+
+## Earlier decisions and evidence
+
+#908 included the selected #904 Wither and defense work. Older release and draft references below refer to the dates shown.
 
 > **16 November 2026 — candidate-only damage-tick integrity fix, [draft PR #904](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/904), unmerged/unpublished:** Rogue Skill 4 Wither still consumes its finite real HP-loss budget on simulation updates through the native damage resolver; this is not a new attack/cast or a new critical roll per update. The candidate samples only its generic contact *visual cue* to roughly 0.5-second intervals per affected enemy to prevent simulation-rate glint saturation. It separately keeps tiny periodic Wither budget increments out of the Dark Lord's Royal Taxation count of distinct committed damaging *strikes* and out of hit-counting reactive passives such as Veteran's Instinct, while preserving expiration of the tax mark and genuine damage-based threat tracking; normal hero attacks and each independently landed Ranger/companion arrow retain their genuine per-contact accounting. Rogue Skill 5 charged music-station damage pulses, boss ground hazards and normal debuff durations are unchanged. The existing 40-effect transient queue, Canvas/Pixi cue ownership, English/Spanish copy and v4 save schema remain unchanged. Source-level regression and focused-CI results are in the draft PR; no hands-on browser/physical-device evidence or live release is implied by this note.
 

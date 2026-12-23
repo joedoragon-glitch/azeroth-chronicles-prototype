@@ -165,7 +165,6 @@
     'projectileImpact',
     'charged',
     'chargedArea',
-    'chargedImpact',
   ]);
   function owns(e) {
     return (

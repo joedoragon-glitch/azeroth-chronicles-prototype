@@ -574,7 +574,9 @@
                       : a.kind === 'volley'
                         ? 0.22
                         : 1.1,
-                radius: a.kind === 'volley' ? R.bossCadence.specialRange : a.radius,
+                radius: a.kind === 'volley'
+                  ? R.volleyReach(a)
+                  : a.radius,
                 source: e,
               });
             } else if (a.kind === 'ring' && a.dreadMechanic === 'closure') {

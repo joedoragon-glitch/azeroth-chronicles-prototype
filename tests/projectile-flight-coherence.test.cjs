@@ -80,7 +80,7 @@ assert(R.rangedProfiles.skeleton.shotSpeed >= R.rangedProfiles.goblin.shotSpeed,
   assert.equal(shots.length, 3, 'bone volley is three actual physical missiles');
   for (const p of shots) {
     assert.equal(p.speed, R.projectileFlight.boss.cryptBoneVolley);
-    close(p.speed * p.life, 260 * 2.5 * R.balance.enemySpecialReachMultiplier,
+    close(p.speed * p.life, 780,
       'bone volley preserved maximum flight distance');
   }
   assert.equal(warning, 1.2, 'Lifebinder retains original early-game telegraph');

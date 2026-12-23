@@ -1,5 +1,13 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 22 December 2026 — combat accuracy (#914 including #910 and #911)
+
+Straight hostile shots hit the first eligible character strictly before terrain. Exact ties keep roster order. Immunity consumes the shot. Under #965, damage-only shots skip a mortally wounded character. Status shots, including those with damage, can still apply control until visible HP reaches zero. Preserve fatal drain, healing and existing exceptions.
+
+Aimed arcs ignore intervening characters. Check the fixed landing point once at touchdown with the existing contact radius and eligibility rules. Resolve one occupant, using the closest center and roster order for ties. Empty ground is a miss. Terrain and launch permissions still apply.
+
+Directional volleys stay straight for the entire warned distance. Review exceptions individually during monster balancing. None are approved here. Preserve Crypt at 780 and Scornfang at 1,008. Keep the distinct blocked and landed projectile feedback. Retire the additional charged burst, including the last rapid arrow.
+
 ## 22 December 2026 — Mage integration (#957 against main after #965 and #984)
 
 Joel confirmed the redesigned Skill 6. Earth Surge interrupts eligible preparations, applies Weaken and grants the Mage Haste. Arcane Compression inflicts Wither. Neither inherits Dizzy from Magic Shot or Focused Beam. Frostbolt and Frostburst use Slow. Only Waterball-transformed Skill 7 chains add Dizzy per landed hit, including legal redirected hits. Use the shared cooldown, critical, resistance and save rules below.
@@ -16,7 +24,7 @@ Each application expires independently. Use #965's recipient check once per deli
 
 ## 22 December 2026 — shared combat rules in #965
 
-Joel moved these rules forward from the Ranger work. Preserve them when integrating Mage, Ranger and enemy healing. Do not reapply the outgoing penalty or replace rolling HP with direct HP writes.
+Joel moved these rules forward from the Ranger work. Preserve them when integrating Ranger and enemy healing. Do not reapply the outgoing penalty or replace rolling HP with direct HP writes.
 
 - Only Dizzy gains 0.25 seconds before resistance. Slow uses the authored duration. The historical setting name is `slowDurationBonusSeconds`. Issue #983 defers reconsideration of the bonus itself.
 - Concussion pauses unfinished combat cooldowns on both sides. Frozen time cannot become Dizzy debt. A critical roll can admit a genuinely ready action during Concussion, but cannot advance a frozen timer, restore an interrupted action or bypass Silence. Preserve the existing reservation and input rules. Ongoing treatments continue.

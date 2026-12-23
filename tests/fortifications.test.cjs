@@ -338,9 +338,9 @@ for (const id of [
   const p = g.s.projectiles.find((p) => p.sourceId === e.id);
   assert(p?.fortId);
   assert(g.fortProjectileLift(p) > 0);
-  const start = g.hero.hp;
+  const start = g.targetHp(g.hero);
   for (let i = 0; i < 100 && g.s.projectiles.length; i++) g.updateProjectiles(0.02);
-  assert(g.hero.hp < start, 'shot crosses stockade and damages hero');
+  assert(g.targetHp(g.hero) < start, 'shot crosses stockade and damages hero');
   assert(!g.s.projectiles.length);
   // Position derived fresh on every use: no stale fort bonus when walking out.
   e.x = 3400;
@@ -355,9 +355,9 @@ for (const id of [
   g.updateEnemies(0.01);
   const p = g.s.projectiles[0];
   g.hero.y += 90;
-  const hp = g.hero.hp;
+  const hp = g.targetHp(g.hero);
   for (let i = 0; i < 130; i++) g.updateProjectiles(0.02);
-  assert.equal(g.hero.hp, hp, 'wall fire stays dodgeable');
+  assert.equal(g.targetHp(g.hero), hp, 'wall fire stays dodgeable');
   assert(p.fortId);
   assert.equal(g.s.projectiles.length, 0);
 }
@@ -382,29 +382,29 @@ for (const type of ['mob', 'boss']) {
   const { g, e } = fixture();
   Object.assign(g.hero, { x: 3050, y: 980 });
   if (type === 'boss') Object.assign(e, { type: 'boss', family: 'thorn' });
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   assert(g.damage(e, 100));
-  assert.equal(hp - e.hp, 60, '40% fort reduction for ' + type);
+  assert.equal(hp - g.targetHp(e), 60, '40% fort reduction for ' + type);
   e.x = 3400;
   e.y = 950;
   e.home = { x: e.x, y: e.y };
   g.hero.x = 3420;
   g.hero.y = 950;
-  const outside = e.hp;
+  const outside = g.targetHp(e);
   assert(g.damage(e, 100));
-  assert.equal(outside - e.hp, 100, 'protection ends on leaving');
+  assert.equal(outside - g.targetHp(e), 100, 'protection ends on leaving');
 }
 {
   const { g, e } = fixture();
   Object.assign(g.hero, { x: 3050, y: 980 });
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   assert(g.damage(e, 100, 'hero', { piercing: true }));
-  assert.equal(hp - e.hp, 100, 'existing piercing bypass contract');
+  assert.equal(hp - g.targetHp(e), 100, 'existing piercing bypass contract');
   const u = g.unit('soldier', 3050, 980);
   g.s.party = [u];
-  const before = e.hp;
+  const before = g.targetHp(e);
   assert(g.damage(e, 100, u.id));
-  assert.equal(before - e.hp, 60);
+  assert.equal(before - g.targetHp(e), 60);
   e.hp = 0;
   assert.equal(g.enemyFort(e), null);
   assert.equal(g.enemyFort(u), null);
@@ -477,9 +477,9 @@ for (const id of ['vale', 'crypt', 'archive', 'mine', 'supply-vale', 'side-highl
   assert(p.rangedArc);
   assert(g.fortProjectileLift(p) > 0);
   g.s.projectiles = [p];
-  const hp = g.hero.hp;
+  const hp = g.targetHp(g.hero);
   for (let j = 0; j < 50 && g.s.projectiles.length; j++) g.updateProjectiles(0.02);
-  assert(g.hero.hp < hp, id + ' real shot over low cover');
+  assert(g.targetHp(g.hero) < hp, id + ' real shot over low cover');
 }
 for (const id of ['crypt', 'archive', 'supply-crown']) {
   const g = world(id),
@@ -516,12 +516,12 @@ for (const dt of [0.02, 2]) {
   assert.equal(p.fortDistance, d);
   assert(Math.abs(p.life - d / p.speed) < 1e-8, 'arc life ends at fixed target');
   g.hero.y += 100;
-  const hp = g.hero.hp,
+  const hp = g.targetHp(g.hero),
     impacts = [];
   g.enemyVfxProjectileImpact = (shot, point) => impacts.push(point);
   g.s.projectiles = [p];
   for (let i = 0; i < 200 && g.s.projectiles.length; i++) g.updateProjectiles(dt);
-  assert.equal(g.hero.hp, hp, 'dodged shot does not home');
+  assert.equal(g.targetHp(g.hero), hp, 'dodged shot does not home');
   assert.equal(g.s.projectiles.length, 0);
   assert(Math.hypot(p.x - target.x, p.y - target.y) < 1e-6, 'no ground overshoot');
   assert(g.fortProjectileLift(p) < 1e-6, 'flight reaches ground at removal');
