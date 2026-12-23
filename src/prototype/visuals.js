@@ -29024,7 +29024,7 @@ function havenBanks(ctx,screen,poly,line,visible){
       'rgba(166,146,196,.05)',
     ];
     const nightTints = [
-      'rgba(39,47,67,.64)', // Greenwood: moonlit slate-blue neutralizes olive grass
+      'rgba(22,31,68,.43)', // Greenwood: moonlit slate-blue neutralizes olive grass
       'rgba(12,32,44,.48)', // Marches: wet blue reflections
       'rgba(19,29,42,.50)', // Ironroot: cool altitude, warm occupied windows
       'rgba(32,20,35,.52)', // Frontier: ash dusk with working checkpoints
@@ -29041,19 +29041,31 @@ function havenBanks(ctx,screen,poly,line,visible){
     };
     if (darkness > 0) {
       ctx.globalAlpha = darkness;
+      if (region === 0) {
+        // Filter the olive terrain before adding moonlight. Keep lamps above both passes.
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.fillStyle = '#8996c8';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.globalCompositeOperation = 'source-over';
+      }
       const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
       g.addColorStop(0, nightTints[region] || nightTints[0]);
       g.addColorStop(
         1,
         region === 0
-          ? `rgba(${31 - 9 * peaceBlend},${40 - 9 * peaceBlend},${60 - 11 * peaceBlend},${0.64 - 0.34 * peaceBlend})`
+          ? `rgba(${18 - 9 * peaceBlend},${25 - 9 * peaceBlend},${54 - 11 * peaceBlend},${0.43 - 0.34 * peaceBlend})`
           : `rgba(${9 + 13 * peaceBlend},${17 + 14 * peaceBlend},${30 + 19 * peaceBlend},${0.58 - 0.28 * peaceBlend})`,
       );
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       // Warm pools around the hero and inhabited field structures make night readable without flattening the whole scene.
       ctx.globalCompositeOperation = 'screen';
-      glow(hero, 145, 0.18 + 0.04 * peaceBlend, region === 4 ? '215,191,231' : '235,221,184');
+      glow(
+        hero,
+        region === 0 ? 122 : 145,
+        (region === 0 ? 0.12 : 0.18) + 0.04 * peaceBlend,
+        region === 4 ? '215,191,231' : '235,221,184',
+      );
       // Night sources are the current map's actual windows, services and fires.
       // Keep the soft lit ground distinct from the lamp itself. Only a small
       // radius for each source, with a larger effect at working kitchens/forges.
@@ -29075,11 +29087,20 @@ function havenBanks(ctx,screen,poly,line,visible){
                     : 85,
           y = carried || p.fixture === 'glass' ? p.y : p.y - (window ? 32 : fire ? 13 : 28),
           source = { x: p.x, y },
-          tint = region === 1 ? '245,208,150' : region === 4 ? '247,194,147' : '255,207,132';
+          tint =
+            region === 0
+              ? '255,177,81'
+              : region === 1
+                ? '245,208,150'
+                : region === 4
+                  ? '247,194,147'
+                  : '255,207,132',
+          pool = p.fixture === 'glass' ? p.alpha || 0.25 : 0.25,
+          intensity = region === 0 ? (p.fixture === 'glass' ? pool * 1.65 : 0.39) : pool;
         glow(
           source,
-          radius,
-          window ? 0.27 : fire ? 0.3 : p.fixture === 'glass' ? p.alpha || 0.25 : 0.25,
+          region === 0 ? radius * 1.28 : radius,
+          window ? 0.27 : fire ? 0.3 : intensity,
           tint,
         );
         if (carried) glow(source, 10, 0.5, '255,221,150');
