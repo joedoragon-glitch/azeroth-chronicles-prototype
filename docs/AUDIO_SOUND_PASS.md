@@ -35,6 +35,14 @@ Keep live damage fields, status auras, safe exits, protected-side instructions, 
 
 The warning handoff tests cover independent clocks on both cue passes, pause, release, trap activation and boss sequences. Moved the warning budget audit's Paladin cast out of Millhaven sanctuary. Two additional gameplay suites fail identically before and after the visual patch. The trap source test checks immediate HP while the target HP has already dropped and visible HP is rolling. The Dreadmaw snapshot expects 2.45 rather than the current 2.7 for the Goblin Ringleader Slow. Leave those mechanics and their separate reconciliation outside this change.
 
+### Attack direction review · #991
+
+The old bite reached the target, but put the hinge there and opened back at the attacker. Mirejaw’s Fluvial Incision had the same fault in its separate cone painter. Keep the hinge on the caster side, close the free ends at the target for basic attacks and construct the cone rows inside the committed world sector before projection. Wolves use shorter jaws and longer canines. The claw and spit contact strokes previously used a fixed screen diagonal. They now use the projected attack heading. No hit timing, targeting, damage or audio changed.
+
+Bite-Direction.mp4 shows 21 staged Chromium clips at 24 fps and normal speed. It samples both sides and oblique attacks, Direjaw, Mirejaw, Thornfang, pets, Charmed units, Ashbeast and Mireling spit. The melee feedback test checks rendered width at both ends and closure in eight directions. The enemy art test checks all 18 inventory projectile entries in eight directions, including spit impact rotations. The broader source review covered enemy, hero and ally directional painters, including swings, lanes and charges. This is partial visual evidence, without a full campaign or physical phone pass. The older Ranger hawk here uses a world angle on screen. Keep #970’s projected hawk when reconciling branches and retest after integration. The Charmed Mireling mastery damage assertion in rogue-charm-heritage-night also fails on the unchanged parent d2bbf199.
+
+Joel prefers warning sample A. The cue list and proposed two-second spacing remain open for discussion. The recording retains the existing warning.
+
 ### Initial recordings and findings · historical
 
 #### Why the previous assessment missed problems

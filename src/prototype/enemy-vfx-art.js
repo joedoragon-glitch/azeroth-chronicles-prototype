@@ -649,17 +649,46 @@
   function rake(ctx, screen, center, radius, angle, half, rec, t) {
     const claws = rec.action === 'claw',
       jaws = rec.action === 'bite';
-    const count = claws ? 3 : jaws ? 2 : 1;
+    if (jaws) {
+      // Both rows start near the caster and close towards the cone axis.
+      // Project after constructing the teeth so oblique bites stay inside the cone.
+      const spread = Math.min(half * 0.84, 0.53) * (0.08 + 0.92 * (1 - Math.min(1, t * 2.3)) ** 2);
+      const end = radius * (0.94 - 0.12 * t);
+      const gap = end * Math.sin(spread);
+      for (const side of [-1, 1]) {
+        const row = Array.from({ length: 17 }, (_, i) => {
+          const u = i / 16;
+          const axis = offset(center, radius * 0.19 * (1 - u) + end * Math.cos(spread) * u, angle);
+          return offset(axis, gap * u, angle + (side * Math.PI) / 2);
+        });
+        line(ctx, screen, row, '#32452d', 7);
+        line(ctx, screen, row, '#a5b978', 4);
+        for (let i = 3; i < 16; i += 2) {
+          const a = screen(row[i - 1]),
+            b = screen(row[i + 1]);
+          const depth = Math.min(i % 4 === 1 ? 12 : 18, (gap * i) / 16);
+          const tip = screen(offset(row[i], depth, angle - (side * Math.PI) / 2));
+          facet(
+            ctx,
+            [
+              [a.x, a.y],
+              [b.x, b.y],
+              [tip.x, tip.y],
+            ],
+            '#fff3c5',
+          );
+        }
+      }
+      return;
+    }
+    const count = claws ? 3 : 1;
     for (let j = 0; j < count; j++) {
       const path = [],
-        edge = [],
-        sign = jaws && j ? -1 : 1;
+        edge = [];
       for (let i = 0; i <= 16; i++) {
         const u = i / 16,
-          along = jaws
-            ? (u - 1) * (1 - t * 0.6)
-            : -1 + u * (1.25 + 0.75 * Math.min(1, t * 3)) + 0.15 * t;
-        const a = angle + half * along * sign * 0.94;
+          along = -1 + u * (1.25 + 0.75 * Math.min(1, t * 3)) + 0.15 * t;
+        const a = angle + half * along * 0.94;
         const r =
           radius * ((claws ? 0.51 + j * 0.13 : 0.7) + 0.12 * t + 0.06 * Math.sin(u * Math.PI));
         const width = Math.min(13, radius * 0.085) * Math.sin(u * Math.PI) * (claws ? 1.05 : 1.45);
@@ -667,23 +696,6 @@
         edge.push(offset(center, r - width, a));
       }
       line(ctx, screen, path, claws ? '#5d3625' : rec.colors[1], 5);
-      if (jaws) {
-        for (let i = 2; i < 16; i += 2) {
-          const start = screen(path[i - 1]),
-            end = screen(path[i + 1]),
-            tip = screen(offset(path[i], i % 4 ? 12 : 18, angle + sign * 1.57));
-          facet(
-            ctx,
-            [
-              [start.x, start.y],
-              [end.x, end.y],
-              [tip.x, tip.y],
-            ],
-            '#fff3c5',
-          );
-        }
-        line(ctx, screen, path, '#536634', 4);
-      }
       if (claws) {
         for (const i of [6, 11, 14])
           chip(ctx, screen, path[i], 3.2, ['#ffe6ae', '#8d532d'], (i - 2) * Math.sin(t * Math.PI));
@@ -1583,30 +1595,41 @@
       f.target &&
       (rec.action === 'contact' || rec.action === 'projectile')
     ) {
+      const fangs = rec.action === 'contact' && (f.species === 'wolf' || f.family === 'thorn');
       const organic = ['fur', 'mire', 'ember', 'shadow'].includes(rec.material);
+      // Follow the release vector, not a fixed diagonal on the canvas.
+      const aim = Number.isFinite(f.geometry?.angle)
+        ? screen(offset(f, 24, f.geometry.angle))
+        : null;
       for (let j = 0; j < 3; j++) {
         if (organic) {
-          const x = q.x - 15 + j * 7 + progress * 10,
-            y = q.y - 13 - j * 3;
-          facet(
-            ctx,
-            [
-              [x - 4, y + 6],
-              [x + 3, y - 7],
-              [x + 19, y - 19],
-              [x + 6, y - 4],
-            ],
-            dark,
-          );
-          facet(
-            ctx,
-            [
-              [x - 4, y + 6],
-              [x + 4, y - 6],
-              [x + 19, y - 19],
-            ],
-            light,
-          );
+          if (!fangs && aim) {
+            ctx.save();
+            ctx.translate(q.x, q.y - 16);
+            ctx.rotate(Math.atan2(aim.y - q.y, aim.x - q.x));
+            const x = -14 + progress * 10 - Math.abs(j - 1) * 4,
+              y = (j - 1) * 6;
+            facet(
+              ctx,
+              [
+                [x, y + 2],
+                [x + 7, y - 3],
+                [x + 28, y - 5],
+                [x + 9, y],
+              ],
+              dark,
+            );
+            facet(
+              ctx,
+              [
+                [x, y + 2],
+                [x + 7, y - 2],
+                [x + 28, y - 5],
+              ],
+              light,
+            );
+            ctx.restore();
+          }
         } else {
           const x = q.x + (j - 1) * (8 + progress * 18),
             y = q.y - 22 - 12 * Math.sin(progress * Math.PI + j * 0.5);

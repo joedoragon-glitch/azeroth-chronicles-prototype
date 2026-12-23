@@ -194,6 +194,40 @@ const fresh = c.effects.filter((f) => f.type === 'enemyVfx');
     shotCtx.clearRect(0, 0, 120, 120);
     Art.actors(shotCtx, project, c, [{ ...cue, stage: 'impact', target: 'hero' }]);
     assert(painted(), row.id + ' keeps contact');
+    // A world heading can project onto the opposite screen half.
+    const iso = (p) => ({
+      x: 60 + 0.76 * (p.x - e.x - (p.y - e.y)),
+      y: 60 + 0.27 * (p.x - e.x + p.y - e.y),
+    });
+    const turns = [];
+    const rotate = shotCtx.rotate;
+    shotCtx.rotate = function (angle) {
+      turns.push(angle);
+      return rotate.call(this, angle);
+    };
+    try {
+      for (let i = 0; i < 8; i++) {
+        const angle = (i * Math.PI) / 4,
+          dx = Math.cos(angle),
+          dy = Math.sin(angle);
+        const heading = Math.atan2(0.27 * (dx + dy), 0.76 * (dx - dy));
+        turns.length = 0;
+        Art.projectile(shotCtx, iso, { ...shot, dx, dy }, c);
+        assert(Math.cos(turns[0] - heading) > 0.999, row.id + ' projected flight ' + i);
+        if (style === 'spit') {
+          turns.length = 0;
+          Art.actors(shotCtx, iso, c, [
+            { ...cue, stage: 'impact', target: 'hero', geometry: { ...shot, angle, dx, dy } },
+          ]);
+          assert(
+            turns.filter((v) => Math.cos(v - heading) > 0.999).length >= 3,
+            row.id + ' impact follows flight ' + i,
+          );
+        }
+      }
+    } finally {
+      shotCtx.rotate = rotate;
+    }
   }
   e.telegraph = previousCast;
 }

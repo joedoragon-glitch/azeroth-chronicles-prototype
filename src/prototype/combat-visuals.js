@@ -1255,7 +1255,7 @@
       else if (e.type === 'swing' || e.type === 'meleeReachCue') {
         const species = e.type === 'meleeReachCue' && e.weapon === 'claw' && !e.petFamily
           ? game.s.party?.find((u) => u.id === e.source)?.charmOrigin?.species : null;
-        const kit = species && ['mireling', 'orc', 'ogre'].includes(species)
+        const kit = species && ['mireling', 'wolf', 'orc', 'ogre'].includes(species)
           ? { species, ...R.enemyMeleeEquipment({ species }) } : null;
         const swing = kit ? { ...e, ...kit } : e;
         push(swing, 'swing', e.combo === 3 || swing.weapon === 'club' ||
@@ -1379,15 +1379,17 @@
       followEnd: point(distance * 0.45, -span * side * 0.78),
     }));
   }
-  // Both jaws meet at the target on the release frame. The foreshortened
-  // tooth rows close behind the snout as it recoils towards the attacker.
+  // Local +X points from the attacker to the committed target. The hinge
+  // stays at the rear while the two free tips close around the target.
   function snapJaws(ctx, screen, f, age, fade, reduced) {
     const from = screen(f), to = screen({ x: f.targetX, y: f.targetY });
     const dx = to.x - from.x, dy = to.y - from.y, reach = Math.hypot(dx, dy);
-    const scale = f.boss ? 1.28 : f.petFamily ? .78 : 1;
+    if (reach < 0.001) return false;
+    const canine = f.weapon === 'fangs' || f.petFamily === 'thorn';
+    const scale = Math.min(f.boss ? 1.28 : f.petFamily ? .78 : 1, reach / 23);
     const t = reduced ? .18 : age;
-    const length = Math.min(48 * scale, Math.max(12, reach * .83));
-    const gap = scale * (3 + 10 * (1 - Math.min(1, t * 2.6)) ** 2);
+    const length = Math.min((canine ? 33 : 48) * scale, reach * .85);
+    const gap = scale * (2 + 11 * (1 - Math.min(1, t * 2.6)) ** 2);
     ctx.save();
     ctx.translate(to.x, to.y - 13);
     ctx.rotate(Math.atan2(dy, dx));
@@ -1397,28 +1399,31 @@
       ctx.save();
       ctx.scale(1, side);
       ctx.beginPath();
-      ctx.moveTo(-length, -gap);
-      ctx.quadraticCurveTo(-length * .43, -gap - 8 * scale, 0, -4 * scale);
-      ctx.quadraticCurveTo(4 * scale, -scale, 0, 1);
-      ctx.quadraticCurveTo(-length * .55, -gap * .74, -length, -gap);
-      ctx.fillStyle = '#344534';
+      ctx.moveTo(-length, 0);
+      ctx.quadraticCurveTo(-length * .55, -gap * .65 - 8 * scale, 0, -gap - 3 * scale);
+      ctx.quadraticCurveTo(5 * scale, -gap, 0, -gap + scale);
+      ctx.lineTo(-length, 0);
+      ctx.fillStyle = canine ? '#49352d' : '#344534';
       ctx.fill();
-      ctx.strokeStyle = side < 0 ? '#bbca83' : '#93ab65';
+      ctx.strokeStyle = canine ? '#e2bb8c' : side < 0 ? '#bbca83' : '#93ab65';
       ctx.lineWidth = 2 * scale;
       ctx.stroke();
-      for (let j = 1; j <= 5; j++) {
-        const u = (j + (side > 0 ? .42 : 0)) / 6.5;
-        const x = -length * u, y = -gap * u * (1.45 - .45 * u);
+      const count = canine ? 3 : 5;
+      for (let j = 0; j < count; j++) {
+        const u = (j + (side > 0 ? .35 : .72)) / (count + 1);
+        const x = -length * u, y = (-gap + scale) * (1 - u);
+        const depth = canine && j === 0 ? 9 : j % 2 ? 3 : 5;
         ctx.beginPath();
-        ctx.moveTo(x - length * .065, y - 1);
-        ctx.lineTo(x + length * .05, y - 1);
-        ctx.lineTo(x + length * .033, y + (j % 2 ? 5 : 3) * scale);
+        ctx.moveTo(x - length * .065, y - scale);
+        ctx.lineTo(x + length * .05, y - scale);
+        ctx.lineTo(x + length * .033, y + Math.min(depth * scale, -y + scale));
         ctx.fillStyle = '#fff1c6';
         ctx.fill();
       }
       ctx.restore();
     }
     ctx.restore();
+    return true;
   }
   function meleeSweep(ctx, screen, f, { reduced = false, color } = {}) {
     const curves = meleeSweepGeometry(screen, f, reduced);
@@ -1452,10 +1457,9 @@
         return { x: u*u*a.x + 2*u*v*b.x + v*v*c.x,
           y: u*u*a.y + 2*u*v*b.y + v*v*c.y };
       };
-    if (f.weapon === 'jaws' || f.petFamily === 'mire' || f.species === 'mireling') {
-      snapJaws(ctx, screen, f, age, fade, reduced);
-      return true;
-    }
+    if ((f.weapon === 'jaws' || f.weapon === 'fangs' || f.petFamily === 'mire' ||
+        f.petFamily === 'thorn' || f.species === 'mireling') &&
+        snapJaws(ctx, screen, f, age, fade, reduced)) return true;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
