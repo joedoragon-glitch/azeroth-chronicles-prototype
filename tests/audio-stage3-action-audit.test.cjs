@@ -59,6 +59,7 @@ const sum = (rows) => ({
 function heroArena(cls) {
   const g = new Campaign('normal', cls, () => 0.9);
   completeFieldOpening(g);
+  g.enter("crypt"); // The former Vale cast lane is inside town.
   g.s.mercyTime = 0;
   Object.assign(g.hero, {x:500,y:500,order:null,slow:0,immune:0});
   g.hero.skills = Array(8).fill(1);
@@ -79,7 +80,7 @@ for (const cls of ['paladin','mage','ranger'])
     for (const charged of [false,true]) {
       const {g,e}=heroArena(cls);
       if (cls === 'mage' && slot === 3 && !charged)
-        e.rangedAim={remaining:0.4,max:0.4,targetId:'hero'};
+        e.telegraph={kind:'cone',timer:0.4,total:0.4,x:e.x,y:e.y,angle:0};
       assert(g.cast(slot,e.id,charged), cls + '/' + slot + '/' + charged + ': real cast must succeed');
       const cast = g.effects.find((x) => x.type === 'heroSkillCast' && x.slot === slot);
       assert(cast && cast.charged === charged);
@@ -116,11 +117,11 @@ function companionArena(type,family) {
   let origin;
   for(const x of [400,900,1600,2200]) {
     for(const y of [400,900,1600,2200]) {
-      if(g.blocked(x,y))continue;
+      if(g.blocked(x,y)||g.inMillhavenSanctuary({x,y}))continue;
       Object.assign(g.hero,{x,y});
       const p=g.partyFollowPoint(u);
       if([0,80,150,230,305,410].every(dx=>
-        !g.blocked(p.x+dx,p.y)&&g.line(p,{x:p.x+dx,y:p.y}))) {
+        !g.inMillhavenSanctuary({x:p.x+dx,y:p.y})&&!g.blocked(p.x+dx,p.y)&&g.line(p,{x:p.x+dx,y:p.y}))) {
         origin=p;break;
       }
     }
@@ -161,8 +162,9 @@ for(const [type,family] of [
   if (type === 'pet' && g.petDefinition(u).role === 'ranged') {
     const impacts = rows.filter((row) => row.type === 'projectileImpact');
     assert(impacts.length > 0, family + ': actual ranged pet contact receipts');
-    assert(impacts.every((row) => row.route === 'procedural'),
-      family + ': ranged pet contact must not be silent');
+    // Physical skill impacts share the landed spell cue. Basic shots own contact.
+    assert(rows.some((row) => ['projectileImpact','spell'].includes(row.type) &&
+      row.route === 'procedural'), family + ': contact stream has sound');
   }
   companions.push({type,family,...metrics,
     heardTypes:[...new Set(rows.filter((r)=>r.route==='procedural').map((r)=>r.type))],
@@ -178,13 +180,16 @@ for(const b of Campaign.data.bosses)
     let total=0,audible=0,deliberate=0;
     for(let slot=0;slot<Campaign.rules.attacks[b.id].length;slot++) {
       const g=new Campaign('normal','paladin',()=>0.5);
+      const seals=b.id==='cindermaw' && slot===3;
+      if(seals)g.enter('crown');
       const z=g.zone();
       z.enemies=[];
       Object.assign(g.hero,{x:2400,y:1700,hp:100000,maxHp:100000});
       g.line=()=>true;
-      const e=g.bossEnemy(g.boss(b.id),form,{x:1400,y:1700});
+      const e=g.bossEnemy(g.boss(b.id),form,seals?{x:2200,y:1750}:{x:1400,y:1700});
+      if(seals)Object.assign(g.hero,g.safe(e.x+70,e.y));
       z.enemies=[e];
-      g.startAttack(e,{x:1480,y:1700},slot);
+      g.startAttack(e,seals?g.hero:{x:1480,y:1700},slot);
       g.resolveAttack(e);
       const receipts=g.effects.filter((x)=>x.type==='enemyVfx');
       assert(receipts.some((x)=>x.stage==='release'),b.id+'/'+form+'/'+slot);

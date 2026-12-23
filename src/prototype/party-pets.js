@@ -238,8 +238,10 @@
           this.event('projectileLaunch', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             style: 'magic',
+            petSkillSlot: slot,
             x: u.x,
             y: u.y,
             target: target.id,
@@ -332,10 +334,12 @@
         this.event('spell', {
           actor: 'companion',
           role: 'pet',
+          petFamily: u.petFamily,
           source: u.id,
           x: u.x,
           y: u.y,
           special: 'pet-skill',
+          petSkillSlot: slot,
         });
         return true;
       }
@@ -406,6 +410,7 @@
           type: 'meleeReachCue',
           actor: 'companion',
           role: 'pet',
+          petFamily: u.petFamily,
           source: u.id,
           weapon: 'claw',
           material: 'claw',
@@ -459,6 +464,7 @@
           this.event('projectileLaunch', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             style: 'magic',
             x: u.x,
@@ -471,6 +477,7 @@
           this.event('melee', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             x: target.x,
             y: target.y,
@@ -575,6 +582,7 @@
           this.event('projectileLaunch', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             style: 'magic',
             x: u.x,
@@ -587,6 +595,7 @@
           this.event('melee', {
             actor: 'companion',
             role: 'pet',
+            petFamily: u.petFamily,
             source: u.id,
             x: target.x,
             y: target.y,

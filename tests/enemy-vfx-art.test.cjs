@@ -21,6 +21,13 @@ for (const r of rows)
     ),
     r.id + ' authored recipe',
   );
+for (const family of Object.keys(C.rules.attacks)) {
+  const basic = V.describe({ type: 'boss', family }, { kind: 'melee', basic: true });
+  assert.equal(Art.recipe(basic).action, 'contact', family + ' basic cannot repeat a special');
+}
+assert.equal(Art.recipe({ id: 'boss/crypt/5' }).action, 'ward');
+assert.equal(Art.recipe({ id: 'boss/cindermaw/2' }).action, 'ward');
+assert.equal(Art.petRecipe('crypt', 2).action, 'frost');
 const c = new C('normal', 'paladin', () => 0.5);
 c.s.party = [];
 c.s.projectiles = [];
@@ -70,8 +77,7 @@ const ring = FX.warningShapes({ kind: 'ring', fromX: 0, fromY: 0 }, [])[0],
   max = Math.max(...ring.map((p) => p.x));
 assert.equal(
   max,
-  C.rules.combatGeometry.ringSpeed *
-    C.rules.bossAreaGeometry.ringLife +
+  C.rules.combatGeometry.ringSpeed * C.rules.bossAreaGeometry.ringLife +
     C.rules.combatGeometry.ringHalfWidth,
 );
 // Death, travel, same-zone reentry and old event delivery cannot retain decoration.
