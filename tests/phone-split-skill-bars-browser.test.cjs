@@ -449,6 +449,20 @@ const server = http.createServer((req, res) => {
           document.body.dataset.phoneLayout = layout;
           Prototype.updateHUD();
         }, layout);
+        // Exercise every unlock plus gaps without moving a previously learned pair.
+        const positions = await page.evaluate(() => {
+          const g = Prototype.game;
+          return [1, 3, 7, 15, 31, 63, 127, 129, 255].map(mask => {
+            g.hero.skills = Array.from({length: 8}, (_, i) => (mask >> i) & 1);
+            Prototype.updateHUD();
+            return Array.from(document.querySelectorAll('#skills > button[data-skill-form]'), b => {
+              const r = b.getBoundingClientRect();
+              return r.width ? [b.id, r.x, r.y, r.width, r.height] : null;
+            });
+          });
+        });
+        for (const row of positions)
+          row.forEach((box, i) => { if (box) assert.deepEqual(box, positions.at(-1)[i]); });
         const bounds = await page.evaluate(() => {
           return Array.from({ length: 8 }, (_, i) => {
             const a = document.getElementById('skill-' + (i + 1)).getBoundingClientRect();
@@ -465,6 +479,17 @@ const server = http.createServer((req, res) => {
             };
           });
         });
+        const landscape = size.width > size.height;
+        const left = layout === 'left-hand';
+        const anchor = await page.locator('#skills').boundingBox();
+        for (let i = 0; i < (landscape ? 4 : 2); i++) {
+          const center = bounds[i].x + bounds[i].w / 2;
+          const oldWidth = landscape ? 340 : 184;
+          const oldPitch = landscape ? 86.5 : 95;
+          const oldStart = left ? anchor.x : anchor.x + anchor.width - oldWidth;
+          assert(Math.abs(center - (oldStart + (i + .5) * oldPitch - 3)) <= 0.5, JSON.stringify({center, oldStart, i, layout, size}));
+        }
+        assert.equal(new Set(bounds.map(b => b.x)).size, 8);
         for (const b of bounds) {
           assert(b.cy + b.ch <= b.y + 1 && Math.abs(b.cx - b.x) < 1, JSON.stringify(b));
           assert(
