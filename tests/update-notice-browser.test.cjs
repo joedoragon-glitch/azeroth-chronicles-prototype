@@ -291,7 +291,9 @@ const server = http.createServer((req, res) => {
       await page.waitForFunction((before) =>
         Number(sessionStorage.getItem('pwa-browser-boot-count') || 0) >= before + 2,
         bootsBefore, { timeout: 90000 });
-      await page.waitForFunction(async () => {
+      // Capture progress in the same ready document. A second page.evaluate
+      // can land in the next navigation before its game scripts initialize.
+      const releaseState = await page.waitForFunction(async () => {
         // controllerchange triggers a genuine full-document navigation. The
         // old/new document may briefly be visible before the production game
         // scripts initialize; that is expected, not an update failure.
@@ -311,9 +313,11 @@ const server = http.createServer((req, res) => {
           document.getElementById('startup-update').hidden &&
           !document.getElementById('title-screen').hidden &&
           document.querySelector('#title-screen nav')?.dataset.menuRevision === 'c' &&
-          document.body.dataset.menuRevision === 'c';
+          document.body.dataset.menuRevision === 'c' &&
+          JSON.stringify({ gold: window.Prototype.game.hero.gold });
       }, null, { timeout: 90000 });
-      assert.equal(await page.evaluate(() => window.Prototype?.game.hero.gold), 42424);
+      assert.equal(JSON.parse(await releaseState.jsonValue()).gold, 42424);
+      await releaseState.dispose();
       const releaseRequests = requestLog.filter((entry) => entry.generation === 'c')
         .map((entry) => entry.relative);
       const releaseCache = await page.evaluate(async () => {

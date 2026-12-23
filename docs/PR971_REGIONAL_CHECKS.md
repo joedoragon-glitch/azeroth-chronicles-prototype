@@ -1,4 +1,12 @@
-# PR #971 follow-up · 19 December 2026
+# Regional release handoff · 22 December 2026
+
+#971 uses published #914, including #965 and #957. Repeated reads use the current zone and roster. Preserve entry and restore repairs, arena transitions and the distinction between assigned and living companions. Keep current healer decisions. #979 and #981 require separate recovery. Do not import canceled #975.
+
+Horizontal Fiscal Equalisation transfers actual HP lost on impact, capped by remaining target HP. Joel confirmed that a lethal hit still funds the transfer. Visible HP drains normally and death resolves at visible zero. No boss exemption or balance change. Superseded instant-HP assertions and fatal scenarios are retired. The older fatal counts are historical.
+
+Preserve the Highlands den and rope when reconciling #968. Its Soldier, Archer and ferry references belong there. Keep the strict sprite checks and the Canvas fallback. #915 startup and physical-device acceptance remain separate.
+
+## Historical measurements · 19 December 2026
 
 Local comparisons use 19a11b9 as baseline, developer mode, constant random source 0.73 and 30 updates per second. Timings describe Node on one host. Device frame rate and battery impact remain unverified.
 

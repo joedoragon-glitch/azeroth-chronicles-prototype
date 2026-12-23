@@ -112,19 +112,19 @@ for (const mode of ['normal', 'nightmare'])
 // The stated party-armor formula matches the actual resolver and immunity.
 const c = new C(),
   incoming = 50,
-  hp = c.hero.hp,
+  hp = c.targetHp(c.hero),
   armor = c.armor();
 c.hitParty(c.hero, incoming);
 // Armor effectiveness is a live class/campaign modifier; avoid stale 0.35.
 assert(
-  Math.abs(hp - c.hero.hp -
+  Math.abs(hp - c.targetHp(c.hero) -
     Math.max(3, incoming - armor * c.armorEffectivenessFor(c.hero))) < 1e-8,
   'Archive armor description agrees with current hitParty mitigation',
 );
 c.hero.immune = 1;
-const immuneHp = c.hero.hp;
+const immuneHp = c.targetHp(c.hero);
 c.hitParty(c.hero, 1000);
-assert.equal(c.hero.hp, immuneHp);
+assert.equal(c.targetHp(c.hero), immuneHp);
 c.hero.gold = 0;
 assert(!c.spend(50));
 assert(

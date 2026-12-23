@@ -138,10 +138,10 @@ console.log('PASS legacy saves, talent preservation, disabled mana restoration a
   g.hero.mp = 0;
   const foe = g.zone().enemies.find((e) => e.type === 'mob');
   Object.assign(foe, { x: g.hero.x + 80, y: g.hero.y, aggro: true, damage: 0, baseDamage: 0 });
-  const hp = g.hero.hp;
+  const hp = g.targetHp(g.hero);
   g.hero.immune = 0;
   assert(g.hitParty(g.hero, 20, 0.12), 'magical damage still hurts hero');
-  assert(g.hero.hp < hp, 'enemy health threat preserved');
+  assert(g.targetHp(g.hero) < hp, 'enemy health threat preserved');
   assert.equal(g.hero.mp, 0, 'no hidden MP drain');
 }
 console.log('PASS enemy attacks preserve health damage while resource effect remains dormant');
@@ -161,10 +161,10 @@ console.log('PASS enemy attacks preserve health damage while resource effect rem
   // Complete the area's lazy enemy normalization before measuring a direct hit;
   // the world may adjust authored monster HP when first revisited.
   g.zone();
-  const beforeHero = g.hero.hp,
+  const beforeHero = g.targetHp(g.hero),
     beforeAsh = ash.hp;
   assert(g.hitParty(g.hero, 160, 0.04, ash.id));
-  const taken = beforeHero - g.hero.hp;
+  const taken = beforeHero - g.targetHp(g.hero);
   assert(
     Math.abs(ash.hp - beforeAsh - taken * 0.15) < 1e-8,
     'Cinder Siphon heals full 15% of real HP damage ' +
@@ -180,11 +180,11 @@ console.log('PASS enemy attacks preserve health damage while resource effect rem
   assert(ash.hp - beforeAsh > 0.01 * ash.maxHp, 'Cinder Siphon is NOT capped to 1% of max HP');
   const soldier = g.s.party.find((u) => u.type === 'soldier');
   soldier.hp = soldier.maxHp;
-  const soldierBefore = soldier.hp,
+  const soldierBefore = g.targetHp(soldier),
     ashBefore = ash.hp;
   assert(g.hitParty(soldier, 30, 0.04, ash.id));
   assert(
-    Math.abs(ash.hp - ashBefore - (soldierBefore - soldier.hp) * 0.15) < 1e-8,
+    Math.abs(ash.hp - ashBefore - (soldierBefore - g.targetHp(soldier)) * 0.15) < 1e-8,
     'Ash-beasts also siphon companions',
   );
   g.hero.immune = 2;
@@ -216,8 +216,8 @@ console.log(
   soldier.hp = soldier.maxHp = 10000;
   Object.assign(soldier, { x: 510, y: 1215, active: true });
   for (const u of g.s.party.filter((u) => u !== soldier)) u.active = false;
-  const heroBefore = g.hero.hp,
-    soldierBefore = soldier.hp,
+  const heroBefore = g.targetHp(g.hero),
+    soldierBefore = g.targetHp(soldier),
     bossBefore = crypt.hp;
   g.resolveArea(crypt, {
     kind: 'circle',
@@ -231,7 +231,7 @@ console.log(
     manaDrain: 0.05,
     persistent: false,
   });
-  const actualLoss = heroBefore - g.hero.hp + (soldierBefore - soldier.hp);
+  const actualLoss = heroBefore - g.targetHp(g.hero) + (soldierBefore - g.targetHp(soldier));
   assert(actualLoss > 0, 'boss area hits active hero and companion');
   const gained = crypt.hp - bossBefore;
   assert(
@@ -289,7 +289,7 @@ console.log(
     return u;
   });
   const victims = [g.hero, ...g.s.party];
-  const previousHP = victims.map((u) => u.hp);
+  const previousHP = victims.map((u) => g.targetHp(u));
   const bossBefore = darkLord.hp;
   darkLord.damage = 500;
   g.resolveArea(darkLord, {
@@ -304,10 +304,10 @@ console.log(
     manaDrain: 0.12,
     persistent: false,
   });
-  const totalActualDamage = victims.reduce((sum, u, i) => sum + previousHP[i] - u.hp, 0);
+  const totalActualDamage = victims.reduce((sum, u, i) => sum + previousHP[i] - g.targetHp(u), 0);
   const totalHealing = darkLord.hp - bossBefore;
   assert(
-    totalActualDamage > 0 && victims.every((u, i) => u.hp < previousHP[i]),
+    totalActualDamage > 0 && victims.every((u, i) => g.targetHp(u) < previousHP[i]),
     'the area damages the hero and all six active companions',
   );
   assert(
@@ -357,7 +357,7 @@ console.log('PASS 7-target Dark Lord life-siphon stress case with no percent-max
     boss.healCd = 0;
     boss.hp = boss.maxHp * 0.9;
     assert(!g.startBossRecovery(boss), family + ' cannot heal when not sufficiently injured');
-    assert.equal(g.hero.hp, g.hero.maxHp, 'self-heal does not damage the party');
+    assert.equal(g.targetHp(g.hero), g.hero.maxHp, 'self-heal does not damage the party');
   }
 }
 console.log('PASS independently telegraphed Dragon and Sentinel cooldown healing');
@@ -370,10 +370,10 @@ for (const slot of [5, 7]) {
   );
   neutral.neutral = true;
   g.zone().enemies.push(neutral);
-  const neutralHp = neutral.hp;
+  const neutralHp = g.targetHp(neutral);
   assert(g.cast(slot, foe.id), 'Mage frost area ' + slot + ' casts');
   assert.equal(foe.slow || 0, 0, 'force and chain do not invent frost');
-  assert.equal(neutral.hp, neutralHp, 'neutral target receives no damage');
+  assert.equal(g.targetHp(neutral), neutralHp, 'neutral target receives no damage');
   assert.equal(neutral.slow || 0, 0, 'neutral target does not receive frost');
 
   const rejected = targetArena('mage');
@@ -386,7 +386,7 @@ for (const slot of [5, 7]) {
   assert(g.cast(2, foe.id), 'Mage frost projectile launches');
   g.updateProjectiles(0.2);
   assert.equal(g.s.projectiles.length, 0);
-  assert.equal(foe.slow, 2.25, 'landed frost projectile includes the shared Slow duration bonus');
+  assert.equal(foe.slow, 2, 'landed frost projectile keeps its authored Slow duration');
 }
 {
   const { g, foe } = targetArena('mage');

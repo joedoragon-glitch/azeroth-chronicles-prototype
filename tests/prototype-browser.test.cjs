@@ -365,7 +365,7 @@ await check('Rebinding updates real input, menus and labels and survives reload 
  await page.getByRole('button',{name:'Cycle hero target · E',exact:true}).click();await page.keyboard.press('y');
  await page.getByRole('button',{name:'Skill 1 · 1',exact:true}).click();await page.keyboard.press('q');
  await page.getByRole('button',{name:'Talents · C',exact:true}).click();await page.keyboard.press('l');
- await page.getByRole('button',{name:'Command Ranger Heal · H',exact:true}).click();await page.keyboard.press('u');
+ await page.getByRole('button',{name:'Command companion Heal · H',exact:true}).click();await page.keyboard.press('u');
  await page.keyboard.press('Escape');await page.keyboard.press('Escape');
  const before=await page.evaluate(()=>{const c=Prototype.game;c.hero.x=600;c.hero.y=900;return c.hero.y;});
  await page.keyboard.down('ArrowUp');await page.waitForTimeout(100);await page.keyboard.up('ArrowUp');assert(await page.evaluate(()=>Prototype.game.hero.y)<before);
@@ -376,7 +376,7 @@ await check('Rebinding updates real input, menus and labels and survives reload 
  await page.waitForFunction(()=>[...document.querySelectorAll('#message .notice-card')].some(n=>n.textContent.includes('Training point')));
  assert(!(await page.locator('#status').textContent()).includes('Training point'),'level-up belongs to amber only');
  await page.evaluate(state=>{Prototype.game.s=state;},beforeLevel);
- assert((await page.locator('#health-potion small').textContent()).startsWith('U'));
+ assert.equal(await page.evaluate(()=>Prototype.input.actionFor('KeyU')),'heal');
  await page.evaluate(()=>Prototype.save());await page.reload();await page.waitForFunction(()=>!!window.Prototype);
  assert.equal(await page.evaluate(()=>Prototype.input.actionFor('KeyQ')),'skill1');
  assert.equal(await page.evaluate(()=>Prototype.input.actionFor('ArrowUp')),'up');
@@ -722,7 +722,7 @@ await check('Ranger sustain thresholds and direct commands '+tag,async()=>{
  await page.evaluate(()=>{const c=Prototype.game,r=c.s.party.find(u=>u.type==='archer');c.hero.mp=c.hero.maxMp*.6;c.hero.supportEffects=c.hero.supportEffects.filter(e=>e.type!=='mana');r.manaCd=0;});
  if(v.touch){await page.evaluate(()=>{if(!Prototype.game.manaCombatActive())throw Error('Support fixture must remain in combat for the manual threshold check');Prototype.updateHUD();});await page.locator('#mana-potion').tap();}else await page.keyboard.press('m');
  await page.waitForFunction(()=>Prototype.game.s.party.find(u=>u.type==='archer').manaCd>0);
- assert((await page.locator('#health-potion').getAttribute('aria-label')).includes('Ranger Heal'));
+ assert.equal(await page.locator('#health-potion').count(),0);
  if(!v.touch){const canvas=await page.locator('#world').boundingBox();await page.evaluate(()=>{const c=Prototype.game,r=c.s.party.find(u=>u.type==='archer');c.hero.hp=c.hero.maxHp*.6;c.hero.supportEffects=[];r.healCd=0;});await page.mouse.click(canvas.x+canvas.width*.55,canvas.y+canvas.height*.55,{button:'left'});await page.waitForFunction(()=>Prototype.game.s.party.find(u=>u.type==='archer').healCd>0);await page.evaluate(()=>{const c=Prototype.game,r=c.s.party.find(u=>u.type==='archer');c.hero.mp=c.hero.maxMp*.6;c.hero.supportEffects=c.hero.supportEffects.filter(e=>e.type!=='mana');r.manaCd=0;});await page.mouse.click(canvas.x+canvas.width*.55,canvas.y+canvas.height*.55,{button:'right'});await page.waitForFunction(()=>Prototype.game.s.party.find(u=>u.type==='archer').manaCd>0);}
  await page.evaluate(state=>{Prototype.game.s=state;},saved);
 });

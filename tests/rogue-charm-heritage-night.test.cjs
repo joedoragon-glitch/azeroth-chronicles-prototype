@@ -101,10 +101,10 @@ try {
     const rolls = attachCritical(game, 0);
     game.hero.skills[1] = 1;
     assert.equal(game.charmedEliteTrained(u), true, species);
-    const hp = e.hp, originalSkill1 = u.skill1Cd, originalSkill2 = u.skill2Cd;
+    const hp = game.targetHp(e), originalSkill1 = u.skill1Cd, originalSkill2 = u.skill2Cd;
     assert.equal(game.charmedSpeciesSpecial(u, e, def), true,
       species + ' selected heritage must land');
-    assert(e.hp < hp, species + ' actual damage: before=' + hp + ' after=' + e.hp + ' value=' + game.companionAttackDamage(u) + ' landed=' + (game.effects.find(x=>x.type === 'charmHeritage')?.hitCount));
+    assert(game.targetHp(e) < hp, species + ' actual damage: before=' + hp + ' after=' + game.targetHp(e) + ' value=' + game.companionAttackDamage(u) + ' landed=' + (game.effects.find(x=>x.type === 'charmHeritage')?.hitCount));
     assert.equal(u.skill3Cd, def.cooldown, species + ' own third cooldown');
     assert.equal(u.skill1Cd, originalSkill1, species + ' Skill 1 untouched');
     assert.equal(u.skill2Cd, originalSkill2, species + ' Skill 2 untouched');
@@ -128,10 +128,10 @@ try {
       const tierEnemy = foe(tierGame);
       tierGame.hero.skills[1] = 1;
       tierAlly.masteryPoints = points;
-      const before = tierEnemy.hp;
+      const before = tierGame.targetHp(tierEnemy);
       assert(tierGame.charmedSpeciesSpecial(tierAlly, tierEnemy, def),
         species + ' tier ' + points + ' legal hit');
-      tierDamage.push(before - tierEnemy.hp);
+      tierDamage.push(before - tierGame.targetHp(tierEnemy));
       assert.equal(Campaign.validate(tierGame.snapshot()).party[0].masteryPoints,
         points, 'mastery points persisted at ' + points);
       assert.equal(tierGame.companionMasteryTier(tierAlly),
@@ -152,11 +152,11 @@ try {
   raider.skill1Cd = 100;
   raider.skill2Cd = 100;
   retreat._tacticalPartyTargets = new Map();
-  const oldHp = close.hp;
+  const oldHp = retreat.targetHp(close);
   retreat.companionFight(raider, close, [raider], 1 / 60);
   assert.equal(raider.skill3Cd, R.balance.companions.charmHeritage.archer.cooldown,
     'ranged Bad Deal fires at close quarters while retreating');
-  assert(close.hp < oldHp, 'defensive heritage actually hits');
+  assert(retreat.targetHp(close) < oldHp, 'defensive heritage actually hits');
 
   // Real AoE geometry and a strict two-target budget, not a radius shortcut.
   const cone = fresh(), caster = ally(cone, 'goblin'), near = foe(cone);
@@ -164,15 +164,15 @@ try {
   const side = foe(cone, 1070, 1070);
   assert(cone.charmedSpeciesSpecial(caster, near,
     R.balance.companions.charmHeritage.goblin));
-  assert(near.hp < near.maxHp);
-  assert.equal(far.hp, far.maxHp, 'cone excludes enemies behind caster');
-  assert.equal(side.hp, side.maxHp, 'cone excludes outside angle');
+  assert(cone.targetHp(near) < near.maxHp);
+  assert.equal(cone.targetHp(far), far.maxHp, 'cone excludes enemies behind caster');
+  assert.equal(cone.targetHp(side), side.maxHp, 'cone excludes outside angle');
   // A legal block still commits the cast and cooldown without a hit.
   const blocked = fresh(), thrower = ally(blocked, 'goblin'), guarded = foe(blocked);
   blocked.s.skillBlockRngState = 1;
   const dust = R.balance.companions.charmHeritage.goblin;
   assert(blocked.charmedSpeciesSpecial(thrower, guarded, dust));
-  assert.equal(guarded.hp, guarded.maxHp);
+  assert.equal(blocked.targetHp(guarded), guarded.maxHp);
   assert.equal(thrower.skill3Cd, dust.cooldown);
   assert(blocked.effects.some(e => e.type === 'skillBlocked'));
   assert(blocked.effects.some(e => e.type === 'charmHeritage'));
@@ -184,7 +184,7 @@ try {
   ];
   assert(crowd.charmedSpeciesSpecial(wolf, victims[0],
     R.balance.companions.charmHeritage.wolf));
-  assert.equal(victims.filter(e => e.hp < e.maxHp).length, 2,
+  assert.equal(victims.filter(e => crowd.targetHp(e) < e.maxHp).length, 2,
     'crowd skill never damages a third target');
 
   // Capturing night enemies is an exception ONLY for exact ordinary species

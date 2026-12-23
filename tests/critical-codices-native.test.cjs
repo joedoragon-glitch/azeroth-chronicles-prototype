@@ -40,13 +40,18 @@ for (const side of Campaign.rules.sideDungeons) {
     'saved learned Codex stays collected after reload');
 }
 assert.equal(new Set(ids).size, 5);
-assert(Math.abs(c.criticalPartyChance('hero') - .15) < 1e-10);
+assert(Math.abs(c.criticalPartyChance('hero') - .20) < 1e-10);
+Campaign.classes.rogue = { ...Campaign.rules.rogueHeroFoundation.stats, icon: 'bell' };
+Campaign.talentProfiles.rogue = { ...Campaign.rules.rogueHeroFoundation.talents };
+const rogue = new Campaign("normal", "rogue", () => .9);
+rogue.s.criticalCodices = { ...c.s.criticalCodices };
+assert(Math.abs(rogue.criticalPartyChance() - .27) < 1e-10);
 c.s.party.push({ id: 'codex-test-soldier', type: 'soldier' });
 c.s.party.push({ id: 'codex-test-pet', type: 'pet' });
 assert.equal(c.criticalPartyChance('codex-test-soldier'), .1);
 c.s.expeditionSkills.sharedTraining = 3;
-assert(Math.abs(c.criticalPartyChance('codex-test-soldier') - .13) < 1e-10);
-assert(Math.abs(c.criticalPartyChance('codex-test-pet') - .13) < 1e-10);
+assert(Math.abs(c.criticalPartyChance('codex-test-soldier') - .16) < 1e-10);
+assert(Math.abs(c.criticalPartyChance('codex-test-pet') - .16) < 1e-10);
 assert.equal(c.criticalPartyChance('unknown'), .1, 'unrelated actor gets no book bonus');
 // Pre-feature saves may already contain every optional interior. Restore
 // inserts its missing book without rebuilding that saved inhabitant roster.

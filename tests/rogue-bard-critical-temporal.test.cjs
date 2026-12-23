@@ -14,17 +14,17 @@ function arena() {
   const g = new Campaign('normal', 'rogue', () => 0.9);
   g.s.mercyTime = 0;
   g.s.valeFieldAwakened = true;
-  Object.assign(g.hero, { x: 500, y: 500, order: null });
+  Object.assign(g.hero, { x: 500, y: 1200, order: null });
   g.hero.skills = Array(8).fill(1);
   g.zone().props = [];
   g.zone().buildings = [];
-  const ally = g.unit('soldier', 590, 500);
+  const ally = g.unit('soldier', 590, 1200);
   ally.hp = Math.max(1, ally.maxHp * 0.4);
   g.s.party = [ally];
   const foe = g.makeEnemy(
     { species: 'goblin', name: 'Practice target', level: 1,
       hp: 100000, damage: 0, gold: 0, xp: 0 },
-    { x: 590, y: 500 });
+    { x: 590, y: 1200 });
   foe.aggro = true;
   g.zone().enemies = [foe];
   let rolls = 0;

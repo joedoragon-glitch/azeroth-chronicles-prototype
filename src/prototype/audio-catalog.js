@@ -557,7 +557,6 @@
     'spell',
     'charged',
     'chargedArea',
-    'chargedImpact',
     'chargeInterrupted',
     'hurt',
     'hit',

@@ -146,16 +146,16 @@ for (const family of ['archive', 'abyss']) {
     g.zone().enemies.push(add);
     g.engage(add);
   }
-  const before = g.zone().enemies.map((e) => e.hp);
+  const before = g.zone().enemies.map((e) => g.targetHp(e));
   assert(g.companionUseSecondSkill(u, e));
   assert(events.some((e) => e.type === 'companionChargeStart'));
   g.advancePartyChargeClock(0.65);
   g.resolveCompanionCharges();
-  const hits = g.zone().enemies.filter((e, i) => e.hp < before[i]);
+  const hits = g.zone().enemies.filter((e, i) => g.targetHp(e) < before[i]);
   assert.equal(hits.length, def.cap, 'bounded expanded area hits the authored cap');
   assert(
-    hits.every((e) => e.slow === { archive: 2.25, abyss: 1.25 }[family]),
-    'contact Slow includes the shared duration bonus',
+    hits.every((e) => e.dizzy === { archive: 2.25, abyss: 1.25 }[family]),
+    'contact Dizzy includes the shared duration bonus',
   );
   const event = events.find((e) => e.type === 'petSkill' && e.stage === 'release' && e.slot === 2);
   assert.equal(event.range, def.range);
@@ -163,5 +163,5 @@ for (const family of ['archive', 'abyss']) {
   assert.equal(event.radius, def.radius || 0);
 }
 console.log(
-  'PASS ranged pet contact healing, recipient safety/caps/LOS, existing-roster updates and expanded charged damage/Slow/effect geometry',
+  'PASS ranged pet contact healing, recipient safety/caps/LOS, existing-roster updates and expanded charged damage/Dizzy/effect geometry',
 );

@@ -3,12 +3,12 @@
 const assert = require('node:assert/strict');
 const Crit = require('../src/prototype/critical-executions.js');
 
-assert.deepEqual(Crit.BASE_CHANCE, { party: 0.1, world: 0.1 });
+assert.deepEqual(Crit.BASE_CHANCE, { party: 0.1, world: 0.2 });
 assert(Object.isFrozen(Crit.BASE_CHANCE));
 assert.equal(Crit.chanceFor('party'), 0.1);
-assert.equal(Crit.chanceFor('world'), 0.1);
+assert.equal(Crit.chanceFor('world'), 0.2);
 assert(Math.abs(Crit.chanceFor('party', { partyBonus: 0.05, worldModifier: 0.35 }) - 0.15) < 1e-12);
-assert(Math.abs(Crit.chanceFor('world', { partyBonus: 0.05, worldModifier: 0.35 }) - 0.45) < 1e-12);
+assert(Math.abs(Crit.chanceFor('world', { partyBonus: 0.05, worldModifier: 0.35 }) - 0.55) < 1e-12);
 assert.equal(Crit.chanceFor('party', { partyBonus: 2 }), 1);
 assert.equal(Crit.chanceFor('world', { worldModifier: -2 }), 0);
 assert.throws(() => Crit.chanceFor('everyone'), /domain/);

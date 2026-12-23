@@ -166,7 +166,8 @@ function contrast(item) {
           dispatchEvent(new Event('resize'));
         });
         const title = await measure(frame, '#title-screen nav button', { targets: true });
-        assert.equal(title.length, 4);
+        assert.equal(title.length, 5);
+        assert(await frame.locator('#title-developer').isVisible());
         assert(await frame.locator('#title-continue').isHidden());
         // The title buttons sit directly on the gradient. Sample the brightest
         // pixel under each label with the lettering temporarily hidden.

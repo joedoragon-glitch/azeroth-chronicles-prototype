@@ -10,12 +10,12 @@ for (const mode of ['normal', 'nightmare']) {
   const game = new Campaign(mode, 'mage', () => 0.9);
   game.hero.cd[7] = 40;
   for (let hit = 0; hit < 20; hit++)
-    assert(game.applyRogueSlow(game.hero, R.tacticalFoundation.eliteRogueSlowSeconds));
-  const expectedDebt = R.cooldownBalance.partySlowMaxStacks *
+    assert(game.applyRogueSlow(game.hero, R.tacticalFoundation.eliteRogueSlowSeconds, { form: 'ringleader' }));
+  const expectedDebt = R.cooldownBalance.partyDizzyMaxStacks *
     (R.tacticalFoundation.eliteRogueSlowSeconds + R.cooldownBalance.slowDurationBonusSeconds) *
     R.cooldownBalance.slowDebtFraction;
   closeBound(game.hero.cd[7], 40 + expectedDebt, 'Rogue debt stops at the finite stack ceiling');
-  assert.equal(game.hero.slowStacks, R.cooldownBalance.partySlowMaxStacks);
+  assert.equal(game.hero.dizzyStacks, R.cooldownBalance.partyDizzyMaxStacks);
   const values = new Map(),
     p = Persistence.create({
       Campaign,
@@ -47,21 +47,21 @@ const close = (value, expected, label) =>
 {
   const g = new Campaign('normal', 'paladin', () => 0.9);
   const hero = g.hero;
-  hero.slow = 2;
-  close(g.cooldownRecoveryElapsed(hero, 1), 0.65, 'full second under Slow');
-  hero.slow = 0.25;
+  hero.dizzy = 2;
+  close(g.cooldownRecoveryElapsed(hero, 1), 0.65, 'full second under Dizzy');
+  hero.dizzy = 0.25;
   close(g.cooldownRecoveryElapsed(hero, 1), 0.9125, 'partial second at expiry');
-  hero.slow = 0;
+  hero.dizzy = 0;
   close(g.cooldownRecoveryElapsed(hero, 1), 1, 'normal recovery after expiry');
-  hero.slow = 3;
+  hero.dizzy = 3;
   close(
     g.cooldownRecoveryElapsed(hero, 0.1) * 10,
     g.cooldownRecoveryElapsed(hero, 1),
     'fractional cooldown recovery is frame-rate stable',
   );
-  hero.slow = 0;
+  hero.dizzy = 0;
   hero.immune = 3;
-  assert.equal(g.applySlow(hero, 4), false, 'immunity prevents Slow and cooldown penalty');
+  assert.equal(g.applyDizzy(hero, 4), false, 'immunity prevents Dizzy and cooldown penalty');
   close(g.cooldownRecoveryElapsed(hero, 1), 1, 'immunity keeps normal cooldown recovery');
 }
 for (const cls of ['paladin', 'mage', 'ranger']) {
@@ -69,13 +69,13 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   g.zone().enemies = [];
   g.s.party = [];
   g.hero.cd = Array(8).fill(3);
-  g.hero.slow = 0.05;
+  g.hero.dizzy = 0.05;
   g.updateParty = () => {};
   g.updateEnemies = () => {};
   g.tick(0.1);
-  close(g.hero.cd[0], 3 - 0.0825, cls + ' active cooldown only pays for Slow overlap');
-  close(g.hero.cd[7], 3 - 0.0825, cls + ' all skills share cooldown Slow');
-  close(g.hero.slow, 0, cls + ' Slow duration still expires normally');
+  close(g.hero.cd[0], 3 - 0.0825, cls + ' active cooldown only pays for Dizzy overlap');
+  close(g.hero.cd[7], 3 - 0.0825, cls + ' all skills share cooldown Dizzy');
+  close(g.hero.dizzy, 0, cls + ' Dizzy duration still expires normally');
   g.tick(0.1);
   close(g.hero.cd[0], 3 - 0.1825, cls + ' ordinary recovery resumes immediately');
 }
@@ -85,7 +85,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   const ally = g.unit('soldier', g.hero.x, g.hero.y);
   Object.assign(ally, {
     active: true,
-    slow: 3,
+    dizzy: 3,
     cd: 4,
     skill1Cd: 5,
     skill2Cd: 6,
@@ -113,11 +113,11 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
 {
   const g = new Campaign('normal', 'mage', () => 0.9);
   const e = g.makeEnemy(
-    { species: 'goblin', name: 'Slow test foe', level: 1, hp: 1000, damage: 0, gold: 0, xp: 0 },
+    { species: 'goblin', name: 'Dizzy test foe', level: 1, hp: 1000, damage: 0, gold: 0, xp: 0 },
     { x: 2100, y: 2100 },
   );
   g.zone().enemies = [e];
-  Object.assign(e, { slow: 3, cd: 5, specialCd: 6, summonCd: 7, healCd: 8 });
+  Object.assign(e, { dizzy: 3, cd: 5, specialCd: 6, summonCd: 7, healCd: 8 });
   g._tacticalRogueNext = new Map([[e.id, g.s.time + 10]]);
   const before = g._tacticalRogueNext.get(e.id);
   g.s.time += 0.1;
@@ -128,12 +128,12 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     ['summonCd', 7],
     ['healCd', 8],
   ]) {
-    close(e[key], start - 0.085, 'slowed monster ' + key);
+    close(e[key], start - (key === 'summonCd' ? 0.1 : 0.085), 'slowed monster ' + key);
   }
   close(g._tacticalRogueNext.get(e.id), before + 0.015, 'pending monster rogue cadence slows');
-  // Old logic skipped Slow whenever a deadline crossed this particular tick.
-  // A nearly-ready ability must remain unavailable if Slow still owes time.
-  e.slow = 3;
+  // Old logic skipped Dizzy whenever a deadline crossed this particular tick.
+  // A nearly-ready ability must remain unavailable if Dizzy still owes time.
+  e.dizzy = 3;
   g._tacticalRogueNext.set(e.id, g.s.time + 0.09);
   e.royalPrerogativeReadyAt = g.s.time + 0.09;
   g.s.time += 0.1;
@@ -141,10 +141,10 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   assert(g._tacticalRogueNext.get(e.id) > g.s.time, 'Rogue readiness does not skip a slow frame');
   assert(e.royalPrerogativeReadyAt > g.s.time, 'Royal interception does not skip a slow frame');
   const future = g._tacticalRogueNext.get(e.id);
-  e.slow = 0;
+  e.dizzy = 0;
   g.s.time += 0.1;
   g.updateEnemies(0.1);
-  close(g._tacticalRogueNext.get(e.id), future, 'finished Slow adds no further rogue debt');
+  close(g._tacticalRogueNext.get(e.id), future, 'finished Dizzy adds no further rogue debt');
 }
 {
   const g = new Campaign('normal', 'mage', () => 0.9);
@@ -152,7 +152,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   g.hero.cd[1] = 4;
   const restored = Campaign.restore(g.snapshot(), () => 0.9);
   close(restored.hero.slow, 2.5, 'legacy slow duration survives save/load');
-  close(restored.hero.cd[1], 4, 'no new save field is required for cooldown Slow');
+  close(restored.hero.cd[1], 4, 'no new save field is required for cooldown Dizzy');
 }
 {
   const g = new Campaign('normal', 'mage', () => 0.9);
@@ -163,7 +163,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   g.zone().enemies = [foe];
   g.zone().props = [];
   g.line = () => true;
-  Object.assign(g.hero, { x: 500, y: 1200, slow: 2, immune: 0 });
+  Object.assign(g.hero, { x: 500, y: 1200, dizzy: 2, immune: 0 });
   g.hero.cd = Array(8).fill(0);
   assert(g.cast(1, foe.id), 'new skill can be cast while already slowed');
   const freshlyStarted = g.hero.cd[0];
@@ -174,10 +174,10 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
   close(g.hero.cd[0], freshlyStarted - 0.065, 'newly cast ability also recovers slowly');
 }
 console.log(
-  'PASS Slow reduces remaining skill recovery on heroes, companions, enemy and rogue cooldowns; immunity, expiry and save contract',
+  'PASS Dizzy reduces remaining skill recovery on heroes, companions, enemy and rogue cooldowns; immunity, expiry and save contract',
 );
 
-// Combined #306/#307 cooldowns use the same pre-expiry Slow sample exactly once.
+// Combined #306/#307 cooldowns use the same pre-expiry Dizzy sample exactly once.
 {
   const g = new Campaign('normal', 'mage', () => 0.9);
   const e = g.makeEnemy(
@@ -193,7 +193,7 @@ console.log(
     { x: 2100, y: 2100 },
   );
   g.zone().enemies = [e];
-  Object.assign(e, { slow: 0.05, cd: 100, specialCd: 100, supportHealCd: 10 });
+  Object.assign(e, { dizzy: 0.05, cd: 100, specialCd: 100, supportHealCd: 10 });
   const readyKeys = [
     'royalPrerogativeReadyAt',
     'passiveRepairReadyAt',
@@ -205,7 +205,7 @@ console.log(
   g._tacticalRogueNext = new Map([[e.id, g.s.time + 0.095]]);
   g.s.time += 0.1;
   g.updateEnemies(0.1);
-  close(e.supportHealCd, 10 - 0.0925, 'support healing uses partial Slow overlap once');
+  close(e.supportHealCd, 10 - 0.0925, 'support healing uses partial Dizzy overlap once');
   for (const key of readyKeys)
     close(e[key], g.s.time + 0.0025, key + ' keeps its final-frame debt');
   close(
@@ -213,19 +213,19 @@ console.log(
     g.s.time + 0.0025,
     'Rogue partial expiry is not consumed twice',
   );
-  assert.equal(e.slow, 0);
+  assert.equal(e.dizzy, 0);
 }
 {
   const g = new Campaign('normal', 'paladin', () => 0.9);
   let now = 0;
   g.setPartyChargeClock(() => now);
-  g.hero.slow = 5;
+  g.hero.dizzy = 5;
   assert(g.beginPartyCharge(g.hero, 2));
   now = 0.65;
-  assert.equal(g.partyChargeProgress(g.hero), 1, 'Slow never extends fixed preparation');
+  assert.equal(g.partyChargeProgress(g.hero), 1, 'Dizzy never extends fixed preparation');
   assert(
     !g.recordPartyChargeDamage(g.hero, 100),
-    'post-deadline damage is distinct from cooldown Slow',
+    'post-deadline damage is distinct from cooldown Dizzy',
   );
 }
 console.log(
@@ -241,7 +241,7 @@ console.log(
   g.s.companionCombatTraining = 2;
   g.line = () => true;
   const u = g.unit('soldier', 520, 1200);
-  u.slow = 3;
+  u.dizzy = 3;
   g.s.party = [u];
   const foe = g.makeEnemy(
     {
@@ -256,7 +256,7 @@ console.log(
     { x: 585, y: 1200 },
   );
   g.zone().enemies = [foe];
-  // Fresh Vale foes await a hero-initiated opening; that is unrelated to Slow.
+  // Fresh Vale foes await a hero-initiated opening; that is unrelated to Dizzy.
   g.admitOpeningHeroAttack(foe);
   g.engage(foe);
   assert(g.companionUseSecondSkill(u, foe), 'already slowed companion begins its real preparation');
@@ -271,7 +271,7 @@ console.log(
   close(
     u.skill2Cd,
     Campaign.rules.companionSkills.second.cooldown - 0.065,
-    'new charged cooldown is impaired even though Slow preceded activation',
+    'new charged cooldown is impaired even though Dizzy preceded activation',
   );
 }
 
@@ -284,43 +284,43 @@ console.log(
   h.cd = Array(8).fill(10);
   h.cd[7] = 0;
   const bonus = R.cooldownBalance.slowDurationBonusSeconds;
-  close(bonus, 0.25, 'all Slow applications gain one quarter second');
-  assert(g.applySlow(h, 2));
-  close(h.slow, 2.25, 'ordinary Slow receives duration bonus');
-  assert.equal(h.slowStacks, 1);
+  close(bonus, 0.25, 'all Dizzy applications gain one quarter second');
+  assert(g.applyDizzy(h, 2));
+  close(h.dizzy, 2.25, 'ordinary Dizzy receives duration bonus');
+  assert.equal(h.dizzyStacks, 1);
   close(h.cd[0], 10 + 2.25 * 0.35, 'first hit adds lasting ally cooldown debt');
-  close(h.cd[7], 0, 'Slow does not restart a ready skill');
-  assert(g.applySlow(h, 2));
-  assert.equal(h.slowStacks, 2, 'repeat hit strengthens Slow');
+  close(h.cd[7], 0, 'Dizzy does not restart a ready skill');
+  assert(g.applyDizzy(h, 2));
+  assert.equal(h.dizzyStacks, 2, 'repeat hit strengthens Dizzy');
   close(h.cd[0], 10 + 2 * 2.25 * 0.35, 'each successful hit adds debt once');
   close(g.cooldownRecoveryElapsed(h, 1), 0.65 / 1.35, 'second stack has diminishing recovery');
   const restored = Campaign.restore(g.snapshot(), () => 0.9);
-  assert.equal(restored.hero.slowStacks, 2, 'save/load retains shared stack strength');
+  assert.equal(restored.hero.dizzyStacks, 2, 'save/load retains shared stack strength');
   close(restored.hero.cd[0], h.cd[0], 'save/load retains accumulated cooldown debt');
   g.updateEnemies = () => {};
   g.updateParty = () => {};
-  h.slow = 0.05;
+  h.dizzy = 0.05;
   g.tick(0.1);
-  assert.equal(h.slow, 0, 'Slow expiry remains real-time');
-  assert.equal(h.slowStacks, undefined, 'expiry clears stack strength');
-  assert(h.cd[0] > 10, 'previously earned debt remains after Slow expires');
-  assert(g.applySlow(h, 2));
-  assert.equal(h.slowStacks, 1, 'a fresh Slow starts a fresh stack window');
+  assert.equal(h.dizzy, 0, 'Dizzy expiry remains real-time');
+  assert.equal(h.dizzyStacks, undefined, 'expiry clears stack strength');
+  assert(h.cd[0] > 10, 'previously earned debt remains after Dizzy expires');
+  assert(g.applyDizzy(h, 2));
+  assert.equal(h.dizzyStacks, 1, 'a fresh Dizzy starts a fresh stack window');
 }
 {
   const g = new Campaign('normal', 'ranger', () => 0.9);
   const u = g.unit('soldier', g.hero.x, g.hero.y);
   g.s.party = [u];
   Object.assign(u, { cd: 0, skill1Cd: 4, skill2Cd: 8, healCd: 6, survivalCd: 5 });
-  assert(g.applySlow(u, 2));
+  assert(g.applyDizzy(u, 2));
   close(u.skill1Cd, 4 + 2.25 * 0.35, 'companion first skill pays cooldown debt');
   close(u.skill2Cd, 8 + 2.25 * 0.35, 'companion charged skill pays cooldown debt');
   close(u.healCd, 6 + 2.25 * 0.35, 'companion healing pays cooldown debt');
   close(u.survivalCd, 5 + 2.25 * 0.35, 'companion survival pays cooldown debt');
   close(u.cd, 0, 'a ready companion attack remains ready');
-  assert(g.applyRogueSlow(u, 2));
-  close(u.rogueSlow, 2.25, 'Rogue movement Slow gets the same duration bonus');
-  assert.equal(u.slowStacks, 2, 'Rogue hits share the same Slow stack counter');
+  assert(g.applyRogueSlow(u, 2, { form: 'ringleader' }));
+  close(u.rogueSlow, 2.25, 'Rogue movement Dizzy gets the same duration bonus');
+  assert.equal(u.dizzyStacks, 2, 'Rogue hits share the same Dizzy stack counter');
   close(g.cooldownRecoveryElapsed(u, 1), 0.65 / 1.35, 'companion stack recovery');
 }
 {
@@ -341,10 +341,10 @@ console.log(
   Object.assign(e, { cd: 10, specialCd: 9, supportHealCd: 6 });
   e.royalPrerogativeReadyAt = g.s.time + 7;
   g._tacticalRogueNext = new Map([[e.id, g.s.time + 4]]);
-  assert(g.applySlow(e, 2.7));
-  assert(g.applySlow(e, 2.7));
-  close(e.slow, 2.95, 'strong Rogue source receives quarter-second bonus');
-  assert.equal(e.slowStacks, 2);
+  assert(g.applyDizzy(e, 2.7));
+  assert(g.applyDizzy(e, 2.7));
+  close(e.dizzy, 2.95, 'strong Rogue source receives quarter-second bonus');
+  assert.equal(e.dizzyStacks, 2);
   const debt = 2 * 2.95 * 0.15;
   close(e.cd, 10 + debt, 'enemy basic pays accumulated cooldown debt');
   close(e.specialCd, 9 + debt, 'enemy special pays accumulated cooldown debt');
@@ -362,22 +362,22 @@ console.log(
   );
   const before = e.cd;
   e.immune = 1;
-  assert.equal(g.applySlow(e, 2.7), false, 'immune targets cannot gain more stacks');
-  assert.equal(e.slowStacks, 2);
+  assert.equal(g.applyDizzy(e, 2.7), false, 'immune targets cannot gain more stacks');
+  assert.equal(e.dizzyStacks, 2);
   close(e.cd, before, 'immune targets receive no extra debt');
 }
 {
   const g = new Campaign('normal', 'ranger', () => 0.9);
   const h = g.hero;
   h.cd.fill(0);
-  for (let i = 0; i < 100; i++) assert(g.applySlow(h, 1));
-  assert.equal(h.slowStacks, R.cooldownBalance.partySlowMaxStacks, 'even 100 overlapping Slows cap stack strength');
-  assert(Number.isFinite(h.slowStacks), 'stack storage remains a scalar');
+  for (let i = 0; i < 100; i++) assert(g.applyDizzy(h, 1));
+  assert.equal(h.dizzyStacks, R.cooldownBalance.partyDizzyMaxStacks, 'even 100 overlapping Slows cap stack strength');
+  assert(Number.isFinite(h.dizzyStacks), 'stack storage remains a scalar');
   close(
     g.cooldownRecoveryElapsed(h, 1),
     R.cooldownBalance.slowRecoveryMultiplier /
-      (1 + (R.cooldownBalance.partySlowMaxStacks - 1) * R.cooldownBalance.slowStackPenalty),
-    'perpetual Slow cannot suppress recovery past the stack ceiling',
+      (1 + (R.cooldownBalance.partyDizzyMaxStacks - 1) * R.cooldownBalance.slowStackPenalty),
+    'perpetual Dizzy cannot suppress recovery past the stack ceiling',
   );
   assert.equal(
     h.cd.filter((c) => c > 0).length,
@@ -393,17 +393,17 @@ console.log(
         close(
           signature.slowSeconds + R.cooldownBalance.slowDurationBonusSeconds,
           2.95,
-          role + ' elite signature matches stronger Rogue Slow',
+          role + ' elite signature matches stronger Rogue Dizzy',
         );
   close(
     R.tacticalFoundation.eliteRogueSlowSeconds + R.cooldownBalance.slowDurationBonusSeconds,
     2.95,
-    'elite Rogue basics share signature Slow duration',
+    'elite Rogue basics share signature Dizzy duration',
   );
 }
 // Sustained overlapping Rogue hits cannot continue increasing cooldown debt.
 // Both a regular ally and a boss pet share the protection; further strikes
-// still refresh the timed Slow without becoming permanent skill lockouts.
+// still refresh the timed Dizzy without becoming permanent skill lockouts.
 {
   const g = new Campaign('normal', 'mage', () => 0.9);
   const ally = g.unit('soldier', g.hero.x, g.hero.y);
@@ -412,17 +412,17 @@ console.log(
   for (const unit of [g.hero, ally, pet]) {
     if (unit === g.hero) unit.cd[0] = 10;
     else unit.skill1Cd = 10;
-    for (let i = 0; i < 80; i++) assert(g.applyRogueSlow(unit, 2.7));
+    for (let i = 0; i < 80; i++) assert(g.applyRogueSlow(unit, 2.7, { form: 'ringleader' }));
     const actual = unit === g.hero ? unit.cd[0] : unit.skill1Cd;
-    close(actual, 10 + R.cooldownBalance.partySlowMaxStacks * 2.95 * 0.35,
+    close(actual, 10 + R.cooldownBalance.partyDizzyMaxStacks * 2.95 * 0.35,
       unit === g.hero ? 'hero capped' : unit.type + ' capped');
-    assert.equal(unit.slowStacks, R.cooldownBalance.partySlowMaxStacks);
+    assert.equal(unit.dizzyStacks, R.cooldownBalance.partyDizzyMaxStacks);
     assert.equal(unit.rogueSlow, 2.95);
     assert.equal(g.slowMovementFactor(unit), R.tacticalFoundation.rogueSlowMovementFactor);
     const before = actual;
-    assert(g.applyRogueSlow(unit, 2.7));
+    assert(g.applyRogueSlow(unit, 2.7, { form: 'ringleader' }));
     close(unit === g.hero ? unit.cd[0] : unit.skill1Cd, before,
-      'extra impacts refresh Slow without extending a cooldown');
+      'extra impacts refresh Dizzy without extending a cooldown');
     if (unit !== g.hero) {
       const latest = g.partyDiagnosticsReport().slowApplications.at(-1);
       assert.equal(latest.targetId, unit.id);
@@ -433,23 +433,81 @@ console.log(
   // Older saved snapshots may contain uncapped stacks. Clamp their effective
   // recovery and the next real hit, without altering unrelated saved timers.
   const old = g.hero;
-  old.slow = 2;
-  old.slowStacks = 100;
+  old.dizzy = 2;
+  old.dizzyStacks = 100;
   close(g.cooldownRecoveryElapsed(old, 1),
     R.cooldownBalance.slowRecoveryMultiplier /
-      (1 + (R.cooldownBalance.partySlowMaxStacks - 1) * R.cooldownBalance.slowStackPenalty),
+      (1 + (R.cooldownBalance.partyDizzyMaxStacks - 1) * R.cooldownBalance.slowStackPenalty),
     'legacy inflated stacks are bounded at consumption');
-  assert(g.applyRogueSlow(old, 2.7));
-  assert.equal(old.slowStacks, R.cooldownBalance.partySlowMaxStacks);
-  // Do not silently nerf the Mage's existing hostile Slow mechanics.
+  assert(g.applyRogueSlow(old, 2.7, { form: 'ringleader' }));
+  assert.equal(old.dizzyStacks, R.cooldownBalance.partyDizzyMaxStacks);
+  // Repeated enemy applications stop adding debt at six.
   const enemy = g.makeEnemy(
     { species: 'goblin', name: 'Offense control', level: 1, hp: 500, damage: 0 },
     { x: 950, y: 700 },
   );
   enemy.cd = 10;
-  for (let i = 0; i < 8; i++) assert(g.applySlow(enemy, 2));
-  assert.equal(enemy.slowStacks, 8, 'enemy Slow stacking remains unchanged');
-  close(enemy.cd, 10 + 8 * 2.25 * R.cooldownBalance.enemySlowDebtFraction,
+  for (let i = 0; i < 8; i++) assert(g.applyDizzy(enemy, 2));
+  assert.equal(enemy.dizzyStacks, 6, 'enemy Dizzy stacking stops at six');
+  close(enemy.cd, 10 + 6 * 2.25 * R.cooldownBalance.enemySlowDebtFraction,
     'enemy cooldown debt still responds to every successful hit');
 }
-console.log('PASS capped party Slow, preserved enemy Slow, legacy readiness, expiry and elite durations');
+console.log('PASS capped party Dizzy, six-stack enemy Dizzy, legacy readiness, expiry and elite durations');
+
+// Approved split. The same actor may have both conditions. Zero damage
+// remains a landed hit so follow-up control can still reach the target.
+{
+  const g = new Campaign('normal', 'mage', () => 0.9);
+  const h = g.hero;
+  Object.assign(h, { x: 500, y: 1200, immune: 0 });
+  const e = g.makeEnemy(
+    { species: 'goblin', name: 'Control target', level: 1, hp: 1000, damage: 10, gold: 0, xp: 0 },
+    { x: 550, y: 1200 },
+  );
+  g.zone().enemies = [e];
+  g.line = () => true;
+  g.s.mercyTime = 0;
+  h.cd[0] = 5;
+  for (let i = 0; i < 12; i++) {
+    assert(g.applyHostileControl(h, 2, e));
+    assert(g.applySlow(e, 2));
+  }
+  assert.equal(h.slowStacks, 12);
+  assert.equal(e.slowStacks, 12);
+  assert.equal(h.cd[0], 5);
+  assert.equal(g.cooldownRecoveryElapsed(h, 1), 1);
+  const before = g.targetHp(e), health = g.targetHp(h);
+  assert(g.damage(e, 20));
+  assert(g.hitParty(h, 20, 0, e.id, true));
+  assert.equal(g.targetHp(e), before);
+  assert.equal(g.targetHp(h), health);
+  const crit = { criticalExecution: { critical: true } };
+  assert(g.damage(e, 20, 'hero', crit));
+  assert(g.hitParty(h, 20, 0, e.id, true, crit));
+  close(g.targetHp(e), before - 20, 'critical hero damage');
+  close(g.targetHp(h), health - 20, 'critical monster damage');
+  for (const source of [{ type: 'boss' }, { captain: true }, { roomCaptain: true }, { form: 'ringleader' }])
+    assert(g.applyHostileControl(h, 1, source));
+  assert.equal(h.dizzyStacks, 4);
+  assert.equal(h.slowStacks, 12);
+  assert(h.cd[0] > 5);
+  g.tickControl(h, 1.5);
+  assert.equal(h.dizzyStacks, undefined);
+  assert.equal(h.slowStacks, 12);
+  assert(h.cd[0] > 5, 'earned delay survives expiry');
+  e.summonCd = 3;
+  e.cd = 1;
+  e.type = 'boss';
+  e.family = 'thorn';
+  for (let i = 0; i < 9; i++) g.applyDizzy(e, 2);
+  assert.equal(e.summonCd, 3);
+  assert.equal(e.dizzyStacks, 6);
+  close(e.cd, 1 + 6 * 2.25 * 0.15, 'refresh does not increase debt');
+  assert(!g.ordinaryReady(e, 'cd'));
+  e.cd = g.controlTick(e, 'cd', e.cd, g.cooldownRecoveryElapsed(e, 1, true), 1);
+  assert(e.cd > 0 && g.ordinaryReady(e, 'cd'));
+  e.summonCd = 0;
+  assert(g.startAttack(e, h, null, false, true));
+  assert.equal(e.telegraph.kind, 'summon');
+}
+console.log('PASS independent Slow and Dizzy, legal zero damage, critical bypass and summon timing');

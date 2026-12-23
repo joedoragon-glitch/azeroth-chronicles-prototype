@@ -1,4 +1,7 @@
 # Critical Executions — Three Strength Levels and Independent Global Tuning
+
+> Historical design. See [current combat decisions](DEVELOPMENT_STATE.md) for the dev.317 candidate in #965.
+
 **24 October 2026 · Azeroth Chronicles · owner-directed revision · PR #440**
 
 ## Owner's decision: one effect identity, three pre-authored strength settings

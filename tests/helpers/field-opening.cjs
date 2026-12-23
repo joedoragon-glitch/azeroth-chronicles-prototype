@@ -14,6 +14,7 @@ function completeFieldOpening(game) {
   );
   zone.enemies.push(enemy);
   game.damage(enemy, enemy.maxHp + 10, 'hero');
+  game.rollHp(enemy, 5, true);
   Object.assign(game.hero, { x, y });
   assert(enemy.hp <= 0, 'The native hero hit kills the opening fixture');
   assert.equal(game.s.valeFieldAwakened, true, 'Native first-kill admission must complete');
