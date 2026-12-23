@@ -114,6 +114,9 @@
     function add(entities, kind) {
       for (const entity of entities || []) {
         if (kind === 'enemy' && entity.hp <= 0) continue;
+        // drawEstateGround paints these once. They intentionally have no actor bitmap.
+        if (kind === 'prop' && (entity.gardenAsset === 'bed' || entity.gardenAsset === 'paths'))
+          continue;
         // A ferry's reachable boarding point is not its displayed hull.
         // Use the canonical Canvas presentation for visual culling/grounding
         // but never change transport coordinates, interactions or save state.
