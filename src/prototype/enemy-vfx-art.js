@@ -667,6 +667,23 @@
         edge.push(offset(center, r - width, a));
       }
       line(ctx, screen, path, claws ? '#5d3625' : rec.colors[1], 5);
+      if (jaws) {
+        for (let i = 2; i < 16; i += 2) {
+          const start = screen(path[i - 1]),
+            end = screen(path[i + 1]),
+            tip = screen(offset(path[i], i % 4 ? 12 : 18, angle + sign * 1.57));
+          facet(
+            ctx,
+            [
+              [start.x, start.y],
+              [end.x, end.y],
+              [tip.x, tip.y],
+            ],
+            '#fff3c5',
+          );
+        }
+        line(ctx, screen, path, '#536634', 4);
+      }
       if (claws) {
         for (const i of [6, 11, 14])
           chip(ctx, screen, path[i], 3.2, ['#ffe6ae', '#8d532d'], (i - 2) * Math.sin(t * Math.PI));
@@ -809,6 +826,7 @@
       rec = recipe(f.identity, a, f),
       fx = FX;
     if (!rec || !fx) return;
+    if (rec.action === 'bind' && rec.material === 'dust') return;
     if (a.selfDefense || a.kind === 'summon' || a.kind === 'volley' || a.kind === 'ring') return;
     const patches = game.attackPatches(a),
       shapes = fx.warningShapes(a, patches);
@@ -819,7 +837,8 @@
     if (a.kind === 'cone' || a.kind === 'sector') {
       const center = { x: a.x, y: a.y },
         half = a.angleDegrees ? (a.angleDegrees * Math.PI) / 360 : a.kind === 'sector' ? 0.65 : 1.1;
-      if (['cleave', 'claw', 'bite', 'sweep'].includes(rec.action)) {
+      if (f.identity.id === 'boss/archive/0') anchorWake(ctx, screen, a, half, progress);
+      else if (['cleave', 'claw', 'bite', 'sweep'].includes(rec.action)) {
         rake(ctx, screen, center, a.radius, a.angle, half, rec, progress);
       } else {
         for (let j = 0; j < density; j++) {
@@ -892,11 +911,8 @@
       }
     } else
       for (const p of patches) {
-        if (
-          rec.action === 'frost' ||
-          rec.material === 'stone' ||
-          (rec.material === 'steel' && rec.action === 'slam')
-        ) {
+        if (groundAccent(ctx, screen, p, p.radius, progress, f.identity.id, density)) continue;
+        if (rec.action === 'frost' || f.identity.id === 'boss/mine/0') {
           fracture(ctx, screen, p, p.radius, progress, density + 2, rec.action === 'frost');
           continue;
         }
@@ -1060,66 +1076,508 @@
     }
   }
 
-  // Tapered strokes around the shoulder, not another ground indicator.
-  function flourish(ctx, q, rec, t, stage, kind) {
-    const [light, dark] = rec.colors,
-      casting = stage === 'windup',
-      inward = ['call', 'command', 'howl', 'frenzy'].includes(rec.action) || kind === 'summon',
-      sharp = ['bone', 'steel', 'stone', 'water'].includes(rec.material),
-      count = rec.trueForm || rec.signature ? 3 : 2;
-    for (const side of [-1, 1])
-      for (let j = 0; j < count; j++) {
-        const u = casting ? 1 - t : t,
-          x = q.x + side * (22 + j * 7 + u * 14),
-          y = q.y - 16 - j * 9,
-          h = (inward ? 28 : 15) * (1 - u * 0.48),
-          s = side * (sharp ? 6 : 10);
+  // Compact, actor-owned activations. Most physical swings and tactical
+  // actions have no aura. Preserve their actual weapon and ground language.
+  function activation(ctx, screen, f, rec, t, stage) {
+    const id = f.identity?.id || '',
+      q = screen(f),
+      x = q.x,
+      y = q.y;
+    const rise = stage === 'windup' ? t : 1 - t;
+    if (id === 'boss/archive/0') {
+      // The Keeper drags the chain up from a pool before sweeping the anchor.
+      const side = Math.cos(f.geometry.angle) - Math.sin(f.geometry.angle) < 0 ? -1 : 1;
+      for (let i = 0; i < 4; i++) {
+        const px = x + side * (19 + i * 4),
+          py = y - 9 - i * 5 - rise * 7;
         ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.quadraticCurveTo(x + s * 1.6, y - h * 0.48, x + s, y - h);
-        ctx.quadraticCurveTo(x + s * 0.4, y - h * 0.38, x - side * 3, y + 4);
+        ctx.ellipse(px, py, i % 2 ? 1.7 : 3.4, 4.6, -side * 0.53, 0, Math.PI * 2);
+        ctx.strokeStyle = '#243c44';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.strokeStyle = '#bdd6cc';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      }
+      arc(ctx, screen, f, 24 + rise * 15, f.geometry.angle, 1.1, '#94ccc9', 2);
+      return;
+    }
+    if (stage !== 'phase' && !['call', 'command', 'howl', 'frenzy'].includes(rec.action)) return;
+    const [light, dark] = rec.colors;
+    if (rec.material === 'mire' || rec.material === 'water') {
+      for (let j = 0; j < 3; j++) {
+        const p = offset(f, 18 + j * 8, j * 2.4 + t);
+        ellipse(ctx, screen, p, 5 + t * 10, 2 + t * 3, light);
+        const a = screen(p);
+        ctx.beginPath();
+        ctx.arc(a.x, a.y - 6 - t * (16 + j * 5), 2 + j * 0.6, 0, Math.PI * 2);
         ctx.fillStyle = dark;
         ctx.fill();
+        ctx.strokeStyle = light;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+    } else if (rec.material === 'spectral' || rec.material === 'shadow') {
+      for (let j = 0; j < 3; j++) {
+        const dir = j % 2 ? 1 : -1,
+          base = x + dir * (19 + j * 5),
+          top = y - 15 - 31 * rise;
+        ctx.beginPath();
+        ctx.moveTo(base, y);
+        ctx.bezierCurveTo(base + 18 * dir, y - 18, base - 13 * dir, top + 14, base + 5 * dir, top);
+        ctx.bezierCurveTo(base - 3 * dir, top + 14, base + 26 * dir, y - 14, base, y);
+        ctx.fillStyle = j === 1 ? light : dark;
+        ctx.fill();
+      }
+    } else if (rec.material === 'ember' || rec.material === 'ash') {
+      for (let j = 0; j < 7; j++) {
+        const s = screen(offset(f, 25 + (j % 3) * 4, j * 2.4)),
+          b = s.y - ((t * (23 + j * 5) + j * 7) % 39);
         facet(
           ctx,
           [
-            [x, y],
-            [x + s * 0.74, y - h * 0.53],
-            [x + s, y - h],
-            [x + s * 0.48, y - h * 0.46],
+            [s.x - 3, b],
+            [s.x + 2, b - 7],
+            [s.x + 1, b],
+          ],
+          j % 2 ? '#ffba57' : '#d45532',
+        );
+      }
+    } else if (rec.material === 'bone') {
+      for (let j = 0; j < 5; j++) {
+        const p = screen(offset(f, 34, j * 1.257)),
+          h = rise * (12 + (j % 2) * 7);
+        facet(
+          ctx,
+          [
+            [p.x - 4, p.y],
+            [p.x - 3, p.y - h],
+            [p.x + 3, p.y - h - 2],
+            [p.x + 5, p.y],
+          ],
+          dark,
+        );
+        facet(
+          ctx,
+          [
+            [p.x - 2, p.y],
+            [p.x - 2, p.y - h + 1],
+            [p.x + 1, p.y - h],
+            [p.x + 1, p.y],
           ],
           light,
         );
-        if (sharp || inward)
-          facet(
+      }
+    } else if (rec.material === 'steel') {
+      // A glint across the raised weapon, not a halo of projectiles.
+      const k = 5 + 5 * rise,
+        px = x + 26,
+        py = y - 19 - 16 * rise;
+      facet(
+        ctx,
+        [
+          [px - k, py + 4],
+          [px + 2, py - 2],
+          [px + k, py - 4],
+          [px, py + 2],
+        ],
+        '#ffebb7',
+      );
+      facet(
+        ctx,
+        [
+          [px - 2, py - 8],
+          [px + 1, py],
+          [px + 2, py + 8],
+          [px - 1, py],
+        ],
+        '#fff9ef',
+      );
+    } else if (rec.material === 'stone' || rec.material === 'dust') {
+      dust(ctx, screen, f, 40, t, rec.colors, 5);
+    }
+  }
+
+  function anchorWake(ctx, screen, a, half, t) {
+    const angle = a.angle + half * (1.6 * Math.min(1, t * 1.65) - 0.8),
+      r = a.radius;
+    for (let j = 0; j < 3; j++) {
+      const rail = [];
+      for (let i = 0; i <= 14; i++) {
+        const u = i / 14;
+        rail.push(
+          offset(
+            a,
+            r * (0.56 + j * 0.115 + 0.036 * Math.sin(u * 9 + j)),
+            angle - half * (1 - u) * 1.25,
+          ),
+        );
+      }
+      line(ctx, screen, rail, '#22515e', 6 - j);
+      line(ctx, screen, rail, j === 1 ? '#fcffef' : '#85c8c7', 3 - j * 0.6);
+    }
+    for (let j = 0; j < 7; j++) {
+      const p = screen(offset(a, r * (0.64 + j * 0.038), angle - j * 0.062)),
+        h = 5 + 11 * Math.sin(j * 2 + t * 4) ** 2;
+      facet(
+        ctx,
+        [
+          [p.x - 3, p.y],
+          [p.x + 4, p.y - h],
+          [p.x + 2, p.y],
+        ],
+        '#d2faf2',
+      );
+    }
+  }
+
+  // The slam compresses a single point. Falling rubble, buffeting wings
+  // and money scattered from a treasury each have their own motion.
+  function groundAccent(ctx, screen, p, r, t, id, density) {
+    const lift = Math.sin(Math.PI * t);
+    if (id === 'boss/abyss/2') {
+      for (const side of [-1, 1])
+        for (let j = 0; j < 3; j++) {
+          const path = [];
+          for (let i = 0; i <= 12; i++) {
+            const u = i / 12;
+            path.push(
+              offset(
+                p,
+                r * (0.18 + 0.56 * u + 0.1 * t),
+                side * (0.85 + u * 1.8 + t * 0.56 + j * 0.16),
+              ),
+            );
+          }
+          line(ctx, screen, path, j === 0 ? '#ffd896' : '#a7654b', 3 - j * 0.75);
+        }
+    } else if (id === 'captain/supply-highlands/1' || id === 'ridge') {
+      for (let j = 0; j < density + 2; j++) {
+        const a = screen(offset(p, r * (0.24 + t * 0.55), j * 2.4));
+        const y = a.y - (12 + 7 * (j % 3)) * lift,
+          w = 1 + 4 * Math.abs(Math.cos(8 * t + j));
+        ctx.beginPath();
+        ctx.ellipse(a.x, y, w, 5, j, 0, Math.PI * 2);
+        ctx.fillStyle = '#bf752e';
+        ctx.fill();
+        ctx.strokeStyle = '#ffe79c';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+    } else if (id === 'boss/mine/1' || id === 'captain/supply-crown/0') {
+      const fall = id === 'boss/mine/1';
+      for (let j = 0; j < density; j++) {
+        const a = screen(offset(p, r * (0.27 + (j % 3) * 0.21), j * 2.4));
+        const y = a.y - (fall ? Math.max(0, 1 - t * 3 + j * 0.19) * 29 : lift * 8),
+          x = a.x,
+          w = 6 + (j % 3) * 3;
+        facet(
+          ctx,
+          [
+            [x - w, y - 6],
+            [x + 1, y - 3],
+            [x + w, y - 6],
+            [x + w - 2, y + 3],
+            [x - 3, y + 5],
+            [x - w, y],
+          ],
+          fall ? '#574947' : '#723228',
+        );
+        facet(
+          ctx,
+          [
+            [x - w, y - 6],
+            [x + 2, y - 11],
+            [x + w, y - 6],
+            [x + 1, y - 2],
+          ],
+          fall ? '#c1b09a' : '#f89141',
+        );
+        if (!fall)
+          line(
             ctx,
-            [
-              [x + s - 3, y - h],
-              [x + s, y - h - 6],
-              [x + s + 2, y - h - 1],
-              [x + s, y - h + 2],
-            ],
-            light,
+            screen,
+            [offset(p, r * 0.08, j * 2.4), offset(p, r * 0.66, j * 2.4)],
+            '#ffbf62',
+            2,
           );
       }
+    } else if (id === 'mine') {
+      for (let j = 0; j < 3; j++)
+        arc(ctx, screen, p, r * (0.35 + 0.4 * t), j * 2.094, 0.86, '#d5c5a2', 4);
+      dust(ctx, screen, p, r * 0.8, t, ['#c9ae86', '#795f52'], density);
+    } else return false;
+    return true;
+  }
+  // Screen offsets from the front-facing weapon hand, snout or lantern.
+  // Some forced ranged roles shoot arrows without a bow in the sprite.
+  const launchPoints = {
+    skeleton: [24, 1],
+    archer: [23, 0],
+    crownguard: [24, 0],
+    goblin: [30, -16],
+    orc: [28, -12],
+    ogre: [30, 0],
+    mireling: [44, -2],
+    reedbeast: [18, -6],
+    ashbeast: [16, 0],
+    wolf: [34, -4],
+    stalker: [16, 4],
+    wraith: [26, -5],
+  };
+  function launchCue(ctx, screen, f) {
+    const { angle, visualScale = 1 } = f.geometry,
+      age = f.max - f.life;
+    if (!Number.isFinite(angle) || age >= 0.145) return;
+    const [, species, style] = f.identity.id.split('/'),
+      mount = launchPoints[species];
+    if (!mount) return;
+    const origin = screen(f),
+      aim = screen(offset(f, 60, angle)),
+      dx = aim.x - origin.x,
+      dy = aim.y - origin.y;
+    const side = dx < 0 ? -1 : 1,
+      t = age / 0.145,
+      scale = clamp(visualScale, 0.6, 1.6);
+    ctx.save();
+    ctx.translate(origin.x + side * mount[0] * scale, origin.y + mount[1] * scale);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha *= 1 - t * t;
+    ctx.lineCap = 'round';
+    if (style === 'arrow' && ['skeleton', 'archer', 'crownguard'].includes(species)) {
+      // Single string under tension. The projectile owns the arrowhead.
+      ctx.beginPath();
+      ctx.moveTo(-side * 5, -19);
+      ctx.lineTo(side * (4 - 8 * t), Math.sin(6 * t) * 2);
+      ctx.lineTo(-side * 5, 19);
+      ctx.lineWidth = 1.65;
+      ctx.strokeStyle = '#ffefc1';
+      ctx.stroke();
+    }
+    ctx.rotate(Math.atan2(dy, dx));
+    if (['spit', 'cinder', 'spectral'].includes(style)) {
+      for (let j = 0; j < 3; j++) {
+        const x = 3 + j * 4 + t * (10 + j * 5),
+          y = (j - 1) * (3 + t * 5);
+        ctx.beginPath();
+        ctx.ellipse(x, y, 3.6 - t * 2, 1.9 - t, (j - 1) * 0.34, 0, Math.PI * 2);
+        ctx.fillStyle =
+          style === 'cinder'
+            ? j === 1
+              ? '#fff0a1'
+              : '#ff8738'
+            : style === 'spectral'
+              ? '#9df6ed'
+              : '#deed94';
+        ctx.fill();
+      }
+    } else {
+      const thrown = style === 'stone' || style === 'axe',
+        bend = thrown ? 14 : 4;
+      ctx.beginPath();
+      ctx.moveTo(2 * t, -bend * 0.6);
+      ctx.quadraticCurveTo(4 + 7 * t, 4, 19 + 11 * t, 0);
+      ctx.quadraticCurveTo(5 + 7 * t, 9, 2 * t, -bend * 0.6);
+      ctx.fillStyle = style === 'axe' ? '#d6edff' : thrown ? '#f3d59e' : '#fff2c8';
+      ctx.fill();
+      if (thrown) {
+        ctx.beginPath();
+        ctx.moveTo(-4, -bend);
+        ctx.quadraticCurveTo(0, 1, 10 + t * 8, 0);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = style === 'axe' ? '#94bbc3' : '#cca46b';
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function thrownBone(ctx, age) {
+    // Tumble about the collision centre. Round paired ends and a narrow
+    // curved shaft keep the silhouette readable against the crypt floor.
+    ctx.rotate(0.4 + age * 9);
+    ctx.beginPath();
+    ctx.moveTo(-9, -2.4);
+    ctx.quadraticCurveTo(0, -1, 9, -2.8);
+    ctx.bezierCurveTo(10, -10, 20, -6, 15, 0);
+    ctx.bezierCurveTo(20, 6, 10, 10, 9, 2.5);
+    ctx.quadraticCurveTo(0, 4, -9, 2.5);
+    ctx.bezierCurveTo(-11, 10, -20, 5, -15, 0);
+    ctx.bezierCurveTo(-20, -6, -10, -9, -9, -2.4);
+    ctx.closePath();
+    ctx.strokeStyle = '#38283b';
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+    ctx.fillStyle = '#c2a881';
+    ctx.fill();
+    ctx.translate(0, -1);
+    ctx.fillStyle = '#fff0c7';
+    for (const x of [-12, 12])
+      for (const y of [-2.2, 2.2]) {
+        ctx.beginPath();
+        ctx.arc(x, y, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    ctx.strokeStyle = '#fff1d1';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-11, 0.25);
+    ctx.quadraticCurveTo(0, 1.5, 11, 0);
+    ctx.stroke();
+  }
+  // Blinding Dust is airborne. Keep the warning footprint on the floor,
+  // then lift the powder above it, with a tighter puff on confirmed hits.
+  function blindingDust(ctx, screen, f, t, stage) {
+    if (stage !== 'release' && stage !== 'impact') return;
+    const hit = stage === 'impact',
+      a = f.geometry,
+      q = screen(hit ? f : a);
+    if (!Number.isFinite(q.x + q.y)) return;
+    const spread = hit ? 19 : Math.min(70, (a.radius || 60) * 0.72);
+    ctx.save();
+    const opacity = ctx.globalAlpha;
+    for (let j = 0; j < (hit ? 5 : 9); j++) {
+      const phase = j * 2.4,
+        lift = Math.sqrt(t),
+        x = q.x + Math.cos(phase) * spread * (0.38 + t * 0.72) + t * 13,
+        y = q.y - (hit ? 29 : 6) - lift * (17 + 8 * (j % 3)) + Math.sin(phase) * 7,
+        r = (hit ? 10 : 14) + lift * 10 + (j % 3) * 2;
+      ctx.globalAlpha = opacity * (hit ? 0.6 : 0.46);
+      const cloud = ctx.createRadialGradient?.(x, y, 0, x, y, r);
+      if (cloud) {
+        cloud.addColorStop(0, '#ffe9ac');
+        cloud.addColorStop(0.48, 'rgba(241,201,131,.63)');
+        cloud.addColorStop(1, 'rgba(225,189,126,0)');
+      }
+      ctx.fillStyle = cloud || '#f8dca3';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = opacity;
+      for (let k = 0; k < 3; k++) {
+        const angle = phase + k * 2.1;
+        ctx.fillStyle = k === 1 ? '#e6b66c' : '#fff2bf';
+        ctx.beginPath();
+        ctx.arc(
+          x + r * Math.cos(angle) * 0.83,
+          y + r * Math.sin(angle) * 0.72 + 12 * t * t,
+          1 + k * 0.27,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  // Mobile preparations must stay on the actor. Do not draw a target,
+  // path or landing point before the movement actually resolves.
+  function prepareMovement(ctx, screen, f, t) {
+    const id = f.identity?.id;
+    if (f.geometry.anonymousCast) return;
+    const { x, y } = screen(f);
+    ctx.save();
+    if (id === 'rogue/boss/archive/signature') {
+      ctx.translate(0, 9);
+      // The current banks up around the hem as the Keeper turns.
+      const w = 35 - 9 * t,
+        h = 5 + 17 * t * t;
+      ctx.beginPath();
+      ctx.moveTo(x - w, y - 3);
+      ctx.bezierCurveTo(x - w + 7, y + 6, x + w + 6, y + 2, x + w - 7, y - h);
+      ctx.bezierCurveTo(x + w + 17, y + 4, x - 13, y + 21, x - w, y - 3);
+      ctx.fillStyle = '#347a88';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x - w, y - 3);
+      ctx.bezierCurveTo(x - w + 7, y + 6, x + w + 6, y + 2, x + w - 7, y - h);
+      ctx.quadraticCurveTo(x + w + 3, y - h + 6, x + w - 1, y - 4);
+      ctx.strokeStyle = '#b2eeec';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (id === 'rogue/ringleader/ranged/stalker/basic') {
+      // Shadow Screen gathers a dark fold of the cloak before withdrawal.
+      ctx.translate(0, 13);
+      for (const side of [-1, 1]) {
+        const h = (side === 1 ? 28 : 40) * t + 6;
+        ctx.beginPath();
+        ctx.moveTo(x - side * 11, y);
+        ctx.bezierCurveTo(x + side * 24, y - 3, x + side * 10, y - h * 0.65, x + side * 26, y - h);
+        ctx.bezierCurveTo(x + side * 18, y - h * 0.53, x + side * 36, y + 7, x - side * 11, y);
+        ctx.fillStyle = side === 1 ? 'rgba(74,45,90,.85)' : 'rgba(39,24,56,.85)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(202,152,221,.65)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
   function local(ctx, screen, f, rec, progress, stage) {
-    // A ranged basic is visible through the shot itself. Keep its impact separate.
-    if (rec.action === 'projectile' && stage === 'release') return;
+    if (
+      stage === 'windup' &&
+      f.geometry?.rogueMove &&
+      ['pivot', 'withdraw', 'rush', 'advance', 'shove'].includes(rec.action)
+    )
+      return prepareMovement(ctx, screen, f, progress);
+    if (rec.action === 'bind' && rec.material === 'dust')
+      return blindingDust(ctx, screen, f, progress, stage);
+    if (rec.action === 'projectile' && stage === 'release') return launchCue(ctx, screen, f);
     const [light, dark] = rec.colors,
       p = { x: f.x, y: f.y },
       actorStage = stage === 'phase' || stage === 'windup' || stage === 'release';
     const q = screen(p);
     ctx.save();
     ctx.globalAlpha = stage === 'windup' ? 0.63 : 0.94 * (f.life / f.max || 1);
+    if (actorStage && !f.geometry?.anonymousCast && !f.geometry?.mobileRogueCast)
+      activation(ctx, screen, f, rec, progress, stage);
     if (
-      actorStage &&
-      rec.action !== 'contact' &&
-      rec.action !== 'ward' &&
-      !f.geometry?.anonymousCast &&
-      !f.geometry?.mobileRogueCast
-    )
-      flourish(ctx, q, rec, progress, stage, f.geometry?.kind);
+      rec.action === 'contact' &&
+      ['enemy/mireling/melee', 'captain/supply-march/basic', 'boss/mire/basic'].includes(
+        f.identity?.id,
+      )
+    ) {
+      if (stage === 'impact' && f.target)
+        for (let j = 0; j < 5; j++) {
+          const x = q.x + (j - 2) * (5 + progress * 11),
+            y = q.y - 10 - (j % 2 ? 16 : 9) * Math.sin(progress * Math.PI);
+          ctx.beginPath();
+          ctx.ellipse(x, y, 1.8, 3, j, 0, Math.PI * 2);
+          ctx.fillStyle = '#afdfcb';
+          ctx.fill();
+        }
+      ctx.restore();
+      return;
+    }
+    if (
+      stage === 'impact' &&
+      f.target &&
+      rec.action === 'contact' &&
+      ['ogre', 'orc'].includes(f.species)
+    ) {
+      const club = f.species === 'ogre';
+      for (let j = 0; j < 7; j++) {
+        const angle = j * 2.4,
+          dx = Math.cos(angle),
+          dy = Math.sin(angle),
+          r = 6 + progress * 32;
+        const x = q.x + dx * r,
+          y = q.y - 13 + dy * r * 0.67 + progress * progress * 12;
+        const len = club ? 6 : 15,
+          w = club ? 4 : 1.7;
+        facet(
+          ctx,
+          [
+            [x - dy * w, y + dx * w],
+            [x + dx * len, y + dy * len],
+            [x + dy * w, y - dx * w],
+          ],
+          club ? '#e0af72' : '#ffe2a0',
+        );
+      }
+      ctx.restore();
+      return;
+    }
     if (
       stage === 'impact' &&
       f.target &&
@@ -1189,31 +1647,6 @@
     }
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    if (!f.petFamily && stage === 'windup' && rec.action !== 'ward' && rec.action !== 'seal') {
-      // Gather at the caster, leaving the warning edge and safe gaps untouched.
-      const charge = progress * progress;
-      const summon = f.geometry?.kind === 'summon';
-      for (let j = 0; j < 3; j++) {
-        const a = j * 2.094 + progress * 1.6;
-        const r = 36 - 13 * charge;
-        const x = q.x + r * Math.cos(a),
-          y = q.y - 17 + Math.sin(a) * 10 - charge * 13;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.quadraticCurveTo(
-          x - 6 * Math.sin(a),
-          y + 3,
-          x - 10 * Math.sin(a),
-          y + (summon ? 12 : 5),
-        );
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = dark;
-        ctx.stroke();
-        ctx.lineWidth = 1.8;
-        ctx.strokeStyle = light;
-        ctx.stroke();
-      }
-    }
     if (rec.action === 'contact') {
       if (stage === 'impact' && f.target) {
         for (const side of [-1, 1])
@@ -1226,10 +1659,11 @@
             13 + 7 * Math.sin(progress * Math.PI),
           );
       }
-    } else if (rec.action === 'ward' || rec.action === 'seal') {
-      // Outward bracing plates for protection, inward locking bands for control.
-      const guard = rec.action === 'ward',
-        size = guard ? 38 : 19;
+    } else if (rec.action === 'seal') {
+      // The skill's own field or control marker carries the warning.
+      // Bracing plates would incorrectly signal protection.
+    } else if (rec.action === 'ward') {
+      const size = 38;
       const open = stage === 'windup' ? 1 - progress : 0;
       for (const side of [-1, 1]) {
         const x = q.x + side * (size + open * 10);
@@ -1239,7 +1673,7 @@
         ctx.quadraticCurveTo(x + side * 3, q.y - 24, x - side * 8, q.y - 44);
         ctx.fillStyle = dark;
         ctx.fill();
-        ctx.strokeStyle = guard ? '#bbe8d8' : light;
+        ctx.strokeStyle = '#bbe8d8';
         ctx.lineWidth = 2;
         ctx.stroke();
         facet(
@@ -1249,7 +1683,7 @@
             [x + side * 8, q.y - 25],
             [x, q.y - 20],
           ],
-          guard ? '#98dbcb' : light,
+          '#98dbcb',
         );
         facet(
           ctx,
@@ -1258,7 +1692,7 @@
             [x, q.y - 20],
             [x - side * 6, q.y - 6],
           ],
-          guard ? '#487d78' : dark,
+          '#487d78',
         );
       }
     } else if (stage === 'spawn') {
@@ -1292,30 +1726,6 @@
         );
       dust(ctx, screen, p, 24, progress, rec.colors, 3);
     } else if (['howl', 'call', 'command', 'frenzy'].includes(rec.action) || stage === 'phase') {
-      if (stage !== 'windup')
-        for (const side of [-1, 1]) {
-          const x = q.x + side * (18 + 8 * progress),
-            y = q.y - 33 - progress * 20;
-          facet(
-            ctx,
-            [
-              [x, y + 13],
-              [x + side * 10, y - 7],
-              [x + side * 3, y - 3],
-              [x, y - 13],
-            ],
-            dark,
-          );
-          facet(
-            ctx,
-            [
-              [x, y + 10],
-              [x + side * 10, y - 7],
-              [x + side * 4, y],
-            ],
-            light,
-          );
-        }
       if (rec.action === 'howl' || (rec.action === 'call' && rec.material === 'fur'))
         for (let j = 0; j < 2; j++) {
           ctx.strokeStyle = j ? light : dark;
@@ -1324,17 +1734,7 @@
           ctx.arc(q.x, q.y - 36, 10 + progress * 14 + j * 6, -2.7, -0.45);
           ctx.stroke();
         }
-      else if (rec.action === 'command' || rec.action === 'frenzy') {
-        for (const side of [-1, 1]) {
-          ctx.strokeStyle = light;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(q.x + side * 14, q.y - 34);
-          ctx.lineTo(q.x + side * 23, q.y - 41 - progress * 5);
-          ctx.lineTo(q.x + side * 20, q.y - 48 - progress * 5);
-          ctx.stroke();
-        }
-      } else surface(ctx, screen, p, 25, rec, progress, 4);
+      else if (rec.material === 'fur') dust(ctx, screen, p, 30, progress, rec.colors, 3);
     } else if (rec.action === 'drain') {
       for (let j = 0; j < 3; j++) {
         const from = offset(p, 28 - progress * 18, j * 2.1);
@@ -1347,14 +1747,15 @@
     ) {
       const angle = f.geometry?.angle || 0;
       if (stage === 'windup') {
-        for (const side of [-1, 1])
-          line(
-            ctx,
-            screen,
-            [offset(p, 14, angle + side * 0.7), offset(p, 23, angle + side * 0.5)],
-            light,
-            1.8,
-          );
+        if (rec.action === 'claw' || rec.action === 'breath')
+          for (const side of [-1, 1])
+            line(
+              ctx,
+              screen,
+              [offset(p, 14, angle + side * 0.7), offset(p, 23, angle + side * 0.5)],
+              light,
+              1.8,
+            );
       } else if (rec.action === 'breath') {
         // Join the raised snout to the near edge of the ground flames.
         const near = screen(offset(p, Math.min(68, f.geometry.radius * 0.3), angle));
@@ -1566,6 +1967,11 @@
     ctx.lineWidth = 1.2;
     ctx.strokeStyle = rec.colors[0];
     ctx.fillStyle = rec.colors[1];
+    if (rec.material === 'bone' && m?.a.kind === 'volley') {
+      thrownBone(ctx, Math.max(0, (m.initialLife ?? p.life) - p.life));
+      ctx.restore();
+      return true;
+    }
     // One directional glint on the moving object, never in front of it.
     facet(
       ctx,
@@ -1587,43 +1993,7 @@
         ctx.fill();
       }
     }
-    if (rec.material === 'bone' && m?.a.kind === 'volley') {
-      for (const side of [-1, 1]) {
-        facet(
-          ctx,
-          [
-            [-6, 0],
-            [-15, side * 7],
-            [-33, side * 9],
-            [-19, side * 5],
-          ],
-          '#b1a2cf',
-        );
-        facet(
-          ctx,
-          [
-            [-7, 0],
-            [-17, side * 5],
-            [-27, side * 6],
-          ],
-          '#ffefd7',
-        );
-      }
-      ctx.beginPath();
-      ctx.moveTo(-8, -2);
-      ctx.lineTo(7, -2);
-      ctx.lineTo(9, -4);
-      ctx.lineTo(12, -2);
-      ctx.lineTo(11, 2);
-      ctx.lineTo(8, 3);
-      ctx.lineTo(-8, 2);
-      ctx.lineTo(-11, 4);
-      ctx.lineTo(-13, 1);
-      ctx.lineTo(-12, -2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    } else if (p.style === 'arrow') {
+    if (p.style === 'arrow') {
       ctx.beginPath();
       ctx.moveTo(-11, 0);
       ctx.lineTo(9, 0);
@@ -1820,11 +2190,12 @@
         rake(ctx, screen, from, f.range, angle, f.halfAngle, rec, progress);
       } else if (f.shape === 'circle') {
         ctx.globalAlpha *= Math.min(1, (1 - progress) * 1.6);
-        if (rec.action === 'frost' || rec.material === 'stone')
+        if (rec.action === 'frost' || f.petFamily === 'mine')
           fracture(ctx, screen, to, f.radius, progress, count, rec.action === 'frost');
         else crest(ctx, screen, to, f.radius, rec, progress, options.optimized ? 2 : 3);
       } else {
-        if (['stone', 'steel'].includes(rec.material)) fracture(ctx, screen, to, 42, progress, 4);
+        if (['ridge', 'mine'].includes(f.petFamily))
+          groundAccent(ctx, screen, to, 42, progress, f.petFamily, count);
         else crest(ctx, screen, to, 42, rec, progress, 2);
         surface(ctx, screen, to, 20, rec, progress, count, angle);
         local(ctx, screen, { ...f, geometry: { angle } }, rec, progress, 'impact');

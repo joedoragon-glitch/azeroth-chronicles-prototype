@@ -8,11 +8,26 @@ The owner approved the [three exact recordings](../tools/audio/title-town-revisi
 
 [Scene index](evidence/COMBAT_REVIEW_20261223.csv) for the three long videos delivered privately to Joel. Start times are minutes and seconds. The 88-second selection is a subset. Review visuals and sound independently. Owner acceptance, merge and publication remain open.
 
-### Ranged basics after the recording
+### Review revisions following the first recording · #991
 
-Joel identified the shoulder strokes as apparent extra arrows. Remove the shared flourish and launch chips on all 18 enemy ranged basic entries. The projectile alone shows release. Keep travel, confirmed contact, sound and actual multi-shot skills intact. The earlier videos show the superseded decoration. Joel waived replacement footage for this correction.
+The indexed films below preserve the earlier pass. Their shoulder marks, rising strokes, projectile tails and generic fractures are superseded. The owner rejected those cues after seeing repeated actions across actors. Testing each effect in isolation missed how often shared shapes and sounds appeared together.
 
-### Why the previous assessment missed problems
+| Report | Cause and visual revision | Audio decision |
+| --- | --- | --- |
+| Marks mistaken for extra arrows and spinning sprinkles | Separate shared shoulder flourishes, three orbiting preparation strokes and premature motion lines made different casts look alike. Remove those defaults. Floodgate Turn gathers water at the hem. Shadow Screen gathers the cloak. Other movement casts can rely on their existing bar. Keep concealed information hidden. | Retain the existing warning pending discussion below. |
+| Lifebinder | Control and protection used the same paired plates. Remove plates from the eight control entries and preserve defensive wards. Keep Differential Settlement fields. Stay Alive throws bones. Replace the fin-like trails with rotating, round-ended bones. | Keep bone and drain releases. |
+| Ranged basics | The interim projectile-only direction was superseded. Show a short directional release at the firing side using sprite offsets for the bow, hand or mouth. No decorative arrows. | Retain shots and contact. |
+| Blinding Dust | Flat opaque patches read as mud. Lift translucent powder into the air and add a concentrated puff on confirmed contact for all five profiles. | Retain dust audio. |
+| Heavy hits and bites | Jaws shared claw swipes. The ogre club and orc sword lacked weight. Show closing teeth, a descending club with rebound and a heavier sword cut. | Add snap, maul and chop to matching melee cues. Keep separate Charmed contact routing. |
+| Repeated floor breakage | Material alone triggered rocks. Reserve fractures for actual mine and ice actions. Distinguish falling slabs, wing pressure, coins, hot coals and the Keeper's chain and wake. | Chain, jaw snap, flight and coin accents follow Anchor Swing, Fluvial Incision, Lazy Eight and Margin Call respectively. |
+
+**Warning under discussion.** The [October synchronization](ENEMY_AUDIO_SYNCHRONIZATION.md) defined a shared warning at dangerous windup. [Phase 1](AUDIO_SFX_PHASE1_20261116.md) remastered the sound. The current 320 ms `sfx-critical-warning` has two clangs 119 ms apart. Shadow Screen, Blinding Dust and Anchor Swing each matched the loaded waveform in staged captures. The cast flag excludes self-defense, summons and explicit zero coefficients. Basic contacts and projectile releases alone do not trigger it. Cargo has a separate preparation. The shared 350 ms throttle allows staggered repeats. Priority 3 and 550 ms of music and ambience attenuation to 40% keep it prominent. Cold playback has a separate procedural pair. This pass leaves both paths and timing unchanged. Repetition is below standard. Discuss a quieter nonmelodic replacement and when urgent alerts are justified before changing it.
+
+**Partial after-only review.** Combat-Identity.mp4 covers 43 selected scenes including the five dust variants, eight control entries, both Lifebinder forms, melee, allies, summons and crowd overlap. Ranged-Releases.mp4 forces 18 registered projectile combinations in both directions, including fallback roles with no visible bow. Vertical alignment and every scaled sprite remain unverified. Cast-Preparation.mp4 covers five tactical casts including Floodgate Turn and Shadow Screen. The new captures use staged Chromium combat at 24 fps on dev.333, cropped and labeled, with game effects rendered offline and music mixed separately in the crowd scene. They sample affected routes, with selected frames and listening checks. They do not establish full-roster acceptance, continuous live mixing, physical phone or published-build results. No new mechanical changes or approval.
+
+### Initial recordings and findings · historical
+
+#### Why the previous assessment missed problems
 
 The strongest demonstrations overrepresented finished skills. A successful recipe lookup or an audible signal in automated coverage did not establish what players saw or heard. The boss, pet and ground hazard can have separate painters even when their skills share a name. The previous approval covers the examples shown then. It cannot be extended to every actor or to this revision.
 

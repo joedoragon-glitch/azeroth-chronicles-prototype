@@ -67,6 +67,10 @@
   // A skill can use a different material from its caster's usual attacks.
   function releaseTimbre(d, g) {
     if (g.selfDefense || d.action === 'cover') return 'ward';
+    if (d.skillId === 'boss/archive/0') return 'chain';
+    if (d.skillId === 'boss/mire/0') return 'snap';
+    if (d.skillId === 'boss/abyss/2') return 'flight';
+    if (d.skillId === 'captain/supply-highlands/1') return 'coins';
     if (g.slowOnly || d.skillId === 'boss/crypt/4') return 'hoarfrost';
     if (d.skillId === 'boss/crypt/1') return 'bone';
     if (d.skillId === 'boss/crypt/3' || d.skillId === 'night/wraith/drain') return 'drain';
@@ -90,7 +94,6 @@
     if (g.charge || ['dash', 'pivot', 'withdraw'].includes(d.action)) return 'flight';
     if (d.family === 'archive' && ['line', 'cone', 'circle'].includes(d.action)) return 'water';
     if (d.family === 'abyss' && g.index === 1) return 'vortex';
-    if (d.family === 'abyss' && g.index === 2) return 'stone';
     if (d.family === 'warlord' && g.index === 1) return 'ember';
     if (d.family === 'citadel' && g.index === 0) return 'steel';
     return (

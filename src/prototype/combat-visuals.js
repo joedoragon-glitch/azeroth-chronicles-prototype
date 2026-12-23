@@ -1220,8 +1220,15 @@
         push(e, 'ability', .43, 4);
       else if (e.type === 'spell' && [5, 7, 8].includes(e.slot) && Number.isFinite(e.radius))
         push(e, 'ability', e.slot === 8 ? 0.85 : 0.65, 5);
-      else if (e.type === 'swing' || e.type === 'meleeReachCue')
-        push(e, 'swing', e.combo === 3 ? 0.34 : 0.26, 2);
+      else if (e.type === 'swing' || e.type === 'meleeReachCue') {
+        const species = e.type === 'meleeReachCue' && e.weapon === 'claw' && !e.petFamily
+          ? game.s.party?.find((u) => u.id === e.source)?.charmOrigin?.species : null;
+        const kit = species && ['mireling', 'orc', 'ogre'].includes(species)
+          ? { species, ...R.enemyMeleeEquipment({ species }) } : null;
+        const swing = kit ? { ...e, ...kit } : e;
+        push(swing, 'swing', e.combo === 3 || swing.weapon === 'club' ||
+          (swing.species === 'orc' && swing.weapon === 'sword') ? 0.34 : 0.26, 2);
+      }
       else if (e.type === 'basicComboFinisher') push(e, e.type, 0.45, 4);
       else if (e.type === 'petSkill') {
         // Ranged roles do not turn their instant line skills into traveling
@@ -1340,12 +1347,55 @@
       followEnd: point(distance * 0.45, -span * side * 0.78),
     }));
   }
+  // Both jaws meet at the target on the release frame. The foreshortened
+  // tooth rows close behind the snout as it recoils towards the attacker.
+  function snapJaws(ctx, screen, f, age, fade, reduced) {
+    const from = screen(f), to = screen({ x: f.targetX, y: f.targetY });
+    const dx = to.x - from.x, dy = to.y - from.y, reach = Math.hypot(dx, dy);
+    const scale = f.boss ? 1.28 : f.petFamily ? .78 : 1;
+    const t = reduced ? .18 : age;
+    const length = Math.min(48 * scale, Math.max(12, reach * .83));
+    const gap = scale * (3 + 10 * (1 - Math.min(1, t * 2.6)) ** 2);
+    ctx.save();
+    ctx.translate(to.x, to.y - 13);
+    ctx.rotate(Math.atan2(dy, dx));
+    ctx.translate(-length * .26 * t, 0);
+    ctx.globalAlpha *= fade;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(1, side);
+      ctx.beginPath();
+      ctx.moveTo(-length, -gap);
+      ctx.quadraticCurveTo(-length * .43, -gap - 8 * scale, 0, -4 * scale);
+      ctx.quadraticCurveTo(4 * scale, -scale, 0, 1);
+      ctx.quadraticCurveTo(-length * .55, -gap * .74, -length, -gap);
+      ctx.fillStyle = '#344534';
+      ctx.fill();
+      ctx.strokeStyle = side < 0 ? '#bbca83' : '#93ab65';
+      ctx.lineWidth = 2 * scale;
+      ctx.stroke();
+      for (let j = 1; j <= 5; j++) {
+        const u = (j + (side > 0 ? .42 : 0)) / 6.5;
+        const x = -length * u, y = -gap * u * (1.45 - .45 * u);
+        ctx.beginPath();
+        ctx.moveTo(x - length * .065, y - 1);
+        ctx.lineTo(x + length * .05, y - 1);
+        ctx.lineTo(x + length * .033, y + (j % 2 ? 5 : 3) * scale);
+        ctx.fillStyle = '#fff1c6';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
   function meleeSweep(ctx, screen, f, { reduced = false, color } = {}) {
     const curves = meleeSweepGeometry(screen, f, reduced);
     if (!curves.length) return false;
     const age = Math.max(0, Math.min(1, 1 - f.life / f.max)),
       fade = Math.max(0, Math.min(1, f.life / Math.min(f.max, 0.15))),
-      heavy = f.boss || f.combo === 3,
+      club = f.species === 'ogre' && f.weapon === 'club',
+      cleaver = f.species === 'orc' && f.weapon === 'sword',
+      heavy = f.boss || f.combo === 3 || club || cleaver,
       organic = ['claw', 'wet', 'ash', 'spectral'].includes(f.material) ||
         f.role === 'pet' || f.weapon === 'claw',
       palette = {
@@ -1355,7 +1405,7 @@
       },
       petColor = f.petFamily && R.petCompanions[f.petFamily]?.color,
       stroke = color || petColor || (f.companionSkill === 'power-strike' ? '#ffe29c' : null) || palette[f.material] || (organic ? palette.claw : palette.steel),
-      width = heavy ? 4.4 : organic ? 2.3 : 3.6,
+      width = club ? 9 : cleaver ? 7 : heavy ? 4.4 : organic ? 2.3 : 3.6,
       // Release is synchronous with actual contact. Begin at the cut, with
       // the approach visible as afterimage, then reveal the follow-through
       // and retire the trailing edge. Never delay or predict a hit marker.
@@ -1370,10 +1420,23 @@
         return { x: u*u*a.x + 2*u*v*b.x + v*v*c.x,
           y: u*u*a.y + 2*u*v*b.y + v*v*c.y };
       };
+    if (f.weapon === 'jaws' || f.petFamily === 'mire' || f.species === 'mireling') {
+      snapJaws(ctx, screen, f, age, fade, reduced);
+      return true;
+    }
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (const curve of curves) {
+      if (club) {
+        // Drop the weight vertically and rebound on the near side of contact.
+        curve.control = { x: (curve.start.x + curve.end.x) / 2, y: curve.end.y - 46 };
+        curve.followControl = { x: curve.end.x, y: curve.end.y + 7 };
+        curve.followEnd.y = curve.end.y - 6;
+      } else if (cleaver) {
+        curve.control.y -= 19;
+        curve.followControl.y += 9;
+      }
       // Bounded tapered ribbon rather than a uniformly bright connecting
       // line. Darker materials retain their own color and organic double rake.
       const left = [], right = [], mid = [], n = 16;

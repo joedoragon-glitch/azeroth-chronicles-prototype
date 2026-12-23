@@ -18,6 +18,7 @@
     'fromY',
     'angle',
     'angleDegrees',
+    'visualScale',
     'sabotage',
     'radius',
     'count',
@@ -268,7 +269,12 @@
             (p) => p.sourceId === e.id && !s.projectiles.has(p),
           );
           for (const p of shots) {
-            const plan = { kind: 'projectile', style: p.style },
+            const plan = {
+                kind: 'projectile',
+                style: p.style,
+                angle: Math.atan2(p.dy, p.dx),
+                visualScale: e.visualScale,
+              },
               identity = V.projectile(e, p);
             s.projectiles.set(p, { e, a: plan, identity, epoch: s.epoch, initialLife: p.life });
             if (emit(this, e, plan, 'release', null, identity)) legacy.presentationHandled = true;

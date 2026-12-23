@@ -74,6 +74,45 @@
           layer(t, 0.07, 2800, 670, 0.052, 1.4);
         }
         break;
+      case 'snap':
+        // Wet compression, paired tooth clicks and a short hollow thump.
+        layer(0, 0.125, 1650, 440, 0.074, 1.6);
+        layer(0.004, 0.156, 264, 83, 0.075);
+        for (const t of [0.008, 0.029]) {
+          layer(t, 0.052, 4240, 1630, 0.093, 1.8);
+          layer(t, 0.06, 810, 390, 0.032);
+        }
+        layer(0.049, 0.13, 470, 1340, 0.055, 1.4);
+        break;
+      case 'maul':
+        layer(0, 0.265, 193, 58, 0.097);
+        layer(0.007, 0.18, 338, 131, 0.044);
+        layer(0, 0.12, 3250, 540, 0.092, 1.8);
+        layer(0.043, 0.15, 520, 242, 0.026);
+        layer(0.072, 0.13, 970, 310, 0.047, 1.9);
+        break;
+      case 'chop':
+        layer(0, 0.18, 4200, 740, 0.11, 1.6);
+        layer(0.004, 0.22, 238, 78, 0.075);
+        for (const hz of [627, 1033, 1708]) layer(0.012, 0.34, hz * 1.06, hz, 0.016);
+        break;
+      case 'chain':
+        layer(0, 0.44, 3100, 410, 0.085, 1.7, 0.036);
+        layer(0.018, 0.28, 162, 72, 0.068);
+        for (const t of [0, 0.042, 0.106, 0.193]) {
+          layer(t, 0.12, 4200, 1080, 0.061, 1.6);
+          layer(t, 0.174, 1240 - t * 620, 1180 - t * 620, 0.017);
+          layer(t, 0.115, 2300, 2190, 0.011);
+        }
+        break;
+      case 'coins':
+        for (let j = 0; j < 5; j++) {
+          const hz = [1870, 2480, 1690, 2900, 2110][j],
+            t = j * j * 0.012;
+          layer(t, 0.21, hz * 1.015, hz, 0.019);
+          layer(t, 0.055, 5350, 2260, 0.044, 1.6);
+        }
+        break;
       case 'stone':
         layer(0, 0.38, 164, 64, 0.075);
         layer(0.007, 0.21, 265, 132, 0.031);
@@ -428,7 +467,7 @@
         if (
           pair &&
           this.encounterGesture(
-            launch ? 'flight' : pair[slot === 2 ? 1 : 0],
+            launch ? 'flight' : !slot && e.petFamily === 'mire' ? 'snap' : pair[slot === 2 ? 1 : 0],
             launch ? 0.46 : skill ? 0.89 : 0.52,
             (0.93 + pitch / 260) * (launch ? 1.24 : slot === 2 ? 0.91 : skill ? 1.05 : 1.38),
           )
@@ -683,12 +722,21 @@
           this.petFoley(now, e)
         )
           return;
-        if (e.actor === 'enemy' && type === 'melee')
+        if (e.actor === 'enemy' && type === 'melee') {
+          const voice =
+            e.weapon === 'jaws'
+              ? 'snap'
+              : e.species === 'ogre' && e.weapon === 'club'
+                ? 'maul'
+                : e.species === 'orc' && e.weapon === 'sword'
+                  ? 'chop'
+                  : null;
           this.encounterGesture(
-            timbres[e.material] || 'claw',
-            e.boss ? 0.76 : 0.48,
-            e.boss ? 0.86 : 1.28,
+            voice || timbres[e.material] || 'claw',
+            e.boss ? 0.76 : voice ? 0.62 : 0.48,
+            e.boss ? 0.86 : voice ? 1 : 1.28,
           );
+        }
         if (e.kind === 'soldierGuard') this.encounterGesture('ward', 0.72, 0.87);
         if (e.kind === 'charmHeritage') {
           const name = {
