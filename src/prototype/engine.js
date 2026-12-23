@@ -226,6 +226,7 @@
         skills: [1, 0, 0, 0, 0, 0, 0, 0],
         cd: Array(8).fill(0),
         chargedCd: Array(8).fill(0),
+        ...(heroClass === 'ranger' ? { hawkHealCd: 0, hawkRetreatCd: 0 } : {}),
         basicCd: 0,
         immune: 0,
         haste: 0,
@@ -552,7 +553,7 @@
       // The Dark Lord's faction is mechanically allied across species, packs,
       // guard posts and commanders. Local range, LoS, health and hostile status
       // are checked by the support cast itself, not by formation membership.
-      return !!(this.enemyHealingActor(e) && this.enemyHealingActor(u) && u !== e && !u.returning);
+      return !!(this.enemyHealingActor(e) && this.enemyHealingActor(u) && u !== e && !u.returning && !this.isAbducted(u));
     }
     enemyHealLeader(u) {
       return !!(u && (u.type === 'boss' || u.captain || u.roomCaptain || u.fieldCaptain));
@@ -725,6 +726,7 @@
         });
       }
       if (!healed) return false;
+      if (this.hero.class === 'ranger') this.noticeHawkHeal(e, targets.some(u => u.aggro));
       // Treating allies never spends the captain's independent self clock.
       // Healing only self never spends its ordinary-ally support clock.
       if (area) e.areaHealCd = cfg.area.cooldown;
@@ -777,6 +779,7 @@
         allowIdle: true,
       };
       e.hybridSelfHealCd = cfg.cooldown;
+      this.noticeHawkHeal(e);
       this.event('heal', {
         x: e.x,
         y: e.y,
@@ -1491,9 +1494,9 @@
               ? 'Recover a fallen Charmed companion or Charm another eligible monster before practicing Recall.'
               : 'Charm an eligible monster with Rogue automatic attacks; the Rogue begins without companions.';
           case 'practice-normal':
-            return 'Warm up outside Millhaven. Approach a monster and tap Skill 1. Automatic attacks do not count.';
+            return 'Use the first skill on the lower bar against a monster.';
           case 'practice-charged':
-            return 'Use your charged attack on a monster. Hold Skill 1 until it charges, then release it.';
+            return 'Use the first skill on the upper bar against a monster.';
           case 'return-captain':
             return 'You have used both attacks. Return to the Captain in Millhaven.';
           case 'recall':
@@ -4995,6 +4998,10 @@
       h.cd = h.cd.map((c, i) => this.controlTick(h, 'tap' + i, c, heroSpecialRecovery, normal, false));
       h.chargedCd = h.chargedCd.map((c, i) =>
         this.controlTick(h, 'hold' + i, c, heroSpecialRecovery, normal, false));
+      if (h.class === 'ranger') {
+        for (const key of ['hawkHealCd', 'hawkRetreatCd'])
+          h[key] = this.controlTick(h, key, h[key] || 0, heroSpecialRecovery, normal, false);
+      }
       h.basicCd = this.controlTick(h, 'basicCd', h.basicCd, heroRecovery,
         this.cooldownRecoveryElapsed(h, dt, false, false, true));
       this.reserveHeroControl();
@@ -5035,18 +5042,23 @@
         u.immune = Math.max(0, (u.immune || 0) - dt);
       }
       this.syncCompanionLevelStats();
+      const vault = this._vault;
+      let vaultStep = false;
       if (h.deathRollHeld || h.keeperHeld) {
         h.order = null;
       } else if (this.tacticalAdvanceScatter(h, dt)) {
         h.order = null;
       } else if (this.concussionActive(h)) {
         // Retain target and order; no voluntary movement until recovery.
+      } else if (vault) {
+        this.advanceVault(dt);
+        vaultStep = vault === this._vault;
       } else if (input.x || input.y) {
         h.order = null;
         const n = Math.hypot(input.x, input.y),
           speed =
             this.heroMoveSpeed() *
-            (h.haste > 0 ? 1.25 : 1) *
+            this.hasteMovementFactor() *
             this.slowMovementFactor(h) *
             this.mireBogMovementFactor(h) *
             this.ashMovementFactor(h) *
@@ -5061,7 +5073,7 @@
               e.hp > 0 &&
               !e.neutral &&
               !e.returning &&
-              this.tacticalDirectTargetable(e),
+              this.tacticalDirectTargetable(e, this.isShadowPin(pendingSkill.slot, pendingSkill.charged)),
           );
           if (!target || this.attackResetProtected(target) || pendingSkill.zone !== this.zoneId || h.hp <= 0) {
             h.order = null;
@@ -5070,7 +5082,7 @@
             // Sight can clear a corner before a full-width Paladin rush fits.
             const gap = dist(h, target);
             const projectile = pendingSkill.slot === 1 && !pendingSkill.charged && h.class !== 'rogue';
-            const clear = (projectile ? this.rangedLine(h, target) : this.line(h, target)) &&
+            const clear = (h.class === 'ranger' && [1,8].includes(pendingSkill.slot) && pendingSkill.charged || (projectile ? this.rangedLine(h, target) : this.line(h, target))) &&
               (pendingSkill.slot !== 6 || h.class !== 'paladin' || gap <= 120 ||
                 this.clearSegment(h, this.rushDestination(target))) &&
               (h.class !== 'paladin' || pendingSkill.slot !== 1 || !pendingSkill.charged ||
@@ -5089,7 +5101,7 @@
               const before = { x: h.x, y: h.y },
                 speed =
                   this.heroMoveSpeed() *
-                  (h.haste > 0 ? 1.25 : 1) *
+                  this.hasteMovementFactor() *
                   this.slowMovementFactor(h) *
                   this.mireBogMovementFactor(h) *
                   this.ashMovementFactor(h);
@@ -5115,7 +5127,7 @@
                 h,
                 target,
                 this.heroMoveSpeed() *
-                  (h.haste > 0 ? 1.25 : 1) *
+                  this.hasteMovementFactor() *
                   this.slowMovementFactor(h) *
                   this.mireBogMovementFactor(h) *
                   this.ashMovementFactor(h),
@@ -5130,6 +5142,10 @@
           h.order = null;
         }
       }
+      if (this._shadowPins) this.settleShadowPins();
+      // A capture, scatter or Concussion interrupts the leap. Never resume it later.
+      if (this._threads) this.pullThreads(formationStart, dt, vaultStep);
+      if (vault && vault === this._vault && (!vaultStep || vault.landing)) this.finishVault();
       const formationDx = h.x - formationStart.x,
         formationDy = h.y - formationStart.y,
         formationDistance = Math.hypot(formationDx, formationDy);
@@ -5183,7 +5199,17 @@
       const enemyMark = typeof input.performanceEnemyMark === 'function'
         ? input.performanceEnemyMark : null;
       enemyMark?.('rosterStart');
-      this.updateEnemies(dt);
+      // An escape can cross both launch range and the escape threshold in one step.
+      // Move the existing reaction forward for that case, at most once per tick.
+      let hawkPending = h.class === 'ranger' && !input.suppressReactiveHawk;
+      // Reuse the enemy update for ordinary reactions. An imminent escape
+      // still needs the entire field of contenders, including actors whose
+      // turns have not run yet, to preserve nearest-target priority.
+      const hawkCandidates = this.updateEnemies(dt, hawkPending ? () => {
+        if (!hawkPending) return;
+        hawkPending = false;
+        this.castReactiveHawk();
+      } : null);
       enemyMark?.('rosterEnd');
       enemyMark?.('rogueStationsStart');
       this.tickRogueStations();
@@ -5199,9 +5225,10 @@
         this.s.challenge.gameOver
       )
         return;
-      // React after native enemy decisions, before flight advances. Never steal
-      // a pending manual Skill 1 request or launch from a renderer callback.
-      if (h.class === 'ranger' && !input.suppressReactiveHawk) this.castReactiveHawk();
+      // Otherwise include newly announced withdrawals before flight advances.
+      if (this._shadowPins) this.settleShadowPins();
+      if (this._threads) this.settleThreads();
+      if (hawkPending) this.castReactiveHawk(hawkCandidates);
       this.advanceHeroSkillEffects(dt);
       this.updateProjectiles(dt);
       if (this.s.mode === 'arena') this.arenaContainActors();
@@ -5256,6 +5283,7 @@
         }
       this.resolveCompanionCareRequests();
       this.resolveRecruitmentRequest();
+      if (this._shadowPins) this.settleShadowPins();
       if (this.s.mode === 'arena') this.arenaContainActors();
     }
 
@@ -5620,7 +5648,7 @@
           ? Math.max(R.rematchAdaptation.captainWarningFloor, baseWarning * rematch.warningScale)
           : 0,
         markHero =
-          plan.kind === 'circle' &&
+          !target.shadowStep && plan.kind === 'circle' &&
           this.hero.hp > 0 &&
           dist(e, this.hero) < profile.specialRange &&
           this.line(e, this.hero),
@@ -6097,6 +6125,11 @@
         if (owner?.hp > 0 && owner.aggro && !owner.returning && !owner.neutral)
           return target?.hp > 0 && dist(target, owner) <= 700 && dist(e, owner) <= 900;
       }
+      // A bound field mob can move away from its post while fighting.
+      // Keep authored leader territories, response packs and protected resets.
+      if (this.isAbducted(e) && !this.tacticalDefenderTerritory(e) &&
+          !e.returning && !e.neutral && target?.hp > 0)
+        return dist(target, e) <= R.tacticalFoundation.awarenessRadius + 200;
       const home = this.thornPatroller(e)
         ? e.thornFightAnchor || e
         : this.cinderPatroller(e)
@@ -6371,7 +6404,7 @@
       this.follow(
         e,
         state.destination,
-        (e.type === 'boss' ? 145 : 175) * 1.5 * this.mountedMovementFactor(e) * this.nightTempo(),
+        this.tacticalWithdrawalSpeed(e),
         dt,
         55,
       );
@@ -6721,13 +6754,16 @@
         this.move(
           e,
           away,
-          (e.type === 'boss' ? 145 : 175) * 1.5 * this.mountedMovementFactor(e) * this.nightTempo(),
+          this.tacticalWithdrawalSpeed(e),
           dt,
           0,
         );
         state.stalled = dist(before, e) > Math.max(0.1, dt * 10) ? 0 : state.stalled + dt;
         e.noProgress = 0;
-        if (dist(target, e) > 480) {
+        // A live Hawk or thread delays ordinary escape completion.
+        // No saved status, movement penalty or exception to protected resets.
+        if (dist(target, e) > 480 && !this.isAbducted(e) &&
+            !this._heroSkillEffects?.some((f) => f.kind === 'hawk' && f.route !== 'countermand' && !f.returning && f.targetId === e.id)) {
           this.disengage(e, dt);
           return true;
         }
@@ -6782,10 +6818,7 @@
           this.follow(
             e,
             state.destination,
-            (e.type === 'boss' ? 145 : 175) *
-              1.5 *
-              this.mountedMovementFactor(e) *
-              this.nightTempo(),
+            this.tacticalWithdrawalSpeed(e),
             dt,
             55,
           );
@@ -6976,7 +7009,7 @@
           !!this.tacticalRogueRegroup(e)?.anchor,
         wantsSignature =
           tier === 'ringleader' ? pressured || this.tacticalRogueWounded(e) : pressured,
-        threat = this.tacticalHighestThreatTarget(e, fallback),
+        threat = this.shadowTarget(e) || this.tacticalHighestThreatTarget(e, fallback),
         closeTargets =
           signature && ['scatter', 'sweep'].includes(signature.effect)
             ? this.combatTargets(true)
@@ -7531,7 +7564,8 @@
             hero = this.hero,
             zone = this.zoneId,
             deaths = this.s.statistics.deaths;
-          for (const unit of this.combatTargets(true)) {
+          const lineContact = {};
+          for (const unit of this.lineOrder(this.combatTargets(true), start, move)) {
             if (
               unit.hp <= 0 ||
               this.distanceToSegment(unit, start, move) > R.combatGeometry.lineHalfWidth ||
@@ -7548,7 +7582,7 @@
               0,
               e.id,
               false,
-              { shape: 'area', control: true, criticalExecution: criticalReceipt },
+              { lineContact, shape: 'area', control: true, criticalExecution: criticalReceipt },
             );
             if (
               this.hero !== hero ||
@@ -7558,6 +7592,7 @@
               this.s.challenge.gameOver
             )
               return;
+            if (lineContact.blocked) break;
             if (landed && unit.hp > 0 && this.clearSegment(unit, destination, 12))
               this.move(unit, destination, push(280), 0.42);
           }
@@ -7800,6 +7835,27 @@
       e.noProgress = 0;
       return true;
     }
+    // Pursuit and tactical withdrawal spend the same burst. Changing direction,
+    // choosing another ally or switching to a longer route cannot refresh it.
+    tryEnemyMovementBurst(e, canStart) {
+      const melee = this.meleePursuitBurstEligible(e),
+        interval = melee ? pursuitBurstSeconds + R.balance.pursuit.meleeRecoverySeconds
+          : e.type === 'boss' ? 5.5 : 7;
+      // Preserve the existing migration of long melee deadlines in v4 saves.
+      if (melee && e.pursuitBurstReadyAt > this.s.time + interval)
+        e.pursuitBurstReadyAt = this.s.time + interval;
+      if (!canStart || e.pursuitBurst > 0 || this.s.time < (e.pursuitBurstReadyAt || 0)) return;
+      e.pursuitBurst = pursuitBurstSeconds;
+      e.pursuitBurstUsed = true;
+      e.pursuitBurstReadyAt = this.s.time + interval;
+    }
+    tacticalWithdrawalSpeed(e) {
+      this.tryEnemyMovementBurst(e, !this.shadowPinned(e));
+      return (e.type === 'boss' ? 145 : R.balance.enemyOrdinaryMeleePursuitSpeed) *
+        this.mountedMovementFactor(e) * this.nightTempo() *
+        (e.slow > 0 || e.dizzy > 0 ? 0.5 : 1) *
+        (e.pursuitBurst > 0 ? pursuitBurstMultiplier : 1);
+    }
     // Only ordinary, nonsummoned melee and melee Ringleaders receive the
     // validated short native recovery. Captain Overtime already grants
     // workers its own four-second burst and is deliberately excluded.
@@ -7855,6 +7911,114 @@
       return e.hybrid ? Math.max(band, this.enemyHybridMeleeRange(e) + 40) : band;
     }
 
+    // Use the same native decision at release and in the AI. Only already
+    // engaged pursuers can be fooled. Do not enlist a new enemy or ally.
+    enemyInitialTarget(e, z) {
+      const candidates = this.combatTargets();
+      // Keeper focuses available archers, the healers, within normal combat reach.
+      const ridgeOwner = e.summon
+        ? z.enemies.find((u) => u.id === e.owner && u.type === 'boss' && u.family === 'ridge')
+        : null;
+      const ridgeLeader =
+        ridgeOwner && e.ranged
+          ? ridgeOwner.ledgerMarkUntil > this.s.time
+            ? ridgeOwner.ledgerMarkedId
+            : this.tacticalThreatSnapshot(ridgeOwner)[0]?.source
+          : null;
+      const ridgeTarget =
+        ridgeLeader === 'hero'
+          ? this.hero
+          : candidates.find((u) => u.id === ridgeLeader && u.hp > 0) || null;
+      const keeperHealer =
+        e.type === 'boss' && e.family === 'archive'
+          ? candidates
+              .filter(
+                (u) =>
+                  u.type === 'archer' &&
+                  !u.keeperHeld &&
+                  u.hp > 0 &&
+                  dist(e, u) <= 600 &&
+                  this.line(e, u),
+              )
+              .sort((u, v) => dist(e, u) - dist(e, v))[0]
+          : null;
+      const keeperHero =
+        e.type === 'boss' &&
+        e.family === 'archive' &&
+        !candidates.some((u) => u.type === 'archer' && u.hp > 0)
+          ? this.hero
+          : null;
+      return keeperHero ||
+        (ridgeTarget && dist(e, ridgeTarget) < 700 && this.line(e, ridgeTarget)
+          ? ridgeTarget
+          : null) ||
+        keeperHealer ||
+        (e.quotaOvertime > 0 && this.hero.hp > 0
+          ? this.hero
+          : e.summon &&
+              (e.ranged || e.trueSummonRole === 'captain') &&
+              this.hero.hp > 0 &&
+              dist(e, this.hero) < 700
+            ? this.hero
+            : candidates.sort((a, b) => dist(e, a) - dist(b, e))[0]);
+    }
+    enemyTargetTerritory(e) {
+      return e.type === 'boss'
+          ? this.isDungeon()
+            ? 1800
+            : 700
+          : e.fieldCaptain
+            ? 900
+            : e.quotaOvertime > 0
+              ? 1300
+              : e.summon
+                ? 900
+                : 500;
+    }
+    enemyGuardTarget(e, z, target, validTaunt) {
+      if (validTaunt) target = this.hero;
+      if (e.guard && !e.ranged && this.hero.hp > 0) {
+        const screenFor = z.enemies.find(
+          (u) => u !== e && u.guard && u.pack === e.pack && u.ranged && u.hp > 0,
+        );
+        if (screenFor && dist(this.hero, screenFor) < R.rangedEnemyCombat.guardianScreenRange)
+          target = this.hero;
+      }
+      return target;
+    }
+    enemyAttackerTarget(e, target, validTaunt, territory) {
+      // A real recent damaging actor takes priority over a merely closer
+      // bystander, provided they are visible and inside the ORIGINAL leash.
+      // Boss/captain scripting, taunts and unrelated pack acquisition retain
+      // their existing targeting rules.
+      if (
+        e.aggro &&
+        e.type !== 'boss' &&
+        !e.captain &&
+        !e.roomCaptain &&
+        !validTaunt
+      ) {
+        const alert = this.enemyUnderFireAlert(e);
+        if (alert?.source) {
+          const attacker =
+            alert.source === 'hero'
+              ? this.hero
+              : this.activeLivingParty().find((unit) => unit.id === alert.source);
+          if (
+            attacker?.hp > 0 &&
+            this.tacticalRogueLeashAllows(e, attacker, territory) &&
+            this.enemyRangedLine(e, attacker) &&
+            (this.isDungeon() ||
+              dist(attacker, {
+                x: D.towns[this.regionIndex()][0],
+                y: D.towns[this.regionIndex()][1],
+              }) >= this.townSafetyRadius('disengage'))
+          )
+            target = attacker;
+        }
+      }
+      return target;
+    }
     releaseEnemyRangedBasic(e, target, nightTempo, elapsed = 0) {
       const angle = Math.atan2(target.y - e.y, target.x - e.x),
         pace = R.rangedEnemyCombat,
@@ -7889,6 +8053,7 @@
           ),
           ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
           style,
+          basicAttack: true,
           slow: e.projectileSlow || 0,
           manaDrain: R.manaBalance.rangedDrain[e.species] || 0,
           source: 'enemy',
@@ -7917,10 +8082,10 @@
       e.noProgress = 0;
     }
 
-    updateEnemies(dt) {
-      return this.withEnemyLeaderAuraFrame(() => this.updateEnemyFrame(dt));
+    updateEnemies(dt, beforeEscape = null) {
+      return this.withEnemyLeaderAuraFrame(() => this.updateEnemyFrame(dt, beforeEscape));
     }
-    updateEnemyFrame(dt) {
+    updateEnemyFrame(dt, beforeEscape) {
       // Called guards are not persistent dungeon slots. Reap dead bodies
       // after combat (not inside kill), without a per-frame roster scan.
       if (this._tacticalEmergencyCleanupPending) {
@@ -7942,6 +8107,16 @@
         hasWoundedAllies = z.enemies.some(
           (u) => u.hp > 0 && this.targetHp(u) < u.maxHp && !u.neutral && !u.returning,
         );
+      // Only collect combatants when the bird can intercept. Keep references
+      // for this tick so movement and new withdrawals count at decision time.
+      const watchRetreats = beforeEscape && !this.hero.hawkRetreatCd && !this.hawkAway();
+      const combatants = watchRetreats ? [] : null;
+      const observe = this.hero.class === 'ranger' && !this.peace && this.hero.hp > 0;
+      // At maximum rank a secondary can stand beyond the primary's 480 reach.
+      const leadRange = observe && this.hero.skills[1]
+        ? R.chargedSkills.second.ranger.range + this.arrowVolleySpec(this.hero.skills[1]).radius : 540;
+      if (observe) this._threadMotion ||= new WeakMap();
+      let fighting = false;
       for (const e of [...z.enemies]) {
         if (e.hpTarget != null && !e.neutral) {
           // Settle time away on the owning map so kills never pay in another region.
@@ -7951,6 +8126,19 @@
           if (this.zone() !== z || this.s.statistics.deaths !== deaths) return;
           if (e.hp <= 0) continue;
         }
+        const engaged = e.aggro;
+        if (observe && e.hp > 0 && !e.neutral && !e.returning) {
+          if (engaged) fighting = true;
+          if (Math.abs(e.x - this.hero.x) <= leadRange && Math.abs(e.y - this.hero.y) <= leadRange) {
+            let sample = this._threadMotion.get(e);
+            if (!sample) this._threadMotion.set(e, sample = {});
+            sample.x = e.x;
+            sample.y = e.y;
+            sample.dt = dt;
+            sample.time = this.s.time;
+          }
+        }
+        if (combatants && engaged) combatants.push(e);
         // Surrendered actors remain alive and visible but never tick hostile
         // casts, damage-over-time, healing, pursuit or regroup logic.
         if (e.surrendered && e.neutral) continue;
@@ -8323,19 +8511,8 @@
         }
         // Keep native reference for fixed and victim-specific boss mechanics.
         // Target-selectable specials resolve lawful taunt at cast selection.
-        const scriptedBossTarget = target;
-        const territory =
-          e.type === 'boss'
-            ? this.isDungeon()
-              ? 1800
-              : 700
-            : e.fieldCaptain
-              ? 900
-              : e.quotaOvertime > 0
-                ? 1300
-                : e.summon
-                  ? 900
-                  : 500;
+        let scriptedBossTarget = target;
+        const territory = this.enemyTargetTerritory(e);
         // Only a lawful, uncommitted target decision can be redirected.
         // A live deadline alone must not suppress native attacker selection.
         const validTaunt = this.enemyTauntTargetAllowed(e, territory);
@@ -8401,6 +8578,10 @@
               target = attacker;
           }
         }
+        if (observe) fighting = true;
+        if (combatants && !engaged) combatants.push(e);
+        const shadow = this.shadowTarget(e);
+        if (shadow) target = scriptedBossTarget = shadow;
         if (
           !this.tacticalRogueLeashAllows(e, target, territory) ||
           (!this.isDungeon() &&
@@ -8447,6 +8628,9 @@
           !e.motion &&
           ((!e.telegraph && !e.rangedAim) || covering || extendedCover || escapeCover)
         ) {
+          if (beforeEscape && regroup.phase === 'escape' && this.hawkReactionReady('retreat') &&
+              dist(this.hero, e) <= this.heroSkillRange(1, true))
+            beforeEscape();
           const held =
             regroup.phase === 'extended'
               ? this.tacticalAdvanceExtendedRetreat(e, target, dt)
@@ -8635,35 +8819,8 @@
           opportunity = true;
         }
         if (!opportunity && (d > range || !firingLine)) {
-          // Saved long readiness migrates through the existing deadline.
-          // Neither the active burst nor the targeting/collision rules change.
-          const enhancedMeleePursuit = target === this.hero && this.meleePursuitBurstEligible(e);
-          if (
-            enhancedMeleePursuit &&
-            e.pursuitBurstReadyAt >
-              this.s.time + pursuitBurstSeconds + R.balance.pursuit.meleeRecoverySeconds
-          )
-            e.pursuitBurstReadyAt =
-              this.s.time + pursuitBurstSeconds + R.balance.pursuit.meleeRecoverySeconds;
-          if (
-            target === this.hero &&
-            visible &&
-            d > range &&
-            this.s.time >= (e.pursuitBurstReadyAt || 0) &&
-            !(e.pursuitBurst > 0)
-          ) {
-            // Native speed/duration, follow collision and leash are shared.
-            // Bosses/captains, their summons and pure ranged keep old cadence.
-            e.pursuitBurst = pursuitBurstSeconds;
-            e.pursuitBurstUsed = true;
-            e.pursuitBurstReadyAt =
-              this.s.time +
-              (enhancedMeleePursuit
-                ? pursuitBurstSeconds + R.balance.pursuit.meleeRecoverySeconds
-                : e.type === 'boss'
-                  ? 5.5
-                  : 7);
-          }
+          if (target === this.hero)
+            this.tryEnemyMovementBurst(e, visible && d > range);
           this.follow(
             e,
             target,
@@ -8682,7 +8839,7 @@
           );
         }
         const progress = dist(before, e) > Math.max(0.1, dt * 10);
-        if (opportunity || progress) e.noProgress = 0;
+        if (opportunity || progress || (this._shadowPins && this.shadowPinned(e))) e.noProgress = 0;
         else e.noProgress += dt;
         // A blocked pursuit after a genuine hit must not look like an inert
         // target dummy. Only sidestep when movement was needed and impossible;
@@ -8720,8 +8877,11 @@
       }
       this.updateThornCaptive(dt);
       this.updateVeraFieldwork(dt);
+      if (this._tired && (!fighting || !this.tiredStacks() || this.inTownProtection())) delete this._tired;
+      return combatants;
     }
     disengage(e, dt, resetPoint = null, shelteredTarget = false) {
+      this._shadowStep?.fooled.delete(e);
       const resume = this.patrolResume(e);
       if (!e.returning) {
         // Only the current return is locked. finishDisengage retires this receipt.
@@ -9563,6 +9723,12 @@
   const BossCombat =
     typeof PrototypeBossCombat !== 'undefined' ? PrototypeBossCombat : require('./boss-combat.js');
   BossCombat.install(Campaign, { R });
+  // Check Abduction on each rank lookup. This query
+  // admits both recipients and sources, even inside a cached roster frame.
+  const auraRank = Campaign.prototype.enemyLeaderAuraRank;
+  if (auraRank) Campaign.prototype.enemyLeaderAuraRank = function (unit) {
+    return this.isAbducted(unit) ? -1 : auraRank.call(this, unit);
+  };
   const CindermawCombat =
     typeof PrototypeCindermawCombat !== 'undefined'
       ? PrototypeCindermawCombat
@@ -9573,6 +9739,28 @@
       ? PrototypeDreadmawCombat
       : require('./dreadmaw-combat.js');
   DreadmawCombat.install(Campaign, { R });
+  // Observe successful starts after species overrides. Queued stages, heal
+  // ticks, basic attacks and rejected AI decisions never pass this boundary.
+  for (const key of ['startAttack', 'startBossRecovery', 'startCaptainAttack', 'startNightSkill',
+    'tacticalRogueMove', 'tacticalEmergencyCall', 'enemySupportHeal', 'enemyHybridSelfHeal']) {
+    const start = Campaign.prototype[key];
+    Campaign.prototype[key] = function (enemy, ...args) {
+      const started = start.call(this, enemy, ...args);
+      if (started && this._countermand) this.countermandAttempt(enemy);
+      return started;
+    };
+  }
+  // Invert the final stacked contribution at the recipient. Leave the
+  // shared roster and the leader's influence outside the circle untouched.
+  const leaderBonuses = Campaign.prototype.enemyLeaderAuraBonuses;
+  if (leaderBonuses) Campaign.prototype.enemyLeaderAuraBonuses = function (unit) {
+    const bonuses = leaderBonuses.call(this, unit);
+    return this._countermand && this.countermandCovers(unit) ? {
+      powerPercent: -bonuses.powerPercent || 0,
+      criticalChancePoints: -bonuses.criticalChancePoints || 0,
+      basicFrequencyPercent: -bonuses.basicFrequencyPercent || 0,
+    } : bonuses;
+  };
   const Party = typeof PrototypeParty !== 'undefined' ? PrototypeParty : require('./party.js');
   Party.install(Campaign, { D, R });
   const PartyPets =

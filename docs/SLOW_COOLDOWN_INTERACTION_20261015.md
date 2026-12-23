@@ -1,8 +1,6 @@
 > **Historical record — 19 October 2026:** Candidate status, approvals, failures and next actions below apply to their dated checkpoints. They do not direct a new chat to resume or re-merge old work. The published snapshot is `0.9.1+snapshot.dev.78`; development is paused, with [current state](DEVELOPMENT_STATE.md) and draft #319 governing recovery. Original evidence remains below.
 
-> Historical design. See [current combat decisions](DEVELOPMENT_STATE.md) for the dev.317 candidate in #965.
-
-> Current consolidation note (15 October 2026): the complete hero and AV branches are now incorporated into PR #308; PR #305 remains excluded. Slow reduces movement **and skill cooldown recovery** at 65% allied / 85% enemy recovery. Historical movement-only or pending-#305 statements below describe earlier source snapshots. Silence, damage interruption and player-learning paths are reconciled in [the combined hero ledger](HERO_SKILLS_CONSOLIDATION_20261015.md) and [current conditions register](COMBAT_CONDITIONS_V09.md). No combined tests/builds/CI have run.
+> **Historical snapshot of 15 October 2026.** The [hero consolidation](HERO_SKILLS_CONSOLIDATION_20261015.md) records the behavior and testing status of PR #308. Its Slow and cooldown rules describe that build only. For later changes, check [development state](DEVELOPMENT_STATE.md) and the combat code on the branch under review.
 
 > Incorporated into the existing PR #308 from audited/latest branch commit `752158bf7048c34d77b8b9db0f3de1477a668366`. The original source audit below is retained; [combined reconciliation](CHARGE_SLOW_CONSOLIDATION_20261015.md) records the pre-consumption final-frame fix, #306 healing/#307 passive timer coverage and #310 casting distinction. No tests/builds/CI ran for this integration. Closed #309 remains historical.
 

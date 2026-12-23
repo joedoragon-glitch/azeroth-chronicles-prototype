@@ -325,6 +325,13 @@ const server = http.createServer((req, res) => {
     // A cooling skill can be inspected too, without a queued request.
     await reset('mage', 2);
     const chargedPanel = await inspect(2, true, /Frost Burst/, ['slow']);
+    await panel.locator('div').tap();
+    assert.match(await page.locator('#modal-title').textContent(), /Skill 2.*Frost Bolt/);
+    assert.match(await page.locator('#modal-description').textContent(), /Cooldown/);
+    assert.equal((await state()).casts.length, 0);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#modal-title').textContent(), 'Skill journal');
+    await page.keyboard.press('Escape');
     assert.equal(chargedPanel.x, normalPanel.x);
     assert.equal(chargedPanel.bottom, normalPanel.bottom);
     await page.screenshot({ path: path.join(root, 'test-artifacts', 'phone-skill-feedback.png') });
@@ -373,6 +380,11 @@ const server = http.createServer((req, res) => {
       for (const charged of [false, true]) {
         await reset('ranger', 1, slot);
         await tap(slot, charged);
+        if (slot === 3 && !charged) {
+          assert(await page.evaluate(() => Prototype.game._reserveRangerHeal));
+          assert.equal((await state()).queue.length, 0);
+          continue;
+        }
         assert.deepEqual(
           (await state()).queue.map((q) => [q.slot, q.charged]),
           [[slot, charged]],
@@ -490,8 +502,41 @@ const server = http.createServer((req, res) => {
     await page.mouse.up();
     assert.equal((await state()).casts.length, 0);
     await page.evaluate(() => Prototype.platform.select('desktop'));
-    assert.equal(await page.locator('#charged-skill-1').count(), 0);
-    assert.equal(await panel.count(), 0);
+    assert.equal(await page.locator('#charged-skill-1').count(), 1);
+    await reset('mage', 0);
+    for (const [width,height] of [[1366,768],[1920,1080],[1024,600]]) {
+      await page.setViewportSize({width,height});
+      const boxes = await page.locator('#skills > button').evaluateAll(buttons =>
+        buttons.map(b => ({...b.getBoundingClientRect().toJSON(), slot:b.style.gridColumn,
+          form:b.dataset.skillForm, fits:b.scrollWidth <= b.clientWidth && b.scrollHeight <= b.clientHeight})));
+      assert.equal(boxes.length,16);
+      for (const b of boxes) {
+        assert(b.fits && b.height === 34 && b.width <= 65 && b.left >= 0 &&
+          b.right < width - 190 && b.bottom <= height, JSON.stringify(b));
+        if (b.form === 'normal') {
+          const upper = boxes.find(u=>u.slot===b.slot && u.form==='charged');
+          assert(upper.bottom < b.top && upper.x === b.x);
+        }
+      }
+      await page.screenshot({path:path.join(root,'test-artifacts','desktop-bars-'+width+'.png')});
+    }
+    await page.locator('#charged-skill-2').hover();
+    await panel.waitFor({state:'visible',timeout:2500});
+    assert(await panel.locator('canvas[data-condition="slow"]').isVisible());
+    await panel.locator('div').click();
+    assert.match(await page.locator('#modal-title').textContent(), /Habilidad 2.*Escarcha/i);
+    assert.match(await page.locator('#modal-description').textContent(), /recuperaci|recarga/i);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#modal-title').textContent(), 'Diario de habilidades');
+    await page.keyboard.press('Escape');
+    await page.mouse.move(100,100);
+    await panel.waitFor({state:'hidden',timeout:1500});
+    assert.equal((await state()).casts.length,0);
+    await page.locator('#charged-skill-2').click();
+    await step(0.67);
+    assert.deepEqual((await state()).casts.map(c=>c.charged),[true]);
+    await page.locator('#skill-2').click();
+    assert.deepEqual((await state()).casts.map(c=>c.charged),[true,false]);
     await reset('mage', 0);
     await page.keyboard.down('k');
     await step(0.36);

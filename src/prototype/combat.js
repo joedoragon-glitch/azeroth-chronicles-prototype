@@ -71,6 +71,28 @@
         this.s.skillBlockRngState = state >>> 0 || 0xa341316c;
         return this.s.skillBlockRngState / 0x100000000;
       }
+      basicBlockChance(defender) {
+        const cfg = R.balance.classPassives.paladin,
+          growth = Math.max(0, this.hero.level - 1) * cfg.basicBlockPerLevelGained;
+        const chance = Math.min(1, cfg.basicBlockBase + growth);
+        if (defender === this.hero) return defender.class === 'paladin' ? chance : 0;
+        if (!this.s.party.includes(defender) || defender.active === false ||
+            !this.companionKnowsClass('paladin') ||
+            (defender.charmOrigin && !this.isCharmedCompanion(defender))) return 0;
+        const melee = defender.type === 'soldier' ||
+          (defender.type === 'pet' && this.petDefinition(defender)?.role === 'melee');
+        return melee ? chance * this.expeditionSupportFraction('sharedTraining') : 0;
+      }
+      basicBlocks(defender, source, criticalExecution) {
+        if (criticalExecution?.critical || defender.hpTarget === 0) return false;
+        const chance = this.basicBlockChance(defender);
+        if (!(chance > 0) || this.rollSkillBlock() >= chance) return false;
+        this.event('skillBlocked', {
+          target: defender === this.hero ? 'hero' : defender.id, source, basicAttack: true,
+          x: defender.x, y: defender.y, zone: this.zoneId, deaths: this.s.statistics.deaths,
+        });
+        return true;
+      }
       skillBlocks(defender, shape, { source = null, criticalExecution = null } = {}) {
         if (!['single', 'area'].includes(shape) || !defender || defender.hp <= 0 ||
             criticalExecution?.critical === true || defender === this.hero) return false;
@@ -608,6 +630,14 @@
         else this._weakens.delete(unit);
         return removed;
       }
+      // Freeze outgoing potency when the heal is committed. Wither belongs
+      // to the patient and is evaluated on each actual payment instead.
+      outgoingHeal(caster, amount) {
+        return amount * this.weakenFactor(caster);
+      }
+      enemyInstantHeal(caster, patient, amount) {
+        return this.outgoingHeal(caster, amount) * this.rogueEnemyHealingFactor(patient);
+      }
       clearWeaken(unit) {
         this._weakens?.delete(unit);
       }
@@ -735,7 +765,8 @@
           for (const [id, targetId] of this._tacticalPartyTargets)
             if (targetId === e.id) this._tacticalPartyTargets.delete(id);
         if (mortal) {
-          if (this.hero.order?.type === 'skill-approach' && this.hero.order.id === e.id)
+          if (this.hero.order?.type === 'skill-approach' && this.hero.order.id === e.id &&
+              !this.isShadowPin(this.hero.order.slot, this.hero.order.charged))
             this.hero.order = null;
           return;
         }
@@ -1075,6 +1106,10 @@
             (isEnemy ? R.cooldownBalance.enemySlowDebtFraction : R.cooldownBalance.slowDebtFraction)
           : 0;
         if (debt && isHero) {
+          if (unit.class === 'ranger') {
+            if (unit.hawkRetreatCd > 0) unit.hawkRetreatCd += debt;
+            if (unit.hawkHealCd > 0) unit.hawkHealCd += debt;
+          }
           for (const timers of [unit.cd, unit.chargedCd || []])
             for (let i = 0; i < timers.length; i++) if (timers[i] > 0) {
               this.addDizzyDebt(unit, (timers === unit.cd ? 'tap' : 'hold') + i, debt);
@@ -1314,11 +1349,21 @@
         // A valid tactical retreat moves the active encounter, not the permanent
         // spawn. Allow damage near the retreat corridor/anchor; otherwise a
         // regrouper beyond its original home leash would become invulnerable.
-        // Only a Mage relay changes the contact point. Credit, safety, ash,
-        // offensive modifiers and boss encounter rules still use the caster.
-        const contact = options?.mageRelay ?? origin;
-        if (!(options?.rangedImpact ? this.rangedLine(contact, e) : this.line(contact, e)) ||
-            !this.tacticalRogueLeashAllows(e, contact, normalDamageTerritory)) return false;
+        // Vaulting Shot leaves the bow before the leap. Recheck its path
+        // from that position so the leap itself cannot invalidate a legal hit.
+        const pierceOrigin = source === 'hero' && options?.pierceOrigin;
+        const shotOrigin = pierceOrigin || (source === 'hero' && options?.countermandOrigin) || (source === 'hero' && options?.vaultOrigin) || options?.mageRelay || origin;
+        // Allow a verified through-shot to reach ordinary units beyond targeting
+        // range. Keep encounter boundaries for bosses and defended posts.
+        const territory = pierceOrigin && e.type !== 'boss' && !this.tacticalDefenderTerritory(e)
+          ? Math.max(normalDamageTerritory, R.heroTactics.ranger.piercingArrow.travel)
+          : normalDamageTerritory;
+        const inCombatArea = (options?.threadSnap && !this.tacticalDefenderTerritory(e)) ||
+          this.tacticalRogueLeashAllows(e, shotOrigin, territory);
+        // The embedded thread also resolves at its victim, including behind an obstacle.
+        const airborne = (options?.hawkImpact || options?.arrowRain || options?.threadSnap) && source === 'hero' && this.hero.class === 'ranger';
+        if (!inCombatArea || (!airborne &&
+            !(options?.rangedImpact ? this.rangedLine(shotOrigin, e) : this.line(shotOrigin, e)))) return false;
         if (this.awaitsHeroAttack(e)) {
           if (source !== 'hero') {
             this.openingCompanionHit(e);
@@ -1351,11 +1396,12 @@
         // outside Choking Ash have a 35% miss chance, without extra damage.
         // Preserve the existing world-RNG ash check before the independent
         // skill-evasion stream so missed ash contacts do not consume Dodge.
-        if (this.ashMovementFactor(origin) < 1 && this.random() < 0.35) return false;
+        if (!options?.threadSnap && this.ashMovementFactor(origin) < 1 && this.random() < 0.35) return false;
         // Return value admits linked effects. Blocked hits still pay reduced HP damage.
         const blocked = !options?.automaticBasic && !options?.chainIntercept &&
           this.skillBlocks(e, options?.skillShape, { source, criticalExecution: options?.criticalExecution });
         if (blocked && options?.chainContact) options.chainContact.blocked = true;
+        if (blocked && options?.lineContact) options.lineContact.blocked = true;
         // A control contact can land without another hit, damage proc or reward.
         if (e.hpTarget === 0) return !blocked;
         // Released projectiles retain their Weaken factor; other hits sample at
@@ -1509,6 +1555,12 @@
             options?.rogueCharmZone === this.zoneId && actualDamage > 0 &&
             this.rogueCharmAttempt(e, actualDamage, options.rogueCharmZone)) return true;
         if (!blocked && options?.knockbackReceipt) options.knockbackReceipt.damage = actualDamage;
+        // Resolve at actual contact, per victim. Basic arrows and Resonant Shot
+        // have no offensive skill shape. Passive damage cannot reveal the Ranger.
+        if (!blocked && this._shadowStep && source === 'hero' && actualDamage > 0 &&
+            this.enemyHealLeader(e) && options?.skillShape &&
+            !options.automaticBasic && !options.automaticHawk)
+          this._shadowStep.fooled.delete(e);
         const damaged = this.commitEnemyHpDamage(e, amount, source, origin, options);
         return damaged && !blocked;
       }
@@ -1601,14 +1653,38 @@
         }
         return amount;
       }
+      // A lane resolves by progress along its axis, independent of roster or aim priority.
+      // For moving bodies use first contact with the swept circle, even on a long frame.
+      lineProgress(u, from, to, radius = 0) {
+        const dx = to.x - from.x, dy = to.y - from.y,
+          length = Math.hypot(dx, dy) || 1,
+          x = u.x - from.x, y = u.y - from.y,
+          along = (x * dx + y * dy) / length,
+          side = (x * dy - y * dx) / length;
+        return along - Math.sqrt(Math.max(0, radius * radius - side * side));
+      }
+      lineOrder(units, from, to, radius = 0) {
+        return units.slice().sort((a, b) =>
+          this.lineProgress(a, from, to, radius) - this.lineProgress(b, from, to, radius));
+      }
+      stopLineCharge(e, before, blocker, radius) {
+        const length = Math.hypot(e.x - before.x, e.y - before.y) || 1,
+          fraction = Math.max(0, Math.min(1, this.lineProgress(blocker, before, e, radius) / length));
+        e.x = before.x + (e.x - before.x) * fraction;
+        e.y = before.y + (e.y - before.y) * fraction;
+      }
       hitParty(u, amount, manaDrain = 0, rangedSourceId = null, alreadyMitigated = false,
         skillBlock = null, impactDamage = false) {
         if (skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = 0;
         if (this.peace || u.hp <= 0 || (u.immune || 0) > 0) return false;
         // Jaw Snap decides its grab before entering this shared damage path.
-        const blocked = skillBlock?.alreadyBlocked || (skillBlock && this.skillBlocks(u, skillBlock.shape, {
-          source: rangedSourceId, criticalExecution: skillBlock.criticalExecution,
-        }));
+        // Only explicit enemy basics qualify. Unshaped hazards and reflected hits do not.
+        const blocked = skillBlock?.basicAttack
+          ? this.basicBlocks(u, rangedSourceId, skillBlock.criticalExecution)
+          : skillBlock?.alreadyBlocked || (skillBlock && this.skillBlocks(u, skillBlock.shape, {
+              source: rangedSourceId, criticalExecution: skillBlock.criticalExecution,
+            }));
+        if (blocked && skillBlock?.lineContact) skillBlock.lineContact.blocked = true;
         // Real two-second Endure window, class-only and never granted to pets.
         if (u === this.hero && u.class === 'rogue' && (u.rogueEndureUntil || 0) > this.s.time)
           return false;
@@ -1644,6 +1720,7 @@
           if (!mitigated) return !blocked;
         }
         if (blocked) mitigated *= 1 - R.skillBlock.damageReduction;
+        if (this._lastLesson && mitigated >= oldHp && this.lastBreath(u)) mitigated = oldHp - 1;
         u.hpTarget = Math.max(0, oldHp - mitigated);
         const lostHp = Math.max(0, oldHp - u.hpTarget);
         if (!blocked && skillBlock?.knockbackReceipt) skillBlock.knockbackReceipt.damage = lostHp;
@@ -1659,7 +1736,7 @@
         }
         if (u === this.hero) this.recordDeveloperDamage('incoming', mitigated);
         if (blocked) {
-          this.event('hurt', { x: u.x, y: u.y, target: u.id });
+          this.event('hurt', { x: u.x, y: u.y, target: u === this.hero ? 'hero' : u.id });
           return false; // No attached status, displacement or life siphon.
         }
         if (R.resourceMode.manaEnabled && u === this.hero && manaDrain > 0)
@@ -1723,7 +1800,62 @@
           t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
         return dist(p, { x: a.x + t * dx, y: a.y + t * dy });
       }
+      // A single shaft owns its flight. The selected id only established aim.
+      // Sweep entry into each hit circle, including several contacts in one tick.
+      advancePiercingArrow(p, dt) {
+        const f = p.pierceFlight, hero = this.hero, zone = this.zoneId, deaths = this.s.statistics.deaths;
+        if (this.peace || hero.hp <= 0 || hero.class !== 'ranger') return false;
+        const radius = R.balance.friendlyProjectiles.hitRadius;
+        const step = Math.min(f.remaining, p.speed * dt);
+        const point = d => ({ x: p.x + p.dx * d, y: p.y + p.dy * d });
+        const contacts = [];
+        for (const e of this.zone().enemies) {
+          const x = e.x - p.x, y = e.y - p.y;
+          if (Math.abs(x) > step + radius || Math.abs(y) > step + radius) continue;
+          const along = x * p.dx + y * p.dy, side = x * p.dy - y * p.dx;
+          if (along < 0 || along > f.remaining + 1e-8 || Math.abs(side) > radius) continue;
+          const entry = Math.max(0, along - Math.sqrt(Math.max(0, radius * radius - side * side)));
+          if (entry > step + 1e-8 || f.touched.includes(e.id) || !this.threadEligible(e) ||
+              this.inMillhavenSanctuary(e) || (e.id !== p.target && !this.automaticHeroTargetAllowed(e))) continue;
+          contacts.push({ e, entry, along });
+        }
+        contacts.sort((a,b) => a.entry - b.entry || a.along - b.along || this.idOrder(a.e,b.e));
+        let from = p;
+        for (const {e,entry} of contacts) {
+          const contact = point(entry);
+          if (!this.rangedSegment(from, contact)) return false;
+          from = contact;
+          // A hit circle can protrude through cover. Require a clear last few units.
+          if (!this.rangedSegment(contact, e) || !this.threadEligible(e)) continue;
+          f.touched.push(e.id);
+          const amount = p.damage * R.heroTactics.ranger.piercingArrow.retained ** f.hits;
+          // A miss can continue. Only a successful Skill Block stops the shaft.
+          const lineContact = { blocked: false };
+          const landed = this.damage(e, amount, 'hero', {
+            piercing: true, lineContact, pierceOrigin: f.origin, skillShape: 'single', rangedImpact: true,
+            projectileWeakenFactor: p.weakenAtRelease, criticalExecution: p.criticalExecution,
+          });
+          if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+              this.s.challenge.pending || this.s.challenge.gameOver) return false;
+          if (landed) f.hits++;
+          this.event('projectileImpact', {
+            actor: 'hero', source: 'hero', class: 'ranger', slot: 7, style: 'arrow',
+            effect: p.effect, piercing: true, charged: false, landed: !!landed, pierceIndex: f.hits,
+            blocked: lineContact.blocked,
+            target: e.id, x: e.x, y: e.y, directionX: p.dx, directionY: p.dy,
+          });
+          if (lineContact.blocked || f.hits >= f.cap) return false;
+        }
+        const end = point(step);
+        if (!this.rangedSegment(from, end)) return false;
+        p.x = end.x;
+        p.y = end.y;
+        f.remaining -= step;
+        p.life -= step / p.speed;
+        return f.remaining > 1e-8;
+      }
       updateProjectiles(dt) {
+        if (this._armorBreaks) this.expireArmorBreaks();
         const hero = this.hero,
           zone = this.zoneId,
           deaths = this.s.statistics.deaths;
@@ -1851,7 +1983,7 @@
             if (victim) {
               hostileTargets = null;
               const landed = this.hitParty(victim, p.damage, p.manaDrain || 0, p.sourceId,
-                false, { shape: p.skillShape, control, criticalExecution: p.criticalExecution });
+                false, { basicAttack: p.basicAttack, shape: p.skillShape, control, criticalExecution: p.criticalExecution });
               if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
                 return;
               if (landed && p.slow) this.applyHostileControl(victim, this.worldCriticalSlowSeconds(p.criticalExecution, p.slow), p.sourceId);
@@ -1898,16 +2030,16 @@
           }
           // Friendly projectile effects may alter living-party eligibility.
           hostileTargets = null;
-          const control = !p.automaticBasic && !!(p.slow || p.push || p.rangerVolleySlow ||
+          const control = !p.automaticBasic && !!(p.shadowPin || p.slow || p.push || p.rangerVolleySlow ||
             p.tauntDuration || p.concussionSeconds || p.fractureFraction || p.effect === 'interrupt');
-          const e = this.zone().enemies.find(
+          const e = p.pierceFlight ? null : this.zone().enemies.find(
             (e) =>
               e.id === p.target &&
               e.hp > 0 &&
               !e.neutral &&
               (p.area || this.tacticalDirectTargetable(e, control)),
           );
-          if (!e || this.peace || (e.returning && this.patrolResume(e)?.townReset)) {
+          if ((!e && !p.pierceFlight) || this.peace || (e?.returning && this.patrolResume(e)?.townReset)) {
             this.s.projectiles.splice(this.s.projectiles.indexOf(p), 1);
             continue;
           }
@@ -1976,6 +2108,9 @@
             this.event('heroProjectileFlight', {
               actor: 'hero',
               class: hero.class,
+              ...(p.shadowPin ? { shadowPin: true } : {}),
+              ...(p.thread ? { silverThread: true } : {}),
+              ...(p.comboClass === 'ranger' && p.basicComboFinisher ? { resonant: true } : {}),
               slot: p.slot || 1,
               x: p.x,
               y: p.y,
@@ -1985,6 +2120,16 @@
               piercing: !!p.piercing,
               effect: p.effect,
             });
+          }
+          if (p.pierceFlight) {
+            const moving = this.advancePiercingArrow(p, dt * flightScale);
+            if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
+                this.s.challenge.pending || this.s.challenge.gameOver) return;
+            if (!moving) {
+              const i = this.s.projectiles.indexOf(p);
+              if (i >= 0) this.s.projectiles.splice(i, 1);
+            }
+            continue;
           }
           // Ordinary Mage Skill 1 alone steers gently toward its ORIGINAL
           // target. Other projectiles and the charged wide corridor stay fixed.
@@ -2071,6 +2216,12 @@
                 ((p.source === 'hero' && (p.slot > 1 || (p.slot === 1 && p.charged))) ||
                   p.companionSkill || p.petSkillSlot)
                 ? (p.area ? 'area' : 'single') : null);
+            // Read the actual recipient after interception, before this hit.
+            // Use destination HP on rolling-health builds and live HP otherwise.
+            const seeker = p.effect === 'heartseeker' && R.heroTactics.ranger.heartseeker;
+            const wound = seeker && victim.maxHp > 0
+              ? Math.min(1, Math.max(0, (1 - (this.targetHp?.(victim) ?? victim.hp) / victim.maxHp) / seeker.missingCap))
+              : 0;
             const knockbackReceipt = p.push ? {} : null;
             const landed =
               p.effect === 'interrupt'
@@ -2086,12 +2237,13 @@
                     p.interruptRecovery, p.interruptSuppression))
                 : this.damage(
                     victim,
-                    p.damage,
+                    seeker ? p.damage * (1 + wound * seeker.bonus / seeker.base) : p.damage,
                     p.source,
                     control || p.encountersAtStart || p.area || p.piercing || p.automaticBasic ||
                     skillShape || p.criticalExecution
                       ? {
                           rangedImpact: true, knockbackReceipt, control,
+                          ...(p.vaultOrigin ? { vaultOrigin: p.vaultOrigin } : {}),
                           projectileWeakenFactor: p.weakenAtRelease,
                           ...(p.encountersAtStart
                             ? { encountersAtStart: p.encountersAtStart }
@@ -2110,6 +2262,9 @@
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
             if (p.cancelledChargedOpener) continue;
+            if (landed && p.armorBreak) this.applyArmorBreak(victim, p.armorBreak);
+            if (landed && p.shadowPin) this.pinShadow(victim, p.shadowPin);
+            if (landed && p.thread) this.bindSilverThread(p, victim, contactPoint);
             if (landed && p.basicComboFinisher)
               this.basicComboFinisher(
                 victim,
@@ -2120,7 +2275,10 @@
                 !!p.automaticBasic,
                 p.weakenAtRelease,
                 p.finisherRange, p.criticalExecution,
+                contactPoint,
               );
+            if (landed && p.source === 'hero' && p.automaticBasic && this._lastLesson)
+              this.lessonFollowUp(victim);
             if (landed && p.petSkillSlot) {
               const pet = this.s.party.find((unit) => unit.id === p.source && unit.type === 'pet');
               if (pet)
@@ -2156,6 +2314,8 @@
               style: p.style || 'arrow',
               effect: p.effect,
               slot: p.slot,
+              ...(seeker && landed ? { wound } : {}),
+              ...(p.armorBreak && landed ? { armorBreak: true } : {}),
               x: contactPoint.x,
               y: contactPoint.y,
               target: victim.id,

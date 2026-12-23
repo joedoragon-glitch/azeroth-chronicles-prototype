@@ -12,6 +12,7 @@
     arcane: ['#ba9ee9', '#e3ceff'],
     force: ['#86d5db', '#ccf3f0'],
     arrow: ['#d5c29a', '#f0e4c8'],
+    shadow: ['#928db9', '#e0e7ff'],
     nature: ['#a9ce96', '#daebbd'],
     jingle: ['#d5a15d', '#fff0bd'],
     song: ['#a987c7', '#e7caee'],
@@ -98,36 +99,36 @@
     ],
     ranger: [
       [
-        ['Rapid Arrows', 'arrow', 'arrow'],
+        ['Silver Thread', 'arrow', 'arrow'],
         ['Hawk Interception', 'hawk', 'nature'],
       ],
       [
-        ['Pinning Shot', 'pin', 'arrow'],
-        ['Pinning Volley', 'pin', 'arrow'],
+        ['Shadow Pin', 'pin', 'arrow'],
+        ['Arrow Volley', 'volley', 'arrow'],
       ],
       [
-        ['Self-Heal', 'restore', 'nature'],
+        ['Field Treatment', 'restore', 'nature'],
         ['Party Heal', 'restore', 'nature'],
       ],
       [
-        ['Movement Haste', 'haste', 'nature'],
+        ['Shadow Step', 'shadow-step', 'shadow'],
         ['Companion Rally', 'rally', 'nature'],
       ],
       [
-        ['Arrow Volley', 'volley', 'arrow'],
-        ['Arrow Rain', 'volley', 'arrow'],
+        ['Heartseeker', 'heartseeker', 'arrow'],
+        ['Arrow Rain', 'rain', 'arrow'],
       ],
       [
         ['Repelling Shot', 'repel', 'arrow'],
-        ['Repelling Volley', 'repel', 'arrow'],
+        ['Vaulting Shot', 'vault-shot', 'arrow'],
       ],
       [
         ['Piercing Arrow', 'pierce', 'arrow'],
-        ['Charged Piercing Arrow', 'pierce', 'arrow'],
+        ['Armorbreaker', 'pierce', 'arrow'],
       ],
       [
-        ["Hunter's Salvo", 'hunt', 'arrow'],
-        ['Grand Hunt', 'hunt', 'arrow'],
+        ['The Last Lesson', 'lesson', 'nature'],
+        ['Countermand', 'countermand', 'nature'],
       ],
     ],
   };
@@ -168,12 +169,16 @@
   ]);
   function owns(e) {
     return (
+      (e.type === 'heal' && e.skillPresentation && e.class === 'ranger' && e.slot === 3) ||
       [
         'heroSkillCast',
         'heroProjectileFlight',
         'heroCharge',
         'heroDisplace',
         'heroSkillArea',
+        'shadowPin',
+        'threadSnap',
+        'threadBind',
         'heroHawk',
         'hawkRetreatInterrupted',
         'skill1Tap',
@@ -219,8 +224,14 @@
             e.class === 'paladin' ? 0.36 : (e.travelSeconds || 0.625) + 0.08,
           );
       }
-      else if (e.type === 'heroHawk' && e.slot === 1)
-        emit('skill1-hawk-' + e.phase, e.phase === 'flight' ? 0.13 : 0.28);
+      else if (e.type === 'heal' && e.class === 'ranger') emit('treatment', .82);
+      else if (e.type === 'threadSnap') emit('thread-snap', .22);
+      else if (e.type === 'threadBind' || e.type === 'shadowPin') continue;
+      else if (e.type === 'heroHawk' && (e.slot === 1 || e.slot === 8)) {
+        // Keep the contact flash when the next frame replaces the bird.
+        if (e.phase === 'impact' && e.landed !== false) emit('talons', .32);
+        emit('skill1-hawk-' + e.phase, e.phase === 'flight' ? .13 : .28);
+      }
       else if (e.type === 'hawkRetreatInterrupted') {
         // Contact already shows the interruption marker; avoid duplicate flashes.
       } else if (e.type === 'skill1Tap') {
@@ -233,8 +244,11 @@
         const swing = directMelee && events.find((f) =>
           f.type === 'swing' && f.actor === 'hero' && f.slot === e.slot &&
           f.x === e.x && f.y === e.y && f.targetX === e.targetX && f.targetY === e.targetY);
+        const bowRelease = e.class === 'ranger' &&
+          (e.automaticBasic || (e.slot === 1 && !e.charged) || e.slot === 2 ||
+            (e.slot >= 5 && e.slot <= 7));
         emit('cast', directMelee ? 0.32 : e.charged ? 0.3 : 0.22,
-          directMelee ? { directMelee: true, combo: swing?.combo || 0 } : {});
+          directMelee ? { directMelee: true, combo: swing?.combo || 0 } : bowRelease ? { bowRelease } : {});
       }
       else if (e.type === 'heroCharge' && e.stage === 'cancel') emit('cancel', 0.18);
       else if (e.type === 'heroDisplace') emit('displace', 0.22);
@@ -244,7 +258,8 @@
       else if (e.type === 'melee') emit('impact', 0.25);
       else if (e.chain) emit('chain', 0.38 + e.chain.length * 0.04);
       else if (e.type === 'chargedArea' || e.type === 'spell') {
-        if (e.effect === 'shield-lowered') emit('cancel', 0.18);
+        if (e.effect === 'arrow-rain' && e.drops) emit('area', e.flight + .14);
+        else if (e.effect === 'shield-lowered') emit('cancel', 0.18);
         else if (e.projectileVolley && e.class === 'ranger') {
           // Only the physical arrow objects may travel and announce contact.
           // Never display pre-hit or detached full-corridor decorative arrows.
@@ -433,7 +448,23 @@
         ctx.moveTo(x - dx, y - dy);
         ctx.lineTo(x + dx, y + dy);
       }
-    } else if (['haste', 'rally', 'repel'].includes(motif)) {
+    } else if (motif === 'vault-shot') {
+      ctx.moveTo(x - size, y + size * .4);
+      ctx.quadraticCurveTo(x, y - size * 1.6, x + size, y + size * .4);
+      ctx.lineTo(x + size * .45, y + size * .25);
+      ctx.moveTo(x + size, y + size * .4);
+      ctx.lineTo(x + size * .95, y - size * .16);
+    } else if (motif === 'lesson') {
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + size * .7);
+        ctx.lineTo(x + side * size, y + size * .25);
+        ctx.lineTo(x + side * size, y - size * .75);
+        ctx.lineTo(x, y - size * .3);
+        ctx.closePath();
+        ctx.stroke();
+      }
+    } else if (['shadow-step', 'rally', 'repel'].includes(motif)) {
       for (const dx of [-4, 4]) {
         ctx.moveTo(x + dx - 3, y + size * 0.5);
         ctx.lineTo(x + dx + 2, y);
@@ -684,38 +715,142 @@
         ctx, [start, end], visibleHalfWidth, age * 8,
         reduced, optimized, true,
       );
-    } else if (f.stage.startsWith('skill1-hawk-')) {
-      const p = screen(f),
-        a = f.angle || 0;
-      ctx.translate(p.x, p.y - 12);
-      ctx.rotate(a);
-      ctx.globalAlpha = fade * (f.phase === 'expire' ? 0.25 : 0.9);
-      ctx.strokeStyle = f.phase === 'impact' ? '#f2ecb0' : '#d9e4ac';
-      ctx.fillStyle = '#b9d29f';
-      ctx.lineWidth = reduced ? 1.8 : 2.5;
-      if (f.phase === 'flight' && !reduced) {
-        const q = screen({ x: f.fromX ?? f.x, y: f.fromY ?? f.y });
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(q.x - p.x, q.y - p.y);
-        ctx.stroke();
-      }
-      // Original top-down angular raptor silhouette: head, swept wings,
-      // feathers and tapered tail, oriented in the actual chase direction.
+    } else if (f.stage === 'skill1-hawk-retaliation') {
+      const p = screen(f), q = screen({ x: f.fromX, y: f.fromY });
+      ctx.globalAlpha = fade;
+      ctx.strokeStyle = '#ffdf82';
+      ctx.lineWidth = reduced ? 1.5 : 3;
       ctx.beginPath();
-      ctx.moveTo(13, 0);
-      ctx.lineTo(5, -3);
-      ctx.quadraticCurveTo(-4, -17, -17, -18);
-      ctx.lineTo(-9, -6);
-      ctx.lineTo(-14, -2);
-      ctx.lineTo(-9, 0);
-      ctx.lineTo(-14, 2);
-      ctx.lineTo(-9, 6);
-      ctx.lineTo(-17, 18);
-      ctx.quadraticCurveTo(-4, 17, 5, 3);
+      ctx.moveTo(q.x, q.y - 28);
+      ctx.quadraticCurveTo((q.x+p.x)/2, Math.min(p.y,q.y)-48, p.x,p.y);
+      ctx.stroke();
+    } else if (f.stage.startsWith('skill1-hawk-')) {
+      const p = screen(f), a = f.angle || 0;
+      // Project heading as well as position. Banking is presentation only.
+      const ahead = screen({ x: f.x + Math.cos(a), y: f.y + Math.sin(a) });
+      const heading = Math.atan2(ahead.y - p.y, ahead.x - p.x);
+      const beat = reduced ? 0 : Math.sin((f.wingTime || 0) * 20);
+      const height = f.phase === 'impact' ? 12 : (f.slot === 8 ? 42 : 25) + beat * 2;
+      ctx.globalAlpha = fade * .32;
+      ctx.fillStyle = '#201922';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, 9, 4, heading, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.translate(p.x, p.y - height);
+      ctx.rotate(heading);
+      ctx.globalAlpha = fade * (f.phase === 'expire' ? .25 : 1);
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = '#281f19';
+      // Feather groups stay readable at field scale. The wrists bend into
+      // the beat while the barred tail and head hold the flight heading.
+      const ink = '#302022';
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#ae5932';
+      ctx.beginPath();
+      ctx.moveTo(-4,0);
+      ctx.lineTo(-16,-5);
+      ctx.quadraticCurveTo(-19,0,-16,5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      ctx.strokeStyle = '#48282a';
+      ctx.lineWidth = 2;
+      line(ctx, {x:-14.6,y:-3.7}, {x:-14.6,y:3.7});
+      ctx.lineWidth = .7;
+      ctx.strokeStyle = '#efaf64';
+      line(ctx, {x:-16.3,y:-3}, {x:-16.3,y:3});
+      for (const side of [-1,1]) {
+        ctx.save();
+        ctx.scale(1, side * (.88 + .23 * beat));
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#513033';
+        ctx.beginPath();
+        ctx.moveTo(4, 1);
+        ctx.bezierCurveTo(6,7,3,13,beat*3,17);
+        // Rounded, splayed primary tips with increasingly swept inner feathers.
+        for (let k=0; k<5; k++) {
+          const x = beat*3-3-k*(3.9-.34*k), y = 22-k*(1.3+.48*k);
+          ctx.quadraticCurveTo(x+1,y+.8,x,y);
+          ctx.quadraticCurveTo(x-1,y-.8,x+2.4,y-5);
+        }
+        ctx.quadraticCurveTo(-9,4,-6,1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#a75630';
+        ctx.beginPath();
+        ctx.moveTo(4,0);
+        ctx.quadraticCurveTo(6,9,-2+beat*2,17);
+        ctx.lineTo(-2+beat,13);
+        ctx.quadraticCurveTo(-9,18,-5,11);
+        ctx.quadraticCurveTo(-11,14,-7,8);
+        ctx.quadraticCurveTo(-11,9,-5,0);
+        ctx.fill();
+        ctx.fillStyle = '#d59347';
+        ctx.beginPath();
+        ctx.moveTo(4,1);
+        ctx.quadraticCurveTo(6,7,-1+beat*2,15);
+        ctx.lineTo(-1,10);
+        ctx.lineTo(-4,11);
+        ctx.lineTo(-3,7);
+        ctx.lineTo(-6,7);
+        ctx.lineTo(-2,1);
+        ctx.fill();
+        ctx.strokeStyle = '#ffe2a0';
+        ctx.beginPath();
+        ctx.moveTo(3,2);
+        ctx.quadraticCurveTo(5,8,-1+beat*2,15);
+        ctx.stroke();
+        ctx.strokeStyle = '#ca9a6c';
+        ctx.lineWidth = .8;
+        for (let k=1;k<4;k++) {
+          const x = beat*3-3-k*(3.9-.34*k), y = 22-k*(1.3+.48*k);
+          line(ctx, {x:x+1,y:y-1.8}, {x:x+2.5,y:y-4});
+        }
+        ctx.restore();
+      }
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#7f4129';
+      ctx.beginPath();
+      ctx.moveTo(-10,0);
+      ctx.bezierCurveTo(-1,-6,5,-5,8,0);
+      ctx.bezierCurveTo(5,5,-1,6,-10,0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ca7c39';
+      ctx.beginPath();
+      ctx.moveTo(-7,0);
+      ctx.quadraticCurveTo(-1,-4,5,-2);
+      ctx.lineTo(3,1);
+      ctx.fill();
+      ctx.fillStyle = '#ffe4aa';
+      ctx.beginPath();
+      ctx.moveTo(1,-3);
+      ctx.bezierCurveTo(13,-6,13,6,1,3);
+      ctx.lineTo(3,1);
+      ctx.lineTo(0,0);
+      ctx.lineTo(3,-1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f9ab34';
+      ctx.beginPath();
+      ctx.moveTo(9,-1.6);
+      ctx.quadraticCurveTo(14,-1,12.5,1.8);
+      ctx.lineTo(9,1.3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.lineWidth = 1.8;
+      for (const side of [-1,1]) {
+        line(ctx, {x:4,y:side*2.8}, {x:8,y:side*1.6});
+        ctx.fillStyle = '#ffbf49';
+        ctx.fillRect(7,side*1.9-.45,1,.9);
+      }
       if (f.phase === 'impact') {
         ctx.strokeStyle = '#fff5bd';
         ctx.lineWidth = 2;
@@ -1379,8 +1514,111 @@
     ctx,
     screen,
     f,
-    { reduced = false, optimized = false, facing = 1, width = 1280, height = 800 } = {},
+    { reduced = false, optimized = false, facing = 1, rangerBody = null, width = 1280, height = 800 } = {},
   ) {
+    if (f.effect === 'arrow-rain' && f.stage === 'area' && f.drops) {
+      const age = f.max - f.life, center = screen(f);
+      ctx.save();
+      if (age < .17 && !reduced) {
+        const rise = age / .17;
+        ctx.globalAlpha *= 1 - rise ** 3;
+        for (let i = -2; i <= 2; i++)
+          rangerFlightArrow(ctx, { x: center.x + facing * 21 + i * (2 + 7 * rise),
+            y: center.y - 15 - 115 * rise }, -Math.PI / 2 + i * .055, false, true);
+      }
+      // The brighter shafts use the simulation's fixed landing points.
+      // Deterministic scattered shafts are paint only, never extra hits.
+      const extras = reduced ? 0 : optimized ? 10 : 26;
+      for (let i = -extras; i < f.drops.length; i++) {
+        const decor = i < 0, angle = i * 2.39996;
+        const radius = decor ? f.radius * Math.sqrt(-i / extras) : 0;
+        const q = screen(decor ? { x: f.x + radius * Math.cos(angle),
+          y: f.y + radius * Math.sin(angle) } : f.drops[i]);
+        const remaining = f.flight + (decor ? (i % 6 + 2) * .014 : 0) - age;
+        if (remaining > .24 || remaining < -.10) continue;
+        const height = reduced ? 0 : Math.max(0, remaining) * 920;
+        ctx.save();
+        ctx.globalAlpha *= (decor ? .55 : 1) * Math.min(1, 1 + remaining * 10);
+        if (remaining > 0 && !reduced) {
+          const tip = { x: q.x + height * .15, y: q.y - height - 8 };
+          ctx.strokeStyle = decor ? '#dbc994' : '#f7ffda';
+          ctx.lineWidth = decor ? 1 : 2;
+          line(ctx, tip, { x: tip.x + 7, y: tip.y - 46 });
+          rangerFlightArrow(ctx, tip, Math.PI / 2 + .15, false, !decor);
+        } else {
+          ctx.strokeStyle = decor ? '#ddbc85' : '#f7ffda';
+          ctx.beginPath();
+          ctx.ellipse(q.x, q.y, 6, 3, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
+    if (f.stage === 'talons' || f.stage === 'treatment') {
+      const q = screen(f), t = reduced ? .52 : 1 - f.life / f.max;
+      ctx.save();
+      ctx.translate(q.x,q.y);
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = Math.min(1, f.life * 4);
+      if (f.stage === 'talons') {
+        ctx.strokeStyle = '#ffe5a0';
+        ctx.lineWidth = 2.4 * (1 - .7*t);
+        for(let i=-1;i<=1;i++) {
+          ctx.beginPath();
+          ctx.moveTo(i*6+10-t*7, -32+t*9);
+          ctx.quadraticCurveTo(i*6+2,-10,i*6-5-t*9,-8+t*9);
+          ctx.stroke();
+        }
+      } else {
+        // A sprout opens at each admitted patient. No circle around unaffected allies.
+        ctx.fillStyle = '#8dffbf';
+        ctx.strokeStyle = '#e2ffb7';
+        ctx.lineWidth = 1.8;
+        for (const sign of [-1,1]) {
+          ctx.beginPath();
+          ctx.moveTo(0,3);
+          ctx.quadraticCurveTo(31*sign,0,sign*18,-31*t);
+          ctx.stroke();
+          for(let i=0;i<3;i++){
+            ctx.beginPath();
+            ctx.ellipse(sign*(17+4*Math.sin(5*t+i)), -t*33+i*7,5,2.2,sign*(t*2-i),0,2*Math.PI);
+            ctx.fill();
+          }
+        }
+        glyph(ctx,0,-34-9*t,'restore',7);
+      }
+      ctx.restore();
+      return;
+    }
+    if (f.stage === 'thread-snap') {
+      const q = screen(f), age = 1 - f.life / f.max;
+      ctx.save();
+      const a = f.angle || 0;
+      const toward = screen({ x: f.x + Math.cos(a), y: f.y + Math.sin(a) });
+      ctx.translate(q.x, q.y - 10);
+      ctx.rotate(Math.atan2(toward.y - q.y, toward.x - q.x));
+      ctx.globalAlpha = 1 - age;
+      ctx.strokeStyle = '#e0f6ff';
+      ctx.lineWidth = 1.4;
+      for (const side of [-1, 1]) {
+        const x = side * (reduced ? 4 : 3 + age * 13);
+        if (!reduced) {
+          ctx.fillStyle = '#d6faff';
+          for (let i = 0; i < 3; i++) {
+            const reach = 3 + age * (7 + 5*i);
+            ctx.fillRect(side*reach, (i-1)*reach*.85, 1.7, 1.7);
+          }
+        }
+        ctx.beginPath();
+        ctx.moveTo(x, -3);
+        ctx.quadraticCurveTo(x + side * 6, 6, x + side * 14, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
     if (f.stage === 'sword-sector') {
       C.swordSector(ctx, screen, f, { reduced });
       return;
@@ -1450,6 +1688,12 @@
     } else if (f.stage === 'cancel') {
       ctx.globalAlpha = fade * 0.45;
       glyph(ctx, p.x, p.y - 19, f.motif, reduced ? 8 : 10 - t * 5);
+    } else if (f.stage === 'displace' && f.effect === 'vault-land') {
+      ctx.strokeStyle = '#d1e993';
+      ctx.globalAlpha *= fade * .7;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y + 10, 10 + 14 * t, 3 + 4 * t, 0, 0, Math.PI * 2);
+      ctx.stroke();
     } else if (f.stage === 'displace' && f.class === 'paladin') {
       const from = screen({ x: f.fromX, y: f.fromY });
       if (reduced) line(ctx, from, p);
@@ -1463,19 +1707,61 @@
       // A brief spark at origin. The moving projectile owns the weapon.
       glyph(ctx, p.x, p.y - 15, 'consecrate', 4);
     } else if (f.stage === 'launch') {
-      const physical = f.class === 'ranger';
-      glyph(ctx, p.x, p.y - 15, physical ? 'repel' : f.motif, f.charged ? 8 : 5);
+      if (f.class !== 'ranger') glyph(ctx, p.x, p.y - 15, f.motif, f.charged ? 8 : 5);
     } else if (f.stage === 'cast') {
       if (f.water || f.motif === 'waterball') {
         // The attached sphere and the resolved jet own this presentation.
         ctx.restore();
         return;
       }
-      if (f.projectileVolley && f.class === 'ranger') {
-        // A bow-release glint only. Real shafts are drawn by the projectile
-        // renderer using the same coordinates as their collision segments.
-        ctx.globalAlpha = fade * 0.55;
-        glyph(ctx, p.x, p.y - 16, 'arrow', 8);
+      if (f.bowRelease) {
+        // Trace the painted bow in body space. Only the small sparks follow aim.
+        const up = f.slot === 5 && f.charged;
+        const q = screen({x:f.targetX ?? f.x, y:f.targetY ?? f.y});
+        const angle = up ? -1.57 : Math.atan2(q.y-p.y,q.x-p.x);
+        const tint = f.slot === 5 && !up ? '#ff97a2' : f.slot === 2 && !f.charged ?
+          '#ddadff' : f.slot === 1 && !f.automaticBasic ? '#e6f9ff' : '#ffe9a3';
+        ctx.save();
+        const body = rangerBody || p;
+        ctx.translate(body.x + facing * 21, body.y - 15);
+        ctx.scale(facing, 1);
+        ctx.globalAlpha = .84 * (1-t);
+        ctx.strokeStyle = tint;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-5,-17);
+        ctx.quadraticCurveTo(5,0,-5,17);
+        ctx.stroke();
+        if (!reduced) {
+          const recoil = 5*Math.sin(t*10)*(1-t);
+          ctx.lineWidth = .9;
+          ctx.beginPath();
+          ctx.moveTo(-5,-17);
+          ctx.lineTo(-6+recoil,0);
+          ctx.lineTo(-5,17);
+          ctx.stroke();
+          ctx.scale(facing, 1);
+          ctx.rotate(angle);
+          for (const sign of [-1,1]) {
+            ctx.beginPath();
+            ctx.moveTo(2,sign*2);
+            ctx.lineTo(10+t*9,sign*(4+t*5));
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      } else if (f.class === 'ranger' && f.slot === 4 && !f.charged) {
+        ctx.strokeStyle = '#ddb4ff';
+        for(const side of [-1,1]) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.quadraticCurveTo(p.x+side*42*t,p.y-6,p.x+side*18,p.y-45*t);
+          ctx.stroke();
+        }
+      } else if (f.class === 'ranger' && f.slot === 8 && f.charged) {
+        glyph(ctx,p.x,p.y-36,'hawk',10);
+      } else if (f.projectileVolley && f.class === 'ranger') {
+        // The cast already owns the single bow flash for the entire volley.
       } else if (f.class === 'rogue') {
         glyph(ctx, p.x, p.y - 24, 'jingle', 9);
         ctx.globalAlpha = fade * 0.55;
@@ -1517,7 +1803,60 @@
         ctx.globalAlpha *= 0.35;
         glyph(ctx, p.x, p.y - 12, 'shield', 6);
       } else {
-        if (f.class === 'paladin' && f.slot === 2) {
+        if (f.class === 'ranger' && f.slot === 2 && f.charged) {
+          ctx.strokeStyle = '#ffdf8e';
+          for (let j=0;j<5;j++) {
+            const a = j * 2*Math.PI/5;
+            const r = 4+14*t;
+            line(ctx,{x:p.x+r*Math.cos(a),y:p.y-12+r*Math.sin(a)},
+              {x:p.x+(r+6)*Math.cos(a),y:p.y-12+(r+6)*Math.sin(a)});
+          }
+        }
+        if (f.class === 'ranger' && f.slot === 6 && !f.charged) {
+          const a = screen({x:f.x+f.directionX,y:f.y+f.directionY});
+          ctx.save();
+          ctx.translate(p.x,p.y-12);
+          ctx.rotate(Math.atan2(a.y-p.y,a.x-p.x));
+          ctx.strokeStyle = '#ffe4af';
+          for(let i=0;i<3;i++) {
+            ctx.beginPath();
+            ctx.arc(t*19-i*7,0,9+12*t,-1.22,1.22);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        if (f.armorBreak) {
+          ctx.save();
+          ctx.translate(p.x, p.y - 14);
+          splitShield(ctx, 3 + 9 * t);
+          ctx.restore();
+        }
+        if (f.pierceIndex) {
+          const a = screen({ x: f.x + f.directionX * 20, y: f.y + f.directionY * 20 });
+          ctx.save();
+          ctx.translate(p.x, p.y - 12);
+          ctx.rotate(Math.atan2(a.y - p.y, a.x - p.x));
+          ctx.strokeStyle = '#ccffce';
+          ctx.lineWidth = 2;
+          const size = (16 - f.pierceIndex * 1.5) * (1 - t * .4);
+          for (const side of [-1,1])
+            line(ctx, { x: -size, y: side * size * .5 }, { x: size, y: 0 });
+          ctx.restore();
+        } else if (f.effect === 'heartseeker') {
+          const size = (8 + 9 * f.wound) * (1 - .55 * t);
+          ctx.save();
+          ctx.translate(p.x, p.y - 12);
+          ctx.strokeStyle = '#ff586c';
+          ctx.lineWidth = 1.5 + f.wound;
+          for (const sign of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(sign * size, -size * .6);
+            ctx.lineTo(sign * size * .35, 0);
+            ctx.lineTo(sign * size, size * .6);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (f.class === 'paladin' && f.slot === 2) {
           // A split edge on confirmed contact. The persistent bars and stack
           // count above it are owned by the actual Weaken state.
           for (const side of [-1, 1]) {
@@ -1550,6 +1889,50 @@
       const radius = Math.max(0, f.radius || f.range || 0),
         origin = { x: f.fromX ?? f.x, y: f.fromY ?? f.y };
       ctx.globalAlpha = fade * 0.3;
+      if (f.effect === 'lingering-care') {
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = '#9bffc8';
+        ctx.lineWidth = 1.6;
+        const y = p.y - 14 - (reduced ? 0 : 11 * t);
+        glyph(ctx, p.x, y, 'restore', 6);
+        ctx.beginPath();
+        ctx.arc(p.x, y, 8 + (reduced ? 0 : 4 * t), 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+      if (f.effect === 'party-heal' || f.effect === 'companion-rally') {
+        const rally = f.effect === 'companion-rally';
+        ctx.strokeStyle = rally ? '#ffe092' : '#b2ffce';
+        ctx.globalAlpha = fade * .8;
+        ctx.lineWidth = 2;
+        for (const sign of [-1,1]) {
+          ctx.beginPath();
+          ctx.ellipse(p.x,p.y,15+55*t,5+19*t,0,sign*1.57-1.35,sign*1.57+1.35);
+          ctx.stroke();
+          if (rally) for(let i=0;i<2;i++) {
+            const y=p.y-21-21*t-i*6;
+            line(ctx,{x:p.x+sign*9,y},{x:p.x,y:y-5});
+          }
+        }
+        ctx.restore();
+        return;
+      }
+      if (f.motif === 'lesson') {
+        const rescue = f.effect === 'last-breath';
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = rescue ? '#ffda7b' : '#c4ffd1';
+        ctx.lineWidth = 2;
+        glyph(ctx, p.x, p.y - 24, rescue ? 'restore' : 'lesson', 13);
+        for (const side of [-1,1]) {
+          ctx.beginPath();
+          const angle = side * Math.PI / 2;
+          ctx.arc(p.x, p.y - 24, 18 + (reduced ? 0 : t * 22), angle - 1, angle + 1);
+          ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
       if (f.class === 'paladin' && f.slot >= 3) {
         paladinArea(ctx, screen, f, t, fade, reduced, optimized, facing);
         ctx.restore();
@@ -1652,6 +2035,44 @@
   // The combo's contact cone uses the same arcane material as its flying orbs.
   // Paint within the actual hit sector; this never owns hit tests or damage.
   function basicFinisher(ctx, screen, f, { reduced = false, optimized = false } = {}) {
+    if (f.class === 'ranger' && f.effect === 'resonant-shot') {
+      // Sample in world space so the ripples follow the ground projection.
+      const age = Math.max(0, Math.min(1, 1 - f.life / f.max)),
+        center = screen(f),
+        front = reduced ? 1 : 1 - 0.78 * (1 - age) ** 4,
+        fade = (1 - age) ** 1.4;
+      ctx.save();
+      ctx.lineCap = 'round';
+      const glow = ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, 26);
+      glow.addColorStop(0, '#fff6cc');
+      glow.addColorStop(0.32, '#bfeeb478');
+      glow.addColorStop(1, '#90d9b900');
+      ctx.globalAlpha = fade * (reduced ? 0.35 : 0.8);
+      ctx.fillStyle = glow;
+      ctx.fillRect(center.x - 26, center.y - 26, 52, 52);
+      // Paired strands separate and meet like vibrating bowstrings.
+      const strands = reduced || optimized ? 1 : 3;
+      for (let j = 0; j < strands; j++) {
+        ctx.globalAlpha = fade * (j ? 0.46 : 0.72);
+        ctx.strokeStyle = j === 1 ? '#ffdf91' : '#bcf6d3';
+        ctx.lineWidth = j ? 1 : 1.6;
+        for (let side = 0; side < 4; side++) {
+          ctx.beginPath();
+          for (let i = 0; i <= 18; i++) {
+            const t = i / 18,
+              a = side * Math.PI / 2 + 0.1 + t * 1.36,
+              bend = j ? Math.sin(t * Math.PI) * (0.09 + 0.055 * Math.sin(4 * a + age * 14)) : 0,
+              r = f.radius * front * (1 - j * bend),
+              q = screen({ x: f.x + Math.cos(a) * r, y: f.y + Math.sin(a) * r });
+            if (i) ctx.lineTo(q.x, q.y);
+            else ctx.moveTo(q.x, q.y);
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      return true;
+    }
     if (f.class === 'paladin') return C.swordSector(ctx, screen, f, { reduced });
     if (f.class !== 'mage') return false;
     const origin = { x: f.fromX, y: f.fromY },
@@ -1739,7 +2160,7 @@
     ctx.closePath();
     ctx.fill();
     // Identify the physical shaft by head and fletching, never by a beam.
-    if (piercing || shot.push || shot.slow || shot.rangerVolleySlow) {
+    if (piercing || shot.push || shot.shadowPin || shot.slow || shot.rangerVolleySlow) {
       ctx.strokeStyle = piercing ? '#faffdc' : shot.push ? '#ffd595' : '#c6eff0';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -1752,7 +2173,7 @@
     }
     ctx.fillStyle = shot.companionSkill === 'triple-shot' ? '#f1c780'
       : piercing ? '#c9ee92' : shot.push ? '#e9ad73'
-      : shot.slow || shot.rangerVolleySlow ? '#a7e4e2' : '#b4b8a4';
+      : shot.shadowPin || shot.slow || shot.rangerVolleySlow ? '#a7e4e2' : '#b4b8a4';
     for (const side of [-1, 1]) {
       ctx.beginPath();
       ctx.moveTo(-20, 0);
@@ -1803,8 +2224,84 @@
       return true;
     }
     if (heroClass === 'ranger' && p.style === 'arrow') {
+      // Project the shaft at grip height above its ground collision segment.
+      ctx.translate(0, -15);
       // This is the actual renderer for ALL physical Ranger arrows; the
       // generic renderer fallback never sees these basic/Skill 1 projectiles.
+      if (p.pierceFlight) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.globalAlpha *= .9 - p.pierceFlight.hits * .12;
+        ctx.strokeStyle = '#b4ffda';
+        ctx.lineWidth = 1.5;
+        const length = reduced ? 27 : 54 - 6 * p.pierceFlight.hits;
+        for (const side of [-1, 1])
+          line(ctx, { x: -length, y: side * 3 }, { x: 6, y: 0 });
+        ctx.restore();
+      }
+      if (p.effect === 'heartseeker') {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#ff6478';
+        ctx.lineWidth = 1.6;
+        for (const sign of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(2, 0);
+          ctx.quadraticCurveTo(-14, sign * 7, -34, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (p.armorBreak) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#ffc672';
+        ctx.lineWidth = 2;
+        for (const side of [-1, 1]) line(ctx, {x:-23, y:side*5}, {x:5, y:0});
+        ctx.restore();
+      }
+      if (p.shadowPin) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(-8, -2);
+        ctx.quadraticCurveTo(-20, -5, -37, 1);
+        ctx.quadraticCurveTo(-18, -1, -8, 2);
+        ctx.fillStyle = '#a787e9cc';
+        ctx.fill();
+        ctx.restore();
+      }
+      if (p.thread) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#d8f4ffd9';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-12, -7, -23, 6, -39, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (p.basicComboFinisher) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = '#c4f9cc';
+        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = 0.8;
+        for (const sign of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(1, 0);
+          ctx.quadraticCurveTo(-12, sign * (reduced ? 4 : 8), -28, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       rangerFlightArrow(ctx, q, angle, !!p.piercing, !!p.charged, p);
     } else if (heroClass === 'ranger') {
       arrow(ctx, tail, q, p.piercing ? 2.4 : 1.7);
@@ -2015,7 +2512,299 @@
     }
     ctx.restore();
   }
-  function statuses(ctx, screen, game, width, height) {
+  // One small procedural silhouette per crown state, shared by the Canvas
+  // and Pixi overlays. Tint in isolation so the terrain stays untouched.
+  const shadows = new Map();
+  function shadowStep(ctx, screen, game, shadow, reduced) {
+    const p = screen(shadow.point), age = game.s.time - shadow.started;
+    const left = shadow.until - game.s.time, crowned = !!game.s.throneClaimed;
+    let body = shadows.get(crowned);
+    if (!body && root.document?.createElement && root.PrototypeVisuals?.draw) {
+      body = root.document.createElement('canvas');
+      body.width = body.height = 112;
+      const brush = body.getContext('2d');
+      if (brush) {
+        root.PrototypeVisuals.draw(brush, { renderKind: 'hero', class: 'ranger', crowned },
+          { x: 56, y: 78 }, game.regionIndex());
+        brush.globalCompositeOperation = 'source-atop';
+        brush.fillStyle = 'rgba(42,39,78,.68)';
+        brush.fillRect(0, 0, 112, 112);
+        shadows.set(crowned, body);
+      } else body = null;
+    }
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    const fade = reduced ? 1 : Math.min(1, left / .26);
+    ctx.globalAlpha = .82 * fade;
+    ctx.beginPath();
+    ctx.ellipse(0, 13, 21, 7, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#292341';
+    ctx.fill();
+    ctx.strokeStyle = '#c9d4ff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (body) ctx.drawImage(body, -56, -78);
+    else root.PrototypeVisuals?.draw?.(ctx, { renderKind: 'hero', class: 'ranger', crowned },
+      { x: 0, y: 0 }, game.regionIndex());
+    // A shrinking silver arc shows how long the deception can last.
+    ctx.beginPath();
+    ctx.ellipse(0, 13, 25, 10, 0, -Math.PI / 2,
+      -Math.PI / 2 + 2 * Math.PI * left / (shadow.until - shadow.started));
+    ctx.stroke();
+    if (!reduced) for (let i = 0; i < 6; i++) {
+      const t = Math.min(1, age / .46 + i * .045, left / .32);
+      if (t >= 1) continue;
+      ctx.save();
+      ctx.globalAlpha = .82 * (1 - t);
+      ctx.translate((i % 2 ? 1 : -1) * (16 + t * 21), -6 - i * 5 - t * 16);
+      ctx.rotate((i % 2 ? 1 : -1) * (.4 + t));
+      ctx.fillStyle = i % 2 ? '#b0abdf' : '#e0e7ff';
+      ctx.beginPath();
+      ctx.moveTo(0, 5);
+      ctx.quadraticCurveTo(-6, -3, 1, -10);
+      ctx.quadraticCurveTo(4, -2, 0, 5);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function splitShield(ctx, gap) {
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      ctx.translate(gap, 0);
+      ctx.beginPath();
+      ctx.moveTo(0,-8); ctx.lineTo(7,-5); ctx.lineTo(6,3); ctx.lineTo(0,9);
+      ctx.lineTo(2,1); ctx.lineTo(-1,-1); ctx.closePath();
+      ctx.fillStyle = '#71371e';
+      ctx.fill();
+      ctx.strokeStyle = '#ffda85';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  // A silver cord with a moving reflection, cinched at the waist. Real slack
+  // adds droop to the slight natural curve. A snag turns the cord amber.
+  function silverThreads(ctx, screen, game, reduced, facing, body) {
+    const hero = game.hero, p = body || screen(hero);
+    const x = p.x + facing * 21, y = p.y - 15;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    let index = 0;
+    for (const [unit, bind] of game._threads) {
+      const end = screen(unit), side = end.x < x ? -1 : 1;
+      const width = unit.type === 'boss' ? 17 : 12;
+      const ex = end.x - side * width * .6, ey = end.y - 10;
+      const slack = Math.max(0, bind.length - Math.hypot(unit.x-hero.x, unit.y-hero.y));
+      const span = Math.hypot(ex-x,ey-y);
+      const sag = Math.min(span * .16, Math.min(5,span * .024) + slack * .32);
+      const light = bind.blocked ? '#ffc46c' : '#c7f4ff';
+      const dark = bind.blocked ? '#622e19' : '#203653';
+      const u = reduced ? .55 : .09 + .82 * ((game.s.time * .72 + index * .27) % 1);
+      index++;
+      ctx.save();
+      ctx.globalAlpha *= slack > 3 ? .55 : .82;
+      const silk = ctx.createLinearGradient(x,y,ex,ey);
+      silk.addColorStop(0,light);
+      silk.addColorStop(u-.085,bind.blocked ? '#de8145' : '#94bfd6ab');
+      silk.addColorStop(u,'#fffdf3');
+      silk.addColorStop(u+.085,bind.blocked ? light : '#aacfe6aa');
+      silk.addColorStop(1,bind.blocked ? '#db894a' : '#88bdd9');
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.quadraticCurveTo((x+ex)/2,(y+ey)/2+sag*2,ex,ey);
+      ctx.strokeStyle = dark + '66';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.strokeStyle = bind.blocked ? '#f59d4726' : '#b3eaff24';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.strokeStyle = silk;
+      ctx.lineWidth = 1.05;
+      ctx.stroke();
+      if (!reduced && span > 64) {
+        ctx.translate(x+(ex-x)*u, y+(ey-y)*u+4*sag*u*(1-u));
+        ctx.rotate(Math.atan2(ey-y+4*sag*(1-2*u),ex-x));
+        ctx.fillStyle = '#fffef2';
+        ctx.beginPath();
+        ctx.moveTo(-6,0);
+        ctx.lineTo(-1,-.7);
+        ctx.lineTo(0,-2.7);
+        ctx.lineTo(.9,-.6);
+        ctx.lineTo(6,0);
+        ctx.lineTo(.8,.6);
+        ctx.lineTo(0,2.7);
+        ctx.lineTo(-.8,.6);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.translate(end.x,ey);
+      ctx.scale(side,1);
+      ctx.beginPath();
+      ctx.moveTo(-width,-3);
+      ctx.bezierCurveTo(-width+1,1, width-3,6, width,2);
+      ctx.moveTo(-width,2);
+      ctx.bezierCurveTo(-width+2,6, width-1,0, width,-4);
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+      ctx.strokeStyle = light;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+      ctx.translate(-width*.6,0);
+      ctx.scale(.82,.82);
+      ctx.beginPath();
+      ctx.moveTo(-3.5,0);
+      ctx.lineTo(0,-4.5);
+      ctx.lineTo(3.5,0);
+      ctx.lineTo(0,4.5);
+      ctx.closePath();
+      ctx.fillStyle = dark;
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#fffbed';
+      ctx.fillRect(-1,-1.5,2,3);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function statuses(ctx, screen, game, width, height, reduced = false, facing = 1, body = null) {
+    const field = game._countermand;
+    if (field) {
+      const center = screen(field.anchor);
+      ctx.save();
+      ctx.strokeStyle = '#ffdf82';
+      ctx.globalAlpha = .48;
+      ctx.lineWidth = reduced ? 1 : 2;
+      ctx.beginPath();
+      // Sample the real world boundary in both the Canvas and Pixi overlay.
+      for(let k=0;k<=64;k++) {
+        const angle = k*Math.PI/32;
+        const q = screen({x:field.anchor.x+Math.cos(angle)*field.radius,
+          y:field.anchor.y+Math.sin(angle)*field.radius});
+        if (k) ctx.lineTo(q.x,q.y);
+        else ctx.moveTo(q.x,q.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    const lesson = game.activeLastLesson?.();
+    if (lesson || game._reserveRangerHeal) {
+      const q = screen(game.hero);
+      ctx.save();
+      ctx.lineWidth = 2;
+      if (lesson) {
+        const left = (lesson.until - game.s.time) / lesson.duration;
+        ctx.strokeStyle = '#ffe19b';
+        ctx.beginPath();
+        ctx.arc(q.x, q.y - 28, 12, -Math.PI / 2, Math.PI * (2 * left - .5));
+        ctx.stroke();
+        glyph(ctx, q.x, q.y - 28, 'lesson', 7);
+        for (const u of [game.hero, ...game.activeLivingParty()]) {
+          if (lesson.rescued.has(u) || u.hpTarget === 0 ||
+              Math.hypot(u.x - game.hero.x, u.y - game.hero.y) > lesson.radius) continue;
+          const a = screen(u);
+          ctx.strokeStyle = '#afffdc';
+          glyph(ctx, a.x - 17, a.y - 20, 'restore', 4);
+        }
+      }
+      if (game._reserveRangerHeal) {
+        ctx.strokeStyle = '#fff2b0';
+        glyph(ctx, q.x + 15, q.y - 36, 'restore', 5);
+      }
+      ctx.restore();
+    }
+    if (game.hero.class === 'ranger') {
+      for(const u of [game.hero, ...game.s.party]) {
+        if (!(u.hp > 0) || u.active === false || !u.supportEffects?.length) continue;
+        const care = u.supportEffects.find(e => e.rangerTicks || e.lastBreath);
+        if (!care) continue;
+        const q = screen(u);
+        ctx.save();
+        ctx.strokeStyle = care.lastBreath ? '#ffe5a0' : '#aeffd4';
+        ctx.lineWidth = 1.6;
+        const beat = reduced ? .5 : (game.s.time * 1.3) % 1;
+        ctx.globalAlpha = care.lingering ? .48 : .85;
+        glyph(ctx, q.x+18, q.y-18-beat*7, 'restore', care.lingering ? 3 : 5);
+        ctx.restore();
+      }
+    }
+    if (game._armorBreaks) for (const enemy of game._armorBreaks.keys()) {
+      const mark = game.activeArmorBreak(enemy);
+      if (!mark) continue;
+      const q = screen(enemy);
+      ctx.save();
+      ctx.translate(q.x + 19, q.y - 24);
+      splitShield(ctx, 2);
+      ctx.strokeStyle = '#ffda85';
+      ctx.lineWidth = 2;
+      const left = (mark.until - game.s.time) / mark.duration;
+      line(ctx, { x: -9, y: 12 }, { x: -9 + left * 18, y: 12 });
+      ctx.restore();
+    }
+    // A short leaf trail follows only the distance traveled, including clipped leaps.
+    if (game._vault && !reduced) {
+      const v = game._vault, phase = v.elapsed / v.seconds;
+      ctx.save();
+      for (let i = 1; i <= 7; i++) {
+        const back = 9 * i;
+        if (back > phase * v.distance) break;
+        const q = screen({ x: game.hero.x - back * v.dx, y: game.hero.y - back * v.dy });
+        ctx.globalAlpha = .94 - i * .105;
+        ctx.fillStyle = i % 2 ? '#e2d78c' : '#96c880';
+        ctx.beginPath();
+        ctx.ellipse(q.x + Math.sin(i * 7) * 6, q.y - 65 * phase * (1 - phase) + Math.cos(i * 4) * 9,
+          4, 1.7, phase * 5 + i, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    const shadow = game.activeShadow?.();
+    if (shadow) shadowStep(ctx, screen, game, shadow, reduced);
+    // An embedded shaft and its split shadow persist only for the actual root.
+    if (game._shadowPins) for (const [enemy, pin] of game._shadowPins) {
+      if (!game.shadowPinned(enemy)) continue;
+      const q = screen(pin);
+      ctx.save();
+      ctx.translate(q.x + 12, q.y + 9);
+      ctx.globalAlpha = Math.min(1, (pin.until - game.s.time) * 7);
+      ctx.fillStyle = '#221533bf';
+      ctx.beginPath();
+      ctx.ellipse(-10, 0, 22, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#be97fc';
+      ctx.beginPath();
+      ctx.moveTo(-22, -3);
+      ctx.quadraticCurveTo(-15, 2, 0, 0);
+      ctx.quadraticCurveTo(-5, 4, -15, 5);
+      ctx.stroke();
+      ctx.rotate(.38);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -26);
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#28183c';
+      ctx.stroke();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = '#f1deff';
+      ctx.stroke();
+      ctx.fillStyle = '#c799ff';
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(0, -17);
+        ctx.lineTo(side * 4, -21);
+        ctx.lineTo(side * 4, -27);
+        ctx.lineTo(0, -24);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (game._threads?.size) silverThreads(ctx, screen, game, reduced, facing, body);
     // Preserve the existing budgets: at most three markers per enemy and 24
     // enemies per draw. Reserve those slots for consequential active statuses
     // and the selected target / bosses rather than raw world-array order.
@@ -2027,6 +2816,12 @@
       (game.manualHeroTargetZone === game.zoneId && game.manualHeroTargetId) ||
       game.s.heroTarget ||
       (game.hero.order?.type === 'skill-approach' ? game.hero.order.id : null);
+    // Match the companion chevrons only when at least one rallied ally is
+    // actually following this target. Reuse the current tactical intent map.
+    const rallyId = game.hero.class === 'ranger' && game.s.heroTarget &&
+      game.activeLivingParty().some(u => game.rangerRallyActive?.(u) &&
+        game._tacticalPartyTargets?.get(u.id) === game.s.heroTarget)
+      ? game.s.heroTarget : null;
     const chosen = [];
     const flags = [];
     const limit = 24;
@@ -2045,6 +2840,18 @@
       if (chosen.length >= limit && !priority) continue;
       const p = screen(e);
       if (p.x < -35 || p.x > width + 35 || p.y < -70 || p.y > height + 35) continue;
+      if (rallyId && e.id === rallyId && !e.neutral && e.hpTarget !== 0) {
+        ctx.save();
+        ctx.translate(p.x, p.y + 18);
+        ctx.rotate(-Math.PI / 2);
+        ctx.strokeStyle = '#152a27';
+        ctx.lineWidth = 4;
+        glyph(ctx, 0, 0, 'rally', 7);
+        ctx.strokeStyle = palettes.nature[1];
+        ctx.lineWidth = 2;
+        glyph(ctx, 0, 0, 'rally', 7);
+        ctx.restore();
+      }
       const marks = [];
       // Concussion is the immediate action-blocking priority; preserve the other bounded status marks.
       if (game.concussionActive?.(e)) marks.push(['concussion', '#ffd17a']);
@@ -2118,6 +2925,30 @@
       const p = screen(ally);
       if (p.x < -35 || p.x > width + 35 || p.y < -70 || p.y > height + 35)
         continue;
+      const tired = ally === game.hero && game.tiredStacks?.();
+      if (tired) {
+        ctx.save();
+        ctx.translate(p.x - 43, p.y - 52);
+        ctx.fillStyle = '#15202bf0';
+        ctx.beginPath();
+        ctx.roundRect(-14, -8, 28, 16, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#ffc679';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (const y of [-4, 1]) {
+          ctx.moveTo(-10, y);
+          ctx.lineTo(-6, y + 3);
+          ctx.lineTo(-2, y);
+        }
+        ctx.stroke();
+        ctx.font = 'bold 11px system-ui';
+        ctx.fillStyle = '#fff1cc';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(tired), 6, 0);
+        ctx.restore();
+      }
       if (game.concussionActive?.(ally)) {
         ctx.strokeStyle = '#17242b'; ctx.lineWidth = 3.2;
         glyph(ctx, p.x - 22, p.y - 34, 'concussion', 5);

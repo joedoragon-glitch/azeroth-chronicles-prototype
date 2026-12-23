@@ -99,6 +99,7 @@ const server = http.createServer((req, res) => {
       window.queueReset = (cls = 'mage', cd = 1, slot = 2) => {
         Prototype.openMenu('Input reset', '', []);
         Prototype.closeMenu();
+        document.activeElement?.blur(); // Space activates a focused menu control.
         g.clearPartyCharges();
         g.enter('vale');
         Prototype.updateHUD(); // Entering town clears the previous case. Menus preserve the queue.
@@ -159,19 +160,11 @@ const server = http.createServer((req, res) => {
       await page.evaluate((a) => queueReset(...a), [cls, cd, slot]);
       await page.waitForFunction(() => !Prototype.frameSkip.emergency);
     };
-    // The old single-button gesture remains the desktop contract. Touch-world
-    // setup above is still exercised on phone; explicit phone forms are tested below.
+    // Exercise keyboard thresholds separately from explicit button clicks.
     await page.evaluate(() => Prototype.platform.select('desktop'));
-    const down = (slot = 2, id = 91) =>
-      page.locator('#skill-' + slot).evaluate((el, id) => {
-        el.setPointerCapture = () => {};
-        el.onpointerdown({ pointerId: id, button: 0, preventDefault() {} });
-      }, id);
-    const up = (slot = 2, id = 91) =>
-      page.locator('#skill-' + slot).evaluate((el, id) => {
-        el.onpointerup({ pointerId: id, button: 0 });
-        el.onlostpointercapture({ pointerId: id });
-      }, id);
+    const keys = ['j','k','l','u','i','Space','o','n'];
+    const down = (slot = 2) => page.keyboard.down(keys[slot-1]);
+    const up = (slot = 2) => page.keyboard.up(keys[slot-1]);
     const tap = async (slot = 2, id = 91) => {
       await down(slot, id);
       await up(slot, id);
@@ -193,6 +186,8 @@ const server = http.createServer((req, res) => {
         casts: queueCasts,
         order: Prototype.game.hero.order,
         label: document.querySelector('#skill-2 small').textContent,
+        upper: document.querySelector('#charged-skill-2 small').textContent,
+        upperForm: document.querySelector('#charged-skill-2').dataset.queuedForm,
         form: document.querySelector('#skill-2').dataset.queuedForm,
       }));
     let cases = 0;
@@ -210,8 +205,8 @@ const server = http.createServer((req, res) => {
         const charged = seconds > 0;
         assert.equal(s.queue.length, 1);
         assert.equal(s.queue[0].charged, charged);
-        assert.equal(s.form, charged ? 'charged' : 'normal');
-        assert(s.label.includes(charged ? 'CHARGED\nQUEUED' : 'NORMAL\nQUEUED'));
+        assert.equal(charged ? s.upperForm : s.form, charged ? 'charged' : 'normal');
+        assert((charged ? s.upper : s.label).startsWith('Q1'));
         assert.equal(s.queue[0].color, charged ? '#f6d77a' : '#9dc6dd');
         await step(1);
         s = await state();
@@ -369,19 +364,22 @@ const server = http.createServer((req, res) => {
       ],
     );
     cases++;
-    // Wrong or second finger cannot finish or alter another contact.
+    // A second pointer cannot release an existing contact.
+    const pointer = (method, pointerId) => page.locator('#charged-skill-2').evaluate((el, [method, pointerId]) => {
+      el.setPointerCapture = () => {};
+      el[method]({pointerId,button:0,preventDefault(){}});
+    }, [method,pointerId]);
     await reset();
-    await down(2, 91);
-    await down(2, 92);
-    await up(2, 92);
-    await step(0.37);
+    await pointer('onpointerdown',91);
+    await pointer('onpointerup',92);
+    assert.equal((await state()).queue.length,0);
+    await pointer('onpointerup',91);
     assert((await state()).queue[0].charged);
-    await up(2, 91);
     cases++;
     await reset();
-    await down();
-    await page.locator('#skill-2').evaluate((el) => el.onpointercancel({ pointerId: 91 }));
-    assert.equal((await state()).queue.length, 0);
+    await pointer('onpointerdown',91);
+    await pointer('onpointercancel',91);
+    assert.equal((await state()).queue.length,0);
     cases++;
     for (const charged of [false, true]) {
       await reset();
@@ -442,7 +440,7 @@ const server = http.createServer((req, res) => {
     await page.keyboard.up('k');
     assert((await state()).queue[0].charged);
     cases++;
-    // Genuine touch double taps remain normal; native mouse hold selects charged.
+    // Genuine touch double taps remain normal; upper button selects charged.
     await reset('mage', 2);
     let box = await page.locator('#skill-2').boundingBox();
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
@@ -451,6 +449,7 @@ const server = http.createServer((req, res) => {
     assert(!(await state()).queue[0].charged);
     cases++;
     await reset();
+    box = await page.locator('#charged-skill-2').boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await step(0.37);
@@ -618,8 +617,8 @@ const server = http.createServer((req, res) => {
       Prototype.updateHUD();
     });
     await page.keyboard.press('h');
-    assert((await state()).label.includes('NORMAL\nCOLA'));
-    assert((await page.locator('#skill-4 small').textContent()).includes('CARGADA\nCOLA'));
+    assert((await state()).label.startsWith('Q1'));
+    assert((await page.locator('#charged-skill-4 small').textContent()).startsWith('Q1'));
     await page.screenshot({
       path: path.join(out, 'desktop-compact-queued-es.jpg'),
       type: 'jpeg',

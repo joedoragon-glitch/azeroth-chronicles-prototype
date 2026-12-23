@@ -361,3 +361,53 @@ body[data-experience='desktop'] #modal:is([data-view='quest-overview'],
     top: 0;
   }
 }
+
+/* Mouse-sized skill rows, centered in the world left of the HUD. */
+body[data-experience='desktop'] #skills {
+  display: grid;
+  grid-template-columns: repeat(var(--skill-columns, 1), minmax(0, 64px));
+  grid-template-rows: repeat(2, 34px);
+  width: min(calc(var(--skill-columns, 1) * 67px + 7px), calc(100vw - 220px));
+  gap: 3px;
+  padding: 4px;
+  bottom: 9px;
+  border-radius: 7px;
+  box-sizing: border-box;
+  align-items: stretch;
+}
+body[data-experience='desktop'] #skills > button[data-skill-form] {
+  width: 100%;
+  min-height: 0;
+  height: 34px;
+  padding: 1px;
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 1.1;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  --skill-fill-color: #365c50;
+}
+body[data-experience='desktop'] #skills > button[data-skill-form='charged'] {
+  --skill-fill-color: #70582e;
+  color: #fff1cc;
+  border-color: #cfab66;
+}
+body[data-experience='desktop'] #skills > button[data-skill-form] small {
+  color: #dbeadf;
+  font-size: 10px;
+  line-height: 1.1;
+}
+body[data-experience='desktop'] #skills > button[data-skill-form]:is(:hover,:focus-visible) {
+  outline: 1px solid #fff2bd;
+  outline-offset: -2px;
+}
+body[data-experience='desktop'] #phone-skill-description {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(350px, calc(100vw - 224px));
+  font-size: 13px;
+}
+@media (max-width: 740px) {
+  body[data-experience='desktop'] #skills > button[data-skill-form] { font-size: 9px; }
+}

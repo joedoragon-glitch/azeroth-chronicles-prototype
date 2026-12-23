@@ -1,9 +1,18 @@
 # Gameplay and world decisions — consolidated by subject
 
-## 23 December 2026 — phone skill bars and feedback (#993 draft)
+## 23 December 2026 — Skill bars on desktop and phone · #993 · dev.339
 
-Owner approved separate lower Normal and upper Charged skills, bottom-up recovery fills and a fixed short description panel above both rows. Use existing condition icons before their names at text scale. Tap release activates or queues the selected form; holding for one second inspects without activation. Keep full native preparation, shared/independent cooldowns, interruption/queue/target rules, adaptive visibility, desktop inputs and v4 saves. Scoped implementation and device acceptance are tracked in [#993](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/993); no merge or publication authorization.
+Joel approved two rows on both layouts, tactical labels in English and Spanish, numerical recovery with bottom-up fill and short descriptions with inline condition icons. Click or tap the lower row for Normal and the upper row for Charged. Hold for one second or hover with a mouse to inspect. Select the text to open the matching [Skill Journal entry](SKILL_QUEUE_FORMS_DEV139.md). Preserve the eight remappable keyboard gestures, #970 combat rules and v4 saves. Merge and publication authorized after checks. Physical-device acceptance remains open.
 
+## Ranger Part Three · #970 merged
+
+**#970 · 23 December 2026.** A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. See the [shared combat rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992). Radiant Cross resolves each of four arms independently on each pulse.
+
+**Tactical withdrawal · #970.** Escape and movement toward nearby or distant allies use ordinary movement speed with the same burst and recovery as pursuit. A fresh burst grants 1.5× speed for 1.2 seconds. Changing routes or switching between pursuit and withdrawal never grants a second burst. Slow or Dizzy halves speed once, including during a burst. Preserve mounted and nighttime bonuses, the separate withdrawal damage protection and the call-for-help exception.
+
+**Paladin basic block · #970.** Basic block is an independent additional effect of Fortitude. Existing HP and armor growth and their inheritance remain unchanged. Basic block starts at 20% at level 1 and increases by one percentage point per level gained. Only noncritical enemy melee and ranged basics qualify. A successful block prevents 75% of remaining damage and linked effects. Keep armor effectiveness and Skill Block separate. Shared Training passes 20% per rank of the full chance, including the base, only to Soldiers, melee pets and lawful Charmed melee allies. Current and fallen Paladin knowledge uses the current hero level. This grants no block to a successor hero. Skill Block chances stay unchanged.
+
+Use the [Ranger handoff](HERO_SKILLS_PART_THREE_20261219.md) for the eight pairs, treatment rules and shared combat dependencies. Keep #975 archived. Do not use its branch as a release base or assume its rehearsals verify main. Rogue remains separate.
 
 ## Leader Aura and armor · 20 December 2026
 

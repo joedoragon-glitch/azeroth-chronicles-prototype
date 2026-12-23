@@ -114,6 +114,15 @@ for (const language of ['en', 'es']) {
     assert(!has(restored, 'tap') && !has(restored, 'charged'));
     api.closeMenu();
 
+    if (cls !== 'rogue') {
+      Object.assign(g.hero, { x: 1100, y: 600 });
+      g.zone().enemies = [];
+      api.updateHUD();
+      assert(!app.elements.get('skill-1').classList.contains('hud-concealed'), 'quiet field inspection');
+      assert(!has(g,'combatIntro') && !has(g,'manual') && !has(g,'skillJournal'));
+      assert(app.elements.get('status').textContent.includes(language === 'es' ? 'Diario de habilidades' : 'Skill journal'), app.elements.get('status').textContent);
+    }
+
     // This existing pursuit/queue regression also exercises backward
     // compatibility for an enrolled pre-redesign Rogue save. The new
     // sequence has its own native Charm and two-form regression below.
@@ -241,7 +250,7 @@ for (const language of ['en', 'es']) {
     assert(!has(g, charged ? 'tap' : 'charged'), 'the other form is not required');
     if (charged && g.independentSkillForms(1)) {
       assert(g.hero.chargedCd[0] > 0);
-      assert.equal(g.hero.cd[0], 0, 'Hawk leaves Rapid Arrows ready');
+      assert.equal(g.hero.cd[0], 0, 'Hawk leaves Silver Thread ready');
       assert(!status.textContent.includes(language === 'es' ? 'encolar' : 'queue'));
       skill.onpointerdown(press);
       skill.onpointerup(press);

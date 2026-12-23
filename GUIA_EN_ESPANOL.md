@@ -75,7 +75,7 @@ En computadora, al acercarte a un personaje, objeto o recurso, aparece un aviso 
 | Habilidades 1 a 5 | **J / K / L / U / I** | Barra inferior |
 | Habilidades 6 a 8 | **Espacio / O / N** | Barra inferior |
 | Usar una habilidad cargada | Mantener pulsada la tecla al menos **0,35 segundos** y soltar | Pulsar el botón de la barra superior |
-| Consultar una habilidad | Diario de habilidades (X) | Mantener pulsado el botón un segundo, sin usar la habilidad |
+| Consultar una habilidad | Pasa el cursor y haz clic en la descripción para abrir el Diario (X) | Mantén pulsado un segundo y toca la descripción para abrir el Diario |
 | Cambiar de enemigo seleccionado | **E** | **Objetivo** (*Target*) |
 | Reagrupar a tus compañeros | Tecla de acento grave o **Q** con los ajustes predeterminados | **Reagrupar** (*Recall*) |
 | Consultar el mapa | **Z** (también **M**) | Menú **Aventura** |
@@ -83,7 +83,7 @@ En computadora, al acercarte a un personaje, objeto o recurso, aparece un aviso 
 | Pausar / ver controles / volver | **P / G / Esc** | Menú |
 | Ordenar la curación del Ranger | **H** | Botón de curación |
 
-**Combate:** tu personaje puede realizar ataques básicos automáticos. En el teléfono, pulsa la barra inferior para usar una habilidad normal y la superior para usar una cargada. En la computadora, pulsa brevemente la tecla para la normal o mantenla al menos 0,35 segundos y suéltala para la cargada. La preparación termina automáticamente. Cada acción tiene un tiempo de espera antes de reutilizarse. En el teléfono, el botón se llena de abajo hacia arriba y conserva la cuenta atrás. Mantén pulsado un botón un segundo para leer una descripción breve con los iconos de los efectos, sin usar la habilidad. Si mantienes **Objetivo** unos **0,55 segundos**, puedes fijar un enemigo; pulsarlo brevemente cambia de objetivo.
+**Combate:** tu personaje puede realizar ataques básicos automáticos. En el teléfono y en la computadora, pulsa la barra inferior para usar una habilidad normal y la superior para usar una cargada. Si usas el teclado, pulsa brevemente la tecla para la normal o mantenla al menos 0,35 segundos y suéltala para la cargada. La preparación termina automáticamente. Cada acción tiene un tiempo de espera antes de reutilizarse. En ambas barras, el botón se llena de abajo hacia arriba y conserva la cuenta atrás. Mantén pulsado un botón un segundo para leer una descripción breve con los iconos de los efectos, sin usar la habilidad. También puedes pasar el cursor por encima. Pulsa la descripción para abrir el Diario de habilidades y consultar las cifras y el siguiente rango. Si mantienes **Objetivo** unos **0,55 segundos**, puedes fijar un enemigo; pulsarlo brevemente cambia de objetivo.
 
 **Reagrupar (Recall):** pulsa una vez para ordenar a tus compañeros que regresen y permanezcan a la defensiva durante **cinco segundos de juego**. El botón indica que está activo y muestra la cuenta atrás. Pulsa otra vez para cancelar antes; de lo contrario, termina solo al cumplirse los cinco segundos. Tus ataques automáticos o habilidades manuales no lo cancelan. El tiempo no avanza mientras el juego está en pausa, y no puedes asignar nuevas tareas a compañeros durante esos cinco segundos.
 
