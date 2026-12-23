@@ -1620,7 +1620,7 @@
     'Vaulting Shot': 'Disparo acrobático',
     'Maximum leap distance': 'Distancia máxima del salto',
     'Leap duration': 'Duración del salto',
-    'The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow.': 'La flecha anticipa el movimiento del objetivo y atraviesa enemigos en línea recta. El primer impacto inflige todo el daño y cada impacto posterior inflige el 70 % del anterior. Todos perforan las defensas. Los obstáculos detienen la flecha.',
+    'The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. The arrow ignores armor. Obstacles and successful blocks stop it. A blocker takes 25% of the damage for that hit.': 'La flecha anticipa el movimiento del objetivo y atraviesa enemigos en línea recta. El primer impacto inflige todo el daño y cada impacto posterior inflige el 70 % del anterior. La flecha ignora la armadura. Los obstáculos y los bloqueos la detienen. Quien la bloquea recibe el 25 % del daño de ese impacto.',
     'First hit damage': 'Daño del primer impacto',
     'Aim range': 'Alcance al apuntar',
     'Total flight distance': 'Recorrido total',
@@ -12148,10 +12148,10 @@
         (slot === 7 && h.class === 'ranger' && rank
           ? language === 'es'
             ? ' · Toca para atravesar hasta ' + game.piercingArrowTargets(rank) +
-              ' enemigos en línea. Cada impacto conserva el 70 % del daño anterior. Mantén para usar Rompearmaduras. −' +
+              ' enemigos en línea. Cada impacto posterior conserva el 70 % del daño anterior. Un bloqueo detiene la flecha y deja pasar el 25 % del daño de ese impacto. Mantén para usar Rompearmaduras. −' +
               game.armorbreakerSpec(rank).percent + ' % durante ' + game.armorbreakerSpec(rank).duration + ' s.'
             : ' · Tap to pierce up to ' + game.piercingArrowTargets(rank) +
-              ' enemies in line. Each hit retains 70% of the previous damage. Hold for Armorbreaker. −' +
+              ' enemies in line. Each later hit retains 70% damage. A block stops the arrow and lets 25% of that hit through. Hold for Armorbreaker. −' +
               game.armorbreakerSpec(rank).percent + '% armor for ' + game.armorbreakerSpec(rank).duration + ' s.'
           : '') +
         (slot === 3 && h.class === 'ranger' && rank

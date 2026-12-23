@@ -135,9 +135,9 @@ Controlled checks covered all ranks, 20/30/60 Hz travel and drag, slack, multipl
 
 ## Ranger Skill 7 tap — Piercing Arrow
 
-The old arrow stopped after one enemy even with a second directly behind it. Tap now leads a moving target within 480 units, then flies straight up to 750 units from the bow. Solid terrain stops the shaft. Keep 12 s recovery and 1000% ranked Power on the first damaging hit. Every hit penetrates defenses. Each subsequent hit retains 70% of the previous base damage, before individual target modifiers. Ranks 1–2 / 3–4 / 5–6 / 7–8 hit up to 2 / 3 / 4 / 5 different enemies.
+The old arrow stopped after one enemy even with a second directly behind it. Tap now leads a moving target within 480 units, then flies straight up to 750 units from the bow. Solid terrain stops the shaft. Keep 12 s recovery and 1000% ranked Power on the first damaging hit. The arrow ignores armor. Skill Block still applies. Each subsequent hit retains 70% of the previous base damage, before individual target modifiers. Ranks 1–2 / 3–4 / 5–6 / 7–8 hit up to 2 / 3 / 4 / 5 different enemies.
 
-Physical contact order decides damage, including multiple contacts in one update. Selection only sets aim. No repeated hits, homing or dependence on the selected enemy staying alive. Blocked or missed hits spend no damage tier. Preserve protected encounters and defender boundaries. The streak and impact cues diminish along the line, with softer, lower hit sounds. Updated English and Spanish lessons and rank details.
+Physical contact order decides damage, including multiple contacts in one update. Selection only sets aim. No repeated hits, homing or dependence on the selected enemy staying alive. A miss spends no damage tier. A successful block stops the shaft immediately, even when several enemies are crossed in one frame. Preserve protected encounters and defender boundaries. The streak and impact cues diminish along the line, with softer, lower hit sounds. Updated English and Spanish lessons and rank details.
 
 Controlled regression in tests/ranger-piercing-arrow.test.cjs covers all ranks at 20/30/60 Hz and a single long step, overlapping paths, moving aim, cover, range, defense, criticals, charged isolation, Canvas, sound dispatch and bilingual reference. A separate local probe used #975 e2439aa7 armor and rolling HP damage methods with the draft projectile. Rank 3 applied 260, 182 and 127.4 to units with 37, 37 and 32 armor. During integration retain the integrated projectile terrain checks and rolling HP safeguards. Repeat on the complete candidate. Live visuals, sound and device acceptance remain open.
 
@@ -227,9 +227,9 @@ Use one primary treatment per patient including companion Heal. Lingering paymen
 
 Run the Ranger integration check with rolling HP enabled. Inspect the final Journal, instructor, upgrade and Archive in both languages. Keep any future #967 policy review separate until the individual release series finishes.
 
-### Open decision after #992
+### Piercing Arrow and Skill Block · approved 23 December
 
-Piercing Arrow currently counts unblocked hits for both its target cap and damage progression. In a rank 1 probe with a 200-point arrow and three enemies in line, the first blocked and took 50. The next two took 200 and 140. This follows the old block exemption but can damage more enemies than the displayed cap. Confirm the rule with Joel before release and align the bilingual explanation with the decision. No change to that interaction has been approved.
+A successful block prevents 75% of the damage at the current position in the line. The blocker takes 25% and protects everyone behind them. For a 1,000-point shot, a first-position block pays 250. A second-position block pays 175 after the first enemy takes 1,000. Never roll a second block or transfer the remainder. Critical hits retain their existing bypass. Armorbreaker is separate.
 
 ### Local integration evidence
 

@@ -160,7 +160,7 @@
       [
         'Piercing Arrow',
         'Line shot / Armorbreaker',
-        'The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. Every hit pierces defenses. Obstacles stop the arrow.',
+        'The arrow leads a moving target and flies straight through enemies. The first hit deals full damage. Each later hit deals 70% of the previous one. The arrow ignores armor. Obstacles and successful blocks stop it. A blocker takes 25% of the damage for that hit.',
         'Armorbreaker pierces one enemy and reduces its armor for the whole company, including pets. Repeated hits refresh the duration. The reduction never stacks.',
         'Armorbreaker works equally against captains and bosses. It helps attacks that check armor. Piercing Arrow already ignores armor.',
       ],

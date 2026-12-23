@@ -2,7 +2,7 @@
 
 ## 23 December 2026 — Ranger #970 · dev.337 candidate
 
-[Part Three](HERO_SKILLS_PART_THREE_20261219.md) integrates #992 on main. #975 remains canceled. Keep Rogue separate. No merge or publication authorized. Joel approved landing occupants for Rain, Shadow Pin during fatal drain and the three assisted targeting priorities. Resolve the Piercing Arrow block and target cap question before release. Keep #967 deferred until after the rollout.
+[Part Three](HERO_SKILLS_PART_THREE_20261219.md) integrates #992 on main. #975 remains canceled. Keep Rogue separate. No merge or publication authorized. Joel approved landing occupants for Rain, Shadow Pin during fatal drain and the three assisted targeting priorities. A successful block stops Piercing Arrow and the blocker takes 25% of that hit. Keep #967 deferred until after the rollout.
 
 ## 23 December 2026 — Enemy healing and Skill Block playtest · dev.336 published at f48f1422
 

@@ -1379,6 +1379,7 @@
         const blocked = !options?.automaticBasic && !options?.chainIntercept &&
           this.skillBlocks(e, options?.skillShape, { source, criticalExecution: options?.criticalExecution });
         if (blocked && options?.chainContact) options.chainContact.blocked = true;
+        if (blocked && options?.pierceContact) options.pierceContact.blocked = true;
         // A control contact can land without another hit, damage proc or reward.
         if (e.hpTarget === 0) return !blocked;
         // Released projectiles retain their Weaken factor; other hits sample at
@@ -1782,8 +1783,10 @@
           if (!this.rangedSegment(contact, e) || !this.threadEligible(e)) continue;
           f.touched.push(e.id);
           const amount = p.damage * R.heroTactics.ranger.piercingArrow.retained ** f.hits;
+          // A miss can continue. Only a successful Skill Block stops the shaft.
+          const pierceContact = { blocked: false };
           const landed = this.damage(e, amount, 'hero', {
-            piercing: true, pierceOrigin: f.origin, skillShape: 'single', rangedImpact: true,
+            piercing: true, pierceContact, pierceOrigin: f.origin, skillShape: 'single', rangedImpact: true,
             projectileWeakenFactor: p.weakenAtRelease, criticalExecution: p.criticalExecution,
           });
           if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths ||
@@ -1792,9 +1795,10 @@
           this.event('projectileImpact', {
             actor: 'hero', source: 'hero', class: 'ranger', slot: 7, style: 'arrow',
             effect: p.effect, piercing: true, charged: false, landed: !!landed, pierceIndex: f.hits,
+            blocked: pierceContact.blocked,
             target: e.id, x: e.x, y: e.y, directionX: p.dx, directionY: p.dy,
           });
-          if (f.hits >= f.cap) return false;
+          if (pierceContact.blocked || f.hits >= f.cap) return false;
         }
         const end = point(step);
         if (!this.rangedSegment(from, end)) return false;

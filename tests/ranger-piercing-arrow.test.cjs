@@ -104,7 +104,26 @@ g.skillBlocks=e=>e===blocked && ++attempts>0;
 const arrow=shoot(next);
 finish(1/60);
 assert.equal(attempts,1);
-assert.deepEqual(impacts().map(e=>e.target),[next.id]);
+near(blocked.maxHp-g.targetHp(blocked),arrow.damage*.25);
+assert.equal(g.targetHp(next),next.maxHp);
+assert.equal(impacts().length,0);
+for(const dt of [1/60,1]) for(const position of [0,1,2,3,4]) {
+  reset(8);
+  const line=Array.from({length:6},(_,i)=>make('line'+i,60+i*65));
+  let rolls=0;
+  delete g.skillBlocks;
+  g.rollSkillBlock=()=>rolls++===position ? 0 : .99;
+  const shaft=shoot(line[0]);
+  shaft.damage=1000;
+  finish(dt);
+  assert.equal(rolls,position+1);
+  line.forEach((foe,i)=>near(foe.maxHp-g.targetHp(foe),
+    i>position ? 0 : 1000*.7**i*(i===position ? .25 : 1)));
+  const contacts=g.effects.filter(e=>e.type==='projectileImpact');
+  assert.equal(contacts.length,position+1);
+  assert.equal(contacts.at(-1).blocked,true);
+  assert.equal(contacts.at(-1).target,line[position].id);
+}
 reset();
 const runner=make('moving',200);
 g._threadMotion=new WeakMap([[runner,{x:runner.x,y:runner.y-2.5,time:g.s.time,dt:.025}]]);
