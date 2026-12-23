@@ -2744,9 +2744,12 @@
     if (typeof saved?.preset === 'boolean') pixiQuality.preset = saved.preset;
     if (typeof saved?.particles === 'boolean') pixiQuality.particles = saved.particles;
   } catch (_) {}
+  // Both world surfaces use one backing pixel per CSS pixel at full detail.
+  // Camera zoom and the browser's UI density are independent.
+  const worldDensityLimit = 1;
   const pixiMinimumScale = 0.8;
   function pixiScale() {
-    const custom = pixiResolution.selectedRatio(pixiResolutionMaximum);
+    const custom = pixiResolution.selectedRatio(worldDensityLimit);
     return pixiQuality.preset ? Math.min(custom, pixiMinimumScale) : custom;
   }
   function applyPixiQuality() {
@@ -2763,14 +2766,13 @@
   }
   const autoOptimization = PrototypeRuntime.createAutoOptimization();
   let canvasQualityBeforePixi = null;
-  let pixiResolutionMaximum = 1;
   function resolutionStatus() {
     const state = renderResolution.status();
     if (!canvasQualityBeforePixi) return state;
     return {
       ...pixiResolution.status(),
       ratio: canvas.width / Math.max(1, viewport.width),
-      maximum: pixiResolutionMaximum,
+      maximum: worldDensityLimit,
       changes: 0,
     };
   }
@@ -3378,19 +3380,8 @@
         ? Math.max(0.8, Math.min(1, innerWidth / referenceWidth, innerHeight / referenceHeight))
         : 1;
     document.body.style.setProperty?.('--phone-ui-fit', phoneUiFit.toFixed(3));
-    const maximumRatio = optimizationMode
-      ? 1
-      : Math.max(
-          1,
-          Math.min(
-            window.devicePixelRatio || 1,
-            platform.mode === 'phone' ? 1.5 : 2,
-            Math.sqrt(3000000 / (innerWidth * innerHeight)),
-          ),
-        );
-    // Pixi uses the chosen density without consuming Canvas adaptation history.
-    if (canvasQualityBeforePixi) pixiResolutionMaximum = maximumRatio;
-    else renderResolution.configure(maximumRatio);
+    // Preserve Canvas adaptation history while Pixi owns the world.
+    if (!canvasQualityBeforePixi) renderResolution.configure(worldDensityLimit);
     const chosenRatio = canvasQualityBeforePixi ? pixiScale() : renderResolution.ratio;
     // Arena only: hard-cap world pixels without saving a preference.
     const ratio = game?.s?.mode === 'arena' ? Math.min(chosenRatio, 0.5) : chosenRatio;
@@ -7462,9 +7453,11 @@
     const note = rendererFallbackMessage(graphics);
     const density = resolutionStatus().ratio.toFixed(2) + '×';
     const choices = (values) => values.map(([value, label]) => ({ value, label }));
+    // Old Native choices and Pixi Auto now have the same effect as fixed 100%.
+    // Keep the saved choice intact, including lower manual densities.
+    const requested = (pixiSettings ? pixiResolution : renderResolution).preference;
     const resolutions = [
-      ['auto', pixiSettings ? 'Device sharpness' : 'Automatic sharpness'],
-      ...(!pixiSettings ? [['native', 'Maximum sharpness']] : []),
+      ...(!pixiSettings ? [['auto', 'Automatic sharpness']] : []),
       ['100', '100% · Standard'],
       ['80', '80% · Balanced'],
       ...(!pixiSettings || pixiResolution.preference === '60' ? [['60', '60% · Performance']] : []),
@@ -7618,9 +7611,7 @@
           ]),
       performanceSelect(
         'Rendering resolution',
-        pixiSettings && pixiResolution.preference === 'native'
-          ? 'auto'
-          : (pixiSettings ? pixiResolution : renderResolution).preference,
+        requested === 'native' || (pixiSettings && requested === 'auto') ? '100' : requested,
         choices(resolutions),
         (value) => {
           if (pixiSettings) {

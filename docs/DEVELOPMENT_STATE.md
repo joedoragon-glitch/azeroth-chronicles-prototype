@@ -1,6 +1,10 @@
 # Development state
 
-## 22 December 2026 — enemy healing · dev.327 recovery draft
+## 22 December 2026 — 1× world rendering · dev.328 draft
+
+Desktop and phone now share a 1× world ceiling across Canvas and Pixi, including the combat overlay. Lower settings and fallback remain available. No change to camera zoom, saves or effects. Physical device performance and visual acceptance remain open.
+
+## 22 December 2026 — enemy healing · dev.327 merged in #986
 
 Only the #981 delta from 5359b4db to a7b35f07 was recovered on published #985. #975 remains canceled. Joel confirmed 400 units for single-target casts and approach by ordinary ranged healers and ranged Ringleaders. Only ranged Ringleaders also have an independent 400-unit area treatment. Captain and boss casters retain their own 350-unit rules. Follow #976 and [combat conditions](COMBAT_CONDITIONS_V09.md). Keep rolling HP, outgoing Weaken, incoming Wither, Concussion, separate Dizzy clocks and v4 cleanup. Natural encounter balance and device acceptance remain open. No merge or publication approval for healing.
 
@@ -402,8 +406,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.327 -->
-**Current code/build version:** `0.9.1+snapshot.dev.327` — Enemy healing draft.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.328 -->
+**Current code/build version:** `0.9.1+snapshot.dev.328` — 1× world rendering draft.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -429,9 +433,9 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.327 draft** | #981 recovery on #985. |
-| Build/cache version | **`0.9.1+snapshot.dev.327`** — unpublished | Enemy healing. |
-| Focused automation | **Per revision** | Consult the recovery PR. Earlier combined checks do not validate this tree. |
+| Source | **dev.328 draft** | World density on #986 at `544ba78d`. |
+| Build/cache version | **`0.9.1+snapshot.dev.328`** — unpublished | Shared 1× world ceiling. |
+| Focused automation | **Per revision** | Consult the world density PR for this revision. |
 | GitHub Pages publication | **dev.326** | #985 including #971 at `642bcb8a`. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
