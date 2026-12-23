@@ -2,7 +2,7 @@
 
 ## 23 December 2026 — Combat feedback · #989 · dev.347 published
 
-Reconciled with dev.346, including Ranger training, combat routing and hero movement. Ordinary allied health recovery uses a segmented ring and three rising crosses. Enemy reset arrivals settle into dust. Both share the Canvas and Pixi combat overlay and preserve timing and reduced motion.
+Reconciled with dev.346, including Ranger training, combat routing and hero movement. Ordinary allied health recovery uses a segmented ring and three rising crosses. Enemy reset arrivals settle into dust. Both share the Canvas and Pixi combat overlay and preserve timing and reduced motion. [Published #989](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51459859710).
 
 [Creature healing in #989](RANGER_SUPPORT_FEEDBACK_20261020.md) now uses the approved skill animation on the patient for the active treatment. A brief glow and one localized skill name identify the caster. Charmed ranged healers use their original species artwork with the existing allied rules. This supersedes the connecting line and the proposed creature crosses and badges. Preserve Ranger treatment, mana, text-only blocks and existing status icons. The [five approved combat effects](../tools/combat-feedback/README.md) now use the existing cue and contact paths. Critical release stays on the attacker. Charge interruption follows the interrupted actor. Soldier basic sword contact, Archer arrow splinters and Pocket Keeper water contact replace ordinary flashes. Preserve Water Jet and Ranger skill impacts. Critical impacts stay deferred.
 
@@ -10,7 +10,7 @@ The shared Heal fixture now checks one active treatment per patient and the Sold
 
 ## 23 December 2026 — Hero movement · dev.346 published
 
-The owner retired automatic map walking. Navigate, the Captain’s route and witness directions are guides only. Ground movement starts on release after 350 ms on touch or primary mouse. Right-click is a ground shortcut. Existing disabled mouse settings still issue companion Heal. The hero keeps one route across ticks and checks each step. Planning stops after 90 slices, with at most one retry on a stalled step. Saves omit the command. The map still computes its initial preview synchronously. Physical-device performance and control acceptance remain open. The combined release preserves the Ranger controls and training from #999. Further companion AI, enemy navigation and loading optimizations are deferred.
+The owner retired automatic map walking. Navigate, the Captain’s route and witness directions are guides only. Ground movement starts on release after 350 ms on touch or primary mouse. Right-click is a ground shortcut. Existing disabled mouse settings still issue companion Heal. The hero keeps one route across ticks and checks each step. Planning stops after 90 slices, with at most one retry on a stalled step. Saves omit the command. The map still computes its initial preview synchronously. Physical-device performance and control acceptance remain open. The combined release preserves the Ranger controls and training from #999. Further companion AI, enemy navigation and loading optimizations are deferred. [Published #1000 and #1001](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51449284640).
 
 ## 23 December 2026 — Dark Crown combat routing · dev.345 merged, included in dev.346
 
@@ -18,7 +18,7 @@ The owner retired automatic map walking. Navigate, the Captain’s route and wit
 
 ## 23 December 2026 — #999 Ranger playtest · dev.344 published
 
-The Ranger has five normal and five charged buttons plus Companion Rally. Each ability has its own Journal entry, price and level. Columns control placement only. Silver Thread and Hawk Interception start learned. In rescue order, the following instructors offer individual lessons and raise the training ceiling for learned skills.
+The Ranger has five normal and five charged buttons plus Companion Rally. Each ability has its own Journal entry, price and level. Columns control placement only. Silver Thread and Hawk Interception start learned. In rescue order, the following instructors offer individual lessons and raise the training ceiling for learned skills. [Published #999 after the offline fingerprint correction at `5b153c43`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51447580057).
 
 | Instructor | New abilities | Ceiling | Equipment partner |
 | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ Arena training was free. Direct v2 imports never paid for the v4 lesson. For old
 
 ## 23 December 2026 — Regional atmosphere and terrain · dev.343 published
 
-[PR #997](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/997) implements [Greenwood C and the five regional treatments](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) in Canvas and Pixi. Combat feedback #989 stays separate. Joel authorized merge and publication after the second artistic pass. The Pages workflow succeeded for `5e54006d`. Physical device feedback follows publication.
+[PR #997](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/997) implements [Greenwood C and the five regional treatments](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) in Canvas and Pixi. Combat feedback #989 stays separate. Joel authorized merge and publication after the second artistic pass. The Pages workflow succeeded for `5e54006d`. Physical device feedback follows publication. [Published #997](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51368101788).
 
 The earlier dry-channel assumption is superseded. The long Frontier ravine carries a river. Its collision geometry and two crossings stay unchanged. Preserve the Greenwood river crests and quiet mill pond, Marches daytime palette, highland current and local Crown lava light. The regional handoff supersedes earlier previews.
 
@@ -53,29 +53,29 @@ Local checks include 39 passes, 16 aligned Greenwood frames, five regions sample
 
 ## 23 December 2026 — Phone skill sizing · dev.342 published (#998)
 
-Use the approved two-bar phone preview as the sizing reference. Both rows have eight fixed slots in skill order. Each button is 52 × 46 CSS pixels when space permits. Narrow screens compress columns without reflowing on unlock. Ready charged buttons retain gold and the accessible form name without a redundant subtitle. Timers and preparation feedback remain. Desktop layout, controls and English labels are unchanged. Both layouts use the approved Spanish labels, including MERMA, ANULA, PEGAJ. and the Mage’s CHORRO / RIADA while Waterball is active. This supersedes the interleaved layout in #996.
+Use the approved two-bar phone preview as the sizing reference. At dev.342 both rows had eight fixed slots in skill order. The Ranger changed to five per row in #999. Each button is 52 × 46 CSS pixels when space permits. Narrow screens compress columns without reflowing on unlock. Ready charged buttons retain gold and the accessible form name without a redundant subtitle. Timers and preparation feedback remain. Desktop layout, controls and English labels are unchanged. Both layouts use the approved Spanish labels, including MERMA, ANULA, PEGAJ. and the Mage’s CHORRO / RIADA while Waterball is active. This supersedes the interleaved layout in #996. [Published #998](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51320405476).
 
 ## 23 December 2026 — Fixed phone skill positions · dev.341 published (#996)
 
-The phone reserves eight invisible column positions regardless of learned ranks. Restore the horizontal centres of the original first four landscape buttons and first two portrait buttons. Later skills fill gaps without shifting the two rows. Both handed layouts keep normal below charged. Desktop continues to size by learned slots. Run `tests/phone-split-skill-bars-browser.test.cjs` for sequential and sparse unlocks. Device acceptance and publication are separate.
+At dev.341 the phone reserved eight invisible column positions regardless of learned ranks. Restore the horizontal centres of the original first four landscape buttons and first two portrait buttons. Later skills fill gaps without shifting the two rows. Both handed layouts keep normal below charged. Desktop continues to size by learned slots. Run `tests/phone-split-skill-bars-browser.test.cjs` for sequential and sparse unlocks. Device acceptance and publication are separate. [Published #996](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51311933711).
 
 ## 23 December 2026 — Winter Estate Pixi fallback · dev.340
 
-Greenwood garden beds and paths belong to the ground pass. Keep their prop data available to drawEstateGround and exclude only those two garden types from Pixi actor collection during preparation and play. Other actors still use the normal missing-art guard. See [#841](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-7988615109) and run `node tests/pixi-estate-ground.test.cjs`. Physical phone acceptance remains open.
+Greenwood garden beds and paths belong to the ground pass. Keep their prop data available to drawEstateGround and exclude only those two garden types from Pixi actor collection during preparation and play. Other actors still use the normal missing-art guard. See [#841](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-7988615109) and run `node tests/pixi-estate-ground.test.cjs`. Physical phone acceptance remains open. [Published #994 and #995](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51309458539).
 
 ## 23 December 2026 — Skill bars on desktop and phone · #993 · dev.339
 
-Joel approved two rows on both layouts, tactical labels in English and Spanish, numerical recovery with bottom-up fill and short descriptions with inline condition icons. Click or tap the lower row for Normal and the upper row for Charged. Hold for one second or hover with a mouse to inspect. Select the text to open the matching [Skill Journal entry](SKILL_QUEUE_FORMS_DEV139.md). Preserve the eight remappable keyboard gestures, #970 combat rules and v4 saves. Merge and publication authorized after checks. Physical-device acceptance remains open.
+Joel approved two rows on both layouts, tactical labels in English and Spanish, numerical recovery with bottom-up fill and short descriptions with inline condition icons. Click or tap the lower row for Normal and the upper row for Charged. Hold for one second or hover with a mouse to inspect. Select the text to open the matching [Skill Journal entry](SKILL_QUEUE_FORMS_DEV139.md). Preserve the eight remappable keyboard gestures, #970 combat rules and v4 saves. Physical-device acceptance remains open. [Published #993](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51306590780).
 
 ## 23 December 2026 — Ranger #970 · dev.338 published
 
-**#970 · 23 December 2026.** A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. See the [shared combat rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992). Radiant Cross resolves each of four arms independently on each pulse.
+**#970 · 23 December 2026.** A block stops a straight attack or charge at the blocker. In a cone or circle, it protects only the blocker. See the [shared combat rules](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992). Radiant Cross resolves each of four arms independently on each pulse. [Published #970](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51299551351).
 
 **Tactical withdrawal · #970.** Escape and movement toward nearby or distant allies use ordinary movement speed with the same burst and recovery as pursuit. A fresh burst grants 1.5× speed for 1.2 seconds. Changing routes or switching between pursuit and withdrawal never grants a second burst. Slow or Dizzy halves speed once, including during a burst. Preserve mounted and nighttime bonuses, the separate withdrawal damage protection and the call-for-help exception.
 
 **Paladin basic block · #970.** Basic block is an independent additional effect of Fortitude. Existing HP and armor growth and their inheritance remain unchanged. Basic block starts at 20% at level 1 and increases by one percentage point per level gained. Only noncritical enemy melee and ranged basics qualify. A successful block prevents 75% of remaining damage and linked effects. Keep armor effectiveness and Skill Block separate. Shared Training passes 20% per rank of the full chance, including the base, only to Soldiers, melee pets and lawful Charmed melee allies. Current and fallen Paladin knowledge uses the current hero level. This grants no block to a successor hero. Skill Block chances stay unchanged.
 
-[Part Three](HERO_SKILLS_PART_THREE_20261219.md) integrates #991 at 232a72c0 on main. #975 remains canceled. Keep Rogue separate. #970 published at 53a6d8a0. Joel approved landing occupants for Rain, Shadow Pin during fatal drain and the three assisted targeting priorities. A successful block stops Piercing Arrow and the blocker takes 25% of that hit. Keep #967 deferred until after the rollout.
+[Part Three](HERO_SKILLS_PART_THREE_20261219.md) integrates #991 at 232a72c0 on main. #975 remains canceled. Keep Rogue separate. #970 published at 53a6d8a0. Joel approved landing occupants for Rain, Shadow Pin during fatal drain and the three assisted targeting priorities. A successful block stops Piercing Arrow and the blocker takes 25% of that hit.
 
 ## 23 December 2026 — Combat feedback · dev.337
 
@@ -117,7 +117,7 @@ The earlier audit covered 549 spreadsheet rows. Local checks cover native leader
 
 #972 builds on published #969 at `20293357`. Keep the [three approved recordings](../tools/audio/title-town-revisions.json) together. *The Unfinished Road* returns with the title screen. Calm outdoor Millhaven uses the day and night arrangements before liberation. Ordinary town crossings fade over 3.2 seconds. Preserve combat priority, the estate approach, phase continuity outside town, the original synth fallback and existing volume preferences. See the [playback rules](AUDIO_PLAYBACK.md). No gameplay or v4 save change.
 
-Local Chromium covered title playback, New Game, Adventure, Settings, return to title, Continue and Greenwood travel through combat and dawn. The audio package contains 149 recordings. #975 remains canceled. Keep #967 deferred until the individual rollout finishes.
+Local Chromium covered title playback, New Game, Adventure, Settings, return to title, Continue and Greenwood travel through combat and dawn. The audio package contains 149 recordings. #975 remains canceled.
 
 ### Combat effects and sound · dev.328 published through #969 at `20293357`
 
@@ -139,7 +139,7 @@ In #951 leadership scales the full post-shot recovery.
 
 Preserve the Highlands blank-texture guard and Canvas fallback, completed saves and the current healer rules. See [regional scope and prior evidence](PR971_REGIONAL_CHECKS.md). No further optimization or gameplay redesign. See [#971 deployment](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51224777249) for release status.
 
-#963 closed as superseded. Leave #967 until the individual releases originally listed in canceled #975 are complete.
+#963 closed as superseded. The individual rollout concluded with #970. [#967](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/967) owns the documentation policy.
 
 ### Published combat accuracy foundation
 
@@ -200,7 +200,7 @@ The sections below record prior builds. Preserve their evidence and still-applic
 
 ## dev.316 regional map and controls · 19 December 2026 · published
 
-The owner rejected the dev.309 Greenwood map during phone play. The same atlas serves all five regions. The update changes the presentation and discovery filtering, removes the leftover Confirm F button and separates town objectives from NPC labels. It retains the existing navigation, patrol witness, journey orders and v4 state. See [map behavior and reproduction](NPE_ONBOARDING_20261214.md). Owner visual acceptance and physical-device checks remain open. The update also addresses [missed floating joystick starts](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) on open ground near controls and during overlapping touches. Quick enemy taps now lock without approach. Ground travel and enemy approach require a 350 ms hold and release. [#962](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/962) merged at `a25e46b08c8c5738e8ac9335c31e02dd75956d16`. Public build.txt, build metadata, service worker, phone entry, touch input and app verified. Physical iPhone playtest pending. The older Mage beam fixture still fails during setup on both sides of the hold change. Recall and Interact can miss secondary touches during steering. Separate branches #957 and #961 are excluded.
+The owner rejected the dev.309 Greenwood map during phone play. The same atlas serves all five regions. The update changes the presentation and discovery filtering, removes the leftover Confirm F button and separates town objectives from NPC labels. It retains the existing navigation, patrol witness, journey orders and v4 state. See [map behavior and reproduction](NPE_ONBOARDING_20261214.md). Owner visual acceptance and physical-device checks remain open. The update also addresses [missed floating joystick starts](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) on open ground near controls and during overlapping touches. Quick enemy taps now lock without approach. Ground travel and enemy approach require a 350 ms hold and release. [#962](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/962) merged at `a25e46b08c8c5738e8ac9335c31e02dd75956d16`. [Focused validation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50524155710) and [Pages deployment](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50525011251) succeeded. Public build.txt, build metadata, service worker (`release-a25e46b08c8c`), phone entry, touch input and app verified. Physical iPhone playtest pending. The older Mage beam fixture still fails during setup on both sides of the hold change. Recall and Interact can miss secondary touches during steering. Separate branches #957 and #961 are excluded.
 
 ## dev.309 published · 19 December 2026
 

@@ -169,7 +169,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Hero Skill1 Companion Dependencies 20261024](HERO_SKILL1_COMPANION_DEPENDENCIES_20261024.md) — *Dated record.* Describes hero skill1 companion dependencies decisions, constraints or engineering observations from its original development checkpoint.
 - [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) — *Merged #934.* Records the first round of hero balance decisions and checks.
 - [Combat conditions](COMBAT_CONDITIONS_V09.md) — Keep the #992 block and healing rules alongside Ranger Part Three.
-- **[Part Three handoff](HERO_SKILLS_PART_THREE_20261219.md)** — Standalone #970 covers Ranger, bilingual lessons and interactions with current combat rules.
+- **[Part Three handoff](HERO_SKILLS_PART_THREE_20261219.md)** — Published #970 Ranger design and bilingual lessons. See [#999](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/999) for subsequent changes to controls, automation and training.
 - [Hero Skill1 Final Balance Spec 20261024](HERO_SKILL1_FINAL_BALANCE_SPEC_20261024.md) — *Dated record.* Describes hero skill1 final balance spec decisions, constraints or engineering observations from its original development checkpoint.
 - [Hero Skill1 Self Taught Combat Design 20261024](HERO_SKILL1_SELF_TAUGHT_COMBAT_DESIGN_20261024.md) — *Dated record.* Specifies intended hero skill1 self taught combat design behavior or boundaries, subject to later decisions.
 - [Hero Skills Consolidation 20261015](HERO_SKILLS_CONSOLIDATION_20261015.md) — *Dated record.* Describes hero skills consolidation decisions, constraints or engineering observations from its original development checkpoint.

@@ -108,7 +108,7 @@ npm run dev
 
 Open **http://127.0.0.1:8080/** for desktop or **http://127.0.0.1:8080/phone.html** for phone presentation. No third-party packages are required at runtime; npm installs development tools.
 
-For a scoped change, run the **affected focused tests** and relevant build check rather than defaulting to a full browser matrix. For example:
+For a scoped change, run the smallest relevant local checks and reuse valid results. Follow the [testing and obsolete-test policy](docs/MECHANIC_DEVELOPMENT.md#4-test-what-changed-and-protect-existing-behavior). When the change affects packaging, check the offline build locally.
 
 ```sh
 node scripts/build.cjs --check --site
