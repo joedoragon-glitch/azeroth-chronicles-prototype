@@ -1,5 +1,9 @@
 # Development state
 
+## 23 December 2026 — Winter Estate Pixi fallback · dev.340
+
+Greenwood garden beds and paths belong to the ground pass. Keep their prop data available to drawEstateGround and exclude only those two garden types from Pixi actor collection during preparation and play. Other actors still use the normal missing-art guard. See [#841](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-7988615109) and run `node tests/pixi-estate-ground.test.cjs`. Physical phone acceptance remains open.
+
 ## 23 December 2026 — Skill bars on desktop and phone · #993 · dev.339
 
 Joel approved two rows on both layouts, tactical labels in English and Spanish, numerical recovery with bottom-up fill and short descriptions with inline condition icons. Click or tap the lower row for Normal and the upper row for Charged. Hold for one second or hover with a mouse to inspect. Select the text to open the matching [Skill Journal entry](SKILL_QUEUE_FORMS_DEV139.md). Preserve the eight remappable keyboard gestures, #970 combat rules and v4 saves. Merge and publication authorized after checks. Physical-device acceptance remains open.
@@ -462,8 +466,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.339 -->
-**Current code/build version:** `0.9.1+snapshot.dev.339` — desktop and phone skill bars on merged #970.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.340 -->
+**Current code/build version:** `0.9.1+snapshot.dev.340` — Winter Estate Pixi ground rendering.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -489,9 +493,9 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.339 candidate** | #993 on #970 at 53a6d8a0. |
-| Build/cache version | **`0.9.1+snapshot.dev.339`** | Compact desktop and phone skill bars with journal access. |
-| Focused automation | **Per revision** | See #993 for local evidence. Gameplay CI is manual. |
+| Source | **dev.340 candidate** | Winter Estate fix on #993 at a73730c7. |
+| Build/cache version | **`0.9.1+snapshot.dev.340`** | Winter Estate ground and actor separation. |
+| Focused automation | **Per revision** | See the Winter Estate PR for local evidence. Gameplay CI is manual. |
 | GitHub Pages publication | **dev.338** | #970 at `53a6d8a0` published on Pages. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
