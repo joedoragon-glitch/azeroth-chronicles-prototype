@@ -10,11 +10,13 @@ Draft only. Six normal and six charged buttons occupy six columns for the Ranger
 - Lyss teaches Repelling Shot / Armorbreaker (7).
 - Tovan teaches The Last Lesson / Countermand (8).
 
-Keep native combat IDs and cooldowns. The normal form of 4 trains with charged 6, normal 6 with charged 7. Charged 4 is the squad command. Use skillFormRank for combat and skillLesson for Journal navigation. Existing v4 saves retain prior Shadow Step and Repelling Shot ranks as minimums via priorRangerRanks. Further training uses the new pairs. Retaining a prior normal skill does not unlock its new charged partner. Lesson prices and caps are unchanged.
+Keep native combat IDs and cooldowns. The normal form of 4 trains with charged 6, normal 6 with charged 7. Charged 4 is the squad command. Use skillFormRank for combat and skillLesson for Journal navigation. Existing v4 saves retain prior Shadow Step and Repelling Shot ranks as minimums via priorRangerRanks. Further training uses the new pairs. Retaining a prior normal skill does not unlock its new charged partner. Rally costs 80 crowns to learn and 30 times the current rank to upgrade, for 920 crowns through rank 8. Other lesson prices and instructor caps are unchanged.
 
 Bow I–IV gives basic shots up to 10/15/20/25% extra damage against wounded enemies. Bow II–IV adds a 20% chance while ready to fire Piercing Arrow at rank 1/4/8. Armor I–IV triggers Arrow Rain at rank 1/3/5/8 on Recall in combat or with three engaged enemies within 150 units. Proximity counts eligible enemies in any direction. Recall needs one eligible engaged enemy in the current rain radius (370–440 units). Both triggers share a cooldown. These numbers are experimental.
 
-Keep v4 slot IDs. The old rank in slot 5 stays stored and dormant. Instructors skip that slot and still train Armorbreaker in slot 7. The two triggered attacks reuse their old cooldown fields. Before adoption, decide on compensation for the dormant slot 5 investment and review balance and physical phone layout.
+Keep v4 slot IDs. The old rank in slot 5 stays stored and dormant. Instructors skip that slot and still train Armorbreaker in slot 7. The two triggered attacks reuse their old cooldown fields. On restore, refund the retired lesson once per Ranger save. Both abilities shared one purchase. The historical price is 400 crowns plus 80 times each prior rank, up to 2,640 crowns. The save retains the old rank and stores the unpaid balance in rangerRefundDue. Zero means paid. If gold would exceed the v4 limit, settle the rest as spending creates room. Refunds do not count as earned gold.
+
+Arena training was free. Direct v2 imports never paid for the v4 lesson. For older v4 saves already converted from v2, rank 1 was granted and there is no purchase history, so only ranks above 1 are valued as upgrades. Review balance and physical phone layout before adoption.
 
 
 ## 23 December 2026 — Phone skill sizing · dev.342 candidate

@@ -172,9 +172,11 @@ for (const [i,radius] of [370,390,410,440].entries()) {
   buy('Learn Shadow Pin');
   visit('mire',['Field Treatment','Companion Rally']);
   const starting=h.gold;
-  buy('Learn Companion Rally');
-  buy('Train Companion Rally');
-  assert.equal(starting-h.gold,220);
+  select('Learn Companion Rally · 80 crowns');
+  select('Learn Companion Rally · 80 crowns');
+  select('Train Companion Rally · 30 crowns');
+  select('Train Companion Rally · 30 crowns');
+  assert.equal(starting-h.gold,110);
   assert.equal(h.skills[2],0);
   assert.equal(g.skillFormRank(4,true),2);
   assert.equal(g.skillFormRank(4,false),0);
@@ -203,7 +205,9 @@ for (const [i,radius] of [370,390,410,440].entries()) {
   assert.equal(g.skillFormRank(6,true),1);
   visit('citadel',['The Last Lesson']);
   buy('Learn The Last Lesson');
+  const remaining=h.gold;
   while(h.skills[3]<8) buy('Train Companion Rally');
+  assert.equal(remaining-h.gold,810);
   assert.equal(h.skills[2],1);
   assert.equal(g.skillFormRank(4,false),1);
   const restored=Campaign.restore(g.snapshot());
@@ -229,4 +233,55 @@ for (const [i,radius] of [370,390,410,440].entries()) {
   assert.equal(again.skillFormRank(4,false),3);
   assert.equal(again.hero.skills[4],2);
 }
-console.log('Ranger gear, instructor, Journal, save and combat checks passed');
+// Historical v4 training cost is credited for the pair only once.
+{
+  const old=scene(0,0).g.snapshot();
+  old.hero.gold=1000;
+  const amounts=[0,400,480,640,880,1200,1600,2080,2640];
+  for(const [rank,refund] of amounts.entries()) {
+    old.hero.skills[4]=rank;
+    const paid=Campaign.restore(old);
+    assert.equal(paid.hero.gold,1000+refund);
+    assert.equal(paid.hero.skills[4],rank);
+    assert.equal(paid.s.statistics.goldEarned,old.statistics.goldEarned);
+    assert.equal(old.hero.gold,1000);
+    assert.equal(old.hero.rangerRefundDue,undefined);
+    assert.equal(Campaign.restore(paid.snapshot()).hero.gold,1000+refund);
+  }
+  assert.throws(()=>Campaign.restore({...old,hero:{...old.hero,rangerRefundDue:2641}}));
+  const capped=Campaign.restore({...old,hero:{...old.hero,gold:1e9-100}});
+  assert.equal(capped.hero.gold,1e9);
+  const reload=Campaign.restore(capped.snapshot());
+  assert.equal(reload.hero.rangerRefundDue,2540);
+  assert.ok(reload.spend(3000));
+  assert.equal(reload.hero.rangerRefundDue,0);
+  assert.equal(Campaign.restore(reload.snapshot()).hero.gold,1e9-460);
+  const imported=Campaign.migrate({version:2,player:{heroClass:'ranger',gold:321}});
+  assert.equal(Campaign.restore(imported.snapshot()).hero.gold,321);
+  const storageApi=require('../src/prototype/persistence.js');
+  const db=new Map([[storageApi.saveKey('normal'),JSON.stringify(old)]]);
+  const storage={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)};
+  const store=storageApi.create({storage,Campaign});
+  const loaded=store.load('normal');
+  assert.equal(loaded.hero.gold,3640);
+  assert.ok(store.save(loaded,{}));
+  assert.equal(store.load('normal').hero.gold,3640);
+  const backup=storageApi.prepareExternalExport(loaded,Campaign);
+  assert.equal(Campaign.restore(JSON.parse(backup.text)).hero.gold,3640);
+}
+{
+  const arena=new Campaign('arena','ranger');
+  const before=arena.hero.gold;
+  assert.ok(arena.learn(4,'mire'));
+  arena.hero.skills[4]=8;
+  assert.equal(Campaign.restore(arena.snapshot()).hero.gold,before);
+  Campaign.enableRoguePlaytest();
+  for(const cls of ['paladin','mage','rogue']) {
+    const g=new Campaign('normal',cls);
+    assert.equal(g.skillTrainingCost(4,0),160);
+    assert.equal(g.skillTrainingCost(4,7),420);
+    g.hero.skills[4]=8;
+    assert.equal(Campaign.restore(g.snapshot()).hero.gold,g.hero.gold);
+  }
+}
+console.log('Ranger gear, training, refund, Journal, save and combat checks passed');

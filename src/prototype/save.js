@@ -569,6 +569,17 @@
           if (!Array.isArray(prior) || prior.length !== 2 ||
               prior.some(r => !Number.isInteger(r) || r < 0 || r > 8))
             throw Error('Invalid prior Ranger ranks');
+          // One retired lesson bought both Heartseeker and Arrow Rain. Freeze the
+          // historical price here so later balance changes cannot alter refunds.
+          const rank = s.hero.skills[4];
+          const cost = !rank || s.mode === 'arena' ? 0 :
+            (Array.isArray(s.legacyInventory) ? 0 : 400) + 40 * rank * (rank - 1);
+          // V2 imports were given at least rank 1. Only count later upgrades
+          // in existing converted saves. Zero is the durable paid marker.
+          if (s.hero.rangerRefundDue === undefined && cost) s.hero.rangerRefundDue = cost;
+          const due = s.hero.rangerRefundDue;
+          if (due !== undefined && (!Number.isInteger(due) || due < 0 || due > cost))
+            throw Error('Invalid Ranger training refund');
         }
         if (s.hero.rogueEndureUsed !== undefined && typeof s.hero.rogueEndureUsed !== 'boolean')
           throw Error('Invalid Rogue Endure state');
@@ -1742,6 +1753,7 @@
         if (c.s.phase === 'awakening') c.activatePending();
         c.syncTreasuryRecovery(c.zone());
         c.advanceResourceExpeditions();
+        c.settleRangerRefund();
         return c;
       }
       repairLegacyRescues() {
@@ -1788,7 +1800,10 @@
           if (Number.isFinite(p[b]) && p[b] >= 0) h[a] = p[b];
         h.xp = clamp(p.xp || 0, 0, 120 * h.level - 1);
         h.skills = Array.from({ length: 8 }, (_, i) => clamp(p.spellLevels?.[i + 1] || 1, 1, 8));
-        if (h.class === 'ranger') h.priorRangerRanks = [h.skills[3], h.skills[5]];
+        if (h.class === 'ranger') {
+          h.priorRangerRanks = [h.skills[3], h.skills[5]];
+          h.rangerRefundDue = 0; // Direct v2 imports never purchased the retired v4 lesson.
+        }
         h.talents = (old.talents || [0, 0, 0, 0]).map((v, i) => clamp(v, 0, talentMaxRanks[i]));
         h.talentPoints = p.talentPoints || 0;
         {
