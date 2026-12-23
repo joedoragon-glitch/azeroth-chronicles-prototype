@@ -81,7 +81,9 @@ En computadora, al acercarte a un personaje, objeto o recurso, aparece un aviso 
 | Consultar el mapa | **Z** (también **M**) | Menú **Aventura** |
 | Talentos / lista de habilidades | **C / X** | Menú **Aventura** |
 | Pausar / ver controles / volver | **P / G / Esc** | Menú |
-| Ordenar la curación del Ranger | **H** | Botón de curación |
+| Pedir una cura a un compañero | **H** | Automática |
+
+**Explorador.** Tienes cinco botones por fila. Cuando Sela te enseñe Arenga, pulsa el botón para usarla o mantenlo pulsado 0,35 segundos para reagrupar a tus compañeros, incluso durante la recarga de Arenga. Pulsa otra vez para cancelar Reagrupar. La tecla de Reagrupar funciona igual. Cura de campaña y Descarga de flechas se activan automáticamente una vez aprendidas. Puedes entrenar cada habilidad por separado hasta el nivel 6. Al mejorar el arco o la armadura, visita al instructor de la región para recibir las lecciones incluidas en el precio.
 
 **Combate:** tu personaje puede realizar ataques básicos automáticos. En el teléfono y en la computadora, pulsa la barra inferior para usar una habilidad normal y la superior para usar una cargada. Si usas el teclado, pulsa brevemente la tecla para la normal o mantenla al menos 0,35 segundos y suéltala para la cargada. La preparación termina automáticamente. Cada acción tiene un tiempo de espera antes de reutilizarse. En ambas barras, el botón se llena de abajo hacia arriba y conserva la cuenta atrás. Mantén pulsado un botón un segundo para leer una descripción breve con los iconos de los efectos, sin usar la habilidad. También puedes pasar el cursor por encima. Pulsa la descripción para abrir el Diario de habilidades y consultar las cifras y el siguiente rango. Si mantienes **Objetivo** unos **0,55 segundos**, puedes fijar un enemigo; pulsarlo brevemente cambia de objetivo.
 
