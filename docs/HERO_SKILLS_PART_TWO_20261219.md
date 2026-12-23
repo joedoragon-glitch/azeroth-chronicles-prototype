@@ -5,7 +5,7 @@ Joel authorized a separate draft on 19 December 2026. This updates the earlier i
 
 ## 22 December 2026 — integration handoff
 
-Continue on draft #957. Base the review on #965 at `9ca49f58`. [Current decisions](DECISIONS.md) supersede the earlier projectile and Slow rules. Earth Surge and Arcane Compression never apply Dizzy. Preserve Waterball's per-hit Dizzy and the three uncapped Wither skills. Keep the shared rolling HP, healing, control, queue and v4 save behavior. Review #965 first. Check the actual main branch after #965 lands before retargeting #957. Do not merge into the foundation branch or publish.
+Continue on draft #957. Prepare #957 alone from main `eff70131`, including public Developer Mode and independent saves. #965 is already present. #975 is canceled. [Current decisions](DECISIONS.md) supersede the earlier projectile and Slow rules. Earth Surge and Arcane Compression never apply Dizzy. Preserve Waterball's per-hit Dizzy and the three uncapped Wither skills. Keep the shared rolling HP, healing, control, queue and v4 save behavior. Follow the [prototype release policy](../AGENTS.md). Await explicit merge approval.
 
 ## Mage Skill 3 decision · 19 December 2026
 
@@ -65,7 +65,7 @@ Base Dizzy rises from 1.5 to 2.2 seconds in 0.1-second steps. The Journal includ
 
 Implementation choices for playtest. The working names are Razor Current and Abyssal Torrent. Waterball rank sets Dizzy duration. Critical Waterball extends duration through the ward rule. Damage and Concussion cannot break preparation inside the sphere. Concussion still restrains movement and release, Silence still pauses preparation and death ends protection. The sphere expires on zone change and is absent from saves.
 
-Evidence. Run node tests/mage-waterball.test.cjs for all ranks, independent casts, expiry, critical duration, redirection and stack cap. Controlled production shell with 20 ms frames, rank 8, Vale (300,350), Skill Block seed 12384. Tap N without enemies, move right and back, then hold O for 400 ms against the Skill 7 pack above. Inject 2,000 damage during preparation. The charged jet completes with one stack on the first enemy, three on the second and no damage behind it. Checked a native Canvas composition. Device, live Pixi and campaign acceptance remain open. Keep #961 separate. No merge or publication.
+Evidence. Run node tests/mage-waterball.test.cjs for all ranks, independent casts, expiry, critical duration, redirection and stack cap. Controlled production shell with 20 ms frames, rank 8, Vale (300,350), Skill Block seed 12384. Tap N without enemies, move right and back, then hold O for 400 ms against the Skill 7 pack above. Inject 2,000 damage during preparation. The charged jet completes with one stack on the first enemy, three on the second and no damage behind it. Checked a native Canvas composition. Device, live Pixi and campaign acceptance remain open. The #961 changes shipped through #965. No merge or publication.
 
 ## 19 December 2026 — Uncapped Wither (#957)
 
@@ -73,18 +73,18 @@ Joel removed flat Wither damage caps from Sour Note, Rotten Chorus and Arcane Co
 
 On a 10,000 HP field enemy without random blocks, the native test measured 300/500 periodic damage for Sour Note at ranks 1/8 and 500/800 for both charged skills, excluding Arcane Compression's direct hit. A blocked Mage hit applied neither condition. The separate Rogue rank sweep stops at Skill 1 on both the parent and candidate. It does not establish a Wither regression. No earned campaign or device validation.
 
-## Original review scope
+## Original review scope (historical)
 
 Continue collaborative gameplay review, one interaction at a time. The numerical pass already exists. Skill 3 was reviewed against ordinary enemies, a captain and Thornfang. Keep the coverage for existing preparations, newly selected actions, basic attacks and field boundaries. Distinguish observed behavior from design proposals before changing balance.
 
 - The charged field records the cast position and zone. The current rules give radius 165 plus 10 per upgrade, duration 2 seconds plus 0.3 per upgrade before critical effects, and a shared 0.75 second friendly timer. Trace actual consumers in addition to reading the configuration.
-- Preserve selected eligible caster priority, nearest eligible fallback without lock transfer, no wasted cooldown when none qualifies, actual projectile contact and matching action identity. Retain boss and captain suppression of only the interrupted plan. No general individual enemy cooldowns. Keep Thornfang's 0.9 second Quick Reaction Force warning.
+- Preserve selected eligible caster priority, the later single-target assistance fallback without lock transfer (favor dangerous warnings within projectile travel time, then distance and stable ID for ties), no wasted cooldown when none qualifies, actual projectile contact and matching action identity. Retain boss and captain suppression of only the interrupted plan. No general individual enemy cooldowns. Keep Thornfang's 0.9 second Quick Reaction Force warning.
 - Keep second-thumb selection while moving. The 19 December single-target decision below supersedes the dense-group and distant-target review holds.
 - Retain the accepted Arcane Wave reach change, independent Frost and Skill 6 clocks. Follow the updated Skill 6 design above. Leave the general Slow study with #940 and the geometry study with #941. Review Fracture and skill access in actual play.
 
 ## 19 December 2026 — Single-target assistance, dev.320 draft
 
-Joel accepted Arcane Cataclysm unchanged, including the ordinary 15% per additional rank on its 9× and 5× damage coefficients. Continue with Ranger. The eventual Mage remake waits until after enemy and class balancing.
+Joel accepted Arcane Cataclysm unchanged, including the ordinary 15% per additional rank on its 9× and 5× damage coefficients. Ranger continued in #970. The eventual Mage remake waits until after enemy and class balancing.
 
 Joel authorized gameplay-first assistance with bounded work for single-enemy control and debuff skills across all heroes. Preserve mid-preparation retargeting. When no manual aim applies, prefer active fights, then tactical benefit, distance and stable ID. Estimates use available combat state. They do not predict exact future DPS or simulate paths.
 
@@ -93,7 +93,7 @@ Joel authorized gameplay-first assistance with bounded work for single-enemy con
 - Ranger. Manual Hawk favors active withdrawals. Automatic Hawk retains its dedicated reaction. Pinning Shot uses the Slow priority. Both Repelling forms favor close melee attackers. Charged Piercing Arrow favors dangerous defended targets.
 - Rogue. No qualifying single-target debuff. Exclude all areas, cones, chains and songs even if they require an initial target.
 
-A precise tap stays positional. With a waiting queue, use the next expected form by remaining wait and queue order among eligible slot heads. Only reconsider enemy hits within six screen pixels of the best score, outside a four-pixel direct hit. Values are playtest choices. No expanded hit boxes. Explicit selection updates waiting targeted requests. Existing charge retargeting stays available. No additional scoring on HUD refresh, movement, passive basic fire or cooldown ticks. Keep #965's separate 350 ms approach gesture and shared status system at integration, then repeat combined touch checks.
+A precise tap stays positional. With a waiting queue, use the next expected form by remaining wait and queue order among eligible slot heads. Only reconsider enemy hits within six screen pixels of the best score, outside a four-pixel direct hit. Values are playtest choices. No expanded hit boxes. Explicit selection updates waiting targeted requests. Existing charge retargeting stays available. No additional scoring on HUD refresh, movement, passive basic fire or cooldown ticks. Preserve the shipped 350 ms approach gesture and shared status system. Physical touch acceptance remains open.
 
 Evidence. tests/control-targeting.test.cjs covers all 64 form classifications and 11 eligible forms with and without locks. Controlled production input verified queued Frost Bolt beating earlier Fracture on readiness, precise touch, renewed focus, charged release and mid-charge changes. Two overlapping enemies scored once each, zero scoring during cooldown wait. The original distant-target test put actors on water. Keep its release assertion on dry terrain and the separate test across water. Uncharged Skill 1 projectile approaches now use the same ranged sightline as direct release. No changes to movement collision or Rogue songs. Physical touch and device frame rate remain unverified.
 
@@ -128,7 +128,7 @@ The shared Canvas overlay uses bounded procedural paths with reduced-motion and 
 
 Controlled Chromium comparison at 844 × 390 with a fixed camera anchor, rank 8, stationary goblins and 30 Hz simulation. The auto combo, sixteen forms and two water variants produced identical hero event sequences across both builds. Render the isolated effects bus from those events with OfflineAudioContext. Both recordings receive the same playback gain and peak limiting in the comparison. No soundtrack or live crowd mix. The footage starts at release and does not measure charge durations.
 
-Run `node tests/mage-effects.test.cjs` for live cast routing, beam completion, drawing checks, overlap, charge stages, intercepted hits, PCM bounds and cleanup. The Mage finisher ornament, Waterball and suppression checks complement it. Two legacy suites also fail on the unchanged baseline. The beam flight fixture attempts damage inside town, and two soundtrack scenarios assume unavailable boss and throne fixtures. The targeted field test verifies actual beam hits independently. Joel accepted the dev.322 Mage visuals and sound for v0.9.2 on 19 December 2026 after reviewing the comparison. Physical-device playback, Pixi device performance and full campaign validation remain open. No merge or publication.
+Run `node tests/mage-effects.test.cjs` for live cast routing, beam completion, drawing checks, overlap, charge stages, intercepted hits, PCM bounds and cleanup. The Mage finisher ornament, Waterball and suppression checks complement it. At dev.322 two legacy suites also failed on the unchanged baseline. The integration revises the beam fixture. The beam flight fixture attempts damage inside town, and two soundtrack scenarios assume unavailable boss and throne fixtures. The targeted field test verifies actual beam hits independently. Joel accepted the dev.322 Mage visuals and sound for v0.9.2 on 19 December 2026 after reviewing the comparison. Physical-device playback, Pixi device performance and full campaign validation remain open. No merge or publication.
 
 ## Mage learning surfaces · dev.323
 
@@ -140,4 +140,4 @@ Controlled production-shell verification in `tests/skill-journal-ui.test.cjs` ex
 
 The Ranger work continued separately in #970. Leave Rogue review to Part Four. Revisit the two Rogue scaling exceptions for Skills 4 and 5 during that review. Preserve the musical field opener against passive Thornfang. Joel accepted Paladin visuals and sounds for v0.9.2. Keep the wider audiovisual audit out of scope.
 
-Use the live source, preserve concurrent changes, v4 saves, EN/ES journal and trainer accuracy, and focused evidence. The opening commit was documentation only. The companion change was dev.310. Implosion was dev.311. Uncapped Wither uses provisional dev.312. Earth Surge and independent Skill 5 recovery use provisional dev.314. Part One landed. Reconcile against actual main before retargeting. Never merge Part Two into #934. No release number is reserved here.
+Use the live source, preserve concurrent changes, v4 saves, EN/ES journal and trainer accuracy, and focused evidence. The opening commit was documentation only. The companion change was dev.310. Implosion was dev.311. Uncapped Wither uses provisional dev.312. Earth Surge and independent Skill 5 recovery use provisional dev.314. Part One landed. The independent #957 candidate uses dev.323. Preserve the published Part One changes.

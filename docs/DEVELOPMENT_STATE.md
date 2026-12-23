@@ -2,7 +2,7 @@
 
 ## 22 December 2026 — draft #957, dev.323
 
-Review the [Mage integration](HERO_SKILLS_PART_TWO_20261219.md) against #965 at `9ca49f58`. This draft carries the shared foundation once. Keep #965 first in release order. Check the actual main revision and the resulting diff after #965 lands. No merge or publication authorized.
+Prepare [Mage, targeting and the queue](HERO_SKILLS_PART_TWO_20261219.md) as one independent PR against current main. [dev.317 at `eff70131`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/eff70131132b40ab6fd1b0f0cc0e21cfda666716) shipped #965 and #984 through [Pages run 51191447924](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51191447924). Joel observed Developer Mode on the Spanish title screen. The screenshot does not identify an installed revision. Keep public Developer Mode and separate saves. #965 already includes #961, #964 and #901. Never reapply them or resume canceled #975. Follow the [prototype release policy](../AGENTS.md). No merge or publication authorized for #957.
 
 The redesigned Mage Skill 6 supersedes the interim projectiles. Follow the [current decisions](DECISIONS.md) for Wither, Slow and Dizzy. The 19 December visual and audio acceptance remains in effect. Prior checks on either parent cannot certify the integrated tree. Device and campaign acceptance remain separate.
 
@@ -14,17 +14,17 @@ The redesigned Mage Skill 6 supersedes the interim projectiles. Follow the [curr
 
 ### Shared combat corrections · 22 December 2026
 
-Use #965 once for the foundations. The 01c54097 validation predates the current corrections. Verify the current revision. Preserve the [22 December decisions](DECISIONS.md) through later integrations. Ranger no longer owns the first introduction of the Concussion pause or Weaken healing reduction. Keep its class changes separate. The shared timing test is `tests/shared-combat-rules.test.cjs`. Preserve the v4 format, rolling HP, shared Sanctuary Oath critical and recipient-side Wither.
+Use the foundations on main. Preserve the [22 December decisions](DECISIONS.md) through later integrations. Ranger no longer owns the first introduction of the Concussion pause or Weaken healing reduction. Keep its class changes separate. The shared timing test is `tests/shared-combat-rules.test.cjs`. Preserve the v4 format, rolling HP, shared Sanctuary Oath critical and recipient-side Wither.
 
 ### Melee integration · 19 December 2026
 
-Joel requested one draft candidate and a stop before merge. #901 supplies 0.75-second non-hero melee basics, including Soldier, melee pets and Charmed melee. Hero and ranged baselines remain separate. Keep #951 Leader Aura and species tuning out of this candidate. The pet audit now measures target HP for mitigation and delivered damage, with visible wounds settled before level changes. All 189 local cases passed on the combination. These controlled cases do not establish encounter balance.
+The original review hold ended with #965. #901 supplies 0.75-second non-hero melee basics, including Soldier, melee pets and Charmed melee. Hero and ranged baselines remain separate. Keep #951 Leader Aura and species tuning out of this candidate. The pet audit now measures target HP for mitigation and delivered damage, with visible wounds settled before level changes. All 189 local cases passed on the combination. These controlled cases do not establish encounter balance.
 
 The integrated cadence test observes target HP at impact. Ordinary and captain attacks retain their timing under Slow and a noncritical follow-up is delayed under Dizzy. Native tests covered 22 boss contacts and Charmed companion combat and restoration. The PWA test at 80e42cb6 passed after an earlier undefined progress read during navigation. Capture gold in the ready document and assert its exact value. See the current PR run for final results.
 
-### Combat rules in draft #965 · 19 December 2026
+### Combat rules in merged #965 · 19 December 2026
 
-This candidate supersedes the October Slow cap, book rewards, base critical probabilities and single-effect enemy critical design. #940 remains diagnostic. #957 is separate.
+This candidate supersedes the October Slow cap, book rewards, base critical probabilities and single-effect enemy critical design. #940 remains diagnostic. Apply the Mage changes described above.
 
 - Slow affects movement and cuts ordinary outgoing damage by 10 percentage points per stack. Stacks are unlimited. Damage stops at zero, while legal contacts can still inflict conditions. Slow never delays cooldowns.
 - Dizzy affects movement and recovery. The party can receive four stacks and enemies six. Excess applications refresh duration without further debt. Calls for help, including summons and recruitment, use ordinary timing. Both conditions can coexist.
@@ -51,7 +51,7 @@ Local checks covered automatic Ranger rescue across v4 save/resume while visible
 
 Open acceptance includes an earned beginner Cellars run, a continuous campaign, physical phone input, persisted saves through an actual update and balance under sustained enemy criticals. In particular, check reinforcement timing at six Dizzy stacks and mixed control on both sides. Controlled scenes and restored ending fixtures do not establish those results.
 
-The sections below record prior builds. Preserve their evidence and still-applicable mechanics. Their merge commands, publication grants and branch-specific task lists do not govern #965.
+The sections below record prior builds. Preserve their evidence and still-applicable mechanics. Their merge commands, publication grants and branch-specific task lists do not govern #957.
 
 ## dev.316 regional map and controls · 19 December 2026 · published
 
@@ -100,7 +100,7 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Audio default dev.302 (PR #928, merged and published):** Owner-approved fresh/missing music preference changes from 100% to 35%; Master remains 33%, other defaults unchanged, explicit saved values preserved. Comparative audit #49452696181 and final dev.302 focused/default/title/PWA checks (#49510616772, #49510616781, #49510616793) passed. Merged at `ece55b0b4a3dedb091068231fa0e50178e3bdf43`; [exact-main focused validation and Pages #49513807820](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49513807820) succeeded. [Audio acceptance](AUDIO_PLAYBACK.md) preserves residual phone Highlands balance and physical listening as nonblocking follow-ups; do not repeat the expansive matrix absent a new relevant defect. Includes earlier published NPE, sound menu, Hawk and Ranger releases and documentation-only #935. v0.9.2 remains a future milestone.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.316` — [Pages run](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50525011251) succeeded at `a25e46b08c8c5738e8ac9335c31e02dd75956d16`. Installed-device uptake remains unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.317` — [dev.317 at `eff70131`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/eff70131132b40ab6fd1b0f0cc0e21cfda666716) shipped #965 and #984 through [Pages run 51191447924](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51191447924). Joel observed Developer Mode on the Spanish title screen. The screenshot does not identify an installed revision.
 
 **Ranger procedural artwork dev.301 release (merged and published):** [PR #931](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/931) merged at `426cf216`; regular and crowned Ranger share the approved body, face, bow and equipment geometry. Native gallery, new-game menus, focused #49459073910, PWA #49459073861 and scene #49459073927 passed. Pixi #49459073831 passed 7/8; manual desktop Paladin switch timed out during software-WebGL regional preload, an unresolved acceptance gap with the same symptom previously documented in NPE. No new Ranger-specific functional or save blocker demonstrated; no renderer behavior, save format or combat changed. Owner authorized independent publication. Exact dev.301 main focused/build and Pages deployment passed in [exact-main focused validation and Pages #49509906317](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49509906317). The dedicated manual Pixi timing gap is not thereby certified fixed.
 
@@ -410,7 +410,7 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 | Source | **dev.323 draft** | #957 on #965, including #961, #964 and #901. |
 | Build/cache version | **`0.9.1+snapshot.dev.323`** — unpublished | Mage integration review. |
 | Focused automation | **dev.323 local checks** | Focused combat, journal and Chromium queue checks. Verify GitHub checks after retargeting to main. |
-| GitHub Pages publication | **dev.316 deployment verified** | [Pages run](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50525011251) and public response checks. |
+| GitHub Pages publication | **dev.317** | [#984](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/984) at `eff70131`. The Mage draft remains unpublished. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
 | Renderer defect / remaining acceptance | **#841 unresolved; campaign-wide 20 FPS unverified** | [Highlands Pixi procedural-art exception and Canvas fallback](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-6719846749) is confirmed on a different dev.276 SHA, not certified repaired by Report (39). Keep the Canvas backup and recovery safeguards. |
