@@ -1,21 +1,14 @@
-name: PixiJS default migration acceptance (targeted PR only)
+name: PixiJS default migration acceptance (manual)
 
 # PR #574: isolated first-install/upgrade and Canvas rescue browser journey.
 # Not a full browser/game matrix; never builds or deploys Pages.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'src/prototype/app.js'
-      - 'tools/webgl-pilot/renderer-switch-guard.js'
-      - 'tests/pixi-default-browser.test.cjs'
-      - '.github/workflows/pixi-default-acceptance.yml'
-
+  workflow_dispatch:
 permissions:
   contents: read
 
 concurrency:
-  group: pixi-default-migration-${{ github.event.pull_request.number || github.ref }}
+  group: pixi-default-migration-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

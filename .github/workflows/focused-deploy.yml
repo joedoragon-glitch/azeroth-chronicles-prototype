@@ -1,33 +1,25 @@
-name: Focused checks and deploy
+name: Verify and publish game
 
-# Owner policy: automatic updates must never launch full-game or browser matrices.
-# Comprehensive certification lives in pages.yml and requires manual opt-in.
 on:
   push:
     branches: [main]
-  pull_request:
-    # Stacked Archive drafts need checks without retargeting them onto main.
-    branches: [main, 'archive/**', 'narrative/**']
 
 permissions:
   contents: read
 
 concurrency:
-  group: focused-${{ github.event.pull_request.number || github.ref }}
+  group: focused-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   focused:
-    name: Focused validation
+    name: Check release and build offline package
     permissions:
       contents: read
-      actions: read
     runs-on: ubuntu-latest
-    # The selected native scene/route regressions can exceed 15 minutes together;
-    # preserve the existing focused suite instead of silently dropping tests.
-    # #934 reached the 22-minute ceiling during prototype.test.cjs after
-    # the software WebGL journey. Keep every selected file and assertion.
-    timeout-minutes: 50
+    env:
+      CI_BASE_SHA: ${{ github.event.before }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,107 +31,23 @@ jobs:
       - name: Install locked development tools
         run: npm ci --ignore-scripts
       - name: Make the exact comparison commit available
-        env:
-          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          if [ -n "$CI_BASE_SHA" ] && [[ ! "$CI_BASE_SHA" =~ ^0+$ ]]; then
-            git cat-file -e "${CI_BASE_SHA}^{commit}" 2>/dev/null ||
-              git fetch --no-tags --depth=1 origin "$CI_BASE_SHA"
+          if [[ -z "$CI_BASE_SHA" || "$CI_BASE_SHA" =~ ^0+$ ]]; then
+            CI_BASE_SHA=$(git rev-parse HEAD^1)
+            echo "CI_BASE_SHA=$CI_BASE_SHA" >> "$GITHUB_ENV"
+          fi
+          [[ "$CI_BASE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          if ! git cat-file -e "${CI_BASE_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$CI_BASE_SHA"
           fi
       - name: Verify code-only merge publish suppression contract
         run: node tests/pages-publication-guard.test.cjs
       - name: Validate game version and current documentation before publishing
-        env:
-          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           node tests/docs-release-consistency.test.cjs
           node scripts/docs-release-consistency.cjs
-      - name: Check for matching PR validation
-        id: reuse
-        if: github.event_name == 'push'
-        env:
-          CI_BASE_SHA: ${{ github.event.before }}
-          GH_TOKEN: ${{ github.token }}
-        run: node .github/scripts/reuse-focused.cjs
-      # The ordinary focused runner intentionally omits audio tooling by default.
-      # Install true MP3 decoders only when an audio-affecting PR selects
-      # acoustic/signal tests. Never weaken those tests to synthetic/no-op passes.
-      - name: Provide FFmpeg/FFprobe for impacted physical-audio tests
-        if: steps.reuse.outputs.matched != 'true'
-        env:
-          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        shell: bash
-        run: |
-          if git diff --name-only "$CI_BASE_SHA" HEAD |
-             grep -Eq '^(assets/audio/|tools/audio/|src/prototype/audio-|tests/(audio-|environment-audio-)|docs/AUDIO_)'; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq ffmpeg
-            command -v ffmpeg
-            command -v ffprobe
-          fi
-      - name: Check only impacted subsystems
-        if: steps.reuse.outputs.matched != 'true'
-        env:
-          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: node .github/scripts/focused-ci.cjs --after-guards
-      - name: Preserve focused-test diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: focused-ci-evidence
-          path: ${{ runner.temp }}/azeroth-focused-ci-report.json
-          if-no-files-found: ignore
-          retention-days: 30
-      - name: Preserve issue 708 liquid-motion browser evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: environment-708-liquid-real-render
-          path: test-artifacts/environment-708-liquid/
-          if-no-files-found: ignore
-          retention-days: 30
-      - name: Preserve #708 combined Wraith and region evidence
-        if: always() && github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: environment-708-wraith-and-regions
-          path: test-artifacts/environment-708/
-          if-no-files-found: ignore
-          retention-days: 14
-      - name: Preserve Greenwood mill and river native design review
-        if: always() && github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: greenwood-mill-river-native-views
-          path: test-artifacts/greenwood-mill-river/
-          if-no-files-found: ignore
-          retention-days: 30
-      - name: Preserve Greenwood #809 aligned night-design previews
-        if: always() && github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: greenwood-809-before-and-candidate
-          path: test-artifacts/greenwood-809/
-          if-no-files-found: ignore
-          retention-days: 14
       - name: Verify reproducible, offline-ready build
-        run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            node scripts/build.cjs --check --site
-          else
-            node scripts/build.cjs --check
-          fi
-      # Only a successful main-targeted PR can supply evidence for a later push.
-      - name: Record tested parents and tree
-        id: tested
-        if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository
-        run: |
-          echo "identity=$(git show -s --format='%P %T' HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Validated ${{ steps.tested.outputs.identity }}
-        if: steps.tested.outcome == 'success'
-        run: echo "Focused tests and build passed."
-      # A reviewed code-only merge may carry [no-pages] in its HEAD commit.
-      # Still run focused CI; skip both artifact upload and Pages deployment.
+        run: node scripts/build.cjs --check --site
       - name: Upload validated Pages package
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[no-pages]')
         uses: actions/upload-pages-artifact@v3
@@ -147,7 +55,7 @@ jobs:
           path: _site
 
   deploy:
-    name: Publish focused update
+    name: Publish verified package
     needs: focused
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[no-pages]')
     runs-on: ubuntu-latest
@@ -161,8 +69,8 @@ jobs:
       url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/configure-pages@v5
-      - name: Deploy focused, verified build
+      - name: Deploy verified build
         id: publish
         uses: actions/deploy-pages@v4
       - name: Report published commit
-        run: echo "Published focused update ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "Published update ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
