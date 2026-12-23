@@ -1,0 +1,75 @@
+name: Run focused checks manually
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: 'Full comparison commit SHA for manual checks only. Defaults to the first parent.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: focused-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  focused:
+    name: Run selected checks without publishing
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    # Only manual checks exercise the longer scene regressions.
+    env:
+      CI_BASE_SHA: ${{ inputs.base_sha }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked development tools
+        run: npm ci --ignore-scripts
+      - name: Make the exact comparison commit available
+        run: |
+          if [[ -z "$CI_BASE_SHA" || "$CI_BASE_SHA" =~ ^0+$ ]]; then
+            CI_BASE_SHA=$(git rev-parse HEAD^1)
+            echo "CI_BASE_SHA=$CI_BASE_SHA" >> "$GITHUB_ENV"
+          fi
+          [[ "$CI_BASE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          if ! git cat-file -e "${CI_BASE_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$CI_BASE_SHA"
+          fi
+      - name: Verify code-only merge publish suppression contract
+        run: node tests/pages-publication-guard.test.cjs
+      - name: Validate game version and current documentation before publishing
+        run: |
+          node tests/docs-release-consistency.test.cjs
+          node scripts/docs-release-consistency.cjs
+      - name: Provide FFmpeg/FFprobe for impacted physical-audio tests
+        shell: bash
+        run: |
+          git diff --name-only "$CI_BASE_SHA" HEAD > "$RUNNER_TEMP/changed-files"
+          if grep -Eq '^(assets/audio/|tools/audio/|src/prototype/audio-|tests/(audio-|environment-audio-)|docs/AUDIO_)' "$RUNNER_TEMP/changed-files"; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+            command -v ffmpeg
+            command -v ffprobe
+          fi
+      - name: Check only impacted subsystems
+        run: node .github/scripts/focused-ci.cjs --after-guards
+      - name: Preserve focused-test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: focused-ci-evidence
+          path: ${{ runner.temp }}/azeroth-focused-ci-report.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Verify offline build
+        run: node scripts/build.cjs --check

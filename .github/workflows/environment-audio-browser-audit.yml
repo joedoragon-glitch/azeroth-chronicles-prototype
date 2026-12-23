@@ -2,13 +2,6 @@
 name: Environmental audio Chromium mix QA (NO deploy)
 
 on:
-  pull_request:
-    paths:
-      - 'src/prototype/audio-production.js'
-      - 'tests/audio-production.test.cjs'
-      - 'docs/AUDIO_ENVIRONMENT.md'
-      - 'tests/environment-audio-phaseA4-browser.test.cjs'
-      - '.github/workflows/environment-audio-browser-audit.yml'
   push:
     branches:
       - 'audit/environment-709-evidence-*'
