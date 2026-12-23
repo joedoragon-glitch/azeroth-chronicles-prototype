@@ -4,7 +4,7 @@
 
 Based on published dev.343 at 5e54006d. Ordinary allied health recovery uses a segmented ring and three rising crosses. Enemy reset arrivals settle into dust. Both share the Canvas and Pixi combat overlay and preserve timing and reduced motion.
 
-Keep [enemy support healing](../tools/sprites/design-handoffs/enemy-support-healing.json) distinct pending discussion. Its caster-specific particles, brief link and progress cue are unchanged. Ranger treatment and mana retain their own art. The five [earlier studies](../tools/combat-feedback/README.md) are preview only. Keep blocks text only, existing status icons intact and critical impacts deferred. No release authorization for #989.
+[Creature healing in #989](RANGER_SUPPORT_FEEDBACK_20261020.md) now uses the approved skill animation on the patient for the active treatment. A brief glow and one localized skill name identify the caster. Charmed ranged healers use their original species artwork with the existing allied rules. This supersedes the connecting line and the proposed creature crosses and badges. Preserve Ranger treatment, mana, text-only blocks and existing status icons. The [five other studies](../tools/combat-feedback/README.md) remain previews. Critical impacts stay deferred. No merge or publication authorized.
 
 The shared Heal fixture now checks one active treatment per patient and the Soldier audio fixture isolates a basic attack. The audio catalog lists the existing Shadow Pin and Silver Thread cues. No changes to healing rules, sounds, targeting or saves.
 

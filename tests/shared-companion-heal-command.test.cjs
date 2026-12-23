@@ -72,6 +72,7 @@ try {
       assert.equal(!!g.hero.supportEffects?.length, critical);
       for (let i = 0; i < 20 && !g.hero.supportEffects?.length; i++) g.tick(0.1);
       assert.equal(g.hero.supportEffects[0].remaining, critical ? 66 : 60);
+      assert.equal(effects(g).at(-1).charmSpecies, undefined);
       assert.equal(tally.count(), 1);
       assert.equal(healer.controlRolls?.healCd, undefined);
       assert.equal(healer.skill1Cd, 0);
@@ -96,6 +97,9 @@ try {
         for (let i = 0; i < 20 && !g.hero.supportEffects?.length; i++) g.tick(0.1);
       }
       assert.equal(g.hero.supportEffects[0].remaining, critical ? 66 : 60);
+      const cast = effects(g).at(-1);
+      assert.equal(cast.source, healer.id);
+      assert.equal(cast.charmSpecies, species, 'Charmed Heal carries its original species');
       assert.equal(tally.count(), 1);
       assert.equal(healer.controlRolls?.charmSupportCd, undefined);
       assert.equal(healer.healCd || 0, 0);

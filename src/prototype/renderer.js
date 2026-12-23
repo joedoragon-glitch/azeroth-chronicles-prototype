@@ -1967,7 +1967,14 @@
         ctx.stroke();
       }
     }
+    // Both render paths pass raw simulation actors to the treatment painter.
+    // Resolve the same sprite family and dimensions as the visible body.
+    function treatmentHeight(actor) {
+      const kind = actor === game.hero ? 'hero' : game.s.party.includes(actor) ? 'ally' : 'enemy';
+      return spriteHeight(presentEntity(actor, kind));
+    }
     function drawVisualFx() {
+      let announced;
       for (const f of visualFx) {
         const a = Math.max(0, f.life / f.max),
           p = screen(f),
@@ -2085,19 +2092,23 @@
         } else if (f.type === 'chargeInterrupted') {
           PrototypeCombatVisuals.chargeInterrupted?.(ctx, screen, f);
         } else if (f.type === 'heal') {
-          if (f.actor === 'enemy' && f.resource !== 'mana') {
-            const recipient = game
-              .zone()
-              .enemies.find((u) => u.id === f.target && game.enemyHealingActor?.(u));
-            if (recipient) {
-              const caster = game.zone().enemies.find((u) => u.id === f.source);
-              PrototypeCombatVisuals.enemySupportHeal?.(ctx, screen, {
-                ...f,
-                x: recipient.x,
-                y: recipient.y,
-                fromX: caster?.x ?? f.fromX,
-                fromY: caster?.y ?? f.fromY,
-              });
+          if ((f.actor === 'enemy' || f.authored) && f.resource !== 'mana') {
+            const hostile = f.actor === 'enemy';
+            const roster = hostile ? game.zone().enemies : game.s.party;
+            const recipient = !hostile && f.target === 'hero' ? game.hero :
+              roster.find(u => u.id === f.target);
+            const caster = roster.find(u => u.id === f.source);
+            if (recipient?.hp > 0 && caster?.hp > 0 &&
+                (hostile ? game.enemyHealingActor?.(recipient) && game.enemyHealingActor?.(caster)
+                  : caster.active !== false && caster.charmOrigin?.species === f.charmSpecies)) {
+              // A group cast emits one event per patient. Announce it only once.
+              announced ||= new Set();
+              if (!announced.has(caster)) {
+                announced.add(caster);
+                PrototypeCombatVisuals.enemySupportHeal?.(ctx, screen, {
+                  ...f, x: recipient.x, y: recipient.y, fromX: caster.x, fromY: caster.y,
+                }, caster, treatmentHeight);
+              }
             }
           } else if (f.resource !== 'mana') {
             PrototypeCombatVisuals.recoveryFeedback(ctx, p, false, grow, a, reducedMotion());
@@ -3101,7 +3112,7 @@
         drawHeroStatuses();
         heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
         heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
-        PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
+        PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game, reducedMotion(), treatmentHeight);
         PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);
         drawCriticalCues();
       drawBlockCues();
@@ -3595,7 +3606,7 @@
       drawHeroStatuses();
       heroArt?.charge(ctx, screen, game.hero, chargePresentation(), reducedMotion(), !!game.activeWaterball?.());
       heroArt?.queued(ctx, screen, game.hero, queuedChargePresentation());
-      PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game);
+      PrototypeCombatVisuals.enemySupportStatus?.(ctx, screen, game, reducedMotion(), treatmentHeight);
       PrototypeCombatVisuals.actorCues?.(ctx, screen, game, spriteHeight);
       drawCriticalCues();
       drawBlockCues();

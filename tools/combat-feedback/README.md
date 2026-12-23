@@ -1,6 +1,6 @@
 # Combat feedback · accepted artwork
 
-This directory covers only the five preview studies below. #989 also implements two separately approved effects in the shared renderer, ordinary allied health recovery and enemy return. The runtime does not import this directory.
+This directory covers only the five studies below. Draft #989 implements [ordinary allied and creature recovery](../../docs/RANGER_SUPPORT_FEEDBACK_20261020.md) and enemy return in the shared renderer. The runtime does not import this directory.
 
 Joel accepted these five previews for visual direction. Pass 2 is the accepted treatment. Pass 1 remains available for comparison. The game does not load these tools. Integration, release and device acceptance remain pending.
 

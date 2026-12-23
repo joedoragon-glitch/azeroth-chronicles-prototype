@@ -1011,145 +1011,629 @@
     if (pass === 'cue') actorCues(ctx, screen, game);
     ctx.restore();
   }
-  // Enemy support healing deliberately reuses the existing heal event rather
-  // than inventing a damaging spell/VFX identity. Keep these materials rooted
-  // in the actual creature and authored profession, never its display name.
-  const enemyHealColors = Object.freeze({
-    wolf: '#a5c8a1',
-    goblin: '#cbbf8e',
-    skeleton: '#d4d4c1',
-    wraith: '#aea9dc',
-    stalker: '#a79ad4',
-    mireling: '#80c5b5',
-    reedbeast: '#a4d2a8',
-    archer: '#bfce9a',
-    crownguard: '#d3d5b2',
-    ashbeast: '#eca779',
-    orc: '#cbb48c',
-    ogre: '#cabb9d',
-  });
-  function enemyHealMaterial(f) {
-    if (f.family === 'crypt') return 'bone';
-    if (f.family === 'mire' || f.family === 'archive') return 'water';
-    if (f.family === 'ridge' || f.captainProfile === 'supply-vale') return 'metal';
-    if (f.family === 'abyss') return 'aerial';
-    if (f.captainProfile === 'supply-march') return 'water';
-    if (f.captainProfile === 'supply-crown') return 'growth';
-    if (['skeleton'].includes(f.species)) return 'bone';
-    if (['mireling', 'reedbeast'].includes(f.species)) return 'water';
-    if (['wraith', 'stalker'].includes(f.species)) return 'spectral';
-    if (['ashbeast'].includes(f.species)) return 'ember';
-    if (['archer', 'crownguard', 'orc'].includes(f.species)) return 'military';
-    if (['ogre', 'goblin'].includes(f.species)) return 'earth';
-    return 'growth';
+  // Authored at the preview's 128px actor height. Both rendering paths
+  // paint this same geometry in the world-space combat overlay.
+  const healProfiles = new Map();
+  for (const [id, color] of Object.entries({
+    'archer': '#ffe2a6',
+    'stalker': '#d39cff',
+    'wolf': '#bcf3a2',
+    'skeleton': '#ffe4ad',
+    'mireling': '#7affea',
+    'ashbeast': '#ffad45',
+    'goblin': '#ffc073',
+    'wraith': '#a7ebf6',
+    'reedbeast': '#bcf36a',
+    'crownguard': '#ffdc77',
+    'orc': '#ffb861',
+    'ogre': '#ffd797',
+    'supply-vale': '#a6e3ff',
+    'supply-march': '#8ae4d6',
+    'supply-crown': '#ff9679',
+    'crypt': '#f5deaa',
+    'mire': '#54efdf',
+    'archive': '#87d8ff',
+    'ridge': '#ffd578',
+    'abyss': '#debaff',
+    'hybrid': '#a8e8be'
+  })) {
+    const cfg = R.enemySupportHealing;
+    const name = id === 'hybrid' ? 'Hybrid Recovery' : cfg.species[id] || cfg.captains[id] || cfg.bosses[id];
+    healProfiles.set(name, {
+      id,
+      color
+    });
   }
-  function enemyHealColor(f) {
-    if (f.family === 'abyss') return '#b7a2df';
-    if (f.family === 'ridge' || f.captainProfile === 'supply-vale') return '#e3c68e';
-    if (f.family === 'archive') return '#a5c9dc';
-    return enemyHealColors[f.species] || '#add9b3';
-  }
-  function enemySupportHeal(ctx, screen, f) {
-    if (!Number.isFinite(f.x) || !Number.isFinite(f.y)) return;
-    const remaining = Math.max(0, Math.min(1, f.life / Math.max(0.01, f.max || 0.55))),
-      progress = 1 - remaining,
-      p = screen(f),
-      hue = enemyHealColor(f),
-      material = enemyHealMaterial(f),
-      strong = f.boss || f.captain || f.form === 'ringleader';
-    ctx.save();
-    ctx.strokeStyle = hue;
-    ctx.fillStyle = hue;
-    ctx.lineWidth = strong ? 2.8 : 2;
-    ctx.globalAlpha = remaining * 0.75;
-    // A fleeting, non-targeting link makes it immediately clear who healed
-    // whom. This is informational, not an attack beam or projectile.
-    if (Number.isFinite(f.fromX) && Number.isFinite(f.fromY)) {
-      const from = screen({ x: f.fromX, y: f.fromY });
-      if (Math.hypot(p.x - from.x, p.y - from.y) > 17) {
-        ctx.setLineDash([5, 7]);
-        ctx.lineDashOffset = -progress * 21;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(from.x, from.y - 9);
-        ctx.quadraticCurveTo((from.x + p.x) / 2, (from.y + p.y) / 2 - 29, p.x, p.y - 7);
-        ctx.stroke();
-        ctx.setLineDash([]);
+  const HealPath = typeof Path2D === 'function' ? Path2D : typeof require === 'function' ? require('@napi-rs/canvas').Path2D : null;
+  function paintTreatment(c, profile, elapsed, seconds, reduced) {
+    const {
+        id,
+        color
+      } = profile,
+      {
+        PI,
+        sin,
+        cos
+      } = Math,
+      T = PI * 2;
+    const k = x => Math.max(0, Math.min(x, 1)),
+      ease = x => 1 - (1 - k(x)) ** 3;
+    const u = reduced ? 1.32 : elapsed,
+      beat = .5 + .5 * cos(T * (u - .14)),
+      q = u % 1,
+      a = ease(u / .88),
+      lift = sin(T * u) * 2,
+      ink = '#342f2e';
+    function layer(a, f) {
+      c.save();
+      try {
+        c.globalAlpha *= k(a);
+        f();
+      } finally {
+        c.restore();
       }
     }
-    ctx.lineWidth = strong ? 2.8 : 2;
-    ctx.beginPath();
-    ctx.ellipse(p.x, p.y + 9, 18 + progress * 12, 7 + progress * 5, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    // Readable at actual phone scale: five small material-specific marks rise
-    // around the living recipient instead of a full-screen green explosion.
-    for (let j = 0; j < 5; j++) {
-      const angle = j * Math.PI * 0.4 + progress * 1.2,
-        px = p.x + Math.cos(angle) * (10 + progress * 15),
-        py = p.y - 7 - progress * (11 + (j % 3) * 6) + Math.sin(angle) * 5;
-      ctx.beginPath();
-      if (material === 'water') {
-        ctx.ellipse(px, py, 2, 3.5, 0.25, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (material === 'bone' || material === 'metal') {
-        ctx.moveTo(px - 3, py + 2);
-        ctx.lineTo(px, py - 3);
-        ctx.lineTo(px + 3, py + 2);
-        ctx.stroke();
-      } else if (material === 'ember' || material === 'aerial') {
-        ctx.moveTo(px, py - 4);
-        ctx.lineTo(px + 3, py);
-        ctx.lineTo(px, py + 4);
-        ctx.lineTo(px - 3, py);
-        ctx.closePath();
-        ctx.fill();
-      } else if (material === 'military') {
-        ctx.moveTo(px - 3, py - 2);
-        ctx.lineTo(px, py + 2);
-        ctx.lineTo(px + 3, py - 2);
-        ctx.stroke();
-      } else if (material === 'earth') {
-        ctx.ellipse(px, py, 2.8, 2.4, angle, 0, Math.PI * 2);
-        ctx.fill();
+    function path(d, col, w) {
+      let p = new HealPath(d);
+      if (w) {
+        c.strokeStyle = col;
+        c.lineWidth = w;
+        c.stroke(p);
       } else {
-        ctx.ellipse(px, py, 3.5, 2, angle, 0, Math.PI * 2);
-        ctx.fill();
+        c.fillStyle = col;
+        c.fill(p);
       }
     }
+    function oval(x, y, r, h, col, w) {
+      c.beginPath();
+      c.ellipse(x, y, r, h, 0, 0, T);
+      if (w) {
+        c.strokeStyle = col;
+        c.lineWidth = w;
+        c.stroke();
+      } else {
+        c.fillStyle = col;
+        c.fill();
+      }
+    }
+    function glow(x, y, r, col) {
+      let g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, col);
+      g.addColorStop(1, col.slice(0, 7) + '00');
+      oval(x, y, r, r, g);
+    }
+    function line(d, a, b, w) {
+      path(d, a, w + 2.4);
+      path(d, b, w);
+    }
+    function glint(x, y, r) {
+      layer(1, () => {
+        c.translate(x, y);
+        c.scale(r, r);
+        path('M0 -1.5 Q.1 -.1 1 0 Q.1 .1 0 1.5 Q-.1 .1 -1 0 Q-.1 -.1 0 -1.5', '#fffde0');
+      });
+    }
+    function at(x, y, r, z, f) {
+      layer(1, () => {
+        c.translate(x, y);
+        c.rotate(r);
+        c.scale(z, z);
+        f();
+      });
+    }
+    function mirror(f) {
+      for (let s of [-1, 1]) layer(1, () => {
+        c.scale(s, 1);
+        f(s);
+      });
+    }
+    function shape(d, b, h = ink, w = 1.7) {
+      path(d, h, w * 2);
+      path(d, b);
+    }
+    function gem(x, y, r, b) {
+      oval(x, y, r + 1, r + 1, ink);
+      oval(x, y, r, r, b);
+      oval(x - 1, y - 1, r * .45, r * .45, '#fff9cf');
+    }
+    layer(k(seconds * 3) * (.25 + .35 * beat), () => {
+      glow(0, 6, 58, color + '97');
+      oval(0, 42, 35, 13, color, 1.3);
+    });
+    const alpha = reduced ? .78 : k(u * 5) * (1 - k((u - 1.4) / .78) * (.73 - .3 * beat));
+    layer(alpha * k(seconds * 3), () => {
+      switch (id) {
+        case 'archer':
+          {
+            for (let i = 0; i < 4; i++) {
+              let a = k((u - .22 * i) / .35),
+                h = 9 - i * 8;
+              layer(k(a * 6), () => {
+                if (i % 2) c.scale(-1, 1);
+                c.rotate(i % 2 ? .18 : .24);
+                let d = 'M-48 ' + (h - 9) + ' Q-13 ' + (h + 13) + ' 47 ' + (h - 3);
+                c.setLineDash([102 * a, 150]);
+                c.lineCap = 'butt';
+                line(d, '#644329', '#d3ae74', 11);
+                path(d, '#fff1cb', 8);
+                c.translate(0, -2.5);
+                path(d, '#fffdf1', 1.4);
+                if (a < 1) {
+                  let x = -48 + 95 * a;
+                  oval(x, h, 8, 10, '#825933');
+                  oval(x, h, 6, 8, '#fff1c3');
+                  oval(x, h, 3, 4, '#aa7b48');
+                }
+              });
+            }
+            if (u > 1) layer(beat, () => {
+              glint(-31 + 63 * ((u - 1) % 1), -11, 5);
+            });
+            break;
+          }
+        case 'stalker':
+          {
+            let g = 13 * (1 - ease((u - .55) / 1.1)) + 2;
+            path('M0 -31 Q' + -2 * g + ' -5 0 23 Q' + 2 * g + ' -1 0 -31', '#291837');
+            for (let i = 0; i < 7; i++) {
+              let a = k((u - .11 * i) / .17),
+                s = i % 2 ? -1 : 1,
+                y = 18 - i * 6,
+                h = g * sin((i + 1) * PI / 9) + 8;
+              layer(k(5 * a), () => {
+                let d = 'M' + -s * h + ' ' + y + ' q' + s * h * a + ' ' + (-a * 4 - 12 * sin(a * PI)) + ' ' + s * h * 2 * a + ' ' + -6 * a;
+                line(d, '#331641', '#dbabff', 2.6);
+                if (a < 1) glint(-s * h + 2 * s * h * a, y - 6 * a, 6);
+              });
+            }
+            glow(0, 14 - 40 * (u % 1), 16, '#e5afffad');
+            glint(0, 14 - 40 * (u % 1), 4);
+            break;
+          }
+        case 'wolf':
+          {
+            for (let i = 0; i < 3; i++) {
+              let a = (u + i / 3) % 1;
+              layer((1 - a) * .85, () => {
+                for (let s of [-1, 1]) layer(1, () => {
+                  c.scale(s, 1);
+                  c.translate(27 + 50 * a, 0);
+                  path('M0 -36 Q33 -4 0 25 Q22 -4 0 -36', '#dbffb3');
+                });
+              });
+            }
+            glow(0, -3, 45, '#ccffaf77');
+            for (let i = 0; i < 3; i++) {
+              let a = (u + i / 3) % 1;
+              layer(sin(a * PI) * .86, () => {
+                let y = 22 - 56 * a;
+                path('M-42 ' + y + ' q42 ' + (30 - 45 * a) + ' 84 0', '#e3ffbf', 3 * (1 - a) + 1);
+              });
+            }
+            break;
+          }
+        case 'skeleton':
+          {
+            for (let s of [-1, 1]) layer(1, () => {
+              c.scale(s, 1);
+              for (let i = 0; i < 4; i++) {
+                let a = ease((u - i * .15) / .58);
+                layer(a, () => {
+                  c.translate((1 - a) * 49 + beat * 2, 0);
+                  let y = 14 - i * 10;
+                  let d = 'M3 ' + y + ' C24 ' + (y + 6) + ' ' + (43 + i) + ' ' + (y - 7) + ' ' + (30 + i * 3) + ' ' + (y - 14);
+                  line(d, '#603f30', '#ead19b', 6);
+                  c.translate(0, -1);
+                  path(d, '#fff7d7', 2.6);
+                });
+              }
+            });
+            layer(ease(u - .6), () => {
+              line('M0 -22 L0 15', '#653f2d', '#fff0c5', 5);
+              glint(0, -16 + 29 * (u % 1), 5);
+            });
+            break;
+          }
+        case 'mireling':
+          {
+            for (let i = 0; i < 2; i++) {
+              let a = (u + i * .5) % 1;
+              layer(1 - a, () => {
+                oval(0, 43, 32 + a * 42, 11 + a * 14, '#9efded', 2);
+              });
+            }
+            for (let s of [-1, 1]) layer(1, () => {
+              c.scale(s, 1);
+              c.translate(0, beat * 6);
+              c.scale(1, ease(u / .55));
+              let d = 'M-3 36 C35 27 69 8 44 -28 Q51 -13 34 -8 Q43 -7 40 0 Q20 19 -3 36';
+              line(d, '#215b54', '#50b9aa', 1);
+              path(d, '#51beadc9');
+              path('M-3 36 C35 27 69 8 44 -28', '#c3fff0', 3);
+              for (let i = 0; i < 4; i++) {
+                let a = (u + .23 * i) % 1;
+                layer(sin(a * PI), () => {
+                  oval(39 + 13 * sin(a * 4 + i), 12 - 65 * a, 4, 5, '#6ed9c8');
+                  oval(38 + 13 * sin(a * 4 + i), 10 - 65 * a, 1.6, 2, '#e6fff4');
+                });
+              }
+            });
+            path('M-42 12 Q0 37 42 12 Q10 48 -42 12', '#b4ffee');
+            break;
+          }
+        case 'ashbeast':
+          {
+            glow(0, 0, 54, '#ff7200ca');
+            for (let i = 0; i < 13; i++) {
+              let a = (i * .37 + u * 1.33) % 1;
+              layer(sin(a * PI), () => {
+                let x = sin(i * 5) * 43 * a;
+                oval(x, 10 - 54 * a, 1.7, 3, '#ffe475');
+              });
+            }
+            c.scale(.87 + .2 * beat, .87 + .2 * beat);
+            for (let i = 0; i < 3; i++) {
+              let w = sin(u * 9 + i) * 9;
+              let d = 'M0 17 Q-33 11 -17 -19 Q-16 -8 -10 -9 Q-2 -15 ' + w + ' -41 Q16 -24 13 -10 Q19 -13 20 -20 Q27 13 0 17';
+              path(d, ['#b6421a', '#ff9422', '#fff5a6'][i]);
+              c.translate(0, 6);
+              c.scale(.7, .66);
+            }
+            break;
+          }
+        case 'goblin':
+          {
+            for (let i = 0; i < 3; i++) {
+              let v = ease((u - i * .16) / .56);
+              layer(v, () => at((i - 1) * (17 + 49 * (1 - v)), 7 - i % 2 * 15 - 26 * (1 - v), [.45, -.18, -.49][i] + (1 - v) * 2, .92, () => {
+                shape('M-17 -10 L-8 -15 13 -13 18 -5 15 13 -9 15 -18 7Z', ['#b66e3d', '#e3bd75', '#ac7345'][i]);
+                path('M-12 -7 L9 -9 12 7 -11 10Z', '#ffdfa9', 1.3);
+                for (let r = -1; r <= 1; r++) path('M' + (r * 8 - 2) + ' 5 l3 -9', '#75412f', 2);
+              }));
+            }
+            layer(beat, () => glint(12, -14, 5));
+            break;
+          }
+        case 'wraith':
+          {
+            for (let i = 0; i < 3; i++) {
+              let v = (u * .85 + i / 3) % 1;
+              layer(sin(v * PI) * .82, () => {
+                mirror(() => {
+                  let x = 5 + (1 - v) * 55;
+                  let d = 'M' + x + ' -33 q-24 25 0 57 Q' + (x - 43) + ' -6 ' + x + ' -33';
+                  shape(d, i % 2 ? '#b6f8ff' : '#ada1ff', '#384565', 1);
+                });
+              });
+            }
+            glow(0, 0, 33, '#8fffffb8');
+            glint(0, 0, 3 + beat * 6);
+            break;
+          }
+        case 'reedbeast':
+          {
+            mirror(s => {
+              for (let i = 0; i < 3; i++) {
+                let v = ease((u - .14 * i) / .6);
+                at(5 + 11 * i, 14 - i * 6, 1.04 - i * .55, v * (1 - .14 * i), () => {
+                  shape('M0 0 Q-14 -21 5 -35 Q21 -9 0 0', '#78aa43', '#284a28');
+                  path('M0 0 Q11 -15 5 -35 Q21 -9 0 0', '#c9ed71');
+                  path('M0 0 L5 -27', '#365e3d', 1.3);
+                });
+              }
+            });
+            for (let i = 0; i < 5; i++) {
+              let v = (u * .79 + i * .2) % 1;
+              layer(sin(v * PI), () => gem(37 * sin(i * 7 + 1) * v, 10 - v * 44, 3.2, '#ffb336'));
+            }
+            break;
+          }
+        case 'crownguard':
+          {
+            mirror(() => {
+              let v = ease(u / .73);
+              at(43 * (1 - v), 0, 0, 1, () => {
+                shape('M0 4 Q25 4 44 -19 L41 -1 Q30 15 0 16', '#304e8b', '#312738');
+                path('M0 5 Q25 5 44 -18 M0 15 Q28 15 41 -2', '#ffd879', 2.2);
+                path('M12 6 L17 10 21 3', '#f8c770', 1.6);
+              });
+            });
+            at(0, 6, 0, ease((u - .4) / .42), () => {
+              shape('M-12 -11 L-5 -5 0 -16 6 -5 12 -11 9 5 -9 5Z', '#fdd36c');
+              gem(0, 0, 3, '#4486b5');
+              glint(0, -13, beat * 5);
+            });
+            break;
+          }
+        case 'orc':
+          {
+            mirror(s => {
+              let v = ease(u / .65),
+                w = sin(7 * u + s) * 6;
+              at(0, 8, -.06 * beat, v, () => {
+                let d = 'M0 0 Q15 -18 27 -14 T52 ' + (-23 + w) + ' L46 ' + (-8 + w) + ' 53 ' + (-3 + w) + ' Q36 5 24 0 Q13 0 0 14Z';
+                shape(d, '#b03f2d', '#562c25');
+                path('M0 1 Q15 -17 27 -13 T51 ' + (-22 + w), '#ffcb76', 2.5);
+                path('M15 -5 L21 -11 19 0Z M26 -10 L34 -9 28 -2Z', '#ffd07a');
+                path('M38 -11 L46 ' + (-14 + w) + ' 39 -3Z', '#752b2b');
+              });
+            });
+            for (let i = 0; i < 4; i++) {
+              let v = (u * .94 + i * .25) % 1;
+              layer(sin(v * PI), () => {
+                let x = (i - 1.5) * 10;
+                path('M' + x + ' ' + (7 - 38 * v) + ' l4 -9', '#ffc67c', 2);
+              });
+            }
+            break;
+          }
+        case 'ogre':
+          {
+            let g = 21 * (1 - ease((u - .1) / .9));
+            mirror(s => at(g - 4, 0, .035 * s, 1, () => {
+              shape('M0 -18 L18 -15 36 -5 30 11 13 18 0 15 6 6 -1 0 4 -7Z', '#827566');
+              path('M0 -18 L18 -15 36 -5 20 -8 5 -7Z', '#cbbba1');
+              path('M30 11 L13 18 0 15 6 6 18 10Z', '#5d5148');
+              path('M14 -10 L19 -1 27 0 M19 -1 L13 5', '#453e39', 1.8);
+              path('M0 -18 L4 -7 -1 0 6 6 0 15', '#ffc464', 2.4);
+            }));
+            glow(0, 0, 29, '#ffce6399');
+            glint(0, -15 + 28 * q, beat * 5);
+            break;
+          }
+        case 'supply-vale':
+          {
+            for (let i = 0; i < 3; i++) {
+              let v = ease((u - .2 * i) / .55),
+                s = i % 2 ? -1 : 1;
+              layer(v, () => at(s * (1 - v) * 60, 14 - i * 12, s * (1 - v), 1 - i * .06, () => {
+                shape('M-31 -5 L-20 -12 25 -9 32 0 18 9 -18 8Z', '#50657c');
+                path('M-30 -5 L-20 -11 24 -8 14 -3 -29 0Z', '#bddee1');
+                path('M-25 3 L15 6 28 -1', '#85abbc', 2);
+                for (let x of [-20, 19]) gem(x, 0, 2.8, '#da923e');
+              }));
+            }
+            for (let i = 0; i < 5; i++) {
+              let v = (u * 1.6 + i * .2) % 1;
+              layer(sin(PI * v), () => glint((i % 2 ? 1 : -1) * (20 + 22 * v), -12 - 14 * v + 6 * i, 4));
+            }
+            break;
+          }
+        case 'supply-march':
+          {
+            for (let i = 0; i < 3; i++) {
+              let v = (u * .87 + i / 3) % 1;
+              layer(sin(PI * v), () => {
+                let y = 37 - 45 * v;
+                oval(0, y, 46 - 17 * v, 10, '#754d35', 6);
+                oval(0, y - 2, 46 - 17 * v, 10, '#e3ac6e', 3);
+                oval(0, y - 5, 45 - 17 * v, 10, '#9af4e7', 2);
+                for (let m = 0; m < 4; m++) oval(40 * sin(m * 7 + v * 3), y - 10 - 10 * cos(m), 3, 2, '#e8c798');
+              });
+            }
+            break;
+          }
+        case 'supply-crown':
+          {
+            mirror(() => {
+              for (let i = 0; i < 4; i++) {
+                let v = ease((u - .13 * i) / .6);
+                at(2 + beat * (4 - i) + (1 - v) * 42, 16 - i * 8, 0, v, () => {
+                  shape('M0 0 Q18 -18 39 -9 L32 -2 Q19 -7 0 9Z', '#ae5546');
+                  path('M1 0 Q17 -16 38 -9', '#ffb67b', 2.5);
+                });
+              }
+            });
+            layer(a, () => {
+              shape('M0 -21 L10 -4 0 15 -10 -4Z', '#8c4276');
+              path('M0 -21 L0 2 -9 -4Z', '#ffb5ac');
+              glint(0, -5, beat * 6);
+            });
+            break;
+          }
+        case 'crypt':
+          {
+            for (let i = 0; i < 4; i++) {
+              let v = ease((u - i * .15) / .73);
+              mirror(s => {
+                layer(v, () => at((1 - v) * 45, 15 - i * 9, (1 - v) * s * .8, 1, () => {
+                  let d = 'M1 1 Q' + (28 + i * 6) + ' 8 ' + (21 + i * 5) + ' -8';
+                  line(d, '#4b392e', '#f5d59d', 5);
+                  path(d, '#fff9da', 1.6);
+                }));
+              });
+            }
+            for (let i = 0; i < 5; i++) {
+              let v = ease((u - .38 - i * .09) / .53);
+              layer(v, () => at(0, 18 - 9 * i - 40 * (1 - v), 0, v, () => {
+                shape('M-6 -3 L1 -5 6 -3 5 3 0 4 -5 3Z', '#fff2ce', '#794f36', 1);
+              }));
+            }
+            glow(0, 0, 33, '#ffdf905c');
+            glint(0, 17 - 39 * q, beat * 6);
+            break;
+          }
+        case 'mire':
+          {
+            for (let i = 0; i < 3; i++) {
+              let v = (u * .61 + i / 3) % 1;
+              layer(sin(v * PI), () => {
+                let y = 42 - 44 * v;
+                at(0, y, 0, 1, () => {
+                  let d = 'M-49 -1 Q-26 12 0 -5 T49 -2 Q26 -11 0 7 T-49 -1';
+                  shape(d, '#38acb3', '#205463');
+                  path('M-49 -1 Q-26 12 0 -5 T49 -2', '#b5fff4', 2);
+                  oval(27 * cos(v * T), 6 * sin(v * T), 4, 2, '#c4ffef');
+                });
+              });
+            }
+            oval(0, 39, 54, 13, '#8cfdea', 2);
+            break;
+          }
+        case 'archive':
+          {
+            mirror(() => {
+              for (let i = 0; i < 4; i++) {
+                let v = ease((u - .1 * i) / .65);
+                layer(v, () => at((1 - v) * 38, 8, 0, v, () => {
+                  c.rotate(-.14 * i + .1 * beat);
+                  c.scale(.8 + .2 * cos(5 * u - i * .8), 1);
+                  shape('M0 0 Q12 -9 32 -6 L32 -30 Q12 -32 0 -22Z', i ? '#eddfaf' : '#313e69', '#372a23', 1.2);
+                  path('M5 -16 Q16 -23 26 -22 M5 -10 Q16 -17 26 -16', '#877656', 1);
+                }));
+              }
+            });
+            layer(k(u * 2), () => {
+              line('M0 14 L0 -18', '#2b3446', '#69e7ff', 3);
+              glint(0, -18 + 32 * q, 6);
+            });
+            break;
+          }
+        case 'ridge':
+          {
+            mirror(() => {
+              let v = ease(u / .9);
+              at((1 - v) * 50, lift, 0, 1, () => {
+                let d = 'M0 16 Q29 16 48 -25';
+                line(d, '#4c3021', '#dfae59', 7);
+                path(d, '#73532b', 1.6);
+                for (let i = 0; i < 5; i++) {
+                  let x = i * 8,
+                    y = 16 - x * x / 60;
+                  path('M' + x + ' ' + (y - 4) + ' l5 5', '#fff0a9', 2);
+                }
+              });
+            });
+            at(0, 13 + lift, 0, ease((u - .36) / .6), () => {
+              shape('M-10 -8 H10 V9 H-10Z', '#ac6c31');
+              path('M-9 -7 L9 8 M-9 8 L9 -7', '#fcd782', 3);
+              glint(7, -6, beat * 4);
+            });
+            break;
+          }
+        case 'abyss':
+          {
+            mirror(() => {
+              at(0, 18, -.23 * beat + .12, a, () => {
+                shape('M0 0 Q14 -40 57 -46 Q40 -26 54 -15 Q31 -20 34 -5 Q14 -14 0 0', '#8d5aa8', '#392445');
+                path('M1 0 Q15 -39 57 -46 M16 -26 Q31 -29 52 -16 M16 -26 L33 -6', '#f0c5ff', 2);
+                path('M16 -26 Q28 -36 53 -44 Q29 -31 16 -26', '#ffdfed');
+              });
+            });
+            glint(0, 16, 4 + beat * 4);
+            break;
+          }
+        case 'hybrid':
+          {
+            for (let i = 0; i < 2; i++) {
+              let v = (u * .74 + i * .5) % 1;
+              layer(sin(v * PI), () => {
+                mirror(() => {
+                  at(43 * (1 - v), 19 - 38 * v, v * .7, 1, () => {
+                    let d = 'M-5 0 Q2 -14 23 -14 Q18 -1 -5 0';
+                    shape(d, i ? '#94d7a9' : '#b5dfa2', '#344635', 1.2);
+                    path('M-5 0 L17 -11', '#edf7a8', 1.6);
+                  });
+                });
+              });
+            }
+            glow(0, -3, 39, '#aff4b7aa');
+            glint(0, -3, beat * 6);
+            break;
+          }
+      }
+    });
+  }
+
+  // A receipt owns only the short announcement. Treatment time belongs to
+  // the patient and may differ even among recipients of one captain cast.
+  const treatmentArt = new WeakMap();
+  const spanishHealNames = {
+    wolf: 'Aullido de la manada', goblin: 'Cataplasma improvisada', skeleton: 'Unión ósea',
+    wraith: 'Eco reparador', stalker: 'Sutura sombría', mireling: 'Bálsamo del pantano',
+    reedbeast: 'Brote de savia', archer: 'Vendaje de campaña', crownguard: 'Triaje real',
+    ashbeast: 'Corazón de brasa', orc: 'Llamada del clan', ogre: 'Ungüento de piedra',
+    'supply-vale': 'Chatarra al rescate', 'supply-march': 'Pulso de cieno',
+    'supply-crown': 'Injerto', crypt: 'Reconstitución', mire: 'Caudal de base',
+    archive: 'Reencuadernación', ridge: 'Rescate', abyss: 'Auxilio alado',
+    hybrid: 'Recuperación híbrida',
+  };
+
+  function enemySupportHeal(ctx, screen, f, caster, height) {
+    const profile = healProfiles.get(f.skill);
+    if (!profile || !caster || caster.hp <= 0) return;
+    const p = screen(caster), h = height(caster);
+    const label = root.document?.documentElement?.lang?.startsWith('es')
+      ? spanishHealNames[profile.id] : f.skill;
+    const scale = ctx.getTransform?.().a || 1;
+    const w = (ctx.canvas?.width || 1280) / scale, bottom = (ctx.canvas?.height || 800) / scale;
+    if (p.x < -15 || p.x > w + 15 || p.y < 0 || p.y > bottom + h) return;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, f.life * 4);
+    const y = p.y - h * .43, radius = Math.max(19, h * .42);
+    const light = ctx.createRadialGradient(p.x, y, 0, p.x, y, radius);
+    light.addColorStop(0, profile.color + '98');
+    light.addColorStop(1, profile.color + '00');
+    ctx.fillStyle = light;
+    ctx.fillRect(p.x - radius, y - radius, radius * 2, radius * 2);
+    ctx.font = 'bold 12px system-ui';
+    ctx.textAlign = 'center';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#24211c';
+    ctx.fillStyle = '#fff1cb';
+    const half = Math.min(w / 2, ctx.measureText(label).width / 2 + 4);
+    const x = Math.max(half, Math.min(w - half, p.x));
+    const above = p.y - h - 32;
+    const top = (caster.type === 'boss' || caster.captain || caster.roomCaptain || above < 14)
+      && p.y + 31 < bottom ? p.y + 28 : Math.max(14, above);
+    ctx.strokeText(label, x, top);
+    ctx.fillText(label, x, top);
     ctx.restore();
   }
-  function enemySupportStatus(ctx, screen, game) {
-    const duration = R.enemySupportHealing?.duration || 5;
-    if (game.peace) return;
+
+  function enemySupportStatus(ctx, screen, game, reduced = false, height = () => 54) {
     let visible = 0;
-    for (const u of game.zone().enemies) {
-      const support = u.supportHeal || u.areaHeal;
-      if (
-        !support ||
-        !game.enemyHealingActor?.(u) ||
-        u.hp <= 0 ||
-        !u.aggro ||
-        !Number.isFinite(support.seconds) ||
-        support.seconds <= 0
-      )
-        continue;
-      if (++visible > 32) break;
-      const p = screen(u),
-        source = game.zone().enemies.find((e) => e.id === support.source),
-        hue = enemyHealColor(source || u),
-        progress = Math.max(0, Math.min(1, 1 - support.seconds / duration));
+    const scale = ctx.getTransform?.().a || 1;
+    const right = (ctx.canvas?.width || 1280) / scale, bottom = (ctx.canvas?.height || 800) / scale;
+    function show(u, treatment) {
+      if (!treatment || !(treatment.seconds > 0) || !Number.isFinite(treatment.seconds) ||
+          !(treatment.remaining > 0) || !(u.hp > 0) || u.active === false || visible >= 32) return;
+      let art = treatmentArt.get(treatment);
+      if (!art) {
+        const profile = healProfiles.get(treatment.skill);
+        if (!profile) return;
+        art = { profile, duration: treatment.seconds };
+        treatmentArt.set(treatment, art);
+      }
+      const p = screen(u);
+      if (p.x < -65 || p.x > right + 65 || p.y < -30 || p.y > bottom + 180) return;
+      visible++;
+      const size = Math.min(1, Math.max(.43, height(u) / 128));
       ctx.save();
-      ctx.globalAlpha = 0.35 + 0.3 * (1 - progress);
-      ctx.strokeStyle = hue;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y + 9, 13, 5, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y - 16, 7, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+      try {
+        ctx.translate(p.x, p.y - 35 * size);
+        ctx.scale(size, size);
+        ctx.lineCap = ctx.lineJoin = 'round';
+        paintTreatment(ctx, art.profile, Math.max(.025, art.duration - treatment.seconds),
+          treatment.seconds, reduced);
+      } finally {
+        ctx.restore();
+      }
+    }
+    function ally(u) {
+      if (!u?.supportEffects) return;
+      for (const effect of u.supportEffects)
+        if (!effect.lingering && treatmentArt.has(effect)) show(u, effect);
+    }
+    ally(game.hero);
+    for (const u of game.s.party) ally(u);
+    if (game.peace) return;
+    for (const u of game.zone().enemies) {
+      if (visible >= 32) break;
+      // One readable silhouette per actor. Other clocks keep advancing.
+      const effect = u.supportHeal || u.areaHeal || u.hybridSelfHeal;
+      if (effect && game.enemyHealingActor?.(u)) show(u, effect);
     }
   }
   // Animation progress stays fixed under reduced motion. Opacity still follows lifetime.
@@ -1329,15 +1813,26 @@
         // Hostile recovery never borrows the player's location when its
         // recipient has died, departed, or cannot be resolved.
         if (e.actor === 'enemy' && !target) continue;
+        let skill = e.skill;
+        if (e.charmSpecies && target) {
+          skill = R.enemySupportHealing.species[e.charmSpecies];
+          const profile = healProfiles.get(skill);
+          const effect = target.supportEffects?.findLast(h =>
+            h.type === 'health' && !h.lingering && !h.lastBreath && !h.rangerTicks);
+          if (profile && effect)
+            treatmentArt.set(effect, { profile, duration: R.rangerSupport.duration });
+        }
+        const authored = (e.actor === 'enemy' || e.charmSpecies) && healProfiles.has(skill);
         push(
           {
             ...e,
+            ...(authored ? { skill, authored: true } : {}),
             resource: e.resource || 'health',
             x: target?.x ?? e.x ?? game.hero.x,
             y: target?.y ?? e.y ?? game.hero.y,
           },
           'heal',
-          0.55,
+          authored ? 1.2 : 0.55,
           4,
         );
       } else if (e.type === 'spell' && e.kind === 'soldierGuard')
