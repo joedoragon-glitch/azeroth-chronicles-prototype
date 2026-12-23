@@ -58,7 +58,7 @@ for (const variant of variants) {
   assert.equal(R.balance.companions.petMeleeBasicRange, tuned.pet);
   assert.equal(R.balance.companions.petBasicRange, 280, 'ranged pet basic isolated');
   assert.equal(R.bossCadence.specialRange, live.bossCadence.specialRange, 'boss skill preserved');
-  assert.equal(R.rangedEnemyCombat.aimTime, live.rangedEnemyCombat.aimTime, 'ranged attacks preserved');
+  assert.equal(R.rangedEnemyCombat.recoveryExtension, live.rangedEnemyCombat.recoveryExtension, 'ranged attacks preserved');
   cases++;
 }
 // Default is read from source: no permanent fixed-value assertion blocks retuning.

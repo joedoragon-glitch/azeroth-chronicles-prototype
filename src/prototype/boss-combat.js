@@ -1247,7 +1247,6 @@
         )
           return false;
         this.enemyStartBasic(e, target, ranged);
-        if (e.rangedAim) e.rangedAim.withdrawal = true;
         return true;
       }
       // Stage 3 opt-in: World has its own chance resolver and intensity dial.
@@ -1310,28 +1309,15 @@
       enemyStartBasic(e, target, ranged) {
         if (target.hpTarget === 0) return false;
         const nightTempo = this.nightTempo();
-        const interval = ranged
-          ? (e.type === 'boss' ? R.bossCadence.rangedBasicCooldown : 1.4)
-          : R.balance.enemyMeleeBasicInterval;
-        e.cd =
-          (interval *
-            (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1) *
-            (e.captainAttackRate || 1) *
-            (e.quotaOvertime > 0 ? 0.75 : 1)) /
-          nightTempo;
         if (ranged) {
-          const aimTime =
-            R.rangedEnemyCombat.aimTime *
-            (e.frenzy ? R.ringleaderScaling.frenzyAim : 1) *
-            (e.captainAttackRate || 1) *
-            (e.quotaOvertime > 0 ? 0.8 : 1);
-          e.rangedAim = {
-            x: target.x,
-            y: target.y,
-            timer: aimTime,
-            total: aimTime,
-          };
+          this.releaseEnemyRangedBasic(e, target, nightTempo);
         } else {
+          e.cd =
+            (R.balance.enemyMeleeBasicInterval *
+              (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1) *
+              (e.captainAttackRate || 1) *
+              (e.quotaOvertime > 0 ? 0.75 : 1)) /
+            nightTempo;
           const criticalReceipt = this.worldCriticalRelease(e, 'melee');
           const equipment = R.enemyMeleeEquipment(e);
           this.event('swing', {

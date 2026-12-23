@@ -5848,7 +5848,7 @@
     pursuit: 1.2,
     frenzyThreshold: 0.5,
     frenzyCooldown: 0.6,
-    frenzyAim: 0.75,
+    frenzyRecoveryExtension: 0.75,
   };
   // Explicit final Rogue reach. Attack radius and legal acquisition are different dimensions.
   const enemyRogueGeometry = Object.freeze({
@@ -6440,7 +6440,6 @@
   const bossCadence = {
     specialRecoveryMultiplier: 0.25,
     basicCooldown: nonHeroMeleeSeconds,
-    rangedBasicCooldown: 0.75,
     skillsPerBasic: 4,
     // Effective existing reach (historically 600 × 1.2).
     specialRange: 720,
@@ -6462,7 +6461,7 @@
     captainDefaultOtherRadius: 117.3,
   });
   const rangedEnemyCombat = {
-    aimTime: 0.35,
+    recoveryExtension: 0.35, // Former wind-up, now spent after the shot.
     cooldown: 1.15,
     retreatFraction: 0.5,
     retreatSpeed: 165,

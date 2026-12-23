@@ -7774,7 +7774,7 @@
       return Math.max(baseline, e?.meleeBasicRange || 0);
     }
 
-    // Hybrid actors retain both disciplines: native ranged healing/aim and
+    // Hybrid actors retain both disciplines: native ranged healing/fire and
     // standoff spacing beyond this close-range threshold, ordinary melee
     // attack/pursuit inside it. These decisions use the same shared boundary
     // as the withdrawal covering attack path.
@@ -7788,6 +7788,67 @@
       // A hybrid's ranged posture has a small defensible buffer outside its
       // melee switch, avoiding immediate melee/ranged oscillation.
       return e.hybrid ? Math.max(band, this.enemyHybridMeleeRange(e) + 40) : band;
+    }
+
+    releaseEnemyRangedBasic(e, target, nightTempo, elapsed = 0) {
+      const angle = Math.atan2(target.y - e.y, target.x - e.x),
+        pace = R.rangedEnemyCombat;
+      if (this.enemyRangedLine(e, target)) {
+        const criticalReceipt = this.worldCriticalRelease(e, 'ranged');
+        const style = e.projectileStyle || 'arrow';
+        // Re-read the authored launcher, rather than trusting a legacy
+        // v4 enemy.shotSpeed persisted before the velocity redesign.
+        const nativeSpeed = e.forcedRole === 'ranged'
+          ? (style === 'spectral'
+              ? R.projectileFlight.ordinaryDefault.spectral
+              : R.projectileFlight.ordinaryDefault.arrow)
+          : (R.rangedProfiles[e.species]?.shotSpeed ??
+              (style === 'spectral'
+                ? R.projectileFlight.ordinaryDefault.spectral
+                : R.projectileFlight.ordinaryDefault.arrow));
+        const flightDistance = e.forcedRole === 'ranged'
+          ? 650 : (R.projectileFlight.ordinaryDistance[e.species] ?? 650);
+        const shot = {
+          id: 'projectile-' + this.s.nextId++,
+          x: e.x,
+          y: e.y,
+          dx: Math.cos(angle),
+          dy: Math.sin(angle),
+          speed: nativeSpeed,
+          // Independent missed-shot travel budget (also for old v4 saves).
+          life: flightDistance / nativeSpeed,
+          damage: this.worldCriticalDamage(
+            criticalReceipt,
+            this.weakenedEnemyDamage(e) * (e.hybrid ? 0.85 : 1),
+          ),
+          ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
+          style,
+          slow: e.projectileSlow || 0,
+          manaDrain: R.manaBalance.rangedDrain[e.species] || 0,
+          source: 'enemy',
+          sourceId: e.id,
+          species: e.species,
+        };
+        this.prepareFortProjectile(shot, e, target);
+        this.s.projectiles.push(shot);
+        this.event('projectileLaunch', {
+          actor: 'enemy',
+          source: e.id,
+          species: e.species,
+          family: e.family,
+          style,
+          x: e.x,
+          y: e.y,
+        });
+      }
+      // Keep the old shot-to-shot interval, with all time paid after launch.
+      const recovery = pace.cooldown * (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1);
+      const extra = pace.recoveryExtension *
+        (e.frenzy ? R.ringleaderScaling.frenzyRecoveryExtension : 1) *
+        (e.captainAttackRate || 1) * (e.quotaOvertime > 0 ? 0.8 : 1);
+      const tempo = nightTempo;
+      e.cd = Math.max(0, (recovery + (elapsed || extra)) / tempo - elapsed);
+      e.noProgress = 0;
     }
 
     updateEnemies(dt) {
@@ -8051,7 +8112,7 @@
           e.frenzy = true;
           e.cd = Math.min(e.cd, 0.2);
           e.specialCd *= 0.65;
-          if (e.rangedAim) e.rangedAim.timer *= R.ringleaderScaling.frenzyAim;
+          if (e.rangedAim) e.rangedAim.timer *= R.ringleaderScaling.frenzyRecoveryExtension;
           this.event('eliteFrenzy', { species: e.species });
         }
         if (
@@ -8430,68 +8491,11 @@
             this.enemyBackpedal(e, target, dt, territory);
           e.rangedAim.timer -= dt;
           if (e.rangedAim.timer <= 0) {
-            const a = e.rangedAim,
-              angle = Math.atan2(a.y - e.y, a.x - e.x),
-              pace = R.rangedEnemyCombat;
-            if (this.enemyRangedLine(e, a)) {
-              // Aim is not a release. Sample once here, only when the real
-              // ranged shot launches; collision, dodges and armor stay native.
-              const criticalReceipt = this.worldCriticalRelease(e, 'ranged');
-              const style = e.projectileStyle || 'arrow';
-              // Re-read the authored launcher, rather than trusting a legacy
-              // v4 enemy.shotSpeed persisted before the velocity redesign.
-              const nativeSpeed = e.forcedRole === 'ranged'
-                ? (style === 'spectral'
-                    ? R.projectileFlight.ordinaryDefault.spectral
-                    : R.projectileFlight.ordinaryDefault.arrow)
-                : (R.rangedProfiles[e.species]?.shotSpeed ??
-                    (style === 'spectral'
-                      ? R.projectileFlight.ordinaryDefault.spectral
-                      : R.projectileFlight.ordinaryDefault.arrow));
-              const flightDistance = e.forcedRole === 'ranged'
-                ? 650 : (R.projectileFlight.ordinaryDistance[e.species] ?? 650);
-              const shot = {
-                id: 'projectile-' + this.s.nextId++,
-                x: e.x,
-                y: e.y,
-                dx: Math.cos(angle),
-                dy: Math.sin(angle),
-                speed: nativeSpeed,
-                // Independent missed-shot travel budget (also for old v4 saves).
-                life: flightDistance / nativeSpeed,
-                damage: this.worldCriticalDamage(
-                  criticalReceipt,
-                  this.weakenedEnemyDamage(e) * (e.hybrid ? 0.85 : 1),
-                ),
-                ...(criticalReceipt ? { criticalExecution: criticalReceipt } : {}),
-                style,
-                slow: e.projectileSlow || 0,
-                manaDrain: R.manaBalance.rangedDrain[e.species] || 0,
-                source: 'enemy',
-                sourceId: e.id,
-                species: e.species,
-              };
-              this.prepareFortProjectile(shot, e, a);
-              this.s.projectiles.push(shot);
-              this.event('projectileLaunch', {
-                actor: 'enemy',
-                source: e.id,
-                species: e.species,
-                family: e.family,
-                style,
-                x: e.x,
-                y: e.y,
-              });
-            }
+            // Only previously committed legacy shots can reach this path.
+            const pending = e.rangedAim;
             e.rangedAim = null;
-            const cooldown = pace.cooldown * (e.frenzy ? R.ringleaderScaling.frenzyCooldown : 1),
-              aimTime = a.total ?? pace.aimTime;
-            // Keep the visible aiming warning intact. Shorten recovery enough
-            // to apply the rate bonus to the complete aim-and-shot cycle.
-            e.cd =
-              nightTempo === 1
-                ? cooldown
-                : Math.max(0, (cooldown + aimTime) / nightTempo - aimTime);
+            this.releaseEnemyRangedBasic(e, pending, nightTempo,
+              pending.total ?? R.rangedEnemyCombat.recoveryExtension);
           }
           e.noProgress = 0;
           continue;
