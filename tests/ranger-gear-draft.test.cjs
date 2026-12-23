@@ -58,4 +58,27 @@ assert.equal(scene(2,0).g.rangerGearRain(),false);
   assert.equal(journal.describe(g,7,1).tap,null);
   assert.match(journal.describe(g,7,1).charge.title,/Armorbreaker/);
 }
+function hit(tier,hp) {
+  const s=scene(tier,0,1,.9);
+  fire(s);
+  s.g.s.projectiles[0].damage=1000;
+  const victim=s.foes[0];
+  victim.hp=victim.hpTarget=hp;
+  s.g.updateProjectiles(.25);
+  return hp-victim.hpTarget;
+}
+for (const [hp,extra] of [[10000,0],[6000,125],[2000,250],[1500,250]])
+  assert.equal(Math.round(hit(4,hp)-hit(0,hp)),extra);
+{
+  const {g,h}=scene(0,0);
+  for (const family of Object.keys(Campaign.rules.teachers)) {
+    const catalog=g.teacherCatalog(family);
+    assert.ok(!catalog.learn.includes(5) && !catalog.train.includes(5));
+  }
+  h.skills.fill(1);
+  assert.match(journal.describe(g,4,1).charge.title,/Companion Rally/);
+  assert.equal(journal.changes(g,7).length,1);
+  const other=new Campaign('normal','mage',()=>.8);
+  assert.ok(Object.keys(Campaign.rules.teachers).some(f=>other.teacherCatalog(f).learn.includes(5)));
+}
 console.log('Ranger equipment checks passed');
