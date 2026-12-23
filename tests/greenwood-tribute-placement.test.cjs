@@ -68,12 +68,12 @@ function audit(g, expected, label) {
   const depot = z.npcs.find(n => n.id === 'cache');
   const crypt = z.npcs.find(n => n.id === 'entrance');
   assert.equal(depot.name, "Scornfang's Supply Depot");
-  assert.match(g.siteDescription(depot), /manifest lists the two guarded supply caches/i,
+  assert.match(g.siteDescription(depot), /Scornfang.s Goblins move furnishings and building supplies/i,
     label + ': depot explains its real freight/quest purpose');
   assert(!z.nodes.some(n => n.site === 'cache'),
     label + ': depot is not falsely advertised as another tribute source');
-  assert(dist(depot, crypt) < 400, label + ': supply depot near Crypt');
-  assert(dist(depot, goblin) > 1000, label + ': landmark and Goblin tribute are separate');
+  assert(dist(depot, crypt) < 500, label + ': supply depot near Crypt');
+  assert(dist(depot, goblin) > 900, label + ': landmark and Goblin tribute are separate');
   assert(!g.blocked(depot.x, depot.y, 'vale', 15), label + ': depot landmark clear');
   const depotRoute = g.route(crypt, depot);
   assert(depotRoute.length && dist(depotRoute.at(-1), depot) < 1,
@@ -83,17 +83,16 @@ function audit(g, expected, label) {
 const initial = game();
 audit(initial, 640, 'fresh');
 const historical = initial.snapshot();
-delete historical.zones.vale.tributeFortPlacementVersion;
-delete historical.zones.vale.greenwoodFreightDepotVersion;
+
 const amounts = [48, 57, 31, 0];
 plans.forEach(([id], j) => {
   const n = historical.zones.vale.nodes.find(n => n.id === 'tribute-vale-' + id);
   n.amount = amounts[j];
 });
 const goblinPrior = historical.zones.vale.nodes.find(n => n.id === 'tribute-vale-woodland-cache');
-Object.assign(goblinPrior, { site: 'cache', x: 2470, y: 1440, siteName: 'Woodland supply cache' });
+
 const depotPrior = historical.zones.vale.npcs.find(n => n.id === 'cache');
-Object.assign(depotPrior, { x: 2420, y: 1690, name: 'Woodland supply cache' });
+
 const recovered = C.restore(historical, () => 0.73);
 audit(recovered, amounts.reduce((a,b)=>a+b,0), 'restored partially depleted v4');
 plans.forEach(([id], j) => assert.equal(

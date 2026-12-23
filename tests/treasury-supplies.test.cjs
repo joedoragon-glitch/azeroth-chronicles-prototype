@@ -16,6 +16,8 @@ function approach(game, target) {
 }
 
 for (const room of Campaign.rules.supplyRooms) {
+  // Greenwood has its own two-stage encounter in greenwood-compound-relocation.
+  if (room.region === 'vale') continue;
   let game = new Campaign('normal', 'mage', () => 0.73);
   game.enter(room.region);
   const quest = game.questDefs().find(q => q.kind === 'bundles' && q.region === room.region);

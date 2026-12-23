@@ -2020,6 +2020,7 @@
     if (piece === 'Captive freed') return 'Rescate completado';
     if (piece.endsWith(' still captive'))
       return 'Pendiente de rescate: ' + piece.split(' still captive')[0].split(' the ')[0];
+    if (piece === 'clear courtyard guardians') return 'Derrota a los guardianes del patio.';
     if (piece === 'clear the field dungeon guardians') return 'Derrota a los guardianes de la mazmorra.';
     if (/^Specialists rescued · /.test(piece))
       return piece
@@ -2047,6 +2048,8 @@
       return 'BASE DE CAMPO · ' + tr(value.slice('FIELD BASE · '.length));
     if (value.startsWith('TUTORIAL · '))
       return 'TUTORIAL · ' + tr(value.slice('TUTORIAL · '.length));
+    if (value === "Recover 2 caches from Scornfang's Treasury; clear courtyard guardians") return 'Derrota a los guardianes del patio y recupera 2 escondites del tesoro de Scornfang.';
+    if (value === 'Clear the courtyard guardians to enter the Treasury.') return 'Derrota a los guardianes del patio para entrar al tesoro.';
     if (chronicleTranslations.has(value)) return chronicleTranslations.get(value);
     if (narrativeTranslations.has(value)) return narrativeTranslations.get(value);
     // Archive answers can append live, rule-derived figures to an approved

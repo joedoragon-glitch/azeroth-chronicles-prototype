@@ -1,4 +1,5 @@
 # Greenwood Vale — approved owner art-direction decisions
+> **21 December 2026 supersession:** Orchard Hamlet is now Gardener Hamlet; its refuge, working cellar, Old Orchard Cellars entrance and nearby workshop have relocated. See [current compound and hamlet contract](GREENWOOD_COMPOUND_RELOCATION_20261221.md#gardener-hamlet-follow-up-owner-approved-21-december). The original discussion below is historical for these locations.
 
 **28 October 2026 · Authorial decision register · 50/50 selections resolved, including C06**
 

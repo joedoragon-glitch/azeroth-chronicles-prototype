@@ -2739,6 +2739,7 @@
     [26, 'cindermaw'],
   ])
     quests[index].clear = 'field-' + family;
+  quests[2].clear = 'field-thorn'; // Treasury courtyard, independent of Mira.
   quests[29].requiresRescues = ['cindermaw', 'citadel'];
   // The renderer and collision engine share these exact boundaries and crossing gaps.
   const barriers = [
@@ -3200,7 +3201,7 @@
       [2000, 2180, 'woodpile', 'estate-approach'],
       [2120, 2240, 'tool-rack', 'estate-approach'],
       [2240, 2180, 'supply-stack', 'estate-approach', 'construction'],
-      // A tiny working grove south of Orchard Hamlet; the named abandoned orchard stays wild.
+      // A tiny working grove south of Gardener Hamlet; the named abandoned orchard stays wild.
       [840, 1040, 'fruit-tree', 'hamlet-orchard'],
       [910, 1040, 'fruit-tree', 'hamlet-orchard'],
       [840, 1110, 'fruit-tree', 'hamlet-orchard'],
