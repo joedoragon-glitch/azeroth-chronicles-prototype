@@ -3352,7 +3352,7 @@
         return openMenu('Meet your company', offer + '\n\n' +
           (es ? 'Cruza el arroyo. Hay un claro en la curva, antes del puente de piedra.'
               : 'Cross the creek. There’s a clearing at the bend before the stone bridge.'),
-          [action(es ? 'Ir a la curva' : 'Walk to the bend',
+          [action(es ? 'Ver ruta a la curva' : 'Show route to the bend',
             () => storyNavigate(site, es ? 'la curva' : 'the bend', null, 'first-company')),
            action(es ? 'Ir por mi cuenta' : 'Go on my own', closeMenu)], back);
       }

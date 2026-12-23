@@ -6,7 +6,7 @@ An original, offline-capable fantasy RPG about becoming a serious inconvenience 
 
 The playable Community Snapshot still receives updates, with **Paladin, Mage, Ranger and Rogue/Pícara** as its four playable classes. **v0.9.2 is the next planned functional-completion milestone, not a released version.**
 
-**Map controls in dev.316** — Open **Map and travel routes** and select a marker to preview the route. **Navigate** walks there. **Track quest** leaves you in control. Check the legend for discoveries and rescues. Ask the roadside witness for Thornfang’s last known whereabouts. The Quest Board stays separate.
+**Map controls** — Open **Map and travel routes** and select a marker to preview the route. **Navigate** and **Track quest** show the way. You move the hero yourself. Check the legend for discoveries and rescues. Ask the roadside witness for Thornfang’s last known whereabouts. The Quest Board stays separate.
 
 Millhaven’s Captain can skip the remaining tutorial for this adventure. Ordinary rescue, training and construction requirements still apply. Visit Supplies for inventory, the instructor for the Skill Journal and the Captain for companion abilities and Talents from level two. Opening Talents clears the reminder until another usable point is earned.
 
@@ -73,7 +73,7 @@ On desktop, a prompt shows the current **Interact** key and the nearby NPC, obje
 
 Tap **Target** to cycle eligible enemies; hold it for roughly **0.55 seconds** to lock the current target for the encounter. **Recall** is a five-second defensive regroup: the button shows ON and remaining seconds; press it again to cancel. Both automatic and manually activated hero attacks leave Recall alone. The five seconds count active game time, so pausing does not consume them. Companion labor cannot be newly assigned during the brief Recall hold. Menu selection follows the movement keys; F, Enter or Space confirms. Skills can be queued while cooling down. The Classic number-key preset and a mirrored left-hand preset are available in Controls.
 
-On a phone, Hold to move is enabled by default. Mouse click-to-move is optional and disabled by default. Manual input, opening a menu or pausing interrupts automatic travel. Controls can be customized under **Settings → Controls**; contextual gameplay onboarding and the Skill Journal teach play and skill details, while **Help & Credits** provides troubleshooting and report guidance. Optional profiling is under **Settings → Playtest tools**. The **[Guía del juego (Español)](GUIA_EN_ESPANOL.md)** gives additional guidance.
+On a phone, Hold to move is enabled by default. Mouse movement defaults on for new players. Left-click an enemy to lock on. Hold left for 0.35 seconds and release to walk or approach, just like touch. Right-click open ground to walk immediately. Turn Mouse movement off to use left-click for companion Heal. Steering, opening a menu or pausing cancels a ground order. Controls can be customized under **Settings → Controls**; contextual gameplay onboarding and the Skill Journal teach play and skill details, while **Help & Credits** provides troubleshooting and report guidance. Optional profiling is under **Settings → Playtest tools**. The **[Guía del juego (Español)](GUIA_EN_ESPANOL.md)** gives additional guidance.
 
 ## Saves, updates and diagnostics
 

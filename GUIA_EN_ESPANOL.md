@@ -52,7 +52,9 @@ Algunas opciones pueden conservar el nombre inglés en tu versión. Las explicac
 
 Greenwood tiene un molino y estanque de trabajo, huertos en distintas etapas, una bodega decorativa independiente y rutas por el bosque. **Scornfang's Treasury** es un lugar distinto de **Old Orchard Cellars**, que sigue siendo un interior ocupado.
 
-En **Mapa y rutas de viaje**, elige un marcador para ver el camino. Con **Ir** caminas automáticamente. Con **Seguir misión** vas por tu cuenta. Consulta la leyenda para ver los lugares visitados y los especialistas rescatados. Si buscas a Thornfang, pregunta al testigo del camino dónde lo vieron. El tablón de misiones sigue aparte.
+Con el ratón, haz clic en un enemigo para fijarlo. Como en el teléfono, mantén pulsado el botón izquierdo 0,35 segundos y suelta para acercarte al enemigo o caminar hacia el punto elegido. También puedes hacer clic derecho en terreno libre para caminar de inmediato. Si desactivas **Movimiento con el ratón**, el clic izquierdo da la orden de curar.
+
+En **Mapa y rutas de viaje**, elige un marcador para ver el camino. Tanto **Ir** como **Seguir misión** te muestran la ruta. Tú mueves al héroe. Consulta la leyenda para ver los lugares visitados y los especialistas rescatados. Si buscas a Thornfang, pregunta al testigo del camino dónde lo vieron. El tablón de misiones sigue aparte.
 
 El capitán de Millhaven te permite omitir el resto del tutorial. Sigues teniendo que rescatar a los especialistas y cumplir los requisitos para entrenar y construir. En Suministros puedes consultar tu inventario. El instructor te da acceso al diario de habilidades y el capitán a las habilidades de tus compañeros y, desde el nivel dos, a los talentos. Al abrir Talentos se apaga el aviso hasta que ganes otro punto que puedas asignar.
 

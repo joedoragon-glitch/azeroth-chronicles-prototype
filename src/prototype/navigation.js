@@ -58,6 +58,8 @@
     // companion, delivery and tactical consumers. Keep unrelated gameplay
     // balance and sprite-scope fingerprints untouched.
     const routePlanningLimits = Object.freeze({
+      groundProbesPerTick: 256,
+      groundNodesPerTick: 48,
       terrainProbesPerTick: 768,
       terrainProbesPerSearch: 512,
       routeNodesPerTick: 240,
@@ -102,7 +104,8 @@
       cinderReturnProbesPerTick: 512,
       cinderReturnNodesPerTick: 160,
     });
-    const terrainTrips = new WeakMap(),
+    const groundTrips = new WeakMap(),
+      terrainTrips = new WeakMap(),
       movementPlanFrames = new WeakMap(),
       routePlanningFrames = new WeakMap();
     const patrolResumes = new WeakMap();
@@ -531,6 +534,51 @@
         return directed ? yield* search(yield* nearby(a), yield* nearby(target))
           : yield* search(starts, ends);
       }
+      *groundRoute(origin, target) {
+        // Direct sight first, then diagonal A*. Keep the alternate grid for narrow crossings.
+        const path = yield* this.budgetedCompanionRoute(origin, target);
+        if (path.length) return path;
+        return yield* this.budgetedTacticalRoute(origin, target);
+      }
+      advanceGroundMove(order, dt) {
+        const h = this.hero;
+        if (order.zone !== this.zoneId || !Number.isFinite(order.x) ||
+            !Number.isFinite(order.y) || order.neutral || dist(h, order) <= 25) {
+          h.order = null;
+          return;
+        }
+        // A fresh click, manual takeover or load drops the entire transient plan.
+        let trip = groundTrips.get(order);
+        if (!trip) {
+          trip = { attempts: 0, slices: 0 };
+          groundTrips.set(order, trip);
+        }
+        const blocked = () => {
+          h.order = null;
+          this.say('Path blocked.');
+        };
+        if (!trip.path) {
+          // Bound total work too, so an isolated destination cannot search forever.
+          if (++trip.slices > 90) return blocked();
+          const result = this.advanceBudgetedRoute(h, order, 'ground', trip.pending);
+          trip.pending = result.state;
+          if (result.pending) return;
+          if (!result.path.length) return blocked();
+          trip.path = result.path;
+        }
+        const next = trip.path[0], before = dist(h, next);
+        const speed = this.heroMoveSpeed() * this.hasteMovementFactor() *
+          this.slowMovementFactor(h) * this.mireBogMovementFactor(h) * this.ashMovementFactor(h);
+        if (dt <= 0 || speed <= 0 || (this._shadowPins && this.shadowPinned(h))) return;
+        // move checks the actual step. Only a stalled step needs a new plan.
+        this.move(h, next, speed, dt, trip.path.length === 1 ? 20 : 0);
+        if (dist(h, order) <= 25) h.order = null;
+        else if (dist(h, next) < 1 && trip.path.length > 1) trip.path.shift();
+        else if (dist(h, next) >= before) {
+          if (++trip.attempts > 1) return blocked();
+          trip.path = null;
+        }
+      }
       routePlanningLimits() {
         return routePlanningLimits;
       }
@@ -542,6 +590,8 @@
         if (!frame || frame.zone !== zone || frame.time !== now) {
           frame = {
             zone, time: now,
+            groundProbes: cfg.groundProbesPerTick,
+            groundNodes: cfg.groundNodesPerTick,
             probes: cfg.terrainProbesPerTick,
             nodes: cfg.routeNodesPerTick,
             pursuitProbes: cfg.pursuitTerrainProbesPerTick,
@@ -579,7 +629,8 @@
         if (!plan || plan.zone !== zone || plan.mode !== mode ||
             plan.gathering !== gathering ||
             dist(plan.origin, origin) > 20 || dist(plan.target, target) > 20) {
-          const generator = ['tactical', 'pursuit', 'thorn-retreat', 'thorn-patrol', 'thorn-escort',
+          const generator = mode === 'ground' ? this.groundRoute(origin, target)
+            : ['tactical', 'pursuit', 'thorn-retreat', 'thorn-patrol', 'thorn-escort',
               'elite-pursuit', 'captain-patrol', 'support-approach',
               'cinder-selection', 'cinder-patrol', 'cinder-escort',
               'cinder-guard', 'cinder-response', 'cinder-attack', 'cinder-return'].includes(mode)
@@ -587,7 +638,8 @@
             : this.budgetedCompanionRoute(origin, target, gathering);
           plan = { zone, mode, gathering, origin, target, generator, request: null, reply: undefined };
         }
-        const pool = mode === 'cinder-response' ? 'cinderResponse'
+        const pool = mode === 'ground' ? 'ground'
+          : mode === 'cinder-response' ? 'cinderResponse'
           : mode === 'cinder-attack' ? 'cinderAttack'
           : mode === 'thorn-retreat' ? 'thornRetreat'
           : mode === 'thorn-patrol' ? 'thornPatrol'

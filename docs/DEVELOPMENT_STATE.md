@@ -1,5 +1,9 @@
 # Development state
 
+## 23 December 2026 — Hero movement · dev.346
+
+The owner retired automatic map walking. Navigate, the Captain’s route and witness directions are guides only. Ground movement starts on release after 350 ms on touch or primary mouse. Right-click is a ground shortcut. Existing disabled mouse settings still issue companion Heal. The hero keeps one route across ticks and checks each step. Planning stops after 90 slices, with at most one retry on a stalled step. Saves omit the command. The map still computes its initial preview synchronously. Physical-device performance and control acceptance remain open. The owner approved both #1000 and #1001 for publication together. Further companion AI, enemy navigation and loading optimizations are deferred.
+
 ## 23 December 2026 — Dark Crown combat routing · dev.345
 
 [Issue #615](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/615#issuecomment-7999246704) covers three reproduced simulation stalls. In [PR #1000](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1000), Cindermaw and Vera’s two assigned guards alert each other while she is held. The guards ignore their original pack and use bounded combat routing. Vera retains her equipment repairs. Broodscreen Roar prepares routes during its warning. Cindermaw reuses validated attack placements within a decision. See [Architecture](ARCHITECTURE.md) and `tests/crown-combat-routing.test.cjs`. These checks use scripted simulation. Owner device acceptance remains open. Approved for integration with #1001 in a single Pages release.
@@ -513,8 +517,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.345 -->
-**Current code/build version:** `0.9.1+snapshot.dev.345` — Dark Crown combat routing.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.346 -->
+**Current code/build version:** `0.9.1+snapshot.dev.346` — Dark Crown combat routing and manual hero movement.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -540,8 +544,8 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.345 candidate** | #1000 with #999. |
-| Build/cache version | **`0.9.1+snapshot.dev.345`** | Dark Crown combat routing. |
+| Source | **dev.346 candidate** | #1001 with #1000 and #999. |
+| Build/cache version | **`0.9.1+snapshot.dev.346`** | Dark Crown combat routing and manual hero movement. |
 | Focused automation | **Per revision** | See #1000 and #1001 for simulation and input checks. Physical playtesting remains open. |
 | GitHub Pages publication | **dev.344** | Live build.txt matched `5b153c43` after regenerating the offline fingerprints for #999. Installed device uptake is unverified. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |

@@ -44,7 +44,7 @@ Source-level design and a focused native regression accompany the implementation
 | You want to change… | Start with these source owners | Why it matters |
 | --- | --- | --- |
 | World layout, roads, doors, enemy homes | [world.js](../src/prototype/world.js), [data.js](../src/prototype/data.js), [fortifications.js](../src/prototype/fortifications.js) | Authored locations and enemy placement should not be redrawn as fake gameplay geometry. |
-| Player travel, collision, line of sight | [navigation.js](../src/prototype/navigation.js), [input.js](../src/prototype/input.js) | Navigation decides reachable world positions, while the shell interprets an input. |
+| Player travel, collision, line of sight | [navigation.js](../src/prototype/navigation.js), [input.js](../src/prototype/input.js) | The shell distinguishes selection from movement. Ground orders own transient routes with a separate budget of 256 terrain probes and 48 nodes per simulation tick. Navigate displays the map preview without issuing a movement order. |
 | Enemy AI, encounters, progression facts | [engine.js](../src/prototype/engine.js), [rules.js](../src/prototype/rules.js), [progression.js](../src/prototype/progression.js) | The campaign and rules own outcomes; visuals only reflect them. |
 | Hero and boss combat | [hero-combat.js](../src/prototype/hero-combat.js), [combat.js](../src/prototype/combat.js), [boss-combat.js](../src/prototype/boss-combat.js) | One real resolver owns damage, timings, targeting and geometry. |
 | Companions, Charmed roster, TRUE pets | [party.js](../src/prototype/party.js), [party-pets.js](../src/prototype/party-pets.js), [progression.js](../src/prototype/progression.js) | All companion types share the existing roster/save lifecycle. |

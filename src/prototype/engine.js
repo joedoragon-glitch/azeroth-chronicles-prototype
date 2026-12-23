@@ -1477,7 +1477,7 @@
       if (q.kind === 'tutorial-board') {
         if (!p?.boardOpened) return 'Find The Cellar Codex on the Quest Board in Millhaven.';
         if (!p.mapOpened) return 'Open The Cellar Codex and choose Show on map.';
-        if (!p.navigationUsed) return 'Navigate walks you to the Cellars. Track quest shows the route so you can walk there yourself.';
+        if (!p.navigationUsed) return 'Choose Navigate or Track quest to see the route to the Cellars. Follow it on foot.';
         return 'Explore Old Orchard Cellars and study The Art of Misdirection.';
       }
       if (q.kind === 'tutorial-gather') {
@@ -5125,27 +5125,7 @@
         } else if (h.order.tapNPC != null || h.order.tapEnemy != null) {
           this.advanceTapOrder(h.order, dt);
         } else if (h.order.type === 'move') {
-          // Current map navigation only. Legacy hero 'attack' never enters
-          // the active manual Skill 1 or passive-basic combat pathways.
-          // The Captain's explicit walk follows the road over the creek.
-          // A manual takeover drops the entire transient order as usual.
-          if (h.order.creekTurn && dist(h, h.order.creekTurn) <= 25) delete h.order.creekTurn;
-          const target = h.order.creekTurn || h.order;
-          if (Number.isFinite(target.x) && Number.isFinite(target.y) && !target.neutral) {
-            if (dist(h, target) > 25)
-              this.follow(
-                h,
-                target,
-                this.heroMoveSpeed() *
-                  this.hasteMovementFactor() *
-                  this.slowMovementFactor(h) *
-                  this.mireBogMovementFactor(h) *
-                  this.ashMovementFactor(h),
-                dt,
-                20,
-              );
-            else h.order = null;
-          } else h.order = null;
+          this.advanceGroundMove(h.order, dt);
         } else {
           // Unknown or historical hero orders are inert; archive retained in
           // tools/legacy/hero-attack-order.cjs, not in the runtime import graph.
