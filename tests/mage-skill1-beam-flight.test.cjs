@@ -11,7 +11,8 @@ function arena(positions, cls = 'mage') {
   g.zone().npcs = [];
   g.s.party = [];
   g.s.mercyTime = 0;
-  Object.assign(g.hero, { x: 500, y: 500, hp: 10000, maxHp: 10000, order: null });
+  g.skillBlocks = () => false; // Isolate beam geometry from random blocks.
+  Object.assign(g.hero, { x: 500, y: 1400, hp: 10000, maxHp: 10000, order: null });
   g.hero.skills[0] = 1;
   const enemies = positions.map(([x, y], i) => {
     const e = g.makeEnemy(
@@ -38,71 +39,71 @@ function advance(g, seconds, step = 0.05) {
   }
 }
 {
-  const { g, enemies: [first, second] } = arena([[620, 500], [830, 500]]);
+  const { g, enemies: [first, second] } = arena([[620, 1400], [830, 1400]]);
   assert(g.cast(1, first.id, true));
   // First engagement may apply ordinary monster HP scaling at cast time.
   // Verify an actual absence of impact, then measure subsequent travel from
   // the encounter-adjusted baseline instead of the pre-engagement HP.
   assert.equal(g.effects.filter(e => e.type === 'hit').length, 0,
     'charged Mage Skill 1 never damages an enemy on release');
-  const hp1 = first.hp, hp2 = second.hp;
+  const hp1 = g.targetHp(first), hp2 = g.targetHp(second);
   assert.equal(g._heroSkillEffects[0]?.kind, 'wide-beam');
   const initial = g.effects.find(e => e.type === 'heroSkillArea' && e.phase === 'launch');
-  assert(initial && Math.abs(initial.travelSeconds - 0.625) < 0.001);
+  assert(initial && Math.abs(initial.travelSeconds - initial.reach / 704) < 0.001);
   advance(g, 0.1);
-  assert.equal(first.hp, hp1, 'near foe not hit before traveling front reaches it');
+  assert.equal(g.targetHp(first), hp1, 'near foe not hit before traveling front reaches it');
   advance(g, 0.18);
-  assert(first.hp < hp1, 'near foe damaged on arrival');
-  assert.equal(second.hp, hp2, 'far foe not pre-hit');
+  assert(g.targetHp(first) < hp1, 'near foe damaged on arrival');
+  assert.equal(g.targetHp(second), hp2, 'far foe not pre-hit');
   advance(g, 0.6);
-  assert(second.hp < hp2, 'far foe hit by advancing front');
+  assert(g.targetHp(second) < hp2, 'far foe hit by advancing front');
   const complete = g.effects.find(e => e.type === 'heroSkillArea' && e.phase === 'complete');
   assert.equal(complete?.hits, 2, 'one hit per foe, one complete corridor receipt');
   assert.equal(g._heroSkillEffects.length, 0);
 }
 {
-  const { g, enemies: [target, moving] } = arena([[620, 500], [820, 500]]);
+  const { g, enemies: [target, moving] } = arena([[620, 1400], [820, 1400]]);
   assert(g.cast(1, target.id, true));
-  const oldHp = moving.hp;
-  moving.y = 660;
+  const oldHp = g.targetHp(moving);
+  moving.y = 1560;
   advance(g, 1);
-  assert.equal(moving.hp, oldHp, 'charged beam never turns to follow escaping foes');
+  assert.equal(g.targetHp(moving), oldHp, 'charged beam never turns to follow escaping foes');
 }
 {
   // The charged spell tilts toward the SAME world-space cast endpoint when
   // the player sidesteps. It may catch a previously off-axis enemy, but it
   // cannot become a parallel beam that simply slides sideways.
-  const { g, enemies: [primary, newlyAligned] } = arena([[620, 500], [650, 610]]);
+  const { g, enemies: [primary, newlyAligned] } = arena([[620, 1400], [650, 1510]]);
   assert(g.cast(1, primary.id, true));
-  const oldHp = newlyAligned.hp;
+  const oldHp = g.targetHp(newlyAligned);
   const beam = g._heroSkillEffects[0];
-  assert.equal(beam.aim.x, 940);
-  assert.equal(beam.aim.y, 500);
-  g.hero.y = 670;
+  assert.equal(beam.aim.x, 500 + beam.reach);
+  assert.equal(beam.aim.y, 1400);
+  g.hero.y = 1570;
   advance(g, 0.42);
-  assert.equal(beam.from.y, 670, 'charged effect remains attached to the moving Mage');
-  assert.equal(beam.aim.y, 500, 'original far aiming point is fixed');
-  assert(beam.endY < 670, 'the direction tilts back toward the original aim');
-  assert(newlyAligned.hp < oldHp, 'new off-axis enemy can be collected by the tilted corridor');
+  assert.equal(beam.from.y, 1570, 'charged effect remains attached to the moving Mage');
+  assert.equal(beam.aim.y, 1400, 'original far aiming point is fixed');
+  assert(beam.endY < 1570, 'the direction tilts back toward the original aim');
+  assert(g.targetHp(newlyAligned) < oldHp, 'new off-axis enemy can be collected by the tilted corridor');
 }
 {
   // Moving the Mage to a different angle cannot make the new corridor
   // pass through terrain. Rendered end and legal damage extent agree.
-  const { g, enemies: [target, behindWall] } = arena([[620, 500], [850, 500]]);
+  const { g, enemies: [target, behindWall] } = arena([[620, 1400], [850, 1400]]);
   assert(g.cast(1, target.id, true));
-  const hp = behindWall.hp;
+  const hp = g.targetHp(behindWall);
   const clear = g.clearSegment.bind(g);
   g.clearSegment = (a, b, ...rest) => b.x <= 700 && clear(a, b, ...rest);
   advance(g, 0.65);
   assert(g.effects.some(e => e.type === 'heroSkillArea' && e.phase === 'complete'));
-  assert(behindWall.hp === hp, 'the caster-connected beam never hits through an obstruction');
+  assert(g.targetHp(behindWall) === hp, 'the caster-connected beam never hits through an obstruction');
 }
 {
-  const { g, enemies: [e] } = arena([[780, 500]]);
+  const { g, enemies: [e] } = arena([[780, 1400]]);
   assert(g.cast(1, e.id, false));
   assert.equal(g.effects.filter(e => e.type === 'hit').length, 0,
     'ordinary beam must not hit on release');
-  const hp = e.hp;
+  const hp = g.targetHp(e);
   const p = g.s.projectiles.find(p => p.style === 'beam');
   assert(p?.mageSkill1Homing, 'only ordinary Skill 1 has homing');
   assert.equal(p.beamWidthScale, 2, 'regular beam is 20% thinner than previous 2.5x width');
@@ -112,19 +113,19 @@ function advance(g, seconds, step = 0.05) {
   assert.equal(p.travelBudget, 540, 'homing flight remains finite');
   g.hero.x = 470;
   g.updateProjectiles(0.1);
-  assert.equal(e.hp, hp, 'normal beam does not impact before physical arrival');
-  e.y = 540; // Minor evasive motion stays within limited arcane aim assistance.
+  assert.equal(g.targetHp(e), hp, 'normal beam does not impact before physical arrival');
+  e.y = 1440; // Minor evasive motion stays within limited arcane aim assistance.
   for (let i = 0; i < 28 && g.s.projectiles.includes(p); i++) {
     g.s.time += 0.05;
     g.updateProjectiles(0.05);
   }
-  assert(p.trailPoints.some(point => point.y > 500), 'the actual path bends to follow its foe');
+  assert(p.trailPoints.some(point => point.y > 1400), 'the actual path bends to follow its foe');
   assert.equal(p.originX, 500, 'the beam begins at its original caster position');
-  assert(e.hp < hp, 'homing normal beam strikes only when it physically arrives');
+  assert(g.targetHp(e) < hp, 'homing normal beam strikes only when it physically arrives');
 }
 {
-  const near = arena([[610, 500]]);
-  const far = arena([[790, 500]]);
+  const near = arena([[610, 1400]]);
+  const far = arena([[790, 1400]]);
   assert(near.g.cast(1, near.enemies[0].id, false));
   assert(far.g.cast(1, far.enemies[0].id, false));
   assert.equal(
@@ -134,33 +135,33 @@ function advance(g, seconds, step = 0.05) {
   );
 }
 {
-  const {g,enemies:[foe]}=arena([[780,500]]);
+  const {g,enemies:[foe]}=arena([[780,1400]]);
   assert(g.cast(1,foe.id,false));
-  const before=foe.hp;
-  foe.y=750; // A substantial dodge cannot be chased by an early basic spell.
+  const before=g.targetHp(foe);
+  foe.y=1650; // A substantial dodge cannot be chased by an early basic spell.
   for(let i=0;i<40;i++){g.s.time+=0.05;g.updateProjectiles(0.05);}
-  assert.equal(foe.hp,before,'a large sideways dodge must defeat limited homing');
+  assert.equal(g.targetHp(foe),before,'a large sideways dodge must defeat limited homing');
 }
 {
-  const { g, enemies: [first, extra, missed] } = arena([[620, 500], [820, 565], [820, 650]]);
+  const { g, enemies: [first, extra, missed] } = arena([[620, 1400], [820, 1465], [820, 1550]]);
   assert(g.cast(1, first.id, true));
-  const missedHp = missed.hp;
-  const firstHp = first.hp, extraHp = extra.hp;
+  const missedHp = g.targetHp(missed);
+  const firstHp = g.targetHp(first), extraHp = g.targetHp(extra);
   advance(g, 0.25);
-  assert(first.hp < firstHp, 'charged beam reaches the first aligned enemy');
-  assert.equal(extra.hp, extraHp, 'second enemy begins outside the locked angle');
+  assert(g.targetHp(first) < firstHp, 'charged beam reaches the first aligned enemy');
+  assert.equal(g.targetHp(extra), extraHp, 'second enemy begins outside the locked angle');
   // Translation alone steers the beam: facing stays fixed from its release.
-  g.hero.y = 575;
+  g.hero.y = 1475;
   advance(g, 0.5);
-  assert(extra.hp < extraHp, 'angled beam catches an additional enemy on its real corridor');
-  assert.equal(missed.hp, missedHp, 'moving the caster does not translate the whole corridor sideways');
+  assert(g.targetHp(extra) < extraHp, 'angled beam catches an additional enemy on its real corridor');
+  assert.equal(g.targetHp(missed), missedHp, 'moving the caster does not translate the whole corridor sideways');
   assert.equal(g._heroSkillEffects?.length || 0, 0);
   const result = g.effects.find(e => e.type === 'heroSkillArea' && e.phase === 'complete');
   assert.equal(result?.hits, 2, 'each distinct foe struck only once while sweeping');
-  assert.equal(result?.y, 575, 'charged effect finishes at current caster source position');
+  assert.equal(result?.y, 1475, 'charged effect finishes at current caster source position');
 }
 {
-  const { g, enemies: [e] } = arena([[680, 500]]);
+  const { g, enemies: [e] } = arena([[680, 1400]]);
   assert(g.cast(1, e.id, true));
   const fixedAim = { ...g._heroSkillEffects[0].aim };
   g.hero.x = 530;
@@ -168,7 +169,7 @@ function advance(g, seconds, step = 0.05) {
   const f = g._heroSkillEffects?.[0];
   assert.equal(f.from.x, 530, 'charged beam base tracks the moving Mage');
   assert.deepEqual(f.aim, fixedAim, 'world-space aim endpoint stays fixed despite hero movement');
-  assert(Math.abs(f.endY - 500) < 1e-6, 'the head stays on its original direction');
+  assert(Math.abs(f.endY - fixedAim.y) < 1e-6, 'the head stays on its original direction');
   assert(f.endX > f.from.x, 'the fixed world-space head keeps advancing');
 }
 {
@@ -245,30 +246,30 @@ function advance(g, seconds, step = 0.05) {
     'normal beam reduced-motion setting omits spiral animation');
 }
 {
-  const { g, enemies: [e] } = arena([[620, 500]]);
+  const { g, enemies: [e] } = arena([[620, 1400]]);
   assert(g.cast(1, e.id, true));
   g.enter('march');
   // Crossing regions can legitimately normalize the old zone's enemy HP.
   // Compare only AFTER transition, so this checks for late beam damage.
-  const before = e.hp;
+  const before = g.targetHp(e);
   const hitsBefore = g.effects.filter(effect => effect.type === 'hit').length;
   advance(g, 1);
-  assert.equal(e.hp, before, 'no delayed charged-beam damage after zone transition');
+  assert.equal(g.targetHp(e), before, 'no delayed charged-beam damage after zone transition');
   assert.equal(g.effects.filter(effect => effect.type === 'hit').length, hitsBefore,
     'no charged-beam hit receipt survives the transition');
   assert.equal(g._heroSkillEffects?.length || 0, 0);
 }
-// Frame-size equivalence: the faster 0.625-second cast must not change its
+// Frame-size equivalence: the charged cast must not change its
 // contact count or target ownership at manual 20/30/60 FPS simulation steps.
 for (const fps of [20, 30, 60]) {
-  const { g, enemies: [first, second] } = arena([[620, 500], [840, 500]]);
+  const { g, enemies: [first, second] } = arena([[620, 1400], [840, 1400]]);
   assert(g.cast(1, first.id, true));
-  const hp1 = first.hp, hp2 = second.hp;
+  const hp1 = g.targetHp(first), hp2 = g.targetHp(second);
   advance(g, 0.1, 1 / fps);
-  assert.equal(first.hp, hp1, fps + ' FPS must not damage a near target prematurely');
+  assert.equal(g.targetHp(first), hp1, fps + ' FPS must not damage a near target prematurely');
   advance(g, 0.55, 1 / fps);
-  assert(first.hp < hp1, fps + ' FPS must contact near target');
-  assert(second.hp < hp2, fps + ' FPS must contact far target');
+  assert(g.targetHp(first) < hp1, fps + ' FPS must contact near target');
+  assert(g.targetHp(second) < hp2, fps + ' FPS must contact far target');
   assert.equal(g._heroSkillEffects.length, 0, fps + ' FPS must finish one beam by 0.65s');
   assert.equal(g.effects.filter(e => e.type === 'heroSkillArea' && e.phase === 'complete').at(-1)?.hits,
     2, fps + ' FPS must resolve each enemy once');
@@ -276,7 +277,7 @@ for (const fps of [20, 30, 60]) {
 // Other heroes keep independent launched projectiles and authored ground
 // effects. They must not inherit Mage Skill 1 homing or caster tethering.
 for (const cls of ['paladin', 'ranger']) {
-  const { g, enemies: [target] } = arena([[620, 500]], cls);
+  const { g, enemies: [target] } = arena([[620, 1400]], cls);
   assert(g.cast(1, target.id, false), cls + ' normal Skill 1');
   const shots = g.s.projectiles.filter(p => p.source === 'hero');
   assert.equal(shots.length, cls === 'ranger' ? 3 : 1);
@@ -291,7 +292,7 @@ for (const cls of ['paladin', 'ranger']) {
   }
 }
 {
-  const { g, enemies: [target] } = arena([[620, 500]], 'paladin');
+  const { g, enemies: [target] } = arena([[620, 1400]], 'paladin');
   assert(g.cast(1, target.id, true));
   const cross = g._heroSkillEffects.find(effect => effect.kind === 'cross');
   assert(cross, 'Paladin charged cross retains authored world-space geometry');
@@ -302,7 +303,7 @@ for (const cls of ['paladin', 'ranger']) {
   assert.equal(cross.from.y, castY);
 }
 {
-  const { g, enemies: [target] } = arena([[780, 500]], 'ranger');
+  const { g, enemies: [target] } = arena([[780, 1400]], 'ranger');
   assert(g.cast(1, target.id, true));
   const hawk = g._heroSkillEffects.find(effect => effect.kind === 'hawk');
   assert(hawk, 'Ranger charged hawk is an independent pursuit entity');
@@ -313,20 +314,13 @@ for (const cls of ['paladin', 'ranger']) {
     'the released hawk flies independently rather than teleporting with Ranger');
 }
 {
-  const { g, enemies: [target] } = arena([[620, 500]]);
+  const { g, enemies: [target] } = arena([[570, 1400]]);
   g.hero.skills[5] = 1;
-  assert(g.cast(6, target.id, true), 'Mage charged Focused Beam');
-  const shot = g.s.projectiles.find(p => p.source === 'hero' && p.slot === 6);
-  assert(shot && shot.style === 'beam', 'Mage Skill 6 remains the authored projectile');
-  assert(!shot.mageSkill1Homing && !shot.beamWidthScale,
-    'Mage Skill 6 must not inherit Skill 1 travel/homing/thickness changes');
-  const from = {x: shot.originX, y: shot.originY, dx: shot.dx, dy: shot.dy};
-  g.hero.y += 100;
-  g.updateProjectiles(0.02);
-  assert.equal(shot.originX, from.x);
-  assert.equal(shot.originY, from.y);
-  assert.equal(shot.dx, from.dx);
-  assert.equal(shot.dy, from.dy);
+  g.skillBlocks = () => false;
+  assert(g.cast(6, target.id, true));
+  assert(!g.s.projectiles.some(p => p.source === 'hero' && p.slot === 6));
+  assert(g.targetHp(target) < target.maxHp && !target.dizzy);
+  assert.equal(g.witherHealingFactor(target), 0.7);
 }
 
 console.log('PASS Mage Skill 1 travel, delayed contact, caster-angled charged corridor, homing normal cast and 2.5x visual width');

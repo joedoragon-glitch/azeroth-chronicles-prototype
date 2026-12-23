@@ -130,9 +130,9 @@ for(const mode of ['normal','nightmare']){
     anchor:null,holdRemaining:12
   }]]);
   const originalHome = { ...e.home };
-  const hp=e.hp;
+  const hp=g.targetHp(e);
   assert(g.damage(e,100,'hero'));
-  assert(hp-e.hp>0 && hp-e.hp<100,'in-travel damage reduction remains active');
+  assert(hp-g.targetHp(e)>0 && hp-g.targetHp(e)<100,'in-travel damage reduction remains active');
   tick(g);
   assert.equal(g.tacticalRogueRegroup(e)?.phase,'travel',
     'damage never forcibly discards a supported regroup journey');

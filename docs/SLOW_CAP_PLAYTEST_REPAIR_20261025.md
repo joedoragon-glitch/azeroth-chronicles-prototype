@@ -1,5 +1,7 @@
 # Overlapping Slow ceiling and Greenwood Vale playtest follow-up — 25 October 2026
 
+> Historical design. See [current combat decisions](DEVELOPMENT_STATE.md) for the dev.317 candidate in #965.
+
 Scope: source-level combat safety correction, preserving existing monster AI, attack geometry, telegraph timing, targeting, protection, emergency recovery, movement factor and save structure.
 
 ## Reason for change

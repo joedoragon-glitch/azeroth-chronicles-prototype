@@ -96,7 +96,8 @@ for (const ranged of [false, true]) {
       'ranged Charmed critical improves actual native projectile damage');
     assert.equal(critical.tally.count(), 1, 'shot travel cannot reroll');
   } else {
-    assert(critical.enemy.hp < normal.enemy.hp,
+    // Impact updates target HP before the visible bar rolls down.
+    assert(critical.g.targetHp(critical.enemy) < normal.g.targetHp(normal.enemy),
       'melee Charmed critical increases actual native hit damage');
   }
 

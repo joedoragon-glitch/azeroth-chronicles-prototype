@@ -108,6 +108,7 @@ for (const cls of ['paladin', 'mage', 'ranger'])
       fatal.e.deathRoll = { victim: 'hero', totalDamage: 300, life: 1.5, elapsed: 0, hits: 0 };
       fatal.c.hero.deathRollHeld = true;
       fatal.c.updateEnemies(0.5);
+      fatal.c.rollHp(fatal.c.hero, 0.1);
       assert.equal(fatal.c.s.statistics.deaths, 1, 'fatal roll causes one death');
       assert(!fatal.c.hero.deathRollHeld && !fatal.e.deathRoll);
       assert.equal(fatal.c.hero.slow, 0, 'old roll cannot slow revived hero');

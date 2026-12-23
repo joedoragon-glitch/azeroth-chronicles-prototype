@@ -50,14 +50,14 @@ function inside(p, poly) {
   assert(Math.abs(a.radius - 165 * 1.15 * 1.2) < 1e-8);
   assert(210 > 165 * 1.15 && 210 < a.radius);
   assert(FX.warningShapes(a, g.attackPatches(a)).some((poly) => inside(g.hero, poly)));
-  const hp = g.hero.hp;
+  const hp = g.targetHp(g.hero);
   e.telegraph = a;
   g.resolveAttack(e);
-  assert(g.hero.hp < hp, 'expanded cone really hits the warned fringe');
-  Object.assign(g.hero, { hp: 100000, x: 300 + a.radius + 10, immune: 0 });
+  assert(g.targetHp(g.hero) < hp, 'expanded cone really hits the warned fringe');
+  Object.assign(g.hero, { hp: 100000, hpTarget: 100000, x: 300 + a.radius + 10, immune: 0 });
   e.telegraph = a;
   g.resolveAttack(e);
-  assert.equal(g.hero.hp, 100000, 'outside expanded cone stays safe');
+  assert.equal(g.targetHp(g.hero), 100000, 'outside expanded cone stays safe');
 }
 {
   const { g, z } = scene();
@@ -148,14 +148,14 @@ for (const distance of [280, 290]) {
   Object.assign(g.hero, { x: 600 });
   g._tacticalRogueNext = new Map([[e.id, 1000]]);
   g.updateEnemies(0.01);
-  assert(e.rangedAim, 'ranged ordinary troop acquires aim at 300, above old 280');
+  assert(!e.rangedAim && g.s.projectiles.some(p => p.sourceId === e.id), 'ranged ordinary troop fires immediately at 300, above old 280');
 }
-// Healer does not need to be aggroed. A regrouping ally at 80% is now triaged.
+// Healer does not need to be aggroed. A regrouping ally below 60% is triaged.
 for (const block of [null, 'cooldown', 'silence', 'wall', 'returning']) {
   const { g, add } = scene();
   Object.assign(g.hero, { x: 900, y: 800 });
   const healer = add(300, { ranged: true, aggro: false });
-  const wounded = add(350, { aggro: true, hp: 800 });
+  const wounded = add(350, { aggro: true, hp: 500 });
   g._tacticalRegroups = new Map([
     [wounded.id, { phase: 'anchored', anchor: { x: 350, y: 300 }, holdRemaining: 12 }],
   ]);
@@ -230,5 +230,5 @@ for (const block of [null, 'cooldown', 'silence', 'wall', 'returning']) {
   );
 }
 console.log(
-  'PASS expanded special fringe/contact/warnings, volley/fragment endpoints, night/Rogue reach, real acquisition/aim, earlier assessment and idle regroup triage with preserved gates',
+  'PASS expanded special fringe/contact/warnings, volley/fragment endpoints, night/Rogue reach, real acquisition/fire, earlier assessment and idle regroup triage with preserved gates',
 );

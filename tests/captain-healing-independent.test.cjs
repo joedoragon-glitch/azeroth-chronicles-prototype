@@ -110,13 +110,13 @@ function elapsed(g, dt) {
   g.advanceEnemySupportHeal(captain, 3);
   near(captain.hp, start + amount, 'captain receives full cast through aggro transitions');
   captain.hp = captain.maxHp * 0.6;
-  assert(!g.enemySupportHeal(healer), 'same ordinary healer cannot re-treat captain before ten seconds');
-  elapsed(g, 10);
+  assert(!g.enemySupportHeal(healer), 'same ordinary healer cannot re-treat captain before seven seconds');
+  elapsed(g, 7);
   captain.hp = captain.maxHp * 0.6;
-  assert(g.enemySupportHeal(healer), 'independent leader eligibility returns at ten seconds');
+  assert(g.enemySupportHeal(healer), 'shared readiness returns at seven seconds');
 }
 // The signed-off 90% eligibility gate is inclusive; 90.1% must not trigger
-// a source's separate 10-second captain-support clock.
+// an idle guard cast.
 {
   const { g, actor } = scene();
   const healer = actor('wolf', 300, { ranged: true });
@@ -132,7 +132,7 @@ function elapsed(g, dt) {
   near(captain.hp, 950, 'signed-off captain budget completes without full restoration');
 }
 
-// Distinct ranged guardians retain independent leader clocks: the captain
+// Distinct ranged guardians retain independent cooldowns: the captain
 // can receive a later cast from another guard while the first one cools down.
 {
   const { g, actor } = scene();
@@ -147,8 +147,8 @@ function elapsed(g, dt) {
     'first independent healer restores half the captain deficit');
   g.advanceEnemySupportHeal(captain, 5);
   near(captain.hp, 650, 'first guard finishes its five-second treatment');
-  first.supportHealCd = 0; // Isolate the separate ten-second leader source clock.
-  assert(!g.enemySupportHeal(first), 'first guard still has leader-specific cooldown');
+  near(first.supportHealCd, 7, "guard spent the shared cooldown");
+  assert(!g.enemySupportHeal(first), 'first guard still has its single-target cooldown');
   assert(g.enemySupportHeal(second), 'second guard can treat captain during first cooldown');
   near(captain.supportHeal.remaining, 350 * rules.captain.missingFraction,
     'second guard heals half of remaining wounds');

@@ -73,17 +73,13 @@ for (const species of Object.keys(C.rules.enemySupportHealing.species))
       const x = e.x;
       step();
       assert(e.x < x);
-      const aim = e.rangedAim;
-      assert(aim?.withdrawal);
-      const mark = { x: aim.x, y: aim.y };
+      assert(!e.rangedAim);
+      const shots = () => c.s.projectiles.filter(p => p.sourceId === e.id);
+      assert.equal(shots().length, 1);
       const before = e.x;
       step(0.1);
       assert(e.x < before);
-      assert.equal(aim.timer, aim.total - 0.1);
-      assert.deepEqual({ x: aim.x, y: aim.y }, mark);
-      for (let i = 0; i < 10 && e.rangedAim; i++) step(0.05);
-      assert(c.s.projectiles.some((p) => p.sourceId === e.id));
-      assert(!e.rangedAim);
+      assert.equal(shots().length, 1);
       assert(e.cd > 0);
       assert.equal(c.tacticalRogueRegroup(e), state);
     });
@@ -185,13 +181,14 @@ test('support healing wins before firing, skills or Rogue; full cooldown and pul
   step();
   assert(ally.supportHeal);
   assert.equal(e.supportHealCd, C.rules.enemySupportHealing.ordinary.cooldown);
+  assert(!c.s.projectiles.some(p => p.sourceId === e.id), "heal wins even over an immediate shot");
   assert(!e.rangedAim && !e.telegraph);
   assert.equal(e.x, 1400);
   const hp = ally.hp;
   step(0.1);
   assert(ally.hp > hp);
   assert(e.supportHealCd < C.rules.enemySupportHealing.ordinary.cooldown);
-  assert(e.rangedAim?.withdrawal);
+  assert(!e.rangedAim && c.s.projectiles.some(p => p.sourceId === e.id));
 });
 test('leader self-healing wins over a ready withdrawal special', () => {
   const { c, e, step } = arena(captain('supply-vale'));
@@ -229,44 +226,43 @@ test('Silence still allows a native ranged basic, and cover blocks its release',
   const { c, e, step } = arena(mob());
   c.mageSilenceActive = () => true;
   step();
-  assert(e.rangedAim);
+  assert.equal(c.s.projectiles.filter(p => p.sourceId === e.id).length, 1);
+  e.cd = 0;
   c.enemyRangedLine = () => false;
-  for (let i = 0; i < 10 && e.rangedAim; i++) step(0.05);
-  assert(!c.s.projectiles.some((p) => p.sourceId === e.id));
+  step();
+  assert.equal(c.s.projectiles.filter(p => p.sourceId === e.id).length, 1);
 });
 test('melee basics only cover at contact; no charge or pursuit toward distant targets', () => {
   for (const gap of [40, 200]) {
     const { c, e, step } = arena(mob('orc', false), gap),
-      hp = c.hero.hp,
+      hp = c.targetHp(c.hero),
       x = e.x;
     step();
     assert(e.x < x);
     assert(!e.motion && !e.telegraph);
-    assert.equal(c.hero.hp < hp, gap === 40);
+    assert.equal(c.targetHp(c.hero) < hp, gap === 40);
   }
 });
-test('ordinary backpedaling starts a shot and continues moving throughout its warning', () => {
+test('ordinary backpedaling fires and continues moving during recovery', () => {
   const { c, e, step } = arena(mob(), 80);
   c._tacticalRegroups.clear();
   const x = e.x;
   step();
-  assert(e.x < x && e.rangedAim?.withdrawal);
+  assert(e.x < x && !e.rangedAim && c.s.projectiles.some(p => p.sourceId === e.id));
   const before = e.x;
   step(0.1);
   assert(e.x < before);
-  for (let i = 0; i < 10 && e.rangedAim; i++) step(0.05);
   assert(c.s.projectiles.some((p) => p.sourceId === e.id));
 });
-test('arriving at support cannot replace or stall a committed covering warning', () => {
+test('arriving at support cannot duplicate a covering shot', () => {
   const { c, e, state, step } = arena(mob());
   step();
   state.destination = { x: e.x - 1, y: e.y };
-  const a = e.rangedAim;
+  const a = c.s.projectiles.find(p => p.sourceId === e.id);
+  assert(a);
   step(0.1);
   assert.equal(state.phase, 'anchored');
-  assert.equal(a.timer, a.total - 0.1);
-  for (let i = 0; i < 10 && e.rangedAim === a; i++) step(0.05);
-  assert.notEqual(e.rangedAim, a);
+  assert.deepEqual(c.s.projectiles.filter(p => p.sourceId === e.id), [a]);
   assert(c.s.projectiles.some((p) => p.sourceId === e.id));
 });
 test('dead support, escape timeout, death and restoration retain cleanup', () => {
@@ -278,17 +274,18 @@ test('dead support, escape timeout, death and restoration retain cleanup', () =>
       step();
       assert.equal(c.tacticalRogueRegroup(e).phase, 'thinking');
       step(0.1);
-      assert(e.rangedAim.timer < e.rangedAim.total);
+      assert(!e.rangedAim && e.cd > 0);
     }
     if (mode === 'escape') {
       Object.assign(state, { phase: 'escape', fleeRemaining: 0.01, seekDelay: 1 });
       step();
-      assert(e.returning);
+      assert(!e.returning && e.aggro, 'a nearby pursuer prevents an escape reset');
       assert(!e.rangedAim);
-      assert(!c.tacticalRogueRegroup(e));
+      assert.equal(c.tacticalRogueRegroup(e).phase, 'defend');
     }
     if (mode === 'death') {
       c.damage(e, e.hp * 10, true);
+      c.updateEnemies(6);
       assert(!c.tacticalRogueRegroup(e));
     }
     const restored = C.restore(c.snapshot());

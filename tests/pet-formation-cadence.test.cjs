@@ -8,10 +8,10 @@ function scene(cls, family) {
   const g = new C('normal', cls, () => 0.9),
     z = g.zone();
   for (const key of ['props', 'npcs', 'nodes', 'buildings', 'enemies']) z[key] = [];
-  Object.assign(g.hero, { x: 1000, y: 1000 });
+  Object.assign(g.hero, { x: C.rules.barriers[0].bounds[1] + 800, y: 1700 });
   g.s.mercyTime = 0;
   g.s.expeditionRank = 6;
-  const u = g.unit('pet', 600, 1000, family);
+  const u = g.unit('pet', g.hero.x - 400, g.hero.y, family);
   g.s.party = [u];
   return { g, u };
 }
@@ -24,7 +24,7 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     const ranged = families.filter((f) => C.rules.petCompanions[f].role === 'ranged');
     const roster = Array.from({ length: 6 }, (_, i) => (mask & (1 << i) ? ranged : melee).shift());
     if (roster.includes(undefined)) continue;
-    g.s.party = roster.map((f) => g.unit('pet', 1000, 1000, f));
+    g.s.party = roster.map((f) => g.unit('pet', g.hero.x, g.hero.y, f));
     const points = g.s.party.map((u) => {
       const offset = g.partyFormationOffset(u),
         role = g.petDefinition(u).role;
@@ -42,10 +42,10 @@ for (const cls of ['paladin', 'mage', 'ranger']) {
     layouts++;
   }
   // A legal mixed squad retains the original troop lanes and separates pets.
-  const troops = [g.unit('soldier', 1000, 1000), g.unit('archer', 1000, 1000)];
+  const troops = [g.unit('soldier', g.hero.x, g.hero.y), g.unit('archer', g.hero.x, g.hero.y)];
   g.s.party = [...troops];
   const old = troops.map((u) => g.partyFormationOffset(u));
-  g.s.party.push(...['thorn', 'crypt', 'mine', 'citadel'].map((f) => g.unit('pet', 1000, 1000, f)));
+  g.s.party.push(...['thorn', 'crypt', 'mine', 'citadel'].map((f) => g.unit('pet', g.hero.x, g.hero.y, f)));
   assert.deepEqual(
     troops.map((u) => g.partyFormationOffset(u)),
     old,
@@ -89,22 +89,23 @@ for (const family of families)
     g.hero.y = u.y + 70;
     if (mode === 'recall') assert(g.petDefensiveCounter(u, e));
     else g.updatePetCombat(u, e, [u], 0);
-    assert.equal(u.cd, 0.85, 'basic cadence matches troops in ' + mode);
-    const hp = e.hp,
+    const interval = ranged ? 0.85 : 0.75;
+    assert.equal(u.cd, interval, 'basic cadence matches troops in ' + mode);
+    const hp = g.targetHp(e),
       shots = g.s.projectiles.length;
     assert.equal(
       g.petDefensiveCounter(u, e),
       false,
       'cadence cannot be bypassed by a defensive counter',
     );
-    assert.equal(e.hp, hp);
+    assert.equal(g.targetHp(e), hp);
     assert.equal(g.s.projectiles.length, shots);
     u.cd = 0;
     u.rangerRallyZone = g.zoneId;
     u.rangerRallyUntil = g.s.time + 10;
     u.rangerRallyAttack = 0.2;
     assert(g.petDefensiveCounter(u, e));
-    assert.equal(u.cd, 0.85 / 1.2, 'existing rally still scales cadence');
+    assert.equal(u.cd, interval / 1.2, 'existing rally still scales cadence');
   }
 console.log(
   'PASS ' +

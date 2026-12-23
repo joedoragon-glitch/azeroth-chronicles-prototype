@@ -1,6 +1,4 @@
 'use strict';
-// Staged without execution at the director's request. This file is an
-// integration acceptance scaffold, NOT a certification of any fix.
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine.js');
 const Renderer = require('../src/prototype/renderer.js');
@@ -9,6 +7,7 @@ const R = Campaign.rules;
 function game() {
   const c = new Campaign('normal', 'paladin', () => 0.9);
   c.s.mercyTime = 0;
+  Object.assign(c.hero, { x: 1000, y: 1000 });
   c.line = () => true;
   return c;
 }
@@ -35,12 +34,12 @@ function mob(c, species, x, y, options = {}) {
   assert(c.cast(1, e.id, true), 'out-of-range charged attack becomes pending approach');
   assert.equal(c.hero.order?.type, 'skill-approach');
   assert.equal(c.hero.mp, mp, 'approach costs no mana');
-  assert.equal(c.hero.cd[0], 0, 'approach costs no skill cooldown');
+  assert.equal(c.hero.chargedCd[0], 0, 'approach costs no skill cooldown');
   assert.notEqual(c.snapshot().hero.order?.type, 'skill-approach', 'do not persist combat approach');
   Object.assign(c.hero, { x: e.x - 95, y: e.y });
   c.tick(0.05);
   assert.equal(c.hero.order, null, 'in-range auto-release consumes the pending command');
-  assert(c.hero.cd[0] > 0, 'skill spends its cooldown on actual execution');
+  assert(c.hero.chargedCd[0] > 0, 'skill spends its cooldown on actual execution');
 }
 // #2: Recall is a durable defensive command; formation proximity alone
 // must not authorize a renewed offensive chase.
@@ -51,7 +50,9 @@ function mob(c, species, x, y, options = {}) {
   c.updateParty(0.05);
   assert.equal(c.s.recallActive, true, 'reaching formation never resets Recall');
   const e = mob(c, 'goblin', c.hero.x + 75, c.hero.y);
-  assert(c.cast(1, e.id), 'explicit attack is a new engagement order');
+  assert(c.cast(1, e.id), 'hero can attack during Recall');
+  assert.equal(c.s.recallActive, true, 'the hero attacking does not cancel Recall');
+  c.recallParty();
   assert.equal(c.s.recallActive, false);
 }
 // Community + #311 intersection: Recall uses pet-specific stationary basics,
@@ -82,7 +83,7 @@ for (const family of ['crypt', 'thorn']) {
     assert(events.some((e) => e.kind === 'projectileLaunch' &&
       e.role === 'pet' && e.source === pet.id));
   } else {
-    assert(events.some((e) => e.kind === 'melee' &&
+    assert(c.effects.some((e) => e.type === 'meleeReachCue' &&
       e.role === 'pet' && e.source === pet.id), 'melee pet retains pet identity');
   }
   assert(!events.some((e) => e.kind === 'heroSkillCast' ||
@@ -103,13 +104,13 @@ for (const family of ['crypt', 'thorn']) {
   c.zone().enemies = [];
   const healer = mob(c, 'goblin', 800, 800, { ranged: true, aggro: true, pack: 'alpha' });
   const ally = mob(c, 'wolf', 840, 800, { aggro: true, pack: 'beta' });
-  ally.hp = ally.maxHp * 0.6;
+  ally.hp = ally.maxHp * 0.5;
   assert(c.enemySupportHeal(healer), 'mixed-species enemy support succeeds');
   assert(ally.supportHeal && healer.supportHealCd > 0);
 }
 // #5: lore details extend rather than replace the canon-based Treasury scenes.
 {
-  assert(R.treasuryDecor['supply-vale'].some((row) => row[4] === 'scornfang-reclamation-records'));
+  assert(R.treasuryDecor['supply-vale'].some((row) => row[4] === 'scornfang-accounts'));
   assert(R.treasuryDecor['supply-crown'].some((row) => row[4] === 'dreadmaw-agriculture-processing'));
   assert.equal(R.supplyRooms.find((r) => r.id === 'supply-vale').count, 2);
 }
@@ -136,7 +137,7 @@ for (const family of ['crypt', 'thorn']) {
 // already formidable later captains. Per-skill geometry is independently tuned.
 {
   assert.equal(R.roomCaptains['supply-vale'].enduranceHp, 390);
-  assert.equal(R.roomCaptains['supply-vale'].attacks[1].radius, 120);
+  assert.equal(R.roomCaptains['supply-vale'].attacks[1].radius, 144);
   assert.equal(R.roomCaptains['supply-crown'].enduranceHp, 5000);
   for (const id of ['supply-vale', 'supply-march', 'supply-highlands', 'supply-crown'])
     assert(R.roomCaptains[id].specialRange >= 490);
@@ -161,6 +162,7 @@ assert.equal(R.tacticalFoundation.bossSpeciesRogue.abyss, undefined);
   assert(c.tacticalRogueMove(e, c.hero));
   assert.equal(e.telegraph.name, 'Blinding Dust');
   e.telegraph = null;
+  c.s.time += R.tacticalFoundation.moveCooldownSeconds;
   assert(c.tacticalRogueMove(e, c.hero));
   assert.equal(e.telegraph.name, 'Impoundment');
 }

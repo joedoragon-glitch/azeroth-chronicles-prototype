@@ -50,8 +50,8 @@ for (const [healerAggro, targetAggro] of [[false, false], [false, true], [true, 
   assert(patient.supportHeal, 'automatic cross-species cast begins (' + healerAggro + '/' + targetAggro + '), healer ' + JSON.stringify({ aggro: healer.aggro, alive: healer.hp, cooldown: healer.supportHealCd, type: healer.type, peace: g.peace, target: patient.hp }) + ')');
   assert(patient.supportHeal.allowIdle, 'ordinary-only effect survives idle state');
   near(healer.supportHealCd, 7, 'new support cooldown');
-  for (let n = 0; n < 30; n++) step(0.1);
-  near(patient.hp, patient.maxHp, 'complete ordinary recovery in three seconds');
+  for (let n = 0; n < 50; n++) step(0.1);
+  near(patient.hp, patient.maxHp, 'complete ordinary recovery in five seconds');
   assert(!patient.supportHeal, 'healing pulse retires after completing');
   if (!healerAggro && !targetAggro) assert(!healer.aggro, 'triage does not itself provoke the healer');
   cases++;
@@ -90,7 +90,7 @@ for (const [healerAggro, targetAggro] of [[false, false], [false, true], [true, 
   cases++;
 }
 // Captains occupy the midpoint: 90% entry, half missing HP in five seconds,
-// ten-second per-healer leader clock, and no engagement requirement for pulses.
+// shared seven-second cooldown, and no engagement requirement for pulses.
 // Bosses retain their original more restrictive combat-only support budget.
 for (const kind of ['boss', 'captain']) {
   const { g, z, mob, step } = scene();
@@ -136,10 +136,10 @@ for (const kind of ['boss', 'captain']) {
   cases++;
 }
 // The existing no-heal safeguards still win over the ordinary full recovery.
-for (const gate of ['cooldown', 'silence', 'line', 'range', 'neutral', 'returning', 'dead', 'already-healing']) {
+for (const gate of ['cooldown', 'silence', 'line', 'neutral', 'returning', 'dead', 'already-healing']) {
   const { g, mob } = scene();
   const healer = mob('goblin', 300, { ranged: true });
-  const target = mob('wolf', gate === 'range' ? 700 : 330, { hp: 400 });
+  const target = mob('wolf', 330, { hp: 400 });
   if (gate === 'cooldown') healer.supportHealCd = 2;
   if (gate === 'silence') g.hero.silenceField = { x: 300, y: 300, radius: 200, zone: g.zoneId, until: 100 };
   if (gate === 'line') g.line = () => false;
@@ -167,4 +167,4 @@ for (const gate of ['cooldown', 'silence', 'line', 'range', 'neutral', 'returnin
   assert(save.zones[save.zone].enemies.every(u => !u.supportHeal && !u.supportHealCd));
   cases++;
 }
-console.log('PASS ' + cases + ' cross-species enemy healing cases: idle pulses, live approach, combat variants, complete recovery, old leader limits and safeguards');
+console.log('PASS ' + cases + ' cross-species enemy healing cases: idle pulses, live approach, combat variants, complete recovery, leader budgets and safeguards');

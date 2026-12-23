@@ -17,6 +17,8 @@
     'fromX',
     'fromY',
     'angle',
+    'angleDegrees',
+    'sabotage',
     'radius',
     'count',
     'charge',
@@ -156,6 +158,7 @@
       contact: stage === 'impact' && !!(point?.target || point?.contact),
       dangerous:
         ['windup', 'release', 'travel', 'impact', 'linger'].includes(stage) &&
+        !a.selfDefense &&
         a.kind !== 'summon' &&
         a.coefficient !== 0,
       geometry: geometry(a),

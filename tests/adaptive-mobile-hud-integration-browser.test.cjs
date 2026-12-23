@@ -88,7 +88,7 @@ async function run(browserType, name, viewport, leftHand) {
       Prototype.updateHUD();
     });
     assert(!await visible('skill-1'), 'no introduction from leaving town');
-    assert(await visible('health-potion'), 'Heal is independent of skill introduction');
+    assert.equal(await page.locator('#health-potion, #quick-items').count(), 0);
     assert(await page.locator('#skill-1').evaluate(el => getComputedStyle(el).pointerEvents === 'none'));
     await page.evaluate(() => {
       const g = Prototype.game;
@@ -118,7 +118,7 @@ async function run(browserType, name, viewport, leftHand) {
     });
     await page.waitForFunction(() => document.body.dataset.hudPressure === 'quiet' && !Prototype.game.s.recallActive);
     assert(await visible('skill-1'));
-    assert(await visible('health-potion'));
+    assert(!await visible('health-potion'));
     await page.locator('#recall-button').waitFor({state:'hidden',timeout:1200});
     assert(!await visible('recall-button'));
     await page.locator('#message .notice-feedback').filter({
@@ -143,9 +143,9 @@ async function run(browserType, name, viewport, leftHand) {
     await page.evaluate(() => { const g=Prototype.game; g.hero.hp=g.hero.maxHp*0.2; Prototype.updateHUD(); });
     assert.equal(await page.locator('body').getAttribute('data-hud-low-hp'), 'true');
     assert(await page.locator('#hero-stats .hud-low-health').isVisible());
-    assert.equal(await page.locator('#quick-items').evaluate(el => getComputedStyle(el).opacity),'1');
+    assert.equal(await page.locator('#health-potion, #quick-items').count(), 0);
     await capture('injury');
-    await page.locator('#health-potion').tap();
+    await page.waitForFunction(() => Prototype.game.hasSupportEffect(Prototype.game.hero, 'health'));
     // A real warning must take priority and be readable over live world art.
     await page.evaluate(() => {
       Prototype.game.notice('PHASE4: incoming strike', 2, 'Dodge immediately', 'warning');
@@ -208,6 +208,21 @@ async function run(browserType, name, viewport, leftHand) {
     await page.waitForFunction(() => Prototype.started && document.querySelector('#scene-loading')?.hidden !== false,null,{timeout:90000});
     assert(await page.evaluate(() => Prototype.game.s.discovered['npe:v1:combatIntro']));
     assert(await visible('skill-1'), 'learned control survives load');
+    const grid = await page.evaluate(() => {
+      const g = Prototype.game;
+      const before = g.hero.skills;
+      const bottom = document.querySelector('#skill-1').getBoundingClientRect().bottom;
+      g.hero.skills = Array(8).fill(1);
+      Prototype.updateHUD();
+      const bar = document.querySelector('#skills').getBoundingClientRect();
+      const last = document.querySelector('#skill-8').getBoundingClientRect();
+      const above = document.elementFromPoint(bar.left + 38, bar.top - 25)?.id;
+      g.hero.skills = before;
+      Prototype.updateHUD();
+      return { bottom, last: last.bottom, above };
+    });
+    assert(Math.abs(grid.bottom - grid.last) < 1, 'one and eight skills share the bottom edge');
+    if (!leftHand) assert.equal(grid.above, 'world', 'reclaimed row accepts terrain touches');
     assert.deepEqual(errors, [], 'no browser runtime errors');
     await page.screenshot({ path: path.join(output, name + '.png'), fullPage: false });
     console.log('PASS Phase 4 integrated HUD ' + name + ' ' + viewport.width + 'x' + viewport.height);

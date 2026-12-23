@@ -1,8 +1,8 @@
 # Phase 9 — first soundtrack listening and owner creative review
 
-## Title and Millhaven music draft · 19 December 2026
+## Title and Millhaven music · #972 · dev.329 draft
 
-The owner approved the [three exact recordings](../tools/audio/title-town-revisions.json) for integration. The title uses the 80 BPM piano arrangement. Before liberation, calm outdoor Millhaven uses `millhaven-chamber` by day and `millhaven-night` at night. Both masters include the reviewed attenuation. Ordinary town crossings fade over 3.2 seconds. Combat, estate, liberation and the original synth fallback retain priority under their existing conditions. Candidate B and the original Phase 6 title are historical. Keep the reviewed MP3s when regenerating older scores. No publication or physical-device acceptance is implied.
+The owner approved the [three exact recordings](../tools/audio/title-town-revisions.json) for integration. The title uses the approved 80 BPM piano arrangement of *The Unfinished Road*. Before liberation, calm outdoor Millhaven uses `millhaven-chamber` by day and `millhaven-night` at night. Both masters include the reviewed attenuation. Ordinary town crossings fade over 3.2 seconds. Combat, estate, liberation and the original synth fallback retain priority under their existing conditions. Candidate B and the original Phase 6 title are historical. Keep the reviewed MP3s when regenerating older scores. No publication or physical-device acceptance is implied.
 
 ## Greenwood listening order · updated for the town draft · 17 December 2026
 

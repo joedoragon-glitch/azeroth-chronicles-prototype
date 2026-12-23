@@ -1,16 +1,46 @@
 # New player experience — 14 December 2026
 
-## Field controls and objective visibility · 19 December 2026 · candidate
+[Merged #965](DEVELOPMENT_STATE.md) includes the #964 lessons below. Dev.316 already includes the map and field controls. Use main for further work. Preserve the three v4 quest IDs. The gathering lesson remains conditional on first eligible use, so it need not precede primary quest guidance.
+
+## Skip tutorial · 19 December 2026 · #964 in merged #965
+
+Normal and Nightmare character selection include an unchecked Skip tutorial checkbox beside Begin Adventure. Changing class or reviewing a challenge keeps the choice within that creator session. The first save records a skip before arrival. The Captain can still end the remaining lessons.
+
+Skipping from either location removes the first Barracks subsidy. The same rule applies to loaded adventures already marked skipped. The first new foundation costs the standard 20 crowns, including a qualifying dungeon entrance camp. Skipping itself takes no crowns, grants no rewards and never charges for a foundation already placed. Ordinary tutorial play retains the Captain’s supplies.
+
+## The Cellar Codex · 19 December 2026 · #964 in merged #965
+
+After the first Barracks, return to Millhaven’s Board for The Cellar Codex (El códice de las bodegas). The guided Board and journal lead with the tutorial and leave the full list available through Browse all quests. Reading a main objective or opening Side Quests is no longer a lesson. Regional objectives remain active and pay automatically.
+
+Open the notice, choose Show on map and use Navigate or Track quest for Old Orchard Cellars. Previewing a marker alone earns no navigation credit. Study The Art of Misdirection once for 2 percentage points of critical chance, or 3 for the Rogue. Read the saved claim directly. Never grant another bonus for finishing the quest. Continue from the critical lesson to an introduction to the main quests, with a warning about Thornfang and a choice to read the journal or keep exploring. No boss route starts automatically. The gathering lesson still appears separately on first use at Expedition Rank 2 after Mira’s training.
+
+Reuse quest-tutorial-board, including the existing map, route and book credit. Existing v4 storyViewed and sideViewed values are readable but no longer required. Skipping and independent play remain supported. Earlier controlled bilingual checks covered both routes. The tutorial chain now checks single book credit without requiring the obsolete one-point reward text. The focused chain passed locally. See [the validation handoff](DEVELOPMENT_STATE.md). Beginner combat readiness in the Cellars still needs earned play.
+
+## Touch movement · 19 December 2026 · #964 in merged #965
+
+The phone lesson distinguishes steering by dragging on the left, tapping a villager to approach and interact, and holding open ground for 350 ms before releasing to walk. A brief ground tap leaves movement alone. The Captain hint distinguishes remote taps from nearby Interact. With touch travel disabled, teach steering and nearby Interact only. The enemy tap and hold rules remain unchanged.
+
+## First Barracks at the Millhaven bend · 19 December 2026 · unpublished candidate
+
+In dev.316 the ordinary placement search could find a legal plot from the Captain's position. For the active guided assignment only, the hero must reach the bend across the creek before North Bridge (within 165 units of 1330,1000). The actual foundation must also fit a clearing beside the bend and pass normal road, terrain, obstacle and route checks. The ordinary search cannot substitute a town plot or a dungeon camp during this step.
+
+The Captain offers spare camp gear and explains that additional Barracks cost 20 crowns each, read from the balance rules. Show the route in town and offer an optional walk across the creek. Only highlight the hero panel and explain the build command when a valid plot and builder are available at the site. The first action carries no price label. Placing the first foundation still costs zero and subsequent orders show the ordinary price. Completion leads back to the Quest Board without crediting the later map lesson.
+
+Independent pre-briefing builds, skipped adventures, existing foundations, non-enrolled saves and later town construction keep ordinary placement rules. Reuse the v4 briefing and construction state. Recreate directions on load without starting movement.
+
+Reproduce with `node tests/tutorial-quest-chain-ui-v092.test.cjs` for all four classes and `node tests/companion-onboarding-ui.test.cjs` for both languages. Controlled positioning and a Spanish Chromium phone viewport verified the cue change and price labels. Physical-device acceptance and a full earned playthrough remain open.
+
+## Field controls and objective visibility · published in dev.316
 
 Remove the unused order-button from the page template. Keep direct taps, Interact, keyboard commands and explicit confirmations for consequential choices. The owner retained the existing 115-unit Interact threshold. The proposed increase was withdrawn.
 
 The gold exclamation mark for the current Millhaven tutorial destination has a separate 286-unit range in both render paths. Ordinary NPC names still appear within 220 units. Enemy names and health bars still depend on combat. The marker moves beside the destination when space above it is limited. Use the browser test below to check the Captain at 220, 221, 286 and 287 units in both the full Canvas pass and the overlay used by Pixi.
 
-## Regional map review · 19 December 2026 · candidate after #954 and #959
+## Regional map review · published in dev.316
 
 The dev.309 playtest exposed excessive marker size, displaced pins and confusing connector lines. The old legend omitted symbols and the map exposed undiscovered locations. The initial browser geometry checks did not establish visual acceptance.
 
-The candidate projects the field terrain, saved roads, paths, crossings and selected scenery from the current zone. A turquoise pointer marks the hero. Named settlements, dungeon entrances, gold story badges and mint quest badges share the same coordinates as the game. Ordinary undiscovered landmarks and side dungeons stay off the map until visited or identified by a main, tutorial, focused or tracked objective. The full site inventory still contributes to the counters. No new save fields, quest stages or travel permissions.
+The map projects the field terrain, saved roads, paths, crossings and selected scenery from the current zone. A turquoise pointer marks the hero. Named settlements, dungeon entrances, gold story badges and mint quest badges share the same coordinates as the game. Ordinary undiscovered landmarks and side dungeons stay off the map until visited or identified by a main, tutorial, focused or tracked objective. The full site inventory still contributes to the counters. No new save fields, quest stages or travel permissions.
 
 The visible symbols sit within 44-pixel targets. When targets would intersect, a number opens a list at an existing destination. Pick a name to preview the exact endpoint. Only Navigate starts walking. Legend shows the current symbols and counts without relocating targets and closing it restores the preview. The map uses the current keyboard binding and direct touch. This supersedes the retired fixed canvas and permanent destination list described in the historical Stage 5 notes.
 
@@ -32,7 +62,7 @@ Continue functional and regression testing. Only the benchmark work remains paus
 
 > **17 December interface follow-up, merged #944:** The owner-approved [definitive Adaptive HUD contract](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md) requires contextual tutorial reconciliation for Floating default, skill-group introduction, town hiding, four-second joystick-command reveal and the existing Captain Recall exception. Preserve NPE native lesson facts, Rogue ordering, bilingual short guidance and ordinary save lifecycle. The #944 presentation is integrated; #954 owns the subsequent tutorial changes. The additive combatIntro discovery records the start of the lesson separately from manualInput and a successful cast. See the tracker for current validation. Do not reopen #927 or #944.
 
-## 17 December 2026 — owner-approved revised sequence (active draft #954)
+## 17 December 2026 — earlier sequence from #954 (merged through #959)
 
 This replaces the earlier recommendation that one manual form suffices for introductory practice in all four classes, and the earlier teaching order that introduced manual attacks before lawful Charm. It does not create a mandatory campaign gate or change combat mechanics. New adventures opt in using additive v4 discovery facts. Existing saves retain their earned progress and available controls.
 
