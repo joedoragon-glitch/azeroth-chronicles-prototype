@@ -2991,6 +2991,7 @@
           getOptimizationMode: () => false,
           getAtmosphericParticles: () => !pixiQuality.preset && pixiQuality.particles,
           getDiagnosticRecording: () => rendererDiagnosticActive,
+          isLoading: () => !!sceneTransition || titleLoading,
           onLoadingStage: (phase, info) => startup?.loading?.(phase, info),
           // Terrain tiles are one part of the work. Keep counts in the report.
           onFailure: (failure) => {
@@ -5396,8 +5397,10 @@
       cancelSceneTransition();
       return;
     }
-    if (!ticket.painted && drawReadyScene()) {
-      ticket.painted = true;
+    // Native admission has finished. Keep the interlude opaque until the
+    // terrain, actors and GPU are ready, then validate one actual draw.
+    if (!ticket.preparationStarted) {
+      ticket.preparationStarted = true;
       const gpuWarmup = prepareGpuForArrival();
       if (gpuWarmup) {
         ticket.gpuPreparing = true;
@@ -5416,7 +5419,7 @@
       }
     }
     if (ticket.gpuPreparing) return;
-    if (!ticket.painted || !drawReadyScene()) {
+    if (!drawReadyScene()) {
       // Preserve committed progress. Leave a clear retryable interruption state
       // rather than showing a partially rendered world.
       $('scene-loading-text').classList.remove('loading-active');
@@ -5759,12 +5762,13 @@
             !writerGuard.canWrite()
           )
             return;
-          if (!drawReadyScene()) {
+          const drawPrepared = () => {
+            if (epoch !== titleEpoch || campaign !== game || document.hidden || !writerGuard.canWrite()) return;
+            if (drawReadyScene()) return requestAnimationFrame(finish);
             titleLoading = false;
             status('Unable to prepare the game scene. Canvas backup is available.');
             refreshTitleScreen();
-            return;
-          }
+          };
           startupEvent('arrival-start', startupGraphics());
           const gpuWarmup = prepareGpuForArrival();
           if (gpuWarmup)
@@ -5777,11 +5781,11 @@
                   stage: 'arrival-upload',
                   message: 'The GPU arrival scene could not be prepared',
                 });
-              requestAnimationFrame(finish);
+              drawPrepared();
             });
           else {
             startupEvent('arrival-settled', { ready: true, ...startupGraphics() });
-            requestAnimationFrame(finish);
+            drawPrepared();
           }
         };
         // The save supplies the actual zone/hero/party. Only after recovery
@@ -6956,6 +6960,16 @@
     'preparationBakes',
     'predictiveBakes',
     'liveBakes',
+    'coveredDrawBakes',
+    'liveNpcBakes',
+    'liveEnemyBakes',
+    'liveSummonBakes',
+    'liveSceneryBakes',
+    'predictiveScans',
+    'predictiveCandidates',
+    'predictiveEmptyScans',
+    'predictiveBackoffSkips',
+    'predictiveCombatSkips',
     'predictiveCombatStops',
     'proceduralCacheHits',
     'sharedProceduralHits',

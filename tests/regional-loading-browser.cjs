@@ -106,6 +106,9 @@ const root = path.resolve(__dirname, '..');
               zone: g.zoneId,
               ms,
               prepared: start.proceduralGpuPrepared,
+              covered: start.coveredDrawBakes,
+              cumulativeLive: start.liveBakes,
+              backoffSkips: end.predictiveBackoffSkips,
               tiles: start.terrainTilesPrepared,
               cache: start.cachedTerrainZones,
               active: end.active,
@@ -126,6 +129,8 @@ const root = path.resolve(__dirname, '..');
         assert.equal(report.limit, 4);
         assert(report.tick >= 0.39);
         assert(report.moved > 0);
+        assert.equal(report.covered, 0, 'first draw must follow full preparation');
+        assert.equal(report.cumulativeLive, 0, 'no earlier unaccounted live work');
         assert.equal(report.live, 0, 'no on-demand artwork during movement');
         if (j === 1) interiorTiles = report.tiles;
         if (j === 2) assert.equal(report.tiles, interiorTiles, 'reuse outdoor terrain on return');

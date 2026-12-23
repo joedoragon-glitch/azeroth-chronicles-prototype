@@ -450,6 +450,7 @@
       predictiveIdle = null,
       predictiveRunning = false,
       predictionAnchor = null,
+      skipNextPrediction = false,
       backing = null,
       basePosition = null,
       baseZone = null,
@@ -482,6 +483,16 @@
       preparationBakes = 0,
       predictiveBakes = 0,
       liveBakes = 0,
+      coveredDrawBakes = 0,
+      liveNpcBakes = 0,
+      liveEnemyBakes = 0,
+      liveSummonBakes = 0,
+      liveSceneryBakes = 0,
+      predictiveScans = 0,
+      predictiveCandidates = 0,
+      predictiveEmptyScans = 0,
+      predictiveBackoffSkips = 0,
+      predictiveCombatSkips = 0,
       predictiveCombatStops = 0,
       proceduralCacheHits = 0,
       sharedProceduralHits = 0,
@@ -718,10 +729,12 @@
       proceduralEvictions += baked.size;
       for (const body of baked.values()) body.texture.destroy?.(true);
       baked.clear();
+      skipNextPrediction = false;
       imageBytes = 0;
       bakeZone = null;
       if (!keepLoaded) loaded.clear();
     }
+    const liveSamples = [];
     function revisionFor(entity, visual, key, current, zoom) {
       const shared = sharedDecorationKey(visual);
       if (shared !== null)
@@ -1305,8 +1318,22 @@
       proceduralBakes++;
       if (source === 'preparation') preparationBakes++;
       else if (source === 'predictive') predictiveBakes++;
-      else liveBakes++;
+      else if (source === 'covered') coveredDrawBakes++;
+      else {
+        liveBakes++;
+        if (painted.renderKind === 'npc') liveNpcBakes++;
+        else if (painted.renderKind === 'enemy') {
+          liveEnemyBakes++;
+          if (painted.summon) liveSummonBakes++;
+        } else if (painted.renderKind === 'prop') liveSceneryBakes++;
+      }
       const elapsed = Math.max(0, measureNow() - started);
+      if (source === 'live') {
+        if (liveSamples.length >= 16) liveSamples.shift();
+        liveSamples.push({ zone: current.zoneId, kind: painted.renderKind,
+          art: painted.presentation || painted.species || painted.structure || painted.kind || painted.renderKind,
+          summon: !!painted.summon, zoom, ratio: backingRatio, ms: elapsed });
+      }
       syncProceduralBakeMs += elapsed;
       maxProceduralBakeMs = Math.max(maxProceduralBakeMs, elapsed);
       for (const part of body.ambientParts || []) {
@@ -1420,6 +1447,7 @@
           }
           return distance(a.point) - distance(b.point);
         });
+      if (!arrival) predictiveCandidates += fringe.length;
       const slice = arrival && loadingSlice();
       let prepared = 0, examined = 0, limited = false,
         steps = 0;
@@ -1507,13 +1535,24 @@
         predictionAnchor.zoom !== pose.zoom
       ) {
         predictionAnchor = pose;
+        skipNextPrediction = false;
         return;
       }
       const heading = { x: pose.x - predictionAnchor.x, y: pose.y - predictionAnchor.y };
       if (Math.hypot(heading.x, heading.y) < 180 || predictiveIdle !== null || predictiveRunning)
         return;
-      if (predictiveFightActive(current)) return;
       predictionAnchor = pose;
+      // An empty pass earns just one skipped opportunity. Never infer that a
+      // region stays unchanged from object counts or a list of known assets.
+      if (skipNextPrediction) {
+        skipNextPrediction = false;
+        predictiveBackoffSkips++;
+        return;
+      }
+      if (predictiveFightActive(current)) {
+        predictiveCombatSkips++;
+        return;
+      }
       const epoch = contextEpoch;
       predictiveIdle = root.requestIdleCallback(async () => {
         predictiveIdle = null;
@@ -1522,11 +1561,13 @@
           !active ||
           game() !== current ||
           current.zoneId !== pose.zone ||
+          options.isLoading?.() ||
           predictiveFightActive(current)
         )
           return;
         predictiveRunning = true;
         try {
+          predictiveScans++;
           const before = new Set(baked.keys());
           const priorBakes = predictiveBakes;
           if (
@@ -1536,7 +1577,11 @@
             predictiveFightActive(current)
           )
             return;
-          if (predictiveBakes === priorBakes) return;
+          if (predictiveBakes === priorBakes) {
+            predictiveEmptyScans++;
+            skipNextPrediction = true;
+            return;
+          }
           const fresh = [...baked]
             .filter(([key]) => !before.has(key))
             .map(([, body]) => body.texture);
@@ -1614,6 +1659,8 @@
         if (pending) await pending;
         if (!valid()) return false;
         if (failure) throw failure;
+        skipNextPrediction = false;
+        predictionAnchor = null;
         log.end('ready', { total, completed: total });
         return true;
       } finally {
@@ -2231,6 +2278,8 @@
         log.start(stage, { total: approvedTextures.length });
         if (!(await prepareGpuTextures(thisEpoch, approvedTextures, 'approved'))) return false;
         log.end('ready', { completed: approvedTextures.length });
+        stage = 'region-preparation';
+        if (!(await prepareRegion(thisEpoch, log, true))) return false;
         stage = 'first-scene';
         log.start(stage);
         const firstSceneStarted = measureNow();
@@ -2240,12 +2289,8 @@
         syncAtmosphere();
         scene.draw();
         startupFirstSceneMs = Math.max(0, measureNow() - firstSceneStarted);
-        // Any Pixi activation (not only a later native zone transition) must
-        // preload the complete currently admitted region while the renderer
-        // guard still presents its preparation panel. warmArrival() reuses
-        // these same tiles rather than painting a second copy on Continue.
-        stage = 'region-preparation';
-        return await prepareRegion(thisEpoch, log, true);
+        log.end('ready');
+        return true;
       } catch (error) {
         log.end('failed', { reason: stage });
         noteFailure(
@@ -2299,7 +2344,8 @@
         syncBackground();
         if (record) record('background');
         stage = 'actors';
-        actorFrame(capture ? row : null);
+        const covered = !!options.isLoading?.();
+        actorFrame(capture ? row : null, covered ? 'covered' : 'live');
         if (record) record('actors');
         stage = 'liquid';
         syncLiquidMotion();
@@ -2311,7 +2357,7 @@
         scene.draw();
         if (record) record('scene');
         stage = 'predictive-preparation';
-        queuePredictiveWarm(game());
+        if (!covered) queuePredictiveWarm(game());
         if (record) record('predictive');
         if (developerSample && row) {
           drawCpuSamples.push(row);
@@ -2437,6 +2483,18 @@
         preparationBakes,
         predictiveBakes,
         liveBakes,
+        coveredDrawBakes,
+        liveNpcBakes,
+        liveEnemyBakes,
+        liveSummonBakes,
+        liveSceneryBakes,
+        predictiveScans,
+        predictiveCandidates,
+        predictiveEmptyScans,
+        predictiveBackoffSkips,
+        predictiveCombatSkips,
+        predictiveIdleAvailable: typeof root.requestIdleCallback === 'function',
+        recentLiveArtwork: liveSamples.slice(),
         predictiveCombatStops,
         proceduralCacheHits,
         sharedProceduralHits,

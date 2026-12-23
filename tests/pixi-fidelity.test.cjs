@@ -318,10 +318,7 @@ const runtime = {
       syncLiquidMotion() {},
       setVignette() {},
       draw() {
-        if (syntheticSceneDelayMs > 0) {
-          const until = Date.now() + syntheticSceneDelayMs;
-          while (Date.now() < until) {} // Deliberate short test-only stage delay.
-        }
+        if (syntheticSceneDelayMs > 0) syntheticClock += syntheticSceneDelayMs;
         if (failSceneDraw)
           throw Error(
             failSceneDraw === 'context' ? 'WebGL context lost' : 'Synthetic Pixi scene draw error',
@@ -533,7 +530,8 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   );
   const regionMote = moteFrames[0].motes[0];
   assert(
-    regionMote.x >= -40 && regionMote.x <= 912 / 1.5 + 40,
+    // The artist adds two independent horizontal drifts of up to 6 and 10.
+    regionMote.x >= -56 && regionMote.x <= 912 / 1.5 + 56,
     'motes originate in the Canvas logical viewport, not the pixel backing',
   );
   gpu.activate();
@@ -933,8 +931,10 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   assert(Number.isFinite(newTrace.phaseMs.proceduralRegisterMs));
   assert(Number.isFinite(newTrace.phaseMs.actorCandidatesMs));
   assert(Number.isFinite(newTrace.phaseMs.actorSubmitMs));
+  syntheticClock = 0;
   syntheticSceneDelayMs = 18;
   const syntheticStall = valeNightGpu.draw();
+  syntheticClock = null;
   syntheticSceneDelayMs = 0;
   assert(syntheticStall.phaseMs.scene >= 15,
     'opt-in timings expose a deliberate 18ms Pixi scene submission stall');
@@ -1154,10 +1154,36 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   delete game.enemyRanged;
   combatGpu.release();
 
+  // Verify generic artwork added after preparation, with no asset registry edits.
+  let covered = true;
+  const late = runtime.PrototypePixiExperimental.create({ ...gpuOptions, isLoading: () => covered });
+  assert(await late.prepare());
+  late.activate();
+  game.props = [{ id: 'late-visible', x: game.hero.x + 5, y: game.hero.y, structure: 'cart' }];
+  late.draw();
+  assert.equal(late.status().coveredDrawBakes, 1);
+  assert.equal(late.status().liveBakes, 0);
+  covered = false;
+  game.props[0] = { ...game.props[0], id: 'replacement', structure: 'lumber-pile' };
+  late.draw();
+  late.draw();
+  assert.equal(late.status().liveBakes, 1);
+  assert.equal(late.status().liveSceneryBakes, 1);
+  assert.equal(late.status().recentLiveArtwork[0].art, 'lumber-pile');
+  late.release();
+  game.props = [];
   const optional = runtime.PrototypePixiExperimental.create(gpuOptions);
   assert(await optional.prepare());
   optional.activate();
   optional.draw();
+  game.hero.x += 200;
+  optional.draw();
+  await idleCallback();
+  assert.equal(optional.status().predictiveEmptyScans, 1);
+  game.hero.x -= 200;
+  optional.draw();
+  assert.equal(optional.status().predictiveBackoffSkips, 1);
+  assert.equal(optional.status().predictiveScans, 1);
   game.props = Array.from({ length: 4 }, (_, i) => ({
     id: 'late-' + i, structure: 'lumber-pile', x: game.hero.x + 1100 + i, y: game.hero.y,
   }));
@@ -1173,6 +1199,8 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   deferredWarmFrame = null;
   await pending;
   assert.equal(optional.status().predictiveCombatStops, 1);
+  assert.equal(optional.status().predictiveScans, 2);
+  assert(optional.status().predictiveCandidates >= 4);
   assert.equal(optional.status().predictiveBakes, 2);
   assert(await optional.warmArrival(), 'mandatory work can finish in combat');
   assert.equal(optional.status().preparationBakes, 2);
