@@ -72,6 +72,7 @@ try {
       assert.equal(!!g.hero.supportEffects?.length, critical);
       for (let i = 0; i < 20 && !g.hero.supportEffects?.length; i++) g.tick(0.1);
       assert.equal(g.hero.supportEffects[0].remaining, critical ? 66 : 60);
+      assert.equal(effects(g).at(-1).charmSpecies, undefined);
       assert.equal(tally.count(), 1);
       assert.equal(healer.controlRolls?.healCd, undefined);
       assert.equal(healer.skill1Cd, 0);
@@ -96,6 +97,9 @@ try {
         for (let i = 0; i < 20 && !g.hero.supportEffects?.length; i++) g.tick(0.1);
       }
       assert.equal(g.hero.supportEffects[0].remaining, critical ? 66 : 60);
+      const cast = effects(g).at(-1);
+      assert.equal(cast.source, healer.id);
+      assert.equal(cast.charmSpecies, species, 'Charmed Heal carries its original species');
       assert.equal(tally.count(), 1);
       assert.equal(healer.controlRolls?.charmSupportCd, undefined);
       assert.equal(healer.healCd || 0, 0);
@@ -249,8 +253,7 @@ try {
         'combat Heal recovery remains native ' + index);
     }
   }
-  // Cooperative triage: two independent effects only when under-covered;
-  // the third ready healer must treat another critical patient instead.
+  // One active shared treatment per recipient. Spare healers remain available.
   {
     const g = scene('paladin');
     const first = g.unit('archer', 505, 1200),
@@ -263,15 +266,18 @@ try {
     g.hero.hp = 5;
     patient.hp = 5;
     g.autoRangerSupport();
-    assert.equal(g.hero.supportEffects.length, 2, 'critical hero receives two insufficient heals');
-    assert.equal(patient.supportEffects.length, 1, 'third healer treats critical ally');
-    third.healCd = 0;
-    assert(!g.castCompanionHeal(third, g.hero), 'third effect prohibited even by direct command');
+    assert.equal(R.rangerSupport.maxConcurrentHeals, 1);
+    assert.equal(g.hero.supportEffects.length, 1, 'one treatment on the critical hero');
+    assert.equal(patient.supportEffects.length, 1, 'second healer treats the other patient');
+    assert(first.healCd > 0 && second.healCd > 0);
+    assert.equal(third.healCd, 0, 'spare healer remains available');
+    assert(!g.castCompanionHeal(third, g.hero), 'cannot stack even on a critical patient');
     assert.equal(third.healCd, 0);
-    const before = g.hero.hp;
+    const before = g.hero.hp, due = g.hero.supportEffects[0];
+    const tick = due.remaining / due.seconds;
     g.updateRangerSupport(1);
-    assert(g.hero.hp > before + 20, 'both committed heals deliver independently');
-    assert.equal(g.hero.supportEffects.length, 2);
+    assert(Math.abs(g.hero.hp - before - tick) < 1e-6, 'exactly one treatment tick');
+    assert.equal(g.hero.supportEffects.length, 1);
     // Adequate coverage blocks a second Heal, including manual calls.
     g.hero.hp = g.hero.maxHp * 0.65;
     g.hero.supportEffects = [{ type: 'health', remaining: g.hero.maxHp * 0.1, seconds: 4 }];

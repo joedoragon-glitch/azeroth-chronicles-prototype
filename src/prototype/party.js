@@ -2971,7 +2971,7 @@
         const originalAmount = this.rangerSupportAmount('health') *
             (1 + this.companionMasteryTier(caster) *
               R.balance.companions.mastery.nativeDamagePerTier),
-          // The shared Heal uses the same effect for every eligible caster.
+          // Shared Heal uses the same rules. Charmed casters retain their species art.
           // Keep the pet's identity and its separate Stay Alive cooldown.
           criticalReceipt = this._criticalPartyNative?.release(this, 'troop/archer/heal', caster.id),
           amount = this.outgoingHeal(caster, this.troopCriticalSupportAmount(criticalReceipt, originalAmount));
@@ -2990,6 +2990,7 @@
         );
         this.event('heal', {
           x: target.x, y: target.y, fromX: caster.x, fromY: caster.y,
+          ...(caster.charmOrigin ? { source: caster.id, charmSpecies: caster.charmOrigin.species } : {}),
           resource: 'health', target: target === this.hero ? 'hero' : target.id,
         });
         return true;
