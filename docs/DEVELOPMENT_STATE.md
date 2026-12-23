@@ -1,12 +1,22 @@
 # Development state
 
-## 22 December 2026 — 1× world rendering · dev.328 draft
+## 22 December 2026 — 1× world rendering · dev.330 release candidate
 
-Desktop and phone now share a 1× world ceiling across Canvas and Pixi, including the combat overlay. Lower settings and fallback remain available. No change to camera zoom, saves or effects. Physical device performance and visual acceptance remain open.
+#987 caps full-quality world rendering at 1× on phone and desktop for Canvas and Pixi, including the combat overlay. Preserve lower preferences, Canvas adaptation, Pixi optimization and Arena limits. Joel accepted the orchard comparisons. Revisit if a major graphics overhaul or device evidence warrants it. Physical-device performance remains unverified.
 
-## 22 December 2026 — enemy healing · dev.327 merged in #986
+### Title and Millhaven music · dev.329 published through #972 at 789416b2
 
-Only the #981 delta from 5359b4db to a7b35f07 was recovered on published #985. #975 remains canceled. Joel confirmed 400 units for single-target casts and approach by ordinary ranged healers and ranged Ringleaders. Only ranged Ringleaders also have an independent 400-unit area treatment. Captain and boss casters retain their own 350-unit rules. Follow #976 and [combat conditions](COMBAT_CONDITIONS_V09.md). Keep rolling HP, outgoing Weaken, incoming Wither, Concussion, separate Dizzy clocks and v4 cleanup. Natural encounter balance and device acceptance remain open. No merge or publication approval for healing.
+#972 builds on published #969 at `20293357`. Keep the [three approved recordings](../tools/audio/title-town-revisions.json) together. *The Unfinished Road* returns with the title screen. Calm outdoor Millhaven uses the day and night arrangements before liberation. Ordinary town crossings fade over 3.2 seconds. Preserve combat priority, the estate approach, phase continuity outside town, the original synth fallback and existing volume preferences. See the [playback rules](AUDIO_PLAYBACK.md). No gameplay or v4 save change.
+
+Local Chromium covered title playback, New Game, Adventure, Settings, return to title, Continue and Greenwood travel through combat and dawn. The audio package contains 149 recordings. #975 remains canceled. Keep #967 deferred until the individual rollout finishes.
+
+### Combat effects and sound · dev.328 published through #969 at `20293357`
+
+#969 builds on published #986. Keep the approved second pass at 73e24140 and the [combat sound reference](AUDIO_SOUND_PASS.md). Artistic review closed on 19 December. The integrated source preserves #957 Mage cues, #914 collision rules, #985 immediate enemy shots and #986 healing. Keep warning geometry, mute, crowd limits, fallback audio, v4 and the separate #970 Ranger redesign intact. Preserve combat timing and balance. Joel deferred the double bow sound on charged Pinning Volley and regular Arrow Volley to the #970 integration. Recheck actual releases after the redesign. Device listening and crowded play remain open. Joel selected the existing AoE treatment after comparison. No additional character masks or fades were approved.
+
+### Enemy healing · dev.327 published through #986 at 544ba78d
+
+Only the #981 delta from 5359b4db to a7b35f07 was recovered on published #985. #975 remains canceled. Joel confirmed 400 units for single-target casts and approach by ordinary ranged healers and ranged Ringleaders. Only ranged Ringleaders also have an independent 400-unit area treatment. Captain and boss casters retain their own 350-unit rules. Follow #976 and [combat conditions](COMBAT_CONDITIONS_V09.md). Keep rolling HP, outgoing Weaken, incoming Wither, Concussion, separate Dizzy clocks and v4 cleanup. Natural encounter balance and device acceptance remain open.
 
 ### Published ranged and regional changes · dev.326
 
@@ -126,7 +136,7 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Audio default dev.302 (PR #928, merged and published):** Owner-approved fresh/missing music preference changes from 100% to 35%; Master remains 33%, other defaults unchanged, explicit saved values preserved. Comparative audit #49452696181 and final dev.302 focused/default/title/PWA checks (#49510616772, #49510616781, #49510616793) passed. Merged at `ece55b0b4a3dedb091068231fa0e50178e3bdf43`; [exact-main focused validation and Pages #49513807820](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49513807820) succeeded. [Audio acceptance](AUDIO_PLAYBACK.md) preserves residual phone Highlands balance and physical listening as nonblocking follow-ups; do not repeat the expansive matrix absent a new relevant defect. Includes earlier published NPE, sound menu, Hawk and Ranger releases and documentation-only #935. v0.9.2 remains a future milestone.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.326` — #985 including #971 at `642bcb8a` via [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51229750017). Public build.txt and the welcome screen were verified. Installed-device uptake remains unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.328` — #969 at `20293357` via [Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51242158309). Public build.txt and the welcome screen were verified. Installed-device uptake remains unverified.
 
 **Ranger procedural artwork dev.301 release (merged and published):** [PR #931](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/931) merged at `426cf216`; regular and crowned Ranger share the approved body, face, bow and equipment geometry. Native gallery, new-game menus, focused #49459073910, PWA #49459073861 and scene #49459073927 passed. Pixi #49459073831 passed 7/8; manual desktop Paladin switch timed out during software-WebGL regional preload, an unresolved acceptance gap with the same symptom previously documented in NPE. No new Ranger-specific functional or save blocker demonstrated; no renderer behavior, save format or combat changed. Owner authorized independent publication. Exact dev.301 main focused/build and Pages deployment passed in [exact-main focused validation and Pages #49509906317](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49509906317). The dedicated manual Pixi timing gap is not thereby certified fixed.
 
@@ -406,8 +416,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.328 -->
-**Current code/build version:** `0.9.1+snapshot.dev.328` — 1× world rendering draft.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.330 -->
+**Current code/build version:** `0.9.1+snapshot.dev.330` — 1× world rendering.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -433,10 +443,10 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.328 draft** | World density on #986 at `544ba78d`. |
-| Build/cache version | **`0.9.1+snapshot.dev.328`** — unpublished | Shared 1× world ceiling. |
-| Focused automation | **Per revision** | Consult the world density PR for this revision. |
-| GitHub Pages publication | **dev.326** | #985 including #971 at `642bcb8a`. |
+| Source | **dev.330 candidate** | #987 on #972. |
+| Build/cache version | **`0.9.1+snapshot.dev.330`** — pending publication | 1× world rendering. |
+| Focused automation | **Per revision** | See #987 and the main release workflow. |
+| GitHub Pages publication | **dev.329** | #972 at `789416b2` verified on Pages. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
 | Renderer defect / remaining acceptance | **#841 unresolved; campaign-wide 20 FPS unverified** | [Highlands Pixi procedural-art exception and Canvas fallback](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-6719846749) is confirmed on a different dev.276 SHA, not certified repaired by Report (39). Keep the Canvas backup and recovery safeguards. |

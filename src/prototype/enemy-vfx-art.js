@@ -16,7 +16,7 @@
       ['call', 'bone'],
       ['seal', 'spectral'],
       ['rupture', 'water'],
-      ['call', 'stone'],
+      ['ward', 'bone'],
     ],
     mire: [
       ['bite', 'mire'],
@@ -66,7 +66,7 @@
     cindermaw: [
       ['pressure', 'ember'],
       ['rush', 'ash'],
-      ['command', 'ember'],
+      ['ward', 'ember'],
       ['seal', 'ember'],
       ['seal', 'ash'],
       ['rush', 'ash'],
@@ -209,11 +209,25 @@
         { scatter: 'howl', sweep: 'sweep', bind: 'roots', pivot: 'pivot', rally: 'command' }[
           a.effect
         ] ||
-        { snare: 'bind', shove: 'shove', dash: 'pivot', withdraw: 'withdraw' }[a.style] ||
+        { slab: 'slam', snare: 'bind', shove: 'shove', dash: 'pivot', withdraw: 'withdraw' }[
+          a.style
+        ] ||
         'shove';
       pair = [action, material];
     } else if (parts[0] === 'enemy')
       pair = [parts[2] === 'frenzy' ? 'frenzy' : basicActions[parts[1]], species[parts[1]]];
+    // A basic hit has its own equipment sweep. Never replay a boss opener.
+    if (identity.kind === 'melee' && !a.rogueMove) {
+      const material = identity.presentation?.material;
+      pair = [
+        'contact',
+        { claw: 'fur', wet: 'mire', wood: 'dust', arcane: 'shadow' }[material] ||
+          (palette[material] ? material : pair?.[1]),
+      ];
+    }
+    if (a.selfDefense || a.effect === 'cover') pair = ['ward', pair?.[1]];
+    if (a.sabotage) pair = ['seal', 'spectral'];
+    if (a.slowOnly) pair = ['frost', 'water'];
     if (!pair?.[0] || !palette[pair[1]]) return null;
     // Individual species keep their actual material even when sharing a tactical action.
     return Object.freeze({
@@ -409,13 +423,161 @@
       ellipse(ctx, screen, q, 4 + progress * 5, 2 + progress, colors[j % 2], 1.4);
     }
   }
+  // Ground anchors stay in world space. Lift and planar highlights are in
+  // screen pixels so even the far side of an isometric fracture has relief.
+  function facet(ctx, points, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < points.length; i++) {
+      const [x, y] = points[i];
+      if (i) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  function fracture(ctx, screen, p, r, t, n, ice = false) {
+    const lift = Math.sin(Math.PI * Math.pow(t, 0.7)),
+      scale = Math.min(1.25, r / 88);
+    const [seam, face, top, glint] = ice
+      ? ['#285384', '#528fd0', '#9ce4fc', '#efffff']
+      : ['#392c29', '#97694b', '#e1b57b', '#fff0bc'];
+    for (let j = 0; j < n; j++) {
+      const a = 0.45 + (j * 2 * Math.PI) / n + 0.13 * Math.sin(j * 7),
+        end = offset(p, r * (0.74 + 0.18 * Math.sin(j * 5)), a),
+        bend = offset(p, r * 0.43, a + 0.19),
+        crack = [offset(p, r * 0.1, a), bend, offset(p, r * 0.56, a - 0.06), end];
+      line(ctx, screen, crack, seam, 4 * scale);
+      line(ctx, screen, [bend, offset(p, r * 0.68, a + 0.48)], seam, 2 * scale);
+      line(ctx, screen, crack, top, 1.3 * scale);
+      const q = screen(offset(p, r * (0.39 + 0.19 * t + 0.09 * (j % 2)), a)),
+        w = scale * (ice ? 6 : 8 + (j % 3)),
+        h = scale * (ice ? 32 : 13 + (j % 3) * 6) * (0.23 + 0.77 * lift),
+        x = q.x,
+        y = q.y + 3,
+        lean = w * 1.45 * Math.cos(a + 0.75),
+        left = [x - w, y - 2],
+        foot = [x + w * 0.25, y + 4],
+        right = [x + w, y],
+        tip = [x + lean, y - h],
+        ridge = [x + lean * 0.5 + w * 0.2, y - h * 0.62],
+        back = [x - w * 0.74 + lean * 0.6, y - h * (ice ? 0.46 : 0.66)],
+        lip = [x + w * 0.75 + lean * 0.5, y - h * (0.35 + 0.18 * (j % 3))];
+      facet(ctx, [left, back, ridge, foot], face);
+      facet(ctx, [foot, ridge, lip, right], seam);
+      facet(ctx, [back, tip, lip, ridge], top);
+      facet(ctx, [back, tip, ridge], glint);
+      if (!ice) {
+        facet(ctx, [left, [x - w * 1.5, y + 2], [x - w * 0.8, y - h * 0.44], foot], '#643d2e');
+        facet(ctx, [[x - w * 1.5, y + 2], [x - w * 0.8, y - h * 0.44], left], top);
+        facet(ctx, [ridge, [x + w * 0.45, y - h * 0.16], foot], '#75452d');
+      }
+      chip(
+        ctx,
+        screen,
+        offset(p, r * (0.55 + t * 0.29), a - 0.18),
+        scale * (2 + (j % 3)),
+        [glint, face],
+        lift * (9 + (j % 3) * 9) * scale,
+      );
+    }
+  }
+  // A curled crest with a thick leading lip and a tapered, broken tail.
+  // Rotation stays local. No travelling damage wave or inward pull.
+  function crest(ctx, screen, p, r, rec, t, n) {
+    const ash = rec.material === 'ash',
+      flame = rec.material === 'ember',
+      root = rec.material === 'root';
+    const [light, dark] = ash
+      ? ['#ddcaff', '#644583']
+      : flame
+        ? ['#ffdc87', '#b24326']
+        : root
+          ? ['#dcf39c', '#486136']
+          : rec.material === 'water'
+            ? ['#c2faff', '#247d9e']
+            : rec.colors;
+    for (let j = 0; j < n; j++) {
+      const a = (j * 2 * Math.PI) / n + (root ? 0.5 : t * 3.4),
+        outer = [],
+        inner = [];
+      for (let i = 0; i <= 14; i++) {
+        const u = i / 14,
+          swell = Math.sin(Math.PI * u),
+          theta = a + u * (root ? 1 : 2.45),
+          dist = r * (0.38 + 0.4 * u + 0.05 * Math.sin(7 * u + j)),
+          q = screen(offset(p, dist, theta)),
+          b = screen(offset(p, dist - r * 0.16 * swell, theta)),
+          h =
+            Math.min(32, r * 0.34) *
+            swell *
+            (0.56 + 0.44 * Math.sin(Math.PI * t)) *
+            (ash ? 1.35 : 1);
+        outer.push([q.x, q.y - h]);
+        inner.push([b.x, b.y - h * 0.57]);
+        if (i === 10 || i === 12) {
+          const x = q.x,
+            y = q.y - h,
+            side = Math.sign(Math.cos(theta + 0.8)) || 1;
+          facet(
+            ctx,
+            [
+              [x - 3, y + 1],
+              [x + side * 7, y - (root ? 13 : 8)],
+              [x + 3, y],
+            ],
+            light,
+          );
+        }
+      }
+      // Leave the creature readable through the curl, with a solid leading lip.
+      ctx.save();
+      ctx.globalAlpha *= ash ? 0.46 : 0.68;
+      facet(ctx, outer.concat([...inner].reverse()), dark);
+      ctx.restore();
+      facet(
+        ctx,
+        outer.concat(
+          inner
+            .map(([x, y], i) => [(x + outer[i][0] * 3) / 4, (y + outer[i][1] * 3) / 4])
+            .reverse(),
+        ),
+        light,
+      );
+      chip(
+        ctx,
+        screen,
+        offset(p, r * 0.8, a + 1.4),
+        2.7,
+        [light, dark],
+        8 + Math.sin(t * Math.PI) * 25,
+      );
+    }
+  }
   function surface(ctx, screen, p, r, rec, progress, n = 5, angle = 0) {
     const [light, dark] = rec.colors,
       mat = rec.material;
     for (let j = 0; j < n; j++) {
       const t = j * 2.399,
         q = offset(p, r * (0.22 + (j % 3) * 0.2), t);
-      if (mat === 'stone' || mat === 'steel' || mat === 'bone') {
+      if (mat === 'stone' || rec.action === 'frost') {
+        const ice = rec.action === 'frost';
+        chip(
+          ctx,
+          screen,
+          q,
+          ice ? 5 : 6,
+          ice ? ['#eaffff', '#70b6eb'] : rec.colors,
+          14 * Math.sin(progress * Math.PI),
+        );
+      }
+      if (rec.action === 'frost') {
+        const end = offset(q, 10 + progress * 9, t);
+        line(ctx, screen, [q, end], dark, 3);
+        line(ctx, screen, [q, end], light, 1.5);
+        for (const side of [-1, 1])
+          line(ctx, screen, [offset(q, 7, t), offset(q, 12, t + side * 0.5)], light, 1.4);
+      } else if (mat === 'stone' || mat === 'steel' || mat === 'bone') {
         if (rec.action === 'fall' || rec.action === 'bombard')
           chip(ctx, screen, q, 4 + (j % 2) * 2, rec.colors, (1 - progress) * 18);
         else
@@ -482,6 +644,73 @@
     }
     ctx.clip();
   }
+  // Project both edges from world space so the stroke respects foreshortening.
+  function rake(ctx, screen, center, radius, angle, half, rec, t) {
+    const claws = rec.action === 'claw',
+      jaws = rec.action === 'bite';
+    const count = claws ? 3 : jaws ? 2 : 1;
+    for (let j = 0; j < count; j++) {
+      const path = [],
+        edge = [],
+        sign = jaws && j ? -1 : 1;
+      for (let i = 0; i <= 16; i++) {
+        const u = i / 16,
+          along = jaws
+            ? (u - 1) * (1 - t * 0.6)
+            : -1 + u * (1.25 + 0.75 * Math.min(1, t * 3)) + 0.15 * t;
+        const a = angle + half * along * sign * 0.94;
+        const r =
+          radius * ((claws ? 0.51 + j * 0.13 : 0.7) + 0.12 * t + 0.06 * Math.sin(u * Math.PI));
+        const width = Math.min(13, radius * 0.085) * Math.sin(u * Math.PI) * (claws ? 1.05 : 1.45);
+        path.push(offset(center, r, a));
+        edge.push(offset(center, r - width, a));
+      }
+      line(ctx, screen, path, claws ? '#5d3625' : rec.colors[1], 5);
+      if (claws) {
+        for (const i of [6, 11, 14])
+          chip(ctx, screen, path[i], 3.2, ['#ffe6ae', '#8d532d'], (i - 2) * Math.sin(t * Math.PI));
+        line(ctx, screen, path, '#9d6036', 3);
+      }
+      for (const point of edge.reverse()) {
+        const q = screen(point);
+        ctx.lineTo(q.x, q.y);
+      }
+      ctx.fillStyle = claws ? '#ffc57c' : rec.colors[0];
+      ctx.fill();
+      line(ctx, screen, path, '#fff2d3', 1.45);
+    }
+  }
+  // Instant line hits leave a full-length wake. No travelling damage front.
+  function wake(ctx, screen, from, to, rec, t, width) {
+    const dx = to.x - from.x,
+      dy = to.y - from.y,
+      len = Math.hypot(dx, dy) || 1;
+    for (const side of [-1, 1]) {
+      const points = [];
+      for (let i = 0; i <= 18; i++) {
+        const u = i / 18,
+          w =
+            side * width * Math.sin(Math.PI * u) * (0.56 + 0.32 * Math.sin(11 * u - 6 * t + side));
+        points.push({ x: from.x + u * dx - (dy * w) / len, y: from.y + u * dy + (dx * w) / len });
+      }
+      const bank = points.map((p, i) => ({
+        x: p.x + ((side * dy) / len) * width * 0.44 * Math.sin((i * Math.PI) / 18),
+        y: p.y - ((side * dx) / len) * width * 0.44 * Math.sin((i * Math.PI) / 18),
+      }));
+      facet(
+        ctx,
+        points.concat(bank.reverse()).map((p) => {
+          const q = screen(p);
+          return [q.x, q.y];
+        }),
+        rec.material === 'water' ? '#2784ac' : rec.colors[1],
+      );
+      for (let j = 3; j < 18; j += 5)
+        chip(ctx, screen, points[j], 3, rec.colors, (5 + j) * Math.sin(t * Math.PI));
+      line(ctx, screen, points, rec.colors[1], 5);
+      line(ctx, screen, points, rec.colors[0], 1.9);
+    }
+  }
   function footprint(ctx, screen, f, game, progress, density) {
     const a = f.geometry,
       rec = recipe(f.identity, a, f),
@@ -492,22 +721,12 @@
       shapes = fx.warningShapes(a, patches);
     ctx.save();
     clipShapes(ctx, screen, shapes);
-    ctx.globalAlpha = 0.65 * (f.life / f.max);
+    ctx.globalAlpha = 0.96 * Math.min(1, (1 - progress) * 1.6);
     if (a.kind === 'cone' || a.kind === 'sector') {
       const center = { x: a.x, y: a.y },
-        half = a.kind === 'sector' ? 0.65 : 1.1;
+        half = a.angleDegrees ? (a.angleDegrees * Math.PI) / 360 : a.kind === 'sector' ? 0.65 : 1.1;
       if (['cleave', 'claw', 'bite', 'sweep'].includes(rec.action)) {
-        for (let j = 0; j < (rec.action === 'claw' ? 3 : 2); j++)
-          arc(
-            ctx,
-            screen,
-            center,
-            a.radius * (0.4 + progress * 0.36 + j * 0.07),
-            a.angle,
-            half * 0.76,
-            rec.colors[j % 2],
-            j ? 1.5 : 3,
-          );
+        rake(ctx, screen, center, a.radius, a.angle, half, rec, progress);
       } else {
         for (let j = 0; j < density; j++) {
           const p = offset(
@@ -515,6 +734,52 @@
             a.radius * (0.2 + progress * 0.55),
             a.angle + ((j - (density - 1) / 2) * half) / density,
           );
+          if (rec.action === 'breath' || rec.action === 'pressure') {
+            const ray = a.angle + ((j - (density - 1) / 2) * half) / density;
+            // Flickering tongues overlap at the mouth and break into embers.
+            const fire = rec.action === 'breath',
+              length = 0.69 + 0.19 * Math.sin(progress * 9 + j * 4);
+            for (const inner of [false, true]) {
+              const left = [],
+                right = [];
+              for (let k = 0; k <= 12; k++) {
+                const u = k / 12,
+                  reach =
+                    a.radius *
+                    ((fire ? 0.26 : 0.09) + (length - (fire ? 0.17 : 0)) * u * (inner ? 0.77 : 1)),
+                  tilt = ray + 0.12 * Math.sin(8 * u - 9 * progress + j),
+                  width =
+                    (inner ? 0.13 : 0.26) *
+                    Math.sin(Math.PI * u) *
+                    (0.81 + 0.19 * Math.cos(11 * u + j));
+                for (const sign of [-1, 1]) {
+                  const q = screen(offset(center, reach, tilt + sign * width));
+                  (sign === 1 ? left : right).push([q.x, q.y - 10 * Math.sin(u * Math.PI)]);
+                }
+              }
+              facet(
+                ctx,
+                left.concat(right.reverse()),
+                fire
+                  ? inner
+                    ? '#ffcb62'
+                    : j % 2
+                      ? '#ee7739'
+                      : '#bb4025'
+                  : inner
+                    ? '#dfcadd'
+                    : '#775d87',
+              );
+            }
+            chip(
+              ctx,
+              screen,
+              offset(center, a.radius * (length + 0.09), ray),
+              3,
+              rec.colors,
+              11 * progress,
+            );
+          }
           surface(ctx, screen, p, 18, rec, progress, 2, a.angle);
         }
       }
@@ -528,22 +793,38 @@
             p = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
           surface(ctx, screen, p, 18, rec, progress, 2, a.angle);
         }
-        if (rec.action === 'channel')
-          curve(
-            ctx,
-            screen,
-            from,
-            { x: (from.x + to.x) / 2 + Math.sin(progress * 2) * 10, y: (from.y + to.y) / 2 - 10 },
-            to,
-            rec.colors[0],
-            2,
-          );
+        if (rec.action === 'channel' || rec.action === 'rush')
+          wake(ctx, screen, from, to, rec, progress, 24);
       }
     } else
       for (const p of patches) {
+        if (
+          rec.action === 'frost' ||
+          rec.material === 'stone' ||
+          (rec.material === 'steel' && rec.action === 'slam')
+        ) {
+          fracture(ctx, screen, p, p.radius, progress, density + 2, rec.action === 'frost');
+          continue;
+        }
+        if (['pool', 'pressure', 'roots', 'rupture', 'bombard'].includes(rec.action))
+          crest(ctx, screen, p, p.radius, rec, progress, 3);
         if (['slam', 'landing', 'bombard'].includes(rec.action)) {
           arc(ctx, screen, p, p.radius * (0.25 + progress * 0.4), 0.6, 2.5, rec.colors[1], 3);
           arc(ctx, screen, p, p.radius * (0.28 + progress * 0.4), 0.6, 2.4, rec.colors[0], 1.3);
+        }
+        if (['slam', 'landing', 'bombard', 'rupture'].includes(rec.action)) {
+          for (let j = 0; j < density; j++) {
+            const a = j * 2.4,
+              base = offset(p, p.radius * (0.18 + 0.49 * progress), a);
+            chip(
+              ctx,
+              screen,
+              base,
+              3 + (j % 3),
+              rec.colors,
+              Math.sin(progress * Math.PI) * (9 + (j % 3) * 5),
+            );
+          }
         }
         if (rec.action === 'landing' && rec.material === 'fur')
           for (let j = 0; j < 3; j++)
@@ -564,10 +845,107 @@
       actorStage = stage === 'phase' || stage === 'windup' || stage === 'release';
     const q = screen(p);
     ctx.save();
-    ctx.globalAlpha = stage === 'windup' ? 0.55 : 0.75 * (f.life / f.max || 1);
+    ctx.globalAlpha = stage === 'windup' ? 0.63 : 0.94 * (f.life / f.max || 1);
+    if (
+      stage === 'impact' &&
+      f.target &&
+      (rec.action === 'contact' || rec.action === 'projectile')
+    ) {
+      for (let j = 0; j < 3; j++) {
+        const a = j * 2.094 + 0.8,
+          d = 8 + progress * 15,
+          x = q.x + d * Math.cos(a),
+          y = q.y - 17 + d * Math.sin(a);
+        facet(
+          ctx,
+          [
+            [x - 2, y + 1],
+            [x + 2, y - 1],
+            [x + 8 * Math.cos(a), y + 8 * Math.sin(a)],
+          ],
+          light,
+        );
+      }
+    }
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    if (stage === 'spawn') {
+    if (!f.petFamily && stage === 'windup' && rec.action !== 'ward' && rec.action !== 'seal') {
+      // Gather at the caster, leaving the warning edge and safe gaps untouched.
+      const charge = progress * progress;
+      const summon = f.geometry?.kind === 'summon';
+      for (let j = 0; j < 3; j++) {
+        const a = j * 2.094 + progress * 1.6;
+        const r = 36 - 13 * charge;
+        const x = q.x + r * Math.cos(a),
+          y = q.y - 17 + Math.sin(a) * 10 - charge * 13;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(
+          x - 6 * Math.sin(a),
+          y + 3,
+          x - 10 * Math.sin(a),
+          y + (summon ? 12 : 5),
+        );
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = dark;
+        ctx.stroke();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = light;
+        ctx.stroke();
+      }
+    }
+    if (rec.action === 'contact') {
+      if (stage === 'impact' && f.target) {
+        for (const side of [-1, 1])
+          chip(
+            ctx,
+            screen,
+            offset(p, 6 + progress * 9, side * 1.8),
+            3,
+            rec.colors,
+            13 + 7 * Math.sin(progress * Math.PI),
+          );
+      }
+    } else if (rec.action === 'ward' || rec.action === 'seal') {
+      // Outward bracing plates for protection, inward locking bands for control.
+      const guard = rec.action === 'ward',
+        size = guard ? 38 : 19;
+      const open = stage === 'windup' ? 1 - progress : 0;
+      for (const side of [-1, 1]) {
+        const x = q.x + side * (size + open * 10);
+        ctx.beginPath();
+        ctx.moveTo(x - side * 8, q.y - 44);
+        ctx.quadraticCurveTo(x + side * 14, q.y - 24, x - side * 7, q.y - 4);
+        ctx.quadraticCurveTo(x + side * 3, q.y - 24, x - side * 8, q.y - 44);
+        ctx.fillStyle = dark;
+        ctx.fill();
+        ctx.strokeStyle = guard ? '#bbe8d8' : light;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        facet(
+          ctx,
+          [
+            [x - side * 6, q.y - 43],
+            [x + side * 8, q.y - 25],
+            [x, q.y - 20],
+          ],
+          guard ? '#98dbcb' : light,
+        );
+        facet(
+          ctx,
+          [
+            [x + side * 8, q.y - 25],
+            [x, q.y - 20],
+            [x - side * 6, q.y - 6],
+          ],
+          guard ? '#487d78' : dark,
+        );
+      }
+    } else if (rec.action === 'projectile' && stage === 'release') {
+      // The physical projectile already owns the flight.
+      for (const side of [-1, 1])
+        chip(ctx, screen, offset(p, 8, side * 1.7), 2, rec.colors, 14 + progress * 8);
+    } else if (stage === 'spawn') {
       surface(ctx, screen, p, 24, { ...rec, action: 'fall' }, progress, 3);
       ellipse(ctx, screen, p, 12 + progress * 5, 4, light, 1.3);
     } else if (stage === 'phase' && rec.action === 'carapace') {
@@ -598,6 +976,30 @@
         );
       dust(ctx, screen, p, 24, progress, rec.colors, 3);
     } else if (['howl', 'call', 'command', 'frenzy'].includes(rec.action) || stage === 'phase') {
+      if (stage !== 'windup')
+        for (const side of [-1, 1]) {
+          const x = q.x + side * (18 + 8 * progress),
+            y = q.y - 33 - progress * 20;
+          facet(
+            ctx,
+            [
+              [x, y + 13],
+              [x + side * 10, y - 7],
+              [x + side * 3, y - 3],
+              [x, y - 13],
+            ],
+            dark,
+          );
+          facet(
+            ctx,
+            [
+              [x, y + 10],
+              [x + side * 10, y - 7],
+              [x + side * 4, y],
+            ],
+            light,
+          );
+        }
       if (rec.action === 'howl' || (rec.action === 'call' && rec.material === 'fur'))
         for (let j = 0; j < 2; j++) {
           ctx.strokeStyle = j ? light : dark;
@@ -620,6 +1022,7 @@
     } else if (rec.action === 'drain') {
       for (let j = 0; j < 3; j++) {
         const from = offset(p, 28 - progress * 18, j * 2.1);
+        chip(ctx, screen, from, 4, rec.colors, progress * 19);
         curve(ctx, screen, from, offset(p, 18, j * 2.1 + 0.5), offset(p, 5, j * 2.1), light, 1.8);
       }
     } else if (
@@ -636,8 +1039,23 @@
             light,
             1.8,
           );
+      } else if (rec.action === 'breath') {
+        // Join the raised snout to the near edge of the ground flames.
+        const near = screen(offset(p, Math.min(68, f.geometry.radius * 0.3), angle));
+        const x = q.x + (near.x < q.x ? -41 : 41),
+          y = q.y - 39;
+        for (const hot of [false, true]) {
+          const w = hot ? 4 : 10;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.quadraticCurveTo(x - w, y + 18, near.x - w, near.y - 4);
+          ctx.lineTo(near.x + w, near.y - 1);
+          ctx.quadraticCurveTo(x + w * 1.6, y + 15, x, y);
+          ctx.fillStyle = hot ? '#ffdf81' : '#df662f';
+          ctx.fill();
+        }
       } else if (rec.action === 'volley')
-        for (const delta of [-0.22, 0, 0.22])
+        for (const delta of f.geometry?.tracking ? [0] : [-0.22, 0, 0.22])
           line(ctx, screen, [offset(p, 8, angle + delta), offset(p, 28, angle + delta)], light, 2);
       else arc(ctx, screen, p, 25 + progress * 15, angle, 0.7, light, 2.6);
     } else if (rec.action === 'bind' || rec.action === 'roots') {
@@ -838,6 +1256,27 @@
     ctx.lineWidth = 1.2;
     ctx.strokeStyle = rec.colors[0];
     ctx.fillStyle = rec.colors[1];
+    // One directional glint on the moving object, never in front of it.
+    facet(
+      ctx,
+      [
+        [-6, -1],
+        [-21, -2],
+        [-28, 0],
+        [-12, 0],
+      ],
+      rec.colors[0],
+    );
+    ctx.fillStyle = rec.colors[1];
+    if (['cinder', 'spectral', 'spit'].includes(p.style)) {
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(1, side * 3);
+        ctx.quadraticCurveTo(-12, side * 6, -23, side * 2);
+        ctx.lineTo(-4, 0);
+        ctx.fill();
+      }
+    }
     if (rec.material === 'bone' && m?.a.kind === 'volley') {
       ctx.beginPath();
       ctx.moveTo(-8, -2);
@@ -864,6 +1303,11 @@
       ctx.lineTo(-12, -3);
       ctx.moveTo(-8, 0);
       ctx.lineTo(-12, 3);
+      ctx.strokeStyle = '#482d25';
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      ctx.strokeStyle = '#ffd6a1';
+      ctx.lineWidth = 1.4;
       ctx.stroke();
     } else if (p.style === 'axe') {
       ctx.rotate(p.life * 8);
@@ -919,7 +1363,7 @@
     ],
     crypt: [
       ['drain', 'spectral'],
-      ['pool', 'bone'],
+      ['frost', 'water'],
     ],
     mire: [
       ['landing', 'mire'],
@@ -951,7 +1395,7 @@
     ],
     cindermaw: [
       ['seal', 'ember'],
-      ['command', 'ash'],
+      ['slam', 'ash'],
     ],
     darklord: [
       ['cleave', 'shadow'],
@@ -969,7 +1413,7 @@
       : null;
   }
   function petSkill(ctx, screen, f, options = {}) {
-    const rec = petRecipe(f.petFamily, f.slot);
+    const rec = petRecipe(f.petFamily, f.slot === 0 ? 1 : f.slot);
     if (!rec) return false;
     const progress = options.reduced ? 0.5 : clamp(1 - f.life / f.max, 0, 1),
       from = { x: f.fromX, y: f.fromY },
@@ -980,7 +1424,20 @@
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    if (releasing) {
+    if (f.slot === 0) {
+      // Brief family debris at committed melee contact. The swing owns reach.
+      ctx.globalAlpha *= Math.max(0, 1 - progress * 3);
+      if (f.hits)
+        for (let j = 0; j < 3; j++)
+          chip(
+            ctx,
+            screen,
+            offset(to, 8 + progress * 47, angle + j * 2.1),
+            2.8,
+            rec.colors,
+            14 + progress * 22,
+          );
+    } else if (releasing) {
       local(
         ctx,
         screen,
@@ -1009,7 +1466,19 @@
             p = offset(from, distance, angle);
           surface(ctx, screen, p, Math.min(18, f.halfWidth * 0.6), rec, progress, 1, angle);
         }
-        if (f.petFamily === 'archive' || f.petFamily === 'citadel')
+        if (['archive', 'darklord', 'ridge', 'citadel'].includes(f.petFamily))
+          wake(ctx, screen, from, offset(from, f.range, angle), rec, progress, f.halfWidth * 0.8);
+        if (f.petFamily === 'ridge')
+          for (let j = 1; j <= 3; j++)
+            chip(
+              ctx,
+              screen,
+              offset(from, (j * f.range) / 4, angle),
+              6,
+              rec.colors,
+              6 * Math.sin(progress * Math.PI),
+            );
+        if (f.petFamily === 'citadel')
           line(ctx, screen, [from, offset(from, f.range, angle)], rec.colors[0], 2.5);
       } else if (f.shape === 'cone') {
         for (let n = 0; n < count; n++) {
@@ -1017,46 +1486,15 @@
             p = offset(from, f.range * (0.45 + progress * 0.35), a);
           surface(ctx, screen, p, 12, rec, progress, 1, a);
         }
-        arc(
-          ctx,
-          screen,
-          from,
-          f.range * (0.35 + progress * 0.6),
-          angle,
-          f.halfAngle,
-          rec.colors[0],
-          2.2,
-        );
+        rake(ctx, screen, from, f.range, angle, f.halfAngle, rec, progress);
       } else if (f.shape === 'circle') {
-        const radius = f.radius * (0.3 + progress * 0.65);
-        for (let n = 0; n < count; n++)
-          surface(
-            ctx,
-            screen,
-            offset(to, radius * 0.75, (n * Math.PI * 2) / count),
-            12,
-            rec,
-            progress,
-            1,
-            angle,
-          );
-        // Algor Mortis shares the Lifebinder's cold radial motif; Mirejaw/air
-        // descendants keep their boss wave/vortex vocabulary at the pet radius.
-        if (['crypt', 'mire', 'abyss'].includes(f.petFamily)) {
-          ellipse(ctx, screen, to, radius * 0.76, radius * 0.27, rec.colors[0], 2.2);
-          if (f.petFamily === 'crypt')
-            for (let n = 0; n < count; n++) {
-              const a = (n * Math.PI * 2) / count;
-              line(
-                ctx,
-                screen,
-                [offset(to, radius * 0.45, a), offset(to, radius, a)],
-                rec.colors[0],
-                1.7,
-              );
-            }
-        }
+        ctx.globalAlpha *= Math.min(1, (1 - progress) * 1.6);
+        if (rec.action === 'frost' || rec.material === 'stone')
+          fracture(ctx, screen, to, f.radius, progress, count, rec.action === 'frost');
+        else crest(ctx, screen, to, f.radius, rec, progress, options.optimized ? 2 : 3);
       } else {
+        if (['stone', 'steel'].includes(rec.material)) fracture(ctx, screen, to, 42, progress, 4);
+        else crest(ctx, screen, to, 42, rec, progress, 2);
         surface(ctx, screen, to, 20, rec, progress, count, angle);
         local(ctx, screen, { ...f, geometry: { angle } }, rec, progress, 'impact');
       }
@@ -1065,14 +1503,46 @@
     return true;
   }
   function petProjectile(ctx, screen, p, options = {}) {
-    if (!p.petSkillSlot) return false;
-    const rec = petRecipe(p.petFamily, p.petSkillSlot);
+    if (p.delay > 0 || (!p.petSkillSlot && p.style !== 'pet')) return false;
+    const rec = petRecipe(p.petFamily, p.petSkillSlot || 1);
     if (!rec) return false;
-    const tail = { x: p.x - p.dx * 25, y: p.y - p.dy * 25 };
+    const q = screen(p),
+      tail = screen({ x: p.x - p.dx * 22, y: p.y - p.dy * 22 });
     ctx.save();
-    line(ctx, screen, [tail, p], rec.colors[1], 4);
-    line(ctx, screen, [tail, p], rec.colors[0], 1.7);
-    surface(ctx, screen, p, 7, rec, 0.35, options.optimized ? 1 : 2, Math.atan2(p.dy, p.dx));
+    ctx.translate(q.x, q.y);
+    ctx.rotate(Math.atan2(q.y - tail.y, q.x - tail.x));
+    const scale = p.petSkillSlot ? 1 : 0.66;
+    ctx.scale(scale, scale);
+    const [light, dark] = rec.colors;
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = light;
+    ctx.fillStyle = dark;
+    // Swept split tail remains attached to this projectile.
+    for (const side of [-1, 1])
+      facet(
+        ctx,
+        [
+          [-6, 0],
+          [-13, side * 3],
+          [-35, side * (p.petFamily === 'abyss' ? 7 : 2)],
+          [-15, side],
+        ],
+        p.petFamily === 'abyss' ? '#ad85e4' : light,
+      );
+    const fins = p.petFamily === 'abyss' ? 3 : p.petFamily === 'crypt' ? 2 : 1;
+    for (let j = 0; j < fins; j++) {
+      const d = (j - (fins - 1) / 2) * 6;
+      ctx.beginPath();
+      ctx.moveTo(-24 + Math.abs(d), d);
+      ctx.quadraticCurveTo(-6, d - 7, 7, 0);
+      ctx.quadraticCurveTo(-2, d + 6, -24 + Math.abs(d), d);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#fffce4';
+    ctx.beginPath();
+    ctx.ellipse(1, 0, 4, 2, 0, 0, 2 * Math.PI);
+    ctx.fill();
     ctx.restore();
     return true;
   }

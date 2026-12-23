@@ -1,6 +1,6 @@
 name: Full game and WebKit certification (manual only)
 # Owner approval is required before running expensive, game-wide CI.
-# Normal PRs and pushes use focused-deploy.yml instead.
+# The ordinary main release uses focused-deploy.yml.
 on:
   workflow_dispatch:
     inputs:

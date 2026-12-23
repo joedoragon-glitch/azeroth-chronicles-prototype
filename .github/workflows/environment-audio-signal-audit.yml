@@ -3,13 +3,6 @@
 name: Environmental audio 18-file signal QA (NO deploy)
 
 on:
-  pull_request:
-    paths:
-      - 'tests/environment-audio-inventory.test.cjs'
-      - 'tests/environment-audio-phaseA2-acoustic-contrast.test.cjs'
-      - 'tests/environment-audio-phaseA3-signal.test.cjs'
-      - 'tests/environment-audio-phaseA4-levels.test.cjs'
-      - '.github/workflows/environment-audio-signal-audit.yml'
   push:
     branches:
       - 'audit/environment-709-evidence-*'

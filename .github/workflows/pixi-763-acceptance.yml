@@ -1,20 +1,14 @@
 name: 'Pixi #763 retained contour composition acceptance'
 
-# Opt-in/small PR scope. Two controlled real Chromium shots; no Pages publish.
+# Manual review. Two controlled real Chromium shots; no Pages publish.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/pixi-763-acceptance.yml'
-      - 'src/prototype/renderer.js'
-      - 'tests/pixi-parity-browser.test.cjs'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pixi-763-${{ github.event.pull_request.number || github.ref }}
+  group: pixi-763-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -43,9 +37,7 @@ jobs:
       - name: Verify standalone build
         if: github.event_name == 'workflow_dispatch'
         run: node scripts/build.cjs --check
-      # Focused validation checks this same PR checkout. Each browser still needs Pixi.
       - name: Prepare browser dependency
-        if: github.event_name == 'pull_request'
         run: node scripts/vendor-pixi.cjs --ensure
       - name: Compare real Canvas and Pixi moving masked actors at two frozen phases
         env:

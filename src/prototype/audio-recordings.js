@@ -386,7 +386,9 @@
             if (!Number.isFinite(bpm) || bpm < 30 || bpm > 300 || ![0, 1, 2, 4].includes(bars))
               throw Error('Invalid score grid');
             const previous = this.recordedScore;
-            const local = spec.valeClock && previous?.valeClock && previous.bpm === bpm;
+            const townFade = spec.valeClock && previous?.valeClock &&
+              (spec.valeClock === 'town' || previous.valeClock === 'town');
+            const local = !townFade && spec.valeClock && previous?.valeClock && previous.bpm === bpm;
             const onRoads = local && spec.valeClock === 'roads' &&
               previous.valeClock === 'roads' && previous.duration === duration;
             const grid = local ? 60 / bpm : (bars * 4 * 60) / bpm,
@@ -396,7 +398,7 @@
               throw Error('Invalid score fade');
             const fade = Math.max(0.025, Math.min(4, spec.fade ?? 0.5));
             // Continue the same 12-bar arrangement through dusk and dawn.
-            // Millhaven has a separate 32-bar form. Clear its harmony first.
+            // Town arrangements start at their opening and use the authored fade.
             const phase = onRoads ? ((previous.phase || 0) + at - origin) % duration : 0;
             const handoff = local ? (onRoads ? 2 * grid : grid * 0.75) : fade;
             // At most one outgoing group; repeated switches cannot accumulate loops.
@@ -406,7 +408,7 @@
             const old = this.recordedScore,
               voices = [];
             for (const { stem, item } of held) {
-              const entrance = local ? ctx.createGain() : null;
+              const entrance = local || townFade ? ctx.createGain() : null;
               if (entrance) {
                 entrance.gain.setValueAtTime(0, at);
                 entrance.gain.linearRampToValueAtTime(1, at + handoff);

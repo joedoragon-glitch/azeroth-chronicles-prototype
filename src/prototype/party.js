@@ -1920,7 +1920,7 @@
           role: 'archer',
           source: u.id,
           style: this.charmedCompanionProfile(u)?.style || 'arrow',
-          count: 3, // Retain existing three-shot audio contract.
+          count: 3, // Planned shots. Only releasedCount owns sound.
           releasedCount: 1,
           pendingCount: 2,
           special: 'triple-shot',

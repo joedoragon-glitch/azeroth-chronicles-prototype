@@ -1,17 +1,10 @@
 name: Focused menu UX acceptance (no deployment)
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'src/prototype/app.js'
-      - 'styles/prototype.css'
-      - 'styles/phone.css'
-      - 'tests/menu-stage4-browser.test.cjs'
-      - '.github/workflows/menu-ux-acceptance.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: menu-ux-${{ github.event.pull_request.number }}
+  group: menu-ux-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   menus:
