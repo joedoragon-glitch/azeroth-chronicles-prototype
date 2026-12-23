@@ -97,6 +97,10 @@
       cinderEscortNodesPerTick: 160,
       cinderGuardProbesPerTick: 512,
       cinderGuardNodesPerTick: 160,
+      cinderResponseProbesPerTick: 1024,
+      cinderResponseNodesPerTick: 240,
+      cinderAttackProbesPerTick: 1024,
+      cinderAttackNodesPerTick: 240,
       cinderReturnProbesPerTick: 512,
       cinderReturnNodesPerTick: 160,
     });
@@ -441,25 +445,35 @@
         }
         return [];
       }
-      *budgetedTacticalRoute(a, b) {
+      *budgetedTacticalRoute(a, b, directed = false) {
         const target = yield* this.budgetedRouteSafe(b.x, b.y),
           step = 50, n = Math.ceil(this.zoneSize() / step),
           point = (id) => ({ x: (id % n) * step + 25, y: Math.floor(id / n) * step + 25 }),
           game = this;
         if (yield* this.budgetedRouteSegment(a, target)) return [target];
-        const nearby = function* (p) {
+        // Test nearest anchors first for Crown combat. Expand to every
+        // lawful anchor if the nearest pair cannot connect.
+        const nearby = function* (p, firstOnly = false) {
           const out = [], cx = Math.floor(p.x / step), cy = Math.floor(p.y / step);
           for (let dx = -2; dx <= 2; dx++)
             for (let dy = -2; dy <= 2; dy++) {
               const x = cx + dx, y = cy + dy;
-              if (x < 0 || y < 0 || x >= n || y >= n) continue;
-              const id = y * n + x, q = point(id);
-              if (!(yield { kind: 'blocked', args: [q.x, q.y, game.zoneId, 15] }) &&
-                  (yield* game.budgetedRouteSegment(p, q))) out.push(id);
+              if (x >= 0 && y >= 0 && x < n && y < n) out.push(y * n + x);
             }
-          return out.sort((x, y) => dist(point(x), p) - dist(point(y), p));
+          const byDistance = (x, y) => dist(point(x), p) - dist(point(y), p);
+          if (firstOnly) out.sort(byDistance);
+          const valid = [];
+          for (const id of out) {
+            const q = point(id);
+            if (!(yield { kind: 'blocked', args: [q.x, q.y, game.zoneId, 15] }) &&
+                (yield* game.budgetedRouteSegment(p, q))) {
+              valid.push(id);
+              if (firstOnly) break;
+            }
+          }
+          return valid.sort(byDistance);
         };
-        const starts = yield* nearby(a), ends = yield* nearby(target);
+        const starts = yield* nearby(a, directed), ends = yield* nearby(target, directed);
         if (!starts.length || !ends.length) return [];
         const search = function* (sources, goals) {
           const queue = [...sources],
@@ -472,8 +486,18 @@
               }
               return valid.get(id);
             };
+          // Crown combat needs a legal approach, not a shortest grid path.
+          // Prefer cells near the goal. Keep every remaining cell for detours.
+          const score = id => (id % n * step + 25 - target.x) ** 2 +
+            (Math.floor(id / n) * step + 25 - target.y) ** 2;
           for (let at = 0; at < queue.length; at++) {
             yield { kind: 'node' };
+            if (directed) {
+              let best = at;
+              for (let i = at + 1; i < queue.length; i++)
+                if (score(queue[i]) < score(queue[best])) best = i;
+              [queue[at], queue[best]] = [queue[best], queue[at]];
+            }
             const id = queue[at];
             if (destinations.has(id)) {
               const path = [target];
@@ -506,7 +530,9 @@
           return [];
         };
         const primary = yield* search([starts[0]], [ends[0]]);
-        return primary.length ? primary : yield* search(starts, ends);
+        if (primary.length) return primary;
+        return directed ? yield* search(yield* nearby(a), yield* nearby(target))
+          : yield* search(starts, ends);
       }
       *groundRoute(origin, target) {
         // Direct sight first, then diagonal A*. Keep the alternate grid for narrow crossings.
@@ -590,6 +616,10 @@
             cinderEscortNodes: cfg.cinderEscortNodesPerTick,
             cinderGuardProbes: cfg.cinderGuardProbesPerTick,
             cinderGuardNodes: cfg.cinderGuardNodesPerTick,
+            cinderResponseProbes: cfg.cinderResponseProbesPerTick,
+            cinderResponseNodes: cfg.cinderResponseNodesPerTick,
+            cinderAttackProbes: cfg.cinderAttackProbesPerTick,
+            cinderAttackNodes: cfg.cinderAttackNodesPerTick,
             cinderReturnProbes: cfg.cinderReturnProbesPerTick,
             cinderReturnNodes: cfg.cinderReturnNodesPerTick,
           };
@@ -603,12 +633,14 @@
             : ['tactical', 'pursuit', 'thorn-retreat', 'thorn-patrol', 'thorn-escort',
               'elite-pursuit', 'captain-patrol', 'support-approach',
               'cinder-selection', 'cinder-patrol', 'cinder-escort',
-              'cinder-guard', 'cinder-return'].includes(mode)
-            ? this.budgetedTacticalRoute(origin, target)
+              'cinder-guard', 'cinder-response', 'cinder-attack', 'cinder-return'].includes(mode)
+            ? this.budgetedTacticalRoute(origin, target, mode === 'cinder-response' || mode === 'cinder-attack')
             : this.budgetedCompanionRoute(origin, target, gathering);
           plan = { zone, mode, gathering, origin, target, generator, request: null, reply: undefined };
         }
         const pool = mode === 'ground' ? 'ground'
+          : mode === 'cinder-response' ? 'cinderResponse'
+          : mode === 'cinder-attack' ? 'cinderAttack'
           : mode === 'thorn-retreat' ? 'thornRetreat'
           : mode === 'thorn-patrol' ? 'thornPatrol'
             : mode === 'thorn-escort' ? 'thornEscort'
@@ -624,7 +656,9 @@
         const probeKey = pool ? pool + 'Probes' : 'probes',
           nodeKey = pool ? pool + 'Nodes' : 'nodes';
         let probes = Math.min(frame[probeKey],
-            mode === 'thorn-retreat' ? cfg.thornRetreatProbesPerTick : cfg.terrainProbesPerSearch),
+            mode === 'thorn-retreat' ? cfg.thornRetreatProbesPerTick :
+              mode === 'cinder-response' ? cfg.cinderResponseProbesPerTick :
+              mode === 'cinder-attack' ? cfg.cinderAttackProbesPerTick : cfg.terrainProbesPerSearch),
           nodes = Math.min(frame[nodeKey], cfg.routeNodesPerSearch);
         // Collision is read-only during this synchronous planner advance.
         // Reuse exact duplicate probes only until this invocation returns:
@@ -1356,7 +1390,7 @@
           )) return false;
         return true;
       }
-      clearSegment(a, b, radius = 15, terrainOnly = false) {
+      clearSegment(a, b, radius = 15, terrainOnly = false, cells = null) {
         const n = Math.max(1, Math.ceil(dist(a, b) / 8));
         for (let j = 0; j <= n; j++)
           if (
@@ -1365,7 +1399,7 @@
               a.y + ((b.y - a.y) * j) / n,
               this.s.zone,
               radius,
-              terrainOnly,
+              terrainOnly, null, false, cells,
             )
           )
             return false;
@@ -1785,6 +1819,10 @@
         });
         return true;
       }
+      cinderSearchPending(entity) {
+        return terrainTrips.get(entity)?.kind === 'cinder-response' &&
+          !!terrainTrips.get(entity).pending;
+      }
       follow(entity, target, speed, dt, stop = 45, planningMode = null) {
         if (this._shadowPins && this.shadowPinned(entity)) return false;
         if (this.s.party.includes(entity))
@@ -1823,12 +1861,13 @@
             this.cinderPatroller(entity) && !entity.aggro && !entity.returning && entity.hp > 0,
           cinderEscort = planningMode === 'cinder-escort' &&
             this.zoneId === 'crown' && entity === this.veraCaptive() && this.veraHeld(),
-          cinderGuard = planningMode === 'cinder-guard' &&
+          cinderResponse = planningMode === 'cinder-response' && zone.enemies.includes(entity),
+          cinderGuard = (planningMode === 'cinder-guard' || entity.aggro) &&
             this.zoneId === 'crown' && entity.veraEscort && entity.hp > 0 &&
             zone.enemies.includes(entity),
           cinderReturn = planningMode === 'cinder-return' &&
             this.cinderPatroller(entity) && (entity.returning || entity.cinderReturn),
-          scriptedCinder = cinderPatrol || cinderEscort || cinderGuard || cinderReturn,
+          scriptedCinder = cinderResponse || cinderPatrol || cinderEscort || cinderGuard || cinderReturn,
           incremental = enemyPursuit || scriptedVale || elitePursuit || captainPatrol ||
             supportApproach || scriptedCinder;
         let trip = terrainTrips.get(entity);
@@ -1855,14 +1894,15 @@
         // An already-computed, still-clear path is not made obsolete by the
         // generic 1.3s retry timer. Replan only if its next leg is obstructed
         // or the original path has been consumed.
-        if ((thornRetreat || thornPatrol || cinderPatrol) &&
+        if ((thornRetreat || thornPatrol || cinderPatrol || cinderResponse) &&
             entity.routeAge <= 0 && entity.path?.length) {
           if (this.clearSegment(entity, entity.path[0]))
             entity.routeAge = R.navigationPlanning.routeRetrySeconds;
           else entity.path = [];
         }
         if (incremental) {
-          const kind = thornRetreat ? 'thorn-retreat'
+          const kind = cinderResponse ? 'cinder-response'
+            : thornRetreat ? 'thorn-retreat'
             : thornPatrol ? 'thorn-patrol'
               : thornEscort ? 'thorn-escort'
                 : captainPatrol ? 'captain-patrol'

@@ -2693,7 +2693,7 @@
       ctx.restore();
     }
     const lesson = game.activeLastLesson?.();
-    if (lesson || game._reserveRangerHeal) {
+    if (lesson) {
       const q = screen(game.hero);
       ctx.save();
       ctx.lineWidth = 2;
@@ -2711,10 +2711,6 @@
           ctx.strokeStyle = '#afffdc';
           glyph(ctx, a.x - 17, a.y - 20, 'restore', 4);
         }
-      }
-      if (game._reserveRangerHeal) {
-        ctx.strokeStyle = '#fff2b0';
-        glyph(ctx, q.x + 15, q.y - 36, 'restore', 5);
       }
       ctx.restore();
     }

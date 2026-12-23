@@ -6,6 +6,7 @@
     const P = Campaign.prototype,
       previous = {};
     for (const key of [
+      'startAttack',
       'bossAttackWeights',
       'bossAttackTarget',
       'buildBossAttack',
@@ -25,6 +26,9 @@
       // Unsaved, actor-scoped inspection-selection frontiers. No game-state
       // or authored itinerary change; each stop uses the native terrain grid.
       inspectionPlans = new WeakMap(),
+      attackSearches = new WeakMap(),
+      decisions = new WeakMap(),
+      pendingRoute = Symbol('Cindermaw route pending'),
       interrupted = (c, hero, zone, deaths) =>
         c.hero !== hero ||
         c.zoneId !== zone ||
@@ -73,6 +77,19 @@
       }
       cinderInspectionStops() {
         return R.cinderInspection.stops.map((p) => ({ ...p, ...this.safe(p.x, p.y, 'crown') }));
+      }
+      alertCinderEntourage(source) {
+        // Only the assigned guards travel with the field minister. Use the
+        // normal engagement path once per member, without chaining pack calls.
+        const zone = this.liveZone(), ids = this.veraCaptive(zone)?.escortGuardIds;
+        if (!ids || source.developerSummon || (source.veraEscort && !ids.includes(source.id)))
+          return;
+        for (const ally of zone.enemies) {
+          if (ally === source || ally.aggro || ally.developerSummon || !alive(ally) ||
+              ally.hpTarget === 0) continue;
+          if (isMinister(ally) || (ally.veraEscort && ids.includes(ally.id)))
+            this.engage(ally, true, false);
+        }
       }
       cinderEntourageTogether(e) {
         const n = this.veraCaptive(),
@@ -287,6 +304,71 @@
             )[0] || null
         );
       }
+      // Keep candidate geometry only for one selection + construction.
+      // A blocked search can span ticks, but must prove its current endpoints.
+      startAttack(e, target, indexOverride = null, withdrawal = false, helpOnly = false) {
+        if (!isMinister(e) || this.zoneId !== 'crown')
+          return previous.startAttack.apply(this, arguments);
+        let search = attackSearches.get(e);
+        if (!search || search.zone !== this.liveZone() || search.target !== target ||
+            search.fight !== e.fightStart) {
+          search = { zone: this.liveZone(), target, fight: e.fightStart, routes: new Map() };
+          attackSearches.set(e, search);
+        }
+        decisions.set(e, { search, plans: new Map(), helpOnly });
+        try {
+          const started = previous.startAttack.apply(this, arguments);
+          attackSearches.delete(e);
+          return started;
+        } catch (err) {
+          if (err !== pendingRoute) throw err;
+          // Reserve this opportunity without creating a warning or spending CD.
+          return true;
+        } finally {
+          decisions.delete(e);
+        }
+      }
+      cinderPlan(e, target, kind) {
+        const decision = decisions.get(e);
+        if (!decision) return this[kind](e, target);
+        let plans = decision.plans.get(target);
+        if (!plans) decision.plans.set(target, plans = new Map());
+        if (!plans.has(kind)) plans.set(kind, this[kind](e, target));
+        return plans.get(kind);
+      }
+      cinderReachable(e, from, point, key) {
+        const decision = decisions.get(e);
+        if (!decision) return !!this.route(from, point, { reachabilityOnly: true }).length;
+        if (this.clearSegment(from, point)) return true;
+        const routes = decision.search.routes;
+        let entry = routes.get(key);
+        if (!entry || entry.from !== from) {
+          entry = { from };
+          routes.set(key, entry);
+        }
+        // Recheck the actual connecting legs when either endpoint moved.
+        // The route is a witness only. Never send an actor to an old mark.
+        if (entry.path?.length && this.clearSegment(from, entry.path[0]) &&
+            this.clearSegment(entry.path.at(-1), point)) return true;
+        if (entry.miss && !dist(entry.miss.from, from) && !dist(entry.miss.point, point))
+          return false;
+        const pending = entry.pending;
+        const result = this.advanceBudgetedRoute(pending?.origin || from,
+          pending?.target || point, 'cinder-attack', pending);
+        entry.pending = result.state;
+        if (result.pending) throw pendingRoute;
+        entry.path = result.path;
+        if (!result.path.length) {
+          // An obsolete negative result may skip only this candidate for
+          // this decision. Never pin a moving target to an endless retry.
+          entry.miss = { from: pending?.origin || { x: from.x, y: from.y },
+            point: pending?.target || point };
+          return false;
+        }
+        if (!this.clearSegment(from, result.path[0]) ||
+            !this.clearSegment(result.path.at(-1), point)) throw pendingRoute;
+        return true;
+      }
       cinderGapPlan(e, target) {
         const plan = R.attacks.cindermaw[0],
           toward = Math.atan2(target.y - e.y, target.x - e.x),
@@ -297,25 +379,30 @@
             toward + Math.PI,
             ...Array.from({ length: 72 }, (_, i) => (i * Math.PI) / 36),
           ],
-          valid = [];
-        for (const angle of angles) {
+          valid = [], cells = new Map();
+        for (const [i, angle] of angles.entries()) {
+          // The fixed rays are five degrees apart, wider than the duplicate
+          // tolerance. Once the first opening is known, skip nearer grid rays.
+          if (i >= 4 && valid.length && angleDistance(angle, valid[0]) < Math.PI / 2 - 0.05)
+            continue;
           if (valid.some((a) => angleDistance(a, angle) < 0.05)) continue;
-          const safe = Array.from({ length: 9 }, (_, i) => (i / 8 - 0.5) * plan.gapWidth).every(
-            (offset) => {
+          const safe = [0, 8, 4, 2, 6, 1, 3, 5, 7].every(
+            (sample) => {
+              const offset = (sample / 8 - 0.5) * plan.gapWidth;
               const point = {
                 x: e.x + Math.cos(angle + offset) * (plan.initialRadius + plan.width + 15),
                 y: e.y + Math.sin(angle + offset) * (plan.initialRadius + plan.width + 15),
               };
-              return (
-                !this.blocked(point.x, point.y, this.zoneId, 15) && this.clearSegment(e, point, 15)
-              );
+              return !this.blocked(point.x, point.y, this.zoneId, 15, false, null, false, cells) &&
+                this.clearSegment(e, point, 15, false, cells);
             },
           );
-          if (safe) valid.push(angle);
+          if (!safe) continue;
+          if (valid.length && angleDistance(angle, valid[0]) >= Math.PI / 2 - 0.05)
+            return [valid[0], angle];
+          valid.push(angle);
         }
-        const first = valid[0],
-          second = valid.find((a) => angleDistance(a, first) >= Math.PI / 2 - 0.05);
-        return Number.isFinite(first) && Number.isFinite(second) ? [first, second] : null;
+        return null;
       }
       cinderDelegatePlan(e, target) {
         const plan = R.attacks.cindermaw[5],
@@ -336,7 +423,7 @@
           const eligible = candidates
             .filter((u) => !chosen.some((p) => p.id === u.id))
             .sort((a, b) => dist(a, point) - dist(b, point) || this.idOrder(a, b));
-          const unit = eligible.find((u) => this.route(u, point).length);
+          const unit = eligible.find((u) => this.cinderReachable(e, u, point, 'delegate:' + j + ':' + u.id));
           if (unit) chosen.push({ id: unit.id, point, angle });
         }
         return chosen;
@@ -369,7 +456,7 @@
               if (
                 !this.blocked(point.x, point.y, this.zoneId, 15) &&
                 marks.every((m) => dist(m, point) >= p.radius * 1.5) &&
-                this.route(target, point).length
+                this.cinderReachable(e, target, point, ['seal', j, radius, offset].join(':'))
               ) {
                 mark = point;
                 break;
@@ -388,23 +475,23 @@
           d = dist(e, target),
           wounded = this.cinderAllies(e, 360).some((u) => this.targetHp(u) < u.maxHp),
           cap = this.bossSummonCap(e);
-        return plans.map((p, i) => {
+        const weights = plans.map((p, i) => {
+          if (decisions.get(e)?.helpOnly && p.kind !== 'summon') return 0;
           if (this.magePlanSuppressed(e, p)) return 0;
           if (!allowRepeat && e.lastAttackIndex === i) return 0;
           if (e.cinderDelegation) return 0;
           if (e.cinderCordon && ![2, 6].includes(i)) return 0;
-          if (i === 0 && !this.cinderGapPlan(e, target)) return 0;
           const offensiveTarget = [1, 3].includes(i) && this.enemyTauntTargetAllowed(e)
             ? this.bossAttackTarget(e, target, i) : target;
           if (i === 1 && !this.clearSegment(e, offensiveTarget, 15)) return 0;
-          if (i === 3 && !this.cinderSealPlan(e, offensiveTarget)) return 0;
+          if (i === 3 && !this.cinderPlan(e, offensiveTarget, 'cinderSealPlan')) return 0;
           if (
             i === 2 &&
             (!this.cinderAllies(e, p.radius).length || (e.cinderProtectionCd || 0) > 0)
           )
             return 0;
           if (i === 4 && (!wounded || !this.cinderHealthiest(e))) return 0;
-          if (i === 5 && !this.cinderDelegatePlan(e, target).length) return 0;
+          if (i === 5 && !this.cinderPlan(e, target, 'cinderDelegatePlan').length) return 0;
           if (i === 6 && (this.bossOwnedSummons(e).length >= cap || (e.summonCd || 0) > 0))
             return 0;
           let weight = i === 6 ? 2 + Math.max(0, cap - this.bossOwnedSummons(e).length) : 1;
@@ -413,6 +500,9 @@
           if (d > 230 && [0, 3, 4, 6].includes(i)) weight *= 1.8;
           return weight;
         });
+        // Do this last so a suspended route never repeats the Cordon scan.
+        if (weights[0] && !this.cinderPlan(e, target, 'cinderGapPlan')) weights[0] = 0;
+        return weights;
       }
       bossAttackTarget(e, fallback = this.hero, index = 0, allowTaunt = true) {
         if (isMinister(e) && index === 4) return this.cinderHealthiest(e) || fallback;
@@ -441,14 +531,14 @@
           },
           sequence = [];
         if (index === 0) {
-          const gaps = this.cinderGapPlan(e, target);
+          const gaps = this.cinderPlan(e, target, 'cinderGapPlan');
           if (gaps) {
             a.gapAngle = gaps[0];
             a.nextGap = gaps[1];
           }
         }
         if (index === 3) {
-          const marks = this.cinderSealPlan(e, target);
+          const marks = this.cinderPlan(e, target, 'cinderSealPlan');
           if (!marks) return { first: null, sequence: [] };
           Object.assign(a, marks[0], { stage: 1, stages: p.count });
           for (let j = 1; j < marks.length; j++)
@@ -461,7 +551,7 @@
             });
         }
         if (index === 5) {
-          a.delegates = this.cinderDelegatePlan(e, target);
+          a.delegates = this.cinderPlan(e, target, 'cinderDelegatePlan');
           a.delegateCenter = { x: target.x, y: target.y };
         }
         return { first: a, sequence };
@@ -748,7 +838,8 @@
         if (order.phase === 'approach') {
           if (dist(u, order.point) > 8) {
             const before = { x: u.x, y: u.y };
-            this.follow(u, order.point, p.approachSpeed, dt, 0);
+            this.follow(u, order.point, p.approachSpeed, dt, 0, 'cinder-response');
+            if (this.cinderSearchPending(u)) return true;
             order.stalled = dist(u, before) > Math.max(0.1, dt * 10) ? 0 : order.stalled + dt;
             if (order.stalled > 2.5) this.stopCinderDelegation(owner);
             return true;
@@ -978,6 +1069,9 @@
         )
           return true;
         if (e.veraEscort && this.zoneId === 'crown' && this.veraHeld()) {
+          // A first hit can resolve before engage() sets the fight anchor.
+          // The old pack's spawn point is no longer the guard's territory.
+          if (!e.aggro && alive(e) && target?.hp > 0) return dist(target, e) <= territory;
           const minister = this.zone().enemies.find((u) => isMinister(u) && alive(u) && u.aggro);
           if (
             minister &&
@@ -990,6 +1084,7 @@
         return previous.tacticalRogueLeashAllows.call(this, e, target, territory);
       }
       clearEncounterState(e, units) {
+        attackSearches.delete(e);
         const result = previous.clearEncounterState.call(this, e, units);
         for (const key of [
           'cinderCordon',

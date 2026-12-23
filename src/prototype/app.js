@@ -1605,7 +1605,7 @@
     'Arrow combo; third hit fans out': 'Combo de flechas; el tercer golpe se abre en abanico',
     'Rapid Triple Shot: fire three arrows': 'Rapid Triple Shot: dispara tres flechas',
     'Pin one enemy in place. It can still attack, heal and cast, but Silver Thread cannot select it. Aiming at a captain or boss doubles recovery.': 'Clava la sombra de un enemigo al suelo. Aún puede atacar, curar y usar habilidades. Hilo de plata no puede seleccionarlo. Apuntar a un capitán o jefe duplica el tiempo de recuperación.',
-    'Arrow Volley: lead each foe separately. Spread arrows evenly around your target, starting with it, then the nearest foes. Up to three arrows per enemy. Recovers independently.': 'Descarga de flechas: anticipa el movimiento de cada enemigo. Reparte las flechas por igual, primero al objetivo y luego a los enemigos más cercanos a él. Máximo de tres por enemigo. Recuperación independiente.',
+    'When Arrow Volley is ready, your next basic shot fires extra arrows at the same enemy and nearby foes. Up to three arrows can hit each enemy.': 'Cuando la Descarga de flechas esté lista, tu próximo disparo básico lanzará flechas adicionales contra el mismo enemigo y los que estén cerca de él. Cada uno puede recibir hasta tres flechas.',
     'Field Treatment': 'Cura de campaña',
     'Automatic care / Party Heal': 'Cura automática / Curación de grupo',
     'The Last Lesson': 'La última lección',
@@ -1617,8 +1617,8 @@
     'Follow-up attackers': 'Atacantes de apoyo',
     'Echoes of Life': 'Ecos de vida',
     'Last Breath': 'Último aliento',
-    'Automatically treat one wounded patient over 5 s. Tap even during cooldown to reserve the next treatment for yourself. It waits until you need it. Each lingering tick restores 5% of the original treatment once per second.':
-      'Tratas automáticamente a un herido durante 5 s. Toca incluso durante la recarga para reservarte la próxima cura. Queda en espera hasta que la necesites. Después del tratamiento, el paciente recibe un pulso por segundo, cada uno del 5 % de la cura original.',
+    'Automatically treat one wounded patient over 5 s. Anyone below 30% health takes priority. If you and an ally are both below 30%, you heal first. Each lingering tick restores 5% of the original treatment once per second.':
+      'Tratas automáticamente a un herido durante 5 s. Tienen prioridad los heridos con menos del 30 % de salud. Si tú y un aliado están por debajo del 30 %, te curas primero. Después del tratamiento, el paciente recibe un pulso por segundo, cada uno del 5 % de la cura original.',
     'Hold to treat yourself and wounded allies through obstacles over 5 s. Skip patients already in primary care. No lingering ticks. If nobody qualifies, the skill stays ready.':
       'Mantén pulsado para curarte y tratar a tus aliados heridos durante 5 s, incluso tras obstáculos. Se excluye a quienes ya reciben tratamiento principal. No deja pulsos posteriores. Si nadie necesita la cura o puede recibirla, la habilidad sigue disponible.',
     'One primary treatment per patient, regardless of healer. A new treatment can start during lingering ticks without canceling them. Neither skill revives fallen allies.':
@@ -1907,6 +1907,10 @@
     'Party Heal': 'Curación de grupo',
     'Shadow Step / Companion Rally': 'Paso sombrío / Arenga',
     'Companion Rally': 'Arenga',
+    'Companion command': 'Orden a los compañeros',
+    'Shadow Step / Vaulting Shot': 'Paso sombrío / Disparo acrobático',
+    'Repelling Shot / Armorbreaker': 'Disparo repulsivo / Rompearmaduras',
+    'Learn Companion Rally at Rank 1.': 'Aprende Arenga de rango 1.',
     'Arrow Rain': 'Lluvia de flechas',
     'Piercing Arrow / Armorbreaker': 'Flecha perforante / Rompearmaduras',
     'The Last Lesson / Countermand': 'La última lección / Contraorden',
@@ -1915,10 +1919,9 @@
       'Haz clic abajo para usar habilidades normales o arriba para las cargadas. Pasa el cursor para ver los detalles. Haz clic en la descripción para abrir el Diario de habilidades. También puedes pulsar la tecla para la normal o mantenerla pulsada y soltarla para la cargada.',
     'Click a recovering skill to queue it. The buttons fill as skills recover. Some forms share recovery. A strong hit can interrupt preparation.':
       'Haz clic en una habilidad en recarga para encolarla. Los botones se llenan al recargarse. Algunas formas comparten recarga. Un golpe fuerte puede interrumpir la preparación.',
-    'Use Skill 3 below to reserve your next treatment even during recovery. Use the upper button for Party Heal. The hawk must return before flying again.':
-      'Usa la habilidad 3 de abajo para reservarte la próxima cura incluso durante la recarga. Usa la de arriba para Curación de grupo. El halcón debe volver antes de salir de nuevo.',
-    'Tap and charged skills recover independently. Tap Skill 3 to reserve your next treatment for yourself, even during recovery. Hold it for Party Heal. The hawk must return before it can fly again.':
-      'Las formas normales y cargadas se recargan por separado. Toca la habilidad 3 para reservarte la próxima cura, incluso durante la recarga. Mantenla pulsada para usar Curación de grupo. El halcón debe regresar antes de volver a salir.',
+    'Automatic': 'Automática',
+    'Field Treatment and Arrow Volley work automatically. You decide when to use Party Heal. The hawk must return before flying again.':
+      'Cura de campaña y Descarga de flechas se activan automáticamente. Tú decides cuándo usar Curación de grupo. El halcón debe regresar antes de volver a salir.',
     'Recovery times include your Ranger passive and training. Raising a skill rank does not shorten them.':
       'Los tiempos de recarga ya incluyen la pasiva del explorador y el entrenamiento. Subir el rango de una habilidad no acorta su recarga.',
     'Binding with one Tired stack': 'Vínculo con un nivel de Cansancio',
@@ -3358,6 +3361,7 @@
   } = PrototypeMenus.create({
     getGame: () => game,
     getLanguage: () => language,
+    translate: tr,
     isPhone: () => platform.mode === 'phone',
     onSpecialistIntroduction: () => save(),
     Campaign,
@@ -3756,7 +3760,7 @@
       const recall = id === 'recall-button';
       const required = recall && practice;
       const held = (target && !!targetPress) || [...commandContacts.values()].includes(id);
-      const active = lesson?.control === id || (recall && recalling);
+      const active = lesson?.control === id || (recall && (recalling || (introduced && rallyLearned())));
       show(id, required || (!town && (reveal || held || active)), danger || required || held || active);
     }
   }
@@ -3846,7 +3850,8 @@
         text: say('Return to the Captain.', 'Regresa a ver al capitán.') };
     if (practice === 'recall')
       return { sequenceLesson: true, control: 'recall-button',
-        text: say('Use Recall to call your companions back.', 'Usa Reagrupar para llamar a tus compañeros.') };
+        text: rallyLearned() ? say('Hold Rally to recall your companions.', 'Mantén pulsada Arenga para reagrupar a tus compañeros.')
+          : say('Use Recall to call your companions back.', 'Usa Reagrupar para llamar a tus compañeros.') };
     // Early Recall can start the town tour before the player meets a hostile.
     // The tour may suppress text, but must never lock the field skill controls.
     if (game.guidedTownTourActive() && game.s.quests['quest-barracks']?.recallPracticed) {
@@ -3980,6 +3985,7 @@
     return null;
   }
   function renderNpeHint(lesson) {
+    const say = (en, es) => language === 'es' ? es : en;
     const host = $('status');
     const combatLesson = ['skill-1', 'charged-skill-1', 'target-button', 'squad-button'].includes(lesson?.control);
     const visit = activePlay() && game.tutorialTownVisit();
@@ -4001,7 +4007,9 @@
     const contextual = combatLesson || lesson?.charmLesson || lesson?.sequenceLesson ||
       tourHint || recallPractice ? null : contextualMenuHint();
     const hint = contextual ? { text: contextual } : recallPractice && activePlay()
-      ? { text: language === 'es' ? 'Pulsa Reagrupar para llamar a tus compañeros.' : 'Tap Recall squad to bring your companions back.' }
+      ? { text: rallyLearned()
+          ? say('Hold Rally to recall your companions.', 'Mantén pulsada Arenga para reagrupar a tus compañeros.')
+          : say('Tap Recall squad to bring your companions back.', 'Pulsa Reagrupar para llamar a tus compañeros.') }
       : lesson;
     $('menu-button').classList.toggle('tutorial-highlight', (activePlay() && !siteLesson && talentReminder()) || !!contextual &&
       !['critical', 'important'].includes(host.dataset.noticeTier));
@@ -4317,6 +4325,7 @@
     game?.cancelRangerHealRequest();
     if (charge && !charge.committed && !queuedCharges.contains(charge)) cancelCharge();
     cancelTargetPress();
+    cancelRallyPress();
     keys = {};
     resetCommands();
     releaseJoystick();
@@ -9781,12 +9790,86 @@
     audio.unlock();
     if (activePlay() && game.toggleSquadDoctrine()) updateHUD();
   };
-  $('recall-button').onclick = (e) => {
-    audio.unlock();
-    if (activePlay()) {
+  function updateRallyButton(button, recalling) {
+    const learned = rallyLearned();
+    button.classList.toggle('rally-command', learned);
+    if (!learned || recalling) return;
+    const es = language === 'es', wait = Math.ceil(game.skillFormWait(4, true));
+    const name = (es ? 'Arenga' : 'Rally') + (wait ? ' ' + wait + 's' : '');
+    button.firstChild.textContent = name + ' ';
+    const hint = es ? 'Mantén para reagrupar' : 'Hold to recall';
+    const small = button.querySelector('small');
+    if (small) small.textContent = (platform.mode === 'phone' ? '' : small.textContent + ' · ') + hint;
+    button.title = name + (es ? ' · Pulsa para dar la orden. ' : ' · Tap to rally. ') + hint + ' (350 ms).';
+    button.setAttribute('aria-label', button.title);
+  }
+  function rallyLearned() {
+    return game?.hero.class === 'ranger' && game.skillLevel(4) > 0;
+  }
+  // A single press owns one command, even if Recall expires before release.
+  let rallyPress = null, suppressRallyClickUntil = 0;
+  function cancelRallyPress() {
+    rallyPress = null;
+  }
+  function beginRallyPress(source, id) {
+    if (!activePlay() || rallyPress) return false;
+    rallyPress = { source, id, game, zone: game.zoneId, start: performance.now(),
+      recalling: !!game.s.recallActive, cooling: game.skillFormWait(4, true) > 0, fired: false };
+    return true;
+  }
+  function progressRallyPress() {
+    const p = rallyPress;
+    if (!p || p.fired) return;
+    if (!activePlay() || p.game !== game || p.zone !== game.zoneId || !rallyLearned() ||
+        !!game.s.recallActive !== p.recalling) return cancelRallyPress();
+    if (performance.now() - p.start < 350) return;
+    p.fired = true;
+    if (!p.recalling) {
       recallSquad();
       save();
     }
+  }
+  function tapRallyCommand() {
+    if (!activePlay()) return;
+    if (!rallyLearned() || game.s.recallActive) {
+      recallSquad();
+      save();
+      return;
+    }
+    // Unlike a skill-bar tap, a recovering Rally must never queue another cast.
+    if (game.skillFormWait(4, true) > 0 || (charge?.slot === 4 && charge.charged) ||
+        queuedCharges.forSlot(4).some(r => r.charged)) return;
+    if (!chargeRallyAvailable()) return chargeFailureStatus(4, true);
+    pressSkillBar(4, true);
+  }
+  function releaseRallyPress(source, id) {
+    const p = rallyPress;
+    if (!p || p.source !== source || p.id !== id) return;
+    progressRallyPress();
+    if (rallyPress !== p) return;
+    cancelRallyPress();
+    if (!p.fired && (p.recalling || !p.cooling)) tapRallyCommand();
+  }
+  const squadCommand = $('recall-button');
+  squadCommand.onpointerdown = e => {
+    if (e.button > 0 || !rallyLearned()) return;
+    e.preventDefault();
+    audio.unlock();
+    if (beginRallyPress('pointer', e.pointerId)) squadCommand.setPointerCapture?.(e.pointerId);
+  };
+  squadCommand.onpointerup = e => {
+    if (!rallyLearned()) return;
+    suppressRallyClickUntil = performance.now() + 400;
+    releaseRallyPress('pointer', e.pointerId);
+  };
+  squadCommand.onpointercancel = squadCommand.onlostpointercapture = e => {
+    if (rallyPress?.source === 'pointer' && rallyPress.id === e.pointerId) cancelRallyPress();
+  };
+  squadCommand.oncontextmenu = e => { if (rallyLearned()) e.preventDefault(); };
+  squadCommand.onclick = e => {
+    if (rallyLearned() && (e.detail > 0 || performance.now() < suppressRallyClickUntil)) return;
+    audio.unlock();
+    tapRallyCommand();
   };
   // Keep an accepted click alive across the grace deadline until pointerup.
   for (const id of ['recall-button', 'squad-button']) {
@@ -9921,12 +10004,12 @@
       },
       ranger: {
         1: 'Silver Thread / Hawk Interception',
-        2: 'Shadow Pin / Arrow Volley',
-        3: 'Field Treatment / Party Heal',
-        4: 'Shadow Step / Companion Rally',
-        5: 'Heartseeker / Arrow Rain',
+        2: 'Shadow Pin',
+        3: 'Party Heal',
+        4: 'Shadow Step',
+        5: '',
         6: 'Repelling Shot / Vaulting Shot',
-        7: 'Piercing Arrow / Armorbreaker',
+        7: 'Armorbreaker',
         8: 'The Last Lesson / Countermand',
       },
       rogue: {
@@ -10069,11 +10152,6 @@
       if (charge === request) cancelCharge(false);
       else queuedCharges.remove(request);
       status(language === 'es' ? 'Entrada cancelada.' : 'Input cancelled.');
-    } else if (!request.charged && slot === 3 && game.hero.class === 'ranger') {
-      // Reserve immediately. A delayed generic queue item can lose to automatic triage.
-      if (charge === request) cancelCharge(false);
-      else queuedCharges.remove(request);
-      game.cast(3);
     } else if (
       !request.charged &&
       slot === 3 &&
@@ -10214,7 +10292,7 @@
   }
   function chargeRallyAvailable() {
     if (game.hero.class !== 'ranger') return false;
-    const rank = game.hero.skills[3] || 1,
+    const rank = game.skillFormRank(4, true) || 1,
       radius = game.companionRallySpec(rank).radius;
     return game
       .activeLivingParty()
@@ -10327,7 +10405,7 @@
     if (!charge) return null;
     syncChargeReady();
     if (!charge) return null;
-    const rank = game.hero.skills[charge.slot - 1],
+    const rank = game.skillFormRank(charge.slot, true),
       cost = game.skillManaCost(charge.slot, rank, true),
       enoughMana = game.hero.mp >= cost,
       color =
@@ -10459,7 +10537,7 @@
   }
   function beginCharge(slot, source, pointerId = null) {
     syncTownEntry();
-    const rank = game.hero.skills[slot - 1];
+    const rank = game.skillFormRank(slot, true);
     if (!canChargeSlot(slot) || !activePlay() || !rank || game.peace) return false;
     syncPartyChargeClock();
     // A new contact always creates a new intent, even for the same form.
@@ -10526,21 +10604,13 @@
   // The confirmed tap has no added preparation threshold or parallel combat clock.
   function pressSkillBar(slot, charged) {
     syncTownEntry();
-    if (!activePlay() || !game.hero.skills[slot - 1] || game.peace) return false;
+    if (!activePlay() || !game.skillFormRank(slot, charged) || game.peace) return false;
     syncPartyChargeClock();
     if (slot === 1 && npeFirstTarget(slot)) markNpe('manualInput');
     if (!charged && slot === 3 && game.hero.class === 'paladin' && game.hero.shieldStance > 0) {
       const cast = game.cast(slot, undefined, false);
       updateHUD();
       return cast;
-    }
-    // #970 Field Treatment reserves the next automatic treatment immediately,
-    // even while cooling. Do not enqueue it behind generic manual requests.
-    if (!charged && slot === 3 && game.hero.class === 'ranger' &&
-        typeof game.rangerHealSpec === 'function') {
-      const reserved = game.cast(slot, undefined, false);
-      updateHUD();
-      return reserved;
     }
     const pending =
       queuedCharges.has(slot) || !!(charge && (!charge.autoRelease || charge.started !== null));
@@ -10599,7 +10669,7 @@
     return true;
   }
   function chargeFailureStatus(slot, charged) {
-    const rank = game.hero.skills[slot - 1],
+    const rank = game.skillFormRank(slot, charged),
       cost = game.skillManaCost(slot, rank, charged);
     if (!game.skillReady(slot, charged)) {
       status('Skill ' + slot + ' · ' + cooldownText(game.skillFormWait(slot, charged)) + 's.');
@@ -10809,7 +10879,7 @@
         request.deaths !== game.s.statistics.deaths ||
         game.hero.hp <= 0 ||
         game.peace ||
-        !game.hero.skills[request.slot - 1]
+        !game.skillFormRank(request.slot, request.charged)
       ) {
         queuedCharges.remove(request);
         invalidated = true;
@@ -10919,7 +10989,7 @@
     return activePlay() &&
       game === owner && game.hero === unit && game.zoneId === zone &&
       game.noticeVisit === visit && game.s.statistics.deaths === deaths &&
-      game.hero.hp > 0 && !!game.hero.skills[slot - 1] &&
+      game.hero.hp > 0 && !!game.skillFormRank(slot, contact.charged) &&
       button.isConnected !== false &&
       !button.classList.contains('hud-concealed') &&
       !button.classList.contains('npe-charm-concealed');
@@ -10981,8 +11051,6 @@
     "Silver Thread": ["Bind enemies and move away to pull them. They lose leader auras and new heals from allies. The threads hurt when they snap. Tired shortens later binds.", "Ata a tus enemigos y aléjate para arrastrarlos. Pierden las auras de liderazgo y no reciben nuevas curas de aliados. El hilo hace daño al romperse. El Cansancio acorta los próximos vínculos."],
     "Hawk Interception": ["Send your hawk over obstacles to inflict Dizzy. It also stops fleeing enemies and strikes healers after they heal. Wait for it to return.", "Envía al halcón por encima de obstáculos para causar Mareo. También frena a quienes huyen y ataca a los sanadores después de que curen. Espera a que vuelva."],
     "Shadow Pin": ["Pin an enemy in place. It can still fight and heal. Silver Thread can’t bind it. Recovery doubles against captains and bosses.", "Inmoviliza a un enemigo. Aún puede luchar y curar. No puedes atarlo con Hilo de plata. La recarga se duplica contra capitanes y jefes."],
-    "Arrow Volley": ["Split your arrows between the target and nearby enemies. Up to three arrows can hit the same enemy.", "Reparte las flechas entre el objetivo y los enemigos cercanos. Hasta tres pueden darle al mismo enemigo."],
-    "Field Treatment": ["You automatically heal one wounded ally or yourself over 5 s, then a little more each second. Use this button to reserve the next heal for yourself, even during recovery.", "Curas automáticamente a un herido durante 5 s y luego un poco más cada segundo. Pulsa aquí para reservarte la próxima cura, incluso durante la recarga."],
     "Party Heal": ["Heal yourself and nearby wounded allies over 5 s, even through walls. Anyone already receiving treatment skips this heal. No lingering healing.", "Cúrate y cura a tus aliados cercanos durante 5 s, incluso a través de paredes. Quien ya esté en tratamiento no recibe esta cura. No deja curación posterior."],
     "Shadow Step": ["Leave a decoy and move 30% faster. A boss or captain you hit with a manual skill will see you. Automatic shots are safe.", "Deja un señuelo y muévete un 30 % más rápido. Si golpeas a un jefe o capitán con una habilidad manual, te verá. Los disparos automáticos no te delatan."],
     "Companion Rally": ["Send nearby allies after your target. They move and attack faster. Change targets to redirect them.", "Envía a tus aliados cercanos tras tu objetivo. Se mueven y atacan más rápido. Cambia de objetivo para dirigirlos a otro enemigo."],
@@ -11055,7 +11123,7 @@
   function showSkillBarDescription(contact) {
     if (!skillBarPanel || !skillBarContactValid(contact)) return;
     const { slot, charged, button } = contact;
-    const card = PrototypeSkillReference.card(game, slot);
+    const card = PrototypeSkillReference.card(game, game.skillLesson(slot, charged));
     if (!card) return;
     const profile = PrototypeHeroPresentation.profile({
       class: game.hero.class, slot, charged,
@@ -11196,7 +11264,7 @@
         if (!contact || root.hidden || !skillBarContactValid(contact)) return;
         clearSkillBarContacts();
         if (npeEnabled()) markNpe('skillJournal');
-        skillDetail(contact.slot, () => skillBook(), contact.charged ? 'charge' : 'tap');
+        skillDetail(game.skillLesson(contact.slot, contact.charged), () => skillBook(), contact.charged ? 'charge' : 'tap');
       };
       root.onkeydown = root.onkeyup = (e) => {
         if (e.code !== 'Enter' && e.code !== 'Space') return;
@@ -11382,8 +11450,8 @@
       updateHUD();
     } else if (actionId === 'confirm') interact();
     else if (actionId === 'recall') {
-      recallSquad();
-      save();
+      if (rallyLearned()) beginRallyPress('keyboard', code);
+      else tapRallyCommand();
     } else if (actionId === 'target') beginTargetPress('keyboard');
     else if (actionId === 'pause') {
       paused = !paused;
@@ -11396,6 +11464,14 @@
     else if (actionId === 'help') help();
     else if (actionId.startsWith('skill')) {
       const slot = Number(actionId.slice(5));
+      if (game.hero.class === 'ranger') {
+        if (slot === 5) return;
+        if (slot === 2 || slot === 4) return pressSkillBar(slot, false);
+        if (slot === 3 || slot === 7) return pressSkillBar(slot, true);
+        // A single learned form is available immediately on its usual binding.
+        if (!game.skillFormRank(slot, false)) return pressSkillBar(slot, true);
+        if (!game.skillFormRank(slot, true)) return pressSkillBar(slot, false);
+      }
       if (canChargeSlot(slot)) beginCharge(slot, 'keyboard');
       else game.cast(slot);
     }
@@ -11403,7 +11479,9 @@
   addEventListener('keyup', (e) => {
     const actionId = input.actionFor(e.code);
     delete keys[actionId];
+    if (actionId === 'recall') releaseRallyPress('keyboard', e.code);
     if (actionId === 'target') releaseTargetPress('keyboard');
+    if (game?.hero.class === 'ranger' && ['skill2','skill3','skill4','skill5','skill7'].includes(actionId)) return;
     if (actionId?.startsWith('skill')) releaseCharge(Number(actionId.slice(5)), 'keyboard');
   });
   const joystick = $('joystick');
@@ -12304,8 +12382,18 @@
   function updateSkillBar(slot, charged) {
     const h = game.hero,
       i = slot - 1,
-      rank = h.skills[i],
+      rank = game.skillFormRank(slot, charged),
       b = $(charged ? 'charged-skill-' + slot : 'skill-' + slot);
+    const gear = PrototypeRules.heroTactics.ranger.gear;
+    const column = h.class === 'ranger'
+      ? (charged ? gear.chargedSlots : gear.slots).indexOf(slot) + 1 : slot;
+    if (!column) {
+      b.style.setProperty('display', 'none', 'important');
+      b.disabled = true;
+      return;
+    }
+    if (b.disabled) b.style.removeProperty('display');
+    b.style.gridColumn = column;
     const forms = queuedCharges.forSlot(slot);
     for (const r of forms) syncQueuedInput(r);
     const backlog = forms.filter((r) => r.charged === charged),
@@ -12334,10 +12422,11 @@
       b.firstChild.textContent = label;
       b.dataset.letters = label.length;
     }
-    const card = game.skillRevealed(slot) ? PrototypeSkillReference.card(game, slot) : null;
+    const lesson = game.skillLesson(slot, charged);
+    const card = rank || game.skillRevealed(lesson) ? PrototypeSkillReference.card(game, lesson) : null;
     const title =
       (language === 'es' ? 'Habilidad ' : 'Skill ') +
-      slot +
+      column +
       ' · ' +
       form +
       (card
@@ -12381,10 +12470,8 @@
           ? cooldownText(h.shieldStance) + 's'
           : remaining > 0
             ? cooldownText(remaining) + 's'
-            : !charged && h.class === 'ranger' && slot === 3 && game._reserveRangerHeal
-              ? short('SELF', 'PARA MÍ')
-              : platform.mode === 'desktop'
-                ? charged ? '' : input.key('skill' + slot)
+            : platform.mode === 'desktop'
+                ? charged && !(h.class === 'ranger' && (slot === 3 || slot === 7)) ? '' : input.key('skill' + slot)
                 : '';
   }
   function updateHUD() {
@@ -12611,7 +12698,11 @@
         ? 'Squad concentrates on the hero’s current target'
         : 'Squad spreads across nearby threats';
     const columns = Math.max(1, ...h.skills.map((rank, i) => rank ? i + 1 : 0));
-    $('skills').style.setProperty?.('--skill-columns', columns);
+    $('skills').style.setProperty?.('--skill-columns', h.class === 'ranger'
+      ? Math.max(1, ...PrototypeRules.heroTactics.ranger.gear.slots.map((s,i) =>
+          game.skillFormRank(s, false) || game.skillFormRank(PrototypeRules.heroTactics.ranger.gear.chargedSlots[i], true) ? i+1 : 0))
+      : columns);
+    $('skills').classList.toggle('ranger-gear', h.class === 'ranger');
     for (let slot = 1; slot <= 8; slot++) {
       updateSkillBar(slot, false);
       updateSkillBar(slot, true);
@@ -12690,6 +12781,7 @@
         : (practicingRecall ? tr('Try it now') + ' · ' : '') +
           input.key('recall') +
           (input.actionFor('KeyQ') === 'recall' ? ' / Q' : '');
+    updateRallyButton(recallButton, recallActive);
     const selected = game.selectedHeroTarget(),
       targetButton = $('target-button');
     targetButton.classList.toggle('has-target', !!selected);
@@ -12982,7 +13074,10 @@
     // Keep the combat charge clock paused together with the simulation.
     syncPartyChargeClock();
     if (typeof PrototypeSprites !== 'undefined') PrototypeSprites.advance(dt * 1000, !simulating);
-    if (simulating) progressTargetPress();
+    if (simulating) {
+      progressTargetPress();
+      progressRallyPress();
+    }
     const stageTimes = !frozen
       ? {
           simulationMs: 0,
