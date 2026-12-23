@@ -5584,6 +5584,30 @@
     warlord: { learn: [7], train: [1, 2, 3, 4, 5, 6, 7], maxRank: 6 },
     citadel: { learn: [8], train: [1, 2, 3, 4, 5, 6, 7, 8], maxRank: 8 },
   };
+  // Lesson IDs are persistent. A cast still uses its original slot, form and timers.
+  const rangerTraining = {
+    caps: { thorn: 2, mire: 3, ridge: 4, warlord: 5, citadel: 6 },
+    smithPartners: { crypt: 'thorn', mine: 'ridge', abyss: 'warlord', cindermaw: 'citadel' },
+    lessons: [
+      // ID, native slot, charged, first teacher, learning price, total through level 6
+      [1, 1, false, 'start', 0, 280], [9, 1, true, 'start', 0, 280],
+      [2, 2, false, 'thorn', 20, 510], [10, 2, true, 'thorn', 20, 510],
+      [3, 3, false, 'mire', 37, 667], [11, 3, true, 'mire', 38, 668],
+      [4, 4, true, 'mire', 80, 920],
+      [6, 4, false, 'ridge', 110, 810], [14, 6, true, 'ridge', 110, 810],
+      [7, 6, false, 'warlord', 500, 2460], [15, 7, true, 'warlord', 500, 2460],
+      [8, 8, false, 'citadel', 800, 3320], [16, 8, true, 'citadel', 800, 3320],
+    ].map(([id, slot, charged, teacher, price, total]) => ({ id, slot, charged, teacher, price, total })),
+  };
+  rangerTraining.byId = Object.fromEntries(rangerTraining.lessons.map(l => [l.id, l]));
+  rangerTraining.forms = [[], []];
+  for (const l of rangerTraining.lessons) rangerTraining.forms[Number(l.charged)][l.slot] = l.id;
+  rangerTraining.catalogs = Object.fromEntries(Object.entries(rangerTraining.caps).map(([family, maxRank]) => [
+    family, { maxRank,
+      learn: rangerTraining.lessons.filter(l => l.teacher === family).map(l => l.id),
+      train: rangerTraining.lessons.filter(l => l.teacher === 'start' ||
+        rangerTraining.caps[l.teacher] <= maxRank).map(l => l.id) },
+  ]));
   const expeditionSupportSkills = {
     sharedTraining: {
       name: 'Shared Training',
@@ -8271,6 +8295,7 @@
     crownWaterworks,
     crownDistricts,
     teachers,
+    rangerTraining,
     expeditionSupportSkills,
     rangedProfiles,
     guardPosts,

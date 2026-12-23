@@ -185,18 +185,14 @@
     8: "Last Laugh keeps ordinary enemies from using special skills. Bosses and captains are immune to this silence. Against a boss or captain, start charging after the fight begins or the charged damage will be deflected.",
   };
   function card(game, slot) {
-    if (game.hero.class === 'ranger') {
-      if (slot === 5) return null;
-      const rows = skillCards.ranger;
-      if (slot === 4) return { name: 'Companion Rally', role: 'Companion command',
-        tap: '', charge: rows[3][3], note: rows[3][4] };
-      if (slot === 6 || slot === 7) {
-        const normal = rows[slot === 6 ? 3 : 5], charged = rows[slot - 1];
-        return { name: normal[0], role: normal[0] + ' / ' + rangerChargedNames[slot],
-          tap: normal[2], charge: charged[3], note: charged[4] || '' };
-      }
-    }
-    return nativeCard(game, slot);
+    if (game.hero.class !== 'ranger') return nativeCard(game, slot);
+    const lesson = game.constructor.rules.rangerTraining.byId[slot];
+    if (!lesson) return null;
+    const row = skillCards.ranger[lesson.slot - 1], charged = lesson.charged;
+    const name = charged ? rangerChargedNames[lesson.slot] : row[0];
+    return { name, role: slot === 4 ? 'Companion command' : charged ? 'Charged' : 'Normal',
+      tap: charged ? '' : row[2], charge: charged ? row[3] : '',
+      note: [1,3,4,11,15,8].includes(slot) ? row[4] || '' : '' };
   }
   function nativeCard(game, slot) {
     // Repertoire labels are working descriptions, not owner-final names.
@@ -254,20 +250,15 @@
     if (unit.startsWith('%')) value *= 100;
     return {key:'criticalEffect',label,value,unit};
   }
-  function describe(game, slot, rank = game.hero.skills[slot - 1]) {
-    if (game.hero.class !== 'ranger' || ![4,5,6,7].includes(slot))
-      return nativeDescription(game, slot, rank);
-    if (slot === 5) return null;
+  function describe(game, slot, rank = game.skillLevel(slot)) {
+    if (game.hero.class !== 'ranger') return nativeDescription(game, slot, rank);
+    const lesson = game.constructor.rules.rangerTraining.byId[slot];
+    if (!lesson || !Number.isInteger(rank) || rank < 1 || rank > 6) return null;
     const c = card(game, slot);
-    const charged = nativeDescription(game, slot, rank)?.charge;
-    if (slot === 4) return charged ? { ...c, rank, auto: null, tap: null,
-      charge: { ...charged, title: 'Companion Rally' } } : null;
-    const normalSlot = slot === 6 ? 4 : 6;
-    const normalRank = Math.max(rank, game.hero.priorRangerRanks?.[slot - 6] || 0);
-    const tap = nativeDescription(game, normalSlot, normalRank)?.tap;
-    if (!tap) return null;
-    if (normalRank > rank) tap.title += ' · Rank ' + normalRank;
-    return { ...c, rank, auto: null, tap, charge: charged || null };
+    const info = nativeDescription(game, lesson.slot, game.rangerPowerRank(rank));
+    return { ...c, rank, auto: slot === 1 ? info.auto : null,
+      tap: lesson.charged ? null : { ...info.tap, title: c.name },
+      charge: lesson.charged ? { ...info.charge, title: c.name } : null };
   }
   function nativeDescription(game, slot, rank) {
     const c = nativeCard(game, slot);
@@ -336,7 +327,8 @@
       };
       return { ...c, rank, auto: null, tap: show(false), charge: show(true) };
     }
-    if (!c || !Number.isInteger(rank) || rank < 1 || rank > 8) return null;
+    if (!c || !Number.isFinite(rank) || rank < 1 || rank > 8 ||
+        (game.hero.class !== 'ranger' && !Number.isInteger(rank))) return null;
     const R = game.constructor.rules,
       cls = game.hero.class,
       power = game.power(),
@@ -756,8 +748,8 @@
       metric.unit
     );
   }
-  function changes(game, slot, rank = game.hero.skills[slot - 1]) {
-    if (rank < 1 || rank >= 8) return [];
+  function changes(game, slot, rank = game.skillLevel(slot)) {
+    if (rank < 1 || rank >= (game.hero.class === 'ranger' ? 6 : 8)) return [];
     const before = describe(game, slot, rank),
       after = describe(game, slot, rank + 1);
     return (slot === 1 ? ['auto', 'tap', 'charge'] : ['tap', 'charge']).filter(form => before[form]).map((form) => ({

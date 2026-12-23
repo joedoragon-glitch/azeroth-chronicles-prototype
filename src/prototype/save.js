@@ -8,6 +8,16 @@
     const clone = (x) => JSON.parse(JSON.stringify(x)),
       clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
       dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    function rangerLevelsFromPairs(h) {
+      // Mainline v4 stored both forms under the native slot. The earlier #999
+      // draft stored the new pairs by lesson, plus two grandfathered normal ranks.
+      const prior = h.priorRangerRanks;
+      return Object.fromEntries(R.rangerTraining.lessons.map(({ id, slot }) => {
+        let rank = h.skills[(prior ? (id > 8 ? id - 8 : id) : slot) - 1];
+        if (prior && (id === 6 || id === 7)) rank = Math.max(rank, prior[id - 6]);
+        return [id, rank ? 1 + Math.ceil((rank - 1) * 5 / 7) : 0];
+      }));
+    }
     // Persist only native work orders with an actual local target and a
     // matching authenticated capture ledger. Existing Soldier/Archer recovery
     // camp behavior is unchanged. Upgrade payment is never recharged on load.
@@ -561,14 +571,31 @@
         )
           throw Error('Invalid hero');
         if (s.hero.class === 'ranger') {
-          // Pre-redistribution saves shared Shadow Step with Rally and Repelling Shot
-          // with Vaulting Shot. Preserve those normal ranks without granting a new pair.
-          if (s.hero.priorRangerRanks === undefined)
-            s.hero.priorRangerRanks = [s.hero.skills[3], s.hero.skills[5]];
           const prior = s.hero.priorRangerRanks;
-          if (!Array.isArray(prior) || prior.length !== 2 ||
-              prior.some(r => !Number.isInteger(r) || r < 0 || r > 8))
+          if (prior !== undefined && (!Array.isArray(prior) || prior.length !== 2 ||
+              prior.some(r => !Number.isInteger(r) || r < 0 || r > 8)))
             throw Error('Invalid prior Ranger ranks');
+          if (s.hero.rangerLevels === undefined) s.hero.rangerLevels = rangerLevelsFromPairs(s.hero);
+          const levels = s.hero.rangerLevels;
+          if (!levels || typeof levels !== 'object' || Array.isArray(levels) ||
+              Object.keys(levels).length !== R.rangerTraining.lessons.length ||
+              R.rangerTraining.lessons.some(({id,teacher}) => !Number.isInteger(levels[id]) ||
+                levels[id] < (teacher === 'start' ? 1 : 0) || levels[id] > 6))
+            throw Error('Invalid Ranger skill levels');
+          if (levels[2] || levels[10]) s.companionCombatTraining = 2;
+          // Only the preceding draft already granted automatic equipment effects.
+          // Ordinary v4 gear still works and its included lessons can be claimed.
+          if (s.hero.rangerGearTraining === undefined) {
+            const bow = prior ? s.hero.weapon || 0 : 0;
+            s.hero.rangerGearTraining = {heart: bow, pierce: bow >= 2 ? bow : 0,
+              rain: prior ? s.hero.armorTier || 0 : 0};
+          }
+          const training = s.hero.rangerGearTraining;
+          if (!training || typeof training !== 'object' || Array.isArray(training) ||
+              Object.keys(training).length !== 3 || training.pierce === 1 ||
+              ['heart','pierce','rain'].some(key => !Number.isInteger(training[key]) ||
+                training[key] < 0 || training[key] > (key === 'rain' ? s.hero.armorTier : s.hero.weapon)))
+            throw Error('Invalid Ranger equipment training');
           // One retired lesson bought both Heartseeker and Arrow Rain. Freeze the
           // historical price here so later balance changes cannot alter refunds.
           const rank = s.hero.skills[4];
@@ -1801,7 +1828,7 @@
         h.xp = clamp(p.xp || 0, 0, 120 * h.level - 1);
         h.skills = Array.from({ length: 8 }, (_, i) => clamp(p.spellLevels?.[i + 1] || 1, 1, 8));
         if (h.class === 'ranger') {
-          h.priorRangerRanks = [h.skills[3], h.skills[5]];
+          h.rangerLevels = rangerLevelsFromPairs(h);
           h.rangerRefundDue = 0; // Direct v2 imports never purchased the retired v4 lesson.
         }
         h.talents = (old.talents || [0, 0, 0, 0]).map((v, i) => clamp(v, 0, talentMaxRanks[i]));

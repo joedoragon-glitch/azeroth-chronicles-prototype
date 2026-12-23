@@ -59,7 +59,10 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => {
       const g = Prototype.game;
       g.enter('vale');
-      Object.assign(g.hero,{x:925,y:1400,order:null,armorTier:1});
+      Object.assign(g.hero,{x:925,y:1400,order:null,gold:5000});
+      Object.assign(g.s.rescued,{thorn:true,crypt:true});
+      g.gear('crypt','armor');
+      g.claimGearLesson('thorn','rain');
       g.s.party = [g.unit('soldier',940,1400)];
       window.testFoe=g.zone().enemies[6];
       g.zone().enemies=[];
@@ -96,6 +99,11 @@ const server = http.createServer((req, res) => {
       Prototype.updateHUD();
     });
     assert.ok(await page.locator('#skill-4').isVisible());
+    assert.ok(await page.locator('#charged-skill-6').isHidden());
+    await page.evaluate(()=>{
+      Prototype.game.learn(14,'ridge');
+      Prototype.updateHUD();
+    });
     assert.ok(await page.locator('#charged-skill-6').isVisible());
     assert.ok(await page.locator('#skill-6').isHidden());
     assert.ok(await page.locator('#charged-skill-7').isHidden());
@@ -103,7 +111,10 @@ const server = http.createServer((req, res) => {
       const g=Prototype.game;
       g.s.rescued.warlord=true;
       g.learn(7,'warlord');
-      g.hero.skills[1]=g.hero.skills[7]=1;
+      g.hero.gold=5000;
+      Object.assign(g.s.rescued,{thorn:true,citadel:true});
+      for(const {id,teacher} of Prototype.game.constructor.rules.rangerTraining.lessons)
+        if(!g.skillLevel(id)) g.learn(id,teacher);
       Prototype.updateHUD();
     });
     for(const form of ['normal','charged'])

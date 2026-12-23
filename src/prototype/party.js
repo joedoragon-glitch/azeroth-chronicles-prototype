@@ -3229,7 +3229,7 @@
         this.resolveQueuedRangerHeal();
         const h = this.hero;
         if (h.hp <= 0 || this.s.challenge.pending || this.s.challenge.gameOver) return;
-        if (h.class === 'ranger' && h.skills[2] && !this.peace && h.cd[2] <= 0 &&
+        if (h.class === 'ranger' && this.skillFormRank(3, false) && !this.peace && h.cd[2] <= 0 &&
             (this.careHp(h) < h.maxHp || (!this._reserveRangerHeal &&
               this.s.party.some(u => u.active !== false && u.hp > 0 && this.careHp(u) < u.maxHp))) &&
             !this.partyChargeState(h) && !this.mageSilenceActive(h) && !this.concussionActive(h))

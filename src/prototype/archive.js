@@ -570,7 +570,15 @@
       title: 'Your skills',
       intro:
         'Quick effects here; select a skill, then ask for figures. Hero Skills is also in the Adventure menu.',
-      topics: D.skills.filter(([slot]) => game.hero.class !== 'ranger' || slot !== 5).map(([slot, title]) => {
+      topics: game.hero.class === 'ranger' ? R.rangerTraining.lessons.map(({id}) => {
+        const ref = typeof PrototypeSkillReference !== 'undefined'
+          ? PrototypeSkillReference : require('./skill-reference.js');
+        const level = game.skillLevel(id), info = ref.describe(game, id, level || 1);
+        const figures = [info.auto, info.tap, info.charge].filter(Boolean).map(form =>
+          form.metrics.map(metric => metric.label + ': ' + ref.value(metric)).join(' · '));
+        return [info.name, (info.tap || info.charge).effect,
+          (level ? 'Level ' + level + '/6' : 'Level 1 (not learned)') + '\n' + figures.join('\n')];
+      }) : D.skills.map(([slot, title]) => {
         const rank = game.hero.skills[slot - 1] || 1,
           cooldown = (charged) =>
             game.skillCooldown
@@ -628,23 +636,6 @@
               : '',
             ...skills[game.hero.class],
           };
-        if (game.hero.class === 'ranger') {
-          const ref = typeof PrototypeSkillReference !== 'undefined'
-            ? PrototypeSkillReference : require('./skill-reference.js');
-          const info = ref.describe(game, slot, rank);
-          const figures = (form) => form.metrics.map(metric =>
-            metric.label + ': ' + ref.value(metric)).join(' · ');
-          return [
-            (slot === 4 ? '' : 'Skill ' + slot + ' · ') + labels.ranger[slot],
-            effects[slot],
-            'Your ranger · Rank ' + rank + (game.hero.skills[slot - 1] ? '' : ' (not learned)') +
-              (info.auto ? '\nAutomatic basics: ' + figures(info.auto) : '') +
-              (info.tap ? '\nTap: ' + figures(info.tap) : '') +
-              (slot === 4 ? '\n' : '\nCharged: ') + figures(info.charge) +
-              (info.auto ? '\nCombo resets after ' + R.basicAttackCombo.resetSeconds +
-                ' seconds without a compatible target.' : ''),
-          ];
-        }
         return [
           'Skill ' + slot + ' · ' + (labels[game.hero.class]?.[slot] || title),
           effects[slot],

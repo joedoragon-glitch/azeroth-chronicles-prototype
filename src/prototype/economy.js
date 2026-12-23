@@ -3,9 +3,15 @@
   'use strict';
   function install(Campaign, { D, R, dungeonIds }) {
     class Economy {
-      skillTrainingCost(slot, rank = this.hero.skills[slot - 1]) {
-        // Sela sells Rally alone. Other classes still buy both forms of lesson 4.
-        if (this.hero.class === 'ranger' && slot === 4) return rank ? 30 * rank : 80;
+      skillTrainingCost(slot, rank = this.skillLevel(slot)) {
+        if (this.hero.class === 'ranger') {
+          const lesson = R.rangerTraining.byId[slot];
+          if (!lesson || rank >= 6) return 0;
+          if (!rank) return lesson.price;
+          // Weight five upgrades 1:2:3:4:5. Round cumulative sums to conserve every crown.
+          const paid = n => Math.round((lesson.total - lesson.price) * n * (n + 1) / 30);
+          return paid(rank) - paid(rank - 1);
+        }
         const def = D.skills.find((s) => s[0] === slot);
         return def ? (rank ? def[5] * rank : def[3]) : 0;
       }

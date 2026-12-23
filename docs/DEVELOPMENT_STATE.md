@@ -2,19 +2,25 @@
 
 ## 23 December 2026 — #999 Ranger experiment only
 
-Draft only. Six normal and six charged buttons occupy six columns for the Ranger. The instructor lessons are:
+Draft only. The Ranger has six normal and six charged buttons plus Companion Rally. Each ability has its own Journal entry, price and level. Columns control placement only. Silver Thread and Hawk Interception start learned. In rescue order, the following instructors offer individual lessons and raise the training ceiling for learned skills.
 
-- Mira teaches Shadow Pin / Arrow Volley (lesson 2).
-- Sela offers Field Treatment / Party Heal (3) and Companion Rally (4) as separate purchases. Rally has its own eight ranks, preview and Journal entry. Tap the shared command for Rally, hold 350 ms for Recall and tap during Recall to cancel. Until Rally is learned, a tap recalls.
-- Orin teaches Shadow Step / Vaulting Shot (6).
-- Lyss teaches Repelling Shot / Armorbreaker (7).
-- Tovan teaches The Last Lesson / Countermand (8).
+| Instructor | New abilities | Ceiling | Equipment partner |
+| --- | --- | --- | --- |
+| Mira | Shadow Pin, Arrow Volley | 2 | Borin |
+| Sela | Field Treatment, Party Heal, Companion Rally | 3 | — |
+| Orin | Shadow Step, Vaulting Shot | 4 | Dara |
+| Lyss | Repelling Shot, Armorbreaker | 5 | Eren |
+| Tovan | The Last Lesson, Countermand | 6 | Vera |
 
-Keep native combat IDs and cooldowns. The normal form of 4 trains with charged 6, normal 6 with charged 7. Charged 4 is the squad command. Use skillFormRank for combat and skillLesson for Journal navigation. Existing v4 saves retain prior Shadow Step and Repelling Shot ranks as minimums via priorRangerRanks. Further training uses the new pairs. Retaining a prior normal skill does not unlock its new charged partner. Rally costs 80 crowns to learn and 30 times the current rank to upgrade, for 920 crowns through rank 8. Other lesson prices and instructor caps are unchanged.
+Learning grants level 1. Players can catch up to their current ceiling. Former partners split the previous full cost, including 667 and 668 crowns for the two healing abilities. Rally costs 80 to learn and 920 through level 6. Tap for Rally, hold 350 ms for Recall and tap during Recall to cancel. Until Rally is learned, a tap recalls.
 
-Bow I–IV gives basic shots up to 10/15/20/25% extra damage against wounded enemies. Bow II–IV adds a 20% chance while ready to fire Piercing Arrow at rank 1/4/8. Armor I–IV triggers Arrow Rain at rank 1/3/5/8 on Recall in combat or with three engaged enemies within 150 units. Proximity counts eligible enemies in any direction. Recall needs one eligible engaged enemy in the current rain radius (370–440 units). Both triggers share a cooldown. These numbers are experimental.
+Keep native combat IDs and cooldowns. Use skillLesson for navigation, skillLevel for displayed levels and skillFormRank for combat scaling across the original endpoints. Store independent levels in rangerLevels. Convert earlier v4 ranks upward to the next equivalent level, respecting priorRangerRanks on earlier drafts. Preserve previously acquired draft techniques.
 
-Keep v4 slot IDs. The old rank in slot 5 stays stored and dormant. Instructors skip that slot and still train Armorbreaker in slot 7. The two triggered attacks reuse their old cooldown fields. On restore, refund the retired lesson once per Ranger save. Both abilities shared one purchase. The historical price is 400 crowns plus 80 times each prior rank, up to 2,640 crowns. The save retains the old rank and stores the unpaid balance in rangerRefundDue. Zero means paid. If gold would exceed the v4 limit, settle the rest as spending creates room. Refunds do not count as earned gold.
+Bow and armor purchases grant stats immediately. Each associated technique has its own optional prepaid lesson at the matching instructor once both specialists are rescued. Claiming catches up to that region's purchased tier. Until then, keep the last claimed effect. Track Heartseeker, Piercing Arrow and Arrow Rain independently in rangerGearTraining.
+
+After training, bow I–IV gives basic shots up to 10/15/20/25% extra damage against wounded enemies. Bow II–IV adds a 20% chance while ready to fire Piercing Arrow at rank 1/4/8. Armor I–IV triggers Arrow Rain at rank 1/3/5/8 on Recall in combat or with three engaged enemies within 150 units. Proximity counts eligible enemies in any direction. Recall needs one eligible engaged enemy in the current rain radius (370–440 units). Both triggers share a cooldown. These numbers are experimental.
+
+Keep v4 slot IDs. The old rank in slot 5 stays stored and dormant. Instructors skip the retired lesson. The two triggered attacks reuse their old cooldown fields. On restore, refund the retired lesson once per Ranger save. Both abilities shared one purchase. The historical price is 400 crowns plus 80 times each prior rank, up to 2,640 crowns. The save retains the old rank and stores the unpaid balance in rangerRefundDue. Zero means paid. If gold would exceed the v4 limit, settle the rest as spending creates room. Refunds do not count as earned gold.
 
 Arena training was free. Direct v2 imports never paid for the v4 lesson. For older v4 saves already converted from v2, rank 1 was granted and there is no purchase history, so only ranks above 1 are valued as upgrades. Review balance and physical phone layout before adoption.
 

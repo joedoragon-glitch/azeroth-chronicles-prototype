@@ -4,7 +4,8 @@ const journal = require('../src/prototype/skill-reference.js');
 function scene(weapon, armor, count=3, roll=.1) {
   const g = new Campaign('normal','ranger',()=>.8), h=g.hero;
   g.random = () => roll;
-  Object.assign(h,{x:925,y:1400,weapon,armorTier:armor});
+  Object.assign(h,{x:925,y:1400,weapon,armorTier:armor,
+    rangerGearTraining:{heart:weapon,pierce:weapon>=2?weapon:0,rain:armor}});
   const foes=g.zone().enemies.slice(6,6+count);
   g.zone().enemies=foes;
   foes.forEach((e,i)=>Object.assign(e,{x:995+i*30,y:1400,aggro:true,introHeroProvoked:true,
@@ -56,7 +57,7 @@ assert.equal(scene(2,0).g.rangerGearRain(),false);
     assert.equal(g.cast(slot,foes[0].id,charged),false);
   assert.equal(Campaign.restore(g.snapshot()).hero.skills[4],1);
   assert.match(journal.describe(g,7,1).tap.title,/Repelling Shot/);
-  assert.match(journal.describe(g,7,1).charge.title,/Armorbreaker/);
+  assert.match(journal.describe(g,15,1).charge.title,/Armorbreaker/);
 }
 function hit(tier,hp) {
   const s=scene(tier,0,1,.9);
@@ -77,7 +78,7 @@ for (const [hp,extra] of [[10000,0],[6000,125],[2000,250],[1500,250]])
   }
   h.skills.fill(1);
   assert.match(journal.describe(g,4,1).charge.title,/Companion Rally/);
-  assert.equal(journal.changes(g,7).length,2);
+  assert.equal(journal.changes(g,7,1).length,1);
   const other=new Campaign('normal','mage',()=>.8);
   assert.ok(Object.keys(Campaign.rules.teachers).some(f=>other.teacherCatalog(f).learn.includes(5)));
 }
@@ -126,7 +127,7 @@ for (const [i,radius] of [370,390,410,440].entries()) {
 }
 {
   const {g,h}=scene(0,1,1);
-  h.skills[3]=1;
+  h.rangerLevels[4]=1;
   for (const u of g.s.party) Object.assign(u,{x:h.x,y:h.y,active:true});
   assert.ok(g.cast(4,undefined,true));
   assert.ok(g.activeLivingParty().every(u=>g.rangerRallyActive(u)));
@@ -168,70 +169,197 @@ for (const [i,radius] of [370,390,410,440].entries()) {
     select(name+' ·');
   }
   assert.equal(g.learn(4,'mire'),false);
-  visit('thorn',['Shadow Pin']);
-  buy('Learn Shadow Pin');
-  visit('mire',['Field Treatment','Companion Rally']);
+  visit('thorn',['Shadow Pin','Arrow Volley']);
+  buy('Learn Arrow Volley');
+  assert.equal(g.skillLevel(2),0);
+  assert.ok(g.companionSecondSkillUnlocked());
+  assert.equal(g.upgrade(10,'thorn'),true);
+  assert.equal(g.upgrade(10,'thorn'),false);
+  visit('mire',['Field Treatment','Party Heal','Companion Rally']);
   const starting=h.gold;
-  select('Learn Companion Rally · 80 crowns');
-  select('Learn Companion Rally · 80 crowns');
-  select('Train Companion Rally · 30 crowns');
-  select('Train Companion Rally · 30 crowns');
-  assert.equal(starting-h.gold,110);
-  assert.equal(h.skills[2],0);
-  assert.equal(g.skillFormRank(4,true),2);
+  buy('Learn Companion Rally');
+  buy('Train Companion Rally');
+  assert.equal(starting-h.gold,136);
+  assert.equal(g.skillLevel(3),0);
+  assert.equal(g.skillLevel(11),0);
   assert.equal(g.skillFormRank(4,false),0);
   assert.equal(g.cast(4,undefined,false),false);
-  buy('Learn Field Treatment');
-  assert.equal(h.skills[2],1);
-  assert.equal(g.skillFormRank(4,true),2);
+  buy('Learn Party Heal');
+  assert.equal(g.skillLevel(3),0);
+  assert.equal(g.skillLevel(4),2);
   ui.skillBook();
-  select('Companion Rally · Rank 2');
+  select('Companion Rally · Level 2');
   assert.equal(screen.body.sections.length,1);
   assert.equal(screen.body.sections[0].title,'Companion Rally');
   assert.ok(screen.body.sections[0].rows.some(row=>row.label==='Companion movement'));
-  select('Next rank');
+  select('Preview next level');
   assert.equal(screen.body.sections.length,1);
-  visit('ridge',['Shadow Step']);
+  visit('ridge',['Shadow Step','Vaulting Shot']);
   buy('Learn Shadow Step');
   assert.equal(g.skillFormRank(4,false),1);
-  assert.equal(g.skillFormRank(6,true),1);
+  assert.equal(g.skillFormRank(6,true),0);
+  buy('Learn Vaulting Shot');
   assert.equal(g.skillFormRank(6,false),0);
-  assert.equal(g.skillFormRank(7,true),0);
-  visit('warlord',['Repelling Shot']);
+  visit('warlord',['Repelling Shot','Armorbreaker']);
   buy('Learn Repelling Shot');
   buy('Train Repelling Shot');
-  assert.equal(g.skillFormRank(6,false),2);
-  assert.equal(g.skillFormRank(7,true),2);
+  assert.equal(g.skillLevel(7),2);
+  assert.equal(g.skillFormRank(7,true),0);
   assert.equal(g.skillFormRank(6,true),1);
-  visit('citadel',['The Last Lesson']);
-  buy('Learn The Last Lesson');
+  visit('citadel',['The Last Lesson','Countermand']);
+  buy('Learn Countermand');
+  assert.equal(g.skillLevel(8),0);
   const remaining=h.gold;
-  while(h.skills[3]<8) buy('Train Companion Rally');
-  assert.equal(remaining-h.gold,810);
-  assert.equal(h.skills[2],1);
+  while(g.skillLevel(4)<6) buy('Train Companion Rally');
+  assert.equal(remaining-h.gold,784);
+  assert.equal(g.skillLevel(11),1);
   assert.equal(g.skillFormRank(4,false),1);
   const restored=Campaign.restore(g.snapshot());
-  assert.deepEqual(restored.hero.skills,h.skills);
+  assert.deepEqual(restored.hero.rangerLevels,h.rangerLevels);
   assert.equal(restored.skillFormRank(4,false),1);
   assert.equal(restored.skillFormRank(4,true),8);
   const sections=require('../src/prototype/archive.js').sections(g,{D:Campaign.data,R:Campaign.rules});
-  assert.ok(sections.find(s=>s.title==='Your skills').topics.some(row=>row[0]==='Companion Rally'));
+  assert.equal(sections.find(s=>s.title==='Your skills').topics.length,13);
 }
-// Simulate an older v4 save. Earlier training keeps its effect without
-// teaching a locked charged form or continuing to level both old forms.
+// Original v4 pairs and earlier draft saves must not grant unlearned partners.
 {
   const old=scene(0,0).g.snapshot();
-  delete old.hero.priorRangerRanks;
+  delete old.hero.rangerLevels;
   old.hero.skills=[1,1,1,3,2,1,0,0];
   const g=Campaign.restore(old);
-  assert.equal(g.skillFormRank(4,false),3);
-  assert.equal(g.skillFormRank(6,false),1);
-  assert.equal(g.skillFormRank(7,true),0);
-  assert.equal(journal.describe(g,7).charge,null);
-  g.hero.skills[3]=6;
+  assert.equal(g.skillLevel(6),3);
+  assert.equal(g.skillLevel(4),3);
+  assert.equal(g.skillLevel(7),1);
+  assert.equal(g.skillLevel(14),1);
+  assert.equal(g.skillLevel(15),0);
+  g.hero.rangerLevels[4]=6;
   const again=Campaign.restore(g.snapshot());
-  assert.equal(again.skillFormRank(4,false),3);
+  assert.equal(again.skillLevel(6),3);
   assert.equal(again.hero.skills[4],2);
+  old.hero.priorRangerRanks=[0,0];
+  const draft=Campaign.restore(old);
+  assert.equal(draft.skillLevel(6),1);
+  assert.equal(draft.skillLevel(7),0);
+  const bad=draft.snapshot();
+  bad.hero.rangerLevels[10]=7;
+  assert.throws(()=>Campaign.restore(bad),/Ranger skill levels/);
+}
+// Each lesson can be bought without its former partner. Upper-level instructors
+// can catch up a learned skill, but cannot grant another specialist's lesson.
+{
+  const {g,h}=scene(0,0);
+  h.gold=50000;
+  const training=Campaign.rules.rangerTraining;
+  assert.deepEqual(Object.keys(training.caps).map(f=>g.teacherCatalog(f).maxRank),[2,3,4,5,6]);
+  const initial=h.gold;
+  for(const family of Object.keys(training.caps)) g.s.rescued[family]=true;
+  assert.equal(g.learn(2,'citadel'),false);
+  const available=training.lessons.slice().reverse();
+  for(const {id,slot,charged,teacher,total} of available) {
+    const original={...h.rangerLevels},gold=h.gold;
+    assert.equal(g.skillLesson(slot,charged),id);
+    if(teacher!=='start') {
+      assert.equal(g.skillFormRank(slot,charged),0);
+      assert.ok(g.learn(id,teacher));
+      assert.equal(g.learn(id,teacher),false);
+    }
+    for(let level=1;level<=6;level++) {
+      assert.equal(g.skillLevel(id),level);
+      assert.equal(g.skillFormRank(slot,charged),1+(level-1)*7/5);
+      const ref=journal.describe(g,id);
+      assert.equal(!!ref.charge,charged);
+      assert.equal(!!ref.tap,!charged);
+      for(const metric of [ref.auto,ref.tap,ref.charge].filter(Boolean).flatMap(x=>x.metrics))
+        assert.ok([metric.value].flat().every(Number.isFinite),ref.name+' '+metric.key);
+      if(level<6) {
+        assert.ok(journal.changes(g,id).some(group=>group.rows.length>0));
+        assert.ok(g.upgrade(id,'citadel'));
+      }
+    }
+    assert.equal(g.upgrade(id,'citadel'),false);
+    assert.equal(gold-h.gold,total);
+    assert.deepEqual(h.rangerLevels,{...original,[id]:6});
+  }
+  assert.equal(initial-h.gold,17015);
+  assert.deepEqual(Campaign.restore(g.snapshot()).hero.rangerLevels,h.rangerLevels);
+}
+{
+  const {g,h,foes}=scene(0,0);
+  g.s.rescued.thorn=true;
+  h.gold=100;
+  assert.ok(g.learn(10,'thorn'));
+  assert.equal(g.cast(2,foes[0].id,false),false);
+  assert.ok(g.cast(2,foes[0].id,true));
+  assert.equal(h.cd[1],0);
+  assert.ok(h.chargedCd[1]>0);
+  assert.equal(g.skillLevel(2),0);
+}
+// A smith can sell before the partner is rescued. Each lesson is optional,
+// prepaid, independent of the other lessons and never resets a recovery timer.
+{
+  const {g,h,foes}=scene(0,0,1);
+  h.gold=20000;
+  let view;
+  const ui=require('../src/prototype/menus.js').create({
+    getGame:()=>g, Campaign, D:Campaign.data, closeMenu:()=>{},
+    action:(label,run,hint,disabled)=>({label,run,hint,disabled}),
+    openMenu:(title,body,actions)=>{view={title,body,actions};}
+  });
+  for(const [smith,teacher] of Object.entries(Campaign.rules.rangerTraining.smithPartners)) {
+    const tier=Campaign.rules.balance.equipment.tiers[smith];
+    const old=h.gold;
+    assert.equal(g.gear(smith,'weapon'),false);
+    g.s.rescued[smith]=true;
+    ui.smith({family:smith,name:g.boss(smith).captive});
+    assert.ok(view.body.includes('Rescue '+g.boss(teacher).captive.split(' ')[0]));
+    assert.ok(g.gear(smith,'weapon'));
+    assert.ok(g.gear(smith,'armor'));
+    assert.equal(h.gold,old-g.equipmentCost('weapon',tier)-g.equipmentCost('armor',tier));
+    assert.equal(h.weapon,tier);
+    assert.equal(h.armorTier,tier);
+    assert.equal(h.rangerGearTraining.heart,tier-1);
+    assert.equal(h.rangerGearTraining.rain,tier-1);
+    if(tier===1) {
+      assert.equal(g.rangerGearRain(true),false);
+      fire({g,h,foes});
+      assert.ok(!g.s.projectiles[0].heartBonus);
+    }
+    assert.equal(g.claimGearLesson(teacher,'heart'),false);
+    const prepaid=h.gold;
+    g.s.rescued[teacher]=true;
+    assert.equal(g.prepaidLessons(teacher).length,tier===1?2:3);
+    ui.teacher({family:teacher,name:g.boss(teacher).captive});
+    const heart=view.actions.find(a=>a.label==='Heartseeker · Prepaid');
+    heart.run();
+    assert.equal(h.rangerGearTraining.heart,tier);
+    assert.equal(h.rangerGearTraining.rain,tier-1);
+    assert.equal(g.claimGearLesson(teacher,'heart'),false);
+    assert.ok(g.claimGearLesson(teacher,'rain'));
+    assert.equal(g.claimGearLesson(teacher,'pierce'),tier>=2);
+    assert.equal(h.gold,prepaid);
+    assert.deepEqual(g.prepaidLessons(teacher),[]);
+  }
+  const saved=g.snapshot();
+  assert.deepEqual(Campaign.restore(saved).hero.rangerGearTraining,h.rangerGearTraining);
+  saved.hero.rangerGearTraining.rain=5;
+  assert.throws(()=>Campaign.restore(saved),/equipment training/);
+}
+{
+  const {g,h}=scene(0,0);
+  g.s.rescued.mire=g.s.rescued.thorn=g.s.rescued.crypt=true;
+  h.gold=5000;
+  assert.equal(g.prepaidLessons('thorn').length,0);
+  g.learn(2,'thorn'); g.learn(10,'thorn');
+  assert.ok(g.gear('crypt','armor'));
+  assert.ok(g.barracksSpecialists().some(n=>n.family==='thorn'));
+  const restored=Campaign.restore(g.snapshot());
+  assert.ok(restored.claimGearLesson('thorn','rain'));
+  // Restore clears combat. Re-engage a living target before calling Recall.
+  assert.equal(restored.rangerGearRain(true),false);
+  Object.assign(restored.zone().enemies[0],{x:restored.hero.x+70,y:restored.hero.y,
+    aggro:true,introHeroProvoked:true,returning:false,hp:5000,maxHp:10000,hpTarget:5000});
+  restored.recallParty();
+  assert.ok(restored.hero.chargedCd[4]>0);
 }
 // Historical v4 training cost is credited for the pair only once.
 {

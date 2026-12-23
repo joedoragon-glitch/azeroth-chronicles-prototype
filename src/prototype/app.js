@@ -3372,6 +3372,7 @@
   } = PrototypeMenus.create({
     getGame: () => game,
     getLanguage: () => language,
+    translate: tr,
     isPhone: () => platform.mode === 'phone',
     onSpecialistIntroduction: () => save(),
     Campaign,
@@ -9850,7 +9851,7 @@
     button.setAttribute('aria-label', button.title);
   }
   function rallyLearned() {
-    return game?.hero.class === 'ranger' && game.hero.skills[3] > 0;
+    return game?.hero.class === 'ranger' && game.skillLevel(4) > 0;
   }
   // A single press owns one command, even if Recall expires before release.
   let rallyPress = null, suppressRallyClickUntil = 0;
@@ -10343,7 +10344,7 @@
   }
   function chargeRallyAvailable() {
     if (game.hero.class !== 'ranger') return false;
-    const rank = game.hero.skills[3] || 1,
+    const rank = game.skillFormRank(4, true) || 1,
       radius = game.companionRallySpec(rank).radius;
     return game
       .activeLivingParty()
@@ -10456,7 +10457,7 @@
     if (!charge) return null;
     syncChargeReady();
     if (!charge) return null;
-    const rank = game.hero.skills[charge.slot - 1],
+    const rank = game.skillFormRank(charge.slot, true),
       cost = game.skillManaCost(charge.slot, rank, true),
       enoughMana = game.hero.mp >= cost,
       color =
@@ -10588,7 +10589,7 @@
   }
   function beginCharge(slot, source, pointerId = null) {
     syncTownEntry();
-    const rank = game.hero.skills[slot - 1];
+    const rank = game.skillFormRank(slot, true);
     if (!canChargeSlot(slot) || !activePlay() || !rank || game.peace) return false;
     syncPartyChargeClock();
     // A new contact always creates a new intent, even for the same form.
@@ -11529,8 +11530,9 @@
         if (slot === 5) return;
         if (slot === 4) return pressSkillBar(4, false);
         if (slot === 7) return pressSkillBar(7, true);
-        if (slot === 6 && !game.skillFormRank(6, false)) return pressSkillBar(6, true);
-        if (slot === 6 && !game.skillFormRank(6, true)) return pressSkillBar(6, false);
+        // A single learned form is available immediately on its usual binding.
+        if (!game.skillFormRank(slot, false)) return pressSkillBar(slot, true);
+        if (!game.skillFormRank(slot, true)) return pressSkillBar(slot, false);
       }
       if (canChargeSlot(slot)) beginCharge(slot, 'keyboard');
       else game.cast(slot);
@@ -12480,7 +12482,7 @@
     const card = rank || game.skillRevealed(lesson) ? PrototypeSkillReference.card(game, lesson) : null;
     const title =
       (language === 'es' ? 'Habilidad ' : 'Skill ') +
-      lesson +
+      column +
       ' · ' +
       form +
       (card
