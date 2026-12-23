@@ -25,7 +25,15 @@ Keep v4 slot IDs. The old rank in slot 5 stays stored and dormant. Instructors s
 Arena training was free. Direct v2 imports never paid for the v4 lesson. For older v4 saves already converted from v2, rank 1 was granted and there is no purchase history, so only ranks above 1 are valued as upgrades. Review balance and physical phone layout before adoption.
 
 
-## 23 December 2026 — Phone skill sizing · dev.342 candidate
+## 23 December 2026 — Regional atmosphere and terrain · dev.343 candidate
+
+[PR #997](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/997) implements [Greenwood C and the five regional treatments](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) in Canvas and Pixi. Combat feedback #989 stays separate. Joel authorized merge and publication after the second artistic pass. Check the merge SHA and its Pages run before reporting deployment. Physical device feedback follows publication.
+
+The earlier dry-channel assumption is superseded. The long Frontier ravine carries a river. Its collision geometry and two crossings stay unchanged. Preserve the Greenwood river crests and quiet mill pond, Marches daytime palette, highland current and local Crown lava light. The regional handoff supersedes earlier previews.
+
+Local checks include 39 passes, 16 aligned Greenwood frames, five regions sampled in Chromium Canvas and Pixi WebGL2, and the offline build. A separate existing scenery test, `snapshot-frontier-regrowth-geothermal`, flags the pioneer grasses at `recovery-heat-frontier-33` at 45 units from the road against its 56-unit threshold. The map and placement logic are unchanged. Device readability, hardware performance and installed PWA uptake remain unverified.
+
+## 23 December 2026 — Phone skill sizing · dev.342 published (#998)
 
 Use the approved two-bar phone preview as the sizing reference. Both rows have eight fixed slots in skill order. Each button is 52 × 46 CSS pixels when space permits. Narrow screens compress columns without reflowing on unlock. Ready charged buttons retain gold and the accessible form name without a redundant subtitle. Timers and preparation feedback remain. Desktop layout, controls and English labels are unchanged. Both layouts use the approved Spanish labels, including MERMA, ANULA, PEGAJ. and the Mage’s CHORRO / RIADA while Waterball is active. This supersedes the interleaved layout in #996.
 
@@ -499,8 +507,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.342 -->
-**Current code/build version:** `0.9.1+snapshot.dev.342` — Restore 52 × 46 phone controls with stable slots.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.343 -->
+**Current code/build version:** `0.9.1+snapshot.dev.343` — Regional atmosphere, Greenwood C and terrain motion.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -526,10 +534,10 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.342 candidate** | Phone bar sizing on fcde580d (#996). |
-| Build/cache version | **`0.9.1+snapshot.dev.342`** | Stable phone slots across skill unlocks. |
-| Focused automation | **Per revision** | See the Winter Estate PR for local evidence. Gameplay CI is manual. |
-| GitHub Pages publication | **dev.338** | #970 at `53a6d8a0` published on Pages. |
+| Source | **dev.343 candidate** | #997 on 817d430a (#998). |
+| Build/cache version | **`0.9.1+snapshot.dev.343`** | Regional atmosphere, Greenwood C and terrain motion. |
+| Focused automation | **Per revision** | See #997 for local renderer and build checks. Gameplay CI is manual. |
+| GitHub Pages publication | **dev.342** | Live build.txt matched #998 at `817d430a` before this change. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
 | Renderer defect / remaining acceptance | **#841 unresolved; campaign-wide 20 FPS unverified** | [Highlands Pixi procedural-art exception and Canvas fallback](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841#issuecomment-6719846749) is confirmed on a different dev.276 SHA, not certified repaired by Report (39). Keep the Canvas backup and recovery safeguards. |

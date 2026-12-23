@@ -1,5 +1,5 @@
 'use strict';
-// PR #809: the game-design handoff's bounded Greenwood lighting contract.
+// PR #997: outdoor Greenwood lighting, version C.
 // Test the real Canvas painter and Pixi's GPU command description together.
 const assert = require('node:assert/strict');
 const Visuals = require('../src/prototype/visuals.js');
@@ -21,7 +21,7 @@ function canvasGrade({ region, darkness, phase = 'night', peace = false, warmth 
     addColorStop(at, rgba) { this.stops.push({ at, rgba }); },
   });
   const ctx = {
-    save() {}, restore() {},
+    save() {}, restore() {}, translate() {}, scale() {},
     get globalAlpha() { return alpha; },
     set globalAlpha(value) { alpha = value; },
     createLinearGradient: makeGradient,
@@ -43,8 +43,8 @@ function canvasGrade({ region, darkness, phase = 'night', peace = false, warmth 
 
 for (let region = 0; region < 5; region++) {
   for (const darkness of [0.0001, 0.25, 0.5, 0.75, 0.9999, 1]) {
-    const native = canvasGrade({ region, darkness })[0];
-    const pixi = Bridge.atmosphereLayers({ region, darkness })[0];
+    const native = canvasGrade({ region, darkness })[1];
+    const pixi = Bridge.atmosphereLayers({ region, darkness }).find((l) => l.type === 'night');
     assert.equal(pixi.type, 'night');
     assert.equal(native.fill.stops.length, 2);
     for (let index = 0; index < 2; index++) {
@@ -57,52 +57,61 @@ for (let region = 0; region < 5; region++) {
     }
   }
 }
-// All non-Greenwood regional identities remain exactly as originally authored.
+// Regional skies retain local differences over a common world.
 for (const [region, top, bottom] of [
-  [1, [12, 32, 44, 0.48], [9, 17, 30, 0.58]],
-  [2, [19, 29, 42, 0.5], [9, 17, 30, 0.58]],
-  [3, [32, 20, 35, 0.52], [9, 17, 30, 0.58]],
-  [4, [27, 19, 43, 0.54], [9, 17, 30, 0.58]],
+  [1, [27, 56, 89, .49], [18, 34, 62, .49]],
+  [2, [32, 57, 100, .49], [16, 30, 60, .49]],
+  [3, [26, 65, 129, .42], [12, 46, 97, .42]],
+  [4, [35, 56, 82, .49], [20, 35, 53, .49]],
 ]) {
-  const night = Bridge.atmosphereLayers({ region, darkness: 1 })[0];
+  const [moon, night] = Bridge.atmosphereLayers({ region, darkness: 1 });
+  assert.equal(moon.blendMode, 'multiply');
+  assert.equal(canvasGrade({ region, darkness: 1 })[0].fill, 'rgb(' + moon.rgb + ')');
   assert.deepEqual(parseRgba(night.colorStops[0].color), top);
   assert.deepEqual(parseRgba(night.colorStops[1].color), bottom);
 }
 const atNight = Bridge.atmosphereLayers({ region: 0, darkness: 1 });
-assert.deepEqual(parseRgba(atNight[0].colorStops[0].color), [39, 47, 67, 0.64]);
-assert.deepEqual(parseRgba(atNight[0].colorStops[1].color), [31, 40, 60, 0.64]);
+assert.deepEqual(parseRgba(atNight[1].colorStops[0].color), [39, 52, 98, 0.49]);
+assert.deepEqual(parseRgba(atNight[1].colorStops[1].color), [19, 28, 62, 0.49]);
 
 // The familiar olive-green meadow should no longer dominate the cool moonlit grade.
 // This is a bounded compositing diagnostic, not a substitute for artistic screenshots.
 const mix = (under, over) => under.map((n, i) => n * (1 - over[3]) + over[i] * over[3]);
-const oldGrass = mix([80, 114, 72], [11, 25, 42, 0.48]);
-const newGrass = mix([80, 114, 72], [39, 47, 67, 0.64]);
-assert(Math.abs(newGrass[1] - newGrass[2]) < Math.abs(oldGrass[1] - oldGrass[2]),
-  'night grass must lose the prior green dominance');
-const newRoad = mix([155, 133, 92], [39, 47, 67, 0.64]);
+assert.equal(canvasGrade({ region: 0, darkness: 1 })[0].fill, 'rgb(166,176,220)');
+assert.equal(atNight[0].blendMode, 'multiply');
+assert.deepEqual(atNight[0].rgb, [166, 176, 220]);
+const moonlit = (base) => mix(base.map((v, i) => v * atNight[0].rgb[i] / 255),
+  parseRgba(atNight[1].colorStops[0].color));
+const newGrass = moonlit([80, 114, 72]);
+assert(newGrass[2] > newGrass[1], 'full night meadow must read blue over green');
+const newRoad = moonlit([155, 133, 92]);
 const luma = ([red, green, blue]) => red * 0.2126 + green * 0.7152 + blue * 0.0722;
 assert(luma(newRoad) - luma(newGrass) > 7, 'path must remain readable from grass');
 
-// Intermediate warmth is deliberately subtler in Greenwood; other regions unchanged.
+// Outdoor sun crosses opposite edges of the same sky in all five regions.
 for (let region = 0; region < 5; region++) {
-  const c = canvasGrade({ region, darkness: 0.5, phase: 'sunset', warmth: 1 });
-  const canvasWarmth = c.find((draw) => draw.fill?.stops?.length === 3);
+  for (const phase of ['sunset','sunrise','victory-sunrise']) {
+  const c = canvasGrade({ region, darkness: 0.5, phase, warmth: 1 });
+  const canvasWarmth = c.find((draw) => draw.fill?.stops?.length === 4);
   assert(canvasWarmth, 'Canvas sunset gradient required');
-  const p = Bridge.atmosphereLayers({ region, darkness: 0.5, phase: 'sunset', warmth: 1 })
+  const p = Bridge.atmosphereLayers({ region, darkness: 0.5, phase, warmth: 1 })
     .find((layer) => layer.type === 'warmth');
   assert(p, 'Pixi sunset gradient required');
-  for (let i = 0; i < 3; i++) {
+  assert.equal(p.style, 'radial');
+  assert.equal(p.center.x < .5, phase === 'sunset');
+  for (let i = 0; i < 4; i++) {
     const fromCanvas = parseRgba(canvasWarmth.fill.stops[i].rgba);
     const fromPixi = parseRgba(p.colorStops[i].color);
     assert.deepEqual(fromPixi.slice(0, 3), fromCanvas.slice(0, 3));
-    almost(fromPixi[3], fromCanvas[3], 'sunset intensity parity');
+    almost(fromPixi[3], fromCanvas[3] * canvasWarmth.alpha, phase + ' intensity parity');
+  }
   }
 }
 const motes = Visuals.atmosphereMotes({
   width: 960, height: 540, region: 0, darkness: 1, time: 7,
 });
 assert.equal(motes.length, 14);
-assert.deepEqual(motes[0].rgb, [197, 203, 218], 'night pollen is subtle cool silver');
+assert.deepEqual(motes[0].rgb, [221, 216, 187], 'night pollen is subtle warm ivory');
 assert.equal(Visuals.atmosphereMotes({
   width: 960, height: 540, region: 0, darkness: 1, time: 7, optimized: true,
 }).length, 0);
@@ -116,7 +125,7 @@ for (const [a, b] of [[0, 0.000001], [0.999999, 1]]) {
     almost(parseRgba(first.colorStops[0].color)[3],
       parseRgba(second.colorStops[0].color)[3], 'continuous boundary darkness');
 }
-console.log('PASS Greenwood day/night Canvas+Pixi grades, sunset, motes, and 4 untouched regions');
+console.log('PASS Greenwood day/night Canvas+Pixi grades, sunset, motes, and five regional skies');
 
 
 // Native real-Campaign review frames: preserve the pre-change main artist as
@@ -190,6 +199,11 @@ if (process.env.CI_BASE_SHA) {
         game.s.clock = clock;
         const previous = render(oldVisuals, ...coord);
         const proposed = render(Visuals, ...coord);
+        // Isolate the grade from the deliberate daytime water changes.
+        if (phase === 'day') {
+          const reference = render({...Visuals, atmosphere:oldVisuals.atmosphere}, ...coord);
+          assert(reference.equals(proposed), 'Greenwood daytime grade must remain pixel-identical');
+        }
         const filename = spot + '-' + phase;
         fs.writeFileSync(path.join(output, filename + '-before.png'), previous);
         fs.writeFileSync(path.join(output, filename + '-candidate.png'), proposed);
@@ -201,14 +215,12 @@ if (process.env.CI_BASE_SHA) {
       Object.defineProperty(globalThis, 'performance', performanceDescriptor);
     else delete globalThis.performance;
   }
-  assert(frames.every((f) => f.phase !== 'day' || f.identical),
-    'daylight screenshots must remain pixel-identical');
   assert(frames.every((f) => f.phase === 'day' || !f.identical),
     'sunset/night/sunrise must render a visible grading change');
   fs.writeFileSync(path.join(output, 'review-index.json'),
-    JSON.stringify({ contract: 'PR #809; source-native Canvas screenshots at 150%',
+    JSON.stringify({ contract: 'PR #997 version C, source-native Canvas screenshots at 150%',
       base: process.env.CI_BASE_SHA, generatedFrom: process.env.GITHUB_SHA || 'local',
       optimizedForDeterminism: true,
-      artApproval: false, pixiDeviceVerification: false, frames }, null, 2) + '\n');
+      approvedDirection: 'C', pixiDeviceVerification: false, frames }, null, 2) + '\n');
   console.log('PASS 16 native aligned before/candidate Greenwood screenshots; review in CI artifact');
 }
