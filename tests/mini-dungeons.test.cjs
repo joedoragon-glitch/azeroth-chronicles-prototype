@@ -18,8 +18,8 @@ for(const [i,r]of C.data.regions.entries())test(r.id+' keeps one field-boss comp
  const strongholds=(C.rules.creatureStrongholds||[]).filter(s=>s.region===r.id);assert(strongholds.length>=1,r.id+' has ordinary-monster territorial strongholds');
 });
 
-test('Field compound guardians and the captive remain part of the regional specialist quest',()=>{
- for(const r of C.data.regions){const c=fresh();c.enter(r.id);const z=c.zone(),m=z.minis[0],q=c.questDefs().find(q=>q.clear===m.id),boss=z.enemies.find(e=>e.family===m.family&&e.form==='normal'),captive=z.npcs.find(n=>n.kind==='cage'&&n.family===m.family);assert(q&&boss&&captive,r.id+' field progression authored');kill(c,boss);Object.assign(c.hero,captive);assert(c.interact(captive));assert(!c.s.quests[q.id].done,'boss and captive alone do not clear guarded compound');const gold=c.hero.gold;for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);assert(m.cleared);assert(c.s.quests[q.id].done&&c.s.quests[q.id].paid);assert.equal(c.hero.gold,gold+q.gold);const restored=C.restore(c.snapshot());assert(restored.zone().minis[0].cleared);assert(!restored.traps().some(t=>t.miniId===m.id));}
+test('Outside Greenwood, field compound guardians and the captive remain part of the regional specialist quest',()=>{
+ for(const r of C.data.regions.filter(r=>r.id!=='vale')){const c=fresh();c.enter(r.id);const z=c.zone(),m=z.minis[0],q=c.questDefs().find(q=>q.clear===m.id),boss=z.enemies.find(e=>e.family===m.family&&e.form==='normal'),captive=z.npcs.find(n=>n.kind==='cage'&&n.family===m.family);assert(q&&boss&&captive,r.id+' field progression authored');kill(c,boss);Object.assign(c.hero,captive);assert(c.interact(captive));assert(!c.s.quests[q.id].done,'boss and captive alone do not clear guarded compound');const gold=c.hero.gold;for(const e of z.enemies.filter(e=>e.mini===m.id))kill(c,e);assert(m.cleared);assert(c.s.quests[q.id].done&&c.s.quests[q.id].paid);assert.equal(c.hero.gold,gold+q.gold);const restored=C.restore(c.snapshot());assert(restored.zone().minis[0].cleared);assert(!restored.traps().some(t=>t.miniId===m.id));}
 });
 
 test('Pending field-compound ringleaders prevent clear and retain mini identity with reduced rewards',()=>{
@@ -50,7 +50,7 @@ test('Side interiors replace failed resource-mini locations without becoming bos
 });
 
 test('Peace leaves tribute recoverable without paying an unearned field-compound quest',()=>{
- const c=fresh();assert(c.s.quests['quest-0'].active);c.s.keys.thorn=true;c.rescue('thorn');c.trainExpedition('thorn');for(const b of C.data.bosses)c.victory(b.id,'normal');for(const id of ['darklord',...C.dungeonIds])c.victory(id,'true');claimThrone(c);c.checkEnding();assert(c.s.quests['quest-0'].closedByPeace);c.checkQuests();assert(!c.claim('quest-0'));const node=c.visibleResourceNodes()[0];assert(node&&c.gather(node.id));assert(!c.traps().length);
+ const c=fresh();assert(c.s.quests['quest-0'].active);c.s.keys.thorn=true;c.rescue('thorn');c.trainExpedition('thorn');for(const b of C.data.bosses)c.victory(b.id,'normal');for(const id of ['darklord',...C.dungeonIds])c.victory(id,'true');claimThrone(c);c.checkEnding();assert(c.s.quests['quest-0'].paid,'Mira was rescued before peace');assert(c.s.quests['quest-6'].closedByPeace,'unearned Mirejaw compound quest still closes');c.checkQuests();assert(!c.claim('quest-0'));const node=c.visibleResourceNodes()[0];assert(node&&c.gather(node.id));assert(!c.traps().length);
 });
 
 test('Malformed field-compound saves are rejected',()=>{for(const mutate of [s=>s.zones.vale.minis[0].id='bad',s=>s.zones.vale.minis[0].cleared='yes',s=>s.zones.vale.minis[0].trapPosts=[{x:NaN,y:1,kind:'spikes',index:100}]]){const s=fresh().snapshot();mutate(s);assert.throws(()=>C.restore(s));}});

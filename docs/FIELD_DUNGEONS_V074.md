@@ -1,6 +1,10 @@
-> **Historical record — 19 October 2026:** Candidate status, approvals, failures and next actions below apply to their dated checkpoints. They do not direct a new chat to resume or re-merge old work. The published snapshot is `0.9.1+snapshot.dev.78`; development is paused, with [current state](DEVELOPMENT_STATE.md) and draft #319 governing recovery. Original evidence remains below.
-
 # Outdoor dungeons and specialist rescue audit — v0.7.4
+
+> **21 December 2026 — v0.9.2 owner decision in #977:** The older five-compound quest requirement below is superseded for Greenwood only. *A Teacher Taken* requires defeating Thornfang and freeing Mira, with no Skeleton guardian clearance. The four guardians remain at their existing posts with unchanged roles, rewards, AI and compound-clear mechanics. They are unrelated to Thornfang's inspection work and must not become his mobile escort. All four other field rescue quest requirements remain unchanged. Preserve the saved quest identity, once-only reward and already-closed peace records. A rescued, unpaid active v4 quest completes on normal reconciliation; unearned rescues remain closed by peace. Keep this rule when #978 changes the courtyard. Reserve the layout, permanent exterior clearance and repeatable Treasury captain for that separate integration.
+
+## Historical v0.7.4 notes
+
+The following audit predates the current layout and tutorial. See [development state](DEVELOPMENT_STATE.md) for release status.
 
 ## Implemented encounters
 

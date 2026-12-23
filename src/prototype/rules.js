@@ -2735,7 +2735,7 @@
     quest('sites', null, ['fortress-gate']),
   ];
   for (const [index, family] of [
-    [0, 'thorn'],
+    // Mira's rescue is independent of the unrelated Skeleton guardians.
     [6, 'mire'],
     [12, 'ridge'],
     [18, 'warlord'],

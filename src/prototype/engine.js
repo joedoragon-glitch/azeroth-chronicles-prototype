@@ -990,10 +990,11 @@
               (m.type === 'field' && !this.s.normal[m.family]
                 ? ' + ' + this.boss(m.family).name
                 : '')) +
-        ' · ' +
         (m.type === 'resource'
-          ? 'Clear to unlock expedition resources and marked supplies.'
-          : 'Clear the guardians, defeat the boss and free the captive for the local quest reward.') +
+          ? ' · Clear to unlock expedition resources and marked supplies.'
+          : R.quests.some((q) => q.clear === m.id)
+            ? ' · Clear the guardians, defeat the boss and free the captive for the local quest reward.'
+            : '.') +
         ' Two open approaches and cover allow retreat. Guardians give reduced crowns and EXP.'
       );
     }
@@ -1012,10 +1013,12 @@
         m.cleared = true;
         this.say(
           m.name +
-            ' cleared. ' +
+            ' cleared.' +
             (m.type === 'resource'
-              ? 'Troops can gather and supplies can be recovered.'
-              : 'Any completed quest reward is delivered automatically.'),
+              ? ' Troops can gather and supplies can be recovered.'
+              : R.quests.some((q) => q.clear === m.id)
+                ? ' Any completed quest reward is delivered automatically.'
+                : ''),
         );
         this.event('miniClear', { id: m.id });
         this.checkQuests();
@@ -4832,6 +4835,7 @@
             p &&
             !p.done &&
             (['patrol', 'night', 'escort'].includes(q.kind) ||
+              (q.kind === 'rescue' && q.target === 'thorn' && !this.s.rescued.thorn) ||
               (q.clear && !this.miniCleared(q.clear, q.region)))
           ) {
             p.closedByPeace = true;
