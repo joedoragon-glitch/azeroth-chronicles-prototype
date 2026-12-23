@@ -1,8 +1,57 @@
 # Gameplay and world decisions — consolidated by subject
 
+## Find a design decision
+
+- [Economy, crowns, death penalties and Treasury recovery](#economy)
+- [Companions, Expedition, Barracks, recruitment, pets and labor](#companions)
+- [Hero classes, progression, input and abilities](#heroes)
+- [Combat balance, bosses, enemy AI and Nightmare](#combat)
+- [Pathfinding, collision and performance acceptance for an action RPG](#navigation-quality)
+- [World geography, regions, structures, transport and dungeons](#world)
+- [Narrative, named characters, lore and Archive writing](#narrative)
+- [Visuals, sprite authorship, camera, terrain and presentation](#visuals)
+- [Music, sound effects, event coverage and diagnostics](#audio)
+- [Save modes, software boundaries and historical release governance](#saves)
+
+## Ranger playtest
+
+**Published for evaluation, still under review.** [#999](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/999) gives the Ranger five normal and five charged buttons plus Rally. Columns are display positions. Each ability has its own lesson and level, up to six. Field Treatment and Arrow Volley activate automatically once learned. Gear includes prepaid techniques claimed at the instructor. Tap the learned Rally button to rally, or hold for 0.35 seconds to recall. Preserve old-save conversion.
+
+[Refinements](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1002) are separate from shipped behavior. The layout is provisional. No decision extends it to Paladin, Mage or Rogue.
+
+## Which decisions apply
+
+| Subject | Read first |
+| --- | --- |
+| Hero training and targeting | [Part One](HERO_SKILL_RANK_BALANCE_20261214.md), then [Mage and shared controls](HERO_SKILLS_PART_TWO_20261219.md) and the Ranger playtest above. Older rank tables describe their own release. |
+| Combat | [Conditions](COMBAT_CONDITIONS_V09.md) for Slow, Dizzy, Wither, healing and block. Preserve the straight-line versus area distinction in #970. [#989](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/989) concerns presentation. |
+| World | [Regional art](REGIONAL_ART_968.md) followed by [Greenwood relocations](GREENWOOD_COMPOUND_RELOCATION_20261221.md). Use the later layout for the Treasury and Winter Estate. |
+| Release authority | [Agent policy](../AGENTS.md) and the current request. [Development state](DEVELOPMENT_STATE.md) owns release evidence. Dated design approvals do not authorize a release. |
+
+## Known supersessions and cross-system dependencies
+
+**Pursuit.** [#508](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/508) integrated Pursuit Burst for eligible ordinary melee enemies and melee Ringleaders. The earlier #505 handoff grants no authority to extend it to other roles. Territory and reset behavior are separate.
+
+**12 November 2026 owner-approved v0.9.2 tutorial completion ([#866](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/866)):** Keep `quest-barracks` and its real five stages, with the Rogue's lawful first Charm leading to Recall and genuine Barracks construction. After that quest, the revised #965 Board lesson teaches map navigation and the real Old Orchard Cellars `The Art of Misdirection` critical Codex without awarding a duplicate book or critical bonus. Once an eligible player first selects **completed Barracks → Operations → Gather resources** at Expedition Rank 2, a separate first-use quest guides finite local tribute gathering and actual deposited crowns; remote Full Barracks Resource Expeditions need truthful bilingual descriptions only, not another guided chapter. Tie the Captain and Quest Board exclamation cues to current teaching stages. Preserve original quest IDs, saves, manual player exploration and combat difficulty. Passive hero basic attacks should not initiate boss/captain encounters by proximity alone; deliberate skills and already-active combat still function. These are approved **design decisions**, not evidence of merged/published implementation, CI success or owner play acceptance. The original tutorial shipped in #868. Follow [the revised lesson sequence](NPE_ONBOARDING_20261214.md) for #965.
+
+| Subject | What takes precedence | Earlier material to read with caution |
+| --- | --- | --- |
+| Ringleader burst-defense curve | **20 October**: knee/tail **0.145 / 0.240** | **9 October** reassigned curve **0.250 / 0.375** for ringleaders is superseded; other tiers remain subject to the later accepted rule and source check. |
+| TRUE nighttime progress | **20 October** normal/TRUE non-final boss victory counting and bonuses | Older fifteen-point ceiling and normal-only assumptions are superseded. |
+| Companion eligibility and pets | Later Community Snapshot TRUE-boss pet extension of shared inheritance | Earlier baseline's Soldier/Archer-only phrases describe their original scope; later owner-approved pet support takes priority where implemented. |
+| Sound implementation | Keep contextual identity and event-type coverage, check current recording manifest/audio source | Old 'layered Web Audio only' wording and early soundtrack asset counts are historical implementation snapshots. |
+| Release, tests, art production | **Current explicit owner consent** and [AGENTS.md](../AGENTS.md) | One-time Snapshot test/PR waivers, dated breaks or bulk sprite authorization are **not current permissions**. |
+| Historical sprite inventory | Current [sprite manifest](../assets/sprites/manifest.json) and accepted art contracts | The v0.8.79 231-entry/no-active-sprite statement describes that release only. |
+
+**Cross-references:** Boss/ADDS is grouped under companions but affects boss combat; the arrival/burst-defense decision is grouped under combat but includes travel; the ranged/Neri decision includes a character placement note; and regional lore lives mainly under world with authorial voice under narrative. These are **not missing decisions**—the complete original passages are kept under their principal topic.
+
+## December amendments
+
+The dated sections preserve the design at each checkpoint. Later scoped decisions above and within the relevant subject supersede earlier trials. For exact earlier wording see the [pre-review record](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a8cb632060c2b21198a18667300d2fb823862b3a/docs/DECISIONS.md).
+
 ## 23 December 2026 — Skill bars on desktop and phone · #993 · dev.339
 
-Joel approved two rows on both layouts, tactical labels in English and Spanish, numerical recovery with bottom-up fill and short descriptions with inline condition icons. Click or tap the lower row for Normal and the upper row for Charged. Hold for one second or hover with a mouse to inspect. Select the text to open the matching [Skill Journal entry](SKILL_QUEUE_FORMS_DEV139.md). Preserve the eight remappable keyboard gestures, #970 combat rules and v4 saves. Merge and publication authorized after checks. Physical-device acceptance remains open.
+Joel approved two rows on both layouts, tactical labels in English and Spanish, numerical recovery with bottom-up fill and short descriptions with inline condition icons. Click or tap the lower row for Normal and the upper row for Charged. Hold for one second or hover with a mouse to inspect. Select the text to open the matching [Skill Journal entry](SKILL_QUEUE_FORMS_DEV139.md). Preserve the eight remappable keyboard gestures, #970 combat rules and v4 saves. The two-row controls shipped in dev.339. Physical-device acceptance remains open.
 
 ## Ranger Part Three · #970 merged
 
@@ -12,11 +61,11 @@ Joel approved two rows on both layouts, tactical labels in English and Spanish, 
 
 **Paladin basic block · #970.** Basic block is an independent additional effect of Fortitude. Existing HP and armor growth and their inheritance remain unchanged. Basic block starts at 20% at level 1 and increases by one percentage point per level gained. Only noncritical enemy melee and ranged basics qualify. A successful block prevents 75% of remaining damage and linked effects. Keep armor effectiveness and Skill Block separate. Shared Training passes 20% per rank of the full chance, including the base, only to Soldiers, melee pets and lawful Charmed melee allies. Current and fallen Paladin knowledge uses the current hero level. This grants no block to a successor hero. Skill Block chances stay unchanged.
 
-Use the [Ranger handoff](HERO_SKILLS_PART_THREE_20261219.md) for the eight pairs, treatment rules and shared combat dependencies. Keep #975 archived. Do not use its branch as a release base or assume its rehearsals verify main. Rogue remains separate.
+The [Part Three record](HERO_SKILLS_PART_THREE_20261219.md) preserves the original ability design. Its eight pairs and training rules predate [#999](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/999). See [Ranger playtest](#ranger-playtest). The canceled #975 branch is historical.
 
 ## Leader Aura and armor · 20 December 2026
 
-[Draft #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) uses #965's native World probability of 20% and non-hero melee baseline of 0.75 seconds. Party starts at 10%. All four aura benefits coexist.
+[Published #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) uses #965's native World probability of 20% and non-hero melee baseline of 0.75 seconds. Party starts at 10%. All four aura benefits coexist.
 
 | Living superior | Radius | Attack | Armor | World crit points | Basic frequency |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -106,7 +155,6 @@ On 22 December 2026 Joel confirmed that Sanctuary Oath uses one critical roll fo
 
 Joel explicitly approved separate base cooldowns for Sanctuary Oath (14 seconds) and Last Bastion (20 seconds), superseding the shared Skill 8 lock. Preserve amounts and immediate wards. Capture living eligible allies at release with range and line of sight. Both healing amounts accrue independently over three and five seconds even after recipients move away. No change to other skill recovery.
 
-
 ## 19 December 2026 — Hero queue, dev.321 draft
 
 Hero requests survive brief retreats and Recall. Six consecutive seconds outside combat clear the queue. Re-engagement resets the count. The same window applies before first contact. Menus, pause and background time do not count. Entering protected town, changing zones, dying or reloading clears requests immediately.
@@ -169,7 +217,7 @@ For #965 preserve Magic Shot and Focused Beam identities, unlock and the cooldow
 
 ## 17 December 2026 — Mage Frost recovery and shared Slow boundary (#934 / #940)
 
-Owner approves separate Frost Bolt/Frost Burst recovery clocks only, to make precision Slow attractive without giving up area control. Keep individual recovery, preparation, damage and Slow progression unchanged; Magic Shot/Focused Beam remained shared at this historical Frost checkpoint; the later Skill 6 amendment establishes independent recovery. The earlier global Slow hold ended with the split in #965. #940 remains diagnostic only. Preserve effective earned control and existing counterplay; later integrated tuning remains open. [Current class handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026). No main merge or publication.
+Owner approves separate Frost Bolt/Frost Burst recovery clocks only, to make precision Slow attractive without giving up area control. Keep individual recovery, preparation, damage and Slow progression unchanged; Magic Shot/Focused Beam remained shared at this historical Frost checkpoint; the later Skill 6 amendment establishes independent recovery. The earlier global Slow hold ended with the split in #965. #940 remains diagnostic only. Preserve effective earned control and existing counterplay; later integrated tuning remains open. [Current class handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026).
 
 ## 17 December 2026 — definitive Adaptive gameplay HUD and tutorial reconciliation (#944)
 
@@ -193,56 +241,21 @@ Owner reviewed the October #476/#519 separate Menu arrangement and explicitly re
 
 ## 16 December 2026 — town sanctuary and contextual HUD contract (#944)
 
-Owner-approved town protections prioritize the public buildings used by the hero (Captain, Quest Board, Supplies and refuge), including ground footprints, entrances and walkable approaches. Town-specific noncircular shapes are permitted where warranted; avoid needless encroachment on field encounters, military areas or player construction. Deny party offense while the hero shelters and offense from sheltered allies, including projectiles and periodic damage; preserve nonoffensive healing and defensive support. Classify by actual effects, not historical skill numbers: mixed offensive/support actions require combat outside. A town-triggered boss reset must complete before re-engagement; the 16 October ordinary roaming-return interruption rule remains valid for ordinary returns. Millhaven alone implements the draft correction (380 disengagement core, 390 healing/acquisition/offense band and separate named buffers; Thornfang reset receipt runtime-only, no save schema change). Other towns retain prior rules; their geometry and numerical thresholds are not yet approved. Owner subsequently deferred all town layout/protection reviews to a separate future visual pass, with freedom to relocate roads, buildings and services and revisit protection and interaction distances. Keep the current Millhaven correction; no other town changes in #944. Legitimate near-town or eastern Barracks plots remain valid; prefer field exploration in tutorial guidance without adding a placement prohibition. The owner accepted Millhaven GO with documented deferrals and lifted the town-safety prerequisite for the approved HUD/contextual tutorial block. See the [deferred visual pass handoff](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md#deferred-workstream-regional-visual-pass-and-town-protection) for the original survey PDF and retained evidence. For the exact current evidence, scope, approved hero-panel menu and first Barracks/Talents guidance, and remaining acceptance, use [PR #944's tracker](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md). No merge or release authorization.
+Owner-approved town protections prioritize the public buildings used by the hero (Captain, Quest Board, Supplies and refuge), including ground footprints, entrances and walkable approaches. Town-specific noncircular shapes are permitted where warranted; avoid needless encroachment on field encounters, military areas or player construction. Deny party offense while the hero shelters and offense from sheltered allies, including projectiles and periodic damage; preserve nonoffensive healing and defensive support. Classify by actual effects, not historical skill numbers: mixed offensive/support actions require combat outside. A town-triggered boss reset must complete before re-engagement; the 16 October ordinary roaming-return interruption rule remains valid for ordinary returns. Millhaven alone implements the draft correction (380 disengagement core, 390 healing/acquisition/offense band and separate named buffers; Thornfang reset receipt runtime-only, no save schema change). Other towns retain prior rules; their geometry and numerical thresholds are not yet approved. Owner subsequently deferred all town layout/protection reviews to a separate future visual pass, with freedom to relocate roads, buildings and services and revisit protection and interaction distances. Keep the current Millhaven correction; no other town changes in #944. Legitimate near-town or eastern Barracks plots remain valid; prefer field exploration in tutorial guidance without adding a placement prohibition. The owner accepted Millhaven GO with documented deferrals and lifted the town-safety prerequisite for the approved HUD/contextual tutorial block. See the [deferred visual pass handoff](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md#deferred-workstream-regional-visual-pass-and-town-protection) for the original survey PDF and retained evidence. For the exact current evidence, scope, approved hero-panel menu and first Barracks/Talents guidance, and remaining acceptance, use [PR #944's tracker](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md).
 
 ## 16 December 2026 — approved combat presentation refinement (#943)
 
 Historical approval, fulfilled by merged and published dev.303 ([exact-main Pages #49752164840](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49752164840)). Owner accepted the reviewed [PR #943](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/943) candidate and authorized its narrow merge/publication after documentation reconciliation and passing release checks. The intended visual balance is believable full weapon movement conveyed through restrained, style-aware strokes on the existing static sprites. Preserve native three-step Paladin combo and landed-only contact, wall-clipped Radiant Cross, swept Cross Cleave/Holy Cleave, distinct hostile/pet/Charmed materials and physical Archer/Ranger projectile flight; no placeholder outline wedges, detached beams or false hit markers. No skeletal animation redesign, class rebalance, new mechanics or save change is authorized. Controlled desktop/phone browser captures are not physical-device or sustained autonomous combat acceptance. Preserve existing evidence and regenerate temporary frames as needed; do not assign the owner screenshot management. #934 was paused at that checkpoint and has since resumed independently; it requires overlap reconciliation before its own integration. This specific approval is not general permission for other merges or publications.
 
-
 > **19 December 2026 — #934 Part One.** Part One shipped through #959. Preserve all four classes. #957 covers Mage, shared targeting and the queue. Ranger continued in #970 and Rogue review belongs to Part Four. The [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) governs deferred gameplay evaluation, author acceptance and validation. Keep #638 parked and preserve the Greenwood companion deferral.
 
 > **14 December 2026 — Mage vulnerability amendment:** owner explicitly approves additive stacking of Arcane Fracture, Rupture and Cataclysm. Each technique refreshes/expires independently. Skill 4 forms recover independently so all three can overlap through ordinary play; the subsequent tactical-form amendment extends independent recovery to the explicitly classified pairs in the rank-balance workstream; other forms retain shared recovery. See [rank-balance workstream](HERO_SKILL_RANK_BALANCE_20261214.md). This supersedes earlier nonstacking Mage guidance only.
 
-> **14 December 2026 — scoped numerical progression exception:** owner accepted the four-class rank audit and delegated Paladin-first balance of existing abilities within one combined draft PR. The earlier freeze on speculative replacement mechanics remains. See [current rank-balance workstream](HERO_SKILL_RANK_BALANCE_20261214.md). Rogue B1 and separately approved Hawk work retain their own authority. No merge or publication consent.
+The [Part One record](HERO_SKILL_RANK_BALANCE_20261214.md) preserves the scope and outcomes of the initial numerical review. Subsequent class-specific decisions take precedence within their scope.
 
 ## 14 December 2026 — Ranger scoped skill-balance decision
 
 Owner explicitly approved [PR #932](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/932): Hawk Interception same-retreat-family lockout 5.0s at Rank 1, +0.5s every subsequent rank, 8.5s at Rank 8. This is a specific exception to prior preserve-existing-numbers direction, not approval of other Ranger skill redesigns or new features. Keep old October values and earlier decisions as historical provenance. [Current specification](HERO_SKILL1_FINAL_BALANCE_SPEC_20261024.md). Exact-head focused and PWA validation passed; owner authorized merge and publication. PR #932 merged at a4b28328; dev.300 Pages #49459262447 succeeded.
-
-**So I Became the Dark Lord's Problem** · Subject consolidation reviewed 28 October 2026 · **Design record, not a work queue or release ledger.**
-
-This page collects the owner's recorded design rules and their later amendments **by topic**, rather than forcing developers to search a long chronological change log. It preserves all **29 baseline design-rule paragraphs**, **32 dated decision sections**, and the other substantive introductory decisions from the previous document. Specific dates, numeric values, caveats and historical authorizations stay visible. Reorganization changes **documentation navigation**, not game behavior.
-
-**How to use it:** Start with the relevant subject below, examine later decisions and explicit overrides, then check the actual [architecture and source owners](ARCHITECTURE.md) and [development state](DEVELOPMENT_STATE.md). The owner's current instructions and [AGENTS.md](../AGENTS.md) govern scope and permissions. A dated decision is evidence of design intent, **not** proof the code implements it, that tests passed or that an old permission continues today. Use the [engineering workflow](MECHANIC_DEVELOPMENT.md) before implementing a change. Preserve v4 saves and established IDs unless separately approved.
-
-## Find a design decision
-
-- [Economy, crowns, death penalties and Treasury recovery](#economy)
-- [Companions, Expedition, Barracks, recruitment, pets and labor](#companions)
-- [Hero classes, progression, input and abilities](#heroes)
-- [Combat balance, bosses, enemy AI and Nightmare](#combat)
-- [Pathfinding, collision and performance acceptance for an action RPG](#navigation-quality)
-- [World geography, regions, structures, transport and dungeons](#world)
-- [Narrative, named characters, lore and Archive writing](#narrative)
-- [Visuals, sprite authorship, camera, terrain and presentation](#visuals)
-- [Music, sound effects, event coverage and diagnostics](#audio)
-- [Save modes, software boundaries and historical release governance](#saves)
-
-## Known supersessions and cross-system dependencies
-
-**12 November 2026 owner-approved v0.9.2 tutorial completion ([#866](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/866)):** Keep `quest-barracks` and its real five stages, with the Rogue's lawful first Charm leading to Recall and genuine Barracks construction. After that quest, the revised #965 Board lesson teaches map navigation and the real Old Orchard Cellars `The Art of Misdirection` critical Codex without awarding a duplicate book or critical bonus. Once an eligible player first selects **completed Barracks → Operations → Gather resources** at Expedition Rank 2, a separate first-use quest guides finite local tribute gathering and actual deposited crowns; remote Full Barracks Resource Expeditions need truthful bilingual descriptions only, not another guided chapter. Tie the Captain and Quest Board exclamation cues to current teaching stages. Preserve original quest IDs, saves, manual player exploration and combat difficulty. Passive hero basic attacks should not initiate boss/captain encounters by proximity alone; deliberate skills and already-active combat still function. These are approved **design decisions**, not evidence of merged/published implementation, CI success or owner play acceptance. The original tutorial shipped in #868. Follow [the revised lesson sequence](NPE_ONBOARDING_20261214.md) for #965.
-
-| Subject | What takes precedence | Earlier material to read with caution |
-| --- | --- | --- |
-| Ringleader burst-defense curve | **20 October**: knee/tail **0.145 / 0.240** | **9 October** reassigned curve **0.250 / 0.375** for ringleaders is superseded; other tiers remain subject to the later accepted rule and source check. |
-| TRUE nighttime progress | **20 October** normal/TRUE non-final boss victory counting and bonuses | Older fifteen-point ceiling and normal-only assumptions are superseded. |
-| Companion eligibility and pets | Later Community Snapshot TRUE-boss pet extension of shared inheritance | Earlier baseline's Soldier/Archer-only phrases describe their original scope; later owner-approved pet support takes priority where implemented. |
-| Sound implementation | Keep contextual identity and event-type coverage, check current recording manifest/audio source | Old 'layered Web Audio only' wording and early soundtrack asset counts are historical implementation snapshots. |
-| Release, tests, art production | **Current explicit owner consent** and [AGENTS.md](../AGENTS.md) | One-time Snapshot test/PR waivers, dated breaks or bulk sprite authorization are **not current permissions**. |
-| Historical sprite inventory | Current [sprite manifest](../assets/sprites/manifest.json) and accepted art contracts | The v0.8.79 231-entry/no-active-sprite statement describes that release only. |
-
-**Cross-references:** Boss/ADDS is grouped under companions but affects boss combat; the arrival/burst-defense decision is grouped under combat but includes travel; the ranged/Neri decision includes a character placement note; and regional lore lives mainly under world with authorial voice under narrative. These are **not missing decisions**—the complete original passages are kept under their principal topic.
 
 <a id="economy"></a>
 ## Economy, crowns, death penalties and Treasury recovery
@@ -335,7 +348,6 @@ Roster size, rank gates, training, health, formations, normal and TRUE boss pets
 
 - **H remains the default keyboard Heal command.** The touch button is retired. It accepts conventional Rangers, authenticated ranged Charmed creatures, and the Little Lifebinder boss pet whose authored Stay Alive skill heals an ally. Other pets, melee Charmed monsters, forged captures, fallen/reserve companions, silenced casters and Charmed workers are not newly enabled. Boss-pet ownership must be backed by the TRUE unlock.
 - Manual Heal and automatic ally triage share the existing five-second Ranger support effect, Neri-trained amount, ten-second base cooldown per caster and coverage checks. In combat the first automatic Heal requires target HP below 70% for the hero or 60% for a companion. Outside combat any missing target HP qualifies. Patients below 30% take priority, with the hero first within each urgency tier. A manual request prefers an eligible hero. A second effect requires both current target HP and projected HP after incoming support to stay below the applicable threshold. Two concurrent effects are the limit. Charmed healers consume their existing `charmSupportCd` instead of acquiring a separate cooldown; pet commands consume `healCd` and do not replace or reset the Lifebinder's authored on-impact combat skill. H can queue one transient, hero-directed request during eligible healers' cooldown, without writing queued requests into saves. Ranger Mana Recovery and class-specific combat skills remain separate.
-
 
 #### Shared Heal critical eligibility (#965)
 
@@ -454,7 +466,7 @@ Joel set [#901](https://github.com/joedoragon-glitch/azeroth-chronicles-prototyp
 
 Use the same base for ordinary attacks and defensive counters during Recall. Keep the movement floor separate from basic recovery. Ranged pets and hired Archers retain 0.85 seconds. The Paladin’s 100/110/120% sequence averages 110% on a single target over a complete cycle. The selected rate is approximate compensation. It grants no combo or finisher to other actors.
 
-[Leader Aura #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) is implemented in its own draft. The #965 baseline alone excludes those bonuses. [The combined combat candidate #965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965) combines #901 with rolling HP, Slow, Dizzy and criticals. Evaluate sustained fight pressure during playtesting. [Issue #895](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/895) tracks natural encounter timing and playtest evidence.
+[Leader Aura #951](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/951) shipped in dev.331. Apply its bonuses on top of the earlier baseline. [The combat update #965](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/965) combines #901 with rolling HP, Slow, Dizzy and criticals. Evaluate sustained fight pressure during playtesting. [Issue #895](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/895) tracks natural encounter timing and playtest evidence.
 
 ### Dated decisions and later revisions
 
@@ -641,9 +653,7 @@ The owner authorizes a game-wide, player-adjustable **Auto / Compact / Standard*
 
 The owner also chooses **125% as the new world-camera default**, with 100%, 150% and 175% retained. The new default is only for unconfigured preferences; previously saved explicit per-device screen-mode zoom choices must remain. Camera framing, UI density, Pixi/Canvas pixel density, v4 saves and actual gameplay rules are independent concerns. Review projected warnings, map projection, camera anchors and performance before accepting. Earlier 150% camera decisions below remain dated history, not the new default. This is design approval for a draft, **not** authorization to merge or publish.
 
-
 Rendering-only boundaries, original sprite masters, camera framing, supported layout sizes and visual cues. Old sprite inventory numbers refer to their dated releases.
-
 
 ### 4 November 2026 — landscape-only phone experience (owner-approved design; runtime pending)
 
@@ -666,7 +676,6 @@ Rendering-only boundaries, original sprite masters, camera framing, supported la
 **Stage 3 — permanent horizontal phone viewport, 4 November 2026 (implemented, merged and published; physical-device review pending):** On the owner's clarification, the previously planned bilingual rotation prompt and simulation pause are **cancelled**. The implementation keeps the public `phone.html` as a lightweight orientation-aware outer shell, `phone-game.html` as the original phone game HTML, and `styles/phone-frame.css` as the physical-viewport transform. `scripts/build.cjs`, `scripts/site-assets.cjs`, `sw.js` and the manifest are coordinated so both pages remain offline capable and the same campaign can stay mounted while rotating. Stage 2 phone landscape menus continue to run against the inner 800×375-style landscape viewport, independent of the outer physical orientation. Desktop/Chromebook, gameplay rules, input controls and save schemas are not changed. **This was incorporated into merged PR #793 and published with dev.254.** The Stage 3 source/test commit [`666df0b`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/666df0b1328da6e4e367b0795ede90bbc9893ac8) passed [focused CI #41808418064](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41808418064) (including live Campaign continuity across physical viewport turns and reproducible offline packaging) and [Chromium PWA update #41808418043](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41808418043). **These are emulator/browser results, not physical iPhone Safari or installed-PWA verification.** The full workflow is merged and published at [main `58b4100c`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/58b4100c459bd5e8af694c1da3cca634bde53396) with [Pages success #41809923464](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41809923464). The remaining acceptance risk is iOS Safari/PWA handling of a transformed same-origin frame, including touch, focus, native backup pickers, audio gesture unlock and safe-area edges; those are Stage 4 device gates. Direct `index.html?experience=phone` remains a diagnostic screen-override path rather than the public fixed-horizontal phone entry.
 
 **Stage 2 — landscape menu refinement, 4 November 2026 (implemented, merged and published; device verification pending):** Continuing this same draft workstream after the already-merged #791 title/menu changes, the phone-only landscape CSS now restores the intended broad title-owned modal widths regardless of legacy dialog-size selectors, raises all five title action targets to at least 44 CSS pixels, arranges the four class-selection cards in two columns, and gives the Adventure and Game/settings indices two columns where landscape permits. Inline graphics/sound settings retain one labeled control per row and a wider scrollable dialog. Existing maps, Archive reading, confirmation flows, title's language welcome, first-use consent and all four class choices remain intact. The earlier portrait rules are historical, while the public fixed-horizontal phone entry uses the same native landscape game layout. The scoped existing HUD tests now include source assertions and real-shell landscape geometry checks for the title, class selection and Adventure menu. **These are implemented in the draft branch; focused validation passed on source commit [`d20eaa3d`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/d20eaa3d61980669f4042f11294073e6fdc19014) in [CI #41800686562](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41800686562). The subsequent dev.254 candidate [PWA browser #41809626063](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41809626063) and [main/Pages #41809923464](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41809923464) passed. Stages 1–3 are merged and published, but not physically iPhone-verified.** Stage 3 implements a persistent sideways landscape frame in physical portrait, not a rotate-to-play prompt or pause.
-
 
 **Decision intent at a glance:** The accepted 150% framing and original-master sprite workflow guide visual work; world collision, encounter rules and saves must not shift merely to match an image. Historical sprite counts do not describe today's installed manifest.
 
@@ -788,7 +797,6 @@ The expanded shell runs one shared Campaign state. `data.js` carries approved co
 
 The expanded game is published at the existing GitHub Pages URL; legacy.html retains v0.5. GitHub Pages/PWA is the supported and canonical game target, with assets cached by the service worker after the first connected load. The game is explicitly a multi-file application: JavaScript, CSS, images, audio and future asset types may remain separate files. No feature, test, asset pipeline or release decision may require preserving a self-contained single-HTML build. Historical portable HTML output is optional legacy convenience only and may be incomplete or retired rather than constrain the live game.
 
-
 ### Foundation rules (original baseline wording retained)
 
 #### Succession persistence and reset
@@ -838,14 +846,11 @@ Owner approved treating recovery and preparation as a joint balance budget, espe
 
 - **15 Dec 2026, #934 (draft):** owner approved Rogue automatic-primary Charm before damage. The fixed 12% roll occurs only after native hit gates and positive damage calculation; capture replaces HP loss and kill rewards, failed roll resolves native damage. Historical surviving-primary-only instructions are superseded for this candidate. All eligibility, quotas, save RNG and provenance remain unchanged. See `docs/HERO_SKILL_RANK_BALANCE_20261214.md`.
 
-
 ### 15 December 2026: Charm pity, allied healing and class knowledge (PR #934 draft)
 The owner approved hidden campaign-wide hard pity on the eighth eligible automatic-primary Charm contact after seven failures; normal chance stays 12%, success resets, invalid contacts never count. Capture is before HP loss and replaces the primary damage/reward. Optional compatible v4 `rogueCharmFailures` defaults to zero for historical saves. Native boss-pet instant ally Heal accounts for incoming restoration. Shared Training inherits applicable current discipline bonuses and current/fallen class innate growth at the current hero level: Paladin HP and armor effectiveness, Mage damage, Ranger speed and special cooldown reduction, Rogue critical chance. The existing 60% cooldown cap is retained; no historical level snapshots, fallen talent inheritance or personal multiclass hero stats. New individual companion special releases use the inherited reduction; recovery buffs apply consistently to eligible Heal casters. Basic cadence, global locks, interruption penalties and passive guard clocks remain unchanged. Shared Heal urgency triage and conditional second stack (maximum two) are implemented in the draft; integrated validation remains pending. Preserve base 10s/5s healing; see [current handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026). Candidate only, exact-head integration pending; no merge/publication authorization.
 
-
 ### 15 December 2026: PR #934 reconciliation checkpoint, full scope retained
 Owner clarified that the temporary reconciliation pause is a deliberate checkpoint after rapid accumulation of interdependent balance and shared-system changes; its purpose is to review the combined candidate, detect stale assumptions, unintended interactions and gaps, and establish a coherent continuation plan before further gameplay changes. It does not cancel, defer or narrow any previously approved four-class skill, combat or companion improvement in PR #934. The checkpoint ends when the scope, evidence, risks and remaining work are reconciled, not when all release tests are already complete. It remains open until that review is evidenced. Reassess earlier classes against later decisions, reconcile interactions and documentation, and then complete the remaining agreed work in the same combined candidate. Goal: the complete package for the forum community, not a partial update. Avoid unrelated additions, preserve current-main improvements, validate and prepare for release; separate explicit merge/publication authorization remains required. The [current workstream handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) is authoritative for outstanding work and validation status.
-
 
 ### 15 December 2026: Rogue has equal scope in PR #934
 Owner explicitly rejects excluding Rogue because of previous PR #921. B1 is the starting balance, not a freeze or defect-only exception. Reassess her full skill repertoire and rank progression against the same criteria and later shared-system decisions as the other three classes; make justified scoped improvements, preserve established identity and successful existing mechanics. The review remains outstanding and is part of the complete combined release. See the [current handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026). No new numerical decision or release authorization implied.
@@ -862,10 +867,8 @@ Owner approved replacing stationary Skill 5 fields with mobile, Rogue-centered f
 ### 15 December 2026: Universal defensive hierarchy and consolidated continuation (PR #934 draft)
 The owner supersedes strongest-only native ward/stance policy: all protective music comes first, then distinct native magical wards multiply in application order, with independent expiry and same-source refresh, then applicable independent physical defenses. Preserve authored effect scope, eligibility, armor ordering, and accepted additive overlap of two mobile fields. No new general HP reduction or additional cap. Implemented in draft #934 with controlled layer and expiry checks. Concussion and Impact Damage are already implemented candidates (ebfc87b, 3ca00f8), with provisional named-boss hard-control exemption; validate rather than reimplement. The [current handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) is the single operative backlog; historical instructions and evidence are not additional tasks. Draft #934 incorporates main through dev.302, including published #932 suppression and the transferred #933 reaction on top. Remaining flight and ranged review belongs to the Ranger pass. Complete approved Ranger/Rogue work and combined regressions; keep draft, no merge/publication authority.
 
-
 ### Owner-approved taunt targeting amendment — 15 December 2026
 The owner explicitly corrected the earlier message copied by mistake: the latest collaborative proposal is approved and supersedes the blanket exception for scripted boss specials. Judgment / Grand Judgment keep fixed 3s / 4s boss durations and existing ordinary durations, independent clocks, hit admission and refresh rules. A lawful free target decision can prefer the Paladin for newly selected offensive directional, line/charge, volley, targeted ground and multi-mark special attacks. Preserve original warning and queued sequences, geometric damage to all actors, movement and terrain/arena admission, native rings, fixed formation/patterns, summons, self-defense and victim-specific scripted mechanics. Archive fresh hook and sabotage aim can redirect, while existing captures and native hit-time healer/capture selection retain their rules. Cindermaw ally equalisation retains intrinsic selection; the subsequent approved pending amendment additionally clears Taunt on successful commitment; new Mire directional aim does not replace native capture resolution. Cindermaw charge/seal eligibility uses the same redirected target when taunted. Captains (including Dreadmaw) already receive the lawful ordinary target from the shared enemy decision; native geometry and tracking remain intact. No damage transfer or changes to boss duration, phases, cadence, or v4 schema. Candidate source and focused target-selection tests updated; full native campaign, browser and encounter acceptance remain pending. No merge/publication authorization.
-
 
 ### 15 December 2026: Universal Weaken and Paladin repertoire (PR #934 draft)
 Owner-approved design (implementation status tracked separately): universal 10% additive outgoing reduction per active stack, seven-stack cap; independent expiry, repeated applications add, overflow discarded, no refresh/replacement/grace; partial cleanse removes longest remaining stacks first, full cleanse removes all. Existing icon shows active count. Skill 2 retains reviewed progression (tap 1/2/3, charged 1/2; 3–6.5s / 4–7.5s), Consecrated Wave two stacks (working interpretation: all ranks), 5–8.5s. Oath Strike replaces Weaken with 150–220 radial push using shared Concussion and impact rules; Last Bastion loses Weaken but retains protection and existing cleanse. Approved Cindermaw and Dreadmaw counters are case-specific; no general enemy redesign. Rogue individual balance deferred to her phase, Ranger flight/ranged decisions to his. See the [binding decision record](HERO_SKILL_RANK_BALANCE_20261214.md#universal-weaken-reconciliation-inventory--15-december-2026-binding-decisions-and-historical-source-review) for exact approved mechanics, including both boss counterplays, and the [implementation evidence](HERO_SKILL_RANK_BALANCE_20261214.md#weaken-and-paladin-implementation-evidence--15-december-2026) for validation status. No release authority.

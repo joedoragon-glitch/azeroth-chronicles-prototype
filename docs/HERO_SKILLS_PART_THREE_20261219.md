@@ -1,5 +1,7 @@
 # Hero balance, Part Three — Ranger
 
+[Current Ranger playtest](DECISIONS.md#ranger-playtest) · Five normal and five charged buttons remain under evaluation for Ranger only.
+
 **Historical Ranger design · [#970 published in dev.338](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51299551351).** Joel accepted the Ranger corrections and bilingual teaching pass. #975 was canceled. For the subsequent five-slot rows, automatic Field Treatment and Volley, equipment techniques, individual training and save conversion, follow [#999](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/999) and the [dev.344 record](DEVELOPMENT_STATE.md#23-december-2026--999-ranger-playtest--dev344-published). Earlier controls, ranks and tests below describe the original release. They do not establish current device acceptance or earned progression.
 
 [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) shipped through #959 and [Part Two](HERO_SKILLS_PART_TWO_20261219.md) through #957. Keep the shared queue, touch controls and Mage changes. [Rogue](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md#part-four) remains a separate review. Do not reopen accepted Ranger art or merge unrelated effects work.

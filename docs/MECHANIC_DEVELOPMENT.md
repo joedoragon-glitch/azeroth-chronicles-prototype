@@ -1,6 +1,6 @@
 # Developing and verifying a game change
 
-**So I Became the Dark Lord's Problem** · Maintained engineering workflow · Workflow coordination updated 16 December 2026
+**So I Became the Dark Lord's Problem** · Engineering workflow
 
 **What this page is for:** A practical workflow for changing mechanics, AI, companions, menus, navigation, saves, graphics, audio and other game systems **without repeating old work or creating unverified releases**. It guides implementation and evidence, but **is not permission to start a historical task**.
 
@@ -121,6 +121,8 @@ This is the **default for every multi-stage development plan**, not a soundtrack
 **Examples across the game:** An unobserved long-audio-cache transition concern is Phase 7 QA until real evidence proves a current blocker; an actual broken required score renderer blocks its pilot phase. A visual seam in Greenwood Vale intended as flagship polish may be a required visual blocker, while a noncritical aesthetic enhancement outside the approved stage can be a later issue. An unrelated historical CI failure should not stop a navigation phase if the current original navigation regressions pass and the independence is documented. These are classification examples, never advance waivers.
 
 ## 5. Keep the documentation and change together
+
+Write current instructions in the guide that owns the behavior. A player should be able to follow the English and Spanish guides without knowing a PR number. Use the [public communication guide](COMMUNICATION_STYLE.md) for those pages. Put build evidence in [Development state](DEVELOPMENT_STATE.md#publication-history) and unfinished work in the owning PR. Check links into the changed section and superseded handoffs.
 
 Per [AGENTS.md](../AGENTS.md#standing-documentation-ownership--part-of-every-change-28-october-2026), the implementer owns documentation **throughout development**, not during an unrelated future audit.
 

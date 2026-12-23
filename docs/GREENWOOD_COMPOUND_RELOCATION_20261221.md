@@ -1,6 +1,6 @@
 # Greenwood compound relocation and Winter Estate — owner approval, 21 December 2026
 
-Prepared against #968 on main after #977. Joel approved release after a clean integration on 23 December 2026. The owner approved the fourth native renderer garden pass and both exchanged compounds, then explicitly united the old Orchard Den Stockade encounter with Scornfang's Treasury.
+Published through #978 in dev.335 after #968. The owner approved the fourth native renderer garden pass and both exchanged compounds, then explicitly united the old Orchard Den Stockade encounter with Scornfang's Treasury.
 
 * West stockade: original perimeter/gate, moved Treasury and yard props, four skeleton guardians (one melee, three ranged) from the obsolete encounter. The gate identifies the courtyard; the separate Treasury door leads to the unchanged existing interior. One-time exterior guard clearance (including pending guardians) is required before the first raid. Historic `field-thorn` identity is retained solely for v4 compatibility; its new type and name identify the Treasury, independent of Thornfang. Already earned Treasury progress is grandfathered; already cleared defenders are not revived.
 * East: expanded former Treasury perimeter, camp gate, tents, props, four Goblins, 180-crown tribute source and defensive traps. Outside camping gear stays west. No new tribute or monster slots.

@@ -1,6 +1,6 @@
 # Documentation directory — what each document is for
 
-**So I Became the Dark Lord's Problem** · Maintained directory · **491 Markdown documents indexed**.
+**So I Became the Dark Lord's Problem** · Maintained directory · **499 Markdown documents indexed**.
 
 Every tracked Markdown document appears **once** below, grouped by subject, with a one-sentence purpose. **Bold document links identify maintained guides and references**; regular-weight links are dated historical records. This page helps you choose which file to open. It is **not** a release ledger, approval list, proof of implementation or invitation to resume an old task.
 
@@ -8,7 +8,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 **Current release routing:** See [Development state](DEVELOPMENT_STATE.md) for the exact published build and outstanding device acceptance. Use the relevant GitHub issue/PR for workstream status and [engineering workflow](MECHANIC_DEVELOPMENT.md) for interrupted-session recovery. Closed #297 and #192 are historical evidence only.
 
-**Current next milestone — v0.9.2 functional completion (owner direction, 9 November 2026):** [Development state](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026) and [release planning notes](V09_RELEASE_NOTES.md) now route work to existing-game functional stabilization, save integrity and evidence-led regional progression, beginning in Greenwood. The prior Dark Crown priority has concluded as a **merged and published implementation** through [#769](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/769); artistic/device acceptance remains distinct. [Obsolete v0.9.2 draft #781](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/781) must not be merged unchanged, and no formal v0.9.2 publication has occurred. The owner-closed Chromebook optimization phase remains maintenance-only, with [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839) as phase exit, [#841](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841) as Highlands Pixi exception and [#755](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/755) as campaign/device acceptance. Fifth-class/Field Labs, broad new content, speculative skill redesign and unrequested optimization are outside this milestone. This navigation note is not approval to merge, deploy or claim player acceptance.
+**Start by task.** [Play](../README.md) · [Jugar en español](../GUIA_EN_ESPANOL.md) · [Check milestone progress](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Trace a release](DEVELOPMENT_STATE.md#publication-history) · [Check Ranger playtest scope](DECISIONS.md#ranger-playtest). Historical records below preserve context and confer no approval.
 
 **Description caveat:** Core guides and representative historical files were checked against their contents. For other older files, these brief finding-aid descriptions use their titles, subjects and provisional registry classifications—not a claim that every historical body was independently audited. Labels such as *Dated record* describe source context, not a present work order.
 
@@ -86,7 +86,6 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - **[Rogue Charm Heritage](ROGUE_CHARM_HERITAGE_589.md)** — **Reference.** Charmed heritage abilities, nighttime species, published implementation evidence and pending balance review.
 - **[Rogue Rank and Stacking Reconciliation](ROGUE_SKILL_RANK_PROGRESS_AND_STACKING_RECONCILIATION_20261029.md)** — **Reference.** Current #606 stacking/rank integration versus earlier alternatives and instructor/journal verification.
 - **[Warning Effect Handoff](WARNING_EFFECT_HANDOFF_20261028.md)** — **Reference.** Native warning expiration at actual attack release across Canvas and the Pixi overlay.
-
 
 ### Rogue/Bard fourth-class work
 
@@ -167,9 +166,10 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Hero Skill1 Area4 Final Review 20261024](HERO_SKILL1_AREA4_FINAL_REVIEW_20261024.md) — *Dated record.* Examines hero skill1 area4 final for source or design inconsistencies, recording dated findings and limits.
 - [Hero Skill1 AV And In Game Guidance Scope 20261024](HERO_SKILL1_AV_AND_IN_GAME_GUIDANCE_SCOPE_20261024.md) — *Dated record.* Specifies intended hero skill1 av and in game guidance scope behavior or boundaries, subject to later decisions.
 - [Hero Skill1 Companion Dependencies 20261024](HERO_SKILL1_COMPANION_DEPENDENCIES_20261024.md) — *Dated record.* Describes hero skill1 companion dependencies decisions, constraints or engineering observations from its original development checkpoint.
-- [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) — *Merged #934.* Records the first round of hero balance decisions and checks.
-- [Combat conditions](COMBAT_CONDITIONS_V09.md) — Keep the #992 block and healing rules alongside Ranger Part Three.
-- **[Part Three handoff](HERO_SKILLS_PART_THREE_20261219.md)** — Published #970 Ranger design and bilingual lessons. See [#999](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/999) for subsequent changes to controls, automation and training.
+- [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md) — *Dated record.* First hero balance pass shipped through #959.
+- [Part Two handoff](HERO_SKILLS_PART_TWO_20261219.md) — *Dated record.* Mage and shared targeting changes shipped in #957.
+- **[Combat conditions](COMBAT_CONDITIONS_V09.md)** — **Maintained guide.** Status effects, healing, block and projectile rules.
+- [Part Three handoff](HERO_SKILLS_PART_THREE_20261219.md) — *Dated record.* Ranger ability design before the #999 playtest.
 - [Hero Skill1 Final Balance Spec 20261024](HERO_SKILL1_FINAL_BALANCE_SPEC_20261024.md) — *Dated record.* Describes hero skill1 final balance spec decisions, constraints or engineering observations from its original development checkpoint.
 - [Hero Skill1 Self Taught Combat Design 20261024](HERO_SKILL1_SELF_TAUGHT_COMBAT_DESIGN_20261024.md) — *Dated record.* Specifies intended hero skill1 self taught combat design behavior or boundaries, subject to later decisions.
 - [Hero Skills Consolidation 20261015](HERO_SKILLS_CONSOLIDATION_20261015.md) — *Dated record.* Describes hero skills consolidation decisions, constraints or engineering observations from its original development checkpoint.
@@ -188,6 +188,8 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Slow Cooldown Interaction 20261015](SLOW_COOLDOWN_INTERACTION_20261015.md) — *Dated record.* Describes slow cooldown interaction decisions, constraints or engineering observations from its original development checkpoint.
 
 ### Enemy AI, bosses, captains and battle hazards
+
+- [Enemy technique cooldown diagnosis](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) — *Dated record.* Earlier interruption trial and subsequent targeting changes.
 
 - **[Boss Captain Range Audit](BOSS_CAPTAIN_RANGE_AUDIT.md)** — **Reference.** Examines boss captain range for source or design inconsistencies, recording dated findings and limits.
 - [Captain Healing And Treasury Guards 20261025](CAPTAIN_HEALING_AND_TREASURY_GUARDS_20261025.md) — *Dated record.* Describes captain healing and treasury guards decisions, constraints or engineering observations from its original development checkpoint.
@@ -286,8 +288,9 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Greenwood Work Readiness Audit](GREENWOOD_WORK_READINESS_QUALITY_AUDIT_20261028.md) — *Dated record.* Original 17 findings and route/scene/save acceptance rubric, with current status routed to the feature handoff.
 - **[Greenwood watermill #814 — independent restart and #828/main reconciliation](GREENWOOD_WATERMILL_PR814_RESTART_HANDOFF_20261105.md)** — **Current branch-specific engineering handoff (5 Nov 2026).** Exact main ancestry, owner's creek/door/bridge decisions, v4 route migration, CI and artwork blocker, and integration boundaries with parallel environmental PR #828. Read on #814's branch; draft, not shipped.
 
-
 ### Regions, settlements, transportation and terrain
+
+- [Greenwood compound relocation](GREENWOOD_COMPOUND_RELOCATION_20261221.md) — *Dated record.* Treasury, Gardener Hamlet and Winter Estate changes.
 
 - **[Abyss Air Superiority Canon](ABYSS_AIR_SUPERIORITY_CANON.md)** — **Reference.** Explains the Dark Lord's purple dragon and unfinished breeding, flight and air-superiority project at Abyss Bastion.
 - **[Abyss Bastion Dungeon Depth](ABYSS_BASTION_DUNGEON_DEPTH.md)** — **Reference.** Describes abyss bastion dungeon depth decisions, constraints or engineering observations from its original development checkpoint.
@@ -341,6 +344,8 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 ## Sprite art, textures and visual design
 
+- **[Combat feedback](../tools/combat-feedback/README.md)** — **Reference.** Effects implemented in #989.
+- [Regional art](REGIONAL_ART_968.md) — *Dated record.* Part A approvals and exclusions before the Greenwood relocation.
 
 ### Sprite pipelines, manifests and original-master policies
 
@@ -421,7 +426,6 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 - **[Chromebook Graphics Preparation Cache Policy](CHROMEBOOK_GRAPHICS_PREPARATION_CACHE_POLICY_20261028.md)** — **Design reference.** Prepared arrivals, voluntary Canvas bypass and graphics cache retention; source/release status is separately evidenced.
 
-
 ### Historical PixiJS and WebGL pilot experiments
 
 - [PIXI Twilight Glow Failure 20261026](PIXI_TWILIGHT_GLOW_FAILURE_20261026.md) — *Dated record.* Describes PIXI twilight glow failure decisions, constraints or engineering observations from its original development checkpoint.
@@ -439,6 +443,8 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 **Current cross-chat performance handoff (4 November 2026):** Before triaging any new owner slowdown screenshot or exported JSON, read the [active performance issue map and playtest intake protocol](DEVELOPMENT_STATE.md#active-performance-evidence-and-playtest-routing) and [R0–R3 final record in issue #783](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/783). [R2 diagnostics #784](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/784) are **merged but not published**, while [R3 test-only #789](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/789) is **tested but still draft**. This spans other open simulation, navigation, projectile, memory and hardware-acceptance problems; do not presume every stall has a Pixi cause.
 
 ### Frame rate, recovery, optimization and profiling
+
+- [Regional checks](PR971_REGIONAL_CHECKS.md) — *Dated record.* Regional simulation checks and recovery outcomes.
 
 - [Adaptive Frame Skip DEV166](ADAPTIVE_FRAME_SKIP_DEV166.md) — *Dated record.* Describes adaptive frame skip decisions, constraints or engineering observations from its original development checkpoint.
 - [Adaptive Frame Skip Two Frame 20261023](ADAPTIVE_FRAME_SKIP_TWO_FRAME_20261023.md) — *Dated record.* Describes adaptive frame skip two frame decisions, constraints or engineering observations from its original development checkpoint.
@@ -583,7 +589,6 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Work Mode Source Handoff Audit 20261016](WORK_MODE_SOURCE_HANDOFF_AUDIT_20261016.md) — *Dated record.* Examines work mode source for source or design inconsistencies, recording dated findings and limits.
 
 ## Other dated system findings
-
 
 ### Gameplay, interface and environment follow-ups
 

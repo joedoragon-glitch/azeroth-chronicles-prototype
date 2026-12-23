@@ -1,17 +1,16 @@
 # So I Became the Dark Lord's Problem — current release and planned v0.9.2
 
-**Published development snapshot:** [Development state](DEVELOPMENT_STATE.md) tracks the hosted build and remaining device and campaign acceptance. **v0.9.2 remains the next planned functional-completion milestone.** The earlier version/PWA draft [#781](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/781) is obsolete. The older snapshot sections below are dated release records.
+## Where the game stands
+
+You can [play the prototype](../README.md#play) now. I’m still working on **v0.9.2**. I want to be able to tell you that you can get through the whole game and pick up your adventure where you left it, even after an update. I still have to verify that.
+
+I’ve also been changing things along the way, sometimes simply because I wanted to see how they’d turn out. If you play the Ranger, for instance, you’ll find five normal skills and five charged ones on the two bars. I’m still trying out that arrangement.
 
 ## Planned v0.9.2 — functional completion, not new feature expansion
 
-The goal is to validate and complete the **existing supported campaign**, not introduce another feature expansion. First reconcile present source and the historic backlog; protect long-session v4 saves, then examine real player-accessible progression from Greenwood Vale through the other regions, Abyss Bastion and endings. Include quests, bosses, rescues/training, Barracks and companions, economy/equipment, controls/travel, save/reload and backup import/export. Normal, Nightmare, Awakening and TRUE content require evidence of legitimate accessibility, not just direct engine simulations. [Development state](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026) owns the scope and current evidence; [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) tracks real campaign and device acceptance.
+The [milestone and remaining checks](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026) cover save continuity, earned progression, device acceptance and release preparation. The [publication history](DEVELOPMENT_STATE.md#publication-history) records what shipped. I haven’t decided what will go into v0.9.3.
 
-**Save-integrity candidate, not released:** Current unmodified dev.288 code reproduced the long-session population/save refusal in [#634](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/634). Expanded correction [PR #864](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/864) passed exact-head focused and targeted PWA checks, including old-v4 near-cap recovery and other save-write protections. It remains **unmerged and unpublished**; a passing candidate does not mean live saves are repaired or that physical-device/long-run acceptance is complete. Follow the owning audit and fresh PR state before integration.
-
-Preserve the four existing class identities and approved mechanics. The owner's later explicit [four-class improvement scope #934](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/934) supersedes the November blanket skill-freeze direction for that scope only; it remains unpublished and requires its own integration and acceptance. Unapproved redesigns remain deferred. The fifth Strategist class, Field Labs, speculative redesigns, new terrain/content, broad test-debt cleanups and another generic performance sprint are not v0.9.2 requirements. Dark Crown #769 is already in the published baseline; artistic/device signoff is separate. A real 0.9.2 release candidate needs a fresh exact-source version/cache/build and accurately scoped test and acceptance evidence; merge and publication still require explicit authorization. No 0.9.2 release, player update or complete campaign certification is claimed here.
-
-
-**Repository and report-branding gates for the future release:** The creator plans to rename the GitHub repository to `SIBDLP` before v0.9.2; current launch links are still valid for the presently published source and should not be replaced by unverified guesses. Check the [maintained migration policy](BRAND_IDENTITY.md#planned-repository-rename-before-v092-release--not-yet-authorized-for-execution) and verify new Pages desktop/phone links, PWA/offline upgrades and save retention before public link changes. Player-facing playtest report filenames must use SIBDLP; existing published dev.288 still exports the legacy `Azeroth_Playtest_Report.json` name until a separate, tested runtime correction ships. No independent external campaign playtester or regular external feedback program is currently confirmed.
+The entries below describe earlier versions. For the current controls and save instructions, see the [player guide](../README.md).
 
 ## Historical 20 October published updates
 

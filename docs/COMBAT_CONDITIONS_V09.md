@@ -8,6 +8,7 @@
 
 See the [combat decisions](DECISIONS.md), [volley geometry](AOE_EFFECTIVE_GEOMETRY_V092_20261116.md) and [charged feedback](AUDIO_SFX_STAGE_CONTRAST_AUDIT_20261116.md). Apply #965 eligibility at contact. #911 orders straight contacts before terrain. Arcs test only the landing spot. Directional volleys remain straight. #910's extra success burst is retired.
 
+[Current block and healing rules](#skill-block--23-december-2026-playtest-in-992) take precedence over the early estimates below.
 
 ## Earlier decisions and evidence
 
@@ -67,7 +68,7 @@ effects and protected boss phases continue under their original rules.
 Its independent temporary producer remains in an unsaved WeakMap. Test pixels
 on actual phones before claiming device readability.
 
-## Current update and where players learn it · 15 October 2026
+## October tutorial and vocabulary · 15 October 2026
 
 PR #308 now includes the complete hero Skills 1–8 and audiovisual sources, Slow
 cooldown recovery, charged damage interruption, enemy healing and boss passives.
@@ -260,7 +261,7 @@ Before claiming **v0.9 certified**, run the exact-head format/build/check/test g
 
 ## Skill Block — 23 December 2026 playtest in #992
 
-**#970 candidate · 23 December 2026.** Resolve each straight attack from the source outward. The first successful Skill Block leaves the blocker taking 25% of their own hit and ends that lane, including its linked effects. A charging attacker stops at contact. Each subsequent pass, parallel lane or separate projectile resolves independently. A miss or immunity alone does not count as a block. Cones, circles and Arrow Rain resolve per victim. Preserve critical bypass, existing eligibility and the separate Mage chain redirection rule. Radiant Cross resolves each of four arms independently on each pulse. Keep the eight distinct targets per cast, selected first then nearest. Resolve admitted contacts from the center outward. Overlapping enemies count once per pulse on the best-aligned arm, with aim order breaking ties. Clip the visible arm at the blocker and check all arms afresh on pulse two.
+**#970 published · 23 December 2026.** Resolve each straight attack from the source outward. The first successful Skill Block leaves the blocker taking 25% of their own hit and ends that lane, including its linked effects. A charging attacker stops at contact. Each subsequent pass, parallel lane or separate projectile resolves independently. A miss or immunity alone does not count as a block. Cones, circles and Arrow Rain resolve per victim. Preserve critical bypass, existing eligibility and the separate Mage chain redirection rule. Radiant Cross resolves each of four arms independently on each pulse. Keep the eight distinct targets per cast, selected first then nearest. Resolve admitted contacts from the center outward. Overlapping enemies count once per pulse on the best-aligned arm, with aim order breaking ties. Clip the visible arm at the blocker and check all arms afresh on pulse two.
 
 **Tactical withdrawal · #970.** Escape and movement toward nearby or distant allies use ordinary movement speed with the same burst and recovery as pursuit. A fresh burst grants 1.5× speed for 1.2 seconds. Changing routes or switching between pursuit and withdrawal never grants a second burst. Slow or Dizzy halves speed once, including during a burst. Preserve mounted and nighttime bonuses, the separate withdrawal damage protection and the call-for-help exception.
 
