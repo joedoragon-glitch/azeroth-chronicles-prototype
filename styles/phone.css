@@ -2069,18 +2069,25 @@ body[data-experience='phone'] #modal:not([data-view='archive-reading'], [data-vi
 /* Explicit mobile forms: matching slots share a column, not a button.
    Gold top row is the charged form; normal is the lower green row. */
 body[data-experience='phone'] #skills {
-  --skill-gap: 4px;
-  width: min(
-    calc(var(--skill-columns, 1) * 52px + (var(--skill-columns, 1) - 1) * var(--skill-gap)),
-    calc(
-      100vw - max(8px, var(--phone-safe-left, env(safe-area-inset-left))) -
-        max(8px, var(--phone-safe-right, env(safe-area-inset-right))) - 180px
-    )
-  );
-  grid-template-columns: repeat(var(--skill-columns, 1), minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(46px, auto));
-  gap: var(--skill-gap);
+  /* Each old 86.5px pitch accommodates two 43.25px tracks. Leave the
+     outside half-track free so the first four centres stay under the thumb. */
+  --track: 43.25px;
+  --edge: 20.125px;
+  --skill-gap: 3px;
+  width: min(calc(8 * var(--track) - var(--skill-gap) + var(--edge)), 100vw - 16px);
+  padding-right: var(--edge);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(2, 50px);
+  gap: 4px var(--skill-gap);
   pointer-events: none;
+  --skill-first: 2; --skill-second: 4; --skill-third: 6; --skill-fourth: 8;
+  --skill-fifth: 1; --skill-sixth: 3; --skill-seventh: 5; --skill-eighth: 7;
+}
+body[data-experience='phone'][data-phone-layout='left-hand'] #skills {
+  padding-right: 0;
+  padding-left: var(--edge);
+  --skill-first: 1; --skill-second: 3; --skill-third: 5; --skill-fourth: 7;
+  --skill-fifth: 2; --skill-sixth: 4; --skill-seventh: 6; --skill-eighth: 8;
 }
 body[data-experience='phone'] #skills > button[data-skill-form] {
   min-height: 46px;
@@ -2123,15 +2130,20 @@ body[data-experience='phone'] #skills #quick-items {
 @media (orientation: portrait) {
   body[data-experience='phone'] #skills,
   body[data-experience='phone'][data-phone-layout='left-hand'] #skills {
-    width: min(
-      calc(var(--skill-columns, 1) * 52px + (var(--skill-columns, 1) - 1) * var(--skill-gap)),
-      calc(
-        100vw - max(8px, var(--phone-safe-left, env(safe-area-inset-left))) -
-          max(8px, var(--phone-safe-right, env(safe-area-inset-right)))
-      )
-    );
+    /* Keep the original portrait centres 95px apart. The track between
+       them takes the spare 15px at the 375px design width. */
+    width: min(359px, 100vw - 16px);
+    --edge: 25px;
+    --skill-gap: 1px;
+    grid-template-columns: minmax(0, 39fr) minmax(0, 54fr) repeat(6, minmax(0, 39fr));
+    grid-template-rows: repeat(2, 52px);
     bottom: max(8px, var(--phone-safe-bottom, env(safe-area-inset-bottom)));
-    --skill-gap: 2px;
+  }
+  /* The previous portrait layout anchored its first pair on the hand side. */
+  body[data-experience='phone']:not([data-phone-layout='left-hand']) #skills {
+    grid-template-columns: repeat(6, minmax(0, 39fr)) minmax(0, 54fr) minmax(0, 39fr);
+    --skill-first: 6; --skill-second: 8; --skill-third: 2; --skill-fourth: 4;
+    --skill-fifth: 5; --skill-sixth: 7; --skill-seventh: 1; --skill-eighth: 3;
   }
   body[data-experience='phone'] #movement,
   body[data-experience='phone'] #touch-interact-button {
