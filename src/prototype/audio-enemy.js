@@ -67,9 +67,26 @@
   // A skill can use a different material from its caster's usual attacks.
   function releaseTimbre(d, g) {
     if (g.selfDefense || d.action === 'cover') return 'ward';
-    if (g.slowOnly) return 'ice';
-    if (g.sabotage || d.action === 'bind') return 'roots';
-    if (d.summon || ['howl', 'rally', 'frenzy', 'command'].includes(d.action)) return 'spirit';
+    if (g.slowOnly || d.skillId === 'boss/crypt/4') return 'hoarfrost';
+    if (d.skillId === 'boss/crypt/1') return 'bone';
+    if (d.skillId === 'boss/crypt/3' || d.skillId === 'night/wraith/drain') return 'drain';
+    if (d.skillId === 'boss/mire/2' || d.skillId === 'captain/supply-march/2') return 'bog';
+    if (d.action === 'shove') return 'shove';
+    if (d.action === 'snare' || d.action === 'bind') {
+      if (d.material === 'wet') return 'bog';
+      if (d.material === 'bone') return 'bone';
+      if (d.material === 'ash') return 'ember';
+      return 'roots';
+    }
+    if (d.action === 'scatter') return 'call';
+    if (
+      d.action === 'rally' ||
+      d.action === 'command' ||
+      (d.summon && ['warlord', 'citadel', 'darklord'].includes(d.family))
+    )
+      return 'command';
+    if (g.sabotage) return 'roots';
+    if (d.summon || ['howl', 'frenzy'].includes(d.action)) return 'call';
     if (g.charge || ['dash', 'pivot', 'withdraw'].includes(d.action)) return 'flight';
     if (d.family === 'archive' && ['line', 'cone', 'circle'].includes(d.action)) return 'water';
     if (d.family === 'abyss' && g.index === 1) return 'vortex';
@@ -81,7 +98,7 @@
         claw: 'claw',
         wet: 'water',
         ash: 'ember',
-        bone: 'wood',
+        bone: 'bone',
         arrow: 'bow',
         steel: 'steel',
         wood: 'wood',
@@ -274,6 +291,35 @@
       }
       enemyAccent(now, d, stage, variant = 'normal') {
         if (stage === 'release' && this.enemyGesture(now, d, variant)) return;
+        // Phase changes have no release. Keep the existing phase foundation
+        // and captain motif, with one local gesture for the transition.
+        if (stage === 'phase') {
+          const voice =
+            {
+              scramble: 'flight',
+              molt: 'bog',
+              howl: 'call',
+              carapace: 'ward',
+              overtime: 'command',
+            }[d.action] ||
+            {
+              arrow: 'command',
+              ash: 'ember',
+              steel: 'command',
+              dust: 'wood',
+              wet: 'bog',
+              stone: 'stone',
+              bone: 'bone',
+              claw: 'call',
+              spectral: 'spirit',
+            }[d.material];
+          if (voice)
+            this.encounterGesture?.(
+              voice,
+              d.accent ? 0.78 : 0.59,
+              0.76 + (personalities[d.personality] || 44) / 205,
+            );
+        }
         const release = stage === 'release',
           phase = stage === 'phase',
           impact = stage === 'impact',

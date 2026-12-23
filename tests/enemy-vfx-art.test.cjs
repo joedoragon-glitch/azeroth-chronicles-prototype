@@ -57,6 +57,25 @@ for (const b of C.data.bosses)
       e.telegraph = null;
       if (e.motion) for (let j = 0; j < 25 && e.motion; j++) c.advanceMotion(e, 0.05);
       let effects = FX.queue(c.effects, c);
+      if (b.id === 'crypt' && index === 4) {
+        // Exercise the boss hazard after release. The pet preview and the
+        // generic combat outlines cannot satisfy this check.
+        c.updateProjectiles(0.35);
+        const ring = c.s.hazards.find((h) => h.slowOnly && h.kind === 'ring');
+        assert(ring?.radius > 0);
+        const paint = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          Art.ground(ctx, screen, c, []);
+          return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        };
+        const frost = paint();
+        assert(frost.some((value, i) => i % 4 === 3 && value > 0));
+        Art.rollback('boss/crypt/4', 'travel');
+        assert(paint().every((value) => value === 0));
+        Art.rollback('boss/crypt/4', 'travel', false);
+        c.updateProjectiles(0.15);
+        assert.notDeepEqual(paint(), frost);
+      }
       assert(effects.length <= 40);
       for (let j = 0; j < 8; j++) {
         for (const f of effects) f.life = Math.max(0.01, f.max - j * 0.04);

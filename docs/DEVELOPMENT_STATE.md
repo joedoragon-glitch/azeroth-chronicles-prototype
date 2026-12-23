@@ -1,8 +1,12 @@
 # Development state
 
-## 23 December 2026 — Millhaven Captain · dev.332 draft
+## 23 December 2026 — Combat visuals and sound · dev.333 draft
 
-#974 carries the approved bilingual [Captain dialogue](NPE_ONBOARDING_20261214.md) from 5e7f3c21 onto main after #990. Preserve early Recall, Rogue Charm, legacy v4 progress and the town tour. The occupation debrief follows both manual attacks on the guided route. The Captain suggests a warm-up. Captive specialists provide further training. No merge or publication approval for #974.
+Reassess #969 under #990 on main at 83dedb9d. See the [visual and sound review](AUDIO_SOUND_PASS.md) and [scene index](evidence/COMBAT_REVIEW_20261223.csv). Changes are confined to presentation. Visual and sound acceptance are both pending. No merge or publication approval.
+
+## 23 December 2026 — Millhaven Captain · dev.332 merged
+
+#974 carries the approved bilingual [Captain dialogue](NPE_ONBOARDING_20261214.md) from 5e7f3c21 onto main after #990. Preserve early Recall, Rogue Charm, legacy v4 progress and the town tour. The occupation debrief follows both manual attacks on the guided route. The Captain suggests a warm-up. Captive specialists provide further training. Merged at 83dedb9d. This review did not verify deployment.
 
 ## 23 December 2026 — Leader Aura and armor · dev.331 published
 
@@ -22,7 +26,7 @@ Local Chromium covered title playback, New Game, Adventure, Settings, return to 
 
 ### Combat effects and sound · dev.328 published through #969 at `20293357`
 
-#969 builds on published #986. Keep the approved second pass at 73e24140 and the [combat sound reference](AUDIO_SOUND_PASS.md). Artistic review closed on 19 December. The integrated source preserves #957 Mage cues, #914 collision rules, #985 immediate enemy shots and #986 healing. Keep warning geometry, mute, crowd limits, fallback audio, v4 and the separate #970 Ranger redesign intact. Preserve combat timing and balance. Joel deferred the double bow sound on charged Pinning Volley and regular Arrow Volley to the #970 integration. Recheck actual releases after the redesign. Device listening and crowded play remain open. Joel selected the existing AoE treatment after comparison. No additional character masks or fades were approved.
+#969 builds on published #986. Keep the approved second pass at 73e24140 and the [combat sound reference](AUDIO_SOUND_PASS.md). The 19 December sample was accepted. The roster review reopened under #990. The integrated source preserves #957 Mage cues, #914 collision rules, #985 immediate enemy shots and #986 healing. Keep warning geometry, mute, crowd limits, fallback audio, v4 and the separate #970 Ranger redesign intact. Preserve combat timing and balance. Joel deferred the double bow sound on charged Pinning Volley and regular Arrow Volley to the #970 integration. Recheck actual releases after the redesign. Device listening and crowded play remain open. Joel selected the existing AoE treatment after comparison. No additional character masks or fades were approved.
 
 ### Enemy healing · dev.327 published through #986 at 544ba78d
 
@@ -426,8 +430,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.332 -->
-**Current code/build version:** `0.9.1+snapshot.dev.332` — Millhaven Captain dialogue draft.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.333 -->
+**Current code/build version:** `0.9.1+snapshot.dev.333` — Combat visuals and sound draft.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -453,9 +457,9 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.332 draft** | #974 on #990. |
-| Build/cache version | **`0.9.1+snapshot.dev.332`** — unpublished | Millhaven Captain dialogue. |
-| Focused automation | **Per revision** | See #974 for local evidence. Gameplay CI is manual. |
+| Source | **dev.333 draft** | Combat effects on #974. |
+| Build/cache version | **`0.9.1+snapshot.dev.333`** — unpublished | Combat visuals and sound. |
+| Focused automation | **Per revision** | See the combat review for local evidence. Gameplay CI is manual. |
 | GitHub Pages publication | **dev.331** | #951 at `4d6d21be` published on Pages. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |

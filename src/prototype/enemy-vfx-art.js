@@ -1,7 +1,8 @@
 /* Restrained material/action VFX. Reads authoritative combat shapes; never resolves a hit. */
 (function (root) {
   'use strict';
-  const V = root.PrototypeEnemyVfx || require('./enemy-vfx.js'),
+  const R = root.PrototypeRules || require('./rules.js'),
+    V = root.PrototypeEnemyVfx || require('./enemy-vfx.js'),
     FX = root.PrototypeCombatVisuals || require('./combat-visuals.js');
   const boss = Object.freeze({
     thorn: [
@@ -711,6 +712,98 @@
       line(ctx, screen, points, rec.colors[0], 1.9);
     }
   }
+  // Each tactical action leaves a short-lived mark inside its resolved area.
+  // Use the release footprint, never a target prediction during a mobile cast.
+  function tacticalMark(ctx, screen, a, rec, t, density) {
+    const [light, dark] = rec.colors,
+      r = a.radius,
+      heading = a.angle || 0;
+    if (!(r > 0)) return;
+    const ring = (range, angle) => offset(a, r * range, angle);
+    const dust = rec.material === 'dust',
+      root = rec.action === 'bind' || rec.action === 'roots';
+    if (root) {
+      for (let j = 0; j < density; j++) {
+        const angle = j * 2.4;
+        const base = screen(ring(0.75, angle)),
+          tip = screen(ring(0.16 + 0.48 * (1 - t) ** 2, angle + 0.82));
+        const x = base.x,
+          y = base.y,
+          dx = tip.x - x,
+          dy = tip.y - y;
+        if (dust) {
+          ctx.save();
+          ctx.globalAlpha *= 0.55;
+          for (let k = 0; k < 3; k++) {
+            ctx.beginPath();
+            ctx.ellipse(
+              x + dx * k * 0.32,
+              y + dy * k * 0.32 - 13 * t,
+              7 + 5 * t,
+              5 + k,
+              0,
+              0,
+              Math.PI * 2,
+            );
+            ctx.fillStyle = k === 1 ? dark : light;
+            ctx.fill();
+          }
+          ctx.restore();
+        } else {
+          const knee = screen(ring(0.48, angle + 0.12));
+          facet(
+            ctx,
+            [
+              [x, y],
+              [knee.x, knee.y - 6],
+              [tip.x, tip.y - 13],
+              [knee.x + 4, knee.y + 3],
+            ],
+            dark,
+          );
+          facet(
+            ctx,
+            [
+              [x, y],
+              [knee.x, knee.y - 6],
+              [tip.x, tip.y - 13],
+              [knee.x, knee.y - 3],
+            ],
+            light,
+          );
+          facet(
+            ctx,
+            [
+              [knee.x, knee.y],
+              [knee.x - 3, knee.y - 14],
+              [knee.x + 5, knee.y - 4],
+            ],
+            light,
+          );
+        }
+      }
+    } else if (['shove', 'pivot', 'withdraw', 'howl', 'command'].includes(rec.action)) {
+      const spread = rec.action === 'howl' || rec.action === 'command';
+      for (let j = 0; j < (spread ? density : 3); j++) {
+        const angle = spread
+          ? (j * 2 * Math.PI) / density
+          : heading + (j - 1) * 0.58 + (rec.action === 'withdraw' ? Math.PI : 0);
+        const travel = 0.31 + 0.58 * Math.sqrt(t),
+          curl = rec.action === 'pivot' ? 0.85 : 0;
+        const at = (dist, delta) => {
+          const p = screen(ring(dist, angle + delta));
+          return [p.x, p.y];
+        };
+        const tip = at(travel, 0),
+          back = at(travel - 0.24, -curl);
+        for (const side of [-1, 1]) {
+          const wing = at(travel - 0.29, -curl + side * 0.31);
+          facet(ctx, [tip, wing, back], dark);
+          facet(ctx, [tip, wing, at(travel - 0.12, -curl * 0.35)], light);
+        }
+      }
+    }
+  }
   function footprint(ctx, screen, f, game, progress, density) {
     const a = f.geometry,
       rec = recipe(f.identity, a, f),
@@ -722,6 +815,7 @@
     ctx.save();
     clipShapes(ctx, screen, shapes);
     ctx.globalAlpha = 0.96 * Math.min(1, (1 - progress) * 1.6);
+    if (a.rogueMove && a.kind === 'circle') tacticalMark(ctx, screen, a, rec, progress, density);
     if (a.kind === 'cone' || a.kind === 'sector') {
       const center = { x: a.x, y: a.y },
         half = a.angleDegrees ? (a.angleDegrees * Math.PI) / 360 : a.kind === 'sector' ? 0.65 : 1.1;
@@ -839,6 +933,176 @@
       }
     ctx.restore();
   }
+  // Fold each ridge along the projected front. Its feet always sit inside
+  // the live collision band. The dark face keeps the crest legible at night.
+  function movingFront(ctx, screen, h, rec, density) {
+    const r = h.radius,
+      width = Math.min(R.combatGeometry.ringHalfWidth * 0.8, r * 0.55);
+    if (!(width > 0) || h.gaps || h.gapAngle != null) return;
+    const frost = h.slowOnly || rec.action === 'frost',
+      rock = rec.material === 'stone';
+    const [edge, face, shade] = frost
+      ? ['#e4ffff', '#79c6de', '#285478']
+      : rock
+        ? ['#ffe0a3', '#af7950', '#442f30']
+        : ['#ffdfb0', '#dc865c', '#623640'];
+    const n = density * 9,
+      step = (2 * Math.PI) / n;
+    const point = (a, dr, lift = 0) => {
+      const p = screen(offset(h, r + dr, a));
+      return [p.x, p.y - lift];
+    };
+    for (let j = 0; j < n; j++) {
+      const a = j * step,
+        b = a + step,
+        beat = Math.sin(7 * h.age + 2.4 * j),
+        height = Math.min(width, (rock ? 9 : 12) + beat * 5 + (j % 3) * 2);
+      const foot = point(a, -width * 0.8),
+        lip = point(a + step * 0.42, width * 0.66),
+        end = point(b, -width * 0.58);
+      if (!rock && !frost) {
+        const mid = point(b, width * 0.5, height * 0.55);
+        facet(ctx, [foot, lip, mid, point(b + step * 0.65, -width * 0.4), end], shade);
+        facet(ctx, [foot, lip, mid, point(b + step * 0.65, -width * 0.4), point(b, 0)], face);
+        facet(ctx, [lip, mid, point(b + step * 0.34, 0), point(b, 0, height * 0.36)], edge);
+      } else {
+        const peak = point(a + step * (0.53 + beat * 0.21), width * 0.12, height);
+        const shoulder = point(a + step * 0.32, -width * 0.2, height * (rock ? 0.9 : 0.43));
+        facet(ctx, [foot, shoulder, peak, end, lip], shade);
+        facet(ctx, [shoulder, peak, lip, foot], face);
+        facet(ctx, [shoulder, peak, rock ? point(a + step * 0.55, 0, height * 0.64) : lip], edge);
+        if (frost)
+          facet(
+            ctx,
+            [end, point(b, -width * 0.46, height * 0.57), point(b - step * 0.14, 0)],
+            face,
+          );
+      }
+      const [x, y] = point(a, -width * 0.27, height + 3 + 4 * beat);
+      facet(
+        ctx,
+        [
+          [x - 2, y],
+          [x + 1, y - 3],
+          [x + 3, y + 1],
+          [x, y + 2],
+        ],
+        edge,
+      );
+    }
+  }
+
+  // A draining floor pulls light into broken seams. In the marsh, bubbles
+  // rise out of the mud. The caller clips both to the real patch.
+  function basin(ctx, screen, h, rec, density) {
+    const drain = rec.material === 'spectral',
+      mud = rec.material === 'mire',
+      t = h.age || 0;
+    if (!drain && !mud && rec.material !== 'water' && rec.material !== 'ember') return;
+    const [light, body, shade] = drain
+      ? ['#ffe2ff', '#ba79ee', '#341e50']
+      : mud
+        ? ['#d4da82', '#899450', '#263e31']
+        : [...rec.colors, '#282134'];
+    ctx.globalAlpha = 0.74 * Math.min(1, h.life * 4);
+    const p = screen(h);
+    for (let j = 0; j < density + 2; j++) {
+      const a = j * 2.4 + h.x * 0.01,
+        k = (t * 0.74 + j * 0.39) % 1;
+      const at = (r, da = 0) => {
+        const q = screen(offset(h, h.radius * r, a + da));
+        return [q.x, q.y];
+      };
+      const start = at(0.12),
+        fork = at(0.46, 0.36),
+        tip = at(0.9 - (j % 3) * 0.08, 0.18);
+      if (drain) {
+        facet(ctx, [[p.x, p.y], at(0.45, 0.23), tip, fork, at(0.62, 0.83), at(0.34, 0.5)], shade);
+        facet(ctx, [start, fork, tip, at(0.47, 0.43)], body);
+        const [x, y] = at(0.74 - k * 0.54, 0.23 + k * 0.19),
+          w = 3 * Math.sin(Math.PI * k),
+          l = w * 6;
+        facet(
+          ctx,
+          [
+            [x - w, y],
+            [x - 2 * w, y - l * 0.53],
+            [x + w, y - l],
+            [x + w * 0.25, y - l * 0.49],
+            [x + w, y],
+          ],
+          body,
+        );
+        facet(
+          ctx,
+          [
+            [x - w, y],
+            [x - w, y - l * 0.57],
+            [x + w * 0.4, y],
+          ],
+          light,
+        );
+      } else {
+        const [x, y] = fork;
+        facet(ctx, [start, at(0.52, 0.62), tip, at(0.46, 0.76)], shade);
+        facet(ctx, [fork, tip, at(0.55, 0.53)], body);
+        const size = 1 + 4 * Math.sin(Math.PI * k);
+        ctx.beginPath();
+        ctx.arc(x, y - k * 11, size, 0, Math.PI * 2);
+        ctx.fillStyle = body;
+        ctx.fill();
+        ctx.strokeStyle = light;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y - k * 11, size, 3.4, 5);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Tapered strokes around the shoulder, not another ground indicator.
+  function flourish(ctx, q, rec, t, stage, kind) {
+    const [light, dark] = rec.colors,
+      casting = stage === 'windup',
+      inward = ['call', 'command', 'howl', 'frenzy'].includes(rec.action) || kind === 'summon',
+      sharp = ['bone', 'steel', 'stone', 'water'].includes(rec.material),
+      count = rec.trueForm || rec.signature ? 3 : 2;
+    for (const side of [-1, 1])
+      for (let j = 0; j < count; j++) {
+        const u = casting ? 1 - t : t,
+          x = q.x + side * (22 + j * 7 + u * 14),
+          y = q.y - 16 - j * 9,
+          h = (inward ? 28 : 15) * (1 - u * 0.48),
+          s = side * (sharp ? 6 : 10);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + s * 1.6, y - h * 0.48, x + s, y - h);
+        ctx.quadraticCurveTo(x + s * 0.4, y - h * 0.38, x - side * 3, y + 4);
+        ctx.fillStyle = dark;
+        ctx.fill();
+        facet(
+          ctx,
+          [
+            [x, y],
+            [x + s * 0.74, y - h * 0.53],
+            [x + s, y - h],
+            [x + s * 0.48, y - h * 0.46],
+          ],
+          light,
+        );
+        if (sharp || inward)
+          facet(
+            ctx,
+            [
+              [x + s - 3, y - h],
+              [x + s, y - h - 6],
+              [x + s + 2, y - h - 1],
+              [x + s, y - h + 2],
+            ],
+            light,
+          );
+      }
+  }
   function local(ctx, screen, f, rec, progress, stage) {
     const [light, dark] = rec.colors,
       p = { x: f.x, y: f.y },
@@ -847,11 +1111,65 @@
     ctx.save();
     ctx.globalAlpha = stage === 'windup' ? 0.63 : 0.94 * (f.life / f.max || 1);
     if (
+      actorStage &&
+      rec.action !== 'contact' &&
+      rec.action !== 'ward' &&
+      !f.geometry?.anonymousCast &&
+      !f.geometry?.mobileRogueCast
+    )
+      flourish(ctx, q, rec, progress, stage, f.geometry?.kind);
+    if (
       stage === 'impact' &&
       f.target &&
       (rec.action === 'contact' || rec.action === 'projectile')
     ) {
+      const organic = ['fur', 'mire', 'ember', 'shadow'].includes(rec.material);
       for (let j = 0; j < 3; j++) {
+        if (organic) {
+          const x = q.x - 15 + j * 7 + progress * 10,
+            y = q.y - 13 - j * 3;
+          facet(
+            ctx,
+            [
+              [x - 4, y + 6],
+              [x + 3, y - 7],
+              [x + 19, y - 19],
+              [x + 6, y - 4],
+            ],
+            dark,
+          );
+          facet(
+            ctx,
+            [
+              [x - 4, y + 6],
+              [x + 4, y - 6],
+              [x + 19, y - 19],
+            ],
+            light,
+          );
+        } else {
+          const x = q.x + (j - 1) * (8 + progress * 18),
+            y = q.y - 22 - 12 * Math.sin(progress * Math.PI + j * 0.5);
+          facet(
+            ctx,
+            [
+              [x - 4, y],
+              [x + 1, y - 6],
+              [x + 4, y],
+              [x, y + 6],
+            ],
+            dark,
+          );
+          facet(
+            ctx,
+            [
+              [x - 4, y],
+              [x + 1, y - 6],
+              [x, y + 5],
+            ],
+            light,
+          );
+        }
         const a = j * 2.094 + 0.8,
           d = 8 + progress * 15,
           x = q.x + d * Math.cos(a),
@@ -1168,18 +1486,12 @@
       const stage = h.kind === 'ring' ? 'travel' : 'linger';
       if (!stageAsset(ctx, screen, { ...h, identity: m.identity }, stage, h.age || 0)) {
         if (h.kind === 'ring') {
-          const n = density * 2;
-          for (let j = 0; j < n; j++) {
-            const p = offset(h, h.radius, (j * Math.PI * 2) / n);
-            if (rec.action === 'rupture')
-              chip(ctx, screen, p, 5 + (j % 2), rec.colors, 5 + Math.sin(h.age * 5 + j) * 3);
-            else
-              arc(ctx, screen, p, 10, Math.atan2(p.y - h.y, p.x - h.x), 0.65, rec.colors[0], 1.6);
-          }
+          movingFront(ctx, screen, h, rec, density);
         } else {
           ctx.save();
           FX.circlePath(ctx, screen, h, h.radius);
           ctx.clip();
+          basin(ctx, screen, h, rec, density);
           surface(ctx, screen, h, h.radius, rec, clamp((h.age || 0) * 0.6, 0, 1), density);
           ctx.restore();
         }
@@ -1278,6 +1590,27 @@
       }
     }
     if (rec.material === 'bone' && m?.a.kind === 'volley') {
+      for (const side of [-1, 1]) {
+        facet(
+          ctx,
+          [
+            [-6, 0],
+            [-15, side * 7],
+            [-33, side * 9],
+            [-19, side * 5],
+          ],
+          '#b1a2cf',
+        );
+        facet(
+          ctx,
+          [
+            [-7, 0],
+            [-17, side * 5],
+            [-27, side * 6],
+          ],
+          '#ffefd7',
+        );
+      }
       ctx.beginPath();
       ctx.moveTo(-8, -2);
       ctx.lineTo(7, -2);

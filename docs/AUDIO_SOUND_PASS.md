@@ -1,10 +1,39 @@
 # Soundtrack and sound identity — living creative reference
 
-## Title and Millhaven music · #972 · dev.329 draft
+## Title and Millhaven music · #972 · dev.329 published
 
 The owner approved the [three exact recordings](../tools/audio/title-town-revisions.json) for integration. The title uses the approved 80 BPM piano arrangement of *The Unfinished Road*. Before liberation, calm outdoor Millhaven uses `millhaven-chamber` by day and `millhaven-night` at night. Both masters include the reviewed attenuation. Ordinary town crossings fade over 3.2 seconds. Combat, estate, liberation and the original synth fallback retain priority under their existing conditions. Candidate B and the original Phase 6 title are historical. Keep the reviewed MP3s when regenerating older scores. No publication or physical-device acceptance is implied.
 
-## Combat sound and visual timing · [#969](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/969) · dev.328 candidate
+## Combat review after #969 · dev.333 discussion draft
+
+[Scene index](evidence/COMBAT_REVIEW_20261223.csv) for the three long videos delivered privately to Joel. Start times are minutes and seconds. The 88-second selection is a subset. Review visuals and sound independently. Owner acceptance, merge and publication remain open.
+
+### Why the previous assessment missed problems
+
+The strongest demonstrations overrepresented finished skills. A successful recipe lookup or an audible signal in automated coverage did not establish what players saw or heard. The boss, pet and ground hazard can have separate painters even when their skills share a name. The previous approval covers the examples shown then. It cannot be extended to every actor or to this revision.
+
+| Case | Visual finding and response | Audio finding and response |
+| --- | --- | --- |
+| Lifebinder | The pet had frost fractures while the actual wave added small arcs to the warning outlines. Raised ice follows the living front. Differential Settlement now pulls light into violet cracks inside each patch. Stay Alive keeps the gold lanes and adds a split trail to the bone in flight. | Generic bone attacks used wood, the volley used a bow and the pet and boss could share a short ice sound. Use dry rattles, a descending drain and rolling frost for the boss. The pet retains shorter ice. |
+| Other persistent fields | The shared surface became almost static. Mine slabs, the Abyss wake and bubbling bogs now move with the hazard. Preserve Cindermaw and Dreadmaw safe openings and the original protection plates. | Give bogs a wet popping sound. Retain the existing stone attack, vortex, cargo, warning and shield foundations. |
+| Basic attacks and tactical actions | A few small chips or curls were hard to read. Confirmed contacts add material fragments or scratches. Resolved circular moves use dust, barbs or directional strokes. Keep concealed preparations, misses and the existing weapon reach. | Separate shoves, calls, commands and binding materials. Repeated bow shots and short retreats still sound similar across species. They share weapons and movement sounds. These are weaker for identifying the source by ear alone. |
+| Phase changes | Keep the phase silhouettes and add brief shoulder strokes. Some are still hard to see underneath stacked labels. | Listening across all twelve Frenzies exposed similar low pulses. Phase events bypass release gestures. Apply one material accent at phase time, including all five captain transitions. |
+| Allies | Shared cast strokes reach pet releases. Keep existing pet shapes, Soldier and Archer skills, Charmed heritage, Guard and Heal. | Separate the pet bone, bog, pull, shove and pursuit cues. Keep companion weapons and support cues. Charmed skeleton heritage shares the new bone sound. |
+
+### Evidence and limits
+
+- **Combat-Roster.mp4** has 211 scenes. It includes all 28 melee and 18 ranged entries, both night moves, 12 Frenzies, 21 captain attacks, five captain transitions and 54 normal boss skills. It also includes 33 pet and six companion actions, Guard, two shared heals, a summoned wolf, 24 Charmed cases and four outcome or overlap checks.
+- **Combat-Tactics.mp4** covers 124 tactical entries, including ordinary monsters, guardians, Ringleaders, captains and bosses. The named basic turn and signature conditions were selected explicitly. Early captures that fell back to basic moves were replaced.
+- **Combat-TRUE.mp4** covers all 54 boss skills and 11 basics in TRUE form. Opening summons can overlap the action. Tactical IDs shared with normal bosses have no separate TRUE tactical reel.
+- **Combat-Selection.mp4** includes typical basics, quieter retained work, the reported Crypt cases, larger attacks and the crowded ending. Joel requested after-only video. The initial diagnostic renders were used internally.
+
+The index gives the primary shared code route per scene. Retained means no intended redesign of that layer. A route can be conditional on a landed hit, visibility or the audio budget. Events are observations, not a claim that every stage played or that every scene passed artistic review. All scenes are pending owner assessment. The visual review used sampled frames across groups and closer inspection of selected sequences. Listening included short release excerpts across groups, selected full actions and a reconstructed music overlap. Continuous normal-speed evaluation of every stage and every combination is incomplete.
+
+The clips use Chromium, real game actors and effects at 16 frames per second, with a cropped world view and external labels. Capture used the effects branch on fea45d9 before the separate #974 tutorial merge. Seven selected scenarios were rerun after updating the base. Scripted positions, fixed targets, forced eligibility, clear sight lines, staged health and isolated action clocks allow comparisons. Some takes clear scenery and NPCs that hid the action. Several enemies share the Greenwood staging area. The camera can crop large attacks. Long hazards, recovery, follow-up AI, phases and summon lifetimes are excerpted. The wolf was repositioned for repeat contact.
+
+Audio comes from the game effect dispatcher and loaded recordings rendered offline in mono with common gain. The crowd take mixes in the Crypt combat track separately. Live device mixing, speaker balance, dense sustained battles, every summon and Charmed equipment combination, every terrain and both renderer paths on hardware remain unverified. The companion Archer appears as Ranger in game. Playable Ranger changes belong to #970. Standalone proposals from #989 remain separate.
+
+## Combat sound and visual timing · [#969](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/969) · dev.328 published
 
 ### Second artistic pass
 
