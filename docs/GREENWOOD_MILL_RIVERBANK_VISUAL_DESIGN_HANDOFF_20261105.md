@@ -1,6 +1,6 @@
 # So I Became the Dark Lord's Problem — Greenwood Mill, River and Riverbank Visual Design Contract
 
-> **23 December 2026 · draft #997.** For surface motion, follow the [regional atmosphere and terrain handoff](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). Soft moving reflections and intermittent pond breeze supersede the streak and disturbance proposals below. Retain the bank and mill geometry.
+> **23 December 2026 · draft #997.** For surface motion, follow the [regional atmosphere and terrain handoff](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md). Keep the curved moving river highlights from the original proposal. The quieter breeze applies only to the mill pond. The later soft river treatment was an assistant interpretation that Joel rejected. Retain the bank and mill geometry.
 
 
 **Date:** 5 November 2026  

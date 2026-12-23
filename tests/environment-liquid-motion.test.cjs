@@ -66,14 +66,30 @@ for (const time of [0, 1.5, 3, 7.9, 52]) {
     assert(water.length > 10 && water.length <= 320);
     const harbor = Rules.harbors[region === 1 ? 'march' : 'highlands'];
     let coast = 0, river = 0;
-    for (const {kind,x,y} of water) {
+    for (const {kind,x,y,points,bands,alpha} of water) {
+      if (kind === 'current') {
+        assert.equal(region,0);
+        assert.equal(points.length,14);
+        assert.equal(bands[1][3],'#c1e7d9');
+        assert(alpha>0 && alpha<1);
+        for(const p of points) {
+          const [l,r]=Rules.channelBanks(0,p.y);
+          assert(p.x>l && p.x<r);
+          assert(!Rules.barriers[0].gaps.some(([lo,hi])=>p.y>=lo && p.y<=hi));
+        }
+        river++;
+        continue;
+      }
       assert.equal(kind,'reflection');
       if (region && Rules.harborWaterBlocked(harbor.water,x,y)) {
         assert(Math.hypot(harbor.boat.x-x,harbor.boat.y-y) >= 115);
         coast++;
         continue;
       }
-      if (region === 0 && x < 1200) continue;
+      if (region === 0) {
+        assert(Math.hypot(x-900,y-1260)<100,'only the pond gets soft reflections');
+        continue;
+      }
       if (region === 1 && Rules.terrain[1].some(p=>p.r && Math.hypot(x-p.x,y-p.y)<p.r)) continue;
       if (region === 1 && (x <= 1120 || y < 1450 || y > 2070)) continue;
       const [left,right] = Rules.channelBanks(region,y);

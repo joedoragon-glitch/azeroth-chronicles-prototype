@@ -26782,6 +26782,9 @@
 
   // Generate only visible accents. Both renderers use the same world-space
   // phase, so the current stays attached to the channel during camera travel.
+  const riverBands = [[0, 14, 1.04, '#7eb8bd'], [7, 12, 1.4, '#c1e7d9']];
+  const riverWithWake = [...riverBands, [1, 7, .84, '#85bbb9', -6, 3.2]];
+
   function surfaceMotion(region, screen, bounds, time) {
     const result = [];
     const visible = p => p.x > -50 && p.x < bounds.width + 50 && p.y > -32 && p.y < bounds.height + 32;
@@ -26837,13 +26840,36 @@
           .17 * Math.min(1, x / 55, (1120-x) / 55), j % 4 === 0);
       }
     }
-    if (region === 0) breeze(R.greenwoodLayout.waters[0]);
+    if (region === 0) {
+      breeze(R.greenwoodLayout.waters[0]);
+      // Original second-pass river proposal. The quiet breeze belongs to the pond only.
+      const barrier = R.barriers[0];
+      for (let j = 0; j < 100; j++) {
+        const y = (j * 43 + time * 29) % 3950;
+        if (y > barrier.bounds[3] - 46 ||
+            barrier.gaps.some(([lo, hi]) => y > lo - 65 && y < hi + 25)) continue;
+        const fraction = .26 + .45 * ((j * .618) % 1);
+        const at = (z, f) => {
+          const [left, right] = R.channelBanks(0, z);
+          return screen({ x: left + (right - left) * f, y: z });
+        };
+        if (!visible(at(y, fraction))) continue;
+        const span = 24 + 12 * Math.sin(j * 3.71);
+        const points = Array.from({ length: 14 }, (_, k) =>
+          at(y + k * span / 13, fraction + .012 * Math.sin(k * .47 + j + time)));
+        result.push({
+          kind: 'current', points, bands: j % 3 ? riverWithWake : riverBands,
+          alpha: .56 + .33 * Math.sin(j + time * 1.3), glint: j % 4 === 1,
+        });
+      }
+      return result;
+    }
     if (region === 1 || region === 3)
       for (const feature of R.terrain[region])
         for (const pool of feature.pools || []) breeze(pool, pool.phase || 0);
     if (region === 3) return result;
     const river = region !== 4;
-    const speed = [23, 12, 35, 0, 11][region];
+    const speed = region === 1 ? 12 : region === 2 ? 35 : 11;
     function channel(lo, hi, banks) {
       const length = hi - lo;
       const count = Math.floor(length / (river ? 31 : 43));
@@ -26918,14 +26944,23 @@
         ctx.restore();
       } else {
         const tip = f.points[10];
-        softLight(ctx, tip.x, tip.y, 29, 14, '255,147,41', .52 * f.alpha);
+        if (f.kind === 'filament') softLight(ctx, tip.x, tip.y, 29, 14, '255,147,41', .52 * f.alpha);
         ctx.globalAlpha = f.alpha;
-        for (const [start, end, width, color] of moltenBands) {
+        for (const [start, end, width, color, dx = 0, dy = 0] of f.bands) {
           ctx.strokeStyle = color;
           ctx.lineWidth = width;
           ctx.beginPath();
-          for (let i = start; i < end; i++) ctx.lineTo(f.points[i].x, f.points[i].y);
+          for (let i = start; i < end; i++) ctx.lineTo(f.points[i].x + dx, f.points[i].y + dy);
           ctx.stroke();
+        }
+        if (f.kind === 'current') {
+          if (f.glint) {
+            ctx.fillStyle = '#e2fced';
+            ctx.beginPath();
+            ctx.arc(tip.x - 5, tip.y + 2, .9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          continue;
         }
         ctx.globalAlpha = .9 * Math.sin(Math.PI * f.age) * f.fade;
         ctx.fillStyle = '#ffcc60';

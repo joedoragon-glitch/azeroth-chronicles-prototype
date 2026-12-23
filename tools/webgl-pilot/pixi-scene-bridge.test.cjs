@@ -289,6 +289,20 @@ test('issue #708 live liquid strokes stay between cached background and depth-so
   assert.equal(liquid.strokes.length, 0);
   scene.destroy();
 });
+test('Greenwood current keeps its crest, wake and glint at camera zoom', () => {
+  const {PIXI, app} = pixiFixture();
+  const scene = Bridge.create({PIXI, app, width:600, height:350});
+  const liquid = app.stage.children[0].children[0];
+  require('../../src/prototype/engine.js'); // Install the campaign rules and Greenwood layout.
+  const visuals = require('../../src/prototype/visuals.js');
+  const motion = visuals.terrainMotionLines(0,p=>p,{width:3200,height:3200},4);
+  const wave = motion.find(s=>s.glint && s.bands.length===3);
+  scene.syncLiquidMotion([wave],1.75);
+  assert.deepEqual(liquid.strokes.map(s=>s.color),[0x7eb8bd,0xc1e7d9,0x85bbb9]);
+  assert.equal(liquid.strokes[1].width,1.4*1.75);
+  assert.equal(liquid.circles.length,1);
+  scene.destroy();
+});
 test('surface reflections scale once, reuse gradients and disappear on exit', () => {
   const {PIXI, app} = pixiFixture();
   const scene = Bridge.create({PIXI, app, width:600, height:350});

@@ -10,7 +10,7 @@ Sunset warms the scene from the left and sunrise from the upper right. Both use 
 
 | Region and reference | What to check at gameplay scale |
 | --- | --- |
-| [Greenwood Vale](GREENWOOD_FLAGSHIP_WORK_HANDOFF_20261028.md) · Virginia and Carolina Piedmont | A cultivated valley. Reflections follow the bends. The mill pond rests between short patches of breeze. No repeating expanding rings or drawn current lines. |
+| [Greenwood Vale](GREENWOOD_FLAGSHIP_WORK_HANDOFF_20261028.md) · Virginia and Carolina Piedmont | A cultivated valley. Keep the original second-pass river proposal from the dev.341 comparison. Fine curved strokes, brighter crests, small wakes and occasional glints travel downstream at 29 world units per second. Joel’s objection applied only to the mill pond. Keep its intermittent breeze without rings or lines. |
 | [Flooded Marches](COASTAL_MARCHES_DEV134.md) · Florida wetlands | Slow, broad basin reflections, a separate shallow feeder, intermittent lake and rain-pool movement and soft tidal light along the irregular shoreline. Leave the ferry approach clear. |
 | [Ironroot Highlands](HIGHLANDS_APPALACHIAN_DEV138.md) · Appalachians, Blue Ridge and Smokies | Shorter, quicker highlights in the constricted river, a crisper shoreline rhythm and cool air over warm woods. Preserve the rocky banks and all three crossings. |
 | [Ashen Frontier](SNAPSHOT_IMPLEMENTATION_20261013.md) · Verdun, France, after WWI | Recovering ground with willows, birches and poppies. Muted dust and cool night air over earth. Quiet rain pools. The ravine stays dry. |
@@ -18,7 +18,7 @@ Sunset warms the scene from the left and sunrise from the upper right. Both use 
 
 ### Implementation
 
-In `src/prototype/visuals.js`, `surfaceMotion` supplies both `paintSurface` and `terrainMotionLines`. Canvas paints moving surfaces directly. Pixi keeps them out of the ground raster and reuses soft gradient shapes beneath the actors. Scale logical positions once at camera zoom. Both shorelines sample the wet side of the existing bank. Do not add a second water overlay. Outdoor motes use curved drift and soft halos where present. Keep the existing optimization exclusions and local Crown effects.
+In `src/prototype/visuals.js`, `surfaceMotion` supplies both `paintSurface` and `terrainMotionLines`. Canvas paints moving surfaces directly. Pixi keeps them out of the ground raster and draws river strokes and reuses soft gradients beneath the actors. Scale logical positions once at camera zoom. Both shorelines sample the wet side of the existing bank. Do not add a second water overlay. Outdoor motes use curved drift and soft halos where present. Keep the existing optimization exclusions and local Crown effects.
 
 ### Greenwood ordinary night
 

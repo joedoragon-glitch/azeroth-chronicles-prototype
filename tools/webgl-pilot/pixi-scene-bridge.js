@@ -968,16 +968,22 @@
             rx*.59,ry*.55,angle,alpha*.72,zoom);
           continue;
         }
-        if (line?.kind === 'filament') {
+        if (line?.kind === 'filament' || line?.kind === 'current') {
+          const lava = line.kind === 'filament';
           const {points,age,fade,alpha,bands} = line;
           assert(points?.length===14 && points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))
-            && [age,fade,alpha].every(Number.isFinite), 'Invalid lava filament');
+            && Number.isFinite(alpha) && (!lava || [age,fade].every(Number.isFinite)), 'Invalid surface stroke');
           const tip = points[10];
-          surfaces.draw([255,147,41],tip.x,tip.y,29,14,0,.52*alpha,zoom);
-          for (const [start,end,width,color] of bands) {
-            liquidGraphic.moveTo(points[start].x*zoom,points[start].y*zoom);
-            for (let i=start+1;i<end;i++) liquidGraphic.lineTo(points[i].x*zoom,points[i].y*zoom);
+          if (lava) surfaces.draw([255,147,41],tip.x,tip.y,29,14,0,.52*alpha,zoom);
+          for (const [start,end,width,color,dx=0,dy=0] of bands) {
+            liquidGraphic.moveTo((points[start].x+dx)*zoom,(points[start].y+dy)*zoom);
+            for (let i=start+1;i<end;i++) liquidGraphic.lineTo((points[i].x+dx)*zoom,(points[i].y+dy)*zoom);
             liquidGraphic.stroke({color:parseInt(color.slice(1),16),alpha,width:width*zoom,cap:'round'});
+          }
+          if (!lava) {
+            if (line.glint) liquidGraphic.circle((tip.x-5)*zoom,(tip.y+2)*zoom,.9*zoom)
+              .fill({color:0xe2fced,alpha});
+            continue;
           }
           liquidGraphic.ellipse((tip.x+5*age)*zoom,(tip.y-age*14)*zoom,1.1*zoom,1.7*zoom)
             .fill({color:0xffcc60,alpha:.9*Math.sin(Math.PI*age)*fade});

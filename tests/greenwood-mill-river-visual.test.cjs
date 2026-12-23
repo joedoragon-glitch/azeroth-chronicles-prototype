@@ -78,7 +78,12 @@ fs.writeFileSync(reviewDir + '/native-daylight.png', canvas.toBuffer('image/png'
 
 const motion = V.terrainMotionLines(0, screen, bounds, 12);
 assert(motion.length > 0 && motion.length <= 320, 'bounded motion overlay');
+assert(motion.some(s => s.kind === 'current'));
 for (const stroke of motion) {
+  if (stroke.kind === 'current') {
+    assert(stroke.points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)));
+    continue;
+  }
   assert.equal(stroke.kind, 'reflection');
   assert([stroke.x, stroke.y, stroke.angle, stroke.rx, stroke.ry, stroke.alpha].every(Number.isFinite));
   assert(stroke.rx > stroke.ry && stroke.alpha <= .24);
