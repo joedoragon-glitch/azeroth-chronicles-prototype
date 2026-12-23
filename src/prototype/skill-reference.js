@@ -100,7 +100,7 @@
         'Chain / wider chainstorm',
         'Jump to the nearest new foe visible from the previous target.',
         'Chainstorm: hit harder and jump farther. In Waterball, the two forms become Razor Current and Abyssal Torrent.',
-        'A block negates that hit. The blocker takes the hits meant for other reachable enemies.',
+        'A block reduces that hit’s damage by 75% and stops its effects. The blocker takes the hits meant for other reachable enemies.',
       ],
       [
         'Waterball',

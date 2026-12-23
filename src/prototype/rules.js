@@ -8284,6 +8284,7 @@
     // Skill block is balance data, not movement AI or basic-attack accuracy.
     // Percentage points; every area recipient makes its own independent check.
     skillBlock: Object.freeze({
+      damageReduction: 0.75,
       enemySingle: 0.20,
       enemyArea: 0.30,
       rangerSingle: 0.15,
