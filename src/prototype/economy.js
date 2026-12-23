@@ -3,7 +3,15 @@
   'use strict';
   function install(Campaign, { D, R, dungeonIds }) {
     class Economy {
-      skillTrainingCost(slot, rank = this.hero.skills[slot - 1]) {
+      skillTrainingCost(slot, rank = this.skillLevel(slot)) {
+        if (this.hero.class === 'ranger') {
+          const lesson = R.rangerTraining.byId[slot];
+          if (!lesson || rank >= 6) return 0;
+          if (!rank) return lesson.price;
+          // Weight five upgrades 1:2:3:4:5. Round cumulative sums to conserve every crown.
+          const paid = n => Math.round((lesson.total - lesson.price) * n * (n + 1) / 30);
+          return paid(rank) - paid(rank - 1);
+        }
         const def = D.skills.find((s) => s[0] === slot);
         return def ? (rank ? def[5] * rank : def[3]) : 0;
       }
@@ -123,7 +131,15 @@
           return false;
         }
         this.hero.gold -= amount;
+        if (this.hero.rangerRefundDue) this.settleRangerRefund();
         return true;
+      }
+      settleRangerRefund() {
+        const h = this.hero;
+        if (h.class !== 'ranger' || !h.rangerRefundDue || this.s.mode === 'arena') return;
+        // Leave excess due until the player spends crowns. Never exceed the v4 gold limit.
+        const amount = Math.min(h.rangerRefundDue, Math.floor(1e9 - h.gold));
+        if (this.refundCrowns(amount)) h.rangerRefundDue -= amount;
       }
       barracksRecruitPrice(type) {
         return R.balance.companions.barracksRecruitPrices[type] || 0;

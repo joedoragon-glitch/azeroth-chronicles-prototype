@@ -1,5 +1,32 @@
 # Development state
 
+## 23 December 2026 — #999 Ranger playtest · dev.344
+
+The Ranger has five normal and five charged buttons plus Companion Rally. Each ability has its own Journal entry, price and level. Columns control placement only. Silver Thread and Hawk Interception start learned. In rescue order, the following instructors offer individual lessons and raise the training ceiling for learned skills.
+
+| Instructor | New abilities | Ceiling | Equipment partner |
+| --- | --- | --- | --- |
+| Mira | Shadow Pin, Arrow Volley | 2 | Borin |
+| Sela | Field Treatment, Party Heal, Companion Rally | 3 | — |
+| Orin | Shadow Step, Vaulting Shot | 4 | Dara |
+| Lyss | Repelling Shot, Armorbreaker | 5 | Eren |
+| Tovan | The Last Lesson, Countermand | 6 | Vera |
+
+Field Treatment and Arrow Volley remain independently trained through level 6. Both are automatic and stay off the bars. Field Treatment uses existing triage without manual reservation. Arrow Volley fires on the next eligible basic shot, with its own eight-second base cooldown and three-arrow cap per target. It leaves Shadow Step intact. The Shadow Pin and Party Heal buttons share column two and retain independent shortcuts and cooldowns.
+
+Learning grants level 1. Players can catch up to their current ceiling. Former partners split the previous full cost, including 667 and 668 crowns for the two healing abilities. Rally costs 80 to learn and 920 through level 6. Tap for Rally, hold 350 ms for Recall and tap during Recall to cancel. Until Rally is learned, a tap recalls.
+
+Keep native combat IDs and cooldowns. Use skillLesson for navigation, skillLevel for displayed levels and skillFormRank for combat scaling across the original endpoints. Store independent levels in rangerLevels. Convert earlier v4 ranks upward to the next equivalent level, respecting priorRangerRanks on earlier drafts. Preserve previously acquired draft techniques.
+
+Bow and armor purchases grant stats immediately. Each associated technique has its own optional prepaid lesson at the matching instructor once both specialists are rescued. Claiming catches up to that region's purchased tier. Until then, keep the last claimed effect. Track Heartseeker, Piercing Arrow and Arrow Rain independently in rangerGearTraining.
+
+After training, bow I–IV gives basic shots up to 10/15/20/25% extra damage against wounded enemies. Bow II–IV adds a 20% chance while ready to fire Piercing Arrow at rank 1/4/8. Armor I–IV triggers Arrow Rain at rank 1/3/5/8 on Recall in combat or with three engaged enemies within 150 units. Proximity counts eligible enemies in any direction. Recall needs one eligible engaged enemy in the current rain radius (370–440 units). Both triggers share a cooldown. These numbers are experimental.
+
+Keep v4 slot IDs. The old rank in slot 5 stays stored and dormant. Instructors skip the retired lesson. The two triggered attacks reuse their old cooldown fields. On restore, refund the retired lesson once per Ranger save. Both abilities shared one purchase. The historical price is 400 crowns plus 80 times each prior rank, up to 2,640 crowns. The save retains the old rank and stores the unpaid balance in rangerRefundDue. Zero means paid. If gold would exceed the v4 limit, settle the rest as spending creates room. Refunds do not count as earned gold.
+
+Arena training was free. Direct v2 imports never paid for the v4 lesson. For older v4 saves already converted from v2, rank 1 was granted and there is no purchase history, so only ranks above 1 are valued as upgrades. Review balance and physical phone layout before adoption.
+
+
 ## 23 December 2026 — Regional atmosphere and terrain · dev.343 candidate
 
 [PR #997](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/997) implements [Greenwood C and the five regional treatments](GREENWOOD_DAY_NIGHT_VISUAL_DESIGN_HANDOFF_20261105.md) in Canvas and Pixi. Combat feedback #989 stays separate. Joel authorized merge and publication after the second artistic pass. Check the merge SHA and its Pages run before reporting deployment. Physical device feedback follows publication.
@@ -482,8 +509,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.343 -->
-**Current code/build version:** `0.9.1+snapshot.dev.343` — Regional atmosphere, Greenwood C and terrain motion.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.344 -->
+**Current code/build version:** `0.9.1+snapshot.dev.344` — Ranger training, automatic skills and five buttons per row.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -509,9 +536,9 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.343 candidate** | #997 on 817d430a (#998). |
-| Build/cache version | **`0.9.1+snapshot.dev.343`** | Regional atmosphere, Greenwood C and terrain motion. |
-| Focused automation | **Per revision** | See #997 for local renderer and build checks. Gameplay CI is manual. |
+| Source | **dev.344 candidate** | #999 on 5e54006d (#997). |
+| Build/cache version | **`0.9.1+snapshot.dev.344`** | Ranger training, automatic skills and five buttons per row. |
+| Focused automation | **dev.344** | Focused Ranger Node tests and [Chrome checks](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51437698537) passed. Physical phone testing remains open. |
 | GitHub Pages publication | **dev.342** | Live build.txt matched #998 at `817d430a` before this change. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
