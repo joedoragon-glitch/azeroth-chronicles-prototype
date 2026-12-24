@@ -12,44 +12,72 @@ I’ve been working on a single-player fantasy RPG with the help of AI. It’s s
 
 Choose English or Spanish on your first visit. Some text is still in English.
 
-1. Choose **New Game**, select **Paladin, Mage, Ranger, or Rogue** directly, optionally enter a name, then choose **Begin Adventure**. Normal and standard recovery are defaults. Enable either optional challenge only after reviewing its confirmation. Nightmare unlocks after the peaceful ending and uses a separate save.
-2. Talk to the Captain in Millhaven. You can skip the tutorial if you like. You’ll still need to rescue the people who can teach you skills and build up your company.
-3. Open **Adventure → Quest journal** to see where you left off. In **Map and travel routes**, select a marker to preview the route. **Navigate** shows you the way. You do the walking.
+1. Open **New Game**, choose your hero and select **Begin Adventure**. I’d leave the defaults alone the first time around. In **Succession**, a fallen class is lost for the rest of that run. Lose all four and the adventure ends. **Nightmare** unlocks after the peaceful ending and has its own save.
+2. Talk to the Captain in Millhaven. You can **Skip tutorial** when choosing your hero or ask the Captain to skip what’s left. If you skip before building your first Barracks, you pay the usual **20 crowns** for it. Follow the lesson and the first one costs you nothing.
+3. Open **Adventure → Quest journal** to see where you left off. In **Map and travel routes**, select a marker to preview the route. **Navigate** shows you the way. You do the walking. For the Board lesson, open the notice for **The Cellar Codex**, choose **Show on map**, then **Navigate** or **Track quest**. Looking at the marker alone won’t count.
 
 ## The game
 
 You can play a **Paladin, Mage, Ranger or Rogue**. There are five regions, ten settlements and five main dungeons. In the course of getting yourself into trouble you’ll also be getting other people out of it. A rescued instructor can teach you new skills. Once you’ve built the Barracks you can put together a company to go with you. The Rogue can even charm some of the enemies you’ve been fighting.
 
-Basic attacks are automatic. Skills take time to recover. Open the **Skill Journal** to see what each one does. If you’re wondering why a button disappeared when you walked into town, try heading back outside.
+Basic attacks are automatic. Open **Adventure → Character → Skill journal** to see what each skill does and how long it takes to recover.
+
+<details>
+<summary>Once you have a company</summary>
+
+In a finished Barracks, open **Company → Manage active group** or **Charmed monsters**. Choose **Inspect** to check someone’s health, abilities and personal Mastery without changing the group. Mastery increases at 4, 10 and 18 points. You can also check your pets in **Boss pet collection**.
+
+When you rescue Orin in Ironroot Highlands, he can train a Charmed monster as a Ringleader for 100 crowns. Pick the individual carefully. If you have two of the same kind, only the one you choose gets the upgrade.
+
+</details>
 
 ## Controls
 
-These are the defaults. On a phone, drag on the left to steer. Tap an enemy to lock on without moving. With **Hold to move** enabled, hold the enemy or a spot on the ground for 0.35 seconds and release to approach it. You can do the same with the left mouse button.
+These are the defaults. On a phone, drag on the left to steer. Tap an enemy to lock on without moving. With **Hold to move** enabled, hold the enemy or a spot on the ground for 0.35 seconds and release to approach it. With mouse movement on, left-click to target, hold and release to approach, or right-click the ground to walk immediately. Change your bindings under **Settings → Controls**.
+
+On a phone, tap the hero panel to open **Adventure**. With the Adaptive HUD, skills appear during the combat lesson and hide in town. Entering town cancels prepared and queued hero skills. Touch the movement stick in the field to reveal **Target**, **Recall** and available squad orders. They stay visible for four seconds after you let go.
 
 | Action | Desktop / Chromebook | Phone |
 | --- | --- | --- |
 | Move | W / A / S / D | Drag on the left, or hold a destination for 0.35 seconds and release |
 | Interact / confirm | F | Interact / tap |
-| Skills 1–5 | J / K / L / U / I | Lower skill bar |
+| Skill keys 1–5 (Ranger exceptions below) | J / K / L / U / I | Lower skill bar |
 | Skills 6–8 where available | Space / O / N | Lower skill bar |
-| Charged skill | Click the upper row or hold the key at least 0.35 seconds and release | Tap the matching upper button; preparation finishes automatically |
+| Charged skill | Click the upper row or hold the key at least 0.35 seconds and release | Tap the upper button. Preparation finishes automatically |
 | Quick skill description | Hover and click the description for the Journal (X) | Hold for one second, then tap the description for the Journal |
 | Change target | E | Target button |
 | Recall companions | Backtick key (or Q with default bindings) | Recall button |
 | Squad doctrine | Tab (when available) | Contextual Squad button |
 | Companion Heal | H | Automatic |
-| Map / talents / skill reference | Z / C / X | Adventure menu |
+| Map / talents / skill reference | Z or M / C / X | Adventure menu |
 | Pause / help / back | P (or V) / G / Esc | Menu |
 
-**Ranger controls under playtest.** Five buttons per row. Once you learn Rally from Sela, tap Rally to use it or hold it for 0.35 seconds to Recall, even while Rally recovers. Tap again during Recall to cancel. The same gestures work with the Recall key. Field Treatment and Arrow Volley work automatically once learned. Train each skill separately up to level 6. Bow and armor upgrades include prepaid lessons. Visit the matching instructor to claim Heartseeker, Piercing Arrow and Arrow Rain.
+When two skills share a key and both are ready, tap for less than 0.30 seconds or hold for at least 0.35. Release in between and neither goes off. The charged skill still takes time to prepare, and a hit can interrupt it.
+
+Hold **Target** for 0.55 seconds to lock the current target. **Recall** brings your companions back for five seconds of game time. Tap again to cancel it.
+
+### If you play the Ranger
+
+I’m trying out **five normal and five charged buttons**. Here’s the detail I’d want to know if I played with a keyboard. The two buttons in a column can use different keys.
+
+| Column | Lower button | Upper button |
+| --- | --- | --- |
+| 1 | THREAD · J | HAWK · hold J |
+| 2 | PIN · K | MASS · L |
+| 3 | DECOY · U | VAULT · hold Space |
+| 4 | REPEL · Space | SHRED · O |
+| 5 | LEAD · N | COUNTER · hold N |
+
+These are the default bindings once learned. When only one form on a shared key is learned, pressing the key uses it immediately. **I** has no manual Ranger action. The two rows work by direct click or tap. Once you learn Rally from Sela, tap Rally to use it or hold it for 0.35 seconds to Recall, even while Rally recovers. Tap again during Recall to cancel. The same gestures work with the Recall key. Field Treatment and Arrow Volley work automatically once learned. Train each skill separately up to level 6. Bow and armor upgrades include prepaid lessons. Visit the matching instructor to claim Heartseeker, Piercing Arrow and Arrow Rain.
 
 ## Saves, updates and diagnostics
 
 If you decide to keep playing, **export a backup before clearing your browser data, reinstalling or changing devices**. Your game is saved locally. There’s no account to sign into on another computer to get your progress back.
 
-- **Continue** resumes your adventure. **Saved Games** lets you manage checkpoints and export or import a save.
+- **Continue** resumes your adventure. In **Saved Games → Backups**, export the mode you want to keep and store the JSON file outside the browser. When importing, check the preview before you replace the adventure in that mode.
+- If the game offers a recovery checkpoint, review it before starting over. A local checkpoint can be lost along with the browser data. A playtest report is diagnostic information and can’t restore your save.
 - Normal, Nightmare and Developer Mode use separate saves. You can try **Developer Mode** from the main menu.
-- Let the game load online before playing offline. It checks for updates at startup. An installed copy may be a build behind until you apply the update.
+- Let the game load online before playing offline. It checks for updates at startup. An installed copy may still be running an earlier build until you apply the update.
 - Check **Help & Credits → About, version & credits → Installed version**. You can export a report from **Settings → Playtest tools**.
 
 ## Graphics and audio

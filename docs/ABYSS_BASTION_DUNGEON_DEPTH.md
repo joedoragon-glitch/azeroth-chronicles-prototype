@@ -1,5 +1,3 @@
-> **Reference boundary — 19 October 2026:** Design/ownership rules below remain reference material where consistent with current source and later director decisions. Version numbers, asset counts, historical verification and next-stage instructions describe their own checkpoints. Development is paused; use [current state](DEVELOPMENT_STATE.md) and [the documentation index](DOCUMENTATION_INDEX.md) before any new work.
-
 # Abyss Bastion dungeon-depth pass
 
 Abyss Bastion is Ashen Frontier's main dungeon. It is the preparation center for the Dark Lord’s air-superiority project, housing his own purple dragon and personal flying mount. Joel’s 8 October decision supersedes the earlier generic containment interpretation; see `ABYSS_AIR_SUPERIORITY_CANON.md`.
@@ -72,23 +70,13 @@ Existing saves preserve campaign progression and defeated guardian state. Surviv
 
 Trap hit keys include the current dungeon layout version so moved traps do not inherit stale per-cycle hit state from the prior layout.
 
-## Protected concurrent work
-
-This pass is based directly on the current main branch that contains the authored Dreadmaw full-party focus-fire/brood-protection changes. Those Dreadmaw mechanics, his Cindermaw combat-mentor relationship, Dark Lord visual-idol identity, Crown Treasury layout, and their regression tests are outside this pass and must remain unchanged.
-
 ## Verification
 
-Before merge:
+[The route regression](../tests/abyss-v09-routes.test.cjs) starts at the hero’s actual arrival and checks that it matches the exit. In both Normal and Nightmare it requires routes out and back to two exact wing checkpoints, the dragon and Eren. Every segment is checked with all 18 hazards treated as permanently active and enlarged. The test never moves a checkpoint to a convenient safe point.
 
-- quick CI includes dungeon-pressure and Awakening-anchor suites;
-- 26 Abyss guardians must remain zero reward;
-- guardian groups must remain small/staged;
-- the 18 enlarged hazard footprints must still leave routes to Abyss Dragon and Eren;
-- save migration must not revive a defeated guardian;
-- new Bastion props remain zero-collision dressing;
-- authored Abyss partitions are visible in the live renderer;
-- existing Dreadmaw regression coverage must continue to pass;
-- after merge, the full main regression suite, desktop/mobile browser matrix, Pages deployment and published-build smoke check remain authoritative.
+The original 1,500-unit floor became 1,650 units. The old hatchery checkpoint (1020, 615) is walkable but falls inside the extra margin around jet 5. The corresponding checkpoint is (1122, 676.5). The feeding checkpoint moved from (680, 1080) to (748, 1188). The entry is independently authored at (120, 140). See [dungeonSpace and interiorEncounterLayout](../src/prototype/rules.js).
+
+This is a geometry check. Guardian pressure, historical-save migration and the complete rescue still need their own evidence. The previous merge checklist is preserved in the [original record](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/blob/a8cb632060c2b21198a18667300d2fb823862b3a/docs/ABYSS_BASTION_DUNGEON_DEPTH.md#verification).
 
 ## v0.9 stabilization handoff
 
@@ -108,7 +96,7 @@ the dragon and Eren, legacy v4 migration),
 `tests/abyss-flight-project.test.cjs` (royal-flight dressing, preserved
 progress, once-only lore) and `tests/abyss-v09-routes.test.cjs`
 (round-trip inflated-hazard access to hatchery and feeding/service wings).
-The latter two also run in the quick suite.
+For current test selection, consult the [engineering workflow](MECHANIC_DEVELOPMENT.md).
 
 **Outstanding human acceptance, not a redesign requirement:** play a complete
 Bastion rescue/boss progression path with companions; assess guardians, warning

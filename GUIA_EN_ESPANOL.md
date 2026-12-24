@@ -26,16 +26,29 @@ Es una aventura para un jugador. Puedes elegir entre Paladín, Mago, Explorador 
 
 ## Tus primeros pasos
 
-Habla con el capitán de Millhaven. Si ya sabes jugar, puedes saltarte el tutorial. Eso sí, vas a tener que rescatar a los instructores y construir el cuartel de todas formas.
+Yo dejaría las opciones como están la primera vez. Si activas **Sucesión**, cada vez que mueras pierdes esa clase por el resto de la partida. Si pierdes las cuatro, se acabó. **Pesadilla** se desbloquea cuando consigues el final pacífico y tiene su propia partida.
+
+Hay un detalle que te conviene saber antes de marcar **Omitir tutorial** o pedirle al capitán de Millhaven que te deje saltártelo. Si lo haces antes de construir el primer cuartel, te va a costar **20 coronas**. Si sigues el tutorial, el primero te sale gratis.
 
 - En **Aventura → Diario de misiones** puedes consultar qué estabas haciendo cuando dejaste la partida.
-- En **Mapa y rutas de viaje**, selecciona un marcador. **Ir** te indica el camino. Te toca recorrerlo a ti.
+- En **Mapa y rutas de viaje**, selecciona un marcador. **Ir** te indica el camino. Te toca recorrerlo a ti. Cuando llegues al tablón, abre **El códice de las bodegas**, pulsa **Ver en el mapa** y elige **Ir** o **Seguir misión**. Con mirar el marcador no basta.
 - Consulta el **Diario de habilidades** para ver qué hace cada una. Los ataques básicos son automáticos. Después de usar una habilidad hay que esperar a que se recargue.
 - Una vez terminado el **Cuartel**, entra en **Compañía** para elegir a tus acompañantes. En **Recuperación** puedes ocuparte de los caídos.
 
+<details>
+<summary>Cuando ya tengas compañía</summary>
+
+En el cuartel, entra en la lista del grupo activo o en la de monstruos encantados. Con **Inspect** (inspeccionar) puedes consultar la salud, las habilidades y la maestría de cada uno sin cambiar el grupo. La maestría sube a los 4, 10 y 18 puntos. También puedes consultar las habilidades de tus mascotas en su colección.
+
+Cuando rescates a Orin en Ironroot, por 100 coronas puedes hacer que entrene a uno de tus monstruos encantados para convertirlo en cabecilla. Fíjate bien en cuál escoges. Si tienes dos iguales, el otro se queda como estaba.
+
+</details>
+
 ## Controles básicos
 
-En el teléfono, arrastra el dedo a la izquierda de la pantalla para moverte. Toca a un enemigo para fijarlo sin moverte. Con **Mantener pulsado para mover**, mantén el dedo sobre el enemigo o el destino durante 0,35 segundos y suelta para acercarte. Con el botón izquierdo del ratón funciona igual.
+En el teléfono, arrastra el dedo a la izquierda de la pantalla para moverte. Toca a un enemigo para fijarlo sin moverte. Con **Mantener pulsado para mover**, mantén el dedo sobre el enemigo o el destino durante 0,35 segundos y suelta para acercarte. Con el botón izquierdo del ratón funciona igual. Con el derecho puedes caminar enseguida hacia donde hagas clic en el terreno.
+
+En el teléfono, toca el panel del personaje para abrir **Aventura**. Con la interfaz adaptable, las habilidades aparecen durante la lección de combate y se ocultan al entrar en el pueblo. Al entrar también se cancelan las que estabas preparando o tenías en cola. Fuera del pueblo, toca la palanca de movimiento para que aparezcan **Objetivo**, **Reagrupar** y las órdenes disponibles para el grupo. Al soltarla, siguen ahí cuatro segundos más.
 
 | Lo que quieres hacer | Computadora o Chromebook | Teléfono |
 | --- | --- | --- |
@@ -52,16 +65,34 @@ En el teléfono, arrastra el dedo a la izquierda de la pantalla para moverte. To
 | Pausar / ver controles / volver | **P / G / Esc** | Menú |
 | Pedir una cura a un compañero | **H** | Automática |
 
-**Explorador.** Estoy probando una distribución de cinco botones para las habilidades normales y cinco para las cargadas. Cuando Sela te enseñe Arenga, pulsa el botón para usarla o mantenlo pulsado 0,35 segundos para reagrupar a tus compañeros, incluso durante la recarga de Arenga. Pulsa otra vez para cancelar Reagrupar. La tecla de Reagrupar funciona igual. Cura de campaña y Descarga de flechas se activan automáticamente una vez aprendidas. Puedes entrenar cada habilidad por separado hasta el nivel 6. Al mejorar el arco o la armadura, visita al instructor de la región para recibir las lecciones incluidas en el precio.
+Si dos habilidades comparten tecla y las dos están disponibles, pulsa menos de 0,30 segundos o mantén pulsado al menos 0,35. Si sueltas la tecla entre una cosa y la otra, no sale ninguna de las dos. La cargada tarda un poco en prepararse y un golpe puede interrumpirla.
+
+Mantén pulsado **Objetivo** durante 0,55 segundos para fijar al enemigo seleccionado. **Reagrupar** hace volver a tus compañeros durante cinco segundos de juego. Pulsa otra vez para cancelar la orden.
+
+### Si juegas con el Explorador
+
+Estoy probando dos filas de cinco botones, una para las habilidades normales y otra para las cargadas. Si juegas con el teclado, fíjate en las teclas. Por ejemplo, para usar GRUPO, que está encima de CLAVA, pulsa L. Dejar pulsada la K no te va a curar.
+
+| Columna | Abajo | Arriba |
+| --- | --- | --- |
+| 1 | HILO · J | HALCÓN · mantener J |
+| 2 | CLAVA · K | GRUPO · L |
+| 3 | SEÑUELO · U | SALTO · mantener Espacio |
+| 4 | REPELE · Espacio | QUIEBRA · O |
+| 5 | MANDO · N | ANULA · mantener N |
+
+Son las teclas predeterminadas una vez aprendidas las habilidades. Cuando dos habilidades comparten tecla y solo conoces una, basta con pulsarla. La tecla **I** no activa ninguna habilidad del Explorador. Con el ratón o el dedo puedes pulsar directamente el botón que quieras. Cuando Sela te enseñe Arenga, pulsa el botón para usarla o mantenlo pulsado 0,35 segundos para reagrupar a tus compañeros, incluso durante la recarga de Arenga. Pulsa otra vez para cancelar Reagrupar. La tecla de Reagrupar funciona igual. Cura de campaña y Descarga de flechas se activan automáticamente una vez aprendidas. Puedes entrenar cada habilidad por separado hasta el nivel 6. Al mejorar el arco o la armadura, visita al instructor de la región para recibir las lecciones incluidas en el precio.
 
 ## Guardar y actualizar
 
 Si te animas a seguir jugando, **haz una copia de la partida antes de borrar los datos del navegador, reinstalar el juego o cambiar de dispositivo**. Te lo digo porque la partida se guarda ahí mismo. Si mañana abres el enlace en otra computadora, no vas a encontrarla.
 
-- En **Partidas guardadas** puedes exportar e importar partidas y recuperar un punto de control. Para retomar la aventura, pulsa **Continuar**.
+- En **Partidas guardadas → Copias de seguridad**, exporta la partida que quieras conservar y guarda el archivo JSON fuera del navegador. Al importarlo, revisa los datos antes de reemplazar la partida de ese modo.
+- Si te ofrecen recuperar un punto de control, revísalo antes de empezar de cero. Es una copia local y puedes perderla al borrar los datos del navegador. El informe de pruebas tampoco sirve para restaurar la partida.
+- Para retomar la aventura, pulsa **Continuar**.
 - Normal, Pesadilla y el modo de desarrollador tienen partidas independientes.
 - La primera vez, deja que cargue el juego con conexión a Internet. Después puedes jugar sin conexión. Al arrancar comprueba si hay actualizaciones. Si tienes el juego instalado, puede que todavía estés usando la versión anterior hasta que apliques la actualización.
-- Consulta **Ayuda y créditos → Acerca de, versión y créditos → Versión instalada** para saber cuál tienes.
+- Consulta **Ayuda y créditos → Acerca de, versión y créditos → Versión instalada** para saber cuál tienes. Si quieres guardar un informe, entra en **Ajustes → Herramientas de prueba → Exportar informe de prueba**.
 
 ## Palabras que quizá veas en inglés
 
@@ -71,7 +102,7 @@ Si te animas a seguir jugando, **haz una copia de la partida antes de borrar los
 | **Quest journal** | Diario de misiones. Indica los objetivos de la historia |
 | **Adventure / Character → Skill journal / Talents** | Aventura / Personaje → Diario de habilidades / Talentos |
 | **Recall / Target / Interact** | Reagrupar compañeros / elegir objetivo / interactuar |
-| **Barracks / Captain** | Cuartel / capitán para los servicios para la compañía |
+| **Barracks / Captain** | Cuartel / capitán |
 | **Charm** | Encantar a un enemigo válido para que se una a tu compañía |
 | **Cooldown / Charged** | Tiempo de espera / versión cargada de una habilidad |
 | **PWA** | Aplicación web que el navegador puede instalar en la pantalla de inicio |

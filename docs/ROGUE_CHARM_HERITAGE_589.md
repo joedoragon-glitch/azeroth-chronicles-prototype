@@ -4,11 +4,11 @@
 
 *So I Became the Dark Lord's Problem* — Rogue / Charmed monster progression.
 
-## In-progress nighttime creature passive — 1 November 2026
+## Nighttime creature passive
 
-**Draft only, not part of the published PR #608:** [PR #761](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/761) implements a shared monster-night passive for legally Charmed creatures **and** unlocked boss pets. Their night maximum HP, attack damage and combat-only movement/basic tempo come from the *same live monster-night rules as hostiles*, rather than separate friendly percentages. Sunset applies and sunrise removes the bonuses automatically, including reserves and night-victory progression; ordinary Soldiers/Rangers and the hero do not inherit it. Charmed Wraith/Soul Drain and Stalker/Shadow Pounce retain their independent skill identities after daylight returns.
+**Merged after #608.** [PR #761](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/761) implements a shared monster-night passive for legally Charmed creatures **and** unlocked boss pets. Their night maximum HP, attack damage and combat-only movement/basic tempo come from the *same live monster-night rules as hostiles*, rather than separate friendly percentages. Sunset applies and sunrise removes the bonuses automatically, including reserves and night-victory progression; ordinary Soldiers/Rangers and the hero do not inherit it. Charmed Wraith/Soul Drain and Stalker/Shadow Pounce retain their independent skill identities after daylight returns.
 
-The **merged Skill Block mechanic (PR #760)** gives hostile monsters +5 percentage points against eligible skills at night. Draft PR #761 extends this **same existing configuration** to legally Charmed monsters and unlocked boss pets; normal Soldiers/Archers keep their unchanged Block chances. Autoattacks/basic-combo finishers are never Skill Block checks, and critical skills remain unblockable. This is a change in *which monsters receive the shared night bonus*, not another defensive system.
+The **merged Skill Block mechanic (PR #760)** gives hostile monsters +5 percentage points against eligible skills at night. PR #761 extends this **same existing configuration** to legally Charmed monsters and unlocked boss pets; normal Soldiers/Archers keep their unchanged Block chances. Autoattacks/basic-combo finishers are never Skill Block checks, and critical skills remain unblockable. This is a change in *which monsters receive the shared night bonus*, not another defensive system.
 
 ## What changes in play
 
@@ -49,7 +49,6 @@ Some regional or thematic boss links are not established species ancestry. They 
 Every successful heritage or native-night activation produces one ability identity, a short visual contour matching its true cone/circle/line/direct hit geometry, the existing material-appropriate sound, and the normal hit/Slow/shove feedback. Soul Drain also shows an actual recovery cue only when the Wraith recovered HP. Critical effects keep the same targeted outcome; they do not add new hitboxes, targets, attack waves, summons or random rolls. FX is a bounded 0.6-second afterimage, not a separate combat ability.
 
 **Verification gates:** 12-species regression tests, native night admission, anti-forgery/v4 migration, geometric target caps, player-facing FX/audio, complete release checks, and phone/browser performance review. Draft implementation alone is **not** a test pass, merger, publication or device acceptance.
-
 
 ## Owner-approved three-tier individual companion mastery — integrated follow-up (29 October 2026)
 

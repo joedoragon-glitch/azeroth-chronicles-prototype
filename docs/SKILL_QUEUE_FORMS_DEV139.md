@@ -1,10 +1,10 @@
-# Hero skill queue — Part Two draft dev.321
+# Hero skill queue and companion commands
 
 The queue handles cooldowns so players can focus on positioning and timing. These rules supersede the original dev.139 lifecycle and gesture timings.
 
 ## Player behavior
 
-- Keyboard: tap a cooling skill key for less than 0.30 seconds for normal. Hold for at least 0.35 seconds for charged. Releasing between those thresholds cancels the gesture. Mouse and touch: click or tap the lower Normal or upper Charged button for that slot; holding for one second reveals a description without queuing or casting. On both, charged requests still require full preparation after recovery.
+- Keyboard, for keys with two learned forms: tap a cooling skill key for less than 0.30 seconds for normal. Hold for at least 0.35 seconds for charged. Releasing between those thresholds cancels the gesture. Mouse and touch: click or tap the lower Normal or upper Charged button for that slot; holding for one second reveals a description without queuing or casting. On both, charged requests still require full preparation after recovery.
 - Store up to 16 requests. Resolve the oldest eligible request first and preserve order within each slot. A manual move overrides automatic approach.
 - Hero requests survive brief retreats and Recall. Six consecutive seconds outside combat clear the queue. Re-engagement resets the count. The same window applies before first contact. Menus, pause and background time do not count. Entering protected town, changing zones, dying or reloading clears requests immediately.
 - If an attack needs a target, give the existing warning once and keep its place within that slot. Other ready slots can fire. A missing target costs no cooldown. A charged request that loses its target must prepare again. Temporary incapacitation suspends dispatch. An actual interruption consumes only the interrupted preparation.
@@ -16,19 +16,21 @@ Verified with production-shell tests in `tests/hero-queue-grace.test.cjs` and 64
 
 ## Desktop and phone skill bars — 23 December 2026
 
-#993 supersedes single-button pointer gestures. Normal and Charged occupy the lower and upper rows. Clicking or tapping activates the selected form on release. Keyboard tap/hold behavior and remapping remain intact. Full native preparation starts on confirmation without a second hold threshold. The HUD reads the native cooldowns and shared locks. The Ranger can immediately reserve Field Treatment during recovery. The Mage’s chain labels and descriptions follow Waterball.
+#993 supersedes single-button pointer gestures. Normal and Charged occupy the lower and upper rows. Clicking or tapping activates the selected form on release. Keyboard tap/hold behavior and remapping remain intact. Full native preparation starts on confirmation without a second hold threshold. The HUD reads the native cooldowns and shared locks. In the [#999 Ranger playtest](DECISIONS.md#ranger-playtest), Field Treatment and Arrow Volley are automatic. Neither accepts manual reservations. Party Heal is a separate manual skill. Rally uses the companion command, with a 350 ms hold for Recall. The Mage’s chain labels and descriptions follow Waterball.
 
 Hold for one second or hover on desktop for 450 ms to read a bilingual combat reminder. Release after inspection never casts or queues. Select the panel to open the learned slot’s Journal detail with the inspected form first. Back returns to the Journal. The Keeper’s Archive remains available. Cancel unfinished input on drag, focus loss, menu, town, death, zone or platform transition. Retain adaptive visibility, both phone layouts and Rogue Charm concealment.
 
 Focused evidence belongs to #993 and tests/phone-split-skill-bars-browser.test.cjs, tests/skill-queue-forms-browser.test.cjs and tests/hero-skill1-area3-input.test.cjs. Physical devices and the broad browser matrix remain unverified. Historical single-button pointer assertions do not describe this design.
 
+## Ranger keyboard mapping
+
+The five columns are visual. [Default hotkeys](../README.md#if-you-play-the-ranger) address native slots, not columns. For the Ranger, keys 2 and 4 in the binding list select normal only, 3 and 7 charged only, and 5 is dormant. Slots 1, 6 and 8 support tap and hold once both forms are learned. With just one learned form, the key activates it directly. Use [the input handler](../src/prototype/app.js) for remapping and [the training and gear tables](../src/prototype/rules.js) for skill identities.
+
 ## Ranger companion Heal
 
-The owner subsequently added one-tap queuing for the companion's Heal. The existing Heal button, H shortcut and applicable world mouse command call the same request method. If no unsilenced ready Ranger can heal and an active living Ranger is cooling down, one transient hero-directed request is retained. The button remains actionable during cooldown and shows QUEUED/COLA with its remaining time. Repeated taps never add requests or change the recipient.
+This command belongs to an allied healer. It does not override the Ranger hero’s Field Treatment. On desktop, H or a left click with mouse movement disabled requests a companion heal. Phone play uses automatic triage. The old on-screen Heal button was removed in #965.
 
-The first eligible Ranger resolves it before automatic ally triage, using the existing heal amount, five-second effect and that caster's ten-second cooldown. A ready normal Heal retains its existing hero-priority/ally fallback behavior. A **queued** request only heals the hero: full health or existing Heal coverage at readiness clears it without another paid cooldown. Silence/held casters cannot release early; another ready valid Ranger may satisfy the request. With no active living Ranger, the pending request clears. Recall, shell input clearing/menus, real hero defeat, zone/hero changes, challenge transitions and reload cannot preserve a ghost request.
-
-`party.js` owns the transient WeakMap and resolution at the start of existing automatic support, after real cooldown recovery; no new timer loop, saved fields or parallel healing system. `app.js` owns existing control routing and queued feedback. `tests/ranger-heal-queue.test.cjs` covers real-tick expiry across all three hero classes, explicit hero priority, duplicates, ready casts, absence/fallen/reserve casters, Silence, multiple Rangers, healthy/covered hero, Recall/death/zone/challenge and snapshot/reload. The original Ranger support-feedback suite also passes. Actual Heal button/key routing, preservation of independent hero requests, cancellation and bilingual queue feedback are included in the 63-case browser evidence.
+When a living active healer is cooling down, one hero-directed request may wait. Further presses do not stack. At readiness, resolve a valid request before automatic triage. A healthy or already covered hero clears the request without spending another cooldown. Preserve the temporary request and cancellation rules in [party.js](../src/prototype/party.js). The request is separate from the hero’s skill queue and is never saved.
 
 ## Historical dev.139 verification
 
