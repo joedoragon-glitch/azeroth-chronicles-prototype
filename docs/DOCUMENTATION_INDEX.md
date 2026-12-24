@@ -37,7 +37,7 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 - **[Architecture](ARCHITECTURE.md)** — **Maintained guide.** Current Campaign execution map and source ownership across combat, saves, rendering, sound and builds.
 - **[Brand Identity](BRAND_IDENTITY.md)** — **Maintained guide.** Official SIBDLP identity, report branding, legacy-compatible identifiers and planned pre-v0.9.2 repository/Pages link migration.
 - **[Communication Style](COMMUNICATION_STYLE.md)** — **Maintained guide.** Voice and scope guidance for writing the owner's public posts and player-facing updates.
-- **[Decisions](DECISIONS.md)** — **Maintained guide.** Gameplay and world rules, with dated revisions reorganized into nine subjects.
+- **[Decisions](DECISIONS.md)** — **Maintained guide.** Gameplay and world rules by subject, with dated amendments and a separate Ranger playtest note.
 - **[Development State](DEVELOPMENT_STATE.md)** — **Maintained guide.** Verified published-build checkpoint, implemented features, pending work and acceptance limits.
 - **[Documentation Index](DOCUMENTATION_INDEX.md)** — **Maintained guide.** This annotated directory, explaining the purpose of every tracked Markdown document.
 - **[Mechanic Development](MECHANIC_DEVELOPMENT.md)** — **Maintained guide.** Engineering workflow for authorized changes, regression checks, multi-chat/Work-mode workstream handoffs, documentation and integration.
