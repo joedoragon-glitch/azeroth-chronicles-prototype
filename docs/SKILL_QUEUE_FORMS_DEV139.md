@@ -12,11 +12,11 @@ The queue handles cooldowns so players can focus on positioning and timing. Thes
 
 The shell checks combat using the existing mana combat rule at 0.1-second intervals while requests exist, with a final check at expiry. A waiting request retries at most once every 0.125 seconds. No new background loop or save fields.
 
-Verified with production-shell tests in `tests/hero-queue-grace.test.cjs` and 64 Chromium cases in `tests/skill-queue-forms-browser.test.cjs`. Device comfort and integration with #965 remain open.
+Verified with production-shell tests in `tests/hero-queue-grace.test.cjs` and 64 Chromium cases in `tests/skill-queue-forms-browser.test.cjs`. #965 has merged. Those earlier results do not cover later input changes or establish device comfort.
 
 ## Desktop and phone skill bars — 23 December 2026
 
-#993 supersedes single-button pointer gestures. Normal and Charged occupy the lower and upper rows. Clicking or tapping activates the selected form on release. Keyboard tap/hold behavior and remapping remain intact. Full native preparation starts on confirmation without a second hold threshold. The HUD reads the native cooldowns and shared locks. In the [#999 Ranger playtest](DECISIONS.md#ranger-playtest), Field Treatment and Arrow Volley are automatic. Neither accepts manual reservations. Party Heal is a separate manual skill. Rally uses the companion command, with a 350 ms hold for Recall. The Mage’s chain labels and descriptions follow Waterball.
+The split bars from issue #993 shipped in #996 and supersede single-button pointer gestures. Normal and Charged occupy the lower and upper rows. Clicking or tapping activates the selected form on release. Keyboard tap/hold behavior and remapping remain intact. Full native preparation starts on confirmation without a second hold threshold. The HUD reads the native cooldowns and shared locks. In the [#999 Ranger playtest](DECISIONS.md#ranger-playtest), Field Treatment and Arrow Volley are automatic. Neither accepts manual reservations. Party Heal is a separate manual skill. Rally uses the companion command, with a 350 ms hold for Recall. The Mage’s chain labels and descriptions follow Waterball.
 
 Hold for one second or hover on desktop for 450 ms to read a bilingual combat reminder. Release after inspection never casts or queues. Select the panel to open the learned slot’s Journal detail with the inspected form first. Back returns to the Journal. The Keeper’s Archive remains available. Cancel unfinished input on drag, focus loss, menu, town, death, zone or platform transition. Retain adaptive visibility, both phone layouts and Rogue Charm concealment.
 
@@ -26,7 +26,7 @@ Focused evidence belongs to #993 and tests/phone-split-skill-bars-browser.test.c
 
 The five columns are visual. [Default hotkeys](../README.md#if-you-play-the-ranger) address native slots, not columns. For the Ranger, keys 2 and 4 in the binding list select normal only, 3 and 7 charged only, and 5 is dormant. Slots 1, 6 and 8 support tap and hold once both forms are learned. With just one learned form, the key activates it directly. Use [the input handler](../src/prototype/app.js) for remapping and [the training and gear tables](../src/prototype/rules.js) for skill identities.
 
-## Ranger companion Heal
+## Companion Heal command (H)
 
 This command belongs to an allied healer. It does not override the Ranger hero’s Field Treatment. On desktop, H or a left click with mouse movement disabled requests a companion heal. Phone play uses automatic triage. The old on-screen Heal button was removed in #965.
 

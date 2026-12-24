@@ -430,7 +430,7 @@ Joel's current direction supersedes historical contributor requests that forced 
 
 The October 0.25-second threshold was superseded. Follow the [current queue and input rules](SKILL_QUEUE_FORMS_DEV139.md). For keys with both forms learned, release before 0.30 seconds for normal, between 0.30 and 0.35 seconds to cancel, or hold at least 0.35 seconds for charged. The pointer selects a row directly. Gesture selection and the ability’s preparation time are separate.
 
-[Companion Heal](SKILL_QUEUE_FORMS_DEV139.md#ranger-companion-heal) has a separate transient request. The hero’s automatic Field Treatment cannot be reserved.
+[Companion Heal](SKILL_QUEUE_FORMS_DEV139.md#companion-heal-command-h) has a separate transient request. The hero’s automatic Field Treatment cannot be reserved.
 
 <a id="combat"></a>
 ## Combat balance, bosses, enemy AI and Nightmare

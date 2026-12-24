@@ -12,8 +12,8 @@ I’ve been working on a single-player fantasy RPG with the help of AI. It’s s
 
 Choose English or Spanish on your first visit. Some text is still in English.
 
-1. Open **New Game**, choose your hero and select **Begin Adventure**. I’d leave the defaults alone the first time around. In **Succession**, a fallen class is lost for the rest of that run. Lose all four and the adventure ends. **Nightmare** unlocks after the peaceful ending and has its own save.
-2. Talk to the Captain in Millhaven. You can **Skip tutorial** when choosing your hero or ask the Captain to skip what’s left. If you skip before building your first Barracks, you pay the usual **20 crowns** for it. Follow the lesson and the first one costs you nothing.
+1. Open **New Game**, choose your hero and select **Begin Adventure**. I’d leave the defaults alone the first time around. In **Succession**, a fallen class is lost for the rest of that run. Lose all four and the adventure ends. Once you’ve brought peace to the world, rest at a refuge, a fountain or a finished Barracks. That’s how you see the ending and unlock **Nightmare**, which has its own save.
+2. Talk to the Captain in Millhaven. You can **Skip tutorial** when choosing your hero or ask the Captain to skip what’s left. If you skip before building your first Barracks, you pay the usual **20 crowns** for it. Follow the lesson and the first one costs you nothing. Cross the creek and stop at the bend before North Bridge. That’s where you can build it during the tutorial.
 3. Open **Adventure → Quest journal** to see where you left off. In **Map and travel routes**, select a marker to preview the route. **Navigate** shows you the way. You do the walking. For the Board lesson, open the notice for **The Cellar Codex**, choose **Show on map**, then **Navigate** or **Track quest**. Looking at the marker alone won’t count.
 
 ## The game
@@ -35,7 +35,7 @@ When you rescue Orin in Ironroot Highlands, he can train a Charmed monster as a 
 
 These are the defaults. On a phone, drag on the left to steer. Tap an enemy to lock on without moving. With **Hold to move** enabled, hold the enemy or a spot on the ground for 0.35 seconds and release to approach it. With mouse movement on, left-click to target, hold and release to approach, or right-click the ground to walk immediately. Change your bindings under **Settings → Controls**.
 
-On a phone, tap the hero panel to open **Adventure**. With the Adaptive HUD, skills appear during the combat lesson and hide in town. Entering town cancels prepared and queued hero skills. Touch the movement stick in the field to reveal **Target**, **Recall** and available squad orders. They stay visible for four seconds after you let go.
+On a phone, tap the hero panel to open **Adventure**. With the Adaptive HUD, you can see your skills out in the field during the warm-up, even before the fight and hide in town. Entering town cancels prepared and queued hero skills. Touch the movement stick in the field to reveal **Target**, **Recall** and available squad orders. They stay visible for four seconds after you let go.
 
 | Action | Desktop / Chromebook | Phone |
 | --- | --- | --- |

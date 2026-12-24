@@ -25,7 +25,7 @@ Write like a person who is making a game and talking with people who have follow
 
 There are **two existing conversation threads**, serving different functions. Do not create a competing announcement thread by default, and do not invent URLs or post automatically.
 
-1. **Ongoing game announcement thread:** Use for playable versions, changes affecting players, game problems, real playtesting requests and concrete progress toward release goals. Lead with what readers can do now and what has *not* yet been verified. Prefer a modest update over a full changelog when that is what the moment calls for.
+1. **Ongoing game announcement thread:** Reserve new release announcements for major milestones. A routine development build needs no forum post. Respect the time of readers who only want to look around. Use for playable versions, changes affecting players, game problems, real playtesting requests and concrete progress toward release goals. Lead with what readers can do now and what has *not* yet been verified. Prefer a modest update over a full changelog when that is what the moment calls for.
 2. **Original AI-game-development discussion:** Use for the story of the experiment: building a game with AI help, what succeeded or surprised the developer, limitations, lessons and honest reflections on the process. Reference the playable game when relevant without simply copying the release announcement.
 
 Reply conversationally to the people already in each thread. Adapt the length and context to those readers. Do not cross-post identical promotional copy simply to increase attention. Only the owner decides whether to publish; drafting is not publication.

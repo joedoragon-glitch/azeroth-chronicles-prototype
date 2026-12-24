@@ -4,7 +4,7 @@
 
 **What this page is for:** A practical workflow for changing mechanics, AI, companions, menus, navigation, saves, graphics, audio and other game systems **without repeating old work or creating unverified releases**. It guides implementation and evidence, but **is not permission to start a historical task**.
 
-**The whole process:** Confirm the owner's request → find the active code and decisions → define a small acceptance target → implement through the real game → run relevant original regressions → reconcile documentation → record the tested commit → merge/publish **only when authorized**.
+**The whole process:** Confirm the owner's request → find the active code and decisions → define a small acceptance target → implement through the real game → reconcile affected documentation → run relevant original regressions → record the tested commit → merge/publish **only when authorized**.
 
 ## 1. Know which source to trust
 
@@ -102,7 +102,7 @@ The owner approved a **fitness-for-play** standard for this single-player action
 
 The same philosophy can inform *future* actor optimizations, but a map guide is not an enemy, escort, companion, summon, pet or charmed creature. For each actual system, retain meaningful pursuit/attack/formation/escort behavior, wall collision and route reliability, plus fairness and accessibility. A route that looks less elegant is acceptable; a boss trapped behind scenery or an escort that cannot reach its objective is not. Lowering an assertion is justified only after verifying it tested an unnecessary ideal, not a real gameplay contract. Preserve targeted original regressions and treat changed behavior explicitly.
 
-Measure representative native costs, practical frame-time behavior, and regression risk rather than optimizing every historical theoretical path case. **No blanket project-wide collision rewrite or new performance sweep is authorized by this standard.** Earlier companion/boss/pet/charms audits are deliberately deferred to a separate scoped workstream; current Report #40 only covers the optional guide change shipped through [#908](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/908), with device acceptance tracked in [issue #886](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/886). Existing broad-test, merge, Pages/PWA and owner-device gates remain in force.
+Measure representative native costs, practical frame-time behavior, and regression risk rather than optimizing every historical theoretical path case. **No blanket project-wide collision rewrite or new performance sweep is authorized by this standard.** Report #40 and #886 concern the #908 guide checkpoint. Since then #1000 changed combat routing and escort behavior, and #1001 made map navigation advisory. A guide preview cannot establish escort arrival or device acceptance. Existing broad-test, merge, Pages/PWA and owner-device gates remain in force.
 
 ### Phase gate triage: genuine blocker or independent follow-up?
 

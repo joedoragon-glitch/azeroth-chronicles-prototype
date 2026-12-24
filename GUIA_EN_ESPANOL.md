@@ -26,9 +26,9 @@ Es una aventura para un jugador. Puedes elegir entre Paladín, Mago, Explorador 
 
 ## Tus primeros pasos
 
-Yo dejaría las opciones como están la primera vez. Si activas **Sucesión**, cada vez que mueras pierdes esa clase por el resto de la partida. Si pierdes las cuatro, se acabó. **Pesadilla** se desbloquea cuando consigues el final pacífico y tiene su propia partida.
+Yo dejaría las opciones como están la primera vez. Si activas **Sucesión**, cada vez que mueras pierdes esa clase por el resto de la partida. Si pierdes las cuatro, se acabó. Cuando por fin haya paz, todavía te queda algo por hacer. Descansa en un refugio, una fuente o un cuartel terminado para ver el final y desbloquear **Pesadilla**. Ese modo tiene su propia partida.
 
-Hay un detalle que te conviene saber antes de marcar **Omitir tutorial** o pedirle al capitán de Millhaven que te deje saltártelo. Si lo haces antes de construir el primer cuartel, te va a costar **20 coronas**. Si sigues el tutorial, el primero te sale gratis.
+Hay un detalle que te conviene saber antes de marcar **Omitir tutorial** o pedirle al capitán de Millhaven que te deje saltártelo. Si lo haces antes de construir el primer cuartel, te va a costar **20 coronas**. Si sigues el tutorial, el primero te sale gratis. Cruza el arroyo y detente en la curva antes del puente norte. Ahí puedes construirlo durante el tutorial.
 
 - En **Aventura → Diario de misiones** puedes consultar qué estabas haciendo cuando dejaste la partida.
 - En **Mapa y rutas de viaje**, selecciona un marcador. **Ir** te indica el camino. Te toca recorrerlo a ti. Cuando llegues al tablón, abre **El códice de las bodegas**, pulsa **Ver en el mapa** y elige **Ir** o **Seguir misión**. Con mirar el marcador no basta.
@@ -48,7 +48,7 @@ Cuando rescates a Orin en Ironroot, por 100 coronas puedes hacer que entrene a u
 
 En el teléfono, arrastra el dedo a la izquierda de la pantalla para moverte. Toca a un enemigo para fijarlo sin moverte. Con **Mantener pulsado para mover**, mantén el dedo sobre el enemigo o el destino durante 0,35 segundos y suelta para acercarte. Con el botón izquierdo del ratón funciona igual. Con el derecho puedes caminar enseguida hacia donde hagas clic en el terreno.
 
-En el teléfono, toca el panel del personaje para abrir **Aventura**. Con la interfaz adaptable, las habilidades aparecen durante la lección de combate y se ocultan al entrar en el pueblo. Al entrar también se cancelan las que estabas preparando o tenías en cola. Fuera del pueblo, toca la palanca de movimiento para que aparezcan **Objetivo**, **Reagrupar** y las órdenes disponibles para el grupo. Al soltarla, siguen ahí cuatro segundos más.
+En el teléfono, toca el panel del personaje para abrir **Aventura**. Con la interfaz adaptable, durante el calentamiento puedes ver las habilidades en el campo incluso antes de pelear y se ocultan al entrar en el pueblo. Al entrar también se cancelan las que estabas preparando o tenías en cola. Fuera del pueblo, toca la palanca de movimiento para que aparezcan **Objetivo**, **Reagrupar** y las órdenes disponibles para el grupo. Al soltarla, siguen ahí cuatro segundos más.
 
 | Lo que quieres hacer | Computadora o Chromebook | Teléfono |
 | --- | --- | --- |
@@ -62,7 +62,8 @@ En el teléfono, toca el panel del personaje para abrir **Aventura**. Con la int
 | Reagrupar a tus compañeros | Tecla de acento grave o **Q** con los ajustes predeterminados | **Reagrupar** (*Recall*) |
 | Consultar el mapa | **Z** (también **M**) | Menú **Aventura** |
 | Talentos / lista de habilidades | **C / X** | Menú **Aventura** |
-| Pausar / ver controles / volver | **P / G / Esc** | Menú |
+| Pausar / ver controles / volver | **P (también V) / G / Esc** | Menú |
+| Cambiar la táctica del grupo | **Tab** cuando esté disponible | Botón del grupo cuando aparezca |
 | Pedir una cura a un compañero | **H** | Automática |
 
 Si dos habilidades comparten tecla y las dos están disponibles, pulsa menos de 0,30 segundos o mantén pulsado al menos 0,35. Si sueltas la tecla entre una cosa y la otra, no sale ninguna de las dos. La cargada tarda un poco en prepararse y un golpe puede interrumpirla.

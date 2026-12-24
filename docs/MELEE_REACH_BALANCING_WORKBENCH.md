@@ -77,9 +77,11 @@ Changing multiple values at once is supported.
 - The source fingerprint used by `tests/sprite-scope.test.cjs` is updated
   with each applied CLI edit.
 
-**Not affected:** Paladin autoattack (120), Archer basic (185), ranged pet
+**Not affected:** Paladin autoattack (120), Archer basic (280), ranged pet
 basic (280), Mage/Ranger basics, enemy ranged shot distances, charged skills,
 boss/captain authored specials, attack cooldowns, damage, or collision size.
+
+The CLI’s fixed summary still prints 185 for the Archer. Use [party.js](../src/prototype/party.js) for actual reach. Ordinary, defensive and Recall shots use 280. The separate first skill checks 185. Neither value changes with melee tuning.
 
 ## Interpreting reach and tests
 
@@ -97,7 +99,7 @@ for Soldier and all melee-pet families.
 
 Use this workflow for future experiments: **preview → apply → verify →
 playtest spacing → commit the values**. Do not merge or deploy until both
-focused CI and a deliberate gameplay review are satisfactory. Tests cover
+focused checks and a deliberate gameplay review are satisfactory. Tests cover
 mechanical validity; they cannot determine whether a particular value *feels*
 fair, or certify unrelated legacy systems.
 

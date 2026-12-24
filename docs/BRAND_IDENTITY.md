@@ -8,7 +8,7 @@ Use this guide for naming and compatibility. For public prose, follow the [commu
 
 This is the author-selected English game name, replacing **Azeroth Chronicles** in current player-facing branding. It is an independent original fantasy RPG, not a Warcraft/Azeroth product.
 
-Spanish-language promotional rendering: **Así que me convertí en el problema del Señor Oscuro**. The English title remains the canonical name in the game, listings and install metadata. This title is promotional copy, not a second product. The later snapshot also includes a minimal English/Spanish presentation option; it is partial localization rather than a fully translated campaign.
+Spanish-language promotional rendering: **Así que me convertí en el problema del Señor Oscuro**. The English title remains the canonical name in the game, listings and install metadata. This title is promotional copy, not a second product. Players can select English or Spanish. Some campaign text remains in English.
 
 Tagline for draft promotion: **He conquered the world. He wasn't expecting you.**
 
@@ -59,7 +59,7 @@ The Dark Lord already controls the five regions. The hero begins in Greenwood Va
 - Preserve v4 campaign saves, local storage identifiers, exported/importable save formats and existing filename conventions for old backups. Do not rename internal package, sprite keys, score IDs, or archived provenance.
 - Historic release records, artwork-generation provenance, archived documentation, independent legacy entrypoints and source identifiers may still carry the former title. They are history/compatibility, not the current public brand.
 - Use the creator-selected **definitive Classic Rising icon** exactly as archived in `assets/branding/rising-trouble-approved-master.png` for the installed app. Do not substitute prior provisional imagery, the concept-sheet thumbnails, rejected variants, or an AI reinterpretation. Other marketing key art remains a separate deliverable.
-- Branding alone establishes no release evidence. For the latest verified release and acceptance consult [Development state](DEVELOPMENT_STATE.md); [October Community Snapshot release notes](V09_RELEASE_NOTES.md) describe an earlier milestone, not a live status feed.
+- Branding alone establishes no release evidence. For the latest verified release and acceptance consult [Development state](DEVELOPMENT_STATE.md); [public release notes](V09_RELEASE_NOTES.md) separate the current goal from October snapshots.
 
 ## Remaining work
 
