@@ -1,35 +1,45 @@
-# Tutorial companion skill disclosure — owner playtest, 23 December 2026
+# Tutorial recovery and interface defects — owner playtest, 23 December 2026
 
-Status: draft implementation handoff; not a completed fix or release authorization.
+## Current authoritative handoff — Ranger checkpoint
 
-## Finding 01
-At the Captain's introductory company lesson, the Spanish menu highlights companion combat skills before Recall practice. Its reference exposes locked abilities and later Expedition enhancements, overwhelming a fresh player. Owner direction: at this tutorial stage, present only what companions can currently do, if anything; hint briefly at future progression without detailing inaccessible skills. If no relevant skills are available, omit the combat skill topic.
+Draft #1005; documentation only. Ranger fresh-start Spanish Developer Mode observations are the evidence so far; exact deployed revision/device adoption not verified. Other classes have not yet been playtested in this session. Owner authorizes causal investigation and repair in this PR, not merge, publication or comprehensive certification. No gameplay changes or runtime tests performed in this PR. This consolidated handoff supersedes earlier provisional instructions in this file and PR comments where explicitly reconciled below; comments retain historical evidence.
 
-## Preliminary source evidence
-Current main `src/prototype/party.js`: `companionUseFirstSkill` has no Expedition-rank unlock gate; `companionSecondSkillUnlocked` checks companion combat training >=2 or hero skill index 1 >0; `healCompanionCasters` includes active ordinary archers. Preliminary expected fresh conventional company: Soldier basic attack and Power Strike; Ranger basic attack, Triple Shot and Heal. Holy Cleave and Piercing Volley are expected locked; Expedition 4 enhancements are not beginner capabilities. Verify actual fresh-start initialization, class-specific rosters, exact enhancement gates, and runtime eligibility before implementation. Do not alter combat mechanics merely to match the menu.
+## Investigation first
 
-## Proposed implementation (not separately accepted in detail)
-Prioritize Recall practice in the introductory menu. If retaining a skill reference, derive available entries and effect descriptions from actual progression and roster; include available healing, omit locked abilities and locked enhancements, and provide a short progression hint. Preserve access to appropriate later reference information. Use the standing bilingual Writing Training policy for new player-facing text.
+Trace original owner decisions, exact historical source and tests, integration/recovery commits, current main, published revision and device adoption. Review #954, #965, #975 and subsequent work as applicable, without assuming any particular PR caused the defects. Classify each discrepancy as never implemented, partial, overwritten, incorrectly gated, deployment/adoption discrepancy or unresolved. Recover latest authoritative tutorial sequence and approved Captain dialogue chronologically: owner recalls Barracks → town tour → field combat → Codex, while current NPE documentation contains field-first/tour-before-Barracks and later Barracks-to-Board instructions. Neither recollection nor historical text alone settles the sequence. Preserve approved exact wording and lore: specialists train hero abilities, Captain is not hero skill instructor. Reconcile docs/NPE_ONBOARDING_20261214.md, AGENTS.md, #1004 and overlapping class work before editing. Record concrete causal evidence and repair verified causes rather than redesigning approved behavior.
 
-## Validation and coordination
-Reconcile current main, AGENTS.md, onboarding contract, and overlapping pending PRs (including documentation review #1004 and any current class work) before editing. Check fresh starts for all four classes, Rogue charm-specific behavior, later unlocks, existing saves, English/Spanish, mobile layout, and Recall tutorial progression. Focused tests and actual browser evidence remain outstanding. No implementation, merge, publication, or comprehensive certification authorized by this handoff.
+## Active requirements and evidence
 
-## Owner-approved scope expansion — 23 December
+| Finding | Current disposition |
+|---|---|
+| 01 | Introductory company reference shows only available abilities/effects, brief progression hint, omit topic if none. Recall first, Skip last. Include available healing. |
+| 02 | Captain approach: Interact only; dialogue: Try Recall first/highlighted; after selection: Recall only; clear obsolete cues on success. |
+| 03 | One active lesson owns tutorial-specific guidance. Unrelated buildings, enemies, Target and skills must not pulse. Ordinary gameplay remains available under native progression gates even when player ignores tutorial. No new blanket locks. |
+| 04/08 | Prefer wide safe-town banner; hide vitals entirely only when panel not needed. When panel is required or combat HUD needed, preserve visible usable panel and nonoverlapping banner. Never obscure required control. |
+| 05 | Nonurgent in-world return-to-town notice for abandoned town-required lesson; dismiss for excursion; preserve exact lesson and automatically restore guidance on return (explicitly approved). No repeated reminders or permanent skip on dismissal. Exact wording and separate outside-town permanent skip remain open. |
+| 06 | Post-Recall concise tactical explanation, verify actual behavior; omit obvious active-button observation, second-press cancellation instruction and repeated admonition to keep company together. Retain useful duration and nonobvious attack/heal/pursuit limitations. Remove completed Try Recall option; Continue first, relevant reference if applicable, Skip last. Consistent compact dialog proportions. |
+| 07 | Barracks-specific heading; remove premature healing price; preserve free-first-Barracks lore and relevant construction information. |
+| 09 | Existing navigation toward recommended valid construction terrain; alternative valid sites remain legal. Character panel/build option guidance at appropriate stage; after successful construction guide interaction specifically with newly built Barracks. |
+| 10 | Remove healing price/effect from construction action universally, including skipped tutorial; preserve correctly highlighted first build option and native economy. |
+| 11 | Rank 1 beginner Barracks unexpectedly shows advanced categories and locked Full upgrade. Current 17 Dec NPE contract: guided Rank 1 treatment/recovery/group/Expedition routes; Rank 2 category menus; hide unearned pets, empty specialist navigation and Full upgrade until Rank 4, preserve earned/pending services and legacy routes. Recover intended first interaction and causal history. |
+| 12 | First Barracks interaction dumps raw menu; no explanation or next-step navigation. Quest Board marker appears on incidental return. Restore intended service introduction and explicit Board handoff according to recovered sequence. Compare guidance flags before/after Barracks: unrelated pulses cease but relevant Board Interact also missing. |
+| 13 | During active Codex lesson, guided Board shows only highlighted tutorial quest and Back; hide main/side/completed entries. Latest owner preference supersedes direct exposure; reconcile prior Browse all quests policy without silently altering native quest eligibility/rewards or independent journal access. Journal treatment/browse escape unresolved if material. |
+| 14 | Map Ir and Seguir misión appear redundant after removal of auto-walking for performance. Verify semantics and simplify if equivalent; do not restore auto-walking. Map destination and route to Cellars work. **Combat skill concealment explicitly deferred** until intended tutorial restored; no new combat restrictions authorized. |
+| 15 | Ranger reaches unavoidable dungeon combat without combat lesson; town tour also absent. Recover sequence and dialogue PR history; verify class-specific enrollment/flags, source and deployment. Combat instruction must precede unavoidable dungeon combat. |
+| 16 | Map Legend leaks into Codex, Captain, Board, Refuge, Supplies, crafting, Road Observer, Barracks, wagon, completed quests and Music/Sound settings. Earlier pre-map menus lack it; actual map legend works and differs visually. Investigate shared modal lifecycle before/after map use, not per-menu patches. Stale UI state is hypothesis only. |
+| 17 | After picking up Codex and leaving dungeon, exterior enemies hostile despite level 1; no next-step feedback, ordinary Captain menu, Board main quests. Completed Missions displays first company and Codex completed. Verify actual saved flags, critical claim/bonus, aggression transition and missing post-critical main-quest introduction/Thornfang warning. Displayed completion is not proof of saved flags or earned bonus. |
+| 18 | Spanish Refuge mixes English/Spanish; completed quest cards leak field base established, reward delivered, lesson learned, Mill bridge and wagon stand, repeat completion metadata. Investigate localization paths and relevant presentation; distinguish proper names, preserve rewards/history, no wholesale rewrite. |
 
-PR #1005 must investigate the causes of all reported discrepancies before repairing them. Trace original owner decisions, historical implementation and test evidence, subsequent integration/recovery commits, current main, actual published revision and device adoption where evidence permits. Classify each requirement as never implemented, partial, overwritten, incorrectly gated, deployment/adoption discrepancy, or unresolved. Do not assume #975 caused a regression; establish causal evidence. Recover the original first-Barracks interaction sequence and reconcile the progressive Barracks contract in docs/NPE_ONBOARDING_20261214.md (17 December section), including #954 and #965 history. Record exact commits/PRs and focused regression evidence, repair verified causes and reconcile governing documentation. Avoid redesigning previously approved behavior or duplicating completed work.
+## Preliminary source evidence and positive observations
 
-## Feedback index
+Main party.js inspected: companionUseFirstSkill has no Expedition rank unlock gate; companionSecondSkillUnlocked checks companion combat training >=2 or hero.skills[1]>0; healCompanionCasters includes active ordinary archers. Expected conventional fresh company: Soldier basic/Power Strike, Ranger basic/Triple Shot/Heal; second skills and Rank 4 enhancements expected unavailable. Verify initialization, exact enhancement gates and runtime before writing descriptions. Do not alter combat mechanics to fit UI.
 
-- 01: current companion abilities only; Recall first, Skip last. PR comments 8015371142.
-- 02: sequential Captain/Interact/Recall highlights. 8015455817.
-- 03: current lesson alone owns tutorial guidance; free gameplay remains available. 8015600744, 8016131773.
-- 04/08: wide safe-town banner hides vitals only when not needed; never obscure required controls. 8015652830, 8016091707.
-- 05: dismissible excursion reminder; automatic resumption on return explicitly approved; exact wording and outside-town permanent skip remain open. 8015820636, 8015858955.
-- 06: concise useful Recall explanation, remove redundant practice and obvious UI instructions, consistent menu dimensions. 8015915081, 8015966303.
-- 07: Barracks-specific heading and no premature healing price. 8016039581.
-- 09: navigation to recommended valid terrain and post-construction Barracks-specific interaction. 8016161013, 8016229425.
-- 10: remove healing price/effect from construction action universally; preserve correct highlight/order. 8016202124.
-- 11: apparent progressive Barracks menu discrepancy; investigate original first-visit contract and actual implementation. 8016290125.
-- Owner-approved causal investigation scope: 8016333894.
+Observed Ranger path: Captain → Recall → Barracks → raw service menu → incidental Board → map route → Cellars combat → book acquisition → no guidance. Correct build menu ordering/highlight, Codex quest description and map route, exterior non-aggression before combat, actual map legend, and displayed completed quest receipts are positive evidence to preserve. No proof yet of exact build, actual critical reward, intended aggression trigger or other-class behavior.
 
-All observations so far are from Ranger playtest; Rogue-specific playtest pending. Consult full PR comments for exact approval boundaries. No causal investigation completed, gameplay fix, merge or publication yet.
+## Acceptance and next work
+
+Reconcile before implementing. Test earned sequential and deliberately out-of-order fresh starts for all four classes, Rogue-specific Charm, skip, excursion dismissal/return, save/resume and existing v4 saves, progression unlocks, actual quest receipts, EN/ES, responsive touch layout, Pixi/Canvas where relevant, and map-to-modal transitions. Use focused regression tests and actual browser evidence; physical-device acceptance and published verification remain separate. Apply current Writing Training sources to new bilingual text. Record unresolved decisions only when material. Next owner playtest: another class; append comparative evidence without treating Ranger defects as universal or duplicating findings.
+
+## Evidence index (PR conversation comment IDs)
+
+01 8015371142; 02 8015455817; 03 8015600744, 8016131773; 04/08 8015652830, 8016091707; 05 8015820636, 8015858955; 06 8015915081, 8015966303; 07 8016039581; 09 8016161013, 8016229425; 10 8016202124; 11 8016290125; scope 8016333894; 12 8016397475, 8016438290; 13 8016506770; 14 8016671819; 15 8016759290, 8016776521; 16 8016814470, 8016927986, 8017004441; 17 8016858254, 8016951326; 18 8016927986, 8016951326.
