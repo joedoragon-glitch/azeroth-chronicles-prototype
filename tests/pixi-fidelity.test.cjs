@@ -106,6 +106,7 @@ function canvas() {
     getContext(type) {
       if (type !== '2d') return null;
       return {
+        set ink(value) { surface.ink = value; },
         setTransform(ratio) {
           this.ratio = ratio;
         },
@@ -114,11 +115,13 @@ function canvas() {
         clearRect() {},
         drawImage(...args) {
           if (args.length === 3) backgroundCopies++;
+          if (args.length === 9) surface.ink = args[0].ink;
         },
         getImageData() {
           const data = new Uint8ClampedArray(surface.width * surface.height * 4);
           const x = Math.floor(surface.width / 2),
             y = Math.floor(surface.height * 0.8);
+          data[(y * surface.width + x) * 4] = surface.ink || 0;
           data[(y * surface.width + x) * 4 + 3] = 255;
           return { data };
         },
@@ -255,7 +258,12 @@ const runtime = {
   },
   PrototypeSprites: { timeMs: () => 1000 },
   PrototypeVisuals: {
-    draw() {},
+    draw(ctx, entity) {
+      // Model one changed pixel for each distinct combat pose.
+      if (entity.species === 'orc')
+        ctx.ink = (entity.rangedAim ? 1 : 0) + (entity.frenzy ? 2 : 0) +
+          (entity.form === 'ringleader' ? 4 : 0);
+    },
     atmosphereMotes: Visuals.atmosphereMotes,
     barracksVisualState: Visuals.barracksVisualState,
     terrainMotionLines: () => [],
@@ -735,13 +743,15 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   );
   assert.equal(
     coldReady.proceduralGpuPrepared,
-    48,
-    'all 48 fresh procedural sources are offered to Pixi GPU preparation',
+    25,
+    '24 individual carts and one identical monster image are uploaded',
   );
   assert(
     coldReady.cachedTerrainZones.includes('vale'),
     'terrain is also cached before the scene is revealed',
   );
+  assert.equal(coldReady.sharedMonsterRevisions, 23);
+  assert.equal(coldReady.proceduralTextures, 25);
   coldCrowdGpu.activate();
   game.hero.x -= 625;
   coldCrowdGpu.draw();
@@ -765,7 +775,17 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
     coldCrowdGpu.status().proceduralCacheHits > 48,
     'cold and warm visible draws must hit the prepared texture cache',
   );
+  const crowd = () => frames.at(-1).filter((a) => a.key.startsWith('enemy:cold-west-'));
+  assert.equal(new Set(crowd().map((a) => a.textureId)).size, 1);
+  game.enemies[1].frenzy = true;
+  coldCrowdGpu.draw();
+  assert.equal(new Set(crowd().map((a) => a.textureId)).size, 2, 'one pixel separates textures');
+  game.enemies.shift();
+  coldCrowdGpu.draw();
+  assert.equal(crowd().length, 23, 'removing the original actor preserves its shared image');
+  assert.equal(new Set(crowd().map((a) => a.textureId)).size, 2);
   coldCrowdGpu.release();
+  assert.equal(coldCrowdGpu.status().sharedMonsterRevisions, 0);
   // #783 R1: reproduce the reported *scene shape* at night in Greenwood.
   // This is a Pixi/Canvas mock, not a real Safari GPU/CPU timing benchmark.
   // The historical #481 westward crowd above remains an independent control.
@@ -1338,6 +1358,33 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   tinyGpu.draw();
   assert.equal(tinyGpu.status().active, true);
   assert(tinyGpu.status().proceduralBytes <= 800);
+  // Only an alias is visible while the tiny cache repeatedly evicts scenery.
+  const twins = ['original', 'copy'].map((id) => ({
+    id, species: 'orc', type: 'mob', x: game.hero.x + 10, y: game.hero.y, hp: 20, maxHp: 20,
+  }));
+  game.enemies = twins;
+  tinyGpu.draw();
+  assert.equal(tinyGpu.status().sharedMonsterRevisions, 1);
+  const copyTexture = () => frames.at(-1).find((a) => a.key === 'enemy:copy').textureId;
+  const originalImage = copyTexture();
+  game.enemies = [twins[1]];
+  for (let i = 0; i < 16; i++) {
+    game.props[0].id = 'pressure-' + i;
+    tinyGpu.draw();
+    assert.equal(copyTexture(), originalImage);
+    assert.equal(tinyGpu.status().sharedMonsterRevisions, 1);
+  }
+  game.enemies = [];
+  for (let i = 0; i < 16; i++) {
+    game.props[0].id = 'away-' + i;
+    tinyGpu.draw();
+  }
+  assert.equal(tinyGpu.status().sharedMonsterRevisions, 0, 'eviction removes aliases');
+  game.enemies = twins;
+  tinyGpu.draw();
+  assert.equal(tinyGpu.status().sharedMonsterRevisions, 1);
+  assert.equal(tinyGpu.status().active, true);
+  game.enemies = [];
   // A zone change must still clear retained old-zone assets.
   game.zoneId = 'highlands';
   tinyGpu.draw();

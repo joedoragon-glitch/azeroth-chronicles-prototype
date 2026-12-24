@@ -463,6 +463,8 @@
       lastFailure = null;
     let silhouetteFrames = null;
     const baked = new Map(),
+      monsterAliases = new Map(),
+      monsterImages = new Map(),
       loaded = new Set();
     // Prefer retained graphics over repeated CPU bakes during play.
     // This is an emergency allocation guard, not an eager eviction target.
@@ -729,6 +731,8 @@
       proceduralEvictions += baked.size;
       for (const body of baked.values()) body.texture.destroy?.(true);
       baked.clear();
+      monsterAliases.clear();
+      monsterImages.clear();
       skipNextPrediction = false;
       imageBytes = 0;
       bakeZone = null;
@@ -771,6 +775,31 @@
         (barracksStage ? ':' + barracksStage : '')
       );
     }
+    // Keep each actor's normal appearance revision. Compare only finished, single-image
+    // monsters on a cache miss. Never infer equivalence from a species or a body part.
+    function monsterPixels(image) {
+      const { data } = image.getContext('2d').getImageData(0, 0, image.width, image.height);
+      return new Uint32Array(data.buffer, data.byteOffset, data.byteLength / 4);
+    }
+    function matchMonster(body, revision, protectedRevisions) {
+      const { image, dx, dy, logicalWidth, logicalHeight } = body;
+      const pixels = monsterPixels(image);
+      let hash = 0;
+      for (let i = 0; i < pixels.length; i++) hash = Math.imul(hash, 31) + pixels[i] | 0;
+      const key = [image.width, image.height, dx, dy, logicalWidth, logicalHeight, hash].join(':');
+      body.monsterKey = key;
+      // The hash only narrows the search. Verify every RGBA pixel, even on collisions.
+      for (const owner of monsterImages.get(key) || []) {
+        const cached = baked.get(owner);
+        const other = monsterPixels(cached.image);
+        if (!pixels.every((pixel, i) => pixel === other[i])) continue;
+        monsterAliases.set(revision, owner);
+        cached.aliases.add(revision);
+        protectedRevisions?.add(owner);
+        return cached;
+      }
+      return null;
+    }
     function evictUnused(protectedRevisions, bytesNeeded) {
       if (bytesNeeded <= 0) return 0;
       // Caller must have already synchronized the actor scene (or cleared
@@ -783,6 +812,12 @@
         if (freed >= bytesNeeded) break;
         scene.unregisterTexture(body.id);
         body.texture.destroy?.(true);
+        if (body.monsterKey) {
+          for (const alias of body.aliases) monsterAliases.delete(alias);
+          const owners = monsterImages.get(body.monsterKey);
+          owners.delete(revision);
+          if (!owners.size) monsterImages.delete(body.monsterKey);
+        }
         baked.delete(revision);
         imageBytes -= body.bytes;
         freed += body.bytes;
@@ -1284,10 +1319,11 @@
       detach = null,
       trace = null,
     ) {
-      if (baked.has(revision)) {
+      const owner = monsterAliases.get(revision) || revision;
+      if (baked.has(owner)) {
         proceduralCacheHits++;
         if (revision.includes(':shared-decor:')) sharedProceduralHits++;
-        return baked.get(revision);
+        return baked.get(owner);
       }
       const started = measureNow();
       const body = bake(painted, current, backingRatio * zoom, trace, trace ? measureNow : null);
@@ -1296,25 +1332,35 @@
           (trace.proceduralRasterMs || 0) + Math.max(0, measureNow() - started);
       }
       if (!body) return null;
-      const bytes = body.image.width * body.image.height * 4;
-      if (imageBytes + bytes > proceduralBudget && detach) {
-        detach();
-        evictUnused(protectedRevisions, imageBytes + bytes - trimTo);
+      const match = painted.renderKind === 'enemy' && !body.ambientParts.length &&
+        painted._ambientPart == null && matchMonster(body, revision, protectedRevisions);
+      if (!match) {
+        const bytes = body.image.width * body.image.height * 4;
+        if (imageBytes + bytes > proceduralBudget && detach) {
+          detach();
+          evictUnused(protectedRevisions, imageBytes + bytes - trimTo);
+        }
+        if (imageBytes + bytes > proceduralBudget) {
+          if (!detach) return null;
+          throw Error('Visible procedural artwork exceeds Pixi image budget');
+        }
+        const id = 'pixi-procedural:' + revision;
+        const textureStarted = trace ? measureNow() : 0;
+        const texture = root.PIXI.Texture.from(body.image);
+        texture.source.scaleMode = 'nearest';
+        scene.registerTexture(id, texture);
+        if (trace)
+          trace.proceduralRegisterMs =
+            (trace.proceduralRegisterMs || 0) + Math.max(0, measureNow() - textureStarted);
+        imageBytes += bytes;
+        if (body.monsterKey) {
+          if (!monsterImages.has(body.monsterKey)) monsterImages.set(body.monsterKey, new Set());
+          monsterImages.get(body.monsterKey).add(revision);
+          body.aliases = new Set();
+        }
+        baked.set(revision, { ...body, id, bytes, texture, lastUsedFrame: actorFrameNumber });
       }
-      if (imageBytes + bytes > proceduralBudget) {
-        if (!detach) return null;
-        throw Error('Visible procedural artwork exceeds Pixi image budget');
-      }
-      const id = 'pixi-procedural:' + revision;
-      const textureStarted = trace ? measureNow() : 0;
-      const texture = root.PIXI.Texture.from(body.image);
-      texture.source.scaleMode = 'nearest';
-      scene.registerTexture(id, texture);
-      if (trace)
-        trace.proceduralRegisterMs =
-          (trace.proceduralRegisterMs || 0) + Math.max(0, measureNow() - textureStarted);
-      imageBytes += bytes;
-      baked.set(revision, { ...body, id, bytes, texture, lastUsedFrame: actorFrameNumber });
+      // Count actual CPU paints even when an identical texture already exists.
       proceduralBakes++;
       if (source === 'preparation') preparationBakes++;
       else if (source === 'predictive') predictiveBakes++;
@@ -1350,7 +1396,7 @@
           trace,
         );
       }
-      return baked.get(revision);
+      return match || baked.get(revision);
     }
     // Match the optional-work gate proposed in #876, including after
     // cooperative yields. Required region preparation runs even in combat.
@@ -1475,7 +1521,7 @@
         if (chosen.supported) continue; // Canonical sprites already preloaded.
         if (chosen.reason !== 'original-game-procedural-art') continue;
         const revision = revisionFor(entity, visual, key, current, zoom);
-        if (baked.has(revision)) continue;
+        if (baked.has(revision) || monsterAliases.has(revision)) continue;
         // The warm-up never evicts current-frame art to make room.
         const cached = ensureProcedural(
           painted,
@@ -1761,7 +1807,7 @@
       const protectedRevisions = new Set();
       for (const { entity, visual, key } of visible) {
         const revision = revisionFor(entity, visual, key, current, zoom);
-        protectedRevisions.add(revision);
+        protectedRevisions.add(monsterAliases.get(revision) || revision);
         for (const part of baked.get(revision)?.ambientParts || [])
           protectedRevisions.add(revision + ':ambient:' + part.index);
       }
@@ -2477,6 +2523,7 @@
         loadedTextures: loaded.size,
         proceduralBytes: imageBytes,
         proceduralTextures: baked.size,
+        sharedMonsterRevisions: monsterAliases.size,
         proceduralEvictions,
         proceduralCacheEvictions,
         proceduralBakes,
