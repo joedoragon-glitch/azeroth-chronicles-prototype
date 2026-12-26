@@ -137,7 +137,7 @@
     function retainEvidence(){
       write(storage,RECOVERY_EVIDENCE_KEY,JSON.stringify({version:1,firstFailure,lastFailure}));
     }
-    let hidden=false,restoringConfirmed=false,recoveryPending=false,
+    let hidden=false,restoringConfirmed=false,recoveryPending=false,recoveringLive=false,
       recoveryAttempts=0,recoveryDue=0,
       recoveryPaused=!!read(storage,RECOVERY_HOLD_KEY);
     const failures=new Set([
@@ -208,7 +208,7 @@
             recoveryDue=now()+RECOVERY_BACKOFF_MS[recoveryAttempts];
           }
         }else persistCanvas();
-        restoringConfirmed=false;
+        recoveringLive=false;restoringConfirmed=false;
         phase='canvas';mode=defaultMode;deadline=0;
         lastFallbackReason=reason;
         announce(keepChoice
@@ -271,7 +271,7 @@
         return false;
       }
       const own=++serial;
-      restoringConfirmed=true;
+      restoringConfirmed=true;recoveringLive=fromRecovery;
       phase='preparing';mode=defaultMode;
       announce('restoring-confirmed-webgl');
       let stage='preparation';
@@ -286,7 +286,7 @@
         // WebGL while the player has begun moving or combat has approached.
         if(fromRecovery){
           let safe=false;
-          try{safe=canRecover()===true;}catch(_){}
+          try{safe=canRecover('reveal')===true;}catch(_){}
           if(!safe){
             recoveryAttempts=Math.max(0,recoveryAttempts-1);
             fallback('confirmed-recovery-deferred');
@@ -302,7 +302,7 @@
           return false;
         }
         phase='confirmed';
-        restoringConfirmed=false;recoveryPending=false;recoveryPaused=false;
+        recoveringLive=false;restoringConfirmed=false;recoveryPending=false;recoveryPaused=false;
         // Keep the recovery count across brief successful restores: otherwise
         // a flaky GPU can oscillate between Canvas and WebGL indefinitely.
         remove(storage,RECOVERY_HOLD_KEY);
@@ -336,11 +336,17 @@
         fallback('confirmation-timeout');
       return snapshot();
     }
+    // A title change or suspension supersedes the attempt. Invalidate its
+    // completion before any later entry can start. This isn't a GPU fault.
+    function interruptPreparation(){
+      if(phase!=='preparing')return false;
+      if(recoveringLive)recoveryAttempts=Math.max(0,recoveryAttempts-1);
+      return fallback(restoringConfirmed?'confirmed-recovery-interrupted':'trial-interrupted');
+    }
     function visibilityChanged(nextHidden){
       hidden=!!nextHidden;
       if(hidden && phase==='trial')fallback('trial-interrupted');
-      else if(hidden && phase==='preparing')
-        fallback(restoringConfirmed?'confirmed-recovery-interrupted':'trial-interrupted');
+      else if(hidden && phase==='preparing')interruptPreparation();
       else check();
     }
     // Called from the live game's frame loop, not from a setInterval. No
@@ -384,7 +390,7 @@
     }
     announce('canvas-default');
     return Object.freeze({
-      requestWebGL,resumeConfirmedWebGL,maybeRecover,confirm,
+      requestWebGL,resumeConfirmedWebGL,maybeRecover,interruptPreparation,confirm,
       revert:()=>fallback('user-chose-canvas'),
       check,visibilityChanged,webglFailed,dispose,status:()=>snapshot()
     });

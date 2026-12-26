@@ -1,5 +1,11 @@
 # Development state
 
+## 25 December 2026 — Regional loading · #1003 · dev.348 draft
+
+[Issue #1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) reproduced on draft `714346ce` when replacing a Developer Ranger with a Mage or reloading the same Ranger from the mode menu. Direct Continue retained its campaign. The draft now rebinds changed campaigns under cover and cancels superseded preparation. Browser checks cover ordinary entry, replacement and simulated visibility returns. The separate fresh-start warning remains unreproduced. A physical phone resume, lock/unlock and OS discard remain unverified. Keep #1006 open and do not infer device acceptance from desktop Chromium.
+
+The owner prioritizes smooth gameplay and full regional preparation. The draft shares the paused loading work between startup, Continue, outdoor travel, and interior entry and return. Terrain and art use adaptive slices. New artwork uploads while painting continues, with eight uploads per ticker step during procedural preparation. The first destination draw follows preparation and upload. Playtest diagnostics now distinguish covered draws, visible artwork creation and predictive scans. Empty predictive scans skip one opportunity. The owner excluded asset-specific optimizations to keep artwork changes independent of loading. The owner subsequently approved sharing complete identical images for monsters and other regional assets. Pixi checks every pixel, dimension and anchor within each render kind before sharing. Multipart artwork remains independent. Actors stay independent and artwork needs no special authoring rules. See [architecture](ARCHITECTURE.md#pixi-loading-during-startup-and-travel). No changes to companion AI, enemy navigation, saves or the playable build. Physical-device timings remain open. No merge or publication authorized.
+
 ## 23 December 2026 — Combat feedback · #989 · dev.347 published
 
 Reconciled with dev.346, including Ranger training, combat routing and hero movement. Ordinary allied health recovery uses a segmented ring and three rising crosses. Enemy reset arrivals settle into dust. Both share the Canvas and Pixi combat overlay and preserve timing and reduced motion. [Published #989](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51459859710).
@@ -525,8 +531,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.347 -->
-**Current code/build version:** `0.9.1+snapshot.dev.347` — Combat feedback, healing and enemy return in #989.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.348 -->
+**Current code/build version:** `0.9.1+snapshot.dev.348` — Regional loading draft.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -552,9 +558,9 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.347 merged** | #989 at `c4e6281d` includes dev.346. |
-| Build/cache version | **`0.9.1+snapshot.dev.347`** merged and published | Combat feedback, healing and enemy return. |
-| Focused automation | **dev.347** | 11 local checks passed, including 120 artwork samples, 21 healing treatments, 12 Charmed variants and Canvas versus Pixi overlay comparisons. |
+| Source | **dev.348 draft** | Regional loading on `6e60253f` after #989. |
+| Build/cache version | **`0.9.1+snapshot.dev.348`** | Regional loading. |
+| Focused automation | **Per revision** | See the loading PR for renderer and transition evidence. Installed-device testing remains open. |
 | GitHub Pages publication | **dev.347** | Offline build and Pages deployment succeeded. Public build.txt matched `c4e6281d250fc1fc40b34a45263f233fa97e797d`. Physical-device uptake and live WebGL playtesting remain unverified. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
