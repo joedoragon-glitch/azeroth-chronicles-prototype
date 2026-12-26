@@ -6742,6 +6742,9 @@
       this.cancelEncounter(e);
       enemyLeaderHealRecovery.delete(e);
       captainSelfHealRecovery.delete(e);
+      // Neutral enemies stop rolling HP. A stale target blocks offscreen pack renewal.
+      delete e.hpTarget;
+      delete e.hpRollLeftAt;
       e.surrendered = true;
       e.neutral = true;
       e.deathPaid = true; // existing once-per-life reward receipt

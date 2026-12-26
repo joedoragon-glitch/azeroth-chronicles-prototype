@@ -17,6 +17,7 @@ function defeat(g) {
   assert(!g.masonOfferPending());
   g.rollHp(e,6,true);
   assert(g.masonOfferPending() && e.hp>0 && e.neutral && e.surrendered);
+  assert.equal(g.enemyLeaderAuraRank(e),-1);
   assert(!g.damage(e,5000,'hero'));
   assert(!g.s.treasuryRecovery.vale?.captainVictories);
 }
@@ -86,10 +87,16 @@ for (const lang of ['en','es']) for (const accept of [true,false]) {
   interact(near(g,'mason-talk'));
   assert(text().includes('Flooded Marches'),text());
   buttons()[1].click();
-  assert.match(text(),/XP|experiencia/);
+  assert.match(text(),lang==='es' ? /moler a palos/ : /grind us/);
   buttons()[accept?0:1].click();
   assert(!g.masonOfferPending());
-  if (!accept) { assert(!near(g,'mason-coach')); continue; }
+  if (!accept) {
+    assert(!near(g,'mason-coach'));
+    interact(near(g,'mason-talk'));
+    assert.match(text(),lang==='es' ? /no te ibas/ : /thought you were leaving/);
+    assert.doesNotMatch(text(),/Sela|Mirejaw|Neri/);
+    continue;
+  }
   assert.match(text(),/Mirejaw/);
   interact(near(g,'mason-coach'));
   assert.match(text(),/Lantern Shore/);
@@ -98,6 +105,7 @@ for (const lang of ['en','es']) for (const accept of [true,false]) {
   assert.match(text(),lang==='es' ? /telas exquisitas/ : /exquisite fabrics/);
   buttons()[0].click();
   assert(!near(g,'mason-guide'));
+  assert(!near(reload(g),'mason-guide'),'farewell survives reload');
   interact(near(g,'shore-board'));
   assert.match(e.get('modal-title').textContent,/Quest board|Tablón de misiones/);
 }

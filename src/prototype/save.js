@@ -1197,6 +1197,10 @@
                    e.captainProfile === 'vale-mason' && s.discovered['vale:mason-spared'] &&
                    !e.pack && !e.developerSummon))))
               throw Error('Invalid surrendered enemy');
+            if (e.surrendered) {
+              delete e.hpTarget;
+              delete e.hpRollLeftAt;
+            }
             if (
               s.phase === 'peace' &&
               (!e.neutral || e.summon || e.guard || e.family === 'darklord')

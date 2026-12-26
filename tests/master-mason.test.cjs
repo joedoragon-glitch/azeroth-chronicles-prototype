@@ -18,6 +18,7 @@ for (const mode of ['normal', 'nightmare']) {
   g = reload(C.restore(old));
   const e = find(g), z = g.zone(), wagon = z.npcs.find(n => n.id === 'outbound');
   assert.equal(e.species, 'skeleton');
+  assert.equal(e.name, 'Lifebuilder');
   assert.equal(e.captainMentor, 'crypt');
   assert.equal(e.captainVisualIdol, 'crypt');
   assert.equal(g.enemyRanged(e), false);
@@ -121,3 +122,28 @@ for (const lang of ['en','es']) {
   assert.equal(game.hero.gold,before);
   assert.equal(game.zoneId,'vale');
 }
+
+// Real class casts and rolling HP through the encounter boundary. Isolate the
+// captain and protect the hero to check resolution independently of balance.
+C.enableRoguePlaytest();
+for (const cls of ['paladin','mage','ranger','rogue']) {
+  const fight = new C('normal',cls,()=>.83);
+  completeFieldOpening(fight);
+  fight.skipTutorial();
+  fight.s.time=30;
+  fight.s.mercyTime=0;
+  const captain=find(fight);
+  Object.assign(fight.hero,{x:captain.x-45,y:captain.y,immune:200,order:null});
+  fight.zone().enemies=[captain];
+  fight.s.party=[];
+  for(let i=0;i<3;i++) fight.xp(fight.xpRequired());
+  assert(fight.lockTappedEnemy(captain));
+  for(let tick=0;tick<2400 && !captain.surrendered;tick++) {
+    if(tick%10===0) fight.cast(1,captain.id);
+    fight.tick(.05);
+  }
+  assert(captain.surrendered && captain.neutral && captain.hp>0,cls);
+  assert(fight.masonOfferPending(),cls);
+  assert.equal(fight.enemyLeaderAuraRank(captain),-1);
+}
+console.log('PASS Lifebuilder surrender via native skill damage with all four classes');
