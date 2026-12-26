@@ -1,6 +1,6 @@
 # Oversized assets — owner playtest review
 
-This pass covers oversized assets only. Reserve undersized assets for a separate pass. Compare the rendered character and comparable objects at the same zoom. Allow differences justified by purpose, inhabitants and lore. The compressed house exterior in IMG_4050.jpeg is acceptable even if the interior is larger.
+The owner closed the v0.9.2 oversized-building review after these seven findings. Reserve undersized assets for a separate pass. Compare the rendered character and comparable objects at the same zoom. Allow differences justified by purpose, inhabitants and lore. The compressed house exterior in IMG_4050.jpeg is acceptable even if the interior is larger.
 
 ## 01 — Greenwood tents
 
@@ -24,8 +24,8 @@ On the dev.347 base, tested Normal and Developer Ranger starts and v4 snapshot r
 ## 02–03 — Timber posts and Crownwatch civic buildings
 
 - Eight freestanding wooden watchposts use 75% of their earlier artwork scale. Both Dark Crown placements stay fixed. Of six Ashen Frontier posts, only the inspection spur (2700, 950) and roadworks yard (1310, 580) needed moving to clear paving. The Frontier regionalWorks revision advances from 1 to 2 for visited v4 regions without replaying other outdoor changes. Keep the Ironroot lookout, wall towers and tents independent.
-- The Ministry (settlement-major-2) keeps its civic silhouette at 110% size with a connected upper gallery, stone lintel and wider double doors. The idea of developing a dungeon or inhabited interior remains undecided.
-- The owner identified the public geothermal bathhouse as the building with the plain roof. Preserve the size, chimney, masonry, stair alignment and central lamp. Slate courses, a steam emblem, framed windows and paneled doors now distinguish the baths. Neither building changes collision or interaction.
+- The Ministry (settlement-major-2) retains the first draft’s 110% base scale. A second gallery raises the central tower by another 20% of the previous total height. The entrance, side wings and footprint stay fixed. No interior or dungeon is in scope.
+- The owner identified the public geothermal bathhouse as the building with the plain roof. Preserve the size, chimney, masonry, stair alignment and central lamp. A level eave rests on the façade. Slate courses continue over both hips, meeting the chimney flashing and the steam-emblem pediment. Framed windows and paneled doors remain. Neither building changes collision or interaction.
 
 ## 04–07 — Ironroot and the Ashen Frontier return
 
@@ -34,6 +34,8 @@ On the dev.347 base, tested Normal and Developer Ranger starts and v4 snapshot r
 - Crown direwolf lancers and mounted archers use 80% scale for rider, mount, weapons and rank trim. The health plate follows the scaled height. Combat geometry, movement and damage stay unchanged.
 - The Ironroot departure (3100, 500) and Ashen Frontier return (190, 460) share the 80% pack animal treatment. Only Ironroot shows two additional decorative animals, at (3100, 347) and (3140, 210). Both renderers collect them for depth sorting without inserting them into saves, navigation or NPC lists. Keep one boarding point per end. The loader compares whole images within a render kind. Equal artwork across NPC and prop kinds does not establish one shared GPU texture.
 
-## Draft checks — 26 December 2026
+## Focused checks — 26 December 2026
 
 Run `node tests/oversized-scenery.cjs` for the targeted engine regression. Scripted Normal and Developer travel and v4 round trips covered prior Frontier placements. Sampled all eight tower support and ladder positions against road widths and inspected projected scenes. Chromium Canvas and PixiJS WebGL2 checks at 1×, 1.5× and 3× covered 15 artwork samples including both mounted roles and rank variants. The four pack animals produced identical crops and framebuffer output at each density. No claim of earned progression, live deployment or installed-device acceptance.
+
+Against c23917b4, measured Canvas bounds at 1× changed from 118 × 148 to 118 × 178 for the Ministry and stayed 162 × 145 for the baths. The 32 × 52 entrance crop was identical. Both buildings were also inspected in a projected Crownwatch scene. Rebuilt the worker from the current template and existing inventory with fresh fingerprints for the four changed runtime scripts and build-info.js. Full offline packaging remains a release check.

@@ -20635,22 +20635,35 @@
           fillOval(0, 13, 58, 15, '#272532', 0.25);
           blockwork(-52, -42, 104, 58, '#a19a98', 8);
           softRect(-53, 8, 106, 8, '#777682', 1);
-          // Slate courses follow the hips of the original low roof.
-          softPoly([[-58, -41], [-29, -69], [22, -69], [58, -41], [0, -29]], '#555768', 2);
-          softPoly([[-44, -39], [-29, -69], [22, -69], [44, -39], [0, -30]], '#73758b', 1);
-          for (let i = 1; i < 6; i++) {
-            const y = -69 + i * 5;
-            const l = -29 - i * 2.5, r = 22 + i * 3.6;
-            line([[l, y], [r, y]], '#474959', 1);
-            line([[l, y + 1], [r, y + 1]], '#999aac', 0.7);
-            for (let x = l + (i % 2 ? 6 : 11); x < r - 4; x += 12)
-              line([[x, y - 4], [x, y]], '#57586a', 0.8);
+          // One continuous eave rests on the walls. Each slate row reaches both hips.
+          softPoly([[-57, -37], [-28, -69], [28, -69], [57, -37]], '#52566b', 1);
+          for (let i = 0; i < 5; i++) {
+            const y = -68 + i * 6, half = 28 + i * 5.6;
+            softPoly([[-half, y], [half, y], [half + 5.6, y + 6], [-half - 5.6, y + 6]],
+              i % 2 ? '#6c7286' : '#767c90', 0.5);
+            for (let x = i % 2 ? 6 : 0; x < half; x += 12) {
+              line([[x, y + 1], [x + 1, y + 5]], '#4e5366', 0.8);
+              if (x) line([[-x, y + 1], [-x - 1, y + 5]], '#4e5366', 0.8);
+            }
+            line([[-half, y + 1], [half, y + 1]], '#979caf', 0.8);
           }
-          line([[-55, -41], [-29, -68], [22, -68], [55, -41]], '#b4abb1', 1.6);
-          line([[-55, -41], [0, -30], [55, -41]], '#d1b382', 1.5);
-          blockwork(28, -69, 13, 28, '#787985', 5);
-          softRect(26, -71, 17, 5, '#ada8a6', 1);
-          oval(34, -70, 7, 3, '#454852');
+          for (const side of [-1, 1]) {
+            softPoly([[side * 28, -68], [side * 57, -38], [side * 35, -38]], '#555a70', 1);
+            for (let row = 1; row < 5; row++) {
+              const y = -68 + row * 6;
+              line([[side * (28 + row * 1.4), y], [side * (28 + row * 5.6), y]], '#383e52', 1);
+            }
+            line([[side * 28, -68], [side * 35, -38]], '#aea8a3', 1.4);
+          }
+          softRect(-30, -70, 60, 4, '#8e909c', 1);
+          softRect(-56.5, -39, 113, 5, '#695a51', 1);
+          line([[-55, -38], [55, -38]], '#d1b382', 1.4);
+          softRect(-52, -34, 104, 3, '#c2b5a2', 0.8);
+          // Flashed chimney foot closes the joint with the right slope.
+          blockwork(27, -69, 12, 22, '#787985', 5);
+          softRect(25, -50, 16, 4, '#504f5a', 1);
+          softRect(25, -71, 16, 5, '#ada8a6', 1);
+          oval(33, -70, 6, 3, '#454852');
           for (const x of [-40, -26, 26, 40]) {
             softRect(x - 5, -29, 10, 26, '#416973', 5);
             line([[x, -27], [x, -5]], '#c0c8ba', 1);
@@ -20669,8 +20682,9 @@
             softRect(x - 5, -14, 10, 29, '#665048', 1);
             line([[x, -11], [x, 10]], '#93715a', 1);
           }
-          softPoly([[-24, -31], [0, -49], [24, -31]], '#536c76', 1);
-          line([[-21, -32], [0, -47], [21, -32]], '#d4ba8a', 1.5);
+          softPoly([[-24, -31], [0, -52], [24, -31]], '#49636c', 1);
+          line([[-25, -31], [0, -53], [25, -31]], '#363a4c', 4);
+          line([[-24, -31], [0, -52], [24, -31]], '#d4ba8a', 1.5);
           for (const x of [-5, 0, 5])
             line([[x, -35], [x - 1, -37], [x + 1, -39], [x, -41]], '#e0d6bb', 1.3);
           softRect(-23, -32, 46, 4, '#bfb0a1', 1);
@@ -20699,7 +20713,7 @@
           ctx.scale(1.1, 1.1);
           fillOval(0, 16, 54, 16, '#211f2c', 0.25);
           blockwork(-47, -43, 94, 61, '#7b7d87', 9);
-          softPoly([[-51, -44], [0, -60], [51, -44], [0, -30]],
+          softPoly([[-47, -44], [0, -60], [47, -44], [0, -30]],
             '#a19ca2', 2);
           for (const x of [-35, 35]) {
             blockwork(x - 7, -68, 14, 74, '#9794a1', 4);
@@ -20708,12 +20722,17 @@
             for (const y of [-52, -39])
               line([[x - 5, y], [x + 5, y]], '#c5c3b7', 1);
           }
-          blockwork(-24, -84, 48, 45, '#b2aaa9', 6);
-          softPoly([[-28, -84], [0, -103], [28, -84]],
-            '#666976', 2);
-          softRect(-17, -75, 34, 15, '#526e79', 2);
-          for (const x of [-9, 0, 9])
-            line([[x, -73], [x, -61]], '#c4c6b7', 1.4);
+          // Raise only the central gallery. Keep the entrance, wings and ground line fixed.
+          blockwork(-24, -111, 48, 72, '#b2aaa9', 6);
+          softPoly([[-28, -111], [0, -130], [28, -111]], '#666976', 2);
+          softRect(-26, -112, 52, 5, '#c1b4ab', 1);
+          for (const y of [-103, -75]) {
+            softRect(-17, y, 34, 17, '#526e79', 2);
+            for (const x of [-9, 0, 9])
+              line([[x, y + 2], [x, y + 15]], '#c4c6b7', 1.4);
+            softRect(-19, y + 17, 38, 3, '#c8bdb0', 1);
+          }
+          softRect(-25, -81, 50, 4, '#968e89', 1);
           for (const x of [-30, 30]) {
             softRect(x - 7, -31, 14, 18, '#51727c', 2);
             line([[x, -30], [x, -14]], '#c2c7b9', 1);
