@@ -55,13 +55,16 @@ for (const language of ['en', 'es']) {
     const side = game.questDefs().filter(q => !q.tutorial && q.kind !== 'rescue' && !q.requiresRescues);
     assert.equal(side.length, 19);
     const pending = side.filter(q => !game.s.quests[q.id].paid && !game.s.quests[q.id].closedByPeace);
-    assert(pending.every(q => game.s.quests[q.id].active), 'no manual acceptance needed');
+    assert(pending.every(q => !game.s.quests[q.id].active), 'browsing is optional');
     const name = q => Campaign.rules.questCards[q.id].title[language === 'en' ? 0 : 1];
     const displayed = () => buttons().map(b => b.textContent).filter(t => side.some(q => name(q) === t));
     const local = pending.filter(q => q.region === region.id);
     assert.deepEqual(displayed(), local.map(name), region.id + ' board lists only local side quests');
     press(language === 'en' ? 'All side quests' : 'Todas las misiones secundarias');
     assert.deepEqual(displayed(), pending.map(name), 'explicit all-regions view');
+    press(name(local[0]));
+    assert(!buttons().some(b => /Accept quest|Aceptar misión/.test(b.textContent)));
+    elements.get('close-button').click();
     elements.get('close-button').click();
     assert.deepEqual(displayed(), local.map(name), 'back restores the local list');
     scope.Prototype.closeMenu();

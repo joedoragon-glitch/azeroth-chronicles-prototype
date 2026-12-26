@@ -77,7 +77,7 @@
           }
       }
       payQuest(q, p) {
-        if (!q || !p?.done || p.paid || p.closedByPeace) return false;
+        if (!q || !p?.done || (q.secondary && !p.active) || p.paid || p.closedByPeace) return false;
         p.paid = true;
         p.active = false;
         // Credit only a real once-paid quest; reserve/fallen actors receive none.

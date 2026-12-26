@@ -161,7 +161,7 @@
         treasuryRecovery: {},
         quests: {},
         // Absent in prior v5 campaigns. Restore their existing survey without migration.
-        discovered: { 'greenwood:estate-survey-v2': true, 'quests:regional-objectives-v2': true },
+        discovered: { 'quests:manual-side': true, 'greenwood:estate-survey-v2': true, 'quests:regional-objectives-v2': true },
         // Earned optional manuals are permanent campaign knowledge, not items.
         // Crit chance stays OFF without an explicit native Party session.
         criticalCodices: {},
@@ -1320,7 +1320,7 @@
         parts.push(
           'A crossing through the regional terrain. Walk across the connected road; no separate entrance.',
         );
-      const quests = this.questDefs().filter((q) => q.region === z.id && q.sites?.includes(n.id));
+      const quests = this.questDefs().filter((q) => q.region === z.id && this.s.quests[q.id]?.active && q.sites?.includes(n.id));
       if (quests.length)
         parts.push('Survey objective: ' + quests.map((q) => q.name).join(', ') + '.');
       const caches = z.npcs.filter(
@@ -1411,7 +1411,7 @@
     questDestination(id) {
       const q = [...this.questDefs(), ...this.additionalTutorialDefs()].find((q) => q.id === id),
         state = this.s.quests[id];
-      if (!q || state?.paid || state?.done || state?.closedByPeace) return null;
+      if (!q || (q.secondary && !state?.active) || state?.paid || state?.done || state?.closedByPeace) return null;
       const z = this.zone(),
         nearest = (list) => list.slice().sort((a, b) => dist(a, this.hero) - dist(b, this.hero))[0],
         seen = (id) => !!this.s.discovered[q.region + ':' + id];
@@ -4315,6 +4315,7 @@
             xp: q[4],
             index: i % 6,
             ...rule,
+            secondary: rule.kind !== 'rescue' && !rule.requiresRescues,
             ...(!legacy && revised),
             target: room ? room.count : rule.target,
             objective:
@@ -4329,14 +4330,15 @@
         if (!this.s.quests[q.id]) {
           const alreadyBuilt = q.kind === 'barracks' && this.hasCompletedBarracks();
           this.s.quests[q.id] = {
-            active: !alreadyBuilt,
+            active: !q.secondary && !alreadyBuilt,
             count: alreadyBuilt ? 1 : 0,
             done: alreadyBuilt,
             paid: alreadyBuilt,
           };
         }
         const p = this.s.quests[q.id];
-        if (!p.closedByPeace && !p.paid) p.active = !(q.tutorial && this.tutorialSkipped());
+        if (!q.secondary && !p.closedByPeace && !p.paid)
+          p.active = !(q.tutorial && this.tutorialSkipped());
       }
       for (const q of this.additionalTutorialDefs())
         this.s.quests[q.id] ??= { active: false, count: 0, done: false, paid: false };
@@ -4346,8 +4348,12 @@
     }
     accept(id) {
       const q = this.questDefs().find((q) => q.id === id);
-      if (!q) return false;
-      this.initializeQuests();
+      if (!q?.secondary || q.region !== this.zoneId) return false;
+      const p = this.s.quests[id];
+      if (!p || p.active || p.paid || p.done || p.closedByPeace) return false;
+      p.active = true;
+      this.event('quest', { id, accepted: true });
+      // Kills, surrenders, discoveries and supplies are recorded even before acceptance.
       this.checkQuests();
       return true;
     }
@@ -4356,7 +4362,7 @@
       this.initializeQuests();
       for (const q of this.questDefs()) {
         const p = this.s.quests[q.id];
-        if (p.closedByPeace || (q.tutorial && this.tutorialSkipped())) continue;
+        if (p.closedByPeace || (q.secondary && !p.active) || (q.tutorial && this.tutorialSkipped())) continue;
         if (!p.done) {
           const seen = (id) => this.s.discovered[q.region + ':' + id];
           p.done =
@@ -5031,7 +5037,10 @@
           if (
             p &&
             !p.done &&
-            (['patrol', 'night', 'escort'].includes(q.kind) ||
+            // Leave an earned patrol or night notice available after peace.
+            // Crossings and shore visits are still possible without enemies.
+            (((q.kind === 'patrol' || q.kind === 'night') && p.count < q.target) ||
+              q.kind === 'escort' ||
               (q.kind === 'rescue' && q.target === 'thorn' && !this.s.rescued.thorn) ||
               (q.kind === 'rescue' && q.clear && !this.miniCleared(q.clear, q.region)))
           ) {

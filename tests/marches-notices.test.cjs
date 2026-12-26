@@ -22,6 +22,7 @@ for(const lang of ['en','es']){
    const card=C.rules.questCards[id];click(card.title[i]);
    assert(body().includes(card.goal[i])&&body().includes(card.story[i]),body());
    assert(e.get('modal').classList.contains('handwritten'));
+   click(i?'Aceptar misión':'Accept quest');assert(g.s.quests[id].active);
  }
  for(const [key,note] of Object.entries(C.rules.marchReadings)){
    visit(key);
@@ -41,7 +42,7 @@ for(const lang of ['en','es']){
 }
 for(const mode of ['normal','nightmare']){
  const g=new C(mode,'mage',()=>.45);g.skipTutorial();g.enter('march');
- const q=g.questDefs().find(q=>q.id==='quest-7');
+ const q=g.questDefs().find(q=>q.id==='quest-7');assert(g.accept(q.id));
  const kill=(game,e)=>{e.hp=0;game.kill(e)};
  const mob=species=>g.zone().enemies.find(e=>e.species===species&&!e.guard&&e.hp>0);
  const target=mob('reedbeast');

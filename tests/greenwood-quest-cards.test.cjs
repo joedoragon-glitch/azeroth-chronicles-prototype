@@ -11,7 +11,7 @@ const visit = (g,p)=>{
 for (const mode of ['normal','nightmare']) {
   let g=fresh(mode);
   g.skipTutorial();
-  const q=survey(g);
+  const q=survey(g);assert(g.accept(q.id));
   assert.equal(q.sites.length,5);
   const all=[...g.estateApproaches(),...g.zone().npcs.filter(p=>['minor','bridge-south'].includes(p.id))];
   for(const a of all) {
@@ -39,7 +39,7 @@ for (const mode of ['normal','nightmare']) {
   const legacy=fresh(mode).snapshot();
   delete legacy.discovered['greenwood:estate-survey-v2'];
   legacy.discovered['vale:orchard']=legacy.discovered['vale:mill-pond']=true;
-  const old=C.restore(legacy);
+  const old=C.restore(legacy);assert(old.accept(q.id));
   assert.equal(survey(old).minSites,3);
   assert(!old.s.quests[q.id].paid);
   old.discover('goblin-camp');
@@ -73,6 +73,8 @@ for(const lang of ['en','es']){
     if (card === cards['quest-5']) {
       for(const labels of Object.values(C.rules.estateLabels)) assert(body().includes(labels[i]),body());
     } else assert(body().includes(card.goal[i]),body());
+    assert(!choices().some(b=>b.textContent.startsWith(es?'Seguir misión':'Track quest')));
+    click(es?'Aceptar misión':'Accept quest');
     assert(choices().some(b=>!b.disabled&&b.textContent.startsWith(es?'Seguir misión':'Track quest')));
   }
   for(const [key,entry] of Object.entries(C.rules.greenwoodReadings)){

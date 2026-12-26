@@ -1843,6 +1843,15 @@
         const s = Campaign.validate(data),
           c = new Campaign(s.mode, s.hero.class, random, { deferZone: true });
         c.s = s;
+        // Previous versions marked every notice active. Retain all progress
+        // and paid/closed outcomes, but require an explicit choice for open work.
+        if (!s.discovered['quests:manual-side']) {
+          for (const q of c.questDefs()) {
+            const p = s.quests[q.id];
+            if (q.secondary && p && !p.paid && !p.done && !p.closedByPeace) p.active = false;
+          }
+          s.discovered['quests:manual-side'] = true;
+        }
         // Only a complete, untouched pre-redistribution set can be repriced.
         // Never refill a depleted site or take value out of existing cargo.
         const formerTribute = {

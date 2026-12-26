@@ -6,7 +6,11 @@ Regions 2–5 use the first pass for this milestone, with the two separately app
 
 ## Quest board scope
 
-Keep all 19 secondary quests automatically active. The 11 main objectives and the tutorial keep their existing rules. The regional board’s Side Quests list shows only unfinished notices from that region. All side quests explicitly opens the campaign list. Back restores the local list. The journal remains available away from the board. Reading a card and choosing to track it are optional. Completion and payment happen automatically once, including when the player has never opened the card.
+All 19 secondary quests require **Accept quest / Aceptar misión** on the card at the region’s quest board. Opening the board, reading a card or visiting the region never accepts a quest. The board defaults to local notices. All side quests opens the campaign list and Back returns to local notices. The journal, campaign list and Barracks allow browsing. Tracking becomes available after acceptance. The 11 main objectives and the tutorial retain their automatic rules.
+
+Eligible kills and surrenders, site visits, crossings, clearances and recovered supplies count before acceptance. A fully satisfied card pays once on acceptance. Otherwise completion and payment happen automatically in the field. No hand-in is required. Quest XP, crowns and combat rewards are unchanged.
+
+Earlier saves with automatically active notices keep their progress, completed rewards and peace closures. Unfinished notices become available for manual acceptance once. The saved `quests:manual-side` marker distinguishes subsequent saves so accepted quests remain active after reload. Peace can still close impossible combat objectives. A fulfilled kill count remains valid if only a visit or acceptance is pending.
 
 ## Greenwood tribute and scouting
 
@@ -189,7 +193,7 @@ The figures below are the nominal rewards in questDefs before redistribution. ID
 
 A person who reads just the board should come away knowing something worth remembering about each place. Imagine a picture on each card. Write about the detail in it that makes you look twice. The picture is a writing aid. Use the existing journal, type and artwork. No deck, new currency, collectible inventory, new art requirement or completion percentage.
 
-* **Before completion** show the familiar title, one passage, a separate actionable objective, live count or destinations, existing reward and tracking. Keep current tutorial visibility and the Scornfang introduction. No acceptance or return trip. Credit legitimate discoveries made before opening the board.
+* **Before completion** show the familiar title, one passage, a separate actionable objective, live count or destinations, existing reward and tracking. Keep current tutorial visibility and the Scornfang introduction. Require acceptance at the local board for secondary quests. Credit earlier discoveries and pay automatically without a return trip.
 * **Upon payment** the same entry appears in Completed with its passage and the earned reward. Read it in either language at any time through the journal, including after leaving the region. Show it as a record of the assignment, even after peace. Never imply an old save did a newly required task. See migration below.
 * **At the place** Interact opens a short optional reading in the existing inspection or service menu. Give the curious player a second detail. No automatic window, reading requirement, XP, skill, token or forced dialogue. The reader may arrive first or return later. Let the surroundings tell the rest.
 * **A quiet HUD.** Use the normal compact reward feedback once. Group simultaneous payments without losing the breakdown in Completed. Keep critical navigation, danger, rescues and progression visible. A discovery must never take over the top of the screen to narrate itself.

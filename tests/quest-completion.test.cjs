@@ -44,6 +44,8 @@ for (const mode of ['normal', 'nightmare']) {
       return paid;
     };
     c.enter(q.region);
+    assert.equal(c.s.quests[q.id].active, !q.secondary);
+    if (q.secondary && mode === 'normal') assert(c.accept(q.id));
     if (q.kind === 'rescue') {
       const b = c.boss(q.target);
       if (b.kind === 'dungeon') c.enter(b.id);
@@ -85,6 +87,15 @@ for (const mode of ['normal', 'nightmare']) {
       for (const id of (q.anchor ? [q.anchor,...q.sites.filter(k=>k!==q.anchor).slice(0,2)] : q.sites.slice(0, q.minSites || q.sites.length))) c.discover(id);
     }
     c.checkQuests();
+    if (q.secondary && mode === 'nightmare') {
+      const p = c.s.quests[q.id];
+      assert(!p.active && !p.done && !p.paid);
+      assert.equal(payments, 0);
+      assert(!c.claim(q.id));
+      if (c.zoneId !== q.region) c.enter(q.region);
+      assert(c.accept(q.id));
+      assert(!c.accept(q.id));
+    }
     assert(
       c.s.quests[q.id].done && c.s.quests[q.id].paid,
       q.id + ' completes through its real objective',

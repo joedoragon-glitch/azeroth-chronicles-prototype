@@ -93,6 +93,7 @@ for (let i = 0; i < quests.length; i++) {
   const q = c.questDefs().find((quest) => quest.id === 'quest-' + i);
   assert(q, 'Quest id preserved');
   const record = c.s.quests[q.id];
+  if (q.secondary) record.active = true;
   record.done = true;
   const before = { crowns: c.hero.gold, xp: c.hero.xp };
   c.checkQuests();

@@ -3,6 +3,12 @@ const assert = require('node:assert/strict'),
   C = require('../src/prototype/engine'),
   Menus = require('../src/prototype/menus');
 const g = new C('normal', 'mage', () => 0.9);
+assert.equal(g.questDestination('quest-2'), null);
+for (const id of ['quest-1','quest-2','quest-4']) assert(g.accept(id));
+assert(!g.accept('quest-7'));
+g.enter('march');
+assert(g.accept('quest-7'));
+g.enter('vale');
 let dest = g.questDestination('quest-2');
 assert.equal(dest.mini,'field-thorn');
 for(const enemy of g.zone().enemies.filter(e=>e.mini===dest.mini))enemy.hp=0;

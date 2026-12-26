@@ -422,10 +422,6 @@
     FREE: 'GRATIS',
     crowns: 'coronas',
     LEVEL: 'NIVEL',
-    'All local quests are already ACTIVE. Rewards are automatically delivered as soon as their objectives are completed.':
-      'Todas las misiones locales están activas. Las recompensas se entregan al cumplir los objetivos.',
-    'All quests begin active automatically. Rewards are delivered immediately on completion; no return trip is required.':
-      'Todas las misiones se activan automáticamente. Recibes las recompensas al completarlas; no hace falta regresar.',
     'Backups, reports and run management.': 'Copias de seguridad, informes y gestión de partidas.',
     'Unlocked by the peaceful ending': 'Se desbloquea con el final pacífico',
     'Tap / charged effects and cooldowns': 'Efectos normales y cargados; tiempos de recuperación',
@@ -3398,6 +3394,7 @@
     translate: tr,
     isPhone: () => platform.mode === 'phone',
     onSpecialistIntroduction: () => save(),
+    onQuestAccepted: () => save(),
     Campaign,
     D,
     action,
@@ -8743,7 +8740,7 @@
         if (!game.interact(n)) return;
         save();
         const state = game.s.quests['quest-10'];
-        if (!state.paid && !state.closedByPeace) {
+        if (state.active && !state.paid && !state.closedByPeace) {
           if (!game.s.discovered['march:night-site']) lines.push(es ? 'Visita Lantern Shore de noche.' : 'Visit Lantern Shore at night.');
           if (state.count < 2) lines.push((es ? 'Derrota a los Lantern Wraiths' : 'Defeat Lantern Wraiths') + ' · ' + state.count + '/2');
         }
@@ -9626,6 +9623,7 @@
       if (q) quests.push(q);
     }
     for (const q of quests) {
+      if (q.secondary && !s.quests[q.id]?.active) continue;
       if ((q.kind === 'patrol' && !((q.species || q.crossing) && outside && (q.id === focusQuest || q.id === questGuide?.id))) || (q.kind === 'night' && !outside)) continue;
       const n =
         q.kind === 'night' &&

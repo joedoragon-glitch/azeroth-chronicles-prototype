@@ -173,6 +173,7 @@
     translate = text => text,
     isPhone = () => false,
     onSpecialistIntroduction = () => {},
+    onQuestAccepted = () => {},
     Campaign,
     D,
     action,
@@ -2862,7 +2863,7 @@
         'Operations',
         'Quests and resource gathering.',
         [
-          action('Local objectives', () => quests(true, returnHere)),
+          action('Local objectives', () => quests('local', returnHere)),
           ...(!progressiveBarracks() || (getGame().s.expeditionRank || 1) >= 2 ?
             [barracksGatherAction(b, returnHere)] : []),
           ...(b.full
@@ -3718,7 +3719,7 @@
         back,
       );
     }
-    function regionalCard(q, completed, back) {
+    function regionalCard(q, completed, back, atBoard) {
       const game = getGame(), card = Campaign.rules.questCards[q.id];
       const title = localPair(card.title), reward = q.gold + localPair([' crowns', ' coronas']) + ' · ' + q.xp + ' XP';
       const resolved = game.s.quests[q.id]?.closedByPeace;
@@ -3728,15 +3729,26 @@
       const siteChecklist = q.id === 'quest-5' && !q.minSites;
       const instruction = siteChecklist ? localPair(['Visit all five places in any order.', 'Visita los cinco lugares en cualquier orden.']) : goal;
       const handwritten = !completed && (q.id === 'quest-7' || q.id === 'quest-10');
+      const offered = !completed && q.secondary && !game.s.quests[q.id]?.active;
+      const canAccept = atBoard === true && game.zoneId === q.region;
+      const state = offered ? localPair(['Available', 'Disponible']) : localPair(['Active', 'Activa']);
       const row = action(title, () => {
-        const target = !completed && game.questDestination(q.id);
-        const actions = completed ? [] : [
+        const target = !completed && !offered && game.questDestination(q.id);
+        const actions = completed ? [] : offered ? (canAccept ? [
+          action(localPair(['Accept quest', 'Aceptar misión']), () => {
+            if (!game.accept(q.id)) return back();
+            onQuestAccepted();
+            if (game.s.quests[q.id].paid) return back();
+            regionalCard(q, false, back, atBoard).action();
+          }),
+        ] : []) : [
           action(localPair(['Show on map', 'Ver en el mapa']), () => showMap(back, q.id), '', !target),
           action('Track quest', () => storyNavigate(target, q.name, q.id), '', !target),
         ];
-        openMenu(title, [questStory(q), ...(completed ? [] : [instruction, progress]), summary].join('\n\n'),
+        openMenu(title, [questStory(q), ...(completed ? [] : [instruction, progress]), summary,
+          ...(offered && !canAccept ? [localPair(['Accept this quest at the local quest board.', 'Acepta esta misión en el tablón de la región.'])] : [])].join('\n\n'),
           actions, back, { view:'quest-detail', layout:'choices', handwritten });
-      }, completed ? summary : goal + '\n' + summary);
+      }, completed ? summary : state + ' · ' + goal + '\n' + summary);
       row.handwritten = handwritten;
       return row;
     }
@@ -3753,7 +3765,7 @@
             cellar = guided && atBoard && tutorials.some(q => q.kind === 'tutorial-board');
           const observer = introduction && g.s.discovered['npe:v1:observerIntro'];
           const stores = g.s.quests['quest-2'];
-          const featureStores = introduction && stores?.active && !stores.paid && !stores.closedByPeace;
+          const featureStores = introduction && stores && !stores.paid && !stores.closedByPeace;
           if (observer) {
             const teacher = objectives.find(row => row.label === 'A Teacher Taken');
             if (teacher) teacher.tutorialHighlight = true;
@@ -3791,10 +3803,8 @@
               ...(cellar ? [] : guided ? [action(es ? 'Ver todas las misiones' : 'Browse all quests',
                 () => quests(atBoard, returnHere, false, false, true))] : [
                 ...objectives,
-                ...(featureStores ? [action(Campaign.rules.greenwoodCards['quest-2'].title[0],
-                  () => storyNavigate(g.questDestination('quest-2'), Campaign.rules.greenwoodCards['quest-2'].title[0], 'quest-2'),
-                  es ? 'Misión secundaria · Recupera dos alijos del tesoro del capitán Scornfang.'
-                     : 'Side quest · Recover two caches from Captain Scornfang’s Treasury.')] : []),
+                ...(featureStores ? [regionalCard(g.questDefs().find(q => q.id === 'quest-2'),
+                  false, returnHere, atBoard)] : []),
                 action(
                   'Side Quests',
                   () => quests(atBoard, returnHere, false, true),
@@ -3821,7 +3831,7 @@
           .filter(
             (q) =>
               (!atBoard || q.region === game.definition().id) &&
-              (completed || (!q.tutorial && q.kind !== 'rescue' && !q.requiresRescues)) &&
+              (completed || q.secondary) &&
               (completed
                 ? game.s.quests[q.id]?.paid || game.s.quests[q.id]?.closedByPeace
                 : !game.s.quests[q.id]?.paid && !game.s.quests[q.id]?.closedByPeace),
@@ -3830,10 +3840,12 @@
         completed ? 'Completed quests' : 'Side Quests',
         completed
           ? 'Finished quests and rewards.'
-          : (getLanguage() === 'es' ? 'Elige una misión. Las recompensas se entregan automáticamente.' : 'Choose a quest. Rewards arrive automatically.'),
+          : atBoard === true
+            ? localPair(['You can accept a quest here. What you’ve already done counts, and rewards are automatic.', 'Puedes aceptar la misión aquí. Lo que ya hiciste cuenta y la recompensa se entrega automáticamente.'])
+            : localPair(['Accept quests at the local quest board. Rewards arrive automatically.', 'Acepta las misiones en el tablón de cada región. Recibirás las recompensas automáticamente.']),
         [
           ...local.map((q) => Campaign.rules.questCards[q.id]
-            ? regionalCard(q, completed, returnHere)
+            ? regionalCard(q, completed, returnHere, atBoard)
             : action(
               translate(q.name) + (completed ? '' : activeSuffix),
               () => {
