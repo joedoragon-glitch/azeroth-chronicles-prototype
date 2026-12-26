@@ -1198,7 +1198,7 @@
     }
   ],
   "sources": {
-    "src/prototype/visuals.js": "ba0475f698bede65d9ce821b2f6672a0b8de4041f7a800dcf82d77b0f49e3dc9",
+    "src/prototype/visuals.js": "4d81572a5fa5832dc1bb861f4827826283cfe9bf792228ac3ca92dfbc97c15cd",
     "src/prototype/world.js": "e30c249d4075eb698ab5c8bed6e47b56f4a9b58caeee7b06c518c91a920d8d71",
     "src/prototype/rules.js": "f0a8b368618222a9920393fea7f117ed3d070507753b5a7ad2f5c49199cfc8c9",
     "src/prototype/data.js": "a68aaa96599941d35bf5c31b93441e96317fcd5b5f20ae56b25150c4bbf2b1a3",

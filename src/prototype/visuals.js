@@ -4210,13 +4210,14 @@
   function jeweledSkeleton(ctx, e) {
     const builder = e.captainProfile === 'vale-mason',
       ranged = !builder && e.ranged,
-      ink = '#18202a',
-      cream = '#fff1c9',
-      metal = ranged ? '#abd8ed' : '#ffbb38',
-      shade = ranged ? '#5378a3' : '#b05319',
-      light = ranged ? '#f3ffff' : '#fff5a6',
-      gem = ranged ? '#ff5168' : '#17e3bb',
-      dark = ranged ? '#900940' : '#006667';
+      guard = !!e.guard && !builder,
+      ink = '#292629',
+      cream = guard ? '#e7debf' : '#f0e1be',
+      metal = guard ? (ranged ? '#b68a60' : '#a5b8ad') : ranged ? '#9eb6b4' : '#d5a34a',
+      shade = guard ? (ranged ? '#744737' : '#506569') : ranged ? '#52676b' : '#88562b',
+      light = guard ? '#efe2bb' : ranged ? '#e9eddc' : '#fbe2a2',
+      gem = guard ? (ranged ? '#87d2b3' : '#ffb764') : ranged ? '#e06261' : '#2ebd97',
+      dark = guard ? (ranged ? '#38574c' : '#914026') : ranged ? '#82393c' : '#235848';
     function path(d, f, w = 0.65, k = ink) {
       ctx.beginPath();
       d();
@@ -4284,8 +4285,8 @@
     ctx.lineJoin = 'round';
 
     ctx.lineCap = 'round';
-    const ivory = '#e9dfbd',
-      shadow = '#a89b7f';
+    const ivory = '#ded1ad',
+      shadow = '#99866a';
     function stroke(d, col, w) {
       ctx.lineWidth = w;
       ctx.strokeStyle = col;
@@ -4532,8 +4533,16 @@
       path(() => {
         ctx.moveTo(-9,-19); ctx.quadraticCurveTo(0,-15,9,-19);
         ctx.lineTo(6,-15); ctx.lineTo(-1,-11); ctx.lineTo(-8,-15);ctx.closePath();
-      }, '#654478');
+      }, '#674f6d');
       stroke(() => {ctx.moveTo(-6,-16);ctx.lineTo(-1,-14);ctx.lineTo(6,-17);}, '#b293bd',1);
+    }
+    if (guard) {
+      for(const d of [-1,1]){
+        ctx.save();ctx.scale(d,1);
+        path(()=>{ctx.moveTo(3,-18);ctx.lineTo(10,-21);ctx.lineTo(14,-15);ctx.lineTo(9,-12);ctx.closePath()},shade,1);
+        stroke(()=>{ctx.moveTo(5,-17);ctx.lineTo(10,-19);ctx.lineTo(13,-15)},metal,2);
+        ctx.restore();
+      }
     }
     if (!builder) jewel(0, -11, 2.1);
     ctx.translate(0, -31);
@@ -4560,7 +4569,7 @@
         path(()=>ctx.rect(-0.91,0,1.82,3.1),i===2 ? metal : cream,0);
         ctx.restore();
       }
-      jewel(5.4,-1.6,3.55,'#d18aff','#65318b');
+      jewel(5.4,-1.6,3.55,'#be91bf','#543f60');
       const lens = () => ctx.arc(-5.1,-1.35,4.65,0,Math.PI*2);
       path(lens,'#0b444c',2.2);
       stroke(lens,metal,1.3);
@@ -4680,6 +4689,16 @@
         0.45,
       );
     }
+    if (guard){
+      path(()=>{ctx.moveTo(-10,-4);ctx.quadraticCurveTo(-9,-12,0,-12);ctx.quadraticCurveTo(9,-12,10,-4);ctx.lineTo(4,-6);ctx.lineTo(0,-4);ctx.lineTo(-4,-6);ctx.closePath()},shade,1);
+      stroke(()=>{ctx.moveTo(-9,-6);ctx.lineTo(-4,-8);ctx.lineTo(0,-6);ctx.lineTo(5,-8);ctx.lineTo(9,-6)},metal,2.3);
+      if (ranged) {
+        stroke(()=>{ctx.moveTo(-8,-6);ctx.quadraticCurveTo(-13,-7,-13,-14);ctx.lineTo(-8,-10)},metal,2.5);
+      } else {
+        path(()=>{ctx.moveTo(-3,-11);ctx.lineTo(0,-15);ctx.lineTo(3,-11);ctx.lineTo(0,-6);ctx.closePath()},metal);
+      }
+      jewel(0,-8.3,1.7);
+    }
     ctx.restore();
 
     ctx.save();
@@ -4710,7 +4729,7 @@
           ctx.lineTo(7,-24);ctx.lineTo(11,-25);ctx.lineTo(11,-16);
           ctx.lineTo(7,-17);ctx.lineTo(1,-16);ctx.lineTo(-4,-19);ctx.closePath();
         },'#59617a',1.1);
-        path(()=>{ctx.moveTo(7,-24);ctx.lineTo(11,-25);ctx.lineTo(11,-16);ctx.lineTo(7,-17);ctx.closePath();},'#c0d4df');
+        path(()=>{ctx.moveTo(7,-24);ctx.lineTo(11,-25);ctx.lineTo(11,-16);ctx.lineTo(7,-17);ctx.closePath();},'#b1bfba');
         stroke(()=>{ctx.moveTo(-7,-22);ctx.lineTo(-5,-23);ctx.lineTo(3,-24);ctx.lineTo(6,-23);},cream,1);
         jewel(0,-21,3.3);
         fist(0,0);
@@ -4737,7 +4756,7 @@
           ctx.lineTo(2.3, -5);
           ctx.closePath();
         },
-        '#bbd4de',
+        '#afbcb9',
         0.85,
       );
       path(
@@ -4748,7 +4767,7 @@
           ctx.lineTo(0, -6);
           ctx.closePath();
         },
-        '#63899c',
+        '#586e70',
         0,
       );
       stroke(
@@ -4757,7 +4776,7 @@
           ctx.lineTo(-0.9, -24);
           ctx.lineTo(0, -29);
         },
-        '#f6ffff',
+        '#faf1d9',
         0.6,
       );
       stroke(
@@ -4841,7 +4860,7 @@
           ctx.moveTo(22, -7);
           ctx.quadraticCurveTo(23, -3, 15, 4);
         },
-        '#ffcf78',
+        '#e5b268',
         0.72,
       );
       path(() => {
@@ -4876,7 +4895,7 @@
           ctx.lineTo(30, -15);
           ctx.closePath();
         },
-        '#d9e7ef',
+        '#e2dbc4',
         0.55,
       );
       path(
@@ -4899,7 +4918,7 @@
           ctx.lineTo(-8, -12.5);
           ctx.closePath();
         },
-        '#e66753',
+        '#ac493d',
         0.5,
       );
       fist(-9, -14.1);
@@ -5260,16 +5279,16 @@
             1,
           );
           fillOval(-2, -29, 7, 7, '#fff4d2', 0.08);
-          if (e.guard)
-            poly(
-              [
-                [-12, -18],
-                [-17, -8],
-                [-11, 1],
-                [-5, -9],
-              ],
-              '#665f59',
-            );
+          if (e.guard) {
+            const rim=e.ranged?'#c5966a':'#afbeb2',field=e.ranged?'#654137':'#405155',stone=e.ranged?'#87d2b3':'#ffb764';
+            ctx.save();ctx.translate(-13,-8);ctx.scale(e.ranged ? 0.75 : 1,1);
+            poly([[-6,-7],[0,-10],[6,-7],[5,4],[0,10],[-5,4]],'#292629');
+            fillPoly([[-5,-6],[0,-9],[5,-6],[4,4],[0,9],[-4,4]],rim);
+            fillPoly([[-4,-5],[0,-7],[4,-5],[3,3],[0,7],[-3,3]],field);
+            fillPoly([[0,-5],[3,0],[0,4],[-3,0]],stone);
+            fillPoly([[0,-4],[0,2],[-2,0]],'#fff1bd');
+            ctx.restore();
+          }
           glint(-3, -28, '#e7c56f', 1.4);
           glint(3, -28, '#e7c56f', 1.4);
           break;
@@ -8131,6 +8150,39 @@
         ],
         '#b595b7',
       );
+    }
+    function lifebinderJewelry() {
+      const gilt='#cfa664', bright='#f5da91', violet='#ae85c5';
+      function stone(x,y,r){
+        ctx.save();ctx.translate(x,y);ctx.scale(r,r);
+        fillPoly([[0,-1],[.88,-.35],[.7,.7],[0,1],[-.8,.6],[-.94,-.38]],'#5a396d');
+        fillPoly([[0,-1],[.88,-.35],[0,.55],[-.94,-.38]],violet);
+        fillPoly([[0,-1],[-.94,-.38],[-.12,-.08]],'#fff2df');
+        ctx.restore();
+      }
+      line([[-16,-45],[-12,-39],[0,-36],[12,-39],[16,-45]],gilt,1.05);
+      line([[-3,-43],[0,-49],[3,-43]],'#ad91af',1);
+      oval(-9,-40,2.6,2.7,gilt);stone(-9,-40,2.1);
+      for(const d of [-1,1]){
+        oval(3.45*d,-30,3.25,3.24,'#302831');
+        stone(3.45*d,-30,2.36);
+        line([[d*7.1,-32],[d*6,-34],[d*2,-34.3]],bright,.95);
+        line([[d*5,-24],[d*5.8,-26]],gilt,1);
+      }
+      fillPoly([[-1.1,-26],[0,-28],[1.1,-26]],'#40373a');
+      line([[-4.5,-24],[0,-23],[4.5,-24]],'#3e3234',2.7);
+      for (const x of [-3, -1, 1, 3]) {
+        ctx.fillStyle = x === 3 ? bright : '#fff3ce';
+        ctx.fillRect(x - .76, -24.3 + (.7 - Math.abs(x) * .24), 1.52, 1.8);
+      }
+      line([[-6,-17],[0,-15],[6,-17]],gilt,1.2);
+      oval(0,-15,2.5,2.5,gilt);stone(0,-15,2);
+      line([[-25,-7],[-18,-8],[-11,-7]],gilt,1);
+      fillPoly([[-18,-6],[-14,-1],[-18,5],[-22,-1]],'#43344d');
+      stone(-18,-1,2.9);
+      line([[19,-28],[24,-27]],gilt,2);
+      line([[20,-31],[24,-33],[29,-34]],'#fff5d3',1.2);
+      line([[19,-22],[21,-22]],bright,1);
     }
     function skeletonBody(ceremonial = false) {
       if (ceremonial)
@@ -26459,6 +26511,7 @@
           break;
         case 'crypt':
           skeletonBody(true);
+          lifebinderJewelry();
           break;
         case 'archive':
           spectralScholar();
