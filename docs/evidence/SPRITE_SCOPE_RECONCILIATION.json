@@ -1200,7 +1200,7 @@
   "sources": {
     "src/prototype/visuals.js": "c7f4aeea1137aec82af1abac305255db196e71e60eaa6565fd111ca04226c55f",
     "src/prototype/world.js": "02de6de144f8f226f76551663cbfeaccb597156150984db555f82b10f056ab93",
-    "src/prototype/rules.js": "afdbbe38a9ab179d4880aa7feb9a9879fd6606b4c8bdf85e94a1cc5842597878",
+    "src/prototype/rules.js": "48ef5fb5938738132419c7999281394fa34f6127470360be39cf0b0c469e028f",
     "src/prototype/data.js": "f5107409d31d95beccaeaefc8b9c3009c719d2724c8019b11056b100ee2581cd",
     "src/prototype/sprites.js": "f7fe3b707deb64b15145328c94fcc4347a1c0e62a89509d6e721c41181cb77e9",
     "src/prototype/renderer.js": "1b45be7b9bc34c649e854540be24f8e90c8a795d5cc1d2b8d09cc413e0fc2116",
