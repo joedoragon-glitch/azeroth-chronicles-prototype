@@ -461,6 +461,27 @@ test('never retry while hidden or in combat; revisit safety after async preparat
  assert.equal(f.run.status().recoveryAttempts,0,'deferral does not consume attempt budget');
  f.run.dispose();
 });
+test('a superseded recovery cannot reveal over a new title entry or spend a retry',async()=>{
+ let calls=0,complete;
+ const f=fixture({prepareWebGL:()=>++calls===2?
+   new Promise(resolve=>{complete=resolve}):Promise.resolve(true)});
+ await f.run.requestWebGL();f.run.confirm();
+ f.run.webglFailed({type:'context-loss',stage:'webglcontextlost'});
+ f.advance(5000);
+ const old=f.run.maybeRecover();
+ assert.equal(f.run.status().phase,'preparing');
+ assert(f.run.interruptPreparation());
+ assert.equal(f.run.status().recoveryAttempts,0);
+ assert.equal(f.run.status().recoveryPaused,false);
+ assert(await f.run.resumeConfirmedWebGL());
+ complete(true);
+ assert.equal(await old,false);
+ assert.equal(f.run.status().phase,'confirmed');
+ assert.equal(f.visible,'webgl2');
+ assert.equal(f.events.filter(e=>e==='webgl-reveal').length,2);
+ assert.equal(f.run.status().lastFailure.type,'context-loss');
+ f.run.dispose();
+});
 test('repeated failures stop automatic thrashing; manual Canvas cancels recovery',async()=>{
  let prepares=0;
  const f=fixture({prepareWebGL:async()=>++prepares===1});

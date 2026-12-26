@@ -2,7 +2,7 @@
 
 ## Draft #1005 · 25 December 2026
 
-This replaces the Ranger-only checkpoint and the assessment-only status in [the investigation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005#issuecomment-8083195795). The branch contains gameplay changes. Main a8cb6320 had the same gameplay as published dev.347 c4e6281d. The subsequent Mage reports identify dev.347. The original failing session has no verified runtime revision. No merge, publication or physical-device acceptance.
+This replaces the Ranger-only checkpoint and the assessment-only status in [the investigation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005#issuecomment-8083195795). The branch contains gameplay changes. Main a8cb6320 had the same gameplay as published dev.347 c4e6281d. The subsequent Mage reports identify dev.347. The original failing session has no verified runtime revision. The draft subsequently integrated main d9e1d7bc (published dev.348, #1003). Tutorial changes remain unpublished and physical-device acceptance is pending.
 
 ## Findings and changes
 
@@ -23,11 +23,13 @@ This replaces the Ranger-only checkpoint and the assessment-only status in [the 
 
 ## Verification and remaining acceptance
 
-Focused suites below passed during implementation. Run each with node tests/NAME.test.cjs. The visual suite used Playwright Chromium with CHROMIUM_EXECUTABLE set. Regenerate offline fingerprints with node scripts/build.cjs after integrating other code, especially the concurrent loader work.
+Focused suites below passed during implementation. Run each with node tests/NAME.test.cjs. The visual suite used Playwright Chromium with CHROMIUM_EXECUTABLE set. Regenerate offline fingerprints with node scripts/build.cjs after integrating other code, including the integrated dev.348 loader.
 
 - Progression and menus — tutorial-guidance, tutorial-quest-chain-ui-v092, tutorial-quest-chain-v092, tutorial-board-gather-ui-v092, companion-onboarding-ui, refuge-onboarding-ui, field-onboarding, millhaven-onboarding, npe-onboarding.
 - Presentation and navigation — adaptive-hud, navigation-map-stage5, navigation-map-visual, skill-journal-ui, ranger-gear-draft. Retire obsolete walking, repeat practice, premature healing copy and paired Ranger expectations. Keep the independent checks and the Ranger-specific suite.
 - Lifecycle — persistence-safety, scene-transition-lifecycle, startup-update, pwa-release-id and service-worker (19 offline checks).
+
+On the integrated dev.348 baseline, reran tutorial-guidance, tutorial-quest-chain-ui-v092, startup-update, adaptive-hud, pwa-release-id and service-worker. All passed. The additional tests/campaign-entry-browser.cjs run passed with active WebGL2 through a fresh Ranger, simulated background and Continue, save reload, canceled replacement and reload, and confirmed Mage replacement.
 
 Controlled fresh-start probes compared all four classes in Normal and Developer. Non-Rogues now reach normal practice after briefing in both modes. Rogue starts with Charm. Both supplied v4 exports restored with a paid Board and one book worth two percentage points. Existing paid saves do not replay the new debrief.
 
