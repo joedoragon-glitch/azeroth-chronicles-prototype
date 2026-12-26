@@ -157,7 +157,7 @@
   minisVersion mirejawFloorVersion narrativeSceneVersion nightSpawned outdoorOccupationVersion
   ownerOccupiedEnvironmentVersion placesVersion rangedBalanceVersion recoveryAndHeatVersion
   reedportRefugeSpacingVersion reedportStandVersion regimeHeraldryVersion regionalHandoffVersion
-  regionalStreetRollbackVersion regionalWorks resourceDepositsVersion resourceMiniRetiredVersion
+  marchTributeVersion regionalStreetRollbackVersion regionalWorks resourceDepositsVersion resourceMiniRetiredVersion
   roadJunctionVersion roadLampVersion roadVersion roadsideLanternVersion room roostCourtVersion
   settlementLayoutVersion sideDungeon sideDungeonVersion sideEntranceVersion streetClearanceVersion
   strongholdCourtyardSpacingVersion supplierPositionVersion supplyRoomVersion
@@ -352,7 +352,7 @@
         id: node.id,
         ...(u.order.cautious === true ? { cautious: true } : {}),
         ...(u.order.scouting === true &&
-        (s.zone === 'vale' || s.zone === 'highlands') &&
+        R.physicalScouting.includes(s.zone) &&
         node.hidden &&
         node.concealedTribute
           ? { scouting: true }
@@ -1831,7 +1831,7 @@
               n.amount > 0 &&
               (!n.hidden ||
                 s.discovered[s.zone + ':tribute:' + n.tributeId] ||
-                ((s.zone === 'vale' || s.zone === 'highlands') &&
+                (R.physicalScouting.includes(s.zone) &&
                   n.concealedTribute &&
                   s.party.some((u) => u.order?.id === n.id && u.order.scouting === true))),
           )
@@ -1845,12 +1845,16 @@
         c.s = s;
         // Only a complete, untouched pre-redistribution set can be repriced.
         // Never refill a depleted site or take value out of existing cargo.
-        const valeNodes = s.zones.vale?.nodes;
-        if (valeNodes?.length === 4 && !s.gathered?.vale) {
-          const previous = { 'orchard-stores': 170, 'woodland-cache': 180, 'pond-strongbox': 150, 'bridge-toll': 140 };
-          const byId = new Map(valeNodes.map(n => [n.tributeId, n]));
-          if (R.tributePlans.vale.every(p => byId.get(p.id)?.amount === previous[p.id]))
-            for (const p of R.tributePlans.vale) byId.get(p.id).amount = p.amount;
+        const formerTribute = {
+          vale: { 'orchard-stores': 170, 'woodland-cache': 180, 'pond-strongbox': 150, 'bridge-toll': 140 },
+          march: { 'wagon-levy': 200, 'causeway-toll': 150, 'watchhouse-cache': 160, 'lantern-cache': 130 },
+        };
+        for (const [region, previous] of Object.entries(formerTribute)) {
+          const nodes = s.zones[region]?.nodes, plans = R.tributePlans[region];
+          if (nodes?.length !== plans.length || s.gathered?.[region]) continue;
+          const byId = new Map(nodes.map(n => [n.tributeId, n]));
+          if (plans.every(p => byId.get(p.id)?.amount === previous[p.id]))
+            for (const p of plans) byId.get(p.id).amount = p.amount;
         }
         c.clearEncounterUnits();
         c.hero.potions = { health: 0, mana: 0, greater_health: 0, greater_mana: 0 };

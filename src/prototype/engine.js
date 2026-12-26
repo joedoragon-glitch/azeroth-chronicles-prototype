@@ -3435,7 +3435,7 @@
       }
       const n = nodeId ? hidden.find((n) => n.id === nodeId) : hidden[0];
       if (!n) return false;
-      if (this.zoneId === 'vale' || this.zoneId === 'highlands')
+      if (R.physicalScouting.includes(this.zoneId))
         return this.gather(n.id, { scouting: true, barracksId });
       return this.locateTribute(n);
     }
@@ -3462,7 +3462,7 @@
       const n = this.zone().nodes.find((n) => n.id === nodeId),
         labor = this.availableGatherers(),
         scouting =
-          (this.zoneId === 'vale' || this.zoneId === 'highlands') &&
+          R.physicalScouting.includes(this.zoneId) &&
           n?.concealedTribute &&
           options?.scouting === true &&
           !this.tributeKnown(n);

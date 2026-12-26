@@ -25,6 +25,30 @@ After Expedition 2, choose Operations → Gather resources at a completed Basic 
 
 Placement revision 2 retains source IDs, depletion and previous discoveries. Obsolete journeys to moved sources are discarded. Unfinished scouting orders and the active waypoint survive a normal save and reload. The save writer now serializes the list of unresolved migration IDs as a list. Older geometry fixtures exercise map migration within the existing save pipeline, without changing accepted import formats.
 
+## Flooded Marches tribute and scouting
+
+Draft #1014 retains 380 quest crowns and 640 outdoor tribute crowns. Combat, XP, the three indoor supply objectives and first-clear awards are unchanged.
+
+| Quest | Previous crowns | Current crowns |
+| --- | ---: | ---: |
+| The Island Prisoner | 100 | 100 |
+| Unsafe Crossings | 65 | 50 |
+| Records at Risk | 110 | 55 |
+| Hidden Provisions | 80 | 120 |
+| Shadows After Sundown | 0 | 30 |
+| Beyond the Main Road | 25 | 25 |
+
+| Site | Previous crowns | Current crowns | Access |
+| --- | ---: | ---: | --- |
+| Stranded supply wagon | 200 | 180 | Visible |
+| Lake causeway | 150 | 100 | Visible by the fish rack at (1900, 1550) |
+| Mire nesting bank | 160 | 200 | Search by the nests. Keep the historical watchhouse-cache ID |
+| Lantern Shore | 130 | 160 | Search by the landing at (1745, 2580) |
+
+After Expedition 2, select either hidden destination at a completed Basic or Full Barracks. The first searching companion within 48 units and in sight reveals the reserve, then gathers it. Town Supplies handles known sources and deliveries. No night requirement for the search. The Wraith quest and ferry restrictions remain separate.
+
+Existing saves keep discoveries, cargo, paid quests and partial balances. An untouched set of all four former amounts adopts the new distribution. Unpaid quests use the new amounts, so totals can differ across versions. The two moved sources retain their IDs and shed stale routes. A saved search keeps its target and resumes after reload.
+
 ## Phase II allocation
 
 Greenwood uses Joel’s approved amounts. The remaining regions are a first balance pass based on required encounters, access conditions and overlap with the main route. Timed victories and device playtesting remain outstanding.

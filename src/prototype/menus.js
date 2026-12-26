@@ -2187,12 +2187,12 @@
             !getGame().availableGatherers().length,
           ),
         );
-      if (getGame().zoneId === 'vale' && b.kind !== 'barracks') {
+      if (Campaign.rules.physicalScouting.includes(getGame().zoneId) && b.kind !== 'barracks') {
         if (hidden.length) actions.push(action(
           localPair(['Search from a completed Barracks', 'Busca desde un cuartel terminado']),
           () => {}, localPair(['Escort your companions to uncover hidden tribute.',
             'Escolta a tus compañeros para encontrar el tributo oculto.']), true));
-      } else if (getGame().zoneId === 'highlands' || getGame().zoneId === 'vale') {
+      } else if (Campaign.rules.physicalScouting.includes(getGame().zoneId)) {
         for (const n of hidden)
           actions.push(
             action(

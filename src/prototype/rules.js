@@ -341,7 +341,7 @@
       {
         id: 'wagon-levy',
         site: 'wagon',
-        amount: 200,
+        amount: 180,
         hidden: false,
         offset: [100, 70],
         context: 'seized provisions levy',
@@ -349,7 +349,7 @@
       {
         id: 'causeway-toll',
         site: 'bridge-lake',
-        amount: 150,
+        amount: 100,
         hidden: false,
         offset: [105, -85],
         context: 'causeway toll stores',
@@ -357,7 +357,7 @@
       {
         id: 'watchhouse-cache',
         site: 'mire-nests',
-        amount: 160,
+        amount: 200,
         hidden: true,
         offset: [-120, 90],
         context: 'marsh collector cache',
@@ -365,7 +365,7 @@
       {
         id: 'lantern-cache',
         site: 'night-site',
-        amount: 130,
+        amount: 160,
         hidden: true,
         offset: [115, 85],
         context: 'hidden shore strongbox',
@@ -8859,6 +8859,7 @@
     narrativeSceneInspections,
     sideDungeonTrapTuning,
     tributeTotal,
+    physicalScouting: ['vale', 'march', 'highlands'],
     legacyResourceTotals,
     tributePlans,
     highlandsTribute,

@@ -1007,6 +1007,27 @@
     return z;
   }
   function finishOutdoor(z, game) {
+    finishRegionalWorks(z, game);
+    if (z.id !== 'march' || z.marchTributeVersion === 1) return z;
+    // The coastal and crossing passes can move the same sources. Place them last.
+    // A deferred scenery upgrade must still allow searches in the meantime.
+    const targets = { 'causeway-toll': [1900, 1550], 'lantern-cache': [1745, 2580] };
+    for (const n of z.nodes) {
+      if (!n.tribute) continue;
+      if (n.hidden) n.concealedTribute = true;
+      if (!z.regionalWorks || !Object.hasOwn(targets, n.tributeId)) continue;
+      const [x, y] = targets[n.tributeId];
+      Object.assign(n, game.safe(x, y, z.id));
+      for (const u of game.s.party) {
+        if (u.order?.id !== n.id) continue;
+        delete u.order.journey;
+        game.clearGatheringIntent(u);
+      }
+    }
+    if (z.regionalWorks && z.nodes.length === 4) z.marchTributeVersion = 1;
+    return z;
+  }
+  function finishRegionalWorks(z, game) {
     finishWatchhouse(z, game);
     if (z.id === 'march' && z.watchhousePondVersion !== 2) {
       const watch = z.npcs.find(n => n.id === 'watch');
@@ -1071,7 +1092,6 @@
       z.crownTownPlacements = {...(z.crownTownPlacements || game.constructor.rules.crownSceneLayout.npcs), board:[485,669]};
     }
     for (const node of z.nodes || []) {
-      if (node.id === 'tribute-march-lantern-cache') Object.assign(node,{x:2025,y:2685});
       if (node.id === 'tribute-highlands-ogre-cache') Object.assign(node,{x:3020,y:2135});
       if (node.id === 'tribute-frontier-overlook-cache') Object.assign(node,{x:1886.2132034355964,y:1991.2132034355964});
     }

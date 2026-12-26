@@ -31,8 +31,8 @@ for (const mode of ['normal', 'nightmare']) {
       const paid = pay.call(this, quest, state);
       if (paid && quest.id === q.id) {
         payments++;
-        if (index < 6)
-          assert.equal(this.hero.gold - cash, [50, 25, 100, 50, 10, 25][index], q.id + ' quest crowns alone');
+        if (index < 12)
+          assert.equal(this.hero.gold - cash, [50, 25, 100, 50, 10, 25, 100, 50, 55, 120, 30, 25][index], q.id + ' quest crowns alone');
         assert.equal(lifetimeXP(this.hero) - before, questXP[index], q.id + ' quest XP alone');
       }
       return paid;

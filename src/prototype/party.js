@@ -4633,7 +4633,7 @@
             this.gatheringCounterattack(u);
             const n = z.nodes.find((n) => n.id === u.order.id);
             if (n?.tribute && !this.tributeKnown(n)) {
-              if (!u.order.scouting || !n.concealedTribute || (z.id !== 'vale' && z.id !== 'highlands')) {
+              if (!u.order.scouting || !n.concealedTribute || !R.physicalScouting.includes(z.id)) {
                 u.order =
                   u.carry > 1e-7 ? { type: 'deposit', id: n.id, group: n.resourceGroup } : null;
                 continue;
