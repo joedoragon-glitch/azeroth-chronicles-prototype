@@ -682,7 +682,8 @@ for (const actor of [
           ),
     troop = c.makeEnemy(
       { species: actor.species, name: 'native', level: 5, hp: 1000, damage: 10, gold: 0, xp: 0 },
-      { x: 1700, y: 1700 },
+      // Keep the revival site clear of the party after Broodscreen displacement.
+      actor.family === 'cindermaw' ? { x: 1400, y: 2050 } : { x: 1700, y: 1700 },
     );
   if (actor.captainProfile)
     Object.assign(e, { captain: true, captainProfile: actor.captainProfile });
@@ -690,7 +691,7 @@ for (const actor of [
   Object.assign(troop, { hp: 0, deathPaid: true, pack: 'native', guard: !!actor.guard });
   c.zone().props = [];
   // Isolate the revival receipt from Greenwood river geometry.
-  if (actor.guard || actor.captainProfile) {
+  if (actor.guard || actor.captainProfile || actor.family === 'cindermaw') {
     c.blocked = () => false;
     c.clearSegment = () => true;
   }

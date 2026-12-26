@@ -65,16 +65,17 @@ for (const seed of [0.1, 0.5, 0.9]) {
   assert(Math.hypot(resident.x - captain.x, resident.y - captain.y) > 230);
   assert(!g.blocked(resident.x, resident.y));
   assert(g.route(g.hero, resident).length, 'road witness reachable from Millhaven');
-  Object.assign(resident, { name: 'Orchard trail witness', x: 900, y: 850, savedWitnessNote: 'retained' });
+  Object.assign(resident, { name: 'Orchard trail witness', x: 900, y: 850 });
   const marker = g.zone().npcs.find((n) => n.id === 'thorn-trailhead-2');
   marker.name = 'Scout tracks · Mill crossing, west bank';
+  g.s.discovered['vale:last-report:thorn-lead-2'] = true;
   const input = g.snapshot(), before = JSON.stringify(input);
   const restored = C.restore(input, () => seed);
   assert.equal(JSON.stringify(input), before, 'restore does not mutate import');
+  assert(restored.s.discovered['vale:last-report:thorn-lead-2']);
   const matches = restored.zone().npcs.filter((n) => n.id === resident.id);
   assert.equal(matches.length, 1, 'same historical witness, never a duplicate');
   assert.equal(matches[0].name, 'Western road observer');
-  assert.equal(matches[0].savedWitnessNote, 'retained');
   assert(Math.hypot(matches[0].x - captain.x, matches[0].y - captain.y) > 230);
   assert.equal(restored.zone().npcs.find((n) => n.id === marker.id).name,
     'Scout tracks · ' + cfg.names[2], 'historic misleading bridge caption repaired');
@@ -101,7 +102,8 @@ for (const language of ['en', 'es']) {
     button.textContent.startsWith(language === 'en' ? 'Follow this lead' : 'Seguir esta pista'));
   assert(tile, 'the reported landmark has an actionable lead');
   tile.click();
-  assert.deepEqual(game.hero.path.at(-1), target, 'the route uses the reported area snapshot');
+  assert(!game.hero.order?.navigation);
+  assert.deepEqual({ ...scope.Prototype.trackedWaypoint.points.at(-1) }, { ...target }, 'the route uses the reported area snapshot');
   assert.equal(scope.Prototype.trackedWaypoint?.id, lead.id);
   // The real hero manually takes control. A short walk must NOT recompute
   // the expensive path simply because a 100-unit threshold was crossed.
@@ -183,4 +185,4 @@ for (const language of ['en', 'es']) {
   assert.equal(game.hero.order, null, 'manual hero control is preserved');
 
 }
-console.log('PASS #679 truthful, localized Thornfang/Mira clues; stable trail/witness IDs; v4 migration; rescue');
+console.log('PASS #679 truthful, localized Thornfang/Mira clues; stable trail/witness IDs; v5 restore; rescue');

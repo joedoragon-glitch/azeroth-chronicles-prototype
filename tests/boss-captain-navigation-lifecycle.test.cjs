@@ -1,6 +1,6 @@
 'use strict';
 // #615 focused encounter acceptance: native TRUE boss, captain phases,
-// unreachable/obstructed paths, reset, travel and v4 restoration.
+// unreachable/obstructed paths, reset, travel and v5 restoration.
 // Real terrain/collision and Campaign.tick; only the explicit sealed-ring
 // negative test adds synthetic walls. CPU probes are not hardware FPS.
 const assert = require('node:assert/strict');
@@ -146,7 +146,7 @@ function observe(g,e,ticks) {
   assert(trueBoss.trueEntourageSpawned,'TRUE boss must trigger its native entourage');
   const snap=g.snapshot(),restored=Campaign.restore(snap,()=>.73);
   const same=restored.zone().enemies.find(u=>u.id===trueBoss.id);
-  assert(same&&same.form==='true','TRUE form persists in v4 restore');
+  assert(same&&same.form==='true','TRUE form persists in v5 restore');
   assert.equal(same.hp,trueBoss.hp,'TRUE HP persists across save/restore');
   restored.enter('vale');
   assert.equal(restored.zoneId,'vale','travel retires active navigation context');
@@ -166,7 +166,7 @@ function observe(g,e,ticks) {
   assert.equal(pursuit.routeCalls,0,'TRUE active boss must not route synchronously');
   console.log('ISSUE615_TRUE_BOSS '+JSON.stringify({family:'ridge',form:trueBoss.form,
     nativePending:true,summoned:true,observed:first,obstructedPursuit:pursuit,
-    v4Restored:true,travel:true}));
+    v5Restored:true,travel:true}));
 }
 // Source-authored Treasury and Frontier captains. Cross the real phase
 // thresholds, resolve a warned attack, reset phase and restart a new fight.
@@ -193,7 +193,7 @@ for(const [zone,match,expectedPhase] of [
   assert.equal(e.captainAttackRate,1);
   const saved=g.snapshot(),again=Campaign.restore(saved,()=>.73);
   const restored=again.zone().enemies.find(u=>u.id===e.id);
-  assert(restored&&!restored.aggro&&!restored.captainPhase,'v4 restored clean captain reset');
+  assert(restored&&!restored.aggro&&!restored.captainPhase,'v5 restored clean captain reset');
   positionNear(again,restored,85);
   restored.hp=restored.maxHp*(profile.phase.threshold-.06);
   assert.notEqual(again.engage(restored,true,false),false);
@@ -208,7 +208,7 @@ for(const [zone,match,expectedPhase] of [
   assert(phasePursuit.elitePlans>0,zone+' phased captain must use bounded routing');
   assert.equal(phasePursuit.routeCalls,0,'no synchronous phase-specific captain route');
   console.log('ISSUE615_CAPTAIN_PHASE '+JSON.stringify({zone,phase:expectedPhase,
-    measured:first,obstructedPursuit:phasePursuit,reset:true,v4Restored:true,reengagement:true}));
+    measured:first,obstructedPursuit:phasePursuit,reset:true,v5Restored:true,reengagement:true}));
 }
 // Synthetic sealed ring is an explicit negative geometry, not a claimed
 // authored obstacle. It forces a genuinely unreachable hero using native
@@ -251,8 +251,8 @@ for(const [zone,match,expectedPhase] of [
   assert(distance(e,center)<=450.001,'use the existing home recovery rings');
   assert(route.maxFollowMotion<12,'no wall crossing or teleport by route-follow');
   const raw=g.snapshot(),copy=Campaign.restore(raw,()=>.73);
-  assert(copy.zone().enemies.some(u=>u.id===e.id),'v4 preserves unreachable actor');
+  assert(copy.zone().enemies.some(u=>u.id===e.id),'v5 preserves unreachable actor');
   console.log('ISSUE615_NO_ROUTE '+JSON.stringify({nativeNoRoute:true,actor:e.name,measured:route,
     disengaged:!e.aggro,saved:true}));
 }
-console.log('PASS issue #615 TRUE boss, captain phases, sealed no-route and reset/v4/travel focus.');
+console.log('PASS issue #615 TRUE boss, captain phases, sealed no-route and reset/v5/travel focus.');

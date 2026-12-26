@@ -21,7 +21,7 @@ for (const mode of ['normal', 'nightmare']) {
     assert.equal(lord.hp, hp + lord.maxHp * 0.05, 'front-facing stance heals once');
     lord.telegraph = null;
     assert.equal(game.startBossRecovery(lord), false, 'once-only persists through warning expiry');
-    assert.equal(Campaign.restore(game.snapshot()).s.version, 4, 'v4 save contract unchanged');
+    assert.equal(Campaign.restore(game.snapshot()).s.version, 5, 'v5 save contract unchanged');
   }
 }
 

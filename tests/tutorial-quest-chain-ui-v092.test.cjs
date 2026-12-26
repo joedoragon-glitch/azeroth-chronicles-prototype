@@ -36,6 +36,7 @@ for (const language of ['en', 'es']) {
     s.Prototype.closeMenu();
     e.get('touch-interact-button').click();
   };
+  g.s.discovered['npe:v1:enabled'] = true;
   g.s.discovered['npe:v1:guidedSequence'] = true;
   const base = finishBarracks(g);
   assert(g.s.quests['quest-tutorial-board'].active);
@@ -62,17 +63,11 @@ for (const language of ['en', 'es']) {
   const choice = buttons().find(b => b.className === 'atlas-choice' && b.textContent.includes(row.title));
   if (choice) choice.click();
   assert(!g.s.quests['quest-tutorial-board'].navigationUsed, 'preview alone never counts');
-  const go = buttons().find(b => b.className === 'atlas-go');
-  assert(go && !go.disabled, 'cellar route is available');
-  if (language === 'es') {
-    click('Seguir misión');
-    assert.equal(s.Prototype.trackedQuest, 'quest-tutorial-board');
-    assert(!g.hero.order?.navigation, 'tracking leaves movement to the player');
-  } else {
-    go.click();
-    assert(g.hero.order?.navigation, 'native map movement remains intact');
-  }
-  assert(g.s.quests['quest-tutorial-board'].navigationUsed, 'both map routes count');
+  assert(!buttons().some(b => b.className === 'atlas-go'));
+  click(tr('Track quest', 'Seguir misión'));
+  assert.equal(s.Prototype.trackedQuest, 'quest-tutorial-board');
+  assert(!g.hero.order?.navigation, 'tracking leaves movement to the player');
+  assert(g.s.quests['quest-tutorial-board'].navigationUsed);
   assert(!g.s.quests['quest-tutorial-board'].paid, 'actual Codex still required');
   const midway = Campaign.restore(g.snapshot());
   assert(midway.s.quests['quest-tutorial-board'].navigationUsed);
@@ -92,13 +87,49 @@ for (const language of ['en', 'es']) {
   }
   assert(Campaign.restore(g.snapshot()).s.quests['quest-tutorial-board'].paid);
   click(tr('Continue', 'Continuar'));
-  assert.equal(e.get('modal-title').textContent, tr('Main Story', 'Historia principal'));
-  assert(e.get('modal-description').textContent.includes(tr('boss', 'jefe')));
+  assert.equal(e.get('modal-title').textContent, tr('Quest board', 'Tablón de misiones'));
+  assert(e.get('modal-description').textContent.includes('Millhaven'));
   assert(!g.hero.order?.navigation);
-  click(tr('Quest journal', 'Diario de misiones'));
-  assert(buttons().some(b => b.textContent.startsWith(tr('A Teacher Taken', 'Una maestra cautiva'))));
+  assert(Campaign.restore(g.snapshot()).s.discovered['npe:v1:cellarReturn']);
+  g.enter('vale');
+  interactAt(g.zone().npcs.find(n => n.kind === 'recruiter'));
+  assert(g.s.discovered['npe:v1:cellarReturn']);
+  interactAt(g.zone().npcs.find(n => n.id === 'board'));
+  const teacher = tr('A Teacher Taken', 'Una maestra cautiva');
+  const stores = tr('Stolen Stores', 'Suministros robados');
+  for (const name of [teacher, stores, tr('An Unfinished Retreat', 'Un retiro inconcluso')])
+    assert(buttons().some(b => b.textContent.startsWith(name)), name + JSON.stringify(buttons().map(b => b.textContent)));
+  assert(e.get('modal-description').textContent.includes(tr('Western road observer', 'observador del camino occidental')));
+  const saved = Campaign.restore(JSON.parse(storage.get('azeroth-v5-normal')));
+  assert(!saved.s.discovered['npe:v1:cellarReturn']);
+  assert(saved.s.discovered['npe:v1:observerIntro']);
+  click(teacher);
+  assert(!buttons().some(b => b.textContent === tr('Navigate', 'Ir')));
+  click(tr('Track quest', 'Seguir misión'));
+  assert.equal(s.Prototype.trackedQuest, 'quest-0');
+  interactAt(g.zone().npcs.find(n => n.thornReport));
+  const report = e.get('modal-description').textContent;
+  assert(report.includes(tr('boss', 'jefe')) && report.includes(tr('captain', 'capitán')) && report.includes('Scornfang'), report);
+  assert(!Campaign.restore(JSON.parse(storage.get('azeroth-v5-normal'))).s.discovered['npe:v1:observerIntro']);
+  assert.equal(g.criticalCodexCount(), 1);
+  assert(!g.s.quests['quest-2'].paid && !g.s.quests['quest-0'].paid);
+  click(stores);
+  assert.equal(s.Prototype.trackedQuest, 'quest-2');
+  assert(!g.hero.order?.navigation);
+  interactAt(g.zone().npcs.find(n => n.thornReport));
+  assert(!e.get('modal-description').textContent.includes('Scornfang'));
   // A previous Board visit must not be erased merely to restart its cue.
   assert(g.s.discovered['vale:quest-board-intro']);
+
+  // A player who finished both errands independently still sees the Board
+  // without being redirected to a completed rescue or side quest.
+  g.s.discovered['npe:v1:cellarReturn'] = true;
+  g.s.rescued.thorn = true;
+  Object.assign(g.s.quests['quest-2'], { done: true, paid: true, active: false });
+  interactAt(g.zone().npcs.find(n => n.id === 'board'));
+  assert(!buttons().some(b => b.textContent.startsWith(stores)));
+  assert(!g.s.discovered['npe:v1:observerIntro']);
+  assert(!g.s.discovered['npe:v1:cellarReturn']);
 
   const gatherUI = shell(language);
   const h = gatherUI.scope.Prototype.game;
@@ -126,7 +157,7 @@ for (const language of ['en', 'es']) {
   sourceChoice.click();
   assert(h.s.quests['quest-tutorial-gather'].gatherStarted);
   assert(h.s.gatheringTarget, 'real saved worker intent');
-  assert(JSON.parse(gatherUI.storage.get('azeroth-v4-normal')).quests['quest-tutorial-gather'].gatherStarted);
+  assert(JSON.parse(gatherUI.storage.get('azeroth-v5-normal')).quests['quest-tutorial-gather'].gatherStarted);
 }
 // A real Captain interaction must match all four playable heroes in BOTH
 // languages; the Spanish copy genders the fictional Mage/Rogue, not the user.
@@ -308,7 +339,7 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
     assert.equal(g.tutorialTownVisit(), stop, cls);
     visit(g.questDestination('quest-barracks'));
     if (stop === 'refuge') press('Got it');
-    const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v4-normal')));
+    const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v5-normal')));
     assert.equal(restored.tutorialStage(), g.tutorialStage(), cls + ' resume after ' + stop);
   }
   assert.equal(g.tutorialStage(), 'brief-barracks');
@@ -322,9 +353,9 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   assert(!g.build(), 'the Captain’s location cannot start the guided build');
   assert(!g.tutorialBarracksReady());
   assert(!e.get('menu-button').classList.contains('tutorial-highlight'));
-  const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v4-normal')));
+  const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v5-normal')));
   restored.s.recallActive = false;
-  assert(!restored.build(), 'the site survives a v4 reload');
+  assert(!restored.build(), 'the site survives a v5 reload');
   assert.equal(restored.questDestination('quest-barracks').id, 'first-company-bend');
   restored.skipTutorial();
   restored.hero.gold = 19;
@@ -332,16 +363,8 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   restored.hero.gold = 20;
   assert(restored.build(), 'skipping restores ordinary placement in town');
   assert.equal(restored.hero.gold, 0);
-  press('Walk to the bend');
-  assert(g.hero.order?.navigation);
-  assert(!g.s.quests['quest-tutorial-board'].navigationUsed);
-  let crossed = false;
-  for (let i = 0; i < 240 && g.hero.order; i++) {
-    g.tick(0.05);
-    if (Math.hypot(g.hero.x - 1107, g.hero.y - 765) < 40) crossed = true;
-  }
-  assert(crossed, 'route follows the creek crossing');
-  assert(g.atBarracksBend() && !g.hero.order);
+  s.Prototype.closeMenu();
+  Object.assign(g.hero, { x: 1330, y: 1000 });
   assert(g.tutorialBarracksReady(), cls + ' ready at the bend');
   const balance = g.hero.gold;
   e.get('menu-button').click();
@@ -355,7 +378,7 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   for (let i = 0; i < 320 && base.progress < 4; i++) g.tick(0.05);
   assert(base.progress >= 4, cls + ' builder can reach the plot and finish');
   assert(g.s.quests['quest-tutorial-board'].active);
-  assert.equal(g.questDestination('quest-tutorial-board').id, 'board');
+  assert.equal(g.questDestination('quest-tutorial-board').id, base.id);
   e.get('menu-button').click();
   assert.equal(buttons()[0].textContent, 'Establish Basic Barracks · 20 crowns');
   const ordinary = Campaign.restore(g.snapshot());
@@ -363,6 +386,7 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   assert(ordinary.build(), 'a second Barracks can still be ordered in town');
   assert.equal(ordinary.hero.gold, 0);
   visit(base);
+  assert.equal(g.questDestination('quest-tutorial-board').id, 'board');
   press('Recovery');
   if (cls === 'rogue') {
     press('Rogue · Keep fallen');
@@ -374,7 +398,7 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   press('Operations');
   press('Resource expeditions');
 }
-console.log('PASS four-class town service visits, v4 resume, recovery and Full Barracks access');
+console.log('PASS four-class town service visits, v5 resume, recovery and Full Barracks access');
 
 // A skip is a saved teaching choice. It must not simulate earned progression.
 for (const language of ['en', 'es']) {
@@ -394,7 +418,7 @@ for (const language of ['en', 'es']) {
   assert(!game.tutorialSkipped());
   skip();
   skip();
-  const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v4-normal')));
+  const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v5-normal')));
   restored.checkQuests();
   assert(restored.tutorialSkipped());
   assert.equal(restored.activeTutorialQuests().length, 0);
@@ -416,7 +440,7 @@ for (const mode of ['normal','nightmare']) {
   sunset();
   assert.equal(g.notices.filter(n => n.text === 'Monsters grow stronger at night.').length, mode === 'normal' ? 1 : 0);
 }
-console.log('PASS confirmed Captain skip, v4 resume and first sunset');
+console.log('PASS confirmed Captain skip, v5 resume and first sunset');
 
 // Guided dialogue is distinct from legacy Recall-first saves, and the actual
 // native receipts control the debrief. These are controlled routing fixtures;

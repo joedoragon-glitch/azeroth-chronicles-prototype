@@ -1,32 +1,36 @@
 # Documentation directory — what each document is for
 
-**So I Became the Dark Lord's Problem** · Maintained directory · **491 Markdown documents indexed**.
+**So I Became the Dark Lord's Problem** · Maintained directory · **501 Markdown documents indexed**.
 
-Every tracked Markdown document appears **once** below, grouped by subject, with a one-sentence purpose. **Bold document links identify maintained guides and references**; regular-weight links are dated historical records. This page helps you choose which file to open. It is **not** a release ledger, approval list, proof of implementation or invitation to resume an old task.
+**Current save boundary.** From dev.350 onward, use [campaign v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) for every mode. Earlier references to v2/v4 migration, storage keys or import compatibility document past builds. Preserve ongoing v5 adventures across content updates.
+
+Each tracked Markdown file has **one directory entry** below, grouped by subject, with a one-sentence purpose. **Bold document links identify maintained guides and references**; other entries include dated records and superseded handoffs. This page helps you choose which file to open. It is **not** a release ledger, approval list, proof of implementation or invitation to resume an old task.
 
 **Read first:** [Development state](DEVELOPMENT_STATE.md) owns verified public-build and acceptance information; [Architecture](ARCHITECTURE.md) maps source owners; [Decisions](DECISIONS.md) gives design rules and supersessions; [AGENTS.md](../AGENTS.md) governs authorization; [Engineering workflow](MECHANIC_DEVELOPMENT.md) describes verification; [Brand identity](BRAND_IDENTITY.md) gives the official title and legacy exceptions.
 
 **Current release routing:** See [Development state](DEVELOPMENT_STATE.md) for the exact published build and outstanding device acceptance. Use the relevant GitHub issue/PR for workstream status and [engineering workflow](MECHANIC_DEVELOPMENT.md) for interrupted-session recovery. Closed #297 and #192 are historical evidence only.
 
-**Current next milestone — v0.9.2 functional completion (owner direction, 9 November 2026):** [Development state](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026) and [release planning notes](V09_RELEASE_NOTES.md) now route work to existing-game functional stabilization, save integrity and evidence-led regional progression, beginning in Greenwood. The prior Dark Crown priority has concluded as a **merged and published implementation** through [#769](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/769); artistic/device acceptance remains distinct. [Obsolete v0.9.2 draft #781](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/781) must not be merged unchanged, and no formal v0.9.2 publication has occurred. The owner-closed Chromebook optimization phase remains maintenance-only, with [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839) as phase exit, [#841](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/841) as Highlands Pixi exception and [#755](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/755) as campaign/device acceptance. Fifth-class/Field Labs, broad new content, speculative skill redesign and unrequested optimization are outside this milestone. This navigation note is not approval to merge, deploy or claim player acceptance.
+**Start by task.** [Play](../README.md) · [Jugar en español](../GUIA_EN_ESPANOL.md) · [Check milestone progress](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Trace a release](DEVELOPMENT_STATE.md#publication-history) · [Check Ranger playtest scope](DECISIONS.md#ranger-playtest). Historical records below preserve context and confer no approval.
+
+**Reading older files.** “Development is paused”, “current priority”, “approved to merge” and similar phrases inside a dated snapshot apply to that checkpoint. For decisions, check the later class or system amendment and current source. For authority, use [AGENTS.md](../AGENTS.md) and Joel’s current request.
 
 **Description caveat:** Core guides and representative historical files were checked against their contents. For other older files, these brief finding-aid descriptions use their titles, subjects and provisional registry classifications—not a claim that every historical body was independently audited. Labels such as *Dated record* describe source context, not a present work order.
 
 ## Jump to a subject
 
-- [Essential guides and active project policy](#essential-guides-and-active-project-policy) (11)
-- [Music, sound effects and audio production](#music-sound-effects-and-audio-production) (28)
-- [Hero abilities, combat, enemies and bosses](#hero-abilities-combat-enemies-and-bosses) (134)
-- [Companions, Barracks, pets and specialists](#companions-barracks-pets-and-specialists) (22)
-- [World, geography, travel and narrative](#world-geography-travel-and-narrative) (68)
-- [Sprite art, textures and visual design](#sprite-art-textures-and-visual-design) (55)
-- [Rendering, optimization, performance and WebGL](#rendering-optimization-performance-and-webgl) (49)
-- [Navigation, maps and pathfinding](#navigation-maps-and-pathfinding) (7)
-- [Menus, controls, HUD and usability](#menus-controls-hud-and-usability) (16)
-- [Save data, backup and recovery](#save-data-backup-and-recovery) (6)
-- [Documentation governance and reference records](#documentation-governance-and-reference-records) (16)
-- [Historical releases, reviews and integration handoffs](#historical-releases-reviews-and-integration-handoffs) (39)
-- [Other dated system findings](#other-dated-system-findings) (39)
+- [Essential guides and active project policy](#essential-guides-and-active-project-policy)
+- [Music, sound effects and audio production](#music-sound-effects-and-audio-production)
+- [Hero abilities, combat, enemies and bosses](#hero-abilities-combat-enemies-and-bosses)
+- [Companions, Barracks, pets and specialists](#companions-barracks-pets-and-specialists)
+- [World, geography, travel and narrative](#world-geography-travel-and-narrative)
+- [Sprite art, textures and visual design](#sprite-art-textures-and-visual-design)
+- [Rendering, optimization, performance and WebGL](#rendering-optimization-performance-and-webgl)
+- [Navigation, maps and pathfinding](#navigation-maps-and-pathfinding)
+- [Menus, controls, HUD and usability](#menus-controls-hud-and-usability)
+- [Save data, backup and recovery](#save-data-backup-and-recovery)
+- [Documentation governance and reference records](#documentation-governance-and-reference-records)
+- [Historical releases, reviews and integration handoffs](#historical-releases-reviews-and-integration-handoffs)
+- [Other dated system findings](#other-dated-system-findings)
 
 ## Essential guides and active project policy
 
@@ -35,7 +39,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - **[Architecture](ARCHITECTURE.md)** — **Maintained guide.** Current Campaign execution map and source ownership across combat, saves, rendering, sound and builds.
 - **[Brand Identity](BRAND_IDENTITY.md)** — **Maintained guide.** Official SIBDLP identity, report branding, legacy-compatible identifiers and planned pre-v0.9.2 repository/Pages link migration.
 - **[Communication Style](COMMUNICATION_STYLE.md)** — **Maintained guide.** Voice and scope guidance for writing the owner's public posts and player-facing updates.
-- **[Decisions](DECISIONS.md)** — **Maintained guide.** Gameplay and world rules, with dated revisions reorganized into nine subjects.
+- **[Decisions](DECISIONS.md)** — **Maintained guide.** Gameplay and world rules by subject, with dated amendments and a separate Ranger playtest note.
 - **[Development State](DEVELOPMENT_STATE.md)** — **Maintained guide.** Verified published-build checkpoint, implemented features, pending work and acceptance limits.
 - **[Documentation Index](DOCUMENTATION_INDEX.md)** — **Maintained guide.** This annotated directory, explaining the purpose of every tracked Markdown document.
 - **[Mechanic Development](MECHANIC_DEVELOPMENT.md)** — **Maintained guide.** Engineering workflow for authorized changes, regression checks, multi-chat/Work-mode workstream handoffs, documentation and integration.
@@ -53,7 +57,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - **[Audio Environment](AUDIO_ENVIRONMENT.md)** — **Reference.** Environmental sound beds, their synthesis source and location/scene playback rules.
 - **[Audio Foundation](AUDIO_FOUNDATION.md)** — **Reference.** Reference structure or catalog for audio, with its original assumptions and scope.
 - **[Audio Playback](AUDIO_PLAYBACK.md)** — **Maintained guide.** Current audio engine, mixers, production scenes and standalone listening-room behavior.
-- **[Audio Sound Pass](AUDIO_SOUND_PASS.md)** — **Design reference.** Artistic identities of the soundtrack's 83 music cues and guidance for future composition.
+- **[Audio Sound Pass](AUDIO_SOUND_PASS.md)** — **Design reference.** Artistic identities of the original 83 music IDs and guidance for future composition.
 - [Audio Environment Production Inventory 20261031](AUDIO_ENVIRONMENT_PRODUCTION_INVENTORY_20261031.md) — *Dated production record.* Original environmental-bed inventory, protected routes, and source quality assessments distinct from soundtrack #740.
 - [Audio Environment Stage1 Handoff 20261031](AUDIO_ENVIRONMENT_STAGE1_HANDOFF_20261031.md) — *Dated production record.* Independent environmental-sound workflow and stage transition; not part of the published 65-song soundtrack.
 - [Audio Phase3 Critical Review](AUDIO_PHASE3_CRITICAL_REVIEW.md) — *Dated production record.* Source-note and orchestration audits underlying eight recorded primary music cues.
@@ -71,8 +75,8 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Audio Stage4 Mix Audit 20261025](AUDIO_STAGE4_MIX_AUDIT_20261025.md) — *Dated record.* Checks audio mixing and sound-stage acceptance at the original review checkpoint.
 - [Audio Stage5 Release Preflight 20261025](AUDIO_STAGE5_RELEASE_PREFLIGHT_20261025.md) — *Dated record.* Historical audio release-readiness gates and unresolved checks; not a new work order.
 - **[Enemy Audio Coverage](ENEMY_AUDIO_COVERAGE.md)** — **Reference.** Enemy actions that should make sound and deliberate silence/coverage decisions.
-- **[Enemy Audio Final Audit](ENEMY_AUDIO_FINAL_AUDIT.md)** — **Reference.** Examines enemy audio final for source or design inconsistencies, recording dated findings and limits.
-- **[Enemy Audio Synchronization](ENEMY_AUDIO_SYNCHRONIZATION.md)** — **Reference.** Timing of enemy audio relative to attack resolution and visual telegraphs.
+- [Enemy Audio Final Audit](ENEMY_AUDIO_FINAL_AUDIT.md) — *Dated record.* Examines enemy audio final for source or design inconsistencies, recording dated findings and limits.
+- [Enemy Audio Synchronization](ENEMY_AUDIO_SYNCHRONIZATION.md) — *Dated record.* Timing of enemy audio relative to attack resolution and visual telegraphs.
 
 ## Hero abilities, combat, enemies and bosses
 
@@ -82,18 +86,17 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 - **[Target Centered Boss Ground AoE](PT007_TARGET_CENTERED_GROUND_AOE_20261028.md)** — **Design reference.** Committed boss damage footprints, warning parity and terrain/line-of-sight boundaries.
 - [Monster Night Passive](MONSTER_NIGHT_PASSIVE_20261101.md) — *Dated implementation record.* Shared nighttime power for hostile and legally owned monsters, subsequently merged via #761.
-- **[Skill Block Owner Contract](SKILL_EVASION_OWNER_CONTRACT_20261101.md)** — **Design reference.** Approved per-target Block odds and exclusions, implemented by #760; initial draft status is historical.
+- [Original Skill Block design](SKILL_EVASION_OWNER_CONTRACT_20261101.md) — *Dated record.* For the current 75% reduction and area rules, see [combat conditions](COMBAT_CONDITIONS_V09.md#skill-block--23-december-2026-playtest-in-992).
 - **[Rogue Charm Heritage](ROGUE_CHARM_HERITAGE_589.md)** — **Reference.** Charmed heritage abilities, nighttime species, published implementation evidence and pending balance review.
-- **[Rogue Rank and Stacking Reconciliation](ROGUE_SKILL_RANK_PROGRESS_AND_STACKING_RECONCILIATION_20261029.md)** — **Reference.** Current #606 stacking/rank integration versus earlier alternatives and instructor/journal verification.
+- **[Rogue rank and stacking](ROGUE_SKILL_RANK_PROGRESS_AND_STACKING_RECONCILIATION_20261029.md)** — **Reference.** Earlier stacking contract and the December balance pass.
 - **[Warning Effect Handoff](WARNING_EFFECT_HANDOFF_20261028.md)** — **Reference.** Native warning expiration at actual attack release across Canvas and the Pixi overlay.
-
 
 ### Rogue/Bard fourth-class work
 
 - [Night Ringleader Rogue 20261020](NIGHT_RINGLEADER_ROGUE_20261020.md) — *Dated record.* Describes night ringleader rogue decisions, constraints or engineering observations from its original development checkpoint.
 - [Release Candidate Healing Rogue 20261025](RELEASE_CANDIDATE_HEALING_ROGUE_20261025.md) — *Dated record.* Documents historical release planning, gates and evidence for healing rogue.
-- **[Rogue AI Phase2](ROGUE_AI_PHASE2.md)** — **Reference.** Describes a particular development stage of rogue AI and its recorded work status.
-- **[Rogue Bard Canonical Owner Handoff 20261027](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md)** — [Part Four](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md#part-four) starts from B1 after the Ranger review.
+- [Rogue AI Phase2](ROGUE_AI_PHASE2.md) — *Dated record.* Describes a particular development stage of rogue AI and its recorded work status.
+- **[Rogue Bard Canonical Owner Handoff 20261027](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md)** — [Part Four](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md#part-four) retains B1 as the baseline for a deferred review.
 - [Rogue Bard Class Independence Audit 20261027](ROGUE_BARD_CLASS_INDEPENDENCE_AUDIT_20261027.md) — *Dated record.* Examines rogue bard class independence for source or design inconsistencies, recording dated findings and limits.
 - [Rogue Bard Discussion Record 20261026](ROGUE_BARD_DISCUSSION_RECORD_20261026.md) — *Dated record.* Preserves owner discussion and evolving decisions about rogue bard discussion, subject to later rulings.
 - [Rogue Bard Dual Sided Performances Critical Tiers 20261027](ROGUE_BARD_DUAL_SIDED_PERFORMANCES_CRITICAL_TIERS_20261027.md) — *Dated record.* Discusses rogue bard dual sided performances critical tiers measurements, bottlenecks or optimization trade-offs.
@@ -113,8 +116,8 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Rogue Bard Phase6 Native Critical Continuation 20261027](ROGUE_BARD_PHASE6_NATIVE_CRITICAL_CONTINUATION_20261027.md) — *Dated record.* Preserves rogue bard native critical continuation context, known work and next-stage questions from a dated handoff.
 - [Rogue Bard Phases 1 To 3 Consolidation 20261027](ROGUE_BARD_PHASES_1_TO_3_CONSOLIDATION_20261027.md) — *Dated record.* Describes a particular development stage of rogue bard phases 1 to 3 consolidation and its recorded work status.
 - [Rogue Bard PR511 Description Archive 20261027](ROGUE_BARD_PR511_DESCRIPTION_ARCHIVE_20261027.md) — *Dated record.* Describes rogue bard description archive decisions, constraints or engineering observations from its original development checkpoint.
-- **[Rogue Foundation Phase1](ROGUE_FOUNDATION_PHASE1.md)** — **Reference.** Describes a particular development stage of rogue and its recorded work status.
-- **[Rogue PR146 Integration Audit](ROGUE_PR146_INTEGRATION_AUDIT.md)** — **Reference.** Examines rogue for source or design inconsistencies, recording dated findings and limits.
+- [Rogue Foundation Phase1](ROGUE_FOUNDATION_PHASE1.md) — *Dated record.* Describes a particular development stage of rogue and its recorded work status.
+- [Rogue PR146 Integration Audit](ROGUE_PR146_INTEGRATION_AUDIT.md) — *Dated record.* Examines rogue for source or design inconsistencies, recording dated findings and limits.
 - [Rogue Ranged Pressure DEV184 20261025](ROGUE_RANGED_PRESSURE_DEV184_20261025.md) — *Dated record.* Describes rogue ranged pressure decisions, constraints or engineering observations from its original development checkpoint.
 - [Rogue Territorial Escalation 20261025](ROGUE_TERRITORIAL_ESCALATION_20261025.md) — *Dated record.* Describes rogue territorial escalation decisions, constraints or engineering observations from its original development checkpoint.
 
@@ -147,12 +150,12 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Asymmetric Tap Charged Cooldowns 20261024](ASYMMETRIC_TAP_CHARGED_COOLDOWNS_20261024.md) — *Dated record.* Describes asymmetric tap charged cooldowns decisions, constraints or engineering observations from its original development checkpoint.
 - [Charge Slow Consolidation 20261015](CHARGE_SLOW_CONSOLIDATION_20261015.md) — *Dated record.* Describes charge slow consolidation decisions, constraints or engineering observations from its original development checkpoint.
 - [Cooldown Balance Audit 20261009](COOLDOWN_BALANCE_AUDIT_20261009.md) — *Dated record.* Examines cooldown balance for source or design inconsistencies, recording dated findings and limits.
-- **[Cooldown Balance Next Chat](COOLDOWN_BALANCE_NEXT_CHAT.md)** — **Reference.** Preserves cooldown balance context, known work and next-stage questions from a dated handoff.
+- [Cooldown Balance Next Chat](COOLDOWN_BALANCE_NEXT_CHAT.md) — *Dated record.* Preserves cooldown balance context, known work and next-stage questions from a dated handoff.
 - **[Cooldown Only Combat Migration](COOLDOWN_ONLY_COMBAT_MIGRATION.md)** — **Reference.** Rules for migrating from mana-driven combat to cooldown-only abilities.
-- **[Enemy Skill VFX Audit](ENEMY_SKILL_VFX_AUDIT.md)** — **Reference.** Examines enemy skill VFX for source or design inconsistencies, recording dated findings and limits.
-- **[Enemy Skill VFX Foundation](ENEMY_SKILL_VFX_FOUNDATION.md)** — **Reference.** Reference structure or catalog for enemy skill VFX, with its original assumptions and scope.
-- **[Enemy Skill VFX Quality Audit](ENEMY_SKILL_VFX_QUALITY_AUDIT.md)** — **Reference.** Examines enemy skill VFX for source or design inconsistencies, recording dated findings and limits.
-- **[Enemy Skill VFX Work Handoff](ENEMY_SKILL_VFX_WORK_HANDOFF.md)** — **Reference.** Preserves enemy skill VFX work context, known work and next-stage questions from a dated handoff.
+- [Enemy Skill VFX Audit](ENEMY_SKILL_VFX_AUDIT.md) — *Dated record.* Examines enemy skill VFX for source or design inconsistencies, recording dated findings and limits.
+- [Enemy Skill VFX Foundation](ENEMY_SKILL_VFX_FOUNDATION.md) — *Dated record.* Reference structure or catalog for enemy skill VFX, with its original assumptions and scope.
+- [Enemy Skill VFX Quality Audit](ENEMY_SKILL_VFX_QUALITY_AUDIT.md) — *Dated record.* Examines enemy skill VFX for source or design inconsistencies, recording dated findings and limits.
+- [Enemy Skill VFX Work Handoff](ENEMY_SKILL_VFX_WORK_HANDOFF.md) — *Dated record.* Preserves enemy skill VFX work context, known work and next-stage questions from a dated handoff.
 - [Forts Ranger Passage 20261020](FORTS_RANGER_PASSAGE_20261020.md) — *Dated record.* Describes forts ranger passage decisions, constraints or engineering observations from its original development checkpoint.
 - [Hero Class Skills 2 8 Consolidated Review 20261015](HERO_CLASS_SKILLS_2_8_CONSOLIDATED_REVIEW_20261015.md) — *Dated record.* Examines hero class skills 2 8 consolidated for source or design inconsistencies, recording dated findings and limits.
 - [Hero Guided Survival DEV145](HERO_GUIDED_SURVIVAL_DEV145.md) — *Dated record.* Describes hero guided survival decisions, constraints or engineering observations from its original development checkpoint.
@@ -167,9 +170,10 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Hero Skill1 Area4 Final Review 20261024](HERO_SKILL1_AREA4_FINAL_REVIEW_20261024.md) — *Dated record.* Examines hero skill1 area4 final for source or design inconsistencies, recording dated findings and limits.
 - [Hero Skill1 AV And In Game Guidance Scope 20261024](HERO_SKILL1_AV_AND_IN_GAME_GUIDANCE_SCOPE_20261024.md) — *Dated record.* Specifies intended hero skill1 av and in game guidance scope behavior or boundaries, subject to later decisions.
 - [Hero Skill1 Companion Dependencies 20261024](HERO_SKILL1_COMPANION_DEPENDENCIES_20261024.md) — *Dated record.* Describes hero skill1 companion dependencies decisions, constraints or engineering observations from its original development checkpoint.
-- [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) — *Merged #934.* Records the first round of hero balance decisions and checks.
-- [Combat conditions](COMBAT_CONDITIONS_V09.md) — Keep the #992 block and healing rules alongside Ranger Part Three.
-- **[Part Three handoff](HERO_SKILLS_PART_THREE_20261219.md)** — Published #970 Ranger design and bilingual lessons. See [#999](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/999) for subsequent changes to controls, automation and training.
+- [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md) — *Dated record.* First hero balance pass shipped through #959.
+- [Part Two handoff](HERO_SKILLS_PART_TWO_20261219.md) — *Dated record.* Mage and shared targeting changes shipped in #957.
+- **[Combat conditions](COMBAT_CONDITIONS_V09.md)** — **Maintained guide.** Status effects, healing, block and projectile rules.
+- [Part Three handoff](HERO_SKILLS_PART_THREE_20261219.md) — *Dated record.* Ranger ability design before the #999 playtest.
 - [Hero Skill1 Final Balance Spec 20261024](HERO_SKILL1_FINAL_BALANCE_SPEC_20261024.md) — *Dated record.* Describes hero skill1 final balance spec decisions, constraints or engineering observations from its original development checkpoint.
 - [Hero Skill1 Self Taught Combat Design 20261024](HERO_SKILL1_SELF_TAUGHT_COMBAT_DESIGN_20261024.md) — *Dated record.* Specifies intended hero skill1 self taught combat design behavior or boundaries, subject to later decisions.
 - [Hero Skills Consolidation 20261015](HERO_SKILLS_CONSOLIDATION_20261015.md) — *Dated record.* Describes hero skills consolidation decisions, constraints or engineering observations from its original development checkpoint.
@@ -179,15 +183,17 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Issue463 Hero Companion Projectile Audit 20261025](ISSUE463_HERO_COMPANION_PROJECTILE_AUDIT_20261025.md) — *Dated record.* Examines issue463 hero companion projectile for source or design inconsistencies, recording dated findings and limits.
 - [Mage Beam Travel And Hero Projectile Audit 20261025](MAGE_BEAM_TRAVEL_AND_HERO_PROJECTILE_AUDIT_20261025.md) — *Dated record.* Examines mage beam travel and hero projectile for source or design inconsistencies, recording dated findings and limits.
 - [Mounted Roster Skills 20261020](MOUNTED_ROSTER_SKILLS_20261020.md) — *Dated record.* Reference structure or catalog for mounted roster skills, with its original assumptions and scope.
-- **[Paladin Tap/Charged Skill Reassessment](PALADIN_TAP_CHARGED_IDENTITY_AUDIT_20261103.md)** — **Owner design decision.** Existing Skills 1–8 remain unchanged for the v0.9.2 development goal; future refinements require actual playthrough evidence.
+- [Paladin skill review](PALADIN_TAP_CHARGED_IDENTITY_AUDIT_20261103.md) — *Dated record.* November identity review before #934 and the later Paladin changes.
 - [Pet Skill Scheduling DEV180](PET_SKILL_SCHEDULING_DEV180.md) — *Dated record.* Describes pet skill scheduling decisions, constraints or engineering observations from its original development checkpoint.
-- [Ranger Support Feedback 20261020](RANGER_SUPPORT_FEEDBACK_20261020.md) — *Dated record.* Describes ranger support feedback decisions, constraints or engineering observations from its original development checkpoint.
-- **[Rogue Tap/Charged Skill Identity](ROGUE_NORMAL_CHARGED_IDENTITY_AUDIT_20261103.md)** — **Owner design decision.** November preservation decision; original replacement proposals remain withdrawn, while the explicitly approved later #934 scope supersedes the blanket freeze.
+- **[Healing feedback](RANGER_SUPPORT_FEEDBACK_20261020.md)** — **Reference.** Current #989 treatment effects, including Charmed monsters and Ranger exceptions.
+- [Rogue skill identity](ROGUE_NORMAL_CHARGED_IDENTITY_AUDIT_20261103.md) — *Dated record.* November review and later numerical amendments. Part Four remains separate.
 - [Skill Journal DEV159](SKILL_JOURNAL_DEV159.md) — *Dated record.* Describes skill journal decisions, constraints or engineering observations from its original development checkpoint.
-- [Skill Queue Forms DEV139](SKILL_QUEUE_FORMS_DEV139.md) — *Dated record.* Describes skill queue forms decisions, constraints or engineering observations from its original development checkpoint.
+- **[Skill queue and input](SKILL_QUEUE_FORMS_DEV139.md)** — **Maintained guide.** Normal and charged selection, automatic Ranger skills, companion healing and request lifetime.
 - [Slow Cooldown Interaction 20261015](SLOW_COOLDOWN_INTERACTION_20261015.md) — *Dated record.* Describes slow cooldown interaction decisions, constraints or engineering observations from its original development checkpoint.
 
 ### Enemy AI, bosses, captains and battle hazards
+
+- [Enemy technique cooldown diagnosis](ENEMY_TECHNIQUE_COOLDOWN_DIAGNOSIS_20261217.md) — *Dated record.* Earlier interruption trial and subsequent targeting changes.
 
 - **[Boss Captain Range Audit](BOSS_CAPTAIN_RANGE_AUDIT.md)** — **Reference.** Examines boss captain range for source or design inconsistencies, recording dated findings and limits.
 - [Captain Healing And Treasury Guards 20261025](CAPTAIN_HEALING_AND_TREASURY_GUARDS_20261025.md) — *Dated record.* Describes captain healing and treasury guards decisions, constraints or engineering observations from its original development checkpoint.
@@ -209,7 +215,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Skill Block Player Learning Design 20261103](SKILL_BLOCK_PLAYER_LEARNING_DESIGN_20261103.md) — *Dated record.* Records the bilingual Skill Block guidance and checks for merged PR #772.
 - [Combat Flow And Menus DEV126](COMBAT_FLOW_AND_MENUS_DEV126.md) — *Dated record.* Explains combat flow and menus player interaction or interface readability choices.
 - [Combat Four Domain Workload Audit 20261029](COMBAT_FOUR_DOMAIN_WORKLOAD_AUDIT_20261029.md) — *Dated record.* Native dev.224 combat-workload measurements, later merged micro-optimizations and unresolved follow-up investigations.
-- **[Combat Party Housekeeping](COMBAT_PARTY_HOUSEKEEPING.md)** — **Reference.** Describes combat party housekeeping decisions, constraints or engineering observations from its original development checkpoint.
+- [Combat Party Housekeeping](COMBAT_PARTY_HOUSEKEEPING.md) — *Dated record.* Describes combat party housekeeping decisions, constraints or engineering observations from its original development checkpoint.
 - [Greenwood Melee Anti Kite Pilot 20261026](GREENWOOD_MELEE_ANTI_KITE_PILOT_20261026.md) — *Dated record.* Investigates greenwood melee anti kite pilot as a proposal or pilot without establishing production readiness.
 - [Greenwood Native Pursuit 20261026](GREENWOOD_NATIVE_PURSUIT_20261026.md) — *Dated record.* Describes greenwood native pursuit decisions, constraints or engineering observations from its original development checkpoint.
 - [Issue463 DEV186 Integration 20261025](ISSUE463_DEV186_INTEGRATION_20261025.md) — *Dated record.* Explains how issue463 was to be integrated, with its checkpoint-specific implementation evidence.
@@ -219,7 +225,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Issue463 Unmerged Work Compatibility Audit 20261025](ISSUE463_UNMERGED_WORK_COMPATIBILITY_AUDIT_20261025.md) — *Dated record.* Examines issue463 unmerged work compatibility for source or design inconsistencies, recording dated findings and limits.
 - [Melee Basic Range Regression Audit 20261026](MELEE_BASIC_RANGE_REGRESSION_AUDIT_20261026.md) — *Dated record.* Examines melee basic range regression for source or design inconsistencies, recording dated findings and limits.
 - [Melee Pursuit Expansion 20261026](MELEE_PURSUIT_EXPANSION_20261026.md) — *Dated record.* Describes melee pursuit expansion decisions, constraints or engineering observations from its original development checkpoint.
-- **[Melee Reach Balancing Workbench](MELEE_REACH_BALANCING_WORKBENCH.md)** — **Maintained guide.** Describes melee reach balancing workbench decisions, constraints or engineering observations from its original development checkpoint.
+- **[Melee Reach Balancing Workbench](MELEE_REACH_BALANCING_WORKBENCH.md)** — **Maintained guide.** How to inspect and adjust melee reach without changing ranged basics or skill distances.
 - [Melee Reach Merge Readiness 20261026](MELEE_REACH_MERGE_READINESS_20261026.md) — *Dated record.* Documents historical release planning, gates and evidence for melee reach merge readiness.
 - [Neri Projectile Pet 20261020](NERI_PROJECTILE_PET_20261020.md) — *Dated record.* Describes neri projectile pet decisions, constraints or engineering observations from its original development checkpoint.
 - [Pet Parity Audit 20261020](PET_PARITY_AUDIT_20261020.md) — *Dated record.* Examines pet parity for source or design inconsistencies, recording dated findings and limits.
@@ -279,15 +285,16 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Greenwood #680 Candidate Acceptance](GREENWOOD_680_CANDIDATE_ACCEPTANCE.md) — *Dated acceptance record.* Scene cards, protected monster placement and save constraints; final creative acceptance is separate.
 - [Greenwood #680 Engineering Audit](GREENWOOD_680_ENGINEERING_AUDIT.md) — *Dated engineering record.* Non-destructive scenic overlay, patrol compatibility and source/test receipts from the integrated candidate.
 - [Greenwood redesign masterplan comparison](GREENWOOD_REDESIGN_MASTERPLAN_20261029.md) — *Dated design evidence.* Two distinct regional plans, the implemented dev.238 replacement, all-50 execution-quality audit, interior extension and handoff under #644/#654. Owner first-hour acceptance remains pending.
-- **[Greenwood Flagship Work Handoff](GREENWOOD_FLAGSHIP_WORK_HANDOFF_20261028.md)** — **Maintained implementation handoff.** Historical dev.233 evidence with a current routing banner to #654; the new design record owns implementation/audit/handoff.
+- [Greenwood Flagship Work Handoff](GREENWOOD_FLAGSHIP_WORK_HANDOFF_20261028.md) — *Dated record.* Original dev.233 pass and subsequent replacement direction.
 - [Greenwood Geography and Livelihood Audit](GREENWOOD_VALE_GEOGRAPHY_SETTLEMENT_LIVELIHOOD_AUDIT_20261028.md) — *Dated record.* Preserved 2700 source inventory, deficiencies and evidence overlays; current status routes to the handoff.
 - **[Greenwood Owner Art Direction](GREENWOOD_VALE_OWNER_ART_DIRECTION_DECISIONS_20261028.md)** — **Approved design reference.** The 50 authorial decisions, including Scornfang ownership, with protected identities and engineering boundaries.
 - [Greenwood Piedmont Design Brief](GREENWOOD_VALE_PIEDMONT_REGIONAL_IDENTITY_DESIGN_BRIEF_20261028.md) — *Dated record.* Original environmental inspiration, subordinate to the approved decisions and selected measured implementation.
 - [Greenwood Work Readiness Audit](GREENWOOD_WORK_READINESS_QUALITY_AUDIT_20261028.md) — *Dated record.* Original 17 findings and route/scene/save acceptance rubric, with current status routed to the feature handoff.
-- **[Greenwood watermill #814 — independent restart and #828/main reconciliation](GREENWOOD_WATERMILL_PR814_RESTART_HANDOFF_20261105.md)** — **Current branch-specific engineering handoff (5 Nov 2026).** Exact main ancestry, owner's creek/door/bridge decisions, v4 route migration, CI and artwork blocker, and integration boundaries with parallel environmental PR #828. Read on #814's branch; draft, not shipped.
-
+- [Greenwood watermill](GREENWOOD_WATERMILL_PR814_RESTART_HANDOFF_20261105.md) — *Dated record.* Earlier #814 branch comparison and validation before the merge.
 
 ### Regions, settlements, transportation and terrain
+
+- [Greenwood compound relocation](GREENWOOD_COMPOUND_RELOCATION_20261221.md) — *Dated record.* Treasury, Gardener Hamlet and Winter Estate changes.
 
 - **[Abyss Air Superiority Canon](ABYSS_AIR_SUPERIORITY_CANON.md)** — **Reference.** Explains the Dark Lord's purple dragon and unfinished breeding, flight and air-superiority project at Abyss Bastion.
 - **[Abyss Bastion Dungeon Depth](ABYSS_BASTION_DUNGEON_DEPTH.md)** — **Reference.** Describes abyss bastion dungeon depth decisions, constraints or engineering observations from its original development checkpoint.
@@ -309,13 +316,13 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - **[Ironroot Highlands Layout](IRONROOT_HIGHLANDS_LAYOUT.md)** — **Reference.** Describes ironroot highlands layout decisions, constraints or engineering observations from its original development checkpoint.
 - [Orchard Witness DEV147](ORCHARD_WITNESS_DEV147.md) — *Dated record.* Relocation and saved-position migration of the Orchard witness to a visible roadside spot.
 - [Regional Street Clearance Rollback Audit 20261029](REGIONAL_STREET_CLEARANCE_ROLLBACK_AUDIT_20261029.md) — *Dated source/rollback review.* Before-and-after ledger of non-Greenwood road connections, moved props and conservative rollback limits.
-- **[Regional Handoff Audit](REGIONAL_HANDOFF_AUDIT.md)** — **Reference.** Examines regional for source or design inconsistencies, recording dated findings and limits.
+- [Regional Handoff Audit](REGIONAL_HANDOFF_AUDIT.md) — *Dated record.* Examines regional for source or design inconsistencies, recording dated findings and limits.
 - [Side Dungeon Design Discussion 20261021](SIDE_DUNGEON_DESIGN_DISCUSSION_20261021.md) — *Dated record.* Preserves owner discussion and evolving decisions about side dungeon design discussion, subject to later rulings.
 - [Snapshot Transport And HUD Visual Preaudit 20261015](SNAPSHOT_TRANSPORT_AND_HUD_VISUAL_PREAUDIT_20261015.md) — *Dated record.* Examines snapshot transport and HUD visual preaudit for source or design inconsistencies, recording dated findings and limits.
 - [Tidal Ferry DEV136](TIDAL_FERRY_DEV136.md) — *Dated record.* Describes tidal ferry decisions, constraints or engineering observations from its original development checkpoint.
 - **[Transport Arrivals And Burst Compression](TRANSPORT_ARRIVALS_AND_BURST_COMPRESSION.md)** — **Reference.** Transport landing positions and tiered combat-damage compression requirements.
 - [World Life Fidelity V0862](WORLD_LIFE_FIDELITY_V0862.md) — *Dated record.* Worldbuilding standard linking named locations to credible, navigable in-game geography.
-- **[World Proportion And Density Guardrails](WORLD_PROPORTION_AND_DENSITY_GUARDRAILS.md)** — **Reference.** Describes world proportion and density guardrails decisions, constraints or engineering observations from its original development checkpoint.
+- **[World Proportion And Density Guardrails](WORLD_PROPORTION_AND_DENSITY_GUARDRAILS.md)** — **Reference.** Hero-relative scale, deliberate exceptions and the historical map expansion criteria.
 
 ### Story, Archive, characters and localization
 
@@ -330,7 +337,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - **[Keeper Reference Writing](KEEPER_REFERENCE_WRITING.md)** — **Reference.** Keeper-authored Archive narrative voice and conditions for lore-consistent text.
 - [Keeper Unlock Audit 20261009](KEEPER_UNLOCK_AUDIT_20261009.md) — *Dated record.* Reviews Keeper access, rescue and unlock conditions against previously approved story progression.
 - [N1 Bilingual Narrative Integration 20261024](N1_BILINGUAL_NARRATIVE_INTEGRATION_20261024.md) — *Dated record.* Explains how n1 bilingual narrative was to be integrated, with its checkpoint-specific implementation evidence.
-- **[Quest Archive Continuation](QUEST_ARCHIVE_CONTINUATION.md)** — **Reference.** Preserves quest archive continuation context, known work and next-stage questions from a dated handoff.
+- [Quest Archive Continuation](QUEST_ARCHIVE_CONTINUATION.md) — *Dated record.* Preserves quest archive continuation context, known work and next-stage questions from a dated handoff.
 - [Snapshot Precert Implementation And Narrative Audit 20261014](SNAPSHOT_PRECERT_IMPLEMENTATION_AND_NARRATIVE_AUDIT_20261014.md) — *Dated record.* Examines snapshot precert and narrative for source or design inconsistencies, recording dated findings and limits.
 - [Treasury Forts And Archive DEV125](TREASURY_FORTS_AND_ARCHIVE_DEV125.md) — *Dated record.* Describes treasury forts and archive decisions, constraints or engineering observations from its original development checkpoint.
 
@@ -341,11 +348,14 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 ## Sprite art, textures and visual design
 
+- **[Combat feedback](../tools/combat-feedback/README.md)** — **Reference.** Effects implemented in #989.
+- [Regional proportions](ASSET_PROPORTION_OVERSIZE_REVIEW_20261223.md) — Published #1008. Seven oversized asset decisions, v4 placement corrections and renderer evidence. Undersized assets remain deferred.
+- [Regional art](REGIONAL_ART_968.md) — *Dated record.* Part A approvals and exclusions before the Greenwood relocation.
 
 ### Sprite pipelines, manifests and original-master policies
 
 - [Approved Art Pass 20261019](APPROVED_ART_PASS_20261019.md) — *Dated record.* Describes approved art decisions, constraints or engineering observations from its original development checkpoint.
-- **[Camera Sprite Targets](CAMERA_SPRITE_TARGETS.md)** — **Reference.** Describes camera sprite targets decisions, constraints or engineering observations from its original development checkpoint.
+- **[Camera Sprite Targets](CAMERA_SPRITE_TARGETS.md)** — **Reference.** Camera choices and art sizing, including the 125% default and 150% review reference.
 - **[Design To Sprite Workflow](DESIGN_TO_SPRITE_WORKFLOW.md)** — **Maintained guide.** Sprite-art workflow from approved design and untouched masters through exports and review.
 - **[Graphics Canon Sprite Audit](GRAPHICS_CANON_SPRITE_AUDIT.md)** — **Reference.** Examines graphics canon sprite for source or design inconsistencies, recording dated findings and limits.
 - **[Graphics Canon Sprite Coverage](GRAPHICS_CANON_SPRITE_COVERAGE.md)** — **Reference.** Describes graphics canon sprite decisions, constraints or engineering observations from its original development checkpoint.
@@ -353,11 +363,11 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - **[Graphics Canon Sprite Prompts](GRAPHICS_CANON_SPRITE_PROMPTS.md)** — **Reference.** Describes graphics canon sprite prompts decisions, constraints or engineering observations from its original development checkpoint.
 - **[Graphics Canon Sprite Roster](GRAPHICS_CANON_SPRITE_ROSTER.md)** — **Reference.** Reference structure or catalog for graphics canon sprite roster, with its original assumptions and scope.
 - **[Regional Environment Sprite Scope](REGIONAL_ENVIRONMENT_SPRITE_SCOPE.md)** — **Reference.** Specifies intended regional environment sprite scope behavior or boundaries, subject to later decisions.
-- **[Sprite Asset Lifecycle Animation Audit](SPRITE_ASSET_LIFECYCLE_ANIMATION_AUDIT.md)** — **Reference.** Examines sprite asset lifecycle animation for source or design inconsistencies, recording dated findings and limits.
+- [Sprite Asset Lifecycle Animation Audit](SPRITE_ASSET_LIFECYCLE_ANIMATION_AUDIT.md) — *Dated record.* Examines sprite asset lifecycle animation for source or design inconsistencies, recording dated findings and limits.
 - **[Sprite Original Master Export Policy](SPRITE_ORIGINAL_MASTER_EXPORT_POLICY.md)** — **Maintained guide.** Source-resolution and provenance safeguards when exporting or replacing game sprites.
-- **[Sprite Phase3 Pilot Release](SPRITE_PHASE3_PILOT_RELEASE.md)** — **Reference.** Investigates sprite pilot as a proposal or pilot without establishing production readiness.
-- **[Sprite Preparation Audit](SPRITE_PREPARATION_AUDIT.md)** — **Reference.** Examines sprite preparation for source or design inconsistencies, recording dated findings and limits.
-- **[Sprite Preparation Progress](SPRITE_PREPARATION_PROGRESS.md)** — **Reference.** Summarizes the historical status, evidence or progression of sprite preparation progress.
+- [Sprite Phase3 Pilot Release](SPRITE_PHASE3_PILOT_RELEASE.md) — *Dated record.* Investigates sprite pilot as a proposal or pilot without establishing production readiness.
+- [Sprite Preparation Audit](SPRITE_PREPARATION_AUDIT.md) — *Dated record.* Examines sprite preparation for source or design inconsistencies, recording dated findings and limits.
+- [Sprite Preparation Progress](SPRITE_PREPARATION_PROGRESS.md) — *Dated record.* Summarizes the historical status, evidence or progression of sprite preparation progress.
 - **[Sprite Preparation](SPRITE_PREPARATION.md)** — **Reference.** Describes sprite preparation decisions, constraints or engineering observations from its original development checkpoint.
 - **[Sprite Production Current Context](SPRITE_PRODUCTION_CURRENT_CONTEXT.md)** — **Reference.** Describes sprite production current context decisions, constraints or engineering observations from its original development checkpoint.
 - [Sprite Production Paused 2026 10 08](SPRITE_PRODUCTION_PAUSED_2026-10-08.md) — *Dated record.* Describes sprite production paused 2026 10 08 decisions, constraints or engineering observations from its original development checkpoint.
@@ -410,17 +420,16 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 - [Shadow presentation audit](SHADOW_PRESENTATION_AUDIT_20261116.md) — Dated shadow behavior and presentation evidence.
 
-**New active owner priority — 6 November 2026:** [P0 PC performance-first playtest program](PERFORMANCE_FIRST_PLAYTEST_PROGRAM_20261106.md) (tracked at [issue #839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839)) is the current cross-chat handoff. It supersedes scheduling of discretionary art/feature/mobile work and starts with Phase 1 instrumentation checks only; do not confuse this plan with a verified FPS gain or an authorized release.
+**Performance.** The intensive sprint closed with [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). For a new report, use [maintenance routing](DEVELOPMENT_STATE.md#active-performance-evidence-and-playtest-routing). Follow the [v0.9.2 milestone](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026) for current priorities.
 
-- **[P0 PC Performance-First Playtest Program (2026-11-06)](PERFORMANCE_FIRST_PLAYTEST_PROGRAM_20261106.md)** — **Active owner handoff.** Phase 1 source/test plan, evidence and scope gates, PC tester protocol, later milestones and next-chat prompt. Planning only; no phase execution claim.
+- [November performance program](PERFORMANCE_FIRST_PLAYTEST_PROGRAM_20261106.md) — *Dated record.* Closed sprint, measurement method and hardware acceptance limits.
 
-**Current renderer (3 November 2026):** PixiJS WebGL2 is the published default world presentation; independent Canvas 2D remains selectable and supplies critical gameplay-cue overlays. Ferry grounding (#758), boss aura optimization (#762), idle occlusion contours (#767) and paired-performance checks (#765) have merged. None proves physical iPhone/Chromebook visual acceptance or sustained FPS. [Architecture](ARCHITECTURE.md) owns source routing; [Development state](DEVELOPMENT_STATE.md) owns exact release status. Historical source filenames do not imply an experimental live renderer.
+**Rendering.** [Regional loading](ARCHITECTURE.md#pixi-loading-during-startup-and-travel) covers preparation, identical artwork and recovery diagnostics. [Architecture](ARCHITECTURE.md#rendering-and-performance-presentation-is-not-the-simulation) describes the PixiJS WebGL2 default, selectable Canvas fallback and shared overlays. Earlier benchmark results apply to their tested builds and devices.
 
 - **[Pixi Performance Acceptance](PIXI_PERFORMANCE_ACCEPTANCE_755.md)** — **Acceptance reference.** Paired Chromium/source workload comparisons from merged #765, not verified hardware FPS.
 - **[Canvas–Pixi visual parity](PIXI_VISUAL_PARITY_20261031.md)** — **Feature contract.** Original draw-layer ownership, animation/cache rules, matched-composite acceptance and #748 repair evidence.
 
 - **[Chromebook Graphics Preparation Cache Policy](CHROMEBOOK_GRAPHICS_PREPARATION_CACHE_POLICY_20261028.md)** — **Design reference.** Prepared arrivals, voluntary Canvas bypass and graphics cache retention; source/release status is separately evidenced.
-
 
 ### Historical PixiJS and WebGL pilot experiments
 
@@ -436,9 +445,9 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - **[Real World GPU Readme](../tools/webgl-pilot/REAL_WORLD_GPU_README.md)** — **Reference.** GPU pilot for drawing actual game scenes rather than simple synthetic geometry.
 - **[Strategy Lab Readme](../tools/webgl-pilot/STRATEGY_LAB_README.md)** — **Reference.** Experiments comparing alternative renderer strategies and their measurements.
 
-**Current cross-chat performance handoff (4 November 2026):** Before triaging any new owner slowdown screenshot or exported JSON, read the [active performance issue map and playtest intake protocol](DEVELOPMENT_STATE.md#active-performance-evidence-and-playtest-routing) and [R0–R3 final record in issue #783](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/783). [R2 diagnostics #784](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/784) are **merged but not published**, while [R3 test-only #789](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/789) is **tested but still draft**. This spans other open simulation, navigation, projectile, memory and hardware-acceptance problems; do not presume every stall has a Pixi cause.
-
 ### Frame rate, recovery, optimization and profiling
+
+- [Regional checks](PR971_REGIONAL_CHECKS.md) — *Dated record.* Regional simulation checks and recovery outcomes.
 
 - [Adaptive Frame Skip DEV166](ADAPTIVE_FRAME_SKIP_DEV166.md) — *Dated record.* Describes adaptive frame skip decisions, constraints or engineering observations from its original development checkpoint.
 - [Adaptive Frame Skip Two Frame 20261023](ADAPTIVE_FRAME_SKIP_TWO_FRAME_20261023.md) — *Dated record.* Describes adaptive frame skip two frame decisions, constraints or engineering observations from its original development checkpoint.
@@ -448,8 +457,8 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Community Snapshot Performance 20261016](COMMUNITY_SNAPSHOT_PERFORMANCE_20261016.md) — *Dated record.* Dated performance checks and limits for the October Community Snapshot candidate.
 - [Current Performance Status DEV169 20261024](CURRENT_PERFORMANCE_STATUS_DEV169_20261024.md) — *Dated record.* Dated dev.169 performance and adaptive frame-skip status; not current device FPS evidence.
 - [Frame Profiler DEV165](FRAME_PROFILER_DEV165.md) — *Dated record.* Describes frame profiler decisions, constraints or engineering observations from its original development checkpoint.
-- **[Ground Window Performance](GROUND_WINDOW_PERFORMANCE.md)** — **Reference.** Discusses ground window performance measurements, bottlenecks or optimization trade-offs.
-- **[Material Rendering Performance](MATERIAL_RENDERING_PERFORMANCE.md)** — **Reference.** Discusses material rendering performance measurements, bottlenecks or optimization trade-offs.
+- [Ground Window Performance](GROUND_WINDOW_PERFORMANCE.md) — *Dated record.* Discusses ground window performance measurements, bottlenecks or optimization trade-offs.
+- [Material Rendering Performance](MATERIAL_RENDERING_PERFORMANCE.md) — *Dated record.* Discusses material rendering performance measurements, bottlenecks or optimization trade-offs.
 - [Menu Screen Performance Step2 20261023](MENU_SCREEN_PERFORMANCE_STEP2_20261023.md) — *Dated record.* Describes a particular development stage of menu screen performance and its recorded work status.
 - [Optimization Audit 20261020](OPTIMIZATION_AUDIT_20261020.md) — *Dated record.* Examines optimization for source or design inconsistencies, recording dated findings and limits.
 - [Performance Baseline DEV170 20261024](PERFORMANCE_BASELINE_DEV170_20261024.md) — *Dated record.* Discusses performance baseline measurements, bottlenecks or optimization trade-offs.
@@ -465,14 +474,14 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Crowd Collision Fast Reject 20261023](CROWD_COLLISION_FAST_REJECT_20261023.md) — *Dated record.* Discusses crowd collision fast reject measurements, bottlenecks or optimization trade-offs.
 - [Crowd Escape 20261020](CROWD_ESCAPE_20261020.md) — *Dated record.* Discusses crowd escape measurements, bottlenecks or optimization trade-offs.
 - [Crowd Movement Diagnostics 20261023](CROWD_MOVEMENT_DIAGNOSTICS_20261023.md) — *Dated record.* Discusses crowd movement diagnostics measurements, bottlenecks or optimization trade-offs.
-- **[Perf Ws2 Browser Canvas Controls](PERF_WS2_BROWSER_CANVAS_CONTROLS.md)** — **Reference.** Explains perf ws2 browser canvas controls player interaction or interface readability choices.
-- **[Perf Ws2 Full Render Diagnostics](PERF_WS2_FULL_RENDER_DIAGNOSTICS.md)** — **Reference.** Discusses perf ws2 full render diagnostics measurements, bottlenecks or optimization trade-offs.
+- [Perf Ws2 Browser Canvas Controls](PERF_WS2_BROWSER_CANVAS_CONTROLS.md) — *Dated record.* Explains perf ws2 browser canvas controls player interaction or interface readability choices.
+- [Perf Ws2 Full Render Diagnostics](PERF_WS2_FULL_RENDER_DIAGNOSTICS.md) — *Dated record.* Discusses perf ws2 full render diagnostics measurements, bottlenecks or optimization trade-offs.
 - [Perf Ws2 Visuals V09](PERF_WS2_VISUALS_V09.md) — *Dated record.* Describes perf ws2 visuals decisions, constraints or engineering observations from its original development checkpoint.
 - [Perf Ws4 Infrastructure 20261010](PERF_WS4_INFRASTRUCTURE_20261010.md) — *Dated record.* Describes perf ws4 infrastructure decisions, constraints or engineering observations from its original development checkpoint.
-- **[Perf Ws1 Terrain Road Rendering](perf-ws1-terrain-road-rendering.md)** — **Reference.** Describes perf ws1 terrain road rendering decisions, constraints or engineering observations from its original development checkpoint.
-- **[Perf Ws3 Interface Audio 20261010](perf-ws3-interface-audio-20261010.md)** — **Reference.** Describes perf ws3 interface audio 20261010 decisions, constraints or engineering observations from its original development checkpoint.
+- [Perf Ws1 Terrain Road Rendering](perf-ws1-terrain-road-rendering.md) — *Dated record.* Describes perf ws1 terrain road rendering decisions, constraints or engineering observations from its original development checkpoint.
+- [Perf Ws3 Interface Audio 20261010](perf-ws3-interface-audio-20261010.md) — *Dated record.* Describes perf ws3 interface audio 20261010 decisions, constraints or engineering observations from its original development checkpoint.
 - [PR518 Engineering Handoff 20261027](PR518_ENGINEERING_HANDOFF_20261027.md) — *Dated record.* Engineering context and outstanding acceptance for the title, Canvas and experimental Pixi work.
-- **[PR518 Target Device Acceptance 20261027](PR518_TARGET_DEVICE_ACCEPTANCE_20261027.md)** — **Maintained guide.** Historical Pixi opt-in protocol plus the updated #574 Pixi-default acceptance addendum: migration, Canvas recovery and Chromebook/phone performance remain unverified.
+- **[PR518 Target Device Acceptance 20261027](PR518_TARGET_DEVICE_ACCEPTANCE_20261027.md)** — **Maintained guide.** Pixi-default device checks for preference migration, Canvas recovery and sustained play on Chromebook and phone.
 - [Regional Graphics Preparation Title Screen 20261027](REGIONAL_GRAPHICS_PREPARATION_TITLE_SCREEN_20261027.md) — *Dated record.* Describes regional graphics preparation title screen decisions, constraints or engineering observations from its original development checkpoint.
 - [Runtime Workload DEV177 Audit](RUNTIME_WORKLOAD_DEV177_AUDIT.md) — *Dated record.* Examines runtime workload for source or design inconsistencies, recording dated findings and limits.
 - [Runtime Workload DEV177](RUNTIME_WORKLOAD_DEV177.md) — *Dated record.* Describes runtime workload decisions, constraints or engineering observations from its original development checkpoint.
@@ -493,18 +502,18 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 - [Adaptive landscape menu fit](ADAPTIVE_LANDSCAPE_MENU_FIT_ALL_SUBMENUS_20261104.md) — Dated landscape menu design and evidence.
 - [Stage 4 icon-led menus](MENU_STAGE4_ICON_LED_GAME_DESIGN_20261104.md) — Approved visual direction and historical #800 interaction design, superseded where #927 changes the picker and Help.
-- **[New player experience: #927](NPE_ONBOARDING_20261214.md)** — **Maintained contract and closed integration record.** Direct hero creation, contextual onboarding, preserved tutorial/save rules, owner acceptance boundaries and historical test evidence.
+- **[New player experience: #927](NPE_ONBOARDING_20261214.md)** — **Maintained contract, published implementation and outstanding playtest findings.** Direct hero creation, contextual onboarding, preserved tutorial/save rules, owner acceptance boundaries and historical test evidence.
 
 - **[Background Return to Title](BACKGROUND_RETURN_TO_TITLE_20261028.md)** — **Reference.** Visibility lifecycle, protected saving, guarded Continue and renderer recovery.
 - **[Compact HUD Crown Readout](COMPACT_HUD_CROWN_READOUT_20261029.md)** — **Reference.** Live localized Crown balance in the compact desktop/phone health row and icon-clipping follow-up.
 
-- **[Active draft #944: town safety, hero status menu and contextual tutorial](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md)** — Maintained workstream contract and exact evidence; Millhaven GO with deferrals; panel and both contextual lessons implemented, integrated validation/acceptance pending. Definitive Adaptive/Floating visibility, migration and contextual tutorial reconciliation are now owner-approved, pending implementation/validation; use the current handoff. October #519 defaults, no-hiding rule and Option B separate-button arrangement are historical.
-- **[Deferred regional visual pass and town protection](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md#deferred-workstream-regional-visual-pass-and-town-protection)** — Future owner-led workstream for all five towns, including the original **Town-safety-review.pdf** (ChatGPT Library, 16 December 2026), native survey script, coordinate table, functional evidence, and pending layout-dependent decisions. Not an active #944 prerequisite.
+- **[Adaptive HUD, phone controls and town safety](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md)** — **Maintained guide.** Published #944 baseline and later changes to movement, skill rows and command visibility. The [regional survey](ADAPTIVE_MOBILE_HUD_IMPLEMENTATION_20261027.md#deferred-workstream-regional-visual-pass-and-town-protection) is a separate historical reference.
+
 - [Field Onboarding DEV161](FIELD_ONBOARDING_DEV161.md) — *Dated record.* Describes field onboarding decisions, constraints or engineering observations from its original development checkpoint.
 - [Game Menus DEV157](GAME_MENUS_DEV157.md) — *Dated record.* Explains game menus player interaction or interface readability choices.
 - [HUD Option B PC Phone 20261025](HUD_OPTION_B_PC_PHONE_20261025.md) — *Dated record.* Explains HUD option b pc phone player interaction or interface readability choices.
 - [Instructor Menus DEV158](INSTRUCTOR_MENUS_DEV158.md) — *Dated record.* Explains instructor menus player interaction or interface readability choices.
-- **[Keyboard Ergonomics Audit](KEYBOARD_ERGONOMICS_AUDIT.md)** — **Reference.** Examines keyboard ergonomics for source or design inconsistencies, recording dated findings and limits.
+- [Keyboard Ergonomics Audit](KEYBOARD_ERGONOMICS_AUDIT.md) — *Dated record.* Examines keyboard ergonomics for source or design inconsistencies, recording dated findings and limits.
 - [Menu Foundation Step1 20261023](MENU_FOUNDATION_STEP1_20261023.md) — *Dated record.* Describes a particular development stage of menu and its recorded work status.
 - **[Menu Overhaul Steps3 7](MENU_OVERHAUL_STEPS3_7.md)** — **Reference.** Describes a particular development stage of menu overhaul steps3 7 and its recorded work status.
 - [Menu Step7 Audit 20261023](MENU_STEP7_AUDIT_20261023.md) — *Dated record.* Examines menu for source or design inconsistencies, recording dated findings and limits.
@@ -513,11 +522,13 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 ## Save data, backup and recovery
 
-- **[Greenwood Flagship Rollback 20261029](GREENWOOD_FLAGSHIP_ROLLBACK_20261029.md)** — **Operational recovery runbook.** Pinned original Greenwood source branch, safe revert paths, player-save downgrade warnings and release verification gates.
-- **[Ashen Frontier Recovery 240 Note](ASHEN_FRONTIER_RECOVERY_240_NOTE.md)** — **Reference.** Describes ashen frontier recovery 240 note decisions, constraints or engineering observations from its original development checkpoint.
+Players can [export or restore a campaign](../README.md#saves-updates-and-diagnostics) or [consultar la guía en español](../GUIA_EN_ESPANOL.md#guardar-y-actualizar). For engineering work, start with [v5 ownership](ARCHITECTURE.md#saves-browser-lifecycle-and-device-presentation) and [open save investigations](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026).
+
+- [Greenwood rollback](GREENWOOD_FLAGSHIP_ROLLBACK_20261029.md) — *Dated record.* Regional art recovery instructions for an earlier release. This is unrelated to recovery of a player’s campaign.
+- [Ashen Frontier Recovery 240 Note](ASHEN_FRONTIER_RECOVERY_240_NOTE.md) — *Dated record.* Describes ashen frontier recovery 240 note decisions, constraints or engineering observations from its original development checkpoint.
 - [Director Chat Requests And Recovery 20261014](DIRECTOR_CHAT_REQUESTS_AND_RECOVERY_20261014.md) — *Dated record.* Describes director chat requests and recovery decisions, constraints or engineering observations from its original development checkpoint.
 - [Regional Recovery And Warning Audit DEV123](REGIONAL_RECOVERY_AND_WARNING_AUDIT_DEV123.md) — *Dated record.* Examines regional recovery and warning for source or design inconsistencies, recording dated findings and limits.
-- [Save Recovery Checkpoints DEV176](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) — *Dated record.* Bounded three-checkpoint save recovery and user-facing restore behavior.
+- [Campaign storage and recovery](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) — **Maintained v5 contract.** Update continuity, automatic cleanup, checkpoints, export and import. Earlier instructions below that contract are historical.
 - [Treasury Death Recovery DEV128](TREASURY_DEATH_RECOVERY_DEV128.md) — *Dated record.* Specifies regional storage of lost crowns and their recovery from captain-gated caches.
 
 ## Documentation governance and reference records
@@ -530,16 +541,18 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Documentation Governance Deep Audit 20261025](DOCUMENTATION_GOVERNANCE_DEEP_AUDIT_20261025.md) — *Dated record.* Investigates conflicts between document authority, historical work orders and current governance.
 - [Documentation Phase0 Baseline 20261027](DOCUMENTATION_PHASE0_BASELINE_20261027.md) — *Dated record.* Frozen initial documentation inventory and historical indexing gaps.
 - **[Economy Exp Housekeeping](ECONOMY_EXP_HOUSEKEEPING.md)** — **Reference.** Describes economy exp housekeeping decisions, constraints or engineering observations from its original development checkpoint.
-- **[Housekeeping Audit](HOUSEKEEPING_AUDIT.md)** — **Reference.** Examines housekeeping for source or design inconsistencies, recording dated findings and limits.
-- **[Housekeeping Progress](HOUSEKEEPING_PROGRESS.md)** — **Reference.** Summarizes the historical status, evidence or progression of housekeeping progress.
+- [Housekeeping Audit](HOUSEKEEPING_AUDIT.md) — *Dated record.* Examines housekeeping for source or design inconsistencies, recording dated findings and limits.
+- [Housekeeping Progress](HOUSEKEEPING_PROGRESS.md) — *Dated record.* Summarizes the historical status, evidence or progression of housekeeping progress.
 - [Housekeeping V0881](HOUSEKEEPING_V0881.md) — *Dated record.* Describes housekeeping decisions, constraints or engineering observations from its original development checkpoint.
 - [Monster Attack V09 Housekeeping](MONSTER_ATTACK_V09_HOUSEKEEPING.md) — *Dated record.* Describes monster attack housekeeping decisions, constraints or engineering observations from its original development checkpoint.
 - [Pre Break Documentation History 20261019](PRE_BREAK_DOCUMENTATION_HISTORY_20261019.md) — *Dated record.* Verbatim pre-break historical status, architecture and release-note records.
-- **[Project History](PROJECT_HISTORY.md)** — **Reference.** Summarizes the historical status, evidence or progression of project history.
+- [Project History](PROJECT_HISTORY.md) — *Dated record.* Summarizes the historical status, evidence or progression of project history.
 - [Test Drift History DEV145](TEST_DRIFT_HISTORY_DEV145.md) — *Dated record.* Records tests or acceptance criteria for drift history at its original checkpoint.
 - [Test Reliability Stages 1 To 3 20261027](TEST_RELIABILITY_STAGES_1_TO_3_20261027.md) — *Dated record.* Classifies test drift and regression failures, with baseline comparison procedures.
 
 ## Historical releases, reviews and integration handoffs
+
+- [Development ledger through dev.347](DEVELOPMENT_STATE_ARCHIVE_THROUGH_20261223_DEV347.md) — *Dated record.* Verbatim pre-review snapshot. Use [Development state](DEVELOPMENT_STATE.md) for later publications and open work.
 
 - [Tutorial workstream handoff](TUTORIAL_V092_WORKSTREAM_HANDOFF_20261116.md) — Published #868 closeout and superseded historical instructions; routes merged #927 onboarding to its current contract.
 - [Combined development update handoff](V092_COMBINED_RELEASE_INTEGRATION_HANDOFF_20261116.md) — Superseded pre-release instructions with published #908 closeout.
@@ -577,18 +590,17 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Snapshot Monster Stronghold Case Audit 20261014](SNAPSHOT_MONSTER_STRONGHOLD_CASE_AUDIT_20261014.md) — *Dated record.* Examines snapshot monster stronghold case for source or design inconsistencies, recording dated findings and limits.
 - [Snapshot Precert Implementation Quality Audit 20261014](SNAPSHOT_PRECERT_IMPLEMENTATION_QUALITY_AUDIT_20261014.md) — *Dated record.* Examines snapshot precert for source or design inconsistencies, recording dated findings and limits.
 - [Update Notice 20261020](UPDATE_NOTICE_20261020.md) — *Dated record.* Describes update notice decisions, constraints or engineering observations from its original development checkpoint.
-- **[V09 Release Notes](V09_RELEASE_NOTES.md)** — **Reference.** October Community Snapshot release record, not an up-to-date release ledger.
+- **[Release notes](V09_RELEASE_NOTES.md)** — **Maintained guide.** Public introduction to the next milestone and earlier snapshot notes. [Development state](DEVELOPMENT_STATE.md) owns deployment evidence.
 - [Work Mode PR313 Handoff Verification 20261016](WORK_MODE_PR313_HANDOFF_VERIFICATION_20261016.md) — *Dated record.* Records tests or acceptance criteria for work mode at its original checkpoint.
 - [Work Mode Single Pr Handoff 20261016](WORK_MODE_SINGLE_PR_HANDOFF_20261016.md) — *Dated record.* Preserves work mode single pr context, known work and next-stage questions from a dated handoff.
 - [Work Mode Source Handoff Audit 20261016](WORK_MODE_SOURCE_HANDOFF_AUDIT_20261016.md) — *Dated record.* Examines work mode source for source or design inconsistencies, recording dated findings and limits.
 
 ## Other dated system findings
 
-
 ### Gameplay, interface and environment follow-ups
 
 - [Lantern Dock DEV135](LANTERN_DOCK_DEV135.md) — *Dated record.* Describes lantern dock decisions, constraints or engineering observations from its original development checkpoint.
-- **[Local Site Audit](LOCAL_SITE_AUDIT.md)** — **Reference.** Examines local site for source or design inconsistencies, recording dated findings and limits.
+- [Local Site Audit](LOCAL_SITE_AUDIT.md) — *Dated record.* Examines local site for source or design inconsistencies, recording dated findings and limits.
 - [Mechanics Audit V081](MECHANICS_AUDIT_V081.md) — *Dated record.* Reviews game-mechanic consistency at the historical v0.8.1 checkpoint.
 - [Night Tempo 20261020](NIGHT_TEMPO_20261020.md) — *Dated record.* Records nighttime enemy movement and attack-tempo scaling, including which timers remain unchanged.
 - [Older Gameplay Fixes Audit 20261009](OLDER_GAMEPLAY_FIXES_AUDIT_20261009.md) — *Dated record.* Examines older gameplay for source or design inconsistencies, recording dated findings and limits.
@@ -602,7 +614,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 
 - **[Sprite directory README](../assets/sprites/README.md)** — **Reference.** Sprite-manifest structure, asset conventions and procedural fallback expectations.
 - [Adaptive Resolution 20261020](ADAPTIVE_RESOLUTION_20261020.md) — *Dated record.* Describes adaptive resolution decisions, constraints or engineering observations from its original development checkpoint.
-- **[Amber Narration Implementation](AMBER_NARRATION_IMPLEMENTATION.md)** — **Reference.** Explains how amber narration was to be integrated, with its checkpoint-specific implementation evidence.
+- [Amber Narration Implementation](AMBER_NARRATION_IMPLEMENTATION.md) — *Dated record.* Explains how amber narration was to be integrated, with its checkpoint-specific implementation evidence.
 - [Approved Lips Staffs 20261020](APPROVED_LIPS_STAFFS_20261020.md) — *Dated record.* Describes approved lips staffs decisions, constraints or engineering observations from its original development checkpoint.
 - [Audit Fixes V070](AUDIT_FIXES_V070.md) — *Dated record.* Examines audit fixes v070 for source or design inconsistencies, recording dated findings and limits.
 - [Audit Integration Repairs DEV175](AUDIT_INTEGRATION_REPAIRS_DEV175.md) — *Dated record.* Examines audit integration repairs dev175 for source or design inconsistencies, recording dated findings and limits.
@@ -618,8 +630,8 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - [Item Equipment Integrity 20261010](ITEM_EQUIPMENT_INTEGRITY_20261010.md) — *Dated record.* Describes item equipment integrity decisions, constraints or engineering observations from its original development checkpoint.
 - [N1a Scene Reconciliation 20261024](N1A_SCENE_RECONCILIATION_20261024.md) — *Dated record.* Compares n1a scene with related source, feature decisions or branch changes.
 - [Next Update Reconciliation 20261018](NEXT_UPDATE_RECONCILIATION_20261018.md) — *Dated record.* Compares next update with related source, feature decisions or branch changes.
-- **[Playtest Audit](PLAYTEST_AUDIT.md)** — **Reference.** Examines playtest for source or design inconsistencies, recording dated findings and limits.
-- **[Proportion Implementation Checkpoint](PROPORTION_IMPLEMENTATION_CHECKPOINT.md)** — **Reference.** Explains how proportion was to be integrated, with its checkpoint-specific implementation evidence.
+- [Playtest Audit](PLAYTEST_AUDIT.md) — *Dated record.* Examines playtest for source or design inconsistencies, recording dated findings and limits.
+- [Proportion Implementation Checkpoint](PROPORTION_IMPLEMENTATION_CHECKPOINT.md) — *Dated record.* Explains how proportion was to be integrated, with its checkpoint-specific implementation evidence.
 - **[Quest Announcement Requirements](QUEST_ANNOUNCEMENT_REQUIREMENTS.md)** — **Reference.** Requirements for readable in-game quest, objective and discovery notifications.
 - [Quest Interiors V082](QUEST_INTERIORS_V082.md) — *Dated record.* Describes quest interiors decisions, constraints or engineering observations from its original development checkpoint.
 - [Rogue First Phone Acceptance 20261028](ROGUE_FIRST_PHONE_ACCEPTANCE_20261028.md) — *Dated record.* First Rogue phone playtest findings and remaining device-specific defects.

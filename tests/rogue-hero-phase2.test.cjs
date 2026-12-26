@@ -71,15 +71,15 @@ try {
   assert.equal(g.s.projectiles.length, 0, 'no projectile actor');
   const realHit = g.effects.find(e => e.type === 'hit');
   // Engagement legitimately scales the opponent to its fighting max HP.
-  // A real hit must reduce that MAX; pre-engagement HP is not comparable.
-  assert(enemies[0].hp < enemies[0].maxHp, JSON.stringify({
+  // The HP target changes immediately. The visible bar drains over time.
+  assert(g.targetHp(enemies[0]) < enemies[0].maxHp, JSON.stringify({
     reason: 'primary took real damage', before: originalHP[0], after: enemies[0].hp,
     landed: g.effects.find(e => e.type === 'rogueBellBasic')?.landed,
     hit: realHit, hero: { x: g.hero.x, y: g.hero.y, hp: g.hero.hp },
     enemy: { id: enemies[0].id, x: enemies[0].x, y: enemies[0].y,
       home: enemies[0].home, aggro: enemies[0].aggro, returning: enemies[0].returning },
   }));
-  assert.equal(enemies.slice(1).filter((e) => e.hp < e.maxHp).length, 2,
+  assert.equal(enemies.slice(1).filter((e) => g.targetHp(e) < e.maxHp).length, 2,
     'normal release contacts exactly two legal secondaries');
   const firstCue = g.effects.find(e => e.type === 'rogueBellBasic');
   assert.equal(firstCue.instrument, 'suspended-jingle-bell');
@@ -153,6 +153,7 @@ try {
   const survival = fresh().g;
   survival.hero.hp = 8;
   assert(survival.hitParty(survival.hero, 1000), 'first lethal hit lands');
+  survival.rollHp(survival.hero, 5);
   assert.equal(survival.hero.hp, 1, 'Endure at 1 HP');
   assert.equal(survival.hero.rogueEndureUsed, true);
   assert.equal(survival.hero.rogueEndureUntil, survival.s.time + 2);
@@ -169,6 +170,7 @@ try {
   survival.s.time += 2.1;
   const deathsBefore = survival.s.statistics.deaths;
   assert(survival.hitParty(survival.hero, 1000));
+  survival.rollHp(survival.hero, 5);
   assert.equal(survival.s.statistics.deaths, deathsBefore + 1, 'no endless retrigger');
   assert.equal(survival.hero.rogueEndureUsed, false, 'standard recovery starts a new life');
   assert.equal(survival.hero.rogueEndureUntil, undefined);
@@ -293,6 +295,7 @@ try {
   const unluckyCharmKills = unluckyCharm.s.statistics.kills;
   assert(unluckyCharm.cast(1, unluckyCharmFoe.id, false, null, true));
   assert.equal(unluckyCharm.s.party.length, 0);
+  unluckyCharm.rollHp(unluckyCharmFoe, 5, true);
   assert.equal(unluckyCharmFoe.hp, 0);
   assert.equal(unluckyCharm.s.statistics.kills, unluckyCharmKills + 1);
   assert.equal(unluckyCharm.s.rogueCharmRng, 1013904223);
@@ -500,7 +503,7 @@ try {
   assert(splash.cast(1, splashFoes[0].id, false, null, true));
   assert.equal(splash.s.party.length, 1, 'one primary admits at most one ally');
   assert.equal(splash.effects.filter((e) => e.type === 'rogueCharm').length, 1);
-  assert.equal(splashFoes.slice(1).filter((e) => e.hp < e.maxHp).length, 2,
+  assert.equal(splashFoes.slice(1).filter((e) => splash.targetHp(e) < e.maxHp).length, 2,
     'real splash damages other targets but never charms them');
   assert(splash.zone().enemies.includes(splashFoes[1]));
   assert(splash.zone().enemies.includes(splashFoes[2]));

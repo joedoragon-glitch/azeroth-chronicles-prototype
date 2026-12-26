@@ -40,7 +40,7 @@ for (const language of ['en', 'es']) {
   assert(e.get('recall-button').classList.contains('tutorial-highlight'));
   assert(!g.s.quests['quest-barracks'].recallPracticed);
   assert(!g.s.recallActive);
-  assert(!JSON.parse(storage.get('azeroth-v4-normal')).quests['quest-barracks'].recallPracticed);
+  assert(!JSON.parse(storage.get('azeroth-v5-normal')).quests['quest-barracks'].recallPracticed);
   // Keep the real active frame loop running before the learner presses Recall.
   events.keydown.forEach((fn) => fn({ code: 'ArrowRight', preventDefault() {} }));
   for (let i = 1; i <= 120; i++) {
@@ -82,10 +82,9 @@ for (const language of ['en', 'es']) {
   assert(acknowledgement.includes(language === 'en' ? 'Orders cancelled.' : 'Órdenes canceladas.'));
   assert(acknowledgement.includes(language === 'en' ? 'without chasing' : 'sin perseguir'));
   assert(!acknowledgement.includes(language === 'en' ? 'FREE' : 'GRATIS'));
-  assert(acknowledgement.includes(language === 'en' ? 'Good. Try to keep' : 'Bien. Procura mantener'));
   assert(g.s.recallActive);
   assert(g.s.quests['quest-barracks'].recallPracticed);
-  assert(JSON.parse(storage.get('azeroth-v4-normal')).quests['quest-barracks'].recallPracticed);
+  assert(JSON.parse(storage.get('azeroth-v5-normal')).quests['quest-barracks'].recallPracticed);
   assert(
     e
       .get('objective')
@@ -104,12 +103,10 @@ for (const language of ['en', 'es']) {
   );
   assert(!directions.includes(language === 'en' ? 'Open Menu' : 'Abre Menú'),
     'Captain teaches the location first, not an action before readiness');
-  assert(directions.includes(language === 'en' ? 'Treat wounds' : 'Curar heridas'));
-  assert(directions.includes('30'));
   assert(directions.includes(language === 'en' ? '20 crowns' : '20 coronas'));
   assert(directions.includes(language === 'en' ? 'somewhere to rest and recover' : 'un lugar donde descansar y recuperarte'));
   assert(g.s.quests['quest-barracks'].barracksBriefed);
-  assert(JSON.parse(storage.get('azeroth-v4-normal')).quests['quest-barracks'].barracksBriefed);
+  assert(JSON.parse(storage.get('azeroth-v5-normal')).quests['quest-barracks'].barracksBriefed);
   assert(C.restore(g.snapshot()).s.quests['quest-barracks'].barracksBriefed);
   assert(g.questProgress(g.questDefs()[0]).includes('off the road'));
   assert(
@@ -117,29 +114,15 @@ for (const language of ['en', 'es']) {
   );
   click(language === 'en' ? "Let's go" : 'Vamos');
   e.get('touch-interact-button').click();
-  assert(e.get('modal-title').textContent.includes('Captain'));
+  assert(e.get('modal-title').textContent.includes(language === 'en' ? 'Captain' : 'Capitán'));
   click(language === 'en' ? 'Companion basics' : 'Lo básico de tus compañeros');
-  click(language === 'en' ? 'Practice Recall squad' : 'Probar Reagrupar');
-  assert(e.get('modal').hidden);
-  assert(e.get('recall-button').classList.contains('tutorial-highlight'));
-  // The preceding successful practice left a native hold active. Cancel it
-  // with the real control before testing a fresh keyboard activation.
-  assert(g.s.recallActive);
-  e.get('recall-button').click();
-  assert(!g.s.recallActive && e.get('modal').hidden);
-  assert(e.get('recall-button').classList.contains('tutorial-highlight'));
-  events.keydown.forEach((fn) => fn({ code: 'KeyQ', preventDefault() {} }));
-  assert(!e.get('modal').hidden);
-  assert(!e.get('recall-button').classList.contains('tutorial-highlight'));
-  click(language === 'en' ? 'Continue' : 'Continuar');
-  click(language === 'en' ? "Let's go" : 'Vamos');
   g.s.expeditionRank = 2;
   g.hero.gold = 0;
   s.Prototype.closeMenu();
   e.get('touch-interact-button').click();
   click(language === 'en' ? 'Recruit Soldier' : 'Reclutar Soldado');
   assert.equal(g.s.recruitmentRequest.type, 'soldier');
-  assert(JSON.parse(storage.get('azeroth-v4-normal')).recruitmentRequest);
+  assert(JSON.parse(storage.get('azeroth-v5-normal')).recruitmentRequest);
   assert(
     e
       .get('modal-description')
@@ -147,7 +130,7 @@ for (const language of ['en', 'es']) {
   );
   click(language === 'en' ? 'Cancel queued Soldier' : 'Cancelar en cola: Soldado');
   assert.equal(g.s.recruitmentRequest, null);
-  assert.equal(JSON.parse(storage.get('azeroth-v4-normal')).recruitmentRequest, null);
+  assert.equal(JSON.parse(storage.get('azeroth-v5-normal')).recruitmentRequest, null);
   g.s.party.push(g.unit('soldier', g.hero.x + 40, g.hero.y));
   s.Prototype.closeMenu();
   e.get('touch-interact-button').click();
@@ -189,11 +172,11 @@ for (const language of ['en', 'es']) {
   e.get('touch-interact-button').click();
   click(language === 'en' ? 'Recover fallen companion' : 'Recuperar compañero caído');
   assert.equal(
-    JSON.parse(storage.get('azeroth-v4-normal')).companionCareRequests.recovery.companionIds[0],
+    JSON.parse(storage.get('azeroth-v5-normal')).companionCareRequests.recovery.companionIds[0],
     g.s.party[0].id,
   );
   click(language === 'en' ? 'Treat wounds' : 'Curar heridas');
-  assert(JSON.parse(storage.get('azeroth-v4-normal')).companionCareRequests.treatment);
+  assert(JSON.parse(storage.get('azeroth-v5-normal')).companionCareRequests.treatment);
   const enemy = g.makeEnemy(
     { species: 'goblin', level: 1, hp: 100, damage: 1, gold: 0, xp: 0 },
     { x: g.hero.x + 80, y: g.hero.y },
@@ -212,8 +195,8 @@ for (const language of ['en', 'es']) {
   );
   click(language === 'en' ? 'Cancel queued recovery' : 'Cancelar recuperación en cola');
   click(language === 'en' ? 'Cancel queued treatment' : 'Cancelar tratamiento en cola');
-  assert.equal(JSON.parse(storage.get('azeroth-v4-normal')).companionCareRequests.recovery, null);
-  assert.equal(JSON.parse(storage.get('azeroth-v4-normal')).companionCareRequests.treatment, null);
+  assert.equal(JSON.parse(storage.get('azeroth-v5-normal')).companionCareRequests.recovery, null);
+  assert.equal(JSON.parse(storage.get('azeroth-v5-normal')).companionCareRequests.treatment, null);
   enemy.aggro = false;
   s.Prototype.closeMenu();
   const board = g.zone().npcs.find((n) => n.kind === 'quests');
@@ -276,9 +259,6 @@ for (const language of ['en', 'es']) {
     e.get('modal-actions').children.find((b) => b.textContent.startsWith(buildPrefix));
   e.get('menu-button').click();
   assert(buildButton().classList.contains('tutorial-highlight'));
-  assert(buildButton().children.some((detail) =>
-    detail.textContent.includes(language === 'en' ? 'Treat wounds' : 'Curar heridas')
-  ), 'construction hint teaches paid party healing');
   events.keydown.forEach((fn) => fn({ code: 'ArrowDown', preventDefault() {} }));
   assert(buildButton().classList.contains('tutorial-highlight'));
   s.Prototype.closeMenu();

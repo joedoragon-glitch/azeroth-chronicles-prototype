@@ -38,11 +38,11 @@ try {
     assert.equal(g.s.party.length, 0, 'Charm-first Rogue starts without hired allies');
     assert.equal(g.hero.skills[0], 1);
     Native.attachCampaign(g, Critical, Levels, World, { enabled: true });
-    assert.equal(g._criticalPartyNative.criticalLevels().rogue, 2);
+    assert.equal(g._criticalPartyNative.criticalLevels().rogue, Levels.DEFAULT_LEVELS.rogue);
     assert.doesNotThrow(() => Campaign.validate(g.snapshot()));
     const restored = Campaign.restore(g.snapshot(), () => 0.9);
     assert.equal(restored.hero.class, 'rogue');
-    assert.equal(restored.s.version, 4, 'no new save schema');
+    assert.equal(restored.s.version, 5, 'no new save schema');
     assert.equal(JSON.stringify(g.snapshot()).includes('rogueCriticalLevels'), false);
   }
 
@@ -52,7 +52,7 @@ try {
   assert(g.talentProfile()?.power > 0);
   g.hero.talentPoints++;
   assert.doesNotThrow(() => Campaign.validate(g.snapshot()));
-  // Succession class roster and v4 save validation now recognize the fourth class.
+  // Succession class roster and v5 save validation now recognize the fourth class.
   const s = new Campaign('normal', 'paladin', () => 0.9, { succession: true });
   assert.equal(Object.keys(Campaign.classes).length, 4);
   assert.equal(s.s.challenge.succession, true);
@@ -62,8 +62,8 @@ try {
   assert.match(app, /Campaign\.enableRoguePlaytest\(\);/);
   assert(!/roguePlaytestEnabled|roguePlaytest=1/.test(app),
     'Rogue must appear in the ordinary public game without an opt-in URL');
-  assert.match(app, /automatic basic hits may Charm surviving eligible monsters/,
-    'New Game should explain Charm-first labor before play');
+  assert.match(app, /eligible monsters may become Charmed allies before her automatic strikes deal damage/,
+    'New Game should explain when an automatic attack can Charm');
   assert(app.indexOf('Campaign.enableRoguePlaytest()') < app.indexOf('let loaded ='),
     'preview registry must be ready before loading a Rogue save');
   assert(app.includes('rogueJingleIconSvg') &&
@@ -74,7 +74,7 @@ try {
     'Skill 5 placed music station must appear in real skill controls');
   assert(!/rogueCriticalMenu|rogueCriticalLevels/.test(app),
     'playable class does not turn developer critical intensity into a player setting');
-  console.log('PASS Rogue quiet public admission: normal URL, four classes, controls, v4 save, growth, Succession isolation');
+  console.log('PASS Rogue quiet public admission: normal URL, four classes, controls, v5 save, growth, Succession isolation');
 } finally {
   delete Campaign.classes.rogue;
   delete Campaign.talentProfiles.rogue;

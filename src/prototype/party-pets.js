@@ -304,9 +304,10 @@
         const tier = this.companionMasteryTier(u),
           healMastery = 1 + tier * R.balance.companions.mastery.nativeDamagePerTier,
           wardMastery = Math.min(0.75, (def.ward || 0) + tier * 0.005);
+        const care = def.allyHeal ? { cast: {}, source: u.id } : null;
         if (u.hp > 0 && def.heal) {
           const restored = this.healHp(u, this.outgoingHeal(u, this.petCriticalConsequence(criticalReceipt, u.maxHp * def.heal * healMastery, 'healAmount')));
-          if (restored > 0) this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' });
+          if (restored > 0) this.event('heal', { x: u.x, y: u.y, target: u.id, resource: 'health' }, care);
         }
         if (def.allyHeal) {
           // Account for remaining shared Heal before choosing an instant
@@ -327,7 +328,7 @@
               fromY: u.y,
               target: ally === this.hero ? 'hero' : ally.id,
               resource: 'health',
-            });
+            }, care);
           }
         }
         if (u.hp > 0 && def.ward) {

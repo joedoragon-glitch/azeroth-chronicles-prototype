@@ -289,7 +289,9 @@
           : '';
       openMenu(
         current.name,
-        'Rest here to heal you and living companions.\nSets your death recovery point. Both refuges share a 90s cooldown.\nFallen companions: Captain or Barracks.',
+        getLanguage() === 'es'
+          ? 'Descansa aquí para recuperar tu salud y la de tus compañeros vivos. Si mueres, volverás aquí. Ambos refugios comparten una espera de 90 segundos.\nPuedes recuperar a los caídos con el capitán o en el cuartel.'
+          : 'Rest here to heal you and living companions.\nSets your death recovery point. Both refuges share a 90s cooldown.\nFallen companions: Captain or Barracks.',
         [
           action(
             'Rest now',
@@ -896,7 +898,11 @@
       openMenu(
         'Using skills',
         {
-          summary: isPhone() ? 'Basic attacks are automatic. Tap the lower bar for normal skills and the upper bar for charged skills. Preparation finishes automatically.' :
+          summary: getGame().s.mode === 'developer'
+            ? (getLanguage() === 'es'
+                ? 'Pulsa Ataque básico para cada golpe. Las habilidades normales están abajo y las cargadas arriba.'
+                : 'Press Basic attack for each strike. Normal skills are below and charged skills above.')
+            : isPhone() ? 'Basic attacks are automatic. Tap the lower bar for normal skills and the upper bar for charged skills. Preparation finishes automatically.' :
             'Click below for normal skills or above for charged skills. Hover for details. Click the description to open the Skill journal. You can also tap a skill key for normal or hold and release it for charged.',
           sections: [
             {
@@ -1081,10 +1087,18 @@
             () => combatConditions(() => skillBook(back)),
             'Slow, Dizzy, Silence, interruption and protection',
           ),
-          action('Companion combat skills', () => companionSkills(() => skillBook(back))),
+          ...companionReference(game, () => skillBook(back)),
         ],
         back,
       );
+    }
+    function companyTroops(g) {
+      return new Set(g.activeLivingParty().filter(u => !u.charmOrigin).map(u => u.type));
+    }
+    function companionReference(g, back) {
+      const troops = companyTroops(g);
+      return troops.has('archer') || troops.has('soldier')
+        ? [action('Companion combat skills', () => companionSkills(back))] : [];
     }
     function companionSkills(back) {
       const g = getGame(), es = getLanguage() === 'es';
@@ -1093,24 +1107,30 @@
       const rank = (es ? 'Expedición ' : 'Expedition ') + v.expeditionRank + ' · ';
       const time = skill => ' · ' + skill.cooldown + ' s';
       const power = x => Math.round(x * 100) + '%';
-      const locked = ready ? '' : es ? ' · Bloqueada' : ' · Locked';
+      const troops = companyTroops(g);
+      const veteran = g.s.expeditionRank >= v.expeditionRank;
       openMenu('Companion combat skills', {
         sections: [
           { title: es ? 'En combate' : 'In combat', text: es ? 'Tus compañeros usan estas habilidades por su cuenta. El daño se compara con un ataque básico.'
           : 'Companions use these skills automatically. Damage is relative to one basic attack.' },
-          { title: (es ? 'Soldado · Golpe potente' : 'Soldier · Power Strike') + time(first),
+          troops.has('soldier') && { title: (es ? 'Soldado · Golpe potente' : 'Soldier · Power Strike') + time(first),
             text: (es ? 'Un golpe cuerpo a cuerpo de ' : 'One melee hit for ') + power(first.multiplier) +
-              '. ' + rank + (es ? 'Si acierta, reduce el daño recibido un ' : 'On hit, reduces incoming damage by ') +
-              power(v.soldierWard) + (es ? ' durante ' : ' for ') + v.soldierWardSeconds + ' s.' },
-          { title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
+              '.' + (veteran ? ' ' + rank + (es ? 'Si acierta, reduce el daño recibido un ' : 'On hit, reduces incoming damage by ') +
+              power(v.soldierWard) + (es ? ' durante ' : ' for ') + v.soldierWardSeconds + ' s.' : '') },
+          troops.has('soldier') && { title: es ? 'Soldado · Guardia' : 'Soldier · Guard',
+            text: es ? 'Cuando le queda la mitad de la salud o menos, se vuelve inmune durante 2,5 s. Puede hacerlo cada 14 s.'
+              : 'At half health or less, the Soldier becomes immune for 2.5 seconds, once every 14 seconds.' },
+          troops.has('archer') && { title: (es ? 'Ranger · Disparo triple' : 'Ranger · Triple Shot') + time(first),
             text: (es ? 'Tres flechas al mismo objetivo, 100% cada una. ' : 'Three arrows at one target, 100% each. ') +
-              rank + (es ? 'A menos de ' : 'Within ') + v.coveringRange +
-              (es ? ' unidades, la primera flecha ralentiza al acertar durante ' : ' units, the first arrow slows on hit for ') + v.coveringSlow + ' s.' },
-          { title: (es ? 'Soldado · Tajo sagrado' : 'Soldier · Holy Cleave') + time(second) + locked,
+              (veteran ? rank + (es ? 'A menos de ' : 'Within ') + v.coveringRange +
+              (es ? ' unidades, la primera flecha ralentiza al acertar durante ' : ' units, the first arrow slows on hit for ') + v.coveringSlow + ' s.' : '') },
+          troops.has('archer') && { title: es ? 'Ranger · Curación' : 'Ranger · Heal',
+            text: es ? 'Cura por su cuenta a un miembro herido del grupo.' : 'Automatically heals a wounded party member.' },
+          ready && troops.has('soldier') && { title: (es ? 'Soldado · Tajo sagrado' : 'Soldier · Holy Cleave') + time(second),
             text: power(second.soldier.multiplier) + (es ? ' a cada enemigo en un cono frontal.' : ' to each enemy in a forward cone.') },
-          { title: (es ? 'Ranger · Descarga perforante' : 'Ranger · Piercing Volley') + time(second) + locked,
+          ready && troops.has('archer') && { title: (es ? 'Ranger · Descarga perforante' : 'Ranger · Piercing Volley') + time(second),
             text: power(second.archer.multiplier) + (es ? ' por impacto contra enemigos en línea.' : ' per hit against enemies in a line.') },
-        ],
+        ].filter(Boolean),
         note: ready ? '' : es ? 'Aprende tu segunda habilidad para desbloquear las de tus compañeros.'
           : 'Learn your second skill to unlock theirs.',
       }, [], back, { view: 'field-reference' });
@@ -3243,7 +3263,6 @@
       // A non-Charmed pet must not masquerade as Rogue's first lawful Charm.
       const showPracticed = practiced && (!rogue || charmReady);
       const guided = game.guidedTownTourActive();
-      const visit = game.tutorialTownVisit();
       const es = getLanguage() === 'es';
       const say = (en, spanish) => es ? spanish : en;
       const welcome = say(
@@ -3272,13 +3291,9 @@
         'What happened to your companion? You can recover a fallen ally here, or find another one out there.',
         '¿Qué le pasó a tu compañero? Aquí puedes recuperar a un aliado caído, o puedes buscarte otro ahí fuera.',
       );
-      const acknowledgement = say(
-        'Good. Try to keep your company together out there.',
-        'Bien. Procura mantener unida a tu compañía ahí fuera.',
-      );
       const recallFeedback = say(
-        'Orders cancelled. Companions stay close and defend without chasing for up to five seconds. Press Recall again to cancel early; the button shows when it is active.',
-        'Órdenes canceladas. Tus compañeros se mantienen cerca y se defienden sin perseguir durante un máximo de cinco segundos. Pulsa Reagrupar otra vez para cancelar antes; el botón muestra cuándo está activo.',
+        'Orders cancelled. Your companions fall back to you. For up to five seconds they can fight off nearby enemies without chasing them. Use that time to retreat.',
+        'Órdenes canceladas. Tus compañeros vuelven a tu lado. Durante un máximo de cinco segundos se defienden sin perseguir a los enemigos. Aprovecha ese tiempo para retirarte.',
       );
       const tourExplanation = say(
         'Before you venture any farther, you should get to know Millhaven. Pay a visit to the Quest Board, the Supplies and the Refuge. You’ll probably find yourself coming back to them quite often.',
@@ -3290,8 +3305,7 @@
       // native skill forms, never after an early Recall or a legacy skip.
       if (step === 'return-captain') game.s.discovered['npe:v1:recallBriefed'] = true;
       const description = showPracticed
-        ? [recalledNow || !guided ? acknowledgement : '', recalledNow || !guided ? recallFeedback : '',
-            guided && visit ? tourExplanation : ''].filter(Boolean).join('\n\n') || acknowledgement
+        ? recalledNow || !guided ? recallFeedback : tourExplanation
         : rogue && !charmReady
           ? charmOwned ? rogueRecovery : rogueWelcome
           : fieldPractice
@@ -3309,7 +3323,10 @@
             ? [
                 action('Continue', () => {
                   if (getGame().hasAnyBarracks()) closeMenu();
-                  else if (guided && getGame().tutorialTownVisit()) closeMenu();
+                  else if (guided && getGame().tutorialTownVisit()) {
+                    if (recalledNow) companionBasics(back);
+                    else closeMenu();
+                  }
                   else {
                     getGame().briefBarracks();
                     barracksBasics(back);
@@ -3317,15 +3334,13 @@
                 }),
               ]
             : []),
-          ...(guided ? [action(say('Captain services', 'Servicios del capitán'), () => townRecruitmentMenu(back))] : []),
-          ...captainExtras(() => companionBasics(back)),
           ...(game.captainRecoveryAssistanceAvailable()
             ? [captainAssistanceAction(back)]
+            : showPracticed ? []
             : fieldPractice
-            ? [action(say('Warm up outside town', 'Calentar fuera del pueblo'), closeMenu),
-               action('Practice Recall squad', () => practiceRecall(() => companionBasics(back, true)))]
+            ? [action(say('Warm up outside town', 'Calentar fuera del pueblo'), closeMenu, '', false, true)]
             : canPractice
-            ? [action('Practice Recall squad', () => practiceRecall(() => companionBasics(back, true)))]
+            ? [action('Practice Recall squad', () => practiceRecall(() => companionBasics(back, true)), '', false, true)]
             : [action(
                 rogue
                   ? charmOwned ? 'Recover or Charm a companion' : 'Find your first companion'
@@ -3337,6 +3352,8 @@
                     : 'Leave town and try to charm a monster.'
                   : 'Recall needs a living active companion.',
               )]),
+          ...(guided ? [action(say('Captain services', 'Servicios del capitán'), () => townRecruitmentMenu(back))] : []),
+          ...captainExtras(() => companionBasics(back)),
         ],
         back,
       );
@@ -3349,7 +3366,7 @@
           : `You’ll need somewhere to rest and recover when you’re far from town. I’ve got some camp gear to spare. Take it, and your first Barracks won’t cost you a crown. You can build more wherever you need them. Each one costs ${price} crowns.`;
       if (g.guidedBarracksSite()) {
         const site = g.questDestination('quest-barracks');
-        return openMenu('Meet your company', offer + '\n\n' +
+        return openMenu(es ? 'Tu primer cuartel' : 'Your first Barracks', offer + '\n\n' +
           (es ? 'Cruza el arroyo. Hay un claro en la curva, antes del puente de piedra.'
               : 'Cross the creek. There’s a clearing at the bend before the stone bridge.'),
           [action(es ? 'Ver ruta a la curva' : 'Show route to the bend',
@@ -3357,20 +3374,20 @@
            action(es ? 'Ir por mi cuenta' : 'Go on my own', closeMenu)], back);
       }
       openMenu(
-        'Meet your company',
+        es ? 'Tu primer cuartel' : 'Your first Barracks',
         offer + '\n\n' + (es
-          ? 'Sal del pueblo. Busca terreno despejado y seguro fuera del camino. Curar heridas cuesta 30 coronas.'
-          : 'Leave town. Find clear, safe ground off the road. Treat wounds costs 30 crowns.'),
+          ? 'Sal del pueblo. Busca terreno despejado y seguro fuera del camino.'
+          : 'Leave town. Find clear, safe ground off the road.'),
         [action("Let's go", closeMenu)],
         back,
       );
     }
     function captainExtras(back) {
       const g = getGame(), es = getLanguage() === 'es';
-      const items = [action('Companion combat skills', () => companionSkills(back))];
+      const items = companionReference(g, back);
       if (g.hero.level >= 2)
         items.push(action('Talents', () => talents(back), '', false, !!g.s.discovered['npe:v1:talentPending']));
-      if (g.definition().id === 'vale' && !g.tutorialSkipped() &&
+      if (g.zoneId === 'vale' && !g.tutorialSkipped() &&
           ['quest-barracks', 'quest-tutorial-board', 'quest-tutorial-gather'].some(id => !g.s.quests[id]?.paid)) {
         const label = es ? 'Omitir tutorial' : 'Skip tutorial';
         items.push(action(label, () => openMenu(label,
@@ -3390,10 +3407,10 @@
           getGame().definition().town + ' Captain',
           'Rogues do not hire Soldiers or Rangers. Charm eligible monsters in battle. The Captain can treat party wounds for 30 crowns or recover fallen companions.',
           [
-            ...captainExtras(reopen),
             ...otherRecruitmentCancellation(null, reopen),
             careChoice('recovery', null, reopen),
             careChoice('treatment', null, reopen),
+            ...captainExtras(reopen),
           ],
           back,
         );
@@ -3403,8 +3420,7 @@
         (getGame().s.expeditionRank || 1) < 2 || getGame().rosterCount() >= 3;
       const actions = [
         ...(getGame().captainRecoveryAssistanceAvailable() ? [captainAssistanceAction(back)] : []),
-        ...captainExtras(reopen),
-        ...(!getGame().tutorialSkipped() ? [action('Companion basics', () => companionBasics(reopen), 'Roles and Recall.')] : []),
+        ...(getGame().zoneId === 'vale' && !getGame().tutorialSkipped() ? [action('Companion basics', () => companionBasics(reopen), 'Roles and Recall.')] : []),
         ...((getGame().s.expeditionRank || 1) < 2
           ? [
               action(
@@ -3433,6 +3449,7 @@
           .map(([type, label]) => recruitmentChoice(type, label, null, reopen)),
         careChoice('recovery', null, reopen),
         careChoice('treatment', null, reopen),
+        ...captainExtras(reopen),
       ];
       openMenu(
         getGame().definition().town + ' Captain',
@@ -3445,6 +3462,7 @@
     function partyMenu(back = closeMenu) {
       const g = getGame(),
         tutorial = g.s.quests['quest-barracks'];
+      if (g.zoneId !== 'vale') return townRecruitmentMenu(back);
       // After the last town stop, go straight to the Captain's assignment.
       if (g.guidedTownTourActive() && g.tutorialStage() === 'brief-barracks') {
         g.briefBarracks();
@@ -3628,6 +3646,8 @@
             q.name,
             () => {
               const destination = getGame().questDestination(q.id);
+              const meeting = q.target === 'thorn' && destination?.thornReport &&
+                game.s.discovered['npe:v1:observerIntro'] && !game.tutorialSkipped();
               openMenu(
                 q.name,
                 [briefing, freed ? null : objective, progress]
@@ -3635,8 +3655,9 @@
                 [
                   action(getLanguage() === 'es' ? 'Ver en el mapa' : 'Show on map',
                     () => showMap(returnHere, q.id), '', !destination),
-                  action('Track quest', () => storyNavigate(destination, q.name, q.id), '', !destination),
-                  action('Navigate', () => storyNavigate(destination, q.name), '', !destination),
+                  action('Track quest', () => storyNavigate(destination, q.name, q.id),
+                    meeting ? translate(destination.name) : '', !destination, !!meeting),
+                  ...(meeting ? [] : [action('Navigate', () => storyNavigate(destination, q.name), '', !destination)]),
                 ],
                 returnHere,
                 { view: 'quest-detail', layout: 'choices' },
@@ -3715,7 +3736,7 @@
         back,
       );
     }
-    function quests(atBoard, back = closeMenu, completed = false, sideQuests = false, browse = false) {
+    function quests(atBoard, back = closeMenu, completed = false, sideQuests = false, browse = false, introduction = false) {
       const activeSuffix = getLanguage() === 'es' ? ' · ACTIVA' : ' · ACTIVE';
       if (!completed && !sideQuests) {
         const returnHere = () => quests(atBoard, back, false, false, browse);
@@ -3726,11 +3747,21 @@
             guided = !browse && g.s.discovered['npe:v1:guidedSequence'] && !g.tutorialSkipped() &&
               g.zoneId === 'vale' && !g.peace && tutorials.some(q => ['barracks', 'tutorial-board'].includes(q.kind)),
             cellar = guided && atBoard && tutorials.some(q => q.kind === 'tutorial-board');
+          const observer = introduction && g.s.discovered['npe:v1:observerIntro'];
+          const stores = g.s.quests['quest-2'];
+          const featureStores = introduction && stores?.active && !stores.paid && !stores.closedByPeace;
+          if (observer) {
+            const teacher = objectives.find(row => row.label === 'A Teacher Taken');
+            if (teacher) teacher.tutorialHighlight = true;
+          }
+          const intro = introduction ? (es
+            ? 'Historia principal · Mira y Borin' + (observer ? '\nEl observador del camino occidental sigue el rastro de Thornfang. Pregúntale por Mira.' : '')
+            : 'Main Story · Mira and Borin' + (observer ? '\nThe Western road observer keeps track of Thornfang. Ask him about Mira.' : '')) : '';
           openMenu(
             atBoard ? 'Quest board' : 'Quest journal',
-            guided || atBoard ? '' : summary,
+            intro || (guided || atBoard ? '' : summary),
             [
-              ...tutorials.map((tutorial) =>
+              ...tutorials.filter(q => !cellar || q.kind === 'tutorial-board').map((tutorial) =>
                 action(
                   tutorial.name + activeSuffix,
                   () => {
@@ -3750,11 +3781,16 @@
                     ? es ? 'Lee el encargo y localiza las bodegas en el mapa.'
                          : 'Read the notice and find the Cellars on your map.'
                     : g.questProgress(tutorial),
+                  false, cellar && tutorial.kind === 'tutorial-board',
                 ),
               ),
-              ...(guided ? [action(es ? 'Ver todas las misiones' : 'Browse all quests',
+              ...(cellar ? [] : guided ? [action(es ? 'Ver todas las misiones' : 'Browse all quests',
                 () => quests(atBoard, returnHere, false, false, true))] : [
                 ...objectives,
+                ...(featureStores ? [action('Stolen Stores',
+                  () => storyNavigate(g.questDestination('quest-2'), 'Stolen Stores', 'quest-2'),
+                  es ? 'Misión secundaria · Recupera dos alijos del tesoro del capitán Scornfang.'
+                     : 'Side quest · Recover two caches from Captain Scornfang’s Treasury.')] : []),
                 action(
                   'Side Quests',
                   () => quests(atBoard, returnHere, false, true),
@@ -3793,7 +3829,7 @@
         [
           ...local.map((q) =>
             action(
-              q.name + (completed ? ' · Complete' : activeSuffix),
+              translate(q.name) + (completed ? '' : activeSuffix),
               () => {
                 const destination = getGame().questDestination(q.id);
                 if (destination) storyNavigate(destination, q.name, q.id);
@@ -3804,7 +3840,10 @@
                       : 'No destination is currently available. ' + q.objective,
                   );
               },
-              (questStory(q) ? questStory(q) + '\n' : '') + q.objective +
+              completed ? (game.s.quests[q.id]?.closedByPeace ? translate(game.questProgress(q))
+                : q.tutorial ? 'Tutorial'
+                : q.gold + (getLanguage() === 'es' ? ' coronas · ' : ' crowns · ') + q.xp + ' XP')
+              : (questStory(q) ? questStory(q) + '\n' : '') + q.objective +
                 ' · ' +
                 (q.tutorial ? 'Tutorial' : q.gold + ' crowns / ' + q.xp + ' XP') +
                 ' · ' +

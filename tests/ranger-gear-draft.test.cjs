@@ -428,8 +428,7 @@ for(const [heroHp,allyHp,patient] of [[.2,.1,'hero'],[.45,.2,'ally'],[.65,.45,'h
   assert.ok(reload.spend(3000));
   assert.equal(reload.hero.rangerRefundDue,0);
   assert.equal(Campaign.restore(reload.snapshot()).hero.gold,1e9-460);
-  const imported=Campaign.migrate({version:2,player:{heroClass:'ranger',gold:321}});
-  assert.equal(Campaign.restore(imported.snapshot()).hero.gold,321);
+  assert.throws(()=>Campaign.restore({version:2,player:{heroClass:'ranger',gold:321}}),/Unsupported/);
   const storageApi=require('../src/prototype/persistence.js');
   const db=new Map([[storageApi.saveKey('normal'),JSON.stringify(old)]]);
   const storage={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)};

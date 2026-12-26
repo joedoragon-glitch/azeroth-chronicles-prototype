@@ -1793,7 +1793,12 @@
           this._wards?.delete(u);
           this.tacticalClearScatter(u);
           // A fallen Rogue Charm frees its field slot, not its ownership.
-          if (u !== this.hero) this.reserveFallenRogueCharm(u);
+          if (u !== this.hero) {
+            // Report the actual end of the HP roll, never a forecast of death.
+            if (this.s.party.includes(u))
+              this.effects.push({ type: 'companionDeath', source: u.id, audioOnly: true });
+            this.reserveFallenRogueCharm(u);
+          }
           if (u === this.hero)
             this.die(cause);
         }

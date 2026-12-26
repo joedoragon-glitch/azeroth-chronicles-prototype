@@ -120,4 +120,4 @@ assert.equal(rogue.skillCooldown(1, true), Campaign.rules.rogueHeroFoundation.ch
 assert.doesNotThrow(() => Campaign.validate(rogue.snapshot()));
 assert.equal(Campaign.restore(rogue.snapshot(), () => 0.9).hero.class, 'rogue');
 assert.equal(classes['fifth-fixture'], undefined, 'no fifth hero was activated');
-console.log('PASS fifth-class dormant foundation, class admission, Rogue and v4 regression');
+console.log('PASS fifth-class dormant foundation, class admission, Rogue and v5 regression');

@@ -21,7 +21,7 @@ for (const language of ['en', 'es']) {
       partyHp = g.s.party[0].hp,
       cooldown = g.s.restCooldown;
     e.get('touch-interact-button').click();
-    assert.equal(e.get('modal-title').textContent, site.name);
+    assert.equal(e.get('modal-title').textContent, id === 'rest' ? t(site.name, 'Refugio de Millhaven') : site.name);
     assert(e.get('modal-description').textContent.split(/\s+/).length < 45);
     assert(e.get('modal-description').textContent.includes('90'));
     assert.equal(g.hero.hp, hp);
@@ -35,7 +35,7 @@ for (const language of ['en', 'es']) {
     assert.equal(g.s.restCooldown, cooldown);
     assert.equal(g.hero.hp, hp);
     assert(g.s.discovered['vale:refuge-help:' + id]);
-    assert(JSON.parse(storage.get('azeroth-v4-normal')).discovered['vale:refuge-help:' + id]);
+    assert(JSON.parse(storage.get('azeroth-v5-normal')).discovered['vale:refuge-help:' + id]);
     assert(C.restore(g.snapshot()).s.discovered['vale:refuge-help:' + id]);
     if (id === 'rest') {
       e.get('touch-interact-button').click();

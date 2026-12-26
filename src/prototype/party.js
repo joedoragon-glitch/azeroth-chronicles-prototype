@@ -3421,11 +3421,11 @@
       }
       briefCompanions() {
         const tutorial = this.s.quests['quest-barracks'];
-        if (tutorial && !tutorial.paid) tutorial.captainBriefed = true;
+        if (this.zoneId === 'vale' && tutorial && !tutorial.paid) tutorial.captainBriefed = true;
       }
       briefBarracks() {
         const tutorial = this.s.quests['quest-barracks'];
-        if (tutorial && !tutorial.paid && tutorial.recallPracticed) tutorial.barracksBriefed = true;
+        if (this.zoneId === 'vale' && tutorial && !tutorial.paid && tutorial.recallPracticed) tutorial.barracksBriefed = true;
       }
       recruit(type) {
         const reason = this.companionRecruitmentReason(type);
@@ -4010,7 +4010,7 @@
         // button/key a second time cancels; no combat event can cancel it.
         if (this.s.recallActive) return this.endRecall('manual');
         const tutorial = this.s.quests['quest-barracks'];
-        if (tutorial && !tutorial.paid && this.activeLivingParty().length)
+        if (this.zoneId === 'vale' && tutorial && !tutorial.paid && this.activeLivingParty().length)
           tutorial.recallPracticed = true;
         this.cancelRangerHealRequest();
         const gathering = this.activeLivingParty().filter((u) => this.gatheringUnit(u));

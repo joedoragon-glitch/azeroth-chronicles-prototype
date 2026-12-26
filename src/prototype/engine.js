@@ -128,7 +128,7 @@
         };
       }
       this.s = {
-        version: 4,
+        version: 5,
         mode,
         phase: 'adventure',
         clock: 0,
@@ -272,7 +272,8 @@
           unit.y = 1170;
         });
       }
-      this.zone();
+      // Restoration installs validated zones immediately. Avoid building a disposable starting map.
+      if (!options.deferZone) this.zone();
     }
     get hero() {
       return this.s.hero;
@@ -657,7 +658,7 @@
         ? this.enemyRangedPatients(e, allyReady, areaReady)
         : { targets: this.enemyLeaderPatients(e, allyReady, selfReady, leaderRecovery), area: false };
       if (!targets.length) return false;
-      const multiplier = this.enemyHealMultiplier(e);
+      const multiplier = this.enemyHealMultiplier(e), audio = { cast: {} };
       let healed = 0,
         criticalReceipt = null,
         allyTreated = false,
@@ -724,7 +725,7 @@
           boss: e.type === 'boss',
           captain: !!(e.captain || e.roomCaptain),
           captainProfile: e.captainProfile,
-        });
+        }, audio);
       }
       if (!healed) return false;
       if (this.hero.class === 'ranger') this.noticeHawkHeal(e, targets.some(u => u.aggro));
@@ -895,12 +896,15 @@
       h.seconds = Math.max(0, h.seconds - step);
       if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e[key];
     }
-    event(type, data = {}) {
+    event(type, data = {}, audio = null) {
       if (type === 'companionSkill' && this.s.mode === 'developer')
         this.developerCompanionLabelLastMove(data.source, data.skill);
       this.s.statistics.events.push({ time: Math.round(this.s.time), type, ...data });
       if (this.s.statistics.events.length > 400) this.s.statistics.events.shift();
-      this.effects.push({ type, ...data });
+      const receipt = { type, ...data };
+      // Presentation-only identity. Never include it in statistics or saves.
+      if (audio) Object.defineProperty(receipt, 'audio', { value: audio });
+      this.effects.push(receipt);
     }
 
     say(text) {
@@ -1353,7 +1357,7 @@
         if (this.definition().id !== 'vale')
           return z.npcs.find((n) => n.kind === 'transport') || null;
         if (!state.boardOpened)
-          return z.npcs.find((n) => n.kind === 'quests') || null;
+          return this.firstBarracksVisit() || z.npcs.find((n) => n.kind === 'quests') || null;
         return z.npcs.find((n) => n.sideDungeon && n.family === 'side-vale-cellars') || null;
       }
       if (q.kind === 'tutorial-gather') {
@@ -1364,15 +1368,13 @@
         return z.buildings.find((b) => b.kind === 'barracks' && b.progress >= 4) || null;
       }
       if (q.kind === 'barracks') {
+        if (this.zoneId !== 'vale') return z.npcs.find(n => this.isDungeon() ? n.kind === 'exit' :
+          n.kind === 'transport' && n.direction === -1) || null;
         // Construction already underway supersedes tutorial dialogue,
         // even if the player built independently before visiting the Captain.
         if (this.hasAnyBarracks())
           return nearest(z.buildings.filter((b) => b.kind === 'barracks' && b.progress < 4)) || null;
-        if (this.guidedBarracksSite()) {
-          if (this.zoneId === 'vale') return firstCompanyBend;
-          return z.npcs.find(n => this.isDungeon() ? n.kind === 'exit' :
-            n.kind === 'transport' && n.direction === -1) || null;
-        }
+        if (this.guidedBarracksSite()) return firstCompanyBend;
         const visit = this.tutorialTownVisit();
         if (visit) {
           const target = z.npcs.find(n => visit === 'board' ? n.kind === 'quests' && n.id === 'board'
@@ -1475,9 +1477,10 @@
       if (p?.closedByPeace) return 'Resolved by peace';
       if (p?.done) return 'Complete';
       if (q.kind === 'tutorial-board') {
+        if (this.firstBarracksVisit()) return 'Visit your new Barracks.';
         if (!p?.boardOpened) return 'Find The Cellar Codex on the Quest Board in Millhaven.';
         if (!p.mapOpened) return 'Open The Cellar Codex and choose Show on map.';
-        if (!p.navigationUsed) return 'Choose Navigate or Track quest to see the route to the Cellars. Follow it on foot.';
+        if (!p.navigationUsed) return 'Choose Track quest to see the route to the Cellars. Follow it on foot.';
         return 'Explore Old Orchard Cellars and study The Art of Misdirection.';
       }
       if (q.kind === 'tutorial-gather') {
@@ -1493,7 +1496,9 @@
           case 'charm':
             return this.s.party.some((u) => this.isCharmedCompanion(u))
               ? 'Recover a fallen Charmed companion or Charm another eligible monster before practicing Recall.'
-              : 'Charm an eligible monster with Rogue automatic attacks; the Rogue begins without companions.';
+              : this.s.mode === 'developer'
+                ? 'Use Basic attack to Charm an eligible wild monster.'
+                : 'Charm an eligible monster with Rogue automatic attacks; the Rogue begins without companions.';
           case 'practice-normal':
             return 'Use the first skill on the lower bar against a monster.';
           case 'practice-charged':
@@ -3146,6 +3151,11 @@
 
     // Only the Captain's guided first placement owns this location. Leave
     // independent construction, existing foundations and skipped lessons alone.
+    firstBarracksVisit() {
+      if (this.zoneId !== 'vale' || !this.s.discovered['npe:v1:visitBase'] || this.tutorialSkipped() ||
+          this.s.quests['quest-tutorial-board']?.boardOpened) return null;
+      return this.zone().buildings.find(b => b.kind === 'barracks' && b.progress >= 4) || null;
+    }
     guidedBarracksSite() {
       const q = this.s.quests['quest-barracks'];
       return this.s.discovered['npe:v1:guidedSequence'] === true &&
@@ -3219,6 +3229,10 @@
       return this.tutorialBarracksEligible() && !!this.findBarracksPlot();
     }
     build(anchor = this.hero) {
+      if (this.liveZone().buildings.length >= 300) {
+        this.say('Barracks capacity reached in this region.');
+        return false;
+      }
       if (this.isDungeon() || this.recallLaborBlocked()) return false;
       const builder = this.availableLabor()[0],
         cost = this.barracksBuildCost();
@@ -3245,6 +3259,7 @@
         upgradeProgress: 0,
         upgradePaid: false,
       };
+      if (this.guidedBarracksSite()) this.s.discovered['npe:v1:visitBase'] = true;
       this.zone().buildings.push(b);
       builder.order = { type: 'build', id: b.id };
       this.say(this.companionDisplayName(builder) + ' assigned to build the basic barracks.');
@@ -3505,7 +3520,7 @@
       }
     }
 
-    // Reuse the normal zone-entry reset for old v4 homes. Loading an ongoing
+    // Stage defenders on entry, including homes from earlier v5 builds. Loading an ongoing
     // fight never calls this pass. No timers, immunity or new save fields.
     stageArrivalPosts(z) {
       const posts = R.arrivalPosts[z.id];
@@ -4102,13 +4117,15 @@
       if (board?.active && !board.paid &&
           board.boardOpened &&
           board.mapOpened && board.navigationUsed &&
-          this.s.criticalCodices?.['side-vale-cellars'] === true)
-        this.completeTutorialQuest(board, 'quest-tutorial-board');
+          this.s.criticalCodices?.['side-vale-cellars'] === true &&
+          this.completeTutorialQuest(board, 'quest-tutorial-board'))
+        this.s.discovered['npe:v1:cellarReturn'] = true;
       const gather = this.s.quests['quest-tutorial-gather'];
       if (gather?.active && !gather.paid && gather.gatherStarted && gather.gatherDeposited)
         this.completeTutorialQuest(gather, 'quest-tutorial-gather');
     }
     recordBoardTutorialStep(step) {
+      if (this.zoneId !== 'vale') return false;
       if (this.tutorialSkipped()) return false;
       if (!['boardOpened', 'mapOpened', 'navigationUsed'].includes(step))
         return false;
@@ -8992,7 +9009,10 @@
         e.returning = 1;
         e.pursuitBurst = 0;
         this.say(e.name + ' disengages.');
-        this.event('reset');
+        this.event('reset', {}, {
+          source: e.id, x: e.x, y: e.y,
+          leader: e.type === 'boss' || e.captain || e.roomCaptain || e.fieldCaptain || e.form === 'ringleader',
+        });
         // A paint-only receipt: do not add coordinates or a new event type
         // to persisted gameplay statistics for an ordinary enemy reset.
         this.effects.push({ type: 'resetCue', zone: this.zoneId, x: e.x, y: e.y });
@@ -9267,6 +9287,8 @@
             points.push(point);
           }
         if (points.length !== p.count) continue;
+        // Old saves can already be within one spawn of the population limit.
+        if (p.kind === 'mob') this.retireSpentRingleaders(this.zone(), key);
         for (const point of points) {
           const e =
             p.kind === 'field'
@@ -9351,8 +9373,10 @@
               e.hp > 0 && !e.surrendered &&
               (e.eliteKey === key || (p.kind === 'field' && e.family === key && e.form === 'true')),
           )
-        )
+        ) {
           delete this.s.pending[key];
+          if (p.kind === 'mob') this.retireSpentRingleaders(this.zone(), key);
+        }
       // Resolved generated leaders may leave the world after the party has
       // moved well away. Keep their white flag while near; never accumulate
       // an additional indefinite neutral population on top of old v4 corpses.
@@ -9363,6 +9387,44 @@
           !e.surrendered || !e.eliteKey || !!this.s.pending[e.eliteKey] ||
           party.some((u) => dist(u, e) <= 750));
       }
+    }
+    retireSpentRingleaders(z, key) {
+      // Only generated, fully paid leaders from a resolved cohort. Preserve
+      // the newer surrender policy, pack anchors and any live references.
+      const spent = e => e.type === 'mob' && e.form === 'ringleader' &&
+        e.eliteKey === key && e.hp <= 0 && e.deathPaid === true &&
+        !e.surrendered && !e.neutral && !e.summon && !e.developerSummon &&
+        !e.captain && !e.roomCaptain && !e.fieldCaptain && !e.family &&
+        !e.owner && !(e.respawn > 0) && !e.supportHeal && !e.areaHeal;
+      if (!z.enemies.some(spent)) return;
+      const referenced = this.referencedEnemyIds(z);
+      z.enemies = z.enemies.filter(e => !spent(e) || referenced.has(e.id));
+    }
+    referencedEnemyIds(z) {
+      const referenced = new Set();
+      const retain = (v) => {
+        if (typeof v === 'string') referenced.add(v);
+      };
+      for (const p of [...this.s.projectiles, ...this.s.hazards]) {
+        retain(p.sourceId);
+        retain(p.targetId);
+        retain(p.target);
+        retain(p.owner);
+      }
+      for (const p of Object.values(this.s.pending)) retain(p.base?.id);
+      retain(this.s.heroTarget);
+      for (const u of [this.hero, ...this.s.party, ...z.enemies]) {
+        retain(u.owner);
+        // A discarded pre-modern hero attack order cannot pin dead enemies
+        // in memory. Only actual deliberate skill approach owns a hero ID.
+        if (u !== this.hero || u.order?.type === 'skill-approach') retain(u.order?.id);
+        retain(u.targetId);
+        retain(u.supportHeal?.source);
+        retain(u.areaHeal?.source);
+        retain(u.telegraph?.targetId);
+        retain(u.rangedAim?.targetId);
+      }
+      return referenced;
     }
     retireSpentReinforcements(z) {
       // Native corpses still anchor respawns and specialist revivals. Only
@@ -9389,29 +9451,7 @@
           (e.type === 'boss' && e.family === 'ridge') ||
           ['supply-highlands', 'frontier-overseer'].includes(e.captainProfile),
       );
-      const referenced = new Set();
-      const retain = (v) => {
-        if (typeof v === 'string') referenced.add(v);
-      };
-      for (const p of [...this.s.projectiles, ...this.s.hazards]) {
-        retain(p.sourceId);
-        retain(p.targetId);
-        retain(p.target);
-        retain(p.owner);
-      }
-      for (const p of Object.values(this.s.pending)) retain(p.base?.id);
-      retain(this.s.heroTarget);
-      for (const u of [this.hero, ...this.s.party, ...z.enemies]) {
-        retain(u.owner);
-        // A discarded pre-modern hero attack order cannot pin dead enemies
-        // in memory. Only actual deliberate skill approach owns a hero ID.
-        if (u !== this.hero || u.order?.type === 'skill-approach') retain(u.order?.id);
-        retain(u.targetId);
-        retain(u.supportHeal?.source);
-        retain(u.areaHeal?.source);
-        retain(u.telegraph?.targetId);
-        retain(u.rangedAim?.targetId);
-      }
+      const referenced = this.referencedEnemyIds(z);
       const count = z.enemies.length;
       z.enemies = z.enemies.filter(
         (e) =>
