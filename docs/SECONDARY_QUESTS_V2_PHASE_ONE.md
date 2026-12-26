@@ -105,15 +105,31 @@ Sources #232 WB-C05B, #237, #942 and [#978 geography](GREENWOOD_COMPOUND_RELOCAT
 
 ## Flooded Marches · What the road misses
 
-### quest-7 · Unsafe Crossings
+### quest-7 · Unsafe Crossings / Cruces peligrosos
 
 **EN** Help make the marshes safer for everyone.
 
 **ES** Ayuda a que las marismas sean más seguras para todos.
 
-**Goal** Defeat 6 Reed Beasts outdoors in the Flooded Marches. / Derrota a 6 Reed Beasts en el exterior de las Marismas.
+**Goal** Defeat 6 Reed Beasts outdoors in the Flooded Marches. / Derrota a 6 Reed Beasts al aire libre en las Marismas.
 
-**Interact · lake causeway** Fish from Reedport and paper for the Archive travel along this road. / Por aquí pasa el pescado de Reedport y también el papel que va para el Archivo.
+**Interact · Fisher Camp fish rack · Two crocodiles / Dos cocodrilos**
+
+**EN** Something was eating the Reed Beasts’ eggs and their young. You should have heard what they had to say about Mirejaw and Direjaw. What good were two grown crocodiles if they couldn’t take care of a problem like that?
+
+Well, they did.
+
+**ES** Algo se estaba comiendo los huevos y las crías de los Reed Beasts. Había que oírlos hablar de Mirejaw y Direjaw. ¿Para qué servían dos cocodrilos tan grandes si no podían resolver un problema como ese?
+
+Bueno, lo resolvieron.
+
+**Interact · Drowned Watchhouse entrance · Above the waterline / Hasta donde sube el agua**
+
+**EN** Just above the waterline, between the fish racks and the piles of shells, you can count the nests. If you want to count the eggs, you’ll have to take that up with the parents.
+
+**ES** Un poco más arriba de donde llega el agua, entre los secaderos de pescado y los montones de conchas, puedes contar los nidos. Si quieres contar los huevos, eso ya tienes que discutirlo con los padres.
+
+**Placement for review.** At Fisher Camp use the existing fish rack (1090, 680). At the outdoor watch entrance offer the reading after the entry action. Describe the interior without requiring entry or suggesting the indoor defenders count. Keep the existing watchhouse interior account and leave the nesting bank to quest-11. Keep fish and paper as causeway context only. Remove the causeway’s blanket claim that the Wraiths take care with their lamps when integrating both languages.
 
 **Internal direction for 7 and 10.** #235 WB-C02-S1 and #937, 15 December. Both deliberately conventional notices are forgeries written by surviving snakes using their tails dipped in ink. Removing adult defenders exposes offspring and eggs. Removing lights helps the snakes at night. No authorship or motive in player text, metadata, accessibility labels or art. Flood cause unknown. Future boss deferred independently. Apply legible connected handwriting to both complete posted entries only, including titles, details and objectives in EN/ES. Keep standard controls and other entries unchanged. Journal typography remains a review choice. Six isolated browser cases passed with Lobster Two Italic, a candidate only. No implementation followed design approval. Recheck licensing, offline fallback, accents, keyboard, contrast, real phone and desktop layouts. Draft copy awaits review.
 
@@ -131,7 +147,7 @@ No mandatory causeway. Preserve paid history and existing incomplete counts. For
 
 Keep three bundles. Use questLore and the Keeper’s Mirejaw entry. No invented seizure, ownership verdict or new boat route.
 
-### quest-10 · Shadows After Sundown
+### quest-10 · Shadows After Sundown / Sombras después del anochecer
 
 **EN** Help keep Lantern Shore safe after dark.
 
@@ -139,7 +155,27 @@ Keep three bundles. Use questLore and the Keeper’s Mirejaw entry. No invented 
 
 **Goal** Visit Lantern Shore at night and defeat 2 Lantern Wraiths in the Marches. / Visita Lantern Shore de noche y derrota a 2 Lantern Wraiths en las Marismas.
 
-**Interact · Lantern Shore** They came from Ironroot. Between the mines and the mint they could hardly stand living there anymore. / Vinieron de Ironroot. Entre las minas y la casa de la moneda ya no había quien aguantara aquello.
+**Interact · Lantern Shore · Imported robes / Túnicas importadas**
+
+**EN** If you’re going to sell a Lantern Wraith an imported robe, you’d better know how much it costs where they make it. He does. What did you think he was studying at the Archive?
+
+**ES** Si vas a venderle una túnica importada a un Lantern Wraith, más vale que sepas cuánto cuesta en el país de origen. Él lo sabe. ¿Qué tú creías que estaba estudiando en el Archivo?
+
+**Interact · ferry landing · The other way / En sentido contrario**
+
+**EN** The Lantern Wraiths came the other way, from Ironroot. Between the mines and the mint they couldn’t stand it there anymore. You still want to go?
+
+**ES** Los Lantern Wraiths hicieron el viaje al revés. Vinieron de Ironroot. Entre las minas y la casa de la moneda ya no había quien aguantara aquello. ¿Tú todavía quieres ir?
+
+**Interact · Sunken Archive drying rack · A little farther away / Un poquito más lejos**
+
+**EN** The Keeper is delighted to have the Lantern Wraiths help him with his records. He’d be even happier if they kept their lanterns a little farther from the paper. It took long enough to get it dry.
+
+**ES** Al Guardián le encanta que los Lantern Wraiths lo ayuden con los registros. Eso sí, que aparten un poquito el farol de la hoja. Con el trabajo que ha costado secarla.
+
+**Placement for review.** Put the first reading on night-site, the second at the Marches departure in the ferry menu below travel or the current blockade, and the third at the exterior archive-relief drying rack (380, 2230). Offer the ferry line only while considering the Ironroot crossing, before paying. Keep the fare, time and departure conditions visible. At night-site show only outstanding steps in place of the static instruction to repeat the entire assignment. Retain K06 for the full migration, friendships and Archive account. No attributed NPC dialogue, new shop, transaction or incident. The examples dramatize WB-C03, without establishing a course of study or a damaged book.
+
+**Common delivery · second pass, design only.** All five readings are optional, repeatable in either language by day or night, including before the board and after payment. Neither discovery nor a reading grants a kill, starts a dialogue automatically or requires a living enemy. Use existing Interact with service, danger and entrance actions first. No new banner or marker. Check on foot that reading by daylight never awards nighttime arrival. Check the ferry before and after clearance, payment with Wraiths still present, and return after travel. Verify independent discovery order, readable short screens, localized Back and no duplicate story when a site is discovered. Sources [#235 WB-C01, WB-C02-S1 and WB-C03](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/235), [#232](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/232), I02, K06 and C11.
 
 Keep night-site at night and existing two Wraith credits, in either order. No same-night limit. Keep the actual nighttime ferry blockade and its current clearance instruction on the ferry, independent of the quest. Never attribute the flood to them. Canon lock 15D, C11 and Keeper records.
 
