@@ -383,7 +383,7 @@
       {
         id: 'stone-toll',
         site: 'bridge-north',
-        amount: 160,
+        amount: 110,
         hidden: true,
         offset: [-145, 100],
         context: 'collector’s reserve concealed behind the bridge-store inventory',
@@ -391,7 +391,7 @@
       {
         id: 'timber-toll',
         site: 'bridge-south',
-        amount: 130,
+        amount: 90,
         hidden: true,
         offset: [-155, 120],
         context: 'Crown haulage pay hidden in a repair-supply crate',
@@ -399,7 +399,7 @@
       {
         id: 'ogre-cache',
         site: 'lookout',
-        amount: 130,
+        amount: 220,
         hidden: true,
         offset: [125, 115],
         context: 'a former Crown signal reserve behind the keep’s disused store fittings',

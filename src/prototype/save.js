@@ -1847,14 +1847,25 @@
         // Never refill a depleted site or take value out of existing cargo.
         const formerTribute = {
           vale: { 'orchard-stores': 170, 'woodland-cache': 180, 'pond-strongbox': 150, 'bridge-toll': 140 },
+          highlands: { 'ore-shipment': 220, 'stone-toll': 160, 'timber-toll': 130, 'ogre-cache': 130 },
           march: { 'wagon-levy': 200, 'causeway-toll': 150, 'watchhouse-cache': 160, 'lantern-cache': 130 },
         };
         for (const [region, previous] of Object.entries(formerTribute)) {
           const nodes = s.zones[region]?.nodes, plans = R.tributePlans[region];
-          if (nodes?.length !== plans.length || s.gathered?.[region]) continue;
+          if (!nodes) continue;
           const byId = new Map(nodes.map(n => [n.tributeId, n]));
-          if (plans.every(p => byId.get(p.id)?.amount === previous[p.id]))
+          if (nodes.length === plans.length && !s.gathered?.[region] &&
+              plans.every(p => byId.get(p.id)?.amount === previous[p.id])) {
             for (const p of plans) byId.get(p.id).amount = p.amount;
+          } else if (region === 'highlands' &&
+                     s.zones.highlands.highlandsTributeVersion !== R.highlandsTribute.version) {
+            // The old layout infers discoveries from depletion. Compare preserved
+            // balances against their original capacities, even on a later visit.
+            for (const p of plans) {
+              const n = byId.get(p.id);
+              if (n?.tribute) n.legacyCapacity = previous[p.id];
+            }
+          }
         }
         c.clearEncounterUnits();
         c.hero.potions = { health: 0, mana: 0, greater_health: 0, greater_mana: 0 };

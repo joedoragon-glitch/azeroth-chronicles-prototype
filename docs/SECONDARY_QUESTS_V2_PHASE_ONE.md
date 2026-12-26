@@ -49,6 +49,28 @@ After Expedition 2, select either hidden destination at a completed Basic or Ful
 
 Existing saves keep discoveries, cargo, paid quests and partial balances. An untouched set of all four former amounts adopts the new distribution. Unpaid quests use the new amounts, so totals can differ across versions. The two moved sources retain their IDs and shed stale routes. A saved search keeps its target and resumes after reload.
 
+## Ironroot crowns
+
+Draft #1014 retains 700 quest crowns and 640 outdoor tribute crowns. The guarded Treasury recovery pays the largest quest award. The Colossus encounter and Mine clearance already pay separately. No change to XP, combat, first-clear rewards, chest locations or scouting.
+
+| Quest | Previous crowns | Current crowns |
+| --- | ---: | ---: |
+| The Tyrant's Grip | 180 | 180 |
+| Ore Workers at Risk | 120 | 90 |
+| An Unwilling Hand | 220 | 110 |
+| The Master's Reserve | 140 | 230 |
+| Whose Mountain? | 20 | 55 |
+| Follow the Crowns | 20 | 35 |
+
+| Hidden reserve | Previous crowns | Current crowns |
+| --- | ---: | ---: |
+| Stonecross ore vein | 220 | 220 |
+| Northern stone bridge | 160 | 110 |
+| Timber haul crossing | 130 | 90 |
+| Old Signal Keep | 130 | 220 |
+
+The two bridge reductions fund the longer, wolf-guarded trip to Old Signal Keep. Untouched sets adopt the new amounts. Partly gathered sets retain their balances. Older layouts use the original capacities to recognize previous harvesting without exposing untouched reserves. Paid quests stay paid and new awards apply to unfinished quests, so totals may differ for campaigns spanning the change.
+
 ## Phase II allocation
 
 Greenwood uses Joel’s approved amounts. The remaining regions are a first balance pass based on required encounters, access conditions and overlap with the main route. Timed victories and device playtesting remain outstanding.

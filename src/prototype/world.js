@@ -6918,7 +6918,7 @@
             const landmark = z.npcs.find((n) => n.id === site.site),
               plan = R.tributePlans.highlands.find((p) => p.id === site.id),
               point = this.safe(site.x, site.y, z.id);
-            if (node.amount < plan.amount || this.s.party.some((u) => u.order?.id === node.id))
+            if (node.amount < (node.legacyCapacity ?? plan.amount) || this.s.party.some((u) => u.order?.id === node.id))
               this.s.discovered['highlands:tribute:' + node.tributeId] = true;
             Object.assign(node, point, {
               site: site.site,

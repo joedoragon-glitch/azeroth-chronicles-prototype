@@ -2,6 +2,11 @@
 const assert = require('node:assert/strict');
 const C = require('../src/prototype/engine');
 // Stable quest IDs, including both rescues and the final gate. Combat pays separately.
+const questCrowns = [
+  50, 25, 100, 50, 10, 25,
+  100, 50, 55, 120, 30, 25,
+  180, 90, 110, 230, 55, 35,
+];
 const questXP = [
   170, 75, 120, 130, 40, 65,
   290, 150, 330, 215, 125, 90,
@@ -31,8 +36,8 @@ for (const mode of ['normal', 'nightmare']) {
       const paid = pay.call(this, quest, state);
       if (paid && quest.id === q.id) {
         payments++;
-        if (index < 12)
-          assert.equal(this.hero.gold - cash, [50, 25, 100, 50, 10, 25, 100, 50, 55, 120, 30, 25][index], q.id + ' quest crowns alone');
+        if (index < questCrowns.length)
+          assert.equal(this.hero.gold - cash, questCrowns[index], q.id + ' quest crowns alone');
         assert.equal(lifetimeXP(this.hero) - before, questXP[index], q.id + ' quest XP alone');
       }
       return paid;
