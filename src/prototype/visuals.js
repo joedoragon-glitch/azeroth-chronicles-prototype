@@ -1100,6 +1100,7 @@
      D(x,y,16,5,'#c55829')
      for(let i of [-9,0,8]){let d=x+i;P([d-6,y,d-8,y-10,d-3,y-8,d+2,y-(i?18:25),d+7,y-9,d+4,y],i?'#de7130':'#ffc659',null)}
      D(x,y-2,9,3,'#ffdc74')}
+     if(a==='pay'&&k===2&&e.id==='ironroot-life-stonecross-0')c.scale(.65,.65)
      D(0,3,a==='mine'?95:a==='gate'?66:45,10,'#1f281e60')
      if(a==='gate'){
      const oak='#b29662',beam='#8d724b',light='#d5b884'
@@ -1412,10 +1413,19 @@
   }
   // World-space artwork proportion is presentation-only, shared by procedural
   // fallbacks and registered sprites. Never change gameplay/interaction reach here.
+  const mountedPatrolScale = 0.8;
+  // Presentation only. Keep the outbound NPC as the sole travel and arrival anchor.
+  const caravanScenery = [
+    { id: 'ironroot-pack-1', x: 3100, y: 347 },
+    { id: 'ironroot-pack-2', x: 3140, y: 210 },
+  ].map(p => ({ ...p, structure: 'pack-camel', decorative: true, r: 0 }));
+
   function featureScale(e) {
     if (!e || e.interactionOnly) return 1;
     const type = e.renderKind;
     const structure = String(e.structure || '').toLowerCase();
+    if ((e.kind === 'transport' && e.icon === '🐫') || structure === 'pack-camel')
+      return 1.35 * 0.8;
     if (type === 'building') return 1.35;
     if (type === 'npc' && e.kind === 'rest') return 1.4;
     if (['transport', 'dungeon', 'mini'].includes(e.kind)) return 1.35;
@@ -4208,7 +4218,15 @@
     if(e.bivouac){art_timber(ctx,p,region,e.bivouac);return}
     if(e.picket){art_detail.draw(ctx,e,p,region);return}
     if(e.works){art_cast(ctx,p,region,e.works);return}
-    if(e.structure==='watchpost'&&region>=3){art_timber(ctx,p,region);return}
+    if (e.structure === 'watchpost' && region >= 3) {
+      // Only the freestanding timber posts. Tents and wall towers have separate scales.
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(0.75, 0.75);
+      art_timber(ctx, { x: 0, y: 0 }, region);
+      ctx.restore();
+      return;
+    }
     const originalDefense = e.greenwoodWall || e.stronghold==='skeleton-watch' || ['stockade','palisade','frontier-palisade','patched-fence'].includes(e.structure) || e.marchSpan || e.marchRail || e.id==='mini-field-mire';
     if (!originalDefense) {
       if(region===2 && art_mount.draw(ctx,e,p,region))return;
@@ -4339,6 +4357,7 @@
         ? e.visualScale
         : 1;
     if (scale !== 1) ctx.scale(scale, scale);
+    if (e.mountedCrownRider) ctx.scale(mountedPatrolScale, mountedPatrolScale);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     const ink = '#25312d',
@@ -20612,23 +20631,53 @@
         case 'crown-water-tower':
           waterTower();
           break;
-        case 'crown-bathhouse':
+        case 'crown-bathhouse': {
           fillOval(0, 13, 58, 15, '#272532', 0.25);
           blockwork(-52, -42, 104, 58, '#a19a98', 8);
-          softPoly([[-58, -41], [-29, -69], [22, -69], [58, -41], [0, -29]],
-            '#747786', 2);
-          for (const x of [-39, -24, 24, 39]) {
-            softRect(x - 5, -29, 10, 23, '#51787e', 3);
-            line([[x, -27], [x, -9]], '#cabfa9', 1);
+          softRect(-53, 8, 106, 8, '#777682', 1);
+          // Slate courses follow the hips of the original low roof.
+          softPoly([[-58, -41], [-29, -69], [22, -69], [58, -41], [0, -29]], '#555768', 2);
+          softPoly([[-44, -39], [-29, -69], [22, -69], [44, -39], [0, -30]], '#73758b', 1);
+          for (let i = 1; i < 6; i++) {
+            const y = -69 + i * 5;
+            const l = -29 - i * 2.5, r = 22 + i * 3.6;
+            line([[l, y], [r, y]], '#474959', 1);
+            line([[l, y + 1], [r, y + 1]], '#999aac', 0.7);
+            for (let x = l + (i % 2 ? 6 : 11); x < r - 4; x += 12)
+              line([[x, y - 4], [x, y]], '#57586a', 0.8);
           }
-          blockwork(-22, -34, 44, 52, '#b3a8a0', 8);
-          softRect(-14, -27, 28, 43, '#535a66', 6);
-          softRect(-11, -24, 22, 7, '#d6ac74', 2);
+          line([[-55, -41], [-29, -68], [22, -68], [55, -41]], '#b4abb1', 1.6);
+          line([[-55, -41], [0, -30], [55, -41]], '#d1b382', 1.5);
+          blockwork(28, -69, 13, 28, '#787985', 5);
+          softRect(26, -71, 17, 5, '#ada8a6', 1);
+          oval(34, -70, 7, 3, '#454852');
+          for (const x of [-40, -26, 26, 40]) {
+            softRect(x - 5, -29, 10, 26, '#416973', 5);
+            line([[x, -27], [x, -5]], '#c0c8ba', 1);
+            line([[x - 4, -19], [x + 4, -19]], '#c0c8ba', 1);
+            softRect(x - 6, -4, 12, 3, '#c4b7a9', 1);
+          }
+          // The entrance keeps the existing central lamp and stair alignment.
+          blockwork(-19, -34, 38, 52, '#b3a8a0', 8);
+          for (const x of [-17, 17]) {
+            softRect(x - 2, -32, 4, 47, '#c6bcae', 1);
+            softRect(x - 3, 9, 6, 6, '#928a87', 1);
+          }
+          softRect(-13, -28, 26, 44, '#414454', 6);
+          softRect(-10, -24, 20, 8, '#e0b675', 3);
+          for (const x of [-6, 6]) {
+            softRect(x - 5, -14, 10, 29, '#665048', 1);
+            line([[x, -11], [x, 10]], '#93715a', 1);
+          }
+          softPoly([[-24, -31], [0, -49], [24, -31]], '#536c76', 1);
+          line([[-21, -32], [0, -47], [21, -32]], '#d4ba8a', 1.5);
+          for (const x of [-5, 0, 5])
+            line([[x, -35], [x - 1, -37], [x + 1, -39], [x, -41]], '#e0d6bb', 1.3);
+          softRect(-23, -32, 46, 4, '#bfb0a1', 1);
           for (const y of [15, 20, 25])
             softRect(-21 - (y - 15) / 2, y, 42 + y - 15, 4, '#918c91', 1);
-          blockwork(28, -69, 13, 28, '#787985', 5);
-          oval(34, -70, 7, 3, '#454852');
           break;
+        }
         case 'crown-water-inlet':
         case 'crown-wastewater-house':
           utilityHouse(kind === 'crown-water-inlet');
@@ -20646,6 +20695,8 @@
         case 'crown-ministry-frontage':
           // Distinct public administrative offices: civic craftsmanship,
           // not a new official NPC, military gate or magic landmark.
+          ctx.save();
+          ctx.scale(1.1, 1.1);
           fillOval(0, 16, 54, 16, '#211f2c', 0.25);
           blockwork(-47, -43, 94, 61, '#7b7d87', 9);
           softPoly([[-51, -44], [0, -60], [51, -44], [0, -30]],
@@ -20657,7 +20708,7 @@
             for (const y of [-52, -39])
               line([[x - 5, y], [x + 5, y]], '#c5c3b7', 1);
           }
-          blockwork(-24, -84, 48, 35, '#b2aaa9', 6);
+          blockwork(-24, -84, 48, 45, '#b2aaa9', 6);
           softPoly([[-28, -84], [0, -103], [28, -84]],
             '#666976', 2);
           softRect(-17, -75, 34, 15, '#526e79', 2);
@@ -20668,17 +20719,19 @@
             line([[x, -30], [x, -14]], '#c2c7b9', 1);
             line([[x - 7, -23], [x + 7, -23]], '#c2c7b9', 1);
           }
-          softRect(-12, -20, 24, 38, '#b4aca9', 3);
-          softRect(-8, -15, 16, 32, '#373d4b', 2);
-          line([[0, -13], [0, 16]], '#a1aeaf', 1.6);
-          softPoly([[-23, -47], [0, -54], [23, -47], [0, -39]],
-            '#c1ada4', 1.1);
-          for (const x of [-17, 17]) {
-            line([[x, -9], [x, 15]], '#bbb8b1', 3);
-            softRect(x - 4, 12, 8, 5, '#bcb4ae', 1);
+          // Tie the upper gallery to the entrance with a continuous stone lintel.
+          softRect(-27, -45, 54, 7, '#c1b4ab', 1);
+          for (const x of [-18, 18]) {
+            softRect(x - 3, -38, 6, 55, '#aca7a4', 1);
+            softRect(x - 4, 11, 8, 6, '#c3bab1', 1);
           }
-          softRect(8, -11, 13, 7, '#c1ad82', 1);
-          line([[11, -8], [18, -8]], '#665b4a', 1);
+          softRect(-14, -30, 28, 47, '#373d4b', 2);
+          line([[0, -28], [0, 16]], '#a1aeaf', 1.4);
+          for (const x of [-3, 3]) line([[x, -7], [x, -2]], '#d0ae70', 1.6);
+          softRect(-8, -38, 16, 6, '#c1ad82', 1);
+          line([[-5, -35], [5, -35]], '#665b4a', 1);
+          softRect(-21, 16, 42, 4, '#9a979e', 1);
+          ctx.restore();
           break;
         case 'crown-civic-tilecourt':
           softPoly(
@@ -24949,6 +25002,10 @@
     }
 
     function craftedDispatch() {
+      if (e.structure === 'pack-camel') {
+        packCamel();
+        return true;
+      }
       if (e.renderKind === 'prop') {
         if (region === 2 && e.id?.startsWith('stronghold-wolf-packhold-wall-')) {
           packRuins();
@@ -26074,7 +26131,7 @@
     if (e.structure === 'frontier-grain-silo') return 165;
     if (e.structure === 'frontier-civic-fountain') return 110;
     if (e.type === 'pet') return 58;
-    if (e.mountedCrownRider) return 118;
+    if (e.mountedCrownRider) return 118 * mountedPatrolScale;
     if (e.type === 'boss') return e.form === 'true' ? 140 : 102;
     if (e.captain || e.roomCaptain) return 68;
     if (e.renderKind === 'building' && e.kind === 'barracks') return 88;
@@ -29638,6 +29695,7 @@ function havenBanks(ctx,screen,poly,line,visible){
     ctx.fillRect(1, -2, 1.2, 1.2);
   }
   root.PrototypeVisuals = {
+    caravanScenery,
     archiveArt,
     furnishProp,
     hasInteriorFloor,

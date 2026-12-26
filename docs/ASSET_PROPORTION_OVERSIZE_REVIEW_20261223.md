@@ -21,13 +21,19 @@ If future cases use separate, visually equivalent artwork, prefer the accepted r
 
 On the dev.347 base, tested Normal and Developer Ranger starts and v4 snapshot restores through presentEntity. Compared old and revised artwork in isolated Chromium Canvas and PixiJS 8.22.0 WebGL2 using the game bake function. At densities 1, 1.5 and 3 the corrected shelter matched both prop references pixel for pixel and all three camp images stayed unchanged. At density 1 the padded Pixi crop changed from 202 × 132 to 147 × 97 pixels. These checks cover isolated artwork. Full-scene phone acceptance remains open.
 
-## Ironroot playtest — 26 December 2026
+## 02–03 — Timber posts and Crownwatch civic buildings
 
-These are scale trials rendered separately with the game’s Canvas painters. Only finding 01 has a runtime fix in this draft. The earlier Crownwatch tower and building comparisons remain under review.
+- Eight freestanding wooden watchposts use 75% of their earlier artwork scale. Both Dark Crown placements stay fixed. Of six Ashen Frontier posts, only the inspection spur (2700, 950) and roadworks yard (1310, 580) needed moving to clear paving. The Frontier regionalWorks revision advances from 1 to 2 for visited v4 regions without replaying other outdoor changes. Keep the Ironroot lookout, wall towers and tents independent.
+- The Ministry (settlement-major-2) keeps its civic silhouette at 110% size with a connected upper gallery, stone lintel and wider double doors. The idea of developing a dungeon or inhabited interior remains undecided.
+- The owner identified the public geothermal bathhouse as the building with the plain roof. Preserve the size, chimney, masonry, stair alignment and central lamp. Slate courses, a steam emblem, framed windows and paneled doors now distinguish the baths. Neither building changes collision or interaction.
 
-- **Stonecross pay station** (`ironroot-life-stonecross-0`, 504, 2085). The seated clerk, desk and coins are one decorative drawing, `portArt: pay`. At the same scale the drawing is 87 pixels tall beside a 62-pixel Ranger. The reviewer proposes trying 65% for the whole station. The owner flagged the proportions without setting a number.
-- **Ogre hearth camp** (`stronghold-ogre-hearth-fort-prop-0`, 1045, 2975). Keep its current size and art for v0.9.2. The occupants justify the larger shelter. A later redesign should use local materials and distinctive ogre construction while retaining capacity. Exclude it from the Greenwood correction.
-- **Crown direwolf patrol**. The generated Ironroot encounter contains two lancers and two mounted archers. Trial the owner's 80% size for the complete rider and mount together. Preserve the art, combat reach and movement. Check health bars, rank trim and effects with the smaller silhouette before integration.
-- **Pack beast caravan to Ashen Frontier** (`outbound`, 3100, 500). The transport currently draws one camel. Trial 80% size and two matching decorative companions to screen right. The preview uses (3100, 347) and (3140, 210) near the pen and loading bay. Keep one travel interaction and the existing arrival and road anchors. Check scene edges, labels, layering and both renderers before settling placement.
+## 04–07 — Ironroot and the Ashen Frontier return
 
-#1003 has taken dev.348 on main. Reconcile this branch’s provisional version and release records before integration.
+- Stonecross pay station (504, 2085) scales the seated clerk, coins, desk and painted shadow together to 65%.
+- Keep the large Ogre hearth camp shelter (1045, 2975) for v0.9.2. Larger occupants justify the size. A later redesign could use locally available materials and distinctive ogre construction.
+- Crown direwolf lancers and mounted archers use 80% scale for rider, mount, weapons and rank trim. The health plate follows the scaled height. Combat geometry, movement and damage stay unchanged.
+- The Ironroot departure (3100, 500) and Ashen Frontier return (190, 460) share the 80% pack animal treatment. Only Ironroot shows two additional decorative animals, at (3100, 347) and (3140, 210). Both renderers collect them for depth sorting without inserting them into saves, navigation or NPC lists. Keep one boarding point per end. The loader compares whole images within a render kind. Equal artwork across NPC and prop kinds does not establish one shared GPU texture.
+
+## Draft checks — 26 December 2026
+
+Run `node tests/oversized-scenery.cjs` for the targeted engine regression. Scripted Normal and Developer travel and v4 round trips covered prior Frontier placements. Sampled all eight tower support and ladder positions against road widths and inspected projected scenes. Chromium Canvas and PixiJS WebGL2 checks at 1×, 1.5× and 3× covered 15 artwork samples including both mounted roles and rank variants. The four pack animals produced identical crops and framebuffer output at each density. No claim of earned progression, live deployment or installed-device acceptance.

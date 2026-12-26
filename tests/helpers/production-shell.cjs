@@ -32,7 +32,7 @@ function shell(language, heroClass = 'paladin', options = {}) {
       dataset: {},
       hidden: false,
       children: [],
-      style: {},
+      style: {setProperty(key, value) { this[key] = value; }, removeProperty(key) { delete this[key]; }},
       width: 393,
       height: 852,
       get textContent() {
