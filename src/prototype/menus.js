@@ -2172,11 +2172,17 @@
       );
     }
     function barracksLaborMenu(b, back) {
+      const place = n => {
+        const name = n.siteName || n.name;
+        return getLanguage() === 'es'
+          ? Campaign.rules.siteNamesEs[getGame().zoneId]?.[n.site] || translate(name)
+          : name;
+      };
       const nodes = getGame().visibleResourceNodes(),
         hidden = getGame().hiddenTributeNodes(),
         actions = nodes.map((n) =>
           action(
-            'Recover Dark Lord Tribute · ' + (n.siteName || n.name),
+            translate('Recover Dark Lord Tribute') + ' · ' + place(n),
             () => {
               if (getGame().gather(n.id)) closeMenu();
             },
@@ -2196,7 +2202,7 @@
         for (const n of hidden)
           actions.push(
             action(
-              localPair(['Search ' + n.siteName, 'Investigar ' + translate(n.siteName)]),
+              localPair(['Search ', 'Investigar ']) + place(n),
               () => {
                 if (getGame().scoutTribute(n.id, b.id)) closeMenu();
                 else barracksLaborMenu(b, back);

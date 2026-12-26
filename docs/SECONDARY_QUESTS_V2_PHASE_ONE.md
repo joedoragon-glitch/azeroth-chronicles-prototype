@@ -4,6 +4,10 @@
 
 Regions 2–5 use the first pass for this milestone, with the two separately approved handwritten Marches notices. Keep the later alternatives in the [review notes](#marches-review-handoff) for future design work. No new AI, cache removal, additional quest, epilogue or canon decision. No release authorized.
 
+## Quest board scope
+
+Keep all 19 secondary quests automatically active. The 11 main objectives and the tutorial keep their existing rules. The regional board’s Side Quests list shows only unfinished notices from that region. All side quests explicitly opens the campaign list. Back restores the local list. The journal remains available away from the board. Reading a card and choosing to track it are optional. Completion and payment happen automatically once, including when the player has never opened the card.
+
 ## Greenwood tribute and scouting
 
 Draft #1014 moves 100 of Greenwood’s 800 crowns from tribute to quests. Fresh games offer 260 quest crowns and 540 outdoor tribute crowns. First in Line pays for the guarded recovery. The two indoor supply caches advance the objective only. No new Treasury tribute, combat change or XP change.
@@ -70,6 +74,47 @@ Draft #1014 retains 700 quest crowns and 640 outdoor tribute crowns. The guarded
 | Old Signal Keep | 130 | 220 |
 
 The two bridge reductions fund the longer, wolf-guarded trip to Old Signal Keep. Untouched sets adopt the new amounts. Partly gathered sets retain their balances. Older layouts use the original capacities to recognize previous harvesting without exposing untouched reserves. Paid quests stay paid and new awards apply to unfinished quests, so totals may differ for campaigns spanning the change.
+
+## Ashen Frontier and Dark Crown crowns
+
+These are initial allocations for playtesting. Revisit costs, danger and time spent on each route during the later regional gameplay pass. No changes to combat, XP, Treasury contents, encounter difficulty or story requirements.
+
+| Ashen Frontier quest | Previous | Current |
+| --- | ---: | ---: |
+| Captive at the Front | 300 | 350 |
+| An Army Needs Supplies | 250 | 150 |
+| Wings of War | 400 | 290 |
+| Roads Still Contested | 200 | 245 |
+| Rebuilding Under Guard | 50 | 120 |
+| A Different Kind of Flight | 0 | 45 |
+| **Total** | **1200** | **1200** |
+
+The supply route overlaps the checkpoint. The crossing patrol requires eight fights. The Bastion already pays the Dragon encounter and a first clear. The passenger landing is a single visit.
+
+| Dark Crown quest | Previous | Current |
+| --- | ---: | ---: |
+| The Last Lesson | 600 | 360 |
+| Hostile Ground | 300 | 300 |
+| A Smith in Chains | 650 | 500 |
+| Dreadmaw's Duty | 250 | 550 |
+| The Machinery of Rule | 60 | 130 |
+| Ready for the Dark Lord | 40 | 60 |
+| **Total** | **1900** | **1900** |
+
+Veyra and Citadel clearance already pay separately. Cindermaw’s compound still requires guard clearance. Dreadmaw’s guarded three-cache recovery earns the largest quest payment. Both rescues pay before the gate.
+
+| Outdoor source | Previous | Current | Placement |
+| --- | ---: | ---: | --- |
+| Supply convoy | 220 | 140 | Beside the wagons at (1010, 650) |
+| Guarded ravine bridge | 150 | 200 | Inside the stockade by the rack at (1770, 500) |
+| Burned forest crossing | 150 | 130 | Search the western approach at (1280, 2240) |
+| Ravine overlook | 120 | 170 | Search beside the tent, unchanged |
+| Siege camp | 220 | 230 | Unchanged among the Ash beasts |
+| Crystal Deposit | 180 | 110 | Unchanged at the deposit |
+| Crown field barracks | 140 | 200 | Search inside the compound at (3180, 1370) |
+| Southern stone crossing | 100 | 100 | Search beside the bridge at (1490, 2440) |
+
+Each region retains 640 outdoor crowns. Both follow the Marches search and save rules above. The initial budget for quests plus tribute is 1,840 in the Frontier and 2,540 in Dark Crown. Repeated loads preserve partial balances and paid quests. An existing campaign can span both sets of payouts.
 
 ## Phase II allocation
 

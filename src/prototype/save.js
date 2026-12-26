@@ -157,7 +157,7 @@
   minisVersion mirejawFloorVersion narrativeSceneVersion nightSpawned outdoorOccupationVersion
   ownerOccupiedEnvironmentVersion placesVersion rangedBalanceVersion recoveryAndHeatVersion
   reedportRefugeSpacingVersion reedportStandVersion regimeHeraldryVersion regionalHandoffVersion
-  marchTributeVersion regionalStreetRollbackVersion regionalWorks resourceDepositsVersion resourceMiniRetiredVersion
+  lateTributeVersion marchTributeVersion regionalStreetRollbackVersion regionalWorks resourceDepositsVersion resourceMiniRetiredVersion
   roadJunctionVersion roadLampVersion roadVersion roadsideLanternVersion room roostCourtVersion
   settlementLayoutVersion sideDungeon sideDungeonVersion sideEntranceVersion streetClearanceVersion
   strongholdCourtyardSpacingVersion supplierPositionVersion supplyRoomVersion
@@ -1846,6 +1846,8 @@
         // Only a complete, untouched pre-redistribution set can be repriced.
         // Never refill a depleted site or take value out of existing cargo.
         const formerTribute = {
+          frontier: { 'convoy-tribute': 220, 'ravine-toll': 150, 'forest-levy': 150, 'overlook-cache': 120 },
+          crown: { 'siege-war-chest': 220, 'crystal-shipment': 180, 'barracks-payroll': 140, 'southern-levy': 100 },
           vale: { 'orchard-stores': 170, 'woodland-cache': 180, 'pond-strongbox': 150, 'bridge-toll': 140 },
           highlands: { 'ore-shipment': 220, 'stone-toll': 160, 'timber-toll': 130, 'ogre-cache': 130 },
           march: { 'wagon-levy': 200, 'causeway-toll': 150, 'watchhouse-cache': 160, 'lantern-cache': 130 },

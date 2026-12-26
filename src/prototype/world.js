@@ -1006,12 +1006,18 @@
     z.regionalWorks = 2;
     return z;
   }
+  const tributeTargets = {
+    march: { 'causeway-toll': [1900, 1550], 'lantern-cache': [1745, 2580] },
+    frontier: { 'convoy-tribute': [1010, 650], 'ravine-toll': [1770, 500], 'forest-levy': [1280, 2240] },
+    crown: { 'barracks-payroll': [3180, 1370], 'southern-levy': [1490, 2440] },
+  };
   function finishOutdoor(z, game) {
     finishRegionalWorks(z, game);
-    if (z.id !== 'march' || z.marchTributeVersion === 1) return z;
+    const targets = tributeTargets[z.id];
+    const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
+    if (!targets || z[revision] === 1) return z;
     // The coastal and crossing passes can move the same sources. Place them last.
     // A deferred scenery upgrade must still allow searches in the meantime.
-    const targets = { 'causeway-toll': [1900, 1550], 'lantern-cache': [1745, 2580] };
     for (const n of z.nodes) {
       if (!n.tribute) continue;
       if (n.hidden) n.concealedTribute = true;
@@ -1024,7 +1030,7 @@
         game.clearGatheringIntent(u);
       }
     }
-    if (z.regionalWorks && z.nodes.length === 4) z.marchTributeVersion = 1;
+    if (z.regionalWorks && z.nodes.length === 4) z[revision] = 1;
     return z;
   }
   function finishRegionalWorks(z, game) {

@@ -409,7 +409,7 @@
       {
         id: 'convoy-tribute',
         site: 'convoy',
-        amount: 220,
+        amount: 140,
         hidden: false,
         offset: [-260, -220],
         context: 'military tribute convoy',
@@ -417,7 +417,7 @@
       {
         id: 'ravine-toll',
         site: 'bridge-north',
-        amount: 150,
+        amount: 200,
         hidden: false,
         offset: [220, -180],
         context: 'ravine toll stores',
@@ -425,7 +425,7 @@
       {
         id: 'forest-levy',
         site: 'bridge-south',
-        amount: 150,
+        amount: 130,
         hidden: true,
         offset: [115, 95],
         context: 'abandoned collector cart',
@@ -433,7 +433,7 @@
       {
         id: 'overlook-cache',
         site: 'overlook',
-        amount: 120,
+        amount: 170,
         hidden: true,
         offset: [115, -80],
         context: 'hidden command strongbox',
@@ -443,7 +443,7 @@
       {
         id: 'siege-war-chest',
         site: 'siege',
-        amount: 220,
+        amount: 230,
         hidden: false,
         offset: [110, 80],
         context: 'siege war chest',
@@ -451,7 +451,7 @@
       {
         id: 'crystal-shipment',
         site: 'shelf',
-        amount: 180,
+        amount: 110,
         hidden: false,
         offset: [115, 90],
         context: 'crystal tribute shipment',
@@ -459,7 +459,7 @@
       {
         id: 'barracks-payroll',
         site: 'crown-barracks',
-        amount: 140,
+        amount: 200,
         hidden: true,
         offset: [-115, 95],
         context: 'Crown payroll stores',
@@ -3311,6 +3311,7 @@
       "crown-barracks": "Cuartel de campaña de la Corona",
       "siege": "Campamento de asedio",
       "bridge-north": "Puente de la cresta de lava",
+      "bridge-south": "Paso del sur",
       "fortress-gate": "Puerta de la fortaleza"
     }
   };
@@ -8859,7 +8860,7 @@
     narrativeSceneInspections,
     sideDungeonTrapTuning,
     tributeTotal,
-    physicalScouting: ['vale', 'march', 'highlands'],
+    physicalScouting: ['vale', 'march', 'highlands', 'frontier', 'crown'],
     legacyResourceTotals,
     tributePlans,
     highlandsTribute,
