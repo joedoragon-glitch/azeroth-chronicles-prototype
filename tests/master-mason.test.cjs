@@ -220,3 +220,110 @@ console.log('PASS Lifebuilder surrender via native skill damage with all four cl
   assert.match(A.translateArchive(entry,A.translationNames(game,data)),/^Dureza de Mohs.*30%/);
   console.log('PASS cumulative Mohs Hardness, healing, piercing, rolled HP, reset, save and Archive');
 }
+
+// Let the stock Greenwood encounter choose Wedge, without setting its cast,
+// target, tactical turn or cooldown. Keep only the player alive for observation.
+{
+  const game = new C('normal','mage',()=>.95);
+  completeFieldOpening(game);
+  game.skipTutorial();
+  game.s.time = 30;
+  game.s.mercyTime = 0;
+  game.s.party = [];
+  const mason = find(game);
+  Object.assign(game.hero,{x:mason.x-45,y:mason.y,hp:5000,maxHp:5000,immune:0,order:null});
+  let specials = 0, split = false;
+  for (let i=0; i<300 && !split; i++) {
+    const prev = mason.telegraph, {x,y} = game.hero;
+    game.updateEnemies(.05);
+    game.s.time += .05;
+    if (prev && prev !== mason.telegraph) {
+      if (prev.captainSkill) specials++;
+      if (prev.wedge) {
+        assert.equal(specials,2);
+        assert(Math.abs(Math.hypot(game.hero.x-x,game.hero.y-y)-85)<1e-6);
+        split = true;
+      }
+    }
+  }
+  assert(split,'Lifebuilder must actually use Wedge');
+}
+{
+  const game = new C('normal','mage',()=>.99);
+  completeFieldOpening(game);
+  game.skipTutorial();
+  game.s.time = 30;
+  game.s.mercyTime = 0;
+  const mason = find(game), h = game.hero, {x,y} = mason;
+  game.zone().enemies = [mason];
+  mason.aggro = true;
+  const cast = (turn) => {
+    game.s.time += 4;
+    game.effects = [];
+    mason.telegraph = null;
+    mason.rogueBasicTurn = turn;
+    game.s.party = [];
+    Object.assign(h,{x:x-55,y,hp:500,maxHp:500,immune:0});
+    delete h.hpTarget;
+    assert(game.tacticalRogueMove(mason,h));
+    return mason.telegraph;
+  };
+  game.rollSkillBlock = () => .99;
+  const hook = cast(0);
+  assert.equal(hook.name,'Bone Hook');
+  assert(hook.mobileRogueCast && !hook.wedge);
+  const friend = game.unit('soldier',x-45,y+10);
+  game.s.party = [friend];
+  game.resolveAttack(mason);
+  assert.deepEqual([h.x,h.y,friend.x,friend.y],[x-110,y,x-45,y+10]);
+  const w = cast(1);
+  assert.deepEqual([w.name,w.total,w.radius,w.coefficient,w.x,w.y],['Wedge',.95,114,.2,x,y]);
+  assert(!w.mobileRogueCast && w.wedge);
+  const units = [-20,20,0,40,50,60].map(dy=>game.unit('soldier',x-55,y+dy));
+  const [north,south,aligned,outside,immune,covered] = units;
+  outside.x = x-115;
+  immune.immune = 2;
+  game.s.party = units;
+  const line = game.line.bind(game);
+  game.line = (from,to) => to !== covered && line(from,to);
+  game.resolveAttack(mason);
+  assert.deepEqual([north.y,south.y],[y-105,y+105]);
+  assert.equal(Math.abs(h.y-aligned.y),170);
+  assert.deepEqual([outside.y,immune.y,covered.y],[y+40,y+50,y+60]);
+  for (const u of [north,south,aligned,h]) {
+    assert.equal(u.x,x-55);
+    assert(game.targetHp(u)<u.hp);
+  }
+  for (const u of [outside,immune,covered]) assert.equal(game.targetHp(u),u.hp);
+  const events = game.effects.filter(f=>f.type==='enemyVfx' && f.geometry.wedge);
+  assert.equal(events.filter(f=>f.stage==='release').length,1);
+  assert.equal(events.filter(f=>f.stage==='impact' && !f.target).length,1);
+  const cues = audio(), sounds = [];
+  cues.playSoundEvent = () => true;
+  cues.tone = () => {};
+  cues.sweep = (from,to,t) => { if(from===60 && to===37) sounds.push(t); };
+  cues.noiseBurst = (t,duration) => { if(duration===.135) sounds.push(t); };
+  events.forEach(f=>cues.effect(f));
+  assert.equal(sounds.length,2);
+  assert(Math.abs(sounds[1]-sounds[0]-.075)<1e-6);
+  cast(1);
+  h.x = x-115;
+  const boundary = game.unit('soldier',x-114,y);
+  game.s.party = [boundary];
+  game.resolveAttack(mason);
+  assert.equal(h.y,y);
+  assert.equal(game.targetHp(h),h.hp);
+  assert.equal(Math.abs(boundary.y-y),85);
+  cast(1);
+  const blocker = game.unit('soldier',x-40,y-20);
+  game.s.party = [blocker];
+  game.rollSkillBlock = () => 0;
+  game.resolveAttack(mason);
+  assert.equal(blocker.y,y-20);
+  assert(game.targetHp(blocker)<blocker.hp);
+  cast(1);
+  game.clearSegment = () => false;
+  game.resolveAttack(mason);
+  assert.deepEqual([h.x,h.y],[x-55,y]);
+  console.log('PASS Wedge AI, lateral split, radius, dodge, cover, collision, sound and unchanged Bone Hook');
+}

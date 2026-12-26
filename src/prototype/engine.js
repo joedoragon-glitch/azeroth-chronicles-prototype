@@ -7142,7 +7142,7 @@
     }
     // Tactical one-action repertoire: each species keeps its basic maneuver;
     // elite signatures are authored for the species AND its actual combat role.
-    tacticalRogueMove(e, fallback, fromRegroupAnchor = false) {
+    tacticalRogueMove(e, fallback, fromRegroupAnchor = false, wedgeDue = false) {
       if (e.hp <= 0 || e.returning || e.telegraph || e.motion || e.rangedAim) return false;
       // Enforce cast-to-cast cadence across initial, anchored, and interrupted
       // regroup paths; the decision cooldown alone cannot enforce this.
@@ -7207,10 +7207,10 @@
                 .sort((a, b) => dist(e, a) - dist(e, b))
             : [],
         isSignature =
-          !!signature &&
+          !wedgeDue && !!signature &&
           wantsSignature &&
           (!['scatter', 'sweep'].includes(signature.effect) || closeTargets.length > 0),
-        chosenProfile = isSignature
+        chosenProfile = wedgeDue ? namedBasic : isSignature
           ? signature
           : e.mountedCrownRider && crownDoctrineSpecies !== 'crownguard'
             ? {
@@ -7228,7 +7228,7 @@
             ? (ranged && profiles.ranged[crownDoctrineSpecies]) || profiles.ordinary
             : chosenProfile,
         target =
-          isSignature && closeTargets.length
+          wedgeDue ? fallback : isSignature && closeTargets.length
             ? closeTargets.includes(threat)
               ? threat
               : closeTargets[0]
@@ -7244,7 +7244,7 @@
           !profile.rallySeconds && !this.reserveControlRoll(e, 'rogue')) return false;
       if (e.dizzyDebt) delete e.dizzyDebt.rogue;
       const effect = isSignature ? profile.effect : null,
-        centered = effect === 'scatter' || effect === 'sweep',
+        centered = profile.wedge || effect === 'scatter' || effect === 'sweep',
         warning =
           profile.warning || (e.type === 'boss' ? 1.05 : e.captain || e.roomCaptain ? 0.95 : 0.75),
         radius =
@@ -7258,13 +7258,13 @@
         rogueMove: true,
         rogueSignature: isSignature,
         defensiveCover: coveringRetreat,
-        // Elite basic/signature Rogue actions show only a mobile actor cast,
-        // while ordinary non-guardian monsters keep their original footprint.
-        mobileRogueCast:
+        // Wedge fixes its circle and splitting axis at the start of the cast.
+        ...(profile.wedge ? { wedge: true } : {}),
+        mobileRogueCast: !profile.wedge && (
           e.type === 'boss' ||
           !!(e.captain || e.roomCaptain || e.fieldCaptain || e.guard) ||
           tier === 'guardian' ||
-          tier === 'ringleader',
+          tier === 'ringleader'),
         anonymousCast: !!(isSignature && profile.anonymousCast),
         kind: profile.style === 'slab' ? 'line' : effect === 'sweep' ? 'cone' : 'circle',
         name: profile.name,
@@ -7326,7 +7326,8 @@
         Math.max(this._tacticalRogueNext.get(e.id) || 0, this.s.time + cfg.moveCooldownSeconds),
       );
       if (e.crownTroop && e.crownAncestry) e.crownRogueTurn = ((e.crownRogueTurn || 0) + 1) % 2;
-      if (!isSignature && namedBasic && speciesBasic)
+      if (profile.wedge) e.masonSpecials = 0;
+      if (!wedgeDue && !isSignature && namedBasic && speciesBasic)
         e.rogueBasicTurn = ((e.rogueBasicTurn || 0) + 1) % 2;
       return true;
     }
@@ -7856,9 +7857,19 @@
         }
         // Ordinary ground-marked basics cover the entire fixed warning circle.
         // Actor-only elite basics retain their targeted, reach-limited contract.
-        const victims = (move.mobileRogueCast ? [target] : this.combatTargets(true)).filter(
-          (unit) => unit && unit.hp > 0 && dist(unit, move) <= move.radius && this.line(e, unit),
-        );
+        // Measure the two sides during the existing area check. A target on
+        // the split goes to the less crowded side, including single-file parties.
+        const nx = move.wedge ? -Math.sin(move.angle) : 0;
+        const ny = move.wedge ? Math.cos(move.angle) : 0;
+        let balance = 0;
+        const victims = (move.mobileRogueCast ? [target] : this.combatTargets(true)).filter(unit => {
+          if (!unit || !(unit.hp > 0 && dist(unit, move) <= move.radius && this.line(e, unit))) return false;
+          if (move.wedge) {
+            const lateral = (unit.x - move.x) * nx + (unit.y - move.y) * ny;
+            if (Math.abs(lateral) >= 1e-7) balance += Math.sign(lateral);
+          }
+          return true;
+        });
         if (!victims.length) return;
         const contactTarget = victims.includes(target) ? target : victims[0];
         const startingHero = this.hero,
@@ -7904,7 +7915,14 @@
           )
             return;
           if (victim.hp <= 0) continue;
-          if (move.style === 'shove') {
+          if (move.wedge) {
+            const lateral = (victim.x - move.x) * nx + (victim.y - move.y) * ny;
+            const axial = Math.abs(lateral) < 1e-7;
+            const side = axial ? (balance >= 0 ? -1 : 1) : Math.sign(lateral);
+            if (axial) balance += side;
+            const goal = { x: victim.x + nx * side * move.push, y: victim.y + ny * side * move.push };
+            this.move(victim, goal, move.push * 4, 0.25);
+          } else if (move.style === 'shove') {
             const d = Math.max(1, dist(e, victim)),
               point = {
                 x: victim.x + ((victim.x - e.x) / d) * push(55),
@@ -8980,6 +8998,8 @@
             this.resolveAttack(e);
             if (this.hero !== hero || this.zoneId !== zone || this.s.statistics.deaths !== deaths)
               return;
+            if (a.captainSkill && e.captainProfile === 'vale-mason')
+              e.masonSpecials = Math.min(2, (e.masonSpecials || 0) + 1);
             e.telegraph = e.motion ? null : this.advanceQueuedAttack(e);
             if (e.family === 'mine' && a.index !== 1 && e.telegraph?.index === 1)
               this.prepareMineWorksPreview(e);
@@ -9036,6 +9056,12 @@
           firingLine = ranged ? this.enemyRangedLine(e, target) : visible;
         let opportunity = false;
         if (partyTargets.length !== candidates.length && this.tryMortalControl(e, candidates, partyTargets)) continue;
+        // Regrouping normally selects Repointing. Give Wedge a real melee opening
+        // between specials, using the distance and visibility already computed.
+        if (e.masonSpecials === 2 && e.captainProfile === 'vale-mason' && e.cd <= 0 && visible &&
+            d <= R.tacticalFoundation.rogueMoves.captains['vale-mason'].radius &&
+            !this.mageSilenceActive(e) && !this.rogueEnemySilenced(e) &&
+            this.tacticalRogueMove(e, target, false, true)) continue;
         if (
           (e.captain || e.roomCaptain) &&
           !this.mageSilenceActive(e) &&
@@ -9325,6 +9351,7 @@
       e.summonCd = 0;
       e.sabotageCd = 0;
       delete e.mireLowestHpRatio;
+      delete e.masonSpecials;
       delete e.mohsTier;
       if (e.hookedVictim) {
         const held =

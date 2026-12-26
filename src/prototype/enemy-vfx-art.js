@@ -836,11 +836,32 @@
       }
     }
   }
+  function wedgeSplit(ctx, screen, a, t) {
+    const at = (forward, side) => offset(offset(a, forward, a.angle), side, a.angle + Math.PI/2);
+    ctx.save();
+    ctx.globalAlpha *= Math.min(1, (1-t)*2);
+    const length = Math.min(1, 0.55 + 2*t);
+    for (const sign of [-1,1]) {
+      const path = [[30,0],[48,21],[41,37],[57,54],[49,72],[59,94]]
+        .map(([x,y]) => at(x, sign*y*length));
+      line(ctx, screen, path, '#332635', 5);
+      line(ctx, screen, path, '#e9c48b', 1.5);
+    }
+    const point = (x,y) => {
+      const p = screen(at(x,y));
+      return [p.x, p.y - 6*(1-t)];
+    };
+    facet(ctx, [point(17,-16),point(54,0),point(17,16)], '#302537');
+    facet(ctx, [point(20,-12),point(48,0),point(20,12)], '#63bfaa');
+    facet(ctx, [point(20,-12),point(48,0),point(23,0)], '#fff0c4');
+    ctx.restore();
+  }
   function footprint(ctx, screen, f, game, progress, density) {
     const a = f.geometry,
       rec = recipe(f.identity, a, f),
       fx = FX;
     if (!rec || !fx) return;
+    if (a.wedge) return wedgeSplit(ctx, screen, a, progress);
     if (a.captainProfile === 'vale-mason' && a.arenaLines)
       return fx.masonStone(ctx, screen, a, progress);
     if (rec.action === 'bind' && rec.material === 'dust') return;
@@ -1531,6 +1552,8 @@
     ctx.restore();
   }
   function local(ctx, screen, f, rec, progress, stage) {
+    // Wedge has a fixed ground split, not the mobile forward shove streaks.
+    if (f.geometry?.wedge) return;
     if (
       stage === 'windup' &&
       f.geometry?.rogueMove &&

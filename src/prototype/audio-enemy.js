@@ -242,6 +242,12 @@
         const g = d.geometry || {};
         // The warning and recorded foundation keep their original scheduling.
         // Only a release receives the long material tail, never each victim.
+        if (g.wedge) {
+          // Hammer head, then a short dry split. One pair per cast even on a miss.
+          this.sweep(60, 37, now, 0.10, 0.066, 'triangle');
+          this.noiseBurst(now + 0.075, 0.135, 0.064, 'bandpass', 2350, 1.1, 'effects', 'rake');
+          return true;
+        }
         if (d.accent === 'vale-mason' && d.action === 'line') {
           // Four setts seat in quick succession, a split glass ping, or one dry break.
           const glass = d.material === 'spectral';
@@ -388,7 +394,7 @@
           );
         } else if (impact || spawn) {
           // The ground has its own material sound. Reserve the contact accent for a hit.
-          if (impact && d.accent === 'vale-mason' && d.action === 'line' && !d.contact) return;
+          if (impact && d.accent === 'vale-mason' && (d.action === 'line' || d.geometry?.wedge) && !d.contact) return;
           const pitch = personalities[d.personality];
           if (pitch) this.tone(pitch, now + 0.01, 0.065, 0.017, 'triangle', 'effects', 0.003);
         }

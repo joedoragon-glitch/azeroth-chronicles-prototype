@@ -277,7 +277,7 @@
   // Floating cast information is separate from floor warnings, so danger
   // geometry can sit beneath every actor/prop without burying the cast clock.
   function castName(a) {
-    if (a.captainProfile !== 'vale-mason' || !root.document?.documentElement?.lang?.startsWith('es'))
+    if ((!a.wedge && a.captainProfile !== 'vale-mason') || !root.document?.documentElement?.lang?.startsWith('es'))
       return a.name;
     return R.masonSpanish[a.name] || a.name;
   }
@@ -413,7 +413,7 @@
         words = (
           castName(a) +
           (a.stages ? ' · ' + a.stage + '/' + a.stages : '') +
-          (a.rogueMove ? '' : ' · ' + Math.max(0, a.timer).toFixed(1) + 's')
+          (a.rogueMove && !a.wedge ? '' : ' · ' + Math.max(0, a.timer).toFixed(1) + 's')
         ).split(' '),
         lines = [];
       let current = '';
@@ -425,7 +425,7 @@
         } else current = next;
       }
       if (current) lines.push(current);
-      if (a.rogueMove)
+      if (a.rogueMove && !a.wedge)
         lines.push(
           (a.rogueSignature ? 'SIGNATURE' : 'ROGUE') +
             ' · ' +
@@ -804,6 +804,12 @@
         ctx.stroke();
       }
       ctx.globalAlpha = baseAlpha;
+      if (a.wedge) {
+        // A seam inside the warning shows the split. The entire disk is dangerous.
+        const dx = a.radius * Math.cos(a.angle), dy = a.radius * Math.sin(a.angle);
+        const p = screen({x:a.x-dx,y:a.y-dy}), q = screen({x:a.x+dx,y:a.y+dy});
+        ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+      }
       if (a.captainProfile === 'vale-mason' && a.arenaLines) masonStone(ctx,screen,a);
       if (a.royalTerritory && a.kind === 'sector') {
         // Opposite geometry is safe from this sector strike, not from

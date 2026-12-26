@@ -7610,7 +7610,7 @@
       ogre: { name: 'Rockside Slam', style: 'shove', coefficient: 0.22 },
     },
     captains: {
-      'vale-mason': { name: 'Wedge', style: 'shove', coefficient: 0.2 },
+      'vale-mason': { name: 'Wedge', style: 'shove', wedge: true, radius: 114, push: 85, warning: 0.95, coefficient: 0.2 },
       'supply-vale': { name: 'Impoundment', style: 'snare', coefficient: 0.2 },
       'supply-march': { name: 'Pullout Resistance', style: 'snare', coefficient: 0.2 },
       'supply-highlands': {
