@@ -7,7 +7,7 @@
 
 [Greenwood tribute](SECONDARY_QUESTS_V2_PHASE_ONE.md#greenwood-tribute-and-scouting) moves the orchard and toll chests. Local searches for the two hidden sources require a completed Barracks and physical arrival, with save support for scouting and the Greenwood migration list. Greenwood now pays 260 quest crowns and 540 in outdoor tribute. [Flooded Marches](SECONDARY_QUESTS_V2_PHASE_ONE.md#flooded-marches-tribute-and-scouting) reallocates its 380 quest and 640 outdoor crowns, moves the causeway and landing reserves and requires physical Barracks searches at the nesting bank and Lantern Shore. [Ironroot](SECONDARY_QUESTS_V2_PHASE_ONE.md#ironroot-crowns) redistributes 700 quest and 640 tribute crowns with the same locations and scouting. [Ashen Frontier and Dark Crown](SECONDARY_QUESTS_V2_PHASE_ONE.md#ashen-frontier-and-dark-crown-crowns) keep 1,840 and 2,540 total crowns respectively. Five sources moved and all regions now use physical searches. These initial values await regional playtesting. [Secondary quests](SECONDARY_QUESTS_V2_PHASE_ONE.md#quest-board-scope) require local board acceptance, credit earlier progress and pay automatically. Main objectives and tutorials retain automatic activation. The board defaults to local notices with a separate campaign view.
 
-**Latest verified published code/build version:** `0.9.1+snapshot.dev.354` — #1016 at 225e29bc ([Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51963451319)). Device uptake unverified.
+**Latest verified published code/build version:** `0.9.1+snapshot.dev.355` — #1017 at 64f6b5dc ([Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52018315517)). Device uptake unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
@@ -53,11 +53,11 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.356** | #1014 through 2ab56dcd integrates #1015 at 15445f50 and main at 225e29bc (#1016). |
+| Source | **dev.356** | #1014 through 2ab56dcd integrates #1015 at 15445f50 and main at 64f6b5dc (#1016 and #1017). |
 | Build/cache version | **`0.9.1+snapshot.dev.356`** candidate | Existing v5 campaigns continue. No new reset. |
 | Candidate automation | **dev.356** | Focused integration checks tracked in #1014. |
-| Published baseline automation | **dev.354** | #1016 release checks passed. |
-| GitHub Pages publication | **dev.354** | #1016 published. See #1014 for the combined deployment. |
+| Published baseline automation | **dev.355** | #1017 release checks passed. |
+| GitHub Pages publication | **dev.355** | #1017 published. See #1014 for the combined deployment. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |
 | Campaign | Unverified end to end | [#213](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/213) owns earned progression and device observations. Local tests and developer saves answer different questions. |
 
@@ -138,3 +138,4 @@ For each newly published build, add one chronological line with all material cha
 - **26 December 2026 · dev.352** — [#1005](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005) updated the Greenwood tutorial, first Rogue Charm and Board handoff. [Pages run 51918306892](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51918306892) published `8236f035`.
 - **26 December 2026 · dev.353** — #1012 revised field boss and captain withdrawal, regrouping and encounter resets. [Pages run 51921843747](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51921843747) published `429ddd3e`.
 - **26 December 2026 · dev.354** — #1016 moved hostile names and levels to the regional monster atlas and retained combat health bars. [Pages run 51963451319](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51963451319) published `225e29bc`.
+- **26 December 2026 · dev.355** — #1017 removed repeated flags and shields from fortifications and kept the two original pennants and central shield at Mirejaw’s gate. [Pages run 52018315517](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/52018315517) published `64f6b5dc`.
