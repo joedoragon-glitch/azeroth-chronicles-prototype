@@ -4229,7 +4229,7 @@
         ctx.stroke();
       }
     }
-    function jewel(x, y, r) {
+    function jewel(x, y, r, facet = gem, base = dark) {
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(r, r);
@@ -4243,7 +4243,7 @@
           ctx.lineTo(-0.65, 0.76);
           ctx.closePath();
         },
-        dark,
+        base,
         0.22,
         metal,
       );
@@ -4256,7 +4256,7 @@
           ctx.lineTo(0, 0.43);
           ctx.closePath();
         },
-        gem,
+        facet,
         0,
       );
       path(
@@ -4517,128 +4517,56 @@
       0,
     );
     if (builder) {
-      // A leather half apron leaves the rib cage and working arms visible.
+      // A leather bib and a broad skirt give the foreman his own silhouette.
+      for (const side of [-1,1]) {
+        stroke(() => {ctx.moveTo(side*6,-18);ctx.lineTo(side*4,-9);},ink,3.5);
+        stroke(() => {ctx.moveTo(side*6,-18);ctx.lineTo(side*4,-9);},'#bd7844',2);
+      }
       path(() => {
-        ctx.moveTo(-7,-5); ctx.lineTo(7,-5); ctx.lineTo(9,5);
-        ctx.quadraticCurveTo(0,8,-9,5); ctx.closePath();
-      }, '#985030', 1);
-      stroke(() => {ctx.moveTo(-7,4);ctx.quadraticCurveTo(0,6,7,4);}, '#dd965d', 1);
-      stroke(() => {ctx.moveTo(-7,-4);ctx.lineTo(7,-4);}, '#422537', 3.2);
-      jewel(0,-4,2);
+        ctx.moveTo(-6,-11);ctx.lineTo(6,-11);ctx.lineTo(8,-4);ctx.lineTo(10,6);
+        ctx.quadraticCurveTo(0,9,-10,6);ctx.lineTo(-8,-4);ctx.closePath();
+      }, '#813931',1);
+      stroke(() => {ctx.moveTo(-8,5);ctx.quadraticCurveTo(0,7,8,5);}, '#d99558',1);
+      stroke(() => {ctx.moveTo(-8,-3);ctx.lineTo(8,-3);}, '#382232',3.4);
+      path(()=>ctx.rect(-2.6,-5,5.2,4),metal);
+      path(()=>ctx.rect(-1.4,-4,2.8,2),shade,0);
       path(() => {
         ctx.moveTo(-9,-19); ctx.quadraticCurveTo(0,-15,9,-19);
         ctx.lineTo(6,-15); ctx.lineTo(-1,-11); ctx.lineTo(-8,-15);ctx.closePath();
       }, '#654478');
       stroke(() => {ctx.moveTo(-6,-16);ctx.lineTo(-1,-14);ctx.lineTo(6,-17);}, '#b293bd',1);
     }
-    jewel(0, -11, 2.1);
+    if (!builder) jewel(0, -11, 2.1);
     ctx.translate(0, -31);
-    ctx.rotate(ranged ? 0.1 : -0.09);
-    path(
-      () => {
-        ctx.moveTo(-8, 1);
-        ctx.quadraticCurveTo(-12, -4, -7, -9);
-        ctx.quadraticCurveTo(-3, -12, 3, -11);
-        ctx.quadraticCurveTo(11, -10, 10, -2);
-        ctx.lineTo(9, 2);
-        ctx.lineTo(7, 4);
-        ctx.lineTo(6, 9);
-        ctx.quadraticCurveTo(0, 12, -6, 9);
-        ctx.lineTo(-7, 5);
-        ctx.lineTo(-10, 3);
-        ctx.closePath();
-      },
-      cream,
-      1.05,
-    );
-    path(
-      () => {
-        ctx.moveTo(-9, -3);
-        ctx.quadraticCurveTo(-7, -11, 2, -10);
-        ctx.lineTo(-2, -8);
-        ctx.lineTo(-1, -7);
-        ctx.lineTo(-6, -6);
-        ctx.lineTo(-5, -5);
-        ctx.closePath();
-      },
-      metal,
-      0,
-    );
-    path(
-      () => {
-        ctx.moveTo(9, -4);
-        ctx.lineTo(9, 1);
-        ctx.lineTo(6, 4);
-        ctx.lineTo(5, 2);
-        ctx.closePath();
-      },
-      shade,
-      0,
-    );
-    path(() => {
-      ctx.moveTo(-6, 4);
-      ctx.quadraticCurveTo(0, 6, 7, 3);
-      ctx.lineTo(6, 8);
-      ctx.quadraticCurveTo(1, 11, -6, 8);
-      ctx.closePath();
-    }, ink);
-    for (let k = -2; k <= 2; k++) {
-      ctx.save();
-      ctx.translate(k * 2.12, 5.6 - 0.17 * k * k - 0.23 * k);
-      ctx.rotate(-k * 0.095);
-      path(
-        () => {
-          ctx.moveTo(-1, 0);
-          ctx.lineTo(1, 0);
-          ctx.lineTo(0.8, 2.6);
-          ctx.lineTo(-0.8, 2.6);
-          ctx.closePath();
-        },
-        k === (ranged ? -2 : 1) ? metal : cream,
-        0.22,
-      );
-      ctx.restore();
-    }
-    path(
-      () => {
-        ctx.moveTo(-1.2, 3);
-        ctx.lineTo(0, 0.7);
-        ctx.lineTo(1.2, 3);
-        ctx.closePath();
-      },
-      ink,
-      0.35,
-    );
-    for (let t of [-1, 1]) {
-      ctx.save();
-      ctx.scale(t, 1);
-      path(() => {
-        ctx.moveTo(1, -3);
-        ctx.quadraticCurveTo(5, -6, 8, -3);
-        ctx.quadraticCurveTo(9, 1, 5, 2);
-        ctx.quadraticCurveTo(1, 3, 1, -3);
-        ctx.closePath();
-      }, ink);
-      jewel(4.55, -1.35, 2.48);
-      ctx.restore();
-    }
-    path(
-      () => {
-        ctx.moveTo(-2, -6);
-        ctx.lineTo(0, -9);
-        ctx.lineTo(2, -6);
-        ctx.lineTo(0, -4);
-        ctx.closePath();
-      },
-      metal,
-      0.45,
-    );
+    ctx.rotate(builder ? 0.055 : ranged ? 0.1 : -0.09);
     if (builder) {
-      // Brass loupe over the worker's actual gemstone eye.
-      const lens = () => ctx.arc(-4.55,-1.35,4.3,0,Math.PI*2);
-      path(lens,'#135b6777',2.1);
-      stroke(lens,metal,1.25);
-      stroke(()=>{ctx.moveTo(-7,-3);ctx.lineTo(-5,-4);},cream,1);
+      // Squared cheekbones, a wide gold-capped grin and mismatched stones.
+      path(() => {
+        ctx.moveTo(-11,-6);ctx.quadraticCurveTo(0,-13,11,-6);
+        ctx.lineTo(12,1);ctx.lineTo(9,4);ctx.lineTo(8,9);
+        ctx.quadraticCurveTo(0,12,-8,9);ctx.lineTo(-9,4);ctx.lineTo(-12,1);ctx.closePath();
+      },cream,1.2);
+      path(() => {
+        ctx.moveTo(-11,-5);ctx.lineTo(10,-6);ctx.lineTo(11,0);ctx.lineTo(7,2.5);
+        ctx.lineTo(2,1);ctx.lineTo(0,3);ctx.lineTo(-2,1);ctx.lineTo(-9,2);ctx.closePath();
+      },'#362840');
+      path(()=> {
+        ctx.moveTo(-9,3);ctx.quadraticCurveTo(0,6,9,2);ctx.lineTo(7,8);
+        ctx.quadraticCurveTo(0,10,-7,8);ctx.closePath();
+      },ink);
+      for (let i=-3;i<=3;i++) {
+        ctx.save();
+        ctx.translate(i*2.15,5.15-i*i*0.14-i*0.14);
+        ctx.rotate(i*0.09);
+        path(()=>ctx.rect(-0.91,0,1.82,3.1),i===2 ? metal : cream,0);
+        ctx.restore();
+      }
+      jewel(5.4,-1.6,3.55,'#d18aff','#65318b');
+      const lens = () => ctx.arc(-5.1,-1.35,4.65,0,Math.PI*2);
+      path(lens,'#0b444c',2.2);
+      stroke(lens,metal,1.3);
+      jewel(-5.1,-1.35,2.85);
+      stroke(()=>{ctx.moveTo(-8,-3);ctx.lineTo(-6,-4);},cream,1);
       ctx.translate(0, -1.5);
       // Low transverse bicorne, with the mentor's felt and a small malachite cockade.
       path(() => {
@@ -4652,6 +4580,106 @@
       }, '#d5ad64',1);
       stroke(()=>{ctx.moveTo(-10,-5);ctx.quadraticCurveTo(0,-4,10,-5);}, '#917196',1.2);
       jewel(7,-8,2.6);
+    } else {
+      path(
+        () => {
+          ctx.moveTo(-8, 1);
+          ctx.quadraticCurveTo(-12, -4, -7, -9);
+          ctx.quadraticCurveTo(-3, -12, 3, -11);
+          ctx.quadraticCurveTo(11, -10, 10, -2);
+          ctx.lineTo(9, 2);
+          ctx.lineTo(7, 4);
+          ctx.lineTo(6, 9);
+          ctx.quadraticCurveTo(0, 12, -6, 9);
+          ctx.lineTo(-7, 5);
+          ctx.lineTo(-10, 3);
+          ctx.closePath();
+        },
+        cream,
+        1.05,
+      );
+      path(
+        () => {
+          ctx.moveTo(-9, -3);
+          ctx.quadraticCurveTo(-7, -11, 2, -10);
+          ctx.lineTo(-2, -8);
+          ctx.lineTo(-1, -7);
+          ctx.lineTo(-6, -6);
+          ctx.lineTo(-5, -5);
+          ctx.closePath();
+        },
+        metal,
+        0,
+      );
+      path(
+        () => {
+          ctx.moveTo(9, -4);
+          ctx.lineTo(9, 1);
+          ctx.lineTo(6, 4);
+          ctx.lineTo(5, 2);
+          ctx.closePath();
+        },
+        shade,
+        0,
+      );
+      path(() => {
+        ctx.moveTo(-6, 4);
+        ctx.quadraticCurveTo(0, 6, 7, 3);
+        ctx.lineTo(6, 8);
+        ctx.quadraticCurveTo(1, 11, -6, 8);
+        ctx.closePath();
+      }, ink);
+      for (let k = -2; k <= 2; k++) {
+        ctx.save();
+        ctx.translate(k * 2.12, 5.6 - 0.17 * k * k - 0.23 * k);
+        ctx.rotate(-k * 0.095);
+        path(
+          () => {
+            ctx.moveTo(-1, 0);
+            ctx.lineTo(1, 0);
+            ctx.lineTo(0.8, 2.6);
+            ctx.lineTo(-0.8, 2.6);
+            ctx.closePath();
+          },
+          k === (ranged ? -2 : 1) ? metal : cream,
+          0.22,
+        );
+        ctx.restore();
+      }
+      path(
+        () => {
+          ctx.moveTo(-1.2, 3);
+          ctx.lineTo(0, 0.7);
+          ctx.lineTo(1.2, 3);
+          ctx.closePath();
+        },
+        ink,
+        0.35,
+      );
+      for (let t of [-1, 1]) {
+        ctx.save();
+        ctx.scale(t, 1);
+        path(() => {
+          ctx.moveTo(1, -3);
+          ctx.quadraticCurveTo(5, -6, 8, -3);
+          ctx.quadraticCurveTo(9, 1, 5, 2);
+          ctx.quadraticCurveTo(1, 3, 1, -3);
+          ctx.closePath();
+        }, ink);
+        jewel(4.55, -1.35, 2.48);
+        ctx.restore();
+      }
+      path(
+        () => {
+          ctx.moveTo(-2, -6);
+          ctx.lineTo(0, -9);
+          ctx.lineTo(2, -6);
+          ctx.lineTo(0, -4);
+          ctx.closePath();
+        },
+        metal,
+        0.45,
+      );
     }
     ctx.restore();
 
@@ -4659,9 +4687,15 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     if (!ranged) {
-      limb(-12, -10, -14, -2, 0.86);
-      limb(-10.8, -9, -12.4, -2, 0.65);
-      fist(-14, 0, -1);
+      if (builder) {
+        limb(-12,-10,-8,-3,0.95);
+        limb(-10.8,-9,-6.5,-4,0.65);
+        fist(-8,-3,-1);
+      } else {
+        limb(-12, -10, -14, -2, 0.86);
+        limb(-10.8, -9, -12.4, -2, 0.65);
+        fist(-14, 0, -1);
+      }
       limb(12, -10, 18, -4, 0.95);
       limb(11, -8, 17, -2, 0.68);
       if (builder) {
