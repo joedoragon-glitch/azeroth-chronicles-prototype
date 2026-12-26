@@ -1207,16 +1207,35 @@
       return true;
     }
     orchardAccess() {
-      const d = this.s.discovered, account = this.s.treasuryRecovery?.vale;
-      // The temporary seized-crowns cache and the two quest bundles are independent.
-      if (!(account?.captainVictories > 0)) return false;
-      if (this.peace || this.tutorialSkipped() || !d['npe:v1:enabled'] || !d['npe:v1:guidedSequence']) return true;
-      return !!this.s.quests['quest-tutorial-board']?.paid && !d['npe:v1:cellarReturn'] &&
-        (!d['npe:v1:observerIntro'] || this.s.rescued.thorn || this.s.keys.thorn);
+      return this.s.discovered['vale:orchard-door-broken'] === true;
+    }
+    orchardStrike() {
+      // Check purchased lessons before Ranger's combat-curve conversion.
+      for (const charged of this.hero.class === 'ranger' ? [false,true] : [false])
+        for (const slot of [1,2])
+          if (this.skillLevel(this.skillLesson(slot,charged)) >= 2)
+            return {slot, charged, rank:this.skillFormRank(slot,charged)};
+      return null;
+    }
+    breakOrchardDoor() {
+      const door = this.orchardStair(), h = this.hero, strike = this.orchardStrike();
+      if (!door?.lockedOrchard || !strike || dist(h,door) > 115 ||
+          h.hp <= 0 || h.hpTarget === 0) return false;
+      this.s.discovered['vale:orchard-door-broken'] = true;
+      // A scenery action. Reuse class cast and contact effects without running
+      // enemy targeting, striking residents or granting combat credit.
+      const hit = { ...strike, class:h.class, actor:'hero', source:'hero',
+        target:door.id, targetId:door.id, targetX:door.x, targetY:door.y };
+      this.effects.push({ ...hit, type:'heroSkillCast', x:h.x, y:h.y, fromX:h.x, fromY:h.y },
+        { ...hit, type:'projectileImpact', x:door.x, y:door.y, landed:true });
+      return true;
     }
     orchardStair() {
       const cellar = this.zoneId === 'side-vale-cellars';
-      if ((!cellar && this.zoneId !== 'crypt') || !this.orchardAccess()) return null;
+      if (!cellar && this.zoneId !== 'crypt') return null;
+      if (!this.orchardAccess()) return cellar ? {
+        id:'orchard-locked', kind:'orchard-door', lockedOrchard:true, name:'Wooden door', x:325, y:115
+      } : null;
       // Derived only. Never append another outdoor exit or persist a second dungeon.
       return cellar
         ? { id: 'orchard-down', kind: 'exit', name: 'Under the river to the Forest Crypt', x: 325, y: 115,
@@ -1240,6 +1259,15 @@
       );
       const stair = this.orchardStair();
       if (stair) visible.push(stair);
+      // Inspect existing furniture in place. No story pins or new physical obstacles.
+      const records = R.orchardRecords[this.zoneId];
+      if (records) for (const prop of this.zone().props) {
+        const entry = records[prop.structure];
+        if (!entry || (prop.structure === 'cellar-pier' && prop.id !== 'side-wall-1')) continue;
+        const [key,name] = entry;
+        visible.push({id:'orchard-read-'+key, kind:'orchard-reading', interactionOnly:true,
+          name, x:prop.x, y:prop.y, orchardRecord:key});
+      }
       return visible;
     }
     // Each of these three approved landmark discoveries has a real, stable site ID.
@@ -3822,6 +3850,12 @@
         return true;
       }
       switch (npc.kind) {
+        case 'orchard-reading': {
+          const record = this.visibleNPCs().find(n => n.id === npc.id && n.orchardRecord);
+          if (!record || dist(record,this.hero) > 115) return false;
+          this.s.discovered['vale:orchard-read:' + record.orchardRecord] = true;
+          return true;
+        }
         case 'scene-detail': {
           const descriptor = R.narrativeSceneInspections?.[this.zoneId]?.find(
             (item) => item.id === npc.id && item.narrativeId === npc.narrativeId,

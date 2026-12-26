@@ -11,7 +11,11 @@
 
 Two merchant wagon packs now use four melee skeletons and one bow guard. Keep old v5 level defaults readable. The wagon change preserves quest, reward and camp behavior.
 
-#942 · Scornfang’s first Greenwood Treasury victory gives permanent access to the stairs between Old Orchard Cellars and the Forest Crypt. Both directions use the same v5 captain victory count. No new inventory, quest, cache requirement, rematch or reset. The guided opening hides the route through the Codex, Board return and applicable observer step. Skip and independent play retain the victory requirement. Keep both outdoor doors, one Lifebinder, one Borin and the existing patrol and rescue credit. The under-river distance is implied between stairways. A northern addition beside the northwest entrance and revised native posts leave space for both arrivals. The Gardener Hamlet discovery concerns a passage into a known burial site. Preserve the outdoor survey objectives independently of the shortcut.
+#942 · Optional orchard discovery. The wooden door in Old Orchard Cellars can be inspected on the first visit. Choose to hit it after reaching rank 2 in skill 1 or 2 (including either separately trained Ranger form). The scenery action plays class effects without attacking residents. The broken door persists under `vale:orchard-door-broken` and opens both directions. Scornfang’s victory, Treasury caches and tutorial status confer no access. No Board entry, banners, key, XP or crown payout.
+
+Six optional EN/ES readings live on the repaired pier, produce table, game table, binding desk, estate plan board and reclamation ledger. They can be reread in any order. Reading flags are independent of traversal and normal quest credit. The letters and records dramatize WB-C05B. The hidden discovery does not establish any additional reason for choosing the Crypt.
+
+Keep both outdoor doors, one Lifebinder, one Borin and the existing patrol and rescue credit. The under-river distance is implied between stairways. A northern addition beside the northwest entrance and revised native posts leave space for both arrivals. The Gardener Hamlet discovery concerns a passage into a known burial site. Preserve the outdoor survey objectives independently of the shortcut.
 
 Run `node tests/orchard-passage.test.cjs` for the gate, both directions, four classes, repeated v5 restores and EN/ES shell transitions. Build and focused checks are draft evidence only. Physical-device and earned campaign acceptance remain open.
 

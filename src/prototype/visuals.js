@@ -16256,6 +16256,13 @@
     }
 
     function gate(family) {
+      if (e.lockedOrchard) {
+        blockwork(-37, -39, 74, 52, '#83786a', 8);
+        recessedDoor(0, -33, 40, 43, false);
+        mountedSconce(-29, -18);
+        mountedSconce(29, -18);
+        return;
+      }
       if (e.passage) {
         blockwork(-37, -39, 74, 52, '#83786a', 8);
         recessedDoor(0, -33, 40, 43, true);
@@ -25514,7 +25521,7 @@
         );
       } else rect(-3, -8, 7, 8, gold);
     } else if (e.kind === 'dungeon' && e.treasury) treasuryEntrance(e.treasuryBoss);
-    else if (e.kind === 'dungeon' || e.kind === 'exit') gate(e.family);
+    else if (e.lockedOrchard || e.kind === 'dungeon' || e.kind === 'exit') gate(e.family);
     else if (e.kind === 'transport') {
       craftedTransport();
     } else if (e.kind === 'bundle') {

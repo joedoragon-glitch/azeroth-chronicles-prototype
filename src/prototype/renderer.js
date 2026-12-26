@@ -693,6 +693,7 @@
       return e.hp > 0 && !!e.aggro && !e.returning;
     }
     function worldLabelVisible(e) {
+      if (e.lockedOrchard || e.orchardRecord) return false;
       if (e.renderKind === 'enemy') return enemyHudVisible(e);
       if (e.renderKind === 'npc' || e.renderKind === 'building' || sceneryPlaceName(e))
         return Math.hypot(e.x - game.hero.x, e.y - game.hero.y) <= 220;

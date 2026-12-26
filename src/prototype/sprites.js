@@ -229,7 +229,7 @@
   function definitionFor(e, region = 0, rescued = false) {
     if (
       !e ||
-      e.passage || e.shoreItem || e.watchExit || e.portArt || e.works || e.picket || e.bivouac ||
+      e.lockedOrchard || e.passage || e.shoreItem || e.watchExit || e.portArt || e.works || e.picket || e.bivouac ||
       (e.structure === 'watchpost' && region >= 3) || e.icon === '⛵' ||
       ['stonewall','sleep-roll','lean-to','crown-wall','highland-wall'].includes(e.structure) ||
       e?.highlandsNature ||

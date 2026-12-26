@@ -880,8 +880,14 @@
     'Old Orchard Cellars': 'Antiguas bodegas del huerto',
     'Under the river to the Forest Crypt': 'Por debajo del río hasta la Cripta del Bosque',
     'Under the river to the Old Orchard Cellars': 'Por debajo del río hasta las antiguas bodegas del huerto',
-    'Scornfang’s key opens the passage beneath the river from the old fruit cellars to the Forest Crypt.':
-      'La llave de Scornfang abre el paso bajo el río que comunica las antiguas bodegas del huerto con la Cripta del Bosque.',
+    'Wooden door': 'Puerta de madera',
+    'Repaired masonry': 'Muro reparado',
+    'Orchard accounts': 'Cuentas del huerto',
+    'A folded letter': 'Una carta doblada',
+    'A note from Dreadmaw': 'Una nota de Dreadmaw',
+    'Plans for the winter residence': 'Planos de la residencia de invierno',
+    'Scornfang’s ledger': 'Libro de registro de Scornfang',
+    'Hit the door': 'Darle un golpe a la puerta',
     'The Art of Misdirection': 'El arte del engaño',
     'Use Basic attack to Charm an eligible wild monster.': 'Usa Ataque básico para encantar a un monstruo salvaje apto.',
     'Visit Millhaven Supplies.': 'Visita el puesto de suministros de Millhaven.',
@@ -8617,12 +8623,65 @@
       interact(npc);
     }
   }
+  // Each object can be read first and revisited. No Board objective or automatic toast.
+  const orchardReadings = {
+    masonry: [
+      'The mortar here is much newer. When part of this wall came down, the men working on the cellars found a way into the Forest Crypt. Everybody in Greenwood knew where the Crypt was. Quite a few of them had relatives there.',
+      'La mezcla de esta parte del muro es mucho más reciente. Cuando se vino abajo, los que arreglaban las bodegas descubrieron por dónde se podía llegar a la Cripta del Bosque. En Greenwood todo el mundo sabía dónde quedaba la cripta. Muchos tenían familia allí.',
+    ],
+    accounts: [
+      '“I explained to the lady that the smell came from the hole in the wall and that there was absolutely nothing wrong with the fruit. She seemed satisfied with the explanation. Then a bat flew out.”\n\nUnder sales, somebody has drawn a line.',
+      '«Le expliqué a la señora que el mal olor salía del hueco de la pared y que la fruta estaba en perfectas condiciones. La señora quedó conforme con la explicación. En eso salió un murciélago».\n\nEn la casilla de las ventas hay una raya.',
+    ],
+    relief: [
+      'The goblins have folded a letter from the Ministry of Agriculture to steady one of the legs of the table. The growers had asked Dreadmaw what they were supposed to live on if nobody would buy their fruit. He approved financial assistance and arranged for a new orchard. You put the letter back. The table wobbles.',
+      'Los goblins doblaron una carta del Ministerio de Agricultura para calzar una pata de la mesa. Los agricultores le habían preguntado a Dreadmaw de qué iban a vivir si nadie les compraba la fruta. Les concedió una ayuda económica y se ocupó de que se hiciera un huerto nuevo. Vuelves a poner la carta en su sitio. La mesa cojea.',
+    ],
+    proposal: [
+      '“The people of Greenwood came to see me about the fruit. We’ve taken care of that. I wanted to ask you something else. Have you ever been to Greenwood in winter? I think you’d like it here.”\n\nDreadmaw enclosed a plan of the old property.',
+      '«Los de Greenwood vinieron a verme por el asunto de la fruta. Eso ya lo resolvimos. Quería preguntarte otra cosa. ¿Tú has estado en Greenwood en invierno? Me parece que esto te va a gustar».\n\nDreadmaw adjuntó un plano de la propiedad.',
+    ],
+    plans: [
+      'Dreadmaw suggested that the Dark Lord spend the winter in Greenwood. It was the Dark Lord who decided to move into the cemetery.\n\nThe Lifebinder’s plans show what he could make of the rooms below ground. There’s a good deal more house above them. Thornfang is in charge of security.',
+      'Dreadmaw le sugirió al Dark Lord que pasara el invierno en Greenwood. Lo de mudarse para el cementerio se le ocurrió al Dark Lord.\n\nEn los planos del Lifebinder se ve el uso que pensaba darle a cada local de la cripta. Encima va otra buena parte de la casa. De la seguridad se ocupa Thornfang.',
+    ],
+    ledger: [
+      'Scornfang kept a record of where each of the dead had been buried and where his goblins took them. His goblins moved into the fruit cellars to be close to work. The Lifebinder brought his own skeletons to work on the house.\n\nThat distinction seems to have been of some importance to the families in Millhaven.',
+      'Scornfang anotó dónde estaba enterrado cada difunto y adónde lo trasladaron sus goblins. Los goblins se instalaron en las bodegas para estar cerca del trabajo. Los esqueletos que trabajaban en la casa los trajo el Lifebinder.\n\nPor lo visto, a los familiares de los difuntos en Millhaven les interesaba mucho que se aclarara ese particular.',
+    ],
+  };
+  function orchardDoorMenu() {
+    const es = language === 'es';
+    const back = () => action('Back', closeMenu);
+    openMenu('Wooden door', es
+      ? 'Está cerrada con llave. Ahora tendrás que averiguar quién tiene la llave, dónde vive…\n\nUn momento. La puerta es de madera.'
+      : 'It’s locked. Now you’ll have to find out who has the key, where they live…\n\nWait a minute. The door is made of wood.',
+      [action('Hit the door', () => {
+        if (!game.breakOrchardDoor()) {
+          openMenu('Wooden door', es
+            ? 'La puerta sigue en su sitio. A lo mejor te conviene entrenar un poco más.'
+            : 'The door is still there. A little more training might help.', [back()]);
+          return;
+        }
+        closeMenu();
+        save();
+      }), back()]);
+  }
   function interact(n = nearestNPC()) {
     if (!n) {
       status('Nothing nearby to interact with.');
       return;
     }
     markNpe('interaction');
+    if (n.lockedOrchard) return orchardDoorMenu();
+    if (n.orchardRecord) {
+      const text = orchardReadings[n.orchardRecord];
+      if (text && game.interact(n)) {
+        save();
+        openMenu(n.name, text[language === 'es' ? 1 : 0], [action('Back', closeMenu)]);
+      }
+      return;
+    }
     if (n.kind === 'thorn-homestead') {
       openMenu(n.name, siteBriefing(n.kind));
       return;

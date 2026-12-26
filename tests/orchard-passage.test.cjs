@@ -22,23 +22,43 @@ Campaign.enableRoguePlaytest();
   g.enter(cellar);
   assert(!stair(g));
   assert(g.visibleNPCs().some(n=>n.kind==='critical-codex'));
-  g.s.quests['quest-tutorial-board'].paid = true;
-  d['npe:v1:cellarReturn'] = true;
-  assert(!stair(g));
-  delete d['npe:v1:cellarReturn'];
-  d['npe:v1:observerIntro'] = true;
-  assert(!stair(g));
-  delete d['npe:v1:observerIntro'];
-  assert(stair(g));
-  g.s.quests['quest-tutorial-board'].paid = false;
+  assert(!g.mapDestinations().some(n=>n.lockedOrchard || n.passage));
+  assert(!g.notices.some(n=>n.text.includes('key opens')));
+  Object.assign(g.hero,{x:325,y:115});
+  assert(!g.breakOrchardDoor());
   g.skipTutorial();
-  assert(stair(g));
+  assert(!stair(g));
+  g.enter('crypt');
+  assert(!stair(g) && !g.breakOrchardDoor());
+}
+function train(g,lesson) {
+  g.s.rescued.thorn = true;
+  g.hero.gold = 2000;
+  if (!g.skillLevel(lesson)) assert(g.learn(lesson,'thorn'));
+  assert(!g.orchardStrike());
+  assert(g.upgrade(lesson,'thorn'));
+  assert(g.orchardStrike());
+}
+for (const id of [2,9,10]) {
+  const g = new Campaign('normal','ranger',()=>.45);
+  g.enter(cellar);
+  train(g,id);
+  assert(!g.breakOrchardDoor());
+  Object.assign(g.hero,{x:325,y:115});
+  assert(g.breakOrchardDoor());
+  assert.equal(g.effects.at(-1).charged,id>8);
 }
 for (const cls of ['mage','ranger','paladin','rogue']) {
   let g = new Campaign('normal',cls,()=>0.45);
   g.s.party = [g.unit('soldier',0,0),g.unit('archer',0,0)];
   g.enter(cellar);
-  g.treasuryRecoveryState('vale').captainVictories = 1;
+  train(g,cls==='mage'?2:1);
+  Object.assign(g.hero,{x:325,y:115});
+  const before = [g.hero.gold,g.hero.xp,g.notices.length];
+  assert(g.breakOrchardDoor());
+  assert(!g.breakOrchardDoor());
+  assert.deepEqual(before,[g.hero.gold,g.hero.xp,g.notices.length]);
+  assert.equal(g.effects.at(-2).type,'heroSkillCast');
   for (const id of ['crypt',cellar,'crypt',cellar]) {
     const n = stair(g);
     assert.equal(n.passage,id);
@@ -71,8 +91,22 @@ for (const language of ['en','es']) {
   const {scope, elements, frame} = shell(language);
   const g = scope.Prototype.game;
   g.skipTutorial();
-  g.treasuryRecoveryState('vale').captainVictories = 1;
   g.enter(cellar);
+  function inspect(n) {
+    Object.assign(g.hero,{x:n.x,y:n.y});
+    scope.Prototype.closeMenu();
+    elements.get('touch-interact-button').click();
+  }
+  function hit() {
+    inspect(g.orchardStair());
+    const buttons = elements.get('modal-actions').children;
+    buttons.find(b=>b.textContent.includes(language==='es'?'Darle un golpe':'Hit the door')).click();
+  }
+  hit();
+  assert(elements.get('modal-description').textContent.includes(language==='es'?'entrenar':'training'));
+  train(g,1);
+  hit();
+  assert(stair(g));
   for (const [i,id] of ['crypt',cellar].entries()) {
     const door = g.mapDestinations().find(n=>n.passage);
     assert(g.navigationTarget(door));
@@ -83,5 +117,20 @@ for (const language of ['en','es']) {
     frame(80+i*80);
     assert(!scope.Prototype.sceneLoading);
   }
+  const found = new Set();
+  for (const id of [cellar,'crypt','supply-vale']) {
+    g.enter(id);
+    for (const n of g.visibleNPCs().filter(n=>n.orchardRecord)) {
+      const approach = g.navigationTarget(n);
+      assert(approach && !g.blocked(approach.point.x,approach.point.y,id,14));
+      inspect(approach.point);
+      assert(g.s.discovered['vale:orchard-read:'+n.orchardRecord],n.name);
+      assert(elements.get('modal-description').textContent.length>60);
+      found.add(n.orchardRecord);
+    }
+  }
+  assert.equal(found.size,6);
+  const restored = Campaign.restore(g.snapshot());
+  for(const key of found) assert(restored.s.discovered['vale:orchard-read:'+key]);
 }
 console.log('PASS EN/ES map, Interact and scene transition in both directions');

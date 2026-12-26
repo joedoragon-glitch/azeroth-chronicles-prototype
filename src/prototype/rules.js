@@ -8402,6 +8402,18 @@
     dungeonSpace,
     interiorEncounterLayout,
     arrivalPosts,
+    orchardRecords: {
+      'side-vale-cellars': {
+        'cellar-pier': ['masonry','Repaired masonry'],
+        'root-table': ['accounts','Orchard accounts'],
+        'game-table': ['relief','A folded letter'],
+      },
+      crypt: {
+        'binding-desk': ['proposal','A note from Dreadmaw'],
+        'estate-plan-board': ['plans','Plans for the winter residence'],
+      },
+      'supply-vale': { 'reclamation-ledger': ['ledger','Scornfang’s ledger'] },
+    },
     pillars,
   };
   if (typeof module !== 'undefined') module.exports = R;
