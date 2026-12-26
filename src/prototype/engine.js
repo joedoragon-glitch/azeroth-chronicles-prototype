@@ -658,7 +658,7 @@
         ? this.enemyRangedPatients(e, allyReady, areaReady)
         : { targets: this.enemyLeaderPatients(e, allyReady, selfReady, leaderRecovery), area: false };
       if (!targets.length) return false;
-      const multiplier = this.enemyHealMultiplier(e);
+      const multiplier = this.enemyHealMultiplier(e), audio = { cast: {} };
       let healed = 0,
         criticalReceipt = null,
         allyTreated = false,
@@ -725,7 +725,7 @@
           boss: e.type === 'boss',
           captain: !!(e.captain || e.roomCaptain),
           captainProfile: e.captainProfile,
-        });
+        }, audio);
       }
       if (!healed) return false;
       if (this.hero.class === 'ranger') this.noticeHawkHeal(e, targets.some(u => u.aggro));
@@ -896,12 +896,15 @@
       h.seconds = Math.max(0, h.seconds - step);
       if (h.seconds <= 0 || h.remaining <= 0 || this.targetHp(e) >= e.maxHp) delete e[key];
     }
-    event(type, data = {}) {
+    event(type, data = {}, audio = null) {
       if (type === 'companionSkill' && this.s.mode === 'developer')
         this.developerCompanionLabelLastMove(data.source, data.skill);
       this.s.statistics.events.push({ time: Math.round(this.s.time), type, ...data });
       if (this.s.statistics.events.length > 400) this.s.statistics.events.shift();
-      this.effects.push({ type, ...data });
+      const receipt = { type, ...data };
+      // Presentation-only identity. Never include it in statistics or saves.
+      if (audio) Object.defineProperty(receipt, 'audio', { value: audio });
+      this.effects.push(receipt);
     }
 
     say(text) {
@@ -8974,7 +8977,10 @@
         e.returning = 1;
         e.pursuitBurst = 0;
         this.say(e.name + ' disengages.');
-        this.event('reset');
+        this.event('reset', {}, {
+          source: e.id, x: e.x, y: e.y,
+          leader: e.type === 'boss' || e.captain || e.roomCaptain || e.fieldCaptain || e.form === 'ringleader',
+        });
         // A paint-only receipt: do not add coordinates or a new event type
         // to persisted gameplay statistics for an ordinary enemy reset.
         this.effects.push({ type: 'resetCue', zone: this.zoneId, x: e.x, y: e.y });

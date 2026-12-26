@@ -160,7 +160,7 @@
           this.duck(e.stage === 'travel' ? 0.3 : 0.24);
         }
         const previous = this.sourcePriority;
-        this.sourcePriority = warning ? 3 : important ? 2 : 1;
+        this.sourcePriority = Math.max(previous ?? 1, warning ? 3 : important ? 2 : 1);
         try {
           const details = {
             ...e,

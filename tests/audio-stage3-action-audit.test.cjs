@@ -78,10 +78,15 @@ const hero = [];
 for (const cls of ['paladin','mage','ranger'])
   for (let slot=1;slot<=8;slot++)
     for (const charged of [false,true]) {
+      // The Ranger now has independent lessons. Gear passives and automatic
+      // Volley have no direct cast entry point. Exercise Field Treatment on auto.
+      if (cls === 'ranger' && (slot === 5 || (slot === 7 && !charged) ||
+          (slot === 2 && charged))) continue;
       const {g,e}=heroArena(cls);
+      if (cls === 'ranger') g.hero.rangerLevels[g.skillLesson(slot, charged)] = 1;
       if (cls === 'mage' && slot === 3 && !charged)
         e.telegraph={kind:'cone',timer:0.4,total:0.4,x:e.x,y:e.y,angle:0};
-      assert(g.cast(slot,e.id,charged), cls + '/' + slot + '/' + charged + ': real cast must succeed');
+      assert(g.cast(slot,e.id,charged,null,cls === 'ranger' && slot === 3 && !charged), cls + '/' + slot + '/' + charged + ': real cast must succeed');
       const cast = g.effects.find((x) => x.type === 'heroSkillCast' && x.slot === slot);
       assert(cast && cast.charged === charged);
       const receipts=[...g.effects];g.effects=[];
@@ -97,7 +102,7 @@ for (const cls of ['paladin','mage','ranger'])
         silentTypes:[...new Set(rows.filter((r)=>r.route==='bookkeeping_or_owned_elsewhere').map((r)=>r.type))],
         noSourceTypes:[...new Set(rows.filter((r)=>r.route==='no_source_observed').map((r)=>r.type+':'+(r.stage||'-')))]});
     }
-console.log('PASS Stage 3 hero: 48 actual casts (3 classes × 8 skills × tap/charged) reach procedural source attempts');
+console.log('PASS Stage 3 hero: '+hero.length+' directly castable and automatic treatment forms reach procedural source attempts');
 
 // Real auto-combat with trained roster, including all eleven pet families.
 function companionArena(type,family) {

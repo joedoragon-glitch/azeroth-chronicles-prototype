@@ -6,7 +6,11 @@ You can [play the prototype](../README.md#play) now. I’m still working on **v0
 
 I’ve also been changing things along the way, sometimes simply because I wanted to see how they’d turn out. If you play the Ranger, for instance, you’ll find five normal skills and five charged ones on the two bars. I’m still trying out that arrangement.
 
-## In development · dev.350 · save format v5
+## 26 December 2026 · dev.351 · combat sound and playback
+
+Your attacks, the opponent you’ve picked and immediate threats stand out in a crowd. When a healer treats a group, you hear one chime for the cast. You can also hear when a companion falls. The game checks for interrupted music and tries to restore missing parts. This update keeps your v5 campaign.
+
+## 26 December 2026 · dev.350 · save format v5
 
 If you’re playing dev.349, you’re still using the old save system. When you move to v5, you’ll start over. The game removes earlier campaigns, checkpoints and unlocks automatically. Your settings stay. You can keep your old downloads, but you can’t load them in v5. [Saving and backups](../README.md#saves-updates-and-diagnostics) · [Guardar y actualizar](../GUIA_EN_ESPANOL.md#guardar-y-actualizar).
 

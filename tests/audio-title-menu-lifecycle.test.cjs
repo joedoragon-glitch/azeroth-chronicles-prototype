@@ -20,7 +20,9 @@ a.setStemGain = () => {};
 let starts = 0;
 a.setRecordedScore = async (spec) => {
   starts++;
-  a.recordedScore = { id: spec.id, voices: [{}, {}] };
+  a.voices.clear();
+  a.recordedScore = { id: spec.id, voices: spec.stems.map(({ id }) => ({ id })) };
+  for (const stem of a.recordedScore.voices) a.voices.add(stem);
   return true;
 };
 (async () => {
