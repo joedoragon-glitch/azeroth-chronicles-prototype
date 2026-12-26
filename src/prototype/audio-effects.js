@@ -378,6 +378,9 @@
         );
       }
       allowSfx(key, now, gap) {
+        // A background contact in the preceding frame must not consume the
+        // cooldown of an incoming hit or the selected opponent's response.
+        if (this.eventAttention >= 3) key += ':foreground';
         const last = this.lastSfx[key] ?? -Infinity;
         if (now - last < gap) return false;
         this.lastSfx[key] = now;
@@ -637,7 +640,7 @@
         const crowd = Math.min(1, Math.max(0, ((this.context?.nearbyEngaged || 0) - 3) / 9));
         const picks = new Map(), batch = [];
         for (const e of events) {
-          if (e.presentationHandled || e.skillPresentation && e.type === 'heal') continue;
+          if (e.presentationHandled || (e.skillPresentation && e.type === 'heal')) continue;
           const source = e.source ?? e.audio?.source;
           const focused = focus && (source === focus || e.target === focus);
           const urgent = e.target === 'hero' || e.type === 'warning' || e.type === 'hurt' ||

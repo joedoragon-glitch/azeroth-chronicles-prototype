@@ -65,11 +65,13 @@
         }
         // Leave the last four places for warnings/UI. At the soft ceiling
         // replace background work only when the incoming cue outranks it.
-        let victim, lowest = priority * 10;
+        // Under extreme pressure a confirmed threat can displace UI decoration.
+        const danger = this.eventAttention === 4;
+        let victim, lowest = priority * 10 + (danger ? 2 : 0);
         if (priority >= 2) for (const v of this.voices) {
-          if (v.bus === 'music' || v.osc.loop || v.recordedScore || v.bus === 'interface') continue;
+          if (v.bus === 'music' || v.osc.loop || v.recordedScore || (v.bus === 'interface' && !danger)) continue;
           const rank = (v.priority ?? 1) * 10 + (v.attention ?? 1);
-          if (rank >= lowest || (v.attention >= 3 && this.eventAttention !== 4)) continue;
+          if (rank >= lowest || (v.attention >= 3 && !danger)) continue;
           lowest = rank;
           victim = v;
         }
@@ -77,7 +79,11 @@
           this.countAudio('refused' + priority);
           return false;
         }
-        this.countAudio('replaced' + victim.bus);
+        this.countAudio('replacements');
+        this.lastReplacement = {
+          at: now, removed: victim.reason || victim.bus,
+          incoming: this.eventReason || (priority === 3 ? 'interface' : 'priority'),
+        };
         try { victim.osc.stop(); } catch (_) {}
         victim.osc.disconnect();
         victim.gain.disconnect();

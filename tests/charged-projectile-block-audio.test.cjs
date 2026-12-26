@@ -11,6 +11,7 @@ function shot(cls, blocked) {
   const x = Campaign.rules.barriers[0].bounds[1] + 400, y = 1700;
   Object.assign(g.hero, { x, y, order: null });
   g.hero.skills.fill(1);
+  if (cls === 'ranger') g.hero.rangerLevels[g.skillLesson(6, true)] = 1;
   g.s.party = [];
   g.s.mercyTime = 0;
   g.s.time = 30;

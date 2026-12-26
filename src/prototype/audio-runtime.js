@@ -4,7 +4,7 @@
   function install(Audio, catalog) {
     class Owner {
       // Check wall time independently of the audio clock, only in active scenes.
-      monitorPlayback(wall = performance.now()) {
+      monitorPlayback(wall = root.performance?.now() ?? Date.now()) {
         const ctx = this.ctx;
         if (!ctx || this.paused || root.document?.hidden || this.settings.muted ||
             !this.settings.master || ctx.state === 'closed') {
@@ -65,6 +65,7 @@
           maxVoices: 64,
           playback: {
             hidden: !!root.document?.hidden, pendingResume: !!this.clockRecovery,
+            lastReplacement: this.lastReplacement,
             stats: { ...this.voiceStats }, history: this.playbackHistory?.slice() || [],
             sources: [...this.voices].map(v => ({
               bus: v.bus, id: v.id || v.reason, priority: v.priority,
@@ -287,7 +288,7 @@
       }
       dispose() {
         this.clockRecovery = this.clockSample = this.playbackHistory = this.voiceStats = null;
-        this.attention = null;
+        this.attention = this.lastReplacement = null;
         this.stopEnvironment();
         this.environmentError = null;
         for (const node of Object.values(this.studio || {})) node.disconnect();
