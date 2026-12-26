@@ -94,7 +94,7 @@ const invalidSnapshot = Object.entries(peaceSnapshot.zones).flatMap(([zone, stat
     .map((e) => ({ zone, family: e.family, type: e.type, neutral: e.neutral,
       summon: e.summon, guard: e.guard, habitat: state.habitat,
       thornArrival: e === state.thornArrival?.boss })));
-assert.deepEqual(invalidSnapshot, [], 'A v4 peaceful snapshot must preserve neutral enemies');
+assert.deepEqual(invalidSnapshot, [], 'A v5 peaceful snapshot must preserve neutral enemies');
 const throneRestored = Campaign.restore(peaceSnapshot, () => 0.9);
 assert(throneRestored.storyReadings().some((n) => n.text === A.M01.en), 'Restored throne secret stays earned');
 assert(end.peace, 'Native throne checkEnding transitions completed TRUE campaign to peace');
@@ -105,7 +105,7 @@ assert(end.completeFinalRest('refuge', refuge), 'Final rest occurs only at the r
 onlyNotice(end, A.M02.en, 'M02 final rest');
 assert(!end.completeFinalRest('refuge', refuge), 'Final rest is once only');
 assert(Campaign.restore(end.snapshot(), () => 0.9).storyReadings()
-  .some((n) => n.text === A.M02.en), 'Final-rest text survives v4 reload');
+  .some((n) => n.text === A.M02.en), 'Final-rest text survives v5 reload');
 
 // Real Announcements traversal from a restored earned-story save, in both languages.
 const earned = make();
@@ -122,7 +122,7 @@ earned.checkEnding();
 assert(earned.peace, 'Earned story UI fixture follows native peace preparation');
 earned.s.finalRestCompleted = true;
 for (const language of ['en', 'es']) {
-  const storage = new Map([['azeroth-v4-normal', JSON.stringify(earned.snapshot())]]);
+  const storage = new Map([['azeroth-v5-normal', JSON.stringify(earned.snapshot())]]);
   const { scope, elements } = shell(language, 'paladin', { storage });
   const click = (prefix) => {
     const target = elements.get('modal-actions').children

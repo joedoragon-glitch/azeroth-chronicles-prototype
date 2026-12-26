@@ -127,7 +127,7 @@ for (const language of ['en', 'es']) {
   sourceChoice.click();
   assert(h.s.quests['quest-tutorial-gather'].gatherStarted);
   assert(h.s.gatheringTarget, 'real saved worker intent');
-  assert(JSON.parse(gatherUI.storage.get('azeroth-v4-normal')).quests['quest-tutorial-gather'].gatherStarted);
+  assert(JSON.parse(gatherUI.storage.get('azeroth-v5-normal')).quests['quest-tutorial-gather'].gatherStarted);
 }
 // A real Captain interaction must match all four playable heroes in BOTH
 // languages; the Spanish copy genders the fictional Mage/Rogue, not the user.
@@ -309,7 +309,7 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
     assert.equal(g.tutorialTownVisit(), stop, cls);
     visit(g.questDestination('quest-barracks'));
     if (stop === 'refuge') press('Got it');
-    const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v4-normal')));
+    const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v5-normal')));
     assert.equal(restored.tutorialStage(), g.tutorialStage(), cls + ' resume after ' + stop);
   }
   assert.equal(g.tutorialStage(), 'brief-barracks');
@@ -323,9 +323,9 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   assert(!g.build(), 'the Captain’s location cannot start the guided build');
   assert(!g.tutorialBarracksReady());
   assert(!e.get('menu-button').classList.contains('tutorial-highlight'));
-  const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v4-normal')));
+  const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v5-normal')));
   restored.s.recallActive = false;
-  assert(!restored.build(), 'the site survives a v4 reload');
+  assert(!restored.build(), 'the site survives a v5 reload');
   assert.equal(restored.questDestination('quest-barracks').id, 'first-company-bend');
   restored.skipTutorial();
   restored.hero.gold = 19;
@@ -368,7 +368,7 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   press('Operations');
   press('Resource expeditions');
 }
-console.log('PASS four-class town service visits, v4 resume, recovery and Full Barracks access');
+console.log('PASS four-class town service visits, v5 resume, recovery and Full Barracks access');
 
 // A skip is a saved teaching choice. It must not simulate earned progression.
 for (const language of ['en', 'es']) {
@@ -388,7 +388,7 @@ for (const language of ['en', 'es']) {
   assert(!game.tutorialSkipped());
   skip();
   skip();
-  const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v4-normal')));
+  const restored = Campaign.restore(JSON.parse(storage.get('azeroth-v5-normal')));
   restored.checkQuests();
   assert(restored.tutorialSkipped());
   assert.equal(restored.activeTutorialQuests().length, 0);
@@ -410,7 +410,7 @@ for (const mode of ['normal','nightmare']) {
   sunset();
   assert.equal(g.notices.filter(n => n.text === 'Monsters grow stronger at night.').length, mode === 'normal' ? 1 : 0);
 }
-console.log('PASS confirmed Captain skip, v4 resume and first sunset');
+console.log('PASS confirmed Captain skip, v5 resume and first sunset');
 
 // Guided dialogue is distinct from legacy Recall-first saves, and the actual
 // native receipts control the debrief. These are controlled routing fixtures;

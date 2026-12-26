@@ -44,16 +44,54 @@ const draw = () => loop(now += 30);
 draw();
 function checkpoint(label) {
   assert(api.save(), label);
-  const key = scope.PrototypePersistence.saveKey;
-  const restored = Campaign.restore(JSON.parse(storage.get(key(mode))));
-  assert(!storage.has(key(developer ? 'normal' : 'developer')));
-  assert.equal(restored.s.mode, mode);
-  assert.equal(restored.tutorialStage(), game.tutorialStage(), label);
-  assert.equal(restored.criticalCodexCount(), game.criticalCodexCount());
-  for (const id of ['quest-barracks', 'quest-tutorial-board'])
-    assert.deepEqual(restored.s.quests[id], game.s.quests[id], label);
-  for (const [k, v] of Object.entries(game.s.discovered))
-    if (k.startsWith('npe:v1:')) assert.equal(restored.s.discovered[k], v, label + ' ' + k);
+  const P = scope.PrototypePersistence;
+  const key = P.saveKey(mode);
+  const bytes = storage.get(key);
+  assert.equal(JSON.parse(bytes).version, 5);
+  assert(!storage.has(P.saveKey(developer ? 'normal' : 'developer')));
+  const facts = state => Object.fromEntries(
+    Object.entries(state.discovered).filter(([k]) => k.startsWith('npe:v1:')),
+  );
+  function verify(restored) {
+    assert(restored, label);
+    assert.equal(restored.s.mode, mode);
+    assert.equal(restored.tutorialStage(), game.tutorialStage(), label);
+    assert.equal(restored.criticalCodexCount(), game.criticalCodexCount());
+    for (const id of ['quest-barracks', 'quest-tutorial-board'])
+      assert.deepEqual(restored.s.quests[id], game.s.quests[id], label);
+    assert.deepEqual(facts(restored.s), facts(game.s), label);
+  }
+  // Exercise a new storage session without disturbing the earned run.
+  const copy = new Map([[key, bytes]]);
+  let reject = false;
+  const open = () => P.create({ Campaign, storage: {
+    getItem: k => copy.get(k) ?? null,
+    setItem(k, value) {
+      if (reject && k === key) throw Error('Simulated primary failure');
+      copy.set(k, value);
+    },
+    removeItem: k => copy.delete(k),
+  } });
+  const session = open();
+  verify(session.load(mode));
+  if (['Briefing', 'Construction', 'Book', 'Captain acknowledgment'].includes(label)) {
+    const candidate = Campaign.restore(JSON.parse(P.prepareExternalExport(game, Campaign).text));
+    verify(candidate);
+    reject = true;
+    assert.throws(() => session.writeCandidate(candidate));
+    assert.equal(copy.get(key), bytes);
+    reject = false;
+    session.writeCandidate(candidate);
+    verify(open().load(mode));
+    copy.set(key, '{broken');
+    const recovery = open();
+    assert.equal(recovery.load(mode), null);
+    const option = recovery.recoveryOptions(mode)[0];
+    assert(option, label);
+    verify(recovery.recover(mode, option.id));
+    assert.equal(copy.get(key + '-unreadable-backup'), '{broken');
+    verify(open().load(mode));
+  }
   console.log(label, game.tutorialStage(), game.s.statistics.deaths, 'deaths');
 }
 function walk(to, radius = 50) {

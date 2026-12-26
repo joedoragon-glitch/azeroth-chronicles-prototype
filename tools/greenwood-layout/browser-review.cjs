@@ -106,7 +106,7 @@ const types = {
         });
       await page.addInitScript((state) => {
         localStorage.setItem('azeroth-display-language-v1', 'en');
-        localStorage.setItem('azeroth-v4-normal', JSON.stringify(state));
+        localStorage.setItem('azeroth-v5-normal', JSON.stringify(state));
         // This capture's 150% geometry is intentional. The default for new
         // players is now 125%, but explicit zoom preferences remain supported.
         localStorage.setItem('azeroth-pixi-settings-baseline-v1', 'applied');

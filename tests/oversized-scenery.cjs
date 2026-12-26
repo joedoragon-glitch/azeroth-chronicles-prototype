@@ -36,6 +36,10 @@ const frontier = snapshot.zones.frontier;
 const posts = zone => zone.props.filter(p => p.structure === 'watchpost');
 const expected = posts(g.zone()).map(p => [p.id, p.x, p.y]);
 assert.equal(expected.length, 6);
+const positions = new Map(expected.map(([id, x, y]) => [id, [x, y]]));
+assert.deepEqual(positions.get('frontier-layout-route-inspection-spur-55'), [2700, 950]);
+assert.deepEqual(positions.get('frontier-layout-roadworks-yard-22'), [1310, 580]);
+// Simulate the pre-#1008 positions in an expanded zone.
 frontier.regionalWorks = 1;
 for (const p of posts(frontier)) {
   if (p.id === 'frontier-layout-route-inspection-spur-55') p.x = 2580;
@@ -43,6 +47,14 @@ for (const p of posts(frontier)) {
 }
 const restored = Campaign.restore(snapshot);
 assert.deepEqual(posts(restored.zone()).map(p => [p.id, p.x, p.y]), expected);
-assert(restored.travel(-1));
-checkTransport(Campaign.restore(restored.snapshot()).zone());
-console.log('PASS scenery, v4 placement upgrade and paid caravan round trip');
+// Use the compact on-disk format as well as the expanded snapshot.
+const raw = JSON.stringify(Campaign.storageSnapshot(restored.snapshot()));
+for (const beast of art.caravanScenery) assert(!raw.includes(beast.id));
+const resumed = Campaign.restore(JSON.parse(raw));
+assert.deepEqual(posts(resumed.zone()).map(p => [p.id, p.x, p.y]), expected);
+assert.equal(resumed.hero.gold, 0);
+assert(resumed.travel(-1));
+const ironAgain = Campaign.restore(JSON.parse(JSON.stringify(Campaign.storageSnapshot(resumed.snapshot())))).zone();
+checkTransport(ironAgain);
+for (const beast of art.caravanScenery) assert(!ironAgain.props.some(p => p.id === beast.id));
+console.log('PASS scenery, v5 watchpost positions and paid caravan round trip');

@@ -2,7 +2,7 @@
 
 ## Draft #1005 · 26 December 2026
 
-This replaces the Ranger-only checkpoint and the assessment-only status in [the investigation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005#issuecomment-8083195795). The branch contains gameplay changes. Main a8cb6320 had the same gameplay as published dev.347 c4e6281d. The subsequent Mage reports identify dev.347. The original failing session has no verified runtime revision. The draft now includes main 510d7c9 (dev.349 plus #1004 documentation). Tutorial changes remain unpublished and physical-device acceptance is pending.
+This replaces the Ranger-only checkpoint and the assessment-only status in [the investigation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005#issuecomment-8083195795). The branch contains gameplay changes. Main a8cb6320 had the same gameplay as published dev.347 c4e6281d. The subsequent Mage reports identify dev.347. The original failing session has no verified runtime revision. The draft now includes main a69a4b5a (published dev.350 including #1004 and #1011). Tutorial changes remain unpublished and physical-device acceptance is pending.
 
 ## Owner clarification and draft checks
 
@@ -18,19 +18,21 @@ The Rogue could stall because opening protection prevented the automatic bell at
 
 ## Save and release handoff
 
-**Owner hold.** Keep #1005 in draft. No merge to main, release or PWA update. Do not infer permission from green checks or a mergeable branch. Work in #1011 owns the save redesign. The separate dev.350 candidate reviewed at 11fd84e5 targets v5 only, using the existing world generator and a fresh start for older saves. The b466a345 results below are historical and do not certify that candidate. It supersedes the compact v4 design in d7cd719. This tutorial branch still runs v4. Its v4 results establish a baseline only.
+**Owner hold.** Keep #1005 in draft. No merge to main, deployment or PWA rollout. #1011 shipped in dev.350. Its earlier prototypes and isolated serialization checks are superseded. This draft combines dd62d4c5 with a69a4b5a as dev.351. Only the generated worker conflicted. Rebuilt the worker and kept v5 writer ownership, failed-save handling and the existing transition marker. No new format or cleanup.
 
-**Isolated v5 check.** On b466a345, create a Normal and a Developer Ranger, brief companions, Recall and brief Barracks. Seed discovery flags for enrollment, practice, tour progress, a dismissed excursion, Barracks visit and pending return as a serialization fixture. Compare the full discovery map and all 33 quest records after JSON pack/restore, a new persistence session loading from memory storage, and restoring the external export. Both modes passed. The combined flags are artificial. This establishes record retention only. The combined game, import UI and recovery paths still need validation.
+**Combined v5 evidence.** Created eight dev.350 campaigns through the release-source creator (four classes, Normal and Developer). After the Captain briefing, the draft loaded both primary and portable forms, retained quest and discovery records and the current step, then saved and reopened each primary. Existing Developer campaigns keep their old enrollment. New Developer campaigns use the guided opening.
 
-A separate creator check with the unmodified b466a345 runtime and its production shell repeated all four Spanish Normal starts with an existing Developer Ranger. All four retained enrollment after v5 restore and left the Developer slot unchanged. The Developer Ranger still went directly to Recall there, as expected before #1005.
+- Earned simulation through the Captain response passed for all four Normal classes and Developer Rogue. The opt-in field driver compares nine saved checkpoints. Both Rogue runs also exercised portable export, candidate validation, rejected primary write, successful replacement, damaged-primary recovery and reopening at briefing, construction, book and acknowledgment. These use disposable storage, not a device quota simulation.
+- The v5 layout, save-update, write continuity, safety, recovery, writer, migration, restart, critical restart, Ringleader lifecycle and campaign-domain tests passed. The production-shell import checks include failed and successful confirmation. The introductory streak and ordinary pity passed after restoration.
+- Local mobile Chromium with WebGL2 passed background/Continue, reloading after canceled replacement, confirmed replacement and Developer Ranger followed by Normal Ranger and Rogue. The browser check now uses the running persistence helper. The Spanish companion test now checks the localized Captain title.
+- Await owner review and separate release authorization. Keep device save acceptance under #1007 and startup recovery under #1006. Do not infer the original installation’s build from emulation.
 
-Before any integration, compare the actual v5 implementation with the tutorial data below. Preserve their meaning through save, Continue, export/import and recovery within v5. Recheck Normal and Developer separately, including canceled replacement. Do not treat a legacy export or a tutorial skip as earned progress.
+**Continuity requirements**
 
 - Preserve enrollment, skip, movement, skill inspection, first lawful Charm, both real cast receipts, Captain briefing, Recall practice and town visits. The three quest IDs alone cannot reconstruct this order.
 - Preserve npe:v1:charmMiss1 through charmMiss3 and firstCharm separately from rogueCharmFailures. Reload after three valid misses, then confirm the next valid bell contact converts and clears both streaks. A fallen companion never reopens introductory pity.
 - Reconstruct the built Barracks and retain the optional first visit, Board steps, one-time Codex claim and pending Captain acknowledgment independently. Reload before and after each handoff. The bonus must apply exactly once.
 - Dismissing an excursion reminder cannot skip the lesson. Re-entering Millhaven must restore guidance. Keep the later gathering chapter separate.
-- Reconcile app.js, engine.js, the production shell, companion and quest UI tests and development state. Keep the slot assertions based on persistence.saveKey and preserve the v5 simulated write failure in the update test alongside its polling fix. Regenerate the worker after reconciling versions against current main. Verify a distinct build identity for any future release, then seek owner authorization.
 
 ## Findings and changes
 
@@ -49,7 +51,7 @@ Before any integration, compare the actual v5 implementation with the tutorial d
 | 19 | A local recruiter lookup and unguarded briefing mutations allowed Reedport to continue Greenwood. Restrict the lesson, credit and Captain entry points to the Vale, retaining regional services and the way home. |
 | 20 | Remove the first-build cost detail from character selection. Preserve the explicit Captain skip confirmation and the underlying economy. |
 
-## Verification and remaining acceptance
+## Earlier verification on v4
 
 Focused suites below passed during implementation. Run each with node tests/NAME.test.cjs. The visual suite used Playwright Chromium with CHROMIUM_EXECUTABLE set. Regenerate offline fingerprints with node scripts/build.cjs after future runtime integration. The dev.348 loader is already in this draft.
 
@@ -59,7 +61,7 @@ Focused suites below passed during implementation. Run each with node tests/NAME
 
 On the integrated dev.348 baseline, reran tutorial-guidance, tutorial-quest-chain-ui-v092, startup-update, adaptive-hud, pwa-release-id and service-worker. All passed. The additional tests/campaign-entry-browser.cjs run passed with active WebGL2 through a fresh Ranger, simulated background and Continue, save reload, canceled replacement and reload, and confirmed Mage replacement.
 
-Controlled fresh-start probes compared all four classes in Normal and Developer. Non-Rogues now reach normal practice after briefing in both modes. Rogue starts with Charm. Both supplied v4 exports restored with a paid Board and one book worth two percentage points. Existing paid saves do not replay the new debrief.
+Controlled fresh-start probes compared all four classes in Normal and Developer. Non-Rogues now reach normal practice after briefing in both modes. Rogue starts with Charm. On the historical v4 runtime both supplied v4 exports restored with a paid Board and one book worth two percentage points. Existing paid saves do not replay the new debrief.
 
 Phone-sized Spanish Chromium probes used local instrumentation with controlled positions and receipts. Canvas and active Pixi/WebGL2 showed the same Captain, excursion and Recall handoffs. The focused layout probe cleared competing notices and suspended the frame-skip emergency state after the busy software-rendered run produced a slowdown warning. The initial WebGL startup wait expired before the longer run succeeded. These checks do not certify performance. The map suite covered all five regions. The map-to-title probe left zero atlas toolbars. Closing the book explanation still allowed the Captain follow-up.
 

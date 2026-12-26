@@ -86,6 +86,8 @@ Son las teclas predeterminadas una vez aprendidas las habilidades. Cuando dos ha
 
 ## Guardar y actualizar
 
+**Si jugabas con el formato anterior, tendrás que empezar una nueva aventura cuando abras el juego por primera vez con el sistema de guardado v5.** El juego elimina automáticamente de este navegador las partidas antiguas, sus puntos de control y lo que habías desbloqueado. Conservas tus ajustes y las partidas v5. Los archivos que descargaste siguen donde los guardaste, pero ya no podrás importar los de formatos anteriores.
+
 Si te animas a seguir jugando, **haz una copia de la partida antes de borrar los datos del navegador, reinstalar el juego o cambiar de dispositivo**. Te lo digo porque la partida se guarda ahí mismo. Si mañana abres el enlace en otra computadora, no vas a encontrarla.
 
 - En **Partidas guardadas → Copias de seguridad**, exporta la partida que quieras conservar y guarda el archivo JSON fuera del navegador. Al importarlo, revisa los datos antes de reemplazar la partida de ese modo.

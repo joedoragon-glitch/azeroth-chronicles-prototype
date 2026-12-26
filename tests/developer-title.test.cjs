@@ -6,7 +6,7 @@ const { shell } = require('./helpers/production-shell.cjs');
 for (const language of ['en', 'es']) {
   const activeMode = language === 'es' ? 'nightmare' : 'normal';
   const storage = new Map();
-  const key = mode => 'azeroth-v4-' + mode;
+  const key = mode => 'azeroth-v5-' + mode;
   const campaigns = ['normal', 'nightmare'].map(mode => [
     key(mode), JSON.stringify(new Campaign(mode, 'ranger', () => 0.9).snapshot()),
   ]);

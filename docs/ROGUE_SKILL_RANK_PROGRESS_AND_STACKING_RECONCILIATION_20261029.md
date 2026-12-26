@@ -1,6 +1,6 @@
 # Rogue / Pícara — rank progression and stacking integration (29 October 2026)
 
-> **Balance handoff.** The [December B1 decision](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/602#issuecomment-7715822195) reopened numerical tuning. [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) shipped through #959. Preserve independent song stacking, Charm and v4 compatibility. Use the [Rogue handoff](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md) for subsequent changes and open review. The November freeze and original candidate status below are historical.
+> **Balance handoff.** The [December B1 decision](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/602#issuecomment-7715822195) reopened numerical tuning. [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) shipped through #959. Preserve independent song stacking, Charm and v5 compatibility. Use the [Rogue handoff](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md) for subsequent changes and open review. The November freeze and original candidate status below are historical.
 
 **Game:** So I Became the Dark Lord's Problem. **Related issue:** #602.
 **Scope:** Gameplay-ranked effects and instructor/journal verification. No artwork, names, graphics-engine or companion-navigation changes. No assumption that an unmerged draft is current release behavior.

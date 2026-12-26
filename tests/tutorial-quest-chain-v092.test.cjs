@@ -122,7 +122,7 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   const restored = C.restore(ledger, () => 0.9);
   assert(restored.s.quests['quest-barracks'].paid);
   assert(restored.s.quests['quest-tutorial-board'].active);
-  assert.equal(restored.s.version, 4, 'no v4 schema replacement');
+  assert.equal(restored.s.version, 5, 'v5 campaign format');
 }
 {
   const g = fresh();
@@ -181,7 +181,7 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   const old = g.snapshot();
   delete old.quests['quest-tutorial-board'];
   delete old.quests['quest-tutorial-gather'];
-  assert.doesNotThrow(() => C.restore(old), 'pre-v0.9.2 v4 remains loadable');
+  assert.doesNotThrow(() => C.restore(old), 'v5 with missing optional tutorial fields remains loadable');
   const loaded = C.restore(old);
   loaded.checkQuests();
   assert(loaded.s.quests['quest-tutorial-board']);

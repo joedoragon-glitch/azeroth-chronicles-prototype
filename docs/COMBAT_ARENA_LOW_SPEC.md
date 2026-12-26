@@ -1,6 +1,6 @@
 # Combat Diagnostics — unlisted low-spec combat playtest
 
-Combat Diagnostics uses the existing internal `arena` mode and independent v4
+Combat Diagnostics uses the existing internal `arena` mode and independent v5
 save, but it is **not shown to ordinary players**. It is available through an
 unlisted link to the *same* live game: `?combatDiagnostics=1` (append to the
 regular game URL; keep the existing path, including any `/repo/` prefix).
@@ -10,14 +10,14 @@ or finding the link may use it. There is no server-side identity check.
 The URL must be bookmarked or reopened to access the mode. The existing PWA
 manifest still launches the ordinary game without the query, rather than
 activating diagnostics for every installed user. The diagnostic run stays
-in `azeroth-v4-arena`; ordinary save/profile modes remain unchanged.
+in `azeroth-v5-arena`; ordinary save/profile modes remain unchanged.
 
 The link always uses the current deployed code, assets, engine, combat changes
 and service worker of the normal GitHub Pages/PWA application; it is not a
 separate standalone build. When a new version is published, the normal update
 notification/install-reload behavior applies on the playtest URL too.
 The tested hero level, learned skills, party and stage persist across updates
-subject to normal v4 save compatibility and explicit future migrations. Never
+subject to the [v5 save contract](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) and explicit future migrations. Never
 promise updates will preserve incompatible future save-format changes.
 
 ## Player flow
@@ -42,7 +42,7 @@ promise updates will preserve incompatible future save-format changes.
    The menu can create up to four completed,
    visually invisible Barracks with existing services. Death automatically
    returns the player to the safe hub.
-5. Saves use the existing v4 structure under the new arena slot. Enemy
+5. Saves use the compact v5 structure under the separate arena slot. Enemy
    populations are ephemeral and reconstructed for the selected stage on
    restore. Campaign stage clears, rescued progression and achievements are
    intentionally independent.
@@ -82,7 +82,7 @@ The normal service worker prepares a release-specific cache and offers
 offline sessions cannot obtain unpublished or undownloaded code. A retired
 encounter identifier safely resets the diagnostic location to the hub while
 preserving the character, instructor-learned skills, talents and party; current
-save migrations still apply. Future v4 schema changes must retain arena support
+save migrations still apply. Future schema changes must retain arena support
 and receive regression coverage.
 
 ## Verification and release gate

@@ -1,6 +1,41 @@
+# Campaign storage and recovery
+
+## Campaign v5 · published in dev.350 (#1011)
+
+[Deployment](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51913507767) and live build identity were verified. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) remains open for phone acceptance. Use the mode-specific saveKey and checkpointKey helpers in persistence.js. Ordinary updates, including #1005, must preserve current slots and must never repeat the transition.
+
+The expanded campaign in [PR #2](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/2) copied the entire state tree. New maps and diagnostics increased both primary and checkpoint size. Multiple modes compete for one origin quota. Simulated quota pressure reproduced the warning. The precise phone exception remains unverified.
+
+### Format boundary
+
+The owner approved automatic local cleanup on 25 December 2026. Only v5 loads. Reject incompatible imports before preview. A rollback cannot open v5 exports or recover removed local campaigns.
+
+Once the startup update check finishes, the window with writer ownership removes known v2 and v4 local campaigns, checkpoints, unreadable originals, restart data and backup reminders across all modes. Carry forward only audio preferences from the old profile when there is no v5 profile. Preserve language, graphics, controls, all v5 data and downloaded files. Never clear the entire origin.
+
+The `azeroth-v5-transition` marker tracks pending work, a pending notice and completion. Incomplete cleanup retries on launch. The title explains the change in the selected language after the language picker. Existing v5 players see a retention message if retired campaigns were also present. Fresh installations skip the announcement. There is no deletion button or confirmation. Later compatible launches skip completed cleanup.
+
+### Progress during development · 26 December 2026
+
+The original format selected individual fields. PR #2 began by copying the whole live campaign, which let new runtime objects silently enter saves. A blacklist applied after copying still traverses oversized or circular data. Start from the explicit selectors in `save.js`. The selector only reads named fields. ID-keyed maps record facts such as quest progress and discoveries. Keep unrelated runtime objects outside those maps.
+
+- Add a persistent field deliberately, define its meaning when missing and test save, restore and resave. Keep simulation effects, paths, debug history and construction audits in memory. Preserve campaign totals and rescue and boss-defeat receipts. Keep character progress, cooldowns, pending encounters, work orders, companions, buildings, discoveries, defeats, timers and actual loot.
+- Storage, checkpoints and portable JSON share the compact format. Completed campaigns use the same verified exporter. Only validated past writes enter checkpoints. Keep one checkpoint per mode, normal rotation at 60 seconds and a 2,000,000-character envelope limit. A quota failure cannot justify erasing the last fallback. Preserve failed v5 originals before explicit replacement. Report a successful primary separately from a preferences failure.
+- `save-layout.js` reuses the installed world generator with isolated randomness. Cache reference data for visited maps in memory. Store changes to scenery by prop ID and omit matching route geometry. Preserve removals, ordering exceptions, differing objects and player-owned items. A new area uses the current generator when visited. Check for missing side entrances in previously visited regions on restore.
+- Keep each saved actor's identity, home, pack and current state. Infer only shared defaults for the same monster type and role. Field positions in the v5 mask are append-only. Full health follows its matching generated maximum. Store absolute health and ceiling for injured and dead actors. Unmatched actors retain their values. Never recreate a missing enemy from a reference roster. Clear only spent, unreferenced generated Ringleaders.
+- Quest and zone validation follow the installed catalogue. Keep existing quest IDs stable, including the order of numbered quests. Append new quests. Preserve referenced zones, monster roles and identifiers. Removing or repurposing those identities, splitting previously shared defaults or changing campaign progression needs an explicit continuity check. Unresolvable references fail validation. Never reset on load failure.
+- At 5,000 uncollected drops, deliver additional crowns through the existing reward path. Keep previous drops. Refuse building or vitality purchases beyond the validator's limits before charging. These are controlled boundary cases.
+
+Ordinary updates retain v5 progress. v0.9.2 does not define prototype completion. No future reset is scheduled. The completion version and any reset remain separate owner decisions.
+
+### Verification
+
+`tests/save-update.test.cjs` simulates an update and checks local and exported saves, new content, retained progress, circular caches and ignored effects. `tests/save-write-continuity.test.cjs` covers native map visits, failed writes, stale writers and capacity boundaries. Also run save-layout, save-recovery-checkpoints, persistence-safety, migration, restart-recovery, critical-restart-recovery, ringleader-save-lifecycle and campaign-domains. Verify real installed PWA upgrades and phone load latency separately.
+
+## Historical records · earlier settings and release instructions are superseded above
+
 > **28 October 2026 successor configuration (proposed dev.214 / PR #575):** The checkpoint bundle now retains **one** validated recent checkpoint per mode, with a **2,000,000-character maximum encoded bundle**, replacing the former three entries / 500,000 characters. Old three-entry bundles remain readable for recovery; new checkpoint writes retain only the latest. If the sole checkpoint prevents a **primary** save due to storage quota, the writer discards the optional checkpoint and retries the primary write once. Unrelated storage errors do not delete checkpoints. The v4 save format and existing storage keys are unchanged. This source description is **not evidence of publication or device verification**; the dev.176 design and test receipts below are retained as history.
 
-# Save recovery checkpoints — dev.176
+## Save recovery checkpoints — dev.176
 
 Owner scope: bounded automatic checkpoints and a player-facing recovery path,
 following the dev.175 protection fix. Base: published dev.175,

@@ -52,7 +52,7 @@ for (const language of ['en', 'es']) {
     assert.equal(mainRows().length, 0);
     scope.Prototype.closeMenu();
   }
-  assert(JSON.parse(storage.get('azeroth-v4-normal')).discovered[flag]);
+  assert(JSON.parse(storage.get('azeroth-v5-normal')).discovered[flag]);
   assert(Campaign.restore(game.snapshot()).s.discovered[flag]);
   game.enter('vale');
   const witness = game.zone().npcs.find((n) => n.thornReport);

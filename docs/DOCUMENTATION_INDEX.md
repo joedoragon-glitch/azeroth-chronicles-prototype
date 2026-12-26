@@ -2,6 +2,8 @@
 
 **So I Became the Dark Lord's Problem** · Maintained directory · **501 Markdown documents indexed**.
 
+**Current save boundary.** From dev.350 onward, use [campaign v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) for every mode. Earlier references to v2/v4 migration, storage keys or import compatibility document past builds. Preserve ongoing v5 adventures across content updates.
+
 Each tracked Markdown file has **one directory entry** below, grouped by subject, with a one-sentence purpose. **Bold document links identify maintained guides and references**; other entries include dated records and superseded handoffs. This page helps you choose which file to open. It is **not** a release ledger, approval list, proof of implementation or invitation to resume an old task.
 
 **Read first:** [Development state](DEVELOPMENT_STATE.md) owns verified public-build and acceptance information; [Architecture](ARCHITECTURE.md) maps source owners; [Decisions](DECISIONS.md) gives design rules and supersessions; [AGENTS.md](../AGENTS.md) governs authorization; [Engineering workflow](MECHANIC_DEVELOPMENT.md) describes verification; [Brand identity](BRAND_IDENTITY.md) gives the official title and legacy exceptions.
@@ -520,13 +522,13 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 
 ## Save data, backup and recovery
 
-Players can [export or restore a campaign](../README.md#saves-updates-and-diagnostics) or [consultar la guía en español](../GUIA_EN_ESPANOL.md#guardar-y-actualizar). For engineering work, start with [v4 ownership](ARCHITECTURE.md#saves-browser-lifecycle-and-device-presentation) and [open save investigations](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026).
+Players can [export or restore a campaign](../README.md#saves-updates-and-diagnostics) or [consultar la guía en español](../GUIA_EN_ESPANOL.md#guardar-y-actualizar). For engineering work, start with [v5 ownership](ARCHITECTURE.md#saves-browser-lifecycle-and-device-presentation) and [open save investigations](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026).
 
 - [Greenwood rollback](GREENWOOD_FLAGSHIP_ROLLBACK_20261029.md) — *Dated record.* Regional art recovery instructions for an earlier release. This is unrelated to recovery of a player’s campaign.
 - [Ashen Frontier Recovery 240 Note](ASHEN_FRONTIER_RECOVERY_240_NOTE.md) — *Dated record.* Describes ashen frontier recovery 240 note decisions, constraints or engineering observations from its original development checkpoint.
 - [Director Chat Requests And Recovery 20261014](DIRECTOR_CHAT_REQUESTS_AND_RECOVERY_20261014.md) — *Dated record.* Describes director chat requests and recovery decisions, constraints or engineering observations from its original development checkpoint.
 - [Regional Recovery And Warning Audit DEV123](REGIONAL_RECOVERY_AND_WARNING_AUDIT_DEV123.md) — *Dated record.* Examines regional recovery and warning for source or design inconsistencies, recording dated findings and limits.
-- [Save Recovery Checkpoints DEV176](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) — *Dated record.* Original three-checkpoint design. Current storage retains one validated checkpoint per mode.
+- [Campaign storage and recovery](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) — **Maintained v5 contract.** Update continuity, automatic cleanup, checkpoints, export and import. Earlier instructions below that contract are historical.
 - [Treasury Death Recovery DEV128](TREASURY_DEATH_RECOVERY_DEV128.md) — *Dated record.* Specifies regional storage of lost crowns and their recovery from captain-gated caches.
 
 ## Documentation governance and reference records

@@ -14,6 +14,7 @@ const quick = new Set([
   'sprites',
   'prototype',
   'migration',
+  'save-update',
   'roads',
   'prototype-ui',
   'auto-potions',

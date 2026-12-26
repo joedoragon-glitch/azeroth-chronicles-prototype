@@ -20,7 +20,7 @@ function choose(app, label) {
       const app = shell(language, 'mage', { storage, graphicsGuard: Guard, stayOnTitle: true });
       const panel = app.scope.document.body.children.find((x) => x.id === 'gpu-renderer-trial');
       assert(panel.hidden, 'quarantine prompt must not cover the title');
-      const saved = storage.get('azeroth-v4-normal');
+      const saved = storage.get('azeroth-v5-normal');
       app.elements.get('title-continue').click();
       app.frame(0);
       assert.equal(app.scope.Prototype.started, true);
@@ -32,7 +32,7 @@ function choose(app, label) {
       assert.equal(storage.get(Guard.RECOVERY_HOLD_KEY), hold, 'no silent retry or hold clearing');
       assert.equal(storage.get(Guard.PENDING_KEY), undefined);
       assert.equal(
-        storage.get('azeroth-v4-normal'),
+        storage.get('azeroth-v5-normal'),
         saved,
         'graphics notice never rewrites the campaign',
       );

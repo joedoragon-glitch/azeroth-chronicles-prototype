@@ -35,7 +35,7 @@ for (const language of ['en', 'es']) {
     assert.equal(g.s.restCooldown, cooldown);
     assert.equal(g.hero.hp, hp);
     assert(g.s.discovered['vale:refuge-help:' + id]);
-    assert(JSON.parse(storage.get('azeroth-v4-normal')).discovered['vale:refuge-help:' + id]);
+    assert(JSON.parse(storage.get('azeroth-v5-normal')).discovered['vale:refuge-help:' + id]);
     assert(C.restore(g.snapshot()).s.discovered['vale:refuge-help:' + id]);
     if (id === 'rest') {
       e.get('touch-interact-button').click();

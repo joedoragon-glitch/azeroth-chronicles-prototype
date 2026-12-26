@@ -146,6 +146,14 @@ function observeRecovery(game, originalHp) {
   running.emergencyResetEncounter = () => { resets++; return originalReset(); };
   running.emergencyReturnToSafety = () => { relocations++; return originalReturn(); };
   const expectedHp = observeRecovery(running, g.hero.hp);
+  // A refuge tick can heal before the last autosave. Compare to that
+  // tick's independent HP accounting, not the pre-recovery fixture.
+  let committedHp = g.hero.hp;
+  const set = saved.set.bind(saved);
+  saved.set = (key, value) => {
+    if (key === Persistence.saveKey('normal')) committedHp = expectedHp();
+    return set(key, value);
+  };
   app.frame(0);
   app.frame(700);
   assert(app.scope.Prototype.frameSkip.emergency);
@@ -157,7 +165,7 @@ function observeRecovery(game, originalHp) {
   assert.equal(running.hero.gold, g.hero.gold);
   assert.equal(running.s.challenge.pending, false);
   const latest = JSON.parse(saved.get(Persistence.saveKey('normal')));
-  assert.equal(latest.hero.hp, g.hero.hp);
+  assert.equal(latest.hero.hp, committedHp);
   assert.equal(latest.statistics.deaths, 0);
 }
 // Severe freezes unrelated to combat still need an eventual last-resort
