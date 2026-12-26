@@ -13306,8 +13306,8 @@
     }
     renderer.queue(events);
     renderer.update(simulating ? dt : 0);
+    audio.effectBatch(events, game);
     for (const e of events) {
-      audio.effect(e);
       if (e.type === 'chargeInterrupted' && e.target === 'hero')
         status('Charged skill interrupted.');
       if (e.type === 'impactDamage' && e.target === 'hero')
