@@ -1,5 +1,9 @@
 # World proportion, edge-space and encounter-density guardrails
 
+## Regional scale decisions
+
+Compare structures against the visible character at equivalent zoom, allowing for local purpose, occupants and lore. Compact house exteriors can represent larger interiors. For the solitary Greenwood shelter by the gate, use the two matching goblin camp lean-tos as the size reference. Keep the larger camp landmark distinct. Retain the large ogre shelter. Preserve the bathhouse size, the Ministry’s civic role and the single boarding point at each end of the Ironroot caravan. [Placement and verification](ASSET_PROPORTION_OVERSIZE_REVIEW_20261223.md).
+
 > **Current-use boundary — 19 October 2026:** Apply this contract with [current development state](DEVELOPMENT_STATE.md). Dated verification/rollout sections retain their historical scope; they do not authorize work during the break.
 
 Status: **authorized layout and sprite-production policy; geometry changes pending measured audit**. Added 9 October 2026 from Joel's instructions. This is not a claim that world bounds or individual placements have already been changed or tested.

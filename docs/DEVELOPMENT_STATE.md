@@ -1,5 +1,9 @@
 # Development state
 
+## 26 December 2026 — Regional proportions · #1008 · candidate
+
+[Scenery review](ASSET_PROPORTION_OVERSIZE_REVIEW_20261223.md) covers the Greenwood shelter, timber watchposts, Crownwatch civic buildings, Stonecross pay desk, mounted patrols and the Ironroot caravan. The Ministry gains a second gallery above the unchanged gate. The bathhouse keeps its size with a continuous roofline. Both remain exterior-only. Publication and device acceptance remain separate.
+
 ## 25 December 2026 — Regional loading · #1003 · dev.348 published
 
 [Issue #1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) reproduced on draft `714346ce` when replacing a Developer Ranger with a Mage or reloading the same Ranger from the mode menu. Direct Continue retained its campaign. The released renderer rebinds changed campaigns under cover and cancels superseded preparation. Browser checks cover ordinary entry, replacement and simulated visibility returns. The separate fresh-start warning remains unreproduced. A physical phone resume, lock/unlock and OS discard remain unverified. Keep #1006 open and do not infer device acceptance from desktop Chromium.
@@ -531,8 +535,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.348 -->
-**Current code/build version:** `0.9.1+snapshot.dev.348` — Regional loading and campaign renderer recovery in #1003.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.349 -->
+**Current code/build version:** `0.9.1+snapshot.dev.349` — Regional scenery proportions in #1008.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -558,9 +562,9 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.348 published** | #1003 merged at `13447f25` after #989. |
-| Build/cache version | **`0.9.1+snapshot.dev.348`** | Regional loading. |
-| Focused automation | **Per revision** | See the loading PR for renderer and transition evidence. Installed-device testing remains open. |
+| Source | **dev.349 candidate** | #1008 based on dev.348. |
+| Build/cache version | **`0.9.1+snapshot.dev.349`** candidate | Regional scenery proportions. |
+| Focused automation | **dev.349 candidate** | Canvas and Pixi artwork, road clearances, v4 restoration and caravan round trips. |
 | GitHub Pages publication | **dev.348** | Offline build and Pages deployment succeeded. Public build.txt matched `13447f25170fed40014822f41d2f25dfde0c85b0`. Physical-device uptake and live WebGL playtesting remain unverified. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
