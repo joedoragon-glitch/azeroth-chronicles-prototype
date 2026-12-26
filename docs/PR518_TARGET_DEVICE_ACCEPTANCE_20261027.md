@@ -8,7 +8,7 @@ On the **exact proposed commit and same real devices**, verify fresh install and
 
 [Historical run #40844836507](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40844836507) excluded the separate default-migration journey. Check actual migration coverage for the tested revision.
 
-For [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006), separate the first successful Continue from the later campaign-change fallback. Check cold New Game, switching campaigns without replacing a save, and foreground return. Preserve actual recovery holds and verify retained saves independently of graphics preparation.
+For [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006), record the installed build before interpreting results. On dev.348 check a fresh start, then prolonged background suspension, lock/unlock and return through Continue. Distinguish process eviction from a live resume. Check active renderer, retained save, scene, movement and any warning. Direct Continue may retain the same Campaign. Save-specific Continue may replace it. The published correction passed simulated returns, including accelerated time, which cannot certify native iOS behavior. Keep the issue open pending owner results. Preserve actual recovery holds.
 
 ## Devices and permission boundary
 

@@ -421,7 +421,7 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 
 - [November performance program](PERFORMANCE_FIRST_PLAYTEST_PROGRAM_20261106.md) — *Dated record.* Closed sprint, measurement method and hardware acceptance limits.
 
-**Rendering.** [Architecture](ARCHITECTURE.md#rendering-and-performance-presentation-is-not-the-simulation) describes the PixiJS WebGL2 default, selectable Canvas fallback and shared overlays. Earlier benchmark results apply to their tested builds and devices.
+**Rendering.** [Regional loading](ARCHITECTURE.md#pixi-loading-during-startup-and-travel) covers preparation, identical artwork and recovery diagnostics. [Architecture](ARCHITECTURE.md#rendering-and-performance-presentation-is-not-the-simulation) describes the PixiJS WebGL2 default, selectable Canvas fallback and shared overlays. Earlier benchmark results apply to their tested builds and devices.
 
 - **[Pixi Performance Acceptance](PIXI_PERFORMANCE_ACCEPTANCE_755.md)** — **Acceptance reference.** Paired Chromium/source workload comparisons from merged #765, not verified hardware FPS.
 - **[Canvas–Pixi visual parity](PIXI_VISUAL_PARITY_20261031.md)** — **Feature contract.** Original draw-layer ownership, animation/cache rules, matched-composite acceptance and #748 repair evidence.

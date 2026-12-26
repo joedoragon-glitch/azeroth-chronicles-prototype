@@ -42,7 +42,7 @@ When lore introduces a named NPC, object, faction uniform or creature, create it
 
 ### Whole artwork and texture reuse
 
-For the [#1003 investigation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1003), identical complete monster artwork may share a texture across instances. Preserve differences in the complete rendered variant. Do not split bodies into interchangeable heads, weapons or clothing. This applies across families and regions. Joel approved the same whole-artwork rule for other regional assets. Keep distinct variants and never infer equivalence from shared parts. Check the candidate and actual uploads before describing any savings as shipped.
+Published in [#1003](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1003). Use the [normal renderer inventory](ARCHITECTURE.md#pixi-loading-during-startup-and-travel) across regions. Pixi can share a complete procedural texture for monsters, scenery, buildings, NPCs and resource nodes only when render kind, pixel dimensions, logical size, anchors and every RGBA pixel match. A fingerprint selects candidates. The first paint still occurs. Preserve each actor’s identity and pose. Keep multipart artwork independent. No body-part matching, special sharing keys or separate loading lists.
 
 ### Winter Estate garden rendering (dev.340)
 

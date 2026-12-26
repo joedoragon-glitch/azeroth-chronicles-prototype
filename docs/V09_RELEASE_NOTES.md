@@ -6,6 +6,12 @@ You can [play the prototype](../README.md#play) now. I’m still working on **v0
 
 I’ve also been changing things along the way, sometimes simply because I wanted to see how they’d turn out. If you play the Ranger, for instance, you’ll find five normal skills and five charged ones on the two bars. I’m still trying out that arrangement.
 
+## 25 December 2026 · dev.348
+
+I’d much rather wait a little at the loading screen than have the game stop while I’m walking around. So I’ve moved more of the work of drawing each region to that screen. When several monsters or objects look exactly alike, the game can now keep one copy of the picture and still treat each of them separately.
+
+I also fixed a problem that could make the game switch to Canvas when you started another adventure or loaded a different save. I still have to check what happens on my phone when I open the game for the first time or come back after leaving it in the background for a while.
+
 ## Planned v0.9.2 — functional completion, not new feature expansion
 
 The [milestone and remaining checks](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026) cover save continuity, earned progression, device acceptance and release preparation. The [publication history](DEVELOPMENT_STATE.md#publication-history) records what shipped. I haven’t decided what will go into v0.9.3.

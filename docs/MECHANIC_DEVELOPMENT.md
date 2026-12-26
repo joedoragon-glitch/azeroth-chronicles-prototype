@@ -53,7 +53,7 @@ Make the **smallest coherent working change**, not an isolated demonstration tha
 | **Happy path** | Does the actual player input reach the resolver and produce the expected outcome? |
 | **Refusal/cancellation** | What if the target disappears, action is ineligible, attack is interrupted or the player cancels? Are costs/state still correct? |
 | **Deaths and transitions** | Does it survive hero/companion death, target defeat, encounter reset, zone exit/reentry and pause/resume? |
-| **Persistence** | Does v4 save/reload preserve intended state and clear temporary state, including older backups when relevant? |
+| **Persistence** | Does the supported format preserve intended state and clear transient state? Check the [v4 and draft v5 boundary](DEVELOPMENT_STATE.md#current-playtest-reports) before assuming import compatibility. |
 | **Related systems** | Do other classes, AI, controls, UI, sound, renderer fallback and resource budgets still behave correctly? |
 
 Apply only relevant rows; an audio listening-room change, for instance, needs browser audio unlock, stop/replay, offline behavior and **no campaign-save access**, not a full combat matrix.

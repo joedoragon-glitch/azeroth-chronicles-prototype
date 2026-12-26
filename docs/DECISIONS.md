@@ -762,6 +762,8 @@ The subsequent Dark Crown pass had its own authorization. Follow [current priori
 
 **Status source:** [Performance closeout #839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839); [development state](DEVELOPMENT_STATE.md) owns published build receipts and owner-device acceptance details.
 
+**Save format scope.** The rules below describe v4 on dev.348. The separate [#1011](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1011) design starts fresh with v5 and the existing generator. No conversion or automatic deletion is authorized. See the [current evidence](DEVELOPMENT_STATE.md#current-playtest-reports).
+
 ### 3 November 2026 — IndexedDB migration deferred; revisit at future development stages
 
 **Owner-approved decision (issue [#773](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/773), implementation [PR #775](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/775)): DEFER, not reject.** Keep the existing browser `localStorage` v4 primary save and one recent validated recovery checkpoint **per existing mode**, with writer fencing, legacy import, manual external JSON exports and optional browser storage-persistence protection. Do **not** migrate production campaign data to IndexedDB, enable dual writes, change the save format/keys or increase local checkpoint counts under this approval.
