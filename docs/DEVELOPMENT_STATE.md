@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.358 -->
-**Current code/build version:** `0.9.1+snapshot.dev.358` — Four Dark Crown wall corrections, draft for visual review.
+**Current code/build version:** `0.9.1+snapshot.dev.358` — Dark Crown wall corrections and outdoor bed and table cleanup, draft for visual review.
 
 [Quest implementation and Phase II allocation](SECONDARY_QUESTS_V2_PHASE_ONE.md) covers 19 secondary cards and the fortress approach. Fresh saves use the five-stop estate survey, four regional surveys with a required site and three bridge patrols. Earlier campaigns retain prior objectives for these eight quests. Unsafe Crossings preserves existing credit and requires Reed Beasts for new progress. The optional merchant exchange stays available before and after the Lifebuilder fight. Marches alternatives stay parked. Phase II assigns 5,325 XP to main quests and 3,675 to secondary quests. Each region retains its XP budget. Combat XP and previously paid quests stay unchanged. The separate crown allocation below applies to unpaid objectives.
 
@@ -57,7 +57,7 @@ Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-m
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.358** | [Four outdoor sites](REGIONAL_ART_968.md) in Dark Crown, based on dev.357. |
+| Source | **dev.358** | [Four open Crown sites and targeted furnishing cleanup](REGIONAL_ART_968.md) in Dark Crown and Ashen Frontier, based on dev.357. |
 | Build/cache version | **`0.9.1+snapshot.dev.358`** candidate | Existing v5 campaigns continue. No new reset. |
 | Candidate automation | **dev.358** | Regional walls, crossings, fort combat, v5 save update and offline build. Visual review pending. |
 | Published baseline automation | **dev.357** | #1018 release checks and Pages workflow succeeded. |

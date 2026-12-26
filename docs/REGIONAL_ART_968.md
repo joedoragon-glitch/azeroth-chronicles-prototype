@@ -6,9 +6,9 @@ The owner approved opening the residential plots in Crownwatch and Ash Refuge. R
 
 The open sites retain their existing combat areas and 200-unit margin. No removed props provide projectile cover. Expand earlier v5 scenery against the original Crown layout before applying revision 3. Check with `node tests/regional-wall-revision.test.cjs` alongside the regional, fortification and save-update tests.
 
-### Outdoor furnishings under review
+### Outdoor furnishings · v0.9.2 scope
 
-#8 used the existing map for staged encounters. It did not add beds. #25 added outdoor domestic props including a bunk to the Dark Lord’s field cluster. When Cindermaw became the field boss, [7bb8799e](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/7bb8799e) carried the cluster into the final court. #80 and #85 gave fortress logistics its own bunk and table. #968 moved them to the roadside while leaving the logistics bay behind. The Citadel already has a barracks bay and Cindermaw’s Treasury has an ash den. This draft preserves furnishings pending a separate design decision. No new interiors or combat rebalance are included.
+#8 used the existing map for staged encounters. It did not add beds. #25 added outdoor domestic props including a bunk to the Dark Lord’s field cluster. When Cindermaw became the field boss, [7bb8799e](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/7bb8799e) carried the cluster into the final court. #80 and #85 gave fortress logistics its own bunk and table. #968 moved them to the roadside while leaving the logistics bay behind. The Citadel already has a barracks bay and Cindermaw’s Treasury has an ash den. Remove freestanding decorative bed frames in the Ashen Frontier and Dark Crown only. Existing v5 references expand against their original layout before revision 4 removes the bunks. Remove the isolated table by the Crown water tower and the duplicate map table at the Frontier inspection yard. Keep the map beside the tent, the final court command table, bedrolls, nests, tents and indoor furnishings. Revisit other domestic props, additional interiors and any expansion or consolidation of outdoor sites during individual regional passes. No combat rebalance is included.
 
 ## Part A · individual release · 23 December 2026
 

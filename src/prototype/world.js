@@ -1014,7 +1014,7 @@
   // These four Crown sites are open. The separate fortress-gate quest
   // landmark, combat districts and all resident identities stay in place.
   function openCrownSites(z, game) {
-    if (z.id !== 'crown' || !z.regionalWorks || z.regionalWorks >= 3 || game.legacyWallReference) return;
+    if (z.id !== 'crown' || !z.regionalWorks || z.regionalWorks >= 3 || game.sceneryReferenceRevision < 3) return;
     z.props = z.props.filter(p =>
       p.belt !== 'settlement-major-8' &&
       p.belt !== 'settlement-minor-5' &&
@@ -1032,6 +1032,19 @@
   function finishOutdoor(z, game) {
     finishRegionalWorks(z, game);
     openCrownSites(z, game);
+    // The shared bunk artwork is a furnished bed. Leave field bedrolls,
+    // shelters, den bedding and every interior furnishing alone.
+    if ((z.id === 'frontier' || z.id === 'crown') && z.regionalWorks &&
+        z.regionalWorks < 4 && (game.sceneryReferenceRevision ?? 4) >= 4) {
+      // One map remains at the inspection post. The Crown logistics
+      // table was left by the water tower, far from the supply bay.
+      const spareTable = z.id === 'crown'
+        ? 'crown-layout-fortress-logistics-13'
+        : 'frontier-layout-inspection-yard-26';
+      z.props = z.props.filter(p => !p.decorative || p.r ||
+        (p.structure !== 'bunk' && !(p.id === spareTable && p.structure === 'war-table')));
+      z.regionalWorks = 4;
+    }
     const targets = tributeTargets[z.id];
     const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
     if (!targets || z[revision] === 1) return z;

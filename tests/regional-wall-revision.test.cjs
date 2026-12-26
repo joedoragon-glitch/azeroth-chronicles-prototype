@@ -16,7 +16,11 @@ function inspect(g) {
   g.enter('frontier');
   const f = g.zone();
   assert.equal(belt(f, orc).length, 23);
-  assert.equal(f.regionalWorks, 2);
+  assert.equal(f.regionalWorks, 4);
+  assert(!f.props.some(p => p.structure === 'bunk'));
+  assert(f.props.some(p => p.structure === 'sleep-roll'));
+  assert(!f.props.some(p => p.id === 'frontier-layout-inspection-yard-26'));
+  assert(f.props.some(p => p.id === 'frontier-layout-route-inspection-spur-56' && p.structure === 'war-table'));
   assert.deepEqual(f.perimeters.find(p => p.id === orc),
     { id: orc, x: 1580, y: 145, X: 2110, Y: 620 });
   assert.equal(belt(f, overlook).length, 30);
@@ -26,6 +30,11 @@ function inspect(g) {
   assert(g.blocked(2160, 2150, f.id, 15));
   g.enter('crown');
   const z = g.zone();
+  assert.equal(z.regionalWorks, 4);
+  assert(!z.props.some(p => p.structure === 'bunk'));
+  assert(!z.props.some(p => p.id === 'crown-layout-fortress-logistics-13'));
+  assert(z.props.some(p => p.id === 'world-life-habitat-22' && p.structure === 'war-table'));
+  assert(z.props.some(p => p.structure === 'sleep-roll'));
   for (const id of ['settlement-major-8', 'settlement-minor-5'])
     assert(!z.props.some(p => p.id === id || p.belt === id));
   assert.equal(belt(z, roost).length, 0);
@@ -56,11 +65,12 @@ function inspect(g) {
 }
 inspect(game);
 const old = new C('normal', 'ranger', random);
-old.legacyWallReference = true;
+old.sceneryReferenceRevision = 2;
 old.enter('crown');
 old.enter('frontier');
 old.hero.gold = 3789;
 const prior = old.snapshot();
+for (const id of ['frontier', 'crown']) assert(prior.zones[id].props.some(p => p.structure === 'bunk'));
 for (const id of ['frontier', 'crown']) prior.zones[id].props.reverse();
 const ordered = C.storageSnapshot(structuredClone(prior));
 for (const id of ['frontier', 'crown']) assert(ordered.zones[id].props.order);
@@ -69,4 +79,6 @@ inspect(restored);
 assert.equal(restored.hero.gold, 3789);
 const saved = restored.snapshot();
 assert.deepEqual(C.restore(C.storageSnapshot(structuredClone(saved)), random).snapshot(), saved);
-console.log('PASS four Crown sites, no phantom walls, final quest gate, Frontier retention and ordered v5 reload');
+restored.enter('citadel');
+assert(restored.zone().props.some(p => p.structure === 'citadel-barracks-bay'));
+console.log('PASS outdoor bunk cleanup, Citadel quarters, four Crown sites, no phantom walls, final quest gate, Frontier retention and ordered v5 reload');
