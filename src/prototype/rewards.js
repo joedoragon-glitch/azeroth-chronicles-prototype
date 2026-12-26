@@ -92,7 +92,7 @@
           // The paid flag already persists in v4 saves: no second narrative flag or replay.
           const index = Number(q.id.slice('quest-'.length));
           const payoff = Number.isInteger(index) ? Narration[index] : null;
-          if (!R.greenwoodCards[q.id] && payoff && (payoff.kind === 'narration' || payoff.kind === 'milestone'))
+          if (!R.questCards[q.id] && payoff && (payoff.kind === 'narration' || payoff.kind === 'milestone'))
             this.notice(
               payoff.text,
               payoff.kind === 'milestone' ? 5.5 : 6.8,

@@ -151,17 +151,9 @@
 };
   // A short regional clue beside each existing objective; quest rules and rewards are unchanged.
   const questLore = {
-  "Unsafe Crossings": [
-    "Raised roads keep the fishing settlements connected, but the wetlands around them are dangerous.",
-    "Los caminos elevados comunican los pueblos pesqueros, pero las marismas que los rodean son peligrosas."
-  ],
   "Hidden Provisions": [
     "Direjaw controls the guards at Mirejaw's supply landing. Fisher crews want the provisions held beyond it.",
     "Direjaw manda sobre los guardias del embarcadero de Mirejaw. Los pescadores quieren recuperar las provisiones retenidas allí."
-  ],
-  "Shadows After Sundown": [
-    "At Lantern Shore, some lights belong to neither boats nor villages.",
-    "En Lantern Shore, algunas luces no pertenecen a barcos ni a aldeas."
   ],
   "Beyond the Main Road": [
     "Reedport, Fisher Camp and Mirejaw's marsh territory do not all answer to the same authority.",
@@ -320,6 +312,10 @@
     }
     const localPair = pair => pair[getLanguage() === 'es' ? 1 : 0];
     function reading(key, back) {
+      if (getGame().zoneId === 'march') {
+        const note = Campaign.rules.marchReadings[key];
+        return note ? [action(localPair(note.title), () => openMenu(localPair(note.title), localPair(note.body), [], back))] : [];
+      }
       const entry = Campaign.rules.greenwoodReadings[key];
       if (getGame().zoneId !== 'vale' || !entry) return [];
       const title = localPair(Campaign.rules.greenwoodCards[entry.quest].title);
@@ -329,7 +325,7 @@
       return [action(label, () => openMenu(title, localPair(entry.body), [], back))];
     }
     function questStory(q) {
-      const card = Campaign.rules.greenwoodCards[q.id];
+      const card = Campaign.rules.questCards[q.id];
       if (card) return localPair(card.story);
       return questLore[q.name]?.[getLanguage() === 'es' ? 1 : 0] || '';
     }
@@ -3735,8 +3731,8 @@
         back,
       );
     }
-    function greenwoodCard(q, completed, back) {
-      const game = getGame(), card = Campaign.rules.greenwoodCards[q.id];
+    function regionalCard(q, completed, back) {
+      const game = getGame(), card = Campaign.rules.questCards[q.id];
       const title = localPair(card.title), reward = q.gold + localPair([' crowns', ' coronas']) + ' · ' + q.xp + ' XP';
       const resolved = game.s.quests[q.id]?.closedByPeace;
       const summary = resolved ? localPair(['Resolved by peace', 'Resuelta por la paz']) : reward;
@@ -3744,15 +3740,18 @@
       const progress = translate(game.questProgress(q, undefined, getLanguage()));
       const siteChecklist = q.id === 'quest-5' && !q.minSites;
       const instruction = siteChecklist ? localPair(['Visit all five places in any order.', 'Visita los cinco lugares en cualquier orden.']) : goal;
-      return action(title, () => {
+      const handwritten = !completed && (q.id === 'quest-7' || q.id === 'quest-10');
+      const row = action(title, () => {
         const target = !completed && game.questDestination(q.id);
         const actions = completed ? [] : [
           action(localPair(['Show on map', 'Ver en el mapa']), () => showMap(back, q.id), '', !target),
           action('Track quest', () => storyNavigate(target, q.name, q.id), '', !target),
         ];
         openMenu(title, [questStory(q), ...(completed ? [] : [instruction, progress]), summary].join('\n\n'),
-          actions, back, { view:'quest-detail', layout:'choices' });
+          actions, back, { view:'quest-detail', layout:'choices', handwritten });
       }, completed ? summary : goal + '\n' + summary);
+      row.handwritten = handwritten;
+      return row;
     }
     function quests(atBoard, back = closeMenu, completed = false, sideQuests = false, browse = false, introduction = false) {
       const activeSuffix = getLanguage() === 'es' ? ' · ACTIVA' : ' · ACTIVE';
@@ -3846,8 +3845,8 @@
           ? 'Finished quests and rewards.'
           : (getLanguage() === 'es' ? 'Elige una misión. Las recompensas se entregan automáticamente.' : 'Choose a quest. Rewards arrive automatically.'),
         [
-          ...local.map((q) => Campaign.rules.greenwoodCards[q.id]
-            ? greenwoodCard(q, completed, returnHere)
+          ...local.map((q) => Campaign.rules.questCards[q.id]
+            ? regionalCard(q, completed, returnHere)
             : action(
               translate(q.name) + (completed ? '' : activeSuffix),
               () => {

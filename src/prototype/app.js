@@ -694,12 +694,13 @@
     spanishText[englishTitle] = spanishTitle;
     spanishText[englishObjective] = spanishObjective;
   }
-  for (const card of Object.values(Campaign.rules.greenwoodCards)) {
+  for (const card of Object.values(Campaign.rules.questCards)) {
     spanishText[card.title[0]] = card.title[1];
     spanishText[card.goal[0]] = card.goal[1];
   }
   for (const pair of Object.values(Campaign.rules.estateLabels)) spanishText[pair[0]] = pair[1];
   Object.assign(spanishText, {
+    'Reedport fish and paper for the Keeper’s Archive travel along this Crown-maintained causeway.': 'Por esta calzada que mantiene la Corona pasan el pescado de Reedport y el papel para el Archivo del Guardián.',
     'Goblin roadside camp': 'Campamento goblin',
     'Merchant wagon to Flooded Marches': 'Carreta de mercaderes a Flooded Marches',
     'Mill bridge': 'Puente del molino',
@@ -4609,6 +4610,7 @@
     document.body.classList.add('menu-open');
     syncJoystickPresentation();
     $('modal').hidden = false;
+    $('modal').classList.toggle('handwritten', !!options.handwritten);
     $('modal-title').textContent = translateMenu(title);
     const descriptionHost = $('modal-description');
     const archiveReading = menu.view === 'archive-reading';
@@ -4973,6 +4975,7 @@
           details(b, a);
         }
         b.disabled = a.disabled === true;
+        b.classList.toggle('handwritten', !!a.handwritten);
         b.classList.toggle('tutorial-highlight', !!a.tutorialHighlight);
         b.onclick = () => {
           audio.unlock().then(() => audio.interfaceSound('confirm'));
@@ -8527,6 +8530,7 @@
     titleImportNotice = imported;
     showTitleScreen();
   }
+  const marchReadingProps = new WeakMap();
   function nearestNPC() {
     const zone = game.zone();
     const homestead =
@@ -8544,6 +8548,15 @@
       .filter((n) => game.interactionDistance(n) < 115)
       .sort((a, b) => game.interactionDistance(a) - game.interactionDistance(b))[0];
     // Leave rest, gathering, combat clues and all primary interactions untouched.
+    if (!nearby && zone.id === 'march') {
+      if (!marchReadingProps.has(zone.props))
+        marchReadingProps.set(zone.props, zone.props.filter(p =>
+          (p.regionalDistrict === 'camp-work' && p.structure === 'fish-rack') ||
+          (p.regionalDistrict === 'archive-relief' && p.structure === 'drying-rack')));
+      const prop = marchReadingProps.get(zone.props).find(p => game.interactionDistance(p) < 105);
+      if (prop) return { ...prop, kind: 'site-reading', id: prop.regionalDistrict,
+        name: Campaign.rules.marchReadings[prop.regionalDistrict].title[language === 'es' ? 1 : 0] };
+    }
     if (nearby || zone.id !== 'vale') return nearby;
     const garden = game.estateApproaches().find(p => p.id === 'gardens');
     if (garden && game.interactionDistance(garden) < 105)
@@ -8703,6 +8716,23 @@
         save();
         openMenu(n.name, text[language === 'es' ? 1 : 0], [action('Back', closeMenu)]);
       }
+      return;
+    }
+    if (game.zoneId === 'march' && (n.kind === 'site-reading' || n.id === 'night-site')) {
+      const note = Campaign.rules.marchReadings[n.id], es = language === 'es', i = es ? 1 : 0;
+      const lines = [note.body[i]];
+      if (n.id === 'night-site') {
+        if (!game.interact(n)) return;
+        save();
+        const state = game.s.quests['quest-10'];
+        if (!state.paid && !state.closedByPeace) {
+          if (!game.s.discovered['march:night-site']) lines.push(es ? 'Visita Lantern Shore de noche.' : 'Visit Lantern Shore at night.');
+          if (state.count < 2) lines.push((es ? 'Derrota a los Lantern Wraiths' : 'Defeat Lantern Wraiths') + ' · ' + state.count + '/2');
+        }
+        lines.push(es ? 'De noche, el ferry espera hasta que despejen la salida. De día puedes cruzar.' :
+          'At night the ferry waits until the Wraiths blocking departure are cleared. Daylight opens the crossing again.');
+      }
+      openMenu(note.title[i], lines.join('\n\n'), []);
       return;
     }
     const reading = game.zoneId === 'vale' && Campaign.rules.greenwoodReadings[
@@ -9564,7 +9594,7 @@
       if (q) quests.push(q);
     }
     for (const q of quests) {
-      if (q.kind === 'patrol' || (q.kind === 'night' && !outside)) continue;
+      if ((q.kind === 'patrol' && !(q.species && outside && (q.id === focusQuest || q.id === questGuide?.id))) || (q.kind === 'night' && !outside)) continue;
       const n =
         q.kind === 'night' &&
         q.region === region.id &&
@@ -9576,7 +9606,7 @@
         !n ||
         n.hidden ||
         n.internalSite ||
-        n.type === 'mob' ||
+        (n.type === 'mob' && !q.species) ||
         n.thornFootprint ||
         !Number.isFinite(n.x) ||
         !Number.isFinite(n.y)

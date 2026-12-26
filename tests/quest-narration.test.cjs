@@ -101,7 +101,7 @@ for (let i = 0; i < quests.length; i++) {
   assert(c.hero.gold >= before.crowns + q.gold, 'Quest crowns remain unchanged');
   if (q.xp > 0) assert(c.hero.xp !== before.xp || c.hero.level > 1, 'Quest XP is awarded');
   const cards = c.notices.filter((n) => n.kind === 'narration' || n.text === prose[i]?.text);
-  const quiet = i === 4 || i === 5;
+  const quiet = i === 4 || i === 5 || i === 10;
   if (quiet) assert(c.storyReadings().some(entry=>entry.text===prose[i].text));
   if (prose[i] && !quiet) {
     assert.equal(cards.length, 1, 'Exactly one selected card for ' + q.id);

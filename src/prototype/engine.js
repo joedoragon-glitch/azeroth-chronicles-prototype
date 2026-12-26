@@ -1351,8 +1351,7 @@
             ? 'Both Crown specialists are free. The fortress approach now leads to the Dark Lord.'
             : 'The Dark Lord remains beyond the fortress, but first free Vera from Cindermaw and Tovan from the Citadel.',
         );
-      if (n.id === 'night-site')
-        parts.push('Visit after dark and defeat two Lantern wraiths for Shadows After Sundown.');
+
       if (z.id === 'vale' && n.id === 'cache')
         parts.push(
           "Scornfang's Goblins move furnishings and building supplies through this yard as the old Forest Crypt becomes a winter retreat. Their records track what has been saved, repaired, or carefully moved.",
@@ -1506,6 +1505,7 @@
             z.enemies.filter(
               (e) =>
                 e.type === 'mob' &&
+                this.patrolCredit(q, e) &&
                 !e.guard &&
                 !e.neutral &&
                 !e.summon &&
@@ -1608,6 +1608,7 @@
           q.target +
           ' supplies recovered' + (q.clear && !this.peace && !this.miniCleared(q.clear,q.region) ? ' · clear courtyard guardians' : '')
         );
+      if (q.species === 'reedbeast') return (p?.count || 0) + '/' + q.target + ' Reed Beasts';
       if (q.kind === 'patrol') return (p?.count || 0) + '/' + q.target + ' outdoor enemies';
       if (q.kind === 'night')
         return (
@@ -4030,7 +4031,7 @@
         case 'landmark': {
           const first = !this.s.discovered[this.definition().id + ':' + npc.id];
           this.discover(npc.id);
-          if (this.zoneId !== 'vale' || !R.greenwoodReadings[npc.id]) this.say(this.siteDescription(npc));
+          if (!(this.zoneId === 'march' && npc.id === 'night-site') && (this.zoneId !== 'vale' || !R.greenwoodReadings[npc.id])) this.say(this.siteDescription(npc));
           if (first) this.announceLandmark(npc);
           return true;
         }
@@ -4277,7 +4278,7 @@
       return [
         onboarding,
         ...D.quests.map((q, i) => {
-          const id = this.questId(i), card = R.greenwoodCards[id],
+          const id = this.questId(i), card = R.questCards[id],
             estate = id === 'quest-5' && this.s.discovered?.['greenwood:estate-survey-v2'],
             rule = estate ? R.estateSurvey : R.quests[i],
             room = rule.kind === 'bundles' ? R.supplyRooms.find((r) => r.region === q[0]) : null;
@@ -4701,7 +4702,7 @@
           p &&
           !p.closedByPeace &&
           !p.done &&
-          ((q.kind === 'patrol' && e.type === 'mob' && !e.guard && !this.isDungeon()) ||
+          ((q.kind === 'patrol' && this.patrolCredit(q, e) && e.type === 'mob' && !e.guard && !this.isDungeon()) ||
             (q.kind === 'night' && e.species === 'wraith' && e.nightOnly && this.night()))
         )
           p.count++;
@@ -5293,7 +5294,7 @@
             const first = !this.s.discovered[this.definition().id + ':' + n.id];
             this.discover(n.id);
             if (first) {
-              if (z.id !== 'vale' || !R.greenwoodReadings[n.id]) this.say(this.siteDescription(n));
+              if (!(z.id === 'march' && n.id === 'night-site') && (z.id !== 'vale' || !R.greenwoodReadings[n.id])) this.say(this.siteDescription(n));
               this.announceLandmark(n);
             }
           }
@@ -6657,6 +6658,10 @@
       tacticalRogueRouteSearches.delete(e);
       return false;
     }
+    patrolCredit(q, e) {
+      return !q.species || (this.zoneId === q.region && e.species === q.species &&
+        !e.guard && !e.summon && !e.developerSummon && !e.owner);
+    }
     tacticalFieldSurrenderEligible(e) {
       if (e?.hpTarget === 0) return false;
       // Pilot: only ordinary unsummoned roaming field enemies. Named posts,
@@ -6712,7 +6717,7 @@
       this.awardEnemyReward(e);
       for (const q of this.questDefs().filter((q) => q.region === this.definition().id)) {
         const p = this.s.quests[q.id];
-        if (p && !p.closedByPeace && !p.done && q.kind === 'patrol') p.count++;
+        if (p && !p.closedByPeace && !p.done && q.kind === 'patrol' && this.patrolCredit(q, e)) p.count++;
       }
       this.checkQuests();
       // Do not count a surrender as a kill, or create a kill-streak wave.

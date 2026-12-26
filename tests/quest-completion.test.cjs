@@ -26,7 +26,7 @@ for (const mode of ['normal', 'nightmare']) {
     } else if (q.kind === 'patrol') {
       for (const e of c
         .zone()
-        .enemies.filter((e) => e.type === 'mob' && !e.guard)
+        .enemies.filter((e) => e.type === 'mob' && !e.guard && (!q.species || e.species === q.species))
         .slice(0, q.target))
         kill(c, e);
     } else if (q.kind === 'bundles') {

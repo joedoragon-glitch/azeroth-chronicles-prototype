@@ -1142,7 +1142,7 @@
       'night-site':
         'Lantern Shore is the southern mangrove coast and ferry departure. At night the ferryman waits until the Wraiths are cleared; daylight opens the crossing again.',
       'bridge-lake':
-        'Reedport fish and paper for the Keeper’s Archive travel along this Crown-maintained causeway. Lantern Wraiths help preserve records and take care with their lamps; the Archive’s flooding remains unexplained.',
+        'Reedport fish and paper for the Keeper’s Archive travel along this Crown-maintained causeway.',
     },
     highlands: {
       ore: 'Separate silver and copper loads leave for Stonecross’s portrait-crown mint, then guarded wagons serve the Ashen Frontier and Dark Crown. Quarry Outpost’s name predates the Crown’s discovery: its entire working district now serves the coinage-ore supply chain.',
@@ -2859,6 +2859,89 @@
       "Entrada de la Cripta del Bosque"
     ]
   };
+  const marchCards = {
+    "quest-7": {
+      "title": [
+        "Unsafe Crossings",
+        "Cruces peligrosos"
+      ],
+      "story": [
+        "Help make the marshes safer for everyone.",
+        "Ayuda a que las marismas sean más seguras para todos."
+      ],
+      "goal": [
+        "Defeat 6 Reed Beasts outdoors in the Flooded Marches.",
+        "Derrota a 6 Reed Beasts al aire libre en las Marismas."
+      ]
+    },
+    "quest-10": {
+      "title": [
+        "Shadows After Sundown",
+        "Sombras después del anochecer"
+      ],
+      "story": [
+        "Help keep Lantern Shore safe after dark.",
+        "Ayuda a mantener la seguridad en Lantern Shore por la noche."
+      ],
+      "goal": [
+        "Visit Lantern Shore at night and defeat 2 Lantern Wraiths in the Marches.",
+        "Visita Lantern Shore de noche y derrota a 2 Lantern Wraiths en las Marismas."
+      ]
+    }
+  };
+  const marchReadings = {
+    "camp-work": {
+      "title": [
+        "Two crocodiles",
+        "Dos cocodrilos"
+      ],
+      "body": [
+        "Something was eating the Reed Beasts’ eggs and their young. You should have heard what they had to say about Mirejaw and Direjaw. What good were two grown crocodiles if they couldn’t take care of a problem like that?\n\nWell, they did.",
+        "Algo se estaba comiendo los huevos y las crías de los Reed Beasts. Había que oírlos hablar de Mirejaw y Direjaw. ¿Para qué servían dos cocodrilos tan grandes si no podían resolver un problema como ese?\n\nBueno, lo resolvieron."
+      ]
+    },
+    "watch": {
+      "title": [
+        "Above the waterline",
+        "Hasta donde sube el agua"
+      ],
+      "body": [
+        "Just above the waterline, between the fish racks and the piles of shells, you can count the nests. If you want to count the eggs, you’ll have to take that up with the parents.",
+        "Un poco más arriba de donde llega el agua, entre los secaderos de pescado y los montones de conchas, puedes contar los nidos. Si quieres contar los huevos, eso ya tienes que discutirlo con los padres."
+      ]
+    },
+    "night-site": {
+      "title": [
+        "Imported robes",
+        "Túnicas importadas"
+      ],
+      "body": [
+        "If you’re going to sell a Lantern Wraith an imported robe, you’d better know how much it costs where they make it. He does. What did you think he was studying at the Archive?",
+        "Si vas a venderle una túnica importada a un Lantern Wraith, más vale que sepas cuánto cuesta en el país de origen. Él lo sabe. ¿Qué tú creías que estaba estudiando en el Archivo?"
+      ]
+    },
+    "outbound": {
+      "title": [
+        "The other way",
+        "En sentido contrario"
+      ],
+      "body": [
+        "The Lantern Wraiths came the other way, from Ironroot. Between the mines and the mint they couldn’t stand it there anymore. You still want to go?",
+        "Los Lantern Wraiths hicieron el viaje al revés. Vinieron de Ironroot. Entre las minas y la casa de la moneda ya no había quien aguantara aquello. ¿Tú todavía quieres ir?"
+      ]
+    },
+    "archive-relief": {
+      "title": [
+        "A little farther away",
+        "Un poquito más lejos"
+      ],
+      "body": [
+        "The Keeper is delighted to have the Lantern Wraiths help him with his records. He’d be even happier if they kept their lanterns a little farther from the paper. It took long enough to get it dry.",
+        "Al Guardián le encanta que los Lantern Wraiths lo ayuden con los registros. Eso sí, que aparten un poquito el farol de la hoja. Con el trabajo que ha costado secarla."
+      ]
+    }
+  };
+  const questCards = { ...greenwoodCards, ...marchCards };
   const estateSurvey = quest('sites', null, Object.keys(estateLabels));
   const quests = [
     quest('rescue', 'thorn'),
@@ -2868,7 +2951,7 @@
     quest('sites', null, ['bridge-north', 'port']),
     explore(['goblin-camp', 'orchard', 'den-ruins', 'bridge-south', 'mill-pond', 'cache']),
     quest('rescue', 'mire'),
-    quest('patrol', 6),
+    { ...quest('patrol', 6), species: 'reedbeast' },
     quest('rescue', 'archive'),
     quest('bundles', 3),
     quest('night', 2, ['night-site']),
@@ -8498,7 +8581,7 @@
     resourceDepositCounts,
     attacks,
     sites,
-    greenwoodCards, greenwoodReadings, estateLabels, estateSurvey,
+    greenwoodCards, greenwoodReadings, questCards, marchReadings, estateLabels, estateSurvey,
     quests,
     barriers,
     channelProfiles,
