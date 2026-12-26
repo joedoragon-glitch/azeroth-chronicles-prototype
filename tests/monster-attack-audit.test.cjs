@@ -24,7 +24,7 @@ assert.deepEqual(
   Array.from({ length: 7 }, (_, index) => 'boss/cindermaw/' + index),
   'all seven approved ministry slots remain separately audited',
 );
-assert.equal(report.counts.captain, 21);
+assert.equal(report.counts.captain, 24);
 assert.deepEqual(
   report.rows
     .filter((row) => /^captain\/supply-crown\/[0-9]+$/.test(row.id))
@@ -32,12 +32,12 @@ assert.deepEqual(
     .sort(),
   Array.from({ length: 7 }, (_, i) => 'captain/supply-crown/' + i),
 );
-assert.equal(report.counts['captain-phase'], 5);
+assert.equal(report.counts['captain-phase'], 6);
 assert.equal(report.counts.night, 2);
 assert.equal(report.counts.ranged, 18);
-assert.equal(report.counts['rogue-basic'], 84);
-assert.equal(report.counts['rogue-signature'], 40);
-assert.equal(report.counts['basic-attack'], 28);
+assert.equal(report.counts['rogue-basic'], 85);
+assert.equal(report.counts['rogue-signature'], 41);
+assert.equal(report.counts['basic-attack'], 29);
 assert.equal(report.counts.frenzy, 12);
 assert.equal(report.counts['environment-trap'], 3);
 assert.equal(
@@ -48,7 +48,7 @@ assert.equal(
 );
 assert.equal(new Set(report.rows.map((row) => row.id)).size, report.rows.length);
 assert(report.rows.every((row) => row.source && row.mechanic));
-assert.equal(report.rows.length, 270, '264 presentation IDs + three trap kinds + three recoveries');
+assert.equal(report.rows.length, 277, '271 presentation IDs + three trap kinds + three recoveries');
 assert(
   report.rows
     .filter((row) => baseline.rows.some((item) => item.id === row.id))

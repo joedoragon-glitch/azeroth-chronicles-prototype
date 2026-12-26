@@ -2029,17 +2029,18 @@
       if (captain.name !== profile.name) captain.name = profile.name;
     }
     fieldCaptainPopulation(z) {
-      if (z.id !== 'frontier' || this.peace) return;
-      const key = 'frontier-overseer',
+      if ((z.id !== 'frontier' && z.id !== 'vale') || this.peace) return;
+      const mason = z.id === 'vale';
+      const key = mason ? 'vale-mason' : 'frontier-overseer',
         profile = R.roomCaptains?.[key];
       if (!profile) return;
-      let captain = z.enemies.find((e) => e.fieldCaptain);
+      let captain = z.enemies.find((e) => e.fieldCaptain && !e.developerSummon && !e.summon);
       if (!captain) {
         const i = this.regionIndex(z.id),
           r = D.regions[i],
           scale = R.ordinaryMeleeScaling[i],
-          sp = D.species[i][0],
-          raw = profile.patrol?.[0] || [1200, 950],
+          sp = D.species[i].find(row => row[0] === profile.species) || D.species[i][0],
+          raw = profile.post || profile.patrol?.[0] || [1200, 950],
           p = this.safe(raw[0], raw[1], z.id),
           hp = Math.round((65 + i * 105) * scale.hp * 2),
           damage = Math.round((7 + i * 8) * scale.damage * 1.25),
@@ -2057,7 +2058,7 @@
           },
           p,
         );
-        captain.pack = 'frontier-overseer';
+        captain.pack = key;
         z.enemies.push(captain);
       }
       if (!captain.captain && !captain.fieldCaptain) this.invalidateEnemyLeaderAuraFrame();
@@ -2069,13 +2070,14 @@
       captain.captainVisualIdol = profile.visualIdol || profile.mentor;
       captain.visualScale = profile.visualScale || 1.18;
       captain.specialCd = Math.min(captain.specialCd ?? 1.25, 1.25);
-      captain.captainPatrolIndex = Number.isInteger(captain.captainPatrolIndex)
-        ? captain.captainPatrolIndex
-        : 0;
-      captain.captainPatrolWait = Math.max(0, captain.captainPatrolWait || 0);
+      if (profile.patrol) {
+        captain.captainPatrolIndex = Number.isInteger(captain.captainPatrolIndex)
+          ? captain.captainPatrolIndex : 0;
+        captain.captainPatrolWait = Math.max(0, captain.captainPatrolWait || 0);
+      }
       captain.fieldCaptainVersion = 1;
       this.upgradeCaptainEndurance(captain, profile);
-      this.applyCaptainRematchLevel(captain, 'frontier');
+      if (!mason) this.applyCaptainRematchLevel(captain, 'frontier');
       if (captain.name !== profile.name) captain.name = profile.name;
       z.fieldCaptainVersion = 1;
     }
@@ -2673,7 +2675,7 @@
       const captains = Object.entries(R.roomCaptains || {})
         .filter(
           ([id]) =>
-            id === 'supply-' + region || (region === 'frontier' && id === 'frontier-overseer'),
+            id === 'supply-' + region || (region === 'vale' && id === 'vale-mason') || (region === 'frontier' && id === 'frontier-overseer'),
         )
         .map(([id, profile]) => ({
           id: 'captain:' + id,
@@ -2715,7 +2717,7 @@
         const profile = R.roomCaptains[option.profile];
         const region = this.regionIndex();
         const species = D.species[region][0];
-        const field = option.profile === 'frontier-overseer';
+        const field = !!(profile.patrol || profile.post);
         const original = field
           ? z.enemies.find((e) => e.fieldCaptain && e.captainProfile === option.profile)
           : this.s.zones[option.profile]?.enemies.find((e) => e.roomCaptain);
@@ -2747,9 +2749,11 @@
           enemy.fieldCaptain = true;
           enemy.fieldCaptainVersion = 1;
           enemy.meleeBalanceVersion = 1;
-          enemy.captainPatrolIndex = 0;
-          enemy.captainPatrolWait = 0;
-          enemy.pack = 'frontier-overseer';
+          if (profile.patrol) {
+            enemy.captainPatrolIndex = 0;
+            enemy.captainPatrolWait = 0;
+          }
+          enemy.pack = option.profile;
         } else {
           enemy.roomCaptain = true;
           enemy.roomGuard = true;
@@ -5518,7 +5522,10 @@
       e.captainPhase = true;
       e.captainPhaseMove = 1;
       e.captainAttackRate = 1;
-      if (phase.kind === 'scramble') {
+      if (phase.kind === 'polish') {
+        // The standard captain phase shortens the special cooldown. Keep full warnings.
+        e.specialCd = Math.min(e.specialCd, 1);
+      } else if (phase.kind === 'scramble') {
         e.captainPhaseMove = 1.28;
         e.captainAttackRate = 0.8;
         e.pursuitBurst = Math.max(e.pursuitBurst || 0, 2.4);
@@ -5676,6 +5683,24 @@
             x: D.towns[this.regionIndex()][0], y: D.towns[this.regionIndex()][1],
           }) >= 160);
     }
+    // Ground seams use the same frozen capsules for warnings, AI, blocks and damage.
+    masonLines(a) {
+      const {x, y, angle} = a;
+      const seam = (fromX, fromY, x, y, halfWidth) => ({fromX, fromY, x, y, halfWidth});
+      if (a.index === 0) {
+        // Snap the near chalk line through the target. The middle stays clear.
+        const far = y + (a.fromY < y ? 136 : -136);
+        return [seam(x-86,y,x+86,y,16), seam(x+86,y,x+86,far,16),
+          seam(x+86,far,x-86,far,16), seam(x-86,far,x-86,y,16)];
+      }
+      if (a.index === 1)
+        return [seam(a.fromX,a.fromY,x+55*Math.cos(angle),y+55*Math.sin(angle),22)];
+      // Cut the specimen along three planes. Each actor can be hit just once.
+      return [0, 1, 2].map(i => {
+        const axis = angle + i*Math.PI/3, dx = 132*Math.cos(axis), dy = 132*Math.sin(axis);
+        return seam(x-dx,y-dy,x+dx,y+dy,14);
+      });
+    }
     startCaptainAttack(e, target, withdrawal = false, helpOnly = false) {
       const profile = this.captainProfile(e),
         plans = profile?.attacks || [];
@@ -5767,6 +5792,7 @@
               : R.bossAreaGeometry.captainDefaultOtherRadius),
           sequence: [],
         };
+      if (e.captainProfile === 'vale-mason') a.arenaLines = this.masonLines(a);
       if (plan.tracking) {
         a.shotNumber = 1;
         a.targetId = target === this.hero ? 'hero' : target.id;
@@ -8515,7 +8541,7 @@
           e.ashCloud.expires > this.s.time
         )
           for (const victim of this.combatTargets()) this.ashMovementFactor(victim);
-        if (e.fieldCaptain && e.captainPhase && e.aggro && e.hp > 0) {
+        if (e.fieldCaptain && e.captainProfile === 'frontier-overseer' && e.captainPhase && e.aggro && e.hp > 0) {
           e.captainOvertimeCd = Math.max(0, (e.captainOvertimeCd ?? 12) - ordinary);
           if (e.captainOvertimeCd === 0) {
             this.captainOvertimeRecruit(e);
@@ -8658,8 +8684,9 @@
           (this.enemySupportHeal(e) || this.enemySupportApproach(e, dt))
         )
           continue;
-        if (!e.aggro && e.fieldCaptain) this.updateCaptainPatrol(e, dt);
-        else if (
+        if (!e.aggro && e.fieldCaptain) {
+          if (e.captainProfile === 'frontier-overseer') this.updateCaptainPatrol(e, dt);
+        } else if (
           !e.aggro &&
           !e.veraEscort &&
           !this.updateThornPatrol(e, dt) &&

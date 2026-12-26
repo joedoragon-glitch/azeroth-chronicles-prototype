@@ -2339,7 +2339,8 @@
             (a.captainProfile === 'supply-march' && a.index === 0) ||
             (a.captainProfile === 'supply-highlands' && a.index === 0) ||
             (a.captainProfile === 'frontier-overseer' && a.index === 2));
-        if (nativeCaptainCone || nativeEncapsulation || nativeCaptainCharge) {
+        if (nativeCaptainCone || nativeEncapsulation || nativeCaptainCharge ||
+            (a.captainSkill && a.captainProfile === 'vale-mason' && a.arenaLines)) {
           const receipt = this.worldCriticalAction(
             e, 'world/captain/' + a.captainProfile + '/' + a.index,
           );

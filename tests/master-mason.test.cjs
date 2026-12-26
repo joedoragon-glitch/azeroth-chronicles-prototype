@@ -1,0 +1,123 @@
+'use strict';
+const assert = require('node:assert/strict');
+const C = require('../src/prototype/engine.js');
+const FX = require('../src/prototype/combat-visuals.js');
+const {completeFieldOpening} = require('./helpers/field-opening.cjs');
+const key = 'vale-mason';
+const find = g => {
+  const crew = g.zone().enemies.filter(e => e.captainProfile === key && !e.summon);
+  assert.equal(crew.length, 1);
+  return crew[0];
+};
+const reload = g => C.restore(JSON.parse(JSON.stringify(C.exportSnapshot(g.snapshot()))));
+for (const mode of ['normal', 'nightmare']) {
+  let g = new C(mode, 'mage');
+  const old = g.snapshot();
+  old.zones.vale.enemies = old.zones.vale.enemies.filter(e => !e.fieldCaptain);
+  delete old.zones.vale.fieldCaptainVersion;
+  g = reload(C.restore(old));
+  const e = find(g), z = g.zone(), wagon = z.npcs.find(n => n.id === 'outbound');
+  assert.equal(e.species, 'skeleton');
+  assert.equal(e.captainMentor, 'crypt');
+  assert.equal(e.captainVisualIdol, 'crypt');
+  assert.equal(g.enemyRanged(e), false);
+  assert.equal(e.maxHp, 420);
+  assert.equal(g.treasuryRecoverySite().profile, 'supply-vale');
+  completeFieldOpening(g);
+  g.s.party = [];
+  Object.assign(g.hero, {x:wagon.x,y:wagon.y});
+  assert.deepEqual([e.x,e.y], C.rules.roomCaptains[key].post);
+  assert(!C.rules.roomCaptains[key].patrol);
+  assert(z.enemies.some(u=>u.pack==='vale-pack-6' && u.species==='skeleton' &&
+    Math.hypot(e.x-u.x,e.y-u.y)<180));
+  assert(Math.hypot(wagon.x-e.x,wagon.y-e.y) > g.enemyAcquisitionRange(e)+100);
+  const patrol = g.updateCaptainPatrol, follow = g.follow;
+  g.updateCaptainPatrol = () => assert.fail('no idle patrol');
+  g.follow = function(actor,...args) {
+    assert.notEqual(actor.id,e.id,'no idle pathfinding');
+    return follow.call(this,actor,...args);
+  };
+  for (let i=0; i<80; i++) g.updateEnemies(.05);
+  g.updateCaptainPatrol=patrol;
+  g.follow=follow;
+  assert(!e.aggro);
+  assert.deepEqual([e.x,e.y],C.rules.roomCaptains[key].post);
+  assert(g.visibleNPCs().some(n => n.id === 'outbound'));
+  e.hp = e.maxHp/2;
+  assert(g.triggerCaptainPhase(e));
+  assert(!g.triggerCaptainPhase(e));
+  assert.equal(e.captainOvertimeCd,0);
+  g.damage(e, 5000, 'hero');
+  g.rollHp(e, 6, true);
+  assert(e.deathPaid);
+  assert.equal(g.s.treasuryRecovery.vale?.captainVictories || 0,0);
+  g = reload(g);
+  assert.equal(find(g).hp,0);
+  Object.assign(g.hero,{x:800,y:500});
+  g.updatePacks(61);
+  assert.equal(find(g).hp,420);
+  assert.equal(find(g).captainPhase,false);
+}
+const g = new C('normal','mage'), e = find(g);
+completeFieldOpening(g);
+g.s.time = 30;
+g.s.mercyTime = 0;
+g.s.party = [];
+g.zone().enemies = [e];
+e.aggro = true;
+const World = require('../src/prototype/critical-world-native.js');
+g._criticalWorldNative = World.createSession(require('../src/prototype/critical-executions.js'),
+  require('../src/prototype/critical-levels.js'), {enabled:true, stream:{next:()=>0}});
+g._criticalWorldNative.setCriticalLevel('world',1);
+const origin = {x:2580,y:680};
+const cast = i => {
+  Object.assign(g.hero, origin, {hp:500,maxHp:500,immune:0});
+  delete g.hero.hpTarget;
+  e.lastCaptainAttack = null;
+  g.random = () => [.01,.48,.99][i];
+  assert(g.startCaptainAttack(e,g.hero));
+  const a = e.telegraph;
+  assert.equal(a.index,i);
+  assert.equal(FX.warningShapes(a,[]).length,[4,1,3][i]);
+  g.random = () => .99;
+  return a;
+};
+for(let i=0;i<3;i++) {
+  const a=cast(i);
+  const before=g.targetHp(g.hero);
+  g.resolveAttack(e);
+  assert(g.targetHp(g.hero)<before, a.name+' hits the mark');
+  assert(a.criticalExecution, a.name+' uses one shared critical receipt');
+  assert(g.effects.some(f=>f.skillId==='captain/'+key+'/'+i && f.stage==='impact' &&
+    !f.target && f.geometry.arenaLines.length===a.arenaLines.length));
+  e.telegraph=null;
+  const next=cast(i);
+  // Inside the border, on the false reflection, or between adjacent cleavage planes.
+  const [dx,dy]=[[0,68],[0,58],[78,45]][i];
+  Object.assign(g.hero,{x:next.x+dx,y:next.y+dy});
+  g.resolveAttack(e);
+  assert.equal(g.targetHp(g.hero),500,a.name+' respects safe gaps');
+  e.telegraph=null;
+}
+const dev=new C('developer','ranger');
+const copy=dev.developerSummon('captain:'+key);
+assert(copy?.fieldCaptain && copy.summon && copy.developerSummon);
+assert.equal(copy.baseHp,find(dev).baseHp);
+console.log('PASS Master Mason · stationary wagon encounter, saves, return, phase, native warnings, real hits and misses, developer summon');
+for (const lang of ['en','es']) {
+  const game = new C(), wagon = game.zone().npcs.find(n => n.id==='outbound');
+  let menu;
+  const menus = require('../src/prototype/menus.js').create({
+    getGame:()=>game, Campaign:C, D:C.data, getLanguage:()=>lang,
+    action:(name,run)=>({name,run}), openMenu:(title,body,actions)=>{menu={title,body,actions};},
+  });
+  const before=game.hero.gold;
+  menus.transport(wagon);
+  const travel=menu.actions[0].name;
+  menu.actions.at(-1).run();
+  assert(menu.body.includes(lang==='es'?'terminen el turno':'finish their shift'));
+  menu.actions[0].run();
+  assert.equal(menu.actions[0].name,travel);
+  assert.equal(game.hero.gold,before);
+  assert.equal(game.zoneId,'vale');
+}

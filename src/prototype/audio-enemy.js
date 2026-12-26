@@ -22,6 +22,7 @@
     'supply-march': [48, 43],
     'supply-highlands': [43, 38],
     'supply-crown': [52, 64],
+    'vale-mason': [62, 61], // Lifebinder's falling semitone
     'frontier-overseer': [50, 45],
     wraith: [73, 68],
     stalker: [47, 42],
@@ -241,6 +242,19 @@
         const g = d.geometry || {};
         // The warning and recorded foundation keep their original scheduling.
         // Only a release receives the long material tail, never each victim.
+        if (d.accent === 'vale-mason' && d.action === 'line') {
+          // Four setts seat in quick succession, a split glass ping, or one dry break.
+          const glass = d.material === 'spectral', cut = d.material === 'bone';
+          const count = glass ? 2 : cut ? 1 : 4;
+          for (let i=0; i<count; i++) {
+            const at = now + i * (glass ? 0.072 : 0.046);
+            this.noiseBurst(at, cut ? 0.15 : 0.055, glass ? 0.018 : 0.047,
+              'bandpass', glass ? 2600 : cut ? 1950 : 580, 1.3, 'effects', 'fall');
+            this.tone(glass ? 84-i : cut ? 50 : 44+i%2, at, glass ? 0.26 : 0.095,
+              0.032, glass ? 'sine' : 'triangle', 'effects', 0.003);
+          }
+          return true;
+        }
         const voice = releaseTimbre(d, g);
         if (
           this.encounterGesture?.(

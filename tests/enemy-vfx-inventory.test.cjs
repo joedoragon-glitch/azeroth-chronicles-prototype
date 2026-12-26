@@ -17,7 +17,7 @@ assert.equal(
   54,
   'all currently authored boss actions (including Keeper sabotage and seven ministry slots) are inventoried',
 );
-assert.equal(report.counts.captain, 21, 'all five captain movesets are inventoried');
+assert.equal(report.counts.captain, 24, 'all six captain movesets are inventoried');
 assert.deepEqual(
   report.rows
     .filter((r) => /^boss\/cindermaw\/[0-9]+$/.test(r.id))
@@ -26,10 +26,10 @@ assert.deepEqual(
   Array.from({ length: 7 }, (_, i) => 'boss/cindermaw/' + i),
   'each approved regular ministry slot retains its own identity',
 );
-assert.equal(report.counts['captain-phase'], 5, 'captain second phases are independently listed');
+assert.equal(report.counts['captain-phase'], 6, 'captain second phases are independently listed');
 assert.equal(report.counts.night, 2);
 assert.equal(report.counts.ranged, 18);
-assert.equal(report.counts['basic-attack'], 28);
+assert.equal(report.counts['basic-attack'], 29);
 assert(report.rows.some((r) => r.id === 'projectile/crownguard/arrow'));
 assert(report.rows.some((r) => r.id === 'projectile/wraith/spectral'));
 assert(report.rows.some((r) => r.id === 'projectile/wolf/arrow'));

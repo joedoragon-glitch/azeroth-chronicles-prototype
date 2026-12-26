@@ -6,7 +6,7 @@ function wagon(z) {
 }
 function check(g) {
   const z = g.zone(), group = wagon(z);
-  assert.equal(z.enemies.length, 32);
+  assert.equal(z.enemies.length, 33);
   assert.equal(group.length, 5);
   assert.equal(group.filter(e => e.pack === 'vale-pack-6').length, 3);
   assert.equal(z.enemies.filter(e => e.species === 'goblin').length, 12);

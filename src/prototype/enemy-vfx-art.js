@@ -83,6 +83,7 @@
     ],
   });
   const captains = Object.freeze({
+    'vale-mason': [['seal', 'stone'], ['seal', 'bone'], ['fall', 'stone']],
     'supply-vale': [
       ['rush', 'fur'],
       ['roots', 'root'],
@@ -116,6 +117,7 @@
     ],
   });
   const phases = Object.freeze({
+    'vale-mason': ['command', 'bone'],
     'supply-vale': ['scramble', 'dust'],
     'supply-march': ['molt', 'mire'],
     'supply-highlands': ['howl', 'fur'],
@@ -123,6 +125,7 @@
     'frontier-overseer': ['command', 'steel'],
   });
   const captainBasics = Object.freeze({
+    'vale-mason': ['slam', 'stone'],
     'supply-vale': ['cleave', 'fur'],
     'supply-march': ['bite', 'mire'],
     'supply-highlands': ['claw', 'fur'],
@@ -838,6 +841,8 @@
       rec = recipe(f.identity, a, f),
       fx = FX;
     if (!rec || !fx) return;
+    if (a.captainProfile === 'vale-mason' && a.arenaLines)
+      return fx.masonStone(ctx, screen, a, progress);
     if (rec.action === 'bind' && rec.material === 'dust') return;
     if (a.selfDefense || a.kind === 'summon' || a.kind === 'volley' || a.kind === 'ring') return;
     const patches = game.attackPatches(a),

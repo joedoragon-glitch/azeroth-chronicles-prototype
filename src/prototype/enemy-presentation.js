@@ -30,6 +30,7 @@
     darklord: ['arcane', 'military'],
   });
   const captains = Object.freeze({
+    'vale-mason': ['stone', 'skeleton'],
     'supply-vale': ['dust', 'goblin'],
     'supply-march': ['wet', 'mire'],
     'supply-highlands': ['stone', 'ogre'],
@@ -62,6 +63,7 @@
     'summon',
     'projectile',
     'frenzy',
+    'polish',
     'scramble',
     'molt',
     'howl',
@@ -117,6 +119,8 @@
     if (e.family === 'thorn' && (a.charge || a.landing || a.kind === 'cone')) material = 'claw';
     if (e.captainProfile === 'supply-vale' && a.index === 1) material = 'root';
     if (e.captainProfile === 'supply-vale' && a.charge) material = 'claw';
+    if (e.captainProfile === 'vale-mason' && a.kind === 'line')
+      material = ['stone', 'spectral', 'bone'][a.index];
     const accent =
       a.rogueSignature || a.nightSkill || e.type === 'boss' || e.captain || e.roomCaptain
         ? e.captainProfile || e.family || e.species

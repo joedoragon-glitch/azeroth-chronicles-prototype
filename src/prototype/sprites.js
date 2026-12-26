@@ -239,6 +239,7 @@
       e?.greenwoodInteriorAsset ||
       e?.miningFacility ||
       e?.treasuryBoss === 'ridge' ||
+      e?.captainProfile === 'vale-mason' ||
       e?.captainProfile === 'supply-highlands'
     )
       return null;

@@ -7994,6 +7994,7 @@
         });
       else {
         const captain = {
+          'vale-mason': {species: 'skeleton', captainProfile: 'vale-mason', captainVisualIdol: 'crypt'},
           'supply-vale': { species: 'goblin', captainVisualIdol: 'thorn' },
           'supply-march': { species: 'mireling', captainVisualIdol: 'mire' },
           'supply-highlands': { family: 'ridge', type: 'boss', captainProfile: 'supply-highlands' },
@@ -8046,6 +8047,7 @@
       );
     }
     function skeletonBody(ceremonial = false) {
+      const mason = e.captainProfile === 'vale-mason';
       if (ceremonial)
         shaped('#574e62', () => {
           ctx.moveTo(-11, -20);
@@ -8180,6 +8182,30 @@
           '#d2bc85',
           1.3,
         );
+        if (mason) {
+          // The Lifebinder's short mantle and tricorn frame the same skull.
+          // Broad leather apron, malachite loupe and a chisel-backed hammer.
+          const brass = '#f1bd57', jade = '#30c8ad', dark = '#342535';
+          softPoly([[-7,-14],[7,-14],[11,9],[-10,9]], '#874531', 1.6);
+          line([[-8,-5],[8,-5]], dark, 4);
+          line([[-7,6],[7,6]], brass, 1.8);
+          oval(-4,-31,4.7,4.7,brass);
+          oval(-4,-31,3.4,3.4,'#175154');
+          oval(-5,-32,1.6,1.6,'#baffed');
+          softPoly([[0,-12],[4,-7],[0,-2],[-4,-7]], jade, 1);
+          line([[13,7],[21,-25]], dark, 5);
+          line([[13,7],[21,-25]], '#bc7946', 3);
+          line([[16,-6],[19,-17]], '#187c72', 3);
+          softPoly([[11,-31],[18,-32],[33,-28],[34,-19],[25,-19],[19,-22],[11,-26]], '#586078', 2);
+          softPoly([[25,-30],[33,-28],[34,-19],[26,-20]], '#c7ced3', 1.4);
+          line([[12,-30],[23,-30],[31,-28]], '#fff3cb', 1.5);
+          oval(21,-26,4.4,4.4,brass);
+          oval(21,-26,3,3,jade);
+          line([[19,-26],[21,-28],[23,-26]], '#d1fff2', 1.15);
+          line([[1,-25],[4,-25]], brass, 2);
+          grip(15,-1,bone);
+          return;
+        }
         line(
           [
             [20, -32],
@@ -26481,7 +26507,8 @@
         const s = e.visualScale || 1.18;
         ctx.scale(s, s);
       }
-      if (e.crownTroop && !e.mountedCrownRider) crownSoldier();
+      if (e.captainProfile === 'vale-mason') skeletonBody(true);
+      else if (e.crownTroop && !e.mountedCrownRider) crownSoldier();
       else
         switch (e.species) {
           case 'skeleton':

@@ -1,11 +1,17 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.354 -->
-**Current code/build version:** `0.9.1+snapshot.dev.354` — #1014 draft · Greenwood wagon skeletons and the orchard passage.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.355 -->
+**Current code/build version:** `0.9.1+snapshot.dev.355` — Master Mason draft on #1014 · Greenwood merchant wagon.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.353` — #1012 at 429ddd3e ([Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51921843747)). Device uptake unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
+
+## 26 December 2026 — dev.355 draft · Master Mason
+
+This separate draft follows the five wagon workers on #1014. The Lifebinder’s skeleton disciple shops while his crew finishes its shift. A stationary captain stands with the closer group at (2730,680). The Flooded Marches wagon stays at (2880,280). Ask the merchant why they stop here or read the Keeper’s account. No timed shift, roaming caravan, idle patrol, new quest, Treasury or estate change.
+
+Three special attacks use frozen ground lines for warnings, avoidance and contact. Only the outlined lane of Double Refraction deals damage. Stone and shard movement on release illustrates the strike. The gems are scenery effects, never loot. High Polish increases special frequency below half health. Preserve ordinary field pack renewal and the independent Scornfang account.
 
 ## 26 December 2026 — dev.354 draft · #1014
 
@@ -32,7 +38,7 @@ Run `node tests/orchard-passage.test.cjs` for the gate, both directions, four cl
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
 | Source | **dev.354 candidate** | #1014 wagon roster only. Quest redesign remains a proposal. |
-| Build/cache version | **`0.9.1+snapshot.dev.354`** candidate | Existing v5 campaigns continue. No new reset. |
+| Build/cache version | **`0.9.1+snapshot.dev.355`** candidate | Existing v5 campaigns continue. No new reset. |
 | Candidate automation | **dev.354** | Focused wagon roster and v5 compatibility checks. |
 | Published baseline automation | **dev.353** | #1012 focused gameplay checks. |
 | GitHub Pages publication | **dev.353** | #1012 published. #1014 remains a draft. |

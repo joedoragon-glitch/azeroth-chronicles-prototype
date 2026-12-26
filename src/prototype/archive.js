@@ -28,6 +28,7 @@
   const keeperOffices = {
     'supply-crown':
       "Cindermaw's devoted disciple administers crops, livestock, meat, dairy, poultry, fisheries and their distribution across all five Crown provinces. He co-manages the whole Treasury with the Interior ministry and guards its Inner Vault. Ridge Tyrant oversees coin and accounts. I keep the records. The Lantern Wraiths have grown fond of Dreadmaw, and he returns their affection.",
+    'vale-mason': "I met the Lifebinder’s pupil by the merchant wagon. I asked him how many emeralds he had in that crate. He looked offended. “Malachite,” he said. “Do you have any idea what that would have cost?” I made the mistake of asking him how much the malachite had cost.",
     'supply-vale':
       "Scornfang is Thornfang's Goblin disciple and Greenwood's Superintendent of Reclamation. He oversees decommissioning, remediation, salvage and relocation for the estate works. His authority belongs to that local office. The materials he recovers find their way into the estate's construction accounts. His Treasury is his reclamation office and private household, with receiving, cataloguing, equipment and guarded stores.",
     'supply-highlands':
@@ -797,6 +798,7 @@
       topics: [
         ['Cindermaw — Interior and Welfare', keeperHistories.cindermaw],
         ['Dreadmaw — Agriculture', keeperOffices['supply-crown']],
+        ['Master Mason — Merchant wagon', keeperOffices['vale-mason']],
         ['Scornfang — Reclamation', keeperOffices['supply-vale']],
         ['Ridge Tyrant — Master of Coin', keeperHistories.ridge],
         ['Crag Tyrant — Treasury captain', keeperOffices['supply-highlands']],
@@ -1266,6 +1268,8 @@
     'A Ranger’s care': 'Los cuidados de un explorador',
     'Cindermaw — Interior and Welfare': 'Cindermaw — Interior y Bienestar',
     'Dreadmaw — Agriculture': 'Dreadmaw — Agricultura',
+    'Master Mason — Merchant wagon': 'Maestro Cantero — Carreta de mercaderes',
+    "I met the Lifebinder’s pupil by the merchant wagon. I asked him how many emeralds he had in that crate. He looked offended. “Malachite,” he said. “Do you have any idea what that would have cost?” I made the mistake of asking him how much the malachite had cost.": "Me encontré al discípulo del Lifebinder junto a la carreta. Le pregunté cuántas esmeraldas llevaba en aquella caja. Se ofendió. «Malaquita. ¿Tú tienes idea de lo que habría costado eso?». Cometí el error de preguntarle cuánto había costado la malaquita.",
     'Scornfang — Reclamation': 'Scornfang — Recuperación',
     'Ridge Tyrant — Master of Coin': 'Ridge Tyrant — Maestro de la Moneda',
     'Crag Tyrant — Treasury captain': 'Crag Tyrant — capitán del Tesoro',

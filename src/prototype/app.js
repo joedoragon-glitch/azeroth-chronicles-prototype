@@ -156,6 +156,8 @@
     'Veyra’s private quarters': 'Aposentos privados de Veyra',
     'Purchased preserves': 'Conservas compradas',
     'Working signal station': 'Estación de señales en servicio',
+    ...Campaign.rules.masonSpanish,
+    'Master Mason uses High Polish.': 'El Maestro Cantero usa Pulido a espejo.',
     'Scornfang memoranda': 'Memorandos de Scornfang',
     'Critically wounded companions are keeping their distance.':
       'Los compañeros con heridas críticas están manteniendo la distancia.',
