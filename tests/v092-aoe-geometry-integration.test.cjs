@@ -289,3 +289,55 @@ for (const [key, oldRange] of Object.entries({
 }
 
 console.log('PASS v0.9.2 integration: effective boss/captain AoE, both forms, projectile lifetime, PT-007 line of sight');
+
+// Current-baseline witness recovered from #914; measure rather than import
+// the November candidate's new authored fields into the published source.
+// Native warning/pad/launch functions, no runtime changes or mocked collision.
+{
+  const FX = require('../src/prototype/combat-visuals.js');
+  const game = new C('normal', 'paladin', () => 0.5);
+  game.zone().props = [];
+  game.s.party = [];
+  Object.assign(game.hero, { x: 1250, y: 1000, hp: 100000, maxHp: 100000 });
+  const enemy = (family) => {
+    const e = game.bossEnemy(game.boss(family), 'normal', { x: 1100, y: 1000 });
+    game.zone().enemies = [e];
+    return e;
+  };
+  let e = enemy('warlord');
+  let a = game.buildBossAttack(e, 1, game.hero, true).first;
+  let pads = game.attackPatches(a);
+  assert.equal(pads.length, 6);
+  assert(pads.every(p => Math.abs(p.radius - 86.4) < 1e-7));
+  assert.equal(FX.warningShapes(a, pads).length, 6);
+  console.log('AOE_WARLORD ' + JSON.stringify(pads.map(p => ({dx:p.x-a.x,dy:p.y-a.y,radius:p.radius}))));
+  e = enemy('crypt');
+  const groundwork = game.buildBossAttack(e, 3, game.hero, true);
+  a = groundwork.first;
+  pads = game.attackPatches(a);
+  const next = game.attackPatches(groundwork.sequence[0]);
+  assert.equal(pads.length, 2);
+  assert.equal(next.length, 2);
+  assert([...pads,...next].every(p => Math.abs(p.radius - 86.4) < 1e-7));
+  assert.equal(FX.warningShapes(a,pads).length,2);
+  assert.equal(FX.warningShapes(groundwork.sequence[0],next).length,2);
+  a = game.buildBossAttack(e, 1, game.hero, true).first;
+  e.telegraph = a;
+  const danger = game.companionDangerShapes().find(s => s.shape === 'cone' && s.source === e);
+  assert(danger, 'actual Crypt volley contributes companion danger');
+  const warnings = FX.warningShapes(a, []);
+  assert.equal(warnings.length, 3, 'three volley warnings');
+  game.s.projectiles = [];
+  game.resolveAttack(e);
+  assert.equal(game.s.projectiles.length, 3, 'three native volley projectiles');
+  const travel = game.s.projectiles.map(p => p.speed*p.life);
+  assert(travel.every(n => Math.abs(n-780)<1e-7),'approved actual reach 780');
+  e = enemy('citadel');
+  a = game.buildBossAttack(e, 0, game.hero, true).first;
+  close(a.radius,432,'Citadel canister effective reach');
+  assert.equal(FX.warningShapes(a,[]).length,9);
+  console.log('AOE_CRYPT_DANGER ' + JSON.stringify({groundworkPads:[pads.length,next.length],padRadius:pads[0].radius,warningLanes:warnings.length,actualTravel:travel,companionDangerRadius:danger.radius,citadelReach:a.radius}));
+  // This is a reproduction gate: red here is evidence of the specific
+  // previously identified companion warning/danger mismatch, not a new retune.
+  close(danger.radius,travel[0],'companion danger covers actual Crypt volley reach');
+}
