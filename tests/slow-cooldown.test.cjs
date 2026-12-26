@@ -1,3 +1,4 @@
+// Diagnostic selection only: re-execute existing Slow and basic timer regression on current main.
 'use strict';
 const assert = require('node:assert/strict');
 const Campaign = require('../src/prototype/engine.js');
