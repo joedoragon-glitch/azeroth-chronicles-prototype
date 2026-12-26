@@ -1,11 +1,19 @@
 # Development state
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.353 -->
-**Current code/build version:** `0.9.1+snapshot.dev.353` — [#1012](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1012) · interior deployment, companions and field leader recovery. See the PR for post-merge publication evidence.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.354 -->
+**Current code/build version:** `0.9.1+snapshot.dev.354` — monster atlas candidate based on #1012 (dev.353).
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.352` — [#1005](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005) at [8236f035](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/8236f0356c3606e7c79b3e16968c53d210eb9093). Installed updates require separate verification.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
+
+## 26 December 2026 — Monster atlas
+
+Hostile nameplates no longer reserve space on either renderer. Keep engaged health bars, TRUE indicators, friendly names and combat cues. On map open, group existing home positions by family and role, including treasury captains at the regional entrance. These are approximate habitats. Existing destinations and quest guides retain their own interactions. Phone portraits reveal details on tap. Desktop adds captions for identified populations. No new lore panel.
+
+Campaign defeats record `atlas:` flags in the existing v5 discovery dictionary. Melee and ranged variants unlock separately. Boss forms and captains have their own keys. Use prior victory and treasury records when available. An old aggregate kill count cannot identify a species. Summons, arena fixtures and temporary Ringleaders do not create separate habitats. Keep new encounter-specific surrender paths in mind when reconciling #1015.
+
+Focused evidence lives in `tests/monster-atlas.test.cjs` and `tests/navigation-map-visual.test.cjs`. These use controlled encounters and layout fixtures. They do not certify an earned playthrough or device acceptance.
 
 ## 26 December 2026 — Tutorial recovery · #1005
 
@@ -17,9 +25,9 @@
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.353 candidate** | #1012 integrates the tutorial, audio and v5 changes through 8236f035. |
-| Build/cache version | **`0.9.1+snapshot.dev.353`** candidate | Existing v5 campaigns continue. No new reset. |
-| Candidate automation | **dev.353** | See #1012 for focused arrival, companion, field leader and save checks. |
+| Source | **dev.354 candidate** | Defeat-based monster identification on regional and dungeon maps. |
+| Build/cache version | **`0.9.1+snapshot.dev.354`** candidate | Existing v5 campaigns continue. No new reset. |
+| Candidate automation | **dev.354** | Atlas discovery, v5 round trips, HUD and map checks. Physical acceptance pending. |
 | Published baseline automation | **dev.352** | #1005 covered the tutorial and v5 continuity. |
 | GitHub Pages publication | **dev.352** | [Run 51918306892](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51918306892) succeeded. See #1012 for subsequent evidence. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |

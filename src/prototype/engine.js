@@ -4581,6 +4581,8 @@
           });
         return;
       }
+      const atlasId = this.atlasIdentity(e);
+      if (atlasId && this.s.mode !== 'arena') this.s.discovered['atlas:' + atlasId] = true;
       this.s.statistics.kills++;
       // One hero-involved monster kill ends the Vale's opening protection,
       // even while the hero is still level 1. A hit alone does not unlock it.
