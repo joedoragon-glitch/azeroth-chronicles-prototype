@@ -1,6 +1,6 @@
 # Regional art review for PR 968
 
-## Six outdoor corrections · 26 December 2026 · dev.357 candidate
+## Six outdoor corrections · 26 December 2026 · dev.358 candidate
 
 The owner clarified that incomplete defenses should be repaired where they still serve the lore. An isolated wall does not establish a need for an enclosure. This supersedes the general retention language below at six sites only.
 
