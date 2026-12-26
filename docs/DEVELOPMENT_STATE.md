@@ -11,6 +11,8 @@
 
 Two merchant wagon packs now use four melee skeletons and one bow guard. Keep old v5 level defaults readable. The wagon change preserves quest, reward and camp behavior.
 
+The shared melee and ranged skeleton sprites now wear gold plating with green stones and silver-colored plating with red stones respectively. The Lifebinder retains his original artwork. This visual pass changes no stats, saves or encounter rules.
+
 #942 · Optional orchard discovery. The wooden door in Old Orchard Cellars can be inspected on the first visit. Choose to hit it after reaching rank 2 in skill 1 or 2 (including either separately trained Ranger form). The scenery action plays class effects without attacking residents. The broken door persists under `vale:orchard-door-broken` and opens both directions. Scornfang’s victory, Treasury caches and tutorial status confer no access. No Board entry, banners, key, XP or crown payout.
 
 Six optional EN/ES readings live on the repaired pier, produce table, game table, binding desk, estate plan board and reclamation ledger. They can be reread in any order. Reading flags are independent of traversal and normal quest credit. The letters and records dramatize WB-C05B. The hidden discovery does not establish any additional reason for choosing the Crypt.
