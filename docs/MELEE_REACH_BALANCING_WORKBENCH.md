@@ -81,7 +81,7 @@ Changing multiple values at once is supported.
 basic (280), Mage/Ranger basics, enemy ranged shot distances, charged skills,
 boss/captain authored specials, attack cooldowns, damage, or collision size.
 
-The CLI’s fixed summary still prints 185 for the Archer. Use [party.js](../src/prototype/party.js) for actual reach. Ordinary, defensive and Recall shots use 280. The separate first skill checks 185. Neither value changes with melee tuning.
+For the Archer, use [party.js](../src/prototype/party.js) for actual reach. Ordinary, defensive and Recall shots use 280. The separate first skill checks 185. Neither value changes with melee tuning.
 
 ## Interpreting reach and tests
 

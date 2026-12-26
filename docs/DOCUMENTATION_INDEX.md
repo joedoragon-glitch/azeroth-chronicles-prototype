@@ -55,7 +55,7 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 - **[Audio Environment](AUDIO_ENVIRONMENT.md)** — **Reference.** Environmental sound beds, their synthesis source and location/scene playback rules.
 - **[Audio Foundation](AUDIO_FOUNDATION.md)** — **Reference.** Reference structure or catalog for audio, with its original assumptions and scope.
 - **[Audio Playback](AUDIO_PLAYBACK.md)** — **Maintained guide.** Current audio engine, mixers, production scenes and standalone listening-room behavior.
-- **[Audio Sound Pass](AUDIO_SOUND_PASS.md)** — **Design reference.** Artistic identities of the soundtrack's 83 music cues and guidance for future composition.
+- **[Audio Sound Pass](AUDIO_SOUND_PASS.md)** — **Design reference.** Artistic identities of the original 83 music IDs and guidance for future composition.
 - [Audio Environment Production Inventory 20261031](AUDIO_ENVIRONMENT_PRODUCTION_INVENTORY_20261031.md) — *Dated production record.* Original environmental-bed inventory, protected routes, and source quality assessments distinct from soundtrack #740.
 - [Audio Environment Stage1 Handoff 20261031](AUDIO_ENVIRONMENT_STAGE1_HANDOFF_20261031.md) — *Dated production record.* Independent environmental-sound workflow and stage transition; not part of the published 65-song soundtrack.
 - [Audio Phase3 Critical Review](AUDIO_PHASE3_CRITICAL_REVIEW.md) — *Dated production record.* Source-note and orchestration audits underlying eight recorded primary music cues.
@@ -94,7 +94,7 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 - [Night Ringleader Rogue 20261020](NIGHT_RINGLEADER_ROGUE_20261020.md) — *Dated record.* Describes night ringleader rogue decisions, constraints or engineering observations from its original development checkpoint.
 - [Release Candidate Healing Rogue 20261025](RELEASE_CANDIDATE_HEALING_ROGUE_20261025.md) — *Dated record.* Documents historical release planning, gates and evidence for healing rogue.
 - [Rogue AI Phase2](ROGUE_AI_PHASE2.md) — *Dated record.* Describes a particular development stage of rogue AI and its recorded work status.
-- **[Rogue Bard Canonical Owner Handoff 20261027](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md)** — [Part Four](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md#part-four) starts from B1 after the Ranger review.
+- **[Rogue Bard Canonical Owner Handoff 20261027](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md)** — [Part Four](ROGUE_BARD_CANONICAL_OWNER_HANDOFF_20261027.md#part-four) retains B1 as the baseline for a deferred review.
 - [Rogue Bard Class Independence Audit 20261027](ROGUE_BARD_CLASS_INDEPENDENCE_AUDIT_20261027.md) — *Dated record.* Examines rogue bard class independence for source or design inconsistencies, recording dated findings and limits.
 - [Rogue Bard Discussion Record 20261026](ROGUE_BARD_DISCUSSION_RECORD_20261026.md) — *Dated record.* Preserves owner discussion and evolving decisions about rogue bard discussion, subject to later rulings.
 - [Rogue Bard Dual Sided Performances Critical Tiers 20261027](ROGUE_BARD_DUAL_SIDED_PERFORMANCES_CRITICAL_TIERS_20261027.md) — *Dated record.* Discusses rogue bard dual sided performances critical tiers measurements, bottlenecks or optimization trade-offs.
@@ -223,7 +223,7 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 - [Issue463 Unmerged Work Compatibility Audit 20261025](ISSUE463_UNMERGED_WORK_COMPATIBILITY_AUDIT_20261025.md) — *Dated record.* Examines issue463 unmerged work compatibility for source or design inconsistencies, recording dated findings and limits.
 - [Melee Basic Range Regression Audit 20261026](MELEE_BASIC_RANGE_REGRESSION_AUDIT_20261026.md) — *Dated record.* Examines melee basic range regression for source or design inconsistencies, recording dated findings and limits.
 - [Melee Pursuit Expansion 20261026](MELEE_PURSUIT_EXPANSION_20261026.md) — *Dated record.* Describes melee pursuit expansion decisions, constraints or engineering observations from its original development checkpoint.
-- **[Melee Reach Balancing Workbench](MELEE_REACH_BALANCING_WORKBENCH.md)** — **Maintained guide.** Describes melee reach balancing workbench decisions, constraints or engineering observations from its original development checkpoint.
+- **[Melee Reach Balancing Workbench](MELEE_REACH_BALANCING_WORKBENCH.md)** — **Maintained guide.** How to inspect and adjust melee reach without changing ranged basics or skill distances.
 - [Melee Reach Merge Readiness 20261026](MELEE_REACH_MERGE_READINESS_20261026.md) — *Dated record.* Documents historical release planning, gates and evidence for melee reach merge readiness.
 - [Neri Projectile Pet 20261020](NERI_PROJECTILE_PET_20261020.md) — *Dated record.* Describes neri projectile pet decisions, constraints or engineering observations from its original development checkpoint.
 - [Pet Parity Audit 20261020](PET_PARITY_AUDIT_20261020.md) — *Dated record.* Examines pet parity for source or design inconsistencies, recording dated findings and limits.
@@ -352,7 +352,7 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 ### Sprite pipelines, manifests and original-master policies
 
 - [Approved Art Pass 20261019](APPROVED_ART_PASS_20261019.md) — *Dated record.* Describes approved art decisions, constraints or engineering observations from its original development checkpoint.
-- **[Camera Sprite Targets](CAMERA_SPRITE_TARGETS.md)** — **Reference.** Describes camera sprite targets decisions, constraints or engineering observations from its original development checkpoint.
+- **[Camera Sprite Targets](CAMERA_SPRITE_TARGETS.md)** — **Reference.** Camera choices and art sizing, including the 125% default and 150% review reference.
 - **[Design To Sprite Workflow](DESIGN_TO_SPRITE_WORKFLOW.md)** — **Maintained guide.** Sprite-art workflow from approved design and untouched masters through exports and review.
 - **[Graphics Canon Sprite Audit](GRAPHICS_CANON_SPRITE_AUDIT.md)** — **Reference.** Examines graphics canon sprite for source or design inconsistencies, recording dated findings and limits.
 - **[Graphics Canon Sprite Coverage](GRAPHICS_CANON_SPRITE_COVERAGE.md)** — **Reference.** Describes graphics canon sprite decisions, constraints or engineering observations from its original development checkpoint.
@@ -478,7 +478,7 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 - [Perf Ws1 Terrain Road Rendering](perf-ws1-terrain-road-rendering.md) — *Dated record.* Describes perf ws1 terrain road rendering decisions, constraints or engineering observations from its original development checkpoint.
 - [Perf Ws3 Interface Audio 20261010](perf-ws3-interface-audio-20261010.md) — *Dated record.* Describes perf ws3 interface audio 20261010 decisions, constraints or engineering observations from its original development checkpoint.
 - [PR518 Engineering Handoff 20261027](PR518_ENGINEERING_HANDOFF_20261027.md) — *Dated record.* Engineering context and outstanding acceptance for the title, Canvas and experimental Pixi work.
-- **[PR518 Target Device Acceptance 20261027](PR518_TARGET_DEVICE_ACCEPTANCE_20261027.md)** — **Maintained guide.** Historical Pixi opt-in protocol plus the updated #574 Pixi-default acceptance addendum: migration, Canvas recovery and Chromebook/phone performance remain unverified.
+- **[PR518 Target Device Acceptance 20261027](PR518_TARGET_DEVICE_ACCEPTANCE_20261027.md)** — **Maintained guide.** Pixi-default device checks for preference migration, Canvas recovery and sustained play on Chromebook and phone.
 - [Regional Graphics Preparation Title Screen 20261027](REGIONAL_GRAPHICS_PREPARATION_TITLE_SCREEN_20261027.md) — *Dated record.* Describes regional graphics preparation title screen decisions, constraints or engineering observations from its original development checkpoint.
 - [Runtime Workload DEV177 Audit](RUNTIME_WORKLOAD_DEV177_AUDIT.md) — *Dated record.* Examines runtime workload for source or design inconsistencies, recording dated findings and limits.
 - [Runtime Workload DEV177](RUNTIME_WORKLOAD_DEV177.md) — *Dated record.* Describes runtime workload decisions, constraints or engineering observations from its original development checkpoint.
@@ -499,7 +499,7 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 
 - [Adaptive landscape menu fit](ADAPTIVE_LANDSCAPE_MENU_FIT_ALL_SUBMENUS_20261104.md) — Dated landscape menu design and evidence.
 - [Stage 4 icon-led menus](MENU_STAGE4_ICON_LED_GAME_DESIGN_20261104.md) — Approved visual direction and historical #800 interaction design, superseded where #927 changes the picker and Help.
-- **[New player experience: #927](NPE_ONBOARDING_20261214.md)** — **Maintained contract and closed integration record.** Direct hero creation, contextual onboarding, preserved tutorial/save rules, owner acceptance boundaries and historical test evidence.
+- **[New player experience: #927](NPE_ONBOARDING_20261214.md)** — **Maintained contract, published implementation and outstanding playtest findings.** Direct hero creation, contextual onboarding, preserved tutorial/save rules, owner acceptance boundaries and historical test evidence.
 
 - **[Background Return to Title](BACKGROUND_RETURN_TO_TITLE_20261028.md)** — **Reference.** Visibility lifecycle, protected saving, guarded Continue and renderer recovery.
 - **[Compact HUD Crown Readout](COMPACT_HUD_CROWN_READOUT_20261029.md)** — **Reference.** Live localized Crown balance in the compact desktop/phone health row and icon-clipping follow-up.
@@ -519,13 +519,13 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 
 ## Save data, backup and recovery
 
-Players can [export or restore a campaign](../README.md#saves-updates-and-diagnostics) or [consultar la guía en español](../GUIA_EN_ESPANOL.md#guardar-y-actualizar). For engineering work, start with [v4 ownership](ARCHITECTURE.md#saves-browser-lifecycle-and-device-presentation) and [the open save investigation](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026).
+Players can [export or restore a campaign](../README.md#saves-updates-and-diagnostics) or [consultar la guía en español](../GUIA_EN_ESPANOL.md#guardar-y-actualizar). For engineering work, start with [v4 ownership](ARCHITECTURE.md#saves-browser-lifecycle-and-device-presentation) and [open save investigations](DEVELOPMENT_STATE.md#v092-functional-completion-milestone--active-development-priority-9-november-2026).
 
 - [Greenwood rollback](GREENWOOD_FLAGSHIP_ROLLBACK_20261029.md) — *Dated record.* Regional art recovery instructions for an earlier release. This is unrelated to recovery of a player’s campaign.
 - [Ashen Frontier Recovery 240 Note](ASHEN_FRONTIER_RECOVERY_240_NOTE.md) — *Dated record.* Describes ashen frontier recovery 240 note decisions, constraints or engineering observations from its original development checkpoint.
 - [Director Chat Requests And Recovery 20261014](DIRECTOR_CHAT_REQUESTS_AND_RECOVERY_20261014.md) — *Dated record.* Describes director chat requests and recovery decisions, constraints or engineering observations from its original development checkpoint.
 - [Regional Recovery And Warning Audit DEV123](REGIONAL_RECOVERY_AND_WARNING_AUDIT_DEV123.md) — *Dated record.* Examines regional recovery and warning for source or design inconsistencies, recording dated findings and limits.
-- [Save Recovery Checkpoints DEV176](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) — *Dated record.* Bounded three-checkpoint save recovery and user-facing restore behavior.
+- [Save Recovery Checkpoints DEV176](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) — *Dated record.* Original three-checkpoint design. Current storage retains one validated checkpoint per mode.
 - [Treasury Death Recovery DEV128](TREASURY_DEATH_RECOVERY_DEV128.md) — *Dated record.* Specifies regional storage of lost crowns and their recovery from captain-gated caches.
 
 ## Documentation governance and reference records

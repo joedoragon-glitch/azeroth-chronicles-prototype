@@ -42,7 +42,7 @@ When lore introduces a named NPC, object, faction uniform or creature, create it
 
 ### Whole artwork and texture reuse
 
-For the [#1003 investigation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1003), identical complete monster artwork may share a texture across instances. Preserve differences in the complete rendered variant. Do not split bodies into interchangeable heads, weapons or clothing. This applies across families and regions. Other regional assets are the next comparison. Check the candidate and actual uploads before describing any savings as shipped.
+For the [#1003 investigation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1003), identical complete monster artwork may share a texture across instances. Preserve differences in the complete rendered variant. Do not split bodies into interchangeable heads, weapons or clothing. This applies across families and regions. Joel approved the same whole-artwork rule for other regional assets. Keep distinct variants and never infer equivalence from shared parts. Check the candidate and actual uploads before describing any savings as shipped.
 
 ### Winter Estate garden rendering (dev.340)
 

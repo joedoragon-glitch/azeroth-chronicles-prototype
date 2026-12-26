@@ -20,7 +20,7 @@
 
 ## v0.9.2 functional-completion milestone — active development priority (9 November 2026)
 
-**Progress reviewed 23 December 2026.** The goal is a supported game a player can start, save, resume and finish through legitimate play, with no known material blocker. Preserve existing v4 saves, the four classes, approved combat and world behavior, English and Spanish, and Pixi with Canvas recovery. No release candidate has been designated.
+**Progress reviewed 25 December 2026.** The goal is a supported game a player can start, save, resume and finish through legitimate play, with no known material blocker. Preserve existing v4 saves, the four classes, approved combat and world behavior, English and Spanish, and Pixi with Canvas recovery. No release candidate has been designated.
 
 These priorities describe what still needs evidence. Joel can pursue other improvements in any order. A shipped improvement changes the baseline to check. It does not by itself satisfy a milestone or create another requirement.
 
@@ -33,6 +33,14 @@ These priorities describe what still needs evidence. Joel can pursue other impro
 | Release preparation | **Pending.** Resolve material blockers and document remaining acceptance limits. Check the [planned repository transition](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/947) and [report naming](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/865) before cutover. Prepare fresh source, cache and offline build identities with relevant checks. [#781](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/781) is obsolete. Follow [release authority](../AGENTS.md) for integration and publication. |
 
 **Deferred.** Strategist, Field Labs, speculative redesigns, general optimization and broad test cleanup are outside the required milestone. Specific owner decisions or demonstrated blockers may justify scoped work. **v0.9.3 has no approved scope.** Deferral makes no commitment about a future version.
+
+## Current playtest reports
+
+**Save integrity comes first.** [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) reports “saved” with a failed recovery checkpoint after Developer and Normal Mage sessions. Treat reliable recovery as a release blocker pending investigation. The exact client, primary round trip, prior checkpoint survival and storage state are unverified. Preserve originals. Test copies by mode, including v4 import, rollback, recovery and subsequent writes. Neither quota exhaustion nor the #634 population limit has been established as the cause.
+
+- **Progression at risk.** In [#1010](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1010), a Spanish Normal Mage on dev.347 reached level three through Board work, invested in attack and cleared the Crypt approach but completed no main quest or rescue. Check sustained damage against healing and reinforcements, Soldier interception, immediate Crypt combat, Thornfang resets near bridges and banks, and early XP sources. Burst felt good. Terrain causality, a universal lockout and proposed balance changes are unconfirmed. See [onboarding](NPE_ONBOARDING_20261214.md#playtest-findings-and-requested-sequence) for separate lesson failures.
+- **Renderer recovery.** [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) includes a successful Continue followed by a campaign-change warning and Canvas fallback. Verify cold starts, repeated Continue, New Game with a retained save and phone background return under #1003. A preload improvement alone cannot close this report.
+- **Sound recovery.** [#1009](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1009) reports lost sound and music returning after title → Continue. Check [playback](AUDIO_PLAYBACK.md) independently. Similar timing does not establish a shared cause.
 
 ## Regional evidence
 
@@ -48,7 +56,7 @@ Use [the encounter definitions](../src/prototype/data.js) for geography and [cam
 
 **Endings.** In [engine.js](../src/prototype/engine.js), the first normal dungeon victory rolls once for early TRUE eligibility. Defeating the TRUE Dark Lord triggers Awakening. Peace requires that victory, the throne claim and all five TRUE dungeon victories. Earlier TRUE wins count. Peace and the ending are separate. Check reload before and after the final rest at a refuge, fountain or completed Barracks. The [profile unlock](../src/prototype/app.js) requires peace, finalRestCompleted and permission to write. Verify Nightmare becomes selectable and Normal retains its own save. Exercise Succession separately where relevant.
 
-**Controlled evidence on dev.347.** The [tutorial chain](../tests/tutorial-quest-chain-v092.test.cjs), [Ranger training and refunds](../tests/ranger-gear-draft.test.cjs), [checkpoint recovery](../tests/save-recovery-checkpoints.test.cjs), [writer arbitration](../tests/save-writer.test.cjs), [Awakening](../tests/awakening-anchor.test.cjs) and [TRUE roll boundaries](../tests/dungeon-true-rolls.test.cjs) passed locally during [#1004](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1004). These checks construct states or supply inputs. They leave earned traversal, long-session population growth, installed updates and physical-device acceptance open.
+**Controlled evidence on dev.347.** The [tutorial chain](../tests/tutorial-quest-chain-v092.test.cjs), [Ranger training and refunds](../tests/ranger-gear-draft.test.cjs), [checkpoint recovery](../tests/save-recovery-checkpoints.test.cjs), [writer arbitration](../tests/save-writer.test.cjs), [Awakening](../tests/awakening-anchor.test.cjs) and [TRUE roll boundaries](../tests/dungeon-true-rolls.test.cjs) passed locally during [#1004](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1004). The [final-rest regression](../tests/snapshot-final-rest.test.cjs) also passed across four classes and both standard difficulties, alongside the 1,024-case controlled ending matrix. These checks construct states or supply inputs. They leave earned traversal, long-session population growth, installed updates and physical-device acceptance open.
 
 ## Active performance evidence and playtest routing
 

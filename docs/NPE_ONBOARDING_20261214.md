@@ -1,5 +1,17 @@
 # New player experience — 14 December 2026
 
+## Playtest findings and requested sequence
+
+The published lessons described below can prompt field practice before the tour. Joel’s 24 December direction is **Captain briefing → town tour → safe combat practice → Cellar Codex**. Keep the guided first camp and Rogue’s lawful Charm prerequisite. Teach range against non-aggressive targets before sending the player into a hostile cellar. These changes still need implementation checks and play acceptance.
+
+- At Millhaven highlight Interact, then Try Recall inside the conversation, then Recall itself. Explain regrouping first. Remove the completed option and redundant prompts. Put skip/reset actions last. Show available companion skills with a short unlock hint. Keep the longer Captain text readable without HP or level overlap.
+- On early departure give a gentle reminder and resume on return. Other regions’ Captains must not continue Greenwood’s lesson. Verify an explicit Captain response on return with the book.
+- Reveal Barracks services progressively. Explain the first camp through the story without a FREE badge or distracting later fees. Preserve the existing skip consequence. Check missing highlights after construction and guidance covering the hero panel.
+- Keep the current tutorial objective prominent. Hide unrelated assignments or leave them read-only during the lesson. Avoid duplicate Go and Follow actions. Map guidance never moves the hero. Keep Legend on the map and check both languages throughout.
+- Check premature combat, target and Thornfang cues, including near buildings. Combat prompts should follow relevant enemy detection and retire after completion. Compare a clean start, a new campaign after Developer play and a reopened session. Presentation varied between sessions. Cache or update delivery remains a hypothesis.
+
+## Shipped guidance
+
 **#993 · Skill discovery.** During the guided warm-up, show both bars in the field before combat once the Captain briefing and any Rogue Charm prerequisite are complete. In quiet moments before practice or on the way back, invite a one-second hold or desktop hover, then a tap or click on the description for that form’s Journal entry. Opening it retires the hint via the optional discovery map. No required menu visit, simulated casts, extra Captain dialogue or change to the two guided cast receipts.
 
 ## 20 December 2026 — owner-approved Captain narrative reconciliation (#974)
@@ -80,7 +92,7 @@ Keep Captain assistance for a stranded Rank 1 company separate from paid recover
 - Historical dev.298 included already merged compact sound menu #929; #928 was excluded from that release and later published as dev.302. The superseded dev.297 packaging PR #930 is closed unmerged. Documentation-only #935 merged at `d1ebce80` with successful main checks and no Pages redeployment. No action remains on these closed release gates. Future unrelated merges need their own approval.
 - No additional PR #927 implementation, repeated graphics investigation, paired diagnostic, owner manual test, or retrospective all-green requirement remains. New reproducible material defects belong in their own scoped issue, with normal safeguards. Full earned campaign play, device acceptance and v0.9.2 functional completion remain distinct. The exact merged-main focused checks, reproducible offline build and Pages deployment passed in [main focused checks and Pages #49455243736](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/49455243736). For subsequent hosted status, consult [Development state](DEVELOPMENT_STATE.md).
 
-## 17 December — progressive Barracks organization (current first visit)
+## 17 December — progressive Barracks organization (intended first visit)
 
 Guided adventures keep Rank 1 treatment, recovery, group and Expedition routes even when independently earning specialist, pet or tonic access; pending recruitment/construction and ending states retain established routes. Rank 2 introduces Company, Recovery, Training and Operations. Native recruitment (conventional classes only) and gathering remain Rank 2; detailed mastery appears at Rank 2 or earlier when earned progress/pet status warrants. Core rest/activate/name/recovery remains available. Hide unearned pet collection and its locked rows until respective TRUE victories, empty specialist navigation until specialist/Keeper access, and Basic-to-Full upgrade until Rank 4 except existing paid/in-progress upgrades. Preserve Full Barracks remote expeditions and their native prerequisites, Rank 3 doctrine, later group capacity and existing save compatibility. Non-guided existing saves retain established menu routes. Presentation only; no new mechanical unlocks. Controlled shell regression added; exact-head CI and visual/earned play remain outstanding.
 

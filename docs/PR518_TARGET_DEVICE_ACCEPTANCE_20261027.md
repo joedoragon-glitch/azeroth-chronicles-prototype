@@ -8,6 +8,8 @@ On the **exact proposed commit and same real devices**, verify fresh install and
 
 [Historical run #40844836507](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40844836507) excluded the separate default-migration journey. Check actual migration coverage for the tested revision.
 
+For [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006), separate the first successful Continue from the later campaign-change fallback. Check cold New Game, switching campaigns without replacing a save, and foreground return. Preserve actual recovery holds and verify retained saves independently of graphics preparation.
+
 ## Devices and permission boundary
 
 **Primary reference:** ASUS Chromebook **CX5403CMA-DB588**, exact owner consumer SKU, **8 GB LPDDR5X RAM**, **128 GB NVMe SSD**. Record the exact CPU/GPU as detected by Chrome, ChromeOS version, Chrome version, `chrome://gpu` hardware-acceleration status, resolution/DPR and zoom instead of assuming from the model family. It is a real acceptance target, not a certified minimum requirement or proof about other 8 GB PCs.
