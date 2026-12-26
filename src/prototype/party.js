@@ -1286,8 +1286,21 @@
           });
         return hit;
       }
+      // Guard can screen an active threat inside the ranged hero's firing
+      // envelope. The extension is hero-centered, never chained via allies.
+      soldierInterceptRange(u, target) {
+        if (u.type !== 'soldier' || u.order || this.s.recallActive ||
+            this.s.squadDoctrine !== 'guard' ||
+            (this.hero.class !== 'mage' && this.hero.class !== 'ranger') ||
+            !target?.aggro || target.neutral || target.returning || target.hp <= 0 ||
+            target.hpTarget === 0 || this.hero.hp <= 0 ||
+            u.hp / u.maxHp <= R.companionJudgment.woundedFraction) return 0;
+        const range = this.heroBasicRange();
+        return dist(this.hero, target) <= range && this.line(this.hero, target) ? range : 0;
+      }
       companionSafetyAssessment(u, target, living) {
         const cfg = R.companionJudgment,
+          intercept = this.soldierInterceptRange(u, target),
           enemies = this.zone().enemies.filter((e) => e.hp > 0 && !e.neutral && !e.returning),
           weight = (a) =>
             cfg.minimumAllyWeight +
@@ -1301,7 +1314,7 @@
           ),
           heroNearby =
             this.hero.hp > 0 &&
-            dist(this.hero, u) <= cfg.supportRadius &&
+            dist(this.hero, u) <= Math.max(cfg.supportRadius, intercept) &&
             this.clearSegment(this.hero, u),
           support =
             allies.reduce((sum, a) => sum + weight(a), 0) +
@@ -1321,9 +1334,10 @@
           ranged =
             u.type === 'archer' || (u.type === 'pet' && this.petDefinition(u)?.role === 'ranged'),
           unsupported =
-            this.companionSupportDistance(u, u) > cfg.maxAdvanceFromHero ||
+            (dist(u, this.hero) > intercept &&
+              this.companionSupportDistance(u, u) > cfg.maxAdvanceFromHero) ||
             this.companionPursuitDetour(u) ||
-            (dist(target, this.hero) - (ranged ? this.companionCombatReach(u) : 55) >
+            (!intercept && dist(target, this.hero) - (ranged ? this.companionCombatReach(u) : 55) >
               cfg.maxAdvanceFromHero &&
               dist(u, target) > this.companionCombatReach(u)),
           overwhelmed = danger >= cfg.minimumEnemyForce && danger > support * cfg.overwhelmRatio,

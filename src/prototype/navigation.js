@@ -849,16 +849,19 @@
       companionPursuitDetour(u) {
         return unsupportedPursuits.has(u);
       }
-      companionPursuitRouteAllowed(u, path, stop = 0) {
+      companionPursuitRouteAllowed(u, path, stop = 0, target = null) {
         const max = R.companionJudgment.maxAdvanceFromHero,
-          anchors = this.companionPursuitAnchors(u);
+          intercept = this.soldierInterceptRange(u, target),
+          anchors = this.companionPursuitAnchors(u),
+          supported = p => intercept ? dist(p, this.hero) <= intercept :
+            this.companionSupportDistance(u, p, anchors) <= max;
         return path.every((p, j) => {
-          if (j < path.length - 1) return this.companionSupportDistance(u, p, anchors) <= max;
+          if (j < path.length - 1) return supported(p);
           const from = path[j - 1] || u,
             d = Math.max(1, dist(from, p)),
             reach = Math.min(stop, d),
             end = { x: p.x + ((from.x - p.x) * reach) / d, y: p.y + ((from.y - p.y) * reach) / d };
-          return this.companionSupportDistance(u, end, anchors) <= max;
+          return supported(end);
         });
       }
       followCompanion(u, target, speed, dt, stop, avoidHostiles = false) {
@@ -873,7 +876,7 @@
           threats = cautious ? this.gatheringThreats() : [];
         if (!pursuing) unsupportedPursuits.delete(u);
         if (this.companionTravelClear(u, target, threats)) {
-          if (pursuing && !this.companionPursuitRouteAllowed(u, [target], stop)) {
+          if (pursuing && !this.companionPursuitRouteAllowed(u, [target], stop, target)) {
             unsupportedPursuits.add(u);
             u.path = [{ x: target.x, y: target.y }];
             return false;
@@ -952,7 +955,7 @@
           }
           return false;
         }
-        if (pursuing && !this.companionPursuitRouteAllowed(u, trip.path, stop)) {
+        if (pursuing && !this.companionPursuitRouteAllowed(u, trip.path, stop, target)) {
           unsupportedPursuits.add(u);
           return false;
         }

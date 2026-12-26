@@ -35,3 +35,9 @@ Validation is pending. The first runtime-candidate workflow 50005824399 was bloc
 
 
 Candidate evidence update: exact runtime at b51e1da1 passed all 22 selected subsystem files in [run 50006475497](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50006475497), including Charmed training, Rogue Phase 4 and pet skills. Compared against unchanged [baseline 50005288513](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50005288513), all 52 synthetic scenarios have identical final HP, positions and hero distance; aggregate planning collision probes 62,878 → 24,511 (61.0% fewer), all measured party collision probes 425,486 → 376,523 (11.5% fewer). These are counts, not measured device speedups or full trajectory equivalence. Final build verification failed because sw.js was stale. Candidate now uses dev.305 and reconciled Git blob fingerprints; exact-head validation is required. Dedicated mixed-party maintenance regression and device testing remain open; the older survival-suite failure remains separately unresolved. No publication claim.
+
+## #1010 • Soldier interception for ranged heroes
+
+In Guard, a Soldier above the wounded threshold can intercept an engaged enemy visible within the Mage or Ranger's current basic attack range. The route must stay within that radius of the hero. An ally cannot extend this interception radius. A hero able to cover the Soldier with a clear shot counts as nearby support during interception.
+
+Ordinary pursuit still applies outside those conditions. Keep danger assessment, recovery time, failed-route handling, explicit orders, Recall and Focus. This changes neither the Soldier's melee reach nor the hero's damage or cooldowns. Verify with `tests/soldier-interception.test.cjs`, `tests/companion-regroup-resume.test.cjs` and `tests/companion-melee-basic-reach.test.cjs`.
