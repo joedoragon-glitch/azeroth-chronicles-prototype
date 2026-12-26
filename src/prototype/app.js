@@ -22,7 +22,7 @@
   // An explicit menu choice opts this session in without changing campaign startup.
   let developerEnabled = preferDeveloper;
   // Quiet fourth-class release. Register before profile/load/save validation,
-  // New Game and Succession; v4 storage keys and original classes stay intact.
+  // New Game and Succession; v5 uses independent campaign slots.
   Campaign.enableRoguePlaytest();
   const optimizationKey = 'azeroth-optimization-mode-v1';
   const graphicsGuard =
@@ -128,6 +128,7 @@
     'Preserved original': 'Original conservado',
     'Legacy saved run': 'Partida antigua',
     Saved: 'Guardado',
+    'Barracks capacity reached in this region.': 'Ya no puedes construir más cuarteles en esta región.',
     'Date unavailable': 'Fecha no disponible',
     Level: 'Nivel',
     'Saved run unavailable. Try recovery or import a backup.':
@@ -137,6 +138,8 @@
     'Run recovered successfully.': 'Partida recuperada correctamente.',
     'Recovery failed. Your original save was kept. Export it before closing.':
       'La recuperación falló. Se conservó tu partida original. Expórtala antes de cerrar.',
+    'Saved locally, but preference storage unavailable.':
+      'Partida guardada. No se pudieron guardar las preferencias.',
     'Saved locally, but a recovery checkpoint could not be stored. Export a backup.':
       'Partida guardada localmente, pero no se pudo guardar un punto de recuperación. Exporta una copia de seguridad.',
     'Saved run could not be opened': 'No se pudo abrir la partida guardada',
@@ -2530,6 +2533,7 @@
     startupEvent('update-gate-finished', { reason: startupUpdateNotice || 'complete' });
     if (!startupUpdatePending) return;
     startupUpdatePending = false;
+    prepareSaveTransition();
     $('startup-update').hidden = true;
     refreshUpdateNotice();
     showTitleScreen();
@@ -2698,7 +2702,7 @@
   }
   // Live game shell only. Standalone Campaign fixtures remain independent.
   // Bind once after each actual playable Campaign has been created/restored.
-  // Both isolated RNG streams resume from the same v4 save state.
+  // Both isolated RNG streams resume from the same v5 save state.
   function activateLiveCritical(candidate) {
     if (!candidate) return candidate;
     // Cosmetic capture nicknames follow the current interface language.
@@ -2726,19 +2730,11 @@
   let loaded = combatDiagnosticsEnabled
     ? load('arena')
     : (preferDeveloper && load('developer')) || load(profile.activeMode);
-  if (!loaded) {
-    game =
-      combatDiagnosticsEnabled ||
-      persistence.loadFailed(profile.activeMode) ||
-      persistence.exists('normal') ||
-      persistence.exists('nightmare')
-        ? null
-        : persistence.migrateLegacy();
-    if (game) {
-      game = activateLiveCritical(game);
-      loaded = true;
-      persistence.writeCandidate(game);
-    } else game = activateLiveCritical(new Campaign());
+  if (!loaded) game = activateLiveCritical(new Campaign());
+  let transitionNotice = null;
+  function prepareSaveTransition() {
+    if (!startupUpdatePending && writerGuard.canWrite() && !transitionNotice)
+      transitionNotice = persistence.transitionToV5();
   }
   startupEvent('save-load-finished', {
     loaded,
@@ -3574,7 +3570,7 @@
       !game.s.challenge.gameOver
     );
   }
-  // Optional, campaign-local onboarding facts use the existing v4 discovery map.
+  // Optional, campaign-local onboarding facts use the existing v5 discovery map.
   // Old saves are deliberately not opted in. No lesson authorizes a gameplay action.
   const npePrefix = 'npe:v1:';
   let npeArrivalOwner = null;
@@ -3592,7 +3588,7 @@
       if (!npeDone(lesson)) game.s.discovered[npePrefix + lesson] = true;
   }
   // The reordered lessons are opt-in for deliberately created new adventures.
-  // Never hide previously available controls on an existing v4 save.
+  // Never hide previously available controls on an existing v5 save.
   function guidedRogueOpening() {
     return npeEnabled() && npeDone('guidedSequence') && game.hero.class === 'rogue' &&
       game.definition().id === 'vale' && !game.s.quests['quest-barracks']?.paid;
@@ -5560,6 +5556,28 @@
       : persistence.loadFailed(profile.activeMode)
         ? t('Saved adventure needs recovery', 'La partida requiere recuperación')
         : '';
+    const notice = $('title-save-transition');
+    const showTransition = transitionNotice === 'notice' || transitionNotice === 'retry';
+    notice.hidden = !showTransition || titleLoading || titleImportNotice || titleScreen.hidden;
+    if (!notice.hidden) {
+      $('title-save-transition-heading').textContent = t('New save system', 'Nuevo sistema de guardado');
+      $('title-save-transition-text').textContent =
+        transitionNotice === 'retry'
+          ? t(
+              'We couldn’t finish removing old saves. We’ll try again the next time you open the game.',
+              'No pudimos terminar de eliminar las partidas antiguas. Volveremos a intentarlo cuando abras el juego.',
+            )
+          : valid || persistence.loadFailed(profile.activeMode)
+            ? t(
+                'We removed older, incompatible saves from this device. Your current saves are unchanged.',
+                'Eliminamos de este dispositivo las partidas antiguas incompatibles. Tus partidas actuales siguen intactas.',
+              )
+            : t(
+                'We’ve improved how the game saves your progress. We removed incompatible saves from this device. Start a new adventure.',
+                'Mejoramos la forma de guardar tu progreso. Eliminamos de este dispositivo las partidas incompatibles. Empieza una nueva aventura.',
+              );
+      if (transitionNotice === 'notice' && !document.hidden) persistence.acknowledgeTransition();
+    }
     const importFeedback = $('title-import-feedback');
     importFeedback.hidden = !titleImportNotice || titleLoading;
     importFeedback.textContent = titleImportNotice
@@ -5646,6 +5664,7 @@
     // Continue is already a browser gesture. Unlock before asynchronous warmup.
     const entryUnlock = audio.unlock();
     titleLoading = true;
+    transitionNotice = 'done';
     titleImportNotice = false;
     const epoch = ++titleEpoch;
     // First-scene resources belong to this explicit entry, not idle title.
@@ -6324,7 +6343,6 @@
               checkpoint: 'Checkpoint',
               compatible: 'Compatible saved run',
               original: 'Preserved original',
-              legacy: 'Legacy saved run',
             }[option.source],
           ) +
             ' ' +
@@ -6811,7 +6829,7 @@
     );
   }
   // Opt-in, device-local, bounded samples. Never writes into campaign saves.
-  // Playtest evidence is deliberately separate from v4 campaign saves. The
+  // Playtest evidence is deliberately separate from v5 campaign saves. The
   // always-on journal is tiny; expensive per-Pixi-draw profiling stays opt-in.
   // Checkpoints survive a title transition or reload, not an arbitrary iOS
   // termination before the most recent successful local storage write.
@@ -8285,7 +8303,7 @@
         chooseClass('nightmare');
       }),
       action('Export completed run', () =>
-        exportJSON(game.snapshot(), 'Azeroth_Chronicles_Completed.json'),
+        exportCampaign(game),
       ),
     ]);
   }
@@ -8339,7 +8357,16 @@
     try {
       if (file.size > 5 * 1024 * 1024) throw Error('too large');
       const data = JSON.parse(await file.text());
-      const candidate = data.version === 2 ? Campaign.migrate(data) : Campaign.restore(data);
+      if ([2, 3, 4].includes(data?.version)) {
+        back();
+        $('modal-description').textContent =
+          language === 'es'
+            ? 'Esta partida es anterior a v5. Empieza una nueva. Tu partida actual se conservó.'
+            : 'This save predates v5. Start a new game. Your current run was kept intact.';
+        e.target.value = '';
+        return;
+      }
+      const candidate = Campaign.restore(data);
       Campaign.validate(candidate.snapshot());
       if (candidate.s.mode === 'developer' && !developerEnabled)
         throw Error('Developer import disabled');
@@ -13573,24 +13600,12 @@
         }
         // Ownership may arrive after a previous window's final save. Read fresh
         // bytes before allowing input, recovery or any automatic write.
+        prepareSaveTransition();
         profile = persistence.loadProfile(profile);
         let refreshed = combatDiagnosticsEnabled
           ? persistence.load('arena')
           : ((preferDeveloper || game.s.mode === 'developer') && persistence.load('developer')) ||
             persistence.load(profile.activeMode);
-        if (
-          !refreshed &&
-          !combatDiagnosticsEnabled &&
-          !persistence.loadFailed(profile.activeMode) &&
-          !persistence.exists('normal') &&
-          !persistence.exists('nightmare')
-        ) {
-          refreshed = persistence.migrateLegacy();
-          if (refreshed) {
-            persistence.writeCandidate(refreshed);
-            profile.activeMode = refreshed.s.mode;
-          }
-        }
         if (refreshed) {
           game = activateLiveCritical(refreshed);
           if (game.s.mode === 'arena') {

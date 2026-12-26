@@ -1,6 +1,260 @@
-/* Version-4 serialization, validation/repair and version-2 imports. Storage belongs to persistence.js. */
+/* Version-5 serialization, validation and restoration. Storage belongs to persistence.js. */
 (function (root) {
   'use strict';
+  // Select before copying. An unrelated cache, getter or circular reference on a
+  // live entity must never be visited just because a new feature attached it.
+  // Record fields are explicit. Dictionaries have game-defined IDs as keys.
+  function scalar(value) {
+    if (value !== null && typeof value === 'object') throw Error('Expected a save scalar');
+    return value;
+  }
+  const list = (project) => (items) => (items == null ? items : items.map(project));
+  const dictionary = (project) => (items) =>
+    items == null
+      ? items
+      : Object.fromEntries(Object.keys(items).map((key) => [key, project(items[key])]));
+  function record(names, children = {}) {
+    const fields = new Set(names.split(/\s+/).filter(Boolean));
+    return (value) => {
+      if (value == null) return value;
+      const out = {};
+      for (const key of Object.keys(value)) {
+        const select = Object.hasOwn(children, key) ? children[key] : fields.has(key) ? scalar : null;
+        if (select && value[key] !== undefined) out[key] = select(value[key]);
+      }
+      return out;
+    };
+  }
+  const values = list(scalar),
+    flags = dictionary(scalar);
+  const point = record('x y');
+  const effects = list(record('type remaining seconds lastBreath rangerTicks lingering tickAmount'));
+  const charm = record('species role typeId typeName sourceEnemyId sourceZone');
+  const order = record('type id cautious scouting group', {
+    journey: record('returning', { points: list(point) }),
+  });
+  const control = { dizzyDebt: flags, controlRolls: dictionary(record('critical chance')) };
+  const shared = { ...control, supportEffects: effects, oathHeals: effects, trapHits: flags, order };
+  const hero = record(
+    `class name customName customArmorName customWeaponName regnalName x y hp hpTarget maxHp mp maxMp
+  level xp gold power armor speed basicCd immune haste weapon armorTier tonic tonicBonus tonicStock weaponSelection potionCd
+  slow slowStacks dizzy dizzyStacks rogueSlow talentPoints freeTalentResets shieldStance rogueEndureUsed hawkHealCd hawkRetreatCd
+  rangerRefundDue legacyWeaponName legacyWeaponPower legacyEquipped`,
+    {
+      ...shared,
+      skills: values,
+      cd: values,
+      chargedCd: values,
+      talents: values,
+      priorRangerRanks: values,
+      reforges: flags,
+      potions: flags,
+      rangerLevels: flags,
+      rangerGearTraining: record('heart pierce rain'),
+    },
+  );
+  const companion = record(
+    `id type name customName petFamily x y hp hpTarget maxHp damage icon cd masteryPoints
+  charmRingleaderTrained skill1Cd skill2Cd skill3Cd skillNightCd skillGlobalCd healCd manaCd survivalCd immune
+  carry active charmSupportCd expeditionId slow slowStacks dizzy dizzyStacks rogueSlow survivalRetreat rangerRallyAttack rangerRallyMovement
+  rangerRallyUntil rangerRallyZone mireBogExposure mireBogLastAt`,
+    {
+      ...shared,
+      masteryGuardianKeys: values,
+      charmOrigin: charm,
+    },
+  );
+  const enemy = record(
+    `aggro arenaFixture attackIndex awakenedGuard awakeningStatsLevel baseDamage baseHp captain
+  captainAttackRate captainEnduranceVersion captainGuard captainMentor captainOpeningSummon
+  captainOvertimeCd captainPatrolIndex captainPatrolWait captainPhase captainPhaseMove captainProfile
+  captainPursuit captainReflect captainVisualIdol cd cinderInspectionPause cinderProtectionCd
+  cinderReturn cinderStop crownAncestry crownTroop damage deathPaid defenderHomeVersion
+  developerSummon dreadFeedCd eliteKey eliteNightBonus family fieldCaptain fieldCaptainVersion
+  fightStart forcedRole form frenzy frozen gold guard guardianBalanceVersion healCd heroParticipated
+  hp hpRollLeftAt hpTarget hybrid hybridSelfHealCd icon id immune inspectionIndex
+  inspectionValidatedIndex inspectionWait lastAttackIndex lastCaptainAttack level maxHp
+  meleeBalanceVersion meleeBasicRange mercyProvoked mini miniRewardVersion mountedCrownRider name
+  neutral nightBalanceVersion nightOnly noProgress open owner pack phase projectileSlow
+  projectileStyle quotaOvertime ranged rangedBalanceVersion reinforcement rematchTier respawn
+  returning ringleaderHealthVersion rogueEmergencyReinforcement roomCaptain roomCaptainVersion
+  roomGuard royalFormationUntil royalPrerogativeReadyAt royalTaxShield secondWindCancelled
+  secondWindUsed shotRange shotSpeed sideDungeon site slow slowStacks specialCd species stronghold
+  strongholdResident summon summonBalanceVersion summonCd surrendered thornGuideStep thornIntroRetreat
+  thornLeg thornPause thornReturn treasurySummon trueEntourageSpawned trueHalfSummonWave trueSummon
+  trueSummonRole type variant veraEquipment veraEscort visualScale x xp y basicDue pursuitBurst dizzy dizzyStacks`,
+    {
+      ...control,
+      home: point,
+      board: record('x y size beat phase timer'),
+      cinderDestination: record('x y name i'),
+      eliteNightBonus: record('hp damage'),
+      veraEquipment: record('owner max remaining'),
+      deathRoll: record('victim'),
+      trapHits: flags,
+    },
+  );
+  const works = record('tower roof scale length h d quay gate flip piers half');
+  const npc = record(
+    `bivouac context crownTravelHub direction family harbor hp hpTarget hub icon id index interactionOnly
+  internalSite kind lore maxHp mini name nameEs narrativeId portArt presentation routeAge routeId
+  sideCodex sideDungeon sideExit thornFootprint thornReport thornTrail treasury treasuryBoss
+  treasuryRecovery veraEquipment veraRepairDue veraRepairTarget veraRepairUntil watchExit workKind
+  workstation x y`,
+    { escortGuardIds: values, servicePoint: point, works },
+  );
+  const ends = record('material', { a: point, b: point });
+  const prop = record(
+    `ashRefugeDomestic axis belt bivouac carriage civicSceneRole coastalSwamp crownCivicForecourt
+  crownDistrict crownExteriorMuster crownFoundryEquipment crownFoundryExterior crownFoundryRole
+  crownIndustrialFreight crownPublicMinistry crownUtility decorative dungeonDistrict formal fortCorner
+  frontierDistrict gardenAsset garunPreview garunTemporary gate gateWidth greenwoodAuthored
+  greenwoodComposition greenwoodDistrict greenwoodFacility greenwoodField greenwoodGoblinShelter
+  greenwoodInterior greenwoodInteriorAsset greenwoodKitchen greenwoodNature greenwoodNest
+  greenwoodPublicLight greenwoodRefinement h highlandsNature householdPartition icon id industrialRole
+  ironrootDistrict len linked marchRail mini miningFacility ownerPracticalLight picket poppyForm
+  poppyScale portArt publicWorks r regimeHeraldry regionalDistrict regionalRecovery roadBlocker
+  roadTrace roostWall scale sceneRole sideDungeon status stronghold strongholdDefenseStyle structure
+  thermalPurpose tower treasuryBoss treeSpecies tributeScene visualScale w x y custom owned playerOwned`,
+    {
+      greenwoodWall: ends,
+      marchSpan: ends,
+      gardenPaths: list(record('w turf', { points: list(point) })),
+      contour: list(point),
+      geometry: works,
+      works,
+      span: values,
+      roostEdges: values,
+    },
+  );
+  const trap = record('kind index owner x y');
+  const building =
+    record(`id kind name icon theme x y progress queue queueType full upgradeProgress upgradePaid
+  recoveryOnComplete dungeonEntrance interactionOnly`);
+  const paths = list(list(point));
+  const zone = record(
+    `aestheticVersion appalachianSourceVersion appalachianVersion arenaStage ashRefugeDomesticVersion
+  awakenedGuardWave boardPositionVersion cinderInspectionVersion clock coastalSwampVersion
+  combatVersion creatureStrongholdsVersion crownCivicForecourtVersion crownFoundryExteriorVersion
+  crownFoundryProductionVersion crownHabitatVersion crownIndustrialFreightVersion
+  crownIndustrialVersion crownLayoutVersion crownSceneVersion deckRoadsVersion defenderLayoutVersion
+  destinationLayoutVersion dungeonSpaceVersion dungeonVersion environmentCoherenceVersion
+  fieldCaptainVersion finalStreetClearanceVersion flightProjectVersion frontierEdgeVersion
+  frontierLayoutVersion frontierSceneVersion frontierVisualVersion greenwoodAttemptVersion
+  greenwoodBankRevision greenwoodCompositionVersion greenwoodCompoundRevision greenwoodCountryVersion
+  greenwoodDepartureClearanceVersion greenwoodEstateFacadeVersion greenwoodFreightDepotVersion
+  greenwoodFrontageRoadVersion greenwoodFrontageVersion greenwoodGardenerHamletRevision
+  greenwoodHomesteadPresentationVersion greenwoodHomesteadVersion greenwoodInteriorVersion
+  greenwoodMigrationUnresolved greenwoodOwnerCompoundVersion greenwoodOwnerHomesteadLayoutVersion
+  greenwoodRedesignScene greenwoodRefinementVersion greenwoodRoadBridgeVersion
+  greenwoodRollbackVersion greenwoodSceneVersion greenwoodSourceVersion greenwoodTrailTextVersion
+  greenwoodTreasuryYardLayoutVersion greenwoodWatermillVersion guardRewardsVersion
+  guardianBalanceVersion guardianReinforcementTimer guardianReinforcementWave habitat harborVersion
+  highlandsTreasuryFrontageVersion highlandsTributeVersion id interiorCoherenceVersion
+  ironrootLifeVersion landmarkLayoutVersion landmarkRoadShoulderVersion lanternShoreVersion
+  localSitesVersion marchCoastalRoadClearanceVersion marchFortVersion marchSceneryVersion
+  marchTownRoadVersion meleeBalanceVersion millhavenOnboardingVersion miniReachabilityVersion
+  minisVersion mirejawFloorVersion narrativeSceneVersion nightSpawned outdoorOccupationVersion
+  ownerOccupiedEnvironmentVersion placesVersion rangedBalanceVersion recoveryAndHeatVersion
+  reedportRefugeSpacingVersion reedportStandVersion regimeHeraldryVersion regionalHandoffVersion
+  regionalStreetRollbackVersion regionalWorks resourceDepositsVersion resourceMiniRetiredVersion
+  roadJunctionVersion roadLampVersion roadVersion roadsideLanternVersion room roostCourtVersion
+  settlementLayoutVersion sideDungeon sideDungeonVersion sideEntranceVersion streetClearanceVersion
+  strongholdCourtyardSpacingVersion supplierPositionVersion supplyRoomVersion
+  townVisualClearanceVersion travelSafetyVersion treasury treasuryEntryVersion treasuryVersion
+  tributeFortPlacementVersion watchhouseInteriorVersion watchhousePondVersion worldLifeVersion`,
+    {
+      props: list(prop),
+      enemies: list(enemy),
+      npcs: list(npc),
+      buildings: list(building),
+      packTimers: flags,
+      nodes: list(
+        record(`amount concealedTribute context hidden icon id kind legacyCapacity name resourceGroup site siteName
+  storageStyle tribute tributeId x y`),
+      ),
+      minis: list(record('id name type family site x y cleared', { trapPosts: list(trap) })),
+      thornArrival: record('', { boss: enemy, captive: npc }),
+      ownerDefensiveTraps: list(trap),
+      roads: paths,
+      footpaths: paths,
+      greenwoodRoutes: list(record('kind width', { points: list(point) })),
+      greenwoodRoadKinds: values,
+      bridgeApproaches: list(record('id width', { west: point, east: point })),
+      perimeters: list(record('id x y X Y')),
+      crownIndustrialRoutes: list(record('id from to roadConnected')),
+      crownTownPlacements: dictionary(values),
+      frontierTownPlacements: dictionary(values),
+      crownInheritedDecks: list(record('id x y w h')),
+    },
+  );
+  const quest =
+    record(`active count done paid closedByPeace captainBriefed recallPracticed barracksBriefed
+  boardOpened storyViewed sideViewed mapOpened navigationUsed gatherStarted gatherDeposited`);
+  const care = record('zone barracksId heroWounded', { companionIds: values });
+  const site = record('zone id x y');
+  const receipt = record('time type family form');
+  const selectCampaign = record(
+    `version mode phase clock nightmareIntroRemaining victoryDawnRemaining time mercyTime restCooldown
+  thornHeroInitiated valeFieldAwakened zone refuge nextId manaBalanceVersion talentBalanceVersion heroPassiveVersion
+  rogueCharmFailures rogueFallenCharmSlotPolicy tributeRemainder endingAck awakeningAck throneClaimed finalRestCompleted
+  expeditionRank expeditionSupportVersion companionVitalityRank companionCombatTraining squadDoctrine
+  recallActive recallExpiresAt arenaRegion arenaStage awakeningLevel keeperEvidence keeperPact lastEdge rogueCharmRng
+  skillBlockRngState skillEvasionRngState`,
+    {
+      hero,
+      party: list(companion),
+      zones: dictionary(zone),
+      quests: dictionary(quest),
+      normal: flags,
+      true: flags,
+      fieldBossKills: flags,
+      earlyRoll: flags,
+      origins: flags,
+      late: flags,
+      victories: flags,
+      rescued: flags,
+      keys: flags,
+      paid: flags,
+      tickets: flags,
+      recovery: flags,
+      discovered: flags,
+      criticalCodices: flags,
+      gathered: flags,
+      fountains: flags,
+      appointments: flags,
+      charmCaptures: dictionary(charm),
+      pending: dictionary(
+        record('kind count zone delay', { base: enemy, nightBonus: record('hp damage') }),
+      ),
+      treasuryRecovery: dictionary(
+        record('crowns unlocked respawnAt captainVictories', { cachePoint: point }),
+      ),
+      resourceExpeditions: list(record('id region workerId startedAt finishAt wasActive')),
+      recruitmentRequest: record('type zone barracksId'),
+      companionCareRequests: record('', {
+        recovery: care,
+        treatment: care,
+        recoveryQueue: list(care),
+      }),
+      refugeSite: site,
+      barracksRespawn: site,
+      gatheringTarget: site,
+      loot: list(record('id zone x y gold')),
+      streak: record('key count'),
+      expeditionSkills: record('sharedTraining sharedStrength'),
+      rangerSupport: record('heal mana'),
+      rogueNicknameCursor: record('en es'),
+      criticalStreams: record('party world'),
+      challenge: record('succession pending gameOver', { fallen: values }),
+      statistics: record('kills deaths goldEarned suppliesUsed', {
+        bossSeconds: flags,
+        events: (events) =>
+          events.filter((e) => e?.type === 'rescue' || e?.type === 'bossDefeat').map(receipt),
+      }),
+    },
+  );
+
   function install(
     Campaign,
     { D, R, classes, talentProfiles, talentMaxRanks, expeditionCeilings, dungeonIds },
@@ -8,6 +262,8 @@
     const clone = (x) => JSON.parse(JSON.stringify(x)),
       clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
       dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    // Standalone simulation tools never load the browser storage graph.
+    const layout = () => typeof module !== 'undefined' ? require('./save-layout.js') : root.PrototypeSaveLayout;
     function rangerLevelsFromPairs(h) {
       // Mainline v4 stored both forms under the native slot. The earlier #999
       // draft stored the new pairs by lesson, plus two grandfathered normal ranks.
@@ -113,7 +369,7 @@
     };
     class Save {
       snapshot() {
-        const out = clone(this.s);
+        const out = selectCampaign(this.s);
         // Scripted removals may have happened since the last combat step.
         for (const u of [out.hero, ...out.party]) {
           if (u.hp <= 0) { delete u.hpTarget; delete u.oathHeals; }
@@ -230,16 +486,23 @@
         }
         return out;
       }
+      static storageSnapshot(snapshot) {
+        return layout() ? layout().pack(snapshot, Campaign) : snapshot;
+      }
+      static exportSnapshot(snapshot) {
+        return Campaign.storageSnapshot(snapshot);
+      }
       static validate(data) {
+        if (data?.version !== 5) throw Error('Unsupported campaign version');
         const s = clone(data);
         if (
           !s ||
-          s.version !== 4 ||
           !['normal', 'nightmare', 'developer', 'arena'].includes(s.mode) ||
           !['adventure', 'awakening', 'peace'].includes(s.phase) ||
           !Object.hasOwn(classes, s.hero?.class)
         )
           throw Error('Invalid save');
+        layout()?.expand(s, Campaign);
         if (s.recallActive === undefined) s.recallActive = false;
         if (typeof s.recallActive !== 'boolean') throw Error('Invalid Recall order');
         if (s.recallActive) {
@@ -267,7 +530,7 @@
         validateName(s.hero.customArmorName);
         // Legacy v4 saves simply start with no collected Codices. Claimed
         // entries cannot be injected for other dungeons or overwritten by bad
-        // types; the original save version remains exactly 4.
+        // types; the campaign version is checked before reconstruction.
         s.criticalCodices ??= {};
         if (
           !s.criticalCodices ||
@@ -870,7 +1133,7 @@
           !zones.has(s.zone) ||
           !D.regions.some((r) => r.id === s.refuge) ||
           !s.zones ||
-          Object.keys(s.zones).length > 20
+          Object.keys(s.zones).length > zones.size
         )
           throw Error('Invalid zone');
         for (const [id, z] of Object.entries(s.zones)) {
@@ -1218,9 +1481,16 @@
           )
             throw Error('Invalid pending elite');
         }
+        // New quests must be readable on the very build that first adds them.
+        const questContext = Object.create(Campaign.prototype);
+        questContext.s = s;
+        const knownQuests = new Set([
+          ...questContext.questDefs(),
+          ...questContext.additionalTutorialDefs(),
+        ].map((q) => q.id));
         for (const [id, q] of Object.entries(s.quests || {}))
           if (
-            !/^(?:quest-(?:[0-9]|[12][0-9])|quest-barracks|quest-tutorial-board|quest-tutorial-gather)$/.test(id) ||
+            !knownQuests.has(id) ||
             !q ||
             typeof q.active !== 'boolean' ||
             typeof q.done !== 'boolean' ||
@@ -1570,7 +1840,7 @@
       }
       static restore(data, random = Math.random) {
         const s = Campaign.validate(data),
-          c = new Campaign(s.mode, s.hero.class, random);
+          c = new Campaign(s.mode, s.hero.class, random, { deferZone: true });
         c.s = s;
         c.clearEncounterUnits();
         c.hero.potions = { health: 0, mana: 0, greater_health: 0, greater_mana: 0 };
@@ -1643,7 +1913,6 @@
           }
         }
         if (c.s.awakeningAck === undefined) c.s.awakeningAck = c.s.phase !== 'awakening';
-        c.repairLegacyRescues();
         if (c.s.phase === 'awakening' && !c.s.awakeningLevel) c.s.awakeningLevel = c.hero.level + 2;
         c.s.projectiles = [];
         c.s.hazards = [];
@@ -1745,6 +2014,11 @@
               c.blocked(n.x, n.y, z.id)
             )
               Object.assign(n, c.safe(n.x, n.y, z.id));
+          // A new side dungeon can open in a region already visited. Refresh
+          // entrances with the world builder without resetting the whole region.
+          if (R.sideDungeons.some((d) => d.region === z.id &&
+              !z.npcs.some((n) => n.id === d.site && n.sideDungeon && n.family === d.id)))
+            delete z.sideEntranceVersion;
           c.authoredPlaces(z);
           c.ensureCriticalCodex(z);
           c.migrateThornPatrol(z);
@@ -1783,175 +2057,6 @@
         c.settleRangerRefund();
         return c;
       }
-      repairLegacyRescues() {
-        // Earlier v2 imports granted nine service unlocks without checking campaign progress.
-        if (!Array.isArray(this.s.legacyInventory) || this.s.legacyRescueAuditVersion === 1) return;
-        for (const id of [
-          'thorn',
-          'mire',
-          'ridge',
-          'warlord',
-          'citadel',
-          'crypt',
-          'mine',
-          'abyss',
-          'cindermaw',
-        ])
-          if (
-            this.s.rescued[id] &&
-            !this.s.normal[id] &&
-            !this.s.keys[id] &&
-            !this.s.statistics.events.some((e) => e.type === 'rescue' && e.family === id)
-          )
-            delete this.s.rescued[id];
-        this.s.legacyRescueAuditVersion = 1;
-      }
-      static migrate(old, random = Math.random) {
-        if (old?.version !== 2 || !old.player || !Object.hasOwn(classes, old.player.heroClass || 'paladin'))
-          throw Error('Unknown legacy save');
-        const c = new Campaign('normal', old.player.heroClass || 'paladin', random),
-          p = old.player,
-          h = c.hero;
-        c.s.mercyTime = 0;
-        for (const [a, b] of [
-          ['level', 'level'],
-          ['gold', 'gold'],
-          ['maxHp', 'maxHp'],
-          ['maxMp', 'maxMp'],
-          ['hp', 'hp'],
-          ['mp', 'mp'],
-          ['power', 'spellPower'],
-          ['armor', 'armor'],
-          ['speed', 'maxSpeed'],
-        ])
-          if (Number.isFinite(p[b]) && p[b] >= 0) h[a] = p[b];
-        h.xp = clamp(p.xp || 0, 0, 120 * h.level - 1);
-        h.skills = Array.from({ length: 8 }, (_, i) => clamp(p.spellLevels?.[i + 1] || 1, 1, 8));
-        if (h.class === 'ranger') {
-          h.rangerLevels = rangerLevelsFromPairs(h);
-          h.rangerRefundDue = 0; // Direct v2 imports never purchased the retired v4 lesson.
-        }
-        h.talents = (old.talents || [0, 0, 0, 0]).map((v, i) => clamp(v, 0, talentMaxRanks[i]));
-        h.talentPoints = p.talentPoints || 0;
-        {
-          const delta = (h.talents[2] || 0) * (c.talentProfile().hp - 30);
-          if (delta) {
-            const missing = Math.max(0, h.maxHp - h.hp),
-              alive = h.hp > 0;
-            h.maxHp = Math.max(1, h.maxHp + delta);
-            h.hp = alive ? Math.max(1, h.maxHp - missing) : 0;
-          }
-        }
-        // Legacy v2 imports also predate passives; their copied HP is pre-bonus.
-        if (h.class === 'paladin') {
-          const missing = Math.max(0, h.maxHp - h.hp);
-          const alive = h.hp > 0;
-          h.maxHp += R.balance.classPassives.paladin.hpPerLevel * h.level;
-          h.hp = alive ? Math.max(1, h.maxHp - missing) : 0;
-        }
-        c.s.legacyRescueAuditVersion = 1;
-        for (const id of ['crypt', 'mine', 'abyss', 'citadel'])
-          if (old.dungeonCleared?.[id] === true) {
-            c.victory(id, 'normal');
-            c.s.keys[id] = true;
-            c.s.paid['clear:' + id] = true;
-            c.s.earlyRoll[id] = random() < 1 / 3;
-            if (c.s.earlyRoll[id]) c.s.pending[id] = { kind: 'dungeon', count: 1 };
-          }
-        if (old.bossDefeated === true) {
-          c.victory('darklord', 'normal');
-          c.s.keys.darklord = true;
-        }
-        if (old.squad?.units) {
-          c.s.party = old.squad.units.slice(0, 100).map((u) => {
-            const type = u.type === 'archer' ? 'archer' : 'soldier',
-              v = c.unit(type, 300, 400),
-              oldMax = Math.max(1, u.maxHp || v.maxHp),
-              ratio = clamp((u.hp || 0) / oldMax, 0, 1);
-            v.hp = Math.round(v.maxHp * ratio);
-            v.carry = u.carry || 0;
-            return v;
-          });
-          const active = Math.min(6, c.s.party.length);
-          c.s.expeditionRank =
-            active >= 6 ? 6 : active === 5 ? 5 : active === 4 ? 4 : active === 3 ? 2 : 1;
-          c.s.party.forEach((u, i) => (u.active = i < active));
-        }
-        const equipped = old.inventory?.[old.equipped],
-          weaponPower =
-            {
-              'Espada de Cruzado': 10,
-              'Bastón de Escarcha': 10,
-              'Arco de Exploradora': 10,
-              'Martillo del Juicio': 18,
-              'Arma de la Frontera': 40,
-              'Arma de las Cumbres': 70,
-            }[equipped] || 0;
-        h.legacyWeaponPower = weaponPower;
-        h.legacyWeaponName = equipped || '';
-        h.power = Math.max(0, h.power - h.talents[0] * 8 - weaponPower);
-        h.speed = Math.max(50, h.speed - h.talents[3] * 40);
-        h.potions = { health: 0, mana: 0, greater_health: 0, greater_mana: 0 };
-        h.legacyPotions = [];
-        const legacyRegion = (region, x = 0) =>
-          dungeonIds.includes(region)
-            ? region
-            : x >= 2800
-              ? 'crown'
-              : x >= 1800
-                ? 'frontier'
-                : 'vale';
-        for (const b of old.squad?.buildings || []) {
-          const region = legacyRegion(b.region, b.wx),
-            previous = c.s.zone;
-          c.s.zone = region;
-          const z = c.zone(),
-            i = c.regionIndex(),
-            point = c.safe(
-              D.towns[i][0] + 200 + (z.buildings.length % 3) * 90,
-              D.towns[i][1] + 200,
-            );
-          z.buildings.push({
-            id: 'legacy-barracks-' + c.s.nextId++,
-            ...point,
-            progress: clamp(b.progress || 0, 0, 4),
-            queue: clamp(b.queue || 0, 0, 4),
-            queueType: null,
-            kind: 'barracks',
-            name: 'Barracks',
-            theme: region,
-            icon: '🏗️',
-            full: true,
-            upgradeProgress: 4,
-            upgradePaid: true,
-          });
-          c.s.zone = previous;
-        }
-        if (old.squad) {
-          for (const [region, nodeId] of [
-            ['vale', 'wood'],
-            ['highlands', 'ore'],
-            ['crown', 'crystal'],
-          ]) {
-            c.s.zone = region;
-            const zone = c.zone(),
-              savedNode = old.squad.nodes?.find((n) => n.id === nodeId);
-            zone.nodes[0].legacyCapacity = Math.min(900, Math.max(0, savedNode?.amount || 0));
-            zone.nodes[0].amount = zone.nodes[0].legacyCapacity;
-          }
-          c.s.zone = 'vale';
-        }
-        const origin = legacyRegion(old.activeRegion, p.wx);
-        c.normalizeManaProgression(true);
-        c.enter(origin);
-        c.s.legacyInventory = clone(old.inventory || []);
-        c.autoEquipBestWeapon();
-        c.s.legacyQuests = clone(old.quest || {});
-        c.refreshNPCs();
-        c.say('Legacy progression preserved. New regions and quests await.');
-        Campaign.validate(c.snapshot());
-        return c;
-      }
     }
     for (const name of Object.getOwnPropertyNames(Save.prototype))
       if (name !== 'constructor')
@@ -1960,7 +2065,7 @@
           name,
           Object.getOwnPropertyDescriptor(Save.prototype, name),
         );
-    for (const name of ['validate', 'restore', 'migrate'])
+    for (const name of ['validate', 'restore', 'storageSnapshot', 'exportSnapshot'])
       Object.defineProperty(Campaign, name, Object.getOwnPropertyDescriptor(Save, name));
   }
   const api = { install };

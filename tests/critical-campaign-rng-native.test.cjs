@@ -25,7 +25,7 @@ assert.equal(g.s.criticalStreams.world,prior.world,'Party roll must never advanc
 controller.world.release(g,'world/basic/melee','enemy-a');
 assert.notEqual(g.s.criticalStreams.world,prior.world);
 const saved = g.snapshot();
-assert.equal(saved.version,4);
+assert.equal(saved.version,5);
 assert.deepEqual(saved.criticalStreams,g.s.criticalStreams);
 const expectedParty = Critical.seededStream(saved.criticalStreams.party);
 const expectedWorld = Critical.seededStream(saved.criticalStreams.world);
@@ -42,7 +42,7 @@ assert.throws(()=>Party.attachCampaign(restored,Critical,Levels,World,{enabled:t
 const bad = g.snapshot();
 bad.criticalStreams.party = -1;
 assert.throws(()=>Campaign.validate(bad),/critical RNG/);
-console.log('PASS dormant independent critical RNG streams: OFF parity, release separation, v4 continuation and invalid state');
+console.log('PASS dormant independent critical RNG streams: OFF parity, release separation, v5 continuation and invalid state');
 
 // The reserved outcome is per form, not per tap. Test both outcomes using
 // the production generator, including restoration while debt is outstanding.

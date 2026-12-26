@@ -6,6 +6,10 @@ You can [play the prototype](../README.md#play) now. I’m still working on **v0
 
 I’ve also been changing things along the way, sometimes simply because I wanted to see how they’d turn out. If you play the Ranger, for instance, you’ll find five normal skills and five charged ones on the two bars. I’m still trying out that arrangement.
 
+## In development · dev.350 · save format v5
+
+If you’re playing dev.349, you’re still using the old save system. When you move to v5, you’ll start over. The game removes earlier campaigns, checkpoints and unlocks automatically. Your settings stay. You can keep your old downloads, but you can’t load them in v5. [Saving and backups](../README.md#saves-updates-and-diagnostics) · [Guardar y actualizar](../GUIA_EN_ESPANOL.md#guardar-y-actualizar).
+
 ## 26 December 2026 · dev.349
 
 I came across a tent in Greenwood that looked enormous next to my character. Then I went to the goblin camp and found practically the same tent there, only it looked about right. So I made the first one match. I left the big one in the ogre camp alone. I mean, where else is an ogre supposed to sleep?
@@ -44,7 +48,7 @@ The October art decisions and sprite queue are preserved in the [restart handoff
 - Dev.79 enables manual tap/charged Skill 1 in Developer Mode while keeping movement auto-attack disabled.
 - Earlier narrow fixes: movement auto-attacks respect fleeing/Recall (dev.77), and Character and identity uses spoiler-free descriptive copy (dev.78).
 
-Existing Pages URLs and installed-app identity remain stable. [Play in a browser](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/) or [open the phone entry](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/phone.html). Export saves before clearing browser data or changing devices. The existing v4 schema and legacy v2 import remain; no cloud save service or playable co-op exists.
+Existing Pages URLs and installed-app identity remain stable. [Play in a browser](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/) or [open the phone entry](https://joedoragon-glitch.github.io/azeroth-chronicles-prototype/phone.html). Export saves before clearing browser data or changing devices. That release used v4 and accepted v2 imports. The v5 update ends that support. No cloud save service or playable co-op exists.
 
 ## Historical dev.79 publication and validation
 

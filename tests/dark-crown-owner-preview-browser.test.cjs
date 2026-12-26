@@ -176,8 +176,8 @@ async function run(){
         assert.equal(await page.evaluate(()=>Prototype.paused),false);
         const crown=await page.evaluate(()=>({zone:Prototype.game.zoneId,
           hero:{x:Prototype.game.hero.x,y:Prototype.game.hero.y},
-          dev:localStorage.getItem('azeroth-v4-developer'),
-          normal:localStorage.getItem('azeroth-v4-normal')}));
+          dev:localStorage.getItem('azeroth-v5-developer'),
+          normal:localStorage.getItem('azeroth-v5-normal')}));
         assert.equal(crown.zone,'crown');
         assert(crown.dev && JSON.parse(crown.dev).zone==='crown');
         assert.equal(crown.normal,null);
@@ -243,7 +243,7 @@ async function run(){
         await page.locator('.crown-review-done').click();
         assert.deepEqual(errors.slice(0,3),[]);
         console.log('PASS '+name+': landscape review, native pause, developer scene entry, rotation recovery,'+
-          ' location search/categories, bilingual text and v4 Developer save');
+          ' location search/categories, bilingual text and v5 Developer save');
       } finally {await context.close();}
     }
   } finally {await browser.close();}

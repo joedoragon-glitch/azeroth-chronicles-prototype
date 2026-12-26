@@ -85,8 +85,8 @@ function shell(language, heroClass = 'paladin', options = {}) {
     };
   }
   const initial = new C('normal', heroClass, () => 0.5);
-  if (options.seedSave !== false && !storage.has('azeroth-v4-normal'))
-    storage.set('azeroth-v4-normal', JSON.stringify(initial.snapshot()));
+  if (options.seedSave !== false && !storage.has('azeroth-v5-normal'))
+    storage.set('azeroth-v5-normal', JSON.stringify(initial.snapshot()));
   storage.set('azeroth-display-language-v1', language);
   const scope = {
     ResizeObserver: class { observe() {} disconnect() {} },

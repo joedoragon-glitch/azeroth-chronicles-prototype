@@ -754,6 +754,12 @@ Succession, backups, save compatibility, PWA/application boundaries and cross-sy
 
 **Decision intent at a glance:** Standard and Succession modes retain their distinct persistence semantics; exports remain portable local backups. Current owner authorization, not a dated Community Snapshot approval or waiver, governs implementation, testing and release.
 
+### 25–26 December 2026 — Save progress across updates · #1007 and #1011
+
+Joel approved one fresh start. The first v5 launch automatically removes retired local slots, recovery data and unlocks under writer ownership. Preserve settings, downloads and all v5 progress. No conversion or import of earlier campaigns. Show the outcome in the selected language. See [storage and recovery](SAVE_RECOVERY_CHECKPOINTS_DEV176.md).
+
+Save explicit accomplishments and state. Use the installed generator for shared world content. Ordinary artwork, balance, quest and area updates must retain progress. Check changed identities and roles against existing saves. A campaign redesign may justify another reset only by a separate owner decision. v0.9.2 is a functional milestone. Joel has set no version for leaving the prototype stage.
+
 ### 8 November 2026 — close intensive performance optimization; maintain evidence-based exceptions
 
 **Owner decision — phase complete, not a universal performance certification.** The Chromebook-first intensive optimization sprint is finished because recent firsthand play is comfortable and the measured benefit of continuing indiscriminate optimization has become smaller than the opportunity cost of substantial new game work. This **replaces performance as the default development priority** without weakening the underlying engineering quality policy. The primary owner reference machine remains ASUS Chromebook Plus CX5403CMA-DB588, Core Ultra 5 / 8 GB, Chrome desktop; the iPhone Air reportedly plays comfortably at 60 FPS but is **not** the limiting device. The original approximately 20 FPS throughout the full campaign remains an aspiration for demanding activities, **not** a certified whole-game result.
@@ -766,7 +772,7 @@ The subsequent Dark Crown pass had its own authorization. Follow [current priori
 
 **Status source:** [Performance closeout #839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839); [development state](DEVELOPMENT_STATE.md) owns published build receipts and owner-device acceptance details.
 
-**Save format scope.** The rules below describe v4 on dev.349. The separate [#1011](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1011) design starts fresh with v5 and the existing generator. No conversion or automatic deletion is authorized. See the [current evidence](DEVELOPMENT_STATE.md#current-playtest-reports).
+**Save format scope.** The dated rules below describe earlier builds. Published dev.349 uses v4. The [v5 contract](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) supersedes their compatibility and recovery instructions in #1011.
 
 ### 3 November 2026 — IndexedDB migration deferred; revisit at future development stages
 

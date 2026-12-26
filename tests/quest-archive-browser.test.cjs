@@ -77,7 +77,7 @@ async function resumeLoadedCampaign(page) {
       shell.on('pageerror', (e) => errors.push(e.message));
       // The first-run language welcome is covered elsewhere; use a genuine
       // persisted English preference so this exercise enters the title.
-      // This suite audits Archive mechanics, menus and v4 persistence. Set
+      // This suite audits Archive mechanics, menus and v5 persistence. Set
       // legitimate player preferences so unrelated first-use GPU trials do
       // not cover modal buttons and WebKit media fetches cannot outlive the
       // controlled sequence of saved-game iframe reloads. Renderer and SFX
@@ -88,7 +88,7 @@ async function resumeLoadedCampaign(page) {
         localStorage.setItem('azeroth-renderer-webgl-primary-v1', 'applied');
         localStorage.setItem('azeroth-renderer-choice-v1', 'canvas2d');
         localStorage.setItem(
-          'azeroth-v4-profile',
+          'azeroth-v5-profile',
           JSON.stringify({
             activeMode: 'normal',
             nightmareUnlocked: false,

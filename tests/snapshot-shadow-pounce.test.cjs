@@ -32,7 +32,7 @@ for (const mode of ['normal', 'nightmare']) {
     assert.equal(enemy.motion.target.y, 1100);
     assert.equal(enemy.specialCd, 4.2, 'existing cooldown unchanged');
     const restored = C.restore(c.snapshot());
-    assert.equal(restored.s.version, 4);
+    assert.equal(restored.s.version, 5);
   }
 }
 // Lantern Wraith still warns normally, with its original radius and Soul Drain.

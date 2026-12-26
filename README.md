@@ -72,6 +72,8 @@ These are the default bindings once learned. When only one form on a shared key 
 
 ## Saves, updates and diagnostics
 
+**When you first open the v5 update, you’ll need to start a new adventure if you played an earlier format.** The game automatically removes those old campaigns, checkpoints and unlocks from this browser. Your settings and any v5 campaigns stay. You’ll still have any files you downloaded, but the game can’t import earlier formats.
+
 If you decide to keep playing, **export a backup before clearing your browser data, reinstalling or changing devices**. Your game is saved locally. There’s no account to sign into on another computer to get your progress back.
 
 - **Continue** resumes your adventure. In **Saved Games → Backups**, export the mode you want to keep and store the JSON file outside the browser. When importing, check the preview before you replace the adventure in that mode.
