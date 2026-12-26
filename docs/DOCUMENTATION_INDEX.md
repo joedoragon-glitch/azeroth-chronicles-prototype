@@ -1,6 +1,6 @@
 # Documentation directory — what each document is for
 
-**So I Became the Dark Lord's Problem** · Maintained directory · **500 Markdown documents indexed**.
+**So I Became the Dark Lord's Problem** · Maintained directory · **501 Markdown documents indexed**.
 
 Each tracked Markdown file has **one directory entry** below, grouped by subject, with a one-sentence purpose. **Bold document links identify maintained guides and references**; other entries include dated records and superseded handoffs. This page helps you choose which file to open. It is **not** a release ledger, approval list, proof of implementation or invitation to resume an old task.
 
@@ -320,7 +320,7 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 - [Tidal Ferry DEV136](TIDAL_FERRY_DEV136.md) — *Dated record.* Describes tidal ferry decisions, constraints or engineering observations from its original development checkpoint.
 - **[Transport Arrivals And Burst Compression](TRANSPORT_ARRIVALS_AND_BURST_COMPRESSION.md)** — **Reference.** Transport landing positions and tiered combat-damage compression requirements.
 - [World Life Fidelity V0862](WORLD_LIFE_FIDELITY_V0862.md) — *Dated record.* Worldbuilding standard linking named locations to credible, navigable in-game geography.
-- **[World Proportion And Density Guardrails](WORLD_PROPORTION_AND_DENSITY_GUARDRAILS.md)** — **Reference.** Describes world proportion and density guardrails decisions, constraints or engineering observations from its original development checkpoint.
+- **[World Proportion And Density Guardrails](WORLD_PROPORTION_AND_DENSITY_GUARDRAILS.md)** — **Reference.** Hero-relative scale, deliberate exceptions and the historical map expansion criteria.
 
 ### Story, Archive, characters and localization
 
@@ -347,6 +347,7 @@ Each tracked Markdown file has **one directory entry** below, grouped by subject
 ## Sprite art, textures and visual design
 
 - **[Combat feedback](../tools/combat-feedback/README.md)** — **Reference.** Effects implemented in #989.
+- [Regional proportions](ASSET_PROPORTION_OVERSIZE_REVIEW_20261223.md) — Published #1008. Seven oversized asset decisions, v4 placement corrections and renderer evidence. Undersized assets remain deferred.
 - [Regional art](REGIONAL_ART_968.md) — *Dated record.* Part A approvals and exclusions before the Greenwood relocation.
 
 ### Sprite pipelines, manifests and original-master policies

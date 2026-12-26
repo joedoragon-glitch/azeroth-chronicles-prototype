@@ -6,6 +6,14 @@ You can [play the prototype](../README.md#play) now. I’m still working on **v0
 
 I’ve also been changing things along the way, sometimes simply because I wanted to see how they’d turn out. If you play the Ranger, for instance, you’ll find five normal skills and five charged ones on the two bars. I’m still trying out that arrangement.
 
+## 26 December 2026 · dev.349
+
+I came across a tent in Greenwood that looked enormous next to my character. Then I went to the goblin camp and found practically the same tent there, only it looked about right. So I made the first one match. I left the big one in the ogre camp alone. I mean, where else is an ogre supposed to sleep?
+
+I also made the wooden watchposts, the pay desk in Stonecross, the mounted patrols and the caravan animals smaller. In Crownwatch I went the other way with the Ministry and gave it another gallery. The bathhouse kept its size. What bothered me there was the way the roof met the walls, so I had that redone.
+
+That’s as far as I’m going with oversized objects for this version. The ones that look too small can wait.
+
 ## 25 December 2026 · dev.348
 
 I’d much rather wait a little at the loading screen than have the game stop while I’m walking around. So I’ve moved more of the work of drawing each region to that screen. When several monsters or objects look exactly alike, the game can now keep one copy of the picture and still treat each of them separately.

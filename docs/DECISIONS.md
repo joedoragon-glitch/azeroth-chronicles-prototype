@@ -603,13 +603,17 @@ These handoffs establish regional identity while preserving existing campaign re
 
 The measured 3200-unit layout is selected over the preserved 2700 baseline and rejected 3400 alternative. The approved 50-decision Piedmont-inspired register governs the working mill and single western pond, staged orchards, separate decorative fruit cellar, both crossings and Scornfang's Treasury. Existing Old Orchard Cellars, Thornfang/Mira, the unfinished estate, six quests, 32 ordinary outdoor enemies and 640 finite outdoor crowns remain. [Authorial register](GREENWOOD_VALE_OWNER_ART_DIRECTION_DECISIONS_20261028.md).
 
+#### Regional scale · 26 December 2026
+
+Joel closed the oversized asset review for v0.9.2 with [#1008](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1008). Use the [seven findings](ASSET_PROPORTION_OVERSIZE_REVIEW_20261223.md) and [proportion rules](WORLD_PROPORTION_AND_DENSITY_GUARDRAILS.md). Judge scale against the hero and comparable objects at equal zoom, allowing for occupants and function. The large ogre tent stays. Undersized assets are deferred.
+
 #### Structure scale, edge-space and encounter density · 9 October 2026
 
-Joel extends the 150% sprite pre-pass to houses and interior-linked entrances, all trees including the Abandoned Orchard, player-used zone transports, Dark Lord oppressive architecture, and related major world features. Audit proportion and detail; generally consider 25–50% more **object world-space display size** where justified by hero-relative scale. Do not merely enlarge older 100% raster exports. Add readable structural detail through original-master exports/regeneration.
+The October reference extended the 150% sprite pre-pass to houses and interior-linked entrances, all trees including the Abandoned Orchard, player-used zone transports, Dark Lord oppressive architecture, and related major world features. Audit proportion and detail; generally consider 25–50% more **object world-space display size** where justified by hero-relative scale. Do not merely enlarge older 100% raster exports. Add readable structural detail through original-master exports/regeneration.
 
 Spatial arrangement must be audited before major asset finalization. Prefer moving buildings and scenery into suitable underused outer-zone space, with decluttering of redundant props, while respecting geography, path access and settlements. Joel authorizes **cautious map-edge expansion only when required** to fit appropriately spaced objects. Prefer the smallest necessary directional extension over globally enlarging a zone. World size affects enemy positions and pathfinding, so **do not dilute monster encounters, create empty traversal or impose new monster production work**. Preserve normal mob counts, authored encounter groups, road access, travel pace, boss/quest anchors and saves unless a measured, separately justified gameplay fix is essential. Test before/after representative routes and encounter gaps, environmental composition, collision, transitions and mobile/desktop readability. See [WORLD_PROPORTION_AND_DENSITY_GUARDRAILS.md](WORLD_PROPORTION_AND_DENSITY_GUARDRAILS.md).
 
-This records permission and the evaluation procedure, not a claim that map bounds have changed or that the audit has passed.
+These historical criteria apply when evaluating a separately scoped layout change. They do not reopen the completed oversized review or authorize a map expansion.
 
 #### Territorial Monster Forts · 9 October 2026
 
@@ -762,7 +766,7 @@ The subsequent Dark Crown pass had its own authorization. Follow [current priori
 
 **Status source:** [Performance closeout #839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839); [development state](DEVELOPMENT_STATE.md) owns published build receipts and owner-device acceptance details.
 
-**Save format scope.** The rules below describe v4 on dev.348. The separate [#1011](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1011) design starts fresh with v5 and the existing generator. No conversion or automatic deletion is authorized. See the [current evidence](DEVELOPMENT_STATE.md#current-playtest-reports).
+**Save format scope.** The rules below describe v4 on dev.349. The separate [#1011](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1011) design starts fresh with v5 and the existing generator. No conversion or automatic deletion is authorized. See the [current evidence](DEVELOPMENT_STATE.md#current-playtest-reports).
 
 ### 3 November 2026 — IndexedDB migration deferred; revisit at future development stages
 
