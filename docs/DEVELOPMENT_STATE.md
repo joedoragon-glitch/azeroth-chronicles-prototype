@@ -1,5 +1,9 @@
 # Development state
 
+## 25 December 2026 — Tutorial recovery · #1005 draft
+
+[Findings, changes and verification](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover fresh Developer enrollment, Greenwood guidance, localized menus, the Barracks and Codex handoffs and map cleanup. The earlier Normal-mode discrepancy and physical device update adoption remain unverified. Published dev.347 is unchanged.
+
 ## 23 December 2026 — Combat feedback · #989 · dev.347 published
 
 Reconciled with dev.346, including Ranger training, combat routing and hero movement. Ordinary allied health recovery uses a segmented ring and three rising crosses. Enemy reset arrivals settle into dust. Both share the Canvas and Pixi combat overlay and preserve timing and reduced motion. [Published #989](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51459859710).

@@ -1,6 +1,12 @@
 # New player experience — 14 December 2026
 
-**#993 · Skill discovery.** During the guided warm-up, show both bars in the field before combat once the Captain briefing and any Rogue Charm prerequisite are complete. In quiet moments before practice or on the way back, invite a one-second hold or desktop hover, then a tap or click on the description for that form’s Journal entry. Opening it retires the hint via the optional discovery map. No required menu visit, simulated casts, extra Captain dialogue or change to the two guided cast receipts.
+## 25 December · #1005 draft
+
+[Playtest evidence and validation](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) supersede earlier instructions where they disagree. Fresh Developer starts join Normal and Nightmare. Arena and existing v4 saves keep their enrollment. Only Millhaven's Captain hosts the opening. The recommended order is the Captain, Rogue Charm if applicable, both skill forms, debrief and Recall, town visits, Barracks, Board and Codex. Genuine early Recall still counts. Injury can prioritize the Refuge.
+
+The current lesson owns its prompt. Dismissing an excursion hint sets npe:v1:excursionHidden until returning to town. Guided construction sets npe:v1:visitBase for an optional first visit. Newly completing the Codex chapter sets npe:v1:cellarReturn for a one-time Captain acknowledgment even after Back or reload. These optional v4 discovery flags never grant a reward. Skip remains a separate choice.
+
+**#993 · Skill discovery.** During the guided warm-up, show both bars in the field before combat once the Captain briefing and any Rogue Charm prerequisite are complete. In quiet moments before practice, invite a one-second hold or desktop hover, then a tap or click on the description for that form’s Journal entry. Opening it retires the hint via the optional discovery map. No required menu visit, simulated casts, extra Captain dialogue or change to the two guided cast receipts.
 
 ## 20 December 2026 — owner-approved Captain narrative reconciliation (#974)
 
@@ -12,15 +18,15 @@ First visit and incomplete warm-up use the existing Captain briefing and native 
 
 ## Skip tutorial · 19 December 2026 · #964 in merged #965
 
-Normal and Nightmare character selection include an unchecked Skip tutorial checkbox beside Begin Adventure. Changing class or reviewing a challenge keeps the choice within that creator session. The first save records a skip before arrival. The Captain can still end the remaining lessons.
+Normal, Nightmare and Developer character selection include an unchecked Skip tutorial checkbox beside Begin Adventure. Changing class or reviewing a challenge keeps the choice within that creator session. The first save records a skip before arrival. The Captain can still end the remaining lessons.
 
 Skipping from either location removes the first Barracks subsidy. The same rule applies to loaded adventures already marked skipped. The first new foundation costs the standard 20 crowns, including a qualifying dungeon entrance camp. Skipping itself takes no crowns, grants no rewards and never charges for a foundation already placed. Ordinary tutorial play retains the Captain’s supplies.
 
 ## The Cellar Codex · 19 December 2026 · #964 in merged #965
 
-After the first Barracks, return to Millhaven’s Board for The Cellar Codex (El códice de las bodegas). The guided Board and journal lead with the tutorial and leave the full list available through Browse all quests. Reading a main objective or opening Side Quests is no longer a lesson. Regional objectives remain active and pay automatically.
+After the first Barracks, return to Millhaven’s Board for The Cellar Codex (El códice de las bodegas). During the Codex lesson the guided Board shows only that quest. Browse all quests remains available from the independent journal. Reading a main objective or opening Side Quests is no longer a lesson. Regional objectives remain active and pay automatically.
 
-Open the notice, choose Show on map and use Navigate or Track quest for Old Orchard Cellars. Previewing a marker alone earns no navigation credit. Study The Art of Misdirection once for 2 percentage points of critical chance, or 3 for the Rogue. Read the saved claim directly. Never grant another bonus for finishing the quest. Continue from the critical lesson to an introduction to the main quests, with a warning about Thornfang and a choice to read the journal or keep exploring. No boss route starts automatically. The gathering lesson still appears separately on first use at Expedition Rank 2 after Mira’s training.
+Open the notice, choose Show on map and use Track quest for Old Orchard Cellars. The ordinary map keeps its fixed route option. Previewing a marker alone earns no navigation credit. Study The Art of Misdirection once for 2 percentage points of critical chance, or 3 for the Rogue. Read the saved claim directly. Never grant another bonus for finishing the quest. Continue from the critical lesson to an introduction to the main quests, with a warning about Thornfang and a choice to read the journal or keep exploring. No boss route starts automatically. The gathering lesson still appears separately on first use at Expedition Rank 2 after Mira’s training.
 
 Reuse quest-tutorial-board, including the existing map, route and book credit. Existing v4 storyViewed and sideViewed values are readable but no longer required. Skipping and independent play remain supported. Earlier controlled bilingual checks covered both routes. The tutorial chain now checks single book credit without requiring the obsolete one-point reward text. The focused chain passed locally. See [the validation handoff](DEVELOPMENT_STATE.md). Beginner combat readiness in the Cellars still needs earned play.
 
@@ -32,7 +38,7 @@ The phone lesson distinguishes steering by dragging on the left, tapping a villa
 
 In dev.316 the ordinary placement search could find a legal plot from the Captain's position. For the active guided assignment only, the hero must reach the bend across the creek before North Bridge (within 165 units of 1330,1000). The actual foundation must also fit a clearing beside the bend and pass normal road, terrain, obstacle and route checks. The ordinary search cannot substitute a town plot or a dungeon camp during this step.
 
-The Captain offers spare camp gear and explains that additional Barracks cost 20 crowns each, read from the balance rules. Offer a guide across the creek in town. The player walks to the bend manually. Only highlight the hero panel and explain the build command when a valid plot and builder are available at the site. The first action carries no price label. Placing the first foundation still costs zero and subsequent orders show the ordinary price. Completion leads back to the Quest Board without crediting the later map lesson.
+The Captain offers spare camp gear and explains that additional Barracks cost 20 crowns each, read from the balance rules. Offer a guide across the creek in town. The player walks to the bend manually. Only highlight the hero panel and explain the build command when a valid plot and builder are available at the site. The first action carries no price label. Placing the first foundation still costs zero and subsequent orders show the ordinary price. Completion activates the Quest Board. The first guided stop is the new Barracks, then the Board. Visiting the Board directly also works and does not credit map navigation.
 
 Independent pre-briefing builds, skipped adventures, existing foundations, non-enrolled saves and later town construction keep ordinary placement rules. Reuse the v4 briefing and construction state. Recreate directions on load without starting movement.
 

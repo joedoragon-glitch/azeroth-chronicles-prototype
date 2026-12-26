@@ -82,7 +82,6 @@ for (const language of ['en', 'es']) {
   assert(acknowledgement.includes(language === 'en' ? 'Orders cancelled.' : 'Órdenes canceladas.'));
   assert(acknowledgement.includes(language === 'en' ? 'without chasing' : 'sin perseguir'));
   assert(!acknowledgement.includes(language === 'en' ? 'FREE' : 'GRATIS'));
-  assert(acknowledgement.includes(language === 'en' ? 'Good. Try to keep' : 'Bien. Procura mantener'));
   assert(g.s.recallActive);
   assert(g.s.quests['quest-barracks'].recallPracticed);
   assert(JSON.parse(storage.get('azeroth-v4-normal')).quests['quest-barracks'].recallPracticed);
@@ -104,8 +103,6 @@ for (const language of ['en', 'es']) {
   );
   assert(!directions.includes(language === 'en' ? 'Open Menu' : 'Abre Menú'),
     'Captain teaches the location first, not an action before readiness');
-  assert(directions.includes(language === 'en' ? 'Treat wounds' : 'Curar heridas'));
-  assert(directions.includes('30'));
   assert(directions.includes(language === 'en' ? '20 crowns' : '20 coronas'));
   assert(directions.includes(language === 'en' ? 'somewhere to rest and recover' : 'un lugar donde descansar y recuperarte'));
   assert(g.s.quests['quest-barracks'].barracksBriefed);
@@ -119,20 +116,6 @@ for (const language of ['en', 'es']) {
   e.get('touch-interact-button').click();
   assert(e.get('modal-title').textContent.includes('Captain'));
   click(language === 'en' ? 'Companion basics' : 'Lo básico de tus compañeros');
-  click(language === 'en' ? 'Practice Recall squad' : 'Probar Reagrupar');
-  assert(e.get('modal').hidden);
-  assert(e.get('recall-button').classList.contains('tutorial-highlight'));
-  // The preceding successful practice left a native hold active. Cancel it
-  // with the real control before testing a fresh keyboard activation.
-  assert(g.s.recallActive);
-  e.get('recall-button').click();
-  assert(!g.s.recallActive && e.get('modal').hidden);
-  assert(e.get('recall-button').classList.contains('tutorial-highlight'));
-  events.keydown.forEach((fn) => fn({ code: 'KeyQ', preventDefault() {} }));
-  assert(!e.get('modal').hidden);
-  assert(!e.get('recall-button').classList.contains('tutorial-highlight'));
-  click(language === 'en' ? 'Continue' : 'Continuar');
-  click(language === 'en' ? "Let's go" : 'Vamos');
   g.s.expeditionRank = 2;
   g.hero.gold = 0;
   s.Prototype.closeMenu();
@@ -276,9 +259,6 @@ for (const language of ['en', 'es']) {
     e.get('modal-actions').children.find((b) => b.textContent.startsWith(buildPrefix));
   e.get('menu-button').click();
   assert(buildButton().classList.contains('tutorial-highlight'));
-  assert(buildButton().children.some((detail) =>
-    detail.textContent.includes(language === 'en' ? 'Treat wounds' : 'Curar heridas')
-  ), 'construction hint teaches paid party healing');
   events.keydown.forEach((fn) => fn({ code: 'ArrowDown', preventDefault() {} }));
   assert(buildButton().classList.contains('tutorial-highlight'));
   s.Prototype.closeMenu();

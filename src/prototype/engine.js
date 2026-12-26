@@ -1353,7 +1353,7 @@
         if (this.definition().id !== 'vale')
           return z.npcs.find((n) => n.kind === 'transport') || null;
         if (!state.boardOpened)
-          return z.npcs.find((n) => n.kind === 'quests') || null;
+          return this.firstBarracksVisit() || z.npcs.find((n) => n.kind === 'quests') || null;
         return z.npcs.find((n) => n.sideDungeon && n.family === 'side-vale-cellars') || null;
       }
       if (q.kind === 'tutorial-gather') {
@@ -1364,15 +1364,13 @@
         return z.buildings.find((b) => b.kind === 'barracks' && b.progress >= 4) || null;
       }
       if (q.kind === 'barracks') {
+        if (this.zoneId !== 'vale') return z.npcs.find(n => this.isDungeon() ? n.kind === 'exit' :
+          n.kind === 'transport' && n.direction === -1) || null;
         // Construction already underway supersedes tutorial dialogue,
         // even if the player built independently before visiting the Captain.
         if (this.hasAnyBarracks())
           return nearest(z.buildings.filter((b) => b.kind === 'barracks' && b.progress < 4)) || null;
-        if (this.guidedBarracksSite()) {
-          if (this.zoneId === 'vale') return firstCompanyBend;
-          return z.npcs.find(n => this.isDungeon() ? n.kind === 'exit' :
-            n.kind === 'transport' && n.direction === -1) || null;
-        }
+        if (this.guidedBarracksSite()) return firstCompanyBend;
         const visit = this.tutorialTownVisit();
         if (visit) {
           const target = z.npcs.find(n => visit === 'board' ? n.kind === 'quests' && n.id === 'board'
@@ -1475,9 +1473,10 @@
       if (p?.closedByPeace) return 'Resolved by peace';
       if (p?.done) return 'Complete';
       if (q.kind === 'tutorial-board') {
+        if (this.firstBarracksVisit()) return 'Visit your new Barracks.';
         if (!p?.boardOpened) return 'Find The Cellar Codex on the Quest Board in Millhaven.';
         if (!p.mapOpened) return 'Open The Cellar Codex and choose Show on map.';
-        if (!p.navigationUsed) return 'Choose Navigate or Track quest to see the route to the Cellars. Follow it on foot.';
+        if (!p.navigationUsed) return 'Choose Track quest to see the route to the Cellars. Follow it on foot.';
         return 'Explore Old Orchard Cellars and study The Art of Misdirection.';
       }
       if (q.kind === 'tutorial-gather') {
@@ -3143,6 +3142,11 @@
 
     // Only the Captain's guided first placement owns this location. Leave
     // independent construction, existing foundations and skipped lessons alone.
+    firstBarracksVisit() {
+      if (this.zoneId !== 'vale' || !this.s.discovered['npe:v1:visitBase'] || this.tutorialSkipped() ||
+          this.s.quests['quest-tutorial-board']?.boardOpened) return null;
+      return this.zone().buildings.find(b => b.kind === 'barracks' && b.progress >= 4) || null;
+    }
     guidedBarracksSite() {
       const q = this.s.quests['quest-barracks'];
       return this.s.discovered['npe:v1:guidedSequence'] === true &&
@@ -3242,6 +3246,7 @@
         upgradeProgress: 0,
         upgradePaid: false,
       };
+      if (this.guidedBarracksSite()) this.s.discovered['npe:v1:visitBase'] = true;
       this.zone().buildings.push(b);
       builder.order = { type: 'build', id: b.id };
       this.say(this.companionDisplayName(builder) + ' assigned to build the basic barracks.');
@@ -4079,13 +4084,15 @@
       if (board?.active && !board.paid &&
           board.boardOpened &&
           board.mapOpened && board.navigationUsed &&
-          this.s.criticalCodices?.['side-vale-cellars'] === true)
-        this.completeTutorialQuest(board, 'quest-tutorial-board');
+          this.s.criticalCodices?.['side-vale-cellars'] === true &&
+          this.completeTutorialQuest(board, 'quest-tutorial-board'))
+        this.s.discovered['npe:v1:cellarReturn'] = true;
       const gather = this.s.quests['quest-tutorial-gather'];
       if (gather?.active && !gather.paid && gather.gatherStarted && gather.gatherDeposited)
         this.completeTutorialQuest(gather, 'quest-tutorial-gather');
     }
     recordBoardTutorialStep(step) {
+      if (this.zoneId !== 'vale') return false;
       if (this.tutorialSkipped()) return false;
       if (!['boardOpened', 'mapOpened', 'navigationUsed'].includes(step))
         return false;

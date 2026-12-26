@@ -821,8 +821,8 @@
       'BASE DE CAMPO · Construcción en curso. Mantén al constructor asignado.',
     'Open ground off the road. One companion builds it.':
       'Terreno abierto fuera del camino. Un compañero lo construye.',
-    'Open ground off the road. One companion builds it. Once built: Treat wounds heals the party for 30 crowns.':
-      'Terreno abierto fuera del camino. Un compañero lo construye. Al terminar, Curar heridas restaura la salud del grupo por 30 coronas.',
+    'Open ground off the road. One companion builds it.':
+      'Terreno abierto fuera del camino. Un compañero lo construye.',
     'Find clear, safe ground off the road for your first Basic Barracks.':
       'Busca terreno despejado y seguro fuera del camino para tu primer cuartel básico.',
     'Millhaven road bend': 'Curva del camino de Millhaven',
@@ -845,8 +845,9 @@
       'Busca El códice de las bodegas en el tablón de misiones de Millhaven.',
     'Monsters grow stronger at night.': 'De noche, los monstruos son más fuertes.',
     'Open The Cellar Codex and choose Show on map.': 'Abre El códice de las bodegas y elige Ver en el mapa.',
-    'Choose Navigate or Track quest to see the route to the Cellars. Follow it on foot.':
-      'Pulsa Ir o Seguir misión para ver la ruta a las bodegas. Síguela a pie.',
+    'Visit your new Barracks.': 'Visita tu nuevo cuartel.',
+    'Choose Track quest to see the route to the Cellars. Follow it on foot.':
+      'Pulsa Seguir misión para ver la ruta a las bodegas. Síguela a pie.',
     'Open your map and find Old Orchard Cellars.':
       'Abre el mapa y busca las Antiguas bodegas del huerto.',
     'Select a destination on the map and choose Navigate.':
@@ -3764,7 +3765,26 @@
       show(id, required || (!town && (reveal || held || active)), danger || required || held || active);
     }
   }
-  function npeHint() {
+  function movementHint(phone, say) {
+    return {
+      control: phone ? 'joystick' : null,
+      movementLesson: phone,
+      text: phone
+        ? say('Movement', 'Movimiento') + '\n' +
+          (input.preferences.touchMove
+            ? say(
+                'Drag on the left to steer. Tap a villager to walk over and talk.\nOn open ground, hold for 0.35 seconds, then release. A quick tap won’t move you.',
+                'Arrastra el dedo en la zona izquierda para moverte. Toca a un aldeano para acercarte y hablar.\nEn terreno libre, mantén pulsado 0,35 segundos y suelta. Un toque breve no te mueve.',
+              )
+            : say(
+                'Move your character by holding your finger on the bottom-left area of the screen and dragging in the desired direction.',
+                'Mueve a tu personaje manteniendo el dedo en la parte inferior izquierda de la pantalla y arrastrándolo en la dirección deseada.',
+              ))
+        : say('Move: ', 'Movimiento: ') +
+          ['up', 'left', 'down', 'right'].map((id) => input.key(id)).join(' / '),
+    };
+  }
+  function npeHint(currentNpc) {
     if (!activePlay() || game.hero.hp <= 0 || game.peace) return null;
     const town = game.inTownProtection();
     const es = language === 'es';
@@ -3786,10 +3806,31 @@
           }
         : null;
     // The Captain quest is independent of the new-game-only NPE enrollment.
-    if (!npeEnabled()) return charmLesson;
+    if (!npeEnabled()) return game.zoneId === 'vale' ? charmLesson : null;
     // A player can leave the starting region before their first lesson.
     // Keep the same visible-hostile trigger without replaying arrival cues.
     const openingRegion = game.definition().id === 'vale';
+    if (npeDone('guidedSequence')) {
+      // Credit ordinary combat independently of which lesson owns the prompt.
+      if (!town && adaptivePhone() && !npeDone('combatIntro') && !guidedRogueCharmPending() && npeNearbyHostiles().length)
+        markNpe('combatIntro');
+      if (game.zoneId !== 'vale') return null;
+      if (cellarReturn() && !game.refugeThreat()) return { sequenceLesson: true, targetKind: 'recruiter',
+        text: say('Tell the Captain in Millhaven about the book.', 'Cuéntale al capitán de Millhaven lo del libro.') };
+      const stage = game.tutorialStage();
+      if (town && npeDone('excursionHidden')) delete game.s.discovered[npePrefix + 'excursionHidden'];
+      if (!town && ['captain', 'recall', 'brief-barracks', 'tour-board', 'tour-supplies', 'tour-refuge'].includes(stage))
+        return { sequenceLesson: true, excursion: true, text: npeDone('excursionHidden') ? '' :
+          say('The Captain can wait. Drop by Millhaven when you’re done exploring. · Dismiss',
+              'El capitán puede esperar. Pasa por Millhaven cuando termines de dar la vuelta. · Ocultar') };
+      if (stage === 'captain' && !npeDone('movement') && currentNpc?.kind !== 'recruiter')
+        return movementHint(phone, say);
+      if (stage === 'captain')
+        return { sequenceLesson: true, targetKind: 'recruiter',
+          text: say('Speak to the Captain in Millhaven.', 'Habla con el capitán de Millhaven.') };
+      if (stage === 'complete' && (game.s.expeditionRank || 1) < 3) return null;
+      if (stage === 'barracks' || stage === 'construction') return null;
+    }
     if (!openingRegion && (!adaptivePhone() || npeDone('combatIntro'))) return charmLesson;
     if (town && charmLesson) return charmLesson;
     if (guidedRogueCharmPending() && !town) {
@@ -3843,22 +3884,15 @@
       sequenceLesson: true,
       text: say('Leave town and warm up.', 'Sal del pueblo a calentar un poco.'),
     };
-    if (practice === 'return-captain' && !town && !npeDone('skillJournal') && !npeNearbyHostiles().length)
-      return inspectSkills();
     if (practice === 'return-captain')
-      return { sequenceLesson: true,
+      return { sequenceLesson: true, targetKind: 'recruiter',
         text: say('Return to the Captain.', 'Regresa a ver al capitán.') };
     if (practice === 'recall')
       return { sequenceLesson: true, control: 'recall-button',
         text: rallyLearned() ? say('Hold Rally to recall your companions.', 'Mantén pulsada Arenga para reagrupar a tus compañeros.')
           : say('Use Recall to call your companions back.', 'Usa Reagrupar para llamar a tus compañeros.') };
-    // Early Recall can start the town tour before the player meets a hostile.
-    // The tour may suppress text, but must never lock the field skill controls.
-    if (game.guidedTownTourActive() && game.s.quests['quest-barracks']?.recallPracticed) {
-      if (adaptivePhone() && !town && !npeDone('combatIntro') && npeNearbyHostiles().length)
-        markNpe('combatIntro');
-      return null;
-    }
+    // Real early Recall still counts, even before the first hostile.
+    if (game.guidedTownTourActive() && game.s.quests['quest-barracks']?.recallPracticed) return null;
     if (npeDone('guidedSequence') && (game.s.expeditionRank || 1) >= 3 &&
         !npeDone('doctrine') && !town && game.squadDoctrineLabel().active)
       return {
@@ -3870,6 +3904,7 @@
             ' para cambiar a qué enemigos dan prioridad tus compañeros.',
         ),
       };
+    if (npeDone('guidedSequence') && game.s.quests['quest-barracks']?.paid) return null;
     if (town && npeDone('movement') && npeDone('interaction')) return null;
     if (
       !npeDone('manual') ||
@@ -3920,24 +3955,7 @@
     if (!openingRegion) return charmLesson;
     if (!town && npeDone('manualInput') && !npeDone('manual'))
       return { text: say('Use Skill 1 on an enemy.', 'Usa la habilidad 1 contra un enemigo.') };
-    if (!npeDone('movement'))
-      return {
-        control: phone ? 'joystick' : null,
-        movementLesson: phone,
-        text: phone
-          ? say('Movement', 'Movimiento') + '\n' +
-            (input.preferences.touchMove
-              ? say(
-                  'Drag on the left to steer. Tap a villager to walk over and talk.\nOn open ground, hold for 0.35 seconds, then release. A quick tap won’t move you.',
-                  'Arrastra el dedo en la zona izquierda para moverte. Toca a un aldeano para acercarte y hablar.\nEn terreno libre, mantén pulsado 0,35 segundos y suelta. Un toque breve no te mueve.',
-                )
-              : say(
-                  'Move your character by holding your finger on the bottom-left area of the screen and dragging in the desired direction.',
-                  'Mueve a tu personaje manteniendo el dedo en la parte inferior izquierda de la pantalla y arrastrándolo en la dirección deseada.',
-                ))
-          : say('Move: ', 'Movimiento: ') +
-            ['up', 'left', 'down', 'right'].map((id) => input.key(id)).join(' / '),
-      };
+    if (!npeDone('movement')) return movementHint(phone, say);
     if (charmLesson) return charmLesson;
     if (!npeDone('interaction'))
       return {
@@ -3984,45 +4002,65 @@
       return tr('Open your hero panel and choose Establish Basic Barracks.');
     return null;
   }
-  function renderNpeHint(lesson) {
+  function renderNpeHint(lesson, currentNpc) {
     const say = (en, es) => language === 'es' ? es : en;
     const host = $('status');
     const combatLesson = ['skill-1', 'charged-skill-1', 'target-button', 'squad-button'].includes(lesson?.control);
-    const visit = activePlay() && game.tutorialTownVisit();
+    const visit = activePlay() && !lesson?.excursion && game.tutorialTownVisit();
     const tourHint = visit && !combatLesson && !game.refugeThreat()
       ? { text: language === 'es'
           ? ({ board: 'Visita el tablón de misiones de Millhaven.', supplies: 'Visita el puesto de suministros de Millhaven.', refuge: 'Acércate al refugio. Allí podrás descansar y recuperarte.' })[visit]
           : ({ board: 'Visit the Quest Board in Millhaven.', supplies: 'Visit Millhaven Supplies.', refuge: 'Visit the Refuge. You can rest and recover there.' })[visit] }
       : null;
-    const siteLesson = activePlay() && game.guidedBarracksSite();
+    const siteLesson = activePlay() && game.zoneId === 'vale' && game.guidedBarracksSite();
     const board = game.s.quests['quest-tutorial-board'];
     if (siteLesson && !game.atBarracksBend() && !combatLesson && !lesson?.charmLesson)
       lesson = { sequenceLesson: true, text: tr(game.barracksDirections()) };
     else if (!lesson && activePlay() && game.zoneId === 'vale' && npeDone('guidedSequence') &&
         board?.active && !board.paid && !board.boardOpened && !game.tutorialSkipped())
-      lesson = { sequenceLesson: true, text: tr('Visit the Quest Board in Millhaven.') };
+      lesson = game.firstBarracksVisit()
+        ? { sequenceLesson: true, targetKind: 'barracks', text: tr('Visit your new Barracks.') }
+        : { sequenceLesson: true, targetKind: 'quests', text: tr('Visit the Quest Board in Millhaven.') };
     else if (tourHint) lesson = tourHint;
-    else if (activePlay() && game.guidedTownTourActive() && game.tutorialStage(visit) === 'brief-barracks')
-      lesson = { sequenceLesson: true, text: language === 'es' ? 'Regresa a ver al capitán.' : 'Return to the Captain.' };
+    else if (!lesson?.excursion && activePlay() && game.zoneId === 'vale' && game.guidedTownTourActive() && game.tutorialStage(visit) === 'brief-barracks')
+      lesson = { sequenceLesson: true, targetKind: 'recruiter', text: language === 'es' ? 'Regresa a ver al capitán.' : 'Return to the Captain.' };
     const contextual = combatLesson || lesson?.charmLesson || lesson?.sequenceLesson ||
       tourHint || recallPractice ? null : contextualMenuHint();
-    const hint = contextual ? { text: contextual } : recallPractice && activePlay()
+    const hint = lesson?.excursion ? lesson : contextual ? { text: contextual } : recallPractice && activePlay() && game.zoneId === 'vale'
       ? { text: rallyLearned()
           ? say('Hold Rally to recall your companions.', 'Mantén pulsada Arenga para reagrupar a tus compañeros.')
           : say('Tap Recall squad to bring your companions back.', 'Pulsa Reagrupar para llamar a tus compañeros.') }
       : lesson;
-    $('menu-button').classList.toggle('tutorial-highlight', (activePlay() && !siteLesson && talentReminder()) || !!contextual &&
+    const panelHint = !!contextual || (!hint && activePlay() && !siteLesson && talentReminder());
+    $('menu-button').classList.toggle('tutorial-highlight', panelHint &&
       !['critical', 'important'].includes(host.dataset.noticeTier));
     const visible = !statusUntil && (!host.textContent || host.dataset.noticeTier === 'tutorial');
+    const nearby = game.zoneId === 'vale' && currentNpc;
+    const targetKind = hint === tourHint && visit ? { board: 'quests', supplies: 'supplier', refuge: 'rest' }[visit] : hint?.targetKind;
+    if (nearby && targetKind && nearby.kind === targetKind &&
+        (targetKind !== 'quests' || nearby.id === 'board') && (targetKind !== 'rest' || nearby.id === 'rest') &&
+        (targetKind !== 'barracks' || nearby.id === game.firstBarracksVisit()?.id))
+      hint.control = 'touch-interact-button';
+    const dismissible = !!(visible && hint?.excursion && hint.text);
+    host.classList.toggle('dismiss-excursion', dismissible);
+    if (dismissible && !host.onclick) {
+      host.onclick = () => {
+        markNpe('excursionHidden');
+        updateHUD();
+      };
+    } else if (!dismissible) host.onclick = null;
     const movementLesson = visible && hint?.movementLesson === true;
     host.classList.toggle('movement-lesson', movementLesson);
     const showCharmLesson = visible && hint?.charmLesson === true;
     const wideCharmLesson = showCharmLesson && hint.wideCharmLesson;
     host.classList.toggle('charm-lesson', showCharmLesson);
     host.classList.toggle('wide-charm-lesson', wideCharmLesson);
-    const wideTownTutorial = visible && !!hint && activePlay() && game.inTownProtection() &&
+    const wideTownTutorial = visible && !!hint && !panelHint && activePlay() &&
+      game.inTownProtection() &&
       !game.refugeThreat() && platform.mode === 'phone';
     host.classList.toggle('wide-town-tutorial', wideTownTutorial);
+    $('hud').classList.toggle('wide-lesson', !host.classList.contains('notice-deferred') &&
+      !panelHint && !!wideTownTutorial);
     if (
       (movementLesson || wideCharmLesson || wideTownTutorial) &&
       window.innerWidth > window.innerHeight &&
@@ -4034,7 +4072,7 @@
     // Highlight the native controls, never a new interaction target.
     for (const control of ['skill-1', 'charged-skill-1', 'target-button', 'squad-button', 'joystick', 'touch-interact-button']) {
       const button = $(control);
-      button?.classList.toggle('npe-highlight', !!hint && visible && (hint.control === control || (hint.bothForms && control === 'charged-skill-1')));
+      button?.classList.toggle('npe-highlight', !!hint && visible && (hint.control === control || (!!hint.bothForms && control === 'charged-skill-1')));
     }
     if (!visible) return;
     if (hint) {
@@ -5608,6 +5646,7 @@
     audio.setPaused(!focused || document.hidden);
     last = performance.now();
     if (menu) {
+      menu.dispose?.();
       menu = null;
       menuHistory.length = 0;
       $('modal').hidden = true;
@@ -6241,7 +6280,7 @@
       new Campaign(mode, heroClass, Math.random, { succession }),
     );
     if (heroName) candidate.nameHero(heroName);
-    if (mode === 'normal' || mode === 'nightmare') {
+    if (['normal', 'nightmare', 'developer'].includes(mode)) {
       candidate.s.discovered[npePrefix + 'enabled'] = true;
       candidate.s.discovered[npePrefix + 'guidedSequence'] = true;
       if (skipTutorial) candidate.skipTutorial();
@@ -6615,7 +6654,8 @@
         '',
         !chosenClass,
       );
-      const price = Campaign.rules.balance.barracks.buildCost;
+      const skipChoice = () => menuControls.checkbox(say('Skip tutorial', 'Omitir tutorial'),
+        skipTutorial, value => { skipTutorial = value; }, false);
       begin.uiPrimary = true;
       openMenu(
         mode === 'arena'
@@ -6631,6 +6671,7 @@
             : '',
         [
           ...cards,
+          ...(mode === 'developer' ? [skipChoice()] : []),
           ...(!special
             ? [
                 chosen(
@@ -6652,12 +6693,7 @@
                   ),
                   chosenMode === 'nightmare',
                 ),
-                {
-                  ...menuControls.checkbox(say('Skip tutorial', 'Omitir tutorial'), skipTutorial,
-                    value => { skipTutorial = value; }, false),
-                  detail: say(`If skipped, your first Barracks costs ${price} crowns.`,
-                    `Si lo omites, tu primer cuartel costará ${price} coronas.`),
-                },
+                skipChoice(),
                 begin,
                 ...(combatDiagnosticsEnabled
                   ? [wide(action('New Combat Diagnostics run', () => chooseClass('arena', false)))]
@@ -8174,7 +8210,7 @@
             ? language === 'es'
               ? 'Un compañero levantará el cuartel con el equipo del capitán.'
               : 'A companion will set up the Barracks with the Captain’s gear.'
-            : 'Open ground off the road. One companion builds it. Once built: Treat wounds heals the party for 30 crowns.',
+            : 'Open ground off the road. One companion builds it.',
         !canBuild || game.hero.gold < cost || (siteLesson && !ready),
         ready,
       ),
@@ -8489,6 +8525,10 @@
       () => appointmentMenu(n),
     );
   }
+  function cellarReturn() {
+    return game.zoneId === 'vale' && npeDone('cellarReturn') && game.s.quests['quest-tutorial-board']?.paid &&
+      !game.tutorialSkipped() && !game.peace && !game.s.rescued.thorn && !game.s.keys.thorn;
+  }
   function afterCellarLesson() {
     if (!game.s.quests['quest-tutorial-board']?.paid || game.tutorialSkipped() || game.peace ||
         game.s.rescued.thorn || game.s.keys.thorn) return closeMenu();
@@ -8638,7 +8678,14 @@
       return;
     }
     if (n.kind === 'appointment') appointmentMenu(n);
-    else if (n.kind === 'barracks') barracksMenu(n);
+    else if (n.kind === 'barracks') {
+      if (game.firstBarracksVisit()?.id === n.id) {
+        delete game.s.discovered[npePrefix + 'visitBase'];
+        save();
+        updateQuestGuide(true);
+      }
+      barracksMenu(n);
+    }
     else if (n.kind === 'teacher') teacher(n);
     else if (n.kind === 'smith') smith(n);
     else if (n.kind === 'keeper') keeper();
@@ -8660,10 +8707,19 @@
       save();
       updateHUD();
     } else if (n.kind === 'recruiter') {
+      if (cellarReturn()) {
+        delete game.s.discovered[npePrefix + 'cellarReturn'];
+        save();
+        const es = language === 'es';
+        return openMenu(n.name, es
+          ? '¿Así que encontraste el libro? A Mira le habría gustado saberlo. Es la instructora del pueblo. Thornfang la tiene prisionera.'
+          : 'So you found the book? Mira would have liked to hear that. She’s our instructor. Thornfang’s got her.',
+          [action('Quest journal', () => quests(false)),
+           action(es ? 'Servicios del capitán' : 'Captain services', () => partyMenu())], closeMenu);
+      }
       const lesson = game.s.quests['quest-barracks'];
-      const briefed = lesson?.barracksBriefed;
       partyMenu();
-      if (!briefed && lesson?.barracksBriefed) save();
+      if (game.zoneId === 'vale' && lesson && !lesson.paid) save();
     } else if (n.kind === 'quests') {
       if (
         game.zoneId === 'vale' &&
@@ -8718,7 +8774,7 @@
     if (
       recalled &&
       activating &&
-      recallPractice?.owner === game &&
+      game.zoneId === 'vale' && recallPractice?.owner === game &&
       game.activeLivingParty().length
     ) {
       const complete = recallPractice.complete;
@@ -9315,7 +9371,9 @@
       }
     const pins = new Map();
     const isMain = (q) => q.kind === 'rescue' || q.requiresRescues;
-    const quests = [...game.activeTutorialQuests(), ...regional];
+    const cellarLesson = focusQuest === 'quest-tutorial-board' && npeEnabled() &&
+      npeDone('guidedSequence') && game.zoneId === 'vale' && !game.s.quests[focusQuest]?.paid;
+    const quests = [...game.activeTutorialQuests(), ...regional].filter(q => !cellarLesson || q.id === focusQuest);
     if (focusQuest && !quests.some((q) => q.id === focusQuest)) {
       const q = game.questDefs().find((q) => q.id === focusQuest && !q.tutorial);
       if (q) quests.push(q);
@@ -9559,7 +9617,7 @@
           local('Ask where Thornfang was last seen.', 'Pregunta dónde vieron a Thornfang.'),
         );
       else if (notes[p.kind]) add(card, 'p', '', notes[p.kind]);
-      if (route)
+      if (route && !(cellarLesson && pins.get(p)?.some(q => q.id === focusQuest)))
         button(card, 'atlas-go', local('Navigate', 'Ir'), () => {
           const preview = route;
           closeMenu();
@@ -9567,7 +9625,7 @@
           status(local('Follow the route.', 'Sigue la ruta.'));
           save();
         });
-      else add(card, 'p', '', local('No walkable route.', 'No hay camino disponible.'));
+      else if (!route) add(card, 'p', '', local('No walkable route.', 'No hay camino disponible.'));
       for (const q of pins.get(p) || []) {
         add(card, 'h4', '', tr(q.name));
         add(card, 'p', '', tr(game.questProgress(q)));
@@ -12740,11 +12798,10 @@
     $('talent-button').querySelector('small').textContent = input.key('training');
     if ($('squad-button').querySelector('small'))
       $('squad-button').querySelector('small').textContent = input.key('doctrine');
-    if (recallPractice && recallPractice.owner !== game)
+    if (recallPractice && (recallPractice.owner !== game || game.zoneId !== 'vale' || game.tutorialSkipped()))
       recallPractice = null;
-    const practicingRecall = !!recallPractice ||
-        (adaptivePhone() && town && game.tutorialStage() === 'recall' &&
-          game.activeLivingParty().length > 0),
+    const practicingRecall = activePlay() && game.zoneId === 'vale' && !game.tutorialSkipped() &&
+        (!!recallPractice || (town && game.tutorialStage() === 'recall' && game.activeLivingParty().length > 0)),
       recallButton = $('recall-button'),
       recallActive = !!game.s.recallActive,
       recallRemaining = recallActive ? Math.ceil(game.recallSecondsRemaining()) : 0;
@@ -12802,7 +12859,7 @@
       targetButton.querySelector('small').textContent = input.key('target');
     const navigating = visibleNavigationRoute();
     cancelNavigationButton.hidden = !navigating;
-    const lesson = npeHint();
+    const lesson = npeHint(n);
     const concealForCharm = guidedRogueCharmPending();
     for (let slot = 1; slot <= 8; slot++)
       for (const prefix of ['skill-', 'charged-skill-'])
@@ -12861,7 +12918,7 @@
     cancelNavigationButton.setAttribute('aria-label', tr('Cancel navigation'));
     updateSkillBarInspection();
     updateCriticalNotice();
-    renderNpeHint(lesson);
+    renderNpeHint(lesson, n);
   }
   // Idle probes are rate-limited but successful basic attacks keep native cadence.
   let nextAutoBasicProbeAt = 0;

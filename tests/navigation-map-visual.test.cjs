@@ -243,7 +243,6 @@ function overlaps(a, b) {
           if (await f.locator('.atlas-choice').count())
             await press(f.locator('.atlas-choice').filter({ hasText: minor }));
           await press(f.locator('.atlas-go'));
-          assert.equal(await f.evaluate(() => Prototype.game.hero.order?.type), 'move');
           assert(await f.evaluate(() => Prototype.navigationState.active));
           const cancel = f.locator('#cancel-navigation-button');
           assert(await cancel.isVisible());

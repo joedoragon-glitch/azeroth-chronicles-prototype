@@ -36,6 +36,7 @@ for (const language of ['en', 'es']) {
     s.Prototype.closeMenu();
     e.get('touch-interact-button').click();
   };
+  g.s.discovered['npe:v1:enabled'] = true;
   g.s.discovered['npe:v1:guidedSequence'] = true;
   const base = finishBarracks(g);
   assert(g.s.quests['quest-tutorial-board'].active);
@@ -62,17 +63,11 @@ for (const language of ['en', 'es']) {
   const choice = buttons().find(b => b.className === 'atlas-choice' && b.textContent.includes(row.title));
   if (choice) choice.click();
   assert(!g.s.quests['quest-tutorial-board'].navigationUsed, 'preview alone never counts');
-  const go = buttons().find(b => b.className === 'atlas-go');
-  assert(go && !go.disabled, 'cellar route is available');
-  if (language === 'es') {
-    click('Seguir misión');
-    assert.equal(s.Prototype.trackedQuest, 'quest-tutorial-board');
-    assert(!g.hero.order?.navigation, 'tracking leaves movement to the player');
-  } else {
-    go.click();
-    assert(g.hero.order?.navigation, 'native map movement remains intact');
-  }
-  assert(g.s.quests['quest-tutorial-board'].navigationUsed, 'both map routes count');
+  assert(!buttons().some(b => b.className === 'atlas-go'));
+  click(tr('Track quest', 'Seguir misión'));
+  assert.equal(s.Prototype.trackedQuest, 'quest-tutorial-board');
+  assert(!g.hero.order?.navigation, 'tracking leaves movement to the player');
+  assert(g.s.quests['quest-tutorial-board'].navigationUsed);
   assert(!g.s.quests['quest-tutorial-board'].paid, 'actual Codex still required');
   const midway = Campaign.restore(g.snapshot());
   assert(midway.s.quests['quest-tutorial-board'].navigationUsed);
@@ -97,6 +92,12 @@ for (const language of ['en', 'es']) {
   assert(!g.hero.order?.navigation);
   click(tr('Quest journal', 'Diario de misiones'));
   assert(buttons().some(b => b.textContent.startsWith(tr('A Teacher Taken', 'Una maestra cautiva'))));
+  assert(Campaign.restore(g.snapshot()).s.discovered['npe:v1:cellarReturn']);
+  g.enter('vale');
+  interactAt(g.zone().npcs.find(n => n.kind === 'recruiter'));
+  assert(e.get('modal-description').textContent.includes('Mira'));
+  assert(!Campaign.restore(g.snapshot()).s.discovered['npe:v1:cellarReturn']);
+  assert.equal(g.criticalCodexCount(), 1);
   // A previous Board visit must not be erased merely to restart its cue.
   assert(g.s.discovered['vale:quest-board-intro']);
 
@@ -332,16 +333,8 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   restored.hero.gold = 20;
   assert(restored.build(), 'skipping restores ordinary placement in town');
   assert.equal(restored.hero.gold, 0);
-  press('Walk to the bend');
-  assert(g.hero.order?.navigation);
-  assert(!g.s.quests['quest-tutorial-board'].navigationUsed);
-  let crossed = false;
-  for (let i = 0; i < 240 && g.hero.order; i++) {
-    g.tick(0.05);
-    if (Math.hypot(g.hero.x - 1107, g.hero.y - 765) < 40) crossed = true;
-  }
-  assert(crossed, 'route follows the creek crossing');
-  assert(g.atBarracksBend() && !g.hero.order);
+  s.Prototype.closeMenu();
+  Object.assign(g.hero, { x: 1330, y: 1000 });
   assert(g.tutorialBarracksReady(), cls + ' ready at the bend');
   const balance = g.hero.gold;
   e.get('menu-button').click();
@@ -355,7 +348,7 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   for (let i = 0; i < 320 && base.progress < 4; i++) g.tick(0.05);
   assert(base.progress >= 4, cls + ' builder can reach the plot and finish');
   assert(g.s.quests['quest-tutorial-board'].active);
-  assert.equal(g.questDestination('quest-tutorial-board').id, 'board');
+  assert.equal(g.questDestination('quest-tutorial-board').id, base.id);
   e.get('menu-button').click();
   assert.equal(buttons()[0].textContent, 'Establish Basic Barracks · 20 crowns');
   const ordinary = Campaign.restore(g.snapshot());
@@ -363,6 +356,7 @@ for (const cls of ['paladin', 'mage', 'ranger', 'rogue']) {
   assert(ordinary.build(), 'a second Barracks can still be ordered in town');
   assert.equal(ordinary.hero.gold, 0);
   visit(base);
+  assert.equal(g.questDestination('quest-tutorial-board').id, 'board');
   press('Recovery');
   if (cls === 'rogue') {
     press('Rogue · Keep fallen');

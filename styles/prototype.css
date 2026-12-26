@@ -2440,3 +2440,4 @@ body:is([data-experience='phone'], [data-experience='desktop']) #phone-skill-des
   white-space: nowrap;
   text-align: center;
 }
+#status.dismiss-excursion { pointer-events: auto; cursor: pointer; }

@@ -2180,3 +2180,22 @@ body[data-experience='phone'] #recall-button.rally-command small {
   font-size: 9px;
   line-height: 1.1;
 }
+/* Retain an accessible Adventure button beside the wide lesson. */
+@media (orientation: landscape) {
+  body[data-experience='phone'] #hud.wide-lesson {
+    width: 44px;
+    padding: 0;
+  }
+  body[data-experience='phone'] #hud.wide-lesson #hero-stats {
+    display: none;
+  }
+  body[data-experience='phone'] #hud.wide-lesson #menu-button::before {
+    content: '☰';
+    display: block;
+    text-align: center;
+    font-size: 22px;
+  }
+  body[data-experience='phone'] #hud.wide-lesson #status[data-notice-tier='tutorial'] {
+    left: calc(68px + var(--phone-safe-left, env(safe-area-inset-left)));
+  }
+}
