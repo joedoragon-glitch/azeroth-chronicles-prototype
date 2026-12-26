@@ -1261,16 +1261,16 @@
       if (this.zoneId === 'vale' && flags['vale:mason-spared'] && !flags['march:mason-arrived']) {
         if (flags['vale:mason-coach']) {
           visible.push({id:'mason-coach',kind:'transport',direction:1,icon:'🐎',
-            name:'Master Mason’s carriage',x:2820,y:510});
+            name:'Lifebuilder’s carriage',x:2820,y:510});
         }
         const mason = this.zone().enemies.find(e => e.surrendered && e.captainProfile === 'vale-mason');
         if (mason) visible.push({id:'mason-talk',kind:'mason',interactionOnly:true,
-          name:'Master Mason',x:mason.x,y:mason.y});
+          name:'Lifebuilder',x:mason.x,y:mason.y});
       }
       if (this.zoneId === 'march') {
         visible.push({id:'shore-board',kind:'quests',name:'Lantern Shore Quest board',icon:'📜',x:2260,y:2520});
         if (flags['march:mason-arrived'] && !flags['march:mason-farewell'])
-          visible.push({id:'mason-guide',kind:'mason',name:'Master Mason',
+          visible.push({id:'mason-guide',kind:'mason',name:'Lifebuilder',
             captainProfile:'vale-mason',x:2090,y:2530});
       }
       const stair = this.orchardStair();

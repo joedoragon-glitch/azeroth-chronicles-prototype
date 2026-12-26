@@ -409,8 +409,8 @@
       const es = getLanguage() === 'es';
       if (n.id === 'mason-coach') {
         return openMenu(n.name, es
-          ? 'El Maestro Cantero te llevará a Lantern Shore de día, sin pasar por Reedport. Él invita. El regreso está incluido.'
-          : 'The Master Mason will slip you into Lantern Shore in daylight, bypassing Reedport. His treat. Return passage included.',
+          ? 'El Lifebuilder te llevará a Lantern Shore de día, sin pasar por Reedport. Él invita. El regreso está incluido.'
+          : 'The Lifebuilder will slip you into Lantern Shore in daylight, bypassing Reedport. His treat. Return passage included.',
           [action(es ? 'Viajar a Lantern Shore' : 'Ride to Lantern Shore',
             () => sceneTransitionTo('march', target.name, () => getGame().travel(1, {masonCoach:true})))]);
       }
@@ -453,8 +453,8 @@
         const es = getLanguage() === 'es';
         const question = es ? '¿Y por qué paran tan lejos de Millhaven?' : 'Why stop so far from Millhaven?';
         actions.push(action(question, () => openMenu(n.name, es
-          ? '¿Millhaven? Si nuestros mejores clientes son los esqueletos. Por eso paramos aquí primero. Cobran y enseguida vienen a ver qué piedras nuevas trajimos.\n\nEl Maestro Cantero nos tiene dicho que hasta que los muchachos no terminen el turno, ni se nos ocurra enseñarles lo que trajimos. Que se distraen.\n\n¿Él? Ya compró. Está mirando a ver qué más se lleva.'
-          : 'Millhaven? The skeletons are our best customers. That’s why we stop here first. Soon as they get paid, they come to see what new stones we’ve got.\n\nThe Master Mason made it very clear we’re not to show the boys a thing until they finish their shift. They get distracted.\n\nHim? He’s already bought something. He’s looking to see what else he wants.',
+          ? '¿Millhaven? Si nuestros mejores clientes son los esqueletos. Por eso paramos aquí primero. Cobran y enseguida vienen a ver qué piedras nuevas trajimos.\n\nEl Lifebuilder nos tiene dicho que hasta que los muchachos no terminen el turno, ni se nos ocurra enseñarles lo que trajimos. Que se distraen.\n\n¿Él? Ya compró. Está mirando a ver qué más se lleva.'
+          : 'Millhaven? The skeletons are our best customers. That’s why we stop here first. Soon as they get paid, they come to see what new stones we’ve got.\n\nThe Lifebuilder made it very clear we’re not to show the boys a thing until they finish their shift. They get distracted.\n\nHim? He’s already bought something. He’s looking to see what else he wants.',
           [action(es ? 'Volver' : 'Back', () => transport(n))])));
       }
       if (locked) return openMenu(es ? 'Carreta de mercaderes' : 'Merchant wagon',

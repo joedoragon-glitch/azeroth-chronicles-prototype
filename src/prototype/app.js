@@ -157,9 +157,9 @@
     'Purchased preserves': 'Conservas compradas',
     'Working signal station': 'Estación de señales en servicio',
     ...Campaign.rules.masonSpanish,
-    'Master Mason’s carriage': 'Carruaje del Maestro Cantero',
+    'Lifebuilder’s carriage': 'Carruaje del Lifebuilder',
     'Lantern Shore Quest board': 'Tablón de misiones de Lantern Shore',
-    'Master Mason uses High Polish.': 'El Maestro Cantero usa Pulido a espejo.',
+    'Lifebuilder uses High Polish.': 'El Lifebuilder usa Pulido a espejo.',
     'Scornfang memoranda': 'Memorandos de Scornfang',
     'Critically wounded companions are keeping their distance.':
       'Los compañeros con heridas críticas están manteniendo la distancia.',
@@ -8673,7 +8673,7 @@
   }
   function masonConversation(insist = false) {
     const es = language === 'es', flags = game.s.discovered;
-    const title = es ? 'Maestro Cantero' : 'Master Mason';
+    const title = 'Lifebuilder';
     const done = () => { save(); closeMenu(); };
     if (game.zoneId === 'march') {
       const leave = () => { flags['march:mason-farewell'] = true; done(); };

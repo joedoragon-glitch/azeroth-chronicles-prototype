@@ -1,15 +1,15 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.355 -->
-**Current code/build version:** `0.9.1+snapshot.dev.355` — Master Mason #1015 atop #1014 · Greenwood merchant wagon.
+**Current code/build version:** `0.9.1+snapshot.dev.355` — Lifebuilder #1015 atop #1014 · Greenwood merchant wagon.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.353` — #1012 at 429ddd3e ([Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51921843747)). Device uptake unverified.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
-## 26 December 2026 — dev.355 draft · Master Mason
+## 26 December 2026 — dev.355 draft · Lifebuilder
 
-This separate draft follows the five wagon workers on #1014. The Lifebinder’s skeleton disciple shops while his crew finishes its shift. He uses ordinary idle movement within 58 units of (2730,680) alongside the closer group. The Flooded Marches wagon stays at (2880,280). Ask the merchant why they stop here or read the Keeper’s account. No timed shift, roaming caravan, idle patrol, new quest, Treasury or estate change.
+This separate draft follows the five wagon workers on #1014. The Lifebuilder is the Lifebinder’s disciple and a master mason. He wears a low purple bicorne and a work apron over the same jeweled skeleton anatomy as the crew. He shops while his crew finishes its shift. He uses ordinary idle movement within 58 units of (2730,680) alongside the closer group. The Flooded Marches wagon stays at (2880,280). Ask the merchant why they stop here or read the Keeper’s account. No timed shift, roaming caravan, idle patrol, new quest, Treasury or estate change.
 
 Three special attacks use frozen ground lines for warnings, avoidance and contact. Only the outlined lane of Double Refraction deals damage. Stone and shard movement on release illustrates the strike. The gems are scenery effects, never loot. High Polish increases special frequency below half health. The workers renew normally. The captain surrenders permanently and leaves his pack. Scornfang remains independent.
 

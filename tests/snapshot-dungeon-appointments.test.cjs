@@ -10,7 +10,7 @@ for (const mode of ['normal', 'nightmare']) {
   for (const id of C.dungeonIds) c.s.normal[id] = c.s.true[id] = true;
   const captains = c.dungeonMasterCandidates().filter((x) => x.group === 'captain');
   assert.deepEqual(captains.map((x) => x.name).sort(),
-    ['Cinder Warlord', 'Crag Tyrant', 'Direjaw', 'Dreadmaw', 'Master Mason', 'Scornfang'].sort());
+    ['Cinder Warlord', 'Crag Tyrant', 'Direjaw', 'Dreadmaw', 'Lifebuilder', 'Scornfang'].sort());
   assert.equal(captains.length, 6, 'all named captains, alive or defeated, eligible');
   const assigned = [];
   for (const id of C.dungeonIds) {

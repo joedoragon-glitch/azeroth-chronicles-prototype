@@ -4209,7 +4209,8 @@
   }
   // Shared Canvas and Pixi texture artwork. The Lifebinder keeps the ceremonial body.
   function jeweledSkeleton(ctx, e) {
-    const ranged = e.ranged,
+    const builder = e.captainProfile === 'vale-mason',
+      ranged = !builder && e.ranged,
       ink = '#18202a',
       cream = '#fff1c9',
       metal = ranged ? '#abd8ed' : '#ffbb38',
@@ -4515,6 +4516,21 @@
       light,
       0,
     );
+    if (builder) {
+      // A leather half apron leaves the rib cage and working arms visible.
+      path(() => {
+        ctx.moveTo(-7,-5); ctx.lineTo(7,-5); ctx.lineTo(9,5);
+        ctx.quadraticCurveTo(0,8,-9,5); ctx.closePath();
+      }, '#985030', 1);
+      stroke(() => {ctx.moveTo(-7,4);ctx.quadraticCurveTo(0,6,7,4);}, '#dd965d', 1);
+      stroke(() => {ctx.moveTo(-7,-4);ctx.lineTo(7,-4);}, '#422537', 3.2);
+      jewel(0,-4,2);
+      path(() => {
+        ctx.moveTo(-9,-19); ctx.quadraticCurveTo(0,-15,9,-19);
+        ctx.lineTo(6,-15); ctx.lineTo(-1,-11); ctx.lineTo(-8,-15);ctx.closePath();
+      }, '#654478');
+      stroke(() => {ctx.moveTo(-6,-16);ctx.lineTo(-1,-14);ctx.lineTo(6,-17);}, '#b293bd',1);
+    }
     jewel(0, -11, 2.1);
     ctx.translate(0, -31);
     ctx.rotate(ranged ? 0.1 : -0.09);
@@ -4617,6 +4633,26 @@
       metal,
       0.45,
     );
+    if (builder) {
+      // Brass loupe over the worker's actual gemstone eye.
+      const lens = () => ctx.arc(-4.55,-1.35,4.3,0,Math.PI*2);
+      path(lens,'#135b6777',2.1);
+      stroke(lens,metal,1.25);
+      stroke(()=>{ctx.moveTo(-7,-3);ctx.lineTo(-5,-4);},cream,1);
+      ctx.translate(0, -1.5);
+      // Low transverse bicorne, with the mentor's felt and a small malachite cockade.
+      path(() => {
+        ctx.moveTo(-18,-7); ctx.quadraticCurveTo(-12,-7,-7,-14);
+        ctx.quadraticCurveTo(0,-20,7,-14);ctx.quadraticCurveTo(12,-7,18,-7);
+        ctx.lineTo(14,-4);ctx.quadraticCurveTo(0,-2,-14,-4);ctx.closePath();
+      }, '#453952',1.2);
+      stroke(() => {
+        ctx.moveTo(-15,-6);ctx.quadraticCurveTo(-10,-7,-6,-13);
+        ctx.quadraticCurveTo(0,-18,6,-13);ctx.quadraticCurveTo(10,-7,15,-6);
+      }, '#d5ad64',1);
+      stroke(()=>{ctx.moveTo(-10,-5);ctx.quadraticCurveTo(0,-4,10,-5);}, '#917196',1.2);
+      jewel(7,-8,2.6);
+    }
     ctx.restore();
 
     ctx.save();
@@ -4628,6 +4664,27 @@
       fist(-14, 0, -1);
       limb(12, -10, 18, -4, 0.95);
       limb(11, -8, 17, -2, 0.68);
+      if (builder) {
+        ctx.save();
+        ctx.translate(19,-3);
+        ctx.rotate(0.16);
+        stroke(()=>{ctx.moveTo(0,9);ctx.lineTo(0,-23);},ink,5);
+        stroke(()=>{ctx.moveTo(0,9);ctx.lineTo(0,-23);},'#b77646',3);
+        stroke(()=>{ctx.moveTo(0,6);ctx.lineTo(0,-7);},dark,3);
+        // Steel square face, tapered chisel and a stone set into the cheek.
+        path(()=>{
+          ctx.moveTo(-10,-19);ctx.lineTo(-6,-24);ctx.lineTo(3,-25);
+          ctx.lineTo(7,-24);ctx.lineTo(11,-25);ctx.lineTo(11,-16);
+          ctx.lineTo(7,-17);ctx.lineTo(1,-16);ctx.lineTo(-4,-19);ctx.closePath();
+        },'#59617a',1.1);
+        path(()=>{ctx.moveTo(7,-24);ctx.lineTo(11,-25);ctx.lineTo(11,-16);ctx.lineTo(7,-17);ctx.closePath();},'#c0d4df');
+        stroke(()=>{ctx.moveTo(-7,-22);ctx.lineTo(-5,-23);ctx.lineTo(3,-24);ctx.lineTo(6,-23);},cream,1);
+        jewel(0,-21,3.3);
+        fist(0,0);
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
       ctx.save();
       ctx.translate(19, -3);
       ctx.rotate(0.18);
@@ -8047,7 +8104,6 @@
       );
     }
     function skeletonBody(ceremonial = false) {
-      const mason = e.captainProfile === 'vale-mason';
       if (ceremonial)
         shaped('#574e62', () => {
           ctx.moveTo(-11, -20);
@@ -8182,30 +8238,6 @@
           '#d2bc85',
           1.3,
         );
-        if (mason) {
-          // The Lifebinder's short mantle and tricorn frame the same skull.
-          // Broad leather apron, malachite loupe and a chisel-backed hammer.
-          const brass = '#f1bd57', jade = '#30c8ad', dark = '#342535';
-          softPoly([[-7,-14],[7,-14],[11,9],[-10,9]], '#874531', 1.6);
-          line([[-8,-5],[8,-5]], dark, 4);
-          line([[-7,6],[7,6]], brass, 1.8);
-          oval(-4,-31,4.7,4.7,brass);
-          oval(-4,-31,3.4,3.4,'#175154');
-          oval(-5,-32,1.6,1.6,'#baffed');
-          softPoly([[0,-12],[4,-7],[0,-2],[-4,-7]], jade, 1);
-          line([[13,7],[21,-25]], dark, 5);
-          line([[13,7],[21,-25]], '#bc7946', 3);
-          line([[16,-6],[19,-17]], '#187c72', 3);
-          softPoly([[11,-31],[18,-32],[33,-28],[34,-19],[25,-19],[19,-22],[11,-26]], '#586078', 2);
-          softPoly([[25,-30],[33,-28],[34,-19],[26,-20]], '#c7ced3', 1.4);
-          line([[12,-30],[23,-30],[31,-28]], '#fff3cb', 1.5);
-          oval(21,-26,4.4,4.4,brass);
-          oval(21,-26,3,3,jade);
-          line([[19,-26],[21,-28],[23,-26]], '#d1fff2', 1.15);
-          line([[1,-25],[4,-25]], brass, 2);
-          grip(15,-1,bone);
-          return;
-        }
         line(
           [
             [20, -32],
@@ -26270,7 +26302,7 @@
       landmark();
     } else if (e.id === 'mason-guide') {
       ctx.scale(1.16,1.16);
-      skeletonBody(true);
+      jeweledSkeleton(ctx, e);
     } else if (type === 'npc') {
       if (e.presentation === 'goblin-resident') goblinBody(false, false, false, true);
       else if (e.family && ['teacher', 'smith', 'alchemist'].includes(e.kind)) specialist(e);
@@ -26525,7 +26557,7 @@
         const s = e.visualScale || 1.18;
         ctx.scale(s, s);
       }
-      if (e.captainProfile === 'vale-mason') skeletonBody(true);
+      if (e.captainProfile === 'vale-mason') jeweledSkeleton(ctx, e);
       else if (e.crownTroop && !e.mountedCrownRider) crownSoldier();
       else
         switch (e.species) {

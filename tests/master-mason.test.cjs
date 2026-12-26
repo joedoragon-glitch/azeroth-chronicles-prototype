@@ -102,7 +102,7 @@ const dev=new C('developer','ranger');
 const copy=dev.developerSummon('captain:'+key);
 assert(copy?.fieldCaptain && copy.summon && copy.developerSummon);
 assert.equal(copy.baseHp,find(dev).baseHp);
-console.log('PASS Master Mason · ordinary idle, permanent surrender, saves, return, phase, native warnings, real hits and misses, developer summon');
+console.log('PASS Lifebuilder · ordinary idle, permanent surrender, saves, return, phase, native warnings, real hits and misses, developer summon');
 for (const lang of ['en','es']) {
   const game = new C(), wagon = game.zone().npcs.find(n => n.id==='outbound');
   let menu;

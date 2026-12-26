@@ -798,7 +798,7 @@
       topics: [
         ['Cindermaw — Interior and Welfare', keeperHistories.cindermaw],
         ['Dreadmaw — Agriculture', keeperOffices['supply-crown']],
-        ['Master Mason — Merchant wagon', keeperOffices['vale-mason']],
+        ['Lifebuilder — Merchant wagon', keeperOffices['vale-mason']],
         ['Scornfang — Reclamation', keeperOffices['supply-vale']],
         ['Ridge Tyrant — Master of Coin', keeperHistories.ridge],
         ['Crag Tyrant — Treasury captain', keeperOffices['supply-highlands']],
@@ -1268,7 +1268,7 @@
     'A Ranger’s care': 'Los cuidados de un explorador',
     'Cindermaw — Interior and Welfare': 'Cindermaw — Interior y Bienestar',
     'Dreadmaw — Agriculture': 'Dreadmaw — Agricultura',
-    'Master Mason — Merchant wagon': 'Maestro Cantero — Carreta de mercaderes',
+    'Lifebuilder — Merchant wagon': 'Lifebuilder — Carreta de mercaderes',
     "I met the Lifebinder’s pupil by the merchant wagon. I asked him how many emeralds he had in that crate. He looked offended. “Malachite,” he said. “Do you have any idea what that would have cost?” I made the mistake of asking him how much the malachite had cost.": "Me encontré al discípulo del Lifebinder junto a la carreta. Le pregunté cuántas esmeraldas llevaba en aquella caja. Se ofendió. «Malaquita. ¿Tú tienes idea de lo que habría costado eso?». Cometí el error de preguntarle cuánto había costado la malaquita.",
     'Scornfang — Reclamation': 'Scornfang — Recuperación',
     'Ridge Tyrant — Master of Coin': 'Ridge Tyrant — Maestro de la Moneda',

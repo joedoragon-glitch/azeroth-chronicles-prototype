@@ -5984,8 +5984,8 @@
   };
   const roomCaptains = {
     'vale-mason': {
-      mentor: 'crypt', species: 'skeleton', name: 'Master Mason',
-      office: 'Master Mason',
+      mentor: 'crypt', species: 'skeleton', name: 'Lifebuilder',
+      office: 'Lifebuilder',
       history: 'The Lifebinder’s pupil shops at the merchant wagon. His crew has to wait until the end of the shift.',
       enduranceHp: 420, visualScale: 1.16, specialRange: 420, specialCooldown: 3.8,
       // Ordinary idle radius around the crew, well clear of the boarding point.
@@ -8126,7 +8126,7 @@
     actorContactRadii,
     enemyMeleeKits,
     masonSpanish: {
-      'Master Mason': 'Maestro Cantero', 'Setting Out': 'Replanteo',
+      'Setting Out': 'Replanteo',
       'Double Refraction': 'Doble refracción', 'Perfect Cleavage': 'Exfoliación perfecta',
       'High Polish': 'Pulido a espejo', Wedge: 'Cuña', Repointing: 'Rejuntado',
     },

@@ -2686,10 +2686,10 @@ These entries were reconciled from current production code and authored placemen
 
 **Current gallery:** `npm run sprite:rogue-gallery` renders the actual current source at 1× and 6× for both appearances. The old 37-card gallery remains a historical baseline. See [approved visual contract](ROGUE_BARD_STATIC_VISUAL_DESIGN_20261026.md).
 
-### 298 — Master Mason
+### 298 — Lifebuilder
 
 KEEP PROCEDURAL — DO NOT GENERATE A SPRITE
 
 **Runtime sprite key:** `enemy:skeleton:captain`
 
-**Canonical cues:** Greenwood field captain by the merchant wagon. Preserve the Lifebinder’s tricorn, short purple mantle and skeletal body. Distinguish the pupil by his apron, green loupe and steel mason’s hammer with matching stone inlay. Keep the normal workers and the Lifebinder separate.
+**Canonical cues:** Greenwood field captain by the merchant wagon. Use the jeweled worker skeleton body. A low purple bicorne and knotted neckerchief recall the Lifebinder. Leave the arms free, with no cape. Keep the leather apron, gold-rimmed loupe and steel mason’s hammer with malachite inlay.

@@ -2772,8 +2772,7 @@
                 ? (e.trueSummon ? 'TRUE ' : '') +
                   'Attendant' +
                   (e.trueSummonRole === 'captain' ? ' Ringleader' : '')
-                : e.captainProfile === 'vale-mason' && root.document?.documentElement?.lang?.startsWith('es')
-                  ? 'Maestro Cantero' : e.name) +
+                : e.name) +
               ' · Lv ' +
               e.level
           : e.renderKind === 'ally'
