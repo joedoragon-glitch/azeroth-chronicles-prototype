@@ -1,10 +1,10 @@
 # Regional release handoff · 22 December 2026
 
-#971 uses published #914, including #965 and #957. Repeated reads use the current zone and roster. Preserve entry and restore repairs, arena transitions and the distinction between assigned and living companions. Keep current healer decisions. #979 and #981 require separate recovery. Do not import canceled #975.
+[#985](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/985) published #971 and recovered #979 in dev.326. [#986](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/986) recovered #981 in dev.327. Both recoveries are complete. #975 remains canceled. Preserve scene entry, restore repairs, arena transitions and assigned versus living companion checks.
 
 Horizontal Fiscal Equalisation transfers actual HP lost on impact, capped by remaining target HP. Joel confirmed that a lethal hit still funds the transfer. Visible HP drains normally and death resolves at visible zero. No boss exemption or balance change. Superseded instant-HP assertions and fatal scenarios are retired. The older fatal counts are historical.
 
-Preserve the Highlands den and rope when reconciling #968. Its Soldier, Archer and ferry references belong there. Keep the strict sprite checks and the Canvas fallback. #915 startup and physical-device acceptance remain separate.
+The [regional art release](REGIONAL_ART_968.md) followed this work. Use the integrated Highlands den, rope, Soldier, Archer and ferry references.
 
 ## Historical measurements · 19 December 2026
 

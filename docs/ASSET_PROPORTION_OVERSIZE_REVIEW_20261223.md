@@ -1,5 +1,7 @@
 # Oversized assets — owner playtest review
 
+**Published in dev.349.** [#1008](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1008) merged at [`905a2fa5`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/905a2fa5659552eba97bbb65e429fbf767e7b0c3). [Pages run 51906971704](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51906971704) passed. Public files were verified. Physical-device acceptance remains pending.
+
 The owner closed the v0.9.2 oversized-building review after these seven findings. Reserve undersized assets for a separate pass. Compare the rendered character and comparable objects at the same zoom. Allow differences justified by purpose, inhabitants and lore. The compressed house exterior in IMG_4050.jpeg is acceptable even if the interior is larger.
 
 ## 01 — Greenwood tents
@@ -15,9 +17,9 @@ IMG_4051.jpeg shows the fenced camp. Keep its three tents at their current sizes
 
 All four use art_timber in visuals.js. Both tent paths return before generic feature scaling. The solitary portArt tent applied an extra 1.18 multiplier to the larger variant. furnishProp now selects bivouac 1 on the render copy for that placement only. Existing v4 placements retain their saved fields, position and zero collision radius. Other regions keep their portArt tents.
 
-If future cases use separate, visually equivalent artwork, prefer the accepted reference asset. Review meaningful differences before replacing anything. Coordinate whole-image reuse with #1003. Matching pixels here establish eligibility only. Merged #1003 supersedes the earlier monster-only checkpoint. Verify reuse of identical complete scenery images when integrating. This change adds no texture cache rules.
+If future cases use separate, visually equivalent artwork, prefer the accepted reference asset. Review meaningful differences before replacing anything. Coordinate whole-image reuse with #1003. Matching pixels here establish eligibility only. Merged #1003 supersedes the earlier monster-only checkpoint. Use the [renderer counters](ARCHITECTURE.md#pixi-loading-during-startup-and-travel) to verify actual reuse. This change adds no texture cache rules.
 
-## Tent verification in draft #1008
+## Earlier tent verification on dev.347
 
 On the dev.347 base, tested Normal and Developer Ranger starts and v4 snapshot restores through presentEntity. Compared old and revised artwork in isolated Chromium Canvas and PixiJS 8.22.0 WebGL2 using the game bake function. At densities 1, 1.5 and 3 the corrected shelter matched both prop references pixel for pixel and all three camp images stayed unchanged. At density 1 the padded Pixi crop changed from 202 × 132 to 147 × 97 pixels. These checks cover isolated artwork. Full-scene phone acceptance remains open.
 
@@ -36,6 +38,6 @@ On the dev.347 base, tested Normal and Developer Ranger starts and v4 snapshot r
 
 ## Focused checks — 26 December 2026
 
-Run `node tests/oversized-scenery.cjs` for the targeted engine regression. Scripted Normal and Developer travel and v4 round trips covered prior Frontier placements. Sampled all eight tower support and ladder positions against road widths and inspected projected scenes. Chromium Canvas and PixiJS WebGL2 checks at 1×, 1.5× and 3× covered 15 artwork samples including both mounted roles and rank variants. The four pack animals produced identical crops and framebuffer output at each density. No claim of earned progression, live deployment or installed-device acceptance.
+Run `node tests/oversized-scenery.cjs` for the targeted engine regression. Scripted Normal and Developer travel and v4 round trips covered prior Frontier placements. Sampled all eight tower support and ladder positions against road widths and inspected projected scenes. Chromium Canvas and PixiJS WebGL2 checks at 1×, 1.5× and 3× covered 15 artwork samples including both mounted roles and rank variants. The four pack animals produced identical crops and framebuffer output at each density. These checks leave earned travel and installed-device acceptance open.
 
-Against c23917b4, measured Canvas bounds at 1× changed from 118 × 148 to 118 × 178 for the Ministry and stayed 162 × 145 for the baths. The 32 × 52 entrance crop was identical. Both buildings were also inspected in a projected Crownwatch scene. Rebuilt the worker from the current template and existing inventory with fresh fingerprints for the four changed runtime scripts and build-info.js. Full offline packaging remains a release check.
+Against c23917b4, measured Canvas bounds at 1× changed from 118 × 148 to 118 × 178 for the Ministry and stayed 162 × 145 for the baths. The 32 × 52 entrance crop was identical. Both buildings were also inspected in a projected Crownwatch scene. Rebuilt the worker from the current template and existing inventory with fresh fingerprints for the four changed runtime scripts and build-info.js. Offline packaging subsequently passed in the release workflow linked above.

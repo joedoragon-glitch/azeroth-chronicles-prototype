@@ -2,11 +2,11 @@
 
 > **Owner design contract dated 29 October 2026; subsequently implemented and merged in [PR #608](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/608) at [main@b4836bc](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/b4836bc27345fae1815b8c2bf8fd0424c09faf4a).** The original design/checklist sections are preserved as the decision history, not an open implementation queue. The current post-merge status and genuinely deferred work are recorded at the bottom. [PR #609](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/609) was closed unmerged after being consolidated into #608.
 
-## Armor in draft #951
+## Armor · #951 published in dev.331
 
 Charmed Goblins start at 4 melee and 3 ranged. Orin’s paid promotion selects the trained armor on the individual combat profile, then applies Shared Strength once. The trained value uses the rounded-up product of friendly armor and the hostile Ringleader-to-regular ratio. Ranged Ogres and Orcs intentionally finish one point above melee. The purchase preview and combat read the same helper. Existing trained v4 companions receive this benefit automatically. Hero Skill 2 alone does not grant armor or a hostile aura. Historical examples below defer to this schedule for armor.
 
-## Ranged Charm projectile-speed parity — 31 October 2026 implementation candidate
+## Ranged Charm projectile speed
 
 The owner's latest correction requires **every eligible Charmed ranged monster** to launch projectiles at the same effective velocity as its unfortified hostile archetype. This applies to Goblin Slinger, Skeleton Bow Guard, Mireling Spitter, Reedbeast Spitter, Ogre Stone Thrower, Orc Axe Thrower, raider Archer, Ashbeast Cinder Spitter, Crown marksman and Lantern Wraith. The ordinary hired Archer remains unchanged.
 
@@ -114,7 +114,6 @@ The owner may later assess **extra, paid training for Soldiers, Archers/Rangers 
 
 **Source implementation and owner review are consolidated on [PR #608](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/608).** PR #609 served as the initial design review record. Changes staged in PR #608 include individual mastery and rewards for all four companion groups, bounded native/heritage/night skill growth, v4 save migration and guarding encounters, and Orin's separate 100-crown per-Charmed one-time HP/damage promotion with personal instructor UI and succession carryover. This design document remains the required acceptance contract; no gameplay is implied merged, released or physical-device checked by documenting it. Exact-head automated checks are a separate gate.
 
-
 ## Post-merge engineering checkpoint and outstanding decisions — 29 October 2026
 
 **Implementation:** [PR #608](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/608) was squash-merged at [`b4836bc27345fae1815b8c2bf8fd0424c09faf4a`](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/b4836bc27345fae1815b8c2bf8fd0424c09faf4a). The 12 approved heritage skills, Lantern Wraith/Ash Stalker capture and daytime retention, three-tier personal mastery for Charmed creatures, Soldiers, Rangers and boss pets, individual rewards and guarded receipts, v4 persistence and recovery, and Orin's selectable one-time 100-crown Ringleader promotion are **in main**. Their menus show mastery progress; Orin previews the selected monster's stats before payment. Orin's permanent promotion applies 2.5× friendly-scaled HP, 1.5× damage, 1.2× combat pursuit and wounded attack-rate benefit **without double stacking** and without buying a Rogue Skill-2 unlock.
@@ -134,7 +133,6 @@ The owner may later assess **extra, paid training for Soldiers, Archers/Rangers 
 | **Broad acceptance** | Not yet certified | Run opt-in comprehensive browser/phone/nightmare suites and human device checks. Include old v4 import, reserve/fallen recovery, permanent daytime companions, progression after Succession, combat geometry, audio, and sustained performance. Never claim full-game, real-device FPS, installation or visual acceptance from focused CI alone. |
 
 **Explicitly not missing:** a new general mastery system for pets, Soldiers or Rangers; that shared system was implemented with #608. **Actually deferred:** *additional individualized paid training for those types*, post-monster-balance review. Historical draft/branch notes above should not be interpreted as fresh implementation requests.
-
 
 ## Issue #620 Company information refinement — post-merge checkpoint (31 October 2026)
 

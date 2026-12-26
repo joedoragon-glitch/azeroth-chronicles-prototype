@@ -5,7 +5,9 @@ Applies when making or commissioning **SIBDLP music, sound, world/environment ar
 
 ## Why this exists
 
-The owner values a thoughtful selection of **sample banks, sample libraries, reference sets, material palettes and reusable stylistic vocabularies**, used as ingredients rather than as one-click substitutes for authorship. The older soundtrack Phase 3 was wrongly described as compositionally ready when distinct source-file schemas and clean MP3 encodes had not proved musical identity, believable instrumentation, or genuine listening quality. See [soundtrack master issue #673](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/673) and [draft correction PR #704](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/704). Do **not** repeat that source-to-acceptance error in any art discipline.
+The owner values a thoughtful selection of **sample banks, sample libraries, reference sets, material palettes and reusable stylistic vocabularies**, used as ingredients rather than as one-click substitutes for authorship. The older soundtrack Phase 3 was wrongly described as compositionally ready when distinct source-file schemas and clean MP3 encodes had not proved musical identity, believable instrumentation, or genuine listening quality. See [soundtrack master issue #673](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/673) and [historical correction PR #704](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/704). Do **not** repeat that source-to-acceptance error in any art discipline.
+
+For effects, apply the [standing review standard](../AGENTS.md#visual-and-sound-effects-review--standing-owner-direction-23-december-2026) across every affected use. A representative prototype helps select a direction. It cannot establish roster-wide acceptance. Record visual and audio findings separately.
 
 ## Repeatable production method
 
