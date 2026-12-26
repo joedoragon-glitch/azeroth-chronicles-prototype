@@ -2403,7 +2403,7 @@
       enemyCount: 6,
       theme: 'cellar',
       species: 'goblin',
-      lore: 'These were once fruit cellars. Scornfang’s Goblin workers now have bedrolls, games and nests for their young here, having been displaced by the winter-estate project and the changes at the Crypt. Their preserves were bought with wages, not stolen.',
+      lore: "These old fruit cellars now shelter Goblin families who came to Greenwood with Scornfang as his paid workforce. As work on the winter estate and changes at the Crypt progressed, the families moved into these old quarters. Here they keep bedrolls, games and nests for their young. Their preserves were bought with wages, not stolen.",
       decor: [
         [190, 210, 'crate'],
         [300, 230, 'ration'],
@@ -2699,6 +2699,167 @@
     ...quest('sites', null, sites),
     minSites,
   });
+  // Indexed by persistent quest and location IDs, independent of display language.
+  const greenwoodCards = {
+    "quest-1": {
+      "title": [
+        "For the Satisfaction of It",
+        "Por darnos el gusto"
+      ],
+      "story": [
+        "Scornfang brought the goblins to move what was in the old Crypt. The Lifebinder brought his skeletons to help turn it into a house. I’ll admit I’ve made a good living since the work started. I’d still pay to see somebody give a few of them a good beating.",
+        "Scornfang trajo a los goblins para sacar lo que había en la vieja Cripta. El Lifebinder trajo a sus esqueletos para ayudar a convertirla en una casa. A mí, desde que empezó la obra, me ha ido bastante bien. De todas maneras, yo pago por ver que les den una buena zurra a unos cuantos."
+      ],
+      "goal": [
+        "Defeat 5 outdoor enemies in Greenwood.",
+        "Derrota a 5 enemigos en el exterior de Greenwood."
+      ]
+    },
+    "quest-2": {
+      "title": [
+        "First in Line",
+        "Los primeros de la cola"
+      ],
+      "story": [
+        "We tried getting up earlier than the goblins. That was before we found out they were paying the skeletons to do their shopping. What time do you suggest we get up to beat somebody who doesn’t go to bed?",
+        "Probamos levantarnos antes que los goblins. Eso fue antes de enterarnos de que les pagaban a los esqueletos para que les hicieran los mandados. ¿A qué hora se supone que uno tiene que levantarse para ganarle a alguien que no se acuesta?"
+      ],
+      "goal": [
+        "Clear Scornfang’s Treasury courtyard and interior guards. Recover both caches for distribution in Millhaven.",
+        "Despeja el patio y el interior del Tesoro de Scornfang. Recupera los dos alijos para repartir las provisiones en Millhaven."
+      ]
+    },
+    "quest-4": {
+      "title": [
+        "A New Pair of Eyes",
+        "Un par de ojos nuevos"
+      ],
+      "story": [
+        "When I do my shopping in Millhaven, I’m lucky if I come home with any change. A skeleton does the goblins’ shopping and comes home with a new pair of eyes. I wonder if the goblins need anybody else.",
+        "Cuando hago los mandados en Millhaven, con suerte me sobra algún menudo. Un esqueleto les hace los mandados a los goblins y vuelve con un par de ojos nuevos. Voy a ver si los goblins necesitan a alguien más."
+      ],
+      "goal": [
+        "Visit Mill bridge and the merchant wagon to the Flooded Marches.",
+        "Visita el puente del molino y la carreta de mercaderes que va a Flooded Marches."
+      ]
+    },
+    "quest-5": {
+      "title": [
+        "A Winter Residence",
+        "Una residencia de invierno"
+      ],
+      "story": [
+        "The people of Greenwood went to Dreadmaw because nobody wanted to eat the fruit from the old orchard anymore. They got a new orchard. How the Dark Lord ended up with a winter residence out of the whole affair takes a little longer to explain.",
+        "La gente de Greenwood acudió a Dreadmaw porque ya nadie quería comerse la fruta de los viejos huertos. Consiguieron que les hicieran uno nuevo. Cómo fue que de todo ese asunto salió una residencia de invierno para el Dark Lord ya lleva un poco más de explicación."
+      ],
+      "goal": [
+        "Visit Gardener Hamlet, the southern footbridge, Thornfang’s Homestead, the estate gardens and the Forest Crypt entrance.",
+        "Visita Gardener Hamlet, el puente peatonal del sur, la casa de Thornfang, los jardines de la residencia y la entrada de la Cripta del Bosque."
+      ]
+    }
+  };
+  const greenwoodReadings = {
+    "board": {
+      "quest": "quest-1",
+      "body": [
+        "Take this notice down and we’ll hand out copies all over Greenwood. Imagine what it would cost the Crown to keep a man at every board. And what would they do about the leaflets?",
+        "Si quitan el anuncio, repartimos copias por todo Greenwood. Imagínate lo que le costaría a la Corona poner un hombre en cada tablón. ¿Y qué hacen con las hojas sueltas?"
+      ]
+    },
+    "goblin-camp": {
+      "quest": "quest-1",
+      "body": [
+        "The goblins came here for a paying job. Their families settled in the old fruit cellars, right next to the place they were going to work.",
+        "Los goblins vinieron a trabajar por un sueldo. Sus familias se instalaron en las antiguas bodegas de los huertos, al lado mismo de donde iban a trabajar."
+      ]
+    },
+    "supplier": {
+      "quest": "quest-2",
+      "body": [
+        "By the time the market opens, the skeletons are already there. The goblins get first pick at the best prices. Those of us who come later pay more for what’s left.",
+        "Cuando abre el mercado ya los esqueletos están ahí. Los goblins se llevan lo mejor al mejor precio. Los que llegamos después pagamos más por lo que queda."
+      ]
+    },
+    "supply-entrance": {
+      "quest": "quest-2",
+      "body": [
+        "The Crown sends Scornfang the money to pay his crews. That money comes from outside Greenwood. Our groceries and theirs come from the same market.",
+        "La Corona le manda a Scornfang el dinero para pagarles a sus cuadrillas. Ese dinero viene de fuera de Greenwood. La comida de ellos y la nuestra sale del mismo mercado."
+      ]
+    },
+    "bridge-north": {
+      "quest": "quest-4",
+      "body": [
+        "Two red stones, two green ones. I thought they were for earrings. Then I tried to remember the last time I’d seen a skeleton with ears.",
+        "Dos piedras rojas y dos verdes. Pensé que eran para hacer aretes. Después me puse a pensar cuándo fue la última vez que vi a un esqueleto con orejas."
+      ]
+    },
+    "outbound": {
+      "quest": "quest-4",
+      "body": [
+        "If you’re going to Reedport, ask how to get to Lantern Shore. The Lantern Wraiths can tell you when the next shipment of imported robes is due. If you want one, I’d get there before they do.",
+        "Si vas a Reedport, pregunta cómo llegar a Lantern Shore. Los Lantern Wraiths te saben decir cuándo llega el próximo cargamento de túnicas importadas. Si quieres una, más vale que llegues antes que ellos."
+      ]
+    },
+    "minor": {
+      "quest": "quest-5",
+      "body": [
+        "Part of a wall came down while the villagers were renovating the fruit cellars. Until then nobody knew what was on the other side. It was the crypt where Greenwood buried its dead.",
+        "Mientras arreglaban las bodegas de los huertos se vino abajo parte de una pared. Hasta ese día nadie sabía lo que había del otro lado. Era la cripta donde la gente de Greenwood enterraba a sus muertos."
+      ]
+    },
+    "bridge-south": {
+      "quest": "quest-5",
+      "body": [
+        "There was the smell, of course. And the bats. Try convincing somebody the fruit is perfectly good after you’ve told them where you kept them.",
+        "Entre el mal olor y los murciélagos, imagínate. Ahora ve y convence a alguien de que se coma la fruta después de explicarle dónde la guardabas."
+      ]
+    },
+    "homestead": {
+      "quest": "quest-5",
+      "body": [
+        "A scout’s badge, a whistle and scratches on the rail just about level with a hound’s teeth. Thornfang was a Crown scout before he took charge of security at the winter residence.",
+        "Una insignia de explorador, un silbato y unos arañazos en la baranda, a la altura de los dientes de un perro. Thornfang fue explorador de la Corona antes de ocuparse de la seguridad de la residencia."
+      ]
+    },
+    "gardens": {
+      "quest": "quest-5",
+      "body": [
+        "Dreadmaw arranged relief for the growers and helped establish the new orchard. He also suggested to the Dark Lord that he might like to spend the winter here. The rest of the project was the Dark Lord’s own idea.",
+        "Dreadmaw consiguió ayuda para los agricultores y contribuyó a que se hiciera el nuevo huerto. También le sugirió al Dark Lord que quizás le gustaría pasar el invierno aquí. El resto del proyecto se le ocurrió al propio Dark Lord."
+      ]
+    },
+    "crypt-exterior": {
+      "quest": "quest-5",
+      "body": [
+        "The Lifebinder is adapting the underground rooms while construction continues above them. Before the Dark Lord could have guests, somebody had to move the people already buried here. That was part of Scornfang’s job as Superintendent of Reclamation.",
+        "El Lifebinder está adaptando las salas subterráneas mientras la obra continúa en la superficie. Antes de que el Dark Lord pudiera recibir visitas había que trasladar a los que ya estaban enterrados aquí. Esa era una de las responsabilidades de Scornfang, el encargado de recuperar y conservar lo que había en la Cripta."
+      ]
+    }
+  };
+  const estateLabels = {
+    "minor": [
+      "Gardener Hamlet",
+      "Gardener Hamlet"
+    ],
+    "bridge-south": [
+      "Southern footbridge",
+      "Puente peatonal del sur"
+    ],
+    "homestead": [
+      "Thornfang’s Homestead",
+      "Casa de Thornfang"
+    ],
+    "gardens": [
+      "Estate gardens",
+      "Jardines de la residencia"
+    ],
+    "crypt-exterior": [
+      "Forest Crypt entrance",
+      "Entrada de la Cripta del Bosque"
+    ]
+  };
+  const estateSurvey = quest('sites', null, Object.keys(estateLabels));
   const quests = [
     quest('rescue', 'thorn'),
     quest('patrol', 5),
@@ -8337,6 +8498,7 @@
     resourceDepositCounts,
     attacks,
     sites,
+    greenwoodCards, greenwoodReadings, estateLabels, estateSurvey,
     quests,
     barriers,
     channelProfiles,

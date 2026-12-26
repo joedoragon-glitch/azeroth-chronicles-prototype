@@ -210,7 +210,7 @@ for (const language of ['en', 'es']) {
   assert(e.get('modal-actions').children[0].textContent.startsWith(language === 'en' ? 'Your First Company' : 'Tu primera compañía'));
   assert(e.get('modal-actions').children.some((b) =>
     b.textContent.startsWith(language === 'en' ? 'A Teacher Taken' : 'Una maestra cautiva')));
-  assert(!e.get('modal-actions').children.some((b) => b.textContent.includes('Stolen Stores')));
+  assert(!e.get('modal-actions').children.some((b) => b.textContent.includes('First in Line')));
   click(language === 'en' ? 'Side Quests' : 'Misiones secundarias');
   assert.equal(
     e.get('modal-title').textContent,
@@ -220,7 +220,7 @@ for (const language of ['en', 'es']) {
     e
       .get('modal-actions')
       .children.some((b) =>
-        b.textContent.includes(language === 'en' ? 'Stolen Stores' : 'Suministros robados'),
+        b.textContent.includes(language === 'en' ? 'First in Line' : 'Los primeros de la cola'),
       ),
   );
   // Highlight is based on a real native plot proof, not briefing alone.

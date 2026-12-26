@@ -25568,6 +25568,16 @@
         fillOval(58, 20, 29, 3, '#243420', 0.35);
         timber([16, -8], [57, -5], 2.6, '#7c593c');
         valeCarriage();
+        if (region === 0 && e.id === 'outbound') {
+          // A bound bolt of cloth beside the rear luggage.
+          softRect(-85, 10, 22, 12, '#7d5037', 1.3);
+          softRect(-84, 12, 20, 2, '#c7935c');
+          softRect(-88, 4, 25, 8, '#723663', 1);
+          softRect(-87, 5, 23, 2, '#d888ad');
+          for (const x of [-82, -69]) softRect(x, 4, 2.5, 8, '#f2c96a');
+          oval(-63, 8, 3, 4, '#eeb5ce');
+          oval(-63, 8, 1.5, 2, '#662c58');
+        }
         craftAt(57, -3, 0.84, wagonHorse);
         // Fitted breeching, saddle pad and collar transfer the pull to both shafts.
         line([[37, -19], [39, -8], [46, -3], [62, -4], [75, -13]], '#4b3327', 2);
@@ -29133,6 +29143,19 @@ function havenBanks(ctx,screen,poly,line,visible){
       )
         continue;
       crossingSpan(ctx, screen, x1, x2, lo, hi, stone, materials, region);
+      if (region === 0 && stone) {
+        // A jeweller's sample tray beside the Mill bridge approach, off the road.
+        const corner = (x,y) => ({ x:x1-23+x, y:lo-12+y });
+        const tray = (w,h,y,color) => polygon([corner(-w,y-h),corner(w,y-h),corner(w,y+h),corner(-w,y+h)],color);
+        tray(20,11,3,'#4d3529');
+        tray(20,10,0,'#c6975a');
+        tray(18,8,0,'#342e49');
+        for (const x of [-13,-6,5,12]) {
+          polygon([corner(x-3,-2),corner(x,-6),corner(x+3,-2),corner(x,1)],x<0?'#de3555':'#19bd99');
+          line(corner(x-2,-3),corner(x,-5),'#fffcde',1.4);
+        }
+        for (const x of [-15,2]) line(corner(x,5),corner(x+13,5),x<0?'#ffcc55':'#d4eafb',3);
+      }
     }
     if (region === 0 && R.greenwoodLayout?.version === 2) {
       // Mill service geometry is owned by the current region layout. The

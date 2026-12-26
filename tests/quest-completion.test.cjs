@@ -30,6 +30,7 @@ for (const mode of ['normal', 'nightmare']) {
         .slice(0, q.target))
         kill(c, e);
     } else if (q.kind === 'bundles') {
+      if (q.clear) { for(const e of c.zone().enemies.filter(e=>e.mini===q.clear))e.hp=0;c.checkMinis(); }
       c.enter(C.rules.supplyRooms.find((room) => room.region === q.region).id);
       for (const e of c.zone().enemies.filter((e) => e.hp > 0)) kill(c, e);
       for (const n of c.zone().npcs.filter((n) => n.kind === 'bundle')) {

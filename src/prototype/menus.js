@@ -151,22 +151,6 @@
 };
   // A short regional clue beside each existing objective; quest rules and rewards are unchanged.
   const questLore = {
-  "Roads Under Threat": [
-    "The tracks between Millhaven and the farms are no longer entirely safe.",
-    "Los caminos entre Millhaven y las granjas ya no son del todo seguros."
-  ],
-  "Stolen Stores": [
-    "Scornfang's crews are carefully moving and preserving parts of the old Forest Crypt for the winter retreat. Millhaven's carters also want their seized supplies back.",
-    "Las cuadrillas de Scornfang trasladan y conservan con cuidado partes de la vieja Cripta del Bosque para la residencia invernal. Los carreteros de Millhaven también quieren recuperar las provisiones que les han quitado."
-  ],
-  "Keeping Trade Open": [
-    "The mill crossing links orchard wagons to Millhaven's working road.",
-    "El puente del molino conecta los carros del huerto con el camino comercial de Millhaven."
-  ],
-  "Who Owns the Woods?": [
-    "Farms, woodland creatures and the Crown's unfinished estate all share Greenwood's paths.",
-    "Granjas, criaturas del bosque y la residencia inacabada de la Corona comparten los caminos de Greenwood."
-  ],
   "Unsafe Crossings": [
     "Raised roads keep the fishing settlements connected, but the wetlands around them are dangerous.",
     "Los caminos elevados comunican los pueblos pesqueros, pero las marismas que los rodean son peligrosas."
@@ -334,7 +318,19 @@
       onSpecialistIntroduction();
       return entry[getLanguage() === 'es' ? 1 : 0];
     }
+    const localPair = pair => pair[getLanguage() === 'es' ? 1 : 0];
+    function reading(key, back) {
+      const entry = Campaign.rules.greenwoodReadings[key];
+      if (getGame().zoneId !== 'vale' || !entry) return [];
+      const title = localPair(Campaign.rules.greenwoodCards[entry.quest].title);
+      const label = key === 'outbound' ? localPair(['Fine cloth', 'Tela fina']) :
+        key === 'board' ? localPair(['In the margin', 'Al margen']) :
+        localPair(['Read', 'Leer']) + ' · ' + title;
+      return [action(label, () => openMenu(title, localPair(entry.body), [], back))];
+    }
     function questStory(q) {
+      const card = Campaign.rules.greenwoodCards[q.id];
+      if (card) return localPair(card.story);
       return questLore[q.name]?.[getLanguage() === 'es' ? 1 : 0] || '';
     }
     function dungeonEntranceMenu(ref, back = closeMenu) {
@@ -397,6 +393,8 @@
               !!reason,
             ),
           ]),
+          ...reading(entrance.id === 'entrance' ? 'crypt-exterior' : entrance.id,
+            () => dungeonEntranceMenu(entrance, back)),
         ],
         back,
       );
@@ -443,7 +441,8 @@
         : null;
       openMenu(
         n.name,
-        (briefing ? briefing + '\n\n' : '') +
+        (game.zoneId === 'vale' && n.id === 'outbound' ? approvedNarrative.C05[getLanguage() === 'es' ? 'es' : 'en'] + '\n' : '') +
+          (briefing ? briefing + '\n\n' : '') +
           (ferryPassage ? ferryPassage + '\n\n' : '') +
           (game.s.mode === 'developer'
             ? 'FREE — Developer Mode. Travel has no fare or return-ticket requirement.'
@@ -453,7 +452,7 @@
               (work
                 ? ' Both local specialists are rescued: the crew will accept help with their supplies for the fare shortfall.'
                 : '')),
-        actions,
+        [...actions, ...reading(n.id, () => transport(n))],
       );
     }
     function expeditionSupportActions(n, refresh) {
@@ -1304,7 +1303,7 @@
             es
               ? 'Aquí puedes entregar el tributo que recuperen tus compañeros a cambio de coronas. Para enviarlos a recoger tributo, primero tendrás que rescatar a Mira y aprender el rango 2 de Expedición.'
               : 'Here you can exchange the tribute your companions recover for crowns. Before you can send them to collect tribute, you will need to rescue Mira and learn Expedition Rank 2.',
-            [inventoryLink],
+            [inventoryLink, ...(g.s.quests['quest-tutorial-board']?.paid ? reading(n.id, () => supplier(n, back)) : [])],
             back,
             { view: 'npc-service-catalog' },
           );
@@ -1313,7 +1312,7 @@
         openMenu(
           n.name,
           'Tribute collection and delivery. Visiting unloads all company cargo, including resting and fallen companions.',
-          [inventoryLink, barracksGatherAction(n, () => supplier(n, back))],
+          [inventoryLink, barracksGatherAction(n, () => supplier(n, back)), ...reading(n.id, () => supplier(n, back))],
           back,
           { view: 'npc-service-catalog' },
         );
@@ -3736,6 +3735,25 @@
         back,
       );
     }
+    function greenwoodCard(q, completed, back) {
+      const game = getGame(), card = Campaign.rules.greenwoodCards[q.id];
+      const title = localPair(card.title), reward = q.gold + localPair([' crowns', ' coronas']) + ' · ' + q.xp + ' XP';
+      const resolved = game.s.quests[q.id]?.closedByPeace;
+      const summary = resolved ? localPair(['Resolved by peace', 'Resuelta por la paz']) : reward;
+      const goal = q.objective === card.goal[0] ? localPair(card.goal) : translate(q.objective);
+      const progress = translate(game.questProgress(q, undefined, getLanguage()));
+      const siteChecklist = q.id === 'quest-5' && !q.minSites;
+      const instruction = siteChecklist ? localPair(['Visit all five places in any order.', 'Visita los cinco lugares en cualquier orden.']) : goal;
+      return action(title, () => {
+        const target = !completed && game.questDestination(q.id);
+        const actions = completed ? [] : [
+          action(localPair(['Show on map', 'Ver en el mapa']), () => showMap(back, q.id), '', !target),
+          action('Track quest', () => storyNavigate(target, q.name, q.id), '', !target),
+        ];
+        openMenu(title, [questStory(q), ...(completed ? [] : [instruction, progress]), summary].join('\n\n'),
+          actions, back, { view:'quest-detail', layout:'choices' });
+      }, completed ? summary : goal + '\n' + summary);
+    }
     function quests(atBoard, back = closeMenu, completed = false, sideQuests = false, browse = false, introduction = false) {
       const activeSuffix = getLanguage() === 'es' ? ' · ACTIVA' : ' · ACTIVE';
       if (!completed && !sideQuests) {
@@ -3787,8 +3805,8 @@
               ...(cellar ? [] : guided ? [action(es ? 'Ver todas las misiones' : 'Browse all quests',
                 () => quests(atBoard, returnHere, false, false, true))] : [
                 ...objectives,
-                ...(featureStores ? [action('Stolen Stores',
-                  () => storyNavigate(g.questDestination('quest-2'), 'Stolen Stores', 'quest-2'),
+                ...(featureStores ? [action(Campaign.rules.greenwoodCards['quest-2'].title[0],
+                  () => storyNavigate(g.questDestination('quest-2'), Campaign.rules.greenwoodCards['quest-2'].title[0], 'quest-2'),
                   es ? 'Misión secundaria · Recupera dos alijos del tesoro del capitán Scornfang.'
                      : 'Side quest · Recover two caches from Captain Scornfang’s Treasury.')] : []),
                 action(
@@ -3797,6 +3815,7 @@
                   'Optional tasks, exploration and extra rewards.',
                 ),
                 action('Completed quests', () => quests(atBoard, returnHere, true, true)),
+                ...(atBoard && !introduction ? reading('board', returnHere) : []),
                 ...(!atBoard ? [action('Announcements', () => announcements(returnHere))] : []),
               ]),
             ],
@@ -3825,10 +3844,11 @@
         completed ? 'Completed quests' : 'Side Quests',
         completed
           ? 'Finished quests and rewards.'
-          : 'Tap a quest to track it. Rewards arrive automatically.',
+          : (getLanguage() === 'es' ? 'Elige una misión. Las recompensas se entregan automáticamente.' : 'Choose a quest. Rewards arrive automatically.'),
         [
-          ...local.map((q) =>
-            action(
+          ...local.map((q) => Campaign.rules.greenwoodCards[q.id]
+            ? greenwoodCard(q, completed, returnHere)
+            : action(
               translate(q.name) + (completed ? '' : activeSuffix),
               () => {
                 const destination = getGame().questDestination(q.id);

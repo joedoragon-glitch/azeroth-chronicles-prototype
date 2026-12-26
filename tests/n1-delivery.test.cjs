@@ -49,9 +49,10 @@ for (const [region, site, approvedId] of [
   assert(n, site + ' real landmark present');
   g.hero.x = n.x; g.hero.y = n.y;
   assert(g.interact(n), site + ' native interaction');
-  onlyNotice(g, A[approvedId].en, site);
+  if (approvedId === 'L01') assert(g.storyReadings().some(e=>e.text===A.L01.en));
+  else onlyNotice(g, A[approvedId].en, site);
   g.interact(n);
-  assert.equal(g.notices.filter((x) => x.text === A[approvedId].en).length, 1,
+  assert.equal(g.notices.filter((x) => x.text === A[approvedId].en).length, approvedId==='L01'?0:1,
     site + ' interaction does not duplicate its discovery');
   const restored = Campaign.restore(g.snapshot(), () => 0.9);
   assert(restored.storyReadings().some((x) => x.text === A[approvedId].en),

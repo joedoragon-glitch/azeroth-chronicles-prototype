@@ -96,7 +96,7 @@ for (const language of ['en', 'es']) {
   assert(g.s.discovered['npe:v1:cellarReturn']);
   interactAt(g.zone().npcs.find(n => n.id === 'board'));
   const teacher = tr('A Teacher Taken', 'Una maestra cautiva');
-  const stores = tr('Stolen Stores', 'Suministros robados');
+  const stores = tr('First in Line', 'Los primeros de la cola');
   for (const name of [teacher, stores, tr('An Unfinished Retreat', 'Un retiro inconcluso')])
     assert(buttons().some(b => b.textContent.startsWith(name)), name + JSON.stringify(buttons().map(b => b.textContent)));
   assert(e.get('modal-description').textContent.includes(tr('Western road observer', 'observador del camino occidental')));

@@ -160,7 +160,8 @@
         recovery: {},
         treasuryRecovery: {},
         quests: {},
-        discovered: {},
+        // Absent in prior v5 campaigns. Restore their existing survey without migration.
+        discovered: { 'greenwood:estate-survey-v2': true },
         // Earned optional manuals are permanent campaign knowledge, not items.
         // Crit chance stays OFF without an explicit native Party session.
         criticalCodices: {},
@@ -944,6 +945,21 @@
         this.s.refugeSite = { zone, id, x: point.x, y: point.y };
       }
     }
+    // Resolve the existing props once per outdoor zone. These are observation points,
+    // never additional NPCs, dungeon entrances or serialized scenery.
+    estateApproaches() {
+      const zone = this.s.zones.vale;
+      if (this._estateZone !== zone) {
+        const points = [];
+        for (const [id, prop] of [['homestead','greenwood-thorn-homestead-lodge'],['gardens','garden-cart-gate'],['crypt-exterior',null]]) {
+          const at = prop ? zone.props.find(p => p.id === prop) : zone.npcs.find(n => n.id === 'entrance');
+          if (at) points.push({ id, kind:'landmark', name:R.estateLabels[id][0], x:at.x, y:at.y });
+        }
+        this._estateZone = zone;
+        this._estatePoints = points;
+      }
+      return this._estatePoints;
+    }
     minorRefugePoint() {
       const minor = this.s.zones[this.s.zone]?.npcs.find(
         (n) => n.id === 'minor' && n.kind === 'rest',
@@ -1282,6 +1298,7 @@
       );
     }
     announceLandmark(n) {
+      if (this.zoneId === 'vale' && n.id === 'goblin-camp') return;
       const prose = this.landmarkNarrative(n.id);
       if (prose)
         this.notice(prose, 8, '', 'narration', { scope: 'region', region: this.definition().id });
@@ -1454,7 +1471,7 @@
           null
         );
       }
-      if (q.kind === 'bundles' && q.clear && this.zoneId === q.region && !this.miniCleared(q.clear,q.region))
+      if (q.kind === 'bundles' && q.clear && !this.peace && this.zoneId === q.region && !this.miniCleared(q.clear,q.region))
         return z.npcs.find(n=>n.mini===q.clear && n.kind==='mini') || z.npcs.find(n=>n.id==='supply-entrance') || null;
       if (this.zoneId !== targetZone)
         return z.npcs.find((n) => n.kind === 'dungeon' && n.family === targetZone) || null;
@@ -1469,8 +1486,12 @@
           z.npcs.find((n) => n.kind === 'cage' && n.family === rescue) ||
           null
         );
-      if (q.clear && !this.miniCleared(q.clear, q.region))
+      if (q.clear && !this.peace && !this.miniCleared(q.clear, q.region))
         return z.npcs.find((n) => n.mini === q.clear) || null;
+      if (q.id === 'quest-2' && this.supplyRoom() && !this.peace) {
+        const guard = nearest(z.enemies.filter(e => e.guard && e.hp > 0));
+        if (guard) return guard;
+      }
       if (q.kind === 'bundles')
         return (
           nearest(
@@ -1505,6 +1526,8 @@
         );
       if (q.kind === 'sites') {
         const sites = z.npcs.filter((n) => q.sites.includes(n.id) && !seen(n.id));
+        if (q.id === 'quest-5' && !q.minSites)
+          sites.push(...this.estateApproaches().filter(n => !seen(n.id)));
         if (q.sites.includes('port') && !seen('port')) {
           const [x, y] = D.ports[D.regions.findIndex((r) => r.id === q.region)];
           sites.push({ id: 'port', kind: 'landmark', x, y });
@@ -1514,7 +1537,7 @@
       if (q.kind === 'barracks') return nearest(z.buildings.filter((b) => b.progress < 4)) || null;
       return null;
     }
-    questProgress(q, captainStage) {
+    questProgress(q, captainStage, language = 'en') {
       const p = this.s.quests[q.id],
         seen = (id) => !!this.s.discovered[q.region + ':' + id];
       if (p?.paid)
@@ -1583,7 +1606,7 @@
           Array.from({ length: q.target }, (_, j) => j).filter((j) => seen('bundle-' + j)).length +
           '/' +
           q.target +
-          ' supplies recovered' + (q.clear && !this.miniCleared(q.clear,q.region) ? ' · clear courtyard guardians' : '')
+          ' supplies recovered' + (q.clear && !this.peace && !this.miniCleared(q.clear,q.region) ? ' · clear courtyard guardians' : '')
         );
       if (q.kind === 'patrol') return (p?.count || 0) + '/' + q.target + ' outdoor enemies';
       if (q.kind === 'night')
@@ -1595,6 +1618,14 @@
           (seen('night-site') ? 'shore observed' : 'observe Lantern Shore after dark')
         );
       if (q.kind === 'sites') {
+        if (q.id === 'quest-4') {
+          const es = language === 'es';
+          return [ ['bridge-north', es ? 'Puente del molino' : 'Mill bridge'],
+            ['port', es ? 'Carreta de mercaderes' : 'Merchant wagon'] ]
+            .map(([key,label]) => (seen(key) ? '✓ ' : '○ ') + label).join(' · ');
+        }
+        if (q.id === 'quest-5' && !q.minSites)
+          return q.sites.map(id => (seen(id) ? '✓ ' : '○ ') + R.estateLabels[id][language === 'es' ? 1 : 0]).join(' · ');
         if (q.minSites)
           return (
             q.sites.filter(seen).length +
@@ -3999,7 +4030,7 @@
         case 'landmark': {
           const first = !this.s.discovered[this.definition().id + ':' + npc.id];
           this.discover(npc.id);
-          this.say(this.siteDescription(npc));
+          if (this.zoneId !== 'vale' || !R.greenwoodReadings[npc.id]) this.say(this.siteDescription(npc));
           if (first) this.announceLandmark(npc);
           return true;
         }
@@ -4246,19 +4277,21 @@
       return [
         onboarding,
         ...D.quests.map((q, i) => {
-          const rule = R.quests[i],
+          const id = this.questId(i), card = R.greenwoodCards[id],
+            estate = id === 'quest-5' && this.s.discovered?.['greenwood:estate-survey-v2'],
+            rule = estate ? R.estateSurvey : R.quests[i],
             room = rule.kind === 'bundles' ? R.supplyRooms.find((r) => r.region === q[0]) : null;
           return {
-            id: this.questId(i),
+            id,
             region: q[0],
-            name: q[1],
-            objective: q[2],
+            name: card ? card.title[0] : q[1],
             gold: q[3],
             xp: q[4],
             index: i % 6,
             ...rule,
             target: room ? room.count : rule.target,
             objective:
+              card && (id !== 'quest-5' || estate) ? card.goal[0] :
               (room ? room.objective : q[2]) + (rule.clear ? (room ? '; clear courtyard guardians' : '; clear compound guards') : ''),
           };
         }),
@@ -5260,12 +5293,17 @@
             const first = !this.s.discovered[this.definition().id + ':' + n.id];
             this.discover(n.id);
             if (first) {
-              this.say(this.siteDescription(n));
+              if (z.id !== 'vale' || !R.greenwoodReadings[n.id]) this.say(this.siteDescription(n));
               this.announceLandmark(n);
             }
           }
         const [px, py] = D.ports[this.regionIndex()];
         if (dist(h, { x: px, y: py }) < 140) this.discover('port');
+        if (z.id === 'vale' && this.s.discovered['greenwood:estate-survey-v2'] &&
+            !this.s.quests['quest-5']?.paid && !this.s.quests['quest-5']?.closedByPeace) {
+          for (const point of this.estateApproaches())
+            if (!this.s.discovered['vale:' + point.id] && dist(h, point) < 110) this.discover(point.id);
+        }
         const minor = this.minorRefugePoint();
         // Burned Hamlet's visible doorway and its recovery point are distinct.
         // Reaching the building counts for exploration without moving the refuge.

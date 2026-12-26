@@ -1,7 +1,9 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.354 -->
-**Current code/build version:** `0.9.1+snapshot.dev.354` — #1014 draft · Greenwood wagon skeletons and the orchard passage.
+**Current code/build version:** `0.9.1+snapshot.dev.354` — #1014 draft · Greenwood wagon skeletons, orchard passage and four bilingual secondary quest cards.
+
+[Greenwood Phase I](SECONDARY_QUESTS_V2_PHASE_ONE.md) adds eleven optional readings and a five-stop outdoor estate survey for fresh campaigns. Older campaigns keep their three-site credit. Rewards and combat XP are unchanged. The Lifebuilder merchant conversation remains in #1015. Other regions await owner review.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.353` — #1012 at 429ddd3e ([Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51921843747)). Device uptake unverified.
 

@@ -517,8 +517,8 @@
       'Derrota a 5 enemigos al aire libre en Greenwood Vale.',
     ],
     [
-      'Stolen Stores',
-      'Suministros robados',
+      'First in Line',
+      'Los primeros de la cola',
       "Recover 2 caches from Scornfang's Treasury",
       'Recupera 2 escondites del tesoro de Scornfang.',
     ],
@@ -694,6 +694,18 @@
     spanishText[englishTitle] = spanishTitle;
     spanishText[englishObjective] = spanishObjective;
   }
+  for (const card of Object.values(Campaign.rules.greenwoodCards)) {
+    spanishText[card.title[0]] = card.title[1];
+    spanishText[card.goal[0]] = card.goal[1];
+  }
+  for (const pair of Object.values(Campaign.rules.estateLabels)) spanishText[pair[0]] = pair[1];
+  Object.assign(spanishText, {
+    'Goblin roadside camp': 'Campamento goblin',
+    'Merchant wagon to Flooded Marches': 'Carreta de mercaderes a Flooded Marches',
+    'Mill bridge': 'Puente del molino',
+    "Thornfang's Homestead": 'Casa de Thornfang',
+    'explore naturally': 'explora a tu ritmo',
+  });
   spanishText['A Place to Recover'] = 'Un lugar para recuperarse';
   Object.assign(spanishText, {
     'Your First Company': 'Tu primera compañía',
@@ -8521,7 +8533,7 @@
       zone.id === 'vale'
         ? zone.props.find((prop) => prop.id === 'greenwood-thorn-homestead-lodge')
         : null;
-    return [
+    const nearby = [
       ...(homestead
         ? [{ ...homestead, kind: 'thorn-homestead', name: "Thornfang's Homestead" }]
         : []),
@@ -8531,6 +8543,17 @@
     ]
       .filter((n) => game.interactionDistance(n) < 115)
       .sort((a, b) => game.interactionDistance(a) - game.interactionDistance(b))[0];
+    // Leave rest, gathering, combat clues and all primary interactions untouched.
+    if (nearby || zone.id !== 'vale') return nearby;
+    const garden = game.estateApproaches().find(p => p.id === 'gardens');
+    if (garden && game.interactionDistance(garden) < 105)
+      return { ...garden, kind:'estate-reading' };
+    if (Math.abs(game.hero.x - 2035) < 115 && Math.abs(game.hero.y - 2350) < 115) {
+      const light = zone.props.find(p => p.id === 'greenwood-gardener-refuge-light');
+      if (light && game.interactionDistance(light) < 105)
+        return { ...light, id:'minor', kind:'estate-reading', name:'Gardener Hamlet' };
+    }
+
   }
   function appointmentMenu(n, group = null) {
     if (
@@ -8682,8 +8705,22 @@
       }
       return;
     }
-    if (n.kind === 'thorn-homestead') {
-      openMenu(n.name, siteBriefing(n.kind));
+    const reading = game.zoneId === 'vale' && Campaign.rules.greenwoodReadings[
+      n.kind === 'thorn-homestead' ? 'homestead' : n.id
+    ];
+    if (reading && ['landmark', 'estate-reading', 'thorn-homestead'].includes(n.kind)) {
+      const es = language === 'es';
+      if (n.kind === 'landmark') {
+        if (!game.interact(n)) return;
+        save();
+      }
+      const text = reading.body[es ? 1 : 0];
+      const title = n.id === 'bridge-north' ? (es ? 'Piedras a juego' : 'Matched stones') : n.name;
+      const guards = game.zone().enemies.filter(e => e.site === n.id && e.hp > 0 && !e.neutral).length;
+      const warning = guards && !game.peace ? (es ? 'Guardias en la zona: ' : 'Local guards: ') + guards + '\n\n' : '';
+      const details = n.id === 'bridge-north'
+        ? [action(es ? 'Sobre el puente' : 'About the bridge', () => openMenu(n.name, es ? 'Los carros de los goblins y las cuadrillas de esqueletos cruzan por aquí. El encargado del camino acepta coronas acuñadas en Ironroot para pagar la madera y las reparaciones.' : Campaign.rules.crownPeaceLinks.vale['bridge-north'], [], () => interact(n)))] : [];
+      openMenu(title, warning + text, details);
       return;
     }
     if (n.thornReport) {
@@ -8711,9 +8748,9 @@
           ? '¿Buscas a Mira? Thornfang la lleva consigo cuando sale de patrulla. Él es el jefe. Su discípulo Scornfang es capitán.'
           : 'Looking for Mira? Thornfang takes her along on patrol. He’s the boss. His pupil Scornfang is a captain.');
         if (available) {
-          report += es ? ' ¿Te acuerdas de las provisiones que faltan? Ya sabes quién las guarda.'
-            : ' Remember those missing supplies? Now you know who’s guarding them.';
-          options.push(action('Stolen Stores', () => storyNavigate(game.questDestination('quest-2'), 'Stolen Stores', 'quest-2'),
+          report += es ? ' ¿Quieres saber dónde guardan lo que compran los goblins? En el tesoro de Scornfang.'
+            : ' Want to know where the goblins keep what they buy? In Scornfang’s Treasury.';
+          options.push(action(Campaign.rules.greenwoodCards['quest-2'].title[0], () => storyNavigate(game.questDestination('quest-2'), Campaign.rules.greenwoodCards['quest-2'].title[0], 'quest-2'),
             es ? 'Seguir la misión secundaria' : 'Track the side quest'));
         }
         options.push(action(es ? 'Seguir explorando' : 'Keep exploring', closeMenu));
@@ -9776,7 +9813,7 @@
       else if (!route) add(card, 'p', '', local('No walkable route.', 'No hay camino disponible.'));
       for (const q of pins.get(p) || []) {
         add(card, 'h4', '', tr(q.name));
-        add(card, 'p', '', tr(game.questProgress(q)));
+        add(card, 'p', '', tr(game.questProgress(q, undefined, language)));
         button(card, '', local('Track quest', 'Seguir misión'), () => {
           storyNavigate(p, q.name, q.id);
           if (route && q.kind === 'tutorial-board' && p.family === 'side-vale-cellars' &&

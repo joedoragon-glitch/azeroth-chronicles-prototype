@@ -1,6 +1,6 @@
 # Secondary Quests 2.0 · Phase I design
 
-**Draft for v0.9.2.** Based on main 429ddd3e179b269373b4bab955049ac536057f0a. Related to #1010 §5 and #937. Quest copy and objectives remain proposals. The [wagon roster](GREENWOOD_COMPOUND_RELOCATION_20261221.md#merchant-wagon-roster--1014-draft), skeleton artwork and orchard passage are separate changes in #1014. The Master Mason belongs to [#1015](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1015). The owner approved the direction and delegated design. Individual passages, objectives and presentation choices await review as a whole. Implementation is a later decision. This draft does not supersede the live game, the editorial master or approved exact wording.
+**Draft for v0.9.2.** Based on main 429ddd3e. Related to #1010 §5 and #937. #1014 implements the four Greenwood secondary cards, eleven optional readings, the [wagon roster](GREENWOOD_COMPOUND_RELOCATION_20261221.md#merchant-wagon-roster--1014-draft), skeleton artwork and orchard passage. The Lifebuilder and merchant conversation belong to [#1015](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1015). The other regions and main-story follow-ups remain proposals. No reward changes or publication.
 
 ## What the adventurer collects
 
@@ -21,7 +21,7 @@ A person who reads just the board should come away knowing something worth remem
 
 ## Greenwood Vale · What it costs to spend the winter here
 
-Second pass. The shared thread is a winter residence that has already changed what people earn, what they can afford and how they spend their mornings. The market agreement and the Crown’s response to notices come from Joel’s new direction. The unnamed first-person notices are proposed voices, not additional named characters or historical documents.
+Implemented in draft #1014. The shared thread is a winter residence that has already changed what people earn, what they can afford and how they spend their mornings. The market agreement and the Crown’s response to notices come from Joel’s new direction. The unnamed first-person notices are local voices, not additional named characters or historical documents.
 
 ### quest-1 · For the Satisfaction of It / Por darnos el gusto
 
@@ -69,7 +69,7 @@ Keep field-thorn courtyard clearance, interior guard checks, both quest caches a
 
 **Interact · merchant wagon · Why stop so far from Millhaven? / ¿Y por qué paran tan lejos de Millhaven?**
 
-Reuse the merchant’s existing bilingual action in **#1015** once integrated. The skeletons are the best customers, so the wagon stops here first. The Master Mason (Maestro Cantero) forbids showing the boys any stones until their shift ends. He has already bought something and is still looking. Keep the punchline with the merchant. Do not copy it onto the board or create a second dialogue if the branches land separately. The Keeper’s malachite anecdote stays in the archive. The colour of an eye does not identify the stone.
+Reuse the merchant’s existing bilingual action in **#1015** once integrated. The skeletons are the best customers, so the wagon stops here first. The Lifebuilder asks the merchant to wait until the boys finish their shift before showing them the stones. End with “They get distracted.” / “Que se distraen.” Do not imply that he reserves first pick for himself. Do not copy it onto the board or create a second dialogue if the branches land separately. The Keeper’s malachite anecdote stays in the archive. The colour of an eye does not identify the stone.
 
 **Interact · wagon baggage · Fine cloth / Tela fina**
 
@@ -77,9 +77,9 @@ Reuse the merchant’s existing bilingual action in **#1015** once integrated. T
 
 **ES** Si vas a Reedport, pregunta cómo llegar a Lantern Shore. Los Lantern Wraiths te saben decir cuándo llega el próximo cargamento de túnicas importadas. Si quieres una, más vale que llegues antes que ellos.
 
-**Travel and credit.** In the wagon menu keep travel first, C05’s route and fare visible, then the merchant’s conversation and the optional cloth reading. A roll of cloth in the baggage and the bridge samples are proposed details. No new merchant, cargo manifest or simulated shopping. Keep both discoveries (bridge-north and port) in either order, including prior visits. Pay once under existing rules. No reading, fee, boarding, escort, shift timer or victory required. No changes to the tutorial, XP or route. The captain’s encounter, surrender and specialist information belong to the separate workstream. Never require his presence, reveal his offer here or replace his dialogue. Verify that the merchant’s present-tense ending still fits after surrender in #1015.
+**Travel and credit.** In the wagon menu keep travel first, C05’s route and fare visible, then the merchant’s conversation and the optional cloth reading. A roll of cloth in the baggage and the bridge samples are visible on the route. No new merchant, cargo manifest or simulated shopping. Keep both discoveries (bridge-north and port) in either order, including prior visits. Pay once under existing rules. No reading, fee, boarding, escort, shift timer or victory required. No changes to the tutorial, XP or route. The captain’s encounter, surrender and specialist information belong to the separate workstream. Never require his presence, reveal his offer here or replace his dialogue.
 
-**Design checks.** Try the wagon first, the bridge first, a return with both sites known and a visit after the captain has left combat. Check both languages, travel priority and one payout. The quest works without #1015. Its merchant exchange belongs to that branch alone. Sources include #233 WB-C03, #235, C05 and [#1015 at 3ebd39c4](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/3ebd39c42503e2092c508d314e7dde1c163e8916). The surrender direction is an owner handoff, not a claim about that revision.
+**Design checks.** Try the wagon first, the bridge first, a return with both sites known and a visit after the captain has left combat. Check both languages, travel priority and one payout. The quest works without #1015. Its merchant exchange belongs to that branch alone. Sources include #233 WB-C03, #235, C05 and [the Lifebuilder workstream in #1015](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1015).
 
 ### quest-5 · A Winter Residence / Una residencia de invierno
 
@@ -99,7 +99,7 @@ Reuse the merchant’s existing bilingual action in **#1015** once integrated. T
 
 **Interact · Forest Crypt exterior** The Lifebinder is adapting the underground rooms while construction continues above them. Before the Dark Lord could have guests, somebody had to move the people already buried here. That was part of Scornfang’s job as Superintendent of Reclamation. / El Lifebinder está adaptando las salas subterráneas mientras la obra continúa en la superficie. Antes de que el Dark Lord pudiera recibir visitas había que trasladar a los que ya estaban enterrados aquí. Esa era una de las responsabilidades de Scornfang, el encargado de recuperar y conservar lo que había en la Cripta.
 
-Five distinct outdoor arrivals, any order. Show each name and credit separately. Use minor at Gardener Hamlet and bridge-south. The confirmed lodge is greenwood-thorn-homestead-lodge in [app.js](../src/prototype/app.js). Give its public approach, an open garden gate and the exterior Crypt threshold distinct persistent discovery facts where missing. Verify reachability and disjoint credit radii on the actual map. No forced Interact, dungeon entry, clearance, cellar shortcut, camp, depot or boss requirement. Keep existing gate/entry actions and reuse the homestead inspection. The route is suggested, never compulsory in sequence. Preserve C06 context even after a defeat. The gardener’s individual house is not established as a separate target, so use the hamlet frontage pending map inspection.
+Five distinct outdoor arrivals in any order. New campaigns use the greenwood:estate-survey-v2 discovery flag. Prior campaigns retain their three-site rule and previous credit. Use the hamlet frontage, narrow bridge, public homestead approach, garden gate and Crypt exterior. No required reading, dungeon entry, clearance, cellar shortcut, camp, depot or boss fight.
 
 Sources #232 WB-C05B, #237, #942 and [#978 geography](GREENWOOD_COMPOUND_RELOCATION_20261221.md). No confirmed contamination or new burial origin for the skeletons. The historical breach is independent of access. Keep #942’s shortcut under separate review and leave the Codex tutorial alone.
 
@@ -305,7 +305,7 @@ Survey foundry + any two of shelf, crown-barracks, siege, bridge-north. Exterior
 
 Retain fortress-gate + citadel and cindermaw rescue facts in any order. Keep the existing Main Story reveal, access checks, throne and ending logic separate. No added gate restriction. Use C30, the specialist briefings and canon lock 16A. No new identity clue, prophecy or claim that the player has never met him.
 
-## Delivery and compatibility contract for the later implementation
+## Delivery and compatibility contract
 
 ### Chronicle decisions
 
@@ -344,7 +344,7 @@ C04, C09 and C21 are third-person menu readings, never new statements attributed
 * [Director rulings](DIRECTOR_WORLD_BUILDING_SNAPSHOT_CANON_LOCK_20261012.md), [decisions](DECISIONS.md), #232, #937 and subsequent owner corrections take precedence over old speculative regional handoffs. See [announcement history](QUEST_ANNOUNCEMENT_REQUIREMENTS.md) and [selective narration](AMBER_NARRATION_IMPLEMENTATION.md) for prior scope. #861 did ship. Its old draft header is historical. Proposed voice is the familiar narrator speaking to the adventurer. Rhetorical questions and conjecture do not add events to canon.
 * Ask Joel if a narrative beat needs a new fact. Greenwood incorporates the owner’s 26 December additions. Do not assign the Archive flood a cause, name the traded captive, invent a raiding faction or victim, conflate the Warlords, transfer the Treasury to Thornfang or expose the old party revelation. Do not turn a possible interpretation into a record a character supposedly signed.
 
-### Acceptance for implementation, all pending
+### Cross-region acceptance checklist
 
 * Exercise all 20 entries with real objective events, wrong-region controls and reward deltas against the baseline. Test Greenwood’s unrestricted count and all five estate arrivals in varied order, both forged notices, remaining patrol and survey rules, duplicate/extra discoveries, pre-board credit and tracking. Exercise all four Treasury lockouts, pending guards, partial recovery, reentry, captain return and zero lost crowns. Check the night boundary, both travel sites without paying, convoy permutations and gate before/after each rescue.
 * Verify fresh, legacy v5 partial, paid and peace-closed campaigns, Normal, Nightmare, Succession, save/restore, export/import and checkpoint recovery. Check one payment and mastery grant only. Confirm no edits to XP, crowns, combat, progression thresholds or tutorial rewards. Keep the same nominal reward table even though objective timing may shift. Record actual effort and timing for later Phase II without setting new amounts.
