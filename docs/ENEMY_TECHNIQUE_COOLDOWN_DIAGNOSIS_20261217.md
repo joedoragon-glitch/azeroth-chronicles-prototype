@@ -1,8 +1,8 @@
 # Enemy technique cooldown diagnosis — 17 December 2026
 
-## Current decision and draft implementation — 17 December
+**Historical diagnosis.** [Part One](HERO_SKILL_RANK_BALANCE_20261214.md) shipped through #959. [Part Two](HERO_SKILLS_PART_TWO_20261219.md) supersedes the nearest-only Spell Interrupt fallback. Preserve eligible explicit selection and use the threat-based fallback. Recheck per-skill boss cooldown work in [#982](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/982) before applying any trial below.
 
-**Reconciled status:** [Authoritative #934 handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) owns current source, main synchronization, test evidence and next actions. Earlier timings are historical. The suppression suite passed in [focused validation on cc6fefe0](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/50444332985). The separate Mage approach failure remains deferred until after Mage balancing. No restart of rejected general individual cooldown architecture.
+## Original December trial
 
 **Subsequent owner amendment:** Spell Interrupt acquires only live special preparations, excluding ordinary ranged basics and all enemy Rogue maneuvers. Selected eligible caster first, nearest eligible fallback, unchanged target lock, no cooldown when no target. Special healing is eligible if natively warned; immediate support healing is not retroactively cancellable. Trial Mage-only projectile speed 2000 retains real collision and action identity; mana remains disabled, Silence Field and legacy interrupts unchanged. New assertions pending native execution; historical timing receipts below use the former 550-speed projectile.
 

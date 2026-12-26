@@ -1,6 +1,6 @@
 # v0.9.2 Projectile-flight reconciliation — issue #892
 
-Status: isolated engineering candidate; **not a published or player-accepted balancing release**. Owner-approved principle: physical projectile **weapon/ability identity** sets its authored baseline; global controls begin at a neutral 1.0 and never substitute for bad individual velocities.
+The #899 implementation shipped through #908 in dev.291. [#914](AOE_EFFECTIVE_GEOMETRY_V092_20261116.md) subsequently revised impact handling. #985 recovered the removal of the enemy ranged-basic aiming delay. These movement and contact changes are distinct from player acceptance. Owner-approved principle: physical projectile **weapon/ability identity** sets its authored baseline; global controls begin at a neutral 1.0 and never substitute for bad individual velocities.
 
 ## Historical cause and reconciled choices
 

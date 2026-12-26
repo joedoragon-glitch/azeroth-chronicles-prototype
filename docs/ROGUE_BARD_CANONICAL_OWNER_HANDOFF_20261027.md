@@ -1,8 +1,8 @@
 ## Part Four
 
-**21 December 2026 · Next class review, separate from [Ranger #970](HERO_SKILLS_PART_THREE_20261219.md).** Joel reserved Rogue for Part Four. No Rogue redesign or numerical change is authorized by this handoff. Ranger is a standalone PR against main. #975 was canceled. The November freeze and earlier resume orders below are historical.
+**Scope.** The earlier plan reserved Part Four for Rogue. Joel subsequently chose to playtest Ranger before settling the approach for other classes. This handoff does not select the next class or authorize a redesign. [Ranger #999](DECISIONS.md#ranger-playtest) is an experiment specific to Ranger. #975 was canceled.
 
-Start from the then-current main. Check whether #970 actually shipped before assuming its changes. Review the automatic attack and all eight tap and hold pairs one subject at a time with Joel. Explain actual play and rank gains before proposing changes. Revisit Skills 4 and 5 scaling, criticals, preparation and companion interactions. Preserve independent overlapping songs, Charm’s 12% primary contact check before damage and shared eighth eligible contact guarantee. Keep Skill 5’s passive Thornfang opening and the Skills 4 and 8 charged encounter checks at preparation. Preserve Part Two’s uncapped maximum-HP Wither budgets for Sour Note (3–5%) and Rotten Chorus (5–8%).
+If Joel resumes this work, start from current main including #970 and check later changes. Review the automatic attack and all eight tap and hold pairs one subject at a time with Joel. Explain actual play and rank gains before proposing changes. Revisit Skills 4 and 5 scaling, criticals, preparation and companion interactions. Preserve independent overlapping songs, Charm’s 12% primary contact check before damage and shared eighth eligible contact guarantee. Keep Skill 5’s passive Thornfang opening and the Skills 4 and 8 charged encounter checks at preparation. Preserve Part Two’s uncapped maximum-HP Wither budgets for Sour Note (3–5%) and Rotten Chorus (5–8%).
 
 Check rolling HP, Slow, Dizzy, Weaken, cooldowns, controls and v4 continuity against the actual candidate. Handle technical checks autonomously. Review implemented effects and sound in motion, then reconcile both languages across Journal, lessons, upgrades, Archive, controls and status help. Distinguish controlled tests from earned play and device acceptance.
 
@@ -24,7 +24,7 @@ Check rolling HP, Slow, Dizzy, Weaken, cooldowns, controls and v4 continuity aga
 
 # Rogue Bard — owner design history and current implementation routing
 
-## Active Rogue decisions and status — 28 October 2026
+## Earlier Rogue decisions and status — 28 October 2026
 
 **Playable/publication status:** [PR #511](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/511) is **merged and published**, making **Rogue / Pícara** normally selectable in `0.9.1+snapshot.dev.208`. The October 27 pre-release phase gates, “Rogue not selectable,” and “resume PR #511” instructions retained below are **historical receipts**, not present-day work orders. Consult [Development state](DEVELOPMENT_STATE.md), [soft-launch scope](ROGUE_SOFT_RELEASE_20261028.md) and [phone findings](ROGUE_FIRST_PHONE_ACCEPTANCE_20261028.md) for incomplete visual/audio/performance/device acceptance.
 
@@ -145,7 +145,6 @@ The following **16 normal and charged names are settled**. Positive effects are 
 
 **Updated scope:** This same draft PR now contains **docs + inert JSON + narrow fourth-class compatibility refactors + paginated Barracks roster scaffolding + focused test source**. Refer to [class-independence audit](ROGUE_BARD_CLASS_INDEPENDENCE_AUDIT_20261027.md) for the exact changes and remaining work. Current classes retain their existing behavior by design. No Rogue runtime skill, status, slider, playable class, art, Charm save migration or deployment has been built or tested here. This document is intended to let the owner return to design review without revisiting or losing the entire earlier discussion.
 
-
 ## Phase 3 code checkpoint — 27 October 2026
 
 Authentic Charm is now staged behind the unregistered Rogue gate. Only an actual HP-reducing surviving automatic-basic **primary** damage receipt enters the positive ordinary authored enemy allowlist; guards, captains, ringleaders, bosses, summons, night actors, owners, neutral/returning and reset-protected foes are excluded. Splash and manual Skill 1 never roll. Exact keys derive from authored species plus actual melee/ranged variant, never display text. Quotas equal 3/4/4/5/6/7 by Expedition rank **per subtype**, counting the full active/reserve/fallen/away roster. A full field sends the new ally to reserve without Barracks. The separate saved Charm LCG consumes no draws for ineligible/quota-denied cases; 12% is a provisional playtest rate.
@@ -165,7 +164,6 @@ Focused actual-travel/save tests are part of Phase 3 ownership/lifecycle regress
 ### Latest owner correction — simpler automatic Charm naming (27 October 2026)
 
 All legally captured monsters are **automatically nicknamed and restored to 100% friendly max HP**, including field-full captures sent directly into global reserve. No manual naming dialog, automatic-naming toggle or naming tutorial; the planned Rogue Charm-first Barracks worker tutorial remains. There are **70 English and 70 Spanish distinct silly names** in `rules.js::rogueCharmNicknames`; new captures use the current language, own separate saved rotation counters and avoid names still in use. Captures keep permanent subtype provenance and normal subsequent injuries. See the latest owner rule and complete Spanish pool in [eight-phase handoff](ROGUE_BARD_EIGHT_PHASE_DEVELOPMENT_HANDOFF_20261027.md). This decision overrides earlier HP-fraction and first-capture-popup paragraphs. PR #511 is still draft/unmerged/undeployed, verification pending.
-
 
 ## Phase 3 technical closeout — 27 October 2026
 

@@ -1,7 +1,6 @@
 # Hero balance, Part Two
 
-Joel authorized a separate draft on 19 December 2026. This updates the earlier instruction to defer opening Part Two. The [Part One handoff](HERO_SKILL_RANK_BALANCE_20261214.md#current-handoff--15-december-2026) and [#934](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/934) still govern Part One. The original Part Two comparison base was 011d022c. Part One has since landed. Preserve its approved behavior. No merge or publication authorization for #957.
-
+[Part One](HERO_SKILL_RANK_BALANCE_20261214.md) shipped through #959. The original draft hold on #957 ended with its individual release.
 
 ## 22 December 2026 — integration handoff
 
