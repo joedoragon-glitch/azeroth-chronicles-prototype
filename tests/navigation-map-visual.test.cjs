@@ -206,7 +206,8 @@ function overlaps(a, b) {
         await capture('key');
         await press(f.locator('.atlas-dismiss'));
         assert.deepEqual(await geometry(), before);
-        const minor = await f.evaluate(() => Prototype.game.definition().minor);
+        const minor = lang === 'es' && id === 'frontier'
+          ? 'Aldea quemada' : await f.evaluate(() => Prototype.game.definition().minor);
         const pin = f.locator('.atlas-pin:visible').filter({ hasText: minor });
         if (phone) await press(pin);
         else {

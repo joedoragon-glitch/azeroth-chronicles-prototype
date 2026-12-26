@@ -1006,7 +1006,34 @@
     z.regionalWorks = 2;
     return z;
   }
+  const tributeTargets = {
+    march: { 'causeway-toll': [1900, 1550], 'lantern-cache': [1745, 2580] },
+    frontier: { 'convoy-tribute': [1010, 650], 'ravine-toll': [1770, 500], 'forest-levy': [1280, 2240] },
+    crown: { 'barracks-payroll': [3180, 1370], 'southern-levy': [1490, 2440] },
+  };
   function finishOutdoor(z, game) {
+    finishRegionalWorks(z, game);
+    const targets = tributeTargets[z.id];
+    const revision = z.id === 'march' ? 'marchTributeVersion' : 'lateTributeVersion';
+    if (!targets || z[revision] === 1) return z;
+    // The coastal and crossing passes can move the same sources. Place them last.
+    // A deferred scenery upgrade must still allow searches in the meantime.
+    for (const n of z.nodes) {
+      if (!n.tribute) continue;
+      if (n.hidden) n.concealedTribute = true;
+      if (!z.regionalWorks || !Object.hasOwn(targets, n.tributeId)) continue;
+      const [x, y] = targets[n.tributeId];
+      Object.assign(n, game.safe(x, y, z.id));
+      for (const u of game.s.party) {
+        if (u.order?.id !== n.id) continue;
+        delete u.order.journey;
+        game.clearGatheringIntent(u);
+      }
+    }
+    if (z.regionalWorks && z.nodes.length === 4) z[revision] = 1;
+    return z;
+  }
+  function finishRegionalWorks(z, game) {
     finishWatchhouse(z, game);
     if (z.id === 'march' && z.watchhousePondVersion !== 2) {
       const watch = z.npcs.find(n => n.id === 'watch');
@@ -1071,7 +1098,6 @@
       z.crownTownPlacements = {...(z.crownTownPlacements || game.constructor.rules.crownSceneLayout.npcs), board:[485,669]};
     }
     for (const node of z.nodes || []) {
-      if (node.id === 'tribute-march-lantern-cache') Object.assign(node,{x:2025,y:2685});
       if (node.id === 'tribute-highlands-ogre-cache') Object.assign(node,{x:3020,y:2135});
       if (node.id === 'tribute-frontier-overlook-cache') Object.assign(node,{x:1886.2132034355964,y:1991.2132034355964});
     }
@@ -6898,7 +6924,7 @@
             const landmark = z.npcs.find((n) => n.id === site.site),
               plan = R.tributePlans.highlands.find((p) => p.id === site.id),
               point = this.safe(site.x, site.y, z.id);
-            if (node.amount < plan.amount || this.s.party.some((u) => u.order?.id === node.id))
+            if (node.amount < (node.legacyCapacity ?? plan.amount) || this.s.party.some((u) => u.order?.id === node.id))
               this.s.discovered['highlands:tribute:' + node.tributeId] = true;
             Object.assign(node, point, {
               site: site.site,
@@ -8017,7 +8043,7 @@
         // saves keep IDs, depletion, discovery, orders and cargo unchanged.
         if (
           z.id !== 'vale' ||
-          z.tributeFortPlacementVersion === 1 ||
+          z.tributeFortPlacementVersion === 2 ||
           R.greenwoodLayout?.version !== 2 ||
           z.greenwoodRedesignScene !== R.greenwoodLayout.sceneVersion
         )
@@ -8027,6 +8053,10 @@
           const marker = z.npcs.find((n) => n.id === source.site),
             node = z.nodes.find((n) => n.id === 'tribute-vale-' + source.id);
           if (!marker || !node) return; // No partial migration marker.
+          if (source.hidden) node.concealedTribute = true;
+          // Existing camps and mill platforms have already been placed.
+          if (z.tributeFortPlacementVersion === 1 &&
+              source.id !== 'orchard-stores' && source.id !== 'bridge-toll') continue;
           const [dx, dy] = source.offset,
             target = z.greenwoodCompoundRevision === 1 && source.id==='woodland-cache' ? {x:2110,y:1455} : this.safe(marker.x + dx, marker.y + dy, z.id);
           if (Math.hypot(target.x - node.x, target.y - node.y) > 1) moved.add(node.id);
@@ -8041,7 +8071,7 @@
             delete u.order.journey;
             this.clearGatheringIntent(u);
           }
-        z.tributeFortPlacementVersion = 1;
+        z.tributeFortPlacementVersion = 2;
       }
       resourceDeposits(z) {
         if (
@@ -8052,7 +8082,7 @@
         )
           return;
         const plan = R.tributePlans?.[z.id] || [],
-          total = R.tributeTotal || 640,
+          total = D.regions[this.regionIndex(z.id)].resource,
           legacyNodes = (z.nodes || []).filter((n) => !n.tribute),
           legacyRemaining = legacyNodes.reduce((sum, n) => sum + (Number(n.amount) || 0), 0),
           legacyCap = R.legacyResourceTotals?.[z.id] || 0,

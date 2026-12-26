@@ -36,7 +36,7 @@ for (const boss of C.data.bosses) {
   }
 }
 const captainProfiles = Object.entries(R.roomCaptains);
-assert.equal(captainProfiles.length, 5);
+assert.equal(captainProfiles.length, 6);
 for (const [captain, profile] of captainProfiles) {
   for (const [index, plan] of profile.attacks.entries()) {
     const id = VFX.describe(

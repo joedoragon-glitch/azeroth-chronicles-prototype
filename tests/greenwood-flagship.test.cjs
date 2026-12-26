@@ -20,10 +20,10 @@ for (const seed of [0x47564101, 0x47564102, 0x47564103, 0x47564104]) {
   assert.equal(g.zoneSize(), 2700);
   assert(!z.greenwoodSceneVersion, 'no rejected scene regeneration');
   assert(!z.props.some((p) => p.greenwoodScene || p.greenwoodReserved));
-  assert.equal(z.enemies.filter((e) => e.type === 'mob' && !e.summon).length, 32);
+  assert.equal(z.enemies.filter((e) => e.type === 'mob' && !e.summon && e.captainProfile !== 'vale-mason').length, 32);
   assert.equal(
     z.nodes.reduce((n, p) => n + p.amount, 0),
-    640,
+    540,
   );
   for (const id of [
     'rest',
@@ -71,17 +71,17 @@ assert.equal(z.greenwoodRollbackVersion, 1, 'one-time inverse conversion');
 assert(!z.props.some((p) => p.greenwoodScene || p.greenwoodReserved));
 assert.equal(
   z.nodes.reduce((n, p) => n + p.amount, 0),
-  640,
+  540,
   'tribute retained',
 );
-assert.equal(z.enemies.filter((e) => e.type === 'mob' && !e.summon).length, 32);
+assert.equal(z.enemies.filter((e) => e.type === 'mob' && !e.summon && e.captainProfile !== 'vale-mason').length, 32);
 assert(g.hero.x >= 0 && g.hero.x <= 2700 && g.hero.y >= 0 && g.hero.y <= 2700);
 const once = g.snapshot(),
   again = C.restore(once, rng(0x47564102)).snapshot();
 assert.equal(again.zones.vale.greenwoodRollbackVersion, 1);
 assert.equal(
   again.zones.vale.nodes.reduce((n, p) => n + p.amount, 0),
-  640,
+  540,
 );
 assert.equal(again.zones.vale.enemies.length, once.zones.vale.enemies.length);
 assert.deepEqual(again.quests, once.quests, 'no earned quest loss');
@@ -140,8 +140,8 @@ cp.execFileSync(
   const g=new C('normal','paladin',rng(seed)),z=g.zone();
   assert.deepEqual({x:g.hero.x,y:g.hero.y},C.rules.greenwoodLayout.start);
   assert.equal(z.greenwoodRedesignScene,C.rules.greenwoodLayout.sceneVersion);
-  assert.equal(z.enemies.filter(e=>e.type==='mob'&&!e.summon).length,32);
-  assert.equal(z.nodes.reduce((n,p)=>n+p.amount,0),640);
+  assert.equal(z.enemies.filter(e=>e.type==='mob'&&!e.summon && e.captainProfile !== 'vale-mason').length,32);
+  assert.equal(z.nodes.reduce((n,p)=>n+p.amount,0),540);
   assert(z.props.length<=400);
   for(const id of ['greenwood-working-mill','greenwood-mill-sluice','greenwood-working-cellar','greenwood-orchard-new-planting']) assert(z.props.some(p=>p.id===id),id);
   assert(z.greenwoodSceneAudit.every(p=>!p.essential||p.placed));

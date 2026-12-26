@@ -229,7 +229,7 @@
   function definitionFor(e, region = 0, rescued = false) {
     if (
       !e ||
-      e.shoreItem || e.watchExit || e.portArt || e.works || e.picket || e.bivouac ||
+      e.lockedOrchard || e.passage || e.shoreItem || e.watchExit || e.portArt || e.works || e.picket || e.bivouac ||
       (e.structure === 'watchpost' && region >= 3) || e.icon === '⛵' ||
       ['stonewall','sleep-roll','lean-to','crown-wall','highland-wall'].includes(e.structure) ||
       e?.highlandsNature ||
@@ -239,6 +239,8 @@
       e?.greenwoodInteriorAsset ||
       e?.miningFacility ||
       e?.treasuryBoss === 'ridge' ||
+      e?.id === 'mason-coach' || e?.id === 'mason-guide' ||
+      e?.captainProfile === 'vale-mason' ||
       e?.captainProfile === 'supply-highlands'
     )
       return null;

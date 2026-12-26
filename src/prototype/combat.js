@@ -205,6 +205,20 @@
         }
         if (!effects.length) delete u.oathHeals;
       }
+      // Follow actual rolling HP, just like High Polish. Healing never removes a layer.
+      masonHardness(e) {
+        const layers = R.roomCaptains['vale-mason'].mohs;
+        const previous = Number.isInteger(e.mohsTier) && layers[e.mohsTier] ? e.mohsTier : 0;
+        let tier = previous;
+        while (tier + 1 < layers.length && e.hp <= e.maxHp * layers[tier + 1].hp + 1e-9) tier++;
+        if (tier > previous) {
+          e.mohsTier = tier;
+          if (e.hpTarget !== 0 && this.enemyVfxEnabled !== false)
+            this.effects.push({ type: 'mohs', source: e.id, zone: this.zoneId,
+              x: e.x, y: e.y, color: layers[tier].color });
+        }
+        return layers[tier].reduction;
+      }
       // Use simulation seconds, including when resting or travelling. A
       // second hit never adds time. Reaching zero owns all death side effects.
       rollHp(u, dt, enemy = false) {
@@ -215,11 +229,10 @@
           return;
         }
         const next = u.hp - u.maxHp * R.balance.hpLossPerSecond * dt;
-        if (next > u.hpTarget + 1e-9) {
-          u.hp = next;
-          return;
-        }
-        u.hp = Math.min(u.hp, u.hpTarget);
+        const rolling = next > u.hpTarget + 1e-9;
+        u.hp = rolling ? next : Math.min(u.hp, u.hpTarget);
+        if (enemy && u.captainProfile === 'vale-mason' && u.hp > 0) this.masonHardness(u);
+        if (rolling) return;
         delete u.hpTarget;
         if (u.hp > 0) return;
         if (u === this.hero && u.class === 'rogue' && !u.rogueEndureUsed) {
@@ -1432,6 +1445,7 @@
           const ratio = Math.max(0, Math.min(1, e.mireLowestHpRatio));
           if (!piercing) amount *= 1 - 0.4 * Math.max(0, Math.min(1, (ratio - 0.5) * 2));
         }
+        if (!piercing && e.captainProfile === 'vale-mason') amount *= 1 - this.masonHardness(e);
         if (!piercing && e.type === 'boss' && e.family === 'crypt')
           amount *=
             R.greenwoodPassives.structuralConsolidation[e.form === 'true' ? 'true' : 'normal'] *

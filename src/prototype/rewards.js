@@ -77,7 +77,7 @@
           }
       }
       payQuest(q, p) {
-        if (!q || !p?.done || p.paid || p.closedByPeace) return false;
+        if (!q || !p?.done || (q.secondary && !p.active) || p.paid || p.closedByPeace) return false;
         p.paid = true;
         p.active = false;
         // Credit only a real once-paid quest; reserve/fallen actors receive none.
@@ -92,7 +92,8 @@
           // The paid flag already persists in v4 saves: no second narrative flag or replay.
           const index = Number(q.id.slice('quest-'.length));
           const payoff = Number.isInteger(index) ? Narration[index] : null;
-          if (payoff && (payoff.kind === 'narration' || payoff.kind === 'milestone'))
+          if (payoff?.kind === 'milestone') this.notice(R.questFollowups.milestone[0], 5.5, '', 'milestone');
+          else if (payoff && !R.questCards[q.id] && !R.questFollowups[q.target])
             this.notice(
               payoff.text,
               payoff.kind === 'milestone' ? 5.5 : 6.8,
@@ -113,7 +114,7 @@
           const index = Number(q.id.slice('quest-'.length)),
             payoff = Narration[index];
           return this.s.quests[q.id]?.paid && payoff
-            ? [{ text: payoff.text, region: q.region, kind: payoff.kind }]
+            ? [{ text: payoff.kind === 'milestone' ? R.questFollowups.milestone[0] : payoff.text, region: q.region, kind: payoff.kind }]
             : [];
         });
         for (const [zone, text] of Object.entries(R.dungeonLore || {})) {

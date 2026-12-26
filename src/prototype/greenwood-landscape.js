@@ -398,8 +398,27 @@
     return cfg;
   }
   function install(C, { D, R }) {
+    // Reconcile once per materialized zone, after the four camp defenders
+    // have been assigned. Historical kills and queued elites keep their identity.
+    const wagonRosters = new WeakSet();
     class Landscape {
-      greenwoodCompoundFinish(z) { return relocateGardenerHamlet(this, relocateCompounds(this,z)); }
+      greenwoodCompoundFinish(z) {
+        z = relocateGardenerHamlet(this, relocateCompounds(this, z));
+        if (z.id !== 'vale' || wagonRosters.has(z)) return z;
+        const [species, name, icon] = D.species[0].find(([id]) => id === 'skeleton');
+        for (const e of z.enemies) {
+          if (e.pack !== 'vale-pack-6' && e.pack !== 'vale-pack-10') continue;
+          if (e.type !== 'mob' || e.form !== 'normal' || e.species !== 'goblin' ||
+              e.summon || e.guard || e.captain || e.neutral) continue;
+          Object.assign(e, { species, name, icon });
+          if (e.ranged) {
+            Object.assign(e, R.rangedProfiles.skeleton);
+            e.name += ' ' + e.variant;
+          }
+        }
+        wagonRosters.add(z);
+        return z;
+      }
       // A one-time exterior-only correction for fresh Vale and saved scene-5
       // campaigns. Repositions the existing dungeon entrance and construction
       // props without regenerating terrain, bosses, player camps or paid state.

@@ -28,6 +28,7 @@
   const keeperOffices = {
     'supply-crown':
       "Cindermaw's devoted disciple administers crops, livestock, meat, dairy, poultry, fisheries and their distribution across all five Crown provinces. He co-manages the whole Treasury with the Interior ministry and guards its Inner Vault. Ridge Tyrant oversees coin and accounts. I keep the records. The Lantern Wraiths have grown fond of Dreadmaw, and he returns their affection.",
+    'vale-mason': "I met the Lifebinder’s pupil by the merchant wagon. I asked him how many emeralds he had in that crate. He looked offended. “Malachite,” he said. “Do you have any idea what that would have cost?” I made the mistake of asking him how much the malachite had cost.",
     'supply-vale':
       "Scornfang is Thornfang's Goblin disciple and Greenwood's Superintendent of Reclamation. He oversees decommissioning, remediation, salvage and relocation for the estate works. His authority belongs to that local office. The materials he recovers find their way into the estate's construction accounts. His Treasury is his reclamation office and private household, with receiving, cataloguing, equipment and guarded stores.",
     'supply-highlands':
@@ -342,6 +343,7 @@
           's. With living field companions, at least two distinct attackers must contribute.',
       },
       captainPassives = {
+        'vale-mason': 'Mohs Hardness. Malachite gives him 4% protection. At 75%, 50% and 25% HP he adds quartz, corundum and diamond, bringing it to 11%, 20% and 30%. He keeps all three even if healed, until the fight resets. Piercing attacks bypass the protection.',
         'supply-vale':
           'Prolonged Exposure: regular Dizzy +' +
           pc(g.prolongedExposure.normal - 1) +
@@ -797,6 +799,7 @@
       topics: [
         ['Cindermaw — Interior and Welfare', keeperHistories.cindermaw],
         ['Dreadmaw — Agriculture', keeperOffices['supply-crown']],
+        ['Lifebuilder — Merchant wagon', keeperOffices['vale-mason']],
         ['Scornfang — Reclamation', keeperOffices['supply-vale']],
         ['Ridge Tyrant — Master of Coin', keeperHistories.ridge],
         ['Crag Tyrant — Treasury captain', keeperOffices['supply-highlands']],
@@ -1266,6 +1269,8 @@
     'A Ranger’s care': 'Los cuidados de un explorador',
     'Cindermaw — Interior and Welfare': 'Cindermaw — Interior y Bienestar',
     'Dreadmaw — Agriculture': 'Dreadmaw — Agricultura',
+    'Lifebuilder — Merchant wagon': 'Lifebuilder — Carreta de mercaderes',
+    "I met the Lifebinder’s pupil by the merchant wagon. I asked him how many emeralds he had in that crate. He looked offended. “Malachite,” he said. “Do you have any idea what that would have cost?” I made the mistake of asking him how much the malachite had cost.": "Me encontré al discípulo del Lifebinder junto a la carreta. Le pregunté cuántas esmeraldas llevaba en aquella caja. Se ofendió. «Malaquita. ¿Tú tienes idea de lo que habría costado eso?». Cometí el error de preguntarle cuánto había costado la malaquita.",
     'Scornfang — Reclamation': 'Scornfang — Recuperación',
     'Ridge Tyrant — Master of Coin': 'Ridge Tyrant — Maestro de la Moneda',
     'Crag Tyrant — Treasury captain': 'Crag Tyrant — capitán del Tesoro',
@@ -2122,6 +2127,8 @@
     ['s cooldown.', ' s de reutilización.'],
     ['Prolonged Exposure: regular Dizzy +', 'Exposición Prolongada: Mareo regular +'],
     [', phase +', ', en fase +'],
+    ['Mohs Hardness. Malachite gives him 4% protection. At 75%, 50% and 25% HP he adds quartz, corundum and diamond, bringing it to 11%, 20% and 30%. He keeps all three even if healed, until the fight resets. Piercing attacks bypass the protection.',
+      'Dureza de Mohs. La malaquita le da un 4% de protección. Al quedarle un 75%, un 50% y un 25% de vida añade cuarzo, corindón y diamante. Así llega al 11%, al 20% y al 30% de protección. Aunque lo curen, conserva lo ganado hasta que se reinicie el combate. Los ataques perforantes ignoran esta protección.'],
     ['Strain Hardening: ', 'Endurecimiento por Esfuerzo: '],
     [' mitigation per damaging hit, up to ', ' de mitigación por impacto dañino, hasta '],
     [', refreshed for ', ', renovada durante '],

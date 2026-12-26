@@ -12,26 +12,26 @@ const root = path.resolve(__dirname, '..');
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'azeroth-preparation-'));
   try {
     const catalog = pipeline.catalog();
-    assert.equal(catalog.length, 297);
+    assert.equal(catalog.length, 298);
     assert.equal(catalog.filter((item) => item.status === 'generate').length, 280);
-    assert.equal(catalog.filter((item) => item.status === 'procedural').length, 17);
+    assert.equal(catalog.filter((item) => item.status === 'procedural').length, 18);
     const sourceText = fs.readFileSync(
       path.join(root, 'docs/GRAPHICS_CANON_SPRITE_PROMPTS.md'),
       'utf8',
     );
     const extended =
-      sourceText.replace('"entries":297,"generate":280', '"entries":298,"generate":281') +
-      '\n### 298 — Reviewed future asset\n\n**Canonical cues:** Current exact source.\n\n**Image-generation prompt:**\n\n> One asset.\n';
+      sourceText.replace('"entries":298,"generate":280', '"entries":299,"generate":281') +
+      '\n### 299 — Reviewed future asset\n\n**Canonical cues:** Current exact source.\n\n**Image-generation prompt:**\n\n> One asset.\n';
     assert.equal(
       pipeline.parseCatalog(extended).length,
-      298,
+      299,
       'reviewed additions are not blocked by a historic fixed count',
     );
     assert.throws(
       () =>
         pipeline.parseCatalog(
           sourceText +
-            '\n### 298 — Unreconciled asset\n\n**Image-generation prompt:**\n\n> One asset.\n',
+            '\n### 299 — Unreconciled asset\n\n**Image-generation prompt:**\n\n> One asset.\n',
         ),
       /totals changed/,
       'unreviewed count changes still reject',
@@ -398,8 +398,8 @@ const root = path.resolve(__dirname, '..');
     );
     fs.writeFileSync(
       path.join(checkout, 'docs/GRAPHICS_CANON_SPRITE_PROMPTS.md'),
-      originalCatalog.replace('"entries":297,"generate":280', '"entries":298,"generate":281') +
-        '\n### 298 — Future object\n\n**Image-generation prompt:**\n\n> One object.\n',
+      originalCatalog.replace('"entries":298,"generate":280', '"entries":299,"generate":281') +
+        '\n### 299 — Future object\n\n**Image-generation prompt:**\n\n> One object.\n',
     );
     success('check');
     fs.writeFileSync(path.join(checkout, 'docs/GRAPHICS_CANON_SPRITE_PROMPTS.md'), originalCatalog);

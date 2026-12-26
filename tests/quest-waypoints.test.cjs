@@ -3,9 +3,21 @@ const assert = require('node:assert/strict'),
   C = require('../src/prototype/engine'),
   Menus = require('../src/prototype/menus');
 const g = new C('normal', 'mage', () => 0.9);
+assert.equal(g.questDestination('quest-2'), null);
+for (const id of ['quest-1','quest-2','quest-4']) assert(g.accept(id));
+assert(!g.accept('quest-7'));
+g.enter('march');
+assert(g.accept('quest-7'));
+g.enter('vale');
 let dest = g.questDestination('quest-2');
-assert.equal(dest.family, 'supply-vale');
+assert.equal(dest.mini,'field-thorn');
+for(const enemy of g.zone().enemies.filter(e=>e.mini===dest.mini))enemy.hp=0;
+g.checkMinis();
+assert.equal(g.questDestination('quest-2').family,'supply-vale');
 g.enter('supply-vale');
+dest = g.questDestination('quest-2');
+assert(dest.guard);
+for (const e of g.zone().enemies) e.hp = 0;
 dest = g.questDestination('quest-2');
 assert.equal(dest.kind, 'bundle');
 const first = dest.index;
@@ -59,7 +71,7 @@ for (const board of [true, false]) {
   assert.equal(tracked.dest.family, 'crypt');
   assert.equal(tracked.id, undefined);
   mapped.back();
-  assert(!menu.actions.some((a) => a.label.startsWith('Keeping Trade Open')));
+  assert(!menu.actions.some((a) => a.label.startsWith('A New Pair of Eyes')));
   menu.actions.find((a) => a.label === 'Side Quests').action();
   assert.equal(menu.title, 'Side Quests');
   const row = menu.actions.find((a) =>
@@ -67,6 +79,7 @@ for (const board of [true, false]) {
   );
   assert(row && !row.disabled);
   row.action();
+  menu.actions.find(a=>a.label==='Track quest').action();
   assert.equal(tracked.id, 'quest-4');
 }
 for (const room of C.rules.supplyRooms) {

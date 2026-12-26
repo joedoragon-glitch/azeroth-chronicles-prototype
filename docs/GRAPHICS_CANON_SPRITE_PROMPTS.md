@@ -1,13 +1,13 @@
 # Phase 2A — Canon Sprite Image-Generation Prompt Catalog (AUDITED)
 
-<!-- SPRITE_TOTALS {"entries":297,"generate":280,"alias":0,"procedural":17} -->
+<!-- SPRITE_TOTALS {"entries":298,"generate":280,"alias":0,"procedural":18} -->
 
 > **Current-source reconciliation — 31 October 2026:** Maintained, append-only inventory for **So I Became the Dark Lord's Problem**. All 296 earlier IDs, unused sprites, original master files and retained revisions are protected. The playable fourth hero Rogue/Pícara is added at ID 297. This catalog is **not** a directive to regenerate everything. Use current procedural source, later owner instructions, and the asset-specific approval workflow before future requests. Source checked against `main@07a3e7edef1d` (31 October); current release/device evidence remains in [Development state](DEVELOPMENT_STATE.md).
 
 ## Current game and retained-art reconciliation
 
 - **Playable hero roster:** Paladin (001), Mage (002), Ranger (003), Rogue/Pícara (297). Rogue has normal and crowned procedural artwork with one spherical jingle bell suspended from a crooked staff. She has no registered raster sprite; crowned Rogue remains procedural and is not an additional image job.
-- **Inventory accounting:** 297 stable entries: 280 possible one-at-a-time image prompts, 17 KEEP PROCEDURAL. **GENERATE** denotes a catalogued future candidate, not a command, approved appearance, installed sprite, or gameplay completion requirement. Old numbered entries are retained even when their subject is currently inactive.
+- **Inventory accounting:** 298 stable entries: 280 possible one-at-a-time image prompts, 18 KEEP PROCEDURAL. **GENERATE** denotes a catalogued future candidate, not a command, approved appearance, installed sprite, or gameplay completion requirement. Old numbered entries are retained even when their subject is currently inactive.
 - **Unused art is deliberately preserved.** The sprite manifest and approval registry share 32 active identities. History covers 34, including the [procedural Greenwood cottage](PROCEDURAL_COTTAGE_20261020.md) and the ore sorting bay. Some registered images are not currently selected for display because accepted procedural artwork takes precedence. Do not erase, overwrite, rename, auto-enable or regenerate unused sources, candidate art, idle frames, originals or revision history. Preserve the [held PR #217 art batch](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/217), too. Recovery requires fresh source comparison and owner authorization.
 - **Current world beats historical prompts.** Greenwood Vale, structures/interiors, hero classes and art selections have evolved since the original catalog. Before generating, compare the actual `src/prototype/visuals.js` output, current authored world, [Rogue current visual contract](ROGUE_BARD_STATIC_VISUAL_DESIGN_20261026.md), [Greenwood creative decisions](GREENWOOD_VALE_OWNER_ART_DIRECTION_DECISIONS_20261028.md), existing registration and original master. Never revive a retired visual merely because a catalog entry exists.
 - **Official naming:** Copy-ready prompts use **So I Became the Dark Lord's Problem** where a name is needed; isolated sprites explicitly have no printed text. Historical filename/provenance identifiers are not title instructions. The pipeline normalizes *only* this naming replacement for prior catalog source hashes, protecting immutable old approvals while keeping design/appearance drift checks active.
@@ -2685,3 +2685,11 @@ These entries were reconciled from current production code and authored placemen
 **Runtime sprite key:** `hero:rogue`
 
 **Current gallery:** `npm run sprite:rogue-gallery` renders the actual current source at 1× and 6× for both appearances. The old 37-card gallery remains a historical baseline. See [approved visual contract](ROGUE_BARD_STATIC_VISUAL_DESIGN_20261026.md).
+
+### 298 — Lifebuilder
+
+KEEP PROCEDURAL — DO NOT GENERATE A SPRITE
+
+**Runtime sprite key:** `enemy:skeleton:captain`
+
+**Canonical cues:** Greenwood field captain by the merchant wagon. His loupe and hammer show his craft. Avoid posing him choosing merchandise ahead of his crew. Share the workers’ limbs and bone palette. Give the Lifebuilder a wider angular jaw, broad grin, violet jewel opposite the loupe, full leather bib and one hand on his hip. A low purple bicorne and knotted neckerchief recall the Lifebinder. Leave the arms free, with no cape. Keep the leather apron, gold-rimmed loupe and steel mason’s hammer with malachite inlay.

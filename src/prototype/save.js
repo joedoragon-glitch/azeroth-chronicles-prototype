@@ -74,7 +74,7 @@
   fightStart forcedRole form frenzy frozen gold guard guardianBalanceVersion healCd heroParticipated
   hp hpRollLeftAt hpTarget hybrid hybridSelfHealCd icon id immune inspectionIndex
   inspectionValidatedIndex inspectionWait lastAttackIndex lastCaptainAttack level maxHp
-  meleeBalanceVersion meleeBasicRange mercyProvoked mini miniRewardVersion mountedCrownRider name
+  meleeBalanceVersion meleeBasicRange mohsTier mercyProvoked mini miniRewardVersion mountedCrownRider name
   neutral nightBalanceVersion nightOnly noProgress open owner pack phase projectileSlow
   projectileStyle quotaOvertime ranged rangedBalanceVersion reinforcement rematchTier respawn
   returning ringleaderHealthVersion rogueEmergencyReinforcement roomCaptain roomCaptainVersion
@@ -145,7 +145,7 @@
   greenwoodDepartureClearanceVersion greenwoodEstateFacadeVersion greenwoodFreightDepotVersion
   greenwoodFrontageRoadVersion greenwoodFrontageVersion greenwoodGardenerHamletRevision
   greenwoodHomesteadPresentationVersion greenwoodHomesteadVersion greenwoodInteriorVersion
-  greenwoodMigrationUnresolved greenwoodOwnerCompoundVersion greenwoodOwnerHomesteadLayoutVersion
+  greenwoodOwnerCompoundVersion greenwoodOwnerHomesteadLayoutVersion
   greenwoodRedesignScene greenwoodRefinementVersion greenwoodRoadBridgeVersion
   greenwoodRollbackVersion greenwoodSceneVersion greenwoodSourceVersion greenwoodTrailTextVersion
   greenwoodTreasuryYardLayoutVersion greenwoodWatermillVersion guardRewardsVersion
@@ -157,13 +157,14 @@
   minisVersion mirejawFloorVersion narrativeSceneVersion nightSpawned outdoorOccupationVersion
   ownerOccupiedEnvironmentVersion placesVersion rangedBalanceVersion recoveryAndHeatVersion
   reedportRefugeSpacingVersion reedportStandVersion regimeHeraldryVersion regionalHandoffVersion
-  regionalStreetRollbackVersion regionalWorks resourceDepositsVersion resourceMiniRetiredVersion
+  lateTributeVersion marchTributeVersion regionalStreetRollbackVersion regionalWorks resourceDepositsVersion resourceMiniRetiredVersion
   roadJunctionVersion roadLampVersion roadVersion roadsideLanternVersion room roostCourtVersion
   settlementLayoutVersion sideDungeon sideDungeonVersion sideEntranceVersion streetClearanceVersion
   strongholdCourtyardSpacingVersion supplierPositionVersion supplyRoomVersion
   townVisualClearanceVersion travelSafetyVersion treasury treasuryEntryVersion treasuryVersion
   tributeFortPlacementVersion watchhouseInteriorVersion watchhousePondVersion worldLifeVersion`,
     {
+      greenwoodMigrationUnresolved: values,
       props: list(prop),
       enemies: list(enemy),
       npcs: list(npc),
@@ -351,7 +352,7 @@
         id: node.id,
         ...(u.order.cautious === true ? { cautious: true } : {}),
         ...(u.order.scouting === true &&
-        s.zone === 'highlands' &&
+        R.physicalScouting.includes(s.zone) &&
         node.hidden &&
         node.concealedTribute
           ? { scouting: true }
@@ -478,6 +479,10 @@
               // enemies keep the established encounter reset contract.
               if (e.hpTarget == null) {
                 e.hp = e.maxHp;
+                if (e.captainProfile === 'vale-mason') {
+                  delete e.mohsTier;
+                  e.captainPhase = false;
+                }
                 e.heroParticipated = false;
               }
               e.mercyProvoked = false;
@@ -1192,9 +1197,15 @@
             if (e.hp > e.maxHp || !e.home) throw Error('Invalid enemy health');
             if (e.surrendered !== undefined &&
                 (e.surrendered !== true || !e.neutral || e.hp <= 0 || !e.deathPaid ||
-                 e.type !== 'mob' || e.summon || e.guard || e.captain ||
-                 e.roomCaptain || e.fieldCaptain || e.aggro || e.returning))
+                 e.type !== 'mob' || e.summon || e.guard || e.roomCaptain || e.aggro || e.returning ||
+                 ((e.captain || e.fieldCaptain) && !(z.id === 'vale' && e.captain && e.fieldCaptain &&
+                   e.captainProfile === 'vale-mason' && s.discovered['vale:mason-spared'] &&
+                   !e.pack && !e.developerSummon))))
               throw Error('Invalid surrendered enemy');
+            if (e.surrendered) {
+              delete e.hpTarget;
+              delete e.hpRollLeftAt;
+            }
             if (
               s.phase === 'peace' &&
               (!e.neutral || e.summon || e.guard || e.family === 'darklord')
@@ -1830,7 +1841,7 @@
               n.amount > 0 &&
               (!n.hidden ||
                 s.discovered[s.zone + ':tribute:' + n.tributeId] ||
-                (s.zone === 'highlands' &&
+                (R.physicalScouting.includes(s.zone) &&
                   n.concealedTribute &&
                   s.party.some((u) => u.order?.id === n.id && u.order.scouting === true))),
           )
@@ -1842,6 +1853,41 @@
         const s = Campaign.validate(data),
           c = new Campaign(s.mode, s.hero.class, random, { deferZone: true });
         c.s = s;
+        // Previous versions marked every notice active. Retain all progress
+        // and paid/closed outcomes, but require an explicit choice for open work.
+        if (!s.discovered['quests:manual-side']) {
+          for (const q of c.questDefs()) {
+            const p = s.quests[q.id];
+            if (q.secondary && p && !p.paid && !p.done && !p.closedByPeace) p.active = false;
+          }
+          s.discovered['quests:manual-side'] = true;
+        }
+        // Only a complete, untouched pre-redistribution set can be repriced.
+        // Never refill a depleted site or take value out of existing cargo.
+        const formerTribute = {
+          frontier: { 'convoy-tribute': 220, 'ravine-toll': 150, 'forest-levy': 150, 'overlook-cache': 120 },
+          crown: { 'siege-war-chest': 220, 'crystal-shipment': 180, 'barracks-payroll': 140, 'southern-levy': 100 },
+          vale: { 'orchard-stores': 170, 'woodland-cache': 180, 'pond-strongbox': 150, 'bridge-toll': 140 },
+          highlands: { 'ore-shipment': 220, 'stone-toll': 160, 'timber-toll': 130, 'ogre-cache': 130 },
+          march: { 'wagon-levy': 200, 'causeway-toll': 150, 'watchhouse-cache': 160, 'lantern-cache': 130 },
+        };
+        for (const [region, previous] of Object.entries(formerTribute)) {
+          const nodes = s.zones[region]?.nodes, plans = R.tributePlans[region];
+          if (!nodes) continue;
+          const byId = new Map(nodes.map(n => [n.tributeId, n]));
+          if (nodes.length === plans.length && !s.gathered?.[region] &&
+              plans.every(p => byId.get(p.id)?.amount === previous[p.id])) {
+            for (const p of plans) byId.get(p.id).amount = p.amount;
+          } else if (region === 'highlands' &&
+                     s.zones.highlands.highlandsTributeVersion !== R.highlandsTribute.version) {
+            // The old layout infers discoveries from depletion. Compare preserved
+            // balances against their original capacities, even on a later visit.
+            for (const p of plans) {
+              const n = byId.get(p.id);
+              if (n?.tribute) n.legacyCapacity = previous[p.id];
+            }
+          }
+        }
         c.clearEncounterUnits();
         c.hero.potions = { health: 0, mana: 0, greater_health: 0, greater_mana: 0 };
         delete c.hero.legacyPotions;

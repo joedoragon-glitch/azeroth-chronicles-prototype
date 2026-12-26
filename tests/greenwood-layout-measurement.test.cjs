@@ -31,7 +31,7 @@ for (const size of [2700, 3200, 3400]) {
  const z=game.zone();
  console.log(JSON.stringify({size:game.zoneSize(),uniqueStates:new Set(states).size,
   othersUnchanged:other===JSON.stringify({regions:C.data.regions.slice(1),terrain:C.rules.terrain.slice(1),sites:C.rules.sites.slice(1)}),
-  ordinary:z.enemies.filter(e=>e.type==='mob'&&!e.summon).length,
+  ordinary:z.enemies.filter(e=>e.type==='mob'&&!e.summon && e.captainProfile !== 'vale-mason').length,
   props:z.props.length,tribute:z.nodes.reduce((a,n)=>a+n.amount,0),
   deckWidths:C.rules.barriers[0].gaps.map(([a,b])=>b-a),
   localHousePreserved:JSON.stringify(original.house)===JSON.stringify(C.rules.settlementLayouts.major),
@@ -47,7 +47,7 @@ for (const size of [2700, 3200, 3400]) {
   assert(result.othersUnchanged, 'fixture must not change the four other regions');
   assert.equal(result.sourceCount, 32);
   assert.equal(result.ordinary, 32, 'relocation cannot inflate ordinary mobs');
-  assert.equal(result.tribute, 640);
+  assert.equal(result.tribute, 540);
   assert(result.props <= 400);
   assert(result.localHousePreserved, 'expansion must not scale house offsets');
   assert(

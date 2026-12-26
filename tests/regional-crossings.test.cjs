@@ -33,7 +33,16 @@ for (const [i, r] of C.data.regions.entries()) {
       ),
       r.id,
     );
-  if (i < 4) departure = render(z.npcs.find((n) => n.id === 'outbound'));
+  if (i < 4) {
+    const outbound = z.npcs.find(n => n.id === 'outbound');
+    departure = render(outbound);
+    if (i === 0) {
+      // Only the Greenwood departure displays the merchant's cloth.
+      const carriage = render({ ...outbound, id: 'return' });
+      assert(!carriage.equals(departure));
+      departure = carriage;
+    }
+  }
   if (r.id === 'highlands') {
     const landing = z.props.filter((p) => p.id?.startsWith('appalachian-shore-'));
     assert(landing.some((p) => p.structure === 'rope-coil'));

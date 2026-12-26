@@ -156,6 +156,10 @@
     'Veyra’s private quarters': 'Aposentos privados de Veyra',
     'Purchased preserves': 'Conservas compradas',
     'Working signal station': 'Estación de señales en servicio',
+    ...Campaign.rules.masonSpanish,
+    'Lifebuilder’s carriage': 'Carruaje del Lifebuilder',
+    'Lantern Shore Quest board': 'Tablón de misiones de Lantern Shore',
+    'Lifebuilder uses High Polish.': 'El Lifebuilder usa Pulido a espejo.',
     'Scornfang memoranda': 'Memorandos de Scornfang',
     'Critically wounded companions are keeping their distance.':
       'Los compañeros con heridas críticas están manteniendo la distancia.',
@@ -422,10 +426,6 @@
     FREE: 'GRATIS',
     crowns: 'coronas',
     LEVEL: 'NIVEL',
-    'All local quests are already ACTIVE. Rewards are automatically delivered as soon as their objectives are completed.':
-      'Todas las misiones locales están activas. Las recompensas se entregan al cumplir los objetivos.',
-    'All quests begin active automatically. Rewards are delivered immediately on completion; no return trip is required.':
-      'Todas las misiones se activan automáticamente. Recibes las recompensas al completarlas; no hace falta regresar.',
     'Backups, reports and run management.': 'Copias de seguridad, informes y gestión de partidas.',
     'Unlocked by the peaceful ending': 'Se desbloquea con el final pacífico',
     'Tap / charged effects and cooldowns': 'Efectos normales y cargados; tiempos de recuperación',
@@ -517,8 +517,8 @@
       'Derrota a 5 enemigos al aire libre en Greenwood Vale.',
     ],
     [
-      'Stolen Stores',
-      'Suministros robados',
+      'First in Line',
+      'Los primeros de la cola',
       "Recover 2 caches from Scornfang's Treasury",
       'Recupera 2 escondites del tesoro de Scornfang.',
     ],
@@ -694,6 +694,24 @@
     spanishText[englishTitle] = spanishTitle;
     spanishText[englishObjective] = spanishObjective;
   }
+  for (const card of Object.values(Campaign.rules.questCards)) {
+    spanishText[card.title[0]] = card.title[1];
+    spanishText[card.goal[0]] = card.goal[1];
+  }
+  const milestoneText = Campaign.rules.questFollowups.milestone;
+  spanishText[milestoneText[0]] = milestoneText[1];
+  for (const pair of Object.values(Campaign.rules.estateLabels)) spanishText[pair[0]] = pair[1];
+  Object.assign(spanishText, {
+    'Reedport fish and paper for the Keeper’s Archive travel along this Crown-maintained causeway.': 'Por esta calzada que mantiene la Corona pasan el pescado de Reedport y el papel para el Archivo del Guardián.',
+    'Goblin roadside camp': 'Campamento goblin',
+    'Merchant wagon to Flooded Marches': 'Carreta de mercaderes a Flooded Marches',
+    'Mill bridge': 'Puente del molino',
+    'Mill pond': 'Estanque del molino',
+    'Orchard expansion': 'Ampliación del huerto',
+    'Organize searches from a completed Barracks.': 'Organiza las búsquedas desde un cuartel terminado.',
+    "Thornfang's Homestead": 'Casa de Thornfang',
+    'explore naturally': 'explora a tu ritmo',
+  });
   spanishText['A Place to Recover'] = 'Un lugar para recuperarse';
   Object.assign(spanishText, {
     'Your First Company': 'Tu primera compañía',
@@ -878,6 +896,16 @@
     'Millhaven Captain': 'Capitán de Millhaven',
     'Millhaven Quest board': 'Tablón de misiones de Millhaven',
     'Old Orchard Cellars': 'Antiguas bodegas del huerto',
+    'Under the river to the Forest Crypt': 'Por debajo del río hasta la Cripta del Bosque',
+    'Under the river to the Old Orchard Cellars': 'Por debajo del río hasta las antiguas bodegas del huerto',
+    'Wooden door': 'Puerta de madera',
+    'Repaired masonry': 'Muro reparado',
+    'Orchard accounts': 'Cuentas del huerto',
+    'A folded letter': 'Una carta doblada',
+    'A note from Dreadmaw': 'Una nota de Dreadmaw',
+    'Plans for the winter residence': 'Planos de la residencia de invierno',
+    'Scornfang’s ledger': 'Libro de registro de Scornfang',
+    'Hit the door': 'Darle un golpe a la puerta',
     'The Art of Misdirection': 'El arte del engaño',
     'Use Basic attack to Charm an eligible wild monster.': 'Usa Ataque básico para encantar a un monstruo salvaje apto.',
     'Visit Millhaven Supplies.': 'Visita el puesto de suministros de Millhaven.',
@@ -1997,6 +2025,12 @@
       );
     if (/^LEVEL \d+$/.test(piece)) return piece.replace('LEVEL ', 'NIVEL ');
     if (piece === 'Training point available') return 'Punto de entrenamiento disponible';
+    const searchParty = /^Search party sent toward (.+?)\./.exec(piece);
+    if (searchParty) return 'Grupo de búsqueda en camino a ' + tr(searchParty[1]) +
+      '. Escolta a tus compañeros hasta que encuentren el tributo.';
+    const foundTribute = /^Scouts located Dark Lord Tribute at (.+?)\./.exec(piece);
+    if (foundTribute && ['Mill pond', 'Mill bridge'].includes(foundTribute[1]))
+      return 'Tus compañeros encontraron el tributo del Dark Lord en ' + tr(foundTribute[1]) + '.';
     if (/^Search /.test(piece)) return piece.replace('Search ', 'Investigar ');
     if (/^(Learn|Train) /.test(piece) && !spanishText[piece]) {
       const name = piece.slice(6);
@@ -2854,6 +2888,8 @@
     PrototypeSprites: typeof PrototypeSprites === 'undefined' ? null : PrototypeSprites,
     PrototypeMaterials: typeof PrototypeMaterials === 'undefined' ? null : PrototypeMaterials,
     // Read the current presentation language at paint time, not at event receipt.
+    passageLabel: n => n.passage === 'crypt'
+      ? (language === 'es' ? 'Cripta del Bosque' : 'Forest Crypt') : tr('Old Orchard Cellars'),
     getBlockLabel: () => (language === 'es' ? '¡Bloqueado!' : 'Blocked!'),
   };
   const renderer = PrototypeRenderer.create({ ...rendererSetup, canvas: viewport, ctx });
@@ -3362,6 +3398,8 @@
     translate: tr,
     isPhone: () => platform.mode === 'phone',
     onSpecialistIntroduction: () => save(),
+    onQuestAccepted: () => save(),
+    onRefugeRest: () => { save(); updateHUD(); },
     Campaign,
     D,
     action,
@@ -4585,6 +4623,7 @@
     document.body.classList.add('menu-open');
     syncJoystickPresentation();
     $('modal').hidden = false;
+    $('modal').classList.toggle('handwritten', !!options.handwritten);
     $('modal-title').textContent = translateMenu(title);
     const descriptionHost = $('modal-description');
     const archiveReading = menu.view === 'archive-reading';
@@ -4949,6 +4988,7 @@
           details(b, a);
         }
         b.disabled = a.disabled === true;
+        b.classList.toggle('handwritten', !!a.handwritten);
         b.classList.toggle('tutorial-highlight', !!a.tutorialHighlight);
         b.onclick = () => {
           audio.unlock().then(() => audio.interfaceSound('confirm'));
@@ -8503,13 +8543,14 @@
     titleImportNotice = imported;
     showTitleScreen();
   }
+  const regionalReadingProps = new WeakMap();
   function nearestNPC() {
     const zone = game.zone();
     const homestead =
       zone.id === 'vale'
         ? zone.props.find((prop) => prop.id === 'greenwood-thorn-homestead-lodge')
         : null;
-    return [
+    const nearby = [
       ...(homestead
         ? [{ ...homestead, kind: 'thorn-homestead', name: "Thornfang's Homestead" }]
         : []),
@@ -8519,6 +8560,31 @@
     ]
       .filter((n) => game.interactionDistance(n) < 115)
       .sort((a, b) => game.interactionDistance(a) - game.interactionDistance(b))[0];
+    // Leave rest, gathering, combat clues and all primary interactions untouched.
+    if (!nearby && zone.id === 'march') {
+      if (!regionalReadingProps.has(zone.props))
+        regionalReadingProps.set(zone.props, zone.props.filter(p =>
+          (p.regionalDistrict === 'camp-work' && p.structure === 'fish-rack') ||
+          (p.regionalDistrict === 'archive-relief' && p.structure === 'drying-rack')));
+      const prop = regionalReadingProps.get(zone.props).find(p => game.interactionDistance(p) < 105);
+      if (prop) return { ...prop, kind: 'site-reading', id: prop.regionalDistrict,
+        name: Campaign.rules.marchReadings[prop.regionalDistrict].title[language === 'es' ? 1 : 0] };
+    }
+    if (!nearby && zone.id === 'frontier') {
+      if (!regionalReadingProps.has(zone.props))
+        regionalReadingProps.set(zone.props, zone.props.filter(p =>
+          p.regionalDistrict === 'burned-hamlet-home' && p.structure === 'garden'));
+      const garden = regionalReadingProps.get(zone.props).find(p => game.interactionDistance(p) < 105);
+      if (garden) return { ...garden, kind:'site-reading', id:'minor', name:zone.npcs.find(n=>n.id==='minor').name };
+    }
+    if (nearby || zone.id !== 'vale') return nearby;
+    // The stand is off the road. Reading there does not grant bridge credit.
+    const stand = Campaign.rules.millBridgeDisplay;
+    if (game.interactionDistance(stand) < 85)
+      return { ...stand, id: 'bridge-north', kind: 'estate-reading', name: 'Mill bridge' };
+    const garden = game.estateApproaches().find(p => p.id === 'gardens');
+    if (garden && game.interactionDistance(garden) < 105)
+      return { ...garden, kind:'estate-reading' };
   }
   function appointmentMenu(n, group = null) {
     if (
@@ -8611,14 +8677,171 @@
       interact(npc);
     }
   }
+  // Each object can be read first and revisited. No Board objective or automatic toast.
+  const orchardReadings = {
+    masonry: [
+      'The mortar here is much newer. When part of this wall came down, the men working on the cellars found a way into the Forest Crypt. Everybody in Greenwood knew where the Crypt was. Quite a few of them had relatives there.',
+      'La mezcla de esta parte del muro es mucho más reciente. Cuando se vino abajo, los que arreglaban las bodegas descubrieron por dónde se podía llegar a la Cripta del Bosque. En Greenwood todo el mundo sabía dónde quedaba la cripta. Muchos tenían familia allí.',
+    ],
+    accounts: [
+      '“I explained to the lady that the smell came from the hole in the wall and that there was absolutely nothing wrong with the fruit. She seemed satisfied with the explanation. Then a bat flew out.”\n\nUnder sales, somebody has drawn a line.',
+      '«Le expliqué a la señora que el mal olor salía del hueco de la pared y que la fruta estaba en perfectas condiciones. La señora quedó conforme con la explicación. En eso salió un murciélago».\n\nEn la casilla de las ventas hay una raya.',
+    ],
+    relief: [
+      'The goblins have folded a letter from the Ministry of Agriculture to steady one of the legs of the table. The growers had asked Dreadmaw what they were supposed to live on if nobody would buy their fruit. He approved financial assistance and arranged for a new orchard. You put the letter back. The table wobbles.',
+      'Los goblins doblaron una carta del Ministerio de Agricultura para calzar una pata de la mesa. Los agricultores le habían preguntado a Dreadmaw de qué iban a vivir si nadie les compraba la fruta. Les concedió una ayuda económica y se ocupó de que se hiciera un huerto nuevo. Vuelves a poner la carta en su sitio. La mesa cojea.',
+    ],
+    proposal: [
+      '“The people of Greenwood came to see me about the fruit. We’ve taken care of that. I wanted to ask you something else. Have you ever been to Greenwood in winter? I think you’d like it here.”\n\nDreadmaw enclosed a plan of the old property.',
+      '«Los de Greenwood vinieron a verme por el asunto de la fruta. Eso ya lo resolvimos. Quería preguntarte otra cosa. ¿Tú has estado en Greenwood en invierno? Me parece que esto te va a gustar».\n\nDreadmaw adjuntó un plano de la propiedad.',
+    ],
+    plans: [
+      'Dreadmaw suggested that the Dark Lord spend the winter in Greenwood. It was the Dark Lord who decided to move into the cemetery.\n\nThe Lifebinder’s plans show what he could make of the rooms below ground. There’s a good deal more house above them. Thornfang is in charge of security.',
+      'Dreadmaw le sugirió al Dark Lord que pasara el invierno en Greenwood. Lo de mudarse para el cementerio se le ocurrió al Dark Lord.\n\nEn los planos del Lifebinder se ve el uso que pensaba darle a cada local de la cripta. Encima va otra buena parte de la casa. De la seguridad se ocupa Thornfang.',
+    ],
+    ledger: [
+      'Scornfang kept a record of where each of the dead had been buried and where his goblins took them. His goblins moved into the fruit cellars to be close to work. The Lifebinder brought his own skeletons to work on the house.\n\nThat distinction seems to have been of some importance to the families in Millhaven.',
+      'Scornfang anotó dónde estaba enterrado cada difunto y adónde lo trasladaron sus goblins. Los goblins se instalaron en las bodegas para estar cerca del trabajo. Los esqueletos que trabajaban en la casa los trajo el Lifebinder.\n\nPor lo visto, a los familiares de los difuntos en Millhaven les interesaba mucho que se aclarara ese particular.',
+    ],
+  };
+  function orchardDoorMenu() {
+    const es = language === 'es';
+    const back = () => action('Back', closeMenu);
+    openMenu('Wooden door', es
+      ? 'Está cerrada con llave. Ahora tendrás que averiguar quién tiene la llave, dónde vive…\n\nUn momento. La puerta es de madera.'
+      : 'It’s locked. Now you’ll have to find out who has the key, where they live…\n\nWait a minute. The door is made of wood.',
+      [action('Hit the door', () => {
+        if (!game.breakOrchardDoor()) {
+          openMenu('Wooden door', es
+            ? 'La puerta sigue en su sitio. A lo mejor te conviene entrenar un poco más.'
+            : 'The door is still there. A little more training might help.', [back()]);
+          return;
+        }
+        closeMenu();
+        save();
+      }), back()]);
+  }
+  function masonConversation(insist = false) {
+    const es = language === 'es', flags = game.s.discovered;
+    const title = 'Lifebuilder';
+    const done = () => { save(); closeMenu(); };
+    if (game.zoneId === 'march') {
+      const leave = () => { flags['march:mason-farewell'] = true; done(); };
+      openMenu(title, es
+        ? 'Ya puedes salir. Nadie te vio.\n\n¿Te gustó el tapizado? El terciopelo lo compré aquí. Los espectros de Lantern Shore tienen unas telas exquisitas. Yo en realidad había venido a comprar unas cortinas.\n\nEso sí, te aconsejo que te vayas antes de que anochezca. Se toman muy en serio su negocio y lo último que quieren es que venga un aventurero a entorpecerles el comercio.\n\nTambién te agradecería que no les dijeras quién te trajo.'
+        : 'You can come out now. Nobody saw you.\n\nDid you like the upholstery? I bought the velvet here. The Lantern Wraiths have some exquisite fabrics. I originally came for the curtains.\n\nYou should leave before nightfall, though. They take their business very seriously, and the last thing they want around here is an adventurer interfering with their trade.\n\nI’d also appreciate it if you didn’t mention who brought you.',
+        [action(es ? 'Gracias por el viaje.' : 'Thanks for the ride.', leave)], leave);
+      return;
+    }
+    if (!game.masonOfferPending()) {
+      openMenu(title, flags['vale:mason-coach']
+        ? (es ? 'El carruaje está junto a la carreta. Cuando quieras.' : 'The carriage is by the wagon. Whenever you’re ready.')
+        : (es ? '¿Tú no te ibas?\n\nAhí tienes la carreta. Aunque vas a tener que esperar a que terminen de vendernos unas cuantas cosas.' : 'I thought you were leaving.\n\nThe wagon’s right there. You’ll have to wait until they finish selling us a few things, though.'),
+        [action(es ? 'Volver' : 'Back', closeMenu)]);
+      return;
+    }
+    const accept = () => {
+      if (!game.answerMason(true)) return closeMenu();
+      save();
+      openMenu(title, es
+        ? 'A Sela la tiene Mirejaw. A Neri la tienen en el Archivo Sumergido.\n\n¿En esa carreta? Por favor. El mío es el del tapizado de terciopelo. Te llevo a Lantern Shore sin que te vean. Cuando quieras.'
+        : 'Mirejaw has Sela. They’re holding Neri in the Sunken Archive.\n\nIn that wagon? Please. Mine’s the one with the velvet upholstery. I’ll get you into Lantern Shore without anyone seeing you. Whenever you’re ready.',
+        [action(es ? 'Nos vemos en el carruaje.' : 'I’ll meet you at the carriage.', closeMenu)]);
+    };
+    const refuse = () => { game.answerMason(false); done(); };
+    const offer = es
+      ? '¡Ya, por favor! ¡Me rindo!\n\n¿Y no pudieras dejar tranquilos a los muchachos? Acabo de pagarles. Deja que por lo menos se compren algo antes de saquearlos.\n\nSé que andas buscando a los especialistas. Los próximos dos están en Flooded Marches. Perdóname la vida y te digo dónde los tienen. Hasta te llevo.'
+      : 'Please, stop! I surrender!\n\nAnd would you mind leaving the boys alone? I just paid them. At least let them buy something before you loot them.\n\nI know you’re looking for the specialists. The next two are in the Flooded Marches. Spare my life and I’ll tell you where they’re being held. I’ll even take you there.';
+    const plea = es
+      ? 'Vamos, que puedo hacerte el viaje mucho más cómodo. Y si te miento, siempre puedes volver.\n\nMíranos. Somos de nivel dos o tres. Con la fuerza que tienes, cada vez que pases por aquí nos puedes moler a palos para sacar oro y experiencia.'
+      : 'Come on. I can make the trip a lot more comfortable. And if I’m lying, you can always come back.\n\nLook at us. Level two, level three. As strong as you are, you could grind us for gold and XP every time you pass through here.';
+    openMenu(title, insist ? plea : offer, [
+      action(es ? 'Está bien. Trato hecho.' : 'All right. Deal.', accept),
+      insist ? action(es ? 'Te dejo vivir. Me voy en la carreta.' : 'You can live. I’ll take the wagon.', refuse)
+        : action(es ? 'No me interesa.' : 'No deal.', () => masonConversation(true)),
+    ]);
+  }
+  // Offer once when safe. Interact can recover either conversation after a dismissal.
+  let masonPromptOwner = null, masonPromptZone = '', masonRetry = 0;
+  function promptMason() {
+    const f = game.s.discovered;
+    if ((game.zoneId !== 'vale' || !f['vale:mason-spared']) &&
+        (game.zoneId !== 'march' || !f['march:mason-arrived'])) return;
+    if (masonPromptOwner === game && masonPromptZone === game.zoneId &&
+        game.s.time < masonRetry) return;
+    if (game.zoneId === 'vale' ? !game.masonOfferPending() : f['march:mason-farewell']) return;
+    if (!activePlay() || sceneTransition || game.hero.hp <= 0 || game.hero.hpTarget === 0) return;
+    masonPromptOwner = game;
+    masonPromptZone = game.zoneId;
+    if (game.refugeThreat()) {
+      masonRetry = game.s.time + 0.5;
+      return;
+    }
+    masonRetry = Infinity;
+    masonConversation();
+  }
   function interact(n = nearestNPC()) {
     if (!n) {
       status('Nothing nearby to interact with.');
       return;
     }
     markNpe('interaction');
-    if (n.kind === 'thorn-homestead') {
-      openMenu(n.name, siteBriefing(n.kind));
+    if (n.kind === 'mason' || (n.id === 'outbound' && game.masonOfferPending()))
+      return masonConversation();
+    if (n.lockedOrchard) return orchardDoorMenu();
+    if (n.orchardRecord) {
+      const text = orchardReadings[n.orchardRecord];
+      if (text && game.interact(n)) {
+        save();
+        openMenu(n.name, text[language === 'es' ? 1 : 0], [action('Back', closeMenu)]);
+      }
+      return;
+    }
+    if (game.zoneId === 'march' && (n.kind === 'site-reading' || n.id === 'night-site')) {
+      const note = Campaign.rules.marchReadings[n.id], es = language === 'es', i = es ? 1 : 0;
+      const lines = [note.body[i]];
+      if (n.id === 'night-site') {
+        if (!game.interact(n)) return;
+        save();
+        const state = game.s.quests['quest-10'];
+        if (state.active && !state.paid && !state.closedByPeace) {
+          if (!game.s.discovered['march:night-site']) lines.push(es ? 'Visita Lantern Shore de noche.' : 'Visit Lantern Shore at night.');
+          if (state.count < 2) lines.push((es ? 'Derrota a los Lantern Wraiths' : 'Defeat Lantern Wraiths') + ' · ' + state.count + '/2');
+        }
+        lines.push(es ? 'De noche, el ferry espera hasta que despejen la salida. De día puedes cruzar.' :
+          'At night the ferry waits until the Wraiths blocking departure are cleared. Daylight opens the crossing again.');
+      }
+      openMenu(note.title[i], lines.join('\n\n'), []);
+      return;
+    }
+    const note = Campaign.rules.regionalNotes[game.zoneId]?.[n.id];
+    if (note && game.hasSiteReading(n.id) && (n.kind === 'landmark' || n.kind === 'site-reading')) {
+      const es = language === 'es', i = Number(es);
+      if (n.kind === 'landmark') {
+        if (!game.interact(n)) return;
+        save();
+      }
+      const guards = game.zone().enemies.filter(e => e.site === n.id && e.hp > 0 && !e.neutral).length;
+      const warning = guards && !game.peace ? (es ? 'Guardias en la zona: ' : 'Local guards: ') + guards + '\n\n' : '';
+      openMenu(Campaign.rules.questCards[note.quest].title[i], warning + note.body[i], []);
+      return;
+    }
+    const reading = game.zoneId === 'vale' && Campaign.rules.greenwoodReadings[
+      n.kind === 'thorn-homestead' ? 'homestead' : n.id
+    ];
+    if (reading && ['landmark', 'estate-reading', 'thorn-homestead'].includes(n.kind)) {
+      const es = language === 'es';
+      if (n.kind === 'landmark') {
+        if (!game.interact(n)) return;
+        save();
+      }
+      const text = reading.body[es ? 1 : 0];
+      const title = n.id === 'bridge-north' ? (es ? 'Piedras a juego' : 'Matched stones') : n.name;
+      const guards = game.zone().enemies.filter(e => e.site === n.id && e.hp > 0 && !e.neutral).length;
+      const warning = guards && !game.peace ? (es ? 'Guardias en la zona: ' : 'Local guards: ') + guards + '\n\n' : '';
+      const details = n.id === 'bridge-north'
+        ? [action(es ? 'Sobre el puente' : 'About the bridge', () => openMenu(n.name, es ? 'Los carros de los goblins y las cuadrillas de esqueletos cruzan por aquí. El encargado del camino acepta coronas acuñadas en Ironroot para pagar la madera y las reparaciones.' : Campaign.rules.crownPeaceLinks.vale['bridge-north'], [], () => interact(n)))] : [];
+      openMenu(title, warning + text, details);
       return;
     }
     if (n.thornReport) {
@@ -8646,9 +8869,9 @@
           ? '¿Buscas a Mira? Thornfang la lleva consigo cuando sale de patrulla. Él es el jefe. Su discípulo Scornfang es capitán.'
           : 'Looking for Mira? Thornfang takes her along on patrol. He’s the boss. His pupil Scornfang is a captain.');
         if (available) {
-          report += es ? ' ¿Te acuerdas de las provisiones que faltan? Ya sabes quién las guarda.'
-            : ' Remember those missing supplies? Now you know who’s guarding them.';
-          options.push(action('Stolen Stores', () => storyNavigate(game.questDestination('quest-2'), 'Stolen Stores', 'quest-2'),
+          report += es ? ' ¿Quieres saber dónde guardan lo que compran los goblins? En el tesoro de Scornfang.'
+            : ' Want to know where the goblins keep what they buy? In Scornfang’s Treasury.';
+          options.push(action(Campaign.rules.greenwoodCards['quest-2'].title[0], () => storyNavigate(game.questDestination('quest-2'), Campaign.rules.greenwoodCards['quest-2'].title[0], 'quest-2'),
             es ? 'Seguir la misión secundaria' : 'Track the side quest'));
         }
         options.push(action(es ? 'Seguir explorando' : 'Keep exploring', closeMenu));
@@ -8681,8 +8904,8 @@
     }
     if (
       n.kind === 'rest' &&
-      !game.tutorialSkipped() && game.zoneId === 'vale' &&
-      !game.s.discovered['vale:refuge-help:' + n.id]
+      game.zoneId === 'vale' &&
+      (n.id === 'minor' || (!game.tutorialSkipped() && !game.s.discovered['vale:refuge-help:' + n.id]))
     ) {
       refugeIntro(n);
       return;
@@ -8693,8 +8916,8 @@
     }
     if (n.kind === 'exit') {
       const destination =
-        game.sideDungeon()?.region || game.supplyRoom()?.region || game.definition().id;
-      sceneTransitionTo(destination, n.name || destination, () => game.interact(n));
+        n.passage || game.sideDungeon()?.region || game.supplyRoom()?.region || game.definition().id;
+      sceneTransitionTo(destination, n.passage ? tr(n.name) : n.name || destination, () => game.interact(n));
       return;
     }
     if (
@@ -9432,12 +9655,15 @@
       if (n.kind === 'boss' && !game.atlasKnown(n)) return local('Boss', 'Jefe');
       if (n.family === 'side-vale-cellars' || n.id === 'side-vale-cellars')
         return local('Old Orchard Cellars', 'Antiguas bodegas del huerto');
+      if (n.id === 'mason-coach') return tr(n.name);
       if (n.kind === 'transport' && n.direction && language === 'es') {
         const next = D.regions[game.regionIndex() + n.direction];
         if (next) return (n.direction > 0 ? 'Viaje a ' : 'Regreso a ') + tr(next.name);
       }
       if (n.thornReport) return local(n.name, 'Testigo del camino');
       if (n.id === 'port') return local('Departure point', 'Punto de partida');
+      const site = Campaign.rules.siteNamesEs[region.id]?.[n.id];
+      if (language === 'es' && site) return site;
       return tr(n.name || n.kind || 'Map');
     };
     const s = game.s,
@@ -9463,7 +9689,8 @@
       if (q) quests.push(q);
     }
     for (const q of quests) {
-      if (q.kind === 'patrol' || (q.kind === 'night' && !outside)) continue;
+      if (q.secondary && !s.quests[q.id]?.active) continue;
+      if ((q.kind === 'patrol' && !((q.species || q.crossing) && outside && (q.id === focusQuest || q.id === questGuide?.id))) || (q.kind === 'night' && !outside)) continue;
       const n =
         q.kind === 'night' &&
         q.region === region.id &&
@@ -9475,12 +9702,20 @@
         !n ||
         n.hidden ||
         n.internalSite ||
-        n.type === 'mob' ||
+        (n.type === 'mob' && !q.species && !q.crossing && q.kind !== 'bundles') ||
         n.thornFootprint ||
         !Number.isFinite(n.x) ||
         !Number.isFinite(n.y)
       )
         continue;
+      if (q.anchor && outside && q.region === region.id && (q.id === focusQuest || q.id === questGuide?.id) &&
+          q.sites.filter(id => id !== q.anchor && s.discovered[q.region + ':' + id]).length < 2) {
+        for (const option of places) {
+          if (option.id === n.id || !q.sites.includes(option.id) || s.discovered[q.region + ':' + option.id]) continue;
+          if (!pins.has(option)) pins.set(option, []);
+          pins.get(option).push(q);
+        }
+      }
       const place = find(n) || { ...n, name: n.name || q.name };
       if (!places.includes(place)) places.push(place);
       if (!pins.has(place)) pins.set(place, []);
@@ -9708,7 +9943,7 @@
         ),
         dungeon: local('Dungeon entrance', 'Entrada a la mazmorra'),
         barracks: tr('Barracks'),
-        exit: local('Return to the region', 'Volver a la región'),
+        exit: p.passage ? null : local('Return to the region', 'Volver a la región'),
       };
       if (p.sideDungeon && s.criticalCodices?.[p.family])
         add(card, 'p', '', local('Codex collected', 'Códice obtenido'));
@@ -9731,7 +9966,7 @@
       else if (!route) add(card, 'p', '', local('No walkable route.', 'No hay camino disponible.'));
       for (const q of pins.get(p) || []) {
         add(card, 'h4', '', tr(q.name));
-        add(card, 'p', '', tr(game.questProgress(q)));
+        add(card, 'p', '', tr(game.questProgress(q, undefined, language)));
         button(card, '', local('Track quest', 'Seguir misión'), () => {
           storyNavigate(p, q.name, q.id);
           if (route && q.kind === 'tutorial-board' && p.family === 'side-vale-cellars' &&
@@ -9943,8 +10178,9 @@
       card.removeAttribute('aria-live');
     };
     layout();
-    const initial =
-      focusQuest && visible.find((p) => pins.get(p)?.some((q) => q.id === focusQuest));
+    const preferred = focusQuest && game.questDestination(focusQuest);
+    const initial = focusQuest && (visible.find(p => p.id === preferred?.id && pins.get(p)?.some(q => q.id === focusQuest)) ||
+      visible.find((p) => pins.get(p)?.some((q) => q.id === focusQuest)));
     if (initial) select(initial);
     else sync(markers.get(visible[0]) || key);
   }
@@ -13396,6 +13632,7 @@
       if (marks.enemyExtraStart !== undefined && marks.enemyExtraEnd !== undefined)
         stageTimes.enemyAIMs += Math.max(0, marks.enemyExtraEnd - marks.enemyExtraStart);
       syncTownEntry();
+      promptMason();
       selectQueuedCharge();
       updateQuestGuide();
       updateNavigationGuide();

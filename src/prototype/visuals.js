@@ -3216,9 +3216,14 @@
   function hasInteriorFloor(id) {
     return id === 'supply-march' || id === 'archive' || furnishedFloors.has(id);
   }
-  // Shift only the six reviewed, nonblocking decorations on the renderer's
+  // Shift only reviewed, nonblocking decorations on the renderer's
   // private copy. Both Canvas and Pixi depth-sort this copy.
   function furnishProp(visual, id) {
+    // Keep these details local to the readable furniture on both renderers.
+    if (id === 'side-vale-cellars' && ['root-table', 'game-table'].includes(visual.structure))
+      visual.orchardTable = true;
+    if (id === 'frontier' && visual.id === 'frontier-layout-emberwatch-livelihood-2' && !visual.r)
+      Object.assign(visual, { x: 780, y: 1460 });
     // Map the original v4 placement on the render copy, including already visited Greenwood.
     if (id === 'vale' && visual.id === 'greenwood-den-0' && visual.portArt === 'tent') {
       delete visual.portArt;
@@ -4200,6 +4205,706 @@
       cloth([[3,-15],[5,-13,5,-10]],null,1.2,band)
     }
     c.restore()
+  }
+  // Shared Canvas and Pixi texture artwork. The Lifebinder keeps the ceremonial body.
+  function jeweledSkeleton(ctx, e) {
+    const builder = e.captainProfile === 'vale-mason',
+      ranged = !builder && e.ranged,
+      ink = '#18202a',
+      cream = '#fff1c9',
+      metal = ranged ? '#abd8ed' : '#ffbb38',
+      shade = ranged ? '#5378a3' : '#b05319',
+      light = ranged ? '#f3ffff' : '#fff5a6',
+      gem = ranged ? '#ff5168' : '#17e3bb',
+      dark = ranged ? '#900940' : '#006667';
+    function path(d, f, w = 0.65, k = ink) {
+      ctx.beginPath();
+      d();
+      ctx.fillStyle = f;
+      ctx.fill();
+      if (w) {
+        ctx.strokeStyle = k;
+        ctx.lineWidth = w;
+        ctx.stroke();
+      }
+    }
+    function jewel(x, y, r, facet = gem, base = dark) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(r, r);
+      path(
+        () => {
+          ctx.moveTo(-1, -0.3);
+          ctx.lineTo(-0.4, -1);
+          ctx.lineTo(0.65, -0.85);
+          ctx.lineTo(1, 0.1);
+          ctx.lineTo(0.35, 1);
+          ctx.lineTo(-0.65, 0.76);
+          ctx.closePath();
+        },
+        base,
+        0.22,
+        metal,
+      );
+      path(
+        () => {
+          ctx.moveTo(-1, -0.3);
+          ctx.lineTo(-0.4, -1);
+          ctx.lineTo(0.65, -0.85);
+          ctx.lineTo(1, 0.1);
+          ctx.lineTo(0, 0.43);
+          ctx.closePath();
+        },
+        facet,
+        0,
+      );
+      path(
+        () => {
+          ctx.moveTo(-0.4, -1);
+          ctx.lineTo(0.07, -0.22);
+          ctx.lineTo(-0.9, -0.35);
+          ctx.closePath();
+        },
+        '#fff',
+        0,
+      );
+      path(
+        () => {
+          ctx.moveTo(0.65, -0.85);
+          ctx.lineTo(0.07, -0.22);
+          ctx.lineTo(1, 0.1);
+          ctx.closePath();
+        },
+        '#ffffff88',
+        0,
+      );
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.lineJoin = 'round';
+
+    ctx.lineCap = 'round';
+    const ivory = '#e9dfbd',
+      shadow = '#a89b7f';
+    function stroke(d, col, w) {
+      ctx.lineWidth = w;
+      ctx.strokeStyle = col;
+      ctx.beginPath();
+      d();
+      ctx.stroke();
+    }
+    function limb(x, y, u, v, r = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.atan2(v - y, u - x));
+      ctx.scale(Math.hypot(v - y, u - x) / 10, r);
+      path(
+        () => {
+          ctx.moveTo(0, -1.8);
+          ctx.quadraticCurveTo(1, -2, 2, -1);
+          ctx.quadraticCurveTo(5, -0.4, 8, -1);
+          ctx.quadraticCurveTo(10, -2.6, 11, -1);
+          ctx.quadraticCurveTo(12, 0, 11, 1);
+          ctx.quadraticCurveTo(10, 2.5, 8, 1);
+          ctx.quadraticCurveTo(5, 0.45, 2, 1);
+          ctx.quadraticCurveTo(0, 2.5, -1, 1);
+          ctx.quadraticCurveTo(-2, 0, 0, -1.8);
+          ctx.closePath();
+        },
+        ivory,
+        0.7,
+      );
+      stroke(
+        () => {
+          ctx.moveTo(1, 0.7);
+          ctx.quadraticCurveTo(5, 0, 9, 0.65);
+        },
+        shadow,
+        0.52,
+      );
+      ctx.restore();
+    }
+    function fist(x, y, direction = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(direction, 1);
+      path(() => {
+        ctx.moveTo(-3, -1);
+        ctx.lineTo(-1, -2.7);
+        ctx.lineTo(1, -2);
+        ctx.lineTo(1.6, 1.8);
+        ctx.lineTo(-1, 2.6);
+        ctx.lineTo(-3, 1);
+        ctx.closePath();
+      }, shadow);
+      for (let k = 0; k < 4; k++) {
+        ctx.save();
+        ctx.translate(0.4, -1.65 + k * 1.14);
+        ctx.rotate(0.07 * k - 0.14);
+        path(
+          () => {
+            ctx.moveTo(-1.6, -0.6);
+            ctx.lineTo(0.9, -0.73);
+            ctx.quadraticCurveTo(2.1, -0.5, 1.6, 0.48);
+            ctx.lineTo(-0.9, 0.65);
+            ctx.closePath();
+          },
+          cream,
+          0.37,
+        );
+        ctx.restore();
+      }
+      path(
+        () => {
+          ctx.moveTo(-3, -0.6);
+          ctx.quadraticCurveTo(-2, -3.6, 0.5, -2.6);
+          ctx.lineTo(0.2, -1.4);
+          ctx.lineTo(-1, 0.1);
+          ctx.closePath();
+        },
+        ivory,
+        0.44,
+      );
+      ctx.restore();
+    }
+    for (const t of [-1, 1]) {
+      ctx.save();
+      ctx.scale(t, 1);
+      limb(4, 1, 8, 8, 1.2);
+      path(() => {
+        ctx.moveTo(5.8, 8);
+        ctx.lineTo(10, 7);
+        ctx.lineTo(10, 13);
+        ctx.lineTo(6, 14);
+        ctx.closePath();
+      }, metal);
+      path(
+        () => {
+          ctx.moveTo(6, 9);
+          ctx.lineTo(9, 8.5);
+          ctx.lineTo(9, 10);
+          ctx.lineTo(6, 11);
+          ctx.closePath();
+        },
+        shade,
+        0,
+      );
+      jewel(8, 8, 1.35);
+      path(() => {
+        ctx.moveTo(6, 13);
+        ctx.lineTo(10, 13);
+        ctx.lineTo(10, 14.6);
+        ctx.lineTo(13, 16);
+        ctx.lineTo(12, 17.7);
+        ctx.lineTo(5.7, 17.7);
+        ctx.lineTo(5, 16);
+        ctx.closePath();
+      }, ivory);
+      for (let k = 0; k < 3; k++)
+        stroke(
+          () => {
+            ctx.moveTo(7 + k * 1.6, 15.6);
+            ctx.lineTo(7.6 + k * 1.6, 17.3);
+          },
+          ink,
+          0.42,
+        );
+      ctx.restore();
+    }
+    path(() => {
+      ctx.moveTo(-7, -2);
+      ctx.quadraticCurveTo(-5, -3, -2, -0.6);
+      ctx.lineTo(2, -0.6);
+      ctx.quadraticCurveTo(5, -3, 7, -2);
+      ctx.lineTo(6, 1);
+      ctx.quadraticCurveTo(4, 4, 2, 3);
+      ctx.lineTo(0, 4);
+      ctx.lineTo(-2, 3);
+      ctx.quadraticCurveTo(-4, 4, -6, 1);
+      ctx.closePath();
+      ctx.moveTo(2, 1);
+      ctx.quadraticCurveTo(5, -1, 4, 1.5);
+      ctx.quadraticCurveTo(2, 3, 2, 1);
+      ctx.closePath();
+      ctx.moveTo(-2, 1);
+      ctx.quadraticCurveTo(-2, 3, -4, 1.5);
+      ctx.quadraticCurveTo(-5, -1, -2, 1);
+      ctx.closePath();
+    }, ivory);
+    // Overlap the tilted jaw and collar so both poses retain a visible neck.
+    for (const y of [-22, -19.5]) {
+      path(() => {
+        ctx.moveTo(-2.2, y);
+        ctx.lineTo(2.2, y);
+        ctx.lineTo(1.65, y + 3);
+        ctx.lineTo(-1.65, y + 3);
+        ctx.closePath();
+      }, ivory, 0.7);
+    }
+    for (let k = 1; k < 6; k++) {
+      ctx.fillStyle = ivory;
+      ctx.fillRect(-1.5, -20 + 3.5 * k, 3, 2.75);
+    }
+    for (let t of [-1, 1]) {
+      ctx.save();
+      ctx.scale(t, 1);
+      for (let k = 0; k < 4; k++) {
+        ctx.save();
+        ctx.translate(0, -17 + k * 3.5);
+        ctx.scale(1 - 0.06 * k, 0.85);
+        path(
+          () => {
+            ctx.moveTo(0, 2.8);
+            ctx.quadraticCurveTo(5.8, 2.4, 7.7, -0.6);
+            ctx.quadraticCurveTo(9.4, -1.8, 9, 0.3);
+            ctx.quadraticCurveTo(8, 3.7, 0, 4.6);
+            ctx.closePath();
+          },
+          ivory,
+          0.55,
+        );
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    path(() => {
+      ctx.moveTo(-1.5, -17);
+      ctx.lineTo(1.5, -17);
+      ctx.lineTo(0.7, -5);
+      ctx.lineTo(0, -4);
+      ctx.lineTo(-0.7, -5);
+      ctx.closePath();
+    }, cream);
+    for (let t of [-1, 1]) {
+      ctx.save();
+      ctx.scale(t, 1);
+      path(() => {
+        ctx.moveTo(5.6, -17);
+        ctx.quadraticCurveTo(8, -20, 10, -16);
+        ctx.lineTo(13, -11);
+        ctx.lineTo(10, -9);
+        ctx.lineTo(6, -14);
+        ctx.closePath();
+      }, metal);
+      path(
+        () => {
+          ctx.moveTo(7, -17);
+          ctx.lineTo(9, -17);
+          ctx.lineTo(11, -12);
+          ctx.closePath();
+        },
+        light,
+        0,
+      );
+      ctx.restore();
+    }
+    path(() => {
+      ctx.moveTo(-9, -18);
+      ctx.quadraticCurveTo(0, -12, 9, -18);
+      ctx.quadraticCurveTo(7, -13, 0, -10);
+      ctx.quadraticCurveTo(-8, -13, -9, -18);
+      ctx.closePath();
+    }, metal);
+    path(
+      () => {
+        ctx.moveTo(-7, -16);
+        ctx.quadraticCurveTo(0, -11, 7, -16);
+        ctx.quadraticCurveTo(0, -9, -7, -16);
+        ctx.closePath();
+      },
+      light,
+      0,
+    );
+    if (builder) {
+      // A leather bib and a broad skirt give the foreman his own silhouette.
+      for (const side of [-1,1]) {
+        stroke(() => {ctx.moveTo(side*6,-18);ctx.lineTo(side*4,-9);},ink,3.5);
+        stroke(() => {ctx.moveTo(side*6,-18);ctx.lineTo(side*4,-9);},'#bd7844',2);
+      }
+      path(() => {
+        ctx.moveTo(-6,-11);ctx.lineTo(6,-11);ctx.lineTo(8,-4);ctx.lineTo(10,6);
+        ctx.quadraticCurveTo(0,9,-10,6);ctx.lineTo(-8,-4);ctx.closePath();
+      }, '#813931',1);
+      stroke(() => {ctx.moveTo(-8,5);ctx.quadraticCurveTo(0,7,8,5);}, '#d99558',1);
+      stroke(() => {ctx.moveTo(-8,-3);ctx.lineTo(8,-3);}, '#382232',3.4);
+      path(()=>ctx.rect(-2.6,-5,5.2,4),metal);
+      path(()=>ctx.rect(-1.4,-4,2.8,2),shade,0);
+      path(() => {
+        ctx.moveTo(-9,-19); ctx.quadraticCurveTo(0,-15,9,-19);
+        ctx.lineTo(6,-15); ctx.lineTo(-1,-11); ctx.lineTo(-8,-15);ctx.closePath();
+      }, '#654478');
+      stroke(() => {ctx.moveTo(-6,-16);ctx.lineTo(-1,-14);ctx.lineTo(6,-17);}, '#b293bd',1);
+    }
+    if (!builder) jewel(0, -11, 2.1);
+    ctx.translate(0, -31);
+    ctx.rotate(builder ? 0.055 : ranged ? 0.1 : -0.09);
+    if (builder) {
+      // Squared cheekbones, a wide gold-capped grin and mismatched stones.
+      path(() => {
+        ctx.moveTo(-11,-6);ctx.quadraticCurveTo(0,-13,11,-6);
+        ctx.lineTo(12,1);ctx.lineTo(9,4);ctx.lineTo(8,9);
+        ctx.quadraticCurveTo(0,12,-8,9);ctx.lineTo(-9,4);ctx.lineTo(-12,1);ctx.closePath();
+      },cream,1.2);
+      path(() => {
+        ctx.moveTo(-11,-5);ctx.lineTo(10,-6);ctx.lineTo(11,0);ctx.lineTo(7,2.5);
+        ctx.lineTo(2,1);ctx.lineTo(0,3);ctx.lineTo(-2,1);ctx.lineTo(-9,2);ctx.closePath();
+      },'#362840');
+      path(()=> {
+        ctx.moveTo(-9,3);ctx.quadraticCurveTo(0,6,9,2);ctx.lineTo(7,8);
+        ctx.quadraticCurveTo(0,10,-7,8);ctx.closePath();
+      },ink);
+      for (let i=-3;i<=3;i++) {
+        ctx.save();
+        ctx.translate(i*2.15,5.15-i*i*0.14-i*0.14);
+        ctx.rotate(i*0.09);
+        path(()=>ctx.rect(-0.91,0,1.82,3.1),i===2 ? metal : cream,0);
+        ctx.restore();
+      }
+      jewel(5.4,-1.6,3.55,'#d18aff','#65318b');
+      const lens = () => ctx.arc(-5.1,-1.35,4.65,0,Math.PI*2);
+      path(lens,'#0b444c',2.2);
+      stroke(lens,metal,1.3);
+      jewel(-5.1,-1.35,2.85);
+      stroke(()=>{ctx.moveTo(-8,-3);ctx.lineTo(-6,-4);},cream,1);
+      ctx.translate(0, -1.5);
+      // Low transverse bicorne, with the mentor's felt and a small malachite cockade.
+      path(() => {
+        ctx.moveTo(-18,-7); ctx.quadraticCurveTo(-12,-7,-7,-14);
+        ctx.quadraticCurveTo(0,-20,7,-14);ctx.quadraticCurveTo(12,-7,18,-7);
+        ctx.lineTo(14,-4);ctx.quadraticCurveTo(0,-2,-14,-4);ctx.closePath();
+      }, '#453952',1.2);
+      stroke(() => {
+        ctx.moveTo(-15,-6);ctx.quadraticCurveTo(-10,-7,-6,-13);
+        ctx.quadraticCurveTo(0,-18,6,-13);ctx.quadraticCurveTo(10,-7,15,-6);
+      }, '#d5ad64',1);
+      stroke(()=>{ctx.moveTo(-10,-5);ctx.quadraticCurveTo(0,-4,10,-5);}, '#917196',1.2);
+      jewel(7,-8,2.6);
+    } else {
+      path(
+        () => {
+          ctx.moveTo(-8, 1);
+          ctx.quadraticCurveTo(-12, -4, -7, -9);
+          ctx.quadraticCurveTo(-3, -12, 3, -11);
+          ctx.quadraticCurveTo(11, -10, 10, -2);
+          ctx.lineTo(9, 2);
+          ctx.lineTo(7, 4);
+          ctx.lineTo(6, 9);
+          ctx.quadraticCurveTo(0, 12, -6, 9);
+          ctx.lineTo(-7, 5);
+          ctx.lineTo(-10, 3);
+          ctx.closePath();
+        },
+        cream,
+        1.05,
+      );
+      path(
+        () => {
+          ctx.moveTo(-9, -3);
+          ctx.quadraticCurveTo(-7, -11, 2, -10);
+          ctx.lineTo(-2, -8);
+          ctx.lineTo(-1, -7);
+          ctx.lineTo(-6, -6);
+          ctx.lineTo(-5, -5);
+          ctx.closePath();
+        },
+        metal,
+        0,
+      );
+      path(
+        () => {
+          ctx.moveTo(9, -4);
+          ctx.lineTo(9, 1);
+          ctx.lineTo(6, 4);
+          ctx.lineTo(5, 2);
+          ctx.closePath();
+        },
+        shade,
+        0,
+      );
+      path(() => {
+        ctx.moveTo(-6, 4);
+        ctx.quadraticCurveTo(0, 6, 7, 3);
+        ctx.lineTo(6, 8);
+        ctx.quadraticCurveTo(1, 11, -6, 8);
+        ctx.closePath();
+      }, ink);
+      for (let k = -2; k <= 2; k++) {
+        ctx.save();
+        ctx.translate(k * 2.12, 5.6 - 0.17 * k * k - 0.23 * k);
+        ctx.rotate(-k * 0.095);
+        path(
+          () => {
+            ctx.moveTo(-1, 0);
+            ctx.lineTo(1, 0);
+            ctx.lineTo(0.8, 2.6);
+            ctx.lineTo(-0.8, 2.6);
+            ctx.closePath();
+          },
+          k === (ranged ? -2 : 1) ? metal : cream,
+          0.22,
+        );
+        ctx.restore();
+      }
+      path(
+        () => {
+          ctx.moveTo(-1.2, 3);
+          ctx.lineTo(0, 0.7);
+          ctx.lineTo(1.2, 3);
+          ctx.closePath();
+        },
+        ink,
+        0.35,
+      );
+      for (let t of [-1, 1]) {
+        ctx.save();
+        ctx.scale(t, 1);
+        path(() => {
+          ctx.moveTo(1, -3);
+          ctx.quadraticCurveTo(5, -6, 8, -3);
+          ctx.quadraticCurveTo(9, 1, 5, 2);
+          ctx.quadraticCurveTo(1, 3, 1, -3);
+          ctx.closePath();
+        }, ink);
+        jewel(4.55, -1.35, 2.48);
+        ctx.restore();
+      }
+      path(
+        () => {
+          ctx.moveTo(-2, -6);
+          ctx.lineTo(0, -9);
+          ctx.lineTo(2, -6);
+          ctx.lineTo(0, -4);
+          ctx.closePath();
+        },
+        metal,
+        0.45,
+      );
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (!ranged) {
+      if (builder) {
+        limb(-12,-10,-8,-3,0.95);
+        limb(-10.8,-9,-6.5,-4,0.65);
+        fist(-8,-3,-1);
+      } else {
+        limb(-12, -10, -14, -2, 0.86);
+        limb(-10.8, -9, -12.4, -2, 0.65);
+        fist(-14, 0, -1);
+      }
+      limb(12, -10, 18, -4, 0.95);
+      limb(11, -8, 17, -2, 0.68);
+      if (builder) {
+        ctx.save();
+        ctx.translate(19,-3);
+        ctx.rotate(0.16);
+        stroke(()=>{ctx.moveTo(0,9);ctx.lineTo(0,-23);},ink,5);
+        stroke(()=>{ctx.moveTo(0,9);ctx.lineTo(0,-23);},'#b77646',3);
+        stroke(()=>{ctx.moveTo(0,6);ctx.lineTo(0,-7);},dark,3);
+        // Steel square face, tapered chisel and a stone set into the cheek.
+        path(()=>{
+          ctx.moveTo(-10,-19);ctx.lineTo(-6,-24);ctx.lineTo(3,-25);
+          ctx.lineTo(7,-24);ctx.lineTo(11,-25);ctx.lineTo(11,-16);
+          ctx.lineTo(7,-17);ctx.lineTo(1,-16);ctx.lineTo(-4,-19);ctx.closePath();
+        },'#59617a',1.1);
+        path(()=>{ctx.moveTo(7,-24);ctx.lineTo(11,-25);ctx.lineTo(11,-16);ctx.lineTo(7,-17);ctx.closePath();},'#c0d4df');
+        stroke(()=>{ctx.moveTo(-7,-22);ctx.lineTo(-5,-23);ctx.lineTo(3,-24);ctx.lineTo(6,-23);},cream,1);
+        jewel(0,-21,3.3);
+        fist(0,0);
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+      ctx.save();
+      ctx.translate(19, -3);
+      ctx.rotate(0.18);
+      path(() => {
+        ctx.moveTo(-1.1, -6);
+        ctx.lineTo(1.1, -6);
+        ctx.lineTo(1.1, 5);
+        ctx.lineTo(-1.1, 5);
+        ctx.closePath();
+      }, '#794332');
+      path(
+        () => {
+          ctx.moveTo(-2.3, -5);
+          ctx.lineTo(-1.55, -25);
+          ctx.lineTo(0, -31);
+          ctx.lineTo(1.55, -25);
+          ctx.lineTo(2.3, -5);
+          ctx.closePath();
+        },
+        '#bbd4de',
+        0.85,
+      );
+      path(
+        () => {
+          ctx.moveTo(0, -29);
+          ctx.lineTo(1.5, -24);
+          ctx.lineTo(2, -5);
+          ctx.lineTo(0, -6);
+          ctx.closePath();
+        },
+        '#63899c',
+        0,
+      );
+      stroke(
+        () => {
+          ctx.moveTo(-1.5, -8);
+          ctx.lineTo(-0.9, -24);
+          ctx.lineTo(0, -29);
+        },
+        '#f6ffff',
+        0.6,
+      );
+      stroke(
+        () => {
+          ctx.moveTo(0, -8);
+          ctx.lineTo(0, -22);
+        },
+        '#385465',
+        0.45,
+      );
+      path(() => {
+        ctx.moveTo(-5, -3);
+        ctx.lineTo(-4, -5.4);
+        ctx.lineTo(-1, -6);
+        ctx.lineTo(0, -7);
+        ctx.lineTo(1, -6);
+        ctx.lineTo(5, -5.4);
+        ctx.lineTo(6, -3);
+        ctx.lineTo(1, -4);
+        ctx.lineTo(0, -3);
+        ctx.lineTo(-1, -4);
+        ctx.closePath();
+      }, metal);
+      jewel(0, -5, 1.1);
+      path(() => {
+        ctx.moveTo(-1.8, 5);
+        ctx.lineTo(0, 3.6);
+        ctx.lineTo(1.8, 5);
+        ctx.lineTo(1.1, 6.8);
+        ctx.lineTo(-1, 6.8);
+        ctx.closePath();
+      }, metal);
+      fist(0, 0);
+      ctx.restore();
+    } else {
+      limb(11, -11, 21, -12, 0.93);
+      limb(12, -9, 21, -10, 0.65);
+      limb(-9, -16, -18, -10, 0.92);
+      limb(-18, -10, -9, -13, 0.82);
+      stroke(
+        () => {
+          ctx.moveTo(14, -32);
+          ctx.lineTo(-8, -15);
+          ctx.lineTo(14, 6);
+        },
+        ink,
+        1.25,
+      );
+      stroke(
+        () => {
+          ctx.moveTo(14, -32);
+          ctx.lineTo(-8, -15);
+          ctx.lineTo(14, 6);
+        },
+        '#f5e2b0',
+        0.54,
+      );
+      path(
+        () => {
+          ctx.moveTo(14, -33);
+          ctx.quadraticCurveTo(15, -29, 20, -24);
+          ctx.quadraticCurveTo(24, -20, 23, -13);
+          ctx.lineTo(23, -9);
+          ctx.quadraticCurveTo(24, -3, 19, 1);
+          ctx.quadraticCurveTo(16, 3, 14, 7);
+          ctx.lineTo(13, 6);
+          ctx.quadraticCurveTo(14, 2, 17, -0.7);
+          ctx.quadraticCurveTo(21, -4, 20, -10);
+          ctx.lineTo(20, -14);
+          ctx.quadraticCurveTo(21, -19, 18, -22);
+          ctx.quadraticCurveTo(13, -28, 13, -32);
+          ctx.closePath();
+        },
+        '#bb7543',
+        0.8,
+      );
+      stroke(
+        () => {
+          ctx.moveTo(14, -31);
+          ctx.quadraticCurveTo(24, -20, 22, -16);
+          ctx.moveTo(22, -7);
+          ctx.quadraticCurveTo(23, -3, 15, 4);
+        },
+        '#ffcf78',
+        0.72,
+      );
+      path(() => {
+        ctx.moveTo(19.6, -14);
+        ctx.lineTo(23.5, -14);
+        ctx.lineTo(23.5, -7.8);
+        ctx.lineTo(19.6, -7.8);
+        ctx.closePath();
+      }, '#532d25');
+      fist(22, -10.7);
+      stroke(
+        () => {
+          ctx.moveTo(-9, -15);
+          ctx.lineTo(30, -15);
+        },
+        ink,
+        1.6,
+      );
+      stroke(
+        () => {
+          ctx.moveTo(-9, -15);
+          ctx.lineTo(30, -15);
+        },
+        '#efc987',
+        0.82,
+      );
+      path(
+        () => {
+          ctx.moveTo(29, -17.3);
+          ctx.lineTo(36, -15);
+          ctx.lineTo(29, -12.7);
+          ctx.lineTo(30, -15);
+          ctx.closePath();
+        },
+        '#d9e7ef',
+        0.55,
+      );
+      path(
+        () => {
+          ctx.moveTo(30, -15);
+          ctx.lineTo(35, -15);
+          ctx.lineTo(30, -13.3);
+          ctx.closePath();
+        },
+        shade,
+        0,
+      );
+      path(
+        () => {
+          ctx.moveTo(-6, -15);
+          ctx.lineTo(-8, -17.5);
+          ctx.lineTo(-4, -17.5);
+          ctx.lineTo(-1, -15);
+          ctx.lineTo(-4, -12.5);
+          ctx.lineTo(-8, -12.5);
+          ctx.closePath();
+        },
+        '#e66753',
+        0.5,
+      );
+      fist(-9, -14.1);
+    }
+    ctx.restore();
   }
   function draw(ctx, e, p, region = 0, rescued = false, ambientLayer = null) {
     if (region === 0 && e.gardenAsset) return GreenwoodLandscape.drawEstateAsset(ctx,e,p,drawDarkLordProfile);
@@ -7375,6 +8080,7 @@
         });
       else {
         const captain = {
+          'vale-mason': {species: 'skeleton', captainProfile: 'vale-mason', captainVisualIdol: 'crypt'},
           'supply-vale': { species: 'goblin', captainVisualIdol: 'thorn' },
           'supply-march': { species: 'mireling', captainVisualIdol: 'mire' },
           'supply-highlands': { family: 'ridge', type: 'boss', captainProfile: 'supply-highlands' },
@@ -16246,6 +16952,25 @@
     }
 
     function gate(family) {
+      if (e.lockedOrchard) {
+        blockwork(-37, -39, 74, 52, '#83786a', 8);
+        recessedDoor(0, -33, 40, 43, false);
+        mountedSconce(-29, -18);
+        mountedSconce(29, -18);
+        return;
+      }
+      if (e.passage) {
+        blockwork(-37, -39, 74, 52, '#83786a', 8);
+        recessedDoor(0, -33, 40, 43, true);
+        for (let i = 0; i < 6; i++) {
+          const w = 13 + i * 1.7, y = -12 + i * 5;
+          softRect(-w, y, w * 2, 5, ['#413934','#594e43','#726453','#867664','#9b8972','#b19a7c'][i], 1);
+          line([[-w, y], [w, y]], '#d0b992', 0.8);
+        }
+        mountedSconce(-29, -18);
+        mountedSconce(29, -18);
+        return;
+      }
       if (carvedGateway(family)) return;
       if (e.kind === 'exit') {
         blockwork(-31, -32, 62, 47, '#8b9588', 8);
@@ -19944,6 +20669,16 @@
             '#746247',
             0.9,
           );
+          if (e.orchardTable) {
+            // Open account book on the existing round table.
+            softRect(-19, -17, 31, 13, '#774b34', 1);
+            paper(-17, -16, 12);
+            paper(-3, -16, 13);
+            line([[-4,-16],[-4,-6]], '#856b4d', 1);
+            oval(17,-10,3,2.5,'#41423a');
+            line([[17,-11],[21,-22]], '#e5dab3', 1.8);
+            break;
+          }
           restingObject(-7, -10, 5, () => rimBowl(0, -10, 6, '#a8a68b', '#dbca9a'));
           bottle(12, -12, '#7c9587', 0.65);
           break;
@@ -20007,7 +20742,14 @@
               '#bda779',
               1,
             );
-            if (kind === 'drying-rack') {
+            if (e.regionalDistrict === 'archive-relief' && kind === 'drying-rack') {
+              // Pages pegged at the top, with ink ruling still legible when dry.
+              poly([[x-6,y],[x+6,y],[x+7,y+17],[x+3,y+21],[x-6,y+20]], '#d6ccab');
+              softRect(x-2,y-3,4,5,'#835e41',0.8);
+              for (const row of [5,9,13])
+                line([[x-4,y+row],[x+(row===13?1:4),y+row]], '#686958', 1.2);
+              oval(x+3,y+16,1.6,1.6,'#954e37');
+            } else if (kind === 'drying-rack') {
               shaped('#bdad86', () => {
                 ctx.moveTo(x - 5, y);
                 ctx.quadraticCurveTo(x, y + 3, x + 6, y);
@@ -20041,6 +20783,16 @@
               );
               if (kind === 'fish-rack') oval(x, y + 5, 1, 1, '#384f48');
             }
+          }
+          if (kind === 'fish-rack' && e.regionalDistrict === 'camp-work') {
+            // A mending net and cork floats distinguish the working rack.
+            const rope = '#b9a677';
+            for (const x of [-27,-21,-15,-9]) {
+              line([[x,-24],[x+6,-14],[x+2,-3],[x+8,9]], rope, 1);
+              oval(x,-25,2.6,3.4,'#c4874c');
+            }
+            for (const [x,y] of [[-27,-22],[-23,-15],[-24,-8],[-24,-2],[-20,6]])
+              line([[x,y],[x+18,y+2]], rope, 1.2);
           }
           break;
         case 'reed-nest':
@@ -20421,6 +21173,11 @@
           break;
         case 'ridge-game-corner':
         case 'game-table':
+          if (e.orchardTable) {
+            poly([[12,15],[27,13],[31,17],[14,20]], '#e5d7af');
+            line([[14,17],[28,15]], '#ae936a', 1);
+            softRect(24,15,3,3,'#904a3a');
+          }
           ledgerDesk(false, true);
           if (kind === 'ridge-game-corner') {
             stool(-32, 6);
@@ -24930,6 +25687,32 @@
         fillOval(58, 20, 29, 3, '#243420', 0.35);
         timber([16, -8], [57, -5], 2.6, '#7c593c');
         valeCarriage();
+        if (e.id === 'mason-coach') {
+          // Fitted velvet over the ordinary wagon hoops, brass braid and a malachite clasp.
+          shaped('#493457', () => {
+            ctx.moveTo(-63,-18); ctx.bezierCurveTo(-65,-40,-59,-55,-46,-55);
+            ctx.lineTo(13,-55); ctx.bezierCurveTo(3,-52,1,-33,1,-18); ctx.closePath();
+          });
+          line([[-61,-20],[-1,-20]],'#efc474',3);
+          line([[-47,-54],[9,-54]],'#ffdc8e',2);
+          for (const x of [-60,-31]) {
+            ctx.beginPath(); ctx.moveTo(x,-39); ctx.quadraticCurveTo(x+13,-20,x+30,-39);
+            ctx.strokeStyle='#e7b45b'; ctx.lineWidth=2; ctx.stroke();
+          }
+          oval(-30,-38,7,8,'#ebbf66'); oval(-30,-38,5,6,'#16796c');
+          oval(-32,-40,1.7,2,'#adf6de');
+        }
+
+        if (region === 0 && e.id === 'outbound') {
+          // A bound bolt of cloth beside the rear luggage.
+          softRect(-85, 10, 22, 12, '#7d5037', 1.3);
+          softRect(-84, 12, 20, 2, '#c7935c');
+          softRect(-88, 4, 25, 8, '#723663', 1);
+          softRect(-87, 5, 23, 2, '#d888ad');
+          for (const x of [-82, -69]) softRect(x, 4, 2.5, 8, '#f2c96a');
+          oval(-63, 8, 3, 4, '#eeb5ce');
+          oval(-63, 8, 1.5, 2, '#662c58');
+        }
         craftAt(57, -3, 0.84, wagonHorse);
         // Fitted breeching, saddle pad and collar transfer the pull to both shafts.
         line([[37, -19], [39, -8], [46, -3], [62, -4], [75, -13]], '#4b3327', 2);
@@ -25492,7 +26275,7 @@
         );
       } else rect(-3, -8, 7, 8, gold);
     } else if (e.kind === 'dungeon' && e.treasury) treasuryEntrance(e.treasuryBoss);
-    else if (e.kind === 'dungeon' || e.kind === 'exit') gate(e.family);
+    else if (e.lockedOrchard || e.kind === 'dungeon' || e.kind === 'exit') gate(e.family);
     else if (e.kind === 'transport') {
       craftedTransport();
     } else if (e.kind === 'bundle') {
@@ -25589,6 +26372,9 @@
       rect(7, -43, 22, 8, '#b4b99e');
     } else if (e.kind === 'landmark') {
       landmark();
+    } else if (e.id === 'mason-guide') {
+      ctx.scale(1.16,1.16);
+      jeweledSkeleton(ctx, e);
     } else if (type === 'npc') {
       if (e.presentation === 'goblin-resident') goblinBody(false, false, false, true);
       else if (e.family && ['teacher', 'smith', 'alchemist'].includes(e.kind)) specialist(e);
@@ -25843,11 +26629,12 @@
         const s = e.visualScale || 1.18;
         ctx.scale(s, s);
       }
-      if (e.crownTroop && !e.mountedCrownRider) crownSoldier();
+      if (e.captainProfile === 'vale-mason') jeweledSkeleton(ctx, e);
+      else if (e.crownTroop && !e.mountedCrownRider) crownSoldier();
       else
         switch (e.species) {
           case 'skeleton':
-            skeletonBody();
+            jeweledSkeleton(ctx, e);
             break;
           case 'wolf':
             if (e.mountedCrownRider) crownDirewolfRider(!!e.ranged);
@@ -28495,6 +29282,38 @@ function havenBanks(ctx,screen,poly,line,visible){
       )
         continue;
       crossingSpan(ctx, screen, x1, x2, lo, hi, stone, materials, region);
+      if (region === 0 && stone) {
+        // A low timber stand on the bank. Keep the samples clear of the deck.
+        const base = screen(R.millBridgeDisplay);
+        ctx.save();
+        ctx.translate(base.x, base.y);
+        ctx.fillStyle = '#252e2455';
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 23, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#3f3529';
+        ctx.lineWidth = 1.3;
+        const plank = (x,y,w,h,fill) => {
+          ctx.fillStyle = fill;
+          ctx.fillRect(x,y,w,h);
+          ctx.strokeRect(x,y,w,h);
+        };
+        for (const x of [-19,15]) plank(x,-13,4,17,'#947045');
+        plank(-22,-16,44,7,'#956b40');
+        plank(-22,-25,44,14,'#c59b62');
+        plank(-20,-23,40,10,'#4d4141');
+        for (const x of [-14,-6,6,14]) {
+          ctx.fillStyle = x < 0 ? '#c54c4c' : '#48a382';
+          ctx.beginPath();
+          ctx.moveTo(x-4,-20); ctx.lineTo(x,-24); ctx.lineTo(x+4,-20); ctx.lineTo(x,-16);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f6e7bc';
+          ctx.fillRect(x-1,-22,2,2);
+        }
+        ctx.fillStyle = '#e2b35f'; ctx.fillRect(-17,-16,12,2);
+        ctx.fillStyle = '#ccd4ca'; ctx.fillRect(5,-16,12,2);
+        ctx.restore();
+      }
     }
     if (region === 0 && R.greenwoodLayout?.version === 2) {
       // Mill service geometry is owned by the current region layout. The

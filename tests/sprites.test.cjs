@@ -32,9 +32,9 @@ assert.match(promptCatalog,/never generate sheets, comparisons, multiple options
 assert.doesNotMatch(promptCatalog,/Warcraft|Ragnarok/i,'prompt catalog cannot reintroduce superseded outside-style direction');
 
 const headings=[...promptCatalog.matchAll(/^### (\d{3}) — ([^\n]+)$/gm)];
-assert.equal(headings.length,297,'audited catalog includes five distinct occupied side-interior entrances');
-assert.equal(new Set(headings.map(m=>m[1])).size,297,'catalog IDs are unique');
-assert(headings.every((m,i)=>Number(m[1])===i+1),'catalog IDs remain continuous from 001 through 297');
+assert.equal(headings.length,298,'audited catalog includes five distinct occupied side-interior entrances');
+assert.equal(new Set(headings.map(m=>m[1])).size,298,'catalog IDs are unique');
+assert(headings.every((m,i)=>Number(m[1])===i+1),'catalog IDs remain continuous from 001 through 298');
 let generated=0,aliases=0,procedural=0;
 for(let i=0;i<headings.length;i++){
  const section=promptCatalog.slice(headings[i].index,i+1<headings.length?headings[i+1].index:promptCatalog.length);
@@ -46,7 +46,7 @@ for(let i=0;i<headings.length;i++){
  assert.equal(states.filter(Boolean).length,1,'entry '+headings[i][1]+' has exactly one production status');
  if(states[0])generated++;else if(states[1])aliases++;else procedural++;
 }
-assert.deepEqual({generated,aliases,procedural},{generated:280,aliases:0,procedural:17},'final audited sprite-production partition');
+assert.deepEqual({generated,aliases,procedural},{generated:280,aliases:0,procedural:18},'final audited sprite-production partition');
 assert(promptCatalog.includes('### 297 — Hero — Rogue (Pícara)'), 'Rogue is represented in the current catalog');
 assert(promptCatalog.match(/### 005 — Companion — Archer \/ Ranger support[\s\S]*allied goblin scout/i),'companion Archer follows the allied-goblin procedural canon');
 assert(promptCatalog.match(/### 023 — Raider Archer[\s\S]*human\('archer'\)[\s\S]*Image-generation prompt/),'hostile Raider Archer has its own simpler canonical body prompt');
@@ -114,7 +114,7 @@ console.log('PASS Static sprite registry preserves exact variants, anchors, scal
  const scope={console,Image:class{set src(src){queueMicrotask(()=>{if(src.endsWith('test-fixture-b.png'))this.onerror();else{this.width=this.naturalWidth=2;this.height=this.naturalHeight=2;this.onload();}})}},fetch:async()=>new Response(JSON.stringify(fixtureManifest)),Response};
  vm.createContext(scope);vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/prototype/sprite-format.js'),'utf8'),scope);vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/prototype/sprites.js'),'utf8'),scope);
  const sprites=scope.PrototypeSprites;await sprites.preload(undefined,Object.keys(fixtureManifest.sprites));assert.equal(sprites.status().loaded,1);assert.equal(sprites.status().failed,1);
- const drawn=[],ctx=new Proxy({measureText:t=>({width:String(t).length*6}),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:(...args)=>{if(k==='drawImage')drawn.push(args)}});
+ const drawn=[],ctx=new Proxy({getTransform:()=>({a:1,d:1}),measureText:t=>({width:String(t).length*6}),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:(...args)=>{if(k==='drawImage')drawn.push(args)}});
  assert.equal(sprites.draw(ctx,{renderKind:'hero',class:'paladin'},{x:100,y:100}),false,'owner-selected Paladin body stays procedural even when an image is cached');
  assert.equal(sprites.draw(ctx,{renderKind:'hero',class:'ranger'},{x:100,y:100}),false,'owner-selected Ranger stays procedural even with cached raster');
  assert.equal(sprites.draw(ctx,{renderKind:'enemy',species:'goblin'},{x:100,y:100}),false);

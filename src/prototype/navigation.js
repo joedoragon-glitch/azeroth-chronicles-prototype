@@ -1060,6 +1060,8 @@
         if (this.s.discovered['atlas:' + id]) return true;
         if (e.type === 'boss') return !!this.s.victories[e.family + ':' + e.form];
         if (!e.captainProfile) return false;
+        // Surrender is his permanent defeat. Earlier saves already record it.
+        if (e.captainProfile === 'vale-mason') return !!this.s.discovered['vale:mason-spared'];
         const site = this.treasuryRecoverySite();
         const state = this.s.treasuryRecovery?.[site?.region];
         return (
@@ -1166,7 +1168,7 @@
           region = this.definition(),
           storyPlaces = {
             vale: ['thorn-local-report', 'mill-pond', 'goblin-camp', 'cache'],
-            march: ['mire-nests', 'night-site'],
+            march: ['mire-nests', 'night-site', 'shore-board'],
             highlands: ['ogre-hearth', 'ore'],
             frontier: ['convoy', 'orc-bivouac'],
             crown: ['siege', 'fortress-gate'],

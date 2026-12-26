@@ -149,89 +149,6 @@
     "Veyra me puso a ayudar a preparar a los reclutas para sus ejercicios. Ha convertido a goblins, ogros y humanos en un verdadero ejército permanente. Detecta una formación torcida tan rápido como un mal corte de pelo; se nota que no ha olvidado su antiguo oficio de cosmetóloga. Respeto su talento. Lo habría admirado más desde casa."
   ]
 };
-  // A short regional clue beside each existing objective; quest rules and rewards are unchanged.
-  const questLore = {
-  "Roads Under Threat": [
-    "The tracks between Millhaven and the farms are no longer entirely safe.",
-    "Los caminos entre Millhaven y las granjas ya no son del todo seguros."
-  ],
-  "Stolen Stores": [
-    "Scornfang's crews are carefully moving and preserving parts of the old Forest Crypt for the winter retreat. Millhaven's carters also want their seized supplies back.",
-    "Las cuadrillas de Scornfang trasladan y conservan con cuidado partes de la vieja Cripta del Bosque para la residencia invernal. Los carreteros de Millhaven también quieren recuperar las provisiones que les han quitado."
-  ],
-  "Keeping Trade Open": [
-    "The mill crossing links orchard wagons to Millhaven's working road.",
-    "El puente del molino conecta los carros del huerto con el camino comercial de Millhaven."
-  ],
-  "Who Owns the Woods?": [
-    "Farms, woodland creatures and the Crown's unfinished estate all share Greenwood's paths.",
-    "Granjas, criaturas del bosque y la residencia inacabada de la Corona comparten los caminos de Greenwood."
-  ],
-  "Unsafe Crossings": [
-    "Raised roads keep the fishing settlements connected, but the wetlands around them are dangerous.",
-    "Los caminos elevados comunican los pueblos pesqueros, pero las marismas que los rodean son peligrosas."
-  ],
-  "Hidden Provisions": [
-    "Direjaw controls the guards at Mirejaw's supply landing. Fisher crews want the provisions held beyond it.",
-    "Direjaw manda sobre los guardias del embarcadero de Mirejaw. Los pescadores quieren recuperar las provisiones retenidas allí."
-  ],
-  "Shadows After Sundown": [
-    "At Lantern Shore, some lights belong to neither boats nor villages.",
-    "En Lantern Shore, algunas luces no pertenecen a barcos ni a aldeas."
-  ],
-  "Beyond the Main Road": [
-    "Reedport, Fisher Camp and Mirejaw's marsh territory do not all answer to the same authority.",
-    "Reedport, Fisher Camp y el territorio de Mirejaw no responden todos a la misma autoridad."
-  ],
-  "Ore Workers at Risk": [
-    "Ironroot's working mines depend on dangerous roads through wolf country.",
-    "Las minas activas de Ironroot dependen de caminos peligrosos que atraviesan territorio de lobos."
-  ],
-  "The Master's Reserve": [
-    "Crag Tyrant keeps the Master of Coin's private Treasury, with paid riders guarding its stores.",
-    "Crag Tyrant custodia el Tesoro privado del Maestro de la Moneda, protegido por jinetes a sueldo."
-  ],
-  "Whose Mountain?": [
-    "The Crown claims Ironroot's silver and copper, but people still live and work on those slopes.",
-    "La Corona reclama la plata y el cobre de Ironroot, pero hay familias que viven y trabajan en esas laderas."
-  ],
-  "Follow the Crowns": [
-    "Silver and copper travel from separate ore workings to Stonecross, where the Dark Lord's portrait is struck on crowns.",
-    "La plata y el cobre llegan de minas distintas a Stonecross, donde se acuñan coronas con el retrato del Dark Lord."
-  ],
-  "An Army Needs Supplies": [
-    "Cinder Warlord inspects the Frontier's convoys and work crews for the military governor; the rebuilt roads have a price.",
-    "Cinder Warlord inspecciona los convoyes y cuadrillas de la Frontera en nombre del gobernador militar; reconstruir los caminos tiene un precio."
-  ],
-  "Roads Still Contested": [
-    "The army keeps the Frontier's repaired crossings open, but fighting has not ended.",
-    "El ejército mantiene abiertos los pasos reparados de la Frontera, pero la lucha no ha terminado."
-  ],
-  "Rebuilding Under Guard": [
-    "New gardens and pale saplings grow beside burned homes. Reconstruction continues under military orders.",
-    "Nuevos huertos y árboles jóvenes crecen junto a casas quemadas. La reconstrucción continúa bajo órdenes militares."
-  ],
-  "A Different Kind of Flight": [
-    "Emberwatch's civilian dragon passage is not Veyrith's unfinished military air project.",
-    "El transporte civil en dragón de Emberwatch no es el proyecto militar aéreo, aún inacabado, de Veyrith."
-  ],
-  "Hostile Ground": [
-    "The Crown's roads connect homes and workshops despite lava channels and Ash-beast territory.",
-    "Los caminos de la Corona conectan casas y talleres pese a los ríos de lava y los territorios de las bestias de ceniza."
-  ],
-  "Dreadmaw's Duty": [
-    "Dreadmaw handles food production and distribution across the provinces, and shares Treasury authority with Cindermaw.",
-    "Dreadmaw organiza la producción y distribución de alimentos entre las provincias y comparte la autoridad del Tesoro con Cindermaw."
-  ],
-  "The Machinery of Rule": [
-    "Crownwatch's public heat, roads and workshops function beside guarded gates, taxes and compulsory work.",
-    "La calefacción pública, los caminos y los talleres de Crownwatch funcionan junto a puertas vigiladas, impuestos y trabajos obligatorios."
-  ],
-  "Ready for the Dark Lord": [
-    "The final fortress lies beyond the Crown's military and ministerial strongholds.",
-    "La fortaleza final se alza tras los bastiones militares y ministeriales de la Corona."
-  ]
-};
   const travelBriefings = {
     march: [
       'The wagon stops at Reedport. Fishing keeps the Marches fed, and raised roads carry people and goods between the villages. Stick to those roads around the lake and give Mirejaw’s marsh island a wide berth.',
@@ -256,6 +173,8 @@
     translate = text => text,
     isPhone = () => false,
     onSpecialistIntroduction = () => {},
+    onQuestAccepted = () => {},
+    onRefugeRest = () => {},
     Campaign,
     D,
     action,
@@ -282,6 +201,8 @@
         current = owner.zone().npcs.find((n) => n.id === site.id && n.kind === 'rest');
       if (!current || zone !== 'vale' || owner.interactionDistance(current) > 115)
         return closeMenu();
+      const showHelp = current.id !== 'minor' ||
+        (!owner.tutorialSkipped() && !owner.s.discovered['vale:refuge-help:minor']);
       const reason = owner.refugeThreat()
         ? 'End nearby combat first.'
         : owner.s.restCooldown > 0 && !owner.peace
@@ -289,7 +210,7 @@
           : '';
       openMenu(
         current.name,
-        getLanguage() === 'es'
+        !showHelp ? '' : getLanguage() === 'es'
           ? 'Descansa aquí para recuperar tu salud y la de tus compañeros vivos. Si mueres, volverás aquí. Ambos refugios comparten una espera de 90 segundos.\nPuedes recuperar a los caídos con el capitán o en el cuartel.'
           : 'Rest here to heal you and living companions.\nSets your death recovery point. Both refuges share a 90s cooldown.\nFallen companions: Captain or Barracks.',
         [
@@ -301,13 +222,15 @@
               const target = game.zone().npcs.find((n) => n.id === site.id && n.kind === 'rest');
               if (target && game.interact(target)) {
                 game.acknowledgeRefuge(target);
+                onRefugeRest();
                 closeMenu();
               } else refugeIntro(site);
             },
             reason || 'Heal and set your recovery point.',
             !!reason,
           ),
-          action(
+          ...(current.id === 'minor' ? reading('minor', () => refugeIntro(current)) : []),
+          ...(showHelp ? [action(
             'Got it',
             () => {
               const game = getGame();
@@ -315,7 +238,7 @@
               closeMenu();
             },
             'Close without resting.',
-          ),
+          )] : []),
         ],
       );
     }
@@ -334,8 +257,49 @@
       onSpecialistIntroduction();
       return entry[getLanguage() === 'es' ? 1 : 0];
     }
+    const localPair = pair => pair[getLanguage() === 'es' ? 1 : 0];
+    function reading(key, back) {
+      const game = getGame(), notes = Campaign.rules.regionalNotes[game.zoneId];
+      if (notes?.[key]) {
+        const noteAction = note => {
+          const title = localPair(note.title || Campaign.rules.questCards[note.quest].title);
+          return action(localPair(['Read', 'Leer']) + ' · ' + title,
+            () => openMenu(title, localPair(note.body), [], back));
+        };
+        const actions = [noteAction(notes[key])];
+        if (key === 'supply-entrance' && notes.accounts && game.s.rescued.cindermaw)
+          actions.push(noteAction(notes.accounts));
+        return actions;
+      }
+      if (game.zoneId === 'march') {
+        const note = Campaign.rules.marchReadings[key];
+        return note ? [action(localPair(note.title), () => openMenu(localPair(note.title), localPair(note.body), [], back))] : [];
+      }
+      const entry = Campaign.rules.greenwoodReadings[key];
+      if (getGame().zoneId !== 'vale' || !entry) return [];
+      const title = key === 'minor'
+        ? localPair(['Gardener’s House', 'Casa del jardinero'])
+        : localPair(Campaign.rules.greenwoodCards[entry.quest].title);
+      const label = key === 'outbound' ? localPair(['Fine cloth', 'Tela fina']) :
+        key === 'board' ? localPair(['In the margin', 'Al margen']) :
+        localPair(['Read', 'Leer']) + ' · ' + title;
+      return [action(label, () => openMenu(title, localPair(entry.body), [], back))];
+    }
+    function specialistReading(n, back) {
+      const pair = Campaign.rules.questFollowups[n.family];
+      if (!pair || !getGame().s.rescued[n.family]) return [];
+      const title = localPair({
+        crypt: ['The skeletons', 'Los esqueletos'],
+        archive: ['Preparation tonics', 'Tónicos de preparación'],
+        abyss: ['The launch platform', 'La plataforma de despegue'],
+      }[n.family]);
+      return [action(localPair(['Read', 'Leer']) + ' · ' + title,
+        () => openMenu(title, localPair(pair), [], back))];
+    }
     function questStory(q) {
-      return questLore[q.name]?.[getLanguage() === 'es' ? 1 : 0] || '';
+      const card = Campaign.rules.questCards[q.id];
+      if (card) return localPair(card.story);
+      return '';
     }
     function dungeonEntranceMenu(ref, back = closeMenu) {
       const game = getGame(),
@@ -397,6 +361,8 @@
               !!reason,
             ),
           ]),
+          ...reading(entrance.id === 'entrance' ? 'crypt-exterior' : entrance.id,
+            () => dungeonEntranceMenu(entrance, back)),
         ],
         back,
       );
@@ -406,6 +372,15 @@
         i = game.regionIndex(),
         target = D.regions[i + n.direction];
       if (!target) return;
+      const es = getLanguage() === 'es';
+      if (n.id === 'mason-coach') {
+        return openMenu(n.name, es
+          ? 'El Lifebuilder te llevará a Lantern Shore de día, sin pasar por Reedport. Él invita. El regreso está incluido.'
+          : 'The Lifebuilder will slip you into Lantern Shore in daylight, bypassing Reedport. His treat. Return passage included.',
+          [action(es ? 'Viajar a Lantern Shore' : 'Ride to Lantern Shore',
+            () => sceneTransitionTo('march', target.name, () => getGame().travel(1, {masonCoach:true})))]);
+      }
+      const locked = n.direction === 1 && game.masonPassageLocked();
       const cost = game.travelFare(i, n.direction),
         work = game.passageWorkQuote(n.direction),
         departureReason = game.lanternFerryReason(n.direction),
@@ -424,7 +399,8 @@
           !!departureReason || game.hero.gold < cost,
         ),
       ];
-      if (work)
+      if (locked) actions.length = 0;
+      if (!locked && work)
         actions.push(
           action(
             'Work for passage · pay ' + work.payment + ' crowns',
@@ -438,12 +414,26 @@
             !!departureReason,
           ),
         );
+      // A local conversation stays optional and follows both travel choices.
+      if (game.zoneId === 'vale' && n.id === 'outbound') {
+        const es = getLanguage() === 'es';
+        const question = es ? '¿Y por qué paran tan lejos de Millhaven?' : 'Why stop so far from Millhaven?';
+        actions.push(action(question, () => openMenu(n.name, es
+          ? '¿Millhaven? Si nuestros mejores clientes son los esqueletos. Por eso paramos aquí primero. Cobran y enseguida vienen a ver qué piedras nuevas trajimos.\n\nEl Lifebuilder nos tiene dicho que hasta que los muchachos no terminen el turno, ni se nos ocurra enseñarles lo que trajimos. Que se distraen.'
+          : 'Millhaven? The skeletons are our best customers. That’s why we stop here first. Soon as they get paid, they come to see what new stones we’ve got.\n\nThe Lifebuilder made it very clear we’re not to show the boys a thing until they finish their shift. They get distracted.',
+          [], () => transport(n))));
+      }
+      if (locked) return openMenu(es ? 'Carreta de mercaderes' : 'Merchant wagon',
+        es ? 'Con esta carreta puedes salir de Greenwood. ¿Y después qué? Ni siquiera sabes dónde tiene el Señor Oscuro a los demás especialistas.\n\nQuizás el capitán de los esqueletos que anda por aquí lo sepa.'
+           : 'This wagon can get you out of Greenwood. Then what? You don’t even know where the Dark Lord is keeping the other specialists.\n\nMaybe that skeleton captain nearby knows.',
+        [...actions, ...reading(n.id, () => transport(n))]);
       const briefing = !game.s.discovered[target.id + ':arrival']
         ? travelBriefings[target.id]?.[getLanguage() === 'es' ? 1 : 0]
         : null;
       openMenu(
         n.name,
-        (briefing ? briefing + '\n\n' : '') +
+        (game.zoneId === 'vale' && n.id === 'outbound' ? approvedNarrative.C05[getLanguage() === 'es' ? 'es' : 'en'] + '\n' : '') +
+          (briefing ? briefing + '\n\n' : '') +
           (ferryPassage ? ferryPassage + '\n\n' : '') +
           (game.s.mode === 'developer'
             ? 'FREE — Developer Mode. Travel has no fare or return-ticket requirement.'
@@ -453,7 +443,7 @@
               (work
                 ? ' Both local specialists are rescued: the crew will accept help with their supplies for the fare shortfall.'
                 : '')),
-        actions,
+        [...actions, ...reading(n.id, () => transport(n))],
       );
     }
     function expeditionSupportActions(n, refresh) {
@@ -1304,7 +1294,7 @@
             es
               ? 'Aquí puedes entregar el tributo que recuperen tus compañeros a cambio de coronas. Para enviarlos a recoger tributo, primero tendrás que rescatar a Mira y aprender el rango 2 de Expedición.'
               : 'Here you can exchange the tribute your companions recover for crowns. Before you can send them to collect tribute, you will need to rescue Mira and learn Expedition Rank 2.',
-            [inventoryLink],
+            [inventoryLink, ...(g.s.quests['quest-tutorial-board']?.paid ? reading(n.id, () => supplier(n, back)) : [])],
             back,
             { view: 'npc-service-catalog' },
           );
@@ -1313,7 +1303,7 @@
         openMenu(
           n.name,
           'Tribute collection and delivery. Visiting unloads all company cargo, including resting and fallen companions.',
-          [inventoryLink, barracksGatherAction(n, () => supplier(n, back))],
+          [inventoryLink, barracksGatherAction(n, () => supplier(n, back)), ...reading(n.id, () => supplier(n, back))],
           back,
           { view: 'npc-service-catalog' },
         );
@@ -1403,6 +1393,7 @@
               : 'No spent training points to refund',
             !spentTalents || getGame().hero.gold < respecCost,
           ),
+          ...specialistReading(n, () => supplier(n, back)),
         ],
         back,
         { view: 'npc-service-catalog' },
@@ -1593,6 +1584,7 @@
                 'Optional · cosmetic · free',
             ),
           ),
+          ...specialistReading(n, () => smith(n, back)),
           ...(supportActions.length
             ? [{ kind: 'section', label: 'Expedition support' }, ...supportActions]
             : []),
@@ -2201,11 +2193,17 @@
       );
     }
     function barracksLaborMenu(b, back) {
+      const place = n => {
+        const name = n.siteName || n.name;
+        return getLanguage() === 'es'
+          ? Campaign.rules.siteNamesEs[getGame().zoneId]?.[n.site] || translate(name)
+          : name;
+      };
       const nodes = getGame().visibleResourceNodes(),
         hidden = getGame().hiddenTributeNodes(),
         actions = nodes.map((n) =>
           action(
-            'Recover Dark Lord Tribute · ' + (n.siteName || n.name),
+            translate('Recover Dark Lord Tribute') + ' · ' + place(n),
             () => {
               if (getGame().gather(n.id)) closeMenu();
             },
@@ -2216,11 +2214,16 @@
             !getGame().availableGatherers().length,
           ),
         );
-      if (getGame().zoneId === 'highlands') {
+      if (Campaign.rules.physicalScouting.includes(getGame().zoneId) && b.kind !== 'barracks') {
+        if (hidden.length) actions.push(action(
+          localPair(['Search from a completed Barracks', 'Busca desde un cuartel terminado']),
+          () => {}, localPair(['Escort your companions to uncover hidden tribute.',
+            'Escolta a tus compañeros para encontrar el tributo oculto.']), true));
+      } else if (Campaign.rules.physicalScouting.includes(getGame().zoneId)) {
         for (const n of hidden)
           actions.push(
             action(
-              'Search ' + n.siteName,
+              localPair(['Search ', 'Investigar ']) + place(n),
               () => {
                 if (getGame().scoutTribute(n.id, b.id)) closeMenu();
                 else barracksLaborMenu(b, back);
@@ -2880,7 +2883,7 @@
         'Operations',
         'Quests and resource gathering.',
         [
-          action('Local objectives', () => quests(true, returnHere)),
+          action('Local objectives', () => quests('local', returnHere)),
           ...(!progressiveBarracks() || (getGame().s.expeditionRank || 1) >= 2 ?
             [barracksGatherAction(b, returnHere)] : []),
           ...(b.full
@@ -2978,7 +2981,7 @@
         },
         stock
           ? 'Consumes one · +10% maximum HP until rest or defeat'
-          : 'None owned · Buy one here or from Neri',
+          : localPair(Campaign.rules.questFollowups.archive),
       );
     }
     function barracksMenu(ref, back = closeMenu) {
@@ -3695,8 +3698,8 @@
         // The final approach is a Main Story milestone, not a Side Quest.
         // Put its one-line world clue at its actual presentation point.
         const approachLore = questStory(finalApproach);
-        present(summary + '\n' + finalApproach.name +
-          (approachLore ? '\n' + approachLore : ''), [
+        present(summary + '\n' + translate(finalApproach.name) + '\n' + approachLore + '\n' +
+          localPair(Campaign.rules.questCards[finalApproach.id].goal), [
           ...mainStory,
           guideAction(finalApproach.name, gate),
         ]);
@@ -3736,6 +3739,39 @@
         back,
       );
     }
+    function regionalCard(q, completed, back, atBoard) {
+      const game = getGame(), card = Campaign.rules.questCards[q.id];
+      const title = localPair(card.title), reward = q.gold + localPair([' crowns', ' coronas']) + ' · ' + q.xp + ' XP';
+      const resolved = game.s.quests[q.id]?.closedByPeace;
+      const summary = resolved ? localPair(['Resolved by peace', 'Resuelta por la paz']) : reward;
+      const goal = q.objective === card.goal[0] ? localPair(card.goal) : translate(q.objective);
+      const progress = translate(game.questProgress(q, undefined, getLanguage()));
+      const siteChecklist = q.id === 'quest-5' && !q.minSites;
+      const instruction = siteChecklist ? localPair(['Visit all five places in any order.', 'Visita los cinco lugares en cualquier orden.']) : goal;
+      const handwritten = !completed && (q.id === 'quest-7' || q.id === 'quest-10');
+      const offered = !completed && q.secondary && !game.s.quests[q.id]?.active;
+      const canAccept = atBoard === true && game.zoneId === q.region;
+      const state = offered ? localPair(['Available', 'Disponible']) : localPair(['Active', 'Activa']);
+      const row = action(title, () => {
+        const target = !completed && !offered && game.questDestination(q.id);
+        const actions = completed ? [] : offered ? (canAccept ? [
+          action(localPair(['Accept quest', 'Aceptar misión']), () => {
+            if (!game.accept(q.id)) return back();
+            onQuestAccepted();
+            if (game.s.quests[q.id].paid) return back();
+            regionalCard(q, false, back, atBoard).action();
+          }),
+        ] : []) : [
+          action(localPair(['Show on map', 'Ver en el mapa']), () => showMap(back, q.id), '', !target),
+          action('Track quest', () => storyNavigate(target, q.name, q.id), '', !target),
+        ];
+        openMenu(title, [questStory(q), ...(completed ? [] : [instruction, progress]), summary,
+          ...(offered && !canAccept ? [localPair(['Accept this quest at the local quest board.', 'Acepta esta misión en el tablón de la región.'])] : [])].join('\n\n'),
+          actions, back, { view:'quest-detail', layout:'choices', handwritten });
+      }, completed ? summary : state + ' · ' + goal + '\n' + summary);
+      row.handwritten = handwritten;
+      return row;
+    }
     function quests(atBoard, back = closeMenu, completed = false, sideQuests = false, browse = false, introduction = false) {
       const activeSuffix = getLanguage() === 'es' ? ' · ACTIVA' : ' · ACTIVE';
       if (!completed && !sideQuests) {
@@ -3749,7 +3785,7 @@
             cellar = guided && atBoard && tutorials.some(q => q.kind === 'tutorial-board');
           const observer = introduction && g.s.discovered['npe:v1:observerIntro'];
           const stores = g.s.quests['quest-2'];
-          const featureStores = introduction && stores?.active && !stores.paid && !stores.closedByPeace;
+          const featureStores = introduction && stores && !stores.paid && !stores.closedByPeace;
           if (observer) {
             const teacher = objectives.find(row => row.label === 'A Teacher Taken');
             if (teacher) teacher.tutorialHighlight = true;
@@ -3787,16 +3823,15 @@
               ...(cellar ? [] : guided ? [action(es ? 'Ver todas las misiones' : 'Browse all quests',
                 () => quests(atBoard, returnHere, false, false, true))] : [
                 ...objectives,
-                ...(featureStores ? [action('Stolen Stores',
-                  () => storyNavigate(g.questDestination('quest-2'), 'Stolen Stores', 'quest-2'),
-                  es ? 'Misión secundaria · Recupera dos alijos del tesoro del capitán Scornfang.'
-                     : 'Side quest · Recover two caches from Captain Scornfang’s Treasury.')] : []),
+                ...(featureStores ? [regionalCard(g.questDefs().find(q => q.id === 'quest-2'),
+                  false, returnHere, atBoard)] : []),
                 action(
                   'Side Quests',
                   () => quests(atBoard, returnHere, false, true),
                   'Optional tasks, exploration and extra rewards.',
                 ),
                 action('Completed quests', () => quests(atBoard, returnHere, true, true)),
+                ...(atBoard && !introduction ? reading('board', returnHere) : []),
                 ...(!atBoard ? [action('Announcements', () => announcements(returnHere))] : []),
               ]),
             ],
@@ -3816,7 +3851,7 @@
           .filter(
             (q) =>
               (!atBoard || q.region === game.definition().id) &&
-              (completed || (!q.tutorial && q.kind !== 'rescue' && !q.requiresRescues)) &&
+              (completed || q.secondary) &&
               (completed
                 ? game.s.quests[q.id]?.paid || game.s.quests[q.id]?.closedByPeace
                 : !game.s.quests[q.id]?.paid && !game.s.quests[q.id]?.closedByPeace),
@@ -3825,10 +3860,13 @@
         completed ? 'Completed quests' : 'Side Quests',
         completed
           ? 'Finished quests and rewards.'
-          : 'Tap a quest to track it. Rewards arrive automatically.',
+          : atBoard === true
+            ? localPair(['You can accept a quest here. What you’ve already done counts, and rewards are automatic.', 'Puedes aceptar la misión aquí. Lo que ya hiciste cuenta y la recompensa se entrega automáticamente.'])
+            : localPair(['Accept quests at the local quest board. Rewards arrive automatically.', 'Acepta las misiones en el tablón de cada región. Recibirás las recompensas automáticamente.']),
         [
-          ...local.map((q) =>
-            action(
+          ...local.map((q) => Campaign.rules.questCards[q.id]
+            ? regionalCard(q, completed, returnHere, atBoard)
+            : action(
               translate(q.name) + (completed ? '' : activeSuffix),
               () => {
                 const destination = getGame().questDestination(q.id);
