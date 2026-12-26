@@ -1,8 +1,64 @@
-# Secondary Quests 2.0 · Phase I
+# Secondary Quests 2.0 · Phases I and II
 
 **Interim implementation for v0.9.2 · draft #1014.** Related to #1010 §5 and #937. All 19 secondary cards and the main fortress approach use the bilingual passages below. Greenwood includes the [wagon roster](GREENWOOD_COMPOUND_RELOCATION_20261221.md#merchant-wagon-roster--1014-draft), skeleton artwork, orchard passage, road samples, merchant exchange and Borin’s optional reading. The Lifebuilder encounter remains in #1015. Keep a single merchant exchange when integrating those branches.
 
 Regions 2–5 use the first pass for this milestone, with the two separately approved handwritten Marches notices. Keep the later alternatives in the [review notes](#marches-review-handoff) for future design work. No new AI, cache removal, additional quest, epilogue or canon decision. No release authorized.
+
+## Phase II allocation
+
+Greenwood uses Joel’s approved amounts. The remaining regions are a first balance pass based on required encounters, access conditions and overlap with the main route. Timed victories and device playtesting remain outstanding.
+
+| Region | Main story XP | Secondary XP | Total XP | Crowns |
+| --- | ---: | ---: | ---: | ---: |
+| Greenwood | 300 | 300 | 600 | 160 |
+| Flooded Marches | 620 | 580 | 1200 | 380 |
+| Ironroot Highlands | 960 | 840 | 1800 | 700 |
+| Ashen Frontier | 1500 | 900 | 2400 | 1200 |
+| Dark Crown | 1945 | 1055 | 3000 | 1900 |
+| Total | 5325 | 3675 | 9000 | 4340 |
+
+The main quest pays once at rescue. Boss combat XP stays separate and subject to the existing level gap. The fortress gate is its own final objective. Paid saves keep their XP. Any unpaid quest uses the current table on completion, so campaigns spanning the update may earn a different total. No back pay or clawback.
+
+| ID | Quest | Previous XP | New XP |
+| ---: | --- | ---: | ---: |
+| 0 | A Teacher Taken | 50 | 170 |
+| 1 | For the Satisfaction of It | 88 | 75 |
+| 2 | First in Line | 100 | 120 |
+| 3 | An Unfinished Retreat | 137 | 130 |
+| 4 | A New Pair of Eyes | 50 | 40 |
+| 5 | A Winter Residence | 175 | 65 |
+| 6 | The Island Prisoner | 225 | 290 |
+| 7 | Unsafe Crossings | 175 | 150 |
+| 8 | Records at Risk | 300 | 330 |
+| 9 | Hidden Provisions | 175 | 215 |
+| 10 | Shadows After Sundown | 150 | 125 |
+| 11 | Beyond the Main Road | 175 | 90 |
+| 12 | The Tyrant's Grip | 350 | 460 |
+| 13 | Ore Workers at Risk | 350 | 230 |
+| 14 | An Unwilling Hand | 475 | 500 |
+| 15 | The Master's Reserve | 225 | 350 |
+| 16 | Whose Mountain? | 250 | 150 |
+| 17 | Follow the Crowns | 150 | 110 |
+| 18 | Captive at the Front | 475 | 700 |
+| 19 | An Army Needs Supplies | 450 | 250 |
+| 20 | Wings of War | 625 | 800 |
+| 21 | Roads Still Contested | 400 | 350 |
+| 22 | Rebuilding Under Guard | 300 | 200 |
+| 23 | A Different Kind of Flight | 150 | 100 |
+| 24 | The Last Lesson | 825 | 925 |
+| 25 | Hostile Ground | 475 | 400 |
+| 26 | A Smith in Chains | 825 | 900 |
+| 27 | Dreadmaw's Duty | 400 | 475 |
+| 28 | The Machinery of Rule | 250 | 180 |
+| 29 | Ready for the Dark Lord | 225 | 120 |
+
+### Regional decisions
+
+* **Greenwood.** Five ordinary level-one kills plus the patrol give 120 XP. The bridge and wagon add 40. A level-two Thornfang victory adds 30 combat XP and Mira’s rescue adds 170 quest XP, reaching 360. The estate tour no longer outweighs either rescue.
+* **Flooded Marches.** Mirejaw’s compound and the Keeper’s Archive carry the largest awards. Direjaw and the three guarded caches now pay more than six Reed Beasts. Lantern Shore retains a premium over the survey for its night restriction and two Wraiths.
+* **Ironroot.** Seven outdoor enemies plus a crossing previously paid as much as rescuing Orin. Shift that weight toward the compound, the Colossus and Crag Tyrant’s guards. Keep the two-stop ore route below the three-site survey.
+* **Ashen Frontier.** No Treasury recovery here. Visiting the convoy, bridge and checkpoint can overlap the Warlord route. It now pays less than the eight-enemy patrol. Abyss Bastion and Lyss’s rescue take most of the difference. The passenger landing is one stop.
+* **Dark Crown.** Keep the two rescues close given Cindermaw’s compound and Veyra’s Citadel. Dreadmaw’s guarded Treasury outranks the patrol. Both rescue objectives already pay before the gate award, so the gate pays the smallest amount.
 
 ## Phase II baseline
 
@@ -16,8 +72,6 @@ The figures below are the nominal rewards in questDefs before redistribution. ID
 | Ashen Frontier | 19 (450 / 250), 21 (400 / 200), 22 (300 / 50), 23 (150 / 0) | 1300 / 500 | 2400 / 1200 |
 | Dark Crown | 25 (475 / 300), 27 (400 / 250), 28 (250 / 60) | 1125 / 610 | 3000 / 1900 |
 | Total | 19 secondary, 11 main | 4488 / 1650 | 9000 / 4340 |
-
-Next, compare time spent on detours, required fights, access conditions and discoveries earned along the main route. Separate fresh campaigns from older saves. Scripted objective tests do not measure player effort. Reallocate quest XP only after reviewing difficulty. Leave combat XP alone.
 
 ## What the adventurer collects
 
@@ -493,6 +547,6 @@ C04, C09 and C21 are third-person menu readings, never new statements attributed
 ### Cross-region acceptance checklist
 
 * Exercise all 20 entries with real objective events, wrong-region controls and reward deltas against the baseline. Test Greenwood’s unrestricted count and all five estate arrivals in varied order, both forged notices, remaining patrol and survey rules, duplicate/extra discoveries, pre-board credit and tracking. Exercise all four Treasury lockouts, pending guards, partial recovery, reentry, captain return and zero lost crowns. Check the night boundary, both travel sites without paying, convoy permutations and gate before/after each rescue.
-* Verify fresh, legacy v5 partial, paid and peace-closed campaigns, Normal, Nightmare, Succession, save/restore, export/import and checkpoint recovery. Check one payment and mastery grant only. Confirm no edits to XP, crowns, combat, progression thresholds or tutorial rewards. Keep the same nominal reward table even though objective timing may shift. Record actual effort and timing for later Phase II without setting new amounts.
+* Verify fresh, legacy v5 partial, paid and peace-closed campaigns, Normal, Nightmare, Succession, save/restore, export/import and checkpoint recovery. Check one payment and mastery grant only. Verify individual Phase II payouts and unchanged regional totals, crowns, combat, thresholds and tutorial rewards. Record actual effort in earned runs.
 * Run focused quest, tutorial, archive, navigation, narration and save checks. Verify each proposed inspection is actually reachable without blocking primary actions. Test simultaneous completions, combat, travel, language switches, menu dismissal and reload for no duplicate narrative. Inspect phone landscape and desktop on Pixi and Canvas. Distinguish controlled fixtures from earned regional playthroughs and owner device acceptance.
-* Keep the Marches alternatives parked. Use the baseline above for the next review. Reconcile #937 and affected current documentation with actual behavior at implementation. No Phase II allocation, merge, publication, PWA update or external testing authorized by this design.
+* Keep the Marches alternatives parked. Compare earned results to the Phase II allocation above. Reconcile #937 and affected current documentation with actual behavior at implementation. Merge, publication, PWA update and external testing remain outside this approval.
