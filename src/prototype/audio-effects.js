@@ -225,7 +225,6 @@
         const priority = this.sourcePriority || 1,
           now = ctx.currentTime;
         if (
-          this.voices.size > 38 ||
           !this.allowSfx('gesture:' + name, now, 0.032) ||
           !this.reserveVoice(priority)
         )
@@ -236,11 +235,11 @@
           gain = ctx.createGain();
         osc.buffer = cache.get(name);
         if (osc.playbackRate) osc.playbackRate.value = pitch;
-        gain.gain.value = level * (now - this.lastWarning < 0.4 ? 0.43 : 1);
+        gain.gain.value = level * (this.eventLevel ?? 1) * (now - this.lastWarning < 0.4 ? 0.43 : 1);
         osc.connect(gain);
         gain.connect(this.buses.effects);
         const voice = { osc, gain, bus: 'effects', score: null, priority };
-        this.voices.add(voice);
+        this.trackVoice(voice, now, now + osc.buffer.duration / pitch);
         osc.onended = () => {
           osc.disconnect();
           gain.disconnect();

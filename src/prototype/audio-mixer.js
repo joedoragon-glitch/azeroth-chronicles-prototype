@@ -38,24 +38,54 @@
           (this.settings.muted ? 0 : 1)
         );
       }
+      trackVoice(v, at, ends) {
+        v.at = at;
+        v.ends = ends;
+        v.reason = this.eventReason || v.bus;
+        v.attention = this.eventAttention ?? 1;
+        this.voices.add(v);
+      }
+      reapFinished(now) {
+        // Only sources with a known finite end. Wall time never retires audio.
+        for (const v of this.voices) {
+          if (!(v.ends + 0.08 < now)) continue;
+          this.countAudio('lateCleanup');
+          v.osc.onended?.();
+          this.voices.delete(v);
+        }
+      }
       reserveVoice(priority = 1) {
         const limit = priority >= 3 ? 64 : priority >= 1 ? 60 : 56;
         if (this.voices.size < limit) return true;
-        if (priority < 2) return false;
-        const victim = [...this.voices].find(
-          (v) => (v.priority ?? (v.bus === 'music' ? 0 : 1)) < priority,
-        );
-        if (!victim) return false;
-        try {
-          victim.osc.stop();
-        } catch (_) {}
+        const now = this.ctx.currentTime;
+        if (this.lastSweep !== now) {
+          this.lastSweep = now;
+          this.reapFinished(now);
+          if (this.voices.size < limit) return true;
+        }
+        // Leave the last four places for warnings/UI. At the soft ceiling
+        // replace background work only when the incoming cue outranks it.
+        let victim, lowest = priority * 10;
+        if (priority >= 2) for (const v of this.voices) {
+          if (v.bus === 'music' || v.osc.loop || v.recordedScore || v.bus === 'interface') continue;
+          const rank = (v.priority ?? 1) * 10 + (v.attention ?? 1);
+          if (rank >= lowest || (v.attention >= 3 && this.eventAttention !== 4)) continue;
+          lowest = rank;
+          victim = v;
+        }
+        if (!victim) {
+          this.countAudio('refused' + priority);
+          return false;
+        }
+        this.countAudio('replaced' + victim.bus);
+        try { victim.osc.stop(); } catch (_) {}
         victim.osc.disconnect();
         victim.gain.disconnect();
         victim.filter?.disconnect();
         victim.pan?.disconnect();
         victim.release?.();
         this.voices.delete(victim);
-        return this.voices.size < 64;
+        return true;
       }
     }
     for (const name of Object.getOwnPropertyNames(Owner.prototype))
