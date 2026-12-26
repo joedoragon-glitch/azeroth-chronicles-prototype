@@ -21,7 +21,7 @@ for (const language of ['en', 'es']) {
       partyHp = g.s.party[0].hp,
       cooldown = g.s.restCooldown;
     e.get('touch-interact-button').click();
-    assert.equal(e.get('modal-title').textContent, site.name);
+    assert.equal(e.get('modal-title').textContent, id === 'rest' ? t(site.name, 'Refugio de Millhaven') : site.name);
     assert(e.get('modal-description').textContent.split(/\s+/).length < 45);
     assert(e.get('modal-description').textContent.includes('90'));
     assert.equal(g.hero.hp, hp);

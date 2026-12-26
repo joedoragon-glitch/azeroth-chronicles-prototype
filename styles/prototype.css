@@ -893,6 +893,23 @@ body.menu-open::before {
 }
 
 /* Opt-in combat laboratory. Not visible in ordinary play. */
+#developer-basic {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 7;
+  width: 98px;
+  height: 48px;
+  padding: 4px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff2bd;
+  border-color: #c9b47c;
+  text-align: center;
+  touch-action: manipulation;
+}
+#developer-basic[hidden] { display: none !important; }
 #developer-summon,
 #developer-finisher {
   position: fixed;
@@ -968,6 +985,7 @@ body.menu-open::before {
   overflow-wrap: anywhere;
   pointer-events: auto;
 }
+body.menu-open #developer-basic,
 body.menu-open #developer-summon,
 body.menu-open #developer-finisher {
   visibility: hidden;

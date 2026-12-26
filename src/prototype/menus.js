@@ -898,7 +898,11 @@
       openMenu(
         'Using skills',
         {
-          summary: isPhone() ? 'Basic attacks are automatic. Tap the lower bar for normal skills and the upper bar for charged skills. Preparation finishes automatically.' :
+          summary: getGame().s.mode === 'developer'
+            ? (getLanguage() === 'es'
+                ? 'Pulsa Ataque básico para cada golpe. Las habilidades normales están abajo y las cargadas arriba.'
+                : 'Press Basic attack for each strike. Normal skills are below and charged skills above.')
+            : isPhone() ? 'Basic attacks are automatic. Tap the lower bar for normal skills and the upper bar for charged skills. Preparation finishes automatically.' :
             'Click below for normal skills or above for charged skills. Hover for details. Click the description to open the Skill journal. You can also tap a skill key for normal or hold and release it for charged.',
           sections: [
             {

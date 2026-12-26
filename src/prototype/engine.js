@@ -1492,7 +1492,9 @@
           case 'charm':
             return this.s.party.some((u) => this.isCharmedCompanion(u))
               ? 'Recover a fallen Charmed companion or Charm another eligible monster before practicing Recall.'
-              : 'Charm an eligible monster with Rogue automatic attacks; the Rogue begins without companions.';
+              : this.s.mode === 'developer'
+                ? 'Use Basic attack to Charm an eligible wild monster.'
+                : 'Charm an eligible monster with Rogue automatic attacks; the Rogue begins without companions.';
           case 'practice-normal':
             return 'Use the first skill on the lower bar against a monster.';
           case 'practice-charged':

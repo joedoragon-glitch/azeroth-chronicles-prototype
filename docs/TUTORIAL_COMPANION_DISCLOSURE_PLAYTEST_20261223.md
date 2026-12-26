@@ -1,12 +1,24 @@
 # Tutorial recovery and interface defects
 
-## Draft #1005 · 25 December 2026
+## Draft #1005 · 26 December 2026
 
-This replaces the Ranger-only checkpoint and the assessment-only status in [the investigation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005#issuecomment-8083195795). The branch contains gameplay changes. Main a8cb6320 had the same gameplay as published dev.347 c4e6281d. The subsequent Mage reports identify dev.347. The original failing session has no verified runtime revision. The draft integrated main d9e1d7bc, which records the dev.348 deployment from 13447f25 (#1003). Tutorial changes remain unpublished and physical-device acceptance is pending.
+This replaces the Ranger-only checkpoint and the assessment-only status in [the investigation](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005#issuecomment-8083195795). The branch contains gameplay changes. Main a8cb6320 had the same gameplay as published dev.347 c4e6281d. The subsequent Mage reports identify dev.347. The original failing session has no verified runtime revision. The draft now includes main 510d7c9 (dev.349 plus #1004 documentation). Tutorial changes remain unpublished and physical-device acceptance is pending.
+
+## Owner clarification and draft checks
+
+Keep [the working opening](NPE_ONBOARDING_20261214.md) including field practice before the tour. The earlier Ranger route is diagnostic evidence. The later Mage run confirmed the structure while exposing real prompt, translation, tracking and ending problems. Do not reorder the lessons to recreate an earlier report.
+
+The Rogue could stall because opening protection prevented the automatic bell attack. Lift it at the accepted guided briefing for the Rogue only. Developer suppressed automatic attacks and Charm independently. Keep automation off, provide one manual basic per press for all four classes and allow natural eligible targets. Developer summons remain excluded. The introductory 12% roll now succeeds by eligible hit four. Ordinary play retains the eighth-hit guarantee. No free recruit or simulated manual skill credit.
+
+- Run `node tests/developer-basic.test.cjs` for protection, manual input, restored streaks, skipped lessons, invalid contacts and ordinary pity after losing the first companion.
+- Run `node tests/tutorial-field-playthrough.cjs rogue` and repeat with `rogue developer`. The accelerated production shell uses simulated controls, real movement, combat and interactions, and reloads at checkpoints. All four Normal classes and Developer Rogue reached the book and Captain response. This exercises the opening only. A separate Nightmare Ranger run used an already eligible profile.
+- Additional cases covered early visits, dismiss and resume, skip, return by wagon from Reedport, and death on entering the Cellars early. Ranger and Mage resumed practice after Refuge recovery.
+- Checked the Developer button in Chromium at phone sizes from 568×320 through 912×420 in both handed layouts and on desktop. Verified real input and Rogue conversion in controlled Canvas and Pixi scenes. Checked English and Spanish menu bounds. These are emulations.
+- A local dev.349 release-source run passed fresh start, background, reload and canceled/confirmed replacement. A Developer Ranger followed by Normal Ranger and Rogue in the same page retained independent slots and enrolled Normal lessons. This did not reproduce the earlier startup stall or establish which update the phone adopted. Keep #1006 and device acceptance separate.
 
 ## Save and release handoff
 
-**Owner hold.** Keep #1005 in draft. No merge to main, release or PWA update. Do not infer permission from green checks or a mergeable branch. Work in #1011 owns the save redesign. [Candidate b466a345](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1011/commits/b466a345a15fa59a0a90797b6805c962ca78555b) targets dev.349 with v5 only, using the existing world generator and a fresh start for older saves. It supersedes the compact v4 design in d7cd719. This tutorial branch still runs v4. Its v4 results establish a baseline only.
+**Owner hold.** Keep #1005 in draft. No merge to main, release or PWA update. Do not infer permission from green checks or a mergeable branch. Work in #1011 owns the save redesign. The separate dev.350 candidate reviewed at 11fd84e5 targets v5 only, using the existing world generator and a fresh start for older saves. The b466a345 results below are historical and do not certify that candidate. It supersedes the compact v4 design in d7cd719. This tutorial branch still runs v4. Its v4 results establish a baseline only.
 
 **Isolated v5 check.** On b466a345, create a Normal and a Developer Ranger, brief companions, Recall and brief Barracks. Seed discovery flags for enrollment, practice, tour progress, a dismissed excursion, Barracks visit and pending return as a serialization fixture. Compare the full discovery map and all 33 quest records after JSON pack/restore, a new persistence session loading from memory storage, and restoring the external export. Both modes passed. The combined flags are artificial. This establishes record retention only. The combined game, import UI and recovery paths still need validation.
 
@@ -15,9 +27,10 @@ A separate creator check with the unmodified b466a345 runtime and its production
 Before any integration, compare the actual v5 implementation with the tutorial data below. Preserve their meaning through save, Continue, export/import and recovery within v5. Recheck Normal and Developer separately, including canceled replacement. Do not treat a legacy export or a tutorial skip as earned progress.
 
 - Preserve enrollment, skip, movement, skill inspection, first lawful Charm, both real cast receipts, Captain briefing, Recall practice and town visits. The three quest IDs alone cannot reconstruct this order.
+- Preserve npe:v1:charmMiss1 through charmMiss3 and firstCharm separately from rogueCharmFailures. Reload after three valid misses, then confirm the next valid bell contact converts and clears both streaks. A fallen companion never reopens introductory pity.
 - Reconstruct the built Barracks and retain the optional first visit, Board steps, one-time Codex claim and pending Captain acknowledgment independently. Reload before and after each handoff. The bonus must apply exactly once.
 - Dismissing an excursion reminder cannot skip the lesson. Re-entering Millhaven must restore guidance. Keep the later gathering chapter separate.
-- Reconcile app.js, engine.js, the production shell, companion and quest UI tests and development state. Port the #1005 guidance test’s slot assertions to v5 and preserve the v5 simulated write failure in the update test alongside its polling fix. Regenerate the worker after reconciling versions against current main. Verify a distinct build identity for any future release, then seek owner authorization.
+- Reconcile app.js, engine.js, the production shell, companion and quest UI tests and development state. Keep the slot assertions based on persistence.saveKey and preserve the v5 simulated write failure in the update test alongside its polling fix. Regenerate the worker after reconciling versions against current main. Verify a distinct build identity for any future release, then seek owner authorization.
 
 ## Findings and changes
 

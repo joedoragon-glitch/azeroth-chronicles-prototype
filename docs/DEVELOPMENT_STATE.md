@@ -7,9 +7,9 @@
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
-## 25 December 2026 — Tutorial recovery · #1005 draft
+## 26 December 2026 — Tutorial recovery · #1005 draft
 
-[Findings, changes and verification](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover fresh Developer enrollment, Greenwood guidance, localized menus, the Barracks and Codex handoffs and map cleanup. The owner has put integration and publication on hold for the v5 save redesign in #1011. Published dev.348 and the #1005 draft differ on Developer enrollment. The [audit](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md#normal-mode-audit) reproduced several ways to bypass recommended lessons and verified dev.347 to dev.348 delivery in local Chromium. The original Normal session and adoption on the owner's phone remain unverified.
+[Findings, changes and verification](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover fresh Developer enrollment, Greenwood guidance, localized menus, the Barracks and Codex handoffs and map cleanup. The owner has put integration and publication on hold for the v5 save redesign in #1011. Draft #1005 incorporates main 510d7c9. Published dev.349 lacks the draft’s Developer enrollment and manual basic attack. Preserve field practice before the tour. The Rogue’s first guided Charm succeeds by eligible hit four. Ordinary pity stays at eight. The [audit](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md#normal-mode-audit) reproduced several ways to bypass recommended lessons and verified dev.347 to dev.348 delivery in local Chromium. The original Normal session and adoption on the owner's phone remain unverified.
 
 
 

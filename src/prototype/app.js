@@ -870,6 +870,13 @@
     'Charm': 'Encantamiento',
     'Find your first companion': 'Consigue tu primer compañero',
     'Visit the Quest Board in Millhaven.': 'Visita el tablón de misiones de Millhaven.',
+    'Millhaven Supplies': 'Puesto de suministros de Millhaven',
+    'Millhaven Refuge': 'Refugio de Millhaven',
+    'Millhaven Captain': 'Capitán de Millhaven',
+    'Millhaven Quest board': 'Tablón de misiones de Millhaven',
+    'Old Orchard Cellars': 'Antiguas bodegas del huerto',
+    'The Art of Misdirection': 'El arte del engaño',
+    'Use Basic attack to Charm an eligible wild monster.': 'Usa Ataque básico para encantar a un monstruo salvaje apto.',
     'Visit Millhaven Supplies.': 'Visita el puesto de suministros de Millhaven.',
     'Visit the Refuge in Millhaven.': 'Visita el refugio de Millhaven.',
     'Leave town and try to charm a monster.': 'Sal del pueblo y prueba a encantar un monstruo.',
@@ -3785,6 +3792,7 @@
     const say = (en, spanish) => (es ? spanish : en);
     const phone = platform.mode === 'phone';
     rememberFirstCharm();
+    const manualBell = game.s.mode === 'developer' && game.hero.class === 'rogue';
     const charmLesson =
       game.hero.class === 'rogue' &&
       game.tutorialStage() === 'charm' &&
@@ -3792,7 +3800,10 @@
         ? {
             charmLesson: true,
             wideCharmLesson: phone && town,
-            text: say('Your first companion', 'Tu primer compañero') + '\n' +
+            text: manualBell ? say(
+              'Outside town, approach a wild monster and tap Basic attack to ring your bell. Each hit can Charm it.',
+              'Fuera del pueblo, acércate a un monstruo salvaje y pulsa Ataque básico para tocar el cascabel. Cada golpe puede encantarlo.',
+            ) : say('Your first companion', 'Tu primer compañero') + '\n' +
               say(
                 "Leave town and look for a monster. Get close enough to attack it automatically with your bell. If you don't manage to charm it, try another one.",
                 'Sal del pueblo y busca algún monstruo. Acércate lo suficiente para atacarlo automáticamente con tu cascabel. Si no consigues encantarlo, prueba con otro.',
@@ -3828,6 +3839,7 @@
     if (!openingRegion && (!adaptivePhone() || npeDone('combatIntro'))) return charmLesson;
     if (town && charmLesson) return charmLesson;
     if (guidedRogueCharmPending() && !town) {
+      if (manualBell && charmLesson) return charmLesson;
       if (charmLesson) return {
         charmLesson: true,
         text: say(
@@ -3861,7 +3873,10 @@
       return {
         control: !normal ? 'charged-skill-1' : 'skill-1',
         text: normal
-          ? say(
+          ? game.s.mode === 'developer' ? say(
+              'Use ' + key + ' on the lower bar. Basic attack is a separate button.',
+              'Usa ' + key + ' en la barra inferior. Ataque básico tiene su propio botón.',
+            ) : say(
               'Basic attacks are automatic. Use ' + key + ' for a normal attack (lower bar).',
               'Los ataques básicos son automáticos. Usa ' + key + ' para el ataque normal (barra inferior).',
             )
@@ -3914,7 +3929,10 @@
           return {
             control: npeDone('manualInput') ? null : 'skill-1',
             bothForms: !npeDone('manualInput'),
-            text: game.hero.class === 'ranger' ? say(
+            text: game.s.mode === 'developer' ? say(
+              'Use Basic attack for a single hit. Normal skills are below and charged skills above.',
+              'Pulsa Ataque básico para atacar una vez. Las habilidades normales están abajo y las cargadas arriba.',
+            ) : game.hero.class === 'ranger' ? say(
               'Shots are automatic. Use Silver Thread below and move away to pull. Send your hawk with the charged button above.',
               'Disparos automáticos. Usa Hilo de plata abajo y aléjate para tirar. Envía al halcón con la cargada de arriba.',
             ) : say(
@@ -6531,9 +6549,9 @@
       en: 'Rogue',
       es: 'Pícara',
       detail:
-        'She begins alone, a jingling bell in hand instead of a squad. The Rogue disrupts opponents with unruly music, and eligible monsters may become Charmed allies before her automatic strikes deal damage.',
+        'She begins alone, a jingling bell in hand instead of a squad. The Rogue disrupts opponents with unruly music, and eligible monsters may become Charmed allies before her bell strikes deal damage.',
       detailEs:
-        'La pícara empieza sola, con un cascabel en vez de escolta. Su música desconcierta al enemigo y los monstruos aptos pueden convertirse en aliados encantados antes del daño de sus golpes automáticos.',
+        'La pícara empieza sola, con un cascabel en vez de escolta. Su música desconcierta al enemigo y los monstruos aptos pueden convertirse en aliados encantados antes de recibir el daño del cascabel.',
     },
   });
   function heroClassLabel(id, localized = language === 'es') {
@@ -6667,8 +6685,8 @@
         mode === 'arena'
           ? 'Low-spec combat testing without the campaign. Begin with Basic Attack, learn other skills from hub instructors for free, and choose enemies with the Arena Guide.'
           : mode === 'developer'
-            ? say('Test skills and summon enemies. This run has its own save.',
-                'Prueba habilidades e invoca enemigos. Esta partida se guarda por separado.')
+            ? say('Test skills and summon enemies. Use Basic attack for each strike. This run has its own save.',
+                'Prueba habilidades e invoca enemigos. Pulsa Ataque básico para cada golpe. Esta partida se guarda por separado.')
             : '',
         [
           ...cards,
@@ -12280,6 +12298,17 @@
       shortStatus.style.top = '';
     }
   }
+  const developerBasic = document.createElement('button');
+  developerBasic.id = 'developer-basic';
+  developerBasic.type = 'button';
+  developerBasic.hidden = true;
+  developerBasic.onclick = () => {
+    if (!activePlay() || game.s.mode !== 'developer' || charge || game.hero.basicCd > 0) return;
+    if (!game.castDeveloperBasic())
+      status(language === 'es' ? 'No puedes atacar ahora. Comprueba la distancia.' : 'Cannot attack now. Check your range.');
+    updateHUD();
+  };
+  document.body.append(developerBasic);
   const developerSummonButton = document.createElement('button');
   developerSummonButton.id = 'developer-summon';
   developerSummonButton.textContent = 'Summon';
@@ -12340,7 +12369,11 @@
         ? 'Developer finisher · ' +
             result.kills +
             (result.kills === 1 ? ' enemy defeated.' : ' enemies defeated.')
-        : 'No eligible enemy hit. Select a target or move into range and line of sight.',
+        : result.hits
+          ? (language === 'es' ? 'Impactos del remate: ' : 'Finisher hits: ') + result.hits
+          : language === 'es'
+            ? 'Sin impacto. Comprueba el objetivo, la distancia y la línea de visión.'
+            : 'No eligible enemy hit. Select a target or move into range and line of sight.',
     );
     if (result.kills) save();
     updateHUD();
@@ -12596,6 +12629,13 @@
       mp = manaEnabled ? Math.max(0, Math.min(100, (h.mp / h.maxMp) * 100)) : 0;
     const town = syncTownEntry();
     const adaptive = adaptivePhone();
+    developerBasic.hidden = !devActive || !activePlay() || (adaptive && town);
+    if (devActive) {
+      const label = language === 'es' ? 'Ataque básico' : 'Basic attack';
+      if (developerBasic.textContent !== label) developerBasic.textContent = label;
+      developerBasic.disabled = h.basicCd > 0 || !!charge || h.hp <= 0;
+      developerBasic.classList.toggle('hud-muted', adaptive && !adaptiveHudState?.pressure && !guidedRogueCharmPending());
+    }
     const lowHP =
       adaptive && PrototypeInput.adaptiveHudLowHealth(h.hp, h.maxHp, adaptiveHudState?.lowHP);
     const talentButton = $('talent-button'),
@@ -12779,7 +12819,7 @@
     const n = nearestNPC();
     $('touch-interact-button').hidden = !n || !activePlay();
     setMarkup('touch-interact-button', tr('Interact'));
-    $('touch-interact-button').title = n ? n.name : '';
+    $('touch-interact-button').title = n ? tr(n.name) : '';
     const desktopInteraction = $('desktop-interaction');
     desktopInteraction.hidden =
       platform.mode !== 'desktop' || !n || !activePlay() || !!sceneTransition;

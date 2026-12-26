@@ -118,6 +118,7 @@ function shell(language, heroClass = 'paladin', options = {}) {
     },
     addEventListener: (name, fn) => (events[name] ??= []).push(fn),
     requestAnimationFrame(fn) {
+      options.onFrame?.(fn);
       nextFrame = fn;
     },
     setTimeout(fn, ms) {

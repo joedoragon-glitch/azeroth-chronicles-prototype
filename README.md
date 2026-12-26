@@ -20,7 +20,7 @@ Choose English or Spanish on your first visit. Some text is still in English.
 
 You can play a **Paladin, Mage, Ranger or Rogue**. There are five regions, ten settlements and five main dungeons. In the course of getting yourself into trouble you’ll also be getting other people out of it. A rescued instructor can teach you new skills. Once you’ve built the Barracks you can put together a company to go with you. The Rogue can even charm some of the enemies you’ve been fighting.
 
-Basic attacks are automatic. Open **Adventure → Character → Skill journal** to see what each skill does and how long it takes to recover.
+Basic attacks are automatic outside Developer mode. In Developer mode, press **Basic attack** once per attack. Open **Adventure → Character → Skill journal** to see what each skill does and how long it takes to recover.
 
 <details>
 <summary>Once you have a company</summary>

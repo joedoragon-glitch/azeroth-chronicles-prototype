@@ -1,18 +1,12 @@
 # New player experience — 14 December 2026
 
-## Playtest findings and requested sequence
+## 26 December · Working sequence confirmed for draft #1005
 
-The published lessons described below can prompt field practice before the tour. Joel’s 24 December direction is **Captain briefing → town tour → safe combat practice → Cellar Codex**. Keep the guided first camp and Rogue’s lawful Charm prerequisite. Teach range against non-aggressive targets before sending the player into a hostile cellar. These changes still need implementation checks and play acceptance.
+Preserve the sequence played in the later Normal Mage run. The earlier Ranger report remains evidence for diagnosing inconsistent starts. It does not establish a town-first design or an update failure.
 
-- At Millhaven highlight Interact, then Try Recall inside the conversation, then Recall itself. Explain regrouping first. Remove the completed option and redundant prompts. Put skip/reset actions last. Show available companion skills with a short unlock hint. Keep the longer Captain text readable without HP or level overlap.
-- On early departure give a gentle reminder and resume on return. Other regions’ Captains must not continue Greenwood’s lesson. Verify an explicit Captain response on return with the book.
-- Reveal Barracks services progressively. Explain the first camp through the story without a FREE badge or distracting later fees. Preserve the existing skip consequence. Check missing highlights after construction and guidance covering the hero panel.
-- Keep the current tutorial objective prominent. Hide unrelated assignments or leave them read-only during the lesson. Avoid duplicate Go and Follow actions. Map guidance never moves the hero. Keep Legend on the map and check both languages throughout.
-- Check premature combat, target and Thornfang cues, including near buildings. Combat prompts should follow relevant enemy detection and retire after completion. Compare a clean start, a new campaign after Developer play and a reopened session. Presentation varied between sessions. Cache or update delivery remains a hypothesis.
+Millhaven Captain → Rogue first Charm if applicable → both manual skill forms → Captain debrief → Recall → town tour → first Barracks → Codex assignment → Old Orchard Cellars → Captain acknowledgment. The tour introduces the Board before the later assignment. Honor genuine earlier visits, early Recall and independent construction. Do not force players to repeat completed work.
 
-## 25 December · #1005 draft on hold for #1011
-
-[Draft behavior and validation](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) describe what is implemented. The sequence above differs from the draft and awaits clarification. Published dev.349 enrolls fresh Normal and Nightmare games. Only the draft adds fresh Developer games. Arena is excluded. The current v4 implementation leaves existing enrollment alone. Only Millhaven's Captain hosts the opening. The current draft order is the Captain, Rogue Charm if applicable, both skill forms, debrief and Recall, town visits, Barracks, Board and Codex. Genuine early Recall counts even before practice. Injury can prioritize the Refuge. The tour uses the next unvisited stop. A player who visited the Board, Supplies and Refuge earlier can go directly to the Barracks briefing after Recall. Independent first construction can complete the company chapter without the recommended lessons.
+[Draft behavior and validation](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover step-specific prompts, excursions, localized menus and navigation. Keep adaptive HUD fading independent of lesson highlights. Published dev.349 enrolls fresh Normal and Nightmare games. The draft adds fresh Developer games. Arena remains excluded.
 
 **Save handoff.** The owner paused integration and publication while #1011 redesigns saves. The approved target there is v5 only, a fresh start for older saves and reconstruction through the existing world generator. Do not carry the superseded compact-v4 plan or duplicated world definitions into that design. References to v4 here describe the tested source and its history. See [the save and release checks](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md#save-and-release-handoff) before integrating. No v5 implementation or acceptance is claimed here.
 
@@ -83,7 +77,7 @@ Supplies links to inventory and retains gathering alongside Barracks. Skill inst
 ## Guided sequence and services
 
 1. Arrival, movement, Captain.
-2. Rogue first Charm using automatic basic bell attacks only as the teaching focus. Manual controls concealed initially, explicit menu bypass available, native gameplay remains legal. No guaranteed capture or artificial recruit. A valid first Charm is remembered even if that companion later falls.
+2. Rogue first Charm. Accepting the briefing lifts the opening protection for the Rogue. Basic bell attacks are automatic in ordinary play. In Developer use the Basic attack button. A valid first companion is earned by the fourth eligible contact at the latest during this lesson. Keep the manual skills bypass and remember first success even if the ally falls.
 3. In the field, introduce the first manual skill, observe real normal and charged executions separately, then prompt return to Captain. Do not confuse automatic damage with a manual cast. Other classes receive class-appropriate combat/company lessons.
 4. Captain return, real companion Recall and shared Millhaven tour (Quest Board, Supplies, Refuge; one meaningful visit at a time). Use native guidance, markers and navigation; introductory Board visit is separate from advanced Board/map/Cellars/Codex chapter.
 5. Guide first free Basic Barracks only after the tour in the recommended sequence. Keep independent legal construction, native quests/rewards, recovery and v4 compatibility intact.

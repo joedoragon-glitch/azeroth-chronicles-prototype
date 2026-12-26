@@ -26,8 +26,8 @@ for (const skip of [false, true]) {
   assert.equal(g.s.mode, 'developer');
   assert(g.s.discovered['npe:v1:guidedSequence']);
   assert.equal(g.tutorialSkipped(), skip);
-  assert.equal(Campaign.restore(JSON.parse(storage.get('azeroth-v4-developer'))).tutorialSkipped(), skip);
-  assert(!storage.has('azeroth-v4-normal'));
+  assert.equal(Campaign.restore(JSON.parse(storage.get(scope.PrototypePersistence.saveKey('developer')))).tutorialSkipped(), skip);
+  assert(!storage.has(scope.PrototypePersistence.saveKey('normal')));
   if (skip) continue;
   frame(now);
   now += 10000;
