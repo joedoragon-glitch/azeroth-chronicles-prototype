@@ -8678,15 +8678,15 @@
     if (game.zoneId === 'march') {
       const leave = () => { flags['march:mason-farewell'] = true; done(); };
       openMenu(title, es
-        ? 'Ya puedes salir. Nadie te vio.\n\nUn consejo. Vete de aquí antes de que anochezca. Los espectros de Lantern Shore se dedican al comercio de telas de lujo. Lo último que quieren es que venga un aventurero a echarles a perder el negocio.\n\nY tú tienes toda la pinta.'
-        : 'You can come out now. Nobody saw you.\n\nA word of advice. Get out of here before dark. The Lantern Wraiths deal in luxury fabrics. The last thing they want is some adventurer coming along and ruining their business.\n\nAnd you do look the part.',
+        ? 'Ya puedes salir. Nadie te vio.\n\n¿Te gustó el tapizado? El terciopelo lo compré aquí. Los espectros de Lantern Shore tienen unas telas exquisitas. Yo en realidad había venido a comprar unas cortinas.\n\nEso sí, te aconsejo que te vayas antes de que anochezca. Se toman muy en serio su negocio y lo último que quieren es que venga un aventurero a entorpecerles el comercio.\n\nTambién te agradecería que no les dijeras quién te trajo.'
+        : 'You can come out now. Nobody saw you.\n\nDid you like the upholstery? I bought the velvet here. The Lantern Wraiths have some exquisite fabrics. I originally came for the curtains.\n\nYou should leave before nightfall, though. They take their business very seriously, and the last thing they want around here is an adventurer interfering with their trade.\n\nI’d also appreciate it if you didn’t mention who brought you.',
         [action(es ? 'Gracias por el viaje.' : 'Thanks for the ride.', leave)], leave);
       return;
     }
     if (!game.masonOfferPending()) {
       openMenu(title, flags['vale:mason-coach']
         ? (es ? 'El carruaje está junto a la carreta. Cuando quieras.' : 'The carriage is by the wagon. Whenever you’re ready.')
-        : (es ? 'Sela está con Mirejaw. A Neri la tienen en el Archivo Sumergido.' : 'Sela is with Mirejaw. They’re holding Neri in the Sunken Archive.'),
+        : (es ? '¿Tú no te ibas?\n\nAhí tienes la carreta. Aunque vas a tener que esperar a que terminen de vendernos unas cuantas cosas.' : 'I thought you were leaving.\n\nThe wagon’s right there. You’ll have to wait until they finish selling us a few things, though.'),
         [action(es ? 'Volver' : 'Back', closeMenu)]);
       return;
     }
@@ -8700,10 +8700,10 @@
     };
     const refuse = () => { game.answerMason(false); done(); };
     const offer = es
-      ? '¡Ya, por favor! ¡Me rindo! No me saquees a mí y deja tranquilos a los muchachos.\n\nSé que andas buscando a los especialistas. Los otros dos están en Flooded Marches. Perdóname la vida y te digo dónde los tienen. Hasta te llevo.'
-      : 'Please, stop! I surrender! Don’t loot me. And give the boys a break, will you?\n\nI know you’re looking for the specialists. The next two are in the Flooded Marches. Spare my life and I’ll tell you where they’re being held. I’ll even take you there.';
+      ? '¡Ya, por favor! ¡Me rindo!\n\n¿Y no pudieras dejar tranquilos a los muchachos? Acabo de pagarles. Deja que por lo menos se compren algo antes de saquearlos.\n\nSé que andas buscando a los especialistas. Los próximos dos están en Flooded Marches. Perdóname la vida y te digo dónde los tienen. Hasta te llevo.'
+      : 'Please, stop! I surrender!\n\nAnd would you mind leaving the boys alone? I just paid them. At least let them buy something before you loot them.\n\nI know you’re looking for the specialists. The next two are in the Flooded Marches. Spare my life and I’ll tell you where they’re being held. I’ll even take you there.';
     const plea = es
-      ? 'Vamos, que puedo hacerte el viaje mucho más cómodo. Y si te miento, siempre puedes volver.\n\nMíranos. Somos de nivel dos o tres. Con la fuerza que tienes, nos puedes sacar oro y experiencia cada vez que pases por aquí.'
+      ? 'Vamos, que puedo hacerte el viaje mucho más cómodo. Y si te miento, siempre puedes volver.\n\nMíranos. Somos de nivel dos o tres. Con la fuerza que tienes, cada vez que pases por aquí nos puedes moler a palos para sacar oro y experiencia.'
       : 'Come on. I can make the trip a lot more comfortable. And if I’m lying, you can always come back.\n\nLook at us. Level two, level three. As strong as you are, you could grind us for gold and XP every time you pass through here.';
     openMenu(title, insist ? plea : offer, [
       action(es ? 'Está bien. Trato hecho.' : 'All right. Deal.', accept),

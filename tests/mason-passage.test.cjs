@@ -95,7 +95,7 @@ for (const lang of ['en','es']) for (const accept of [true,false]) {
   assert.match(text(),/Lantern Shore/);
   assert(g.travel(1,ride));
   interact(near(g,'mason-guide'));
-  assert.match(text(),/luxury fabrics|telas de lujo/);
+  assert.match(text(),lang==='es' ? /telas exquisitas/ : /exquisite fabrics/);
   buttons()[0].click();
   assert(!near(g,'mason-guide'));
   interact(near(g,'shore-board'));
