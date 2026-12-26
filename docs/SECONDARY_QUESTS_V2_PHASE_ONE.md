@@ -1,6 +1,6 @@
 # Secondary Quests 2.0 · Phase I design
 
-**Draft for v0.9.2.** Based on main 429ddd3e179b269373b4bab955049ac536057f0a. Related to #1010 §5 and #937. Quest copy and objectives remain proposals. The only authorized gameplay change in this draft is the [wagon roster](GREENWOOD_COMPOUND_RELOCATION_20261221.md#merchant-wagon-roster--1014-draft). The owner approved the direction and delegated design. Individual passages, objectives and presentation choices await review as a whole. Implementation is a later decision. This draft does not supersede the live game, the editorial master or approved exact wording.
+**Draft for v0.9.2.** Based on main 429ddd3e179b269373b4bab955049ac536057f0a. Related to #1010 §5 and #937. Quest copy and objectives remain proposals. The [wagon roster](GREENWOOD_COMPOUND_RELOCATION_20261221.md#merchant-wagon-roster--1014-draft), skeleton artwork and orchard passage are separate changes in #1014. The Master Mason belongs to [#1015](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1015). The owner approved the direction and delegated design. Individual passages, objectives and presentation choices await review as a whole. Implementation is a later decision. This draft does not supersede the live game, the editorial master or approved exact wording.
 
 ## What the adventurer collects
 
@@ -51,19 +51,35 @@ Keep the live regional five-count, including existing credit rules. No pond, roa
 
 Keep field-thorn courtyard clearance, interior guard checks, both quest caches and peace exceptions from #978. Distribution is the purpose of recovery, with no added delivery, return trip or claimed outcome. Remove legacy stolen/seized descriptions from this quest’s surfaces and translations. The goods were bought. Keep death-loss recovery and tribute independent.
 
-### quest-4 · Something to Spend It On / En qué gastarlo
+### quest-4 · A New Pair of Eyes / Un par de ojos nuevos
 
-**EN** A skeleton gets paid for working on the residence and makes a little extra doing the goblins’ shopping. He doesn’t have to buy food. If you’ve been wondering why anyone would bring precious metals and gemstones to a little farming town like Millhaven, take a good look at him.
+**EN** When I do my shopping in Millhaven, I’m lucky if I come home with any change. A skeleton does the goblins’ shopping and comes home with a new pair of eyes. I wonder if the goblins need anybody else.
 
-**ES** Un esqueleto cobra por trabajar en la residencia y se gana un extra haciéndoles los mandados a los goblins. En comida no gasta nada. Si te preguntas a quién se le ocurre venir a vender metales preciosos y piedras finas a un pueblo de agricultores como Millhaven, míralo bien.
+**ES** Cuando hago los mandados en Millhaven, con suerte me sobra algún menudo. Un esqueleto les hace los mandados a los goblins y vuelve con un par de ojos nuevos. Voy a ver si los goblins necesitan a alguien más.
 
-**Goal** Visit Mill bridge and the wagon stand. / Visita el puente del molino y la parada de la carreta.
+**Goal** Visit Mill bridge and the merchant wagon to the Flooded Marches. / Visita el puente del molino y la carreta de mercaderes que va a Flooded Marches.
 
-**Interact · Mill bridge, jeweller’s display** The metal is for plating bone. Those two stones go together. They’re for a pair of eye sockets. / El metal es para recubrir los huesos. Esas dos piedras se venden juntas. Son para las cuencas de los ojos.
+**Interact · Mill bridge · Matched stones / Piedras a juego**
 
-**Interact · wagon stand** If you like fine fabrics, take the wagon to Reedport and ask your way to Lantern Shore. The Lantern Wraiths know when the imported robes arrive. You should see what they spend on lanterns. / Si te gustan las telas finas, coge la carreta hasta Reedport y pregunta cómo llegar a Lantern Shore. Los Lantern Wraiths saben cuándo llegan las túnicas importadas. Y eso que no has visto lo que se gastan en faroles.
+**EN** Two red stones, two green ones. I thought they were for earrings. Then I tried to remember the last time I’d seen a skeleton with ears.
 
-Keep bridge-north + port, either order, no fare or boarding required. C05’s route remains visible in travel. Design the stretch as a small luxury trade taking root. At the bridge approach show a matched pair of cut stones beside samples of ornamental plating. Along the road let a skeleton’s plated bones and inset gems explain the pair. At the stand show a roll of fine cloth beside passenger baggage and keep travel primary. The two regular skeleton designs are implemented in draft #1014 with the original approved detailing and connected necks. The roadside displays and cloth remain proposals. No new shop. Preserve paths, combat silhouettes, equipment readability and both renderers. Skeleton art direction is selective polished metal, matching gemstone eyes, variation in taste, no blanket armor or stat change. No invented metal, brand, export monopoly or change to town start. See #233 WB-C03 and #235 Wraith luxury direction. Social standing and disposable income differ.
+**ES** Dos piedras rojas y dos verdes. Pensé que eran para hacer aretes. Después me puse a pensar cuándo fue la última vez que vi a un esqueleto con orejas.
+
+**On the road** In the proposed bridge inspection, show the two pairs beside small samples of polished metal. Keep the crossing clear. The plated workers near the wagon wear the answer, green on the swordsman and red on the archer. Their pay for building the winter residence and the extra money from the goblins now support a luxury trade in a farming town. Let the player see it without a banner, combat trigger or new shop. Keep the board and bridge intelligible even if the workers have already been cleared. Preserve the roadkeeper’s account and the toll chest.
+
+**Interact · merchant wagon · Why stop so far from Millhaven? / ¿Y por qué paran tan lejos de Millhaven?**
+
+Reuse the merchant’s existing bilingual action in **#1015** once integrated. The skeletons are the best customers, so the wagon stops here first. The Master Mason (Maestro Cantero) forbids showing the boys any stones until their shift ends. He has already bought something and is still looking. Keep the punchline with the merchant. Do not copy it onto the board or create a second dialogue if the branches land separately. The Keeper’s malachite anecdote stays in the archive. The colour of an eye does not identify the stone.
+
+**Interact · wagon baggage · Fine cloth / Tela fina**
+
+**EN** If you’re going to Reedport, ask how to get to Lantern Shore. The Lantern Wraiths can tell you when the next shipment of imported robes is due. If you want one, I’d get there before they do.
+
+**ES** Si vas a Reedport, pregunta cómo llegar a Lantern Shore. Los Lantern Wraiths te saben decir cuándo llega el próximo cargamento de túnicas importadas. Si quieres una, más vale que llegues antes que ellos.
+
+**Travel and credit.** In the wagon menu keep travel first, C05’s route and fare visible, then the merchant’s conversation and the optional cloth reading. A roll of cloth in the baggage and the bridge samples are proposed details. No new merchant, cargo manifest or simulated shopping. Keep both discoveries (bridge-north and port) in either order, including prior visits. Pay once under existing rules. No reading, fee, boarding, escort, shift timer or victory required. No changes to the tutorial, XP or route. The captain’s encounter, surrender and specialist information belong to the separate workstream. Never require his presence, reveal his offer here or replace his dialogue. Verify that the merchant’s present-tense ending still fits after surrender in #1015.
+
+**Design checks.** Try the wagon first, the bridge first, a return with both sites known and a visit after the captain has left combat. Check both languages, travel priority and one payout. The quest works without #1015. Its merchant exchange belongs to that branch alone. Sources include #233 WB-C03, #235, C05 and [#1015 at 3ebd39c4](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/3ebd39c42503e2092c508d314e7dde1c163e8916). The surrender direction is an owner handoff, not a claim about that revision.
 
 ### quest-5 · A Winter Residence / Una residencia de invierno
 
