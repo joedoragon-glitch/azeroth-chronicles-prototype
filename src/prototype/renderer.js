@@ -545,6 +545,7 @@
       (typeof require === 'function' ? require('./ground-cache.js') : null),
     now = () => performance.now(),
     getBlockLabel = () => 'Blocked!',
+    passageLabel = n => n.name,
   }) {
     // Draw in unzoomed presentation units, preserving one transform for the
     // world, artwork and effects. Public coordinates remain CSS pixels.
@@ -2581,6 +2582,7 @@
           ? { ambientTime: (PrototypeSprites?.timeMs?.() ?? now()) / 1000 }
           : {}),
       };
+      if (renderKind === 'npc' && e.passage) visual.name = passageLabel(e);
       if (renderKind === 'prop') PrototypeVisuals.furnishProp?.(visual, game.zoneId);
       if (game.zoneId === 'archive' && renderKind === 'prop') PrototypeVisuals.archiveArt.place(visual);
       const registered = PrototypeSprites?.definitionFor?.(

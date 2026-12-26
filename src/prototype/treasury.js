@@ -67,9 +67,12 @@
           ) || { x: e.x, y: e.y };
         const message = e.name + ' defeated · ' + state.crowns + ' crowns recoverable';
         this.say(message + '. Collect your seized crowns from the marked cache.');
+        const key = site.region === 'vale' && state.captainVictories === 1 && this.orchardAccess()
+          ? 'Scornfang’s key opens the passage beneath the river from the old fruit cellars to the Forest Crypt.'
+          : '';
         this.notice(
-          message,
-          6.5,
+          key || message,
+          key ? 9 : 6.5,
           state.crowns
             ? (site.region === 'frontier'
                 ? 'Collect the seized-crowns cache dropped here. '

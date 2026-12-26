@@ -131,6 +131,8 @@
     const a = R.dungeonArchitecture.crypt;
     R.dungeonDecor.crypt = crypt.map(([x, y, k]) => [x, y, k, 'estate-work']);
     a.version = 5;
+    // Add floor without moving the original door or invalidating saved coordinates.
+    a.walkable.push({ id: 'orchard-stair-hall', bounds: [370, 830, 40, 390] });
     const retreat = a.walkable.find((p) => p.id === 'protected-retreat');
     retreat.bounds = [930, 1420, 790, 1420];
     // An alternate flank supplements the original central opening. No forced

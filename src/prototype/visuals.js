@@ -16256,6 +16256,18 @@
     }
 
     function gate(family) {
+      if (e.passage) {
+        blockwork(-37, -39, 74, 52, '#83786a', 8);
+        recessedDoor(0, -33, 40, 43, true);
+        for (let i = 0; i < 6; i++) {
+          const w = 13 + i * 1.7, y = -12 + i * 5;
+          softRect(-w, y, w * 2, 5, ['#413934','#594e43','#726453','#867664','#9b8972','#b19a7c'][i], 1);
+          line([[-w, y], [w, y]], '#d0b992', 0.8);
+        }
+        mountedSconce(-29, -18);
+        mountedSconce(29, -18);
+        return;
+      }
       if (carvedGateway(family)) return;
       if (e.kind === 'exit') {
         blockwork(-31, -32, 62, 47, '#8b9588', 8);

@@ -878,6 +878,10 @@
     'Millhaven Captain': 'Capitán de Millhaven',
     'Millhaven Quest board': 'Tablón de misiones de Millhaven',
     'Old Orchard Cellars': 'Antiguas bodegas del huerto',
+    'Under the river to the Forest Crypt': 'Por debajo del río hasta la Cripta del Bosque',
+    'Under the river to the Old Orchard Cellars': 'Por debajo del río hasta las antiguas bodegas del huerto',
+    'Scornfang’s key opens the passage beneath the river from the old fruit cellars to the Forest Crypt.':
+      'La llave de Scornfang abre el paso bajo el río que comunica las antiguas bodegas del huerto con la Cripta del Bosque.',
     'The Art of Misdirection': 'El arte del engaño',
     'Use Basic attack to Charm an eligible wild monster.': 'Usa Ataque básico para encantar a un monstruo salvaje apto.',
     'Visit Millhaven Supplies.': 'Visita el puesto de suministros de Millhaven.',
@@ -2854,6 +2858,8 @@
     PrototypeSprites: typeof PrototypeSprites === 'undefined' ? null : PrototypeSprites,
     PrototypeMaterials: typeof PrototypeMaterials === 'undefined' ? null : PrototypeMaterials,
     // Read the current presentation language at paint time, not at event receipt.
+    passageLabel: n => n.passage === 'crypt'
+      ? (language === 'es' ? 'Cripta del Bosque' : 'Forest Crypt') : tr('Old Orchard Cellars'),
     getBlockLabel: () => (language === 'es' ? '¡Bloqueado!' : 'Blocked!'),
   };
   const renderer = PrototypeRenderer.create({ ...rendererSetup, canvas: viewport, ctx });
@@ -8693,8 +8699,8 @@
     }
     if (n.kind === 'exit') {
       const destination =
-        game.sideDungeon()?.region || game.supplyRoom()?.region || game.definition().id;
-      sceneTransitionTo(destination, n.name || destination, () => game.interact(n));
+        n.passage || game.sideDungeon()?.region || game.supplyRoom()?.region || game.definition().id;
+      sceneTransitionTo(destination, n.passage ? tr(n.name) : n.name || destination, () => game.interact(n));
       return;
     }
     if (
@@ -9688,7 +9694,7 @@
         ),
         dungeon: local('Dungeon entrance', 'Entrada a la mazmorra'),
         barracks: tr('Barracks'),
-        exit: local('Return to the region', 'Volver a la región'),
+        exit: p.passage ? null : local('Return to the region', 'Volver a la región'),
       };
       if (p.sideDungeon && s.criticalCodices?.[p.family])
         add(card, 'p', '', local('Codex collected', 'Códice obtenido'));

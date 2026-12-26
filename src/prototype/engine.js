@@ -1206,8 +1206,26 @@
       this.event('dungeonMaster', { dungeonId, candidateId });
       return true;
     }
+    orchardAccess() {
+      const d = this.s.discovered, account = this.s.treasuryRecovery?.vale;
+      // The temporary seized-crowns cache and the two quest bundles are independent.
+      if (!(account?.captainVictories > 0)) return false;
+      if (this.peace || this.tutorialSkipped() || !d['npe:v1:enabled'] || !d['npe:v1:guidedSequence']) return true;
+      return !!this.s.quests['quest-tutorial-board']?.paid && !d['npe:v1:cellarReturn'] &&
+        (!d['npe:v1:observerIntro'] || this.s.rescued.thorn || this.s.keys.thorn);
+    }
+    orchardStair() {
+      const cellar = this.zoneId === 'side-vale-cellars';
+      if ((!cellar && this.zoneId !== 'crypt') || !this.orchardAccess()) return null;
+      // Derived only. Never append another outdoor exit or persist a second dungeon.
+      return cellar
+        ? { id: 'orchard-down', kind: 'exit', name: 'Under the river to the Forest Crypt', x: 325, y: 115,
+            passage: 'crypt', landing: { x: 510, y: 155 } }
+        : { id: 'orchard-up', kind: 'exit', name: 'Under the river to the Old Orchard Cellars', x: 510, y: 85,
+            passage: 'side-vale-cellars', landing: { x: 290, y: 145 } };
+    }
     visibleNPCs() {
-      return this.zone().npcs.filter(
+      const visible = this.zone().npcs.filter(
         (n) =>
           !n.internalSite &&
           !this.bundleCollected(n) &&
@@ -1220,6 +1238,9 @@
           (!n.thornFootprint || n.expires > this.s.time) &&
           (n.id !== 'cage-thorn' || !this.s.rescued.thorn),
       );
+      const stair = this.orchardStair();
+      if (stair) visible.push(stair);
+      return visible;
     }
     // Each of these three approved landmark discoveries has a real, stable site ID.
     // Read from the existing v4 discovered map; no new save flags.
@@ -3949,6 +3970,11 @@
           return true;
         }
         case 'exit': {
+          if (npc.passage) {
+            const stair = this.orchardStair();
+            if (!stair || stair.id !== npc.id || dist(stair, this.hero) > 115) return false;
+            return this.enter(stair.passage, stair.landing);
+          }
           const room = this.supplyRoom(),
             side = this.sideDungeon();
           if (side) {

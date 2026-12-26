@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.354 -->
-**Current code/build version:** `0.9.1+snapshot.dev.354` — #1014 draft · five Greenwood wagon-sector skeletons.
+**Current code/build version:** `0.9.1+snapshot.dev.354` — #1014 draft · Greenwood wagon skeletons and the orchard passage.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.353` — #1012 at 429ddd3e ([Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51921843747)). Device uptake unverified.
 
@@ -9,7 +9,11 @@
 
 ## 26 December 2026 — dev.354 draft · #1014
 
-Two merchant wagon packs now use four melee skeletons and one bow guard. Keep old v5 level defaults readable. No quest, reward or camp changes.
+Two merchant wagon packs now use four melee skeletons and one bow guard. Keep old v5 level defaults readable. The wagon change preserves quest, reward and camp behavior.
+
+#942 · Scornfang’s first Greenwood Treasury victory gives permanent access to the stairs between Old Orchard Cellars and the Forest Crypt. Both directions use the same v5 captain victory count. No new inventory, quest, cache requirement, rematch or reset. The guided opening hides the route through the Codex, Board return and applicable observer step. Skip and independent play retain the victory requirement. Keep both outdoor doors, one Lifebinder, one Borin and the existing patrol and rescue credit. The under-river distance is implied between stairways. A northern addition beside the northwest entrance and revised native posts leave space for both arrivals. The Gardener Hamlet discovery concerns a passage into a known burial site. Preserve the outdoor survey objectives independently of the shortcut.
+
+Run `node tests/orchard-passage.test.cjs` for the gate, both directions, four classes, repeated v5 restores and EN/ES shell transitions. Build and focused checks are draft evidence only. Physical-device and earned campaign acceptance remain open.
 
 ## 26 December 2026 — Tutorial recovery · #1005
 
