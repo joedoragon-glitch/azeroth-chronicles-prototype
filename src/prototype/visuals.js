@@ -3215,6 +3215,12 @@
   // Shift only the six reviewed, nonblocking decorations on the renderer's
   // private copy. Both Canvas and Pixi depth-sort this copy.
   function furnishProp(visual, id) {
+    // Map the original v4 placement on the render copy, including already visited Greenwood.
+    if (id === 'vale' && visual.id === 'greenwood-den-0' && visual.portArt === 'tent') {
+      delete visual.portArt;
+      visual.bivouac = 1;
+      return;
+    }
     if (id === 'supply-march') {
       if (visual.structure === 'bone-pile') return;
       visual.furnishingZone = id;

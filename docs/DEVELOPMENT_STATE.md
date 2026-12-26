@@ -1,5 +1,9 @@
 # Development state
 
+## 25 December 2026 — Greenwood tent · #1008 · draft
+
+The [solitary tent](ASSET_PROPORTION_OVERSIZE_REVIEW_20261223.md) now uses the same size as the two roadside camp shelters. Presentation only. The published build remains dev.347.
+
 ## 23 December 2026 — Combat feedback · #989 · dev.347 published
 
 Reconciled with dev.346, including Ranger training, combat routing and hero movement. Ordinary allied health recovery uses a segmented ring and three rising crosses. Enemy reset arrivals settle into dust. Both share the Canvas and Pixi combat overlay and preserve timing and reduced motion. [Published #989](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51459859710).
@@ -525,8 +529,8 @@ Resume with [the current tutorial and map handoff](NPE_ONBOARDING_20261214.md) a
 
 **Full-party wound treatment — dev.217 published 29 October 2026:** [merged PR #588](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/588) changed the Captain and completed Barracks **Treat wounds** service to fully heal the wounded hero and living companions for 30 crowns, while retaining separate 40-crown fallen recovery, safe-service checks, target-bound unpaid queues, v4 saves, and English/Spanish onboarding. [successful merged-main focused and Pages run #40823109435](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/40823109435) verified publication; actual phone/Chromebook acceptance remains unverified.
 
-<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.347 -->
-**Current code/build version:** `0.9.1+snapshot.dev.347` — Combat feedback, healing and enemy return in #989.
+<!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.348 -->
+**Current code/build version:** `0.9.1+snapshot.dev.348` — Greenwood tent correction in draft #1008.
 
 **Historical playable music update — dev.248 (31 October 2026), superseded by dev.249/250:** `0.9.1+snapshot.dev.248` merged in [PR #740](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/740) and [published #41242493774](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/41242493774). Its 65 new source-authored tracks and 18 preserved Crown recordings remain historical evidence; later dev.249 extended the audio catalog.
 
@@ -552,9 +556,9 @@ Owner-directed narrow save-system revision: keep the existing v4 primary snapsho
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.347 merged** | #989 at `c4e6281d` includes dev.346. |
-| Build/cache version | **`0.9.1+snapshot.dev.347`** merged and published | Combat feedback, healing and enemy return. |
-| Focused automation | **dev.347** | 11 local checks passed, including 120 artwork samples, 21 healing treatments, 12 Charmed variants and Canvas versus Pixi overlay comparisons. |
+| Source | **dev.348 draft** | #1008 on dev.347. Reconcile version with other drafts before integration. |
+| Build/cache version | **`0.9.1+snapshot.dev.348`** draft | Greenwood solitary tent. |
+| Focused automation | **dev.348 draft** | Normal and Developer save round trips, isolated Canvas and Pixi WebGL2 comparisons at three densities. |
 | GitHub Pages publication | **dev.347** | Offline build and Pages deployment succeeded. Public build.txt matched `c4e6281d250fc1fc40b34a45263f233fa97e797d`. Physical-device uptake and live WebGL playtesting remain unverified. |
 | Owner Chromebook loaded build | **dev.276 SHA independently observed in Report (39)** | Private real-device export recorded `buildCommit=ee44c2f9975a9ced0b392ad19f2e317a01e669f8` while **Canvas2D was active**; no broader PWA or Pixi inference. |
 | Owner Chromebook playable performance | **Optimization phase accepted for tested gameplay, with exceptions** | Separate recorded 180-callback windows of ~30.3, ~29.2 and ~19.5 **issued world draws/s**; remaining p95/tail spikes. See [#839](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/839). |
