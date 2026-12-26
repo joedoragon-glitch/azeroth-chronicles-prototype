@@ -60,11 +60,34 @@ for(const lang of ['en','es']){
   };
   function interact(id){
     const p=g.zone().npcs.find(n=>n.id===id)||g.zone().props.find(n=>n.id===id);
-    Object.assign(g.hero,{x:p.x,y:p.y});
+    const point = id === 'minor' ? p.servicePoint : p;
+    if (id === 'minor') assert(!g.blocked(point.x,point.y));
+    Object.assign(g.hero,{x:point.x,y:point.y});
     if(id==='greenwood-gardener-refuge-light')g.hero.y+=70;
     scope.Prototype.closeMenu();
     e.get('touch-interact-button').click();
   }
+  Object.assign(g.hero,C.rules.millBridgeDisplay);
+  e.get('touch-interact-button').click();
+  assert(body().includes(C.rules.greenwoodReadings['bridge-north'].body[i]));
+  assert(!g.s.discovered['vale:bridge-north']);
+  const gardenText=C.rules.greenwoodReadings.minor.body[i];
+  const rest=es?'Descansar ahora':'Rest now', read=es?'Leer':'Read';
+  interact('greenwood-gardener-refuge-light');
+  assert(!body().includes(gardenText));
+  interact('minor');
+  const before=JSON.stringify([g.s.refugeSite,g.s.restCooldown,g.s.quests['quest-5']]);
+  click(read);
+  assert(body().includes(gardenText));
+  assert.equal(JSON.stringify([g.s.refugeSite,g.s.restCooldown,g.s.quests['quest-5']]),before);
+  e.get('close-button').click();
+  click(rest);
+  assert.equal(g.s.refugeSite.id,'minor');
+  assert(g.s.restCooldown>0);
+  interact('minor');
+  assert(choices().some(b=>b.disabled&&b.textContent.startsWith(rest)));
+  click(read);
+  assert(body().includes(gardenText));
   for (const card of Object.values(cards)) {
     interact('board');
     click(es?'Misiones secundarias':'Side Quests');
@@ -78,10 +101,10 @@ for(const lang of ['en','es']){
     assert(choices().some(b=>!b.disabled&&b.textContent.startsWith(es?'Seguir misión':'Track quest')));
   }
   for(const [key,entry] of Object.entries(C.rules.greenwoodReadings)){
-    interact(({minor:'greenwood-gardener-refuge-light',homestead:'greenwood-thorn-homestead-lodge',gardens:'garden-cart-gate','crypt-exterior':'entrance'})[key]||key);
+    interact(({homestead:'greenwood-thorn-homestead-lodge',gardens:'garden-cart-gate','crypt-exterior':'entrance'})[key]||key);
     if(key==='board')click(es?'Al margen':'In the margin');
     if(key==='outbound')click(es?'Tela fina':'Fine cloth');
-    if(['supplier','supply-entrance','crypt-exterior'].includes(key))click(es?'Leer':'Read');
+    if(['minor','supplier','supply-entrance','crypt-exterior'].includes(key))click(es?'Leer':'Read');
     assert(body().includes(entry.body[i]),key+' '+body());
     assert.equal(g.zoneId,'vale');
   }

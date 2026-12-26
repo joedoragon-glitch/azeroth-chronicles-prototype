@@ -3222,9 +3222,14 @@
   function hasInteriorFloor(id) {
     return id === 'supply-march' || id === 'archive' || furnishedFloors.has(id);
   }
-  // Shift only the six reviewed, nonblocking decorations on the renderer's
+  // Shift only reviewed, nonblocking decorations on the renderer's
   // private copy. Both Canvas and Pixi depth-sort this copy.
   function furnishProp(visual, id) {
+    // Keep these details local to the readable furniture on both renderers.
+    if (id === 'side-vale-cellars' && ['root-table', 'game-table'].includes(visual.structure))
+      visual.orchardTable = true;
+    if (id === 'frontier' && visual.id === 'frontier-layout-emberwatch-livelihood-2' && !visual.r)
+      Object.assign(visual, { x: 780, y: 1460 });
     // Map the original v4 placement on the render copy, including already visited Greenwood.
     if (id === 'vale' && visual.id === 'greenwood-den-0' && visual.portArt === 'tent') {
       delete visual.portArt;
@@ -20582,6 +20587,16 @@
             '#746247',
             0.9,
           );
+          if (e.orchardTable) {
+            // Open account book on the existing round table.
+            softRect(-19, -17, 31, 13, '#774b34', 1);
+            paper(-17, -16, 12);
+            paper(-3, -16, 13);
+            line([[-4,-16],[-4,-6]], '#856b4d', 1);
+            oval(17,-10,3,2.5,'#41423a');
+            line([[17,-11],[21,-22]], '#e5dab3', 1.8);
+            break;
+          }
           restingObject(-7, -10, 5, () => rimBowl(0, -10, 6, '#a8a68b', '#dbca9a'));
           bottle(12, -12, '#7c9587', 0.65);
           break;
@@ -20645,7 +20660,14 @@
               '#bda779',
               1,
             );
-            if (kind === 'drying-rack') {
+            if (e.regionalDistrict === 'archive-relief' && kind === 'drying-rack') {
+              // Pages pegged at the top, with ink ruling still legible when dry.
+              poly([[x-6,y],[x+6,y],[x+7,y+17],[x+3,y+21],[x-6,y+20]], '#d6ccab');
+              softRect(x-2,y-3,4,5,'#835e41',0.8);
+              for (const row of [5,9,13])
+                line([[x-4,y+row],[x+(row===13?1:4),y+row]], '#686958', 1.2);
+              oval(x+3,y+16,1.6,1.6,'#954e37');
+            } else if (kind === 'drying-rack') {
               shaped('#bdad86', () => {
                 ctx.moveTo(x - 5, y);
                 ctx.quadraticCurveTo(x, y + 3, x + 6, y);
@@ -20679,6 +20701,16 @@
               );
               if (kind === 'fish-rack') oval(x, y + 5, 1, 1, '#384f48');
             }
+          }
+          if (kind === 'fish-rack' && e.regionalDistrict === 'camp-work') {
+            // A mending net and cork floats distinguish the working rack.
+            const rope = '#b9a677';
+            for (const x of [-27,-21,-15,-9]) {
+              line([[x,-24],[x+6,-14],[x+2,-3],[x+8,9]], rope, 1);
+              oval(x,-25,2.6,3.4,'#c4874c');
+            }
+            for (const [x,y] of [[-27,-22],[-23,-15],[-24,-8],[-24,-2],[-20,6]])
+              line([[x,y],[x+18,y+2]], rope, 1.2);
           }
           break;
         case 'reed-nest':
@@ -21059,6 +21091,11 @@
           break;
         case 'ridge-game-corner':
         case 'game-table':
+          if (e.orchardTable) {
+            poly([[12,15],[27,13],[31,17],[14,20]], '#e5d7af');
+            line([[14,17],[28,15]], '#ae936a', 1);
+            softRect(24,15,3,3,'#904a3a');
+          }
           ledgerDesk(false, true);
           if (kind === 'ridge-game-corner') {
             stool(-32, 6);
@@ -29144,17 +29181,36 @@ function havenBanks(ctx,screen,poly,line,visible){
         continue;
       crossingSpan(ctx, screen, x1, x2, lo, hi, stone, materials, region);
       if (region === 0 && stone) {
-        // A jeweller's sample tray beside the Mill bridge approach, off the road.
-        const corner = (x,y) => ({ x:x1-23+x, y:lo-12+y });
-        const tray = (w,h,y,color) => polygon([corner(-w,y-h),corner(w,y-h),corner(w,y+h),corner(-w,y+h)],color);
-        tray(20,11,3,'#4d3529');
-        tray(20,10,0,'#c6975a');
-        tray(18,8,0,'#342e49');
-        for (const x of [-13,-6,5,12]) {
-          polygon([corner(x-3,-2),corner(x,-6),corner(x+3,-2),corner(x,1)],x<0?'#de3555':'#19bd99');
-          line(corner(x-2,-3),corner(x,-5),'#fffcde',1.4);
+        // A low timber stand on the bank. Keep the samples clear of the deck.
+        const base = screen(R.millBridgeDisplay);
+        ctx.save();
+        ctx.translate(base.x, base.y);
+        ctx.fillStyle = '#252e2455';
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 23, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#3f3529';
+        ctx.lineWidth = 1.3;
+        const plank = (x,y,w,h,fill) => {
+          ctx.fillStyle = fill;
+          ctx.fillRect(x,y,w,h);
+          ctx.strokeRect(x,y,w,h);
+        };
+        for (const x of [-19,15]) plank(x,-13,4,17,'#947045');
+        plank(-22,-16,44,7,'#956b40');
+        plank(-22,-25,44,14,'#c59b62');
+        plank(-20,-23,40,10,'#4d4141');
+        for (const x of [-14,-6,6,14]) {
+          ctx.fillStyle = x < 0 ? '#c54c4c' : '#48a382';
+          ctx.beginPath();
+          ctx.moveTo(x-4,-20); ctx.lineTo(x,-24); ctx.lineTo(x+4,-20); ctx.lineTo(x,-16);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f6e7bc';
+          ctx.fillRect(x-1,-22,2,2);
         }
-        for (const x of [-15,2]) line(corner(x,5),corner(x+13,5),x<0?'#ffcc55':'#d4eafb',3);
+        ctx.fillStyle = '#e2b35f'; ctx.fillRect(-17,-16,12,2);
+        ctx.fillStyle = '#ccd4ca'; ctx.fillRect(5,-16,12,2);
+        ctx.restore();
       }
     }
     if (region === 0 && R.greenwoodLayout?.version === 2) {

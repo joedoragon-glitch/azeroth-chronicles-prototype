@@ -12,6 +12,12 @@ Eligible kills and surrenders, site visits, crossings, clearances and recovered 
 
 Earlier saves with automatically active notices keep their progress, completed rewards and peace closures. Unfinished notices become available for manual acceptance once. The saved `quests:manual-side` marker distinguishes subsequent saves so accepted quests remain active after reload. Peace can still close impossible combat objectives. A fulfilled kill count remains valid if only a visit or acceptance is pending.
 
+## Interactive scenery
+
+The Orchard Cellars use an open account book, a folded letter under the game table and fresh mortar on one pier. The Mill bridge display sits on a timber stand beside the crossing. Inspecting it opens Matched Stones without granting a bridge visit. Gardener Hamlet offers Rest and Read separately at the house. The gate still tells Dreadmaw’s part of the story.
+
+The Fisher Camp rack has a mending net and cork floats. The Archive rack carries written pages. Burned Hamlet’s crates sit clear of the young trees. Ironroot caches 1 and 2 and Dark Crown cache 3 use the updated positions in [rules](../src/prototype/rules.js). Retain discovery indices, room state, recovery funds and existing reward amounts on reload.
+
 ## Greenwood tribute and scouting
 
 Draft #1014 moves 100 of Greenwood’s 800 crowns from tribute to quests. Fresh games offer 260 quest crowns and 540 outdoor tribute crowns. First in Line pays for the guarded recovery. The two indoor supply caches advance the objective only. No new Treasury tribute, combat change or XP change.
@@ -276,7 +282,19 @@ The merchant’s bilingual action from **#1015** is included here. The skeletons
 
 **Goal** Visit Gardener Hamlet, the southern footbridge, Thornfang’s Homestead, the estate gardens and the Forest Crypt entrance. / Visita Gardener Hamlet, el puente peatonal del sur, la casa de Thornfang, los jardines de la residencia y la entrada de la Cripta del Bosque.
 
-**Interact · Gardener Hamlet** Part of a wall came down while the villagers were renovating the fruit cellars. Until then nobody knew what was on the other side. It was the crypt where Greenwood buried its dead. / Mientras arreglaban las bodegas de los huertos se vino abajo parte de una pared. Hasta ese día nadie sabía lo que había del otro lado. Era la cripta donde la gente de Greenwood enterraba a sus muertos.
+**Interact · Gardener’s House / Casa del jardinero** · Choose Read at the house, including during the rest cooldown. Rest remains the first action. The roadside light has no reading.
+
+There used to be a graveyard where you see the gardens now. Scornfang and his goblins took care of the dead, which, as you probably know by now, is what they do for a living. The Lifebuilder and his boys did most of the heavy work.
+
+Thornfang was asked to make a survey of the plants native to Greenwood. The Dark Lord himself went through the list and picked the ones he wanted in his garden.
+
+You’d be surprised how often I have to explain to visitors that I had very little to do with the selection.
+
+Donde ves ahora los jardines había un cementerio. Scornfang y sus goblins se ocuparon de los muertos que, como ya debes saber a estas alturas, es a lo que se dedican. El Lifebuilder y sus muchachos hicieron la mayor parte del trabajo pesado.
+
+A Thornfang le encargaron hacer un inventario de las plantas autóctonas de Greenwood. El propio Dark Lord revisó la lista y escogió las que quería en su jardín.
+
+Te sorprendería la cantidad de veces que he tenido que explicarles a los visitantes que yo tuve muy poco que ver con la selección.
 
 **Interact · southern footbridge** There was the smell, of course. And the bats. Try convincing somebody the fruit is perfectly good after you’ve told them where you kept them. / Entre el mal olor y los murciélagos, imagínate. Ahora ve y convence a alguien de que se coma la fruta después de explicarle dónde la guardabas.
 

@@ -174,6 +174,7 @@
     isPhone = () => false,
     onSpecialistIntroduction = () => {},
     onQuestAccepted = () => {},
+    onRefugeRest = () => {},
     Campaign,
     D,
     action,
@@ -200,6 +201,8 @@
         current = owner.zone().npcs.find((n) => n.id === site.id && n.kind === 'rest');
       if (!current || zone !== 'vale' || owner.interactionDistance(current) > 115)
         return closeMenu();
+      const showHelp = current.id !== 'minor' ||
+        (!owner.tutorialSkipped() && !owner.s.discovered['vale:refuge-help:minor']);
       const reason = owner.refugeThreat()
         ? 'End nearby combat first.'
         : owner.s.restCooldown > 0 && !owner.peace
@@ -207,7 +210,7 @@
           : '';
       openMenu(
         current.name,
-        getLanguage() === 'es'
+        !showHelp ? '' : getLanguage() === 'es'
           ? 'Descansa aquí para recuperar tu salud y la de tus compañeros vivos. Si mueres, volverás aquí. Ambos refugios comparten una espera de 90 segundos.\nPuedes recuperar a los caídos con el capitán o en el cuartel.'
           : 'Rest here to heal you and living companions.\nSets your death recovery point. Both refuges share a 90s cooldown.\nFallen companions: Captain or Barracks.',
         [
@@ -219,13 +222,15 @@
               const target = game.zone().npcs.find((n) => n.id === site.id && n.kind === 'rest');
               if (target && game.interact(target)) {
                 game.acknowledgeRefuge(target);
+                onRefugeRest();
                 closeMenu();
               } else refugeIntro(site);
             },
             reason || 'Heal and set your recovery point.',
             !!reason,
           ),
-          action(
+          ...(current.id === 'minor' ? reading('minor', () => refugeIntro(current)) : []),
+          ...(showHelp ? [action(
             'Got it',
             () => {
               const game = getGame();
@@ -233,7 +238,7 @@
               closeMenu();
             },
             'Close without resting.',
-          ),
+          )] : []),
         ],
       );
     }
@@ -272,7 +277,9 @@
       }
       const entry = Campaign.rules.greenwoodReadings[key];
       if (getGame().zoneId !== 'vale' || !entry) return [];
-      const title = localPair(Campaign.rules.greenwoodCards[entry.quest].title);
+      const title = key === 'minor'
+        ? localPair(['Gardener’s House', 'Casa del jardinero'])
+        : localPair(Campaign.rules.greenwoodCards[entry.quest].title);
       const label = key === 'outbound' ? localPair(['Fine cloth', 'Tela fina']) :
         key === 'board' ? localPair(['In the margin', 'Al margen']) :
         localPair(['Read', 'Leer']) + ' · ' + title;

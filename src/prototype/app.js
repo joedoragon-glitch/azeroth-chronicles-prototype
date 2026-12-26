@@ -3395,6 +3395,7 @@
     isPhone: () => platform.mode === 'phone',
     onSpecialistIntroduction: () => save(),
     onQuestAccepted: () => save(),
+    onRefugeRest: () => { save(); updateHUD(); },
     Campaign,
     D,
     action,
@@ -8573,15 +8574,13 @@
       if (garden) return { ...garden, kind:'site-reading', id:'minor', name:zone.npcs.find(n=>n.id==='minor').name };
     }
     if (nearby || zone.id !== 'vale') return nearby;
+    // The stand is off the road. Reading there does not grant bridge credit.
+    const stand = Campaign.rules.millBridgeDisplay;
+    if (game.interactionDistance(stand) < 85)
+      return { ...stand, id: 'bridge-north', kind: 'estate-reading', name: 'Mill bridge' };
     const garden = game.estateApproaches().find(p => p.id === 'gardens');
     if (garden && game.interactionDistance(garden) < 105)
       return { ...garden, kind:'estate-reading' };
-    if (Math.abs(game.hero.x - 2035) < 115 && Math.abs(game.hero.y - 2350) < 115) {
-      const light = zone.props.find(p => p.id === 'greenwood-gardener-refuge-light');
-      if (light && game.interactionDistance(light) < 105)
-        return { ...light, id:'minor', kind:'estate-reading', name:'Gardener Hamlet' };
-    }
-
   }
   function appointmentMenu(n, group = null) {
     if (
@@ -8840,8 +8839,8 @@
     }
     if (
       n.kind === 'rest' &&
-      !game.tutorialSkipped() && game.zoneId === 'vale' &&
-      !game.s.discovered['vale:refuge-help:' + n.id]
+      game.zoneId === 'vale' &&
+      (n.id === 'minor' || (!game.tutorialSkipped() && !game.s.discovered['vale:refuge-help:' + n.id]))
     ) {
       refugeIntro(n);
       return;

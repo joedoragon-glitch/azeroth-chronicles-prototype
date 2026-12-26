@@ -1894,6 +1894,14 @@
         z.treasuryEntryVersion = 1;
       }
       if (z.treasuryVersion === targetVersion) {
+        // Reposition existing objective caches only. Never rebuild the room,
+        // recreate collected supplies or move the player's recovery chest.
+        const spots = R.treasuryCacheSpots[room.id];
+        if (spots) for (const n of z.npcs) {
+          if (n.kind !== 'bundle' || n.treasuryRecovery || !spots[n.index]) continue;
+          const [x, y] = spots[n.index];
+          if (n.x !== x || n.y !== y) Object.assign(n, this.safe(x, y, z.id));
+        }
         // Keep v3 cache indices, guard state and rewards intact on a decor-only upgrade.
         if (room.id === 'supply-march' && z.mirejawFloorVersion !== 1)
           this.placeTreasuryFurniture(z, room, layout);

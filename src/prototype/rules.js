@@ -1795,14 +1795,14 @@
   };
   const treasuryCacheSpots = {
     'supply-highlands': [
-      [745, 190],
-      [780, 800],
+      [500, 360],
+      [690, 835],
       [195, 780],
     ],
     'supply-crown': [
       [860, 300],
       [270, 700],
-      [1190, 1170],
+      [1055, 1205],
     ],
   };
   // Preserve the four original Treasury slots (including the captain) in every
@@ -2805,8 +2805,8 @@
     "minor": {
       "quest": "quest-5",
       "body": [
-        "Part of a wall came down while the villagers were renovating the fruit cellars. Until then nobody knew what was on the other side. It was the crypt where Greenwood buried its dead.",
-        "Mientras arreglaban las bodegas de los huertos se vino abajo parte de una pared. Hasta ese día nadie sabía lo que había del otro lado. Era la cripta donde la gente de Greenwood enterraba a sus muertos."
+        "There used to be a graveyard where you see the gardens now. Scornfang and his goblins took care of the dead, which, as you probably know by now, is what they do for a living. The Lifebuilder and his boys did most of the heavy work.\n\nThornfang was asked to make a survey of the plants native to Greenwood. The Dark Lord himself went through the list and picked the ones he wanted in his garden.\n\nYou’d be surprised how often I have to explain to visitors that I had very little to do with the selection.",
+        "Donde ves ahora los jardines había un cementerio. Scornfang y sus goblins se ocuparon de los muertos que, como ya debes saber a estas alturas, es a lo que se dedican. El Lifebuilder y sus muchachos hicieron la mayor parte del trabajo pesado.\n\nA Thornfang le encargaron hacer un inventario de las plantas autóctonas de Greenwood. El propio Dark Lord revisó la lista y escogió las que quería en su jardín.\n\nTe sorprendería la cantidad de veces que he tenido que explicarles a los visitantes que yo tuve muy poco que ver con la selección."
       ]
     },
     "bridge-south": {
@@ -8962,6 +8962,7 @@
     resourceDepositCounts,
     attacks,
     sites,
+    millBridgeDisplay: { x: 1552, y: 1074 },
     greenwoodCards, greenwoodReadings, questCards, marchReadings, regionalNotes, questFollowups, siteNamesEs, regionalObjectives, estateLabels, estateSurvey,
     quests,
     barriers,
