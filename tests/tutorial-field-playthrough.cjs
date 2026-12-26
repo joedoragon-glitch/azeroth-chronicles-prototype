@@ -74,7 +74,7 @@ function checkpoint(label) {
   } });
   const session = open();
   verify(session.load(mode));
-  if (['Briefing', 'Construction', 'Book', 'Captain acknowledgment'].includes(label)) {
+  if (['Briefing', 'Construction', 'Book', 'Story Board', 'Observer'].includes(label)) {
     const candidate = Campaign.restore(JSON.parse(P.prepareExternalExport(game, Campaign).text));
     verify(candidate);
     reject = true;
@@ -193,10 +193,17 @@ assert(game.s.quests['quest-tutorial-board'].paid && learned('cellarReturn'));
 checkpoint('Book');
 interact(npc('exit'));
 frame(now += 20);
-interact(npc('recruiter'));
+interact(npc('quests'));
 assert(el('modal-description').textContent.includes('Mira'));
-assert(!learned('cellarReturn'));
+assert(!learned('cellarReturn') && learned('observerIntro'));
+assert(rows().some(b => b.textContent.includes('Stolen Stores')));
+choose('A Teacher Taken');
+choose('Track quest');
+checkpoint('Story Board');
+interact(npc('patrol-report'));
+assert(el('modal-description').textContent.includes('Scornfang'));
+assert(!learned('observerIntro'));
 assert.equal(game.criticalCodexCount(), 1);
-api.closeMenu();
-checkpoint('Captain acknowledgment');
+choose('Keep exploring');
+checkpoint('Observer');
 console.log('PASS', mode, heroClass);

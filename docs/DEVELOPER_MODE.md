@@ -11,7 +11,7 @@ enables its save management for this session. On a regular launch the game
 still remembers the last Normal or Nightmare campaign. The optional
 `?developer=1` shortcut continues to prefer the Developer save on startup.
 
-For the one-time transition from retired formats, see [campaign storage and recovery](SAVE_RECOVERY_CHECKPOINTS_DEV176.md). New Developer games in draft #1005 start with the same optional lessons as Normal. Automatic basic attacks remain off. Use the manual basic attack for a natural Rogue Charm target.
+For the one-time transition from retired formats, see [campaign storage and recovery](SAVE_RECOVERY_CHECKPOINTS_DEV176.md). New Developer games in #1005 start with the same optional lessons as Normal. Automatic basic attacks remain off. Use the manual basic attack for a natural Rogue Charm target.
 
 See the [release handoff](DEVELOPMENT_STATE.md) for publication evidence.
 

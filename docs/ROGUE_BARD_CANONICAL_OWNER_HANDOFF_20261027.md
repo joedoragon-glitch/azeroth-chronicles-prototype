@@ -1,6 +1,6 @@
 ## Part Four
 
-[Draft #1005](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) changes only the first guided Charm guarantee to four eligible hits. Keep the ordinary eighth-hit rule and preserve the streaks separately across v5 updates. Historical references below to v4 do not authorize pre-v5 imports.
+[#1005](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) changes only the first guided Charm guarantee to four eligible hits. Keep the ordinary eighth-hit rule and preserve the streaks separately across v5 updates. Historical references below to v4 do not authorize pre-v5 imports.
 
 **Scope.** The earlier plan reserved Part Four for Rogue. Joel subsequently chose to playtest Ranger before settling the approach for other classes. This handoff does not select the next class or authorize a redesign. [Ranger #999](DECISIONS.md#ranger-playtest) is an experiment specific to Ranger. #975 was canceled.
 

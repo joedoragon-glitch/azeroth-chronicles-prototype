@@ -3429,7 +3429,7 @@
           }
         : !navigationGuide && questGuide
           ? {
-              id: questGuide.id || questGuide.nodeId,
+              id: questGuide.id || questGuide.nodeId || questGuide.closing,
               kind: questGuide.kind || 'quest',
               zone: questGuide.zone,
               points: questGuide.route.map((p) => ({ ...p })),
@@ -3816,8 +3816,13 @@
       if (!town && adaptivePhone() && !npeDone('combatIntro') && !guidedRogueCharmPending() && npeNearbyHostiles().length)
         markNpe('combatIntro');
       if (game.zoneId !== 'vale') return null;
-      if (cellarReturn() && !game.refugeThreat()) return { sequenceLesson: true, targetKind: 'recruiter',
-        text: say('Tell the Captain in Millhaven about the book.', 'Cuéntale al capitán de Millhaven lo del libro.') };
+      const closing = cellarStep();
+      if (closing && !game.refugeThreat() && !navigationGuide && (!questGuide || questGuide.closing ||
+          questGuide.id === 'quest-tutorial-board' || (closing === 'thorn-local-report' && questGuide.id === 'quest-0')))
+        return { sequenceLesson: true, targetKind: closing === 'board' ? 'quests' : 'patrol-report',
+          text: closing === 'board'
+            ? say('Read the notices at Millhaven’s Quest Board.', 'Lee los avisos del tablón de misiones de Millhaven.')
+            : say('Ask the Western road observer about Mira.', 'Pregunta por Mira al observador del camino occidental.') };
       const stage = game.tutorialStage();
       if (town && npeDone('excursionHidden')) delete game.s.discovered[npePrefix + 'excursionHidden'];
       if (!town && ['captain', 'recall', 'brief-barracks', 'tour-board', 'tour-supplies', 'tour-refuge'].includes(stage))
@@ -8581,19 +8586,21 @@
       () => appointmentMenu(n),
     );
   }
-  function cellarReturn() {
-    return game.zoneId === 'vale' && npeDone('cellarReturn') && game.s.quests['quest-tutorial-board']?.paid &&
-      !game.tutorialSkipped() && !game.peace && !game.s.rescued.thorn && !game.s.keys.thorn;
+  function cellarStep() {
+    if (game.zoneId !== 'vale' || !npeEnabled() || !npeDone('guidedSequence') || game.peace ||
+        !game.s.quests['quest-tutorial-board']?.paid) return null;
+    if (npeDone('cellarReturn')) return 'board';
+    if (npeDone('observerIntro') && !game.s.rescued.thorn && !game.s.keys.thorn) return 'thorn-local-report';
+    return null;
   }
   function afterCellarLesson() {
     if (!game.s.quests['quest-tutorial-board']?.paid || game.tutorialSkipped() || game.peace ||
-        game.s.rescued.thorn || game.s.keys.thorn) return closeMenu();
+        !npeDone('guidedSequence')) return closeMenu();
     const es = language === 'es';
-    openMenu('Main Story',
-      es ? 'En el diario de misiones encontrarás las misiones principales. Mira, la instructora de Millhaven, está en manos de Thornfang. Es un jefe. Explora la región y prepara a tu grupo antes de enfrentarte a él.'
-         : 'Your quest journal lists your main quests. Thornfang holds Mira, Millhaven’s instructor, captive. He’s a boss. Explore the region and prepare your party before you take him on.',
-      [action('Quest journal', () => quests(false)), action(es ? 'Seguir explorando' : 'Keep exploring', closeMenu)],
-      closeMenu);
+    openMenu('Quest board',
+      es ? 'Ya tienes el libro. Cuando vuelvas a Millhaven, echa un vistazo a los demás avisos del tablón.'
+         : 'You’ve got the book. When you’re back in Millhaven, have a look at the other notices on the Quest Board.',
+      [action('Continue', closeMenu)], closeMenu);
   }
   function finishNPCApproach() {
     const order = game.hero.order;
@@ -8616,26 +8623,37 @@
     }
     if (n.thornReport) {
       const lead = game.thornWitnessLead();
+      const introduction = cellarStep() === 'thorn-local-report';
+      if (introduction) {
+        delete game.s.discovered[npePrefix + 'observerIntro'];
+        if (questGuide?.closing || questGuide?.id === 'quest-0') questGuide = null;
+      }
       if (lead && !game.s.discovered['vale:last-report:' + lead.id]) {
         // Keep the report, never a live position or a reference to the boss.
         for (const key of Object.keys(game.s.discovered))
           if (key.startsWith('vale:last-report:')) delete game.s.discovered[key];
         game.s.discovered['vale:last-report:' + lead.id] = true;
         save();
+      } else if (introduction) save();
+      const options = lead ? [action('Follow this lead',
+        () => storyNavigate(lead, lead.name, null, 'thorn-witness'), lead.name)] : [];
+      let report = game.thornReport(true, lead);
+      if (introduction) {
+        const es = language === 'es';
+        const stores = game.s.quests['quest-2'];
+        const available = stores?.active && !stores.paid && !stores.closedByPeace;
+        report = tr(report.split('\n')[0]) + '\n\n' + (es
+          ? '¿Buscas a Mira? Thornfang la lleva consigo cuando sale de patrulla. Él es el jefe. Su discípulo Scornfang es capitán.'
+          : 'Looking for Mira? Thornfang takes her along on patrol. He’s the boss. His pupil Scornfang is a captain.');
+        if (available) {
+          report += es ? ' ¿Te acuerdas de las provisiones que faltan? Ya sabes quién las guarda.'
+            : ' Remember those missing supplies? Now you know who’s guarding them.';
+          options.push(action('Stolen Stores', () => storyNavigate(game.questDestination('quest-2'), 'Stolen Stores', 'quest-2'),
+            es ? 'Seguir la misión secundaria' : 'Track the side quest'));
+        }
+        options.push(action(es ? 'Seguir explorando' : 'Keep exploring', closeMenu));
       }
-      openMenu(
-        n.name,
-        game.thornReport(true, lead),
-        lead
-          ? [
-              action(
-                'Follow this lead',
-                () => storyNavigate(lead, lead.name, null, 'thorn-witness'),
-                lead.name,
-              ),
-            ]
-          : [],
-      );
+      openMenu(n.name, report, options);
       return;
     }
     if (game.s.mode === 'arena' && n.kind === 'arena-guide') {
@@ -8763,16 +8781,6 @@
       save();
       updateHUD();
     } else if (n.kind === 'recruiter') {
-      if (cellarReturn()) {
-        delete game.s.discovered[npePrefix + 'cellarReturn'];
-        save();
-        const es = language === 'es';
-        return openMenu(n.name, es
-          ? '¿Así que encontraste el libro? A Mira le habría gustado saberlo. Es la instructora del pueblo. Thornfang la tiene prisionera.'
-          : 'So you found the book? Mira would have liked to hear that. She’s our instructor. Thornfang’s got her.',
-          [action('Quest journal', () => quests(false)),
-           action(es ? 'Servicios del capitán' : 'Captain services', () => partyMenu())], closeMenu);
-      }
       const lesson = game.s.quests['quest-barracks'];
       partyMenu();
       if (game.zoneId === 'vale' && lesson && !lesson.paid) save();
@@ -8788,7 +8796,13 @@
       // Visiting a previously discovered Board is still a new tutorial
       // milestone; do not wait for an unrelated save to persist the lesson.
       if (game.recordBoardTutorialStep('boardOpened')) save();
-      quests(true);
+      const introduction = n.id === 'board' && cellarStep() === 'board';
+      if (introduction) {
+        delete game.s.discovered[npePrefix + 'cellarReturn'];
+        if (!game.s.rescued.thorn && !game.s.keys.thorn) markNpe('observerIntro');
+        save();
+      }
+      quests(true, closeMenu, false, false, false, introduction);
     } else if (n.kind === 'transport') {
       if (n.hub) {
         const destinations = game.hubDestinations();
@@ -9163,6 +9177,19 @@
     }
     // Resume a walking guide, never an automatic order. Do not displace a
     // manually chosen route or credit the later map lesson for this journey.
+    // A short-lived trail, never a new regional quest or automatic movement.
+    const closing = cellarStep();
+    if (questGuide?.closing && questGuide.closing !== closing) questGuide = null;
+    if (closing && !navigationGuide && !questGuide && !gathering && game.hero.hp > 0 &&
+        (companyTrailReceipt?.campaign !== game || companyTrailReceipt.id !== closing ||
+          companyTrailReceipt.deaths !== game.s.statistics.deaths)) {
+      const destination = game.zone().npcs.find(n => n.id === closing);
+      if (destination) {
+        companyTrailReceipt = { id: closing, campaign: game, deaths: game.s.statistics.deaths };
+        questGuide = { closing, destination, campaign: game, hero: game.hero,
+          deaths: game.s.statistics.deaths, zone: null, route: [], next: 0 };
+      }
+    }
     if (questGuide?.companyTrail && (game.zoneId !== 'vale' || game.tutorialSkipped() ||
         (questGuide.id === 'quest-barracks' ? !game.guidedBarracksSite() :
           game.s.quests['quest-tutorial-board']?.boardOpened))) questGuide = null;

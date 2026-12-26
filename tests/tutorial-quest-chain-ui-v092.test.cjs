@@ -87,19 +87,49 @@ for (const language of ['en', 'es']) {
   }
   assert(Campaign.restore(g.snapshot()).s.quests['quest-tutorial-board'].paid);
   click(tr('Continue', 'Continuar'));
-  assert.equal(e.get('modal-title').textContent, tr('Main Story', 'Historia principal'));
-  assert(e.get('modal-description').textContent.includes(tr('boss', 'jefe')));
+  assert.equal(e.get('modal-title').textContent, tr('Quest board', 'Tablón de misiones'));
+  assert(e.get('modal-description').textContent.includes('Millhaven'));
   assert(!g.hero.order?.navigation);
-  click(tr('Quest journal', 'Diario de misiones'));
-  assert(buttons().some(b => b.textContent.startsWith(tr('A Teacher Taken', 'Una maestra cautiva'))));
   assert(Campaign.restore(g.snapshot()).s.discovered['npe:v1:cellarReturn']);
   g.enter('vale');
   interactAt(g.zone().npcs.find(n => n.kind === 'recruiter'));
-  assert(e.get('modal-description').textContent.includes('Mira'));
-  assert(!Campaign.restore(g.snapshot()).s.discovered['npe:v1:cellarReturn']);
+  assert(g.s.discovered['npe:v1:cellarReturn']);
+  interactAt(g.zone().npcs.find(n => n.id === 'board'));
+  const teacher = tr('A Teacher Taken', 'Una maestra cautiva');
+  const stores = tr('Stolen Stores', 'Suministros robados');
+  for (const name of [teacher, stores, tr('An Unfinished Retreat', 'Un retiro inconcluso')])
+    assert(buttons().some(b => b.textContent.startsWith(name)), name + JSON.stringify(buttons().map(b => b.textContent)));
+  assert(e.get('modal-description').textContent.includes(tr('Western road observer', 'observador del camino occidental')));
+  const saved = Campaign.restore(JSON.parse(storage.get('azeroth-v5-normal')));
+  assert(!saved.s.discovered['npe:v1:cellarReturn']);
+  assert(saved.s.discovered['npe:v1:observerIntro']);
+  click(teacher);
+  assert(!buttons().some(b => b.textContent === tr('Navigate', 'Ir')));
+  click(tr('Track quest', 'Seguir misión'));
+  assert.equal(s.Prototype.trackedQuest, 'quest-0');
+  interactAt(g.zone().npcs.find(n => n.thornReport));
+  const report = e.get('modal-description').textContent;
+  assert(report.includes(tr('boss', 'jefe')) && report.includes(tr('captain', 'capitán')) && report.includes('Scornfang'), report);
+  assert(!Campaign.restore(JSON.parse(storage.get('azeroth-v5-normal'))).s.discovered['npe:v1:observerIntro']);
   assert.equal(g.criticalCodexCount(), 1);
+  assert(!g.s.quests['quest-2'].paid && !g.s.quests['quest-0'].paid);
+  click(stores);
+  assert.equal(s.Prototype.trackedQuest, 'quest-2');
+  assert(!g.hero.order?.navigation);
+  interactAt(g.zone().npcs.find(n => n.thornReport));
+  assert(!e.get('modal-description').textContent.includes('Scornfang'));
   // A previous Board visit must not be erased merely to restart its cue.
   assert(g.s.discovered['vale:quest-board-intro']);
+
+  // A player who finished both errands independently still sees the Board
+  // without being redirected to a completed rescue or side quest.
+  g.s.discovered['npe:v1:cellarReturn'] = true;
+  g.s.rescued.thorn = true;
+  Object.assign(g.s.quests['quest-2'], { done: true, paid: true, active: false });
+  interactAt(g.zone().npcs.find(n => n.id === 'board'));
+  assert(!buttons().some(b => b.textContent.startsWith(stores)));
+  assert(!g.s.discovered['npe:v1:observerIntro']);
+  assert(!g.s.discovered['npe:v1:cellarReturn']);
 
   const gatherUI = shell(language);
   const h = gatherUI.scope.Prototype.game;

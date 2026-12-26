@@ -1,15 +1,15 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.351 -->
-**Current code/build version:** `0.9.1+snapshot.dev.351` — Draft [#1005](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005) · Greenwood tutorial on campaign v5. Unpublished.
+**Current code/build version:** `0.9.1+snapshot.dev.351` — [#1005](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1005) · Greenwood tutorial on campaign v5. See the PR for post-merge publication evidence.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.350` — [#1011](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/pull/1011) at [a69a4b5a](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/commit/a69a4b5a6e082635de4324abd6fa7edac7d82423). Installed phone acceptance remains open.
 
 [Milestone](#v092-functional-completion-milestone--active-development-priority-9-november-2026) · [Publication history](#publication-history) · [Development policy](../AGENTS.md) · [Document directory](DOCUMENTATION_INDEX.md)
 
-## 26 December 2026 — Tutorial recovery · #1005 draft
+## 26 December 2026 — Tutorial recovery · #1005
 
-[Findings, changes and verification](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover the combined tutorial and v5 checks. Preserve field practice before the tour. First guided Rogue Charm succeeds by eligible hit four. Ordinary pity stays at eight. Fresh Developer games gain enrollment and all Developer classes gain manual basic attacks. Existing v5 adventures retain progress. The original Normal session and phone update adoption remain unverified. Keep #1005 in draft pending owner review.
+[Findings, changes and verification](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover the combined tutorial and v5 checks. Preserve field practice before the tour. First guided Rogue Charm succeeds by eligible hit four. Ordinary pity stays at eight. Fresh Developer games gain enrollment and all Developer classes gain manual basic attacks. Existing v5 adventures retain progress. The original Normal session and phone update adoption remain unverified. After the book, the Board introduces the two rescues and Stolen Stores. The Western road observer concludes the lesson. Both enemies remain optional to finish the tutorial. The owner authorized merge and publication after focused checks.
 
 
 
@@ -17,9 +17,9 @@
 
 | Gate | Audited state | Evidence and boundary |
 | --- | --- | --- |
-| Source | **dev.351 draft** | #1005 integrates main a69a4b5a including #1004 and #1011. No release authorization. |
-| Build/cache version | **`0.9.1+snapshot.dev.351`** draft | Same v5 format as dev.350. No new reset. |
-| Draft automation | **dev.351** | Tutorial, checkpoint recovery, save continuity and release-source v5 round trips. See the [combined checks](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md#save-and-release-handoff). |
+| Source | **dev.351 candidate** | #1005 integrates main a69a4b5a including #1004 and #1011. Check the PR for the deployment result. |
+| Build/cache version | **`0.9.1+snapshot.dev.351`** candidate | Same v5 format as dev.350. No new reset. |
+| Candidate automation | **dev.351** | Tutorial, checkpoint recovery, save continuity and release-source v5 round trips. See the [combined checks](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md#save-and-release-handoff). |
 | Published baseline automation | **dev.350** | #1011 verified compact saves, recovery, content updates and a local dev.349 to dev.350 offline transition. |
 | GitHub Pages publication | **dev.350** | [Run 51913507767](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51913507767) passed. Live build identity matched a69a4b5a. |
 | Installed devices | Awaiting acceptance | Confirm the installed revision separately. [#1007](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1007) covers save behavior. Physical scenery review remains open. Keep [#1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) open for iPhone startup and prolonged suspension. |

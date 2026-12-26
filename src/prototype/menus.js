@@ -3646,6 +3646,8 @@
             q.name,
             () => {
               const destination = getGame().questDestination(q.id);
+              const meeting = q.target === 'thorn' && destination?.thornReport &&
+                game.s.discovered['npe:v1:observerIntro'] && !game.tutorialSkipped();
               openMenu(
                 q.name,
                 [briefing, freed ? null : objective, progress]
@@ -3653,8 +3655,9 @@
                 [
                   action(getLanguage() === 'es' ? 'Ver en el mapa' : 'Show on map',
                     () => showMap(returnHere, q.id), '', !destination),
-                  action('Track quest', () => storyNavigate(destination, q.name, q.id), '', !destination),
-                  action('Navigate', () => storyNavigate(destination, q.name), '', !destination),
+                  action('Track quest', () => storyNavigate(destination, q.name, q.id),
+                    meeting ? translate(destination.name) : '', !destination, !!meeting),
+                  ...(meeting ? [] : [action('Navigate', () => storyNavigate(destination, q.name), '', !destination)]),
                 ],
                 returnHere,
                 { view: 'quest-detail', layout: 'choices' },
@@ -3733,7 +3736,7 @@
         back,
       );
     }
-    function quests(atBoard, back = closeMenu, completed = false, sideQuests = false, browse = false) {
+    function quests(atBoard, back = closeMenu, completed = false, sideQuests = false, browse = false, introduction = false) {
       const activeSuffix = getLanguage() === 'es' ? ' · ACTIVA' : ' · ACTIVE';
       if (!completed && !sideQuests) {
         const returnHere = () => quests(atBoard, back, false, false, browse);
@@ -3744,9 +3747,19 @@
             guided = !browse && g.s.discovered['npe:v1:guidedSequence'] && !g.tutorialSkipped() &&
               g.zoneId === 'vale' && !g.peace && tutorials.some(q => ['barracks', 'tutorial-board'].includes(q.kind)),
             cellar = guided && atBoard && tutorials.some(q => q.kind === 'tutorial-board');
+          const observer = introduction && g.s.discovered['npe:v1:observerIntro'];
+          const stores = g.s.quests['quest-2'];
+          const featureStores = introduction && stores?.active && !stores.paid && !stores.closedByPeace;
+          if (observer) {
+            const teacher = objectives.find(row => row.label === 'A Teacher Taken');
+            if (teacher) teacher.tutorialHighlight = true;
+          }
+          const intro = introduction ? (es
+            ? 'Historia principal · Mira y Borin' + (observer ? '\nEl observador del camino occidental sigue el rastro de Thornfang. Pregúntale por Mira.' : '')
+            : 'Main Story · Mira and Borin' + (observer ? '\nThe Western road observer keeps track of Thornfang. Ask him about Mira.' : '')) : '';
           openMenu(
             atBoard ? 'Quest board' : 'Quest journal',
-            guided || atBoard ? '' : summary,
+            intro || (guided || atBoard ? '' : summary),
             [
               ...tutorials.filter(q => !cellar || q.kind === 'tutorial-board').map((tutorial) =>
                 action(
@@ -3774,6 +3787,10 @@
               ...(cellar ? [] : guided ? [action(es ? 'Ver todas las misiones' : 'Browse all quests',
                 () => quests(atBoard, returnHere, false, false, true))] : [
                 ...objectives,
+                ...(featureStores ? [action('Stolen Stores',
+                  () => storyNavigate(g.questDestination('quest-2'), 'Stolen Stores', 'quest-2'),
+                  es ? 'Misión secundaria · Recupera dos alijos del tesoro del capitán Scornfang.'
+                     : 'Side quest · Recover two caches from Captain Scornfang’s Treasury.')] : []),
                 action(
                   'Side Quests',
                   () => quests(atBoard, returnHere, false, true),

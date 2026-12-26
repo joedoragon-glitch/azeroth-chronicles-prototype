@@ -1,16 +1,16 @@
 # New player experience — 14 December 2026
 
-## 26 December · Working sequence confirmed for draft #1005
+## 26 December · Working sequence confirmed for #1005
 
 Preserve the sequence played in the later Normal Mage run. The earlier Ranger report remains evidence for diagnosing inconsistent starts. It does not establish a town-first design or an update failure.
 
-Millhaven Captain → Rogue first Charm if applicable → both manual skill forms → Captain debrief → Recall → town tour → first Barracks → Codex assignment → Old Orchard Cellars → Captain acknowledgment. The tour introduces the Board before the later assignment. Honor genuine earlier visits, early Recall and independent construction. Do not force players to repeat completed work.
+Millhaven Captain → Rogue first Charm if applicable → both manual skill forms → Captain debrief → Recall → town tour → first Barracks → Codex assignment → Old Orchard Cellars → Millhaven Quest Board → Western road observer. The tour introduces the Board before the later assignment. Honor genuine earlier visits, early Recall and independent construction. Do not force players to repeat completed work.
 
-[Draft behavior and validation](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover step-specific prompts, excursions, localized menus and navigation. Keep adaptive HUD fading independent of lesson highlights. Published dev.350 enrolls fresh Normal and Nightmare games. The draft adds fresh Developer games. Arena remains excluded.
+[Opening behavior and validation](TUTORIAL_COMPANION_DISCLOSURE_PLAYTEST_20261223.md) cover step-specific prompts, excursions, localized menus and navigation. Keep adaptive HUD fading independent of lesson highlights. From dev.351, fresh Normal, Nightmare and Developer adventures enroll. Arena remains excluded.
 
 **Save handoff.** Main a69a4b5a includes the published [v5 contract](SAVE_RECOVERY_CHECKPOINTS_DEV176.md). #1005 retains its slot, checkpoint and external format. Earlier test records refer to v4 only as historical evidence. Existing v5 enrollment persists. Only new Developer adventures receive the new enrollment. No reset or retroactive lesson grants.
 
-The current lesson owns its prompt. Dismissing an excursion hint sets npe:v1:excursionHidden until returning to town. Guided construction sets npe:v1:visitBase for an optional first visit. Newly completing the Codex chapter sets npe:v1:cellarReturn for a one-time Captain acknowledgment even after Back or reload. These optional v5 discovery flags never grant a reward. Skip remains a separate choice.
+The current lesson owns its prompt. Dismissing an excursion hint sets npe:v1:excursionHidden until returning to town. Guided construction sets npe:v1:visitBase for an optional first visit. The Codex chapter sets npe:v1:cellarReturn for the Millhaven Board, even after Back or reload. The Board introduces both rescues and highlights Stolen Stores as an optional side quest. It consumes that flag and sets npe:v1:observerIntro if Thornfang still holds Mira. The Western road observer explains the relationship between the boss and his captain, offers a current patrol lead when available, and ends the lesson on conversation. Neither pursuit is required. Preserve manual travel, prior quest credit, ordinary reports and independent exploration. These optional v5 discovery flags never grant a reward. Skip remains a separate choice.
 
 **#993 · Skill discovery.** During the guided warm-up, show both bars in the field before combat once the Captain briefing and any Rogue Charm prerequisite are complete. In quiet moments before practice, invite a one-second hold or desktop hover, then a tap or click on the description for that form’s Journal entry. Opening it retires the hint via the optional discovery map. No required menu visit, simulated casts, extra Captain dialogue or change to the two guided cast receipts.
 
@@ -24,15 +24,15 @@ First visit and incomplete warm-up use the existing Captain briefing and native 
 
 ## Skip tutorial · 19 December 2026 · #964 in merged #965
 
-Normal and Nightmare character selection include an unchecked Skip tutorial checkbox beside Begin Adventure. In the draft Developer picker, set the checkbox before choosing a class. The class card starts the adventure directly. Changing class or reviewing a challenge keeps the choice within that creator session. The first save records a skip before arrival. The Captain can still end the remaining lessons.
+Normal and Nightmare character selection include an unchecked Skip tutorial checkbox beside Begin Adventure. In the Developer picker, set the checkbox before choosing a class. The class card starts the adventure directly. Changing class or reviewing a challenge keeps the choice within that creator session. The first save records a skip before arrival. The Captain can still end the remaining lessons.
 
 Skipping from either location removes the first Barracks subsidy. The same rule applies to loaded adventures already marked skipped. The first new foundation costs the standard 20 crowns, including a qualifying dungeon entrance camp. Skipping itself takes no crowns, grants no rewards and never charges for a foundation already placed. Ordinary tutorial play retains the Captain’s supplies.
 
-## The Cellar Codex · #965 with draft changes in #1005
+## The Cellar Codex · #965 and #1005
 
 After the optional first visit to the new Barracks, return to Millhaven’s Board for The Cellar Codex (El códice de las bodegas). During the Codex lesson the guided Board shows only that quest. Browse all quests remains available from the independent journal. Reading a main objective or opening Side Quests is no longer a lesson. Regional objectives remain active and pay automatically.
 
-Open the notice, choose Show on map and use Track quest for Old Orchard Cellars. The ordinary map keeps its fixed route option. Previewing a marker alone earns no navigation credit. Study The Art of Misdirection once for 2 percentage points of critical chance, or 3 for the Rogue. Read the saved claim directly. Never grant another bonus for finishing the quest. Continue from the critical lesson to an introduction to the main quests, with a warning about Thornfang and a choice to read the journal or keep exploring. No boss route starts automatically. The gathering lesson still appears separately on first use at Expedition Rank 2 after Mira’s training.
+Open the notice, choose Show on map and use Track quest for Old Orchard Cellars. The ordinary map keeps its fixed route option. Previewing a marker alone earns no navigation credit. Study The Art of Misdirection once for 2 percentage points of critical chance, or 3 for the Rogue. Read the saved claim directly. Never grant another bonus for finishing the quest. Return to the Board for both rescues and Stolen Stores, then meet the Western road observer. His report concludes the lesson even if no patrol sighting is available. No boss route starts automatically. The gathering lesson still appears separately on first use at Expedition Rank 2 after Mira’s training.
 
 Reuse quest-tutorial-board, including the existing map, route and book credit. Neither storyViewed nor sideViewed is required. Skipping and independent play remain supported. Earlier controlled bilingual checks covered both routes. The tutorial chain now checks single book credit without requiring the obsolete one-point reward text. The focused chain passed locally. See [the validation handoff](DEVELOPMENT_STATE.md). Beginner combat readiness in the Cellars still needs earned play.
 
@@ -40,7 +40,7 @@ Reuse quest-tutorial-board, including the existing map, route and book credit. N
 
 The phone lesson distinguishes steering by dragging on the left, tapping a villager to approach and interact, and holding open ground for 350 ms before releasing to walk. A brief ground tap leaves movement alone. The Captain hint distinguishes remote taps from nearby Interact. With touch travel disabled, teach steering and nearby Interact only. The enemy tap and hold rules remain unchanged.
 
-## First Barracks at the Millhaven bend · #965 with draft changes in #1005
+## First Barracks at the Millhaven bend · #965 and #1005
 
 In dev.316 the ordinary placement search could find a legal plot from the Captain's position. For the active guided assignment only, the hero must reach the bend across the creek before North Bridge (within 165 units of 1330,1000). The actual foundation must also fit a clearing beside the bend and pass normal road, terrain, obstacle and route checks. The ordinary search cannot substitute a town plot or a dungeon camp during this step.
 
