@@ -517,7 +517,7 @@ Every tracked Markdown document appears **once** below, grouped by subject, with
 - **[Ashen Frontier Recovery 240 Note](ASHEN_FRONTIER_RECOVERY_240_NOTE.md)** — **Reference.** Describes ashen frontier recovery 240 note decisions, constraints or engineering observations from its original development checkpoint.
 - [Director Chat Requests And Recovery 20261014](DIRECTOR_CHAT_REQUESTS_AND_RECOVERY_20261014.md) — *Dated record.* Describes director chat requests and recovery decisions, constraints or engineering observations from its original development checkpoint.
 - [Regional Recovery And Warning Audit DEV123](REGIONAL_RECOVERY_AND_WARNING_AUDIT_DEV123.md) — *Dated record.* Examines regional recovery and warning for source or design inconsistencies, recording dated findings and limits.
-- [Save Recovery Checkpoints DEV176](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) — *Dated record.* Bounded three-checkpoint save recovery and user-facing restore behavior.
+- [Save Recovery Checkpoints DEV176](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) — **Current v5 save contract** for #1011, automatic retirement of earlier slots, continuity across updates and one checkpoint per mode. Earlier configurations are historical.
 - [Treasury Death Recovery DEV128](TREASURY_DEATH_RECOVERY_DEV128.md) — *Dated record.* Specifies regional storage of lost crowns and their recovery from captain-gated caches.
 
 ## Documentation governance and reference records

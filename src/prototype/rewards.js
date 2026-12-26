@@ -51,7 +51,9 @@
       }
       awardEnemyReward(e) {
         const r = this.enemyReward(e);
-        if (r.gold > 0)
+        // Keep the campaign within its save limit without discarding existing drops.
+        if (r.gold > 0 && this.s.loot.length >= 5000) this.grant(r.gold, 0);
+        else if (r.gold > 0)
           this.s.loot.push({
             id: 'loot-' + this.s.nextId++,
             zone: this.s.zone,

@@ -1,5 +1,11 @@
 # Gameplay and world decisions — consolidated by subject
 
+## 26 December 2026 — Progress across prototype updates
+
+Save what the player has accomplished and use the installed game for current artwork, rules and content. New runtime fields stay out of saves unless explicitly selected. A tree or monster redesign, skill tuning, new combat effect, an additional quest or a new dungeon should leave existing campaigns playable. Protect level, equipment, crowns, companions, rescues, quest rewards and encounter outcomes. New durable mechanics need a starting value for existing campaigns and a round-trip test.
+
+v0.9.2 is a functional completion and stabilization milestone during development. Joel will decide when development moves beyond the prototype. That milestone has no assigned version. A clean start at that point is a possibility for a future decision. No release number, date or completion flag triggers another reset. Any exceptional reset needs an explicit owner decision.
+
 ## 25 December 2026 — Campaign v5 · #1007 / #1011
 
 The prototype changes save format once. Everyone starts over. Pre-v5 campaigns, checkpoints and exported backups are incompatible. On the first v5 launch automatically remove the known v2 and v4 local campaigns, recovery data and unlocks. Preserve settings, exported files and v5 progress. Announce the reset once in English or Spanish according to the selected language. No manual cleanup or confirmation. Use the installed world generator and persist player changes, encounter state and progression. Do not ship a second world catalogue. This supersedes older compatibility requirements for this transition only. Future changes must retain compatible v5 saves or obtain a new owner decision.

@@ -38,7 +38,7 @@ try {
     assert.equal(g.s.party.length, 0, 'Charm-first Rogue starts without hired allies');
     assert.equal(g.hero.skills[0], 1);
     Native.attachCampaign(g, Critical, Levels, World, { enabled: true });
-    assert.equal(g._criticalPartyNative.criticalLevels().rogue, 2);
+    assert.equal(g._criticalPartyNative.criticalLevels().rogue, Levels.DEFAULT_LEVELS.rogue);
     assert.doesNotThrow(() => Campaign.validate(g.snapshot()));
     const restored = Campaign.restore(g.snapshot(), () => 0.9);
     assert.equal(restored.hero.class, 'rogue');
@@ -62,8 +62,8 @@ try {
   assert.match(app, /Campaign\.enableRoguePlaytest\(\);/);
   assert(!/roguePlaytestEnabled|roguePlaytest=1/.test(app),
     'Rogue must appear in the ordinary public game without an opt-in URL');
-  assert.match(app, /automatic basic hits may Charm surviving eligible monsters/,
-    'New Game should explain Charm-first labor before play');
+  assert.match(app, /eligible monsters may become Charmed allies before her automatic strikes deal damage/,
+    'New Game should explain when an automatic attack can Charm');
   assert(app.indexOf('Campaign.enableRoguePlaytest()') < app.indexOf('let loaded ='),
     'preview registry must be ready before loading a Rogue save');
   assert(app.includes('rogueJingleIconSvg') &&

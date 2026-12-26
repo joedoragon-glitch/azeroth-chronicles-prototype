@@ -170,7 +170,7 @@ assert.equal(restored.hero.gold, 317);
 // Existing Greenwood migration adds the save-time Vale trail label marker to
 // the restored campaign. Compare against the same production restore boundary,
 // rather than falsely requiring the pre-migration live instance to be identical.
-const expectedRestored = C.restore(require("../src/prototype/save-layout").clean(game.snapshot()), () => 0.9);
+const expectedRestored = C.restore(game.snapshot(), () => 0.9);
 assert.equal(
   restored.s.zones.vale.greenwoodTrailTextVersion,
   1,

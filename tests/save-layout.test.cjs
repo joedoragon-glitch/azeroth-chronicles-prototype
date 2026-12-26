@@ -22,7 +22,7 @@ function session() {
 }
 function checkLayout(game) {
   const snapshot = game.snapshot();
-  const expected = L.clean(clone(snapshot));
+  const expected = clone(snapshot);
   const packed = L.pack(clone(snapshot), C);
   const raw = JSON.stringify(packed);
   const expanded = JSON.parse(raw);
@@ -36,14 +36,14 @@ function checkLayout(game) {
   return packed;
 }
 const dev = new C('developer', 'paladin', () => 0.2);
-for (const { id } of [
+const world = [
   ...C.data.regions,
   ...C.dungeonIds.map((id) => ({ id })),
   ...C.rules.sideDungeons,
   ...C.rules.supplyRooms,
-])
-  dev.enter(id);
-assert.equal(Object.keys(dev.s.zones).length, 19);
+];
+for (const { id } of world) dev.enter(id);
+assert.equal(Object.keys(dev.s.zones).length, world.length);
 const packed = checkLayout(dev);
 assert(JSON.stringify(packed).length < JSON.stringify(dev.snapshot()).length * 0.55);
 assert.equal(packed.zones.vale.props.layout, 5);

@@ -1,11 +1,10 @@
 /* v5. Derive references lazily from the game generator, isolated from live RNG and progression. */
 (function (root) {
   'use strict';
-  const fields =
-    'family species name icon form type level baseHp baseDamage maxHp damage gold xp home pack guard site stronghold strongholdResident variant shotRange shotSpeed projectileStyle ranged mini sideDungeon hybrid projectileSlow nightOnly mountedCrownRider crownTroop crownAncestry forcedRole roomGuard captain roomCaptain captainProfile captainMentor captainVisualIdol visualScale fieldCaptain'.split(
-      ' ',
-    );
-
+  // A content update can move an entire patrol. Never use coordinates,
+  // spawn order, actor IDs or pack assignments to look up shared defaults.
+  // v5 bit positions are append-only. Each set bit replaces one repeated field name.
+  const fields = ['name', 'icon', 'level', 'baseHp', 'baseDamage', 'maxHp', 'damage', 'gold', 'xp'];
   const caches = new WeakMap();
   const geometry = [
     'roads',
@@ -27,7 +26,20 @@
   };
   const json = JSON.stringify;
   const copy = (value) => JSON.parse(json(value));
-  const spawn = (e) => json([e.species, e.form, e.type, e.home]);
+  const archetype = (e) =>
+    json([
+      e.species,
+      e.type,
+      e.form,
+      e.family,
+      e.variant,
+      !!e.guard,
+      !!e.mini,
+      !!e.strongholdResident,
+      e.captainProfile,
+      e.forcedRole,
+      !!e.mountedCrownRider,
+    ]);
 
   function layout(C, id) {
     if (
@@ -53,15 +65,14 @@
       const z = g.zone(),
         index = new Map();
       for (const e of z.enemies) {
-        const key = spawn(e);
-        index.set(
-          key,
-          index.has(key)
-            ? null
-            : copy(
-                Object.fromEntries(fields.filter((k) => Object.hasOwn(e, k)).map((k) => [k, e[k]])),
-              ),
-        );
+        const key = archetype(e);
+        if (!index.has(key)) {
+          index.set(key, Object.fromEntries(fields.map((k) => [k, e[k]])));
+        } else {
+          // Only values common to every member can be inferred from the group.
+          const shared = index.get(key);
+          for (const k of fields) if (shared[k] !== e[k]) delete shared[k];
+        }
       }
       const props = new Map(z.props.map((p) => [p.id, json(p)]));
       check(props.size === z.props.length);
@@ -71,30 +82,8 @@
     }
     return cache.maps.get(id);
   }
-  // Called only on a disposable, validated snapshot. Never edit live state.
-  function clean(s) {
-    s.statistics.events = s.statistics.events.filter(
-      (e) => e?.type === 'bossDefeat' || e?.type === 'rescue',
-    );
-    for (const z of Object.values(s.zones)) {
-      for (const key of [
-        'greenwoodSceneAudit',
-        'greenwoodRoadBridgeAudit',
-        'greenwoodHomesteadAudit',
-        'greenwoodTreasuryYardLayoutAudit',
-        'greenwoodOwnerCompoundAudit',
-        'greenwoodRefinementAudit',
-        'greenwoodCompositionAudit',
-        'ownerOccupiedLightingAudit',
-        'greenwoodNatureCensus',
-        'greenwoodCompositionFruitCount',
-      ])
-        delete z[key];
-    }
-    return s;
-  }
+  // The save schema has already selected and detached every field.
   function pack(s, C) {
-    clean(s);
     for (const [id, z] of Object.entries(s.zones)) {
       const def = layout(C, id);
       if (!def || z.id !== id) continue;
@@ -124,13 +113,19 @@
         for (const [k, value] of Object.entries(defaults))
           if (e[k] === value || (k === 'sequence' && Array.isArray(e[k]) && !e[k].length))
             delete e[k];
-        const template = index.get(spawn(e));
+        const template = index.get(archetype(e));
         if (!template) continue;
-        // Preserve the difference between an absent field and an explicit override.
-        if (Object.keys(template).some((k) => !Object.hasOwn(e, k))) continue;
-        for (const [k, value] of Object.entries(template))
-          if (!['species', 'form', 'type', 'home'].includes(k) && e[k] === value) delete e[k];
-        e.generated = true;
+        const healthy = e.hp === e.maxHp && e.hp > 0 && e.hpTarget == null && !e.deathPaid;
+        let mask = 0;
+        for (const [bit, key] of fields.entries()) {
+          if (template[key] === undefined || e[key] !== template[key]) continue;
+          // Keep absolute health and its old ceiling together on injured or dead actors.
+          if (!healthy && (key === 'maxHp' || key === 'baseHp')) continue;
+          if (key === 'maxHp') e.hp = 'full';
+          delete e[key];
+          mask |= 1 << bit;
+        }
+        if (mask) e.generated = mask;
       }
     }
     return s;
@@ -141,7 +136,14 @@
   // Operate on the validator's private clone. Templates must never alias game objects.
   function expand(s, C) {
     if (!s?.zones) return;
-    check(Object.keys(s.zones).length <= 20);
+    check(
+      Object.keys(s.zones).length <=
+        C.data.regions.length +
+          C.dungeonIds.length +
+          C.rules.sideDungeons.length +
+          C.rules.supplyRooms.length +
+          1,
+    );
     for (const [id, z] of Object.entries(s.zones)) {
       const ref = z.props;
       if (Array.isArray(ref)) {
@@ -183,10 +185,18 @@
       }
       for (const e of z.enemies) {
         if (Object.hasOwn(e, 'generated')) {
-          const template = index.get(spawn(e));
-          check(e.generated === true && template);
-          for (const [k, v] of Object.entries(template))
-            if (!Object.hasOwn(e, k)) e[k] = v && typeof v === 'object' ? copy(v) : v;
+          const template = index.get(archetype(e));
+          const mask = e.generated;
+          check(template && Number.isInteger(mask) && mask > 0 && mask < 2 ** fields.length);
+          for (const [bit, key] of fields.entries()) {
+            if (!(mask & (1 << bit))) continue;
+            check(template[key] !== undefined && !Object.hasOwn(e, key));
+            if (key === 'maxHp') {
+              check(e.hp === 'full' && e.hpTarget == null && !e.deathPaid);
+              e.hp = template.maxHp;
+            }
+            e[key] = template[key];
+          }
           delete e.generated;
         }
         for (const [k, v] of Object.entries(defaults))
@@ -194,7 +204,7 @@
       }
     }
   }
-  const api = { pack, expand, clean };
+  const api = { pack, expand };
   if (typeof module !== 'undefined') module.exports = api;
   else root.PrototypeSaveLayout = api;
 })(typeof window !== 'undefined' ? window : globalThis);

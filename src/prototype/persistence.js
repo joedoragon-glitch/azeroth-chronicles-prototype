@@ -164,13 +164,17 @@
       } catch (_) {}
       return defaults;
     }
-    function saveProfile(profile) {
+    function saveProfile(profile, campaignSaved = false) {
       try {
         if (!canWrite()) return false;
         storage.setItem(profileKey, JSON.stringify(profile));
         return true;
       } catch (_) {
-        status('Local storage unavailable. Export before closing.');
+        status(
+          campaignSaved
+            ? 'Saved locally, but preference storage unavailable.'
+            : 'Local storage unavailable. Export before closing.',
+        );
         return false;
       }
     }
@@ -182,7 +186,7 @@
           profile.nightmareUnlocked = true;
         // A preferences failure already reports its own warning. The primary
         // write still succeeded, including for background suspension.
-        if (!saveProfile(profile) && !backupWarning) return true;
+        if (!saveProfile(profile, true) && !backupWarning) return true;
         status(
           backupWarning
             ? 'Saved locally, but a recovery checkpoint could not be stored. Export a backup.'

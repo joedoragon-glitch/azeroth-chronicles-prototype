@@ -3217,6 +3217,10 @@
       return this.tutorialBarracksEligible() && !!this.findBarracksPlot();
     }
     build(anchor = this.hero) {
+      if (this.liveZone().buildings.length >= 300) {
+        this.say('Barracks capacity reached in this region.');
+        return false;
+      }
       if (this.isDungeon() || this.recallLaborBlocked()) return false;
       const builder = this.availableLabor()[0],
         cost = this.barracksBuildCost();

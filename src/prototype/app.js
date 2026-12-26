@@ -128,6 +128,7 @@
     'Preserved original': 'Original conservado',
     'Legacy saved run': 'Partida antigua',
     Saved: 'Guardado',
+    'Barracks capacity reached in this region.': 'Ya no puedes construir más cuarteles en esta región.',
     'Date unavailable': 'Fecha no disponible',
     Level: 'Nivel',
     'Saved run unavailable. Try recovery or import a backup.':
@@ -137,6 +138,8 @@
     'Run recovered successfully.': 'Partida recuperada correctamente.',
     'Recovery failed. Your original save was kept. Export it before closing.':
       'La recuperación falló. Se conservó tu partida original. Expórtala antes de cerrar.',
+    'Saved locally, but preference storage unavailable.':
+      'Partida guardada. No se pudieron guardar las preferencias.',
     'Saved locally, but a recovery checkpoint could not be stored. Export a backup.':
       'Partida guardada localmente, pero no se pudo guardar un punto de recuperación. Exporta una copia de seguridad.',
     'Saved run could not be opened': 'No se pudo abrir la partida guardada',
@@ -8300,7 +8303,7 @@
         chooseClass('nightmare');
       }),
       action('Export completed run', () =>
-        exportJSON(game.snapshot(), 'Azeroth_Chronicles_Completed.json'),
+        exportCampaign(game),
       ),
     ]);
   }

@@ -283,11 +283,21 @@ for (const failure of ['stale', 'nonowner', 'archive-quota', 'primary-quota']) {
     'Invalid live state never enters history',
   );
 }
+// Exercise pressure with real saved records. Unknown padding fields are ignored.
+function fillLoot(game, padding) {
+  game.s.loot = Array.from({ length: 5000 }, (_, i) => ({
+    id: 'loot-' + i + '-' + 'x'.repeat(padding),
+    zone: 'vale',
+    x: 300,
+    y: 350,
+    gold: 1,
+  }));
+}
 // A late-game campaign sized like the reported save can still be checkpointed.
 {
   const f = fixture();
   const startingGold = f.g.hero.gold;
-  f.g.s.extra = 'x'.repeat(1000000);
+  fillLoot(f.g, 140);
   f.advance();
   assert(f.p.save(f.g, {}));
   f.g.hero.gold = 71;
@@ -304,7 +314,7 @@ for (const failure of ['stale', 'nonowner', 'archive-quota', 'primary-quota']) {
 // A schema-valid oversized envelope stays savable while backup size remains bounded.
 {
   const f = fixture();
-  f.g.s.extra = 'x'.repeat(P.checkpointMaxChars);
+  fillLoot(f.g, 400);
   assert(f.p.save(f.g, {}));
   assert(f.values.get(P.saveKey('normal')).length > P.checkpointMaxChars);
   assert(f.values.get(P.checkpointKey('normal')).length <= P.checkpointMaxChars);
