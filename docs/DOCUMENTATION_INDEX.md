@@ -1,6 +1,6 @@
 # Documentation directory — what each document is for
 
-**So I Became the Dark Lord's Problem** · Maintained directory · **501 Markdown documents indexed**.
+**So I Became the Dark Lord's Problem** · Maintained directory · **502 Markdown documents indexed**.
 
 **Current save boundary.** From dev.350 onward, use [campaign v5](SAVE_RECOVERY_CHECKPOINTS_DEV176.md) for every mode. Earlier references to v2/v4 migration, storage keys or import compatibility document past builds. Preserve ongoing v5 adventures across content updates.
 
@@ -633,6 +633,7 @@ Players can [export or restore a campaign](../README.md#saves-updates-and-diagno
 - [Playtest Audit](PLAYTEST_AUDIT.md) — *Dated record.* Examines playtest for source or design inconsistencies, recording dated findings and limits.
 - [Proportion Implementation Checkpoint](PROPORTION_IMPLEMENTATION_CHECKPOINT.md) — *Dated record.* Explains how proportion was to be integrated, with its checkpoint-specific implementation evidence.
 - **[Quest Announcement Requirements](QUEST_ANNOUNCEMENT_REQUIREMENTS.md)** — **Reference.** Requirements for readable in-game quest, objective and discovery notifications.
+- [Secondary Quests 2.0 · Phase I](SECONDARY_QUESTS_V2_PHASE_ONE.md) — *Design proposal, PR #1014.* Bilingual board passages, optional readings and objective rules across five regions, pending implementation.
 - [Quest Interiors V082](QUEST_INTERIORS_V082.md) — *Dated record.* Describes quest interiors decisions, constraints or engineering observations from its original development checkpoint.
 - [Rogue First Phone Acceptance 20261028](ROGUE_FIRST_PHONE_ACCEPTANCE_20261028.md) — *Dated record.* First Rogue phone playtest findings and remaining device-specific defects.
 - **[Sprint](SPRINT.md)** — **Reference.** Historical dormant Sprint design and why it does not appear in normal player controls.
