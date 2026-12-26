@@ -1,5 +1,17 @@
 # Regional art review for PR 968
 
+## Six outdoor corrections · 26 December 2026 · dev.357 candidate
+
+The owner clarified that incomplete defenses should be repaired where they still serve the lore. An isolated wall does not establish a need for an enclosure. This supersedes the general retention language below at six sites only.
+
+- Crownwatch and Ash Refuge lose the small residential enclosures, including the two isolated original sections. Retain the homes, garden, well and paving.
+- The southern Ash beast roost keeps a low shelter wall behind the two nests. The fortress approach keeps its road gate, flanking masonry and towers. Both sites open toward the rear. Cindermaw’s separate court is unchanged.
+- The Ravine overlook retains the west parapet and its path. The Orc road fort contracts from 530 by 475 to 456 by 420 units around the existing camp and keeps the south entrance.
+
+The Orc protection boundary follows its new stockade. Keep the other defended districts, the 200-unit margin and combat modifiers. Only standing walls participate in projectile cover. Greenwood, the Marches and Ironroot are out of scope.
+
+For v5, expand earlier ordered scenery against the original layout before applying regional works revision 3. An occupied stockade move waits until a clear reload. Check with `node tests/regional-wall-revision.test.cjs` and the regional, fortification and save-update tests. Keep this candidate on hold for owner review.
+
 ## Part A · individual release · 23 December 2026
 
 Part A shipped in dev.334. [Greenwood relocations](GREENWOOD_COMPOUND_RELOCATION_20261221.md) followed in dev.335. The earlier preparation sequence is complete.
