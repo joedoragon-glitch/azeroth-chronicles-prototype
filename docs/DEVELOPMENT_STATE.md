@@ -1,6 +1,8 @@
 # Development state
 
-## 23 December 2026 — Regional loading · #1003 · dev.348 draft
+## 25 December 2026 — Regional loading · #1003 · dev.348 draft
+
+[Issue #1006](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/issues/1006) reproduced on draft `714346ce` when replacing a Developer Ranger with a Mage or reloading the same Ranger from the mode menu. Direct Continue retained its campaign. The draft now rebinds changed campaigns under cover and cancels superseded preparation. Browser checks cover ordinary entry, replacement and simulated visibility returns. The separate fresh-start warning remains unreproduced. A physical phone resume, lock/unlock and OS discard remain unverified. Keep #1006 open and do not infer device acceptance from desktop Chromium.
 
 The owner prioritizes smooth gameplay and full regional preparation. The draft shares the paused loading work between startup, Continue, outdoor travel, and interior entry and return. Terrain and art use adaptive slices. New artwork uploads while painting continues, with eight uploads per ticker step during procedural preparation. The first destination draw follows preparation and upload. Playtest diagnostics now distinguish covered draws, visible artwork creation and predictive scans. Empty predictive scans skip one opportunity. The owner excluded asset-specific optimizations to keep artwork changes independent of loading. The owner subsequently approved sharing complete identical images for monsters and other regional assets. Pixi checks every pixel, dimension and anchor within each render kind before sharing. Multipart artwork remains independent. Actors stay independent and artwork needs no special authoring rules. See [architecture](ARCHITECTURE.md#pixi-loading-during-startup-and-travel). No changes to companion AI, enemy navigation, saves or the playable build. Physical-device timings remain open. No merge or publication authorized.
 

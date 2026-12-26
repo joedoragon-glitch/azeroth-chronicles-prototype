@@ -471,6 +471,7 @@
     const baked = new Map(),
       imageAliases = new Map(),
       imageGroups = new Map(),
+      previousImages = new Map(),
       loaded = new Set();
     // Prefer retained graphics over repeated CPU bakes during play.
     // This is an emergency allocation guard, not an eager eviction target.
@@ -482,6 +483,11 @@
     let sharedMonsterRevisions = 0,
       imageBytes = 0,
       disposed = false,
+      boundGame = null,
+      campaignSerial = 0,
+      reuses = 0,
+      arrivalPending = false,
+      retryUploads = false,
       baseGame = null,
       bakeZone = null,
       actorFrameNumber = 0,
@@ -722,6 +728,8 @@
       });
       for (const [src, texture] of originals) scene.registerTexture(src, texture);
       for (const body of baked.values()) scene.registerTexture(body.id, body.texture);
+      for (const group of previousImages.values())
+        for (const body of group) scene.registerTexture(body.id, body.texture);
       if (game().s.mode !== 'arena') createBackgroundPainter();
       bakedZoom = null;
       drawBackground();
@@ -729,7 +737,53 @@
     function game() {
       return getGame();
     }
+    // Actor IDs are local to a Campaign. A new game can have an enemy-1
+    // with different artwork. Keep only candidate textures, never ID bindings.
+    function discardPrevious() {
+      for (const group of previousImages.values()) {
+        for (const body of group) {
+          scene?.unregisterTexture(body.id);
+          body.texture.destroy?.(true);
+          imageBytes -= body.bytes;
+          proceduralEvictions++;
+        }
+      }
+      previousImages.clear();
+    }
+    function changeCampaign(current) {
+      cancelWork();
+      scene.syncActors([]);
+      adapter.reset?.();
+      silhouetteFrames = null;
+      canvasRenderer.setSilhouetteFrames?.(null);
+      for (const body of baked.values()) {
+        if (body.imageKey) {
+          body.aliases.clear();
+          if (!previousImages.has(body.imageKey)) previousImages.set(body.imageKey, new Set());
+          previousImages.get(body.imageKey).add(body);
+        } else {
+          scene.unregisterTexture(body.id);
+          body.texture.destroy?.(true);
+          imageBytes -= body.bytes;
+          proceduralEvictions++;
+        }
+      }
+      baked.clear();
+      imageAliases.clear();
+      imageGroups.clear();
+      sharedMonsterRevisions = 0;
+      terrainAtlas = null;
+      baseGame = basePosition = baseZone = bakeZone = null;
+      boundGame = current;
+      campaignSerial++;
+      skipNextPrediction = false;
+      // The backing texture still points at the old painter's canvas.
+      backing?.destroy?.(false);
+      backing = null;
+      createBackgroundPainter();
+    }
     function clearBakes(keepLoaded = false) {
+      discardPrevious();
       // Remove actor references before destroying their GPU source textures.
       if (scene && baked.size) {
         scene.syncActors([]);
@@ -808,6 +862,24 @@
         if (kind === 'enemy') sharedMonsterRevisions++;
         protectedRevisions?.add(owner);
         return cached;
+      }
+      // Adopt an already uploaded source only after the new painter has
+      // independently proved equality. Unclaimed sources expire at reveal.
+      const previous = previousImages.get(key);
+      if (previous) {
+        pixels ??= imagePixels(image);
+        for (const cached of previous) {
+          const other = imagePixels(cached.image);
+          if (!pixels.every((pixel, i) => pixel === other[i])) continue;
+          previous.delete(cached);
+          if (!previous.size) previousImages.delete(key);
+          if (!imageGroups.has(key)) imageGroups.set(key, new Set());
+          imageGroups.get(key).add(revision);
+          cached.lastUsedFrame = actorFrameNumber;
+          baked.set(revision, cached);
+          reuses++;
+          return cached;
+        }
       }
       return null;
     }
@@ -1361,7 +1433,7 @@
           if (!detach) return null;
           throw Error('Visible procedural artwork exceeds Pixi image budget');
         }
-        const id = 'pixi-procedural:' + revision;
+        const id = 'pixi-procedural:' + campaignSerial + ':' + revision;
         const textureStarted = trace ? measureNow() : 0;
         const texture = root.PIXI.Texture.from(body.image);
         texture.source.scaleMode = 'nearest';
@@ -1687,17 +1759,25 @@
       };
       // Activation includes the first painted scene. Travel retains the parent
       // cache, so only queue newly created textures (including ambient parts).
-      const seen = new Set(activation ? [] : baked.keys());
+      const seen = new Set();
+      if (!activation && !retryUploads) {
+        for (const body of baked.values()) seen.add(body.texture);
+        for (const group of previousImages.values())
+          for (const body of group) seen.add(body.texture);
+      }
+      let scanned = -1;
       let pending = null, failure = null, total = 0;
       const pipeline = {
         submit() {
-          if (pending || failure || !valid() || seen.size === baked.size) return;
+          if (pending || failure || !valid() || scanned === baked.size) return;
+          scanned = baked.size;
           const batch = [];
-          for (const [key, body] of baked) {
-            if (seen.has(key)) continue;
-            seen.add(key);
+          for (const body of baked.values()) {
+            if (seen.has(body.texture)) continue;
+            seen.add(body.texture);
             batch.push(body.texture);
           }
+          if (!batch.length) return;
           total += batch.length;
           // One in-flight upload at a time. While the ticker drains it the
           // next CPU slice can paint more artwork. Join both before reveal.
@@ -1730,16 +1810,48 @@
         restore();
       }
     }
+    async function prepareDestination(epoch, log, activation) {
+      const current = game(), zone = current.zoneId;
+      while (epoch === contextEpoch && current === game() && current.zoneId === zone &&
+             !root.document?.hidden) {
+        syncViewport();
+        syncResolution();
+        const { width, height } = viewport;
+        const zoom = platform.cameraZoom;
+        const ready = await prepareRegion(epoch, log, activation);
+        if (epoch !== contextEpoch || current !== game() || current.zoneId !== zone ||
+            root.document?.hidden) return false;
+        if (zoom === platform.cameraZoom && width === viewport.width &&
+            height === viewport.height && Math.abs(effectiveRatio() - backingRatio) < 0.001)
+          return ready;
+        // A rotation changes the target, not the health of the GPU. Only
+        // retry under cover and never replay the campaign/travel action.
+        retryUploads = !ready;
+      }
+      return false;
+    }
     async function warmArrival() {
       if (!active || !scene || !app || root.document?.hidden) return false;
       const log = preparationLog('arrival');
+      let epoch = contextEpoch;
       try {
-        return await prepareRegion(contextEpoch, log, false);
+        if (boundGame !== game()) changeCampaign(game());
+        epoch = contextEpoch;
+        arrivalPending = true;
+        const ready = await prepareDestination(epoch, log, false);
+        if (epoch !== contextEpoch || boundGame !== game()) return false;
+        retryUploads = !ready;
+        return ready;
       } catch (error) {
+        if (epoch !== contextEpoch) return false;
         log.end('failed');
         noteFailure('arrival-preparation-failed', 'nearby-enemies', error);
         return false;
       } finally {
+        if (epoch === contextEpoch) {
+          arrivalPending = false;
+          discardPrevious();
+        }
         log.end('stopped');
       }
     }
@@ -2210,11 +2322,16 @@
       // A second opt-in trial must release the previous GPU context and scene.
       if (app) disposeResources();
       const thisEpoch = ++contextEpoch;
+      const current = game();
+      let initializing = null;
+      const valid = () => thisEpoch === contextEpoch && current === game() && !disposed;
+      boundGame = current;
       const log = preparationLog('activation');
       let stage = 'library-load';
       log.start(stage);
       try {
         const PIXI = await loadPixi();
+        if (!valid()) return false;
         stage = 'prepare-plugin';
         requireValue(
           PIXI.PrepareSystem && PIXI.extensions?.add,
@@ -2234,8 +2351,11 @@
             root.AzerothNativeWebGLCore,
           'PixiJS scene modules not loaded',
         );
-        app = new PIXI.Application();
-        await app.init({
+        // Keep init local so cancellation cannot destroy a half-initialized
+        // app or let an older continuation mutate the next WebGL context.
+        const instance = new PIXI.Application();
+        initializing = instance;
+        await instance.init({
           width: viewport.width,
           height: viewport.height,
           preference: ['webgl'],
@@ -2246,6 +2366,12 @@
           antialias: false,
           background: 0x0c1913,
         });
+        initializing = null;
+        if (!valid()) {
+          instance.destroy(true);
+          return false;
+        }
+        app = instance;
         stage = 'webgl2-context';
         const actualContext = app.canvas.getContext('webgl2');
         requireValue(actualContext, 'WebGL2 context not available');
@@ -2261,7 +2387,7 @@
         worldCanvas.parentNode.insertBefore(app.canvas, worldCanvas);
         app.canvas.addEventListener('webglcontextlost', (event) => {
           event.preventDefault();
-          if (thisEpoch !== contextEpoch) return;
+          if (app !== instance) return;
           active = false;
           options.onFailure(noteFailure('context-loss', 'webglcontextlost', 'WebGL context lost'));
         });
@@ -2286,9 +2412,11 @@
         stage = 'sprite-manifest';
         log.start(stage);
         const response = await fetch('./assets/sprites/manifest.json');
+        if (!valid()) return false;
         requireValue(response.ok, 'Original sprite manifest unavailable');
         const manifest = await response.json(),
           urls = new Set();
+        if (!valid()) return false;
         function collect(value) {
           if (!value || typeof value !== 'object') return;
           if (
@@ -2320,6 +2448,7 @@
             let texture;
             try {
               texture = await PIXI.Assets.load(src);
+              if (!valid()) return;
               requireValue(texture?.source, 'Approved sprite decode failed: ' + src);
             } catch (error) {
               pending.delete(src);
@@ -2336,13 +2465,15 @@
               pendingFiles: [...pending].slice(0, 4) });
           }),
         );
+        if (!valid()) return false;
         startupSpritePreloadMs = Math.max(0, measureNow() - preloadStarted);
         stage = 'gpu-approved-upload';
         log.start(stage, { total: approvedTextures.length });
         if (!(await prepareGpuTextures(thisEpoch, approvedTextures, 'approved'))) return false;
         log.end('ready', { completed: approvedTextures.length });
         stage = 'region-preparation';
-        if (!(await prepareRegion(thisEpoch, log, true))) return false;
+        if (!(await prepareDestination(thisEpoch, log, true)) || !valid()) return false;
+        retryUploads = false;
         stage = 'first-scene';
         log.start(stage);
         const firstSceneStarted = measureNow();
@@ -2355,6 +2486,8 @@
         log.end('ready');
         return true;
       } catch (error) {
+        if (initializing?.renderer) initializing.destroy(true);
+        if (!valid()) return false;
         log.end('failed', { reason: stage });
         noteFailure(
           stage === 'webgl2-context' ? 'context-unavailable' : 'preparation-failed',
@@ -2374,6 +2507,12 @@
       let stage = 'active-check';
       try {
         if (!active || !scene) throw Error('Inactive PixiJS renderer');
+        // A viewport rebuild can repaint the background. Validate ownership
+        // first so that resize cannot mask an out-of-band campaign change.
+        if (boundGame !== game()) {
+          stage = 'background';
+          throw Error('Campaign changed; reset to Canvas before switching again');
+        }
         // #783: the normal-mode recorder is explicitly opt-in. Keep the
         // existing developer percentile cadence independent of that capture.
         const capture = options.getDiagnosticRecording?.() === true;
@@ -2464,7 +2603,10 @@
       }
     }
     function activate() {
-      requireValue(app?.canvas && scene, 'PixiJS scene not prepared');
+      requireValue(
+        app?.canvas && scene && boundGame === game() && baseGame === boundGame,
+        'PixiJS scene not prepared',
+      );
       app.canvas.style.display = 'block';
       active = true;
       canvasRenderer.setSilhouetteFrames?.(silhouetteFrames);
@@ -2476,7 +2618,7 @@
       silhouetteFrames = null;
       if (app?.renderer && app.canvas) app.canvas.style.display = 'none';
     }
-    function disposeResources() {
+    function cancelWork() {
       dropBackgroundLookahead(true);
       if (predictiveIdle !== null) root.cancelIdleCallback?.(predictiveIdle);
       predictiveIdle = null;
@@ -2484,6 +2626,14 @@
       ++contextEpoch; // Cancel any asynchronous neighborhood preparation.
       for (const cancel of gpuCancellations) cancel();
       gpuCancellations.clear();
+      if (arrivalPending) retryUploads = true;
+      arrivalPending = false;
+      discardPrevious();
+    }
+    function disposeResources() {
+      cancelWork();
+      boundGame = null;
+      retryUploads = false;
       deactivate();
       releaseCrownLootTexture();
       scene?.destroy?.();
@@ -2523,6 +2673,9 @@
     return Object.freeze({
       prepare,
       warmArrival,
+      cancelArrival() {
+        if (active && arrivalPending) cancelWork();
+      },
       draw,
       activate,
       deactivate,
@@ -2532,6 +2685,9 @@
       failureDetails: () => lastFailure,
       status: () => ({
         active,
+        campaignRebinds: campaignSerial,
+        campaignTextureReuses: reuses,
+        campaignBound: !!boundGame && boundGame === game() && baseGame === boundGame,
         lastError,
         deviceGraphics,
         // Actual Pixi scene counters; Canvas overlay counters are separate.

@@ -91,14 +91,14 @@ function choose(app, label) {
     });
     const { renderResolution, game } = app.scope.Prototype;
     for (let i = 0; i <= 140; i++) renderResolution.observe(i * 50, 62, 20, 4);
-    assert(renderResolution.ratio < 1.5);
+    assert(renderResolution.ratio < 1, 'Canvas relief stays below the 1x world cap');
     app.events.resize[0]();
     const canvas = app.elements.get('world');
     const previousWidth = canvas.width;
     const saved = JSON.stringify(game.snapshot());
     const panel = app.scope.document.body.children.find((x) => x.id === 'gpu-renderer-trial');
     await panel.children[2].children[0].onclick();
-    assert.equal(preparedWidth, Math.round(393 * 1.5));
+    assert.equal(preparedWidth, 393, 'Pixi retry honors the 1x world cap on a 1.5x device');
     assert.equal(active, successful);
     if (successful) panel.children[2].children[1].onclick();
     assert.equal(canvas.width, previousWidth, 'fallback restores Canvas relief');

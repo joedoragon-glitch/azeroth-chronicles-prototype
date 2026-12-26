@@ -3041,10 +3041,10 @@
       };
       const check = () => {
         if (finished) return;
-        if (document.hidden || !focused) {
-          // Hidden/blurred preparation is already cancelled by the renderer
-          // guard. Do not leave an independent timer active in the background.
-          finish(false, document.hidden ? 'hidden' : 'blurred');
+        if (document.hidden) {
+          // Visibility cancels preparation. A blur alone (for example a
+          // system prompt) does not imply a renderer failure.
+          finish(false, 'hidden');
           return;
         }
         const current = graphicsProgressStamp();
@@ -3200,29 +3200,22 @@
         // Do not rebuild a GPU scene while the player is moving or enemies
         // could immediately engage. A recovery happens when the scene is
         // visible, idle and outside nearby danger.
-        canRecover: () => {
-          if (
-            !started ||
-            paused ||
-            menu ||
-            !focused ||
-            document.hidden ||
-            frameSkip.emergency ||
-            joy.x ||
-            joy.y ||
-            game.hero.order ||
-            game.hero.path?.length ||
-            game.s.projectiles?.length ||
-            keys.left ||
-            keys.right ||
-            keys.up ||
-            keys.down
-          )
-            return false;
-          return (game.zone()?.enemies || []).every(
-            (enemy) =>
-              enemy.hp <= 0 || Math.hypot(enemy.x - game.hero.x, enemy.y - game.hero.y) > 420,
-          );
+        canRecover: (stage) => {
+          // A ready upload still needs a safe reveal. Record the actual reason
+          // once at that boundary, never on every recovery eligibility poll.
+          let reason;
+          if (!started || sceneTransition) reason = 'entry-or-travel';
+          else if (document.hidden || !focused) reason = 'background';
+          else if (paused || menu || frameSkip.emergency) reason = 'paused-or-menu';
+          else if (joy.x || joy.y || game.hero.order || game.hero.path?.length ||
+                   keys.left || keys.right || keys.up || keys.down) reason = 'movement';
+          else if (game.s.projectiles?.length) reason = 'projectile';
+          else if ((game.zone()?.enemies || []).some(
+            (enemy) => enemy.hp > 0 && Math.hypot(enemy.x - game.hero.x, enemy.y - game.hero.y) <= 420,
+          )) reason = 'nearby-enemy';
+          if (reason && stage === 'reveal')
+            notePlaytestLifecycle('graphics-recovery-deferred', { reason });
+          return !reason;
         },
         showWebGL: () => {
           renderer.setRenderLayer('overlay');
@@ -5405,7 +5398,11 @@
       if (gpuWarmup) {
         ticket.gpuPreparing = true;
         void gpuWarmup.then((ready) => {
-          if (sceneTransition?.token !== token) return;
+          if (sceneTransition?.token !== token || ticket.campaign !== game) return;
+          if (document.hidden || !focused) {
+            ticket.gpuPreparing = ticket.preparationStarted = false;
+            return;
+          }
           if (!ready)
             graphicsController.webglFailed({
               type: 'arrival-preparation-failed',
@@ -5596,6 +5593,8 @@
   }
   function showTitleScreen(reason = 'internal') {
     if (titleLoading) startup?.interrupt(reason);
+    graphicsController.interruptPreparation?.();
+    pixiGame.cancelArrival?.();
     if (started || titleLoading) notePlaytestLifecycle('return-to-title', { reason });
     titleBackupNotice = null;
     ++titleEpoch;
@@ -5664,7 +5663,8 @@
     let campaign = game;
     let entryAudioAttempted = false;
     const reveal = () => {
-      if (epoch !== titleEpoch || document.hidden || !writerGuard.canWrite() || campaign !== game) {
+      if (epoch !== titleEpoch) return;
+      if (document.hidden || !writerGuard.canWrite() || campaign !== game) {
         titleLoading = false;
         refreshTitleScreen();
         return;
@@ -5680,12 +5680,8 @@
       campaign = game;
       if (menu) closeMenu();
       const finish = () => {
-        if (
-          epoch !== titleEpoch ||
-          document.hidden ||
-          !writerGuard.canWrite() ||
-          campaign !== game
-        ) {
+        if (epoch !== titleEpoch) return;
+        if (document.hidden || !writerGuard.canWrite() || campaign !== game) {
           titleLoading = false;
           refreshTitleScreen();
           return;
@@ -5749,7 +5745,8 @@
         startupEvent('controls-ready', startupGraphics());
       };
       const paint = () => {
-        if (epoch !== titleEpoch || document.hidden || !writerGuard.canWrite()) {
+        if (epoch !== titleEpoch) return;
+        if (document.hidden || !writerGuard.canWrite() || campaign !== game) {
           titleLoading = false;
           refreshTitleScreen();
           return;
@@ -5773,7 +5770,7 @@
           const gpuWarmup = prepareGpuForArrival();
           if (gpuWarmup)
             void gpuWarmup.then((ready) => {
-              if (epoch !== titleEpoch) return;
+              if (epoch !== titleEpoch || campaign !== game || document.hidden) return;
               startupEvent('arrival-settled', { ready: ready === true, ...startupGraphics() });
               if (!ready)
                 graphicsController.webglFailed({

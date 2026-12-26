@@ -1145,6 +1145,46 @@ const gpu = runtime.PrototypePixiExperimental.create(gpuOptions);
   assert.equal(cropIds()[0], retained);
   assert.equal(crops.status().liveBakes, 0);
   crops.release();
+
+  // #1006: identical IDs can describe different artwork in a different save.
+  // Direct Continue retains the same object. Mode-specific Continue loads a clone.
+  const campaign = (ink) => ({
+    ...game,
+    hero: { ...game.hero },
+    zone: () => ({
+      props: [ink, 240].map((testInk, i) => ({
+        id: 'same-id-' + i, structure: 'future-crop', testInk,
+        x: game.hero.x + i * 12, y: game.hero.y,
+      })),
+      enemies: [], buildings: [],
+    }),
+  });
+  let owner = campaign(241);
+  const switching = runtime.PrototypePixiExperimental.create({ ...gpuOptions, getGame: () => owner });
+  assert(await switching.prepare());
+  switching.activate();
+  const ids = () => frames.at(-1).filter((a) => a.key.startsWith('prop:same-id-'))
+    .map((a) => a.textureId);
+  const before = ids();
+  assert.equal(before.length, 2);
+  assert(await switching.warmArrival());
+  switching.draw();
+  assert.equal(switching.status().campaignRebinds, 0);
+  assert.equal(switching.status().proceduralBakes, 2);
+  for (const ink of [242, 242, 241, 242]) {
+    owner = campaign(ink);
+    assert(!switching.status().campaignBound);
+    assert(await switching.warmArrival());
+    switching.draw();
+    assert(switching.status().campaignBound);
+    assert.equal(switching.status().proceduralTextures, 2);
+    assert.equal(ids()[1], before[1], 'unchanged artwork survives the campaign switch');
+    assert.equal(switching.status().liveBakes, 0);
+  }
+  assert.notEqual(ids()[0], before[0], 'different pixels cannot reuse an old actor ID');
+  assert.equal(switching.status().proceduralGpuPrepared, 5);
+  assert.equal(switching.status().campaignTextureReuses, 5);
+  switching.release();
   assert.equal(crops.status().sharedRegionalRevisions, 0);
   game.props = [];
   // A complete region is cached during readiness. Roaming and combat do
