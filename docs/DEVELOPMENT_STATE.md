@@ -9,7 +9,7 @@
 
 ## 26 December 2026 — dev.355 draft · Lifebuilder
 
-This separate draft follows the five wagon workers on #1014. The Lifebuilder is the Lifebinder’s disciple and a master mason. His low purple bicorne and malachite hammer remain. A square jaw, violet stone opposite the loupe, full leather apron and hand on hip distinguish him from the crew. He shops while his crew finishes its shift. He uses ordinary idle movement within 58 units of (2730,680) alongside the closer group. The Flooded Marches wagon stays at (2880,280). Ask the merchant why they stop here or read the Keeper’s account. No timed shift, roaming caravan, idle patrol, new quest, Treasury or estate change.
+This separate draft follows the five wagon workers on #1014. The Lifebuilder is the Lifebinder’s disciple and a master mason. His low purple bicorne and malachite hammer remain. A square jaw, violet stone opposite the loupe, full leather apron and hand on hip distinguish him from the crew. He asks the merchant to save the stone display for the end of the shift so the crew can concentrate. He uses ordinary idle movement within 58 units of (2730,680) alongside the closer group. The Flooded Marches wagon stays at (2880,280). Ask the merchant why they stop here or read the Keeper’s account. No timed shift, roaming caravan, idle patrol, new quest, Treasury or estate change.
 
 Three special attacks use frozen ground lines for warnings, avoidance and contact. Only the outlined lane of Double Refraction deals damage. Stone and shard movement on release illustrates the strike. The gems are scenery effects, never loot. High Polish increases special frequency below half health. The workers renew normally. The captain surrenders permanently and leaves his pack. Scornfang remains independent.
 

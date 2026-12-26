@@ -5986,7 +5986,7 @@
     'vale-mason': {
       mentor: 'crypt', species: 'skeleton', name: 'Lifebuilder',
       office: 'Lifebuilder',
-      history: 'The Lifebinder’s pupil shops at the merchant wagon. His crew has to wait until the end of the shift.',
+      history: 'The Lifebinder’s pupil asks the merchant to show the crew the new stones after work.',
       enduranceHp: 420, visualScale: 1.16, specialRange: 420, specialCooldown: 3.8,
       // Ordinary idle radius around the crew, well clear of the boarding point.
       post: [2730, 680],

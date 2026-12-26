@@ -114,6 +114,7 @@ for (const lang of ['en','es']) {
   menus.transport(wagon);
   const travel=menu.actions[0].name;
   menu.actions.at(-1).run();
+  assert(menu.body.endsWith(lang==='es'?'Que se distraen.':'They get distracted.'));
   assert(menu.body.includes(lang==='es'?'terminen el turno':'finish their shift'));
   menu.actions[0].run();
   assert.equal(menu.actions[0].name,travel);

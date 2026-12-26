@@ -2692,4 +2692,4 @@ KEEP PROCEDURAL — DO NOT GENERATE A SPRITE
 
 **Runtime sprite key:** `enemy:skeleton:captain`
 
-**Canonical cues:** Greenwood field captain by the merchant wagon. Share the workers’ limbs and bone palette. Give the Lifebuilder a wider angular jaw, broad grin, violet jewel opposite the loupe, full leather bib and one hand on his hip. A low purple bicorne and knotted neckerchief recall the Lifebinder. Leave the arms free, with no cape. Keep the leather apron, gold-rimmed loupe and steel mason’s hammer with malachite inlay.
+**Canonical cues:** Greenwood field captain by the merchant wagon. His loupe and hammer show his craft. Avoid posing him choosing merchandise ahead of his crew. Share the workers’ limbs and bone palette. Give the Lifebuilder a wider angular jaw, broad grin, violet jewel opposite the loupe, full leather bib and one hand on his hip. A low purple bicorne and knotted neckerchief recall the Lifebinder. Leave the arms free, with no cape. Keep the leather apron, gold-rimmed loupe and steel mason’s hammer with malachite inlay.
