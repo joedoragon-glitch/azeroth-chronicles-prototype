@@ -239,6 +239,7 @@
       e?.greenwoodInteriorAsset ||
       e?.miningFacility ||
       e?.treasuryBoss === 'ridge' ||
+      e?.id === 'mason-coach' || e?.id === 'mason-guide' ||
       e?.captainProfile === 'vale-mason' ||
       e?.captainProfile === 'supply-highlands'
     )

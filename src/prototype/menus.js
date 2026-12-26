@@ -406,6 +406,15 @@
         i = game.regionIndex(),
         target = D.regions[i + n.direction];
       if (!target) return;
+      const es = getLanguage() === 'es';
+      if (n.id === 'mason-coach') {
+        return openMenu(n.name, es
+          ? 'El Maestro Cantero te llevará a Lantern Shore de día, sin pasar por Reedport. Él invita. El regreso está incluido.'
+          : 'The Master Mason will slip you into Lantern Shore in daylight, bypassing Reedport. His treat. Return passage included.',
+          [action(es ? 'Viajar a Lantern Shore' : 'Ride to Lantern Shore',
+            () => sceneTransitionTo('march', target.name, () => getGame().travel(1, {masonCoach:true})))]);
+      }
+      const locked = n.direction === 1 && game.masonPassageLocked();
       const cost = game.travelFare(i, n.direction),
         work = game.passageWorkQuote(n.direction),
         departureReason = game.lanternFerryReason(n.direction),
@@ -424,7 +433,8 @@
           !!departureReason || game.hero.gold < cost,
         ),
       ];
-      if (work)
+      if (locked) actions.length = 0;
+      if (!locked && work)
         actions.push(
           action(
             'Work for passage · pay ' + work.payment + ' crowns',
@@ -447,6 +457,10 @@
           : 'Millhaven? The skeletons are our best customers. That’s why we stop here first. Soon as they get paid, they come to see what new stones we’ve got.\n\nThe Master Mason made it very clear we’re not to show the boys a thing until they finish their shift. They get distracted.\n\nHim? He’s already bought something. He’s looking to see what else he wants.',
           [action(es ? 'Volver' : 'Back', () => transport(n))])));
       }
+      if (locked) return openMenu(es ? 'Carreta de mercaderes' : 'Merchant wagon',
+        es ? 'Con esta carreta puedes salir de Greenwood. ¿Y después qué? Ni siquiera sabes dónde tiene el Señor Oscuro a los demás especialistas.\n\nQuizás el capitán de los esqueletos que anda por aquí lo sepa.'
+           : 'This wagon can get you out of Greenwood. Then what? You don’t even know where the Dark Lord is keeping the other specialists.\n\nMaybe that skeleton captain nearby knows.',
+        actions);
       const briefing = !game.s.discovered[target.id + ':arrival']
         ? travelBriefings[target.id]?.[getLanguage() === 'es' ? 1 : 0]
         : null;

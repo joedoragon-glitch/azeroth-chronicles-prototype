@@ -25594,6 +25594,21 @@
         fillOval(58, 20, 29, 3, '#243420', 0.35);
         timber([16, -8], [57, -5], 2.6, '#7c593c');
         valeCarriage();
+        if (e.id === 'mason-coach') {
+          // Fitted velvet over the ordinary wagon hoops, brass braid and a malachite clasp.
+          shaped('#493457', () => {
+            ctx.moveTo(-63,-18); ctx.bezierCurveTo(-65,-40,-59,-55,-46,-55);
+            ctx.lineTo(13,-55); ctx.bezierCurveTo(3,-52,1,-33,1,-18); ctx.closePath();
+          });
+          line([[-61,-20],[-1,-20]],'#efc474',3);
+          line([[-47,-54],[9,-54]],'#ffdc8e',2);
+          for (const x of [-60,-31]) {
+            ctx.beginPath(); ctx.moveTo(x,-39); ctx.quadraticCurveTo(x+13,-20,x+30,-39);
+            ctx.strokeStyle='#e7b45b'; ctx.lineWidth=2; ctx.stroke();
+          }
+          oval(-30,-38,7,8,'#ebbf66'); oval(-30,-38,5,6,'#16796c');
+          oval(-32,-40,1.7,2,'#adf6de');
+        }
         craftAt(57, -3, 0.84, wagonHorse);
         // Fitted breeching, saddle pad and collar transfer the pull to both shafts.
         line([[37, -19], [39, -8], [46, -3], [62, -4], [75, -13]], '#4b3327', 2);
@@ -26253,6 +26268,9 @@
       rect(7, -43, 22, 8, '#b4b99e');
     } else if (e.kind === 'landmark') {
       landmark();
+    } else if (e.id === 'mason-guide') {
+      ctx.scale(1.16,1.16);
+      skeletonBody(true);
     } else if (type === 'npc') {
       if (e.presentation === 'goblin-resident') goblinBody(false, false, false, true);
       else if (e.family && ['teacher', 'smith', 'alchemist'].includes(e.kind)) specialist(e);

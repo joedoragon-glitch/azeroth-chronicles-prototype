@@ -1,7 +1,7 @@
 # Development state
 
 <!-- CURRENT_BUILD_VERSION: 0.9.1+snapshot.dev.355 -->
-**Current code/build version:** `0.9.1+snapshot.dev.355` — Master Mason draft on #1014 · Greenwood merchant wagon.
+**Current code/build version:** `0.9.1+snapshot.dev.355` — Master Mason #1015 atop #1014 · Greenwood merchant wagon.
 
 **Latest verified published code/build version:** `0.9.1+snapshot.dev.353` — #1012 at 429ddd3e ([Pages](https://github.com/joedoragon-glitch/azeroth-chronicles-prototype/actions/runs/51921843747)). Device uptake unverified.
 
@@ -9,9 +9,11 @@
 
 ## 26 December 2026 — dev.355 draft · Master Mason
 
-This separate draft follows the five wagon workers on #1014. The Lifebinder’s skeleton disciple shops while his crew finishes its shift. A stationary captain stands with the closer group at (2730,680). The Flooded Marches wagon stays at (2880,280). Ask the merchant why they stop here or read the Keeper’s account. No timed shift, roaming caravan, idle patrol, new quest, Treasury or estate change.
+This separate draft follows the five wagon workers on #1014. The Lifebinder’s skeleton disciple shops while his crew finishes its shift. He uses ordinary idle movement within 58 units of (2730,680) alongside the closer group. The Flooded Marches wagon stays at (2880,280). Ask the merchant why they stop here or read the Keeper’s account. No timed shift, roaming caravan, idle patrol, new quest, Treasury or estate change.
 
-Three special attacks use frozen ground lines for warnings, avoidance and contact. Only the outlined lane of Double Refraction deals damage. Stone and shard movement on release illustrates the strike. The gems are scenery effects, never loot. High Polish increases special frequency below half health. Preserve ordinary field pack renewal and the independent Scornfang account.
+Three special attacks use frozen ground lines for warnings, avoidance and contact. Only the outlined lane of Double Refraction deals damage. Stone and shard movement on release illustrates the strike. The gems are scenery effects, never loot. High Polish increases special frequency below half health. The workers renew normally. The captain surrenders permanently and leaves his pack. Scornfang remains independent.
+
+In active campaigns the Greenwood wagon requires that surrender for paid and worked passage. Developer travel remains available. Both answers reveal the Flooded Marches. Decline twice for ordinary travel to Reedport, or accept for an additional single free ride to the Lantern Shore lighthouse with return passage. The private ride starts at dawn (Nightmare uses its 30-second transition). The captain warns about the wraiths and leaves. The shore board uses the regional quest list. The v5 discovery flags persist surrender, choice, ride and farewell. No prior-visit exception or new save format.
 
 ## 26 December 2026 — dev.354 draft · #1014
 

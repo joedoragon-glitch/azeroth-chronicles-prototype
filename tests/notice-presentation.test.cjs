@@ -242,6 +242,7 @@ console.log(
   const visit = c.noticeVisit,
     notices = [...c.notices],
     history = [...c.noticeHistory];
+  c.s.discovered['vale:mason-spared']=true;
   const pay = c.payTravelFare;
   c.payTravelFare = () => {
     throw Error('failed fare transaction fixture');

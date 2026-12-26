@@ -8,6 +8,7 @@ for (const mode of ['normal', 'nightmare'])
       for (const coins of [0, 57]) {
         const g = new C(mode, cls, () => 0.9),
           region = C.data.regions[i];
+        if (i === 0) g.s.discovered['vale:mason-spared'] = true;
         g.s.zone = region.id;
         g.zone();
         g.hero.level = 40;

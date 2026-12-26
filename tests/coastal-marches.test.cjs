@@ -295,6 +295,7 @@ console.log(
 {
   const g = new C('normal', 'mage', () => 0.73);
   g.hero.gold = 500;
+  g.s.discovered['vale:mason-spared'] = true;
   assert(g.travel(1));
   const wagon = g.zone().npcs.find((n) => n.id === 'return');
   assert(g.inTownProtection() && g.clearSegment(g.hero, wagon, 15));

@@ -5988,7 +5988,7 @@
       office: 'Master Mason',
       history: 'The Lifebinder’s pupil shops at the merchant wagon. His crew has to wait until the end of the shift.',
       enduranceHp: 420, visualScale: 1.16, specialRange: 420, specialCooldown: 3.8,
-      // With the crew, off the boarding point. This post owns no patrol.
+      // Ordinary idle radius around the crew, well clear of the boarding point.
       post: [2730, 680],
       phase: { threshold: 0.5, name: 'High Polish', kind: 'polish' },
       attacks: [

@@ -1192,8 +1192,10 @@
             if (e.hp > e.maxHp || !e.home) throw Error('Invalid enemy health');
             if (e.surrendered !== undefined &&
                 (e.surrendered !== true || !e.neutral || e.hp <= 0 || !e.deathPaid ||
-                 e.type !== 'mob' || e.summon || e.guard || e.captain ||
-                 e.roomCaptain || e.fieldCaptain || e.aggro || e.returning))
+                 e.type !== 'mob' || e.summon || e.guard || e.roomCaptain || e.aggro || e.returning ||
+                 ((e.captain || e.fieldCaptain) && !(z.id === 'vale' && e.captain && e.fieldCaptain &&
+                   e.captainProfile === 'vale-mason' && s.discovered['vale:mason-spared'] &&
+                   !e.pack && !e.developerSummon))))
               throw Error('Invalid surrendered enemy');
             if (
               s.phase === 'peace' &&

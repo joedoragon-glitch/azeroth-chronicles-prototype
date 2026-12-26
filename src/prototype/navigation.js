@@ -1035,7 +1035,7 @@
           region = this.definition(),
           storyPlaces = {
             vale: ['thorn-local-report', 'mill-pond', 'goblin-camp', 'cache'],
-            march: ['mire-nests', 'night-site'],
+            march: ['mire-nests', 'night-site', 'shore-board'],
             highlands: ['ogre-hearth', 'ore'],
             frontier: ['convoy', 'orc-bivouac'],
             crown: ['siege', 'fortress-gate'],

@@ -31,17 +31,16 @@ for (const mode of ['normal', 'nightmare']) {
   assert(z.enemies.some(u=>u.pack==='vale-pack-6' && u.species==='skeleton' &&
     Math.hypot(e.x-u.x,e.y-u.y)<180));
   assert(Math.hypot(wagon.x-e.x,wagon.y-e.y) > g.enemyAcquisitionRange(e)+100);
-  const patrol = g.updateCaptainPatrol, follow = g.follow;
-  g.updateCaptainPatrol = () => assert.fail('no idle patrol');
-  g.follow = function(actor,...args) {
-    assert.notEqual(actor.id,e.id,'no idle pathfinding');
-    return follow.call(this,actor,...args);
-  };
-  for (let i=0; i<80; i++) g.updateEnemies(.05);
-  g.updateCaptainPatrol=patrol;
-  g.follow=follow;
-  assert(!e.aggro);
-  assert.deepEqual([e.x,e.y],C.rules.roomCaptains[key].post);
+  assert.equal(g.idleWanderProfile(e), C.rules.idleWander.ordinary);
+  g.updateCaptainPatrol = () => assert.fail('no captain patrol');
+  let moved=false;
+  for (let i=0; i<160; i++) {
+    g.updateEnemies(.05);
+    const d=Math.hypot(e.x-e.home.x,e.y-e.home.y);
+    if(d>2) moved=true;
+    assert(d<=60);
+  }
+  assert(moved && !e.aggro);
   assert(g.visibleNPCs().some(n => n.id === 'outbound'));
   e.hp = e.maxHp/2;
   assert(g.triggerCaptainPhase(e));
@@ -52,11 +51,11 @@ for (const mode of ['normal', 'nightmare']) {
   assert(e.deathPaid);
   assert.equal(g.s.treasuryRecovery.vale?.captainVictories || 0,0);
   g = reload(g);
-  assert.equal(find(g).hp,0);
+  assert(find(g).surrendered && find(g).neutral);
   Object.assign(g.hero,{x:800,y:500});
   g.updatePacks(61);
-  assert.equal(find(g).hp,420);
-  assert.equal(find(g).captainPhase,false);
+  assert(find(g).surrendered && find(g).neutral && find(g).hp > 0);
+  assert(!g.updateIdleWander(find(g),1));
 }
 const g = new C('normal','mage'), e = find(g);
 completeFieldOpening(g);
@@ -103,7 +102,7 @@ const dev=new C('developer','ranger');
 const copy=dev.developerSummon('captain:'+key);
 assert(copy?.fieldCaptain && copy.summon && copy.developerSummon);
 assert.equal(copy.baseHp,find(dev).baseHp);
-console.log('PASS Master Mason · stationary wagon encounter, saves, return, phase, native warnings, real hits and misses, developer summon');
+console.log('PASS Master Mason · ordinary idle, permanent surrender, saves, return, phase, native warnings, real hits and misses, developer summon');
 for (const lang of ['en','es']) {
   const game = new C(), wagon = game.zone().npcs.find(n => n.id==='outbound');
   let menu;

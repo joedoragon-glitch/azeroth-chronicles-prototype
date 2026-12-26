@@ -157,6 +157,8 @@
     'Purchased preserves': 'Conservas compradas',
     'Working signal station': 'Estación de señales en servicio',
     ...Campaign.rules.masonSpanish,
+    'Master Mason’s carriage': 'Carruaje del Maestro Cantero',
+    'Lantern Shore Quest board': 'Tablón de misiones de Lantern Shore',
     'Master Mason uses High Polish.': 'El Maestro Cantero usa Pulido a espejo.',
     'Scornfang memoranda': 'Memorandos de Scornfang',
     'Critically wounded companions are keeping their distance.':
@@ -8669,12 +8671,73 @@
         save();
       }), back()]);
   }
+  function masonConversation(insist = false) {
+    const es = language === 'es', flags = game.s.discovered;
+    const title = es ? 'Maestro Cantero' : 'Master Mason';
+    const done = () => { save(); closeMenu(); };
+    if (game.zoneId === 'march') {
+      const leave = () => { flags['march:mason-farewell'] = true; done(); };
+      openMenu(title, es
+        ? 'Ya puedes salir. Nadie te vio.\n\nUn consejo. Vete de aquí antes de que anochezca. Los espectros de Lantern Shore se dedican al comercio de telas de lujo. Lo último que quieren es que venga un aventurero a echarles a perder el negocio.\n\nY tú tienes toda la pinta.'
+        : 'You can come out now. Nobody saw you.\n\nA word of advice. Get out of here before dark. The Lantern Wraiths deal in luxury fabrics. The last thing they want is some adventurer coming along and ruining their business.\n\nAnd you do look the part.',
+        [action(es ? 'Gracias por el viaje.' : 'Thanks for the ride.', leave)], leave);
+      return;
+    }
+    if (!game.masonOfferPending()) {
+      openMenu(title, flags['vale:mason-coach']
+        ? (es ? 'El carruaje está junto a la carreta. Cuando quieras.' : 'The carriage is by the wagon. Whenever you’re ready.')
+        : (es ? 'Sela está con Mirejaw. A Neri la tienen en el Archivo Sumergido.' : 'Sela is with Mirejaw. They’re holding Neri in the Sunken Archive.'),
+        [action(es ? 'Volver' : 'Back', closeMenu)]);
+      return;
+    }
+    const accept = () => {
+      if (!game.answerMason(true)) return closeMenu();
+      save();
+      openMenu(title, es
+        ? 'A Sela la tiene Mirejaw. A Neri la tienen en el Archivo Sumergido.\n\n¿En esa carreta? Por favor. El mío es el del tapizado de terciopelo. Te llevo a Lantern Shore sin que te vean. Cuando quieras.'
+        : 'Mirejaw has Sela. They’re holding Neri in the Sunken Archive.\n\nIn that wagon? Please. Mine’s the one with the velvet upholstery. I’ll get you into Lantern Shore without anyone seeing you. Whenever you’re ready.',
+        [action(es ? 'Nos vemos en el carruaje.' : 'I’ll meet you at the carriage.', closeMenu)]);
+    };
+    const refuse = () => { game.answerMason(false); done(); };
+    const offer = es
+      ? '¡Ya, por favor! ¡Me rindo! No me saquees a mí y deja tranquilos a los muchachos.\n\nSé que andas buscando a los especialistas. Los otros dos están en Flooded Marches. Perdóname la vida y te digo dónde los tienen. Hasta te llevo.'
+      : 'Please, stop! I surrender! Don’t loot me. And give the boys a break, will you?\n\nI know you’re looking for the specialists. The next two are in the Flooded Marches. Spare my life and I’ll tell you where they’re being held. I’ll even take you there.';
+    const plea = es
+      ? 'Vamos, que puedo hacerte el viaje mucho más cómodo. Y si te miento, siempre puedes volver.\n\nMíranos. Somos de nivel dos o tres. Con la fuerza que tienes, nos puedes sacar oro y experiencia cada vez que pases por aquí.\n\nNo te estoy sugiriendo que lo hagas.'
+      : 'Come on. I can make the trip a lot more comfortable. And if I’m lying, you can always come back.\n\nLook at us. Level two, level three. As strong as you are, you could farm us for gold and XP every time you pass through here.\n\nThat wasn’t a suggestion.';
+    openMenu(title, insist ? plea : offer, [
+      action(es ? 'Está bien. Trato hecho.' : 'All right. Deal.', accept),
+      insist ? action(es ? 'Te dejo vivir. Me voy en la carreta.' : 'You can live. I’ll take the wagon.', refuse)
+        : action(es ? 'No me interesa.' : 'No deal.', () => masonConversation(true)),
+    ]);
+  }
+  // Offer once when safe. Interact can recover either conversation after a dismissal.
+  let masonPromptOwner = null, masonPromptZone = '', masonRetry = 0;
+  function promptMason() {
+    const f = game.s.discovered;
+    if ((game.zoneId !== 'vale' || !f['vale:mason-spared']) &&
+        (game.zoneId !== 'march' || !f['march:mason-arrived'])) return;
+    if (masonPromptOwner === game && masonPromptZone === game.zoneId &&
+        game.s.time < masonRetry) return;
+    if (game.zoneId === 'vale' ? !game.masonOfferPending() : f['march:mason-farewell']) return;
+    if (!activePlay() || sceneTransition || game.hero.hp <= 0 || game.hero.hpTarget === 0) return;
+    masonPromptOwner = game;
+    masonPromptZone = game.zoneId;
+    if (game.refugeThreat()) {
+      masonRetry = game.s.time + 0.5;
+      return;
+    }
+    masonRetry = Infinity;
+    masonConversation();
+  }
   function interact(n = nearestNPC()) {
     if (!n) {
       status('Nothing nearby to interact with.');
       return;
     }
     markNpe('interaction');
+    if (n.kind === 'mason' || (n.id === 'outbound' && game.masonOfferPending()))
+      return masonConversation();
     if (n.lockedOrchard) return orchardDoorMenu();
     if (n.orchardRecord) {
       const text = orchardReadings[n.orchardRecord];
@@ -9498,6 +9561,7 @@
     const label = (n) => {
       if (n.family === 'side-vale-cellars' || n.id === 'side-vale-cellars')
         return local('Old Orchard Cellars', 'Antiguas bodegas del huerto');
+      if (n.id === 'mason-coach') return tr(n.name);
       if (n.kind === 'transport' && n.direction && language === 'es') {
         const next = D.regions[game.regionIndex() + n.direction];
         if (next) return (n.direction > 0 ? 'Viaje a ' : 'Regreso a ') + tr(next.name);
@@ -13442,6 +13506,7 @@
       if (marks.enemyExtraStart !== undefined && marks.enemyExtraEnd !== undefined)
         stageTimes.enemyAIMs += Math.max(0, marks.enemyExtraEnd - marks.enemyExtraStart);
       syncTownEntry();
+      promptMason();
       selectQueuedCharge();
       updateQuestGuide();
       updateNavigationGuide();

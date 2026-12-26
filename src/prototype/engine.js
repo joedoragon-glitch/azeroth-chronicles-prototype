@@ -1257,6 +1257,22 @@
           (!n.thornFootprint || n.expires > this.s.time) &&
           (n.id !== 'cage-thorn' || !this.s.rescued.thorn),
       );
+      const flags = this.s.discovered;
+      if (this.zoneId === 'vale' && flags['vale:mason-spared'] && !flags['march:mason-arrived']) {
+        if (flags['vale:mason-coach']) {
+          visible.push({id:'mason-coach',kind:'transport',direction:1,icon:'🐎',
+            name:'Master Mason’s carriage',x:2820,y:510});
+        }
+        const mason = this.zone().enemies.find(e => e.surrendered && e.captainProfile === 'vale-mason');
+        if (mason) visible.push({id:'mason-talk',kind:'mason',interactionOnly:true,
+          name:'Master Mason',x:mason.x,y:mason.y});
+      }
+      if (this.zoneId === 'march') {
+        visible.push({id:'shore-board',kind:'quests',name:'Lantern Shore Quest board',icon:'📜',x:2260,y:2520});
+        if (flags['march:mason-arrived'] && !flags['march:mason-farewell'])
+          visible.push({id:'mason-guide',kind:'mason',name:'Master Mason',
+            captainProfile:'vale-mason',x:2090,y:2530});
+      }
       const stair = this.orchardStair();
       if (stair) visible.push(stair);
       // Inspect existing furniture in place. No story pins or new physical obstacles.
@@ -2031,6 +2047,7 @@
     fieldCaptainPopulation(z) {
       if ((z.id !== 'frontier' && z.id !== 'vale') || this.peace) return;
       const mason = z.id === 'vale';
+      if (mason && this.s.discovered['march:mason-arrived']) return;
       const key = mason ? 'vale-mason' : 'frontier-overseer',
         profile = R.roomCaptains?.[key];
       if (!profile) return;
@@ -2074,6 +2091,12 @@
         captain.captainPatrolIndex = Number.isInteger(captain.captainPatrolIndex)
           ? captain.captainPatrolIndex : 0;
         captain.captainPatrolWait = Math.max(0, captain.captainPatrolWait || 0);
+      }
+      if (mason && (captain.surrendered || (captain.deathPaid && captain.hp <= 0))) {
+        // Also settle a defeat saved on the earlier, renewable draft.
+        this.s.discovered['vale:mason-spared'] = true;
+        Object.assign(captain,{surrendered:true,neutral:true,hp:1,aggro:false,returning:0});
+        delete captain.pack;
       }
       captain.fieldCaptainVersion = 1;
       this.upgradeCaptainEndurance(captain, profile);
@@ -3739,11 +3762,30 @@
       this.syncTreasuryRecovery(this.zone());
       return true;
     }
+    masonPassageLocked() {
+      return this.zoneId === 'vale' && !this.peace && this.s.mode !== 'developer' &&
+        !this.s.discovered['vale:mason-spared'];
+    }
+    masonOfferPending() {
+      const f = this.s.discovered;
+      return this.zoneId === 'vale' && !!f['vale:mason-spared'] &&
+        !f['vale:mason-coach'] && !f['vale:mason-refused'];
+    }
+    answerMason(accept) {
+      if (!this.masonOfferPending() || typeof accept !== 'boolean') return false;
+      this.s.discovered[accept ? 'vale:mason-coach' : 'vale:mason-refused'] = true;
+      return true;
+    }
     travel(direction, options = null) {
       if (this.isDungeon() || ![1, -1].includes(direction)) return false;
       const i = this.regionIndex(),
         j = i + direction;
       if (j < 0 || j >= D.regions.length) return false;
+      const coach = options?.masonCoach === true;
+      if (direction === 1 && this.masonPassageLocked()) return false;
+      if (coach && (this.zoneId !== 'vale' || direction !== 1 || options.workPassage ||
+          !this.s.discovered['vale:mason-coach'] || this.s.discovered['march:mason-arrived']))
+        return false;
       const edge = direction === 1 ? D.regions[i].id : D.regions[j].id;
       if (this.s.mode !== 'developer' && direction < 0 && !this.s.tickets[edge]) return false;
       const departureReason = this.lanternFerryReason(direction);
@@ -3753,7 +3795,7 @@
       }
       const work = options?.workPassage ? this.passageWorkQuote(direction) : null;
       if (options?.workPassage && !work) return false;
-      const fare = work ? work.payment : this.travelFare(i, direction);
+      const fare = coach ? 0 : work ? work.payment : this.travelFare(i, direction);
       if (this.hero.gold < fare) {
         this.say('Not enough crowns.');
         return false;
@@ -3768,9 +3810,20 @@
         effectCount = this.effects.length,
         from = D.regions[i].id,
         to = D.regions[j].id,
-        arrival = R.travelArrivals?.[from + '>' + to] || null;
+        arrival = coach ? {x:2160,y:2540} : R.travelArrivals?.[from + '>' + to] || null;
       try {
+        if (coach) {
+          this.s.clock = 0;
+          if (this.s.mode === 'nightmare' && !this.peace)
+            this.s.nightmareIntroRemaining = R.dayCycle.twilightSeconds;
+        }
         if (!this.enter(to, arrival)) throw Error('Invalid destination');
+        if (coach) {
+          this.s.discovered['march:mason-arrived'] = true;
+          const vale = this.s.zones.vale;
+          vale.enemies = vale.enemies.filter(e => e.captainProfile !== 'vale-mason' || e.summon);
+          this.updateNight();
+        }
         this.payTravelFare(fare);
         if (direction === 1 && this.s.mode !== 'developer') {
           delete this.s.recovery[edge];
@@ -4589,6 +4642,16 @@
     }
     kill(e) {
       if (e.deathPaid) return;
+      if (e.captainProfile === 'vale-mason' && e.fieldCaptain && !e.summon &&
+          !e.developerSummon && this.zoneId === 'vale' && this.s.mode !== 'arena') {
+        e.hp = 1;
+        delete e.hpTarget;
+        this.s.discovered['vale:mason-spared'] = true;
+        delete e.pack; // No Treasury and no offscreen pack renewal.
+        this.settleSurrender(e);
+        this.awardCompanionMastery(1);
+        return;
+      }
       if (e.family === 'mine' && e.type === 'boss')
         this.zone().props = this.zone().props.filter((p) => !p.garunTemporary && !p.garunPreview);
       this.tacticalClearThreat(e);
@@ -5418,7 +5481,7 @@
       return true;
     }
     idleWanderProfile(e) {
-      if (e?.fieldCaptain) return null;
+      if (e?.fieldCaptain) return e.captainProfile === 'vale-mason' ? R.idleWander.ordinary : null;
       if (e?.type === 'boss') return R.idleWander.boss;
       if (e?.captain || e?.roomCaptain) return R.idleWander.captain;
       if (e?.form === 'ringleader') return R.idleWander.ringleader;
@@ -5429,7 +5492,8 @@
       return R.idleWander.ordinary;
     }
     updateIdleWander(e, dt) {
-      if (!e || e.aggro || e.returning || e.neutral || e.hp <= 0 || e.fieldCaptain) return false;
+      if (!e || e.aggro || e.returning || e.neutral || e.hp <= 0 ||
+          (e.fieldCaptain && e.captainProfile !== 'vale-mason')) return false;
       if (e.family === 'mine' && e.type === 'boss' && this.s.zone === 'mine') {
         const anchors = [
             [1120, 1010],
@@ -6665,6 +6729,9 @@
         e.neutral || e.surrendered || e.deathPaid || !e.heroParticipated ||
         !this.tacticalRogueWounded(e) || !this.tacticalRogueOutnumbered(e)
       ) return false;
+      return this.settleSurrender(e);
+    }
+    settleSurrender(e) {
       // This is a resolved encounter, not a death or an HP-restoring reset.
       this.tacticalClearThreat(e);
       this.clearEnemyUnderFire(e);
@@ -6707,7 +6774,7 @@
       this.s.streak = { key: null, count: 0 };
       const text = e.name + ' · Surrendered';
       this.say(text);
-      this.notice(text, 4.5, 'The enemy is now neutral.', 'feedback');
+      if (e.captainProfile !== 'vale-mason') this.notice(text, 4.5, 'The enemy is now neutral.', 'feedback');
       this.event('enemySurrender', { actor: e.id, species: e.species, form: e.form });
       return true;
     }
@@ -8686,6 +8753,7 @@
           continue;
         if (!e.aggro && e.fieldCaptain) {
           if (e.captainProfile === 'frontier-overseer') this.updateCaptainPatrol(e, dt);
+          else if (e.captainProfile === 'vale-mason') this.updateIdleWander(e, dt);
         } else if (
           !e.aggro &&
           !e.veraEscort &&

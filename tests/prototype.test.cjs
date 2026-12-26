@@ -367,6 +367,7 @@ test('Refuge service point and both ferry docks support native approach, rest an
   approach('rest');
   assert(c.rest('rest'));
   c.hero.gold = 500;
+  c.s.discovered['vale:mason-spared']=true;
   assert(c.travel(1));
   assert.equal(c.s.zone, 'march');
   assert(c.travel(1));
@@ -381,7 +382,7 @@ test('Refuge service point and both ferry docks support native approach, rest an
     if (zone === 'highlands') assert(c.travel(-1));
   }
 });
-test('Paid travel preserves supplies and free return while death still applies the universal gold penalty',()=>{const c=fresh();assert(c.travel(1));assert.equal(c.s.zone,'march');assert.equal(c.hero.gold,5);assert(c.travel(-1));assert.equal(c.hero.gold,5);c.hero.gold=25;c.travel(1);c.die();c.enter('vale');assert(c.travel(1));assert.equal(c.hero.gold,0);});
+test('Paid travel preserves supplies and free return while death still applies the universal gold penalty',()=>{const c=fresh();c.s.discovered['vale:mason-spared']=true;assert(c.travel(1));assert.equal(c.s.zone,'march');assert.equal(c.hero.gold,5);assert(c.travel(-1));assert.equal(c.hero.gold,5);c.hero.gold=25;c.travel(1);c.die();c.enter('vale');assert(c.travel(1));assert.equal(c.hero.gold,0);});
 test('Class defaults drive automatic field doctrine; manual switching unlocks at Expedition 3',()=>{for(const [cls,mode,label]of [['paladin','focus','TARGET'],['mage','guard','THREATS'],['ranger','guard','THREATS']]){const c=new Campaign('normal',cls,()=>.9),e=c.zone().enemies.find(e=>e.type==='mob'&&!e.ranged);Object.assign(c.hero,{x:e.x-100,y:e.y});Object.assign(e,{aggro:true,heroParticipated:true});assert.equal(c.squadDoctrineLabel().mode,mode,cls+' default doctrine');assert.equal(c.squadDoctrineLabel().label,label);assert(!c.toggleSquadDoctrine(),'Rank 1 keeps the automatic doctrine');c.s.expeditionRank=3;assert(c.toggleSquadDoctrine());assert.notEqual(c.s.squadDoctrine,mode);e.aggro=false;c.squadDoctrineLabel();assert.equal(c.s.squadDoctrine,mode,cls+' resets after disengagement');}});
 test('Boss doctrine is BOSS for Paladin and ADDS for Mage/Ranger after Expedition 3',()=>{for(const [cls,mode,label]of [['paladin','focus','BOSS'],['mage','guard','ADDS'],['ranger','guard','ADDS']]){const c=new Campaign('normal',cls,()=>.9);completeFieldOpening(c);const b=c.bossEnemy(c.boss('thorn'),'normal',{x:1500,y:1700});c.zone().enemies=[b];c.s.expeditionRank=3;Object.assign(c.hero,{x:b.x-120,y:b.y});Object.assign(b,{aggro:true,heroParticipated:true});const state=c.squadDoctrineLabel();assert.equal(state.boss,true);assert.equal(state.mode,mode);assert.equal(state.label,label);assert(c.toggleSquadDoctrine());assert.equal(c.squadDoctrineLabel().label,label==='BOSS'?'ADDS':'BOSS');}});
 test('Aggro near the hero defines an active encounter even before the hero attacks',()=>{const c=new Campaign('normal','mage',()=>.9),e=c.zone().enemies.find(e=>e.type==='mob');Object.assign(c.hero,{x:500,y:500});Object.assign(e,{x:620,y:500,aggro:true,heroParticipated:false});assert(c.squadDoctrineLabel().active,'nearby aggro activates the squad');e.x=1200;e.y=1200;assert(!c.squadDoctrineLabel().active,'far aggro does not hold the squad in combat');});
